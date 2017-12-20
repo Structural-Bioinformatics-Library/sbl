@@ -191,10 +191,10 @@ namespace SBL
       //Translation to put Ca at the origin
       this->make_translation(T, S.get_model_position(Ca));
     
-      // //Rotation to put C on the z axis, with a negative z-coordinate
+      //Rotation to put C on the z axis, with a negative z-coordinate
       this->make_rotation(T, this->get_rot_z(T, S.get_model_position(cn.second.first)));
     
-      // //Rotation to put N on the xz plane, with a positive x-coordinate
+      //Rotation to put N on the xz plane, with a positive x-coordinate
       this->make_rotation(T, this->get_rot_xz(T, S.get_model_position(cn.second.second)));
 
       std::vector<FT> com;
@@ -225,10 +225,10 @@ namespace SBL
       //Translation to put Ca at the origin
       this->make_translation(T, S.get_model_position(Ca));
     
-      // //Rotation to put C on the z axis, with a negative z-coordinate
+      //Rotation to put C on the z axis, with a negative z-coordinate
       this->make_rotation(T, this->get_rot_z(T, S.get_model_position(cn.second.first)));
     
-      // //Rotation to put N on the xz plane, with a positive x-coordinate
+      //Rotation to put N on the xz plane, with a positive x-coordinate
       this->make_rotation(T, this->get_rot_xz(T, S.get_model_position(cn.second.second)));
 
       return T;
@@ -448,9 +448,9 @@ namespace SBL
       std::vector<FT> axis = this->get_normalized_cross_product(cac, oz);
       
       std::vector<std::vector<FT> > rot = this->get_rotation_matrix(axis, cos, sin);
-      FT z = cac[0]*rot[0][0] + cac[1]*rot[0][1] + cac[2]*rot[0][2];
+      FT z = cac[0]*rot[0][0] + cac[1]*rot[1][0] + cac[2]*rot[2][0];
       if(z > 0)
-        rot = this->get_rotation_matrix(axis, cos, -sin);
+	rot = this->get_rotation_matrix(axis, cos, -sin);
       
       return rot;
     }
@@ -482,7 +482,7 @@ namespace SBL
       FT cos = this->get_cos(can, ox);
       FT sin = this->get_sin(can, ox);
       std::vector<std::vector<FT> > rot = this->get_rotation_matrix(axis, cos, sin);
-      FT x = can[0]*rot[0][0] + can[1]*rot[0][1] + can[2]*rot[0][2];
+      FT x = can[0]*rot[0][0] + can[1]*rot[1][0] + can[2]*rot[2][0];
       if(x < 0)
        	rot = this->get_rotation_matrix(axis, cos, -sin);
       return rot;

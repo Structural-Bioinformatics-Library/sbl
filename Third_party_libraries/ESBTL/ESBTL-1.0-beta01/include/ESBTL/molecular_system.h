@@ -65,9 +65,12 @@ class Molecular_system{
 public:
   typedef typename Items::template   Model_wrapper<Molecular_system,Point>::Type        Model;
   typedef typename Items::template   Chain_wrapper<Molecular_system,Point>::Type        Chain;
+  typedef typename Items::template   Secondary_structure_element_wrapper<Molecular_system,Point>::Type  Secondary_structure_element;
   typedef typename Items::template    Atom_wrapper<Molecular_system,Point>::Type         Atom;
   typedef typename Items::template Residue_wrapper<Molecular_system,Point>::Type      Residue;
   typedef std::map<int,Model>                                                   Model_container;
+  
+  typedef typename Items::template   SS_bond_wrapper<Molecular_system,Point>::Type  SS_bond;
 
   //iterators
   //---------
@@ -145,7 +148,7 @@ public:
   Secondary_structure_element& add_secondary_structure_element(const Secondary_structure_element& sse){
 
     Secondary_structure_element* added_sse = NULL;
-
+    
     if(sse.type() == Secondary_structure_element::HELIX_TYPE)
       {
 	helix_container_.push_back(Secondary_structure_element(sse, this));
@@ -164,6 +167,10 @@ public:
       }
     else
       assert(false);
+
+    for(typename Model_container::const_iterator it = model_container_.begin(); it != model_container_.end(); it++)
+      for(typename Secondary_structure_element::Residues_const_iterator jt = sse.residues_begin(it->first);  jt != sse.residues_end(it->first); it++)
+	((Residue&)*jt).set_sse(sse);
 
     return *added_sse;
   }
@@ -1161,15 +1168,25 @@ class Molecular_residue{
 public:
   typedef typename System::Atom          Atom;
   typedef std::map<unsigned,Atom>        Atom_container;   
-  typedef typename System::Chain         Chain;
+  typedef typename System::Chain         Chain; 
+  typedef typename System::Secondary_structure_element Secondary_structure_element;
 private:
   typedef Molecular_residue<System>      Self;
   const Chain& chain_;
+  const Secondary_structure_element* sse_;
 protected:
   Atom_container atom_container_;
 public:
   const Chain& chain() const {return chain_;}
   char chain_identifier() const {return chain_.chain_identifier();}
+  void set_sse(const Secondary_structure_element& sse){sse_=&sse;}
+  typename Secondary_structure_element::SSE_type sse_type() const {
+    if(sse_ == NULL)
+      return Secondary_structure_element::NONE_SSE_TYPE;
+    else
+      return sse_->type();
+  }
+  const Secondary_structure_element& sse() const {assert(sse_type() != Secondary_structure_element::NONE_SSE_TYPE);return *sse_;}
   
   template<class Line_format>
   Molecular_residue(const Line_format& line_format, const std::string& line,const Chain& ch):
@@ -1295,38 +1312,6 @@ public:
   * from the types Molecular_model, Molecular_chain, Molecular_residue and Molecular_atom respectively.
   */
 struct Default_system_items{
-  template <class System,class Point>
-  struct Model_wrapper{
-    typedef Molecular_model<System>         Type;
-  };
-  
-  template <class System,class Point>
-  struct Chain_wrapper{
-    typedef Molecular_chain<System>         Type;
-  };
-    
-  template <class System,class Point>
-  struct SS_bond_wrapper{
-    typedef Molecular_SS_bond<System>         Type;
-  };
-  
-  template <class System,class Point>
-  struct Residue_wrapper{
-    typedef Molecular_residue<System>       Type;
-  };
-  
-  template <class System,class Point>
-  struct Atom_wrapper{
-    typedef Molecular_atom<System,Point>  Type;
-  };  
-};
-
-/** An all-atom system items gathering wrappers including secondary structure elements
-  * (needed to break the cyclic dependency) 
-  * that allow to define a model, chain, residue and atom type
-  * from the types Molecular_model, Molecular_chain, Molecular_residue and Molecular_atom respectively.
-  */
-struct System_items_with_SSE{
   template <class System,class Point>
   struct Model_wrapper{
     typedef Molecular_model<System>         Type;

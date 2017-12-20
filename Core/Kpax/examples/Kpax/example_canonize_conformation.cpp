@@ -13,12 +13,15 @@
 #include <CGAL/Cartesian.h>
 
 typedef std::vector<double> Conformation;
+typedef ESBTL::Molecular_system<ESBTL::Default_system_items, ESBTL::CGAL::EPIC_kernel_with_atom::Point_3> ESBTL_system;
 typedef SBL::Models::T_Atom_with_hierarchical_info_traits<>                  Particle_traits;
 typedef SBL::CSB::T_Particle_info_for_proteins<Particle_traits>              Particle_info;
 typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info> Covalent_structure;
 typedef SBL::CSB::T_Canonize_conformation<Covalent_structure, Conformation> Canonize_conformation;
 
-typedef SBL::Models::T_Conformations_file_loader<Conformation> Conformations_loader;
+typedef SBL::Models::T_Conformations_file_loader<Conformation,
+						 SBL::Models::T_Conformation_builder_cartesian_default<Conformation>,
+						 ESBTL_system> Conformations_loader;
 typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<Covalent_structure>                       Covalent_structure_builder;
 typedef SBL::IO::T_Molecular_covalent_structure_loader_from_PDB<Particle_traits, Covalent_structure, Covalent_structure_builder> Covalent_structure_loader;
 
