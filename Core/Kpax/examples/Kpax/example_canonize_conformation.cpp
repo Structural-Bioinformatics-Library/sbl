@@ -28,7 +28,7 @@ typedef SBL::IO::T_Molecular_covalent_structure_loader_from_PDB<Particle_traits,
 typedef CGAL::Cartesian<double>::Sphere_3 Sphere_3;
 typedef CGAL::Cartesian<double>::Point_3 Point_3;
 
-void make_vmd_output(const Conformation& C)
+void make_vmd_output(const Conformation& C, const std::string& color)
 {
   std::vector<Sphere_3> atoms(C.size()/3);
   for(std::size_t i = 0; i < atoms.size(); i++)
@@ -38,7 +38,7 @@ void make_vmd_output(const Conformation& C)
   {
     SBL::IO::VMD_viewer viewer(out);
     viewer << std::make_pair("Canonized", std::make_pair(atoms.begin(), atoms.end()));
-    viewer << "mol modcolor 0 top \"Name\"\n";
+    viewer.set_color(color);
   }
   out.close();
 }
@@ -67,7 +67,10 @@ int main(int argc, char *argv[])
   Covalent_structure::Particle_rep p = atoi(argv[3]);
   
   Canonize_conformation op;
-  Conformation T = op(S, C, p);
+  int reverse = 0;
+  if(argc > 4)
+    reverse = atoi(argv[4]);
+  Conformation T = op(S, C, p, reverse);
   
   std::cout << C.size()/3 << std::endl;
   for(Covalent_structure::Particles_iterator it = S.particles_begin();  it != S.particles_end(); it++)
@@ -75,10 +78,11 @@ int main(int argc, char *argv[])
   
   //windows size.
   int n = 3;
-  make_vmd_output(T);
+  std::string color = "blue";
+  make_vmd_output(T, color);
 
   std::cout << "Canonized segment of radius " << n << std::endl;
-  Canonize_conformation::Canonized_segment segment = op(S, C, p, n, false);
+  Canonize_conformation::Canonized_segment segment = op(S, C, p, n, true);
   for(Canonize_conformation::Canonized_segment::const_iterator it = segment.begin(); it != segment.end(); it++)
     {
       std::cout << "Pos : " << p << ", " << S.get_model_position(p) + it->first << std::endl;
