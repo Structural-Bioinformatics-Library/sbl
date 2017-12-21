@@ -220,7 +220,8 @@ namespace SBL
 
       if(reverse)
 	for(std::size_t i = 0; i < Conformation_traits::dimension(T); i++)
-	  Conformation_traits::at(T, i) = -Conformation_traits::at(T, i);
+	  if(i % 3 != 2)
+	    Conformation_traits::at(T, i) = -Conformation_traits::at(T, i);
 
       std::pair<bool, std::pair<Particle_rep, Particle_rep> > cn = this->find_adjacents_C_N(S, Ca);
       if(!cn.first)
