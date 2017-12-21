@@ -210,7 +210,8 @@ namespace SBL
 
       std::vector<FT> com;
       if(use_virtual_atom)
-	com = this->get_center_of_mass(C);
+	com = this->get_center_of_mass(T);
+      //com = this->get_center_of_mass(C);
       this->build_segment_from_covalent_structure(S, T, com, Ca, n, segment, use_virtual_atom);
       return segment;
     }
