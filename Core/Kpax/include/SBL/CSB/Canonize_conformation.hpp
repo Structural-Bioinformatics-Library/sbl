@@ -90,9 +90,9 @@ namespace SBL
       
       //Canonize only a segment of amino acids around the given Ca,
       //taking acount only Ca in the amino acids
-      inline Canonized_segment operator()(const CovalentStructure& S, const ConformationType& C, Particle_rep Ca, int n, bool use_virtual_atom, bool reverse = false)const;
+      inline Canonized_segment operator()(const CovalentStructure& S, const ConformationType& C, Particle_rep Ca, int n, bool use_virtual_atom)const;
  
-      inline ConformationType operator()(const CovalentStructure& S, const ConformationType& C, Particle_rep Ca, bool reverse = false)const;
+      inline ConformationType operator()(const CovalentStructure& S, const ConformationType& C, Particle_rep Ca)const;
       
       //! @}
       //! \name Traversals
@@ -170,7 +170,7 @@ namespace SBL
 
     template <class CovalentStructure, class ConformationType>
     typename T_Canonize_conformation <CovalentStructure, ConformationType>::Canonized_segment
-    T_Canonize_conformation <CovalentStructure, ConformationType>::operator()(const CovalentStructure& S, const ConformationType& C, Particle_rep Ca, int n, bool use_virtual_atom, bool reverse)const
+    T_Canonize_conformation <CovalentStructure, ConformationType>::operator()(const CovalentStructure& S, const ConformationType& C, Particle_rep Ca, int n, bool use_virtual_atom)const
     {
       Canonized_segment segment;
       
@@ -188,17 +188,6 @@ namespace SBL
 				 Conformation_traits::end(C),
 				 T);
 
-
-      if(reverse)
-	{
-	  std::cout << "doing rotation" << std::endl;
-	  for(std::size_t i = 0; i < Conformation_traits::dimension(T); i++)
-	    if(i % 3 != 2)
-	      Conformation_traits::at(T, i) = -Conformation_traits::at(T, i);
-	}
-      for(std::size_t i = 0; i < Conformation_traits::dimension(T)/3; i++)
-	std::cout << Conformation_traits::at(T, 3*i) << " " <<  Conformation_traits::at(T, 3*i+1) << " "<<  Conformation_traits::at(T, 3*i+2) << std::endl;
-      
       //Translation to put Ca at the origin
       this->make_translation(T, S.get_model_position(Ca));
     
@@ -211,14 +200,13 @@ namespace SBL
       std::vector<FT> com;
       if(use_virtual_atom)
 	com = this->get_center_of_mass(T);
-      //com = this->get_center_of_mass(C);
       this->build_segment_from_covalent_structure(S, T, com, Ca, n, segment, use_virtual_atom);
       return segment;
     }
 
     template <class CovalentStructure, class ConformationType>
     ConformationType
-    T_Canonize_conformation <CovalentStructure, ConformationType>::operator()(const CovalentStructure& S, const ConformationType& C, Particle_rep Ca, bool reverse)const
+    T_Canonize_conformation <CovalentStructure, ConformationType>::operator()(const CovalentStructure& S, const ConformationType& C, Particle_rep Ca)const
     {
       assert(this->is_Ca(S, Ca));
       if(!this->is_Ca(S, Ca))
@@ -229,16 +217,6 @@ namespace SBL
 				 Conformation_traits::begin(C),
 				 Conformation_traits::end(C),
 				 T);
-
-      if(reverse)
-	{
-	  std::cout << "doing rotation" << std::endl;
-	  for(std::size_t i = 0; i < Conformation_traits::dimension(T); i++)
-	    if(i % 3 != 2)
-	      Conformation_traits::at(T, i) = -Conformation_traits::at(T, i);
-	}
-      for(std::size_t i = 0; i < Conformation_traits::dimension(T)/3; i++)
-	std::cout << Conformation_traits::at(T, 3*i) << " " <<  Conformation_traits::at(T, 3*i+1) << " "<<  Conformation_traits::at(T, 3*i+2) << std::endl;
 
       std::pair<bool, std::pair<Particle_rep, Particle_rep> > cn = this->find_adjacents_C_N(S, Ca);
       if(!cn.first)

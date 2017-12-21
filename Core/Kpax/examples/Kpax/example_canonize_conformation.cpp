@@ -67,10 +67,7 @@ int main(int argc, char *argv[])
   Covalent_structure::Particle_rep p = atoi(argv[3]);
   
   Canonize_conformation op;
-  int reverse = 0;
-  if(argc > 4)
-    reverse = atoi(argv[4]);
-  Conformation T = op(S, C, p, reverse);
+  Conformation T = op(S, C, p);
   
   std::cout << C.size()/3 << std::endl;
   for(Covalent_structure::Particles_iterator it = S.particles_begin();  it != S.particles_end(); it++)
@@ -82,7 +79,7 @@ int main(int argc, char *argv[])
   make_vmd_output(T, color);
 
   std::cout << "Canonized segment of radius " << n << std::endl;
-  Canonize_conformation::Canonized_segment segment = op(S, C, p, n, true, reverse);
+  Canonize_conformation::Canonized_segment segment = op(S, C, p, n, true);
   for(Canonize_conformation::Canonized_segment::const_iterator it = segment.begin(); it != segment.end(); it++)
     {
       std::cout << "Pos : " << p << ", " << S.get_model_position(p) + it->first << std::endl;
