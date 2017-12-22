@@ -82,7 +82,7 @@ int main(int argc, char *argv[])
   Canonize_conformation::Canonized_segment segment = op(S, C, p, n, true);
   for(Canonize_conformation::Canonized_segment::const_iterator it = segment.begin(); it != segment.end(); it++)
     {
-      std::cout << "Pos : " << p << ", " << S.get_model_position(p) + it->first << std::endl;
+      std::cout << "Pos : " << p << ", " << it->first << std::endl;
       std::cout << "  " << it->second << std::endl;
     }
   

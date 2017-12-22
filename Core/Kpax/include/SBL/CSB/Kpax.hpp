@@ -534,6 +534,10 @@ namespace SBL
       Alignment_type alignment = this->m_D[optimal_index].second;
       Score_type score = this->m_D[optimal_index].first;
 
+      for(int i = 0; i < struct_1.size() + 1; i++)
+        for(int j = 0; j < struct_2.size() + 1; j++)
+          std::cout << i << " " << j << " " << this->m_D[(struct_2.size() + 1) * i + j].first << std::endl;
+
       //put in output iterator
       for(typename Alignment_type::iterator it = alignment.begin();
           it != alignment.end();
