@@ -163,10 +163,12 @@ public:
   
 
   inline SSE_Type get_SSE_type(void)const{
+
+    return this->m_res->sse_type();
     //    return SSE_Type::NONE_SSE_TYPE;
-    if (this->m_res->chain().get_secondary_structure_element_of(*this->m_res) == NULL)
-      return SSE_Type::NONE_SSE_TYPE;
-    return this->m_res->chain().get_secondary_structure_element_of(*this->m_res)->type();
+    // if (this->m_res->chain().get_secondary_structure_element_of(*this->m_res) == NULL)
+    //   return SSE_Type::NONE_SSE_TYPE;
+    // return this->m_res->chain().get_secondary_structure_element_of(*this->m_res)->type();
   };
 
   inline Atoms_iterator atoms_begin(){return this->m_res->atoms_begin(); };

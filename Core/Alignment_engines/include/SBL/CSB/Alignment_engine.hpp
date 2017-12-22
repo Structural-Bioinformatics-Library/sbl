@@ -677,6 +677,7 @@ namespace SBL
     void
     T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm, FT>::statistics(std::ostream& out, Sequence_length_type type)const
     {
+      out << "Alignment length: " << this->get_alignment().size() << std::endl;
       out << "Alignment score : " << this->get_score() << std::endl;
       out << "Alignment identity percentage: " << this->get_identity_percentage() << std::endl;
       out << "Alignment similarity percentage: " << this->get_similarity_percentage() << std::endl;
