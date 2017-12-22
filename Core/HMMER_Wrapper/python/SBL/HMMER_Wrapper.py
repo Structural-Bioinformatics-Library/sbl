@@ -74,6 +74,7 @@ class HMM:
 
         #launch clustal omega with on the specified amount of threads
         clustal_command = "$CLUSTAL_PATH/clustalo --force --threads %s -i %s -o %s &> /dev/null" % (self.__num_cores__, fasta_file_name, aln_file_name)
+        muscle_command = "$MUSCLE_PATH/muscle -in %s -out %s &> /dev/null" % (fasta_file_name, aln_file_name)
         hmm_command = "$HMMER_PATH/hmmbuild %s %s &> /dev/null"  % (hmm_file_name, aln_file_name)
 
         #OLD VERSION
@@ -100,8 +101,11 @@ class HMM:
         fasta_file.close()
 
         #build the alignment and the HMM
-        print "Running clustalo..."
-        os.popen(clustal_command).read()
+        print "Building alignment..."
+        if self.__aligner__ == "clustal":
+            os.popen(clustal_command).read()
+        if self.__aligner__ == "muscle":
+            os.popen(muscle_command).read()
         print "Building hmm..."
         os.popen(hmm_command).read()
 
