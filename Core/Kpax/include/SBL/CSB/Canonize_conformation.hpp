@@ -565,9 +565,9 @@ namespace SBL
 		  dir[0] *= 2/d;
 		  dir[1] *= 2/d;
 		  dir[2] *= 2/d;
-		  coords[0] += dir[0];
-		  coords[1] += dir[1];
-		  coords[2] += dir[2];
+		  coords[0] = S.get_x(C, q.second) - dir[0];
+		  coords[1] = S.get_y(C, q.second) - dir[1];
+		  coords[2] = S.get_z(C, q.second) - dir[2];
 		}
 	      else
 		{
