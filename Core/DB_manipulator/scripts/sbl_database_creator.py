@@ -15,7 +15,7 @@ def create_UNIPROT_db(uniprot_dir, output_path):
 
     #create the table
     cursor.execute("CREATE TABLE uniprot (accession text, fasta text, ncbi_taxid integer);")
-    
+
     parser = ET.iterparse("%s/uniprot_trembl.xml" % uniprot_dir)
 
     for event, element in parser:
@@ -31,7 +31,7 @@ def create_UNIPROT_db(uniprot_dir, output_path):
             #add the values in the DB
             command = "INSERT INTO uniprot VALUES ('%s', '%s', %s);" % (accession, fasta, ncbi_id)
             cursor.execute(command)
-            
+
             element.clear()
 
     cursor.execute("CREATE UNIQUE INDEX accession_on_uniprot ON uniprot(accession);")
