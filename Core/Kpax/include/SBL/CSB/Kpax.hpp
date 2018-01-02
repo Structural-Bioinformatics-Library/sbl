@@ -502,9 +502,9 @@ namespace SBL
     T_Kpax<StructureType>::
     work(const Structure_type& struct_1, const Structure_type& struct_2)
     {
-      // this->write_local_distance_matrix(struct_1, struct_2);
-      // this->write_spatial_distance_matrix(struct_1, struct_2);
-      // std::exit(0);
+      this->write_local_distance_matrix(struct_1, struct_2);
+      this->write_spatial_distance_matrix(struct_1, struct_2);
+      std::exit(0);
       unsigned memory_size = std::max(struct_1.size(), struct_2.size());
       //Index 0 represents the case where no residue is taken from the corresponding chain
       std::vector<Aligned_pair> template_vector;
