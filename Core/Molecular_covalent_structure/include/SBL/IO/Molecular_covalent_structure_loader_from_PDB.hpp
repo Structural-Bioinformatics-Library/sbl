@@ -124,11 +124,34 @@ namespace SBL
       typedef SBL::IO::Loader_base                                        Base;
 
       typedef typename ESBTL::CGAL::EPIC_kernel_with_atom::FT             FT;
-
-    private:
   
       //! Occupancy policy: there is no occupancy.
       typedef ESBTL::No_occupancy_policy<PDBLineFormat>                  No_occupancy_policy;
+  
+      //! Occupancy policy: all kind of occupancy is accepted.
+      typedef ESBTL::Accept_all_occupancy_policy<PDBLineFormat>          Accept_all_occupancy_policy;
+  
+      //! Occupancy policy: accept only if there is no occupancy.
+      typedef ESBTL::Accept_none_occupancy_policy<PDBLineFormat>         Accept_none_occupancy_policy;
+  
+      //! Occupancy policy: accept only atoms with their maximal occupancy.
+      typedef ESBTL::Max_occupancy_policy<PDBLineFormat>                 Max_occupancy_policy;
+  
+      //! Occupancy policy: accept only atoms with their minimal occupancy.
+      typedef ESBTL::Min_occupancy_policy<PDBLineFormat>                 Min_occupancy_policy;
+
+      //! Enumeration of the different policies for the occupancy of an atom.
+      enum Occ_pol 
+	{
+	  OP_ALL = 1,
+	  OP_FORBIDDEN = 2,
+	  OP_NONE = 3,
+	  OP_MAX = 4,
+	  OP_MIN = 5,
+	  OP_LIST = 6
+	}; //enum to select the occupancy policy
+
+    private:
   
       //! Builder of ESBTL molecular systems including all atoms that are read.
       typedef ESBTL::All_atom_system_builder<ESBTLMolecularSystem>       All_atom_system_builder;
@@ -163,6 +186,12 @@ namespace SBL
       static unsigned                                    s_coarse_level;
       
       static bool                                        s_without_disulfide_bonds;
+
+      //! Occupancy policy mode.
+      static unsigned                                    s_occupancy_mode;
+
+      //! Specification of an alternate selection.
+      static char                                        s_alternate_selected;
       
       //! Collection of loaded structures.
       std::vector<MolecularCovalentStructure>            m_structures;
@@ -197,6 +226,8 @@ namespace SBL
       
       //! Set the loaded water tag.
       static inline void set_loaded_water(bool with_water);
+
+      inline void set_occupancy_policy(Occ_pol policy);
       
       //! Set the loaded hetatoms tag.
       static inline void set_loaded_hetatoms(bool with_hetatoms);
@@ -303,6 +334,12 @@ namespace SBL
     bool T_Molecular_covalent_structure_loader_from_PDB<MolecularCovalentStructure, MolecularCovalentStructureBuilder, ESBTLMolecularSystem, PDBLineFormat>::s_is_loaded_water = false;
     
     template <class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
+    unsigned T_Molecular_covalent_structure_loader_from_PDB<MolecularCovalentStructure, MolecularCovalentStructureBuilder, ESBTLMolecularSystem, PDBLineFormat>::s_occupancy_mode = 1;
+
+    template <class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
+    char T_Molecular_covalent_structure_loader_from_PDB<MolecularCovalentStructure, MolecularCovalentStructureBuilder, ESBTLMolecularSystem, PDBLineFormat>::s_alternate_selected = ' ';
+    
+    template <class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
     bool T_Molecular_covalent_structure_loader_from_PDB<MolecularCovalentStructure, MolecularCovalentStructureBuilder, ESBTLMolecularSystem, PDBLineFormat>::s_is_loaded_hetatoms = false;
     
     template <class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
@@ -321,6 +358,9 @@ namespace SBL
 	("cs-load-water",
 	 boost::program_options::value<bool>(&Self::s_is_loaded_water)->default_value(false)->implicit_value(true),
 	 "loads water molecules")
+	("cs-occupancy-policy", 
+	 boost::program_options::value<unsigned>(&Self::s_occupancy_mode)->default_value(1), 
+	 "Selection policy for atoms with occupancy not equal to 1.\nAllowed values are:\n -p 1 (all, default) \n -p 2 (forbbiden)\n -p 3 (none)\n -p 4 (max)\n -p 5 (min)\n")
 	("cs-load-hetatoms",
 	 boost::program_options::value<bool>(&Self::s_is_loaded_hetatoms)->default_value(false)->implicit_value(true),
 	 "loads hetero atoms")
@@ -359,6 +399,14 @@ namespace SBL
     set_loaded_water(bool with_water)
     {
       Self::s_is_loaded_water = with_water;
+    }
+
+    template <class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
+    void
+    T_Molecular_covalent_structure_loader_from_PDB<MolecularCovalentStructure, MolecularCovalentStructureBuilder, ESBTLMolecularSystem, PDBLineFormat>::
+    set_occupancy_policy(Occ_pol policy)
+    {
+      Self::s_occupancy_policy = policy;
     }
 
     template <class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
@@ -505,6 +553,8 @@ namespace SBL
       std::ostringstream prefix_oss;
       for(unsigned i = 0; i < Self::s_pdb_file_names.size(); i++)
 	prefix_oss << this->get_output_prefix_from_pdb(Self::s_pdb_file_names[i]);
+      if(Self::s_occupancy_mode > 1)
+	prefix_oss << "_p_" << Self::s_occupancy_mode << "_";
 
       return prefix_oss.str();
     }
@@ -541,6 +591,12 @@ namespace SBL
 	    }
 	  in.close();
 	}
+      if(Self::s_occupancy_mode > 5)
+	{
+	  oss << " You have to specify a valid occupancy mode.";
+	  message = oss.str();
+	  return false;
+	}
 
       return true;
     }
@@ -569,8 +625,38 @@ namespace SBL
       PDB_line_selector_one_system selector(Is_loaded_atom(Self::s_is_loaded_water, true, false, ""));
       All_atom_system_builder system_builder(systems, selector.max_nb_systems());
       ESBTL::Line_reader_with_info<PDBLineFormat, PDB_line_selector_one_system, All_atom_system_builder> reader(selector,system_builder);
-      bool reading_ok = reader.template read<ESBTL::ASCII>(pdb_file_name, No_occupancy_policy(), ' ');
-
+      bool reading_ok = false;
+      switch((Occ_pol)Self::s_occupancy_mode)
+	{
+	case OP_FORBIDDEN: 
+	  reading_ok = reader.template read<ESBTL::ASCII>(pdb_file_name,
+							  No_occupancy_policy(),
+							  Self::s_alternate_selected);
+	  break;
+	case OP_ALL:
+	  reading_ok = reader.template read<ESBTL::ASCII>(pdb_file_name,
+							  Accept_all_occupancy_policy(),
+							  Self::s_alternate_selected);
+	  break;      
+	case OP_NONE:
+	  reading_ok = reader.template read<ESBTL::ASCII>(pdb_file_name,
+							  Accept_none_occupancy_policy(),
+							  Self::s_alternate_selected);
+	  break;
+	case OP_MAX:
+	  reading_ok = reader.template read<ESBTL::ASCII>(pdb_file_name,
+							  Max_occupancy_policy(),
+							  Self::s_alternate_selected);
+	  break;
+	case OP_MIN:
+	  reading_ok = reader.template read<ESBTL::ASCII>(pdb_file_name,
+							  Min_occupancy_policy(),
+							  Self::s_alternate_selected);
+	  break;
+	case OP_LIST:
+	  reading_ok = false;
+	  break;
+	}
       if(reading_ok)
 	{
 	  this->m_number_of_loaded_atoms.push_back(systems[0].get_model(1).number_of_atoms());
