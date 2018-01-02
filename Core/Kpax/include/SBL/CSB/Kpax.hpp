@@ -173,6 +173,10 @@ namespace SBL
 
       inline double get_multiplicity(const Canonized_residue& CA_i, const Canonized_residue& CA_j);
 
+      inline void write_local_distance_matrix(const Structure_type& struct_1, const Structure_type& struct_2);
+
+      inline void write_spatial_distance_matrix(const Structure_type& struct_1, const Structure_type& struct_2);
+
       //! @}
 
     }; //end class T_Kpax
@@ -351,6 +355,8 @@ namespace SBL
       std::set_intersection(range_i.begin(), range_i.end(),
                             range_j.begin(), range_j.end(),
                             std::back_inserter(intersection));
+      if(intersection.size() == 0)
+        return -1;
       return 6.0 / intersection.size();
     };
 
@@ -361,6 +367,8 @@ namespace SBL
     {
       double exponent = 0;
       double multiplicity = this->get_multiplicity(CA_i, CA_j);
+      if(multiplicity < 0)
+        return 0;
       for(int k = -this->m_n; k <= this->m_n; k++)
         {
           if (k == 0) continue;
@@ -382,6 +390,8 @@ namespace SBL
     {
       double exponent = 0;
       double multiplicity = this->get_multiplicity(CA_i, CA_j);
+      if(multiplicity < 0)
+        return 0;
       for(int k = -this->m_n; k <= this->m_n; k++)
         {
           if(k == 0) continue;
@@ -424,7 +434,7 @@ namespace SBL
     T_Kpax<StructureType>::
     get_gap_penalty(const Canonized_residue& CA_i, const Canonized_residue& CA_i_minus_one)
     {
-      return this->m_rho;
+      //return this->m_rho;
       //gap penalty policy explained in dave ritchie's paper
       if(CA_i.get_SSE_type() == CA_i_minus_one.get_SSE_type())
         if(CA_i.get_SSE_type() == SSE_Type::HELIX_TYPE)
@@ -440,8 +450,61 @@ namespace SBL
     template <class StructureType>
     void
     T_Kpax<StructureType>::
+    write_local_distance_matrix(const Structure_type& struct_1, const Structure_type& struct_2)
+    {
+      std::cout << "Local score" << std::endl << std::endl;
+      std::cout << " ";
+      for(unsigned i = 0; i < struct_1.size(); i++)
+        std::cout << "\t" << i;
+      std::cout << std::endl << std::endl;
+      for(unsigned i = 0; i < struct_1.size(); i++)
+        {
+          std::stringstream ss;
+          ss << i;
+          for(unsigned j = 0; j < struct_2.size(); j++)
+            {
+              const Canonized_residue& CA_i = struct_1[i];
+              const Canonized_residue& CA_j = struct_2[j];
+              double K_ij_local = this->compute_local_score(CA_i, CA_j);
+              ss << "\t" << std::setprecision(2) << K_ij_local;
+            }
+          std::cout << ss.str() << std::endl << std::endl;
+        }
+    }
+
+    template <class StructureType>
+    void
+    T_Kpax<StructureType>::
+    write_spatial_distance_matrix(const Structure_type& struct_1, const Structure_type& struct_2)
+    {
+      std::cout << "Spatial score" << std::endl << std::endl;
+      std::cout << " ";
+      for(unsigned i = 0; i < struct_1.size(); i++)
+        std::cout << "\t" << i;
+      std::cout << std::endl << std::endl;
+      for(unsigned i = 0; i < struct_1.size(); i++)
+        {
+          std::stringstream ss;
+          ss << i;
+          for(unsigned j = 0; j < struct_2.size(); j++)
+            {
+              const Canonized_residue& CA_i = struct_1[i];
+              const Canonized_residue& CA_j = struct_2[j];
+              double K_ij_spatial = this->compute_spatial_score(CA_i, CA_j);
+              ss << "\t" << std::setprecision(2) << K_ij_spatial;
+            }
+          std::cout << ss.str() << std::endl << std::endl;
+        }
+    }
+    
+    template <class StructureType>
+    void
+    T_Kpax<StructureType>::
     work(const Structure_type& struct_1, const Structure_type& struct_2)
     {
+      // this->write_local_distance_matrix(struct_1, struct_2);
+      // this->write_spatial_distance_matrix(struct_1, struct_2);
+      // std::exit(0);
       unsigned memory_size = std::max(struct_1.size(), struct_2.size());
       //Index 0 represents the case where no residue is taken from the corresponding chain
       std::vector<Aligned_pair> template_vector;
