@@ -406,7 +406,7 @@ namespace SBL
     T_Molecular_covalent_structure_loader_from_PDB<MolecularCovalentStructure, MolecularCovalentStructureBuilder, ESBTLMolecularSystem, PDBLineFormat>::
     set_occupancy_policy(Occ_pol policy)
     {
-      Self::s_occupancy_policy = policy;
+      Self::s_occupancy_mode = policy;
     }
 
     template <class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
