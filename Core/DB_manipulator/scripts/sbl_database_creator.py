@@ -30,14 +30,14 @@ def create_UNIPROT_db(uniprot_dir, output_path):
                         "short sequence motif" : "Motif",
                         "compositionally biased region" : "CBias",
                         "active site" : "ASite",
-                        "metal ion-binding site", "MBinding",
+                        "metal ion-binding site" : "MBinding",
                         "binding site" : "BSite",
                         "site" : "Site",
                         "non-standard amino acid" : "NSResidue",
                         "modified residue" : "MResidue",
-                        "lipid moiety-binding region", "Lipidation",
+                        "lipid moiety-binding region" : "Lipidation",
                         "glycosylation site" : "Glycosylation",
-                        "disulfide bond", "DBond",
+                        "disulfide bond": "DBond",
                         "cross-link" : "CLink",
                         "sequence variant" : "SeqVariant",
                         "splice variant" : "SplVariant",
@@ -57,7 +57,7 @@ def create_UNIPROT_db(uniprot_dir, output_path):
     #create the tables
     cursor.execute("CREATE TABLE IF NOT EXISTS uniprot (accession text PRIMARY KEY, fasta text, ncbi_taxid integer);")
     #this table is to record the features associated to a sequence (from uniprot)
-    cursor.execute("CREATE TABLE IF NOT EXISTS features (accession text, fasta text, ncbi_taxid integer);")
+    cursor.execute("CREATE TABLE IF NOT EXISTS features (feature_key text, description text, begin integer, end integer, accession text NOT NULL, FOREIGN KEY (accession) REFERENCES uniprot(accession));")
 
     parser = ET.iterparse("%s/uniprot_trembl.xml" % uniprot_dir)
 
@@ -74,6 +74,34 @@ def create_UNIPROT_db(uniprot_dir, output_path):
             #add the values in the DB
             command = "INSERT INTO uniprot VALUES ('%s', '%s', %s);" % (accession, fasta, ncbi_id)
             cursor.execute(command)
+
+            #add the features
+            for feature in element.findall("{http://uniprot.org/uniprot}feature"):
+                description = "NA"
+                begin = 0
+                end = 0
+
+                #get the feature key
+                feature_key = feature.attrib['type']
+
+                #get the description (if any)
+                if('description' in feature.attrib):
+                    description = feature.attrib['description']
+
+                #get the location
+                location = feature.find("{http://uniprot.org/uniprot}location")
+                if(location.find("{http://uniprot.org/uniprot}begin") <> None):
+                    begin = location.find("{http://uniprot.org/uniprot}begin").attrib['position']
+                    end =  location.find("{http://uniprot.org/uniprot}end").attrib['position']
+                else:
+                    begin = location.find("{http://uniprot.org/uniprot}position").attrib['position']
+                    end = location.find("{http://uniprot.org/uniprot}position").attrib['position']
+
+                print feature_key, begin, end, description
+                exit(0)
+                #add the values in the DB
+                command = "INSERT INTO features VALUES ('%s', '%s', %s, %s, '%s');" % (feature_key, description, begin, end, accession)
+                cursor.execute(command)
 
             element.clear()
 
