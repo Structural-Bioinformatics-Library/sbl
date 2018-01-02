@@ -9,12 +9,55 @@ import sys #misc system
 
 def create_UNIPROT_db(uniprot_dir, output_path):
 
+    #a dictionary to convert the Uniprot feature keys to acceptable inputs for the SBL annotations
+    feature_key_dict = {"initiator methionine" : "IMethionine", 
+                        "signal peptide" : "SPeptide",
+                        "transit peptide" : "TPeptide",
+                        "propeptide" : "Propeptide",
+                        "chain" : "Chain",
+                        "peptide" : "Peptide",
+                        "topological domain" : "TDomain",
+                        "transmembrane region" : "Transmembrane",
+                        "intramembrane region" : "Intramembrane",
+                        "domain" : "Domain",
+                        "repeat" : "Repeat",
+                        "calcium-binding region" : "CBinding",
+                        "zinc finger region" : "ZFinger",
+                        "DNA-binding region" : "DNABinding",
+                        "nucleotide phosphate-binding region" : "NBinding",
+                        "region of interest" : "Region",
+                        "coiled-coil region" : "Coiled",
+                        "short sequence motif" : "Motif",
+                        "compositionally biased region" : "CBias",
+                        "active site" : "ASite",
+                        "metal ion-binding site", "MBinding",
+                        "binding site" : "BSite",
+                        "site" : "Site",
+                        "non-standard amino acid" : "NSResidue",
+                        "modified residue" : "MResidue",
+                        "lipid moiety-binding region", "Lipidation",
+                        "glycosylation site" : "Glycosylation",
+                        "disulfide bond", "DBond",
+                        "cross-link" : "CLink",
+                        "sequence variant" : "SeqVariant",
+                        "splice variant" : "SplVariant",
+                        "mutagenesis site" : "MutaSite",
+                        "unsure residue" : "UnsureRes",
+                        "sequence conflict" : "SeqConflict",
+                        "non-consecutive residues" : "NonAdjRes",
+                        "non-terminal residue" : "NonTerRes",
+                        "helix" : "Helix",
+                        "turn" : "Turn",
+                        "strand" : "Strand"}
+
     #connect to the DB
     conn = sqlite3.connect("%s/uniprot.db" % output_path)
     cursor = conn.cursor()
 
-    #create the table
-    cursor.execute("CREATE TABLE uniprot (accession text, fasta text, ncbi_taxid integer);")
+    #create the tables
+    cursor.execute("CREATE TABLE IF NOT EXISTS uniprot (accession text PRIMARY KEY, fasta text, ncbi_taxid integer);")
+    #this table is to record the features associated to a sequence (from uniprot)
+    cursor.execute("CREATE TABLE IF NOT EXISTS features (accession text, fasta text, ncbi_taxid integer);")
 
     parser = ET.iterparse("%s/uniprot_trembl.xml" % uniprot_dir)
 
@@ -71,7 +114,7 @@ def create_NCBI_db(ncbi_dir, output_path):
     cursor = conn.cursor()
 
     #create the table
-    cursor.execute("CREATE TABLE ncbi_tree (ncbi_taxid integer, name text, parent integer, rank text);")
+    cursor.execute("CREATE TABLE IF NOT EXISTS ncbi_tree (ncbi_taxid integer PRIMARY KEY, name text, parent integer, rank text);")
 
     for taxid in ncbi_tree:
         command = "INSERT INTO ncbi_tree VALUES (%s, '%s', %s, '%s');" % (taxid, ncbi_tree[taxid][0].replace("'", "''"), ncbi_tree[taxid][1], ncbi_tree[taxid][2].replace("'", "''"))
