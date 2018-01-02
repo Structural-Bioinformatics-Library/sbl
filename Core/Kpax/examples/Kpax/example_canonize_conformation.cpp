@@ -79,7 +79,7 @@ int main(int argc, char *argv[])
   make_vmd_output(T, color);
 
   std::cout << "Canonized segment of radius " << n << std::endl;
-  Canonize_conformation::Canonized_segment segment = op(S, C, p, n, true);
+  Canonize_conformation::Canonized_segment segment = op(S, C, p, n, false);
   for(Canonize_conformation::Canonized_segment::const_iterator it = segment.begin(); it != segment.end(); it++)
     {
       std::cout << "Pos : " << p << ", " << it->first << std::endl;

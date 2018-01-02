@@ -481,12 +481,19 @@ namespace SBL
       ox[0] = 1;
       FT cos = this->get_cos(can, ox);
       FT sin = this->get_sin(can, ox);
-      std::vector<std::vector<FT> > rot = this->get_rotation_matrix(axis, cos, sin);
       
-      FT x = Conformation_traits::at(C, 3*pos_n)*rot[0][0] + Conformation_traits::at(C, 3*pos_n+1)*rot[0][1] + Conformation_traits::at(C, 3*pos_n+2)*rot[0][2];
-      FT y = Conformation_traits::at(C, 3*pos_n)*rot[1][0] + Conformation_traits::at(C, 3*pos_n+1)*rot[1][1] + Conformation_traits::at(C, 3*pos_n+2)*rot[1][2];
-      if(y != 0 || x < 0)
-       	rot = this->get_rotation_matrix(axis, cos, -sin);
+      //We need to know the orientation of the angle : we have to make
+      //a rotation around the z-axis such that x is positive and y is
+      //null. Since we are on the plane xy, and the angle is related
+      //to the axis Ox, we simply have to check the sign of the y
+      //coordinate of CaN : if positive, the angle is < pi; otherwise,
+      //the angle is >= pi and we have to reverse the sign of the
+      //angle, hence using (cos, -sin) instead of (cos, sin)
+      std::vector<std::vector<FT> > rot;
+      if(can[1] < 0)
+	rot = this->get_rotation_matrix(axis, cos, -sin);
+      else
+	rot = this->get_rotation_matrix(axis, cos, sin);	
       return rot;
     } 
 	
