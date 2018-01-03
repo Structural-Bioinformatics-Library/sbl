@@ -77,6 +77,10 @@ int main(int argc, char *argv[])
   int n = 3;
   std::string color = "blue";
   make_vmd_output(T, color);
+  SBL::CSB::T_Particle_info_traits<Particle_info>::To_PDB to_pdb;
+  std::ofstream out("canonized.pdb");
+  to_pdb(S, T, out);
+  out.close();
 
   std::cout << "Canonized segment of radius " << n << std::endl;
   Canonize_conformation::Canonized_segment segment = op(S, C, p, n, false);
