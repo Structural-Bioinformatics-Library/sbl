@@ -50,6 +50,10 @@
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
 #endif
 
+#ifndef _SBL_MODELS_CONFORMATION_TRAITS_HPP_
+#include <SBL/Models/Conformation_traits.hpp>
+#endif
+
 namespace SBL
 {
 
@@ -212,6 +216,34 @@ namespace SBL
 	}
 	
       };//end class Aliases
+
+      class To_PDB
+      {
+      public :
+	template <class Conformation>
+	void operator()(const Covalent_structure& S, const Conformation& C, typename Covalent_structure::Particle_rep p, std::ostream& out)const
+	{
+	  typename SBL::Models::T_Conformation_traits<Conformation>::FT x = S.get_x(C, p);
+	  typename SBL::Models::T_Conformation_traits<Conformation>::FT y = S.get_y(C, p);
+	  typename SBL::Models::T_Conformation_traits<Conformation>::FT z = S.get_z(C, p);
+	  typename SBL::Models::T_Conformation_traits<Conformation>::FT oldx = S.get_graph()[p].atom->x();
+	  typename SBL::Models::T_Conformation_traits<Conformation>::FT oldy = S.get_graph()[p].atom->y();
+	  typename SBL::Models::T_Conformation_traits<Conformation>::FT oldz = S.get_graph()[p].atom->z();
+	  const_cast<typename SBL::Models::T_Conformation_traits<Conformation>::FT&>(S.get_graph()[p].atom->x()) = x;
+	  const_cast<typename SBL::Models::T_Conformation_traits<Conformation>::FT&>(S.get_graph()[p].atom->y()) = y;
+	  const_cast<typename SBL::Models::T_Conformation_traits<Conformation>::FT&>(S.get_graph()[p].atom->z()) = z;
+	  out << ESBTL::PDB::get_atom_pdb_format(*S.get_graph()[p].atom) << std::endl;
+	  const_cast<typename SBL::Models::T_Conformation_traits<Conformation>::FT&>(S.get_graph()[p].atom->x()) = oldx;
+	  const_cast<typename SBL::Models::T_Conformation_traits<Conformation>::FT&>(S.get_graph()[p].atom->y()) = oldy;
+	  const_cast<typename SBL::Models::T_Conformation_traits<Conformation>::FT&>(S.get_graph()[p].atom->z()) = oldz;
+	}
+	template <class Conformation>
+	void operator()(const Covalent_structure& S, const Conformation& C, std::ostream& out)const
+	{
+	  for(typename Covalent_structure::Particles_iterator it = S.particles_begin();  it != S.particles_end(); it++)
+	    (*this)(S, C, *it, out);
+	}
+      };//end class To_PDB
       
     };//end class T_Particle_info_traits
 
