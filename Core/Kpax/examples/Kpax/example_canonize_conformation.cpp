@@ -9,6 +9,7 @@
 #include <SBL/Models/Conformations_file_loader.hpp>
 #include <SBL/IO/Molecular_covalent_structure_loader_from_PDB.hpp>
 #include <SBL/IO/VMD_viewer.hpp>
+#include <SBL/IO/PyMOL_viewer.hpp>
 #include <SBL/IO/Sphere_3_molecular_view.hpp>
 #include <CGAL/Cartesian.h>
 
@@ -37,8 +38,8 @@ void make_vmd_output(const Conformation& C, const std::string& color)
   std::ofstream out("canonized.vmd");
   {
     SBL::IO::VMD_viewer viewer(out);
-    viewer << std::make_pair("Canonized", std::make_pair(atoms.begin(), atoms.end()));
     viewer.set_color(color);
+    viewer << std::make_pair("Canonized", std::make_pair(atoms.begin(), atoms.end()));
   }
   out.close();
 }
@@ -75,7 +76,7 @@ int main(int argc, char *argv[])
   
   //windows size.
   int n = 3;
-  std::string color = "blue";
+  std::string color = "red";
   make_vmd_output(T, color);
 
   std::cout << "Canonized segment of radius " << n << std::endl;
