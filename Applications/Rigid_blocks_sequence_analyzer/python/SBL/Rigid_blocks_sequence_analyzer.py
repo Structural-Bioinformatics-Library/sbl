@@ -122,7 +122,7 @@ class Sequence_analyzer:
     __name_line_re__ = re.compile(">([\w\.-]+)\s+(-?\d+)\s+(\d+)")
     __fasta_line_re__ = re.compile("^[A-Za-z]+")
 
-    def __init__(self, uniprot_fasta_dir, uniprot_dir, ncbi_dir, num_cores = 4, res_directory = "", fasta_file_path = "", output_directory = ""):
+    def __init__(self, uniprot_fasta_dir, uniprot_dir, ncbi_dir, muscle, num_cores = 4, res_directory = "", fasta_file_path = "", output_directory = ""):
 
         #The directory in which the fasta Uniprot DB is stored
         self.__uniprot_fasta_dir__ = uniprot_fasta_dir
@@ -132,6 +132,11 @@ class Sequence_analyzer:
 
         #The directory in which the NCBI taxonomy DB is stored
         self.__ncbi_dir__ = ncbi_dir
+
+        #The aligner algorithm to use
+        self.__aligner__ = "clustal"
+        if muscle:
+            self.__aligner__ = "muscle"
 
         #The number of cores on which parallel computation will take place
         self.__num_cores__ = num_cores
@@ -276,7 +281,7 @@ class Sequence_analyzer:
         signature = "_".join(involved_partners)
 
         #Run the HMM
-        hmm = HMM("%s_plain_HMM" % (signature), sequences, self.__uniprot_fasta_dir__, self.__output_directory__, self.__num_cores__)
+        hmm = HMM("%s_plain_HMM" % (signature), sequences, self.__uniprot_fasta_dir__, self.__output_directory__, self.__aligner__, self.__num_cores__)
         hmm.run()
 
         self.__post_processing__(hmm, sequences, bootstrap_iterations, "_plain_HMM")
@@ -300,7 +305,7 @@ class Sequence_analyzer:
 
         #otherwise create a signature for the HMM and run it 
         signature = "_".join(involved_partners)
-        hmm = HMM("%s" % (signature), sequences, self.__uniprot_fasta_dir__, self.__output_directory__, self.__num_cores__)
+        hmm = HMM("%s" % (signature), sequences, self.__uniprot_fasta_dir__, self.__output_directory__, self.__aligner__, self.__num_cores__)
         hmm.run()
 
         if post_processing:
@@ -348,7 +353,7 @@ class Sequence_analyzer:
 
 
             #create and a new HMM
-            bootstrap_hmm = HMM("%s_bootstrap_%s" % (signature, i+1), sequences, self.__uniprot_fasta_dir__, self.__output_directory__, self.__num_cores__)
+            bootstrap_hmm = HMM("%s_bootstrap_%s" % (signature, i+1), sequences, self.__uniprot_fasta_dir__, self.__output_directory__, self.__aligner__, self.__num_cores__)
             bootstrap_hmm.run()
             accession_codes = bootstrap_hmm.get_results_with_e_value(10)
 

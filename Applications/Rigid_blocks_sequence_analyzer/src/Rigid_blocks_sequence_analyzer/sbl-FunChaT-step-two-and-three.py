@@ -20,6 +20,7 @@ parser.add_option("--no-step-3", dest="step_three", action="store_false", defaul
 parser.add_option("--hmm_res_file", dest="hmm_res_file", type="string", help="Parse the results of an already processed HMM and perform the post-processing step." )
 parser.add_option("--bootstrap", dest="bootstrap_iterations", type="int", default=0, help="Number of bootstrap iterations to perform")
 parser.add_option("--test", dest="test", action="store_true", default=False, help="Peform a computation with a plain HMM (no motifs) for comparison purposes. " )
+parser.add_option("-m", "--muscle", dest="muscle", action="store_true", default=False, help="Use Muscle instead of Clustal Omega. " )
 
 (options, args) = parser.parse_args()
 
@@ -40,7 +41,7 @@ elif(not options.ncbi_dir):
     sys.exit("You must provide a folder containing the NCBI Sqlite DB.")
 elif(not options.output_directory):
 
-    seq_ana = Sequence_analyzer(options.uniprot_fasta_dir, options.uniprot_dir, options.ncbi_dir, options.num_cores, options.res_directory, options.fasta_file)
+    seq_ana = Sequence_analyzer(options.uniprot_fasta_dir, options.uniprot_dir, options.ncbi_dir, options.muscle, options.num_cores, options.res_directory, options.fasta_file)
 
     if options.test:
         seq_ana.run_plain_HMM(options.bootstrap_iterations)
@@ -52,7 +53,7 @@ elif(not options.output_directory):
             
 else:
     
-    seq_ana = Sequence_analyzer(options.uniprot_fasta_dir, options.uniprot_dir, options.ncbi_dir, options.num_cores, options.res_directory, options.fasta_file, options.output_directory)
+    seq_ana = Sequence_analyzer(options.uniprot_fasta_dir, options.uniprot_dir, options.ncbi_dir, options.muscle, options.num_cores, options.res_directory, options.fasta_file, options.output_directory)
 
     if options.test:
         seq_ana.run_plain_HMM(options.bootstrap_iterations)

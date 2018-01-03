@@ -93,7 +93,7 @@ class Phobius_annotator:
                 feature = Feature(self.__standard_feature_keys__[feature_key], (range_begin, range_end), self.__standard_descriptions__[feature_description])
                 annotated_sequence.add_feature(feature)
 
-        #The phobius temp file is remove on closure
+        #The phobius temp file is removed on closure
         phobius_file.close()
         #Don't forget to remove the fasta tmp file 
         os.remove(fasta_file.name)

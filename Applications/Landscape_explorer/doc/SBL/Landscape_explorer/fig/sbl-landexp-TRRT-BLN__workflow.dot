@@ -48,8 +48,8 @@ subgraph cluster_Workflow
 {
 0[fontsize=10, label=< <font color="black"><b>Start</b></font>>, shape=diamond, fillcolor=gray, style=filled];
 1[fontsize=10, label=< <font color="black"><b>End</b></font>>, shape=diamond, fillcolor=gray, style=filled];
-2[fontsize=10, label=< <font color="black"><b>Selector</b></font><br/><font color="black">--init-sample<br align="left"/></font> >, URL="group__Landscape__explorer-package.html"];
-3[fontsize=10, label=< <font color="black"><b>Extender</b></font><br/><font color="black">--moveset-mode<br align="left"/></font> >, URL="group__Landscape__explorer-package.html"];
+2[fontsize=10, label=< <font color="black"><b>Selector</b></font><br/><font color="black">--init-sample<br align="left"/>--nb-main-selector<br align="left"/>--nb-hybrid-selector<br align="left"/></font> >, URL="group__Landscape__explorer-package.html"];
+3[fontsize=10, label=< <font color="black"><b>Extender</b></font><br/><font color="black">--moveset-mode<br align="left"/>--adaptive-displace-delta<br align="left"/>--target-proba-displace-delta<br align="left"/></font> >, URL="group__Landscape__explorer-package.html"];
 4[fontsize=10, label=< <font color="black"><b>Acceptance Test</b></font><br/><font color="black">--Boltzmann-constant<br align="left"/></font> >, URL="group__Landscape__explorer-package.html"];
 5[fontsize=10, label=< <font color="black"><b>Record Sample</b></font>>, URL="group__Landscape__explorer-package.html"];
 6[fontsize=10, label=< <font color="black"><b>Update Parameters</b></font><br/><font color="black">--temperature-tuning-mode<br align="left"/>--temperature-max-reject<br align="left"/>--target-proba-acceptance<br align="left"/>--nb-tests-tuning<br align="left"/></font> >, URL="group__Landscape__explorer-package.html"];

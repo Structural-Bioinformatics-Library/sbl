@@ -11,15 +11,15 @@ from optparse import OptionParser
 from SBL import HMMER_Wrapper
 from HMMER_Wrapper import *
 
-name_line_re = re.compile(">([A-Za-z0-9\.]+)")
+name_line_re = re.compile(">([A-Za-z0-9\.-]+)")
 fasta_line_re = re.compile("^[A-Za-z]+")
 
 parser = OptionParser()
 
 # fetch the accession codes in a file
-parser.add_option("f", "--file", dest="file_name", type="string", help="Input a file containing a list of fasta sequences.")
+parser.add_option("-f", "--file", dest="file_name", type="string", help="Input a file containing a list of fasta sequences.")
 # fasta data base to run the query
-parser.add_option("d", "--database", dest="database", type="string", help="Input a FASTA database to perform the query. ")
+parser.add_option("-d", "--database", dest="database", type="string", help="Input a FASTA database to perform the query. ")
 
 (options, args) = parser.parse_args()
 
