@@ -77,6 +77,7 @@ def create_UNIPROT_db(uniprot_dir, output_path):
 
             print accession
             #add the features
+            print element.findall("{http://uniprot.org/uniprot}feature")
             for feature in element.findall("{http://uniprot.org/uniprot}feature"):
                 description = "NA"
                 begin = 0
