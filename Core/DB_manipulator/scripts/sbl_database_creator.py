@@ -98,10 +98,11 @@ def create_UNIPROT_db(uniprot_dir, output_path):
                     end = location.find("{http://uniprot.org/uniprot}position").attrib['position']
 
                 print feature_key, begin, end, description
-                exit(0)
                 #add the values in the DB
                 command = "INSERT INTO features VALUES ('%s', '%s', %s, %s, '%s');" % (feature_key, description, begin, end, accession)
                 cursor.execute(command)
+
+            exit(0)
 
             element.clear()
 
