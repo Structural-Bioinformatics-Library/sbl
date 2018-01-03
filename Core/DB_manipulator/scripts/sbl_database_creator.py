@@ -61,6 +61,8 @@ def create_UNIPROT_db(uniprot_dir, output_path):
 
     parser = ET.iterparse("%s/uniprot_trembl.xml" % uniprot_dir)
 
+    counter = 0
+
     for event, element in parser:
         #load an entry
         if element.tag=="{http://uniprot.org/uniprot}entry":
@@ -75,6 +77,7 @@ def create_UNIPROT_db(uniprot_dir, output_path):
             command = "INSERT INTO uniprot VALUES ('%s', '%s', %s);" % (accession, fasta, ncbi_id)
             cursor.execute(command)
 
+            print accession
             #add the features
             for feature in element.findall("{http://uniprot.org/uniprot}feature"):
                 description = "NA"
@@ -97,12 +100,14 @@ def create_UNIPROT_db(uniprot_dir, output_path):
                     begin = location.find("{http://uniprot.org/uniprot}position").attrib['position']
                     end = location.find("{http://uniprot.org/uniprot}position").attrib['position']
 
-                print feature_key, begin, end, description
                 #add the values in the DB
                 command = "INSERT INTO features VALUES ('%s', '%s', %s, %s, '%s');" % (feature_key, description, begin, end, accession)
                 cursor.execute(command)
 
             element.clear()
+            counter += 1
+            if counter > 10:
+                break
 
     cursor.execute("CREATE UNIQUE INDEX accession_on_uniprot ON uniprot(accession);")
 
