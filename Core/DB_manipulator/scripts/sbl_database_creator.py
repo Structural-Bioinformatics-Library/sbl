@@ -75,9 +75,7 @@ def create_UNIPROT_db(uniprot_dir, output_path):
             command = "INSERT INTO uniprot VALUES ('%s', '%s', %s);" % (accession, fasta, ncbi_id)
             cursor.execute(command)
 
-            print accession
             #add the features
-            print element.findall("{http://uniprot.org/uniprot}keyword")
             for feature in element.findall("{http://uniprot.org/uniprot}feature"):
                 description = "NA"
                 begin = 0
@@ -103,8 +101,6 @@ def create_UNIPROT_db(uniprot_dir, output_path):
                 #add the values in the DB
                 command = "INSERT INTO features VALUES ('%s', '%s', %s, %s, '%s');" % (feature_key, description, begin, end, accession)
                 cursor.execute(command)
-
-            exit(0)
 
             element.clear()
 
