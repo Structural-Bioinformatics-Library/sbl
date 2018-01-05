@@ -44,6 +44,23 @@ void make_vmd_output(const Conformation& C, const std::string& color)
   out.close();
 }
 
+void make_vmd_output_for_VA(const Canonize_conformation::Canonized_segment& C, const std::vector<double>& com, const std::string& color, std::ofstream& out)
+{
+  std::vector<Sphere_3> atoms;
+  for(typename Canonize_conformation::Canonized_segment::const_iterator it = C.begin();
+      it != C.end();
+      it++)
+    atoms.push_back(Sphere_3(Point_3(it->second[0], it->second[1], it->second[2]), 1));
+
+  atoms.push_back(Sphere_3(Point_3(com[0], com[1], com[2]), 1));
+
+  {
+    SBL::IO::VMD_viewer viewer(out);
+    viewer.set_color(color);
+    viewer << std::make_pair("Canonized", std::make_pair(atoms.begin(), atoms.end()));
+  }
+}
+
 int main(int argc, char *argv[])
 {
   if(argc < 3)
@@ -63,7 +80,7 @@ int main(int argc, char *argv[])
 
   const Covalent_structure& S = structure_loader.get_covalent_structure(0);
   const Conformation& C = conformation_loader.get_geometric_model_ensemble()[0];
-  
+
   int pos = atoi(argv[3]);
   Covalent_structure::Particle_rep p = atoi(argv[3]);
   
@@ -90,6 +107,23 @@ int main(int argc, char *argv[])
       std::cout << "Pos : " << p << ", " << it->first << std::endl;
       std::cout << "  " << it->second << std::endl;
     }
-  
+
+  std::ofstream out_va("virtual_atoms.vmd");
+  std::vector<double> com = op.get_center_of_mass(T);
+
+  make_vmd_output_for_VA(segment, com, color, out_va);
+
+  std::cout << "Printing virtual atoms" << std::endl;
+
+  segment = op(S, C, p, n, true);
+
+  for(Canonize_conformation::Canonized_segment::const_iterator it = segment.begin(); it != segment.end(); it++)
+    {
+      std::cout << "Pos : " << p << ", " << it->first << std::endl;
+      std::cout << "  " << it->second << std::endl;
+    }
+
+  make_vmd_output_for_VA(segment, com, "red", out_va);
+  out.close();
   return 0;
 }

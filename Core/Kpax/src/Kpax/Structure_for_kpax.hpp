@@ -39,6 +39,12 @@
 #include <SBL/IO/ESBTL_residue_view.hpp>
 
 
+#ifndef _CGAL_CARTESIAN_D_H_
+#define _CGAL_CARTESIAN_D_H_
+#include <CGAL/Cartesian_d.h>
+#endif
+
+
 //List of classes
 template <class Residue, class CanonizedSegment>
 class T_Alignment_residue;
@@ -87,7 +93,6 @@ private:
 
   //To determine if this residue is on the border of a chain break
   bool m_border;
-
 
 public:
 
@@ -206,6 +211,12 @@ public:
     return this->m_virtual_atoms.at(k);
   }
 
+  inline void check_if_SSE()
+  {
+    assert(!this->m_segment.empty());
+
+  }
+
   template <class Viewer>
   inline static void Molecular_view(Viewer& viewer, Self& other)
   {
@@ -222,7 +233,6 @@ public:
   }
 
 };
-
 
   //------------------------ Structure (for Kpax) -----------------------------------------//
 

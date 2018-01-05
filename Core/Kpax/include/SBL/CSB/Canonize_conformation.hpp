@@ -81,7 +81,11 @@ namespace SBL
 
       typedef typename CovalentStructure::Particle_rep             Particle_rep;
 
-      typedef std::map<int, std::vector<FT> >                      Canonized_segment;
+      typedef typename CGAL::Cartesian<FT>::Point_3                Point_3;
+
+      typedef typename CGAL::Cartesian<FT>::Vector_3               Vector_3;
+
+      typedef typename std::map<int, Point_3>                      Canonized_segment;
 
       //! \name Functors
       //! @{
@@ -119,10 +123,12 @@ namespace SBL
       //! @}
       //! \name Base Geometry
       //! @{
-  
-    private:
+
+    public:
 
       inline std::vector<FT> get_center_of_mass(const std::vector<FT>& C)const;
+  
+    private:
 
       //Based on : https://en.wikipedia.org/wiki/Cross_product
       inline std::vector<FT> get_cross_product(const std::vector<FT>& u, const std::vector<FT>& v)const;
@@ -176,30 +182,30 @@ namespace SBL
       
       assert(this->is_Ca(S, Ca));
       if(!this->is_Ca(S, Ca))
-	return segment;
+        return segment;
     
       std::pair<bool, std::pair<Particle_rep, Particle_rep> > cn = this->find_adjacents_C_N(S, Ca);
       if(!cn.first)
-	return segment;
+        return segment;
 	
       ConformationType T;
       Conformation_traits::build(Conformation_traits::dimension(C),
-				 Conformation_traits::begin(C),
-				 Conformation_traits::end(C),
-				 T);
+                                 Conformation_traits::begin(C),
+                                 Conformation_traits::end(C),
+                                 T);
 
       //Translation to put Ca at the origin
       this->make_translation(T, S.get_model_position(Ca));
-    
+      
       //Rotation to put C on the z axis, with a negative z-coordinate
       this->make_rotation(T, this->get_rot_z(T, S.get_model_position(cn.second.first)));
-    
+      
       //Rotation to put N on the xz plane, with a positive x-coordinate
       this->make_rotation(T, this->get_rot_xz(T, S.get_model_position(cn.second.second)));
-
+      
       std::vector<FT> com;
       if(use_virtual_atom)
-	com = this->get_center_of_mass(T);
+        com = this->get_center_of_mass(T);
       this->build_segment_from_covalent_structure(S, T, com, Ca, n, segment, use_virtual_atom);
       return segment;
     }
@@ -496,99 +502,160 @@ namespace SBL
 	rot = this->get_rotation_matrix(axis, cos, sin);	
       return rot;
     } 
-	
+
     template <class CovalentStructure, class ConformationType>
     void
     T_Canonize_conformation <CovalentStructure, ConformationType>::
     build_segment_from_covalent_structure(const CovalentStructure& S, const ConformationType& C, const std::vector<FT>& com, Particle_rep Ca, int n, Canonized_segment& segment, bool use_virtual_atom)const
-    {      
-      std::vector<FT> dir(3, 0);
-      std::vector<FT> coords(3, 0);
+    {
+
+      Point_3 CAp(S.get_x(C, Ca), S.get_y(C, Ca), S.get_z(C, Ca));
 
       if(use_virtual_atom)
-	{
-	  dir[0] = com[0] - S.get_x(C, Ca);
-	  dir[1] = com[1] - S.get_y(C, Ca);
-	  dir[2] = com[2] - S.get_z(C, Ca);
-	  FT d = CGAL::sqrt(dir[0]*dir[0] + dir[1]*dir[1] + dir[2]*dir[2]);
-	  dir[0] *= 2/d;
-	  dir[1] *= 2/d;
-	  dir[2] *= 2/d;      
-	  coords[0] = S.get_x(C, Ca) + dir[0];
-	  coords[1] = S.get_y(C, Ca) + dir[0];
-	  coords[2] = S.get_z(C, Ca) + dir[0];
-	}
-      else
-	{
-	  coords[0] = S.get_x(C, Ca);
-	  coords[1] = S.get_y(C, Ca);
-	  coords[2] = S.get_z(C, Ca);
-	}
-      segment.insert(std::make_pair(0, coords));
-	
+        {
+          Point_3 center_of_mass(com[0], com[1], com[2]);
+          Vector_3 CA_to_com(CAp, center_of_mass);
+          CA_to_com /= CGAL::sqrt(CA_to_com.squared_length());
+          CAp = CAp + 2 * CA_to_com;
+        }
+      segment.insert(std::make_pair(0, CAp));
+
       Particle_rep p = Ca;
       for(int i = 1; i <= n; i++)
-	{
-	  std::pair<bool, Particle_rep> q = this->get_next_Ca_in_backbone(S, p, false);
-	  if(q.first)
-	    {
-	      if(use_virtual_atom)
-		{
-		  dir[0] = com[0] - S.get_x(C, q.second);
-		  dir[1] = com[1] - S.get_y(C, q.second);
-		  dir[2] = com[2] - S.get_z(C, q.second);
-		  FT d = CGAL::sqrt(dir[0]*dir[0] + dir[1]*dir[1] + dir[2]*dir[2]);
-		  dir[0] *= 2/d;
-		  dir[1] *= 2/d;
-		  dir[2] *= 2/d;
-		  coords[0] = S.get_x(C, q.second) + dir[0];
-		  coords[1] = S.get_y(C, q.second) + dir[1];
-		  coords[2] = S.get_z(C, q.second) + dir[2];
-		}
-	      else
-		{
-		  coords[0] = S.get_x(C, q.second);
-		  coords[1] = S.get_y(C, q.second);
-		  coords[2] = S.get_z(C, q.second);
-		}
-	      segment.insert(std::make_pair(i, coords));
-	      p = q.second;
-	    }
-	  else
-	    break;
-	}
+        {
+          std::pair<bool, Particle_rep> q = this->get_next_Ca_in_backbone(S, p, false);
+          if(q.first)
+            {
+              Point_3 CApk(S.get_x(C, q.second), S.get_y(C, q.second), S.get_z(C, q.second));
+              if(use_virtual_atom)
+                {
+                  Point_3 center_of_mass(com[0], com[1], com[2]);
+                  Vector_3 CA_to_com(CApk, center_of_mass);
+                  CA_to_com /= CGAL::sqrt(CA_to_com.squared_length());
+                  CApk = CApk + 2 * CA_to_com;
+                }
+              segment.insert(std::make_pair(i, CApk));
+              p = q.second;
+            }
+          else
+            break;
+        }
+
       p = Ca;
       for(int i = -1; i >= -n; i--)
-	{
-	  std::pair<bool, Particle_rep> q = this->get_next_Ca_in_backbone(S, p, true);
-	  if(q.first)
-	    {
-	      if(use_virtual_atom)
-		{
-		  dir[0] = com[0] - S.get_x(C, q.second);
-		  dir[1] = com[1] - S.get_y(C, q.second);
-		  dir[2] = com[2] - S.get_z(C, q.second);
-		  FT d = CGAL::sqrt(dir[0]*dir[0] + dir[1]*dir[1] + dir[2]*dir[2]);
-		  dir[0] *= 2/d;
-		  dir[1] *= 2/d;
-		  dir[2] *= 2/d;
-		  coords[0] = S.get_x(C, q.second) - dir[0];
-		  coords[1] = S.get_y(C, q.second) - dir[1];
-		  coords[2] = S.get_z(C, q.second) - dir[2];
-		}
-	      else
-		{
-		  coords[0] = S.get_x(C, q.second);
-		  coords[1] = S.get_y(C, q.second);
-		  coords[2] = S.get_z(C, q.second);
-		}
-	      segment.insert(std::make_pair(i, coords));
-	      p = q.second;
-	    }
-	  else
-	    break;
-	}
+        {
+          std::pair<bool, Particle_rep> q = this->get_next_Ca_in_backbone(S, p, true);
+          if(q.first)
+            {
+              Point_3 CApk(S.get_x(C, q.second), S.get_y(C, q.second), S.get_z(C, q.second));
+              if(use_virtual_atom)
+                {
+                  Point_3 center_of_mass(com[0], com[1], com[2]);
+                  Vector_3 CA_to_com(CApk, center_of_mass);
+                  CA_to_com /= CGAL::sqrt(CA_to_com.squared_length());
+                  CApk = CApk + 2 * CA_to_com;
+                }
+              segment.insert(std::make_pair(i, CApk));
+              p = q.second;
+            }
+          else
+            break;
+        }
     }
+
+    //XRT::KEPT HERE IN CASE
+  //   template <class CovalentStructure, class ConformationType>
+  //   void
+  //   T_Canonize_conformation <CovalentStructure, ConformationType>::
+  //   build_segment_from_covalent_structure(const CovalentStructure& S, const ConformationType& C, const std::vector<FT>& com, Particle_rep Ca, int n, Canonized_segment& segment, bool use_virtual_atom)const
+  //   {      
+  //     std::vector<FT> dir(3, 0);
+  //     std::vector<FT> coords(3, 0);
+
+  //     if(use_virtual_atom)
+	// {
+	//   dir[0] = com[0] - S.get_x(C, Ca);
+	//   dir[1] = com[1] - S.get_y(C, Ca);
+	//   dir[2] = com[2] - S.get_z(C, Ca);
+	//   FT d = CGAL::sqrt(dir[0]*dir[0] + dir[1]*dir[1] + dir[2]*dir[2]);
+	//   dir[0] *= 2/d;
+	//   dir[1] *= 2/d;
+	//   dir[2] *= 2/d;      
+	//   coords[0] = S.get_x(C, Ca) + dir[0];
+	//   coords[1] = S.get_y(C, Ca) + dir[0];
+	//   coords[2] = S.get_z(C, Ca) + dir[0];
+	// }
+  //     else
+	// {
+	//   coords[0] = S.get_x(C, Ca);
+	//   coords[1] = S.get_y(C, Ca);
+	//   coords[2] = S.get_z(C, Ca);
+	// }
+  //     segment.insert(std::make_pair(0, coords));
+	
+  //     Particle_rep p = Ca;
+  //     for(int i = 1; i <= n; i++)
+	// {
+	//   std::pair<bool, Particle_rep> q = this->get_next_Ca_in_backbone(S, p, false);
+	//   if(q.first)
+	//     {
+	//       if(use_virtual_atom)
+	// 	{
+	// 	  dir[0] = com[0] - S.get_x(C, q.second);
+	// 	  dir[1] = com[1] - S.get_y(C, q.second);
+	// 	  dir[2] = com[2] - S.get_z(C, q.second);
+	// 	  FT d = CGAL::sqrt(dir[0]*dir[0] + dir[1]*dir[1] + dir[2]*dir[2]);
+	// 	  dir[0] *= 2/d;
+	// 	  dir[1] *= 2/d;
+	// 	  dir[2] *= 2/d;
+	// 	  coords[0] = S.get_x(C, q.second) + dir[0];
+	// 	  coords[1] = S.get_y(C, q.second) + dir[1];
+	// 	  coords[2] = S.get_z(C, q.second) + dir[2];
+	// 	}
+	//       else
+	// 	{
+	// 	  coords[0] = S.get_x(C, q.second);
+	// 	  coords[1] = S.get_y(C, q.second);
+	// 	  coords[2] = S.get_z(C, q.second);
+	// 	}
+	//       segment.insert(std::make_pair(i, coords));
+	//       p = q.second;
+	//     }
+	//   else
+	//     break;
+	// }
+  //     p = Ca;
+  //     for(int i = -1; i >= -n; i--)
+	// {
+	//   std::pair<bool, Particle_rep> q = this->get_next_Ca_in_backbone(S, p, true);
+	//   if(q.first)
+	//     {
+	//       if(use_virtual_atom)
+	// 	{
+	// 	  dir[0] = com[0] - S.get_x(C, q.second);
+	// 	  dir[1] = com[1] - S.get_y(C, q.second);
+	// 	  dir[2] = com[2] - S.get_z(C, q.second);
+	// 	  FT d = CGAL::sqrt(dir[0]*dir[0] + dir[1]*dir[1] + dir[2]*dir[2]);
+	// 	  dir[0] *= 2/d;
+	// 	  dir[1] *= 2/d;
+	// 	  dir[2] *= 2/d;
+	// 	  coords[0] = S.get_x(C, q.second) - dir[0];
+	// 	  coords[1] = S.get_y(C, q.second) - dir[1];
+	// 	  coords[2] = S.get_z(C, q.second) - dir[2];
+	// 	}
+	//       else
+	// 	{
+	// 	  coords[0] = S.get_x(C, q.second);
+	// 	  coords[1] = S.get_y(C, q.second);
+	// 	  coords[2] = S.get_z(C, q.second);
+	// 	}
+	//       segment.insert(std::make_pair(i, coords));
+	//       p = q.second;
+	//     }
+	//   else
+	//     break;
+	// }
+  //   }
 
     template <class CovalentStructure, class ConformationType>
     std::pair<bool, typename T_Canonize_conformation <CovalentStructure, ConformationType>::Particle_rep>

@@ -40,6 +40,11 @@
 
 */
 
+#ifndef _CGAL_CARTESIAN_D_H_
+#define _CGAL_CARTESIAN_D_H_
+#include <CGAL/Cartesian_d.h>
+#endif
+
 
 namespace SBL
 {
@@ -63,27 +68,33 @@ namespace SBL
 
     public:
 
-      typedef StructureType                          Structure_type;
+      typedef StructureType                                 Structure_type;
 
-      typedef T_Kpax<Structure_type>                 Self;
+      typedef T_Kpax<Structure_type>                        Self;
 
-      typedef typename Structure_type::value_type    Canonized_residue;
+      typedef typename Structure_type::value_type           Canonized_residue;
 
-      typedef typename Canonized_residue::SSE_Type   SSE_Type;
+      typedef typename Canonized_residue::Canonized_segment Canonized_segment;
 
-      typedef std::pair<int, int>                    Aligned_pair;
+      typedef typename Canonized_residue::SSE_Type          SSE_Type;
 
-      typedef std::vector<Aligned_pair>              Alignment_type;
+      typedef typename CGAL::Cartesian<double>::Point_3     Point_3;
 
-      typedef double                                 Score_type;
+      typedef std::pair<int, int>                           Aligned_pair;
 
-      typedef std::pair<Score_type, Alignment_type>  DP_matrix_item;
+      typedef std::vector<Aligned_pair>                     Alignment_type;
 
-      typedef std::vector<DP_matrix_item>            DP_matrix;
+      typedef double                                        Score_type;
 
-      typedef std::map<int, double>                  Parameter_map;
+      typedef std::pair<Score_type, Alignment_type>         DP_matrix_item;
 
-      typedef std::vector<SSE_Type>                  SSE_map;
+      typedef std::vector<DP_matrix_item>                   DP_matrix;
+
+      typedef std::map<int, double>                         Parameter_map;
+
+      typedef std::vector<SSE_Type>                         SSE_map;
+
+      typedef std::vector<Point_3>                          Point_cloud;
 
     private:
 
@@ -119,6 +130,19 @@ namespace SBL
 
       //! Second structure SSE map
       SSE_map m_sse_map_two;
+
+      //! First structure as point cloud (for rigid transformations)
+      Point_cloud m_point_cloud_1;
+
+      //! Second structure as point cloud (for rigid transformations)
+      Point_cloud m_point_cloud_2;
+
+      //Theoretical helix and strand to check
+      static Canonized_segment s_helix;
+      static Canonized_segment s_strand;
+
+      //Use pdb SSE or templates to infer SSE type
+
 
       //! @}
       //! \name Constructors
@@ -169,7 +193,19 @@ namespace SBL
 
       inline double compute_Kpax_score(const Canonized_residue& CA_i, const Canonized_residue& CA_j);
 
-      inline double get_gap_penalty(const Canonized_residue& CA_i, const Canonized_residue& CA_i_minus_one);
+      //Init structures necessary for later computations (SSE map and point cloud)
+      inline void initialize_in_built_structures_1(const Structure_type& structure);
+
+      inline void initialize_in_built_structures_2(const Structure_type& structure);
+
+      //Get gap penalty for the first chain
+      inline double get_gap_penalty_i(unsigned i);
+
+      //Get gap penalty for the second chain
+      inline double get_gap_penalty_j(unsigned j);
+
+      //OLD VERSION. DELETE ONCE TESTED
+      // inline double get_gap_penalty(const Canonized_residue& CA_i, const Canonized_residue& CA_i_minus_one);
 
       inline double get_multiplicity(const Canonized_residue& CA_i, const Canonized_residue& CA_j);
 
@@ -180,6 +216,26 @@ namespace SBL
       //! @}
 
     }; //end class T_Kpax
+
+    template <class StructureType>
+    typename T_Kpax<StructureType>::Canonized_segment
+    T_Kpax<StructureType>::
+    s_strand = {
+      {-2, Point_3(4.12383, 0.230488, 5.38752)},
+      {-1, Point_3(3.28553, -0.664512, 1.79051)},
+      {1, Point_3(-0.922124, -1.10046, -3.51854)},
+      {2, Point_3(-4.11275, -0.237963, -5.39573)}
+    };
+
+    template <class StructureType>
+    typename T_Kpax<StructureType>::Canonized_segment
+    T_Kpax<StructureType>::
+    s_helix = {
+      {-2, Point_3(4.66262, 2.68212, -0.480047)},
+      {-1, Point_3(3.63558, -0.734227, 0.830437)},
+      {1, Point_3(0.978633, 1.04936, -3.51908)},
+      {2, CGAL::Cartesian<double>::Point_3(2.96297, -2.16038, -3.96341)}
+    };
 
     //Implementation
     template <class StructureType>
@@ -377,7 +433,8 @@ namespace SBL
           if (!CA_i.is_in_segment(k) | !CA_j.is_in_segment(k))
             continue;
 
-          double squared_distance = compute_squared_distance(CA_i[k], CA_j[k]);
+          double squared_distance = CGAL::squared_distance(CA_i[k], CA_j[k]);
+          //double squared_distance = compute_squared_distance(CA_i[k], CA_j[k]);
           exponent += multiplicity * (this->m_betas[k] * squared_distance) / (4 * this->m_sigmas[k] * this->m_sigmas[k]);
         }
       return std::exp(-exponent);
@@ -400,7 +457,8 @@ namespace SBL
           if (!CA_i.is_in_segment(k) | !CA_j.is_in_segment(k))
             continue;
 
-          double squared_distance = compute_squared_distance(CA_i.get_virtual_atom(k), CA_j.get_virtual_atom(k));
+          double squared_distance = CGAL::squared_distance(CA_i.get_virtual_atom(k), CA_j.get_virtual_atom(k));
+          //double squared_distance = compute_squared_distance(CA_i.get_virtual_atom(k), CA_j.get_virtual_atom(k));
           exponent += multiplicity * (this->m_betas[k] * squared_distance) / (4 * this->m_taus[k] * this->m_taus[k]); 
         }
       return std::exp(-exponent);
@@ -416,7 +474,6 @@ namespace SBL
       return 0;
     };
 
-
     template <class StructureType>
     double
     T_Kpax<StructureType>::
@@ -429,17 +486,21 @@ namespace SBL
       return this->m_w_l * K_ij_local + this->m_w_s * K_ij_spatial + this->m_w_b * K_ij_blossum;
     };
 
+
     template <class StructureType>
     double
     T_Kpax<StructureType>::
-    get_gap_penalty(const Canonized_residue& CA_i, const Canonized_residue& CA_i_minus_one)
+    get_gap_penalty_i(unsigned i)
     {
-      //return this->m_rho;
+      assert(i >0 & i < this->m_sse_map_one.size());
+      SSE_Type sse_i = this->m_sse_map_one[i];
+      SSE_Type sse_i_minus_1 = this->m_sse_map_one[i - 1];
+
       //gap penalty policy explained in dave ritchie's paper
-      if(CA_i.get_SSE_type() == CA_i_minus_one.get_SSE_type())
-        if(CA_i.get_SSE_type() == SSE_Type::HELIX_TYPE)
+      if(sse_i == sse_i_minus_1)
+        if(sse_i == SSE_Type::HELIX_TYPE)
           return 2 * this->m_rho;
-        else if(CA_i.get_SSE_type() == SSE_Type::SHEET_TYPE)
+        else if(sse_i == SSE_Type::SHEET_TYPE)
           return this->m_rho;
         else
           return this->m_rho / 2;
@@ -448,15 +509,111 @@ namespace SBL
     };
 
     template <class StructureType>
+    double
+    T_Kpax<StructureType>::
+    get_gap_penalty_j(unsigned j)
+    {
+      assert(j > 0 & j < this->m_sse_map_two.size());
+      SSE_Type sse_j = this->m_sse_map_one[j];
+      SSE_Type sse_j_minus_1 = this->m_sse_map_one[j - 1];
+
+      //gap penalty policy explained in dave ritchie's paper
+      if(sse_j == sse_j_minus_1)
+        if(sse_j == SSE_Type::HELIX_TYPE)
+          return 2 * this->m_rho;
+        else if(sse_j == SSE_Type::SHEET_TYPE)
+          return this->m_rho;
+        else
+          return this->m_rho / 2;
+      else
+        return this->m_rho;
+    };
+
+    //OLD VERSION USED STRUCTURE KEPT HERE UNTIL TESTING
+    // template <class StructureType>
+    // double
+    // T_Kpax<StructureType>::
+    // get_gap_penalty(const Canonized_residue& CA_i, const Canonized_residue& CA_i_minus_one)
+    // {
+    //   //gap penalty policy explained in dave ritchie's paper
+    //   if(CA_i.get_SSE_type() == CA_i_minus_one.get_SSE_type())
+    //     if(CA_i.get_SSE_type() == SSE_Type::HELIX_TYPE)
+    //       return 2 * this->m_rho;
+    //     else if(CA_i.get_SSE_type() == SSE_Type::SHEET_TYPE)
+    //       return this->m_rho;
+    //     else
+    //       return this->m_rho / 2;
+    //   else
+    //     return this->m_rho;
+    // };
+
+    template <class StructureType>
+    void
+    T_Kpax<StructureType>::
+    initialize_in_built_structures_1(const Structure_type& structure)
+    {
+      Canonized_residue template_helix, template_strand;
+      template_helix.set_segment(this->s_helix);
+      template_strand.set_segment(this->s_strand);
+
+      for(typename Structure_type::const_iterator it = structure.begin();
+          it != structure.end();
+          it++)
+        {
+          //init the point cloud
+          this->m_point_cloud_1.push_back(Point_3(it->x(), it->y(), it->z()));
+
+          //init the SSE map (using Dave Ritchie's template calculation)
+          //XRT: Later add the option to use PDB registered SSEs.
+          double helix_score = this->compute_local_score(*it, template_helix);
+          double strand_score = this->compute_local_score(*it, template_strand);
+          if(helix_score > strand_score & strand_score > 0.1)
+            this->m_sse_map_one.push_back(SSE_Type::HELIX_TYPE);
+          else if (strand_score > helix_score & helix_score > 0.1)
+            this->m_sse_map_one.push_back(SSE_Type::SHEET_TYPE);
+          else
+            this->m_sse_map_one.push_back(SSE_Type::NONE_SSE_TYPE);
+        }
+    };
+
+    template <class StructureType>
+    void
+    T_Kpax<StructureType>::
+    initialize_in_built_structures_2(const Structure_type& structure)
+    {
+      Canonized_residue template_helix, template_strand;
+      template_helix.set_segment(this->s_helix);
+      template_strand.set_segment(this->s_strand);
+
+      for(typename Structure_type::const_iterator it = structure.begin();
+          it != structure.end();
+          it++)
+        {
+          //init the point cloud
+          this->m_point_cloud_2.push_back(Point_3(it->x(), it->y(), it->z()));
+
+          //init the SSE map (using Dave Ritchie's template calculation)
+          //XRT: Later add the option to use PDB registered SSEs.
+          double helix_score = this->compute_local_score(*it, template_helix);
+          double strand_score = this->compute_local_score(*it, template_strand);
+          if(helix_score > strand_score & strand_score > 0.1)
+            this->m_sse_map_two.push_back(SSE_Type::HELIX_TYPE);
+          else if (strand_score > helix_score & helix_score > 0.1)
+            this->m_sse_map_two.push_back(SSE_Type::SHEET_TYPE);
+          else
+            this->m_sse_map_two.push_back(SSE_Type::NONE_SSE_TYPE);
+        }
+    };
+
+    template <class StructureType>
     void
     T_Kpax<StructureType>::
     write_local_distance_matrix(const Structure_type& struct_1, const Structure_type& struct_2)
     {
-      std::cout << "Local score" << std::endl << std::endl;
-      std::cout << " ";
+      std::ofstream out("local_score.csv");
       for(unsigned i = 0; i < struct_1.size(); i++)
-        std::cout << "\t" << i;
-      std::cout << std::endl << std::endl;
+        out << "," << i;
+      out << std::endl;
       for(unsigned i = 0; i < struct_1.size(); i++)
         {
           std::stringstream ss;
@@ -466,10 +623,11 @@ namespace SBL
               const Canonized_residue& CA_i = struct_1[i];
               const Canonized_residue& CA_j = struct_2[j];
               double K_ij_local = this->compute_local_score(CA_i, CA_j);
-              ss << "\t" << std::setprecision(2) << K_ij_local;
+              ss << "," << std::setprecision(2) << K_ij_local;
             }
-          std::cout << ss.str() << std::endl << std::endl;
+          out << ss.str() << std::endl;
         }
+      out.close();
     }
 
     template <class StructureType>
@@ -477,11 +635,10 @@ namespace SBL
     T_Kpax<StructureType>::
     write_spatial_distance_matrix(const Structure_type& struct_1, const Structure_type& struct_2)
     {
-      std::cout << "Spatial score" << std::endl << std::endl;
-      std::cout << " ";
+      std::ofstream out("spatial_score.csv");
       for(unsigned i = 0; i < struct_1.size(); i++)
-        std::cout << "\t" << i;
-      std::cout << std::endl << std::endl;
+        out << "," << i;
+      out << std::endl;
       for(unsigned i = 0; i < struct_1.size(); i++)
         {
           std::stringstream ss;
@@ -491,22 +648,21 @@ namespace SBL
               const Canonized_residue& CA_i = struct_1[i];
               const Canonized_residue& CA_j = struct_2[j];
               double K_ij_spatial = this->compute_spatial_score(CA_i, CA_j);
-              ss << "\t" << std::setprecision(2) << K_ij_spatial;
+              ss << "," << std::setprecision(2) << K_ij_spatial;
             }
-          std::cout << ss.str() << std::endl << std::endl;
+          out << ss.str() << std::endl;
         }
+      out.close();
     }
-    
+
     template <class StructureType>
     void
     T_Kpax<StructureType>::
-    work(const Structure_type& struct_1, const Structure_type& struct_2)
+    perform_K_score_DP_step(const Structure_type& struct_1, const Structure_type& struct_2)
     {
-      this->write_local_distance_matrix(struct_1, struct_2);
-      this->write_spatial_distance_matrix(struct_1, struct_2);
-      std::exit(0);
       unsigned memory_size = std::max(struct_1.size(), struct_2.size());
       //Index 0 represents the case where no residue is taken from the corresponding chain
+      //So in the following we substract one to each index to access residues in the structures
       std::vector<Aligned_pair> template_vector;
       template_vector.reserve(memory_size);
       this->m_D.assign((struct_1.size() + 1) * (struct_2.size() + 1), std::make_pair(0, template_vector));
@@ -525,7 +681,7 @@ namespace SBL
                   if(i == 1)
                     P_A_i = this->m_rho;
                   else
-                    P_A_i = this->get_gap_penalty(struct_1[i-1], struct_1[i-2]);
+                    P_A_i = this->get_gap_penalty_i(i-1);
                 }
 
               if(!(struct_2[j-1].is_break_border()))
@@ -533,7 +689,7 @@ namespace SBL
                   if(j == 1)
                     P_B_j = this->m_rho;
                   else
-                    P_B_j = this->get_gap_penalty(struct_2[j-1], struct_2[j-2]);
+                    P_B_j = this->get_gap_penalty_j(j-1);
                 }
 
               double K_ij = this->compute_Kpax_score(struct_1[i-1], struct_2[j-1]);
@@ -580,7 +736,37 @@ namespace SBL
                 }
             }
         }
+    }
 
+    template <class StructureType>
+    void
+    T_Kpax<StructureType>::
+    perform_initial_3D_superposition()
+    {
+      
+    };
+
+    template <class StructureType>
+    void
+    T_Kpax<StructureType>::
+    perform_G_score_DP_step()
+    {
+      
+    };
+
+    template <class StructureType>
+    void
+    T_Kpax<StructureType>::
+    work(const Structure_type& struct_1, const Structure_type& struct_2)
+    {
+      //first do the DP and find possible pairings using the K score (see paper for details)
+      this->perform_K_score_DP_step(struct_1, struct_2);
+
+      //Then compute initial 3D superposition (see paper for details)
+      this->perform_initial_3D_superposition();
+
+      //Then do further rounds of DP with G score (see paper for details)
+      this->perform_G_score_DP_step();
     };
 
     template <class StructureType>
@@ -590,16 +776,16 @@ namespace SBL
     T_Kpax<StructureType>::
     operator()(const StructureType& struct_1, const StructureType& struct_2, OutputIterator out)
     {
+
+      this->initialize_in_built_structures_1(struct_1);
+      this->initialize_in_built_structures_2(struct_2);
+
       //do the dynamic programing
       this->work(struct_1, struct_2);
 
       unsigned optimal_index = this->m_D.size() - 1;
       Alignment_type alignment = this->m_D[optimal_index].second;
       Score_type score = this->m_D[optimal_index].first;
-
-      for(int i = 0; i < struct_1.size() + 1; i++)
-        for(int j = 0; j < struct_2.size() + 1; j++)
-          std::cout << i << " " << j << " " << this->m_D[(struct_2.size() + 1) * i + j].first << std::endl;
 
       //put in output iterator
       for(typename Alignment_type::iterator it = alignment.begin();
