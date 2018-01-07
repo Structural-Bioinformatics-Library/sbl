@@ -229,10 +229,7 @@ set(CPACK_RPM_PACKAGE_REQUIRES "boost-devel, CGAL-devel, gmp-devel, mpfr-devel, 
 set(CPACK_DEBIAN_PACKAGE_DEPENDS "boost-devel, CGAL-devel, gmp-devel, mpfr-devel, eigen3-devel, seqan-devel, rapidxml-devel, gromacs-devel, lpsolve, coin-or-Ipopt-devel")
 set(CPACK_PACKAGE_GROUP "Development/Tools/Other")
 
-#set(CPACK_GENERATOR "RPM" "DEB" "ZIP" "TGZ")
-set(CPACK_GENERATOR "RPM")
-#configure_file("${CMAKE_CURRENT_SOURCE_DIR}/cmake/Modules/sbl-rpm.spec.in" "${CMAKE_CURRENT_BINARY_DIR}/sbl.spec" @ONLY IMMEDIATE)
-#set(CPACK_RPM_USER_BINARY_SPECFILE "${CMAKE_CURRENT_BINARY_DIR}/sbl.spec")
+set(CPACK_GENERATOR "RPM" "DEB" "ZIP" "TGZ")
 
 include(CPack) 
 
