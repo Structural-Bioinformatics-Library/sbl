@@ -225,7 +225,7 @@ set(CPACK_PACKAGE_VENDOR "Inria")
 set(CPACK_PACKAGE_URL "https://sbl.inria.fr")
 set(CPACK_PACKAGE_DESCRIPTION "The Structurual Bioinformatics Library by Inria")
 set(CPACK_PACKAGE_SUMMARY "C++ header-only API for structural bioinformatics.")
-set(CPACK_RPM_PACKAGE_REQUIRES "boost-devel, CGAL-devel, gmp-devel, mpfr-devel, eigen3-devel, seqan-devel, rapidxml-devel, gromacs-devel, lpsolve, coin-or-Ipopt-devel")
+set(CPACK_RPM_PACKAGE_REQUIRES "boost-devel, CGAL-devel, gmp-devel, mpfr-devel, eigen3-devel, seqan-devel, rapidxml-devel, gromacs-devel, lpsolve, coin-or-Ipopt-devel, flann-devel")
 set(CPACK_DEBIAN_PACKAGE_DEPENDS "boost-devel, CGAL-devel, gmp-devel, mpfr-devel, eigen3-devel, seqan-devel, rapidxml-devel, gromacs-devel, lpsolve, coin-or-Ipopt-devel")
 set(CPACK_PACKAGE_GROUP "Development/Tools/Other")
 
