@@ -226,8 +226,13 @@ set(CPACK_PACKAGE_URL "https://sbl.inria.fr")
 set(CPACK_PACKAGE_DESCRIPTION "The Structurual Bioinformatics Library by Inria")
 set(CPACK_PACKAGE_SUMMARY "C++ header-only API for structural bioinformatics.")
 set(CPACK_RPM_PACKAGE_REQUIRES "boost-devel, CGAL-devel, gmp-devel, mpfr-devel, eigen3-devel, seqan-devel, rapidxml-devel, gromacs-devel, lpsolve, coin-or-Ipopt-devel")
-set(CPACK_DEBIAN_PACKAGE_DEPENDS "boost-devel, CGAL-devel, gmp-devel, mpfr-devel, eigen3-devel, seqan-devel, rapidxml-devel, gromacs-devel, lpsolve, coin-or-Ipopt-devel")
+set(CPACK_DEBIAN_PACKAGE_DEPENDS "libboost-dev, libcgal-dev, libgmp-dev, libmpfr-dev, libeigen3-dev, seqan-dev, librapidxml-dev, gromacs-dev, lp-solve, coinor-libipopt-dev, libflann-dev")
 set(CPACK_PACKAGE_GROUP "Development/Tools/Other")
+set(CPACK_PACKAGE_CONTACT "sbl-contact@inria.fr")
+
+#the native software paxr for archiving cannot handle long file
+#name. We change it to gnutar but it is less portable
+set(CPACK_DEBIAN_ARCHIVE_TYPE "gnutar")
 
 set(CPACK_GENERATOR "RPM" "DEB" "ZIP" "TGZ")
 
