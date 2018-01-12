@@ -128,7 +128,12 @@ namespace SBL
 
       Matrix  m_U;
       
-      Point_3 m_centroid; 
+      Point_3 m_centroid;
+
+      //XRT: TEMP DESIGN
+      std::vector<double> m_weights;
+
+      bool m_use_weights;
 
     public:
 
@@ -176,6 +181,9 @@ namespace SBL
       template <class InputIterator, class OutputIterator>
       inline OutputIterator transform(InputIterator begin, InputIterator end, OutputIterator out)const;  
 
+      //! Initialize the weights (for weighted version)
+      inline void set_weights(std::vector<double> weights) {this->m_weights = weights; this->m_use_weights = true; };
+
     public: 
     
       //! Make the rigid registration of the second container wrt the first container, and return it in the output iterator.
@@ -207,7 +215,7 @@ namespace SBL
     template <class InputIterator1, class InputIterator2>
     T_Point_cloud_rigid_registration_3<FT>::
     T_Point_cloud_rigid_registration_3(InputIterator1 begin_1, InputIterator1 end_1,
-				       InputIterator2 begin_2, InputIterator2 end_2)
+                                       InputIterator2 begin_2, InputIterator2 end_2)
     {
       this->m_has_transformation = true;
 
@@ -280,7 +288,17 @@ namespace SBL
     {
       // 2. opt translation
       // 2a. Computes covariance matrix C = X * Y^t; then, decompose C as C = V S W^t
-      Matrix C  = X * Y.transpose();
+      // XRT: OLD VERSION WE NOW USE THE WEIGHTED VERSION WERE C = sum_i w_i * X_i * Y_i^t (X_i and Y_i are the lines of X and Y)
+      // Matrix C  = X * Y.transpose();
+      Matrix C(dimension, dimension);
+      if(!this->m_use_weights)
+        C = X * Y.transpose();
+      else
+        {
+          C = Matrix::Zero(dimension, dimension);
+          for (std::size_t i = 0; i < X.cols(); i++)
+            C += this->m_weights[i] * X.col(i) * (Y.col(i)).transpose();
+        }
 
       // 3 Computes SVD decomposition C = V S W^t
       Eigen::JacobiSVD<Matrix> svd(C, Eigen::ComputeFullU | Eigen::ComputeFullV);

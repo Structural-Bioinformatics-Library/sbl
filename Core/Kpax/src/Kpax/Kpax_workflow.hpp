@@ -229,6 +229,7 @@ load_chain(Structure& chain, const Covalent_structure& S, const Conformation& C)
     {
       std::string atom_name = (S.get_graph())[*it].atom_name; 
       //Search for the Calpha carbons
+      assert(strcmp(atom_name.c_str(), "CA") == 0);
       if(strcmp(atom_name.c_str(), "CA") != 0)
         continue;
 
@@ -243,13 +244,13 @@ load_chain(Structure& chain, const Covalent_structure& S, const Conformation& C)
       chain.back().set_virtual_atoms(va);
 
       //To check for breaks
-      if(it == begin) continue;
-      unsigned resid = (S.get_graph())[*it].res_id;
-      it--;
+      // if(it == begin) continue;
+      // unsigned resid = (S.get_graph())[*it].res_id;
+      // it--;
 
-      if((S.get_graph())[*it].res_id != (resid - 1))
-        chain.back().set_break_flag();
-      it++;
+      // if((S.get_graph())[*it].res_id != (resid - 1))
+      //   chain.back().set_break_flag();
+      // it++;
     }
 }
 
@@ -258,14 +259,24 @@ void
 T_Kpax_workflow<Traits>::
 get_conformation(Conformation& C, const Covalent_structure& S)
 {
+  C.assign(std::distance(S.particles_begin(), S.particles_end())*3, 0);
+
   for(typename Covalent_structure::Particles_iterator it = S.particles_begin();
       it != S.particles_end();
       it++)
     {
-      C.push_back(((S.get_graph())[*it].atom)->x());
-      C.push_back(((S.get_graph())[*it].atom)->y());
-      C.push_back(((S.get_graph())[*it].atom)->z());
+      C[S.get_model_position(*it)*3] = S.get_graph()[*it].atom->x();
+      C[S.get_model_position(*it)*3+1] = S.get_graph()[*it].atom->y();
+      C[S.get_model_position(*it)*3+2] = S.get_graph()[*it].atom->z();
     }
+  // for(typename Covalent_structure::Particles_iterator it = S.particles_begin();
+  //     it != S.particles_end();
+  //     it++)
+  //   {
+  //     C.push_back(((S.get_graph())[*it].atom)->x());
+  //     C.push_back(((S.get_graph())[*it].atom)->y());
+  //     C.push_back(((S.get_graph())[*it].atom)->z());
+  //   }
 }
 
 template <class Traits>

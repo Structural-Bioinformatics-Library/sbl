@@ -202,7 +202,7 @@ namespace SBL
       
       //Rotation to put N on the xz plane, with a positive x-coordinate
       this->make_rotation(T, this->get_rot_xz(T, S.get_model_position(cn.second.second)));
-      
+
       std::vector<FT> com;
       if(use_virtual_atom)
         com = this->get_center_of_mass(T);
