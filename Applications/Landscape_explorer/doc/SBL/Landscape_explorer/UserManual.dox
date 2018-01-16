@@ -306,13 +306,13 @@ reaches that target number.}
 acceptance test is the Metropolis criterion, which merely requires a
 temperature \eql{T} \cite landau2014guide .
 
-\sbl_begin{blue}
 \sbl_begin{options}
 The main options are:
+<br>
 \sbl_program_option_string{--temperature,  setting the initial temperature used in the Metropolis test}
 \sbl_program_option_float{--Boltzmann-constant,  multiplicative constant used in the exponant of the metropolis criterion (default is 1, i.e no multiplicative factor)}
 \sbl_end{options}
-\sbl_end{blue}
+
 
 <b>Details for \sbl_latex{\updateAcceptParams}.</b>
 After the acceptance test is performed, the temperature can be updated
@@ -345,19 +345,28 @@ The main options are:
 \sbl_end{options}
 
 
-
-<b>Details for \sbl_latex{\recordConf}.</b>
-Recording  a  conformation may  be  trivial,  if the  conformation  is
-plainly added to a container \sbl_begin{blue}such as \sbl_latex{\algoBH}\sbl_end{blue}.  In  some cases, though, the question of
-monitoring the redundancy of  the conformations generated arises.  For
-example,  if  an exploration  algorithm  generates  local minima,  one
-should identify local minima discovered several times.  This is indeed
-critical, as  energy minimizations  initialized at  different starting
-points may end up in the neighborhood of the same local minimum.
-Tracking redundancies is generally done using filters on energies
-and/or distances.
-
 \sbl_begin{blue}
+<b>Details for \sbl_latex{\recordConf}.</b>
+
+<p> In recording conformations, we face two cases which are detailed below:
+
+\li Conformations are stored into a plain vector which is later dumped
+onto the disk. The linear nature of the vector container does not
+allow efficient filtering to avoid duplicates i.e. conformations
+discovered several times. Avoiding duplicates is of particular interest
+if conformations are local minima.
+
+\li Conformations are stored in data structures providing efficient
+ways to identify and filter out duplicates.  Such data structures may
+focus on the energy or the coordinates/distances between conformtions.
+
+
+
+<p> Without filtering data structure: the case of \sbl_latex{\algoBH}.
+If no filtering is carried out during the execution, duplicates are
+easily sorted out upon termination with a script, e.g.:
+
+
  \sbl_begin{remark}
  If one wants to avoid redundancy while using \sbl_latex{\algoBH}, it can be easily done through a bash script, as follows :
  \verbatim
@@ -376,18 +385,27 @@ done < $1.txt
 \endverbatim
 Indeed, this does not guarantee anymore the number of different minima / samples that have been visited.
  \sbl_end{remark}
-\sbl_end{blue}
+
+
+<p> With filtering data structure: the case of \sbl_latex{\algoTRRT} and \sbl_latex{\algoHY}.
+
+As mentioned above, filtering consists in identifying duplicates, at a sub-linear cost
+with respect to the conformations already identified. We distinguish filtering on the 
+energy and on distances.
 
 Filtering on energy commonly consists of checking that the energy of a
 newly found conformation differs by an amount \eql{\boundEner} from those
-collected so far. Filtering on energies is in general not sufficient
-though, since the set, in conformational space, of conformations
-having a prescribed energy is generically a \eql{d-1} manifold, with \eql{d}
-the dimension of the conformational space.
+collected so far. To be performed in logarithmic time, this check requires 
+a dictionary storing conformations and their energies.
+
+Filtering on energies is in general not sufficient though, since the
+set, in conformational space, of conformations having a prescribed
+energy is generically a \eql{d-1} manifold, with \eql{d} the dimension
+of the conformational space.
 
 To filter on distances (e.g., using the least root-mean-square
 deviation, \eql{\lrmsd}), several alternatives are possible.
-One approach consists of mapping an energy (bin) to all local minima
+One approach consists of assigning  an energy (bin) to all local minima
 having energy in this bin. Upon discovering a novel minimum, it is
 then sufficient to compute distances from local minima stored with
 that energy, retaining the new candidate provided that its nearest
@@ -399,6 +417,8 @@ metric trees ~\cite yianilos1993data or generalizations such as
 proximity forests~\cite o2013you .
 This strategy also allows guaranteeing a minimum distance
 \eql{\boundDist} between any two conformations.
+
+\sbl_end{blue}
 
 
 <b>Details for \sbl_latex{\stopCond}.</b>  Four different stop
@@ -433,9 +453,10 @@ The main options are:
 \section sec-landexp-minimal-example Minimalistic example
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-This section provides a minimalistic example, showing how to run the
-explorer and exploit its results. Details to go beyond this simple
-example are provided in the subsequent sections.
+This section provides a minimalistic example based on the program
+\latex{\algoHY}, showing how to run the explorer and exploit its
+results. Details to go beyond this simple example are provided in the
+subsequent sections.
 
 
 <p><b> Goals.</b>
@@ -487,7 +508,6 @@ href="demos/data/amber.xml">here</a>.
 \li <em>cs-pdb-files</em> : a PDB file of the input molecule for
 loading its covalent structure; it can be any valid PDB file.
 
-\sbl_begin{blue}
 \sbl_begin{remark} The algorithm starts the exploration from a random
 conformation. To enforce the algorithm to start from a given
 conformation, one can use the option <em>--init-sample</em>
@@ -498,43 +518,48 @@ sbl-coordinates-file-converter.exe from the package
 \sbl_ref_package{Molecular_coordinates} can be used for converting PDB
 files or XTC files into the Point_d format. See the detailed
 descriptions for examples of such files.  \sbl_end{remark}
-\sbl_end{blue}
+
 <p><b> Output.</b>
 
-\sbl_begin{blue}
-The program produces during the run two important files named
-sbl-landexp-hybrid-BH-TRRT-atomic__minima.txt and
-sbl-landexp-hybrid-BH-TRRT-atomic__minima_energies.txt : these files
-are updated each time a new minimum is recorded and list (i) all the
+The program produces during the run two important files which are
+updated each time a new minimum is recorded:
+<ol>
+<li>  sbl-landexp-hybrid-BH-TRRT-atomic__minima.txt : 
 conformations of these minima in the Point_d format, i.e with the
-number of coordinates followed by the coordinates themselves; (ii) all
-the energies of these conformations in the same order.
-\sbl_end{blue}
+number of coordinates followed by the coordinates themselves.</li>
+
+<li>sbl-landexp-hybrid-BH-TRRT-atomic__minima_energies.txt : 
+ energies of the aforementioned  conformations in the same order.</li>
+</ol>
+
 
 <p><b> Main options and parameters.</b>
 
-\sbl_begin{blue} The main parameters are the temperature and the delta
+
+
+The main parameters are the temperature and the delta
 parameters, also called the exploration parameters. One can directly
 tuned them as follows :
 
-\li <em>temperature</em> : the initial temperature to start with
-(default is 2K); a higher temperature increases the chances of
+\li <em>temperature</em> : the initial temperature, default is 2K; 
+a higher temperature increases the chances of
 accepting high energy minima.
 
+\sbl_begin{blue} 
 \li <em>lambda-T</em> : multiplicative factor between 0 and 1 for
 adjusting the temperature during the exploration (default is 0.95); a
-lower factor makes higher variations of the temperatures.
+lower factor makes higher variations of the temperatures. ?????????
 
-\li <em>displace-delta</em> : radius if the sphere from which a sample
-is extended (default is 2 distance units); a higher delta generates
-farther samples from the original sample;
+\li <em>displace-delta</em> :  distance (lRMSD) used to define the sphere
+onto which a new sample is generated by the move-set;
+\sbl_end{blue} 
 
 \li <em>height-epsilon</em> : threshold on the potential energy under
 which two samples are considered identical (default is 0.0001); if a
 newly generated sample is identical to a recorded one, it is
-discarded; a higher threshold results on more discarded samples;
+discarded; a higher threshold results on more  samples discarded;
 
-\li <em>distance-epsilon</em> : threshold on the distance in the
+\li <em>distance-epsilon</em> : threshold on the lRMSD distance in the
 conformational space under which two samples are considered identical
 (default is 0, i.e no threshold); if a newly generated sample has no
 recorded identical sample from the height threshold, the distance
