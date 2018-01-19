@@ -44,9 +44,12 @@ loads covalent structures into DS from ???
 
 
 On the other hand, may be the most common situation is that where a
-PDB file containing all the informations is used.  In this context,
-this package provides functionalities to access all the information
-available at once.
+PDB file containing all the informations is used. Two situations:
+\li all information need
+\li specific info only needed--like for interfaces
+
+In any case, in this context, this package provides functionalities to
+access all the information available at once.
 
 
 
@@ -55,15 +58,27 @@ available at once.
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 
-Consider a PDB file containing all atoms of a polypeptide chain. The
+Consider a PDB file.
+
+
+
+. The
 following piece of code exploits various topological, geometric and
 biophysical pieces of information.
 
-\li Load the chain, namely the covalent structure and the geometry (atomic coordinates)
-application/dump:  the number of atoms of each type; count done with a map
+\li (DS: particles ESBTL) Load the chain, namely the covalent
+structure and the geometry (atomic coordinates) application/dump: the
+number of atoms of each type; count done with a map
 
-\li Iterate on the whole chain and access the pieces of information found in the PDB file
-application/dump: collect temperature factors
+Details:  covalent strucure rather than the ESBTL particles. Indeed, 
+the input PDB file does not in general ...
+
+
+\li (DS: particle ESBTL) Iterate on the whole chain and access the
+pieces of information found in the PDB file application/dump: collect
+temperature factors
+
+Detail: ESBTL sufficient...
 
 \li Iterate on the backbone and identify the three classes of atoms
 application:  store all the atoms into 3 containers, for Calpha, C, N
@@ -72,7 +87,18 @@ application:  store all the atoms into 3 containers, for Calpha, C, N
 application/dump: compute the center of mass (com) of Calpha atoms.
 nb: the code for is in canonized_conformation
 
+\li compute 3  internal coordinates : one bond length, one valence angle, one dihedral angle
+better: collect the phi and psi angles defining the ramachandran plot
+
 \li change the atomic coordinates
+
+
+\sbl_begin{remark}
+If gap or missing atom:  the following operations will fail:
+\li one
+\li two
+\sbl_end{remark}
+
 
 
 \section sec-Protein_representation-exples Implementation and functionalities
@@ -85,7 +111,6 @@ explain in which DS the pieces of information are stored
 
 \li (advanced) explain which params have to be changed if something specific is needed
 (mention the traits classes for the builders)
-
 
 
 \sbl_end_package_user_manual{Protein_representation}
