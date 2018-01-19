@@ -67,12 +67,41 @@ following piece of code exploits various topological, geometric and
 biophysical pieces of information.
 
 \li (DS: particles ESBTL) Load the chain, namely the covalent
-structure and the geometry (atomic coordinates) application/dump: the
+structure and the geometry (atomic coordinates)
+
+\snippet example_protein_representation.cpp loading
+
+\verbatim
+Covalent Structure File Loader statistics: 
+Number of loaded covalent structures: 1
+Details for each covalent structure :
+-- structure 1:
+-- -- Number of loaded atoms: 3408
+-- -- Number of particles: 5406
+-- -- Number of modeled particles: 3408
+-- -- Number of loaded conformations: 1
+-- -- Number of bonds: 5467
+-- -- Number of modeled bonds: 3469
+-- -- Number of built disulfide bonds: 4 / 4
+\endverbatim
+
+\li application/dump: the
 number of atoms of each type; count done with a map
 
 Details:  covalent strucure rather than the ESBTL particles. Indeed, 
 the input PDB file does not in general ...
 
+
+\snippet example_protein_representation.cpp count-elements
+
+\verbatim
+Number of elements of each type : 
+C : 1700
+H : 677
+N : 488
+O : 527
+S : 16
+\endverbatim
 
 \li (DS: particle ESBTL) Iterate on the whole chain and access the
 pieces of information found in the PDB file application/dump: collect
@@ -80,18 +109,84 @@ temperature factors
 
 Detail: ESBTL sufficient...
 
+\snippet example_protein_representation.cpp temp-factor
+
+\verbatim
+min / max / average of temperature factors : 0 84.09 24.6104
+\endverbatim
+
 \li Iterate on the backbone and identify the three classes of atoms
 application:  store all the atoms into 3 containers, for Calpha, C, N
+
+\snippet example_protein_representation.cpp collect-backbone
+
+\verbatim
+Found in the backbone : 352 CA, 352 C, 352 N.
+\endverbatim
+
+\li application/dump: the number of residues of each type; count done
+with a map
+
+\snippet example_protein_representation.cpp count-residues
+
+\verbatim
+Number of residues of each type : 
+ALA : 21
+ARG : 20
+ASN : 22
+ASP : 16
+CLEU : 1
+CLYS : 1
+CSER : 1
+CYS : 12
+GLN : 17
+GLU : 8
+GLY : 35
+HIS : 4
+ILE : 14
+LEU : 28
+LYS : 14
+MET : 4
+NASP : 1
+NGLN : 1
+NLYS : 1
+PHE : 9
+PRO : 11
+SER : 38
+THR : 27
+TRP : 12
+TYR : 16
+VAL : 18
+\endverbatim
 
 \li access the coordinates. 
 application/dump: compute the center of mass (com) of Calpha atoms.
 nb: the code for is in canonized_conformation
 
-\li compute 3  internal coordinates : one bond length, one valence angle, one dihedral angle
-better: collect the phi and psi angles defining the ramachandran plot
+\snippet example_protein_representation.cpp com
+
+\verbatim
+Center of mass of CA : (42.6384, -5.57105, -6.02497)
+\endverbatim
 
 \li change the atomic coordinates
 
+\snippet example_protein_representation.cpp move-atoms
+
+\verbatim
+Average distance between atoms of C and T : 2
+\endverbatim
+
+\li compute 3  internal coordinates : one bond length, one valence angle, one dihedral angle
+better: collect the phi and psi angles defining the ramachandran plot
+
+\snippet example_protein_representation.cpp int-coords
+
+\verbatim
+Bond length :1.44268
+Valence angle :0.969659
+Torsion angle :2.52485
+\endverbatim
 
 \sbl_begin{remark}
 If gap or missing atom:  the following operations will fail:
@@ -112,6 +207,10 @@ explain in which DS the pieces of information are stored
 \li (advanced) explain which params have to be changed if something specific is needed
 (mention the traits classes for the builders)
 
+
+\snippet example_protein_representation.cpp includes
+
+\snippet example_protein_representation.cpp typedefs
 
 \sbl_end_package_user_manual{Protein_representation}
 */
