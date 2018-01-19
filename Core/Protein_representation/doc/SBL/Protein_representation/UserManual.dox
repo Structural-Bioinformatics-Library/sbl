@@ -1,0 +1,72 @@
+/**
+\sbl_new_CSB_package{Protein_representation, F. Cazals and T. Dreyfus and R. Tetley, Here you should put an abstract of your package}
+*/
+
+/**
+\sbl_start_package_user_manual{Protein_representation}
+
+\sbl_add_logo_legend{Protein_representation}
+
+\sbl_add_authors{F. Cazals and T. Dreyfus and R. Tetley}
+
+\tableofcontents
+
+
+
+\section sec-Protein_representation-intro Introduction
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+
+The package \sbl_ref_package{MolecularGeometryLoader} defines the following loaders:
+\li PDB_file_loader (package \sbl_ref_package{MolecularGeometryLoader})
+
+\li Conformations_file_loader (package \sbl_ref_package{MolecularGeometryLoader})
+
+\li Covalent_structure_loader: package \sbl_ref_package{Molecular_covalent_structure}
+
+
+
+low level packages to load the various pieces of informtion: list
+
+this packages encapsulates the previous ones so as to
+
+ease the access to the various pieces of information
+
+
+
+\section sec-Protein_representation-tuto Tutorial
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+Consider a PDB file containing all atoms of a polypeptide chain. The
+following tutorial shows how to:
+
+\li Load the chain, namely the covalent structure and the geometry (atomic coordinates)
+
+\li Iterate on the whole chain and access the pieces of information found in the PDB file
+
+\li Iterate on the backbone and identify the three classes of atoms
+application:  store all the atoms into 3 containers
+
+\li access the coordinates. 
+application: compute the center of mass (com) of Calpha atoms.
+nb: the code for is in canonized_conformation
+
+\li change the atomic coordinates
+
+
+\section sec-Protein_representation-exples Implementation and functionalities
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+Todo: 
+
+\li link the previous functionalities to the low-level packages
+
+\li (advanced) explain which params have to be changed if something specific is needed
+(mention the traits classes for the builders)
+
+
+
+\sbl_end_package_user_manual{Protein_representation}
+*/
