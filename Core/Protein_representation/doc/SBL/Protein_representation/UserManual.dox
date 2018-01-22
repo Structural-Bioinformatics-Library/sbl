@@ -58,8 +58,20 @@ access all the information available at once.
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 
-\tored{This is good. my suggestion: add subsection related to the information accessed -- 
-the underlying DS}
+\tored{important remarks just below}
+
+(1) we are still missing a high level class / representation: Protein_representation,
+that would give access to all information. The following are too low level for catchy marketing
+\li (0) and (0)[0] 
+\li S.get_graph()[*it] : S should have a [] operator
+\li internal coords: having to declare an object 
+ Internal_coordinates ic; is a bit annoying. ideally, 
+this should be accessed in one shot
+p.get_distance(particle1, particle2)
+(2) in anycase: add subsection related to the information accessed -- 
+the underlying DS
+
+
 
 Consider a PDB file.
 
