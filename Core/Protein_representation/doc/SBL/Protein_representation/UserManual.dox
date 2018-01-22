@@ -58,6 +58,9 @@ access all the information available at once.
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 
+\tored{This is good. my suggestion: add subsection related to the information accessed -- 
+the underlying DS}
+
 Consider a PDB file.
 
 
