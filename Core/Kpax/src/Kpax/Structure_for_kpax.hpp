@@ -179,6 +179,8 @@ public:
   inline Atoms_iterator atoms_begin(){return this->m_res->atoms_begin(); };
   inline Atoms_iterator atoms_end(){return this->m_res->atoms_end(); };
 
+  //inline bool is_N_terminal()
+
   inline std::set<int> get_segment_range()const
   {
     std::set<int> range;
