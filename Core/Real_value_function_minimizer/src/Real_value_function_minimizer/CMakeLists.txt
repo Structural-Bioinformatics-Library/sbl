@@ -11,8 +11,8 @@ if (SBL_FOUND)
     
   if(NOT SBL_MISSING_DEPENDENCIES)
     create_sbl_application(sbl-bln-quencher)
-    #create_sbl_application(sbl-amber-quencher)
-    #create_sbl_application(sbl-charmm-quencher)
+    create_sbl_application(sbl-amber-quencher)
+    create_sbl_application(sbl-charmm-quencher)
   endif()
  
 endif()

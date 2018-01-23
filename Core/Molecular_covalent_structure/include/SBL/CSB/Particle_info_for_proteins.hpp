@@ -50,14 +50,8 @@
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
 #endif
 
-#ifndef _ESBTL_DEFAULT_H_
-#define _ESBTL_DEFAULT_H_
-#include <ESBTL/default.h>
-#endif
-
-#ifndef _ESBTL_CGAL_EPIC_KERNEL_WITH_ATOM_H_
-#define _ESBTL_CGAL_EPIC_KERNEL_WITH_ATOM_H_
-#include <ESBTL/CGAL/EPIC_kernel_with_atom.h>
+#ifndef _SBL_MODELS_CONFORMATION_TRAITS_HPP_
+#include <SBL/Models/Conformation_traits.hpp>
 #endif
 
 namespace SBL
@@ -66,7 +60,7 @@ namespace SBL
   namespace CSB
   {
     //List of classes
-    template <class SystemItems, class Point3> struct T_Particle_info_for_proteins;
+    template <class ParticleTraits> struct T_Particle_info_for_proteins;
     
     /**
        \sbl_add_package_main_class{Molecular_covalent_structure, T_Particle_info_for_proteins,
@@ -74,41 +68,36 @@ namespace SBL
 
        \details Information on the particle to attach to the vertices of the covalent structure when using it with force fields.
 
-       \tparam SystemItems Traits class defining items used for representing ESBTL atoms
-
-       \tparam Point3 Geometric representation of an atom
+       \tparam ParticleTraits Traits class defining the particle type, as defined in \sbl_ref_package{ParticleTraits}
        }
     */
-    template<class SystemItems = ESBTL::Default_system_items, class Point3 = ESBTL::CGAL::EPIC_kernel_with_atom::Point_3>
+    template<class ParticleTraits>
     struct T_Particle_info_for_proteins
-    {
-      typedef T_Particle_info_for_proteins<SystemItems, Point3> Self;
-      typedef SystemItems                                      System_items;
-      typedef Point3                                           Point_3;
-      typedef SBL::CSB::T_Molecular_covalent_structure<Self>   Covalent_structure;      
-      const typename ESBTL::Molecular_system<SystemItems, Point3>::Atom* atom;
-      int                                         res_id;
-      std::string                                 res_name;
-      std::string                                 atom_name;
-      char                                        chain_id;
-
+    {    
+      const typename ParticleTraits::Particle_type* atom;
+      int                                           res_id;
+      std::string                                   res_name;
+      std::string                                   atom_name;
+      char                                          chain_id;
     };//end struct T_Particle_info_for_proteins
 
-    template<class SystemItems, class Point3>
-    class T_Particle_info_traits<T_Particle_info_for_proteins<SystemItems, Point3> >
+    template<class ParticleTraits>
+    class T_Particle_info_traits<T_Particle_info_for_proteins<ParticleTraits> >
     {
-      
+
     public:
+
+      typedef T_Particle_info_traits<T_Particle_info_for_proteins<ParticleTraits> > Self;
+
+      typedef ParticleTraits                                                        Particle_traits;
       
-      typedef T_Particle_info_traits<T_Particle_info_for_proteins<SystemItems, Point3> > Self;
-      
-      typedef T_Particle_info_for_proteins<SystemItems, Point3>                          Particle_info;
+      typedef T_Particle_info_for_proteins<ParticleTraits>                          Particle_info;
 
-      typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info>                   Covalent_structure;
+      typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info>               Covalent_structure;
 
-      typedef typename Covalent_structure::Particle_rep                                 Particle_rep;
+      typedef typename Covalent_structure::Particle_rep                             Particle_rep;
 
-      typedef typename ESBTL::Molecular_system<SystemItems, Point3>::Atom               Atom_type;
+      typedef typename ParticleTraits::Particle_type                                Atom_type;
 
     public :
 
@@ -191,7 +180,7 @@ namespace SBL
       public :
 	inline void operator()(std::ostream& out, const Particle_info& info)const
 	{
-	  out << info.atom_name + "-" + info.res_name;
+	  out << info.res_name + "-" + info.atom_name;
 	}      
       };//end class Printer
     
@@ -227,12 +216,40 @@ namespace SBL
 	}
 	
       };//end class Aliases
+
+      class To_PDB
+      {
+      public :
+	template <class Conformation>
+	void operator()(const Covalent_structure& S, const Conformation& C, typename Covalent_structure::Particle_rep p, std::ostream& out)const
+	{
+	  typename SBL::Models::T_Conformation_traits<Conformation>::FT x = S.get_x(C, p);
+	  typename SBL::Models::T_Conformation_traits<Conformation>::FT y = S.get_y(C, p);
+	  typename SBL::Models::T_Conformation_traits<Conformation>::FT z = S.get_z(C, p);
+	  typename SBL::Models::T_Conformation_traits<Conformation>::FT oldx = S.get_graph()[p].atom->x();
+	  typename SBL::Models::T_Conformation_traits<Conformation>::FT oldy = S.get_graph()[p].atom->y();
+	  typename SBL::Models::T_Conformation_traits<Conformation>::FT oldz = S.get_graph()[p].atom->z();
+	  const_cast<typename SBL::Models::T_Conformation_traits<Conformation>::FT&>(S.get_graph()[p].atom->x()) = x;
+	  const_cast<typename SBL::Models::T_Conformation_traits<Conformation>::FT&>(S.get_graph()[p].atom->y()) = y;
+	  const_cast<typename SBL::Models::T_Conformation_traits<Conformation>::FT&>(S.get_graph()[p].atom->z()) = z;
+	  out << ESBTL::PDB::get_atom_pdb_format(*S.get_graph()[p].atom) << std::endl;
+	  const_cast<typename SBL::Models::T_Conformation_traits<Conformation>::FT&>(S.get_graph()[p].atom->x()) = oldx;
+	  const_cast<typename SBL::Models::T_Conformation_traits<Conformation>::FT&>(S.get_graph()[p].atom->y()) = oldy;
+	  const_cast<typename SBL::Models::T_Conformation_traits<Conformation>::FT&>(S.get_graph()[p].atom->z()) = oldz;
+	}
+	template <class Conformation>
+	void operator()(const Covalent_structure& S, const Conformation& C, std::ostream& out)const
+	{
+	  for(typename Covalent_structure::Particles_iterator it = S.particles_begin();  it != S.particles_end(); it++)
+	    (*this)(S, C, *it, out);
+	}
+      };//end class To_PDB
       
     };//end class T_Particle_info_traits
 
-    template<class SystemItems, class Point3>
+    template<class ParticleTraits>
     std::unordered_map<std::string, std::string>
-    T_Particle_info_traits<T_Particle_info_for_proteins<SystemItems, Point3> >::Aliases::aliases = {{"1HH3", "HH31"}, {"2HH3", "HH32"}, {"3HH3", "HH33"}, {"1HB", "HB1"}, {"2HB", "HB2"}, {"3HB", "HB3"}};
+    T_Particle_info_traits<T_Particle_info_for_proteins<ParticleTraits> >::Aliases::aliases = {{"1HH3", "HH31"}, {"2HH3", "HH32"}, {"3HH3", "HH33"}, {"1HB", "HB1"}, {"2HB", "HB2"}, {"3HB", "HB3"}};
 
   }//end namespace CSB
 

@@ -2,6 +2,7 @@
 \sbl_new_CSB_package{Alignment_engines, F. Cazals and T. Dreyfus and S. Marillet and R. Tetley, Engines performing alignments of sequences or structures}
 */
 
+
 /**
 \sbl_start_package_user_manual{Alignment_engines}
 

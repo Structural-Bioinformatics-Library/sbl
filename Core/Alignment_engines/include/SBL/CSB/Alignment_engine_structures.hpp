@@ -253,6 +253,8 @@ namespace SBL
       std::vector<FT> coords_2;
       for(unsigned i = 0; i < this->get_alignment().size(); i++)
         {
+          if(this->get_alignment()[i].first < 0 | this->get_alignment()[i].second < 0)
+            continue;
           coords_1.push_back(this->get_first_sos()[this->get_alignment()[i].first].x());
           coords_1.push_back(this->get_first_sos()[this->get_alignment()[i].first].y());
           coords_1.push_back(this->get_first_sos()[this->get_alignment()[i].first].z());
@@ -260,7 +262,7 @@ namespace SBL
           coords_2.push_back(this->get_second_sos()[this->get_alignment()[i].second].y());
           coords_2.push_back(this->get_second_sos()[this->get_alignment()[i].second].z());
         }
-      
+
       if(this->get_alignment().empty())
         return 0;
       

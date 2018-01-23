@@ -128,7 +128,12 @@ namespace SBL
 
       Matrix  m_U;
       
-      Point_3 m_centroid; 
+      Point_3 m_centroid;
+
+      //XRT: TEMP DESIGN
+      std::vector<double> m_weights;
+
+      bool m_use_weights;
 
     public:
 
@@ -138,7 +143,14 @@ namespace SBL
       //! Initialize the transformation from 1 to 2;
       template <class InputIterator1, class InputIterator2>
       inline T_Point_cloud_rigid_registration_3(InputIterator1 begin_1, InputIterator1 end_1,
-						InputIterator2 begin_2, InputIterator2 end_2);
+                                                InputIterator2 begin_2, InputIterator2 end_2);
+
+      //! Initialize the weighted transformation from 1 to 2;
+      template <class InputIterator1, class InputIterator2>
+      inline T_Point_cloud_rigid_registration_3(InputIterator1 begin_1, InputIterator1 end_1,
+                                                InputIterator2 begin_2, InputIterator2 end_2,
+                                                std::vector<double> weights);
+
 
     private:
       
@@ -176,6 +188,9 @@ namespace SBL
       template <class InputIterator, class OutputIterator>
       inline OutputIterator transform(InputIterator begin, InputIterator end, OutputIterator out)const;  
 
+      //! Initialize the weights (for weighted version)
+      inline void set_weights(std::vector<double> weights) {this->m_weights = weights; this->m_use_weights = true; };
+
     public: 
     
       //! Make the rigid registration of the second container wrt the first container, and return it in the output iterator.
@@ -200,6 +215,7 @@ namespace SBL
     T_Point_cloud_rigid_registration_3<FT>::
     T_Point_cloud_rigid_registration_3(void)
     {
+      this->m_use_weights = false;
       this->m_has_transformation = false;
     }
   
@@ -207,8 +223,9 @@ namespace SBL
     template <class InputIterator1, class InputIterator2>
     T_Point_cloud_rigid_registration_3<FT>::
     T_Point_cloud_rigid_registration_3(InputIterator1 begin_1, InputIterator1 end_1,
-				       InputIterator2 begin_2, InputIterator2 end_2)
+                                       InputIterator2 begin_2, InputIterator2 end_2)
     {
+      this->m_use_weights = false;
       this->m_has_transformation = true;
 
       assert(begin_1 != end_1);
@@ -217,6 +234,55 @@ namespace SBL
       assert(std::distance(begin_1, end_1) % 3 == 0);
     
       int n = std::distance(begin_1, end_1) / 3;
+
+      std::vector<Point_3> points_1;
+      InputIterator1 it_1 = begin_1; 
+      for(unsigned i = 0; i < n; i++)
+	{
+	  FT x = *it_1;
+	  it_1++;
+	  FT y = *it_1;
+	  it_1++;
+	  FT z = *it_1;
+	  it_1++;
+	  points_1.push_back(Point_3(x, y, z));
+	}
+    
+      std::vector<Point_3> points_2;
+      InputIterator2 it_2 = begin_2; 
+      for(unsigned i = 0; i < n; i++)
+	{
+	  FT x = *it_2;
+	  it_2++;
+	  FT y = *it_2;
+	  it_2++;
+	  FT z = *it_2;
+	  it_2++;
+	  points_2.push_back(Point_3(x, y, z));
+	}
+
+      this->compute_transformation(points_1, points_2);
+    }
+    
+    template <class FT>
+    template <class InputIterator1, class InputIterator2>
+    T_Point_cloud_rigid_registration_3<FT>::
+    T_Point_cloud_rigid_registration_3(InputIterator1 begin_1, InputIterator1 end_1,
+                                       InputIterator2 begin_2, InputIterator2 end_2,
+                                       std::vector<double> weights)
+    {
+      this->m_use_weights = true;
+      this->m_has_transformation = true;
+      this->m_weights = weights;
+
+      assert(begin_1 != end_1);
+      assert(begin_2 != end_2);
+      assert(std::distance(begin_1, end_1) == std::distance(begin_2, end_2));
+      assert(std::distance(begin_1, end_1) % 3 == 0);
+
+      int n = std::distance(begin_1, end_1) / 3;
+
+      assert(n == weights.size());
 
       std::vector<Point_3> points_1;
       InputIterator1 it_1 = begin_1; 
@@ -280,7 +346,17 @@ namespace SBL
     {
       // 2. opt translation
       // 2a. Computes covariance matrix C = X * Y^t; then, decompose C as C = V S W^t
-      Matrix C  = X * Y.transpose();
+      // XRT: OLD VERSION WE NOW USE THE WEIGHTED VERSION WERE C = sum_i w_i * X_i * Y_i^t (X_i and Y_i are the lines of X and Y)
+      // Matrix C  = X * Y.transpose();
+      Matrix C(dimension, dimension);
+      if(!this->m_use_weights)
+        C = X * Y.transpose();
+      else
+        {
+          C = Matrix::Zero(dimension, dimension);
+          for (std::size_t i = 0; i < X.cols(); i++)
+            C += this->m_weights[i] * X.col(i) * (Y.col(i)).transpose();
+        }
 
       // 3 Computes SVD decomposition C = V S W^t
       Eigen::JacobiSVD<Matrix> svd(C, Eigen::ComputeFullU | Eigen::ComputeFullV);

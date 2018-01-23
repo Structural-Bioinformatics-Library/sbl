@@ -243,9 +243,11 @@ the information of a particle; this can be done by including the file
 "SBL/CSB/Particle_info_string.hpp"
 
 \li For proteins, the structure SBL::CSB::T_Particle_info_for_proteins
-wraps a ESBTL::Molecular_atom data structure from the \ESBTL for
-storing the biochemical data. This can be done by including the file
-"SBL/CSB/Particle_info_for_proteins.hpp". 
+wraps a Particle_type defined from the concept
+\sbl_ref_package{ParticleTraits}. Usually, one can use the model
+SBL::Models::T_Atom_with_hierarchical_info_traits, that uses the
+\ESBTL atom type as Particle_type. This can be done by including the
+file "SBL/CSB/Particle_info_for_proteins.hpp".
 
 \sbl_begin{remark} Note that some atoms in the covalent structure may
 have no equivalent in the \ESBTL data structure, e.g.  because there

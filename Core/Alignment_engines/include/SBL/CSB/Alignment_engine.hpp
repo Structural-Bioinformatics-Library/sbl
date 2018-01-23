@@ -677,6 +677,7 @@ namespace SBL
     void
     T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm, FT>::statistics(std::ostream& out, Sequence_length_type type)const
     {
+      out << "Alignment length: " << this->get_alignment().size() << std::endl;
       out << "Alignment score : " << this->get_score() << std::endl;
       out << "Alignment identity percentage: " << this->get_identity_percentage() << std::endl;
       out << "Alignment similarity percentage: " << this->get_similarity_percentage() << std::endl;
@@ -695,7 +696,7 @@ namespace SBL
       for(unsigned i = 0; i < this->get_alignment().size(); i++)
 	{
 	  if(this->get_alignment()[i].first >= 0)
-	    out << "V" << i << "[label=\"" << this->m_sos_1[i-nb_gaps_1].get_name() << "\", shape=\"rectangle\", style=\"filled\", fillcolor=\"green\"];" << std::endl;
+	    out << "V" << i << "[label=\"" << this->m_sos_1[this->get_alignment()[i].first].get_name() << "\", shape=\"rectangle\", style=\"filled\", fillcolor=\"green\"];" << std::endl;
 	  else
 	    {
 	      nb_gaps_1++;
@@ -706,7 +707,7 @@ namespace SBL
 
 	  
 	  if(this->get_alignment()[i].second >= 0)
-	    out << "U" << i << "[label=\"" << this->m_sos_2[i-nb_gaps_2].get_name() << "\", shape=\"rectangle\", style=\"filled\", fillcolor=\"red\"];" << std::endl;
+	    out << "U" << i << "[label=\"" << this->m_sos_2[this->get_alignment()[i].second].get_name() << "\", shape=\"rectangle\", style=\"filled\", fillcolor=\"red\"];" << std::endl;
 	  else
 	    {
 	      nb_gaps_2++;

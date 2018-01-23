@@ -192,13 +192,15 @@ namespace SBL
        }
     */
     template <class GeometricKernel = CGAL::Exact_predicates_inexact_constructions_kernel, 
-	      class SystemItems = ESBTL::Default_system_items>
+              class SystemItems = ESBTL::Default_system_items>
     class T_Atom_with_hierarchical_info_traits
     {
 
     public:
 
-      typedef T_Atom_with_hierarchical_info_traits<GeometricKernel, SystemItems>  Self;
+      typedef SystemItems                                                          System_items;
+
+      typedef T_Atom_with_hierarchical_info_traits<GeometricKernel, System_items>  Self;
 
       //! \brief Geometric primitives for representing atoms with exact coordinates, from the CGAL library.
       typedef GeometricKernel                                      Geometric_kernel;

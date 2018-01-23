@@ -418,8 +418,6 @@ namespace SBL
       
       
       //Molecular viewers
-      
-      
       std::string f_name_vmd_1 = prefix + "_alignment_1.vmd";
       std::string f_name_vmd_2 = prefix + "_alignment_2.vmd";
       std::ofstream* vmd_out = NULL;

@@ -1,0 +1,17 @@
+/**
+\sbl_new_CSB_package{F. Cazals and T. Dreyfus and R. Tetley, Kpax, Here you should put an abstract of your package}
+*/
+
+/**
+\sbl_start_package_user_manual{Kpax}
+
+\sbl_add_logo_legend{Kpax}
+
+\sbl_add_authors{F. Cazals and T. Dreyfus and R. Tetley}
+
+\tableofcontents
+
+Here, you should provide the User Manual of your package.
+
+\sbl_end_package_user_manual{Kpax}
+*/

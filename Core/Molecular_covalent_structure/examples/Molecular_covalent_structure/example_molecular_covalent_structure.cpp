@@ -3,17 +3,18 @@
 #include <iterator>
 #include <algorithm>
 
+#include <SBL/Models/Atom_with_hierarchical_info_traits.hpp>
 #include <SBL/CSB/Particle_info_for_proteins.hpp>
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
 #include <SBL/CSB/Molecular_covalent_structure_builder_for_proteins.hpp>
 #include <SBL/IO/Molecular_covalent_structure_loader_from_PDB.hpp>
-
-typedef SBL::CSB::T_Particle_info_for_proteins<>                             Particle_info;
+typedef SBL::Models::T_Atom_with_hierarchical_info_traits<>                  Particle_traits;
+typedef SBL::CSB::T_Particle_info_for_proteins<Particle_traits>              Particle_info;
 typedef SBL::CSB::T_Particle_info_traits<Particle_info>                      Particle_info_traits;
 typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info>              Covalent_structure;
 typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<Covalent_structure> Covalent_structure_builder;
 typedef SBL::IO::T_Molecular_covalent_structure_loader_from_PDB
-<Covalent_structure, Covalent_structure_builder>                             Covalent_structure_loader;
+<Particle_traits, Covalent_structure, Covalent_structure_builder>            Covalent_structure_loader;
 
 int main(int argc, char *argv[])
 {
@@ -26,8 +27,11 @@ int main(int argc, char *argv[])
   if(argc > 2)
     loader.set_coarse_level(atoi(argv[2]));
   loader.set_loaded_water(true);
-  loader.load(true, std::cout);
-
+  loader.set_allow_incomplete_chains(true);
+  bool b = loader.load(true, std::cout);
+  if(!b)
+    return -1;
+  
   Covalent_structure S = loader.get_covalent_structure(0);
   std::ofstream out("structure.dot");
   S.print(out);
@@ -67,7 +71,6 @@ int main(int argc, char *argv[])
 	nb += n*(n-1)*(n-2)/6;   
     }
 
-  std::cout << "Number of improper angles (theoretical vs traversal) : " << nb << " " << std::distance(S.improper_angles_begin(true), S.improper_angles_end(true))  << "/" << std::distance(S.improper_angles_begin(false), S.improper_angles_end(false)) << std::endl;
 
 
   std::vector<Covalent_structure::Particle_rep> ccs;
