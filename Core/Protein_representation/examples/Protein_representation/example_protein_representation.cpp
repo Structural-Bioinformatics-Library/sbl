@@ -10,10 +10,12 @@
 #include <SBL/CSB/Molecular_covalent_structure_builder_for_proteins.hpp>
 #include <SBL/IO/Protein_representation_loader.hpp>
 #include <SBL/CSB/Molecular_primitive_internal_coordinates.hpp>
+#include <SBL/CSB/Protein_representation.hpp>
 //! [includes]
 
 //! [typedefs]
 typedef SBL::Models::T_Atom_with_hierarchical_info_traits<>                               Particle_traits;
+typedef typename Particle_traits::Molecular_system                                        Molecular_system;
 typedef SBL::CSB::T_Particle_info_for_proteins<Particle_traits>                           Particle_info;
 typedef SBL::CSB::T_Particle_info_traits<Particle_info>                                   Particle_info_traits;
 
@@ -27,6 +29,8 @@ typedef SBL::CSB::T_Molecular_primitive_internal_coordinates
 
 typedef SBL::IO::T_Protein_representation_loader
 <Particle_traits, Covalent_structure, Covalent_structure_builder, Conformation>           Protein_representation_loader;
+
+typedef SBL::CSB::T_Protein_representation <Particle_traits, Covalent_structure, Conformation>   Protein_representation;
 //! [typedefs]
 
 int main(int argc, char *argv[])
@@ -43,43 +47,49 @@ int main(int argc, char *argv[])
     return -1;
   const Covalent_structure& S = loader.get_covalent_structure(0);
   const Conformation& C = loader.get_conformations_ensemble(0)[0];
-  //! [loading]   
+  const Molecular_system& M = loader.get_system_ensemble(0)[0];
+  Protein_representation P(M, S, C);
+  //! [loading]
 
   //! [count-elements]
   //Count the number of elements of each type :
+ 
   std::cout << std::endl << "Number of elements of each type : " << std::endl;
   std::map<std::string, std::size_t> elements;
-  for(Covalent_structure::Particles_iterator it = S.particles_begin(); it != S.particles_end(); it++)
+  for(Protein_representation::Atoms_iterator it = P.atoms_begin(); it != P.atoms_end(); it++)
     {
-      std::string element = S.get_graph()[*it].atom->element();
+      std::string element = (*it).element();
       std::map<std::string, std::size_t>::iterator find = elements.find(element);
       if(find == elements.end())
-	find = elements.insert(std::make_pair(element, 0)).first;
+        find = elements.insert(std::make_pair(element, 0)).first;
       find->second++;	
     }
   for(std::map<std::string, std::size_t>::const_iterator it = elements.begin(); it != elements.end(); it++)
     std::cout << it->first << " : " << it->second << std::endl;
+
   //! [count-elements]
 
   //! [temp-factor]
   //Compute min / max / average of temperature factors :
   double min_B = 0, max_B = 0, ave_B = 0;
-  for(Covalent_structure::Particles_iterator it = S.particles_begin(); it != S.particles_end(); it++)
+  for(Protein_representation::Atoms_iterator it = P.atoms_begin(); it != P.atoms_end(); it++)
     {
-      double B = S.get_graph()[*it].atom->temperature_factor();
-      if(it == S.particles_begin())
-	{min_B = B;max_B = B;}
+      double B = (*it).temperature_factor();
+      if(it == P.atoms_begin())
+        {min_B = B;max_B = B;}
       else
-	{
-	  if(max_B < B)max_B = B;
-	  if(B < min_B)min_B = B;
-	}
+        {
+          if(max_B < B)max_B = B;
+          if(B < min_B)min_B = B;
+        }
       ave_B += B;
     }
   ave_B /= S.get_number_of_modeled_particles();
   std::cout << std::endl << "min / max / average of temperature factors : " << min_B << " " << max_B << " " << ave_B << std::endl;
   //! [temp-factor]
 
+  //XRT: Commented out while I carry out some tests
+  /*
   //! [collect-backbone]
   //Collect the CA, C and N in the backbone
   std::vector<Covalent_structure::Particle_rep> cas, cs, ns;
@@ -163,6 +173,6 @@ int main(int argc, char *argv[])
   double torsion_angle = ic.get_torsion_angle(C, S, tangle);
   std::cout << "Torsion angle :" << torsion_angle << std::endl;
   //! [int-coords]
-  
+  */  
   return 0;
 }

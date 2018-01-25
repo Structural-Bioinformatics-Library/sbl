@@ -169,6 +169,9 @@ namespace SBL
       inline Point_3 compute_centroid(const PointContainer& x)const; 
       
       template <class PointContainer>
+      inline Point_3 compute_centroid(const PointContainer& x, bool use_weights)const; 
+      
+      template <class PointContainer>
       inline Matrix compute_centered_matrix(const PointContainer& x, const Point_3& centroid)const; 
       
       template <class PointContainer, class OutputIterator>
@@ -396,17 +399,29 @@ namespace SBL
 	  *out = U_X(j, i) + this->m_centroid[j];
       return out;
     }
-    
+
     template <class FT>
     template <class PointContainer>
     typename T_Point_cloud_rigid_registration_3<FT>::Point_3
     T_Point_cloud_rigid_registration_3<FT>::compute_centroid(const PointContainer& x)const
     {
+      return this->compute_centroid(x, this->m_use_weights);
+    }
+
+    template <class FT>
+    template <class PointContainer>
+    typename T_Point_cloud_rigid_registration_3<FT>::Point_3
+    T_Point_cloud_rigid_registration_3<FT>::compute_centroid(const PointContainer& x, bool use_weights)const
+    {
       CGAL::NT_converter<typename PointContainer::value_type::R::FT, FT> converter;
-      typename PointContainer::value_type c = CGAL::centroid(x.begin(), x.end());
+      typename PointContainer::value_type c;
+      if(use_weights)
+        c = CGAL::weighted_centroid(x.begin(), x.end(), this->m_weights);
+      else
+        c = CGAL::centroid(x.begin(), x.end());
       return Point_3(converter(c[0]),converter(c[1]),converter(c[2]));
     }
-    
+
     template <class FT>
     template <class PointContainer>
     typename T_Point_cloud_rigid_registration_3<FT>::Matrix
@@ -441,14 +456,14 @@ namespace SBL
     T_Point_cloud_rigid_registration_3<FT>::transform(const PointContainer& x, OutputIterator out)const
     {
       if(!this->m_has_transformation)
-	return this->points_to_coordinates(x, out);
+        return this->points_to_coordinates(x, out);
 	      
       assert(!x.empty());
       assert(x.front().dimension() == 3);
 
       // 1a. compute the centroids, and use them to fill the matrices
-      // 1b. fill the two 3xn matrices, and translate wrt to respective centroids  
-      Point_3 centroid_x = this->compute_centroid(x);
+      // 1b. fill the two 3xn matrices, and translate wrt to respective centroids
+      Point_3 centroid_x = this->compute_centroid(x, false);
       Matrix X = this->compute_centered_matrix(x, centroid_x);
 
       //6. rotates X to Y, and translates it back from the centroid of Y

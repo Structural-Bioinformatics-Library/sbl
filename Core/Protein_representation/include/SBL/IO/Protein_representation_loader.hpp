@@ -322,6 +322,12 @@ namespace SBL
     
     public:
 
+      //! Get the i-th system (const)
+      inline const std::vector<Molecular_system>& get_system_ensemble(unsigned i)const;
+
+      //! Get the i-th system
+      inline std::vector<Molecular_system>& get_system_ensemble(unsigned i);
+
       //! Number of loaded covalent structures.
       inline unsigned get_number_of_loaded_covalent_structures(void)const;
 
@@ -641,6 +647,23 @@ namespace SBL
 
 
     template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class ConformationType, class PDBLineFormat>
+    const std::vector<typename ParticleTraits::Molecular_system>&
+    T_Protein_representation_loader<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, ConformationType, PDBLineFormat>::
+    get_system_ensemble(unsigned i)const
+    {
+      return this->m_systems[i];
+    }
+ 
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class ConformationType, class PDBLineFormat>
+    std::vector<typename ParticleTraits::Molecular_system>&
+    T_Protein_representation_loader<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, ConformationType, PDBLineFormat>::
+    get_system_ensemble(unsigned i)
+    {
+      return this->m_systems[i];
+    }
+ 
+    template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class ConformationType, class PDBLineFormat>
     unsigned
     T_Protein_representation_loader<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, ConformationType, PDBLineFormat>::
     get_number_of_loaded_covalent_structures(void)const
@@ -699,21 +722,21 @@ namespace SBL
       //atomic_serial_number :
       std::map<int, const typename Molecular_system::Atom*> index_to_atom;
       for(typename Molecular_system::Model::Atoms_const_iterator it = model.atoms_begin();  it != model.atoms_end(); it++)
-	{
-	  index_to_atom.insert(std::make_pair(it->atom_serial_number(), &*it));
-	}
-
+        {
+          index_to_atom.insert(std::make_pair(it->atom_serial_number(), &*it));
+        }
+      
       int i = 0;
       for(typename std::map<int, const typename Molecular_system::Atom*> ::const_iterator it = index_to_atom.begin(); it != index_to_atom.end(); it++, i++)
-	{
-	  //Find the atom in the structure.	  
-	  std::pair<bool, typename MolecularCovalentStructure::Particle_rep> p = this->m_info_finder(structure, it->second->residue().chain().chain_identifier(), it->second->residue().residue_sequence_number(), it->second->atom_name());
-	  //Set its index.
-	  if(p.first)
-	    {
-	      structure.set_particle_position(p.second, i);
-	    }
-	}
+        {
+          //Find the atom in the structure.	  
+          std::pair<bool, typename MolecularCovalentStructure::Particle_rep> p = this->m_info_finder(structure, it->second->residue().chain().chain_identifier(), it->second->residue().residue_sequence_number(), it->second->atom_name());
+          //Set its index.
+          if(p.first)
+            {
+              structure.set_particle_position(p.second, i);
+            }
+        }
       if(Self::s_without_disulfide_bonds)
 	return i;
       
