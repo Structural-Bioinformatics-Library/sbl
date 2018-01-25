@@ -258,6 +258,11 @@ conformation in the file it was defined;
 computes a conformation where each particle is a centroid of all
 matching particles of a set of input conformations.
 
+\li <b>sbl-lrmsd-subdomain-comparator.exe</b> :
+Given a list of proteins (as PDB files) and a sub-domain label classification
+(as defined in  \sbl_ref_package{MolecularSystemLabelsTraits}) for each, computes the
+least-RMSD between all sub-domains which have equal labels accross partners. 
+
 
 
 

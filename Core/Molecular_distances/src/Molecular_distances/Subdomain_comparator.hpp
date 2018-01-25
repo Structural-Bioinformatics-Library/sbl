@@ -107,14 +107,13 @@ public:
         Structure new_partner;
         Subdomains_map new_map;
         Label_traits::set_current_set_of_labels_index(classifier_index);
-	
+
         // For each partner, load the residues and get the corresponding subdomain map
         load_partner(begin->residues_begin(), begin->residues_end(), new_partner, new_map);
         m_partners.push_back(new_partner);
         m_partner_maps.push_back(new_map);
-        
         begin++;
-        
+
         // The classifier index needs to be incremented to correspond to the correct partner
         classifier_index++;
       }
