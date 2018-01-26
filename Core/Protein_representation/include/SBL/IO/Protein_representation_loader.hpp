@@ -163,7 +163,9 @@ namespace SBL
       typedef SBL::Models::T_Conformation_traits<ConformationType>       Conformation_traits;
       
       typedef typename ParticleTraits::Molecular_system                  Molecular_system;
-    
+
+      typedef typename Molecular_system::Model                           Molecular_geometric_model;
+
       //! Builder of ESBTL molecular systems including all atoms that are read.
       typedef ESBTL::All_atom_system_builder<Molecular_system>       All_atom_system_builder;
 
@@ -292,6 +294,9 @@ namespace SBL
       //! \brief Add manually the name of an input D-Point file for loading conformations corresponding to the nth covalent structure (starting at 1).
       static inline void add_input_points_file(unsigned pos, const std::string& file_name);
 
+      //! Number of the model used in the PDB files.
+      static inline unsigned get_model_number(void);
+
       //! Set the coarse level.
       static inline void set_coarse_level(unsigned coarse_level);
       
@@ -342,6 +347,37 @@ namespace SBL
 
       //! ith conformations ensemble.
       inline std::vector<ConformationType>& get_conformations_ensemble(unsigned i);
+
+      //! Number of loaded PDB files.
+      inline unsigned get_number_of_loaded_geometric_models(void)const;
+
+      //! n-th ESBTL molecular model from the ith ESBTL system
+      //! corresponding to the ith loaded PDB file (const).
+      //! \pre there are at least (i+1) loaded PDB files.
+      //! \pre there are at least n models in the i-th loaded PDB file.
+      inline const Molecular_geometric_model& get_geometric_model(unsigned i, unsigned n) const;
+      
+      //! n-th ESBTL molecular model from the ith ESBTL system
+      //! corresponding to the ith loaded PDB file (const).
+      //! \pre there are at least (i+1) loaded PDB files.
+      //! \pre there are at least n models in the i-th loaded PDB file.
+      inline Molecular_geometric_model& get_geometric_model(unsigned i, unsigned n);
+      
+      //! ith ESBTL system corresponding to the ith loaded PDB file (const).
+      //! \pre there are at least (i+1) loaded PDB files.
+      inline const Molecular_geometric_model& get_geometric_model(unsigned i)const;
+
+      //! ith ESBTL system corresponding to the ith loaded PDB file.
+      //! \pre there are at least (i+1) loaded PDB files.
+      inline Molecular_geometric_model& get_geometric_model(unsigned i);
+
+      //! ESBTL system containing the atoms of the loaded PDB file (const).
+      //! \pre Only one PDB file name was given.
+      inline const Molecular_geometric_model& get_geometric_model(void)const;
+
+      //! ESBTL system containing the atoms of the loaded PDB file.
+      //! \pre Only one PDB file name was given.
+      inline Molecular_geometric_model& get_geometric_model(void);
 
       //! @}
       //! \name Requirements
@@ -1214,7 +1250,83 @@ namespace SBL
 
     return out;
   }
-  
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class ConformationType, class PDBLineFormat>
+    unsigned
+    T_Protein_representation_loader<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, ConformationType, PDBLineFormat>::    
+    get_model_number(void)
+    {
+      return Self::s_model_number;
+    }
+    
+    template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class ConformationType, class PDBLineFormat>
+    unsigned
+    T_Protein_representation_loader<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, ConformationType, PDBLineFormat>::    
+    get_number_of_loaded_geometric_models(void)const
+    {
+      return this->m_systems.size();
+    }
+
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class ConformationType, class PDBLineFormat>    
+    const typename T_Protein_representation_loader<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, ConformationType, PDBLineFormat>::
+    Molecular_geometric_model&
+    T_Protein_representation_loader<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, ConformationType, PDBLineFormat>::
+    get_geometric_model(unsigned i, unsigned n)const
+    {
+      assert(i < this->get_number_of_loaded_geometric_models());
+      assert(n <= (this->m_systems[i])[0].number_of_models());
+      return (this->m_systems[i])[0].get_or_create_model(n);
+    }
+
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class ConformationType, class PDBLineFormat>    
+    typename T_Protein_representation_loader<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, ConformationType, PDBLineFormat>::
+    Molecular_geometric_model&
+    T_Protein_representation_loader<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, ConformationType, PDBLineFormat>::
+    get_geometric_model(unsigned i, unsigned n)
+    {
+      assert(i < this->get_number_of_loaded_geometric_models());
+      assert(n <= (this->m_systems[i])[0].number_of_models());
+      return (this->m_systems[i])[0].get_or_create_model(n);
+    }
+    
+    template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class ConformationType, class PDBLineFormat>    
+    const typename T_Protein_representation_loader<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, ConformationType, PDBLineFormat>::
+    Molecular_geometric_model&
+    T_Protein_representation_loader<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, ConformationType, PDBLineFormat>::
+    get_geometric_model(unsigned i)const
+    {
+      return this->get_geometric_model(i, Self::get_model_number());
+    }
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class ConformationType, class PDBLineFormat>    
+    typename T_Protein_representation_loader<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, ConformationType, PDBLineFormat>::
+    Molecular_geometric_model&
+    T_Protein_representation_loader<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, ConformationType, PDBLineFormat>::
+    get_geometric_model(unsigned i)
+    {
+      return this->get_geometric_model(i, Self::get_model_number());
+    }
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class ConformationType, class PDBLineFormat>    
+    const typename T_Protein_representation_loader<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, ConformationType, PDBLineFormat>::
+    Molecular_geometric_model&
+    T_Protein_representation_loader<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, ConformationType, PDBLineFormat>::
+    get_geometric_model(void)const
+    {
+      return this->get_geometric_model(0, Self::get_model_number());
+    }
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class ConformationType, class PDBLineFormat>    
+    typename T_Protein_representation_loader<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, ConformationType, PDBLineFormat>::
+    Molecular_geometric_model&
+    T_Protein_representation_loader<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, ConformationType, PDBLineFormat>::
+    get_geometric_model(void)
+    {
+      return this->get_geometric_model(0, Self::get_model_number());
+    }
+
   }//end namespace IO
 
 }//end namespace SBL

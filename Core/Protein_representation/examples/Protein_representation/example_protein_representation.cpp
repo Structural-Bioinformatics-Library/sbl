@@ -10,7 +10,7 @@
 #include <SBL/CSB/Molecular_covalent_structure_builder_for_proteins.hpp>
 #include <SBL/IO/Protein_representation_loader.hpp>
 #include <SBL/CSB/Molecular_primitive_internal_coordinates.hpp>
-#include <SBL/CSB/Protein_representation.hpp>
+#include <SBL/CSB/Polypeptide_chain_representation.hpp>
 //! [includes]
 
 //! [typedefs]
@@ -30,7 +30,7 @@ typedef SBL::CSB::T_Molecular_primitive_internal_coordinates
 typedef SBL::IO::T_Protein_representation_loader
 <Particle_traits, Covalent_structure, Covalent_structure_builder, Conformation>           Protein_representation_loader;
 
-typedef SBL::CSB::T_Protein_representation <Particle_traits, Covalent_structure, Conformation>   Protein_representation;
+typedef SBL::CSB::T_Polypeptide_chain_representation <Particle_traits, Covalent_structure, Conformation>   Polypeptide_chain_representation;
 //! [typedefs]
 
 int main(int argc, char *argv[])
@@ -47,8 +47,8 @@ int main(int argc, char *argv[])
     return -1;
   const Covalent_structure& S = loader.get_covalent_structure(0);
   const Conformation& C = loader.get_conformations_ensemble(0)[0];
-  const Molecular_system& M = loader.get_system_ensemble(0)[0];
-  Protein_representation P(M, S, C);
+  const typename Molecular_system::Model& M = loader.get_geometric_model(0);
+  Polypeptide_chain_representation P(M, S, C);
   //! [loading]
 
   //! [count-elements]
@@ -56,7 +56,7 @@ int main(int argc, char *argv[])
  
   std::cout << std::endl << "Number of elements of each type : " << std::endl;
   std::map<std::string, std::size_t> elements;
-  for(Protein_representation::Atoms_iterator it = P.atoms_begin(); it != P.atoms_end(); it++)
+  for(Polypeptide_chain_representation::Atoms_iterator it = P.atoms_begin(); it != P.atoms_end(); it++)
     {
       std::string element = (*it).element();
       std::map<std::string, std::size_t>::iterator find = elements.find(element);
@@ -72,7 +72,7 @@ int main(int argc, char *argv[])
   //! [temp-factor]
   //Compute min / max / average of temperature factors :
   double min_B = 0, max_B = 0, ave_B = 0;
-  for(Protein_representation::Atoms_iterator it = P.atoms_begin(); it != P.atoms_end(); it++)
+  for(Polypeptide_chain_representation::Atoms_iterator it = P.atoms_begin(); it != P.atoms_end(); it++)
     {
       double B = (*it).temperature_factor();
       if(it == P.atoms_begin())
@@ -88,14 +88,12 @@ int main(int argc, char *argv[])
   std::cout << std::endl << "min / max / average of temperature factors : " << min_B << " " << max_B << " " << ave_B << std::endl;
   //! [temp-factor]
 
-  //XRT: Commented out while I carry out some tests
-  /*
   //! [collect-backbone]
   //Collect the CA, C and N in the backbone
-  std::vector<Covalent_structure::Particle_rep> cas, cs, ns;
-  for(Covalent_structure::Particles_iterator it = S.particles_begin(); it != S.particles_end(); it++)
+  std::vector<Polypeptide_chain_representation::Atom> cas, cs, ns;
+  for(Polypeptide_chain_representation::Back_bone_iterator it = P.back_bone_begin(); it != P.back_bone_end(); it++)
     {
-      std::string atom_name = S.get_graph()[*it].atom_name;
+      std::string atom_name = (*it).atom_name();
       if(atom_name.compare("CA") == 0)    cas.push_back(*it);
       else if(atom_name.compare("C") == 0) cs.push_back(*it);
       else if(atom_name.compare("N") == 0) ns.push_back(*it);
@@ -103,6 +101,8 @@ int main(int argc, char *argv[])
   std::cout << std::endl  << "Found in the backbone : " << cas.size() << " CA, " << cs.size() << " C, " << ns.size() << " N." << std::endl;
   //! [collect-backbone]
 
+  //XRT: Commented out while I carry out some tests
+  /*
   //! [count-residues]
   //Count the residues of each type
   std::cout << std::endl << "Number of residues of each type : " << std::endl;
