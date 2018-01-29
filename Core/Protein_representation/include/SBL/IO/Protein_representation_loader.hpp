@@ -998,7 +998,8 @@ namespace SBL
 	  else
 	    this->m_type_to_conformations_file.push_back(std::make_pair("pdb", Self::s_pdb_file_names[i]));
 	}
-	
+
+      return true;
     }
 
     template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class ConformationType, class PDBLineFormat>

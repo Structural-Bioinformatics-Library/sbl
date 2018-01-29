@@ -685,7 +685,7 @@ namespace SBL
       this->m_C_terminal = r_end;
       std::cout << r_begin->residue_sequence_number() << std::endl;
       std::cout << r_end->residue_sequence_number() << std::endl;
-      std::cout << r_end->atoms_begin()->residue().residue_sequence_number() << std::endl;
+      std::cout << ((typename Residue::Atoms_const_iterator)r_end->atoms_begin())->residue().residue_sequence_number() << std::endl;
       std::exit(0);
     };
 
