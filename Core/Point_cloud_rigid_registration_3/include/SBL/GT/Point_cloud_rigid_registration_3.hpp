@@ -194,6 +194,10 @@ namespace SBL
       //! Initialize the weights (for weighted version)
       inline void set_weights(std::vector<double> weights) {this->m_weights = weights; this->m_use_weights = true; };
 
+      //! Print the matrix. XRT:DEBUG
+      inline void print_transform_matrix() const;
+
+
     public: 
     
       //! Make the rigid registration of the second container wrt the first container, and return it in the output iterator.
@@ -398,6 +402,19 @@ namespace SBL
 	for(unsigned j = 0; j < dimension; j++)
 	  *out = U_X(j, i) + this->m_centroid[j];
       return out;
+    }
+
+    template <class FT>
+    void
+    T_Point_cloud_rigid_registration_3<FT>::print_transform_matrix()const
+    {
+      for(unsigned i = 0; i < 3; i++)
+        {
+          for(unsigned j = 0; j < 3; j++)
+            std::cout << "\t" << this->m_U(i, j);
+          std::cout << std::endl;
+        }
+      std::cout << std::endl << std::endl;
     }
 
     template <class FT>

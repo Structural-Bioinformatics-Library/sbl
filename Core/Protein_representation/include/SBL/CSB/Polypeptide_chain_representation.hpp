@@ -684,8 +684,13 @@ namespace SBL
       this->m_N_terminal = r_begin;
       this->m_C_terminal = r_end;
       std::cout << r_begin->residue_sequence_number() << std::endl;
+      std::cout << r_begin->residue_name() << std::endl;
       std::cout << r_end->residue_sequence_number() << std::endl;
+      std::cout << r_end->residue_name() << std::endl;
+      std::cout << r_begin->atoms_begin()->residue().residue_sequence_number() << std::endl;
+      std::cout << r_begin->atoms_begin()->residue().residue_name() << std::endl;
       std::cout << r_end->atoms_begin()->residue().residue_sequence_number() << std::endl;
+      std::cout << r_end->atoms_begin()->residue().residue_name() << std::endl;
       std::exit(0);
     };
 
