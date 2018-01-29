@@ -752,15 +752,15 @@ namespace SBL
                   this->m_K_scores[struct_2.size() * (i - 1) + j - 1] = K_ij;
                 }
 
-              if(struct_1[i-1].residue_name().compare(struct_2[j-1].residue_name()) == 0)
-                {
-                  K_ij *= 2;
-                  std::cout << struct_1[i-1].residue_name() << " " << struct_2[j-1].residue_name() << std::endl;
-                }
+              //If we are comparing identical residues, we boost the contribution of the K score
+              double multiplicity = 1;
+              // if(struct_1[i-1].residue_name().compare(struct_2[j-1].residue_name()) == 0)
+              //   multiplicity = 2;
+
 
               //In the scenario where i and j are matched, the score will be D[i-1, j-1] + Kij
               // Note that we linearize the matrix so that D[i, j] = D[i * (chain B size) + j]
-              double ij_match = this->m_D[(struct_2.size() + 1) * (i - 1) + j - 1].first + K_ij;
+              double ij_match = this->m_D[(struct_2.size() + 1) * (i - 1) + j - 1].first + multiplicity * K_ij;
               //We add a gap instead of the i-th residue of chain A. The score is then: D[i, j-1] - PAi
               double i_gap = this->m_D[(struct_2.size() + 1) * i + j - 1].first - P_A_i;
               //We add a gap instead of the j-th residue of chain B. The score is then: D[i-1, j] - PBj
@@ -959,11 +959,16 @@ namespace SBL
       this->find_seeds(struct_1, struct_2);
 
       //double K_score = this->m_D[this->m_D.size() - 1].first;
-      this->m_seeds.push_back(this->m_D[this->m_D.size() - 1].second);
+      std::size_t opt_index = 0;
+      for(std::size_t i = 1; i < this->m_D.size(); i++)
+        if(this->m_D[i].first > this->m_D[opt_index].first)
+          opt_index = i;
+
+      this->m_seeds.push_back(this->m_D[opt_index].second);
 
       double K_score = 0;
-      for(typename Seed_type::iterator it = (this->m_D[this->m_D.size() - 1].second).begin();
-          it != (this->m_D[this->m_D.size() - 1].second).end();
+      for(typename Seed_type::iterator it = (this->m_D[opt_index].second).begin();
+          it != (this->m_D[opt_index].second).end();
           it++)
         K_score += it->first;
 

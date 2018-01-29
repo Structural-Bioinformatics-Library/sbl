@@ -264,7 +264,8 @@ namespace SBL
       std::cout << "full structure" << std::endl;
       //transform the second point cloud w.r.t that transformation
       registered_points.clear();
-      registration.transform(this->m_point_cloud_2, std::back_inserter(registered_points));
+      Point_3 centroid_1 = CGAL::centroid(this->m_point_cloud_1.begin(), this->m_point_cloud_1.end());
+      registration.transform(this->m_point_cloud_2, centroid_1, std::back_inserter(registered_points));
       for(std::size_t i = 0; i < this->m_point_cloud_2.size(); i++)
         {
           std::cout << "Before: " << CGAL::sqrt(CGAL::squared_distance(this->m_point_cloud_1[i], this->m_point_cloud_2[i]));
@@ -272,6 +273,8 @@ namespace SBL
           std::cout << " After: " << CGAL::sqrt(CGAL::squared_distance(this->m_point_cloud_1[i], this->m_point_cloud_2[i])) << std::endl;
         }
 
+      Point_3 centroid_2 = CGAL::centroid(this->m_point_cloud_2.begin(), this->m_point_cloud_2.end());
+      std::cout << "Centroid distance: " << CGAL::sqrt(CGAL::squared_distance(centroid_1, centroid_2)) << std::endl;
     };
 
 
@@ -379,9 +382,10 @@ namespace SBL
       //Then do further rounds of DP with G score (see paper for details)
       for(unsigned i = 0; i < this->s_num_iterations; i++)
         {
-          this->perform_DP_step(struct_1, struct_2);  
-          if(this->m_D[this->m_D.size() - 1].first > this->m_optimal_alignment.first)
-            this->m_optimal_alignment = this->m_D[this->m_D.size() - 1];
+          this->perform_DP_step(struct_1, struct_2);
+          for(unsigned opt = 0; opt < this->m_D.size() - 1; opt++)
+          if(this->m_D[opt].first > this->m_optimal_alignment.first)
+            this->m_optimal_alignment = this->m_D[opt];
           this->perform_3D_superposition();
         }
     };
