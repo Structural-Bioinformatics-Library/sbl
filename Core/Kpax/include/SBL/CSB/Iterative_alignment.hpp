@@ -1,0 +1,397 @@
+// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
+// All rights reserved.
+//
+// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
+// to use this file for non-commercial research purposes only.
+// This file remains at your institution and is not published, distributed, 
+// or otherwise transferred or made available to other than institution employees
+// and students involved in research under your supervision.
+//
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
+//
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// and fitness for a particular purpose are disclaimed.
+//
+// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// If not, see <http://sbl.inria.fr/license>
+//
+// Author(s)     : Frédéric Cazals
+//                 Tom Dreyfus
+//                 Romain Tetley
+// Contact       : sbl-contact@inria.fr
+//
+#ifndef _SBL_CSB_ITERATIVE_ALIGNER_HPP_
+#define _SBL_CSB_ITERATIVE_ALIGNER_HPP_
+
+/** \file Iterative_aligner.hpp
+    \brief Given two structures, align them using the iterative strategy described in ADDREF  
+    \author F. Cazals and T. Dreyfus and R. Tetley
+    \details 
+    <b>Namespace</b>: None\n
+
+    <b>Dependency level</b>: 0\n
+
+    <b>Dependency list</b>: None\n
+
+    <b>External Dependency list</b> :  None
+*/
+
+#ifndef _CGAL_CARTESIAN_D_H_
+#define _CGAL_CARTESIAN_D_H_
+#include <CGAL/Cartesian_d.h>
+#endif
+
+#include <SBL/GT/Point_cloud_rigid_registration_3.hpp>
+
+namespace SBL
+{
+  namespace CSB
+  {
+
+    template <class StructureType, class Seeder, class ScoreComputer>
+    class T_Iterative_aligner;
+
+    /**
+       \sbl_add_package_main_class{Iterative_aligner, T_Iterative_aligner,
+
+       \details Given two structures, align them using the iterative strategy.
+       }
+    */
+
+    template <class StructureType, class Seeder, class ScoreComputer>
+    class T_Iterative_aligner
+    {
+
+    public:
+
+      typedef StructureType                                                    Structure_type;
+
+      typedef ScoreComputer                                                    Score_computer;
+
+      typedef T_Iterative_aligner<Structure_type, Seeder, Score_computer>      Self;
+
+      typedef typename CGAL::Cartesian<double>::Point_3                        Point_3;
+
+      typedef std::pair<int, int>                                              Aligned_pair;
+
+      typedef std::vector<Aligned_pair>                                        Alignment_type;
+
+      typedef double                                                           Score_type;
+
+      typedef std::pair<Score_type, Alignment_type>                            DP_matrix_item;
+
+      typedef std::vector<DP_matrix_item>                                      DP_matrix;
+
+      typedef std::vector<Point_3>                                             Point_cloud;
+
+      typedef SBL::GT::T_Point_cloud_rigid_registration_3<>                    Point_cloud_rigid_registration_3;
+
+      typedef typename Seeder::Seed_type                                       Seed_type;
+
+    private:
+
+      //! The matrix containing the scores for each residue pair
+      std::vector<Score_type> m_scores;
+
+      //! The dynamic programming matrix
+      DP_matrix m_D;
+
+      //! Final solution is recorded on the fly 
+      DP_matrix_item m_optimal_alignment;
+
+      //! First structure as point cloud (for rigid transformations)
+      Point_cloud m_point_cloud_1;
+
+      //! Second structure as point cloud (for rigid transformations)
+      Point_cloud m_point_cloud_2;
+
+      //! The number of repeats
+      static unsigned s_num_iterations;
+
+    public:
+
+      inline T_Iterative_aligner() {};
+
+    public:
+
+      template <class OutputIterator>
+      Score_type operator()(const Structure_type& struct_1, const Structure_type& struct_2, OutputIterator out);
+
+      static inline void add_options(boost::program_options::options_description& options);
+
+    private:
+
+      inline void work(const Structure_type& structure_one, const Structure_type& structure_two, const Seed_type& seed);
+
+      inline void perform_DP_step(const Structure_type& struct_1, const Structure_type& struct_2);
+
+      inline void perform_initial_3D_superposition(const Seed_type& seed);
+
+      inline void perform_3D_superposition();
+
+      //Init structures necessary for later computations (SSE map and point cloud)
+      inline void initialize_in_built_structures_1(const Structure_type& structure);
+
+      inline void initialize_in_built_structures_2(const Structure_type& structure);
+
+    };//end class T_Iterative_aligner
+
+    template <class StructureType, class Seeder, class ScoreComputer>
+    unsigned
+    T_Iterative_aligner<StructureType, Seeder, ScoreComputer>::s_num_iterations = 3;
+
+    template <class StructureType, class Seeder, class ScoreComputer>
+    template <class OutputIterator>
+    typename T_Iterative_aligner<StructureType, Seeder, ScoreComputer>::Score_type
+    T_Iterative_aligner<StructureType, Seeder, ScoreComputer>::
+    operator()(const Structure_type& struct_1, const Structure_type& struct_2, OutputIterator out)
+    {
+      //INIT
+      this->initialize_in_built_structures_1(struct_1);
+      this->initialize_in_built_structures_2(struct_2);
+
+      //COMPUTE THE SEEDS
+      Seeder seeder;
+      double k_score = seeder(struct_1, struct_2);
+
+      //DO THE DP and FITTING ITERATIONS FOR EACH SEED
+      for(typename Seeder::Seed_iterator it = seeder.seeds_begin();
+          it != seeder.seeds_end();
+          it++)
+        this->work(struct_1, struct_2, *it);
+
+      Alignment_type alignment = this->m_optimal_alignment.second;
+
+      double score = this->m_optimal_alignment.first;
+      //put in output iterator
+      for(typename Alignment_type::iterator it = alignment.begin();
+          it != alignment.end();
+          it++)
+        *out = std::make_pair(it->first, it->second);
+
+      //return the score
+      return score;
+    };
+
+    template <class StructureType, class Seeder, class ScoreComputer>
+    void
+    T_Iterative_aligner<StructureType, Seeder, ScoreComputer>::
+    add_options(boost::program_options::options_description& options)
+    {
+      Seeder::add_options(options);
+      //Score_computer::add_options(options);
+      options.add_options()
+        ("num-iter", boost::program_options::value<unsigned>(&s_num_iterations)->default_value(3), "Number of bootstrap iterations");
+    };
+
+
+    template <class StructureType, class Seeder, class ScoreComputer>
+    void
+    T_Iterative_aligner<StructureType, Seeder, ScoreComputer>::
+    initialize_in_built_structures_1(const Structure_type& structure)
+    {
+      for(typename Structure_type::const_iterator it = structure.begin();
+          it != structure.end();
+          it++)
+          //init the point cloud
+          this->m_point_cloud_1.push_back(Point_3(it->x(), it->y(), it->z()));
+
+    };
+
+    template <class StructureType, class Seeder, class ScoreComputer>
+    void
+    T_Iterative_aligner<StructureType, Seeder, ScoreComputer>::
+    initialize_in_built_structures_2(const Structure_type& structure)
+    {
+      for(typename Structure_type::const_iterator it = structure.begin();
+          it != structure.end();
+          it++)
+        //init the point cloud
+        this->m_point_cloud_2.push_back(Point_3(it->x(), it->y(), it->z()));
+    };
+
+    template <class StructureType, class Seeder, class ScoreComputer>
+    void
+    T_Iterative_aligner<StructureType, Seeder, ScoreComputer>::
+    perform_initial_3D_superposition(const Seed_type& seed)
+    {
+      Point_cloud_rigid_registration_3 registration;
+      std::vector<double> weights;
+      Point_cloud cloud_1, cloud_2;
+      std::vector<double> registered_points;
+
+      //Get the weights and points for the first registration
+      // The seed type contains a pair: 1. Score, 2. Alignment_pair
+      for(typename Seed_type::const_iterator it = seed.begin();
+          it != seed.end();
+          it++)
+        {
+          weights.push_back(it->first);
+          cloud_1.push_back(this->m_point_cloud_1[(it->second).first]);
+          cloud_2.push_back(this->m_point_cloud_2[(it->second).second]);
+        }
+
+      //perform the first round of structural fitting (with K score as weights)
+      registration.set_weights(weights);
+      registration(cloud_1, cloud_2, std::back_inserter(registered_points));
+
+      for(std::size_t i = 0; i < cloud_2.size(); i++)
+        cloud_2[i] = Point_3(registered_points[3 * i], registered_points[3 * i + 1], registered_points[3 * i + 2]);
+
+      std::cout << "weighted" << std::endl;
+      //after first registration put weights to 0 if calphas are further apart than 8 angstroms
+      for(std::size_t i = 0; i < cloud_1.size(); i++)
+        {
+          std::cout << CGAL::sqrt(CGAL::squared_distance(cloud_1[i], cloud_2[i])) << std::endl;
+          if(CGAL::sqrt(CGAL::squared_distance(cloud_1[i], cloud_2[i])) >= 7)
+            weights[i] = 0;
+          else
+            weights[i] = 1;          
+        }
+
+      //recalculate a registration
+      registration.set_weights(weights);
+      registered_points.clear();
+      registration(cloud_1, cloud_2, std::back_inserter(registered_points));
+
+      std::cout << "uniform" << std::endl;
+      for(std::size_t i = 0; i < cloud_1.size(); i++)
+        std::cout << CGAL::sqrt(CGAL::squared_distance(cloud_1[i], Point_3(registered_points[3 * i], registered_points[3 * i + 1], registered_points[3 * i + 2]))) << std::endl;
+
+      std::cout << "full structure" << std::endl;
+      //transform the second point cloud w.r.t that transformation
+      registered_points.clear();
+      Point_3 centroid_1 = CGAL::centroid(this->m_point_cloud_1.begin(), this->m_point_cloud_1.end());
+      registration.transform(this->m_point_cloud_2, centroid_1, std::back_inserter(registered_points));
+      for(std::size_t i = 0; i < this->m_point_cloud_2.size(); i++)
+        {
+          std::cout << "Before: " << CGAL::sqrt(CGAL::squared_distance(this->m_point_cloud_1[i], this->m_point_cloud_2[i]));
+          this->m_point_cloud_2[i] = Point_3(registered_points[3 * i], registered_points[3 * i + 1], registered_points[3 * i + 2]);
+          std::cout << " After: " << CGAL::sqrt(CGAL::squared_distance(this->m_point_cloud_1[i], this->m_point_cloud_2[i])) << std::endl;
+        }
+
+      Point_3 centroid_2 = CGAL::centroid(this->m_point_cloud_2.begin(), this->m_point_cloud_2.end());
+      std::cout << "Centroid distance: " << CGAL::sqrt(CGAL::squared_distance(centroid_1, centroid_2)) << std::endl;
+    };
+
+
+    template <class StructureType, class Seeder, class ScoreComputer>
+    void
+    T_Iterative_aligner<StructureType, Seeder, ScoreComputer>::
+    perform_DP_step(const Structure_type& struct_1, const Structure_type& struct_2)
+    {
+      Score_computer scorer;
+      unsigned memory_size = std::max(struct_1.size(), struct_2.size());
+      //Index 0 represents the case where no residue is taken from the corresponding chain 
+     //So in the following we substract one to each index to access residues in the structures
+      std::vector<Aligned_pair> template_vector;
+      template_vector.reserve(memory_size);
+      this->m_D.clear();
+      this->m_D.assign((struct_1.size() + 1) * (struct_2.size() + 1), std::make_pair(0, template_vector));
+      this->m_scores.assign(struct_1.size() * struct_2.size(), 0);
+
+      for(unsigned i = 1; i < struct_1.size() + 1; i++)
+        {
+          for(unsigned j = 1; j < struct_2.size() + 1; j++)
+            {
+              double score = scorer(this->m_point_cloud_1[i-1], this->m_point_cloud_2[j-1]);
+              //In the scenario where i and j are matched, the score will be D[i-1, j-1] + score
+              // Note that we linearize the matrix so that D[i, j] = D[i * (chain B size) + j]
+              double ij_match = this->m_D[(struct_2.size() + 1) * (i - 1) + j - 1].first + score;
+              //We add a gap instead of the i-th residue of chain A. The score is then: D[i, j-1]
+              double i_gap = this->m_D[(struct_2.size() + 1) * i + j - 1].first;
+              //We add a gap instead of the j-th residue of chain B. The score is then: D[i-1, j]
+              double j_gap = this->m_D[(struct_2.size() + 1) * (i - 1) + j].first;
+
+              std::cout << i << " " << j << " " << score << " " << CGAL::sqrt(CGAL::squared_distance(this->m_point_cloud_1[i-1], this->m_point_cloud_2[j-1])) << std::endl;
+              //update G scores
+              this->m_scores[struct_2.size() * (i - 1) + j - 1] = score;
+
+              //first scenario, adding the pair ij is the best solution
+              if((ij_match >= i_gap) and (ij_match >= j_gap))
+                {
+                  //update the score
+                  this->m_D[(struct_2.size() + 1) * i + j].first = ij_match;
+                  //get the alignment as it stands
+                  this->m_D[(struct_2.size() + 1) * i + j].second = this->m_D[(struct_2.size() + 1) * (i - 1) + (j - 1)].second;
+                  //update the alignment
+                  (this->m_D[(struct_2.size() + 1) * i + j].second).push_back(std::make_pair(i-1, j-1));
+                }
+              //second scenario, adding a gap on chain A is the best solution
+              else if (i_gap >= j_gap)
+                {
+                  //update the score
+                  this->m_D[(struct_2.size() + 1) * i + j].first = i_gap;
+                  //get the alignment as it stands
+                  this->m_D[(struct_2.size() + 1) * i + j].second = this->m_D[(struct_2.size() + 1) * i + (j - 1)].second;
+                }
+              //third scenario, adding a gap on chain B is the best solution
+              else
+                {
+                  //update the score
+                  this->m_D[(struct_2.size() + 1) * i + j].first = j_gap;
+                  //get the alignment as it stands
+                  this->m_D[(struct_2.size() + 1) * i + j].second = this->m_D[(struct_2.size() + 1) * (i - 1) + j].second;
+                }
+            }
+        }
+
+    };
+
+    template <class StructureType, class Seeder, class ScoreComputer>
+    void
+    T_Iterative_aligner<StructureType, Seeder, ScoreComputer>::
+    perform_3D_superposition()
+    {
+      Point_cloud_rigid_registration_3 registration; 
+      Point_cloud cloud_1, cloud_2;
+      std::vector<double> registered_points;
+
+      //The alignment so far
+      Alignment_type alignment = this->m_D[this->m_D.size() - 1].second;
+
+      //Get the weights and points for the first registration
+      for(typename Alignment_type::iterator it = alignment.begin();
+          it != alignment.end();
+          it++)
+        {
+          cloud_1.push_back(this->m_point_cloud_1[it->first]);
+          cloud_2.push_back(this->m_point_cloud_2[it->second]);
+        }
+
+      registration(cloud_1, cloud_2, std::back_inserter(registered_points));
+
+      //transform the second point cloud w.r.t that transformation
+      registered_points.clear();
+      registration.transform(this->m_point_cloud_2, std::back_inserter(registered_points));
+      for(std::size_t i = 0; i < this->m_point_cloud_2.size(); i++)
+        this->m_point_cloud_2[i] = Point_3(registered_points[3 * i], registered_points[3 * i + 1], registered_points[3 * i + 2]);
+    };
+
+    template <class StructureType, class Seeder, class ScoreComputer>
+    void
+    T_Iterative_aligner<StructureType, Seeder, ScoreComputer>::
+    work(const Structure_type& struct_1, const Structure_type& struct_2, const Seed_type& seed)
+    {
+      //Then compute initial 3D superposition (see paper for details)
+      this->perform_initial_3D_superposition(seed);
+
+      //Then do further rounds of DP with G score (see paper for details)
+      for(unsigned i = 0; i < this->s_num_iterations; i++)
+        {
+          this->perform_DP_step(struct_1, struct_2);
+          for(unsigned opt = 0; opt < this->m_D.size() - 1; opt++)
+          if(this->m_D[opt].first > this->m_optimal_alignment.first)
+            this->m_optimal_alignment = this->m_D[opt];
+          this->perform_3D_superposition();
+        }
+    };
+
+  }//end namespace CSB
+}//end namespace SBL
+
+
+#endif

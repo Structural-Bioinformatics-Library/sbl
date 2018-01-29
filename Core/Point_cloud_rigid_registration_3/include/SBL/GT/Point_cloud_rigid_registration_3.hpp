@@ -160,7 +160,11 @@ namespace SBL
       
       //! Make the rigid registration of the second matrix wrt the first matrix.
       inline void compute_transformation(const Matrix& Y, const Matrix& X, unsigned dimension); 
-      
+
+      //! Make the rigid registration of the second container wrt to the transformation and the given centroid.
+      template <class OutputIterator>
+      inline OutputIterator make_transformation(const Matrix& X, unsigned size, unsigned dimension, const Point_3& ref_centroid, OutputIterator out)const; 
+            
       //! Make the rigid registration of the second container wrt the first container.
       template <class OutputIterator>
       inline OutputIterator make_transformation(const Matrix& X, unsigned size, unsigned dimension, OutputIterator out)const; 
@@ -182,7 +186,11 @@ namespace SBL
       //! Make the rigid registration of the container wrt the internal transformation.
       template <class PointContainer, class OutputIterator>
       inline OutputIterator transform(const PointContainer& points, OutputIterator out)const; 
-  
+
+      //! Make the rigid registration of the container wrt the internal transformation and given centroid.
+      template <class PointContainer, class OutputIterator>
+      inline OutputIterator transform(const PointContainer& points, const Point_3& ref_centroid, OutputIterator out)const; 
+    
       //! Same as before, but input is coordinates
       template <class InputIterator, class OutputIterator>
       inline OutputIterator transform(unsigned size, InputIterator begin, InputIterator end, OutputIterator out)const;
@@ -193,6 +201,10 @@ namespace SBL
 
       //! Initialize the weights (for weighted version)
       inline void set_weights(std::vector<double> weights) {this->m_weights = weights; this->m_use_weights = true; };
+
+      //! Print the matrix. XRT:DEBUG
+      inline void print_transform_matrix() const;
+
 
     public: 
     
@@ -393,11 +405,37 @@ namespace SBL
     OutputIterator
     T_Point_cloud_rigid_registration_3<FT>::make_transformation(const Matrix& X, unsigned size, unsigned dimension, OutputIterator out)const
     {      
+      return this->make_transformation(X, size, dimension, this->m_centroid, out);
+      //     Matrix U_X = this->m_U*X; // 2nd struct transformed
+  //     for(unsigned i = 0; i < size; i++)
+	// for(unsigned j = 0; j < dimension; j++)
+	//   *out = U_X(j, i) + this->m_centroid[j];
+  //     return out;
+    }
+
+    template <class FT>
+    template <class OutputIterator>
+    OutputIterator
+    T_Point_cloud_rigid_registration_3<FT>::make_transformation(const Matrix& X, unsigned size, unsigned dimension,const Point_3& ref_centroid, OutputIterator out)const
+    {      
       Matrix U_X = this->m_U*X; // 2nd struct transformed 
       for(unsigned i = 0; i < size; i++)
-	for(unsigned j = 0; j < dimension; j++)
-	  *out = U_X(j, i) + this->m_centroid[j];
+        for(unsigned j = 0; j < dimension; j++)
+          *out = U_X(j, i) + ref_centroid[j];
       return out;
+    }
+
+    template <class FT>
+    void
+    T_Point_cloud_rigid_registration_3<FT>::print_transform_matrix()const
+    {
+      for(unsigned i = 0; i < 3; i++)
+        {
+          for(unsigned j = 0; j < 3; j++)
+            std::cout << "\t" << this->m_U(i, j);
+          std::cout << std::endl;
+        }
+      std::cout << std::endl << std::endl;
     }
 
     template <class FT>
@@ -470,6 +508,26 @@ namespace SBL
       return this->make_transformation(X, x.size(), x.front().dimension(), out);
     }
     
+    template <class FT>
+    template <class PointContainer, class OutputIterator>
+    OutputIterator 
+    T_Point_cloud_rigid_registration_3<FT>::transform(const PointContainer& x, const Point_3& ref_centroid, OutputIterator out)const
+    {
+      if(!this->m_has_transformation)
+        return this->points_to_coordinates(x, out);
+	      
+      assert(!x.empty());
+      assert(x.front().dimension() == 3);
+
+      // 1a. compute the centroids, and use them to fill the matrices
+      // 1b. fill the two 3xn matrices, and translate wrt to respective centroids
+      Point_3 centroid_x = this->compute_centroid(x, false);
+      Matrix X = this->compute_centered_matrix(x, centroid_x);
+
+      //6. rotates X to Y, and translates it back from the centroid of Y
+      return this->make_transformation(X, x.size(), x.front().dimension(), ref_centroid, out);
+    }
+        
     template <class FT>
     template <class InputIterator, class OutputIterator>
     OutputIterator 

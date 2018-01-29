@@ -561,22 +561,36 @@ namespace SBL
       {
         Particle_rep begin, end;
 
-        std::cout << P->m_N_terminal->residue_sequence_number() << std::endl;
         for(typename Residue::Atoms_const_iterator a_it = P->m_N_terminal->atoms_begin();
             a_it != P->m_N_terminal->atoms_end();
             a_it++)
           if(a_it->atom_name().compare("N") == 0)
             {
               begin = P->m_atom_map.at(a_it->atom_serial_number());
-              std::cout << a_it->residue().residue_sequence_number();
-            }
-            
+              
+              std::cout << "Begin: " << a_it->residue().residue_sequence_number()
+                        << " " << a_it->atom_name() << " " << a_it->atom_serial_number()
+                        << " " << a_it->temperature_factor() << std::endl;
 
+              std::cout << "Through map: " << (*P)[begin]->residue().residue_sequence_number() << " " 
+                        << (*P)[begin]->atom_name() << " " << (*P)[begin]->atom_serial_number()
+                        << " " << (*P)[begin]->temperature_factor() << std::endl;
+            }
+        
         for(typename Residue::Atoms_const_iterator a_it = P->m_C_terminal->atoms_begin();
             a_it != P->m_C_terminal->atoms_end();
             a_it++)
           if(a_it->atom_name().compare("C") == 0)
-            end = P->m_atom_map.at(a_it->atom_serial_number());
+            {
+              end = P->m_atom_map.at(a_it->atom_serial_number());
+              std::cout << "End: " << a_it->residue().residue_sequence_number()
+                        << " " << a_it->atom_name() << " " << a_it->atom_serial_number()
+                        << " " << a_it->temperature_factor() << std::endl;
+
+              std::cout << "Through map: " << (*P)[end]->residue().residue_sequence_number() << " " 
+                        << (*P)[end]->atom_name() << " " << (*P)[end]->atom_serial_number()
+                        << " " << (*P)[end]->temperature_factor() << std::endl;
+            }
         
         return Back_bone_iterator(P, begin, end);
       }
@@ -683,10 +697,16 @@ namespace SBL
         }
       this->m_N_terminal = r_begin;
       this->m_C_terminal = r_end;
-      std::cout << r_begin->residue_sequence_number() << std::endl;
-      std::cout << r_end->residue_sequence_number() << std::endl;
-      std::cout << ((typename Residue::Atoms_const_iterator)r_end->atoms_begin())->residue().residue_sequence_number() << std::endl;
-      std::exit(0);
+      std::cout << "Found residues:" << std::endl;
+      std::cout << r_begin->residue_sequence_number() << " " << r_begin->residue_name() << std::endl;
+      std::cout << r_end->residue_sequence_number() << " " << r_end->residue_name() << std::endl;
+      std::cout << "Through atoms (begin): " << std::endl;
+      for(typename Residue::Atoms_const_iterator a_it = r_begin->atoms_begin(); a_it != r_begin->atoms_end(); a_it++)
+        std::cout << a_it->residue().residue_sequence_number() << " " << a_it->residue().residue_name() << std::endl;
+      std::cout << "Through atoms (end): " << std::endl;
+      for(typename Residue::Atoms_const_iterator a_it = r_end->atoms_begin(); a_it != r_end->atoms_end(); a_it++)
+        std::cout << a_it->residue().residue_sequence_number() << " " << a_it->residue().residue_name() << std::endl;
+      
     };
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>

@@ -415,7 +415,7 @@ namespace SBL
       
       inline bool load_protein_representation(std::size_t pos);
       
-      inline std::pair<bool, std::vector<Molecular_system> > load_pdb_file(const std::string& pdb_file_name);
+      inline bool load_pdb_file(const std::string& pdb_file_name);
 
       //! Order all input conformations file and classify them. Returns false iff there are more input conformations file than covalent structures or two conformations file are associated to the same covalent structure.
       inline bool prepare_conformations_file(void);
@@ -1003,47 +1003,47 @@ namespace SBL
     }
 
     template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class ConformationType, class PDBLineFormat>
-    std::pair<bool,
-	      std::vector<typename T_Protein_representation_loader<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, ConformationType, PDBLineFormat>::Molecular_system> >
+    bool
     T_Protein_representation_loader<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, ConformationType, PDBLineFormat>::
     load_pdb_file(const std::string& pdb_file_name)
     {
-      std::pair<bool, std::vector<Molecular_system> > systems(false, std::vector<Molecular_system>());
+      m_systems.push_back(std::vector<Molecular_system>());
+      bool ok = false;
       PDB_line_selector_one_system selector(Is_loaded_atom(Self::s_is_loaded_water, true, false, ""));
-      All_atom_system_builder system_builder(systems.second, selector.max_nb_systems());
+      All_atom_system_builder system_builder(m_systems.back(), selector.max_nb_systems());
       ESBTL::Line_reader_with_info<PDBLineFormat, PDB_line_selector_one_system, All_atom_system_builder> reader(selector,system_builder);
       switch((Occ_pol)Self::s_occupancy_mode)
 	{
 	case OP_FORBIDDEN: 
-	  systems.first = reader.template read<ESBTL::ASCII>(pdb_file_name,
-							  No_occupancy_policy(),
-							   Self::s_alternate_selected);
+	  ok = reader.template read<ESBTL::ASCII>(pdb_file_name,
+						  No_occupancy_policy(),
+						  Self::s_alternate_selected);
 	  break;
 	case OP_ALL:
-	  systems.first = reader.template read<ESBTL::ASCII>(pdb_file_name,
-							  Accept_all_occupancy_policy(),
-							   Self::s_alternate_selected);
+	  ok = reader.template read<ESBTL::ASCII>(pdb_file_name,
+						  Accept_all_occupancy_policy(),
+						  Self::s_alternate_selected);
 	  break;      
 	case OP_NONE:
-	  systems.first = reader.template read<ESBTL::ASCII>(pdb_file_name,
-							  Accept_none_occupancy_policy(),
-							   Self::s_alternate_selected);
+	  ok = reader.template read<ESBTL::ASCII>(pdb_file_name,
+						  Accept_none_occupancy_policy(),
+						  Self::s_alternate_selected);
 	  break;
 	case OP_MAX:
-	  systems.first = reader.template read<ESBTL::ASCII>(pdb_file_name,
-							  Max_occupancy_policy(),
-							   Self::s_alternate_selected);
+	  ok = reader.template read<ESBTL::ASCII>(pdb_file_name,
+						  Max_occupancy_policy(),
+						  Self::s_alternate_selected);
 	  break;
 	case OP_MIN:
-	  systems.first = reader.template read<ESBTL::ASCII>(pdb_file_name,
-							  Min_occupancy_policy(),
-							   Self::s_alternate_selected);
+	  ok = reader.template read<ESBTL::ASCII>(pdb_file_name,
+						  Min_occupancy_policy(),
+						  Self::s_alternate_selected);
 	  break;
 	case OP_LIST:
-	  systems.first = false;
+	  ok = false;
 	  break;
 	}
-      return systems;
+      return ok;
     }
 
     template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class ConformationType, class PDBLineFormat>
@@ -1051,10 +1051,9 @@ namespace SBL
     T_Protein_representation_loader<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, ConformationType, PDBLineFormat>::
     load_covalent_structure_from_pdb(const std::string& pdb_file_name)
     {
-      std::pair<bool, std::vector<Molecular_system> > systems = load_pdb_file(pdb_file_name);
-      if(systems.first)
+      bool ok = load_pdb_file(pdb_file_name);
+      if(ok)
 	{
-	  this->m_systems.push_back(systems.second);
 	  std::vector<std::pair<char, int> > missing_residues;
 	  this->gather_missing_residues(this->m_systems.back()[0].get_model(Self::s_model_number), std::back_inserter(missing_residues));
 	  if(!missing_residues.empty())
@@ -1077,7 +1076,7 @@ namespace SBL
 
 	  this->add_water(this->m_systems.back()[0].get_model(Self::s_model_number), this->m_structures.back(), builder, index);
 	}
-      return systems.first;
+      return ok;
     }
     
     template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class ConformationType, class PDBLineFormat>
@@ -1120,12 +1119,12 @@ namespace SBL
 	      if(in.eof())
 		continue;
 	      
-	      std::pair<bool, std::vector<Molecular_system> > systems = this->load_pdb_file(pdb_file_name);
-	      if(systems.first)
+	      bool ok = this->load_pdb_file(pdb_file_name);
+	      if(!ok)
 		return false;
 
 	      std::map<int, const typename Molecular_system::Atom*> index_to_atom;
-	      for(typename Molecular_system::Model::Atoms_iterator it = systems.second[0].get_model(Self::s_model_number).atoms_begin();  it != systems.second[0].get_model(Self::s_model_number).atoms_end(); it++)
+	      for(typename Molecular_system::Model::Atoms_iterator it = m_systems.back()[0].get_model(Self::s_model_number).atoms_begin();  it != m_systems.back()[0].get_model(Self::s_model_number).atoms_end(); it++)
 		index_to_atom.insert(std::make_pair(it->atom_serial_number(), &*it));
 	      
 	      std::vector<FT> coords;

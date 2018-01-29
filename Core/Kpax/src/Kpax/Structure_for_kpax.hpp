@@ -161,6 +161,8 @@ public:
   inline double y(void)const{return this->m_y;}
   inline double z(void)const{return this->m_z;}
   inline unsigned residue_sequence_number(void)const{return this->m_res->residue_sequence_number(); }
+  inline std::string residue_name(void)const{return this->m_res->residue_name(); }
+
   //inline Residue* residue(void){return this->m_res; }
   inline const Residue* residue(void)const{return this->m_res; }
   inline bool is_break_border(void) const {return this->m_border; }
