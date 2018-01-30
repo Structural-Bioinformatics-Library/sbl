@@ -411,11 +411,11 @@ namespace SBL
 
       inline bool check_conformations_options(const std::string& file_name, std::string& message)const;
 
-      inline bool load_covalent_structure_from_pdb(const std::string& pdb_file_name);
+      inline bool load_covalent_structure_from_pdb(const std::string& pdb_file_name, unsigned num);
       
       inline bool load_protein_representation(std::size_t pos);
       
-      inline bool load_pdb_file(const std::string& pdb_file_name);
+      inline bool load_pdb_file(const std::string& pdb_file_name, unsigned num);
 
       //! Order all input conformations file and classify them. Returns false iff there are more input conformations file than covalent structures or two conformations file are associated to the same covalent structure.
       inline bool prepare_conformations_file(void);
@@ -1005,11 +1005,11 @@ namespace SBL
     template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class ConformationType, class PDBLineFormat>
     bool
     T_Protein_representation_loader<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, ConformationType, PDBLineFormat>::
-    load_pdb_file(const std::string& pdb_file_name)
+    load_pdb_file(const std::string& pdb_file_name, unsigned num)
     {
       m_systems.push_back(std::vector<Molecular_system>());
       bool ok = false;
-      PDB_line_selector_one_system selector(Is_loaded_atom(Self::s_is_loaded_water, true, false, ""));
+      PDB_line_selector_one_system selector(Is_loaded_atom(Self::s_is_loaded_water, true, false, Self::s_loaded_chains[num]));
       All_atom_system_builder system_builder(m_systems.back(), selector.max_nb_systems());
       ESBTL::Line_reader_with_info<PDBLineFormat, PDB_line_selector_one_system, All_atom_system_builder> reader(selector,system_builder);
       switch((Occ_pol)Self::s_occupancy_mode)
@@ -1049,9 +1049,9 @@ namespace SBL
     template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class ConformationType, class PDBLineFormat>
     bool
     T_Protein_representation_loader<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, ConformationType, PDBLineFormat>::
-    load_covalent_structure_from_pdb(const std::string& pdb_file_name)
+    load_covalent_structure_from_pdb(const std::string& pdb_file_name, unsigned num)
     {
-      bool ok = load_pdb_file(pdb_file_name);
+      bool ok = load_pdb_file(pdb_file_name, num);
       if(ok)
 	{
 	  std::vector<std::pair<char, int> > missing_residues;
@@ -1084,7 +1084,7 @@ namespace SBL
     T_Protein_representation_loader<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, ConformationType, PDBLineFormat>::
     load_protein_representation(std::size_t pos)
     {
-      bool b = this->load_covalent_structure_from_pdb(Self::s_pdb_file_names[pos]);
+      bool b = this->load_covalent_structure_from_pdb(Self::s_pdb_file_names[pos], pos);
       if(!b)
 	{
 	  std::cerr << "Problem while parsing file " << Self::s_pdb_file_names[pos] << std::endl;
@@ -1119,7 +1119,7 @@ namespace SBL
 	      if(in.eof())
 		continue;
 	      
-	      bool ok = this->load_pdb_file(pdb_file_name);
+	      bool ok = this->load_pdb_file(pdb_file_name, pos);
 	      if(!ok)
 		return false;
 
