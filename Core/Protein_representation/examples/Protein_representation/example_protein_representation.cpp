@@ -193,18 +193,24 @@ int main(int argc, char *argv[])
       mean_omega_angle +=  (*it).get_dihedral_angle();
       num_angles++;
     }
-  std::cout << "Mean omega angle: " << (mean_omega_angle/num_angles) << std::endl;
 
+  std::cout << "Mean omega angle: " << (mean_omega_angle/num_angles) << std::endl;
+  //! [int-coords]
+
+  //! [dihedral-per-residue]
   Polypeptide_chain_representation::Residues_const_iterator r_it = P.residues_begin();
   r_it++;
+
   std::cout << "Residue " << r_it->residue_sequence_number() << " has Phi angle: " << P.get_phi_angle(*r_it)
             << ", Psi angle: " << P.get_psi_angle(*r_it)
             << " and Omega angle: " << P.get_omega_angle(*r_it)
             << std::endl;
+
   std::cout << "Residue 33" << " has Phi angle: " << P.get_phi_angle(33)
             << ", Psi angle: " << P.get_psi_angle(33)
             << " and Omega angle: " << P.get_omega_angle(33)
-            << std::endl;  
-  //! [int-coords]
+            << std::endl;
+  //! [dihedral-per-residue]
   return 0;
+
 }
