@@ -51,7 +51,6 @@ int main(int argc, char *argv[])
     return -1;
   Protein_representation& prot = loader.get_protein(0);
   Polypeptide_chain_representation& P = prot.get_chain('C');
-  
   //! [loading]
 
   //! [count-elements]
