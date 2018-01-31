@@ -1279,6 +1279,20 @@ public:
     //~ assert(element_==line_format.get_element_using_atom_name(line));
   }
   
+  /* Molecular_atom(const Molecular_atom& other): */
+  /*   Point(other), */
+  /*     residue_(other.residue_), */
+  /*   is_hetatm_(other.is_hetatm_), */
+  /*   atom_serial_number_(other.atom_serial_number_), */
+  /*   atom_name_(other.atom_name_), */
+  /*   alternate_location_(other.alternate_location_), */
+  /*   occupancy_(other.occupancy_), */
+  /*   temperature_factor_(other.temperature_factor_), */
+  /*   element_(other.element_), */
+  /*   charge_(other.charge_) */
+  /* { */
+  /* } */
+  
   Molecular_atom():Point(),residue_(NULL){}
   //TODO should use the number type of the Point 
   Molecular_atom(const FT& x, const FT& y, const FT& z):Point(x,y,z),residue_(NULL){}

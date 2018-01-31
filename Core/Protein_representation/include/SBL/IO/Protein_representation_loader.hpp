@@ -304,6 +304,12 @@ namespace SBL
       //! Set the occupancy factor for all input PDB
       static inline void set_occupancy_factor(unsigned i);
 
+      //! Set the alternate coordinate for all input PDB
+      static inline void set_alternate_coordinate(char altc);
+
+      //! Set the model number for all input PDB
+      static inline void set_model_number(unsigned n);
+
       //! Set the loaded chains (if only one or none were given)
       static inline void set_loaded_chains(const std::string& chains);
 
@@ -418,7 +424,7 @@ namespace SBL
       options.add_options()
 	("pdb-file",
 	 boost::program_options::value<std::vector<std::string> >(&Self::s_pdb_file_names),
-	 "PDB file from which a covalent structure is deduced.")
+	 "Input PDB file.")
 	("water",
 	 boost::program_options::value<bool>(&Self::s_is_loaded_water)->default_value(false)->implicit_value(true),
 	 "loads water molecules")
@@ -440,7 +446,6 @@ namespace SBL
 	// ("B-factor-limit",
 	//  boost::program_options::value<double>(&Self::s_water_B_factor_limit)->default_value(80),
 	//  "Threshold for temperature factors (default max value is 80).")
-
 	("model-number", 
 	 boost::program_options::value<unsigned>(&Self::s_model_number)->default_value(1), 
 	 "ID of the model to be loaded from the PDB file (default is 1).")
@@ -527,6 +532,22 @@ namespace SBL
     set_occupancy_factor(unsigned i)
     {
       Self::s_occupancy_mode = i;
+    }
+
+    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    void
+    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    set_alternate_coordinate(char altc)
+    {
+      Self::s_alternate_selected = altc;
+    }
+
+    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    void
+    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    set_model_number(unsigned n)
+    {
+      Self::s_model_number = n;
     }
 
     template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
