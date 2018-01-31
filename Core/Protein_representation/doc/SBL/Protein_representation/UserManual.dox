@@ -265,8 +265,7 @@ Torsion angle :2.52485
 <IMG align="MIDDLE" src="../fig/dihedral-angles-backbone.png" height="400"/>
 </td></tr>
 <tr><td class="caption"> 
-<b> Title </b>
-Dihedral angles along the backbone of a polypeptide chain.
+<b> Dihedral angles along the backbone of a polypeptide chain.</b>
 By convention, the three angles
 display, namely \eql{\Phi, \Psi, \omega},
 are associated with the i-th amino-acid.
