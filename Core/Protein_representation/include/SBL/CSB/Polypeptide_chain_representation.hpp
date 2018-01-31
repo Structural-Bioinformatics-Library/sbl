@@ -347,17 +347,17 @@ namespace SBL
       //! \return Return phi value as float type
       inline FT get_phi_angle(const Residue& res) const;
 
-      //! \fn Dihedral_angle get_psi_angle(const Residue& res) const 
+      //! \fn FT get_psi_angle(const Residue& res) const 
       //! \brief Return the psi angle associated to a residue.
       //! \param res A const ref to the residue in question.
-      //! \return Return psi as a Dihedral_angle object
-      inline Dihedral_angle get_psi_angle(const Residue& res) const;
+      //! \return Return psi value as float type
+      inline FT get_psi_angle(const Residue& res) const;
 
-      //! \fn Dihedral_angle get_omega_angle(const Residue& res) const 
+      //! \fn FT get_omega_angle(const Residue& res) const 
       //! \brief Return the omega angle associated to a residue.
       //! \param res A const ref to the residue in question.
-      //! \return Return omega as a Dihedral_angle object
-      inline Dihedral_angle get_omega_angle(const Residue& res) const;
+      //! \return Return omega value as float type
+      inline FT get_omega_angle(const Residue& res) const;
 
       //! \fn unsigned get_number_of_bonds()const
       //! \brief Return the total number of bonds
@@ -1818,6 +1818,95 @@ namespace SBL
       std::pair<bool, Bond_rep> bond1 = this->m_structure.get_bond_rep(c1, n);
       std::pair<bool, Bond_rep> bond2 = this->m_structure.get_bond_rep(n, ca);
       std::pair<bool, Bond_rep> bond3 = this->m_structure.get_bond_rep(ca, c2);
+      assert(bond1.first & bond2.first & bond3.first);
+
+      //get the internal bond angle rep
+      std::pair<bool, Torsion_angle_rep> dihedral_angle = this->m_structure.get_torsion_angle_rep(bond1.second, bond2.second, bond3.second);
+
+      //return the valence angle
+      return ic.get_dihedral_angle(this->m_conformation, this->m_structure, dihedral_angle.second);
+    }
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    FT
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    get_psi_angle(const Residue& res) const
+    {
+      Internal_coordinates ic;
+      Particle_rep n1, ca, c, n2;
+
+      for(typename Residue::Atoms_const_iterator it = res.atoms_begin(); it != res.atoms_end(); it++)
+        {
+          if((*it).atom_name().compare("N") == 0)
+            n1 = this->m_atom_map.at(it->atom_serial_number());
+          if((*it).atom_name().compare("CA") == 0)
+            ca = this->m_atom_map.at(it->atom_serial_number());
+          if((*it).atom_name().compare("C") == 0)
+            c = this->m_atom_map.at(it->atom_serial_number());
+        }
+
+      //The second N is contained in the next residue, hence the incident atoms iterator
+      for(Incident_atoms_iterator it = this->incident_atoms_begin(*(*this)[c]); it != this->incident_atoms_end(*(*this)[c]); it++)
+        {
+          if((*it).atom_name().compare("N") == 0)
+            n2 = this->m_atom_map.at((*it).atom_serial_number());
+        }
+
+      //get the interal bond reps
+      std::pair<bool, Bond_rep> bond1 = this->m_structure.get_bond_rep(n1, ca);
+      std::pair<bool, Bond_rep> bond2 = this->m_structure.get_bond_rep(ca, c);
+      std::pair<bool, Bond_rep> bond3 = this->m_structure.get_bond_rep(c, n2);
+      assert(bond1.first & bond2.first & bond3.first);
+
+      //get the internal bond angle rep
+      std::pair<bool, Torsion_angle_rep> dihedral_angle = this->m_structure.get_torsion_angle_rep(bond1.second, bond2.second, bond3.second);
+
+      //return the valence angle
+      return ic.get_dihedral_angle(this->m_conformation, this->m_structure, dihedral_angle.second);
+    }
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    FT
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    get_omega_angle(const Residue& res) const
+    {
+      Internal_coordinates ic;
+      Particle_rep ca1, c, n, ca2;
+
+      for(typename Residue::Atoms_const_iterator it = res.atoms_begin(); it != res.atoms_end(); it++)
+        {
+          if((*it).atom_name().compare("CA") == 0)
+            ca1 = this->m_atom_map.at(it->atom_serial_number());
+          if((*it).atom_name().compare("C") == 0)
+            c = this->m_atom_map.at(it->atom_serial_number());
+        }
+
+      //The N and second CA are contained in the next residue, hence the incident atoms iterator
+      for(Incident_atoms_iterator it = this->incident_atoms_begin(*(*this)[c]); it != this->incident_atoms_end(*(*this)[c]); it++)
+        {
+          if((*it).atom_name().compare("N") == 0)
+            n = this->m_atom_map.at((*it).atom_serial_number());
+        }
+
+      //The first Carbon is contained in the previous residue, hence the incident atoms iterator
+      for(Incident_atoms_iterator it = this->incident_atoms_begin(*(*this)[c]); it != this->incident_atoms_end(*(*this)[c]); it++)
+        {
+          if((*it).atom_name().compare("N") == 0)
+            n = this->m_atom_map.at((*it).atom_serial_number());
+        }
+
+      for(Incident_atoms_iterator it = this->incident_atoms_begin(*(*this)[n]); it != this->incident_atoms_end(*(*this)[n]); it++)
+        {
+          if((*it).atom_name().compare("CA") == 0)
+            ca2 = this->m_atom_map.at((*it).atom_serial_number());
+        }
+
+      //get the interal bond reps
+      std::pair<bool, Bond_rep> bond1 = this->m_structure.get_bond_rep(ca1, c);
+      std::pair<bool, Bond_rep> bond2 = this->m_structure.get_bond_rep(c, n);
+      std::pair<bool, Bond_rep> bond3 = this->m_structure.get_bond_rep(n, ca2);
       assert(bond1.first & bond2.first & bond3.first);
 
       //get the internal bond angle rep
