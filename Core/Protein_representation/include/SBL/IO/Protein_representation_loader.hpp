@@ -175,8 +175,6 @@ namespace SBL
       //! Builder of ESBTL molecular systems including all atoms that are read.
       typedef ESBTL::All_atom_system_builder<Molecular_system>       All_atom_system_builder;
 
-      struct Is_loaded_atom;
-
       //! Selector checking wheter an atom has to be included in a ESBTL molecular system or not.
       typedef ESBTL::PDB_line_selector_chain                                  PDB_line_selector_chain;
 
@@ -363,6 +361,8 @@ namespace SBL
       
       inline bool load_protein_representation(std::size_t pos);
       
+      inline std::string get_chain_ids(const std::string& pdb_file_name, unsigned num);
+      
       inline bool load_pdb_file(const std::string& pdb_file_name, unsigned num);
       
       inline void statistics(std::ostream& out);
@@ -375,44 +375,6 @@ namespace SBL
     };//end class T_Protein_representation_loader
 
     //Implementation
-
-    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
-    struct T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::
-      Is_loaded_atom
-    {
-      bool m_load_water;
-
-      bool m_load_hydrogen;
-
-      bool m_load_heteroatom;
-
-      std::string m_loaded_chains;
-
-      inline Is_loaded_atom(bool load_water, bool load_hydrogen, bool load_heteroatom, const std::string& loaded_chains = "")
-	: m_load_water(load_water),
-	  m_load_hydrogen(load_hydrogen),
-	  m_load_heteroatom(load_heteroatom),
-	  m_loaded_chains(loaded_chains)
-      {
-      }
-
-      template <class Atom>
-      inline  bool operator()(const Atom& atom)const
-      {
-	if(!this->m_loaded_chains.empty())
-	  if(this->m_loaded_chains.find_first_of(ESBTL::get_chain_identifier(atom)) == std::string::npos)
-	    return false;
-	
-	if(ESBTL::is_hydrogen(atom))
-	  return this->m_load_hydrogen;
-	else if(ESBTL::is_water(atom))
-	  return this->m_load_water;
-	else if(atom.first.is_hetatm())
-	  return this->m_load_heteroatom;
-
-	return true;
-      }
-    };//end struct Is_loaded_atom
 
     template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
     std::vector<std::string> T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::s_pdb_file_names;
@@ -834,19 +796,77 @@ namespace SBL
     }
 
     template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    std::string
+    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    get_chain_ids(const std::string& pdb_file_name, unsigned num)
+    {
+      
+      std::vector<Molecular_system> systems;
+      bool ok = false;
+      ESBTL::PDB_line_selector selector;
+      All_atom_system_builder system_builder(systems, selector.max_nb_systems());
+      ESBTL::Line_reader_with_info<PDBLineFormat, ESBTL::PDB_line_selector, All_atom_system_builder> reader(selector,system_builder);
+      switch((Occ_pol)Self::s_occupancy_mode)
+	{
+	case OP_FORBIDDEN: 
+	  ok = reader.template read<ESBTL::ASCII>(pdb_file_name,
+						  No_occupancy_policy(),
+						  Self::s_alternate_selected);
+	  break;
+	case OP_ALL:
+	  ok = reader.template read<ESBTL::ASCII>(pdb_file_name,
+						  Accept_all_occupancy_policy(),
+						  Self::s_alternate_selected);
+	  break;      
+	case OP_NONE:
+	  ok = reader.template read<ESBTL::ASCII>(pdb_file_name,
+						  Accept_none_occupancy_policy(),
+						  Self::s_alternate_selected);
+	  break;
+	case OP_MAX:
+	  ok = reader.template read<ESBTL::ASCII>(pdb_file_name,
+						  Max_occupancy_policy(),
+						  Self::s_alternate_selected);
+	  break;
+	case OP_MIN:
+	  ok = reader.template read<ESBTL::ASCII>(pdb_file_name,
+						  Min_occupancy_policy(),
+						  Self::s_alternate_selected);
+	  break;
+	case OP_LIST:
+	  ok = false;
+	  break;
+	}
+
+      std::string chain_ids;
+      for(typename Molecular_system::Model::Chains_iterator it = systems[0].get_model(Self::s_model_number).chains_begin(); it != systems[0].get_model(Self::s_model_number).chains_end(); it++)
+	{
+	  std::ostringstream oss;
+	  oss << it->chain_identifier();
+	  chain_ids += oss.str();
+	}
+      return chain_ids;
+    }
+
+    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
     bool
     T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::
     load_pdb_file(const std::string& pdb_file_name, unsigned num)
     {
       m_systems.push_back(std::vector<Molecular_system>());
       bool ok = false;
-      std::vector<std::string> chain_ids;
-      for(size_t i = 0; i < Self::s_loaded_chains[num].size(); i++)
+      std::string chain_ids;
+      if(Self::s_loaded_chains.size() <= num || Self::s_loaded_chains[num].size() == 0)
+	chain_ids = get_chain_ids(pdb_file_name, num);
+      else
+	chain_ids = Self::s_loaded_chains[num];
+      std::vector<std::string> vec_chain_ids;
+      for(size_t i = 0; i < chain_ids.size(); i++)
 	{
-	  std::ostringstream oss; oss << Self::s_loaded_chains[num][i];
-	  chain_ids.push_back(oss.str());
+	  std::ostringstream oss; oss << chain_ids[i];
+	  vec_chain_ids.push_back(oss.str());
 	}
-      PDB_line_selector_chain selector(chain_ids.begin(), chain_ids.end(), Self::s_is_loaded_water, false, 200., true);
+      PDB_line_selector_chain selector(vec_chain_ids.begin(), vec_chain_ids.end(), Self::s_is_loaded_water, false, 200., true);
       All_atom_system_builder system_builder(m_systems.back(), selector.max_nb_systems());
       ESBTL::Line_reader_with_info<PDBLineFormat, PDB_line_selector_chain, All_atom_system_builder> reader(selector,system_builder);
       switch((Occ_pol)Self::s_occupancy_mode)
