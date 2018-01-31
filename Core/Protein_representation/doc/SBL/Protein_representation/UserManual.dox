@@ -17,10 +17,6 @@ Alciato</a>. Similarly to Proteus, proteins keep changing shape, which
 is critical for the regulation of their functions
 
 
-
-
-
-
 \section sec-Protein_representation-intro Introduction
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
@@ -57,43 +53,28 @@ conformations and their energy. See e.g. the package
 
 <p> Because of these varying needs, this package provides
 functionalities to access all the information available at once.
-
-\tored{revamp once loaders done: what do we provide}
-
-For the particular case where these pieces of information are
-provided independently, the SBL offers various loaders:
-
-The package \sbl_ref_package{MolecularGeometryLoader} defines the following loaders:
-
-\li PDB_file_loader: from package \sbl_ref_package{MolecularGeometryLoader},
-loads a PDB file into data structure from \ESBTL .
+In a nutshell:
 
 
-\li Conformations_file_loader: from package \sbl_ref_package{MolecularGeometryLoader},
-loads a list of d-dimensional  points (dD points), or a list of PDB files, into data
-structure from ???
+\li These functionalities are available upon using the loader
+T_Protein_representation_loader. This loader loads the PDB file into a
+Protein_representation. It forces the choice of one model if several
+are provided in the PDB file -- typically if the PDB file comes from
+NMR.
 
-\li Covalent_structure_loader: from package \sbl_ref_package{Molecular_covalent_structure}, 
-loads covalent structures into DS from ???
+
+\li For  this model, a Protein_chain_representation is created for each polypeptide chain.
 
 
 
 \section sec-Protein_representation-tuto Using Polypeptide chain representations
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+For one polypeptide chain, the following piece of code accesses:
 
-\tored{important remarks just below}
-
-(1) we are still missing a high level class / representation: Protein_representation,
-that would give access to all information. The following are too low level for catchy marketing
-\li (0) and (0)[0] 
-\li S.get_graph()[*it] : S should have a [] operator
-\li internal coords: having to declare an object 
- Internal_coordinates ic; is a bit annoying. ideally, 
-this should be accessed in one shot
-p.get_distance(particle1, particle2)
-(2) in anycase: add subsection related to the information accessed -- 
-the underlying DS
+\li topological information encoded in the covalent structure,
+\li geometric information encoded in the conformation,
+\li biological/chemical information.
 
 \subsection sec-prep-load-chains Loading chains into Polypeptide_chain_representations
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -103,15 +84,15 @@ creates one representation for each chain.  Alternatively, one
 specifies the chains to be loaded -- in which case the loader contains
 a map mapping a chain id to the corresponding protein representations.
 
-For one chain, the following piece of code accesses:
-\li topological information encoded in the covalent structure,
-\li geometric information encoded in the conformation,
-\li biological/chemical information.
+
 
 In the sequel, we show how to access the various pieces of information.
+The following point should be stressed:
 
-\li todo tom: mention  ESBTL::particle Load the chain, namely the covalent
-structure and the geometry (atomic coordinates)
+\li get_protein(0) : returns the Protein_representation associated
+with the first PDB file loaded (if the loader was fed with several PDB
+files).
+
 
 \snippet example_protein_representation.cpp loading
 
@@ -132,19 +113,14 @@ Details for each covalent structure :
 \subsection sec-prep-enum-atoms Enumerating atoms, residues, and the associated information
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-todo romain: mention type of atoms: ESBTL::atom
+In the following, we access information associated with atoms, which 
+are stored within 
+ <a HREF="http://esbtl.sourceforge.net/refman/doc/html/classESBTL_1_1Molecular__atom.html"> ESBTL::Molecular_atom</a>, 
+which are obtained upon dereferencing the iterator via (*it) .
 
-first part:  count elements of each type via a map
-second part: collect temperature factors
-
-(*it): ESBTL::atom
-
-
-\li application/dump: the
-number of atoms of each type; count done with a map
-
-Details:  covalent strucure rather than the ESBTL particles. Indeed, 
-the input PDB file does not in general ...
+The first part of the snippet shows how to count elements of each type
+via a map; the second one collects the temperature factors of all
+atoms.
 
 
 \snippet example_protein_representation.cpp count-elements
@@ -302,14 +278,17 @@ are associated with the i-th amino-acid.
 </center>
 
 
-\section sec-Protein_representation-exples Implementation and functionalities
+\section sec-Protein_representation-impl Implementation and functionalities
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection sec-prep-ds Data structures and classes
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 As mentioned in Introduction, PC come with topological, geometric, and
-biophysical information.  This package provides two main classes:
+biophysical information.  This package provides three main classes:
+
+\li T_Protein_representation_loader : the loader , which processes PDB files. It follows
+the loader concept as defined in \sbl_ref_package{Module_base} .
 
 \li SBL::CSB::T_Polypeptide_chain_representation: data structure to access the topological, geometric and biophysical information
 associated with a PC.
@@ -320,26 +299,36 @@ associated with a PC.
 Internally, the topological, geometric, and biophysical pieces of
 information are stored into the following DS:
 
-\li topological information: T_Molecular_covalent_structure, from package \sbl_ref_package{Molecular_covalent_structure}
 
-\li geometric information: ConformationTraits, namely any data structure accommodating a conformation i.e. 
+<ul>
+<li>
+topological information: T_Molecular_covalent_structure, from package \sbl_ref_package{Molecular_covalent_structure}
+</li>
+
+<li>
+geometric information: ConformationTraits, namely any data structure accommodating a conformation i.e. 
 a d-dimensional point. The simplest such data structure  is a vector of doubles, but more involved options
 are made available  in package \sbl_ref_package{ConformationTraits} .
+</li>
 
-\li biophysical annotations: in \ESBTL, recall that a molecular system
+<li> biophysical annotations: in \ESBTL, recall that a molecular system
 refers to a collection of molecular models -- as found in a typical
 PDB file. Biophysical annotations, including the hierarchy associated
 with a PC (chain, a.a., atoms), are stored within 
-ESBTL::Molecular_chain, ESBTL::Molecular_residue, ESBTL::Molecular_atom .
+<ul> 
+<li><a HREF="http://esbtl.sourceforge.net/refman/doc/html/classESBTL_1_1Molecular__chain.html"> ESBTL::Molecular_chain</a></li>
+<li><a HREF="http://esbtl.sourceforge.net/refman/doc/html/classESBTL_1_1Molecular__residue.html"> ESBTL::Molecular_residue</a></li>
+<li><a HREF="http://esbtl.sourceforge.net/refman/doc/html/classESBTL_1_1Molecular__atom.html"> ESBTL::Molecular_atom</a></li>
+</ul>
+</li>
+</ul>
 
 
-\subsection sec-prep-ds-gaps Gaps in polypeptide chains
+\subsection sec-prep-opt Options offered by these classes
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-Missing fragments in protein structures may happen -- e.g. in the case of a flexible loop.
 
-\tored{what is happening?}
-
+todo tom
 
 \subsection sec-prep-code-examples Examples
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
