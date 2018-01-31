@@ -267,6 +267,22 @@ If gap or missing atom:  the following operations will fail:
 \sbl_end{remark}
 
 
+\anchor dihedral-angles-backbone
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/dihedral-angles-backbone.png" height="400"/>
+</td></tr>
+<tr><td class="caption"> 
+<b> Title </b>
+Dihedral angles along the backbone of a polypeptide chain
+</td></tr>
+</table>
+</center>
+
+
+
+
 
 \section sec-Protein_representation-exples Implementation and functionalities
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
