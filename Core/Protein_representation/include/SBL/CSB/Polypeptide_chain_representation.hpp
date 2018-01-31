@@ -353,6 +353,12 @@ namespace SBL
       //! \return Return psi as a Dihedral_angle object
       inline Dihedral_angle get_psi_angle(const Residue& res) const;
 
+      //! \fn Dihedral_angle get_omega_angle(const Residue& res) const 
+      //! \brief Return the omega angle associated to a residue.
+      //! \param res A const ref to the residue in question.
+      //! \return Return omega as a Dihedral_angle object
+      inline Dihedral_angle get_omega_angle(const Residue& res) const;
+
       //! \fn unsigned get_number_of_bonds()const
       //! \brief Return the total number of bonds
       //! \return Return the bond count as an unsigned
@@ -368,14 +374,6 @@ namespace SBL
       //! \brief Return the total number of particles
       //! \return Return the particle count as an unsigned
       inline unsigned get_number_of_particles()const;
-
->>>>>>> 67c49d399093ba1bb1531174b8bcd80ee4d95b66
-
-      //! \fn Dihedral_angle get_omega_angle(const Residue& res) const 
-      //! \brief Return the omega angle associated to a residue.
-      //! \param res A const ref to the residue in question.
-      //! \return Return omega as a Dihedral_angle object
-      inline Dihedral_angle get_omega_angle(const Residue& res) const;
 
       //! @}
       //! \name Modifiers
