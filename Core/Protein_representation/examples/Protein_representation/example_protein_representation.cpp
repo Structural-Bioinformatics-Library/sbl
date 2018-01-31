@@ -59,7 +59,6 @@ int main(int argc, char *argv[])
   double min_B = 0, max_B = 0, ave_B = 0;
   std::cout << std::endl << "Number of elements of each type : " << std::endl;
   std::map<std::string, std::size_t> elements;
-  Polypeptide_chain_representation::Atom a;
   for(Polypeptide_chain_representation::Atoms_iterator it = P.atoms_begin(); it != P.atoms_end(); it++)
     {
       //counting elements
@@ -69,10 +68,6 @@ int main(int argc, char *argv[])
         find = elements.insert(std::make_pair(element, 0)).first;
       find->second++;	
 
-      if((*it).atom_serial_number() == 440)
-	{
-	  a = *it;
-	}
       //temp factor
       double B = (*it).temperature_factor();
       if(it == P.atoms_begin())
@@ -89,7 +84,6 @@ int main(int argc, char *argv[])
   for(std::map<std::string, std::size_t>::const_iterator it = elements.begin(); it != elements.end(); it++)
     std::cout << it->first << " : " << it->second << std::endl;
   std::cout << std::endl << "min / max / average of temperature factors : " << min_B << " " << max_B << " " << ave_B << std::endl;
-  std::cout << "test " << a.residue().residue_sequence_number() << std::endl;
   //! [count-elements]
 
   //! [collect-backbone]
@@ -203,7 +197,10 @@ int main(int argc, char *argv[])
 
   Polypeptide_chain_representation::Residues_const_iterator r_it = P.residues_begin();
   r_it++;
-  std::cout << "Residue " << r_it->residue_sequence_number() << " has Phi angle: " << P.get_phi_angle(*r_it) << std::endl;
+  std::cout << "Residue " << r_it->residue_sequence_number() << " has Phi angle: " << P.get_phi_angle(*r_it)
+            << ", Psi angle: " << P.get_psi_angle(*r_it)
+            << " and Omega angle: " << P.get_omega_angle(*r_it)
+            << std::endl;
   //! [int-coords]
   return 0;
 }
