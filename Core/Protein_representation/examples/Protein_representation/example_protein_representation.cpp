@@ -46,16 +46,18 @@ int main(int argc, char *argv[])
   File_loader pdb_loader;
   Protein_representation_loader loader;
   loader.add_input_pdb_file(argv[1]);
-  pdb_loader.add_input_file_name(argv[1]);
+  loader.set_loaded_chains("C"); 
+  // pdb_loader.add_input_file_name(argv[1]);
+  // pdb_loader.set_loaded_chains("A");
   bool b = loader.load(true, std::cout);
   if(!b)
     return -1;
-  b = pdb_loader.load(true, std::cout);
-  if(!b)
-    return -1;
+  // b = pdb_loader.load(true, std::cout);
+  // if(!b)
+  //   return -1;
   const Covalent_structure& S = loader.get_covalent_structure(0);
   const Conformation& C = loader.get_conformations_ensemble(0)[0];
-  const typename Molecular_system::Model& M = pdb_loader.get_geometric_model(0);
+  const typename Molecular_system::Model& M = loader.get_geometric_model(0);
   Polypeptide_chain_representation P(M, S, C);
   //! [loading]
 
@@ -103,24 +105,22 @@ int main(int argc, char *argv[])
     {
       std::string atom_name = (*it).atom_name();
       if(atom_name.compare("CA") == 0)    cas.push_back(*it);
-      else if(atom_name.compare("C") == 0) cs.push_back(*it);
+      else if(atom_name.compare("C") == 0) cs.push_back(*it); 
       else if(atom_name.compare("N") == 0) ns.push_back(*it);
     }
   std::cout << std::endl  << "Found in the backbone : " << cas.size() << " CA, " << cs.size() << " C, " << ns.size() << " N." << std::endl;
   //! [collect-backbone]
 
-  //XRT: Commented out while I carry out some tests
-  /*
   //! [count-residues]
   //Count the residues of each type
   std::cout << std::endl << "Number of residues of each type : " << std::endl;
   std::map<std::string, std::size_t> res_names;
-  for(std::size_t i = 0; i < cas.size(); i++)
+  for(Polypeptide_chain_representation::Residues_const_iterator it = P.residues_begin(); it != P.residues_end(); it++)
     {
-      std::string res_name = S.get_graph()[cas[i]].res_name;
+      std::string res_name = it->residue_name();
       std::map<std::string, std::size_t>::iterator find = res_names.find(res_name);
       if(find == res_names.end())
-	find = res_names.insert(std::make_pair(res_name, 0)).first;
+        find = res_names.insert(std::make_pair(res_name, 0)).first;
       find->second++;	
     }
   for(std::map<std::string, std::size_t>::const_iterator it = res_names.begin(); it != res_names.end(); it++)
@@ -129,58 +129,67 @@ int main(int argc, char *argv[])
 
   //! [com]
   //Compute the center of mass of the CA
-  double x = 0, y = 0, z = 0;
-  for(std::size_t i = 0; i < cas.size(); i++)
+  double x = 0, y = 0, z = 0, num_calphas = 0;
+  for(Polypeptide_chain_representation::Calpha_iterator it = P.calphas_begin(); it != P.calphas_end(); it++)
     {
-      Covalent_structure::Particle_rep p = cas[i];
-      x += S.get_x(C, p); y += S.get_y(C, p); z += S.get_z(C, p);
+      x += P.get_x(*it); y += P.get_y(*it); z += P.get_z(*it);
+      num_calphas++;
     }
-  x /= cas.size(); y /= cas.size(); z /= cas.size();
+  x /= num_calphas; y /= num_calphas; z /= num_calphas;
+  Polypeptide_chain_representation::Point_3 com = P.compute_heavy_atoms_center_of_mass();
   std::cout  << std::endl << "Center of mass of CA : (" << x << ", " << y << ", " << z << ")" << std::endl;
+  std::cout << std::endl << "Center of mass of Heavy atoms: (" << com.x() << ", " << com.y() << ", " << com.z() << ")" << std::endl;
   //! [com]
-  
-  //! [move-atoms]
-  //Add two angstrom towards the direction of COM of CA
-  Conformation T(C.begin(), C.end());
-  for(Covalent_structure::Particles_iterator it = S.particles_begin(); it != S.particles_end(); it++)
-    {
-      Covalent_structure::Particle_rep p = *it;
-      double vx = x - S.get_x(C, p);
-      double vy = y - S.get_y(C, p);
-      double vz = z - S.get_z(C, p);
-      double N = std::sqrt(vx*vx + vy*vy + vz*vz);
-      S.get_x(T, p) = S.get_x(C, p)+vx/N*2;
-      S.get_y(T, p) = S.get_y(C, p)+vy/N*2;
-      S.get_z(T, p) = S.get_z(C, p)+vz/N*2;
-    }
 
-  double d = 0;
-  for(std::size_t i = 0; i < C.size()/3; i++)
-    {
-      double vx = T[3*i] - C[3*i];
-      double vy = T[3*i+1] - C[3*i+1];
-      double vz = T[3*i+2] - C[3*i+2];
-      d += std::sqrt(vx*vx + vy*vy + vz*vz);
-    }
-  d /= C.size()/3;
-  std::cout << std::endl  << "Average distance between atoms of C and T : " << d << std::endl;
   //! [move-atoms]
+  //Translate the protein two angstroms in the x direction
+  for(Polypeptide_chain_representation::Atoms_iterator it = P.atoms_begin(); it != P.atoms_end(); it++)
+    {
+      double x = P.get_x(*it);
+      x+= 2;
+      P.set_x(*it, x);
+    }
   
+  Polypeptide_chain_representation::Point_3 new_com = P.compute_heavy_atoms_center_of_mass();
+  double distance = CGAL::sqrt(CGAL::squared_distance(com, new_com));
+  std::cout << "Distance between new and old center of mass: " << distance << std::endl;
+  //! [move-atoms]
+
   //! [int-coords]
   //Compute internal coordinates :
-  Internal_coordinates ic;
-  Covalent_structure::Bond_rep bond = *S.bonds_begin();
-  double bond_length = ic.get_distance(C, S, S.get_particles(bond).first, S.get_particles(bond).second);
-  std::cout  << std::endl << "Bond length :" << bond_length << std::endl;
+  double mean_length = 0, num_bonds = 0;
+  for(Polypeptide_chain_representation::Bond_iterator it = P.bonds_begin(); it != P.bonds_end(); it++)
+    {
+      mean_length += (*it).get_bond_length();
+      num_bonds++;
+    }
+  std::cout << "Mean bond length: " << (mean_length/num_bonds) << std::endl;
+
+  double mean_valence_angle = 0, num_angles = 0;
+  for(Polypeptide_chain_representation::Bond_angle_iterator it = P.bond_angles_begin(); it != P.bond_angles_end(); it++)
+    {
+      mean_valence_angle +=  (*it).get_valence_angle();
+      num_angles++;
+    }
+  std::cout << "Mean valence angle: " << (mean_valence_angle/num_angles) << std::endl;
+
+  double mean_dihedral_angle = 0;
+  num_angles = 0;
+  for(Polypeptide_chain_representation::Torsion_angle_iterator it = P.torsion_angles_begin(); it != P.torsion_angles_end(); it++)
+    {
+      mean_dihedral_angle +=  (*it).get_torsion_angle();
+      num_angles++;
+    }
+  std::cout << "Mean dihedral angle: " << (mean_dihedral_angle/num_angles) << std::endl;
   
-  Covalent_structure::Bond_angle_rep bangle = *S.bond_angles_begin();
-  double valence_angle = ic.get_valence_angle(C, S, bangle);
-  std::cout << "Valence angle :" << valence_angle << std::endl;
-  
-  Covalent_structure::Torsion_angle_rep tangle = *S.dihedral_angles_begin();
-  double torsion_angle = ic.get_torsion_angle(C, S, tangle);
-  std::cout << "Torsion angle :" << torsion_angle << std::endl;
+  double mean_phi_angle = 0;
+  num_angles = 0;
+  for(Polypeptide_chain_representation::Phi_iterator it = P.phi_angles_begin(); it != P.phi_angles_end(); it++)
+    {
+      mean_phi_angle +=  (*it).get_torsion_angle();
+      num_angles++;
+    }
+  std::cout << "Mean phi angle: " << (mean_dihedral_angle/num_angles) << std::endl;
   //! [int-coords]
-  */  
   return 0;
 }

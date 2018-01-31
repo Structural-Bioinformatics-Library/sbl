@@ -36,6 +36,19 @@
 #include <ESBTL/CGAL/EPIC_kernel_with_atom.h>
 #endif
 
+#ifndef _BOOST_ITERATOR_FILTER_ITERATOR_HPP_
+#define _BOOST_ITERATOR_FILTER_ITERATOR_HPP_
+#include <boost/iterator/filter_iterator.hpp>
+#endif
+
+#ifndef _CGAL_CARTESIAN_D_H
+#include <CGAL/Cartesian_d.h>
+#endif
+
+#ifndef _SBL_CSB_MOLECULAR_PRIMITIVE_INTERNAL_COORDINATES_HPP_
+#include <SBL/CSB/Molecular_primitive_internal_coordinates.hpp>
+#endif
+
 /** \file Polypeptide_chain_representation_loader.hpp
    \brief A convenient wrapper for accessing all important protein information such as: the covalent structure,
    the conformation, the hierarchical info (residues, secondary structure elements, etc...).
@@ -92,9 +105,26 @@ namespace SBL
                                        Molecular_covalent_structure,
                                        Conformation_type>                         Self;
 
-    public:
+    private:
 
       //Internal Classes
+
+      class Is_Calpha;
+
+      class Is_Phi_angle;
+
+      class Is_Psi_angle;
+
+      class Is_Omega_angle;
+
+    public:
+
+      class Bond;
+
+      class Bond_angle;
+
+      class Torsion_angle;
+
       class Atoms_iterator;
 
       class Incident_atoms_iterator;
@@ -102,6 +132,12 @@ namespace SBL
       class Back_bone_iterator;
 
       class Residue_atoms_iterator;
+
+      class Bond_iterator;
+
+      class Bond_angle_iterator;
+
+      class Torsion_angle_iterator;
 
       //Internal types
 
@@ -117,6 +153,10 @@ namespace SBL
 
       typedef typename Molecular_covalent_structure::Bond_rep                     Bond_rep;
 
+      typedef typename Molecular_covalent_structure::Bond_angle_rep               Bond_angle_rep;
+
+      typedef typename Molecular_covalent_structure::Torsion_angle_rep            Torsion_angle_rep;
+
       typedef typename Molecular_covalent_structure::Particles_iterator           Particles_iterator;
 
       typedef typename Molecular_covalent_structure::Incident_bonds_iterator      Incident_bonds_iterator;
@@ -125,12 +165,18 @@ namespace SBL
 
       typedef typename std::map<unsigned, Particle_rep>                           Model_to_covalent_structure_map;
 
+      typedef SBL::CSB::T_Molecular_primitive_internal_coordinates
+      <Conformation_type, Molecular_covalent_structure>                           Internal_coordinates;
+
       //Public types
 
     public:
 
 
       typedef typename ESBTL::CGAL::EPIC_kernel_with_atom::FT                     FT;
+
+      //XRT: Is this in EPIC_kernel_with_atom????
+      typedef typename CGAL::Cartesian<double>::Point_3                           Point_3;
 
       typedef typename Particle_traits::Particle_type                             Atom;
 
@@ -139,6 +185,14 @@ namespace SBL
       typedef typename Molecular_model::Residues_iterator                         Residues_iterator;
 
       typedef typename Molecular_model::Residues_const_iterator                   Residues_const_iterator;
+      
+      typedef boost::filter_iterator<Is_Calpha, Back_bone_iterator>               Calpha_iterator;
+      
+      typedef boost::filter_iterator<Is_Phi_angle, Torsion_angle_iterator>        Phi_iterator;
+      
+      typedef boost::filter_iterator<Is_Psi_angle, Torsion_angle_iterator>        Psi_iterator;
+      
+      typedef boost::filter_iterator<Is_Omega_angle, Torsion_angle_iterator>      Omega_iterator;
 
       //! \name Attributes
       //! @{
@@ -231,6 +285,19 @@ namespace SBL
       //! \return Return it's z coordinate as float type
       inline FT get_z(const Atom& a)const;
 
+      //! \fn Point_3 get_coordinates(Atom& a)
+      //! \brief Operator for allowing access to the coordinates of a particle
+      //! in the current conformation
+      //! \param a Reference to the particle in question 
+      //! \return Return it's coordinates as a CGAL::Point_3
+      inline Point_3 get_coordinates(const Atom& a)const;
+
+
+      //! \fn Point_3 compute_heavy_atoms_center_of_mass()const
+      //! \brief Compute the center of mass of heavy atoms
+      //! \return Return the COM as a CGAL::Point_3
+      inline Point_3 compute_heavy_atoms_center_of_mass()const;
+
       //! @}
       //! \name Modifiers
       //! @{
@@ -241,6 +308,27 @@ namespace SBL
       //! \brief Modify the conformation
       //! \param p Reference to the new conformation 
       inline void set_conformation(Conformation_type& C);
+
+      //! \fn void set_x(const Atom& a)
+      //! \brief Function allowing modification of the x coordinate of a particle
+      //! in the current conformation
+      //! \param a Reference to the particle in question
+      //! \param x The new coordinate as a float type 
+      inline void set_x(const Atom& a, FT x);
+
+      //! \fn void set_y(const Atom& a)
+      //! \brief Function allowing modification of the y coordinate of a particle
+      //! in the current conformation
+      //! \param a Reference to the particle in question
+      //! \param y The new coordinate as a float type 
+      inline void set_y(const Atom& a, FT y);
+
+      //! \fn void set_z(const Atom& a)
+      //! \brief Function allowing modification of the z coordinate of a particle
+      //! in the current conformation
+      //! \param a Reference to the particle in question
+      //! \param z The new coordinate as a float type 
+      inline void set_z(const Atom& a, FT z);
 
       //! @}
       //! \name Internal modifiers
@@ -304,15 +392,17 @@ namespace SBL
       //! \return Return the end iterator for the incident atoms of a
       inline Incident_atoms_iterator incident_atoms_end(const Atom& a) const;
 
-      //! \fn Residues_iterator residues_begin()
-      //! \brief For iterating on residues.
-      //! \return Return the begin iterator for residues.
-      inline Residues_iterator residues_begin(); 
+      //! \fn Residues_const_iterator residues_begin()const
+      //! \brief Function to initialize residues iterator
+      //! \return Return the begin iterator for the residues from the molecular chain.
+      //! The molecular chain being non modifiable by default, this returns a const iterator.
+      inline Residues_const_iterator residues_begin()const;
 
-      //! \fn Residues_iterator residues_end()
-      //! \brief For iterating on residues.
-      //! \return Return the end iterator for residues.
-      inline Residues_iterator residues_end(); 
+      //! \fn Residues_const_iterator residues_end()const
+      //! \brief Function to initialize residues iterator
+      //! \return Return the end iterator for the residues from the molecular chain.
+      //! The molecular chain being non modifiable by default, this returns a const iterator.
+      inline Residues_const_iterator residues_end()const;
 
       //! \fn Atoms_iterator atoms_begin()
       //! \brief For iterating on atoms.
@@ -343,9 +433,318 @@ namespace SBL
       //! \brief For iterating on the back bone of the protein.
       //! \return Return the end iterator for the back bone.
       inline Back_bone_iterator back_bone_end() const; 
+
+      //! \fn Calpha_iterator calphas_begin() const
+      //! \brief For iterating on the calphas of the protein.
+      //! \return Return the begin iterator for the calphas.
+      inline Calpha_iterator calphas_begin() const;
+
+      //! \fn Calpha_iterator calphas_end() const
+      //! \brief For iterating on the calphas of the protein.
+      //! \return Return the end iterator for the calphas.
+      inline Calpha_iterator calphas_end() const; 
+
+      //! \fn Bond_iterator bonds_begin() const
+      //! \brief For iterating on the bonds of the protein.
+      //! \return Return the begin iterator for the bonds.
+      inline Bond_iterator bonds_begin() const;
+
+      //! \fn Bond_iterator bonds_end() const
+      //! \brief For iterating on the bonds of the protein.
+      //! \return Return the end iterator for the bonds.
+      inline Bond_iterator bonds_end() const; 
+
+      //! \fn Bond_angle_iterator bond_angles_begin() const
+      //! \brief For iterating on the bond angles of the protein.
+      //! \return Return the begin iterator for the bond angles.
+      inline Bond_angle_iterator bond_angles_begin() const;
+
+      //! \fn Bond_angle_iterator bond_angles_end() const
+      //! \brief For iterating on the bond angles of the protein.
+      //! \return Return the end iterator for the bond angles.
+      inline Bond_angle_iterator bond_angles_end() const; 
+
+      //! \fn Torsion_angle_iterator torsion_angles_begin() const
+      //! \brief For iterating on the torsion angles of the protein.
+      //! \return Return the begin iterator for the torsion angles.
+      inline Torsion_angle_iterator torsion_angles_begin() const;
+
+      //! \fn Torsion_angle_iterator torsion_angles_end() const
+      //! \brief For iterating on the torsion angles of the protein.
+      //! \return Return the end iterator for the torsion angles.
+      inline Torsion_angle_iterator torsion_angles_end() const; 
+
+      //! \fn Phi_iterator phi_angles_begin() const
+      //! \brief For iterating on the phi angles of the protein.
+      //! \return Return the begin iterator for the phi angles.
+      inline Phi_iterator phi_angles_begin() const;
+
+      //! \fn Phi_iterator phi_angles_end() const
+      //! \brief For iterating on the phi angles of the protein.
+      //! \return Return the end iterator for the phi angles.
+      inline Phi_iterator phi_angles_end() const;
+
+      //! \fn Psi_iterator psi_angles_begin() const
+      //! \brief For iterating on the psi angles of the protein.
+      //! \return Return the begin iterator for the psi angles.
+      inline Psi_iterator psi_angles_begin() const;
+
+      //! \fn Psi_iterator psi_angles_end() const
+      //! \brief For iterating on the psi angles of the protein.
+      //! \return Return the end iterator for the phi angles.
+      inline Psi_iterator psi_angles_end() const;
+
+      //! \fn Omega_iterator omega_angles_begin() const
+      //! \brief For iterating on the omega angles of the protein.
+      //! \return Return the begin iterator for the omega angles.
+      inline Omega_iterator omega_angles_begin() const;
+
+      //! \fn Omega_iterator omega_angles_end() const
+      //! \brief For iterating on the omega angles of the protein.
+      //! \return Return the end iterator for the omega angles.
+      inline Omega_iterator omega_angles_end() const;
+
     };//end class T_Polypeptide_chain_representation
 
     //Implementation
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    class T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::Bond
+    {
+
+    private:
+
+      const Self* m_P;
+
+      boost::tuple<const Atom&, const Atom&> m_bond;
+
+    public:
+
+      Bond(const Atom& a, const Atom& b, const Self* P)
+        : m_P(P),
+          m_bond(a, b)
+      { }
+
+      Bond(const Bond& other)
+        : m_P(other.m_P),
+          m_bond(boost::get<0>(other.m_bond), boost::get<1>(other.m_bond))
+      { }
+
+      const Atom& get_first_atom() const
+      {
+        return boost::get<0>(this->m_bond);
+      }
+
+      const Atom& get_second_atom() const
+      {
+        return boost::get<1>(this->m_bond);
+      }
+
+      FT get_bond_length() const
+      {
+        const Atom& a = boost::get<0>(this->m_bond);
+        const Atom& b = boost::get<1>(this->m_bond);
+        return CGAL::sqrt(CGAL::squared_distance(this->m_P->get_coordinates(a), this->m_P->get_coordinates(b)));
+      }
+    };//end class Bond
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    class T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::Is_Calpha
+    {
+    public:
+
+      bool operator()(const Atom& a)const
+      {
+        return a.atom_name().compare("CA") == 0;
+      }
+    };//end class Is_Calpha
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    class T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::Is_Phi_angle
+    {
+    public:
+
+      bool operator()(const Torsion_angle& t)const
+      {
+        return ((t.get_left_atom().atom_name().compare("C") == 0) & (t.get_left_center_atom().atom_name().compare("N") == 0) & (t.get_right_center_atom().atom_name().compare("CA") == 0) & (t.get_right_atom().atom_name().compare("C") == 0));
+      }
+    };
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    class T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::Is_Psi_angle
+    {
+    public:
+
+      bool operator()(const Torsion_angle& t)const
+      {
+        return ((t.get_left_atom().atom_name().compare("CA") == 0) & (t.get_left_center_atom().atom_name().compare("C") == 0) & (t.get_right_center_atom().atom_name().compare("N") == 0) & (t.get_right_atom().atom_name().compare("CA") == 0));
+      }
+    };
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    class T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::Is_Omega_angle
+    {
+    public:
+
+      bool operator()(const Torsion_angle& t)const
+      {
+        return ((t.get_left_atom().atom_name().compare("N") == 0) & (t.get_left_center_atom().atom_name().compare("CA") == 0) & (t.get_right_center_atom().atom_name().compare("C") == 0) & (t.get_right_atom().atom_name().compare("N") == 0));
+      }
+    };
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    class T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::Bond_angle
+    {
+
+    private:
+
+      const Self* m_P;
+
+      boost::tuple<const Atom&, const Atom&, const Atom&> m_bond_angle;
+
+      Internal_coordinates m_ic;
+
+    public:
+
+      Bond_angle(const Atom& a, const Atom& b, const Atom& c, const Self* P)
+        : m_P(P),
+          m_bond_angle(a, b, c)
+      {}
+
+
+      Bond_angle(const Bond_angle& other)
+        : m_P(other.m_P),
+          m_bond_angle(boost::get<0>(other.m_bond_angle), boost::get<1>(other.m_bond_angle), boost::get<1>(other.m_bond_angle))
+      {}
+
+      Bond get_left_bond() 
+      {
+        return Bond(boost::get<0>(this->m_bond_angle), boost::get<1>(this->m_bond_angle));
+      }
+
+      Bond get_right_bond() 
+      {
+        return Bond(boost::get<1>(this->m_bond_angle), boost::get<2>(this->m_bond_angle));
+      }
+
+      const Atom& get_left_atom() const
+      {
+        return boost::get<0>(this->m_bond_angle);
+      }
+
+      const Atom& get_center_atom() const
+      {
+        return boost::get<1>(this->m_bond_angle);
+      }
+
+      const Atom& get_right_atom() const
+      {
+        return boost::get<2>(this->m_bond_angle);
+      }
+
+      FT get_valence_angle() const
+      {
+        //get the internal particle reps
+        Particle_rep a = this->m_P->m_atom_map.at(boost::get<0>(this->m_bond_angle).atom_serial_number());
+        Particle_rep b = this->m_P->m_atom_map.at(boost::get<1>(this->m_bond_angle).atom_serial_number());
+        Particle_rep c = this->m_P->m_atom_map.at(boost::get<2>(this->m_bond_angle).atom_serial_number());
+
+        //get the interal bond reps
+        std::pair<bool, Bond_rep> bond1 = this->m_P->m_structure.get_bond_rep(a, b);
+        std::pair<bool, Bond_rep> bond2 = this->m_P->m_structure.get_bond_rep(b, c);
+        assert(bond1.first & bond2.first);
+
+        //get the internal bond angle rep
+        std::pair<bool, Bond_angle_rep> bond_angle = this->m_P->m_structure.get_bond_angle_rep(bond1.second, bond2.second);
+
+        //return the valence angle
+        return this->m_ic.get_valence_angle(this->m_P->m_conformation, this->m_P->m_structure, bond_angle.second);
+      }
+
+    };//end class Bond_angle
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    class T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::Torsion_angle
+    {
+      
+    private:
+
+      const Self* m_P;
+
+      boost::tuple<const Atom&, const Atom&, const Atom&, const Atom&> m_torsion_angle;
+
+      Internal_coordinates m_ic;
+
+    public:
+
+      Torsion_angle(const Atom& a, const Atom& b, const Atom& c, const Atom& d, const Self* P)
+        : m_P(P),
+          m_torsion_angle(a, b, c, d)
+      {}
+
+
+      Torsion_angle(const Torsion_angle& other)
+        : m_P(other.m_P),
+          m_torsion_angle(boost::get<0>(other.m_torsion_angle), boost::get<1>(other.m_torsion_angle), boost::get<1>(other.m_torsion_angle), boost::get<3>(other.m_torsion_angle))
+      {}
+
+      Bond get_left_bond()  
+      {
+        return Bond(boost::get<0>(this->m_torsion_angle), boost::get<1>(this->m_torsion_angle));
+      }
+
+      Bond get_center_bond() 
+      {
+        return Bond(boost::get<1>(this->m_torsion_angle), boost::get<2>(this->m_torsion_angle));
+      }
+
+      Bond get_right_bond() 
+      {
+        return Bond(boost::get<2>(this->m_torsion_angle), boost::get<3>(this->m_torsion_angle));
+      }
+
+      const Atom& get_left_atom() const
+      {
+        return boost::get<0>(this->m_torsion_angle);
+      }
+
+      const Atom& get_left_center_atom() const
+      {
+        return boost::get<1>(this->m_torsion_angle);
+      }
+
+      const Atom& get_right_center_atom() const
+      {
+        return boost::get<2>(this->m_torsion_angle);
+      }
+
+      const Atom& get_right_atom() const
+      {
+        return boost::get<3>(this->m_torsion_angle);
+      }
+
+      FT get_torsion_angle() const
+      {
+        //get the internal particle reps
+        Particle_rep a = this->m_P->m_atom_map.at(boost::get<0>(this->m_torsion_angle).atom_serial_number());
+        Particle_rep b = this->m_P->m_atom_map.at(boost::get<1>(this->m_torsion_angle).atom_serial_number());
+        Particle_rep c = this->m_P->m_atom_map.at(boost::get<2>(this->m_torsion_angle).atom_serial_number());
+        Particle_rep d = this->m_P->m_atom_map.at(boost::get<3>(this->m_torsion_angle).atom_serial_number());
+
+        //get the interal bond reps
+        std::pair<bool, Bond_rep> bond1 = this->m_P->m_structure.get_bond_rep(a, b);
+        std::pair<bool, Bond_rep> bond2 = this->m_P->m_structure.get_bond_rep(b, c);
+        std::pair<bool, Bond_rep> bond3 = this->m_P->m_structure.get_bond_rep(c, d);
+        assert(bond1.first & bond2.first & bond3.first);
+
+        //get the internal bond angle rep
+        std::pair<bool, Torsion_angle_rep> torsion_angle = this->m_P->m_structure.get_torsion_angle_rep(bond1.second, bond2.second, bond3.second);
+
+        //return the valence angle
+        return this->m_ic.get_torsion_angle(this->m_P->m_conformation, this->m_P->m_structure, torsion_angle.second);
+      }
+
+    };//end class Torsion_angle
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
     class T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::Atoms_iterator
@@ -423,7 +822,6 @@ namespace SBL
       }
 
     };//end class Atoms_iterator
-
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
     class T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::Incident_atoms_iterator
@@ -565,33 +963,14 @@ namespace SBL
             a_it != P->m_N_terminal->atoms_end();
             a_it++)
           if(a_it->atom_name().compare("N") == 0)
-            {
-              begin = P->m_atom_map.at(a_it->atom_serial_number());
-              
-              std::cout << "Begin: " << a_it->residue().residue_sequence_number()
-                        << " " << a_it->atom_name() << " " << a_it->atom_serial_number()
-                        << " " << a_it->temperature_factor() << std::endl;
+            begin = P->m_atom_map.at(a_it->atom_serial_number());
 
-              std::cout << "Through map: " << (*P)[begin]->residue().residue_sequence_number() << " " 
-                        << (*P)[begin]->atom_name() << " " << (*P)[begin]->atom_serial_number()
-                        << " " << (*P)[begin]->temperature_factor() << std::endl;
-            }
-        
         for(typename Residue::Atoms_const_iterator a_it = P->m_C_terminal->atoms_begin();
             a_it != P->m_C_terminal->atoms_end();
             a_it++)
-          if(a_it->atom_name().compare("C") == 0)
-            {
-              end = P->m_atom_map.at(a_it->atom_serial_number());
-              std::cout << "End: " << a_it->residue().residue_sequence_number()
-                        << " " << a_it->atom_name() << " " << a_it->atom_serial_number()
-                        << " " << a_it->temperature_factor() << std::endl;
+          if(a_it->atom_name().compare("OXT") == 0)
+            end = P->m_atom_map.at(a_it->atom_serial_number());
 
-              std::cout << "Through map: " << (*P)[end]->residue().residue_sequence_number() << " " 
-                        << (*P)[end]->atom_name() << " " << (*P)[end]->atom_serial_number()
-                        << " " << (*P)[end]->temperature_factor() << std::endl;
-            }
-        
         return Back_bone_iterator(P, begin, end);
       }
 
@@ -602,7 +981,7 @@ namespace SBL
         for(typename Residue::Atoms_const_iterator a_it = P->m_C_terminal->atoms_begin();
             a_it != P->m_C_terminal->atoms_end();
             a_it++)
-          if(a_it->atom_name().compare("C") == 0)
+          if(a_it->atom_name().compare("OXT") == 0)
             end = P->m_atom_map.at(a_it->atom_serial_number());
 
         return Back_bone_iterator(P, end, end);
@@ -626,6 +1005,7 @@ namespace SBL
         //We get the current atom name
         std::string current_atom = (*this->m_P)[this->m_current]->atom_name();
         std::string next_atom;
+        std::string final_atom = "OXT";
 
         //We want to iterate on the back bone in the correct order
         if(current_atom.compare("N") == 0)
@@ -639,14 +1019,10 @@ namespace SBL
             a_it != this->m_P->incident_atoms_end(m_current);
             a_it++)
           {
-            std::cout << (*a_it).residue().residue_sequence_number() << std::endl;
-            std::cout << current_atom << " " << next_atom << " " << (*a_it).atom_name() << std::endl;
-            if(next_atom.compare((*a_it).atom_name()) == 0)
+            if(next_atom.compare((*a_it).atom_name()) == 0 | final_atom.compare((*a_it).atom_name()) == 0)
               this->m_current = this->m_P->m_atom_map.at((*a_it).atom_serial_number());
-            if((*a_it).residue().residue_sequence_number() == 66)
-              std::exit(0);
           }
-       
+
         return *this;
       }
 
@@ -663,6 +1039,244 @@ namespace SBL
 
     };//end class Back_bone_iterator
 
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    class T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::Bond_iterator
+    {
+    public:
+
+      typedef std::ptrdiff_t            difference_type; //almost always ptrdif_t
+      typedef Bond                      value_type; //almost always T
+      typedef Bond                      reference; //almost always T& or const T&
+      typedef Bond*                     pointer; //almost always T* or const T*
+      typedef std::forward_iterator_tag iterator_category;  //usually std::forward_iterator_tag or similar
+
+      typedef typename Molecular_covalent_structure::Bonds_iterator Base_iterator;
+
+    private:
+
+      const Self* m_P;
+
+      Base_iterator m_current;
+
+      Base_iterator m_end;
+
+    public:
+
+      Bond_iterator(const Bond_iterator& it)
+        : m_P(it.m_P),
+          m_current(it.m_current),
+          m_end(it.m_end)
+      {}
+
+      Bond_iterator(const Self* P, Base_iterator current, Base_iterator end)
+        : m_P(P),
+          m_current(current),
+          m_end(m_end)
+      {}
+
+      Bond_iterator& operator=(const Bond_iterator& it)
+      {
+        this->m_P = it.m_P;
+        this->m_current = it.m_current;
+        this->m_end = it.m_end;
+        return *this;
+      }
+
+      bool operator==(const Bond_iterator& it)const
+      {
+        return ((this->m_current == this->m_end && it.m_current == it.m_end) || (this->m_current == it.m_current));
+      }
+
+      bool operator!=(const Bond_iterator& it)const
+      {
+        return !(*this == it);
+      }
+
+      Bond_iterator& operator++()
+      {
+        if(this->m_current == this->m_end)
+          return *this;
+
+        this->m_current++;
+      }
+
+      friend Bond_iterator& operator++(Bond_iterator& it, int)
+      {
+        return ++it;
+      }
+
+      reference operator*() const
+      {
+        assert(this->m_current != this->m_end);
+        Bond_pair bp = this->m_P->get_particles(*this->m_current);
+        return Bond(*(*this->m_P)[bp.first], *(*this->m_P)[bp.second], this->m_P);
+      }
+
+    };//end class Bond_iterator
+
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    class T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::Bond_angle_iterator
+    {
+    public:
+
+      typedef std::ptrdiff_t            difference_type; //almost always ptrdif_t
+      typedef Bond_angle                value_type; //almost always T
+      typedef Bond_angle                reference; //almost always T& or const T&
+      typedef Bond_angle*               pointer; //almost always T* or const T*
+      typedef std::forward_iterator_tag iterator_category;  //usually std::forward_iterator_tag or similar
+
+      typedef typename Molecular_covalent_structure::Bond_angles_iterator Base_iterator;
+
+
+    private:
+
+      const Self* m_P;
+
+      Base_iterator m_current;
+
+      Base_iterator m_end;
+
+    public:
+
+      Bond_angle_iterator(const Bond_angle_iterator& it)
+        : m_P(it.m_P),
+          m_current(it.m_current),
+          m_end(it.m_end)
+      {}
+
+      Bond_angle_iterator(const Self* P, Base_iterator current, Base_iterator end)
+        : m_P(P),
+          m_current(current),
+          m_end(m_end)
+      {}
+
+      Bond_angle_iterator& operator=(const Bond_angle_iterator& it)
+      {
+        this->m_P = it.m_P;
+        this->m_current = it.m_current;
+        this->m_end = it.m_end;
+        return *this;
+      }
+
+      bool operator==(const Bond_angle_iterator& it)const
+      {
+        return ((this->m_current == this->m_end && it.m_current == it.m_end) || (this->m_current == it.m_current));
+      }
+
+      bool operator!=(const Bond_angle_iterator& it)const
+      {
+        return !(*this == it);
+      }
+
+      Bond_angle_iterator& operator++()
+      {
+        if(this->m_current == this->m_end)
+          return *this;
+
+        this->m_current++;
+      }
+
+      friend Bond_angle_iterator& operator++(Bond_angle_iterator& it, int)
+      {
+        return ++it;
+      }
+
+      reference operator*() const
+      {
+        assert(this->m_current != this->m_end);
+        Bond_rep l_bond = boost::get<0>(*this->m_current);
+        Bond_rep r_bond = boost::get<1>(*this->m_current);
+        Bond_pair bp1 = this->m_P->get_particles(l_bond);
+        Bond_pair bp2 = this->m_P->get_particles(r_bond);
+
+        //The bond angle is always left atom - middle atom - right atom
+        return Bond_angle(*(*this->m_P)[bp1.first], *(*this->m_P)[bp1.second],  *(*this->m_P)[bp2.second], this->m_P);
+      }
+
+    };//end class Bond_angles_iterator
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    class T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::Torsion_angle_iterator
+    {
+    public:
+
+      typedef std::ptrdiff_t            difference_type; //almost always ptrdif_t
+      typedef Torsion_angle             value_type; //almost always T
+      typedef Torsion_angle             reference; //almost always T& or const T&
+      typedef Torsion_angle*            pointer; //almost always T* or const T*
+      typedef std::forward_iterator_tag iterator_category;  //usually std::forward_iterator_tag or similar
+
+      typedef typename Molecular_covalent_structure::Dihedral_angles_iterator Base_iterator;
+
+    private:
+
+      const Self* m_P;
+
+      Base_iterator m_current;
+
+      Base_iterator m_end;
+
+    public:
+
+      Torsion_angle_iterator(const Torsion_angle_iterator& it)
+        : m_P(it.m_P),
+          m_current(it.m_current),
+          m_end(it.m_end)
+      {}
+
+      Torsion_angle_iterator(const Self* P, Base_iterator current, Base_iterator end)
+        : m_P(P),
+          m_current(current),
+          m_end(m_end)
+      {}
+
+      Torsion_angle_iterator& operator=(const Torsion_angle_iterator& it)
+      {
+        this->m_P = it.m_P;
+        this->m_current = it.m_current;
+        this->m_end = it.m_end;
+        return *this;
+      }
+
+      bool operator==(const Torsion_angle_iterator& it)const
+      {
+        return ((this->m_current == this->m_end && it.m_current == it.m_end) || (this->m_current == it.m_current));
+      }
+
+      bool operator!=(const Torsion_angle_iterator& it)const
+      {
+        return !(*this == it);
+      }
+      
+      Torsion_angle_iterator& operator++()
+      {
+        if(this->m_current == this->m_end)
+          return *this;
+        
+        this->m_current++;
+      }
+
+      friend Torsion_angle_iterator& operator++(Torsion_angle_iterator& it, int)
+      {
+        return ++it;
+      }
+
+      reference operator*() const
+      {
+        assert(this->m_current != this->m_end);
+        Bond_rep l_bond = boost::get<0>(*this->m_current);
+        Bond_rep c_bond = boost::get<1>(*this->m_current);
+        Bond_rep r_bond = boost::get<2>(*this->m_current);
+        Bond_pair bp1 = this->m_P->get_particles(l_bond);
+        Bond_pair bp2 = this->m_P->get_particles(c_bond);
+        Bond_pair bp3 = this->m_P->get_particles(r_bond);
+
+        //The torsion angle is always left atom - center left atom - center right - right atom
+        return Torsion_angle(*(*this->m_P)[bp1.first], *(*this->m_P)[bp1.second],  *(*this->m_P)[bp2.second], *(*this->m_P)[bp3.second], this->m_P);
+      }
+
+    };//end class Torsion_angle_iterator
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
     void
@@ -697,17 +1311,25 @@ namespace SBL
         }
       this->m_N_terminal = r_begin;
       this->m_C_terminal = r_end;
-      std::cout << "Found residues:" << std::endl;
-      std::cout << r_begin->residue_sequence_number() << " " << r_begin->residue_name() << std::endl;
-      std::cout << r_end->residue_sequence_number() << " " << r_end->residue_name() << std::endl;
-      std::cout << "Through atoms (begin): " << std::endl;
-      for(typename Residue::Atoms_const_iterator a_it = r_begin->atoms_begin(); a_it != r_begin->atoms_end(); a_it++)
-        std::cout << a_it->residue().residue_sequence_number() << " " << a_it->residue().residue_name() << std::endl;
-      std::cout << "Through atoms (end): " << std::endl;
-      for(typename Residue::Atoms_const_iterator a_it = r_end->atoms_begin(); a_it != r_end->atoms_end(); a_it++)
-        std::cout << a_it->residue().residue_sequence_number() << " " << a_it->residue().residue_name() << std::endl;
-      
-    };
+    }
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    Residues_const_iterator
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    residues_begin()const
+    {
+      return this->m_model.residues_begin();
+    }
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    Residues_const_iterator
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    residues_end()const
+    {
+      return this->m_model.residues_end();
+    }
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
     typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
@@ -800,6 +1422,133 @@ namespace SBL
     };
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    Calpha_iterator
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    calphas_begin() const
+    {
+      return Calpha_iterator(Is_Calpha(), this->back_bone_begin(), this->back_bone_end());
+    };
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    Calpha_iterator
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    calphas_end() const
+    {
+      return Calpha_iterator(Is_Calpha(), this->back_bone_end(), this->back_bone_end());
+    };
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    Bond_iterator
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    bonds_begin() const
+    {
+      return Bond_iterator(this, this->m_structure.bonds_begin(), this->m_structure.bonds_end());
+    };
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    Bond_iterator
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    bonds_end() const
+    {
+      return Bond_iterator(this, this->m_structure.bonds_end(), this->m_structure.bonds_end());
+    };
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    Bond_angle_iterator
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    bond_angles_begin() const
+    {
+      return Bond_angle_iterator(this, this->m_structure.bond_angles_begin(), this->m_structure.bond_angles_end());
+    };
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    Bond_angle_iterator
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    bond_angles_end() const
+    {
+      return Bond_angle_iterator(this, this->m_structure.bond_angles_end(), this->m_structure.bond_angles_end());
+    };
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    Torsion_angle_iterator
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    torsion_angles_begin() const
+    {
+      return Torsion_angle_iterator(this, this->m_structure.dihedral_angles_begin(), this->m_structure.dihedral_angles_end());
+    };
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    Torsion_angle_iterator
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    torsion_angles_end() const
+    {
+      return Torsion_angle_iterator(this, this->m_structure.dihedral_angles_end(), this->m_structure.dihedral_angles_end());
+    };
+
+    
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    Phi_iterator
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    phi_angles_begin() const
+    {
+      return Phi_iterator(Is_Phi_angle(), this->torsion_angles_begin(), this->torsion_angles_end());
+    }
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    Phi_iterator
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    phi_angles_end() const
+    {
+      return Phi_iterator(Is_Phi_angle(), this->torsion_angles_end(), this->torsion_angles_end());
+    }
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    Psi_iterator
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    psi_angles_begin() const
+    {
+      return Psi_iterator(Is_Psi_angle(), this->torsion_angles_begin(), this->torsion_angles_end());
+    }
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    Psi_iterator
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    psi_angles_end() const
+    {
+      return Psi_iterator(Is_Psi_angle(), this->torsion_angles_end(), this->torsion_angles_end());
+    }
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    Omega_iterator
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    omega_angles_begin() const
+    {
+      return Omega_iterator(Is_Omega_angle(), this->torsion_angles_begin(), this->torsion_angles_end());
+    }
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    Omega_iterator
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    omega_angles_end() const
+    {
+      return Omega_iterator(Is_Omega_angle(), this->torsion_angles_end(), this->torsion_angles_end());
+    }
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
     const typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
     Atom*
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
@@ -807,6 +1556,97 @@ namespace SBL
     {
       return this->m_structure.get_graph()[p].atom; 
     };
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    FT
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    get_x(const Atom& a)const
+    {
+      Particle_rep p = this->m_atom_map.at(a.atom_serial_number());
+      return this->m_structure.get_x(this->m_conformation, p);
+    }
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    FT
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    get_y(const Atom& a)const
+    {
+      Particle_rep p = this->m_atom_map.at(a.atom_serial_number());
+      return this->m_structure.get_y(this->m_conformation, p);
+    }
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    FT
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    get_z(const Atom& a)const
+    {
+      Particle_rep p = this->m_atom_map.at(a.atom_serial_number());
+      return this->m_structure.get_z(this->m_conformation, p);
+    }
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    Point_3
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    get_coordinates(const Atom& a)const
+    {
+      return Point_3(this->get_x(a), this->get_y(a), this->get_z(a));
+    }
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    void
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    set_x(const Atom& a, FT x)
+    {
+      Particle_rep p = this->m_atom_map.at(a.atom_serial_number());
+      this->m_structure.get_x(this->m_conformation, p) = x;
+    };
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    void
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    set_y(const Atom& a, FT y)
+    {
+      Particle_rep p = this->m_atom_map.at(a.atom_serial_number());
+      this->m_structure.get_x(this->m_conformation, p) = y;
+    };
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    void
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    set_z(const Atom& a, FT z)
+    {
+      Particle_rep p = this->m_atom_map.at(a.atom_serial_number());
+      this->m_structure.get_x(this->m_conformation, p) = z;
+    };
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    Point_3
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    compute_heavy_atoms_center_of_mass()const
+    {
+      double com_x = 0, com_y = 0, com_z = 0, num_heavy_atoms = 0; 
+      for(Atoms_iterator it = this->atoms_begin(); it != this->atoms_end(); it++)
+        {
+          if((*it).element().compare("H") == 0)
+            continue;
+
+          com_x += this->get_x(*it);
+          com_y += this->get_y(*it);
+          com_z += this->get_z(*it);
+
+          num_heavy_atoms += 1;
+        }
+      com_x /= num_heavy_atoms;
+      com_y /= num_heavy_atoms;
+      com_z /= num_heavy_atoms;
+
+      return Point_3(com_x, com_y, com_z);
+    }
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
     typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
