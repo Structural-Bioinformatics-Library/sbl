@@ -113,14 +113,15 @@ Details for each covalent structure :
 \subsection sec-prep-enum-atoms Enumerating atoms, residues, and the associated information
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-In the following, we access information associated with atoms, which 
-are stored within 
- <a HREF="http://esbtl.sourceforge.net/refman/doc/html/classESBTL_1_1Molecular__atom.html"> ESBTL::Molecular_atom</a>, 
-which are obtained upon dereferencing the iterator via (*it) .
+In the following, we access information associated with atoms: as an
+illustration, the first part of the snippet shows how to count
+elements of each type via a map; the second one collects the
+temperature factors of all atoms.
 
-The first part of the snippet shows how to count elements of each type
-via a map; the second one collects the temperature factors of all
-atoms.
+In terms of data structures, dereferencing the iterator on atoms via 
+(*it) gives access to the 
+ <a HREF="http://esbtl.sourceforge.net/refman/doc/html/classESBTL_1_1Molecular__atom.html"> ESBTL::Molecular_atom</a>, 
+data structure.
 
 
 \snippet example_protein_representation.cpp count-elements
@@ -149,8 +150,8 @@ min / max / average of temperature factors : 0 84.09 24.6104
 In the following, an iterator on the backbone is used
 to store all backbone atoms into three containers,
 respectively for  Calpha, C, N.
-
-todo fc: also ESBTL::atom
+As previously, backbone atoms are returned as 
+<a HREF="http://esbtl.sourceforge.net/refman/doc/html/classESBTL_1_1Molecular__atom.html"> ESBTL::Molecular_atom</a> .
 
 \snippet example_protein_representation.cpp collect-backbone
 
@@ -162,9 +163,9 @@ Found in the backbone : 352 CA, 352 C, 352 N.
 \subsection sec-prep-count-residues Counting residues by type
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-Collecting residues of a given type is also straightforwards:
-
-todo fc: also ESBTL::residue
+Molecular residues are accessed via the class
+><a HREF="http://esbtl.sourceforge.net/refman/doc/html/classESBTL_1_1Molecular__residue.html"> ESBTL::Molecular_residue</a></li>
+from \ESBTL. Collecting residues of a given type is straightforward:
 
 \snippet example_protein_representation.cpp count-residues
 
@@ -206,10 +207,6 @@ VAL : 18
 In the following,  we show how to compute the center of mass of Calpha carbons, in a pedestrian way.
 
 The example also calls the function compute_heavy_atoms_center_of_mass(), whose name is self-explanatory.
-
-\li access the coordinates. 
-application/dump: compute the center of mass (com) of Calpha atoms.
-nb: the code for is in canonized_conformation
 
 \snippet example_protein_representation.cpp com
 
