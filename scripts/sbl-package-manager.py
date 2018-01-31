@@ -495,7 +495,7 @@ class SBL_package_creator:
                 print "Not an existing group ! Possible groups are \"Data Management\" \"Data Analysis\" \"Space Filling Model\" \"Conformational Analysis\" \"Assemblies\" \"Integrated Analysis\""
                 exit(1)
         else:
-            f.write("\\sbl_new_%s_package{%s, %s, Here you should put an abstract of your package}\n" % (typeP, self.authors, self.package_name))
+            f.write("\\sbl_new_%s_package{%s, %s, Here you should put an abstract of your package}\n" % (typeP, self.package_name, self.authors))
             
         f.write("*/\n\n")
 
