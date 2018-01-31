@@ -133,12 +133,8 @@ int main(int argc, char *argv[])
   //! [move-atoms]
   //Translate the protein two angstroms in the x direction
   for(Polypeptide_chain_representation::Atoms_iterator it = P.atoms_begin(); it != P.atoms_end(); it++)
-    {
-      double x = P.get_x(*it);
-      x+= 2;
-      P.set_x(*it, x);
-    }
-  
+    P.get_x(*it) += 2;
+
   Polypeptide_chain_representation::Point_3 new_com = P.compute_heavy_atoms_center_of_mass();
   double distance = CGAL::sqrt(CGAL::squared_distance(com, new_com));
   std::cout << "Distance between new and old center of mass: " << distance << std::endl;
