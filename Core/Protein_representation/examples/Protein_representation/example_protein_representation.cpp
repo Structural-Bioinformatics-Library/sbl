@@ -12,6 +12,7 @@
 #include <SBL/IO/Protein_representation_loader.hpp>
 #include <SBL/CSB/Molecular_primitive_internal_coordinates.hpp>
 #include <SBL/CSB/Polypeptide_chain_representation.hpp>
+#include <SBL/CSB/Protein_representation.hpp>
 //! [includes]
 
 //! [typedefs]
@@ -34,6 +35,8 @@ typedef SBL::IO::T_Protein_representation_loader
 <Particle_traits, Covalent_structure, Covalent_structure_builder, Conformation>           Protein_representation_loader;
 
 typedef SBL::CSB::T_Polypeptide_chain_representation <Particle_traits, Covalent_structure, Conformation>   Polypeptide_chain_representation;
+
+typedef SBL::CSB::T_Protein_representation<Polypeptide_chain_representation> Protein_representation;
 //! [typedefs]
 
 int main(int argc, char *argv[])
@@ -62,8 +65,7 @@ int main(int argc, char *argv[])
   //! [loading]
 
   //! [count-elements]
-  //Count the number of elements of each type :
- 
+  //Count the number of elements of each type : 
   std::cout << std::endl << "Number of elements of each type : " << std::endl;
   std::map<std::string, std::size_t> elements;
   for(Polypeptide_chain_representation::Atoms_iterator it = P.atoms_begin(); it != P.atoms_end(); it++)

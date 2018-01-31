@@ -36,12 +36,171 @@
 #include <ESBTL/CGAL/EPIC_kernel_with_atom.h>
 #endif
 
-/** \file Pin_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
-    get_particles(const Bond_rep& b) const
-    {
-      return this->m_structure.get_particles(b);
-    };
+#ifndef _SBL_CSB_POLYPEPTIDE_CHAIN_REPRESENTATION_HPP_
+#include <SBL/CSB/Polypeptide_chain_representation.hpp>
+#endif
 
+/** \file Protein_chain_representation_loader.hpp
+    \brief A container of Polypeptide chains loaded from a PDB file, see SBL::CSB::T_Polypeptide_chain_representation .
+    \author Frederic Cazals and Romain Tetley
+    \details 
+    <b>Namespace</b>: None\n
+
+    <b>Dependency level</b>: 0\n
+    
+    <b>Dependency list</b>: None\n
+    
+    <b>External Dependency list</b> :
+    
+    \li ESBTL
+*/
+namespace SBL
+{
+  namespace CSB
+  {
+    //List of classes
+    template <class PolypeptideChain>
+    class T_Protein_representation;
+    
+    /**
+       \sbl_add_package_main_class{Protein_representation, T_Protein_representation,
+       Representaiton of a protein with its polypeptide chains.,
+       \details Representaiton of a protein with its polypeptide chains.
+       \tparam PolypeptideChain Representation of a polypeptide chain (see SBL::CSB::T_Polypeptide_chain_representation)
+              
+       }
+    */
+    
+    template <class PolypeptideChain>
+    class T_Protein_representation
+    {
+
+      //Types
+
+    public:
+
+      typedef T_Protein_representation<PolypeptideChain>           Self;
+
+      typedef PolypeptideChain                                     Polypeptide_chain;
+
+      typedef std::unordered_map<char, Polypeptide_chain>          Polypeptide_chains_map;
+
+      typedef typename Polypeptide_chains_map::iterator             Polypeptide_chains_iterator;
+
+      typedef typename Polypeptide_chains_map::const_iterator       Polypeptide_chains_const_iterator;
+
+      //! \name Attributes
+      //! @{
+
+    private:
+
+      Polypeptide_chains_map m_chains;
+
+      //! @}
+      //! \name Constructors
+      //! @{
+      
+    public:
+
+      inline T_Protein_representation(void);
+
+
+      //! @}
+      //! \name Accessors
+      //! @{
+      
+    public:
+
+      inline std::size_t get_number_of_chains(void)const;
+
+      inline Polypeptide_chain& get_or_create_chain(char c);
+
+      inline Polypeptide_chain& get_chain(char c);
+
+      inline const Polypeptide_chain& get_chain(char c)const;
+
+      //! @}
+      //! \name Traversals
+      //! @{
+      
+    public:
+
+      inline Polypeptide_chains_iterator chains_begin(void);
+
+      inline Polypeptide_chains_iterator chains_end(void);
+
+      inline Polypeptide_chains_const_iterator chains_begin(void)const;
+
+      inline Polypeptide_chains_const_iterator chains_end(void)const;
+
+    };//end class T_Protein_representation;
+
+    template <class PolypeptideChain>
+    T_Protein_representation<PolypeptideChain>::T_Protein_representation(void) : m_chains()
+    {
+    }
+
+    template <class PolypeptideChain>
+    std::size_t
+    T_Protein_representation<PolypeptideChain>::get_number_of_chains(void)const
+    {
+      return this->m_chains.size();
+    }
+
+    template <class PolypeptideChain>
+    PolypeptideChain&
+    T_Protein_representation<PolypeptideChain>::get_or_create_chain(char c)
+    {
+      typename Polypeptide_chains_map::iterator find = this->m_chains.find(c);
+      if(find == this->m_chains.end())
+	find = this->m_chains.insert(std::make_pair(c, Polypeptide_chain()));
+      return find->second;
+    }
+
+    template <class PolypeptideChain>
+    PolypeptideChain&
+    T_Protein_representation<PolypeptideChain>::get_chain(char c)
+    {
+      assert(this->m_chains.find(c) != this->m_chains.end());
+      return this->m_chains.find(c)->second;
+    }
+
+    template <class PolypeptideChain>
+    const PolypeptideChain&
+    T_Protein_representation<PolypeptideChain>::get_chain(char c)const
+    {
+      assert(this->m_chains.find(c) != this->m_chains.end());
+      return this->m_chains.find(c)->second;
+    }
+
+    template <class PolypeptideChain>
+    typename T_Protein_representation<PolypeptideChain>::Polypeptide_chains_iterator
+    T_Protein_representation<PolypeptideChain>::chains_begin(void)
+    {
+      return this->m_chains.begin();
+    }
+
+    template <class PolypeptideChain>
+    typename T_Protein_representation<PolypeptideChain>::Polypeptide_chains_iterator
+    T_Protein_representation<PolypeptideChain>::chains_end(void)
+    {
+      return this->m_chains.end();
+    }
+
+    template <class PolypeptideChain>
+    typename T_Protein_representation<PolypeptideChain>::Polypeptide_chains_const_iterator
+    T_Protein_representation<PolypeptideChain>::chains_begin(void)const
+    {
+      return this->m_chains.begin();
+    }
+
+    template <class PolypeptideChain>
+    typename T_Protein_representation<PolypeptideChain>::Polypeptide_chains_const_iterator
+    T_Protein_representation<PolypeptideChain>::chains_end(void)const
+    {
+      return this->m_chains.end();
+    }
+    
   }//end namespace CSB
 }//end namespace SBL
 
