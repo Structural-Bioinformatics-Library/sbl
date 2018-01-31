@@ -128,21 +128,14 @@ data structure.
 
 \verbatim
 Number of elements of each type : 
-C : 1700
-H : 677
-N : 488
-O : 527
-S : 16
+C : 613
+H : 264
+N : 193
+O : 185
+S : 10
+
+min / max / average of temperature factors : 0 84.09 28.3898
 \endverbatim
-
-
-
-\snippet example_protein_representation.cpp temp-factor
-
-\verbatim
-min / max / average of temperature factors : 0 84.09 24.6104
-\endverbatim
-
 
 \subsection sec-prep-iterate-backbone Iterate on the backbone
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -156,9 +149,8 @@ As previously, backbone atoms are returned as
 \snippet example_protein_representation.cpp collect-backbone
 
 \verbatim
-Found in the backbone : 352 CA, 352 C, 352 N.
+Found in the backbone : 129 CA, 129 C, 129 N.
 \endverbatim
-
 
 \subsection sec-prep-count-residues Counting residues by type
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -171,32 +163,26 @@ from \ESBTL. Collecting residues of a given type is straightforward:
 
 \verbatim
 Number of residues of each type : 
-ALA : 21
-ARG : 20
-ASN : 22
-ASP : 16
-CLEU : 1
-CLYS : 1
-CSER : 1
-CYS : 12
-GLN : 17
-GLU : 8
-GLY : 35
-HIS : 4
-ILE : 14
-LEU : 28
-LYS : 14
-MET : 4
-NASP : 1
-NGLN : 1
-NLYS : 1
-PHE : 9
-PRO : 11
-SER : 38
-THR : 27
-TRP : 12
-TYR : 16
-VAL : 18
+ALA : 12
+ARG : 11
+ASN : 14
+ASP : 7
+CYS : 8
+GLN : 3
+GLU : 2
+GLY : 12
+HIS : 1
+ILE : 6
+LEU : 8
+LYS : 6
+MET : 2
+PHE : 3
+PRO : 2
+SER : 10
+THR : 7
+TRP : 6
+TYR : 3
+VAL : 6
 \endverbatim
 
 
@@ -211,7 +197,9 @@ The example also calls the function compute_heavy_atoms_center_of_mass(), whose 
 \snippet example_protein_representation.cpp com
 
 \verbatim
-Center of mass of CA : (42.6384, -5.57105, -6.02497)
+Center of mass of CA : (53.2452, -17.1442, 7.57498)
+
+Center of mass of Heavy atoms: (53.1526, -17.1834, 7.31916)
 \endverbatim
 
 \subsection sec-prep-xyz-change Changing the  Cartesian atomic coordinates
@@ -222,7 +210,7 @@ The following example shows how to change Cartesian coordinates:
 \snippet example_protein_representation.cpp move-atoms
 
 \verbatim
-Average distance between atoms of C and T : 2
+Distance between new and old center of mass: 2
 \endverbatim
 
 
@@ -249,22 +237,25 @@ coordinates, which are accessed via dedicated iterators:
 
 \snippet example_protein_representation.cpp int-coords
 
+\verbatim
+Mean bond length: 2.0449
+Mean valence angle: 1.63797
+Mean dihedral angle: 0.222753
+Mean phi angle: -1.05698
+Mean psi angle: 0.52554
+Mean omega angle: 0.425752
+\endverbatim
+
 
 This second snippet focuses on the dihedral angles associated with a
 given residue:
 
 \snippet example_protein_representation.cpp dihedral-per-residue
 
-
-
-
 \verbatim
-Bond length :1.44268
-Valence angle :0.969659
-Torsion angle :2.52485
+Residue 2 has Phi angle: -1.87983, Psi angle: 2.15193 and Omega angle: 3.11996
+Residue 33 has Phi angle: -1.04222, Psi angle: -0.895227 and Omega angle: -3.08817
 \endverbatim
-
-
 
 \anchor dihedral-angles-backbone
 <center>
