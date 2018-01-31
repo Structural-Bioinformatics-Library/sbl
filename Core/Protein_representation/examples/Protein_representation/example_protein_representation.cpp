@@ -51,7 +51,14 @@ int main(int argc, char *argv[])
     return -1;
   Protein_representation& prot = loader.get_protein(0);
   Polypeptide_chain_representation& P = prot.get_chain('C');
-  
+
+  size_t d = std::distance(P.atoms_begin(), P.atoms_end());
+  for(Polypeptide_chain_representation::Atoms_iterator it = P.atoms_begin(); it != P.atoms_end(); it++)
+    {
+      Polypeptide_chain_representation::Atom A = *it;
+      std::cout << (*it).residue().residue_sequence_number() << std::endl;
+      std::cout << A.residue().residue_sequence_number() << std::endl;
+    }
   //! [loading]
 
   //! [count-elements]
