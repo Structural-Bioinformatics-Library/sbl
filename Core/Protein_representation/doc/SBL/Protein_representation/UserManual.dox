@@ -263,10 +263,16 @@ via the conformation.
 \subsection sec-prep-internal-coords Accessing internal coordinates
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-In the following, we show how to access internal coordinates : one
-  bond length, one valence angle, one dihedral angle better: collect
-  the phi and psi angles defining the ramachandran plot
+In the following, we show how to access internal coordinates, namely
+  bond lengths,  valence angles, and dihedral angles. Note in particular 
+that the latter can be used to produce the so-called
+<a HREF="https://en.wikipedia.org/wiki/Ramachandran_plot">  ramachandran plot</a>.
+See also Fig.  \ref  dihedral-angles-backbone.
 
+These internal coordinates are accessed via dedicated iterators.
+
+
+\tored{todo romain: function to access the dihedral angles associated  to a given a.a.}
 \snippet example_protein_representation.cpp int-coords
 
 \verbatim
@@ -285,7 +291,10 @@ Torsion angle :2.52485
 </td></tr>
 <tr><td class="caption"> 
 <b> Title </b>
-Dihedral angles along the backbone of a polypeptide chain
+Dihedral angles along the backbone of a polypeptide chain.
+By convention, the three angles
+display, namely \eql{\Phi, \Psi, \omega},
+are associated with the i-th amino-acid.
 </td></tr>
 </table>
 </center>
