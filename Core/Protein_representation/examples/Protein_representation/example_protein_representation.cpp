@@ -202,6 +202,10 @@ int main(int argc, char *argv[])
             << ", Psi angle: " << P.get_psi_angle(*r_it)
             << " and Omega angle: " << P.get_omega_angle(*r_it)
             << std::endl;
+  std::cout << "Residue 33" << " has Phi angle: " << P.get_phi_angle(33)
+            << ", Psi angle: " << P.get_psi_angle(33)
+            << " and Omega angle: " << P.get_omega_angle(33)
+            << std::endl;  
   //! [int-coords]
   return 0;
 }

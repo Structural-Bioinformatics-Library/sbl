@@ -911,8 +911,8 @@ public:
     return (it!=residue_container_.end());
   }
   
-  const Residue& get_residue(int ressn,char insc=' '){
-    typename Residue_container::iterator it=residue_container_.find(std::make_pair(ressn,insc));
+  const Residue& get_residue(int ressn,char insc=' ')const{
+    typename Residue_container::const_iterator it=residue_container_.find(std::make_pair(ressn,insc));
     assert (it!=residue_container_.end());
     return it->second;    
   }
