@@ -252,21 +252,18 @@ namespace SBL
       //! List of chains to be loaded (if empty, all of them are loaded).
       static std::vector<std::string>                    s_loaded_chains;
 
+      //! for ESBTL
       std::vector<std::vector<Molecular_system> >        m_systems;
       
-      //! Collection of loaded structures.
+      //! Collection of loaded structures: covalent information
       std::vector<MolecularCovalentStructure>            m_structures;
-      
+      //! Conformations
       std::vector<std::vector<ConformationType> >        m_conformations_ensembles;
 
       std::vector<std::pair<std::string, std::string> >  m_type_to_conformations_file;
-      
       std::vector<unsigned>                              m_number_of_loaded_atoms;
-      
       std::vector<unsigned>                              m_number_of_ss_bonds;
-      
       std::vector<unsigned>                              m_tot_number_of_ss_bonds;
-
       Particle_info_finder                               m_info_finder;
       
       //! @}
