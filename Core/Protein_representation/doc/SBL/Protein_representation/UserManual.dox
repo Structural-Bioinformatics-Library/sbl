@@ -34,12 +34,11 @@ structures storing
 \li geometric information i.e. the coordinates which may be Cartesian or internal 
 -- see also \sbl_ref_package{Molecular_coordinates} ,
 
-\tored{pointer to ESBTL}
-
 \li biophysical annotations inherently associated to the PCs:
 the hierarchical organization of PCs (atoms, amino-acids, whole chain),
-and also selected annotations (e.g. secondary structures).
-
+and also selected annotations (e.g. secondary structures). 
+Such annotations are stored within 
+\ESBTL data structures.
 
 It should be stressed that these three categories of information exist independently,
 and as a  matter of fact, are used in different contexts. For example:
@@ -62,10 +61,8 @@ provided independently, the SBL offers various loaders:
 The package \sbl_ref_package{MolecularGeometryLoader} defines the following loaders:
 
 \li PDB_file_loader: from package \sbl_ref_package{MolecularGeometryLoader},
-loads a PDB file into data structure from 
-<a HREF="http://esbtl.sourceforge.net/"> ESBTL</a>
+loads a PDB file into data structure from \ESBTL .
 
-\tored{ESBTL link broken}
 
 \li Conformations_file_loader: from package \sbl_ref_package{MolecularGeometryLoader},
 loads a list of d-dimensional  points (dD points), or a list of PDB files, into data
@@ -111,7 +108,7 @@ For one chain, the following piece of code accesses:
 
 In the sequel, we show how to access the various pieces of information.
 
-\li todo: mention (DS: particles ESBTL) Load the chain, namely the covalent
+\li todo tom: mention  ESBTL::particle Load the chain, namely the covalent
 structure and the geometry (atomic coordinates)
 
 \snippet example_protein_representation.cpp loading
@@ -132,6 +129,13 @@ Details for each covalent structure :
 
 \subsection sec-prep-enum-atoms Enumerating atoms, residues, and the associated information
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+todo romain: mention type of atoms: ESBTL::atom
+
+first part:  count elements of each type via a map
+second part: collect temperature factors
+
+(*it): ESBTL::atom
 
 
 \li application/dump: the
@@ -154,12 +158,6 @@ S : 16
 
 
 
-\li application (DS: particle ESBTL) Iterate on the whole chain and access the
-pieces of information found in the PDB file application/dump: collect
-temperature factors
-
-Detail: ESBTL sufficient...
-
 \snippet example_protein_representation.cpp temp-factor
 
 \verbatim
@@ -174,6 +172,8 @@ In the following, an iterator on the backbone is used
 to store all backbone atoms into three containers,
 respectively for  Calpha, C, N.
 
+todo fc: also ESBTL::atom
+
 \snippet example_protein_representation.cpp collect-backbone
 
 \verbatim
@@ -185,6 +185,8 @@ Found in the backbone : 352 CA, 352 C, 352 N.
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 Collecting residues of a given type is also straightforwards:
+
+todo fc: also ESBTL::residue
 
 \snippet example_protein_representation.cpp count-residues
 
@@ -223,6 +225,10 @@ VAL : 18
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
+In the following,  we show how to compute the center of mass of Calpha carbons, in a pedestrian way.
+
+The example also calls the function compute_heavy_atoms_center_of_mass(), whose name is self-explanatory.
+
 \li access the coordinates. 
 application/dump: compute the center of mass (com) of Calpha atoms.
 nb: the code for is in canonized_conformation
@@ -235,6 +241,8 @@ Center of mass of CA : (42.6384, -5.57105, -6.02497)
 
 \subsection sec-prep-xyz-change Changing the  Cartesian atomic coordinates
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The following example shows how to change Cartesian coordinates:
 
 \snippet example_protein_representation.cpp move-atoms
 
@@ -250,10 +258,6 @@ dedicated to the geometry. These two channels are coherent provided that
 the  Cartesian coordinates were not changed. If so, the changed coordinates *must* be accessed
 via the conformation.
 \sbl_end{remark}
-
-
-\subsection sec-prep-xyz-change Changing the  Cartesian atomic coordinates
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
 \subsection sec-prep-internal-coords Accessing internal coordinates
