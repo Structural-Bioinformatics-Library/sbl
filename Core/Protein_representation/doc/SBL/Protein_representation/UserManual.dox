@@ -349,7 +349,7 @@ loader.set_coarse_level(0);
 \verbatim
 loader.set_without_disulfide_bonds(true);
 \endverbatim
-\sbl_program_option{--occupancy-policy,Selection policy for atoms with no alternate location and occupancy not equal to 1. Allowed values are: 1 (all), 2 (forbbiden, default), 3 (none), 4 (max), 5 (min)}
+\sbl_program_option{--occupancy-policy,Selection policy for atoms with no alternate location and occupancy not equal to 1. Allowed values are: 1 (all)\, 2 (forbbiden, default)\, 3 (none)\, 4 (max)\, 5 (min)}
 \verbatim
 loader.set_occupancy_factor(2);
 \endverbatim
