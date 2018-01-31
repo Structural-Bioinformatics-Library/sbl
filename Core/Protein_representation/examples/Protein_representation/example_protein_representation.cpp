@@ -5,13 +5,13 @@
 
 //! [includes]
 #include <SBL/Models/Atom_with_hierarchical_info_traits.hpp>
-#include <SBL/Models/PDB_file_loader.hpp>
 #include <SBL/CSB/Particle_info_for_proteins.hpp>
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
 #include <SBL/CSB/Molecular_covalent_structure_builder_for_proteins.hpp>
 #include <SBL/IO/Protein_representation_loader.hpp>
 #include <SBL/CSB/Molecular_primitive_internal_coordinates.hpp>
 #include <SBL/CSB/Polypeptide_chain_representation.hpp>
+#include <SBL/CSB/Protein_representation.hpp>
 //! [includes]
 
 //! [typedefs]
@@ -19,8 +19,6 @@ typedef SBL::Models::T_Atom_with_hierarchical_info_traits<>                     
 typedef typename Particle_traits::Molecular_system                                        Molecular_system;
 typedef SBL::CSB::T_Particle_info_for_proteins<Particle_traits>                           Particle_info;
 typedef SBL::CSB::T_Particle_info_traits<Particle_info>                                   Particle_info_traits;
-
-typedef SBL::Models::T_PDB_file_loader<Particle_traits::Molecular_system>                 File_loader;
 
 typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info>                           Covalent_structure;
 typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<Covalent_structure> Covalent_structure_builder;
@@ -30,10 +28,12 @@ typedef std::vector<double>                                                     
 typedef SBL::CSB::T_Molecular_primitive_internal_coordinates
 <Conformation, Covalent_structure>                                                        Internal_coordinates;
 
-typedef SBL::IO::T_Protein_representation_loader
-<Particle_traits, Covalent_structure, Covalent_structure_builder, Conformation>           Protein_representation_loader;
-
 typedef SBL::CSB::T_Polypeptide_chain_representation <Particle_traits, Covalent_structure, Conformation>   Polypeptide_chain_representation;
+
+typedef SBL::CSB::T_Protein_representation<Polypeptide_chain_representation> Protein_representation;
+
+typedef SBL::IO::T_Protein_representation_loader
+<Protein_representation, Covalent_structure_builder>           Protein_representation_loader;
 //! [typedefs]
 
 int main(int argc, char *argv[])
@@ -43,24 +43,15 @@ int main(int argc, char *argv[])
   
   //! [loading]   
   //Loads the covalent structure and the conformation from a PDB file.
-  File_loader pdb_loader;
   Protein_representation_loader loader;
   loader.add_input_pdb_file(argv[1]);
   loader.set_loaded_chains("C"); 
-  // pdb_loader.add_input_file_name(argv[1]);
-  // pdb_loader.set_loaded_chains("A");
   bool b = loader.load(true, std::cout);
   if(!b)
     return -1;
-  // b = pdb_loader.load(true, std::cout);
-  // if(!b)
-  //   return -1;
-  const Covalent_structure& S = loader.get_covalent_structure(0);
-  const Conformation& C = loader.get_conformations_ensemble(0)[0];
-  const typename Molecular_system::Model& M = loader.get_geometric_model(0);
-  Polypeptide_chain_representation P(M, S, C);
-
-  // Polypeptide_chain_representation& P = loader.get_polypeptide_chain("C"); 
+  Protein_representation& prot = loader.get_protein(0);
+  Polypeptide_chain_representation& P = prot.get_chain('C');
+  
   //! [loading]
 
   //! [count-elements]

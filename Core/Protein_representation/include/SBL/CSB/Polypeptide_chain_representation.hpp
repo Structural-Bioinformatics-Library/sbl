@@ -49,6 +49,10 @@
 #include <SBL/CSB/Molecular_primitive_internal_coordinates.hpp>
 #endif
 
+#ifndef _SBL_CSB_PROTEIN_REPRESENTATION_HPP_
+#include <SBL/CSB/Protein_representation.hpp>
+#endif
+
 /** \file Polypeptide_chain_representation_loader.hpp
    \brief A convenient wrapper for accessing all important protein information such as: the covalent structure,
    the conformation, the hierarchical info (residues, secondary structure elements, etc...).
@@ -90,6 +94,8 @@ namespace SBL
               class ConformationType = std::vector<ESBTL::CGAL::EPIC_kernel_with_atom::FT> >
     class T_Polypeptide_chain_representation
     {
+
+      template <class T> friend class T_Protein_representation;
 
       //Types
 
@@ -205,10 +211,10 @@ namespace SBL
       const Molecular_model&                 m_model;
 
       //! The covalent structure of the protein
-      const Molecular_covalent_structure&    m_structure;
+      const Molecular_covalent_structure&   m_structure;
 
       //! The conformation of the protein
-      Conformation_type               m_conformation;
+      Conformation_type                     m_conformation;
 
       //! The mapping from an ESBTL atom to its vertex in the covalent structure
       Model_to_covalent_structure_map m_atom_map;
@@ -346,6 +352,24 @@ namespace SBL
       //! \param res A const ref to the residue in question.
       //! \return Return psi as a Dihedral_angle object
       inline Dihedral_angle get_psi_angle(const Residue& res) const;
+
+      //! \fn unsigned get_number_of_bonds()const
+      //! \brief Return the total number of bonds
+      //! \return Return the bond count as an unsigned
+      inline unsigned get_number_of_bonds()const;
+
+
+      //! \fn unsigned get_number_of_modeled_bonds()const
+      //! \brief Return the total number of modeled bonds
+      //! \return Return the bond count as an unsigned
+      inline unsigned get_number_of_modeled_bonds()const;
+
+      //! \fn unsigned get_number_of_particles()const
+      //! \brief Return the total number of particles
+      //! \return Return the particle count as an unsigned
+      inline unsigned get_number_of_particles()const;
+
+>>>>>>> 67c49d399093ba1bb1531174b8bcd80ee4d95b66
 
       //! \fn Dihedral_angle get_omega_angle(const Residue& res) const 
       //! \brief Return the omega angle associated to a residue.
@@ -1836,6 +1860,32 @@ namespace SBL
     get_number_of_modeled_particles()const
     {
       return this->m_structure.get_number_of_modeled_particles();
+    }
+
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    unsigned
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>:: 
+    get_number_of_particles()const
+    {
+      return this->m_structure.get_number_of_particles();
+    }
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    unsigned
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>:: 
+    get_number_of_modeled_bonds()const
+    {
+      return this->m_structure.get_number_of_modeled_bonds();
+    }
+
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    unsigned
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>:: 
+    get_number_of_bonds()const
+    {
+      return this->m_structure.get_number_of_bonds();
     }
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
