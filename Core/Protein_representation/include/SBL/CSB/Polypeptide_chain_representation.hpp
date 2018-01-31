@@ -95,15 +95,15 @@ namespace SBL
 
     public:
 
-      typedef ParticleTraits                                                      Particle_traits;
+      typedef ParticleTraits                                                       Particle_traits;
 
-      typedef MolecularCovalentStructure                                          Molecular_covalent_structure;
+      typedef MolecularCovalentStructure                                           Molecular_covalent_structure;
 
-      typedef ConformationType                                                    Conformation_type;
+      typedef ConformationType                                                     Conformation_type;
 
       typedef T_Polypeptide_chain_representation<Particle_traits,
                                        Molecular_covalent_structure,
-                                       Conformation_type>                         Self;
+                                       Conformation_type>                          Self;
 
     private:
 
@@ -145,50 +145,50 @@ namespace SBL
 
     private:
 
-      typedef SBL::Models::T_Conformation_traits<ConformationType>                Conformation_traits;
+      typedef SBL::Models::T_Conformation_traits<ConformationType>                 Conformation_traits;
 
-      typedef typename ParticleTraits::Molecular_system                           Molecular_system;
+      typedef typename ParticleTraits::Molecular_system                            Molecular_system;
 
-      typedef typename Molecular_system::Model                                    Molecular_model;
+      typedef typename Molecular_system::Model                                     Molecular_model;
 
-      typedef typename Molecular_covalent_structure::Particle_rep                 Particle_rep;
+      typedef typename Molecular_covalent_structure::Particle_rep                  Particle_rep;
 
-      typedef typename Molecular_covalent_structure::Bond_rep                     Bond_rep;
+      typedef typename Molecular_covalent_structure::Bond_rep                      Bond_rep;
 
-      typedef typename Molecular_covalent_structure::Bond_angle_rep               Bond_angle_rep;
+      typedef typename Molecular_covalent_structure::Bond_angle_rep                Bond_angle_rep;
 
-      typedef typename Molecular_covalent_structure::Torsion_angle_rep            Torsion_angle_rep;
+      typedef typename Molecular_covalent_structure::Torsion_angle_rep             Torsion_angle_rep;
 
-      typedef typename Molecular_covalent_structure::Particles_iterator           Particles_iterator;
+      typedef typename Molecular_covalent_structure::Particles_iterator            Particles_iterator;
 
-      typedef typename Molecular_covalent_structure::Incident_bonds_iterator      Incident_bonds_iterator;
+      typedef typename Molecular_covalent_structure::Incident_bonds_iterator       Incident_bonds_iterator;
 
-      typedef std::pair<Particle_rep, Particle_rep>                               Bond_pair;
+      typedef std::pair<Particle_rep, Particle_rep>                                Bond_pair;
 
-      typedef typename std::map<unsigned, Particle_rep>                           Model_to_covalent_structure_map;
+      typedef typename std::map<unsigned, Particle_rep>                            Model_to_covalent_structure_map;
 
       typedef SBL::CSB::T_Molecular_primitive_internal_coordinates
-      <Conformation_type, Molecular_covalent_structure>                           Internal_coordinates;
+      <Conformation_type, Molecular_covalent_structure>                            Internal_coordinates;
 
       //Public types
 
     public:
 
 
-      typedef typename ESBTL::CGAL::EPIC_kernel_with_atom::FT                     FT;
+      typedef typename ESBTL::CGAL::EPIC_kernel_with_atom::FT                      FT;
 
       //XRT: Is this in EPIC_kernel_with_atom????
-      typedef typename CGAL::Cartesian<double>::Point_3                           Point_3;
+      typedef typename CGAL::Cartesian<double>::Point_3                            Point_3;
 
-      typedef typename Particle_traits::Particle_type                             Atom;
+      typedef typename Particle_traits::Particle_type                              Atom;
 
-      typedef typename Molecular_system::Residue                                  Residue;
+      typedef typename Molecular_system::Residue                                   Residue;
 
-      typedef typename Molecular_model::Residues_iterator                         Residues_iterator;
+      typedef typename Molecular_model::Residues_iterator                          Residues_iterator;
 
-      typedef typename Molecular_model::Residues_const_iterator                   Residues_const_iterator;
+      typedef typename Molecular_model::Residues_const_iterator                    Residues_const_iterator;
       
-      typedef boost::filter_iterator<Is_Calpha, Back_bone_iterator>               Calpha_iterator;
+      typedef boost::filter_iterator<Is_Calpha, Back_bone_iterator>                Calpha_iterator;
       
       typedef boost::filter_iterator<Is_Phi_angle, Dihedral_angle_iterator>        Phi_iterator;
       
@@ -266,26 +266,47 @@ namespace SBL
 
     public:
 
-      //! \fn FT get_x(const Atom& a)
+      //! \fn FT get_x(const Atom& a) const
       //! \brief Operator for allowing access to the x coordinate of a particle
       //! in the current conformation
       //! \param a Reference to the particle in question 
       //! \return Return it's x coordinate as float type
       inline FT get_x(const Atom& a)const;
 
-      //! \fn FT get_y(const Atom& a)
+      //! \fn FT get_y(const Atom& a) const
       //! \brief Operator for allowing access to the y coordinate of a particle
       //! in the current conformation
       //! \param a Reference to the particle in question 
       //! \return Return it's y coordinate as float type
       inline FT get_y(const Atom& a)const;
 
-      //! \fn FT get_z(Atom& a)
+      //! \fn FT get_z(Atom& a) const
       //! \brief Operator for allowing access to the z coordinate of a particle
       //! in the current conformation
       //! \param a Reference to the particle in question 
       //! \return Return it's z coordinate as float type
       inline FT get_z(const Atom& a)const;
+
+      //! \fn FT& get_x(const Atom& a)
+      //! \brief Operator for allowing access to the x coordinate of a particle
+      //! in the current conformation
+      //! \param a Reference to the particle in question 
+      //! \return Return it's x coordinate as float type
+      inline FT& get_x(const Atom& a);
+
+      //! \fn FT& get_y(const Atom& a)
+      //! \brief Operator for allowing access to the y coordinate of a particle
+      //! in the current conformation
+      //! \param a Reference to the particle in question 
+      //! \return Return it's y coordinate as float type
+      inline FT& get_y(const Atom& a);
+
+      //! \fn FT& get_z(Atom& a)
+      //! \brief Operator for allowing access to the z coordinate of a particle
+      //! in the current conformation
+      //! \param a Reference to the particle in question 
+      //! \return Return it's z coordinate as float type
+      inline FT& get_z(const Atom& a);
 
       //! \fn Point_3 get_coordinates(Atom& a)
       //! \brief Operator for allowing access to the coordinates of a particle
@@ -834,6 +855,84 @@ namespace SBL
     };//end class Atoms_iterator
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    class T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::Residue_atoms_iterator
+    {
+    public:
+
+      typedef std::ptrdiff_t                difference_type; //almost always ptrdif_t
+      typedef Atom                          value_type; //almost always T
+      typedef Atom                          reference; //almost always T& or const T&
+      typedef Atom*                         pointer; //almost always T* or const T*
+      typedef std::forward_iterator_tag     iterator_category;  //usually std::forward_iterator_tag or similar
+
+      typedef typename Residue::Atoms_const_iterator Base_iterator;
+    private:
+
+      const Self* m_P;
+
+      Base_iterator m_a_it;
+
+      Base_iterator m_end_it;
+
+    public:
+
+      Residue_atoms_iterator(const Residue_atoms_iterator& it)
+        : m_P(it.m_P),
+          m_a_it(it.m_a_it),
+          m_end_it(it.m_end_it)
+      {}
+
+      Residue_atoms_iterator(const Self* P, const Residue& r)
+        : Residue_atoms_iterator(P, r.atoms_begin(), r.atoms_end())
+      {}
+
+      Residue_atoms_iterator(const Self* P, const Base_iterator& a_it, const Base_iterator& end_it)
+        : m_P(P),
+          m_a_it(a_it),
+          m_end_it(end_it)
+      {}
+
+      Residue_atoms_iterator& operator=(const Residue_atoms_iterator& it)
+      {
+        this->m_P = it.m_P;
+        this->m_a_it = it.m_a_it;
+        this->m_end_it = it.m_end_it;
+        return *this;
+      }
+
+      bool operator==(const Residue_atoms_iterator& it)const
+      {
+        return ((this->m_a_it == this->m_end_it && it.m_a_it == it.m_end_it) || (this->m_a_it == it.m_a_it));
+      }
+
+      bool operator!=(const Residue_atoms_iterator& it)const
+      {
+        return !(*this == it);
+      }
+
+      Residue_atoms_iterator& operator++()
+      {
+        if(this->m_a_it == this->m_end_it)
+          return *this;
+
+        this->m_a_it++;
+        return *this;
+      }
+
+      friend Residue_atoms_iterator& operator++(Residue_atoms_iterator& it, int)
+      {
+        return ++it;
+      }
+
+      reference operator*() const
+      {
+        assert(this->m_a_it != this->m_end_it);
+        return *(*this->m_P)[this->m_a_it->atom_serial_number()];
+      }
+
+    };//end class Residue_atoms_iterator
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
     class T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::Incident_atoms_iterator
     {
     public:
@@ -1343,6 +1442,24 @@ namespace SBL
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
     typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    Residue_atoms_iterator
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    atoms_begin(Residue& res) const
+    {
+      return Residue_atoms_iterator(this, res);
+    };
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    Residue_atoms_iterator
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    atoms_end(Residue& res) const
+    {
+      return Residue_atoms_iterator(this, res.atoms_end(), atoms_end());
+    };
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
     Atoms_iterator
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
     atoms_begin() const
@@ -1599,6 +1716,36 @@ namespace SBL
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
     typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    FT&
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    get_x(const Atom& a)
+    {
+      Particle_rep p = this->m_atom_map.at(a.atom_serial_number());
+      return this->m_structure.get_x(this->m_conformation, p);
+    }
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    FT&
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    get_y(const Atom& a)
+    {
+      Particle_rep p = this->m_atom_map.at(a.atom_serial_number());
+      return this->m_structure.get_y(this->m_conformation, p);
+    }
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    FT&
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    get_z(const Atom& a)
+    {
+      Particle_rep p = this->m_atom_map.at(a.atom_serial_number());
+      return this->m_structure.get_z(this->m_conformation, p);
+    }
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
     Point_3
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
     get_coordinates(const Atom& a)const
@@ -1657,7 +1804,6 @@ namespace SBL
 
       return Point_3(com_x, com_y, com_z);
     }
-
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
     unsigned
