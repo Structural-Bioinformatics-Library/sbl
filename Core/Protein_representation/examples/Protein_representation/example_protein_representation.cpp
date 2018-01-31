@@ -189,7 +189,26 @@ int main(int argc, char *argv[])
       mean_phi_angle +=  (*it).get_torsion_angle();
       num_angles++;
     }
-  std::cout << "Mean phi angle: " << (mean_dihedral_angle/num_angles) << std::endl;
+  std::cout << "Mean phi angle: " << (mean_phi_angle/num_angles) << std::endl;
+
+  double mean_psi_angle = 0;
+  num_angles = 0;
+  for(Polypeptide_chain_representation::Psi_iterator it = P.psi_angles_begin(); it != P.psi_angles_end(); it++)
+    {
+      mean_psi_angle +=  (*it).get_torsion_angle();
+      num_angles++;
+    }
+  std::cout << "Mean psi angle: " << (mean_psi_angle/num_angles) << std::endl;
+
+  double mean_omega_angle = 0;
+  num_angles = 0;
+  for(Polypeptide_chain_representation::Omega_iterator it = P.omega_angles_begin(); it != P.omega_angles_end(); it++)
+    {
+      mean_omega_angle +=  (*it).get_torsion_angle();
+      num_angles++;
+    }
+  std::cout << "Mean omega angle: " << (mean_omega_angle/num_angles) << std::endl;
+  
   //! [int-coords]
   return 0;
 }
