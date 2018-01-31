@@ -5,7 +5,6 @@
 
 //! [includes]
 #include <SBL/Models/Atom_with_hierarchical_info_traits.hpp>
-#include <SBL/Models/PDB_file_loader.hpp>
 #include <SBL/CSB/Particle_info_for_proteins.hpp>
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
 #include <SBL/CSB/Molecular_covalent_structure_builder_for_proteins.hpp>
@@ -21,8 +20,6 @@ typedef typename Particle_traits::Molecular_system                              
 typedef SBL::CSB::T_Particle_info_for_proteins<Particle_traits>                           Particle_info;
 typedef SBL::CSB::T_Particle_info_traits<Particle_info>                                   Particle_info_traits;
 
-typedef SBL::Models::T_PDB_file_loader<Particle_traits::Molecular_system>                 File_loader;
-
 typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info>                           Covalent_structure;
 typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<Covalent_structure> Covalent_structure_builder;
 
@@ -31,12 +28,12 @@ typedef std::vector<double>                                                     
 typedef SBL::CSB::T_Molecular_primitive_internal_coordinates
 <Conformation, Covalent_structure>                                                        Internal_coordinates;
 
-typedef SBL::IO::T_Protein_representation_loader
-<Particle_traits, Covalent_structure, Covalent_structure_builder, Conformation>           Protein_representation_loader;
-
 typedef SBL::CSB::T_Polypeptide_chain_representation <Particle_traits, Covalent_structure, Conformation>   Polypeptide_chain_representation;
 
 typedef SBL::CSB::T_Protein_representation<Polypeptide_chain_representation> Protein_representation;
+
+typedef SBL::IO::T_Protein_representation_loader
+<Protein_representation, Covalent_structure_builder>           Protein_representation_loader;
 //! [typedefs]
 
 int main(int argc, char *argv[])
@@ -46,46 +43,33 @@ int main(int argc, char *argv[])
   
   //! [loading]   
   //Loads the covalent structure and the conformation from a PDB file.
-  File_loader pdb_loader;
   Protein_representation_loader loader;
   loader.add_input_pdb_file(argv[1]);
   loader.set_loaded_chains("C"); 
-  // pdb_loader.add_input_file_name(argv[1]);
-  // pdb_loader.set_loaded_chains("A");
   bool b = loader.load(true, std::cout);
   if(!b)
     return -1;
-  // b = pdb_loader.load(true, std::cout);
-  // if(!b)
-  //   return -1;
-  const Covalent_structure& S = loader.get_covalent_structure(0);
-  const Conformation& C = loader.get_conformations_ensemble(0)[0];
-  const typename Molecular_system::Model& M = loader.get_geometric_model(0);
-  Polypeptide_chain_representation P(M, S, C);
+  Protein_representation& prot = loader.get_protein(0);
+  Polypeptide_chain_representation& P = prot.get_chain('C');
+  
   //! [loading]
 
   //! [count-elements]
-  //Count the number of elements of each type : 
+  //Count the number of elements of each type :
+  //Compute min / max / average of temperature factors :
+  double min_B = 0, max_B = 0, ave_B = 0;
   std::cout << std::endl << "Number of elements of each type : " << std::endl;
   std::map<std::string, std::size_t> elements;
   for(Polypeptide_chain_representation::Atoms_iterator it = P.atoms_begin(); it != P.atoms_end(); it++)
     {
+      //counting elements
       std::string element = (*it).element();
       std::map<std::string, std::size_t>::iterator find = elements.find(element);
       if(find == elements.end())
         find = elements.insert(std::make_pair(element, 0)).first;
       find->second++;	
-    }
-  for(std::map<std::string, std::size_t>::const_iterator it = elements.begin(); it != elements.end(); it++)
-    std::cout << it->first << " : " << it->second << std::endl;
 
-  //! [count-elements]
-
-  //! [temp-factor]
-  //Compute min / max / average of temperature factors :
-  double min_B = 0, max_B = 0, ave_B = 0;
-  for(Polypeptide_chain_representation::Atoms_iterator it = P.atoms_begin(); it != P.atoms_end(); it++)
-    {
+      //temp factor
       double B = (*it).temperature_factor();
       if(it == P.atoms_begin())
         {min_B = B;max_B = B;}
@@ -95,10 +79,13 @@ int main(int argc, char *argv[])
           if(B < min_B)min_B = B;
         }
       ave_B += B;
+
     }
-  ave_B /= S.get_number_of_modeled_particles();
+  ave_B /= P.get_number_of_modeled_particles();
+  for(std::map<std::string, std::size_t>::const_iterator it = elements.begin(); it != elements.end(); it++)
+    std::cout << it->first << " : " << it->second << std::endl;
   std::cout << std::endl << "min / max / average of temperature factors : " << min_B << " " << max_B << " " << ave_B << std::endl;
-  //! [temp-factor]
+  //! [count-elements]
 
   //! [collect-backbone]
   //Collect the CA, C and N in the backbone
@@ -177,9 +164,9 @@ int main(int argc, char *argv[])
 
   double mean_dihedral_angle = 0;
   num_angles = 0;
-  for(Polypeptide_chain_representation::Torsion_angle_iterator it = P.torsion_angles_begin(); it != P.torsion_angles_end(); it++)
+  for(Polypeptide_chain_representation::Dihedral_angle_iterator it = P.dihedral_angles_begin(); it != P.dihedral_angles_end(); it++)
     {
-      mean_dihedral_angle +=  (*it).get_torsion_angle();
+      mean_dihedral_angle +=  (*it).get_dihedral_angle();
       num_angles++;
     }
   std::cout << "Mean dihedral angle: " << (mean_dihedral_angle/num_angles) << std::endl;
@@ -188,7 +175,7 @@ int main(int argc, char *argv[])
   num_angles = 0;
   for(Polypeptide_chain_representation::Phi_iterator it = P.phi_angles_begin(); it != P.phi_angles_end(); it++)
     {
-      mean_phi_angle +=  (*it).get_torsion_angle();
+      mean_phi_angle +=  (*it).get_dihedral_angle();
       num_angles++;
     }
   std::cout << "Mean phi angle: " << (mean_phi_angle/num_angles) << std::endl;
@@ -197,7 +184,7 @@ int main(int argc, char *argv[])
   num_angles = 0;
   for(Polypeptide_chain_representation::Psi_iterator it = P.psi_angles_begin(); it != P.psi_angles_end(); it++)
     {
-      mean_psi_angle +=  (*it).get_torsion_angle();
+      mean_psi_angle +=  (*it).get_dihedral_angle();
       num_angles++;
     }
   std::cout << "Mean psi angle: " << (mean_psi_angle/num_angles) << std::endl;
@@ -206,7 +193,7 @@ int main(int argc, char *argv[])
   num_angles = 0;
   for(Polypeptide_chain_representation::Omega_iterator it = P.omega_angles_begin(); it != P.omega_angles_end(); it++)
     {
-      mean_omega_angle +=  (*it).get_torsion_angle();
+      mean_omega_angle +=  (*it).get_dihedral_angle();
       num_angles++;
     }
   std::cout << "Mean omega angle: " << (mean_omega_angle/num_angles) << std::endl;

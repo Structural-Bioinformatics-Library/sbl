@@ -40,7 +40,11 @@
 #include <SBL/CSB/Polypeptide_chain_representation.hpp>
 #endif
 
-/** \file Protein_chain_representation_loader.hpp
+#ifndef _SBL_IO_PROTEIN_REPRESENTATION_LOADER_HPP_
+#include <SBL/IO/Protein_representation_loader.hpp>
+#endif
+
+/** \file Protein_representation.hpp
     \brief A container of Polypeptide chains loaded from a PDB file, see SBL::CSB::T_Polypeptide_chain_representation .
     \author Frederic Cazals and Romain Tetley
     \details 
@@ -89,6 +93,14 @@ namespace SBL
 
       typedef typename Polypeptide_chains_map::const_iterator       Polypeptide_chains_const_iterator;
 
+    private:
+
+      typedef typename Polypeptide_chain::Molecular_model           Molecular_model;
+      
+      typedef typename Polypeptide_chain::Molecular_covalent_structure           Molecular_covalent_structure;
+      
+      typedef typename Polypeptide_chain::Conformation_type                      Conformation_type;
+
       //! \name Attributes
       //! @{
 
@@ -110,14 +122,28 @@ namespace SBL
       //! @{
       
     public:
+      
+      inline unsigned get_number_of_particles()const;
+      
+      inline unsigned get_number_of_modeled_particles()const;
+
+      inline unsigned get_number_of_bonds()const;
+
+      inline unsigned get_number_of_modeled_bonds()const;
 
       inline std::size_t get_number_of_chains(void)const;
-
-      inline Polypeptide_chain& get_or_create_chain(char c);
 
       inline Polypeptide_chain& get_chain(char c);
 
       inline const Polypeptide_chain& get_chain(char c)const;
+
+      //! @}
+      //! \name Modifiers
+      //! @{
+
+    public:
+
+      inline Polypeptide_chain& create_chain(char c, const Molecular_model& model, const Molecular_covalent_structure& structure, const Conformation_type& C);
 
       //! @}
       //! \name Traversals
@@ -149,12 +175,10 @@ namespace SBL
 
     template <class PolypeptideChain>
     PolypeptideChain&
-    T_Protein_representation<PolypeptideChain>::get_or_create_chain(char c)
+    T_Protein_representation<PolypeptideChain>::create_chain(char c, const Molecular_model& model, const Molecular_covalent_structure& structure, const Conformation_type& C)
     {
-      typename Polypeptide_chains_map::iterator find = this->m_chains.find(c);
-      if(find == this->m_chains.end())
-	find = this->m_chains.insert(std::make_pair(c, Polypeptide_chain()));
-      return find->second;
+      assert(this->m_chains.find(c) == this->m_chains.end());
+      this->m_chains.insert(std::make_pair(c, Polypeptide_chain(model, structure, C)));
     }
 
     template <class PolypeptideChain>
@@ -171,6 +195,51 @@ namespace SBL
     {
       assert(this->m_chains.find(c) != this->m_chains.end());
       return this->m_chains.find(c)->second;
+    }
+    template <class PolypeptideChain>
+    unsigned
+    T_Protein_representation<PolypeptideChain>:: 
+    get_number_of_modeled_particles()const
+    {
+      unsigned n = 0;
+      for(Polypeptide_chains_const_iterator it = chains_begin(); it != chains_end(); it++)
+	n += it->second.get_number_of_modeled_particles();
+      return n;
+    }
+
+
+    template <class PolypeptideChain>
+    unsigned
+    T_Protein_representation<PolypeptideChain>:: 
+    get_number_of_particles()const
+    {
+      unsigned n = 0;
+      for(Polypeptide_chains_const_iterator it = chains_begin(); it != chains_end(); it++)
+	n += it->second.get_number_of_particles();
+      return n;
+    }
+
+    template <class PolypeptideChain>
+    unsigned
+    T_Protein_representation<PolypeptideChain>:: 
+    get_number_of_modeled_bonds()const
+    {
+      unsigned n = 0;
+      for(Polypeptide_chains_const_iterator it = chains_begin(); it != chains_end(); it++)
+	n += it->second.get_number_of_modeled_bonds();
+      return n;
+    }
+
+
+    template <class PolypeptideChain>
+    unsigned
+    T_Protein_representation<PolypeptideChain>:: 
+    get_number_of_bonds()const
+    {
+      unsigned n = 0;
+      for(Polypeptide_chains_const_iterator it = chains_begin(); it != chains_end(); it++)
+	n += it->second.get_number_of_bonds();
+      return n;
     }
 
     template <class PolypeptideChain>
