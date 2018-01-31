@@ -40,18 +40,23 @@ and also selected annotations (e.g. secondary structures).
 Such annotations are stored within 
 \ESBTL data structures.
 
-It should be stressed that these three categories of information exist independently,
-and as a  matter of fact, are used in different contexts. For example:
+It should be stressed that these three categories of information exist independently
+and may be used independently. For example:
 
 \li The study of interfaces within protein complexes using space filling models
 (solvent accessible models) only require lists of atoms and their radii.
+See e.g. the applications
+\sbl_ref_package{Space_filling_model_interface_finder} and 
+\sbl_ref_package{Space_filling_model_interface}.
 
-\li The study of conformations, say in the context of the exploration of potential (and free)
-energy landscape requires information on conformations and their energy.
+\li The study of conformations, say in the context of the exploration
+of potential (and free) energy landscape requires information on
+conformations and their energy. See e.g. the package
+\sbl_ref_package{Landscape_explorer} .
 
-Because of these varying needs, this package provides functionalities
-to access all the information available at once.
 
+<p> Because of these varying needs, this package provides
+functionalities to access all the information available at once.
 
 \tored{revamp once loaders done: what do we provide}
 
@@ -73,10 +78,7 @@ loads covalent structures into DS from ???
 
 
 
-
-
-
-\section sec-Protein_representation-tuto Tutorial
+\section sec-Protein_representation-tuto Using Polypeptide chain representations
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 
@@ -307,15 +309,29 @@ are associated with the i-th amino-acid.
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 As mentioned in Introduction, PC come with topological, geometric, and
-biophysical information.  Practically, the data structures used
-internally to store these pieces of information are:
+biophysical information.  This package provides two main classes:
+
+\li SBL::CSB::T_Polypeptide_chain_representation: data structure to access the topological, geometric and biophysical information
+associated with a PC.
+
+\li SBL::CSB::T_Protein_representation:  data structure mapping chain ids to their Polypeptide_chain_representation
 
 
-\li topological information: ???
+Internally, the topological, geometric, and biophysical pieces of
+information are stored into the following DS:
 
-\li geometric information: ???
+\li topological information: T_Molecular_covalent_structure, from package \sbl_ref_package{Molecular_covalent_structure}
 
-\li biophysical annotations: ???
+\li geometric information: ConformationTraits, namely any data structure accommodating a conformation i.e. 
+a d-dimensional point. The simplest such data structure  is a vector of doubles, but more involved options
+are made available  in package \sbl_ref_package{ConformationTraits} .
+
+\li biophysical annotations: in \ESBTL, recall that a molecular system
+refers to a collection of molecular models -- as found in a typical
+PDB file. Biophysical annotations, including the hierarchy associated
+with a PC (chain, a.a., atoms), are stored within 
+ESBTL::Molecular_chain, ESBTL::Molecular_residue, ESBTL::Molecular_atom .
+
 
 \subsection sec-prep-ds-gaps Gaps in polypeptide chains
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -324,13 +340,6 @@ Missing fragments in protein structures may happen -- e.g. in the case of a flex
 
 \tored{what is happening?}
 
-
-\subsection sec-prep-ds Tuning data structures
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-
-\li (advanced) explain which params have to be changed if something specific is needed
-(mention the traits classes for the builders)
 
 \subsection sec-prep-code-examples Examples
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}

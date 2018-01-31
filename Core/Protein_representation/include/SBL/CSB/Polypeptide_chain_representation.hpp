@@ -250,7 +250,7 @@ namespace SBL
 
     private:
 
-      //! \fn Particle_type* operator[](Particle_rep& p)
+      //! \fn Particle_type* operator[](Particle_rep& p) const
       //! \brief Operator for allowing access to a particle given it's index
       //! in the covalent structure.
       //! \param p Reference to the representation of the particle (or index)
@@ -265,6 +265,14 @@ namespace SBL
       //! in the covalent structure.
       //! \return Return a pair of particle representations (which are ment to be handled internally)
       inline Bond_pair get_particles(const Bond_rep& b) const;
+
+      
+      //! \fn const Atom& get_atom(const string& atom_name, const Residue& res) const
+      //! \brief Function to get the specified atom from the specified residue
+      //! \param atom_name The name of the atom one wishes to get
+      //! \param res The residue from which one wishes to get the atom
+      //! \return Return a const reference toward the specified atom
+      inline const Atom& get_atom(const std::string& atom_name, const Residue& res) const;
 
       //! @}
       //! \name Accessors
@@ -314,7 +322,7 @@ namespace SBL
       //! \return Return it's z coordinate as float type
       inline FT& get_z(const Atom& a);
 
-      //! \fn Point_3 get_coordinates(Atom& a)
+      //! \fn Point_3 get_coordinates(Atom& a) const
       //! \brief Operator for allowing access to the coordinates of a particle
       //! in the current conformation
       //! \param a Reference to the particle in question 
@@ -333,6 +341,18 @@ namespace SBL
       //! \return Return the particle count as an unsigned
       inline unsigned get_number_of_modeled_particles()const;
 
+      //! \fn FT get_phi_angle(const Residue& res) const 
+      //! \brief Return the phi angle associated to a residue.
+      //! \param res A const ref to the residue in question.
+      //! \return Return phi value as float type
+      inline FT get_phi_angle(const Residue& res) const;
+
+      //! \fn Dihedral_angle get_psi_angle(const Residue& res) const 
+      //! \brief Return the psi angle associated to a residue.
+      //! \param res A const ref to the residue in question.
+      //! \return Return psi as a Dihedral_angle object
+      inline Dihedral_angle get_psi_angle(const Residue& res) const;
+
       //! \fn unsigned get_number_of_bonds()const
       //! \brief Return the total number of bonds
       //! \return Return the bond count as an unsigned
@@ -349,7 +369,13 @@ namespace SBL
       //! \return Return the particle count as an unsigned
       inline unsigned get_number_of_particles()const;
 
+>>>>>>> 67c49d399093ba1bb1531174b8bcd80ee4d95b66
 
+      //! \fn Dihedral_angle get_omega_angle(const Residue& res) const 
+      //! \brief Return the omega angle associated to a residue.
+      //! \param res A const ref to the residue in question.
+      //! \return Return omega as a Dihedral_angle object
+      inline Dihedral_angle get_omega_angle(const Residue& res) const;
 
       //! @}
       //! \name Modifiers
@@ -361,27 +387,6 @@ namespace SBL
       //! \brief Modify the conformation
       //! \param p Reference to the new conformation 
       inline void set_conformation(Conformation_type& C);
-
-      //! \fn void set_x(const Atom& a)
-      //! \brief Function allowing modification of the x coordinate of a particle
-      //! in the current conformation
-      //! \param a Reference to the particle in question
-      //! \param x The new coordinate as a float type 
-      inline void set_x(const Atom& a, FT x);
-
-      //! \fn void set_y(const Atom& a)
-      //! \brief Function allowing modification of the y coordinate of a particle
-      //! in the current conformation
-      //! \param a Reference to the particle in question
-      //! \param y The new coordinate as a float type 
-      inline void set_y(const Atom& a, FT y);
-
-      //! \fn void set_z(const Atom& a)
-      //! \brief Function allowing modification of the z coordinate of a particle
-      //! in the current conformation
-      //! \param a Reference to the particle in question
-      //! \param z The new coordinate as a float type 
-      inline void set_z(const Atom& a, FT z);
 
       //! @}
       //! \name Internal modifiers
@@ -470,12 +475,12 @@ namespace SBL
       //! \fn Residue_atoms_iterator atoms_begin(Residue& res)
       //! \brief For iterating on atoms of a residue.
       //! \return Return the begin iterator for atoms.
-      inline Residue_atoms_iterator atoms_begin(Residue& res) const; 
+      inline Residue_atoms_iterator atoms_begin(const Residue& res) const; 
 
       //! \fn Residue_atoms_iterator atoms_end(Residue& res)
       //! \brief For iterating on atoms of a residue.
       //! \return Return the end iterator for atoms.
-      inline Residue_atoms_iterator atoms_end(Residue& res) const; 
+      inline Residue_atoms_iterator atoms_end(const Residue& res) const; 
 
       //! \fn Back_bone_iterator back_bone_begin()
       //! \brief For iterating on the back bone of the protein.
@@ -1466,7 +1471,7 @@ namespace SBL
     typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
     Residue_atoms_iterator
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
-    atoms_begin(Residue& res) const
+    atoms_begin(const Residue& res) const
     {
       return Residue_atoms_iterator(this, res);
     };
@@ -1475,9 +1480,9 @@ namespace SBL
     typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
     Residue_atoms_iterator
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
-    atoms_end(Residue& res) const
+    atoms_end(const Residue& res) const
     {
-      return Residue_atoms_iterator(this, res.atoms_end(), atoms_end());
+      return Residue_atoms_iterator(this, res.atoms_end(), res.atoms_end());
     };
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
@@ -1540,7 +1545,7 @@ namespace SBL
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
     incident_atoms_begin(const Atom& a) const
     {
-      return Incident_atoms_iterator(this, this->m_atom_map[a.atom_serial_number()]);
+      return Incident_atoms_iterator(this, this->m_atom_map.at(a.atom_serial_number()));
     };
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
@@ -1549,7 +1554,7 @@ namespace SBL
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
     incident_atoms_end(const Atom& a) const
     {
-      return Incident_atoms_iterator::make_end(this, this->m_atom_map[a.atom_serial_number()]);
+      return Incident_atoms_iterator::make_end(this, this->m_atom_map.at(a.atom_serial_number()));
     };
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
@@ -1776,31 +1781,53 @@ namespace SBL
     }
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
-    void
+    const typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    Atom&
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
-    set_x(const Atom& a, FT x)
+    get_atom(const std::string& atom_name, const Residue& res) const
     {
-      Particle_rep p = this->m_atom_map.at(a.atom_serial_number());
-      this->m_structure.get_x(this->m_conformation, p) = x;
-    };
+      for(Residue_atoms_iterator it = this->atoms_begin(res); it != this->atoms_end(res); it++)
+        if((*it).atom_name().compare(atom_name) == 0)
+          return *it;
+    }
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
-    void
+    typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    FT
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
-    set_y(const Atom& a, FT y)
+    get_phi_angle(const Residue& res) const
     {
-      Particle_rep p = this->m_atom_map.at(a.atom_serial_number());
-      this->m_structure.get_x(this->m_conformation, p) = y;
-    };
+      Internal_coordinates ic;
+      Particle_rep c1, n, ca, c2;
 
-    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
-    void
-    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
-    set_z(const Atom& a, FT z)
-    {
-      Particle_rep p = this->m_atom_map.at(a.atom_serial_number());
-      this->m_structure.get_x(this->m_conformation, p) = z;
-    };
+      for(typename Residue::Atoms_const_iterator it = res.atoms_begin(); it != res.atoms_end(); it++)
+        {
+          if((*it).atom_name().compare("N") == 0)
+            n = this->m_atom_map.at(it->atom_serial_number());
+          if((*it).atom_name().compare("CA") == 0)
+            ca = this->m_atom_map.at(it->atom_serial_number());
+          if((*it).atom_name().compare("C") == 0)
+            c2 = this->m_atom_map.at(it->atom_serial_number());
+        }
+
+      //The first Carbon is contained in the previous residue, hence the incident atoms iterator
+      for(Incident_atoms_iterator it = this->incident_atoms_begin(*(*this)[n]); it != this->incident_atoms_end(*(*this)[n]); it++)
+        {
+          if((*it).atom_name().compare("C") == 0)
+            c1 = this->m_atom_map.at((*it).atom_serial_number());
+        }
+      //get the interal bond reps
+      std::pair<bool, Bond_rep> bond1 = this->m_structure.get_bond_rep(c1, n);
+      std::pair<bool, Bond_rep> bond2 = this->m_structure.get_bond_rep(n, ca);
+      std::pair<bool, Bond_rep> bond3 = this->m_structure.get_bond_rep(ca, c2);
+      assert(bond1.first & bond2.first & bond3.first);
+
+      //get the internal bond angle rep
+      std::pair<bool, Torsion_angle_rep> dihedral_angle = this->m_structure.get_torsion_angle_rep(bond1.second, bond2.second, bond3.second);
+
+      //return the valence angle
+      return ic.get_dihedral_angle(this->m_conformation, this->m_structure, dihedral_angle.second);
+    }
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
     typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
