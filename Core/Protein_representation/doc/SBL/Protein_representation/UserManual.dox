@@ -11,6 +11,14 @@
 
 \tableofcontents
 
+Illustration of Proteus, a god of changing nature, by <a
+HREF="https://en.wikipedia.org/wiki/Andrea_Alciato"> Andrea
+Alciato</a>. Similarly to Proteus, proteins keep changing shape, which
+is critical for the regulation of their functions
+
+
+
+
 
 
 \section sec-Protein_representation-intro Introduction
@@ -21,9 +29,12 @@ Biomolecules in general and polypeptide chains (PC in this package) in
 particular are complex objects. Their description indeed involves data
 structures storing
 
-\li topological information -- the covalent bonds, 
+\li topological information i.e.  the covalent bonds -- see also \sbl_ref_package{Molecular_covalent_structure},
 
-\li geometric information -- the coordinates which may be Cartesian or internal,
+\li geometric information i.e. the coordinates which may be Cartesian or internal 
+-- see also \sbl_ref_package{Molecular_coordinates} ,
+
+\tored{pointer to ESBTL}
 
 \li biophysical annotations inherently associated to the PCs:
 the hierarchical organization of PCs (atoms, amino-acids, whole chain),
@@ -260,11 +271,6 @@ Valence angle :0.969659
 Torsion angle :2.52485
 \endverbatim
 
-\sbl_begin{remark}
-If gap or missing atom:  the following operations will fail:
-\li one
-\li two
-\sbl_end{remark}
 
 
 \anchor dihedral-angles-backbone
@@ -279,9 +285,6 @@ Dihedral angles along the backbone of a polypeptide chain
 </td></tr>
 </table>
 </center>
-
-
-
 
 
 \section sec-Protein_representation-exples Implementation and functionalities
@@ -300,6 +303,14 @@ internally to store these pieces of information are:
 \li geometric information: ???
 
 \li biophysical annotations: ???
+
+\subsection sec-prep-ds-gaps Gaps in polypeptide chains
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Missing fragments in protein structures may happen -- e.g. in the case of a flexible loop.
+
+\tored{what is happening?}
+
 
 \subsection sec-prep-ds Tuning data structures
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
