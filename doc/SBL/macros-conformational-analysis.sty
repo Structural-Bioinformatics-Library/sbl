@@ -1,10 +1,26 @@
 
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%  Thermodynamic
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\newcommand{\boltz}{Boltzmann\xspace}
+\newcommand{\kboltz}{k_B}
+
+
+\newcommand{\qtot}{\ensuremath{Q}}
+\newcommand{\qint}{\ensuremath{Q_{\text{in.}}}}
+\newcommand{\qic}{\ensuremath{\qint}}
+
+\newcommand{\qtrsl}{\ensuremath{Q_{\text{tr.}}}}
+\newcommand{\qrot}{\ensuremath{Q_{\text{rot.}}}}
+\newcommand{\qvib}{\ensuremath{Q_{\text{vib.}}}}
+
 
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %% distances, lRMSD and stuff
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-% least RMSD
+% RMSD
 \NewDocumentCommand\rmsd{gg}{%
 \IfNoValueTF{#2}
 {{\text{RMSD}\xspace}}
@@ -21,6 +37,30 @@
 {\text{lRMSD}\xspace}
 {\text{lRMSD}(#1,#2)\xspace}
 }
+% least RMSD squared
+\NewDocumentCommand\lrmsds{gg}{%
+\IfNoValueTF{#2}
+{\text{lRMSD}^2\xspace}
+{\text{lRMSD}^2(#1,#2)\xspace}
+}
+\NewDocumentCommand\lRMSDS{gg}{%
+\IfNoValueTF{#2}
+{\text{lRMSD}^2\xspace}
+{\text{lRMSD}^2(#1,#2)\xspace}
+}
+% flexielbe least RMSD
+\NewDocumentCommand\lrmsdflex{gg}{%
+\IfNoValueTF{#2}
+{\text{lRMSD}_{\text{f}}\xspace}
+{\text{lRMSD}_{\text{f}}(#1,#2)\xspace}
+}
+\NewDocumentCommand\lRMSDFLEX{gg}{%
+\IfNoValueTF{#2}
+{\text{lRMSD}_{\text{f}}\xspace}
+{\text{lRMSD}_{\text{f}}(#1,#2)\xspace}
+}
+
+
 
 %% Rigid blocks with romain
 \newcommand{\lrmsdRM}[2]{r_{\lrmsd}(#1,#2)}
@@ -138,7 +178,11 @@
 {\codecx{Hybrid}}
 {\codecx{Hybrid-switch}-{#1}}
 }
-
+\NewDocumentCommand\algohybrid{g}{%
+\IfNoValueTF{#1}
+{\codecx{Hybrid}}
+{\codecx{Hybrid-switch}-{#1}}
+}
 
 
 
