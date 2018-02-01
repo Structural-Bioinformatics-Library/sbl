@@ -104,16 +104,17 @@ axial symmetry. There are \eql{k} possible matchings.</li>
 \section sec-Local_structural_comparison-using  Performing local structural comparisons
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+Notations:
 
-We consider  a collection of PC denoted \eql{A_1, \dots, A_n}.
+\li We consider  a collection of PC denoted \eql{A_1, \dots, A_n}.
 
+\li It is assumed that each PC is decomposed via \eql{L} labels.
 The size of the alignment between \eql{A_i[k]} and \eql{A_j[k]}, i.e. the number of a.a. aligned,
 is denoted \eql{s_k}.
 
-
-We assume that a decomposition is available for each chain, via labels.
-
-
+\li We also consider a set of \eql{n} proteins, each involving \eql{N}
+PC defining the common quaternary structure. The k-th PC of protein \eql{P_i} is denoted 
+\eql{P_i[k]}.
 
 
 \subsection sec-Local_structural_comparison-using-two-chains Comparing two polypeptide chains
