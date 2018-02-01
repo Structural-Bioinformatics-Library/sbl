@@ -225,6 +225,9 @@ namespace SBL
       //! The C-terminal residue of the chain
       const Residue*                  m_C_terminal;
 
+      //! The chain ID
+      char                            m_chain_id;
+
       //! @}
       //! \name Constructors
       //! @{
@@ -242,6 +245,7 @@ namespace SBL
       {
         this->build_model_to_covalent_structure_mapping();
         this->find_N_and_C_terminal_residues();
+        this->m_chain_id = m.chains_begin()->chain_identifier();
       };
 
       //! @}
@@ -358,6 +362,24 @@ namespace SBL
       //! \param res A const ref to the residue in question.
       //! \return Return omega value as float type
       inline FT get_omega_angle(const Residue& res) const;
+
+      //! \fn FT get_phi_angle(unsigned resn) const 
+      //! \brief Return the phi angle associated to a residue.
+      //! \param resn The residue sequence number of the residue in question
+      //! \return Return phi value as float type
+      inline FT get_phi_angle(unsigned resn) const;
+
+      //! \fn FT get_psi_angle(unsigned resn) const 
+      //! \brief Return the psi angle associated to a residue.
+      //! \param resn The residue sequence number of the residue in question
+      //! \return Return psi value as float type
+      inline FT get_psi_angle(unsigned resn) const;
+
+      //! \fn FT get_omega_angle(unsigned resn) const 
+      //! \brief Return the omega angle associated to a residue.
+      //! \param resn The residue sequence number of the residue in question
+      //! \return Return omega value as float type
+      inline FT get_omega_angle(unsigned resn) const;
 
       //! \fn unsigned get_number_of_bonds()const
       //! \brief Return the total number of bonds
@@ -1793,8 +1815,39 @@ namespace SBL
     typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
     FT
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    get_phi_angle(unsigned resn) const
+    {
+      //There is only one chain
+      return this->get_phi_angle(this->m_model.get_residue(this->m_chain_id, resn));
+    }
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    FT
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    get_psi_angle(unsigned resn) const
+    {
+      //There is only one chain
+      return this->get_psi_angle(this->m_model.get_residue(this->m_chain_id, resn));
+    }
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    FT
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    get_omega_angle(unsigned resn) const
+    {
+      //There is only one chain
+      return this->get_omega_angle(this->m_model.get_residue(this->m_chain_id, resn));
+    }
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    FT
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
     get_phi_angle(const Residue& res) const
     {
+      assert(res.residue_sequence_number() != m_N_terminal->residue_sequence_number());
       Internal_coordinates ic;
       Particle_rep c1, n, ca, c2;
 
