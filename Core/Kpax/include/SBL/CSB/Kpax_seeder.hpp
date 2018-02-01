@@ -747,7 +747,7 @@ namespace SBL
               double K_ij = this->m_K_scores[struct_2.size() * (i - 1) + j - 1];
               if(!matrix_loaded)
                 {
-                  //If the matrix is not loader, compute and update the k_scores
+                  //If the matrix is not loaded, compute and update the k_scores
                   K_ij = this->compute_K_score(struct_1[i-1], struct_2[j-1], spatial);
                   this->m_K_scores[struct_2.size() * (i - 1) + j - 1] = K_ij;
                 }
@@ -785,6 +785,9 @@ namespace SBL
                   this->m_D[(struct_2.size() + 1) * i + j].first = i_gap;
                   //get the alignment as it stands
                   this->m_D[(struct_2.size() + 1) * i + j].second = this->m_D[(struct_2.size() + 1) * i + (j - 1)].second;
+                  //add the gap in the alignment
+                  Aligned_pair gap_j = std::make_pair(-1, j - 1);
+                  (this->m_D[(struct_2.size() + 1) * i + j].second).push_back(std::make_pair(-1, gap_j));
                 }
               //third scenario, adding a gap on chain B is the best solution
               else
@@ -793,6 +796,9 @@ namespace SBL
                   this->m_D[(struct_2.size() + 1) * i + j].first = j_gap;
                   //get the alignment as it stands
                   this->m_D[(struct_2.size() + 1) * i + j].second = this->m_D[(struct_2.size() + 1) * (i - 1) + j].second;
+                  //add the gap in the alignment
+                  Aligned_pair i_gap = std::make_pair(i - 1, -1);
+                  (this->m_D[(struct_2.size() + 1) * i + j].second).push_back(std::make_pair(-1, i_gap));
                 }
             }
         }
@@ -964,13 +970,18 @@ namespace SBL
         if(this->m_D[i].first > this->m_D[opt_index].first)
           opt_index = i;
 
-      this->m_seeds.push_back(this->m_D[opt_index].second);
-
+      Seed_type full_alignment_seed;
       double K_score = 0;
-      for(typename Seed_type::iterator it = (this->m_D[opt_index].second).begin();
+      for(Seed_type::iterator it = (this->m_D[opt_index].second).begin();
           it != (this->m_D[opt_index].second).end();
           it++)
-        K_score += it->first;
+        if(it->first >= 0)
+          {
+            full_alignment_seed.push_back(*it);
+            K_score += it->first;
+          }
+
+      this->m_seeds.push_back(full_alignment_seed);
 
       std::cout << "K score = " << K_score << std::endl;
       //return the score

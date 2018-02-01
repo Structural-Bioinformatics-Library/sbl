@@ -108,6 +108,8 @@ namespace SBL
 
       Polypeptide_chains_map m_chains;
 
+      std::string m_name;
+
       //! @}
       //! \name Constructors
       //! @{
@@ -136,6 +138,10 @@ namespace SBL
       inline Polypeptide_chain& get_chain(char c);
 
       inline const Polypeptide_chain& get_chain(char c)const;
+
+      inline std::string& get_name(void);
+
+      inline const std::string& get_name(void)const;
 
       //! @}
       //! \name Modifiers
@@ -196,6 +202,21 @@ namespace SBL
       assert(this->m_chains.find(c) != this->m_chains.end());
       return this->m_chains.find(c)->second;
     }
+
+    template <class PolypeptideChain>
+    std::string&
+    T_Protein_representation<PolypeptideChain>::get_name()
+    {
+      return this->m_name;
+    }
+
+    template <class PolypeptideChain>
+    const std::string&
+    T_Protein_representation<PolypeptideChain>::get_name()const
+    {
+      return this->m_name;
+    }
+
     template <class PolypeptideChain>
     unsigned
     T_Protein_representation<PolypeptideChain>:: 

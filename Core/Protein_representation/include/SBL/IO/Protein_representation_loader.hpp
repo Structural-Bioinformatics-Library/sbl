@@ -176,8 +176,8 @@ namespace SBL
       typedef ESBTL::All_atom_system_builder<Molecular_system>       All_atom_system_builder;
 
       //! Selector checking wheter an atom has to be included in a ESBTL molecular system or not.
-      typedef ESBTL::PDB_line_selector_chain                                  PDB_line_selector_chain;
-
+      typedef ESBTL::PDB_line_selector_chain                          PDB_line_selector_chain;
+      
       typedef typename Molecular_covalent_structure::Particle_info    Particle_info;
 
       typedef SBL::CSB::T_Particle_info_traits<Particle_info>         Particle_info_traits;
@@ -684,7 +684,7 @@ namespace SBL
       prefix_oss << "_cs_pdb_files_"  << path.stem().string() << "_";
       return prefix_oss.str();
     }
-
+    
     template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
     std::string
     T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::
@@ -994,6 +994,8 @@ namespace SBL
 	  Conformation_traits::build(coords.size(), coords.begin(), coords.end(), this->m_conformations_ensembles.back().back());
 	  char chain_id =  this->m_systems.back()[i].get_model(Self::s_model_number).chains_begin()->chain_identifier();
 	  this->m_proteins.back().create_chain(chain_id, this->m_systems.back()[i].get_model(Self::s_model_number), this->m_structures.back().back(), this->m_conformations_ensembles.back().back());
+    boost::filesystem::path pdb_path(Self::s_pdb_file_names[pos]);
+    this->m_proteins.back().get_name() = pdb_path.stem().string();
 	}
       
       return b;

@@ -70,28 +70,28 @@ public:
 private:
 
   //! The loaded partners (which we will compare)
-  std::vector<Structure>              m_partners;
+  std::vector<Structure>                 m_partners;
 
-  //! The maps containing all the SSE for a given partner
-  std::vector<Subdomains_map>         m_partner_maps;
+  //! The maps containing all the subdomains for a given partner
+  std::vector<Subdomains_map>            m_partner_maps;
 
   //! The names of the partners (for printing results)
-  std::vector<string>                 m_partner_names;
+  std::vector<string>                    m_partner_names;
 
   //! The filenames in which the results are printed
-  std::map<string, string>            m_label_filenames;
+  std::map<string, string>               m_label_filenames;
 
   //! The lRMSD value for each label and structure
   std::map<string, std::vector<double> > m_label_lrmsd_map;
 
   //! The label classifier (described above)
-  Label_classifier*                   m_label_classifier;
+  Label_classifier*                      m_label_classifier;
 
   //! The molecular aligner (described above)
-  Molecular_aligner*                  m_aligner;
+  Molecular_aligner*                     m_aligner;
 
   //! The molecular distance computer
-  Molecular_distance                  m_distance_computer;
+  Molecular_distance                     m_distance_computer;
 
 public:
 
@@ -123,6 +123,8 @@ public:
   {
     if (m_label_classifier != NULL)
       delete m_label_classifier;
+    if (m_aligner != NULL)
+      delete m_aligner;
   };
 
   //! Compare one partner to another (only compares the same labels)
@@ -132,7 +134,6 @@ public:
 
   template <class InputIterator>
   void set_partner_names(InputIterator begin, InputIterator end);
-  
 
 private:
 
@@ -144,19 +145,19 @@ private:
   //! Copies the coordinates of a structure (given by in iterator range) in the output iterator
   template <class InputIterator, class OutputIterator>
   OutputIterator copy_coordinates(InputIterator begin, 
-				  InputIterator end, 
-				  OutputIterator out);
+                                  InputIterator end, 
+                                  OutputIterator out);
 
   //! Copies the residues of the structure (given by an iterator range) in the output iterator 
- template <class InputIterator, class OutputIterator>
- OutputIterator copy_structure(InputIterator begin, 
-			       InputIterator end, 
-			       OutputIterator out);
+  template <class InputIterator, class OutputIterator>
+  OutputIterator copy_structure(InputIterator begin, 
+                                InputIterator end, 
+                                OutputIterator out);
 
   //! Get the structure corresponding to the given label
   void get_corresponding_structure(const string& label,
-				   const Subdomains_map& structures,
-				   Structure& structure);
+                                   const Subdomains_map& structures,
+                                   Structure& structure);
 
   //! Compares the structures passed as parameters (if they are of the same size)
   double compare_structures(const Structure& struct_one, const Structure& struct_two);
@@ -176,9 +177,9 @@ private:
   void write_all_pymol_scripts();
 
   void  write_pymol_script(unsigned i);
-  
+
   void add_to_distance_map(string label, double distance);
-  
+
 };
 
 //Implementation
@@ -429,12 +430,9 @@ load_partner(InputIterator begin, InputIterator end, Structure& partner, Subdoma
       partner.push_back(*begin);
       std::pair<bool, Label> pair = (*m_label_classifier)(*begin);
       if (pair.first)
-	map.insert(std::make_pair(Label_traits::to_string(pair.second), partner.back()));
-      
+        map.insert(std::make_pair(Label_traits::to_string(pair.second), partner.back()));
       begin++;
-
     }
-
 };
 
 template <class Structure, class MolecularDistance, class PartnerLabelTraits, class MolecularAligner>

@@ -284,6 +284,11 @@ namespace SBL
 
     public:
 
+      
+      //! \fn char get_chain_id() const
+      //! \return Return the polypeptide chain ID
+      char get_chain_id()const;
+
       //! \fn FT get_x(const Atom& a) const
       //! \brief Operator for allowing access to the x coordinate of a particle
       //! in the current conformation
@@ -1730,6 +1735,14 @@ namespace SBL
     {
       return this->m_structure.get_graph()[p].atom; 
     };
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    char
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    get_chain_id()const
+    {
+      return this->m_chain_id;
+    }
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
     typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
