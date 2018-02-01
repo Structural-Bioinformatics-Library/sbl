@@ -121,7 +121,8 @@ namespace SBL
     //List of classes
     template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
     class T_Protein_representation_loader;
-
+    class My_PDB_line_selector_chain;
+    
     /**
        \sbl_add_package_main_class{Molecular_covalent_structure, T_Protein_representation_loader,
        Loader for covalent structures from PDB files using ESBTL,
@@ -176,7 +177,8 @@ namespace SBL
       typedef ESBTL::All_atom_system_builder<Molecular_system>       All_atom_system_builder;
 
       //! Selector checking wheter an atom has to be included in a ESBTL molecular system or not.
-      typedef ESBTL::PDB_line_selector_chain                                  PDB_line_selector_chain;
+      typedef My_PDB_line_selector_chain                                  PDB_line_selector_chain;
+      //typedef ESBTL::PDB_line_selector_chain                                  PDB_line_selector_chain;
 
       typedef typename Molecular_covalent_structure::Particle_info    Particle_info;
 
@@ -379,8 +381,34 @@ namespace SBL
       //! @}
 
     };//end class T_Protein_representation_loader
-
+    
     //Implementation
+    
+    class My_PDB_line_selector_chain : public ESBTL::PDB_line_selector_chain
+    {
+      typedef ESBTL::PDB_line_selector_chain Base;
+      bool _keep_hetatms;
+    public:
+      template<class Str_iterator>
+      My_PDB_line_selector_chain
+      (const Str_iterator& begin,const Str_iterator& end,
+       bool keep_water=true,bool keep_remaining_chains=false,
+       double Water_Bfactorlim=200,bool keep_hydrogen=false, bool keep_hetatms = false):
+	Base(begin, end, keep_water, keep_remaining_chains, Water_Bfactorlim, keep_hydrogen), _keep_hetatms(keep_hetatms)
+      {
+      }
+  
+        template <class Line_format,class Occupancy_handler>
+      int keep(const Line_format& line_format,const std::string& line,Occupancy_handler& occupancy){
+	int status = Base::keep(line_format, line, occupancy);
+	if (line_format.record_type()==ESBTL::PDB::HETATM && !_keep_hetatms)
+	  //Discard
+	    return -1;
+	else
+	  return status;
+      }
+    };
+
 
     template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
     std::vector<std::string> T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::s_pdb_file_names;
@@ -887,7 +915,7 @@ namespace SBL
 	  std::ostringstream oss; oss << chain_ids[i];
 	  vec_chain_ids.push_back(oss.str());
 	}
-      PDB_line_selector_chain selector(vec_chain_ids.begin(), vec_chain_ids.end(), Self::s_is_loaded_water, false, 200., true);
+      PDB_line_selector_chain selector(vec_chain_ids.begin(), vec_chain_ids.end(), Self::s_is_loaded_water, false, 200., true, Self::s_is_loaded_hetatoms);
       All_atom_system_builder system_builder(m_systems.back(), selector.max_nb_systems());
       ESBTL::Line_reader_with_info<PDBLineFormat, PDB_line_selector_chain, All_atom_system_builder> reader(selector,system_builder);
       switch((Occ_pol)Self::s_occupancy_mode)
