@@ -1,0 +1,1 @@
+./sbl-local-comparison-lrmsd.exe --pdb-file data/pdb_files/EFF1.pdb --domain-labels data/spec_files/EFF1.spec --pdb-file data/pdb_files/SFV-1RER.pdb --domain-labels data/spec_files/SFV.spec --pdb-file data/pdb_files/TBEV.pdb --domain-labels data/spec_files/TBEV.spec --occupancy-policy 3 --allow-incomplete-chains -v --chains ABC
