@@ -1,0 +1,44 @@
+/**
+\sbl_new_Conformational_package{Local_structural_comparison, F. Cazals and R. Tetley, Here you should put an abstract of your package}
+*/
+
+/**
+\sbl_start_package_user_manual{Local_structural_comparison}
+
+\sbl_add_logo_legend{Local_structural_comparison}
+
+\sbl_add_authors{F. Cazals and R. Tetley}
+
+\tableofcontents
+
+Here, you should provide the User Manual of your package. yes.
+
+\section sec-Local_structural_comparison-goals  Goals: bla bla
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\section sec-Local_structural_comparison-using  Using Local_structural_comparison
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-Local_structural_comparison-using-prereqs Pre-requisites
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\subsection sec-Local_structural_comparison-using-input Input: Specifications and File Types
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\subsection sec-Local_structural_comparison-using-output Output: Specifications and File Types
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\section sec-Local_structural_comparison-plugins  Visualization, Plugins, GUIs
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\section sec-Local_structural_comparison-algos   Algorithms and Methods
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\section sec-Local_structural_comparison-code  Programmer's Workflow
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\section sec-Local_structural_comparison-depend  External dependencies
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\sbl_end_package_user_manual{Local_structural_comparison}
+*/
