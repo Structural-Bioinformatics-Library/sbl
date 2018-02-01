@@ -55,7 +55,8 @@ decomposition of each PC into \eql{L} labels denoted \eql{l_1,\dots,l_L},
 following the decomposition scheme introduced in pacakge
 \sbl_ref_package{MolecularSystemLabelsTraits}  .
 
-The j-th region of protein \eql{A_i} is denoted \eql{A_i[j]}.
+The k-th region of protein \eql{A_i}, i.e. the region corresponding to
+the k-th label is denoted \eql{A_i[k]}.
 
 
 Note that the labels can actually address any type of region in a polypeptide chain, 
@@ -112,35 +113,60 @@ is denoted \eql{s_k}.
 
 We assume that a decomposition is available for each chain, via labels.
 
-\subsection sec-Local_structural_comparison-using-one-chain The case with a single polypeptide chain
+
+
+
+\subsection sec-Local_structural_comparison-using-two-chains Comparing two polypeptide chains
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+For a pair of PC, we report \eql{L+1} numbers:
 
-\li Report the triangular matrix of pairwise distances
-\eql{\lrmsd{A_i[k]}{A_j[k]}}. If there are \eql{L} labels: these
-matrices are dumped into \eql{L} files.
+\li The individual lRMSD associated to the comparison of regions, that is \eql{\lrmsds{A_i[k]}{A_j[k]}}
 
-\li For each pair of PC, we  also aggregate the individual \lrmsd into the following
-<em> flexible</em> lRMSD: 
+\li We also aggregate the individual \lrmsd into the following
+<em> weighted</em> lRMSD: 
 
 \anchor eq-flex-lrmsd
 \f$
-\lrmsdflex{A_i}{A_j} = 
+\lrmsdw{A_i}{A_j} = 
 \sqrt{
 \sum_{j=k,\dots,L}  \frac{s_k}{\sum_k s_k} \lrmsds{A_i[k]}{A_j[k]}
 }.
 \f$
 
-\subsection sec-Local_structural_comparison-using-several-chains The case of a homo-multimer
+\subsection sec-Local_structural_comparison-using-n-chains Comparing n polypeptide chains
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-When comparing whole quaternary structures, the overall coherence matters.
 
-Thus, we focus on the flexible \lrmsd of Eq. (\ref{eq:flex-lrmsd}).
-In ideal situation, the lowest value obtained identifies the best matching.
+For n  PC, we report \eql{\binom{n}{2}(L+1)} numbers:
 
-A more refined comparison between on comparison on a per-chain basis can then
-be carried out.
+\li For each of the \eql{L} labels, we output a file containing the
+triangular matrix of pairwise distances \eql{\lrmsd{A_i[k]}{A_j[k]}}.
+
+\li For the \eql{\binom{n}{2}} paris, we report the triangular matrix of values
+from Eq. \ref eq-flex-lrmsd.
+
+\subsection sec-Local_structural_comparison-using-two-proteins The case of two proteins
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Consider two quaternary structures, with a mapping between subunits.
+We  report  \eql{N+1} numbers:
+
+\li The individual weightd lRMSD between pairs of subunits -- N pairs.
+
+\li The following overall score:
+\anchor eq-flex-lrmsd-proteins
+\f$
+\lrmsdw{P_i}{P_j} = 
+\sqrt{
+\sum_{j=k,\dots,N}  \frac{s_k}{\sum_k s_k} \lrmsdws{P_i[k]}{P_j[k]}
+}.
+\f$
+
+\subsection sec-Local_structural_comparison-using-n-proteins The case of n proteins
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+As previsouly, we report  \eql{\binom{n}{2}(N+1)} numbers.
 
 \section sec-Local_structural_comparison-impl Implementation
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}

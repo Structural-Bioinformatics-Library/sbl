@@ -43,23 +43,17 @@
 {\text{lRMSD}^2\xspace}
 {\text{lRMSD}^2(#1,#2)\xspace}
 }
-\NewDocumentCommand\lRMSDS{gg}{%
+% flexible/weightdd  least RMSD, and squared version
+\NewDocumentCommand\lrmsdw{gg}{%
 \IfNoValueTF{#2}
-{\text{lRMSD}^2\xspace}
-{\text{lRMSD}^2(#1,#2)\xspace}
+{\text{lRMSD}_{\text{w}}\xspace}
+{\text{lRMSD}_{\text{w}}(#1,#2)\xspace}
 }
-% flexielbe least RMSD
-\NewDocumentCommand\lrmsdflex{gg}{%
+\NewDocumentCommand\lrmsdws{gg}{%
 \IfNoValueTF{#2}
-{\text{lRMSD}_{\text{f}}\xspace}
-{\text{lRMSD}_{\text{f}}(#1,#2)\xspace}
+{\text{lRMSD}^2_{\text{w}}\xspace}
+{\text{lRMSD}^2_{\text{w}}(#1,#2)\xspace}
 }
-\NewDocumentCommand\lRMSDFLEX{gg}{%
-\IfNoValueTF{#2}
-{\text{lRMSD}_{\text{f}}\xspace}
-{\text{lRMSD}_{\text{f}}(#1,#2)\xspace}
-}
-
 
 
 %% Rigid blocks with romain
