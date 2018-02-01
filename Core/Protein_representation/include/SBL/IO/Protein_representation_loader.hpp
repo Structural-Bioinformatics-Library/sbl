@@ -177,11 +177,9 @@ namespace SBL
       typedef ESBTL::All_atom_system_builder<Molecular_system>       All_atom_system_builder;
 
       //! Selector checking wheter an atom has to be included in a ESBTL molecular system or not.
-
       typedef My_PDB_line_selector_chain                                  PDB_line_selector_chain;
       //typedef ESBTL::PDB_line_selector_chain                                  PDB_line_selector_chain;
 
->>>>>>> 84b27b77233e692066b368a423ac9e9038a1708e
       typedef typename Molecular_covalent_structure::Particle_info    Particle_info;
 
       typedef SBL::CSB::T_Particle_info_traits<Particle_info>         Particle_info_traits;
