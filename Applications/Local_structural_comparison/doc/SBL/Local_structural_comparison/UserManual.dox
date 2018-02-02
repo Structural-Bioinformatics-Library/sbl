@@ -29,13 +29,13 @@ The difficulties in doing so are to:
 \li identify the scale at which structural conservation holds, that is,
 the regions studied.
 
-\li compare PC which are not exactly identical: this requires performing 
+\li compare chains which are not exactly identical: this requires performing 
 a structural alignment between them prior to the comparison. 
 
 Example: comparing the monomers of class II fusion proteins in
 different species, e.g. dengue and zika.
 
-\li Compare PC involved in proteins with quaternary structure.
+\li Compare chains involved in proteins with quaternary structure.
 This requires finding the right matching between chains, if any. This issues
 requires exploiting the symmetry of the quaternary structure.
 
@@ -48,10 +48,10 @@ The AcrB protein is a trimer with C3 symmetry.
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 <b> Chains and labels. </b>
-We consider  a collection of PC denoted \eql{A_1, \dots, A_n}.
+We consider  a collection of chains denoted \eql{A_1, \dots, A_n}.
 
 We identify regions of interest using labels.  That is, we consider a
-decomposition of each PC into \eql{L} labels denoted \eql{l_1,\dots,l_L},
+decomposition of each chain into \eql{L} labels denoted \eql{l_1,\dots,l_L},
 following the decomposition scheme introduced in pacakge
 \sbl_ref_package{MolecularSystemLabelsTraits}  .
 
@@ -74,7 +74,7 @@ structure elements (i.e. beta strands).
 In the SBL, alignments are defined in the package    \sbl_ref_package{Alignment_engines}.
 For the purpose of this package, we consider structural alignments in two settings:
 
-\li For two PC  with identical  sequence, the alignment is trivial.
+\li For two chains  with identical  sequence, the alignment is trivial.
 
 \li If this is not the case, a structural alignment is computed with
 \sbl_refPpackage{Apurva} .
@@ -106,28 +106,30 @@ axial symmetry. There are \eql{k} possible matchings.</li>
 
 Notations:
 
-\li We consider  a collection of PC denoted \eql{A_1, \dots, A_n}.
+\li We consider  a collection of chains denoted \eql{A_1, \dots, A_n}.
 
-\li It is assumed that each PC is decomposed via \eql{L} labels.
+\li It is assumed that each chain is decomposed via \eql{L} labels.
 The size of the alignment between \eql{A_i[k]} and \eql{A_j[k]}, i.e. the number of a.a. aligned,
 is denoted \eql{s_k}.
-
-\li We also consider a set of \eql{n} proteins, each involving \eql{N}
-PC defining the common quaternary structure. The k-th PC of protein \eql{P_i} is denoted 
-\eql{P_i[k]}.
 
 
 \subsection sec-Local_structural_comparison-using-two-chains Comparing two polypeptide chains
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-For a pair of PC, we report \eql{L+1} numbers:
+The case of two chains is described, even though it is covered by the more general case of 
+\eql{n} chains, see below.
+
+<b>Input.</b> We are given two chains and their decompositions with labels.
+
+<b>Output.</b>
+For a pair of chains, we report \eql{L+1} numbers:
 
 \li The individual lRMSD associated to the comparison of regions, that is \eql{\lrmsds{A_i[k]}{A_j[k]}}
 
-\li We also aggregate the individual \lrmsd into the following
-<em> weighted</em> lRMSD: 
+\li We also aggregate the individual \eql{\lrmsd} into the following
+<em> weighted</em> lRMSD -- see above for the definition of the \eql{s_k}: 
 
-\anchor eq-flex-lrmsd
+\anchor eq-weighted-lrmsd
 \f$
 \lrmsdw{A_i}{A_j} = 
 \sqrt{
@@ -138,26 +140,54 @@ For a pair of PC, we report \eql{L+1} numbers:
 \subsection sec-Local_structural_comparison-using-n-chains Comparing n polypeptide chains
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+<b>Input.</b> We are given \eql{n} chains and their decompositions with labels.
 
-For n  PC, we report \eql{\binom{n}{2}(L+1)} numbers stored in \eql{(L+1} files
+<b>Output.</b>
+For \eql{n} chains, we report \eql{\binom{n}{2}(L+1)} numbers stored in \eql{(L+1)} files
 each containing a triangular distance matrix:
 
 \li For each of the \eql{L} labels, we output a file containing the
 triangular matrix of pairwise distances \eql{\lrmsd{A_i[k]}{A_j[k]}}.
 
-\li For the \eql{\binom{n}{2}} paris, we report the triangular matrix of values
-from Eq. \ref eq-flex-lrmsd.
+\li For the \eql{\binom{n}{2}} pairs, we report the triangular matrix of 
+weighted lRMSD from  Eq. \ref eq-weighted-lrmsd.
 
 \subsection sec-Local_structural_comparison-using-two-proteins The case of two proteins
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-Consider two quaternary structures, with a mapping between subunits.
-We  report  \eql{N+1} numbers:
+<b>Input.</b> Consider two proteins \eql{P_i} and \eql{P_j} involving \eql{m_i} and \eql{m_j} chains.
 
-\li The individual weightd lRMSD between pairs of subunits -- N pairs.
+<b>Output.</b> We report a file containing the \eql{m_i\times m_j} individual weighted
+lRMSD corresponding to all comparisons between pairs of chains.
 
-\li The following overall score:
-\anchor eq-flex-lrmsd-proteins
+
+
+\subsection sec-Local_structural_comparison-using-n-proteins The case of n proteins
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<b>Input.</b> Consider now  a set of \eql{n} proteins, each involving \eql{m}
+chains defining the common quaternary structure. The k-th chain of protein \eql{P_i} is denoted 
+\eql{P_i[k]}. We are also given a matrix defined as follows:
+
+\li one line provides an ordered list of protein chains. Phrased differently,
+two lines define a matching between the chains of these two proteins.
+
+\li one column corresponds the chains of the \eql{n} proteins to be compared.
+
+<b>Output.</b> We report \eql{\binom{n}{2}(m+1)} numbers,
+ corresponding to \eql{m+1} distance matrices, stored in \eql{m+1}
+ files:
+
+\li For each column of the alignment, we report in a file the
+\eql{\binom{n}{2}} numbers corresponding to pairwise comparisons
+between the chains identified by the alignment column.
+
+\li The last file contains weighted lRMSD for all pairs of proteins.
+For a pair of proteins \eql{P_i} and \eql{P_j}, we also mix
+the weighted lRMSD obtained by comparing their chains (pairwise), as
+follows:
+
+\anchor eq-weighted-lrmsd-proteins
 \f$
 \lrmsdw{P_i}{P_j} = 
 \sqrt{
@@ -165,10 +195,7 @@ We  report  \eql{N+1} numbers:
 }.
 \f$
 
-\subsection sec-Local_structural_comparison-using-n-proteins The case of n proteins
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-As previsouly, we report  \eql{\binom{n}{2}(N+1)} numbers.
 
 \section sec-Local_structural_comparison-impl Implementation
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
