@@ -155,6 +155,8 @@ namespace SBL
 
       unsigned                    m_last_nb_samples;
 
+      bool                        m_has_been_recorded;
+
     public:
 
       inline T_Record_new_sample_module(void);
@@ -220,7 +222,7 @@ namespace SBL
     private:
 
       template <class InputIterator>
-      inline void report_samples(InputIterator begin, InputIterator end, std::ofstream& out)const;
+      inline void report_samples(InputIterator begin, InputIterator end, std::ofstream& out_minima, std::ofstream& out_energies)const;
 
       //! @}
 
@@ -242,7 +244,8 @@ namespace SBL
 	  m_extended_sample(NULL),
 	  m_nb_reports(0),
 	  m_report_at_end(false),
-	  m_last_nb_samples(0)
+	  m_last_nb_samples(0),
+	  m_has_been_recorded(false)
       {
       }
 
@@ -254,7 +257,8 @@ namespace SBL
 	m_selected_sample(other.m_selected_sample),
 	m_extended_sample(other.m_extended_sample),
 	m_nb_reports(0),
-	m_last_nb_samples(0)
+	m_last_nb_samples(0),
+	m_has_been_recorded(false)
     {
     }
 
@@ -303,7 +307,7 @@ namespace SBL
     T_Record_new_sample_module<ModuleTraits>::
     run(unsigned verbose, std::ostream& out)
     {
-      this->m_explorer->insert(*this->m_parameters, this->m_extended_sample);
+      this->m_has_been_recorded = this->m_explorer->insert(*this->m_parameters, this->m_extended_sample);
     }
 
     template <class ModuleTraits>
@@ -362,7 +366,8 @@ namespace SBL
 	  if(!minima.empty())
 	    {                                        
 	      std::ofstream out_minima((prefix + "_minima.txt").c_str());
-	      this->report_samples(minima.begin(), minima.end(), out_minima);
+	      std::ofstream out_energies((prefix + "_minima_energies.txt").c_str());
+	      this->report_samples(minima.begin(), minima.end(), out_minima, out_energies);
 	      out_minima.close();
 	    }
 
@@ -371,7 +376,8 @@ namespace SBL
 	  if(!samples.empty())                                  
 	    {
 	      std::ofstream out_samples((prefix + "_samples.txt").c_str());
-	      this->report_samples(samples.begin(), samples.end(), out_samples);
+	      std::ofstream out_energies((prefix + "_samples_energies.txt").c_str());
+	      this->report_samples(samples.begin(), samples.end(), out_samples, out_energies);
 	      out_samples.close();
   }
 #ifdef IS_SAMPLE_MOLECULE
@@ -410,29 +416,46 @@ namespace SBL
 	}
       else
 	{
-          if(this->m_explorer->get_number_of_samples() == 2)
+          if(this->m_explorer->get_number_of_samples() == 2 && this->m_has_been_recorded)
             {
               std::ofstream out_minima((prefix + "_minima.txt").c_str());
+              std::ofstream out_menergies((prefix + "_minima_energies.txt").c_str());
               if(this->m_explorer->get_last_minimum() != NULL)
-                out_minima << *this->m_explorer->get_last_minimum() << std::endl;
-              out_minima.close();       
+		{
+		  out_minima << *this->m_explorer->get_last_minimum() << std::endl;
+		  out_menergies << Conformation_traits::get_height(*this->m_explorer->get_last_minimum()) << std::endl;
+		}
+              out_minima.close();
+	      out_menergies.close();
               std::ofstream out_samples((prefix + "_samples.txt").c_str());
-                out_samples << *this->m_explorer->get_sample(this->m_explorer->get_last_sample()) << std::endl;
-              out_samples.close();              
+              std::ofstream out_senergies((prefix + "_samples_energies.txt").c_str());
+	      out_samples << *this->m_explorer->get_sample(this->m_explorer->get_last_sample()) << std::endl;
+	      out_senergies << Conformation_traits::get_height(*this->m_explorer->get_sample(this->m_explorer->get_last_sample())) << std::endl;
+              out_samples.close();  
+              out_senergies.close();              
             }
-          else if(this->m_explorer->get_number_of_samples() > 2)
+          else if(this->m_explorer->get_number_of_samples() > 2 && this->m_has_been_recorded)
             {
               std::ofstream out_minima((prefix + "_minima.txt").c_str(), std::ios_base::app);
+              std::ofstream out_menergies((prefix + "_minima_energies.txt").c_str(), std::ios_base::app);
               if(this->m_explorer->get_last_minimum() != NULL)
-                out_minima << *this->m_explorer->get_last_minimum() << std::endl;
-              out_minima.close();       
+		{
+		  out_minima << *this->m_explorer->get_last_minimum() << std::endl;
+		  out_menergies << Conformation_traits::get_height(*this->m_explorer->get_last_minimum()) << std::endl;
+		  std::cout << "adding energy" << std::endl;
+		}
+              out_minima.close();
+	      out_menergies.close();
               std::ofstream out_samples((prefix + "_samples.txt").c_str(), std::ios_base::app);
-              out_samples << *this->m_explorer->get_sample(this->m_explorer->get_last_sample()) << std::endl;
-              out_samples.close();                                           
+	      std::ofstream out_senergies((prefix + "_samples_energies.txt").c_str(), std::ios_base::app);	      
+              out_samples << *this->m_explorer->get_sample(this->m_explorer->get_last_sample()) << std::endl;     
+              out_senergies << Conformation_traits::get_height(*this->m_explorer->get_sample(this->m_explorer->get_last_sample())) << std::endl;
+              out_samples.close();
+	      out_senergies.close();
             }
 
 #ifdef IS_SAMPLE_MOLECULE
-              if(Self::s_molecular_viewer_name.compare("vmd") == 0)
+              if(Self::s_molecular_viewer_name.compare("vmd") == 0 && this->m_has_been_recorded)
                 {
     EL_sample_type* r = this->m_explorer->get_sample(0);
     EL_sample_type a;
@@ -497,10 +520,13 @@ namespace SBL
     template <class InputIterator>        
     void
     T_Record_new_sample_module<ModuleTraits>::    
-    report_samples(InputIterator begin, InputIterator end, std::ofstream& out)const
+    report_samples(InputIterator begin, InputIterator end, std::ofstream& out_minima, std::ofstream& out_energies)const
     {
       for(InputIterator it = begin; it != end; it++)
-	out << **it << std::endl;
+	{
+	  out_minima << **it << std::endl;
+	  out_energies << Conformation_traits::get_height(**it) << std::endl;
+	}
     }
   
   }//end namespace Modules

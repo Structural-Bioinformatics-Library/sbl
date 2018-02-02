@@ -1021,7 +1021,7 @@ namespace SBL
 	  this->m_conformations_ensembles.back().push_back(Conformation_type());
 	  Conformation_traits::build(coords.size(), coords.begin(), coords.end(), this->m_conformations_ensembles.back().back());
 	  char chain_id =  this->m_systems.back()[i].get_model(Self::s_model_number).chains_begin()->chain_identifier();
-	  this->m_proteins.back().create_chain(chain_id, this->m_systems.back()[i].get_model(Self::s_model_number), this->m_structures.back().back(), this->m_conformations_ensembles.back().back());
+	  this->m_proteins.back().create_chain(chain_id, this->m_systems.back()[i].get_model(Self::s_model_number), this->m_structures.back()[i], this->m_conformations_ensembles.back().back());
     boost::filesystem::path pdb_path(Self::s_pdb_file_names[pos]);
     this->m_proteins.back().get_name() = pdb_path.stem().string();
 	}

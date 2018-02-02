@@ -113,9 +113,9 @@ private:
 public:
 
   template <class ExplorationParameters>
-  inline void insert(ExplorationParameters& parameters, typename Base::EL_sample_type* s)
+  inline bool insert(ExplorationParameters& parameters, typename Base::EL_sample_type* s)
   {
-    Base::insert(parameters, s);
+    bool b = Base::insert(parameters, s);
     
     //Quench the inserted sample and record the minimum if successfuly
     //quenched and not already existing.
@@ -125,7 +125,7 @@ public:
     if(q == NULL)
       {
 	this->m_last_minimum = NULL;
-	return;
+	return b;
       }
     
     std::pair<typename EL_sample_type_set::const_iterator, typename EL_sample_type_set::const_iterator>
@@ -136,12 +136,13 @@ public:
 	{
 	  delete q;
 	  this->m_last_minimum = NULL;
-	  return;
+	  return b;
 	}
       
     //Otherwise, q is definitively not found in the minima, we insert it.
     this->m_minima.insert(q);
     this->m_last_minimum = q;
+    return b;
   }
   
   inline typename Base::EL_sample_type* get_last_minimum(void)

@@ -101,6 +101,9 @@ if(SBL_INSTALL)
   #                            Installing Applications             #
   #--------------------------------------------------------------------#
 
+  find_package(PythonInterp)
+  set(PYTHON_INCLUDE_PREFIX lib/python${PYTHON_VERSION_MAJOR}.${PYTHON_VERSION_MINOR})
+    
   # install Applications
   foreach(dir ${SBL_APPLICATIONS_CONFIGURED_PACKAGES})
     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/src) 
@@ -118,17 +121,19 @@ if(SBL_INSTALL)
     #  if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/plugins) 
     #    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/plugins DESTINATION applications/${dir})
     #  endif()
+  #install in python3.4
     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/python) 
-      install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/python DESTINATION lib)
+      install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/python/SBL DESTINATION ${PYTHON_INCLUDE_PREFIX})
     endif()
-    if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/python) 
-      install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/python DESTINATION lib)
-    endif()
+  endforeach()
+  #install in python3.4
+  if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/python) 
+    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/python/SBL DESTINATION ${PYTHON_INCLUDE_PREFIX})
+  endif()
 
-    file(GLOB SBL_PYTHON_SCRIPTS RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/scripts" "${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/scripts/*py")
-    foreach(f ${SBL_PYTHON_SCRIPTS})
-      install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/scripts/${f} DESTINATION bin)
-    endforeach()
+  file(GLOB SBL_PYTHON_SCRIPTS RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/scripts" "${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/scripts/*py")
+  foreach(f ${SBL_PYTHON_SCRIPTS})
+    install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/scripts/${f} DESTINATION bin)
   endforeach()
 
   #--------------------------------------------------------------------#
@@ -206,16 +211,31 @@ if(SBL_DOWNLOAD_PROGRAMS_LINUX OR SBL_DOWNLOAD_PROGRAMS_MACOS)
 endif()
 
 #-----------------------------------------------------------------------#
-#                            Generation of tar.gz and zip for the moment#
+#                            Generation of tar.gz, zip, rpm for the moment#
 #-----------------------------------------------------------------------#
 
 include(InstallRequiredSystemLibraries)
-set(CPACK_GENERATOR "TGZ" "ZIP")
 if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/VERSION) 
    file (STRINGS ${CMAKE_CURRENT_SOURCE_DIR}/VERSION CPACK_PACKAGE_VERSION)
 else()
    set(CPACK_PACKAGE_VERSION "1.0.0")
 endif()
+set(CPACK_PACKAGE_NAME "sbl")
+set(CPACK_PACKAGE_VENDOR "Inria")
+set(CPACK_PACKAGE_URL "https://sbl.inria.fr")
+set(CPACK_PACKAGE_DESCRIPTION "The Structurual Bioinformatics Library by Inria")
+set(CPACK_PACKAGE_SUMMARY "C++ header-only API for structural bioinformatics.")
+set(CPACK_DEBIAN_PACKAGE_DEPENDS "libboost-dev, libcgal-dev, libgmp-dev, libmpfr-dev, libeigen3-dev, seqan-dev, librapidxml-dev, gromacs-dev, lp-solve, coinor-libipopt-dev, libflann-dev")
+set(CPACK_RPM_PACKAGE_REQUIRES "boost-devel, CGAL-devel, gmp-devel, mpfr-devel, eigen3-devel, seqan-devel, rapidxml-devel, gromacs-devel, lpsolve, coin-or-Ipopt-devel, flann-devel")
+set(CPACK_PACKAGE_GROUP "Development/Tools/Other")
+set(CPACK_PACKAGE_CONTACT "sbl-contact@inria.fr")
+
+#the native software paxr for archiving cannot handle long file
+#name. We change it to gnutar but it is less portable
+set(CPACK_DEBIAN_ARCHIVE_TYPE "gnutar")
+
+set(CPACK_GENERATOR "RPM" "DEB" "ZIP" "TGZ")
+
 include(CPack) 
 
 #-------------------------------------------------------#
