@@ -169,7 +169,9 @@ lRMSD corresponding to all comparisons between pairs of chains.
 chains defining the common quaternary structure. The k-th chain of protein \eql{P_i} is denoted 
 \eql{P_i[k]}. We are also given a matrix defined as follows:
 
-\li one line provides an ordered list of protein chains
+\li one line provides an ordered list of protein chains. Phrased differently,
+two lines define a matching between the chains of these two proteins.
+
 \li one column corresponds the chains of the \eql{n} proteins to be compared.
 
 <b>Output.</b> We report \eql{\binom{n}{2}(m+1)} numbers,
