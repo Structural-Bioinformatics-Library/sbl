@@ -106,11 +106,11 @@ namespace SBL
       //! The maps containing all the subdomains for a given partner
       std::vector<Chain_map>                   m_protein_maps;
 
-      //! The lRMSD value for each label and structure
-      std::map<string, std::vector<double> >   m_label_lrmsd_map;
-
       //! The weighted lRMSD value for each pair of chains and structures
       std::vector<double>                      m_chain_scores;
+
+      //! The lRMSD value for each pair of chains, structures and for each label
+      std::vector<double>                      m_label_scores;
 
       //! A map to get the score from a unique identifier associated to each comparison (build dynamically)
       std::map<string, unsigned>               m_score_index_map;
@@ -127,7 +127,9 @@ namespace SBL
       //! The molecular distance computer
       Molecular_distance                       m_distance_computer;
 
-      static unsigned                          s_num_scores;
+      static unsigned                          s_num_chain_scores;
+
+      static unsigned                          s_num_label_scores;
 
 public:
 
@@ -235,7 +237,11 @@ public:
 
     template <class ModuleTraits>
     unsigned
-    T_Subdomain_comparator_module<ModuleTraits>::s_num_scores = 0;
+    T_Subdomain_comparator_module<ModuleTraits>::s_num_chain_scores = 0;
+
+    template <class ModuleTraits>
+    unsigned
+    T_Subdomain_comparator_module<ModuleTraits>::s_num_label_scores = 0;
 
     template <class ModuleTraits>
     T_Subdomain_comparator_module<ModuleTraits>:: 
@@ -391,8 +397,7 @@ public:
       //we get the maps containing the subdomain maps for each chain for protein i and j
       const Chain_map& first_chains = this->m_protein_maps[i];
       const Chain_map& second_chains = this->m_protein_maps[j];
-      std::set<string> processed_labels;
-
+      
       //We compare all chains of protein i to all chains of protein j
       for(typename Chain_map::const_iterator c_it_one = first_chains.begin();
           c_it_one != first_chains.end();
@@ -416,14 +421,20 @@ public:
                   if(results.first == 0)
                     continue;
 
+                  //record the label score
+                  std::string label_signature = this->get_label_comparison_signature(it->first, i, j, c_it_one->first, c_it_two_first);
+                  this->m_label_scores.push_back(results.second);
+                  this->m_score_index_map[label_signature] = this->s_num_label_scores++;
+
                   //update the overall weighted lRMSD
                   chain_pair_lrmsd += (results.first * results.second * results.second);
                   total_aligned += results.first;
                 }
+              //record the weighted lrmsd for the current chain comparison
               double weighted_lrmsd = std::sqrt(chain_pair_lrmsd / total_aligned);
               std::string signature = this->get_chain_comparison_signature(i, j, c_it_one->first, c_it_two->first);
               this->m_chain_scores.push_back(weighted_lrmsd);
-              this->m_score_index_map[signature] = this->s_num_scores++;
+              this->m_score_index_map[signature] = this->s_num_chain_scores++;
             }
         }
     };
@@ -447,8 +458,8 @@ public:
       //otherwise, assume they are in the correct order and mapped
       this->copy_coordinates(struct_one.begin(), struct_one.end(), std::back_inserter(coord_one));
       this->copy_coordinates(struct_two.begin(), struct_two.end(), std::back_inserter(coord_two));
-      conformations.push_back(coord_one);//Conformation(coord_one.size(), coord_one.begin(), coord_one.end()));
-      conformations.push_back(coord_two);//Conformation(coord_two.size(), coord_two.begin(), coord_two.end()));
+      conformations.push_back(coord_one);
+      conformations.push_back(coord_two);
 
       double distance = m_distance_computer(conformations[0], conformations[1]);
       return std::make_pair(struct_one.size(), distance);
@@ -484,8 +495,8 @@ public:
           coord_two.push_back(struct_two[alignment[i].second].z());
         }
 
-      conformations.push_back(coord_one);//Conformation(coord_one.size(), coord_one.begin(), coord_one.end()));
-      conformations.push_back(coord_two);//Conformation(coord_two.size(), coord_two.begin(), coord_two.end()));
+      conformations.push_back(coord_one);
+      conformations.push_back(coord_two);
 
       //compute the distance and return the number of aligned residues as well as the distance
       double distance = m_distance_computer(conformations[0], conformations[1]);
@@ -512,14 +523,25 @@ public:
     template <class ModuleTraits>
     std::string
     T_Subdomain_comparator_module<ModuleTraits>::
+    get_label_comparison_signature(std::string label, unsigned i, unsigned j, char chain_1, char chain_2)
+    {
+      std::stringstream ss;
+      std::string protein_1 = this->m_proteins[i]->get_name();
+      std::string protein_2 = this->m_proteins[j]->get_name();
+      ss << label << protein_1 << protein_2 << chain_1 << chain_2;
+      return ss.str();
+    };
+
+    template <class ModuleTraits>
+    std::string
+    T_Subdomain_comparator_module<ModuleTraits>::
     get_chain_comparison_signature(unsigned i, unsigned j, char chain_1, char chain_2)
     {
       std::stringstream ss;
       std::string protein_1 = this->m_proteins[i]->get_name();
       std::string protein_2 = this->m_proteins[j]->get_name();
       ss << protein_1 << protein_2 << chain_1 << chain_2;
-      return ss.str
-        ();
+      return ss.str();
     };
 
 

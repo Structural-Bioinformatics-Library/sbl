@@ -974,7 +974,7 @@ namespace SBL
 
       for(typename Workflow_graph_traits::vertex_iterator 
 	    it = boost::vertices(this->m_graph).first; it != boost::vertices(this->m_graph).second; it++)
-	this->m_graph[*it].clear();
+        this->m_graph[*it].clear();
 
       for(typename Workflow_graph_traits::edge_iterator 
 	    it = boost::edges(this->m_graph).first; it != boost::edges(this->m_graph).second; it++)

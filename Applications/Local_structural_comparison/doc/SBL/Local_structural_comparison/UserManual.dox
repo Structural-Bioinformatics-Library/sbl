@@ -139,7 +139,8 @@ For a pair of PC, we report \eql{L+1} numbers:
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
-For n  PC, we report \eql{\binom{n}{2}(L+1)} numbers:
+For n  PC, we report \eql{\binom{n}{2}(L+1)} numbers stored in \eql{(L+1} files
+each containing a triangular distance matrix:
 
 \li For each of the \eql{L} labels, we output a file containing the
 triangular matrix of pairwise distances \eql{\lrmsd{A_i[k]}{A_j[k]}}.
