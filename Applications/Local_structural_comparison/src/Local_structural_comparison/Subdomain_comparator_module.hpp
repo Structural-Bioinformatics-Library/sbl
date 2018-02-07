@@ -99,7 +99,7 @@ namespace SBL
       typedef std::map<char, Subdomains_map>                                             Chain_map;
 
       //! An enum to keep track of which run type the module is on
-      enum Run_type {TWOPONEC, TWOPNC, NPONEC, NPNC};
+      enum Run_type {ONEPNC, TWOPONEC, TWOPNC, NPONEC, NPNC};
 
     private:
 
@@ -215,6 +215,9 @@ public:
 
     private:
 
+      //! Compare all chains from a unique protein
+      inline void compare_chains_from_one_protein(void);
+
       //! Compare one partner to another (only compares the same labels)
       inline void one_to_one_comparison(unsigned i, unsigned j);
 
@@ -272,6 +275,8 @@ public:
       inline void report_weighted_lrmsd(std::ofstream& out)const;
 
       inline void report_label_matrices(const std::string& prefix)const;
+
+      inline void report_weighted_lrmsd_for_n_chains(std::ofstream& out)const;
 
       inline void report_weighted_lrmsd_for_n_proteins(std::ofstream& out)const;
 
@@ -391,12 +396,21 @@ public:
           else
             this->m_run_type = Run_type::NPONEC;
         }
-      else
+      else if(this->m_proteins.size() == 2)
         {
           if(more_than_one_chain)
             this->m_run_type = Run_type::TWOPNC;
           else
             this->m_run_type = Run_type::TWOPONEC;
+        }
+      else
+        {
+          if(!more_than_one_chain)
+            {
+              std::cout << "Nothing to compare... (Only one chain was loaded...)" << std::endl;
+              std::exit(0);
+            }
+          this->m_run_type == Run_type::ONEPNC;
         }
     };
 
@@ -405,7 +419,9 @@ public:
     T_Subdomain_comparator_module<ModuleTraits>:: 
     run(unsigned verbose, std::ostream& out)
     {
-      if(this->m_run_type == Run_type::NPNC)
+      if(this->m_run_type == Run_type::ONEPNC)
+        this->compare_chains_from_one_protein();
+      else if(this->m_run_type == Run_type::NPNC)
         {
           for(std::size_t i = 0; i < this->m_proteins.size(); i++)
             for(std::size_t j = i + 1; j < this->m_proteins.size(); j++)
@@ -518,7 +534,14 @@ public:
     T_Subdomain_comparator_module<ModuleTraits>:: 
     report(const std::string& prefix)
     {
-      if(this->m_run_type == Run_type::TWOPONEC)
+      if(this->m_run_type == Run_type::ONEPNC)
+        {
+          std::cout << "Compared " << this->m_proteins[0]->get_number_of_chains() << " chains in one protein..." << std::endl;
+          std::ofstream out((prefix + "_weighted_lrmsd.txt").c_str());
+          this->report_weighted_lrmsd_for_n_chains(out);
+          out.close();
+        }
+      else if(this->m_run_type == Run_type::TWOPONEC)
         {
           std::cout << "Compared two chains returned weighted lRMSD: "
                     << this->m_chain_scores[0] << std::endl;
@@ -549,6 +572,38 @@ public:
           assert(!this->m_chain_mapping.empty());
           std::cout << "Compared " << this->m_proteins.size() << " proteins with " << (this->m_chain_mapping.begin()->second).size() << " chains..." << std::endl;
           this->report_weighted_lrmsd_for_all_chains(prefix);
+        }
+    };
+
+
+    template <class ModuleTraits>
+    void
+    T_Subdomain_comparator_module<ModuleTraits>:: 
+    report_weighted_lrmsd_for_n_chains(std::ofstream& out)const
+    {
+
+      const Chain_map& chains = this->m_protein_maps[0];
+
+      //print first line
+      for(typename Chain_map::const_iterator c_it_one = chains.begin();
+          c_it_one != chains.end();
+          c_it_one++)
+        out << "\t" << c_it_one->first;
+
+      out << std::endl;
+
+      for(typename Chain_map::const_iterator c_it_two = chains.begin();
+          c_it_two != chains.end();
+          c_it_two++)
+        {
+          out << c_it_two->first;
+          for(typename Chain_map::const_iterator c_it_one = chains.begin(); c_it_one != c_it_two; c_it_one++)
+            {
+              std::string signature = this->get_chain_comparison_signature(0, 0, c_it_one->first, c_it_two->first);
+              double score = this->m_chain_scores[this->m_score_index_map.at(signature)];
+              out << "\t" << score;
+            }
+          out << std::endl;
         }
     };
 
@@ -672,7 +727,7 @@ public:
       for(typename Chain_map::const_iterator c_it_one = (this->m_protein_maps[0]).begin();
           c_it_one != (this->m_protein_maps[0]).end();
           c_it_one++)
-        out << "\t" << c_it_one->first;
+        out << "\t" << this->m_proteins[0]->get_name() << "_" << c_it_one->first;
       out << std::endl;
 
       //write the matrix
@@ -680,7 +735,7 @@ public:
           c_it_two != (this->m_protein_maps[1]).end();
           c_it_two++)
         {
-          out << c_it_two->first;
+          out << this->m_proteins[1]->get_name() << "_" << c_it_two->first;
           for(typename Chain_map::const_iterator c_it_one = (this->m_protein_maps[0]).begin();
               c_it_one != (this->m_protein_maps[0]).end();
               c_it_one++)
@@ -711,6 +766,64 @@ public:
           std::string signature = this->get_label_comparison_signature(it->first, 0, 1, chain_one->first, chain_two->first);
           double score = this->m_label_scores[this->m_score_index_map.at(signature)];
           out << it->first << " " << std::setprecision(3) << fixed << score << std::endl;
+        }
+    };
+
+    template <class ModuleTraits>
+    void 
+    T_Subdomain_comparator_module<ModuleTraits>:: 
+    compare_chains_from_one_protein(void)
+    {
+      //we get the maps containing the subdomain maps for the protein
+      const Chain_map& chains = this->m_protein_maps[0];
+
+      //We compare all chains of the protein
+      for(typename Chain_map::const_iterator c_it_one = chains.begin();
+          c_it_one != chains.end();
+          c_it_one++)
+        {
+          typename Chain_map::const_iterator c_it_two = c_it_one;
+          c_it_two++;
+          for(; c_it_two != chains.end(); c_it_two++)
+            {
+              //for each chain we compute an overall weighted lRMSD
+              double chain_pair_lrmsd = 0;
+              unsigned total_aligned = 0;
+              for(typename Subdomains_map::const_iterator it = (c_it_one->second).begin();
+                  it != (c_it_one->second).end();
+                  it++)
+                {
+                  if((c_it_two->second).find(it->first) == (c_it_two->second).end()) continue;
+
+                  //get the number of aligned pairs and the lRMSD
+                  std::pair<unsigned, double> results = this->compare_structures(it->second, (c_it_two->second).at(it->first));
+
+                  //record the label score
+                  std::string label_signature = this->get_label_comparison_signature(it->first, 0, 0, c_it_one->first, c_it_two->first);
+
+                  //sometimes the subdomains are too small to perform a viable comparison
+                  if(results.first == 0)
+                    {
+                      //in that case we show a result of -1
+                      this->m_label_scores.push_back(-1);
+                      this->m_score_index_map[label_signature] = this->s_num_label_scores++;
+                      continue;
+                    }
+                  //record the result
+                  this->m_label_scores.push_back(results.second);
+                  this->m_score_index_map[label_signature] = this->s_num_label_scores++;
+
+
+                  //update the overall weighted lRMSD
+                  chain_pair_lrmsd += (results.first * results.second * results.second);
+                  total_aligned += results.first;
+                }
+              //record the weighted lrmsd for the current chain comparison
+              double weighted_lrmsd = std::sqrt(chain_pair_lrmsd / total_aligned);
+              std::string signature = this->get_chain_comparison_signature(0, 0, c_it_one->first, c_it_two->first);
+              this->m_chain_scores.push_back(weighted_lrmsd);
+              this->m_score_index_map[signature] = this->s_num_chain_scores++;
+            }
         }
     };
 
@@ -752,7 +865,7 @@ public:
               chain_pair_lrmsd += (results.first * results.second * results.second);
               total_aligned += results.first;
             }
-\
+
           //record the weighted lrmsd for the current chain comparison
           double weighted_lrmsd = std::sqrt(chain_pair_lrmsd / total_aligned);
           std::string signature = this->get_chain_comparison_signature(i, j, this->m_chain_mapping[protein_1][c], this->m_chain_mapping[protein_2][c]);
