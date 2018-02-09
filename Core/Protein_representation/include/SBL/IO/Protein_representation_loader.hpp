@@ -964,6 +964,11 @@ namespace SBL
 	  this->m_structures.push_back(std::vector<Molecular_covalent_structure>());
 	  for(size_t i = 0; i < this->m_systems.back().size(); i++)
 	    {	      
+	      if(!this->m_systems.back()[i].has_model(Self::s_model_number))
+		{
+		  std::cerr << "Warning : the loader was not able to load the " << (i+1) << "th chain of the " << this->m_systems.size() << "th PDB file" << std::endl;
+		  continue;
+		}
 	      std::vector<std::pair<char, int> > missing_residues;
 	      this->gather_missing_residues(this->m_systems.back()[i].get_model(Self::s_model_number), std::back_inserter(missing_residues));
 	      if(!missing_residues.empty())

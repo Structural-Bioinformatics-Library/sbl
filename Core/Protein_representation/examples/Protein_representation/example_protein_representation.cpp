@@ -45,6 +45,7 @@ int main(int argc, char *argv[])
   //Loads the covalent structure and the conformation from a PDB file.
   Protein_representation_loader loader;
   loader.add_input_pdb_file(argv[1]);
+  
   loader.set_occupancy_factor(3);
   //loader.set_loaded_chains("C"); 
   bool b = loader.load(true, std::cout);
