@@ -135,6 +135,9 @@ public:
   //! \copydoc T_Rigid_blocks_traits::File_loader  
   typedef typename Traits::File_loader                                                           File_loader;
 
+  //! A builder for the structures used in the alignment
+  typedef typename Traits::Structure_builder                                                     Structure_builder;
+
   //! Residue type 
   typedef typename Traits::Residue                                                               Residue;
 
@@ -189,14 +192,7 @@ public:
   //! A filter iterator. Filters can be turned on and off. First filters on domains. Also filters on disulfide bonds.
   typedef boost::filter_iterator<Filter_residues, Residues_iterator>                             Residue_filter_iterator; 
 
-  //XRT: KEEP THIS IN CASE
-  // //! A filter iterator to remove disulfide bonds from the comparison
-  // typedef boost::filter_iterator<Is_disulfide_bond, Residues_iterator>                           No_disulfide_bonds_iterator; 
-
-  // //! A filter iterator to keep only specified domains in the comparison
-  // typedef boost::filter_iterator<Is_in_domain, Residues_iterator>                                Is_in_domain_iterator; 
-
-
+  //! To compute the weighted lRMSD between two structures.
   typedef SBL::Modules::T_Motif_distance_computer_module<Traits>                                 Motif_distance_computer_module;
 
   //! A collection of modules to compute several pairwise structural alignments
@@ -435,11 +431,11 @@ typename T_Rigid_blocks_workflow<Traits>::File_loader*
 T_Rigid_blocks_workflow<Traits>::s_file_loader;
 
 template <class Traits>
-typename T_Rigid_blocks_workflow<Traits>::Annotations_loader*                  
+typename T_Rigid_blocks_workflow<Traits>::Annotations_loader*
 T_Rigid_blocks_workflow<Traits>::s_annotations_loader;
 
 template <class Traits>
-double                  
+double
 T_Rigid_blocks_workflow<Traits>::s_threshold = 20;
 
 template <class Traits>
@@ -530,6 +526,16 @@ public:
   };
   
   void add_residue(unsigned resid){this->m_filtered_residues.push_back(resid); };
+
+  template <class InputIterator>
+  void add_disulfide_bonds(InputIterator begin, InputIterator end)
+  {
+    while(begin != end)
+      {
+        this->m_filtered_residues.push_back(begin->cys_one.resid);
+        this->m_filtered_residues.push_back(begin->cys_two.resid);
+      }
+  }
 
   void filter_disulfides(){ this->m_filter_disulfides = true; };
 
@@ -932,6 +938,7 @@ void
 T_Rigid_blocks_workflow<Traits>::
 load_particles(Structure& pc, InputIterator begin, InputIterator end)
 {
+  Structure_builder builder;
   if(!s_disul_filter)
     {
       //Initialize the structures. Filter by domain
@@ -946,18 +953,18 @@ load_particles(Structure& pc, InputIterator begin, InputIterator end)
       //We also wish to filter disulfide bonds in this case
       predicate.filter_disulfides();
 
-      //Locate all disulfide bonds
+      //Locate all disulfide bonds and add them to the filter
       Disulfide_bonds_finder dbf;
       typename Disulfide_bonds_finder::Disulfide_bonds::const_iterator it;
       dbf.add_residues(begin, end);
       dbf.find_disulfide_bonds();
-
-      //XRT: NEED TO ADD THE DISULFIDE BOND RESIDUES IN THE PREDICATE HERE
-
+      predicate.add_disulfide_bonds(dbf.get_disulfide_bonds().begin(), dbf.get_disulfide_bonds().end());
 
       Residue_filter_iterator f_it_begin(predicate, begin, end);
       Residue_filter_iterator f_it_end(predicate, end, end);
-      pc.initialize(f_it_begin, f_it_end);          
+
+      //build the chain
+      builder(f_it_begin, f_it_end, pc);
     }
 }
 
@@ -983,7 +990,6 @@ annotate_atoms(InputIterator begin, InputIterator end)
 {
   while(begin != end)
     {
-      
       (*s_annotations_loader)(*begin);
       begin++;
     }
@@ -998,7 +1004,9 @@ initialize(void)
   //This function loads and annotates the particles and then initializes the initial PSAM module
 
   //The module in question
-  Pairwise_structural_alignment_module& alignment = (Pairwise_structural_alignment_module&) this->m_workflow.get_module(m_alignment);
+  Pairwise_structural_alignment_module& initial_alignment = (Pairwise_structural_alignment_module&) this->m_workflow.get_module(m_alignment);
+
+  Motif_distance_computer_module& final_alignment = (Motif_distance_computer_module&) this->m_workflow.get_module(m_distance_computer);
 
   //Prepare the domain annotator
   boost::filesystem::path p1(s_file_loader->get_input_file_name(0));
@@ -1032,9 +1040,11 @@ initialize(void)
                  this->s_file_loader->get_geometric_model(1).residues_begin(),
                  this->s_file_loader->get_geometric_model(1).residues_end());
 
-  //Initialize the module
-  alignment.get_first_structure() = &m_chain_one;
-  alignment.get_second_structure() = &m_chain_two;
+  //Initialize the modules
+  initial_alignment.get_first_structure() = &m_chain_one;
+  initial_alignment.get_second_structure() = &m_chain_two;
+  final_alignment.get_struct_1() = &m_chain_one;
+  final_alignment.get_struct_2() = &m_chain_two;
 }
 
 template <class Traits>
@@ -1084,6 +1094,7 @@ build(void)
   this->m_workflow.set_end_module(m_psams);
   this->m_workflow.set_end_module(MSW_one);
   this->m_workflow.set_end_module(MSW_two);
+  this->m_workflow.set_end_module(m_distance_computer);
   this->m_workflow.set_start_module(m_alignment);
 }
 

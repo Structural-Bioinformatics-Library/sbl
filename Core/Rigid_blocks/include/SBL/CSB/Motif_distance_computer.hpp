@@ -83,6 +83,16 @@ namespace SBL
 
       typedef T_Motif_distance_computer<Structure, Molecular_distance>              Self;
 
+      typedef std::pair<int, int>                                                   Aligned_pair;
+
+      typedef double                                                                Score_type;
+
+      typedef std::pair<Score_type, Aligned_pair>                                   Seed_pair;
+
+      typedef std::vector<Seed_pair>                                                Seed_type;
+
+      typedef typename std::vector<Seed_type>::iterator                             Seed_iterator;
+
     public:
 
       //! \brief Representation of a molecular residue.
@@ -157,8 +167,11 @@ namespace SBL
       //! The motif pairings
       Motif_pairings                                                                m_pairings;
 
+      //! The seeds
+      std::vector<Seed_type>                                                        m_seeds;
+
       //! \cond INTERNAL_PUBLIC_METHODS
-  
+
       //! @}
       //! \name Constructors / Destructors
       //! @{
@@ -179,13 +192,23 @@ namespace SBL
 
     public:
 
+      double operator()(const Structure& struct_1, const Structure& struct_2); 
+
+      inline Seed_iterator seeds_begin() {return this->m_seeds.begin(); };
+
+      inline Seed_iterator seeds_end() {return this->m_seeds.end(); };
+
+      inline unsigned get_num_seeds() {return this->m_seeds.size(); };
+
       void statistics(std::ostream& out);
 
       void add_structural_motif(Structure* motif_one, Structure* motif_two);
 
-      double compute_distance(void);
+      static inline void add_options(boost::program_options::options_description& options) {};
 
     private:
+
+      double compute_distance(void);
 
       void get_component(const std::vector<unsigned>& components, std::vector<Motif_graph_vertex> & component, unsigned component_index, unsigned graph_part) const;
 
@@ -200,7 +223,45 @@ namespace SBL
     };// end class T_Motif_distance_computer
 
     //Implementaion
+
+
     
+    template <class Structure, class MolecularDistance>
+    double
+    T_Motif_distance_computer<Structure, MolecularDistance>::
+    operator()(const Structure& struct_1, const Structure& struct_2)
+    {
+      std::map<unsigned, unsigned> resid_to_index_map_1, resid_to_index_map_2;
+
+      for(std::size_t i = 0; i < struct_1.size(); i++)
+        resid_to_index_map_1[struct_1[i].residue_sequence_number()] = i;
+
+      for(std::size_t i = 0; i < struct_2.size(); i++)
+        resid_to_index_map_2[struct_2[i].residue_sequence_number()] = i;
+
+      for(typename Motif_graph_part::iterator it = this->m_part_one.begin();
+          it != this->m_part_one.end();
+          it++)
+        {
+          this->m_seeds.push_back(Seed_type());
+          Structure* s1;
+          Structure* s2;
+          s1 = this->m_motif_graph[*it].structural_motif;
+          s2 = this->m_motif_graph[this->m_pairings[*it]].structural_motif;
+
+          assert(s1->size() == s2->size());
+          for(std::size_t k = 0; k < s1->size(); k++)
+            {
+              unsigned i = resid_to_index_map_1.at((*s1)[k].residue_sequence_number());
+              unsigned j = resid_to_index_map_2.at((*s2)[k].residue_sequence_number());
+              Aligned_pair ij = std::make_pair(i, j);
+              this->m_seeds.back().push_back(std::make_pair(1, ij));
+            }
+        }
+      return this->compute_distance();
+    }
+
+
     template <class Structure, class MolecularDistance>
     void
     T_Motif_distance_computer<Structure, MolecularDistance>::

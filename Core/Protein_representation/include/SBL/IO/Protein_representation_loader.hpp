@@ -465,7 +465,7 @@ namespace SBL
 	("no-ss-bonds",
 	 boost::program_options::value<bool>(&Self::s_without_disulfide_bonds)->default_value(false)->implicit_value(true),
 	 "does not perform disulfide bonds calculations")
-	("occupancy-policy", 
+	("occupancy-policy,p", 
 	 boost::program_options::value<unsigned>(&Self::s_occupancy_mode)->default_value(2), 
 	 "Selection policy for atoms with no alternate location and occupancy not equal to 1.\nAllowed values are:\n -p 1 (all) \n -p 2 (forbbiden, default)\n -p 3 (none)\n -p 4 (max)\n -p 5 (min)\n")
 	("alternate",

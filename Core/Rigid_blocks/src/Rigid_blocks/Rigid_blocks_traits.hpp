@@ -198,6 +198,8 @@ struct T_Rigid_blocks_traits
 
   typedef T_Structure<Residue>                                                           Structure;
 
+  typedef T_Structure_builder<Structure>                                                 Structure_builder;
+
   //The alignment engine! Builds structural alignments using Apurva
   typedef SBL::CSB::T_Alignment_engine_structures_apurva<Structure>                      Alignment_engine;
 

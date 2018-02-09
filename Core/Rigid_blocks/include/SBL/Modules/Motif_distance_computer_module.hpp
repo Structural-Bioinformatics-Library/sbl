@@ -53,6 +53,9 @@
 #include <SBL/IO/PyMOL_viewer.hpp>
 #endif
 
+#include <SBL/CSB/Iterative_alignment.hpp>
+#include <SBL/CSB/Kpax.hpp>
+
 namespace SBL
 {
   namespace Modules
@@ -92,12 +95,23 @@ namespace SBL
 
       typedef typename ModuleTraits::Motif_distance_computer               Motif_distance_computer;
 
-      typedef std::pair<Structure*, Structure*>                              Motif_pairing;
+      typedef std::pair<Structure*, Structure*>                            Motif_pairing;
+
+    private:
+
+      typedef SBL::CSB::G_Score_computer                                   G_Score_computer;
+
+      typedef SBL::CSB::T_Iterative_aligner<Structure, Motif_distance_computer, G_Score_computer> Iterative_aligner;
+
+      typedef SBL::CSB::T_Alignment_engine_structures<Structure, Iterative_aligner> Alignment_engine;
+
+      //! \copydoc SBL::CSB::T_Alignment_engine::Sequence_length_type
+      typedef typename Alignment_engine::Sequence_length_type                      Sequence_length_type;
 
     private:
 
       //! The motif distance computer
-      Motif_distance_computer                                              m_distance_computer;
+      Motif_distance_computer                                              m_motif_seeder;
 
       //! The motif distance
       double                                                               m_motif_distance;
@@ -105,12 +119,28 @@ namespace SBL
       //! All the motifs found 
       std::vector<Motif_pairing>                                           m_structural_motifs;
 
+      //! The alignment engine
+      Alignment_engine*                                                    m_engine;
+
+      //! The alignment algorithm
+      Iterative_aligner                                                    m_algorithm;
+
+      //! Standard substitution matrix
+      static SBL::CSB::Alignment_substitution_matrix_type                  s_matrix_type;
+
+      //! Type of length to consider for percentage computations
+      static Sequence_length_type s_length_type;
+
+      //!The complete structures for alignment
+      Structure*                                                           m_struct_1;
+      Structure*                                                           m_struct_2;
+
       //! \cond INTERNAL_PUBLIC_METHODS
-  
+
       //! @}
       //! \name Constructors / Destructors
       //! @{
-  
+
     public:
 
       inline T_Motif_distance_computer_module(void);
@@ -123,7 +153,11 @@ namespace SBL
       //! \name Input Accessors
       //! @{
 
-      void add_motif_pair(Motif_pairing pair) {this->m_structural_motifs.push_back(pair); };
+      inline void add_motif_pair(Motif_pairing pair) {this->m_structural_motifs.push_back(pair); };
+
+      inline Structure*& get_struct_1(){return this->m_struct_1; };
+
+      inline Structure*& get_struct_2(){return this->m_struct_2; };
 
       //! @}
       //! \name Output Accessors
@@ -150,6 +184,9 @@ namespace SBL
       //! \copydoc SBL::Modules::Module_base::clone
       inline Self* clone(void)const;
 
+      //! \copydoc SBL::Modules::Module_base::add_options
+      inline boost::program_options::options_description add_options() const;
+
       //! \copydoc SBL::Modules::Module_base::get_name
       inline std::string get_name(void)const;
 
@@ -168,6 +205,16 @@ namespace SBL
     };//end class T_Motif_distance_computer_module
 
     //Implementation
+
+    template <class ModuleTraits>
+    typename T_Motif_distance_computer_module<ModuleTraits>::Sequence_length_type
+    T_Motif_distance_computer_module<ModuleTraits>::
+    s_length_type = T_Motif_distance_computer_module<ModuleTraits>::Alignment_engine::ALIGNMENT_SEQUENCE_LENGTH;
+
+    template <class ModuleTraits>
+    SBL::CSB::Alignment_substitution_matrix_type
+    T_Motif_distance_computer_module<ModuleTraits>::s_matrix_type = SBL::CSB::BLOSUM_62;
+
     //! \cond INTERNAL_PUBLIC_METHODS
 
     template <class ModuleTraits>
@@ -200,13 +247,23 @@ namespace SBL
     T_Motif_distance_computer_module<ModuleTraits>::
     run(unsigned verbose, std::ostream& out)
     {
-
+      std::cout << this->m_structural_motifs.size() << std::endl;
       for(typename std::vector<Motif_pairing>::iterator it = this->m_structural_motifs.begin();
           it != this->m_structural_motifs.end();
           it++)
-        this->m_distance_computer.add_structural_motif(it->first, it->second);
-      
-      this->m_motif_distance = this->m_distance_computer.compute_distance();
+        this->m_motif_seeder.add_structural_motif(it->first, it->second);
+
+      if(this->m_engine != NULL)
+        delete this->m_engine;
+
+      this->m_engine = new Alignment_engine(*this->m_struct_1, *this->m_struct_2, this->m_algorithm);
+      this->m_engine->get_aligner().get_seeder() = &this->m_motif_seeder;
+
+      this->m_engine->set_standard_substitution_matrix(Self::s_matrix_type);
+      this->m_engine->align();
+
+      this->m_motif_distance = this->m_algorithm.get_seeder_score();
+      //this->m_motif_distance = this->m_motif_seeder.compute_distance();
 
       std::cout << "Motif distance: " << this->m_motif_distance << std::endl;
     };
@@ -216,6 +273,7 @@ namespace SBL
     T_Motif_distance_computer_module<ModuleTraits>::
     statistics(std::ostream& out)
     {
+      this->m_engine->statistics(out, Self::s_length_type);
     };
 
     template <class ModuleTraits>
@@ -240,8 +298,22 @@ namespace SBL
     T_Motif_distance_computer_module<ModuleTraits>::
     report(const std::string& prefix)
     {
+      //Dot graph
+      std::ofstream dot_out((prefix + "_alignment.dot").c_str());
+      this->m_engine->print_alignment(dot_out);
+      dot_out.close();
     };
 
+    template <class ModuleTraits>
+    boost::program_options::options_description
+    T_Motif_distance_computer_module<ModuleTraits>::
+    add_options(void)const
+    {
+      boost::program_options::options_description options("Iterative alignment");
+      Iterative_aligner::add_options(options);
+      return options;
+    }
+    
   }//end namespace Modules
 
 }//end namespace SBL

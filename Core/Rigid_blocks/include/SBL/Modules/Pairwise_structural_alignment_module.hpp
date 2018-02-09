@@ -419,7 +419,7 @@ namespace SBL
     private:
 
       //! First run type: computes the calpha ranks fo each residue
-      inline void run_for_calpha_ranks();
+      inline void run_for_calpha_ranks(unsigned verbose, std::ostream& out);
 
       //! Second run type: computes the lRMSD and examines the lRMSD / ref_lRMSD ratio
       // to determine if the found motif is considered interesting
@@ -571,7 +571,7 @@ namespace SBL
     run(unsigned verbose, std::ostream& out)
     {
       if (m_run_type == CALPHA)
-        run_for_calpha_ranks();
+        run_for_calpha_ranks(verbose, out);
       else
         run_for_lrmsd();
 
@@ -582,24 +582,26 @@ namespace SBL
     template <class ModuleTraits>
     void
     T_Pairwise_structural_alignment_module<ModuleTraits>::
-    run_for_calpha_ranks()
+    run_for_calpha_ranks(unsigned verbose, std::ostream& out)
     {
 
       // Make sure the residues are in the correct order
       std::sort(this->get_first_structure()->begin(), this->get_first_structure()->end(), compare_with_resid);
       std::sort(this->get_second_structure()->begin(), this->get_second_structure()->end(), compare_with_resid);
   
-      if(this->get_alignment_engine() != NULL)
-        delete this->get_alignment_engine();
-      this->get_alignment_engine() = new Alignment_engine(*this->get_first_structure(), *this->get_second_structure(), this->get_aligner_algorithm());
+      // if(this->get_alignment_engine() != NULL)
+      //   delete this->get_alignment_engine();
+      // this->get_alignment_engine() = new Alignment_engine(*this->get_first_structure(), *this->get_second_structure(), this->get_aligner_algorithm());
 
 
-      this->get_alignment_engine()->set_blosum_62();
-      //Align the structures
-      this->get_alignment_engine()->align();
+      // this->get_alignment_engine()->set_blosum_62();
+      // //Align the structures
+      // this->get_alignment_engine()->align();
 
-      this->m_alignment_size = this->get_alignment().size(); 
-  
+      // this->m_alignment_size = this->get_alignment().size(); 
+
+      Base::run(verbose, out);
+
       //Record the statistics
       this->m_lRMSD = this->get_alignment_engine()->get_lRMSD();
       this->m_dRMSD = this->get_alignment_engine()->get_dRMSD();

@@ -40,10 +40,6 @@
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
 #endif
 
-#ifndef _SBL_CSB_CANONIZE_CONFORMATION_HPP_
-#include <SBL/CSB/Canonize_conformation.hpp>
-#endif
-
 #ifndef _SBL_MODELS_CONFORMATIONS_FILE_LOADER_HPP_
 #include <SBL/Models/Conformations_file_loader.hpp>
 #endif
@@ -71,6 +67,18 @@
 
 #ifndef SBL_CSB_LEAST_RMSD_CARTESIAN_HPP_
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
+#endif
+
+#ifndef _SBL_CSB_PROTEIN_REPRESENTATION_HPP_
+#include <SBL/CSB/Protein_representation.hpp>
+#endif
+
+#ifndef _SBL_CSB_POLYPEPTIDE_CHAIN_REPRESENTATION_HPP_
+#include <SBL/CSB/Polypeptide_chain_representation.hpp>
+#endif
+
+#ifndef _SBL_IO_PROTEIN_REPRESENTATION_LOADER_HPP_
+#include <SBL/IO/Protein_representation_loader.hpp>
 #endif
 
 // #ifndef _SBL_CSB_KPAX_HPP_
@@ -110,7 +118,8 @@ struct T_Kpax_traits
   //! Representation of an atom
   typedef typename Particle_traits::Particle_type                                                                    Atom;
 
-  //------------------------- Covalent structure, etc... -------------------------------------//
+  //------------------------- Protein representation -------------------------------------//
+
   //Conformation to compute distances (lRMSD, etc...)
   typedef std::vector<double>                                                                                        Conformation;
 
@@ -120,23 +129,17 @@ struct T_Kpax_traits
   //Covalent structure with pointers to ESBTL atoms on each graph vertex
   typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info>                                                    Covalent_structure;
 
-  //Functor to canonize a conformation (as explained in Kpax paper by Dave Ritchie)
-  typedef SBL::CSB::T_Canonize_conformation<Covalent_structure, Conformation>                                        Canonize_conformation;
-
-  //To load the protein as a conformation (easier this way)
-  typedef SBL::Models::T_Conformations_file_loader<Conformation>                                                     Conformations_loader;
-
-  //Covalent structure builder
-  typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<Covalent_structure>                          Covalent_structure_builder;
-
-  //Covalent structure loader
-  typedef SBL::IO::T_Molecular_covalent_structure_loader_from_PDB<Particle_traits, Covalent_structure>               Covalent_structure_loader;
-
-  typedef typename Canonize_conformation::Canonized_segment                                                          Canonized_segment;
-
-  typedef T_Structure<Residue, Canonized_segment>                                                                    Structure;
-
   typedef typename Covalent_structure::Particles_iterator                                                            Particles_iterator;
+
+  typedef SBL::CSB::T_Polypeptide_chain_representation<Particle_traits, Covalent_structure, Conformation>            Polypeptide_chain;
+
+  typedef SBL::CSB::T_Protein_representation<Polypeptide_chain>                                                      Protein_representation;
+
+  typedef SBL::IO::T_Protein_representation_loader<Protein_representation>                                           Protein_loader;
+
+  typedef T_Structure_builder_for_Kpax<Polypeptide_chain>                                                            Structure_builder;
+
+  typedef T_Structure<Residue, typename Structure_builder::Canonized_segment>                                        Structure;
 
 //------------------------------------------ KPAX ------------------------------------------//
 

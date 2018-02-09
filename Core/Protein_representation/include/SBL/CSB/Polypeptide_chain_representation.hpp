@@ -194,7 +194,7 @@ namespace SBL
 
       typedef typename Molecular_model::Residues_const_iterator                    Residues_const_iterator;
       
-      typedef boost::filter_iterator<Is_Calpha, Back_bone_iterator>                Calpha_iterator;
+      typedef boost::filter_iterator<Is_Calpha, Atoms_iterator>                    Calpha_iterator;
       
       typedef boost::filter_iterator<Is_Phi_angle, Dihedral_angle_iterator>        Phi_iterator;
       
@@ -391,7 +391,6 @@ namespace SBL
       //! \return Return the bond count as an unsigned
       inline unsigned get_number_of_bonds()const;
 
-
       //! \fn unsigned get_number_of_modeled_bonds()const
       //! \brief Return the total number of modeled bonds
       //! \return Return the bond count as an unsigned
@@ -401,6 +400,23 @@ namespace SBL
       //! \brief Return the total number of particles
       //! \return Return the particle count as an unsigned
       inline unsigned get_number_of_particles()const;
+
+
+      //!XRT: Temporary, until canonize conformation is fixed
+      inline Particle_rep get_particle_rep(const Atom& a)const
+      {
+        return this->m_atom_map.at(a.atom_serial_number());
+      };
+
+      inline const Molecular_covalent_structure& get_covalent_structure()const
+      {
+        return this->m_structure;
+      };
+
+      inline const Conformation_type& get_conformation()const
+      {
+        return this->m_conformation;
+      };
 
       //! @}
       //! \name Modifiers
@@ -1131,14 +1147,14 @@ namespace SBL
             a_it++)
           if(a_it->atom_name().compare("OXT") == 0)
             end = P->m_atom_map.at(a_it->atom_serial_number());
-
+            
         return Back_bone_iterator(P, begin, end);
       }
 
       static Back_bone_iterator make_end(const Self* P)
       {
         Particle_rep end;
-
+        
         for(typename Residue::Atoms_const_iterator a_it = P->m_C_terminal->atoms_begin();
             a_it != P->m_C_terminal->atoms_end();
             a_it++)
@@ -1606,7 +1622,7 @@ namespace SBL
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
     calphas_begin() const
     {
-      return Calpha_iterator(Is_Calpha(), this->back_bone_begin(), this->back_bone_end());
+      return Calpha_iterator(Is_Calpha(), this->atoms_begin(), this->atoms_end());
     };
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
@@ -1615,7 +1631,7 @@ namespace SBL
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
     calphas_end() const
     {
-      return Calpha_iterator(Is_Calpha(), this->back_bone_end(), this->back_bone_end());
+      return Calpha_iterator(Is_Calpha(), this->atoms_end(), this->atoms_end());
     };
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>

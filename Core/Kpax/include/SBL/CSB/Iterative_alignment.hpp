@@ -108,6 +108,12 @@ namespace SBL
       //! Second structure as point cloud (for rigid transformations)
       Point_cloud m_point_cloud_2;
 
+      //! The seeder
+      Seeder* m_seeder;
+
+      //! The score outputed by the seeder
+      double m_seeder_score;
+
       //! The number of repeats
       static unsigned s_num_iterations;
 
@@ -121,6 +127,12 @@ namespace SBL
       Score_type operator()(const Structure_type& struct_1, const Structure_type& struct_2, OutputIterator out);
 
       static inline void add_options(boost::program_options::options_description& options);
+
+      // inline void set_seeder(Seeder seeder) {this->m_seeder = &seeder; }; 
+
+      inline Seeder*& get_seeder() {return this->m_seeder; }; 
+
+      inline double get_seeder_score(void)const {return this->m_seeder_score; };
 
     private:
 
@@ -153,13 +165,17 @@ namespace SBL
       this->initialize_in_built_structures_1(struct_1);
       this->initialize_in_built_structures_2(struct_2);
 
-      //COMPUTE THE SEEDS
-      Seeder seeder;
-      double k_score = seeder(struct_1, struct_2);
+      //COMPUTE THE SEEDS AND SEEDER SCORE
+      if(this->m_seeder == NULL)
+        this->m_seeder = new Seeder();
+
+      this->m_seeder_score = (*this->m_seeder)(struct_1, struct_2);
+
+      std::cout << "Performing iterative alignment with " << this->m_seeder->get_num_seeds() << " seeds..." << std::endl;
 
       //DO THE DP and FITTING ITERATIONS FOR EACH SEED
-      for(typename Seeder::Seed_iterator it = seeder.seeds_begin();
-          it != seeder.seeds_end();
+      for(typename Seeder::Seed_iterator it = this->m_seeder->seeds_begin();
+          it != this->m_seeder->seeds_end();
           it++)
         this->work(struct_1, struct_2, *it);
 
@@ -273,20 +289,10 @@ namespace SBL
       Point_3 centroid_1 = CGAL::centroid(this->m_point_cloud_1.begin(), this->m_point_cloud_1.end());
       registration.transform(this->m_point_cloud_2, centroid_1, std::back_inserter(registered_points));
       for(std::size_t i = 0; i < this->m_point_cloud_2.size(); i++)
-        {
-          #ifdef DEBUG
-          std::cout << "Before: " << CGAL::sqrt(CGAL::squared_distance(this->m_point_cloud_1[i], this->m_point_cloud_2[i]));
-          #endif
-          this->m_point_cloud_2[i] = Point_3(registered_points[3 * i], registered_points[3 * i + 1], registered_points[3 * i + 2]);
-          #ifdef DEBUG
-          std::cout << " After: " << CGAL::sqrt(CGAL::squared_distance(this->m_point_cloud_1[i], this->m_point_cloud_2[i])) << std::endl;
-          #endif
-        }
+        this->m_point_cloud_2[i] = Point_3(registered_points[3 * i], registered_points[3 * i + 1], registered_points[3 * i + 2]);
 
       Point_3 centroid_2 = CGAL::centroid(this->m_point_cloud_2.begin(), this->m_point_cloud_2.end());
-      #ifdef DEBUG
-      std::cout << "Centroid distance: " << CGAL::sqrt(CGAL::squared_distance(centroid_1, centroid_2)) << std::endl;
-      #endif
+      //std::cout << "Centroid distance: " << CGAL::sqrt(CGAL::squared_distance(centroid_1, centroid_2)) << std::endl;
     };
 
 

@@ -64,30 +64,15 @@ private:
   //! \copydoc SBL::Modules::Module_based_workflow::Vertex
   typedef typename SBL::Modules::Module_based_workflow::Vertex                  Workflow_vertex;
 
-  typedef typename Traits::Covalent_structure_loader                            File_loader;
+  typedef typename Traits::Protein_loader                                       File_loader;
 
-  typedef typename Traits::Conformations_loader                                 Conformations_loader;
+  typedef typename Traits::Protein_representation                               Protein;
+
+  typedef typename Traits::Structure_builder                                    Structure_builder;
 
   typedef typename Traits::Structure                                            Structure;
 
-  typedef typename Traits::Covalent_structure                                   Covalent_structure;
-
-  typedef typename Covalent_structure::Covalent_structure_graph                 Covalent_structure_graph;
-
-  typedef typename Covalent_structure::Particle_rep                             Covalent_structure_graph_vertex;
-
-  typedef typename Traits::Conformation                                         Conformation;
-
   typedef typename Traits::Alignment_engine                                     Alignment_engine;
-
-  typedef typename Traits::Canonize_conformation                                Canonize_conformation;
-
-  typedef typename Traits::Particles_iterator                                   Particles_iterator;
-
-  // A predicate for filter iterators
-  class Is_Calpha;
-
-  typedef boost::filter_iterator<Is_Calpha, Particles_iterator>                 Calpha_iterator;
 
   //Modules
 
@@ -107,9 +92,9 @@ private:
 
   static File_loader*                         s_file_loader;
 
-  Structure                                   m_chain_one;
+  Structure                                   m_structure_one;
 
-  Structure                                   m_chain_two;
+  Structure                                   m_structure_two;
 
   //! @}
   // \name Constructor
@@ -142,13 +127,7 @@ public:
 
 private:
 
-  inline void load_chain(Structure& chain, const Covalent_structure& S, const Conformation& C);
-
-  inline void get_conformation(Conformation& C, const Covalent_structure& S);
-
-  inline void load_chain_one(void);
-
-  inline void load_chain_two(void);
+  inline void load_protein(Structure& structure, const Protein& protein);
 
   //
   //! @}
@@ -173,31 +152,6 @@ T_Kpax_workflow(const std::string& application_name, const std::string& specific
   this->build();
 }
 
-//Classes
-
-template <class Traits>
-class T_Kpax_workflow<Traits>::
-  Is_Calpha
-{
-
-private:
-
-  const Covalent_structure_graph& m_graph;
-
-public:
-
-  Is_Calpha(const Covalent_structure_graph& graph) : m_graph(graph) {};
-
-public:
-
-  //The operator just checks if the current particle is a Calpha carbon
-  bool operator()(Covalent_structure_graph_vertex v) const
-  {
-    return (strcmp((this->m_graph[v].atom_name).c_str(), "CA") == 0);
-  }
-
-};
-
 //Methods
 
 template <class Traits>
@@ -214,99 +168,16 @@ start(int argc, char *argv[])
 template <class Traits>
 void
 T_Kpax_workflow<Traits>::
-load_chain(Structure& chain, const Covalent_structure& S, const Conformation& C)
+load_protein(Structure& structure, const Protein& protein)
 {
-  //Functor to compute the canonized segment
-  Canonize_conformation op;
-
-  Is_Calpha predicate(S.get_graph());
-
-  Calpha_iterator it(predicate, S.particles_begin(), S.particles_end());
-  Calpha_iterator begin(predicate, S.particles_begin(), S.particles_end());
-  Calpha_iterator end(predicate, S.particles_end(), S.particles_end());
-
-  for(; it != end; it++)
-    {
-      std::string atom_name = (S.get_graph())[*it].atom_name; 
-      //Search for the Calpha carbons
-      assert(strcmp(atom_name.c_str(), "CA") == 0);
-      if(strcmp(atom_name.c_str(), "CA") != 0)
-        continue;
-
-      //Add the residue and compute the canonized segment
-      //At the moment n = 3 everywhere. We might change that later
-      const typename Traits::Atom* a = (S.get_graph())[*it].atom;
-
-      chain.push_back(((S.get_graph())[*it].atom)->residue());
-      typename Structure::Canonized_segment cs = op(S, C, *it, 3, false);
-      typename Structure::Canonized_segment va = op(S, C, *it, 3, true);
-      chain.back().set_segment(cs);
-      chain.back().set_virtual_atoms(va);
-
-      //To check for breaks
-      // if(it == begin) continue;
-      // unsigned resid = (S.get_graph())[*it].res_id;
-      // it--;
-
-      // if((S.get_graph())[*it].res_id != (resid - 1))
-      //   chain.back().set_break_flag();
-      // it++;
-    }
-}
-
-template <class Traits>
-void
-T_Kpax_workflow<Traits>::
-get_conformation(Conformation& C, const Covalent_structure& S)
-{
-  C.assign(std::distance(S.particles_begin(), S.particles_end())*3, 0);
-
-  for(typename Covalent_structure::Particles_iterator it = S.particles_begin();
-      it != S.particles_end();
+  for(typename Protein::Polypeptide_chains_const_iterator it = protein.chains_begin();
+      it != protein.chains_end();
       it++)
     {
-      C[S.get_model_position(*it)*3] = S.get_graph()[*it].atom->x();
-      C[S.get_model_position(*it)*3+1] = S.get_graph()[*it].atom->y();
-      C[S.get_model_position(*it)*3+2] = S.get_graph()[*it].atom->z();
+      Structure_builder builder(it->second);
+      //appends the residues to the structure after building the canonized segments and virtual atoms
+      builder(structure);
     }
-  // for(typename Covalent_structure::Particles_iterator it = S.particles_begin();
-  //     it != S.particles_end();
-  //     it++)
-  //   {
-  //     C.push_back(((S.get_graph())[*it].atom)->x());
-  //     C.push_back(((S.get_graph())[*it].atom)->y());
-  //     C.push_back(((S.get_graph())[*it].atom)->z());
-  //   }
-}
-
-template <class Traits>
-void
-T_Kpax_workflow<Traits>::
-load_chain_one(void)
-{
-  Conformation C;
-
-  //We get the covalent structure and the conformation
-  const Covalent_structure& S = s_file_loader->get_covalent_structure(0);
-  this->get_conformation(C, S);
-
-  //We load the chain
-  load_chain(this->m_chain_one, S, C);
-}
-
-template <class Traits>
-void
-T_Kpax_workflow<Traits>::
-load_chain_two(void)
-{
-  Conformation C;
-
-  //We get the covalent structure and the conformation
-  const Covalent_structure& S = s_file_loader->get_covalent_structure(1);
-  this->get_conformation(C, S);
-
-  //We load the chain
-  load_chain(this->m_chain_two, S, C);
 }
 
 template <class Traits>
@@ -316,14 +187,15 @@ initialize(void)
 {
   Alignment_module& alignment = (Alignment_module&) this->m_workflow.get_module(m_alignment_module);
 
-  //load the chains
-  this->load_chain_one();
-
-  this->load_chain_two();
+  //load the structures
+  const Protein& one = this->s_file_loader->get_protein(0);
+  const Protein& two = this->s_file_loader->get_protein(1);
+  this->load_protein(this->m_structure_one, one);
+  this->load_protein(this->m_structure_two, two);
 
   //add it to the alignment engine module
-  alignment.get_first_structure() = &this->m_chain_one;
-  alignment.get_second_structure() = &this->m_chain_two;
+  alignment.get_first_structure() = &this->m_structure_one;
+  alignment.get_second_structure() = &this->m_structure_two;
 }
 
 template <class Traits>
@@ -344,7 +216,7 @@ T_Kpax_workflow<Traits>::
 build(void)
 {
   this->m_alignment_module = this->m_workflow.template register_module<Alignment_module>("KPAX");
-  this->s_file_loader = this->m_workflow.template add_loader<File_loader>("Covalent structure loader");
+  this->s_file_loader = this->m_workflow.template add_loader<File_loader>("Protein representation loader");
   this->m_workflow.set_end_module(m_alignment_module);
   this->m_workflow.set_start_module(m_alignment_module);
 }

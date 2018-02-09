@@ -38,6 +38,10 @@
 #include "residue_to_one_letter_code.hpp"
 #include <SBL/IO/ESBTL_residue_view.hpp>
 
+#ifndef _SBL_CSB_CANONIZE_CONFORMATION_HPP_
+#include <SBL/CSB/Canonize_conformation.hpp>
+#endif
+
 
 #ifndef _CGAL_CARTESIAN_D_H_
 #define _CGAL_CARTESIAN_D_H_
@@ -327,5 +331,52 @@ public:
 
 };//end class T_Structure
 
+template <class PolypeptideChain>
+class T_Structure_builder_for_Kpax
+{
+
+public:
+
+  typedef typename PolypeptideChain::Conformation_type                                                               Conformation;
+
+  typedef typename PolypeptideChain::Molecular_covalent_structure                                                    Covalent_structure;
+
+  typedef typename PolypeptideChain::Calpha_iterator                                                                 Calpha_iterator;
+
+  //Functor to canonize a conformation (as explained in Kpax paper by Dave Ritchie)
+  typedef SBL::CSB::T_Canonize_conformation<Covalent_structure, Conformation>                                        Canonize_conformation;
+
+  typedef typename Canonize_conformation::Canonized_segment                                                          Canonized_segment;
+
+
+private:
+
+  const PolypeptideChain* m_chain;
+
+public:
+
+  T_Structure_builder_for_Kpax(const PolypeptideChain& chain) :
+    m_chain(&chain)
+  {};
+
+public:
+
+  template <class Structure>
+  void operator()(Structure& structure)
+  {
+    Canonize_conformation op;
+    for(Calpha_iterator it = this->m_chain->calphas_begin();
+        it != this->m_chain->calphas_end();
+        it++)
+      {
+        structure.push_back(it->residue());
+        Canonized_segment cs = op(this->m_chain->get_covalent_structure(), this->m_chain->get_conformation(), this->m_chain->get_particle_rep(*it), 3, false);
+        Canonized_segment va = op(this->m_chain->get_covalent_structure(), this->m_chain->get_conformation(), this->m_chain->get_particle_rep(*it), 3, true);
+        structure.back().set_segment(cs);
+        structure.back().set_virtual_atoms(va);
+      }
+  }
+
+}; //end class T_Structure_builder_for_Kpax
 
 #endif

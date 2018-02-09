@@ -149,6 +149,11 @@ namespace SBL
 
       Alignment_engine*      m_engine;
 
+      // Optional outputs
+
+      //In case the user wishes to load a pre-computed alignment
+      Alignment_type         m_alignment;
+
       //Parameters
   
       //! Viewer type (pymol, vmd or none)
@@ -159,6 +164,9 @@ namespace SBL
 
       //! Standard substitution matrix
       static SBL::CSB::Alignment_substitution_matrix_type s_matrix_type;
+
+      //! Filename to load a precomputed alignment
+      static std::string                                   s_align_filename;
   
       //! \cond INTERNAL_PUBLIC_METHODS
   
@@ -244,7 +252,11 @@ namespace SBL
  
   
       //! @}
-  
+
+    private:
+
+      inline void load_alignment();
+
     };//end class T_Alignment_structures_module
 
     //Implementation
@@ -259,6 +271,10 @@ namespace SBL
     template <class ModuleTraits, class AlignmentEngineStructures>
     SBL::CSB::Alignment_substitution_matrix_type
     T_Alignment_structures_module<ModuleTraits, AlignmentEngineStructures>::s_matrix_type = SBL::CSB::BLOSUM_62;
+
+    template <class ModuleTraits, class AlignmentEngineStructures>
+    std::string T_Alignment_structures_module<ModuleTraits, AlignmentEngineStructures>::s_align_filename = "";
+
 
     //! \cond INTERNAL_PUBLIC_METHODS
 
@@ -307,6 +323,8 @@ namespace SBL
     T_Alignment_structures_module<ModuleTraits, AlignmentEngineStructures>::
     get_alignment(void)const
     {
+      if(std::strcmp(this->s_align_filename.c_str(), "") != 0)
+        return this->m_alignment;
       return this->m_engine->get_alignment();
     }
 
@@ -347,13 +365,18 @@ namespace SBL
     T_Alignment_structures_module<ModuleTraits, AlignmentEngineStructures>::
     run(unsigned verbose, std::ostream& out)
     {
-      if(this->m_engine != NULL)
-        delete this->m_engine;
-      this->m_engine = new Alignment_engine(*this->m_struct_1, *this->m_struct_2, this->m_algorithm);
-      this->m_engine->set_standard_substitution_matrix(Self::s_matrix_type);
-      this->m_engine->align();
+      if(std::strcmp(this->s_align_filename.c_str(), "") != 0)
+        this->load_alignment();
+      else
+        {
+          if(this->m_engine != NULL)
+            delete this->m_engine;
+          this->m_engine = new Alignment_engine(*this->m_struct_1, *this->m_struct_2, this->m_algorithm);
+          this->m_engine->set_standard_substitution_matrix(Self::s_matrix_type);
+          this->m_engine->align();
+        }
     }
-    
+
     template <class ModuleTraits, class AlignmentEngineStructures>
     bool
     T_Alignment_structures_module<ModuleTraits, AlignmentEngineStructures>::
@@ -393,7 +416,10 @@ namespace SBL
          "Which program should be used to show the results (vmd, pymol or none)")
         ("percentage-length-type", 
          boost::program_options::value<Sequence_length_type>(&Self::s_length_type), 
-         "Length type used for computing identity and similarity scores : alignment (default), smallest, largest or mean");
+         "Length type used for computing identity and similarity scores : alignment (default), smallest, largest or mean")
+        ("alignment-file",
+         boost::program_options::value<std::string>(&Self::s_align_filename), 
+                                                                                                                           "File containing a pre-computed alignment");
       Aligner_algorithm::add_options(options);
       return options;
     }
@@ -461,6 +487,35 @@ namespace SBL
           delete pymol_out;
         }      
     }
+
+    template <class ModuleTraits, class AlignmentEngineStructures>
+    void
+    T_Alignment_structures_module<ModuleTraits, AlignmentEngineStructures>::
+    load_alignment()
+    {
+      std::map<unsigned, unsigned> res_id_to_index_map_one;
+      std::map<unsigned, unsigned> res_id_to_index_map_two;
+
+      for(std::size_t i = 0; i < this->m_struct_1->size(); i++)
+        res_id_to_index_map_one[(*this->m_struct_1)[i].residue_sequence_number()] = i;
+
+      for(std::size_t i = 0; i < this->m_struct_2->size(); i++)
+        res_id_to_index_map_two[(*this->m_struct_2)[i].residue_sequence_number()] = i;
+
+      //read the file
+      std::ifstream alignment_file(this->s_align_filename.c_str());
+      std::string line;
+      while(std::getline(alignment_file, line))
+        {
+          std::stringstream ss(line);
+          unsigned i, j;
+          ss >> i;
+          ss >> j;
+          this->m_alignment.push_back(std::make_pair(res_id_to_index_map_one.at(i), res_id_to_index_map_two.at(j)));
+        }
+      alignment_file.close();
+    }
+
     
   }//end namespace Modules
 }//end namespace SBL

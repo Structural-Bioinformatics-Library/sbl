@@ -45,7 +45,10 @@ template <class Alignment_residue>
 class T_Structure_from_alignment_residue;
 
 template <class Residue>
-class T_Structure; 
+class T_Structure;
+
+template <class Structure>
+class T_Structure_builder;
 
   // --------------------------- Alignment residue (for Apurva) -------------------------------//
 
@@ -121,8 +124,7 @@ private:
     
 public:
 
-  //Constructors
-  inline Residue* residue(void){return this->m_res;}
+  inline Residue* residue(void) {return this->m_res;}
   inline const Residue* residue(void)const{return this->m_res;}
 
   //Accessors
@@ -154,7 +156,7 @@ public:
   }
 
   template <class Archive>
-  inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
+  inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)const
   {
     typename Residue::Atoms_iterator a_it;
 
@@ -163,7 +165,7 @@ public:
   }
 
   static inline void use_scores() {s_use_score = true; }
-    
+
 };
 
 template<class Residue>
@@ -175,24 +177,23 @@ bool T_Alignment_residue<Residue>::s_use_score = false;
 template <class Alignment_residue>
 class T_Structure_from_alignment_residue : public std::vector<Alignment_residue>
 {
-    
+
 public:
 
   typedef std::vector<Alignment_residue>               Base;
-    
   typedef Alignment_residue                            Alignment_unit;
   typedef typename Alignment_residue::Residue_name     Alignment_unit_name;
   typedef int                                          Alignment_unit_rep;
 
   inline T_Structure_from_alignment_residue(){};
-    
+
   template <class InputIterator>
   inline T_Structure_from_alignment_residue(InputIterator begin, InputIterator end)
   {
     for(InputIterator it = begin; it != end; it++)
       if(has_CA(it->atoms_begin(), it->atoms_end()) )
         Base::push_back(*it);
-	
+
   }
 
   template <class InputIterator>
@@ -203,7 +204,7 @@ public:
         return true;
     return false;
   }
-     
+
   template <class InputIterator>
   inline void initialize(InputIterator begin, InputIterator end)
   {
@@ -213,7 +214,7 @@ public:
           Base::push_back(*it);
       }
   }
-    
+
   template <class Archive>
   void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
   {
@@ -234,7 +235,7 @@ public:
 
   T_Structure() : Base() {};
 
-  template <class InputIterator> 
+  template <class InputIterator>
   T_Structure(InputIterator begin, InputIterator end) : Base(begin, end) {};
 
   template <class Archive>
@@ -244,6 +245,19 @@ public:
   }
 
 };//end class T_Structure
+
+
+template <class Structure>
+class T_Structure_builder
+{
+public:
+  template <class InputIterator>
+  void operator()(InputIterator begin, InputIterator end, Structure& structure)
+  {
+    structure.initialize(begin, end);
+  }
+};//end class T_Structure_builder
+
 
 
 #endif

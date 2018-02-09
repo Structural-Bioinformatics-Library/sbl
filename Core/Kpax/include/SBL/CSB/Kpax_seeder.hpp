@@ -87,7 +87,11 @@ namespace SBL
 
       typedef typename std::vector<Seed_type>::iterator     Seed_iterator;
 
-      typedef std::pair<Score_type, Seed_type>              DP_matrix_item;
+      //An enum to know in which direction to back track
+      // U: Up, L: Left, UL: Upper-left, S:Source
+      enum DP_direction {U, L, UL, S};
+
+      typedef std::pair<Score_type, DP_direction>           DP_matrix_item;
 
       typedef std::vector<DP_matrix_item>                   DP_matrix;
 
@@ -148,6 +152,9 @@ namespace SBL
       //! Filename for k score matrix
       static std::string s_k_filename;
 
+      //! Filename for seed alignment
+      static std::string s_align_filename;
+
       //Theoretical helix and strand to check
       static Canonized_segment s_helix;
       static Canonized_segment s_strand;
@@ -181,6 +188,8 @@ namespace SBL
 
       inline Seed_iterator seeds_end() {return this->m_seeds.end(); };
 
+      inline std::size_t get_num_seeds() {return this->m_seeds.size(); };
+
       //! @}
       //! \name Internal private methods
       //! @{
@@ -188,6 +197,8 @@ namespace SBL
     private:
 
       inline void work(const Structure_type& structure_one, const Structure_type& structure_two, bool matrix_loaded);
+
+      inline void trace_back(const Structure_type& struct_1, const Structure_type& struct_2, Seed_type& alignment);
 
       template <class ParticleCoordinates>
       inline double compute_squared_distance(const ParticleCoordinates& pc1, const ParticleCoordinates& pc2)const;
@@ -227,7 +238,9 @@ namespace SBL
 
       inline void write_k_score_matrix(const Structure_type& struct_1, const Structure_type& struct_2);
 
-      inline void find_seeds(const Structure_type& struct_1, const Structure_type& struct_2);
+      inline double find_seeds(const Structure_type& struct_1, const Structure_type& struct_2, const Seed_type& alignment);
+
+      inline void load_seed_alignment(const Structure_type& struct_1, const Structure_type& struct_2, Seed_type& alignment);
 
       inline void write_distance_histograms(const Structure_type& struct_1, const Structure_type& struct_2);
 
@@ -295,6 +308,12 @@ namespace SBL
     std::string
     T_Kpax_seeder<StructureType>::
     s_k_filename = "";
+
+    //k score matrix filename
+    template <class StructureType>
+    std::string
+    T_Kpax_seeder<StructureType>::
+    s_align_filename = "";
 
     //Implementation
     template <class StructureType>
@@ -385,7 +404,38 @@ namespace SBL
         ("kpax-blossum-weight", boost::program_options::value<double>(&s_w_b)->default_value(0.0), "Blossum score ponderation")
         ("kpax-gap-penalty", boost::program_options::value<double>(&s_rho)->default_value(0.1), "Gap penalty")
         ("kpax-k-thr", boost::program_options::value<double>(&s_k_thr)->default_value(0.95), "K score threshold to select seeds")
-        ("kpax-k-matrix", boost::program_options::value<std::string>(&s_k_filename)->default_value(""), "K score matrix file");
+        ("kpax-k-matrix", boost::program_options::value<std::string>(&s_k_filename)->default_value(""), "K score matrix file")
+        ("kpax-seed-alignment", boost::program_options::value<std::string>(&s_align_filename)->default_value(""), "Alignment file");
+    }
+
+    template <class StructureType>
+    void
+    T_Kpax_seeder<StructureType>::
+    load_seed_alignment(const Structure_type& struct_1, const Structure_type& struct_2, Seed_type& alignment)
+    {
+      assert(!this->m_K_scores.empty());
+
+      std::map<unsigned, unsigned> res_id_to_index_map_one;
+      std::map<unsigned, unsigned> res_id_to_index_map_two;
+
+      for(std::size_t i = 0; i < struct_1.size(); i++)
+        res_id_to_index_map_one[struct_1[i].residue_sequence_number()] = i;
+
+      for(std::size_t i = 0; i < struct_2.size(); i++)
+        res_id_to_index_map_two[struct_2[i].residue_sequence_number()] = i;
+
+      //read the file
+      std::ifstream alignment_file(this->s_align_filename.c_str());
+      std::string line;
+      while(std::getline(alignment_file, line))
+        {
+          std::stringstream ss(line);
+          unsigned i, j;
+          ss >> i;
+          ss >> j;
+          Aligned_pair ij = std::make_pair(res_id_to_index_map_one.at(i), res_id_to_index_map_two.at(j));
+          alignment.push_back(std::make_pair(this->m_K_scores[struct_2.size() * i + j], ij));
+        }
     }
 
 
@@ -724,12 +774,9 @@ namespace SBL
     T_Kpax_seeder<StructureType>::
     work(const Structure_type& struct_1, const Structure_type& struct_2, bool matrix_loaded)
     {
-      unsigned memory_size = std::max(struct_1.size(), struct_2.size());
       //Index 0 represents the case where no residue is taken from the corresponding chain
       //So in the following we substract one to each index to access residues in the structures
-      Seed_type template_seed;
-      template_seed.reserve(memory_size);
-      this->m_D.assign((struct_1.size() + 1) * (struct_2.size() + 1), std::make_pair(0, template_seed));
+      this->m_D.assign((struct_1.size() + 1) * (struct_2.size() + 1), std::make_pair(0, DP_direction::S));
       if(!matrix_loaded)
         this->m_K_scores.assign(struct_1.size() * struct_2.size(), 0);
 
@@ -771,39 +818,67 @@ namespace SBL
                 {
                   //update the score
                   this->m_D[(struct_2.size() + 1) * i + j].first = ij_match;
-                  //get the alignment as it stands
-
-                  this->m_D[(struct_2.size() + 1) * i + j].second = this->m_D[(struct_2.size() + 1) * (i - 1) + (j - 1)].second;
-                  //update the alignment
-                  Aligned_pair ij = std::make_pair(i - 1, j - 1);
-                  (this->m_D[(struct_2.size() + 1) * i + j].second).push_back(std::make_pair(K_ij, ij));
+                  //update the backtrace
+                  this->m_D[(struct_2.size() + 1) * i + j].second = DP_direction::UL;
                 }
               //second scenario, adding a gap on chain A is the best solution
               else if ((i_gap >= ij_match) and (i_gap >= j_gap))
                 {
                   //update the score
                   this->m_D[(struct_2.size() + 1) * i + j].first = i_gap;
-                  //get the alignment as it stands
-                  this->m_D[(struct_2.size() + 1) * i + j].second = this->m_D[(struct_2.size() + 1) * i + (j - 1)].second;
-                  //add the gap in the alignment
-                  Aligned_pair gap_j = std::make_pair(-1, j - 1);
-                  (this->m_D[(struct_2.size() + 1) * i + j].second).push_back(std::make_pair(-1, gap_j));
+                  //update the backtrace 
+                  this->m_D[(struct_2.size() + 1) * i + j].second = DP_direction::L;
                 }
               //third scenario, adding a gap on chain B is the best solution
               else
                 {
                   //update the score
                   this->m_D[(struct_2.size() + 1) * i + j].first = j_gap;
-                  //get the alignment as it stands
-                  this->m_D[(struct_2.size() + 1) * i + j].second = this->m_D[(struct_2.size() + 1) * (i - 1) + j].second;
-                  //add the gap in the alignment
-                  Aligned_pair i_gap = std::make_pair(i - 1, -1);
-                  (this->m_D[(struct_2.size() + 1) * i + j].second).push_back(std::make_pair(-1, i_gap));
+                  //update the backtrace
+                  this->m_D[(struct_2.size() + 1) * i + j].second = DP_direction::U;
                 }
             }
         }
     }
 
+    template <class StructureType>
+    void
+    T_Kpax_seeder<StructureType>::
+    trace_back(const Structure_type& struct_1, const Structure_type& struct_2, Seed_type& alignment)
+    {
+      std::size_t i = struct_1.size();
+      std::size_t j = struct_2.size();
+      
+      while(this->m_D[(struct_2.size() + 1) * i + j].second != DP_direction::S)
+        {
+          //add the pair ij to the alignment
+          if(this->m_D[(struct_2.size() + 1) * i + j].second == DP_direction::UL)
+            {
+              //Done in this order because of the way the DP matrix is constructed,
+              // index 0 corresponds to the case where we don't take any residue
+              // so all the correct indices at a stage are i-1 and j-1
+              i--;
+              j--;
+              double K_ij = this->m_K_scores[struct_2.size() * i + j];
+              Aligned_pair ij = std::make_pair(i, j);
+              alignment.push_back(std::make_pair(K_ij, ij));
+            }
+          //add a gap in chain A
+          else if(this->m_D[(struct_2.size() + 1) * i + j].second == DP_direction::L)
+            {
+              i--;
+              Aligned_pair gap_j = std::make_pair(-1, j);
+              alignment.push_back(std::make_pair(-1, gap_j));
+            }
+          //add a gap in chain B
+          else if(this->m_D[(struct_2.size() + 1) * i + j].second == DP_direction::U)
+            {
+              j--;
+              Aligned_pair i_gap = std::make_pair(i, -1);
+              alignment.push_back(std::make_pair(-1, i_gap));
+            }
+        }
+    };
 
     template <class StructureType>
     void
@@ -843,95 +918,34 @@ namespace SBL
       plus3.close();
     };
 
-    // template <class StructureType>
-    // void
-    // T_Kpax_seeder<StructureType>::
-    // find_seeds(const Structure_type& struct_1, const Structure_type& struct_2)
-    // {
-    //   assert(!this->m_K_scores.empty());
-    //   Seed_type buffer;
-
-    //   //Search all diagonals below the main diagonal
-    //   for(std::size_t diag_start_i = 0; diag_start_i <  struct_1.size(); diag_start_i++)
-    //     {
-    //       std::size_t i = diag_start_i;
-    //       std::size_t j = 0;
-    //       while(i < struct_1.size() & j < struct_2.size())
-    //         {
-    //           double K_ij = this->m_K_scores[(struct_2.size()) * i + j];
-    //           //If the score is higher than 0.05 (Dave Ritchie threshold)
-    //           if(K_ij >= this->s_k_thr)
-    //             {
-    //               //add the pair to the current seed
-    //               Aligned_pair ij = std::make_pair(i, j);
-    //               buffer.push_back(std::make_pair(K_ij, ij));
-    //             }
-    //           //If not, check that we have a seed of at least 4 segments. 
-    //           else
-    //             {
-    //               //If we do, record it
-    //               if(buffer.size() >= 4)
-    //                 this->m_seeds.push_back(buffer);
-    //               buffer.clear();
-    //             }
-    //           i++;
-    //           j++;
-    //         }
-    //     }
-
-    //   buffer.clear();
-    //   //Search all diagonals below the main diagonal
-    //   for(std::size_t diag_start_j = 0; diag_start_j <  struct_2.size(); diag_start_j++)
-    //     {
-    //       std::size_t i = 0;
-    //       std::size_t j = diag_start_j;
-    //       while(j < struct_2.size() & i < struct_1.size())
-    //         {
-    //           double K_ij = this->m_K_scores[(struct_2.size()) * i + j];
-    //           //If the score is higher than 0.05 (Dave Ritchie threshold)
-    //           if(K_ij >= this->s_k_thr)
-    //             {
-    //               //add the pair to the current seed
-    //               Aligned_pair ij = std::make_pair(i, j);
-    //               buffer.push_back(std::make_pair(K_ij, ij));
-    //             }
-    //           //If not, check that we have a seed of at least 4 segments. 
-    //           else
-    //             {
-    //               //If we do, record it
-    //               if(buffer.size() >= 4)
-    //                 this->m_seeds.push_back(buffer);
-    //               buffer.clear();
-    //             }
-    //           i++;
-    //           j++;
-    //         }
-    //     }
-
-    //   std::cout << "Found " << this->m_seeds.size() << " seeds." << std::endl;
-    // };
-
     template <class StructureType>
-    void
+    double
     T_Kpax_seeder<StructureType>::
-    find_seeds(const Structure_type& struct_1, const Structure_type& struct_2)
+    find_seeds(const Structure_type& struct_1, const Structure_type& struct_2, const Seed_type& alignment)
     {
-      Seed_type alignment = this->m_D[this->m_D.size() - 1].second;
+      Seed_type gapless_alignment;
       Seed_type buffer;
-      for(Seed_type::iterator it = alignment.begin();
+      double K_score = 0;
+      for(Seed_type::const_iterator it = alignment.begin();
           it != alignment.end();
           it++)
-        if(it->first >= this->s_k_thr)
-          buffer.push_back(*it);
-        else
-          {
-            if(buffer.size() >= 4)
-              {
+        {
+          if(it->first >= this->s_k_thr)
+            buffer.push_back(*it);
+          else
+            {
+              if(buffer.size() >= 4)
                 this->m_seeds.push_back(buffer);
-                std::cout << "Fragment size: " << buffer.size() << std::endl;
-              }
-            buffer.clear();
-          }
+              buffer.clear();
+            }
+          if(!(it->first < 0))
+            {
+              gapless_alignment.push_back(*it);
+              K_score += it->first;
+            }
+        }
+      this->m_seeds.push_back(gapless_alignment);
+      return K_score;
     };
 
     template <class StructureType>
@@ -953,8 +967,18 @@ namespace SBL
       if(load_matrix)
         this->load_k_score_matrix(struct_1, struct_2);
 
+      Seed_type alignment;
+
+      bool load_seed = std::strcmp(this->s_align_filename.c_str(), "") != 0;
+      if(load_seed)
+        this->load_seed_alignment(struct_1, struct_2, alignment);
+
       //do the dynamic programing
-      this->work(struct_1, struct_2, load_matrix);
+      if(!(load_seed && load_matrix))
+        {
+          this->work(struct_1, struct_2, load_matrix);
+          this->trace_back(struct_1, struct_2, alignment);
+        }
 
       //debug
       this->write_k_score_matrix(struct_1, struct_2);
@@ -962,26 +986,7 @@ namespace SBL
       this->write_spatial_distance_matrix(struct_1, struct_2);
 
       //find seeds
-      this->find_seeds(struct_1, struct_2);
-
-      //double K_score = this->m_D[this->m_D.size() - 1].first;
-      std::size_t opt_index = 0;
-      for(std::size_t i = 1; i < this->m_D.size(); i++)
-        if(this->m_D[i].first > this->m_D[opt_index].first)
-          opt_index = i;
-
-      Seed_type full_alignment_seed;
-      double K_score = 0;
-      for(Seed_type::iterator it = (this->m_D[opt_index].second).begin();
-          it != (this->m_D[opt_index].second).end();
-          it++)
-        if(it->first >= 0)
-          {
-            full_alignment_seed.push_back(*it);
-            K_score += it->first;
-          }
-
-      this->m_seeds.push_back(full_alignment_seed);
+      double K_score = this->find_seeds(struct_1, struct_2, alignment);
 
       std::cout << "K score = " << K_score << std::endl;
       //return the score
