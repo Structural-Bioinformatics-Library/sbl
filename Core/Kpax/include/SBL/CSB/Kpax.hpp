@@ -23,11 +23,12 @@
 //                 Romain Tetley
 // Contact       : sbl-contact@inria.fr
 //
-#ifndef _SBL_CSB_KPAX_HPP_
-#define _SBL_CSB_KPAX_HPP_
+#ifndef _SBL_CSB_ITERATIVE_ALIGNERS_HPP_
+#define _SBL_CSB_ITERATIVE_ALIGNERS_HPP_
 
 /** \file Kpax.hpp
-    \brief Given two structures (as list of cannonized C-alpha paths), align them using the Kpax algorithm from D. Ritchie (add ref).  
+    \brief Given two structures (as list of cannonized C-alpha paths), align them using iterative aligners with various
+    seeding strategies such as: the Kpax algorithm from D. Ritchie (add ref), the Apurva algorithm (add ref).  
    \author F. Cazals and T. Dreyfus and R. Tetley
    \details 
    <b>Namespace</b>: None\n
@@ -53,6 +54,10 @@
 #include <SBL/CSB/Kpax_seeder.hpp>
 #endif
 
+#ifndef _SBL_CSB_APURVA_SEEDER_HPP_
+#include <SBL/CSB/Apurva_seeder.hpp>
+#endif
+
 namespace SBL
 {
   namespace CSB
@@ -60,6 +65,9 @@ namespace SBL
 
     template <class StructureType>
     class T_Kpax;
+
+    template <class StructureType>
+    class T_Apurva_iterative;
 
     struct G_Score_computer
     {
@@ -98,6 +106,25 @@ namespace SBL
 
     };
 
+    //Instantiation of the iterative aligner with the Apurva seeder and G score computer yields the
+    //iterative Apurva algorithm
+    template <class StructureType>
+    class T_Apurva_iterative : public T_Iterative_aligner<StructureType, T_Apurva_seeder<StructureType>, G_Score_computer>
+    {
+    public:
+
+      typedef StructureType                                                                        Structure_type;
+
+      typedef T_Apurva_iterative<Structure_type>                                                   Self;
+
+      typedef T_Iterative_aligner<Structure_type, T_Apurva_seeder<Structure_type>, G_Score_computer> Base;
+
+    public:
+
+      inline T_Apurva_iterative() : Base() {};
+
+    };
+   
   }//end namespace CSB
 }//end namespace SBL
 

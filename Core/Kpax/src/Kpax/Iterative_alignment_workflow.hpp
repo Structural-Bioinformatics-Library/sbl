@@ -25,8 +25,8 @@
 //
 //
 
-#ifndef _KPAX_WORKFLOW_HPP_
-#define _KPAX_WORKFLOW_HPP_
+#ifndef _ITERATIVE_ALIGNMENT_WORKFLOW_HPP_
+#define _ITERATIVE_ALIGNMENT_WORKFLOW_HPP_
 
 #ifndef _SBL_MODULES_MODULE_BASED_WORKFLOW_HPP_
 #include <SBL/Modules/Module_based_workflow.hpp>
@@ -51,10 +51,10 @@
 
 //List of classes
 template <class Traits>
-class T_Kpax_workflow;
+class T_Iterative_alignment_workflow;
 
 template <class Traits>
-class T_Kpax_workflow
+class T_Iterative_alignment_workflow
 {
 
   //Types
@@ -103,7 +103,7 @@ private:
 public:
 
   //! Initializes the workflow by setting the application name, the help, and building the workflow graph.
-  inline T_Kpax_workflow(const std::string& application_name, const std::string& specific_help);
+  inline T_Iterative_alignment_workflow(const std::string& application_name, const std::string& specific_help);
 
   //! @}
   //! \name Public methods
@@ -133,19 +133,19 @@ private:
   //! @}
   //
 
-};//end class T_Kpax_workflow
+};//end class T_Iterative_alignment_workflow
 
 //Implementation
 
 template <class Traits>
-typename T_Kpax_workflow<Traits>::File_loader*
-T_Kpax_workflow<Traits>::s_file_loader;
+typename T_Iterative_alignment_workflow<Traits>::File_loader*
+T_Iterative_alignment_workflow<Traits>::s_file_loader;
 
 //Constructors
 
 template <class Traits>
-T_Kpax_workflow<Traits>::
-T_Kpax_workflow(const std::string& application_name, const std::string& specific_help)
+T_Iterative_alignment_workflow<Traits>::
+T_Iterative_alignment_workflow(const std::string& application_name, const std::string& specific_help)
   : m_workflow(application_name)
 {
   this->m_workflow.add_helper("KPAX is a structural alignment algorithm introduced by Dave Ritchie (2012).\n" + specific_help);
@@ -156,7 +156,7 @@ T_Kpax_workflow(const std::string& application_name, const std::string& specific
 
 template <class Traits>
 void
-T_Kpax_workflow<Traits>::
+T_Iterative_alignment_workflow<Traits>::
 start(int argc, char *argv[])
 {
   this->m_workflow.parse_command_line(argc, argv);
@@ -167,7 +167,7 @@ start(int argc, char *argv[])
 
 template <class Traits>
 void
-T_Kpax_workflow<Traits>::
+T_Iterative_alignment_workflow<Traits>::
 load_protein(Structure& structure, const Protein& protein)
 {
   for(typename Protein::Polypeptide_chains_const_iterator it = protein.chains_begin();
@@ -182,7 +182,7 @@ load_protein(Structure& structure, const Protein& protein)
 
 template <class Traits>
 void
-T_Kpax_workflow<Traits>::
+T_Iterative_alignment_workflow<Traits>::
 initialize(void)
 {
   Alignment_module& alignment = (Alignment_module&) this->m_workflow.get_module(m_alignment_module);
@@ -200,7 +200,7 @@ initialize(void)
 
 template <class Traits>
 std::string
-T_Kpax_workflow<Traits>::
+T_Iterative_alignment_workflow<Traits>::
 make_prefixed_filename(const std::string& name)
 {
   std::string prefix = this->m_workflow.get_output_prefix();
@@ -212,10 +212,10 @@ make_prefixed_filename(const std::string& name)
 
 template <class Traits>
 void
-T_Kpax_workflow<Traits>::
+T_Iterative_alignment_workflow<Traits>::
 build(void)
 {
-  this->m_alignment_module = this->m_workflow.template register_module<Alignment_module>("KPAX");
+  this->m_alignment_module = this->m_workflow.template register_module<Alignment_module>("Iterative alignment");
   this->s_file_loader = this->m_workflow.template add_loader<File_loader>("Protein representation loader");
   this->m_workflow.set_end_module(m_alignment_module);
   this->m_workflow.set_start_module(m_alignment_module);

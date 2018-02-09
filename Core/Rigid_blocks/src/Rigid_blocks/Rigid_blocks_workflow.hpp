@@ -668,10 +668,22 @@ report_persistent_motifs()
     double ref_id = ref_alignment.get_identity_percentage();
     double motif_distance = distance.get_motif_distance();
 
+    double final_lRMSD = distance.get_alignment_lRMSD();
+    double final_sim = distance.get_similarity_percentage();
+    double final_id = distance.get_identity_percentage();
+    double final_length = distance.get_size();
+    double final_score = distance.get_score();
+
     ar & boost::serialization::make_nvp("reference_lrmsd", ref_lRMSD);
     ar & boost::serialization::make_nvp("reference_similarity", ref_sim);
     ar & boost::serialization::make_nvp("reference_identity", ref_id);
+
     ar & boost::serialization::make_nvp("motif_distance", motif_distance);
+    ar & boost::serialization::make_nvp("final_lrmsd", final_lRMSD);
+    ar & boost::serialization::make_nvp("final_similarity", final_sim);
+    ar & boost::serialization::make_nvp("final_identity", final_id);
+    ar & boost::serialization::make_nvp("final_alignment_length", final_length);
+    ar & boost::serialization::make_nvp("final_score", final_score);
 
     for(unsigned i = 0; i < psams.get_number_of_modules(); i++)
       {

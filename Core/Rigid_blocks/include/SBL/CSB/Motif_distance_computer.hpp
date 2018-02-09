@@ -206,9 +206,9 @@ namespace SBL
 
       static inline void add_options(boost::program_options::options_description& options) {};
 
-    private:
-
       double compute_distance(void);
+
+    private:
 
       void get_component(const std::vector<unsigned>& components, std::vector<Motif_graph_vertex> & component, unsigned component_index, unsigned graph_part) const;
 

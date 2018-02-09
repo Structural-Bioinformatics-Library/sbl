@@ -543,7 +543,7 @@ namespace SBL
     T_Pairwise_structural_alignment_module<ModuleTraits>::
     add_options(void)const
     {
-      boost::program_options::options_description options("Pairwise structural alignment");
+      boost::program_options::options_description options = Base::add_options();
       options.add_options()
         ("motif-size",
          boost::program_options::value<unsigned>(&this->s_size_threshold)->default_value(10),
@@ -603,6 +603,7 @@ namespace SBL
       Base::run(verbose, out);
 
       //Record the statistics
+      this->m_alignment_size = this->get_alignment().size(); 
       this->m_lRMSD = this->get_alignment_engine()->get_lRMSD();
       this->m_dRMSD = this->get_alignment_engine()->get_dRMSD();
       this->m_seq_identity_percentage = this->get_alignment_engine()->get_identity_percentage();

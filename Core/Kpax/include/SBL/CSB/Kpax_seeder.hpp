@@ -159,6 +159,9 @@ namespace SBL
       static Canonized_segment s_helix;
       static Canonized_segment s_strand;
 
+      // introduce a bias when there is sequence identity
+      static double s_k_bias;
+
       //Use pdb SSE or templates to infer SSE type
 
 
@@ -297,11 +300,10 @@ namespace SBL
     T_Kpax_seeder<StructureType>::
     s_rho = 0.1;
 
-    //approximate rho, could get more precise version
     template <class StructureType>
     double
     T_Kpax_seeder<StructureType>::
-    s_k_thr = 0.95;
+    s_k_thr = 0.05;
 
     //k score matrix filename
     template <class StructureType>
@@ -314,6 +316,12 @@ namespace SBL
     std::string
     T_Kpax_seeder<StructureType>::
     s_align_filename = "";
+
+    //approximate rho, could get more precise version
+    template <class StructureType>
+    double
+    T_Kpax_seeder<StructureType>::
+    s_k_bias = 1.0;
 
     //Implementation
     template <class StructureType>
@@ -372,6 +380,7 @@ namespace SBL
         {1 , 1},
         {2 , 1},
         {3 , 1}
+
       };
 
     };
@@ -403,7 +412,8 @@ namespace SBL
         ("kpax-spatial-weight", boost::program_options::value<double>(&s_w_s)->default_value(0.5), "Spatial score ponderation")
         ("kpax-blossum-weight", boost::program_options::value<double>(&s_w_b)->default_value(0.0), "Blossum score ponderation")
         ("kpax-gap-penalty", boost::program_options::value<double>(&s_rho)->default_value(0.1), "Gap penalty")
-        ("kpax-k-thr", boost::program_options::value<double>(&s_k_thr)->default_value(0.95), "K score threshold to select seeds")
+        ("kpax-k-thr", boost::program_options::value<double>(&s_k_thr)->default_value(0.05), "K score threshold to select seeds")
+        ("kpax-k-bias", boost::program_options::value<double>(&s_k_bias)->default_value(1.0), "K score multiplicity bias when there is sequence identity")
         ("kpax-k-matrix", boost::program_options::value<std::string>(&s_k_filename)->default_value(""), "K score matrix file")
         ("kpax-seed-alignment", boost::program_options::value<std::string>(&s_align_filename)->default_value(""), "Alignment file");
     }
@@ -801,8 +811,8 @@ namespace SBL
 
               //If we are comparing identical residues, we boost the contribution of the K score
               double multiplicity = 1;
-              // if(struct_1[i-1].residue_name().compare(struct_2[j-1].residue_name()) == 0)
-              //   multiplicity = 2;
+              if(struct_1[i-1].residue_name().compare(struct_2[j-1].residue_name()) == 0)
+                multiplicity = this->s_k_bias;
 
 
               //In the scenario where i and j are matched, the score will be D[i-1, j-1] + Kij

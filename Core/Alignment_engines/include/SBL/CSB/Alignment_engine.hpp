@@ -373,6 +373,9 @@ namespace SBL
 
       inline const Score_type& get_score(void)const;
 
+      //to allow loading alignments
+      inline Alignment_type& get_alignment(void);
+
       inline const Alignment_type& get_alignment(void)const;
     
       //! @}
@@ -479,6 +482,13 @@ namespace SBL
     T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm, FT>::get_score(void)const
     {
       return this->m_score;
+    }
+
+    template <class SequenceOrStructure, class AlignerAlgorithm, class FT>
+    typename T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm, FT>::Alignment_type&
+    T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm, FT>::get_alignment(void)
+    {
+      return this->m_alignment;
     }
     
     template <class SequenceOrStructure, class AlignerAlgorithm, class FT>

@@ -125,6 +125,25 @@ namespace SBL
       //! The alignment algorithm
       Iterative_aligner                                                    m_algorithm;
 
+      //! alignment length
+      std::size_t                                                          m_alignment_length;
+
+      //! alignment lRMSD
+      double                                                               m_alignment_lRMSD;
+
+      //! alignment dRMSD
+      double                                                               m_alignment_dRMSD;
+
+      //! alignment seq identity
+      double                                                               m_alignment_seq_id;
+
+      //! alignment seq similarity
+      double                                                               m_alignment_seq_sim;
+
+      //! alignment score
+      double                                                               m_alignment_score;
+
+
       //! Standard substitution matrix
       static SBL::CSB::Alignment_substitution_matrix_type                  s_matrix_type;
 
@@ -165,6 +184,23 @@ namespace SBL
 
       inline double get_motif_distance() {return this->m_motif_distance; };
 
+      //! Return the least RMSD
+      inline double get_alignment_lRMSD() const {return this->m_alignment_lRMSD; };
+
+      //! Return the distance RMSD
+      inline double get_distance_RMSD() const {return m_alignment_dRMSD; };
+
+      //! Return the alignment size
+      inline unsigned get_size() const {return this->m_alignment_length; };
+
+      //! Return the sequence similarity percentage
+      inline double get_similarity_percentage() const {return this->m_alignment_seq_sim; };
+
+      //! Return the sequence identity percentage
+      inline double get_identity_percentage() const {return this->m_alignment_seq_id; };
+
+      //! Return the alignment score
+      inline double get_score() const {return this->m_alignment_score; };
 
       //! @}
       //! \name Mandatory Requirements
@@ -262,8 +298,15 @@ namespace SBL
       this->m_engine->set_standard_substitution_matrix(Self::s_matrix_type);
       this->m_engine->align();
 
-      this->m_motif_distance = this->m_algorithm.get_seeder_score();
-      //this->m_motif_distance = this->m_motif_seeder.compute_distance();
+      this->m_alignment_dRMSD = this->m_engine->get_dRMSD();
+      this->m_alignment_lRMSD = this->m_engine->get_lRMSD();
+      this->m_alignment_length = this->m_engine->get_alignment().size();
+      this->m_alignment_score = this->m_engine->get_score();
+      this->m_alignment_seq_id = this->m_engine->get_identity_percentage();
+      this->m_alignment_seq_sim = this->m_engine->get_similarity_percentage();
+
+      //this->m_motif_distance = this->m_algorithm.get_seeder_score();
+      this->m_motif_distance = this->m_motif_seeder.compute_distance();
 
       std::cout << "Motif distance: " << this->m_motif_distance << std::endl;
     };

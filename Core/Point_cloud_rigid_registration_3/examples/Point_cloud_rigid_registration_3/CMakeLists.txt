@@ -7,6 +7,6 @@ if(SBL_FOUND)
 
   include(${SBL_USE_FILE})  
   create_sbl_program(example_point_cloud_rigid_registration_3)
-  create_sbl_program(qcp_test)
+  create_sbl_program(example_point_cloud_weighted_rigid_registration_3)
 
 endif()

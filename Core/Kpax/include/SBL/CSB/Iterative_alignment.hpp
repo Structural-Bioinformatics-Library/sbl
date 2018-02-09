@@ -153,7 +153,7 @@ namespace SBL
 
     template <class StructureType, class Seeder, class ScoreComputer>
     unsigned
-    T_Iterative_aligner<StructureType, Seeder, ScoreComputer>::s_num_iterations = 3;
+    T_Iterative_aligner<StructureType, Seeder, ScoreComputer>::s_num_iterations = 1;
 
     template <class StructureType, class Seeder, class ScoreComputer>
     template <class OutputIterator>
@@ -200,7 +200,7 @@ namespace SBL
       Seeder::add_options(options);
       //Score_computer::add_options(options);
       options.add_options()
-        ("num-iter", boost::program_options::value<unsigned>(&s_num_iterations)->default_value(3), "Number of bootstrap iterations");
+        ("num-iter", boost::program_options::value<unsigned>(&s_num_iterations)->default_value(1), "Number of bootstrap iterations");
     };
 
 

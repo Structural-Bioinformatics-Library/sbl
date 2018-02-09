@@ -1,13 +1,13 @@
 #include <SBL/Models/Atom_with_hierarchical_info_and_annotations_traits.hpp>
 
 #include "Kpax_traits.hpp"
-#include "Kpax_workflow.hpp"
+#include "Iterative_alignment_workflow.hpp"
 
 typedef SBL::Models::T_Atom_with_hierarchical_info_and_annotations_traits<>    Particle_traits;
 
 typedef T_Kpax_traits<Particle_traits>                                         Kpax_traits;
 
-typedef T_Kpax_workflow<Kpax_traits>                                           Workflow;
+typedef T_Iterative_alignment_workflow<Kpax_traits>                            Workflow;
 
 int main(int argc, char *argv[])
 {

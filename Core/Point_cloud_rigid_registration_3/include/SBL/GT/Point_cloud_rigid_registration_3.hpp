@@ -174,7 +174,10 @@ namespace SBL
       
       template <class PointContainer>
       inline Point_3 compute_centroid(const PointContainer& x, bool use_weights)const; 
-      
+
+      template <class PointContainer>
+      inline Point_3 compute_weighted_centroid(const PointContainer& x)const;
+
       template <class PointContainer>
       inline Matrix compute_centered_matrix(const PointContainer& x, const Point_3& centroid)const; 
       
@@ -449,12 +452,36 @@ namespace SBL
     template <class FT>
     template <class PointContainer>
     typename T_Point_cloud_rigid_registration_3<FT>::Point_3
+    T_Point_cloud_rigid_registration_3<FT>::compute_weighted_centroid(const PointContainer& x)const
+    {
+      CGAL::NT_converter<typename PointContainer::value_type::R::FT, FT> converter;
+      std::size_t w_index = 0;
+      FT total_weight = 0;
+      FT c_x = 0;
+      FT c_y = 0;
+      FT c_z = 0;
+      for(typename PointContainer::const_iterator it = x.begin();
+          it != x.end();
+          it++)
+        {
+          c_x += (*it)[0] * this->m_weights[w_index];
+          c_y += (*it)[1] * this->m_weights[w_index];
+          c_z += (*it)[2] * this->m_weights[w_index];
+          total_weight+=this->m_weights[w_index++];
+        }
+      return Point_3(converter(c_x/total_weight),converter(c_y/total_weight),converter(c_z/total_weight));
+    }
+
+    template <class FT>
+    template <class PointContainer>
+    typename T_Point_cloud_rigid_registration_3<FT>::Point_3
     T_Point_cloud_rigid_registration_3<FT>::compute_centroid(const PointContainer& x, bool use_weights)const
     {
       CGAL::NT_converter<typename PointContainer::value_type::R::FT, FT> converter;
       typename PointContainer::value_type c;
       if(use_weights)
-        c = CGAL::weighted_centroid(x.begin(), x.end(), this->m_weights);
+        return this->compute_weighted_centroid(x);
+        //c = CGAL::weighted_centroid(x.begin(), x.end(), this->m_weights);
       else
         c = CGAL::centroid(x.begin(), x.end());
       return Point_3(converter(c[0]),converter(c[1]),converter(c[2]));
