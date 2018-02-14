@@ -422,6 +422,9 @@ namespace SBL
       
       inline void statistics(std::ostream& out, Sequence_length_type type)const;
 
+      //! Print the alignment in txt format
+      inline void print_txt_alignment(std::ostream& out)const;
+
       //! Print the alignment as a dot graph.
       inline void print_alignment(std::ostream& out)const;
 
@@ -692,7 +695,23 @@ namespace SBL
       out << "Alignment identity percentage: " << this->get_identity_percentage() << std::endl;
       out << "Alignment similarity percentage: " << this->get_similarity_percentage() << std::endl;
     }
-    
+
+    template <class SequenceOrStructure, class AlignerAlgorithm, class FT>
+    void
+    T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm, FT>::print_txt_alignment(std::ostream& out)const
+    {
+      for(unsigned i = 0; i < this->get_alignment().size(); i++)
+        {
+          if(this->get_alignment()[i].first < 0 | this->get_alignment()[i].first < 0)
+            continue;
+
+          out << this->m_sos_1[this->get_alignment()[i].first].residue_sequence_number()
+              << " "
+              << this->m_sos_2[this->get_alignment()[i].second].residue_sequence_number()
+              << std::endl;
+        }
+    };
+
     template <class SequenceOrStructure, class AlignerAlgorithm, class FT>
     void
     T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm, FT>::print_alignment(std::ostream& out)const

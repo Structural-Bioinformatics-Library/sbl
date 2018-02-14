@@ -344,7 +344,10 @@ namespace SBL
       //Dot graph
       std::ofstream dot_out((prefix + "_alignment.dot").c_str());
       this->m_engine->print_alignment(dot_out);
+      std::ofstream txt_out((prefix + "_final_alignment.txt").c_str());
+      this->m_engine->print_txt_alignment(txt_out);
       dot_out.close();
+      txt_out.close();
     };
 
     template <class ModuleTraits>
