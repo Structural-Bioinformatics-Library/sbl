@@ -89,6 +89,8 @@
 #include <fstream>
 #include <iostream>
 
+#include "Blank_module.hpp"
+
 //List of classes
 template <class Traits> 
 class T_Rigid_blocks_workflow;
@@ -121,7 +123,7 @@ class T_Rigid_blocks_workflow
 
 public:
 
-  typedef T_Rigid_blocks_workflow<Traits> Self;
+  typedef T_Rigid_blocks_workflow<Traits>                                                        Self;
 
   
 
@@ -208,11 +210,10 @@ public:
   //! \copydoc SBL::Modules::T_Module_conjunction
   typedef SBL::Modules::T_Module_conjunction<MTB_analyzer_module, MTB_analyzer_module>           MTB_analyzer_modules;
 
-  //! \copydoc SBL::Modules::T_Module_conjunction
-  typedef SBL::Modules::T_Module_conjunction<Pairwise_structural_alignment_module,
-                                             MTB_analyzer_modules>                               Ref_PSAM_and_MTB_analyzer_modules;
 
-  
+  //XRT: THIS IS TEMPORARY UNTIL A CORRECT METHOD HAS BEEN IMPLEMENTED
+  // USED TO BRANCH THE RESULTS FROM THE FINAL MODULE AND BOOTSTRAP CORRECTLY
+  typedef SBL::Modules::T_Blank_module<Traits>                                                   Blank_module;
 
   //--------------------- Other requirements ------------------//
 
@@ -236,7 +237,6 @@ public:
     Structure particles_one;
     Structure particles_two;
     typename Pairwise_structural_alignment_module::run_type run_type;
-    double lrmsd;
     string file_name_one;
     string file_name_two;
     string chain_one;
@@ -298,6 +298,9 @@ private:
   //! The domains
   static std::vector<string>                   s_domains;
 
+  //! Number of bootstrap iterations
+  static unsigned                              s_bootstrap;
+
   //! @}
   // \name Constructor
   //! @{
@@ -344,7 +347,7 @@ private :
                                     MTB_analyzer_module* morse_smale_module);
   
   //! Set the input for the final pairwise structural alignment
-  static inline void set_particles_for_psam(Ref_PSAM_and_MTB_analyzer_modules* morse_smale_modules, 
+  static inline void set_particles_for_psam(MTB_analyzer_modules* morse_smale_modules, 
                                             PSAM_module_collection* psam_modules);
 
   //! Explore the persistence diagrams
@@ -363,8 +366,7 @@ private :
                                           std::vector<Connected_component> sublevelsets_two,
                                           Graph* g_one,
                                           Graph* g_two,
-                                          std::vector<Individual_PSAM_input>& inputs,
-                                          double ref_lrmsd);
+                                          std::vector<Individual_PSAM_input>& inputs);
 
   //! Fill the given particle container from particles contained in the input weighted graph vertices
   static inline void fill_particles_container_from_graph(Graph* g, 
@@ -378,7 +380,28 @@ private :
 
 
   static inline void prepare_motifs_for_distance_computation(PSAM_module_collection* psam_modules,
-                                                             Motif_distance_computer_module* md_module);
+                                                             Motif_distance_computer_module* md_module)
+;
+
+  //XRT: AWAITING REDESIGN FOR BOOTSTRAPING... THIS IS TEMPORARY
+  static inline void bootstrap(Motif_distance_computer_module* md_module,
+                               Blank_module* brancher_module);
+
+
+  static inline void bootstrap_contact_map_one(Blank_module* brancher_module,
+                                               Residue_contact_map_module* contact_map_module);
+
+  static inline void bootstrap_contact_map_two(Blank_module* brancher_module,
+                                               Residue_contact_map_module* contact_map_module);
+
+  //XRT: KEPT HERE UNTIL FURTHER NOTICE (FIX THE PROBLEM WITH BRANCHING)
+  // static inline void bootstrap_contact_map_one(Motif_distance_computer_module* md_module,
+  //                                              Residue_contact_map_module* contact_map_module);
+
+  // static inline void bootstrap_contact_map_two(Motif_distance_computer_module* md_module,
+  //                                              Residue_contact_map_module* contact_map_module);
+
+  static inline bool bootstrap_condition(Motif_distance_computer_module* md_module);
 
   static inline bool check_block_domain_homogeneity(const Structure& s1, const Structure& s2);
 
@@ -450,6 +473,10 @@ template <class Traits>
 std::vector<string>
 T_Rigid_blocks_workflow<Traits>::s_domains;
 
+template <class Traits>
+unsigned
+T_Rigid_blocks_workflow<Traits>::s_bootstrap = 0;
+
 
 template <class Traits>
 class T_Rigid_blocks_workflow<Traits>::
@@ -461,7 +488,6 @@ public:
     psam_module.get_first_structure() = new Structure(input.particles_one.begin(), input.particles_one.end());
     psam_module.get_second_structure() = new Structure(input.particles_two.begin(), input.particles_two.end());
     psam_module.set_run_type(input.run_type);
-    psam_module.set_reference_lrmsd(input.lrmsd);
     psam_module.set_file_name_one(input.file_name_one);
     psam_module.set_file_name_two(input.file_name_two);
     psam_module.set_chain_one(input.chain_one);
@@ -624,6 +650,9 @@ add_workflow_options()
     ("domains",
      boost::program_options::value<std::vector<string> >(&this->s_domains)->multitoken()->default_value(std::vector<string>{"ALL"}, "ALL"),
      "Keep only the specified domains for the comparison. By default takes all.")
+    ("bootstrap",
+     boost::program_options::value<unsigned>(&this->s_bootstrap)->default_value(0),
+     "The number of bootstrap iterations.")
     ;
   this->m_workflow.add_options(this->m_options, false);
   
@@ -766,27 +795,98 @@ initialize_contact_map_two(Pairwise_structural_alignment_module* alignment_modul
 }
 
 template <class Traits>
+void
+T_Rigid_blocks_workflow<Traits>::
+bootstrap(Motif_distance_computer_module* md_module,
+          Blank_module* brancher_module)
+{
+  //change the ref lRMSD for future alignments (this only needs to be done once)
+  Pairwise_structural_alignment_module::set_reference_lrmsd(md_module->get_alignment_lRMSD());
+
+  brancher_module->get_aligned_structure_1() = md_module->get_aligned_structure_1();
+  brancher_module->get_aligned_structure_2() = md_module->get_aligned_structure_2();
+}
+
+template <class Traits>
+void
+T_Rigid_blocks_workflow<Traits>::
+bootstrap_contact_map_one(Blank_module* brancher_module,
+                          Residue_contact_map_module* contact_map_module)
+{
+  contact_map_module->get_structure() = brancher_module->get_aligned_structure_1();
+  contact_map_module->set_file_name(s_file_loader->get_input_file_name(0));
+}
+
+template <class Traits>
+void
+T_Rigid_blocks_workflow<Traits>::
+bootstrap_contact_map_two(Blank_module* brancher_module,
+                          Residue_contact_map_module* contact_map_module)
+{
+  contact_map_module->get_structure() = brancher_module->get_aligned_structure_2();
+  contact_map_module->set_file_name(s_file_loader->get_input_file_name(1));
+}
+
+// template <class Traits>
+// void
+// T_Rigid_blocks_workflow<Traits>::
+// bootstrap_contact_map_one(Motif_distance_computer_module* md_module,
+//                           Residue_contact_map_module* contact_map_module)
+// {
+//   //change the ref lRMSD for future alignments (this only needs to be done once)
+//   Pairwise_structural_alignment_module::set_reference_lrmsd(md_module->get_alignment_lRMSD());
+
+//   contact_map_module->get_structure() = md_module->get_aligned_structure_1();
+//   contact_map_module->set_file_name(s_file_loader->get_input_file_name(0));
+// }
+
+// template <class Traits>
+// void
+// T_Rigid_blocks_workflow<Traits>::
+// bootstrap_contact_map_two(Motif_distance_computer_module* md_module,
+//                           Residue_contact_map_module* contact_map_module)
+// {
+//   contact_map_module->get_structure() = md_module->get_aligned_structure_2();
+//   contact_map_module->set_file_name(s_file_loader->get_input_file_name(1));
+
+// }
+
+template <class Traits>
+bool
+T_Rigid_blocks_workflow<Traits>::
+bootstrap_condition(Motif_distance_computer_module* md_module)
+{
+  //have to write it this way to avoid overflow
+  if(Self::s_bootstrap > 0)
+    {
+      Self::s_bootstrap--;
+      std::cout << s_bootstrap << std::endl;
+      return true;
+    }
+  return false;
+}
+
+template <class Traits>
 void 
 T_Rigid_blocks_workflow<Traits>::
 initialize_MSW(Residue_contact_map_module* contact_map_module,
                MTB_analyzer_module* morse_smale_module)
 {
-  morse_smale_module->get_weighted_graph() = &contact_map_module->get_residue_contact_map();
+  morse_smale_module->get_weighted_graph() = contact_map_module->get_residue_contact_map();
   morse_smale_module->get_Morse_function() = new typename MTB_analyzer_module::Morse_function();
 }
 
 template <class Traits>
 void 
 T_Rigid_blocks_workflow<Traits>::
- set_particles_for_psam(Ref_PSAM_and_MTB_analyzer_modules* morse_smale_modules, 
+ set_particles_for_psam(MTB_analyzer_modules* morse_smale_modules, 
                         PSAM_module_collection* psam_modules)
 {
   std::vector<Individual_PSAM_input> inputs;
   PD_iterator it_one, it_two;
-  MTB_analyzer_module* MSW_one = morse_smale_modules->get_conjunction_2()->get_conjunction_1();
-  MTB_analyzer_module* MSW_two = morse_smale_modules->get_conjunction_2()->get_conjunction_2();
-  Pairwise_structural_alignment_module* ref_alignment = morse_smale_modules->get_conjunction_1();
-  double ref_lrmsd = ref_alignment->get_alignment_lRMSD();
+  MTB_analyzer_module* MSW_one = morse_smale_modules->get_conjunction_1();
+  MTB_analyzer_module* MSW_two = morse_smale_modules->get_conjunction_2();
+
   Graph* g_one = MSW_one->get_weighted_graph();
   Graph* g_two = MSW_two->get_weighted_graph();
 
@@ -803,23 +903,23 @@ T_Rigid_blocks_workflow<Traits>::
         {
           double birth_two = MSW_two->get_Morse_theory_based_analyzer().get_Morse_function_value(it_two->first);
           double death_two = MSW_two->get_Morse_theory_based_analyzer().get_Morse_function_value(it_two->second);
-          
+
           //If the points are within threshold distance of one another, instantiate the modules
           if((death_one - birth_one > 1) && (death_two - birth_two > 1) &&
              ((birth_one - birth_two) * (birth_one - birth_two) +
               (death_one - death_two) * (death_one - death_two) <= s_threshold * s_threshold)) 
             {
               std::vector<Connected_component> v_one, v_two;
-              
+
               //Get all the connected components before the merge event
               MSW_one->get_Morse_theory_based_analyzer().
                 get_sublevelsets_connected_components(death_one, std::back_inserter(v_one));
               MSW_two->get_Morse_theory_based_analyzer().
                 get_sublevelsets_connected_components(death_two, std::back_inserter(v_two));
-              
-              compare_sublevelsets(std::make_pair(birth_one, death_one), std::make_pair(birth_two, death_two),
-                                   v_one, v_two, g_one, g_two, inputs, ref_lrmsd);
-              
+
+              Self::compare_sublevelsets(std::make_pair(birth_one, death_one),
+                                         std::make_pair(birth_two, death_two),
+                                         v_one, v_two, g_one, g_two, inputs);
             }
         }
     }
@@ -836,10 +936,9 @@ compare_sublevelsets(std::pair<unsigned, unsigned> persistence_one,
                      std::vector<Connected_component> sublevelsets_two,
                      Graph* g_one,
                      Graph* g_two,
-                     std::vector<Individual_PSAM_input>& inputs,
-                     double ref_lrmsd)
+                     std::vector<Individual_PSAM_input>& inputs)
 {
-  
+
   typename std::vector<Connected_component>::iterator cc_it_one, cc_it_two;
 
   // For the moment we compare components of similar sizes
@@ -849,20 +948,19 @@ compare_sublevelsets(std::pair<unsigned, unsigned> persistence_one,
       if(cc_it_one->size() >= min_size && cc_it_two->size() >= min_size
          && std::abs(static_cast<int>(cc_it_one->size()) - static_cast<int>(cc_it_two->size())) < s_size_diff)
         {
-          
+
           Structure pc_one, pc_two;
-          fill_particles_container_from_graph(g_one, *cc_it_one, pc_one);
-          fill_particles_container_from_graph(g_two, *cc_it_two, pc_two); 
-          if(!check_block_domain_homogeneity(pc_one, pc_two)) continue;
+          Self::fill_particles_container_from_graph(g_one, *cc_it_one, pc_one);
+          Self::fill_particles_container_from_graph(g_two, *cc_it_two, pc_two); 
+          if(!Self::check_block_domain_homogeneity(pc_one, pc_two)) continue;
           inputs.push_back(Individual_PSAM_input());
           inputs.back().particles_one = pc_one; 
           inputs.back().particles_two = pc_two;
           inputs.back().run_type = Pairwise_structural_alignment_module::LRMSD;
-          inputs.back().lrmsd = ref_lrmsd;
-          inputs.back().file_name_one = s_file_loader->get_input_file_name(0);
-          inputs.back().file_name_two = s_file_loader->get_input_file_name(1);
-          inputs.back().chain_one = s_file_loader->get_loaded_chains(0);
-          inputs.back().chain_two = s_file_loader->get_loaded_chains(1);
+          inputs.back().file_name_one = Self::s_file_loader->get_input_file_name(0);
+          inputs.back().file_name_two = Self::s_file_loader->get_input_file_name(1);
+          inputs.back().chain_one = Self::s_file_loader->get_loaded_chains(0);
+          inputs.back().chain_two = Self::s_file_loader->get_loaded_chains(1);
           inputs.back().persistence_one = persistence_one;
           inputs.back().persistence_two = persistence_two;
         }
@@ -889,6 +987,7 @@ prepare_motifs_for_distance_computation(PSAM_module_collection* psam_modules,
                                         Motif_distance_computer_module* md_module)
 {
 
+  //md_module = new Motif_distance_computer_module();
   for(unsigned i = 0; i < psam_modules->get_number_of_modules(); i++)
     {
       if(psam_modules->get_module(i)->is_structural_motif()) // If these conditions are met, we consider this motif interesting
@@ -897,7 +996,7 @@ prepare_motifs_for_distance_computation(PSAM_module_collection* psam_modules,
           Structure* r2;
           r1 = psam_modules->get_module(i)->get_aligned_structure_1();
           r2 = psam_modules->get_module(i)->get_aligned_structure_2();
-          if(!check_block_domain_homogeneity(*r1, *r2)) continue;
+          if(!Self::check_block_domain_homogeneity(*r1, *r2)) continue;
           md_module->add_motif_pair(std::make_pair(r1, r2));
         }
     }
@@ -908,8 +1007,8 @@ bool
 T_Rigid_blocks_workflow<Traits>::
 check_block_domain_homogeneity(const Structure& s1, const Structure& s2)
 {
-  string domain_one = get_main_domain(s1);
-  string domain_two = get_main_domain(s2);
+  string domain_one = Self::get_main_domain(s1);
+  string domain_two = Self::get_main_domain(s2);
   return (domain_one.compare(domain_two) == 0);
 }
 
@@ -940,7 +1039,7 @@ get_main_domain(const Structure& s)
         largest_domain = it->first;
       }
   return largest_domain;
-  
+
 }
 
 
@@ -957,7 +1056,7 @@ load_particles(Structure& pc, InputIterator begin, InputIterator end)
       Filter_residues predicate(this->s_domains);
       Residue_filter_iterator f_it_begin(predicate, begin, end);
       Residue_filter_iterator f_it_end(predicate, end, end);
-      pc.initialize(f_it_begin, f_it_end);
+      builder(f_it_begin, f_it_end, pc);
     }
   else
     {
@@ -1002,7 +1101,7 @@ annotate_atoms(InputIterator begin, InputIterator end)
 {
   while(begin != end)
     {
-      (*s_annotations_loader)(*begin);
+      (*Self::s_annotations_loader)(*begin);
       begin++;
     }
 };
@@ -1021,42 +1120,42 @@ initialize(void)
   Motif_distance_computer_module& final_alignment = (Motif_distance_computer_module&) this->m_workflow.get_module(m_distance_computer);
 
   //Prepare the domain annotator
-  boost::filesystem::path p1(s_file_loader->get_input_file_name(0));
+  boost::filesystem::path p1(Self::s_file_loader->get_input_file_name(0));
   p1.replace_extension("dom");
-  boost::filesystem::path p2(s_file_loader->get_input_file_name(1));
+  boost::filesystem::path p2(Self::s_file_loader->get_input_file_name(1));
   p2.replace_extension("dom");
   if(boost::filesystem::exists(p1.string()))
-    s_annotations_loader->get_second_annotator().add_path(p1.string());
+    Self::s_annotations_loader->get_second_annotator().add_path(p1.string());
   if(boost::filesystem::exists(p2.string()))
-    s_annotations_loader->get_second_annotator().add_path(p2.string());
-  
+    Self::s_annotations_loader->get_second_annotator().add_path(p2.string());
+
   //I have to reload because the file name was added only at this point... (above)
   if(boost::filesystem::exists(p1.string()) && boost::filesystem::exists(p2.string()))
-    s_annotations_loader->load(this->m_workflow.verbose(), this->m_workflow.log());
+    Self::s_annotations_loader->load(this->m_workflow.verbose(), this->m_workflow.log());
 
   //First annotate the particles!
-  s_annotations_loader->get_second_annotator().set_current_molecule(0);
-  this->annotate_particles(this->s_file_loader->get_geometric_model(0).residues_begin(),
-                           this->s_file_loader->get_geometric_model(0).residues_end());
+  Self::s_annotations_loader->get_second_annotator().set_current_molecule(0);
+  this->annotate_particles(Self::s_file_loader->get_geometric_model(0).residues_begin(),
+                           Self::s_file_loader->get_geometric_model(0).residues_end());
 
-  s_annotations_loader->get_second_annotator().set_current_molecule(1);
-  this->annotate_particles(this->s_file_loader->get_geometric_model(1).residues_begin(),
-                           this->s_file_loader->get_geometric_model(1).residues_end());
+  Self::s_annotations_loader->get_second_annotator().set_current_molecule(1);
+  this->annotate_particles(Self::s_file_loader->get_geometric_model(1).residues_begin(),
+                           Self::s_file_loader->get_geometric_model(1).residues_end());
 
 
   //Load the particles
-  load_particles(m_chain_one, 
-                 this->s_file_loader->get_geometric_model(0).residues_begin(),
-                 this->s_file_loader->get_geometric_model(0).residues_end());
-  load_particles(m_chain_two, 
-                 this->s_file_loader->get_geometric_model(1).residues_begin(),
-                 this->s_file_loader->get_geometric_model(1).residues_end());
+  load_particles(this->m_chain_one, 
+                 Self::s_file_loader->get_geometric_model(0).residues_begin(),
+                 Self::s_file_loader->get_geometric_model(0).residues_end());
+  load_particles(this->m_chain_two, 
+                 Self::s_file_loader->get_geometric_model(1).residues_begin(),
+                 Self::s_file_loader->get_geometric_model(1).residues_end());
 
   //Initialize the modules
-  initial_alignment.get_first_structure() = &m_chain_one;
-  initial_alignment.get_second_structure() = &m_chain_two;
-  final_alignment.get_struct_1() = &m_chain_one;
-  final_alignment.get_struct_2() = &m_chain_two;
+  initial_alignment.get_first_structure() = &this->m_chain_one;
+  initial_alignment.get_second_structure() = &this->m_chain_two;
+  final_alignment.get_struct_1() = &this->m_chain_one;
+  final_alignment.get_struct_2() = &this->m_chain_two;
 }
 
 template <class Traits>
@@ -1078,8 +1177,8 @@ build(void)
 {
 
   // Member module declaration
-  this->s_annotations_loader = this->m_workflow.template add_loader<Annotations_loader>("Annotations Loader");
-  this->s_file_loader = this->m_workflow.template add_loader<File_loader>("Molecule File Loader");
+  Self::s_annotations_loader = this->m_workflow.template add_loader<Annotations_loader>("Annotations Loader");
+  Self::s_file_loader = this->m_workflow.template add_loader<File_loader>("Molecule File Loader");
   this->m_alignment = this->m_workflow.template register_module<Pairwise_structural_alignment_module>("Alignment");
   this->m_psams = this->m_workflow. template register_module<PSAM_module_collection>("Alignment");
   this->m_distance_computer = this->m_workflow.template register_module<Motif_distance_computer_module>("Motif distance computer");
@@ -1090,7 +1189,7 @@ build(void)
   Workflow_vertex MSW_one = this->m_workflow.template register_module<MTB_analyzer_module>("Morse Theory Based Analysis");
   Workflow_vertex MSW_two = this->m_workflow.template register_module<MTB_analyzer_module>("Morse Theory Based Analysis");
   Workflow_vertex MSWs = this->m_workflow.template make_conjunction<MTB_analyzer_module, MTB_analyzer_module>(MSW_one, MSW_two);
-  Workflow_vertex PSAM_and_MSWs = this->m_workflow.template make_conjunction<Pairwise_structural_alignment_module, MTB_analyzer_modules>(m_alignment, MSWs);
+  // Workflow_vertex brancher = this->m_workflow.template register_module<Blank_module>("Branching");
 
   // Module set up and flow
   this->m_workflow.get_module(m_psams).set_report_mode(std::ios_base::app);
@@ -1098,8 +1197,18 @@ build(void)
   this->m_workflow.make_module_flow(m_alignment, contact_map_two, &initialize_contact_map_two, "Ordered set of particles");
   this->m_workflow.make_module_flow(contact_map_one, MSW_one, &initialize_MSW, "Graph induced from the Residue contact history map");
   this->m_workflow.make_module_flow(contact_map_two, MSW_two, &initialize_MSW, "Graph induced from the Residue contact history map");
-  this->m_workflow.make_module_flow(PSAM_and_MSWs, m_psams, &set_particles_for_psam, "Interesting block from the Persistence Diagram");
+  this->m_workflow.make_module_flow(MSWs, m_psams, &set_particles_for_psam, "Interesting block from the Persistence Diagram");
   this->m_workflow.make_module_flow(this->m_psams, this->m_distance_computer, &prepare_motifs_for_distance_computation, "Structural motifs.");
+
+
+  //The final flow is conditional and allows for bootstraping
+  //XRT: THIS IS NOT THE MOST ELEGANT DESING BUT IS THE ONLY SOLUTION AT THE MOMENT
+  // this->m_workflow.template make_condition<Motif_distance_computer_module, Blank_module>(this->m_distance_computer, &bootstrap_condition, brancher, &bootstrap, "Bootstrap iterations not completed", "Ordered set of particles");
+  // this->m_workflow.make_module_flow(brancher, contact_map_one, &bootstrap_contact_map_one, "Ordered set of particles");
+  // this->m_workflow.make_module_flow(brancher, contact_map_two, &bootstrap_contact_map_two, "Ordered set of particles");
+
+  // this->m_workflow.template make_condition<Motif_distance_computer_module, Residue_contact_map_module>(this->m_distance_computer, &bootstrap_condition, contact_map_one, &bootstrap_contact_map_one, "Bootstrap iterations not completed", "Ordered set of particles");
+  // this->m_workflow.template make_condition<Motif_distance_computer_module, Residue_contact_map_module>(this->m_distance_computer, &bootstrap_condition, contact_map_two, &bootstrap_contact_map_two, "Bootstrap iterations not completed", "Ordered set of particles");
 
   // End modules
   this->m_workflow.set_end_module(m_alignment); 

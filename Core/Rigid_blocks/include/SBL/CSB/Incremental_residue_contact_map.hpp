@@ -103,7 +103,7 @@ namespace SBL
       Alpha_complex                                                                 m_alpha_complex;
   
       //! The residue contact history upon inserting the amino acids in the order of their Calpha ranks
-      Contact_history_map                                                           m_residue_contact_map;
+      Contact_history_map*                                                          m_residue_contact_map;
 
       //! The file name, solely for scripting purposes
       std::string                                                                   m_file_name;
@@ -121,6 +121,9 @@ namespace SBL
   
       //! Constructs the module by cloning the parameters but not the input / output.
       inline T_Incremental_residue_contact_map(const Self& other);
+
+      //! Destructor
+      inline ~T_Incremental_residue_contact_map(void);
   
       //! \endcond
 
@@ -136,8 +139,10 @@ namespace SBL
       //! \name Output Accessors
       //! @{
 
-      Contact_history_map& get_residue_contact_map(){return this->m_residue_contact_map; };
-  
+      // Contact_history_map& get_residue_contact_map(){return this->m_residue_contact_map; };
+
+      Contact_history_map*& get_residue_contact_map(){return this->m_residue_contact_map; };
+    
       //! @}
       //! \name Modifiers
       //! @{
@@ -184,12 +189,21 @@ namespace SBL
     T_Incremental_residue_contact_map<Structure, AlphaComplex>::
     T_Incremental_residue_contact_map(void)
     {
+      this->m_residue_contact_map = new Contact_history_map();
     };
 
     template <class Structure, class AlphaComplex>
     T_Incremental_residue_contact_map<Structure, AlphaComplex>::
     T_Incremental_residue_contact_map(const Self& other)
     {
+    };
+
+    template <class Structure, class AlphaComplex>
+    T_Incremental_residue_contact_map<Structure, AlphaComplex>::
+    ~T_Incremental_residue_contact_map(void)
+    {
+      delete this->m_structure;
+      delete this->m_residue_contact_map;
     };
 
     //! \endcond
@@ -200,7 +214,7 @@ namespace SBL
     statistics(std::ostream& out)
     {
       out << "Number or residues: " << m_structure->size() << std::endl;
-      out << "Number of contacts: " << boost::num_edges(m_residue_contact_map) << std::endl;
+      out << "Number of contacts: " << boost::num_edges(*m_residue_contact_map) << std::endl;
     };
   
     template <class Structure, class AlphaComplex>
@@ -216,6 +230,9 @@ namespace SBL
     T_Incremental_residue_contact_map<Structure, AlphaComplex>::
     create_residue_contact_history_map()
     {
+      if(this->m_residue_contact_map != NULL)
+        delete this->m_residue_contact_map;
+      this->m_residue_contact_map = new Contact_history_map();
       typename Structure::iterator r_it;
       
       std::sort(m_structure->begin(), m_structure->end(), compare_with_filtration_value);
@@ -230,10 +247,10 @@ namespace SBL
           assert(filtration != -1 && filtration != std::numeric_limits<double>::max());
 
           //Add a vertex in the graph per residue
-          Vertex u = boost::add_vertex(m_residue_contact_map);
-          m_residue_contact_map[u] = *r_it;
+          Vertex u = boost::add_vertex(*m_residue_contact_map);
+          (*m_residue_contact_map)[u] = *r_it;
 
-          boost::put(boost::vertex_name, m_residue_contact_map, u, filtration);
+          boost::put(boost::vertex_name, *m_residue_contact_map, u, filtration);
       
           //The residue should have just been inserted (so should not yet be in the map)
           assert(vertices_map.find(r_it->residue()->residue_sequence_number()) == vertices_map.end());
@@ -326,9 +343,9 @@ namespace SBL
       Vertex u = vertices_map[src_resnum];
       Vertex v = vertices_map[tgt_resnum];
   
-      if(!boost::edge(u, v, m_residue_contact_map).second)
+      if(!boost::edge(u, v, *m_residue_contact_map).second)
         if(u != v){
-          boost::add_edge(u, v, m_residue_contact_map);
+          boost::add_edge(u, v, *m_residue_contact_map);
         }
     };
 
@@ -398,7 +415,7 @@ namespace SBL
 
     //--------------------------END----------------------------//
 
-  }//end namespace Modules
+  }//end namespace CSB
 }//end namespace SBL
 
 

@@ -86,6 +86,10 @@
 #include <SBL/CSB/Motif_distance_computer.hpp>
 #endif
 
+#ifndef _SBL_CSB_CALPHA_RANK_COMPUTER_HPP_
+#include <SBL/CSB/Calpha_rank_computer.hpp>
+#endif
+
 #ifndef SBL_IO_ESBTL_RESIDUE_VIEW_HPP_
 #define SBL_IO_ESBTL_RESIDUE_VIEW_HPP_
 #include <SBL/IO/ESBTL_residue_view.hpp>
@@ -205,6 +209,9 @@ struct T_Rigid_blocks_traits
 
 
   typedef SBL::CSB::T_Motif_distance_computer<Structure, Molecular_distance>             Motif_distance_computer;
+
+  typedef SBL::CSB::T_Calpha_rank_computer<Structure, Alignment_engine>                  Calpha_rank_computer;
+
 
   //--------------------- Alpha complex (for ICM) --------------------------------------------//
   

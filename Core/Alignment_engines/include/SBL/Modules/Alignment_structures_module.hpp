@@ -372,6 +372,7 @@ namespace SBL
         {
           this->load_alignment();
           this->m_engine->get_alignment() = this->m_alignment;
+          this->m_engine->get_score() = 0;
         }
       else
         this->m_engine->align();

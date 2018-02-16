@@ -754,7 +754,7 @@ T_Rigid_blocks_conformations_workflow<Traits>::
 initialize_MSW(Residue_contact_map_module* contact_map_module,
                MTB_analyzer_module* morse_smale_module)
 {
-  morse_smale_module->get_weighted_graph() = &contact_map_module->get_residue_contact_map();
+  morse_smale_module->get_weighted_graph() = contact_map_module->get_residue_contact_map();
   morse_smale_module->get_Morse_function() = new typename MTB_analyzer_module::Morse_function();
 }
 

@@ -373,6 +373,9 @@ namespace SBL
 
       inline const Score_type& get_score(void)const;
 
+      //XRT: TO ADD ALIGNMENTS VIA TXT FILE
+      inline Score_type& get_score(void) {return this->m_score; };
+
       //to allow loading alignments
       inline Alignment_type& get_alignment(void);
 

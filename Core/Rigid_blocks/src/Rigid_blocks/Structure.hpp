@@ -36,6 +36,11 @@
 
 #include <boost/serialization/base_object.hpp>
 
+#ifndef _CGAL_CARTESIAN_D_H_
+#define _CGAL_CARTESIAN_D_H_
+#include <CGAL/Cartesian_d.h>
+#endif
+
 
 //List of classes
 template <class Residue>
@@ -55,14 +60,17 @@ class T_Structure_builder;
 template <class Residue>
 class T_Alignment_residue
 {
-    
+
 public:
 
   typedef T_Alignment_residue<Residue> Self;
-    
+
   typedef char Residue_name;
 
   typedef typename Residue::Atoms_iterator Atoms_iterator;
+
+  typedef typename CGAL::Cartesian<double>::Point_3 Point_3;
+
 
 private:
     
@@ -106,7 +114,13 @@ public:
   {
     this->set_coordinates(this->m_res->atoms_begin(), this->m_res->atoms_end());
   }
-    
+
+  inline ~T_Alignment_residue()
+  {
+    // if(this->m_res != NULL)
+    //   delete this->m_res;
+  }
+
 private:
     
   template <class InputIterator>
@@ -137,7 +151,7 @@ public:
   inline double get_score() const {return m_score; }
   inline double get_filtration() const {if(this->s_use_score) return this->m_score; return this->m_calpha_rank; }
   inline string get_domain() const {return this->m_res->atoms_begin()->get_annotations().domain; }
-
+  inline Point_3 get_coordinates() const {return Point_3(this->x(), this->y(), this->z()); }
 
   //Modifiers
   inline void set_rank(int new_rank){m_calpha_rank = new_rank; };
@@ -194,6 +208,10 @@ public:
       if(has_CA(it->atoms_begin(), it->atoms_end()) )
         Base::push_back(*it);
 
+  }
+
+  inline ~T_Structure_from_alignment_residue()
+  {
   }
 
   template <class InputIterator>

@@ -84,7 +84,6 @@ namespace SBL
   {
 
     //List of classes
-    template <class DDMTriplet> class T_DDM_Comparator;
     template <class ModuleTraits> class T_Pairwise_structural_alignment_module;
 
     /**
@@ -96,29 +95,12 @@ namespace SBL
        collection of particles with the type derived from
        \sbl_ref_package{ParticleTraits}\, depending on the type of the
        output \eql{\alpha}-complex:
-      
 
        \tparam ModuleTraits Traits class defining the types
        T_Alpha_complex_of_molecular_model_module::Alpha_complex and
        T_Alpha_complex_of_molecular_model_module::Particles_container.
        }
     */
-
-
-    template <class DDMTriplet>
-    class T_DDM_Comparator{
-  
-      typedef T_DDM_Comparator<DDMTriplet>        Self;
-
-    public:
-
-      bool operator() (const DDMTriplet& lhs, const DDMTriplet& rhs){
-        bool res = (lhs.first < rhs.first);
-        return res;
-      }
-  
-    };
-
 
     template <class ModuleTraits>
     class T_Pairwise_structural_alignment_module : public SBL::Modules::T_Alignment_structures_module<ModuleTraits>
@@ -136,8 +118,6 @@ namespace SBL
 
       typedef typename Base::Alignment_engine                            Alignment_engine;
   
-      typedef typename Alignment_engine::Distance_difference_matrix      DDM;
-
       typedef typename Alignment_engine::Aligned_pair                    Aligned_pair;
 
       typedef typename Alignment_engine::Alignment_type                  Alignment_type;
@@ -153,23 +133,10 @@ namespace SBL
       typedef typename Module_traits::Atom                               Atom;
 
       typedef typename Module_traits::Molecular_system                   Molecular_system;
-  
+
+      typedef typename Module_traits::Calpha_rank_computer               Calpha_rank_computer;
+
       //----------------------------------------- New requirements -------------------------------//
-
-  
-      //! \brief A triplet containing the pairing of two particles and its associated score.
-      //! \details Each particle of the pairing is referenced by its residue sequence number.
-      //! Here both particles belong to the same chain. 
-      //! The score is the distance difference associated with these two particles and their
-      //! partners in the second protein.
-      typedef std::pair<double, Aligned_pair>                            DDM_triplet;
-
-      //! \brief A comparator to compare DDM triplets, used for sorting the DDM triplets.
-      typedef T_DDM_Comparator<DDM_triplet>                              DDM_comparator;
-
-      //! \brief An ordering of the particles with respect to their score (distance difference).
-      //! \details Note that some particles may have the same score.
-      typedef std::vector<DDM_triplet>                                   DDM_triplet_container;
 
       //! \brief The run type for the module.
       //! \details CALPHA type dictates that the module should run the initial alignment and compute calpha ranks.
@@ -177,15 +144,11 @@ namespace SBL
       //! collection).
       enum run_type {CALPHA, LRMSD, RANDOM};
 
-      //! \brief A specialized accessor for information on the structure (such as resids or indices)
-      // typedef typename Module_traits::Specialized_structure_accessor                            Structure_accessor;
-
-  
-      //! \brief The type for a point in 3 dimensions.
-      typedef typename ModuleTraits::Point_3                             Point_3;
-  
     private:
-  
+
+      //! The Calpha rank computer
+      Calpha_rank_computer                                               m_calpha_rank_computer;
+
       //! Set this module to run as an initial alignment, or as part of a collection
       run_type                                                           m_run_type;
 
@@ -213,9 +176,6 @@ namespace SBL
       std::pair<double, double>                                         m_persistence_one;
       std::pair<double, double>                                         m_persistence_two;
 
-      //! lRMSD of the reference alignment.
-      double                                                            m_ref_lRMSD;
-
       double                                                            m_lRMSD;
 
       double                                                            m_lRMSD_ratio;
@@ -227,24 +187,6 @@ namespace SBL
       double                                                            m_seq_similarity_percentage; 
 
       unsigned                                                          m_alignment_size;
-
-      //! The score ordering of a particle collection
-      DDM_triplet_container                                             m_score_ordering;
-
-      //! The so called score plot
-      std::vector<double>                                               m_score_plot; 
-
-      //! The so called resid difference plots
-      std::vector<double>                                               m_resid_difference_plot_one;
-      std::vector<double>                                               m_resid_difference_plot_two;
-
-      //! The so called C alpha distance plots
-      std::vector<double>                                               m_C_alpha_distance_plot_one;
-      std::vector<double>                                               m_C_alpha_distance_plot_two;
-
-      //! A map of each residue towards a given secondary structure (if it belongs to such a structure).
-      std::vector<double>                                               m_sse_plot;
-
 
       //! The number of connected components in the current motif for each chain
       unsigned                                                          m_num_cc_one;
@@ -261,6 +203,9 @@ namespace SBL
       //! The minimum size of a motif
       static unsigned                                                   s_size_threshold;
 
+      //! lRMSD of the reference alignment.
+      static double                                                     s_ref_lRMSD;
+
  
     public:
   
@@ -276,19 +221,7 @@ namespace SBL
   
       //! \copydoc SBL::Modules::Module_base::run
       inline void run(unsigned verbose, std::ostream& out);
-  
-      // //! \copydoc SBL::Modules::Module_base::is_runnable
-      // inline bool is_runnable(void)const;
-  
-      // //! \copydoc SBL::Modules::Module_base::statistics
-      // inline void statistics(std::ostream& out);
-  
-      // //! \copydoc SBL::Modules::Module_base::clone
-      // inline Self* clone(void)const;
-  
-      // //! \copydoc SBL::Modules::Module_base::get_name
-      // inline std::string get_name(void)const;
-  
+
       //! @}
       //! \name Optional Requirements
       //! @{
@@ -317,9 +250,6 @@ namespace SBL
       //! @}
       //! \name Printers
       //! @{
-
-      //! Print the plot provided as argument in a file called "filename" 
-      inline void print_plot_in_file(const std::string& filename, std::vector<double> plot);
 
       //! Print the alignment (as a pairing of residue sequence numbers)
       inline void print_alignment(const std::string& filename);
@@ -367,7 +297,7 @@ namespace SBL
 
       inline double get_lrmsd_ratio(void){return this->m_lRMSD_ratio; };
 
-      inline bool is_structural_motif(void) const {return Self::get_size() > Self::s_size_threshold && Self::m_lRMSD_ratio < Self::s_lRMSD_threshold; };
+      inline bool is_structural_motif(void) const {return this->get_size() > Self::s_size_threshold && this->m_lRMSD_ratio < Self::s_lRMSD_threshold; };
 
       static inline unsigned get_size_threshold(void) {return Self::s_size_threshold; };
 
@@ -383,7 +313,7 @@ namespace SBL
   
 
       //! Set the reference lRMSD (used to determine if a motif is interesting)
-      inline void set_reference_lrmsd(double lrmsd){ this->m_ref_lRMSD = lrmsd; };
+      static inline void set_reference_lrmsd(double lrmsd){ Self::s_ref_lRMSD = lrmsd; };
 
       //! Set the pdb file name of the first structure
       // Used to reference the structure in the PyMol script
@@ -409,13 +339,11 @@ namespace SBL
       // lRMSD -> Just computes the lRMSD and compares it to a ratio to determine
       // if the motif is interesting
       inline void set_run_type(run_type new_type){m_run_type = new_type;};
-  
 
       //! @}
       //! \name Internal methods
       //! @{
 
-  
     private:
 
       //! First run type: computes the calpha ranks fo each residue
@@ -424,42 +352,8 @@ namespace SBL
       //! Second run type: computes the lRMSD and examines the lRMSD / ref_lRMSD ratio
       // to determine if the found motif is considered interesting
       inline void run_for_lrmsd();
-  
-      //! For each atom, computes its Calpha rank.
-      inline void compute_Calpha_atom_ranks();
 
-      //! Sub-routine of the previous function
-      inline void process_residue_pair(int i, int j, double score, unsigned calpha_rank,
-                                       const std::map<unsigned, unsigned>& res_id_map_one,
-                                       const std::map<unsigned, unsigned>& res_id_map_two,
-                                       const std::set<int>& processed_atoms,
-                                       bool& increment_calpha);
-
-  
-      //! XRT: WHICH PLOTS SHOULD WE KEEP?!?
-      //! Builds a score ordering of the atoms based on the Distance Difference Matrix
-      inline void build_score_ordering();
-
-      //! Builds all the plots
-      inline void build_plots();
-
-      //! Builds the so called score plot
-      inline void build_score_plot();
-
-      //! Builds the resid difference plot
-      inline void build_resid_difference_plot();
-
-      //! Builds the C alpha distance plot
-      inline void build_Calpha_distance_plot();
- 
       static inline bool compare_with_resid(Alignment_residue r_one, Alignment_residue r_two);
-
-      //XRT: AWAITING REDESIGN
-      //! Builds a plot mapping each atom to a given SSE if it belongs to such a structure.
-      // void build_sse_info_plot();
-
-      //XRT: REDESIGN USING THE STRUCTURE ACCESSOR
-      // std::pair<bool, SSE_type> check_sse_correspondance(int i, int j, const Structure* structure);
 
       //XRT: THIS IS IN STANDBY
       //! Computes the number of connected components in a given chain
@@ -472,14 +366,8 @@ namespace SBL
 
       inline void update_aligned_structure_2();
 
-  
-      //! Creates a CGAL Point_3 from a particle
-      inline Point_3 make_point_3_from_particle(const Alignment_residue& r);
-
-  
       inline void recover_full_chain(const Structure* particles, std::vector<Atom>& full_chain);
-  
-  
+
     };//end class T_Pairwise_structural_alignment_module
 
     //Implementation
@@ -499,6 +387,9 @@ namespace SBL
 
     template <class ModuleTraits>
     double T_Pairwise_structural_alignment_module<ModuleTraits>::s_lRMSD_threshold = 0.8;
+
+    template <class ModuleTraits>
+    double T_Pairwise_structural_alignment_module<ModuleTraits>::s_ref_lRMSD = 0;
 
     //! \cond INTERNAL_PUBLIC_METHODS
 
@@ -588,18 +479,8 @@ namespace SBL
       // Make sure the residues are in the correct order
       std::sort(this->get_first_structure()->begin(), this->get_first_structure()->end(), compare_with_resid);
       std::sort(this->get_second_structure()->begin(), this->get_second_structure()->end(), compare_with_resid);
-  
-      // if(this->get_alignment_engine() != NULL)
-      //   delete this->get_alignment_engine();
-      // this->get_alignment_engine() = new Alignment_engine(*this->get_first_structure(), *this->get_second_structure(), this->get_aligner_algorithm());
 
-
-      // this->get_alignment_engine()->set_blosum_62();
-      // //Align the structures
-      // this->get_alignment_engine()->align();
-
-      // this->m_alignment_size = this->get_alignment().size(); 
-
+      // Run the alignment
       Base::run(verbose, out);
 
       //Record the statistics
@@ -609,26 +490,21 @@ namespace SBL
       this->m_seq_identity_percentage = this->get_alignment_engine()->get_identity_percentage();
       this->m_seq_similarity_percentage = this->get_alignment_engine()->get_similarity_percentage();
 
-      //Build the score ordering
-      build_score_ordering();
-  
-      //Compute the so called calpha atom ranks
-      this->compute_Calpha_atom_ranks();
+      // compute the calpha ranks
+      this->m_calpha_rank_computer.get_first_structure() = this->get_first_structure();
+      this->m_calpha_rank_computer.get_second_structure() = this->get_second_structure();
+      this->m_calpha_rank_computer.get_alignment_engine() = this->get_alignment_engine();
+
+      this->m_calpha_rank_computer.compute_Calpha_atom_ranks();
 
       //Update the aligned residues
       this->update_aligned_structure_1();
       this->update_aligned_structure_2();
-  
-      //Don't forget to sort the containers
-      //XRT: THIS IS DONE AT A LATER STAGE. WILL CHECK BEFORE REMOVING
-      // std::sort(m_aligned_residues_1->begin(), m_aligned_residues_1->end(), compare_with_calpha_rank);
-      // std::sort(m_aligned_residues_2->begin(), m_aligned_residues_2->end(), compare_with_calpha_rank);
-  
-      //Build the plots for output statistics
-      this->build_plots();
 
+      //Update the reference lRMSD for later stages
+      Self::set_reference_lrmsd(this->m_lRMSD);
     };
-  
+
     template <class ModuleTraits>
     void
     T_Pairwise_structural_alignment_module<ModuleTraits>::
@@ -654,7 +530,7 @@ namespace SBL
       this->m_alignment_size = this->get_alignment().size(); 
       this->m_lRMSD = this->get_alignment_engine()->get_lRMSD();
       this->m_dRMSD = this->get_alignment_engine()->get_dRMSD();
-      this->m_lRMSD_ratio = this->m_lRMSD / this->m_ref_lRMSD;
+      this->m_lRMSD_ratio = this->m_lRMSD / Self::s_ref_lRMSD;
       this->m_seq_identity_percentage = this->get_alignment_engine()->get_identity_percentage();
       this->m_seq_similarity_percentage = this->get_alignment_engine()->get_similarity_percentage();
 
@@ -672,99 +548,6 @@ namespace SBL
         a_out <<  (*this->get_first_structure())[it->first].residue()->residue_sequence_number() << "\t" <<  (*this->get_second_structure())[it->second].residue()->residue_sequence_number() << endl;
       a_out.close();
     };
-
-    template <class ModuleTraits>
-    void
-    T_Pairwise_structural_alignment_module<ModuleTraits>::
-    compute_Calpha_atom_ranks(){
-
-      Alignment_type alignment = this->get_alignment();
-      assert(this->m_score_ordering.size() != 0);
-  
-      std::set<int> processed_atoms;
-      //to keep track of the particles after the alignment
-      std::map<unsigned, unsigned> res_id_map_one, res_id_map_two;
-      int calpha_rank = 1;
-      bool increment_calpha;
-  
-      for(unsigned index = 0; index < this->m_score_ordering.size(); index ++){
-        //All atoms have been processed
-        if(processed_atoms.size() == alignment.size()) {break; this->m_N_r = index; } 
-
-        int i = this->m_score_ordering[index].second.first;
-        int j = this->m_score_ordering[index].second.second;
-        double score = this->m_score_ordering[index].first;
-    
-        assert(i != j);
-        increment_calpha = false;
-
-        //Update residue calpha ranks
-        process_residue_pair(i, j, score, calpha_rank,
-                             res_id_map_one, res_id_map_two,
-                             processed_atoms, increment_calpha);
-    
-        if(increment_calpha)
-          calpha_rank++;
-
-        processed_atoms.insert(i);
-        processed_atoms.insert(j);
-    
-      }
- 
-    };
-
-    template<class ModuleTraits>
-    void 
-    T_Pairwise_structural_alignment_module<ModuleTraits>::
-    process_residue_pair(int i,
-                         int j,
-                         double score,
-                         unsigned calpha_rank,
-                         const std::map<unsigned, unsigned>& res_id_map_one,
-                         const std::map<unsigned, unsigned>& res_id_map_two,
-                         const std::set<int>& processed_atoms,
-                         bool& increment_calpha)
-    {
-      //Note that the indices in alignment correspond to the indices in the STRUCTURE!!!
-      const Alignment_type& alignment = this->get_alignment();
-  
-      if(processed_atoms.find(i) == processed_atoms.end()) { 
-        (*this->get_first_structure())[alignment[i].first].set_rank(calpha_rank); 
-        (*this->get_first_structure())[alignment[i].first].set_score(score); 
-        (*this->get_second_structure())[alignment[i].second].set_rank(calpha_rank); 
-        (*this->get_second_structure())[alignment[i].second].set_score(score);
-        increment_calpha = true;
-      }
-  
-      if(processed_atoms.find(j) == processed_atoms.end()) { 
-        (*this->get_first_structure())[alignment[j].first].set_rank(calpha_rank); 
-        (*this->get_first_structure())[alignment[j].first].set_score(score); 
-        (*this->get_second_structure())[alignment[j].second].set_rank(calpha_rank); 
-        (*this->get_second_structure())[alignment[j].second].set_score(score);
-        increment_calpha = true;
-      }
-  
-    };
-
-    template<class ModuleTraits>
-    void 
-    T_Pairwise_structural_alignment_module<ModuleTraits>::
-    build_score_ordering()
-    {
-      //XRT: Dont forget to change this later difference_distance -> distance_difference
-      const DDM& ddm = this->get_alignment_engine()->get_difference_distance_matrix();
-  
-      DDM_comparator comparator;
-  
-      for(unsigned i = 0; i < m_alignment_size; i++){
-        for(unsigned j = i+1 ; j < m_alignment_size; j++){
-          DDM_triplet t = std::make_pair(ddm[i][j], std::make_pair(i, j));
-          this->m_score_ordering.push_back(t);
-        }
-      }
-      std::sort (this->m_score_ordering.begin(), this->m_score_ordering.end(), comparator);
-    };
-
 
     template<class ModuleTraits>
     void 
@@ -828,132 +611,132 @@ namespace SBL
       return r_one.residue()->residue_sequence_number() < r_two.residue()->residue_sequence_number();
     };
 
-    template<class ModuleTraits>
-    void 
-    T_Pairwise_structural_alignment_module<ModuleTraits>::
-    build_plots()
-    {
-      build_score_plot();
-      build_Calpha_distance_plot();
-      build_resid_difference_plot();
-      // build_sse_info_plot();
-    };
+    // template<class ModuleTraits>
+    // void 
+    // T_Pairwise_structural_alignment_module<ModuleTraits>::
+    // build_plots()
+    // {
+    //   build_score_plot();
+    //   build_Calpha_distance_plot();
+    //   build_resid_difference_plot();
+    //   // build_sse_info_plot();
+    // };
 
 
-    template<class ModuleTraits>
-    void 
-    T_Pairwise_structural_alignment_module<ModuleTraits>::
-    build_score_plot(){
+    // template<class ModuleTraits>
+    // void 
+    // T_Pairwise_structural_alignment_module<ModuleTraits>::
+    // build_score_plot(){
 
-      assert(m_score_ordering.size() != 0);
-      std::set<int> processed_atoms;
+    //   assert(m_score_ordering.size() != 0);
+    //   std::set<int> processed_atoms;
 
-      unsigned index = 0;
-      for(; index < m_score_ordering.size(); index ++){
+    //   unsigned index = 0;
+    //   for(; index < m_score_ordering.size(); index ++){
 
-        //All atoms have been processed
-        if(processed_atoms.size() == m_alignment_size ) break; 
+    //     //All atoms have been processed
+    //     if(processed_atoms.size() == m_alignment_size ) break; 
 
-        double score = m_score_ordering[index].first;
-        int i = m_score_ordering[index].second.first;
-        int j = m_score_ordering[index].second.second;
-        assert(i != j);
+    //     double score = m_score_ordering[index].first;
+    //     int i = m_score_ordering[index].second.first;
+    //     int j = m_score_ordering[index].second.second;
+    //     assert(i != j);
 
-        if(processed_atoms.find(i) == processed_atoms.end()) 
-          m_score_plot.push_back(score);
-        if(processed_atoms.find(j) == processed_atoms.end()) 
-          m_score_plot.push_back(score);
+    //     if(processed_atoms.find(i) == processed_atoms.end()) 
+    //       m_score_plot.push_back(score);
+    //     if(processed_atoms.find(j) == processed_atoms.end()) 
+    //       m_score_plot.push_back(score);
     
-        processed_atoms.insert(i);
-        processed_atoms.insert(j);
+    //     processed_atoms.insert(i);
+    //     processed_atoms.insert(j);
     
-      }
+    //   }
   
-    };
+    // };
 
 
-    template<class ModuleTraits>
-    void 
-    T_Pairwise_structural_alignment_module<ModuleTraits>::
-    build_Calpha_distance_plot()
-    {
-      //This function assumes that the particles in the container are in the same order as the alignment!!!
-      double distance1;
-      double distance2;
-      std::set<int> processed_atoms;
-      unsigned index = 0;
-      Alignment_type alignment = this->get_alignment();
+    // template<class ModuleTraits>
+    // void 
+    // T_Pairwise_structural_alignment_module<ModuleTraits>::
+    // build_Calpha_distance_plot()
+    // {
+    //   //This function assumes that the particles in the container are in the same order as the alignment!!!
+    //   double distance1;
+    //   double distance2;
+    //   std::set<int> processed_atoms;
+    //   unsigned index = 0;
+    //   Alignment_type alignment = this->get_alignment();
   
-      for(; index < m_score_ordering.size(); index ++){
-        //All atoms have been processed
-        if(processed_atoms.size() == m_alignment_size) break; 
+    //   for(; index < m_score_ordering.size(); index ++){
+    //     //All atoms have been processed
+    //     if(processed_atoms.size() == m_alignment_size) break; 
 
-        int i = m_score_ordering[index].second.first;
-        int j = m_score_ordering[index].second.second;
-        assert(i != j);
+    //     int i = m_score_ordering[index].second.first;
+    //     int j = m_score_ordering[index].second.second;
+    //     assert(i != j);
 
-        int i_one = alignment[i].first;
-        int j_one = alignment[j].first;
-        int i_two = alignment[i].second;
-        int j_two = alignment[j].second;
+    //     int i_one = alignment[i].first;
+    //     int j_one = alignment[j].first;
+    //     int i_two = alignment[i].second;
+    //     int j_two = alignment[j].second;
 
-        //compute and store the distances if necessary
-        if(processed_atoms.find(i) == processed_atoms.end() || processed_atoms.find(j) == processed_atoms.end()){
-          distance1 = sqrt( CGAL::squared_distance(make_point_3_from_particle((*this->get_first_structure())[i_one]), make_point_3_from_particle((*this->get_first_structure())[j_one])) );
-          distance2 = sqrt( CGAL::squared_distance(make_point_3_from_particle((*this->get_second_structure())[i_two]), make_point_3_from_particle((*this->get_second_structure())[j_two])) );
-          m_C_alpha_distance_plot_one.push_back(distance1);
-          m_C_alpha_distance_plot_two.push_back(distance2);
-        }
+    //     //compute and store the distances if necessary
+    //     if(processed_atoms.find(i) == processed_atoms.end() || processed_atoms.find(j) == processed_atoms.end()){
+    //       distance1 = sqrt( CGAL::squared_distance(make_point_3_from_particle((*this->get_first_structure())[i_one]), make_point_3_from_particle((*this->get_first_structure())[j_one])) );
+    //       distance2 = sqrt( CGAL::squared_distance(make_point_3_from_particle((*this->get_second_structure())[i_two]), make_point_3_from_particle((*this->get_second_structure())[j_two])) );
+    //       m_C_alpha_distance_plot_one.push_back(distance1);
+    //       m_C_alpha_distance_plot_two.push_back(distance2);
+    //     }
     
-        processed_atoms.insert(i);
-        processed_atoms.insert(j);
-      }
-    };
+    //     processed_atoms.insert(i);
+    //     processed_atoms.insert(j);
+    //   }
+    // };
 
 
 
-    template<class ModuleTraits>
-    void 
-    T_Pairwise_structural_alignment_module<ModuleTraits>::
-    build_resid_difference_plot()
-    {
+    // template<class ModuleTraits>
+    // void 
+    // T_Pairwise_structural_alignment_module<ModuleTraits>::
+    // build_resid_difference_plot()
+    // {
 
-      //This function assumes that the particles in the container are in the same order as the alignment!!!
+    //   //This function assumes that the particles in the container are in the same order as the alignment!!!
 
-      double distance1;
-      double distance2;
-      std::set<int> processed_atoms;
-      unsigned index = 0;
-      Alignment_type alignment = this->get_alignment();
+    //   double distance1;
+    //   double distance2;
+    //   std::set<int> processed_atoms;
+    //   unsigned index = 0;
+    //   Alignment_type alignment = this->get_alignment();
 
-      for(; index < m_score_ordering.size(); index ++){
-        //All atoms have been processed
-        if(processed_atoms.size() == m_alignment_size) break; 
+    //   for(; index < m_score_ordering.size(); index ++){
+    //     //All atoms have been processed
+    //     if(processed_atoms.size() == m_alignment_size) break; 
 
-        int i = m_score_ordering[index].second.first;
-        int j = m_score_ordering[index].second.second;
-        assert(i != j);
+    //     int i = m_score_ordering[index].second.first;
+    //     int j = m_score_ordering[index].second.second;
+    //     assert(i != j);
 
-        int i_one = alignment[i].first;
-        int j_one = alignment[j].first;
-        int i_two = alignment[i].second;
-        int j_two = alignment[j].second;
+    //     int i_one = alignment[i].first;
+    //     int j_one = alignment[j].first;
+    //     int i_two = alignment[i].second;
+    //     int j_two = alignment[j].second;
 
-        distance1 = j_one - i_one;
-        distance2 = j_two - i_two;
+    //     distance1 = j_one - i_one;
+    //     distance2 = j_two - i_two;
 
-        if(processed_atoms.find(i) == processed_atoms.end() || processed_atoms.find(j) == processed_atoms.end())
-          {
-            m_resid_difference_plot_one.push_back(distance1);
-            m_resid_difference_plot_two.push_back(distance2);
-          }
+    //     if(processed_atoms.find(i) == processed_atoms.end() || processed_atoms.find(j) == processed_atoms.end())
+    //       {
+    //         m_resid_difference_plot_one.push_back(distance1);
+    //         m_resid_difference_plot_two.push_back(distance2);
+    //       }
 
-        processed_atoms.insert(i);
-        processed_atoms.insert(j);
-      }
+    //     processed_atoms.insert(i);
+    //     processed_atoms.insert(j);
+    //   }
 
   
-    };
+    // };
 
     template<class ModuleTraits>
     template <class Archive>
@@ -991,18 +774,7 @@ namespace SBL
       }
       domains.sort();
       domains.unique();
-  
     };
-
-
-    template<class ModuleTraits>
-    typename T_Pairwise_structural_alignment_module<ModuleTraits>::Point_3 
-    T_Pairwise_structural_alignment_module<ModuleTraits>::
-    make_point_3_from_particle(const Alignment_residue& r)
-    {
-      return Point_3(r.x(), r.y(), r.z());
-    };
-
 
     template <class ModuleTraits>
     void
@@ -1013,12 +785,7 @@ namespace SBL
         {
           Base::report(prefix);
           this->print_alignment(prefix + "_alignment.txt");
-          this->print_plot_in_file(prefix + "_score.txt", m_score_plot);
-          this->print_plot_in_file(prefix + "_CA_distance_one.txt", m_C_alpha_distance_plot_one);
-          this->print_plot_in_file(prefix + "_CA_distance_two.txt", m_C_alpha_distance_plot_two);
-          this->print_plot_in_file(prefix + "_resid_diff_one.txt", m_resid_difference_plot_one);
-          this->print_plot_in_file(prefix + "_resid_diff_two.txt", m_resid_difference_plot_two);
-          //this->print_plot_in_file(prefix + "_sse_info.txt", m_sse_plot);
+          this->m_calpha_rank_computer.print_plots(prefix);
         }
       else if(m_run_type == RANDOM)
         {
@@ -1038,20 +805,20 @@ namespace SBL
         }
     };
 
-    template<class ModuleTraits>
-    void
-    T_Pairwise_structural_alignment_module<ModuleTraits>::
-    print_plot_in_file(const string& filename, vector<double> plot)
-    {
-      ofstream out;
-      std::vector<double>::iterator it;
+    // template<class ModuleTraits>
+    // void
+    // T_Pairwise_structural_alignment_module<ModuleTraits>::
+    // print_plot_in_file(const string& filename, vector<double> plot)
+    // {
+    //   ofstream out;
+    //   std::vector<double>::iterator it;
 
-      out.open(filename.c_str());
-      for(it = plot.begin(); it != plot.end(); it++)
-        out << *it << endl;
-      out.close();
+    //   out.open(filename.c_str());
+    //   for(it = plot.begin(); it != plot.end(); it++)
+    //     out << *it << endl;
+    //   out.close();
   
-    };
+    // };
 
     template<class ModuleTraits>
     void 

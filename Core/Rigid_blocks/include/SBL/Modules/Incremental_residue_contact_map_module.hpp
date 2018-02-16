@@ -116,7 +116,7 @@ namespace SBL
       std::string                                                 m_file_name;
 
       //! The contact map
-      Residue_contact_map                                         m_contact_map;
+      Residue_contact_map*                                        m_contact_map;
 
       static bool                                                 s_use_scores;
   
@@ -149,7 +149,7 @@ namespace SBL
       //! \name Output Accessors
       //! @{
 
-      Contact_history_map& get_residue_contact_map(){return this->m_contact_map.get_residue_contact_map(); };
+      Contact_history_map*& get_residue_contact_map(){return this->m_contact_map->get_residue_contact_map(); };
   
       //! @}
       //! \name Modifiers
@@ -236,8 +236,11 @@ namespace SBL
       //Toggle the filtrations with scores rather than Calpha ranks
       if(Self::s_use_scores) ModuleTraits::Alignment_residue::use_scores();
 
-      this->m_contact_map.get_structure() = this->m_structure;
-      this->m_contact_map.create_residue_contact_history_map();
+      if(this->m_contact_map != NULL)
+        delete this->m_contact_map;
+      this->m_contact_map = new Residue_contact_map();
+      this->m_contact_map->get_structure() = this->m_structure;
+      this->m_contact_map->create_residue_contact_history_map();
     };
 
     template <class ModuleTraits>
@@ -253,7 +256,7 @@ namespace SBL
     T_Incremental_residue_contact_map_module<ModuleTraits>::
     statistics(std::ostream& out)
     {
-      this->m_contact_map.statistics(out);
+      this->m_contact_map->statistics(out);
     };
 
     template <class ModuleTraits>

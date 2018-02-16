@@ -176,7 +176,7 @@ namespace SBL
 
     public:
 
-      inline const Distance_difference_matrix& get_difference_distance_matrix(void);
+      inline const Distance_difference_matrix& get_distance_difference_matrix(void);
 
       inline FT get_dRMSD(void);
 
@@ -186,7 +186,7 @@ namespace SBL
 
     private:
 
-      inline void compute_difference_distance_matrix(void);
+      inline void compute_distance_difference_matrix(void);
       
       //! @}
     
@@ -213,10 +213,10 @@ namespace SBL
     template <class StructureType, class AlignerAlgorithm, class FT, class MolecularDistance>
     const typename T_Alignment_engine_structures<StructureType, AlignerAlgorithm, FT, MolecularDistance>::Distance_difference_matrix&
     T_Alignment_engine_structures<StructureType, AlignerAlgorithm, FT, MolecularDistance>::
-    get_difference_distance_matrix(void)
+    get_distance_difference_matrix(void)
     {
       if(this->m_ddm.empty())
-        this->compute_difference_distance_matrix();
+        this->compute_distance_difference_matrix();
       return this->m_ddm;
     }
     
@@ -227,7 +227,7 @@ namespace SBL
     {
       //This first call to the accessor allows to compute the ddm if
       //it has never been called.
-      std::size_t n = this->get_difference_distance_matrix().size();
+      std::size_t n = this->get_distance_difference_matrix().size();
       
       if(n == 0)
         return 0;
@@ -285,7 +285,7 @@ namespace SBL
     template <class StructureType, class AlignerAlgorithm, class FT, class MolecularDistance>
     void
     T_Alignment_engine_structures<StructureType, AlignerAlgorithm, FT, MolecularDistance>::
-    compute_difference_distance_matrix(void)
+    compute_distance_difference_matrix(void)
     {
       this->m_ddm.clear();
       

@@ -291,7 +291,7 @@ namespace SBL
     statistics(std::ostream& out)
     {
       out << "Number or residues: " << m_structure->size() << std::endl;
-      out << "Number of contacts: " << boost::num_edges(m_contact_map.get_residue_contact_map()) << std::endl;
+      out << "Number of contacts: " << boost::num_edges(*m_contact_map.get_residue_contact_map()) << std::endl;
     };
 
     template <class ModuleTraits>
@@ -384,7 +384,7 @@ namespace SBL
     {
       boost::random::random_device dev;
       boost::random::mt19937 rng(dev);
-      unsigned nb_vertices = boost::num_vertices(this->m_contact_map.get_residue_contact_map());
+      unsigned nb_vertices = boost::num_vertices(*this->m_contact_map.get_residue_contact_map());
       Random_subgraph_computer rsc(rng, nb_vertices);
 
       for(unsigned i = this->s_lower_bound; i <= this->s_upper_bound; i += 5)
@@ -409,12 +409,12 @@ namespace SBL
       Connected_component cc;
 
       //Build the random subgraph
-      rsc(this->m_contact_map.get_residue_contact_map(), std::back_inserter(cc), cc_size);
+      rsc(*this->m_contact_map.get_residue_contact_map(), std::back_inserter(cc), cc_size);
 
       //Get the particles from the subgraph
       typename Connected_component::iterator it;
       for(it = cc.begin(); it != cc.end(); it++)
-        pc.push_back((this->m_contact_map.get_residue_contact_map())[*it]); 
+        pc.push_back((*this->m_contact_map.get_residue_contact_map())[*it]); 
   
     };
 

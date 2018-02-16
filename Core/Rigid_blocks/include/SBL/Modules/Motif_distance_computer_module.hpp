@@ -53,6 +53,10 @@
 #include <SBL/IO/PyMOL_viewer.hpp>
 #endif
 
+#ifndef _SBL_CSB_CALPHA_RANK_COMPUTER_HPP_
+#include <SBL/CSB/Calpha_rank_computer.hpp>
+#endif
+
 #include <SBL/CSB/Iterative_alignment.hpp>
 #include <SBL/CSB/Kpax.hpp>
 
@@ -95,6 +99,8 @@ namespace SBL
 
       typedef typename ModuleTraits::Motif_distance_computer               Motif_distance_computer;
 
+      // typedef typename Module_traits::Calpha_rank_computer                 Calpha_rank_computer;
+
       typedef std::pair<Structure*, Structure*>                            Motif_pairing;
 
     private:
@@ -105,11 +111,20 @@ namespace SBL
 
       typedef SBL::CSB::T_Alignment_engine_structures<Structure, Iterative_aligner> Alignment_engine;
 
+      typedef SBL::CSB::T_Calpha_rank_computer<Structure, Alignment_engine>                  Calpha_rank_computer;
+
       //! \copydoc SBL::CSB::T_Alignment_engine::Sequence_length_type
       typedef typename Alignment_engine::Sequence_length_type                      Sequence_length_type;
 
+      typedef typename Alignment_engine::Aligned_pair                               Aligned_pair;
+
+      typedef typename Alignment_engine::Alignment_type                             Alignment_type;
+
     private:
 
+      //! The Calpha rank computer
+      Calpha_rank_computer                                                 m_calpha_rank_computer;
+      
       //! The motif distance computer
       Motif_distance_computer                                              m_motif_seeder;
 
@@ -154,6 +169,10 @@ namespace SBL
       Structure*                                                           m_struct_1;
       Structure*                                                           m_struct_2;
 
+      //! The aligned residues for the output
+      Structure*                                                           m_aligned_residues_1;
+      Structure*                                                           m_aligned_residues_2;
+
       //! \cond INTERNAL_PUBLIC_METHODS
 
       //! @}
@@ -181,6 +200,12 @@ namespace SBL
       //! @}
       //! \name Output Accessors
       //! @{
+
+      //! Return the aligned residues belonging to the first chain
+      inline Structure*& get_aligned_structure_1(){return this->m_aligned_residues_1; };
+
+      //! Return the aligned residues belonging to the second chain  
+      inline Structure*& get_aligned_structure_2(){return this->m_aligned_residues_2; };
 
       inline double get_motif_distance() {return this->m_motif_distance; };
 
@@ -238,6 +263,14 @@ namespace SBL
       //! \copydoc SBL::Modules::Module_base::report
       inline void report(const std::string& prefix);
 
+    private:
+
+
+      inline void update_aligned_structure_1();
+
+      inline void update_aligned_structure_2();
+
+
     };//end class T_Motif_distance_computer_module
 
     //Implementation
@@ -258,6 +291,8 @@ namespace SBL
     T_Motif_distance_computer_module(void)
       : Base()
     {
+      this->m_aligned_residues_1 = new Structure();
+      this->m_aligned_residues_2 = new Structure();
     };
 
     template <class ModuleTraits>
@@ -265,6 +300,8 @@ namespace SBL
     T_Motif_distance_computer_module(const Self& other)
       : Base()
     {
+      this->m_aligned_residues_1 = new Structure();
+      this->m_aligned_residues_2 = new Structure();
     };
 
     //! \endcond
@@ -309,6 +346,40 @@ namespace SBL
       this->m_motif_distance = this->m_motif_seeder.compute_distance();
 
       std::cout << "Motif distance: " << this->m_motif_distance << std::endl;
+
+      // compute the calpha ranks
+      this->m_calpha_rank_computer.get_first_structure() = this->get_struct_1();
+      this->m_calpha_rank_computer.get_second_structure() = this->get_struct_2();
+      this->m_calpha_rank_computer.get_alignment_engine() = this->m_engine;
+
+      this->m_calpha_rank_computer.compute_Calpha_atom_ranks();
+
+      this->update_aligned_structure_1();
+      this->update_aligned_structure_2();
+    };
+
+    template<class ModuleTraits>
+    void 
+    T_Motif_distance_computer_module<ModuleTraits>::
+    update_aligned_structure_1()
+    {
+      const Alignment_type& alignment = this->m_engine->get_alignment();
+      this->m_aligned_residues_1->clear();
+
+      for(unsigned i = 0; i < alignment.size(); i++)
+        this->m_aligned_residues_1->push_back((*this->get_struct_1())[alignment[i].first]);
+    };
+
+    template<class ModuleTraits>
+    void 
+    T_Motif_distance_computer_module<ModuleTraits>::
+    update_aligned_structure_2()
+    {
+      const Alignment_type& alignment = this->m_engine->get_alignment();
+      this->m_aligned_residues_2->clear();
+
+      for(unsigned i = 0; i < alignment.size(); i++)
+        this->m_aligned_residues_2->push_back((*this->get_struct_2())[alignment[i].second]);
     };
 
     template <class ModuleTraits>
