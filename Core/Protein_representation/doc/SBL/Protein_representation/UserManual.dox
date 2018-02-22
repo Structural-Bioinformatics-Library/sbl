@@ -58,10 +58,9 @@ In a nutshell:
 
 \li These functionalities are available upon using the loader
 T_Protein_representation_loader. This loader loads the PDB file into a
-Protein_representation. It forces the choice of one model if several
-are provided in the PDB file -- typically if the PDB file comes from
-NMR.
-
+Protein_representation.  Recall that a PDB file may defined several
+geometric models, typically if the PDB file comes from NMR.  If so,
+the loader forces the choice of one model.
 
 \li For  this model, a Protein_chain_representation is created for each polypeptide chain.
 
@@ -357,7 +356,7 @@ loader.set_alternate_coordinate(' ');
 \endverbatim
 \sbl_program_option_int{--model-number,ID of the model to be loaded from the PDB file (default is 1)}
 \verbatim
-loader.set_model_number(1);
+loader.set_PDB_model_number(1);
 \endverbatim
 \sbl_program_option_string{--chains,Subset of chains to be loaded.}
 \verbatim

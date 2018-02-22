@@ -310,7 +310,7 @@ namespace SBL
       static inline void set_alternate_coordinate(char altc);
 
       //! Set the model number for all input PDB
-      static inline void set_model_number(unsigned n);
+      static inline void set_PDB_model_number(unsigned n);
 
       //! Set the loaded chains (if only one or none were given)
       static inline void set_loaded_chains(const std::string& chains);
@@ -573,7 +573,7 @@ namespace SBL
     template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
     void
     T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::
-    set_model_number(unsigned n)
+    set_PDB_model_number(unsigned n)
     {
       Self::s_model_number = n;
     }
