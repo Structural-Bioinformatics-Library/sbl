@@ -207,21 +207,26 @@ typedefs warning) if compiling in debug mode,
 cmake variable <em>BUILD_STATIC_TYPE</em> was defined and set to
 <em>ON</em>.
 
-All this operations are done in  <em>cmake/Modules/UseSBL.cmake</em>:
+All these operations are done in  <em>cmake/Modules/UseSBL.cmake</em>:
 
 \include "UseSBL.cmake"
 
-\sbl_begin{blue}
 \subsection devel-with-sbl-compile-use-SBL-compiled Using Pre-compiled high level functionalities
 
 It is possible to use pre-compiled functionalities of the \SBL by
-adding SBL to the list of librairies SBL_USE_LIBS. In this way, all
-the high level functionalities available from the headers under
-include/SBL/lib can be used. In particular, this allows to reduce the
-compilation time. For a given functionality, its sources and headers
-are located in the package offering this functionality, in the lib/src
-and include/SBL/lib subfolders.
-\sbl_end{blue}
+adding SBL to the list of librairies SBL_USE_LIBS.  The incentive to do so 
+is  twofold:
+
+\li Reduce the compilation time -- main motivation.
+
+\li Enjoy the high level functionalities available from the headers under
+include/SBL/lib . Note that for a given package, the resources
+made available this way (cpp files and headers)
+are  located the lib/src 
+and include/SBL/lib subfolders of the package. As an example, one may check
+\sbl_ref_package{Molecular_potential_energy}  .
+
+
 
 \subsection devel-with-sbl-compile-create Creating a program
 
