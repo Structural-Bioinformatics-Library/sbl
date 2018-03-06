@@ -1,0 +1,379 @@
+/**
+\sbl_new_CSB_package{Protein_representation, F. Cazals and T. Dreyfus and R. Tetley, Here you should put an abstract of your package}
+*/
+
+/**
+\sbl_start_package_user_manual{Protein_representation}
+
+\sbl_add_logo_legend{Protein_representation}
+
+\sbl_add_authors{F. Cazals and T. Dreyfus and R. Tetley}
+
+\tableofcontents
+
+Illustration of Proteus, a god of changing nature, by <a
+HREF="https://en.wikipedia.org/wiki/Andrea_Alciato"> Andrea
+Alciato</a>. Similarly to Proteus, proteins keep changing shape, which
+is of paramount importance for the regulation of their functions.
+
+
+\section sec-Protein_representation-intro Introduction
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+Biomolecules in general and polypeptide chains (PC in this package) in
+particular are complex objects. Their description indeed involves data
+structures storing
+
+\li topological information i.e.  the covalent bonds -- see also \sbl_ref_package{Molecular_covalent_structure},
+
+\li geometric information i.e. the coordinates which may be Cartesian or internal 
+-- see also \sbl_ref_package{Molecular_coordinates} ,
+
+\li biophysical annotations inherently associated to the PCs:
+the hierarchical organization of PCs (atoms, amino-acids, whole chain),
+and also selected annotations (e.g. secondary structures). 
+Such annotations are stored within 
+\ESBTL data structures.
+
+It should be stressed that these three categories of information exist independently
+and may be used independently. For example:
+
+\li The study of interfaces within protein complexes using space filling models
+(solvent accessible models) only require lists of atoms and their radii.
+See e.g. the applications
+\sbl_ref_package{Space_filling_model_interface_finder} and 
+\sbl_ref_package{Space_filling_model_interface}.
+
+\li The study of conformations, say in the context of the exploration
+of potential (and free) energy landscape requires information on
+conformations and their energy. See e.g. the package
+\sbl_ref_package{Landscape_explorer} .
+
+
+<p> Because of these varying needs, this package provides
+functionalities to access all the information available at once.
+In a nutshell:
+
+
+\li These functionalities are available upon using the loader
+T_Protein_representation_loader. This loader loads the PDB file into a
+Protein_representation.  Recall that a PDB file may defined several
+geometric models, typically if the PDB file comes from NMR.  If so,
+the loader forces the choice of one model.
+
+\li For  this model, a Protein_chain_representation is created for each polypeptide chain.
+
+
+
+\section sec-Protein_representation-tuto Using Polypeptide chain representations
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+For one polypeptide chain, the following piece of code accesses:
+
+\li topological information encoded in the covalent structure,
+\li geometric information encoded in the conformation,
+\li biological/chemical information.
+
+\subsection sec-prep-load-chains Loading chains into Polypeptide_chain_representations
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Consider a PDB file containing one or several chains.  The loader
+creates one representation for each chain.  Alternatively, one
+specifies the chains to be loaded -- in which case the loader contains
+a map mapping a chain id to the corresponding protein representations.
+
+
+
+In the sequel, we show how to access the various pieces of information.
+The following point should be stressed:
+
+\li get_protein(0) : returns the Protein_representation associated
+with the first PDB file loaded (if the loader was fed with several PDB
+files).
+
+
+\snippet example_protein_representation.cpp loading
+
+\verbatim
+Covalent Structure File Loader statistics: 
+Number of loaded covalent structures: 1
+Details for each covalent structure :
+-- structure 1:
+-- -- Number of loaded atoms: 3408
+-- -- Number of particles: 5406
+-- -- Number of modeled particles: 3408
+-- -- Number of loaded conformations: 1
+-- -- Number of bonds: 5467
+-- -- Number of modeled bonds: 3469
+-- -- Number of built disulfide bonds: 4 / 4
+\endverbatim
+
+\subsection sec-prep-enum-atoms Enumerating atoms, residues, and the associated information
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+In the following, we access information associated with atoms: as an
+illustration, the first part of the snippet shows how to count
+elements of each type via a map; the second one collects the
+temperature factors of all atoms.
+
+In terms of data structures, dereferencing the iterator on atoms via 
+(*it) gives access to the 
+ <a HREF="http://esbtl.sourceforge.net/refman/doc/html/classESBTL_1_1Molecular__atom.html"> ESBTL::Molecular_atom</a>, 
+data structure.
+
+
+\snippet example_protein_representation.cpp count-elements
+
+\verbatim
+Number of elements of each type : 
+C : 613
+H : 264
+N : 193
+O : 185
+S : 10
+
+min / max / average of temperature factors : 0 84.09 28.3898
+\endverbatim
+
+\subsection sec-prep-iterate-backbone Iterate on the backbone
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+In the following, an iterator on the backbone is used
+to store all backbone atoms into three containers,
+respectively for  Calpha, C, N.
+As previously, backbone atoms are returned as 
+<a HREF="http://esbtl.sourceforge.net/refman/doc/html/classESBTL_1_1Molecular__atom.html"> ESBTL::Molecular_atom</a> .
+
+\snippet example_protein_representation.cpp collect-backbone
+
+\verbatim
+Found in the backbone : 129 CA, 129 C, 129 N.
+\endverbatim
+
+\subsection sec-prep-count-residues Counting residues by type
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Molecular residues are accessed via the class
+><a HREF="http://esbtl.sourceforge.net/refman/doc/html/classESBTL_1_1Molecular__residue.html"> ESBTL::Molecular_residue</a></li>
+from \ESBTL. Collecting residues of a given type is straightforward:
+
+\snippet example_protein_representation.cpp count-residues
+
+\verbatim
+Number of residues of each type : 
+ALA : 12
+ARG : 11
+ASN : 14
+ASP : 7
+CYS : 8
+GLN : 3
+GLU : 2
+GLY : 12
+HIS : 1
+ILE : 6
+LEU : 8
+LYS : 6
+MET : 2
+PHE : 3
+PRO : 2
+SER : 10
+THR : 7
+TRP : 6
+TYR : 3
+VAL : 6
+\endverbatim
+
+
+\subsection sec-prep-xyz Accessing the Cartesian atomic coordinates
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+In the following,  we show how to compute the center of mass of Calpha carbons, in a pedestrian way.
+
+The example also calls the function compute_heavy_atoms_center_of_mass(), whose name is self-explanatory.
+
+\snippet example_protein_representation.cpp com
+
+\verbatim
+Center of mass of CA : (53.2452, -17.1442, 7.57498)
+
+Center of mass of Heavy atoms: (53.1526, -17.1834, 7.31916)
+\endverbatim
+
+\subsection sec-prep-xyz-change Changing the  Cartesian atomic coordinates
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The following example shows how to change Cartesian coordinates:
+
+\snippet example_protein_representation.cpp move-atoms
+
+\verbatim
+Distance between new and old center of mass: 2
+\endverbatim
+
+
+\sbl_begin{remark}
+As mentioned in Introduction, the  Cartesian coordinates are available via two channels:
+the data structures for  the information contained in the PDB file, and the data structures
+dedicated to the geometry. These two channels are coherent provided that
+the  Cartesian coordinates were not changed. If so, the changed coordinates *must* be accessed
+via the conformation.
+\sbl_end{remark}
+
+
+\subsection sec-prep-internal-coords Accessing internal coordinates
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+In the following, we show how to access internal coordinates, namely
+  bond lengths,  valence angles, and dihedral angles. Note in particular 
+that the latter can be used to produce the so-called
+<a HREF="https://en.wikipedia.org/wiki/Ramachandran_plot">  ramachandran plot</a>.
+See also Fig.  \ref  dihedral-angles-backbone.
+
+This first snippet illustrates iterators returning all internal
+coordinates, which are accessed via dedicated iterators:
+
+\snippet example_protein_representation.cpp int-coords
+
+\verbatim
+Mean bond length: 2.0449
+Mean valence angle: 1.63797
+Mean dihedral angle: 0.222753
+Mean phi angle: -1.05698
+Mean psi angle: 0.52554
+Mean omega angle: 0.425752
+\endverbatim
+
+
+This second snippet focuses on the dihedral angles associated with a
+given residue:
+
+\snippet example_protein_representation.cpp dihedral-per-residue
+
+\verbatim
+Residue 2 has Phi angle: -1.87983, Psi angle: 2.15193 and Omega angle: 3.11996
+Residue 33 has Phi angle: -1.04222, Psi angle: -0.895227 and Omega angle: -3.08817
+\endverbatim
+
+\anchor dihedral-angles-backbone
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/dihedral-angles-backbone.png" height="400"/>
+</td></tr>
+<tr><td class="caption"> 
+<b> Dihedral angles along the backbone of a polypeptide chain.</b>
+By convention, the three angles
+display, namely \eql{\Phi, \Psi, \omega},
+are associated with the i-th amino-acid.
+</td></tr>
+</table>
+</center>
+
+
+\section sec-Protein_representation-impl Implementation and functionalities
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-prep-ds Data structures and classes
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+As mentioned in Introduction, PC come with topological, geometric, and
+biophysical information.  This package provides three main classes:
+
+\li T_Protein_representation_loader : the loader , which processes PDB files. It follows
+the loader concept as defined in \sbl_ref_package{Module_base} .
+
+\li SBL::CSB::T_Polypeptide_chain_representation: data structure to access the topological, geometric and biophysical information
+associated with a PC.
+
+\li SBL::CSB::T_Protein_representation:  data structure mapping chain ids to their Polypeptide_chain_representation
+
+
+Internally, the topological, geometric, and biophysical pieces of
+information are stored into the following DS:
+
+
+<ul>
+<li>
+topological information: T_Molecular_covalent_structure, from package \sbl_ref_package{Molecular_covalent_structure}
+</li>
+
+<li>
+geometric information: ConformationTraits, namely any data structure accommodating a conformation i.e. 
+a d-dimensional point. The simplest such data structure  is a vector of doubles, but more involved options
+are made available  in package \sbl_ref_package{ConformationTraits} .
+</li>
+
+<li> biophysical annotations: in \ESBTL, recall that a molecular system
+refers to a collection of molecular models -- as found in a typical
+PDB file. Biophysical annotations, including the hierarchy associated
+with a PC (chain, a.a., atoms), are stored within 
+<ul> 
+<li><a HREF="http://esbtl.sourceforge.net/refman/doc/html/classESBTL_1_1Molecular__chain.html"> ESBTL::Molecular_chain</a></li>
+<li><a HREF="http://esbtl.sourceforge.net/refman/doc/html/classESBTL_1_1Molecular__residue.html"> ESBTL::Molecular_residue</a></li>
+<li><a HREF="http://esbtl.sourceforge.net/refman/doc/html/classESBTL_1_1Molecular__atom.html"> ESBTL::Molecular_atom</a></li>
+</ul>
+</li>
+</ul>
+
+
+\subsection sec-prep-opt Options offered by these classes
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The loader SBL::IO::T_Protein_representation_loader has a number of
+options listed below, that can be set either from the command line
+using the \sbl_ref_package{Module_base} framework, or directly using
+appropriate methods :
+
+\sbl_program_option_string{--pdb-file, Input PDB file}
+\verbatim
+loader.add_input_file_name("/path/to/pdb");
+\endverbatim
+\sbl_program_option{--water,loads water molecules}
+\verbatim
+loader.set_loaded_water(true);
+\endverbatim
+\sbl_program_option{--hetatoms,loads hetero-atoms}
+\verbatim
+loader.set_loaded_hetatoms(true);
+\endverbatim
+\sbl_program_option_int{--coarse-level,coarse level for the covalent structure (0 : none, 1 : heavy atoms, 2 : residues)}
+\verbatim
+loader.set_coarse_level(0);
+\endverbatim
+\sbl_program_option{--no-ss-bonds,does not perform disulfide bonds calculations}
+\verbatim
+loader.set_without_disulfide_bonds(true);
+\endverbatim
+\sbl_program_option{--occupancy-policy,Selection policy for atoms with no alternate location and occupancy not equal to 1. Allowed values are: 1 (all)\, 2 (forbbiden, default)\, 3 (none)\, 4 (max)\, 5 (min)}
+\verbatim
+loader.set_occupancy_factor(2);
+\endverbatim
+\sbl_program_option_string{--alternate,Alternate coordinates: alternative to be used (char)}
+\verbatim
+loader.set_alternate_coordinate(' ');
+\endverbatim
+\sbl_program_option_int{--model-number,ID of the model to be loaded from the PDB file (default is 1)}
+\verbatim
+loader.set_PDB_model_number(1);
+\endverbatim
+\sbl_program_option_string{--chains,Subset of chains to be loaded.}
+\verbatim
+loader.set_loaded_chains("ABC");
+\endverbatim
+\sbl_program_option{--allow-incomplete-chains,Allows to load residues even if there are missing ones.}
+\verbatim
+loader.set_allow_incomplete_chains(true);
+\endverbatim
+
+
+\subsection sec-prep-code-examples Examples
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\snippet example_protein_representation.cpp includes
+
+\snippet example_protein_representation.cpp typedefs
+
+\sbl_end_package_user_manual{Protein_representation}
+*/

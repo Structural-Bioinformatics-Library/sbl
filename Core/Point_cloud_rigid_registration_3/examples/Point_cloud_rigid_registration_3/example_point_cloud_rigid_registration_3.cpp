@@ -1,5 +1,6 @@
 #include <iostream>
 #include <fstream>
+#include <random>
 
 #include <SBL/GT/Point_cloud_rigid_registration_3.hpp>
 #include <CGAL/Cartesian.h>
@@ -27,12 +28,16 @@ int main(int argc, char *argv[])
   std::vector<K::FT> points_registered;
   std::vector<Point_3> points_transformed;
 
+  std::mt19937 gen(1); //Standard mersenne_twister_engine seeded with rd()
+  std::uniform_real_distribution<> dis(0.0, 1.0);
+
   //Rotates and translates the input points
   for(unsigned i = 0; i < points.size(); i++)
     {
       K::FT x = std::cos(CGAL_PI/4)*points[i].x() - std::sin(CGAL_PI/4)*points[i].y();
       K::FT y = std::sin(CGAL_PI/4)*points[i].x() + std::cos(CGAL_PI/4)*points[i].y();
-      points_transformed.push_back(Point_3(x + 1, y, points[i].z()));
+      K::FT noize = dis(gen); 
+      points_transformed.push_back(Point_3(x+20, y+noize, points[i].z()));
     }
 
   //Makes the registration

@@ -127,8 +127,12 @@ namespace SBL
       bool    m_has_transformation;
 
       Matrix  m_U;
-      
-      Point_3 m_centroid; 
+
+      Point_3 m_centroid;
+
+      std::vector<double> m_weights;
+
+      bool m_use_weights;
 
     public:
 
@@ -138,7 +142,14 @@ namespace SBL
       //! Initialize the transformation from 1 to 2;
       template <class InputIterator1, class InputIterator2>
       inline T_Point_cloud_rigid_registration_3(InputIterator1 begin_1, InputIterator1 end_1,
-						InputIterator2 begin_2, InputIterator2 end_2);
+                                                InputIterator2 begin_2, InputIterator2 end_2);
+
+      //! Initialize the weighted transformation from 1 to 2;
+      template <class InputIterator1, class InputIterator2>
+      inline T_Point_cloud_rigid_registration_3(InputIterator1 begin_1, InputIterator1 end_1,
+                                                InputIterator2 begin_2, InputIterator2 end_2,
+                                                std::vector<double> weights);
+
 
     private:
       
@@ -148,7 +159,11 @@ namespace SBL
       
       //! Make the rigid registration of the second matrix wrt the first matrix.
       inline void compute_transformation(const Matrix& Y, const Matrix& X, unsigned dimension); 
-      
+
+      //! Make the rigid registration of the second container wrt to the transformation and the given centroid.
+      template <class OutputIterator>
+      inline OutputIterator make_transformation(const Matrix& X, unsigned size, unsigned dimension, const Point_3& ref_centroid, OutputIterator out)const; 
+            
       //! Make the rigid registration of the second container wrt the first container.
       template <class OutputIterator>
       inline OutputIterator make_transformation(const Matrix& X, unsigned size, unsigned dimension, OutputIterator out)const; 
@@ -156,6 +171,12 @@ namespace SBL
       template <class PointContainer>
       inline Point_3 compute_centroid(const PointContainer& x)const; 
       
+      template <class PointContainer>
+      inline Point_3 compute_centroid(const PointContainer& x, bool use_weights)const; 
+
+      template <class PointContainer>
+      inline Point_3 compute_weighted_centroid(const PointContainer& x)const;
+
       template <class PointContainer>
       inline Matrix compute_centered_matrix(const PointContainer& x, const Point_3& centroid)const; 
       
@@ -167,7 +188,11 @@ namespace SBL
       //! Make the rigid registration of the container wrt the internal transformation.
       template <class PointContainer, class OutputIterator>
       inline OutputIterator transform(const PointContainer& points, OutputIterator out)const; 
-  
+
+      //! Make the rigid registration of the container wrt the internal transformation and given centroid.
+      template <class PointContainer, class OutputIterator>
+      inline OutputIterator transform(const PointContainer& points, const Point_3& ref_centroid, OutputIterator out)const; 
+    
       //! Same as before, but input is coordinates
       template <class InputIterator, class OutputIterator>
       inline OutputIterator transform(unsigned size, InputIterator begin, InputIterator end, OutputIterator out)const;
@@ -176,7 +201,14 @@ namespace SBL
       template <class InputIterator, class OutputIterator>
       inline OutputIterator transform(InputIterator begin, InputIterator end, OutputIterator out)const;  
 
-    public: 
+      //! Initialize the weights (for weighted version)
+      inline void set_weights(std::vector<double> weights) {this->m_weights = weights; this->m_use_weights = true; };
+
+      //! Print the matrix.
+      inline void print_transform_matrix() const;
+
+
+    public:
     
       //! Make the rigid registration of the second container wrt the first container, and return it in the output iterator.
       template <class PointContainer1, class PointContainer2, class OutputIterator>
@@ -200,6 +232,7 @@ namespace SBL
     T_Point_cloud_rigid_registration_3<FT>::
     T_Point_cloud_rigid_registration_3(void)
     {
+      this->m_use_weights = false;
       this->m_has_transformation = false;
     }
   
@@ -207,8 +240,9 @@ namespace SBL
     template <class InputIterator1, class InputIterator2>
     T_Point_cloud_rigid_registration_3<FT>::
     T_Point_cloud_rigid_registration_3(InputIterator1 begin_1, InputIterator1 end_1,
-				       InputIterator2 begin_2, InputIterator2 end_2)
+                                       InputIterator2 begin_2, InputIterator2 end_2)
     {
+      this->m_use_weights = false;
       this->m_has_transformation = true;
 
       assert(begin_1 != end_1);
@@ -217,6 +251,55 @@ namespace SBL
       assert(std::distance(begin_1, end_1) % 3 == 0);
     
       int n = std::distance(begin_1, end_1) / 3;
+
+      std::vector<Point_3> points_1;
+      InputIterator1 it_1 = begin_1; 
+      for(unsigned i = 0; i < n; i++)
+	{
+	  FT x = *it_1;
+	  it_1++;
+	  FT y = *it_1;
+	  it_1++;
+	  FT z = *it_1;
+	  it_1++;
+	  points_1.push_back(Point_3(x, y, z));
+	}
+    
+      std::vector<Point_3> points_2;
+      InputIterator2 it_2 = begin_2; 
+      for(unsigned i = 0; i < n; i++)
+	{
+	  FT x = *it_2;
+	  it_2++;
+	  FT y = *it_2;
+	  it_2++;
+	  FT z = *it_2;
+	  it_2++;
+	  points_2.push_back(Point_3(x, y, z));
+	}
+
+      this->compute_transformation(points_1, points_2);
+    }
+    
+    template <class FT>
+    template <class InputIterator1, class InputIterator2>
+    T_Point_cloud_rigid_registration_3<FT>::
+    T_Point_cloud_rigid_registration_3(InputIterator1 begin_1, InputIterator1 end_1,
+                                       InputIterator2 begin_2, InputIterator2 end_2,
+                                       std::vector<double> weights)
+    {
+      this->m_use_weights = true;
+      this->m_has_transformation = true;
+      this->m_weights = weights;
+
+      assert(begin_1 != end_1);
+      assert(begin_2 != end_2);
+      assert(std::distance(begin_1, end_1) == std::distance(begin_2, end_2));
+      assert(std::distance(begin_1, end_1) % 3 == 0);
+
+      int n = std::distance(begin_1, end_1) / 3;
+
+      assert(n == weights.size());
 
       std::vector<Point_3> points_1;
       InputIterator1 it_1 = begin_1; 
@@ -280,7 +363,16 @@ namespace SBL
     {
       // 2. opt translation
       // 2a. Computes covariance matrix C = X * Y^t; then, decompose C as C = V S W^t
-      Matrix C  = X * Y.transpose();
+      // Or in case of weighted compute the weighted covariance matrix
+      Matrix C(dimension, dimension);
+      if(!this->m_use_weights)
+        C = X * Y.transpose();
+      else
+        {
+          C = Matrix::Zero(dimension, dimension);
+          for (std::size_t i = 0; i < X.cols(); i++)
+            C += this->m_weights[i] * X.col(i) * (Y.col(i)).transpose();
+        }
 
       // 3 Computes SVD decomposition C = V S W^t
       Eigen::JacobiSVD<Matrix> svd(C, Eigen::ComputeFullU | Eigen::ComputeFullV);
@@ -314,23 +406,80 @@ namespace SBL
     OutputIterator
     T_Point_cloud_rigid_registration_3<FT>::make_transformation(const Matrix& X, unsigned size, unsigned dimension, OutputIterator out)const
     {      
+      return this->make_transformation(X, size, dimension, this->m_centroid, out);
+    }
+
+    template <class FT>
+    template <class OutputIterator>
+    OutputIterator
+    T_Point_cloud_rigid_registration_3<FT>::make_transformation(const Matrix& X, unsigned size, unsigned dimension,const Point_3& ref_centroid, OutputIterator out)const
+    {      
       Matrix U_X = this->m_U*X; // 2nd struct transformed 
       for(unsigned i = 0; i < size; i++)
-	for(unsigned j = 0; j < dimension; j++)
-	  *out = U_X(j, i) + this->m_centroid[j];
+        for(unsigned j = 0; j < dimension; j++)
+          *out = U_X(j, i) + ref_centroid[j];
       return out;
     }
-    
+
+    template <class FT>
+    void
+    T_Point_cloud_rigid_registration_3<FT>::print_transform_matrix()const
+    {
+      for(unsigned i = 0; i < 3; i++)
+        {
+          for(unsigned j = 0; j < 3; j++)
+            std::cout << "\t" << this->m_U(i, j);
+          std::cout << std::endl;
+        }
+      std::cout << std::endl << std::endl;
+    }
+
     template <class FT>
     template <class PointContainer>
     typename T_Point_cloud_rigid_registration_3<FT>::Point_3
     T_Point_cloud_rigid_registration_3<FT>::compute_centroid(const PointContainer& x)const
     {
+      return this->compute_centroid(x, this->m_use_weights);
+    }
+
+    template <class FT>
+    template <class PointContainer>
+    typename T_Point_cloud_rigid_registration_3<FT>::Point_3
+    T_Point_cloud_rigid_registration_3<FT>::compute_weighted_centroid(const PointContainer& x)const
+    {
       CGAL::NT_converter<typename PointContainer::value_type::R::FT, FT> converter;
-      typename PointContainer::value_type c = CGAL::centroid(x.begin(), x.end());
+      std::size_t w_index = 0;
+      FT total_weight = 0;
+      FT c_x = 0;
+      FT c_y = 0;
+      FT c_z = 0;
+      for(typename PointContainer::const_iterator it = x.begin();
+          it != x.end();
+          it++)
+        {
+          c_x += (*it)[0] * this->m_weights[w_index];
+          c_y += (*it)[1] * this->m_weights[w_index];
+          c_z += (*it)[2] * this->m_weights[w_index];
+          total_weight+=this->m_weights[w_index++];
+        }
+      return Point_3(converter(c_x/total_weight),converter(c_y/total_weight),converter(c_z/total_weight));
+    }
+
+    template <class FT>
+    template <class PointContainer>
+    typename T_Point_cloud_rigid_registration_3<FT>::Point_3
+    T_Point_cloud_rigid_registration_3<FT>::compute_centroid(const PointContainer& x, bool use_weights)const
+    {
+      CGAL::NT_converter<typename PointContainer::value_type::R::FT, FT> converter;
+      typename PointContainer::value_type c;
+      if(use_weights)
+        return this->compute_weighted_centroid(x);
+        //c = CGAL::weighted_centroid(x.begin(), x.end(), this->m_weights);
+      else
+        c = CGAL::centroid(x.begin(), x.end());
       return Point_3(converter(c[0]),converter(c[1]),converter(c[2]));
     }
-    
+
     template <class FT>
     template <class PointContainer>
     typename T_Point_cloud_rigid_registration_3<FT>::Matrix
@@ -365,20 +514,40 @@ namespace SBL
     T_Point_cloud_rigid_registration_3<FT>::transform(const PointContainer& x, OutputIterator out)const
     {
       if(!this->m_has_transformation)
-	return this->points_to_coordinates(x, out);
-	      
+        return this->points_to_coordinates(x, out);
+
       assert(!x.empty());
       assert(x.front().dimension() == 3);
 
       // 1a. compute the centroids, and use them to fill the matrices
-      // 1b. fill the two 3xn matrices, and translate wrt to respective centroids  
-      Point_3 centroid_x = this->compute_centroid(x);
+      // 1b. fill the two 3xn matrices, and translate wrt to respective centroids
+      Point_3 centroid_x = this->compute_centroid(x, false);
       Matrix X = this->compute_centered_matrix(x, centroid_x);
 
       //6. rotates X to Y, and translates it back from the centroid of Y
       return this->make_transformation(X, x.size(), x.front().dimension(), out);
     }
     
+    template <class FT>
+    template <class PointContainer, class OutputIterator>
+    OutputIterator 
+    T_Point_cloud_rigid_registration_3<FT>::transform(const PointContainer& x, const Point_3& ref_centroid, OutputIterator out)const
+    {
+      if(!this->m_has_transformation)
+        return this->points_to_coordinates(x, out);
+
+      assert(!x.empty());
+      assert(x.front().dimension() == 3);
+
+      // 1a. compute the centroids, and use them to fill the matrices
+      // 1b. fill the two 3xn matrices, and translate wrt to respective centroids
+      //Point_3 centroid_x = this->compute_centroid(x, false);
+      Matrix X = this->compute_centered_matrix(x, ref_centroid);
+
+      //6. rotates X to Y, and translates it back from the centroid of Y
+      return this->make_transformation(X, x.size(), x.front().dimension(), out); //ref_centroid, out);
+    }
+        
     template <class FT>
     template <class InputIterator, class OutputIterator>
     OutputIterator 
@@ -472,7 +641,7 @@ namespace SBL
     template <class InputIterator1, class InputIterator2, class OutputIterator>
     OutputIterator
     T_Point_cloud_rigid_registration_3<FT>::operator()(InputIterator1 begin_1, InputIterator1 end_1,
-						       InputIterator2 begin_2, InputIterator2 end_2, OutputIterator out)
+                                                       InputIterator2 begin_2, InputIterator2 end_2, OutputIterator out)
     {
       std::vector<Point_3> points_1(begin_1, end_1);
       std::vector<Point_3> points_2(begin_2, end_2);
