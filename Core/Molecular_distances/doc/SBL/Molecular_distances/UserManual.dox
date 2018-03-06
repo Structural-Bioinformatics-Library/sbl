@@ -12,8 +12,6 @@
 
 \section sec-mol-dist-intro Introduction
 
-\tored{Tom: intro re-written}
-
 Molecular distances aim to compare different conformations of the same
 molecule or complex.
 
@@ -46,8 +44,6 @@ require an alignment. Such calculations are  available shortly
 in the  package \sbl_ref_package{Molecular_distances_flexible} .
 
 \section sec-mol-dist-implementation-cartesian Implementation: distances based on Cartesian coordinates
-
-\tored{Tom: the following subsection is new}
 
 \subsection sec-mol-dist-mappings Mapping between atoms
 
