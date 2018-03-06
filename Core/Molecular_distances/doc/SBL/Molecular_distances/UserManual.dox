@@ -42,9 +42,8 @@ following three modes used in distance calculations:
 
 
 For proteins which do not have the same sequence, distance calculations
-require an alignment. Such calculations will be made available shortly
-in a different package.
-
+require an alignment. Such calculations are  available shortly
+in the  package \sbl_ref_package{Molecular_distances_flexible} .
 
 \section sec-mol-dist-implementation-cartesian Implementation: distances based on Cartesian coordinates
 
