@@ -148,9 +148,9 @@ namespace SBL
       //! \name Other Types
       //! @{
 
-    private:
-
       typedef typename ESBTL_molecular_system::Model                     Molecular_geometric_model;
+
+    private:
   
       //! Occupancy policy: there is no occupancy.
       typedef ESBTL::No_occupancy_policy<PDBLineFormat>                  No_occupancy_policy;

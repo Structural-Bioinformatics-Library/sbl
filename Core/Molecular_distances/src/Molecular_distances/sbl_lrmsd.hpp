@@ -53,6 +53,10 @@
 #include <SBL/Models/Conformation_traits_point_d.hpp>
 #endif
 
+#ifndef _SBL_MODELS_CONFORMATION_TRAITS_VECTOR_HPP_
+#include <SBL/Models/Conformation_traits_vector.hpp>
+#endif
+
 #include<iostream>
 
 typedef Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic>  Matrix;
@@ -87,6 +91,48 @@ void parse_command_line(int argc, char*argv[], MolecularGeometryLoader& loader, 
 	("registered-conformations,r", 
 	 boost::program_options::bool_switch(&save_registered_conformations)->default_value(false)->implicit_value(true),
 	 "Save in a file the registered conformations");
+
+      desc.add(loader.add_options());
+      boost::program_options::variables_map vm;        
+      boost::program_options::command_line_parser parser(argc,argv);
+      parser.allow_unregistered().options(desc);
+      boost::program_options::parsed_options parsed=parser.run();
+      boost::program_options::store(parsed, vm);
+      boost::program_options::notify(vm); // recognized options
+      
+      if(vm.count("help"))
+	{
+	  std::cerr << "Compute the least-RMSD between the first given conformation and all other ones." << std::endl;
+	  std::cerr << desc << std::endl;
+	  exit(EXIT_SUCCESS);
+	}  
+      
+      std::string message;
+      if(!loader.check_options(message))
+	{
+	  std::cerr << message << std::endl;
+	  exit(EXIT_FAILURE);
+	}  
+    }
+  catch(std::exception& e) 
+    {
+      std::cerr << "Program options error: " << e.what() << std::endl;
+      std::exit(1);
+    }
+
+}
+
+template <class MolecularGeometryLoader>
+void parse_command_line_pdb_pair(int argc, char*argv[], MolecularGeometryLoader& loader, int& grain_mode)
+{
+  try
+    {
+      boost::program_options::options_description desc("Options");
+      desc.add_options()
+	("help,h","Print this help message.")
+	("grain-mode", 
+	 boost::program_options::value(&grain_mode)->default_value(2),
+	 "Grain mode :\n\t-- 0 for all atoms (hydrogens should be in the same order)\n\t-- 1 for heavy atoms\n\t--2 for c-alpha (default)");
 
       desc.add(loader.add_options());
       boost::program_options::variables_map vm;        
