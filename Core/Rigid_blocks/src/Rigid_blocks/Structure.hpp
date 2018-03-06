@@ -166,7 +166,11 @@ public:
   template <class Viewer>
   inline static void Molecular_view(Viewer& viewer, Self& other)
   {
-    SBL::IO::Molecular_view<Viewer, Residue>(viewer, *other.residue());
+    for(Atoms_iterator a_it = other.residue()->atoms_begin();
+        a_it != other.residue()->atoms_end();
+        a_it++)
+      SBL::IO::Molecular_view<Viewer, typename Residue::Atom>(viewer, *a_it);
+    //SBL::IO::Molecular_view<Viewer, Residue>(viewer, *other.residue());
   }
 
   template <class Archive>

@@ -26,9 +26,10 @@
 #ifndef _SBL_CSB_ITERATIVE_ALIGNERS_HPP_
 #define _SBL_CSB_ITERATIVE_ALIGNERS_HPP_
 
-/** \file Kpax.hpp
-    \brief Given two structures (as list of cannonized C-alpha paths), align them using iterative aligners with various
-    seeding strategies such as: the Kpax algorithm from D. Ritchie (add ref), the Apurva algorithm (add ref).  
+/** \file Iterative_aligners.hpp
+    \brief Given two structures, align them using iterative aligners with various
+    seeding strategies such as: the Kpax algorithm from D. Ritchie (add ref), the Apurva algorithm (add ref).
+    Also provides an identity iterative alignment which queries an identity alignment for the best local fit.
    \author F. Cazals and T. Dreyfus and R. Tetley
    \details 
    <b>Namespace</b>: None\n
@@ -47,7 +48,11 @@
 #endif
 
 #ifndef _SBL_CSB_ITERATIVE_ALIGNER_HPP_
-#include <SBL/CSB/Iterative_alignment.hpp>
+#include <SBL/CSB/Iterative_aligner.hpp>
+#endif
+
+#ifndef _SBL_CSB_IDENTITY_ITERATIVE_ALIGNER_HPP_
+#include <SBL/CSB/Identity_iterative_aligner.hpp>
 #endif
 
 #ifndef _SBL_CSB_KPAX_SEEDER_HPP_
@@ -56,6 +61,10 @@
 
 #ifndef _SBL_CSB_APURVA_SEEDER_HPP_
 #include <SBL/CSB/Apurva_seeder.hpp>
+#endif
+
+#ifndef _SBL_CSB_BASIC_SEEDER_HPP_
+#include <SBL/CSB/Basic_seeder.hpp>
 #endif
 
 namespace SBL
@@ -122,6 +131,28 @@ namespace SBL
     public:
 
       inline T_Apurva_iterative() : Base() {};
+
+    };
+
+    //Identity iterative alignment
+    template <class StructureType>
+    class T_Identity_iterative : public T_Identity_iterative_aligner<StructureType, T_Basic_seeder<StructureType>, G_Score_computer>
+    {
+    public:
+
+      typedef StructureType                                                                          Structure_type;
+
+      typedef T_Identity_iterative<Structure_type>                                                   Self;
+
+      typedef T_Basic_seeder<Structure_type>                                                         Seeder;
+
+      typedef T_Identity_iterative_aligner<Structure_type,
+                                           Seeder,
+                                           G_Score_computer>                                         Base;
+
+    public:
+
+      inline T_Identity_iterative() : Base() {};
 
     };
    

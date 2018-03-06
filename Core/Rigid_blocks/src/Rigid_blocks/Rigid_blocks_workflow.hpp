@@ -56,6 +56,10 @@
 #include <SBL/Modules/Pairwise_structural_alignment_module.hpp>
 #endif
 
+#ifndef _SBL_MODULES_ALIGNMENT_STRUCTURES_MODULE_HPP_
+#include <SBL/Modules/Alignment_structures_module.hpp>
+#endif
+
 #ifndef _SBL_MODULES_INCREMENTAL_RESIDUE_CONTACT_MAP_MODULE_HPP_
 #include <SBL/Modules/Incremental_residue_contact_map_module.hpp>
 #endif
@@ -66,6 +70,10 @@
 
 #ifndef _SBL_IO_MULTIPLE_ARCHIVES_SERIALIZATION_XML_OARCHIVE_HPP_
 #include <SBL/IO/Multiple_archives_serialization_xml_oarchive.hpp>
+#endif
+
+#ifndef _ITERATIVE_ALIGNMENT_MODULE_HPP_
+#include "Iterative_alignment_module.hpp"
 #endif
 
 //Standard libraries
@@ -185,6 +193,9 @@ public:
   //! Structural alignment
   typedef SBL::Modules::T_Pairwise_structural_alignment_module<Traits>                           Pairwise_structural_alignment_module;
 
+  //! Iterative alignment
+  typedef T_Iterative_alignment_module<Traits>                                                   Iterative_alignment_module;
+
   //! A functor to set the multiple so called rigid blocks which need to be aligned
   class Set_blocks_for_PSAM;
 
@@ -209,11 +220,6 @@ public:
 
   //! \copydoc SBL::Modules::T_Module_conjunction
   typedef SBL::Modules::T_Module_conjunction<MTB_analyzer_module, MTB_analyzer_module>           MTB_analyzer_modules;
-
-
-  //XRT: THIS IS TEMPORARY UNTIL A CORRECT METHOD HAS BEEN IMPLEMENTED
-  // USED TO BRANCH THE RESULTS FROM THE FINAL MODULE AND BOOTSTRAP CORRECTLY
-  typedef SBL::Modules::T_Blank_module<Traits>                                                   Blank_module;
 
   //--------------------- Other requirements ------------------//
 
@@ -274,6 +280,9 @@ private:
   //! The distance computer. To report the distance in the same .xml file as other informations.
   Workflow_vertex                              m_distance_computer;
 
+  //! The iterative alignment
+  Workflow_vertex                              m_iterative_alignment;
+
   //! The first structure to be compared.
   Structure                                    m_chain_one;
 
@@ -297,9 +306,6 @@ private:
 
   //! The domains
   static std::vector<string>                   s_domains;
-
-  //! Number of bootstrap iterations
-  static unsigned                              s_bootstrap;
 
   //! @}
   // \name Constructor
@@ -350,6 +356,16 @@ private :
   static inline void set_particles_for_psam(MTB_analyzer_modules* morse_smale_modules, 
                                             PSAM_module_collection* psam_modules);
 
+
+  //! Build the motif graph and compute flexible lRMSD
+  static inline void prepare_motifs_for_distance_computation(PSAM_module_collection* psam_modules,
+                                                             Motif_distance_computer_module* md_module);
+
+
+  //! Seed the iterative alignment
+  static inline void seed_iterative_alignment(Motif_distance_computer_module* md_module,
+                                              Iterative_alignment_module* iterative_alignment_module);
+
   //! Explore the persistence diagrams
   static inline void explore_persistence_diagram(MTB_analyzer_module* MSW_one,
                                                  MTB_analyzer_module* MSW_two,
@@ -377,31 +393,6 @@ private :
   static inline void instantiate_power_set_from_connected_components(std::vector<Connected_component> connected_components,
                                                                      Graph* g,
                                                                      std::vector<Structure>& power_set);
-
-
-  static inline void prepare_motifs_for_distance_computation(PSAM_module_collection* psam_modules,
-                                                             Motif_distance_computer_module* md_module)
-;
-
-  //XRT: AWAITING REDESIGN FOR BOOTSTRAPING... THIS IS TEMPORARY
-  static inline void bootstrap(Motif_distance_computer_module* md_module,
-                               Blank_module* brancher_module);
-
-
-  static inline void bootstrap_contact_map_one(Blank_module* brancher_module,
-                                               Residue_contact_map_module* contact_map_module);
-
-  static inline void bootstrap_contact_map_two(Blank_module* brancher_module,
-                                               Residue_contact_map_module* contact_map_module);
-
-  //XRT: KEPT HERE UNTIL FURTHER NOTICE (FIX THE PROBLEM WITH BRANCHING)
-  // static inline void bootstrap_contact_map_one(Motif_distance_computer_module* md_module,
-  //                                              Residue_contact_map_module* contact_map_module);
-
-  // static inline void bootstrap_contact_map_two(Motif_distance_computer_module* md_module,
-  //                                              Residue_contact_map_module* contact_map_module);
-
-  static inline bool bootstrap_condition(Motif_distance_computer_module* md_module);
 
   static inline bool check_block_domain_homogeneity(const Structure& s1, const Structure& s2);
 
@@ -472,11 +463,6 @@ T_Rigid_blocks_workflow<Traits>::s_size_diff = 10;
 template <class Traits>
 std::vector<string>
 T_Rigid_blocks_workflow<Traits>::s_domains;
-
-template <class Traits>
-unsigned
-T_Rigid_blocks_workflow<Traits>::s_bootstrap = 0;
-
 
 template <class Traits>
 class T_Rigid_blocks_workflow<Traits>::
@@ -649,11 +635,7 @@ add_workflow_options()
      "Filter the disulfides out. ")
     ("domains",
      boost::program_options::value<std::vector<string> >(&this->s_domains)->multitoken()->default_value(std::vector<string>{"ALL"}, "ALL"),
-     "Keep only the specified domains for the comparison. By default takes all.")
-    ("bootstrap",
-     boost::program_options::value<unsigned>(&this->s_bootstrap)->default_value(0),
-     "The number of bootstrap iterations.")
-    ;
+     "Keep only the specified domains for the comparison. By default takes all.");
   this->m_workflow.add_options(this->m_options, false);
   
 }
@@ -689,19 +671,22 @@ report_persistent_motifs()
 
   { // To make sure the archive closes
     Archive ar(out);    
-    PSAM_module_collection& psams = (PSAM_module_collection&) this->m_workflow.get_module(m_psams);
-    Pairwise_structural_alignment_module& ref_alignment = (Pairwise_structural_alignment_module&) this->m_workflow.get_module(m_alignment);
-    Motif_distance_computer_module& distance = (Motif_distance_computer_module&) this->m_workflow.get_module(m_distance_computer);
+    PSAM_module_collection& psams = (PSAM_module_collection&) this->m_workflow.get_module(this->m_psams);
+    Pairwise_structural_alignment_module& ref_alignment = (Pairwise_structural_alignment_module&) this->m_workflow.get_module(this->m_alignment);
+    Motif_distance_computer_module& distance = (Motif_distance_computer_module&) this->m_workflow.get_module(this->m_distance_computer);
+    Iterative_alignment_module& final_alignment = (Iterative_alignment_module&) this->m_workflow.get_module(this->m_iterative_alignment);
+    
+
     double ref_lRMSD = ref_alignment.get_alignment_lRMSD();
     double ref_sim = ref_alignment.get_similarity_percentage();
     double ref_id = ref_alignment.get_identity_percentage();
     double motif_distance = distance.get_motif_distance();
 
-    double final_lRMSD = distance.get_alignment_lRMSD();
-    double final_sim = distance.get_similarity_percentage();
-    double final_id = distance.get_identity_percentage();
-    double final_length = distance.get_size();
-    double final_score = distance.get_score();
+    double final_lRMSD = final_alignment.get_alignment_engine()->get_lRMSD();
+    double final_sim = final_alignment.get_alignment_engine()->get_similarity_percentage();
+    double final_id = final_alignment.get_alignment_engine()->get_identity_percentage();
+    double final_length = final_alignment.get_alignment_engine()->get_alignment().size();
+    double final_score = final_alignment.get_alignment_engine()->get_score();
 
     ar & boost::serialization::make_nvp("reference_lrmsd", ref_lRMSD);
     ar & boost::serialization::make_nvp("reference_similarity", ref_sim);
@@ -792,78 +777,6 @@ initialize_contact_map_two(Pairwise_structural_alignment_module* alignment_modul
 {
   contact_map_module->get_structure() = alignment_module->get_aligned_structure_2();
   contact_map_module->set_file_name(s_file_loader->get_input_file_name(1));
-}
-
-template <class Traits>
-void
-T_Rigid_blocks_workflow<Traits>::
-bootstrap(Motif_distance_computer_module* md_module,
-          Blank_module* brancher_module)
-{
-  //change the ref lRMSD for future alignments (this only needs to be done once)
-  Pairwise_structural_alignment_module::set_reference_lrmsd(md_module->get_alignment_lRMSD());
-
-  brancher_module->get_aligned_structure_1() = md_module->get_aligned_structure_1();
-  brancher_module->get_aligned_structure_2() = md_module->get_aligned_structure_2();
-}
-
-template <class Traits>
-void
-T_Rigid_blocks_workflow<Traits>::
-bootstrap_contact_map_one(Blank_module* brancher_module,
-                          Residue_contact_map_module* contact_map_module)
-{
-  contact_map_module->get_structure() = brancher_module->get_aligned_structure_1();
-  contact_map_module->set_file_name(s_file_loader->get_input_file_name(0));
-}
-
-template <class Traits>
-void
-T_Rigid_blocks_workflow<Traits>::
-bootstrap_contact_map_two(Blank_module* brancher_module,
-                          Residue_contact_map_module* contact_map_module)
-{
-  contact_map_module->get_structure() = brancher_module->get_aligned_structure_2();
-  contact_map_module->set_file_name(s_file_loader->get_input_file_name(1));
-}
-
-// template <class Traits>
-// void
-// T_Rigid_blocks_workflow<Traits>::
-// bootstrap_contact_map_one(Motif_distance_computer_module* md_module,
-//                           Residue_contact_map_module* contact_map_module)
-// {
-//   //change the ref lRMSD for future alignments (this only needs to be done once)
-//   Pairwise_structural_alignment_module::set_reference_lrmsd(md_module->get_alignment_lRMSD());
-
-//   contact_map_module->get_structure() = md_module->get_aligned_structure_1();
-//   contact_map_module->set_file_name(s_file_loader->get_input_file_name(0));
-// }
-
-// template <class Traits>
-// void
-// T_Rigid_blocks_workflow<Traits>::
-// bootstrap_contact_map_two(Motif_distance_computer_module* md_module,
-//                           Residue_contact_map_module* contact_map_module)
-// {
-//   contact_map_module->get_structure() = md_module->get_aligned_structure_2();
-//   contact_map_module->set_file_name(s_file_loader->get_input_file_name(1));
-
-// }
-
-template <class Traits>
-bool
-T_Rigid_blocks_workflow<Traits>::
-bootstrap_condition(Motif_distance_computer_module* md_module)
-{
-  //have to write it this way to avoid overflow
-  if(Self::s_bootstrap > 0)
-    {
-      Self::s_bootstrap--;
-      std::cout << s_bootstrap << std::endl;
-      return true;
-    }
-  return false;
 }
 
 template <class Traits>
@@ -1003,6 +916,16 @@ prepare_motifs_for_distance_computation(PSAM_module_collection* psam_modules,
 }
 
 template <class Traits>
+void 
+T_Rigid_blocks_workflow<Traits>::
+seed_iterative_alignment(Motif_distance_computer_module* md_module,
+                         Iterative_alignment_module* iterative_alignment_module)
+{
+  md_module->compute_seeds(*iterative_alignment_module->get_first_structure(), *iterative_alignment_module->get_second_structure());
+  md_module->get_all_seeds(std::back_inserter(iterative_alignment_module->get_seeds()));
+};
+
+template <class Traits>
 bool
 T_Rigid_blocks_workflow<Traits>::
 check_block_domain_homogeneity(const Structure& s1, const Structure& s2)
@@ -1117,7 +1040,7 @@ initialize(void)
   //The module in question
   Pairwise_structural_alignment_module& initial_alignment = (Pairwise_structural_alignment_module&) this->m_workflow.get_module(m_alignment);
 
-  Motif_distance_computer_module& final_alignment = (Motif_distance_computer_module&) this->m_workflow.get_module(m_distance_computer);
+  Iterative_alignment_module& final_alignment = (Iterative_alignment_module&) this->m_workflow.get_module(m_iterative_alignment);
 
   //Prepare the domain annotator
   boost::filesystem::path p1(Self::s_file_loader->get_input_file_name(0));
@@ -1154,8 +1077,14 @@ initialize(void)
   //Initialize the modules
   initial_alignment.get_first_structure() = &this->m_chain_one;
   initial_alignment.get_second_structure() = &this->m_chain_two;
-  final_alignment.get_struct_1() = &this->m_chain_one;
-  final_alignment.get_struct_2() = &this->m_chain_two;
+  final_alignment.get_first_structure() = &this->m_chain_one;
+  final_alignment.get_second_structure() = &this->m_chain_two;
+
+  //All the alignment options are the same
+  Iterative_alignment_module::get_substition_matrix_type() = Pairwise_structural_alignment_module::get_substition_matrix_type();
+  Iterative_alignment_module::get_alignment_viewer_name() = Pairwise_structural_alignment_module::get_alignment_viewer_name();
+  //Iterative_alignment_module::get_percentage_length_type() = Pairwise_structural_alignment_module::get_percentage_length_type();
+
 }
 
 template <class Traits>
@@ -1182,6 +1111,7 @@ build(void)
   this->m_alignment = this->m_workflow.template register_module<Pairwise_structural_alignment_module>("Alignment");
   this->m_psams = this->m_workflow. template register_module<PSAM_module_collection>("Alignment");
   this->m_distance_computer = this->m_workflow.template register_module<Motif_distance_computer_module>("Motif distance computer");
+  this->m_iterative_alignment = this->m_workflow.template register_module<Iterative_alignment_module>("Iterative alignment");
 
   // Module declaration
   Workflow_vertex contact_map_one = this->m_workflow.template register_module<Residue_contact_map_module>("Residue contact history map");
@@ -1189,7 +1119,6 @@ build(void)
   Workflow_vertex MSW_one = this->m_workflow.template register_module<MTB_analyzer_module>("Morse Theory Based Analysis");
   Workflow_vertex MSW_two = this->m_workflow.template register_module<MTB_analyzer_module>("Morse Theory Based Analysis");
   Workflow_vertex MSWs = this->m_workflow.template make_conjunction<MTB_analyzer_module, MTB_analyzer_module>(MSW_one, MSW_two);
-  // Workflow_vertex brancher = this->m_workflow.template register_module<Blank_module>("Branching");
 
   // Module set up and flow
   this->m_workflow.get_module(m_psams).set_report_mode(std::ios_base::app);
@@ -1199,16 +1128,7 @@ build(void)
   this->m_workflow.make_module_flow(contact_map_two, MSW_two, &initialize_MSW, "Graph induced from the Residue contact history map");
   this->m_workflow.make_module_flow(MSWs, m_psams, &set_particles_for_psam, "Interesting block from the Persistence Diagram");
   this->m_workflow.make_module_flow(this->m_psams, this->m_distance_computer, &prepare_motifs_for_distance_computation, "Structural motifs.");
-
-
-  //The final flow is conditional and allows for bootstraping
-  //XRT: THIS IS NOT THE MOST ELEGANT DESING BUT IS THE ONLY SOLUTION AT THE MOMENT
-  // this->m_workflow.template make_condition<Motif_distance_computer_module, Blank_module>(this->m_distance_computer, &bootstrap_condition, brancher, &bootstrap, "Bootstrap iterations not completed", "Ordered set of particles");
-  // this->m_workflow.make_module_flow(brancher, contact_map_one, &bootstrap_contact_map_one, "Ordered set of particles");
-  // this->m_workflow.make_module_flow(brancher, contact_map_two, &bootstrap_contact_map_two, "Ordered set of particles");
-
-  // this->m_workflow.template make_condition<Motif_distance_computer_module, Residue_contact_map_module>(this->m_distance_computer, &bootstrap_condition, contact_map_one, &bootstrap_contact_map_one, "Bootstrap iterations not completed", "Ordered set of particles");
-  // this->m_workflow.template make_condition<Motif_distance_computer_module, Residue_contact_map_module>(this->m_distance_computer, &bootstrap_condition, contact_map_two, &bootstrap_contact_map_two, "Bootstrap iterations not completed", "Ordered set of particles");
+  this->m_workflow.make_module_flow(this->m_distance_computer, m_iterative_alignment, &seed_iterative_alignment, "Structural motifs as seeds.");
 
   // End modules
   this->m_workflow.set_end_module(m_alignment); 
@@ -1216,6 +1136,7 @@ build(void)
   this->m_workflow.set_end_module(MSW_one);
   this->m_workflow.set_end_module(MSW_two);
   this->m_workflow.set_end_module(m_distance_computer);
+  this->m_workflow.set_end_module(m_iterative_alignment);
   this->m_workflow.set_start_module(m_alignment);
 }
 

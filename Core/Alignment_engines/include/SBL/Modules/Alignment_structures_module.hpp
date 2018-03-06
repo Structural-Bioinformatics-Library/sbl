@@ -204,6 +204,14 @@ namespace SBL
 
       inline const Alignment_engine* get_alignment_engine(void)const; 
 
+      inline void initialize_engine(void);
+
+      static inline SBL::CSB::Alignment_substitution_matrix_type& get_substition_matrix_type(void) {return Self::s_matrix_type; };
+
+      static inline string& get_alignment_viewer_name(void) {return Self::s_molecular_viewer_name; };
+
+      static inline Sequence_length_type& get_percentage_length_type(void) {return Self::s_length_type; };
+
       //! @}
       //! \name Printers
       //! @{ 
@@ -361,13 +369,20 @@ namespace SBL
     template <class ModuleTraits, class AlignmentEngineStructures>
     void
     T_Alignment_structures_module<ModuleTraits, AlignmentEngineStructures>::
-    run(unsigned verbose, std::ostream& out)
+    initialize_engine(void)
     {
       if(this->m_engine != NULL)
         delete this->m_engine;
       this->m_engine = new Alignment_engine(*this->m_struct_1, *this->m_struct_2, this->m_algorithm);
       this->m_engine->set_standard_substitution_matrix(Self::s_matrix_type);
+    }
 
+    template <class ModuleTraits, class AlignmentEngineStructures>
+    void
+    T_Alignment_structures_module<ModuleTraits, AlignmentEngineStructures>::
+    run(unsigned verbose, std::ostream& out)
+    {
+      this->initialize_engine();
       if(std::strcmp(this->s_align_filename.c_str(), "") != 0)
         {
           this->load_alignment();
@@ -420,7 +435,7 @@ namespace SBL
          "Length type used for computing identity and similarity scores : alignment (default), smallest, largest or mean")
         ("alignment-file",
          boost::program_options::value<std::string>(&Self::s_align_filename), 
-                                                                                                                           "File containing a pre-computed alignment");
+         "File containing a pre-computed alignment");
       Aligner_algorithm::add_options(options);
       return options;
     }

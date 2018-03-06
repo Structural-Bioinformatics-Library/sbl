@@ -51,7 +51,7 @@ namespace SBL
   namespace CSB
   {
 
-    template <class StructureType, class Seeder, class ScoreComputer>
+    template <class StructureType, class SeederType, class ScoreComputer>
     class T_Iterative_aligner;
 
     /**
@@ -61,7 +61,7 @@ namespace SBL
        }
     */
 
-    template <class StructureType, class Seeder, class ScoreComputer>
+    template <class StructureType, class SeederType, class ScoreComputer>
     class T_Iterative_aligner
     {
 
@@ -70,6 +70,8 @@ namespace SBL
       typedef StructureType                                                    Structure_type;
 
       typedef ScoreComputer                                                    Score_computer;
+
+      typedef SeederType                                                       Seeder;
 
       typedef T_Iterative_aligner<Structure_type, Seeder, Score_computer>      Self;
 

@@ -522,7 +522,7 @@ namespace SBL
     {
       if(!this->m_has_transformation)
         return this->points_to_coordinates(x, out);
-	      
+
       assert(!x.empty());
       assert(x.front().dimension() == 3);
 
@@ -542,17 +542,17 @@ namespace SBL
     {
       if(!this->m_has_transformation)
         return this->points_to_coordinates(x, out);
-	      
+
       assert(!x.empty());
       assert(x.front().dimension() == 3);
 
       // 1a. compute the centroids, and use them to fill the matrices
       // 1b. fill the two 3xn matrices, and translate wrt to respective centroids
-      Point_3 centroid_x = this->compute_centroid(x, false);
-      Matrix X = this->compute_centered_matrix(x, centroid_x);
+      //Point_3 centroid_x = this->compute_centroid(x, false);
+      Matrix X = this->compute_centered_matrix(x, ref_centroid);
 
       //6. rotates X to Y, and translates it back from the centroid of Y
-      return this->make_transformation(X, x.size(), x.front().dimension(), ref_centroid, out);
+      return this->make_transformation(X, x.size(), x.front().dimension(), out); //ref_centroid, out);
     }
         
     template <class FT>

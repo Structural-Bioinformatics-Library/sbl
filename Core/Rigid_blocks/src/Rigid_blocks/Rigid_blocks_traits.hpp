@@ -95,6 +95,18 @@
 #include <SBL/IO/ESBTL_residue_view.hpp>
 #endif
 
+#ifndef _SBL_ITERATIVE_ALIGNER_HPP_
+#include <SBL/CSB/Iterative_aligner.hpp>
+#endif
+
+#ifndef _SBL_CSB_BASIC_SEEDER_HPP_
+#include <SBL/CSB/Basic_seeder.hpp>
+#endif
+
+#ifndef _SBL_CSB_KPAX_HPP_
+#include <SBL/CSB/Kpax.hpp>
+#endif
+
 #ifndef _BOOST_SERIALIZATION_BASE_OBJECT_HPP_
 #define _BOOST_SERIALIZATION_BASE_OBJECT_HPP_
 #include <boost/serialization/base_object.hpp>
@@ -207,11 +219,17 @@ struct T_Rigid_blocks_traits
   //The alignment engine! Builds structural alignments using Apurva
   typedef SBL::CSB::T_Alignment_engine_structures_apurva<Structure>                      Alignment_engine;
 
+  typedef SBL::CSB::T_Calpha_rank_computer<Structure, Alignment_engine>                  Calpha_rank_computer;
 
   typedef SBL::CSB::T_Motif_distance_computer<Structure, Molecular_distance>             Motif_distance_computer;
 
-  typedef SBL::CSB::T_Calpha_rank_computer<Structure, Alignment_engine>                  Calpha_rank_computer;
+  typedef SBL::CSB::T_Basic_seeder<Structure>                                            Basic_seeder;
 
+  typedef SBL::CSB::T_Iterative_aligner<Structure,
+                                        Basic_seeder,
+                                        SBL::CSB::G_Score_computer>                      Iterative_aligner;
+
+  typedef SBL::CSB::T_Alignment_engine_structures<Structure, Iterative_aligner>          Iterative_aligner_engine;
 
   //--------------------- Alpha complex (for ICM) --------------------------------------------//
   

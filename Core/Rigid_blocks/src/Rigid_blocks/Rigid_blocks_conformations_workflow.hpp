@@ -64,8 +64,16 @@
 #include <SBL/Modules/D_Family_matching_for_conformations_module.hpp>
 #endif
 
+#ifndef _SBL_MODULES_MOTIF_DISTANCE_COMPUTER_MODULE_HPP_
+#include <SBL/Modules/Motif_distance_computer_module.hpp>
+#endif
+
 #ifndef _SBL_IO_MULTIPLE_ARCHIVES_SERIALIZATION_XML_OARCHIVE_HPP_
 #include <SBL/IO/Multiple_archives_serialization_xml_oarchive.hpp>
+#endif
+
+#ifndef _ITERATIVE_ALIGNMENT_MODULE_HPP_
+#include "Iterative_alignment_module.hpp"
 #endif
 
 //Standard libraries
@@ -191,6 +199,17 @@ public:
   //! A functor to set the rigid blocks found in the PD comparison phase to be compared using the D family matching algorithm
   class Set_clusters_for_DFM;
 
+  //! A functor to set the seeds for the iterative alignment modules
+  class Set_seeds_for_iterative_alignment;
+
+  //! Iterative alignment
+  typedef T_Iterative_alignment_module<Traits>                                                   Iterative_alignment_module;
+
+  typedef typename Iterative_alignment_module::Seed_type                                         Seed_type;
+
+  typedef SBL::Modules::T_Modules_collection<Iterative_alignment_module,
+                                             Set_seeds_for_iterative_alignment>                  Iterative_alignment_module_collection;
+
   //! Structural alignment
   typedef SBL::Modules::T_Identity_alignment_module<Traits>                                      Pairwise_structural_alignment_module;
 
@@ -214,11 +233,9 @@ public:
   //! \copydoc SBL::Modules::T_Module_conjunction
   typedef SBL::Modules::T_Module_conjunction<MTB_analyzer_module, MTB_analyzer_module>           MTB_analyzer_modules;
 
-  //! \copydoc SBL::Modules::T_Module_conjunction
-  typedef SBL::Modules::T_Module_conjunction<Pairwise_structural_alignment_module,
-                                             MTB_analyzer_modules>                               Ref_PSAM_and_MTB_analyzer_modules;
+  //! To compute the weighted lRMSD between two structures.
+  typedef SBL::Modules::T_Motif_distance_computer_module<Traits>                                 Motif_distance_computer_module;
 
-  
   //--------------------- Other requirements ------------------//
 
 
@@ -257,6 +274,13 @@ public:
     std::pair<double, double> persistence_two;    
   };
 
+  struct Individual_IA_input
+  {
+    std::vector<Seed_type> seeds;
+    Structure* struct_1;
+    Structure* struct_2;
+  };
+
 
 private:
   
@@ -283,11 +307,17 @@ private:
   //! Alignment module collection. To compute the final results
   Workflow_vertex                              m_psams; 
 
+  //! The distance computer. To report the distance in the same .xml file as other informations.
+  Workflow_vertex                              m_distance_computer;
+
+  //! The local iterative alignments
+  Workflow_vertex                              m_iterative_aligners;
+
   //! The first structure to be compared.
-  Structure                                    m_chain_one;
+  static Structure                             s_chain_one;
 
   //! The second structure to be compared.
-  Structure                                    m_chain_two;
+  static Structure                             s_chain_two;
 
   //! The structure to store useful information accessible for any module
   Shelf                                        m_shelf;
@@ -361,6 +391,13 @@ private :
   static inline void set_inputs_for_psam(DFM_module_collection* dfm_modules, 
                                          PSAM_module_collection* psam_modules);
 
+  //! Build the motif graph and compute flexible lRMSD
+  static inline void prepare_motifs_for_distance_computation(PSAM_module_collection* psam_modules,
+                                                             Motif_distance_computer_module* md_module);
+ 
+  static inline void seed_iterative_alignments(Motif_distance_computer_module* md_module,
+                                               Iterative_alignment_module_collection* iterative_alignment_module);
+
   //! Fill the given particle container from particles contained in the input weighted graph vertices
   static inline void fill_particles_container_from_graph(Contact_history_map* g, 
                                                          const Connected_component& vertices, 
@@ -418,11 +455,11 @@ typename T_Rigid_blocks_conformations_workflow<Traits>::File_loader*
 T_Rigid_blocks_conformations_workflow<Traits>::s_file_loader;
 
 template <class Traits>
-typename T_Rigid_blocks_conformations_workflow<Traits>::Annotations_loader*                  
+typename T_Rigid_blocks_conformations_workflow<Traits>::Annotations_loader*
 T_Rigid_blocks_conformations_workflow<Traits>::s_annotations_loader;
 
 template <class Traits>
-double                  
+double
 T_Rigid_blocks_conformations_workflow<Traits>::s_threshold = 20;
 
 template <class Traits>
@@ -436,6 +473,32 @@ T_Rigid_blocks_conformations_workflow<Traits>::s_size_diff = 10;
 template <class Traits>
 unsigned
 T_Rigid_blocks_conformations_workflow<Traits>::s_intersection_threshold = 0;
+
+template <class Traits>
+typename T_Rigid_blocks_conformations_workflow<Traits>::
+Structure
+T_Rigid_blocks_conformations_workflow<Traits>::s_chain_one;
+
+template <class Traits>
+typename T_Rigid_blocks_conformations_workflow<Traits>::
+Structure
+T_Rigid_blocks_conformations_workflow<Traits>::s_chain_two;
+
+
+template <class Traits>
+class T_Rigid_blocks_conformations_workflow<Traits>::
+  Set_seeds_for_iterative_alignment
+{
+public:
+  void operator()(Iterative_alignment_module& ia_module, Individual_IA_input& input) const
+  {
+    //add the seeds
+    std::copy(input.seeds.begin(), input.seeds.end(), std::back_inserter(ia_module.get_seeds()));
+    //add the references to the full structures
+    ia_module.get_first_structure() = input.struct_1;
+    ia_module.get_second_structure() = input.struct_2;
+  }
+};
 
 
 template <class Traits>
@@ -660,13 +723,16 @@ report_persistent_motifs()
     Archive ar(out);    
     PSAM_module_collection& psams = (PSAM_module_collection&) this->m_workflow.get_module(m_psams);
     Pairwise_structural_alignment_module& ref_alignment = (Pairwise_structural_alignment_module&) this->m_workflow.get_module(m_alignment);
+    Motif_distance_computer_module& distance = (Motif_distance_computer_module&) this->m_workflow.get_module(this->m_distance_computer);
     double ref_lRMSD = ref_alignment.get_alignment_lRMSD();
     double ref_sim = ref_alignment.get_similarity_percentage();
     double ref_id = ref_alignment.get_identity_percentage();
+    double motif_distance = distance.get_motif_distance();
 
     ar & boost::serialization::make_nvp("reference_lrmsd", ref_lRMSD);
     ar & boost::serialization::make_nvp("reference_similarity", ref_sim);
     ar & boost::serialization::make_nvp("reference_identity", ref_id);
+    ar & boost::serialization::make_nvp("motif_distance", motif_distance);
 
     for(unsigned i = 0; i < psams.get_number_of_modules(); i++)
       {
@@ -822,34 +888,64 @@ set_inputs_for_psam(DFM_module_collection* dfm_modules,
           it != cs.end();
           it++)
         {
+          //No use performing an alignment if the blocks are too small... 
+          if((it->first).size() < Pairwise_structural_alignment_module::get_size_threshold()
+             | (it->second).size() < Pairwise_structural_alignment_module::get_size_threshold())
+            continue;
+
           inputs.push_back(Individual_PSAM_input());
           inputs.back().particles_one = it->first;
           inputs.back().particles_two = it->second;
           inputs.back().persistence_one = persistence_one;
           inputs.back().persistence_two = persistence_two;
-          if(persistence_one.first == 2 & persistence_one.second == 126)
-            {
-              std::cout << "one" << std::endl;
-              for(typename Structure::iterator s_it = it->first.begin(); s_it != it->first.end(); s_it++)
-                {
-                  std::cout << s_it->residue_sequence_number() << " ";
-                }
-              std::cout << std::endl;
-              std::cout << "two" << std::endl;
-              for(typename Structure::iterator s_it = it->second.begin(); s_it != it->second.end(); s_it++)
-                {
-                  std::cout << s_it->residue_sequence_number() << " ";
-                }
-                                                                  
-            }
         }
     }
-      
+
   //set the inputs of the pairwise structural alignment modules (if there are any)
   if(!inputs.empty())
     psam_modules->set_individual_inputs(inputs.begin(), inputs.end());
 
 }
+
+template <class Traits>
+void 
+T_Rigid_blocks_conformations_workflow<Traits>::
+prepare_motifs_for_distance_computation(PSAM_module_collection* psam_modules,
+                                        Motif_distance_computer_module* md_module)
+{
+
+  for(unsigned i = 0; i < psam_modules->get_number_of_modules(); i++)
+    {
+      if(psam_modules->get_module(i)->is_structural_motif()) // If these conditions are met, we consider this motif interesting
+        {
+          Structure* r1;
+          Structure* r2;
+          r1 = psam_modules->get_module(i)->get_aligned_structure_1();
+          r2 = psam_modules->get_module(i)->get_aligned_structure_2();
+          md_module->add_motif_pair(std::make_pair(r1, r2));
+        }
+    }
+}
+
+template <class Traits>
+void 
+T_Rigid_blocks_conformations_workflow<Traits>::
+seed_iterative_alignments(Motif_distance_computer_module* md_module,
+                          Iterative_alignment_module_collection* ia_modules)
+{
+  std::vector<Individual_IA_input> inputs;
+  md_module->compute_seeds(s_chain_one, s_chain_two);
+  for(std::size_t i = 0; i < md_module->get_num_components(); i++)
+    {
+      inputs.push_back(Individual_IA_input());
+      md_module->get_all_component_seeds(i, std::back_inserter(inputs.back().seeds));
+      inputs.back().struct_1 = &s_chain_one;
+      inputs.back().struct_2 = &s_chain_two;
+    }
+  if(!inputs.empty())
+    ia_modules->set_individual_inputs(inputs.begin(), inputs.end());
+};
+
 
 template <class Traits>
 void
@@ -947,10 +1043,10 @@ initialize(void)
   Pairwise_structural_alignment_module& alignment = (Pairwise_structural_alignment_module&) this->m_workflow.get_module(m_alignment);
 
   //Load the particles
-  load_particles(m_chain_one, 
+  load_particles(s_chain_one, 
 		 this->s_file_loader->get_geometric_model(0).residues_begin(),
 		 this->s_file_loader->get_geometric_model(0).residues_end());
-  load_particles(m_chain_two, 
+  load_particles(s_chain_two, 
 		 this->s_file_loader->get_geometric_model(1).residues_begin(),
 		 this->s_file_loader->get_geometric_model(1).residues_end());
 
@@ -979,13 +1075,13 @@ initialize(void)
     s_annotations_loader->load(this->m_workflow.verbose(), this->m_workflow.log());
 
   s_annotations_loader->get_second_annotator().set_current_molecule(0);
-  this->annotate_particles(this->m_chain_one.begin(), this->m_chain_one.end());
+  this->annotate_particles(this->s_chain_one.begin(), this->s_chain_one.end());
   s_annotations_loader->get_second_annotator().set_current_molecule(1);
-  this->annotate_particles(this->m_chain_two.begin(), this->m_chain_two.end());
+  this->annotate_particles(this->s_chain_two.begin(), this->s_chain_two.end());
 
   //Initialize the module
-  alignment.get_first_structure() = &m_chain_one;
-  alignment.get_second_structure() = &m_chain_two;
+  alignment.get_first_structure() = &s_chain_one;
+  alignment.get_second_structure() = &s_chain_two;
 }
 
 template <class Traits>
@@ -1011,6 +1107,8 @@ build(void)
   this->s_file_loader = this->m_workflow.template add_loader<File_loader>("Molecule File Loader");
   this->m_alignment = this->m_workflow.template register_module<Pairwise_structural_alignment_module>("Alignment");
   this->m_psams = this->m_workflow. template register_module<PSAM_module_collection>("Alignment");
+  this->m_distance_computer = this->m_workflow.template register_module<Motif_distance_computer_module>("Motif distance computer");
+  this->m_iterative_aligners = this->m_workflow.template register_module<Iterative_alignment_module_collection>("Iterative alignment");
 
   // Module declaration
   Workflow_vertex contact_map_one = this->m_workflow.template register_module<Residue_contact_map_module>("Residue contact history map");
@@ -1028,12 +1126,16 @@ build(void)
   this->m_workflow.make_module_flow(contact_map_two, MSW_two, &initialize_MSW, "Graph induced from the Residue contact history map");
   this->m_workflow.make_module_flow(MSWs, DFMs, &set_inputs_for_dfm, "Sublevel sets of comparable points in the Persistence Diagram");
   this->m_workflow.make_module_flow(DFMs, m_psams, &set_inputs_for_psam, "Meta clusters found by the D-fam matching algorithm");
+  this->m_workflow.make_module_flow(this->m_psams, this->m_distance_computer, &prepare_motifs_for_distance_computation, "Structural motifs.");
+  this->m_workflow.make_module_flow(this->m_distance_computer, this->m_iterative_aligners, &seed_iterative_alignments, "Structural motifs as seeds.");
 
   // End modules
   this->m_workflow.set_end_module(m_alignment); 
   this->m_workflow.set_end_module(m_psams);
   this->m_workflow.set_end_module(MSW_one);
   this->m_workflow.set_end_module(MSW_two);
+  this->m_workflow.set_end_module(m_distance_computer);
+  this->m_workflow.set_end_module(m_iterative_aligners);
   this->m_workflow.set_start_module(m_alignment);
 }
 

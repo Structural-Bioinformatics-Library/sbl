@@ -335,7 +335,6 @@ namespace SBL
       //! \name Accessors
       //! @{
 
-
       //! Return the shelf
       inline Shelf*& get_shelf(){return this->s_shelf; };
 
@@ -533,7 +532,7 @@ namespace SBL
     T_Identity_alignment_module<ModuleTraits>::
     add_options(void)const
     {
-      boost::program_options::options_description options("Pairwise structural alignment");
+      boost::program_options::options_description options = Base::add_options();
       options.add_options()
         ("motif-size",
          boost::program_options::value<unsigned>(&this->s_size_threshold)->default_value(10),
@@ -741,8 +740,7 @@ namespace SBL
     T_Identity_alignment_module<ModuleTraits>::
     build_score_ordering()
     {
-      //XRT: Dont forget to change this later difference_distance -> distance_difference
-      const DDM& ddm = this->get_alignment_engine()->get_difference_distance_matrix();
+      const DDM& ddm = this->get_alignment_engine()->get_distance_difference_matrix();
   
       DDM_comparator comparator;
   

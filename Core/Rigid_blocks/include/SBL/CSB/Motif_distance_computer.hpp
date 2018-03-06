@@ -40,6 +40,11 @@
 #include <boost/graph/connected_components.hpp>
 #endif
 
+#ifndef _BOOST_ITERATOR_INDIRECT_ITERATOR_HPP_
+#define _BOOST_ITERATOR_INDIRECT_ITERATOR_HPP_
+#include <boost/iterator/indirect_iterator.hpp>
+#endif
+
 #include <algorithm>
 
 /**
@@ -170,6 +175,12 @@ namespace SBL
       //! The seeds
       std::vector<Seed_type>                                                        m_seeds;
 
+      //! Begin index of each connected component
+      std::vector<unsigned>                                                         m_seed_connected_components;
+
+      //! Record the number of connected components
+      unsigned                                                                      m_num_components;
+
       //! \cond INTERNAL_PUBLIC_METHODS
 
       //! @}
@@ -192,30 +203,34 @@ namespace SBL
 
     public:
 
-      double operator()(const Structure& struct_1, const Structure& struct_2); 
+      inline double operator()(const Structure& struct_1, const Structure& struct_2); 
 
       inline Seed_iterator seeds_begin() {return this->m_seeds.begin(); };
 
       inline Seed_iterator seeds_end() {return this->m_seeds.end(); };
 
+      inline Seed_iterator seeds_begin(unsigned i) {return (this->m_seeds.begin() + this->m_seed_connected_components[i]); };
+
+      inline Seed_iterator seeds_end(unsigned i) {if(i < this->m_num_components - 1) return (this->m_seeds.begin() + this->m_seed_connected_components[i+1]); else return this->m_seeds.end(); };
+
       inline unsigned get_num_seeds() {return this->m_seeds.size(); };
 
-      void statistics(std::ostream& out);
+      inline unsigned get_num_components() {return this->m_num_components; }
 
-      void add_structural_motif(Structure* motif_one, Structure* motif_two);
+      inline void statistics(std::ostream& out);
 
-      static inline void add_options(boost::program_options::options_description& options) {};
+      inline void add_structural_motif(Structure* motif_one, Structure* motif_two);
 
-      double compute_distance(void);
+      inline double compute_distance(void);
 
     private:
 
-      void get_component(const std::vector<unsigned>& components, std::vector<Motif_graph_vertex> & component, unsigned component_index, unsigned graph_part) const;
+      inline void get_component(const std::vector<unsigned>& components, std::vector<Motif_graph_vertex> & component, unsigned component_index, unsigned graph_part) const;
 
       template <class InputIterator, class OutputIterator>
-      OutputIterator copy_coordinates(InputIterator begin, InputIterator end, OutputIterator out) const;
+      inline OutputIterator copy_coordinates(InputIterator begin, InputIterator end, OutputIterator out) const;
 
-      unsigned compute_weight(const Structure& first_motif, const Structure& second_motif) const;
+      inline unsigned compute_weight(const Structure& first_motif, const Structure& second_motif) const;
 
 
       //! @}
@@ -231,34 +246,66 @@ namespace SBL
     T_Motif_distance_computer<Structure, MolecularDistance>::
     operator()(const Structure& struct_1, const Structure& struct_2)
     {
+      //these maps are required to get the position in the structure from the residue sequence number of
+      //a residue. 
       std::map<unsigned, unsigned> resid_to_index_map_1, resid_to_index_map_2;
 
       for(std::size_t i = 0; i < struct_1.size(); i++)
         resid_to_index_map_1[struct_1[i].residue_sequence_number()] = i;
 
-      for(std::size_t i = 0; i < struct_2.size(); i++)
-        resid_to_index_map_2[struct_2[i].residue_sequence_number()] = i;
+      for(std::size_t j = 0; j < struct_2.size(); j++)
+        resid_to_index_map_2[struct_2[j].residue_sequence_number()] = j;
 
-      for(typename Motif_graph_part::iterator it = this->m_part_one.begin();
-          it != this->m_part_one.end();
-          it++)
+      //We will go through all the graph components
+      unsigned num_vertices = boost::num_vertices(this->m_motif_graph);
+      std::vector<unsigned> components(num_vertices);
+      boost::connected_components(this->m_motif_graph, &components[0]);
+
+      // solve each connected components individually
+      for(unsigned i = 0; i < this->m_num_components; i++)
         {
-          this->m_seeds.push_back(Seed_type());
-          Structure* s1;
-          Structure* s2;
-          s1 = this->m_motif_graph[*it].structural_motif;
-          s2 = this->m_motif_graph[this->m_pairings[*it]].structural_motif;
+          //record pointers to the seed in the connected component
+          std::vector<Seed_type*> seed_component;
 
-          assert(s1->size() == s2->size());
-          for(std::size_t k = 0; k < s1->size(); k++)
+          //get the graph cc
+          std::vector<Motif_graph_vertex> component;
+          this->get_component(components, component, i, 1);
+
+          //record the position of the connceted component
+          this->m_seed_connected_components.push_back(this->m_seeds.size());
+          std::cout << "CC: " << this->m_seed_connected_components.back() << std::endl;
+
+          for(typename std::vector<Motif_graph_vertex>::iterator v_it = component.begin();
+              v_it != component.end();
+              v_it++)
             {
-              unsigned i = resid_to_index_map_1.at((*s1)[k].residue_sequence_number());
-              unsigned j = resid_to_index_map_2.at((*s2)[k].residue_sequence_number());
-              Aligned_pair ij = std::make_pair(i, j);
-              this->m_seeds.back().push_back(std::make_pair(1, ij));
+
+              Motif_graph_vertex u = *v_it;
+              Motif_graph_vertex v = this->m_pairings[u];
+
+              //initialize the seed 
+              this->m_seeds.push_back(Seed_type());
+
+
+              //get the associated motifs
+              Structure* s1;
+              Structure* s2;
+              s1 = this->m_motif_graph[u].structural_motif;
+              s2 = this->m_motif_graph[v].structural_motif;
+              assert(s1->size() == s2->size());
+
+              //record the seed
+              for(std::size_t k = 0; k < s1->size(); k++)
+                {
+                  //get the indices in the full structures
+                  unsigned i = resid_to_index_map_1.at((*s1)[k].residue_sequence_number());
+                  unsigned j = resid_to_index_map_2.at((*s2)[k].residue_sequence_number());
+                  Aligned_pair ij = std::make_pair(i, j);
+                  this->m_seeds.back().push_back(std::make_pair(1, ij));
+                }
             }
         }
-      return this->compute_distance();
+
     }
 
 
@@ -332,7 +379,7 @@ namespace SBL
     {
       unsigned num_vertices = boost::num_vertices(this->m_motif_graph);
       std::vector<unsigned> components(num_vertices);
-      unsigned num_components = boost::connected_components(this->m_motif_graph, &components[0]);
+      this->m_num_components = boost::connected_components(this->m_motif_graph, &components[0]);
       //The amount of residue pairs corresponds to the number of edges in the "flow" graph
       unsigned total_num_edges = 0;
       //initialize the distance
@@ -341,7 +388,7 @@ namespace SBL
       Molecular_distance distance_computer;
 
       // solve each connected components individually
-      for(unsigned i = 0; i < num_components; i++)
+      for(unsigned i = 0; i < this->m_num_components; i++)
         {
           //get the graph cc
           std::vector<Motif_graph_vertex> component;
