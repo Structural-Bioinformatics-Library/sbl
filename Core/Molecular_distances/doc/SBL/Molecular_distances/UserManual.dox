@@ -13,31 +13,46 @@
 \section sec-mol-dist-intro Introduction
 
 Molecular distances aim to compare different conformations of the same
-molecule. Conformations are D dimensional points, where each
+molecule. 
+
+A conformation is represented either in Cartesian coordinates (using
+the Point_d format) or in internal coordinates.  Computing distances
+between conformations occurs in essentially two situations:
+
+\li Conformations of a given molecule (or complex) yielded by a simulation method.
+
+\li Conformation of the same molecule (or complex) yielded by
+different experimental methods. 
+\sbl_end{red}
+
+In the former case, it is clear that the same atoms are available. In
+the latter, the hydrogen atoms are typically not reported in a
+coherent way. 
+
+For distances based on Cartesian coordinates, this account for the
+following three modes used in distance calculations:
+
+\li All atoms: distances are computed on all atoms, including hydrogen atoms.
+
+\li Heavy atoms: distances are computed on all atoms but hydrogen atoms.
+
+\li Calpha atoms: distances are computed on Calpha (of specified
+
+
+For proteins which do not have the same sequence, distance calculations
+require an alignment. Such calculations will be made available shortly
+in a different package.
+
+
+\sbl_begin{comment}
+Conformations are D dimensional points, where each
 successive triple of coordinates are a 3D point representing a
 particle of the molecule. Then, computing the distance between two
 conformations consists on matching each particle from both
 conformations, then computing the distance between the two aligned
 sets of 3D points. Conformations can be represented with cartesian
 coordinates, or with internal coordinates.
-
-\sbl_begin{comment}
-above: we should specify the representations used ie
-cartesian and internal coords
-
-below.  when you mention the angular distance:
-to what angles does this refer to ??? use terms which have been defined
-in the package on coordinates. this means that we also have to revise
-section 2.2.
-also, I propose to use 2 sections to list distances: 
-distances for representations in cartesian coords
-distances for representations in internal coordinates
-NB: I am also asking Romain to send you his code on binnet-cauchy
 \sbl_end{comment}
-
-
-This package offers a variety of distances for comparing
-conformations, depending on their coordinate system.
 
 \section sec-mol-dist-implementation Implementation
 
@@ -236,8 +251,14 @@ and computes the distance from an external executable called
 This package offers also a variety of programs performing different
 tasks related to the least-RMSD:
 
-\li <b>sbl-lrmsd-pdb.exe</b> : simply computes the least-RMSD between
-two conformations of a molecule defined in PDB files;
+\li <b>sbl-lrmsd-for-pdb-pair.exe</b> : computes the least-RMSD
+between two conformations of a molecule defined in two PDB files
+passed as arguments. The chains loaded can be selected.
+
+\li <b>sbl-lrmsd-for-pdb-list.exe</b> : computes the least-RMSD between
+any two conformations of a molecule defined in PDB files  listed in a given text file.
+
+
 
 \li <b>sbl-lrmsd-all-against-one.exe</b> : computes the least-RMSD
 between a conformation defined in a first file and a collection of
