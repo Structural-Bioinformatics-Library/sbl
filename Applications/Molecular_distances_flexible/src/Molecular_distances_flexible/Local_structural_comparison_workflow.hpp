@@ -192,8 +192,8 @@ build(void)
   this->m_subdomain_comparator_module = this->m_workflow.template register_module<Subdomain_comparator_module>("Subdomain comparator");
   this->s_protein_loader = this->m_workflow.template add_loader<Protein_loader>("Protein loader");
   this->s_label_loader = this->m_workflow.template add_loader<Labels_loader>("Sub domains loader");
-  this->m_workflow.set_end_module(m_subdomain_comparator_module);
   this->m_workflow.set_start_module(m_subdomain_comparator_module);
+  this->m_workflow.set_end_module(m_subdomain_comparator_module);
 }
 
 #endif
