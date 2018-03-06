@@ -15,7 +15,7 @@
 \tored{Tom: intro re-written}
 
 Molecular distances aim to compare different conformations of the same
-molecule. 
+molecule or complex.
 
 A conformation is represented either in Cartesian coordinates (using
 the Point_d format) or in internal coordinates.  Computing distances
@@ -131,7 +131,7 @@ The RMSD internal distance is defined over conformations with
 cartesian coordinates.
 \sbl_end{remark} 
 
-\subsection sec-mol-dist-implementation-external Other distances
+\subsection sec-mol-dist-implementation-other Other distances
 
 This package offers also the possibility to plug any executable that
 takes two input D dimensional points and returns a single value
@@ -143,7 +143,7 @@ The coordinate system to use with the conformations depends on the definition of
 \sbl_end{remark} 
 
 
-\section sec-mol-dist--design Design
+\section sec-mol-dist-design Design
 
 \subsection sec-mol-dist-implementation-design-align Alignment
 
