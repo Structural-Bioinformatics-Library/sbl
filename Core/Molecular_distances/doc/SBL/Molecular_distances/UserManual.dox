@@ -12,6 +12,8 @@
 
 \section sec-mol-dist-intro Introduction
 
+\tored{Tom: intro re-written}
+
 Molecular distances aim to compare different conformations of the same
 molecule. 
 
@@ -36,7 +38,7 @@ following three modes used in distance calculations:
 
 \li Heavy atoms: distances are computed on all atoms but hydrogen atoms.
 
-\li Calpha atoms: distances are computed on Calpha (of specified
+\li Calpha atoms: distances are computed on Calpha.
 
 
 For proteins which do not have the same sequence, distance calculations
@@ -44,23 +46,29 @@ require an alignment. Such calculations will be made available shortly
 in a different package.
 
 
-\sbl_begin{comment}
-Conformations are D dimensional points, where each
-successive triple of coordinates are a 3D point representing a
-particle of the molecule. Then, computing the distance between two
-conformations consists on matching each particle from both
-conformations, then computing the distance between the two aligned
-sets of 3D points. Conformations can be represented with cartesian
-coordinates, or with internal coordinates.
-\sbl_end{comment}
+\section sec-mol-dist-implementation-cartesian Implementation: distances based on Cartesian coordinates
 
-\section sec-mol-dist-implementation Implementation
+\tored{Tom: the following subsection is new}
 
-In this section, we will list and define all the distances that are
-used in this package. 
+\subsection sec-mol-dist-mappings Mapping between atoms
+
+As noticed in Introduction, a mapping between atoms is required to compute distances based on 
+Cartesian coordinates. The trivial identity mapping is computed as follows:
+
+\li <b>Chains.</b> It is assumed that the two files compared contain
+the same number of chains -- if applicable. The trivial mapping
+between chains is used -- i-th chain of the first file compared with
+the i-th chain of the second file.
+
+\li <b> Amino-acids.</b> When comparing two chains, a.a. acids are
+sorted by residue sequence number, and common a.a. are selected. (NB:
+this allow handling the case where one chain misses selected a.a.,
+e.g. located in a flexible loop.)
+
+\li <b> Atoms.</b> Common atoms of two a.a. are selected, using the
+atom names.
 
 \subsection sec-mol-dist-implementation-lRMSD Least-RMSD
-
 \anchor def-mol-dist-rmsd
 \sbl_begin{definition}
 Let \eql{C_1} and \eql{C_2} be two conformations of a molecule of
@@ -86,6 +94,12 @@ The least-RMSD is defined over conformations with
 cartesian coordinates.
 \sbl_end{remark} 
 
+
+
+
+
+
+
 \sbl_begin{comment}
 subsection sec-mol-dist-implementation-angle Angular distance
 
@@ -102,6 +116,8 @@ conformations with internal coordinates.
 \sbl_end{remark}
 
 \sbl_end{comment}
+
+\section sec-mol-dist-implementation-other Implementation: other distances
 
 \subsection sec-mol-dist-implementation-internal RMSD internal distance
 
@@ -127,9 +143,10 @@ defined, can be used in the \SBL.
 The coordinate system to use with the conformations depends on the definition of the distance in the external program.
 \sbl_end{remark} 
 
-\subsection sec-mol-dist-implementation-design Design
 
-\subsubsection sec-mol-dist-implementation-design-align Alignment
+\section sec-mol-dist--design Design
+
+\subsection sec-mol-dist-implementation-design-align Alignment
 
 Except for the distance described in section \ref
 sec-mol-dist-implementation-external, all described molecular
@@ -144,7 +161,7 @@ input particle in the other conformation. The default functor is
 SBL::CSB::Molecular_alignment_default and simply returns the input
 position, assuming that both conformations are already aligned.
 
-\subsubsection sec-mol-dist-implementation-design-particle Particles
+\subsection sec-mol-dist-implementation-design-particle Particles
 
 The l-RMSD and the RMSD internal distances require both a geometric
 definition of a particle. As mentionned, a particle is represented by
@@ -155,7 +172,7 @@ functor is SBL::CSB::T_Get_particle_default and simply returns a \CGAL
 Point_3 structure of the ith particle in the input conformation.
 
 
-\subsubsection sec-mol-dist-implementation-design-lrmsd Least-RMSD
+\subsection sec-mol-dist-implementation-design-lrmsd Least-RMSD
 
 The l-RMSD is defined in the class
 SBL::CSB::T_Least_RMSD_cartesian\<\sbl_tparam{Conformation},
@@ -184,7 +201,7 @@ distance, avoiding the use of the square root operation, that might
 not be necessary.
 \sbl_end{comment}
 
-\subsubsection sec-mol-dist-implementation-design-internal RMSD internal distance
+\subsection sec-mol-dist-implementation-design-internal RMSD internal distance
 
 The RMSD internal distance is defined in the class
 SBL::CSB::T_Squared_RMSD_internal_distance\<\sbl_tparam{Conformation},
@@ -196,7 +213,7 @@ parameters were all previously described. Note that this functor
 returns the squared distance, avoiding the use of the square root
 operation, that might not be necessary.
 
-\subsubsection sec-mol-dist-implementation-design-external Other distances
+\subsection sec-mol-dist-implementation-design-external Other distances
 
 Externally defined distances can be wrapped using the class
 SBL::CSB::T_External_distance\<\sbl_tparam{Conformation},
