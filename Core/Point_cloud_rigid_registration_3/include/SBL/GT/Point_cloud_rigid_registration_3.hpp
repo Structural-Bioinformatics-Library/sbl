@@ -127,10 +127,9 @@ namespace SBL
       bool    m_has_transformation;
 
       Matrix  m_U;
-      
+
       Point_3 m_centroid;
 
-      //XRT: TEMP DESIGN
       std::vector<double> m_weights;
 
       bool m_use_weights;
@@ -205,11 +204,11 @@ namespace SBL
       //! Initialize the weights (for weighted version)
       inline void set_weights(std::vector<double> weights) {this->m_weights = weights; this->m_use_weights = true; };
 
-      //! Print the matrix. XRT:DEBUG
+      //! Print the matrix.
       inline void print_transform_matrix() const;
 
 
-    public: 
+    public:
     
       //! Make the rigid registration of the second container wrt the first container, and return it in the output iterator.
       template <class PointContainer1, class PointContainer2, class OutputIterator>
@@ -364,8 +363,7 @@ namespace SBL
     {
       // 2. opt translation
       // 2a. Computes covariance matrix C = X * Y^t; then, decompose C as C = V S W^t
-      // XRT: OLD VERSION WE NOW USE THE WEIGHTED VERSION WERE C = sum_i w_i * X_i * Y_i^t (X_i and Y_i are the lines of X and Y)
-      // Matrix C  = X * Y.transpose();
+      // Or in case of weighted compute the weighted covariance matrix
       Matrix C(dimension, dimension);
       if(!this->m_use_weights)
         C = X * Y.transpose();
@@ -409,11 +407,6 @@ namespace SBL
     T_Point_cloud_rigid_registration_3<FT>::make_transformation(const Matrix& X, unsigned size, unsigned dimension, OutputIterator out)const
     {      
       return this->make_transformation(X, size, dimension, this->m_centroid, out);
-      //     Matrix U_X = this->m_U*X; // 2nd struct transformed
-  //     for(unsigned i = 0; i < size; i++)
-	// for(unsigned j = 0; j < dimension; j++)
-	//   *out = U_X(j, i) + this->m_centroid[j];
-  //     return out;
     }
 
     template <class FT>
@@ -648,7 +641,7 @@ namespace SBL
     template <class InputIterator1, class InputIterator2, class OutputIterator>
     OutputIterator
     T_Point_cloud_rigid_registration_3<FT>::operator()(InputIterator1 begin_1, InputIterator1 end_1,
-						       InputIterator2 begin_2, InputIterator2 end_2, OutputIterator out)
+                                                       InputIterator2 begin_2, InputIterator2 end_2, OutputIterator out)
     {
       std::vector<Point_3> points_1(begin_1, end_1);
       std::vector<Point_3> points_2(begin_2, end_2);

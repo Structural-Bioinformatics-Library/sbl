@@ -193,13 +193,13 @@ namespace SBL
       typedef typename Molecular_model::Residues_iterator                          Residues_iterator;
 
       typedef typename Molecular_model::Residues_const_iterator                    Residues_const_iterator;
-      
+
       typedef boost::filter_iterator<Is_Calpha, Atoms_iterator>                    Calpha_iterator;
-      
+
       typedef boost::filter_iterator<Is_Phi_angle, Dihedral_angle_iterator>        Phi_iterator;
-      
+
       typedef boost::filter_iterator<Is_Psi_angle, Dihedral_angle_iterator>        Psi_iterator;
-      
+
       typedef boost::filter_iterator<Is_Omega_angle, Dihedral_angle_iterator>      Omega_iterator;
 
       //! \name Attributes
@@ -208,7 +208,7 @@ namespace SBL
     private:
 
       //! Contains the hierarchical info for proteins (SSE, Residues, Atoms)
-      const Molecular_model&                 m_model;
+      const Molecular_model&                      m_model;
 
       //! The covalent structure of the protein
       const Molecular_covalent_structure&   m_structure;
@@ -1142,24 +1142,14 @@ namespace SBL
           if(a_it->atom_name().compare("N") == 0)
             begin = P->m_atom_map.at(a_it->atom_serial_number());
 
-        for(typename Residue::Atoms_const_iterator a_it = P->m_C_terminal->atoms_begin();
-            a_it != P->m_C_terminal->atoms_end();
-            a_it++)
-          if(a_it->atom_name().compare("OXT") == 0)
-            end = P->m_atom_map.at(a_it->atom_serial_number());
-            
+        end = std::numeric_limits<unsigned>::max();
+
         return Back_bone_iterator(P, begin, end);
       }
 
       static Back_bone_iterator make_end(const Self* P)
       {
-        Particle_rep end;
-        
-        for(typename Residue::Atoms_const_iterator a_it = P->m_C_terminal->atoms_begin();
-            a_it != P->m_C_terminal->atoms_end();
-            a_it++)
-          if(a_it->atom_name().compare("OXT") == 0)
-            end = P->m_atom_map.at(a_it->atom_serial_number());
+        Particle_rep end = std::numeric_limits<unsigned>::max();
 
         return Back_bone_iterator(P, end, end);
       }
@@ -1182,7 +1172,6 @@ namespace SBL
         //We get the current atom name
         std::string current_atom = (*this->m_P)[this->m_current]->atom_name();
         std::string next_atom;
-        std::string final_atom = "OXT";
 
         //We want to iterate on the back bone in the correct order
         if(current_atom.compare("N") == 0)
@@ -1192,14 +1181,40 @@ namespace SBL
         else
           next_atom = "N";
 
+        //to check if there was an increment
+        bool increment = false;
+
         for(Incident_atoms_iterator a_it = this->m_P->incident_atoms_begin(m_current);
             a_it != this->m_P->incident_atoms_end(m_current);
             a_it++)
           {
-            if(next_atom.compare((*a_it).atom_name()) == 0 | final_atom.compare((*a_it).atom_name()) == 0)
-              this->m_current = this->m_P->m_atom_map.at((*a_it).atom_serial_number());
+            if(next_atom.compare((*a_it).atom_name()) == 0)
+              {
+                this->m_current = this->m_P->m_atom_map.at((*a_it).atom_serial_number());
+                increment = true;
+                break;
+              }
           }
 
+        // if we did not increment the iterator
+        if(!increment)
+          {
+            //either we have reached the end
+            if((*this->m_P)[m_current]->residue_sequence_number() == this->m_P->m_C_terminal->residue_sequence_number())
+              this->m_current = this->m_end;
+            //either we have reached a break in the chain, we must find the nearest particle with a model
+            else
+              {
+                Particle_rep p = this->m_current + 1;
+                while(!(this->m_P->get_covalent_structure().has_model(p) & next_atom.compare((*this->m_P)[m_current]->atom_name()) == 0) |
+                      p == this->m_P->get_covalent_structure().get_number_of_particles())
+                  p++;
+                if(p == this->m_P->get_covalent_structure().get_number_of_particles())
+                  this->m_current = this->m_end;
+                else
+                  this->m_current = p;
+              }
+          }
         return *this;
       }
 
