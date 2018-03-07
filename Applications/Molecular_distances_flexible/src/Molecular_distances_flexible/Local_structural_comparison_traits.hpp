@@ -115,7 +115,6 @@ struct T_Local_structural_comparison_traits
   typedef SBL::IO::T_Protein_representation_loader
   <Protein_representation, Covalent_structure_builder>                                                       Protein_loader;
 
-
   typedef SBL::CSB::T_Least_RMSD_cartesian<Conformation>                                                     Molecular_distance;
 
   typedef SBL::Models::Domain_label_traits                                                                   Label_traits;
