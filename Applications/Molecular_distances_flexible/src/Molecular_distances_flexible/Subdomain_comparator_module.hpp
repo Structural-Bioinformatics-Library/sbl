@@ -93,7 +93,7 @@ namespace SBL
       typedef typename Molecular_aligner::Alignment_type                                 Alignment_type;
 
       //! A multimap which associates to a sub domain label all the residues it contains
-      typedef std::map<string, Structure>                                                Subdomains_map;
+      typedef std::map<std::string, Structure>                                           Subdomains_map;
 
       //! A multimap which associates to a sub domain label all the residues it contains
       typedef std::map<char, Subdomains_map>                                             Chain_map;
@@ -119,7 +119,7 @@ namespace SBL
       std::map<std::string, unsigned>            m_score_index_map;
 
       //! The loaded labels
-      std::set<string>                           m_loaded_labels;
+      std::set<std::string>                      m_loaded_labels;
 
       //! The label classifier (described above)
       Label_classifier                           m_label_classifier;
@@ -134,7 +134,7 @@ namespace SBL
       Run_type                                   m_run_type;
 
       //! The mapping for chains accross proteins (all chains are stored in correct order)
-      std::map<string, std::vector<char> >       m_chain_mapping;
+      std::map<std::string, std::vector<char> >  m_chain_mapping;
 
       //! Used to keep track of the index of chain scores in the chain score vector
       static unsigned                            s_num_chain_scores;
@@ -245,7 +245,7 @@ public:
                                            OutputIterator out);
 
       //! Get the structure corresponding to the given label
-      inline void get_corresponding_structure(const string& label,
+      inline void get_corresponding_structure(const std::string& label,
                                               const Subdomains_map& structures,
                                               Structure& structure);
 
@@ -256,7 +256,7 @@ public:
       inline std::pair<unsigned, double> align_and_compare_structures(const Structure& struct_one, const Structure& struct_two);
 
       //! Records the computed distance in the file (as referenced in m_label_filenames)
-      inline void record_distance_in_file(double distance, string label, unsigned index, string partner_name);
+      inline void record_distance_in_file(double distance, std::string label, unsigned index, std::string partner_name);
 
       inline void create_all_to_all_subdomains_map(Subdomains_map& new_map);
 
@@ -268,7 +268,7 @@ public:
 
       inline void write_pymol_script(unsigned i);
 
-      inline void add_to_distance_map(string label, double distance);
+      inline void add_to_distance_map(std::string label, double distance);
 
       inline void report_label_scores(std::ofstream& out)const;
 
@@ -358,8 +358,8 @@ public:
                   //If the current residue belongs to a label
                   if(classifier_pair.first)
                     {
-                      string label = Label_traits::to_string(classifier_pair.second);
-                      if(label.compare(string(1, chain_id)) == 0) continue;
+                      std::string label = Label_traits::to_string(classifier_pair.second);
+                      if(label.compare(std::string(1, chain_id)) == 0) continue;
 
                       label = label.substr(2);
                       this->m_loaded_labels.insert(label);
@@ -486,7 +486,7 @@ public:
     T_Subdomain_comparator_module<ModuleTraits>:: 
     get_name(void)const
     {
-
+      return "SBL::Modules::T_Subdomain_comparator_module";
     };
 
     template <class ModuleTraits>
@@ -615,7 +615,7 @@ public:
       std::size_t num_chains = (this->m_chain_mapping.begin()->second).size();
       for(std::size_t c = 0; c < num_chains; c++)
         {
-          stringstream filename;
+          std::stringstream filename;
           filename << "_weighted_lrmsd_chain_" << c << ".txt";
           std::ofstream out((prefix + filename.str()).c_str());
           
@@ -635,7 +635,7 @@ public:
                 {
                   char chain_one = this->m_chain_mapping.at(this->m_proteins[i]->get_name())[c];
                   std::string signature = this->get_chain_comparison_signature(i, j, chain_one, chain_two);
-                  out << "\t" << std::setprecision(3) << fixed << this->m_chain_scores[this->m_score_index_map.at(signature)];
+                  out << "\t" << std::setprecision(3) << std::fixed << this->m_chain_scores[this->m_score_index_map.at(signature)];
                 }
               out << std::endl;
             }
@@ -650,13 +650,13 @@ public:
     report_label_matrices(const std::string& prefix)const
     {
       //for each processed label, we will create a distance matrix file
-      for(typename std::set<string>::iterator it = this->m_loaded_labels.begin();
+      for(typename std::set<std::string>::iterator it = this->m_loaded_labels.begin();
           it != this->m_loaded_labels.end();
           it++)
         {
-          stringstream label_file;
+          std::stringstream label_file;
           label_file << "_label_" << *it << ".dist"; 
-          ofstream out((prefix + label_file.str()).c_str());
+          std::ofstream out((prefix + label_file.str()).c_str());
 
           //print the header
           for(std::size_t i = 0; i < this->m_proteins.size(); i++)
@@ -681,7 +681,7 @@ public:
 
                   if((chain_one->second).find(*it) == (chain_one->second).end()) continue;
                   std::string signature = this->get_label_comparison_signature(*it, i, j, chain_one->first, chain_two->first);
-                  out << "\t" << setprecision(3) << fixed << this->m_label_scores[this->m_score_index_map.at(signature)];
+                  out << "\t" << std::setprecision(3) << std::fixed << this->m_label_scores[this->m_score_index_map.at(signature)];
                 }
               out << std::endl;
             }
@@ -711,7 +711,7 @@ public:
             {
               char chain_one = this->m_protein_maps[i].begin()->first;
               std::string signature = this->get_chain_comparison_signature(i, j, chain_one, chain_two);
-              out << "\t" << std::setprecision(3) << fixed << this->m_chain_scores[this->m_score_index_map.at(signature)];
+              out << "\t" << std::setprecision(3) << std::fixed << this->m_chain_scores[this->m_score_index_map.at(signature)];
             }
           out << std::endl;
         }
@@ -741,7 +741,7 @@ public:
               c_it_one++)
             {
               std::string signature = this->get_chain_comparison_signature(0, 1, c_it_one->first, c_it_two->first);
-              out << "\t" << std::setprecision(3) << fixed << this->m_chain_scores[this->m_score_index_map.at(signature)];
+              out << "\t" << std::setprecision(3) << std::fixed << this->m_chain_scores[this->m_score_index_map.at(signature)];
             }
           out << std::endl;
         }
@@ -765,7 +765,7 @@ public:
           if((chain_two->second).find(it->first) == (chain_two->second).end()) continue;
           std::string signature = this->get_label_comparison_signature(it->first, 0, 1, chain_one->first, chain_two->first);
           double score = this->m_label_scores[this->m_score_index_map.at(signature)];
-          out << it->first << " " << std::setprecision(3) << fixed << score << std::endl;
+          out << it->first << " " << std::setprecision(3) << std::fixed << score << std::endl;
         }
     };
 
