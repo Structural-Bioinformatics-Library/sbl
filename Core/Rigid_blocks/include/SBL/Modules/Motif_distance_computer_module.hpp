@@ -57,6 +57,14 @@
 #include <SBL/CSB/Calpha_rank_computer.hpp>
 #endif
 
+#ifndef _BOOST_ARCHIVE_XML_OARCHIVE_HPP_
+#include <boost/archive/xml_oarchive.hpp>
+#endif
+
+#ifndef _BOOST_SERIALIZATION_SET_HPP_
+#include <boost/serialization/set.hpp>
+#endif
+
 namespace SBL
 {
   namespace Modules
@@ -100,6 +108,9 @@ namespace SBL
 
       typedef std::pair<Structure*, Structure*>                            Motif_pairing;
 
+
+      typedef boost::archive::xml_oarchive                                 Archive;
+  
     private:
 
       //! The motif distance computer
@@ -189,6 +200,7 @@ namespace SBL
 
       inline unsigned get_num_components() {return this->m_motif_distance_computer.get_num_components(); };
 
+      inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version);
       //! @}
 
     };//end class T_Motif_distance_computer_module
@@ -267,6 +279,14 @@ namespace SBL
     T_Motif_distance_computer_module<ModuleTraits>::
     report(const std::string& prefix)
     {
+      std::ofstream out((prefix + "motif_graph.xml").c_str());
+
+      { // To make sure the archive closes
+        Archive ar(out);
+        ar & boost::serialization::make_nvp("combined_lrmsd_module", *this);
+      }// To make sure the archive closes
+
+      out.close();
     };
 
     template <class ModuleTraits>
@@ -303,6 +323,15 @@ namespace SBL
       assert(i < this->m_motif_distance_computer.get_num_components());
       Seed_iterator it = this->m_motif_distance_computer.seeds_begin(i);
       std::copy(this->m_motif_distance_computer.seeds_begin(i), this->m_motif_distance_computer.seeds_end(i), out);
+    };
+
+    template<class ModuleTraits>
+    void 
+    T_Motif_distance_computer_module<ModuleTraits>::
+    serialize(Archive& ar, const unsigned BOOST_PFTO int version)
+    {
+      ar & boost::serialization::make_nvp("combined_lrmsd", this->m_motif_distance);
+      ar & boost::serialization::make_nvp("motif_graph", this->m_motif_distance_computer);
     };
 
   }//end namespace Modules

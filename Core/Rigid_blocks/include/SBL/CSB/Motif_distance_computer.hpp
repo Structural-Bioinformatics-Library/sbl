@@ -154,6 +154,31 @@ namespace SBL
       typedef std::map<Motif_graph_vertex, Motif_graph_vertex>                      Motif_pairings;
 
 
+      struct Component_statistics
+      {
+        //! The lRMSD of the connected component
+        double component_lrmsd;
+
+        //! The number of edges of the connected component
+        unsigned component_num_edges;
+
+        //! The residues of the first structure involved in this component
+        std::set<unsigned> residues_one;
+
+        //! The residues of the second structure involved in this component
+        std::set<unsigned> residues_two;
+
+        template <class Archive>
+        inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)const
+        {
+          ar & boost::serialization::make_nvp("lrmsd", this->component_lrmsd);
+          ar & boost::serialization::make_nvp("num_edges", this->component_num_edges);
+          ar & boost::serialization::make_nvp("first_residue_set", this->residues_one);
+          ar & boost::serialization::make_nvp("second_residue_set", this->residues_two);
+        };
+
+      };
+
       //! @}
       //! \name Attributes
       //! @{
@@ -180,6 +205,9 @@ namespace SBL
 
       //! Record the number of connected components
       unsigned                                                                      m_num_components;
+
+      //! Record component statistics
+      std::vector<Component_statistics>                                             m_component_statistics;
 
       //! \cond INTERNAL_PUBLIC_METHODS
 
@@ -222,6 +250,9 @@ namespace SBL
       inline void add_structural_motif(Structure* motif_one, Structure* motif_two);
 
       inline double compute_distance(void);
+
+      template <class Archive>
+      inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version);
 
     private:
 
@@ -273,7 +304,6 @@ namespace SBL
 
           //record the position of the connceted component
           this->m_seed_connected_components.push_back(this->m_seeds.size());
-          std::cout << "CC: " << this->m_seed_connected_components.back() << std::endl;
 
           for(typename std::vector<Motif_graph_vertex>::iterator v_it = component.begin();
               v_it != component.end();
@@ -404,6 +434,12 @@ namespace SBL
           // in the comparison
           this->get_component(components, component, i, 1);
 
+          //To track component statistics
+          this->m_component_statistics.push_back(Component_statistics());
+
+          //To track redundant edges
+          std::set<std::pair<unsigned, unsigned> > alignment_edges; 
+
           //we need the local amount of edges
           //(to reverse a part of the lRMSD computation)
           unsigned num_edges = 0;
@@ -413,14 +449,56 @@ namespace SBL
             {
               Motif_graph_vertex u = *v_it;
               Motif_graph_vertex v = this->m_pairings[u];
-              this->copy_coordinates((this->m_motif_graph[u].structural_motif)->begin(),
-                                     (this->m_motif_graph[u].structural_motif)->end(),
-                                     std::back_inserter(coord_one));
-              this->copy_coordinates((this->m_motif_graph[v].structural_motif)->begin(),
-                                     (this->m_motif_graph[v].structural_motif)->end(),
-                                     std::back_inserter(coord_two));
+
+              // record the coordinates of involved residues but avoid edge rendundancies
+              for(std::size_t i = 0; i < (this->m_motif_graph[u].structural_motif)->size(); i++)
+                {
+                  std::pair<unsigned, unsigned> aligned_pair = std::make_pair((*this->m_motif_graph[u].structural_motif)[i].residue_sequence_number(),
+                                                                              (*this->m_motif_graph[v].structural_motif)[i].residue_sequence_number());
+
+                  if(alignment_edges.find(aligned_pair) != alignment_edges.end())
+                    continue;
+
+                  //update the number of edges
+                  num_edges++;
+
+                  //track the edge
+                  alignment_edges.insert(aligned_pair);
+
+                  //update conformations
+                  coord_one.push_back((*this->m_motif_graph[u].structural_motif)[i].x());
+                  coord_one.push_back((*this->m_motif_graph[u].structural_motif)[i].y());
+                  coord_one.push_back((*this->m_motif_graph[u].structural_motif)[i].z());
+
+                  coord_two.push_back((*this->m_motif_graph[v].structural_motif)[i].x());
+                  coord_two.push_back((*this->m_motif_graph[v].structural_motif)[i].y());
+                  coord_two.push_back((*this->m_motif_graph[v].structural_motif)[i].z());
+
+                  //update statistics
+                  (this->m_component_statistics.back().residues_one).insert(aligned_pair.first);
+                  (this->m_component_statistics.back().residues_two).insert(aligned_pair.second);
+                }
+
+              // this->copy_coordinates((this->m_motif_graph[u].structural_motif)->begin(),
+              //                        (this->m_motif_graph[u].structural_motif)->end(),
+              //                        std::back_inserter(coord_one));
+              // this->copy_coordinates((this->m_motif_graph[v].structural_motif)->begin(),
+              //                        (this->m_motif_graph[v].structural_motif)->end(),
+              //                        std::back_inserter(coord_two));
+
+              //update the residues for component statistics
+              // for(typename Structure::iterator s_it = (this->m_motif_graph[u].structural_motif)->begin();
+              //     s_it != (this->m_motif_graph[u].structural_motif)->end();
+              //     s_it++)
+              //   (this->m_component_statistics.back().residues_one).insert(s_it->residue_sequence_number());
+
+              // for(typename Structure::iterator s_it = (this->m_motif_graph[v].structural_motif)->begin();
+              //     s_it != (this->m_motif_graph[v].structural_motif)->end();
+              //     s_it++)
+              //   (this->m_component_statistics.back().residues_two).insert(s_it->residue_sequence_number());
+
               //update number of edges
-              num_edges += (this->m_motif_graph[u].structural_motif)->size();
+              //num_edges += (this->m_motif_graph[u].structural_motif)->size();
             }
           total_num_edges += num_edges;
 
@@ -428,18 +506,22 @@ namespace SBL
           conformations.push_back(Conformation(coord_one.size(), coord_one.begin(), coord_one.end()));
           conformations.push_back(Conformation(coord_two.size(), coord_two.begin(), coord_two.end()));
 
-          //compute the part of the distance 
+          //compute the part of the distance
           double lrmsd = distance_computer(conformations[0], conformations[1]);
           distance += (lrmsd * lrmsd * num_edges);
+
+          //record component statistics
+          this->m_component_statistics.back().component_lrmsd = lrmsd;
+          this->m_component_statistics.back().component_num_edges = num_edges;
         }
 
-      //return the final distance
+            //return the final distance
       return std::sqrt(distance / total_num_edges);
     }
 
     template <class Structure, class MolecularDistance>
     void
-    T_Motif_distance_computer<Structure, MolecularDistance>::    
+    T_Motif_distance_computer<Structure, MolecularDistance>::
     get_component(const std::vector<unsigned>& components, std::vector<Motif_graph_vertex>& component, unsigned component_index, unsigned graph_part) const
     {
       typename boost::graph_traits <Motif_graph>::vertex_iterator vi, vend;
@@ -469,6 +551,20 @@ namespace SBL
         }
       return out;
     };
+
+    template <class Structure, class MolecularDistance>
+    template <class Archive>
+    void 
+    T_Motif_distance_computer<Structure, MolecularDistance>::
+    serialize(Archive& ar, const unsigned BOOST_PFTO int version)
+    {
+      ar & boost::serialization::make_nvp("num_components", this->m_num_components);
+      for(typename std::vector<Component_statistics>::iterator it = this->m_component_statistics.begin();
+          it != this->m_component_statistics.end();
+          it++)
+        ar & boost::serialization::make_nvp("component", *it);
+    };
+
 
   }//end namespace Modules
 

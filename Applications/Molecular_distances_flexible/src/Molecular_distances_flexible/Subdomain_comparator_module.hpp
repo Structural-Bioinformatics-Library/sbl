@@ -486,7 +486,7 @@ public:
     T_Subdomain_comparator_module<ModuleTraits>:: 
     get_name(void)const
     {
-      "SBL::Modules::T_Subdomain_comparator_module";
+      return "SBL::Modules::T_Subdomain_comparator_module";
     };
 
     template <class ModuleTraits>
