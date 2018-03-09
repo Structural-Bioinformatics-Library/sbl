@@ -130,12 +130,7 @@ For a pair of chains, we report \eql{L+1} numbers:
 <em> weighted</em> lRMSD -- see above for the definition of the \eql{s_k}: 
 
 \anchor eq-weighted-lrmsd
-\f$
-\lrmsdw{A_i}{A_j} = 
-\sqrt{
-\sum_{j=k,\dots,L}  \frac{s_k}{\sum_k s_k} \lrmsds{A_i[k]}{A_j[k]}
-}.
-\f$
+
 
 \subsection sec-Local_structural_comparison-using-n-chains Comparing n polypeptide chains
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -189,9 +184,9 @@ follows:
 
 \anchor eq-weighted-lrmsd-proteins
 \f$
-\lrmsdw{P_i}{P_j} = 
+\rmsdcomb{P_i}{P_j} = 
 \sqrt{
-\sum_{j=k,\dots,N}  \frac{s_k}{\sum_k s_k} \lrmsdws{P_i[k]}{P_j[k]}
+\sum_{j=k,\dots,N}  \frac{s_k}{\sum_k s_k} \lrmsd{P_i[k]}{P_j[k]}
 }.
 \f$
 
