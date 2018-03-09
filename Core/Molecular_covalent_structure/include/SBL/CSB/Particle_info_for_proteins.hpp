@@ -74,7 +74,7 @@ namespace SBL
     template<class ParticleTraits>
     struct T_Particle_info_for_proteins
     {    
-      const typename ParticleTraits::Particle_type* atom;
+      typename ParticleTraits::Particle_type*       atom;
       int                                           res_id;
       std::string                                   res_name;
       std::string                                   atom_name;
@@ -149,7 +149,7 @@ namespace SBL
 	    info.res_name = "C" + info.res_name;
 	  return info;
 	}
-	inline Particle_info operator()(const Covalent_structure& S, const Atom_type& a, const std::string& atom_name, int ter = 0)const
+	inline Particle_info operator()(const Covalent_structure& S, Atom_type& a, const std::string& atom_name, int ter = 0)const
 	{
 	  Particle_info info;
 	  info.atom = &a;
