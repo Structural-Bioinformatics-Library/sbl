@@ -1,27 +1,121 @@
 
-% least RMSD
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%  Thermodynamic
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\newcommand{\boltz}{Boltzmann\xspace}
+\newcommand{\kboltz}{k_B}
+
+
+\newcommand{\qtot}{\ensuremath{Q}}
+\newcommand{\qint}{\ensuremath{Q_{\text{in.}}}}
+\newcommand{\qic}{\ensuremath{\qint}}
+
+\newcommand{\qtrsl}{\ensuremath{Q_{\text{tr.}}}}
+\newcommand{\qrot}{\ensuremath{Q_{\text{rot.}}}}
+\newcommand{\qvib}{\ensuremath{Q_{\text{vib.}}}}
+
+
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% distances, lRMSD and stuff
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% \NewDocumentCommand\lRMSD{gg}{%
+% \IfNoValueTF{#2}
+% {\text{lRMSD}\xspace}
+% {\text{lRMSD}(#1,#2)\xspace}
+% }
+
+
+% RMSD: without and with weights
 \NewDocumentCommand\rmsd{gg}{%
 \IfNoValueTF{#2}
-{{\text{RMSD}\xspace}}
-{\text{RMSD}(#1,#2)\xspace}
+{\ensuremath{\text{RMSD}}\xspace }
+{\ensuremath{\text{RMSD}(#1,#2)}\xspace}
 }
+\NewDocumentCommand\rmsdw{gg}{%
+\IfNoValueTF{#2}
+{\ensuremath{\text{RMSD}_\text{w}}\xspace }
+{\ensuremath{\text{RMSD}_\text{w}(#1,#2)}\xspace}
+}
+
+% OPT rigid motion
+\NewDocumentCommand\lrmsdoptrm{gg}{%
+\IfNoValueTF{#2}
+{\ensuremath{g_{#1}^{\text{OPT}}}}
+{\ensuremath{g_{#1}^{\text{OPT}}}(#2)}
+}
+
 % least RMSD
 \NewDocumentCommand\lrmsd{gg}{%
 \IfNoValueTF{#2}
-{\text{lRMSD}\xspace}
-{\text{lRMSD}(#1,#2)\xspace}
+{\ensuremath{\text{lRMSD}}\xspace}
+{\ensuremath{\text{lRMSD}(#1,#2)}\xspace}
 }
-\NewDocumentCommand\lRMSD{gg}{%
+\NewDocumentCommand\lrmsds{gg}{%
 \IfNoValueTF{#2}
-{\text{lRMSD}\xspace}
-{\text{lRMSD}(#1,#2)\xspace}
+{\ensuremath{\text{lRMSD}^2}\xspace}
+{\ensuremath{\text{lRMSD}^2(#1,#2)}\xspace}
 }
+% least RMSD vertex weighted
+\NewDocumentCommand\lrmsdvw{gg}{%
+\IfNoValueTF{#2}
+{\ensuremath{\text{lRMSD}_{\text{vw}}}\xspace}
+{\ensuremath{\text{lRMSD}_{\text{vw}}(#1,#2)}\xspace}
+}
+
+\NewDocumentCommand\lrmsdvws{gg}{%
+\IfNoValueTF{#2}
+{\ensuremath{\text{lRMSD}^2_{\text{vw}}}\xspace}
+{\ensuremath{\text{lRMSD}^2_{\text{vw}}(#1,#2)}\xspace}
+}
+
+% least RMSD edge weighted
+\NewDocumentCommand\lrmsdew{gg}{%
+\IfNoValueTF{#2}
+{\ensuremath{\text{lRMSD}_{\text{ew}}}\xspace}
+{\ensuremath{\text{lRMSD}_{\text{ew}}(#1,#2)}\xspace}
+}
+
+\NewDocumentCommand\lrmsdews{gg}{%
+\IfNoValueTF{#2}
+{\ensuremath{\text{lRMSD}^2_{\text{ew}}}\xspace}
+{\ensuremath{\text{lRMSD}^2_{\text{ew}}(#1,#2)}\xspace}
+}
+
+
+% least RMSD edge flexible 
+\NewDocumentCommand\rmsdcomb{gg}{%
+\IfNoValueTF{#2}
+{\ensuremath{\text{RMSD}_{\text{Comb.}}}\xspace}
+{\ensuremath{\text{RMSD}_{\text{Comb.}}(#1,#2)}\xspace}
+}
+\NewDocumentCommand\rmsdcombs{gg}{%
+\IfNoValueTF{#2}
+{\ensuremath{\text{RMSD}^2_{\text{Comb.}}}\xspace}
+{\ensuremath{\text{RMSD}^2_{\text{Comb.}}(#1,#2)}\xspace}
+}
+
+% weight
+\newcommand{\rmsdW}[3]{W_{\text{#1}}(#2, #3)}
+
+
+%% Rigid blocks with romain
+\newcommand{\lrmsdRM}[2]{r_{\lrmsd}(#1,#2)}
+\newcommand{\lRMSDRatio}{\frac{lRMSD(\text{motif})}{lRMSD(\text{global alignment})}}
+\newcommand{\persDiagA}{\text{PD}_A} % persistence diagram for A
+\newcommand{\persDiagB}{\text{PD}_B} % persistence diagram for B
 
 \NewDocumentCommand\dCalC{gg}{%
 \IfNoValueTF{#2}
 {d_{\calC}}
 {d_{\calC}(#1,#2)}
 }
+
+
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Macros for generalization of T-RRT / samplers
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
 \NewDocumentCommand\extendConf{g}{
 \IfNoValueTF{#1}
 {\codec{ExtendConformation}}
@@ -78,7 +172,7 @@
 % fc: used to be \lrmsd: conflict with the one from sty-abs
 \newcommand{\lrmsdBP}[2]{{\text{l-rmsd}}(#1,#2)}
 \newcommand{\rmsdd}{\ensuremath{RMSD_d}\xspace}
-\newcommand{\rmsdc}{\ensuremath{RMSD_c}\xspace}
+\newcommand{\rmsdcoord}{\ensuremath{RMSD_c}\xspace}
 
 
 % aligned conformations
@@ -95,7 +189,7 @@
 
 
 
-%% landscapes, sampling, etc
+%% various samplers
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 %% the Metropolis Hastings family
@@ -121,7 +215,11 @@
 {\codecx{Hybrid}}
 {\codecx{Hybrid-switch}-{#1}}
 }
-
+\NewDocumentCommand\algohybrid{g}{%
+\IfNoValueTF{#1}
+{\codecx{Hybrid}}
+{\codecx{Hybrid-switch}-{#1}}
+}
 
 
 
@@ -138,7 +236,9 @@
 \newcommand{\algoCMAES}{\codecx{CMA-ES}}
 
 
-% papers: EMD and landscape-analysis
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%  EMD and landscape-analysis
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 \newcommand{\epl}{\text{EPL}}
 \newcommand{\eplPath}{\text{EPL}_{path}}
@@ -285,8 +385,8 @@
 
 % \newcommand{\ratioVCC}{V^{\text{c.c.}}}
 % \newcommand{\ratioECC}{E^{\text{c.c.}}}
-\newcommand{\ratioVCC}{r_V^{\text{c.c.}}}
-\newcommand{\ratioECC}{r_E^{\text{c.c.}}}
+\newcommand{\ratioVCC}{\ensuremath{r_V^{\text{c.c.}}}}
+\newcommand{\ratioECC}{\ensuremath{r_E^{\text{c.c.}}}}
 
 % run time in seconds
 \newcommand{\runTimeS}{t_s}
@@ -308,3 +408,61 @@
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \newcommand{\ebarrier}{\ensuremath{\Delta E_{\,\rm KS}}\xspace}
 
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%  Rigid blocks (Romain)
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% motif spec modes
+\newcommand{\rmsdmotifseq}{MOTIF\_SEQ\xspace}
+\newcommand{\rmsdmotifsalign}{MOTIF\_STRUCT\_ALIGN\xspace}
+
+
+\newcommand{\motifa}[1]{M^{(A)}_{#1}} % motif on A
+\newcommand{\motifb}[1]{M^{(B)}_{#1}} % motif on B
+
+\newcommand{\motifacc}[1]{C^{(A)}_{#1}} % motif c.c. on A
+\newcommand{\motifbcc}[1]{C^{(B)}_{#1}} % motif c.c. on B
+
+
+\NewDocumentCommand\pconsSeq{gg}{%
+  \IfNoValueTF{#1}
+  {PCS}
+  {PCS_{\leq #2}^{#1}}
+}
+
+\NewDocumentCommand\consSeq{g}{%
+\IfNoValueTF{#1}{CS}
+{CS^{(#1; D)}}
+}
+
+\NewDocumentCommand\consSS{g}{%
+\IfNoValueTF{#1}
+{CSS}
+{CSS^{(#1, D)}}
+}
+
+\NewDocumentCommand\pconsSS{ggg}{%
+\IfNoValueTF{#1}
+{PCSS}
+{PCSS_{\leq #2, \geq #3}^{(#1; D)}
+}}
+
+
+
+\newcommand{\msaSeq}{\ensuremath{\text{MSA}^\text{Seq.}}\xspace}
+\newcommand{\msaMot}{\ensuremath{\text{MSA}^\text{Mot.}}\xspace}
+\newcommand{\msaHyb}{\ensuremath{\text{MSA}^\text{Hyb.}}\xspace}
+
+\newcommand{\hmmSeq}{\ensuremath{\text{HMM}^\text{Seq.}}\xspace}
+\newcommand{\hmmMot}{\ensuremath{\text{HMM}^\text{Mot.}}\xspace}
+\newcommand{\hmmHyb}{\ensuremath{\text{HMM}^\text{Hyb.}}\xspace}
+
+
+\newcommand{\distABij}[3]{d^{#1}_{#2,#3}}
+\newcommand{\distaij}{\distABij{A}{i}{j}}
+\newcommand{\distbij}{\distABij{B}{i}{j}}
+\newcommand{\scoreij}{s_{i,j}}
+\newcommand{\aaAi}[1]{A_{(#1)}}
+\newcommand{\aaBi}[1]{B_{(#1)}}
+
+\newcommand{\SAMAi}[1]{\text{SAM}^{(A)}_{#1}}
+\newcommand{\SAMBi}[1]{\text{SAM}^{(B)}_{#1}}
