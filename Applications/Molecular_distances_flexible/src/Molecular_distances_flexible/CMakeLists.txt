@@ -10,5 +10,6 @@ if ( SBL_FOUND )
   
   create_sbl_application(sbl-flexible-lrmsd)  
   create_sbl_application(sbl-flexible-lrmsd-conformations)  
+  create_sbl_application(sbl-flexible-lrmsd-combined)
 
 endif()
