@@ -232,7 +232,7 @@ namespace SBL
       for(typename Residue::Atoms_const_iterator it = residue.atoms_begin(); it != residue.atoms_end(); it++)
 	{
 	  if(Particle_info_aliases()(it->atom_name()).compare(atom_name) == 0)
-	    return S.add_particle(this->m_info_builder(S, *it, atom_name, ter));
+	    return S.add_particle(this->m_info_builder(S, const_cast<typename Particle_info_traits::Atom_type&>(*it), atom_name, ter));
 	}
       std::string res_name = residue.residue_name();
       return S.add_particle(this->m_info_builder(S, residue.chain().chain_identifier(), residue.residue_sequence_number(), res_name, atom_name, ter));

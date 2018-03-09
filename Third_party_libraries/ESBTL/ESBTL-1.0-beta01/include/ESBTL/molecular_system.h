@@ -148,7 +148,7 @@ public:
   Secondary_structure_element& add_secondary_structure_element(const Secondary_structure_element& sse){
 
     Secondary_structure_element* added_sse = NULL;
-
+    
     if(sse.type() == Secondary_structure_element::HELIX_TYPE)
       {
 	helix_container_.push_back(Secondary_structure_element(sse, this));
@@ -167,6 +167,10 @@ public:
       }
     else
       assert(false);
+
+    for(typename Model_container::const_iterator it = model_container_.begin(); it != model_container_.end(); it++)
+      for(typename Secondary_structure_element::Residues_iterator jt = added_sse->residues_begin(it->first);  jt != added_sse->residues_end(it->first); jt++)
+	jt->set_sse(*added_sse);
 
     return *added_sse;
   }
@@ -907,8 +911,8 @@ public:
     return (it!=residue_container_.end());
   }
   
-  const Residue& get_residue(int ressn,char insc=' '){
-    typename Residue_container::iterator it=residue_container_.find(std::make_pair(ressn,insc));
+  const Residue& get_residue(int ressn,char insc=' ')const{
+    typename Residue_container::const_iterator it=residue_container_.find(std::make_pair(ressn,insc));
     assert (it!=residue_container_.end());
     return it->second;    
   }
@@ -1164,15 +1168,25 @@ class Molecular_residue{
 public:
   typedef typename System::Atom          Atom;
   typedef std::map<unsigned,Atom>        Atom_container;   
-  typedef typename System::Chain         Chain;
+  typedef typename System::Chain         Chain; 
+  typedef typename System::Secondary_structure_element Secondary_structure_element;
 private:
   typedef Molecular_residue<System>      Self;
   const Chain& chain_;
+  const Secondary_structure_element* sse_;
 protected:
   Atom_container atom_container_;
 public:
   const Chain& chain() const {return chain_;}
   char chain_identifier() const {return chain_.chain_identifier();}
+  void set_sse(const Secondary_structure_element& sse){sse_=&sse;}
+  typename Secondary_structure_element::SSE_type sse_type() const {
+    if(sse_ == NULL)
+      return Secondary_structure_element::NONE_SSE_TYPE;
+    else
+      return sse_->type();
+  }
+  const Secondary_structure_element& sse() const {assert(sse_type() != Secondary_structure_element::NONE_SSE_TYPE);return *sse_;}
   
   template<class Line_format>
   Molecular_residue(const Line_format& line_format, const std::string& line,const Chain& ch):
@@ -1264,6 +1278,20 @@ public:
       //~ element_=line_format.get_element_using_atom_name(line);
     //~ assert(element_==line_format.get_element_using_atom_name(line));
   }
+  
+  /* Molecular_atom(const Molecular_atom& other): */
+  /*   Point(other), */
+  /*     residue_(other.residue_), */
+  /*   is_hetatm_(other.is_hetatm_), */
+  /*   atom_serial_number_(other.atom_serial_number_), */
+  /*   atom_name_(other.atom_name_), */
+  /*   alternate_location_(other.alternate_location_), */
+  /*   occupancy_(other.occupancy_), */
+  /*   temperature_factor_(other.temperature_factor_), */
+  /*   element_(other.element_), */
+  /*   charge_(other.charge_) */
+  /* { */
+  /* } */
   
   Molecular_atom():Point(),residue_(NULL){}
   //TODO should use the number type of the Point 
