@@ -295,9 +295,6 @@ namespace SBL
       // solve each connected components individually
       for(unsigned i = 0; i < this->m_num_components; i++)
         {
-          //record pointers to the seed in the connected component
-          std::vector<Seed_type*> seed_component;
-
           //get the graph cc
           std::vector<Motif_graph_vertex> component;
           this->get_component(components, component, i, 1);
@@ -478,27 +475,6 @@ namespace SBL
                   (this->m_component_statistics.back().residues_one).insert(aligned_pair.first);
                   (this->m_component_statistics.back().residues_two).insert(aligned_pair.second);
                 }
-
-              // this->copy_coordinates((this->m_motif_graph[u].structural_motif)->begin(),
-              //                        (this->m_motif_graph[u].structural_motif)->end(),
-              //                        std::back_inserter(coord_one));
-              // this->copy_coordinates((this->m_motif_graph[v].structural_motif)->begin(),
-              //                        (this->m_motif_graph[v].structural_motif)->end(),
-              //                        std::back_inserter(coord_two));
-
-              //update the residues for component statistics
-              // for(typename Structure::iterator s_it = (this->m_motif_graph[u].structural_motif)->begin();
-              //     s_it != (this->m_motif_graph[u].structural_motif)->end();
-              //     s_it++)
-              //   (this->m_component_statistics.back().residues_one).insert(s_it->residue_sequence_number());
-
-              // for(typename Structure::iterator s_it = (this->m_motif_graph[v].structural_motif)->begin();
-              //     s_it != (this->m_motif_graph[v].structural_motif)->end();
-              //     s_it++)
-              //   (this->m_component_statistics.back().residues_two).insert(s_it->residue_sequence_number());
-
-              //update number of edges
-              //num_edges += (this->m_motif_graph[u].structural_motif)->size();
             }
           total_num_edges += num_edges;
 
