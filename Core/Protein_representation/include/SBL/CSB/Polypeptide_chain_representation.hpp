@@ -133,7 +133,7 @@ namespace SBL
 
       class Improper_angle;
 
-      class Atoms_iterator;
+      //class Atoms_iterator;
 
       class Incident_atoms_iterator;
 
@@ -194,6 +194,10 @@ namespace SBL
 
       typedef typename Molecular_model::Residues_const_iterator                    Residues_const_iterator;
 
+      typedef typename Molecular_model::Atoms_iterator                             Atoms_iterator;
+
+      typedef typename Molecular_model::Atoms_const_iterator                       Atoms_const_iterator;
+
       typedef boost::filter_iterator<Is_Calpha, Atoms_iterator>                    Calpha_iterator;
 
       typedef boost::filter_iterator<Is_Phi_angle, Dihedral_angle_iterator>        Phi_iterator;
@@ -208,25 +212,25 @@ namespace SBL
     private:
 
       //! Contains the hierarchical info for proteins (SSE, Residues, Atoms)
-      const Molecular_model&                      m_model;
+      Molecular_model&                            m_model;
 
       //! The covalent structure of the protein
-      const Molecular_covalent_structure&   m_structure;
+      const Molecular_covalent_structure&         m_structure;
 
       //! The conformation of the protein
-      Conformation_type                     m_conformation;
+      Conformation_type                           m_conformation;
 
       //! The mapping from an ESBTL atom to its vertex in the covalent structure
-      Model_to_covalent_structure_map m_atom_map;
+      Model_to_covalent_structure_map             m_atom_map;
 
       //! The N-terminal residue of the chain
-      const Residue*                  m_N_terminal;
+      const Residue*                              m_N_terminal;
 
       //! The C-terminal residue of the chain
-      const Residue*                  m_C_terminal;
+      const Residue*                              m_C_terminal;
 
       //! The chain ID
-      char                            m_chain_id;
+      char                                        m_chain_id;
 
       //! @}
       //! \name Constructors
@@ -491,27 +495,45 @@ namespace SBL
       //! \return Return the end iterator for the incident atoms of a
       inline Incident_atoms_iterator incident_atoms_end(const Atom& a) const;
 
+      //! \fn Residues_iterator residues_begin()
+      //! \brief Function to initialize residues iterator
+      //! \return Return the begin iterator for the residues from the molecular chain.
+      inline Residues_iterator residues_begin();
+
+      //! \fn Residues_iterator residues_end()
+      //! \brief Function to initialize residues iterator
+      //! \return Return the end iterator for the residues from the molecular chain.
+      inline Residues_iterator residues_end();
+
       //! \fn Residues_const_iterator residues_begin()const
       //! \brief Function to initialize residues iterator
       //! \return Return the begin iterator for the residues from the molecular chain.
-      //! The molecular chain being non modifiable by default, this returns a const iterator.
       inline Residues_const_iterator residues_begin()const;
 
       //! \fn Residues_const_iterator residues_end()const
       //! \brief Function to initialize residues iterator
       //! \return Return the end iterator for the residues from the molecular chain.
-      //! The molecular chain being non modifiable by default, this returns a const iterator.
       inline Residues_const_iterator residues_end()const;
 
       //! \fn Atoms_iterator atoms_begin()
       //! \brief For iterating on atoms.
       //! \return Return the begin iterator for atoms.
-      inline Atoms_iterator atoms_begin()const; 
+      inline Atoms_iterator atoms_begin(); 
 
       //! \fn Atoms_iterator atoms_end()
       //! \brief For iterating on atoms.
       //! \return Return the end iterator for atoms.
-      inline Atoms_iterator atoms_end()const; 
+      inline Atoms_iterator atoms_end(); 
+
+      //! \fn Atoms_const_iterator atoms_begin() const
+      //! \brief For iterating on atoms.
+      //! \return Return the begin iterator for atoms.
+      inline Atoms_const_iterator atoms_begin()const; 
+
+      //! \fn Atoms_const_iterator atoms_end()const
+      //! \brief For iterating on atoms.
+      //! \return Return the end iterator for atoms.
+      inline Atoms_const_iterator atoms_end()const; 
 
       //! \fn Residue_atoms_iterator atoms_begin(Residue& res)
       //! \brief For iterating on atoms of a residue.
@@ -845,82 +867,82 @@ namespace SBL
 
     };//end class Dihedral_angle
 
-    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
-    class T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::Atoms_iterator
-    {
-    public:
+    // template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    // class T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::Atoms_iterator
+    // {
+    // public:
 
-      typedef std::ptrdiff_t            difference_type; //almost always ptrdif_t
-      typedef Atom                      value_type; //almost always T
-      typedef Atom                      reference; //almost always T& or const T&
-      typedef Atom*                     pointer; //almost always T* or const T*
-      typedef std::forward_iterator_tag iterator_category;  //usually std::forward_iterator_tag or similar
+    //   typedef std::ptrdiff_t            difference_type; //almost always ptrdif_t
+    //   typedef Atom                      value_type; //almost always T
+    //   typedef Atom                      reference; //almost always T& or const T&
+    //   typedef Atom*                     pointer; //almost always T* or const T*
+    //   typedef std::forward_iterator_tag iterator_category;  //usually std::forward_iterator_tag or similar
 
-    private:
+    // private:
 
-      const Self* m_P;
+    //   const Self* m_P;
 
-      Particles_iterator m_p_it;
+    //   Particles_iterator m_p_it;
 
-      Particles_iterator m_end_it;
+    //   Particles_iterator m_end_it;
 
-    public:
+    // public:
 
-      Atoms_iterator(const Atoms_iterator& it)
-        : m_P(it.m_P),
-          m_p_it(it.m_p_it),
-          m_end_it(it.m_end_it)
-      {}
+    //   Atoms_iterator(const Atoms_iterator& it)
+    //     : m_P(it.m_P),
+    //       m_p_it(it.m_p_it),
+    //       m_end_it(it.m_end_it)
+    //   {}
 
-      Atoms_iterator(const Self* P)
-        : Atoms_iterator(P, P->particles_begin(), P->particles_end())
-      {}
+    //   Atoms_iterator(const Self* P)
+    //     : Atoms_iterator(P, P->particles_begin(), P->particles_end())
+    //   {}
 
-      Atoms_iterator(const Self* P, const Particles_iterator& p_it, const Particles_iterator& end_it)
-        : m_P(P),
-          m_p_it(p_it),
-          m_end_it(end_it)
-      {}
+    //   Atoms_iterator(const Self* P, const Particles_iterator& p_it, const Particles_iterator& end_it)
+    //     : m_P(P),
+    //       m_p_it(p_it),
+    //       m_end_it(end_it)
+    //   {}
 
-      Atoms_iterator& operator=(const Atoms_iterator& it)
-      {
-        this->m_P = it.m_P;
-        this->m_p_it = it.m_p_it;
-        this->m_end_it = it.m_end_it;
-        return *this;
-      }
+    //   Atoms_iterator& operator=(const Atoms_iterator& it)
+    //   {
+    //     this->m_P = it.m_P;
+    //     this->m_p_it = it.m_p_it;
+    //     this->m_end_it = it.m_end_it;
+    //     return *this;
+    //   }
 
-      bool operator==(const Atoms_iterator& it)const
-      {
-        return ((this->m_p_it == this->m_end_it && it.m_p_it == it.m_end_it) || (this->m_p_it == it.m_p_it));
-      }
+    //   bool operator==(const Atoms_iterator& it)const
+    //   {
+    //     return ((this->m_p_it == this->m_end_it && it.m_p_it == it.m_end_it) || (this->m_p_it == it.m_p_it));
+    //   }
 
-      bool operator!=(const Atoms_iterator& it)const
-      {
-        return !(*this == it);
-      }
+    //   bool operator!=(const Atoms_iterator& it)const
+    //   {
+    //     return !(*this == it);
+    //   }
 
-      Atoms_iterator& operator++()
-      {
-        if(this->m_p_it == this->m_end_it)
-          return *this;
+    //   Atoms_iterator& operator++()
+    //   {
+    //     if(this->m_p_it == this->m_end_it)
+    //       return *this;
 
-        this->m_p_it++;
-        return *this;
-      }
+    //     this->m_p_it++;
+    //     return *this;
+    //   }
 
-      friend Atoms_iterator& operator++(Atoms_iterator& it, int)
-      {
-        return ++it;
-      }
+    //   friend Atoms_iterator& operator++(Atoms_iterator& it, int)
+    //   {
+    //     return ++it;
+    //   }
 
-      reference operator*() const
-      {
-        assert(this->m_p_it != this->m_end_it);
-        return *(*this->m_P)[*this->m_p_it];
-      }
+    //   reference operator*() const
+    //   {
+    //     assert(this->m_p_it != this->m_end_it);
+    //     return *(*this->m_P)[*this->m_p_it];
+    //   }
 
-    };//end class Atoms_iterator
+    // };//end class Atoms_iterator
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
     class T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::Residue_atoms_iterator
@@ -1507,6 +1529,24 @@ namespace SBL
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
     typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    Residues_iterator
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    residues_begin()
+    {
+      return this->m_model.residues_begin();
+    }
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    Residues_iterator
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    residues_end()
+    {
+      return this->m_model.residues_end();
+    }
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
     Residues_const_iterator
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
     residues_begin()const
@@ -1545,18 +1585,40 @@ namespace SBL
     typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
     Atoms_iterator
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
-    atoms_begin() const
+    atoms_begin()
     {
-      return Atoms_iterator(this);
+      return this->m_model.atoms_begin();
+      //return Atoms_iterator(this);
     };
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
     typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
     Atoms_iterator
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    atoms_end() 
+    {
+      return this->m_model.atoms_end();
+      //return Atoms_iterator(this, this->particles_end(), this->particles_end());
+    };
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    Atoms_const_iterator
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    atoms_begin() const
+    {
+      return this->m_model.atoms_begin();
+      //return Atoms_iterator(this);
+    };
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    Atoms_const_iterator
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
     atoms_end() const
     {
-      return Atoms_iterator(this, this->particles_end(), this->particles_end());
+      return this->m_model.atoms_end();
+      //return Atoms_iterator(this, this->particles_end(), this->particles_end());
     };
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
