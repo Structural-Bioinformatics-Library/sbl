@@ -1,44 +1,211 @@
 /**
-\sbl_new_Conformational_package{Molecular_distances_flexible, F. Cazals and R. Tetley, Here you should put an abstract of your package}
+\sbl_new_Conformational_package{Local_structural_comparison, F. Cazals and R. Tetley, Here you should put an abstract of your package}
 */
 
 /**
-\sbl_start_package_user_manual{Molecular_distances_flexible}
+\sbl_start_package_user_manual{Local_structural_comparison}
 
-\sbl_add_logo_legend{Molecular_distances_flexible}
+\sbl_add_logo_legend{Local_structural_comparison}
 
 \sbl_add_authors{F. Cazals and R. Tetley}
 
 \tableofcontents
 
-Here, you should provide the User Manual of your package.
 
-\section sec-Molecular_distances_flexible-goals  Goals: bla bla
+
+
+\section sec-Local_structural_comparison-goals  Goals: performing local structural comparisons
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\section sec-Molecular_distances_flexible-using  Using Molecular_distances_flexible
+
+Structural studies of proteins involved in a given function are
+concerned with the identification of regions which are structurally
+conserved. Such studies typically focus on the Calpha traces of the
+polypeptide chains studied, and because structural conservation is not
+global in general, analysis focus on specific regions.
+
+The difficulties in doing so are to:
+
+\li identify the scale at which structural conservation holds, that is,
+the regions studied.
+
+\li compare chains which are not exactly identical: this requires performing 
+a structural alignment between them prior to the comparison. 
+
+Example: comparing the monomers of class II fusion proteins in
+different species, e.g. dengue and zika.
+
+\li Compare chains involved in proteins with quaternary structure.
+This requires finding the right matching between chains, if any. This issues
+requires exploiting the symmetry of the quaternary structure.
+
+Example: comparing the monomers of membrane proteins involved in active transport. 
+The AcrB protein is a trimer with C3 symmetry.
+
+
+
+\section sec-Local_structural_comparison-prereqs Pre-requisites
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\subsection sec-Molecular_distances_flexible-using-prereqs Pre-requisites
+<b> Chains and labels. </b>
+We consider  a collection of chains denoted \eql{A_1, \dots, A_n}.
+
+We identify regions of interest using labels.  That is, we consider a
+decomposition of each chain into \eql{L} labels denoted \eql{l_1,\dots,l_L},
+following the decomposition scheme introduced in pacakge
+\sbl_ref_package{MolecularSystemLabelsTraits}  .
+
+The k-th region of protein \eql{A_i}, i.e. the region corresponding to
+the k-th label is denoted \eql{A_i[k]}.
+
+
+Note that the labels can actually address any type of region in a polypeptide chain, 
+providing a versatile way to study structural conservation at various levels.
+Here are selected examples:
+
+\li monomer representing an antibody light (or heavy) chain: the labels
+may target the whole variable ddomains, or the CDR.
+
+\li monomer representing a class II fusion protein: the labels may
+represent the three domains (I, II, III), or for example the secondary
+structure elements (i.e. beta strands).
+
+<b> Structural alignments. </b>
+In the SBL, alignments are defined in the package    \sbl_ref_package{Alignment_engines}.
+For the purpose of this package, we consider structural alignments in two settings:
+
+\li For two chains  with identical  sequence, the alignment is trivial.
+
+\li If this is not the case, a structural alignment is computed with
+\sbl_refPpackage{Apurva} .
+
+<b>Symmetries.</b>
+Consider a quaternary structure which is a homo-multimer.  In case of
+symmetries, the question arises to decide which chains goes with
+which.
+
+
+\sbl_begin{definition}
+A a homo-multimer with symmetries, a matching is a one-one correspondence between
+the individual polypeptide chains.  
+\sbl_end{definition}
+
+For a homo-multimer, the following cases must be considered:
+
+<ul> <li>Cyclic symmetries. Consider two multimers with \eql{C_k}
+axial symmetry. There are \eql{k} possible matchings.</li>
+
+<li>Dihedral symmetries. Later.</li>
+
+<li>Higher order symmetries. Later.</li>
+</ul>
+
+
+\section sec-Local_structural_comparison-using  Performing local structural comparisons
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+Notations:
+
+\li We consider  a collection of chains denoted \eql{A_1, \dots, A_n}.
+
+\li It is assumed that each chain is decomposed via \eql{L} labels.
+The size of the alignment between \eql{A_i[k]} and \eql{A_j[k]}, i.e. the number of a.a. aligned,
+is denoted \eql{s_k}.
+
+
+\subsection sec-Local_structural_comparison-using-two-chains Comparing two polypeptide chains
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\subsection sec-Molecular_distances_flexible-using-input Input: Specifications and File Types
+The case of two chains is described, even though it is covered by the more general case of 
+\eql{n} chains, see below.
+
+<b>Input.</b> We are given two chains and their decompositions with labels.
+
+<b>Output.</b>
+For a pair of chains, we report \eql{L+1} numbers:
+
+\li The individual lRMSD associated to the comparison of regions, that is \eql{\lrmsds{A_i[k]}{A_j[k]}}
+
+\li We also aggregate the individual \eql{\lrmsd} into the following
+<em> weighted</em> lRMSD -- see above for the definition of the \eql{s_k}: 
+
+\anchor eq-weighted-lrmsd
+\f$
+\lrmsdw{A_i}{A_j} = 
+\sqrt{
+\sum_{j=k,\dots,L}  \frac{s_k}{\sum_k s_k} \lrmsds{A_i[k]}{A_j[k]}
+}.
+\f$
+
+\subsection sec-Local_structural_comparison-using-n-chains Comparing n polypeptide chains
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\subsection sec-Molecular_distances_flexible-using-output Output: Specifications and File Types
+<b>Input.</b> We are given \eql{n} chains and their decompositions with labels.
+
+<b>Output.</b>
+For \eql{n} chains, we report \eql{\binom{n}{2}(L+1)} numbers stored in \eql{(L+1)} files
+each containing a triangular distance matrix:
+
+\li For each of the \eql{L} labels, we output a file containing the
+triangular matrix of pairwise distances \eql{\lrmsd{A_i[k]}{A_j[k]}}.
+
+\li For the \eql{\binom{n}{2}} pairs, we report the triangular matrix of 
+weighted lRMSD from  Eq. \ref eq-weighted-lrmsd.
+
+\subsection sec-Local_structural_comparison-using-two-proteins The case of two proteins
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\section sec-Molecular_distances_flexible-plugins  Visualization, Plugins, GUIs
+<b>Input.</b> Consider two proteins \eql{P_i} and \eql{P_j} involving \eql{m_i} and \eql{m_j} chains.
+
+<b>Output.</b> We report a file containing the \eql{m_i\times m_j} individual weighted
+lRMSD corresponding to all comparisons between pairs of chains.
+
+
+
+\subsection sec-Local_structural_comparison-using-n-proteins The case of n proteins
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<b>Input.</b> Consider now  a set of \eql{n} proteins, each involving \eql{m}
+chains defining the common quaternary structure. The k-th chain of protein \eql{P_i} is denoted 
+\eql{P_i[k]}. We are also given a matrix defined as follows:
+
+\li one line provides an ordered list of protein chains. Phrased differently,
+two lines define a matching between the chains of these two proteins.
+
+\li one column corresponds the chains of the \eql{n} proteins to be compared.
+
+<b>Output.</b> We report \eql{\binom{n}{2}(m+1)} numbers,
+ corresponding to \eql{m+1} distance matrices, stored in \eql{m+1}
+ files:
+
+\li For each column of the alignment, we report in a file the
+\eql{\binom{n}{2}} numbers corresponding to pairwise comparisons
+between the chains identified by the alignment column.
+
+\li The last file contains weighted lRMSD for all pairs of proteins.
+For a pair of proteins \eql{P_i} and \eql{P_j}, we also mix
+the weighted lRMSD obtained by comparing their chains (pairwise), as
+follows:
+
+\anchor eq-weighted-lrmsd-proteins
+\f$
+\lrmsdw{P_i}{P_j} = 
+\sqrt{
+\sum_{j=k,\dots,N}  \frac{s_k}{\sum_k s_k} \lrmsdws{P_i[k]}{P_j[k]}
+}.
+\f$
+
+
+
+\section sec-Local_structural_comparison-impl Implementation
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\section sec-Molecular_distances_flexible-algos   Algorithms and Methods
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+Main classes.
 
-\section sec-Molecular_distances_flexible-code  Programmer's Workflow
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\section sec-Molecular_distances_flexible-depend  External dependencies
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\sbl_end_package_user_manual{Molecular_distances_flexible}
+
+
+
+\sbl_end_package_user_manual{Local_structural_comparison}
 */
