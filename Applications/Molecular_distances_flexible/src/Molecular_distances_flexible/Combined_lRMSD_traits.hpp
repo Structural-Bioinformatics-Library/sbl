@@ -110,7 +110,7 @@ struct T_Combined_lRMSD_traits
 
   typedef T_Structure<Residue>                                                                               Structure;
 
-typedef SBL::CSB::T_Motif_distance_computer<Structure, Molecular_distance>                                   Motif_distance_computer;
+  typedef SBL::CSB::T_Motif_distance_computer<Structure, Molecular_distance>                                 Motif_distance_computer;
 
 };//end struct T_Local_structural_comparison_traits;
 
