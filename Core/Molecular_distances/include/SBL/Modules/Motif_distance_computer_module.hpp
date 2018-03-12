@@ -53,10 +53,6 @@
 #include <SBL/IO/PyMOL_viewer.hpp>
 #endif
 
-#ifndef _SBL_CSB_CALPHA_RANK_COMPUTER_HPP_
-#include <SBL/CSB/Calpha_rank_computer.hpp>
-#endif
-
 #ifndef _BOOST_ARCHIVE_XML_OARCHIVE_HPP_
 #include <boost/archive/xml_oarchive.hpp>
 #endif
@@ -106,6 +102,10 @@ namespace SBL
   
     private:
 
+      //!The structures
+      Structure*                                                           m_struct_1;
+      Structure*                                                           m_struct_2;
+
       //! The motif distance computer
       Motif_distance_computer                                              m_motif_distance_computer;
 
@@ -114,6 +114,8 @@ namespace SBL
 
       //! All the motifs found 
       std::vector<Motif_pairing>                                           m_structural_motifs;
+
+      static std::string                                                   s_motif_filename;
 
       //! \cond INTERNAL_PUBLIC_METHODS
 
@@ -135,6 +137,12 @@ namespace SBL
 
       //! \brief Add the pair of motifs  in the motif graph (as defined in the user manual)
       inline void add_motif_pair(Motif_pairing pair) {this->m_structural_motifs.push_back(pair); };
+
+      inline Structure*& get_first_structure() {return this->m_struct_1; };
+
+      inline Structure*& get_second_structure() {return this->m_struct_2; };
+
+      inline void load_motifs_from_file();
 
       //! @}
       //! \name Output Accessors
@@ -191,6 +199,9 @@ namespace SBL
     };//end class T_Motif_distance_computer_module
 
     //Implementation
+
+    template <class ModuleTraits>
+    std::string T_Motif_distance_computer_module<ModuleTraits>::s_motif_filename = "";
 
     //! \cond INTERNAL_PUBLIC_METHODS
 
@@ -252,6 +263,56 @@ namespace SBL
     }
 
     template <class ModuleTraits>
+    void
+    T_Motif_distance_computer_module<ModuleTraits>::
+    load_motifs_from_file(void)
+    {
+      if(this->s_motif_filename.compare("") == 0)
+        {
+          std::cout << "Provide a motif file for computation... " << std::endl;
+          std::exit(0);
+        }
+
+      std::map<unsigned, unsigned> res_id_to_index_map_one;
+      std::map<unsigned, unsigned> res_id_to_index_map_two;
+
+      //maps to keep track of resid -> index in structure
+      for(std::size_t i = 0; i < this->m_struct_1->size(); i++)
+        {
+          res_id_to_index_map_one[(*this->m_struct_1)[i].residue_sequence_number()] = i;
+          //std::cout << (*this->m_struct_1)[i].residue_sequence_number() << " " << i << std::endl;
+        }
+      for(std::size_t i = 0; i < this->m_struct_2->size(); i++)
+        {
+          res_id_to_index_map_two[(*this->m_struct_2)[i].residue_sequence_number()] = i;
+          //std::cout << (*this->m_struct_2)[i].residue_sequence_number() << " " << i << std::endl;
+        }
+        
+
+      std::ifstream motif_file(this->s_motif_filename.c_str());
+      std::string line;
+      std::regex motif_id("\\w*\\d+");
+      std::regex alignment_pair_line("\\d+\\s+\\d+");
+      while(std::getline(motif_file, line))
+        {
+          //each time we encounter a motif id, we create a new motif
+          if(std::regex_match(line, motif_id))
+            this->m_structural_motifs.push_back(std::make_pair(new Structure(), new Structure()));
+          // if we encounter a alignment pair, we add the residues to the current motif
+          else if(std::regex_match(line, alignment_pair_line))
+            {
+              std::stringstream ss(line);
+              unsigned i, j;
+              ss >> i;
+              ss >> j;
+              (*this->m_structural_motifs.back().first).push_back((*this->m_struct_1)[res_id_to_index_map_one.at(i)]);
+              (*this->m_structural_motifs.back().second).push_back((*this->m_struct_2)[res_id_to_index_map_two.at(j)]);
+            }
+        }
+      motif_file.close();
+    };
+
+    template <class ModuleTraits>
     std::string
     T_Motif_distance_computer_module<ModuleTraits>::
     get_name(void)const
@@ -279,8 +340,13 @@ namespace SBL
     T_Motif_distance_computer_module<ModuleTraits>::
     add_options(void)const
     {
-      return boost::program_options::options_description();
-    }
+      boost::program_options::options_description options("Motif lRMSD computer");
+      options.add_options()
+        ("motif-file", 
+         boost::program_options::value<std::string>(&Self::s_motif_filename), 
+         "A file containing a list of structural motifs");
+      return options;
+    };
 
     template <class ModuleTraits>
     template <class Archive>

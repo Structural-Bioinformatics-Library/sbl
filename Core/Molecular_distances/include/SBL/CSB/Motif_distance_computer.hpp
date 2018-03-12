@@ -45,6 +45,10 @@
 #include <boost/iterator/indirect_iterator.hpp>
 #endif
 
+#ifndef _SBL_MODELS_CONFORMATION_TRAITS_VECTOR_HPP_
+#include <SBL/Models/Conformation_traits_vector.hpp>
+#endif
+
 #include <algorithm>
 
 /**
@@ -107,6 +111,8 @@ namespace SBL
 
 
       typedef typename Molecular_distance::Point                                    Conformation;
+
+      typedef typename Molecular_distance::Conformation_traits                      Conformation_traits;
 
       //! \brief Vertex property for the motif graph
       //! \details Contains a part identifier (to determine which structure the
@@ -393,8 +399,10 @@ namespace SBL
           total_num_edges += num_edges;
 
           //ready the conformations
-          conformations.push_back(Conformation(coord_one.size(), coord_one.begin(), coord_one.end()));
-          conformations.push_back(Conformation(coord_two.size(), coord_two.begin(), coord_two.end()));
+          conformations.push_back(Conformation());
+          Conformation_traits::build(coord_one.size(), coord_one.begin(), coord_one.end(), conformations.back());
+          conformations.push_back(Conformation());
+          Conformation_traits::build(coord_two.size(), coord_two.begin(), coord_two.end(), conformations.back());
 
           //compute the part of the distance
           double lrmsd = distance_computer(conformations[0], conformations[1]);
