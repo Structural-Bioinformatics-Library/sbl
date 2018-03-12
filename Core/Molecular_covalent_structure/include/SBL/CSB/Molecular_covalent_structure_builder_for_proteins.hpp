@@ -207,7 +207,7 @@ namespace SBL
       //! map from chain ids to a collection of residues, them selves
       //! represented by pairs of id / name.
       template <class Structure>
-      inline void operator()(const Structure& structure, CovalentStructure& S)const;
+      inline void operator()(Structure& structure, CovalentStructure& S)const;
 
       //! Adds a water molecule to the covalent structure and returns
       //! the oxygen / HOH particle.
@@ -229,12 +229,11 @@ namespace SBL
     T_Molecular_covalent_structure_builder_for_proteins<CovalentStructure>::
     make_atom(Residue& residue, CovalentStructure& S, const std::string& atom_name, int ter)const
     {
-      typename Residue::Atoms_const_iterator it = residue.atoms_begin();
-      for(; it != residue.atoms_end(); it++)
-	{
-	  if(Particle_info_aliases()(it->atom_name()).compare(atom_name) == 0)
-	    return S.add_particle(this->m_info_builder(S, const_cast<typename Particle_info_traits::Atom_type&>(*it), atom_name, ter));
-	}
+      for(typename Residue::Atoms_iterator it = residue.atoms_begin(); it != residue.atoms_end(); it++)
+      	{
+      	  if(Particle_info_aliases()(it->atom_name()).compare(atom_name) == 0)
+      	    return S.add_particle(this->m_info_builder(S, *it, atom_name, ter));
+      	}
       std::string res_name = residue.residue_name();
       return S.add_particle(this->m_info_builder(S, residue.chain().chain_identifier(), residue.residue_sequence_number(), res_name, atom_name, ter));
     }
@@ -1370,11 +1369,15 @@ namespace SBL
     template <class Structure>
     void
     T_Molecular_covalent_structure_builder_for_proteins<CovalentStructure>::
-    operator()(const Structure& structure, CovalentStructure& S)const
+    operator()(Structure& structure, CovalentStructure& S)const
     {
       
-      for(typename Structure::Chains_const_iterator it = structure.chains_begin(); it != structure.chains_end(); it++)
-	this->make_residues(it->residues_begin(), it->residues_end(), S);
+      for(typename Structure::Chains_iterator it = structure.chains_begin(); it != structure.chains_end(); it++)
+	{
+	  typename Structure::Chain::Residues_iterator begin = it->residues_begin();
+	  typename Structure::Chain::Residues_iterator end = it->residues_end();
+	  this->make_residues(begin, end, S);
+	}
     }
     
     template <class CovalentStructure>
