@@ -175,6 +175,7 @@ initialize(void)
 
   clrmsd_module.get_first_structure() = this->m_chain_one;
   clrmsd_module.get_second_structure() = this->m_chain_two;
+  clrmsd_module.load_motifs_from_file();
 }
 
 template <class Traits>

@@ -235,9 +235,6 @@ namespace SBL
     T_Motif_distance_computer_module<ModuleTraits>::
     run(unsigned verbose, std::ostream& out)
     {
-      if(this->s_motif_filename.compare("") != 0)
-        this->load_motifs_from_file();
-
       for(typename std::vector<Motif_pairing>::iterator it = this->m_structural_motifs.begin();
           it != this->m_structural_motifs.end();
           it++)
@@ -270,20 +267,32 @@ namespace SBL
     T_Motif_distance_computer_module<ModuleTraits>::
     load_motifs_from_file(void)
     {
+      if(this->s_motif_filename.compare("") == 0)
+        {
+          std::cout << "Provide a motif file for computation... " << std::endl;
+          std::exit(0);
+        }
+
       std::map<unsigned, unsigned> res_id_to_index_map_one;
       std::map<unsigned, unsigned> res_id_to_index_map_two;
 
       //maps to keep track of resid -> index in structure
       for(std::size_t i = 0; i < this->m_struct_1->size(); i++)
-        res_id_to_index_map_one[(*this->m_struct_1)[i].residue_sequence_number()] = i;
-
+        {
+          res_id_to_index_map_one[(*this->m_struct_1)[i].residue_sequence_number()] = i;
+          //std::cout << (*this->m_struct_1)[i].residue_sequence_number() << " " << i << std::endl;
+        }
       for(std::size_t i = 0; i < this->m_struct_2->size(); i++)
-        res_id_to_index_map_two[(*this->m_struct_2)[i].residue_sequence_number()] = i;
+        {
+          res_id_to_index_map_two[(*this->m_struct_2)[i].residue_sequence_number()] = i;
+          //std::cout << (*this->m_struct_2)[i].residue_sequence_number() << " " << i << std::endl;
+        }
+        
 
       std::ifstream motif_file(this->s_motif_filename.c_str());
       std::string line;
-      std::regex motif_id("\w*\d+");
-      std::regex alignment_pair_line("\d\s\d");
+      std::regex motif_id("\\w*\\d+");
+      std::regex alignment_pair_line("\\d+\\s+\\d+");
       while(std::getline(motif_file, line))
         {
           //each time we encounter a motif id, we create a new motif
@@ -297,7 +306,7 @@ namespace SBL
               ss >> i;
               ss >> j;
               (*this->m_structural_motifs.back().first).push_back((*this->m_struct_1)[res_id_to_index_map_one.at(i)]);
-              (*this->m_structural_motifs.back().second).push_back((*this->m_struct_2)[res_id_to_index_map_one.at(j)]);
+              (*this->m_structural_motifs.back().second).push_back((*this->m_struct_2)[res_id_to_index_map_two.at(j)]);
             }
         }
       motif_file.close();
