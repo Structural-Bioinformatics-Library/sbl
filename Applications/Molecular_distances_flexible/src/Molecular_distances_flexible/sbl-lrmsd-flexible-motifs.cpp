@@ -11,7 +11,7 @@ typedef T_Combined_lRMSD_workflow<Traits>                                      W
 
 int main(int argc, char *argv[])
 {
-  Workflow workflow("sbl-local-comparison-lrmsd-combined", "PDB Files");
+  Workflow workflow("sbl-lrmsd-flexible-motifs", "PDB Files");
   workflow.start(argc, argv);
   return 0;
 }

@@ -103,7 +103,7 @@ namespace SBL
 
     private:
 
-      //! The loaded partners (which we will compare)
+      //! The loaded partners (which we will compare) 
       std::vector<const Protein_representation*> m_proteins;
 
       //! The maps containing all the subdomains for a given partner
@@ -351,7 +351,7 @@ public:
               this->m_protein_maps.back()[chain_id] = Subdomains_map();
               for(typename Protein_representation::Polypeptide_chain::Residues_const_iterator r_it = (c_it->second).residues_begin();
                   r_it != (c_it->second).residues_end();
-                    r_it++)
+                  r_it++)
                 {
                   std::pair<bool, Label> classifier_pair = classifier(*r_it);
 
