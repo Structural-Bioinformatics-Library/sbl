@@ -105,6 +105,11 @@ private:
 public:
   Chains_iterator_from_model(typename do_get_const_iterator<typename Model::Chain_container,is_const>::type it):
     chain_it(it){}
+  Chains_iterator_from_model<Model, is_const>& operator=(Chains_iterator_from_model<Model, false> other)
+    {
+      this->chain_it = other.chain_it;
+      return *this;
+    }
   
 private:
   friend class boost::iterator_core_access;
@@ -131,6 +136,13 @@ public:
   Residues_iterator_from_chain(typename do_get_const_iterator<typename Chain::Residue_container,is_const>::type it):
     res_it(it){}
   Residues_iterator_from_chain(){}
+  
+  Residues_iterator_from_chain<Chain, is_const>& operator=(Residues_iterator_from_chain<Chain, false> other)
+    {
+      this->res_it = other.res_it;
+      return *this;
+    }
+  
 private:
   friend class boost::iterator_core_access;
 
@@ -140,6 +152,7 @@ private:
   
 //data member
   typename do_get_const_iterator<typename Chain::Residue_container,is_const>::type res_it;
+  
 };
 
 //iterator over all residues of a model
@@ -165,6 +178,15 @@ public:
       res_end=chain_it->residues_end();
     }
   }
+  
+  Residues_iterator_from_model<Model, is_const>& operator=(Residues_iterator_from_model<Model, false> other)
+    {
+      this->chain_it = other.chain_it;
+      this->chain_end = other.chain_end;
+      this->res_it = other.res_it;
+      this->res_end = other.res_end;
+      return *this;
+    }
 private:
   friend class boost::iterator_core_access;
 
@@ -209,6 +231,12 @@ public:
   {}
 
   Atoms_iterator_from_residue(){}
+  Atoms_iterator_from_residue<Residue, is_const>& operator=(Atoms_iterator_from_residue<Residue, false> other)
+    {
+      this->atm_it = other.atm_it;
+      this->atm_end = other.atm_end;
+      return *this;
+    }
 private:
   friend class boost::iterator_core_access;
 
@@ -250,6 +278,14 @@ public:
       make_valid();
     }
   }
+  Atoms_iterator_from_chain<Chain, is_const>& operator=(Atoms_iterator_from_chain<Chain, false> other)
+    {
+      this->res_it = other.res_it;
+      this->res_end = other.res_end;
+      this->atm_it = other.atm_it;
+      this->atm_end = other.atm_end;
+      return *this;
+    }
 private:
   friend class boost::iterator_core_access;
 
@@ -301,6 +337,14 @@ public:
       make_valid();
     }
   }
+  Atoms_iterator_from_model<Model, is_const>& operator=(Atoms_iterator_from_model<Model, false> other)
+    {
+      this->chain_it = other.chain_it;
+      this->chain_end = other.chain_end;
+      this->atm_it = other.atm_it;
+      this->atm_end = other.atm_end;
+      return *this;
+    }
   
   bool is_end(){
     return chain_it==chain_end;
@@ -343,6 +387,11 @@ private:
 public:
   Model_iterator_from_system(typename do_get_const_iterator<typename System::Model_container,is_const>::type it):
     model_it(it){}
+  Model_iterator_from_system<System, is_const>& operator=(Model_iterator_from_system<System, false> other)
+    {
+      this->model_it = other.model_it;
+      return *this;
+    }
   
 private:
   friend class boost::iterator_core_access;
