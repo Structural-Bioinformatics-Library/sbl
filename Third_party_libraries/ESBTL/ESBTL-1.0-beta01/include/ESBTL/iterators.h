@@ -101,15 +101,15 @@ public boost::iterator_facade<
     boost::forward_traversal_tag>
 {
 private:
+  friend class Chains_iterator_from_model<Model,true>;
+  friend class Chains_iterator_from_model<Model,false>;
   typedef typename Model::System::Chain   Chain;
 public:
   Chains_iterator_from_model(typename do_get_const_iterator<typename Model::Chain_container,is_const>::type it):
     chain_it(it){}
-  Chains_iterator_from_model<Model, is_const>& operator=(Chains_iterator_from_model<Model, false> other)
-    {
-      this->chain_it = other.chain_it;
-      return *this;
-    }
+ Chains_iterator_from_model(const Chains_iterator_from_model<Model, false>& other)
+   :  chain_it(other.chain_it)
+  {}
   
 private:
   friend class boost::iterator_core_access;
@@ -131,17 +131,17 @@ public boost::iterator_facade<
     boost::forward_traversal_tag>
 {
 private:
+  friend class Residues_iterator_from_chain<Chain,true>;
+  friend class Residues_iterator_from_chain<Chain,false>;
   typedef typename Chain::Residue   Residue;
 public:
   Residues_iterator_from_chain(typename do_get_const_iterator<typename Chain::Residue_container,is_const>::type it):
     res_it(it){}
   Residues_iterator_from_chain(){}
   
-  Residues_iterator_from_chain<Chain, is_const>& operator=(Residues_iterator_from_chain<Chain, false> other)
-    {
-      this->res_it = other.res_it;
-      return *this;
-    }
+ Residues_iterator_from_chain(const Residues_iterator_from_chain<Chain, false>& other)
+   :  res_it(other.res_it)
+  {}
   
 private:
   friend class boost::iterator_core_access;
@@ -164,6 +164,8 @@ public boost::iterator_facade<
     boost::forward_traversal_tag>
 {
 private:
+  friend class Residues_iterator_from_model<Model,true>;
+  friend class Residues_iterator_from_model<Model,false>;
   typedef typename Model::Chain::Residue   Residue;
   Chains_iterator_from_model<Model,is_const>                    chain_it;
   Chains_iterator_from_model<Model,is_const>                    chain_end;
@@ -178,15 +180,13 @@ public:
       res_end=chain_it->residues_end();
     }
   }
+    Residues_iterator_from_model(const Residues_iterator_from_model<Model, false>& other)
+    : chain_it(other.chain_it),
+      chain_end(other.chain_end),
+      res_it(other.res_it),
+      res_end(other.res_end)
+  {}
   
-  Residues_iterator_from_model<Model, is_const>& operator=(Residues_iterator_from_model<Model, false> other)
-    {
-      this->chain_it = other.chain_it;
-      this->chain_end = other.chain_end;
-      this->res_it = other.res_it;
-      this->res_end = other.res_end;
-      return *this;
-    }
 private:
   friend class boost::iterator_core_access;
 
@@ -218,6 +218,8 @@ public boost::iterator_facade<
     boost::forward_traversal_tag>
 {
 private:
+  friend class Atoms_iterator_from_residue<Residue,true>;
+  friend class Atoms_iterator_from_residue<Residue,false>;
   typedef typename Residue::Atom   Atom;
 public:
   //for end
@@ -231,12 +233,10 @@ public:
   {}
 
   Atoms_iterator_from_residue(){}
-  Atoms_iterator_from_residue<Residue, is_const>& operator=(Atoms_iterator_from_residue<Residue, false> other)
-    {
-      this->atm_it = other.atm_it;
-      this->atm_end = other.atm_end;
-      return *this;
-    }
+ Atoms_iterator_from_residue(const Atoms_iterator_from_residue<Residue, false>& other)
+    : atm_it(other.atm_it),
+      atm_end(other.atm_end)
+  {}
 private:
   friend class boost::iterator_core_access;
 
@@ -261,6 +261,8 @@ public boost::iterator_facade<
     boost::forward_traversal_tag>
 {
 private:
+  friend class Atoms_iterator_from_chain<Chain,true>;
+  friend class Atoms_iterator_from_chain<Chain,false>;
   typedef typename Chain::Residue::Atom                       Atom;
 
   Residues_iterator_from_chain<Chain,is_const>                   res_it;
@@ -278,14 +280,13 @@ public:
       make_valid();
     }
   }
-  Atoms_iterator_from_chain<Chain, is_const>& operator=(Atoms_iterator_from_chain<Chain, false> other)
-    {
-      this->res_it = other.res_it;
-      this->res_end = other.res_end;
-      this->atm_it = other.atm_it;
-      this->atm_end = other.atm_end;
-      return *this;
-    }
+ Atoms_iterator_from_chain(const Atoms_iterator_from_chain<Chain, false>& other)
+   :  res_it(other.res_it),
+      res_end(other.res_end),
+      atm_it(other.atm_it),
+      atm_end(other.atm_end)
+  {}
+
 private:
   friend class boost::iterator_core_access;
 
@@ -321,6 +322,8 @@ public boost::iterator_facade<
     boost::forward_traversal_tag>
 {
 private:
+  friend class Atoms_iterator_from_model<Model,true>;
+  friend class Atoms_iterator_from_model<Model,false>;
   typedef typename Model::Chain::Residue::Atom                       Atom;
 
   Chains_iterator_from_model<Model,is_const>                   chain_it;
@@ -337,14 +340,12 @@ public:
       make_valid();
     }
   }
-  Atoms_iterator_from_model<Model, is_const>& operator=(Atoms_iterator_from_model<Model, false> other)
-    {
-      this->chain_it = other.chain_it;
-      this->chain_end = other.chain_end;
-      this->atm_it = other.atm_it;
-      this->atm_end = other.atm_end;
-      return *this;
-    }
+ Atoms_iterator_from_model(const Atoms_iterator_from_model<Model, false>& other)
+   :  chain_it(other.chain_it),
+      chain_end(other.chain_end),
+      atm_it(other.atm_it),
+      atm_end(other.atm_end)
+  {}
   
   bool is_end(){
     return chain_it==chain_end;
@@ -383,15 +384,15 @@ public boost::iterator_facade<
     boost::forward_traversal_tag>
 {
 private:
+  friend class Model_iterator_from_system<System,true>;
+  friend class Model_iterator_from_system<System,false>;
   typedef typename System::Model Model;
 public:
   Model_iterator_from_system(typename do_get_const_iterator<typename System::Model_container,is_const>::type it):
     model_it(it){}
-  Model_iterator_from_system<System, is_const>& operator=(Model_iterator_from_system<System, false> other)
-    {
-      this->model_it = other.model_it;
-      return *this;
-    }
+ Model_iterator_from_system(const Model_iterator_from_system<System, false>& other)
+   :  model_it(other.model_it)
+  {}
   
 private:
   friend class boost::iterator_core_access;
