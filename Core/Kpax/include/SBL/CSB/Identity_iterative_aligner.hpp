@@ -335,7 +335,8 @@ namespace SBL
 
       //transform the second point cloud w.r.t that transformation
       registered_points.clear();
-      registration.transform(this->m_point_cloud_2, std::back_inserter(registered_points));
+      Point_3 centroid_2 = CGAL::centroid(cloud_2.begin(), cloud_2.end());
+      registration.transform(this->m_point_cloud_2, centroid_2, std::back_inserter(registered_points));
       for(std::size_t i = 0; i < this->m_point_cloud_2.size(); i++)
         this->m_point_cloud_2[i] = Point_3(registered_points[3 * i], registered_points[3 * i + 1], registered_points[3 * i + 2]);
     };

@@ -288,13 +288,10 @@ namespace SBL
 
       //transform the second point cloud w.r.t that transformation
       registered_points.clear();
-      Point_3 centroid_1 = CGAL::centroid(this->m_point_cloud_1.begin(), this->m_point_cloud_1.end());
-      registration.transform(this->m_point_cloud_2, centroid_1, std::back_inserter(registered_points));
+      Point_3 centroid_2 = CGAL::centroid(cloud_2.begin(), cloud_2.end());
+      registration.transform(this->m_point_cloud_2, centroid_2, std::back_inserter(registered_points));
       for(std::size_t i = 0; i < this->m_point_cloud_2.size(); i++)
         this->m_point_cloud_2[i] = Point_3(registered_points[3 * i], registered_points[3 * i + 1], registered_points[3 * i + 2]);
-
-      Point_3 centroid_2 = CGAL::centroid(this->m_point_cloud_2.begin(), this->m_point_cloud_2.end());
-      //std::cout << "Centroid distance: " << CGAL::sqrt(CGAL::squared_distance(centroid_1, centroid_2)) << std::endl;
     };
 
 
@@ -389,7 +386,8 @@ namespace SBL
 
       //transform the second point cloud w.r.t that transformation
       registered_points.clear();
-      registration.transform(this->m_point_cloud_2, std::back_inserter(registered_points));
+      Point_3 centroid_2 = CGAL::centroid(cloud_2.begin(), cloud_2.end());
+      registration.transform(this->m_point_cloud_2, centroid_2, std::back_inserter(registered_points));
       for(std::size_t i = 0; i < this->m_point_cloud_2.size(); i++)
         this->m_point_cloud_2[i] = Point_3(registered_points[3 * i], registered_points[3 * i + 1], registered_points[3 * i + 2]);
     };
