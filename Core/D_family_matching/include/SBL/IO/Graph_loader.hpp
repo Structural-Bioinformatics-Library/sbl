@@ -54,15 +54,10 @@
 #define _BOOST_ARCHIVE_XML_IARCHIVE_HPP_
 #include <boost/archive/xml_iarchive.hpp>
 #endif
-       
-#ifndef _SBL_MODELS_PDB_FILE_LOADER_HPP_
-#define _SBL_MODELS_PDB_FILE_LOADER_HPP_
-
 
 #ifndef _SBL_MODULE_LOADER_BASE_HPP_
 #include <SBL/IO/Loader_base.hpp>
 #endif
-
 
 #ifndef _BOOST_GRAPH_ADJACENCY_LIST_HPP_
 #define _BOOST_GRAPH_ADJACENCY_LIST_HPP_
