@@ -205,10 +205,10 @@ namespace SBL
       {
         this->m_best_score = 0;
         this->m_graph = other.m_graph;
-        this->m_spanning_tree_generator = other.spanning_tree_generator;
+        this->m_spanning_tree_generator = other.m_spanning_tree_generator;
         this->m_stop_condition = other.m_stop_condition;
         this->m_solver = other.m_solver;
-        this->m_meta_clusters = other.meta_clusters;
+        this->m_meta_clusters = other.m_meta_clusters;
       };
   
       //! @}
@@ -320,7 +320,11 @@ namespace SBL
           Tree t;
           
           //Get the connected component and build a spanning tree
-          this->get_component(components, component, i);    
+          this->get_component(components, component, i);
+
+          //Lone vertex. Do not consider it
+          if(component.size() == 1) continue;
+
           this->create_rooted_spanning_tree(component, t);
           
           //Solve the instance formed by the spanning tree
@@ -356,7 +360,7 @@ namespace SBL
       std::vector<unsigned> meta_cluster_sizes;
       Sub_graph solution_graph(this->m_graph);
       unsigned num_vertices = boost::num_vertices(*this->m_graph);
-      
+
       for(typename Results::const_iterator it = component_results.begin(); it != component_results.end(); it++)
         {
           Sub_graph component = *it;

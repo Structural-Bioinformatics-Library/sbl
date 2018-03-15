@@ -122,57 +122,42 @@ struct D_Family_matching_problem_traits
   };
 
   // The weights correspond to the size of the cluster intersections
-  typedef boost::property<boost::edge_weight_t, int>                   Edge_weight_property;
+  typedef boost::property<boost::edge_weight_t, int>                                     Edge_weight_property;
   
   //Weighted graph of intersections 
   typedef boost::adjacency_list<boost::vecS, 
 				boost::vecS, 
 				boost::undirectedS,
 				Vertex_property,
-				Edge_weight_property>                       Graph;
+				Edge_weight_property>                                                            Intersection_graph;
   
-  typedef typename boost::graph_traits<Graph>::vertex_descriptor            Graph_vertex;
+  typedef typename boost::graph_traits<Intersection_graph>::vertex_descriptor            Intersection_graph_vertex;
   
-  typedef typename boost::graph_traits<Graph>::edge_descriptor              Graph_edge;
+  typedef typename boost::graph_traits<Intersection_graph>::edge_descriptor              Intersection_graph_edge;
   
-  typedef typename boost::property_map<Graph, boost::edge_weight_t>::type   Edge_weight_map;
+  typedef typename boost::property_map<Intersection_graph, boost::edge_weight_t>::type   Edge_weight_map;
   
   // Writer for the main graph
   class Cluster_writer
   {
     
   private:
-    Graph m_g;
+    Intersection_graph m_g;
 
   public:
-    Cluster_writer(Graph g) : m_g(g) {}
+    Cluster_writer(Intersection_graph g) : m_g(g) {}
     
     template <class Vertex>
     void operator()(std::ostream& out, const Vertex& v) const
     {
-      Cluster* c = m_g[v].cluster;
       int meta_index = m_g[v].meta_index;
       unsigned rank =  m_g[v].part;
       unsigned cluster_index = m_g[v].cluster_index;
       //typename Cluster::const_iterator it = c->begin();
       if(meta_index != -1) 
-	out << "[color=\"red\", label=\"" << cluster_index + 1  << "\", rank= " << rank << "]";
+        out << "[color=\"red\", label=\"" << cluster_index + 1  << "\", rank= " << rank << "]";
       else
-	out << "[label=\"" << cluster_index << "\"]";
-
-      //old stuff
-      
-      // if(meta_index != -1) 
-      // 	out << "[color=\"red\", label=\" C: " << cluster_index  << " MC: " << meta_index << "\", rank= " << rank << "]";
-      // else
-      // 	out << "[label=\" C: " << cluster_index << " MC: Unassigned \"]";
-      
-      //out << "C: {" << it->element_number();
-      // it++;
-      // for(; it != c->end(); it++)
-      // 	out << ", " << it->element_number();
-      // out << "}\"]";
-	
+        out << "[label=\"" << cluster_index << "\"]";	
     }
     
   };
@@ -184,16 +169,16 @@ struct D_Family_matching_problem_traits
 
   private:
     Edge_weight_map m_ewm;
-    Graph m_g;
+    Intersection_graph m_g;
 
   public:
-    Edge_weight_writer(Graph g) : m_g(g) {m_ewm = boost::get(boost::edge_weight, g); }
+    Edge_weight_writer(Intersection_graph g) : m_g(g) {m_ewm = boost::get(boost::edge_weight, g); }
 
     template <class Edge>
     void operator()(std::ostream& out, const Edge& e) const
     {
-      Graph_vertex u = boost::source(e, m_g);
-      Graph_vertex v = boost::target(e, m_g);
+      Intersection_graph_vertex u = boost::source(e, m_g);
+      Intersection_graph_vertex v = boost::target(e, m_g);
       if((m_g[u].meta_index == m_g[v].meta_index) & (m_g[u].meta_index != -1))
 	out << "[color = \"red\", label=\"" << m_ewm(e) << "\"]";
       else
@@ -245,7 +230,7 @@ struct D_Family_matching_problem_traits
   };
   //end Diameter_computer
   
-  typedef SBL::IO::T_Clustering_loader<Graph, Clustering> Graph_loader;
+  typedef SBL::IO::T_Clustering_loader<Intersection_graph, Clustering> Graph_loader;
   
 };//end Traits class 
 

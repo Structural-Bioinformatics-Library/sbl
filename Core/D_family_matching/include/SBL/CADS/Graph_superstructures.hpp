@@ -102,7 +102,7 @@ namespace SBL
           this->father = other.father;
           std::copy(other.children.begin(), other.children.end(), std::back_inserter(this->children));
         };
-        
+
         void set_father(Graph_vertex father){this->father = father; }
       };
       
