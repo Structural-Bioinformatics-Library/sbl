@@ -12,8 +12,6 @@
 
 \section sec-mol-dist-intro Introduction
 
-\tored{Tom: intro re-written}
-
 Molecular distances aim to compare different conformations of the same
 molecule or complex.
 
@@ -25,7 +23,7 @@ between conformations occurs in essentially two situations:
 
 \li Conformation of the same molecule (or complex) yielded by
 different experimental methods. 
-\sbl_end{red}
+
 
 In the former case, it is clear that the same atoms are available. In
 the latter, the hydrogen atoms are typically not reported in a
@@ -46,8 +44,6 @@ require an alignment. Such calculations are  available shortly
 in the  package \sbl_ref_package{Molecular_distances_flexible} .
 
 \section sec-mol-dist-implementation-cartesian Implementation: distances based on Cartesian coordinates
-
-\tored{Tom: the following subsection is new}
 
 \subsection sec-mol-dist-mappings Mapping between atoms
 
@@ -118,7 +114,7 @@ conformations with internal coordinates.
 
 \section sec-mol-dist-implementation-other Implementation: other distances
 
-\subsection sec-mol-dist-implementation-internal RMSD internal distance
+\subsection sec-mol-dist-implementation-other-internal RMSD internal distance
 
 The previous distances were RMSD defined for pairs of
 particles. Another way to compare conformation is to compute the RMSD
@@ -131,7 +127,7 @@ The RMSD internal distance is defined over conformations with
 cartesian coordinates.
 \sbl_end{remark} 
 
-\subsection sec-mol-dist-implementation-other Other distances
+\subsection sec-mol-dist-implementation-other-other Other distances
 
 This package offers also the possibility to plug any executable that
 takes two input D dimensional points and returns a single value
@@ -148,7 +144,7 @@ The coordinate system to use with the conformations depends on the definition of
 \subsection sec-mol-dist-implementation-design-align Alignment
 
 Except for the distance described in section \ref
-sec-mol-dist-implementation-external, all described molecular
+sec-mol-dist-implementation-design-external, all described molecular
 distances require an alignment process to match particles of the two
 input conformations.
 

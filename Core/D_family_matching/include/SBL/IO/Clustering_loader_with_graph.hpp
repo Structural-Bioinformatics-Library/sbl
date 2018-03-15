@@ -103,6 +103,8 @@ namespace SBL
 
       Graph                                 m_graph;
 
+      unsigned                              m_num_elements;
+
       static std::vector<std::string >      s_filenames;
 
       static unsigned                       s_intersection_threshold; 
@@ -307,7 +309,7 @@ namespace SBL
   
       input_file.open(filename.c_str());
   
-  
+      // Get all the cluster assignments
       while(std::getline(input_file, line))
         {
           std::stringstream ss(line);
@@ -316,18 +318,23 @@ namespace SBL
           cluster_indices.push_back(index);
         }
 
+      //get the number of clusters
       unsigned num_clusters = *std::max_element(cluster_indices.begin(), cluster_indices.end());
       unsigned element_number = 1;
 
+      //prepare and assign elements to clusters
       c.assign(num_clusters + 1, Cluster());
       for(typename std::vector<unsigned>::iterator it = cluster_indices.begin();
           it != cluster_indices.end();
           it++)
         {
+          //clustering *it contains the current element
           c[*it].push_back(element_number);
           element_number++;
         }
-    
+
+      //update statistics
+      this->m_num_elements = element_number - 1;
     };
 
 
@@ -384,6 +391,9 @@ namespace SBL
               c.push_back(element);
             };
           c2.push_back(c);
+
+          //update statistics
+          this->m_num_elements = num_elements;
         }
       this->m_clusterings.push_back(c1);
       this->m_clusterings.push_back(c2);
@@ -470,6 +480,9 @@ namespace SBL
     T_Clustering_loader<Graph, Clustering>::
     statistics(std::ostream& out)
     {
+      out << "Data set contains " << this->m_num_elements << " elements..." << std::endl;
+      out << "First clustering: " << this->m_clusterings[0].size() << " loaded clusters..." << std::endl;
+      out << "Second clustering: " << this->m_clusterings[1].size() << " loaded clusters..." << std::endl;
     };
 
   }//end namespace IO
