@@ -174,8 +174,13 @@ namespace SBL
       template <class PointContainer>
       inline Point_3 compute_centroid(const PointContainer& x, bool use_weights)const; 
 
+      //XRT: DEBUG, REMOVE PUBLIC AFTER
+    public:
+
       template <class PointContainer>
       inline Point_3 compute_weighted_centroid(const PointContainer& x)const;
+
+    private:
 
       template <class PointContainer>
       inline Matrix compute_centered_matrix(const PointContainer& x, const Point_3& centroid)const; 

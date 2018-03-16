@@ -240,7 +240,7 @@ namespace SBL
       std::vector<double> weights;
       Point_cloud cloud_1, cloud_2;
       std::vector<double> registered_points;
-
+      
       //Get the weights and points for the first registration
       // The seed type contains a pair: 1. Score, 2. Alignment_pair
       for(typename Seed_type::const_iterator it = seed.begin();
@@ -250,10 +250,17 @@ namespace SBL
           weights.push_back(it->first);
           cloud_1.push_back(this->m_point_cloud_1[(it->second).first]);
           cloud_2.push_back(this->m_point_cloud_2[(it->second).second]);
+          #ifndef NDEBUG
+          std::cout << "original distances" << std::endl
+                    << CGAL::sqrt(CGAL::squared_distance(this->m_point_cloud_1[(it->second).first], this->m_point_cloud_2[(it->second).second])) << " "
+                    << CGAL::sqrt(CGAL::squared_distance(cloud_1.back(), cloud_2.back())) << std::endl;
+          #endif
         }
 
+      Point_3 centroid_check = CGAL::centroid(cloud_2.begin(), cloud_2.end()); 
+
       //perform the first round of structural fitting (with K score as weights)
-      registration.set_weights(weights);
+      //registration.set_weights(weights);
       registration(cloud_1, cloud_2, std::back_inserter(registered_points));
 
       for(std::size_t i = 0; i < cloud_2.size(); i++)
@@ -262,7 +269,7 @@ namespace SBL
       #ifndef NDEBUG
       std::cout << "weighted" << std::endl;
       #endif
-      //after first registration put weights to 0 if calphas are further apart than 8 angstroms
+      //after first registration put weights to 0 if calphas are further apart than 7 angstroms
       for(std::size_t i = 0; i < cloud_1.size(); i++)
         {
           #ifndef NDEBUG
@@ -271,46 +278,81 @@ namespace SBL
           if(CGAL::sqrt(CGAL::squared_distance(cloud_1[i], cloud_2[i])) >= 7)
             weights[i] = 0;
           else
-            weights[i] = 1;          
+            weights[i] = 1;
         }
+
+
+      //DEBUG
+      Point_cloud_rigid_registration_3 test_registration; 
 
       //recalculate a registration
       registration.set_weights(weights);
       registered_points.clear();
       registration(cloud_1, cloud_2, std::back_inserter(registered_points));
-      for(std::size_t i = 0; i < cloud_2.size(); i++)
-	cloud_2[i] = Point_3(registered_points[3 * i], registered_points[3 * i + 1], registered_points[3 * i + 2]);
 
       #ifndef NDEBUG
+      for(std::size_t i = 0; i < cloud_2.size(); i++)
+        cloud_2[i] = Point_3(registered_points[3 * i], registered_points[3 * i + 1], registered_points[3 * i + 2]);
       std::cout << "uniform" << std::endl;
       for(std::size_t i = 0; i < cloud_1.size(); i++)
         std::cout << CGAL::sqrt(CGAL::squared_distance(cloud_1[i], Point_3(registered_points[3 * i], registered_points[3 * i + 1], registered_points[3 * i + 2]))) << std::endl;
       std::cout << "full structure" << std::endl;
       #endif
 
+      // we need the reference centroid to transform the second point cloud. We only keep those points
+      // involved in the second transformation (i.e. below the 7 angstrom threshold)
+      Point_cloud centroid_points;
+      Point_cloud centroid_points_test;
+      std::size_t index = 0;
+      for(typename Seed_type::const_iterator it = seed.begin();
+          it != seed.end();
+          it++)
+        {
+          centroid_points_test.push_back(this->m_point_cloud_2[(it->second).second]);
+          if(weights[index])
+            centroid_points.push_back(this->m_point_cloud_2[(it->second).second]);
+          index++;
+        }
+      Point_3 centroid_2 = CGAL::centroid(centroid_points.begin(), centroid_points.end());
+      Point_3 centroid_w = registration.compute_weighted_centroid(centroid_points_test);
+      std::cout << "centroid distance: " << CGAL::squared_distance(centroid_2, centroid_w) << std::endl;
+
+      registered_points.clear();
+      test_registration(centroid_points_test, cloud_2, std::back_inserter(registered_points));
+      std::cout << "test registration" << std::endl;
+      for(std::size_t i = 0; i < centroid_points_test.size(); i++)
+        std::cout << " " << CGAL::sqrt(CGAL::squared_distance(centroid_points_test[i], Point_3(registered_points[3 * i], registered_points[3 * i + 1], registered_points[3 * i + 2])));
+      std::cout << std::endl;
+
+
       //transform the second point cloud w.r.t that transformation
       registered_points.clear();
-      Point_3 centroid_2 = CGAL::centroid(cloud_2.begin(), cloud_2.end());
       registration.transform(this->m_point_cloud_2, centroid_2, std::back_inserter(registered_points));
       for(std::size_t i = 0; i < this->m_point_cloud_2.size(); i++)
         this->m_point_cloud_2[i] = Point_3(registered_points[3 * i], registered_points[3 * i + 1], registered_points[3 * i + 2]);
 
-      #ifndef NDEBUG
+      //transform the second point cloud w.r.t that transformation
+      registered_points.clear();
+      registration.transform(centroid_points_test, std::back_inserter(registered_points));
+      for(std::size_t i = 0; i < centroid_points_test.size(); i++)
+        centroid_points_test[i] = Point_3(registered_points[3 * i], registered_points[3 * i + 1], registered_points[3 * i + 2]);
+
+#ifndef NDEBUG
       std::cout << CGAL::sqrt(CGAL::squared_distance(CGAL::centroid(cloud_1.begin(), cloud_1.end()), centroid_2)) << std::endl;
       std::size_t i = 0;
       for(typename Seed_type::const_iterator it = seed.begin();
           it != seed.end();
           it++)
         {
-	  std::cout << CGAL::sqrt(CGAL::squared_distance(cloud_1[i], this->m_point_cloud_2[(it->second).second])) << " "
-		    << CGAL::sqrt(CGAL::squared_distance(cloud_1[i], Point_3(registered_points[3 * (it->second).second], registered_points[3 * (it->second).second + 1], registered_points[3 * (it->second).second + 2]))) << " "  
-		    << CGAL::sqrt(CGAL::squared_distance(cloud_1[i], this->m_point_cloud_1[(it->second).first])) << " " 
-		    << CGAL::sqrt(CGAL::squared_distance(cloud_2[i], this->m_point_cloud_2[(it->second).second])) << " " 
-		    << CGAL::sqrt(CGAL::squared_distance(cloud_1[i], cloud_2[i])) << std::endl;
-	  
-	  i++;
-	}
-      #endif
+          std::cout << CGAL::sqrt(CGAL::squared_distance(cloud_1[i], this->m_point_cloud_2[(it->second).second])) << " "
+                    << CGAL::sqrt(CGAL::squared_distance(cloud_1[i], Point_3(registered_points[3 * (it->second).second], registered_points[3 * (it->second).second + 1], registered_points[3 * (it->second).second + 2]))) << " "  
+                    << CGAL::sqrt(CGAL::squared_distance(cloud_1[i], this->m_point_cloud_1[(it->second).first])) << " " 
+                    << CGAL::sqrt(CGAL::squared_distance(cloud_2[i], this->m_point_cloud_2[(it->second).second])) << " " 
+                    << CGAL::sqrt(CGAL::squared_distance(cloud_1[i], cloud_2[i])) << " "
+                    << CGAL::sqrt(CGAL::squared_distance(cloud_1[i], centroid_points_test[i])) << std::endl;
+          i++;
+        }
+#endif
     };
 
 
