@@ -402,7 +402,6 @@ namespace SBL
 	  else
 	    E(i, j) = 0;
 
-      
       this->m_U = W * E * V.transpose();
     }
     
@@ -521,11 +520,6 @@ namespace SBL
       if(!this->m_has_transformation)
         return this->points_to_coordinates(x, out);
 
-      assert(!x.empty());
-      assert(x.front().dimension() == 3);
-
-      // 1a. compute the centroids, and use them to fill the matrices
-      // 1b. fill the two 3xn matrices, and translate wrt to respective centroids
       Point_3 centroid_x = this->compute_centroid(x, false);
       Matrix X = this->compute_centered_matrix(x, centroid_x);
 
