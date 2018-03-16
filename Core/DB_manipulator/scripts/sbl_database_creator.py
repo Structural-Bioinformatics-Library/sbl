@@ -87,7 +87,8 @@ def create_UNIPROT_db(uniprot_dir, output_path):
                 #get the description (if any)
                 if('description' in feature.attrib):
                     description = feature.attrib['description']
-
+                    description = description.replace("\'", "")
+                
                 #get the location
                 location = feature.find("{http://uniprot.org/uniprot}location")
                 if(location.find("{http://uniprot.org/uniprot}begin") <> None):

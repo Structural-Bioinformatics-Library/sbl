@@ -259,13 +259,13 @@ namespace SBL
       for(std::size_t i = 0; i < cloud_2.size(); i++)
         cloud_2[i] = Point_3(registered_points[3 * i], registered_points[3 * i + 1], registered_points[3 * i + 2]);
 
-      #ifdef DEBUG
+      #ifndef NDEBUG
       std::cout << "weighted" << std::endl;
       #endif
       //after first registration put weights to 0 if calphas are further apart than 8 angstroms
       for(std::size_t i = 0; i < cloud_1.size(); i++)
         {
-          #ifdef DEBUG
+          #ifndef NDEBUG
           std::cout << CGAL::sqrt(CGAL::squared_distance(cloud_1[i], cloud_2[i])) << std::endl;
           #endif
           if(CGAL::sqrt(CGAL::squared_distance(cloud_1[i], cloud_2[i])) >= 7)
@@ -278,8 +278,10 @@ namespace SBL
       registration.set_weights(weights);
       registered_points.clear();
       registration(cloud_1, cloud_2, std::back_inserter(registered_points));
+      for(std::size_t i = 0; i < cloud_2.size(); i++)
+	cloud_2[i] = Point_3(registered_points[3 * i], registered_points[3 * i + 1], registered_points[3 * i + 2]);
 
-      #ifdef DEBUG
+      #ifndef NDEBUG
       std::cout << "uniform" << std::endl;
       for(std::size_t i = 0; i < cloud_1.size(); i++)
         std::cout << CGAL::sqrt(CGAL::squared_distance(cloud_1[i], Point_3(registered_points[3 * i], registered_points[3 * i + 1], registered_points[3 * i + 2]))) << std::endl;
@@ -292,6 +294,23 @@ namespace SBL
       registration.transform(this->m_point_cloud_2, centroid_2, std::back_inserter(registered_points));
       for(std::size_t i = 0; i < this->m_point_cloud_2.size(); i++)
         this->m_point_cloud_2[i] = Point_3(registered_points[3 * i], registered_points[3 * i + 1], registered_points[3 * i + 2]);
+
+      #ifndef NDEBUG
+      std::cout << CGAL::sqrt(CGAL::squared_distance(CGAL::centroid(cloud_1.begin(), cloud_1.end()), centroid_2)) << std::endl;
+      std::size_t i = 0;
+      for(typename Seed_type::const_iterator it = seed.begin();
+          it != seed.end();
+          it++)
+        {
+	  std::cout << CGAL::sqrt(CGAL::squared_distance(cloud_1[i], this->m_point_cloud_2[(it->second).second])) << " "
+		    << CGAL::sqrt(CGAL::squared_distance(cloud_1[i], Point_3(registered_points[3 * (it->second).second], registered_points[3 * (it->second).second + 1], registered_points[3 * (it->second).second + 2]))) << " "  
+		    << CGAL::sqrt(CGAL::squared_distance(cloud_1[i], this->m_point_cloud_1[(it->second).first])) << " " 
+		    << CGAL::sqrt(CGAL::squared_distance(cloud_2[i], this->m_point_cloud_2[(it->second).second])) << " " 
+		    << CGAL::sqrt(CGAL::squared_distance(cloud_1[i], cloud_2[i])) << std::endl;
+	  
+	  i++;
+	}
+      #endif
     };
 
 
@@ -323,9 +342,9 @@ namespace SBL
               //We add a gap instead of the j-th residue of chain B. The score is then: D[i-1, j]
               double j_gap = this->m_D[(struct_2.size() + 1) * (i - 1) + j].first;
 
-              #ifdef DEBUG
-              std::cout << i << " " << j << " " << score << " " << CGAL::sqrt(CGAL::squared_distance(this->m_point_cloud_1[i-1], this->m_point_cloud_2[j-1])) << std::endl;
-              #endif
+              // #ifndef NDEBUG
+              // std::cout << i << " " << j << " " << score << " " << CGAL::sqrt(CGAL::squared_distance(this->m_point_cloud_1[i-1], this->m_point_cloud_2[j-1])) << std::endl;
+              // #endif
 
               //update G scores
               this->m_scores[struct_2.size() * (i - 1) + j - 1] = score;

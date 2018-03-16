@@ -545,7 +545,7 @@ namespace SBL
       Matrix X = this->compute_centered_matrix(x, ref_centroid);
 
       //6. rotates X to Y, and translates it back from the centroid of Y
-      return this->make_transformation(X, x.size(), x.front().dimension(), out); //ref_centroid, out);
+      return this->make_transformation(X, x.size(), x.front().dimension(), out);
     }
         
     template <class FT>

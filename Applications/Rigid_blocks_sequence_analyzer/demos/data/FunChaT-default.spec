@@ -1,5 +1,5 @@
 #The executable. FunChaT assumes the user has linked it to his path
-EXECUTABLE sbl-rigid-blocks.exe
+EXECUTABLE sbl-structural-motifs-rigid.exe
 
 #There is a unique IFO, with one execution per value i.e. file.
 IFO-ASSOC-RULE combinatorial 2
