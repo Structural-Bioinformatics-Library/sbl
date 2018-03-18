@@ -856,9 +856,17 @@ namespace SBL
     T_Kpax_seeder<StructureType>::
     trace_back(const Structure_type& struct_1, const Structure_type& struct_2, Seed_type& alignment)
     {
-      std::size_t i = struct_1.size();
-      std::size_t j = struct_2.size();
-      
+      // std::size_t i = struct_1.size();
+      // std::size_t j = struct_2.size();
+
+      std::size_t opt = 0;
+      for(std::size_t index = 0; index < this->m_D.size(); index++)
+        if(this->m_D[index].first > this->m_D[opt].first)
+          opt = index;
+
+      std::size_t i = opt / (struct_2.size() + 1);
+      std::size_t j = opt % (struct_2.size() + 1);
+
       while(this->m_D[(struct_2.size() + 1) * i + j].second != DP_direction::S)
         {
           //add the pair ij to the alignment
@@ -876,14 +884,14 @@ namespace SBL
           //add a gap in chain A
           else if(this->m_D[(struct_2.size() + 1) * i + j].second == DP_direction::L)
             {
-              i--;
+              j--;
               Aligned_pair gap_j = std::make_pair(-1, j);
               alignment.push_back(std::make_pair(-1, gap_j));
             }
           //add a gap in chain B
           else if(this->m_D[(struct_2.size() + 1) * i + j].second == DP_direction::U)
             {
-              j--;
+              i--;
               Aligned_pair i_gap = std::make_pair(i, -1);
               alignment.push_back(std::make_pair(-1, i_gap));
             }
@@ -948,7 +956,7 @@ namespace SBL
                 this->m_seeds.push_back(buffer);
               buffer.clear();
             }
-          if(!(it->first < 0))
+          if(it->first >= 0)
             {
               gapless_alignment.push_back(*it);
               K_score += it->first;

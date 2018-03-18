@@ -116,6 +116,9 @@ namespace SBL
       //! The score outputed by the seeder
       double m_seeder_score;
 
+      //! The number of iterations before reaching a fixed point per seed
+      std::vector<unsigned> m_seed_iterations;
+
       //! The number of repeats
       static unsigned s_num_iterations;
 
@@ -157,6 +160,8 @@ namespace SBL
       inline bool is_fixed_point(const Alignment_type& previous_alignment, const Alignment_type& current_alignment)const;
 
       inline unsigned find_optimal_index();
+
+      inline void write_statistics()const;
 
     };//end class T_Iterative_aligner
 
@@ -201,6 +206,9 @@ namespace SBL
           it++)
         *out = std::make_pair(it->first, it->second);
 
+      //XRT: THIS WILL BE REPLACED BY A PROPER SERIALIZATION OR SOMETHING
+      this->write_statistics();
+
       //return the score
       return score;
     };
@@ -228,7 +236,6 @@ namespace SBL
           it++)
           //init the point cloud
           this->m_point_cloud_1.push_back(Point_3(it->x(), it->y(), it->z()));
-      
     };
 
     template <class StructureType, class Seeder, class ScoreComputer>
@@ -248,7 +255,7 @@ namespace SBL
     T_Iterative_aligner<StructureType, Seeder, ScoreComputer>::
     perform_initial_3D_superposition(const Seed_type& seed)
     {
-      Point_cloud_rigid_registration_3 first_registration, second_registration;
+      Point_cloud_rigid_registration_3 weighted_registration, registration;
       std::vector<double> weights;
       Point_cloud cloud_1, cloud_2;
       std::vector<double> registered_points;
@@ -262,82 +269,45 @@ namespace SBL
           weights.push_back(it->first);
           cloud_1.push_back(this->m_point_cloud_1[(it->second).first]);
           cloud_2.push_back(this->m_point_cloud_2[(it->second).second]);
-          #ifndef NDEBUG
-          std::cout << "original distances" << std::endl
-                    << CGAL::sqrt(CGAL::squared_distance(this->m_point_cloud_1[(it->second).first], this->m_point_cloud_2[(it->second).second])) << " "
-                    << CGAL::sqrt(CGAL::squared_distance(cloud_1.back(), cloud_2.back())) << std::endl;
-          #endif
         }
 
       //perform the first round of structural fitting (with K score as weights)
-      first_registration.set_weights(weights);
-      first_registration(cloud_1, cloud_2, std::back_inserter(registered_points));
+      weighted_registration.set_weights(weights);
+      weighted_registration(cloud_1, cloud_2, std::back_inserter(registered_points));
 
+      //Get the transformed cloud 
       Point_cloud t_cloud_2;
       for(std::size_t i = 0; i < cloud_2.size(); i++)
         t_cloud_2.push_back(Point_3(registered_points[3 * i], registered_points[3 * i + 1], registered_points[3 * i + 2]));
 
-      #ifndef NDEBUG
-      std::cout << "weighted" << std::endl;
-      #endif
-      //after first registration put weights to 0 if calphas are further apart than 7 angstroms
+      //after first registration we keep the calphas whose distance is smaller than 7 angstroms
       Point_cloud filtered_cloud_1, filtered_cloud_2;
       for(std::size_t i = 0; i < cloud_1.size(); i++)
         {
-          #ifndef NDEBUG
-          std::cout << CGAL::sqrt(CGAL::squared_distance(cloud_1[i], t_cloud_2[i])) << std::endl;
-          #endif
           if(CGAL::sqrt(CGAL::squared_distance(cloud_1[i], t_cloud_2[i])) < 7)
             {
               filtered_cloud_1.push_back(cloud_1[i]);
               filtered_cloud_2.push_back(cloud_2[i]);
             }
-            //   weights[i] = 0;
-          // else
-          //   weights[i] = 1;
         }
 
-      //store the centroid
+      //The seed was unfruitful
       if(filtered_cloud_2.empty())
         return false;
 
+      //Get the reference centroid (for the following transformation)
       Point_3 centroid_2 = CGAL::centroid(filtered_cloud_2.begin(), filtered_cloud_2.end());
 
-      //recalculate a registration
-      //registration.set_weights(weights);
+      //recalculate a registration with the filtered points
       registered_points.clear();
-      second_registration(filtered_cloud_1, filtered_cloud_2, std::back_inserter(registered_points));
-
-      #ifndef NDEBUG
-      for(std::size_t i = 0; i < cloud_2.size(); i++)
-        cloud_2[i] = Point_3(registered_points[3 * i], registered_points[3 * i + 1], registered_points[3 * i + 2]);
-      std::cout << "uniform" << std::endl;
-      for(std::size_t i = 0; i < cloud_1.size(); i++)
-        std::cout << CGAL::sqrt(CGAL::squared_distance(cloud_1[i], Point_3(registered_points[3 * i], registered_points[3 * i + 1], registered_points[3 * i + 2]))) << std::endl;
-      std::cout << "full structure" << std::endl;
-      #endif
+      registration(filtered_cloud_1, filtered_cloud_2, std::back_inserter(registered_points));
 
       //transform the second point cloud w.r.t that transformation
       registered_points.clear();
-      second_registration.transform(this->m_point_cloud_2, centroid_2, std::back_inserter(registered_points));
+      registration.transform(this->m_point_cloud_2, centroid_2, std::back_inserter(registered_points));
       for(std::size_t i = 0; i < this->m_point_cloud_2.size(); i++)
         this->m_point_cloud_2[i] = Point_3(registered_points[3 * i], registered_points[3 * i + 1], registered_points[3 * i + 2]);
 
-#ifndef NDEBUG
-      std::cout << CGAL::sqrt(CGAL::squared_distance(CGAL::centroid(cloud_1.begin(), cloud_1.end()), centroid_2)) << std::endl;
-      std::size_t i = 0;
-      for(typename Seed_type::const_iterator it = seed.begin();
-          it != seed.end();
-          it++)
-        {
-          std::cout << CGAL::sqrt(CGAL::squared_distance(cloud_1[i], this->m_point_cloud_2[(it->second).second])) << " "
-                    << CGAL::sqrt(CGAL::squared_distance(cloud_1[i], Point_3(registered_points[3 * (it->second).second], registered_points[3 * (it->second).second + 1], registered_points[3 * (it->second).second + 2]))) << " "  
-                    << CGAL::sqrt(CGAL::squared_distance(cloud_1[i], this->m_point_cloud_1[(it->second).first])) << " " 
-                    << CGAL::sqrt(CGAL::squared_distance(cloud_2[i], this->m_point_cloud_2[(it->second).second])) << " " 
-                    << CGAL::sqrt(CGAL::squared_distance(cloud_1[i], cloud_2[i])) << std::endl;
-            i++;
-        }
-#endif
       return true;
     };
 
@@ -417,10 +387,7 @@ namespace SBL
       Point_cloud cloud_1, cloud_2;
       std::vector<double> registered_points;
 
-      //The alignment so far
-      // Alignment_type alignment = this->m_D[this->m_D.size() - 1].second;
-
-      //Get the weights and points for the first registration
+      //Get the points for the registration
       for(typename Alignment_type::const_iterator it = alignment.begin();
           it != alignment.end();
           it++)
@@ -470,43 +437,71 @@ namespace SBL
     T_Iterative_aligner<StructureType, Seeder, ScoreComputer>::
     work(const Structure_type& struct_1, const Structure_type& struct_2, const Seed_type& seed)
     {
-      //Then compute initial 3D superposition (see paper for details)
+      //First compute initial 3D superposition 
+      // The initial superposition can be weighted (see Dave Ritchie Kpax paper for details)
       if(!this->perform_initial_3D_superposition(seed))
         return;
-      
+
+      //The user has specified that loop should be performed until fixed point
       if(Self::s_fixed_point)
         {
+          //To record the number of iterations before a fixed point is reached
           unsigned num_iterations = 1;
 
+          //Perform a first DP step and store the alignment result
           this->perform_DP_step(struct_1, struct_2);
           unsigned opt = this->find_optimal_index();
           Alignment_type previous_alignment = this->m_D[opt].second;
 
+          //Perform the 3d superposition associated to the alignment
           this->perform_3D_superposition(previous_alignment);
+          //Compute a new alignment (via DP) after the superposition
           this->perform_DP_step(struct_1, struct_2);
+          //find the optimal alignment (with regards to the score)
           opt = this->find_optimal_index();
 
           bool convergence = true;
           while(!is_fixed_point(previous_alignment, this->m_D[opt].second))
             {
+              //The loop is the same as before and is performed until a fixed point is reached...
               previous_alignment = this->m_D[opt].second;
               this->perform_3D_superposition(previous_alignment);
               this->perform_DP_step(struct_1, struct_2);
               opt = this->find_optimal_index();
+
+              #ifndef NDEBUG
+              unsigned i = opt / (struct_2.size() + 1);
+              unsigned j = opt % (struct_2.size() + 1);
+              if(!this->is_fixed_point(this->m_D[opt].second, this->m_D[this->m_D.size() - 1].second))
+                {
+                  std::cout << i << "/" << (struct_1.size() + 1) << " " <<  j << "/" << (struct_2.size() + 1) << std::endl;
+                  std::cout << this->m_D[opt].first << " vs " << this->m_D[this->m_D.size() - 1].first << std::endl;
+                  std::cout << this->m_D[opt].second.size() << " " << this->m_D[this->m_D.size() - 1].second.size() << std::endl;
+                  // typename Alignment_type::iterator it_one = this->m_D[opt].second
+                  //   , it_two;
+                }
+              #endif
+
+              //We always look for an optimal alignment
               if(this->m_D[opt].first > this->m_optimal_alignment.first)
                 this->m_optimal_alignment = this->m_D[opt];
               num_iterations++;
+
+              //... Or after 10 000 iterations
               if(num_iterations > 10000) {convergence = false; break; }
             }
           if(convergence)
             std::cout << "Converged after " << num_iterations << " iterations. " << std::endl;
           else
             std::cout << "No fixed point found after " << num_iterations << " iterations. " << std::endl;
+          this->m_seed_iterations.push_back(num_iterations);
         }
+      //The user has specified a fixed number of iterations (by default 1)
       else
         {
-          //Then do further rounds of DP with G score (see paper for details)
+          //Same as before but for a fixed number of iterations
           Alignment_type alignment;
+          //XRT: DEBUG MUST BE REMOVED BEFORE RELEASE
           #ifndef NDEBUG
           std::cout << "Seed" << std::endl;
           #endif
@@ -514,6 +509,7 @@ namespace SBL
             {
               this->perform_DP_step(struct_1, struct_2);
               unsigned opt = this->find_optimal_index();
+              //XRT: DEBUG MUST BE REMOVED BEFORE RELEASE
               #ifndef NDEBUG
               std::cout << this->is_fixed_point(alignment, this->m_D[opt].second) << " " << this->m_D[opt].first
                         << " " << this->m_optimal_alignment.first << std::endl;
@@ -526,6 +522,26 @@ namespace SBL
               this->perform_3D_superposition(alignment);
             }
         }
+    };
+
+    template <class StructureType, class Seeder, class ScoreComputer>
+    void
+    T_Iterative_aligner<StructureType, Seeder, ScoreComputer>::
+    write_statistics() const
+    {
+      std::ofstream out("iterative_alignment_statistics.txt");
+      out << this->m_seed_iterations.size() << " seeds" << std::endl;
+      out << "Number of iterations per seed: " << std::endl;
+      unsigned no_convergence = 0;
+      for(typename std::vector<unsigned>::const_iterator it = this->m_seed_iterations.begin();
+          it != this->m_seed_iterations.end();
+          it++)
+        if(*it >= 10000)
+          no_convergence++;
+        else
+          out << *it << std::endl;
+      out << no_convergence << " seeds did not converge" << std::endl;
+      out.close();
     };
 
   }//end namespace CSB
