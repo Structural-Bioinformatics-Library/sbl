@@ -119,11 +119,11 @@ namespace SBL
       //! The number of iterations before reaching a fixed point per seed
       std::vector<unsigned> m_seed_iterations;
 
-      //! The number of repeats
-      static unsigned s_num_iterations;
+      //! The alignment strings so far
+      std::vector<std::string> m_alignment_strings; 
 
-      //! Iterate to a fix point
-      static bool s_fixed_point;
+      //! The maximum number of iterations
+      static unsigned s_num_iterations;
 
     public:
 
@@ -163,15 +163,15 @@ namespace SBL
 
       inline void write_statistics()const;
 
+      inline unsigned detect_fixed_point(const Alignment_type& alignment);
+
+      inline std::string compute_alignment_string(const Alignment_type& alignment)const;
+
     };//end class T_Iterative_aligner
 
     template <class StructureType, class Seeder, class ScoreComputer>
     unsigned
-    T_Iterative_aligner<StructureType, Seeder, ScoreComputer>::s_num_iterations = 1;
-
-    template <class StructureType, class Seeder, class ScoreComputer>
-    bool
-    T_Iterative_aligner<StructureType, Seeder, ScoreComputer>::s_fixed_point = false;
+    T_Iterative_aligner<StructureType, Seeder, ScoreComputer>::s_num_iterations = 10000;
 
     template <class StructureType, class Seeder, class ScoreComputer>
     template <class OutputIterator>
@@ -221,8 +221,7 @@ namespace SBL
       Seeder::add_options(options);
       //Score_computer::add_options(options);
       options.add_options()
-        ("num-iter", boost::program_options::value<unsigned>(&s_num_iterations)->default_value(1), "Number of bootstrap iterations. ")
-        ("fixed-point", boost::program_options::bool_switch(&s_fixed_point)->default_value(false), "Iterate until a fixed point is reached. ");
+        ("num-iter", boost::program_options::value<unsigned>(&s_num_iterations)->default_value(10000), "Maximum number of bootstrap iterations. ");
     };
 
 
@@ -433,6 +432,40 @@ namespace SBL
     }
 
     template <class StructureType, class Seeder, class ScoreComputer>
+    unsigned
+    T_Iterative_aligner<StructureType, Seeder, ScoreComputer>::
+    detect_fixed_point(const Alignment_type& alignment)
+    {
+      //We detect any cycle in the alignments, to do so we use the alignment string
+      std::string alignment_string = this->compute_alignment_string(alignment);
+
+      //search for an identical alignment string in the previous alignments
+      typename std::vector<std::string>::iterator it = std::find(this->m_alignment_strings.begin(), this->m_alignment_strings.end(), alignment_string);
+
+      //record the cycle length
+      unsigned cycle_length = std::distance(it, this->m_alignment_strings.end());
+
+      // if the cycle length is 0, record the current alignment
+      if(!cycle_length)
+        this->m_alignment_strings.push_back(alignment_string);
+      return cycle_length;
+    };
+
+
+    template <class StructureType, class Seeder, class ScoreComputer>
+    std::string
+    T_Iterative_aligner<StructureType, Seeder, ScoreComputer>::
+    compute_alignment_string(const Alignment_type& alignment)const
+    {
+      std::stringstream ss;
+      for(typename Alignment_type::const_iterator it = alignment.begin();
+          it != alignment.end();
+          it++)
+        ss << it->first << it->second;
+      return ss.str();
+    };
+
+    template <class StructureType, class Seeder, class ScoreComputer>
     void
     T_Iterative_aligner<StructureType, Seeder, ScoreComputer>::
     work(const Structure_type& struct_1, const Structure_type& struct_2, const Seed_type& seed)
@@ -442,85 +475,33 @@ namespace SBL
       if(!this->perform_initial_3D_superposition(seed))
         return;
 
-      //The user has specified that loop should be performed until fixed point
-      if(Self::s_fixed_point)
+      //As a fail safe, we break after a fixed number of iterations, user defined (10000 by default)
+      for(unsigned i = 0; i < this->s_num_iterations; i++)
         {
-          //To record the number of iterations before a fixed point is reached
-          unsigned num_iterations = 1;
-
-          //Perform a first DP step and store the alignment result
+          //compute a new energy matrix
           this->perform_DP_step(struct_1, struct_2);
+          //search for the best alignment (path in the energy matrix)
           unsigned opt = this->find_optimal_index();
-          Alignment_type previous_alignment = this->m_D[opt].second;
+          //if the current alignment is best, record it
+          if(this->m_D[opt].first > this->m_optimal_alignment.first)
+            this->m_optimal_alignment = this->m_D[opt];
 
-          //Perform the 3d superposition associated to the alignment
-          this->perform_3D_superposition(previous_alignment);
-          //Compute a new alignment (via DP) after the superposition
-          this->perform_DP_step(struct_1, struct_2);
-          //find the optimal alignment (with regards to the score)
-          opt = this->find_optimal_index();
-
-          bool convergence = true;
-          while(!is_fixed_point(previous_alignment, this->m_D[opt].second))
+          //detect cycles
+          unsigned cycle_length = this->detect_fixed_point(this->m_D[opt].second);
+          //if a fixed point is reached (cycle length > 0)
+          if(cycle_length)
             {
-              //The loop is the same as before and is performed until a fixed point is reached...
-              previous_alignment = this->m_D[opt].second;
-              this->perform_3D_superposition(previous_alignment);
-              this->perform_DP_step(struct_1, struct_2);
-              opt = this->find_optimal_index();
-
-              #ifndef NDEBUG
-              unsigned i = opt / (struct_2.size() + 1);
-              unsigned j = opt % (struct_2.size() + 1);
-              if(!this->is_fixed_point(this->m_D[opt].second, this->m_D[this->m_D.size() - 1].second))
-                {
-                  std::cout << i << "/" << (struct_1.size() + 1) << " " <<  j << "/" << (struct_2.size() + 1) << std::endl;
-                  std::cout << this->m_D[opt].first << " vs " << this->m_D[this->m_D.size() - 1].first << std::endl;
-                  std::cout << this->m_D[opt].second.size() << " " << this->m_D[this->m_D.size() - 1].second.size() << std::endl;
-                  // typename Alignment_type::iterator it_one = this->m_D[opt].second
-                  //   , it_two;
-                }
-              #endif
-
-              //We always look for an optimal alignment
-              if(this->m_D[opt].first > this->m_optimal_alignment.first)
-                this->m_optimal_alignment = this->m_D[opt];
-              num_iterations++;
-
-              //... Or after 10 000 iterations
-              if(num_iterations > 10000) {convergence = false; break; }
+              //output info
+              std::cout << "Converged to a " << cycle_length << "-cycle after " << i+1 << " iterations... " << std::endl;
+              //record number of iterations to convergence
+              this->m_seed_iterations.push_back(i+1);
+              //clear the recorded alignments
+              this->m_alignment_strings.clear();
+              break;
             }
-          if(convergence)
-            std::cout << "Converged after " << num_iterations << " iterations. " << std::endl;
-          else
-            std::cout << "No fixed point found after " << num_iterations << " iterations. " << std::endl;
-          this->m_seed_iterations.push_back(num_iterations);
-        }
-      //The user has specified a fixed number of iterations (by default 1)
-      else
-        {
-          //Same as before but for a fixed number of iterations
-          Alignment_type alignment;
-          //XRT: DEBUG MUST BE REMOVED BEFORE RELEASE
-          #ifndef NDEBUG
-          std::cout << "Seed" << std::endl;
-          #endif
-          for(unsigned i = 0; i < this->s_num_iterations; i++)
-            {
-              this->perform_DP_step(struct_1, struct_2);
-              unsigned opt = this->find_optimal_index();
-              //XRT: DEBUG MUST BE REMOVED BEFORE RELEASE
-              #ifndef NDEBUG
-              std::cout << this->is_fixed_point(alignment, this->m_D[opt].second) << " " << this->m_D[opt].first
-                        << " " << this->m_optimal_alignment.first << std::endl;
-              #endif
-              if(this->is_fixed_point(alignment, this->m_D[opt].second))
-                break;
-              alignment = this->m_D[opt].second;
-              if(this->m_D[opt].first > this->m_optimal_alignment.first)
-                this->m_optimal_alignment = this->m_D[opt];
-              this->perform_3D_superposition(alignment);
-            }
+
+          //no fixed point detected, continue the loop -> perform a new transformation
+          this->perform_3D_superposition(this->m_D[opt].second);
         }
     };
 

@@ -158,7 +158,7 @@ struct T_Rigid_blocks_traits
 {
 
   typedef double                                                                         FT;
-
+  
   //------------------------ Template parameter definitions ----------------------------------//
   
   //! Loader for the input particles.
