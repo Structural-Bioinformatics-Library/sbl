@@ -148,6 +148,9 @@ namespace SBL
       //! A bool switch to decide wether to report the label matrix
       static bool                                s_report_labels;
 
+      //! A bool switch to decide wether to report the label matrix
+      static bool                                s_report_scripts;
+
 public:
 
 
@@ -306,6 +309,10 @@ public:
     template <class ModuleTraits>
     bool
     T_Subdomain_comparator_module<ModuleTraits>::s_report_labels = false;
+
+    template <class ModuleTraits>
+    bool
+    T_Subdomain_comparator_module<ModuleTraits>::s_report_scripts = false;
 
 
     template <class ModuleTraits>
@@ -536,7 +543,10 @@ public:
          "The chain mapping when comparing proteins with several chains") 
         ("report-label-distances",
          boost::program_options::bool_switch(&this->s_report_labels)->default_value(false),
-         "Report the label distances (for N proteins but a single chain)");
+         "Report the label distances (for N proteins but a single chain)") 
+        ("report-sse-scripts",
+         boost::program_options::bool_switch(&this->s_report_scripts)->default_value(false),
+         "Report the PyMol scripts for SSE conservation (for N proteins but a single chain)");
       return options;
     };
 
@@ -577,6 +587,8 @@ public:
           out.close();
           if(this->s_report_labels)
             this->report_label_matrices(prefix);
+          if(this->s_report_scripts)
+            this->write_all_pymol_scripts();
         }
       else
         {
@@ -1104,7 +1116,7 @@ public:
 
       alignment = m_aligner->get_alignment();
 
-      if(alignment.size() < 4)
+      if(alignment.size() < 3)
         return std::make_pair(0,0);
 
       //get the aligned residues in conformations
@@ -1198,151 +1210,118 @@ public:
 
     };
 
-//     template <class ModuleTraits>
-//     void 
-//     T_Subdomain_comparator_module<ModuleTraits>::
-//     add_to_distance_map(string label, double distance)
-//     {
-//       if(this->m_label_lrmsd_map.find(label) == this->m_label_lrmsd_map.end())
-//         {
-//           std::vector<double> lrmsds;
-//           lrmsds.push_back(distance);
-//           this->m_label_lrmsd_map[label] = lrmsds;
-//         }
-//       else
-//         this->m_label_lrmsd_map[label].push_back(distance);
-//     }
 
-    // template <class ModuleTraits>
-    // void
-    // T_Subdomain_comparator_module<ModuleTraits>::
-    // record_distance_in_file(double distance, string label, unsigned index, string partner_name)
-    // {
-    //   string filename;
-    //   ofstream out; 
-    //   if(this->m_label_filenames.find(label) == m_label_filenames.end())
-    //     {
-    //       filename = label;
-    //       filename.append(".dist");
-    //       this->m_label_filenames.insert(std::make_pair(label, filename));
-    //       out.open(filename.c_str());
+    template <class ModuleTraits>
+    void
+    T_Subdomain_comparator_module<ModuleTraits>::
+    write_all_pymol_scripts()
+    {
+      for(unsigned i = 0; i < this->m_proteins.size(); i++)
+        write_pymol_script(i);
+    }
 
-    //       //Its a new file so we must write the preamble
-    //       out << "Names";
-    //       for(unsigned i = 0; i < this->m_partner_names.size(); i++)
-    //         out << "\t" << this->m_partner_names[i];
-    //     }
-    //   else
-    //     {
-    //       filename = this->m_label_filenames[label];
-    //       out.open(filename.c_str(), ios_base::app);
-    //     }
-    //   if(index == 0) out << std::endl << partner_name;
-    //   out << "\t" << setprecision(2) << fixed << distance;
-    //   out.close();
-    // };
+    template <class ModuleTraits>
+    void
+    T_Subdomain_comparator_module<ModuleTraits>::
+    write_pymol_script(unsigned p)
+    {
+      //SBL::IO::PyMOL_viewer* pymol_viewer;
+      std::ofstream out; 
+      std::stringstream ss_name;
+      //The recorded subdomains
+      const Subdomains_map& subdomains = this->m_protein_maps[p].begin()->second;
+      char chain = this->m_protein_maps[p].begin()->first;
+      ss_name << this->m_proteins[p]->get_name() << "_script.pml";
+      out.open(ss_name.str().c_str());
+      //pymol_viewer = new SBL::IO::PyMOL_viewer(out);
 
-    // template <class ModuleTraits>
-    // template <class InputIterator, class OutputIterator>::
-    // OutputIterator 
-    // T_Subdomain_comparator_module<ModuleTraits>::
-    // copy_structure(InputIterator begin, 
-    //                InputIterator end, 
-    //                OutputIterator out)
-    // {
-    //   for(InputIterator it = begin; it != end; it++)
-    //     {
-    //       *out = it->second;
-    //     }
-    //   return out;
-    // };
+      double min_median = 10;
+      double max_median = 0;
 
-    // template <class ModuleTraits>
-    // template <class InputIterator, class OutputIterator>
-    // OutputIterator 
-    // T_Subdomain_comparator_module<ModuleTraits>::
-    // copy_coordinates(InputIterator begin, 
-    //                  InputIterator end, 
-    //                  OutputIterator out)
-    // {
-    //   for(InputIterator it = begin; it != end; it++)
-    //     {
-    //       *out = it->x();
-    //       *out = it->y();
-    //       *out = it->z();
-    //     }
-    //   return out;
-    // };
+      std::vector<double> chain_distances;
+      for(std::size_t i = 0; i < this->m_proteins.size(); i++)
+        {
+          char chain_one = this->m_protein_maps[i].begin()->first;
+          for(std::size_t j = 0; j < this->m_proteins.size(); j++)
+            {
+              if(i == j) continue;
+              char chain_two = this->m_protein_maps[j].begin()->first;
+              std::string chain_signature;
+              if(i < j)
+                chain_signature = this->get_chain_comparison_signature(i, j, chain_two, chain_one);
+              else
+                chain_signature = this->get_chain_comparison_signature(j, i, chain_one, chain_two);
+              chain_distances.push_back(this->m_chain_scores[this->m_score_index_map.at(chain_signature)]);
+            }
+        }
 
+      std::sort(chain_distances.begin(), chain_distances.end());
+      double chain_median = chain_distances[chain_distances.size()/2];
 
-    // template <class ModuleTraits>
-    // void
-    // T_Subdomain_comparator_module<ModuleTraits>::
-    // write_all_pymol_scripts()
-    // {
-    //   for(unsigned i = 0; i < this->m_partner_maps.size(); i++)
-    //     write_pymol_script(i);
-    // }
+      std::stringstream fullselection;
+      for(typename std::set<std::string>::iterator l_it = this->m_loaded_labels.begin();
+          l_it != this->m_loaded_labels.end();
+          l_it++)
+        {
+          //get all the lRMSDs for this label
+          std::vector<double> label_distances;
+          std::vector<double> chain_distances;
+          for(std::size_t i = 0; i < this->m_proteins.size(); i++)
+            {
+              char chain_one = this->m_protein_maps[i].begin()->first;
+              for(std::size_t j = 0; j < this->m_proteins.size(); j ++)
+                {
+                  if(i == j) continue;
+                  char chain_two = this->m_protein_maps[j].begin()->first;
+                  std::string label_signature;
+                  if(i < j)
+                    label_signature = this->get_label_comparison_signature(*l_it, i, j, chain_one, chain_two);
+                  else
+                    label_signature = this->get_label_comparison_signature(*l_it, j, i, chain_two, chain_one);
+                  if(this->m_label_scores[this->m_score_index_map.at(label_signature)] < 0)
+                    continue;
+                  label_distances.push_back(this->m_label_scores[this->m_score_index_map.at(label_signature)]);
+                }
+            }
 
-    // template <class ModuleTraits>
-    // void
-    // T_Subdomain_comparator_module<ModuleTraits>::
-    // write_pymol_script(unsigned i)
-    // {
-    //   //SBL::IO::PyMOL_viewer* pymol_viewer;
-    //   std::ofstream out; 
-    //   std::stringstream ss_name;
-    //   const Subdomains_map& structures = this->m_partner_maps[i]; 
-    //   std::set<string> processed_labels;
-    //   ss_name << this->m_partner_names[i] << "_script.pml";
-    //   out.open(ss_name.str().c_str());
-    //   //pymol_viewer = new SBL::IO::PyMOL_viewer(out);
+          std::stringstream ss_script;
 
-    //   double min_median = 10;
-    //   double max_median = 0;
+          typename Structure::const_iterator s_it = subdomains.at(*l_it).begin();
+          ss_script << "select label_" << *l_it << ", resi " << s_it->residue_sequence_number();
+          if(l_it == this->m_loaded_labels.begin())
+            fullselection << "select all_sse, resi " << s_it->residue_sequence_number();
+          else
+            fullselection << "+" << s_it->residue_sequence_number();
+          s_it++;
 
-    //   for(typename Subdomains_map::const_iterator it = structures.begin(); it != structures.end(); it++)
-    //     {
-    //       if(it->first.compare("A") == 0) continue;
-    //       if(processed_labels.find(it->first) != processed_labels.end()) continue;
+          for( ;s_it != subdomains.at(*l_it).end(); s_it++)
+            {
+              ss_script << "+" << s_it->residue_sequence_number();
+              fullselection << "+" << s_it->residue_sequence_number();
+            }
+          ss_script << std::endl;
 
-    //       std::cout << it->first << std::endl;
-    //       std::stringstream ss_script;
-    //       Structure structure;
-    //       this->get_corresponding_structure(it->first, structures, structure);
+          std::sort(label_distances.begin(), label_distances.end());
+          double median = label_distances[label_distances.size()/2];
+          ss_script << "alter label_" << *l_it << ", b=" << median << std::endl;
 
-    //       if(structure.empty()) continue;
+          out << ss_script.str() << std::endl;
 
-    //       typename Structure::iterator s_it = structure.begin();
-    //       ss_script << "select " << it->first << ", resi " << s_it->residue_sequence_number();
-    //       s_it++;
+          if(median < min_median)
+            min_median = median;
+          if(median > max_median)
+            max_median = median;
+        }
 
-    //       for( ;s_it != structure.end(); s_it++)
-    //         ss_script << "+" << s_it->residue_sequence_number();
+      out << fullselection.str() << std::endl;
+      // out << " spectrum b, blue_red, all_sse, minimum=" << min_median << ", maximum=" << max_median << std::endl;
+      out << "select non_subdomain, not all_sse" << std::endl;
+      out << "alter non_subdomain, b=" << chain_median << std::endl; 
+      out << "spectrum b, red_blue,  minimum=" << min_median << ", maximum=" << max_median << std::endl;
+      out << "ramp_new colorbar, none, [" << min_median << "," << max_median << "], [red, blue]" << std::endl;
 
-    //       ss_script << std::endl;
-
-    //       std::vector<double> lrmsds = this->m_label_lrmsd_map[it->first];
-    //       std::sort(lrmsds.begin(), lrmsds.end());
-    //       std::cout << lrmsds.size() << std::endl;
-    //       double median = lrmsds[lrmsds.size()/2];
-    //       ss_script << "alter " << it->first << ", b=" << median << std::endl;
-
-    //       out << ss_script.str() << std::endl;
-
-    //       if(median < min_median)
-    //         min_median = median;
-    //       if(median > max_median)
-    //         max_median = median;
-
-    //       std::cout << it->first << " " << min_median << " " << max_median << std::endl;
-    //       processed_labels.insert(it->first);
-    //     }
-
-    //   out << " spectrum b, blue_red, minimum=" << min_median << ", maximum=" << max_median << std::endl;
-
-    //   out.close();
-    // };
+      out.close();
+    };
 
   }//end namesoace Modules
 }//end namespace SBL
