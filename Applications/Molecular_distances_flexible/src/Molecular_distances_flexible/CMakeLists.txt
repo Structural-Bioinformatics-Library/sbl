@@ -7,8 +7,9 @@ find_package(SBL)
 
 if ( SBL_FOUND )
   include(${SBL_USE_FILE})
-  
-  create_sbl_application(sbl-flexible-lrmsd)  
-  create_sbl_application(sbl-flexible-lrmsd-conformations)  
+
+  create_sbl_application(sbl-lrmsd-flexible-proteins)  
+  create_sbl_application(sbl-lrmsd-flexible-conformations)  
+  create_sbl_application(sbl-lrmsd-flexible-motifs)
 
 endif()

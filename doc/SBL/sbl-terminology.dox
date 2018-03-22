@@ -435,10 +435,10 @@ defining a path connecting consecutive \eql{C_{\alpha}} carbons.
 
 <p><b>Comparing conformations.</b> In general the distance between two
 conformations is denoted \eql{\dCalC{\cdot}{\cdot}}. A default choice
-is the least root mean square deviation (\eql{\lRMSD}),
+is the least root mean square deviation (\eql{\lrmsd}),
 namely the square root of the average squared distance deviation in
 atom positions, minimized over rigid motions of the system. The
-\eql{\lRMSD} with chirality may also be used.
+\eql{\lrmsd} with chirality may also be used.
 
 \anchor def-rmsd
 \sbl_begin{definition}

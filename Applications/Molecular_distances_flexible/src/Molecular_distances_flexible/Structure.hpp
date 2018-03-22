@@ -225,6 +225,8 @@ public:
  
   typedef T_Structure_from_alignment_residue<T_Alignment_residue<Residue> >                    Base;
 
+  typedef typename Base::Alignment_unit                                                        Alignment_residue;
+
 public:
 
   T_Structure() : Base() {};
@@ -239,6 +241,11 @@ public:
   }
 
   void push_back(const Residue& r)
+  {
+    Base::push_back(r);
+  }
+
+  void push_back(const Alignment_residue& r)
   {
     Base::push_back(r);
   }

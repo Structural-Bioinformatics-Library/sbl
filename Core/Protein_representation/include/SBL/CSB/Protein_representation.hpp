@@ -149,7 +149,7 @@ namespace SBL
 
     public:
 
-      inline Polypeptide_chain& create_chain(char c, const Molecular_model& model, const Molecular_covalent_structure& structure, const Conformation_type& C);
+      inline Polypeptide_chain& create_chain(char c, Molecular_model& model, const Molecular_covalent_structure& structure, const Conformation_type& C);
 
       //! @}
       //! \name Traversals
@@ -181,7 +181,7 @@ namespace SBL
 
     template <class PolypeptideChain>
     PolypeptideChain&
-    T_Protein_representation<PolypeptideChain>::create_chain(char c, const Molecular_model& model, const Molecular_covalent_structure& structure, const Conformation_type& C)
+    T_Protein_representation<PolypeptideChain>::create_chain(char c, Molecular_model& model, const Molecular_covalent_structure& structure, const Conformation_type& C)
     {
       assert(this->m_chains.find(c) == this->m_chains.end());
       this->m_chains.insert(std::make_pair(c, Polypeptide_chain(model, structure, C)));
