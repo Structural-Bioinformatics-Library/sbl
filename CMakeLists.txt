@@ -33,6 +33,10 @@ if(NOT SBL_SPECIFIC_INSTALL)
   set(SBL_INSTALL ON)
 endif()
 
+if(SBL_PACKAGING)
+  set(SBL_INSTALL ON)
+endif()
+
 # list packages in Applications
 file(GLOB SBL_APPLICATIONS_CONFIGURED_PACKAGES RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/Applications" "${CMAKE_CURRENT_SOURCE_DIR}/Applications/*")
 
@@ -42,7 +46,7 @@ if(SBL_INSTALL)
   #--------------------------------------------------------------------#
 
   if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/doc) 
-    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/doc DESTINATION share)
+    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/doc DESTINATION share COMPONENT doc)
   endif()
 
   #--------------------------------------------------------------------#
@@ -57,19 +61,19 @@ if(SBL_INSTALL)
   # install Core
   foreach(dir ${SBL_CORE_CONFIGURED_PACKAGES})
     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/include) 
-      install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/include DESTINATION .)
+      install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/include DESTINATION . COMPONENT devel)
     endif()
     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/src) 
-      install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/src DESTINATION share/doc/SBL)
+      install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/src DESTINATION share/doc/SBL COMPONENT doc)
     endif()
     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/doc) 
-      install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/doc DESTINATION share)
+      install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/doc DESTINATION share COMPONENT doc)
     endif()
     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/doc/SBL/${dir}/fig) 
-      install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/doc/SBL/${dir}/fig DESTINATION share/doc/SBL)
+      install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/doc/SBL/${dir}/fig DESTINATION share/doc/SBL COMPONENT doc)
     endif()
     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/examples) 
-      install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/examples DESTINATION share/doc/SBL)
+      install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/examples DESTINATION share/doc/SBL COMPONENT doc)
     endif() 
     #  if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/tests) 
     #    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/tests DESTINATION .)
@@ -86,14 +90,14 @@ if(SBL_INSTALL)
   # install Models
   foreach(dir ${SBL_MODELS_CONFIGURED_PACKAGES})
     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Models/${dir}/include) 
-      install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Models/${dir}/include DESTINATION .)
+      install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Models/${dir}/include DESTINATION . COMPONENT devel)
       #    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Models/${dir}/include DESTINATION share/doc/SBL/examples)
     endif()
     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Models/${dir}/doc) 
-      install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Models/${dir}/doc DESTINATION share)
+      install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Models/${dir}/doc DESTINATION share COMPONENT doc)
     endif()
     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Models/${dir}/doc/SBL/${dir}/fig) 
-      install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Models/${dir}/doc/SBL/${dir}/fig DESTINATION share/doc/SBL)
+      install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Models/${dir}/doc/SBL/${dir}/fig DESTINATION share/doc/SBL COMPONENT doc)
     endif()
   endforeach()
 
@@ -107,34 +111,37 @@ if(SBL_INSTALL)
   # install Applications
   foreach(dir ${SBL_APPLICATIONS_CONFIGURED_PACKAGES})
     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/src) 
-      install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/src DESTINATION share/doc/SBL)
+      install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/src DESTINATION share/doc/SBL COMPONENT doc)
     endif()
     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/demos) 
-      install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/demos DESTINATION share/doc/SBL)
+      install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/demos DESTINATION share/doc/SBL COMPONENT doc)
     endif()
     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/doc) 
-      install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/doc DESTINATION share)
+      install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/doc DESTINATION share COMPONENT doc)
     endif()
     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/doc/SBL/${dir}/fig) 
-      install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/doc/SBL/${dir}/fig DESTINATION share/doc/SBL)
+      install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/doc/SBL/${dir}/fig DESTINATION share/doc/SBL COMPONENT doc)
     endif()
     #  if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/plugins) 
     #    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/plugins DESTINATION applications/${dir})
     #  endif()
   #install in python3.4
     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/python) 
-      install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/python/SBL DESTINATION ${PYTHON_INCLUDE_PREFIX})
+      install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/python/SBL DESTINATION ${PYTHON_INCLUDE_PREFIX} COMPONENT devel)
     endif()
+
+
+    file(GLOB SBL_PYTHON_SCRIPTS RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/scripts" "${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/scripts/*py")
+    foreach(f ${SBL_PYTHON_SCRIPTS})
+      install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/scripts/${f} DESTINATION bin FILE_PERMISSIONS OWNER_EXECUTE GROUP_EXECUTE WORLD_EXECUTE COMPONENT scripts)
+    endforeach()
+    
   endforeach()
   #install in python3.4
   if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/python) 
-    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/python/SBL DESTINATION ${PYTHON_INCLUDE_PREFIX})
+    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/python/SBL DESTINATION ${PYTHON_INCLUDE_PREFIX} COMPONENT devel)
   endif()
 
-  file(GLOB SBL_PYTHON_SCRIPTS RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/scripts" "${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/scripts/*py")
-  foreach(f ${SBL_PYTHON_SCRIPTS})
-    install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/scripts/${f} DESTINATION bin)
-  endforeach()
 
   #--------------------------------------------------------------------#
   #                            Installing Third party libraries        #
@@ -143,13 +150,13 @@ if(SBL_INSTALL)
   #get last version of ESBTL
   file(GLOB ESBTL_VERSIONS_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR}/Third_party_libraries/ESBTL/*")
 
-  install(DIRECTORY ${ESBTL_VERSIONS_DIRECTORIES}/include DESTINATION .)
+  install(DIRECTORY ${ESBTL_VERSIONS_DIRECTORIES}/include DESTINATION . COMPONENT devel)
 
   #--------------------------------------------------------------------#
   #                            Installing CMake                        #
   #--------------------------------------------------------------------#
 
-  install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/cmake DESTINATION share)
+  install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/cmake DESTINATION share COMPONENT devel)
 
 endif()
 
@@ -164,7 +171,7 @@ if ( SBL_VMD_PLUGINS )
         -DWIN64=${WIN64}
         -DSBL_DIR=${CMAKE_CURRENT_SOURCE_DIR}
         -DSBL_VMD_PLUGINS=${SBL_VMD_PLUGINS}
-        -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/Modules/SBL_InstallVMDPlugins.cmake)")
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/Modules/SBL_InstallVMDPlugins.cmake)" COMPONENT vmd-plugins)
   
 endif()
 
@@ -175,18 +182,18 @@ if ( SBL_PYMOL_PLUGINS )
         -DWIN64=${WIN64}
         -DSBL_DIR=${CMAKE_CURRENT_SOURCE_DIR}
         -DSBL_PYMOL_PLUGINS=${SBL_PYMOL_PLUGINS}
-        -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/Modules/SBL_InstallPymolPlugins.cmake)")
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/Modules/SBL_InstallPymolPlugins.cmake)" COMPONENT pymol-plugins)
 
 endif()
   
 if(SBL_DOWNLOAD_PROGRAMS_LINUX)
   
-  set(DOWNLOAD_LIST "sbl-intervor-linux-64.tgz" "sbl-bif-linux-64.tgz" "sbl-ballcovor-linux-64.tgz" "sbl-vorlume-linux-64.tgz" "sbl-vorshell-bp-linux-64.tgz" "sbl-compatch-linux-64.tgz" "sbl-conf-ensemble-analysis-linux-64.tgz" "sbl-conf-ensemble-comparison-linux-64.tgz" "sbl-tg-builder-linux-64.tgz" "sbl-energy-landscape-analysis-linux-64.tgz" "sbl-energy-landscape-comparison-linux-64.tgz" "sbl-landexp-linux-64.tgz" "sbl-apurva-linux-64.tgz" "sbl-cluster-linux-64.tgz" "sbl-emd-linux-64.tgz" "sbl-lrmsd-linux-64.tgz" "sbl-Morse-theory-based-analyzer-linux-64.tgz" "sbl-align-point-clouds-3.tgz" "sbl-d-family-matching-linux-64.tgz" "sbl-energy-linux-64.tgz")
+  set(DOWNLOAD_LIST "sbl-intervor-linux-64.tgz" "sbl-bif-linux-64.tgz" "sbl-ballcovor-linux-64.tgz" "sbl-vorlume-linux-64.tgz" "sbl-vorshell-bp-linux-64.tgz" "sbl-compatch-linux-64.tgz" "sbl-conf-ensemble-analysis-linux-64.tgz" "sbl-conf-ensemble-comparison-linux-64.tgz" "sbl-tg-builder-linux-64.tgz" "sbl-energy-landscape-analysis-linux-64.tgz" "sbl-energy-landscape-comparison-linux-64.tgz" "sbl-landexp-linux-64.tgz" "sbl-apurva-linux-64.tgz" "sbl-cluster-linux-64.tgz" "sbl-emd-linux-64.tgz" "sbl-lrmsd-linux-64.tgz" "sbl-Morse-theory-based-analyzer-linux-64.tgz" "sbl-align-point-clouds-3-linux-64.tgz" "sbl-d-family-matching-linux-64.tgz" "sbl-energy-linux-64.tgz")
 
   
 elseif(SBL_DOWNLOAD_PROGRAMS_MACOS)
   
-  set(DOWNLOAD_LIST "sbl-intervor-macos.tgz" "sbl-bif-macos.tgz" "sbl-ballcovor-macos.tgz" "sbl-vorlume-macos.tgz" "sbl-vorshell-bp-macos.tgz" "sbl-compatch-macos.tgz" "sbl-conf-ensemble-analysis-macos.tgz" "sbl-conf-ensemble-comparison-macos.tgz" "sbl-tg-builder-macos.tgz" "sbl-energy-landscape-analysis-macos.tgz" "sbl-energy-landscape-comparison-macos.tgz" "sbl-landexp-macos.tgz" "sbl-apurva-macos.tgz" "sbl-cluster-macos.tgz" "sbl-emd-macos.tgz" "sbl-lrmsd-macos.tgz" "sbl-Morse-theory-based-analyzer-macos.tgz" "sbl-align-point-clouds-3.tgz" "sbl-d-family-matching-macos.tgz" "sbl-energy-macos.tgz")
+  set(DOWNLOAD_LIST "sbl-intervor-macos.tgz" "sbl-bif-macos.tgz" "sbl-ballcovor-macos.tgz" "sbl-vorlume-macos.tgz" "sbl-vorshell-bp-macos.tgz" "sbl-compatch-macos.tgz" "sbl-conf-ensemble-analysis-macos.tgz" "sbl-conf-ensemble-comparison-macos.tgz" "sbl-tg-builder-macos.tgz" "sbl-energy-landscape-analysis-macos.tgz" "sbl-energy-landscape-comparison-macos.tgz" "sbl-landexp-macos.tgz" "sbl-apurva-macos.tgz" "sbl-cluster-macos.tgz" "sbl-emd-macos.tgz" "sbl-lrmsd-macos.tgz" "sbl-Morse-theory-based-analyzer-macos.tgz" "sbl-align-point-clouds-3-macos.tgz" "sbl-d-family-matching-macos.tgz" "sbl-energy-macos.tgz")
 
 endif()
 
@@ -205,7 +212,7 @@ if(SBL_DOWNLOAD_PROGRAMS_LINUX OR SBL_DOWNLOAD_PROGRAMS_MACOS)
     #Create the make target
     add_custom_target(${application_dir} ALL DEPENDS "${CMAKE_CURRENT_BINARY_DIR}/${application_archive}")
     
-    install(DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/${application_dir}/bin DESTINATION . FILE_PERMISSIONS OWNER_EXECUTE GROUP_EXECUTE WORLD_EXECUTE)
+    install(DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/${application_dir}/bin DESTINATION . FILE_PERMISSIONS OWNER_EXECUTE GROUP_EXECUTE WORLD_EXECUTE COMPONENT apps)
   endforeach()
 
 endif()
@@ -225,8 +232,14 @@ set(CPACK_PACKAGE_VENDOR "Inria")
 set(CPACK_PACKAGE_URL "https://sbl.inria.fr")
 set(CPACK_PACKAGE_DESCRIPTION "The Structurual Bioinformatics Library by Inria")
 set(CPACK_PACKAGE_SUMMARY "C++ header-only API for structural bioinformatics.")
-set(CPACK_DEBIAN_PACKAGE_DEPENDS "libboost-dev, libcgal-dev, libgmp-dev, libmpfr-dev, libeigen3-dev, seqan-dev, librapidxml-dev, gromacs-dev, lp-solve, coinor-libipopt-dev, libflann-dev")
-set(CPACK_RPM_PACKAGE_REQUIRES "boost-devel, CGAL-devel, gmp-devel, mpfr-devel, eigen3-devel, seqan-devel, rapidxml-devel, gromacs-devel, lpsolve, coin-or-Ipopt-devel, flann-devel")
+set(CPACK_DEBIAN_DEVEL_PACKAGE_DEPENDS "libboost-dev, libcgal-dev, libgmp-dev, libmpfr-dev, libeigen3-dev, seqan-dev, librapidxml-dev, gromacs-dev, lp-solve, coinor-libipopt-dev, libflann-dev")
+set(CPACK_RPM_DEVEL_PACKAGE_REQUIRES "boost-devel, CGAL-devel, gmp-devel, mpfr-devel, eigen3-devel, seqan-devel, rapidxml-devel, gromacs-devel, lpsolve, coin-or-Ipopt-devel, flann-devel")
+set(CPACK_DEBIAN_DOC_PACKAGE_DEPENDS "sbl-devel")
+set(CPACK_RPM_DOC_PACKAGE_REQUIRES "sbl-devel")
+set(CPACK_DEBIAN_APPS_PACKAGE_DEPENDS "lp-solve")
+set(CPACK_RPM_APPS_PACKAGE_REQUIRES "lpsolve")
+set(CPACK_DEBIAN_SCRIPTS_PACKAGE_DEPENDS "sbl-apps")
+set(CPACK_RPM_SCRIPTS_PACKAGE_REQUIRES "sbl-apps")
 set(CPACK_PACKAGE_GROUP "Development/Tools/Other")
 set(CPACK_PACKAGE_CONTACT "sbl-contact@inria.fr")
 
@@ -235,6 +248,7 @@ set(CPACK_PACKAGE_CONTACT "sbl-contact@inria.fr")
 set(CPACK_DEBIAN_ARCHIVE_TYPE "gnutar")
 
 set(CPACK_GENERATOR "RPM" "DEB" "ZIP" "TGZ")
+set(CPACK_RPM_COMPONENT_INSTALL ON)
 
 include(CPack) 
 
