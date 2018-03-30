@@ -111,7 +111,7 @@ namespace SBL
       Point_cloud m_point_cloud_2;
 
       //! The seeder
-      Seeder* m_seeder;
+      Seeder m_seeder;
 
       //! The score outputed by the seeder
       double m_seeder_score;
@@ -138,7 +138,7 @@ namespace SBL
 
       // inline void set_seeder(Seeder seeder) {this->m_seeder = &seeder; }; 
 
-      inline Seeder*& get_seeder() {return this->m_seeder; }; 
+      inline Seeder& get_seeder() {return this->m_seeder; }; 
 
       inline double get_seeder_score(void)const {return this->m_seeder_score; };
 
@@ -156,8 +156,6 @@ namespace SBL
       inline void initialize_in_built_structures_1(const Structure_type& structure);
 
       inline void initialize_in_built_structures_2(const Structure_type& structure);
-
-      inline bool is_fixed_point(const Alignment_type& previous_alignment, const Alignment_type& current_alignment)const;
 
       inline unsigned find_optimal_index();
 
@@ -184,16 +182,16 @@ namespace SBL
       this->initialize_in_built_structures_2(struct_2);
 
       //COMPUTE THE SEEDS AND SEEDER SCORE
-      if(this->m_seeder == NULL)
-        this->m_seeder = new Seeder();
+      // if(this->m_seeder == NULL)
+      //   this->m_seeder = new Seeder();
 
-      this->m_seeder_score = (*this->m_seeder)(struct_1, struct_2);
+      this->m_seeder_score = (this->m_seeder)(struct_1, struct_2);
 
-      std::cout << "Performing iterative alignment with " << this->m_seeder->get_num_seeds() << " seeds..." << std::endl;
+      std::cout << "Performing iterative alignment with " << this->m_seeder.get_num_seeds() << " seeds..." << std::endl;
 
-      //DO THE DP and FITTING ITERATIONS FOR EACH SEED
-      for(typename Seeder::Seed_iterator it = this->m_seeder->seeds_begin();
-          it != this->m_seeder->seeds_end();
+      //DO THE DP and FITTING ITERATIONS FOR EACH SEED1
+      for(typename Seeder::Seed_iterator it = this->m_seeder.seeds_begin();
+          it != this->m_seeder.seeds_end();
           it++)
         this->work(struct_1, struct_2, *it);
 
@@ -406,20 +404,6 @@ namespace SBL
     };
 
     template <class StructureType, class Seeder, class ScoreComputer>
-    bool
-    T_Iterative_aligner<StructureType, Seeder, ScoreComputer>::
-    is_fixed_point(const Alignment_type& previous_alignment, const Alignment_type& current_alignment)const
-    {
-      if(previous_alignment.size() != current_alignment.size())
-        return false;
-      for(std::size_t i = 0; i < previous_alignment.size(); i++)
-        if((previous_alignment[i].first != current_alignment[i].first) | (previous_alignment[i].second != current_alignment[i].second))
-          return false;
-
-      return true;
-    };
-
-    template <class StructureType, class Seeder, class ScoreComputer>
     unsigned
     T_Iterative_aligner<StructureType, Seeder, ScoreComputer>::
     find_optimal_index()
@@ -517,7 +501,7 @@ namespace SBL
       for(typename std::vector<unsigned>::const_iterator it = this->m_seed_iterations.begin();
           it != this->m_seed_iterations.end();
           it++)
-        if(*it >= 10000)
+        if(*it >= Self::s_num_iterations)
           no_convergence++;
         else
           out << *it << std::endl;

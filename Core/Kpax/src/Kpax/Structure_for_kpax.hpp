@@ -341,7 +341,7 @@ public:
 
   typedef typename PolypeptideChain::Molecular_covalent_structure                                                    Covalent_structure;
 
-  typedef typename PolypeptideChain::Calpha_iterator                                                                 Calpha_iterator;
+  typedef typename PolypeptideChain::Calpha_const_iterator                                                           Calpha_const_iterator;
 
   //Functor to canonize a conformation (as explained in Kpax paper by Dave Ritchie)
   typedef SBL::CSB::T_Canonize_conformation<Covalent_structure, Conformation>                                        Canonize_conformation;
@@ -365,7 +365,7 @@ public:
   void operator()(Structure& structure)
   {
     Canonize_conformation op;
-    for(Calpha_iterator it = this->m_chain->calphas_begin();
+    for(Calpha_const_iterator it = this->m_chain->calphas_begin();
         it != this->m_chain->calphas_end();
         it++)
       {

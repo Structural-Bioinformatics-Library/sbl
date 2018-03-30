@@ -159,9 +159,9 @@ namespace SBL
       : Base(struct_1, struct_2, aligner)
     {
     }
-      
+
   }//end namespace CSB
-      
+
 }//end namespace SBL
 
 #endif

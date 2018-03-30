@@ -21,8 +21,8 @@
 // Author(s)     : Frédéric Cazals <frederic.cazals@inria.fr>
 //                 Tom Dreyfus <tom.dreyfus@inria.fr>
 //                 Romain Tetley <romain.tetley@inria.fr>
-//                
-//                
+//
+//
 #ifndef _CALPHA_RANK_COMPUTER_HPP_
 #define _CALPHA_RANK_COMPUTER_HPP_
 
@@ -96,7 +96,7 @@ namespace SBL
 
 
     public:
-  
+
       //! \brief Representation of a molecular residue.
       //! \details Must provide access to all residue information, notably an iterator over its atoms
       //! and all the usual information (i.e. residue name, sequence number...)
@@ -251,7 +251,7 @@ namespace SBL
 
       std::sort (this->m_score_ordering.begin(), this->m_score_ordering.end(), comparator);
     };
-    
+
     template <class Structure, class AlignmentEngine>
     void
     T_Calpha_rank_computer<Structure, AlignmentEngine>::
@@ -290,7 +290,6 @@ namespace SBL
       }
 
     };
-
 
     template <class Structure, class AlignmentEngine>
     void
@@ -354,10 +353,10 @@ namespace SBL
         int j = m_score_ordering[index].second.second;
         assert(i != j);
 
-        if(processed_atoms.find(i) == processed_atoms.end()) 
+        if(processed_atoms.find(i) == processed_atoms.end() | processed_atoms.find(j) == processed_atoms.end()) 
           m_score_plot.push_back(score);
-        if(processed_atoms.find(j) == processed_atoms.end()) 
-          m_score_plot.push_back(score);
+        // if(processed_atoms.find(j) == processed_atoms.end()) 
+        //   m_score_plot.push_back(score);
     
         processed_atoms.insert(i);
         processed_atoms.insert(j);
@@ -452,11 +451,11 @@ namespace SBL
     T_Calpha_rank_computer<Structure, AlignmentEngine>::
     print_plot_in_file(const std::string& filename, std::vector<double> plot)
     {
-      ofstream out;
+      std::ofstream out;
       std::vector<double>::iterator it;
       out.open(filename.c_str());
       for(it = plot.begin(); it != plot.end(); it++)
-        out << *it << endl;
+        out << *it << std::endl;
       out.close();
     };
 

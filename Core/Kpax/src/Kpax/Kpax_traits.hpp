@@ -56,7 +56,6 @@
 #include <SBL/Models/Conformation_traits_vector.hpp>
 #endif
 
-
 #ifndef _SBL_CSB_ALIGNMENT_ENGINE_STRUCTURES_KPAX_HPP_
 #include <SBL/CSB/Alignment_engine_structures_kpax.hpp>
 #endif

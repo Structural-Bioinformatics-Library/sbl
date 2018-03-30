@@ -151,8 +151,8 @@ run(unsigned verbose, std::ostream& out)
 {
 
   //Initialize the seeder with the current seeds
-  this->get_aligner_algorithm().get_seeder() = new Seeder();
-  this->get_aligner_algorithm().get_seeder()->get_seeds() = this->m_seeds;
+  //this->get_aligner_algorithm().get_seeder() = new Seeder();
+  this->get_aligner_algorithm().get_seeder().get_seeds() = this->m_seeds;
 
   //Initialize the engine
   this->initialize_engine();

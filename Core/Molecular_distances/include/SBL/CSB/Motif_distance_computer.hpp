@@ -20,8 +20,8 @@
 //
 // Author(s)     : Frédéric Cazals <frederic.cazals@inria.fr>
 //                 Romain Tetley <romain.tetley@inria.fr>
-//                
-//                
+//
+//
 #ifndef _MOTIF_DISTANCE_COMPUTER_HPP_
 #define _MOTIF_DISTANCE_COMPUTER_HPP_
 
@@ -59,14 +59,14 @@
 
    \author Frederic Cazals and Romain Tetley
 
-   \details 
+   \details
 
    <b>Namespace</b>: CSB\n
 
    <b>Dependency level</b>: 0\n
 
    <b>Dependency list</b>: None\n
- 
+
    <b>External Dependency list</b> :
 
  */
@@ -159,7 +159,6 @@ namespace SBL
       //! found together.
       typedef std::map<Motif_graph_vertex, Motif_graph_vertex>                      Motif_pairings;
 
-
       struct Component_statistics
       {
         //! The lRMSD of the connected component
@@ -242,6 +241,12 @@ namespace SBL
       template <class Archive>
       inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version);
 
+      template <class OutputIterator>
+      inline void get_all_motifs(OutputIterator out); 
+
+      template <class OutputIterator>
+      inline void get_component_motifs(unsigned i, OutputIterator out);
+
     private:
 
       inline void get_component(const std::vector<unsigned>& components, std::vector<Motif_graph_vertex> & component, unsigned component_index, unsigned graph_part) const;
@@ -302,6 +307,51 @@ namespace SBL
       //add the pairing (for easy access later on)
       this->m_pairings[u] = v;
     }
+
+    template <class Structure, class MolecularDistance>
+    template <class OutputIterator>
+    void
+    T_Motif_distance_computer<Structure, MolecularDistance>::
+    get_all_motifs(OutputIterator out)
+    {
+      for(typename Motif_graph_part::iterator it = this->m_part_one.begin();
+          it != this->m_part_one.end();
+          it++)
+        {
+          Motif_graph_vertex u = *it;
+          Motif_graph_vertex v = this->m_pairings[u];
+          Structure* motif_one = this->m_motif_graph[u].structural_motif;
+          Structure* motif_two = this->m_motif_graph[v].structural_motif;
+          out << std::make_pair(motif_one, motif_two);
+        }
+    };
+
+
+    template <class Structure, class MolecularDistance>
+    template <class OutputIterator>
+    void
+    T_Motif_distance_computer<Structure, MolecularDistance>::
+    get_component_motifs(unsigned i, OutputIterator out)
+    {
+      assert(i < this->m_num_components);
+      //get the component
+      std::vector<Motif_graph_vertex> component;
+      unsigned num_vertices = boost::num_vertices(this->m_motif_graph);
+      std::vector<unsigned> components(num_vertices);
+      boost::connected_components(this->m_motif_graph, &components[0]);
+      this->get_component(components, component, i, 1);
+
+      for(typename std::vector<Motif_graph_vertex>::iterator it = component.begin();
+          it != component.end();
+          it++)
+        {
+          Motif_graph_vertex u = *it;
+          Motif_graph_vertex v = this->m_pairings[u];
+          Structure* motif_one = this->m_motif_graph[u].structural_motif;
+          Structure* motif_two = this->m_motif_graph[v].structural_motif;
+          *out = std::make_pair(motif_one, motif_two);
+        }
+    };
 
     template <class Structure, class MolecularDistance>
     unsigned

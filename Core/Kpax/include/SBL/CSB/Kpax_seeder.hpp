@@ -107,15 +107,6 @@ namespace SBL
       //! The matrix containing all the solutions of the dynamic programming
       DP_matrix m_D;
 
-      //! Contains the sigma parameters with respect to the cannonized Calpha path index
-      Parameter_map m_sigmas;
-
-      //! Contains the tau parameters with respect to the cannonized Calpha path index
-      Parameter_map m_taus;
-
-      //! Contains the beta parameters with respect to the cannonized Calpha path index
-      Parameter_map m_betas;
-
       //! First structure SSE map
       SSE_map m_sse_map_one;
 
@@ -130,6 +121,15 @@ namespace SBL
 
       //! Second structure as point cloud (for rigid transformations)
       Point_cloud m_point_cloud_2;
+
+      //! Contains the sigma parameters with respect to the cannonized Calpha path index
+      static Parameter_map s_sigmas;
+
+      //! Contains the tau parameters with respect to the cannonized Calpha path index
+      static Parameter_map s_taus;
+
+      //! Contains the beta parameters with respect to the cannonized Calpha path index
+      static Parameter_map s_betas;
 
       //! Ponderation for the local score
       static double s_w_l;
@@ -174,8 +174,8 @@ namespace SBL
       //! Default constructor
       inline T_Kpax_seeder();
 
-      //! Default ponderations, custom parameters
-      inline T_Kpax_seeder(Parameter_map sigmas, Parameter_map taus);
+      //! Copy constructor
+      inline T_Kpax_seeder(const Self& other);
 
       //! @}
       //! \name Internal public methods
@@ -273,7 +273,7 @@ namespace SBL
       {-2, Point_3(4.66262, 2.68212, -0.480047)},
       {-1, Point_3(3.63558, -0.734227, 0.830437)},
       {1, Point_3(0.978633, 1.04936, -3.51908)},
-      {2, CGAL::Cartesian<double>::Point_3(2.96297, -2.16038, -3.96341)}
+      {2, Point_3(2.96297, -2.16038, -3.96341)}
     };
 
     //local ponderation
@@ -317,89 +317,89 @@ namespace SBL
     T_Kpax_seeder<StructureType>::
     s_align_filename = "";
 
-    //approximate rho, could get more precise version
     template <class StructureType>
     double
     T_Kpax_seeder<StructureType>::
     s_k_bias = 1.0;
+
+    template <class StructureType>
+    typename T_Kpax_seeder<StructureType>::Parameter_map
+    T_Kpax_seeder<StructureType>::
+    s_sigmas = {
+      {-3 , 5.414},
+      {-2 , 3.557},
+      {-1 , 1.023},
+      {0 , 0},
+      {1 , 1.431},
+      {2 , 3.68},
+      {3 , 5.487}
+    };
+
+    //default taus
+    template <class StructureType>
+    typename T_Kpax_seeder<StructureType>::Parameter_map
+    T_Kpax_seeder<StructureType>::
+    s_taus = {
+      {-3 , 5.595},
+      {-2 , 3.953},
+      {-1 , 2.174},
+      {0 , 0},
+      {1 , 2.416},
+      {2 , 4.101},
+      {3 , 5.713}
+    };
+
+    //default betas
+    template <class StructureType>
+    typename T_Kpax_seeder<StructureType>::Parameter_map
+    T_Kpax_seeder<StructureType>::
+    s_betas = {
+      {-3 , 1},
+      {-2 , 1},
+      {-1 , 1},
+      {0 , 1},
+      {1 , 1},
+      {2 , 1},
+      {3 , 1}
+
+    };
+
+    // old values
+    //default sigmas
+    // this->s_sigmas = {
+    //   {-3 , 5.74},
+    //   {-2 , 3.54},
+    //   {-1 , 1.03},
+    //   {0 , 0},
+    //   {1 , 1.46},
+    //   {2 , 3.72},
+    //   {3 , 5.52}
+    // };
+
+    //default taus
+    // this->s_taus = {
+    //   {-3 , 5.58},
+    //   {-2 , 3.93},
+    //   {-1 , 2.17},
+    //   {0 , 0},
+    //   {1 , 2.43},
+    //   {2 , 4.13},
+    //   {3 , 5.74}
+    // };
+
 
     //Implementation
     template <class StructureType>
     T_Kpax_seeder<StructureType>::
     T_Kpax_seeder()
     {
-      //default sigmas
-      // this->m_sigmas = {
-      //   {-3 , 5.74},
-      //   {-2 , 3.54},
-      //   {-1 , 1.03},
-      //   {0 , 0},
-      //   {1 , 1.46},
-      //   {2 , 3.72},
-      //   {3 , 5.52}
-      // };
-
-      //default taus
-      // this->m_taus = {
-      //   {-3 , 5.58},
-      //   {-2 , 3.93},
-      //   {-1 , 2.17},
-      //   {0 , 0},
-      //   {1 , 2.43},
-      //   {2 , 4.13},
-      //   {3 , 5.74}
-      // };
-
-      this->m_sigmas = {
-        {-3 , 5.414},
-        {-2 , 3.557},
-        {-1 , 1.023},
-        {0 , 0},
-        {1 , 1.431},
-        {2 , 3.68},
-        {3 , 5.487}
-      };
-
-      //default taus
-      this->m_taus = {
-        {-3 , 5.595},
-        {-2 , 3.953},
-        {-1 , 2.174},
-        {0 , 0},
-        {1 , 2.416},
-        {2 , 4.101},
-        {3 , 5.713}
-      };
-
-      //default betas
-      this->m_betas = {
-        {-3 , 1},
-        {-2 , 1},
-        {-1 , 1},
-        {0 , 1},
-        {1 , 1},
-        {2 , 1},
-        {3 , 1}
-
-      };
-
     };
 
+    //Implementation
     template <class StructureType>
     T_Kpax_seeder<StructureType>::
-    T_Kpax_seeder(Parameter_map sigmas, Parameter_map taus) : m_sigmas(sigmas), m_taus(taus)
+    T_Kpax_seeder(const Self& other)
     {
-      //default betas
-      this->m_betas = {
-        {-3 , 1},
-        {-2 , 1},
-        {-1 , 1},
-        {0 , 1},
-        {1 , 1},
-        {2 , 1},
-        {3 , 1}
-      };
-
     };
 
     template <class StructureType>
@@ -510,7 +510,7 @@ namespace SBL
       double multiplicity = this->get_multiplicity(CA_i, CA_j);
       if(multiplicity < 0)
         return 0;
-      for(int k = -this->s_n; k <= this->s_n; k++)
+      for(int k = -n; k <= n; k++)
         {
           if (k == 0) continue;
 
@@ -521,8 +521,8 @@ namespace SBL
           double squared_distance = CGAL::squared_distance(CA_i[k], CA_j[k]);
           //double squared_distance = compute_squared_distance(CA_i[k], CA_j[k]);
 
-          double segment_score = (this->m_betas[k] * squared_distance) / (4 * this->m_sigmas[k] * this->m_sigmas[k]);
-          exponent += multiplicity * (this->m_betas[k] * squared_distance) / (4 * this->m_sigmas[k] * this->m_sigmas[k]);
+          double segment_score = (this->s_betas[k] * squared_distance) / (4 * this->s_sigmas[k] * this->s_sigmas[k]);
+          exponent += multiplicity * (this->s_betas[k] * squared_distance) / (4 * this->s_sigmas[k] * this->s_sigmas[k]);
         }
       return std::exp(-exponent);
     };
@@ -537,7 +537,7 @@ namespace SBL
       double multiplicity = this->get_multiplicity(CA_i, CA_j);
       if(multiplicity < 0)
         return 0;
-      for(int k = -this->s_n; k <= this->s_n; k++)
+      for(int k = -n; k <= n; k++)
         {
           if(k == 0) continue;
 
@@ -547,7 +547,7 @@ namespace SBL
 
           double squared_distance = CGAL::squared_distance(CA_i.get_virtual_atom(k), CA_j.get_virtual_atom(k));
           //double squared_distance = compute_squared_distance(CA_i.get_virtual_atom(k), CA_j.get_virtual_atom(k));
-          exponent += multiplicity * (this->m_betas[k] * squared_distance) / (4 * this->m_taus[k] * this->m_taus[k]); 
+          exponent += multiplicity * (this->s_betas[k] * squared_distance) / (4 * this->s_taus[k] * this->s_taus[k]); 
         }
       return std::exp(-exponent);
     };

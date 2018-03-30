@@ -61,6 +61,8 @@
 #include <boost/serialization/set.hpp>
 #endif
 
+#include <regex>
+
 namespace SBL
 {
   namespace Modules
@@ -153,6 +155,14 @@ namespace SBL
 
       //! Return the number of components in the motif graph
       inline unsigned get_num_components() {return this->m_motif_distance_computer.get_num_components(); };
+
+      //! Return all the motifs
+      template <class OutputIterator>
+      inline void get_all_motifs(OutputIterator out);
+
+      //! Return the component motifs
+      template <class OutputIterator>
+      inline void get_component_motifs(unsigned i, OutputIterator out);
 
       //! @}
       //! \name Mandatory Requirements
@@ -261,6 +271,69 @@ namespace SBL
     {
       return new Self(*this);
     }
+
+    template <class ModuleTraits>
+    template <class OutputIterator>
+    void
+    T_Motif_distance_computer_module<ModuleTraits>::
+    get_all_motifs(OutputIterator out)
+    {
+      //these maps are required to get the position in the structure from the residue sequence number of
+      //a residue. 
+      std::map<unsigned, unsigned> resid_to_index_map_1, resid_to_index_map_2;
+
+      for(std::size_t i = 0; i < this->m_struct_1->size(); i++)
+        resid_to_index_map_1[(*this->m_struct_1)[i].residue_sequence_number()] = i;
+
+      for(std::size_t j = 0; j < this->m_struct_2->size(); j++)
+        resid_to_index_map_2[(*this->m_struct_2)[j].residue_sequence_number()] = j;
+      
+      for(typename std::vector<Motif_pairing>::iterator it = this->m_structural_motifs.begin();
+          it != this->m_structural_motifs.end();
+          it++)
+        {
+          std::vector<std::pair<int, int> > motif;
+          for(std::size_t i = 0; i < (it->first)->size(); i++)
+            {
+              std::pair<int, int> aligned_pair = std::make_pair(resid_to_index_map_1[(*it->first)[i].residue_sequence_number()], resid_to_index_map_2[(*it->second)[i].residue_sequence_number()]);
+              motif.push_back(aligned_pair);
+            }
+          *out = motif;
+        }
+    };
+
+    template <class ModuleTraits>
+    template <class OutputIterator>
+    void
+    T_Motif_distance_computer_module<ModuleTraits>::
+    get_component_motifs(unsigned i, OutputIterator out)
+    {
+      //these maps are required to get the position in the structure from the residue sequence number of
+      //a residue. 
+      std::map<unsigned, unsigned> resid_to_index_map_1, resid_to_index_map_2;
+
+      for(std::size_t i = 0; i < this->m_struct_1->size(); i++)
+        resid_to_index_map_1[(*this->m_struct_1)[i].residue_sequence_number()] = i;
+
+      for(std::size_t j = 0; j < this->m_struct_2->size(); j++)
+        resid_to_index_map_2[(*this->m_struct_2)[j].residue_sequence_number()] = j;
+
+      std::vector<Motif_pairing> component_motifs;
+      this->m_motif_distance_computer.get_component_motifs(i, std::back_inserter(component_motifs));
+
+      for(typename std::vector<Motif_pairing>::iterator it = component_motifs.begin();
+          it != component_motifs.end();
+          it++)
+        {
+          std::vector<std::pair<int, int> > motif;
+          for(std::size_t i = 0; i < (it->first)->size(); i++)
+            {
+              std::pair<int, int> aligned_pair = std::make_pair(resid_to_index_map_1[(*it->first)[i].residue_sequence_number()], resid_to_index_map_2[(*it->second)[i].residue_sequence_number()]);
+              motif.push_back(aligned_pair);
+            }
+          *out = motif;
+        }
+    };
 
     template <class ModuleTraits>
     void

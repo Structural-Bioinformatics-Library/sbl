@@ -49,6 +49,14 @@
 #include <SBL/CSB/Molecular_primitive_internal_coordinates.hpp>
 #endif
 
+#ifndef _SBL_CSB_MOLECULAR_COVALENT_STRUCTURE_HPP_
+#include <SBL/CSB/Molecular_covalent_structure.hpp>
+#endif
+
+#ifndef _SBL_PARTICLE_INFO_FOR_PROTEINS_HPP_
+#include <SBL/CSB/Particle_info_for_proteins.hpp>
+#endif
+
 #ifndef _SBL_CSB_PROTEIN_REPRESENTATION_HPP_
 #include <SBL/CSB/Protein_representation.hpp>
 #endif
