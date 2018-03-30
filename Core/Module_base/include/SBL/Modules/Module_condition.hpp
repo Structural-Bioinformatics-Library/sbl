@@ -154,6 +154,96 @@ namespace SBL
 
       //! @}
 
+    };//end class T_Module_condition
+
+    template <class Predicate>
+    class T_Module_condition<void, Predicate> : public SBL::Modules::Module_base
+    {
+
+      //Types
+
+    public:
+
+      typedef T_Module_condition<void, Predicate>   Self;
+      
+      typedef SBL::Modules::Module_base             Base;
+
+      //! \name Attributes
+      //! @{
+
+    private:
+
+      Predicate* m_predicate;
+
+      //! \cond INTERNAL_PUBLIC_METHODS
+
+      //! @}
+      //! \name Constructors / Destructors
+      //! @{
+
+    public:
+
+      inline T_Module_condition(void);
+
+      inline T_Module_condition(const Self& other);
+
+      inline ~T_Module_condition(void);
+
+      //! \endcond
+
+      //! @}
+      //! \name Accessors / Modifiers
+      //! @{
+
+      //! Access to the predicate.
+      inline Predicate*& get_predicate(void);  
+
+      //! Set the predicate.
+      inline void set_predicate(const Predicate& predicate);  
+
+      //! @}
+      //! \name Mandatory Requirements
+      //! @{
+    
+    public:
+
+      //! \copydoc SBL::Modules::Module_base::run
+      inline void run(unsigned verbose, std::ostream& out);
+
+      //! \copydoc SBL::Modules::Module_base::is_runnable
+      inline bool is_runnable(void)const;
+
+      //! \copydoc SBL::Modules::Module_base::statistics
+      inline void statistics(std::ostream& out);
+      
+      //! \copydoc SBL::Modules::Module_base::get_name
+      inline std::string get_name(void)const;
+
+      //! @}
+      //! \name Optional Requirements
+      //! @{
+    
+    public:
+
+      //! \copydoc SBL::Modules::Module_base::check_options
+      inline bool check_options(std::string& message)const;
+
+      //! \copydoc SBL::Modules::Module_base::get_output_prefix
+      inline std::string get_output_prefix(void)const;
+
+      //! \copydoc SBL::Modules::Module_base::report
+      inline void report(const std::string& prefix);
+
+    private:
+
+      //! Returns the predicate value.
+      inline bool operator()(void);   
+
+      //! \copydoc SBL::Modules::Module_base::is_condition_module
+      inline bool is_condition_module(void)const;
+
+      //! @}
+
     };//end class Module_condition
 
     template <class ModuleIn, class ModuleOut, class Predicate>
@@ -311,6 +401,123 @@ namespace SBL
     template <class Module, class Predicate>
     bool
     T_Module_condition<Module, Predicate>::
+    is_condition_module(void)const
+    {
+      return true;
+    }
+  
+
+    template <class Predicate>
+    T_Module_condition<void, Predicate>::
+    T_Module_condition(void)
+      : Base(),
+	m_predicate(new Predicate())
+    {
+    }
+
+    template <class Predicate>
+    T_Module_condition<void, Predicate>::
+    T_Module_condition(const Self& other)
+      : Base(),
+	m_predicate(new Predicate(other.m_predicate))
+    {
+    }
+
+    template <class Predicate>
+    T_Module_condition<void, Predicate>::
+    ~T_Module_condition(void)
+    {
+      if(this->m_predicate != NULL)
+	delete this->m_predicate;
+      this->m_predicate = NULL;
+    }
+
+    //! \endcond
+
+    template <class Predicate>
+    Predicate*&
+    T_Module_condition<void, Predicate>::
+    get_predicate(void)
+    {
+      return this->m_predicate;
+    }
+
+    template <class Predicate>
+    void
+    T_Module_condition<void, Predicate>::
+    set_predicate(const Predicate& predicate)
+    {
+      if(this->m_predicate != NULL)
+	delete this->m_predicate;
+      this->m_predicate = new Predicate(predicate);
+    }
+
+    template <class Predicate>
+    bool
+    T_Module_condition<void, Predicate>::
+    operator()(void)
+    {
+      return (*this->m_predicate)();
+    }
+
+
+    template <class Predicate>
+    void
+    T_Module_condition<void, Predicate>::
+    run(unsigned verbose, std::ostream& out)
+    {
+    }
+
+    template <class Predicate>
+    bool
+    T_Module_condition<void, Predicate>::
+    is_runnable(void)const
+    {
+      return this->m_predicate != NULL;
+    }
+
+    template <class Predicate>
+    void
+    T_Module_condition<void, Predicate>::
+    statistics(std::ostream& out)
+    {
+    }
+
+    template <class Predicate>
+    std::string
+    T_Module_condition<void, Predicate>::
+    get_name(void)const
+    {
+      return "SBL::Modules::T_Module_condition";
+    }
+
+    template <class Predicate>
+    bool 
+    T_Module_condition<void, Predicate>::
+    check_options(std::string& message)const
+    {
+      return Base::check_options(message);
+    }
+
+    template <class Predicate>
+    std::string
+    T_Module_condition<void, Predicate>::
+    get_output_prefix(void)const
+    {
+      return Base::get_output_prefix();
+    }
+
+    template <class Predicate>
+    void
+    T_Module_condition<void, Predicate>::
+    report(const std::string& prefix)
+    {
+      Base::report(prefix);
+    }
+
+    template <class Predicate>
+    bool
+    T_Module_condition<void, Predicate>::
     is_condition_module(void)const
     {
       return true;
