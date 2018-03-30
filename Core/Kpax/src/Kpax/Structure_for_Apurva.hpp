@@ -259,7 +259,7 @@ public:
 
   typedef typename PolypeptideChain::Molecular_covalent_structure                                                    Covalent_structure;
 
-  typedef typename PolypeptideChain::Calpha_iterator                                                                 Calpha_iterator;
+  typedef typename PolypeptideChain::Calpha_const_iterator                                                           Calpha_const_iterator;
 
 
 private:
@@ -277,7 +277,7 @@ public:
   template <class Structure>
   void operator()(Structure& structure)
   {
-    for(Calpha_iterator it = this->m_chain->calphas_begin();
+    for(Calpha_const_iterator it = this->m_chain->calphas_begin();
         it != this->m_chain->calphas_end();
         it++)
       structure.push_back(it->residue());

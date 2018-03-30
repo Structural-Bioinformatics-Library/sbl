@@ -217,6 +217,8 @@ namespace SBL
     T_Incremental_residue_contact_map_module(void)
       : Base()
     {
+      m_structure = NULL;
+      m_contact_map = NULL;
     };
 
     template <class ModuleTraits>
@@ -224,6 +226,8 @@ namespace SBL
     T_Incremental_residue_contact_map_module(const Self& other)
       : Base()
     {
+      m_structure = NULL;
+      m_contact_map = NULL;
     };
 
     //! \endcond
@@ -241,6 +245,7 @@ namespace SBL
       this->m_contact_map = new Residue_contact_map();
       this->m_contact_map->get_structure() = this->m_structure;
       this->m_contact_map->create_residue_contact_history_map();
+      this->m_contact_map->create_residue_contact_history_map_movie(this->m_file_name);
     };
 
     template <class ModuleTraits>
@@ -300,8 +305,8 @@ namespace SBL
       options.add_options()
         ("use-score", 
          boost::program_options::bool_switch(&this->s_use_scores)->default_value(false), 
-         "Enable the use of the Sij scores instead of the Calpha ranks.");
-      
+         "Enable the use of the Sij scores instead of the ranks.");
+
       return options;
     };
 

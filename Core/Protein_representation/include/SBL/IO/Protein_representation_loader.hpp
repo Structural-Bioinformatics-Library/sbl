@@ -355,7 +355,7 @@ namespace SBL
 
       inline int make_covalent_structure_conformation_mapping(const typename Molecular_system::Model& model, Molecular_covalent_structure& structure);
 
-      inline void add_water(const typename Molecular_system::Model& model, Molecular_covalent_structure& structure, const MolecularCovalentStructureBuilder& builder, int index);
+      inline void add_water(typename Molecular_system::Model& model, Molecular_covalent_structure& structure, const MolecularCovalentStructureBuilder& builder, int index);
       
       inline std::string get_output_prefix_from_pdb(const std::string& file_name)const;
 
@@ -488,23 +488,23 @@ namespace SBL
     }
 
     //XRT: discuss this with Tom
-    // template <class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
-    // const std::string&
-    // T_Protein_representation_loader<MolecularCovalentStructure, MolecularCovalentStructureBuilder, ESBTLMolecularSystem, PDBLineFormat>::
-    // get_input_file_name(void)const
-    // {
-    //   return this->s_pdb_file_names[0]; 
-    // }
+    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    const std::string&
+    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    get_input_file_name(void)const
+    {
+      return this->s_pdb_file_names[0]; 
+    }
 
     //XRT: discuss this with Tom
-    // template <class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
-    // const std::string& 
-    // T_Protein_representation_loader<MolecularCovalentStructure, MolecularCovalentStructureBuilder, ESBTLMolecularSystem, PDBLineFormat>::
-    // get_input_file_name(unsigned i)const
-    // {
-    //   assert(i < this->s_pdb_file_names.size());
-    //   return this->s_pdb_file_names[i];
-    // }
+    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    const std::string&
+    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    get_input_file_name(unsigned i)const
+    {
+      assert(i < this->s_pdb_file_names.size());
+      return this->s_pdb_file_names[i];
+    }
 
     template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
     void
@@ -688,9 +688,9 @@ namespace SBL
     template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
     void
     T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::
-    add_water(const typename Molecular_system::Model& model, Molecular_covalent_structure& structure, const MolecularCovalentStructureBuilder& builder, int index)
+    add_water(typename Molecular_system::Model& model, Molecular_covalent_structure& structure, const MolecularCovalentStructureBuilder& builder, int index)
     {
-      for(typename Molecular_system::Model::Residues_const_iterator it = model.residues_begin(); it != model.residues_end(); it++)
+      for(typename Molecular_system::Model::Residues_iterator it = model.residues_begin(); it != model.residues_end(); it++)
 	{
 	  if(it->residue_name().compare("HOH") == 0)
 	    {

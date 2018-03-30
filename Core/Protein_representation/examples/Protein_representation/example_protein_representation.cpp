@@ -106,7 +106,7 @@ int main(int argc, char *argv[])
   std::cout << std::endl << "Number of residues of each type : " << std::endl;
   std::map<std::string, std::size_t> res_names;
 
-  for(Polypeptide_chain_representation::Residues_const_iterator it = P.residues_begin(); it != P.residues_end(); it++)
+  for(Polypeptide_chain_representation::Residues_iterator it = P.residues_begin(); it != P.residues_end(); it++)
     {
       std::string res_name = it->residue_name();
       std::map<std::string, std::size_t>::iterator find = res_names.find(res_name);
@@ -200,7 +200,7 @@ int main(int argc, char *argv[])
   //! [int-coords]
 
   //! [dihedral-per-residue]
-  Polypeptide_chain_representation::Residues_const_iterator r_it = P.residues_begin();
+  Polypeptide_chain_representation::Residues_iterator r_it = P.residues_begin();
   r_it++;
 
   std::cout << "Residue " << r_it->residue_sequence_number() << " has Phi angle: " << P.get_phi_angle(*r_it)

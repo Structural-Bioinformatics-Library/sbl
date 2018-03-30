@@ -546,7 +546,7 @@ namespace SBL
       //6. rotates X to Y, and translates it back from the centroid of Y
       return this->make_transformation(X, x.size(), x.front().dimension(), out);
     }
-        
+
     template <class FT>
     template <class InputIterator, class OutputIterator>
     OutputIterator 

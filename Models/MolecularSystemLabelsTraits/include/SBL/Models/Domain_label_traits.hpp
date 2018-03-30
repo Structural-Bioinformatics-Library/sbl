@@ -191,6 +191,11 @@ namespace SBL
 
       private:
 
+	inline bool starts_with(const std::string& s1, const std::string& s2)
+	{
+	  return s2.size() <= s1.size() && s1.compare(0, s2.size(), s2) == 0;
+	}
+
 	//get the next line that is not a comment
 	inline bool get_line(std::ifstream& in, std::string& line)
 	{
@@ -273,7 +278,7 @@ namespace SBL
 	    {
 	      if(!this->get_line(in, line))
 		continue;
-	      if(line.compare("end") == 0)
+	      if(starts_with(line, "end"))
 		continue;
 
 	      std::istringstream iss_line(line);
@@ -283,7 +288,7 @@ namespace SBL
 	      this->load_domain_labels(iss_line, residue_ids);
 	      template_to_domains.insert(std::make_pair(template_name, std::make_pair(domain_name, residue_ids)));
 	    }
-	  while(!in.eof() && line.compare("end") != 0);
+	  while(!in.eof() && !starts_with(line, "end"));
 
 	}
 
@@ -295,7 +300,7 @@ namespace SBL
 	    {
 	      if(!this->get_line(in, line))
 		continue;
-	      if(line.compare("end") == 0)
+	      if(starts_with(line, "end"))
 		continue;
 	    
 	      std::istringstream iss_line(line);
@@ -318,7 +323,7 @@ namespace SBL
 	      for(unsigned i = 0; i < chains.size(); i++)
 		chain_to_template.insert(std::make_pair(chains.substr(i,1), template_name));
 	    }
-	  while(!in.eof() && line.compare("end") != 0);
+	  while(!in.eof() && !starts_with(line, "end"));
     
 	}
 
@@ -345,14 +350,14 @@ namespace SBL
 	    {
 	      if(!this->get_line(in, line))
 		continue;
-	      if(line.compare("end") == 0)
+	      if(starts_with(line, "end"))
 		continue;
 	      std::istringstream iss_line(line);
 	      std::string parent_label;
 	      iss_line >> parent_label;
 	      this->load_hierarchy_of_chains(iss_line, parent_label, parent_to_child_labels);
 	    }
-	  while(!in.eof() && line.compare("end") != 0);
+	  while(!in.eof() && !starts_with(line, "end"));
     
 	}
 

@@ -263,15 +263,12 @@ namespace SBL
 
       inline unsigned compute_weight(const Structure& first_motif, const Structure& second_motif) const;
 
-
       //! @}
 
     };// end class T_Motif_distance_computer
 
     //Implementaion
 
-
-    
     template <class Structure, class MolecularDistance>
     double
     T_Motif_distance_computer<Structure, MolecularDistance>::
@@ -313,7 +310,6 @@ namespace SBL
               //initialize the seed 
               this->m_seeds.push_back(Seed_type());
 
-
               //get the associated motifs
               Structure* s1;
               Structure* s2;
@@ -332,10 +328,8 @@ namespace SBL
                 }
             }
         }
-
     }
-
-
+    
     template <class Structure, class MolecularDistance>
     void
     T_Motif_distance_computer<Structure, MolecularDistance>::
@@ -344,15 +338,15 @@ namespace SBL
       //add a vertex for each part of the motif (one for each structure)
       Motif_graph_vertex u = boost::add_vertex(this->m_motif_graph);
       Motif_graph_vertex v = boost::add_vertex(this->m_motif_graph);
-      
+
       //assign the correct parts to each vertex (1 -> first structure, 2 -> second structure)
-      this->m_motif_graph[u].part = 1; 
+      this->m_motif_graph[u].part = 1;
       this->m_motif_graph[v].part = 2;
-      
+
       //add the motifs
       this->m_motif_graph[u].structural_motif = motif_one;
       this->m_motif_graph[v].structural_motif = motif_two;
-      
+
       //compute the motif edge weights (with other vertices in the same parts)
       for(typename Motif_graph_part::iterator it = this->m_part_one.begin();
           it != this->m_part_one.end(); it++)
@@ -373,11 +367,11 @@ namespace SBL
 
       //add the edge between the two parts of the same motif
       boost::add_edge(u, v, motif_one->size(), this->m_motif_graph);
-      
+
       //add the vertices to their respective graph parts
       this->m_part_one.push_back(u);
       this->m_part_two.push_back(v);
-      
+
       //add the pairing (for easy access later on)
       this->m_pairings[u] = v;
     }
@@ -398,7 +392,6 @@ namespace SBL
       return intersection;
     }
 
-    
     template <class Structure, class MolecularDistance>
     double
     T_Motif_distance_computer<Structure, MolecularDistance>::

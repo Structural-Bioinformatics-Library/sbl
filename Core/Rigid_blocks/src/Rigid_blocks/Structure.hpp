@@ -269,11 +269,19 @@ public:
 };//end class T_Structure
 
 
-template <class Structure>
+template <class PolypeptideChain>
 class T_Structure_builder
 {
+
+private:
+
+  PolypeptideChain* m_chain;
+
 public:
-  template <class InputIterator>
+
+  T_Structure_builder(PolypeptideChain& chain) : m_chain(&chain) {};
+
+  template <class InputIterator, class Structure>
   void operator()(InputIterator begin, InputIterator end, Structure& structure)
   {
     structure.initialize(begin, end);

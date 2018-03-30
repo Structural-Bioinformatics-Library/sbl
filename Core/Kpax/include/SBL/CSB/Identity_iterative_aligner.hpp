@@ -100,13 +100,19 @@ namespace SBL
       Point_cloud m_point_cloud_2;
 
       //! The seeder
-      Seeder* m_seeder;
+      Seeder m_seeder;
 
       //! Alignment score
-      double m_alignment_score;
+      Score_type m_alignment_score;
 
       //! The score outputed by the seeder
-      double m_seeder_score;
+      Score_type m_seeder_score;
+
+      //! The number of iterations before reaching a fixed point per seed
+      std::vector<unsigned> m_seed_iterations;
+
+      //! The alignment strings so far
+      std::vector<std::string> m_alignment_strings; 
 
       //! The distance threshold for considering an alignment pair
       static double s_distance_threshold;
@@ -127,7 +133,7 @@ namespace SBL
 
       // inline void set_seeder(Seeder seeder) {this->m_seeder = &seeder; }; 
 
-      inline Seeder*& get_seeder() {return this->m_seeder; }; 
+      inline Seeder& get_seeder() {return this->m_seeder; }; 
 
       inline double get_seeder_score(void)const {return this->m_seeder_score; };
 
@@ -146,11 +152,15 @@ namespace SBL
 
       inline void initialize_in_built_structures_2(const Structure_type& structure);
 
+      inline unsigned detect_fixed_point(const Alignment_type& alignment);
+
+      inline std::string compute_alignment_string(const Alignment_type& alignment)const;
+
     };//end class T_Identity_iterative_aligner
 
     template <class StructureType, class Seeder, class ScoreComputer>
     unsigned
-    T_Identity_iterative_aligner<StructureType, Seeder, ScoreComputer>::s_num_iterations = 1;
+    T_Identity_iterative_aligner<StructureType, Seeder, ScoreComputer>::s_num_iterations = 10000;
 
     template <class StructureType, class Seeder, class ScoreComputer>
     double
@@ -167,15 +177,15 @@ namespace SBL
       this->initialize_in_built_structures_2(struct_2);
 
       //COMPUTE THE SEEDS AND SEEDER SCORE
-      if(this->m_seeder == NULL)
-        this->m_seeder = new Seeder();
+      // if(this->m_seeder == NULL)
+      //   this->m_seeder = new Seeder();
 
-      this->m_seeder_score = (*this->m_seeder)(struct_1, struct_2);
+      this->m_seeder_score = (this->m_seeder)(struct_1, struct_2);
 
-      std::cout << "Performing iterative alignment with " << this->m_seeder->get_num_seeds() << " seeds..." << std::endl;
+      std::cout << "Performing iterative alignment with " << this->m_seeder.get_num_seeds() << " seeds..." << std::endl;
 
-      for(typename Seeder::Seed_iterator it = this->m_seeder->seeds_begin();
-          it != this->m_seeder->seeds_end();
+      for(typename Seeder::Seed_iterator it = this->m_seeder.seeds_begin();
+          it != this->m_seeder.seeds_end();
           it++)
         this->work(struct_1, struct_2, *it);
 
@@ -198,7 +208,7 @@ namespace SBL
       //Score_computer::add_options(options);
       options.add_options()
         ("pair-dist-threshold", boost::program_options::value<double>(&s_distance_threshold)->default_value(2), "Distance threshold for adding a pair in the alignment")
-        ("num-iter", boost::program_options::value<unsigned>(&s_num_iterations)->default_value(1), "Number of bootstrap iterations");
+        ("num-iter", boost::program_options::value<unsigned>(&s_num_iterations)->default_value(10000), "Number of bootstrap iterations");
     };
 
 
@@ -243,7 +253,6 @@ namespace SBL
           it != seed.end();
           it++)
         {
-          //weights.push_back(it->first);
           cloud_1.push_back(this->m_point_cloud_1[(it->second).first]);
           cloud_2.push_back(this->m_point_cloud_2[(it->second).second]);
         }
@@ -251,23 +260,6 @@ namespace SBL
       //perform the first round of structural fitting (with K score as weights)
       //registration.set_weights(weights);
       registration(cloud_1, cloud_2, std::back_inserter(registered_points));
-
-      // for(std::size_t i = 0; i < cloud_2.size(); i++)
-      //   cloud_2[i] = Point_3(registered_points[3 * i], registered_points[3 * i + 1], registered_points[3 * i + 2]);
-
-      //after first registration put weights to 0 if calphas are further apart than 7 angstroms
-      // for(std::size_t i = 0; i < cloud_1.size(); i++)
-      //   {
-      //     if(CGAL::sqrt(CGAL::squared_distance(cloud_1[i], cloud_2[i])) >= 7)
-      //       weights[i] = 0;
-      //     else
-      //       weights[i] = 1;
-      //   }
-
-      //recalculate a registration
-      // registration.set_weights(weights);
-      // registered_points.clear();
-      // registration(cloud_1, cloud_2, std::back_inserter(registered_points));
 
       //transform the second point cloud w.r.t that transformation
       registered_points.clear();
@@ -280,7 +272,6 @@ namespace SBL
       for(std::size_t i = 0; i < this->m_point_cloud_2.size(); i++)
         this->m_point_cloud_2[i] = Point_3(registered_points[3 * i], registered_points[3 * i + 1], registered_points[3 * i + 2]);
 
-      //std::cout << CGAL::squared_distance(CGAL::centroid(cloud_1.begin(), cloud_1.end()), )
     };
 
 
@@ -342,25 +333,81 @@ namespace SBL
     };
 
     template <class StructureType, class Seeder, class ScoreComputer>
+    std::string
+    T_Identity_iterative_aligner<StructureType, Seeder, ScoreComputer>::
+    compute_alignment_string(const Alignment_type& alignment)const
+    {
+      std::stringstream ss;
+      //Since this is identity, the first part of the alignment is enough to characterize it
+      for(typename Alignment_type::const_iterator it = alignment.begin();
+          it != alignment.end();
+          it++)
+        ss << it->first;
+      return ss.str();
+    };
+
+    template <class StructureType, class Seeder, class ScoreComputer>
+    unsigned
+    T_Identity_iterative_aligner<StructureType, Seeder, ScoreComputer>::
+    detect_fixed_point(const Alignment_type& alignment)
+    {
+      //We detect any cycle in the alignments, to do so we use the alignment string
+      std::string alignment_string = this->compute_alignment_string(alignment);
+
+      //search for an identical alignment string in the previous alignments
+      typename std::vector<std::string>::iterator it = std::find(this->m_alignment_strings.begin(), this->m_alignment_strings.end(), alignment_string);
+
+      //record the cycle length
+      unsigned cycle_length = std::distance(it, this->m_alignment_strings.end());
+
+      // if the cycle length is 0, record the current alignment
+      if(!cycle_length)
+        this->m_alignment_strings.push_back(alignment_string);
+      return cycle_length;
+    };
+
+    template <class StructureType, class Seeder, class ScoreComputer>
     void
     T_Identity_iterative_aligner<StructureType, Seeder, ScoreComputer>::
     work(const Structure_type& struct_1, const Structure_type& struct_2, const Seed_type& seed)
     {
-      
+
       //Then compute initial 3D superposition (see paper for details)
       this->perform_initial_3D_superposition(seed);
 
-      //Then do further rounds of DP with G score (see paper for details)
+      //As a fail safe, we break after a fixed number of iterations, user defined (10000 by default)
       for(unsigned i = 0; i < this->s_num_iterations; i++)
         {
           Alignment_type alignment;
 
+          //get the alignment
           double score = this->perform_alignment_step(struct_1, struct_2, alignment);
 
-          if(alignment.empty()) break;
-          std::cout << score << std::endl;
+          if(alignment.empty())
+            {
+              this->m_alignment_strings.clear();
+              break;
+            }
+
+          //record the alignment if it is the current best
           if(score > this->m_alignment_score)
-            this->m_alignment = alignment;
+            {
+              this->m_alignment_score = score;
+              this->m_alignment = alignment;
+            }
+
+          unsigned cycle_length = this->detect_fixed_point(alignment);
+          if(cycle_length)
+            {
+              //output info
+              std::cout << "Converged to a " << cycle_length << "-cycle after " << (i+1) << " iterations... " << std::endl;
+              //record number of iterations to convergence
+              this->m_seed_iterations.push_back(i+1);
+              //clear the recorded alignments
+              this->m_alignment_strings.clear();
+              break;
+            }
+
           this->perform_3D_superposition(alignment);
         }
     };

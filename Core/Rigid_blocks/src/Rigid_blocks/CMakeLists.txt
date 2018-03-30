@@ -20,6 +20,7 @@ if (SBL_FOUND)
 
   include(${SBL_USE_FILE}) 
   create_sbl_application(sbl-structural-motifs-rigid)
+  create_sbl_application(sbl-structural-motifs-rigid-kpax)
   create_sbl_application(sbl-structural-motifs-random)
   create_sbl_application(sbl-structural-motifs-conformations)
 

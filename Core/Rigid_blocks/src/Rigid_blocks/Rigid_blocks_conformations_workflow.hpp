@@ -190,6 +190,11 @@ public:
 
   typedef typename Traits::Alignment_residue                                                     Alignment_residue;
 
+  typedef typename Traits::Alignment_engine                                                      Alignment_engine;
+
+  //! A builder for the structures used in the alignment
+  typedef typename Traits::Structure_builder                                                     Structure_builder;
+
   //--------------------- Modules -----------------------------//
 
 
@@ -211,7 +216,7 @@ public:
                                              Set_seeds_for_iterative_alignment>                  Iterative_alignment_module_collection;
 
   //! Structural alignment
-  typedef SBL::Modules::T_Identity_alignment_module<Traits>                                      Pairwise_structural_alignment_module;
+  typedef SBL::Modules::T_Identity_alignment_module<Traits, Alignment_engine>                    Pairwise_structural_alignment_module;
 
   //! D family matching
   typedef SBL::Modules::T_D_Family_matching_for_conformations_module<Traits>                     D_Family_matching_module;
@@ -414,7 +419,7 @@ private :
 
   //! Loads the two proteins in the m_particles attribute.
   template <class InputIterator>
-  inline void load_particles(Structure& pc, InputIterator begin, InputIterator end);
+  inline void load_particles(Structure& pc, Structure_builder builder, InputIterator begin, InputIterator end);
 
   //! Initialize the workflow
   inline void initialize(void);
@@ -727,7 +732,7 @@ report_persistent_motifs()
     double ref_lRMSD = ref_alignment.get_alignment_lRMSD();
     double ref_sim = ref_alignment.get_similarity_percentage();
     double ref_id = ref_alignment.get_identity_percentage();
-    double motif_distance = distance.get_motif_distance();
+    double motif_distance = distance.get_combined_motif_lRMSD();
 
     ar & boost::serialization::make_nvp("reference_lrmsd", ref_lRMSD);
     ar & boost::serialization::make_nvp("reference_similarity", ref_sim);
@@ -915,6 +920,7 @@ prepare_motifs_for_distance_computation(PSAM_module_collection* psam_modules,
 {
 
   for(unsigned i = 0; i < psam_modules->get_number_of_modules(); i++)
+
     {
       if(psam_modules->get_module(i)->is_structural_motif()) // If these conditions are met, we consider this motif interesting
         {
@@ -928,20 +934,39 @@ prepare_motifs_for_distance_computation(PSAM_module_collection* psam_modules,
 }
 
 template <class Traits>
-void 
+void
 T_Rigid_blocks_conformations_workflow<Traits>::
 seed_iterative_alignments(Motif_distance_computer_module* md_module,
                           Iterative_alignment_module_collection* ia_modules)
 {
+  typedef std::pair<int, int> Aligned_pair;
+  typedef std::vector<Aligned_pair> Motif;
+
   std::vector<Individual_IA_input> inputs;
-  md_module->compute_seeds(s_chain_one, s_chain_two);
+
   for(std::size_t i = 0; i < md_module->get_num_components(); i++)
     {
       inputs.push_back(Individual_IA_input());
-      md_module->get_all_component_seeds(i, std::back_inserter(inputs.back().seeds));
+
+      std::vector<Motif> motifs;
+      md_module->get_component_motifs(i, std::back_inserter(motifs));
+      for(typename std::vector<Motif>::iterator it = motifs.begin();
+          it != motifs.end();
+          it++)
+        {
+          Seed_type seed;
+          for(typename Motif::iterator jt = it->begin();
+              jt != it->end();
+              jt++)
+            seed.push_back(std::make_pair(1.0, *jt));
+
+          inputs.back().seeds.push_back(seed);
+        }
+
       inputs.back().struct_1 = &s_chain_one;
       inputs.back().struct_2 = &s_chain_two;
     }
+
   if(!inputs.empty())
     ia_modules->set_individual_inputs(inputs.begin(), inputs.end());
 };
@@ -985,10 +1010,10 @@ template <class Traits>
 template <class InputIterator>
 void
 T_Rigid_blocks_conformations_workflow<Traits>::
-load_particles(Structure& pc, InputIterator begin, InputIterator end)
+load_particles(Structure& pc, Structure_builder builder, InputIterator begin, InputIterator end)
 {
   if(!s_disul_filter)
-    pc.initialize(begin, end);
+    builder(begin, end, pc);
   else
     {
       Disulfide_bonds_finder dbf;
@@ -996,10 +1021,10 @@ load_particles(Structure& pc, InputIterator begin, InputIterator end)
       typename Disulfide_bonds_finder::Disulfide_bonds::const_iterator it;
       dbf.add_residues(begin, end);
       dbf.find_disulfide_bonds();
-      
+
       No_disulfide_bonds_iterator ndb_it_begin(predicate, begin, end);
       No_disulfide_bonds_iterator ndb_it_end(predicate, end, end);
-      pc.initialize(ndb_it_begin, ndb_it_end);
+      builder(ndb_it_begin, ndb_it_end, pc);
     }
 }
 
@@ -1041,29 +1066,33 @@ initialize(void)
 
   //The module in question
   Pairwise_structural_alignment_module& alignment = (Pairwise_structural_alignment_module&) this->m_workflow.get_module(m_alignment);
+  Motif_distance_computer_module& md_module = (Motif_distance_computer_module&) this->m_workflow.get_module(m_distance_computer);
+
 
   //Load the particles
-  load_particles(s_chain_one, 
-		 this->s_file_loader->get_geometric_model(0).residues_begin(),
-		 this->s_file_loader->get_geometric_model(0).residues_end());
-  load_particles(s_chain_two, 
-		 this->s_file_loader->get_geometric_model(1).residues_begin(),
-		 this->s_file_loader->get_geometric_model(1).residues_end());
+  Structure_builder builder_one(Self::s_file_loader->get_protein(0).chains_begin()->second);
+  Structure_builder builder_two(Self::s_file_loader->get_protein(1).chains_begin()->second);
+  load_particles(Self::s_chain_one, builder_one,
+                 Self::s_file_loader->get_protein(0).chains_begin()->second.residues_begin(),
+                 Self::s_file_loader->get_protein(0).chains_begin()->second.residues_end());
+  load_particles(Self::s_chain_two, builder_two,
+                 Self::s_file_loader->get_protein(1).chains_begin()->second.residues_begin(),
+                 Self::s_file_loader->get_protein(1).chains_begin()->second.residues_end());
 
   //Store useful information for the rest of the modules
-  this->m_shelf.file_name_one = this->s_file_loader->get_input_file_name(0);
-  this->m_shelf.file_name_two = this->s_file_loader->get_input_file_name(1);
-  this->m_shelf.chain_one = this->s_file_loader->get_loaded_chains(0);
-  this->m_shelf.chain_two = this->s_file_loader->get_loaded_chains(1);
+  this->m_shelf.file_name_one = Self::s_file_loader->get_input_file_name(0);
+  this->m_shelf.file_name_two = Self::s_file_loader->get_input_file_name(1);
+  this->m_shelf.chain_one = Self::s_file_loader->get_protein(0).chains_begin()->first;
+  this->m_shelf.chain_two = Self::s_file_loader->get_protein(1).chains_begin()->first;
 
   //Store reference to the shelf (static)
   alignment.get_shelf() = &m_shelf;
 
 
   //Annotate the particles
-  boost::filesystem::path p1(s_file_loader->get_input_file_name(0));
+  boost::filesystem::path p1(Self::s_file_loader->get_input_file_name(0));
   p1.replace_extension("dom");
-  boost::filesystem::path p2(s_file_loader->get_input_file_name(1));
+  boost::filesystem::path p2(Self::s_file_loader->get_input_file_name(1));
   p2.replace_extension("dom");
   if(boost::filesystem::exists(p1.string()))
     s_annotations_loader->get_second_annotator().add_path(p1.string());
@@ -1075,13 +1104,15 @@ initialize(void)
     s_annotations_loader->load(this->m_workflow.verbose(), this->m_workflow.log());
 
   s_annotations_loader->get_second_annotator().set_current_molecule(0);
-  this->annotate_particles(this->s_chain_one.begin(), this->s_chain_one.end());
+  this->annotate_particles(Self::s_chain_one.begin(), Self::s_chain_one.end());
   s_annotations_loader->get_second_annotator().set_current_molecule(1);
-  this->annotate_particles(this->s_chain_two.begin(), this->s_chain_two.end());
+  this->annotate_particles(Self::s_chain_two.begin(), Self::s_chain_two.end());
 
   //Initialize the module
-  alignment.get_first_structure() = &s_chain_one;
-  alignment.get_second_structure() = &s_chain_two;
+  alignment.get_first_structure() = &Self::s_chain_one;
+  alignment.get_second_structure() = &Self::s_chain_two;
+  md_module.get_first_structure() = &Self::s_chain_one;
+  md_module.get_second_structure() = &Self::s_chain_two;
 }
 
 template <class Traits>

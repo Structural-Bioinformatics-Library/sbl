@@ -88,8 +88,7 @@ namespace SBL
   {
 
     //List of classes
-    template <class DDMTriplet> class T_DDM_Comparator;
-    template <class ModuleTraits> class T_Identity_alignment_module;
+    template <class ModuleTraits, class AlignmentEngine> class T_Identity_alignment_module;
 
     /**
        \addModule{Identity_alignment_module, T_Identity_alignment_module,
@@ -109,74 +108,45 @@ namespace SBL
        }
     */
 
-
-    template <class DDMTriplet>
-    class T_DDM_Comparator{
-  
-      typedef T_DDM_Comparator<DDMTriplet>        Self;
-
-    public:
-
-      bool operator() (const DDMTriplet& lhs, const DDMTriplet& rhs){
-        bool res = (lhs.first < rhs.first);
-        return res;
-      }
-  
-    };
-
-
-    template <class ModuleTraits>
-    class T_Identity_alignment_module : public SBL::Modules::T_Alignment_structures_module<ModuleTraits, SBL::CSB::T_Alignment_engine_structures_identity<typename ModuleTraits::Structure> >
+    template <class ModuleTraits, class AlignmentEngine>
+    class T_Identity_alignment_module : public SBL::Modules::T_Alignment_structures_module<ModuleTraits, AlignmentEngine>
     {
 
     public:
 
       //-------------------------------------- Base requirements ---------------------------------//
 
-      typedef ModuleTraits                                                                 Module_traits;
+      typedef typename ModuleTraits::Structure                                            Structure;
 
-      typedef typename Module_traits::Structure                                            Structure;
-
-      typedef  SBL::CSB::T_Alignment_engine_structures_identity<Structure>                 Alignment_engine;
+      typedef  AlignmentEngine                                                            Alignment_engine;
   
-      typedef SBL::Modules::T_Alignment_structures_module<Module_traits, Alignment_engine> Base;
+      typedef SBL::Modules::T_Alignment_structures_module<ModuleTraits, Alignment_engine> Base;
 
-      typedef T_Identity_alignment_module<Module_traits>                                   Self;
+      typedef T_Identity_alignment_module<ModuleTraits, Alignment_engine>                 Self;
 
-      typedef typename Alignment_engine::Distance_difference_matrix                        DDM;
+      typedef typename Alignment_engine::Distance_difference_matrix                       DDM;
 
-      typedef typename Alignment_engine::Aligned_pair                                      Aligned_pair;
+      typedef typename Alignment_engine::Aligned_pair                                     Aligned_pair;
 
-      typedef typename Alignment_engine::Alignment_type                                    Alignment_type;
+      typedef typename Alignment_engine::Alignment_type                                   Alignment_type;
 
-      typedef typename Base::Sequence_length_type                                          Sequence_length_type;
+      typedef typename Base::Sequence_length_type                                         Sequence_length_type;
 
-      typedef typename Module_traits::Residue_set                                          Residue_set;
+      typedef typename ModuleTraits::Residue_set                                          Residue_set;
 
-      typedef typename Module_traits::Alignment_residue                                    Alignment_residue;
+      typedef typename ModuleTraits::Alignment_residue                                    Alignment_residue;
 
-      typedef typename Module_traits::Atom                                                 Atom;
+      typedef typename ModuleTraits::Atom                                                 Atom;
 
-      typedef typename Module_traits::Molecular_system                                     Molecular_system;
+      typedef typename ModuleTraits::Molecular_system                                     Molecular_system;
 
-      typedef typename Module_traits::Shelf                                                Shelf;
+      typedef typename ModuleTraits::Shelf                                                Shelf;
+
+      typedef typename ModuleTraits::Calpha_rank_computer                                 Calpha_rank_computer;
+
+
 
       //----------------------------------------- New requirements -------------------------------//
-
-  
-      //! \brief A triplet containing the pairing of two particles and its associated score.
-      //! \details Each particle of the pairing is referenced by its residue sequence number.
-      //! Here both particles belong to the same chain. 
-      //! The score is the distance difference associated with these two particles and their
-      //! partners in the second protein.
-      typedef std::pair<double, Aligned_pair>                                              DDM_triplet;
-
-      //! \brief A comparator to compare DDM triplets, used for sorting the DDM triplets.
-      typedef T_DDM_Comparator<DDM_triplet>                                                DDM_comparator;
-
-      //! \brief An ordering of the particles with respect to their score (distance difference).
-      //! \details Note that some particles may have the same score.
-      typedef std::vector<DDM_triplet>                                                     DDM_triplet_container;
 
       //! \brief The run type for the module.
       //! \details CALPHA type dictates that the module should run the initial alignment and compute calpha ranks.
@@ -184,36 +154,21 @@ namespace SBL
       //! collection).
       enum run_type {CALPHA, LRMSD, RANDOM};
 
-      //! \brief A specialized accessor for information on the structure (such as resids or indices)
-      // typedef typename Module_traits::Specialized_structure_accessor                            Structure_accessor;
-
-  
-      //! \brief The type for a point in 3 dimensions.
-      typedef typename ModuleTraits::Point_3                             Point_3;
-  
     private:
+
+      //XRT: THIS IS OBSOLETE
+      //! The Calpha rank computer
+      // Calpha_rank_computer                                               m_calpha_rank_computer;
   
       //! Set this module to run as an initial alignment, or as part of a collection
       run_type                                                           m_run_type;
 
-      //! To keep track of the number of motifs identified
-      static int                                                         s_number_of_motifs;
-
-      //! Viewer type (pymol, vmd or none)
-      static std::string                                                 s_viewer;
-
       //! The index of the identified motif (only for collection run type)
       int                                                                m_motif_index;
-  
-      //! Redundancy index 
-      unsigned                                                           m_N_r;
 
       //! The persistence values for the compared blocks
       std::pair<double, double>                                         m_persistence_one;
       std::pair<double, double>                                         m_persistence_two;
-
-      //! lRMSD of the reference alignment.
-      static double                                                     s_ref_lRMSD;
 
       double                                                            m_lRMSD;
 
@@ -227,24 +182,7 @@ namespace SBL
 
       unsigned                                                          m_alignment_size;
 
-      //! The score ordering of a particle collection
-      DDM_triplet_container                                             m_score_ordering;
-
-      //! The so called score plot
-      std::vector<double>                                               m_score_plot; 
-
-      //! The so called resid difference plots
-      std::vector<double>                                               m_resid_difference_plot_one;
-      std::vector<double>                                               m_resid_difference_plot_two;
-
-      //! The so called C alpha distance plots
-      std::vector<double>                                               m_C_alpha_distance_plot_one;
-      std::vector<double>                                               m_C_alpha_distance_plot_two;
-
-      //! A map of each residue towards a given secondary structure (if it belongs to such a structure).
-      std::vector<double>                                               m_sse_plot;
-
-
+  
       //! The number of connected components in the current motif for each chain
       unsigned                                                          m_num_cc_one;
       unsigned                                                          m_num_cc_two;
@@ -254,11 +192,20 @@ namespace SBL
       Structure*                                                        m_aligned_residues_1;
       Structure*                                                        m_aligned_residues_2;
 
+      //! To keep track of the number of motifs identified
+      static int                                                         s_number_of_motifs;
+
+      //! Viewer type (pymol, vmd or none)
+      static std::string                                                 s_viewer;
+
       //! The maximum accepted lRMSD threhsold
       static double                                                     s_lRMSD_threshold;
 
       //! The minimum size of a motif
       static unsigned                                                   s_size_threshold;
+
+      //! lRMSD of the reference alignment.
+      static double                                                     s_ref_lRMSD;
 
       static Shelf*                                                     s_shelf;
  
@@ -401,47 +348,13 @@ namespace SBL
     private:
 
       //! First run type: computes the calpha ranks fo each residue
-      inline void run_for_calpha_ranks();
+      inline void run_for_calpha_ranks(unsigned verbose, std::ostream& out);
 
       //! Second run type: computes the lRMSD and examines the lRMSD / ref_lRMSD ratio
       // to determine if the found motif is considered interesting
       inline void run_for_lrmsd();
-  
-      //! For each atom, computes its Calpha rank.
-      inline void compute_Calpha_atom_ranks();
 
-      //! Sub-routine of the previous function
-      inline void process_residue_pair(int i, int j, double score, unsigned calpha_rank,
-                                       const std::map<unsigned, unsigned>& res_id_map_one,
-                                       const std::map<unsigned, unsigned>& res_id_map_two,
-                                       const std::set<int>& processed_atoms,
-                                       bool& increment_calpha);
-
-  
-      //! XRT: WHICH PLOTS SHOULD WE KEEP?!?
-      //! Builds a score ordering of the atoms based on the Distance Difference Matrix
-      inline void build_score_ordering();
-
-      //! Builds all the plots
-      inline void build_plots();
-
-      //! Builds the so called score plot
-      inline void build_score_plot();
-
-      //! Builds the resid difference plot
-      inline void build_resid_difference_plot();
-
-      //! Builds the C alpha distance plot
-      inline void build_Calpha_distance_plot();
- 
       static inline bool compare_with_resid(Alignment_residue r_one, Alignment_residue r_two);
-
-      //XRT: AWAITING REDESIGN
-      //! Builds a plot mapping each atom to a given SSE if it belongs to such a structure.
-      // void build_sse_info_plot();
-
-      //XRT: REDESIGN USING THE STRUCTURE ACCESSOR
-      // std::pair<bool, SSE_type> check_sse_correspondance(int i, int j, const Structure* structure);
 
       //XRT: THIS IS IN STANDBY
       //! Computes the number of connected components in a given chain
@@ -454,14 +367,8 @@ namespace SBL
 
       inline void update_aligned_structure_2();
 
-  
-      //! Creates a CGAL Point_3 from a particle
-      inline Point_3 make_point_3_from_particle(const Alignment_residue& r);
-
-  
       inline void recover_full_chain(const Structure* particles, std::vector<Atom>& full_chain);
-  
-  
+
     };//end class T_Identity_alignment_module
 
     //Implementation
@@ -470,29 +377,29 @@ namespace SBL
 
     //-------------------------------- Static initializations ----------------------------------//
 
-    template <class ModuleTraits>
-    string T_Identity_alignment_module<ModuleTraits>::s_viewer = "pymol";
+    template <class ModuleTraits, class AlignmentEngine>
+    string T_Identity_alignment_module<ModuleTraits, AlignmentEngine>::s_viewer = "pymol";
 
-    template <class ModuleTraits>
-    int T_Identity_alignment_module<ModuleTraits>::s_number_of_motifs = 0;
+    template <class ModuleTraits, class AlignmentEngine>
+    int T_Identity_alignment_module<ModuleTraits, AlignmentEngine>::s_number_of_motifs = 0;
 
-    template <class ModuleTraits>
-    unsigned T_Identity_alignment_module<ModuleTraits>::s_size_threshold = 10;
+    template <class ModuleTraits, class AlignmentEngine>
+    unsigned T_Identity_alignment_module<ModuleTraits, AlignmentEngine>::s_size_threshold = 10;
 
-    template <class ModuleTraits>
-    double T_Identity_alignment_module<ModuleTraits>::s_lRMSD_threshold = 0.8;
+    template <class ModuleTraits, class AlignmentEngine>
+    double T_Identity_alignment_module<ModuleTraits, AlignmentEngine>::s_lRMSD_threshold = 0.8;
 
-    template <class ModuleTraits>
-    double T_Identity_alignment_module<ModuleTraits>::s_ref_lRMSD = -1;
+    template <class ModuleTraits, class AlignmentEngine>
+    double T_Identity_alignment_module<ModuleTraits, AlignmentEngine>::s_ref_lRMSD = -1;
 
-    template <class ModuleTraits>
-    typename T_Identity_alignment_module<ModuleTraits>::
-    Shelf* T_Identity_alignment_module<ModuleTraits>::s_shelf = NULL;
+    template <class ModuleTraits, class AlignmentEngine>
+    typename T_Identity_alignment_module<ModuleTraits, AlignmentEngine>::
+    Shelf* T_Identity_alignment_module<ModuleTraits, AlignmentEngine>::s_shelf = NULL;
 
     //! \cond INTERNAL_PUBLIC_METHODS
 
-    template <class ModuleTraits>
-    T_Identity_alignment_module<ModuleTraits>::
+    template <class ModuleTraits, class AlignmentEngine>
+    T_Identity_alignment_module<ModuleTraits, AlignmentEngine>::
     T_Identity_alignment_module(void)
       : Base()
     {
@@ -501,8 +408,8 @@ namespace SBL
       m_run_type = CALPHA;
     }
 
-    template <class ModuleTraits>
-    T_Identity_alignment_module<ModuleTraits>::
+    template <class ModuleTraits, class AlignmentEngine>
+    T_Identity_alignment_module<ModuleTraits, AlignmentEngine>::
     T_Identity_alignment_module(const Self& other)
       : Base(other)
     {
@@ -511,25 +418,25 @@ namespace SBL
       m_run_type = CALPHA;
     }
 
-    template <class ModuleTraits>
+    template <class ModuleTraits, class AlignmentEngine>
     const boost::program_options::options_description*
-    T_Identity_alignment_module<ModuleTraits>::
+    T_Identity_alignment_module<ModuleTraits, AlignmentEngine>::
     get_options(void)const
     {
       return Base::get_options();
     };
 
-    template <class ModuleTraits>
+    template <class ModuleTraits, class AlignmentEngine>
     boost::program_options::options_description*&
-    T_Identity_alignment_module<ModuleTraits>::
+    T_Identity_alignment_module<ModuleTraits, AlignmentEngine>::
     get_options(void)
     {
       return Base::get_options();
     };
     
-    template <class ModuleTraits>
+    template <class ModuleTraits, class AlignmentEngine>
     boost::program_options::options_description
-    T_Identity_alignment_module<ModuleTraits>::
+    T_Identity_alignment_module<ModuleTraits, AlignmentEngine>::
     add_options(void)const
     {
       boost::program_options::options_description options = Base::add_options();
@@ -545,22 +452,22 @@ namespace SBL
       return options;
     };
     
-    template <class ModuleTraits>
+    template <class ModuleTraits, class AlignmentEngine>
     bool
-    T_Identity_alignment_module<ModuleTraits>::
+    T_Identity_alignment_module<ModuleTraits, AlignmentEngine>::
     check_options(std::string& message)const
     {
       return Base::check_options(message);
     };
 
 
-    template <class ModuleTraits>
+    template <class ModuleTraits, class AlignmentEngine>
     void
-    T_Identity_alignment_module<ModuleTraits>::
+    T_Identity_alignment_module<ModuleTraits, AlignmentEngine>::
     run(unsigned verbose, std::ostream& out)
     {
       if (m_run_type == CALPHA)
-        run_for_calpha_ranks();
+        run_for_calpha_ranks(verbose, out);
       else
         run_for_lrmsd();
 
@@ -568,28 +475,21 @@ namespace SBL
    
     }
 
-    template <class ModuleTraits>
+    template <class ModuleTraits, class AlignmentEngine>
     void
-    T_Identity_alignment_module<ModuleTraits>::
-    run_for_calpha_ranks()
+    T_Identity_alignment_module<ModuleTraits, AlignmentEngine>::
+    run_for_calpha_ranks(unsigned verbose, std::ostream& out)
     {
 
       // Make sure the residues are in the correct order
       std::sort(this->get_first_structure()->begin(), this->get_first_structure()->end(), compare_with_resid);
       std::sort(this->get_second_structure()->begin(), this->get_second_structure()->end(), compare_with_resid);
-  
-      if(this->get_alignment_engine() != NULL)
-        delete this->get_alignment_engine();
-      this->get_alignment_engine() = new Alignment_engine(*this->get_first_structure(), *this->get_second_structure(), this->get_aligner_algorithm());
 
+      //Run the alignment
+      Base::run(verbose, out);
 
-      this->get_alignment_engine()->set_blosum_62();
-      //Align the structures
-      this->get_alignment_engine()->align();
-
-      this->m_alignment_size = this->get_alignment().size(); 
-  
       //Record the statistics
+      this->m_alignment_size = this->get_alignment().size(); 
       this->m_lRMSD = this->get_alignment_engine()->get_lRMSD();
       this->m_dRMSD = this->get_alignment_engine()->get_dRMSD();
       this->m_seq_identity_percentage = this->get_alignment_engine()->get_identity_percentage();
@@ -598,29 +498,20 @@ namespace SBL
       //Keep the lRMSD for later reference:
       this->s_ref_lRMSD = this->m_lRMSD;
 
-      //Build the score ordering
-      build_score_ordering();
-  
-      //Compute the so called calpha atom ranks
-      this->compute_Calpha_atom_ranks();
+      // compute the calpha ranks
+      this->m_calpha_rank_computer.get_first_structure() = this->get_first_structure();
+      this->m_calpha_rank_computer.get_second_structure() = this->get_second_structure();
+      this->m_calpha_rank_computer.get_alignment_engine() = this->get_alignment_engine();
+      this->m_calpha_rank_computer.compute_Calpha_atom_ranks();
 
       //Update the aligned residues
       this->update_aligned_structure_1();
       this->update_aligned_structure_2();
-  
-      //Don't forget to sort the containers
-      //XRT: THIS IS DONE AT A LATER STAGE. WILL CHECK BEFORE REMOVING
-      // std::sort(m_aligned_residues_1->begin(), m_aligned_residues_1->end(), compare_with_calpha_rank);
-      // std::sort(m_aligned_residues_2->begin(), m_aligned_residues_2->end(), compare_with_calpha_rank);
-  
-      //Build the plots for output statistics
-      this->build_plots();
-
     };
   
-    template <class ModuleTraits>
+    template <class ModuleTraits, class AlignmentEngine>
     void
-    T_Identity_alignment_module<ModuleTraits>::
+    T_Identity_alignment_module<ModuleTraits, AlignmentEngine>::
     run_for_lrmsd()
     {
       // Make sure the residues are in the correct order
@@ -649,9 +540,9 @@ namespace SBL
 
     };
 
-    template<class ModuleTraits>
+    template<class ModuleTraits, class AlignmentEngine>
     void 
-    T_Identity_alignment_module<ModuleTraits>::
+    T_Identity_alignment_module<ModuleTraits, AlignmentEngine>::
     print_alignment(const std::string& filename)
     {
       std::ofstream a_out(filename.c_str());
@@ -662,101 +553,9 @@ namespace SBL
       a_out.close();
     };
 
-    template <class ModuleTraits>
+    template<class ModuleTraits, class AlignmentEngine>
     void
-    T_Identity_alignment_module<ModuleTraits>::
-    compute_Calpha_atom_ranks(){
-
-      Alignment_type alignment = this->get_alignment();
-      assert(this->m_score_ordering.size() != 0);
-  
-      std::set<int> processed_atoms;
-      //to keep track of the particles after the alignment
-      std::map<unsigned, unsigned> res_id_map_one, res_id_map_two;
-      int calpha_rank = 1;
-      bool increment_calpha;
-  
-      for(unsigned index = 0; index < this->m_score_ordering.size(); index ++){
-        //All atoms have been processed
-        if(processed_atoms.size() == alignment.size()) {break; this->m_N_r = index; } 
-
-        int i = this->m_score_ordering[index].second.first;
-        int j = this->m_score_ordering[index].second.second;
-        double score = this->m_score_ordering[index].first;
-    
-        assert(i != j);
-        increment_calpha = false;
-
-        //Update residue calpha ranks
-        process_residue_pair(i, j, score, calpha_rank,
-                             res_id_map_one, res_id_map_two,
-                             processed_atoms, increment_calpha);
-    
-        if(increment_calpha)
-          calpha_rank++;
-
-        processed_atoms.insert(i);
-        processed_atoms.insert(j);
-    
-      }
- 
-    };
-
-    template<class ModuleTraits>
-    void 
-    T_Identity_alignment_module<ModuleTraits>::
-    process_residue_pair(int i,
-                         int j,
-                         double score,
-                         unsigned calpha_rank,
-                         const std::map<unsigned, unsigned>& res_id_map_one,
-                         const std::map<unsigned, unsigned>& res_id_map_two,
-                         const std::set<int>& processed_atoms,
-                         bool& increment_calpha)
-    {
-      //Note that the indices in alignment correspond to the indices in the STRUCTURE!!!
-      const Alignment_type& alignment = this->get_alignment();
-  
-      if(processed_atoms.find(i) == processed_atoms.end()) { 
-        (*this->get_first_structure())[alignment[i].first].set_rank(calpha_rank); 
-        (*this->get_first_structure())[alignment[i].first].set_score(score); 
-        (*this->get_second_structure())[alignment[i].second].set_rank(calpha_rank); 
-        (*this->get_second_structure())[alignment[i].second].set_score(score);
-        increment_calpha = true;
-      }
-  
-      if(processed_atoms.find(j) == processed_atoms.end()) { 
-        (*this->get_first_structure())[alignment[j].first].set_rank(calpha_rank); 
-        (*this->get_first_structure())[alignment[j].first].set_score(score); 
-        (*this->get_second_structure())[alignment[j].second].set_rank(calpha_rank); 
-        (*this->get_second_structure())[alignment[j].second].set_score(score);
-        increment_calpha = true;
-      }
-  
-    };
-
-    template<class ModuleTraits>
-    void 
-    T_Identity_alignment_module<ModuleTraits>::
-    build_score_ordering()
-    {
-      const DDM& ddm = this->get_alignment_engine()->get_distance_difference_matrix();
-  
-      DDM_comparator comparator;
-  
-      for(unsigned i = 0; i < m_alignment_size; i++){
-        for(unsigned j = i+1 ; j < m_alignment_size; j++){
-          DDM_triplet t = std::make_pair(ddm[i][j], std::make_pair(i, j));
-          this->m_score_ordering.push_back(t);
-        }
-      }
-      std::sort (this->m_score_ordering.begin(), this->m_score_ordering.end(), comparator);
-    };
-
-
-    template<class ModuleTraits>
-    void 
-    T_Identity_alignment_module<ModuleTraits>::
+    T_Identity_alignment_module<ModuleTraits, AlignmentEngine>::
     update_aligned_structure_1()
     {
       const Alignment_type& alignment = this->get_alignment();
@@ -766,9 +565,9 @@ namespace SBL
         this->m_aligned_residues_1->push_back((*this->get_first_structure())[alignment[i].first]);
     };
 
-    template<class ModuleTraits>
+    template<class ModuleTraits, class AlignmentEngine>
     void 
-    T_Identity_alignment_module<ModuleTraits>::
+    T_Identity_alignment_module<ModuleTraits, AlignmentEngine>::
     update_aligned_structure_2()
     {
       const Alignment_type& alignment = this->get_alignment();
@@ -780,9 +579,9 @@ namespace SBL
     };
 
 
-    template<class ModuleTraits>
-    typename T_Identity_alignment_module<ModuleTraits>::Residue_set 
-    T_Identity_alignment_module<ModuleTraits>::
+    template<class ModuleTraits, class AlignmentEngine>
+    typename T_Identity_alignment_module<ModuleTraits, AlignmentEngine>::Residue_set 
+    T_Identity_alignment_module<ModuleTraits, AlignmentEngine>::
     get_first_chain_motif_as_residue_set()
     {
       std::set<unsigned> residues;
@@ -794,9 +593,9 @@ namespace SBL
       return result;
     };
 
-    template<class ModuleTraits>
-    typename T_Identity_alignment_module<ModuleTraits>::Residue_set 
-    T_Identity_alignment_module<ModuleTraits>::
+    template<class ModuleTraits, class AlignmentEngine>
+    typename T_Identity_alignment_module<ModuleTraits, AlignmentEngine>::Residue_set 
+    T_Identity_alignment_module<ModuleTraits, AlignmentEngine>::
     get_second_chain_motif_as_residue_set()
     {
       std::set<unsigned> residues;
@@ -808,145 +607,18 @@ namespace SBL
       return result;
     };
   
-    template <class ModuleTraits>
+    template <class ModuleTraits, class AlignmentEngine>
     bool 
-    T_Identity_alignment_module<ModuleTraits>::
+    T_Identity_alignment_module<ModuleTraits, AlignmentEngine>::
     compare_with_resid(Alignment_residue r_one, Alignment_residue r_two)
     {
       return r_one.residue()->residue_sequence_number() < r_two.residue()->residue_sequence_number();
     };
 
-    template<class ModuleTraits>
-    void 
-    T_Identity_alignment_module<ModuleTraits>::
-    build_plots()
-    {
-      build_score_plot();
-      build_Calpha_distance_plot();
-      build_resid_difference_plot();
-      // build_sse_info_plot();
-    };
-
-
-    template<class ModuleTraits>
-    void 
-    T_Identity_alignment_module<ModuleTraits>::
-    build_score_plot(){
-
-      assert(m_score_ordering.size() != 0);
-      std::set<int> processed_atoms;
-
-      unsigned index = 0;
-      for(; index < m_score_ordering.size(); index ++){
-
-        //All atoms have been processed
-        if(processed_atoms.size() == m_alignment_size ) break; 
-
-        double score = m_score_ordering[index].first;
-        int i = m_score_ordering[index].second.first;
-        int j = m_score_ordering[index].second.second;
-        assert(i != j);
-
-        if(processed_atoms.find(i) == processed_atoms.end()) 
-          m_score_plot.push_back(score);
-        if(processed_atoms.find(j) == processed_atoms.end()) 
-          m_score_plot.push_back(score);
-    
-        processed_atoms.insert(i);
-        processed_atoms.insert(j);
-    
-      }
-  
-    };
-
-
-    template<class ModuleTraits>
-    void 
-    T_Identity_alignment_module<ModuleTraits>::
-    build_Calpha_distance_plot()
-    {
-      //This function assumes that the particles in the container are in the same order as the alignment!!!
-      double distance1;
-      double distance2;
-      std::set<int> processed_atoms;
-      unsigned index = 0;
-      Alignment_type alignment = this->get_alignment();
-  
-      for(; index < m_score_ordering.size(); index ++){
-        //All atoms have been processed
-        if(processed_atoms.size() == m_alignment_size) break; 
-
-        int i = m_score_ordering[index].second.first;
-        int j = m_score_ordering[index].second.second;
-        assert(i != j);
-
-        int i_one = alignment[i].first;
-        int j_one = alignment[j].first;
-        int i_two = alignment[i].second;
-        int j_two = alignment[j].second;
-
-        //compute and store the distances if necessary
-        if(processed_atoms.find(i) == processed_atoms.end() || processed_atoms.find(j) == processed_atoms.end()){
-          distance1 = sqrt( CGAL::squared_distance(make_point_3_from_particle((*this->get_first_structure())[i_one]), make_point_3_from_particle((*this->get_first_structure())[j_one])) );
-          distance2 = sqrt( CGAL::squared_distance(make_point_3_from_particle((*this->get_second_structure())[i_two]), make_point_3_from_particle((*this->get_second_structure())[j_two])) );
-          m_C_alpha_distance_plot_one.push_back(distance1);
-          m_C_alpha_distance_plot_two.push_back(distance2);
-        }
-    
-        processed_atoms.insert(i);
-        processed_atoms.insert(j);
-      }
-    };
-
-
-
-    template<class ModuleTraits>
-    void 
-    T_Identity_alignment_module<ModuleTraits>::
-    build_resid_difference_plot()
-    {
-
-      //This function assumes that the particles in the container are in the same order as the alignment!!!
-
-      double distance1;
-      double distance2;
-      std::set<int> processed_atoms;
-      unsigned index = 0;
-      Alignment_type alignment = this->get_alignment();
-
-      for(; index < m_score_ordering.size(); index ++){
-        //All atoms have been processed
-        if(processed_atoms.size() == m_alignment_size) break; 
-
-        int i = m_score_ordering[index].second.first;
-        int j = m_score_ordering[index].second.second;
-        assert(i != j);
-
-        int i_one = alignment[i].first;
-        int j_one = alignment[j].first;
-        int i_two = alignment[i].second;
-        int j_two = alignment[j].second;
-
-        distance1 = j_one - i_one;
-        distance2 = j_two - i_two;
-
-        if(processed_atoms.find(i) == processed_atoms.end() || processed_atoms.find(j) == processed_atoms.end())
-          {
-            m_resid_difference_plot_one.push_back(distance1);
-            m_resid_difference_plot_two.push_back(distance2);
-          }
-
-        processed_atoms.insert(i);
-        processed_atoms.insert(j);
-      }
-
-  
-    };
-
-    template<class ModuleTraits>
+    template<class ModuleTraits, class AlignmentEngine>
     template <class Archive>
     void 
-    T_Identity_alignment_module<ModuleTraits>::
+    T_Identity_alignment_module<ModuleTraits, AlignmentEngine>::
     serialize(Archive& ar, const unsigned BOOST_PFTO int version)
     {
       std::list<string> domains_one, domains_two;
@@ -969,9 +641,9 @@ namespace SBL
       ar & boost::serialization::make_nvp("seq_identity", this->m_seq_identity_percentage);
     };
 
-    template<class ModuleTraits>
+    template<class ModuleTraits, class AlignmentEngine>
     void 
-    T_Identity_alignment_module<ModuleTraits>::
+    T_Identity_alignment_module<ModuleTraits, AlignmentEngine>::
     create_domains_list(std::list<string>& domains, const Structure& structure)
     {
       for(typename Structure::const_iterator it = structure.begin(); it != structure.end(); it++){
@@ -982,31 +654,16 @@ namespace SBL
   
     };
 
-
-    template<class ModuleTraits>
-    typename T_Identity_alignment_module<ModuleTraits>::Point_3 
-    T_Identity_alignment_module<ModuleTraits>::
-    make_point_3_from_particle(const Alignment_residue& r)
-    {
-      return Point_3(r.x(), r.y(), r.z());
-    };
-
-
-    template <class ModuleTraits>
+    template <class ModuleTraits, class AlignmentEngine>
     void
-    T_Identity_alignment_module<ModuleTraits>::
+    T_Identity_alignment_module<ModuleTraits, AlignmentEngine>::
     report(const std::string& prefix)
     {
       if(m_run_type == CALPHA)
         {
           Base::report(prefix);
           this->print_alignment(prefix + "_alignment.txt");
-          this->print_plot_in_file(prefix + "_score.txt", m_score_plot);
-          this->print_plot_in_file(prefix + "_CA_distance_one.txt", m_C_alpha_distance_plot_one);
-          this->print_plot_in_file(prefix + "_CA_distance_two.txt", m_C_alpha_distance_plot_two);
-          this->print_plot_in_file(prefix + "_resid_diff_one.txt", m_resid_difference_plot_one);
-          this->print_plot_in_file(prefix + "_resid_diff_two.txt", m_resid_difference_plot_two);
-          //this->print_plot_in_file(prefix + "_sse_info.txt", m_sse_plot);
+          this->m_calpha_rank_computer.print_plots(prefix);
         }
       else if(m_run_type == RANDOM)
         {
@@ -1026,24 +683,9 @@ namespace SBL
         }
     };
 
-    template<class ModuleTraits>
-    void
-    T_Identity_alignment_module<ModuleTraits>::
-    print_plot_in_file(const string& filename, vector<double> plot)
-    {
-      ofstream out;
-      std::vector<double>::iterator it;
-
-      out.open(filename.c_str());
-      for(it = plot.begin(); it != plot.end(); it++)
-        out << *it << endl;
-      out.close();
-  
-    };
-
-    template<class ModuleTraits>
+    template<class ModuleTraits, class AlignmentEngine>
     void 
-    T_Identity_alignment_module<ModuleTraits>::
+    T_Identity_alignment_module<ModuleTraits, AlignmentEngine>::
     write_pymol_script(const std::string& filename)
     {
       std::ofstream out;
@@ -1101,9 +743,9 @@ namespace SBL
     };
 
 
-    template<class ModuleTraits>
+    template<class ModuleTraits, class AlignmentEngine>
     void 
-    T_Identity_alignment_module<ModuleTraits>::
+    T_Identity_alignment_module<ModuleTraits, AlignmentEngine>::
     recover_full_chain(const Structure* particles, std::vector<Atom>& full_chain)
     {
       for(typename Structure::const_iterator it = particles->begin(); it != particles->end(); it++)

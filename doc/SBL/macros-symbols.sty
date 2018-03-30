@@ -157,8 +157,16 @@
 {\mathbb{R}^n}
 {\mathbb{R}^{#1}}
 }
+%% \newcommand{\Rd}{\Rn{d}} % \mathbb{R}^d}
+\NewDocumentCommand\Rd{g}{%
+\IfNoValueTF{#1}
+{\mathbb{R}^d}
+{\mathbb{R}^{#1}}
+}
+
 \newcommand{\Rdn}{\mathbb{R}^{d\cdot n}}
 \newcommand{\Rd}{\Rn{d}} % \mathbb{R}^d}
+
 
 
 
@@ -185,6 +193,9 @@
 %morpho math: H compact sets
 \newcommand{\calGp}{{\mathcal G}^{'}}%open sets non empry
 \newcommand{\calHp}{{\mathcal H}^{'}}%compact and non empty
+
+\newcommand{\lmin}{l_\text{min}}
+\newcommand{\lmax}{l_\text{max}}
 
 
 %%usual shortcuts
@@ -545,6 +556,65 @@
 \newcommand{\ICfifty}{\ensuremath{IC_{50}}\xspace}
 \newcommand{\Ki}{\ensuremath{K_i}\xspace}
 
+%% special functions
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand{\descfact}[2]{ (#1)_{{#2}}} % descending factorial
+\newcommand{\hyperfunc}[4]{\tensor*[_2]{F}{_{1}}(#1, #2; #3; #4)}
+
+\newcommand{\IBetaFunc}[3]{I_{#1}(#2, #3)} % incomplete Beta function
+
+%% algebra
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand{\latrace}[1]{\text{Trace}(#1)} % linear algebra, trace
+
+
+%% geometry
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% d-dim sphere and ball: mandatory arg: dim; opt arg: radius 
+\NewDocumentCommand\spheredr{m+g}{\IfNoValueTF{#2}{S^{#1}}{S^{#1}(#2)}}
+\NewDocumentCommand\balldr{m+g}{\IfNoValueTF{#2}{B^{#1}}{B^{#1}(#2)}}
+
+% their surface and volume
+\NewDocumentCommand\spheredrarea{m+g}{\IfNoValueTF{#2}{\text{Area}_{#1}}{\text{Area}_{#1}(#2)}}
+\NewDocumentCommand\balldrvol{m+g}{\IfNoValueTF{#2}{\text{Vol}_{#1}}{\text{Vol}_{#1}(#2)}}
+
+% spherical caps; args are dim+angle+radius(opt) whence DAR
+\NewDocumentCommand\coneDARvol{m+m+g}{
+\IfNoValueTF{#3}
+{V^{\text{Cone}}_{#1, #2}}
+{V^{\text{Cone}}_{#1, #2}(#3)}
+}
+
+\NewDocumentCommand\ballcapDARvol{m+m+g}{
+\IfNoValueTF{#3}
+{V^{\text{Cap}}_{#1, #2}}
+{V^{\text{Cap}}_{#1, #2}(#3)}
+}
+\NewDocumentCommand\sphericalcapDARarea{m+m+g}{
+\IfNoValueTF{#3}
+{A^{\text{Cap}}_{#1, #2}}
+{A^{\text{Cap}}_{#1, #2}(#3)}
+}
+% \NewDocumentCommand\sphericalcapDARarea{m+m+g}{
+% \IfNoValueTF{#3}
+% {V_{\text{Cap}_{#1, #2}}}
+% {V_{\text{Cap}_{#1, #2}}(#3)}
+% }
+
+% \NewDocumentCommand\sphericalcapDARarea{m+m+g}{
+% \IfNoValueTF{#3}
+% {\ensuremath{A_{\text{Cap}}_{#1, #2}}}
+% {\ensuremath{A_{\text{Cap}}_{#1, #2}}(#3)}
+% }
+
+%% calculus
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand{\diverg}[1]{\text{div}\ #1}
+
+
+
+
 %% differential topology / Morse theory
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -590,3 +660,5 @@
 
 %% special functions
 \newcommand{\gammaFunc}[1]{\Gamma \left( #1 \right)}
+
+\newcommand{\expE}[1]{\mathrm{e}^{#1}}
