@@ -591,11 +591,11 @@ namespace SBL
 
       //! Make a condition module with exactly one possible outflow, and a predicate for checking if it is followed.
       template <class ModuleOut, class Predicate, class UpdateIfTrue>
-      inline void make_condition(const Predicate& P, Vertex v, const UpdateIfTrue& update_true, const std::string& predicate_name, const std::string& update_name = "");
+      inline void make_start_condition(const Predicate& P, Vertex v, const UpdateIfTrue& update_true, const std::string& predicate_name, const std::string& update_name = "");
 
       //! Make a condition module with exactly two possible outflows, and a predicate for checking which one to follow.      
       template <class ModuleOutTrue, class ModuleOutFalse, class Predicate, class UpdateIfTrue, class UpdateIfFalse>
-      inline void make_condition(const Predicate& P, Vertex v, const UpdateIfTrue& update_true, Vertex w, const UpdateIfFalse& update_false, const std::string& predicate_name, const std::string& update_name = "");
+      inline void make_start_condition(const Predicate& P, Vertex v, const UpdateIfTrue& update_true, Vertex w, const UpdateIfFalse& update_false, const std::string& predicate_name, const std::string& update_name = "");
 
       //! Make a condition module with exactly one possible outflow, and a predicate for checking if it is followed.
       template <class ModuleIn, class ModuleOut, class Predicate, class UpdateIfTrue>
@@ -1871,18 +1871,19 @@ namespace SBL
     template <class Dummy> 
     template <class ModuleOut, class Predicate, class UpdateIfTrue>
     void
-    T_Module_based_workflow<Dummy>::make_condition(const Predicate& P, Vertex v, const UpdateIfTrue& update_true, const std::string& predicate_name, const std::string& update_name)
+    T_Module_based_workflow<Dummy>::make_start_condition(const Predicate& P, Vertex v, const UpdateIfTrue& update_true, const std::string& predicate_name, const std::string& update_name)
     {
       Vertex if_vertex = this->template register_module<SBL::Modules::T_Module_condition<void, Predicate> >("IF : " + predicate_name);
       ((SBL::Modules::T_Module_condition<void, Predicate>&)this->get_module(if_vertex)).set_predicate(P);
       this->make_module_flow(if_vertex, v,
 			     SBL::Modules::T_Join_functor<SBL::Modules::T_Module_condition<void, Predicate>, ModuleOut>(update_true), "true");
+      this->set_start_vertex(if_vertex);
     }
     
     template <class Dummy> 
     template <class ModuleOutTrue, class ModuleOutFalse, class Predicate, class UpdateIfTrue, class UpdateIfFalse>
     void
-    T_Module_based_workflow<Dummy>::make_condition(const Predicate& P, Vertex v, const UpdateIfTrue& update_true, Vertex w, const UpdateIfFalse& update_false, const std::string& predicate_name, const std::string& update_name)
+    T_Module_based_workflow<Dummy>::make_start_condition(const Predicate& P, Vertex v, const UpdateIfTrue& update_true, Vertex w, const UpdateIfFalse& update_false, const std::string& predicate_name, const std::string& update_name)
     {
       Vertex if_vertex = this->template register_module<SBL::Modules::T_Module_condition<void, Predicate> >("IF : " + predicate_name);
       ((SBL::Modules::T_Module_condition<void, Predicate>&)this->get_module(if_vertex)).set_predicate(P);
@@ -1890,6 +1891,7 @@ namespace SBL
 			     SBL::Modules::T_Join_functor<SBL::Modules::T_Module_condition<void, Predicate>, ModuleOutTrue>(update_true), "true");
       this->make_module_flow(if_vertex, w,
 			     SBL::Modules::T_Join_functor<SBL::Modules::T_Module_condition<void, Predicate>, ModuleOutFalse>(update_false), "false");
+      this->set_start_vertex(if_vertex);
     }
     
     template <class Dummy> 
