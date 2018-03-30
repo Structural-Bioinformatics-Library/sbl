@@ -363,16 +363,6 @@ struct T_Rigid_blocks_traits
     }
   };
 
-  //! The Morse Smale Witten chain complex builder for the ICM
-  typedef SBL::GT::T_Morse_Smale_Witten_chain_complex_from_vertex_weighted_graph_builder<Incremental_contact_map,
-                                                                                         Get_weight_for_ICM> MSW_builder_for_ICM;
-
-  //! The Morse Smale Witten chain complex builder for the RCG
-  typedef SBL::GT::T_Morse_Smale_Witten_chain_complex_from_vertex_weighted_graph_builder<Rigid_components_graph,
-                                                                                         Get_weight_for_RCG> MSW_builder_for_RCG;
-
-
-
   //! A generic structure used to save any computation that must be accessible by any module
   struct Shelf
   {

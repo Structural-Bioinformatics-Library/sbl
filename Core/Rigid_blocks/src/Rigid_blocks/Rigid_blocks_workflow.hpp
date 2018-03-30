@@ -24,8 +24,8 @@
 // Contact       : sbl-contact@inria.fr
 //
 //
-#ifndef RIGID_BLOCKS_WORKFLOW_HPP_
-#define RIGID_BLOCKS_WORKFLOW_HPP_
+#ifndef _RIGID_BLOCKS_WORKFLOW_HPP_
+#define _RIGID_BLOCKS_WORKFLOW_HPP_
 
 /**
    \file Rigid_blocks_workflow.hpp

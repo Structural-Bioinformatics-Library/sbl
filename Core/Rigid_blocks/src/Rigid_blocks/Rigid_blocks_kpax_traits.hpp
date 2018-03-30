@@ -51,38 +51,39 @@
 #include <CGAL/Cartesian_d.h>
 #endif
 
-#ifndef SBL_CSB_LEAST_RMSD_CARTESIAN_HPP_
-#define SBL_CSB_LEAST_RMSD_CARTESIAN_HPP_ 
+#ifndef _SBL_CSB_LEAST_RMSD_CARTESIAN_HPP_
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
 #endif
 
-#ifndef SBL_CSB_ALPHA_COMPLEX_OF_MOLECULAR_MODEL_HPP_
-#define SBL_CSB_ALPHA_COMPLEX_OF_MOLECULAR_MODEL_HPP_
+#ifndef _SBL_CSB_ALPHA_COMPLEX_OF_MOLECULAR_MODEL_HPP_
 #include <SBL/CSB/Alpha_complex_of_molecular_model.hpp>
 #endif
 
-#ifndef SBL_CADS_DIRECTED_ACYCLIC_GRAPH_WITH_LAYERS_HPP_
-#define SBL_CADS_DIRECTED_ACYCLIC_GRAPH_WITH_LAYERS_HPP_
+#ifndef _SBL_CADS_DIRECTED_ACYCLIC_GRAPH_WITH_LAYERS_HPP_
 #include <SBL/CADS/Directed_acyclic_graph_with_layers.hpp>
 #endif
 
-#ifndef SBL_CSB_ALIGNMENT_ENGINE_STRUCTURES_KPAX_HPP_
-#define SBL_CSB_ALIGNMENT_ENGINE_STRUCTURES_KPAX_HPP_
+#ifndef _SBL_CSB_ALIGNMENT_ENGINE_STRUCTURES_APURVA_HPP_
+#include <SBL/CSB/Alignment_engine_structures_apurva.hpp>
+#endif
+
+#ifndef _SBL_CSB_ALIGNMENT_ENGINE_STRUCTURES_KPAX_HPP_
 #include <SBL/CSB/Alignment_engine_structures_kpax.hpp>
 #endif
 
-#ifndef SBL_CSB_DISULFIDE_BONDS_FINDER_HPP_
-#define SBL_CSB_DISULFIDE_BONDS_FINDER_HPP_
+#ifndef _SBL_CSB_DISULFIDE_BONDS_FINDER_HPP_
 #include <SBL/CSB/Disulfide_bonds_finder.hpp>
 #endif
 
-#ifndef SBL_CSB_INCREMENTAL_RESIDUE_CONTACT_MAP_HPP_
-#define SBL_CSB_INCREMENTAL_RESIDUE_CONTACT_MAP_HPP_
-#include <SBL/CSB/Incremental_residue_contact_map.hpp>
+#ifndef _SBL_CSB_INCREMENTAL_RESIDUE_CONTACT_MAP_BUILDER_HPP_
+#include <SBL/CSB/Incremental_residue_contact_map_builder.hpp>
 #endif
 
-#ifndef SBL_CSB_MOTIF_DISTANCE_COMPUTER_HPP_
-#define SBL_CSB_MOTIF_DISTANCE_COMPUTER_HPP_
+#ifndef _SBL_CSB_RIGID_COMPONENTS_GRAPH_BUILDER_HPP_
+#include <SBL/CSB/Rigid_components_graph_builder.hpp>
+#endif
+
+#ifndef _SBL_CSB_MOTIF_DISTANCE_COMPUTER_HPP_
 #include <SBL/CSB/Motif_distance_computer.hpp>
 #endif
 
@@ -90,8 +91,7 @@
 #include <SBL/CSB/Calpha_rank_computer.hpp>
 #endif
 
-#ifndef SBL_IO_ESBTL_RESIDUE_VIEW_HPP_
-#define SBL_IO_ESBTL_RESIDUE_VIEW_HPP_
+#ifndef _SBL_IO_ESBTL_RESIDUE_VIEW_HPP_
 #include <SBL/IO/ESBTL_residue_view.hpp>
 #endif
 
@@ -129,6 +129,10 @@
 
 #ifndef _SBL_CSB_MOLECULAR_COVALENT_STRUCTURE_HPP_
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
+#endif
+
+#ifndef _SBL_GT_MORSE_SMALE_WITTEN_CHAIN_COMPLEX_FROM_WEIGHTED_GRAPH_BUILDER_HPP_
+#include <SBL/GT/Morse_Smale_Witten_chain_complex_from_weighted_graph_builder.hpp>
 #endif
 
 #ifndef _BOOST_SERIALIZATION_BASE_OBJECT_HPP_
@@ -233,25 +237,20 @@ struct T_Rigid_blocks_traits
 
   typedef SBL::IO::T_Protein_representation_loader<Protein_representation>                                           File_loader;
 
-  // //! A CGAL Point_d, used for molecular distances
-  // typedef CGAL::Cartesian_d<double>::Point_d                                                                         Point_d;
-
   //! We use the lRMSD as our Molecular distance
   typedef SBL::CSB::T_Least_RMSD_cartesian<Conformation>                                                             Molecular_distance;
 
   //! We use this to remove disulfide bonds from the analysis
   typedef SBL::CSB::T_Disulfide_bonds_finder<Particle_traits>                                                        Disulfide_bonds_finder;
 
-  typedef T_Structure_builder<Polypeptide_chain>                                                                     Structure_builder;
+  typedef T_Structure_builder_for_kpax<Polypeptide_chain>                                                            Structure_builder;
 
   typedef T_Alignment_residue<Residue, typename Structure_builder::Canonized_segment>                                Alignment_residue;
 
   typedef T_Structure<Residue, typename Structure_builder::Canonized_segment>                                        Structure;
 
-  //The alignment engine! Builds structural alignments using Apurva
+  //The alignment engine! Builds structural alignments using Kpax
   typedef SBL::CSB::T_Alignment_engine_structures_kpax<Structure>                                                    Alignment_engine;
-
-  typedef SBL::CSB::T_Calpha_rank_computer<Structure, Alignment_engine>                                              Calpha_rank_computer;
 
   typedef SBL::CSB::T_Motif_distance_computer<Structure, Molecular_distance>                                         Motif_distance_computer;
 
@@ -270,26 +269,36 @@ struct T_Rigid_blocks_traits
   typedef typename Alpha_complex::Geom_traits                                                                        Gt;
   typedef typename Gt::Point_3                                                                                       Point_3;
 
-  typedef typename SBL::CSB::T_Incremental_residue_contact_map<Structure, Alpha_complex>                             Incremental_residue_contact_map;
+  typedef typename SBL::CSB::T_Incremental_residue_contact_map_builder<Structure, Alpha_complex>                     Incremental_contact_map_builder;
 
-  typedef typename Incremental_residue_contact_map::Contact_history_map                                              Graph; 
+  typedef typename SBL::CSB::T_Rigid_components_graph_builder<Structure>                                             Rigid_components_graph_builder;
 
-  //! Get_weight functor used for the Morse theory based analyzer
-  class Get_weight
+  typedef typename Incremental_contact_map_builder::Rigid_components_graph                                           Incremental_contact_map; 
+
+  typedef typename Rigid_components_graph_builder::Rigid_components_graph                                            Rigid_components_graph; 
+
+  //! Get_weight functor used for the Morse theory based analyzer using Calpha ranks (incremental contact map)
+  class Get_weight_for_ICM
   {
     //Types
+
+    typedef Incremental_contact_map                                                                                  Graph;
+
     typedef boost::graph_traits<Graph>                                                                               Graph_traits;
 
     typedef typename Graph_traits::vertex_descriptor                                                                 Vertex;
 
+    typedef typename boost::property_map<Graph, boost::vertex_name_t>::const_type                                    Vertex_weight_map;
+
   public:
+
+    typedef typename boost::property_traits<Vertex_weight_map>::value_type                                           FT;
 
     typedef Vertex                                                                                                   value_type;
 
-    typedef double                                                                                                   FT;
-
     inline FT get_vertex_weight(Vertex u, const Graph& G)const
     {
+
       return boost::get(boost::vertex_name, G, u);
     }
 
@@ -299,14 +308,68 @@ struct T_Rigid_blocks_traits
     }
   };
 
-  // //! A generic structure used to save any computation that must be accessible by any module
+  
+  //! Get_weight functor used for the Morse theory based analyzer, when using the distance fusions (rigid components graph)
+  class Get_weight_for_RCG
+  {
+    //Types
+    typedef Rigid_components_graph                                                                                   Graph;
+
+    typedef boost::graph_traits<Graph>                                                                               Graph_traits;
+
+    typedef typename Graph_traits::vertex_descriptor                                                                 Vertex;
+    typedef typename Graph_traits::edge_descriptor                                                                   Edge;
+
+    typedef typename boost::property_map<Graph, boost::edge_weight_t>::const_type                                    Edge_weight_map;
+
+  public:
+
+    typedef typename boost::property_traits<Edge_weight_map>::value_type                                             FT;
+    typedef Vertex                                                                                                   value_type;
+
+
+    inline const FT& get_edge_weight(Edge e, const Graph& G)const
+    {
+      //get the edge weight property map
+      Edge_weight_map ewm = boost::get(boost::edge_weight, G);
+      return ewm(e);
+    }
+
+    inline FT get_vertex_weight(Vertex u, const Graph& G)const
+    {
+      assert(boost::out_degree(u, G) > 0);
+      //get the edge weight property map
+      Edge_weight_map ewm = boost::get(boost::edge_weight, G);
+
+      FT min_height = 0;
+
+      //for all adjacent edges, get the lowest edge weight
+      for(typename Graph_traits::out_edge_iterator it = boost::out_edges(u, G).first;
+          it != boost::out_edges(u, G).second;
+          it++)
+        if(it == boost::out_edges(u, G).first || ewm(*it) < min_height)
+          min_height = ewm(*it);
+      return min_height;
+    }
+
+    inline const FT& operator()(Edge e, const Graph& G)
+    {
+      return get_edge_weight(e, G);
+    }
+
+    inline FT operator()(Vertex u, const Graph& G)const
+    {
+      return get_vertex_weight(u, G);
+    }
+  };
+
+  //! A generic structure used to save any computation that must be accessible by any module
   struct Shelf
   {
-    double ref_lrmsd;
-
-    Shelf(){};
-
-    Shelf(double lrmsd) : ref_lrmsd(lrmsd) {};
+    string file_name_one;
+    string file_name_two;
+    string chain_one;
+    string chain_two;
   };
 
 
