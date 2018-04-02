@@ -117,7 +117,7 @@ class Structure_map:
 
 class Sequence_analyzer:
 
-    __dir_line_re__ = re.compile(".*(sbl-rigid-blocks|sbl-structural-motifs-rigid|sbl-structural-motifs-rigid-kpax)(.*)-(pdb-file|f)(\w+(-\w+)?)-(pdb-file|f)(\w+(-\w+)?)$")
+    __dir_line_re__ = re.compile(".*(sbl-rigid-blocks|sbl-structural-motifs-rigid|sbl-structural-motifs-rigid-kpax)(.*)-(pdb-file)(\w+(-\w+)?)-(pdb-file)(\w+(-\w+)?)$")
     __hmm_re__ = re.compile("([A-Z0-9]+)_([A-Z0-9]+)\.res")
     __name_line_re__ = re.compile(">([\w\.-]+)\s+(-?\d+)\s+(\d+)")
     __fasta_line_re__ = re.compile("^[A-Za-z]+")
@@ -252,8 +252,8 @@ class Sequence_analyzer:
         for pm in persistent_motifs:
             lrmsd = PALSE_DS_manipulator.convert_listoflists_to_list(data_base.get_all_data_values_from_elements([pm], "lrmsd", float))
             ratio = lrmsd[0] / reference_lrmsd[0]
-            residues_one = data_base.get_all_elements_from_root("first_motif_atoms/item/atom[atom_name='CA']", pm) #("first_motif_atoms/item", pm)
-            residues_two = data_base.get_all_elements_from_root("second_motif_atoms/item/atom[atom_name='CA']", pm) #("second_motif_atoms/item", pm)
+            residues_one = data_base.get_all_elements_from_root("first_motif_atoms/coordinates/item/atom[atom_name='CA']", pm) #("first_motif_atoms/item", pm)
+            residues_two = data_base.get_all_elements_from_root("second_motif_atoms/coordinates/item/atom[atom_name='CA']", pm) #("second_motif_atoms/item", pm)
             self.__add_residues_to_structure__(data_base, residues_one, struct_one, ratio)
             self.__add_residues_to_structure__(data_base, residues_two, struct_two, ratio)
             
