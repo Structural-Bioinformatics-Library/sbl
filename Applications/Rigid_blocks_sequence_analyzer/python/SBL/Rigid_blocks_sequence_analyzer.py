@@ -117,7 +117,7 @@ class Structure_map:
 
 class Sequence_analyzer:
 
-    __dir_line_re__ = re.compile(".*(sbl-rigid-blocks|sbl-structural-motifs-rigid|sbl-structural-motifs-rigid-kpax)(.*)-(pdb-file|f)(\w+(-\w+)?)-(pdb-file|f)(\w+(-\w+)?)$")
+    __dir_line_re__ = re.compile(".*(sbl-rigid-blocks|sbl-structural-motifs-rigid|sbl-structural-motifs-rigid-kpax)(.*)-(pdb-file)(\w+(-\w+)?)-(pdb-file)(\w+(-\w+)?)$")
     __hmm_re__ = re.compile("([A-Z0-9]+)_([A-Z0-9]+)\.res")
     __name_line_re__ = re.compile(">([\w\.-]+)\s+(-?\d+)\s+(\d+)")
     __fasta_line_re__ = re.compile("^[A-Za-z]+")
