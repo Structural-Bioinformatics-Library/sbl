@@ -236,7 +236,7 @@ class Sequence_analyzer:
 
         #The directory to parse the results
         data_base = PALSE_xml_DB()
-        data_base.load_from_directory(res_dir, "sbl-rigid-blocks__persistent_motifs.xml")
+        data_base.load_from_directory(res_dir, "sbl-rigid-blocks*__persistent_motifs.xml")
 
         #XRT: TEMPORARY WORKAROUND TO THE CASE WHEN THERE ARE NO MOTIFS
         elements = PALSE_DS_manipulator.convert_listoflists_to_list(data_base.get_all_elements_from_database("*"))
