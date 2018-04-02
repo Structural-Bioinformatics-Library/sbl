@@ -468,41 +468,6 @@ public:
 
 };
 
-// template <class Traits>
-// class T_Random_blocks_workflow<Traits>::
-//   Is_disulfide_bond
-// {
-
-// public:
-
-//   std::vector<unsigned> filtered_residues;
-
-// public:
-
-//   Is_disulfide_bond(){};
-
-//   Is_disulfide_bond(Is_disulfide_bond& other)
-//   {
-//     std::copy(other.filtered_residues_begin(), other.filtered_residues_end(), std::back_inserter(this->filtered_residues));
-//   };
-
-//   void add_residue(unsigned resid){this->filtered_residues.push_back(resid); };
-
-//   typename std::vector<unsigned>::iterator filtered_residues_begin() {return this->filtered_residues.begin(); };
-
-//   typename std::vector<unsigned>::iterator filtered_residues_end() {return this->filtered_residues.end(); };
-
-//   bool operator()(Residue& res) const
-//   {
-//     for(typename std::vector<unsigned>::const_iterator it = this->filtered_residues.begin();
-//         it != this->filtered_residues.end();
-//         it++)
-//       if (res.residue_sequence_number() == *it) return false;
-
-//     return true;
-//   }
-// };
-
 
 //Constructors
 

@@ -1186,7 +1186,8 @@ public:
     else
       return sse_->type();
   }
-  const Secondary_structure_element& sse() const {assert(sse_type() != Secondary_structure_element::NONE_SSE_TYPE);return *sse_;}
+  //XRT: MODIFIED THIS FOR THE MOMENT, DISCUSS WITH TOM
+  const Secondary_structure_element* sse() const {/* assert(sse_type() != Secondary_structure_element::NONE_SSE_TYPE); */return sse_;}
   
   template<class Line_format>
   Molecular_residue(const Line_format& line_format, const std::string& line,const Chain& ch):

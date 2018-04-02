@@ -46,38 +46,35 @@
 #include <boost/graph/adjacency_list.hpp>
 #endif
 
-#ifndef SBL_CSB_LEAST_RMSD_CARTESIAN_HPP_
-#define SBL_CSB_LEAST_RMSD_CARTESIAN_HPP_ 
+#ifndef _SBL_CSB_LEAST_RMSD_CARTESIAN_HPP_
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
 #endif
 
-#ifndef SBL_CSB_ALPHA_COMPLEX_OF_MOLECULAR_MODEL_HPP_
-#define SBL_CSB_ALPHA_COMPLEX_OF_MOLECULAR_MODEL_HPP_
+#ifndef _SBL_CSB_ALPHA_COMPLEX_OF_MOLECULAR_MODEL_HPP_
 #include <SBL/CSB/Alpha_complex_of_molecular_model.hpp>
 #endif
 
-#ifndef SBL_CADS_DIRECTED_ACYCLIC_GRAPH_WITH_LAYERS_HPP_
-#define SBL_CADS_DIRECTED_ACYCLIC_GRAPH_WITH_LAYERS_HPP_
+#ifndef _SBL_CADS_DIRECTED_ACYCLIC_GRAPH_WITH_LAYERS_HPP_
 #include <SBL/CADS/Directed_acyclic_graph_with_layers.hpp>
 #endif
 
-#ifndef SBL_CSB_DISULFIDE_BONDS_FINDER_HPP_
-#define SBL_CSB_DISULFIDE_BONDS_FINDER_HPP_
+#ifndef _SBL_CSB_DISULFIDE_BONDS_FINDER_HPP_
 #include <SBL/CSB/Disulfide_bonds_finder.hpp>
 #endif
 
-#ifndef SBL_CSB_INCREMENTAL_RESIDUE_CONTACT_MAP_HPP_
-#define SBL_CSB_INCREMENTAL_RESIDUE_CONTACT_MAP_HPP_
-#include <SBL/CSB/Incremental_residue_contact_map.hpp>
+#ifndef _SBL_CSB_INCREMENTAL_RESIDUE_CONTACT_MAP_BUILDER_HPP_
+#include <SBL/CSB/Incremental_residue_contact_map_builder.hpp>
 #endif
 
-#ifndef SBL_IO_ESBTL_RESIDUE_VIEW_HPP_
-#define SBL_IO_ESBTL_RESIDUE_VIEW_HPP_
+#ifndef _SBL_CSB_RIGID_COMPONENTS_GRAPH_BUILDER_HPP_
+#include <SBL/CSB/Rigid_components_graph_builder.hpp>
+#endif
+
+#ifndef _SBL_IO_ESBTL_RESIDUE_VIEW_HPP_
 #include <SBL/IO/ESBTL_residue_view.hpp>
 #endif
 
-#ifndef SBL_CSB_MOTIF_DISTANCE_COMPUTER_HPP_
-#define SBL_CSB_MOTIF_DISTANCE_COMPUTER_HPP_
+#ifndef _SBL_CSB_MOTIF_DISTANCE_COMPUTER_HPP_
 #include <SBL/CSB/Motif_distance_computer.hpp>
 #endif
 
@@ -246,9 +243,7 @@ struct T_Rigid_blocks_conformations_traits
   typedef T_Structure_builder<Polypeptide_chain>                                                                     Structure_builder;
 
   typedef SBL::CSB::T_Alignment_engine_structures_identity<Structure>
-   Alignment_engine;
-
-  typedef SBL::CSB::T_Calpha_rank_computer<Structure, Alignment_engine>                                              Calpha_rank_computer;
+  Alignment_engine;
 
   typedef SBL::CSB::T_Motif_distance_computer<Structure, Molecular_distance>                                         Motif_distance_computer;
 
@@ -263,40 +258,100 @@ struct T_Rigid_blocks_conformations_traits
   typedef typename Alpha_complex::Geom_traits                                                                         Gt;
   typedef typename Gt::Point_3                                                                                        Point_3;
 
-  typedef typename SBL::CSB::T_Incremental_residue_contact_map<Structure, Alpha_complex>                              Incremental_residue_contact_map;
-  
-  typedef typename Incremental_residue_contact_map::Contact_history_map                                               Contact_history_map; 
+  typedef typename SBL::CSB::T_Incremental_residue_contact_map_builder<Structure, Alpha_complex>                     Incremental_contact_map_builder;
 
-  //For the Morse smale theory based analyzer module... (Would need a less generic name!!! )
-  typedef Contact_history_map                                                                                         Graph;
+  typedef typename SBL::CSB::T_Rigid_components_graph_builder<Structure>                                             Rigid_components_graph_builder;
 
-  //! Get_weight functor used for the Morse theory based analyzer
-  class Get_weight
+  typedef typename Incremental_contact_map_builder::Rigid_components_graph                                           Incremental_contact_map; 
+
+  typedef typename Rigid_components_graph_builder::Rigid_components_graph                                            Rigid_components_graph; 
+
+  //! Get_weight functor used for the Morse theory based analyzer using Calpha ranks (incremental contact map)
+  class Get_weight_for_ICM
   {
-    
     //Types
-    
-    typedef boost::graph_traits<Contact_history_map>                                                                  Graph_traits;
-    
-    typedef typename Graph_traits::vertex_descriptor                                                                  Vertex;
-    
+
+    typedef Incremental_contact_map                                                                                  Graph;
+
+    typedef boost::graph_traits<Graph>                                                                               Graph_traits;
+
+    typedef typename Graph_traits::vertex_descriptor                                                                 Vertex;
+
+    typedef typename boost::property_map<Graph, boost::vertex_name_t>::const_type                                    Vertex_weight_map;
+
   public:
 
-    typedef Vertex                                                                                                    value_type;
+    typedef typename boost::property_traits<Vertex_weight_map>::value_type                                           FT;
 
-    typedef double                                                                                                    FT;
+    typedef Vertex                                                                                                   value_type;
 
-    inline FT get_vertex_weight(Vertex u, const Contact_history_map& G)const
+    inline FT get_vertex_weight(Vertex u, const Graph& G)const
     {
+
       return boost::get(boost::vertex_name, G, u);
     }
-    
-    inline FT operator()(Vertex u, const Contact_history_map& G)const
+
+    inline FT operator()(Vertex u, const Graph& G)const
     {
       return get_vertex_weight(u, G);
     }
   };
+
   
+  //! Get_weight functor used for the Morse theory based analyzer, when using the distance fusions (rigid components graph)
+  class Get_weight_for_RCG
+  {
+    //Types
+    typedef Rigid_components_graph                                                                                   Graph;
+
+    typedef boost::graph_traits<Graph>                                                                               Graph_traits;
+
+    typedef typename Graph_traits::vertex_descriptor                                                                 Vertex;
+    typedef typename Graph_traits::edge_descriptor                                                                   Edge;
+
+    typedef typename boost::property_map<Graph, boost::edge_weight_t>::const_type                                    Edge_weight_map;
+
+  public:
+
+    typedef typename boost::property_traits<Edge_weight_map>::value_type                                             FT;
+    typedef Vertex                                                                                                   value_type;
+
+
+    inline const FT& get_edge_weight(Edge e, const Graph& G)const
+    {
+      //get the edge weight property map
+      Edge_weight_map ewm = boost::get(boost::edge_weight, G);
+      return ewm(e);
+    }
+
+    inline FT get_vertex_weight(Vertex u, const Graph& G)const
+    {
+      assert(boost::out_degree(u, G) > 0);
+      //get the edge weight property map
+      Edge_weight_map ewm = boost::get(boost::edge_weight, G);
+
+      FT min_height = 0;
+
+      //for all adjacent edges, get the lowest edge weight
+      for(typename Graph_traits::out_edge_iterator it = boost::out_edges(u, G).first;
+          it != boost::out_edges(u, G).second;
+          it++)
+        if(it == boost::out_edges(u, G).first || ewm(*it) < min_height)
+          min_height = ewm(*it);
+      return min_height;
+    }
+
+    inline const FT& operator()(Edge e, const Graph& G)
+    {
+      return get_edge_weight(e, G);
+    }
+
+    inline FT operator()(Vertex u, const Graph& G)const
+    {
+      return get_vertex_weight(u, G);
+    }
+  };
+
   // Property for the vertices of the graph
   struct Vertex_property
   {
@@ -315,21 +370,20 @@ struct T_Rigid_blocks_conformations_traits
 
   // The weights correspond to the size of the cluster intersections (in this case the identical residues in each structure)
   typedef boost::property<boost::edge_weight_t, int>                                                                  Edge_weight_property;
-  
+
   //Weighted graph of intersections for the D-family matching 
   typedef boost::adjacency_list<boost::vecS, 
                                 boost::vecS, 
                                 boost::undirectedS,
                                 Vertex_property,
                                 Edge_weight_property>                                                                 Intersection_graph;
-  
+
   typedef typename boost::graph_traits<Intersection_graph>::vertex_descriptor                                         Intersection_graph_vertex;
-  
+
   typedef typename boost::graph_traits<Intersection_graph>::edge_descriptor                                           Intersection_graph_edge;
-  
+
   typedef typename boost::property_map<Intersection_graph, boost::edge_weight_t>::type                                Intersection_edge_weight_map;
 
-  
   // Writer for the intersection graph (for the .dot output)
   //Vertices in a meta cluster are red
   class Cluster_writer

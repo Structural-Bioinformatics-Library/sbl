@@ -847,9 +847,7 @@ set_particles_for_psam(MTBAnalyzerModuleConjunction* morse_smale_modules,
 {
 
   std::vector<Individual_PSAM_input> inputs;
-  // MTB_analyzer_module* MSW_one = 
-  // MTB_analyzer_module* MSW_two = 
-  
+
   Self::compare_persistence_diagrams(morse_smale_modules->get_conjunction_1(), morse_smale_modules->get_conjunction_2(), inputs);
   if(!inputs.empty())
     psam_modules->set_individual_inputs(inputs.begin(), inputs.end());

@@ -44,6 +44,8 @@
 #include <CGAL/Cartesian_d.h>
 #endif
 
+#include <CGAL/convex_hull_2.h>
+
 #include <SBL/GT/Point_cloud_rigid_registration_3.hpp>
 
 namespace SBL
@@ -76,6 +78,8 @@ namespace SBL
       typedef T_Iterative_aligner<Structure_type, Seeder, Score_computer>      Self;
 
       typedef typename CGAL::Cartesian<double>::Point_3                        Point_3;
+
+      typedef typename CGAL::Cartesian<double>::Point_2                        Point_2;
 
       typedef std::pair<int, int>                                              Aligned_pair;
 
@@ -122,6 +126,9 @@ namespace SBL
       //! The alignment strings so far
       std::vector<std::string> m_alignment_strings; 
 
+      //! The alignments represented as 2D points (lRMSD, GScore) to compute the Pareto envelope
+      std::vector<Point_2> m_score_points;
+
       //! The maximum number of iterations
       static unsigned s_num_iterations;
 
@@ -151,6 +158,8 @@ namespace SBL
       inline bool perform_initial_3D_superposition(const Seed_type& seed);
 
       inline void perform_3D_superposition(const Alignment_type& alignment);
+
+      inline double compute_current_RMSD(const Alignment_type& alignment);
 
       //Init structures necessary for later computations (SSE map and point cloud)
       inline void initialize_in_built_structures_1(const Structure_type& structure);
@@ -182,9 +191,6 @@ namespace SBL
       this->initialize_in_built_structures_2(struct_2);
 
       //COMPUTE THE SEEDS AND SEEDER SCORE
-      // if(this->m_seeder == NULL)
-      //   this->m_seeder = new Seeder();
-
       this->m_seeder_score = (this->m_seeder)(struct_1, struct_2);
 
       std::cout << "Performing iterative alignment with " << this->m_seeder.get_num_seeds() << " seeds..." << std::endl;
@@ -194,6 +200,22 @@ namespace SBL
           it != this->m_seeder.seeds_end();
           it++)
         this->work(struct_1, struct_2, *it);
+
+      //CONVEX HULL TEST
+      std::vector<Point_2> pareto;
+      CGAL::lower_hull_points_2(this->m_score_points.begin(), this->m_score_points.end(), std::back_inserter(pareto));
+      std::cout << "Pareto envelope with " << pareto.size() << " points: " << std::endl;
+      for(typename std::vector<Point_2>::iterator it = pareto.begin();
+          it != pareto.end();
+          it++)
+        std::cout << "(" << it->x() << ", " << it->y() << ")" << std::endl;
+
+      std::ofstream out_score("score_points.txt");
+      for(typename std::vector<Point_2>::iterator it = this->m_score_points.begin();
+          it != this->m_score_points.end();
+          it++)
+        out_score << it->x() << " " << it->y() << std::endl;
+      out_score.close();
 
       Alignment_type alignment = this->m_optimal_alignment.second;
 
@@ -336,10 +358,6 @@ namespace SBL
               double i_gap = this->m_D[(struct_2.size() + 1) * i + j - 1].first;
               //We add a gap instead of the j-th residue of chain B. The score is then: D[i-1, j]
               double j_gap = this->m_D[(struct_2.size() + 1) * (i - 1) + j].first;
-
-              // #ifndef NDEBUG
-              // std::cout << i << " " << j << " " << score << " " << CGAL::sqrt(CGAL::squared_distance(this->m_point_cloud_1[i-1], this->m_point_cloud_2[j-1])) << std::endl;
-              // #endif
 
               //update G scores
               this->m_scores[struct_2.size() * (i - 1) + j - 1] = score;
@@ -486,7 +504,25 @@ namespace SBL
 
           //no fixed point detected, continue the loop -> perform a new transformation
           this->perform_3D_superposition(this->m_D[opt].second);
+          double lRMSD = this->compute_current_RMSD(this->m_D[opt].second);
+          this->m_score_points.push_back(Point_2(lRMSD, this->m_D[opt].first));
         }
+    };
+
+    template <class StructureType, class Seeder, class ScoreComputer>
+    double
+    T_Iterative_aligner<StructureType, Seeder, ScoreComputer>::
+    compute_current_RMSD(const Alignment_type& alignment)
+    {
+      double RMSD = 0;
+
+      //Get the points for the registration
+      for(typename Alignment_type::const_iterator it = alignment.begin();
+          it != alignment.end();
+          it++)
+        RMSD += CGAL::squared_distance(this->m_point_cloud_1[it->first], this->m_point_cloud_2[it->second]);
+
+      return CGAL::sqrt(RMSD/alignment.size());
     };
 
     template <class StructureType, class Seeder, class ScoreComputer>

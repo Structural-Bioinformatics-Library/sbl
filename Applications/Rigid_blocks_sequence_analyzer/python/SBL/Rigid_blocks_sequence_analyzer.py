@@ -117,7 +117,7 @@ class Structure_map:
 
 class Sequence_analyzer:
 
-    __dir_line_re__ = re.compile(".*(sbl-rigid-blocks|sbl-structural-motifs-rigid)(.*)-f(\w+(-\w+)?)-f(\w+(-\w+)?)$")
+    __dir_line_re__ = re.compile(".*(sbl-rigid-blocks|sbl-structural-motifs-rigid|sbl-structural-motifs-rigid-kpax)(.*)-(f|pdb-file)(\w+(-\w+)?)-(f|pdb-file)(\w+(-\w+)?)$")
     __hmm_re__ = re.compile("([A-Z0-9]+)_([A-Z0-9]+)\.res")
     __name_line_re__ = re.compile(">([\w\.-]+)\s+(-?\d+)\s+(\d+)")
     __fasta_line_re__ = re.compile("^[A-Za-z]+")
@@ -212,12 +212,12 @@ class Sequence_analyzer:
         for dir in os.walk(self.__res_directory__):
             d = self.__dir_line_re__.search(dir[0])
             if(d):
-                partner_one = d.group(3)
-                partner_two = d.group(5)
+                partner_one = d.group(4)
+                partner_two = d.group(7)
                 print partner_one, partner_two
                 #For each comparison, update the structures (with the residue thresholds, etc...)
                 if partner_one in self.__partner_names__ and partner_two in self.__partner_names__:
-                    self.__update_structures__(d.group(3), d.group(5), dir[0])
+                    self.__update_structures__(d.group(4), d.group(7), dir[0])
 
     def __add_residues_to_structure__(self, data_base, residues, structure, threshold):
         for residue in residues:

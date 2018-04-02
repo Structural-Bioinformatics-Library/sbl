@@ -69,6 +69,10 @@ public:
 
   typedef typename Residue::Atoms_iterator Atoms_iterator;
 
+  typedef typename Residue::Chain::Model::System::Secondary_structure_element SSE;
+
+  typedef typename Residue::Chain::Model::System::Secondary_structure_element::SSE_type SSE_Type;
+
   typedef typename CGAL::Cartesian<double>::Point_3 Point_3;
 
 
@@ -152,6 +156,8 @@ public:
   inline double get_filtration() const {if(this->s_use_score) return this->m_score; return this->m_calpha_rank; }
   inline string get_domain() const {return this->m_res->atoms_begin()->get_annotations().domain; }
   inline Point_3 get_coordinates() const {return Point_3(this->x(), this->y(), this->z()); }
+  inline SSE_Type get_SSE_type(void)const{return this->m_res->sse_type(); }
+  inline const SSE* get_SSE(void)const{return this->m_res->sse(); }
 
   //Modifiers
   inline void set_rank(int new_rank){m_calpha_rank = new_rank; };

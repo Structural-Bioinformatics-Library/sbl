@@ -65,7 +65,7 @@ namespace SBL
 
       typedef AlignmentEngine                                                       Alignment_engine;
 
-      typedef T_Score_ordering_computer<Structure, Alignment_engine>                   Self;
+      typedef T_Score_ordering_computer<Structure, Alignment_engine>                Self;
 
       typedef typename Alignment_engine::Distance_difference_matrix                 DDM;
 
@@ -104,6 +104,10 @@ namespace SBL
       //! and all the usual information (i.e. residue name, sequence number...)
       typedef typename Structure::value_type                                        Residue;
 
+      typedef typename Residue::SSE_Type                                            SSE_Type;
+
+      typedef typename Residue::SSE                                                 SSE;
+
       typedef typename Residue::Atoms_iterator                                      Atoms_iterator;
 
       //! @}
@@ -137,7 +141,7 @@ namespace SBL
       std::vector<double>                                               m_C_alpha_distance_plot_two;
 
       //! A map of each residue towards a given secondary structure (if it belongs to such a structure).
-      std::vector<double>                                               m_sse_plot;
+      std::vector<unsigned>                                             m_sse_plot;
 
       //! \cond INTERNAL_PUBLIC_METHODS
   
@@ -196,15 +200,15 @@ namespace SBL
 
       inline void build_resid_difference_plot();
 
-      //XRT: AWAITING REDESIGN
       //! Builds a plot mapping each atom to a given SSE if it belongs to such a structure.
-      // void build_sse_info_plot();
+      inline void build_sse_info_plot();
 
       //XRT: REDESIGN USING THE STRUCTURE ACCESSOR
-      // std::pair<bool, SSE_type> check_sse_correspondance(int i, int j, const Structure* structure);
+      inline std::pair<bool, SSE_Type> check_sse_correspondance(const Residue& r_i, const Residue& r_j);
       //! @}
 
-      inline void print_plot_in_file(const std::string& filename, std::vector<double> plot);
+      template <class PlotType>
+      inline void print_plot_in_file(const std::string& filename, PlotType plot);
 
     };//end class T_Score_ordering_computer_module
 
@@ -257,7 +261,7 @@ namespace SBL
       this->build_score_plot();
       this->build_Calpha_distance_plot();
       this->build_resid_difference_plot();
-      // build_sse_info_plot();
+      this->build_sse_info_plot();
     };
 
     template <class Structure, class AlignmentEngine>
@@ -371,14 +375,88 @@ namespace SBL
 
     };
 
-
     template <class Structure, class AlignmentEngine>
     void
     T_Score_ordering_computer<Structure, AlignmentEngine>::
-    print_plot_in_file(const std::string& filename, std::vector<double> plot)
+    build_sse_info_plot()
+    {
+      //This function assumes that the particles in the container are in the same order as the alignment!!!
+      std::set<int> processed_atoms;
+      unsigned index = 0;
+      Alignment_type alignment = this->m_engine->get_alignment();
+
+      for(; index < m_score_ordering.size(); index ++){
+        //All atoms have been processed
+        if(processed_atoms.size() == this->m_engine->get_alignment().size()) break; 
+
+        int i = m_score_ordering[index].second.first;
+        int j = m_score_ordering[index].second.second;
+        assert(i != j);
+
+        Residue r1i = (*this->m_struct_1)[alignment[i].first];
+        Residue r1j = (*this->m_struct_1)[alignment[j].first];
+        Residue r2i = (*this->m_struct_2)[alignment[i].second];
+        Residue r2j = (*this->m_struct_2)[alignment[j].second];
+
+        std::pair<bool, SSE_Type> cond_one = check_sse_correspondance(r1i, r1j);
+        std::pair<bool, SSE_Type> cond_two = check_sse_correspondance(r2i, r2j); 
+
+        unsigned sse_code;
+        //none of the residues pairs belong to the same SSE
+        if(!(cond_one.first || cond_two.first))
+          sse_code = 0;
+        //the first residue pair belongs to the same SSE but not the second
+        else if(!cond_one.first && cond_two.first)
+          sse_code = 1;
+        //vice versa
+        else if(cond_one.first && !cond_two.first)
+          sse_code = 2;
+        else{
+          //both residue pairs belong to the same SSE, but the two SSE types are different
+          if(cond_one.second != cond_two.second) sse_code = 3;
+          //all residue pairs belong to the same SSE, and the two SSE types are identical
+          else sse_code = 4;
+        }
+
+        if(processed_atoms.find(i) == processed_atoms.end() || processed_atoms.find(j) == processed_atoms.end())
+          {
+            m_sse_plot.push_back(sse_code);
+          }
+        processed_atoms.insert(i);
+        processed_atoms.insert(j);
+      }
+    };
+
+    template <class Structure, class AlignmentEngine>
+    std::pair<bool,
+              typename T_Score_ordering_computer<Structure, AlignmentEngine>::SSE_Type>
+    T_Score_ordering_computer<Structure, AlignmentEngine>::
+    check_sse_correspondance(const Residue& r_i, const Residue& r_j)
+    {
+      const SSE* sse_i = r_i.get_SSE();
+      const SSE* sse_j = r_j.get_SSE();
+
+      //if the pointers are NULL, the residue does not belong to a SSE
+      if(sse_i == NULL or sse_j == NULL)
+        return make_pair(false, SSE::NONE_SSE_TYPE);
+
+      std::cout << sse_i->type() << " " << sse_j->type() << std::endl;
+
+      //if both residues belong to the same SSE, return true as well as the type
+      if(sse_i->type() == sse_j->type() && strcmp(sse_i->identifier().c_str(), sse_j->identifier().c_str()) == 0)
+        return make_pair(true, sse_i->type());
+      //otherwise return false
+      return make_pair(false, SSE::NONE_SSE_TYPE);
+    };
+
+    template <class Structure, class AlignmentEngine>
+    template <class PlotType>
+    void
+    T_Score_ordering_computer<Structure, AlignmentEngine>::
+    print_plot_in_file(const std::string& filename, PlotType plot)
     {
       std::ofstream out;
-      std::vector<double>::iterator it;
+      typename PlotType::iterator it;
       out.open(filename.c_str());
       for(it = plot.begin(); it != plot.end(); it++)
         out << *it << std::endl;
@@ -396,7 +474,7 @@ namespace SBL
       this->print_plot_in_file(prefix + "_CA_distance_two.txt", m_C_alpha_distance_plot_two);
       this->print_plot_in_file(prefix + "_resid_diff_one.txt", m_resid_difference_plot_one);
       this->print_plot_in_file(prefix + "_resid_diff_two.txt", m_resid_difference_plot_two);
-      //this->print_plot_in_file(prefix + "_sse_info.txt", m_sse_plot);
+      this->print_plot_in_file(prefix + "_sse_info.txt", m_sse_plot);
     };
 
 

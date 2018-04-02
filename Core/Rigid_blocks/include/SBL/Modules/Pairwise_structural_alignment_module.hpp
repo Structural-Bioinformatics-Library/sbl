@@ -729,6 +729,8 @@ namespace SBL
       out.open(filename.c_str());
       pymol_viewer = new SBL::IO::PyMOL_viewer(out);
       //pymol_viewer->set_cloning(true);
+      *pymol_viewer << "cmd.load(\"" << boost::filesystem::canonical(path_one).string() << "\")\n";
+      *pymol_viewer << "cmd.load(\"" << boost::filesystem::canonical(path_two).string() << "\")\n"; 
       *pymol_viewer << std::make_pair("Particles 1", std::make_pair(full_chain_one.begin(), full_chain_one.end()));
       *pymol_viewer << std::make_pair("Particles 2", std::make_pair(full_chain_two.begin(), full_chain_two.end()));
       *pymol_viewer << "cmd.select(\"sele\" , \"chain " << Self::s_shelf->chain_one << " and " << path_one.stem().string() << " or " 
