@@ -227,14 +227,14 @@ mapped particles).
 \sbl_begin{blue}
 \sbl_begin{remark} 
 As noticed above, a covalent bond is represented as an edge of the
-underlying graph; which implies that there is no specific ordering or
+underlying graph; which implies that there is no specific ordering on
 the vertices.  On the other hand, a canonical representation of a bond
 is easily defined by ordering its two vertices.
 Generalizing, we define a cannonized representation of
 bonds, bond angles and dihedral angles such that the first vertex
 index of the first bond is smaller than the second vertex index of the
 last bond.  (Note that this leaves no choice for the middle bond defining
-a valence angle.)
+a dihedral angle.)
 When iterating over the entities, either cannonized or its
 mirror representations can be returned. The method
 SBL::CSB::T_Molecular_covalent_structure::get_cannonized_rep returns
