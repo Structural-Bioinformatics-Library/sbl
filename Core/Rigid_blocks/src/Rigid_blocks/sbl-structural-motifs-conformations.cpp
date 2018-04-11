@@ -8,8 +8,8 @@
 #include <SBL/Models/Name_annotator_for_atoms.hpp>
 #include <SBL/Models/Domain_annotator_for_particles.hpp>
 
-#include "Rigid_blocks_conformations_traits.hpp"
-#include "Rigid_blocks_conformations_workflow.hpp"
+#include "Structural_motifs_conformations_traits.hpp"
+#include "Structural_motifs_conformations_workflow.hpp"
 
 struct Annotations
 {
@@ -30,12 +30,12 @@ typedef SBL::Models::T_Particle_annotator_collector
 
 
 
-typedef T_Rigid_blocks_conformations_traits<Annotations_loader, Particle_traits>                                   Traits;
-typedef T_Rigid_blocks_conformations_workflow<Traits>                                                              Workflow;
+typedef T_Structural_motifs_conformations_traits<Annotations_loader, Particle_traits>                              Traits;
+typedef T_Structural_motifs_conformations_workflow<Traits>                                                         Workflow;
 
 int main(int argc, char *argv[])
 {
-  Workflow workflow("sbl-rigid-blocks-conformations", "This executable takes as input two PDB files.");
+  Workflow workflow("sbl-structural-motifs-conformations", "This executable takes as input two PDB files.");
   workflow.start(argc, argv);
   workflow.report_persistent_motifs();
   return 0;

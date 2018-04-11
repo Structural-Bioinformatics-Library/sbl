@@ -47,8 +47,8 @@
 #endif
 
 
-#ifndef _SBL_CSB_KPAX_HPP_
-#include <SBL/CSB/Kpax.hpp>
+#ifndef _SBL_CSB_ITERATIVE_ALIGNER_INSTANTIATIONS_HPP_
+#include <SBL/CSB/Iterative_aligner_instantiations.hpp>
 #endif
 
 namespace SBL
@@ -65,8 +65,7 @@ namespace SBL
        \sbl_add_package_main_class{Alignment_engines,T_Alignment_engine_structures_kpax,
        Base engine for making alignments between structures using Kpax.,
 
-       \details 
-       
+       \details
        It inherits from the generic interface for all alignments and
        provide its base functionality. It also implements
        functionality specific to structural alignments\, in particular
@@ -123,7 +122,7 @@ namespace SBL
 
       //! \copydoc T_Alignment_engine::Alignment_type
      typedef typename Base::Alignment_type                                               Alignment_type;
-      
+
       //! \copydoc T_Alignment_engine::Substitution_matrix
       typedef typename Base::Substitution_matrix                                         Substitution_matrix;
 

@@ -23,13 +23,13 @@
 //                 Romain Tetley <romain.tetley@inria.fr>
 //                
 //                
-#ifndef _INCREMENTAL_RESIDUE_CONTACT_MAP_MODULE_HPP_
-#define _INCREMENTAL_RESIDUE_CONTACT_MAP_MODULE_HPP_
+#ifndef _SBL_CSB_FILTRATION_GRAPH_MODULE_HPP_
+#define _SBL_CSB_FILTRATION_GRAPH_MODULE_HPP_
 
 /**
-   \file Incremental_residue_contact_map_module.hpp
+   \file Filtration_graph_module.hpp
 
-   \brief Module building the incremental residue contact map of a given structure. 
+   \brief Module building the filtration graph of a given structure.
 
    \author Frederic Cazals, Tom Dreyfus and Romain Tetley
 
@@ -61,10 +61,10 @@ namespace SBL
 
 
     //List of classes
-    template <class ModuleTraits> class T_Incremental_residue_contact_map_module;
+    template <class ModuleTraits, class GraphBuilder> class T_Filtration_graph_module;
 
     /**
-       \sbl_add_module{Incremental_residue_contact_map_module, T_Incremental_residue_contact_map_module,
+       \sbl_add_module{Filtration_graph_module, T_Filtration_graph_module,
        Module building the so called incremental residue contact map of a set of particles.,
        \details
 
@@ -72,23 +72,25 @@ namespace SBL
        }
     */
 
-    template <class ModuleTraits>
-    class T_Incremental_residue_contact_map_module : public SBL::Modules::Module_base
+    template <class ModuleTraits, class GraphBuilder>
+    class T_Filtration_graph_module : public SBL::Modules::Module_base
     {
-  
+
       //Types
-  
+
     public:
-  
-      typedef T_Incremental_residue_contact_map_module<ModuleTraits>               Self;
-  
-      typedef SBL::Modules::Module_base                                            Base;  
+
+      typedef GraphBuilder                                                    Graph_builder;
+
+      typedef T_Filtration_graph_module<ModuleTraits, Graph_builder>          Self;
+
+      typedef SBL::Modules::Module_base                                       Base;
 
       //! \name Traits Requirements
       //! @{
-  
+
     public:
-  
+
       //! \brief Representation of the input structure.
       //! \details Should contain residues which have been previously ordered
       //! using a structural conservation criterion. Typically this is done by
@@ -97,70 +99,71 @@ namespace SBL
       //! \li Should have begin(), end() and size() functions.
       //! \li The objects it contains should have an accessor to the residue
       //! and its C-alpha rank. 
-      typedef typename ModuleTraits::Structure                             Structure;
+      typedef typename ModuleTraits::Structure                                Structure;
 
-      typedef typename ModuleTraits::Incremental_residue_contact_map       Residue_contact_map;
+      typedef typename GraphBuilder::Filtration_graph                         Filtration_graph;
 
-      typedef typename Residue_contact_map::Contact_history_map            Contact_history_map;
+      typedef typename GraphBuilder::Ordered_residue_pairs                    Ordered_residue_pairs;
 
       //! @}
       //! \name Attributes
       //! @{
 
     private:
-  
+
       //! Particle container which contains the residues of the structures.
-      Structure*                                                  m_structure;
+      Structure*                                                              m_structure;
 
       //! The file name, solely for scripting purposes
-      std::string                                                 m_file_name;
+      std::string                                                             m_file_name;
 
       //! The contact map
-      Residue_contact_map*                                        m_contact_map;
+      Graph_builder                                                           m_graph_builder;
 
-      static bool                                                 s_use_scores;
-  
+      static bool                                                             s_use_scores;
+
       //! \cond INTERNAL_PUBLIC_METHODS
-  
+
       //! @}
       //! \name Constructors / Destructors
       //! @{
-  
+
     public:
-  
+
       //! Constructs the module with default parameters, and no input / output..
-      inline T_Incremental_residue_contact_map_module(void);
-  
+      inline T_Filtration_graph_module(void);
+
       //! Constructs the module by cloning the parameters but not the input / output.
-      inline T_Incremental_residue_contact_map_module(const Self& other);
-  
+      inline T_Filtration_graph_module(const Self& other);
+
       //! \endcond
-  
+
       //! @}
       //! \name Input Accessors
       //! @{
 
       //! Returns a pointer on the models (used to initialize the data).
-      Structure*& get_structure() {return this->m_structure; };
+      inline Structure*& get_structure() {return this->m_structure; };
 
-      // Annotator*& get_annotator() {return this->m_annotator; };
+      //! Returns a reference to the ordered residue pairs from the graph builder
+      inline Ordered_residue_pairs& get_ordered_residue_pairs(void) {return this->m_graph_builder.get_ordered_residue_pairs(); };
 
       //! @}
       //! \name Output Accessors
       //! @{
 
-      Contact_history_map*& get_residue_contact_map(){return this->m_contact_map->get_residue_contact_map(); };
-  
+      inline Filtration_graph*& get_graph(){return this->m_graph_builder.get_graph(); };
+
       //! @}
       //! \name Modifiers
       //! @{
 
       void set_file_name(std::string name){this->m_file_name = name; }
-  
+
       //! @}
       //! \name Mandatory Requirements
       //! @{
-  
+
     public:
   
       //! \copydoc SBL::Modules::Module_base::run
@@ -203,105 +206,96 @@ namespace SBL
       //! \copydoc SBL::Modules::Module_base::report
       inline void report(const std::string& prefix);
 
-    };//end class T_Incremental_residue_contact_map_module
+    };//end class T_Filtration_graph_module
 
     //Implementation
     //! \cond INTERNAL_PUBLIC_METHODS
 
-    template <class ModuleTraits>
-    bool T_Incremental_residue_contact_map_module<ModuleTraits>::s_use_scores = false;
+    template <class ModuleTraits, class GraphBuilder>
+    bool T_Filtration_graph_module<ModuleTraits, GraphBuilder>::s_use_scores = false;
 
 
-    template <class ModuleTraits>
-    T_Incremental_residue_contact_map_module<ModuleTraits>::
-    T_Incremental_residue_contact_map_module(void)
+    template <class ModuleTraits, class GraphBuilder>
+    T_Filtration_graph_module<ModuleTraits, GraphBuilder>::
+    T_Filtration_graph_module(void)
       : Base()
     {
       m_structure = NULL;
-      m_contact_map = NULL;
     };
 
-    template <class ModuleTraits>
-    T_Incremental_residue_contact_map_module<ModuleTraits>::
-    T_Incremental_residue_contact_map_module(const Self& other)
+    template <class ModuleTraits, class GraphBuilder>
+    T_Filtration_graph_module<ModuleTraits, GraphBuilder>::
+    T_Filtration_graph_module(const Self& other)
       : Base()
     {
       m_structure = NULL;
-      m_contact_map = NULL;
     };
 
     //! \endcond
 
-    template <class ModuleTraits>
+    template <class ModuleTraits, class GraphBuilder>
     void
-    T_Incremental_residue_contact_map_module<ModuleTraits>::
+    T_Filtration_graph_module<ModuleTraits, GraphBuilder>::
     run(unsigned verbose, std::ostream& out)
     {
-      //Toggle the filtrations with scores rather than Calpha ranks
-      if(Self::s_use_scores) ModuleTraits::Alignment_residue::use_scores();
-
-      if(this->m_contact_map != NULL)
-        delete this->m_contact_map;
-      this->m_contact_map = new Residue_contact_map();
-      this->m_contact_map->get_structure() = this->m_structure;
-      this->m_contact_map->create_residue_contact_history_map();
-      this->m_contact_map->create_residue_contact_history_map_movie(this->m_file_name);
+      this->m_graph_builder.get_structure() = this->m_structure;
+      this->m_graph_builder.build_graph(Self::s_use_scores);
     };
 
-    template <class ModuleTraits>
+    template <class ModuleTraits, class GraphBuilder>
     bool
-    T_Incremental_residue_contact_map_module<ModuleTraits>::
+    T_Filtration_graph_module<ModuleTraits, GraphBuilder>::
     is_runnable(void)const
     {
-      return m_structure->size() > 0;
+      return (m_structure->size() > 0) & (this->m_graph_builder.is_ready());
     };
 
-    template <class ModuleTraits>
+    template <class ModuleTraits, class GraphBuilder>
     void
-    T_Incremental_residue_contact_map_module<ModuleTraits>::
+    T_Filtration_graph_module<ModuleTraits, GraphBuilder>::
     statistics(std::ostream& out)
     {
-      this->m_contact_map->statistics(out);
+      this->m_graph_builder.statistics(out);
     };
 
-    template <class ModuleTraits>
-    T_Incremental_residue_contact_map_module<ModuleTraits>*
-    T_Incremental_residue_contact_map_module<ModuleTraits>::
+    template <class ModuleTraits, class GraphBuilder>
+    T_Filtration_graph_module<ModuleTraits, GraphBuilder>*
+    T_Filtration_graph_module<ModuleTraits, GraphBuilder>::
     clone(void)const
     {
       return new Self(*this);
     };
 
-    template <class ModuleTraits>
+    template <class ModuleTraits, class GraphBuilder>
     std::string
-    T_Incremental_residue_contact_map_module<ModuleTraits>::
+    T_Filtration_graph_module<ModuleTraits, GraphBuilder>::
     get_name(void)const
     {
-      return "SBL::Modules::T_Incremental_residue_contact_map_module";
+      return "SBL::Modules::T_Filtration_graph_module";
     };
 
-    template <class ModuleTraits>
+    template <class ModuleTraits, class GraphBuilder>
     const boost::program_options::options_description*
-    T_Incremental_residue_contact_map_module<ModuleTraits>::
+    T_Filtration_graph_module<ModuleTraits, GraphBuilder>::
     get_options(void)const
     {
       return Base::get_options();
     };
 
-    template <class ModuleTraits>
+    template <class ModuleTraits, class GraphBuilder>
     boost::program_options::options_description*&
-    T_Incremental_residue_contact_map_module<ModuleTraits>::
+    T_Filtration_graph_module<ModuleTraits, GraphBuilder>::
     get_options(void)
     {
       return Base::get_options();
     };
 
-    template <class ModuleTraits>
+    template <class ModuleTraits, class GraphBuilder>
     boost::program_options::options_description
-    T_Incremental_residue_contact_map_module<ModuleTraits>::
+    T_Filtration_graph_module<ModuleTraits, GraphBuilder>::
     add_options(void)const
     {
-      boost::program_options::options_description options("Incremental residue contact map");
+      boost::program_options::options_description options("Rigid components graph builder");
       options.add_options()
         ("use-score", 
          boost::program_options::bool_switch(&this->s_use_scores)->default_value(false), 
@@ -310,17 +304,17 @@ namespace SBL
       return options;
     };
 
-    template <class ModuleTraits>
+    template <class ModuleTraits, class GraphBuilder>
     bool
-    T_Incremental_residue_contact_map_module<ModuleTraits>::
+    T_Filtration_graph_module<ModuleTraits, GraphBuilder>::
     check_options(std::string& message)const
     {
       return Base::check_options(message);
     };
 
-    // template <class ModuleTraits>
+    // template <class ModuleTraits, class GraphBuilder>
     // std::string
-    // T_Incremental_residue_contact_map_module<ModuleTraits>::
+    // T_Filtration_graph_module<ModuleTraits, GraphBuilder>::
     // get_output_prefix(void)const
     // {
     //   if(this->get_options() == NULL)
@@ -337,9 +331,9 @@ namespace SBL
     //     }
     // }
 
-    template <class ModuleTraits>
+    template <class ModuleTraits, class GraphBuilder>
     void
-    T_Incremental_residue_contact_map_module<ModuleTraits>::
+    T_Filtration_graph_module<ModuleTraits, GraphBuilder>::
     report(const std::string& prefix)
     {
     };

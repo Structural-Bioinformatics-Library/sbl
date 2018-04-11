@@ -22,8 +22,8 @@
 //                 Romain Tetley <romain.tetley@inria.fr>
 //
 //
-#ifndef _MOTIF_DISTANCE_COMPUTER_HPP_
-#define _MOTIF_DISTANCE_COMPUTER_HPP_
+#ifndef _SBL_CSB_RMSD_COMB_FOR_MOTIFS_HPP_
+#define _SBL_CSB_RMSD_COMB_FOR_MOTIFS_HPP_
 
 #ifndef _BOOST_GRAPH_ADJACENCY_LIST_HPP_
 #define _BOOST_GRAPH_ADJACENCY_LIST_HPP_
@@ -52,10 +52,10 @@
 #include <algorithm>
 
 /**
-   \file Motif_distance_computer.hpp
+   \file RMSD_comb_for_motifs.hpp
 
-   \brief From a set of structural motifs, the class defined in this file computes a distance measure
-   giving insights on the structural similarity of two protein structures.
+   \brief From a set of structural motifs, the class defined in this file computes the so-called
+   combined RMSD, a distance measure giving insights on the structural similarity of two protein structures.
 
    \author Frederic Cazals and Romain Tetley
 
@@ -78,10 +78,10 @@ namespace SBL
   {
 
     //List of classes
-    template <class Structure, class MolecularDistance> class T_Motif_distance_computer;
+    template <class Structure, class MolecularDistance> class T_RMSD_comb_for_motifs;
 
     template <class Structure, class MolecularDistance>
-    class T_Motif_distance_computer
+    class T_RMSD_comb_for_motifs
     {
 
       //Types
@@ -90,7 +90,7 @@ namespace SBL
 
       typedef MolecularDistance                                                     Molecular_distance;
 
-      typedef T_Motif_distance_computer<Structure, Molecular_distance>              Self;
+      typedef T_RMSD_comb_for_motifs<Structure, Molecular_distance>                 Self;
 
       typedef std::pair<int, int>                                                   Aligned_pair;
 
@@ -216,7 +216,7 @@ namespace SBL
   
     public:
 
-      inline T_Motif_distance_computer(void) {};
+      inline T_RMSD_comb_for_motifs(void) {};
   
       //! \endcond
 
@@ -251,20 +251,17 @@ namespace SBL
 
       inline void get_component(const std::vector<unsigned>& components, std::vector<Motif_graph_vertex> & component, unsigned component_index, unsigned graph_part) const;
 
-      template <class InputIterator, class OutputIterator>
-      inline OutputIterator copy_coordinates(InputIterator begin, InputIterator end, OutputIterator out) const;
-
       inline unsigned compute_weight(const Structure& first_motif, const Structure& second_motif) const;
 
       //! @}
 
-    };// end class T_Motif_distance_computer
+    };// end class T_RMSD_comb_for_motifs
 
     //Implementaion
 
     template <class Structure, class MolecularDistance>
     void
-    T_Motif_distance_computer<Structure, MolecularDistance>::
+    T_RMSD_comb_for_motifs<Structure, MolecularDistance>::
     add_structural_motif(Structure* motif_one, Structure* motif_two)
     {
       //add a vertex for each part of the motif (one for each structure)
@@ -311,7 +308,7 @@ namespace SBL
     template <class Structure, class MolecularDistance>
     template <class OutputIterator>
     void
-    T_Motif_distance_computer<Structure, MolecularDistance>::
+    T_RMSD_comb_for_motifs<Structure, MolecularDistance>::
     get_all_motifs(OutputIterator out)
     {
       for(typename Motif_graph_part::iterator it = this->m_part_one.begin();
@@ -330,7 +327,7 @@ namespace SBL
     template <class Structure, class MolecularDistance>
     template <class OutputIterator>
     void
-    T_Motif_distance_computer<Structure, MolecularDistance>::
+    T_RMSD_comb_for_motifs<Structure, MolecularDistance>::
     get_component_motifs(unsigned i, OutputIterator out)
     {
       assert(i < this->m_num_components);
@@ -355,7 +352,7 @@ namespace SBL
 
     template <class Structure, class MolecularDistance>
     unsigned
-    T_Motif_distance_computer<Structure, MolecularDistance>::
+    T_RMSD_comb_for_motifs<Structure, MolecularDistance>::
     compute_weight(const Structure& first_motif, const Structure& second_motif) const
     {
       unsigned intersection = 0;
@@ -371,7 +368,7 @@ namespace SBL
 
     template <class Structure, class MolecularDistance>
     double
-    T_Motif_distance_computer<Structure, MolecularDistance>::
+    T_RMSD_comb_for_motifs<Structure, MolecularDistance>::
     compute_distance() 
     {
       unsigned num_vertices = boost::num_vertices(this->m_motif_graph);
@@ -469,41 +466,21 @@ namespace SBL
 
     template <class Structure, class MolecularDistance>
     void
-    T_Motif_distance_computer<Structure, MolecularDistance>::
+    T_RMSD_comb_for_motifs<Structure, MolecularDistance>::
     get_component(const std::vector<unsigned>& components, std::vector<Motif_graph_vertex>& component, unsigned component_index, unsigned graph_part) const
     {
       typename boost::graph_traits <Motif_graph>::vertex_iterator vi, vend;
       boost::tie(vi, vend) = boost::vertices(this->m_motif_graph);
 
       for(; vi != vend; vi++)
-        if(components[*vi] == component_index & this->m_motif_graph[*vi].part == graph_part)
+        if((components[*vi] == component_index) & (this->m_motif_graph[*vi].part == graph_part))
           component.push_back(*vi);
     }
 
     template <class Structure, class MolecularDistance>
-    template <class InputIterator, class OutputIterator>
-    OutputIterator
-    T_Motif_distance_computer<Structure, MolecularDistance>::
-    copy_coordinates(InputIterator begin,
-                     InputIterator end,
-                     OutputIterator out) const
-    {
-      for(InputIterator it = begin; it != end; it++)
-        {
-          *out = it->x();
-          out++;
-          *out = it->y();
-          out++;
-          *out = it->z();
-          out++;
-        }
-      return out;
-    };
-
-    template <class Structure, class MolecularDistance>
     template <class Archive>
     void 
-    T_Motif_distance_computer<Structure, MolecularDistance>::
+    T_RMSD_comb_for_motifs<Structure, MolecularDistance>::
     serialize(Archive& ar, const unsigned BOOST_PFTO int version)
     {
       ar & boost::serialization::make_nvp("num_components", this->m_num_components);

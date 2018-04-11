@@ -23,10 +23,10 @@
 //                 Romain Tetley
 // Contact       : sbl-contact@inria.fr
 //
-#ifndef _SBL_CSB_KPAX_SEEDER_HPP_
-#define _SBL_CSB_KPAX_SEEDER_HPP_
+#ifndef _SBL_CSB_SEEDER_KPAX_HPP_
+#define _SBL_CSB_SEEDER_KPAX_HPP_
 
-/** \file Kpax_seeder.hpp
+/** \file Seeder_kpax.hpp
     \brief Given two structures (as list of cannonized C-alpha paths), compute the K-scores and find suitable seeds for the iterative aligner.  
    \author F. Cazals and T. Dreyfus and R. Tetley
    \details 
@@ -47,25 +47,25 @@ namespace SBL
   {
 
     template <class StructureType>
-    class T_Kpax_seeder;
+    class T_Seeder_kpax;
 
 
     /**
-       \sbl_add_package_main_class{Kpax_seeder, T_Kpax_seeder,
+       \sbl_add_package_main_class{Seeder_kpax, T_Seeder_kpax,
 
-       \details Given two structures, align them using Kpax_seeder,
+       \details Given two structures, align them using Seeder_kpax,
        }
     */
 
     template <class StructureType>
-    class T_Kpax_seeder
+    class T_Seeder_kpax
     {
 
     public:
 
       typedef StructureType                                 Structure_type;
 
-      typedef T_Kpax_seeder<Structure_type>                 Self;
+      typedef T_Seeder_kpax<Structure_type>                 Self;
 
       typedef typename Structure_type::value_type           Canonized_residue;
 
@@ -172,10 +172,10 @@ namespace SBL
     public:
 
       //! Default constructor
-      inline T_Kpax_seeder();
+      inline T_Seeder_kpax();
 
       //! Copy constructor
-      inline T_Kpax_seeder(const Self& other);
+      inline T_Seeder_kpax(const Self& other);
 
       //! @}
       //! \name Internal public methods
@@ -249,16 +249,16 @@ namespace SBL
 
       //! @}
 
-    }; //end class T_Kpax_seeder
+    }; //end class T_Seeder_kpax
 
     template <class StructureType>
     int
-    T_Kpax_seeder<StructureType>::
+    T_Seeder_kpax<StructureType>::
     s_n = 3;
 
     template <class StructureType>
-    typename T_Kpax_seeder<StructureType>::Canonized_segment
-    T_Kpax_seeder<StructureType>::
+    typename T_Seeder_kpax<StructureType>::Canonized_segment
+    T_Seeder_kpax<StructureType>::
     s_strand = {
       {-2, Point_3(4.12383, 0.230488, 5.38752)},
       {-1, Point_3(3.28553, -0.664512, 1.79051)},
@@ -267,8 +267,8 @@ namespace SBL
     };
 
     template <class StructureType>
-    typename T_Kpax_seeder<StructureType>::Canonized_segment
-    T_Kpax_seeder<StructureType>::
+    typename T_Seeder_kpax<StructureType>::Canonized_segment
+    T_Seeder_kpax<StructureType>::
     s_helix = {
       {-2, Point_3(4.66262, 2.68212, -0.480047)},
       {-1, Point_3(3.63558, -0.734227, 0.830437)},
@@ -279,52 +279,52 @@ namespace SBL
     //local ponderation
     template <class StructureType>
     double
-    T_Kpax_seeder<StructureType>::
+    T_Seeder_kpax<StructureType>::
     s_w_l = 0.5;
 
     //spatial ponderation
     template <class StructureType>
     double
-    T_Kpax_seeder<StructureType>::
+    T_Seeder_kpax<StructureType>::
     s_w_s = 0.5;
 
     //blossum ponderation
     template <class StructureType>
     double
-    T_Kpax_seeder<StructureType>::
+    T_Seeder_kpax<StructureType>::
     s_w_b = 0;
 
     //approximate rho, could get more precise version
     template <class StructureType>
     double
-    T_Kpax_seeder<StructureType>::
+    T_Seeder_kpax<StructureType>::
     s_rho = 0.1;
 
     template <class StructureType>
     double
-    T_Kpax_seeder<StructureType>::
+    T_Seeder_kpax<StructureType>::
     s_k_thr = 0.05;
 
     //k score matrix filename
     template <class StructureType>
     std::string
-    T_Kpax_seeder<StructureType>::
+    T_Seeder_kpax<StructureType>::
     s_k_filename = "";
 
     //k score matrix filename
     template <class StructureType>
     std::string
-    T_Kpax_seeder<StructureType>::
+    T_Seeder_kpax<StructureType>::
     s_align_filename = "";
 
     template <class StructureType>
     double
-    T_Kpax_seeder<StructureType>::
+    T_Seeder_kpax<StructureType>::
     s_k_bias = 1.0;
 
     template <class StructureType>
-    typename T_Kpax_seeder<StructureType>::Parameter_map
-    T_Kpax_seeder<StructureType>::
+    typename T_Seeder_kpax<StructureType>::Parameter_map
+    T_Seeder_kpax<StructureType>::
     s_sigmas = {
       {-3 , 5.414},
       {-2 , 3.557},
@@ -337,8 +337,8 @@ namespace SBL
 
     //default taus
     template <class StructureType>
-    typename T_Kpax_seeder<StructureType>::Parameter_map
-    T_Kpax_seeder<StructureType>::
+    typename T_Seeder_kpax<StructureType>::Parameter_map
+    T_Seeder_kpax<StructureType>::
     s_taus = {
       {-3 , 5.595},
       {-2 , 3.953},
@@ -351,8 +351,8 @@ namespace SBL
 
     //default betas
     template <class StructureType>
-    typename T_Kpax_seeder<StructureType>::Parameter_map
-    T_Kpax_seeder<StructureType>::
+    typename T_Seeder_kpax<StructureType>::Parameter_map
+    T_Seeder_kpax<StructureType>::
     s_betas = {
       {-3 , 1},
       {-2 , 1},
@@ -390,21 +390,21 @@ namespace SBL
 
     //Implementation
     template <class StructureType>
-    T_Kpax_seeder<StructureType>::
-    T_Kpax_seeder()
+    T_Seeder_kpax<StructureType>::
+    T_Seeder_kpax()
     {
     };
 
     //Implementation
     template <class StructureType>
-    T_Kpax_seeder<StructureType>::
-    T_Kpax_seeder(const Self& other)
+    T_Seeder_kpax<StructureType>::
+    T_Seeder_kpax(const Self& other)
     {
     };
 
     template <class StructureType>
     void
-    T_Kpax_seeder<StructureType>::
+    T_Seeder_kpax<StructureType>::
     add_options(boost::program_options::options_description& options)
     {
       options.add_options()
@@ -420,7 +420,7 @@ namespace SBL
 
     template <class StructureType>
     void
-    T_Kpax_seeder<StructureType>::
+    T_Seeder_kpax<StructureType>::
     load_seed_alignment(const Structure_type& struct_1, const Structure_type& struct_2, Seed_type& alignment)
     {
       assert(!this->m_K_scores.empty());
@@ -451,7 +451,7 @@ namespace SBL
 
     template <class StructureType>
     void
-    T_Kpax_seeder<StructureType>::
+    T_Seeder_kpax<StructureType>::
     load_k_score_matrix(const Structure_type& struct_1, const Structure_type& struct_2)
     {
       //initialize the k score matrix
@@ -478,7 +478,7 @@ namespace SBL
     template <class StructureType>
     template <class ParticleCoordinates>
     double
-    T_Kpax_seeder<StructureType>::
+    T_Seeder_kpax<StructureType>::
     compute_squared_distance(const ParticleCoordinates& pc1, const ParticleCoordinates& pc2)const 
     {
       return (pc1[0] - pc2[0]) * (pc1[0] - pc2[0]) + (pc1[1] - pc2[1]) * (pc1[1] - pc2[1]) + (pc1[2] - pc2[2]) * (pc1[2] - pc2[2]);
@@ -487,7 +487,7 @@ namespace SBL
     //XRT: TEST
     template <class StructureType>
     double
-    T_Kpax_seeder<StructureType>::
+    T_Seeder_kpax<StructureType>::
     get_multiplicity(const Canonized_residue& CA_i, const Canonized_residue& CA_j)
     {
       std::set<int> range_i = CA_i.get_segment_range();
@@ -503,7 +503,7 @@ namespace SBL
 
     template <class StructureType>
     double
-    T_Kpax_seeder<StructureType>::
+    T_Seeder_kpax<StructureType>::
     compute_local_score(const Canonized_residue& CA_i, const Canonized_residue& CA_j, int n)
     {
       double exponent = 0;
@@ -530,7 +530,7 @@ namespace SBL
 
     template <class StructureType>
     double
-    T_Kpax_seeder<StructureType>::
+    T_Seeder_kpax<StructureType>::
     compute_spatial_score(const Canonized_residue& CA_i, const Canonized_residue& CA_j, int n)
     {
       double exponent = 0;
@@ -554,7 +554,7 @@ namespace SBL
 
     template <class StructureType>
     double
-    T_Kpax_seeder<StructureType>::
+    T_Seeder_kpax<StructureType>::
     compute_blosum_score(const Canonized_residue& CA_i, const Canonized_residue& CA_j)
     {
       //XRT:: TO BE IMPLEMENTED (IN HIS PAPER DAVE RITCHIE USES W_B = 0 AS DEFAULT)
@@ -563,7 +563,7 @@ namespace SBL
 
     template <class StructureType>
     double
-    T_Kpax_seeder<StructureType>::
+    T_Seeder_kpax<StructureType>::
     compute_K_score(const Canonized_residue& CA_i, const Canonized_residue& CA_j, bool spatial)
     {
       double K_ij_local = this->compute_local_score(CA_i, CA_j);
@@ -579,7 +579,7 @@ namespace SBL
 
     template <class StructureType>
     bool
-    T_Kpax_seeder<StructureType>::
+    T_Seeder_kpax<StructureType>::
     is_chain_break_i(unsigned i)
     {
       return CGAL::sqrt(CGAL::squared_distance(this->m_point_cloud_1[i], this->m_point_cloud_1[i-1])) > (1.5 * 3.8);
@@ -587,7 +587,7 @@ namespace SBL
 
     template <class StructureType>
     bool
-    T_Kpax_seeder<StructureType>::
+    T_Seeder_kpax<StructureType>::
     is_chain_break_j(unsigned j)
     {
       return CGAL::sqrt(CGAL::squared_distance(this->m_point_cloud_2[j], this->m_point_cloud_2[j-1])) > (1.5 * 3.8);
@@ -595,7 +595,7 @@ namespace SBL
 
     template <class StructureType>
     double
-    T_Kpax_seeder<StructureType>::
+    T_Seeder_kpax<StructureType>::
     get_gap_penalty_i(unsigned i)
     {
 
@@ -622,7 +622,7 @@ namespace SBL
 
     template <class StructureType>
     double
-    T_Kpax_seeder<StructureType>::
+    T_Seeder_kpax<StructureType>::
     get_gap_penalty_j(unsigned j)
     {
 
@@ -649,7 +649,7 @@ namespace SBL
 
     template <class StructureType>
     void
-    T_Kpax_seeder<StructureType>::
+    T_Seeder_kpax<StructureType>::
     initialize_in_built_structures_1(const Structure_type& structure)
     {
       Canonized_residue template_helix, template_strand;
@@ -678,7 +678,7 @@ namespace SBL
 
     template <class StructureType>
     void
-    T_Kpax_seeder<StructureType>::
+    T_Seeder_kpax<StructureType>::
     initialize_in_built_structures_2(const Structure_type& structure)
     {
       Canonized_residue template_helix, template_strand;
@@ -707,7 +707,7 @@ namespace SBL
 
     template <class StructureType>
     void
-    T_Kpax_seeder<StructureType>::
+    T_Seeder_kpax<StructureType>::
     write_k_score_matrix(const Structure_type& struct_1, const Structure_type& struct_2)
     {
       assert(!this->m_K_scores.empty());
@@ -731,7 +731,7 @@ namespace SBL
 
     template <class StructureType>
     void
-    T_Kpax_seeder<StructureType>::
+    T_Seeder_kpax<StructureType>::
     write_local_distance_matrix(const Structure_type& struct_1, const Structure_type& struct_2)
     {
       std::ofstream out("local_score.csv");
@@ -756,7 +756,7 @@ namespace SBL
 
     template <class StructureType>
     void
-    T_Kpax_seeder<StructureType>::
+    T_Seeder_kpax<StructureType>::
     write_spatial_distance_matrix(const Structure_type& struct_1, const Structure_type& struct_2)
     {
       std::ofstream out("spatial_score.csv");
@@ -781,7 +781,7 @@ namespace SBL
 
     template <class StructureType>
     void
-    T_Kpax_seeder<StructureType>::
+    T_Seeder_kpax<StructureType>::
     work(const Structure_type& struct_1, const Structure_type& struct_2, bool matrix_loaded)
     {
       //Index 0 represents the case where no residue is taken from the corresponding chain
@@ -853,7 +853,7 @@ namespace SBL
 
     template <class StructureType>
     void
-    T_Kpax_seeder<StructureType>::
+    T_Seeder_kpax<StructureType>::
     trace_back(const Structure_type& struct_1, const Structure_type& struct_2, Seed_type& alignment)
     {
       // std::size_t i = struct_1.size();
@@ -900,7 +900,7 @@ namespace SBL
 
     template <class StructureType>
     void
-    T_Kpax_seeder<StructureType>::
+    T_Seeder_kpax<StructureType>::
     write_distance_histograms(const Structure_type& struct_1, const Structure_type& struct_2)
     {
       std::ofstream minus3("dist_m_3.txt");
@@ -938,7 +938,7 @@ namespace SBL
 
     template <class StructureType>
     double
-    T_Kpax_seeder<StructureType>::
+    T_Seeder_kpax<StructureType>::
     find_seeds(const Structure_type& struct_1, const Structure_type& struct_2, const Seed_type& alignment)
     {
       Seed_type gapless_alignment;
@@ -967,9 +967,9 @@ namespace SBL
     };
 
     template <class StructureType>
-    typename T_Kpax_seeder<StructureType>::
+    typename T_Seeder_kpax<StructureType>::
     Score_type
-    T_Kpax_seeder<StructureType>::
+    T_Seeder_kpax<StructureType>::
     operator()(const StructureType& struct_1, const StructureType& struct_2)
     {
 

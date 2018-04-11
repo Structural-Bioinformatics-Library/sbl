@@ -42,7 +42,6 @@
 #include <SBL/CSB/Canonize_conformation.hpp>
 #endif
 
-
 #ifndef _CGAL_CARTESIAN_D_H_
 #define _CGAL_CARTESIAN_D_H_
 #include <CGAL/Cartesian_d.h>
@@ -78,6 +77,8 @@ public:
   typedef char                                                                                     Residue_name;
 
   typedef typename Residue::Atoms_iterator                                                         Atoms_iterator;
+
+  typedef typename Residue::Chain::Model::System::Secondary_structure_element                      SSE;
 
   typedef typename Residue::Chain::Model::System::Secondary_structure_element::SSE_type            SSE_Type;
 

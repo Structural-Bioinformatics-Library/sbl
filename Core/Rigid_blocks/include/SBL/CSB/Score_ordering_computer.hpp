@@ -261,7 +261,7 @@ namespace SBL
       this->build_score_plot();
       this->build_Calpha_distance_plot();
       this->build_resid_difference_plot();
-      this->build_sse_info_plot();
+      //this->build_sse_info_plot();
     };
 
     template <class Structure, class AlignmentEngine>
@@ -474,7 +474,7 @@ namespace SBL
       this->print_plot_in_file(prefix + "_CA_distance_two.txt", m_C_alpha_distance_plot_two);
       this->print_plot_in_file(prefix + "_resid_diff_one.txt", m_resid_difference_plot_one);
       this->print_plot_in_file(prefix + "_resid_diff_two.txt", m_resid_difference_plot_two);
-      this->print_plot_in_file(prefix + "_sse_info.txt", m_sse_plot);
+      //this->print_plot_in_file(prefix + "_sse_info.txt", m_sse_plot);
     };
 
 

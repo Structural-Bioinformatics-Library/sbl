@@ -21,28 +21,27 @@
 // Author(s)     : Frédéric Cazals <frederic.cazals@inria.fr>
 //                 Tom Dreyfus <tom.dreyfus@inria.fr>
 //                 Romain Tetley <romain.tetley@inria.fr>
-//                
-//                
-#ifndef _MOTIF_DISTANCE_COMPUTER_MODULE_HPP_
-#define _MOTIF_DISTANCE_COMPUTER_MODULE_HPP_
+//
+//
+#ifndef _SBL_MODULES_RMSD_COMB_FOR_MOTIFS_MODULE_HPP_
+#define _SBL_MODULES_RMSD_COMB_FOR_MOTIFS_MODULE_HPP_
 
 /**
-   \file Motif_distance_computer_module.hpp
+   \file RMSD_comb_for_motifs_module.hpp
 
-   \brief Module computing the motif distance between two structures. 
+   \brief Module computing the motif combined RMSD between two structures. 
 
    \author Frederic Cazals, Tom Dreyfus and Romain Tetley
 
-   \details 
+   \details
 
    <b>Namespace</b>: Modules\n
 
    <b>Dependency level</b>: 0\n
 
    <b>Dependency list</b>: None\n
- 
-   <b>External Dependency list</b> :
 
+   <b>External Dependency list</b> :
 */
 
 #ifndef _SBL_MODULES_MODULE_BASE_HPP_
@@ -69,11 +68,11 @@ namespace SBL
   {
 
     //List of classes
-    template <class ModuleTraits> class T_Motif_distance_computer_module;
+    template <class ModuleTraits> class T_RMSD_comb_for_motifs_module;
 
 
     template <class ModuleTraits>
-    class T_Motif_distance_computer_module : public SBL::Modules::Module_base
+    class T_RMSD_comb_for_motifs_module : public SBL::Modules::Module_base
     {
       //Types
 
@@ -81,7 +80,7 @@ namespace SBL
 
       typedef ModuleTraits                                                  Module_traits;
 
-      typedef T_Motif_distance_computer_module<Module_traits>               Self;
+      typedef T_RMSD_comb_for_motifs_module<Module_traits>                  Self;
 
       typedef SBL::Modules::Module_base                                     Base;
 
@@ -89,19 +88,19 @@ namespace SBL
       //! @{
 
     public:
-  
+
       //! \brief Representation of the input structure.
       typedef typename Module_traits::Structure                            Structure;
 
       //! \brief Builds the motif graph and computes the combined motif lRMSD
-      typedef typename ModuleTraits::Motif_distance_computer               Motif_distance_computer;
+      typedef typename ModuleTraits::RMSD_comb_for_motifs                  RMSD_comb_for_motifs;
 
       //! brief A pair of structural motifs
       typedef std::pair<Structure*, Structure*>                            Motif_pairing;
 
       //! brief To serialize the results
       typedef boost::archive::xml_oarchive                                 Archive_type;
-  
+
     private:
 
       //!The structures
@@ -109,10 +108,10 @@ namespace SBL
       Structure*                                                           m_struct_2;
 
       //! The motif distance computer
-      Motif_distance_computer                                              m_motif_distance_computer;
+      RMSD_comb_for_motifs                                                 m_motif_rmsd_comb_computer;
 
       //! The motif distance
-      double                                                               m_motif_distance;
+      double                                                               m_motif_rmsd_comb;
 
       //! All the motifs found 
       std::vector<Motif_pairing>                                           m_structural_motifs;
@@ -127,9 +126,9 @@ namespace SBL
 
     public:
 
-      inline T_Motif_distance_computer_module(void);
+      inline T_RMSD_comb_for_motifs_module(void);
 
-      inline T_Motif_distance_computer_module(const Self& other);
+      inline T_RMSD_comb_for_motifs_module(const Self& other);
 
       //! \endcond
   
@@ -151,10 +150,10 @@ namespace SBL
       //! @{
 
       //! \brief Return the so called combined motif lRMSD (as defined in the user manual)
-      inline double get_combined_motif_lRMSD() {return this->m_motif_distance; };
+      inline double get_combined_motif_lRMSD() {return this->m_motif_rmsd_comb; };
 
       //! Return the number of components in the motif graph
-      inline unsigned get_num_components() {return this->m_motif_distance_computer.get_num_components(); };
+      inline unsigned get_num_components() {return this->m_motif_rmsd_comb_computer.get_num_components(); };
 
       //! Return all the motifs
       template <class OutputIterator>
@@ -206,25 +205,25 @@ namespace SBL
 
       //! @}
 
-    };//end class T_Motif_distance_computer_module
+    };//end class T_RMSD_comb_for_motifs_module
 
     //Implementation
 
     template <class ModuleTraits>
-    std::string T_Motif_distance_computer_module<ModuleTraits>::s_motif_filename = "";
+    std::string T_RMSD_comb_for_motifs_module<ModuleTraits>::s_motif_filename = "";
 
     //! \cond INTERNAL_PUBLIC_METHODS
 
     template <class ModuleTraits>
-    T_Motif_distance_computer_module<ModuleTraits>::
-    T_Motif_distance_computer_module(void)
+    T_RMSD_comb_for_motifs_module<ModuleTraits>::
+    T_RMSD_comb_for_motifs_module(void)
       : Base()
     {
     };
 
     template <class ModuleTraits>
-    T_Motif_distance_computer_module<ModuleTraits>::
-    T_Motif_distance_computer_module(const Self& other)
+    T_RMSD_comb_for_motifs_module<ModuleTraits>::
+    T_RMSD_comb_for_motifs_module(const Self& other)
       : Base()
     {
     };
@@ -233,7 +232,7 @@ namespace SBL
 
     template <class ModuleTraits>
     bool
-    T_Motif_distance_computer_module<ModuleTraits>::
+    T_RMSD_comb_for_motifs_module<ModuleTraits>::
     is_runnable(void) const
     {
       return this->m_structural_motifs.size() > 0;
@@ -242,31 +241,31 @@ namespace SBL
 
     template <class ModuleTraits>
     void
-    T_Motif_distance_computer_module<ModuleTraits>::
+    T_RMSD_comb_for_motifs_module<ModuleTraits>::
     run(unsigned verbose, std::ostream& out)
     {
       for(typename std::vector<Motif_pairing>::iterator it = this->m_structural_motifs.begin();
           it != this->m_structural_motifs.end();
           it++)
-        this->m_motif_distance_computer.add_structural_motif(it->first, it->second);
+        this->m_motif_rmsd_comb_computer.add_structural_motif(it->first, it->second);
 
-      this->m_motif_distance = this->m_motif_distance_computer.compute_distance();
+      this->m_motif_rmsd_comb = this->m_motif_rmsd_comb_computer.compute_distance();
     };
 
     template <class ModuleTraits>
     void
-    T_Motif_distance_computer_module<ModuleTraits>::
+    T_RMSD_comb_for_motifs_module<ModuleTraits>::
     statistics(std::ostream& out)
     {
       std::cout << "Number of structural motifs: " << this->m_structural_motifs.size() << std::endl;
-      std::cout << "Number of motif graph components: " << this->m_motif_distance_computer.get_num_components() << std::endl;
-      std::cout << "Flexible lRMSD: " << this->m_motif_distance << std::endl;
+      std::cout << "Number of motif graph components: " << this->m_motif_rmsd_comb_computer.get_num_components() << std::endl;
+      std::cout << "Flexible lRMSD: " << this->m_motif_rmsd_comb << std::endl;
     };
 
     template <class ModuleTraits>
-    typename T_Motif_distance_computer_module<ModuleTraits>::
+    typename T_RMSD_comb_for_motifs_module<ModuleTraits>::
     Self*
-    T_Motif_distance_computer_module<ModuleTraits>::
+    T_RMSD_comb_for_motifs_module<ModuleTraits>::
     clone(void)const
     {
       return new Self(*this);
@@ -275,7 +274,7 @@ namespace SBL
     template <class ModuleTraits>
     template <class OutputIterator>
     void
-    T_Motif_distance_computer_module<ModuleTraits>::
+    T_RMSD_comb_for_motifs_module<ModuleTraits>::
     get_all_motifs(OutputIterator out)
     {
       //these maps are required to get the position in the structure from the residue sequence number of
@@ -305,7 +304,7 @@ namespace SBL
     template <class ModuleTraits>
     template <class OutputIterator>
     void
-    T_Motif_distance_computer_module<ModuleTraits>::
+    T_RMSD_comb_for_motifs_module<ModuleTraits>::
     get_component_motifs(unsigned i, OutputIterator out)
     {
       //these maps are required to get the position in the structure from the residue sequence number of
@@ -319,7 +318,7 @@ namespace SBL
         resid_to_index_map_2[(*this->m_struct_2)[j].residue_sequence_number()] = j;
 
       std::vector<Motif_pairing> component_motifs;
-      this->m_motif_distance_computer.get_component_motifs(i, std::back_inserter(component_motifs));
+      this->m_motif_rmsd_comb_computer.get_component_motifs(i, std::back_inserter(component_motifs));
 
       for(typename std::vector<Motif_pairing>::iterator it = component_motifs.begin();
           it != component_motifs.end();
@@ -337,7 +336,7 @@ namespace SBL
 
     template <class ModuleTraits>
     void
-    T_Motif_distance_computer_module<ModuleTraits>::
+    T_RMSD_comb_for_motifs_module<ModuleTraits>::
     load_motifs_from_file(void)
     {
       if(this->s_motif_filename.compare("") == 0)
@@ -351,16 +350,9 @@ namespace SBL
 
       //maps to keep track of resid -> index in structure
       for(std::size_t i = 0; i < this->m_struct_1->size(); i++)
-        {
           res_id_to_index_map_one[(*this->m_struct_1)[i].residue_sequence_number()] = i;
-          //std::cout << (*this->m_struct_1)[i].residue_sequence_number() << " " << i << std::endl;
-        }
       for(std::size_t i = 0; i < this->m_struct_2->size(); i++)
-        {
           res_id_to_index_map_two[(*this->m_struct_2)[i].residue_sequence_number()] = i;
-          //std::cout << (*this->m_struct_2)[i].residue_sequence_number() << " " << i << std::endl;
-        }
-        
 
       std::ifstream motif_file(this->s_motif_filename.c_str());
       std::string line;
@@ -387,15 +379,15 @@ namespace SBL
 
     template <class ModuleTraits>
     std::string
-    T_Motif_distance_computer_module<ModuleTraits>::
+    T_RMSD_comb_for_motifs_module<ModuleTraits>::
     get_name(void)const
     {
-      return "SBL::Modules::T_Motif_distance_computer_module";
+      return "SBL::Modules::T_RMSD_comb_for_motifs_module";
     };
 
     template <class ModuleTraits>
     void
-    T_Motif_distance_computer_module<ModuleTraits>::
+    T_RMSD_comb_for_motifs_module<ModuleTraits>::
     report(const std::string& prefix)
     {
       std::ofstream out((prefix + "motif_graph.xml").c_str());
@@ -410,7 +402,7 @@ namespace SBL
 
     template <class ModuleTraits>
     boost::program_options::options_description
-    T_Motif_distance_computer_module<ModuleTraits>::
+    T_RMSD_comb_for_motifs_module<ModuleTraits>::
     add_options(void)const
     {
       boost::program_options::options_description options("Motif lRMSD computer");
@@ -424,11 +416,11 @@ namespace SBL
     template <class ModuleTraits>
     template <class Archive>
     void
-    T_Motif_distance_computer_module<ModuleTraits>::
+    T_RMSD_comb_for_motifs_module<ModuleTraits>::
     serialize(Archive& ar, const unsigned BOOST_PFTO int version)
     {
-      ar & boost::serialization::make_nvp("combined_lrmsd", this->m_motif_distance);
-      ar & boost::serialization::make_nvp("motif_graph", this->m_motif_distance_computer);
+      ar & boost::serialization::make_nvp("combined_lrmsd", this->m_motif_rmsd_comb);
+      ar & boost::serialization::make_nvp("motif_graph", this->m_motif_rmsd_comb_computer);
     };
 
   }//end namespace Modules

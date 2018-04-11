@@ -32,8 +32,8 @@
 #include <SBL/Modules/Module_based_workflow.hpp>
 #endif
 
-#ifndef _SBL_MODULES_MOTIF_DISTANCE_COMPUTER_MODULE_HPP_
-#include <SBL/Modules/Motif_distance_computer_module.hpp>
+#ifndef _SBL_MODULES_RMSD_COMB_FOR_MOTIFS_MODULE_HPP_
+#include <SBL/Modules/RMSD_comb_for_motifs_module.hpp>
 #endif
 
 //Standard libraries
@@ -50,10 +50,10 @@
 
 //List of classes
 template <class Traits>
-class T_Combined_lRMSD_workflow;
+class T_Combined_RMSD_workflow;
 
 template <class Traits>
-class T_Combined_lRMSD_workflow
+class T_Combined_RMSD_workflow
 {
 
   //Types
@@ -73,7 +73,8 @@ private:
 
   private:
 
-  typedef SBL::Modules::T_Motif_distance_computer_module<Traits>                Combined_lRMSD_module;
+  //! To compute the weighted RMSD between two structures.
+  typedef SBL::Modules::T_RMSD_comb_for_motifs_module<Traits>                   Combined_RMSD_module;
 
   //! \name Attributes
   //! @{
@@ -98,7 +99,7 @@ private:
 public:
 
   //! Initializes the workflow by setting the application name, the help, and building the workflow graph.
-  inline T_Combined_lRMSD_workflow(const std::string& application_name, const std::string& specific_help);
+  inline T_Combined_RMSD_workflow(const std::string& application_name, const std::string& specific_help);
 
   //! @}
   //! \name Public methods
@@ -124,19 +125,19 @@ public:
   //! @}
   //
 
-};//end class T_Combined_lRMSD_workflow
+};//end class T_Combined_RMSD_workflow
 
 //Implementation
 
 template <class Traits>
-typename T_Combined_lRMSD_workflow<Traits>::Protein_loader*
-T_Combined_lRMSD_workflow<Traits>::s_protein_loader;
+typename T_Combined_RMSD_workflow<Traits>::Protein_loader*
+T_Combined_RMSD_workflow<Traits>::s_protein_loader;
 
 //Constructors
 
 template <class Traits>
-T_Combined_lRMSD_workflow<Traits>::
-T_Combined_lRMSD_workflow(const std::string& application_name, const std::string& specific_help)
+T_Combined_RMSD_workflow<Traits>::
+T_Combined_RMSD_workflow(const std::string& application_name, const std::string& specific_help)
   : m_workflow(application_name)
 {
   this->m_workflow.add_helper("The local structural comparison package allows comparison between subdomains of proteins.\n" + specific_help);
@@ -147,7 +148,7 @@ T_Combined_lRMSD_workflow(const std::string& application_name, const std::string
 
 template <class Traits>
 void
-T_Combined_lRMSD_workflow<Traits>::
+T_Combined_RMSD_workflow<Traits>::
 start(int argc, char *argv[])
 {
   this->m_workflow.parse_command_line(argc, argv);
@@ -158,7 +159,7 @@ start(int argc, char *argv[])
 
 template <class Traits>
 void
-T_Combined_lRMSD_workflow<Traits>::
+T_Combined_RMSD_workflow<Traits>::
 initialize(void)
 {
   assert(this->s_protein_loader->get_number_of_loaded_proteins() == 2);
@@ -171,7 +172,7 @@ initialize(void)
   this->m_chain_two = new Structure(this->s_protein_loader->get_protein(1).chains_begin()->second.residues_begin(),
                                     this->s_protein_loader->get_protein(1).chains_begin()->second.residues_end());
 
-  Combined_lRMSD_module& clrmsd_module = (Combined_lRMSD_module&) this->m_workflow.get_module(m_combined_lrmsd_module);
+  Combined_RMSD_module& clrmsd_module = (Combined_RMSD_module&) this->m_workflow.get_module(m_combined_lrmsd_module);
 
   clrmsd_module.get_first_structure() = this->m_chain_one;
   clrmsd_module.get_second_structure() = this->m_chain_two;
@@ -180,7 +181,7 @@ initialize(void)
 
 template <class Traits>
 std::string
-T_Combined_lRMSD_workflow<Traits>::
+T_Combined_RMSD_workflow<Traits>::
 make_prefixed_filename(const std::string& name)
 {
   std::string prefix = this->m_workflow.get_output_prefix();
@@ -192,10 +193,10 @@ make_prefixed_filename(const std::string& name)
 
 template <class Traits>
 void
-T_Combined_lRMSD_workflow<Traits>::
+T_Combined_RMSD_workflow<Traits>::
 build(void)
 {
-  this->m_combined_lrmsd_module = this->m_workflow.template register_module<Combined_lRMSD_module>("Combined lRMSD");
+  this->m_combined_lrmsd_module = this->m_workflow.template register_module<Combined_RMSD_module>("Combined RMSD");
   this->s_protein_loader = this->m_workflow.template add_loader<Protein_loader>("Protein loader");
   this->m_workflow.set_start_module(m_combined_lrmsd_module);
   this->m_workflow.set_end_module(m_combined_lrmsd_module);

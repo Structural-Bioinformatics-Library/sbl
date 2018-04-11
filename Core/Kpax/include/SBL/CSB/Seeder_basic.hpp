@@ -24,21 +24,20 @@
 //                 Romain Tetley
 // Contact       : sbl-contact@inria.fr
 //
-#ifndef _SBL_CSB_BASIC_SEEDER_HPP_
-#define _SBL_CSB_BASIC_SEEDER_HPP_
+#ifndef _SBL_CSB_SEEDER_BASIC_HPP_
+#define _SBL_CSB_SEEDER_BASIC_HPP_
 
-/** \file Basic_seeder.hpp
+/** \file Seeder_basic.hpp
     \brief A basic seeder for the iterative alignment: the seeds have to be provided manually. 
-   \author F. Cazals and T. Dreyfus and R. Tetley
-   \details 
-   <b>Namespace</b>: None\n
-
-   <b>Dependency level</b>: 0\n
-
-   <b>Dependency list</b>: None\n
- 
-   <b>External Dependency list</b> :  None
-
+    \author F. Cazals and T. Dreyfus and R. Tetley
+    \details 
+    <b>Namespace</b>: None\n
+    
+    <b>Dependency level</b>: 0\n
+    
+    <b>Dependency list</b>: None\n
+    
+    <b>External Dependency list</b> :  None
 */
 
 
@@ -48,7 +47,7 @@ namespace SBL
   {
 
     template <class StructureType>
-    class T_Basic_seeder;
+    class T_Seeder_basic;
 
 
     /**
@@ -59,14 +58,14 @@ namespace SBL
     */
 
     template <class StructureType>
-    class T_Basic_seeder
+    class T_Seeder_basic
     {
 
     public:
 
       typedef StructureType                                 Structure_type;
 
-      typedef T_Basic_seeder<Structure_type>                Self;
+      typedef T_Seeder_basic<Structure_type>                Self;
 
       typedef typename Structure_type::value_type           Residue;
 
@@ -86,7 +85,7 @@ namespace SBL
       std::vector<Seed_type> m_seeds;
 
       //! Alignment file
-      static string s_align_filename;
+      static std::string s_align_filename;
 
       //! @}
       //! \name Constructors
@@ -95,7 +94,7 @@ namespace SBL
     public:
 
       //! Default constructor
-      inline T_Basic_seeder() {};
+      inline T_Seeder_basic() {};
 
       //! @}
       //! \name Internal public methods
@@ -127,16 +126,16 @@ namespace SBL
 
       //! @}
 
-    }; //end class T_Basic_seeder
+    }; //end class T_Seeder_basic
 
     template <class StructureType>
-    string
-    T_Basic_seeder<StructureType>::s_align_filename = "";
+    std::string
+    T_Seeder_basic<StructureType>::s_align_filename = "";
 
 
     template <class StructureType>
     void
-    T_Basic_seeder<StructureType>::
+    T_Seeder_basic<StructureType>::
     add_options(boost::program_options::options_description& options)
     {
       options.add_options()
@@ -145,7 +144,7 @@ namespace SBL
 
     template <class StructureType>
     void
-    T_Basic_seeder<StructureType>::
+    T_Seeder_basic<StructureType>::
     load_seed_alignment(const Structure_type& struct_1, const Structure_type& struct_2, Seed_type& alignment)
     {
 
@@ -176,9 +175,9 @@ namespace SBL
 
 
     template <class StructureType>
-    typename T_Basic_seeder<StructureType>::
+    typename T_Seeder_basic<StructureType>::
     Score_type
-    T_Basic_seeder<StructureType>::
+    T_Seeder_basic<StructureType>::
     operator()(const StructureType& struct_1, const StructureType& struct_2)
     {
       return 0;

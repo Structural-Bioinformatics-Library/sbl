@@ -214,7 +214,6 @@ class Sequence_analyzer:
             if(d):
                 partner_one = d.group(4)
                 partner_two = d.group(7)
-                print partner_one, partner_two
                 #For each comparison, update the structures (with the residue thresholds, etc...)
                 if partner_one in self.__partner_names__ and partner_two in self.__partner_names__:
                     self.__update_structures__(d.group(4), d.group(7), dir[0])

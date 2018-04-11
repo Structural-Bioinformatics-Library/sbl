@@ -1,4 +1,4 @@
-//! \addExecutableToApplications{rigid_blocks.exe, Compares two protein structures and searches for regions of increased rigidity, Rigid_blocks}
+//! \addExecutableToApplications{sbl-structural-motifs-chains-kpax.exe, Compares two protein structures and searches for regions of increased rigidity, Structural_motifs}
 
 
 #include <SBL/Models/Atom_with_hierarchical_info_and_annotations_traits.hpp>
@@ -7,8 +7,8 @@
 #include <SBL/Models/Name_annotator_for_atoms.hpp>
 #include <SBL/Models/Domain_annotator_for_particles.hpp>
 
-#include "Rigid_blocks_traits.hpp"
-#include "Rigid_blocks_workflow.hpp"
+#include "Structural_motifs_kpax_traits.hpp"
+#include "Structural_motifs_workflow.hpp"
 
 struct Annotations
 {
@@ -27,17 +27,14 @@ typedef SBL::Models::T_Domain_annotator_for_particles<Annotations>              
 typedef SBL::Models::T_Particle_annotator_collector
 <Annotator_default, Domain_annotator>                                                                              Annotations_loader;
 
-
-
-typedef T_Rigid_blocks_traits<Annotations_loader, Particle_traits>                                                 Traits;
-typedef T_Rigid_blocks_workflow<Traits>                                                                            Workflow;
+typedef T_Structural_motifs_traits<Annotations_loader, Particle_traits>                                            Traits;
+typedef T_Structural_motifs_workflow<Traits>                                                                       Workflow;
 
 int main(int argc, char *argv[])
 {
-  Workflow workflow("sbl-rigid-blocks", "This executable takes as input two PDB files.");
+  Workflow workflow("sbl-structural-motifs-chains-kpax", "This executable takes as input two PDB files.");
   workflow.start(argc, argv);
   workflow.report_persistent_motifs();
-
   return 0;
 }
 

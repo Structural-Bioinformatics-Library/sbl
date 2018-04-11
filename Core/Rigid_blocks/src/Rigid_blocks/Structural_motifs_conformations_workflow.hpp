@@ -22,32 +22,28 @@
 //                 Tom Dreyfus
 //                 Romain Tetley
 // Contact       : sbl-contact@inria.fr
-//                
-//                
-#ifndef RIGID_BLOCKS_CONFORMATIONS_WORKFLOW_HPP_
-#define RIGID_BLOCKS_CONFORMATIONS_WORKFLOW_HPP_
+//
+//
+#ifndef _STRUCTURAL_MOTIFS_CONFORMATIONS_WORKFLOW_HPP_
+#define _STRUCTURAL_MOTIFS_CONFORMATIONS_WORKFLOW_HPP_
 
 /**
-   \file Rigid_blocks_conformations_workflow.hpp
+   \file Structural_motifs_conformations_workflow.hpp
 
-   \brief Generic workflow of \refPackage{Rigid_blocks_conformations} for reading the command line options of the applications and running the calculations. 
+   \brief Generic workflow of \refPackage{Structural_motifs_conformations} for reading the command line options of the applications and running the calculations. 
  */
 
 #ifndef _SBL_MODULES_MODULE_BASED_WORKFLOW_HPP_
 #include <SBL/Modules/Module_based_workflow.hpp>
 #endif
 
-
 #ifndef _SBL_MODULES_MODULES_COLLECTION_HPP_
 #include <SBL/Modules/Modules_collection.hpp>
 #endif
 
-
 #ifndef _SBL_MODULES_MODULE_CONDITION_HPP_
 #include <SBL/Modules/Module_condition.hpp>
 #endif
-
-
 
 //Modules
 
@@ -63,16 +59,16 @@
 #include <SBL/Modules/Pairwise_structural_alignment_module.hpp>
 #endif
 
-#ifndef _SBL_MODULES_RIGID_COMPONENTS_GRAPH_MODULE_HPP_
-#include <SBL/Modules/Rigid_components_graph_module.hpp>
-#endif
-
 #ifndef _SBL_MODULES_D_FAMILY_MATCHING_FOR_CONFORMATIONS_MODULE_HPP_
 #include <SBL/Modules/D_Family_matching_for_conformations_module.hpp>
 #endif
 
-#ifndef _SBL_MODULES_MOTIF_DISTANCE_COMPUTER_MODULE_HPP_
-#include <SBL/Modules/Motif_distance_computer_module.hpp>
+#ifndef _SBL_MODULES_FILTRATION_GRAPH_MODULE_HPP_
+#include <SBL/Modules/Filtration_graph_module.hpp>
+#endif
+
+#ifndef _SBL_MODULES_RMSD_COMB_FOR_MOTIFS_MODULE_HPP_
+#include <SBL/Modules/RMSD_comb_for_motifs_module.hpp>
 #endif
 
 #ifndef _SBL_IO_MULTIPLE_ARCHIVES_SERIALIZATION_XML_OARCHIVE_HPP_
@@ -106,11 +102,11 @@
 
 //List of classes
 template <class Traits> 
-class T_Rigid_blocks_conformations_workflow;
+class T_Structural_motifs_conformations_workflow;
 
 /**
-   \addPackageComponent{Rigid_blocks, T_Rigid_blocks_conformations_workflow,
-   Generic workflow of \refPackage{Rigid_blocks} for reading the command line options of the applications and running the calculations.,
+   \addPackageComponent{Structural_motifs, T_Structural_motifs_conformations_workflow,
+   Generic workflow of \refPackage{Structural_motifs} for reading the command line options of the applications and running the calculations.,
 
   
    \details This workflow instantiates one loader and three types of modules:
@@ -130,19 +126,19 @@ class T_Rigid_blocks_conformations_workflow;
 
    \li D_Family_matching_for_conformations_module : Computes the D family matching between two sets of connected components. 
    
-   \tparam Traits Traits class defining the types used in the applications of \refPackage{Rigid_blocks} (see T_Rigid_blocks_conformations_traits).   
+   \tparam Traits Traits class defining the types used in the applications of \refPackage{Structural_motifs} (see T_Structural_motifs_conformations_traits).   
    
    }
 */
 template <class Traits>
-class T_Rigid_blocks_conformations_workflow
+class T_Structural_motifs_conformations_workflow
 {
 
   //Types
 
 public:
 
-  typedef T_Rigid_blocks_conformations_workflow<Traits> Self;
+  typedef T_Structural_motifs_conformations_workflow<Traits>                                                                   Self;
 
   
 
@@ -151,47 +147,47 @@ public:
   
 
   //! \copydoc T_Space_filling_model_surface_volume_traits::Annotations_loader  
-  typedef typename Traits::Annotations_loader                                                    Annotations_loader;
+  typedef typename Traits::Annotations_loader                                                                                  Annotations_loader;
 
   //! \copydoc T_Space_filling_model_surface_volume_traits::File_loader  
-  typedef typename Traits::File_loader                                                           File_loader;
+  typedef typename Traits::File_loader                                                                                         File_loader;
 
   //XRT: Useless or depreciated?
-  typedef typename Traits::Residue                                                               Residue;
+  typedef typename Traits::Residue                                                                                             Residue;
 
   //! A container for residues (usually a vector)
-  typedef typename Traits::Structure                                                             Structure;
+  typedef typename Traits::Structure                                                                                           Structure;
 
   //! An ESBTL Molecular model
-  typedef typename Traits::Molecular_model                                                       Molecular_model;
+  typedef typename Traits::Molecular_model                                                                                     Molecular_model;
 
-  typedef typename Molecular_model::Residues_iterator                                            Residues_iterator;
+  typedef typename Molecular_model::Residues_iterator                                                                          Residues_iterator;
 
-  typedef typename Traits::Intersection_graph                                                    Intersection_graph;
+  typedef typename Traits::Intersection_graph                                                                                  Intersection_graph;
 
-  typedef typename boost::graph_traits<Intersection_graph>::vertex_descriptor                    Intersection_graph_vertex;
+  typedef typename boost::graph_traits<Intersection_graph>::vertex_descriptor                                                  Intersection_graph_vertex;
 
   //! The so called alpha complex
-  typedef typename Traits::Alpha_complex                                                         Alpha_complex;
+  typedef typename Traits::Alpha_complex                                                                                       Alpha_complex;
 
   //! A set containing PDB residue sequence numbers, used to build the so called Hasse diagram
-  typedef typename Traits::Residue_set                                                           Residue_set;
+  typedef typename Traits::Residue_set                                                                                         Residue_set;
 
   //! A directed acyclic graph (for the representation of the so called Hasse diagram)
-  typedef typename Traits::DAG                                                                   DAG;
+  typedef typename Traits::DAG                                                                                                 DAG;
 
   //! A small functor to find disulfide bonds in the structures
-  typedef typename Traits::Disulfide_bonds_finder                                                Disulfide_bonds_finder;
+  typedef typename Traits::Disulfide_bonds_finder                                                                              Disulfide_bonds_finder;
 
   //! A structure to store information which can be accessed by any module
-  typedef typename Traits::Shelf                                                                 Shelf;
+  typedef typename Traits::Shelf                                                                                               Shelf;
 
-  typedef typename Traits::Alignment_residue                                                     Alignment_residue;
+  typedef typename Traits::Alignment_residue                                                                                   Alignment_residue;
 
-  typedef typename Traits::Alignment_engine                                                      Alignment_engine;
+  typedef typename Traits::Alignment_engine                                                                                    Alignment_engine;
 
   //! A builder for the structures used in the alignment
-  typedef typename Traits::Structure_builder                                                     Structure_builder;
+  typedef typename Traits::Structure_builder                                                                                   Structure_builder;
 
   //--------------------- Modules -----------------------------//
 
@@ -206,53 +202,53 @@ public:
   class Set_seeds_for_iterative_alignment;
 
   //! Iterative alignment
-  typedef T_Iterative_alignment_module<Traits>                                                   Iterative_alignment_module;
+  typedef T_Iterative_alignment_module<Traits>                                                                                 Iterative_alignment_module;
 
-  typedef typename Iterative_alignment_module::Seed_type                                         Seed_type;
+  typedef typename Iterative_alignment_module::Seed_type                                                                       Seed_type;
 
   typedef SBL::Modules::T_Modules_collection<Iterative_alignment_module,
-                                             Set_seeds_for_iterative_alignment>                  Iterative_alignment_module_collection;
+                                             Set_seeds_for_iterative_alignment>                                                Iterative_alignment_module_collection;
 
   //! Structural alignment
-  typedef SBL::Modules::T_Pairwise_structural_alignment_module<Traits, Alignment_engine>         Pairwise_structural_alignment_module;
+  typedef SBL::Modules::T_Pairwise_structural_alignment_module<Traits, Alignment_engine>                                       Pairwise_structural_alignment_module;
 
   //! D family matching
-  typedef SBL::Modules::T_D_Family_matching_for_conformations_module<Traits>                     D_Family_matching_module;
+  typedef SBL::Modules::T_D_Family_matching_for_conformations_module<Traits>                                                   D_Family_matching_module;
 
   //! A collection of modules to compute several D-fam matchings
   typedef SBL::Modules::T_Modules_collection<D_Family_matching_module, 
-                                             Set_clusters_for_DFM>                               DFM_module_collection;
+                                             Set_clusters_for_DFM>                                                             DFM_module_collection;
 
   //! A collection of modules to compute several pairwise structural alignments
   typedef SBL::Modules::T_Modules_collection<Pairwise_structural_alignment_module, 
-                                             Set_blocks_for_PSAM>                                PSAM_module_collection;
+                                             Set_blocks_for_PSAM>                                                              PSAM_module_collection;
 
   //! A module to compute the so called Historical Residue contact map of an ordered set of a.a
-  typedef SBL::Modules::T_Rigid_components_graph_module<Traits,
-                                                        typename Traits::Rigid_components_graph_builder>  Rigid_components_graph_module;
+  typedef SBL::Modules::T_Filtration_graph_module<Traits,
+                                                  typename Traits::Filtration_graph_builder_CD>                                Filtration_graph_CD_module;
 
   //! A module to compute the so called Historical Residue contact map of an ordered set of a.a
-  typedef SBL::Modules::T_Rigid_components_graph_module<Traits,
-                                                        typename Traits::Incremental_contact_map_builder>  Contact_map_module;
+  typedef SBL::Modules::T_Filtration_graph_module<Traits,
+                                                  typename Traits::Filtration_graph_builder_SFD>                               Filtration_graph_SFD_module;
 
   //! \copydoc SBL::Modules::T_Morse_theory_based_analyzer_for_weighted_graph_module
   typedef SBL::Modules::T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module<Traits,
-                                                                                       typename Traits::Incremental_contact_map,
-                                                                                       typename Traits::Get_weight_for_ICM> ICM_MTB_analyzer_module;
+                                                                                       typename Traits::Filtration_graph_SFD,
+                                                                                       typename Traits::Get_weight_for_SFD>    MTB_analyzer_SFD_module;
 
   //! \copydoc SBL::Modules::T_Morse_theory_based_analyzer_for_weighted_graph_module
   typedef SBL::Modules::T_Morse_theory_based_analyzer_for_weighted_graph_module<Traits,
-                                                                                typename Traits::Rigid_components_graph,
-                                                                                typename Traits::Get_weight_for_RCG> RCG_MTB_analyzer_module;
+                                                                                typename Traits::Filtration_graph_CD,
+                                                                                typename Traits::Get_weight_for_CD>            MTB_analyzer_CD_module;
 
   //! \copydoc SBL::Modules::T_Module_conjunction
-  typedef SBL::Modules::T_Module_conjunction<ICM_MTB_analyzer_module, ICM_MTB_analyzer_module>           ICM_MTB_analyzer_modules;
+  typedef SBL::Modules::T_Module_conjunction<MTB_analyzer_SFD_module, MTB_analyzer_SFD_module>                                 MTB_analyzer_SFD_modules;
 
   //! \copydoc SBL::Modules::T_Module_conjunction
-  typedef SBL::Modules::T_Module_conjunction<RCG_MTB_analyzer_module, RCG_MTB_analyzer_module>           RCG_MTB_analyzer_modules;
+  typedef SBL::Modules::T_Module_conjunction<MTB_analyzer_CD_module, MTB_analyzer_CD_module>                                   MTB_analyzer_CD_modules;
 
   //! To compute the weighted lRMSD between two structures.
-  typedef SBL::Modules::T_Motif_distance_computer_module<Traits>                                 Motif_distance_computer_module;
+  typedef SBL::Modules::T_RMSD_comb_for_motifs_module<Traits>                                                                  RMSD_comb_module;
 
   //--------------------- Other requirements ------------------//
 
@@ -261,13 +257,13 @@ public:
   class Filter_residues;
 
   //! A filter iterator to remove disulfide bonds from the comparison
-  typedef boost::filter_iterator<Filter_residues, Residues_iterator>                             Residue_filter_iterator; 
+  typedef boost::filter_iterator<Filter_residues, Residues_iterator>                                                           Residue_filter_iterator; 
 
   //! An xml output archive to record the results
   // typedef SBL::IO::T_Multiple_archives_serialization_xml_oarchive<typename Traits::Atom>         Archive;
 
-  typedef boost::archive::xml_oarchive                                                           Archive;
-  
+  typedef boost::archive::xml_oarchive                                                                                         Archive;
+
   //! The input for an individual Pairwise structural alignment module
   struct Individual_PSAM_input
   {
@@ -276,7 +272,7 @@ public:
     std::pair<double, double> persistence_one;
     std::pair<double, double> persistence_two;    
   };
-  
+
   //! The input for an individual Pairwise structural alignment module
   struct Individual_DFM_input
   {
@@ -297,7 +293,7 @@ public:
 private:
   
   //! \copydoc SBL::Modules::Module_based_workflow::Vertex
-  typedef typename SBL::Modules::Module_based_workflow::Vertex                                   Workflow_vertex;
+  typedef typename SBL::Modules::Module_based_workflow::Vertex                                                                 Workflow_vertex;
 
   //! \name Attributes
   //! @{
@@ -332,7 +328,7 @@ private:
   static Structure                             s_chain_two;
 
   //! The structure to store useful information accessible for any module
-  Shelf                                        m_shelf;
+  static Shelf                                 s_shelf;
 
   //! Additional program options directly from the workflow
   boost::program_options::options_description* m_options;
@@ -353,7 +349,7 @@ private:
   static unsigned                              s_intersection_threshold;
 
   //! Use the rigid component graph rather than the incremental contact map
-  static bool                                  s_graph;
+  static bool                                  s_cd_filtration;
 
   //! @}
   // \name Constructor
@@ -362,7 +358,7 @@ private:
 public:
 
   //! Initializes the workflow by setting the application name, the help, and building the workflow graph.
-  inline T_Rigid_blocks_conformations_workflow(const std::string& application_name, const std::string& specific_help);
+  inline T_Structural_motifs_conformations_workflow(const std::string& application_name, const std::string& specific_help);
 
   
   //! \cond INTERNAL_PUBLIC_METHODS
@@ -391,14 +387,14 @@ private :
 
   //! Sets the loaded annotations of the input particles of the alpha-complex.
   template <class GraphModule>
-  static inline void initialize_rigid_components_graph_one(Pairwise_structural_alignment_module* alignment_module,
-                                                           GraphModule* rigid_components_module);
+  static inline void initialize_filtration_graph_one(Pairwise_structural_alignment_module* alignment_module,
+                                                     GraphModule* filtration_graph_module);
 
   template <class GraphModule>
-  static inline void initialize_rigid_components_graph_two(Pairwise_structural_alignment_module* alignment_module, 
-                                                           GraphModule* rigid_components_module);
+  static inline void initialize_filtration_graph_two(Pairwise_structural_alignment_module* alignment_module, 
+                                                     GraphModule* filtration_graph_module);
 
-  static inline bool use_rigid_component_graph(Pairwise_structural_alignment_module* alignment_module) {return Self::s_graph; };
+  static inline bool use_cd_filtration(Pairwise_structural_alignment_module* alignment_module) {return Self::s_cd_filtration; };
 
   //! Initialize the Morse Theory based analyzer
   template <class GraphModule, class MTBAnalyzerModule>
@@ -432,9 +428,9 @@ private :
 
   //! Build the motif graph and compute flexible lRMSD
   static inline void prepare_motifs_for_distance_computation(PSAM_module_collection* psam_modules,
-                                                             Motif_distance_computer_module* md_module);
+                                                             RMSD_comb_module* md_module);
  
-  static inline void seed_iterative_alignments(Motif_distance_computer_module* md_module,
+  static inline void seed_iterative_alignments(RMSD_comb_module* md_module,
                                                Iterative_alignment_module_collection* iterative_alignment_module);
 
   //! @}
@@ -473,57 +469,61 @@ public:
   //! @}
   //
 
-};//end class T_Rigid_blocks_conformations
+};//end class T_Structural_motifs_conformations
 
 //Implementation
 
 //Static variable initialiation
 
 template <class Traits>
-typename T_Rigid_blocks_conformations_workflow<Traits>::File_loader*
-T_Rigid_blocks_conformations_workflow<Traits>::s_file_loader;
+typename T_Structural_motifs_conformations_workflow<Traits>::File_loader*
+T_Structural_motifs_conformations_workflow<Traits>::s_file_loader;
 
 template <class Traits>
-typename T_Rigid_blocks_conformations_workflow<Traits>::Annotations_loader*
-T_Rigid_blocks_conformations_workflow<Traits>::s_annotations_loader;
+typename T_Structural_motifs_conformations_workflow<Traits>::Annotations_loader*
+T_Structural_motifs_conformations_workflow<Traits>::s_annotations_loader;
+
+template <class Traits>
+typename T_Structural_motifs_conformations_workflow<Traits>::Shelf
+T_Structural_motifs_conformations_workflow<Traits>::s_shelf;
 
 template <class Traits>
 double
-T_Rigid_blocks_conformations_workflow<Traits>::s_threshold = 20;
+T_Structural_motifs_conformations_workflow<Traits>::s_threshold = 20;
 
 template <class Traits>
 bool
-T_Rigid_blocks_conformations_workflow<Traits>::s_disul_filter = false;
+T_Structural_motifs_conformations_workflow<Traits>::s_disul_filter = false;
 
 template <class Traits>
 unsigned
-T_Rigid_blocks_conformations_workflow<Traits>::s_size_diff = 10;
+T_Structural_motifs_conformations_workflow<Traits>::s_size_diff = 10;
 
 template <class Traits>
 unsigned
-T_Rigid_blocks_conformations_workflow<Traits>::s_intersection_threshold = 0;
+T_Structural_motifs_conformations_workflow<Traits>::s_intersection_threshold = 0;
 
 template <class Traits>
-typename T_Rigid_blocks_conformations_workflow<Traits>::
+typename T_Structural_motifs_conformations_workflow<Traits>::
 Structure
-T_Rigid_blocks_conformations_workflow<Traits>::s_chain_one;
+T_Structural_motifs_conformations_workflow<Traits>::s_chain_one;
 
 template <class Traits>
-typename T_Rigid_blocks_conformations_workflow<Traits>::
+typename T_Structural_motifs_conformations_workflow<Traits>::
 Structure
-T_Rigid_blocks_conformations_workflow<Traits>::s_chain_two;
+T_Structural_motifs_conformations_workflow<Traits>::s_chain_two;
 
 template <class Traits>
 std::vector<string>
-T_Rigid_blocks_conformations_workflow<Traits>::s_domains;
+T_Structural_motifs_conformations_workflow<Traits>::s_domains;
 
 template <class Traits>
 bool
-T_Rigid_blocks_conformations_workflow<Traits>::s_graph = false;
+T_Structural_motifs_conformations_workflow<Traits>::s_cd_filtration = false;
 
 
 template <class Traits>
-class T_Rigid_blocks_conformations_workflow<Traits>::
+class T_Structural_motifs_conformations_workflow<Traits>::
   Set_seeds_for_iterative_alignment
 {
 public:
@@ -534,12 +534,13 @@ public:
     //add the references to the full structures
     ia_module.get_first_structure() = input.struct_1;
     ia_module.get_second_structure() = input.struct_2;
+    ia_module.get_shelf() = &Self::s_shelf;
   }
 };
 
 
 template <class Traits>
-class T_Rigid_blocks_conformations_workflow<Traits>::
+class T_Structural_motifs_conformations_workflow<Traits>::
   Set_clusters_for_DFM
 {
 public:
@@ -627,7 +628,7 @@ private:
 };
 
 template <class Traits>
-class T_Rigid_blocks_conformations_workflow<Traits>::
+class T_Structural_motifs_conformations_workflow<Traits>::
   Set_blocks_for_PSAM
 {
 public:
@@ -653,7 +654,7 @@ public:
 };
 
 template <class Traits>
-class T_Rigid_blocks_conformations_workflow<Traits>::
+class T_Structural_motifs_conformations_workflow<Traits>::
   Filter_residues
 {
 
@@ -763,11 +764,11 @@ public:
 //Constructors
 
 template <class Traits>
-T_Rigid_blocks_conformations_workflow<Traits>::
-T_Rigid_blocks_conformations_workflow(const std::string& application_name, const std::string& specific_help)
+T_Structural_motifs_conformations_workflow<Traits>::
+T_Structural_motifs_conformations_workflow(const std::string& application_name, const std::string& specific_help)
   : m_workflow(application_name)
 {
-  this->m_workflow.add_helper("Rigid_blocks is an application to compare two protein structures and find blocks of increased rigidity.\n" + specific_help);
+  this->m_workflow.add_helper("Structural_motifs is an application to compare two protein structures and find blocks of increased rigidity.\n" + specific_help);
   
   this->build();
 }
@@ -777,7 +778,7 @@ T_Rigid_blocks_conformations_workflow(const std::string& application_name, const
 
 template <class Traits>
 void
-T_Rigid_blocks_conformations_workflow<Traits>::
+T_Structural_motifs_conformations_workflow<Traits>::
 add_workflow_options()
 {
   this->m_options = new boost::program_options::options_description("Motif options"); 
@@ -799,7 +800,7 @@ add_workflow_options()
      boost::program_options::value<std::vector<string> >(&this->s_domains)->multitoken()->default_value(std::vector<string>{"ALL"}, "ALL"),
      "Keep only the specified domains for the comparison. By default takes all.")
     ("use-rigid-component-graph",
-     boost::program_options::bool_switch(&this->s_graph)->default_value(false),
+     boost::program_options::bool_switch(&this->s_cd_filtration)->default_value(false),
      "Use the rigid component graph rather than the incremental contact map. ");
   this->m_workflow.add_options(this->m_options, false);
 
@@ -807,7 +808,7 @@ add_workflow_options()
 
 template <class Traits>
 void
-T_Rigid_blocks_conformations_workflow<Traits>::
+T_Structural_motifs_conformations_workflow<Traits>::
 start(int argc, char *argv[])
 {
   this->add_workflow_options();
@@ -819,7 +820,7 @@ start(int argc, char *argv[])
 
 template <class Traits>
 void 
-T_Rigid_blocks_conformations_workflow<Traits>::
+T_Structural_motifs_conformations_workflow<Traits>::
 report_persistent_motifs()
 {
   //Create the xml archive to report the motifs in 
@@ -838,16 +839,16 @@ report_persistent_motifs()
     Archive ar(out);    
     PSAM_module_collection& psams = (PSAM_module_collection&) this->m_workflow.get_module(m_psams);
     Pairwise_structural_alignment_module& ref_alignment = (Pairwise_structural_alignment_module&) this->m_workflow.get_module(m_alignment);
-    Motif_distance_computer_module& distance = (Motif_distance_computer_module&) this->m_workflow.get_module(this->m_distance_computer);
+    RMSD_comb_module& distance = (RMSD_comb_module&) this->m_workflow.get_module(this->m_distance_computer);
     double ref_lRMSD = ref_alignment.get_alignment_lRMSD();
     double ref_sim = ref_alignment.get_similarity_percentage();
     double ref_id = ref_alignment.get_identity_percentage();
-    double motif_distance = distance.get_combined_motif_lRMSD();
+    double RMSD_comb = distance.get_combined_motif_lRMSD();
 
     ar & boost::serialization::make_nvp("reference_lrmsd", ref_lRMSD);
     ar & boost::serialization::make_nvp("reference_similarity", ref_sim);
     ar & boost::serialization::make_nvp("reference_identity", ref_id);
-    ar & boost::serialization::make_nvp("motif_distance", motif_distance);
+    ar & boost::serialization::make_nvp("RMSD_comb", RMSD_comb);
 
     for(unsigned i = 0; i < psams.get_number_of_modules(); i++)
       {
@@ -880,7 +881,7 @@ report_persistent_motifs()
 
 template <class Traits>
 void
-T_Rigid_blocks_conformations_workflow<Traits>::
+T_Structural_motifs_conformations_workflow<Traits>::
 erase_twin_motifs(std::list<std::pair<unsigned, Residue_set> >& motifs)
 {
   typename std::list<std::pair<unsigned, Residue_set> >::iterator it, jt;
@@ -912,8 +913,8 @@ erase_twin_motifs(std::list<std::pair<unsigned, Residue_set> >& motifs)
 template <class Traits>
 template <class GraphModule> 
 void
-T_Rigid_blocks_conformations_workflow<Traits>::
-initialize_rigid_components_graph_one(Pairwise_structural_alignment_module* alignment_module, 
+T_Structural_motifs_conformations_workflow<Traits>::
+initialize_filtration_graph_one(Pairwise_structural_alignment_module* alignment_module, 
                                       GraphModule* rigid_components_module)
 {
   rigid_components_module->get_structure() = alignment_module->get_aligned_structure_1();
@@ -924,8 +925,8 @@ initialize_rigid_components_graph_one(Pairwise_structural_alignment_module* alig
 template <class Traits>
 template <class GraphModule>
 void
-T_Rigid_blocks_conformations_workflow<Traits>::
-initialize_rigid_components_graph_two(Pairwise_structural_alignment_module* alignment_module, 
+T_Structural_motifs_conformations_workflow<Traits>::
+initialize_filtration_graph_two(Pairwise_structural_alignment_module* alignment_module, 
                                       GraphModule* rigid_components_module)
 {
   rigid_components_module->get_structure() = alignment_module->get_aligned_structure_2();
@@ -936,7 +937,7 @@ initialize_rigid_components_graph_two(Pairwise_structural_alignment_module* alig
 template <class Traits>
 template <class GraphModule, class MTBAnalyzerModule>
 void
-T_Rigid_blocks_conformations_workflow<Traits>::
+T_Structural_motifs_conformations_workflow<Traits>::
 initialize_MSW(GraphModule* contact_map_module,
                MTBAnalyzerModule* morse_smale_module)
 {
@@ -947,7 +948,7 @@ initialize_MSW(GraphModule* contact_map_module,
 template <class Traits>
 template <class MTBAnalyzerModules>
 void
-T_Rigid_blocks_conformations_workflow<Traits>::
+T_Structural_motifs_conformations_workflow<Traits>::
 set_inputs_for_dfm(MTBAnalyzerModules* morse_smale_modules, 
                    DFM_module_collection* dfm_modules)
 {
@@ -962,7 +963,7 @@ set_inputs_for_dfm(MTBAnalyzerModules* morse_smale_modules,
 template <class Traits>
 template <class MTBAnalyzerModule>
 void
-T_Rigid_blocks_conformations_workflow<Traits>::
+T_Structural_motifs_conformations_workflow<Traits>::
 compare_persistence_diagrams(MTBAnalyzerModule* MSW_one,
                              MTBAnalyzerModule* MSW_two,
                              std::vector<Individual_DFM_input>& inputs)
@@ -1008,7 +1009,7 @@ compare_persistence_diagrams(MTBAnalyzerModule* MSW_one,
 
 template <class Traits>
 void 
-T_Rigid_blocks_conformations_workflow<Traits>::
+T_Structural_motifs_conformations_workflow<Traits>::
 set_inputs_for_psam(DFM_module_collection* dfm_modules, 
                     PSAM_module_collection* psam_modules)
 {
@@ -1044,9 +1045,9 @@ set_inputs_for_psam(DFM_module_collection* dfm_modules,
 
 template <class Traits>
 void 
-T_Rigid_blocks_conformations_workflow<Traits>::
+T_Structural_motifs_conformations_workflow<Traits>::
 prepare_motifs_for_distance_computation(PSAM_module_collection* psam_modules,
-                                        Motif_distance_computer_module* md_module)
+                                        RMSD_comb_module* md_module)
 {
 
   for(unsigned i = 0; i < psam_modules->get_number_of_modules(); i++)
@@ -1065,8 +1066,8 @@ prepare_motifs_for_distance_computation(PSAM_module_collection* psam_modules,
 
 template <class Traits>
 void
-T_Rigid_blocks_conformations_workflow<Traits>::
-seed_iterative_alignments(Motif_distance_computer_module* md_module,
+T_Structural_motifs_conformations_workflow<Traits>::
+seed_iterative_alignments(RMSD_comb_module* md_module,
                           Iterative_alignment_module_collection* ia_modules)
 {
   typedef std::pair<int, int> Aligned_pair;
@@ -1075,7 +1076,7 @@ seed_iterative_alignments(Motif_distance_computer_module* md_module,
   std::vector<Individual_IA_input> inputs;
 
   for(std::size_t i = 0; i < md_module->get_num_components(); i++)
-    {
+    { 
       inputs.push_back(Individual_IA_input());
 
       std::vector<Motif> motifs;
@@ -1105,7 +1106,7 @@ seed_iterative_alignments(Motif_distance_computer_module* md_module,
 template <class Traits>
 template <class MTBAnalyzerModule>
 void
-T_Rigid_blocks_conformations_workflow<Traits>::
+T_Structural_motifs_conformations_workflow<Traits>::
 get_sublevelsets_as_structures(MTBAnalyzerModule* MSW, double death_date,
                                std::vector<Structure>& structures)  
 {
@@ -1132,7 +1133,7 @@ get_sublevelsets_as_structures(MTBAnalyzerModule* MSW, double death_date,
 template <class Traits>
 template <class Graph, class InputIterator> 
 void
-T_Rigid_blocks_conformations_workflow<Traits>::
+T_Structural_motifs_conformations_workflow<Traits>::
 fill_particles_container_from_graph(Graph* g, InputIterator begin, InputIterator end, Structure& pc)
 {
   //Extract relevant particles from a residue contact history map represented as a graph.
@@ -1145,7 +1146,7 @@ fill_particles_container_from_graph(Graph* g, InputIterator begin, InputIterator
 // template <class Traits>
 // template <
 // void
-// T_Rigid_blocks_conformations_workflow<Traits>::
+// T_Structural_motifs_conformations_workflow<Traits>::
 // fill_particles_container_from_graph(Contact_history_map* g, const Connected_component& vertices, Structure& pc)
 // {
 //   //Extract relevant residues from a residue contact history map represented as a graph.
@@ -1158,7 +1159,7 @@ fill_particles_container_from_graph(Graph* g, InputIterator begin, InputIterator
 template <class Traits>
 template <class InputIterator>
 void
-T_Rigid_blocks_conformations_workflow<Traits>::
+T_Structural_motifs_conformations_workflow<Traits>::
 load_particles(Structure& pc, Structure_builder builder, InputIterator begin, InputIterator end)
 {
   if(!s_disul_filter)
@@ -1193,7 +1194,7 @@ load_particles(Structure& pc, Structure_builder builder, InputIterator begin, In
 template <class Traits>
 template <class InputIterator>
 void
-T_Rigid_blocks_conformations_workflow<Traits>::
+T_Structural_motifs_conformations_workflow<Traits>::
 annotate_particles(InputIterator begin, InputIterator end)
 {
   while(begin != end)
@@ -1207,7 +1208,7 @@ annotate_particles(InputIterator begin, InputIterator end)
 template <class Traits>
 template <class InputIterator>
 void
-T_Rigid_blocks_conformations_workflow<Traits>::
+T_Structural_motifs_conformations_workflow<Traits>::
 annotate_atoms(InputIterator begin, InputIterator end)
 {
   while(begin != end)
@@ -1221,14 +1222,14 @@ annotate_atoms(InputIterator begin, InputIterator end)
 
 template <class Traits>
 void
-T_Rigid_blocks_conformations_workflow<Traits>::
+T_Structural_motifs_conformations_workflow<Traits>::
 initialize(void)
 {
   //This function loads and annotates the particles and then initializes the initial PSAM module
 
   //The module in question
   Pairwise_structural_alignment_module& alignment = (Pairwise_structural_alignment_module&) this->m_workflow.get_module(m_alignment);
-  Motif_distance_computer_module& md_module = (Motif_distance_computer_module&) this->m_workflow.get_module(m_distance_computer);
+  RMSD_comb_module& md_module = (RMSD_comb_module&) this->m_workflow.get_module(m_distance_computer);
 
 
   //Load the particles
@@ -1242,13 +1243,13 @@ initialize(void)
                  Self::s_file_loader->get_protein(1).chains_begin()->second.residues_end());
 
   //Store useful information for the rest of the modules
-  this->m_shelf.file_name_one = Self::s_file_loader->get_input_file_name(0);
-  this->m_shelf.file_name_two = Self::s_file_loader->get_input_file_name(1);
-  this->m_shelf.chain_one = Self::s_file_loader->get_protein(0).chains_begin()->first;
-  this->m_shelf.chain_two = Self::s_file_loader->get_protein(1).chains_begin()->first;
+  this->s_shelf.file_name_one = Self::s_file_loader->get_input_file_name(0);
+  this->s_shelf.file_name_two = Self::s_file_loader->get_input_file_name(1);
+  this->s_shelf.chain_one = Self::s_file_loader->get_protein(0).chains_begin()->first;
+  this->s_shelf.chain_two = Self::s_file_loader->get_protein(1).chains_begin()->first;
 
   //Store reference to the shelf (static)
-  alignment.get_shelf() = &m_shelf;
+  alignment.get_shelf() = &s_shelf;
 
 
   //Annotate the particles
@@ -1279,7 +1280,7 @@ initialize(void)
 
 template <class Traits>
 string
-T_Rigid_blocks_conformations_workflow<Traits>::
+T_Structural_motifs_conformations_workflow<Traits>::
 make_prefixed_filename(const string& name)
 {
   std::string prefix = this->m_workflow.get_output_prefix();
@@ -1291,7 +1292,7 @@ make_prefixed_filename(const string& name)
 
 template <class Traits>
 void
-T_Rigid_blocks_conformations_workflow<Traits>::
+T_Structural_motifs_conformations_workflow<Traits>::
 build(void)
 {
 
@@ -1300,25 +1301,25 @@ build(void)
   this->s_file_loader = this->m_workflow.template add_loader<File_loader>("Molecule File Loader");
   this->m_alignment = this->m_workflow.template register_module<Pairwise_structural_alignment_module>("Alignment");
   this->m_psams = this->m_workflow. template register_module<PSAM_module_collection>("Alignment");
-  this->m_distance_computer = this->m_workflow.template register_module<Motif_distance_computer_module>("Motif distance computer");
+  this->m_distance_computer = this->m_workflow.template register_module<RMSD_comb_module>("Motif distance computer");
   this->m_iterative_aligners = this->m_workflow.template register_module<Iterative_alignment_module_collection>("Iterative alignment");
 
   // Module declaration
 
   //two types of contact maps
-  Workflow_vertex rcg_one = this->m_workflow.template register_module<Rigid_components_graph_module>("Rigid components graph");
-  Workflow_vertex rcg_two = this->m_workflow.template register_module<Rigid_components_graph_module>("Rigid components graph");
-  Workflow_vertex contact_map_one = this->m_workflow.template register_module<Contact_map_module>("Incremental residue contact map");
-  Workflow_vertex contact_map_two = this->m_workflow.template register_module<Contact_map_module>("Incremental residue contact map");
+  Workflow_vertex cd_one = this->m_workflow.template register_module<Filtration_graph_CD_module>("CD");
+  Workflow_vertex cd_two = this->m_workflow.template register_module<Filtration_graph_CD_module>("CD");
+  Workflow_vertex sfd_one = this->m_workflow.template register_module<Filtration_graph_SFD_module>("SFD");
+  Workflow_vertex sfd_two = this->m_workflow.template register_module<Filtration_graph_SFD_module>("SFD");
 
   //two types of MSWs
-  Workflow_vertex MSW_ICM_one = this->m_workflow.template register_module<ICM_MTB_analyzer_module>("Morse Theory Based Analysis");
-  Workflow_vertex MSW_ICM_two = this->m_workflow.template register_module<ICM_MTB_analyzer_module>("Morse Theory Based Analysis");
-  Workflow_vertex MSWs_ICM = this->m_workflow.template make_conjunction<ICM_MTB_analyzer_module, ICM_MTB_analyzer_module>(MSW_ICM_one, MSW_ICM_two);
+  Workflow_vertex MSW_SFD_one = this->m_workflow.template register_module<MTB_analyzer_SFD_module>("Morse Theory Based Analysis");
+  Workflow_vertex MSW_SFD_two = this->m_workflow.template register_module<MTB_analyzer_SFD_module>("Morse Theory Based Analysis");
+  Workflow_vertex MSWs_SFD = this->m_workflow.template make_conjunction<MTB_analyzer_SFD_module, MTB_analyzer_SFD_module>(MSW_SFD_one, MSW_SFD_two);
 
-  Workflow_vertex MSW_RCG_one = this->m_workflow.template register_module<RCG_MTB_analyzer_module>("Morse Theory Based Analysis");
-  Workflow_vertex MSW_RCG_two = this->m_workflow.template register_module<RCG_MTB_analyzer_module>("Morse Theory Based Analysis");
-  Workflow_vertex MSWs_RCG = this->m_workflow.template make_conjunction<RCG_MTB_analyzer_module, RCG_MTB_analyzer_module>(MSW_RCG_one, MSW_RCG_two);
+  Workflow_vertex MSW_CD_one = this->m_workflow.template register_module<MTB_analyzer_CD_module>("Morse Theory Based Analysis");
+  Workflow_vertex MSW_CD_two = this->m_workflow.template register_module<MTB_analyzer_CD_module>("Morse Theory Based Analysis");
+  Workflow_vertex MSWs_CD = this->m_workflow.template make_conjunction<MTB_analyzer_CD_module, MTB_analyzer_CD_module>(MSW_CD_one, MSW_CD_two);
 
 
   Workflow_vertex DFMs = this->m_workflow.template register_module<DFM_module_collection>("D-Family matching");
@@ -1328,34 +1329,34 @@ build(void)
 
   //conditional flow: PSAM -> if TRUE go to Rigid component graph ELSE go to Contact map
   this->m_workflow.template make_condition<Pairwise_structural_alignment_module,
-                                           Rigid_components_graph_module,
-                                           Contact_map_module>
-    (m_alignment, &Self::use_rigid_component_graph, //if the user has specified that we should use the rigid component graph
-     rcg_one, &Self::initialize_rigid_components_graph_one<Rigid_components_graph_module>, //use that module
-     contact_map_one, &Self::initialize_rigid_components_graph_one<Contact_map_module>, //otherwise use the residue contact map module
-     "Use rigid component graph", 
+                                           Filtration_graph_CD_module,
+                                           Filtration_graph_SFD_module>
+    (m_alignment, &Self::use_cd_filtration, //if the user has specified that we should use the rigid component graph
+     cd_one, &Self::initialize_filtration_graph_one<Filtration_graph_CD_module>, //use that module
+     sfd_one, &Self::initialize_filtration_graph_one<Filtration_graph_SFD_module>, //otherwise use the residue contact map module
+     "Use CD filtration", 
      "Ordered set of residue pairs");
 
   //conditional flow: PSAM -> if TRUE go to Rigid component graph ELSE go to Contact map
   this->m_workflow.make_condition<Pairwise_structural_alignment_module,
-                                  Rigid_components_graph_module,
-                                  Contact_map_module>
-    (m_alignment, &Self::use_rigid_component_graph, //if the user has specified that we should use the rigid component graph
-     rcg_two, &Self::initialize_rigid_components_graph_two<Rigid_components_graph_module>, //use that module
-     contact_map_two, &Self::initialize_rigid_components_graph_two<Contact_map_module>, //otherwise use the residue contact map module
-     "Use rigid component graph", 
+                                  Filtration_graph_CD_module,
+                                  Filtration_graph_SFD_module>
+    (m_alignment, &Self::use_cd_filtration, //if the user has specified that we should use the rigid component graph
+     cd_two, &Self::initialize_filtration_graph_two<Filtration_graph_CD_module>, //use that module
+     sfd_two, &Self::initialize_filtration_graph_two<Filtration_graph_SFD_module>, //otherwise use the residue contact map module
+     "Use CD filtration", 
      "Ordered set of residue pairs"); 
 
   //plug the correct graphs in the correct MSW modules
-  this->m_workflow.make_module_flow(contact_map_one, MSW_ICM_one, &Self::initialize_MSW<Contact_map_module, ICM_MTB_analyzer_module>, "Graph induced from the Residue contact history map");
-  this->m_workflow.make_module_flow(contact_map_two, MSW_ICM_two, &Self::initialize_MSW<Contact_map_module, ICM_MTB_analyzer_module>, "Graph induced from the residue contact history map");
+  this->m_workflow.make_module_flow(sfd_one, MSW_SFD_one, &Self::initialize_MSW<Filtration_graph_SFD_module, MTB_analyzer_SFD_module>, "SFD filtration graph");
+  this->m_workflow.make_module_flow(sfd_two, MSW_SFD_two, &Self::initialize_MSW<Filtration_graph_SFD_module, MTB_analyzer_SFD_module>, "SFD filtration graph");
 
-  this->m_workflow.make_module_flow(rcg_one, MSW_RCG_one, &Self::initialize_MSW<Rigid_components_graph_module, RCG_MTB_analyzer_module>, "Graph induced from the rigid components graph");
-  this->m_workflow.make_module_flow(rcg_two, MSW_RCG_two, &Self::initialize_MSW<Rigid_components_graph_module, RCG_MTB_analyzer_module>, "Graph induced from the rigid components graph");
+  this->m_workflow.make_module_flow(cd_one, MSW_CD_one, &Self::initialize_MSW<Filtration_graph_CD_module, MTB_analyzer_CD_module>, "CD filtration graph");
+  this->m_workflow.make_module_flow(cd_two, MSW_CD_two, &Self::initialize_MSW<Filtration_graph_CD_module, MTB_analyzer_CD_module>, "CD filtration graph");
 
   //plug all conditional branches back in
-  this->m_workflow.make_module_flow(MSWs_ICM, DFMs, &Self::set_inputs_for_dfm<ICM_MTB_analyzer_modules>, "Sublevel sets of comparable points in the Persistence Diagram");
-  this->m_workflow.make_module_flow(MSWs_RCG, DFMs, &Self::set_inputs_for_dfm<RCG_MTB_analyzer_modules>, "Sublevel sets of comparable points in the Persistence Diagram");
+  this->m_workflow.make_module_flow(MSWs_SFD, DFMs, &Self::set_inputs_for_dfm<MTB_analyzer_SFD_modules>, "Sublevel sets of comparable points in the Persistence Diagram");
+  this->m_workflow.make_module_flow(MSWs_CD, DFMs, &Self::set_inputs_for_dfm<MTB_analyzer_CD_modules>, "Sublevel sets of comparable points in the Persistence Diagram");
 
   //finish the flow
   this->m_workflow.make_module_flow(DFMs, m_psams, &Self::set_inputs_for_psam, "Meta clusters found by the D-fam matching algorithm");
@@ -1365,10 +1366,10 @@ build(void)
   // End modules
   this->m_workflow.set_end_module(m_alignment); 
   this->m_workflow.set_end_module(m_psams);
-  this->m_workflow.set_end_module(MSW_ICM_one);
-  this->m_workflow.set_end_module(MSW_ICM_two);
-  this->m_workflow.set_end_module(MSW_RCG_one);
-  this->m_workflow.set_end_module(MSW_RCG_two);
+  this->m_workflow.set_end_module(MSW_SFD_one);
+  this->m_workflow.set_end_module(MSW_SFD_two);
+  this->m_workflow.set_end_module(MSW_CD_one);
+  this->m_workflow.set_end_module(MSW_CD_two);
   this->m_workflow.set_end_module(m_distance_computer);
   this->m_workflow.set_end_module(m_iterative_aligners);
   this->m_workflow.set_start_module(m_alignment);

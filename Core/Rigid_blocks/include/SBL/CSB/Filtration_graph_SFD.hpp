@@ -21,15 +21,15 @@
 // Author(s)     : Frédéric Cazals <frederic.cazals@inria.fr>
 //                 Tom Dreyfus <tom.dreyfus@inria.fr>
 //                 Romain Tetley <romain.tetley@inria.fr>
-//                
-//                
-#ifndef _SBL_CSB_INCREMENTAL_RESIDUE_CONTACT_MAP_BUILDER_HPP_
-#define _SBL_CSB_INCREMENTAL_RESIDUE_CONTACT_MAP_BUILDER_HPP_
+//
+//
+#ifndef _SBL_CSB_FILTRATION_GRAPH_SFD_HPP_
+#define _SBL_CSB_FILTRATION_GRAPH_SFD_HPP_
 
 /**
-   \file Incremental_residue_contact_map_builder.hpp
+   \file Filtration_graph_SFD.hpp
 
-   \brief A class which builds the Residue contact history map from an input ordered set of residue pairs.
+   \brief A class which builds a SFD filtration graph from an input ordered set of residue pairs.
    First computes the so-called C-alpha ranks, then inserts the residues into a space filling model in the
    order defined by their ranks and keeps track of the residue contacts.
 
@@ -55,10 +55,10 @@ namespace SBL
 
 
     //List of classes
-    template <class Structure, class AlphaComplex> class T_Incremental_residue_contact_map_builder;
+    template <class Structure, class AlphaComplex> class T_Filtration_graph_SFD;
 
     template <class Structure, class AlphaComplex>
-    class T_Incremental_residue_contact_map_builder
+    class T_Filtration_graph_SFD
     {
 
       //Types
@@ -67,7 +67,7 @@ namespace SBL
 
       typedef AlphaComplex                                                          Alpha_complex;
 
-      typedef T_Incremental_residue_contact_map_builder<Structure, Alpha_complex>   Self;
+      typedef T_Filtration_graph_SFD<Structure, Alpha_complex>                      Self;
 
     public:
 
@@ -86,16 +86,16 @@ namespace SBL
       typedef boost::adjacency_list<boost::vecS,
                                     boost::vecS,
                                     boost::undirectedS,
-                                    Vertex_property>                                Rigid_components_graph;
+                                    Vertex_property>                                Filtration_graph;
 
-      typedef typename boost::graph_traits<Rigid_components_graph>::vertex_descriptor  Vertex;
+      typedef typename boost::graph_traits<Filtration_graph>::vertex_descriptor Vertex;
 
       typedef typename std::map<unsigned, Vertex>                                   Resnum_to_graph_vertices_map;
 
       typedef typename std::map<unsigned, unsigned>                                 Resnum_to_index_map;
 
       typedef typename std::pair<unsigned, unsigned>                                Residue_pair;
- 
+
       //Residue pairs of the first structure ordered according to their distance difference score
       typedef std::vector<std::pair<double, Residue_pair> >                         Ordered_residue_pairs;
 
@@ -112,7 +112,7 @@ namespace SBL
       Alpha_complex                                                                 m_alpha_complex;
 
       //! The residue contact history upon inserting the amino acids in the order of their Calpha ranks
-      Rigid_components_graph*                                                          m_residue_contact_map;
+      Filtration_graph*                                                             m_filtration_graph;
 
       //! The ordered residue pairs (to add edges in the graph in the correct order)
       Ordered_residue_pairs                                                         m_ordered_residue_pairs;
@@ -133,13 +133,13 @@ namespace SBL
     public:
 
       //! Constructs the module with default parameters, and no input / output..
-      inline T_Incremental_residue_contact_map_builder(void);
+      inline T_Filtration_graph_SFD(void);
 
       //! Constructs the module by cloning the parameters but not the input / output.
-      inline T_Incremental_residue_contact_map_builder(const Self& other);
+      inline T_Filtration_graph_SFD(const Self& other);
 
       //! Destructor
-      inline ~T_Incremental_residue_contact_map_builder(void);
+      inline ~T_Filtration_graph_SFD(void);
 
       //! \endcond
 
@@ -160,9 +160,7 @@ namespace SBL
       //! \name Output Accessors
       //! @{
 
-      // Rigid_components_graph& get_residue_contact_map(){return this->m_residue_contact_map; };
-
-      inline Rigid_components_graph*& get_graph(){return this->m_residue_contact_map; };
+      inline Filtration_graph*& get_graph(){return this->m_filtration_graph; };
 
       //! @}
       //! \name Modifiers
@@ -209,46 +207,45 @@ namespace SBL
                                        const std::set<int>& processed_atoms,
                                        const Resnum_to_index_map& resid_to_index_map,
                                        bool& increment_calpha);
-    };//end class T_Incremental_residue_contact_map_builder_module
+    };//end class T_Filtration_graph_SFD_module
 
     //Implementation
     //! \cond INTERNAL_PUBLIC_METHODS
 
     template <class Structure, class AlphaComplex>
-    T_Incremental_residue_contact_map_builder<Structure, AlphaComplex>::
-    T_Incremental_residue_contact_map_builder(void)
+    T_Filtration_graph_SFD<Structure, AlphaComplex>::
+    T_Filtration_graph_SFD(void)
     {
-      this->m_residue_contact_map = new Rigid_components_graph();
+      this->m_filtration_graph = new Filtration_graph();
     };
 
     template <class Structure, class AlphaComplex>
-    T_Incremental_residue_contact_map_builder<Structure, AlphaComplex>::
-    T_Incremental_residue_contact_map_builder(const Self& other)
+    T_Filtration_graph_SFD<Structure, AlphaComplex>::
+    T_Filtration_graph_SFD(const Self& other)
     {
     };
 
     template <class Structure, class AlphaComplex>
-    T_Incremental_residue_contact_map_builder<Structure, AlphaComplex>::
-    ~T_Incremental_residue_contact_map_builder(void)
+    T_Filtration_graph_SFD<Structure, AlphaComplex>::
+    ~T_Filtration_graph_SFD(void)
     {
-      delete this->m_structure;
-      delete this->m_residue_contact_map;
+      delete this->m_filtration_graph;
     };
 
     //! \endcond
 
     template <class Structure, class AlphaComplex>
     void
-    T_Incremental_residue_contact_map_builder<Structure, AlphaComplex>::
+    T_Filtration_graph_SFD<Structure, AlphaComplex>::
     statistics(std::ostream& out)
     {
       out << "Number or residues: " << m_structure->size() << std::endl;
-      out << "Number of contacts: " << boost::num_edges(*m_residue_contact_map) << std::endl;
+      out << "Number of contacts: " << boost::num_edges(*m_filtration_graph) << std::endl;
     };
 
     template <class Structure, class AlphaComplex>
-    bool 
-    T_Incremental_residue_contact_map_builder<Structure, AlphaComplex>::
+    bool
+    T_Filtration_graph_SFD<Structure, AlphaComplex>::
     compare_with_filtration_value(Residue r_one, Residue r_two)
     {
       return r_one.get_filtration() < r_two.get_filtration();
@@ -256,14 +253,14 @@ namespace SBL
 
     template <class Structure, class AlphaComplex>
     void
-    T_Incremental_residue_contact_map_builder<Structure, AlphaComplex>::
+    T_Filtration_graph_SFD<Structure, AlphaComplex>::
     build_graph(bool use_scores)
     {
       if(use_scores) Residue::use_scores();
 
-      if(this->m_residue_contact_map != NULL)
-        delete this->m_residue_contact_map;
-      this->m_residue_contact_map = new Rigid_components_graph();
+      if(this->m_filtration_graph != NULL)
+        delete this->m_filtration_graph;
+      this->m_filtration_graph = new Filtration_graph();
 
       this->compute_Calpha_atom_ranks();
 
@@ -281,10 +278,10 @@ namespace SBL
           assert(filtration != -1 && filtration != std::numeric_limits<double>::max());
 
           //Add a vertex in the graph per residue
-          Vertex u = boost::add_vertex(*m_residue_contact_map);
-          (*m_residue_contact_map)[u] = *r_it;
+          Vertex u = boost::add_vertex(*m_filtration_graph);
+          (*m_filtration_graph)[u] = *r_it;
 
-          boost::put(boost::vertex_name, *m_residue_contact_map, u, filtration);
+          boost::put(boost::vertex_name, *m_filtration_graph, u, filtration);
 
           //The residue should have just been inserted (so should not yet be in the map)
           assert(vertices_map.find(r_it->residue()->residue_sequence_number()) == vertices_map.end());
@@ -299,7 +296,7 @@ namespace SBL
 
     template <class Structure, class AlphaComplex>
     void
-    T_Incremental_residue_contact_map_builder<Structure, AlphaComplex>::
+    T_Filtration_graph_SFD<Structure, AlphaComplex>::
     update_alpha_complex_and_residue_contact_history_map(Residue& res, 
                                                          Resnum_to_graph_vertices_map& vertices_map)
     {
@@ -341,7 +338,6 @@ namespace SBL
           // iterate on the edes incident on vh within the a-complex
           // For each such edge, make sure its status is different from exterior
           // If so, record a contact
-
           std::vector<typename Alpha_complex::Edge> i_edges;
           typename std::vector<typename Alpha_complex::Edge>::iterator jt;
 
@@ -365,7 +361,7 @@ namespace SBL
 
     template <class Structure, class AlphaComplex>
     void 
-    T_Incremental_residue_contact_map_builder<Structure, AlphaComplex>::
+    T_Filtration_graph_SFD<Structure, AlphaComplex>::
     add_residue_contact(unsigned src_resnum, 
                         unsigned tgt_resnum,
                         Resnum_to_graph_vertices_map& vertices_map)
@@ -377,15 +373,15 @@ namespace SBL
       Vertex u = vertices_map[src_resnum];
       Vertex v = vertices_map[tgt_resnum];
 
-      if(!boost::edge(u, v, *m_residue_contact_map).second)
+      if(!boost::edge(u, v, *m_filtration_graph).second)
         if(u != v){
-          boost::add_edge(u, v, *m_residue_contact_map);
+          boost::add_edge(u, v, *m_filtration_graph);
         }
     };
 
     template <class Structure, class AlphaComplex>
     void
-    T_Incremental_residue_contact_map_builder<Structure, AlphaComplex>::
+    T_Filtration_graph_SFD<Structure, AlphaComplex>::
     compute_Calpha_atom_ranks(){
 
       std::size_t structure_size = this->m_structure->size();
@@ -427,7 +423,7 @@ namespace SBL
 
     template <class Structure, class AlphaComplex>
     void
-    T_Incremental_residue_contact_map_builder<Structure, AlphaComplex>::
+    T_Filtration_graph_SFD<Structure, AlphaComplex>::
     process_residue_pair(int i,
                          int j,
                          double score,
@@ -456,7 +452,7 @@ namespace SBL
 
     template <class Structure, class AlphaComplex>
     void
-    T_Incremental_residue_contact_map_builder<Structure, AlphaComplex>::
+    T_Filtration_graph_SFD<Structure, AlphaComplex>::
     create_residue_contact_history_map_movie(std::string pdb_filename){
 
       std::ofstream out;
@@ -528,9 +524,6 @@ namespace SBL
       delete pymol_viewer;
       out.close();
     }
-  
-
-    //--------------------------END----------------------------//
 
   }//end namespace CSB
 }//end namespace SBL

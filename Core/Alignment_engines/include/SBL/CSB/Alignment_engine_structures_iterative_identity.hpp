@@ -47,8 +47,8 @@
 #endif
 
 
-#ifndef _SBL_CSB_KPAX_HPP_
-#include <SBL/CSB/Kpax.hpp>
+#ifndef _SBL_CSB_ITERATIVE_ALIGNER_INSTANTIATIONS_HPP_
+#include <SBL/CSB/Iterative_aligner_instantiations.hpp>
 #endif
 
 namespace SBL
@@ -93,7 +93,7 @@ namespace SBL
     template <class StructureType,
 	      class FT = double,
 	      class MolecularDistance = T_Least_RMSD_cartesian<typename CGAL::Cartesian_d<FT>::Point_d> >
-    class T_Alignment_engine_structures_iterative_identity : public T_Alignment_engine_structures<StructureType, typename SBL::CSB::T_Identity_iterative<StructureType>, FT>
+    class T_Alignment_engine_structures_iterative_identity : public T_Alignment_engine_structures<StructureType, typename SBL::CSB::T_Identity_alignment_iterative<StructureType>, FT>
     {
 
       //Types
@@ -102,7 +102,7 @@ namespace SBL
 
       typedef T_Alignment_engine_structures_iterative_apurva<StructureType, FT, MolecularDistance>   Self;
 
-      typedef typename SBL::CSB::T_Identity_iterative<StructureType>                                 Aligner_algorithm;
+      typedef typename SBL::CSB::T_Identity_alignment_iterative<StructureType>                       Aligner_algorithm;
 
       typedef T_Alignment_engine_structures<StructureType, Aligner_algorithm, FT>                    Base;
 

@@ -23,22 +23,21 @@
 //                 Romain Tetley <romain.tetley@inria.fr>
 //                
 //                
-#ifndef _RIGID_COMPONENTS_GRAPH_BUILDER_HPP_
-#define _RIGID_COMPONENTS_GRAPH_BUILDER_HPP_
+#ifndef _SBL_CSB_FILTRATION_GRAPH_CD_HPP_
+#define _SBL_CSB_FILTRATION_GRAPH_CD_HPP_
 
 #ifndef _SBL_CADS_UNION_FIND_HPP_
 #include <SBL/CADS/Union_find.hpp>
 #endif
 
 /**
-   \file Rigid_components_graph_builder.hpp
+   \file Filtration_graph_CD.hpp
 
-   \brief A class to build the so called rigid components graph, which can then be analyzed by a
-   Morse Theory based analyzer. 
+   \brief  A class which builds a CD filtration graph from an input ordered set of residue pairs.
 
    \author Frederic Cazals, Tom Dreyfus and Romain Tetley
 
-   \details 
+   \details
 
    <b>Namespace</b>: CSB\n
 
@@ -57,17 +56,17 @@ namespace SBL
   {
 
 //List of classes
-    template <class Structure> class T_Rigid_components_graph_builder;
+    template <class Structure> class T_Filtration_graph_CD;
 
     template <class Structure>
-    class T_Rigid_components_graph_builder
+    class T_Filtration_graph_CD
     {
 
       //Types
 
     public:
 
-      typedef T_Rigid_components_graph_builder<Structure>                              Self;
+      typedef T_Filtration_graph_CD<Structure>                                         Self;
 
       //! \brief Representation of a molecular residue.
       //! \details Must provide access to all residue information, notably an iterator over its atoms
@@ -87,11 +86,11 @@ namespace SBL
                                     boost::vecS, 
                                     boost::undirectedS, 
                                     Vertex_property,
-                                    Edge_weight_property>                              Rigid_components_graph;
+                                    Edge_weight_property>                              Filtration_graph;
 
-      typedef typename boost::graph_traits<Rigid_components_graph>::vertex_descriptor  Rigid_components_graph_vertex;
+      typedef typename boost::graph_traits<Filtration_graph>::vertex_descriptor        Filtration_graph_vertex;
 
-      typedef typename std::map<unsigned, Rigid_components_graph_vertex>               Resnum_to_graph_vertices_map;
+      typedef typename std::map<unsigned, Filtration_graph_vertex>                     Resnum_to_graph_vertices_map;
 
       typedef SBL::CADS::Union_find_default                                            Union_find;
 
@@ -110,7 +109,7 @@ namespace SBL
       Structure*                                                        m_struct;
 
       //! The Rigid components graph
-      Rigid_components_graph*                                           m_rigid_components_graph;
+      Filtration_graph*                                              m_filtration_graph;
 
       //! The ordered residue pairs (to add edges in the graph in the correct order)
       Ordered_residue_pairs                                             m_ordered_residue_pairs;
@@ -127,13 +126,13 @@ namespace SBL
     public:
   
       //! Constructs the module with default parameters, and no input / output..
-      inline T_Rigid_components_graph_builder(void);
+      inline T_Filtration_graph_CD(void);
   
       //! Constructs the module by cloning the parameters but not the input / output.
-      inline T_Rigid_components_graph_builder(const Self& other);
+      inline T_Filtration_graph_CD(const Self& other);
 
       //! Destructor
-      inline ~T_Rigid_components_graph_builder(void);
+      inline ~T_Filtration_graph_CD(void);
   
       //! \endcond
 
@@ -151,7 +150,7 @@ namespace SBL
       //! \name Output Accessors
       //! @{
 
-      inline Rigid_components_graph*& get_graph(void) {return this->m_rigid_components_graph; }
+      inline Filtration_graph*& get_graph(void) {return this->m_filtration_graph; }
 
       //! @}
       //! \name Internal Methods
@@ -161,44 +160,44 @@ namespace SBL
 
       inline void build_graph(bool use_scores);
 
-    };//end class T_Rigid_components_graph_builder_module
+    };//end class T_Filtration_graph_CD_module
 
     //Implementation
     //! \cond INTERNAL_PUBLIC_METHODS
 
     template <class Structure>
-    T_Rigid_components_graph_builder<Structure>::
-    T_Rigid_components_graph_builder(void)
+    T_Filtration_graph_CD<Structure>::
+    T_Filtration_graph_CD(void)
     {
-      this->m_rigid_components_graph = new Rigid_components_graph();
+      this->m_filtration_graph = new Filtration_graph();
     };
 
     template <class Structure>
-    T_Rigid_components_graph_builder<Structure>::
-    T_Rigid_components_graph_builder(const Self& other)
+    T_Filtration_graph_CD<Structure>::
+    T_Filtration_graph_CD(const Self& other)
     {
-      this->m_rigid_components_graph = new Rigid_components_graph();
+      this->m_filtration_graph = new Filtration_graph();
     };
 
     template <class Structure>
-    T_Rigid_components_graph_builder<Structure>::
-    ~T_Rigid_components_graph_builder(void)
+    T_Filtration_graph_CD<Structure>::
+    ~T_Filtration_graph_CD(void)
     {
-      delete this->m_rigid_components_graph;
+      delete this->m_filtration_graph;
     };
 
     template <class Structure>
     void
-    T_Rigid_components_graph_builder<Structure>::
+    T_Filtration_graph_CD<Structure>::
     statistics(std::ostream& out)
     {
       out << "Number of residues: " << m_struct->size() << std::endl;
-      out << "Number of contacts: " << boost::num_edges(*m_rigid_components_graph) << std::endl;
+      out << "Number of contacts: " << boost::num_edges(*m_filtration_graph) << std::endl;
     };
 
     template <class Structure>
     void
-    T_Rigid_components_graph_builder<Structure>::
+    T_Filtration_graph_CD<Structure>::
     build_graph(bool use_scores){
 
       assert(!this->m_ordered_residue_pairs.empty());
@@ -208,11 +207,11 @@ namespace SBL
       //add one set and one vertex for each residue in the structure
       for(typename Structure::iterator r_it = this->m_struct->begin(); r_it != this->m_struct->end(); r_it++)
         {
-          Rigid_components_graph_vertex v = boost::add_vertex(*this->m_rigid_components_graph);
+          Filtration_graph_vertex v = boost::add_vertex(*this->m_filtration_graph);
           this->m_union_find.make_set();
 
           //store the residue as a vertex property and keep track of its corresponding vertex (with the resnum map)
-          (*this->m_rigid_components_graph)[v] = *r_it;
+          (*this->m_filtration_graph)[v] = *r_it;
           vertices_map[r_it->residue_sequence_number()] = v;
         }
 
@@ -232,11 +231,11 @@ namespace SBL
         assert(i != j);
 
         //get the corresonding vertices
-        Rigid_components_graph_vertex u = vertices_map.at(i);
-        Rigid_components_graph_vertex v = vertices_map.at(j);
+        Filtration_graph_vertex u = vertices_map.at(i);
+        Filtration_graph_vertex v = vertices_map.at(j);
 
         //the edge should not have already been added!
-        assert(!boost::edge(u, v, *this->m_rigid_components_graph).second);
+        assert(!boost::edge(u, v, *this->m_filtration_graph).second);
 
         //we add the corresponding edge with the current score rank as an edge weight
         //unless the two current edges are already in the same set...
@@ -244,9 +243,9 @@ namespace SBL
           continue;
 
         if(use_scores)
-          boost::add_edge(u, v, score, *this->m_rigid_components_graph);
+          boost::add_edge(u, v, score, *this->m_filtration_graph);
         else
-          boost::add_edge(u, v, score_rank, *this->m_rigid_components_graph);
+          boost::add_edge(u, v, score_rank, *this->m_filtration_graph);
 
         //we do a union of the corresponding sets
         this->m_union_find.union_sets(this->m_union_find[u], this->m_union_find[v]);

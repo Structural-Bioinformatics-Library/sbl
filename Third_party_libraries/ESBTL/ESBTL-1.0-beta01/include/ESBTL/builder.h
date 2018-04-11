@@ -130,7 +130,7 @@ public:
       assert(systems_.capacity()>=(unsigned) system_info);
       if (!prebuilt_systems && systems_.size()<(unsigned) system_info)
         systems_.push_back(System(system_info));
-	systems_[system_info-1].interpret_line(line_format,line,current_model);
+      systems_[system_info-1].interpret_line(line_format,line,current_model);
     }
   }
 

@@ -26,7 +26,7 @@
 #define _COMBINED_LRMSD_TRAITS_HPP_
 
 /**
-   \file Combined_lRMSD_traits.hpp
+   \file Combined_RMSD_traits.hpp
 
    \brief  Traits class for instantiating the workflow.
 
@@ -70,16 +70,16 @@
 #include <SBL/CSB/Molecular_primitive_internal_coordinates.hpp>
 #include <SBL/CSB/Polypeptide_chain_representation.hpp>
 #include <SBL/CSB/Protein_representation.hpp>
-#include <SBL/CSB/Motif_distance_computer.hpp>
+#include <SBL/CSB/RMSD_comb_for_motifs.hpp>
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
 
 #include "Structure.hpp"
 
 //List of classes
-template <class ParticleTraits> struct T_Combined_lRMSD_traits;
+template <class ParticleTraits> struct T_Combined_RMSD_traits;
 
 template <class ParticleTraits>
-struct T_Combined_lRMSD_traits
+struct T_Combined_RMSD_traits
 {
   typedef ParticleTraits                                                                                     Particle_traits;
 
@@ -110,7 +110,8 @@ struct T_Combined_lRMSD_traits
 
   typedef T_Structure<Residue>                                                                               Structure;
 
-  typedef SBL::CSB::T_Motif_distance_computer<Structure, Molecular_distance>                                 Motif_distance_computer;
+  typedef SBL::CSB::T_RMSD_comb_for_motifs<Structure, Molecular_distance>                                    RMSD_comb_for_motifs;
+
 
 };//end struct T_Local_structural_comparison_traits;
 

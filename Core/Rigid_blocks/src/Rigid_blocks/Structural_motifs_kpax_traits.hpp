@@ -22,15 +22,15 @@
 //                 Tom Dreyfus
 //                 Romain Tetley
 // Contact       : sbl-contact@inria.fr
-//                
-//                
-#ifndef _RIGID_BLOCKS_CONFORMATIONS_TRAITS_HPP_
-#define _RIGID_BLOCKS_CONFORMATIONS_TRAITS_HPP_
+//
+//
+#ifndef _STRUCTURAL_MOTIFS_KPAX_TRAITS_HPP_
+#define _STRUCTURAL_MOTIFS_KPAX_TRAITS_HPP_
 
 /**
-   \file Rigid_blocks_conformations_traits.hpp
+   \file Structural_motifs_kpax_traits.hpp
 
-   \brief  Traits class for instantiating the workflow T_Rigid_blocks_conformations_workflow.
+   \brief  Traits class for instantiating the workflow T_Structural_motifs_workflow.
 
 */
 
@@ -46,6 +46,11 @@
 #include <boost/graph/adjacency_list.hpp>
 #endif
 
+#ifndef _CGAL_CARTESIAN_D_H
+#define _CGAL_CARTESIAN_D_H
+#include <CGAL/Cartesian_d.h>
+#endif
+
 #ifndef _SBL_CSB_LEAST_RMSD_CARTESIAN_HPP_
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
 #endif
@@ -58,36 +63,44 @@
 #include <SBL/CADS/Directed_acyclic_graph_with_layers.hpp>
 #endif
 
+#ifndef _SBL_CSB_ALIGNMENT_ENGINE_STRUCTURES_APURVA_HPP_
+#include <SBL/CSB/Alignment_engine_structures_apurva.hpp>
+#endif
+
+#ifndef _SBL_CSB_ALIGNMENT_ENGINE_STRUCTURES_KPAX_HPP_
+#include <SBL/CSB/Alignment_engine_structures_kpax.hpp>
+#endif
+
 #ifndef _SBL_CSB_DISULFIDE_BONDS_FINDER_HPP_
 #include <SBL/CSB/Disulfide_bonds_finder.hpp>
 #endif
 
-#ifndef _SBL_CSB_INCREMENTAL_RESIDUE_CONTACT_MAP_BUILDER_HPP_
-#include <SBL/CSB/Incremental_residue_contact_map_builder.hpp>
+#ifndef _SBL_CSB_FILTRATION_GRAPH_SFD_HPP_
+#include <SBL/CSB/Filtration_graph_SFD.hpp>
 #endif
 
-#ifndef _SBL_CSB_RIGID_COMPONENTS_GRAPH_BUILDER_HPP_
-#include <SBL/CSB/Rigid_components_graph_builder.hpp>
+#ifndef _SBL_CSB_FILTRATION_GRAPH_CD_HPP_
+#include <SBL/CSB/Filtration_graph_CD.hpp>
+#endif
+
+#ifndef _SBL_CSB_RMSD_COMB_FOR_MOTIFS_HPP_
+#include <SBL/CSB/RMSD_comb_for_motifs.hpp>
 #endif
 
 #ifndef _SBL_IO_ESBTL_RESIDUE_VIEW_HPP_
 #include <SBL/IO/ESBTL_residue_view.hpp>
 #endif
 
-#ifndef _SBL_CSB_MOTIF_DISTANCE_COMPUTER_HPP_
-#include <SBL/CSB/Motif_distance_computer.hpp>
+#ifndef _SBL_ITERATIVE_ALIGNER_HPP_
+#include <SBL/CSB/Iterative_aligner.hpp>
 #endif
 
-#ifndef _SBL_CSB_ALIGNMENT_ENGINE_STRUCTURES_IDENTITY_HPP_
-#include <SBL/CSB/Alignment_engine_structures_identity.hpp>
+#ifndef _SBL_CSB_SEEDER_BASIC_HPP_
+#include <SBL/CSB/Seeder_basic.hpp>
 #endif
 
-#ifndef _SBL_CSB_CALPHA_RANK_COMPUTER_HPP_
-#include <SBL/CSB/Calpha_rank_computer.hpp>
-#endif
-
-#ifndef _SBL_CSB_KPAX_HPP_
-#include <SBL/CSB/Kpax.hpp>
+#ifndef _SBL_CSB_ITERATIVE_ALIGNERS_INSTANTIATIONS_HPP_
+#include <SBL/CSB/Iterative_aligner_instantiations.hpp>
 #endif
 
 #ifndef _SBL_CSB_PROTEIN_REPRESENTATION_HPP_
@@ -131,40 +144,37 @@
 
 #include "residue_to_one_letter_code.hpp"
 
-#include "Structure.hpp"
+#include "Structure_for_kpax.hpp"
 
 //List of classes
 template <class AnnotationsLoader, class ParticleTraitsBase>
-struct T_Rigid_blocks_conformations_traits;
+struct T_Rigid_blocks_traits;
 
 
 
 /**
-   \addPackageComponent{Rigid_blocks, T_Rigid_blocks_traits ,
-   Traits class for instantiating the workflow T_Rigid_blocks_workflow.,
-
+   \class T_Structural_motifs_traits
+   \brief Traits class for instantiating the workflow T_Structural_motifs_workflow.,
    \details It is designed such that the workflow works when the input
    are two molecular structures loaded from PDB files\, that is an
    ensemble of particles that can be atoms or pseudo-atoms\, as
-   defined in \refPackage{ParticleTraits}\. In order to do so\,
+   defined in \sbl_ref_package{ParticleTraits}\. In order to do so\,
    we need to define:
 
-   \li how to load the input data (\TParam{FileLoader})
+   \li how to load the input data (\sbl_tparam{FileLoader})
 
-   \li how to represent the input data (\TParam{ParticleTraitsBase})
+   \li how to represent the input data (\sbl_tparam{ParticleTraitsBase})
 
-   \li how to load annotations (atom radius and so forth) (\TParam{AnnotationsLoader})
+   \li how to load annotations (atom radius and so forth) (\sbl_tparam{AnnotationsLoader})
 
-   \li how to represent annotations (\TParam{AnnotationsType})
+   \li how to represent annotations (\sbl_tparam{AnnotationsType})
 
-   \tparam FileLoader It follows the concept \refPackage{FileLoader} and it can be either SBL::Models::T_PDB_file_loader when the input is a PDB file\, or SBL::Models::T_Spheres_3_file_loader when the input is a file listing spheres.
+   \tparam FileLoader It follows the concept \sbl_ref_package{MolecularGeometryLoader} and it can be either SBL::Models::T_PDB_file_loader when the input is a PDB file\, or SBL::Models::T_Spheres_3_file_loader when the input is a file listing spheres.
 
-   \tparam AnnotationLoaders It follows the concept \refPackage{ParticleAnnotator}.
-
-   }
+   \tparam AnnotationLoaders It follows the concept \sbl_ref_package{ParticleAnnotator}.
 */
 template <class AnnotationsLoader, class ParticleTraitsBase>
-struct T_Rigid_blocks_conformations_traits
+struct T_Structural_motifs_traits
 {
 
   typedef double                                                                                                     FT;
@@ -174,8 +184,8 @@ struct T_Rigid_blocks_conformations_traits
   //! Loader of annotations for the input particles.
   typedef AnnotationsLoader                                                                                          Annotations_loader;
 
-  // //! Same loader used as an annotator 
-  // typedef AnnotationsLoader                                                              Annotator;
+  //! Same loader used as an annotator 
+  // typedef AnnotationsLoader                                                                                          Annotator;
 
   typedef ParticleTraitsBase                                                                                         Particle_traits;
 
@@ -183,7 +193,7 @@ struct T_Rigid_blocks_conformations_traits
   //------------------ System definition -----------------------------------------------------//
 
   //XRT: ADD DOC
-  typedef typename Particle_traits::Molecular_system                                                                 Molecular_system;    
+  typedef typename Particle_traits::Molecular_system                                                                 Molecular_system;
 
   //! Secondary structure element type.
   typedef typename Molecular_system::Secondary_structure_element                                                     SSE;
@@ -201,17 +211,6 @@ struct T_Rigid_blocks_conformations_traits
   typedef typename Particle_traits::Particle_type                                                                    Atom;
 
   //------------------------- Protein representation -------------------------------------//
-
-
-  //! \copydoc SBL::Modules::T_Alpha_complex_of_molecular_model_module::Particles_container
-  // typedef std::vector<Residue*>                                                          Residues_container;
-
-  //XRT: PROBABLY DON'T NEED THIS ANYMORE!
-  //! A CGAL Point_d, used for molecular distances
-  // typedef CGAL::Cartesian_d<double>::Point_d                                             Point_d;
-
-  // //! We call a Point_d a conformation, used for computing the lRMSD.
-  // typedef Point_d                                                                        Conformation;
 
   //Conformation to compute distances (lRMSD, etc...)
   typedef std::vector<double>                                                                                        Conformation;
@@ -235,43 +234,47 @@ struct T_Rigid_blocks_conformations_traits
 
   //! We use this to remove disulfide bonds from the analysis
   typedef SBL::CSB::T_Disulfide_bonds_finder<Particle_traits>                                                        Disulfide_bonds_finder;
-  
-  typedef T_Alignment_residue<Residue>                                                                               Alignment_residue;
 
-  typedef T_Structure<Residue>                                                                                       Structure;
+  typedef T_Structure_builder_for_kpax<Polypeptide_chain>                                                            Structure_builder;
 
-  typedef T_Structure_builder<Polypeptide_chain>                                                                     Structure_builder;
+  typedef T_Alignment_residue<Residue, typename Structure_builder::Canonized_segment>                                Alignment_residue;
 
-  typedef SBL::CSB::T_Alignment_engine_structures_identity<Structure>
-  Alignment_engine;
+  typedef T_Structure<Residue, typename Structure_builder::Canonized_segment>                                        Structure;
 
-  typedef SBL::CSB::T_Motif_distance_computer<Structure, Molecular_distance>                                         Motif_distance_computer;
+  //The alignment engine! Builds structural alignments using Kpax
+  typedef SBL::CSB::T_Alignment_engine_structures_kpax<Structure>                                                    Alignment_engine;
 
-  typedef SBL::CSB::T_Identity_iterative<Structure>                                                                  Iterative_aligner;
+  typedef SBL::CSB::T_RMSD_comb_for_motifs<Structure, Molecular_distance>                                            RMSD_comb_for_motifs;
+
+  typedef SBL::CSB::T_Seeder_basic<Structure>                                                                        Seeder_basic;
+
+  typedef SBL::CSB::T_Iterative_aligner<Structure,
+                                        Seeder_basic,
+                                        SBL::CSB::G_Score_computer>                                                  Iterative_aligner;
 
   typedef SBL::CSB::T_Alignment_engine_structures<Structure, Iterative_aligner>                                      Iterative_aligner_engine;
-  
+
   //--------------------- Alpha complex (for ICM) --------------------------------------------//
-  
+
   //! The so called Alpha complex
-  typedef SBL::CSB::T_Alpha_complex_of_molecular_model<Particle_traits>                                               Alpha_complex;
-  typedef typename Alpha_complex::Geom_traits                                                                         Gt;
-  typedef typename Gt::Point_3                                                                                        Point_3;
+  typedef SBL::CSB::T_Alpha_complex_of_molecular_model<Particle_traits>                                              Alpha_complex;
+  typedef typename Alpha_complex::Geom_traits                                                                        Gt;
+  typedef typename Gt::Point_3                                                                                       Point_3;
 
-  typedef typename SBL::CSB::T_Incremental_residue_contact_map_builder<Structure, Alpha_complex>                     Incremental_contact_map_builder;
+  typedef typename SBL::CSB::T_Filtration_graph_SFD<Structure, Alpha_complex>                                        Filtration_graph_builder_SFD;
 
-  typedef typename SBL::CSB::T_Rigid_components_graph_builder<Structure>                                             Rigid_components_graph_builder;
+  typedef typename SBL::CSB::T_Filtration_graph_CD<Structure>                                                        Filtration_graph_builder_CD;
 
-  typedef typename Incremental_contact_map_builder::Rigid_components_graph                                           Incremental_contact_map; 
+  typedef typename Filtration_graph_builder_SFD::Filtration_graph                                                    Filtration_graph_SFD;
 
-  typedef typename Rigid_components_graph_builder::Rigid_components_graph                                            Rigid_components_graph; 
+  typedef typename Filtration_graph_builder_CD::Filtration_graph                                                     Filtration_graph_CD;
 
   //! Get_weight functor used for the Morse theory based analyzer using Calpha ranks (incremental contact map)
-  class Get_weight_for_ICM
+  class Get_weight_for_SFD
   {
     //Types
 
-    typedef Incremental_contact_map                                                                                  Graph;
+    typedef Filtration_graph_SFD                                                                                     Graph;
 
     typedef boost::graph_traits<Graph>                                                                               Graph_traits;
 
@@ -297,12 +300,11 @@ struct T_Rigid_blocks_conformations_traits
     }
   };
 
-  
   //! Get_weight functor used for the Morse theory based analyzer, when using the distance fusions (rigid components graph)
-  class Get_weight_for_RCG
+  class Get_weight_for_CD
   {
     //Types
-    typedef Rigid_components_graph                                                                                   Graph;
+    typedef Filtration_graph_CD                                                                                      Graph;
 
     typedef boost::graph_traits<Graph>                                                                               Graph_traits;
 
@@ -352,90 +354,7 @@ struct T_Rigid_blocks_conformations_traits
     }
   };
 
-  // Property for the vertices of the graph
-  struct Vertex_property
-  {
-    //In this case, a cluster is molecular structure
-    Structure structure;
-
-    //index of the cluster (in the given clustering)
-    unsigned cluster_index;
-    
-    //index of the meta cluster
-    int meta_index;
-
-    //part of the graph which this vertex belongs to
-    unsigned part;
-  };
-
-  // The weights correspond to the size of the cluster intersections (in this case the identical residues in each structure)
-  typedef boost::property<boost::edge_weight_t, int>                                                                  Edge_weight_property;
-
-  //Weighted graph of intersections for the D-family matching 
-  typedef boost::adjacency_list<boost::vecS, 
-                                boost::vecS, 
-                                boost::undirectedS,
-                                Vertex_property,
-                                Edge_weight_property>                                                                 Intersection_graph;
-
-  typedef typename boost::graph_traits<Intersection_graph>::vertex_descriptor                                         Intersection_graph_vertex;
-
-  typedef typename boost::graph_traits<Intersection_graph>::edge_descriptor                                           Intersection_graph_edge;
-
-  typedef typename boost::property_map<Intersection_graph, boost::edge_weight_t>::type                                Intersection_edge_weight_map;
-
-  // Writer for the intersection graph (for the .dot output)
-  //Vertices in a meta cluster are red
-  class Cluster_writer
-  {
-    
-  private:
-    Intersection_graph m_g;
-
-  public:
-    Cluster_writer(Intersection_graph g) : m_g(g) {}
-    
-    template <class Vertex>
-    void operator()(std::ostream& out, const Vertex& v) const
-    {
-      int meta_index = m_g[v].meta_index;
-      unsigned rank =  m_g[v].part;
-      unsigned cluster_index = m_g[v].cluster_index;
-      if(meta_index != -1) 
-        out << "[color=\"red\", label=\"" << cluster_index + 1  << "\", rank= " << rank << "]";
-      else
-        out << "[label=\"" << cluster_index << "\"]";	
-    }
-    
-  };
-  //end Cluster_writer
-
-  // Writer for the intersection graph (for the.dot output)
-  // Edges which connect members of a meta cluster are red
-  class Edge_weight_writer
-  {
-
-  private:
-    Intersection_edge_weight_map m_ewm;
-    Intersection_graph m_g;
-
-  public:
-    Edge_weight_writer(Intersection_graph g) : m_g(g) {m_ewm = boost::get(boost::edge_weight, g); }
-
-    template <class Edge>
-    void operator()(std::ostream& out, const Edge& e) const
-    {
-      Intersection_graph_vertex u = boost::source(e, m_g);
-      Intersection_graph_vertex v = boost::target(e, m_g);
-      if((m_g[u].meta_index == m_g[v].meta_index) & (m_g[u].meta_index != -1))
-	out << "[color = \"red\", label=\"" << m_ewm(e) << "\"]";
-      else
-	out << "[label=\"" << m_ewm(e) << "\"]";
-    };
-    
-  };
-
-  // //! A generic structure used to save any computation that must be accessible by any module
+  //! A generic structure used to save any computation that must be accessible by any module
   struct Shelf
   {
     string file_name_one;
@@ -444,23 +363,20 @@ struct T_Rigid_blocks_conformations_traits
     string chain_two;
   };
 
-
-    
   //================================================================================
   //  DAG
   //================================================================================
 
   //! A residue set. Basic building block for the Hasse diagram of the results
   struct Residue_set 
-  {  
-    
+  {
     list<unsigned> indices;
     set<unsigned> residues;
-    
+
     Residue_set(){};
-    
+
     Residue_set(unsigned i, set<unsigned> res) : residues(res) {indices.push_back(i); }; 
-    
+
     friend std::ostream& operator<<(std::ostream& out, const Residue_set& S)
     {
       typename list<unsigned>::const_iterator it = S.indices.begin();
@@ -479,9 +395,8 @@ struct T_Rigid_blocks_conformations_traits
           it++)
         indices.push_back(*it);
     }
-    
   };
-  
+
   //! Partial order between sets represented by a functor.
   struct Is_included
   {
@@ -491,8 +406,7 @@ struct T_Rigid_blocks_conformations_traits
                            S_1.residues.begin(), S_1.residues.end());
     }
   };
-  
-  
+
   //! Representation of the DAG, and data structure for the output in DOT format.
   typedef SBL::CADS::T_Directed_acyclic_graph_with_layers<Residue_set>            DAG;
   

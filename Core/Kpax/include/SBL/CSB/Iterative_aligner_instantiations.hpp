@@ -23,10 +23,10 @@
 //                 Romain Tetley
 // Contact       : sbl-contact@inria.fr
 //
-#ifndef _SBL_CSB_ITERATIVE_ALIGNERS_HPP_
-#define _SBL_CSB_ITERATIVE_ALIGNERS_HPP_
+#ifndef _SBL_CSB_ITERATIVE_ALIGNER_INSTANTIATIONS_HPP_
+#define _SBL_CSB_ITERATIVE_ALIGNER_INSTANTIATIONS_HPP_
 
-/** \file Iterative_aligners.hpp
+/** \file Iterative_aligner_instantiations.hpp
     \brief Given two structures, align them using iterative aligners with various
     seeding strategies such as: the Kpax algorithm from D. Ritchie (add ref), the Apurva algorithm (add ref).
     Also provides an identity iterative alignment which queries an identity alignment for the best local fit.
@@ -51,20 +51,16 @@
 #include <SBL/CSB/Iterative_aligner.hpp>
 #endif
 
-#ifndef _SBL_CSB_IDENTITY_ITERATIVE_ALIGNER_HPP_
-#include <SBL/CSB/Identity_iterative_aligner.hpp>
+#ifndef _SBL_CSB_ITERATIVE_ALIGNER_IDENTITY_HPP_
+#include <SBL/CSB/Iterative_aligner_identity.hpp>
 #endif
 
-#ifndef _SBL_CSB_KPAX_SEEDER_HPP_
-#include <SBL/CSB/Kpax_seeder.hpp>
+#ifndef _SBL_CSB_SEEDER_KPAX_HPP_
+#include <SBL/CSB/Seeder_kpax.hpp>
 #endif
 
-#ifndef _SBL_CSB_APURVA_SEEDER_HPP_
-#include <SBL/CSB/Apurva_seeder.hpp>
-#endif
-
-#ifndef _SBL_CSB_BASIC_SEEDER_HPP_
-#include <SBL/CSB/Basic_seeder.hpp>
+#ifndef _SBL_CSB_SEEDER_BASIC_HPP_
+#include <SBL/CSB/Seeder_basic.hpp>
 #endif
 
 namespace SBL
@@ -76,7 +72,7 @@ namespace SBL
     class T_Kpax;
 
     template <class StructureType>
-    class T_Apurva_iterative;
+    class T_Identity_alignment_iterative;
 
     struct G_Score_computer
     {
@@ -99,7 +95,7 @@ namespace SBL
     //Instantiation of the iterative aligner with the Kpax seeder and G score computer yields the
     //Kpax algorithm
     template <class StructureType>
-    class T_Kpax : public T_Iterative_aligner<StructureType, T_Kpax_seeder<StructureType>, G_Score_computer>
+    class T_Kpax : public T_Iterative_aligner<StructureType, T_Seeder_kpax<StructureType>, G_Score_computer>
     {
     public:
 
@@ -107,7 +103,7 @@ namespace SBL
 
       typedef T_Kpax<Structure_type>                                                               Self;
 
-      typedef T_Iterative_aligner<Structure_type, T_Kpax_seeder<Structure_type>, G_Score_computer> Base;
+      typedef T_Iterative_aligner<Structure_type, T_Seeder_kpax<Structure_type>, G_Score_computer> Base;
 
     public:
 
@@ -115,47 +111,27 @@ namespace SBL
 
     };
 
-    //Instantiation of the iterative aligner with the Apurva seeder and G score computer yields the
-    //iterative Apurva algorithm
-    template <class StructureType>
-    class T_Apurva_iterative : public T_Iterative_aligner<StructureType, T_Apurva_seeder<StructureType>, G_Score_computer>
-    {
-    public:
-
-      typedef StructureType                                                                        Structure_type;
-
-      typedef T_Apurva_iterative<Structure_type>                                                   Self;
-
-      typedef T_Iterative_aligner<Structure_type, T_Apurva_seeder<Structure_type>, G_Score_computer> Base;
-
-    public:
-
-      inline T_Apurva_iterative() : Base() {};
-
-    };
-
     //Identity iterative alignment
     template <class StructureType>
-    class T_Identity_iterative : public T_Identity_iterative_aligner<StructureType, T_Basic_seeder<StructureType>, G_Score_computer>
+    class T_Identity_alignment_iterative : public T_Iterative_aligner_identity<StructureType, T_Seeder_basic<StructureType>, G_Score_computer>
     {
     public:
 
       typedef StructureType                                                                          Structure_type;
 
-      typedef T_Identity_iterative<Structure_type>                                                   Self;
+      typedef T_Identity_alignment_iterative<Structure_type>                                         Self;
 
-      typedef T_Basic_seeder<Structure_type>                                                         Seeder;
-
-      typedef T_Identity_iterative_aligner<Structure_type,
+      typedef T_Seeder_basic<Structure_type>                                                         Seeder;
+      typedef T_Iterative_aligner_identity<Structure_type,
                                            Seeder,
                                            G_Score_computer>                                         Base;
 
     public:
 
-      inline T_Identity_iterative() : Base() {};
+      inline T_Identity_alignment_iterative() : Base() {};
 
     };
-   
+
   }//end namespace CSB
 }//end namespace SBL
 

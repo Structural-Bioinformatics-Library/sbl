@@ -23,10 +23,10 @@
 //                 Romain Tetley
 // Contact       : sbl-contact@inria.fr
 //
-#ifndef _SBL_CSB_IDENTITY_ITERATIVE_ALIGNER_HPP_
-#define _SBL_CSB_IDENTITY_ITERATIVE_ALIGNER_HPP_
+#ifndef _SBL_CSB_ITERATIVE_IDENTITY_ALIGNER_HPP_
+#define _SBL_CSB_ITERATIVE_IDENTITY_ALIGNER_HPP_
 
-/** \file Identity_iterative_aligner.hpp
+/** \file Iterative_aligner_identity.hpp
     \brief Given two conformation of an identical structure,
     use an iterative strategy to find the common parts.
     \author F. Cazals and T. Dreyfus and R. Tetley
@@ -53,17 +53,17 @@ namespace SBL
   {
 
     template <class StructureType, class Seeder, class ScoreComputer>
-    class T_Identity_iterative_aligner;
+    class T_Iterative_aligner_identity;
 
     /**
-       \sbl_add_package_main_class{Identity_iterative_aligner, T_Identity_iterative_aligner,
+       \sbl_add_package_main_class{Iterative_aligner_identity, T_Iterative_aligner_identity,
 
        \details Given two structures, align them using the iterative strategy.
        }
     */
 
     template <class StructureType, class Seeder, class ScoreComputer>
-    class T_Identity_iterative_aligner
+    class T_Iterative_aligner_identity
     {
 
     public:
@@ -72,7 +72,7 @@ namespace SBL
 
       typedef StructureType                                                             Structure_type;
 
-      typedef T_Identity_iterative_aligner<Structure_type, Seeder, Score_computer>      Self;
+      typedef T_Iterative_aligner_identity<Structure_type, Seeder, Score_computer>      Self;
 
       typedef typename CGAL::Cartesian<double>::Point_3                                 Point_3;
 
@@ -122,7 +122,7 @@ namespace SBL
 
     public:
 
-      inline T_Identity_iterative_aligner() : m_alignment_score(0) {};
+      inline T_Iterative_aligner_identity() : m_alignment_score(0) {};
 
     public:
 
@@ -156,20 +156,20 @@ namespace SBL
 
       inline std::string compute_alignment_string(const Alignment_type& alignment)const;
 
-    };//end class T_Identity_iterative_aligner
+    };//end class T_Iterative_aligner_identity
 
     template <class StructureType, class Seeder, class ScoreComputer>
     unsigned
-    T_Identity_iterative_aligner<StructureType, Seeder, ScoreComputer>::s_num_iterations = 10000;
+    T_Iterative_aligner_identity<StructureType, Seeder, ScoreComputer>::s_num_iterations = 10000;
 
     template <class StructureType, class Seeder, class ScoreComputer>
     double
-    T_Identity_iterative_aligner<StructureType, Seeder, ScoreComputer>::s_distance_threshold = 2.0;
+    T_Iterative_aligner_identity<StructureType, Seeder, ScoreComputer>::s_distance_threshold = 2.0;
 
     template <class StructureType, class Seeder, class ScoreComputer>
     template <class OutputIterator>
-    typename T_Identity_iterative_aligner<StructureType, Seeder, ScoreComputer>::Score_type
-    T_Identity_iterative_aligner<StructureType, Seeder, ScoreComputer>::
+    typename T_Iterative_aligner_identity<StructureType, Seeder, ScoreComputer>::Score_type
+    T_Iterative_aligner_identity<StructureType, Seeder, ScoreComputer>::
     operator()(const Structure_type& struct_1, const Structure_type& struct_2, OutputIterator out)
     {
       //INIT
@@ -201,7 +201,7 @@ namespace SBL
 
     template <class StructureType, class Seeder, class ScoreComputer>
     void
-    T_Identity_iterative_aligner<StructureType, Seeder, ScoreComputer>::
+    T_Iterative_aligner_identity<StructureType, Seeder, ScoreComputer>::
     add_options(boost::program_options::options_description& options)
     {
       //Seeder::add_options(options);
@@ -214,7 +214,7 @@ namespace SBL
 
     template <class StructureType, class Seeder, class ScoreComputer>
     void
-    T_Identity_iterative_aligner<StructureType, Seeder, ScoreComputer>::
+    T_Iterative_aligner_identity<StructureType, Seeder, ScoreComputer>::
     initialize_in_built_structures_1(const Structure_type& structure)
     {
       for(typename Structure_type::const_iterator it = structure.begin();
@@ -227,7 +227,7 @@ namespace SBL
 
     template <class StructureType, class Seeder, class ScoreComputer>
     void
-    T_Identity_iterative_aligner<StructureType, Seeder, ScoreComputer>::
+    T_Iterative_aligner_identity<StructureType, Seeder, ScoreComputer>::
     initialize_in_built_structures_2(const Structure_type& structure)
     {
       for(typename Structure_type::const_iterator it = structure.begin();
@@ -239,7 +239,7 @@ namespace SBL
 
     template <class StructureType, class Seeder, class ScoreComputer>
     void
-    T_Identity_iterative_aligner<StructureType, Seeder, ScoreComputer>::
+    T_Iterative_aligner_identity<StructureType, Seeder, ScoreComputer>::
     perform_initial_3D_superposition(const Seed_type& seed)
     {
       Point_cloud_rigid_registration_3 registration;
@@ -277,7 +277,7 @@ namespace SBL
 
     template <class StructureType, class Seeder, class ScoreComputer>
     double
-    T_Identity_iterative_aligner<StructureType, Seeder, ScoreComputer>::
+    T_Iterative_aligner_identity<StructureType, Seeder, ScoreComputer>::
     perform_alignment_step(const Structure_type& struct_1, const Structure_type& struct_2, Alignment_type& alignment)
     {
       Score_computer scorer;
@@ -306,7 +306,7 @@ namespace SBL
 
     template <class StructureType, class Seeder, class ScoreComputer>
     void
-    T_Identity_iterative_aligner<StructureType, Seeder, ScoreComputer>::
+    T_Iterative_aligner_identity<StructureType, Seeder, ScoreComputer>::
     perform_3D_superposition(const Alignment_type& alignment)
     {
       Point_cloud_rigid_registration_3 registration; 
@@ -334,7 +334,7 @@ namespace SBL
 
     template <class StructureType, class Seeder, class ScoreComputer>
     std::string
-    T_Identity_iterative_aligner<StructureType, Seeder, ScoreComputer>::
+    T_Iterative_aligner_identity<StructureType, Seeder, ScoreComputer>::
     compute_alignment_string(const Alignment_type& alignment)const
     {
       std::stringstream ss;
@@ -348,7 +348,7 @@ namespace SBL
 
     template <class StructureType, class Seeder, class ScoreComputer>
     unsigned
-    T_Identity_iterative_aligner<StructureType, Seeder, ScoreComputer>::
+    T_Iterative_aligner_identity<StructureType, Seeder, ScoreComputer>::
     detect_fixed_point(const Alignment_type& alignment)
     {
       //We detect any cycle in the alignments, to do so we use the alignment string
@@ -368,7 +368,7 @@ namespace SBL
 
     template <class StructureType, class Seeder, class ScoreComputer>
     void
-    T_Identity_iterative_aligner<StructureType, Seeder, ScoreComputer>::
+    T_Iterative_aligner_identity<StructureType, Seeder, ScoreComputer>::
     work(const Structure_type& struct_1, const Structure_type& struct_2, const Seed_type& seed)
     {
 
