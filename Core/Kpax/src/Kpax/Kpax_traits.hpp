@@ -97,7 +97,6 @@ struct T_Kpax_traits
 
   //------------------ System definition -----------------------------------------------------//
 
-
   //XRT: ADD DOC
   typedef typename Particle_traits::Molecular_system                                                                 Molecular_system;
 

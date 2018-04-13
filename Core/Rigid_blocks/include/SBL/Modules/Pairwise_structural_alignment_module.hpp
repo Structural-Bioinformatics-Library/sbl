@@ -21,11 +21,10 @@
 // Author(s)     : Frédéric Cazals <frederic.cazals@inria.fr>
 //                 Tom Dreyfus <tom.dreyfus@inria.fr>
 //                 Romain Tetley <romain.tetley@inria.fr>
-//                
-//                
+//
+//
 #ifndef _PAIRWISE_STRUCTURAL_ALIGNMENT_MODULE_HPP_
 #define _PAIRWISE_STRUCTURAL_ALIGNMENT_MODULE_HPP_
-
 
 /**
    \file Pairwise_structural_alignment_module.hpp
@@ -76,8 +75,6 @@
 #include <SBL/CSB/Score_ordering_computer.hpp>
 #endif
 
-
-
 namespace SBL
 {
 
@@ -116,7 +113,7 @@ namespace SBL
       typedef T_Pairwise_structural_alignment_module<ModuleTraits, AlignmentEngine>      Self;
 
       typedef AlignmentEngine                                                            Alignment_engine;
-  
+
       typedef typename Alignment_engine::Aligned_pair                                    Aligned_pair;
 
       typedef typename Alignment_engine::Alignment_type                                  Alignment_type;
@@ -147,10 +144,6 @@ namespace SBL
       enum run_type {SCORE, LRMSD, RANDOM};
 
     private:
-
-      //XRT: THIS IS OBSOLETE
-      // The Calpha rank computer
-      // Calpha_rank_computer                                               m_calpha_rank_computer;
 
       //! The score ordering computer
       Score_ordering_computer                                           m_score_ordering_computer;
@@ -205,45 +198,44 @@ namespace SBL
       static Shelf*                                                     s_shelf;
 
     public:
-  
+
       inline T_Pairwise_structural_alignment_module(void);
-  
+
       inline T_Pairwise_structural_alignment_module(const Self& other);
-  
+
       //! @}
       //! \name Mandatory Requirements
       //! @{
-  
+
     public:
-  
+
       //! \copydoc SBL::Modules::Module_base::run
       inline void run(unsigned verbose, std::ostream& out);
 
       //! @}
       //! \name Optional Requirements
       //! @{
-  
+
     public:
-  
+
       //! \copydoc SBL::Modules::Module_base::get_options
       inline const boost::program_options::options_description* get_options(void)const;
-  
+
       //! \copydoc SBL::Modules::Module_base::get_options
       inline boost::program_options::options_description*& get_options(void);
 
-  
       //! \copydoc SBL::Modules::Module_base::add_options
       inline boost::program_options::options_description add_options() const;
-  
+
       //! \copydoc SBL::Modules::Module_base::check_options
       inline bool check_options(std::string& message)const;
-  
+
       // //! \copydoc SBL::Modules::Module_base::get_output_prefix
       // inline std::string get_output_prefix(void)const;
-  
+
       //! \copydoc SBL::Modules::Module_base::report
       inline void report(const std::string& prefix);
-  
+
       //! @}
       //! \name Printers
       //! @{
@@ -314,9 +306,8 @@ namespace SBL
 
       //! Set the persistence values for the blocks
       void set_persistence_one(std::pair<double, double> persistence){ this->m_persistence_one = persistence; };
-  
+
       void set_persistence_two(std::pair<double, double> persistence){ this->m_persistence_two = persistence; };
-  
 
       //! Set the reference lRMSD (used to determine if a motif is interesting)
       static inline void set_reference_lrmsd(double lrmsd){ Self::s_ref_lRMSD = lrmsd; };
@@ -423,7 +414,7 @@ namespace SBL
     {
       return Base::get_options();
     };
-    
+
     template <class ModuleTraits, class AlignmentEngine>
     boost::program_options::options_description
     T_Pairwise_structural_alignment_module<ModuleTraits, AlignmentEngine>::
@@ -438,10 +429,10 @@ namespace SBL
         ("lrmsd-threshold",
          boost::program_options::value<double>(&this->s_lRMSD_threshold)->default_value(0.8),
          "The maximum accepted lRMSD threshold for a motif.");
-      
+
       return options;
     };
-    
+
     template <class ModuleTraits, class AlignmentEngine>
     bool
     T_Pairwise_structural_alignment_module<ModuleTraits, AlignmentEngine>::
@@ -476,7 +467,7 @@ namespace SBL
       Base::run(verbose, out);
 
       //Record the statistics
-      this->m_alignment_size = this->get_alignment().size(); 
+      this->m_alignment_size = this->get_alignment().size();
       this->m_lRMSD = this->get_alignment_engine()->get_lRMSD();
       this->m_dRMSD = this->get_alignment_engine()->get_dRMSD();
       this->m_seq_identity_percentage = this->get_alignment_engine()->get_identity_percentage();
@@ -504,9 +495,9 @@ namespace SBL
       // Make sure the residues are in the correct order
       std::sort(this->get_first_structure()->begin(), this->get_first_structure()->end(), compare_with_resid);
       std::sort(this->get_second_structure()->begin(), this->get_second_structure()->end(), compare_with_resid);
-  
+
       if(this->get_alignment_engine() != NULL)
-        delete this->get_alignment_engine();  
+        delete this->get_alignment_engine();
       this->get_alignment_engine() = new Alignment_engine(*this->get_first_structure(), *this->get_second_structure(), this->get_aligner_algorithm());
 
       this->get_alignment_engine()->set_blosum_62();
@@ -516,7 +507,7 @@ namespace SBL
       //Update the aligned residues
       this->update_aligned_structure_1();
       this->update_aligned_structure_2();
-      
+
       //Record the statistics
       this->m_alignment_size = this->get_alignment().size(); 
       this->m_lRMSD = this->get_alignment_engine()->get_lRMSD();
@@ -528,7 +519,7 @@ namespace SBL
     };
 
     template<class ModuleTraits, class AlignmentEngine>
-    void 
+    void
     T_Pairwise_structural_alignment_module<ModuleTraits, AlignmentEngine>::
     print_alignment(const std::string& filename)
     {
@@ -541,7 +532,7 @@ namespace SBL
     };
 
     template<class ModuleTraits, class AlignmentEngine>
-    void 
+    void
     T_Pairwise_structural_alignment_module<ModuleTraits, AlignmentEngine>::
     update_aligned_structure_1()
     {
@@ -553,16 +544,16 @@ namespace SBL
     };
 
     template<class ModuleTraits, class AlignmentEngine>
-    void 
+    void
     T_Pairwise_structural_alignment_module<ModuleTraits, AlignmentEngine>::
     update_aligned_structure_2()
     {
       const Alignment_type& alignment = this->get_alignment();
       this->m_aligned_residues_2->clear();
- 
+
       for(unsigned i = 0; i < alignment.size(); i++)
         this->m_aligned_residues_2->push_back((*this->get_second_structure())[alignment[i].second]);
-     
+
     };
 
 
@@ -572,7 +563,7 @@ namespace SBL
     get_first_chain_motif_as_residue_set()
     {
       std::set<unsigned> residues;
-  
+
       typename Structure::iterator it = this->m_aligned_residues_1->begin();
       for(; it != this->m_aligned_residues_1->end(); it++)
         residues.insert(it->residue_sequence_number());
@@ -633,7 +624,7 @@ namespace SBL
     };
 
     template <class ModuleTraits, class AlignmentEngine>
-    bool 
+    bool
     T_Pairwise_structural_alignment_module<ModuleTraits, AlignmentEngine>::
     compare_with_resid(Alignment_residue r_one, Alignment_residue r_two)
     {
@@ -649,7 +640,7 @@ namespace SBL
       std::list<string> domains_one, domains_two;
       create_domains_list(domains_one, *this->get_first_structure());
       create_domains_list(domains_two, *this->get_second_structure());
-  
+
       ar & boost::serialization::make_nvp("motif_index", this->m_motif_index);
       ar & boost::serialization::make_nvp("first_motif_persistence", this->m_persistence_one);
       ar & boost::serialization::make_nvp("first_motif_atoms", this->m_aligned_residues_1);
@@ -708,7 +699,7 @@ namespace SBL
     };
 
     template<class ModuleTraits, class AlignmentEngine>
-    void 
+    void
     T_Pairwise_structural_alignment_module<ModuleTraits, AlignmentEngine>::
     write_pymol_script(const std::string& filename)
     {
@@ -716,7 +707,7 @@ namespace SBL
       SBL::IO::PyMOL_viewer* pymol_viewer;
       std::vector<Atom> full_chain_one, full_chain_two;
       Alignment_type alignment = this->get_alignment_engine()->get_alignment();
-  
+
       // int last_index, first_index;
       std::stringstream ss1, ss2;
       typename Alignment_type::iterator it = alignment.begin();
@@ -730,14 +721,14 @@ namespace SBL
       pymol_viewer = new SBL::IO::PyMOL_viewer(out);
       //pymol_viewer->set_cloning(true);
       *pymol_viewer << "cmd.load(\"" << boost::filesystem::canonical(path_one).string() << "\")\n";
-      *pymol_viewer << "cmd.load(\"" << boost::filesystem::canonical(path_two).string() << "\")\n"; 
+      *pymol_viewer << "cmd.load(\"" << boost::filesystem::canonical(path_two).string() << "\")\n";
       *pymol_viewer << std::make_pair("Particles 1", std::make_pair(full_chain_one.begin(), full_chain_one.end()));
       *pymol_viewer << std::make_pair("Particles 2", std::make_pair(full_chain_two.begin(), full_chain_two.end()));
-      *pymol_viewer << "cmd.select(\"sele\" , \"chain " << Self::s_shelf->chain_one << " and " << path_one.stem().string() << " or " 
-                    << "chain " << Self::s_shelf->chain_two << " and " << path_two.stem().string() << "\")\n"  
+      *pymol_viewer << "cmd.select(\"sele\" , \"chain " << Self::s_shelf->chain_one << " and " << path_one.stem().string() << " or "
+                    << "chain " << Self::s_shelf->chain_two << " and " << path_two.stem().string() << "\")\n"
                     << "cmd.remove(\"!sele\")\n";
 
-  
+
       ss1 << (*this->get_first_structure())[it->first].residue()->residue_sequence_number();
       ss2 << (*this->get_second_structure())[it->second].residue()->residue_sequence_number();
       it++;
@@ -768,13 +759,13 @@ namespace SBL
 
 
     template<class ModuleTraits, class AlignmentEngine>
-    void 
+    void
     T_Pairwise_structural_alignment_module<ModuleTraits, AlignmentEngine>::
     recover_full_chain(const Structure* particles, std::vector<Atom>& full_chain)
     {
       for(typename Structure::const_iterator it = particles->begin(); it != particles->end(); it++)
         {
-          typename Molecular_system::Residue& res = 
+          typename Molecular_system::Residue& res =
             const_cast<typename Molecular_system::Residue&>(*(it->residue()));
           typename Molecular_system::Residue::Atoms_iterator a_it;
           for(a_it = res.atoms_begin(); a_it != res.atoms_end(); a_it++)

@@ -210,6 +210,8 @@ namespace SBL
 
       typedef typename Molecular_system::Residue                                    Residue;
 
+      // typedef typename Molecular_system::Secondary_structure_element::SSE_type      SSE_type;
+
       typedef typename Molecular_model::Residues_iterator                           Residues_iterator;
 
       typedef typename Molecular_model::Residues_const_iterator                     Residues_const_iterator;

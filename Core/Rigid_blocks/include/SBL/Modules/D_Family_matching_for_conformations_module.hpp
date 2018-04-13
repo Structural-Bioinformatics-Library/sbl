@@ -155,27 +155,12 @@ namespace SBL
     T_D_Family_matching_for_conformations_module<ModuleTraits>::
     run(unsigned verbose, std::ostream& out)
     {
-      if(this->m_persistence_one.first == 2 & this->m_persistence_one.second == 126)
-        {
-          std::ofstream g_out("debug.dot");
-          this->print_graph(g_out);
-          g_out.close();
-        }
+
       if(boost::num_edges(*this->get_graph()) > 0)
         {
           Base::run(verbose, out);
           this->m_num_meta_clusters = Base::get_num_meta_clusters();
           this->update_comparable_structures();
-          if(this->m_persistence_one.first == 2 & this->m_persistence_one.second == 126)
-            {
-              std::ofstream g_out("debug2.out");
-              this->print_graph(g_out);
-              g_out.close();
-            }
-
-          // std::ofstream g_out("debug.out");
-          // this->print_graph(g_out);
-          // g_out.close();
         }
       else
         this->m_num_meta_clusters = 0;
@@ -192,7 +177,7 @@ namespace SBL
       for(unsigned j = 1; j < this->m_num_meta_clusters+1; j++)
         {
           typename boost::graph_traits <Intersection_graph>::vertex_iterator vi, vend;
-          
+
           Structure s_one, s_two;
 
           for (boost::tie(vi, vend) = boost::vertices(*g); vi != vend; ++vi)
@@ -207,12 +192,8 @@ namespace SBL
 
           if(!(s_one.empty() | s_two.empty()))
             this->m_comparable_structures.push_back(std::make_pair(s_one, s_two));
-            
         }
-
-
     }
-
 
   }//end namespace Modules
 }//end namespace SBL
