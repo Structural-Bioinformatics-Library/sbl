@@ -10,5 +10,6 @@ if ( SBL_FOUND )
   include(${SBL_USE_FILE})
 
   create_sbl_application(sbl-kpax)
+  create_sbl_application(sbl-NINA)
 
 endif()

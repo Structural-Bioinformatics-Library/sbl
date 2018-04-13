@@ -80,6 +80,24 @@ namespace SBL
     //List of classes
     template <class Structure, class MolecularDistance> class T_RMSD_comb_for_motifs;
 
+
+    /**
+       \sbl_add_package_main_class{Molecular_distances, T_RMSD_comb_for_motifs,
+       Given a set of motifs, instantiates the motif graph and computes the
+       associated combined RMSD.
+
+       \details Uses a boost graph for encoding the motif graph. The vertex
+       properties allow a mapping from a vertex to its associated motif and
+       graph part.
+
+       \tparam Structure Representation of a molecular structure. Basically a vector
+       of residues.
+
+       \tparam MolecularDistance Model of the distance between two structures.
+       Typically the lRMSD.
+
+       }
+    */
     template <class Structure, class MolecularDistance>
     class T_RMSD_comb_for_motifs
     {

@@ -1321,7 +1321,7 @@ namespace SBL
       out.close();
     };
 
-  }//end namesoace Modules
+  }//end namespace Modules
 }//end namespace SBL
 
 #endif

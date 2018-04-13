@@ -55,8 +55,16 @@
 #include <SBL/CSB/Iterative_aligner_identity.hpp>
 #endif
 
-#ifndef _SBL_CSB_SEEDER_KPAX_HPP_
-#include <SBL/CSB/Seeder_kpax.hpp>
+#ifndef _SBL_CSB_SEEDER_DP_SCORE_HPP_
+#include <SBL/CSB/Seeder_DP_score.hpp>
+#endif
+
+#ifndef _SBL_CSB_SCORE_COMPUTER_K_HPP_
+#include <SBL/CSB/Score_computer_K.hpp>
+#endif
+
+#ifndef _SBL_CSB_SCORE_COMPUTER_NNN_HPP_
+#include <SBL/CSB/Score_computer_NNN.hpp>
 #endif
 
 #ifndef _SBL_CSB_SEEDER_BASIC_HPP_
@@ -92,10 +100,13 @@ namespace SBL
 
     double G_Score_computer::s_sigma_pose = 1.4;
 
+    //Seeder_DP_score instantiated with the K score computer is the Kpax seeder
     //Instantiation of the iterative aligner with the Kpax seeder and G score computer yields the
     //Kpax algorithm
     template <class StructureType>
-    class T_Kpax : public T_Iterative_aligner<StructureType, T_Seeder_kpax<StructureType>, G_Score_computer>
+    class T_Kpax : public T_Iterative_aligner<StructureType,
+                                              T_Seeder_DP_score<StructureType, T_Score_computer_K<typename StructureType::value_type> >,
+                                              G_Score_computer>
     {
     public:
 
@@ -103,11 +114,45 @@ namespace SBL
 
       typedef T_Kpax<Structure_type>                                                               Self;
 
-      typedef T_Iterative_aligner<Structure_type, T_Seeder_kpax<Structure_type>, G_Score_computer> Base;
+      typedef typename Structure_type::value_type                                                  Canonized_residue;
+
+      typedef T_Score_computer_K<Canonized_residue>                                                Score_computer_K;
+
+      typedef T_Seeder_DP_score<Structure_type, Score_computer_K>                                  Seeder_kpax;
+
+      typedef T_Iterative_aligner<Structure_type, Seeder_kpax, G_Score_computer> Base;
 
     public:
 
       inline T_Kpax() : Base() {};
+
+    };
+
+    //Seeder_DP_score instantiated with the NNN score computer is the NNN seeder
+    //Instantiation of the iterative aligner with the NNN seeder and G score computer yields the
+    //NNNIA algorithm
+    template <class StructureType>
+    class T_NINA : public T_Iterative_aligner<StructureType,
+                                              T_Seeder_DP_score<StructureType, T_Score_computer_NNN<typename StructureType::value_type> >,
+                                              G_Score_computer>
+    {
+    public:
+
+      typedef StructureType                                                                        Structure_type;
+
+      typedef T_NINA<Structure_type>                                                               Self;
+
+      typedef typename Structure_type::value_type                                                  Canonized_residue;
+
+      typedef T_Score_computer_NNN<Canonized_residue>                                              Score_computer_NNN;
+
+      typedef T_Seeder_DP_score<Structure_type, Score_computer_NNN>                                Seeder_NNN;
+
+      typedef T_Iterative_aligner<Structure_type, Seeder_NNN, G_Score_computer> Base;
+
+    public:
+
+      inline T_NINA() : Base() {};
 
     };
 

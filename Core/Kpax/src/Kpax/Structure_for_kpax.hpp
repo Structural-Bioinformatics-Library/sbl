@@ -42,11 +42,18 @@
 #include <SBL/CSB/Canonize_conformation.hpp>
 #endif
 
+#ifndef _SBL_CSB_SCORE_COMPUTER_K_HPP_
+#include <SBL/CSB/Score_computer_K.hpp>
+#endif
+
 
 #ifndef _CGAL_CARTESIAN_D_H_
 #define _CGAL_CARTESIAN_D_H_
 #include <CGAL/Cartesian_d.h>
 #endif
+
+#include <CGAL/Orthogonal_k_neighbor_search.h>
+#include <CGAL/Search_traits_3.h>
 
 
 //List of classes
@@ -80,6 +87,8 @@ public:
   //! Coordinates of a particle in a canonized segment
   typedef typename Canonized_segment::mapped_type                                                  Particle_coordinates;
 
+  typedef typename CGAL::Cartesian<double>::Point_3                                                Point_3;
+
 private:
 
   //A pointer to the original residue
@@ -90,13 +99,16 @@ private:
   double   m_y;
   double   m_z;
 
+  //SSE type
+  SSE_Type m_sse_type;
+
   // A canonized segment, the virtual atoms and the window size
   Canonized_segment m_segment;
   Canonized_segment m_virtual_atoms;
   unsigned m_n;
 
-  //To determine if this residue is on the border of a chain break
-  bool m_border;
+  //A vector of points for the nearest neighbor distances
+  std::vector<double> m_nn_distances;
 
 public:
 
@@ -105,10 +117,11 @@ public:
       m_x(other.m_x),
       m_y(other.m_y),
       m_z(other.m_z),
+      m_sse_type(other.m_sse_type),
       m_segment(other.m_segment),
       m_virtual_atoms(other.m_virtual_atoms),
       m_n(other.m_n),
-      m_border(false)
+      m_nn_distances(other.m_nn_distances)
   {
   }
 
@@ -117,10 +130,11 @@ public:
       m_x(0),
       m_y(0),
       m_z(0),
+      m_sse_type(SSE_Type::NONE_SSE_TYPE),
       m_n(3),
       m_segment(),
       m_virtual_atoms(),
-      m_border(false)
+      m_nn_distances()
   {
   }
 
@@ -129,10 +143,11 @@ public:
       m_x(0),
       m_y(0),
       m_z(0),
+      m_sse_type(SSE_Type::NONE_SSE_TYPE),
       m_n(3),
       m_segment(),
       m_virtual_atoms(),
-      m_border(false)
+      m_nn_distances()
   {
     this->set_coordinates(this->m_res->atoms_begin(), this->m_res->atoms_end());
   }
@@ -157,35 +172,29 @@ public:
   //Modifiers
   inline void set_segment(Canonized_segment segment) {this->m_segment = segment; }
   inline void set_virtual_atoms(Canonized_segment virtual_atoms) {this->m_virtual_atoms = virtual_atoms; }
-  inline void set_break_flag(void) {this->m_border = true; }
+  inline void set_SSE_type(SSE_Type type) {this->m_sse_type = type; }
 
   //Accessors
   inline Residue_name get_name(void)const{return residue_to_one_letter_code(*this->m_res);}
   inline double x(void)const{return this->m_x;}
   inline double y(void)const{return this->m_y;}
   inline double z(void)const{return this->m_z;}
+  inline Point_3 get_coordinates(void)const{return Point_3(this->m_x, this->m_y, this->m_z); }
   inline unsigned residue_sequence_number(void)const{return this->m_res->residue_sequence_number(); }
   inline std::string residue_name(void)const{return this->m_res->residue_name(); }
+  inline std::vector<double>& get_nn_distance_container(){return this->m_nn_distances; }; 
+  inline double get_nn_distance(unsigned n)const{return this->m_nn_distances[n]; }
 
   //inline Residue* residue(void){return this->m_res; }
   inline const Residue* residue(void)const{return this->m_res; }
-  inline bool is_break_border(void) const {return this->m_border; }
   inline bool is_in_segment(int k) const {return (this->m_segment.find(k) != this->m_segment.end()); }
-  
 
   inline SSE_Type get_SSE_type(void)const{
-
-    return this->m_res->sse_type();
-    //    return SSE_Type::NONE_SSE_TYPE;
-    // if (this->m_res->chain().get_secondary_structure_element_of(*this->m_res) == NULL)
-    //   return SSE_Type::NONE_SSE_TYPE;
-    // return this->m_res->chain().get_secondary_structure_element_of(*this->m_res)->type();
+    return this->m_sse_type;
   };
 
   inline Atoms_iterator atoms_begin(){return this->m_res->atoms_begin(); };
   inline Atoms_iterator atoms_end(){return this->m_res->atoms_end(); };
-
-  //inline bool is_N_terminal()
 
   inline std::set<int> get_segment_range()const
   {
@@ -241,6 +250,7 @@ public:
   }
 
 };
+
 
   //------------------------ Structure (for Kpax) -----------------------------------------//
 
@@ -348,6 +358,15 @@ public:
 
   typedef typename Canonize_conformation::Canonized_segment                                                          Canonized_segment;
 
+  typedef  CGAL::Cartesian<double>                                                                                   K;
+
+  typedef typename K::Point_3                                                                                        Point_3;
+
+  typedef CGAL::Search_traits_3<K>                                                                                   Tree_traits;
+
+  typedef CGAL::Orthogonal_k_neighbor_search<Tree_traits>                                                            Neighbor_search;
+
+  typedef Neighbor_search::Tree                                                                                      Tree;
 
 private:
 
@@ -364,19 +383,62 @@ public:
   template <class Structure>
   void operator()(Structure& structure)
   {
+    //to infer which SSE type the current residue is, we compute a local score
+    //from a template strand and helix (implemented in the score computer K)
+    typedef typename Structure::value_type Canonized_residue;
+    typedef typename Canonized_residue::SSE_Type SSE_Type;
+    typedef SBL::CSB::T_Score_computer_K<Canonized_residue> Score_computer_K;
+    Score_computer_K sse_checker;
+
     Canonize_conformation op;
+    //for all the calphas in the structure
     for(Calpha_const_iterator it = this->m_chain->calphas_begin();
         it != this->m_chain->calphas_end();
         it++)
       {
+        //create a new alignment residue
         structure.push_back(it->residue());
+        //build the canonized segments (back bone atoms and virtual atoms)
         Canonized_segment cs = op(this->m_chain->get_covalent_structure(), this->m_chain->get_conformation(), this->m_chain->get_particle_rep(*it), 3, false);
         Canonized_segment va = op(this->m_chain->get_covalent_structure(), this->m_chain->get_conformation(), this->m_chain->get_particle_rep(*it), 3, true);
         structure.back().set_segment(cs);
         structure.back().set_virtual_atoms(va);
+
+        //compute score to check if in a SSE
+        double strand_score = sse_checker.get_template_strand_score(structure.back());
+        double helix_score = sse_checker.get_template_helix_score(structure.back());
+
+        //decide wether a helix or strand or none
+        if(helix_score > strand_score & strand_score > 0.1)
+          structure.back().set_SSE_type(SSE_Type::HELIX_TYPE);
+        else if (strand_score > helix_score & helix_score > 0.1)
+          structure.back().set_SSE_type(SSE_Type::SHEET_TYPE);
+        else
+          structure.back().set_SSE_type(SSE_Type::NONE_SSE_TYPE);
+
+        //get the nn distances
+        this->get_nn_distances(structure.back());
       }
   }
 
+  template <class CanonizedResidue>
+  void get_nn_distances(CanonizedResidue& res)
+  {
+    std::vector<Point_3> point_cloud;
+    for(Calpha_const_iterator it = this->m_chain->calphas_begin();
+        it != this->m_chain->calphas_end();
+        it++)
+      {
+        if(it->residue().residue_sequence_number() == res.residue_sequence_number()) continue;
+        point_cloud.push_back(Point_3(it->x(), it->y(), it->z()));
+      }
+    Point_3 query = res.get_coordinates();
+    Tree tree(point_cloud.begin(), point_cloud.end());
+    Neighbor_search search(tree, query, 30);
+    for(Neighbor_search::iterator it = search.begin(); it != search.end(); ++it)
+      res.get_nn_distance_container().push_back(it->second);
+  }
 }; //end class T_Structure_builder_for_Kpax
+
 
 #endif
