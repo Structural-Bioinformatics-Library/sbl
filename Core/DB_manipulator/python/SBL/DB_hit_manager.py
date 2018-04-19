@@ -368,6 +368,14 @@ class Hits_manager_no_annotations:
 
         return len(species)
 
+    def get_species_set(self):
+        species = set()
+        for hit in self.__hits__:
+            species.add(hit.taxonomy["species"])
+
+        return species
+
+
     def compute_difference(self, other):
         my_species = self.get_rank_representatives("species")
         other_species = other.get_rank_representatives("species")
