@@ -55,7 +55,7 @@ class Hit_info:
         self.taxonomy = taxonomy
         self.annotated_sequence = annotated_sequence
         self.e_value = e_value
-        
+
     def get_taxon_name(self, taxon):
 
         if taxon not in self.taxonomy:
@@ -65,7 +65,7 @@ class Hit_info:
 
     def modify_sequence(self, annotated_sequence):
         self.annotated_sequence = annotated_sequence
-        
+
     def is_equal(self, other_hit):
 
         for taxon in self.taxonomy:
@@ -279,27 +279,54 @@ class Hits_manager_no_annotations:
             if not taxid:
                 continue
 
-            species = self.__get_rank_name__('species', taxid)
+            #Get the full lineage of the current organism (starting with the taxon associated
+            #to its current taxid)
+            taxonomy = self.__get_all_ascending_ranks__(taxid)
 
-            if not(species):
-                print "Problem: %s" % accession
-                continue
-            
-            superkingdom = self.__get_rank_name__('superkingdom', taxid)
-            kingdom = self.__get_rank_name__('kingdom', taxid)
-            phylum = self.__get_rank_name__('phylum', taxid)
-            tax_class = self.__get_rank_name__('class', taxid)
-            order = self.__get_rank_name__('order', taxid)
-            family = self.__get_rank_name__('family', taxid)
-            genus = self.__get_rank_name__('genus', taxid)
-
-            if not (species and kingdom and phylum and tax_class and order and family and genus):
+            #Couldn't find a lineage, report and skip 
+            if taxonomy == None:
+                print "Taxonomy error: Uniprot %s, NCBI %s" % (accession, taxid)
                 continue
 
+            #There has to be a species associated with a hit
+            if not(self.__has_species__(taxonomy)):
+                continue
+
+            # initialize annotated sequence
+            species = taxonomy['species']
             annotated_seq = Annotated_sequence("%s_%s" % (species, accession), fasta)
 
-            hit = Hit_info(accession, superkingdom, kingdom, phylum, tax_class, order, family, genus, species, annotated_seq)
+            hit = Hit_info(accession, taxonomy, annotated_seq)
             self.__hits__.append(hit)
+
+    def __has_species__(self, ranks):
+
+        return 'species' in ranks
+
+    def __get_all_ascending_ranks__(self, taxid): 
+        current_taxid = taxid
+        all_ranks = dict()
+
+        #From the current rank, we wish to trace back all its ancestor taxons, up to the root of the tree of life
+        while(True):
+            #The current rank
+            current_rank = self.__ncbi__.get_rank(current_taxid)
+            if not current_rank:
+                return None
+            #its name
+            current_rank_name = self.__ncbi__.get_name(current_taxid)
+            if not current_rank_name:
+                return None
+            #add it to the dictionary of ranks
+            if current_rank not in all_ranks:
+                all_ranks[current_rank] = current_rank_name
+            #Once we reach the root, return
+            if current_rank == 'superkingdom' or current_taxid == self.__ncbi__.get_parent(current_taxid):
+                return all_ranks
+            #Get the current taxons father
+            current_taxid = self.__ncbi__.get_parent(current_taxid)
+            if not current_taxid:
+                return None
 
     def __get_rank_name__(self, rank, taxid):
 
