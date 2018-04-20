@@ -230,12 +230,16 @@ namespace SBL
 	    {
 	      std::string range;
 	      iss_line >> range;
-
 	      //range is complementary
 	      if(range.compare("*") == 0)
 		{
 		  assert(i == 0);
 		  residue_ids.push_back(-1);
+		  return;
+		}
+	      if(range.compare("**") == 0)
+		{
+		  assert(i == 0);
 		  return;
 		}
 
@@ -269,6 +273,7 @@ namespace SBL
 					     std::multimap<std::string, std::pair<std::string, std::vector<int> > >& template_to_domains)
 	{
 	  std::string line;
+	  std::string one_complementary_per_cc = "";
 	  do
 	    {
 	      if(!this->get_line(in, line))
@@ -281,10 +286,58 @@ namespace SBL
 	      iss_line >> domain_name;
 	      std::vector<int> residue_ids;
 	      this->load_domain_labels(iss_line, residue_ids);
-	      template_to_domains.insert(std::make_pair(template_name, std::make_pair(domain_name, residue_ids)));
+	      //If empty, we need 1 complementary per CC
+	      if(residue_ids.empty())
+		one_complementary_per_cc = domain_name;
+	      else
+		template_to_domains.insert(std::make_pair(template_name, std::make_pair(domain_name, residue_ids)));
 	    }
 	  while(!in.eof() && line.compare("end") != 0);
 
+	  //We found **, meaning that we have to take all the residue ids, and build one label per cc
+	  if(one_complementary_per_cc.compare("") != 0)
+	    {
+	      std::set<int> residue_ids;
+	      for(typename std::multimap<std::string, std::pair<std::string, std::vector<int> > >::const_iterator
+		    it = template_to_domains.lower_bound(template_name); it != template_to_domains.upper_bound(template_name); it++)
+		for(int i = 0; i < it->second.second.size(); i++)
+		  residue_ids.insert(it->second.second[i]);
+		
+	      int nb_cc = 0;
+	      std::set<int>::const_iterator it = residue_ids.begin();
+	      std::set<int>::const_iterator last = it;
+	      it++;
+	      if(last == residue_ids.begin() && 1 < *last)
+		{
+		  nb_cc++;
+		  std::ostringstream oss;
+		  oss << one_complementary_per_cc << nb_cc;
+		  std::vector<int> res;
+		  for(int i = 1; i < *last; i++)
+		    res.push_back(i);
+		  template_to_domains.insert(std::make_pair(template_name, std::make_pair(oss.str(), res)));		      
+		}
+	      for(; it != residue_ids.end(); it++,last++)
+		{
+		  if(*last + 1 < *it)
+		    {
+		      nb_cc++;
+		      std::ostringstream oss;
+		      oss << one_complementary_per_cc << nb_cc;
+		      std::vector<int> res;
+		      for(int i = *last + 1; i < *it; i++)
+			res.push_back(i);
+		      template_to_domains.insert(std::make_pair(template_name, std::make_pair(oss.str(), res)));	      
+		    }
+		}
+
+	      nb_cc++;
+	      std::vector<int> res;
+	      res.push_back(-1);
+	      std::ostringstream oss;
+	      oss << one_complementary_per_cc << nb_cc;
+	      template_to_domains.insert(std::make_pair(template_name, std::make_pair(oss.str() , res)));
+	    }
 	}
 
 	inline void load_enumeration_of_chains(std::ifstream& in,  

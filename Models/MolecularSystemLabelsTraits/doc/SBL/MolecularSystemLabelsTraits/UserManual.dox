@@ -216,6 +216,17 @@ specifying if necessary the template they are following (keyword
 
 \include "../demos/data/1a2y-imgt-cdrs.txt"
 
+\sbl_begin{blue} Note that the complementary region is denoted
+"*". When only one symbol "*" is found, all the complementary region
+is grouped under one label. When two symbols ("**") are found, one
+label is created for each connected component. The name for each label
+is the number of the connected component (starting at 1). Note also
+that there is always a created label for all residues in the
+complementary that are located after the residue with the largest id
+in the specification file, even if there is no such residue in the
+input PDB file.
+\sbl_end{blue}
+
 \section sec-MolecularSystemLabelsTraits-developer Using existing models to develop novel applications
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
