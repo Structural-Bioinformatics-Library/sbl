@@ -36,12 +36,9 @@
 \newcommand{\rosetta}{\codecx{Rosetta}}
 \newcommand{\modeller}{\codecx{MODELLER}}
 
-\newcommand{\algopaul}{\codecx{PAUL}}
-\newcommand{\algocmo}{\codecx{CMO}}
-\newcommand{\algokpax}{\codecx{Kpax}}
-\newcommand{\kpax}{\codecx{Kpax}}
 
-\newcommand{\apurva}{\codecx{Apurva}}
+
+
 
 \newcommand{\gmin}{\codecx{gmin}}
 \newcommand{\gminweb}{\codecx{http://www-wales.ch.cam.ac.uk/GMIN/}}
@@ -74,15 +71,7 @@
 
 \newcommand{\crubbar}{\codecx{CRUBBAR}}
 
-\newcommand{\scop}{\codec{SCOP}\xspace}
-\newcommand{\cath}{\codec{CATH}\xspace}
-\newcommand{\scopcath}{\codec{SCOPCATH}\xspace}
-\newcommand{\tmalign}{\codec{TM-align}\xspace}
-\newcommand{\flexsnap}{\codec{FlexSnap}\xspace}
-\newcommand{\mican}{\codec{MICAN}\xspace}
-\newcommand{\probis}{\codec{Probis}\xspace}
-\newcommand{\dali}{\codec{DALI}\xspace}
-\newcommand{\scoretm}{TM-score\xspace}
+
 
 
 
@@ -351,7 +340,32 @@
 \newcommand{\tolc}{TolC\xspace}
 
 \newcommand{\npco}{NPC1\xspace}
+
+\newcommand{\Hemog}{Hemoglobin\xspace}
 \newcommand{\hemog}{hemoglobin\xspace}
+\newcommand{\hemogchains}[2]{\alpha_{#1}\beta_{#2}}
+\newcommand{\hemogonetwo}{\ensuremath{\hemogchains{1}{2}}}
+
+% new states for hemoglobin; arg is the state of the tetramer
+% \newcommand{\hemogflp}{FL+}
+% \newcommand{\hemoghlm}{HL-}
+% \newcommand{\hemoghlp}{HL+}
+\NewDocumentCommand\hemogflp{g}{%
+\IfNoValueTF{#1}
+{FL+}{FL+[#1]}
+}
+\NewDocumentCommand\hemoghlm{g}{%
+\IfNoValueTF{#1}
+{HL-}{HL-[#1]}
+}
+\NewDocumentCommand\hemoghlp{g}{%
+\IfNoValueTF{#1}
+{HL+}{HL+[#1]}
+}
+
+
+
+
 \newcommand{\doxo}{Doxorubicin\xspace}
 
 %\newcommand{\trembl}{TrEMBL\xspace}
