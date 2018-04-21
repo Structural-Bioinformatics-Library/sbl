@@ -15,6 +15,34 @@
 \newcommand{\qrot}{\ensuremath{Q_{\text{rot.}}}}
 \newcommand{\qvib}{\ensuremath{Q_{\text{vib.}}}}
 
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% structural alignments 
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand{\algopaul}{\codecx{PAUL}}
+\newcommand{\algocmo}{\codecx{CMO}}
+\newcommand{\algokpax}{\codecx{Kpax}}
+\newcommand{\kpax}{\codecx{Kpax}}
+\newcommand{\apurva}{\codecx{Apurva}}
+
+\newcommand{\algoLGA}{\codecx{LGA}}
+\newcommand{\algoGDT}{\codecx{GDT}}
+\newcommand{\algoLCS}{\codecx{LCS}}
+
+\newcommand{\algodali}{\codecx{DALI}}
+\newcommand{\dali}{\codecx{DALI}}
+
+\newcommand{\algotmalign}{\codecx{TM-align}}
+\newcommand{\tmalign}{\codecx{TM-align}}
+
+\newcommand{\scop}{\codec{SCOP}\xspace}
+\newcommand{\cath}{\codec{CATH}\xspace}
+\newcommand{\scopcath}{\codec{SCOPCATH}\xspace}
+
+\newcommand{\flexsnap}{\codec{FlexSnap}\xspace}
+\newcommand{\mican}{\codec{MICAN}\xspace}
+\newcommand{\probis}{\codec{Probis}\xspace}
+\newcommand{\scoretm}{TM-score\xspace}
+
 
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %% distances, lRMSD and stuff
@@ -24,6 +52,9 @@
 % {\text{lRMSD}\xspace}
 % {\text{lRMSD}(#1,#2)\xspace}
 % }
+
+%\newcommand{\angstrom}{\ensuremath{\overset{\circ}{\text{A}}}ngstr\"om}
+\newcommand{\angstrom}{\ensuremath{\mathring{\text{A}}}ngstr\"om}
 
 
 % RMSD: without and with weights
@@ -38,7 +69,14 @@
 {\ensuremath{\text{RMSD}_\text{w}(#1,#2)}\xspace}
 }
 
-% OPT rigid motion
+% opt rigid motion: without indes
+\NewDocumentCommand\gopt{g+g}{%
+\IfNoValueTF{#2}
+{\ensuremath{g^{\text{OPT}}}\xspace}
+{\ensuremath{g^{\text{OPT}}(#1, #2)}\xspace}
+}
+
+% OPT rigid motion: with an index
 \NewDocumentCommand\lrmsdoptrm{gg}{%
 \IfNoValueTF{#2}
 {\ensuremath{g_{#1}^{\text{OPT}}}}
@@ -82,6 +120,12 @@
 {\ensuremath{\text{lRMSD}^2_{\text{ew}}(#1,#2)}\xspace}
 }
 
+% least RMSD final ... cf paper method
+\NewDocumentCommand\lrmsdfinal{gg}{%
+\IfNoValueTF{#2}
+{\ensuremath{\text{lRMSD}_{\text{final}}}\xspace}
+{\ensuremath{\text{lRMSD}_{\text{final}}(#1,#2)}\xspace}
+}
 
 % least RMSD edge flexible 
 \NewDocumentCommand\rmsdcomb{gg}{%
@@ -412,12 +456,17 @@
 %%  Rigid blocks (Romain)
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %% motif spec modes
-\newcommand{\rmsdmotifseq}{MOTIF\_SEQ\xspace}
-\newcommand{\rmsdmotifsalign}{MOTIF\_STRUCT\_ALIGN\xspace}
+\newcommand{\rmsdmodeseq}{RMSD\_MODE\_SEQ\xspace}
+\newcommand{\rmsdmodemotif}{RMSD\_MODE\_MOTIF\xspace}
 
+% \newcommand{\motifa}[1]{M^{(A)}_{#1}} % motif on A
+% \newcommand{\motifb}[1]{M^{(B)}_{#1}} % motif on B
+\NewDocumentCommand\motifAB{g}{\IfNoValueTF{#1}{M^{(AB)}}{M^{(AB)}_{#1}}}
+\NewDocumentCommand\motifab{g}{\IfNoValueTF{#1}{M^{(AB)}}{M^{(AB)}_{#1}}}
 
-\newcommand{\motifa}[1]{M^{(A)}_{#1}} % motif on A
-\newcommand{\motifb}[1]{M^{(B)}_{#1}} % motif on B
+\NewDocumentCommand\motifa{g}{\IfNoValueTF{#1}{M^{(A)}}{M^{(A)}_{#1}}}
+\NewDocumentCommand\motifb{g}{\IfNoValueTF{#1}{M^{(B)}}{M^{(B)}_{#1}}}
+
 
 \newcommand{\motifacc}[1]{C^{(A)}_{#1}} % motif c.c. on A
 \newcommand{\motifbcc}[1]{C^{(B)}_{#1}} % motif c.c. on B
@@ -456,13 +505,21 @@
 \newcommand{\hmmMot}{\ensuremath{\text{HMM}^\text{Mot.}}\xspace}
 \newcommand{\hmmHyb}{\ensuremath{\text{HMM}^\text{Hyb.}}\xspace}
 
+%\newcommand{\scoreij}{s_{i,j}}
+\NewDocumentCommand\scoreij{g+g}{%
+\IfNoValueTF{#2}
+{s_{ij}}
+{s_{#1, #2}}
+}
+
 
 \newcommand{\distABij}[3]{d^{#1}_{#2,#3}}
 \newcommand{\distaij}{\distABij{A}{i}{j}}
 \newcommand{\distbij}{\distABij{B}{i}{j}}
-\newcommand{\scoreij}{s_{i,j}}
 \newcommand{\aaAi}[1]{A_{(#1)}}
 \newcommand{\aaBi}[1]{B_{(#1)}}
 
 \newcommand{\SAMAi}[1]{\text{SAM}^{(A)}_{#1}}
 \newcommand{\SAMBi}[1]{\text{SAM}^{(B)}_{#1}}
+\newcommand{\SFDAi}[1]{\text{SFD}^{(A)}_{#1}}
+\newcommand{\SFDBi}[1]{\text{SFD}^{(B)}_{#1}}

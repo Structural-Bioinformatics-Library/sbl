@@ -131,7 +131,7 @@ For a pair of chains, we report \eql{L+1} numbers:
 
 \anchor eq-weighted-lrmsd
 \f$
-\lrmsdw{A_i}{A_j} = 
+\rmsdcomb{A_i}{A_j} = 
 \sqrt{
 \sum_{j=k,\dots,L}  \frac{s_k}{\sum_k s_k} \lrmsds{A_i[k]}{A_j[k]}
 }.
@@ -189,9 +189,9 @@ follows:
 
 \anchor eq-weighted-lrmsd-proteins
 \f$
-\lrmsdw{P_i}{P_j} = 
+\rmsdcomb{P_i}{P_j} = 
 \sqrt{
-\sum_{j=k,\dots,N}  \frac{s_k}{\sum_k s_k} \lrmsdws{P_i[k]}{P_j[k]}
+\sum_{j=k,\dots,N}  \frac{s_k}{\sum_k s_k} \rmsdcombs{P_i[k]}{P_j[k]}
 }.
 \f$
 
