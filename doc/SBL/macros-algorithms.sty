@@ -1,0 +1,130 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% nearest neighbors
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand{\NN}[2]{\text{NN}(#1,#2)}
+
+% colinearity index used for random projection trees
+\newcommand{\collindex}[1]{\text{coll}(#1)}
+
+% sorted nearest neighbors
+\newcommand{\nnqp}[1]{\ensuremath{p_{(#1)}}}
+\newcommand{\nnqx}[1]{\ensuremath{x_{(#1)}}}
+
+
+\newcommand{\aesa}{\codec{AESA}}
+\newcommand{\laesa}{\codec{LAESA}}
+
+\newcommand{\buildkdTree}{\codec{build\_kdTree}}
+\newcommand{\RPTree}{\codec{build\_RPTree}}
+\newcommand{\buildMetricTree}{\codec{build\_MetricTree}}
+
+\newcommand{\defeatSearch}{\codec{defeatist\_search\_kdTree}}
+\newcommand{\descendSearch}{\codec{descending\_search\_kdTree}}
+\newcommand{\prioritySearch}{\codec{priority\_search\_kdTree}}
+
+\newcommand{\searchMetricTree}{\codec{search\_MetricTree}}
+
+
+% projection for generalized NN problem
+\NewDocumentCommand\pibest{g}{%
+\IfNoValueTF{#1}
+{{\pi_{best}}}
+{{\pi_{best}}(#1)}
+}
+
+\newcommand{\Dmin}{D_{min}}
+\newcommand{\Dmax}{D_{max}}
+\newcommand{\contrasta}{\text{Contrast}_a}
+\newcommand{\contrastr}{\text{Contrast}_r}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% data analysis
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% Feedback with alix
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+%\newcommand{\feedback}{\codec{feedback.py}}
+
+%% D-family matching
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+% \newcommand{\fmnscore}{\ensuremath{s_{\Phi}}}
+% \newcommand{\stsGD}{\ensuremath{STS(G, D)}\xspace}
+% \newcommand{\optimalD}[1]{\Phi_{#1}}
+% \newcommand{\optimal}{\Phi}
+% \newcommand{\FM}{family-matching}
+% \newcommand{\FGM}{family-graph-matching}
+% \newcommand{\kStablePartitionMatching}{stable-family-matching}
+% \newcommand{\kStablePartitionGraphMatching}{stable-family-graph-matching}
+
+
+%\newcommand{\optimalKDT}[3]{\Phi_{#1,#2,#3}}
+%\newcommand{\optimalKD}[2]{\Phi_{#1,#2}}
+%\newcommand{\optimalDT}[2]{\Phi_{#1,#2}}
+
+%\newcommand{\scoreKDT}[3]{\Psi_{#1,#2,#3}}
+%\newcommand{\scoreKD}[2]{\Psi_{#1,#2}}
+
+%% problems
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+\newcommand{\Kcut}{K-way cut \xspace}
+\newcommand{\kStablePartitionMatching}{stable-family-matching}
+\newcommand{\kStablePartitionGraphMatching}{stable-family-graph-matching}
+
+
+\newcommand{\FM}{family-matching}
+\newcommand{\FGM}{family-graph-matching}
+\newcommand{\dfam}{$D$-family-matching\xspace}
+\newcommand{\dfampb}{$D$-\FM~problem\xspace}
+
+%% matchings
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+% D-family matching where the diameter constraint is put in exponent
+\newcommand{\dfmatching}[1]{ \mathcal{S}^{D=#1} }
+% D-family matchings of a graph passed as argument
+\newcommand{\dfmatchings}[1]{ \mathcal{S}_{D}(#1)}
+
+%% scores
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+%% always take one arg: the partition matching
+%% old \newcommand{\optimal}{\Phi}
+%\newcommand{\optimal}{\Phi}
+
+% score of a D family matching
+\NewDocumentCommand\scoreDFM{g}{%
+\IfNoValueTF{#1}
+{\Phi(\calS)}
+{\Phi(#1)}
+}
+
+%% opt score for a given D, defined from the maximum of the scoredfmatching
+%% always takes 2 args: D and the graph
+%%\newcommand{\optimalD}[1]{\Phi_{#1}}
+\newcommand{\scoreOpt}[2]{\Phi_{#1}(#2)}
+
+
+%% family mathing normalized score
+% \NewDocumentCommand\fmnscore{g}{%
+% \IfNoValueTF{#1}{\ensuremath{\phi_N}\xspace}{\ensuremath{\phi_{#1}}}\xspace}
+\newcommand{\scoreNorm}{\ensuremath{s_{\Phi}}}
+
+%% variation of information normalized score
+% \NewDocumentCommand\vinscore{g}{%
+% \IfNoValueTF{#1}{\ensuremath{\nu_N}\xspace}{\ensuremath{\nu_{#1}}}\xspace}
+\newcommand{\scoreVINF}{\ensuremath{s_{VI}}}
+\newcommand{\bigweight}{\ensuremath{W}}
+
+
+%% algorithms
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+%% For recursions and poly time algorithms
+\newcommand{\scoreD}[1]{\Psi_{#1}}
+\newcommand{\scoreP}{\Psi}
+
+% \newcommand{\mstGD}{\ensuremath{MST(G, D)}\xspace}
+% \newcommand{\rstGD}{\ensuremath{RST(G, D)}\xspace}
+% \newcommand{\hystGD}{\ensuremath{HyST(G, D)}\xspace}
+\newcommand{\stsGD}{\ensuremath{STS(G, D)}\xspace}
+
