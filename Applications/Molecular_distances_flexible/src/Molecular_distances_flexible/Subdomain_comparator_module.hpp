@@ -274,6 +274,8 @@ namespace SBL
 
       inline void write_pymol_script(unsigned i);
 
+      inline std::string get_label_ranges(const Structure& label);
+
       inline void add_to_distance_map(std::string label, double distance);
 
       inline void report_label_scores(std::ofstream& out)const;
@@ -1228,6 +1230,46 @@ namespace SBL
     }
 
     template <class ModuleTraits>
+    std::string
+    T_Subdomain_comparator_module<ModuleTraits>::
+    get_label_ranges(const Structure& label)
+    {
+
+      std::stringstream resid_range;
+      typename Structure::const_iterator s_it = label.begin();
+
+      bool first = true;
+      unsigned first_resid = s_it->residue_sequence_number();
+      unsigned previous_resid = s_it->residue_sequence_number();
+      s_it++;
+      for( ;s_it != label.end(); s_it++)
+        {
+          if(s_it->residue_sequence_number() == (previous_resid + 1))
+            previous_resid = s_it->residue_sequence_number();
+          else
+            {
+              if(first)
+                {
+                  resid_range << first_resid << "-" << previous_resid;
+                  previous_resid = s_it->residue_sequence_number();
+                  first_resid = s_it->residue_sequence_number();
+                  first=false;
+                }
+              else
+                {
+                  resid_range << "+" << first_resid << "-" << previous_resid;
+                  previous_resid = s_it->residue_sequence_number();
+                  first_resid = s_it->residue_sequence_number();
+                }
+            }
+        }
+      //final range
+      resid_range << "+" << first_resid << "-" << previous_resid; 
+
+      return resid_range.str();
+    }
+
+    template <class ModuleTraits>
     void
     T_Subdomain_comparator_module<ModuleTraits>::
     write_pymol_script(unsigned p)
@@ -1305,20 +1347,14 @@ namespace SBL
 
           std::stringstream ss_script;
 
-          typename Structure::const_iterator s_it = subdomains.at(*l_it).begin();
-          ss_script << "select label_" << *l_it << ", chain " << chain << " and resi " << s_it->residue_sequence_number();
-          if(l_it == this->m_loaded_labels.begin())
-            fullselection << "select all_sse, chain " << chain << " and resi " << s_it->residue_sequence_number();
-          else
-            fullselection << "+" << s_it->residue_sequence_number();
-          s_it++;
+          std::string resid_range = this->get_label_ranges(subdomains.at(*l_it));
+          ss_script << "select label_" << *l_it << ", chain " << chain
+                    << " and resi " << resid_range << std::endl;
 
-          for( ;s_it != subdomains.at(*l_it).end(); s_it++)
-            {
-              ss_script << "+" << s_it->residue_sequence_number();
-              fullselection << "+" << s_it->residue_sequence_number();
-            }
-          ss_script << std::endl;
+          if(l_it == this->m_loaded_labels.begin())
+            fullselection << "select all_sse, chain " << chain << " and resi " << resid_range;
+          else
+            fullselection << "+" << resid_range;
 
           if(label_distances.empty()) continue;
           std::sort(label_distances.begin(), label_distances.end());
