@@ -1270,16 +1270,28 @@ namespace SBL
           l_it != this->m_loaded_labels.end();
           l_it++)
         {
+          //this label isn't defined for protein p
+          if(this->m_protein_maps[p][chain].find(*l_it) == this->m_protein_maps[p][chain].end())
+            continue;
+
           //get all the lRMSDs for this label
           std::vector<double> label_distances;
           std::vector<double> chain_distances;
           for(std::size_t i = 0; i < this->m_proteins.size(); i++)
             {
               char chain_one = this->m_protein_maps[i].begin()->first;
+              //this label isn't defined for protein i
+              if(this->m_protein_maps[i][chain_one].find(*l_it) == this->m_protein_maps[i][chain_one].end())
+                continue;
               for(std::size_t j = 0; j < this->m_proteins.size(); j ++)
                 {
                   if(i == j) continue;
                   char chain_two = this->m_protein_maps[j].begin()->first;
+
+                  //this label isn't defined for protein j
+                  if(this->m_protein_maps[j][chain_two].find(*l_it) == this->m_protein_maps[j][chain_two].end())
+                    continue;
+
                   std::string label_signature;
                   if(i < j)
                     label_signature = this->get_label_comparison_signature(*l_it, i, j, chain_one, chain_two);
@@ -1308,6 +1320,7 @@ namespace SBL
             }
           ss_script << std::endl;
 
+          if(label_distances.empty()) continue;
           std::sort(label_distances.begin(), label_distances.end());
           double median = label_distances[label_distances.size()/2];
           ss_script << "alter label_" << *l_it << ", b=" << median << std::endl;
