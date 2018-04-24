@@ -796,10 +796,19 @@ namespace SBL
 
           out << this->m_proteins[j]->get_name();
 
-          for(std::size_t i = 0; i < j; i++)
+          for(std::size_t i = 0; i < this->m_proteins.size(); i++)
             {
+              if(i == j)
+                {
+                  out << "\t" << std::setprecision(3) << std::fixed << 0;
+                  continue;
+                }
               char chain_one = this->m_protein_maps[i].begin()->first;
-              std::string signature = this->get_chain_comparison_signature(i, j, chain_one, chain_two);
+              std::string signature;
+              if(i < j)
+                signature = this->get_chain_comparison_signature(i, j, chain_one, chain_two);
+              else
+                signature = this->get_chain_comparison_signature(j, i, chain_two, chain_one);
               out << "\t" << std::setprecision(3) << std::fixed << this->m_chain_scores[this->m_score_index_map.at(signature)];
             }
           out << std::endl;
@@ -1246,9 +1255,9 @@ namespace SBL
               char chain_two = this->m_protein_maps[j].begin()->first;
               std::string chain_signature;
               if(i < j)
-                chain_signature = this->get_chain_comparison_signature(i, j, chain_two, chain_one);
+                chain_signature = this->get_chain_comparison_signature(i, j, chain_one, chain_two);
               else
-                chain_signature = this->get_chain_comparison_signature(j, i, chain_one, chain_two);
+                chain_signature = this->get_chain_comparison_signature(j, i, chain_two, chain_one);
               chain_distances.push_back(this->m_chain_scores[this->m_score_index_map.at(chain_signature)]);
             }
         }
@@ -1285,9 +1294,9 @@ namespace SBL
           std::stringstream ss_script;
 
           typename Structure::const_iterator s_it = subdomains.at(*l_it).begin();
-          ss_script << "select label_" << *l_it << ", resi " << s_it->residue_sequence_number();
+          ss_script << "select label_" << *l_it << ", chain " << chain << " and resi " << s_it->residue_sequence_number();
           if(l_it == this->m_loaded_labels.begin())
-            fullselection << "select all_sse, resi " << s_it->residue_sequence_number();
+            fullselection << "select all_sse, chain " << chain << " and resi " << s_it->residue_sequence_number();
           else
             fullselection << "+" << s_it->residue_sequence_number();
           s_it++;
@@ -1313,7 +1322,7 @@ namespace SBL
 
       out << fullselection.str() << std::endl;
       // out << " spectrum b, blue_red, all_sse, minimum=" << min_median << ", maximum=" << max_median << std::endl;
-      out << "select non_subdomain, not all_sse" << std::endl;
+      out << "select non_subdomain, chain " << chain << " and not all_sse" << std::endl;
       out << "alter non_subdomain, b=" << chain_median << std::endl; 
       out << "spectrum b, red_blue,  minimum=" << min_median << ", maximum=" << max_median << std::endl;
       out << "ramp_new colorbar, none, [" << min_median << "," << max_median << "], [red, blue]" << std::endl;
