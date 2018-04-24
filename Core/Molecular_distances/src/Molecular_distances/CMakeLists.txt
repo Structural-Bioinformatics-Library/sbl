@@ -14,7 +14,7 @@ if(SBL_FOUND)
     create_sbl_application(sbl-lrmsd-all-pairs)
     create_sbl_application(sbl-lrmsd-conformational-ensembles-intersection)
     create_sbl_application(sbl-lrmsd-conformational-ensembles-centroid-per-atom)
-    create_sbl_application(sbl-internal-distance-calphas-for-pdb)
+    create_sbl_application(sbl-internal-distance-calphas)
   endif()
   
 endif()
