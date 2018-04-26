@@ -87,7 +87,9 @@ public:
   //! Coordinates of a particle in a canonized segment
   typedef typename Canonized_segment::mapped_type                                                  Particle_coordinates;
 
-  typedef typename CGAL::Cartesian<double>::Point_3                                                Point_3;
+  typedef CGAL::Exact_predicates_inexact_constructions_kernel                K; 
+
+  typedef typename K::Point_3                                                Point_3;
 
 private:
 
@@ -358,7 +360,11 @@ public:
 
   typedef typename Canonize_conformation::Canonized_segment                                                          Canonized_segment;
 
-  typedef  CGAL::Cartesian<double>                                                                                   K;
+  // typedef  CGAL::Cartesian<double>                                                                                   K;
+
+
+  typedef CGAL::Exact_predicates_inexact_constructions_kernel K; 
+
 
   typedef typename K::Point_3                                                                                        Point_3;
 
@@ -434,7 +440,7 @@ public:
       }
     Point_3 query = res.get_coordinates();
     Tree tree(point_cloud.begin(), point_cloud.end());
-    Neighbor_search search(tree, query, 30);
+    Neighbor_search search(tree, query, 300);
     for(Neighbor_search::iterator it = search.begin(); it != search.end(); ++it)
       res.get_nn_distance_container().push_back(it->second);
   }
