@@ -31,6 +31,7 @@
 #include <CGAL/Cartesian_d.h>
 #endif
 
+
 /** \file Score_computer_K.hpp
     \brief Given two canonized segments, compute the K score.
    \author F. Cazals and T. Dreyfus and R. Tetley
@@ -74,11 +75,14 @@ namespace SBL
 
       typedef typename Canonized_residue::Canonized_segment Canonized_segment;
 
-      typedef double                                        Score_type;
+      typedef typename Canonized_residue::K K; 
 
-      typedef std::map<int, double>                         Parameter_map;
+      typedef typename K::FT                                      Score_type;
 
-      typedef typename CGAL::Cartesian<double>::Point_3     Point_3;
+      typedef std::map<int, Score_type>                         Parameter_map;
+
+      typedef typename Canonized_residue::Point_3     Point_3;
+
     private:
 
       //! Should we use the spatial score (D. Ritchie suggests turning it off for structures
@@ -105,9 +109,6 @@ namespace SBL
 
       //! Sliding window size
       static int s_n;
-
-      // introduce a bias when there is sequence identity
-      static double s_k_bias;
 
       //to test wether a given canonized residue is a strand
       static Canonized_segment s_strand;
@@ -156,15 +157,15 @@ namespace SBL
 
     private:
 
-      inline double compute_local_score(const Canonized_residue& CA_i, const Canonized_residue& CA_j, int n = s_n);
+      inline Score_type compute_local_score(const Canonized_residue& CA_i, const Canonized_residue& CA_j, int n = s_n);
 
-      inline double compute_spatial_score(const Canonized_residue& CA_i, const Canonized_residue& CA_j, int n = s_n);
+      inline Score_type compute_spatial_score(const Canonized_residue& CA_i, const Canonized_residue& CA_j, int n = s_n);
 
-      inline double compute_blosum_score(const Canonized_residue& CA_i, const Canonized_residue& CA_j);
+      inline Score_type compute_blosum_score(const Canonized_residue& CA_i, const Canonized_residue& CA_j);
 
-      inline double compute_K_score(const Canonized_residue& CA_i, const Canonized_residue& CA_j, bool spatial);
+      inline Score_type compute_K_score(const Canonized_residue& CA_i, const Canonized_residue& CA_j, bool spatial);
 
-      inline double get_multiplicity(const Canonized_residue& CA_i, const Canonized_residue& CA_j);
+      inline Score_type get_multiplicity(const Canonized_residue& CA_i, const Canonized_residue& CA_j);
 
       //! @}
 
@@ -285,8 +286,7 @@ namespace SBL
       options.add_options()
         ("kpax-local-weight", boost::program_options::value<double>(&s_w_l)->default_value(0.5), "Local score ponderation")
         ("kpax-spatial-weight", boost::program_options::value<double>(&s_w_s)->default_value(0.5), "Spatial score ponderation")
-        ("kpax-blossum-weight", boost::program_options::value<double>(&s_w_b)->default_value(0.0), "Blossum score ponderation")
-        ("kpax-k-bias", boost::program_options::value<double>(&s_k_bias)->default_value(1.0), "K score multiplicity bias when there is sequence identity");
+        ("kpax-blossum-weight", boost::program_options::value<double>(&s_w_b)->default_value(0.0), "Blossum score ponderation");
     }
 
     template <class CanonizedResidue>
@@ -312,7 +312,7 @@ namespace SBL
     };
 
     template <class CanonizedResidue>
-    double
+    typename T_Score_computer_K<CanonizedResidue>::Score_type
     T_Score_computer_K<CanonizedResidue>::
     get_multiplicity(const Canonized_residue& CA_i, const Canonized_residue& CA_j)
     {
@@ -379,7 +379,7 @@ namespace SBL
     };
 
     template <class CanonizedResidue>
-    double
+    typename T_Score_computer_K<CanonizedResidue>::Score_type
     T_Score_computer_K<CanonizedResidue>::
     compute_blosum_score(const Canonized_residue& CA_i, const Canonized_residue& CA_j)
     {

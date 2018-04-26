@@ -49,6 +49,8 @@
 #include <SBL/Models/Conformation_traits.hpp>
 #endif
 
+#include <CGAL/Exact_predicates_inexact_constructions_kernel.h>
+
 namespace SBL
 {
   namespace CSB
@@ -60,7 +62,7 @@ namespace SBL
 
     /**
        \sbl_add_package_main_class{Canonize_conformation, T_Canonize_conformation,
-       
+
        Given a structure \, a conformation and a C-alpha\, translate and rotate the structure so that this C-alpha is at the origin\, its neighbor C is on the z-axis (negative)\, and  its neighbor N is on the zx plane (x positive),
 
        \details Given a structure \, a conformation and a C-alpha\, translate and rotate the structure so that this C-alpha is at the origin\, its neighbor C is on the z-axis (negative)\, and  its neighbor N is on the zx plane (x positive).
@@ -81,9 +83,15 @@ namespace SBL
 
       typedef typename CovalentStructure::Particle_rep             Particle_rep;
 
-      typedef typename CGAL::Cartesian<FT>::Point_3                Point_3;
+      // typedef typename CGAL::Cartesian<FT>::Point_3                Point_3;
 
-      typedef typename CGAL::Cartesian<FT>::Vector_3               Vector_3;
+      // typedef typename CGAL::Cartesian<FT>::Vector_3               Vector_3;
+
+      typedef CGAL::Exact_predicates_inexact_constructions_kernel  K; 
+
+      typedef typename K::Point_3                                  Point_3;
+
+      typedef typename K::Vector_3                                 Vector_3;
 
       typedef typename std::map<int, Point_3>                      Canonized_segment;
 

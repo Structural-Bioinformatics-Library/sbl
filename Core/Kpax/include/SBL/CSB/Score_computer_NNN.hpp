@@ -120,9 +120,9 @@ namespace SBL
 
     private:
 
-      unsigned m_n;
+      static unsigned s_n;
 
-      double m_sigma;
+      static double s_sigma;
 
       double m_number_rect;
 
@@ -161,25 +161,35 @@ namespace SBL
 
     }; //end class T_Score_computer_NNN
 
+    template <class CanonizedResidue>
+    unsigned
+    T_Score_computer_NNN<CanonizedResidue>::
+    s_n = 50;
+
+    template <class CanonizedResidue>
+    double
+    T_Score_computer_NNN<CanonizedResidue>::
+    s_sigma = 1.4;
+
     //Implementation
     template <class CanonizedResidue>
     T_Score_computer_NNN<CanonizedResidue>::
     T_Score_computer_NNN()
-      : m_n(30), m_sigma(1.4), m_number_rect(100)
+      : m_number_rect(100)
     {
     };
 
     template <class CanonizedResidue>
     T_Score_computer_NNN<CanonizedResidue>::
     T_Score_computer_NNN(bool dummy)
-      : m_n(30), m_sigma(1.4), m_number_rect(100)
+      : m_number_rect(100)
     {
     };
 
     template <class CanonizedResidue>
     T_Score_computer_NNN<CanonizedResidue>::
     T_Score_computer_NNN(const Self& other)
-      : m_n(other.m_n), m_sigma(other.m_sigma), m_number_rect(other.m_rect)
+      : m_number_rect(other.m_rect)
     {
     };
 
@@ -188,6 +198,9 @@ namespace SBL
     T_Score_computer_NNN<CanonizedResidue>::
     add_options(boost::program_options::options_description& options)
     {
+      options.add_options()
+        ("nina-num-nn", boost::program_options::value<unsigned>(&s_n)->default_value(50), "Number of nearest neighbors")
+        ("nina-sigma", boost::program_options::value<double>(&s_sigma)->default_value(1.4), "Sigma parameter for NINA gaussian");
     }
 
     template <class CanonizedResidue>
@@ -198,14 +211,14 @@ namespace SBL
       //we cannot integrate to infinity (duh...) so we look for acceptable bounds
       double min_dist = std::min(CA_i.get_nn_distance(0), CA_j.get_nn_distance(0));
       double max_dist = std::max(CA_i.get_nn_distance(29), CA_j.get_nn_distance(29));
-      min_dist -= 5 * this->m_sigma;
-      max_dist += 5 * this->m_sigma;
+      min_dist -= 5 * this->s_sigma;
+      max_dist += 5 * this->s_sigma;
 
       //step for the approximate integration
       double step = (max_dist - min_dist) / this->m_number_rect;
 
       //compute the approximate integral
-      NNN_function f(CA_i, CA_j, this->m_n, this->m_sigma);
+      NNN_function f(CA_i, CA_j, this->s_n, this->s_sigma);
       Score_type integral = 0;
       for(std::size_t i = 0; i < this->m_number_rect; i++)
         integral += f(min_dist + (i * 0.5) * step) * step;
