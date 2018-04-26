@@ -1,5 +1,5 @@
 /**
-\sbl_new_CSB_package{Protein_representation, F. Cazals and T. Dreyfus and R. Tetley, Here you should put an abstract of your package}
+\sbl_new_CSB_package{Protein_representation, F. Cazals and T. Dreyfus and R. Tetley, A package providing classes to easily access all pieces of information attached to proteins.}
 */
 
 /**
@@ -22,8 +22,7 @@ is of paramount importance for the regulation of their functions.
 
 
 Biomolecules in general and polypeptide chains (PC in this package) in
-particular are complex objects. Their description indeed involves data
-structures storing
+particular are complex objects. Their description indeed involves 
 
 \li topological information i.e.  the covalent bonds -- see also \sbl_ref_package{Molecular_covalent_structure},
 
@@ -33,8 +32,7 @@ structures storing
 \li biophysical annotations inherently associated to the PCs:
 the hierarchical organization of PCs (atoms, amino-acids, whole chain),
 and also selected annotations (e.g. secondary structures). 
-Such annotations are stored within 
-\ESBTL data structures.
+(See also \ESBTL for data structures giving access to such pieces of information.)
 
 It should be stressed that these three categories of information exist independently
 and may be used independently. For example:
@@ -53,37 +51,43 @@ conformations and their energy. See e.g. the package
 
 <p> Because of these varying needs, this package provides
 functionalities to access all the information available at once.
-In a nutshell:
+The main classes provided are:
+
+\li Class Protein_chain_representation : to access the aforementioned
+geometric, topological and biochemical pieces of information.
+
+\li Class Protein_representation:  to access the chains of a protein quaternary structure.
+
+\li Class T_Protein_representation_loader : to create instances of
+the previous two classes.   Recall that a PDB file
+may define several geometric models, typically if the PDB file comes
+from NMR.  If so, the loader forces the choice of one model. For this
+model, a Protein_representation containing instances
+of  Polypeptide_chain_representations is returned.
 
 
-\li These functionalities are available upon using the loader
-T_Protein_representation_loader. This loader loads the PDB file into a
-Protein_representation.  Recall that a PDB file may defined several
-geometric models, typically if the PDB file comes from NMR.  If so,
-the loader forces the choice of one model.
-
-\li For  this model, a Protein_chain_representation is created for each polypeptide chain.
-
-
-
-\section sec-Protein_representation-tuto Using Polypeptide chain representations
+\section sec-Protein_representation-tuto Using Polypeptide chain and protein representations
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-For one polypeptide chain, the following piece of code accesses:
+The following piece of code illustrates how to access protein
+representations and their chains. For the latter, one gets access to
 
 \li topological information encoded in the covalent structure,
 \li geometric information encoded in the conformation,
 \li biological/chemical information.
 
-\subsection sec-prep-load-chains Loading chains into Polypeptide_chain_representations
+\subsection sec-prep-load-chains Loading Protein_representations and Polypeptide_chain_representations
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+\tored{unclear: one protein_rep for all chains of a model?}
+
 Consider a PDB file containing one or several chains.  The loader
-creates one representation for each chain.  Alternatively, one
-specifies the chains to be loaded -- in which case the loader contains
-a map mapping a chain id to the corresponding protein representations.
+creates one Polypeptide_chain_representation for each chain, and these
+are stored within a Protein_representation.
 
-
+Note that one can specify the chains to be loaded. In that case,
+Protein_representation contains a map mapping a chain id to the
+corresponding polypeptide chain representations.
 
 In the sequel, we show how to access the various pieces of information.
 The following point should be stressed:
@@ -112,10 +116,10 @@ Details for each covalent structure :
 \subsection sec-prep-enum-atoms Enumerating atoms, residues, and the associated information
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-In the following, we access information associated with atoms: as an
-illustration, the first part of the snippet shows how to count
-elements of each type via a map; the second one collects the
-temperature factors of all atoms.
+In the sequel, we focus on Protein_chain_representations, and show how
+to access information associated with atoms. As an illustration, the
+first part of the snippet shows how to count elements of each type via
+a map; the second one collects the temperature factors of all atoms.
 
 In terms of data structures, dereferencing the iterator on atoms via 
 (*it) gives access to the 
@@ -136,7 +140,7 @@ S : 10
 min / max / average of temperature factors : 0 84.09 28.3898
 \endverbatim
 
-\subsection sec-prep-iterate-backbone Iterate on the backbone
+\subsection sec-prep-iterate-backbone Iterating on the backbone
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 In the following, an iterator on the backbone is used
