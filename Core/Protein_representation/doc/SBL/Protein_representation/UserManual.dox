@@ -58,13 +58,13 @@ geometric, topological and biochemical pieces of information.
 
 \li Class Protein_representation:  to access the chains of a protein quaternary structure.
 
-\tored{the following is unclear}
 \li Class T_Protein_representation_loader : to create instances of
 the previous two classes.   Recall that a PDB file
 may define several geometric models, typically if the PDB file comes
 from NMR.  If so, the loader forces the choice of one model. For this
-model, a Protein_chain_representation is created for each polypeptide
-chain.
+model, a Protein_representation containing instances
+of  Polypeptide_chain_representations is returned.
+
 
 \section sec-Protein_representation-tuto Using Polypeptide chain and protein representations
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -82,10 +82,12 @@ representations and their chains. For the latter, one gets access to
 \tored{unclear: one protein_rep for all chains of a model?}
 
 Consider a PDB file containing one or several chains.  The loader
-creates one Protein_chain_representation for each chain.
-Alternatively, one specifies the chains to be loaded -- in which case
-the loader contains a map mapping a chain id to the corresponding
-protein representations.
+creates one Polypeptide_chain_representation for each chain, and these
+are stored within a Protein_representation.
+
+Note that one can specify the chains to be loaded. In that case,
+Protein_representation contains a map mapping a chain id to the
+corresponding polypeptide chain representations.
 
 In the sequel, we show how to access the various pieces of information.
 The following point should be stressed:
