@@ -53,9 +53,9 @@ Consider two point sets \eql{A=\{ a_i \}} and \eql{B=\{ b_i \}} of size \eql{N}.
 Also consider a set of positive weights \eql{\{ w_i\}_{i=1,\dots, N}},
 meant to stress the importance of certain particles. The weighted
 \rmsd reads as
-\sbl_begin{equation}
+\f{equation}{
 \rmsdw{A}{B} = \sqrt{\frac{1}{\sum_i w_i} \sum_{i=1,\dots, N} w_i \vvnorm{a_i-b_i}^2}  
-\sbl_end{equation}
+\f}
 
 Let \eql{g} a rigid motion from the the special Euclidean group \eql{SE(3)}.
 To perform a comparison of \eql{A} and \eql{B} oblivious to rigid motions, we
@@ -115,6 +115,8 @@ retained and aligned.
 
 \li If this is not the case, a structural alignment is computed with \sbl_ref_package{Apurva} .
 
+\tored{romain: if irrelevant, remove the stuff on symmetries}
+
 <p> <b>Symmetries.</b>
 Consider a quaternary structure which is a homo-multimer.  In case of
 symmetries, the question arises to decide which chains goes with
@@ -152,6 +154,8 @@ two lines define a matching between the chains of these two proteins.
 \subsection sec-Molecular_distances_flexible-Output-prot Output
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+\tored{Input and output with these binom coeffs are not too friendly: do we have better?}
+
 We report \eql{\binom{n}{2}(m+1)} numbers,
  corresponding to \eql{m+1} distance matrices, stored in \eql{m+1}
  files:
@@ -183,12 +187,10 @@ The <em> motif graph</em> of a list of motifs
 \eql{\{ (\motifa{i}, \motifb{i}) \}_{i=1,\dots,p}} is
 defined as follows: its node set is the union of the particles \eql{A}
 and \eql{B}; its edge set is the union of  two types of edges:
-
 \li <em> matching edges</em>: the edges associated with the matchings
   defined by the motifs. NB: such edges are counted without
   multiplicity, that is, a matching edge present in several motifs is
   counted once.
-
 \li <em> motif edges</em>: edges defining a path connecting all amino acids in a
   motif.
 
@@ -208,15 +210,13 @@ atom \eql{b_j} from \eql{\motifbcc{i}} matched with atom \eql{a_j} from
 \eql{\motifacc{i}}, upon applying a rigid motion \eql{g}.  We define:
 
 \sbl_begin{definition} 
-The  <em> edge weighted </em> \lrmsdew} of the i-th c.c.  of the motif graph is defined by
+The  <em> edge weighted </em> \lrmsdew of the i-th c.c.  of the motif graph is defined by
 \f{align}
 \label{eq:lrmsded}
 \lrmsdew{\motifacc{i}}{\motifbcc{i}}
 &= \min_{g\in SE(3)}  \sqrt{\frac{1}{e_i} \sum_{j=1}^{e_i}  \vvnorm{a_j - g(b_j)}^2 }
 \f}
-
 The rigid motion yielding the minimum is denoted \eql{\lrmsdoptrm{i}}.
-
 The weight of the \lrmsdew is defined as \eql{\rmsdW{ew}{\motifacc{i}}{\motifbcc{i}} = e_i}.
 \sbl_end{definition}
 
