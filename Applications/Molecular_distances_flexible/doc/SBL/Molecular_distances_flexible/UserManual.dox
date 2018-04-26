@@ -1,11 +1,11 @@
 /**
-\sbl_new_Conformational_package{Local_structural_comparison, F. Cazals and R. Tetley, Here you should put an abstract of your package}
+\sbl_new_Conformational_package{Molecular_distances_flexible, F. Cazals and R. Tetley, Here you should put an abstract of your package}
 */
 
 /**
-\sbl_start_package_user_manual{Local_structural_comparison}
+\sbl_start_package_user_manual{Molecular_distances_flexible}
 
-\sbl_add_logo_legend{Local_structural_comparison}
+\sbl_add_logo_legend{Molecular_distances_flexible}
 
 \sbl_add_authors{F. Cazals and R. Tetley}
 
@@ -14,7 +14,7 @@
 
 
 
-\section sec-Local_structural_comparison-goals  Goals: performing local structural comparisons
+\section sec-Molecular_distances_flexible-goals  Goals: performing local structural comparisons
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 
@@ -44,7 +44,7 @@ The AcrB protein is a trimer with C3 symmetry.
 
 
 
-\section sec-Local_structural_comparison-prereqs Pre-requisites
+\section sec-Molecular_distances_flexible-prereqs Pre-requisites
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 <b> Chains and labels. </b>
@@ -101,7 +101,7 @@ axial symmetry. There are \eql{k} possible matchings.</li>
 </ul>
 
 
-\section sec-Local_structural_comparison-using  Performing local structural comparisons
+\section sec-Molecular_distances_flexible-using  Performing local structural comparisons
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 Notations:
@@ -113,7 +113,7 @@ The size of the alignment between \eql{A_i[k]} and \eql{A_j[k]}, i.e. the number
 is denoted \eql{s_k}.
 
 
-\subsection sec-Local_structural_comparison-using-two-chains Comparing two polypeptide chains
+\subsection sec-Molecular_distances_flexible-using-two-chains Comparing two polypeptide chains
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The case of two chains is described, even though it is covered by the more general case of 
@@ -132,7 +132,7 @@ For a pair of chains, we report \eql{L+1} numbers:
 \anchor eq-weighted-lrmsd
 
 
-\subsection sec-Local_structural_comparison-using-n-chains Comparing n polypeptide chains
+\subsection sec-Molecular_distances_flexible-using-n-chains Comparing n polypeptide chains
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 <b>Input.</b> We are given \eql{n} chains and their decompositions with labels.
@@ -147,7 +147,7 @@ triangular matrix of pairwise distances \eql{\lrmsd{A_i[k]}{A_j[k]}}.
 \li For the \eql{\binom{n}{2}} pairs, we report the triangular matrix of 
 weighted lRMSD from  Eq. \ref eq-weighted-lrmsd.
 
-\subsection sec-Local_structural_comparison-using-two-proteins The case of two proteins
+\subsection sec-Molecular_distances_flexible-using-two-proteins The case of two proteins
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 <b>Input.</b> Consider two proteins \eql{P_i} and \eql{P_j} involving \eql{m_i} and \eql{m_j} chains.
@@ -157,7 +157,7 @@ lRMSD corresponding to all comparisons between pairs of chains.
 
 
 
-\subsection sec-Local_structural_comparison-using-n-proteins The case of n proteins
+\subsection sec-Molecular_distances_flexible-using-n-proteins The case of n proteins
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 <b>Input.</b> Consider now  a set of \eql{n} proteins, each involving \eql{m}
@@ -192,7 +192,7 @@ follows:
 
 
 
-\section sec-Local_structural_comparison-impl Implementation
+\section sec-Molecular_distances_flexible-impl Implementation
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 Main classes.
@@ -200,7 +200,21 @@ Main classes.
 
 
 
+Using BIF: analysis between units of a molecule
+
+    pre-requisites
+    Input: Specifications and file types
+    Output: binary interfaces graph
+    Output: biochemical annotations
 
 
-\sbl_end_package_user_manual{Local_structural_comparison}
+Using sbl-lrmsd-flexible-conformations.exe
+
+Using sbl-lrmsd-flexible-motifs.exe
+
+Using sbl-lrmsd-flexible-proteins.exe
+
+
+
+\sbl_end_package_user_manual{Molecular_distances_flexible}
 */
