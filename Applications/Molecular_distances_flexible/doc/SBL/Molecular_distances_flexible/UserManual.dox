@@ -209,12 +209,21 @@ Using BIF: analysis between units of a molecule
 
 
 Using sbl-lrmsd-flexible-conformations.exe
-
-Using sbl-lrmsd-flexible-motifs.exe
+\li When comparing N conformations of the same molecule.
+\li Requires a specification of labels using residue sequence number ranges (see Models/Domain_label_traits) 
+\li If several chains are loaded (per conformation), requires a chain mapping (.txt file). 
+\li computes the \rmsdcomb (vertex weighted)
 
 Using sbl-lrmsd-flexible-proteins.exe
+\li When comparing N homologous proteins.
+\li Requires a specification of labels using residue sequence number ranges (see Models/Domain_label_traits) 
+\li If several chains are loaded (per conformation), requires a chain mapping (.txt file). 
+\li computes the \rmsdcomb (vertex weighted)
 
-
+Using sbl-lrmsd-flexible-motifs.exe
+\li When comparing two proteins with structural motifs
+\li requires a specification of motifs (as residue ranges). 
+\li computes the \rmsdcomb (edge weighted)
 
 \sbl_end_package_user_manual{Molecular_distances_flexible}
 */
