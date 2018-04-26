@@ -72,11 +72,13 @@ namespace SBL
 
       typedef T_Score_computer_NNN<Canonized_residue>       Self;
 
-      typedef double                                        Score_type;
+      typedef typename Canonized_residue::K                 K;
+
+      typedef typename K::FT                                Score_type;
 
       typedef std::map<int, double>                         Parameter_map;
 
-      typedef typename CGAL::Cartesian<double>::Point_3     Point_3;
+      typedef typename Canonized_residue::Point_3           Point_3;
 
       struct NNN_function
       {

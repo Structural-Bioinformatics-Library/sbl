@@ -55,16 +55,8 @@
 #include <SBL/Modules/Morse_theory_based_analyzer_module.hpp>
 #endif
 
-#ifndef _SBL_MODULES_PAIRWISE_STRUCTURAL_ALIGNMENT_MODULE_HPP_
-#include <SBL/Modules/Pairwise_structural_alignment_module.hpp>
-#endif
-
 #ifndef _SBL_MODULES_ALIGNMENT_STRUCTURES_MODULE_HPP_
 #include <SBL/Modules/Alignment_structures_module.hpp>
-#endif
-
-#ifndef _SBL_MODULES_FILTRATION_GRAPH_MODULE_HPP_
-#include <SBL/Modules/Filtration_graph_module.hpp>
 #endif
 
 #ifndef _SBL_MODULES_RMSD_COMB_FOR_MOTIFS_MODULE_HPP_
@@ -75,8 +67,16 @@
 #include <SBL/IO/Multiple_archives_serialization_xml_oarchive.hpp>
 #endif
 
+#ifndef _SBL_MODULES_PAIRWISE_STRUCTURAL_ALIGNMENT_MODULE_HPP_
+#include "Pairwise_structural_alignment_module.hpp"
+#endif
+
 #ifndef _ITERATIVE_ALIGNMENT_MODULE_HPP_
 #include "Iterative_alignment_module.hpp"
+#endif
+
+#ifndef _SBL_MODULES_FILTRATION_GRAPH_MODULE_HPP_
+#include "Filtration_graph_module.hpp"
 #endif
 
 //Standard libraries

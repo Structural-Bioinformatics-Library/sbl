@@ -22,8 +22,8 @@
 //                 Tom Dreyfus
 //                 Romain Tetley
 // Contact       : sbl-contact@inria.fr
-//                
-//                
+//
+//
 #ifndef _STRUCTURAL_MOTIFS_CONFORMATIONS_TRAITS_HPP_
 #define _STRUCTURAL_MOTIFS_CONFORMATIONS_TRAITS_HPP_
 
@@ -64,14 +64,6 @@
 
 #ifndef _SBL_IO_ESBTL_RESIDUE_VIEW_HPP_
 #include <SBL/IO/ESBTL_residue_view.hpp>
-#endif
-
-#ifndef _SBL_CSB_FILTRATION_GRAPH_SFD_HPP_
-#include <SBL/CSB/Filtration_graph_SFD.hpp>
-#endif
-
-#ifndef _SBL_CSB_FILTRATION_GRAPH_CD_HPP_
-#include <SBL/CSB/Filtration_graph_CD.hpp>
 #endif
 
 #ifndef _SBL_CSB_RMSD_COMB_FOR_MOTIFS_HPP_
@@ -123,6 +115,14 @@
 #ifndef _STL_ALGORITHM_
 #define _STL_ALGORITHM_
 #include <algorithm>    // std::max
+#endif
+
+#ifndef _SBL_CSB_FILTRATION_GRAPH_SFD_HPP_
+#include "Filtration_graph_SFD.hpp"
+#endif
+
+#ifndef _SBL_CSB_FILTRATION_GRAPH_CD_HPP_
+#include "Filtration_graph_CD.hpp"
 #endif
 
 #include "residue_to_one_letter_code.hpp"

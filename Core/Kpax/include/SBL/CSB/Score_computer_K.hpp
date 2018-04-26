@@ -75,13 +75,13 @@ namespace SBL
 
       typedef typename Canonized_residue::Canonized_segment Canonized_segment;
 
-      typedef typename Canonized_residue::K K; 
+      typedef typename Canonized_residue::K                 K;
 
-      typedef typename K::FT                                      Score_type;
+      typedef typename K::FT                                Score_type;
 
-      typedef std::map<int, Score_type>                         Parameter_map;
+      typedef std::map<int, Score_type>                     Parameter_map;
 
-      typedef typename Canonized_residue::Point_3     Point_3;
+      typedef typename Canonized_residue::Point_3           Point_3;
 
     private:
 

@@ -72,7 +72,7 @@
 #endif
 
 #ifndef _SBL_CSB_SCORE_ORDERING_COMPUTER_HPP_
-#include <SBL/CSB/Score_ordering_computer.hpp>
+#include "Score_ordering_computer.hpp"
 #endif
 
 namespace SBL

@@ -98,48 +98,15 @@ namespace SBL
       // U: Up, L: Left, UL: Upper-left, S:Source
       enum DP_direction {U, L, UL, S};
 
-      typedef std::vector<DP_direction>                     DP_path;
-
-      struct Trace_back_info
-      {
-        Aligned_pair DP_index;
-        Score_type score_to_end;
-        DP_path current_path;
-        Score_type num_aligned_pairs;
-        Point_2 alignment_point;
-
-        Trace_back_info() {};
-
-        Trace_back_info(Aligned_pair indices, Score_type score, DP_path path,
-                        Score_type num, Point_2 point)
-          : DP_index(indices),
-            score_to_end(score),
-            current_path(path),
-            num_aligned_pairs(num),
-            alignment_point(point)
-        {};
-
-      };
-
+      //Designed this way in prevision of (1-epsilon)OPT version
       struct DP_matrix_item
       {
         Score_type score;
-        Score_type left_score;
-        Score_type upper_left_score;
-        Score_type upper_score;
-        Score_type alignment_size;
         DP_direction opt_direction;
-        //used to identify an alignment in the epsilon opt backtrack
-        std::string alignment_string;
 
         DP_matrix_item()
           : score(0),
-            left_score(0),
-            upper_left_score(0),
-            upper_score(0),
-            alignment_size(0),
-            opt_direction(DP_direction::S),
-            alignment_string("S");
+            opt_direction(DP_direction::S)
         {};
       };
 
@@ -160,9 +127,6 @@ namespace SBL
       //! The seeds
       std::vector<Seed_type> m_seeds;
 
-      //! The pareto front of alignments
-      std::set<Point_2> m_pareto_front;
-
       //! Optimal score
       Score_type m_opt;
 
@@ -180,9 +144,6 @@ namespace SBL
 
       // introduce a bias when there is sequence identity
       static double s_id_bias;
-
-      // get the (1 - epsilon) OPT alignments
-      static double s_epsilon;
 
       //! @}
       //! \name Constructors
@@ -222,14 +183,6 @@ namespace SBL
 
       inline void get_optimal_alignment(const Structure_type& struct_1, const Structure_type& struct_2, Seed_type& alignment);
 
-      inline void get_epsilon_opt_trace_backs(const Structure_type& struct_1, const Structure_type& struct_2, std::vector<DP_path> alignment_paths);
-
-      inline void process_current_point(const Structure_type& struct_1, const Structure_type& struct_2, std::queue<Trace_back_info>& temp_paths);
-
-      inline bool check_if_pareto_point(const Point_2& alignment_point);
-
-      inline void update_pareto_envelope(Point_2 alignment_point);
-
       //Get gap penalty for the first chain
       inline double get_gap_penalty(unsigned i, const Structure_type& s);
 
@@ -240,8 +193,6 @@ namespace SBL
       inline void write_score_matrix(const Structure_type& struct_1, const Structure_type& struct_2);
 
       inline double find_seeds(const Structure_type& struct_1, const Structure_type& struct_2, const Seed_type& alignment);
-
-      inline void trace_back(const Structure_type& struct_1, const Structure_type& struct_2, const DP_path& trace_back_path, Seed_type& alignment);
 
       inline void load_seed_alignment(const Structure_type& struct_1, const Structure_type& struct_2, Seed_type& alignment);
 
@@ -279,11 +230,6 @@ namespace SBL
     T_Seeder_DP_score<StructureType, ScoreComputer>::
     s_id_bias = 1.0;
 
-    template <class StructureType, class ScoreComputer>
-    double
-    T_Seeder_DP_score<StructureType, ScoreComputer>::
-    s_epsilon = 0.0;
-
     //Implementation
     template <class StructureType, class ScoreComputer>
     T_Seeder_DP_score<StructureType, ScoreComputer>::
@@ -309,8 +255,7 @@ namespace SBL
         ("seeder-thr", boost::program_options::value<double>(&s_score_thr)->default_value(0.05), "K score threshold to select seeds")
         ("seeder-id-bias", boost::program_options::value<double>(&s_id_bias)->default_value(1.0), "K score multiplicity bias when there is sequence identity")
         ("seeder-score-matrix", boost::program_options::value<std::string>(&s_score_filename)->default_value(""), "K score matrix file")
-        ("seeder-seed-alignment", boost::program_options::value<std::string>(&s_align_filename)->default_value(""), "Alignment file")
-        ("seeder-epsilon", boost::program_options::value<double>(&s_epsilon)->default_value(0), "Specify epsilon to get seeds which are at epsilon from optimal seed. ");
+        ("seeder-seed-alignment", boost::program_options::value<std::string>(&s_align_filename)->default_value(""), "Alignment file");
     }
 
     template <class StructureType, class ScoreComputer>
@@ -468,11 +413,6 @@ namespace SBL
               //We add a gap instead of the j-th residue of chain B. The score is then: D[i-1, j] - PBj
               double j_gap = this->m_D[(struct_2.size() + 1) * (i - 1) + j].score - P_B_j;
 
-              //regardless of the optimal scenario, we record the scores (edge weights) for the back track
-              this->m_D[(struct_2.size() + 1) * i + j].left_score = -P_A_i;
-              this->m_D[(struct_2.size() + 1) * i + j].upper_left_score = multiplicity * score_ij;
-              this->m_D[(struct_2.size() + 1) * i + j].upper_score = -P_B_j;
-
               //score scenario, adding the pair ij is the best solution
               if((ij_match >= i_gap) and (ij_match >= j_gap))
                 {
@@ -480,10 +420,6 @@ namespace SBL
                   this->m_D[(struct_2.size() + 1) * i + j].score = ij_match;
                   //update the backtrace
                   this->m_D[(struct_2.size() + 1) * i + j].opt_direction = DP_direction::UL;
-                  //update alignment size
-                  this->m_D[(struct_2.size() + 1) * i + j].alignment_size = this->m_D[(struct_2.size() + 1) * (i - 1) + j - 1].alignment_size + 1;
-                  //update alignment string
-                  this->m_D[(struct_2.size() + 1) * i + j].alignment_string = this->m_D[(struct_2.size() + 1) * (i - 1) + j - 1].alignment_string + "UL";
                 }
               //second scenario, adding a gap on chain A is the best solution
               else if ((i_gap >= ij_match) and (i_gap >= j_gap))
@@ -492,10 +428,6 @@ namespace SBL
                   this->m_D[(struct_2.size() + 1) * i + j].score = i_gap;
                   //update the backtrace 
                   this->m_D[(struct_2.size() + 1) * i + j].opt_direction = DP_direction::L;
-                  //update alignment size
-                  this->m_D[(struct_2.size() + 1) * i + j].alignment_size = this->m_D[(struct_2.size() + 1) * i + j - 1].alignment_size;
-                  //update alignment string
-                  this->m_D[(struct_2.size() + 1) * i + j].alignment_string = this->m_D[(struct_2.size() + 1) * i + j - 1].alignment_string + "L";
                 }
               //third scenario, adding a gap on chain B is the best solution
               else
@@ -504,216 +436,10 @@ namespace SBL
                   this->m_D[(struct_2.size() + 1) * i + j].score = j_gap;
                   //update the backtrace
                   this->m_D[(struct_2.size() + 1) * i + j].opt_direction = DP_direction::U;
-                  //update alignment size
-                  this->m_D[(struct_2.size() + 1) * i + j].alignment_size = this->m_D[(struct_2.size() + 1) * (i - 1) + j].alignment_size;
-                  //update alignment string
-                  this->m_D[(struct_2.size() + 1) * i + j].alignment_string = this->m_D[(struct_2.size() + 1) * (i - 1) + j].alignment_string + "U";
                 }
             }
         }
     }
-
-    template <class StructureType, class ScoreComputer>
-    bool
-    T_Seeder_DP_score<StructureType, ScoreComputer>::
-    check_if_pareto_point(const Point_2& alignment_point)
-    {
-      std::cout << "Investigated point: (" << alignment_point.x() << ", " << alignment_point.y() << ")" << std::endl;
-      std::cout << "Test: " << std::endl;
-      for(typename std::set<Point_2>::iterator it = this->m_pareto_front.begin(); it != this->m_pareto_front.end(); it++)
-        std::cout << std::setprecision(32) << it->x() << " == " << alignment_point.x() << ": " << (it->x() == alignment_point.x()) << std::endl
-                  << it->y() << " == " << alignment_point.y() << ": " << (it->y() == alignment_point.y()) << std::endl;
-        return this->m_pareto_front.find(alignment_point) != this->m_pareto_front.end();
-    };
-
-    template <class StructureType, class ScoreComputer>
-    void
-    T_Seeder_DP_score<StructureType, ScoreComputer>::
-    update_pareto_envelope(Point_2 alignment_point)
-    {
-      std::set<Point_2> dominated_points;
-      //insert the new point
-      this->m_pareto_front.insert(alignment_point);
-      //process the points from largest x coordinate to smallest
-      for(typename std::set<Point_2>::reverse_iterator it = this->m_pareto_front.rbegin();
-          it != this->m_pareto_front.rend();
-          it++)
-        {
-          for(typename std::set<Point_2>::reverse_iterator jt = it;
-              jt != this->m_pareto_front.rend();
-              jt++)
-            {
-              if(it == jt) continue;
-              //if a point that is smaller than the current point (in x coordinates) has
-              //a smaller y coordinate
-              if(jt->y() < it->y())
-                dominated_points.insert(*jt);
-            }
-        }
-      for(typename std::set<Point_2>::iterator it = dominated_points.begin();
-          it != dominated_points.end();
-          it++)
-        this->m_pareto_front.erase(*it);
-    };
-
-
-    template <class StructureType, class ScoreComputer>
-    void
-    T_Seeder_DP_score<StructureType, ScoreComputer>::
-    get_epsilon_opt_trace_backs(const Structure_type& struct_1, const Structure_type& struct_2, std::vector<DP_path> alignment_paths)
-    {
-      std::queue<Trace_back_info> temp_paths;
-      std::set<std::string> processed_alignments; 
-
-      std::size_t i = (this->m_D.size() - 1) / (struct_2.size() + 1);
-      std::size_t j = (this->m_D.size() - 1) % (struct_2.size() + 1);
-
-      //get the pareto point associated to the final alignment
-      Score_type alignment_size =  this->m_D[(struct_2.size() + 1) * i + j].alignment_size;
-      Score_type normalized_score =  this->m_D[(struct_2.size() + 1) * i + j].score / alignment_size;
-      this->update_pareto_envelope(Point_2(alignment_size, normalized_score));
-
-      //initialize the stack (final DP point, 0 score to target, 0 num alignment pairs)
-      temp_paths.push(Trace_back_info(std::make_pair(i, j), 0, DP_path(), 0, 
-                                           Point_2(alignment_size, normalized_score)));
-
-      while(!temp_paths.empty())
-        {
-          i = temp_paths.front().DP_index.first;
-          j = temp_paths.front().DP_index.second;
-          // The current alignment is a (1-epsilon) OPT alignment
-          if(this->m_D[(struct_2.size() + 1) * i + j].opt_direction == DP_direction::S)
-            {
-              //record it
-              if(temp_paths.front().score_to_end != this->m_opt)
-                alignment_paths.push_back(temp_paths.front().current_path);
-              temp_paths.pop();
-              continue;
-            }
-
-          //check the current alignments
-          this->process_current_point(struct_1, struct_2, temp_paths);
-        }
-    }
-
-
-    template <class StructureType, class ScoreComputer>
-    void
-    T_Seeder_DP_score<StructureType, ScoreComputer>::
-    process_current_point(const Structure_type& struct_1, const Structure_type& struct_2, std::queue<Trace_back_info>& temp_paths,
-                          std::set<std::string>& processed_alignments, std::map<std::string, Point_2>& string_to_point_map)
-    {
-      Trace_back_info current_info = temp_paths.front();
-      temp_paths.pop();
-
-      std::size_t i = current_info.DP_index.first;
-      std::size_t j = current_info.DP_index.second;
-      Score_type current_score = current_info.score_to_end;
-      DP_path current_path = current_info.current_path;
-
-      // Check that the current branch isn't dominated
-      // if it is do not explore further
-      if(!this->check_if_pareto_point(current_info.alignment_point))
-        return;
-
-      //      score from source to point [i, j-1]           +   score from [i, j-1] to [i,j]             +          score from [i,j] to end
-      Score_type left_score = this->m_D[(struct_2.size() + 1) * i + j - 1].score + this->m_D[(struct_2.size() + 1) * i + j].left_score + current_score;
-      //      score from source to point [i-1, j-1]         +   score from [i-1, j-1] to [i,j]             +          score from [i,j] to end
-      Score_type upper_left_score = this->m_D[(struct_2.size() + 1) * (i - 1) + j - 1].score + this->m_D[(struct_2.size() + 1) * i + j].upper_left_score + current_score;
-      //      score from source to point [i-1, j]         +   score from [i-1, j] to [i,j]             +          score from [i,j] to end
-      Score_type upper_score = this->m_D[(struct_2.size() + 1) * (i - 1) + j].score + this->m_D[(struct_2.size() + 1) * i + j].upper_score + current_score;
-
-      //We check the left, upper left and upper quadrants for near optimality
-      //Left quadrant: 
-      if(left_score >= (1 - Self::s_epsilon) * this->m_opt)
-        {
-          Aligned_pair next_DP_index = std::make_pair(i, j-1);
-          //the alignment length at this stage is the amount of aligned pairs to the target + the length of the optimal alignment from the next DP index
-          Score_type alignment_size = this->m_D[(struct_2.size() + 1) * i + j - 1].alignment_size + current_info.num_aligned_pairs;
-          Score_type normalized_score = left_score / alignment_size;
-          //  at each step we update the score to the target (current_score + added edge)
-          Score_type next_score = this->m_D[(struct_2.size() + 1) * i + j].left_score + current_score;
-          //update the path
-          current_path.push_back(DP_direction::L);
-          //update the pareto envelope
-          this->update_pareto_envelope(Point_2(alignment_size, normalized_score));
-          //We add a temp path in which we store all necessary info
-          temp_paths.push(Trace_back_info(next_DP_index, next_score, current_path,
-                                          current_info.num_aligned_pairs, Point_2(alignment_size, normalized_score)));
-        }
-
-      //Upper left quadrant
-      if(upper_left_score  >= (1 - Self::s_epsilon) * this->m_opt)
-        {
-          Aligned_pair next_DP_index = std::make_pair(i-1, j-1);
-          //we add an aligned pair for taking the upper left direction
-          Score_type alignment_size = this->m_D[(struct_2.size() + 1) * (i-1) + j-1].alignment_size + current_info.num_aligned_pairs + 1;
-          Score_type normalized_score = upper_left_score / alignment_size;
-          Score_type next_score = this->m_D[(struct_2.size() + 1) * i + j].upper_left_score + current_score;
-          //in this case we add an aligned pair (the increment is done in the constructor below)
-          current_path.push_back(DP_direction::UL);
-          //update the pareto envelope
-          this->update_pareto_envelope(Point_2(alignment_size, normalized_score));
-          //We add a temp path in which we store all necessary info
-          temp_paths.push(Trace_back_info(next_DP_index, next_score, current_path,
-                                          current_info.num_aligned_pairs + 1, Point_2(alignment_size, normalized_score)));
-        }
-
-      //Upper quadrant
-      if(upper_score >= (1 - Self::s_epsilon) * this->m_opt)
-        {
-          Aligned_pair next_DP_index = std::make_pair(i-1, j);
-          Score_type alignment_size = this->m_D[(struct_2.size() + 1) * (i-1) + j].alignment_size + current_info.num_aligned_pairs;
-          Score_type normalized_score = upper_score / alignment_size;
-          Score_type next_score = this->m_D[(struct_2.size() + 1) * i + j].upper_score + current_score;
-          current_path.push_back(DP_direction::U);
-          //update the pareto envelope
-          this->update_pareto_envelope(Point_2(alignment_size, normalized_score));
-          //We add a temp path in which we store all necessary info
-          temp_paths.push(Trace_back_info(next_DP_index, next_score, current_path,
-                                          current_info.num_aligned_pairs, Point_2(alignment_size, normalized_score)));
-        }
-
-    }
-
-    template <class StructureType, class ScoreComputer>
-    void
-    T_Seeder_DP_score<StructureType, ScoreComputer>::
-    trace_back(const Structure_type& struct_1, const Structure_type& struct_2, const DP_path& trace_back_path, Seed_type& alignment)
-    {
-      std::size_t i = (this->m_D.size() - 1) / (struct_2.size() + 1);
-      std::size_t j = (this->m_D.size() - 1) % (struct_2.size() + 1);
-
-      for(typename DP_path::const_iterator it = trace_back_path.begin();
-          it != trace_back_path.end();
-          it++)
-        {
-          if(*it == DP_direction::S) break;
-          if(*it == DP_direction::UL)
-            {
-              //Done in this order because of the way the DP matrix is constructed,
-              // index 0 corresponds to the case where we don't take any residue
-              // so all the correct indices at a stage are i-1 and j-1
-              i--;
-              j--;
-              double score_ij = this->m_scores[struct_2.size() * i + j];
-              Aligned_pair ij = std::make_pair(i, j);
-              alignment.push_back(std::make_pair(score_ij, ij));
-            }
-          if(*it == DP_direction::L)
-            {
-              j--;
-              Aligned_pair gap_j = std::make_pair(-1, j);
-              alignment.push_back(std::make_pair(-1, gap_j));
-            }
-          if(*it == DP_direction::U)
-            {
-              i--;
-              Aligned_pair i_gap = std::make_pair(i, -1);
-              alignment.push_back(std::make_pair(-1, i_gap));
-            }
-        }
-    };
 
     template <class StructureType, class ScoreComputer>
     void
@@ -842,52 +568,24 @@ namespace SBL
       if(load_matrix)
         this->load_score_matrix(struct_1, struct_2);
 
-      std::vector<Seed_type> alignments;
+      Seed_type alignment;
 
       bool load_seed = std::strcmp(this->s_align_filename.c_str(), "") != 0;
       if(load_seed)
-        {
-          alignments.push_back(Seed_type());
-          this->load_seed_alignment(struct_1, struct_2, alignments.back());
-        }
+        this->load_seed_alignment(struct_1, struct_2, alignment);
 
       //do the dynamic programing
       if(!(load_seed && load_matrix))
         {
           this->work(struct_1, struct_2, load_matrix);
-
-          //First get the optimal alignment
-          alignments.push_back(Seed_type());
-          this->get_optimal_alignment(struct_1, struct_2, alignments.back());
-
-          //if user specified, get the (1-epsilon) OPT alignments
-          if(Self::s_epsilon > 0)
-            {
-              // get all trace back paths
-              std::vector<DP_path> alignment_paths;
-              this->get_epsilon_opt_trace_backs(struct_1, struct_2, alignment_paths);
-
-              //for all found paths, perform a trace back
-              for(typename std::vector<DP_path>::iterator it = alignment_paths.begin();
-                  it != alignment_paths.end();
-                  it++)
-                {
-                  alignments.push_back(Seed_type());
-                  this->trace_back(struct_1, struct_2, *it, alignments.back());
-                }
-            }
+          this->get_optimal_alignment(struct_1, struct_2, alignment);
         }
 
       //find seeds
       // the score is the alignment score associated to the optimal path (inserted first)
-      typename std::vector<Seed_type>::iterator it = alignments.begin();
-      double seeder_score = this->find_seeds(struct_1, struct_2, *it);
-      it++;
-      //get seeds associated to all other alignments
-      for(; it != alignments.end(); it++)
-        this->find_seeds(struct_1, struct_2, *it);
-
+      double seeder_score = this->find_seeds(struct_1, struct_2, alignment);
       std::cout << "Seeder score = " << seeder_score << std::endl;
+
       //return the score
       return seeder_score;
     };
