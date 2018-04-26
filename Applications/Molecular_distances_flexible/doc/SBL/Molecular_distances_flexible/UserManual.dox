@@ -41,9 +41,9 @@ structural alignment methods. To handle these situations, the
 following three executables are provided:
 
 
-\li  \sblrmsdflexconf: comparing conformations of a molecule,
-\li  \sblrmsdflexprot: comparing homologous proteins
-\li  \sblrmsdflexmot: comparing structural motifs 
+\li  \sblrmsdflexconf to compare conformations of a molecule,
+\li  \sblrmsdflexprot to compare  homologous proteins,
+\li  \sblrmsdflexmot to  compare structural motifs.
 
 
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
