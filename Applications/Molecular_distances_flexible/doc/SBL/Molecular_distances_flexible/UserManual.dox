@@ -13,14 +13,11 @@
 
 
 
-
-
 \section sec-Molecular_distances_flexible-goals  Goals
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 The root mean square deviation (RMSD) and the least RMSD
-which are provided in the companion pacakage
-\sbl_ref_package{Molecular_distances}
+which are provided in the companion package \sbl_ref_package{Molecular_distances}
 are two widely used similarity measures in structural
 bioinformatics. Yet, they stem from global comparisons, possibly
 obliterating locally conserved motifs.
@@ -40,21 +37,15 @@ compare structures based on structural motifs yielded by local
 structural alignment methods. To handle these situations, the
 following three executables are provided:
 
-
 \li  \sblrmsdflexconf to compare conformations of a molecule,
 \li  \sblrmsdflexprot to compare  homologous proteins,
 \li  \sblrmsdflexmot to  compare structural motifs.
 
 
+\section sec-Molecular_distances_flexible-using-confs Combined RMSD for conformations
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\section sec-Molecular_distances_flexible-using Using Molecular_distances_flexible
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-
-
-
-\subsection sec-Molecular_distances_flexible-prereqs Pre-requisites
+\subsection sec-Molecular_distances_flexible-prereqs-conf Pre-requisites
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 <p><b> Vertex weighted \lrmsd.</b>
@@ -62,16 +53,16 @@ Consider two point sets \eql{A=\{ a_i \}} and \eql{B=\{ b_i \}} of size \eql{N}.
 Also consider a set of positive weights \eql{\{ w_i\}_{i=1,\dots, N}},
 meant to stress the importance of certain particles. The weighted
 \rmsd reads as
-\begin{equation}
+\sbl_begin{equation}
 \rmsdw{A}{B} = \sqrt{\frac{1}{\sum_i w_i} \sum_{i=1,\dots, N} w_i \vvnorm{a_i-b_i}^2}  
-\end{equation}
+\sbl_end{equation}
 
 Let \eql{g} a rigid motion from the the special Euclidean group \eql{SE(3)}.
 To perform a comparison of \eql{A} and \eql{B} oblivious to rigid motions, we
-use the so-called {\em least RMSD} \cite kabsch1976solution:
+use the so-called <em>least RMSD </em> \cite kabsch1976solution:
 \label def:lrmsdvw
 \sbl_begin{definition}
-The   {\em vertex weighted} \lrmsd is defined by
+The   <em>  vertex weighted</em> \lrmsd is defined by
 \f{equation}{
 \lrmsdvw{A}{B} = \min_{g\in SE(3)} \rmsdw{A}{g(B)}.
 \f}
@@ -96,11 +87,157 @@ and combined into a \rmsdcomb.
 \li If several chains are loaded (per conformation), requires a chain mapping (.txt file). 
 
 
-\subsection sec-Molecular_distances_flexible-input Input
+\subsection sec-Molecular_distances_flexible-input-conf Input
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\subsection sec-Molecular_distances_flexible-Output Output
+\subsection sec-Molecular_distances_flexible-Output-conf Output
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+\section sec-Molecular_distances_flexible-using-prot  Combined RMSD for proteins
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-Molecular_distances_flexible-prereqs-prot Pre-requisites
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<p><b> Functionalities.</b>
+The executable \sblrmsdflexprot behaves as the previous one, computing
+a vertex weighted \rmsd, except that it targets homologous proteins
+rather than conformations. The only difference is that a pairwise
+comparison requires an alignment, as discussed below.
+
+<p><b> Alignments.</b>
+In the SBL, alignments are defined in the package   \sbl_ref_package{Alignment_engines}.
+For the purpose of this package, we consider structural alignments in two settings:
+
+\li For two chains  with identical  sequence, the alignment is trivial as common residues are
+retained and aligned.
+
+\li If this is not the case, a structural alignment is computed with \sbl_ref_package{Apurva} .
+
+<p> <b>Symmetries.</b>
+Consider a quaternary structure which is a homo-multimer.  In case of
+symmetries, the question arises to decide which chains goes with
+which.
+
+\sbl_begin{definition}
+A a homo-multimer with symmetries, a matching is a one-one correspondence between
+the individual polypeptide chains.  
+\sbl_end{definition}
+
+For a homo-multimer, the following cases must be considered:
+
+<ul> <li>Cyclic symmetries. Consider two multimers with \eql{C_k}
+axial symmetry. There are \eql{k} possible matchings.</li>
+
+<li>Dihedral symmetries. Later.</li>
+
+<li>Higher order symmetries. Later.</li>
+</ul>
+
+
+\subsection sec-Molecular_distances_flexible-input-prot Input
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Consider now  a set of \eql{n} proteins, each involving \eql{m}
+chains defining the common quaternary structure. The k-th chain of protein \eql{P_i} is denoted 
+\eql{P_i[k]}. We are also given a matrix defined as follows:
+
+\li one line provides an ordered list of protein chains. Phrased differently,
+two lines define a matching between the chains of these two proteins.
+
+\li  one column corresponds the chains of the \eql{n} proteins to be compared.
+
+
+\subsection sec-Molecular_distances_flexible-Output-prot Output
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+We report \eql{\binom{n}{2}(m+1)} numbers,
+ corresponding to \eql{m+1} distance matrices, stored in \eql{m+1}
+ files:
+
+\li For each column of the alignment, we report in a file the
+\eql{\binom{n}{2}} numbers corresponding to pairwise comparisons
+between the chains identified by the alignment column.
+
+\li The last file contains weighted lRMSD for all pairs of proteins.
+For a pair of proteins \eql{P_i} and \eql{P_j}, we also mix
+the weighted lRMSD obtained by comparing their chains (pairwise).
+
+
+\section sec-Molecular_distances_flexible-using-mot Using Combined RMSD for structural motifs
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-Molecular_distances_flexible-prereqs-mot Pre-requisites
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+
+<b> Motif graph for overlapping motifs.</b>
+When several motifs exist for two structures, an important question is
+to handle them coherently.  Since motifs may overlap, we define:
+
+\label def-motif-graph
+\sbl_begin{definition}(Motif graph)
+The <em> motif graph</em> of a list of motifs 
+\eql{\{ (\motifa{i}, \motifb{i}) \}_{i=1,\dots,p}} is
+defined as follows: its node set is the union of the particles \eql{A}
+and \eql{B}; its edge set is the union of  two types of edges:
+
+\li <em> matching edges</em>: the edges associated with the matchings
+  defined by the motifs. NB: such edges are counted without
+  multiplicity, that is, a matching edge present in several motifs is
+  counted once.
+
+\li <em> motif edges</em>: edges defining a path connecting all amino acids in a
+  motif.
+
+Consider a  connected component (c.c.) of the motif graph. 
+Restricting each  c.c. to each structure yields
+two subgraphs.  The set of all such subgraphs is 
+denoted \eql{\{ \motifacc{i}, \motifbcc{i} \}_{i=1,\dots,m}}.
+\sbl_end{definition}
+
+Consider now the case where motifs have been defined for the two structures
+\eql{A} and \eql{B}. We wish to compare \eql{A} and \eql{B} exploiting the information yielded
+by the connected components  of the motif graph.
+
+Consider the i-th c.c. of the motif graph. Let \eql{e_i} be the number of
+matching edges of this c.c.  As usual, let \eql{g(b_j)} the position of
+atom \eql{b_j} from \eql{\motifbcc{i}} matched with atom \eql{a_j} from
+\eql{\motifacc{i}}, upon applying a rigid motion \eql{g}.  We define:
+
+\sbl_begin{definition} 
+The  <em> edge weighted </em> \lrmsdew} of the i-th c.c.  of the motif graph is defined by
+\f{align}
+\label{eq:lrmsded}
+\lrmsdew{\motifacc{i}}{\motifbcc{i}}
+&= \min_{g\in SE(3)}  \sqrt{\frac{1}{e_i} \sum_{j=1}^{e_i}  \vvnorm{a_j - g(b_j)}^2 }
+\f}
+
+The rigid motion yielding the minimum is denoted \eql{\lrmsdoptrm{i}}.
+
+The weight of the \lrmsdew is defined as \eql{\rmsdW{ew}{\motifacc{i}}{\motifbcc{i}} = e_i}.
+\sbl_end{definition}
+
+
+This definition recalled, Once \sblrmsdflexmot computed an edge
+weighted \rmsdcomb in the following setting:
+
+\li To  compare two proteins with structural motifs,
+\li  Requires a specification of motifs (as residue ranges),
+
+
+
+
+\subsection sec-Molecular_distances_flexible-input-mot Input
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\subsection sec-Molecular_distances_flexible-Output-mot Output
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+
 
 
 
