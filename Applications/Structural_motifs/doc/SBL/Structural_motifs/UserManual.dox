@@ -75,7 +75,7 @@ is the evolution of these connected components.
 More precisely, consider chain \sbl_eql{A} -- we proceed mutatis mutandis for
 chain \sbl_eql{B}.  Using the ordering of a.a. defined by \sbl_eql{\Calpha} ranks, let \sbl_eql{\calA_i} be the set of a.a. whose rank is at most \sbl_eql{i}, that is \sbl_eql{\calA_i = \cup_{j=1,\dots,i}\aaAi{i}}.
 
-We denote the SAM of this collection of balls by \sbl_eql{\SAMAi{i}}.  
+We denote the SAM of this collection of balls by \sbl_eql{SFDAi{i}}.  
 Because the whole polypeptide chain defines a connected domain, each
 c.c. but the one created by \sbl_eql{\aaAi{1}} is characterized by two dates,
 namely its birth date and it death date. The collection of all these
