@@ -14,40 +14,42 @@
 \section sec-Structural_motifs-intro Introduction
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-<p><b> Structural motifs.</b>
-Structural alignment methods for polypeptide chains, see e.g.
-\sbl_ref_package{Apurva}, aim at identifying conserved structural
-motifs between structures.
+<p><b> Structural motifs.</b> Structural alignment methods for
+polypeptide chains aim at identifying conserved structural motifs
+between structures.
 
-Global structural alignment methods typically fail to exploit local
-properties, i.e.  locally conserved distances. Phrased differently, a
-large \sbl_eql{\lrmsd} between two structures possibly obliterates regions
+Global structural alignment methods often fail to exploit local
+properties, i.e.  locally conserved distances. Phrased differently, 
+for similarity measures such as \eql{\lrmsd} (see
+\sbl_ref_package{Molecular_distances} and \sbl_ref_package{Molecular_distances_flexible}),
+large values  between two structures possibly obliterates regions
 of smaller size and with a much better structural conservation.
 
 This package provides a method identifying locally conserved
 <em>structural motifs</em> shared by two polypeptide chains whose structure is
 known. In a nutshell, a structural motif 
 consists in two sets of a.a., one on each structure, such that
-the \lrmsd of the motif is significantly smaller than that associated
+the \eql{\lrmsd} of the motif is significantly smaller than that associated
 with a global alignment between the two structures:
 
 \anchor eq-lrmsdratio
 \sbl_begin{equation}
-\sbl_eql{\lRMSDRatio \leq \tau}  
+\eql{\lRMSDRatio \leq \tau}  
 \sbl_end{equation}
 
 
-<p><b> Applications.</b> These motifs may be used to compute combined
+<p><b> Applications involving structural motifs.</b> 
+Motifs may be used to compute combined
 \rmsd as done in \sbl_ref_package{Molecular_distances_flexible} ,
 and/or investigate the homology between proteins using profile hidden
-Markov models as done in \tored{FunChat} .
-
+Markov models as done in \sbl_ref_package{FunChaT} .
 
 \section sec-Structural_motifs-prereqs Prerequisites
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-In the sequel, we recall the main concepts required to exploit the output of our calculaitons.
-The reader is referred to \cite cazals2018multiscale for the details.
+In the sequel, we recall the main concepts and the four steps used to
+identify motifs, referring the reader to \cite cazals2018multiscale
+for the details.
 
 For the sake of conciseness, we use structure and polypeptide chain
 interchangeably; likewise, structural motif and motif are used
@@ -55,25 +57,26 @@ interchangeably.
 
 \subsection sec-Structural_motifs-step-one Step 1: Computing the seed alignment and its scores
 
-Consider a structural alignment method, applied to two polypeptide
-chains \sbl_eql{A} and \sbl_eql{B} of length \sbl_eql{n_A} and \sbl_eql{n_B}. Denote \sbl_eql{N} the length of
-the alignment, with \sbl_eql{N \leq \min(n_A, n_B)}.
+Consider two polypeptide chains \eql{A} and \eql{B} of length
+\eql{n_A} and \eql{n_B}.  Also consider a <em>seed</em> alignment
+between them; let \eql{N \leq \min(n_A, n_B)} be its length -- the
+number of a.a. matched.
 
 The alignment consists of pairs of a.a. mapped with one another, and
 can be computed using various methods. In this package, we use the
 following two aligners:
 
-\li  \apurva is a structural aligner based on contact maps, favoring
-long and {\em flexible} alignments~\cite andonov2011maximum;
+\li  \latex{\apurva} is a structural aligner based on contact maps, favoring
+long and <em> flexible</em> alignments \cite andonov2011maximum;
 
-\li \kpax is a structural aligner based on a geometric representation of
+\li \latex{\kpax} is a structural aligner based on a geometric representation of
 the backbone, favoring a geometric measure known as the
 G-score \cite ritchie2012fast.
 
-Denoting \sbl_eql{\distaij} the distance between the \sbl_eql{\Calpha} carbons of
-indices i and j on chain A, and likewise on chain B, an
+Denoting \eql{\distaij} the distance between the \eql{\Calpha} carbons of
+indices i and j on chain \eql{A}, and likewise on chain \eql{B}, an
 assessment of the matching is provided by the distance difference
-matrix (DDM), a \sbl_eql{N \times N} symmetric matrix whose 
+matrix (DDM), a \eql{N \times N} symmetric matrix whose 
 entries, also called scores, are given by:
 
 \sbl_begin{equation}
@@ -106,7 +109,7 @@ graphs the <em>conserved distances (CD) filtration</em>.
 Molecular models defined by union of balls are called space filling diagrams (SFD).
 Geometric and topological properties of such diagrams
 are encoded in the so-called
-  \sbl_eql{\alpha}-complex 
+  \eql{\alpha}-complex 
 (see \sbl_ref_package{Alpha_complex_of_molecular_model} ,
 as well as \sbl_ref_package{Space_filling_model_surface_volume} ).
 
@@ -146,136 +149,86 @@ denoted \eql{\persDiagA} and  \eql{\persDiagB}.
 
 Two points located in the same region of their respective PD have
 comparable birth and death dates. We identify such pairs of points.
-Denote \sbl_eql{a \in \persDiagA} and \sbl_eql{b\in \persDiagB} two such points.
-We say that \sbl_eql{a} and \sbl_eql{b} are comparable if the
+Denote \eql{a \in \persDiagA} and \eql{b\in \persDiagB} two such points.
+We say that \eql{a} and \eql{b} are comparable if the
 Euclidean distance between the two points (computed by using their
 respective birth and death dates as coordinates) is below a given
-threshold \sbl_eql{\tau_{PD}}. 
+threshold \eql{\tau_{PD}}. 
 
 
-When two points are comparable, we instantiate comparisons from their
-associated connected components (or sublevel sets) and try to identify
-structural motifs.
+When two points are comparable, we identify motifs as follows:
+
+\li First, we compute the connected components associated to the sublevel set
+of the graph (CD filtration), or SFD (SFD filtration).
+
+\li Second, we perform a structural alignment between all pairs of connected components.
+
+\li Third,  we selected the alignments satisfying the \latex{\lrmsd} ratio of Eq. \ref eq-lrmsdratio .
 
 \sbl_begin{remark}
-As  typical  values, we use:
+Practically, we impose constraints on motifs:
 <ul>
-<li>\sbl_eql{\tau_{PD} = 20}</li>
-<li>\sbl_eql{s_0 = 20}</li>
-<li>\sbl_eql{r_0 = 0.7}</li>
+<li>comparable points in PD: we impose a distance between points of at most \eql{\tau_{PD} (= 20)}</li>
+<li>size constraint: a motif should contain at least \eql{s_0 (= 20)} a.a.</li>
+<li>\latex{\lrmsd} ration: should be at most \eql{\tau (= 0.7)}</li>
 </ul>
 \sbl_end{remark}
 
 \sbl_begin{remark} 
-Note that for a given structure, a structural motif
-is not necessarily connected, neither on the structure, nor on the
-sequence. This stems from the fact that a motif is defined upon
-performing a structural alignment on two connected components--from
-the topological standpoint. In practice, though, nuggets are
-generally connected on the structure, but not on the sequence. See
-details in the companion paper
+Note that for a given structure, a structural motif is not necessarily
+connected, neither on the structure, nor on the sequence. This stems
+from the fact that a motif is defined upon performing a structural
+alignment on two connected components (from sublevel sets of the CD or
+SFD filtration).  In practice, though, motifs are generally connected
+on the structure, but not on the sequence. See details in the
+companion paper
 \sbl_end{remark}
 
 \subsection sec-motifs-assessment Step 4: Filtering structural motifs
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-We assess the statistical significance of our structural motifs using random
-motifs, defined as a random connected regions in a structure.
-In a nutshell, a random motif is defined as a random connected component 
-within a structure. 
+As detailed in \cite cazals2018multiscale , motifs are filtered in two ways:
 
-For example, for a protein, this random connected component is defined
-from the \sbl_eql{\alpha}-complex of the corresponding space-filling
-model.
+\li <b>Motif inclusion.</b> A Hasse diagram is used to detect the nestedness of motifs.
 
-
-When comparing two structures, we generate a predefined number of
-random motifs for each structure.  A motif (structural or random) is characterized by its
-ratio \sbl_eql{\lrmsd/\#\text{amino acids}}--the smaller the better.
-
-The comparison of two sets of motifs (structural and random)
-therefore reduces to a two-sample test. We use the Wilcoxon
-Mann-Whitney U test, which comes with a simple effect size, namely the
-Hodges-Lehmann estimate \sbl_eql{\Delta} for the population shift.
-
-Note that in comparing our structural motifs against the random ones, we expect a
-small p-value and a negative effect size -- as the smaller the ratio
-\sbl_eql{\lrmsd/\#\text{amino acids}} the better.
-
-When the null hypothesis is not rejected,  structural motifs for the pair of
-interest are  discarded. 
+\li <b> Statistical significance. </b> The statistical significance of
+motifs is obtained via a two-sample-test p-value calculation (Wilcoxon
+Mann-Whitney), comparing the motifs obtained against random motifs.
 
 
-\section sec-Structural_motifs-using Using XXX
+\section sec-Structural_motifs-using Using structural motif finders
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection sec-Structural_motifs-impl-exe Executables
 
 As explained above, the detection of motifs hinges on two ingredients:
 
-\li An initial seed alignment. We use two seed  aligners (\apurva, \kpax);
+\li An initial seed alignment. We use two seed  aligners (\latex{\apurva}, \latex{\kpax});
 
 \li A filtration. We use two options: the filtration of 
 conserved distances (CD), and the filtration based on  space filling diagrams (SF).
 
+Combining these yields four methods:
 
-We  also needs to distinguish conformations versus homologous
-proteins, as the former involve the trivial identity alignment
+\li  Aligners requiring an alignment: \latex{\alignerkpaxcd},  \latex{\alignerkpaxsfd},
+\latex{\alignerapurvacd}, \latex{\alignerapurvasfd} .
 
-Summarizing, this package provides the following executables:
+\li  Aligners with the identity alignment: \latex{\aligneridcd}, \latex{\aligneridsfd}.
 
-\li  Aligners requiring an alignment: \alignerkpaxcd (blue), \alignerkpaxsfd (orange), 
-\alignerapurvacd (green), \alignerapurvasfd (red);
+These four methods  are implemented within the following
+executables:  each giving access to the CD and SFD
+filtrations: 
 
-\li  Aligners with the identity alignment: \aligneridcd,  \aligneridsfd.
+\li \latex{\sblsmotifsapurva}: structural motifs for proteins,  using the \latex{\apurva} aligner
+\li \latex{\sblsmotifskpax}:  structural motifs for proteins,  using the \latex{\kpax} aligner
+\li \latex{\sblsmotifsconf}:  structural motifs for conformations
 
-
-\subsection sec-Structural_motifs-impl-input Input
-
-\subsection sec-Structural_motifs-impl-output Output
-
-
-
-
-\section sec-Structural_motifs-impl Implementation and functionalities
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-The implementation is straight-forward: each step described in the previous section is computed in a module, which are all linked together in the following workflow.
-
-\subsection sec-Structural_motifs-impl-main Main classes
-
-The package \sbl_ref_package{Structural_motifs} uses a novel data structure, the so-called residue contact history map.
-This was implemented in the class:
-\li SBL::CSB::T_Incremental_residue_contact_map<\sbl_tparam{Structure}, \sbl_tparam{AlphaComplex}>. Given an input structure, it builds a weighted graph which we call the residue contact history map. This graph corresponds to the history of contacts between residues upon inserting them in a given order. The order is associated with a filtration function, in our case the \sbl_eql{\Calpha} ranks. The first template parameter is the representation of a proteic structure. It should contain residues which provide access to their \sbl_eql{\Calpha} ranks as well as to their usual information. The second parameter is an alpha complex. Practically, we use the class defined in \sbl_ref_package{Alpha_complex_of_molecular_model}.
-
-\subsection sec-Structural_motifs-impl-mod Modules
-
-The package \sbl_ref_package{Structural_motifs} is centered around to main new modules:
-
-\li SBL::Modules::T_Alignment_structures_module<\sbl_tparam{ModuleTraits}> inherits from SBL::Modules::T_Alignment_structures_module<\sbl_tparam{ModuleTraits}>.
-This module has two run modes. In the first mode, it computes a structural alignment between the two input structures and the \sbl_eql{\Calpha} ranks of their residues.
-This corresponds to the pre-processing step and step 1.
-In the second mode, it simply computes an alignment and a \sbl_eql{\lrmsd}. This is necessary for step 4.
-
-\li SBL::Modules::T_Incremental_residue_contact_map_module<\sbl_tparam{ModuleTraits}> is the module associated with the previously defined class. It is used for step 2 of the computation. 
-
-From the weighted graph built by SBL::Modules::T_Incremental_residue_contact_map_module<\sbl_tparam{ModuleTraits}> one can compute the persistence diagram of connected components. This is done by using SBL::Modules::T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module<\sbl_tparam{ModuleTraits}>. For more details see \sbl_ref_package{Morse_theory_based_analyzer}.
+\subsection sec-Structural_motifs-impl-input Input: Specifications and File Types
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
-T_Structural_motifs_workflow:
 
-\anchor fig-rb-workflow 
 
-\dotfile "sbl-rigid-blocks__workflow.dot" 
-
-\section sec-Structural_motifs-exples Examples
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-\include sbl-rigid-blocks.cpp
-
-\section sec-Structural_motifs-usage Using Structural_motifs
-
-\subsection Input: Specifications and File Types
 
 The main input of sbl-rigid-blocks.exe is a pair of proteic
 structures. We use the PDB file format. A basic calculation is
@@ -293,7 +246,7 @@ launched as follows:
 \sbl_program_option{-p, choose the occupancy selection strategy}
 \sbl_end{options}
 
-Note that a default radius of \sbl_eql{1.4 \AA} is added to all atoms
+Note that a default radius of \eql{1.4 \AA} is added to all atoms
 to define the \sbl_ref{def-SAS-model} of the input molecule.
 
 
@@ -312,8 +265,8 @@ to define the \sbl_ref{def-SAS-model} of the input molecule.
 </center>
 
 
-
-\subsection Output: Specifications and File Types
+\subsection sec-Structural_motifs-impl-output Output
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The output provides statistics for all the structural motifs that were found along with a PyMol script that can be used to visualize them.
 
@@ -356,6 +309,40 @@ run results/sbl-rigid-blocks__block_8_script.py
 
 \sbl_begin_fig{Pymol_screenshot.png, A screenshot of the PyMol window after running one of the outputted pymol scripts, fig-rigid-blocks-pymol, 300}
 \sbl_end_fig
+
+
+
+
+\section sec-Structural_motifs-impl Implementation and functionalities
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The implementation is straight-forward: each step described in the previous section is computed in a module, which are all linked together in the following workflow.
+
+\subsection sec-Structural_motifs-impl-main Main classes
+
+The package \sbl_ref_package{Structural_motifs} uses a novel data structure, the so-called residue contact history map.
+This was implemented in the class:
+\li SBL::CSB::T_Incremental_residue_contact_map<\sbl_tparam{Structure}, \sbl_tparam{AlphaComplex}>. Given an input structure, it builds a weighted graph which we call the residue contact history map. This graph corresponds to the history of contacts between residues upon inserting them in a given order. The order is associated with a filtration function, in our case the \eql{\Calpha} ranks. The first template parameter is the representation of a proteic structure. It should contain residues which provide access to their \eql{\Calpha} ranks as well as to their usual information. The second parameter is an alpha complex. Practically, we use the class defined in \sbl_ref_package{Alpha_complex_of_molecular_model}.
+
+\subsection sec-Structural_motifs-impl-mod Modules
+
+The package \sbl_ref_package{Structural_motifs} is centered around to main new modules:
+
+\li SBL::Modules::T_Alignment_structures_module<\sbl_tparam{ModuleTraits}> inherits from SBL::Modules::T_Alignment_structures_module<\sbl_tparam{ModuleTraits}>.
+This module has two run modes. In the first mode, it computes a structural alignment between the two input structures and the \eql{\Calpha} ranks of their residues.
+This corresponds to the pre-processing step and step 1.
+In the second mode, it simply computes an alignment and a \eql{\lrmsd}. This is necessary for step 4.
+
+\li SBL::Modules::T_Incremental_residue_contact_map_module<\sbl_tparam{ModuleTraits}> is the module associated with the previously defined class. It is used for step 2 of the computation. 
+
+From the weighted graph built by SBL::Modules::T_Incremental_residue_contact_map_module<\sbl_tparam{ModuleTraits}> one can compute the persistence diagram of connected components. This is done by using SBL::Modules::T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module<\sbl_tparam{ModuleTraits}>. For more details see \sbl_ref_package{Morse_theory_based_analyzer}.
+
+
+T_Structural_motifs_workflow:
+
+\anchor fig-rb-workflow 
+
+\dotfile "sbl-rigid-blocks__workflow.dot" 
 
 \sbl_end_package_user_manual{Structural_motifs}
 */
