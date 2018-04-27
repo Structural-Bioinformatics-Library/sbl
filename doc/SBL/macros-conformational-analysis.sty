@@ -1,6 +1,6 @@
 
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%%  Thermodynamic
+%%  Thermodynamics
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \newcommand{\boltz}{Boltzmann\xspace}
@@ -16,7 +16,7 @@
 \newcommand{\qvib}{\ensuremath{Q_{\text{vib.}}}}
 
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%% structural alignments 
+%% Structural alignments 
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \newcommand{\algopaul}{\codecx{PAUL}}
 \newcommand{\algocmo}{\codecx{CMO}}
@@ -43,16 +43,12 @@
 \newcommand{\probis}{\codec{Probis}\xspace}
 \newcommand{\scoretm}{TM-score\xspace}
 
+\newcommand{\Apurva}{\codecx{Apurva}}
+\newcommand{\sblApurva}{\codecx{sbl-apurva.exe}}
 
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %% distances, lRMSD and stuff
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% \NewDocumentCommand\lRMSD{gg}{%
-% \IfNoValueTF{#2}
-% {\text{lRMSD}\xspace}
-% {\text{lRMSD}(#1,#2)\xspace}
-% }
-
 %\newcommand{\angstrom}{\ensuremath{\overset{\circ}{\text{A}}}ngstr\"om}
 \newcommand{\angstrom}{\ensuremath{\mathring{\text{A}}}ngstr\"om}
 
@@ -154,6 +150,71 @@
 {d_{\calC}}
 {d_{\calC}(#1,#2)}
 }
+
+
+% sbl-executables computing rmsdcombs - combined rmsd
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+\newcommand{\sblFLEXproteins}{sbl-lrmsd-flexible-proteins.exe}
+\newcommand{\sblFLEXconformations}{sbl-lrmsd-flexible-conformations.exe}
+\newcommand{\sblFLEXmotifs}{sbl-lrmsd-flexible-motifs.exe}
+
+\newcommand{\sblrmsdflexconf}{\codecx{sbl-lrmsd-flexible-conformations.exe}}
+\newcommand{\sblrmsdflexprot}{\codecx{sbl-lrmsd-flexible-proteins.exe}}
+\newcommand{\sblrmsdflexmot}{\codecx{sbl-lrmsd-flexible-motifs.exe}}
+
+% methods and sbl-executables for structural motifs
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+\newcommand{\alignerkpaxsfd}{\codecx{Align-Kpax-SFD}}
+\newcommand{\alignerapurvasfd}{\codecx{Align-Apurva-SFD}}
+
+\newcommand{\alignerkpaxcd}{\codecx{Align-Kpax-CD}}
+\newcommand{\alignerapurvacd}{\codecx{Align-Apurva-CD}}
+
+\newcommand{\aligneridcd}{\codecx{Align-Identity-CD}}
+\newcommand{\aligneridsfd}{\codecx{Align-Identity-SFD}}
+
+\newcommand{\sblsmotifsapurva}{\codecx{sbl-structural-motifs-chains-apurva.exe}}
+\newcommand{\sblsmotifskpax}{\codecx{sbl-structural-motifs-chains-kpax.exe}}
+\newcommand{\sblsmotifsconf}{\codecx{sbl-structural-motifs-conformations.exe}}
+
+% methods and executables for Funchat
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+\newcommand{\funchat}{\codecx{FunChaT}}
+
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Analysis: Energy landscape and conformational ensembles
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand{\sblpackCEA}{Conformational ensemble analysis\xspace}
+\newcommand{\sblConfEnsAnalysis}{\codecx{sbl-conf-ensemble-analysis.exe}}
+\newcommand{\sblCEA}{\sblConfEnsAnalysis}
+\newcommand{\sblCEAL}{\codecx{sbl-conf-ensemble-analysis-lrmsd.exe}}
+
+\newcommand{\sblpackCEC}{Conformational ensemble comparison\xspace}
+\newcommand{\sblConfEnsComparison}{\codecx{sbl-conf-ensemble-comparison.exe}}
+\newcommand{\sblCEC}{\sblConfEnsComparison}
+\newcommand{\sblCECL}{\codecx{sbl-conf-ensemble-comparison-lrmsd.exe}}
+
+\newcommand{\sblpackELA}{Energy landscape analysis\xspace}
+\newcommand{\sblELandAnalysis}{\codecx{sbl-energy-landscape-analysis.exe}}
+\newcommand{\sblELA}{\sblELandAnalysis}
+\newcommand{\sblELAL}{\codecx{sbl-energy-landscape-analysis-lrmsd.exe}}
+\newcommand{\sblELAE}{\codecx{sbl-energy-landscape-analysis-euclid.exe}}
+
+\newcommand{\sblpackELC}{Energy landscape comparison\xspace}
+\newcommand{\sblELandComparison}{\codecx{sbl-energy-landscape-comparison.exe}}
+\newcommand{\sblELC}{\sblELandComparison}
+\newcommand{\sblELCL}{\codecx{sbl-energy-landscape-comparison-lrmsd.exe}}
+\newcommand{\sblELCE}{\codecx{sbl-energy-landscape-comparison-euclid.exe}}
+
+\newcommand{\sblpackTGB}{Transition graph builders\xspace}
+\newcommand{\sblTGT}{\codecx{sbl-transition-graph-builder-from-DB-of-critical-points.exe}}
+\newcommand{\sblTGB}{\codecx{sbl-tg-builder.exe}}
+\newcommand{\sblTGBL}{\codecx{sbl-tg-builder-lrmsd.exe}}
+
+\newcommand{\sblMTBAMSW}{\codecx{sbl-Morse-theory-based-analyzer-MSW.exe}}
+
+\newcommand{\sblMTBAnngeuclid}{\codecx{sbl-Morse-theory-based-analyzer-nng-euclid.exe}}
 
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %% Macros for generalization of T-RRT / samplers
