@@ -196,12 +196,14 @@ motifs is obtained via a two-sample-test p-value calculation (Wilcoxon
 Mann-Whitney), comparing the motifs obtained against random motifs.
 
 
-\subsection sec-motifs-iterative-alignment Bonus steps: \latex{\rmsdcomb} and seeding iterative alignment
+\subsection sec-motifs-iterative-alignment Bonus steps: combined RMSD and seeding iterative alignment
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-As detailed in \cite cazals2018multiscale, motifs can be used to compute the edge-weighted \latex{\rmsdcomb}}
-(see \sbl_ref_package{Molecular_distances_flexible}).
-Additionally, structural motifs can be used to seed an iterative aligner (see \sbl_ref_package{Iterative_alignment}). 
+As detailed in \cite cazals2018multiscale, motifs can be used to
+compute the edge-weighted \latex{\rmsdcomb}} (see
+\sbl_ref_package{Molecular_distances_flexible}).  Additionally,
+structural motifs can be used to seed an iterative aligner (see
+\sbl_ref_package{Iterative_alignment}).
 
 
 \section sec-Structural_motifs-using Using structural motif finders
@@ -239,13 +241,21 @@ The results of these two bonus calculations are always outputted.
 \subsection sec-Structural_motifs-impl-input Input: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-The main input of sbl-rigid-blocks.exe is a pair of proteic
-structures. We use the PDB file format. A basic calculation is
-launched as follows:
+\tored{romain: explain that we illustrate on a single program?}
 
-\subsubsection sec-Structural_motifs-impl-input-conf Input: Conformations
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
- 
+The main inputs  of any of the aforementioned programs are as follows:
+
+\li  is a pair of proteins, in PDB file format.
+
+\tored{romain: (i) explain why we need domains; ref the package \sbl_ref_package{MolecularSystemLabelsTraits}
+to specify domain?}
+
+\li Possibly a specification of domains for these proteins.
+
+A basic calculation is launched as follows:
+
+
+
 \verbatim
 > sbl-structural-motifs-conformations.exe --pdb-file data/1URZ.pdb --chains A --pdb-file data/1SVB.pdb --chains A --allow-incomplete-chains -p 3 --motif-size 20 --lrmsd-threshold 0.5 -d results/conformations-sf -v -l --load-domains data/1URZ.dom --load-domains data/1SVB.dom
 \endverbatim
@@ -261,8 +271,9 @@ launched as follows:
 \sbl_program_option{--load-domains, The domains spec file. Domains are defined as residue sequence number ranges. }
 \sbl_end{options}
 
-Note that a default radius of \eql{1.4 \AA} is added to all atoms
-to define the \sbl_ref{def-SAS-model} of the input molecule.
+\tored{the following sentence does not have any justification: copy-paste error?}
+
+Note that a default radius of \eql{1.4 \AA} is added to all atoms to define the \sbl_ref{def-SAS-model} of the input molecule.
 
 \sbl_begin{remark}
 If no domains are specified using the --load-domains option, the executable searches for a file with the same prefix as the PDB file but with the .dom extension in the PDB file directory. 
@@ -346,6 +357,8 @@ PyMol scripts for viewing the final iterative alignment are also outputted (sbl-
 The implementation is straight-forward: each step described in the previous section is computed in a module, which are all linked together in the following workflow.
 
 \subsection sec-Structural_motifs-impl-main Main classes
+
+\tored{we need to mention the CD and SFD filtrations}
 
 The package \sbl_ref_package{Structural_motifs} uses a novel data structure, the so-called residue contact history map.
 This was implemented in the class:

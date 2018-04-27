@@ -73,7 +73,6 @@ The companion package \sbl_ref_package{Alignment_engines}  provides tools to com
 statistics on various alignments.
 
 
-
 \section sec-Iterative_alignment-algos Algorithms
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
