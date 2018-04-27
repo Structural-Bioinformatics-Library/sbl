@@ -20,7 +20,7 @@ is of paramount importance for the regulation of their functions.
 \section sec-Protein_representation-intro Introduction
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-
+<p><b> Proteins: a mix of geometry, topology, biophysics, and biology.</b>
 Biomolecules in general and polypeptide chains (PC in this package) in
 particular are complex objects. Their description indeed involves 
 
@@ -49,7 +49,8 @@ conformations and their energy. See e.g. the package
 \sbl_ref_package{Landscape_explorer} .
 
 
-<p> Because of these varying needs, this package provides
+<p><b> Functionalities offered.</b>
+Because of these varying needs, this package provides
 functionalities to access all the information available at once.
 The main classes provided are:
 
@@ -79,7 +80,6 @@ representations and their chains. For the latter, one gets access to
 \subsection sec-prep-load-chains Loading Protein_representations and Polypeptide_chain_representations
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\tored{unclear: one protein_rep for all chains of a model?}
 
 Consider a PDB file containing one or several chains.  The loader
 creates one Polypeptide_chain_representation for each chain, and these

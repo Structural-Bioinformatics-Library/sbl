@@ -17,6 +17,7 @@ A package to build biased HMMs by exploiting the results of Rigid blocks.}
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 
+<p><b> Goals.</b>
 In this package, we consider the problem of protein function
 annotation and prediction from structural and sequence information. In
 a nutshell: given a set of polypeptide chains involved in the same
@@ -30,30 +31,33 @@ ideally find proteins with the same function.
 These questions are especially challenging when the sequences
 associated with the structures provided have low sequence identity --
 say < 20%.  Our solution to this problem uses the identification of
-structurally conserved motifs \cite cazals2017bootstrap :
+structurally conserved motifs, see \cite cazals2018multiscale.
+and  \sbl_ref_package{Structural_motifs}.
 
-\li (Step 1) The first step collects statistically significant <em> structural
-  motifs</em> defined from pairwise structural alignments.  A motif
-harbors a \sbl_eql{\lrmsd} significantly smaller than that associated with a
-structural alignment between its two defining structures.
+<p> In a nutshell, given two proteins, a <em> structural motif</em>
+consists in two sets of a.a., one on each structure, such that the
+\eql{\lrmsd} of the motif is significantly smaller than that
+associated with a global alignment between the two structures.
 
-See also the package \sbl_ref_package{Rigid_blocks}.
 
-\li (Step 2) The second step uses the sub-sequences associated to motifs, together
-with the whole protein sequences,  to build  multiple sequence
-alignments (MSA).  Note that combining sub-sequences and whole
-sequences is meant to bias the MSA towards the important regions,
-while yet retaining information on linkers connecting these regions.
-The MSA are then used to build profile HMM.
-Note that step 2 can be <em> bootstrapped</em>, as explained below.
+<p><b> Overview of the method.</b>
+Given a (small) set of structures, our method consists of three main steps:
 
-See also the package  \sbl_ref_package{HMMER_Wrapper}.
+\li (Step 1) The first step collects  structural motifs.
+See the package \sbl_ref_package{Rigid_blocks}.
 
-\li (Step 3) Finally, the HMM are used to query \latex{\uniprot}. The obtained
+\li (Step 2) Second, the sequences of the proteins and the
+sub-sequences of the motifs are used to compute multiple sequence
+alignments (MSA), from which profile hidden Markov models (HMM) are built.  See also the
+package \sbl_ref_package{HMMER_Wrapper}.
+
+Note that combining sub-sequences and whole sequences is meant to bias
+the MSA towards the important regions, while yet retaining information
+on linkers connecting these regions.  
+
+\li (Step 3) The HMM are used to query \latex{\uniprot}. The obtained
 hits are filtered, so as to retain the sequences with properties
-related to the function studied.
-
-See also the pacakge \sbl_ref_package{DB_manipulator} .
+related to the function studied. See also the pacakge \sbl_ref_package{DB_manipulator} .
 
 \section sec-FunChaT-prereqs Pre-requisites
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -62,16 +66,13 @@ In the following, we detail the three steps just sketched.
 
 \subsection sec-FunChaT-structural-motifs Step 1: Structural motifs
 
-Structural motifs are defined in the package \sbl_ref_package{Rigid_blocks}.
+Given two proteins, <em> structural motif</em> consists in two sets of
+a.a., one on each structure, such that the \eql{\lrmsd} of the motif is
+significantly smaller than that associated with a global alignment
+between the two structures. See package
+\sbl_ref_package{Structural_motifs} for the details.
 
-Given a set \eql{\calS} of \eql{N} structures i.e. polypeptide chains,
-this package requires that the user runs all \eql{\dbinom{N}{2}}
-pairwise comparisons on the \eql{N} structures with the
-\sbl_ref_package{Rigid_blocks} package.
 
-\sbl_begin_fig{motif_mosaic.png, A selection of motifs found when running the \eql{\dbinom{N}{2}} pairwise comparisons on the set of class II viral fusion proteins., fig-mosaic, 600}
- The structural information contained in these motifs is exploited by building a HMM over a hybrid multiple sequences alignment. Details below. 
-\sbl_end_fig
 
 \subsection sec-FunChaT-step2 Step 2: Multiple sequence alignments, profile HMM
 
@@ -149,7 +150,9 @@ We use this new HMM to perform a new query.
 \section sec-FunChaT-using  Using FunChaT
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-We provide two executables. The first one corresponds to the first
+\tored{We provide two executables.}
+
+The first one corresponds to the first
 step (described above).  The second one packages both steps two and
 three.
 

@@ -38,11 +38,11 @@ with a global alignment between the two structures:
 \sbl_end{equation}
 
 
-<p><b> Applications.</b> These motifs may be used to compute combined
+<p><b> Applications involving structural motifs.</b> 
+Motifs may be used to compute combined
 \rmsd as done in \sbl_ref_package{Molecular_distances_flexible} ,
 and/or investigate the homology between proteins using profile hidden
-Markov models as done in \tored{FunChat} .
-
+Markov models as done in \sbl_ref_package{FunChaT} .
 
 \section sec-Structural_motifs-prereqs Prerequisites
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
