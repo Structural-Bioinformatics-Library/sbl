@@ -799,9 +799,9 @@ add_workflow_options()
     ("domains",
      boost::program_options::value<std::vector<string> >(&this->s_domains)->multitoken()->default_value(std::vector<string>{"ALL"}, "ALL"),
      "Keep only the specified domains for the comparison. By default takes all.")
-    ("use-rigid-component-graph",
+    ("use-cd-filtration",
      boost::program_options::bool_switch(&this->s_cd_filtration)->default_value(false),
-     "Use the rigid component graph rather than the incremental contact map. ");
+     "Use the conserved distances filtration rather than the space filling model. ");
   this->m_workflow.add_options(this->m_options, false);
 
 }

@@ -186,10 +186,10 @@ template <class ModuleTraits>
 void
 T_Iterative_alignment_module<ModuleTraits>::
 report(const std::string& prefix)
-{
-  Base::report(prefix);
-  std::stringstream sstream;
-  sstream << prefix << "_iterative_alignment_" << Self::s_current_alignment++ << ".py";
+{ std::stringstream sstream;
+  sstream << prefix << Self::s_current_alignment++ << "_iterative"; 
+  Base::report(sstream.str());
+  sstream << "_alignment.py";
   this->write_pymol_script(sstream.str());
 };
 

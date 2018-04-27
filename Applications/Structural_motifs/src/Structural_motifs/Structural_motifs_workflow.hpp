@@ -635,9 +635,9 @@ add_workflow_options()
     ("alignment-algorithm",
      boost::program_options::value<std::string>(&this->s_alignment_algorithm)->default_value("kpax"),
      "Choose which alignment algorithm to use (kpax or apurva). ")
-    ("use-rigid-component-graph",
+    ("use-cd-filtration",
      boost::program_options::bool_switch(&this->s_cd_filtration)->default_value(false),
-     "Use the rigid component graph rather than the incremental contact map. ");
+     "Use the conserved distances filtration rather than the space filling model. ");
   this->m_workflow.add_options(this->m_options, false);
   
 }

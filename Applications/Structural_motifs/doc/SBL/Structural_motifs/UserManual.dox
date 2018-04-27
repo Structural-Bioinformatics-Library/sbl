@@ -196,6 +196,14 @@ motifs is obtained via a two-sample-test p-value calculation (Wilcoxon
 Mann-Whitney), comparing the motifs obtained against random motifs.
 
 
+\subsection sec-motifs-iterative-alignment Bonus steps: \latex{\rmsdcomb} and seeding iterative alignment
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+As detailed in \cite cazals2018multiscale, motifs can be used to compute the edge-weighted \latex{\rmsdcomb}}
+(see \sbl_ref_package{Molecular_distances_flexible}).
+Additionally, structural motifs can be used to seed an iterative aligner (see \sbl_ref_package{Iterative_alignment}). 
+
+
 \section sec-Structural_motifs-using Using structural motif finders
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
@@ -223,31 +231,42 @@ filtrations:
 \li \latex{\sblsmotifskpax}:  structural motifs for proteins,  using the \latex{\kpax} aligner
 \li \latex{\sblsmotifsconf}:  structural motifs for conformations
 
+\sbl_begin{remark}
+By default, all the executables search for structural motifs which are then used to compute the \latex{\rmsdcomb} and seed an iterative alignment.
+The results of these two bonus calculations are always outputted. 
+\sbl_end{remark}
+
 \subsection sec-Structural_motifs-impl-input Input: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-
-
-
 
 The main input of sbl-rigid-blocks.exe is a pair of proteic
 structures. We use the PDB file format. A basic calculation is
 launched as follows:
 
+\subsubsection sec-Structural_motifs-impl-input-conf Input: Conformations
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+ 
 \verbatim
-> sbl-rigid-blocks.exe -f data/1URZ.pdb --load-chains A -f data/1SVB.pdb --load-chains A --no-water -p 3 -v -l 
+> sbl-structural-motifs-conformations.exe --pdb-file data/1URZ.pdb --chains A --pdb-file data/1SVB.pdb --chains A --allow-incomplete-chains -p 3 --motif-size 20 --lrmsd-threshold 0.5 -d results/conformations-sf -v -l --load-domains data/1URZ.dom --load-domains data/1SVB.dom
 \endverbatim
 
 \sbl_begin{options}
-\sbl_program_options_header{sbl-rigid-blocks.exe}
-\sbl_program_option_string{-f, PDB file}
-\sbl_program_option_string{--load-chains, which chain to load}
-\sbl_program_option{--no-water, remove the water molecules}
+\sbl_program_options_header{\latex{\sblsmotifsapurva}}
+\sbl_program_option_string{--pdb-file, PDB file}
+\sbl_program_option_string{--chains, which chain to load}
+\sbl_program_option{--allow-incomplete-chains, Allow loading incomplete structures}
 \sbl_program_option{-p, choose the occupancy selection strategy}
+\sbl_program_option{--motif-size, The motif size threshold \latex{$s_0$}}
+\sbl_program_option{--lrmsd-threshold, The \latex{\lrmsd} threshold \latex{$\tau$}}
+\sbl_program_option{--load-domains, The domains spec file. Domains are defined as residue sequence number ranges. }
 \sbl_end{options}
 
 Note that a default radius of \eql{1.4 \AA} is added to all atoms
 to define the \sbl_ref{def-SAS-model} of the input molecule.
+
+\sbl_begin{remark}
+If no domains are specified using the --load-domains option, the executable searches for a file with the same prefix as the PDB file but with the .dom extension in the PDB file directory. 
+\sbl_end{remark}
 
 
 \anchor table-rigid-blocks-input-files
@@ -258,7 +277,7 @@ to define the \sbl_ref{def-SAS-model} of the input molecule.
 
 <tr><td><a HREF="../demos/data/1URZ.pdb"> PDB file </a></td> <td> A PDB file (TBEV post-fusion glycoprotein) </td></tr>
 
-<tr><td><a HREF="../demos/data/1SVB.pdb"> PDB file </a></td> <td> A PDB file (TBEV pre-fusion glycoprotein) </td></tr>
+<tr><td><a HREF="../demos/data/1URZ.dom"> PDB file </a></td> <td> A .dom domain specification file) </td></tr>
 
 </table>
 <b> Input files for the run described in section \ref sec-ballcovor-using-balls-input .</b>
@@ -279,11 +298,17 @@ The output provides statistics for all the structural motifs that were found alo
 
 <tr><td>File Name </td> <td> Description </td> </tr>
 
-<tr><td><a HREF="../demos/results/sbl_rigid_blocks__log.txt"> .txt file </a></td> <td> Run log. </td></tr>
+<tr><td><a HREF="../demos/results/conformations_sf/sbl-structural-motifs-conformations__log.txt"> .txt file </a></td> <td> Run log. </td></tr>
 
-<tr><td><a HREF="../demos/results/sbl_rigid_blocks__alignment.txt"> .txt file </a></td> <td> The initial alignment (for re-running purposes). </td></tr>
+<tr><td><a HREF="../demos/results/sbl-structural-motifs-conformations__alignment.txt"> .txt file </a></td> <td> The initial alignment (for re-running purposes). </td></tr>
 
-<tr><td><a HREF="../demos/results/sbl_rigid_blocks__persistent_motifs.xml"> .xml file </a></td> <td> XML Archive of all the found rigid motifs. </td></tr>
+<tr><td><a HREF="../demos/results/sbl-structural-motifs-conformations__persistent_motifs.xml"> .xml file </a></td> <td> XML Archive of all the found structural motifs. </td></tr>
+
+<tr><td><a HREF="../demos/results/sbl-structural-motifs-conformations_motif_graph.xml"> .xml file </a></td> <td> XML Archive of the so-called motif graph (see \sbl_ref_package{Molecular_distances_flexible}. </td></tr>
+
+<tr><td><a HREF="../demos/results/sbl-structural-motifs-conformations_motif_graph.xml"> .xml file </a></td> <td> XML Archive of the so-called motif graph (see \sbl_ref_package{Molecular_distances_flexible}. </td></tr>
+
+<tr><td><a HREF="../demos/results/sbl-structural-motifs-conformations__hasse_diagram_one.dot"> .dot file </a></td> <td> Hasse diagram of motifs. Each motif is identified with a unique index </td></tr>
 
 </table>
 <b> Output files for the run described in section \ref sec-ballcovor-using-balls-input .</b>
@@ -304,13 +329,15 @@ load data/1SVB.pdb
 
 \li Run the script corresponding to said motif. In PyMol:
 \verbatim
-run results/sbl-rigid-blocks__block_8_script.py
+run results/conformations-sf/sbl-structural-motifs-conformations__block_8_script.py
 \endverbatim
 
 \sbl_begin_fig{Pymol_screenshot.png, A screenshot of the PyMol window after running one of the outputted pymol scripts, fig-rigid-blocks-pymol, 300}
 \sbl_end_fig
 
-
+\sbl_begin{remark}
+PyMol scripts for viewing the final iterative alignment are also outputted (sbl-structural-motifs-conformations__iterative_alignment.py). 
+\sbl_end{remark}
 
 
 \section sec-Structural_motifs-impl Implementation and functionalities
@@ -342,7 +369,7 @@ T_Structural_motifs_workflow:
 
 \anchor fig-rb-workflow 
 
-\dotfile "sbl-rigid-blocks__workflow.dot" 
+\dotfile "sbl-structural-motifs-chains-apurva__workflow.dot" 
 
 \sbl_end_package_user_manual{Structural_motifs}
 */

@@ -1811,6 +1811,7 @@ EXTRA_PACKAGES         = comment \
                          "../macros-delaunay-voronoi" \
                          "../macros-affinity"\
                          "../macros-algorithms"\
+                         "../macros-space-filling-models"\
 
 # The LATEX_HEADER tag can be used to specify a personal LaTeX header for the
 # generated LaTeX document. The header should contain everything until the first
