@@ -14,6 +14,7 @@
 \section sec-Structural_motifs-intro Introduction
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+<p><b> Structural motifs.</b>
 Structural alignment methods for polypeptide chains, see e.g.
 \sbl_ref_package{Apurva}, aim at identifying conserved structural
 motifs between structures.
@@ -25,19 +26,32 @@ of smaller size and with a much better structural conservation.
 
 This package provides a method identifying locally conserved
 <em>structural motifs</em> shared by two polypeptide chains whose structure is
-known. Details can be found in \cite cazals2018multiscale .
+known. In a nutshell, a structural motif 
+consists in two sets of a.a., one on each structure, such that
+the \lrmsd of the motif is significantly smaller than that associated
+with a global alignment between the two structures:
 
-These motifs may be used to compute combined \rmsd as done in
-\sbl_ref_package{Molecular_distances_flexible} , and/or investigate
-the homology between proteins using profile hidden Markov models as
-done in FunChat.
+\anchor eq-lrmsdratio
+\sbl_begin{equation}
+\sbl_eql{\lRMSDRatio \leq \tau}  
+\sbl_end{equation}
+
+
+<p><b> Applications.</b> These motifs may be used to compute combined
+\rmsd as done in \sbl_ref_package{Molecular_distances_flexible} ,
+and/or investigate the homology between proteins using profile hidden
+Markov models as done in \tored{FunChat} .
+
+
+\section sec-Structural_motifs-prereqs Prerequisites
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+In the sequel, we recall the main concepts required to exploit the output of our calculaitons.
+The reader is referred to \cite cazals2018multiscale for the details.
 
 For the sake of conciseness, we use structure and polypeptide chain
 interchangeably; likewise, structural motif and motif are used
 interchangeably.
-
-\section sec-Structural_motifs-prereqs Prerequisites
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection sec-Structural_motifs-step-one Step 1: Computing the seed alignment and its scores
 
@@ -70,6 +84,7 @@ entries, also called scores, are given by:
 
 Note that these distances quality the conservation of distances
 between \Calpha between the two structures. 
+
 
 
 \subsection sec-Structural_motifs-step-two Step 2: Building the filtration and its space filling diagram
@@ -142,23 +157,6 @@ When two points are comparable, we instantiate comparisons from their
 associated connected components (or sublevel sets) and try to identify
 structural motifs.
 
-toto
-
-\sbl_begin{definition}
-Consider two structures  \sbl_eql{S_A} and \sbl_eql{S_B}, and assume that
-a structural alignment between them has been computed.
-Given the two sets of a.a. identified by this alignment, i.e.  
-\sbl_eql{M_A \subset S_A}  and \sbl_eql{M_B \subset S_B}, we define the 
-<em> least RMSD ratio</em> as follows:
-\anchor eq-lrmsdRM
-\sbl_begin{equation}
-\sbl_eql{\lrmsdRM{M_A}{M_B} =  \lrmsd{M_A}{M_B}/\lrmsd{S_A}{S_B}}
-\sbl_end{equation}
-The sets \sbl_eql{M_A} and \sbl_eql{M_B} are called <em>  structural motifs</em> provided
-that \sbl_eql{|M_A| = |M_B| \geq s_0} and \sbl_eql{\lrmsdRM{M_A}{M_B} \leq r_0}, for
-appropriate thresholds \sbl_eql{s_0} and \sbl_eql{r_0}.
-\sbl_end{definition}
-
 \sbl_begin{remark}
 As  typical  values, we use:
 <ul>
@@ -208,82 +206,36 @@ When the null hypothesis is not rejected,  structural motifs for the pair of
 interest are  discarded. 
 
 
-
-
-\section sec-Structural_motifs-algos Algorithms
+\section sec-Structural_motifs-using Using XXX
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+\subsection sec-Structural_motifs-impl-exe Executables
 
-We aim at identifying <em>structural motifs</em> structurally
-conserved between two structures. The rationale is as follows:
+As explained above, the detection of motifs hinges on two ingredients:
 
-\li (i) a structural motif identifies two sets of a.a. of the same size, one on
-each chain.
+\li An initial seed alignment. We use two seed  aligners (\apurva, \kpax);
 
-\li (ii) the structural matching defined by this pair should be more
-rigid than that defined by a global alignment between the two
-chains. NB: the rigidity measures used are the least RMSD of
-coordinates (\sbl_eql{\lrmsd}), and the distance RMSD of internal
-distances (\sbl_eql{\drmsd}).
-
-\li (iii) For the reasons just presented, the method proposed in this
-package is a bootstrap method: starting from some (loose) global
-structural alignment, it identifies structural motifs with enhanced
-structural conservation.
+\li A filtration. We use two options: the filtration of 
+conserved distances (CD), and the filtration based on  space filling diagrams (SF).
 
 
-<p> 
-Consider two polypeptide chains \sbl_eql{A} and \sbl_eql{B} of length \sbl_eql{n_A} and \sbl_eql{n_B}
-respectively. Given a structural alignment of length 
-\sbl_eql{N \leq\min(n_A,n_B)} we identify structural motifs as follows 
-(see Fig. \ref  fig-rigid-blocks-steps for an illustration,
-and  \cite cazals2018multiscale for the details):
+We  also needs to distinguish conformations versus homologous
+proteins, as the former involve the trivial identity alignment
 
-<p><b> Step 1: computing \sbl_eql{\Calpha} ranks.</b> 
-Using the alignment, we assign to each
-  \sbl_eql{\Calpha} carbon an integer in the range \sbl_eql{1,\dots,\binom{N}{2}},
-  called its <em>  rank</em>.  Intuitively, the smaller the rank, the more
-  conserved the distances from the \sbl_eql{\Calpha} to other \sbl_eql{\Calpha} of the
-  same chain.
+Summarizing, this package provides the following executables:
 
-<p><b> Step 2: Building space filling diagrams.</b> For each chain, we
-  process the a.a. by increasing rank so as to build a sequence of
-  graphs coding the connectivity of the a.a.  Each such graph encodes
-  contacts between amino-acids, and is derived from the 1-skeleton of
-  the \sbl_eql{\alpha}-complex of the corresponding space filling
-  model, see the package
-  \sbl_ref_package{Alpha_complex_of_molecular_model} .  Intuitively,
-  these graphs capture the spatial coherence of the ranks of residues
-  in the chain, as encoded in their connected components.
+\li  Aligners requiring an alignment: \alignerkpaxcd (blue), \alignerkpaxsfd (orange), 
+\alignerapurvacd (green), \alignerapurvasfd (red);
 
-<p> For each chain, we build the so-called <em>persistence
-diagrams</em> (PD) of the connected components associated with the
-sequence of graphs compute in step 2. These diagrams are denoted
-\sbl_eql{\persDiagA} and \sbl_eql{\persDiagB}, and in each of them, a
-point corresponds to a connected collection of residues.
+\li  Aligners with the identity alignment: \aligneridcd,  \aligneridsfd.
 
 
-<p><b>Step 3: Identifying structural motifs.</b> 
-We identify motifs from  connected components associated with the persistence diagrams.
-We identify relevant pairs \sbl_eql{(a,b)} of
-  points, with \sbl_eql{a\in \persDiagA} (resp. \sbl_eql{b\in \persDiagB}). We compute a
-  structural alignment, using \sbl_ref_package{Apurva}, 
- for the a.a. associated with these points: the
-  result of this alignment defines a <em>structural motif</em> on each
-  structure. Motifs can be filtered based on their length, and on the
-  following \sbl_eql{\lrmsd} ratio:
-\anchor eq-lrmsdratio
-\sbl_begin{equation}
-\sbl_eql{\lRMSDRatio}  
-\sbl_end{equation}
+\subsection sec-Structural_motifs-impl-input Input
+
+\subsection sec-Structural_motifs-impl-output Output
 
 
-<p><b>  Step 4: Filtering structural motifs -- statistical assessment of motifs</b> 
-Structural motifs which are statistically significant are retained.
 
-\sbl_begin_fig{method-rigid-blocks-steps.png, Rigid blocks: main  steps--see  \cite cazals2018multiscale 
-for details., fig-rigid-blocks-steps, 300}
-\sbl_end_fig
 
 \section sec-Structural_motifs-impl Implementation and functionalities
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
