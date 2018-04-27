@@ -17,6 +17,7 @@
 
 
 
+
 <p><b>Structural alignments.</b>
 
 Given two structures, a structural alignment is matching between
@@ -36,7 +37,6 @@ G-score \cite ritchie2012fast.
 
 
 <p><b> Iterative alignments.</b>
-
 Iterative alignments \cite blankenbecler2003matching , \cite
 ritchie2012fast consists in iteratively finding the alignment for
 fixed positions of the conformations--via dynamic programming, and
@@ -67,6 +67,11 @@ DP two operations just discussed.
 This is used in the fuzzy alignment from
  \cite blankenbecler2003matching, and also for \latex{\kpax}
  \cite ritchie2012fast.
+
+<p><b> Alignments and statistics.</b>
+The companion package \sbl_ref_package{Alignment_engines}  provides tools to compute
+statistics on various alignments.
+
 
 
 \section sec-Iterative_alignment-algos Algorithms
