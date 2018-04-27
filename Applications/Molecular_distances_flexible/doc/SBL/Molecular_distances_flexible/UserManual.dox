@@ -420,25 +420,66 @@ The weight of the \lrmsdew is defined as \eql{\rmsdW{ew}{\motifacc{i}}{\motifbcc
 
 
 This definition recalled, Once \sblrmsdflexmot computed an edge
-weighted \rmsdcomb in the following setting:
-
-\li To  compare two proteins with structural motifs,
-\li  Requires a specification of motifs (as residue ranges),
-
+weighted \rmsdcomb in the following setting. 
 
 
 
 \subsection sec-Molecular_distances_flexible-input-mot Input
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+The input requires two structures (PDB files) and a specification of motifs. 
+The motifs are defined as an identifier followed by a list of aligned residues
+(example file below).  
+
+\verbatim
+sbl-lrmsd-flexible-motifs.exe --pdb-file data/pdb_files/SFV-1RER.pdb --chains A --pdb-file data/pdb-files/RVFV.pdf --motif-file data/motifs.txt --allow-incomplete-chains -p 3 -d results/motifs -v -l
+\endverbatim
+
+\sbl_begin{options}
+\sbl_program_options_header{\eql{\sblrmsdflexmot}}
+\sbl_program_option_string{--pdb-file, PDB file}
+\sbl_program_option{--motif-file, Spec. file defining the motifs}
+\sbl_program_option{--chains, Which chains to load}
+\sbl_end{options}
+
+\anchor table-motif-input-files
+<center>
+<table  border="1" class="image">
+
+<tr><td>File Name </td> <td> Description </td> </tr>
+
+<tr><td><a HREF="../demos/data/pdb_file/SFV-1RER.pdb"> PDB file </a></td> <td>
+Protein from the PDB: 1RER </td></tr>
+
+<tr><td><a HREF="../demos/data/motifs.txt"> Motif file </a></td> <td>
+Defines the motifs as lists of aligned residues </td></tr>
+
+</table>
+<b> Input files for the run described in section \ref sec-Molecular_distances_flexible-input-mot .</b>
+</center>
+
 \subsection sec-Molecular_distances_flexible-Output-mot Output
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
+\anchor table-mdf-motif-output-files
+<center>
+<table  border="1" class="image">
 
+<tr><td>Preview</td><td>File Name </td> <td> Description </td></tr>
 
+<tr><td>\sbl_embedded_txt{../examples/results/motifs/sbl-lrmsd-flexible-motifs__log.txt, 150}</td> <td> <a HREF="../examples/results/motifs/sbl-lrmsd-flexible-motifs__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b \eql{\sblrmsdflexmot} </td></tr>
 
+<tr><td>\sbl_embedded_xml{../examples/results/motifs/sbl-lrmsd-flexible-motifs_motif_graph.xml,
+150}</td> <td> <a
+HREF="../examples/results/onepnc/sbl-lrmsd-flexible-motifs_motif_graph.xml">
+Motif graph </a></td> <td> XML archive containing all the residues in the motif
+graph components  </td></tr>
 
+</table>
+<b> Output files for the runs described in section \ref
+sec-Molecular_distances_flexible-input-mot.</b>
+</center>
 
 
 \section sec-Molecular_distances_flexible-code Programmer's Workflow

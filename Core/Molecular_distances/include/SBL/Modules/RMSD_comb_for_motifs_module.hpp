@@ -257,9 +257,9 @@ namespace SBL
     T_RMSD_comb_for_motifs_module<ModuleTraits>::
     statistics(std::ostream& out)
     {
-      std::cout << "Number of structural motifs: " << this->m_structural_motifs.size() << std::endl;
-      std::cout << "Number of motif graph components: " << this->m_motif_rmsd_comb_computer.get_num_components() << std::endl;
-      std::cout << "Flexible lRMSD: " << this->m_motif_rmsd_comb << std::endl;
+      out << "Number of structural motifs: " << this->m_structural_motifs.size() << std::endl;
+      out << "Number of motif graph components: " << this->m_motif_rmsd_comb_computer.get_num_components() << std::endl;
+      out << "Flexible lRMSD: " << this->m_motif_rmsd_comb << std::endl;
     };
 
     template <class ModuleTraits>
