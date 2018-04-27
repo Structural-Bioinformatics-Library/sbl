@@ -1,19 +1,19 @@
 /**
-\sbl_new_Integrated_package{Rigid_blocks_sequence_analyzer, R. Tetley and F. Cazals,
+\sbl_new_Integrated_package{FunChaT, R. Tetley and F. Cazals,
 A package to build biased HMMs by exploiting the results of Rigid blocks.}
 */
 
 /**
-\sbl_start_package_user_manual{Rigid_blocks_sequence_analyzer}
+\sbl_start_package_user_manual{FunChaT}
 
-\sbl_add_logo_legend{Rigid_blocks_sequence_analyzer}
+\sbl_add_logo_legend{FunChaT}
 
 \sbl_add_authors{R. Tetley and F. Cazals}
 
 \tableofcontents
 
 
-\section sec-Rigid_blocks_sequence_analyzer-goals  Goals
+\section sec-FunChaT-goals  Goals
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 
@@ -55,12 +55,12 @@ related to the function studied.
 
 See also the pacakge \sbl_ref_package{DB_manipulator} .
 
-\section sec-Rigid_blocks_sequence_analyzer-prereqs Pre-requisites
+\section sec-FunChaT-prereqs Pre-requisites
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 In the following, we detail the three steps just sketched.
 
-\subsection sec-Rigid_blocks_sequence_analyzer-structural-motifs Step 1: Structural motifs
+\subsection sec-FunChaT-structural-motifs Step 1: Structural motifs
 
 Structural motifs are defined in the package \sbl_ref_package{Rigid_blocks}.
 
@@ -73,9 +73,9 @@ pairwise comparisons on the \eql{N} structures with the
  The structural information contained in these motifs is exploited by building a HMM over a hybrid multiple sequences alignment. Details below. 
 \sbl_end_fig
 
-\subsection sec-Rigid_blocks_sequence_analyzer-step2 Step 2: Multiple sequence alignments, profile HMM
+\subsection sec-FunChaT-step2 Step 2: Multiple sequence alignments, profile HMM
 
-\subsubsection sec-Rigid_blocks_sequence_analyzer-pcs Parameterized Consensus sequences
+\subsubsection sec-FunChaT-pcs Parameterized Consensus sequences
 
 Suppose the previous step yields a set \eql{\calM} of \eql{n} motifs. 
 To each structural motif \eql{m}, we asspociate its \sbl_eql{\lrmsd} ratio \eql{m}.
@@ -104,7 +104,7 @@ The previously defined \eql{\pconsSeq{i}{r}} with \eql{i} being the class II fus
 \sbl_end_fig
 
 
-\subsubsection sec-Rigid_blocks_sequence_analyzer-hybrid-msa Hybrid Multiple Sequence alignments and hidden Markov models
+\subsubsection sec-FunChaT-hybrid-msa Hybrid Multiple Sequence alignments and hidden Markov models
 
 From the previously defined \eql{PCS}, we compute hybrid multiple sequence
 alignments.
@@ -124,7 +124,7 @@ to query databases (notably the \latex{\uniprot} DB). We use
 
 This step is performed by using the \sbl_ref_package{HMMER_Wrapper} package.
 
-\subsection sec-Rigid_blocks_sequence_analyzer-postprocessing Step 3: Database queries and filtering
+\subsection sec-FunChaT-postprocessing Step 3: Database queries and filtering
 
 Querying \latex{\uniprot} with a HMM yields a list of <em>hits</em> identified by their <em>accession codes</em> (as defined in \sbl_ref_package{DB_manipulator}). 
 
@@ -138,7 +138,7 @@ To filter results, we  annotate the sequence through the
 We are now able to filter the results through a selection of taxonomic or
 sequence criterions (see \sbl_ref_package{Protein_sequence_annotator} and \sbl_ref_package{DB_manipulator} for more details).
 
-\subsection sec-Rigid_blocks_sequence_analyzer-bootstrap Bootstrapping
+\subsection sec-FunChaT-bootstrap Bootstrapping
 
 After performing Step 3, and filtering the hits, we obtain a set of protein sequences.
 This set can be used to bootstrap the process:
@@ -146,14 +146,14 @@ we add these new sequences to the initial set and build a new HMM.
 We use this new HMM to perform a new query.
 
 
-\section sec-Rigid_blocks_sequence_analyzer-using  Using Rigid_blocks_sequence_analyzer
+\section sec-FunChaT-using  Using FunChaT
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 We provide two executables. The first one corresponds to the first
 step (described above).  The second one packages both steps two and
 three.
 
-\subsection sec-Rigid_blocks_sequence_analyzer-using-input-step-one Step One Input: Specifications and File Types
+\subsection sec-FunChaT-using-input-step-one Step One Input: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The main input of sbl-FunChaT-step-one.py is a folder containing the pdb files
@@ -202,16 +202,16 @@ HREF="../demos/data/FunChaT-default.spec">
 Spec File </a></td> <td> An .spec file containing the specification of the run. </td></tr>
 
 </table>
-<b> Input files for the run described in section \ref sec-Rigid_blocks_sequence_analyzer-using-input.</b>
+<b> Input files for the run described in section \ref sec-FunChaT-using-input.</b>
 </center>
 
 
-\subsection sec-Rigid_blocks_sequence_analyzer-using-output-step-one Step One Output: Specifications and File Types
+\subsection sec-FunChaT-using-output-step-one Step One Output: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The output consists of a list of folders each containing the output files of the \sbl_ref_package{Rigid_blocks} package. 
 
-\subsection sec-Rigid_blocks_sequence_analyzer-using-input-step-two-and-three Step Two and Three Input: Specifications and File Types
+\subsection sec-FunChaT-using-input-step-two-and-three Step Two and Three Input: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The main input of sbl-FunChaT-step-two-and-three.py is a folder containing the results of
@@ -285,10 +285,10 @@ fasta file containing all the sequences in fasta format </td></tr>
 previously computed HMM </td></tr>
 
 </table>
-<b> Input files for the run described in section \ref sec-Rigid_blocks_sequence_analyzer-using-input-step-two-and-three.</b>
+<b> Input files for the run described in section \ref sec-FunChaT-using-input-step-two-and-three.</b>
 </center>
 
-\subsection sec-Rigid_blocks_sequence_analyzer-using-output Step Two and Three Output: Specifications and File Types
+\subsection sec-FunChaT-using-output Step Two and Three Output: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \tored{todo: perform a new test run and show files here}
@@ -315,20 +315,20 @@ UniprotKB with the HMM. </td></tr>
 <tr><td><a HREF="../demos/results/hmm_results/SFV-1RER_DFV-1OK8_TBEV-1URZ.hmm"> HMM </a></td> <td> A file containing the built HMM. </td></tr>
 
 </table>
-<b> Output files for the run described in section \ref sec-Rigid_blocks_sequence_analyzer-using-input.</b>
+<b> Output files for the run described in section \ref sec-FunChaT-using-input.</b>
 </center>
 
-\sbl_comment{\section sec-Rigid_blocks_sequence_analyzer-plugins  Visualization\, Plugins\, GUIs}
+\sbl_comment{\section sec-FunChaT-plugins  Visualization\, Plugins\, GUIs}
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 
-\section sec-Rigid_blocks_sequence_analyzer-code  Programmer's Workflow
+\section sec-FunChaT-code  Programmer's Workflow
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \sbl_begin_fig{method-pipeline.png, FunChaT: programmer's workflow, fig-workflow, 1200}
 \sbl_end_fig
 
-\section sec-Rigid_blocks_sequence_analyzer-depend  External dependencies
+\section sec-FunChaT-depend  External dependencies
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 This package has the following dependencies:
@@ -338,5 +338,5 @@ This package has the following dependencies:
 <li> <a HREF="http://phobius.sbc.su.se/"> Phobius </a> </li>
 </ul>
 
-\sbl_end_package_user_manual{Rigid_blocks_sequence_analyzer}
+\sbl_end_package_user_manual{FunChaT}
 */
