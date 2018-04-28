@@ -1,6 +1,6 @@
 /**
 \sbl_new_Integrated_package{FunChaT, R. Tetley and F. Cazals,
-A package to build biased HMMs by exploiting the results of Rigid blocks.}
+A package to build biased HMMs by exploiting the results of Structural motifs.}
 */
 
 /**
@@ -44,7 +44,7 @@ associated with a global alignment between the two structures.
 Given a (small) set of structures, our method consists of three main steps:
 
 \li (Step 1) The first step collects  structural motifs.
-See the package \sbl_ref_package{Rigid_blocks}.
+See the package \sbl_ref_package{Structural_motifs}.
 
 \li (Step 2) Second, the sequences of the proteins and the
 sub-sequences of the motifs are used to compute multiple sequence
@@ -113,7 +113,7 @@ To do so, for a given ratio \eql{r} and \eql{\forall i \in \calS}, we
 build \eql{PCS_{\leq r}^i}. We then instantiate the multiple sequence alignment
 with the previously built \eql{PCS} as well as the full sequence of each structure. 
 
-The multiple sequence alignment is performed using the Clustal Omega algorithm (\cite sievers2011multiple).
+The multiple sequence alignment is performed using the Clustal Omega algorithm (\cite sievers2011multiple), or alternatively, the Muscle algorithm (\cite edgar2004muscle).
 
 From the hybrid multiple sequence alignment, we build 
 <a HREF="https://en.wikipedia.org/wiki/Hidden_Markov_model"> hidden Markov models</a>.
@@ -163,7 +163,7 @@ The main input of sbl-FunChaT-step-one.py is a folder containing the pdb files
 for each of the scrutinized structures.
 
 Note that the executable makes use of the \sbl_ref_package{Batch_manager}
-package. Default options are instantiated for \sbl_ref_package{Rigid_blocks} in
+package. Default options are instantiated for \sbl_ref_package{Structural_motifs} in
 the FunChaT-default.spec file.
 The user should take the time to fine tune these options. 
 
@@ -184,7 +184,7 @@ the example run takes of the order of two hours on a laptop computer.
 \sbl_begin{options}
 \sbl_program_options_header{sbl-FunChaT-step-one.py}
 \sbl_program_option_string{-p, PDB files directory}
-\sbl_program_option_string{-s, Specification file for \sbl_ref_package{Rigid_blocks} options}
+\sbl_program_option_string{-s, Specification file for \sbl_ref_package{Structural_motifs} options}
 \sbl_program_option_string{-o, Output directory}
 \sbl_program_option_string{--parallel (Optional), Create specified number of parallel batches}
 \sbl_end{options}
@@ -212,13 +212,13 @@ Spec File </a></td> <td> An .spec file containing the specification of the run. 
 \subsection sec-FunChaT-using-output-step-one Step One Output: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-The output consists of a list of folders each containing the output files of the \sbl_ref_package{Rigid_blocks} package. 
+The output consists of a list of folders each containing the output files of the \sbl_ref_package{Structural_motifs} package. 
 
 \subsection sec-FunChaT-using-input-step-two-and-three Step Two and Three Input: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The main input of sbl-FunChaT-step-two-and-three.py is a folder containing the results of
-\sbl_ref_package{Rigid_blocks}. The results of each pairwise comparison are
+\sbl_ref_package{Structural_motifs}. The results of each pairwise comparison are
 bundled in a .xml file. The file for each of these comparisons should be
 contained in an independent folder with the standard name
 sbl-rigid-blocks-fStructure1-fStructure2 (as per the
@@ -239,7 +239,7 @@ A computation involving steps 2 and 3 is launched as follows:
 Or if a user would prefer to only perform step two:
 
 \verbatim
-> sbl-FunChaT-step-two-and-three.py -r results -f data/sequences.fasta -d D2 -t 0.7 -o results/hmm_results -a $UNIPROT_FASTA_DIR -u $UNIPROT_DIR -n $NCBI_DIR --no-step-3 
+> sbl-FunChaT-step-two-and-three.py -r results -f data/sequences.fasta -d D2 -t 0.7 -o results/hmm_results -a $UNIPROT_FASTA_DIR -u $UNIPROT_DIR -n $NCBI_DIR --no-step-3
 \endverbatim
 
 And later step three: 
@@ -251,23 +251,24 @@ And later step three:
 Note that the process can be bootstrapped: 
 
 \verbatim
-> sbl-FunChaT-step-two-and-three.py -r results -f data/sequences.fasta -d D2 -t 0.7 -o results/hmm_results -a $UNIPROT_FASTA_DIR -u $UNIPROT_DIR -n $NCBI_DIR --bootstrap 1  
+> sbl-FunChaT-step-two-and-three.py -r results -f data/sequences.fasta -d D2 -t 0.7 -o results/hmm_results -a $UNIPROT_FASTA_DIR -u $UNIPROT_DIR -n $NCBI_DIR --bootstrap 1 -m  
 \endverbatim
 
 \sbl_begin{options}
 \sbl_program_options_header{sbl-FunChaT-step-two.py}
-\sbl_program_option_string{-r, Rigid blocks results directory}
+\sbl_program_option_string{-r, Structural motifs results directory}
 \sbl_program_option_string{-f, Fasta file containing the full sequence of all partners}
-\sbl_program_option_string{-d, (Optionnal) The user can further decompose the sequence
-per domain}
+\sbl_program_option_string{-d, (Optional) The user can further decompose the sequence
+per domain (note that the previous step must have been run using domain specification files, see \sbl_ref_package{Structural_motifs})}
 \sbl_program_option_float{-t, The lRMSD threshold for the PCS}
 \sbl_program_option_string{-o, The directory in which the output should be dumped}
 \sbl_program_option_string{-a, The directory containing the fasta dump of the Uniprot DB}
 \sbl_program_option_string{-u, The directory containing the Sqlite Uniprot DB}
 \sbl_program_option_string{-n, The directory containing the Sqlite NCBI Taxonomy DB}
-\sbl_program_option_string{--no-step-3, (Optionnal) Do not perform step three of FunChaT}
+\sbl_program_option{--no-step-3, (Optionnal) Do not perform step three of FunChaT}
 \sbl_program_option_string{--hmm_res_file, (Optionnal) Parse a previously computed HMM and perform step three of FunChaT}
 \sbl_program_option_int{--bootstrap, Perform the specified number of bootstrap steps}
+\sbl_program_option{-m, Use the MUSCLE aligner instead of Clustal Omega}
 \sbl_end{options}
 
 \anchor table-funchat-two-input-files
@@ -336,6 +337,7 @@ UniprotKB with the HMM. </td></tr>
 
 This package has the following dependencies:
 <ul>
+<li> <a HREF="https://www.drive5.com/muscle/downloads.htm"> Muscle </a> </li>
 <li> <a HREF="http://www.clustal.org/omega/"> Clustal Omega </a> </li>
 <li> <a HREF="http://www.hmmer.org/"> HMMER </a> </li>
 <li> <a HREF="http://phobius.sbc.su.se/"> Phobius </a> </li>
