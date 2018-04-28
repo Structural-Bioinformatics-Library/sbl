@@ -195,16 +195,16 @@ As detailed in \cite cazals2018multiscale , motifs are filtered in two ways:
 motifs is obtained via a two-sample-test p-value calculation (Wilcoxon
 Mann-Whitney), comparing the motifs obtained against random motifs.
 
-
+\tored{
 \subsection sec-motifs-iterative-alignment Bonus steps: combined RMSD and seeding iterative alignment
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 As detailed in \cite cazals2018multiscale, motifs can be used to
-compute the edge-weighted \latex{\rmsdcomb}} (see
+compute the edge-weighted \latex{\rmsdcomb} (see
 \sbl_ref_package{Molecular_distances_flexible}).  Additionally,
 structural motifs can be used to seed an iterative aligner (see
 \sbl_ref_package{Iterative_alignment}).
-
+}
 
 \section sec-Structural_motifs-using Using structural motif finders
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -233,28 +233,25 @@ filtrations:
 \li \latex{\sblsmotifskpax}:  structural motifs for proteins,  using the \latex{\kpax} aligner
 \li \latex{\sblsmotifsconf}:  structural motifs for conformations
 
+\tored{
 \sbl_begin{remark}
 By default, all the executables search for structural motifs which are then used to compute the \latex{\rmsdcomb} and seed an iterative alignment.
 The results of these two bonus calculations are always outputted. 
 \sbl_end{remark}
+}
 
 \subsection sec-Structural_motifs-impl-input Input: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\tored{romain: explain that we illustrate on a single program?}
+We illustrate how to run the program on one executable. The other executables are used in the same manner. 
 
 The main inputs  of any of the aforementioned programs are as follows:
 
 \li  is a pair of proteins, in PDB file format.
 
-\tored{romain: (i) explain why we need domains; ref the package \sbl_ref_package{MolecularSystemLabelsTraits}
-to specify domain?}
-
-\li Possibly a specification of domains for these proteins.
+\li Possibly a specification of domains for these proteins. This enables searching for motifs in nested regions of the protein. The specification file is a simpler version of the one described in \sbl_ref_package{MolecularSystemLabelsTraits}: one line per domain containing in sequential order the domain name, the number of residue ranges and the residue sequence number ranges (examples below).  
 
 A basic calculation is launched as follows:
-
-
 
 \verbatim
 > sbl-structural-motifs-conformations.exe --pdb-file data/1URZ.pdb --chains A --pdb-file data/1SVB.pdb --chains A --allow-incomplete-chains -p 3 --motif-size 20 --lrmsd-threshold 0.5 -d results/conformations-sf -v -l --load-domains data/1URZ.dom --load-domains data/1SVB.dom
@@ -270,10 +267,6 @@ A basic calculation is launched as follows:
 \sbl_program_option{--lrmsd-threshold, The \latex{\lrmsd} threshold \latex{$\tau$}}
 \sbl_program_option{--load-domains, The domains spec file. Domains are defined as residue sequence number ranges. }
 \sbl_end{options}
-
-\tored{the following sentence does not have any justification: copy-paste error?}
-
-Note that a default radius of \eql{1.4 \AA} is added to all atoms to define the \sbl_ref{def-SAS-model} of the input molecule.
 
 \sbl_begin{remark}
 If no domains are specified using the --load-domains option, the executable searches for a file with the same prefix as the PDB file but with the .dom extension in the PDB file directory. 
@@ -358,24 +351,30 @@ The implementation is straight-forward: each step described in the previous sect
 
 \subsection sec-Structural_motifs-impl-main Main classes
 
-\tored{we need to mention the CD and SFD filtrations}
+The package \sbl_ref_package{Structural_motifs} uses two novel data structures, the filtration graphs.
+These were implemented in the classes:
+\li SBL::CSB::T_Filtration_graph_SFD<\sbl_tparam{Structure}, \sbl_tparam{AlphaComplex}>. Given an input structure, it builds a vertex weighted graph. This graph corresponds to the history of contacts between residues upon inserting them in a given order. The order is associated with a filtration function, in our case the \eql{\Calpha} ranks. The first template parameter is the representation of a proteic structure. It should contain residues which provide access to their \eql{\Calpha} ranks as well as to their usual information. The second parameter is an alpha complex. Practically, we use the class defined in \sbl_ref_package{Alpha_complex_of_molecular_model}.
 
-The package \sbl_ref_package{Structural_motifs} uses a novel data structure, the so-called residue contact history map.
-This was implemented in the class:
-\li SBL::CSB::T_Incremental_residue_contact_map<\sbl_tparam{Structure}, \sbl_tparam{AlphaComplex}>. Given an input structure, it builds a weighted graph which we call the residue contact history map. This graph corresponds to the history of contacts between residues upon inserting them in a given order. The order is associated with a filtration function, in our case the \eql{\Calpha} ranks. The first template parameter is the representation of a proteic structure. It should contain residues which provide access to their \eql{\Calpha} ranks as well as to their usual information. The second parameter is an alpha complex. Practically, we use the class defined in \sbl_ref_package{Alpha_complex_of_molecular_model}.
+\li SBL::CSB::T_Filtration_graph_CD<\sbl_tparam{Structure}>. Given an input structure, it builds an edge weighted graph. The vertices are the set of residues. The edge weights correspond to the order in which a residue pair appears in the ordering of \latex{$s_{ij}$} scores. The template parameter is the representation of a proteic structure. .
+
+These two classes allow to switch between the different types of filtration. 
 
 \subsection sec-Structural_motifs-impl-mod Modules
 
 The package \sbl_ref_package{Structural_motifs} is centered around to main new modules:
 
-\li SBL::Modules::T_Alignment_structures_module<\sbl_tparam{ModuleTraits}> inherits from SBL::Modules::T_Alignment_structures_module<\sbl_tparam{ModuleTraits}>.
-This module has two run modes. In the first mode, it computes a structural alignment between the two input structures and the \eql{\Calpha} ranks of their residues.
+\li SBL::Modules::T_Pairwise_structural_alignment_module<\sbl_tparam{ModuleTraits}> inherits from SBL::Modules::T_Alignment_structures_module<\sbl_tparam{ModuleTraits}>.
+This module has two run modes. In the first mode, it computes a structural alignment between the two input structures and the \latex{$s_{ij}$} ordering.
 This corresponds to the pre-processing step and step 1.
 In the second mode, it simply computes an alignment and a \eql{\lrmsd}. This is necessary for step 4.
 
-\li SBL::Modules::T_Incremental_residue_contact_map_module<\sbl_tparam{ModuleTraits}> is the module associated with the previously defined class. It is used for step 2 of the computation. 
+\li SBL::Modules::T_Filtration_graph_module<\sbl_tparam{ModuleTraits}> is the module associated with the previously defined classes. It is used for step 2 of the computation. 
 
-From the weighted graph built by SBL::Modules::T_Incremental_residue_contact_map_module<\sbl_tparam{ModuleTraits}> one can compute the persistence diagram of connected components. This is done by using SBL::Modules::T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module<\sbl_tparam{ModuleTraits}>. For more details see \sbl_ref_package{Morse_theory_based_analyzer}.
+\li From the weighted graph built by SBL::Modules::T_Filtration_graph_module<\sbl_tparam{ModuleTraits}> one can compute the persistence diagram of connected components. This is done by using SBL::Modules::T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module<\sbl_tparam{ModuleTraits}>. For more details see \sbl_ref_package{Morse_theory_based_analyzer}. It is used for step 3 of the computation.
+
+\li SBL::Modules::T_RMSD_comb_for_motifs_module<\sbl_tparam{ModuleTraits}> is used to compute the \latex{\rmsdcomb} from the list of structural motifs found in the previous steps.
+
+\li SBL::Modules::T_Iterative_alignment_module<\sbl_tparam{ModuleTraits}> is used to seed an iterative aligner with the previously computed structural motifs. 
 
 
 T_Structural_motifs_workflow:
