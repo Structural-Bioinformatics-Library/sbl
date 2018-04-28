@@ -1,0 +1,125 @@
+Running:  /user/rtetley/home/projects/proj-soft/sbl/Applications/Molecular_distances_flexible/src/Molecular_distances_flexible/build/sbl-lrmsd-flexible-conformations.exe --pdb-file data/pdb_files/SFV-1RER.pdb --domain-labels data/spec_files/SFV.spec --chains ABC -d results/onepnc -v -l
+
+Protein loader
+Statistics:
+Covalent Structure File Loader statistics: 
+Number of loaded proteins: 1
+Details for each protein :
+-- structure 1:
+-- -- Number of loaded atoms: 8979
+-- -- Number of particles: 17817
+-- -- Number of modeled particles: 8979
+-- -- Number of bonds: 18045
+-- -- Number of modeled bonds: 9207
+-- -- Number of built disulfide bonds: 8 / 8
+
+Sub domains loader
+Statistics:
+Attribution of labels 0 :
+-- number of loaded primitive labels:87
+-- number of loaded labels:90
+-- loaded labels with their parents:
+-- -- A_B0 child of A
+-- -- A_C0 child of A
+-- -- A_D0 child of A
+-- -- A_E0 child of A
+-- -- A_F0 child of A
+-- -- A_G0 child of A
+-- -- A_H0 child of A
+-- -- A_I0 child of A
+-- -- A_a child of A
+-- -- A_b child of A
+-- -- A_c child of A
+-- -- A_d child of A
+-- -- A_e child of A
+-- -- A_f child of A
+-- -- A_g child of A
+-- -- A_h child of A
+-- -- A_h’ child of A
+-- -- A_i child of A
+-- -- A_j child of A
+-- -- A_k child of A
+-- -- A_l child of A
+-- -- A_A child of A
+-- -- A_B child of A
+-- -- A_C child of A
+-- -- A_D child of A
+-- -- A_C’ child of A
+-- -- A_E child of A
+-- -- A_F child of A
+-- -- A_G child of A
+-- -- B_B0 child of B
+-- -- B_C0 child of B
+-- -- B_D0 child of B
+-- -- B_E0 child of B
+-- -- B_F0 child of B
+-- -- B_G0 child of B
+-- -- B_H0 child of B
+-- -- B_I0 child of B
+-- -- B_a child of B
+-- -- B_b child of B
+-- -- B_c child of B
+-- -- B_d child of B
+-- -- B_e child of B
+-- -- B_f child of B
+-- -- B_g child of B
+-- -- B_h child of B
+-- -- B_h’ child of B
+-- -- B_i child of B
+-- -- B_j child of B
+-- -- B_k child of B
+-- -- B_l child of B
+-- -- B_A child of B
+-- -- B_B child of B
+-- -- B_C child of B
+-- -- B_D child of B
+-- -- B_C’ child of B
+-- -- B_E child of B
+-- -- B_F child of B
+-- -- B_G child of B
+-- -- C_B0 child of C
+-- -- C_C0 child of C
+-- -- C_D0 child of C
+-- -- C_E0 child of C
+-- -- C_F0 child of C
+-- -- C_G0 child of C
+-- -- C_H0 child of C
+-- -- C_I0 child of C
+-- -- C_a child of C
+-- -- C_b child of C
+-- -- C_c child of C
+-- -- C_d child of C
+-- -- C_e child of C
+-- -- C_f child of C
+-- -- C_g child of C
+-- -- C_h child of C
+-- -- C_h’ child of C
+-- -- C_i child of C
+-- -- C_j child of C
+-- -- C_k child of C
+-- -- C_l child of C
+-- -- C_A child of C
+-- -- C_B child of C
+-- -- C_C child of C
+-- -- C_D child of C
+-- -- C_C’ child of C
+-- -- C_E child of C
+-- -- C_F child of C
+-- -- C_G child of C
+-- -- A child of A
+-- -- B child of B
+-- -- C child of C
+
+Subdomain comparator
+Statistics:
+
+Report...
+
+End Run
+
+General Statistics:
+
+Times elapsed for computations (in seconds):
+-- Subdomain comparator: 0.013200
+Total: 0.013200
+
