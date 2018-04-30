@@ -195,7 +195,6 @@ As detailed in \cite cazals2018multiscale , motifs are filtered in two ways:
 motifs is obtained via a two-sample-test p-value calculation (Wilcoxon
 Mann-Whitney), comparing the motifs obtained against random motifs.
 
-\tored{
 \subsection sec-motifs-iterative-alignment Bonus steps: combined RMSD and seeding iterative alignment
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
@@ -204,7 +203,7 @@ compute the edge-weighted \latex{\rmsdcomb} (see
 \sbl_ref_package{Molecular_distances_flexible}).  Additionally,
 structural motifs can be used to seed an iterative aligner (see
 \sbl_ref_package{Iterative_alignment}).
-}
+
 
 \section sec-Structural_motifs-using Using structural motif finders
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -233,12 +232,11 @@ filtrations:
 \li \latex{\sblsmotifskpax}:  structural motifs for proteins,  using the \latex{\kpax} aligner
 \li \latex{\sblsmotifsconf}:  structural motifs for conformations
 
-\tored{
 \sbl_begin{remark}
 By default, all the executables search for structural motifs which are then used to compute the \latex{\rmsdcomb} and seed an iterative alignment.
-The results of these two bonus calculations are always outputted. 
+The results of these two bonus calculations are always output.
 \sbl_end{remark}
-}
+
 
 \subsection sec-Structural_motifs-impl-input Input: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}

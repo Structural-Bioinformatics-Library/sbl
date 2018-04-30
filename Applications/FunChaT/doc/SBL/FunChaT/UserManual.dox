@@ -150,11 +150,10 @@ We use this new HMM to perform a new query.
 \section sec-FunChaT-using  Using FunChaT
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\tored{We provide two executables.}
+We provide two executables: 
 
-The first one corresponds to the first
-step (described above).  The second one packages both steps two and
-three.
+\li The first one corresponds to the first step (described above
+\li The second one packages both steps two and three.
 
 \subsection sec-FunChaT-using-input-step-one Step One Input: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
