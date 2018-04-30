@@ -37,9 +37,9 @@ compare structures based on structural motifs yielded by local
 structural alignment methods. To handle these situations, the
 following three executables are provided:
 
-\li  \sblrmsdflexconf to compare conformations of a molecule,
-\li  \sblrmsdflexprot to compare  homologous proteins,
-\li  \sblrmsdflexmot to  compare structural motifs.
+\li  \latex{\sblrmsdflexconf} to compare conformations of a molecule,
+\li  \latex{\sblrmsdflexprot} to compare  homologous proteins,
+\li  \latex{\sblrmsdflexmot} to  compare structural motifs -- see also the companion package \sbl_ref_package{Structural_motifs} 
 
 
 \section sec-Molecular_distances_flexible-using-confs Combined RMSD for conformations
@@ -76,7 +76,7 @@ Note that the celebrated  \lrmsd is the particular case of the previous with uni
 \f}
 
 <p><b> Functionalities.</b>
-The executable \sblrmsdflexconf computes  the \rmsdcomb (vertex weighted) as follows:
+The executable \latex{\sblrmsdflexconf} computes  the \latex{\rmsdcomb} (vertex weighted) as follows:
 
 \li Compares  N conformations of the same molecule, on a pairwise basis.
 That is, for each pair, the \lrmsd of specified structural units are computed,
@@ -97,11 +97,24 @@ and combined into a \rmsdcomb.
 \section sec-Molecular_distances_flexible-using-prot  Combined RMSD for proteins
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+\tored{Romain: can you comment on the 5 scenarios?}
+
+
+\li Comparing n chains of one protein.
+\li Comparing two polypeptide chains.
+
+\li Comparing N chains of two proteins.
+\li Comparing N polypeptide chains.
+
+\li Comparing M chains of N proteins.
+
+
+
 \subsection sec-Molecular_distances_flexible-prereqs-prot Pre-requisites
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 <p><b> Functionalities.</b>
-The executable \sblrmsdflexprot behaves as the previous one, computing
+The executable \latex{\sblrmsdflexprot} behaves as the previous one, computing
 a vertex weighted \rmsd, except that it targets homologous proteins
 rather than conformations. The only difference is that a pairwise
 comparison requires an alignment, as discussed below.
@@ -149,7 +162,7 @@ Depending on the amount of input files and several options, the program runs dif
 The following is applicable for comparing homologous proteins as well as different conformations
 of the same protein.
 
-\subsubsection sec-Molecular_distances_flexible-input-ONEPNC Comparing n chains of one protein.
+\subsubsection sec-Molecular_distances_flexible-input-ONEPNC Comparing n chains of one protein
 
 \li One PDB file containing the protein in question
 \li A spec file for the sub-domain definitions (as in \sbl_ref_package{MolecularSystemLabelsTraits}).
@@ -183,7 +196,7 @@ Defines the subdomains as residue sequence number ranges </td></tr>
 <b> Input files for the run described in section \ref sec-Molecular_distances_flexible-input-ONEPNC .</b>
 </center>
 
-\subsubsection sec-Molecular_distances_flexible-input-TWOPONEC Comparing two polypeptide chains.
+\subsubsection sec-Molecular_distances_flexible-input-TWOPONEC Comparing two polypeptide chains
 
 \li A PDB file for each chain.
 \li A spec file for the sub-domain definitions (as in \sbl_ref_package{MolecularSystemLabelsTraits}) for each chain.
@@ -206,19 +219,19 @@ if they are incomplete}
 
 The example input files are no different from the ones described in \ref sec-Molecular_distances_flexible-input-ONEPNC .  
 
-\subsubsection sec-Molecular_distances_flexible-input-TWOPNC Comparing N chains of two proteins.
+\subsubsection sec-Molecular_distances_flexible-input-TWOPNC Comparing n chains of two proteins
 
 \verbatim
 $SBL_DIR/Applications/Molecular_distances_flexible/src/Molecular_distances_flexible/build/sbl-lrmsd-flexible-proteins.exe --pdb-file data/pdb_files/SFV-1RER.pdb --domain-labels data/spec_files/SFV.spec --chains ABC --pdb-file data/pdb_files/TBEV.pdb --domain-labels data/spec_files/TBEV.spec --chains ABC -d results/twoponec -v -l --allow-incomplete-chains -p 3
 \endverbatim
 
-\subsubsection sec-Molecular_distances_flexible-input-NPONEC Comparing N polypeptide chains.
+\subsubsection sec-Molecular_distances_flexible-input-NPONEC Comparing n polypeptide chains
 
 \verbatim
 $SBL_DIR/Applications/Molecular_distances_flexible/src/Molecular_distances_flexible/build/sbl-lrmsd-flexible-proteins.exe --pdb-file data/pdb_files/SFV-1RER.pdb --domain-labels data/spec_files/SFV.spec --chains A --pdb-file data/pdb_files/TBEV.pdb --domain-labels data/spec_files/TBEV.spec --chains A --pdb-file data/pdb_files/EFF1.pdb --domain-labels data/spec_files/EFF1.spec --chains A -d results/nponec -v -l --allow-incomplete-chains -p 3
 \endverbatim
 
-\subsubsection sec-Molecular_distances_flexible-input-NPNC Comparing M chains of N proteins.
+\subsubsection sec-Molecular_distances_flexible-input-NPNC Comparing m chains of n proteins
 
 Consider now  a set of \eql{n} proteins, each involving \eql{m}
 chains defining the common quaternary structure. The k-th chain of protein \eql{P_i} is denoted 
@@ -255,7 +268,7 @@ The format is describe above </td></tr>
 \subsection sec-Molecular_distances_flexible-Output-prot Output
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\subsubsection sec-Molecular_distances_flexible-output-ONEPNC Comparing n chains of one protein.
+\subsubsection sec-Molecular_distances_flexible-output-ONEPNC Comparing n chains of one protein
 
 \anchor table-mdf-ONEPNC-output-files
 <center>
@@ -276,7 +289,7 @@ each chain  </td></tr>
 sec-Molecular_distances_flexible-input-ONEPNC.</b>
 </center>
 
-\subsubsection sec-Molecular_distances_flexible-output-TWOPONEC Comparing two polypeptide chains.
+\subsubsection sec-Molecular_distances_flexible-output-TWOPONEC Comparing two polypeptide chains
 
 \anchor table-mdf-TWOPONEC-output-files
 <center>
@@ -296,7 +309,7 @@ Label distances </a></td> <td> \lrmsd between each of the defined subdomain labe
 sec-Molecular_distances_flexible-input-TWOPONEC.</b>
 </center>
 
-\subsubsection sec-Molecular_distances_flexible-output-TWOPNC Comparing N chains of two proteins.
+\subsubsection sec-Molecular_distances_flexible-output-TWOPNC Comparing n chains of two proteins
 
 \anchor table-mdf-TWOPNC-output-files
 <center>
@@ -316,7 +329,7 @@ Distance matrix </a></td> <td> \rmsdcomb between each of N chains </td></tr>
 sec-Molecular_distances_flexible-input-TWOPNC.</b>
 </center>
 
-\subsubsection sec-Molecular_distances_flexible-input-NPONEC Comparing N polypeptide chains.
+\subsubsection sec-Molecular_distances_flexible-input-NPONEC Comparing n polypeptide chains
 
 We report a unique distance matrix containing the \latex{\rmsdcomb} for the \latex{$\dbinom{N}{2}$} comparisons. 
 
@@ -339,7 +352,7 @@ per protein) </td></tr>
 sec-Molecular_distances_flexible-input-NPONEC.</b>
 </center>
 
-\subsubsection sec-Molecular_distances_flexible-input-NPNC Comparing M chains of N proteins.
+\subsubsection sec-Molecular_distances_flexible-input-NPNC Comparing m chains of n proteins
 
 We report \eql{\binom{n}{2}(m+1)} numbers,
  corresponding to \eql{m+1} distance matrices, stored in \eql{m+1}
@@ -373,11 +386,18 @@ matrix for the N proteins and a given chain. </td></tr>
 sec-Molecular_distances_flexible-input-NPNC.</b>
 </center>
 
-\section sec-Molecular_distances_flexible-using-mot Using Combined RMSD for structural motifs
+\section sec-Molecular_distances_flexible-using-mot Combined RMSD for structural motifs
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection sec-Molecular_distances_flexible-prereqs-mot Pre-requisites
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<p><b> Structural motifs.</b> As explained in the companion package
+ \sbl_ref_package{Structural_motifs} , structural motifs are regions
+ showing a structural conservation higher than that of the structures
+ defining them. For two structures, a motif is defined by two sets of
+ a.a.  in one-to-one correspondence -- that is one set of a.a. on each
+ structure.
 
 <b> Motif graph for overlapping motifs.</b>
 When several motifs exist for two structures, an important question is
@@ -423,7 +443,7 @@ The weight of the \lrmsdew is defined as \eql{\rmsdW{ew}{\motifacc{i}}{\motifbcc
 \sbl_end{definition}
 
 
-This definition recalled, Once \eql{\sblrmsdflexmot} computed an edge
+This definition recalled, Once \latex{\sblrmsdflexmot} computed an edge
 weighted \rmsdcomb in the following setting. 
 
 
