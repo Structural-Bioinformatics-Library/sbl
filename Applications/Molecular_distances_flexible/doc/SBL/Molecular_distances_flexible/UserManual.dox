@@ -12,6 +12,7 @@
 \tableofcontents
 
 
+\tored{Tom: rename all exes as sbl-rmsd- instead of sbl-lrmsd}
 
 \section sec-Molecular_distances_flexible-goals  Goals
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
