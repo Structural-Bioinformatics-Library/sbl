@@ -23,8 +23,8 @@ bioinformatics. Yet, they stem from global comparisons, possibly
 obliterating locally conserved motifs.
 
 To foster our understanding of molecular flexibility, 
-this  package, based upon developments presented in 
-\cite cazals2018characterizing}, provides so-called <em>combined</em>  \rmsd,
+this  package, based upon developments presented in  \cite cazals2018characterizing, 
+provides so-called <em>combined</em>  \rmsd,
 which mixes independent \lrmsd measures, each computed with its own
 rigid motion.
 
