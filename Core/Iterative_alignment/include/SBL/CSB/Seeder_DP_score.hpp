@@ -53,9 +53,9 @@ namespace SBL
 
 
     /**
-       \sbl_add_package_main_class{Seeder_DP_score, T_Seeder_DP_score,
-
-       \details Given two structures, align them using Seeder_DP_score,
+       \sbl_add_package_main_class{Iterative_alignment, T_Seeder_DP_score,
+       Given two structures\, align them using Seeder_DP_score,
+       \details Given two structures\, align them using Seeder_DP_score.
        }
     */
 
@@ -204,31 +204,21 @@ namespace SBL
 
     //approximate rho, could get more precise version
     template <class StructureType, class ScoreComputer>
-    double
-    T_Seeder_DP_score<StructureType, ScoreComputer>::
-    s_rho = 0.1;
+    double T_Seeder_DP_score<StructureType, ScoreComputer>::s_rho = 0.1;
 
     template <class StructureType, class ScoreComputer>
-    double
-    T_Seeder_DP_score<StructureType, ScoreComputer>::
-    s_score_thr = 0.05;
+    double T_Seeder_DP_score<StructureType, ScoreComputer>::s_score_thr = 0.05;
 
     //k score matrix filename
     template <class StructureType, class ScoreComputer>
-    std::string
-    T_Seeder_DP_score<StructureType, ScoreComputer>::
-    s_score_filename = "";
+    std::string T_Seeder_DP_score<StructureType, ScoreComputer>::s_score_filename = "";
 
     //k score matrix filename
     template <class StructureType, class ScoreComputer>
-    std::string
-    T_Seeder_DP_score<StructureType, ScoreComputer>::
-    s_align_filename = "";
+    std::string T_Seeder_DP_score<StructureType, ScoreComputer>::s_align_filename = "";
 
     template <class StructureType, class ScoreComputer>
-    double
-    T_Seeder_DP_score<StructureType, ScoreComputer>::
-    s_id_bias = 1.0;
+    double T_Seeder_DP_score<StructureType, ScoreComputer>::s_id_bias = 1.0;
 
     //Implementation
     template <class StructureType, class ScoreComputer>

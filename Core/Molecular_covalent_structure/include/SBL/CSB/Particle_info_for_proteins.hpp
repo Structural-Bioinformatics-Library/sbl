@@ -68,7 +68,7 @@ namespace SBL
 
        \details Information on the particle to attach to the vertices of the covalent structure when using it with force fields.
 
-       \tparam ParticleTraits Traits class defining the particle type, as defined in \sbl_ref_package{ParticleTraits}
+       \tparam ParticleTraits Traits class defining the particle type\, as defined in \sbl_ref_package{ParticleTraits}
        }
     */
     template<class ParticleTraits>

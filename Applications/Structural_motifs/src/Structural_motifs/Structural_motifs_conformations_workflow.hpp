@@ -30,7 +30,7 @@
 /**
    \file Structural_motifs_conformations_workflow.hpp
 
-   \brief Generic workflow of \refPackage{Structural_motifs_conformations} for reading the command line options of the applications and running the calculations. 
+   \brief Generic workflow of \sbl_ref_package{Structural_motifs} for reading the command line options of the applications and running the calculations. 
  */
 
 #ifndef _SBL_MODULES_MODULE_BASED_WORKFLOW_HPP_
@@ -105,20 +105,20 @@ template <class Traits>
 class T_Structural_motifs_conformations_workflow;
 
 /**
-   \addPackageComponent{Structural_motifs, T_Structural_motifs_conformations_workflow,
-   Generic workflow of \refPackage{Structural_motifs} for reading the command line options of the applications and running the calculations.,
+   \sbl_add_package_main_class{Structural_motifs, T_Structural_motifs_conformations_workflow,
+   Generic workflow of \sbl_ref_package{Structural_motifs} for reading the command line options of the applications and running the calculations.,
 
   
    \details This workflow instantiates one loader and three types of modules:
   
-   \li T_Space_filling_model_surface_volume_workflow::File_loader : loads the input particles from a given file. The two structures should be
+   \li T_Structural_motifs_conformations_workflow_workflow::File_loader : loads the input particles from a given file. The two structures should be
    the same protein in two different conformations
    
    \li Pairwise_structural_alignment_module (PSAM): Finds all common residues between the two conformations. Then computes the 
    Distance Difference Matrix (DDM) and orders the residues with respect to a their distance differences. Also can compute molecular distances 
    in order to rank results.
 
-   \li Incremental_residue_contact_map_module: Upon inserting residues following the pre-computed order in an Alpha-complex, builds a structure 
+   \li Incremental_residue_contact_map_module: Upon inserting residues following the pre-computed order in an Alpha-complex\, builds a structure 
    (the so called Incremental residue contact map) which records the apparition and fusion of connected components. 
 
    \li Morse_theory_based_analyzer: Builds a persistence diagram and a disconnectivity forest from the previously computed 
@@ -126,7 +126,7 @@ class T_Structural_motifs_conformations_workflow;
 
    \li D_Family_matching_for_conformations_module : Computes the D family matching between two sets of connected components. 
    
-   \tparam Traits Traits class defining the types used in the applications of \refPackage{Structural_motifs} (see T_Structural_motifs_conformations_traits).   
+   \tparam Traits Traits class defining the types used in the applications of \sbl_ref_package{Structural_motifs} (see T_Structural_motifs_conformations_traits).   
    
    }
 */
@@ -146,10 +146,10 @@ public:
 
   
 
-  //! \copydoc T_Space_filling_model_surface_volume_traits::Annotations_loader  
+  //! Follows the concept \sbl_ref_package{ParticleAnnotator} 
   typedef typename Traits::Annotations_loader                                                                                  Annotations_loader;
 
-  //! \copydoc T_Space_filling_model_surface_volume_traits::File_loader  
+  //! Follows the concept \sbl_ref_package{MolecularGeometryLoader} and it can be either SBL::Models::T_PDB_file_loader when the input is a PDB file\, or SBL::Models::T_Spheres_3_file_loader when the input is a file listing spheres.
   typedef typename Traits::File_loader                                                                                         File_loader;
 
   //XRT: Useless or depreciated?

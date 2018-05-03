@@ -28,17 +28,16 @@ optimized, and (iii) the optimization algorithm used.
 As typical examples, one may cite:
 
 \li \latex{\apurva} is a structural aligner based on contact maps,
-favoring long and <em> flexible<em> alignments \cite
-andonov2011maximum -- see \sbl_ref_package{Apurva}.
+favoring long and <em>flexible</em> alignments \cite andonov2011maximum -- see \sbl_ref_package{Apurva}.
 
 \li  \latex{\kpax} is a structural aligner based on a geometric representation of
 the backbone, favoring a geometric measure known as the
-G-score \cite ritchie2012fast.
+G-score \cite ritchie2012fast .
 
 
 <p><b> Iterative alignments.</b>
-Iterative alignments \cite blankenbecler2003matching , \cite
-ritchie2012fast consists in iteratively finding the alignment for
+Iterative alignments \cite blankenbecler2003matching , \cite ritchie2012fast
+consists in iteratively finding the alignment for
 fixed positions of the conformations--via dynamic programming, and
 finding optimal superimposition given the alignment--the classical
 rigid superimposition problem.  The process is typically iterated
@@ -50,7 +49,6 @@ Performing a structural alignment  has two components:
 
 \li  Pairing amino-acids,
 \li  Performing a rigid superimposition given a pairing.
-\end{itemize}
 
 Each step is easy given the result of the other one:
 \li Paring amino-acids given fixed positions for the molecules
@@ -65,8 +63,8 @@ To do so, a classical strategy consists in interleaving the
 DP two operations just discussed.
 
 This is used in the fuzzy alignment from
- \cite blankenbecler2003matching, and also for \latex{\kpax}
- \cite ritchie2012fast.
+ \cite blankenbecler2003matching , and also for \latex{\kpax}
+ \cite ritchie2012fast .
 
 <p><b> Alignments and statistics.</b>
 The companion package \sbl_ref_package{Alignment_engines}  provides tools to compute

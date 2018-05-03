@@ -82,7 +82,7 @@ namespace SBL
        coordinates\, i.e the Alignment_unit defines methods x()\, y()
        and z().
 
-       \tparam StructureType Representation of a structure : it requires in particular to define the type Alignment_unit for the geometric representation of a unit to align (e.g a residue or a nucleotid with associated 3D coordinates)\, the type Alignment_unit_rep for indexing the units in the structure\, the method size() to return the length of the sequence\, and the operator [Alignment_unit_rep] for accessing to the corresponding unit of the structure. Additionally, each element should be / provide access to a Cannonized Calpha path (as defined in add ref). 
+       \tparam StructureType Representation of a structure : it requires in particular to define the type Alignment_unit for the geometric representation of a unit to align (e.g a residue or a nucleotid with associated 3D coordinates)\, the type Alignment_unit_rep for indexing the units in the structure\, the method size() to return the length of the sequence\, and the operator [Alignment_unit_rep] for accessing to the corresponding unit of the structure. Additionally\, each element should be / provide access to a Cannonized Calpha path (as defined in add ref). 
 
        \tparam FT Number type representation used for all statistics except the algorithm score.
 

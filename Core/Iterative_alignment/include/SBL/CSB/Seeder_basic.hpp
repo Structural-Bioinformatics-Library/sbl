@@ -51,9 +51,9 @@ namespace SBL
 
 
     /**
-       \sbl_add_package_main_class{Kpax_seeder, T_Kpax_seeder,
-
-       \details Given two structures, align them using Kpax_seeder,
+       \sbl_add_package_main_class{Iterative_alignment, T_Seeder_basic,
+       Given two structures\, align them using Kpax_seeder,
+       \details Given two structures\, align them using Kpax_seeder.
        }
     */
 

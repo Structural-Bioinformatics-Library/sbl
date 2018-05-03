@@ -85,8 +85,7 @@ namespace SBL
 
     private:
 
-      //! Should we use the spatial score (D. Ritchie suggests turning it off for structures
-      // larger than 180 residues)
+      //! Should we use the spatial score (D. Ritchie suggests turning it off for structures larger than 180 residues)
       bool m_spatial_on;
 
       //! Contains the sigma parameters with respect to the cannonized Calpha path index
@@ -110,10 +109,10 @@ namespace SBL
       //! Sliding window size
       static int s_n;
 
-      //to test wether a given canonized residue is a strand
+      //! to test wether a given canonized residue is a strand
       static Canonized_segment s_strand;
 
-      //to test wether a given canonized residue is a helix
+      //! to test wether a given canonized residue is a helix
       static Canonized_segment s_helix;
 
       //! @}
@@ -172,32 +171,23 @@ namespace SBL
     }; //end class T_Score_computer_K
 
     template <class CanonizedResidue>
-    int
-    T_Score_computer_K<CanonizedResidue>::
-    s_n = 3;
+    int T_Score_computer_K<CanonizedResidue>::s_n = 3;
 
     //local ponderation
     template <class CanonizedResidue>
-    double
-    T_Score_computer_K<CanonizedResidue>::
-    s_w_l = 0.5;
+    double T_Score_computer_K<CanonizedResidue>::s_w_l = 0.5;
 
     //spatial ponderation
     template <class CanonizedResidue>
-    double
-    T_Score_computer_K<CanonizedResidue>::
-    s_w_s = 0.5;
+    double T_Score_computer_K<CanonizedResidue>::s_w_s = 0.5;
 
     //blossum ponderation
     template <class CanonizedResidue>
-    double
-    T_Score_computer_K<CanonizedResidue>::
-    s_w_b = 0;
+    double T_Score_computer_K<CanonizedResidue>::s_w_b = 0;
 
     template <class CanonizedResidue>
     typename T_Score_computer_K<CanonizedResidue>::Parameter_map
-    T_Score_computer_K<CanonizedResidue>::
-    s_sigmas = {
+    T_Score_computer_K<CanonizedResidue>::s_sigmas = {
       {-3 , 5.414},
       {-2 , 3.557},
       {-1 , 1.023},
@@ -210,8 +200,7 @@ namespace SBL
     //default taus
     template <class CanonizedResidue>
     typename T_Score_computer_K<CanonizedResidue>::Parameter_map
-    T_Score_computer_K<CanonizedResidue>::
-    s_taus = {
+    T_Score_computer_K<CanonizedResidue>::s_taus = {
       {-3 , 5.595},
       {-2 , 3.953},
       {-1 , 2.174},
@@ -224,8 +213,7 @@ namespace SBL
     //default betas
     template <class CanonizedResidue>
     typename T_Score_computer_K<CanonizedResidue>::Parameter_map
-    T_Score_computer_K<CanonizedResidue>::
-    s_betas = {
+    T_Score_computer_K<CanonizedResidue>::s_betas = {
       {-3 , 1},
       {-2 , 1},
       {-1 , 1},
@@ -238,8 +226,7 @@ namespace SBL
 
     template <class CanonizedResidue>
     typename T_Score_computer_K<CanonizedResidue>::Canonized_segment
-    T_Score_computer_K<CanonizedResidue>::
-    s_strand = {
+    T_Score_computer_K<CanonizedResidue>::s_strand = {
       {-2, Point_3(4.12383, 0.230488, 5.38752)},
       {-1, Point_3(3.28553, -0.664512, 1.79051)},
       {1, Point_3(-0.922124, -1.10046, -3.51854)},
@@ -248,8 +235,7 @@ namespace SBL
 
     template <class CanonizedResidue>
     typename T_Score_computer_K<CanonizedResidue>::Canonized_segment
-    T_Score_computer_K<CanonizedResidue>::
-    s_helix = {
+    T_Score_computer_K<CanonizedResidue>::s_helix = {
       {-2, Point_3(4.66262, 2.68212, -0.480047)},
       {-1, Point_3(3.63558, -0.734227, 0.830437)},
       {1, Point_3(0.978633, 1.04936, -3.51908)},

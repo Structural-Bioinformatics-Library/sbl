@@ -116,7 +116,7 @@ class T_Structural_motifs_workflow;
    Distance Difference Matrix (DDM) and orders the residues with respect to a their distance differences. Also can compute molecular distances
    in order to rank results.
 
-   \li Incremental_residue_contact_map_module: Upon inserting residues following the pre-computed order in an Alpha-complex, builds a structure
+   \li Incremental_residue_contact_map_module: Upon inserting residues following the pre-computed order in an Alpha-complex\, builds a structure
    (the so called Incremental residue contact map) which records the apparition and fusion of connected components.
 
    \li Morse_theory_based_analyzer: Builds a persistence diagram and a disconnectivity forest from the previously computed
@@ -136,10 +136,10 @@ public:
 
   //--------------------- Traits requirements -----------------//
 
-  //! \copydoc T_Structural_motifs_traits::Annotations_loader
+  //! Follows the concept \sbl_ref_package{ParticleAnnotator}
   typedef typename Traits::Annotations_loader                                                                                  Annotations_loader;
 
-  //! \copydoc T_Structural_motifs_traits::File_loader
+  //! Follows the concept \sbl_ref_package{MolecularGeometryLoader} and it can be either SBL::Models::T_PDB_file_loader when the input is a PDB file\, or SBL::Models::T_Spheres_3_file_loader when the input is a file listing spheres.
   typedef typename Traits::File_loader                                                                                         File_loader;
 
   //! A builder for the structures used in the alignment

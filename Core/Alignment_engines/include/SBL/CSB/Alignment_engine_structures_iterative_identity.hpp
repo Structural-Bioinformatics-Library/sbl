@@ -62,7 +62,7 @@ namespace SBL
     class T_Alignment_engine_structures_iterative_identity;
 
     /**
-       \sbl_add_package_main_class{Alignment_engines,T_Alignment_engine_structures_kpax,
+       \sbl_add_package_main_class{Alignment_engines,T_Alignment_engine_structures_iterative_identity,
        Base engine for making queries in a identity alignment setting for a best local fit,
 
        \details 
@@ -83,7 +83,7 @@ namespace SBL
        coordinates\, i.e the Alignment_unit defines methods x()\, y()
        and z().
 
-       \tparam StructureType Representation of a structure : it requires in particular to define the type Alignment_unit for the geometric representation of a unit to align (e.g a residue or a nucleotid with associated 3D coordinates)\, the type Alignment_unit_rep for indexing the units in the structure\, the method size() to return the length of the sequence\, and the operator [Alignment_unit_rep] for accessing to the corresponding unit of the structure. Additionally, each element should be / provide access to a Cannonized Calpha path (as defined in add ref). 
+       \tparam StructureType Representation of a structure : it requires in particular to define the type Alignment_unit for the geometric representation of a unit to align (e.g a residue or a nucleotid with associated 3D coordinates)\, the type Alignment_unit_rep for indexing the units in the structure\, the method size() to return the length of the sequence\, and the operator [Alignment_unit_rep] for accessing to the corresponding unit of the structure. Additionally\, each element should be / provide access to a Cannonized Calpha path (as defined in add ref). 
 
        \tparam FT Number type representation used for all statistics except the algorithm score.
 
@@ -149,12 +149,12 @@ namespace SBL
           
       //! @}
     
-    };//end class T_Alignment_engine_structures_kpax
+    };//end class T_Alignment_engine_structures_iterative_identity
 
     //Implementation
 
     template <class StructureType, class FT, class MolecularDistance>
-    T_Alignment_engine_structures_iterative_apurva<StructureType, FT, MolecularDistance>::
+    T_Alignment_engine_structures_iterative_identity<StructureType, FT, MolecularDistance>::
     T_Alignment_engine_structures_iterative_identity(const StructureType& struct_1, const StructureType& struct_2, const Aligner_algorithm& aligner)
       : Base(struct_1, struct_2, aligner)
     {

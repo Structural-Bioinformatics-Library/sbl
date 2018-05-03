@@ -61,7 +61,7 @@
 #include <SBL/CSB/Protein_representation.hpp>
 #endif
 
-/** \file Polypeptide_chain_representation_loader.hpp
+/** \file Polypeptide_chain_representation.hpp
    \brief A convenient wrapper for accessing all important protein information such as: the covalent structure,
    the conformation, the hierarchical info (residues, secondary structure elements, etc...).
    \author Frederic Cazals and Romain Tetley
@@ -86,8 +86,8 @@ namespace SBL
     class T_Polypeptide_chain_representation;
 
     /**
-       \sbl_add_package_main_class{Polypeptide_chain_representation, T_Polypeptide_chain_representation,
-
+       \sbl_add_package_main_class{Protein_representation, T_Polypeptide_chain_representation,
+       Reprenstation of a single polypeptidic chain within a protein representation,
        \tparam ParticleTraits Traits class providing the particle type
 
        \tparam MolecularCovalentStructure Graph representation of a covalent structure.
@@ -288,22 +288,16 @@ namespace SBL
 
     private:
 
-      //! \fn Atom* operator[](Particle_rep& p)
-      //! \brief Operator for allowing access to a particle given it's index
-      //! in the covalent structure.
-      //! \param p Reference to the representation of the particle (or index)
-      //! in the covalent structure.
-      //! \return Return a pointer to the particle in question. This in terms allows
-      //! access to all the particle information through it's dedicated accessors.
+      /** \fn Atom* operator[](const Particle_rep& p)
+	  \brief Operator for allowing access to a particle given it's index in the covalent structure.
+	  \param p Reference to the representation of the particle (or index) in the covalent structure.
+	  \return Return a pointer to the particle in question. This in terms allows access to all the particle information through it's dedicated accessors.*/
       inline Atom* operator[](const Particle_rep& p); 
 
-      //! \fn const Atom* operator[](Particle_rep& p) const
-      //! \brief Operator for allowing access to a particle given it's index
-      //! in the covalent structure.
-      //! \param p Reference to the representation of the particle (or index)
-      //! in the covalent structure.
-      //! \return Return a pointer to the particle in question. This in terms allows
-      //! access to all the particle information through it's dedicated accessors.
+      /** \fn const Atom* operator[](const Particle_rep& p) const
+	  \brief Operator for allowing access to a particle given it's index in the covalent structure.
+	  \param p Reference to the representation of the particle (or index) in the covalent structure.
+	  \return Return a pointer to the particle in question. This in terms allows access to all the particle information through it's dedicated accessors.*/
       inline const Atom* operator[](const Particle_rep& p) const; 
 
       //! \fn Bond_pair get_particles(const Bond_rep& b) const
@@ -313,14 +307,14 @@ namespace SBL
       //! \return Return a pair of particle representations (which are ment to be handled internally)
       inline Bond_pair get_particles(const Bond_rep& b) const;
 
-      //! \fn Atom& get_atom(const string& atom_name, Residue& res)
+      //! \fn Atom& get_atom(const std::string& atom_name, Residue& res)
       //! \brief Function to get the specified atom from the specified residue
       //! \param atom_name The name of the atom one wishes to get
       //! \param res The residue from which one wishes to get the atom
       //! \return Return a const reference toward the specified atom
       inline Atom& get_atom(const std::string& atom_name, Residue& res);
 
-      //! \fn const Atom& get_atom(const string& atom_name, const Residue& res) const
+      //! \fn const Atom& get_atom(const std::string& atom_name, const Residue& res) const
       //! \brief Function to get the specified atom from the specified residue
       //! \param atom_name The name of the atom one wishes to get
       //! \param res The residue from which one wishes to get the atom
@@ -352,7 +346,7 @@ namespace SBL
       //! \return Return it's y coordinate as float type
       inline FT get_y(const Atom& a)const;
 
-      //! \fn FT get_z(Atom& a) const
+      //! \fn FT get_z(const Atom& a) const
       //! \brief Operator for allowing access to the z coordinate of a particle
       //! in the current conformation
       //! \param a Reference to the particle in question 
@@ -373,14 +367,14 @@ namespace SBL
       //! \return Return it's y coordinate as float type
       inline FT& get_y(const Atom& a);
 
-      //! \fn FT& get_z(Atom& a)
+      //! \fn FT& get_z(const Atom& a)
       //! \brief Operator for allowing access to the z coordinate of a particle
       //! in the current conformation
       //! \param a Reference to the particle in question 
       //! \return Return it's z coordinate as float type
       inline FT& get_z(const Atom& a);
 
-      //! \fn Point_3 get_coordinates(Atom& a) const
+      //! \fn Point_3 get_coordinates(const Atom& a) const
       //! \brief Operator for allowing access to the coordinates of a particle
       //! in the current conformation
       //! \param a Reference to the particle in question 
@@ -475,7 +469,7 @@ namespace SBL
 
       //! \fn void set_conformation(Conformation_type& C)
       //! \brief Modify the conformation
-      //! \param p Reference to the new conformation 
+      //! \param C Reference to the new conformation 
       inline void set_conformation(Conformation_type& C);
 
       //! @}
@@ -499,13 +493,13 @@ namespace SBL
 
     private:
 
-      //! \fn Particles_iterator particles_begin()
+      //! \fn Particles_iterator particles_begin()const
       //! \brief For simplifying access to the covalent structure
       //! iterators.
       //! \return Return the begin iterator for particles from the covalent structure.
       inline Particles_iterator particles_begin()const;
 
-      //! \fn Particles_iterator particles_end()
+      //! \fn Particles_iterator particles_end()const
       //! \brief For simplifying access to the covalent structure
       //! iterators.
       //! \return Return the end iterator for particles from the covalent structure.
@@ -549,7 +543,7 @@ namespace SBL
       //! \return Return the begin iterator for the incident atoms of a
       inline Incident_atoms_iterator incident_atoms_begin(const Atom& a);
 
-      //! \fn Incident_atoms_iterator incident_atoms_end(const Atom& p)
+      //! \fn Incident_atoms_iterator incident_atoms_end(const Atom& a)
       //! \brief Function to initialize incident atoms iterator.
       //! \param a Reference to the atom in question.
       //! \return Return the end iterator for the incident atoms of a
@@ -561,7 +555,7 @@ namespace SBL
       //! \return Return the begin iterator for the incident atoms of a
       inline Incident_atoms_const_iterator incident_atoms_begin(const Atom& a) const;
 
-      //! \fn Incident_atoms_const_iterator incident_atoms_end(const Atom& p) const 
+      //! \fn Incident_atoms_const_iterator incident_atoms_end(const Atom& a) const 
       //! \brief Function to initialize incident atoms iterator.
       //! \param a Reference to the atom in question.
       //! \return Return the end iterator for the incident atoms of a
@@ -597,7 +591,7 @@ namespace SBL
       //! \return Return the end iterator for atoms.
       inline Atoms_iterator atoms_end(); 
 
-      //! \fn Atoms_const_iterator atoms_begin() const
+      //! \fn Atoms_const_iterator atoms_begin()const
       //! \brief For iterating on atoms.
       //! \return Return the begin iterator for atoms.
       inline Atoms_const_iterator atoms_begin()const; 
@@ -617,12 +611,12 @@ namespace SBL
       //! \return Return the end iterator for atoms.
       inline Residue_atoms_iterator atoms_end(Residue& res); 
 
-      //! \fn Residue_atoms_const_iterator atoms_begin(Residue& res) const
+      //! \fn Residue_atoms_const_iterator atoms_begin(const Residue& res) const
       //! \brief For iterating on atoms of a residue.
       //! \return Return the begin iterator for atoms.
       inline Residue_atoms_const_iterator atoms_begin(const Residue& res) const; 
 
-      //! \fn Residue_atoms_const_iterator atoms_end(Residue& res)
+      //! \fn Residue_atoms_const_iterator atoms_end(const Residue& res) const
       //! \brief For iterating on atoms of a residue.
       //! \return Return the end iterator for atoms.
       inline Residue_atoms_const_iterator atoms_end(const Residue& res) const; 

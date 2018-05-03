@@ -233,6 +233,7 @@ namespace SBL
     {
     };
 
+    //! \endcond
 
     template <class Structure, class AlignmentEngine>
     void

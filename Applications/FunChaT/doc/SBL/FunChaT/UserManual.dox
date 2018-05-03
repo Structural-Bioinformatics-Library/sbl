@@ -204,7 +204,7 @@ HREF="../demos/data/FunChaT-default.spec">
 Spec File </a></td> <td> An .spec file containing the specification of the run. </td></tr>
 
 </table>
-<b> Input files for the run described in section \ref sec-FunChaT-using-input.</b>
+<b> Input files for the run described in section \ref sec-FunChaT-using-input-step-one .</b>
 </center>
 
 
@@ -318,7 +318,7 @@ UniprotKB with the HMM. </td></tr>
 <tr><td><a HREF="../demos/results/hmm_results/SFV-1RER_DFV-1OK8_TBEV-1URZ.hmm"> HMM </a></td> <td> A file containing the built HMM. </td></tr>
 
 </table>
-<b> Output files for the run described in section \ref sec-FunChaT-using-input.</b>
+<b> Output files for the run described in section \ref sec-FunChaT-using-input-step-one .</b>
 </center>
 
 \sbl_comment{\section sec-FunChaT-plugins  Visualization\, Plugins\, GUIs}

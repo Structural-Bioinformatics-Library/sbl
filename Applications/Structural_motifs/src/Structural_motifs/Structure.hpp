@@ -28,7 +28,7 @@
 #define _STRUCTURE_HPP_
 
 /**
-   \file src/Rigid_blocks/Structure.hpp
+   \file src/Structural_motifs/Structure.hpp
 
    \brief  Contains the definitions for residues and their containers in the context of the Rigid blocks algorithm.
 

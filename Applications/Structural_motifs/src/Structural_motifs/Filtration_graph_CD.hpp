@@ -163,6 +163,7 @@ namespace SBL
     };//end class T_Filtration_graph_CD_module
 
     //Implementation
+
     //! \cond INTERNAL_PUBLIC_METHODS
 
     template <class Structure>
@@ -186,6 +187,8 @@ namespace SBL
       delete this->m_filtration_graph;
     };
 
+    //! \endcond
+    
     template <class Structure>
     void
     T_Filtration_graph_CD<Structure>::

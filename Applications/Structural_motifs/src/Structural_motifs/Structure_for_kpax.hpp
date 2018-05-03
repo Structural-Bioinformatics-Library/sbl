@@ -28,7 +28,7 @@
 #define _STRUCTURE_FOR_KPAX_HPP_
 
 /**
-   \file Structure_for_kpax.hpp
+   \file src/Structural_motifs/Structure_for_kpax.hpp
 
    \brief  Contains the definitions for residues and their containers in the context of the Kpax algorithm.
 

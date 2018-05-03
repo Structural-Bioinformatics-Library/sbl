@@ -25,14 +25,14 @@ obliterating locally conserved motifs.
 
 To foster our understanding of molecular flexibility, 
 this  package, based upon developments presented in  \cite cazals2018characterizing, 
-provides so-called <em>combined</em>  \rmsd,
-which mixes independent \lrmsd measures, each computed with its own
+provides so-called <em>combined</em>  \eql{\rmsd},
+which mixes independent \eql{\lrmsd} measures, each computed with its own
 rigid motion.
 
 The structural units are defined using the machinery from the package
 \sbl_ref_package{MolecularSystemLabelsTraits} 
 
-The combined \rmsd can be used to compare (quaternary) structures
+The combined \eql{\rmsd} can be used to compare (quaternary) structures
 based on motifs defined from the sequence (domains, SSE), or to
 compare structures based on structural motifs yielded by local
 structural alignment methods. To handle these situations, the
@@ -49,29 +49,29 @@ following three executables are provided:
 \subsection sec-Molecular_distances_flexible-prereqs-conf Pre-requisites
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-<p><b> Vertex weighted \lrmsd.</b>
+<p><b> Vertex weighted \eql{\lrmsd}.</b>
 Consider two point sets \eql{A=\{ a_i \}} and \eql{B=\{ b_i \}} of size \eql{N}.
 Also consider a set of positive weights \eql{\{ w_i\}_{i=1,\dots, N}},
 meant to stress the importance of certain particles. The weighted
-\rmsd reads as
+\eql{\rmsd} reads as
 \f{equation}{
 \rmsdw{A}{B} = \sqrt{\frac{1}{\sum_i w_i} \sum_{i=1,\dots, N} w_i \vvnorm{a_i-b_i}^2}  
 \f}
 
 Let \eql{g} a rigid motion from the the special Euclidean group \eql{SE(3)}.
 To perform a comparison of \eql{A} and \eql{B} oblivious to rigid motions, we
-use the so-called <em>least RMSD </em> \cite kabsch1976solution:
-\label def:lrmsdvw
+use the so-called <em>least RMSD </em> \cite kabsch1976solution :
+\anchor def-lrmsdvw
 \sbl_begin{definition}
-The   <em>  vertex weighted</em> \lrmsd is defined by
+The   <em>  vertex weighted</em> \eql{\lrmsd} is defined by
 \f{equation}{
 \lrmsdvw{A}{B} = \min_{g\in SE(3)} \rmsdw{A}{g(B)}.
 \f}
-The rigid motion yielding the minimum is denoted  \lrmsdoptrm{}(A,B) or \lrmsdoptrm{} for short.
-The weight of the \lrmsdvw is defined as \eql{\rmsdW{vw}{A}{B} = \sum_i w_i}.
+The rigid motion yielding the minimum is denoted  \eql{\lrmsdoptrm{}(A,B)} or \eql{\lrmsdoptrm{}} for short.
+The weight of the \eql{\lrmsdvw} is defined as \eql{\rmsdW{vw}{A}{B} = \sum_i w_i}.
 \sbl_end{definition}
 
-Note that the celebrated  \lrmsd is the particular case of the previous with unit weights:
+Note that the celebrated  \eql{\lrmsd} is the particular case of the previous with unit weights:
 \f{equation}{
 \lrmsd{A}{B} = \lrmsdvw{A}{B} \text{ with } w_i \equiv 1.
 \f}
@@ -80,8 +80,8 @@ Note that the celebrated  \lrmsd is the particular case of the previous with uni
 The executable \latex{\sblrmsdflexconf} computes  the \latex{\rmsdcomb} (vertex weighted) as follows:
 
 \li Compares  N conformations of the same molecule, on a pairwise basis.
-That is, for each pair, the \lrmsd of specified structural units are computed,
-and combined into a \rmsdcomb.
+That is, for each pair, the \eql{\lrmsd} of specified structural units are computed,
+and combined into a \eql{\rmsdcomb}.
 
 \li The structural units are specified using  the mechanisms from  \sbl_ref_package{MolecularSystemLabelsTraits} 
 
@@ -116,7 +116,7 @@ and combined into a \rmsdcomb.
 
 <p><b> Functionalities.</b>
 The executable \latex{\sblrmsdflexprot} behaves as the previous one, computing
-a vertex weighted \rmsd, except that it targets homologous proteins
+a vertex weighted \eql{\rmsd}, except that it targets homologous proteins
 rather than conformations. The only difference is that a pairwise
 comparison requires an alignment, as discussed below.
 
@@ -282,7 +282,7 @@ The format is describe above </td></tr>
 <tr><td>\sbl_embedded_txt{../examples/results/onepnc/sbl-lrmsd-flexible-conformations__weighted_lrmsd.txt,
 150}</td> <td> <a
 HREF="../examples/results/onepnc/sbl-lrmsd-flexible-conformations__weighted_lrmsd.txt">
-Distance matrix </a></td> <td> Distance matrix containing \rmsdcomb between
+Distance matrix </a></td> <td> Distance matrix containing \eql{\rmsdcomb} between
 each chain  </td></tr>
 
 </table>
@@ -303,7 +303,7 @@ sec-Molecular_distances_flexible-input-ONEPNC.</b>
 <tr><td>\sbl_embedded_txt{../examples/results/onepnc/sbl-lrmsd-flexible-proteins__labels_lrmsd.txt,
 150}</td> <td> <a
 HREF="../examples/results/onepnc/sbl-lrmsd-flexible-proteins__labels_lrmsd.txt">
-Label distances </a></td> <td> \lrmsd between each of the defined subdomain labels  </td></tr>
+Label distances </a></td> <td> \eql{\lrmsd} between each of the defined subdomain labels  </td></tr>
 
 </table>
 <b> Output files for the runs described in section \ref
@@ -323,7 +323,7 @@ sec-Molecular_distances_flexible-input-TWOPONEC.</b>
 <tr><td>\sbl_embedded_txt{../examples/results/twopnc/sbl-lrmsd-flexible-proteins__weighted_lrmsd.txt,
 150}</td> <td> <a
 HREF="../examples/results/twopnc/sbl-lrmsd-flexible-proteins__weighted_lrmsd.txt">
-Distance matrix </a></td> <td> \rmsdcomb between each of N chains </td></tr>
+Distance matrix </a></td> <td> \eql{\rmsdcomb} between each of N chains </td></tr>
 
 </table>
 <b> Output files for the runs described in section \ref
@@ -345,7 +345,7 @@ We report a unique distance matrix containing the \latex{\rmsdcomb} for the \lat
 <tr><td>\sbl_embedded_txt{../examples/results/twopnc/sbl-lrmsd-flexible-proteins__weighted_lrmsd.txt,
 150}</td> <td> <a
 HREF="../examples/results/nponec/sbl-lrmsd-flexible-proteins__weighted_lrmsd.txt">
-Distance matrix </a></td> <td> \rmsdcomb between each of N proteins (one chain
+Distance matrix </a></td> <td> \eql{\rmsdcomb} between each of N proteins (one chain
 per protein) </td></tr>
 
 </table>
@@ -404,7 +404,7 @@ sec-Molecular_distances_flexible-input-NPNC.</b>
 When several motifs exist for two structures, an important question is
 to handle them coherently.  Since motifs may overlap, we define:
 
-\label def-motif-graph
+\anchor def-motif-graph
 \sbl_begin{definition}(Motif graph)
 The <em> motif graph</em> of a list of motifs 
 \eql{\{ (\motifa{i}, \motifb{i}) \}_{i=1,\dots,p}} is
@@ -433,19 +433,19 @@ atom \eql{b_j} from \eql{\motifbcc{i}} matched with atom \eql{a_j} from
 \eql{\motifacc{i}}, upon applying a rigid motion \eql{g}.  We define:
 
 \sbl_begin{definition} 
-The  <em> edge weighted </em> \lrmsdew of the i-th c.c.  of the motif graph is defined by
+The  <em> edge weighted </em> \eql{\lrmsdew} of the i-th c.c.  of the motif graph is defined by
+\anchor eq-lrmsded
 \f{align}
-\label{eq:lrmsded}
 \lrmsdew{\motifacc{i}}{\motifbcc{i}}
 &= \min_{g\in SE(3)}  \sqrt{\frac{1}{e_i} \sum_{j=1}^{e_i}  \vvnorm{a_j - g(b_j)}^2 }
 \f}
 The rigid motion yielding the minimum is denoted \eql{\lrmsdoptrm{i}}.
-The weight of the \lrmsdew is defined as \eql{\rmsdW{ew}{\motifacc{i}}{\motifbcc{i}} = e_i}.
+The weight of the \eql{\lrmsdew} is defined as \eql{\rmsdW{ew}{\motifacc{i}}{\motifbcc{i}} = e_i}.
 \sbl_end{definition}
 
 
 This definition recalled, Once \latex{\sblrmsdflexmot} computed an edge
-weighted \rmsdcomb in the following setting. 
+weighted \eql{\rmsdcomb} in the following setting. 
 
 
 

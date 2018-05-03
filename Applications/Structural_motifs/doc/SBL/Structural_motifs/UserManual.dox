@@ -40,7 +40,7 @@ with a global alignment between the two structures:
 
 <p><b> Applications involving structural motifs.</b> 
 Motifs may be used to compute combined
-\rmsd as done in \sbl_ref_package{Molecular_distances_flexible} ,
+\eql{\rmsd} as done in \sbl_ref_package{Molecular_distances_flexible} ,
 and/or investigate the homology between proteins using profile hidden
 Markov models as done in \sbl_ref_package{FunChaT} .
 
@@ -86,7 +86,7 @@ entries, also called scores, are given by:
 \sbl_end{equation}
 
 Note that these distances quality the conservation of distances
-between \Calpha between the two structures. 
+between \eql{\Calpha} between the two structures. 
 
 
 
@@ -113,8 +113,8 @@ are encoded in the so-called
 (see \sbl_ref_package{Alpha_complex_of_molecular_model} ,
 as well as \sbl_ref_package{Space_filling_model_surface_volume} ).
 
-Upon sorting the scores \eql{\scoreij} by ascending value, define the <em> \Calpha</em> 
-rank of a given a.a. as the smallest index of a score involving that \Calpha (see details 
+Upon sorting the scores \eql{\scoreij} by ascending value, define the <em> \eql{\Calpha}</em> 
+rank of a given a.a. as the smallest index of a score involving that \eql{\Calpha} (see details 
 in \cite cazals2018multiscale ).
 
 For each molecule, to each index--say \eql{i}, corresponds a SFD
@@ -247,7 +247,7 @@ The main inputs  of any of the aforementioned programs are as follows:
 
 \li  is a pair of proteins, in PDB file format.
 
-\li Possibly a specification of domains for these proteins. This enables searching for motifs in nested regions of the protein. The specification file is a simpler version of the one described in \sbl_ref_package{MolecularSystemLabelsTraits}: one line per domain containing in sequential order the domain name, the number of residue ranges and the residue sequence number ranges (examples below).  
+\li Possibly a specification of domains for these proteins. This enables searching for motifs in nested regions of the protein. The specification file is a simpler version of the one described in \sbl_ref_package{MolecularSystemLabelsTraits} : one line per domain containing in sequential order the domain name, the number of residue ranges and the residue sequence number ranges (examples below).  
 
 A basic calculation is launched as follows:
 
