@@ -156,14 +156,12 @@ axial symmetry. There are \eql{k} possible matchings.</li>
 </ul>
 }
 
-\subsection sec-Molecular_distances_flexible-input-prot Input: Specifications and File Types
+
+\subsection sec-Molecular_distances_flexible-ONEPNC Comparing n chains of one protein
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-Depending on the amount of input files and several options, the program runs differently.
-The following is applicable for comparing homologous proteins as well as different conformations
-of the same protein.
+\subsubsection sec-Molecular_distances_flexible-input-one Input
 
-\subsubsection sec-Molecular_distances_flexible-input-ONEPNC Comparing n chains of one protein
 
 \li One PDB file containing the protein in question
 \li A spec file for the sub-domain definitions (as in \sbl_ref_package{MolecularSystemLabelsTraits}).
@@ -197,7 +195,32 @@ Defines the subdomains as residue sequence number ranges </td></tr>
 <b> Input files for the run described in section \ref sec-Molecular_distances_flexible-input-ONEPNC .</b>
 </center>
 
-\subsubsection sec-Molecular_distances_flexible-input-TWOPONEC Comparing two polypeptide chains
+\subsubsection sec-Molecular_distances_flexible-output-one Output
+
+
+\anchor table-mdf-ONEPNC-output-files
+<center>
+<table  border="1" class="image">
+
+<tr><td>Preview</td><td>File Name </td> <td> Description </td></tr>
+
+<tr><td>\sbl_embedded_txt{../examples/results/onepnc/sbl-lrmsd-flexible-conformations__log.txt, 150}</td> <td> <a HREF="../examples/results/onepnc/sbl-lrmsd-flexible-conformations__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b \eql{\sblrmsdflexconf} </td></tr>
+
+<tr><td>\sbl_embedded_txt{../examples/results/onepnc/sbl-lrmsd-flexible-conformations__weighted_lrmsd.txt,
+150}</td> <td> <a
+HREF="../examples/results/onepnc/sbl-lrmsd-flexible-conformations__weighted_lrmsd.txt">
+Distance matrix </a></td> <td> Distance matrix containing \eql{\rmsdcomb} between
+each chain  </td></tr>
+
+</table>
+<b> Output files for the runs described in section \ref
+sec-Molecular_distances_flexible-input-ONEPNC.</b>
+</center>
+
+\subsection sec-Molecular_distances_flexible-TWOPONEC Comparing two polypeptide chains
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\subsubsection sec-Molecular_distances_flexible-input-two Input
 
 \li A PDB file for each chain.
 \li A spec file for the sub-domain definitions (as in \sbl_ref_package{MolecularSystemLabelsTraits}) for each chain.
@@ -220,19 +243,95 @@ if they are incomplete}
 
 The example input files are no different from the ones described in \ref sec-Molecular_distances_flexible-input-ONEPNC .  
 
-\subsubsection sec-Molecular_distances_flexible-input-TWOPNC Comparing n chains of two proteins
+\subsubsection sec-Molecular_distances_flexible-output-two Output
+
+
+\anchor table-mdf-TWOPONEC-output-files
+<center>
+<table  border="1" class="image">
+
+<tr><td>Preview</td><td>File Name </td> <td> Description </td></tr>
+
+<tr><td>\sbl_embedded_txt{../examples/results/onepnc/sbl-lrmsd-flexible-proteins__log.txt, 150}</td> <td> <a HREF="../examples/results/twoponec/sbl-lrmsd-flexible-proteins__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b \eql{\sblrmsdflexprot} </td></tr>
+
+<tr><td>\sbl_embedded_txt{../examples/results/onepnc/sbl-lrmsd-flexible-proteins__labels_lrmsd.txt,
+150}</td> <td> <a
+HREF="../examples/results/onepnc/sbl-lrmsd-flexible-proteins__labels_lrmsd.txt">
+Label distances </a></td> <td> \eql{\lrmsd} between each of the defined subdomain labels  </td></tr>
+
+</table>
+<b> Output files for the runs described in section \ref
+sec-Molecular_distances_flexible-input-TWOPONEC.</b>
+</center>
+
+
+\subsection sec-Molecular_distances_flexible-TWOPNC Comparing n chains of two proteins
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\subsubsection sec-Molecular_distances_flexible-input-three Input
 
 \verbatim
 $SBL_DIR/Applications/Molecular_distances_flexible/src/Molecular_distances_flexible/build/sbl-lrmsd-flexible-proteins.exe --pdb-file data/pdb_files/SFV-1RER.pdb --domain-labels data/spec_files/SFV.spec --chains ABC --pdb-file data/pdb_files/TBEV.pdb --domain-labels data/spec_files/TBEV.spec --chains ABC -d results/twoponec -v -l --allow-incomplete-chains -p 3
 \endverbatim
 
-\subsubsection sec-Molecular_distances_flexible-input-NPONEC Comparing n polypeptide chains
+\subsubsection sec-Molecular_distances_flexible-output-three Output
+
+\anchor table-mdf-TWOPNC-output-files
+<center>
+<table  border="1" class="image">
+
+<tr><td>Preview</td><td>File Name </td> <td> Description </td></tr>
+
+<tr><td>\sbl_embedded_txt{../examples/results/twopnc/sbl-lrmsd-flexible-proteins__log.txt, 150}</td> <td> <a HREF="../examples/results/twopnc/sbl-lrmsd-flexible-proteins__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b \eql{\sblrmsdflexprot} </td></tr>
+
+<tr><td>\sbl_embedded_txt{../examples/results/twopnc/sbl-lrmsd-flexible-proteins__weighted_lrmsd.txt,
+150}</td> <td> <a
+HREF="../examples/results/twopnc/sbl-lrmsd-flexible-proteins__weighted_lrmsd.txt">
+Distance matrix </a></td> <td> \eql{\rmsdcomb} between each of N chains </td></tr>
+
+</table>
+<b> Output files for the runs described in section \ref
+sec-Molecular_distances_flexible-input-TWOPNC.</b>
+</center>
+
+
+\subsection sec-Molecular_distances_flexible-NPONEC Comparing n polypeptide chains
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\subsubsection sec-Molecular_distances_flexible-input-four Input
 
 \verbatim
 $SBL_DIR/Applications/Molecular_distances_flexible/src/Molecular_distances_flexible/build/sbl-lrmsd-flexible-proteins.exe --pdb-file data/pdb_files/SFV-1RER.pdb --domain-labels data/spec_files/SFV.spec --chains A --pdb-file data/pdb_files/TBEV.pdb --domain-labels data/spec_files/TBEV.spec --chains A --pdb-file data/pdb_files/EFF1.pdb --domain-labels data/spec_files/EFF1.spec --chains A -d results/nponec -v -l --allow-incomplete-chains -p 3
 \endverbatim
 
-\subsubsection sec-Molecular_distances_flexible-input-NPNC Comparing m chains of n proteins
+\subsubsection sec-Molecular_distances_flexible-output-four Output
+
+We report a unique distance matrix containing the \latex{\rmsdcomb} for the \latex{$\dbinom{N}{2}$} comparisons. 
+
+\anchor table-mdf-NPONEC-output-files
+<center>
+<table  border="1" class="image">
+
+<tr><td>Preview</td><td>File Name </td> <td> Description </td></tr>
+
+<tr><td>\sbl_embedded_txt{../examples/results/nponec/sbl-lrmsd-flexible-proteins__log.txt, 150}</td> <td> <a HREF="../examples/results/nponec/sbl-lrmsd-flexible-proteins__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b \eql{\sblrmsdflexprot} </td></tr>
+
+<tr><td>\sbl_embedded_txt{../examples/results/twopnc/sbl-lrmsd-flexible-proteins__weighted_lrmsd.txt,
+150}</td> <td> <a
+HREF="../examples/results/nponec/sbl-lrmsd-flexible-proteins__weighted_lrmsd.txt">
+Distance matrix </a></td> <td> \eql{\rmsdcomb} between each of N proteins (one chain
+per protein) </td></tr>
+
+</table>
+<b> Output files for the runs described in section \ref
+sec-Molecular_distances_flexible-input-NPONEC.</b>
+</center>
+
+
+\subsection sec-Molecular_distances_flexible-NPNC Comparing m chains of n proteins
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\subsubsection sec-Molecular_distances_flexible-input-five Input
 
 Consider now  a set of \eql{n} proteins, each involving \eql{m}
 chains defining the common quaternary structure. The k-th chain of protein \eql{P_i} is denoted 
@@ -266,94 +365,7 @@ The format is describe above </td></tr>
 <b> Input files for the run described in section \ref sec-Molecular_distances_flexible-input-NPNC .</b>
 </center>
 
-\subsection sec-Molecular_distances_flexible-Output-prot Output
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-\subsubsection sec-Molecular_distances_flexible-output-ONEPNC Comparing n chains of one protein
-
-\anchor table-mdf-ONEPNC-output-files
-<center>
-<table  border="1" class="image">
-
-<tr><td>Preview</td><td>File Name </td> <td> Description </td></tr>
-
-<tr><td>\sbl_embedded_txt{../examples/results/onepnc/sbl-lrmsd-flexible-conformations__log.txt, 150}</td> <td> <a HREF="../examples/results/onepnc/sbl-lrmsd-flexible-conformations__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b \eql{\sblrmsdflexconf} </td></tr>
-
-<tr><td>\sbl_embedded_txt{../examples/results/onepnc/sbl-lrmsd-flexible-conformations__weighted_lrmsd.txt,
-150}</td> <td> <a
-HREF="../examples/results/onepnc/sbl-lrmsd-flexible-conformations__weighted_lrmsd.txt">
-Distance matrix </a></td> <td> Distance matrix containing \eql{\rmsdcomb} between
-each chain  </td></tr>
-
-</table>
-<b> Output files for the runs described in section \ref
-sec-Molecular_distances_flexible-input-ONEPNC.</b>
-</center>
-
-\subsubsection sec-Molecular_distances_flexible-output-TWOPONEC Comparing two polypeptide chains
-
-\anchor table-mdf-TWOPONEC-output-files
-<center>
-<table  border="1" class="image">
-
-<tr><td>Preview</td><td>File Name </td> <td> Description </td></tr>
-
-<tr><td>\sbl_embedded_txt{../examples/results/onepnc/sbl-lrmsd-flexible-proteins__log.txt, 150}</td> <td> <a HREF="../examples/results/twoponec/sbl-lrmsd-flexible-proteins__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b \eql{\sblrmsdflexprot} </td></tr>
-
-<tr><td>\sbl_embedded_txt{../examples/results/onepnc/sbl-lrmsd-flexible-proteins__labels_lrmsd.txt,
-150}</td> <td> <a
-HREF="../examples/results/onepnc/sbl-lrmsd-flexible-proteins__labels_lrmsd.txt">
-Label distances </a></td> <td> \eql{\lrmsd} between each of the defined subdomain labels  </td></tr>
-
-</table>
-<b> Output files for the runs described in section \ref
-sec-Molecular_distances_flexible-input-TWOPONEC.</b>
-</center>
-
-\subsubsection sec-Molecular_distances_flexible-output-TWOPNC Comparing n chains of two proteins
-
-\anchor table-mdf-TWOPNC-output-files
-<center>
-<table  border="1" class="image">
-
-<tr><td>Preview</td><td>File Name </td> <td> Description </td></tr>
-
-<tr><td>\sbl_embedded_txt{../examples/results/twopnc/sbl-lrmsd-flexible-proteins__log.txt, 150}</td> <td> <a HREF="../examples/results/twopnc/sbl-lrmsd-flexible-proteins__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b \eql{\sblrmsdflexprot} </td></tr>
-
-<tr><td>\sbl_embedded_txt{../examples/results/twopnc/sbl-lrmsd-flexible-proteins__weighted_lrmsd.txt,
-150}</td> <td> <a
-HREF="../examples/results/twopnc/sbl-lrmsd-flexible-proteins__weighted_lrmsd.txt">
-Distance matrix </a></td> <td> \eql{\rmsdcomb} between each of N chains </td></tr>
-
-</table>
-<b> Output files for the runs described in section \ref
-sec-Molecular_distances_flexible-input-TWOPNC.</b>
-</center>
-
-\subsubsection sec-Molecular_distances_flexible-input-NPONEC Comparing n polypeptide chains
-
-We report a unique distance matrix containing the \latex{\rmsdcomb} for the \latex{$\dbinom{N}{2}$} comparisons. 
-
-\anchor table-mdf-NPONEC-output-files
-<center>
-<table  border="1" class="image">
-
-<tr><td>Preview</td><td>File Name </td> <td> Description </td></tr>
-
-<tr><td>\sbl_embedded_txt{../examples/results/nponec/sbl-lrmsd-flexible-proteins__log.txt, 150}</td> <td> <a HREF="../examples/results/nponec/sbl-lrmsd-flexible-proteins__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b \eql{\sblrmsdflexprot} </td></tr>
-
-<tr><td>\sbl_embedded_txt{../examples/results/twopnc/sbl-lrmsd-flexible-proteins__weighted_lrmsd.txt,
-150}</td> <td> <a
-HREF="../examples/results/nponec/sbl-lrmsd-flexible-proteins__weighted_lrmsd.txt">
-Distance matrix </a></td> <td> \eql{\rmsdcomb} between each of N proteins (one chain
-per protein) </td></tr>
-
-</table>
-<b> Output files for the runs described in section \ref
-sec-Molecular_distances_flexible-input-NPONEC.</b>
-</center>
-
-\subsubsection sec-Molecular_distances_flexible-input-NPNC Comparing m chains of n proteins
+\subsubsection sec-Molecular_distances_flexible-output-five Output
 
 We report \eql{\binom{n}{2}(m+1)} numbers,
  corresponding to \eql{m+1} distance matrices, stored in \eql{m+1}
@@ -386,6 +398,9 @@ matrix for the N proteins and a given chain. </td></tr>
 <b> Output files for the runs described in section \ref
 sec-Molecular_distances_flexible-input-NPNC.</b>
 </center>
+
+
+
 
 \section sec-Molecular_distances_flexible-using-mot Combined RMSD for structural motifs
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
