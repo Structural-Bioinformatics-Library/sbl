@@ -44,11 +44,12 @@ See e.g. the applications
 \sbl_ref_package{Space_filling_model_interface}.
 
 \li The study of conformations, say in the context of the exploration
-of potential (and free) energy landscape requires information on
-conformations and their energy. See e.g. the package
-\sbl_ref_package{Landscape_explorer} .
+of potential (and free) energy landscape requires 
+geometric and topological information to compute energies
+See e.g. the packages
+\sbl_ref_package{Molecular_potential_energy} 
+and \sbl_ref_package{Landscape_explorer} .
 
-\td{above : energy landscapes require also topology since energy is computed from both geometry and topology}
 
 <p><b> Functionalities offered.</b>
 Because of these varying needs, this package provides
@@ -347,6 +348,7 @@ appropriate methods :
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \td{Do I do the examples or we let it as is ?}
+\fc{I cannot see the whole listing!}
 
 \snippet example_protein_representation.cpp includes
 
