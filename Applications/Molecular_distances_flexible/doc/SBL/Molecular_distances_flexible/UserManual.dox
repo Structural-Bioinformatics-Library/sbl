@@ -140,7 +140,7 @@ the individual polypeptide chains.
 \sbl_end{definition}
 
 \sbl_begin{remark}
-Symmetries are handled by the chain mapping scheme defined in Sec.  \ref sec-Molecular_distances_flexible-input-NPNC. 
+Symmetries are handled by the chain mapping scheme defined in Sec.  \ref sec-Molecular_distances_flexible-input-NPNC . 
 \sbl_end{remark}
 
 \sbl_comment{
@@ -157,7 +157,7 @@ axial symmetry. There are \eql{k} possible matchings.</li>
 }
 
 
-\subsection sec-Molecular_distances_flexible-ONEPNC Comparing n chains of one protein
+\subsection sec-Molecular_distances_flexible-input-ONEPNC Comparing n chains of one protein
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \subsubsection sec-Molecular_distances_flexible-input-one Input
@@ -179,7 +179,7 @@ sbl-lrmsd-flexible-conformations.exe --pdb-file data/pdb_files/SFV-1RER.pdb --do
 \sbl_program_option{-d, Output directory}
 \sbl_end{options}
 
-\anchor table-onepnc-input-files
+\anchor table-onepnc-input-files-1
 <center>
 <table  border="1" class="image">
 
@@ -214,10 +214,10 @@ each chain  </td></tr>
 
 </table>
 <b> Output files for the runs described in section \ref
-sec-Molecular_distances_flexible-input-ONEPNC.</b>
+sec-Molecular_distances_flexible-input-ONEPNC .</b>
 </center>
 
-\subsection sec-Molecular_distances_flexible-TWOPONEC Comparing two polypeptide chains
+\subsection sec-Molecular_distances_flexible-input-TWOPONEC Comparing two polypeptide chains
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \subsubsection sec-Molecular_distances_flexible-input-two Input
@@ -261,11 +261,11 @@ Label distances </a></td> <td> \eql{\lrmsd} between each of the defined subdomai
 
 </table>
 <b> Output files for the runs described in section \ref
-sec-Molecular_distances_flexible-input-TWOPONEC.</b>
+sec-Molecular_distances_flexible-input-TWOPONEC .</b>
 </center>
 
 
-\subsection sec-Molecular_distances_flexible-TWOPNC Comparing n chains of two proteins
+\subsection sec-Molecular_distances_flexible-input-TWOPNC Comparing n chains of two proteins
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \subsubsection sec-Molecular_distances_flexible-input-three Input
@@ -291,11 +291,11 @@ Distance matrix </a></td> <td> \eql{\rmsdcomb} between each of N chains </td></t
 
 </table>
 <b> Output files for the runs described in section \ref
-sec-Molecular_distances_flexible-input-TWOPNC.</b>
+sec-Molecular_distances_flexible-input-TWOPNC .</b>
 </center>
 
 
-\subsection sec-Molecular_distances_flexible-NPONEC Comparing n polypeptide chains
+\subsection sec-Molecular_distances_flexible-input-NPONEC Comparing n polypeptide chains
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \subsubsection sec-Molecular_distances_flexible-input-four Input
@@ -308,7 +308,7 @@ $SBL_DIR/Applications/Molecular_distances_flexible/src/Molecular_distances_flexi
 
 We report a unique distance matrix containing the \latex{\rmsdcomb} for the \latex{$\dbinom{N}{2}$} comparisons. 
 
-\anchor table-mdf-NPONEC-output-files
+\anchor table-mdf-NPONEC-output-files-1
 <center>
 <table  border="1" class="image">
 
@@ -324,11 +324,11 @@ per protein) </td></tr>
 
 </table>
 <b> Output files for the runs described in section \ref
-sec-Molecular_distances_flexible-input-NPONEC.</b>
+sec-Molecular_distances_flexible-input-NPONEC .</b>
 </center>
 
 
-\subsection sec-Molecular_distances_flexible-NPNC Comparing m chains of n proteins
+\subsection sec-Molecular_distances_flexible-input-NPNC Comparing m chains of n proteins
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \subsubsection sec-Molecular_distances_flexible-input-five Input
@@ -352,7 +352,7 @@ $SBL_DIR/Applications/Molecular_distances_flexible/src/Molecular_distances_flexi
 be compared}
 \sbl_end{options}
 
-\anchor table-onepnc-input-files
+\anchor table-onepnc-input-files-2
 <center>
 <table  border="1" class="image">
 
@@ -380,7 +380,7 @@ For a pair of proteins \eql{P_i} and \eql{P_j}, we also mix
 the weighted lRMSD obtained by comparing their chains (pairwise).
 
 
-\anchor table-mdf-NPONEC-output-files
+\anchor table-mdf-NPONEC-output-files-2
 <center>
 <table  border="1" class="image">
 
@@ -396,7 +396,7 @@ matrix for the N proteins and a given chain. </td></tr>
 
 </table>
 <b> Output files for the runs described in section \ref
-sec-Molecular_distances_flexible-input-NPNC.</b>
+sec-Molecular_distances_flexible-input-NPNC .</b>
 </center>
 
 
@@ -498,7 +498,7 @@ Defines the motifs as lists of aligned residues </td></tr>
 <b> Input files for the run described in section \ref sec-Molecular_distances_flexible-input-mot .</b>
 </center>
 
-\subsection sec-Molecular_distances_flexible-Output-mot Output
+\subsection sec-Molecular_distances_flexible-output-mot Output
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
@@ -518,7 +518,7 @@ graph components  </td></tr>
 
 </table>
 <b> Output files for the runs described in section \ref
-sec-Molecular_distances_flexible-input-mot.</b>
+sec-Molecular_distances_flexible-input-mot .</b>
 </center>
 
 

@@ -56,7 +56,7 @@ namespace SBL
     class T_Iterative_aligner_identity;
 
     /**
-       \sbl_add_package_main_class{Iterative_aligner_identity, T_Iterative_aligner_identity,
+       \sbl_add_package_main_class{Iterative_alignment, T_Iterative_aligner_identity,
 
        \details Given two structures, align them using the iterative strategy.
        }

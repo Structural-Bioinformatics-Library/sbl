@@ -64,7 +64,7 @@ namespace SBL
     template <class ModuleTraits, class GraphBuilder> class T_Filtration_graph_module;
 
     /**
-       \sbl_add_module{Filtration_graph_module, T_Filtration_graph_module,
+       \sbl_add_module{Structural_motifs, T_Filtration_graph_module,
        Module building the so called incremental residue contact map of a set of particles.,
        \details
 

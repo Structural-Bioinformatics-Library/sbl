@@ -1,4 +1,4 @@
-// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
+// Copyright (c) 2008-2018 Inria Sophia Antipolis - Méditerranée (France).
 // All rights reserved.
 //
 // This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
@@ -88,7 +88,7 @@ namespace SBL
     /**
        \sbl_add_package_main_class{Protein_representation, T_Polypeptide_chain_representation,
        Reprenstation of a single polypeptidic chain within a protein representation,
-       \tparam ParticleTraits Traits class providing the particle type
+       \tparam ParticleTraits Traits class providing the particle type\, see package \sbl_ref_package{ParticleTraits}
 
        \tparam MolecularCovalentStructure Graph representation of a covalent structure.
 
@@ -96,7 +96,6 @@ namespace SBL
 
        }
     */
-
     template <class ParticleTraits,
               class MolecularCovalentStructure = SBL::CSB::T_Molecular_covalent_structure<SBL::CSB::T_Particle_info_for_proteins<ParticleTraits> >,
               class ConformationType = std::vector<ESBTL::CGAL::EPIC_kernel_with_atom::FT> >
@@ -109,12 +108,16 @@ namespace SBL
 
     public:
 
+      //! Traits class defining types related to a particle, see \sbl_ref_package{ParticleTraits}.
       typedef ParticleTraits                                                        Particle_traits;
 
+      //! \copydoc SBL::CSB::T_Molecular_covalent_structure
       typedef MolecularCovalentStructure                                            Molecular_covalent_structure;
 
+      //! Representation of a conformation, see package \sbl_ref_package{ConformationTraits}
       typedef ConformationType                                                      Conformation_type;
 
+      //! The class itself
       typedef T_Polypeptide_chain_representation<Particle_traits,
                                                  Molecular_covalent_structure,
                                                  Conformation_type>                 Self;
@@ -133,38 +136,64 @@ namespace SBL
 
     public:
 
+      //! \class Bond
+      //! \brief Representation of a bond between two atoms.
       class Bond;
 
+      //! \class Bond_angle
+      //! \brief Representation of a valence angle between three atoms.
       class Bond_angle;
 
+      //! \class Dihedral_angle
+      //! \brief Representation of a proper dihedral angle between four atoms.
       class Dihedral_angle;
 
-      class Improper_angle;
-
-      //class Atoms_iterator;
-
+      //! \class Incident_atoms_iterator
+      //! \brief Iterator through bonded atoms to an input atom.
       class Incident_atoms_iterator;
 
+      //! \class Incident_atoms_const_iterator
+      //! \brief Iterator through bonded atoms to an input atom (const).
       class Incident_atoms_const_iterator;
 
+      //! \class Back_bone_iterator
+      //! \brief Iterator through the atoms of the polypeptide chain backbone.
       class Back_bone_iterator;
 
+      //! \class Back_bone_const_iterator
+      //! \brief Iterator through the atoms of the polypeptide chain backbone (const).
       class Back_bone_const_iterator;
 
-      class Residue_atoms_iterator
-      ;
+      //! \class Residue_atoms_iterator
+      //! \brief Iterator through all the atoms of an input residue.
+      class Residue_atoms_iterator;
+      
+      //! \class Residue_atoms_const_iterator
+      //! \brief Iterator through all the atoms of an input residue (const).
       class Residue_atoms_const_iterator;
 
+      //! \class Bond_iterator
+      //! \brief Iterator through all the bonds in the polypeptide chain.
       class Bond_iterator;
 
+      //! \class Bond_const_iterator
+      //! \brief Iterator through all the bonds in the polypeptide chain (const).
       class Bond_const_iterator;
 
+      //! \class Bond_angle_iterator
+      //! \brief Iterator through all the valence angles in the polypeptide chain.
       class Bond_angle_iterator;
 
+      //! \class Bond_angle_const_iterator
+      //! \brief Iterator through all the valence angles in the polypeptide chain (const).
       class Bond_angle_const_iterator;
 
+      //! \class Dihedral_angle_iterator
+      //! \brief Iterator through all the proper dihedral angles in the polypeptide chain.
       class Dihedral_angle_iterator;
 
+      //! \class Dihedral_angle_const_iterator
+      //! \brief Iterator through all the proper dihedral angles in the polypeptide chain (const).
       class Dihedral_angle_const_iterator;
 
       //Internal types
@@ -172,10 +201,6 @@ namespace SBL
     private:
 
       typedef SBL::Models::T_Conformation_traits<ConformationType>                  Conformation_traits;
-
-      typedef typename ParticleTraits::Molecular_system                             Molecular_system;
-
-      typedef typename Molecular_system::Model                                      Molecular_model;
 
       typedef typename Molecular_covalent_structure::Particle_rep                   Particle_rep;
 
@@ -200,40 +225,58 @@ namespace SBL
 
     public:
 
-
+      //! Representation of the number type
       typedef typename ESBTL::CGAL::EPIC_kernel_with_atom::FT                       FT;
 
-      //XRT: Is this in EPIC_kernel_with_atom????
-      typedef typename CGAL::Cartesian<double>::Point_3                             Point_3;
+      //! Geometric representation of an atom, i.E a 3D point
+      typedef typename  ESBTL::CGAL::EPIC_kernel_with_atom::Point_3                 Point_3;
 
+      //! Biophysical representation of an atom
       typedef typename Particle_traits::Particle_type                               Atom;
 
+      //! Biophysical representation of a protein, from \ESBTL
+      typedef typename ParticleTraits::Molecular_system                             Molecular_system;
+      
+      //! Biophysical representation of a model of the protein, from \ESBTL
+      typedef typename Molecular_system::Model                                      Molecular_model;
+
+      //! Biophysical representation of a residue, from \ESBTL
       typedef typename Molecular_system::Residue                                    Residue;
 
-      // typedef typename Molecular_system::Secondary_structure_element::SSE_type      SSE_type;
-
+      //! Iterator through all residues within the polypetide chain
       typedef typename Molecular_model::Residues_iterator                           Residues_iterator;
 
+      //! Iterator through all residues within the polypetide chain (const)
       typedef typename Molecular_model::Residues_const_iterator                     Residues_const_iterator;
 
+      //! Iterator through all atoms within the polypeptide chain
       typedef typename Molecular_model::Atoms_iterator                              Atoms_iterator;
 
+      //! Iterator through all atoms within the polypeptide chain (const)
       typedef typename Molecular_model::Atoms_const_iterator                        Atoms_const_iterator;
 
+      //! Iterator through all the c-alpha atoms within the polypeptide chain
       typedef boost::filter_iterator<Is_Calpha, Atoms_iterator>                     Calpha_iterator;
 
+      //! Iterator through all the c-alpha atoms within the polypeptide chain (const)
       typedef boost::filter_iterator<Is_Calpha, Atoms_const_iterator>               Calpha_const_iterator;
 
+      //! Iterator through all the phi dihedral angles within the polypeptide chain
       typedef boost::filter_iterator<Is_Phi_angle, Dihedral_angle_iterator>         Phi_iterator;
 
+      //! Iterator through all the phi dihedral angles within the polypeptide chain (const)
       typedef boost::filter_iterator<Is_Phi_angle, Dihedral_angle_const_iterator>   Phi_const_iterator;
 
+      //! Iterator through all the psi dihedral angles within the polypeptide chain
       typedef boost::filter_iterator<Is_Psi_angle, Dihedral_angle_iterator>         Psi_iterator;
 
+      //! Iterator through all the psi dihedral angles within the polypeptide chain (const)
       typedef boost::filter_iterator<Is_Psi_angle, Dihedral_angle_const_iterator>   Psi_const_iterator;
 
+      //! Iterator through all the omega dihedral angles within the polypeptide chain
       typedef boost::filter_iterator<Is_Omega_angle, Dihedral_angle_iterator>       Omega_iterator;
 
+      //! Iterator through all the omega dihedral angles within the polypeptide chain (const)
       typedef boost::filter_iterator<Is_Omega_angle, Dihedral_angle_const_iterator> Omega_const_iterator;
 
       //! \name Attributes
@@ -268,19 +311,17 @@ namespace SBL
 
     public:
 
-      T_Polypeptide_chain_representation() {};
+      /** \fn T_Polypeptide_chain_representation()
+	  \brief Builds an empty polypeptide chain*/
+      T_Polypeptide_chain_representation();
 
-      T_Polypeptide_chain_representation(Molecular_model& m,
-                                         const Molecular_covalent_structure& s,
-                                         const Conformation_type& c)
-        : m_model(m),
-          m_structure(s),
-          m_conformation(c)
-      {
-        this->build_model_to_covalent_structure_mapping();
-        this->find_N_and_C_terminal_residues();
-        this->m_chain_id = m.chains_begin()->chain_identifier();
-      };
+      /** \fn T_Polypeptide_chain_representation(Molecular_model& m, const Molecular_covalent_structure& s, const Conformation_type& c)
+	  \brief Builds a polypeptide chain based on the biophysical information from the input model, the topology from the input covalent structure, and the geometry from the input conformation
+	  \param m input biophysical model from the ESBTL
+	  \param s input covalent structure
+	  \param c input geometrical conformation
+      */
+      T_Polypeptide_chain_representation(Molecular_model& m, const Molecular_covalent_structure& s, const Conformation_type& c);
 
       //! @}
       //! \name Operators
@@ -444,22 +485,21 @@ namespace SBL
       //! \return Return the particle count as an unsigned
       inline unsigned get_number_of_particles()const;
 
+      //! \fn Particle_rep get_particle_rep(const Atom& a)const
+      //! \brief (deprecated) Return the atom representation of the input within the covalent structure
+      //! \param a Input atom
+      //! \return Atom representation within the covalent structure
+      inline Particle_rep get_particle_rep(const Atom& a)const;
 
-      //!XRT: Temporary, until canonize conformation is fixed
-      inline Particle_rep get_particle_rep(const Atom& a)const
-      {
-        return this->m_atom_map.at(a.atom_serial_number());
-      };
+      //! \fn const Molecular_covalent_structure& get_covalent_structure()const
+      //! \brief Return the underlying covalent structure
+      //! \return Underlying covalent structure
+      inline const Molecular_covalent_structure& get_covalent_structure()const;
 
-      inline const Molecular_covalent_structure& get_covalent_structure()const
-      {
-        return this->m_structure;
-      };
-
-      inline const Conformation_type& get_conformation()const
-      {
-        return this->m_conformation;
-      };
+      //! \fn const Conformation_type& get_conformation()const
+      //! \brief Return the underlying geometrical conformation
+      //! \return Underlying conformation
+      inline const Conformation_type& get_conformation()const;
 
       //! @}
       //! \name Modifiers
@@ -478,14 +518,14 @@ namespace SBL
 
     private:
 
-      //! \fn void build_model_to_covalent_structure_mapping(void)
+      //! \fn void build_model_to_covalent_structure_mapping()
       //! \brief Build the mapping from the ESBTL atoms to their vertices in the
       //! covalent structure
-      inline void build_model_to_covalent_structure_mapping(void);
+      inline void build_model_to_covalent_structure_mapping();
 
-      //! \fn void find_N_and_C_terminal_residues(void)
+      //! \fn void find_N_and_C_terminal_residues()
       //! \brief Find the N and C terminal residues for later computations
-      inline void find_N_and_C_terminal_residues(void);
+      inline void find_N_and_C_terminal_residues();
 
       //! @}
       //! \name Iterators
@@ -791,32 +831,37 @@ namespace SBL
 
     private:
 
+      friend class T_Polypeptide_chain_representation;
+
       const Self* m_P;
 
       boost::tuple<const Atom&, const Atom&> m_bond;
-
-    public:
 
       Bond(const Atom& a, const Atom& b, const Self* P)
         : m_P(P),
           m_bond(a, b)
       { }
 
+    public:
+
       Bond(const Bond& other)
         : m_P(other.m_P),
           m_bond(boost::get<0>(other.m_bond), boost::get<1>(other.m_bond))
       { }
 
+      //! Access to the first atom in the bond
       const Atom& get_first_atom() const
       {
         return boost::get<0>(this->m_bond);
       }
 
+      //! Access to the second atom in the bond
       const Atom& get_second_atom() const
       {
         return boost::get<1>(this->m_bond);
       }
 
+      //! Access to the length of the bond
       FT get_bond_length() const
       {
         const Atom& a = boost::get<0>(this->m_bond);
@@ -875,13 +920,13 @@ namespace SBL
 
     private:
 
+      friend class T_Polypeptide_chain_representation;
+
       const Self* m_P;
 
       boost::tuple<const Atom&, const Atom&, const Atom&> m_bond_angle;
 
       Internal_coordinates m_ic;
-
-    public:
 
       Bond_angle(const Atom& a, const Atom& b, const Atom& c, const Self* P)
         : m_P(P),
@@ -889,36 +934,44 @@ namespace SBL
       {}
 
 
+    public:
+
       Bond_angle(const Bond_angle& other)
         : m_P(other.m_P),
           m_bond_angle(boost::get<0>(other.m_bond_angle), boost::get<1>(other.m_bond_angle), boost::get<1>(other.m_bond_angle))
       {}
 
+      //! Return the bond at the left of the angle.
       Bond get_left_bond() 
       {
         return Bond(boost::get<0>(this->m_bond_angle), boost::get<1>(this->m_bond_angle));
       }
 
+      //! Return the bond at the right of the angle.
       Bond get_right_bond() 
       {
         return Bond(boost::get<1>(this->m_bond_angle), boost::get<2>(this->m_bond_angle));
       }
 
+      //! Return the leftmost atom.
       const Atom& get_left_atom() const
       {
         return boost::get<0>(this->m_bond_angle);
       }
 
+      //! Return the central atom.
       const Atom& get_center_atom() const
       {
         return boost::get<1>(this->m_bond_angle);
       }
 
+      //! Return the rightmost atom.
       const Atom& get_right_atom() const
       {
         return boost::get<2>(this->m_bond_angle);
       }
 
+      //! Return the value of this angle.
       FT get_valence_angle() const
       {
         //get the internal particle reps
@@ -946,13 +999,13 @@ namespace SBL
 
     private:
 
+      friend class T_Polypeptide_chain_representation;
+
       const Self* m_P;
 
       boost::tuple<const Atom&, const Atom&, const Atom&, const Atom&> m_dihedral_angle;
 
       Internal_coordinates m_ic;
-
-    public:
 
       Dihedral_angle(const Atom& a, const Atom& b, const Atom& c, const Atom& d, const Self* P)
         : m_P(P),
@@ -960,46 +1013,56 @@ namespace SBL
       {}
 
 
+    public:
+
       Dihedral_angle(const Dihedral_angle& other)
         : m_P(other.m_P),
           m_dihedral_angle(boost::get<0>(other.m_dihedral_angle), boost::get<1>(other.m_dihedral_angle), boost::get<1>(other.m_dihedral_angle), boost::get<3>(other.m_dihedral_angle))
       {}
 
+      //! Return the leftmost bond
       Bond get_left_bond()  
       {
         return Bond(boost::get<0>(this->m_dihedral_angle), boost::get<1>(this->m_dihedral_angle));
       }
 
+      //! Return the central bond
       Bond get_center_bond() 
       {
         return Bond(boost::get<1>(this->m_dihedral_angle), boost::get<2>(this->m_dihedral_angle));
       }
 
+      //! Return the rightmost bond
       Bond get_right_bond() 
       {
         return Bond(boost::get<2>(this->m_dihedral_angle), boost::get<3>(this->m_dihedral_angle));
       }
 
+      //! Return the leftmost atom
       const Atom& get_left_atom() const
       {
         return boost::get<0>(this->m_dihedral_angle);
       }
 
+      //! Return the second left atom
       const Atom& get_left_center_atom() const
       {
         return boost::get<1>(this->m_dihedral_angle);
       }
 
+      //! Return the second right atom
       const Atom& get_right_center_atom() const
       {
         return boost::get<2>(this->m_dihedral_angle);
       }
 
+      //! Return the rightmost atom
       const Atom& get_right_atom() const
       {
         return boost::get<3>(this->m_dihedral_angle);
       }
 
+      //! Return the value of this angle
       FT get_dihedral_angle() const
       {
         //get the internal particle reps
@@ -1023,83 +1086,6 @@ namespace SBL
 
     };//end class Dihedral_angle
 
-    // template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
-    // class T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::Atoms_iterator
-    // {
-    // public:
-
-    //   typedef std::ptrdiff_t            difference_type; //almost always ptrdif_t
-    //   typedef Atom                      value_type; //almost always T
-    //   typedef Atom                      reference; //almost always T& or const T&
-    //   typedef Atom*                     pointer; //almost always T* or const T*
-    //   typedef std::forward_iterator_tag iterator_category;  //usually std::forward_iterator_tag or similar
-
-    // private:
-
-    //   const Self* m_P;
-
-    //   Particles_iterator m_p_it;
-
-    //   Particles_iterator m_end_it;
-
-    // public:
-
-    //   Atoms_iterator(const Atoms_iterator& it)
-    //     : m_P(it.m_P),
-    //       m_p_it(it.m_p_it),
-    //       m_end_it(it.m_end_it)
-    //   {}
-
-    //   Atoms_iterator(const Self* P)
-    //     : Atoms_iterator(P, P->particles_begin(), P->particles_end())
-    //   {}
-
-    //   Atoms_iterator(const Self* P, const Particles_iterator& p_it, const Particles_iterator& end_it)
-    //     : m_P(P),
-    //       m_p_it(p_it),
-    //       m_end_it(end_it)
-    //   {}
-
-    //   Atoms_iterator& operator=(const Atoms_iterator& it)
-    //   {
-    //     this->m_P = it.m_P;
-    //     this->m_p_it = it.m_p_it;
-    //     this->m_end_it = it.m_end_it;
-    //     return *this;
-    //   }
-
-    //   bool operator==(const Atoms_iterator& it)const
-    //   {
-    //     return ((this->m_p_it == this->m_end_it && it.m_p_it == it.m_end_it) || (this->m_p_it == it.m_p_it));
-    //   }
-
-    //   bool operator!=(const Atoms_iterator& it)const
-    //   {
-    //     return !(*this == it);
-    //   }
-
-    //   Atoms_iterator& operator++()
-    //   {
-    //     if(this->m_p_it == this->m_end_it)
-    //       return *this;
-
-    //     this->m_p_it++;
-    //     return *this;
-    //   }
-
-    //   friend Atoms_iterator& operator++(Atoms_iterator& it, int)
-    //   {
-    //     return ++it;
-    //   }
-
-    //   reference operator*() const
-    //   {
-    //     assert(this->m_p_it != this->m_end_it);
-    //     return *(*this->m_P)[*this->m_p_it];
-    //   }
-
-    // };//end class Atoms_iterator
-
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
     class T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::Residue_atoms_iterator
     {
@@ -1115,19 +1101,13 @@ namespace SBL
 
     private:
 
+      friend class T_Polypeptide_chain_representation;
+
       Self* m_P;
 
       Base_iterator m_a_it;
 
       Base_iterator m_end_it;
-
-    public:
-
-      Residue_atoms_iterator(const Residue_atoms_iterator& it)
-        : m_P(it.m_P),
-          m_a_it(it.m_a_it),
-          m_end_it(it.m_end_it)
-      {}
 
       Residue_atoms_iterator(Self* P, Residue& r)
         : Residue_atoms_iterator(P, r.atoms_begin(), r.atoms_end())
@@ -1137,6 +1117,14 @@ namespace SBL
         : m_P(P),
           m_a_it(a_it),
           m_end_it(end_it)
+      {}
+
+    public:
+
+      Residue_atoms_iterator(const Residue_atoms_iterator& it)
+        : m_P(it.m_P),
+          m_a_it(it.m_a_it),
+          m_end_it(it.m_end_it)
       {}
 
       Residue_atoms_iterator& operator=(const Residue_atoms_iterator& it)
@@ -1191,21 +1179,16 @@ namespace SBL
       typedef std::forward_iterator_tag     iterator_category;  //usually std::forward_iterator_tag or similar
 
       typedef typename Residue::Atoms_const_iterator Base_iterator;
+      
     private:
+
+      friend class T_Polypeptide_chain_representation;
 
       const Self* m_P;
 
       Base_iterator m_a_it;
 
       Base_iterator m_end_it;
-
-    public:
-
-      Residue_atoms_const_iterator(const Residue_atoms_const_iterator& it)
-        : m_P(it.m_P),
-          m_a_it(it.m_a_it),
-          m_end_it(it.m_end_it)
-      {}
 
       Residue_atoms_const_iterator(const Self* P, const Residue& r)
         : Residue_atoms_const_iterator(P, r.atoms_begin(), r.atoms_end())
@@ -1215,6 +1198,14 @@ namespace SBL
         : m_P(P),
           m_a_it(a_it),
           m_end_it(end_it)
+      {}
+
+    public:
+
+      Residue_atoms_const_iterator(const Residue_atoms_const_iterator& it)
+        : m_P(it.m_P),
+          m_a_it(it.m_a_it),
+          m_end_it(it.m_end_it)
       {}
 
       Residue_atoms_const_iterator& operator=(const Residue_atoms_const_iterator& it)
@@ -1270,6 +1261,8 @@ namespace SBL
 
     private:
 
+      friend class T_Polypeptide_chain_representation;
+
       Self* m_P;
 
       const Particle_rep& m_particle; 
@@ -1277,15 +1270,6 @@ namespace SBL
       Incident_bonds_iterator m_b_it;
 
       Incident_bonds_iterator m_end_it;
-
-    public:
-
-      Incident_atoms_iterator(const Incident_atoms_iterator& it)
-        : m_P(it.m_P),
-          m_particle(it.m_particle),
-          m_b_it(it.m_b_it),
-          m_end_it(it.m_end_it)
-      {}
 
       Incident_atoms_iterator(Self* P, const Particle_rep& particle)
         : Incident_atoms_iterator(P, particle, P->m_structure.incident_bonds_begin(particle), P->m_structure.incident_bonds_end(particle))
@@ -1296,6 +1280,15 @@ namespace SBL
           m_particle(particle),
           m_b_it(b_it),
           m_end_it(end_it)
+      {}
+
+    public:
+
+      Incident_atoms_iterator(const Incident_atoms_iterator& it)
+        : m_P(it.m_P),
+          m_particle(it.m_particle),
+          m_b_it(it.m_b_it),
+          m_end_it(it.m_end_it)
       {}
 
       Incident_atoms_iterator& operator=(const Incident_atoms_iterator& it)
@@ -1361,6 +1354,8 @@ namespace SBL
 
     private:
 
+      friend class T_Polypeptide_chain_representation;
+      
       const Self* m_P;
 
       const Particle_rep& m_particle; 
@@ -1368,15 +1363,6 @@ namespace SBL
       Incident_bonds_iterator m_b_it;
 
       Incident_bonds_iterator m_end_it;
-
-    public:
-
-      Incident_atoms_const_iterator(const Incident_atoms_const_iterator& it)
-        : m_P(it.m_P),
-          m_particle(it.m_particle),
-          m_b_it(it.m_b_it),
-          m_end_it(it.m_end_it)
-      {}
 
       Incident_atoms_const_iterator(const Self* P, const Particle_rep& particle)
         : Incident_atoms_const_iterator(P, particle, P->m_structure.incident_bonds_begin(particle), P->m_structure.incident_bonds_end(particle))
@@ -1387,6 +1373,15 @@ namespace SBL
           m_particle(particle),
           m_b_it(b_it),
           m_end_it(end_it)
+      {}
+
+    public:
+
+      Incident_atoms_const_iterator(const Incident_atoms_const_iterator& it)
+        : m_P(it.m_P),
+          m_particle(it.m_particle),
+          m_b_it(it.m_b_it),
+          m_end_it(it.m_end_it)
       {}
 
       Incident_atoms_const_iterator& operator=(const Incident_atoms_const_iterator& it)
@@ -1452,11 +1447,19 @@ namespace SBL
 
     private:
 
+      friend class T_Polypeptide_chain_representation;
+
       Self* m_P;
 
       Particle_rep m_current;
 
       Particle_rep m_end;
+
+      Back_bone_iterator(Self* P, Particle_rep current, Particle_rep end)
+        : m_P(P),
+          m_current(current),
+          m_end(end)
+      {}
 
     public:
 
@@ -1464,12 +1467,6 @@ namespace SBL
         : m_P(it.m_P),
           m_current(it.m_current),
           m_end(it.m_end)
-      {}
-
-      Back_bone_iterator(Self* P, Particle_rep current, Particle_rep end)
-        : m_P(P),
-          m_current(current),
-          m_end(end)
       {}
 
       Back_bone_iterator& operator=(const Back_bone_iterator& it)
@@ -1593,11 +1590,19 @@ namespace SBL
 
     private:
 
+      friend class T_Polypeptide_chain_representation;
+
       const Self* m_P;
 
       Particle_rep m_current;
 
       Particle_rep m_end;
+
+      Back_bone_const_iterator(const Self* P, Particle_rep current, Particle_rep end)
+        : m_P(P),
+          m_current(current),
+          m_end(end)
+      {}
 
     public:
 
@@ -1605,12 +1610,6 @@ namespace SBL
         : m_P(it.m_P),
           m_current(it.m_current),
           m_end(it.m_end)
-      {}
-
-      Back_bone_const_iterator(const Self* P, Particle_rep current, Particle_rep end)
-        : m_P(P),
-          m_current(current),
-          m_end(end)
       {}
 
       Back_bone_const_iterator& operator=(const Back_bone_const_iterator& it)
@@ -1735,11 +1734,19 @@ namespace SBL
 
     private:
 
+      friend class T_Polypeptide_chain_representation;
+
       Self* m_P;
 
       Base_iterator m_current;
 
       Base_iterator m_end;
+
+      Bond_iterator(Self* P, Base_iterator current, Base_iterator end)
+        : m_P(P),
+          m_current(current),
+          m_end(m_end)
+      {}
 
     public:
 
@@ -1747,12 +1754,6 @@ namespace SBL
         : m_P(it.m_P),
           m_current(it.m_current),
           m_end(it.m_end)
-      {}
-
-      Bond_iterator(Self* P, Base_iterator current, Base_iterator end)
-        : m_P(P),
-          m_current(current),
-          m_end(m_end)
       {}
 
       Bond_iterator& operator=(const Bond_iterator& it)
@@ -1811,11 +1812,19 @@ namespace SBL
 
     private:
 
+      friend class T_Polypeptide_chain_representation;
+
       const Self* m_P;
 
       Base_iterator m_current;
 
       Base_iterator m_end;
+
+      Bond_const_iterator(const Self* P, Base_iterator current, Base_iterator end)
+        : m_P(P),
+          m_current(current),
+          m_end(m_end)
+      {}
 
     public:
 
@@ -1823,12 +1832,6 @@ namespace SBL
         : m_P(it.m_P),
           m_current(it.m_current),
           m_end(it.m_end)
-      {}
-
-      Bond_const_iterator(const Self* P, Base_iterator current, Base_iterator end)
-        : m_P(P),
-          m_current(current),
-          m_end(m_end)
       {}
 
       Bond_const_iterator& operator=(const Bond_const_iterator& it)
@@ -1888,11 +1891,19 @@ namespace SBL
 
     private:
 
+      friend class T_Polypeptide_chain_representation;
+
       Self* m_P;
 
       Base_iterator m_current;
 
       Base_iterator m_end;
+
+      Bond_angle_iterator(Self* P, Base_iterator current, Base_iterator end)
+        : m_P(P),
+          m_current(current),
+          m_end(m_end)
+      {}
 
     public:
 
@@ -1900,12 +1911,6 @@ namespace SBL
         : m_P(it.m_P),
           m_current(it.m_current),
           m_end(it.m_end)
-      {}
-
-      Bond_angle_iterator(Self* P, Base_iterator current, Base_iterator end)
-        : m_P(P),
-          m_current(current),
-          m_end(m_end)
       {}
 
       Bond_angle_iterator& operator=(const Bond_angle_iterator& it)
@@ -1970,11 +1975,19 @@ namespace SBL
 
     private:
 
+      friend class T_Polypeptide_chain_representation;
+
       const Self* m_P;
 
       Base_iterator m_current;
 
       Base_iterator m_end;
+
+      Bond_angle_const_iterator(const Self* P, Base_iterator current, Base_iterator end)
+        : m_P(P),
+          m_current(current),
+          m_end(m_end)
+      {}
 
     public:
 
@@ -1982,12 +1995,6 @@ namespace SBL
         : m_P(it.m_P),
           m_current(it.m_current),
           m_end(it.m_end)
-      {}
-
-      Bond_angle_const_iterator(const Self* P, Base_iterator current, Base_iterator end)
-        : m_P(P),
-          m_current(current),
-          m_end(m_end)
       {}
 
       Bond_angle_const_iterator& operator=(const Bond_angle_const_iterator& it)
@@ -2050,11 +2057,19 @@ namespace SBL
 
     private:
 
+      friend class T_Polypeptide_chain_representation;
+
       Self* m_P;
 
       Base_iterator m_current;
 
       Base_iterator m_end;
+
+      Dihedral_angle_iterator(Self* P, Base_iterator current, Base_iterator end)
+        : m_P(P),
+          m_current(current),
+          m_end(m_end)
+      {}
 
     public:
 
@@ -2062,12 +2077,6 @@ namespace SBL
         : m_P(it.m_P),
           m_current(it.m_current),
           m_end(it.m_end)
-      {}
-
-      Dihedral_angle_iterator(Self* P, Base_iterator current, Base_iterator end)
-        : m_P(P),
-          m_current(current),
-          m_end(m_end)
       {}
 
       Dihedral_angle_iterator& operator=(const Dihedral_angle_iterator& it)
@@ -2133,11 +2142,19 @@ namespace SBL
 
     private:
 
+      friend class T_Polypeptide_chain_representation;
+
       const Self* m_P;
 
       Base_iterator m_current;
 
       Base_iterator m_end;
+
+      Dihedral_angle_const_iterator(const Self* P, Base_iterator current, Base_iterator end)
+        : m_P(P),
+          m_current(current),
+          m_end(m_end)
+      {}
 
     public:
 
@@ -2145,12 +2162,6 @@ namespace SBL
         : m_P(it.m_P),
           m_current(it.m_current),
           m_end(it.m_end)
-      {}
-
-      Dihedral_angle_const_iterator(const Self* P, Base_iterator current, Base_iterator end)
-        : m_P(P),
-          m_current(current),
-          m_end(m_end)
       {}
 
       Dihedral_angle_const_iterator& operator=(const Dihedral_angle_const_iterator& it)
@@ -2201,9 +2212,29 @@ namespace SBL
     };//end class Dihedral_angle_const_iterator
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    T_Polypeptide_chain_representation()
+    {
+    }
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    T_Polypeptide_chain_representation(Molecular_model& m,
+				       const Molecular_covalent_structure& s,
+				       const Conformation_type& c)
+        : m_model(m),
+          m_structure(s),
+          m_conformation(c)
+      {
+        this->build_model_to_covalent_structure_mapping();
+        this->find_N_and_C_terminal_residues();
+        this->m_chain_id = m.chains_begin()->chain_identifier();
+      }
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
     void
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
-    build_model_to_covalent_structure_mapping(void)
+    build_model_to_covalent_structure_mapping()
     {
       for(Particles_iterator it = this->particles_begin();
           it != this->particles_end();
@@ -2214,7 +2245,7 @@ namespace SBL
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
     void
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
-    find_N_and_C_terminal_residues(void)
+    find_N_and_C_terminal_residues()
     {
       Residues_iterator r_it = this->m_model.residues_begin();
       const Residue* r_begin = &*r_it;
@@ -3066,6 +3097,33 @@ namespace SBL
     get_particles(const Bond_rep& b) const
     {
       return this->m_structure.get_particles(b);
+    }
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    Particle_rep
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    get_particle_rep(const Atom& a)const
+    {
+      return this->m_atom_map.at(a.atom_serial_number());
+    }
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    const typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    Molecular_covalent_structure&
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    get_covalent_structure()const
+    {
+      return this->m_structure;
+    }
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    const typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    Conformation_type&
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    get_conformation()const
+    {
+      return this->m_conformation;
     };
 
   }//end namespace CSB

@@ -85,7 +85,7 @@ namespace SBL
     template <class ModuleTraits, class AlignmentEngine> class T_Pairwise_structural_alignment_module;
 
     /**
-       \sbl_add_module{Pairwise_structural_alignment_module, T_Pairwise_structural_alignment_module,
+       \sbl_add_module{Structural_motifs, T_Pairwise_structural_alignment_module,
        Module which computes a pairwise structural alignment of two protein structures,
 
        \details It is designed such that the input can be either a

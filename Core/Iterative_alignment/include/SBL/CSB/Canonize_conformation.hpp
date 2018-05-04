@@ -61,7 +61,7 @@ namespace SBL
 
 
     /**
-       \sbl_add_package_main_class{Canonize_conformation, T_Canonize_conformation,
+       \sbl_add_package_main_class{Iterative_alignment, T_Canonize_conformation,
 
        Given a structure \, a conformation and a C-alpha\, translate and rotate the structure so that this C-alpha is at the origin\, its neighbor C is on the z-axis (negative)\, and  its neighbor N is on the zx plane (x positive),
 
