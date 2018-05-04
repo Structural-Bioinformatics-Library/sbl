@@ -186,7 +186,13 @@ namespace SBL
 
     public:
 
-      inline Polypeptide_chain& create_chain(char c, Molecular_model& model, const Molecular_covalent_structure& structure, const Conformation_type& C);
+      //! \fn void create_chain(char c, Molecular_model& model, const Molecular_covalent_structure& structure, const Conformation_type& C)
+      //! \brief Create a polypeptide chain in this protein
+      //! \param c Chain identifier
+      //! \param model Biophysical model (\ESBTL)
+      //! \param structure Covalent structure of this protein
+      //! \param C Geometric conformation of this protein
+      inline void create_chain(char c, Molecular_model& model, const Molecular_covalent_structure& structure, const Conformation_type& C);
 
       //! @}
       //! \name Traversals
@@ -194,12 +200,24 @@ namespace SBL
       
     public:
 
+      //! \fn Polypeptide_chains_iterator chains_begin()
+      //! \brief Starts the container of chains
+      //! \return Iterator at the start of the chain container.
       inline Polypeptide_chains_iterator chains_begin();
 
+      //! \fn Polypeptide_chains_iterator chains_end()
+      //! \brief Ends the container of chains
+      //! \return Iterator at the end of the chain container.
       inline Polypeptide_chains_iterator chains_end();
 
+      //! \fn Polypeptide_chains_const_iterator chains_begin()const
+      //! \brief Starts the container of chains (const)
+      //! \return Iterator at the start of the chain container.
       inline Polypeptide_chains_const_iterator chains_begin()const;
 
+      //! \fn Polypeptide_chains_const_iterator chains_end()const
+      //! \brief Ends the container of chains (const)
+      //! \return Iterator at the end of the chain container.
       inline Polypeptide_chains_const_iterator chains_end()const;
 
     };//end class T_Protein_representation;
@@ -218,7 +236,7 @@ namespace SBL
     }
 
     template <class PolypeptideChain>
-    PolypeptideChain&
+    void
     T_Protein_representation<PolypeptideChain>::create_chain(char c, Molecular_model& model, const Molecular_covalent_structure& structure, const Conformation_type& C)
     {
       assert(this->m_chains.find(c) == this->m_chains.end());
