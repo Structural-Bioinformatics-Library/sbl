@@ -206,6 +206,14 @@ Center of mass of CA : (53.2452, -17.1442, 7.57498)
 Center of mass of Heavy atoms: (53.1526, -17.1834, 7.31916)
 \endverbatim
 
+\sbl_begin{remark}(Advanced)
+Note that the functions get_x() get_y() get_z() retrieve cartesian coordinates from the conformation.
+As mentioned in Introduction, the  Cartesian coordinates are available via two channels:
+the data structures for  the information contained in the PDB file (the ESBTL data structures)
+ and the data structure for the conformation.  Both are coherent if the coordinates are not changed;
+nevertheless, functions  get_x() get_y() get_z() use the conformation.
+\sbl_end{remark}
+
 \subsection sec-prep-xyz-change Changing the  Cartesian atomic coordinates
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
@@ -217,17 +225,15 @@ The following example shows how to change Cartesian coordinates:
 Distance between new and old center of mass: 2
 \endverbatim
 
+\fc{Tom: check the 2 remarks}
 
-\sbl_begin{remark}
-As mentioned in Introduction, the  Cartesian coordinates are available via two channels:
-the data structures for  the information contained in the PDB file, and the data structures
-dedicated to the geometry. These two channels are coherent provided that
-the  Cartesian coordinates were not changed. If so, the changed coordinates *must* be accessed
-via the conformation.
-\sbl_end{remark}
+\sbl_begin{remark}(Advanced) Following the remark above, upon changing
+the coordinates, Cartesian coordinates *must* be accessed via the
+conformation and not the ESBTL data structures.  This is naturally
+taken care of by the get_x() get_y() get_z() functions.  (NB: to put
+it sharply, the user should not mine the data structures to access the
+hidden ESBTL data structures!)  \sbl_end{remark}
 
-\td{Above : I assume that the methods P.get_* use the conformation channel\, but it is not specified.}
-\td{Above (not important) : methods P.get_* are specifically accessors by convention. It is common either to make modifiers P.set_*\, or to call the methods without any accessor / modifier convention P.x() / P.y() / P.z()}
 
 \subsection sec-prep-internal-coords Accessing internal coordinates
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -344,11 +350,12 @@ appropriate methods :
 \li \sbl_program_option_string{--chains,Subset of chains to be loaded.} (SBL::IO::T_Protein_representation_loader::set_loaded_chains)
 \li \sbl_program_option{--allow-incomplete-chains,Allows to load residues even if there are missing ones.} (SBL::IO::T_Protein_representation_loader::set_allow_incomplete_chains)
 
-\subsection sec-prep-code-examples Examples
+\subsection sec-prep-code-examples Example
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\td{Do I do the examples or we let it as is ?}
-\fc{I cannot see the whole listing!}
+\fc{put the example in extenso}
+
+The following concatenates the snippets given above.
 
 \snippet example_protein_representation.cpp includes
 
