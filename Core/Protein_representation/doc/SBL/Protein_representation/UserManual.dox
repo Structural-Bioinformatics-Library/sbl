@@ -225,8 +225,6 @@ The following example shows how to change Cartesian coordinates:
 Distance between new and old center of mass: 2
 \endverbatim
 
-\fc{Tom: check the 2 remarks}
-
 \sbl_begin{remark}(Advanced) Following the remark above, upon changing
 the coordinates, Cartesian coordinates *must* be accessed via the
 conformation and not the ESBTL data structures.  This is naturally
@@ -350,16 +348,13 @@ appropriate methods :
 \li \sbl_program_option_string{--chains,Subset of chains to be loaded.} (SBL::IO::T_Protein_representation_loader::set_loaded_chains)
 \li \sbl_program_option{--allow-incomplete-chains,Allows to load residues even if there are missing ones.} (SBL::IO::T_Protein_representation_loader::set_allow_incomplete_chains)
 
-\subsection sec-prep-code-examples Example
+\section sec-prep-code-examples Example
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\fc{put the example in extenso}
+The following example is the tutorial example presented in section
+\ref sec-Protein_representation-tuto snippet by snippet :
 
-The following concatenates the snippets given above.
-
-\snippet example_protein_representation.cpp includes
-
-\snippet example_protein_representation.cpp typedefs
+\include "Protein_representation/example_protein_representation.cpp"
 
 \sbl_end_package_user_manual{Protein_representation}
 */

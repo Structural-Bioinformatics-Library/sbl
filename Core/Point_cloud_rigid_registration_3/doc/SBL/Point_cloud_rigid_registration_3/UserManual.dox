@@ -98,7 +98,7 @@ between molecular conformations (see package
 
 \subsection sec-registration-examples-simple Registration with rotated and translated set of points
 
-The following example show how to perform a rigid registration:
+The following example shows how to perform a rigid registration:
 
 \li A point set is loaded (variable points),
 
@@ -111,6 +111,13 @@ The following example show how to perform a rigid registration:
 
 \include "Point_cloud_rigid_registration_3/example_point_cloud_rigid_registration_3.cpp"
 
+\subsection sec-registration-examples-transform Multiple rigid registrations
+
+The following example shows how to store the transformation from a
+points cloud to another one, and then how to perform this
+transformation to a third points cloud.
+
+\include "Point_cloud_rigid_registration_3/example_point_cloud_rigid_registration_3_transform.cpp" 
 
 \section sec-registration-applis Applications
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}

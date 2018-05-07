@@ -140,6 +140,15 @@ namespace SBL
       inline T_Point_cloud_rigid_registration_3(void);
 
       //! Initialize the transformation from 1 to 2;
+      template <class PointContainer>
+      inline T_Point_cloud_rigid_registration_3(const PointContainer& points1, const PointContainer& points2);
+
+      //! Initialize the weighted transformation from 1 to 2;
+      template <class PointContainer>
+      inline T_Point_cloud_rigid_registration_3(const PointContainer& points1, const PointContainer& points2,
+                                                std::vector<double> weights);
+
+      //! Initialize the transformation from 1 to 2;
       template <class InputIterator1, class InputIterator2>
       inline T_Point_cloud_rigid_registration_3(InputIterator1 begin_1, InputIterator1 end_1,
                                                 InputIterator2 begin_2, InputIterator2 end_2);
@@ -239,6 +248,30 @@ namespace SBL
     {
       this->m_use_weights = false;
       this->m_has_transformation = false;
+    }
+  
+    template <class FT>
+    template <class PointContainer>
+    T_Point_cloud_rigid_registration_3<FT>::
+    T_Point_cloud_rigid_registration_3(const PointContainer& points1, const PointContainer& points2)
+    {
+      this->m_use_weights = false;
+      this->m_has_transformation = true;
+
+      this->compute_transformation(points1, points2);
+    }
+    
+    template <class FT>
+    template <class PointContainer>
+    T_Point_cloud_rigid_registration_3<FT>::
+    T_Point_cloud_rigid_registration_3(const PointContainer& points1, const PointContainer& points2,
+                                       std::vector<double> weights)
+    {
+      this->m_use_weights = true;
+      this->m_has_transformation = true;
+      this->m_weights = weights;
+
+      this->compute_transformation(points1, points2);
     }
   
     template <class FT>
