@@ -113,9 +113,9 @@ The following example shows how to perform a rigid registration:
 
 \subsection sec-registration-examples-transform Multiple rigid registrations
 
-The following example shows how to store the transformation from a
-points cloud to another one, and then how to perform this
-transformation to a third points cloud.
+The following example shows how to store the transformation defined by
+the rigid registration of a point cloud onto another one, so as to
+later use this  transformation to transform any  point cloud.
 
 \include "Point_cloud_rigid_registration_3/example_point_cloud_rigid_registration_3_transform.cpp" 
 
