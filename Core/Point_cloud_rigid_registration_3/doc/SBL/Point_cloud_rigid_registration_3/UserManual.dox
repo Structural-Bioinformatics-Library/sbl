@@ -98,10 +98,16 @@ between molecular conformations (see package
 
 \subsection sec-registration-examples-simple Registration with rotated and translated set of points
 
-The following example makes a registration of a set of points with the
-same set of points, but translated and rotated. It then computes the
-distance between pairs of corresponding points, computing the so
-called l-RMSD (see package \sbl_ref_package{Molecular_distances}).
+The following example show how to perform a rigid registration:
+
+\li A point set is loaded (variable points),
+
+\li This point set is rotated (variable points_transformed),
+
+\li points_transformed in then registered onto points (variable points_registered).
+
+\li It is then checked that points and points_registered coincide
+(see also  the  l-RMSD calculation in package \sbl_ref_package{Molecular_distances}).
 
 \include "Point_cloud_rigid_registration_3/example_point_cloud_rigid_registration_3.cpp"
 
