@@ -202,7 +202,7 @@ public:
   class Set_seeds_for_iterative_alignment;
 
   //! Iterative alignment
-  typedef T_Iterative_alignment_module<Traits>                                                                                 Iterative_alignment_module;
+  typedef SBL::Modules::T_Iterative_alignment_module<Traits>                                                                                 Iterative_alignment_module;
 
   typedef typename Iterative_alignment_module::Seed_type                                                                       Seed_type;
 
@@ -1338,9 +1338,9 @@ build(void)
      "Ordered set of residue pairs");
 
   //conditional flow: PSAM -> if TRUE go to Rigid component graph ELSE go to Contact map
-  this->m_workflow.make_condition<Pairwise_structural_alignment_module,
-                                  Filtration_graph_CD_module,
-                                  Filtration_graph_SFD_module>
+  this->m_workflow.template make_condition<Pairwise_structural_alignment_module,
+					   Filtration_graph_CD_module,
+					   Filtration_graph_SFD_module>
     (m_alignment, &Self::use_cd_filtration, //if the user has specified that we should use the rigid component graph
      cd_two, &Self::initialize_filtration_graph_two<Filtration_graph_CD_module>, //use that module
      sfd_two, &Self::initialize_filtration_graph_two<Filtration_graph_SFD_module>, //otherwise use the residue contact map module

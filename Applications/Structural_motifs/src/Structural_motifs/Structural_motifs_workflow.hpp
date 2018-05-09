@@ -1188,19 +1188,19 @@ build(void)
   this->m_workflow.template make_condition<Pairwise_structural_alignment_module,
                                            Filtration_graph_CD_module,
                                            Filtration_graph_SFD_module>
-    (m_alignment, &Self::use_cd_filtration<Pairwise_structural_alignment_module>, //if the user has specified that we should use the rigid component graph
-     cd_one, &Self::initialize_filtration_graph_one<Pairwise_structural_alignment_module, Filtration_graph_CD_module>, //use that module
-     sfd_one, &Self::initialize_filtration_graph_one<Pairwise_structural_alignment_module, Filtration_graph_SFD_module>, //otherwise use the residue contact map module
+    (m_alignment, &Self::template use_cd_filtration<Pairwise_structural_alignment_module>, //if the user has specified that we should use the rigid component graph
+     cd_one, &Self::template initialize_filtration_graph_one<Pairwise_structural_alignment_module, Filtration_graph_CD_module>, //use that module
+     sfd_one, &Self::template initialize_filtration_graph_one<Pairwise_structural_alignment_module, Filtration_graph_SFD_module>, //otherwise use the residue contact map module
      "Use rigid component graph", 
      "Ordered set of residue pairs");
 
   //conditional flow
-  this->m_workflow.make_condition<Pairwise_structural_alignment_module,
+  this->m_workflow.template make_condition<Pairwise_structural_alignment_module,
                                   Filtration_graph_CD_module,
                                   Filtration_graph_SFD_module>
-    (m_alignment, &Self::use_cd_filtration<Pairwise_structural_alignment_module>, //if the user has specified that we should use the rigid component graph
-     cd_two, &Self::initialize_filtration_graph_two<Pairwise_structural_alignment_module, Filtration_graph_CD_module>, //use that module
-     sfd_two, &Self::initialize_filtration_graph_two<Pairwise_structural_alignment_module, Filtration_graph_SFD_module>, //otherwise use the residue contact map module
+    (m_alignment, &Self::template use_cd_filtration<Pairwise_structural_alignment_module>, //if the user has specified that we should use the rigid component graph
+     cd_two, &Self::template initialize_filtration_graph_two<Pairwise_structural_alignment_module, Filtration_graph_CD_module>, //use that module
+     sfd_two, &Self::template initialize_filtration_graph_two<Pairwise_structural_alignment_module, Filtration_graph_SFD_module>, //otherwise use the residue contact map module
      "Use rigid component graph", 
      "Ordered set of residue pairs"); 
 

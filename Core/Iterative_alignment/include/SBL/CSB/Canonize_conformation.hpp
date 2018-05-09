@@ -523,8 +523,7 @@ namespace SBL
         {
           Point_3 center_of_mass(com[0], com[1], com[2]);
           Vector_3 CA_to_com(CAp, center_of_mass);
-          CA_to_com /= CGAL::sqrt(CA_to_com.squared_length());
-          CAp = CAp + 2 * CA_to_com;
+          CAp = CAp + 2 * CA_to_com / CGAL::sqrt(CA_to_com.squared_length());
         }
       segment.insert(std::make_pair(0, CAp));
 
@@ -539,8 +538,7 @@ namespace SBL
                 {
                   Point_3 center_of_mass(com[0], com[1], com[2]);
                   Vector_3 CA_to_com(CApk, center_of_mass);
-                  CA_to_com /= CGAL::sqrt(CA_to_com.squared_length());
-                  CApk = CApk + 2 * CA_to_com;
+                  CApk = CApk + 2 * CA_to_com / CGAL::sqrt(CA_to_com.squared_length());
                 }
               segment.insert(std::make_pair(i, CApk));
               p = q.second;
@@ -560,8 +558,7 @@ namespace SBL
                 {
                   Point_3 center_of_mass(com[0], com[1], com[2]);
                   Vector_3 CA_to_com(CApk, center_of_mass);
-                  CA_to_com /= CGAL::sqrt(CA_to_com.squared_length());
-                  CApk = CApk + 2 * CA_to_com;
+                  CApk = CApk + 2 * CA_to_com / CGAL::sqrt(CA_to_com.squared_length());
                 }
               segment.insert(std::make_pair(i, CApk));
               p = q.second;
