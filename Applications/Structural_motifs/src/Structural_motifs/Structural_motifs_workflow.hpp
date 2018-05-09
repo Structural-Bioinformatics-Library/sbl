@@ -188,7 +188,7 @@ public:
   typedef SBL::Modules::T_Pairwise_structural_alignment_module<Traits, Alignment_engine>                                       Pairwise_structural_alignment_module;
 
   //! Iterative alignment
-  typedef T_Iterative_alignment_module<Traits>                                                                                 Iterative_alignment_module;
+  typedef SBL::Modules::T_Iterative_alignment_module<Traits>                                                                   Iterative_alignment_module;
 
   //! A filter iterator. Filters can be turned on and off. First filters on domains. Also filters on disulfide bonds.
   typedef boost::filter_iterator<Filter_residues, Residues_iterator>                                                           Residue_filter_iterator;

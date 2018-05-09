@@ -70,7 +70,12 @@ namespace SBL
     //List of classes
     template <class ModuleTraits> class T_RMSD_comb_for_motifs_module;
 
-
+    /**
+       \sbl_add_module{Molecular_distances, T_RMSD_comb_for_motifs_module,
+       Undefined.,
+       Undefined
+       }
+    */
     template <class ModuleTraits>
     class T_RMSD_comb_for_motifs_module : public SBL::Modules::Module_base
     {
@@ -199,7 +204,7 @@ namespace SBL
       //! \copydoc SBL::Modules::Module_base::report
       inline void report(const std::string& prefix);
 
-      //! \copydoc SBL::Modules::Module_base::serialize
+      //! Serialize the output of this module.
       template <class Archive>
       inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version);
 

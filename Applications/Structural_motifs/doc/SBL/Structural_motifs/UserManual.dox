@@ -34,7 +34,7 @@ with a global alignment between the two structures:
 
 \anchor eq-lrmsdratio
 \sbl_begin{equation}
-\eql{\lRMSDRatio \leq \tau}  
+\sbl_eqlc{\lRMSDRatio \leq \tau}  
 \sbl_end{equation}
 
 
@@ -80,17 +80,17 @@ matrix (DDM), a \eql{N \times N} symmetric matrix whose
 entries, also called scores, are given by:
 
 \sbl_begin{equation}
-\f{equation}{
-\scoreij  = \fabs{\distaij - \distbij}, i =  1, \dots, N, j=1,\dots, N.
-\f}
+\sbl_eqlc{\scoreij  = \fabs{\distaij - \distbij}, i = 1, \dots, N, j=1, \dots, N}
 \sbl_end{equation}
 
 Note that these distances quality the conservation of distances
 between \eql{\Calpha} between the two structures. 
 
-
+\td{above : distances *quality* the conservation ? }
 
 \subsection sec-Structural_motifs-step-two Step 2: Building the filtration and its space filling diagram
+
+\td{General remark : from section 3.1\, I understood that you use either CD either SFD\, but not the two of them (they are alternate methods of filtration). Either this is true and the next remarks in this section remains valid\, either it has to be explicited at the beginning of this section.}
 
 <p><b> Conserved distances (CD) filtration.</b> 
 For each molecule, consider a graph whose
@@ -104,6 +104,7 @@ increasing value, these graphs are nested.  We call this sequence of
 graphs the <em>conserved distances (CD) filtration</em>.
 
 
+\td{above : you said what are vertices but not the edges}
 
 <p><b> Space filling diagram (SFD) filtration.</b>
 Molecular models defined by union of balls are called space filling diagrams (SFD).
@@ -117,11 +118,16 @@ Upon sorting the scores \eql{\scoreij} by ascending value, define the <em> \eql{
 rank of a given a.a. as the smallest index of a score involving that \eql{\Calpha} (see details 
 in \cite cazals2018multiscale ).
 
+\td{above : alpha is used for calpha and for alpha complex. To experts not in geometry\, this is confusing I guess. At least put a remark.}
+
 For each molecule, to each index--say \eql{i}, corresponds a SFD
 containing only those a.a. whose index is \eql{\leq i}. In processing
 indices by increasing value, these SFD are nested.  We call this
 sequence of SFD the <em>SFD filtration</em>.
 
+\td{above : the index is the rank of the calpha ? Is it sorted by increasing rank as mentionned above ?}
+
+\td{above : If I understand\, this is not using the alpha complex filtration\, but the CD filtration to make nested SFD representations. It is confusing since you mentionned the alpha-complex filtration as the natural SFD filtration. May be move the part on the alpha-complex filtration in a remark here}
 
 
 <p><b> Persistence diagram.</b>
@@ -134,12 +140,13 @@ these c.c.  \cite cormen2009introduction, and track in particular the
 The collection of all these points \eql{\{(\text{birth date},
   \text{death date})\}} defines a 2D diagram called the
   <em>persistence diagram</em> \cite edelsbrunner2010computational .
-  Note that all point lie above the diagonal \eql{y=x}; moreover, the
+  Note that all points lie above the diagonal \eql{y=x}; moreover, the
   distance of a point to the diagonal is the lifetime of the
   c.c. associated to that point.
 
-To compute persistence diagrams, we use the
-\sbl_ref_package{Morse_theory_based_analyzer} package.
+To compute persistence diagrams, we use the \sbl_ref_package{Morse_theory_based_analyzer} package.
+
+\td{above : if I understand\, a cc appears when a a.a. appears in the SFD filtration\, 2 ccs *might* merge when inserting edges in the CD filtration ? If yes\, why not may it more clear ?}
 
 \subsection sec-Structural_motifs-step-three Step 3: Computing structural motifs
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -170,7 +177,7 @@ Practically, we impose constraints on motifs:
 <ul>
 <li>comparable points in PD: we impose a distance between points of at most \eql{\tau_{PD} (= 20)}</li>
 <li>size constraint: a motif should contain at least \eql{s_0 (= 20)} a.a.</li>
-<li>\latex{\lrmsd} ration: should be at most \eql{\tau (= 0.7)}</li>
+<li>\latex{\lrmsd} ratio: should be at most \eql{\tau (= 0.7)}</li>
 </ul>
 \sbl_end{remark}
 
@@ -184,6 +191,8 @@ on the structure, but not on the sequence. See details in the
 companion paper
 \sbl_end{remark}
 
+\td{reference to the companion paper ? Is it \cite cazals2018multiscale ?}
+
 \subsection sec-motifs-assessment Step 4: Filtering structural motifs
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
@@ -194,6 +203,8 @@ As detailed in \cite cazals2018multiscale , motifs are filtered in two ways:
 \li <b> Statistical significance. </b> The statistical significance of
 motifs is obtained via a two-sample-test p-value calculation (Wilcoxon
 Mann-Whitney), comparing the motifs obtained against random motifs.
+
+\td{Hasse diagram is a general term. You mean that you make a poset of the motifs by inclusion of the a.a and represent this poset with a Hasse diagram ?}
 
 \subsection sec-motifs-iterative-alignment Bonus steps: combined RMSD and seeding iterative alignment
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -215,7 +226,7 @@ As explained above, the detection of motifs hinges on two ingredients:
 \li An initial seed alignment. We use two seed  aligners (\latex{\apurva}, \latex{\kpax});
 
 \li A filtration. We use two options: the filtration of 
-conserved distances (CD), and the filtration based on  space filling diagrams (SF).
+conserved distances (CD), and the filtration based on  space filling diagrams (SFD).
 
 Combining these yields four methods:
 
@@ -237,6 +248,10 @@ By default, all the executables search for structural motifs which are then used
 The results of these two bonus calculations are always output.
 \sbl_end{remark}
 
+\td{above : strutural motifs for conformations matches the identity
+alignment ? If so\, it should be explicited (identity = conformations
+?)\, otherwise\, I do not get the match with the four previous methods}
+
 
 \subsection sec-Structural_motifs-impl-input Input: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -248,6 +263,8 @@ The main inputs  of any of the aforementioned programs are as follows:
 \li  is a pair of proteins, in PDB file format.
 
 \li Possibly a specification of domains for these proteins. This enables searching for motifs in nested regions of the protein. The specification file is a simpler version of the one described in \sbl_ref_package{MolecularSystemLabelsTraits} : one line per domain containing in sequential order the domain name, the number of residue ranges and the residue sequence number ranges (examples below).  
+
+\td{above : what is a pair of proteins ?}
 
 A basic calculation is launched as follows:
 
@@ -279,7 +296,7 @@ If no domains are specified using the --load-domains option, the executable sear
 
 <tr><td><a HREF="../demos/data/1URZ.pdb"> PDB file </a></td> <td> A PDB file (TBEV post-fusion glycoprotein) </td></tr>
 
-<tr><td><a HREF="../demos/data/1URZ.dom"> PDB file </a></td> <td> A .dom domain specification file) </td></tr>
+<tr><td><a HREF="../demos/data/1URZ.dom"> Domains specification file </a></td> <td> A .dom domain specification file) </td></tr>
 
 </table>
 <b> Input files for the run described in section \ref sec-ballcovor-using-balls-input .</b>
@@ -300,17 +317,15 @@ The output provides statistics for all the structural motifs that were found alo
 
 <tr><td>File Name </td> <td> Description </td> </tr>
 
-<tr><td><a HREF="../demos/results/conformations_sf/sbl-structural-motifs-conformations__log.txt"> .txt file </a></td> <td> Run log. </td></tr>
+<tr><td><a HREF="../demos/results/conformations-sf/sbl-structural-motifs-conformations__log.txt"> Plain text file </a></td> <td> Run log. </td></tr>
 
-<tr><td><a HREF="../demos/results/sbl-structural-motifs-conformations__alignment.txt"> .txt file </a></td> <td> The initial alignment (for re-running purposes). </td></tr>
+<tr><td><a HREF="../demos/results/conformations-sf/sbl-structural-motifs-conformations__alignment.txt"> Plain text file </a></td> <td> The initial alignment (for re-running purposes). </td></tr>
 
-<tr><td><a HREF="../demos/results/sbl-structural-motifs-conformations__persistent_motifs.xml"> .xml file </a></td> <td> XML Archive of all the found structural motifs. </td></tr>
+<tr><td><a HREF="../demos/results/conformations-sf/sbl-structural-motifs-conformations__persistent_motifs.xml"> XML archive file </a></td> <td> XML Archive of all the found structural motifs. </td></tr>
 
-<tr><td><a HREF="../demos/results/sbl-structural-motifs-conformations_motif_graph.xml"> .xml file </a></td> <td> XML Archive of the so-called motif graph (see \sbl_ref_package{Molecular_distances_flexible}. </td></tr>
+<tr><td><a HREF="../demos/results/conformations-sf/sbl-structural-motifs-conformations_motif_graph.xml"> XML archive file </a></td> <td> XML Archive of the so-called motif graph (see \sbl_ref_package{Molecular_distances_flexible}. </td></tr>
 
-<tr><td><a HREF="../demos/results/sbl-structural-motifs-conformations_motif_graph.xml"> .xml file </a></td> <td> XML Archive of the so-called motif graph (see \sbl_ref_package{Molecular_distances_flexible}. </td></tr>
-
-<tr><td><a HREF="../demos/results/sbl-structural-motifs-conformations__hasse_diagram_one.dot"> .dot file </a></td> <td> Hasse diagram of motifs. Each motif is identified with a unique index </td></tr>
+<tr><td><a HREF="../demos/results/conformations-sf/sbl-structural-motifs-conformations__hasse_diagram_one.dot"> GraphViz file </a></td> <td> Hasse diagram of motifs. Each motif is identified with a unique index </td></tr>
 
 </table>
 <b> Output files for the run described in section \ref sec-ballcovor-using-balls-input .</b>
@@ -355,6 +370,8 @@ These were implemented in the classes:
 
 \li SBL::CSB::T_Filtration_graph_CD<\sbl_tparam{Structure}>. Given an input structure, it builds an edge weighted graph. The vertices are the set of residues. The edge weights correspond to the order in which a residue pair appears in the ordering of \latex{$s_{ij}$} scores. The template parameter is the representation of a proteic structure. .
 
+\td{above : again, edges are not specified.}
+
 These two classes allow to switch between the different types of filtration. 
 
 \subsection sec-Structural_motifs-impl-mod Modules
@@ -374,6 +391,11 @@ In the second mode, it simply computes an alignment and a \eql{\lrmsd}. This is 
 
 \li SBL::Modules::T_Iterative_alignment_module<\sbl_tparam{ModuleTraits}> is used to seed an iterative aligner with the previously computed structural motifs. 
 
+\td{above : pre-processing step and step 1 ?}
+\td{above : SBL::Modules::T_Iterative_alignment_module is not documented. Also it is located in the Structural_motifs package rather than the Core Iterative_alignment package : normal ?}
+\td{above : SBL::Modules::T_RMSD_comb_for_motifs_module is not documented.}
+
+\td{above : it is said around 2 new modules\, but there are 5 bullets. if they are not new\, their package should be listed. Also\, the bullets from new / not new should be separated. Finally\, the bullets should start with the name of the module for a better visibility.}
 
 T_Structural_motifs_workflow:
 

@@ -58,6 +58,15 @@ namespace SBL
 //List of classes
     template <class Structure> class T_Filtration_graph_CD;
 
+    /**
+       \sbl_add_package_internal_class{Structural_motifs,
+       \class T_Filtration_graph_CD
+     
+       \brief Build and represent the filtration of a structure based on the c-alpha rank order.
+
+       \details Build and represent the filtration of a structure based on the c-alpha rank order.
+       }
+    */
     template <class Structure>
     class T_Filtration_graph_CD
     {
