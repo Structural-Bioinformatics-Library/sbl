@@ -98,17 +98,20 @@ and combined into a \eql{\rmsdcomb}.
 \section sec-Molecular_distances_flexible-using-prot  Combined RMSD for proteins
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\tored{Romain: can you comment on the 5 scenarios?}
+\tored{Romain: check the intro}
 
+In the following, we apply \rmsd calculations to several scenarios,
+which we classify as a function of the protein type (a single polypeptide chain (PC),
+or several PCs):
 
-\li Comparing n chains of one protein.
-\li Comparing two polypeptide chains.
+\li For one  protein with quaternary structure, we compare the polypeptide chains.
 
-\li Comparing N chains of two proteins.
-\li Comparing N polypeptide chains.
+\li For two  proteins, we  distinguish two cases: 
+if the protein has a single chain, a combined \rmsd is reported;
+if it has several chains, a matrix is reported.
 
-\li Comparing M chains of N proteins.
-
+\li for \eql{N\geq 2} proteins, we also distinguish two cases,
+depending on the number of polypeptide chains.
 
 
 \subsection sec-Molecular_distances_flexible-prereqs-prot Pre-requisites
