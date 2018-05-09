@@ -83,18 +83,20 @@ entries, also called scores, are given by:
 \sbl_eqlc{\scoreij  = \fabs{\distaij - \distbij}, i = 1, \dots, N, j=1, \dots, N}
 \sbl_end{equation}
 
-Note that these distances quality the conservation of distances
+Note that these distances qualify the conservation of distances
 between \eql{\Calpha} between the two structures. 
 
-\td{above : distances *quality* the conservation ? }
 
 \subsection sec-Structural_motifs-step-two Step 2: Building the filtration and its space filling diagram
 
-\td{General remark : from section 3.1\, I understood that you use either CD either SFD\, but not the two of them (they are alternate methods of filtration). Either this is true and the next remarks in this section remains valid\, either it has to be explicited at the beginning of this section.}
+\tored{In mathematics, a filtration is a (finite) sequence of nested
+spaces \cite edelsbrunner2010computational .  Our method uses a
+filtration which may be the conserved distances (CD) filtration or the
+space filling diagram (SFD) filtration }
 
-<p><b> Conserved distances (CD) filtration.</b> 
-For each molecule, consider a graph whose
-vertices represent a.a., and edges are weighted by the score
+<p><b> Conserved distances (CD) filtration.</b> For each molecule,
+consider a graph whose vertices represent a.a., and edges are
+associated with pairs of a.a.  Each edge is weighted by the score
 \eql{\scoreij}.  Assume that edges have been sorted in ascending
 order.
 
@@ -104,8 +106,6 @@ increasing value, these graphs are nested.  We call this sequence of
 graphs the <em>conserved distances (CD) filtration</em>.
 
 
-\td{above : you said what are vertices but not the edges}
-
 <p><b> Space filling diagram (SFD) filtration.</b>
 Molecular models defined by union of balls are called space filling diagrams (SFD).
 Geometric and topological properties of such diagrams
@@ -114,16 +114,21 @@ are encoded in the so-called
 (see \sbl_ref_package{Alpha_complex_of_molecular_model} ,
 as well as \sbl_ref_package{Space_filling_model_surface_volume} ).
 
-Upon sorting the scores \eql{\scoreij} by ascending value, define the <em> \eql{\Calpha}</em> 
-rank of a given a.a. as the smallest index of a score involving that \eql{\Calpha} (see details 
-in \cite cazals2018multiscale ).
+Upon sorting the scores \eql{\scoreij} by ascending value, define the
+<em>absolute \eql{\Calpha}</em> rank of a given a.a. as the smallest
+index of a score involving that \eql{\Calpha}.
+Finally, let the <em>\eql{\Calpha}</em> rank of a given a.a.
+be the index of its absolute \eql{\Calpha}</em> rank 
+(see details in cazals2018multiscale ).
 
-\td{above : alpha is used for calpha and for alpha complex. To experts not in geometry\, this is confusing I guess. At least put a remark.}
+
 
 For each molecule, to each index--say \eql{i}, corresponds a SFD
 containing only those a.a. whose index is \eql{\leq i}. In processing
 indices by increasing value, these SFD are nested.  We call this
 sequence of SFD the <em>SFD filtration</em>.
+
+\tored{discuss}
 
 \td{above : the index is the rank of the calpha ? Is it sorted by increasing rank as mentionned above ?}
 
