@@ -199,6 +199,9 @@ namespace SBL
 
     public: 
     
+      //! Return the reference centroid if any
+      inline const Point_3& get_reference_centroid(void)const; 
+    
       //! Make the rigid registration of the input points w.r.t the internal transformation.
       template <class PointContainer, class OutputIterator>
       inline OutputIterator transform(const PointContainer& points, OutputIterator out)const; 
@@ -543,6 +546,13 @@ namespace SBL
 	for(unsigned j = 0; j < it_x->dimension(); j++)
 	  *out = (*it_x)[j];
       return out;
+    }
+    
+    template <class FT>
+    const typename T_Point_cloud_rigid_registration_3<FT>::Point_3&
+    T_Point_cloud_rigid_registration_3<FT>::get_reference_centroid(void)const
+    {
+      return this->m_centroid;
     }
     
     template <class FT>

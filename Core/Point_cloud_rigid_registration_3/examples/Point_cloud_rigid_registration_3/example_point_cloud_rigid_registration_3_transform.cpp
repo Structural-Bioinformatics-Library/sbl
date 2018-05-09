@@ -57,6 +57,7 @@ int main(int argc, char *argv[])
     }
 
   std::cout << "Distance from first set of points and the transformed third set of points : " << d << std::endl;
+  std::cout << "Reference centroid : " << registration.get_reference_centroid() << std::endl;
 
   
 
