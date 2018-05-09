@@ -25,13 +25,13 @@ function, we wish to:
 
 \li extract sub-sequences accounting for this function,
 
-\li use these sequences to query a database se of sequences, to
+\li use these sequences to query a database of sequences, to
 ideally find proteins with the same function.
 
 These questions are especially challenging when the sequences
 associated with the structures provided have low sequence identity --
 say < 20%.  Our solution to this problem uses the identification of
-structurally conserved motifs, see \cite cazals2018multiscale.
+structurally conserved motifs, see \cite cazals2018multiscale
 and  \sbl_ref_package{Structural_motifs}.
 
 <p> In a nutshell, given two proteins, a <em> structural motif</em>
@@ -39,6 +39,7 @@ consists in two sets of a.a., one on each structure, such that the
 \eql{\lrmsd} of the motif is significantly smaller than that
 associated with a global alignment between the two structures.
 
+\td{above : twice in a nutshsell}
 
 <p><b> Overview of the method.</b>
 Given a (small) set of structures, our method consists of three main steps:
@@ -59,6 +60,10 @@ on linkers connecting these regions.
 hits are filtered, so as to retain the sequences with properties
 related to the function studied. See also the pacakge \sbl_ref_package{DB_manipulator} .
 
+\td{above : step 1 consists on dtecting all structural motifs from all pairs of structures ?}
+
+\td{above : what is uniprot ? Link ? Reference ?}
+
 \section sec-FunChaT-prereqs Pre-requisites
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
@@ -66,7 +71,7 @@ In the following, we detail the three steps just sketched.
 
 \subsection sec-FunChaT-structural-motifs Step 1: Structural motifs
 
-Given two proteins, <em> structural motif</em> consists in two sets of
+Given two proteins, a <em> structural motif</em> consists in two sets of
 a.a., one on each structure, such that the \eql{\lrmsd} of the motif is
 significantly smaller than that associated with a global alignment
 between the two structures. See package
@@ -79,8 +84,10 @@ between the two structures. See package
 \subsubsection sec-FunChaT-pcs Parameterized Consensus sequences
 
 Suppose the previous step yields a set \eql{\calM} of \eql{n} motifs. 
-To each structural motif \eql{m}, we asspociate its \sbl_eql{\lrmsd} ratio \eql{m}.
-We build \eql{\calR}, the set of all \sbl_eql{\lrmsd} ratios. 
+To each structural motif \eql{m}, we asspociate its \sbl_eql{\lrmsd} ratio \eql{r}.
+We build \eql{\calR}, the set of all \sbl_eql{\lrmsd} ratios.
+
+\td{above : If \eql{S} is the set of structures, then \eql{n = \frac{\mid S \mid(\mid S \mid-1)}{2}} ?}
 
 \sbl_begin{definition}
 Consider a structure \eql{i \in S} together with a \eql{\lrmsd} ratio \eql{r \in
@@ -152,7 +159,7 @@ We use this new HMM to perform a new query.
 
 We provide two executables: 
 
-\li The first one corresponds to the first step (described above
+\li The first one corresponds to the first step (described above)
 \li The second one packages both steps two and three.
 
 \subsection sec-FunChaT-using-input-step-one Step One Input: Specifications and File Types
@@ -197,11 +204,11 @@ the example run takes of the order of two hours on a laptop computer.
 
 <tr><td><a
 HREF="../demos/data/pdb/TBEV-1URZ.pdb">
-PDB File </a></td> <td> An .pdb file containing one of the processed structures. The script should be directed to a folder containing all PDB files of analyzed structures. </td></tr>
+PDB File </a></td> <td> A .pdb file containing one of the processed structures. The script should be directed to a folder containing all PDB files of analyzed structures. </td></tr>
 
 <tr><td><a
 HREF="../demos/data/FunChaT-default.spec">
-Spec File </a></td> <td> An .spec file containing the specification of the run. </td></tr>
+Spec File </a></td> <td> A .spec file containing the specification of the run. </td></tr>
 
 </table>
 <b> Input files for the run described in section \ref sec-FunChaT-using-input-step-one .</b>
@@ -258,7 +265,7 @@ Note that the process can be bootstrapped:
 \sbl_program_option_string{-r, Structural motifs results directory}
 \sbl_program_option_string{-f, Fasta file containing the full sequence of all partners}
 \sbl_program_option_string{-d, (Optional) The user can further decompose the sequence
-per domain (note that the previous step must have been run using domain specification files, see \sbl_ref_package{Structural_motifs})}
+per domain (note that the previous step must have been run using domain specification files\, see \sbl_ref_package{Structural_motifs})}
 \sbl_program_option_float{-t, The lRMSD threshold for the PCS}
 \sbl_program_option_string{-o, The directory in which the output should be dumped}
 \sbl_program_option_string{-a, The directory containing the fasta dump of the Uniprot DB}
@@ -291,9 +298,12 @@ previously computed HMM </td></tr>
 <b> Input files for the run described in section \ref sec-FunChaT-using-input-step-two-and-three.</b>
 </center>
 
+\td{above : HMM file missing}
+
 \subsection sec-FunChaT-using-output Step Two and Three Output: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+\td{all files are missing : is this linked to the next todo ?}
 \tored{todo: perform a new test run and show files here}
 
 \anchor table-funchat-output-files
@@ -304,10 +314,10 @@ previously computed HMM </td></tr>
 <tr><td>File Name </td> <td> Description </td> </tr>
 <tr><td><a
 HREF="../demos/results/hmm_results/sbl-FunChaT-all_hits.txt">
-txt file </a></td> <td> An .txt dump containing the list of accession codes
+Plain text file </a></td> <td> An .txt dump containing the list of accession codes
 obtained upon querying UniprotKB with the HMM. </td></tr>
 
-<tr><td><a HREF="../demos/results/hmm_results/sbl-FunChaT-filtered_hits.txt"> txt file </a></td> <td> A
+<tr><td><a HREF="../demos/results/hmm_results/sbl-FunChaT-filtered_hits.txt"> Plain text file </a></td> <td> A
 .txt dump containing the list of FILTERED accession codes upon querying
 UniprotKB with the HMM. </td></tr>
 
