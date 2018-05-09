@@ -50,7 +50,7 @@ users with  a script to
 \li build an <a HREF="https://www.sqlite.org/"> Sqlite</a>  database for \latex{\ncbitaxo},
 
 \li query the created databases and incorporate these queries into
-scripts.
+Python scripts.
 
 
 \section sec-DB-UniprotKB-prerequisites UniprotKB
@@ -59,7 +59,7 @@ scripts.
 \subsection sec-UniprotKB-DB Database
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-The UniProt Knowledge base (\latex{\uniprot}) is a database which
+The UniProt Knowledge Base (\latex{\uniprot}) is a database which
 aims at collecting data on proteins and their functional annotation.
 In this context, each protein sequence is associated with its
 co-called accession code, as defined above.
@@ -81,8 +81,8 @@ quite large, weighing approximatively 65Gb.
 \subsection sec-UniprotKB-wrapper Wrapper
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-The class Uniprot_wrapper is provided in the DB_manipulators.py
-package.  Initializing a Uniprot_wrapper object with the path to
+The class SBL::DB_manipulators::Uniprot_wrapper is provided in the DB_manipulators.py
+module.  Initializing a SBL::DB_manipulators::Uniprot_wrapper object with the path to
 <a HREF="https://www.sqlite.org/"> Sqlite</a>
  database opens a connection to the database, which is closed
 when the destructor is called.  From this wrapper, a user can access
