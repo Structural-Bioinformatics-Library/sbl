@@ -20,7 +20,7 @@ A package to build biased HMMs by exploiting the results of Structural motifs.}
 <p><b> Goals.</b>
 In this package, we consider the problem of protein function
 annotation and prediction from structural and sequence information. In
-a nutshell: given a set of polypeptide chains involved in the same
+short: given a set of polypeptide chains involved in the same
 function, we wish to:
 
 \li extract sub-sequences accounting for this function,
@@ -39,13 +39,12 @@ consists in two sets of a.a., one on each structure, such that the
 \eql{\lrmsd} of the motif is significantly smaller than that
 associated with a global alignment between the two structures.
 
-\td{above : twice in a nutshsell}
 
 <p><b> Overview of the method.</b>
 Given a (small) set of structures, our method consists of three main steps:
 
-\li (Step 1) The first step collects  structural motifs.
-See the package \sbl_ref_package{Structural_motifs}.
+\li (Step 1) The first step collects  structural motifs
+for all pairs of structures. See the package \sbl_ref_package{Structural_motifs}.
 
 \li (Step 2) Second, the sequences of the proteins and the
 sub-sequences of the motifs are used to compute multiple sequence
@@ -56,13 +55,12 @@ Note that combining sub-sequences and whole sequences is meant to bias
 the MSA towards the important regions, while yet retaining information
 on linkers connecting these regions.  
 
-\li (Step 3) The HMM are used to query \latex{\uniprot}. The obtained
-hits are filtered, so as to retain the sequences with properties
-related to the function studied. See also the pacakge \sbl_ref_package{DB_manipulator} .
+\li (Step 3) The HMM are used to query the database of protein
+sequences and functional annotations <a HREF="http://www.uniprot.org/">
+UniProt</a>.  The obtained hits are filtered, so as to retain the
+sequences with properties related to the function studied. See also
+the pacakge \sbl_ref_package{DB_manipulator} .
 
-\td{above : step 1 consists on dtecting all structural motifs from all pairs of structures ?}
-
-\td{above : what is uniprot ? Link ? Reference ?}
 
 \section sec-FunChaT-prereqs Pre-requisites
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -74,8 +72,11 @@ In the following, we detail the three steps just sketched.
 Given two proteins, a <em> structural motif</em> consists in two sets of
 a.a., one on each structure, such that the \eql{\lrmsd} of the motif is
 significantly smaller than that associated with a global alignment
-between the two structures. See package
-\sbl_ref_package{Structural_motifs} for the details.
+between the two structures. 
+
+Note that two proteins typically generate several motifs, which can be
+filtered using motif inclusion and statistical significance.
+See the package \sbl_ref_package{Structural_motifs} for the details.
 
 
 
@@ -87,7 +88,6 @@ Suppose the previous step yields a set \eql{\calM} of \eql{n} motifs.
 To each structural motif \eql{m}, we asspociate its \sbl_eql{\lrmsd} ratio \eql{r}.
 We build \eql{\calR}, the set of all \sbl_eql{\lrmsd} ratios.
 
-\td{above : If \eql{S} is the set of structures, then \eql{n = \frac{\mid S \mid(\mid S \mid-1)}{2}} ?}
 
 \sbl_begin{definition}
 Consider a structure \eql{i \in S} together with a \eql{\lrmsd} ratio \eql{r \in
