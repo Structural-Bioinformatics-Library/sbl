@@ -12,9 +12,12 @@
 
 \tableofcontents
 
+
 \section sec-DB_manipulator-intro Introduction
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
+\td{general remark : DB manipulator is too much generic as a name for
+what it does. Also, the main module is called DB_manipulators VS the
+package name DB_manipulator}
 
 
 When working with protein databases such as \latex{\uniprot}, it is
@@ -111,17 +114,19 @@ superkingdom,  kingdom,  phylum, class, order, family, genus, species.
 
 \latex{\ncbitaxo}: provides a custom dump (ftp://ftp.ncbi.nlm.nih.gov/pub/taxonomy/).
 Download the taxdump.tar.gz archive.
-The database is designed as a tree. For each node, the script instnantiates:
+The database is designed as a tree. For each node, the script instantiates:
 \li The \latex{\ncbitaxo} taxid: this integer uniquely characterizes a taxon in the \latex{\ncbitaxo} database.
 \li The name of the taxon (i.e. Vertebrates, Bacteria, etc...).
 \li the \latex{\ncbitaxo} taxid of its parent rank. If the current node is a root this is the same as its own taxid.
 \li The name of the taxonomic rank (i.e. Superkingdom, Kingdom, Phylum, etc..)
 
+\td{above : which script ?}
+
 \subsection sec-NCBI-taxo Wrapper
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-The class NCBI_wrapper is provided in the DB_manipulators.py package.
-Initializing a NCBI_wrapper object with the path to sqlite database
+The class SBL::DB_manipulators::NCBI_wrapper is provided in the DB_manipulators.py module.
+Initializing a SBL::DB_manipulators::NCBI_wrapper object with the path to sqlite database
 opens a connection to the database, which is closed when the
 destructor is called.  From this wrapper, a user can access the
 taxonomic information of a protein through an NCBI taxid. Note that
@@ -158,7 +163,7 @@ sequence is called a <em>hit</em>.
 \sbl_end{definition}
 
 
-The class Hits_manager is provided in the DB_hit_manager.py package.
+The class SBL::DB_hit_manager::Hits_manager is provided in the DB_hit_manager.py module.
 It takes a set of accession codes as argument and instantiates the following
 fields for each hit:
 \li An annotated sequence (using the Phobius annotator by default), see
@@ -183,7 +188,7 @@ As for sequence filters (see \sbl_ref_package{Protein_sequence_annotator}),
 users can define their own filters. 
 \sbl_end{remark}
 
-The class Hits_manager provides a function which returns all the hits, as well as a function that takes
+The class SBL::DB_hit_manager::Hits_manager provides a function which returns all the hits, as well as a function that takes
 as argument a <em>hit filter</em> and returns filtered hits. 
 
 \section sec-DB_manipulator-exple Example

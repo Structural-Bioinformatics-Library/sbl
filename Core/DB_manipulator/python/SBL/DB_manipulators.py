@@ -1,6 +1,4 @@
 # A wrapper for the SQLITE3 Data bases (Uniprot or NCBI) 
-import sys
-import sqlite3
 """
 Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
 All rights reserved.
@@ -25,10 +23,12 @@ If not, see <http://sbl.inria.fr/license>
 Author(s)     : Romain Tetley <romaintetley@gmail.com> 
                 Frederic Cazals <Frederic.Cazals@inria.fr>
 """
+import sys
+import sqlite3
 
-##\sbl_add_package_main_class{HMMER_Wrapper, HMM,
-##  HMM wrapper class.,
-##  \details HMM wrapper class.
+##\sbl_add_package_main_class{DB_manipulator, Uniprot_wrapper,
+##  Undefined,
+##  \details Undefined.
 ##}
 class Uniprot_wrapper:
 
@@ -63,6 +63,10 @@ class Uniprot_wrapper:
             print "Problem: %s" % accession_code
             return ""
 
+##\sbl_add_package_main_class{DB_manipulator, NCBI_wrapper,
+##  Undefined,
+##  \details Undefined.
+##}
 class NCBI_wrapper:
 
     def __init__(self, db_path):
