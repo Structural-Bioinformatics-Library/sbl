@@ -132,6 +132,8 @@ sequence of SFD the <em>SFD filtration</em>.
 
 \td{above : the index is the rank of the calpha ? Is it sorted by increasing rank as mentionned above ?}
 
+\tored{discuss}
+
 \td{above : If I understand\, this is not using the alpha complex filtration\, but the CD filtration to make nested SFD representations. It is confusing since you mentionned the alpha-complex filtration as the natural SFD filtration. May be move the part on the alpha-complex filtration in a remark here}
 
 
@@ -193,10 +195,9 @@ from the fact that a motif is defined upon performing a structural
 alignment on two connected components (from sublevel sets of the CD or
 SFD filtration).  In practice, though, motifs are generally connected
 on the structure, but not on the sequence. See details in the
-companion paper
+companion paper \cite cazals2018multiscale .
 \sbl_end{remark}
 
-\td{reference to the companion paper ? Is it \cite cazals2018multiscale ?}
 
 \subsection sec-motifs-assessment Step 4: Filtering structural motifs
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -204,6 +205,8 @@ companion paper
 As detailed in \cite cazals2018multiscale , motifs are filtered in two ways:
 
 \li <b>Motif inclusion.</b> A Hasse diagram is used to detect the nestedness of motifs.
+The Hasse diagram is defined from the partial order
+induced by the inclusion toto
 
 \li <b> Statistical significance. </b> The statistical significance of
 motifs is obtained via a two-sample-test p-value calculation (Wilcoxon
