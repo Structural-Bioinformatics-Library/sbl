@@ -130,6 +130,11 @@ The following example shows how to store the transformation defined by
 the rigid registration of a point cloud onto another one, so as to
 later use this  transformation to transform any  point cloud.
 
+Note that in this example, variable points2 is registered onto points1, so that
+the reference centroid is that of point1. Which means that in applying the optimal
+rigid motion to points3, the centroid of the transformed points3 coincides with 
+that of points1.
+
 \include "Point_cloud_rigid_registration_3/example_point_cloud_rigid_registration_3_transform.cpp" 
 
 \section sec-registration-applis Applications
