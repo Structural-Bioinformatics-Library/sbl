@@ -89,16 +89,16 @@ between \eql{\Calpha} between the two structures.
 
 \subsection sec-Structural_motifs-step-two Step 2: Building the filtration and its space filling diagram
 
-\tored{In mathematics, a filtration is a (finite) sequence of nested
+In mathematics, a filtration is a (finite) sequence of nested
 spaces \cite edelsbrunner2010computational .  Our method uses a
 filtration which may be the conserved distances (CD) filtration or the
-space filling diagram (SFD) filtration }
+space filling diagram (SFD) filtration.
 
 <p><b> Conserved distances (CD) filtration.</b> For each molecule,
 consider a graph whose vertices represent a.a., and edges are
-associated with pairs of a.a.  Each edge is weighted by the score
-\eql{\scoreij}.  Assume that edges have been sorted in ascending
-order.
+associated with all pairs of a.a (complete graph).  Each edge is
+weighted by the score \eql{\scoreij}.  Assume that edges have been
+sorted in ascending order.
 
 To each edge weight--say \eql{w}, corresponds a graph containing only
 those edges whose weight is \eql{\leq w}. In processing edges by
@@ -128,15 +128,6 @@ containing only those a.a. whose index is \eql{\leq i}. In processing
 indices by increasing value, these SFD are nested.  We call this
 sequence of SFD the <em>SFD filtration</em>.
 
-\tored{discuss}
-
-\td{above : the index is the rank of the calpha ? Is it sorted by increasing rank as mentionned above ?}
-
-\tored{discuss}
-
-\td{above : If I understand\, this is not using the alpha complex filtration\, but the CD filtration to make nested SFD representations. It is confusing since you mentionned the alpha-complex filtration as the natural SFD filtration. May be move the part on the alpha-complex filtration in a remark here}
-
-
 <p><b> Persistence diagram.</b>
 For either filtration, let us focus on connected components, which
 appear and disappear when inserting edges (CD filtration) or a.a.
@@ -153,7 +144,6 @@ The collection of all these points \eql{\{(\text{birth date},
 
 To compute persistence diagrams, we use the \sbl_ref_package{Morse_theory_based_analyzer} package.
 
-\td{above : if I understand\, a cc appears when a a.a. appears in the SFD filtration\, 2 ccs *might* merge when inserting edges in the CD filtration ? If yes\, why not may it more clear ?}
 
 \subsection sec-Structural_motifs-step-three Step 3: Computing structural motifs
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -204,15 +194,15 @@ companion paper \cite cazals2018multiscale .
 
 As detailed in \cite cazals2018multiscale , motifs are filtered in two ways:
 
-\li <b>Motif inclusion.</b> A Hasse diagram is used to detect the nestedness of motifs.
-The Hasse diagram is defined from the partial order
-induced by the inclusion toto
+\li <b>Motif inclusion.</b> A Hasse diagram is used to detect the
+nestedness of motifs.  The Hasse diagram is defined from the partial
+order induced by the inclusion between sets of a.a. defining
+structural motifs.
 
 \li <b> Statistical significance. </b> The statistical significance of
 motifs is obtained via a two-sample-test p-value calculation (Wilcoxon
 Mann-Whitney), comparing the motifs obtained against random motifs.
 
-\td{Hasse diagram is a general term. You mean that you make a poset of the motifs by inclusion of the a.a and represent this poset with a Hasse diagram ?}
 
 \subsection sec-motifs-iterative-alignment Bonus steps: combined RMSD and seeding iterative alignment
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -231,7 +221,10 @@ structural motifs can be used to seed an iterative aligner (see
 
 As explained above, the detection of motifs hinges on two ingredients:
 
-\li An initial seed alignment. We use two seed  aligners (\latex{\apurva}, \latex{\kpax});
+\li An initial seed alignment. To handle two different proteins, we
+ use two seed aligners (\latex{\apurva}, \latex{\kpax}).  To handle
+ two conformations of the same protein, the trivial identity alignment
+ is used.
 
 \li A filtration. We use two options: the filtration of 
 conserved distances (CD), and the filtration based on  space filling diagrams (SFD).
@@ -256,10 +249,6 @@ By default, all the executables search for structural motifs which are then used
 The results of these two bonus calculations are always output.
 \sbl_end{remark}
 
-\td{above : strutural motifs for conformations matches the identity
-alignment ? If so\, it should be explicited (identity = conformations
-?)\, otherwise\, I do not get the match with the four previous methods}
-
 
 \subsection sec-Structural_motifs-impl-input Input: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -268,11 +257,10 @@ We illustrate how to run the program on one executable. The other executables ar
 
 The main inputs  of any of the aforementioned programs are as follows:
 
-\li  is a pair of proteins, in PDB file format.
+\li  A pair of proteins, in PDB file format.
 
 \li Possibly a specification of domains for these proteins. This enables searching for motifs in nested regions of the protein. The specification file is a simpler version of the one described in \sbl_ref_package{MolecularSystemLabelsTraits} : one line per domain containing in sequential order the domain name, the number of residue ranges and the residue sequence number ranges (examples below).  
 
-\td{above : what is a pair of proteins ?}
 
 A basic calculation is launched as follows:
 
@@ -374,11 +362,28 @@ The implementation is straight-forward: each step described in the previous sect
 
 The package \sbl_ref_package{Structural_motifs} uses two novel data structures, the filtration graphs.
 These were implemented in the classes:
-\li SBL::CSB::T_Filtration_graph_SFD<\sbl_tparam{Structure}, \sbl_tparam{AlphaComplex}>. Given an input structure, it builds a vertex weighted graph. This graph corresponds to the history of contacts between residues upon inserting them in a given order. The order is associated with a filtration function, in our case the \eql{\Calpha} ranks. The first template parameter is the representation of a proteic structure. It should contain residues which provide access to their \eql{\Calpha} ranks as well as to their usual information. The second parameter is an alpha complex. Practically, we use the class defined in \sbl_ref_package{Alpha_complex_of_molecular_model}.
 
-\li SBL::CSB::T_Filtration_graph_CD<\sbl_tparam{Structure}>. Given an input structure, it builds an edge weighted graph. The vertices are the set of residues. The edge weights correspond to the order in which a residue pair appears in the ordering of \latex{$s_{ij}$} scores. The template parameter is the representation of a proteic structure. .
+\li SBL::CSB::T_Filtration_graph_SFD<\sbl_tparam{Structure},
+\sbl_tparam{AlphaComplex}>. Given an input structure, it builds a
+vertex weighted graph. This graph corresponds to the history of
+contacts between residues upon inserting them in a given order. The
+order is associated with a filtration function, in our case the
+\eql{\Calpha} ranks. The first template parameter is the
+representation of a proteic structure. It should contain residues
+which provide access to their \eql{\Calpha} ranks as well as to their
+usual information. The second parameter is an alpha
+complex. Practically, we use the class defined in
+\sbl_ref_package{Alpha_complex_of_molecular_model}.
 
-\td{above : again, edges are not specified.}
+\li SBL::CSB::T_Filtration_graph_CD<\sbl_tparam{Structure}>. Given an
+input structure, it builds an edge weighted graph. The vertices are
+the set of residues, and the edges correspond to all pairs of
+a.a. (complete graph). The edge weights correspond to the order in
+which a residue pair appears in the ordering of \latex{$s_{ij}$}
+scores. The template parameter is the representation of a proteic
+structure. .
+
+
 
 These two classes allow to switch between the different types of filtration. 
 
@@ -388,7 +393,6 @@ The package \sbl_ref_package{Structural_motifs} is centered around to main new m
 
 \li SBL::Modules::T_Pairwise_structural_alignment_module<\sbl_tparam{ModuleTraits}> inherits from SBL::Modules::T_Alignment_structures_module<\sbl_tparam{ModuleTraits}>.
 This module has two run modes. In the first mode, it computes a structural alignment between the two input structures and the \latex{$s_{ij}$} ordering.
-This corresponds to the pre-processing step and step 1.
 In the second mode, it simply computes an alignment and a \eql{\lrmsd}. This is necessary for step 4.
 
 \li SBL::Modules::T_Filtration_graph_module<\sbl_tparam{ModuleTraits}> is the module associated with the previously defined classes. It is used for step 2 of the computation. 
@@ -399,7 +403,7 @@ In the second mode, it simply computes an alignment and a \eql{\lrmsd}. This is 
 
 \li SBL::Modules::T_Iterative_alignment_module<\sbl_tparam{ModuleTraits}> is used to seed an iterative aligner with the previously computed structural motifs. 
 
-\td{above : pre-processing step and step 1 ?}
+
 \td{above : SBL::Modules::T_Iterative_alignment_module is not documented. Also it is located in the Structural_motifs package rather than the Core Iterative_alignment package : normal ?}
 \td{above : SBL::Modules::T_RMSD_comb_for_motifs_module is not documented.}
 
