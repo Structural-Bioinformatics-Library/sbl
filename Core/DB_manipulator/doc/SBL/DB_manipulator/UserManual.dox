@@ -82,7 +82,7 @@ quite large, weighing approximatively 65Gb.
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The class SBL::DB_manipulators::Uniprot_wrapper is provided in the DB_manipulators.py
-module.  Initializing a Uniprot_wrapper object with the path to
+module.  Initializing a SBL::DB_manipulators::Uniprot_wrapper object with the path to
 <a HREF="https://www.sqlite.org/"> Sqlite</a>
  database opens a connection to the database, which is closed
 when the destructor is called.  From this wrapper, a user can access
