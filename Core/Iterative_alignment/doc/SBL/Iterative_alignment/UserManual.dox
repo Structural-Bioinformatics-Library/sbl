@@ -20,7 +20,7 @@
 
 <p><b>Structural alignments.</b>
 
-Given two structures, a structural alignment is matching between
+Given two structures, a structural alignment is a matching between
 structural motifs within these structures.  The problem has many
 variants, depending on (i) the representation used, (ii) the score
 optimized, and (iii) the optimization algorithm used.
