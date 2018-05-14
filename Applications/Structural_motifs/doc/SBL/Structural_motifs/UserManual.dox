@@ -118,7 +118,7 @@ Upon sorting the scores \eql{\scoreij} by ascending value, define the
 <em>absolute \eql{\Calpha}</em> rank of a given a.a. as the smallest
 index of a score involving that \eql{\Calpha}.
 Finally, let the <em>\eql{\Calpha}</em> rank of a given a.a.
-be the index of its absolute \eql{\Calpha}</em> rank 
+be the index of its absolute <em>\eql{\Calpha}</em> rank 
 (see details in cazals2018multiscale ).
 
 

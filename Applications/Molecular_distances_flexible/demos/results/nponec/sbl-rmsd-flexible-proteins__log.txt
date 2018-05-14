@@ -1,4 +1,4 @@
-Running:  /user/rtetley/home/projects/proj-soft/sbl/Applications/Molecular_distances_flexible/src/Molecular_distances_flexible/build/sbl-lrmsd-flexible-proteins.exe --pdb-file data/pdb_files/SFV-1RER.pdb --domain-labels data/spec_files/SFV.spec --chains ABC --pdb-file data/pdb_files/TBEV.pdb --domain-labels data/spec_files/TBEV.spec --chains ABC --pdb-file data/pdb_files/EFF1.pdb --domain-labels data/spec_files/EFF1.spec --chains ABC --chain-mapping data/mapping.txt -d results/npnc -v -l --allow-incomplete-chains -p 3
+Running:  /user/rtetley/home/projects/proj-soft/sbl/Applications/Molecular_distances_flexible/src/Molecular_distances_flexible/build/sbl-rmsd-flexible-proteins.exe --pdb-file data/pdb_files/SFV-1RER.pdb --domain-labels data/spec_files/SFV.spec --chains A --pdb-file data/pdb_files/TBEV.pdb --domain-labels data/spec_files/TBEV.spec --chains A --pdb-file data/pdb_files/EFF1.pdb --domain-labels data/spec_files/EFF1.spec --chains A -d results/nponec -v -l --allow-incomplete-chains -p 3
 
 Protein loader
 Statistics:
@@ -6,26 +6,26 @@ Covalent Structure File Loader statistics:
 Number of loaded proteins: 3
 Details for each protein :
 -- structure 1:
--- -- Number of loaded atoms: 8979
--- -- Number of particles: 17817
--- -- Number of modeled particles: 8979
--- -- Number of bonds: 18045
--- -- Number of modeled bonds: 9207
+-- -- Number of loaded atoms: 2993
+-- -- Number of particles: 5939
+-- -- Number of modeled particles: 2993
+-- -- Number of bonds: 6015
+-- -- Number of modeled bonds: 3069
 -- -- Number of built disulfide bonds: 8 / 8
 -- structure 2:
--- -- Number of loaded atoms: 8803
--- -- Number of particles: 17790
--- -- Number of modeled particles: 8803
--- -- Number of bonds: 17958
--- -- Number of modeled bonds: 8971
--- -- Number of built disulfide bonds: 8 / 8
+-- -- Number of loaded atoms: 2921
+-- -- Number of particles: 5883
+-- -- Number of modeled particles: 2921
+-- -- Number of bonds: 5939
+-- -- Number of modeled bonds: 2977
+-- -- Number of built disulfide bonds: 6 / 6
 -- structure 3:
--- -- Number of loaded atoms: 10917
--- -- Number of particles: 21792
--- -- Number of modeled particles: 10917
--- -- Number of bonds: 21993
--- -- Number of modeled bonds: 11118
--- -- Number of built disulfide bonds: 8 / 8
+-- -- Number of loaded atoms: 3639
+-- -- Number of particles: 7264
+-- -- Number of modeled particles: 3639
+-- -- Number of bonds: 7331
+-- -- Number of modeled bonds: 3706
+-- -- Number of built disulfide bonds: 7 / 7
 
 Sub domains loader
 Statistics:
@@ -313,6 +313,6 @@ End Run
 General Statistics:
 
 Times elapsed for computations (in seconds):
--- Subdomain comparator: 0.128517
-Total: 0.128517
+-- Subdomain comparator: 0.038212
+Total: 0.038212
 

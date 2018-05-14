@@ -1,4 +1,4 @@
-Running:  /user/rtetley/home/projects/proj-soft/sbl/Applications/Molecular_distances_flexible/src/Molecular_distances_flexible/build/sbl-lrmsd-flexible-motifs.exe --pdb-file /user/rtetley/home/projects/proj-research/trunk/pdb/SFV-1RER.pdb --chains A --pdb-file /user/rtetley/home/projects/proj-research/trunk/pdb/RVFV.pdb --chains A --motif-file data/motifs.txt --allow-incomplete-chains -p 3 -v -d results/motifs -l
+Running:  /user/rtetley/home/projects/proj-soft/sbl/Applications/Molecular_distances_flexible/src/Molecular_distances_flexible/build/sbl-rmsd-flexible-motifs.exe --pdb-file /user/rtetley/home/projects/proj-research/trunk/pdb/SFV-1RER.pdb --chains A --pdb-file /user/rtetley/home/projects/proj-research/trunk/pdb/RVFV.pdb --chains A --motif-file data/motifs.txt --allow-incomplete-chains -p 3 -v -d results/motifs -l
 
 Protein loader
 Statistics:

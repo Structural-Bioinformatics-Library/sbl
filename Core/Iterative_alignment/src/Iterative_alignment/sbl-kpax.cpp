@@ -1,3 +1,5 @@
+//! \sbl_add_program_to_Core{sbl-kpax.exe, TODO, Iterative_alignment}
+
 #include <SBL/Models/Atom_with_hierarchical_info_and_annotations_traits.hpp>
 
 #include "Kpax_traits.hpp"

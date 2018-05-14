@@ -1,3 +1,4 @@
+//! \sbl_add_program_to_Core{sbl-d-family-matching-VI.exe, TODO, D_family_matching}
 #include <boost/program_options/options_description.hpp>
 #include <SBL/IO/Clustering_loader.hpp>
 #include <SBL/CADS/VI_computer.hpp>

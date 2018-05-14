@@ -1,3 +1,4 @@
+##\sbl_add_program_to_Applications{sbl-FunChaT-step-one.py, TODO, FunChaT}
 #! /usr/bin/python
 #Building hybrid HMMs from the motifs returned by the Rigid blocks algo
 

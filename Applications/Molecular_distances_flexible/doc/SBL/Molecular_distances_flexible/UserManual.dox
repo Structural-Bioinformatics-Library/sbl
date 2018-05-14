@@ -11,9 +11,6 @@
 
 \tableofcontents
 
-
-\tored{Tom: rename all exes as sbl-rmsd- instead of sbl-lrmsd}
-
 \section sec-Molecular_distances_flexible-goals  Goals
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
@@ -58,7 +55,7 @@ meant to stress the importance of certain particles. The weighted
 \rmsdw{A}{B} = \sqrt{\frac{1}{\sum_i w_i} \sum_{i=1,\dots, N} w_i \vvnorm{a_i-b_i}^2}  
 \f}
 
-Let \eql{g} a rigid motion from the the special Euclidean group \eql{SE(3)}.
+Let \eql{g} a rigid motion from the <a href="https://en.wikipedia.org/wiki/Euclidean_group#Direct_and_indirect_isometriesspecial"> special Euclidean group \eql{SE(3)}</a>.
 To perform a comparison of \eql{A} and \eql{B} oblivious to rigid motions, we
 use the so-called <em>least RMSD </em> \cite kabsch1976solution :
 \anchor def-lrmsdvw
@@ -91,23 +88,26 @@ and combined into a \eql{\rmsdcomb}.
 \subsection sec-Molecular_distances_flexible-input-conf Input
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+\td{todo}
+
 \subsection sec-Molecular_distances_flexible-Output-conf Output
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+\td{todo}
 
 \section sec-Molecular_distances_flexible-using-prot  Combined RMSD for proteins
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \tored{Romain: check the intro}
 
-In the following, we apply \rmsd calculations to several scenarios,
+In the following, we apply \eql{\rmsd} calculations to several scenarios,
 which we classify as a function of the protein type (a single polypeptide chain (PC),
 or several PCs):
 
 \li For one  protein with quaternary structure, we compare the polypeptide chains.
 
 \li For two  proteins, we  distinguish two cases: 
-if the protein has a single chain, a combined \rmsd is reported;
+if the protein has a single chain, a combined \eql{\rmsd} is reported;
 if it has several chains, a matrix is reported.
 
 \li for \eql{N\geq 2} proteins, we also distinguish two cases,
@@ -124,7 +124,7 @@ rather than conformations. The only difference is that a pairwise
 comparison requires an alignment, as discussed below.
 
 <p><b> Alignments.</b>
-In the SBL, alignments are defined in the package   \sbl_ref_package{Alignment_engines}.
+In the \SBL, alignments are defined in the package   \sbl_ref_package{Alignment_engines}.
 For the purpose of this package, we consider structural alignments in two settings:
 
 \li For two chains  with identical  sequence, the alignment is trivial as common residues are
@@ -134,13 +134,15 @@ retained and aligned.
 
 <p> <b>Symmetries.</b>
 Consider a quaternary structure which is a homo-multimer.  In case of
-symmetries, the question arises to decide which chains goes with
+symmetries, the question arises to decide which chain goes with
 which.
 
 \sbl_begin{definition}
 A a homo-multimer with symmetries, a matching is a one-one correspondence between
 the individual polypeptide chains.  
 \sbl_end{definition}
+
+\td{above : definition not clear.}
 
 \sbl_begin{remark}
 Symmetries are handled by the chain mapping scheme defined in Sec.  \ref sec-Molecular_distances_flexible-input-NPNC . 
@@ -170,7 +172,7 @@ axial symmetry. There are \eql{k} possible matchings.</li>
 \li A spec file for the sub-domain definitions (as in \sbl_ref_package{MolecularSystemLabelsTraits}).
 
 \verbatim
-sbl-lrmsd-flexible-conformations.exe --pdb-file data/pdb_files/SFV-1RER.pdb --domain-labels data/spec_files/SFV.spec --chains ABC -d results/onepnc -v -l
+sbl-rmsd-flexible-conformations.exe --pdb-file data/pdb_files/SFV-1RER.pdb --domain-labels data/spec_files/SFV.spec --chains ABC -d results/onepnc -v -l
 \endverbatim
 
 
@@ -207,11 +209,11 @@ Defines the subdomains as residue sequence number ranges </td></tr>
 
 <tr><td>Preview</td><td>File Name </td> <td> Description </td></tr>
 
-<tr><td>\sbl_embedded_txt{../examples/results/onepnc/sbl-lrmsd-flexible-conformations__log.txt, 150}</td> <td> <a HREF="../examples/results/onepnc/sbl-lrmsd-flexible-conformations__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b \eql{\sblrmsdflexconf} </td></tr>
+<tr><td>\sbl_embedded_txt{../examples/results/onepnc/sbl-rmsd-flexible-conformations__log.txt, 150}</td> <td> <a HREF="../examples/results/onepnc/sbl-rmsd-flexible-conformations__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b \eql{\sblrmsdflexconf} </td></tr>
 
-<tr><td>\sbl_embedded_txt{../examples/results/onepnc/sbl-lrmsd-flexible-conformations__weighted_lrmsd.txt,
+<tr><td>\sbl_embedded_txt{../examples/results/onepnc/sbl-rmsd-flexible-conformations__weighted_lrmsd.txt,
 150}</td> <td> <a
-HREF="../examples/results/onepnc/sbl-lrmsd-flexible-conformations__weighted_lrmsd.txt">
+HREF="../examples/results/onepnc/sbl-rmsd-flexible-conformations__weighted_lrmsd.txt">
 Distance matrix </a></td> <td> Distance matrix containing \eql{\rmsdcomb} between
 each chain  </td></tr>
 
@@ -229,7 +231,7 @@ sec-Molecular_distances_flexible-input-ONEPNC .</b>
 \li A spec file for the sub-domain definitions (as in \sbl_ref_package{MolecularSystemLabelsTraits}) for each chain.
 
 \verbatim
-$SBL_DIR/Applications/Molecular_distances_flexible/src/Molecular_distances_flexible/build/sbl-lrmsd-flexible-proteins.exe --pdb-file data/pdb_files/SFV-1RER.pdb --domain-labels data/spec_files/SFV.spec --chains A --pdb-file data/pdb_files/TBEV.pdb --domain-labels data/spec_files/TBEV.spec --chains A -d results/twoponec -v -l --allow-incomplete-chains -p 3
+$SBL_DIR/Applications/Molecular_distances_flexible/src/Molecular_distances_flexible/build/sbl-rmsd-flexible-proteins.exe --pdb-file data/pdb_files/SFV-1RER.pdb --domain-labels data/spec_files/SFV.spec --chains A --pdb-file data/pdb_files/TBEV.pdb --domain-labels data/spec_files/TBEV.spec --chains A -d results/twoponec -v -l --allow-incomplete-chains -p 3
 \endverbatim
 
 
@@ -255,11 +257,11 @@ The example input files are no different from the ones described in \ref sec-Mol
 
 <tr><td>Preview</td><td>File Name </td> <td> Description </td></tr>
 
-<tr><td>\sbl_embedded_txt{../examples/results/onepnc/sbl-lrmsd-flexible-proteins__log.txt, 150}</td> <td> <a HREF="../examples/results/twoponec/sbl-lrmsd-flexible-proteins__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b \eql{\sblrmsdflexprot} </td></tr>
+<tr><td>\sbl_embedded_txt{../examples/results/onepnc/sbl-rmsd-flexible-proteins__log.txt, 150}</td> <td> <a HREF="../examples/results/twoponec/sbl-rmsd-flexible-proteins__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b \eql{\sblrmsdflexprot} </td></tr>
 
-<tr><td>\sbl_embedded_txt{../examples/results/onepnc/sbl-lrmsd-flexible-proteins__labels_lrmsd.txt,
+<tr><td>\sbl_embedded_txt{../examples/results/onepnc/sbl-rmsd-flexible-proteins__labels_lrmsd.txt,
 150}</td> <td> <a
-HREF="../examples/results/onepnc/sbl-lrmsd-flexible-proteins__labels_lrmsd.txt">
+HREF="../examples/results/onepnc/sbl-rmsd-flexible-proteins__labels_lrmsd.txt">
 Label distances </a></td> <td> \eql{\lrmsd} between each of the defined subdomain labels  </td></tr>
 
 </table>
@@ -274,7 +276,7 @@ sec-Molecular_distances_flexible-input-TWOPONEC .</b>
 \subsubsection sec-Molecular_distances_flexible-input-three Input
 
 \verbatim
-$SBL_DIR/Applications/Molecular_distances_flexible/src/Molecular_distances_flexible/build/sbl-lrmsd-flexible-proteins.exe --pdb-file data/pdb_files/SFV-1RER.pdb --domain-labels data/spec_files/SFV.spec --chains ABC --pdb-file data/pdb_files/TBEV.pdb --domain-labels data/spec_files/TBEV.spec --chains ABC -d results/twoponec -v -l --allow-incomplete-chains -p 3
+$SBL_DIR/Applications/Molecular_distances_flexible/src/Molecular_distances_flexible/build/sbl-rmsd-flexible-proteins.exe --pdb-file data/pdb_files/SFV-1RER.pdb --domain-labels data/spec_files/SFV.spec --chains ABC --pdb-file data/pdb_files/TBEV.pdb --domain-labels data/spec_files/TBEV.spec --chains ABC -d results/twoponec -v -l --allow-incomplete-chains -p 3
 \endverbatim
 
 \subsubsection sec-Molecular_distances_flexible-output-three Output
@@ -285,11 +287,11 @@ $SBL_DIR/Applications/Molecular_distances_flexible/src/Molecular_distances_flexi
 
 <tr><td>Preview</td><td>File Name </td> <td> Description </td></tr>
 
-<tr><td>\sbl_embedded_txt{../examples/results/twopnc/sbl-lrmsd-flexible-proteins__log.txt, 150}</td> <td> <a HREF="../examples/results/twopnc/sbl-lrmsd-flexible-proteins__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b \eql{\sblrmsdflexprot} </td></tr>
+<tr><td>\sbl_embedded_txt{../examples/results/twopnc/sbl-rmsd-flexible-proteins__log.txt, 150}</td> <td> <a HREF="../examples/results/twopnc/sbl-rmsd-flexible-proteins__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b \eql{\sblrmsdflexprot} </td></tr>
 
-<tr><td>\sbl_embedded_txt{../examples/results/twopnc/sbl-lrmsd-flexible-proteins__weighted_lrmsd.txt,
+<tr><td>\sbl_embedded_txt{../examples/results/twopnc/sbl-rmsd-flexible-proteins__weighted_lrmsd.txt,
 150}</td> <td> <a
-HREF="../examples/results/twopnc/sbl-lrmsd-flexible-proteins__weighted_lrmsd.txt">
+HREF="../examples/results/twopnc/sbl-rmsd-flexible-proteins__weighted_lrmsd.txt">
 Distance matrix </a></td> <td> \eql{\rmsdcomb} between each of N chains </td></tr>
 
 </table>
@@ -304,7 +306,7 @@ sec-Molecular_distances_flexible-input-TWOPNC .</b>
 \subsubsection sec-Molecular_distances_flexible-input-four Input
 
 \verbatim
-$SBL_DIR/Applications/Molecular_distances_flexible/src/Molecular_distances_flexible/build/sbl-lrmsd-flexible-proteins.exe --pdb-file data/pdb_files/SFV-1RER.pdb --domain-labels data/spec_files/SFV.spec --chains A --pdb-file data/pdb_files/TBEV.pdb --domain-labels data/spec_files/TBEV.spec --chains A --pdb-file data/pdb_files/EFF1.pdb --domain-labels data/spec_files/EFF1.spec --chains A -d results/nponec -v -l --allow-incomplete-chains -p 3
+$SBL_DIR/Applications/Molecular_distances_flexible/src/Molecular_distances_flexible/build/sbl-rmsd-flexible-proteins.exe --pdb-file data/pdb_files/SFV-1RER.pdb --domain-labels data/spec_files/SFV.spec --chains A --pdb-file data/pdb_files/TBEV.pdb --domain-labels data/spec_files/TBEV.spec --chains A --pdb-file data/pdb_files/EFF1.pdb --domain-labels data/spec_files/EFF1.spec --chains A -d results/nponec -v -l --allow-incomplete-chains -p 3
 \endverbatim
 
 \subsubsection sec-Molecular_distances_flexible-output-four Output
@@ -317,11 +319,11 @@ We report a unique distance matrix containing the \latex{\rmsdcomb} for the \lat
 
 <tr><td>Preview</td><td>File Name </td> <td> Description </td></tr>
 
-<tr><td>\sbl_embedded_txt{../examples/results/nponec/sbl-lrmsd-flexible-proteins__log.txt, 150}</td> <td> <a HREF="../examples/results/nponec/sbl-lrmsd-flexible-proteins__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b \eql{\sblrmsdflexprot} </td></tr>
+<tr><td>\sbl_embedded_txt{../examples/results/nponec/sbl-rmsd-flexible-proteins__log.txt, 150}</td> <td> <a HREF="../examples/results/nponec/sbl-rmsd-flexible-proteins__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b \eql{\sblrmsdflexprot} </td></tr>
 
-<tr><td>\sbl_embedded_txt{../examples/results/twopnc/sbl-lrmsd-flexible-proteins__weighted_lrmsd.txt,
+<tr><td>\sbl_embedded_txt{../examples/results/twopnc/sbl-rmsd-flexible-proteins__weighted_lrmsd.txt,
 150}</td> <td> <a
-HREF="../examples/results/nponec/sbl-lrmsd-flexible-proteins__weighted_lrmsd.txt">
+HREF="../examples/results/nponec/sbl-rmsd-flexible-proteins__weighted_lrmsd.txt">
 Distance matrix </a></td> <td> \eql{\rmsdcomb} between each of N proteins (one chain
 per protein) </td></tr>
 
@@ -346,7 +348,7 @@ two lines define a matching between the chains of these two proteins.
 \li  one column corresponds the chains of the \eql{n} proteins to be compared.
 
 \verbatim
-$SBL_DIR/Applications/Molecular_distances_flexible/src/Molecular_distances_flexible/build/sbl-lrmsd-flexible-proteins.exe --pdb-file data/pdb_files/SFV-1RER.pdb --domain-labels data/spec_files/SFV.spec --chains ABC --pdb-file data/pdb_files/TBEV.pdb --domain-labels data/spec_files/TBEV.spec --chains ABC --pdb-file data/pdb_files/EFF1.pdb --domain-labels data/spec_files/EFF1.spec --chains ABC --chain-mapping data/mapping.txt -d results/npnc -v -l --allow-incomplete-chains -p 3
+$SBL_DIR/Applications/Molecular_distances_flexible/src/Molecular_distances_flexible/build/sbl-rmsd-flexible-proteins.exe --pdb-file data/pdb_files/SFV-1RER.pdb --domain-labels data/spec_files/SFV.spec --chains ABC --pdb-file data/pdb_files/TBEV.pdb --domain-labels data/spec_files/TBEV.spec --chains ABC --pdb-file data/pdb_files/EFF1.pdb --domain-labels data/spec_files/EFF1.spec --chains ABC --chain-mapping data/mapping.txt -d results/npnc -v -l --allow-incomplete-chains -p 3
 \endverbatim
 
 \sbl_begin{options}
@@ -389,11 +391,11 @@ the weighted lRMSD obtained by comparing their chains (pairwise).
 
 <tr><td>Preview</td><td>File Name </td> <td> Description </td></tr>
 
-<tr><td>\sbl_embedded_txt{../examples/results/npnc/sbl-lrmsd-flexible-proteins__log.txt, 150}</td> <td> <a HREF="../examples/results/npnc/sbl-lrmsd-flexible-proteins__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b \eql{\sblrmsdflexprot} </td></tr>
+<tr><td>\sbl_embedded_txt{../examples/results/npnc/sbl-rmsd-flexible-proteins__log.txt, 150}</td> <td> <a HREF="../examples/results/npnc/sbl-rmsd-flexible-proteins__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b \eql{\sblrmsdflexprot} </td></tr>
 
-<tr><td>\sbl_embedded_txt{../examples/results/twopnc/sbl-lrmsd-flexible-proteins__weighted_lrmsd.txt,
+<tr><td>\sbl_embedded_txt{../examples/results/twopnc/sbl-rmsd-flexible-proteins__weighted_lrmsd.txt,
 150}</td> <td> <a
-HREF="../examples/results/nponec/sbl-lrmsd-flexible-proteins__weighted_lrmsd_0.txt">
+HREF="../examples/results/nponec/sbl-rmsd-flexible-proteins__weighted_lrmsd_0.txt">
 Distance matrix </a></td> <td> One file per chain mapping. Contains the distance
 matrix for the N proteins and a given chain. </td></tr>
 
@@ -475,7 +477,7 @@ The motifs are defined as an identifier followed by a list of aligned residues
 (example file below).  
 
 \verbatim
-sbl-lrmsd-flexible-motifs.exe --pdb-file data/pdb_files/SFV-1RER.pdb --chains A --pdb-file data/pdb-files/RVFV.pdf --motif-file data/motifs.txt --allow-incomplete-chains -p 3 -d results/motifs -v -l
+sbl-rmsd-flexible-motifs.exe --pdb-file data/pdb_files/SFV-1RER.pdb --chains A --pdb-file data/pdb-files/RVFV.pdf --motif-file data/motifs.txt --allow-incomplete-chains -p 3 -d results/motifs -v -l
 \endverbatim
 
 \sbl_begin{options}
@@ -511,11 +513,11 @@ Defines the motifs as lists of aligned residues </td></tr>
 
 <tr><td>Preview</td><td>File Name </td> <td> Description </td></tr>
 
-<tr><td>\sbl_embedded_txt{../examples/results/motifs/sbl-lrmsd-flexible-motifs__log.txt, 150}</td> <td> <a HREF="../examples/results/motifs/sbl-lrmsd-flexible-motifs__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b \eql{\sblrmsdflexmot} </td></tr>
+<tr><td>\sbl_embedded_txt{../examples/results/motifs/sbl-rmsd-flexible-motifs__log.txt, 150}</td> <td> <a HREF="../examples/results/motifs/sbl-rmsd-flexible-motifs__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b \eql{\sblrmsdflexmot} </td></tr>
 
-<tr><td>\sbl_embedded_xml{../examples/results/motifs/sbl-lrmsd-flexible-motifs_motif_graph.xml,
+<tr><td>\sbl_embedded_xml{../examples/results/motifs/sbl-rmsd-flexible-motifs_motif_graph.xml,
 150}</td> <td> <a
-HREF="../examples/results/onepnc/sbl-lrmsd-flexible-motifs_motif_graph.xml">
+HREF="../examples/results/onepnc/sbl-rmsd-flexible-motifs_motif_graph.xml">
 Motif graph </a></td> <td> XML archive containing all the residues in the motif
 graph components  </td></tr>
 
@@ -551,7 +553,7 @@ T_Local_structural_comparison_workflow:
 
 \anchor fig-mdf-workflow 
 
-\dotfile "sbl-lrmsd-flexible-proteins__workflow.dot" 
+\dotfile "sbl-rmsd-flexible-proteins__workflow.dot" 
 
 
 
