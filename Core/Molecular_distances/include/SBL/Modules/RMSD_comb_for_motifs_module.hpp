@@ -70,7 +70,12 @@ namespace SBL
     //List of classes
     template <class ModuleTraits> class T_RMSD_comb_for_motifs_module;
 
-
+    /**
+       \sbl_add_module{Molecular_distances, T_RMSD_comb_for_motifs_module,
+       Undefined.,
+       Undefined
+       }
+    */
     template <class ModuleTraits>
     class T_RMSD_comb_for_motifs_module : public SBL::Modules::Module_base
     {
@@ -199,7 +204,7 @@ namespace SBL
       //! \copydoc SBL::Modules::Module_base::report
       inline void report(const std::string& prefix);
 
-      //! \copydoc SBL::Modules::Module_base::serialize
+      //! Serialize the output of this module.
       template <class Archive>
       inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version);
 
@@ -257,9 +262,9 @@ namespace SBL
     T_RMSD_comb_for_motifs_module<ModuleTraits>::
     statistics(std::ostream& out)
     {
-      std::cout << "Number of structural motifs: " << this->m_structural_motifs.size() << std::endl;
-      std::cout << "Number of motif graph components: " << this->m_motif_rmsd_comb_computer.get_num_components() << std::endl;
-      std::cout << "Flexible lRMSD: " << this->m_motif_rmsd_comb << std::endl;
+      out << "Number of structural motifs: " << this->m_structural_motifs.size() << std::endl;
+      out << "Number of motif graph components: " << this->m_motif_rmsd_comb_computer.get_num_components() << std::endl;
+      out << "Flexible lRMSD: " << this->m_motif_rmsd_comb << std::endl;
     };
 
     template <class ModuleTraits>

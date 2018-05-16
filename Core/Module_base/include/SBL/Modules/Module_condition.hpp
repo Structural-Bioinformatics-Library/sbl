@@ -406,7 +406,7 @@ namespace SBL
       return true;
     }
   
-
+    //! \cond INTERNAL_PUBLIC_METHODS
     template <class Predicate>
     T_Module_condition<void, Predicate>::
     T_Module_condition(void)

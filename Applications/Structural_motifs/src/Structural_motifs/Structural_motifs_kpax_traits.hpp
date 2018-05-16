@@ -75,14 +75,6 @@
 #include <SBL/CSB/Disulfide_bonds_finder.hpp>
 #endif
 
-#ifndef _SBL_CSB_FILTRATION_GRAPH_SFD_HPP_
-#include <SBL/CSB/Filtration_graph_SFD.hpp>
-#endif
-
-#ifndef _SBL_CSB_FILTRATION_GRAPH_CD_HPP_
-#include <SBL/CSB/Filtration_graph_CD.hpp>
-#endif
-
 #ifndef _SBL_CSB_RMSD_COMB_FOR_MOTIFS_HPP_
 #include <SBL/CSB/RMSD_comb_for_motifs.hpp>
 #endif
@@ -140,6 +132,14 @@
 #ifndef _STL_ALGORITHM_
 #define _STL_ALGORITHM_
 #include <algorithm>    // std::max
+#endif
+
+#ifndef _SBL_CSB_FILTRATION_GRAPH_SFD_HPP_
+#include "Filtration_graph_SFD.hpp"
+#endif
+
+#ifndef _SBL_CSB_FILTRATION_GRAPH_CD_HPP_
+#include "Filtration_graph_CD.hpp"
 #endif
 
 #include "residue_to_one_letter_code.hpp"

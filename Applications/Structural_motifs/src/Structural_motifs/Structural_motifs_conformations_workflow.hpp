@@ -30,7 +30,7 @@
 /**
    \file Structural_motifs_conformations_workflow.hpp
 
-   \brief Generic workflow of \refPackage{Structural_motifs_conformations} for reading the command line options of the applications and running the calculations. 
+   \brief Generic workflow of \sbl_ref_package{Structural_motifs} for reading the command line options of the applications and running the calculations. 
  */
 
 #ifndef _SBL_MODULES_MODULE_BASED_WORKFLOW_HPP_
@@ -55,18 +55,6 @@
 #include <SBL/Modules/Morse_theory_based_analyzer_module.hpp>
 #endif
 
-#ifndef _SBL_MODULES_PAIRWISE_STRUCTURAL_ALIGNMENT_MODULE_HPP_
-#include <SBL/Modules/Pairwise_structural_alignment_module.hpp>
-#endif
-
-#ifndef _SBL_MODULES_D_FAMILY_MATCHING_FOR_CONFORMATIONS_MODULE_HPP_
-#include <SBL/Modules/D_Family_matching_for_conformations_module.hpp>
-#endif
-
-#ifndef _SBL_MODULES_FILTRATION_GRAPH_MODULE_HPP_
-#include <SBL/Modules/Filtration_graph_module.hpp>
-#endif
-
 #ifndef _SBL_MODULES_RMSD_COMB_FOR_MOTIFS_MODULE_HPP_
 #include <SBL/Modules/RMSD_comb_for_motifs_module.hpp>
 #endif
@@ -77,6 +65,18 @@
 
 #ifndef _ITERATIVE_ALIGNMENT_MODULE_HPP_
 #include "Iterative_alignment_module.hpp"
+#endif
+
+#ifndef _SBL_MODULES_FILTRATION_GRAPH_MODULE_HPP_
+#include "Filtration_graph_module.hpp"
+#endif
+
+#ifndef _SBL_MODULES_PAIRWISE_STRUCTURAL_ALIGNMENT_MODULE_HPP_
+#include "Pairwise_structural_alignment_module.hpp"
+#endif
+
+#ifndef _SBL_MODULES_D_FAMILY_MATCHING_FOR_CONFORMATIONS_MODULE_HPP_
+#include "D_Family_matching_for_conformations_module.hpp"
 #endif
 
 //Standard libraries
@@ -105,20 +105,20 @@ template <class Traits>
 class T_Structural_motifs_conformations_workflow;
 
 /**
-   \addPackageComponent{Structural_motifs, T_Structural_motifs_conformations_workflow,
-   Generic workflow of \refPackage{Structural_motifs} for reading the command line options of the applications and running the calculations.,
+   \sbl_add_package_main_class{Structural_motifs, T_Structural_motifs_conformations_workflow,
+   Generic workflow of \sbl_ref_package{Structural_motifs} for reading the command line options of the applications and running the calculations.,
 
   
    \details This workflow instantiates one loader and three types of modules:
   
-   \li T_Space_filling_model_surface_volume_workflow::File_loader : loads the input particles from a given file. The two structures should be
+   \li T_Structural_motifs_conformations_workflow_workflow::File_loader : loads the input particles from a given file. The two structures should be
    the same protein in two different conformations
    
    \li Pairwise_structural_alignment_module (PSAM): Finds all common residues between the two conformations. Then computes the 
    Distance Difference Matrix (DDM) and orders the residues with respect to a their distance differences. Also can compute molecular distances 
    in order to rank results.
 
-   \li Incremental_residue_contact_map_module: Upon inserting residues following the pre-computed order in an Alpha-complex, builds a structure 
+   \li Incremental_residue_contact_map_module: Upon inserting residues following the pre-computed order in an Alpha-complex\, builds a structure 
    (the so called Incremental residue contact map) which records the apparition and fusion of connected components. 
 
    \li Morse_theory_based_analyzer: Builds a persistence diagram and a disconnectivity forest from the previously computed 
@@ -126,7 +126,7 @@ class T_Structural_motifs_conformations_workflow;
 
    \li D_Family_matching_for_conformations_module : Computes the D family matching between two sets of connected components. 
    
-   \tparam Traits Traits class defining the types used in the applications of \refPackage{Structural_motifs} (see T_Structural_motifs_conformations_traits).   
+   \tparam Traits Traits class defining the types used in the applications of \sbl_ref_package{Structural_motifs} (see T_Structural_motifs_conformations_traits).   
    
    }
 */
@@ -146,10 +146,10 @@ public:
 
   
 
-  //! \copydoc T_Space_filling_model_surface_volume_traits::Annotations_loader  
+  //! Follows the concept \sbl_ref_package{ParticleAnnotator} 
   typedef typename Traits::Annotations_loader                                                                                  Annotations_loader;
 
-  //! \copydoc T_Space_filling_model_surface_volume_traits::File_loader  
+  //! Follows the concept \sbl_ref_package{MolecularGeometryLoader} and it can be either SBL::Models::T_PDB_file_loader when the input is a PDB file\, or SBL::Models::T_Spheres_3_file_loader when the input is a file listing spheres.
   typedef typename Traits::File_loader                                                                                         File_loader;
 
   //XRT: Useless or depreciated?
@@ -202,7 +202,7 @@ public:
   class Set_seeds_for_iterative_alignment;
 
   //! Iterative alignment
-  typedef T_Iterative_alignment_module<Traits>                                                                                 Iterative_alignment_module;
+  typedef SBL::Modules::T_Iterative_alignment_module<Traits>                                                                                 Iterative_alignment_module;
 
   typedef typename Iterative_alignment_module::Seed_type                                                                       Seed_type;
 
@@ -799,9 +799,9 @@ add_workflow_options()
     ("domains",
      boost::program_options::value<std::vector<string> >(&this->s_domains)->multitoken()->default_value(std::vector<string>{"ALL"}, "ALL"),
      "Keep only the specified domains for the comparison. By default takes all.")
-    ("use-rigid-component-graph",
+    ("use-cd-filtration",
      boost::program_options::bool_switch(&this->s_cd_filtration)->default_value(false),
-     "Use the rigid component graph rather than the incremental contact map. ");
+     "Use the conserved distances filtration rather than the space filling model. ");
   this->m_workflow.add_options(this->m_options, false);
 
 }
@@ -1338,9 +1338,9 @@ build(void)
      "Ordered set of residue pairs");
 
   //conditional flow: PSAM -> if TRUE go to Rigid component graph ELSE go to Contact map
-  this->m_workflow.make_condition<Pairwise_structural_alignment_module,
-                                  Filtration_graph_CD_module,
-                                  Filtration_graph_SFD_module>
+  this->m_workflow.template make_condition<Pairwise_structural_alignment_module,
+					   Filtration_graph_CD_module,
+					   Filtration_graph_SFD_module>
     (m_alignment, &Self::use_cd_filtration, //if the user has specified that we should use the rigid component graph
      cd_two, &Self::initialize_filtration_graph_two<Filtration_graph_CD_module>, //use that module
      sfd_two, &Self::initialize_filtration_graph_two<Filtration_graph_SFD_module>, //otherwise use the residue contact map module

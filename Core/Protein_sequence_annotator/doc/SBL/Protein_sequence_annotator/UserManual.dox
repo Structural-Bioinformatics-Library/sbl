@@ -20,8 +20,8 @@ sites can be interesting. As an example, one could want to find
 proteins wich contain a transmembrane region that is at least 30
 amino-acids long.  Such is the purpose of sequence annotations,
 allowing users to search for certain characteristics in annotated
-sequence.  We provide a set of two python modules: one which defines
-annotated sequences and profides some standard annotators and one to
+sequence.  We provide a set of two Python modules: one which defines
+annotated sequences and provides some standard annotators and one to
 filter a set of protein sequences using properties on these
 annotations.
 
@@ -49,7 +49,7 @@ As an example, the EFF1 protein (http://www.uniprot.org/uniprot/G5ECA1) contains
 \subsection sec-Protein_sequence_annotator-annotations Sequence annotations
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-The python module Protein_sequence_annotator provides the Annotated_sequence class.
+The Python module SBL/Sequence_annotators.py provides the SBL::Sequence_annotators::Annotated_sequence class.
 Such an object should be initialized with a name as well as a fasta sequence.
 An annotator should then be used to add sequence annotations.
 
@@ -61,8 +61,9 @@ An annotator should then be used to add sequence annotations.
 is a  combined transmembrane topology and signal peptide prediction method
 \cite kall2004combined , based upon profile Hidden Markov models.
 
-In this  module, we provide a standard annotator which uses the
-\latex{phoebius} executable to annotate a sequence.
+The Python module SBL/Sequence_annotators.py , provides the class
+SBL::Sequence_annotators::Phobius_annotator which uses the \latex{phoebius} executable to
+annotate a sequence.
 
 An annotator has a single function, annotate, which takes an annotated
 sequence object in argument, and produces annotations by exploiting its fasta sequence
@@ -79,7 +80,7 @@ features field of the annotated sequence.  \sbl_end{remark}
 \subsection sec-Protein_sequence_annotator-filters Sequence filters
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-Through the Sequence_filters module, we provide a set of filters which
+Through the SBL/Sequence_filters.py module, we provide a set of filters which
 allow to filter a set of annotated sequences by using criterions on
 their annotations.
 
@@ -87,7 +88,7 @@ A sequence filter object is a functor containing the filter member
 function, which takes an annotated sequence as argument and returns
 true if the given sequence follows the defined restrictions.
 
-For example, the Transmembrane filter will simply look for a "Transmembrane" feature in the annotated sequence.
+For example, the SBL::Sequence_filters::Transmembrane_filter class will simply look for a "Transmembrane" feature in the annotated sequence.
 
 \include Transmembrane_filter.py
 
@@ -101,7 +102,7 @@ Users can define their own filters.
 In this example, we parse a fasta file and annotate each listed fasta
 sequence using the \latex{\phoebius}  annotator.
 
-We then use the class II filter to assess wether the given sequence is
+We then use the SBL::Sequence_filters::Class_II_filter class to assess wether the given sequence is
 a viable class II fusion protein candidate.
 
 \include class_II_fasta_analyzer.py

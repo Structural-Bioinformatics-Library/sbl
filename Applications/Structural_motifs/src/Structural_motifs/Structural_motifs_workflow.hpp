@@ -55,16 +55,8 @@
 #include <SBL/Modules/Morse_theory_based_analyzer_module.hpp>
 #endif
 
-#ifndef _SBL_MODULES_PAIRWISE_STRUCTURAL_ALIGNMENT_MODULE_HPP_
-#include <SBL/Modules/Pairwise_structural_alignment_module.hpp>
-#endif
-
 #ifndef _SBL_MODULES_ALIGNMENT_STRUCTURES_MODULE_HPP_
 #include <SBL/Modules/Alignment_structures_module.hpp>
-#endif
-
-#ifndef _SBL_MODULES_FILTRATION_GRAPH_MODULE_HPP_
-#include <SBL/Modules/Filtration_graph_module.hpp>
 #endif
 
 #ifndef _SBL_MODULES_RMSD_COMB_FOR_MOTIFS_MODULE_HPP_
@@ -75,8 +67,16 @@
 #include <SBL/IO/Multiple_archives_serialization_xml_oarchive.hpp>
 #endif
 
+#ifndef _SBL_MODULES_PAIRWISE_STRUCTURAL_ALIGNMENT_MODULE_HPP_
+#include "Pairwise_structural_alignment_module.hpp"
+#endif
+
 #ifndef _ITERATIVE_ALIGNMENT_MODULE_HPP_
 #include "Iterative_alignment_module.hpp"
+#endif
+
+#ifndef _SBL_MODULES_FILTRATION_GRAPH_MODULE_HPP_
+#include "Filtration_graph_module.hpp"
 #endif
 
 //Standard libraries
@@ -116,7 +116,7 @@ class T_Structural_motifs_workflow;
    Distance Difference Matrix (DDM) and orders the residues with respect to a their distance differences. Also can compute molecular distances
    in order to rank results.
 
-   \li Incremental_residue_contact_map_module: Upon inserting residues following the pre-computed order in an Alpha-complex, builds a structure
+   \li Incremental_residue_contact_map_module: Upon inserting residues following the pre-computed order in an Alpha-complex\, builds a structure
    (the so called Incremental residue contact map) which records the apparition and fusion of connected components.
 
    \li Morse_theory_based_analyzer: Builds a persistence diagram and a disconnectivity forest from the previously computed
@@ -136,10 +136,10 @@ public:
 
   //--------------------- Traits requirements -----------------//
 
-  //! \copydoc T_Structural_motifs_traits::Annotations_loader
+  //! Follows the concept \sbl_ref_package{ParticleAnnotator}
   typedef typename Traits::Annotations_loader                                                                                  Annotations_loader;
 
-  //! \copydoc T_Structural_motifs_traits::File_loader
+  //! Follows the concept \sbl_ref_package{MolecularGeometryLoader} and it can be either SBL::Models::T_PDB_file_loader when the input is a PDB file\, or SBL::Models::T_Spheres_3_file_loader when the input is a file listing spheres.
   typedef typename Traits::File_loader                                                                                         File_loader;
 
   //! A builder for the structures used in the alignment
@@ -188,7 +188,7 @@ public:
   typedef SBL::Modules::T_Pairwise_structural_alignment_module<Traits, Alignment_engine>                                       Pairwise_structural_alignment_module;
 
   //! Iterative alignment
-  typedef T_Iterative_alignment_module<Traits>                                                                                 Iterative_alignment_module;
+  typedef SBL::Modules::T_Iterative_alignment_module<Traits>                                                                   Iterative_alignment_module;
 
   //! A filter iterator. Filters can be turned on and off. First filters on domains. Also filters on disulfide bonds.
   typedef boost::filter_iterator<Filter_residues, Residues_iterator>                                                           Residue_filter_iterator;
@@ -635,9 +635,9 @@ add_workflow_options()
     ("alignment-algorithm",
      boost::program_options::value<std::string>(&this->s_alignment_algorithm)->default_value("kpax"),
      "Choose which alignment algorithm to use (kpax or apurva). ")
-    ("use-rigid-component-graph",
+    ("use-cd-filtration",
      boost::program_options::bool_switch(&this->s_cd_filtration)->default_value(false),
-     "Use the rigid component graph rather than the incremental contact map. ");
+     "Use the conserved distances filtration rather than the space filling model. ");
   this->m_workflow.add_options(this->m_options, false);
   
 }
@@ -1188,19 +1188,19 @@ build(void)
   this->m_workflow.template make_condition<Pairwise_structural_alignment_module,
                                            Filtration_graph_CD_module,
                                            Filtration_graph_SFD_module>
-    (m_alignment, &Self::use_cd_filtration<Pairwise_structural_alignment_module>, //if the user has specified that we should use the rigid component graph
-     cd_one, &Self::initialize_filtration_graph_one<Pairwise_structural_alignment_module, Filtration_graph_CD_module>, //use that module
-     sfd_one, &Self::initialize_filtration_graph_one<Pairwise_structural_alignment_module, Filtration_graph_SFD_module>, //otherwise use the residue contact map module
+    (m_alignment, &Self::template use_cd_filtration<Pairwise_structural_alignment_module>, //if the user has specified that we should use the rigid component graph
+     cd_one, &Self::template initialize_filtration_graph_one<Pairwise_structural_alignment_module, Filtration_graph_CD_module>, //use that module
+     sfd_one, &Self::template initialize_filtration_graph_one<Pairwise_structural_alignment_module, Filtration_graph_SFD_module>, //otherwise use the residue contact map module
      "Use rigid component graph", 
      "Ordered set of residue pairs");
 
   //conditional flow
-  this->m_workflow.make_condition<Pairwise_structural_alignment_module,
+  this->m_workflow.template make_condition<Pairwise_structural_alignment_module,
                                   Filtration_graph_CD_module,
                                   Filtration_graph_SFD_module>
-    (m_alignment, &Self::use_cd_filtration<Pairwise_structural_alignment_module>, //if the user has specified that we should use the rigid component graph
-     cd_two, &Self::initialize_filtration_graph_two<Pairwise_structural_alignment_module, Filtration_graph_CD_module>, //use that module
-     sfd_two, &Self::initialize_filtration_graph_two<Pairwise_structural_alignment_module, Filtration_graph_SFD_module>, //otherwise use the residue contact map module
+    (m_alignment, &Self::template use_cd_filtration<Pairwise_structural_alignment_module>, //if the user has specified that we should use the rigid component graph
+     cd_two, &Self::template initialize_filtration_graph_two<Pairwise_structural_alignment_module, Filtration_graph_CD_module>, //use that module
+     sfd_two, &Self::template initialize_filtration_graph_two<Pairwise_structural_alignment_module, Filtration_graph_SFD_module>, //otherwise use the residue contact map module
      "Use rigid component graph", 
      "Ordered set of residue pairs"); 
 

@@ -331,6 +331,3 @@ int main(int argc, char *argv[])
   comp->set_partner_names(partner_names.begin(), partner_names.end());
   comp->run(all_to_all);
 }
-
-
-#endif

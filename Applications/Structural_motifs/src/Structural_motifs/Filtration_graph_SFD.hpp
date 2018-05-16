@@ -57,6 +57,15 @@ namespace SBL
     //List of classes
     template <class Structure, class AlphaComplex> class T_Filtration_graph_SFD;
 
+    /**
+       \sbl_add_package_internal_class{Structural_motifs,
+       \class T_Filtration_graph_SFD
+     
+       \brief Build and represent the filtration of a structure based on its space filling diagram (SFD).
+
+       \details Build and represent the filtration of a structure based on its space filling diagram (SFD).
+       }
+    */
     template <class Structure, class AlphaComplex>
     class T_Filtration_graph_SFD
     {

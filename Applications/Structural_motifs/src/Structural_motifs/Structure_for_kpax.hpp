@@ -28,7 +28,7 @@
 #define _STRUCTURE_FOR_KPAX_HPP_
 
 /**
-   \file Structure_for_kpax.hpp
+   \file src/Structural_motifs/Structure_for_kpax.hpp
 
    \brief  Contains the definitions for residues and their containers in the context of the Kpax algorithm.
 
@@ -85,7 +85,9 @@ public:
   //! Coordinates of a particle in a canonized segment
   typedef typename Canonized_segment::mapped_type                                                  Particle_coordinates;
 
-  typedef typename CGAL::Cartesian<double>::Point_3 Point_3;
+  typedef typename CGAL::Cartesian<double>                                                         K;
+
+  typedef typename K::Point_3                                                                      Point_3;
 
 private:
 

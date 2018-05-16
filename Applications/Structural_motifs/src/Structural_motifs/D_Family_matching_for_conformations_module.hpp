@@ -27,7 +27,7 @@
 #define _SBL_MODULES_D_FAMILY_MATCHING_FOR_CONFORMATIONS_MODULE_HPP_
 
 /**
-   \file RST_MST_D_Family_matching_module.hpp
+   \file D_Family_matching_for_conformations_module.hpp
 
    \brief Module for computing the so called D-Family matching of two parts of a protein
    in two different conformations.
@@ -62,7 +62,6 @@ namespace SBL
 
     template <class ModuleTraits>
     class T_D_Family_matching_for_conformations_module : public SBL::Modules::T_RST_MST_D_Family_matching_module<ModuleTraits>
-
     {
 
     public:

@@ -9,7 +9,36 @@ import os
 import random
 from tempfile import NamedTemporaryFile
 import SBL
+"""
+Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
+All rights reserved.
 
+This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
+to use this file for non-commercial research purposes only.
+This file remains at your institution and is not published, distributed, 
+or otherwise transferred or made available to other than institution employees
+and students involved in research under your supervision.
+
+NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
+
+This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
+Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+and fitness for a particular purpose are disclaimed.
+
+You should have received a copy of the license along with SBL (see LICENSE.txt). 
+If not, see <http://sbl.inria.fr/license>
+
+Author(s)     : Romain Tetley <romaintetley@gmail.com> 
+                Frederic Cazals <Frederic.Cazals@inria.fr>
+"""
+
+
+##\sbl_add_package_internal_class{Protein_sequence_annotator,
+## \class Feature
+## \brief Undefined.
+##}
 class Feature:
 
     __default_feature_keys__ = ["Domain", "Signal", "TDomain", "Transmembrane", "Region"]
@@ -27,7 +56,11 @@ class Feature:
     def size(self):
         begin, end = aa_range
         return end - begin
-
+      
+##\sbl_add_package_main_class{Protein_sequence_annotator, Annotated_sequence,
+##  Undefined.,
+##  \details Undefined.
+##}
 class Annotated_sequence:
 
     def __init__(self, name, fasta_seq):
@@ -50,7 +83,10 @@ class Annotated_sequence:
         return returned_features
 
 
-#This class runs the Phobius executable to annotate a sequence
+##\sbl_add_package_main_class{Protein_sequence_annotator, Phobius_annotator,
+##This class runs the Phobius executable to annotate a sequence.,
+##  \details This class runs the Phobius executable to annotate a sequence.
+##}
 class Phobius_annotator:
 
     __result_line_re__ = re.compile("(FT)\s+(DOMAIN|TRANSMEM|SIGNAL|TOPO_DOM|REGION)\s+(\d+)\s+(\d+)\s+(CYTOPLASMIC|NON\sCYTOPLASMIC|N-REGION|H-REGION|C-REGION)?")

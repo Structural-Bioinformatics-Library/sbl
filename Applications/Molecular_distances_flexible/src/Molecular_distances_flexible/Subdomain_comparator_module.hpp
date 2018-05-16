@@ -274,6 +274,8 @@ namespace SBL
 
       inline void write_pymol_script(unsigned i);
 
+      inline std::string get_label_ranges(const Structure& label);
+
       inline void add_to_distance_map(std::string label, double distance);
 
       inline void report_label_scores(std::ofstream& out)const;
@@ -796,10 +798,19 @@ namespace SBL
 
           out << this->m_proteins[j]->get_name();
 
-          for(std::size_t i = 0; i < j; i++)
+          for(std::size_t i = 0; i < this->m_proteins.size(); i++)
             {
+              if(i == j)
+                {
+                  out << "\t" << std::setprecision(3) << std::fixed << 0;
+                  continue;
+                }
               char chain_one = this->m_protein_maps[i].begin()->first;
-              std::string signature = this->get_chain_comparison_signature(i, j, chain_one, chain_two);
+              std::string signature;
+              if(i < j)
+                signature = this->get_chain_comparison_signature(i, j, chain_one, chain_two);
+              else
+                signature = this->get_chain_comparison_signature(j, i, chain_two, chain_one);
               out << "\t" << std::setprecision(3) << std::fixed << this->m_chain_scores[this->m_score_index_map.at(signature)];
             }
           out << std::endl;
@@ -1219,6 +1230,46 @@ namespace SBL
     }
 
     template <class ModuleTraits>
+    std::string
+    T_Subdomain_comparator_module<ModuleTraits>::
+    get_label_ranges(const Structure& label)
+    {
+
+      std::stringstream resid_range;
+      typename Structure::const_iterator s_it = label.begin();
+
+      bool first = true;
+      unsigned first_resid = s_it->residue_sequence_number();
+      unsigned previous_resid = s_it->residue_sequence_number();
+      s_it++;
+      for( ;s_it != label.end(); s_it++)
+        {
+          if(s_it->residue_sequence_number() == (previous_resid + 1))
+            previous_resid = s_it->residue_sequence_number();
+          else
+            {
+              if(first)
+                {
+                  resid_range << first_resid << "-" << previous_resid;
+                  previous_resid = s_it->residue_sequence_number();
+                  first_resid = s_it->residue_sequence_number();
+                  first=false;
+                }
+              else
+                {
+                  resid_range << "+" << first_resid << "-" << previous_resid;
+                  previous_resid = s_it->residue_sequence_number();
+                  first_resid = s_it->residue_sequence_number();
+                }
+            }
+        }
+      //final range
+      resid_range << "+" << first_resid << "-" << previous_resid; 
+
+      return resid_range.str();
+    }
+
+    template <class ModuleTraits>
     void
     T_Subdomain_comparator_module<ModuleTraits>::
     write_pymol_script(unsigned p)
@@ -1246,9 +1297,9 @@ namespace SBL
               char chain_two = this->m_protein_maps[j].begin()->first;
               std::string chain_signature;
               if(i < j)
-                chain_signature = this->get_chain_comparison_signature(i, j, chain_two, chain_one);
+                chain_signature = this->get_chain_comparison_signature(i, j, chain_one, chain_two);
               else
-                chain_signature = this->get_chain_comparison_signature(j, i, chain_one, chain_two);
+                chain_signature = this->get_chain_comparison_signature(j, i, chain_two, chain_one);
               chain_distances.push_back(this->m_chain_scores[this->m_score_index_map.at(chain_signature)]);
             }
         }
@@ -1261,16 +1312,28 @@ namespace SBL
           l_it != this->m_loaded_labels.end();
           l_it++)
         {
+          //this label isn't defined for protein p
+          if(this->m_protein_maps[p][chain].find(*l_it) == this->m_protein_maps[p][chain].end())
+            continue;
+
           //get all the lRMSDs for this label
           std::vector<double> label_distances;
           std::vector<double> chain_distances;
           for(std::size_t i = 0; i < this->m_proteins.size(); i++)
             {
               char chain_one = this->m_protein_maps[i].begin()->first;
+              //this label isn't defined for protein i
+              if(this->m_protein_maps[i][chain_one].find(*l_it) == this->m_protein_maps[i][chain_one].end())
+                continue;
               for(std::size_t j = 0; j < this->m_proteins.size(); j ++)
                 {
                   if(i == j) continue;
                   char chain_two = this->m_protein_maps[j].begin()->first;
+
+                  //this label isn't defined for protein j
+                  if(this->m_protein_maps[j][chain_two].find(*l_it) == this->m_protein_maps[j][chain_two].end())
+                    continue;
+
                   std::string label_signature;
                   if(i < j)
                     label_signature = this->get_label_comparison_signature(*l_it, i, j, chain_one, chain_two);
@@ -1284,21 +1347,16 @@ namespace SBL
 
           std::stringstream ss_script;
 
-          typename Structure::const_iterator s_it = subdomains.at(*l_it).begin();
-          ss_script << "select label_" << *l_it << ", resi " << s_it->residue_sequence_number();
+          std::string resid_range = this->get_label_ranges(subdomains.at(*l_it));
+          ss_script << "select label_" << *l_it << ", chain " << chain
+                    << " and resi " << resid_range << std::endl;
+
           if(l_it == this->m_loaded_labels.begin())
-            fullselection << "select all_sse, resi " << s_it->residue_sequence_number();
+            fullselection << "select all_sse, chain " << chain << " and resi " << resid_range;
           else
-            fullselection << "+" << s_it->residue_sequence_number();
-          s_it++;
+            fullselection << "+" << resid_range;
 
-          for( ;s_it != subdomains.at(*l_it).end(); s_it++)
-            {
-              ss_script << "+" << s_it->residue_sequence_number();
-              fullselection << "+" << s_it->residue_sequence_number();
-            }
-          ss_script << std::endl;
-
+          if(label_distances.empty()) continue;
           std::sort(label_distances.begin(), label_distances.end());
           double median = label_distances[label_distances.size()/2];
           ss_script << "alter label_" << *l_it << ", b=" << median << std::endl;
@@ -1313,7 +1371,7 @@ namespace SBL
 
       out << fullselection.str() << std::endl;
       // out << " spectrum b, blue_red, all_sse, minimum=" << min_median << ", maximum=" << max_median << std::endl;
-      out << "select non_subdomain, not all_sse" << std::endl;
+      out << "select non_subdomain, chain " << chain << " and not all_sse" << std::endl;
       out << "alter non_subdomain, b=" << chain_median << std::endl; 
       out << "spectrum b, red_blue,  minimum=" << min_median << ", maximum=" << max_median << std::endl;
       out << "ramp_new colorbar, none, [" << min_median << "," << max_median << "], [red, blue]" << std::endl;

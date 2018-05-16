@@ -165,7 +165,7 @@
 }
 
 \newcommand{\Rdn}{\mathbb{R}^{d\cdot n}}
-\newcommand{\Rd}{\Rn{d}} % \mathbb{R}^d}
+%\newcommand{\Rd}{\Rn{d}} % \mathbb{R}^d}
 
 
 
@@ -248,30 +248,6 @@
 %sign
 \newcommand{\sign}[1]{\text{sign}({#1})}
 
-
-%\newcommand{\vvnorms}[1]{\left\lVert {#1} \right\rVert^2}
-% \newcommand{\vvnormTwo}[1]{\left\lVert {#1}\right\rVert_{2}}
-% \newcommand{\vvnormInf}[1]{\left\lVert {#1}\right\rVert_{\infty}}
-
-% %norms and distances: replaced by \vvnorm{}
-%\newcommand{\vnorm}[1]{\mid~{#1}~\mid}
-
-% % % p norm ie ||_p
-% \NewDocumentCommand\vvnormp{g}{
-% \IfNoValueTF{#1}
-% {\left\lVert \cdot \right\rVert_p}
-% {\left\lVert {#1} \right\rVert_p}
-% }
-% % % euclid norm ie ||_2
-% \NewDocumentCommand\vvnormt{g}{
-% \IfNoValueTF{#1}
-% {\left\lVert \cdot \right\rVert_2}{\left\lVert {#1} \right\rVert_2}
-% }
-
-% \NewDocumentCommand\vvnormi{g}{
-% \IfNoValueTF{#1}
-% {\left\lVert \cdot \right\rVert_{\infth}}{\left\lVert {#1} \right\rVert_{\infty}}
-% }
 
 
 %% default is no norm: opt-mandatory as []{}
@@ -570,6 +546,7 @@
 
 %% geometry
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand{\degree}{\ensuremath{^{\circ}}\xspace}
 
 % d-dim sphere and ball: mandatory arg: dim; opt arg: radius 
 \NewDocumentCommand\spheredr{m+g}{\IfNoValueTF{#2}{S^{#1}}{S^{#1}(#2)}}
@@ -617,6 +594,11 @@
 
 %% differential topology / Morse theory
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\newcommand{\bettizero}{\beta_{0}}
+\newcommand{\bettione}{\beta_{1}}
+\newcommand{\bettitwo}{\beta_{2}}
+
 
 % Critical points: smooth setting
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%

@@ -1,4 +1,4 @@
-// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
+// Copyright (c) 2008-2018 Inria Sophia Antipolis - Méditerranée (France).
 // All rights reserved.
 //
 // This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
@@ -83,14 +83,19 @@ namespace SBL
 
     public:
 
+      //! The class itself.
       typedef T_Protein_representation<PolypeptideChain>           Self;
 
+      //! \copydoc SBL::CSB::T_Polypeptide_chain_representation
       typedef PolypeptideChain                                     Polypeptide_chain;
 
+      //! Map from chain identifiers to their representation.
       typedef std::unordered_map<char, Polypeptide_chain>          Polypeptide_chains_map;
 
+      //! Iterator over the map from chain identifiers to their representation.
       typedef typename Polypeptide_chains_map::iterator             Polypeptide_chains_iterator;
 
+      //! Iterator over the map from chain identifiers to their representation (const)x.
       typedef typename Polypeptide_chains_map::const_iterator       Polypeptide_chains_const_iterator;
 
     private:
@@ -116,7 +121,10 @@ namespace SBL
       
     public:
 
-      inline T_Protein_representation(void);
+
+      /** \fn T_Protein_representation()
+	  \brief Builds an empty protein*/
+      inline T_Protein_representation();
 
 
       //! @}
@@ -125,23 +133,52 @@ namespace SBL
       
     public:
       
+      //! \fn unsigned get_number_of_particles()const
+      //! \brief Return the total number of particles in the protein
+      //! \return Total number of particles in the protein.
       inline unsigned get_number_of_particles()const;
       
+      //! \fn unsigned get_number_of_modeled_particles()const
+      //! \brief Return the number of particles in the protein with an associated geometric model
+      //! \return Number of modeld particles in the protein.
       inline unsigned get_number_of_modeled_particles()const;
 
+      //! \fn unsigned get_number_of_bonds()const
+      //! \brief Return the total number of bonds in the protein
+      //! \return Total number of bonds in the protein.
       inline unsigned get_number_of_bonds()const;
 
+      //! \fn unsigned get_number_of_modeled_bonds()const
+      //! \brief Return the number of bonds in the protein where both atoms have an associated geometric model
+      //! \return Number of modeled bonds in the protein.
       inline unsigned get_number_of_modeled_bonds()const;
 
-      inline std::size_t get_number_of_chains(void)const;
+      //! \fn unsigned get_number_of_chains()const
+      //! \brief Return the number of polypeptide chains
+      //! \return Number of polypeptide chains
+      inline std::size_t get_number_of_chains()const;
 
+      //! \fn Polypeptide_chain& get_chain(char c)
+      //! \brief Return the representation of the chain identified by the input character
+      //! \param c Chain identifier
+      //! \return Polypeptide chain
       inline Polypeptide_chain& get_chain(char c);
 
+      //! \fn const Polypeptide_chain& get_chain(char c)const
+      //! \brief Return a const representation of the chain identified by the input character
+      //! \param c Chain identifier
+      //! \return Polypeptide chain (const)
       inline const Polypeptide_chain& get_chain(char c)const;
 
-      inline std::string& get_name(void);
+      //! \fn std::string& get_name()
+      //! \brief Return a reference to the name of this protein
+      //! \return Reference to the name.
+      inline std::string& get_name();
 
-      inline const std::string& get_name(void)const;
+      //! \fn const std::string& get_name()const
+      //! \brief Return the name of this protein
+      //! \return Name of this protein.
+      inline const std::string& get_name()const;
 
       //! @}
       //! \name Modifiers
@@ -149,7 +186,13 @@ namespace SBL
 
     public:
 
-      inline Polypeptide_chain& create_chain(char c, Molecular_model& model, const Molecular_covalent_structure& structure, const Conformation_type& C);
+      //! \fn void create_chain(char c, Molecular_model& model, const Molecular_covalent_structure& structure, const Conformation_type& C)
+      //! \brief Create a polypeptide chain in this protein
+      //! \param c Chain identifier
+      //! \param model Biophysical model (\ESBTL)
+      //! \param structure Covalent structure of this protein
+      //! \param C Geometric conformation of this protein
+      inline void create_chain(char c, Molecular_model& model, const Molecular_covalent_structure& structure, const Conformation_type& C);
 
       //! @}
       //! \name Traversals
@@ -157,30 +200,43 @@ namespace SBL
       
     public:
 
-      inline Polypeptide_chains_iterator chains_begin(void);
+      //! \fn Polypeptide_chains_iterator chains_begin()
+      //! \brief Starts the container of chains
+      //! \return Iterator at the start of the chain container.
+      inline Polypeptide_chains_iterator chains_begin();
 
-      inline Polypeptide_chains_iterator chains_end(void);
+      //! \fn Polypeptide_chains_iterator chains_end()
+      //! \brief Ends the container of chains
+      //! \return Iterator at the end of the chain container.
+      inline Polypeptide_chains_iterator chains_end();
 
-      inline Polypeptide_chains_const_iterator chains_begin(void)const;
+      //! \fn Polypeptide_chains_const_iterator chains_begin()const
+      //! \brief Starts the container of chains (const)
+      //! \return Iterator at the start of the chain container.
+      inline Polypeptide_chains_const_iterator chains_begin()const;
 
-      inline Polypeptide_chains_const_iterator chains_end(void)const;
+      //! \fn Polypeptide_chains_const_iterator chains_end()const
+      //! \brief Ends the container of chains (const)
+      //! \return Iterator at the end of the chain container.
+      inline Polypeptide_chains_const_iterator chains_end()const;
 
     };//end class T_Protein_representation;
 
     template <class PolypeptideChain>
-    T_Protein_representation<PolypeptideChain>::T_Protein_representation(void) : m_chains()
+    T_Protein_representation<PolypeptideChain>::T_Protein_representation()
+      : m_chains()
     {
     }
 
     template <class PolypeptideChain>
     std::size_t
-    T_Protein_representation<PolypeptideChain>::get_number_of_chains(void)const
+    T_Protein_representation<PolypeptideChain>::get_number_of_chains()const
     {
       return this->m_chains.size();
     }
 
     template <class PolypeptideChain>
-    PolypeptideChain&
+    void
     T_Protein_representation<PolypeptideChain>::create_chain(char c, Molecular_model& model, const Molecular_covalent_structure& structure, const Conformation_type& C)
     {
       assert(this->m_chains.find(c) == this->m_chains.end());
@@ -265,28 +321,28 @@ namespace SBL
 
     template <class PolypeptideChain>
     typename T_Protein_representation<PolypeptideChain>::Polypeptide_chains_iterator
-    T_Protein_representation<PolypeptideChain>::chains_begin(void)
+    T_Protein_representation<PolypeptideChain>::chains_begin()
     {
       return this->m_chains.begin();
     }
 
     template <class PolypeptideChain>
     typename T_Protein_representation<PolypeptideChain>::Polypeptide_chains_iterator
-    T_Protein_representation<PolypeptideChain>::chains_end(void)
+    T_Protein_representation<PolypeptideChain>::chains_end()
     {
       return this->m_chains.end();
     }
 
     template <class PolypeptideChain>
     typename T_Protein_representation<PolypeptideChain>::Polypeptide_chains_const_iterator
-    T_Protein_representation<PolypeptideChain>::chains_begin(void)const
+    T_Protein_representation<PolypeptideChain>::chains_begin()const
     {
       return this->m_chains.begin();
     }
 
     template <class PolypeptideChain>
     typename T_Protein_representation<PolypeptideChain>::Polypeptide_chains_const_iterator
-    T_Protein_representation<PolypeptideChain>::chains_end(void)const
+    T_Protein_representation<PolypeptideChain>::chains_end()const
     {
       return this->m_chains.end();
     }

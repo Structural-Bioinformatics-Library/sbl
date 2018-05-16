@@ -223,7 +223,7 @@ in the Applications page \ref sbl-applications-sfm .
 
 <p> In the sequel, we review some basic facts about these models.  For
 a discussion of such models from the biophysical standpoint, the
-reader may consult \cite mg-fmr-pgvad-02 as well as 
+reader may consult \cite gerstein2002protein as well as 
 \cite gavezzoti2007molecular and the references therein. For a treatment of
 selected aspects of such models, \eql{\alpha}-shapes in particular,
 the reader may consult \cite he-gtmg-01.
@@ -282,7 +282,7 @@ and from Tsai et al in 1999 \cite gerstein-packing-99 (avalaible <a
 href="../../../../include/SBL/Models/Tsai_1999_atomic_group_radii.txt">here</a>). When
 using pseudo-atoms representing the residues, there is one radius per
 residue type. The radius of an amino acid is computed as the radius of
-a 3D sphere from the average volume of the residue \cite richards-77
+a 3D sphere from the average volume of the residue \cite richards1977areas
 (available <a
 href="../../../../include/SBL/Models/Richards_1977_amino_acids_group_radii.txt">here</a>).
 
