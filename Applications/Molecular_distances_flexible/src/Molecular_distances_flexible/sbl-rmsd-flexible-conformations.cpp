@@ -1,4 +1,4 @@
-//! \sbl_add_program_to_Applications{sbl-rmsd-flexible-conformations.exe, TODO, Molecular_distances_flexible}
+//! \sbl_add_program_to_Applications{sbl-rmsd-flexible-conformations.exe, Given a set of conformations of the same protein and a sub-domain specification computes the combined RMSD, Molecular_distances_flexible}
 
 #include <SBL/Models/Atom_with_hierarchical_info_and_annotations_traits.hpp>
 

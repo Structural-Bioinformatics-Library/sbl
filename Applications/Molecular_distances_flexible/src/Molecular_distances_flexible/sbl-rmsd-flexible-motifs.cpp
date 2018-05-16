@@ -1,4 +1,4 @@
-//! \sbl_add_program_to_Applications{sbl-rmsd-flexible-motifs.exe, TODO, Molecular_distances_flexible}
+//! \sbl_add_program_to_Applications{sbl-rmsd-flexible-motifs.exe, Given two polypeptide chains as well as a set of motifs computes the combined RMSD, Molecular_distances_flexible}
 
 #include <SBL/Models/Atom_with_hierarchical_info_and_annotations_traits.hpp>
 

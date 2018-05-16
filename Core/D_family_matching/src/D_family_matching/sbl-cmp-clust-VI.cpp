@@ -1,4 +1,4 @@
-//! \sbl_add_program_to_Core{sbl-d-family-matching-VI.exe, TODO, D_family_matching}
+//! \sbl_add_program_to_Core{sbl-cmp-clust-VI.exe, An executable which computes the variation of information of two clusterings, D_family_matching}
 #include <boost/program_options/options_description.hpp>
 #include <SBL/IO/Clustering_loader.hpp>
 #include <SBL/CADS/VI_computer.hpp>

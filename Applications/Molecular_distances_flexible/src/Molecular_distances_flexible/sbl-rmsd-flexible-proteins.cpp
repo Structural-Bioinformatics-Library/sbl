@@ -1,4 +1,4 @@
-//! \sbl_add_program_to_Applications{sbl-rmsd-flexible-proteins.exe, TODO, Molecular_distances_flexible}
+//! \sbl_add_program_to_Applications{sbl-rmsd-flexible-proteins.exe, Given a set of homologous proteins and a sub-domain specification computes the combined RMSD, Molecular_distances_flexible}
 #include <SBL/Models/Atom_with_hierarchical_info_and_annotations_traits.hpp>
 
 #include "Local_structural_comparison_traits.hpp"

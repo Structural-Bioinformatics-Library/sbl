@@ -1,4 +1,4 @@
-//! \sbl_add_program_to_Core{sbl-d-family-matching.exe, TODO, D_family_matching}
+//! \sbl_add_program_to_Core{sbl-cmp-clust-dfam.exe, An executable to compute the so called D-family matching of a pair of clusters, D_family_matching}
 #include "D_Family_matching_problem_traits.hpp"
 #include "D_Family_matching_problem_workflow.hpp"
 
