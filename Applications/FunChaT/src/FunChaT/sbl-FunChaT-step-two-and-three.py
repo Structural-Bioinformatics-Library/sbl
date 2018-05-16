@@ -1,5 +1,5 @@
-##\sbl_add_program_to_Applications{sbl-FunChaT-step-two-and-three.py, Given a set of proteins as well as structural motifs computes a HMM and queries a local copy of Uniprot, FunChaT}
 #! /usr/bin/python
+##\sbl_add_program_to_Applications{sbl-FunChaT-step-two-and-three.py, Given a set of proteins as well as structural motifs computes a HMM and queries a local copy of Uniprot, FunChaT}
 #Building hybrid HMMs from the motifs returned by the Rigid blocks algo
 
 from optparse import OptionParser

@@ -1,5 +1,6 @@
-##\sbl_add_program_to_Applications{sbl-FunChaT-step-one.py, Performs the first step of FunChaT which given a set of proteins computes structural motifs, FunChaT}
 #! /usr/bin/python
+##\sbl_add_program_to_Applications{sbl-FunChaT-step-one.py, Performs the first step of FunChaT which given a set of proteins computes structural motifs, FunChaT}
+
 #Building hybrid HMMs from the motifs returned by the Rigid blocks algo
 
 import os

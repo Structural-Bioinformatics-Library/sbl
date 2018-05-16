@@ -1,16 +1,6 @@
-#A small package to implement annotated sequences.
-#Sequence annotations are described here: http://www.uniprot.org/help/sequence_annotation
-#Most ot the annotations have not yet been added to the list, they will be soon. 
-
-import re  #regular expressions
-import string 
-import sys #misc system
-import os
-import random
-from tempfile import NamedTemporaryFile
-import SBL
+# -*- coding: latin-1 -*-
 """
-Copyright (c) 2008-2014 Inria Sophia Antipolis - MÃ©diterranÃ©e (France).
+Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
 All rights reserved.
 
 This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
@@ -33,6 +23,19 @@ If not, see <http://sbl.inria.fr/license>
 Author(s)     : Romain Tetley <romaintetley@gmail.com> 
                 Frederic Cazals <Frederic.Cazals@inria.fr>
 """
+
+
+#A small package to implement annotated sequences.
+#Sequence annotations are described here: http://www.uniprot.org/help/sequence_annotation
+#Most ot the annotations have not yet been added to the list, they will be soon. 
+
+import re  #regular expressions
+import string 
+import sys #misc system
+import os
+import random
+from tempfile import NamedTemporaryFile
+import SBL
 
 
 ##\sbl_add_package_internal_class{Protein_sequence_annotator,
