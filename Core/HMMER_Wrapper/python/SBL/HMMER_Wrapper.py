@@ -1,3 +1,5 @@
+# -*- coding: latin-1 -*-
+
 import re  #regular expressions
 import string 
 import sys #misc system
@@ -6,7 +8,7 @@ import shutil
 from tempfile import NamedTemporaryFile
 import SBL
 """
-Copyright (c) 2008-2014 Inria Sophia Antipolis - MÃ©diterranÃ©e (France).
+Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
 All rights reserved.
 
 This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).

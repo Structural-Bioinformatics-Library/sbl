@@ -1,7 +1,6 @@
-#! /usr/bin/python
-
+# -*- coding: latin-1 -*-
 """
-Copyright (c) 2008-2014 Inria Sophia Antipolis - MÃ©diterranÃ©e (France).
+Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
 All rights reserved.
 
 This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).

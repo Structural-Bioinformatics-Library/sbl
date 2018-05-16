@@ -1,6 +1,8 @@
-# A wrapper for the SQLITE3 Data bases (Uniprot or NCBI) 
+# -*- coding: latin-1 -*-
+# A wrapper for the SQLITE3 Data bases (Uniprot or NCBI)
 """
-Copyright (c) 2008-2014 Inria Sophia Antipolis - MÃ©diterranÃ©e (France).
+
+Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
 All rights reserved.
 
 This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
