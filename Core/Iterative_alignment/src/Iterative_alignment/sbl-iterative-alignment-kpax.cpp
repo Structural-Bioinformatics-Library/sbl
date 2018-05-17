@@ -1,4 +1,4 @@
-//! \sbl_add_program_to_Core{sbl-iterative-alignment-kpax.exe, An instantiation of the generic iterative alignment into the Kpax algorithm exploiting the K-score for seeding and the G-score for the iterations, Iterative_alignment}
+//! \sbl_add_program_to_Core{sbl-iterative-alignment-kpax.exe, An instantiation of the generic iterative structural alignment into the Kpax algorithm exploiting the K-score for seeding and the G-score for the iterations, Iterative_alignment}
 
 #include <SBL/Models/Atom_with_hierarchical_info_and_annotations_traits.hpp>
 

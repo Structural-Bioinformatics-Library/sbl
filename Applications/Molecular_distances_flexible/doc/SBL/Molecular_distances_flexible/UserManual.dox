@@ -525,7 +525,7 @@ sec-Molecular_distances_flexible-input-mot .</b>
 
 The implementation rationale behind the three executables is straightforward. Each executable has a workflow
 consisiting of one loader (SBL::IO::T_Protein_representation_loader, see \sbl_ref_package{Protein_representation})
-and one module.
+and one module. \sbl_begin{blue}There are two different modules used among the three workflows : \sbl_end{blue}
 
 \li SBL::Modules::T_Subdomain_comparator_module<\sbl_tparam{ModuleTraits}> is used in the \eql{\sblrmsdflexconf} and \eql{\sblrmsdflexprot} executables.  
 It simply instantiates the pairwise comparisons between all the specified labels. In the former case, it uses the trivial identity alignment

@@ -1,11 +1,11 @@
-# -*- coding: latin-1 -*-
+# -*- coding: utf-8 -*-
 import re  #regular expressions
 import string 
 import sys #misc system
 import os
 import Sequence_annotators
 """
-Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
+Copyright (c) 2008-2014 Inria Sophia Antipolis - MÃ©diterranÃ©e (France).
 All rights reserved.
 
 This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
