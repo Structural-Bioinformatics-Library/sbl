@@ -253,6 +253,10 @@ sec-Molecular_distances_flexible-input-TWOPONEC .</b>
 
 \subsubsection sec-Molecular_distances_flexible-input-three Input
 
+\fc{bullet list missing: is the following ok?}
+\li The two proteins,
+\li And their spec files.
+
 \verbatim
 $SBL_DIR/Applications/Molecular_distances_flexible/src/Molecular_distances_flexible/build/sbl-rmsd-flexible-proteins.exe --pdb-file data/pdb_files/SFV-1RER.pdb --domain-labels data/spec_files/SFV.spec --chains ABC --pdb-file data/pdb_files/TBEV.pdb --domain-labels data/spec_files/TBEV.spec --chains ABC -d results/twoponec -v -l --allow-incomplete-chains -p 3
 \endverbatim
@@ -282,6 +286,8 @@ sec-Molecular_distances_flexible-input-TWOPNC .</b>
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \subsubsection sec-Molecular_distances_flexible-input-four Input
+
+\fc{bullet list missing}
 
 \verbatim
 $SBL_DIR/Applications/Molecular_distances_flexible/src/Molecular_distances_flexible/build/sbl-rmsd-flexible-proteins.exe --pdb-file data/pdb_files/SFV-1RER.pdb --domain-labels data/spec_files/SFV.spec --chains A --pdb-file data/pdb_files/TBEV.pdb --domain-labels data/spec_files/TBEV.spec --chains A --pdb-file data/pdb_files/EFF1.pdb --domain-labels data/spec_files/EFF1.spec --chains A -d results/nponec -v -l --allow-incomplete-chains -p 3
@@ -315,6 +321,8 @@ sec-Molecular_distances_flexible-input-NPONEC .</b>
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \subsubsection sec-Molecular_distances_flexible-input-five Input
+
+\fc{how are the n chains given?}
 
 Consider now  a set of \eql{n} proteins, each involving \eql{m}
 chains defining the common quaternary structure. The k-th chain of protein \eql{P_i} is denoted 
@@ -385,12 +393,11 @@ sec-Molecular_distances_flexible-input-NPNC .</b>
 \subsection sec-Molecular_distances_flexible-prereqs-conf Pre-requisites
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-<p><b> Functionalities.</b>
-The executable \latex{\sblrmsdflexconf} computes the \latex{\rmsdcomb}
-(vertex weighted) as the previous one, expect it targets conformations
-of an identical protein.  The only difference is that computing a
-structural alignment is no longer necessary, instead the trivial
-identity alignment is computed.  It behaves as follows:
+<p><b> Functionalities.</b> The executable \latex{\sblrmsdflexconf}
+computes the \latex{\rmsdcomb} (vertex weighted) for conformations of
+a given protein.  Note that a structural alignment is no longer
+necessary, instead the trivial identity alignment is computed.  It
+behaves as follows:
 
 \li Compares  N conformations of the same molecule, on a pairwise basis.
 That is, for each pair, the \eql{\lrmsd} of specified structural units are computed,
