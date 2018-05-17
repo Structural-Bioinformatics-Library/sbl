@@ -71,7 +71,8 @@ int main(){
 	//x[0] = 1;
 	//updateTrajNoReflection(x,u,a,1,dim);
 	double dist = 0.5;
-	nsteps = HMC_internal(x,&u[0],A,b, dim, nbr_hyperplanes,a,dist);
+	//nsteps = HMC_internal(x,&u[0],A,b, dim, nbr_hyperplanes,a,dist);
+	nsteps = iRRAM::iRRAM_exec(HMC_internal,x,&u[0],A,b, dim, nbr_hyperplanes,a,dist);
 	//x[0] = mxGetN(prhs[0]);
 	//x[1] = mxGetM(prhs[0]);
 	

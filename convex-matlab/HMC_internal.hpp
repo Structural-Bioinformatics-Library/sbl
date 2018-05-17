@@ -3,9 +3,14 @@
 #include <vector>
 #include <iostream> 
 
+#include "iRRAM/lib.h"
+
+#define double iRRAM::REAL
+//#define std::sqrt iRRAM::sqrt
+
 // params for 1D harmonic oscillator
 struct Params{
-    double C; // amplitude of 1D oscillation
+	double C; // amplitude of 1D oscillation
     double w; // inverser of frequence
     double phi; // phase
 };
@@ -16,7 +21,7 @@ double norm(double *x, int dim){
     for(int i = 0; i < dim; i++){
         n += x[i]*x[i];
     }
-    return std::sqrt(n);
+    return iRRAM::sqrt(n);
 }
 
 // dot product
@@ -37,14 +42,14 @@ double& get(double* A,int i, int j, int n, int m){
 // Out: Return a Params struct
 Params getHMCTrajParams(double xi,double ui,double a){
     Params p;
-    p.w = std::sqrt(2*a);
-    p.C = std::sqrt(xi*xi + ui*ui/p.w/p.w);
-    p.phi = std::atan(-ui/xi/p.w);
+    p.w = iRRAM::sqrt(2*a);
+    p.C = iRRAM::sqrt(xi*xi + ui*ui/p.w/p.w);
+    p.phi = iRRAM::atan(-ui/xi/p.w);
     if(ui < 0 && p.phi < 0){
-        p.phi = p.phi + M_PI;
+	    p.phi = p.phi + iRRAM::pi();
     }
     if(ui > 0 && p.phi > 0){
-        p.phi = p.phi - M_PI;
+	    p.phi = p.phi - iRRAM::pi();
     }
     
     return p;
@@ -60,8 +65,8 @@ void updateTrajNoReflection(double* x,double* u, double a, double t, double dim)
         }
         else{
             Params p = getHMCTrajParams(x[i],u[i],a);
-            x[i] = p.C * std::cos(p.w*t + p.phi);
-            u[i] = -p.w*p.C * std::sin(p.w*t + p.phi);
+            x[i] = p.C * iRRAM::cos(p.w*t + p.phi);
+            u[i] = -p.w*p.C * iRRAM::sin(p.w*t + p.phi);
         }
     }
 }
@@ -107,19 +112,19 @@ double intersectionHMCPlane(double *x,double* u,double* A,double* b,double a,int
         t = -1;
     }
     else{
-	    double t1 = (std::acos(current_b/p.C) - p.phi)/p.w;
+	    double t1 = (iRRAM::acos(current_b/p.C) - p.phi)/p.w;
 	    if(t1 < epsilon){
-		    t1 = t1 + 2*M_PI/p.w;
+		    t1 = t1 + 2*iRRAM::pi()/p.w;
 	    }
 	    //velocity along normal at collision time
-	    double u_n = -p.w*p.C * std::sin(p.w*t1 + p.phi);
+	    double u_n = -p.w*p.C * iRRAM::sin(p.w*t1 + p.phi);
 	    if(u_n > 0) t = t1;
 	    
-	    double t2 = (-std::acos(current_b/p.C) - p.phi)/p.w;
+	    double t2 = (-iRRAM::acos(current_b/p.C) - p.phi)/p.w;
 	    if(t2 < epsilon){
-		    t2 = t2 + 2*M_PI/p.w;
+		    t2 = t2 + 2*iRRAM::pi()/p.w;
 	    }
-	    u_n = -p.w*p.C * std::sin(p.w*t2 + p.phi);
+	    u_n = -p.w*p.C * iRRAM::sin(p.w*t2 + p.phi);
 	    if(u_n > 0) t = t2;
     }
     
@@ -162,7 +167,8 @@ std::pair<double,std::vector<double>> intersectionHMCPlanes(double *x,double *u,
 // main function
 // See algorithm 3 in draft
 int HMC_internal(double *x,double *u,double* A,double* b, int dim, int nhp,double a,double dist){
-    
+	char** argv;
+	iRRAM_initialize(0,argv);
     int nsteps = 0;
     //updateTrajNoReflection(x,u,a,dist,dim);
     //int numReflection = 0;
@@ -191,3 +197,4 @@ int HMC_internal(double *x,double *u,double* A,double* b, int dim, int nhp,doubl
     }
     return nsteps;
 }
+
