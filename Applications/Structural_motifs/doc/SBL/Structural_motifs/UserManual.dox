@@ -401,13 +401,13 @@ The package also uses the following modules:
 
 \li From the weighted graph built by SBL::Modules::T_Filtration_graph_module<\sbl_tparam{ModuleTraits}> one can compute the persistence diagram of connected components. This is done by using SBL::Modules::T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module<\sbl_tparam{ModuleTraits}>. For more details see \sbl_ref_package{Morse_theory_based_analyzer}. It is used for step 3 of the computation.
 
-\li SBL::Modules::T_RMSD_comb_for_motifs_module<\sbl_tparam{ModuleTraits}> is used to compute the \latex{\rmsdcomb} from the list of structural motifs found in the previous steps.
+\li SBL::Modules::T_RMSD_comb_edge_weighted_module<\sbl_tparam{ModuleTraits}> is used to compute the \latex{\rmsdcomb} from the list of structural motifs found in the previous steps.
 
 \li SBL::Modules::T_Iterative_alignment_module<\sbl_tparam{ModuleTraits}> is used to seed an iterative aligner with the previously computed structural motifs. 
 
 
 \td{above : SBL::Modules::T_Iterative_alignment_module is not documented. Also it is located in the Structural_motifs package rather than the Core Iterative_alignment package : normal ?}
-\td{above : SBL::Modules::T_RMSD_comb_for_motifs_module is not documented.}
+\td{above : SBL::Modules::T_RMSD_comb_edge_weighted_module is not documented.}
 
 
 T_Structural_motifs_workflow:
