@@ -42,7 +42,7 @@ valley fever phleboviruses).
 
 Fortunately, \latex{\uniprot} hits usually contain a NCBI identifier which
 links to the \latex{\ncbitaxo} database.  This package provides
-users with  a script  sbl_database_creator.py to
+users with  the script  sbl_database_creator.py to
 
 \li  build an <a HREF="https://www.sqlite.org/"> Sqlite</a> database for \latex{\uniprot},
 
@@ -65,9 +65,8 @@ co-called accession code, as defined above.
 
 Assume that the xml dump of <a
 HREF="http://www.uniprot.org/downloads"> Uniprot</a> has been
-obtained. The 
- sbl_database_creator.py script instantiates the following fields in a sqlite
-table:
+obtained. The script sbl_database_creator.py described below
+instantiates the following fields in a sqlite table:
 
 \li \latex{\uniprot} accession code.
 \li The fasta sequence associated to the given accesion code.
@@ -132,9 +131,10 @@ parent field which is also an NCBI taxid.
 \section sec-DB_manipulator-scripts Script
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-We provide a script to build the databases locally.  This script
-assumes the user has downloaded the dump of the database they wish to
-create.  The creation of all databases is launched as follows:
+We provide the script sbl-database-creator.py script to build the
+databases locally.  This script assumes the user has downloaded the
+dump of the database they wish to create.  The creation of all
+databases is launched as follows:
 
 \verbatim
 > sbl-database-creator.py -d Database -n NCBI_dmp -u Uniprot_dmp
