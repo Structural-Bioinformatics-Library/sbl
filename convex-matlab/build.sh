@@ -1,4 +1,16 @@
-g++ main.cpp -I /user/achevall/home/projects/proj-soft/IRRAM/iRRAM-master/installed/include -L /user/achevall/home/projects/proj-soft/IRRAM/iRRAM-master/installed/lib -Wl,-rpath='${ORIGIN}' -liRRAM -o main.exe 
-LD_LIBRARY_PATH=/user/achevall/home/projects/proj-soft/IRRAM/iRRAM-master/installed/lib
+#!/bin/sh
+
+IRRAM_INSTALL_PATH=/user/achevall/home/projects/proj-soft/IRRAM/iRRAM-master/installed
+if [ "$USER" = "spion" ]; then
+  IRRAM_INSTALL_PATH=$HOME/git/iRRAM/installed
+fi
+
+if [ `uname` != "Darwin" ]; then
+  LINK_OPT="-Wl,-rpath='${ORIGIN}'"
+fi
+
+g++ main.cpp -std=c++17 -I $IRRAM_INSTALL_PATH/include -L $IRRAM_INSTALL_PATH/lib $LINK_OPT -liRRAM -o main.exe
+
+LD_LIBRARY_PATH=$IRRAM_INSTALL_PATH/lib
 export LD_LIBRARY_PATH
 ./main.exe
