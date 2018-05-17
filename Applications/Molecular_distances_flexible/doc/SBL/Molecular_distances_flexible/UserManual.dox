@@ -94,7 +94,7 @@ if the conformations have a single chain, a combined \eql{\rmsd} is reported;
 if they have several chains, a matrix is reported.
 
 \li for \eql{N\geq 2} conformations, we also distinguish two cases,
-depending on the number of polypeptide chains, \tored{for two chains, matrix is reported;
+depending on the number of polypeptide chains; \tored{for two chains, one matrix is reported;
 for several chains, one matrix per chain is reported (note that a chain mapping is then required).}
 
 \tored{We detail the run of the first scenario in the following sub-section. For other scenarios, see \ref sec-Molecular_distances_flexible-using-prot}
