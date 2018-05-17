@@ -15,10 +15,6 @@
 
 \section sec-DB_manipulator-intro Introduction
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-\td{general remark : DB manipulator is too much generic as a name for
-what it does. Also, the main module is called DB_manipulators VS the
-package name DB_manipulator}
-
 
 When working with protein databases such as \latex{\uniprot}, it is
 useful to link a given protein to its corresponding species in a
@@ -46,7 +42,7 @@ valley fever phleboviruses).
 
 Fortunately, \latex{\uniprot} hits usually contain a NCBI identifier which
 links to the \latex{\ncbitaxo} database.  This package provides
-users with  a script to
+users with  the script  sbl_database_creator.py to
 
 \li  build an <a HREF="https://www.sqlite.org/"> Sqlite</a> database for \latex{\uniprot},
 
@@ -69,8 +65,8 @@ co-called accession code, as defined above.
 
 Assume that the xml dump of <a
 HREF="http://www.uniprot.org/downloads"> Uniprot</a> has been
-obtained. The script instantiates the following fields in a sqlite
-table:
+obtained. The script sbl_database_creator.py described below
+instantiates the following fields in a sqlite table:
 
 \li \latex{\uniprot} accession code.
 \li The fasta sequence associated to the given accesion code.
@@ -120,7 +116,6 @@ The database is designed as a tree. For each node, the script instantiates:
 \li the \latex{\ncbitaxo} taxid of its parent rank. If the current node is a root this is the same as its own taxid.
 \li The name of the taxonomic rank (i.e. Superkingdom, Kingdom, Phylum, etc..)
 
-\td{above : which script ?}
 
 \subsection sec-NCBI-taxo Wrapper
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -136,9 +131,10 @@ parent field which is also an NCBI taxid.
 \section sec-DB_manipulator-scripts Script
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-We provide a script to build the databases locally.  This script
-assumes the user has downloaded the dump of the database they wish to
-create.  The creation of all databases is launched as follows:
+We provide the script sbl-database-creator.py script to build the
+databases locally.  This script assumes the user has downloaded the
+dump of the database they wish to create.  The creation of all
+databases is launched as follows:
 
 \verbatim
 > sbl-database-creator.py -d Database -n NCBI_dmp -u Uniprot_dmp
