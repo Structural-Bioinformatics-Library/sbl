@@ -73,8 +73,9 @@ Note that the celebrated  \eql{\lrmsd} is the particular case of the previous wi
 \f}
 
 <p><b> Functionalities.</b>
-\tored{The executable \latex{\sblrmsdflexprot} computes
-a vertex weighted \eql{\rmsd} for homologous proteins. A pairwise comparison therefore requires an alignment, as discussed below.}
+The executable \latex{\sblrmsdflexprot} computes a vertex weighted
+\eql{\rmsd} for homologous proteins. A pairwise comparison therefore
+requires an alignment, as discussed below.
 
 <p><b> Alignments.</b>
 In the \SBL, alignments are defined in the package   \sbl_ref_package{Alignment_engines}.
@@ -90,45 +91,38 @@ Consider a quaternary structure which is a homo-multimer.  In case of
 symmetries, the question arises to decide which chain goes with
 which.
 
-\sbl_begin{definition}
-A a homo-multimer with symmetries, a matching is a one-one correspondence between
-the individual polypeptide chains.  
-\sbl_end{definition}
-
-\td{above : definition not clear.}
-
-\sbl_begin{remark}
-Symmetries are handled by the chain mapping scheme defined in Sec.  \ref sec-Molecular_distances_flexible-input-NPNC . 
-\sbl_end{remark}
-
-\sbl_comment{
-XRT: THIS WAS NOT DONE. REPLACED BY THE CHAIN MAPPING
-For a homo-multimer, the following cases must be considered:
-
-<ul> <li>Cyclic symmetries. Consider two multimers with \eql{C_k}
-axial symmetry. There are \eql{k} possible matchings.</li>
-
-<li>Dihedral symmetries. Later.</li>
-
-<li>Higher order symmetries. Later.</li>
-</ul>
-}
 
 In the following, we apply \eql{\rmsd} calculations to several scenarios,
 which we classify as a function of the protein type (a single polypeptide chain (PC),
 or several PCs):
 
-\li For one protein with quaternary structure, we compare the polypeptide chains.
+<ul>
+<li>For one protein with quaternary structure, we compare the polypeptide chains.
+</li>
 
-\li For two proteins, we  distinguish two cases: 
+<li>
+For two proteins, we  distinguish two cases: 
 if the proteins have a single chain, a combined \eql{\rmsd} is reported;
 if they have several chains, a matrix is reported.
+</li>
 
-\li for \eql{N\geq 2} proteins, we also distinguish two cases,
-depending on the number of polypeptide chains, \tored{for two chains, matrix is reported;
-for several chains, one matrix per chain is reported (note that a chain mapping is then required).}
+<li>
+for \eql{N\geq 2} proteins, we also distinguish two cases,
+depending on the number of polypeptide chains, 
 
-\tored{We detail run examples for each of the scenarios.}
+<ul>
+<li>for two chains, a matrix is reported. Nb: entries indexed by names of structures.</li>
+
+<li>for several chains, one matrix per chain is reported. Nb: again
+the matrix entries are indexed by the names of structures
+(filenames). Note that in this case, a mapping is required -- see Def.
+\ref def-chain-mapping .
+
+</li>
+</ul>
+</ul>
+
+We detail run examples for each of the scenarios.
 
 \subsection sec-Molecular_distances_flexible-input-ONEPNC Comparing n chains of one protein
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -308,12 +302,18 @@ sec-Molecular_distances_flexible-input-NPONEC .</b>
 
 Consider now  a set of \eql{n} proteins, each involving \eql{m}
 chains defining the common quaternary structure. The k-th chain of protein \eql{P_i} is denoted 
-\eql{P_i[k]}. We are also given a matrix defined as follows:
+\eql{P_i[k]}. 
+We also define a mapping between chains  as follows:
 
-\li one line provides an ordered list of protein chains. Phrased differently,
-two lines define a matching between the chains of these two proteins.
-
-\li  one column corresponds the chains of the \eql{n} proteins to be compared.
+\anchor def-chain-mapping
+\sbl_begin{definition}
+A mapping between the m chains of n proteins is given in matrix form as follows:
+<ul>
+<li> one line provides an ordered list of protein chains. Phrased differently,
+two lines define a matching between the chains of these two proteins.</li>
+<li>  one column corresponds the chains of the \eql{n} proteins to be compared.</li>
+</ul>
+\sbl_end{definition}
 
 \verbatim
 $SBL_DIR/Applications/Molecular_distances_flexible/src/Molecular_distances_flexible/build/sbl-rmsd-flexible-proteins.exe --pdb-file data/pdb_files/SFV-1RER.pdb --domain-labels data/spec_files/SFV.spec --chains ABC --pdb-file data/pdb_files/TBEV.pdb --domain-labels data/spec_files/TBEV.spec --chains ABC --pdb-file data/pdb_files/EFF1.pdb --domain-labels data/spec_files/EFF1.spec --chains ABC --chain-mapping data/mapping.txt -d results/npnc -v -l --allow-incomplete-chains -p 3
@@ -379,9 +379,11 @@ sec-Molecular_distances_flexible-input-NPNC .</b>
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 <p><b> Functionalities.</b>
-\tored{The executable \latex{\sblrmsdflexconf} computes  the \latex{\rmsdcomb} (vertex weighted) as the previous one, expect it targets conformations of an identical protein.
-The only difference is that computing a structural alignment is no longer necessary, instead the trivial identity alignment is computed.
-It behaves as follows:}
+The executable \latex{\sblrmsdflexconf} computes the \latex{\rmsdcomb}
+(vertex weighted) as the previous one, expect it targets conformations
+of an identical protein.  The only difference is that computing a
+structural alignment is no longer necessary, instead the trivial
+identity alignment is computed.  It behaves as follows:
 
 \li Compares  N conformations of the same molecule, on a pairwise basis.
 That is, for each pair, the \eql{\lrmsd} of specified structural units are computed,
@@ -391,7 +393,10 @@ and combined into a \eql{\rmsdcomb}.
 
 \li If several chains are loaded (per conformation), requires a chain mapping (.txt file). 
 
-\tored{Note that the run scenarios are the same as the previous executable (see \ref sec-Molecular_distances_flexible-prereqs-prot). For example runs, the user is refered to \ref sec-Molecular_distances_flexible-using-prot}
+Note that the run scenarios are the same as the previous
+executable (see \ref
+sec-Molecular_distances_flexible-prereqs-prot). For example runs, the
+user is refered to \ref sec-Molecular_distances_flexible-using-prot .
 
 \section sec-Molecular_distances_flexible-using-mot Combined RMSD for structural motifs
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
