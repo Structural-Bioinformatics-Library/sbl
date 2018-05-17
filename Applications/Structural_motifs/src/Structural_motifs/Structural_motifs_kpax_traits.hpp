@@ -75,8 +75,8 @@
 #include <SBL/CSB/Disulfide_bonds_finder.hpp>
 #endif
 
-#ifndef _SBL_CSB_RMSD_COMB_FOR_MOTIFS_HPP_
-#include <SBL/CSB/RMSD_comb_for_motifs.hpp>
+#ifndef _SBL_CSB_RMSD_COMB_EDGE_WEIGHTED_HPP_
+#include <SBL/CSB/RMSD_comb_edge_weighted.hpp>
 #endif
 
 #ifndef _SBL_IO_ESBTL_RESIDUE_VIEW_HPP_
@@ -244,7 +244,7 @@ struct T_Structural_motifs_traits
   //The alignment engine! Builds structural alignments using Kpax
   typedef SBL::CSB::T_Alignment_engine_structures_kpax<Structure>                                                    Alignment_engine;
 
-  typedef SBL::CSB::T_RMSD_comb_for_motifs<Structure, Molecular_distance>                                            RMSD_comb_for_motifs;
+  typedef SBL::CSB::T_RMSD_comb_edge_weighted<Structure, Molecular_distance>                                         RMSD_comb_edge_weighted;
 
   typedef SBL::CSB::T_Seeder_basic<Structure>                                                                        Seeder_basic;
 

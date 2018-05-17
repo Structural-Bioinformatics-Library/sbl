@@ -59,8 +59,8 @@
 #include <SBL/Modules/Alignment_structures_module.hpp>
 #endif
 
-#ifndef _SBL_MODULES_RMSD_COMB_FOR_MOTIFS_MODULE_HPP_
-#include <SBL/Modules/RMSD_comb_for_motifs_module.hpp>
+#ifndef _SBL_MODULES_RMSD_COMB_EDGE_WEIGHTED_MODULE_HPP_
+#include <SBL/Modules/RMSD_comb_edge_weighted_module.hpp>
 #endif
 
 #ifndef _SBL_IO_MULTIPLE_ARCHIVES_SERIALIZATION_XML_OARCHIVE_HPP_
@@ -194,7 +194,7 @@ public:
   typedef boost::filter_iterator<Filter_residues, Residues_iterator>                                                           Residue_filter_iterator;
 
   //! To compute the weighted lRMSD between two structures.
-  typedef SBL::Modules::T_RMSD_comb_for_motifs_module<Traits>                                                                  RMSD_comb_module;
+  typedef SBL::Modules::T_RMSD_comb_edge_weighted_module<Traits>                                                               RMSD_comb_module;
 
   //! A collection of modules to compute several pairwise structural alignments
   typedef SBL::Modules::T_Modules_collection<Pairwise_structural_alignment_module,
@@ -297,9 +297,6 @@ private:
 
   //! Use CD filtration rather than SFD
   static bool                                  s_cd_filtration;
-
-  //! Use Apurva rather than Kpax
-  static std::string                           s_alignment_algorithm;
 
   //! @}
   // \name Constructor
@@ -458,10 +455,6 @@ T_Structural_motifs_workflow<Traits>::s_domains;
 template <class Traits>
 bool
 T_Structural_motifs_workflow<Traits>::s_cd_filtration = false;
-
-template <class Traits>
-std::string
-T_Structural_motifs_workflow<Traits>::s_alignment_algorithm = "kpax";
 
 template <class Traits>
 class T_Structural_motifs_workflow<Traits>::
@@ -632,9 +625,6 @@ add_workflow_options()
     ("domains",
      boost::program_options::value<std::vector<string> >(&this->s_domains)->multitoken()->default_value(std::vector<string>{"ALL"}, "ALL"),
      "Keep only the specified domains for the comparison. By default takes all.")
-    ("alignment-algorithm",
-     boost::program_options::value<std::string>(&this->s_alignment_algorithm)->default_value("kpax"),
-     "Choose which alignment algorithm to use (kpax or apurva). ")
     ("use-cd-filtration",
      boost::program_options::bool_switch(&this->s_cd_filtration)->default_value(false),
      "Use the conserved distances filtration rather than the space filling model. ");

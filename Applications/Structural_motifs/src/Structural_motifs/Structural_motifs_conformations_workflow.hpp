@@ -55,8 +55,8 @@
 #include <SBL/Modules/Morse_theory_based_analyzer_module.hpp>
 #endif
 
-#ifndef _SBL_MODULES_RMSD_COMB_FOR_MOTIFS_MODULE_HPP_
-#include <SBL/Modules/RMSD_comb_for_motifs_module.hpp>
+#ifndef _SBL_MODULES_RMSD_COMB_EDGE_WEIGHTED_MODULE_HPP_
+#include <SBL/Modules/RMSD_comb_edge_weighted_module.hpp>
 #endif
 
 #ifndef _SBL_IO_MULTIPLE_ARCHIVES_SERIALIZATION_XML_OARCHIVE_HPP_
@@ -248,7 +248,7 @@ public:
   typedef SBL::Modules::T_Module_conjunction<MTB_analyzer_CD_module, MTB_analyzer_CD_module>                                   MTB_analyzer_CD_modules;
 
   //! To compute the weighted lRMSD between two structures.
-  typedef SBL::Modules::T_RMSD_comb_for_motifs_module<Traits>                                                                  RMSD_comb_module;
+  typedef SBL::Modules::T_RMSD_comb_edge_weighted_module<Traits>                                                                  RMSD_comb_module;
 
   //--------------------- Other requirements ------------------//
 

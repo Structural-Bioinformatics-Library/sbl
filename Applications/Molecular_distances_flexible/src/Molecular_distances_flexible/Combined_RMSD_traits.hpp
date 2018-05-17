@@ -70,7 +70,7 @@
 #include <SBL/CSB/Molecular_primitive_internal_coordinates.hpp>
 #include <SBL/CSB/Polypeptide_chain_representation.hpp>
 #include <SBL/CSB/Protein_representation.hpp>
-#include <SBL/CSB/RMSD_comb_for_motifs.hpp>
+#include <SBL/CSB/RMSD_comb_edge_weighted.hpp>
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
 
 #include "Structure.hpp"
@@ -110,7 +110,7 @@ struct T_Combined_RMSD_traits
 
   typedef T_Structure<Residue>                                                                               Structure;
 
-  typedef SBL::CSB::T_RMSD_comb_for_motifs<Structure, Molecular_distance>                                    RMSD_comb_for_motifs;
+  typedef SBL::CSB::T_RMSD_comb_edge_weighted<Structure, Molecular_distance>                                 RMSD_comb_edge_weighted;
 
 
 };//end struct T_Local_structural_comparison_traits;

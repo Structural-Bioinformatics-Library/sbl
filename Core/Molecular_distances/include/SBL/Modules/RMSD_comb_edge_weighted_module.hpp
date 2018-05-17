@@ -23,11 +23,11 @@
 //                 Romain Tetley <romain.tetley@inria.fr>
 //
 //
-#ifndef _SBL_MODULES_RMSD_COMB_FOR_MOTIFS_MODULE_HPP_
-#define _SBL_MODULES_RMSD_COMB_FOR_MOTIFS_MODULE_HPP_
+#ifndef _SBL_MODULES_RMSD_COMB_EDGE_WEIGHTED_MODULE_HPP_
+#define _SBL_MODULES_RMSD_COMB_EDGE_WEIGHTED_MODULE_HPP_
 
 /**
-   \file RMSD_comb_for_motifs_module.hpp
+   \file RMSD_comb_edge_weighted_module.hpp
 
    \brief Module computing the motif combined RMSD between two structures. 
 
@@ -68,16 +68,16 @@ namespace SBL
   {
 
     //List of classes
-    template <class ModuleTraits> class T_RMSD_comb_for_motifs_module;
+    template <class ModuleTraits> class T_RMSD_comb_edge_weighted_module;
 
     /**
-       \sbl_add_module{Molecular_distances, T_RMSD_comb_for_motifs_module,
+       \sbl_add_module{Molecular_distances, T_RMSD_comb_edge_weighted_module,
        Undefined.,
        Undefined
        }
     */
     template <class ModuleTraits>
-    class T_RMSD_comb_for_motifs_module : public SBL::Modules::Module_base
+    class T_RMSD_comb_edge_weighted_module : public SBL::Modules::Module_base
     {
       //Types
 
@@ -85,7 +85,7 @@ namespace SBL
 
       typedef ModuleTraits                                                  Module_traits;
 
-      typedef T_RMSD_comb_for_motifs_module<Module_traits>                  Self;
+      typedef T_RMSD_comb_edge_weighted_module<Module_traits>                  Self;
 
       typedef SBL::Modules::Module_base                                     Base;
 
@@ -98,7 +98,7 @@ namespace SBL
       typedef typename Module_traits::Structure                            Structure;
 
       //! \brief Builds the motif graph and computes the combined motif lRMSD
-      typedef typename ModuleTraits::RMSD_comb_for_motifs                  RMSD_comb_for_motifs;
+      typedef typename ModuleTraits::RMSD_comb_edge_weighted                  RMSD_comb_edge_weighted;
 
       //! brief A pair of structural motifs
       typedef std::pair<Structure*, Structure*>                            Motif_pairing;
@@ -113,7 +113,7 @@ namespace SBL
       Structure*                                                           m_struct_2;
 
       //! The motif distance computer
-      RMSD_comb_for_motifs                                                 m_motif_rmsd_comb_computer;
+      RMSD_comb_edge_weighted                                                 m_motif_rmsd_comb_computer;
 
       //! The motif distance
       double                                                               m_motif_rmsd_comb;
@@ -131,9 +131,9 @@ namespace SBL
 
     public:
 
-      inline T_RMSD_comb_for_motifs_module(void);
+      inline T_RMSD_comb_edge_weighted_module(void);
 
-      inline T_RMSD_comb_for_motifs_module(const Self& other);
+      inline T_RMSD_comb_edge_weighted_module(const Self& other);
 
       //! \endcond
   
@@ -210,25 +210,25 @@ namespace SBL
 
       //! @}
 
-    };//end class T_RMSD_comb_for_motifs_module
+    };//end class T_RMSD_comb_edge_weighted_module
 
     //Implementation
 
     template <class ModuleTraits>
-    std::string T_RMSD_comb_for_motifs_module<ModuleTraits>::s_motif_filename = "";
+    std::string T_RMSD_comb_edge_weighted_module<ModuleTraits>::s_motif_filename = "";
 
     //! \cond INTERNAL_PUBLIC_METHODS
 
     template <class ModuleTraits>
-    T_RMSD_comb_for_motifs_module<ModuleTraits>::
-    T_RMSD_comb_for_motifs_module(void)
+    T_RMSD_comb_edge_weighted_module<ModuleTraits>::
+    T_RMSD_comb_edge_weighted_module(void)
       : Base()
     {
     };
 
     template <class ModuleTraits>
-    T_RMSD_comb_for_motifs_module<ModuleTraits>::
-    T_RMSD_comb_for_motifs_module(const Self& other)
+    T_RMSD_comb_edge_weighted_module<ModuleTraits>::
+    T_RMSD_comb_edge_weighted_module(const Self& other)
       : Base()
     {
     };
@@ -237,7 +237,7 @@ namespace SBL
 
     template <class ModuleTraits>
     bool
-    T_RMSD_comb_for_motifs_module<ModuleTraits>::
+    T_RMSD_comb_edge_weighted_module<ModuleTraits>::
     is_runnable(void) const
     {
       return this->m_structural_motifs.size() > 0;
@@ -246,7 +246,7 @@ namespace SBL
 
     template <class ModuleTraits>
     void
-    T_RMSD_comb_for_motifs_module<ModuleTraits>::
+    T_RMSD_comb_edge_weighted_module<ModuleTraits>::
     run(unsigned verbose, std::ostream& out)
     {
       for(typename std::vector<Motif_pairing>::iterator it = this->m_structural_motifs.begin();
@@ -259,7 +259,7 @@ namespace SBL
 
     template <class ModuleTraits>
     void
-    T_RMSD_comb_for_motifs_module<ModuleTraits>::
+    T_RMSD_comb_edge_weighted_module<ModuleTraits>::
     statistics(std::ostream& out)
     {
       out << "Number of structural motifs: " << this->m_structural_motifs.size() << std::endl;
@@ -268,9 +268,9 @@ namespace SBL
     };
 
     template <class ModuleTraits>
-    typename T_RMSD_comb_for_motifs_module<ModuleTraits>::
+    typename T_RMSD_comb_edge_weighted_module<ModuleTraits>::
     Self*
-    T_RMSD_comb_for_motifs_module<ModuleTraits>::
+    T_RMSD_comb_edge_weighted_module<ModuleTraits>::
     clone(void)const
     {
       return new Self(*this);
@@ -279,7 +279,7 @@ namespace SBL
     template <class ModuleTraits>
     template <class OutputIterator>
     void
-    T_RMSD_comb_for_motifs_module<ModuleTraits>::
+    T_RMSD_comb_edge_weighted_module<ModuleTraits>::
     get_all_motifs(OutputIterator out)
     {
       //these maps are required to get the position in the structure from the residue sequence number of
@@ -309,7 +309,7 @@ namespace SBL
     template <class ModuleTraits>
     template <class OutputIterator>
     void
-    T_RMSD_comb_for_motifs_module<ModuleTraits>::
+    T_RMSD_comb_edge_weighted_module<ModuleTraits>::
     get_component_motifs(unsigned i, OutputIterator out)
     {
       //these maps are required to get the position in the structure from the residue sequence number of
@@ -341,7 +341,7 @@ namespace SBL
 
     template <class ModuleTraits>
     void
-    T_RMSD_comb_for_motifs_module<ModuleTraits>::
+    T_RMSD_comb_edge_weighted_module<ModuleTraits>::
     load_motifs_from_file(void)
     {
       if(this->s_motif_filename.compare("") == 0)
@@ -384,15 +384,15 @@ namespace SBL
 
     template <class ModuleTraits>
     std::string
-    T_RMSD_comb_for_motifs_module<ModuleTraits>::
+    T_RMSD_comb_edge_weighted_module<ModuleTraits>::
     get_name(void)const
     {
-      return "SBL::Modules::T_RMSD_comb_for_motifs_module";
+      return "SBL::Modules::T_RMSD_comb_edge_weighted_module";
     };
 
     template <class ModuleTraits>
     void
-    T_RMSD_comb_for_motifs_module<ModuleTraits>::
+    T_RMSD_comb_edge_weighted_module<ModuleTraits>::
     report(const std::string& prefix)
     {
       std::ofstream out((prefix + "motif_graph.xml").c_str());
@@ -407,7 +407,7 @@ namespace SBL
 
     template <class ModuleTraits>
     boost::program_options::options_description
-    T_RMSD_comb_for_motifs_module<ModuleTraits>::
+    T_RMSD_comb_edge_weighted_module<ModuleTraits>::
     add_options(void)const
     {
       boost::program_options::options_description options("Motif lRMSD computer");
@@ -421,7 +421,7 @@ namespace SBL
     template <class ModuleTraits>
     template <class Archive>
     void
-    T_RMSD_comb_for_motifs_module<ModuleTraits>::
+    T_RMSD_comb_edge_weighted_module<ModuleTraits>::
     serialize(Archive& ar, const unsigned BOOST_PFTO int version)
     {
       ar & boost::serialization::make_nvp("combined_lrmsd", this->m_motif_rmsd_comb);
