@@ -105,15 +105,16 @@ double intersectionHMCPlane(double *x,double* u,double* A,double* b,double a,int
     double xi = dot(x,&n[0],dim);
     double ui = dot(u,&n[0],dim);
     Params p = getHMCTrajParams(xi,ui,a);
-    double epsilon = 0.0000001;
+    //double epsilon = 0.0000001;
     double current_b= b[index] / n_;
     double t = -1;
     if (p.C < current_b){
         t = -1;
+	  iRRAM::cout << "no intersection" << std::endl;
     }
     else{
 	    double t1 = (iRRAM::acos(current_b/p.C) - p.phi)/p.w;
-	    if(t1 < epsilon){
+	    if(t1 < 0){
 		    t1 = t1 + 2*iRRAM::pi()/p.w;
 	    }
 	    //velocity along normal at collision time
@@ -121,11 +122,12 @@ double intersectionHMCPlane(double *x,double* u,double* A,double* b,double a,int
 	    if(u_n > 0) t = t1;
 	    
 	    double t2 = (-iRRAM::acos(current_b/p.C) - p.phi)/p.w;
-	    if(t2 < epsilon){
+	    if(t2 < 0){
 		    t2 = t2 + 2*iRRAM::pi()/p.w;
 	    }
 	    u_n = -p.w*p.C * iRRAM::sin(p.w*t2 + p.phi);
 	    if(u_n > 0) t = t2;
+	    iRRAM::cout << "t1 " << t1 << " t2 " << t2 << std::endl;
     }
     
     return t;
@@ -167,12 +169,12 @@ std::pair<double,std::vector<double>> intersectionHMCPlanes(double *x,double *u,
 // main function
 // See algorithm 3 in draft
 int HMC_internal(double *x,double *u,double* A,double* b, int dim, int nhp,double a,double dist){
-	char** argv;
-	iRRAM_initialize(0,argv);
     int nsteps = 0;
     //updateTrajNoReflection(x,u,a,dist,dim);
     //int numReflection = 0;
-    while(dist > 0.0000001 && nsteps < 10){
+    while(dist > 0){
+	    //not in while loop because of iRRAM
+	    if(nsteps >= 10) break;
         nsteps = nsteps + 1;        
         std::pair<double,std::vector<double>> res = intersectionHMCPlanes(x,u,a,dim,A,b,nhp);
         double t = res.first;
