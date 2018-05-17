@@ -200,7 +200,6 @@ public:
   inline const Residue* residue(void)const{return this->m_res; }
   inline bool is_break_border(void) const {return this->m_border; }
   inline bool is_in_segment(int k) const {return (this->m_segment.find(k) != this->m_segment.end()); }
-  
 
   inline SSE_Type get_SSE_type(void)const{
 

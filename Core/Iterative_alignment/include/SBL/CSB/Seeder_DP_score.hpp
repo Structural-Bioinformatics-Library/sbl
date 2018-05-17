@@ -320,7 +320,7 @@ namespace SBL
 
       SSE_Type sse_i = s[i].get_SSE_type();
       SSE_Type sse_i_minus_1 = s[i-1].get_SSE_type();
-
+      
       //gap penalty policy explained in dave ritchie's paper
       if(sse_i == sse_i_minus_1)
         if(sse_i == SSE_Type::HELIX_TYPE)
@@ -368,6 +368,7 @@ namespace SBL
       if(!matrix_loaded)
         this->m_scores.assign(struct_1.size() * struct_2.size(), 0);
 
+
       //exclusively for Kpax, must find a better way
       bool spatial = !(struct_1.size() > 180 & struct_2.size() > 180);
 
@@ -394,7 +395,6 @@ namespace SBL
               double multiplicity = 1;
               if(struct_1[i-1].residue_name().compare(struct_2[j-1].residue_name()) == 0)
                 multiplicity = this->s_id_bias;
-
               //In the scenario where i and j are matched, the score will be D[i-1, j-1] + Kij
               // Note that we linearize the matrix so that D[i, j] = D[i * (chain B size) + j]
               double ij_match = this->m_D[(struct_2.size() + 1) * (i - 1) + j - 1].score + multiplicity * score_ij;

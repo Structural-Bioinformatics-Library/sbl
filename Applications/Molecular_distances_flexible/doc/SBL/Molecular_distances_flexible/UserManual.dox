@@ -39,10 +39,10 @@ following three executables are provided:
 \li  \latex{\sblrmsdflexprot} to compare  homologous proteins,
 \li  \latex{\sblrmsdflexmot} to  compare structural motifs -- see also the companion package \sbl_ref_package{Structural_motifs} 
 
-\section sec-Molecular_distances_flexible-using-confs Combined RMSD for conformations
+\section sec-Molecular_distances_flexible-using-prot  Combined RMSD for proteins
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\subsection sec-Molecular_distances_flexible-prereqs-conf Pre-requisites
+\subsection sec-Molecular_distances_flexible-prereqs-prot Pre-requisites
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 <p><b> Vertex weighted \eql{\lrmsd}.</b>
@@ -73,15 +73,46 @@ Note that the celebrated  \eql{\lrmsd} is the particular case of the previous wi
 \f}
 
 <p><b> Functionalities.</b>
-The executable \latex{\sblrmsdflexconf} computes  the \latex{\rmsdcomb} (vertex weighted) as follows:
+\tored{The executable \latex{\sblrmsdflexprot} computes
+a vertex weighted \eql{\rmsd} for homologous proteins. A pairwise comparison therefore requires an alignment, as discussed below.}
 
-\li Compares  N conformations of the same molecule, on a pairwise basis.
-That is, for each pair, the \eql{\lrmsd} of specified structural units are computed,
-and combined into a \eql{\rmsdcomb}.
+<p><b> Alignments.</b>
+In the \SBL, alignments are defined in the package   \sbl_ref_package{Alignment_engines}.
+For the purpose of this package, we consider structural alignments in two settings:
 
-\li The structural units are specified using  the mechanisms from  \sbl_ref_package{MolecularSystemLabelsTraits} 
+\li For two chains  with identical  sequence, the alignment is trivial as common residues are
+retained and aligned.
 
-\li If several chains are loaded (per conformation), requires a chain mapping (.txt file). 
+\li If this is not the case, a structural alignment is computed with \sbl_ref_package{Apurva} .
+
+<p> <b>Symmetries.</b>
+Consider a quaternary structure which is a homo-multimer.  In case of
+symmetries, the question arises to decide which chain goes with
+which.
+
+\sbl_begin{definition}
+A a homo-multimer with symmetries, a matching is a one-one correspondence between
+the individual polypeptide chains.  
+\sbl_end{definition}
+
+\td{above : definition not clear.}
+
+\sbl_begin{remark}
+Symmetries are handled by the chain mapping scheme defined in Sec.  \ref sec-Molecular_distances_flexible-input-NPNC . 
+\sbl_end{remark}
+
+\sbl_comment{
+XRT: THIS WAS NOT DONE. REPLACED BY THE CHAIN MAPPING
+For a homo-multimer, the following cases must be considered:
+
+<ul> <li>Cyclic symmetries. Consider two multimers with \eql{C_k}
+axial symmetry. There are \eql{k} possible matchings.</li>
+
+<li>Dihedral symmetries. Later.</li>
+
+<li>Higher order symmetries. Later.</li>
+</ul>
+}
 
 In the following, we apply \eql{\rmsd} calculations to several scenarios,
 which we classify as a function of the protein type (a single polypeptide chain (PC),
@@ -89,15 +120,15 @@ or several PCs):
 
 \li For one protein with quaternary structure, we compare the polypeptide chains.
 
-\li For two conformations of a protein, we  distinguish two cases: 
-if the conformations have a single chain, a combined \eql{\rmsd} is reported;
+\li For two proteins, we  distinguish two cases: 
+if the proteins have a single chain, a combined \eql{\rmsd} is reported;
 if they have several chains, a matrix is reported.
 
-\li for \eql{N\geq 2} conformations, we also distinguish two cases,
+\li for \eql{N\geq 2} proteins, we also distinguish two cases,
 depending on the number of polypeptide chains, \tored{for two chains, matrix is reported;
 for several chains, one matrix per chain is reported (note that a chain mapping is then required).}
 
-\tored{We detail the run of the first scenario in the following sub-section. For other scenarios, see \ref sec-Molecular_distances_flexible-using-prot}
+\tored{We detail run examples for each of the scenarios.}
 
 \subsection sec-Molecular_distances_flexible-input-ONEPNC Comparing n chains of one protein
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -109,7 +140,7 @@ for several chains, one matrix per chain is reported (note that a chain mapping 
 \li A spec file for the sub-domain definitions (as in \sbl_ref_package{MolecularSystemLabelsTraits}).
 
 \verbatim
-sbl-rmsd-flexible-conformations.exe --pdb-file data/pdb_files/SFV-1RER.pdb --domain-labels data/spec_files/SFV.spec --chains ABC -d results/onepnc -v -l
+sbl-rmsd-flexible-proteins.exe --pdb-file data/pdb_files/SFV-1RER.pdb --domain-labels data/spec_files/SFV.spec --chains ABC -d results/onepnc -v -l
 \endverbatim
 
 
@@ -158,62 +189,6 @@ each chain  </td></tr>
 <b> Output files for the runs described in section \ref
 sec-Molecular_distances_flexible-input-ONEPNC .</b>
 </center>
-
-\tored{As the other use scenarios are the same as when comparing homologous proteins, we refer the reader to the following section for examples. }
-
-\section sec-Molecular_distances_flexible-using-prot  Combined RMSD for proteins
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-\tored{We now discuss the comparison of homologous proteins. }
-
-\subsection sec-Molecular_distances_flexible-prereqs-prot Pre-requisites
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-<p><b> Functionalities.</b>
-The executable \latex{\sblrmsdflexprot} behaves as the previous one, computing
-a vertex weighted \eql{\rmsd}, except that it targets homologous proteins
-rather than conformations. The only difference is that a pairwise
-comparison requires an alignment, as discussed below.
-
-<p><b> Alignments.</b>
-In the \SBL, alignments are defined in the package   \sbl_ref_package{Alignment_engines}.
-For the purpose of this package, we consider structural alignments in two settings:
-
-\li For two chains  with identical  sequence, the alignment is trivial as common residues are
-retained and aligned.
-
-\li If this is not the case, a structural alignment is computed with \sbl_ref_package{Apurva} .
-
-<p> <b>Symmetries.</b>
-Consider a quaternary structure which is a homo-multimer.  In case of
-symmetries, the question arises to decide which chain goes with
-which.
-
-\sbl_begin{definition}
-A a homo-multimer with symmetries, a matching is a one-one correspondence between
-the individual polypeptide chains.  
-\sbl_end{definition}
-
-\td{above : definition not clear.}
-
-\sbl_begin{remark}
-Symmetries are handled by the chain mapping scheme defined in Sec.  \ref sec-Molecular_distances_flexible-input-NPNC . 
-\sbl_end{remark}
-
-\tored{The run scenarios are the same as in \ref sec-Molecular_distances_flexible-using-confs}
-
-\sbl_comment{
-XRT: THIS WAS NOT DONE. REPLACED BY THE CHAIN MAPPING
-For a homo-multimer, the following cases must be considered:
-
-<ul> <li>Cyclic symmetries. Consider two multimers with \eql{C_k}
-axial symmetry. There are \eql{k} possible matchings.</li>
-
-<li>Dihedral symmetries. Later.</li>
-
-<li>Higher order symmetries. Later.</li>
-</ul>
-}
 
 \subsection sec-Molecular_distances_flexible-input-TWOPONEC Comparing two polypeptide chains
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -396,6 +371,27 @@ matrix for the N proteins and a given chain. </td></tr>
 <b> Output files for the runs described in section \ref
 sec-Molecular_distances_flexible-input-NPNC .</b>
 </center>
+
+\section sec-Molecular_distances_flexible-using-confs Combined RMSD for conformations
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-Molecular_distances_flexible-prereqs-conf Pre-requisites
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<p><b> Functionalities.</b>
+\tored{The executable \latex{\sblrmsdflexconf} computes  the \latex{\rmsdcomb} (vertex weighted) as the previous one, expect it targets conformations of an identical protein.
+The only difference is that computing a structural alignment is no longer necessary, instead the trivial identity alignment is computed.
+It behaves as follows:}
+
+\li Compares  N conformations of the same molecule, on a pairwise basis.
+That is, for each pair, the \eql{\lrmsd} of specified structural units are computed,
+and combined into a \eql{\rmsdcomb}.
+
+\li The structural units are specified using  the mechanisms from  \sbl_ref_package{MolecularSystemLabelsTraits} 
+
+\li If several chains are loaded (per conformation), requires a chain mapping (.txt file). 
+
+\tored{Note that the run scenarios are the same as the previous executable (see \ref sec-Molecular_distances_flexible-prereqs-prot). For example runs, the user is refered to \ref sec-Molecular_distances_flexible-using-prot}
 
 \section sec-Molecular_distances_flexible-using-mot Combined RMSD for structural motifs
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}

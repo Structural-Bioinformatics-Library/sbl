@@ -1,6 +1,5 @@
-
+/**
 \sbl_new_CSB_package{Iterative_alignment, F. Cazals and T. Dreyfus and R. Tetley, A generic algorithm performing rounds of dynamic programming  alignment and rigid superposition until a final structural alignment is reached. }
->>>>>>> a19ed7d5bdceaa0d5fdf797dab084041d8c1f019
 */
 
 /**
