@@ -1,3 +1,4 @@
+#! /usr/bin/python
 # -*- coding: utf-8 -*-
 """
 Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
@@ -24,7 +25,7 @@ Author(s)     : Romain Tetley <romaintetley@gmail.com>
                 Frederic Cazals <Frederic.Cazals@inria.fr>
 """
 
-#! /usr/bin/python
+
 ##\sbl_add_program_to_Applications{sbl-FunChaT-step-one.py, Performs the first step of FunChaT which given a set of proteins computes structural motifs, FunChaT}
 
 #Building hybrid HMMs from the motifs returned by the Rigid blocks algo
