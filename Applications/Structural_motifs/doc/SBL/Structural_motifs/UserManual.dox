@@ -389,13 +389,15 @@ These two classes allow to switch between the different types of filtration.
 
 \subsection sec-Structural_motifs-impl-mod Modules
 
-The package \sbl_ref_package{Structural_motifs} is centered around to main new modules:
+The package \sbl_ref_package{Structural_motifs} is centered around two main new modules:
 
 \li SBL::Modules::T_Pairwise_structural_alignment_module<\sbl_tparam{ModuleTraits}> inherits from SBL::Modules::T_Alignment_structures_module<\sbl_tparam{ModuleTraits}>.
 This module has two run modes. In the first mode, it computes a structural alignment between the two input structures and the \latex{$s_{ij}$} ordering.
 In the second mode, it simply computes an alignment and a \eql{\lrmsd}. This is necessary for step 4.
 
 \li SBL::Modules::T_Filtration_graph_module<\sbl_tparam{ModuleTraits}> is the module associated with the previously defined classes. It is used for step 2 of the computation. 
+
+The package also uses the following modules:
 
 \li From the weighted graph built by SBL::Modules::T_Filtration_graph_module<\sbl_tparam{ModuleTraits}> one can compute the persistence diagram of connected components. This is done by using SBL::Modules::T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module<\sbl_tparam{ModuleTraits}>. For more details see \sbl_ref_package{Morse_theory_based_analyzer}. It is used for step 3 of the computation.
 
@@ -407,7 +409,6 @@ In the second mode, it simply computes an alignment and a \eql{\lrmsd}. This is 
 \td{above : SBL::Modules::T_Iterative_alignment_module is not documented. Also it is located in the Structural_motifs package rather than the Core Iterative_alignment package : normal ?}
 \td{above : SBL::Modules::T_RMSD_comb_for_motifs_module is not documented.}
 
-\td{above : it is said around 2 new modules\, but there are 5 bullets. if they are not new\, their package should be listed. Also\, the bullets from new / not new should be separated. Finally\, the bullets should start with the name of the module for a better visibility.}
 
 T_Structural_motifs_workflow:
 
