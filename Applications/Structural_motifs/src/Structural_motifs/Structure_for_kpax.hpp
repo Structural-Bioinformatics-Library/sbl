@@ -99,6 +99,9 @@ private:
   double   m_y;
   double   m_z;
 
+  //SSE type
+  SSE_Type m_sse_type;
+
   //the calpha rank and score
   int      m_calpha_rank;
   double   m_score;
@@ -119,6 +122,7 @@ public:
       m_x(other.m_x),
       m_y(other.m_y),
       m_z(other.m_z),
+      m_sse_type(other.m_sse_type),
       m_segment(other.m_segment),
       m_virtual_atoms(other.m_virtual_atoms),
       m_n(other.m_n),
@@ -133,6 +137,7 @@ public:
       m_x(0),
       m_y(0),
       m_z(0),
+      m_sse_type(SSE_Type::NONE_SSE_TYPE),
       m_n(3),
       m_segment(),
       m_virtual_atoms(),
@@ -147,6 +152,7 @@ public:
       m_x(0),
       m_y(0),
       m_z(0),
+      m_sse_type(SSE_Type::NONE_SSE_TYPE),
       m_n(3),
       m_segment(),
       m_virtual_atoms(),
@@ -178,6 +184,7 @@ public:
   inline void set_segment(Canonized_segment segment) {this->m_segment = segment; }
   inline void set_virtual_atoms(Canonized_segment virtual_atoms) {this->m_virtual_atoms = virtual_atoms; }
   inline void set_break_flag(void) {this->m_border = true; }
+  inline void set_SSE_type(SSE_Type type) {this->m_sse_type = type; }
 
   //Accessors
   inline Residue_name get_name(void)const{return residue_to_one_letter_code(*this->m_res);}
@@ -202,18 +209,15 @@ public:
   inline bool is_in_segment(int k) const {return (this->m_segment.find(k) != this->m_segment.end()); }
 
   inline SSE_Type get_SSE_type(void)const{
-
-    return this->m_res->sse_type();
+    //return this->m_res->sse_type();
     //    return SSE_Type::NONE_SSE_TYPE;
-    // if (this->m_res->chain().get_secondary_structure_element_of(*this->m_res) == NULL)
-    //   return SSE_Type::NONE_SSE_TYPE;
-    // return this->m_res->chain().get_secondary_structure_element_of(*this->m_res)->type();
+    if (this->m_res->chain().get_secondary_structure_element_of(*this->m_res) == NULL)
+      return SSE_Type::NONE_SSE_TYPE;
+    return this->m_res->chain().get_secondary_structure_element_of(*this->m_res)->type();
   };
 
   inline Atoms_iterator atoms_begin(){return this->m_res->atoms_begin(); };
   inline Atoms_iterator atoms_end(){return this->m_res->atoms_end(); };
-
-  //inline bool is_N_terminal()
 
   inline std::set<int> get_segment_range()const
   {
