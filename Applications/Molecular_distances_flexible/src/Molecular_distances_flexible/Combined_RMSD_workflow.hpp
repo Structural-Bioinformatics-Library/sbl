@@ -32,8 +32,8 @@
 #include <SBL/Modules/Module_based_workflow.hpp>
 #endif
 
-#ifndef _SBL_MODULES_RMSD_COMB_FOR_MOTIFS_MODULE_HPP_
-#include <SBL/Modules/RMSD_comb_for_motifs_module.hpp>
+#ifndef _SBL_MODULES_RMSD_COMB_EDGE_WEIGHTED_MODULE_HPP_
+#include <SBL/Modules/RMSD_comb_edge_weighted_module.hpp>
 #endif
 
 //Standard libraries
@@ -74,7 +74,7 @@ private:
   private:
 
   //! To compute the weighted RMSD between two structures.
-  typedef SBL::Modules::T_RMSD_comb_for_motifs_module<Traits>                   Combined_RMSD_module;
+  typedef SBL::Modules::T_RMSD_comb_edge_weighted_module<Traits>                Combined_RMSD_module;
 
   //! \name Attributes
   //! @{

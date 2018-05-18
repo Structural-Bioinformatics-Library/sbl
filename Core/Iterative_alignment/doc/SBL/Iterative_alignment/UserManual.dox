@@ -11,7 +11,76 @@
 
 \tableofcontents
 
-Under construction...
+
+\section sec-Iterative_alignment-intro Introduction
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+
+
+<p><b>Structural alignments.</b>
+
+Given two structures, a structural alignment is a matching between
+structural motifs within these structures.  The problem has many
+variants, depending on (i) the representation used, (ii) the score
+optimized, and (iii) the optimization algorithm used.
+
+As typical examples, one may cite:
+
+\li \latex{\apurva} is a structural aligner based on contact maps,
+favoring long and <em>flexible</em> alignments \cite andonov2011maximum -- see \sbl_ref_package{Apurva}.
+
+\li  \latex{\kpax} is a structural aligner based on a geometric representation of
+the backbone, favoring a geometric measure known as the
+G-score \cite ritchie2012fast .
+
+
+<p><b> Iterative alignments.</b>
+Iterative alignments \cite blankenbecler2003matching , \cite ritchie2012fast
+consists in iteratively finding the alignment for
+fixed positions of the conformations--via dynamic programming, and
+finding optimal superimposition given the alignment--the classical
+rigid superimposition problem.  The process is typically iterated
+until a fixed point or a cycle is reached.  Such alignments are
+especially interesting when seeded with our motifs, for two reasons.
+
+
+Performing a structural alignment  has two components:
+
+\li  Pairing amino-acids,
+\li  Performing a rigid superimposition given a pairing.
+
+Each step is easy given the result of the other one:
+\li Paring amino-acids given fixed positions for the molecules
+can be solved via dynamic programming.
+
+\li Performing a rigid superimposition given a pairing can be solved
+  by computing the rigid motion minimizing the RMD deviation -- using
+  say a SVD calculation.
+
+The complexity actually comes from solving these two steps at once.
+To do so, a classical strategy consists in interleaving the
+DP two operations just discussed.
+
+This is used in the fuzzy alignment from
+ \cite blankenbecler2003matching , and also for \latex{\kpax}
+ \cite ritchie2012fast .
+
+<p><b> Alignments and statistics.</b>
+The companion package \sbl_ref_package{Alignment_engines}  provides tools to compute
+statistics on various alignments.
+
+
+\section sec-Iterative_alignment-algos Algorithms
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\section sec-Iterative_alignment-exples Implementation and functionalities
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\section sec-Iterative_alignment-advanced Examples
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
 
 \sbl_end_package_user_manual{Iterative_alignment}
 */

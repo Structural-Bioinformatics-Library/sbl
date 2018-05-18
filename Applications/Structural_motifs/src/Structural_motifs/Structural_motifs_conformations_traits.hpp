@@ -66,8 +66,8 @@
 #include <SBL/IO/ESBTL_residue_view.hpp>
 #endif
 
-#ifndef _SBL_CSB_RMSD_COMB_FOR_MOTIFS_HPP_
-#include <SBL/CSB/RMSD_comb_for_motifs.hpp>
+#ifndef _SBL_CSB_RMSD_COMB_EDGE_WEIGHTED_HPP_
+#include <SBL/CSB/RMSD_comb_edge_weighted.hpp>
 #endif
 
 #ifndef _SBL_CSB_ALIGNMENT_ENGINE_STRUCTURES_IDENTITY_HPP_
@@ -243,7 +243,7 @@ struct T_Structural_motifs_conformations_traits
   typedef SBL::CSB::T_Alignment_engine_structures_identity<Structure>
   Alignment_engine;
 
-  typedef SBL::CSB::T_RMSD_comb_for_motifs<Structure, Molecular_distance>                                            RMSD_comb_for_motifs;
+  typedef SBL::CSB::T_RMSD_comb_edge_weighted<Structure, Molecular_distance>                                         RMSD_comb_edge_weighted;
 
   typedef SBL::CSB::T_Identity_alignment_iterative<Structure>                                                        Iterative_aligner;
 

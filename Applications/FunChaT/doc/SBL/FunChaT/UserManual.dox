@@ -227,9 +227,8 @@ The main input of sbl-FunChaT-step-two-and-three.py is a folder containing the r
 \sbl_ref_package{Structural_motifs}. The results of each pairwise comparison are
 bundled in a .xml file. The file for each of these comparisons should be
 contained in an independent folder with the standard name
-sbl-rigid-blocks-fStructure1-fStructure2 (as per the
+sbl-structural-motifs-*-pdb-fileStructure1-pdb-fileStructure2 (as per the
 \sbl_ref_package{Batch_manager} default nomenclature).
-
 
 Additionally, the user should provide a file containing, for each
 structure: its full fasta sequence, its name, a residue sequence
@@ -239,13 +238,13 @@ number range corresponding to the residues contained in the sequence.
 A computation involving steps 2 and 3 is launched as follows:
 
 \verbatim
-> sbl-FunChaT-step-two-and-three.py -r results -f data/sequences.fasta -d D2 -t 0.7 -o results/hmm_results -a $UNIPROT_FASTA_DIR -u $UNIPROT_DIR -n $NCBI_DIR  
+> sbl-FunChaT-step-two-and-three.py -r results -f data/sequences.fasta -d ALL -t 0.8 -o results/hmm_results -a $UNIPROT_FASTA_DIR -u $UNIPROT_DIR -n $NCBI_DIR  
 \endverbatim
 
 Or if a user would prefer to only perform step two:
 
 \verbatim
-> sbl-FunChaT-step-two-and-three.py -r results -f data/sequences.fasta -d D2 -t 0.7 -o results/hmm_results -a $UNIPROT_FASTA_DIR -u $UNIPROT_DIR -n $NCBI_DIR --no-step-3
+> sbl-FunChaT-step-two-and-three.py -r results -f data/sequences.fasta -d ALL -t 0.8 -o results/hmm_results -a $UNIPROT_FASTA_DIR -u $UNIPROT_DIR -n $NCBI_DIR --no-step-3
 \endverbatim
 
 And later step three: 
@@ -274,6 +273,7 @@ per domain (note that the previous step must have been run using domain specific
 \sbl_program_option{--no-step-3, (Optionnal) Do not perform step three of FunChaT}
 \sbl_program_option_string{--hmm_res_file, (Optionnal) Parse a previously computed HMM and perform step three of FunChaT}
 \sbl_program_option_int{--bootstrap, Perform the specified number of bootstrap steps}
+\sbl_program_option_int{-c, Use the specified number of cores for a parallel computation}
 \sbl_program_option{-m, Use the MUSCLE aligner instead of Clustal Omega}
 \sbl_end{options}
 
@@ -285,8 +285,8 @@ per domain (note that the previous step must have been run using domain specific
 <tr><td>File Name </td> <td> Description </td> </tr>
 
 <tr><td><a
-HREF="../demos/results/sbl-rigid-blocks-pdb-fSFV-1RER-fTBEV-1URZ/sbl-rigid-blocks__persistent_motifs.xml">
-XML file </a></td> <td> An .xml file containing the results of a rigid blocks run between two structures (PDB accession codes: 1RER and 1URZ). The script should be directed to a folder containing all such comparisons. </td></tr>
+HREF="../demos/results/sbl-structural-motifs-chains-kpax-pdb-pdb-fileDFV-1OK8-pdb-fileSFV-1RER/sbl-structural-motifs-chains-kpax__persistent_motifs.xml">
+XML file </a></td> <td> An .xml file containing the results of a rigid blocks run between two structures (PDB accession codes: 1OK8 and 1RER). The script should be directed to a folder containing all such comparisons. </td></tr>
 
 <tr><td><a HREF="../demos/data/sequences.fasta"> FASTA file </a></td> <td> A
 fasta file containing all the sequences in fasta format </td></tr>
@@ -298,13 +298,8 @@ previously computed HMM </td></tr>
 <b> Input files for the run described in section \ref sec-FunChaT-using-input-step-two-and-three.</b>
 </center>
 
-\td{above : HMM file missing}
-
 \subsection sec-FunChaT-using-output Step Two and Three Output: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-\td{all files are missing : is this linked to the next todo ?}
-\tored{todo: perform a new test run and show files here}
 
 \anchor table-funchat-output-files
 
@@ -317,7 +312,7 @@ HREF="../demos/results/hmm_results/sbl-FunChaT-all_hits.txt">
 Plain text file </a></td> <td> An .txt dump containing the list of accession codes
 obtained upon querying UniprotKB with the HMM. </td></tr>
 
-<tr><td><a HREF="../demos/results/hmm_results/sbl-FunChaT-filtered_hits.txt"> Plain text file </a></td> <td> A
+<tr><td><a HREF="../demos/results/hmm_results/sbl-FunChaT-filtered_hits_cII.txt"> Plain text file </a></td> <td> A
 .txt dump containing the list of FILTERED accession codes upon querying
 UniprotKB with the HMM. </td></tr>
 
