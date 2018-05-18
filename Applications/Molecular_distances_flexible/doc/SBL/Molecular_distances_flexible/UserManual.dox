@@ -24,10 +24,11 @@ To foster our understanding of molecular flexibility,
 this  package, based upon developments presented in  \cite cazals2018characterizing, 
 provides so-called <em>combined</em>  \eql{\rmsd},
 which mixes independent \eql{\lrmsd} measures, each computed with its own
-rigid motion.
+optimal rigid motion.
 
-The structural units are defined using the machinery from the package
-\sbl_ref_package{MolecularSystemLabelsTraits} 
+The structural units which may be domains, subdomain, SSE, etc, are
+defined using the machinery from the package
+\sbl_ref_package{MolecularSystemLabelsTraits}
 
 The combined \eql{\rmsd} can be used to compare (quaternary) structures
 based on motifs defined from the sequence (domains, SSE), or to
@@ -45,10 +46,13 @@ following three executables are provided:
 \subsection sec-Molecular_distances_flexible-prereqs-prot Pre-requisites
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-<p><b> Vertex weighted \eql{\lrmsd}.</b>
-Consider two point sets \eql{A=\{ a_i \}} and \eql{B=\{ b_i \}} of size \eql{N}.
+<p><b> Vertex weighted \eql{\lrmsd}.</b> Consider two point sets
+\eql{A=\{ a_i \}} and \eql{B=\{ b_i \}} of size \eql{N}.  Naturally,
+each point corresponds to an atom or pseudo-atom -- which we
+generically call a particle.
+
 Also consider a set of positive weights \eql{\{ w_i\}_{i=1,\dots, N}},
-meant to stress the importance of certain particles. The weighted
+meant to stress the importance of certain points. The weighted
 \eql{\rmsd} reads as
 \f{equation}{
 \rmsdw{A}{B} = \sqrt{\frac{1}{\sum_i w_i} \sum_{i=1,\dots, N} w_i \vvnorm{a_i-b_i}^2}  
@@ -69,12 +73,13 @@ The weight of the \eql{\lrmsdvw} is defined as \eql{\rmsdW{vw}{A}{B} = \sum_i w_
 
 Note that the celebrated  \eql{\lrmsd} is the particular case of the previous with unit weights:
 \f{equation}{
-\lrmsd{A}{B} = \lrmsdvw{A}{B} \text{ with } w_i \equiv 1.
+\lrmsd{A}{B} = \lrmsdvw{A}{B} \text{ with } w_i \equiv 1, \forall i.
 \f}
 
 <p><b> Functionalities.</b>
-\tored{The executable \latex{\sblrmsdflexprot} computes
-a vertex weighted \eql{\rmsd} for homologous proteins. A pairwise comparison therefore requires an alignment, as discussed below.}
+The executable \latex{\sblrmsdflexprot} computes a vertex weighted
+\eql{\rmsd} for homologous proteins. A pairwise comparison therefore
+requires an alignment, as discussed below.
 
 <p><b> Alignments.</b>
 In the \SBL, alignments are defined in the package   \sbl_ref_package{Alignment_engines}.
@@ -85,50 +90,55 @@ retained and aligned.
 
 \li If this is not the case, a structural alignment is computed with \sbl_ref_package{Apurva} .
 
-<p> <b>Symmetries.</b>
-Consider a quaternary structure which is a homo-multimer.  In case of
-symmetries, the question arises to decide which chain goes with
-which.
+<p> <b>Chain mappings for quaternary structures.</b>
+Consider the case where one wishes to compare chains from different quaternary structures.
+In that case, one needs to know the correspondence between the individual chains across these structures.
+To this end, we define:
 
+\anchor def-chain-mapping
 \sbl_begin{definition}
-A a homo-multimer with symmetries, a matching is a one-one correspondence between
-the individual polypeptide chains.  
+A mapping between the m chains of n proteins is given in matrix form as follows:
+<ul>
+<li> one line provides an ordered list of protein chains. Phrased differently,
+two lines define a matching between the chains of these two proteins.</li>
+<li>  one column corresponds the chains of the \eql{n} proteins to be compared.</li>
+</ul>
 \sbl_end{definition}
 
-\td{above : definition not clear.}
 
-\sbl_begin{remark}
-Symmetries are handled by the chain mapping scheme defined in Sec.  \ref sec-Molecular_distances_flexible-input-NPNC . 
-\sbl_end{remark}
-
-\sbl_comment{
-XRT: THIS WAS NOT DONE. REPLACED BY THE CHAIN MAPPING
-For a homo-multimer, the following cases must be considered:
-
-<ul> <li>Cyclic symmetries. Consider two multimers with \eql{C_k}
-axial symmetry. There are \eql{k} possible matchings.</li>
-
-<li>Dihedral symmetries. Later.</li>
-
-<li>Higher order symmetries. Later.</li>
-</ul>
-}
-
+<p> <b> Scenarios.</b>
 In the following, we apply \eql{\rmsd} calculations to several scenarios,
 which we classify as a function of the protein type (a single polypeptide chain (PC),
 or several PCs):
 
-\li For one protein with quaternary structure, we compare the polypeptide chains.
+<ul>
+<li>For one protein with quaternary structure, we compare the polypeptide chains.
+</li>
 
-\li For two proteins, we  distinguish two cases: 
+<li>
+For two proteins, we  distinguish two cases: 
 if the proteins have a single chain, a combined \eql{\rmsd} is reported;
 if they have several chains, a matrix is reported.
+</li>
 
-\li for \eql{N\geq 2} proteins, we also distinguish two cases,
-depending on the number of polypeptide chains, \tored{for two chains, matrix is reported;
-for several chains, one matrix per chain is reported (note that a chain mapping is then required).}
+<li>
+for \eql{N\geq 2} proteins, we also distinguish two cases,
+depending on the number of polypeptide chains, 
 
-\tored{We detail run examples for each of the scenarios.}
+<ul>
+<li>for two chains, a matrix is reported. Nb: entries indexed by names
+of the individual structures.</li>
+
+<li>for several chains, one matrix per chain is reported. Nb: again
+the matrix entries are indexed by the names of structures
+(filenames). Note that in this case, a mapping is required -- see Def.
+\ref def-chain-mapping .
+
+</li>
+</ul>
+</ul>
+
+In the sequel, we detail run examples for each of the scenarios.
 
 \subsection sec-Molecular_distances_flexible-input-ONEPNC Comparing n chains of one protein
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -243,6 +253,10 @@ sec-Molecular_distances_flexible-input-TWOPONEC .</b>
 
 \subsubsection sec-Molecular_distances_flexible-input-three Input
 
+\fc{bullet list missing: is the following ok?}
+\li The two proteins,
+\li And their spec files.
+
 \verbatim
 $SBL_DIR/Applications/Molecular_distances_flexible/src/Molecular_distances_flexible/build/sbl-rmsd-flexible-proteins.exe --pdb-file data/pdb_files/SFV-1RER.pdb --domain-labels data/spec_files/SFV.spec --chains ABC --pdb-file data/pdb_files/TBEV.pdb --domain-labels data/spec_files/TBEV.spec --chains ABC -d results/twoponec -v -l --allow-incomplete-chains -p 3
 \endverbatim
@@ -272,6 +286,8 @@ sec-Molecular_distances_flexible-input-TWOPNC .</b>
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \subsubsection sec-Molecular_distances_flexible-input-four Input
+
+\fc{bullet list missing}
 
 \verbatim
 $SBL_DIR/Applications/Molecular_distances_flexible/src/Molecular_distances_flexible/build/sbl-rmsd-flexible-proteins.exe --pdb-file data/pdb_files/SFV-1RER.pdb --domain-labels data/spec_files/SFV.spec --chains A --pdb-file data/pdb_files/TBEV.pdb --domain-labels data/spec_files/TBEV.spec --chains A --pdb-file data/pdb_files/EFF1.pdb --domain-labels data/spec_files/EFF1.spec --chains A -d results/nponec -v -l --allow-incomplete-chains -p 3
@@ -306,14 +322,13 @@ sec-Molecular_distances_flexible-input-NPONEC .</b>
 
 \subsubsection sec-Molecular_distances_flexible-input-five Input
 
+\fc{how are the n chains given?}
+
 Consider now  a set of \eql{n} proteins, each involving \eql{m}
 chains defining the common quaternary structure. The k-th chain of protein \eql{P_i} is denoted 
-\eql{P_i[k]}. We are also given a matrix defined as follows:
+\eql{P_i[k]}. 
+We assume a  a mapping between chains is provided -- see Def. \ref def-chain-mapping.
 
-\li one line provides an ordered list of protein chains. Phrased differently,
-two lines define a matching between the chains of these two proteins.
-
-\li  one column corresponds the chains of the \eql{n} proteins to be compared.
 
 \verbatim
 $SBL_DIR/Applications/Molecular_distances_flexible/src/Molecular_distances_flexible/build/sbl-rmsd-flexible-proteins.exe --pdb-file data/pdb_files/SFV-1RER.pdb --domain-labels data/spec_files/SFV.spec --chains ABC --pdb-file data/pdb_files/TBEV.pdb --domain-labels data/spec_files/TBEV.spec --chains ABC --pdb-file data/pdb_files/EFF1.pdb --domain-labels data/spec_files/EFF1.spec --chains ABC --chain-mapping data/mapping.txt -d results/npnc -v -l --allow-incomplete-chains -p 3
@@ -378,10 +393,11 @@ sec-Molecular_distances_flexible-input-NPNC .</b>
 \subsection sec-Molecular_distances_flexible-prereqs-conf Pre-requisites
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-<p><b> Functionalities.</b>
-\tored{The executable \latex{\sblrmsdflexconf} computes  the \latex{\rmsdcomb} (vertex weighted) as the previous one, expect it targets conformations of an identical protein.
-The only difference is that computing a structural alignment is no longer necessary, instead the trivial identity alignment is computed.
-It behaves as follows:}
+<p><b> Functionalities.</b> The executable \latex{\sblrmsdflexconf}
+computes the \latex{\rmsdcomb} (vertex weighted) for conformations of
+a given protein.  Note that a structural alignment is no longer
+necessary, instead the trivial identity alignment is computed.  It
+behaves as follows:
 
 \li Compares  N conformations of the same molecule, on a pairwise basis.
 That is, for each pair, the \eql{\lrmsd} of specified structural units are computed,
@@ -391,7 +407,10 @@ and combined into a \eql{\rmsdcomb}.
 
 \li If several chains are loaded (per conformation), requires a chain mapping (.txt file). 
 
-\tored{Note that the run scenarios are the same as the previous executable (see \ref sec-Molecular_distances_flexible-prereqs-prot). For example runs, the user is refered to \ref sec-Molecular_distances_flexible-using-prot}
+Note that the run scenarios are the same as the previous
+executable (see \ref
+sec-Molecular_distances_flexible-prereqs-prot). For example runs, the
+user is refered to \ref sec-Molecular_distances_flexible-using-prot .
 
 \section sec-Molecular_distances_flexible-using-mot Combined RMSD for structural motifs
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
