@@ -16,6 +16,8 @@ int main_internal(){
 	}
 	
     x[0] = 0.99999999999999;
+    x[1] = 0.99999999999999;
+    u[1] = 0.999;
 	u[0] = 1;
 	
 	double* A = new double[dim*nbr_hyperplanes];
@@ -45,11 +47,15 @@ int main_internal(){
 	//x[0] = 1;
 	//updateTrajNoReflection(x,u,a,1,dim);
 	double dist = 0.5;
-	//try{
+    try{
 		nsteps = HMC_internal(x,&u[0],A,b, dim, nbr_hyperplanes,a,dist);
-	/*}
-	catch ( iRRAM::Iteration it)  {std::cout << "it" << std::endl; }
-	catch ( const iRRAM::iRRAM_Numerical_Exception exc)
+    }
+    catch ( iRRAM::Iteration it)  {
+        std::cout << "===========================================\n";
+        std::cout << "IRRAM Exception IT" << std::endl;
+        throw;// it;
+    }
+    /*catch ( const iRRAM::iRRAM_Numerical_Exception exc)
 	{
 		std::cout << "numerical" << std::endl;
 		

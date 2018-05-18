@@ -44,7 +44,6 @@ Params getHMCTrajParams(double xi,double ui,double a){
     p.w = iRRAM::sqrt(2*a);
     p.C = iRRAM::sqrt(xi*xi + ui*ui/p.w/p.w);
     p.phi = iRRAM::atan(-ui/xi/p.w);
-    iRRAM::cout << "ui phi" << ui << " " << p.phi << std::endl;
     if(ui < 0 && p.phi < 0){
         p.phi = p.phi + iRRAM::pi();
     }
@@ -110,10 +109,8 @@ double intersectionHMCPlane(double *x,double* u,double* A,double* b,double a,int
     double t = -1;
     if (p.C < current_b){
         t = -1;
-        iRRAM::cout << "no intersection" << std::endl;
     }
     else{
-        iRRAM::cout << "t1...";
         double t1 = (iRRAM::acos(current_b/p.C) - p.phi)/p.w;
         if(t1 < 0){
             t1 = t1 + 2*iRRAM::pi()/p.w;
@@ -122,30 +119,20 @@ double intersectionHMCPlane(double *x,double* u,double* A,double* b,double a,int
         double u_n = -p.w*p.C * iRRAM::sin(p.w*t1 + p.phi);
         if(u_n > 0) t = t1;
 
-        iRRAM::cout << "t2...";
         double t2 = (-iRRAM::acos(current_b/p.C) - p.phi)/p.w;
         if(t2 < 0){
             t2 = t2 + 2*iRRAM::pi()/p.w;
         }
         u_n = -p.w*p.C * iRRAM::sin(p.w*t2 + p.phi);
         if(u_n > 0) t = t2;
-        iRRAM::cout << "t1 " << t1 << " t2 " << t2 << std::endl;
-        iRRAM::cout << "t " << t << std::endl;
     }
     
-    //return 1;
     return t;
 }
 
 // calls the previous function on each hp, and takes the min t; 
 // if an intersectin is found:  returns (time,  normal to the nearest hplane)
 std::pair<double,std::vector<double>> intersectionHMCPlanes(double *x,double *u,double a,int dim,double* A, double* b, int nhp){
-
-    /*std::vector<double> n(dim);
-    for(int i = 0; i < dim; i++){
-        n[i] = A[0+ nhp*i];
-    }
-    return {1000,n};*/
 
     std::cout << "starting intersections" << std::endl;
     //K.num_steps_hmc = K.num_steps_hmc + 1;
@@ -154,21 +141,15 @@ std::pair<double,std::vector<double>> intersectionHMCPlanes(double *x,double *u,
     }
     else{
         double t = intersectionHMCPlane(x,u,A,b,a,dim,nhp,0);
-        iRRAM::cout << "tt_ " << t <<std::endl;
         int index = 0;
         for (int i = 1; i < nhp; i++){
-            std::cout << "a" << nhp << " " << i << std::endl;
             double ti = intersectionHMCPlane(x,u,A,b,a,dim,nhp,i);
-            std::cout << "b"<<std::endl;
-            //float fti = ti;
-            //std::cout << "ti " << iRRAM::MP_mp_to_double(ti) <<std::endl;
             if (ti > 0){
                 if (ti < t || t < 0){
                     index = i;
                     t = ti;
                 }
             }
-            iRRAM::cout << "tt_ " << t <<std::endl;
         }
         //std::cout << "index" << index << std::endl;
         std::vector<double> n(dim);
@@ -179,7 +160,6 @@ std::pair<double,std::vector<double>> intersectionHMCPlanes(double *x,double *u,
         for(int i = 0; i < dim; i++){
             n[i] = n[i]/n_;
         }
-        std::cout << "returning" << std::endl;
         return {t,n};
     }
 }
@@ -194,15 +174,10 @@ int HMC_internal(double *x,double *u,double* A,double* b, int dim, int nhp,doubl
         //not in while loop because of iRRAM
         if(nsteps >= 10) break;
         nsteps = nsteps + 1;
-        std::cout << "A" << std::endl;
         std::pair<double,std::vector<double>> res = intersectionHMCPlanes(x,u,a,dim,A,b,nhp);
-        iRRAM::cout << res.first << " " << dist;
-        std::cout << "B" << std::endl;
         double t = res.first;
-        std::cout << nsteps << std::endl;
         std::vector<double> n = res.second;
         if(t < 0 || dist < t){
-            std::cout << "C" << std::endl;
             updateTrajNoReflection(x,u,a,dist,dim);
             dist = 0;
         }
