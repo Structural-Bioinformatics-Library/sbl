@@ -301,9 +301,6 @@ previously computed HMM </td></tr>
 \subsection sec-FunChaT-using-output Step Two and Three Output: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\td{all files are missing : is this linked to the next todo ?}
-\tored{todo: perform a new test run and show files here}
-
 \anchor table-funchat-output-files
 
 <center>
@@ -315,7 +312,7 @@ HREF="../demos/results/hmm_results/sbl-FunChaT-all_hits.txt">
 Plain text file </a></td> <td> An .txt dump containing the list of accession codes
 obtained upon querying UniprotKB with the HMM. </td></tr>
 
-<tr><td><a HREF="../demos/results/hmm_results/sbl-FunChaT-filtered_hits.txt"> Plain text file </a></td> <td> A
+<tr><td><a HREF="../demos/results/hmm_results/sbl-FunChaT-filtered_hits_cII.txt"> Plain text file </a></td> <td> A
 .txt dump containing the list of FILTERED accession codes upon querying
 UniprotKB with the HMM. </td></tr>
 
