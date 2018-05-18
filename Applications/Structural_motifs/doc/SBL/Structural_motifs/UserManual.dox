@@ -59,7 +59,7 @@ interchangeably.
 
 Consider two polypeptide chains \eql{A} and \eql{B} of length
 \eql{n_A} and \eql{n_B}.  Also consider a <em>seed</em> alignment
-between them; let \eql{N \leq \min(n_A, n_B)} be its length -- the
+between them; let \eql{N \leq \min(n_A, n_B)} be its length, namely the
 number of a.a. matched.
 
 The alignment consists of pairs of a.a. mapped with one another, and
@@ -67,11 +67,12 @@ can be computed using various methods. In this package, we use the
 following two aligners:
 
 \li  \latex{\apurva} is a structural aligner based on contact maps, favoring
-long and <em> flexible</em> alignments \cite andonov2011maximum;
+long and <em> flexible</em> alignments \cite andonov2011maximum. See the package
+\sbl_ref_package{Apurva} .
 
 \li \latex{\kpax} is a structural aligner based on a geometric representation of
 the backbone, favoring a geometric measure known as the
-G-score \cite ritchie2012fast.
+G-score \cite ritchie2012fast. See the package \sbl_ref_package{Iterative_alignment}  .
 
 Denoting \eql{\distaij} the distance between the \eql{\Calpha} carbons of
 indices i and j on chain \eql{A}, and likewise on chain \eql{B}, an
@@ -119,7 +120,7 @@ Upon sorting the scores \eql{\scoreij} by ascending value, define the
 index of a score involving that \eql{\Calpha}.
 Finally, let the <em>\eql{\Calpha}</em> rank of a given a.a.
 be the index of its absolute <em>\eql{\Calpha}</em> rank 
-(see details in cazals2018multiscale ).
+(see details in \cite cazals2018multiscale ).
 
 
 
@@ -211,7 +212,7 @@ As detailed in \cite cazals2018multiscale, motifs can be used to
 compute the edge-weighted \latex{\rmsdcomb} (see
 \sbl_ref_package{Molecular_distances_flexible}).  Additionally,
 structural motifs can be used to seed an iterative aligner (see
-\sbl_ref_package{Iterative_alignment}).
+the package \sbl_ref_package{Iterative_alignment}).
 
 
 \section sec-Structural_motifs-using Using structural motif finders
@@ -302,6 +303,8 @@ If no domains are specified using the --load-domains option, the executable sear
 \subsection sec-Structural_motifs-impl-output Output
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+
+
 The output provides statistics for all the structural motifs that were found along with a PyMol script that can be used to visualize them.
 
 \sbl_begin_fig{Results_blocks.png, Rigid blocks: Two main blocks found by the executable. Images generated using the outputted pymol scripts, fig-rigid-blocks-results, 300}
@@ -327,7 +330,7 @@ The output provides statistics for all the structural motifs that were found alo
 <b> Output files for the run described in section \ref sec-ballcovor-using-balls-input .</b>
 </center>
 
-\subsubsection Using the PyMol script
+\subsubsection sec-Structural_motifs-impl-pymol Using the PyMol script
 
 To further investigate each structural motif, the executable outputs PyMol scripts.
 In order to run the script corresponding to, say motif 8, in the previous run, the user should follow these steps:
@@ -352,6 +355,9 @@ run results/conformations-sf/sbl-structural-motifs-conformations__block_8_script
 PyMol scripts for viewing the final iterative alignment are also outputted (sbl-structural-motifs-conformations__iterative_alignment.py). 
 \sbl_end{remark}
 
+\subsubsection sec-Structural_motifs-impl-pymol Using the VMD script
+
+\fc{we need something too}
 
 \section sec-Structural_motifs-impl Implementation and functionalities
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -405,10 +411,9 @@ The package also uses the following modules:
 
 \li SBL::Modules::T_Iterative_alignment_module<\sbl_tparam{ModuleTraits}> is used to seed an iterative aligner with the previously computed structural motifs. 
 
-
-\td{above : SBL::Modules::T_Iterative_alignment_module is not documented. Also it is located in the Structural_motifs package rather than the Core Iterative_alignment package : normal ?}
-\td{above : SBL::Modules::T_RMSD_comb_edge_weighted_module is not documented.}
-
+\sbl_begin{remark}
+  SBL::Modules::T_Iterative_alignment_module<\sbl_tparam{ModuleTraits}> was created as a new module in this package because it goes beyond the use cases of the module in \sbl_ref_package{Iterative_alignment}.  
+\sbl_end{remark}
 
 T_Structural_motifs_workflow:
 
