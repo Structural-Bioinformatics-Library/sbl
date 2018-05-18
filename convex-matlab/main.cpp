@@ -7,8 +7,8 @@ int main_internal(){
 	int dim = 2;
 	int nbr_hyperplanes = 2*dim;
 	
-	double* x = new double[dim];
-	double* u = new double[dim];
+    iRRAM::REAL* x = new iRRAM::REAL[dim];
+    iRRAM::REAL* u = new iRRAM::REAL[dim];
 	
 	for(int i = 0; i < dim; i++){
 		x[i] = 0.1;
@@ -40,13 +40,13 @@ int main_internal(){
 	}
 	
 	
-	double a = 1;
+    iRRAM::REAL a = 1;
 	
 	int nsteps;
 	
 	//x[0] = 1;
 	//updateTrajNoReflection(x,u,a,1,dim);
-	double dist = 0.5;
+    iRRAM::REAL dist = 0.5;
     try{
 		nsteps = HMC_internal(x,&u[0],A,b, dim, nbr_hyperplanes,a,dist);
     }
