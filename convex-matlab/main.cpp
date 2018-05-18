@@ -12,10 +12,10 @@ int main_internal(){
 	
 	for(int i = 0; i < dim; i++){
 		x[i] = 0.1;
-		u[i] = 0;
+		u[i] = 0.1;
 	}
 	
-	x[0] = 0.99999999;
+    x[0] = 0.99999999999999;
 	u[0] = 1;
 	
 	double* A = new double[dim*nbr_hyperplanes];
@@ -37,40 +37,23 @@ int main_internal(){
 		b[2*i + 1] = 1;
 	}
 	
-	/*std::cout << "A : " << std::endl;
-	 * for(int i = 0; i < dim*nbr_hyperplanes; i++){
-	 *	std::cout << A[i] << " ";
-}
-std::cout << std::endl << " B " << std::endl;
-for(int i = 0; i < nbr_hyperplanes; i++){
-	std::cout << b[i] << " " ;
-}
-std::cout << std::endl;*/
 	
 	double a = 1;
 	
-	//int dim = mxGetM(prhs[0]);
-	//int nbr_hyperplanes = mxGetM(prhs[2]);
-	
-	/*plhs[0] = mxCreateDoubleMatrix( dim, 1, mxREAL );
-	 * double* x_ = mxGetPr(plhs[0]);
-	 * plhs[1] = mxCreateDoubleMatrix( dim, 1, mxREAL );
-	 * double* u_ = mxGetPr(plhs[1]);
-	 * for(int i = 0; i < dim; i++){
-	 *	x_[i] = x[i];
-	 *	u_[i] = u[i];
-}
-
-plhs[2] = mxCreateNumericMatrix(1, 1, mxINT16_CLASS, mxREAL);*/
 	int nsteps;
 	
 	//x[0] = 1;
 	//updateTrajNoReflection(x,u,a,1,dim);
 	double dist = 0.5;
-	nsteps = HMC_internal(x,&u[0],A,b, dim, nbr_hyperplanes,a,dist);
-	//nsteps = iRRAM_exec(HMC_internal,x,&u[0],A,b, dim, nbr_hyperplanes,a,dist);
-	//x[0] = mxGetN(prhs[0]);
-	//x[1] = mxGetM(prhs[0]);
+	//try{
+		nsteps = HMC_internal(x,&u[0],A,b, dim, nbr_hyperplanes,a,dist);
+	/*}
+	catch ( iRRAM::Iteration it)  {std::cout << "it" << std::endl; }
+	catch ( const iRRAM::iRRAM_Numerical_Exception exc)
+	{
+		std::cout << "numerical" << std::endl;
+		
+	}*/
 	
 	std::cout << std::endl << "final pos" << std::endl;
 	for(int i = 0 ; i < dim; i++){
@@ -83,6 +66,7 @@ int main(int argc,char **argv){
 	
 	iRRAM_initialize(argc,argv);
 	iRRAM::iRRAM_exec(main_internal);
+	//main_internal();
 
 	return 1;
 }
