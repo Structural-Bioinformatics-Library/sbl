@@ -405,10 +405,9 @@ The package also uses the following modules:
 
 \li SBL::Modules::T_Iterative_alignment_module<\sbl_tparam{ModuleTraits}> is used to seed an iterative aligner with the previously computed structural motifs. 
 
-
-\td{above : SBL::Modules::T_Iterative_alignment_module is not documented. Also it is located in the Structural_motifs package rather than the Core Iterative_alignment package : normal ?}
-\td{above : SBL::Modules::T_RMSD_comb_edge_weighted_module is not documented.}
-
+\sbl_begin{remark}
+  SBL::Modules::T_Iterative_alignment_module<\sbl_tparam{ModuleTraits}> was created as a new module in this package because it goes beyond the use cases of the module in \sbl_ref_package{Iterative_alignment}.  
+\sbl_end{remark}
 
 T_Structural_motifs_workflow:
 
