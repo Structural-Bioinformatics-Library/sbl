@@ -108,6 +108,7 @@ int main(int argc, char *argv[])
 
   for(Polypeptide_chain_representation::Residues_iterator it = P.residues_begin(); it != P.residues_end(); it++)
     {
+      std::cout << it->sse_type() << std::endl;
       std::string res_name = it->residue_name();
       std::map<std::string, std::size_t>::iterator find = res_names.find(res_name);
       if(find == res_names.end())
