@@ -388,6 +388,16 @@ namespace SBL
                         this->m_protein_maps.back()[chain_id][label].push_back(*r_it);
                     }
                 }
+
+              // We check for short labels and print warnings
+              for(typename Subdomains_map::iterator it = m_protein_maps.back()[chain_id].begin();
+                  it != m_protein_maps.back()[chain_id].end();
+                  it++)
+                if((it->second).size() < 4)
+                  std::cerr << "WARNING: Label " << it->first << " on chain " << chain_id
+                            << " of protein " << p->get_name() << " only contains " << (it->second).size()
+                            << " residues... Will be ignored in comparisons..." << std::endl;
+
             }
         }
       //set the run type
