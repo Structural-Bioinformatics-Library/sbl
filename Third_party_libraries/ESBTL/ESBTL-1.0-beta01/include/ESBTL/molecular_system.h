@@ -1192,12 +1192,13 @@ public:
   template<class Line_format>
   Molecular_residue(const Line_format& line_format, const std::string& line,const Chain& ch):
     chain_(ch),
+      sse_(NULL),
     residue_name_(line_format.get_residue_name(line)),
     residue_sequence_number_(line_format.get_residue_sequence_number(line)),
     insertion_code_(line_format.get_insertion_code(line)){}
 
   Molecular_residue(const std::string& resname,int index,char insc,const Chain& ch):
-    chain_(ch),residue_name_(resname),residue_sequence_number_(index),insertion_code_(insc){}
+    chain_(ch),sse_(NULL),residue_name_(resname),residue_sequence_number_(index),insertion_code_(insc){}
       
   template<class Line_format>    
   void add_atom(const Line_format& line_format, const std::string& line)
