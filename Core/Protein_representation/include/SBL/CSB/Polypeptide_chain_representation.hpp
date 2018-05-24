@@ -429,10 +429,15 @@ namespace SBL
       inline Point_3 compute_heavy_atoms_center_of_mass()const;
 
 
-      //! \fn unsigned get_number_of_modeled_particles()const
-      //! \brief Return the total number of modeled particles
+      //! \fn unsigned get_number_of_embedded_particles()const
+      //! \brief Return the total number of embedded particles
       //! \return Return the particle count as an unsigned
-      inline unsigned get_number_of_modeled_particles()const;
+      inline unsigned get_number_of_embedded_particles()const;
+
+      //! \fn bool is_fully_embedded()const
+      //! \brief Return true iff all particles are embedded
+      //! \return Return true iff all particles are embedded
+      inline bool is_fully_embedded()const;
 
       //! \fn FT get_phi_angle(const Residue& res) const 
       //! \brief Return the phi angle associated to a residue.
@@ -475,10 +480,10 @@ namespace SBL
       //! \return Return the bond count as an unsigned
       inline unsigned get_number_of_bonds()const;
 
-      //! \fn unsigned get_number_of_modeled_bonds()const
-      //! \brief Return the total number of modeled bonds
+      //! \fn unsigned get_number_of_embedded_bonds()const
+      //! \brief Return the total number of embedded bonds
       //! \return Return the bond count as an unsigned
-      inline unsigned get_number_of_modeled_bonds()const;
+      inline unsigned get_number_of_embedded_bonds()const;
 
       //! \fn unsigned get_number_of_particles()const
       //! \brief Return the total number of particles
@@ -3059,9 +3064,17 @@ namespace SBL
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
     unsigned
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>:: 
-    get_number_of_modeled_particles()const
+    get_number_of_embedded_particles()const
     {
-      return this->m_structure.get_number_of_modeled_particles();
+      return this->m_structure.get_number_of_embedded_particles();
+    }
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    bool
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>:: 
+    is_fully_embedded()const
+    {
+      return this->m_structure.is_fully_embedded();
     }
 
 
@@ -3076,9 +3089,9 @@ namespace SBL
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
     unsigned
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>:: 
-    get_number_of_modeled_bonds()const
+    get_number_of_embedded_bonds()const
     {
-      return this->m_structure.get_number_of_modeled_bonds();
+      return this->m_structure.get_number_of_embedded_bonds();
     }
 
 

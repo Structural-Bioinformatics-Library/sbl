@@ -138,20 +138,25 @@ namespace SBL
       //! \return Total number of particles in the protein.
       inline unsigned get_number_of_particles()const;
       
-      //! \fn unsigned get_number_of_modeled_particles()const
+      //! \fn unsigned get_number_of_embedded_particles()const
       //! \brief Return the number of particles in the protein with an associated geometric model
-      //! \return Number of modeld particles in the protein.
-      inline unsigned get_number_of_modeled_particles()const;
+      //! \return Number of embedded particles in the protein.
+      inline unsigned get_number_of_embedded_particles()const;
+      
+      //! \fn bool is_fully_embedded()const
+      //! \brief Return true iff all the chains are fully embedded
+      //! \return Return true iff all the chains are fully embedded
+      inline bool is_fully_embedded()const;
 
       //! \fn unsigned get_number_of_bonds()const
       //! \brief Return the total number of bonds in the protein
       //! \return Total number of bonds in the protein.
       inline unsigned get_number_of_bonds()const;
 
-      //! \fn unsigned get_number_of_modeled_bonds()const
+      //! \fn unsigned get_number_of_embedded_bonds()const
       //! \brief Return the number of bonds in the protein where both atoms have an associated geometric model
-      //! \return Number of modeled bonds in the protein.
-      inline unsigned get_number_of_modeled_bonds()const;
+      //! \return Number of embedded bonds in the protein.
+      inline unsigned get_number_of_embedded_bonds()const;
 
       //! \fn unsigned get_number_of_chains()const
       //! \brief Return the number of polypeptide chains
@@ -276,12 +281,23 @@ namespace SBL
     template <class PolypeptideChain>
     unsigned
     T_Protein_representation<PolypeptideChain>:: 
-    get_number_of_modeled_particles()const
+    get_number_of_embedded_particles()const
     {
       unsigned n = 0;
       for(Polypeptide_chains_const_iterator it = chains_begin(); it != chains_end(); it++)
-	n += it->second.get_number_of_modeled_particles();
+	n += it->second.get_number_of_embedded_particles();
       return n;
+    }
+
+    template <class PolypeptideChain>
+    bool
+    T_Protein_representation<PolypeptideChain>:: 
+    is_fully_embedded()const
+    {
+      for(Polypeptide_chains_const_iterator it = chains_begin(); it != chains_end(); it++)
+	if(!it->second.is_fully_embedded())
+	  return false;
+      return true;
     }
 
 
@@ -299,11 +315,11 @@ namespace SBL
     template <class PolypeptideChain>
     unsigned
     T_Protein_representation<PolypeptideChain>:: 
-    get_number_of_modeled_bonds()const
+    get_number_of_embedded_bonds()const
     {
       unsigned n = 0;
       for(Polypeptide_chains_const_iterator it = chains_begin(); it != chains_end(); it++)
-	n += it->second.get_number_of_modeled_bonds();
+	n += it->second.get_number_of_embedded_bonds();
       return n;
     }
 

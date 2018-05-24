@@ -82,7 +82,7 @@ int main(int argc, char *argv[])
       ave_B += B;
 
     }
-  ave_B /= P.get_number_of_modeled_particles();
+  ave_B /= P.get_number_of_embedded_particles();
   for(std::map<std::string, std::size_t>::const_iterator it = elements.begin(); it != elements.end(); it++)
     std::cout << it->first << " : " << it->second << std::endl;
   std::cout << std::endl << "min / max / average of temperature factors : " << min_B << " " << max_B << " " << ave_B << std::endl;
