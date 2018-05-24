@@ -83,7 +83,7 @@ namespace SBL
 	  //particles
 	  std::map<unsigned,unsigned> particle_parameters_map;
 
-	  C_opti.get_particles().resize(C.get_number_of_modeled_particles());
+	  C_opti.get_particles().resize(C.get_number_of_embedded_particles());
 
 	  for(auto it = C.particles_begin(); it != C.particles_end(); it++){
 
@@ -180,13 +180,13 @@ namespace SBL
 	    bond_mirror_rep.parameter_index = bond_parameters_map[b_rep_];
 
 	    C_opti.get_bonds().push_back(bond_rep);
-	    C_opti.get_particles_to_bond_map().insert(std::make_pair(bond_rep.atom_1*C.get_number_of_modeled_particles() +  bond_rep.atom_2, bond_rep));
-	    C_opti.get_particles_to_bond_map().insert(std::make_pair(bond_rep.atom_2*C.get_number_of_modeled_particles() + bond_rep.atom_1, bond_mirror_rep));
+	    C_opti.get_particles_to_bond_map().insert(std::make_pair(bond_rep.atom_1*C.get_number_of_embedded_particles() +  bond_rep.atom_2, bond_rep));
+	    C_opti.get_particles_to_bond_map().insert(std::make_pair(bond_rep.atom_2*C.get_number_of_embedded_particles() + bond_rep.atom_1, bond_mirror_rep));
 	  }
 
 	  //incident bonds:
-	  C_opti.get_incident_bonds().reserve(C.get_number_of_modeled_particles());
-	  C_opti.get_incident_bonds().resize(C.get_number_of_modeled_particles());
+	  C_opti.get_incident_bonds().reserve(C.get_number_of_embedded_particles());
+	  C_opti.get_incident_bonds().resize(C.get_number_of_embedded_particles());
 	  for(auto it_b = C_opti.bonds_begin(); it_b != C_opti.bonds_end(); it_b++){
 	    auto b = *it_b;
 	    C_opti.get_incident_bonds()[b.atom_1].push_back(b);
@@ -245,8 +245,8 @@ namespace SBL
 	    bond_mirror_rep.parameter_index = bond_angle_parameters_map[b_rep_];
 
 	    C_opti.get_bond_angles().push_back(bond_rep);
-	    C_opti.get_bonds_to_bond_angle_map().insert(std::make_pair(bond_rep.atom_1*C.get_number_of_modeled_particles()*C.get_number_of_modeled_particles() + bond_rep.atom_2*C.get_number_of_modeled_particles() + bond_rep.atom_3, bond_rep));
-	    C_opti.get_bonds_to_bond_angle_map().insert(std::make_pair(bond_mirror_rep.atom_1*C.get_number_of_modeled_particles()*C.get_number_of_modeled_particles() + bond_mirror_rep.atom_2*C.get_number_of_modeled_particles() + bond_mirror_rep.atom_3, bond_mirror_rep));
+	    C_opti.get_bonds_to_bond_angle_map().insert(std::make_pair(bond_rep.atom_1*C.get_number_of_embedded_particles()*C.get_number_of_embedded_particles() + bond_rep.atom_2*C.get_number_of_embedded_particles() + bond_rep.atom_3, bond_rep));
+	    C_opti.get_bonds_to_bond_angle_map().insert(std::make_pair(bond_mirror_rep.atom_1*C.get_number_of_embedded_particles()*C.get_number_of_embedded_particles() + bond_mirror_rep.atom_2*C.get_number_of_embedded_particles() + bond_mirror_rep.atom_3, bond_mirror_rep));
 	  }
 
 	  //torsion angles
@@ -364,8 +364,8 @@ namespace SBL
 	  //Get connected components, i.e molecules.
 	  std::vector<typename CovalentStructureBase::Particle_rep> mols;
 	  C.get_molecules(std::back_inserter(mols));
-	  C_opti.get_molecule_vec().resize(C.get_number_of_modeled_particles(), 0);
-	  C_opti.get_molecule_vec().reserve(C.get_number_of_modeled_particles());
+	  C_opti.get_molecule_vec().resize(C.get_number_of_embedded_particles(), 0);
+	  C_opti.get_molecule_vec().reserve(C.get_number_of_embedded_particles());
 	  for(std::size_t i = 0; i < mols.size(); i++)
 	    {
 	      C_opti.get_molecules_vec().push_back(C.get_model_position(mols[i]));
@@ -382,7 +382,7 @@ namespace SBL
 	  if(PotentialEnergyParametersBase::s_Lennard_Jones_attractive_constants.size() != 0 ||
 	     PotentialEnergyParametersBase::s_Lennard_Jones_repulsive_constants.size() != 0)
 	    {
-	      std::size_t n = C.get_number_of_modeled_particles();
+	      std::size_t n = C.get_number_of_embedded_particles();
 	      Potential_energy_parameters::s_Lennard_Jones_attractive_constants.reserve(n*n);
 	      Potential_energy_parameters::s_Lennard_Jones_attractive_constants.resize(n*n, 0);
 	      Potential_energy_parameters::s_Lennard_Jones_repulsive_constants.reserve(n*n);

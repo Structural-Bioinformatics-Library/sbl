@@ -165,7 +165,7 @@ public:
     inline FT operator()(double* const C)const
     {
       std::vector<FT> coords;
-      for(unsigned i = 0; i < s_SE->get_number_of_modeled_particles()*3; i++)
+      for(unsigned i = 0; i < s_SE->get_number_of_embedded_particles()*3; i++)
 	coords.push_back(C[i]);
       Conformation s;
       Conformation_traits::build(coords.size(), coords.begin(), coords.end(), s);
@@ -219,7 +219,7 @@ public:
     inline void operator()(FT* const C, FT* G)const
     {
       std::vector<FT> coords;
-      for(unsigned i = 0; i < s_SG->get_number_of_modeled_particles()*3; i++)
+      for(unsigned i = 0; i < s_SG->get_number_of_embedded_particles()*3; i++)
 	coords.push_back(C[i]);
       Conformation s;
       Conformation_traits::build(coords.size(), coords.begin(), coords.end(), s);
@@ -248,7 +248,7 @@ public:
   public:
     inline ELSampleType operator()(void)
     {
-      std::vector<typename K::FT> cc(s_S->get_number_of_modeled_particles()*3, 0);
+      std::vector<typename K::FT> cc(s_S->get_number_of_embedded_particles()*3, 0);
       std::vector<typename Covalent_structure::Particle_rep> molecules;
       s_S->get_molecules(std::back_inserter(molecules));
       for(std::size_t i = 0; i < molecules.size(); i++)
@@ -299,7 +299,7 @@ public:
 	      }
 
 	    //Find a second particle that is ensured to be already
-	    //modeled. Assert that one is found.
+	    //embedded. Assert that one is found.
 	    typename Covalent_structure::Incident_bonds_iterator jt = s_S->incident_bonds_begin(p);
 	    while(jt != s_S->incident_bonds_end(p) &&
 		  (visited.find(s_S->get_particle_rep(*jt, 1)) == visited.end()))
@@ -328,7 +328,7 @@ public:
 	      }
 
 	    //Find a third particle that is ensured to be already
-	    //modeled. Assert that one is found.
+	    //embedded. Assert that one is found.
 	    jt = s_S->incident_bonds_begin(q);
 	    while(jt != s_S->incident_bonds_end(q) &&
 		  (visited.find(s_S->get_particle_rep(*jt, 1)) == visited.end() ||
@@ -366,7 +366,7 @@ public:
 
 
 	    //Find a fourth particle that is ensured to be already
-	    //modeled. Assert that one is found.
+	    //embedded. Assert that one is found.
 	    jt = s_S->incident_bonds_begin(r);
 	    while(jt != s_S->incident_bonds_end(r) &&
 		  (visited.find(s_S->get_particle_rep(*jt, 1)) == visited.end() ||
