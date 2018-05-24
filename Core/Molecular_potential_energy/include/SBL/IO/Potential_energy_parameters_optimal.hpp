@@ -194,7 +194,7 @@ namespace SBL
       
       if(!Self::s_Lennard_Jones_attractive_constants.empty())
 	{
-	  auto val = Self::s_Lennard_Jones_attractive_constants[p*C.get_number_of_modeled_particles() + q];
+	  auto val = Self::s_Lennard_Jones_attractive_constants[p*C.get_number_of_embedded_particles() + q];
 	  return val;
 	}
       
@@ -210,7 +210,7 @@ namespace SBL
 
 	if(!Self::s_Lennard_Jones_repulsive_constants.empty())
 	  {
-	    auto val = Self::s_Lennard_Jones_repulsive_constants[p*C.get_number_of_modeled_particles() + q];
+	    auto val = Self::s_Lennard_Jones_repulsive_constants[p*C.get_number_of_embedded_particles() + q];
 	    return val;
 	  }
       

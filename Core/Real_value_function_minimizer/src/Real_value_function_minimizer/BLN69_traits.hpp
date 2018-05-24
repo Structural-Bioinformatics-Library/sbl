@@ -97,7 +97,7 @@ public:
     inline FT operator()(double* const C)const
     {
       Conformation c;
-      SBL::Models::T_Conformation_traits<Conformation>::build(Self::s_S->get_number_of_modeled_particles()*3, C, C+(Self::s_S->get_number_of_modeled_particles()*3), c);
+      SBL::Models::T_Conformation_traits<Conformation>::build(Self::s_S->get_number_of_embedded_particles()*3, C, C+(Self::s_S->get_number_of_embedded_particles()*3), c);
       return Energy_evaluator::operator()(c);
     }
     
@@ -161,7 +161,7 @@ public:
     inline void operator()(typename K::FT* const C, typename K::FT* G)const
     {
       std::vector<typename K::FT> coords;
-      for(unsigned i = 0; i < s_S->get_number_of_modeled_particles()*3; i++)
+      for(unsigned i = 0; i < s_S->get_number_of_embedded_particles()*3; i++)
 	coords.push_back(C[i]);
       Conformation s;
       SBL::Models::T_Conformation_traits<Conformation>::build(coords.size(), coords.begin(), coords.end(), s);

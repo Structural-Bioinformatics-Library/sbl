@@ -806,9 +806,9 @@ namespace SBL
 	  out << "-- structure " << (i+1) << ":" << std::endl;
       	  out << "-- -- Number of loaded atoms: " << this->m_number_of_loaded_atoms[i] << std::endl;
       	  out << "-- -- Number of particles: " << this->get_covalent_structure(i).get_number_of_particles() << std::endl;
-      	  out << "-- -- Number of modeled particles: " << this->get_covalent_structure(i).get_number_of_modeled_particles() << std::endl;
+      	  out << "-- -- Number of embedded particles: " << this->get_covalent_structure(i).get_number_of_embedded_particles() << std::endl;
       	  out << "-- -- Number of bonds: " << this->get_covalent_structure(i).get_number_of_bonds() << std::endl;
-      	  out << "-- -- Number of modeled bonds: " << this->get_covalent_structure(i).get_number_of_modeled_bonds() << std::endl;
+      	  out << "-- -- Number of embedded bonds: " << this->get_covalent_structure(i).get_number_of_embedded_bonds() << std::endl;
 	  if(!Self::s_without_disulfide_bonds)
 	    {
 	      out << "-- -- Number of built disulfide bonds: " << this-> m_number_of_ss_bonds[i] << " / " << this->m_tot_number_of_ss_bonds[i] << std::endl;
