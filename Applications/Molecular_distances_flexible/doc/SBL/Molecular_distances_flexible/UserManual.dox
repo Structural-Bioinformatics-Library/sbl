@@ -11,6 +11,7 @@
 
 \tableofcontents
 
+
 \section sec-Molecular_distances_flexible-goals  Goals
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
@@ -39,6 +40,16 @@ following three executables are provided:
 \li  \latex{\sblrmsdflexconf} to compare conformations of a molecule--which can be done without computing a non-trivial alignment,
 \li  \latex{\sblrmsdflexprot} to compare  homologous proteins,
 \li  \latex{\sblrmsdflexmot} to  compare structural motifs -- see also the companion package \sbl_ref_package{Structural_motifs} 
+
+
+\sbl_begin{remark}
+As noticed above, regions are defined using the labels, as indicated in the 
+package \sbl_ref_package{MolecularSystemLabelsTraits}. In the sequel, it is assumed
+that regions involve 4 or more residues. If not, a warning is issued, and the 
+\latex{\lrmsd} output for the corresponding comparisons is set to -1.
+\sbl_end{remark}
+
+
 
 \section sec-Molecular_distances_flexible-using-prot  Combined RMSD for proteins
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -99,8 +110,8 @@ To this end, we define:
 \sbl_begin{definition}
 A mapping between the m chains of n proteins is given in matrix form as follows:
 <ul>
-<li> one line provides an ordered list of protein chains. Phrased differently,
-two lines define a matching between the chains of these two proteins.</li>
+<li> one line provides an ordered list of the \eql{m} protein chains. Phrased differently,
+two lines define a matching between the \eql{m} chains of these two proteins.</li>
 <li>  one column corresponds the chains of the \eql{n} proteins to be compared.</li>
 </ul>
 \sbl_end{definition}
@@ -322,11 +333,9 @@ sec-Molecular_distances_flexible-input-NPONEC .</b>
 
 \subsubsection sec-Molecular_distances_flexible-input-five Input
 
-\fc{how are the n chains given?}
-
 Consider now  a set of \eql{n} proteins, each involving \eql{m}
-chains defining the common quaternary structure. The k-th chain of protein \eql{P_i} is denoted 
-\eql{P_i[k]}. 
+chains defining the common quaternary structure. 
+
 We assume a  a mapping between chains is provided -- see Def. \ref def-chain-mapping.
 
 
@@ -359,9 +368,9 @@ We report \eql{\binom{n}{2}(m+1)} numbers,
  corresponding to \eql{m+1} distance matrices, stored in \eql{m+1}
  files:
 
-\li For each column of the alignment, we report in a file the
+\li For each column of the mapping,  we report in a file the
 \eql{\binom{n}{2}} numbers corresponding to pairwise comparisons
-between the chains identified by the alignment column.
+between the chains identified by the  column.
 
 \li The last file contains weighted lRMSD for all pairs of proteins.
 For a pair of proteins \eql{P_i} and \eql{P_j}, we also mix
@@ -405,7 +414,8 @@ and combined into a \eql{\rmsdcomb}.
 
 \li The structural units are specified using  the mechanisms from  \sbl_ref_package{MolecularSystemLabelsTraits} 
 
-\li If several chains are loaded (per conformation), requires a chain mapping (.txt file). 
+\li If several chains are loaded (per conformation), a chain mapping
+is required -- see Definition \ref def-chain-mapping.
 
 Note that the run scenarios are the same as the previous
 executable (see \ref

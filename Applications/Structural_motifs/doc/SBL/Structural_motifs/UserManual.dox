@@ -355,9 +355,9 @@ run results/conformations-sf/sbl-structural-motifs-conformations__block_8_script
 PyMol scripts for viewing the final iterative alignment are also outputted (sbl-structural-motifs-conformations__iterative_alignment.py). 
 \sbl_end{remark}
 
-\subsubsection sec-Structural_motifs-impl-pymol Using the VMD script
+\subsubsection sec-Structural_motifs-impl-vmd Using the VMD script
 
-\fc{we need something too}
+To be added.
 
 \section sec-Structural_motifs-impl Implementation and functionalities
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}

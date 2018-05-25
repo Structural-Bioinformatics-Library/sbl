@@ -74,12 +74,18 @@ statistics on various alignments.
 \section sec-Iterative_alignment-algos Algorithms
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+For \latex{\kpax}, which is currently made available, the 
+ reader is referred  to \cite ritchie2012fast .
+
 \section sec-Iterative_alignment-exples Implementation and functionalities
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\fc{todo}
 
 \section sec-Iterative_alignment-advanced Examples
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+\fc{todo}
 
 
 \sbl_end_package_user_manual{Iterative_alignment}
