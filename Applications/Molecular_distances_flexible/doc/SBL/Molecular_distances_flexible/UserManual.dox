@@ -217,7 +217,7 @@ sec-Molecular_distances_flexible-input-ONEPNC .</b>
 \subsubsection sec-Molecular_distances_flexible-input-two Input
 
 \li A PDB file for each chain.
-\li A spec file for the sub-domain definitions (as in \sbl_ref_package{MolecularSystemLabelsTraits}) for each chain.
+\li One spec file per chain for the sub-domain definitions (as in \sbl_ref_package{MolecularSystemLabelsTraits}) for each chain.
 
 \verbatim
 $SBL_DIR/Applications/Molecular_distances_flexible/src/Molecular_distances_flexible/build/sbl-rmsd-flexible-proteins.exe --pdb-file data/pdb_files/SFV-1RER.pdb --domain-labels data/spec_files/SFV.spec --chains A --pdb-file data/pdb_files/TBEV.pdb --domain-labels data/spec_files/TBEV.spec --chains A -d results/twoponec -v -l --allow-incomplete-chains -p 3
@@ -264,9 +264,9 @@ sec-Molecular_distances_flexible-input-TWOPONEC .</b>
 
 \subsubsection sec-Molecular_distances_flexible-input-three Input
 
-\fc{bullet list missing: is the following ok?}
-\li The two proteins,
-\li And their spec files.
+
+\li A PDB file for each protein,
+\li A spec file for each protein.
 
 \verbatim
 $SBL_DIR/Applications/Molecular_distances_flexible/src/Molecular_distances_flexible/build/sbl-rmsd-flexible-proteins.exe --pdb-file data/pdb_files/SFV-1RER.pdb --domain-labels data/spec_files/SFV.spec --chains ABC --pdb-file data/pdb_files/TBEV.pdb --domain-labels data/spec_files/TBEV.spec --chains ABC -d results/twoponec -v -l --allow-incomplete-chains -p 3
@@ -298,7 +298,8 @@ sec-Molecular_distances_flexible-input-TWOPNC .</b>
 
 \subsubsection sec-Molecular_distances_flexible-input-four Input
 
-\fc{bullet list missing}
+\li A PDB file for each chain.
+\li One spec file per chain for the sub-domain definitions (as in \sbl_ref_package{MolecularSystemLabelsTraits}) for each chain.
 
 \verbatim
 $SBL_DIR/Applications/Molecular_distances_flexible/src/Molecular_distances_flexible/build/sbl-rmsd-flexible-proteins.exe --pdb-file data/pdb_files/SFV-1RER.pdb --domain-labels data/spec_files/SFV.spec --chains A --pdb-file data/pdb_files/TBEV.pdb --domain-labels data/spec_files/TBEV.spec --chains A --pdb-file data/pdb_files/EFF1.pdb --domain-labels data/spec_files/EFF1.spec --chains A -d results/nponec -v -l --allow-incomplete-chains -p 3

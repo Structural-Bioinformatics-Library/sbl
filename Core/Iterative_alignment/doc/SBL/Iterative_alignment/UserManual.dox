@@ -82,7 +82,7 @@ For \latex{\kpax}, which is currently made available, the
 
 The Iterative_alignment package provides a number of novel classes which, in
 addition to instantiating the Kpax algorithm, are a framework enabling the user
-to easily design new iterative alignment.
+to easily design new iterative alignment methods:
 
 \li SBL::CSB::T_Iterative_aligner\<class \sbl_tparam{StructureType}, class \sbl_tparam{SeederType}, class \sbl_tparam{ScoreComputer}\> 
 This class provides the aligner itself. The user must provide an alignment
@@ -110,7 +110,9 @@ its 3-dimensionnal conformation.
 \section sec-Iterative_alignment-advanced Examples
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\fc{todo}
+The executable sbl-iterative-alignment-kpax.cpp implements the \latex{\kpax}
+algorithm using the previous classes.
+
 
 \sbl_end_package_user_manual{Iterative_alignment}
 */
