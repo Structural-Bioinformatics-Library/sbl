@@ -1,5 +1,5 @@
 #include <iostream>
-
+#include <SBL/CSB/Particle_info_for_proteins.hpp>
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
 #include <SBL/CSB/Molecular_covalent_structure_builder_for_proteins.hpp>
 #include <SBL/IO/Molecular_covalent_structure_loader_from_PDB.hpp>
@@ -16,11 +16,13 @@ typedef Conformation_traits::Conformation                      Conformation;
 typedef SBL::Models::T_Conformations_file_loader<Conformation> Conformations_loader;
 
 //Covalent Structure definition
-typedef SBL::CSB::T_Molecular_covalent_structure<>             Covalent_structure;
+typedef SBL::Models::T_Atom_with_hierarchical_info_traits<>     Particle_traits;
+typedef SBL::CSB::T_Particle_info_for_proteins<Particle_traits> Particle_info;
+typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info> Covalent_structure;
 typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins
 <Covalent_structure>                                           Covalent_structure_builder;
 typedef SBL::IO::T_Molecular_covalent_structure_loader_from_PDB
-<Covalent_structure, Covalent_structure_builder>               Covalent_structure_loader;
+<Particle_traits, Covalent_structure, Covalent_structure_builder>               Covalent_structure_loader;
 
 //Internal Coordinates
 typedef SBL::CSB::T_Molecular_primitive_internal_coordinates

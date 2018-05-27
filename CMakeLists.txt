@@ -54,6 +54,8 @@ if(SBL_INSTALL)
   #--------------------------------------------------------------------#
 
 
+  find_package(PythonInterp)
+  set(PYTHON_INCLUDE_PREFIX lib/python${PYTHON_VERSION_MAJOR}.${PYTHON_VERSION_MINOR})
 
   # list packages in Core
   file(GLOB SBL_CORE_CONFIGURED_PACKAGES RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/Core" "${CMAKE_CURRENT_SOURCE_DIR}/Core/*")
@@ -78,6 +80,9 @@ if(SBL_INSTALL)
     #  if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/tests) 
     #    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/tests DESTINATION .)
     #  endif()
+    if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/python) 
+      install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/python/SBL DESTINATION ${PYTHON_INCLUDE_PREFIX} COMPONENT devel)
+    endif()
   endforeach()
 
   #--------------------------------------------------------------------#
@@ -104,9 +109,6 @@ if(SBL_INSTALL)
   #--------------------------------------------------------------------#
   #                            Installing Applications             #
   #--------------------------------------------------------------------#
-
-  find_package(PythonInterp)
-  set(PYTHON_INCLUDE_PREFIX lib/python${PYTHON_VERSION_MAJOR}.${PYTHON_VERSION_MINOR})
     
   # install Applications
   foreach(dir ${SBL_APPLICATIONS_CONFIGURED_PACKAGES})

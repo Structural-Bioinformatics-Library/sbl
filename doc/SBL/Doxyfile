@@ -1791,6 +1791,7 @@ PAPER_TYPE             = a4
 # If left blank no extra packages will be included.
 # This tag requires that the tag GENERATE_LATEX is set to YES.
 
+
 EXTRA_PACKAGES         = comment \
                          algorithm \
                          algorithmic \
@@ -1799,16 +1800,18 @@ EXTRA_PACKAGES         = comment \
                          xspace \
                          xparse \
                          nicefrac \
+			 xcolor \
                          "../macros-symbols" \
                          "../macros-code" \
                          "../macros-SBL" \
                          "../macros-connectivity-inference" \
                          "../macros-probas-stats-information-theory" \
-                         "../macros-data-analysis" \
-                         "../macros-conformational-analysis" \
                          "../macros-probas-stats-information-theory-al" \
+                         "../macros-conformational-analysis" \
                          "../macros-delaunay-voronoi" \
-                         "../macros-affinity"
+                         "../macros-affinity"\
+                         "../macros-algorithms"\
+                         "../macros-space-filling-models"\
 
 # The LATEX_HEADER tag can be used to specify a personal LaTeX header for the
 # generated LaTeX document. The header should contain everything until the first

@@ -1,0 +1,83 @@
+digraph G {
+graph [label=< <font color="black"><b>Workflow</b></font> >, overlap=false, compound=true];
+subgraph cluster_Legend
+{
+graph [label=< <font color="black"><i>Legend</i></font> >, color=gray];
+l0Out[style=invis];
+l0[fontsize=10, label=< <font color="black"><b>Workflow start</b><br/><i>options to launch <br/> optional modules</i></font> >, shape=diamond, style=filled];
+{rank=same l0 l0Out};
+l0 -> l0Out[fontsize=10, label=< <font color="black"><i>first module</i></font> >];
+l1[fontsize=10, label=< <font color="black"><b>Workflow end</b></font> >, shape=diamond, style=filled];
+l1In[style=invis];
+{rank=same l1 l1In};
+l1In -> l1 [fontsize=10, label=< <font color="black"><i>report module</i></font> >];
+l0 -> l1 [style=invis];
+l2Out[style=invis];
+l2[fontsize=10, label=< <font color="black"><b>Compulsory module</b><br/><i>options of the module</i></font> >, shape=ellipse];
+l2In[style=invis];
+{rank=same l2 l2In l2Out};
+l2In -> l2[fontsize=10, label=< <font color="black"><i>Input</i></font> >];
+l2 -> l2Out[fontsize=10, label=< <font color="black"><i>Output</i></font> >];
+l1 -> l2[style=invis];
+l4Out[style=invis];
+l4[fontsize=10, label=< <font color="black"><b>Modules collection</b><br/><i>options of the module</i></font> >, shape=tripleoctagon];
+l4In[style=invis];
+{rank=same l4 l4In l4Out};
+l4In -> l4[fontsize=10, label=< <font color="black"><i>Input</i></font> >];
+l4 -> l4Out[fontsize=10, label=< <font color="black"><i>Output</i></font> >];
+l2 -> l4[style=invis];
+}
+subgraph cluster_Workflow
+{
+graph[color=white, label=""]
+}
+0 -> l0[weight=0.001, ltail=cluster_Workflow, lhead=cluster_Legend, style=invis]
+subgraph cluster_Workflow
+{
+0[fontsize=10, label=< <font color="black"><b>Start</b></font>>, shape=diamond, fillcolor=gray, style=filled];
+1[fontsize=10, label=< <font color="black"><b>End</b></font>>, shape=diamond, fillcolor=gray, style=filled];
+2[fontsize=10, label=< <font color="black"><b>Alignment</b></font><br/><font color="black">--substitution-matrix<br align="left"/>--alignment-viewer<br align="left"/>--percentage-length-type<br align="left"/>--alignment-file<br align="left"/>--apurva-iter-limit-param<br align="left"/>--apurva-n-limit-param<br align="left"/>--apurva-t-limit<br align="left"/>--apurva-dthr<br align="left"/>--motif-size<br align="left"/>--lrmsd-threshold<br align="left"/></font> >, URL="group__SBL::Modules::T__Alignment__structures__module-package.html"];
+3[fontsize=10, label=< <font color="black"><b>Alignment</b></font><br/><font color="black">--substitution-matrix<br align="left"/>--alignment-viewer<br align="left"/>--percentage-length-type<br align="left"/>--alignment-file<br align="left"/>--apurva-iter-limit-param<br align="left"/>--apurva-n-limit-param<br align="left"/>--apurva-t-limit<br align="left"/>--apurva-dthr<br align="left"/>--motif-size<br align="left"/>--lrmsd-threshold<br align="left"/></font> >shape="tripleoctagon", URL="group__SBL::Modules::T__Alignment__structures__module-package.html"];
+4[fontsize=10, label=< <font color="black"><b>Motif distance computer</b></font><br/><font color="black">--motif-file<br align="left"/></font> >, URL="group__SBL::Modules::T__RMSD__comb__for__motifs__module-package.html"];
+5[fontsize=10, label=< <font color="black"><b>Iterative alignment</b></font><br/><font color="black">--seed-alignment<br align="left"/>--num-iter<br align="left"/></font> >, URL="group__SBL::Modules::T__Alignment__structures__module-package.html"];
+6[fontsize=10, label=< <font color="black"><b>CD</b></font><br/><font color="black">--use-score<br align="left"/></font> >, URL="group__SBL::Modules::T__Filtration__graph__module-package.html"];
+7[fontsize=10, label=< <font color="black"><b>CD</b></font><br/><font color="black">--use-score<br align="left"/></font> >, URL="group__SBL::Modules::T__Filtration__graph__module-package.html"];
+8[fontsize=10, label=< <font color="black"><b>SFD</b></font><br/><font color="black">--use-score<br align="left"/></font> >, URL="group__SBL::Modules::T__Filtration__graph__module-package.html"];
+9[fontsize=10, label=< <font color="black"><b>SFD</b></font><br/><font color="black">--use-score<br align="left"/></font> >, URL="group__SBL::Modules::T__Filtration__graph__module-package.html"];
+10[fontsize=10, label=< <font color="black"><b>Morse Theory Based Analysis</b></font><br/><font color="black">--persistence-threshold<br align="left"/>--sublevelset-threshold<br align="left"/>--no-popup<br align="left"/>--keep-largest-ccs<br align="left"/>--club-saddles<br align="left"/>--view-labels<br align="left"/>--split-basins<br align="left"/>--MSW-filename<br align="left"/></font> >, URL="group__Morse__theory__based__analyzer-package.html"];
+11[fontsize=10, label=< <font color="black"><b>Morse Theory Based Analysis</b></font><br/><font color="black">--persistence-threshold<br align="left"/>--sublevelset-threshold<br align="left"/>--no-popup<br align="left"/>--keep-largest-ccs<br align="left"/>--club-saddles<br align="left"/>--view-labels<br align="left"/>--split-basins<br align="left"/>--MSW-filename<br align="left"/></font> >, URL="group__Morse__theory__based__analyzer-package.html"];
+12[fontsize=10, label=< <font color="black"><b>AND</b></font>>, shape=triangle, fillcolor=gray, style=filled];
+13[fontsize=10, label=< <font color="black"><b>Morse Theory Based Analysis</b></font><br/><font color="black">--persistence-threshold<br align="left"/>--sublevelset-threshold<br align="left"/>--no-popup<br align="left"/>--keep-largest-ccs<br align="left"/>--club-saddles<br align="left"/>--view-labels<br align="left"/>--split-basins<br align="left"/>--MSW-filename<br align="left"/></font> >, URL="group__Morse__theory__based__analyzer-package.html"];
+14[fontsize=10, label=< <font color="black"><b>Morse Theory Based Analysis</b></font><br/><font color="black">--persistence-threshold<br align="left"/>--sublevelset-threshold<br align="left"/>--no-popup<br align="left"/>--keep-largest-ccs<br align="left"/>--club-saddles<br align="left"/>--view-labels<br align="left"/>--split-basins<br align="left"/>--MSW-filename<br align="left"/></font> >, URL="group__Morse__theory__based__analyzer-package.html"];
+15[fontsize=10, label=< <font color="black"><b>AND</b></font>>, shape=triangle, fillcolor=gray, style=filled];
+16[fontsize=10, label=< <font color="black"><b>IF : Use rigid component graph</b></font>>, shape=triangle, fillcolor=gray, style=filled];
+17[fontsize=10, label=< <font color="black"><b>IF : Use rigid component graph</b></font>>, shape=triangle, fillcolor=gray, style=filled];
+10->12 ;
+11->12 ;
+13->15 ;
+14->15 ;
+2->16 [fontsize=10, label="Ordered set of residue pairs"];
+16->6 [fontsize=10, label="true"];
+16->8 [fontsize=10, label="false"][style=dashed];
+2->17 [fontsize=10, label="Ordered set of residue pairs"];
+17->7 [fontsize=10, label="true"];
+17->9 [fontsize=10, label="false"][style=dashed];
+8->10 [fontsize=10, label="SFD filtration graph"];
+9->11 [fontsize=10, label="SFD filtration graph"];
+6->13 [fontsize=10, label="CD filtration graph"];
+7->14 [fontsize=10, label="CD filtration"];
+12->3 [fontsize=10, label="Interesting blocks from the Persistence Diagram"];
+15->3 [fontsize=10, label="Interesting blocks from the Persistence Diagram"];
+3->4 [fontsize=10, label="Structural motifs."];
+4->5 [fontsize=10, label="Structural motifs as seeds."];
+2->1 ;
+3->1 ;
+10->1 ;
+11->1 ;
+13->1 ;
+14->1 ;
+4->1 ;
+5->1 ;
+0->2 ;
+}
+}

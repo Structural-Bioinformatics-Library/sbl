@@ -5,7 +5,8 @@
 #include <SBL/Models/Unit_system_traits_for_potential_energy.hpp>
 #include <SBL/Models/Unit_system_traits_none_AKMA.hpp>
 
-#include <SBL/CSB/Particle_info_for_force_field.hpp>
+#include <SBL/Models/Atom_with_hierarchical_info_traits.hpp>
+#include <SBL/CSB/Particle_info_for_proteins.hpp>
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
 #include <SBL/IO/Molecular_covalent_structure_loader_from_PDB.hpp>
 
@@ -31,12 +32,13 @@ public:
   typedef CGAL::Cartesian_d<FT>                                         K;
 
   //Covalent Structure definition
-  typedef SBL::CSB::Particle_info_for_force_field                       Particle_info;
+typedef SBL::Models::T_Atom_with_hierarchical_info_traits<>     Particle_traits;
+typedef SBL::CSB::T_Particle_info_for_proteins<Particle_traits> Particle_info;
   typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info>       Covalent_structure_base;
   typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins
   <Covalent_structure_base>                                             Covalent_structure_builder;
   typedef SBL::IO::T_Molecular_covalent_structure_loader_from_PDB
-  <Covalent_structure_base, Covalent_structure_builder>                 Covalent_structure_loader;
+  <Particle_traits, Covalent_structure_base, Covalent_structure_builder>                 Covalent_structure_loader;
 
   //Potential Energy Parameters definition
   typedef SBL::Models::T_Unit_system_traits_none_AKMA<FT>               UST_base;

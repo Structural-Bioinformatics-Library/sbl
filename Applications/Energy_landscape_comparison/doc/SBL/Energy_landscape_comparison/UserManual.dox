@@ -414,7 +414,7 @@ linear program of Eq. (\ref eq-emd-lp) is called \latex{\algoEMDLP} .
 \sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--}
 
 Finding transport plans respecting connectivity constraints turns out
-to be a hard combinatorial problem \cite cazals2015mass . The problem
+to be a hard combinatorial problem \cite cazals2016optimal . The problem
 is not in APX, which means that if \eql{\Pcc \neq \NPcc} holds, then,
 no polynomial algorithm with constant approximation factor exist.
 
@@ -441,7 +441,7 @@ different modes for determining such set of costs.
 However, a greedy algorithm providing admissible solutions respecting
 connectivity constraints, denoted \latex{\algoemdcccg} for <em>earth
   mover distance with cost and connectivity constraints</em>}, has
-been reported in \cite cazals2015mass .
+been reported in \cite cazals2016optimal .
 \sbl_end{comment}
 
 Using the previous algorithm(s), in a manner analogous to Eq. (\ref
@@ -466,7 +466,7 @@ provided that  \eql{\dCalC} is itself a metric, and that the sum of
 weights for the source and the demand graphs are equal
 \cite rubner2000earth .
 On the other hand, the EMD with connectivity constraints fails to
-satisfy the triangle inequality \cite cazals2015mass .  The EMD with
+satisfy the triangle inequality \cite cazals2016optimal .  The EMD with
 connectivity constraints is not symmetric either, but is easily made
 so in taking a symmetric function of the one sided quantities.
 To assess this lack of symmetry, we introduce the following ratios,

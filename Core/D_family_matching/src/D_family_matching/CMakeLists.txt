@@ -7,8 +7,8 @@ find_package(SBL)
 
 if ( SBL_FOUND )
   include(${SBL_USE_FILE})
-  
-  create_sbl_application(sbl-d-family-matching)  
-  create_sbl_application(sbl-d-family-matching-VI)
+
+  create_sbl_application(sbl-cmp-clust-dfam)
+  create_sbl_application(sbl-cmp-clust-VI)
 
 endif()

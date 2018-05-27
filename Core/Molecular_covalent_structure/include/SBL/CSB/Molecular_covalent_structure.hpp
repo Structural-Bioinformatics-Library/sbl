@@ -95,6 +95,10 @@
 #include <SBL/Models/Conformation_traits.hpp>
 #endif
 
+#ifndef _SBL_CSB_PARTICLE_INFO_TRAITS_HPP_
+#include <SBL/CSB/Particle_info_traits.hpp>
+#endif
+
 namespace SBL
 {
 
@@ -102,7 +106,6 @@ namespace SBL
   {
 
     template <class ParticleInfo> class T_Molecular_covalent_structure;
-
     
     /**
        \sbl_add_package_main_class{Molecular_covalent_structure, T_Molecular_covalent_structure,
@@ -188,10 +191,14 @@ namespace SBL
       typedef boost::filter_iterator<Is_valid, Improper_angles_iterator_base>                             Improper_angles_iterator;
 
     private:
+
+      typedef T_Particle_info_traits<ParticleInfo>                                                        Particle_info_traits;
+
+      typedef typename Particle_info_traits::Less                                                      Particle_info_less;
+      
+      typedef std::map<ParticleInfo, Particle_rep, Particle_info_less>                                 Info_map;
       
       class Label_writer;
-      
-      typedef std::map<ParticleInfo, Particle_rep>                                                        Info_map;
       
       //! \name Attributes
       //! @{
@@ -291,13 +298,22 @@ namespace SBL
       inline int get_model_position(Particle_rep p)const;
 
       template <class Conformation>
-      inline typename SBL::Models::T_Conformation_traits<Conformation>::FT get_x(const Conformation& C, Particle_rep p)const;
+      inline const typename SBL::Models::T_Conformation_traits<Conformation>::FT& get_x(const Conformation& C, Particle_rep p)const;
+      
+      template <class Conformation>
+      inline typename SBL::Models::T_Conformation_traits<Conformation>::FT& get_x(Conformation& C, Particle_rep p)const;
 
       template <class Conformation>
-      inline typename SBL::Models::T_Conformation_traits<Conformation>::FT get_y(const Conformation& C, Particle_rep p)const;
+      inline const typename SBL::Models::T_Conformation_traits<Conformation>::FT& get_y(const Conformation& C, Particle_rep p)const;
 
       template <class Conformation>
-      inline typename SBL::Models::T_Conformation_traits<Conformation>::FT get_z(const Conformation& C, Particle_rep p)const;
+      inline typename SBL::Models::T_Conformation_traits<Conformation>::FT& get_y(Conformation& C, Particle_rep p)const;
+
+      template <class Conformation>
+      inline const typename SBL::Models::T_Conformation_traits<Conformation>::FT& get_z(const Conformation& C, Particle_rep p)const;
+
+      template <class Conformation>
+      inline typename SBL::Models::T_Conformation_traits<Conformation>::FT& get_z(Conformation& C, Particle_rep p)const;
       
       //! @}
       //! \name Modifiers
@@ -402,7 +418,9 @@ namespace SBL
     
       inline void operator()(std::ostream& out, Particle_rep p)const 
       {
-	out << "[label=\"" << (*this->m_graph)[p]  << "\"]";
+	out << "[label=\"";
+	typename Particle_info_traits::Printer()(out, (*this->m_graph)[p]);
+	out << "\"]";
       }
     
       inline void operator()(std::ostream& out, Bond_rep b)const 
@@ -1252,16 +1270,25 @@ namespace SBL
       
     template <class ParticleInfo>
     template <class Conformation>
-    typename SBL::Models::T_Conformation_traits<Conformation>::FT
+    const typename SBL::Models::T_Conformation_traits<Conformation>::FT&
     T_Molecular_covalent_structure<ParticleInfo>::get_x(const Conformation& C, Particle_rep p)const
     {
       assert(this->is_embedded(p));
       return SBL::Models::T_Conformation_traits<Conformation>::at(C, 3*this->get_model_position(p));
     }
+      
+    template <class ParticleInfo>
+    template <class Conformation>
+    typename SBL::Models::T_Conformation_traits<Conformation>::FT&
+    T_Molecular_covalent_structure<ParticleInfo>::get_x(Conformation& C, Particle_rep p)const
+    {
+      assert(this->has_model(p));
+      return SBL::Models::T_Conformation_traits<Conformation>::at(C, 3*this->get_model_position(p));
+    }
 
     template <class ParticleInfo>
     template <class Conformation>
-    typename SBL::Models::T_Conformation_traits<Conformation>::FT
+    const typename SBL::Models::T_Conformation_traits<Conformation>::FT&
     T_Molecular_covalent_structure<ParticleInfo>::get_y(const Conformation& C, Particle_rep p)const
     {
       assert(this->is_embedded(p));
@@ -1270,10 +1297,28 @@ namespace SBL
 
     template <class ParticleInfo>
     template <class Conformation>
-    typename SBL::Models::T_Conformation_traits<Conformation>::FT
+    typename SBL::Models::T_Conformation_traits<Conformation>::FT&
+    T_Molecular_covalent_structure<ParticleInfo>::get_y(Conformation& C, Particle_rep p)const
+    {
+      assert(this->has_model(p));
+      return SBL::Models::T_Conformation_traits<Conformation>::at(C, 3*this->get_model_position(p)+1);
+    }
+
+    template <class ParticleInfo>
+    template <class Conformation>
+    const typename SBL::Models::T_Conformation_traits<Conformation>::FT&
     T_Molecular_covalent_structure<ParticleInfo>::get_z(const Conformation& C, Particle_rep p)const
     {
       assert(this->is_embedded(p));
+      return SBL::Models::T_Conformation_traits<Conformation>::at(C, 3*this->get_model_position(p)+2);
+    }
+
+    template <class ParticleInfo>
+    template <class Conformation>
+    typename SBL::Models::T_Conformation_traits<Conformation>::FT&
+    T_Molecular_covalent_structure<ParticleInfo>::get_z(Conformation& C, Particle_rep p)const
+    {
+      assert(this->has_model(p));
       return SBL::Models::T_Conformation_traits<Conformation>::at(C, 3*this->get_model_position(p)+2);
     }
     
@@ -1447,6 +1492,9 @@ namespace SBL
     T_Molecular_covalent_structure<ParticleInfo>
     T_Molecular_covalent_structure<ParticleInfo>::get_sub_structure(InputIterator begin, InputIterator end)
     {
+      //Debug to do, the example does not run well to get the sub
+      //structure of a second polypeptid chain
+      //assert(false);
       Self S;
       S.m_graph = this->m_graph.create_subgraph();
       std::vector<Particle_rep> this_to_mol_map(std::distance(begin, end));
