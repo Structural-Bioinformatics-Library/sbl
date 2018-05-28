@@ -262,13 +262,13 @@ structure.
 \sbl_end{remark}
 
 
+\sbl_begin{comment}
 \sbl_begin{remark}
-Todo: comment on the following case: a system containing a protein and
+Todo : Comment on the following case: a system containing a protein and
 a drug is loaded. which ParticleInfo should we use?
 That case is not covered by remark 1.
 \sbl_end{remark}
 
-\sbl_begin{comment}
 The properties required for the
 class used are twofold:
 
@@ -382,7 +382,6 @@ are mapped. To switch between the modes, each iteration method has
 as argument an optional boolean tag (by default, it iterates over
 mapped particles).
 
-\sbl_begin{blue}
 \sbl_begin{remark} 
 As noticed above, a covalent bond is represented as an edge of the
 underlying graph; which implies that there is no specific ordering on
@@ -398,7 +397,6 @@ mirror representations can be returned. The method
 SBL::CSB::T_Molecular_covalent_structure::get_cannonized_rep returns
 the cannonized representation of a bond, a bond angle or a dihedral
 angle. \sbl_end{remark}
-\sbl_end{blue}
 
 Consider a set of particles associated with one or several connected
 components of the covalent structure. The subgraph induced by these
