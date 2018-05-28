@@ -264,7 +264,7 @@ structure.
 
 \sbl_begin{comment}
 \sbl_begin{remark}
-Todo : Comment on the following case: a system containing a protein and
+ : Comment on the following case: a system containing a protein and
 a drug is loaded. which ParticleInfo should we use?
 That case is not covered by remark 1.
 \sbl_end{remark}
