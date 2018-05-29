@@ -1,3 +1,9 @@
+#include <SBL/Models/Atom_with_hierarchical_info_traits.hpp>
+#include <SBL/CSB/Particle_info_for_proteins.hpp>
+#include <SBL/CSB/Molecular_covalent_structure.hpp>
+#include <SBL/CSB/Molecular_covalent_structure_builder_for_proteins.hpp>
+#include <SBL/IO/Molecular_covalent_structure_loader_from_PDB.hpp>
+
 #include <SBL/Models/Conformation_traits_vector.hpp>
 #include <SBL/Models/Conformation_traits_with_covalent_structure.hpp>
 #include <SBL/Models/Conformation_traits_with_implicit_height.hpp>
@@ -5,9 +11,7 @@
 #include <SBL/Models/Unit_system_traits_for_potential_energy.hpp>
 #include <SBL/Models/Unit_system_traits_none_AKMA.hpp>
 
-#include <SBL/CSB/Particle_info_for_force_field.hpp>
-#include <SBL/CSB/Molecular_covalent_structure.hpp>
-#include <SBL/IO/Molecular_covalent_structure_loader_from_PDB.hpp>
+
 
 #include <SBL/IO/Potential_energy_parameters.hpp>
 
@@ -31,21 +35,22 @@ public:
   typedef CGAL::Cartesian_d<FT>                                         K;
 
   //Covalent Structure definition
-  typedef SBL::CSB::Particle_info_for_force_field                       Particle_info;
+  typedef SBL::Models::T_Atom_with_hierarchical_info_traits<>           Particle_traits;
+  typedef SBL::CSB::T_Particle_info_for_proteins<Particle_traits>       Particle_info;
   typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info>       Covalent_structure_base;
   typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins
   <Covalent_structure_base>                                             Covalent_structure_builder;
   typedef SBL::IO::T_Molecular_covalent_structure_loader_from_PDB
-  <Covalent_structure_base, Covalent_structure_builder>                 Covalent_structure_loader;
+  <Particle_traits, Covalent_structure_base, Covalent_structure_builder>Covalent_structure_loader;
 
   //Potential Energy Parameters definition
-  typedef SBL::Models::T_Unit_system_traits_none_AKMA<FT>               UST_base;
+  typedef SBL::Models::T_Unit_system_traits_none_AKMA<FT>             UST_base;
   typedef SBL::Models::T_Unit_system_traits_for_potential_energy
-  <UST_base>                                                            Unit_system_traits;
+  <UST_base>                                                          Unit_system_traits;
   
   typedef SBL::IO::T_Potential_energy_parameters
   <Covalent_structure_base, Unit_system_traits,
-   SBL::IO::T_Get_particle_name_default<Covalent_structure_base>, FT>   Potential_energy_parameters_loader_base;
+   SBL::IO::T_Get_particle_name_default<Covalent_structure_base>, FT> Potential_energy_parameters_loader_base;
 
   class Potential_energy_parameters_loader : public Potential_energy_parameters_loader_base
   {
@@ -165,7 +170,7 @@ public:
     inline FT operator()(double* const C)const
     {
       std::vector<FT> coords;
-      for(unsigned i = 0; i < s_SE->get_number_of_modeled_particles()*3; i++)
+      for(unsigned i = 0; i < s_SE->get_number_of_embedded_particles()*3; i++)
 	coords.push_back(C[i]);
       Conformation s;
       Conformation_traits::build(coords.size(), coords.begin(), coords.end(), s);
@@ -219,7 +224,7 @@ public:
     inline void operator()(FT* const C, FT* G)const
     {
       std::vector<FT> coords;
-      for(unsigned i = 0; i < s_SG->get_number_of_modeled_particles()*3; i++)
+      for(unsigned i = 0; i < s_SG->get_number_of_embedded_particles()*3; i++)
 	coords.push_back(C[i]);
       Conformation s;
       Conformation_traits::build(coords.size(), coords.begin(), coords.end(), s);
@@ -248,7 +253,7 @@ public:
   public:
     inline ELSampleType operator()(void)
     {
-      std::vector<typename K::FT> cc(s_S->get_number_of_modeled_particles()*3, 0);
+      std::vector<typename K::FT> cc(s_S->get_number_of_embedded_particles()*3, 0);
       std::vector<typename Covalent_structure::Particle_rep> molecules;
       s_S->get_molecules(std::back_inserter(molecules));
       for(std::size_t i = 0; i < molecules.size(); i++)
@@ -299,7 +304,7 @@ public:
 	      }
 
 	    //Find a second particle that is ensured to be already
-	    //modeled. Assert that one is found.
+	    //embedded. Assert that one is found.
 	    typename Covalent_structure::Incident_bonds_iterator jt = s_S->incident_bonds_begin(p);
 	    while(jt != s_S->incident_bonds_end(p) &&
 		  (visited.find(s_S->get_particle_rep(*jt, 1)) == visited.end()))
@@ -328,7 +333,7 @@ public:
 	      }
 
 	    //Find a third particle that is ensured to be already
-	    //modeled. Assert that one is found.
+	    //embedded. Assert that one is found.
 	    jt = s_S->incident_bonds_begin(q);
 	    while(jt != s_S->incident_bonds_end(q) &&
 		  (visited.find(s_S->get_particle_rep(*jt, 1)) == visited.end() ||
@@ -366,7 +371,7 @@ public:
 
 
 	    //Find a fourth particle that is ensured to be already
-	    //modeled. Assert that one is found.
+	    //embedded. Assert that one is found.
 	    jt = s_S->incident_bonds_begin(r);
 	    while(jt != s_S->incident_bonds_end(r) &&
 		  (visited.find(s_S->get_particle_rep(*jt, 1)) == visited.end() ||

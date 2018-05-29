@@ -225,9 +225,15 @@ namespace SBL
 
       inline unsigned get_number_of_modeled_particles(void)const;
 
+      inline unsigned get_number_of_embedded_particles(void)const;
+
+      inline bool is_fully_embedded(void)const;
+
       inline unsigned get_number_of_bonds(void)const;
 
       inline unsigned get_number_of_modeled_bonds(void)const;
+
+      inline unsigned get_number_of_embedded_bonds(void)const;
 
       inline Particle_info get_particle_info(Particle_rep p)const{
         return this->m_particles_vec[p];
@@ -288,37 +294,37 @@ namespace SBL
 
     public:
 
-      inline Particles_iterator particles_begin(bool with_model = true)const;
+      inline Particles_iterator particles_begin(bool is_embedded = true)const;
 
-      inline Particles_iterator particles_end(bool with_model = true)const;
+      inline Particles_iterator particles_end(bool is_embedded = true)const;
 
-      inline Bonds_iterator bonds_begin(bool with_model = true)const;
+      inline Bonds_iterator bonds_begin(bool is_embedded = true)const;
 
-      inline Bonds_iterator bonds_end(bool with_model = true)const;
+      inline Bonds_iterator bonds_end(bool is_embedded = true)const;
 
-      inline Incident_bonds_iterator incident_bonds_begin(Particle_rep p, bool with_model = true)const;
+      inline Incident_bonds_iterator incident_bonds_begin(Particle_rep p, bool is_embedded = true)const;
 
-	inline Incident_bonds_iterator incident_bonds_end(Particle_rep p, bool with_model = true)const;
-
-      //! Iterate over the bond angles (u, v, w) so that u and v are the largest indices lower than w such that (u, v) and (v, w) are bonds.
-      inline Bond_angles_iterator bond_angles_begin(bool with_model = true)const;
+	inline Incident_bonds_iterator incident_bonds_end(Particle_rep p, bool is_embedded = true)const;
 
       //! Iterate over the bond angles (u, v, w) so that u and v are the largest indices lower than w such that (u, v) and (v, w) are bonds.
-      inline Bond_angles_iterator bond_angles_end(bool with_model = true)const;
+      inline Bond_angles_iterator bond_angles_begin(bool is_embedded = true)const;
+
+      //! Iterate over the bond angles (u, v, w) so that u and v are the largest indices lower than w such that (u, v) and (v, w) are bonds.
+      inline Bond_angles_iterator bond_angles_end(bool is_embedded = true)const;
 
 
 
       //! Iterate over the torsion angles (u, v, w, t) so that u, v and w are the largest indices lower than t such that (u, v), (v, w) and (w, t) are bonds.
-      inline Dihedral_angles_iterator dihedral_angles_begin(bool with_model = true)const;
+      inline Dihedral_angles_iterator dihedral_angles_begin(bool is_embedded = true)const;
 
       //! Iterate over the torsion angles (u, v, w, t) so that u, v and w are the largest indices lower than t such that (u, v), (v, w) and (w, t) are bonds.
-      inline Dihedral_angles_iterator dihedral_angles_end(bool with_model = true)const;
+      inline Dihedral_angles_iterator dihedral_angles_end(bool is_embedded = true)const;
 
       //! Iterate over the torsion angles (u, v, w, t) so that (u, v), (u, w) and (u, t) are bonds.
-      inline Improper_angles_iterator improper_angles_begin(bool with_model = true)const;
+      inline Improper_angles_iterator improper_angles_begin(bool is_embedded = true)const;
 
       //! Iterate over the torsion angles (u, v, w, t) so that (u, v), (u, w) and (u, t) are bonds.
-      inline Improper_angles_iterator improper_angles_end(bool with_model = true)const;
+      inline Improper_angles_iterator improper_angles_end(bool is_embedded = true)const;
 
       //! @}
       //! \name Subgraphs
@@ -359,12 +365,27 @@ namespace SBL
     }
 
     template <class ParticleInfo>
+    unsigned T_Molecular_covalent_structure_optimal<ParticleInfo>::get_number_of_embedded_particles(void)const{
+      return this->m_particles_vec.size();
+    }
+
+    template <class ParticleInfo>
     unsigned T_Molecular_covalent_structure_optimal<ParticleInfo>::get_number_of_modeled_particles(void)const{
       return this->m_particles_vec.size();
     }
 
     template <class ParticleInfo>
+    bool T_Molecular_covalent_structure_optimal<ParticleInfo>::is_fully_embedded(void)const{
+      return true;
+    }
+
+    template <class ParticleInfo>
     unsigned T_Molecular_covalent_structure_optimal<ParticleInfo>::get_number_of_bonds(void)const{
+      return this->m_bonds_rep_vec.size();
+    }
+
+    template <class ParticleInfo>
+    unsigned T_Molecular_covalent_structure_optimal<ParticleInfo>::get_number_of_embedded_bonds(void)const{
       return this->m_bonds_rep_vec.size();
     }
 
@@ -466,7 +487,7 @@ namespace SBL
     template <class ParticleInfo>
     std::pair<bool, typename T_Molecular_covalent_structure_optimal<ParticleInfo>::Bond_rep>
     T_Molecular_covalent_structure_optimal<ParticleInfo>::get_bond_rep(Particle_rep p, Particle_rep q)const{
-      std::size_t n = p*get_number_of_modeled_particles() + q;
+      std::size_t n = p*get_number_of_embedded_particles() + q;
       typename std::unordered_map<std::size_t, Bond_rep>::const_iterator
 	find = this->m_particles_to_bond.find(n);
       bool found = (find != this->m_particles_to_bond.end());	
@@ -491,8 +512,8 @@ namespace SBL
       	return std::make_pair(false, Bond_angle_rep());
 
       std::size_t n =
-	b_1.atom_1*get_number_of_modeled_particles()*get_number_of_modeled_particles() +
-	b_2.atom_1*get_number_of_modeled_particles() +
+	b_1.atom_1*get_number_of_embedded_particles()*get_number_of_embedded_particles() +
+	b_2.atom_1*get_number_of_embedded_particles() +
 	b_2.atom_2;
       typename std::unordered_map<std::size_t, Bond_angle_rep>::const_iterator
 	find = this->m_bonds_to_bond_angle.find(n);
@@ -537,72 +558,72 @@ namespace SBL
 
     template <class ParticleInfo>
     typename T_Molecular_covalent_structure_optimal<ParticleInfo>::Particles_iterator
-    T_Molecular_covalent_structure_optimal<ParticleInfo>::particles_begin(bool with_model)const{
+    T_Molecular_covalent_structure_optimal<ParticleInfo>::particles_begin(bool is_embedded)const{
       return boost::iterators::counting_iterator<int>(0);//this->m_particles_vec.begin();
     }
 
     template <class ParticleInfo>
     typename T_Molecular_covalent_structure_optimal<ParticleInfo>::Particles_iterator
-    T_Molecular_covalent_structure_optimal<ParticleInfo>::particles_end(bool with_model)const{
+    T_Molecular_covalent_structure_optimal<ParticleInfo>::particles_end(bool is_embedded)const{
       return boost::iterators::counting_iterator<int>(this->m_particles_vec.size());//this->m_particles_vec.end();
     }
 
     template <class ParticleInfo>
     typename T_Molecular_covalent_structure_optimal<ParticleInfo>::Bonds_iterator
-    T_Molecular_covalent_structure_optimal<ParticleInfo>::bonds_begin(bool with_model)const{
+    T_Molecular_covalent_structure_optimal<ParticleInfo>::bonds_begin(bool is_embedded)const{
       return this->m_bonds_rep_vec.begin();
     }
 
     template <class ParticleInfo>
     typename T_Molecular_covalent_structure_optimal<ParticleInfo>::Bonds_iterator
-    T_Molecular_covalent_structure_optimal<ParticleInfo>::bonds_end(bool with_model)const{
+    T_Molecular_covalent_structure_optimal<ParticleInfo>::bonds_end(bool is_embedded)const{
       return this->m_bonds_rep_vec.end();
     }
 
     template <class ParticleInfo>
     typename T_Molecular_covalent_structure_optimal<ParticleInfo>::Incident_bonds_iterator
-    T_Molecular_covalent_structure_optimal<ParticleInfo>::incident_bonds_begin(Particle_rep p, bool with_model)const{
+    T_Molecular_covalent_structure_optimal<ParticleInfo>::incident_bonds_begin(Particle_rep p, bool is_embedded)const{
       return this->m_incident_bonds_rep_vec[p].begin();
     }
 
     template <class ParticleInfo>
     typename T_Molecular_covalent_structure_optimal<ParticleInfo>::Incident_bonds_iterator
-    T_Molecular_covalent_structure_optimal<ParticleInfo>::incident_bonds_end(Particle_rep p, bool with_model)const{
+    T_Molecular_covalent_structure_optimal<ParticleInfo>::incident_bonds_end(Particle_rep p, bool is_embedded)const{
       return this->m_incident_bonds_rep_vec[p].end();
     }
 
     //! Iterate over the bond angles (u, v, w) so that u and v are the largest indices lower than w such that (u, v) and (v, w) are bonds.
     template <class ParticleInfo>
     typename T_Molecular_covalent_structure_optimal<ParticleInfo>::Bond_angles_iterator
-    T_Molecular_covalent_structure_optimal<ParticleInfo>::bond_angles_begin(bool with_model)const{
+    T_Molecular_covalent_structure_optimal<ParticleInfo>::bond_angles_begin(bool is_embedded)const{
       return this->m_bond_angle_rep_vec.begin();
     }
 
     //! Iterate over the bond angles (u, v, w) so that u and v are the largest indices lower than w such that (u, v) and (v, w) are bonds.
     template <class ParticleInfo>
     typename T_Molecular_covalent_structure_optimal<ParticleInfo>::Bond_angles_iterator
-    T_Molecular_covalent_structure_optimal<ParticleInfo>::bond_angles_end(bool with_model)const{
+    T_Molecular_covalent_structure_optimal<ParticleInfo>::bond_angles_end(bool is_embedded)const{
       return this->m_bond_angle_rep_vec.end();
     }
 
     //! Iterate over the torsion angles (u, v, w, t) so that u, v and w are the largest indices lower than t such that (u, v), (v, w) and (w, t) are bonds.
     template <class ParticleInfo>
     typename T_Molecular_covalent_structure_optimal<ParticleInfo>::Dihedral_angles_iterator
-    T_Molecular_covalent_structure_optimal<ParticleInfo>::dihedral_angles_begin(bool with_model)const{
+    T_Molecular_covalent_structure_optimal<ParticleInfo>::dihedral_angles_begin(bool is_embedded)const{
       return this->m_dihedral_angle_rep_vec.begin();
     }
 
     //! Iterate over the torsion angles (u, v, w, t) so that u, v and w are the largest indices lower than t such that (u, v), (v, w) and (w, t) are bonds.
     template <class ParticleInfo>
     typename T_Molecular_covalent_structure_optimal<ParticleInfo>::Dihedral_angles_iterator
-    T_Molecular_covalent_structure_optimal<ParticleInfo>::dihedral_angles_end(bool with_model)const{
+    T_Molecular_covalent_structure_optimal<ParticleInfo>::dihedral_angles_end(bool is_embedded)const{
       return this->m_dihedral_angle_rep_vec.end();
     }
 
     //! Iterate over the torsion angles (u, v, w, t) so that (u, v), (u, w) and (u, t) are bonds.
     template <class ParticleInfo>
     typename T_Molecular_covalent_structure_optimal<ParticleInfo>::Improper_angles_iterator
-    T_Molecular_covalent_structure_optimal<ParticleInfo>::improper_angles_begin(bool with_model)const
+    T_Molecular_covalent_structure_optimal<ParticleInfo>::improper_angles_begin(bool is_embedded)const
     {
       return this->m_improper_angle_rep_vec.end();
     }
@@ -610,7 +631,7 @@ namespace SBL
     //! Iterate over the torsion angles (u, v, w, t) so that (u, v), (u, w) and (u, t) are bonds.
     template <class ParticleInfo>
     typename T_Molecular_covalent_structure_optimal<ParticleInfo>::Improper_angles_iterator
-    T_Molecular_covalent_structure_optimal<ParticleInfo>::improper_angles_end(bool with_model)const
+    T_Molecular_covalent_structure_optimal<ParticleInfo>::improper_angles_end(bool is_embedded)const
     {
       return this->m_improper_angle_rep_vec.end();
     }

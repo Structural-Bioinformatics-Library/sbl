@@ -34,9 +34,6 @@
 }}
 
 
-
-
-
 \newcommand{\rflatpair}[2]{RF(#1,#2)}
 \newcommand{\rflattuple}[2]{RF(#1)}
 \newcommand{\radflat}[2]{RF(#1,#2)}
@@ -47,7 +44,6 @@
 %\newcommand{\relint}[1]{\text{RelInt}(#1)}
 
 
-
 %% alpha-complex
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \newcommand{\kalp}{K_{\alpha}}
@@ -55,9 +51,13 @@
 \newcommand{\ashape}[1]{W_{#1}}
 
 \newcommand{\gball}[2]{B_{#1,#2}}%growing ball
-%\newcommand{\rest}[2]{R_{#1,#2}}%restriction
+
+%\newcommand{\rest}[2]{R_{#1,#2}}%restriction% conflict with a macro by alix
+%\newcommand{\vorrest}[2]{R_{#1,#2}}%restriction% conflict with a macro by alix
+
+
 \newcommand{\kalpha}[0]{K_{\alpha}}
-\newcommand{\up}[1]{\text{Up}(#1)}
+%\newcommand{\up}[1]{\text{Up}(#1)} % conflict with \usepackage[francais]{babel}
 
 \newcommand{\muinf}{\underline{\mu}}
 \newcommand{\musup}{\overline{\mu}}

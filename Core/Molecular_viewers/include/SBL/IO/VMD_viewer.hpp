@@ -245,17 +245,17 @@ namespace SBL
       template <class ViewableObject>
       friend inline Self& operator<<(Self& viewer, std::pair<const char*, ViewableObject> object)
       {
-	viewer.make_new_molecule(object.first);
-	SBL::IO::Molecular_view<Self, ViewableObject>(viewer, object.second);
-	return viewer;
+        viewer.make_new_molecule(object.first);
+        SBL::IO::Molecular_view<Self, ViewableObject>(viewer, object.second);
+        return viewer;
       }
       
       //! Views into the current molecule the input object.
       template <class ViewableObject>
       friend inline Self& operator<<(Self& viewer, const ViewableObject& object)
       {
-	SBL::IO::Molecular_view<Self, ViewableObject>(viewer, object);
-	return viewer;
+        SBL::IO::Molecular_view<Self, ViewableObject>(viewer, object);
+        return viewer;
       }
       
       //! Views all objects in the input range into the current molecule.

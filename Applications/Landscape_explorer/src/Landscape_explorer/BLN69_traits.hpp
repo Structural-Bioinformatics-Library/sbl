@@ -12,6 +12,7 @@
 
 #include <SBL/Models/Conformation_traits_with_implicit_height.hpp>
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
+#include <SBL/CSB/Particle_info_string.hpp>
 
 #include <SBL/CSB/Molecular_potential_energy_linear_structure.hpp>
 #include <SBL/CSB/Molecular_potential_energy_gradient.hpp>
@@ -27,7 +28,7 @@ public:
   typedef SBL::Models::T_Geometric_particle_traits<>                       Particle_traits_base;
   typedef Particle_traits_base::Geometric_kernel                           K;
   
-  typedef SBL::CSB::T_Molecular_covalent_structure<>                       Covalent_structure_base;
+  typedef SBL::CSB::T_Molecular_covalent_structure<std::string>            Covalent_structure_base;
   
   typedef SBL::Models::T_Unit_system_traits_none_AKMA<K::FT>               UST_base;
   typedef SBL::Models::T_Unit_system_traits_for_potential_energy<UST_base> Unit_system_traits;
@@ -257,7 +258,7 @@ public:
     inline FT operator()(double* const C)const
     {
       Conformation s;
-      Conformation_traits::build(Self::s_S->get_number_of_modeled_particles()*3, C, C+(Self::s_S->get_number_of_modeled_particles()*3), s);
+      Conformation_traits::build(Self::s_S->get_number_of_embedded_particles()*3, C, C+(Self::s_S->get_number_of_embedded_particles()*3), s);
       Conformation_traits::set_covalent_structure(s, *s_S);
       return Energy_evaluator::operator()(s);
     }
@@ -338,7 +339,7 @@ public:
     inline void operator()(K::FT* const C, K::FT* G)const
     {
       std::vector<K::FT> coords;
-      for(unsigned i = 0; i < s_S->get_number_of_modeled_particles()*3; i++)
+      for(unsigned i = 0; i < s_S->get_number_of_embedded_particles()*3; i++)
 	coords.push_back(C[i]);
       Conformation s;
       Conformation_traits::build(coords.size(), coords.begin(), coords.end(), s);

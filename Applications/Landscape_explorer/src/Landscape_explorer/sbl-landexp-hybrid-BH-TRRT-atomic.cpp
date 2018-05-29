@@ -101,7 +101,7 @@ int main(int argc, char *argv[])
   workflow.m_workflow.add_loader<FF_traits::Potential_energy_parameters_loader>("Force Field Parameters");
     
   FF_traits::Covalent_structure_loader* cs_loader = workflow.m_workflow.add_loader<FF_traits::Covalent_structure_loader>("Covalent Structure");
-
+  
   workflow.m_workflow.parse_command_line(argc, argv);
 
   //First load covalent structures, since they are used in other

@@ -11,7 +11,7 @@
 #include <boost/generator_iterator.hpp>
 
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
-
+#include <SBL/CSB/Particle_info_string.hpp>
 #include <SBL/CSB/Molecular_potential_energy_linear_structure.hpp>
 #include <SBL/CSB/Molecular_potential_energy_gradient.hpp>
 
@@ -22,7 +22,7 @@ public:
   typedef SBL::Models::T_Geometric_particle_traits<>            Particle_traits_base;
   typedef Particle_traits_base::Geometric_kernel                K;
   
-  typedef SBL::CSB::T_Molecular_covalent_structure<>            Covalent_structure;
+  typedef SBL::CSB::T_Molecular_covalent_structure<std::string> Covalent_structure;
 
   typedef SBL::Models::T_Unit_system_traits_none_AKMA<K::FT>    UST_base;
   typedef SBL::Models::T_Unit_system_traits_for_potential_energy
@@ -97,7 +97,7 @@ public:
     inline FT operator()(double* const C)const
     {
       Conformation c;
-      SBL::Models::T_Conformation_traits<Conformation>::build(Self::s_S->get_number_of_modeled_particles()*3, C, C+(Self::s_S->get_number_of_modeled_particles()*3), c);
+      SBL::Models::T_Conformation_traits<Conformation>::build(Self::s_S->get_number_of_embedded_particles()*3, C, C+(Self::s_S->get_number_of_embedded_particles()*3), c);
       return Energy_evaluator::operator()(c);
     }
     
@@ -161,7 +161,7 @@ public:
     inline void operator()(typename K::FT* const C, typename K::FT* G)const
     {
       std::vector<typename K::FT> coords;
-      for(unsigned i = 0; i < s_S->get_number_of_modeled_particles()*3; i++)
+      for(unsigned i = 0; i < s_S->get_number_of_embedded_particles()*3; i++)
 	coords.push_back(C[i]);
       Conformation s;
       SBL::Models::T_Conformation_traits<Conformation>::build(coords.size(), coords.begin(), coords.end(), s);

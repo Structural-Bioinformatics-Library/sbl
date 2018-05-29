@@ -125,7 +125,7 @@ namespace SBL
 
       typedef T_Particle_with_annotations_traits<T_Atom_with_flat_info_traits<GeometricKernel, SystemItems>, Annotations> Base;
 
-      typedef SBL::Models::T_Name_annotator_for_atoms<>                                                            Name_annotator;
+      typedef SBL::Models::T_Name_annotator_for_atoms<>                                                                   Name_annotator;
 
       typedef SBL::Models::T_Radius_annotator_for_particles_with_annotated_name <typename Base::FT>                Radius_annotator;
 
