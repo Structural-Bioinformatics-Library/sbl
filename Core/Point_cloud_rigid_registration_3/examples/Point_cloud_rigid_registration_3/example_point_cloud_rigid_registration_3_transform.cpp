@@ -41,7 +41,7 @@ int main(int argc, char *argv[])
   in3.close();
 
   Point_cloud_rigid_registration_3 registration(points1, points2);
-  std::vector<double> points_transformed;
+  std::vector<Point_3> points_transformed;
 
   registration.transform(points3, std::back_inserter(points_transformed));
 
@@ -49,11 +49,8 @@ int main(int argc, char *argv[])
   K::FT d = 0;
   for(unsigned i = 0;i < points1.size(); i++)
     {
-      std::cout << points_transformed[3*i] << " " << points_transformed[3*i+1] << " " << points_transformed[3*i+2] << std::endl;
-      d +=
-	(points1[i].x() - points_transformed[3*i])*(points1[i].x() - points_transformed[3*i]) +
-	(points1[i].y() - points_transformed[3*i+1])*(points1[i].y() - points_transformed[3*i+1]) +
-	(points1[i].z() - points_transformed[3*i+2])*(points1[i].z() - points_transformed[3*i+2]);	
+      std::cout << points_transformed[i] << std::endl;
+      d += (points1[i] - points_transformed[i]).squared_length();
     }
 
   std::cout << "Distance from first set of points and the transformed third set of points : " << d << std::endl;

@@ -195,22 +195,26 @@ namespace SBL
 
       //! Transform a set of 3D points into a container of concatenated coordinates
       template <class PointContainer, class OutputIterator>
-      inline OutputIterator points_to_coordinates(const PointContainer& x, OutputIterator out)const; 
+      inline OutputIterator points_to_coordinates(const PointContainer& x, OutputIterator out)const;
+      
+      //! Hard copy a set of 3D points
+      template <class PointContainer, class OutputIterator>
+      inline OutputIterator points_to_points(const PointContainer& x, OutputIterator out)const; 
 
     public: 
     
       //! Return the reference centroid if any
       inline const Point_3& get_reference_centroid(void)const; 
     
-      //! Make the rigid registration of the input points w.r.t the internal transformation.
+      //! Make the rigid registration of the input points w.r.t the internal transformation, and output the transformed points.
       template <class PointContainer, class OutputIterator>
       inline OutputIterator transform(const PointContainer& points, OutputIterator out)const; 
 
-      //! Make the rigid registration of the input points w.r.t the internal transformation and the given centroid.
+      //! Make the rigid registration of the input points w.r.t the internal transformation and the given centroid, and output the transformed points.
       template <class PointContainer, class OutputIterator>
       inline OutputIterator transform(const PointContainer& points, const Point_3& ref_centroid, OutputIterator out)const; 
     
-      //! Same as before, but input is coordinates
+      //! Same as before, but input and output are coordinates
       template <class InputIterator, class OutputIterator>
       inline OutputIterator transform(unsigned size, InputIterator begin, InputIterator end, OutputIterator out)const;
   
@@ -547,6 +551,17 @@ namespace SBL
 	  *out = (*it_x)[j];
       return out;
     }
+      
+    template <class FT>
+    template <class PointContainer, class OutputIterator>
+    OutputIterator
+    T_Point_cloud_rigid_registration_3<FT>::points_to_points(const PointContainer& x, OutputIterator out)const
+    {
+      typename PointContainer::const_iterator it_x = x.begin(); 
+      for(; it_x != x.end(); it_x++)
+	*out = *it_x;
+      return out;
+    }
     
     template <class FT>
     const typename T_Point_cloud_rigid_registration_3<FT>::Point_3&
@@ -561,13 +576,18 @@ namespace SBL
     T_Point_cloud_rigid_registration_3<FT>::transform(const PointContainer& x, OutputIterator out)const
     {
       if(!this->m_has_transformation)
-        return this->points_to_coordinates(x, out);
+        return this->points_to_points(x, out);
 
       Point_3 centroid_x = this->compute_centroid(x, false);
       Matrix X = this->compute_centered_matrix(x, centroid_x);
 
       //6. rotates X to Y, and translates it back from the centroid of Y
-      return this->make_transformation(X, x.size(), x.front().dimension(), out);
+      std::vector<FT> T;
+      this->make_transformation(X, x.size(), x.front().dimension(), std::back_inserter(T));
+      for(std::size_t i = 0; i < T.size()/3; i++)
+	*out = Point_3(T[3*i], T[3*i+1], T[3*i+2]);
+	
+      return out;
     }
     
     template <class FT>
@@ -576,7 +596,7 @@ namespace SBL
     T_Point_cloud_rigid_registration_3<FT>::transform(const PointContainer& x, const Point_3& ref_centroid, OutputIterator out)const
     {
       if(!this->m_has_transformation)
-        return this->points_to_coordinates(x, out);
+        return this->points_to_points(x, out);
 
       assert(!x.empty());
       assert(x.front().dimension() == 3);
@@ -587,7 +607,11 @@ namespace SBL
       Matrix X = this->compute_centered_matrix(x, ref_centroid);
 
       //6. rotates X to Y, and translates it back from the centroid of Y
-      return this->make_transformation(X, x.size(), x.front().dimension(), out);
+      std::vector<FT> T;
+      this->make_transformation(X, x.size(), x.front().dimension(), std::back_inserter(T));
+      for(std::size_t i = 0; i < T.size()/3; i++)
+	*out = Point_3(T[3*i], T[3*i+1], T[3*i+2]);	
+      return out;
     }
 
     template <class FT>
