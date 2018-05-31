@@ -29,7 +29,7 @@ subgraph cluster_Workflow
 {
 0[fontsize=10, label=< <font color="black"><b>Start</b></font>>, shape=diamond, fillcolor=gray, style=filled];
 1[fontsize=10, label=< <font color="black"><b>End</b></font>>, shape=diamond, fillcolor=gray, style=filled];
-2[fontsize=10, label=< <font color="black"><b>Subdomain comparator</b></font><br/><font color="black">--chain-mapping<br align="left"/>--report-label-distances<br align="left"/>--report-sse-scripts<br align="left"/></font> >, URL="group__SBL::Modules::T__Subdomain__comparator__module-package.html"];
+2[fontsize=10, label=< <font color="black"><b>Combined RMSD</b></font><br/><font color="black">--motif-file<br align="left"/></font> >, URL="group__SBL::Modules::T__RMSD__comb__edge__weighted__module-package.html"];
 0->2 ;
 2->1 ;
 }

@@ -344,7 +344,7 @@ public:
   typedef typename System::Residue                  Residue;
   typedef typename Residue::Atom                    Atom;
 
-  enum SSE_type {NONE_SSE_TYPE, HELIX_TYPE, SHEET_TYPE};
+  enum SSE_type {NONE_SSE_TYPE = 0, HELIX_TYPE = 1, SHEET_TYPE = 2};
 
   enum Helix_class {NONE_HELIX_CLASS = 0, 
 			 RIGHT_ALPHA_CLASS = 1, RIGHT_OMEGA_CLASS = 2, RIGHT_PI_CLASS = 3, RIGHT_GAMMA_CLASS = 4, RIGHT_THREE_TEN_CLASS = 5, 
@@ -625,7 +625,7 @@ public:
     return Atoms_const_iterator(Has_residue_or_atom(this), system->get_model(model).atoms_end(), system->get_model(model).atoms_end());
   }
 
-};
+ };//end class Molecular_secondary_structure_element 
 
 
 /** A class representing a SS bond between two residues.
@@ -725,7 +725,7 @@ public:
       return this->get_second_chain(model).get_or_create_residue(this->second_residue_name(),this->second_residue_id(), insertion_code);          
     }
 
-};
+ };//end class Molecular_SS_bond
 
 /** A class representing a model.
   * \tparam System_ is a system (like ESBTL::Molecular_system for example).
@@ -862,7 +862,7 @@ public:
   //DECLARE_AND_ACCESS(chain_container,Chain_container)
   DECLARE_AND_ACCESS(model_number,int)
 
-};
+    };
 
 /** A class representing a chain.
   * \tparam System is a system (like ESBTL::Molecular_system for example).
@@ -1158,7 +1158,7 @@ public:
 				this->model().system().sheet_end(id),
 				this->model().system().sheet_end(id));
   }
-};
+ };
 
 /** A class representing a residue.
   * \tparam System is a system (like ESBTL::Molecular_system for example).
@@ -1170,17 +1170,21 @@ public:
   typedef std::map<unsigned,Atom>        Atom_container;   
   typedef typename System::Chain         Chain; 
   typedef typename System::Secondary_structure_element Secondary_structure_element;
+  //typedef typename Secondary_structure_element::SSE_type SSE_type;
+  
 private:
   typedef Molecular_residue<System>      Self;
   const Chain& chain_;
   const Secondary_structure_element* sse_;
+
 protected:
   Atom_container atom_container_;
 public:
   const Chain& chain() const {return chain_;}
   char chain_identifier() const {return chain_.chain_identifier();}
   void set_sse(const Secondary_structure_element& sse){sse_=&sse;}
-  typename Secondary_structure_element::SSE_type sse_type() const {
+  int sse_type()const{
+  //SSE_type sse_type() const {
     if(sse_ == NULL)
       return Secondary_structure_element::NONE_SSE_TYPE;
     else
@@ -1243,7 +1247,7 @@ public:
   DECLARE_AND_ACCESS(residue_name,std::string)
   DECLARE_AND_ACCESS(residue_sequence_number,int)
   DECLARE_AND_ACCESS(insertion_code,char)
-};
+    };
 
 
 /** A class representing an atom.
