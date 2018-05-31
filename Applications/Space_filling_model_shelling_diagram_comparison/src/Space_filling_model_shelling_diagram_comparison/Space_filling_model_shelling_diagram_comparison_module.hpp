@@ -546,16 +546,16 @@ namespace SBL
 								 D2[P[clique[i]].element_2].z()));
 	  }
 	SBL::GT::T_Point_cloud_rigid_registration_3<typename Input_kernel::FT> registration;
-	std::vector<typename Input_kernel::FT> registered_particles_2;
+	std::vector<typename Input_kernel::Point_3> registered_particles_2;
 	registration(particles_1, particles_2, std::back_inserter(registered_particles_2));
 	
 	lmsd = 0;
 	
 	for(unsigned i = 0; i < clique.size(); i++)
 	  {
-	    typename Input_kernel::FT xx =  particles_1[i].x() - registered_particles_2[3*i];
-	    typename Input_kernel::FT yy =  particles_1[i].y() - registered_particles_2[3*i + 1];
-	    typename Input_kernel::FT zz =  particles_1[i].z() - registered_particles_2[3*i + 2];
+	    typename Input_kernel::FT xx =  particles_1[i].x() - registered_particles_2[i].x();
+	    typename Input_kernel::FT yy =  particles_1[i].y() - registered_particles_2[i].y();
+	    typename Input_kernel::FT zz =  particles_1[i].z() - registered_particles_2[i].z();
 	    lmsd += xx*xx + yy*yy + zz*zz;
 	  }
 	
@@ -926,15 +926,15 @@ namespace SBL
 								   matches[i].second.z()));
 	    }
 	  SBL::GT::T_Point_cloud_rigid_registration_3<typename Input_kernel::FT> registration;
-	  std::vector<typename Input_kernel::FT> registered_particles_2;
+	  std::vector<typename Input_kernel::Point_3> registered_particles_2;
 	  registration(particles_1, particles_2, std::back_inserter(registered_particles_2));
 	
 	  typename Input_kernel::FT total_lmsd = 0;	
 	  for(unsigned i = 0; i < matches.size(); i++)
 	    {
-	      typename Input_kernel::FT xx =  particles_1[i].x() - registered_particles_2[3*i];
-	      typename Input_kernel::FT yy =  particles_1[i].y() - registered_particles_2[3*i + 1];
-	      typename Input_kernel::FT zz =  particles_1[i].z() - registered_particles_2[3*i + 2];
+	      typename Input_kernel::FT xx =  particles_1[i].x() - registered_particles_2[i].x();
+	      typename Input_kernel::FT yy =  particles_1[i].y() - registered_particles_2[i].y();
+	      typename Input_kernel::FT zz =  particles_1[i].z() - registered_particles_2[i].z();
 	      total_lmsd += xx*xx + yy*yy + zz*zz;
 	    }
 	  

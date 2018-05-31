@@ -119,6 +119,8 @@ namespace SBL
       typedef Eigen::Matrix<FT, Eigen::Dynamic, Eigen::Dynamic>     Matrix;
 
       typedef CGAL::Cartesian<FT>                                   K;
+
+    public:
       
       typedef typename K::Point_3                                   Point_3;
 
@@ -669,7 +671,11 @@ namespace SBL
 
       this->compute_transformation(X, Y, dimension);
 
-      return this->make_transformation(Y, y.size(), dimension, out);
+      std::vector<FT> T;
+      this->make_transformation(Y, y.size(), dimension, std::back_inserter(T));
+      for(std::size_t i = 0; i < T.size()/3; i++)
+	*out = Point_3(T[3*i], T[3*i+1], T[3*i+2]);
+      return out;
     }
   
     template <class FT>
@@ -679,28 +685,46 @@ namespace SBL
 						       unsigned size_2, InputIterator2 begin_2, InputIterator2 end_2,
 						       OutputIterator out)
     {
-      std::vector<Point_3> X;
-      std::vector<Point_3> Y;
+      std::vector<Point_3> x;
+      std::vector<Point_3> y;
       InputIterator1 it_1 = begin_1;
       InputIterator2 it_2 = begin_2;
       for(std::size_t i = 0; i < size_1/3; i++)
 	{
-	  FT x = *it_1;
+	  FT ax = *it_1;
 	  it_1++;
-	  FT y = *it_1;
+	  FT ay = *it_1;
 	  it_1++;
-	  FT z = *it_1;
+	  FT az = *it_1;
 	  it_1++;
-	  X.push_back(Point_3(x, y, z));
-	  x = *it_2;
+	  x.push_back(Point_3(ax, ay, az));
+	  ax = *it_2;
 	  it_2++;
-	  y = *it_2;
+	  ay = *it_2;
 	  it_2++;
-	  z = *it_2;
+	  az = *it_2;
 	  it_2++;
-	  Y.push_back(Point_3(x, y, z));
+	  y.push_back(Point_3(ax, ay, az));
 	}
-      return (*this)(X, Y, out);
+
+      this->m_has_transformation = true;
+      
+      assert(!x.empty());
+      assert(!y.empty());
+      assert(x.front().dimension() == y.front().dimension());
+      assert(x.front().dimension() == 3);
+      assert(x.size() == y.size());
+      
+      this->m_centroid = this->compute_centroid(x);
+      Matrix X = this->compute_centered_matrix(x, this->m_centroid);
+
+      unsigned dimension = y.front().dimension();
+      Point_3 centroid_y = this->compute_centroid(y);
+      Matrix Y = this->compute_centered_matrix(y, centroid_y);
+
+      this->compute_transformation(X, Y, dimension);
+
+      return this->make_transformation(Y, y.size(), dimension, out);
     }
   
     template <class FT>

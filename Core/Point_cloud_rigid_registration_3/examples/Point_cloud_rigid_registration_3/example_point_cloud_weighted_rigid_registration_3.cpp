@@ -55,7 +55,7 @@ int main(int argc, char *argv[])
 
   //prepare the registration
   Point_cloud_rigid_registration_3 registration;
-  std::vector<K::FT> points_registered;
+  std::vector<K::Point_3> points_registered;
   registration.set_weights(weights);
 
   //make the weighted registration
@@ -95,14 +95,14 @@ int main(int argc, char *argv[])
   double total_weights = 0;
   for(unsigned i = 0;i < points_1.size(); i++)
     {
-      d += weights[i] * (points_1[i] - Point_3(points_registered[3*i], points_registered[3*i + 1], points_registered[3*i + 2])).squared_length();
+      d += weights[i] * (points_1[i] - points_registered[i]).squared_length();
       total_weights += weights[i];
     }
   d /= total_weights;
 
   std::cout << "Coords 2 after transform: " << std::endl;
   for(unsigned i = 0; i < points_1.size(); i++)
-    std::cout << "\t" << points_registered[3*i] << " " << points_registered[3*i+1] << " "  << points_registered[3*i+2] << std::endl;
+    std::cout << "\t" << points_registered[i].x() << " " << points_registered[i].y() << " "  << points_registered[i].z() << std::endl;
   std::cout << std::endl << std::endl;
   
   std::cout << "Rotated and Translated Registration: " << CGAL::sqrt(d) << std::endl;
