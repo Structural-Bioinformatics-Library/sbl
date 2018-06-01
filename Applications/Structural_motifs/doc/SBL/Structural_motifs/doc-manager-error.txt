@@ -1,0 +1,698 @@
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Molecular_distances_flexible/OldUserManual.dox:2: warning: multiple use of section label 'Local_structural_comparison-ref-manual-anchor' while adding anchor, (first occurrence: /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Local_structural_comparison/UserManual.dox, line 2)
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Molecular_distances_flexible/OldUserManual.dox:17: warning: multiple use of section label 'sec-Local_structural_comparison-goals' while adding section, (first occurrence: /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Local_structural_comparison/UserManual.dox, line 17)
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Molecular_distances_flexible/OldUserManual.dox:47: warning: multiple use of section label 'sec-Local_structural_comparison-prereqs' while adding section, (first occurrence: /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Local_structural_comparison/UserManual.dox, line 47)
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Molecular_distances_flexible/OldUserManual.dox:104: warning: multiple use of section label 'sec-Local_structural_comparison-using' while adding section, (first occurrence: /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Local_structural_comparison/UserManual.dox, line 104)
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Molecular_distances_flexible/OldUserManual.dox:116: warning: multiple use of section label 'sec-Local_structural_comparison-using-two-chains' while adding section, (first occurrence: /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Local_structural_comparison/UserManual.dox, line 116)
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Molecular_distances_flexible/OldUserManual.dox:132: warning: multiple use of section label 'eq-weighted-lrmsd' while adding anchor, (first occurrence: /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Local_structural_comparison/UserManual.dox, line 132)
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Molecular_distances_flexible/OldUserManual.dox:140: warning: multiple use of section label 'sec-Local_structural_comparison-using-n-chains' while adding section, (first occurrence: /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Local_structural_comparison/UserManual.dox, line 140)
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Molecular_distances_flexible/OldUserManual.dox:155: warning: multiple use of section label 'sec-Local_structural_comparison-using-two-proteins' while adding section, (first occurrence: /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Local_structural_comparison/UserManual.dox, line 155)
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Molecular_distances_flexible/OldUserManual.dox:165: warning: multiple use of section label 'sec-Local_structural_comparison-using-n-proteins' while adding section, (first occurrence: /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Local_structural_comparison/UserManual.dox, line 165)
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Molecular_distances_flexible/OldUserManual.dox:190: warning: multiple use of section label 'eq-weighted-lrmsd-proteins' while adding anchor, (first occurrence: /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Local_structural_comparison/UserManual.dox, line 190)
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Molecular_distances_flexible/OldUserManual.dox:200: warning: multiple use of section label 'sec-Local_structural_comparison-impl' while adding section, (first occurrence: /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Local_structural_comparison/UserManual.dox, line 200)
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Molecular_distances_flexible/UserManual.dox:2: warning: multiple use of section label 'Local_structural_comparison-ref-manual-anchor' while adding anchor, (first occurrence: /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Local_structural_comparison/UserManual.dox, line 2)
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Molecular_distances_flexible/UserManual.dox:17: warning: multiple use of section label 'sec-Local_structural_comparison-goals' while adding section, (first occurrence: /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Local_structural_comparison/UserManual.dox, line 17)
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Molecular_distances_flexible/UserManual.dox:47: warning: multiple use of section label 'sec-Local_structural_comparison-prereqs' while adding section, (first occurrence: /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Local_structural_comparison/UserManual.dox, line 47)
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Molecular_distances_flexible/UserManual.dox:104: warning: multiple use of section label 'sec-Local_structural_comparison-using' while adding section, (first occurrence: /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Local_structural_comparison/UserManual.dox, line 104)
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Molecular_distances_flexible/UserManual.dox:116: warning: multiple use of section label 'sec-Local_structural_comparison-using-two-chains' while adding section, (first occurrence: /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Local_structural_comparison/UserManual.dox, line 116)
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Molecular_distances_flexible/UserManual.dox:132: warning: multiple use of section label 'eq-weighted-lrmsd' while adding anchor, (first occurrence: /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Local_structural_comparison/UserManual.dox, line 132)
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Molecular_distances_flexible/UserManual.dox:135: warning: multiple use of section label 'sec-Local_structural_comparison-using-n-chains' while adding section, (first occurrence: /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Local_structural_comparison/UserManual.dox, line 140)
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Molecular_distances_flexible/UserManual.dox:150: warning: multiple use of section label 'sec-Local_structural_comparison-using-two-proteins' while adding section, (first occurrence: /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Local_structural_comparison/UserManual.dox, line 155)
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Molecular_distances_flexible/UserManual.dox:160: warning: multiple use of section label 'sec-Local_structural_comparison-using-n-proteins' while adding section, (first occurrence: /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Local_structural_comparison/UserManual.dox, line 165)
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Molecular_distances_flexible/UserManual.dox:185: warning: multiple use of section label 'eq-weighted-lrmsd-proteins' while adding anchor, (first occurrence: /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Local_structural_comparison/UserManual.dox, line 190)
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Molecular_distances_flexible/UserManual.dox:195: warning: multiple use of section label 'sec-Local_structural_comparison-impl' while adding section, (first occurrence: /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Local_structural_comparison/UserManual.dox, line 200)
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Molecular_distances/sbl-lrmsd-subdomain-comparator.cpp:336: warning: More #endif's than #if's found.
+
+
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Structural_motifs/Filtration_graph_CD.hpp:166: warning: Conditional section with label INTERNAL_PUBLIC_METHODS does not have a corresponding \endcond command within this file.
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Structural_motifs/Score_ordering_computer.hpp:216: warning: Conditional section with label INTERNAL_PUBLIC_METHODS does not have a corresponding \endcond command within this file.
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Structural_motifs/UserManual.dox:113: warning: multiple use of section label 'eq-lrmsdRM' while adding anchor, (first occurrence: /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Rigid_blocks/UserManual.dox, line 115)
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Structural_motifs/UserManual.dox:136: warning: multiple use of section label 'sec-motifs-assessment' while adding section, (first occurrence: /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Rigid_blocks/UserManual.dox, line 138)
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Structural_motifs/UserManual.dox:230: warning: multiple use of section label 'eq-lrmsdratio' while adding anchor, (first occurrence: /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Rigid_blocks/UserManual.dox, line 232)
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Structural_motifs/UserManual.dox:239: warning: multiple use of section label 'fig-rigid-blocks-steps' while adding anchor, (first occurrence: /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Rigid_blocks/UserManual.dox, line 241)
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Structural_motifs/UserManual.dox:269: warning: multiple use of section label 'fig-rb-workflow' while adding anchor, (first occurrence: /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Rigid_blocks/UserManual.dox, line 271)
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Structural_motifs/UserManual.dox:280: warning: multiple use of section label 'Input' while adding section, (first occurrence: /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Rigid_blocks/UserManual.dox, line 282)
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Structural_motifs/UserManual.dox:302: warning: multiple use of section label 'table-rigid-blocks-input-files' while adding anchor, (first occurrence: /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Rigid_blocks/UserManual.dox, line 304)
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Structural_motifs/UserManual.dox:318: warning: multiple use of section label 'Output' while adding section, (first occurrence: /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Rigid_blocks/UserManual.dox, line 320)
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Structural_motifs/UserManual.dox:322: warning: multiple use of section label 'fig-rigid-blocks-results' while adding anchor, (first occurrence: /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Rigid_blocks/UserManual.dox, line 324)
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Structural_motifs/UserManual.dox:325: warning: multiple use of section label 'table-rigid-blocks-output-files' while adding anchor, (first occurrence: /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Rigid_blocks/UserManual.dox, line 327)
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Structural_motifs/UserManual.dox:341: warning: multiple use of section label 'Using' while adding section, (first occurrence: /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Rigid_blocks/UserManual.dox, line 343)
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Structural_motifs/UserManual.dox:359: warning: multiple use of section label 'fig-rigid-blocks-pymol' while adding anchor, (first occurrence: /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Rigid_blocks/UserManual.dox, line 361)
+
+/home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Calpha_rank_computer.hpp:215: warning: Conditional section with label INTERNAL_PUBLIC_METHODS does not have a corresponding \endcond command within this file.
+
+/home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Filtration_graph_CD.hpp:166: warning: Conditional section with label INTERNAL_PUBLIC_METHODS does not have a corresponding \endcond command within this file.
+
+/home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Score_ordering_computer.hpp:216: warning: Conditional section with label INTERNAL_PUBLIC_METHODS does not have a corresponding \endcond command within this file.
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Kpax/UserManual.dox:2: warning: group F: ignoring title ". Cazals and T. Dreyfus and R. Tetley-package F. Cazals and T. Dreyfus and R. Tetley" that does not match old title ". Cazals and T. Dreyfus and R. Tetley-ref-manual F. Cazals and T. Dreyfus and R. Tetley"
+
+
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Alignment_engines/Structure_for_kpax.hpp:31: warning: the name `Structure_for_kpax.hpp' supplied as the second argument in the \file statement matches the following input files:
+
+   /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Alignment_engines/Structure_for_kpax.hpp
+
+   /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Kpax/Structure_for_kpax.hpp
+
+   /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Rigid_blocks/Structure_for_kpax.hpp
+
+   /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Structural_motifs/Structure_for_kpax.hpp
+
+Please use a more specific name by including a (larger) part of the path!
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Kpax/Structure_for_kpax.hpp:31: warning: the name `Structure_for_kpax.hpp' supplied as the second argument in the \file statement matches the following input files:
+
+   /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Alignment_engines/Structure_for_kpax.hpp
+
+   /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Kpax/Structure_for_kpax.hpp
+
+   /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Rigid_blocks/Structure_for_kpax.hpp
+
+   /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Structural_motifs/Structure_for_kpax.hpp
+
+Please use a more specific name by including a (larger) part of the path!
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Local_structural_comparison/Local_structural_comparison_traits.hpp:29: warning: the name `Local_structural_comparison_traits.hpp' supplied as the second argument in the \file statement matches the following input files:
+
+   /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Local_structural_comparison/Local_structural_comparison_traits.hpp
+
+   /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Molecular_distances_flexible/Local_structural_comparison_traits.hpp
+
+Please use a more specific name by including a (larger) part of the path!
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Local_structural_comparison/Structure.hpp:31: warning: the name `Structure_for_kpax.hpp' supplied as the second argument in the \file statement matches the following input files:
+
+   /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Alignment_engines/Structure_for_kpax.hpp
+
+   /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Kpax/Structure_for_kpax.hpp
+
+   /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Rigid_blocks/Structure_for_kpax.hpp
+
+   /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Structural_motifs/Structure_for_kpax.hpp
+
+Please use a more specific name by including a (larger) part of the path!
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Local_structural_comparison/Subdomain_comparator_module.hpp:30: warning: the name `Subdomain_comparator_module.hpp' supplied as the second argument in the \file statement matches the following input files:
+
+   /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Local_structural_comparison/Subdomain_comparator_module.hpp
+
+   /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Molecular_distances_flexible/Subdomain_comparator_module.hpp
+
+Please use a more specific name by including a (larger) part of the path!
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Molecular_distances_flexible/Local_structural_comparison_identity_traits.hpp:29: warning: the name `Local_structural_comparison_traits.hpp' supplied as the second argument in the \file statement matches the following input files:
+
+   /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Local_structural_comparison/Local_structural_comparison_traits.hpp
+
+   /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Molecular_distances_flexible/Local_structural_comparison_traits.hpp
+
+Please use a more specific name by including a (larger) part of the path!
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Molecular_distances_flexible/Local_structural_comparison_traits.hpp:29: warning: the name `Local_structural_comparison_traits.hpp' supplied as the second argument in the \file statement matches the following input files:
+
+   /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Local_structural_comparison/Local_structural_comparison_traits.hpp
+
+   /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Molecular_distances_flexible/Local_structural_comparison_traits.hpp
+
+Please use a more specific name by including a (larger) part of the path!
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Molecular_distances_flexible/Structure.hpp:31: warning: the name `Structure_for_kpax.hpp' supplied as the second argument in the \file statement matches the following input files:
+
+   /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Alignment_engines/Structure_for_kpax.hpp
+
+   /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Kpax/Structure_for_kpax.hpp
+
+   /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Rigid_blocks/Structure_for_kpax.hpp
+
+   /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Structural_motifs/Structure_for_kpax.hpp
+
+Please use a more specific name by including a (larger) part of the path!
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Molecular_distances_flexible/Subdomain_comparator_module.hpp:30: warning: the name `Subdomain_comparator_module.hpp' supplied as the second argument in the \file statement matches the following input files:
+
+   /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Local_structural_comparison/Subdomain_comparator_module.hpp
+
+   /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Molecular_distances_flexible/Subdomain_comparator_module.hpp
+
+Please use a more specific name by including a (larger) part of the path!
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Rigid_blocks/Structural_motifs_apurva_traits.hpp:31: warning: the name `Structural_motifs_apurva_traits.hpp' supplied as the second argument in the \file statement matches the following input files:
+
+   /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Rigid_blocks/Structural_motifs_apurva_traits.hpp
+
+   /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Structural_motifs/Structural_motifs_apurva_traits.hpp
+
+Please use a more specific name by including a (larger) part of the path!
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Rigid_blocks/Structural_motifs_conformations_traits.hpp:31: warning: the name `Structural_motifs_conformations_traits.hpp' supplied as the second argument in the \file statement matches the following input files:
+
+   /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Rigid_blocks/Structural_motifs_conformations_traits.hpp
+
+   /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Structural_motifs/Structural_motifs_conformations_traits.hpp
+
+Please use a more specific name by including a (larger) part of the path!
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Rigid_blocks/Structural_motifs_conformations_workflow.hpp:31: warning: the name `Structural_motifs_conformations_workflow.hpp' supplied as the second argument in the \file statement matches the following input files:
+
+   /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Rigid_blocks/Structural_motifs_conformations_workflow.hpp
+
+   /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Structural_motifs/Structural_motifs_conformations_workflow.hpp
+
+Please use a more specific name by including a (larger) part of the path!
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Rigid_blocks/Structural_motifs_kpax_traits.hpp:31: warning: the name `Structural_motifs_kpax_traits.hpp' supplied as the second argument in the \file statement matches the following input files:
+
+   /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Rigid_blocks/Structural_motifs_kpax_traits.hpp
+
+   /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Structural_motifs/Structural_motifs_kpax_traits.hpp
+
+Please use a more specific name by including a (larger) part of the path!
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Rigid_blocks/Structural_motifs_workflow.hpp:31: warning: the name `Structural_motifs_workflow.hpp' supplied as the second argument in the \file statement matches the following input files:
+
+   /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Rigid_blocks/Structural_motifs_workflow.hpp
+
+   /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Structural_motifs/Structural_motifs_workflow.hpp
+
+Please use a more specific name by including a (larger) part of the path!
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Rigid_blocks/Structure_for_kpax.hpp:31: warning: the name `Structure_for_kpax.hpp' supplied as the second argument in the \file statement matches the following input files:
+
+   /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Alignment_engines/Structure_for_kpax.hpp
+
+   /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Kpax/Structure_for_kpax.hpp
+
+   /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Rigid_blocks/Structure_for_kpax.hpp
+
+   /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Structural_motifs/Structure_for_kpax.hpp
+
+Please use a more specific name by including a (larger) part of the path!
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Structural_motifs/Filtration_graph_CD.hpp:34: warning: the name `Filtration_graph_CD.hpp' supplied as the second argument in the \file statement matches the following input files:
+
+   /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Structural_motifs/Filtration_graph_CD.hpp
+
+   /home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Filtration_graph_CD.hpp
+
+Please use a more specific name by including a (larger) part of the path!
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Structural_motifs/Filtration_graph_module.hpp:30: warning: the name `Filtration_graph_module.hpp' supplied as the second argument in the \file statement matches the following input files:
+
+   /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Structural_motifs/Filtration_graph_module.hpp
+
+   /home/rtetley/projects/proj-soft/sbl-dir/include/SBL/Modules/Filtration_graph_module.hpp
+
+Please use a more specific name by including a (larger) part of the path!
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Structural_motifs/Filtration_graph_SFD.hpp:30: warning: the name `Filtration_graph_SFD.hpp' supplied as the second argument in the \file statement matches the following input files:
+
+   /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Structural_motifs/Filtration_graph_SFD.hpp
+
+   /home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Filtration_graph_SFD.hpp
+
+Please use a more specific name by including a (larger) part of the path!
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Structural_motifs/Pairwise_structural_alignment_module.hpp:30: warning: the name `Pairwise_structural_alignment_module.hpp' supplied as the second argument in the \file statement matches the following input files:
+
+   /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Structural_motifs/Pairwise_structural_alignment_module.hpp
+
+   /home/rtetley/projects/proj-soft/sbl-dir/include/SBL/Modules/Pairwise_structural_alignment_module.hpp
+
+Please use a more specific name by including a (larger) part of the path!
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Structural_motifs/Score_ordering_computer.hpp:30: warning: the name `Score_ordering_computer.hpp' supplied as the second argument in the \file statement matches the following input files:
+
+   /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Structural_motifs/Score_ordering_computer.hpp
+
+   /home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Score_ordering_computer.hpp
+
+Please use a more specific name by including a (larger) part of the path!
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Structural_motifs/Structural_motifs_apurva_traits.hpp:31: warning: the name `Structural_motifs_apurva_traits.hpp' supplied as the second argument in the \file statement matches the following input files:
+
+   /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Rigid_blocks/Structural_motifs_apurva_traits.hpp
+
+   /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Structural_motifs/Structural_motifs_apurva_traits.hpp
+
+Please use a more specific name by including a (larger) part of the path!
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Structural_motifs/Structural_motifs_conformations_traits.hpp:31: warning: the name `Structural_motifs_conformations_traits.hpp' supplied as the second argument in the \file statement matches the following input files:
+
+   /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Rigid_blocks/Structural_motifs_conformations_traits.hpp
+
+   /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Structural_motifs/Structural_motifs_conformations_traits.hpp
+
+Please use a more specific name by including a (larger) part of the path!
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Structural_motifs/Structural_motifs_conformations_workflow.hpp:31: warning: the name `Structural_motifs_conformations_workflow.hpp' supplied as the second argument in the \file statement matches the following input files:
+
+   /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Rigid_blocks/Structural_motifs_conformations_workflow.hpp
+
+   /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Structural_motifs/Structural_motifs_conformations_workflow.hpp
+
+Please use a more specific name by including a (larger) part of the path!
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Structural_motifs/Structural_motifs_kpax_traits.hpp:31: warning: the name `Structural_motifs_kpax_traits.hpp' supplied as the second argument in the \file statement matches the following input files:
+
+   /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Rigid_blocks/Structural_motifs_kpax_traits.hpp
+
+   /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Structural_motifs/Structural_motifs_kpax_traits.hpp
+
+Please use a more specific name by including a (larger) part of the path!
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Structural_motifs/Structural_motifs_workflow.hpp:31: warning: the name `Structural_motifs_workflow.hpp' supplied as the second argument in the \file statement matches the following input files:
+
+   /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Rigid_blocks/Structural_motifs_workflow.hpp
+
+   /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Structural_motifs/Structural_motifs_workflow.hpp
+
+Please use a more specific name by including a (larger) part of the path!
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Structural_motifs/Structure_for_kpax.hpp:31: warning: the name `Structure_for_kpax.hpp' supplied as the second argument in the \file statement matches the following input files:
+
+   /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Alignment_engines/Structure_for_kpax.hpp
+
+   /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Kpax/Structure_for_kpax.hpp
+
+   /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Rigid_blocks/Structure_for_kpax.hpp
+
+   /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Structural_motifs/Structure_for_kpax.hpp
+
+Please use a more specific name by including a (larger) part of the path!
+
+/home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Filtration_graph_CD.hpp:34: warning: the name `Filtration_graph_CD.hpp' supplied as the second argument in the \file statement matches the following input files:
+
+   /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Structural_motifs/Filtration_graph_CD.hpp
+
+   /home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Filtration_graph_CD.hpp
+
+Please use a more specific name by including a (larger) part of the path!
+
+/home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Filtration_graph_SFD.hpp:30: warning: the name `Filtration_graph_SFD.hpp' supplied as the second argument in the \file statement matches the following input files:
+
+   /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Structural_motifs/Filtration_graph_SFD.hpp
+
+   /home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Filtration_graph_SFD.hpp
+
+Please use a more specific name by including a (larger) part of the path!
+
+/home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Polypeptide_chain_representation.hpp:64: warning: the name `Polypeptide_chain_representation_loader.hpp' supplied as the second argument in the \file statement is not an input file
+
+/home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Score_ordering_computer.hpp:30: warning: the name `Score_ordering_computer.hpp' supplied as the second argument in the \file statement matches the following input files:
+
+   /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Structural_motifs/Score_ordering_computer.hpp
+
+   /home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Score_ordering_computer.hpp
+
+Please use a more specific name by including a (larger) part of the path!
+
+/home/rtetley/projects/proj-soft/sbl-dir/include/SBL/Modules/Filtration_graph_module.hpp:30: warning: the name `Filtration_graph_module.hpp' supplied as the second argument in the \file statement matches the following input files:
+
+   /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Structural_motifs/Filtration_graph_module.hpp
+
+   /home/rtetley/projects/proj-soft/sbl-dir/include/SBL/Modules/Filtration_graph_module.hpp
+
+Please use a more specific name by including a (larger) part of the path!
+
+/home/rtetley/projects/proj-soft/sbl-dir/include/SBL/Modules/Pairwise_structural_alignment_module.hpp:30: warning: the name `Pairwise_structural_alignment_module.hpp' supplied as the second argument in the \file statement matches the following input files:
+
+   /home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Structural_motifs/Pairwise_structural_alignment_module.hpp
+
+   /home/rtetley/projects/proj-soft/sbl-dir/include/SBL/Modules/Pairwise_structural_alignment_module.hpp
+
+Please use a more specific name by including a (larger) part of the path!
+
+/home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Alignment_engine_structures_iterative_identity.hpp:157: warning: no matching class member found for 
+
+  template < StructureType, FT, MolecularDistance >
+
+  T_Alignment_engine_structures_iterative_identity(const StructureType &struct_1, const StructureType &struct_2, const Aligner_algorithm &aligner)
+
+
+
+/home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Kpax_seeder.hpp:256: warning: documented symbol `int T_Kpax_seeder< StructureType >:: s_n' was not declared or defined.
+
+/home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Kpax_seeder.hpp:261: warning: documented symbol `T_Kpax_seeder< StructureType >::Canonized_segment T_Kpax_seeder< StructureType >:: s_strand' was not declared or defined.
+
+/home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Kpax_seeder.hpp:271: warning: documented symbol `T_Kpax_seeder< StructureType >::Canonized_segment T_Kpax_seeder< StructureType >:: s_helix' was not declared or defined.
+
+/home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Kpax_seeder.hpp:282: warning: documented symbol `double T_Kpax_seeder< StructureType >:: s_w_l' was not declared or defined.
+
+/home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Kpax_seeder.hpp:288: warning: documented symbol `double T_Kpax_seeder< StructureType >:: s_w_s' was not declared or defined.
+
+/home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Kpax_seeder.hpp:294: warning: documented symbol `double T_Kpax_seeder< StructureType >:: s_w_b' was not declared or defined.
+
+/home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Kpax_seeder.hpp:300: warning: documented symbol `double T_Kpax_seeder< StructureType >:: s_rho' was not declared or defined.
+
+/home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Kpax_seeder.hpp:305: warning: documented symbol `double T_Kpax_seeder< StructureType >:: s_k_thr' was not declared or defined.
+
+/home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Kpax_seeder.hpp:311: warning: documented symbol `std::string T_Kpax_seeder< StructureType >:: s_k_filename' was not declared or defined.
+
+/home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Kpax_seeder.hpp:317: warning: documented symbol `std::string T_Kpax_seeder< StructureType >:: s_align_filename' was not declared or defined.
+
+/home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Kpax_seeder.hpp:323: warning: documented symbol `double T_Kpax_seeder< StructureType >:: s_k_bias' was not declared or defined.
+
+/home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Polypeptide_chain_representation.hpp:288: warning: no uniquely matching class member found for 
+
+  Atom * operator[](Molecular_covalent_structure::Particle_rep &p)
+
+Possible candidates:
+
+  Atom * T_Polypeptide_chain_representation< ParticleTraits, MolecularCovalentStructure, ConformationType >::operator[](const Particle_rep &p)' at line 295 of file /home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Polypeptide_chain_representation.hpp
+
+  const Atom * T_Polypeptide_chain_representation< ParticleTraits, MolecularCovalentStructure, ConformationType >::operator[](const Particle_rep &p) const' at line 304 of file /home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Polypeptide_chain_representation.hpp
+
+
+
+/home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Polypeptide_chain_representation.hpp:297: warning: no uniquely matching class member found for 
+
+  const Atom * operator[](Molecular_covalent_structure::Particle_rep &p) const
+
+Possible candidates:
+
+  Atom * T_Polypeptide_chain_representation< ParticleTraits, MolecularCovalentStructure, ConformationType >::operator[](const Particle_rep &p)' at line 295 of file /home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Polypeptide_chain_representation.hpp
+
+  const Atom * T_Polypeptide_chain_representation< ParticleTraits, MolecularCovalentStructure, ConformationType >::operator[](const Particle_rep &p) const' at line 304 of file /home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Polypeptide_chain_representation.hpp
+
+
+
+/home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Polypeptide_chain_representation.hpp:313: warning: no matching class member found for 
+
+  Atom & get_atom(const string &atom_name, Residue &res)
+
+Possible candidates:
+
+  Atom & T_Polypeptide_chain_representation< ParticleTraits, MolecularCovalentStructure, ConformationType >::get_atom(const std::string &atom_name, Residue &res)
+
+  const Atom & T_Polypeptide_chain_representation< ParticleTraits, MolecularCovalentStructure, ConformationType >::get_atom(const std::string &atom_name, const Residue &res) const
+
+
+
+/home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Polypeptide_chain_representation.hpp:320: warning: no matching class member found for 
+
+  const Atom & get_atom(const string &atom_name, const Residue &res) const
+
+Possible candidates:
+
+  Atom & T_Polypeptide_chain_representation< ParticleTraits, MolecularCovalentStructure, ConformationType >::get_atom(const std::string &atom_name, Residue &res)
+
+  const Atom & T_Polypeptide_chain_representation< ParticleTraits, MolecularCovalentStructure, ConformationType >::get_atom(const std::string &atom_name, const Residue &res) const
+
+
+
+/home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Polypeptide_chain_representation.hpp:352: warning: no uniquely matching class member found for 
+
+  FT get_z(SBL::Models::T_Atom_with_flat_info< FT > &a) const
+
+Possible candidates:
+
+  FT T_Polypeptide_chain_representation< ParticleTraits, MolecularCovalentStructure, ConformationType >::get_z(const Atom &a) const' at line 357 of file /home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Polypeptide_chain_representation.hpp
+
+  FT & T_Polypeptide_chain_representation< ParticleTraits, MolecularCovalentStructure, ConformationType >::get_z(const Atom &a)' at line 378 of file /home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Polypeptide_chain_representation.hpp
+
+
+
+/home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Polypeptide_chain_representation.hpp:373: warning: no uniquely matching class member found for 
+
+  FT & get_z(SBL::Models::T_Atom_with_flat_info< FT > &a)
+
+Possible candidates:
+
+  FT T_Polypeptide_chain_representation< ParticleTraits, MolecularCovalentStructure, ConformationType >::get_z(const Atom &a) const' at line 357 of file /home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Polypeptide_chain_representation.hpp
+
+  FT & T_Polypeptide_chain_representation< ParticleTraits, MolecularCovalentStructure, ConformationType >::get_z(const Atom &a)' at line 378 of file /home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Polypeptide_chain_representation.hpp
+
+
+
+/home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Polypeptide_chain_representation.hpp:380: warning: no uniquely matching class member found for 
+
+  Point_3 get_coordinates(SBL::Models::T_Atom_with_flat_info< FT > &a) const
+
+Possible candidates:
+
+  Point_3 T_Polypeptide_chain_representation< ParticleTraits, MolecularCovalentStructure, ConformationType >::get_coordinates(const Atom &a) const' at line 385 of file /home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Polypeptide_chain_representation.hpp
+
+
+
+/home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Polypeptide_chain_representation.hpp:499: warning: no uniquely matching class member found for 
+
+  Particles_iterator particles_begin()
+
+Possible candidates:
+
+  Particles_iterator T_Polypeptide_chain_representation< ParticleTraits, MolecularCovalentStructure, ConformationType >::particles_begin() const' at line 503 of file /home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Polypeptide_chain_representation.hpp
+
+
+
+/home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Polypeptide_chain_representation.hpp:505: warning: no uniquely matching class member found for 
+
+  Particles_iterator particles_end()
+
+Possible candidates:
+
+  Particles_iterator T_Polypeptide_chain_representation< ParticleTraits, MolecularCovalentStructure, ConformationType >::particles_end() const' at line 509 of file /home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Polypeptide_chain_representation.hpp
+
+
+
+/home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Polypeptide_chain_representation.hpp:617: warning: no uniquely matching class member found for 
+
+  Residue_atoms_const_iterator atoms_begin(&res) const
+
+Possible candidates:
+
+  Atoms_iterator T_Polypeptide_chain_representation< ParticleTraits, MolecularCovalentStructure, ConformationType >::atoms_begin()' at line 590 of file /home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Polypeptide_chain_representation.hpp
+
+  Atoms_const_iterator T_Polypeptide_chain_representation< ParticleTraits, MolecularCovalentStructure, ConformationType >::atoms_begin() const' at line 600 of file /home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Polypeptide_chain_representation.hpp
+
+  Residue_atoms_iterator T_Polypeptide_chain_representation< ParticleTraits, MolecularCovalentStructure, ConformationType >::atoms_begin(Residue &res)' at line 610 of file /home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Polypeptide_chain_representation.hpp
+
+  Residue_atoms_const_iterator T_Polypeptide_chain_representation< ParticleTraits, MolecularCovalentStructure, ConformationType >::atoms_begin(const Residue &res) const' at line 620 of file /home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Polypeptide_chain_representation.hpp
+
+
+
+/home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Seeder_kpax.hpp:256: warning: documented symbol `int T_Seeder_kpax< StructureType >:: s_n' was not declared or defined.
+
+/home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Seeder_kpax.hpp:261: warning: documented symbol `T_Seeder_kpax< StructureType >::Canonized_segment T_Seeder_kpax< StructureType >:: s_strand' was not declared or defined.
+
+/home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Seeder_kpax.hpp:271: warning: documented symbol `T_Seeder_kpax< StructureType >::Canonized_segment T_Seeder_kpax< StructureType >:: s_helix' was not declared or defined.
+
+/home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Seeder_kpax.hpp:282: warning: documented symbol `double T_Seeder_kpax< StructureType >:: s_w_l' was not declared or defined.
+
+/home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Seeder_kpax.hpp:288: warning: documented symbol `double T_Seeder_kpax< StructureType >:: s_w_s' was not declared or defined.
+
+/home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Seeder_kpax.hpp:294: warning: documented symbol `double T_Seeder_kpax< StructureType >:: s_w_b' was not declared or defined.
+
+/home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Seeder_kpax.hpp:300: warning: documented symbol `double T_Seeder_kpax< StructureType >:: s_rho' was not declared or defined.
+
+/home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Seeder_kpax.hpp:305: warning: documented symbol `double T_Seeder_kpax< StructureType >:: s_k_thr' was not declared or defined.
+
+/home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Seeder_kpax.hpp:311: warning: documented symbol `std::string T_Seeder_kpax< StructureType >:: s_k_filename' was not declared or defined.
+
+/home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Seeder_kpax.hpp:317: warning: documented symbol `std::string T_Seeder_kpax< StructureType >:: s_align_filename' was not declared or defined.
+
+/home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Seeder_kpax.hpp:322: warning: documented symbol `double T_Seeder_kpax< StructureType >:: s_k_bias' was not declared or defined.
+
+/home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Seeder_kpax.hpp:327: warning: documented symbol `T_Seeder_kpax< StructureType >::Parameter_map T_Seeder_kpax< StructureType >:: s_sigmas' was not declared or defined.
+
+/home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Seeder_kpax.hpp:341: warning: documented symbol `T_Seeder_kpax< StructureType >::Parameter_map T_Seeder_kpax< StructureType >:: s_taus' was not declared or defined.
+
+/home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Seeder_kpax.hpp:355: warning: documented symbol `T_Seeder_kpax< StructureType >::Parameter_map T_Seeder_kpax< StructureType >:: s_betas' was not declared or defined.
+
+/home/rtetley/projects/proj-soft/sbl-dir/include/SBL/Modules/Module_condition.hpp:412: warning: documented symbol `T_Module_condition' was not declared or defined.
+
+/home/rtetley/projects/proj-soft/sbl-dir/include/SBL/Modules/Module_condition.hpp:420: warning: documented symbol `T_Module_condition' was not declared or defined.
+
+/home/rtetley/projects/proj-soft/sbl-dir/include/SBL/Modules/Module_condition.hpp:428: warning: documented symbol `~T_Module_condition' was not declared or defined.
+
+/home/rtetley/projects/proj-soft/sbl-dir/include/SBL/Modules/Motif_distance_computer_module.hpp:280: warning: documented symbol `T_Motif_distance_computer_module< ModuleTraits >::Sequence_length_type T_Motif_distance_computer_module< ModuleTraits >:: s_length_type' was not declared or defined.
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Molecular_distances_flexible/UserManual.dox:80: warning: Found unknown command `\sbl_refPpackage'
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Molecular_distances_flexible/UserManual.dox:277: warning: Found unknown command `\sbl_refPpackage'
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Molecular_distances/UserManual.dox:44: warning: unable to resolve reference to `Molecular_distances_flexible-package' for \ref command
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Protein_representation/UserManual.dox:158: warning: found </li> tag without matching <li>
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Protein_representation/UserManual.dox:341: warning: Found unknown command `\sbl_program_option_int'
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Protein_representation/UserManual.dox:349: warning: Found unknown command `\sbl_program_option'
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Rigid_blocks_sequence_analyzer/UserManual.dox:205: warning: unable to resolve reference to `sec-Rigid_blocks_sequence_analyzer-using-input' for \ref command
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Rigid_blocks_sequence_analyzer/UserManual.dox:318: warning: unable to resolve reference to `sec-Rigid_blocks_sequence_analyzer-using-input' for \ref command
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/Sequence_annotators/UserManual.dox:70: warning: Found unknown command `\phobius'
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Rigid_blocks/Rigid_blocks_conformations_traits.hpp:115: warning: Found unknown command `\addPackageComponent'
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Rigid_blocks/Rigid_blocks_conformations_traits.hpp:123: warning: Found unknown command `\refPackage'
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Rigid_blocks/Rigid_blocks_conformations_traits.hpp:126: warning: Found unknown command `\TParam'
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Rigid_blocks/Rigid_blocks_conformations_traits.hpp:128: warning: Found unknown command `\TParam'
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Rigid_blocks/Rigid_blocks_conformations_traits.hpp:130: warning: Found unknown command `\TParam'
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Rigid_blocks/Rigid_blocks_conformations_traits.hpp:132: warning: Found unknown command `\TParam'
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Rigid_blocks/Rigid_blocks_conformations_traits.hpp:134: warning: Found unknown command `\refPackage'
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Rigid_blocks/Rigid_blocks_conformations_traits.hpp:136: warning: Found unknown command `\refPackage'
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Rigid_blocks/Rigid_blocks_conformations_workflow.hpp:138: warning: @copybrief or @copydoc target 'T_Space_filling_model_surface_volume_traits::Annotations_loader' not found
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Rigid_blocks/Rigid_blocks_conformations_workflow.hpp:141: warning: @copybrief or @copydoc target 'T_Space_filling_model_surface_volume_traits::File_loader' not found
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Rigid_blocks/Rigid_blocks_conformations_workflow.hpp:97: warning: Found unknown command `\addPackageComponent'
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Rigid_blocks/Rigid_blocks_conformations_workflow.hpp:98: warning: Found unknown command `\refPackage'
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Rigid_blocks/Rigid_blocks_conformations_workflow.hpp:120: warning: Found unknown command `\refPackage'
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Rigid_blocks/Rigid_blocks_conformations_workflow.hpp:138: warning: @copybrief or @copydoc target 'T_Space_filling_model_surface_volume_traits::Annotations_loader' not found
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Rigid_blocks/Rigid_blocks_conformations_workflow.hpp:138: warning: @copydetails or @copydoc target 'T_Space_filling_model_surface_volume_traits::Annotations_loader' not found
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Rigid_blocks/Rigid_blocks_conformations_workflow.hpp:141: warning: @copybrief or @copydoc target 'T_Space_filling_model_surface_volume_traits::File_loader' not found
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Rigid_blocks/Rigid_blocks_conformations_workflow.hpp:141: warning: @copydetails or @copydoc target 'T_Space_filling_model_surface_volume_traits::File_loader' not found
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Rigid_blocks/Structural_motifs_conformations_traits.hpp:139: warning: Found unknown command `\addPackageComponent'
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Rigid_blocks/Structural_motifs_conformations_traits.hpp:147: warning: Found unknown command `\refPackage'
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Rigid_blocks/Structural_motifs_conformations_traits.hpp:150: warning: Found unknown command `\TParam'
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Rigid_blocks/Structural_motifs_conformations_traits.hpp:152: warning: Found unknown command `\TParam'
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Rigid_blocks/Structural_motifs_conformations_traits.hpp:154: warning: Found unknown command `\TParam'
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Rigid_blocks/Structural_motifs_conformations_traits.hpp:156: warning: Found unknown command `\TParam'
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Rigid_blocks/Structural_motifs_conformations_traits.hpp:158: warning: Found unknown command `\refPackage'
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Rigid_blocks/Structural_motifs_conformations_traits.hpp:160: warning: Found unknown command `\refPackage'
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Rigid_blocks/Structural_motifs_conformations_workflow.hpp:149: warning: @copybrief or @copydoc target 'T_Space_filling_model_surface_volume_traits::Annotations_loader' not found
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Rigid_blocks/Structural_motifs_conformations_workflow.hpp:152: warning: @copybrief or @copydoc target 'T_Space_filling_model_surface_volume_traits::File_loader' not found
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Structural_motifs/Structural_motifs_conformations_workflow.hpp:149: warning: @copybrief or @copydoc target 'T_Space_filling_model_surface_volume_traits::Annotations_loader' not found
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Structural_motifs/Structural_motifs_conformations_workflow.hpp:152: warning: @copybrief or @copydoc target 'T_Space_filling_model_surface_volume_traits::File_loader' not found
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Rigid_blocks/Structural_motifs_conformations_workflow.hpp:108: warning: Found unknown command `\addPackageComponent'
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Rigid_blocks/Structural_motifs_conformations_workflow.hpp:109: warning: Found unknown command `\refPackage'
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Rigid_blocks/Structural_motifs_conformations_workflow.hpp:131: warning: Found unknown command `\refPackage'
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Rigid_blocks/Structural_motifs_conformations_workflow.hpp:149: warning: @copybrief or @copydoc target 'T_Space_filling_model_surface_volume_traits::Annotations_loader' not found
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Rigid_blocks/Structural_motifs_conformations_workflow.hpp:149: warning: @copydetails or @copydoc target 'T_Space_filling_model_surface_volume_traits::Annotations_loader' not found
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Structural_motifs/Structural_motifs_conformations_workflow.hpp:149: warning: @copybrief or @copydoc target 'T_Space_filling_model_surface_volume_traits::Annotations_loader' not found
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Structural_motifs/Structural_motifs_conformations_workflow.hpp:149: warning: @copydetails or @copydoc target 'T_Space_filling_model_surface_volume_traits::Annotations_loader' not found
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Structural_motifs/Structural_motifs_conformations_workflow.hpp:152: warning: @copybrief or @copydoc target 'T_Space_filling_model_surface_volume_traits::File_loader' not found
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Structural_motifs/Structural_motifs_conformations_workflow.hpp:152: warning: @copydetails or @copydoc target 'T_Space_filling_model_surface_volume_traits::File_loader' not found
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Rigid_blocks/Structural_motifs_conformations_workflow.hpp:152: warning: @copybrief or @copydoc target 'T_Space_filling_model_surface_volume_traits::File_loader' not found
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Rigid_blocks/Structural_motifs_conformations_workflow.hpp:152: warning: @copydetails or @copydoc target 'T_Space_filling_model_surface_volume_traits::File_loader' not found
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Rigid_blocks/Structural_motifs_workflow.hpp:142: warning: @copybrief or @copydoc target 'T_Structural_motifs_traits::File_loader' not found
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Structural_motifs/Structural_motifs_workflow.hpp:142: warning: @copybrief or @copydoc target 'T_Structural_motifs_traits::File_loader' not found
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Rigid_blocks/Structural_motifs_workflow.hpp:142: warning: @copybrief or @copydoc target 'T_Structural_motifs_traits::File_loader' not found
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Rigid_blocks/Structural_motifs_workflow.hpp:142: warning: @copydetails or @copydoc target 'T_Structural_motifs_traits::File_loader' not found
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Structural_motifs/Structural_motifs_workflow.hpp:142: warning: @copybrief or @copydoc target 'T_Structural_motifs_traits::File_loader' not found
+
+/home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Structural_motifs/Structural_motifs_workflow.hpp:142: warning: @copydetails or @copydoc target 'T_Structural_motifs_traits::File_loader' not found
+
+/home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Alignment_engine_structures_iterative_apurva.hpp:65: warning: Found unknown command `\sbl_add_package_main_class'
+
+/home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Alignment_engine_structures_iterative_identity.hpp:65: warning: Found unknown command `\sbl_add_package_main_class'
+
+/home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Alignment_engine_structures_kpax.hpp:65: warning: Found unknown command `\sbl_add_package_main_class'
+
+/home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Apurva_seeder.hpp:57: warning: Found unknown command `\sbl_add_package_main_class'
+
+/home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Kpax_seeder.hpp:54: warning: Found unknown command `\sbl_add_package_main_class'
+
+/home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Particle_info_for_proteins.hpp:66: warning: Found unknown command `\sbl_add_package_main_class'
+
+/home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Polypeptide_chain_representation.hpp:89: warning: Found unknown command `\sbl_add_package_main_class'
+
+/home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Polypeptide_chain_representation.hpp:550: warning: argument 'a' of command @param is not found in the argument list of T_Polypeptide_chain_representation< ParticleTraits, MolecularCovalentStructure, ConformationType >::incident_atoms_end(const Atom &p)
+
+/home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Polypeptide_chain_representation.hpp:553: warning: The following parameters of SBL::CSB::T_Polypeptide_chain_representation::incident_atoms_end(const Atom &p) are not documented:
+
+  parameter 'p'
+
+/home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Polypeptide_chain_representation.hpp:562: warning: argument 'a' of command @param is not found in the argument list of T_Polypeptide_chain_representation< ParticleTraits, MolecularCovalentStructure, ConformationType >::incident_atoms_end(const Atom &p) const
+
+/home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Polypeptide_chain_representation.hpp:565: warning: The following parameters of SBL::CSB::T_Polypeptide_chain_representation::incident_atoms_end(const Atom &p) const are not documented:
+
+  parameter 'p'
+
+/home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Polypeptide_chain_representation.hpp:474: warning: argument 'p' of command @param is not found in the argument list of T_Polypeptide_chain_representation< ParticleTraits, MolecularCovalentStructure, ConformationType >::set_conformation(Conformation_type &C)
+
+/home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Polypeptide_chain_representation.hpp:476: warning: The following parameters of SBL::CSB::T_Polypeptide_chain_representation::set_conformation(Conformation_type &C) are not documented:
+
+  parameter 'C'
+
+/home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Seeder_basic.hpp:54: warning: Found unknown command `\sbl_add_package_main_class'
+
+/home/rtetley/projects/proj-soft/sbl-dir/include/SBL/CSB/Seeder_kpax.hpp:54: warning: Found unknown command `\sbl_add_package_main_class'
+
+/home/rtetley/projects/proj-soft/sbl-dir/include/SBL/Models/Cannonized_chain_loader.hpp:72: warning: Found unknown command `\sbl_add_loader'
+
+/home/rtetley/projects/proj-soft/sbl-dir/include/SBL/Modules/Identity_alignment_module.hpp:95: warning: Found unknown command `\addModule'
+
+/home/rtetley/projects/proj-soft/sbl-dir/include/SBL/Modules/Identity_alignment_module.hpp:104: warning: Found unknown command `\refPackage'
+
+</home/rtetley/projects/proj-soft/sbl-dir/share/doc/SBL/src/Rigid_blocks/>:1: warning: Found unknown command `\refPackage'
+

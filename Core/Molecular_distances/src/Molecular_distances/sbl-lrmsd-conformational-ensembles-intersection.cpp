@@ -12,7 +12,7 @@ int main(int argc, char *argv[])
   FT threshold;
   parse_command_line(argc, argv, loader, threshold);
   loader.load();
-  assert(loader.get_number_of_loaded_geometric_model_ensembles() == 2);
+  assert(loader.get_number_of_loaded_data() == 2);
 
   std::set<std::pair<unsigned, unsigned> >  matches;
   collect_common_conformations(loader.get_data(0).begin(), loader.get_data(0).end(),

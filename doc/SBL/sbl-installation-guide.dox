@@ -157,7 +157,7 @@ library :
 \li \FLANN : used in \sbl_ref_package{Spatial_search},
 from the class SBL::GT::T_ANN_FLANN_wrapper
 
-\li \Ipopt : used in \sbl_ref_package{Real_value_function_minimizer},
+\li \Ipopt (a.k.a. coin-or-Ipopt): used in \sbl_ref_package{Real_value_function_minimizer},
 from the class SBL::CSB::T_Real_value_function_minimizer_Ipopt
 
 \li \LBFGSpp : used in \sbl_ref_package{Real_value_function_minimizer},
@@ -196,7 +196,7 @@ variable needs to point to the root directory of the library.
 
 \subsubsection install-dependencies-prerequisites-specific-ipopt Ipopt
 
-\Ipopt (Interior Point OPTimizer) is a library for non-linear
+\Ipopt (Interior Point OPTimizer; a.k.a. coin-or-Ipopt) is a library for non-linear
 optimization. It is used in the package
 \sbl_ref_package{Real_value_function_minimizer} for finding local
 minima of real value functions. If the library is installed in a

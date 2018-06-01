@@ -377,6 +377,11 @@ namespace SBL
 
       bool                                                              m_report_at_end;
 
+      //XRT: ADDED THESE FIELDS TO ADD OPTIONS FROM WORKFLOW
+      std::vector<boost::program_options::options_description*>          m_pre_module_optional_descriptions;
+
+      std::vector<boost::program_options::options_description*>          m_post_module_optional_descriptions;
+
       bool                                                              m_report_options;
 
       bool                                                              m_is_module_uid_prefix;
@@ -417,6 +422,9 @@ namespace SBL
     public:
 
       inline bool check_options(std::string& message)const;
+
+      //XRT: ADDED FUNCTION
+      inline void add_options(boost::program_options::options_description* options, bool pre_module);
 
       inline std::string get_output_prefix(void)const;
 
@@ -580,6 +588,14 @@ namespace SBL
       //! Make a module that is the conjunction of the two input modules.
       template <class Module1, class Module2>
       inline Vertex make_conjunction(Vertex u, Vertex v);
+
+      //! Make a condition module with exactly one possible outflow, and a predicate for checking if it is followed.
+      template <class ModuleOut, class Predicate, class UpdateIfTrue>
+      inline void make_start_condition(const Predicate& P, Vertex v, const UpdateIfTrue& update_true, const std::string& predicate_name, const std::string& update_name = "");
+
+      //! Make a condition module with exactly two possible outflows, and a predicate for checking which one to follow.      
+      template <class ModuleOutTrue, class ModuleOutFalse, class Predicate, class UpdateIfTrue, class UpdateIfFalse>
+      inline void make_start_condition(const Predicate& P, Vertex v, const UpdateIfTrue& update_true, Vertex w, const UpdateIfFalse& update_false, const std::string& predicate_name, const std::string& update_name = "");
 
       //! Make a condition module with exactly one possible outflow, and a predicate for checking if it is followed.
       template <class ModuleIn, class ModuleOut, class Predicate, class UpdateIfTrue>
@@ -966,7 +982,7 @@ namespace SBL
 
       for(typename Workflow_graph_traits::vertex_iterator 
 	    it = boost::vertices(this->m_graph).first; it != boost::vertices(this->m_graph).second; it++)
-	this->m_graph[*it].clear();
+        this->m_graph[*it].clear();
 
       for(typename Workflow_graph_traits::edge_iterator 
 	    it = boost::edges(this->m_graph).first; it != boost::edges(this->m_graph).second; it++)
@@ -1220,6 +1236,17 @@ namespace SBL
       return true;
     }
 
+    //XRT: THIS FUNCTION WAS ADDED TO ADD OPTIONS DIRECTLY FROM THE WORKFLOW
+    template <class Dummy>
+    void 
+    T_Module_based_workflow<Dummy>::add_options(boost::program_options::options_description* options, bool pre_module)
+    {
+      if(pre_module)
+        Self::m_pre_module_optional_descriptions.push_back(options);
+      else
+        Self::m_post_module_optional_descriptions.push_back(options);
+    }
+
     template <class Dummy>
     std::string 
     T_Module_based_workflow<Dummy>::get_output_prefix(void)const
@@ -1438,6 +1465,12 @@ namespace SBL
 	    Self::get_options()->add(options);
 	}
 
+      //XRT: ADD THE PRE MODULE OPTIONS
+      for(typename std::vector<boost::program_options::options_description*>::iterator
+          it = Self::m_pre_module_optional_descriptions.begin();
+          it != Self::m_pre_module_optional_descriptions.end(); it++)
+        Self::get_options()->add(**it);
+      
       for(typename Workflow_graph_traits::vertex_iterator
 	    it = boost::vertices(this->m_graph).first; it != boost::vertices(this->m_graph).second; it++)
 	if(this->m_graph[*it].module != NULL)
@@ -1447,6 +1480,12 @@ namespace SBL
 	      Self::get_options()->add(options);
 	  }
 
+      //XRT: ADD THE POST MODULE OPTIONS
+      for(typename std::vector<boost::program_options::options_description*>::iterator
+            it = Self::m_post_module_optional_descriptions.begin();
+          it != Self::m_post_module_optional_descriptions.end(); it++)
+        Self::get_options()->add(**it);
+      
     }
 
     template <class Dummy>
@@ -1827,6 +1866,32 @@ namespace SBL
       if(this->is_module_vertex(v))
 	this->make_module_flow(v, w, &set_conjunction_module<Module1, Module2, false>);
       return w;
+    }
+    
+    template <class Dummy> 
+    template <class ModuleOut, class Predicate, class UpdateIfTrue>
+    void
+    T_Module_based_workflow<Dummy>::make_start_condition(const Predicate& P, Vertex v, const UpdateIfTrue& update_true, const std::string& predicate_name, const std::string& update_name)
+    {
+      Vertex if_vertex = this->template register_module<SBL::Modules::T_Module_condition<void, Predicate> >("IF : " + predicate_name);
+      ((SBL::Modules::T_Module_condition<void, Predicate>&)this->get_module(if_vertex)).set_predicate(P);
+      this->make_module_flow(if_vertex, v,
+			     SBL::Modules::T_Join_functor<SBL::Modules::T_Module_condition<void, Predicate>, ModuleOut>(update_true), "true");
+      this->set_start_vertex(if_vertex);
+    }
+    
+    template <class Dummy> 
+    template <class ModuleOutTrue, class ModuleOutFalse, class Predicate, class UpdateIfTrue, class UpdateIfFalse>
+    void
+    T_Module_based_workflow<Dummy>::make_start_condition(const Predicate& P, Vertex v, const UpdateIfTrue& update_true, Vertex w, const UpdateIfFalse& update_false, const std::string& predicate_name, const std::string& update_name)
+    {
+      Vertex if_vertex = this->template register_module<SBL::Modules::T_Module_condition<void, Predicate> >("IF : " + predicate_name);
+      ((SBL::Modules::T_Module_condition<void, Predicate>&)this->get_module(if_vertex)).set_predicate(P);
+      this->make_module_flow(if_vertex, v,
+			     SBL::Modules::T_Join_functor<SBL::Modules::T_Module_condition<void, Predicate>, ModuleOutTrue>(update_true), "true");
+      this->make_module_flow(if_vertex, w,
+			     SBL::Modules::T_Join_functor<SBL::Modules::T_Module_condition<void, Predicate>, ModuleOutFalse>(update_false), "false");
+      this->set_start_vertex(if_vertex);
     }
     
     template <class Dummy> 

@@ -1,5 +1,6 @@
 #include <iostream>
 #include <fstream>
+#include <random>
 
 #include <SBL/GT/Point_cloud_rigid_registration_3.hpp>
 #include <CGAL/Cartesian.h>
@@ -24,15 +25,19 @@ int main(int argc, char *argv[])
   in.close();
 
   Point_cloud_rigid_registration_3 registration;
-  std::vector<K::FT> points_registered;
+  std::vector<K::Point_3> points_registered;
   std::vector<Point_3> points_transformed;
+
+  std::mt19937 gen(1); //Standard mersenne_twister_engine seeded with rd()
+  std::uniform_real_distribution<> dis(0.0, 1.0);
 
   //Rotates and translates the input points
   for(unsigned i = 0; i < points.size(); i++)
     {
       K::FT x = std::cos(CGAL_PI/4)*points[i].x() - std::sin(CGAL_PI/4)*points[i].y();
       K::FT y = std::sin(CGAL_PI/4)*points[i].x() + std::cos(CGAL_PI/4)*points[i].y();
-      points_transformed.push_back(Point_3(x + 1, y, points[i].z()));
+      K::FT noize = dis(gen); 
+      points_transformed.push_back(Point_3(x+20, y+noize, points[i].z()));
     }
 
   //Makes the registration
@@ -41,7 +46,7 @@ int main(int argc, char *argv[])
   //Comptes the distance between pairs of 3D points
   K::FT d = 0;
   for(unsigned i = 0;i < points.size(); i++)
-    d += (points[i] - Point_3(points_registered[3*i], points_registered[3*i + 1], points_registered[3*i + 2])).squared_length()/(K::FT)points.size();
+    d += (points[i] - points_registered[i]).squared_length()/(K::FT)points.size();
   
   std::cout << "Rotated and Translated Registration: " << d << std::endl;
 

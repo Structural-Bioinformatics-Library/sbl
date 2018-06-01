@@ -1,4 +1,272 @@
 
+%% chemistry - affinity and co
+
+\newcommand{\intPLwithUandSolentPMF}[1]{\int e^{-\beta ( U(r_{#1})+W(r_{#1}) )} dr_{#1}}
+
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Paper IG - Ag
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% Thesis
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand{\thesisTitleEn}{Modeling the antibody response: from the
+  structure of immunoglobulin - antigen complexes to the clonal
+  complexity of heavy chain repertoires.}
+%% \newcommand{\thesisTitleFr}{Mod\'elisation de la r\'eponse des
+%%   anticorps: de la structure des complexes immunoglobuline -
+%%   antig\`ene \`a la structure des r\'epertoires de chaines lourdes
+%%   d'immunoglobulines.}
+\newcommand{\thesisTitleFr}{Mod\'elisation de la r\'eponse des
+  anticorps: de la structure des complexes immunoglobuline -
+  antig\`ene \`a la complexit\'e clonale des r\'epertoires de chaines
+  lourdes d'immunoglobulines.}
+
+
+%% Immunology
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\newcommand{\tcset}[2]{\text{TCS}$_{\text{#1}}^{\text#2}$}
+\newcommand{\tccount}[2]{\text{TCC}$_{\text{#1}}^{#2}$}
+\newcommand{\vhfom}{VH4.1-C$\mu$\xspace}
+\newcommand{\vhfim}{VH5.1-C$\mu$\xspace}
+\newcommand{\vheim}{VH8.1-C$\mu$\xspace}
+\newcommand{\vhfot}{VH4.1-C$\tau$\xspace}
+\newcommand{\vhfit}{VH5.4-C$\tau$\xspace}
+\newcommand{\vhnit}{VH9.2-C$\tau$\xspace}
+
+
+\newcommand{\VH}{V$_H$\xspace}
+\newcommand{\JH}{J$_H$\xspace}
+\newcommand{\CH}{C$_H$\xspace}
+\newcommand{\VL}{V$_L$\xspace}
+\newcommand{\JL}{J$_L$\xspace}
+\newcommand{\CL}{C$_L$\xspace}
+\newcommand{\Vk}{V$\kappa$\xspace}
+\newcommand{\Jk}{J$\kappa$\xspace}
+\newcommand{\Ck}{C$\kappa$\xspace}
+\newcommand{\Vl}{V$\lambda$\xspace}
+\newcommand{\Jl}{J$\lambda$\xspace}
+\newcommand{\Cl}{C$\lambda$\xspace}
+\newcommand{\Vt}{V$\tau$\xspace}
+\newcommand{\Dt}{V$\tau$\xspace}
+\newcommand{\Jt}{J$\tau$\xspace}
+\newcommand{\Ct}{C$\tau$\xspace}
+\newcommand{\Vm}{V$\mu$\xspace}
+\newcommand{\Dm}{V$\mu$\xspace}
+\newcommand{\Jm}{J$\mu$\xspace}
+\newcommand{\Cm}{C$\mu$\xspace}
+\newcommand{\Cd}{C$\delta$\xspace}
+
+% cdr naming following MP's habits
+\newcommand{\ighv}{VH\xspace}
+\newcommand{\iglv}{VL\xspace}
+%% \newcommand{\ighv}{IGHV\xspace}
+%% \newcommand{\iglv}{IGLV\xspace}
+
+\newcommand{\ighc}{CH}
+\newcommand{\iglc}{CL\xspace}
+%% \newcommand{\ighc}{IGHC}
+%% \newcommand{\iglc}{IGLC\xspace}
+
+
+\newcommand{\cdrHO}{\ighv~CDR1\xspace}
+\newcommand{\cdrHt}{\ighv~CDR2\xspace}
+\newcommand{\cdrHT}{\ighv~CDR3\xspace}
+\newcommand{\frHO}{\ighv~FR1\xspace}
+\newcommand{\frHt}{\ighv~FR2\xspace}
+\newcommand{\frHT}{\ighv~FR3\xspace}
+\newcommand{\frHF}{\ighv~FR4\xspace}
+
+\newcommand{\cdrLO}{\iglv~CDR1\xspace}
+\newcommand{\cdrLt}{\iglv~CDR2\xspace}
+\newcommand{\cdrLT}{\iglv~CDR3\xspace}
+\newcommand{\frLO}{\iglv~FR1\xspace}
+\newcommand{\frLt}{\iglv~FR2\xspace}
+\newcommand{\frLT}{\iglv~FR3\xspace}
+\newcommand{\frLF}{\iglv~FR4\xspace}
+
+%% \newcommand{\cdrHO}{VH~CDR1\xspace}
+%% \newcommand{\cdrHt}{VH~CDR2\xspace}
+%% \newcommand{\cdrHT}{VH~CDR3\xspace}
+%% \newcommand{\frHO}{VH~FR1\xspace}
+%% \newcommand{\frHt}{VH~FR2\xspace}
+%% \newcommand{\frHT}{VH~FR3\xspace}
+%% \newcommand{\frHF}{VH~FR4\xspace}
+
+%% \newcommand{\cdrLO}{VL~CDR1\xspace}
+%% \newcommand{\cdrLt}{VL~CDR2\xspace}
+%% \newcommand{\cdrLT}{VL~CDR3\xspace}
+%% \newcommand{\frLO}{VL~FR1\xspace}
+%% \newcommand{\frLt}{VL~FR2\xspace}
+%% \newcommand{\frLT}{VL~FR3\xspace}
+%% \newcommand{\frLF}{VL~FR4\xspace}
+
+
+
+%% preparing the dataset
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+
+%% \newcommand{\pbCDR}{Pb. CDR jump\xspace}
+%% \newcommand{\pbVregion}{Pb. V-region jump\xspace}
+%% \newcommand{\pbDesc}{Pb. missing descriptors\xspace}
+%% \newcommand{\pbLigand}{Pb. ligand\xspace}
+%% \newcommand{\pbStoi}{Pb. stoichiometry\xspace}
+%% \newcommand{\pbLcID}{Pb. missing ligand ID\xspace}
+%% \newcommand{\pblabel}{Pb. unknown IMGT label\xspace}
+%% \newcommand{\pbReceptor}{Pb. Receptor identity\xspace}
+%% \newcommand{\pbLigType}{Pb. Multiple ligand types\xspace}
+%% \newcommand{\pbNoLigandLab}{Pb. No ligand label\xspace}
+
+
+%% IGAg
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand{\MND}{\text{MND}}
+
+%\newcommand{\ig}[1]{Ig}
+\NewDocumentCommand\ig{g}{\IfNoValueTF{#1}{Ig}{Ig{#1}}\xspace}
+
+
+\newcommand{\igag}{\ig{}~-~Ag\xspace}
+
+\newcommand{\avgbsaig}{\ensuremath{\overline{\text{bsa}}_\text{\ig{}}}\xspace}
+\newcommand{\avgbsaag}{\ensuremath{\overline{\text{bsa}}_\text{Ag}}\xspace}
+
+\newcommand{\interfig}{\ensuremath{\mathcal{I}_{\text{\ig{}}}}\xspace}
+\newcommand{\interfag}{\ensuremath{\mathcal{I}_{\text{Ag}}}\xspace}
+
+\newcommand{\nbintatoms}{\ensuremath{|\interf|}\xspace}
+\newcommand{\nbintatomsig}{\ensuremath{|\interfig|}\xspace}
+\newcommand{\nbintatomsag}{\ensuremath{|\interfag|}\xspace}
+
+
+\newcommand{\bsaig}{\ensuremath{\text{BSA}_{\text{\ig{}}}}\xspace}
+\newcommand{\bsaag}{\ensuremath{\text{BSA}_{\text{Ag}}}\xspace}
+
+\newcommand{\numSC}{N\text{sc}_i}
+\newcommand{\numAtInterfSC}{N\text{sc}^{\text{int}}_i}
+\newcommand{\numAtInterfBB}{N\text{bb}^{\text{int}}_i}
+\newcommand{\normAtInterfSC}{\widetilde{N}\text{sc}^{\text{int}}_i}
+
+
+%% ???
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\newcommand{\resc}[1]{R^c_{#1}}          % residue count {i} {H}
+\newcommand{\respHL}[1]{R^{\%}_{#1}}     % res. percent, wrt the% contrib of HL
+\newcommand{\respHLO}[1]{R^{\%\%}_{#1}} % res. percent, wrt to all  interf res
+
+\newcommand{\gapc}[1]{G^c_{#1}}  % the largest gap observed on the i-th CDR
+\newcommand{\gapp}[1]{G^{\%}_{#1}} % rel size of the gap wrt nb a.a. of  the CDR
+
+
+\newcommand{\lra}{\leftrightarrow} % for e.g. matching between residues
+\newcommand{\smatch}{\sum_{\substack{x_i \lra y_i, \\ x_j \lra y_j}}} % sum over all pairs of matchings
+
+%% To describe problems
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\makeatletter
+% namedef: (key, value)
+\newcommand\makecode[2]{\label{#1}\global\@namedef{#1-code}{#2}}
+
+% \@nameuse: like a hash table
+\newcommand\refcode[1]{\underline{\@nameuse{#1-code}}}
+\makeatother
+
+
+%% args: 1:tag for \ref{} or \reftag 2:keywords 3: description 4:  text for solution/question
+\newcounter{igpbcounter}
+\newenvironment{igproblem}[4]{
+\refstepcounter{igpbcounter}
+%%\label{#1}
+\makecode{#1}{#2}
+\par\medskip\noindent%
+
+%% printing the counter
+%%\noindent \underline{\tored Problem:}~\theigpbcounter. {#2}\toblack\\
+
+%% counter not printed
+\noindent \underline{\tored Problem:}~{\underline{#2}}\toblack\\
+
+\noindent \underline{Description:} {#3}
+
+\noindent \underline{Solution/Question:} {#4}
+}
+
+%% Interaction orders
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand{\tauk}[1]{\tau^{(#1)}}
+\newcommand{\tauki}[2]{\tau^{(#1)}_{#2}}
+
+\newcommand{\archki}[2]{a^{(#1)}_{#2}} % used to be \gapki
+\newcommand{\intervals}[1]{\text{Intervals}(#1)}
+
+\newcommand{\nbModelsLk}[2]{N_{#1,#2}}
+\newcommand{\nbParamsLkp}[3]{N_{#1,#2,#3}}
+\newcommand{\nbDataSLk}[3]{D_{#1,#2,#3}}
+
+
+%% Markov models
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% KT proba of a sequence
+\newcommand{\probakt}[1]{P_{KT}(#1)}
+
+% comb and family of combs
+\newcommand{\maskkm}{M_{k,m}}
+\newcommand{\maskskm}{\calM_{k,m}}
+\newcommand{\scorekm}[1]{\text{L}_{k,m}(#1)}
+
+\newcommand{\maskslesskm}{\calM_{\leq K,m}}
+
+% family of contexts of width m and size k
+\newcommand{\contextskm}{\calC_{k,m}}
+
+% sequence restricted to a suffix
+\newcommand{\seqwrtcontext}[2]{{#1}_{\mid {#2}}}
+
+\newcommand{\bridgemk}{B_{m,k}}
+\newcommand{\probaMBK}[3]{M_{#1,#2}^{(#3)}}
+\newcommand{\probaKT}[1]{P_{\text{KT}}(#1)}
+
+\newcommand{\thetav}{\boldsymbol{\theta}}
+
+
+
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Paper affinity
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% colors for tables
+\definecolor{light-gray}{gray}{0.8}
+\definecolor{light-gray}{gray}{0.8}
+
+%% datasets
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+\newcommand{\sabA}{\ensuremath{\text{SAB-A}}\xspace}
+\newcommand{\saball}{\ensuremath{\text{SAB-A}}\xspace}
+
+\newcommand{\sabHR}{\ensuremath{\text{SAB-A-HR}}\xspace}
+
+\newcommand{\sabrigZ}{\ensuremath{\text{SAB-R}_{1.0}}\xspace}
+\newcommand{\sabrigS}{\ensuremath{\text{SAB-R}_{1.0}}\xspace}%Small
+
+\newcommand{\sabrigO}{\ensuremath{\text{SAB-R}_{1.1}}\xspace}
+\newcommand{\sabrigM}{\ensuremath{\text{SAB-R}_{1.1}}\xspace}%Medium
+
+\newcommand{\sabrigF}{\ensuremath{\text{SAB-R}_{1.5}}\xspace}
+\newcommand{\sabrigL}{\ensuremath{\text{SAB-R}_{1.5}}\xspace}%Large
+
+\newcommand{\sabI}{\text{SAB-I}\xspace}
+\newcommand{\sabint}{\text{SAB-I}\xspace}
+
+\newcommand{\sabflexZ}{\ensuremath{\text{SAB-F}_{1}}\xspace}
+\newcommand{\sabflexS}{\ensuremath{\text{SAB-F}_{1}}\xspace}%Small
+
+\newcommand{\sabflexF}{\ensuremath{\text{SAB-F}_{1.5}}\xspace}
+\newcommand{\sabflexL}{\ensuremath{\text{SAB-F}_{1.5}}\xspace}%Medium
+
+%\newcommand{\modeldv}[1]{M_{#1}(\calD)}
+
+
 %% PARAMS
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
@@ -8,8 +276,11 @@
 \newcommand{\packing}[1]{\text{packing}(#1)\xspace}
 \newcommand{\packingb}[1]{\text{packing\_bound}(#1)\xspace}
 \newcommand{\packingu}[1]{\text{packing\_unbound}(#1)\xspace}
+%\newcommand{\volume}[1]{\text{volume}(#1)\xspace}
 \newcommand{\volumeb}[1]{\text{volume\_bound}(#1)\xspace}
 \newcommand{\volumeu}[1]{\text{volume\_unbound}(#1)\xspace}
+
+
 
 
 \newcommand{\nis}{\text{NIS}\xspace}
@@ -17,6 +288,9 @@
 \newcommand{\nispol}{\ensuremath{\text{NIS}^{polar}}\xspace}
 \newcommand{\NISCHAR}{\ensuremath{\text{NIS}^{charged}}\xspace}
 \newcommand{\nischar}{\ensuremath{\text{NIS}^{charged}}\xspace}
+\newcommand{\NISAPOL}{\ensuremath{\text{NIS}^{apolar}}\xspace}
+\newcommand{\nisapol}{\ensuremath{\text{NIS}^{apolar}}\xspace}
+
 
 \newcommand{\NISPOLDIFF}{\ensuremath{\Delta\text{NIS}^{polar}}\xspace}
 \newcommand{\NISCHARDIFF}{\ensuremath{\Delta\text{NIS}^{charged}}\xspace}
@@ -54,11 +328,18 @@
 \newcommand{\NXV}{N_{XV}}          % nb cross validations
 
 
+
 \newcommand{\hatgi}{\ensuremath{\hat{g}_i}\xspace}
 \newcommand{\hatgij}{\ensuremath{\hat{g}_{ij}}\xspace}
 \newcommand{\hatGj}{\hat{G}_j}
 
 \newcommand{\corrj}{\ensuremath{Corr_j}\xspace}
+
+
+%% to describe a model
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+%%\newcommand{\corrv}{\ensuremath{C_V}}
 
 \NewDocumentCommand\corrdv{m+g}{%
 \IfNoValueTF{#2}
@@ -78,6 +359,20 @@
 {\ensuremath{RMSE^{\text{Cplx}_i}_{#1,#2}}\xspace}
 }
 
+%\newcommand{\errorcplx}{\ensuremath{e_{ij}}\xspace}
+
+%% \NewDocumentCommand\errorcplx{m+g}{%
+%% \IfNoValueTF{#2}
+%% {\ensuremath{\Delta \Delta G_i[{#1}]}\xspace}
+%% {\ensuremath{\Delta \Delta G_i[{#1,#2}]}\xspace}
+%% }
+
+%% \NewDocumentCommand\abserrorcplx{m+g}{%
+%% \IfNoValueTF{#2}
+%% {\ensuremath{\Delta \Delta G^{abs}_i[{#1}]}\xspace}
+%% {\ensuremath{\Delta \Delta G^{abs}_i[{#1,#2}]}\xspace}
+%% }
+
 \NewDocumentCommand\errorcplx{m+g}{%
 \IfNoValueTF{#2}
 {\ensuremath{e_i[{#1}]}\xspace}
@@ -90,11 +385,18 @@
 {\ensuremath{e^{\text{abs}}_i[{#1,#2}]}\xspace}
 }
 
-
 \newcommand{\errorcplxshort}{\ensuremath{e_i}}
 \newcommand{\abserrorcplxshort}{\ensuremath{e^{\text{abs}}_i}}
 
 \NewDocumentCommand\corrdvset{m+g}{\ensuremath{\calC_{#1}}\xspace}
+
+% better to use the previous macro: only one notation
+%\newcommand{\rmsev}{\ensuremath{RMSE_V}\xspace}
+%\newcommand{\rmsevp}{\ensuremath{RMSE'_V}\xspace}
+
+\newcommand{\corrv}{\ensuremath{C_V}\xspace}
+
+
 
 \NewDocumentCommand\pdeltaG{m+g}{%
 \IfNoValueTF{#2}
@@ -119,3 +421,13 @@
 {\ensuremath{p^{\text{error}}_{#1, j}}\xspace}
 {\ensuremath{p^{\text{error}}_{#2, j}}\xspace}
 }
+
+\newcounter{affmodel}
+\newenvironment{affmodel}[2]{
+\refstepcounter{affmodel}
+\label{#1}
+\par\medskip\noindent%
+\textbf{$\blacktriangleright$
+  \underline{Predictive Model:}~\theaffmodel. \textcolor{red}{Obtained for dataset(s): #2}}
+\rmfamily}
+

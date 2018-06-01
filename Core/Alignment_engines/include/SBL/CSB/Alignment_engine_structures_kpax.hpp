@@ -47,8 +47,8 @@
 #endif
 
 
-#ifndef _SBL_CSB_KPAX_HPP_
-#include <SBL/CSB/Kpax.hpp>
+#ifndef _SBL_CSB_ITERATIVE_ALIGNER_INSTANTIATIONS_HPP_
+#include <SBL/CSB/Iterative_aligner_instantiations.hpp>
 #endif
 
 namespace SBL
@@ -65,8 +65,7 @@ namespace SBL
        \sbl_add_package_main_class{Alignment_engines,T_Alignment_engine_structures_kpax,
        Base engine for making alignments between structures using Kpax.,
 
-       \details 
-       
+       \details
        It inherits from the generic interface for all alignments and
        provide its base functionality. It also implements
        functionality specific to structural alignments\, in particular
@@ -83,7 +82,7 @@ namespace SBL
        coordinates\, i.e the Alignment_unit defines methods x()\, y()
        and z().
 
-       \tparam StructureType Representation of a structure : it requires in particular to define the type Alignment_unit for the geometric representation of a unit to align (e.g a residue or a nucleotid with associated 3D coordinates)\, the type Alignment_unit_rep for indexing the units in the structure\, the method size() to return the length of the sequence\, and the operator [Alignment_unit_rep] for accessing to the corresponding unit of the structure. Additionally, each element should be / provide access to a Cannonized Calpha path (as defined in add ref). 
+       \tparam StructureType Representation of a structure : it requires in particular to define the type Alignment_unit for the geometric representation of a unit to align (e.g a residue or a nucleotid with associated 3D coordinates)\, the type Alignment_unit_rep for indexing the units in the structure\, the method size() to return the length of the sequence\, and the operator [Alignment_unit_rep] for accessing to the corresponding unit of the structure. Additionally\, each element should be / provide access to a Cannonized Calpha path (as defined in add ref). 
 
        \tparam FT Number type representation used for all statistics except the algorithm score.
 
@@ -123,7 +122,7 @@ namespace SBL
 
       //! \copydoc T_Alignment_engine::Alignment_type
      typedef typename Base::Alignment_type                                               Alignment_type;
-      
+
       //! \copydoc T_Alignment_engine::Substitution_matrix
       typedef typename Base::Substitution_matrix                                         Substitution_matrix;
 
@@ -159,9 +158,9 @@ namespace SBL
       : Base(struct_1, struct_2, aligner)
     {
     }
-      
+
   }//end namespace CSB
-      
+
 }//end namespace SBL
 
 #endif

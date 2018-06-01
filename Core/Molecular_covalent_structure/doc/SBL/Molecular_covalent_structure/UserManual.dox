@@ -1,5 +1,5 @@
 /**
-\sbl_new_CSB_package{Molecular_covalent_structure, F. Cazals and T. Dreyfus, Representation of the topology of a molecule}
+\sbl_new_CSB_package{Molecular_covalent_structure, F. Cazals and A. Chevallier and T. Dreyfus, Representation of the topology of a molecule}
 */
 
 /**
@@ -109,9 +109,18 @@ Practically, the following file formats are used:
 and <a href="https://en.wikipedia.org/wiki/Chemical_table_file">MOL format</a>.</li>
 
 </ul>
-
 \section covalent-impl-default Implementation: default covalent structure -- with graph representation
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+The first implementation provided uses internally a graph data structure
+to code particles and bonds, which comes with the following pros and cons:
+
+\li (pro) The graph comes with topological operations
+
+\li (cons) Access to the data members (internal coordinates in particular)
+are not optimized.
+
 
 Three important data structures are provided by this package :
 
@@ -253,13 +262,13 @@ structure.
 \sbl_end{remark}
 
 
+\sbl_begin{comment}
 \sbl_begin{remark}
-Todo: comment on the following case: a system containing a protein and
+ : Comment on the following case: a system containing a protein and
 a drug is loaded. which ParticleInfo should we use?
 That case is not covered by remark 1.
 \sbl_end{remark}
 
-\sbl_begin{comment}
 The properties required for the
 class used are twofold:
 
@@ -362,8 +371,6 @@ the methods SBL::CSB::T_Molecular_covalent_structure::get_x,
 SBL::CSB::T_Molecular_covalent_structure::get_y and
 SBL::CSB::T_Molecular_covalent_structure::get_z . 
 
-
-
 <p><b>Iterating over the covalent structure.</b></p>
 
 It is possible to iterate over the particles, bonds, bond angles and
@@ -374,6 +381,22 @@ internal coordinates, it is only possible to do so from particles that
 are mapped. To switch between the modes, each iteration method has
 as argument an optional boolean tag (by default, it iterates over
 mapped particles).
+
+\sbl_begin{remark} 
+As noticed above, a covalent bond is represented as an edge of the
+underlying graph; which implies that there is no specific ordering on
+the vertices.  On the other hand, a canonical representation of a bond
+is easily defined by ordering its two vertices.
+Generalizing, we define a cannonized representation of
+bonds, bond angles and dihedral angles such that the first vertex
+index of the first bond is smaller than the second vertex index of the
+last bond.  (Note that this leaves no choice for the middle bond defining
+a dihedral angle.)
+When iterating over the entities, either cannonized or its
+mirror representations can be returned. The method
+SBL::CSB::T_Molecular_covalent_structure::get_cannonized_rep returns
+the cannonized representation of a bond, a bond angle or a dihedral
+angle. \sbl_end{remark}
 
 Consider a set of particles associated with one or several connected
 components of the covalent structure. The subgraph induced by these
@@ -557,7 +580,6 @@ library,</li>
 
 </ul>
 
-
 \section covalent-impl-optimized Implementation: covalent structure with optimized access
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
@@ -585,6 +607,7 @@ graph data structure itself, dynamically changing the graph (adding
 particles or bonds), and printing the covalent structure in the
 <em>.dot</em> format.
 \sbl_end{remark}
+
 
 \section covalent-examples Examples
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}

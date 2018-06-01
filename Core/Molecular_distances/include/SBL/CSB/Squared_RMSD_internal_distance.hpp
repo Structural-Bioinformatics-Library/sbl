@@ -131,6 +131,9 @@ namespace SBL
     public: 
 
       inline FT operator()(const Conformation& p, const Conformation& q)const;
+
+      template <class OutputIterator>
+      inline OutputIterator internal_distances(const Conformation& p, OutputIterator out)const;
   
     };//end class T_Squared_RMSD_internal_distance
 
@@ -234,6 +237,23 @@ namespace SBL
 	  }
       
       return 2*dist_cumul/(n*(n-1));
+    }
+  
+    template <class Conformation, class InternalDistance, class GetParticle, class MolecularAlignment>
+    template <class OutputIterator>
+    OutputIterator
+    T_Squared_RMSD_internal_distance<Conformation, InternalDistance, GetParticle, MolecularAlignment>::
+    internal_distances(const Conformation& p, OutputIterator out)const
+    {
+      assert(Conformation_traits::dimension(p) % 3 == 0);
+    
+      std::size_t n = Conformation_traits::dimension(p) / 3;
+
+      for(std::size_t i = 0; i < n; i++)
+	for(std::size_t j = 0; j < n; j++)
+	  *out = (*this->m_internal_distance)((*this->m_get_particle)(p, i), (*this->m_get_particle)(p, j));
+      
+      return out;
     }
   
   }//end namespace CSB

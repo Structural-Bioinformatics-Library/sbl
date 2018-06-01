@@ -258,7 +258,7 @@ public:
     inline FT operator()(double* const C)const
     {
       Conformation s;
-      Conformation_traits::build(Self::s_S->get_number_of_modeled_particles()*3, C, C+(Self::s_S->get_number_of_modeled_particles()*3), s);
+      Conformation_traits::build(Self::s_S->get_number_of_embedded_particles()*3, C, C+(Self::s_S->get_number_of_embedded_particles()*3), s);
       Conformation_traits::set_covalent_structure(s, *s_S);
       return Energy_evaluator::operator()(s);
     }
@@ -339,7 +339,7 @@ public:
     inline void operator()(K::FT* const C, K::FT* G)const
     {
       std::vector<K::FT> coords;
-      for(unsigned i = 0; i < s_S->get_number_of_modeled_particles()*3; i++)
+      for(unsigned i = 0; i < s_S->get_number_of_embedded_particles()*3; i++)
 	coords.push_back(C[i]);
       Conformation s;
       Conformation_traits::build(coords.size(), coords.begin(), coords.end(), s);
