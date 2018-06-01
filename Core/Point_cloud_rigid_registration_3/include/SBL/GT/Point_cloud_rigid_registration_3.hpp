@@ -587,7 +587,7 @@ namespace SBL
       std::vector<FT> T;
       this->make_transformation(X, x.size(), x.front().dimension(), std::back_inserter(T));
       for(std::size_t i = 0; i < T.size()/3; i++)
-	*out = Point_3(T[3*i], T[3*i+1], T[3*i+2]);
+	*out = typename PointContainer::value_type(T[3*i], T[3*i+1], T[3*i+2]);
 	
       return out;
     }
@@ -612,7 +612,7 @@ namespace SBL
       std::vector<FT> T;
       this->make_transformation(X, x.size(), x.front().dimension(), std::back_inserter(T));
       for(std::size_t i = 0; i < T.size()/3; i++)
-	*out = Point_3(T[3*i], T[3*i+1], T[3*i+2]);	
+	*out = typename PointContainer::value_type(T[3*i], T[3*i+1], T[3*i+2]);	
       return out;
     }
 
@@ -674,7 +674,7 @@ namespace SBL
       std::vector<FT> T;
       this->make_transformation(Y, y.size(), dimension, std::back_inserter(T));
       for(std::size_t i = 0; i < T.size()/3; i++)
-	*out = Point_3(T[3*i], T[3*i+1], T[3*i+2]);
+	*out = typename PointContainer1::value_type(T[3*i], T[3*i+1], T[3*i+2]);
       return out;
     }
   
