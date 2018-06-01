@@ -1,0 +1,62 @@
+
+SECTION Introduction
+
+SECTION Implementation
+
+subsection Terminology
+
+Def. Clustering: a partition of an input dataset. two clusters are thus disjoint.
+
+Def. Partial clustering: the union of clusters may miss some points (eg outliers)
+
+
+subsection Design
+
+
+Like for the aligner: generic shell parameterized by a specific algorithm.
+
+subsection Functionality
+
+-- Generic input: 
+
+Input: a file containing points, complying with the Point_d concept (a line list the dimension 
+and then the number of coordinates)
+
+-- Generic output:
+
+a text file giving for each point, the index of its clusters (0..n-1 convention).
+
+
+-- Visu: we also provide a script display the clusters 
+todo fc: if dim is more than 2, perform dim reduction before displaying the points
+
+
+
+
+SECTION Example 1: intantiation for k-means
+
+k-means is a clustering algorithm aiming at defining clusters so as to
+minimize the sum of squared distances from points to centers.
+
+Parameters:
+
+-- number of center
+-- initialization mode: random, plus-plus, greedy distance.
+
+SECTION Example 2: intantiation for tomato
+
+Tomata is a mode based clustering algorithm coupled with topological
+persistence, so as to select the most significant local maxima of the
+estimated density only. Since the density is estimated using a nearest
+neighbor graph, the num. of neighbors is needed.
+
+Parameters:
+
+-- num of neighbors
+-- density estimator (???)
+-- persistence threshold
+
+Extra output:
+
+-- the cluster centers, which do not belong to the input data set
+

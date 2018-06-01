@@ -44,8 +44,12 @@
 
  */
 
-#ifndef _SBL_GT_NN_NAIVE_HPP_
-#include <SBL/GT/NN_naive.hpp>
+#ifndef _SBL_GT_NN_LINEAR_SCAN_HPP_
+#include <SBL/GT/NN_linear_scan.hpp>
+#endif
+
+#ifndef _SBL_GT_NN_METRIC_TREE_HPP_
+#include <SBL/GT/NN_metric_tree.hpp>
 #endif
 
 #ifndef _SBL_GT_ANN_METRIC_SPACE_PROXIMITY_TREE_HPP_
@@ -112,8 +116,10 @@ namespace SBL
       //! \brief Distance between two input points
       typedef typename ModuleTraits::Distance                            Distance;
 
-      //! \copydoc SBL::GT::T_NN_naive
-      typedef SBL::GT::T_NN_naive<Distance>                            Exact_spatial_search_engine;
+      // //! \copydoc SBL::GT::T_NN_linear_scan
+      // typedef SBL::GT::T_NN_linear_scan<Distance>                            Exact_spatial_search_engine;
+      //! \copydoc SBL::GT::T_NN_metric_tree
+      typedef SBL::GT::T_NN_metric_tree<Distance>                            Exact_spatial_search_engine;
 
       //! Distance number type that is returned.
       typedef typename Distance::FT                                      FT;

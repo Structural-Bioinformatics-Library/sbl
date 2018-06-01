@@ -4,16 +4,16 @@ subgraph cluster_Legend
 {
 graph [label=< <font color="black"><i>Legend</i></font> >, color=gray];
 l0Out[style=invis];
-l0[fontsize=10, label=< <font color="black"><b>Workflow Start</b><br/><i>options to launch <br/> optional modules</i></font> >, shape=diamond, style=filled];
+l0[fontsize=10, label=< <font color="black"><b>Workflow start</b><br/><i>options to launch <br/> optional modules</i></font> >, shape=diamond, style=filled];
 {rank=same l0 l0Out};
 l0 -> l0Out[fontsize=10, label=< <font color="black"><i>first module</i></font> >];
-l1[fontsize=10, label=< <font color="black"><b>Workflow End</b></font> >, shape=diamond, style=filled];
+l1[fontsize=10, label=< <font color="black"><b>Workflow end</b></font> >, shape=diamond, style=filled];
 l1In[style=invis];
 {rank=same l1 l1In};
 l1In -> l1 [fontsize=10, label=< <font color="black"><i>report module</i></font> >];
 l0 -> l1 [style=invis];
 l2Out[style=invis];
-l2[fontsize=10, label=< <font color="black"><b>Compulsory Module</b><br/><i>options of the module</i></font> >, shape=ellipse];
+l2[fontsize=10, label=< <font color="black"><b>Compulsory module</b><br/><i>options of the module</i></font> >, shape=ellipse];
 l2In[style=invis];
 {rank=same l2 l2In l2Out};
 l2In -> l2[fontsize=10, label=< <font color="black"><i>Input</i></font> >];
@@ -37,8 +37,8 @@ subgraph cluster_Workflow
 0[fontsize=10, label=< <font color="black"><b>Start</b></font><br/><font color="black">--from-DB<br align="left"/>--from-sampling<br align="left"/></font> >, shape=diamond, fillcolor=gray, style=filled];
 1[fontsize=10, label=< <font color="black"><b>End</b></font>>, shape=diamond, fillcolor=gray, style=filled];
 2[fontsize=10, label=< <font color="black"><b>TG Builder from DB</b></font><br/><font color="black">--discard-loops<br align="left"/>--split-graph<br align="left"/></font> >, style="dashed", URL="group__Transition__graph__of__energy__landscape__builders-package.html"];
-3[fontsize=10, label=< <font color="black"><b>NNG Builder</b></font><br/><font color="black">--num-neighbors<br align="left"/>--distance-range<br align="left"/>--nng-connected<br align="left"/>--nng-file<br align="left"/></font> >, style="dashed", URL="group__Transition__graph__of__energy__landscape__builders-package.html"];
-4[fontsize=10, label=< <font color="black"><b>MTB Analysis</b></font><br/><font color="black">--persistence-threshold<br align="left"/>--sublevelset-threshold<br align="left"/>--no-popup<br align="left"/>--keep-largest-ccs<br align="left"/>--club-saddles<br align="left"/>--view-labels<br align="left"/>--split-basins<br align="left"/>--MSW-filename<br align="left"/>--normalize-gradient<br align="left"/></font> >, URL="group__Morse__theory__based__analyzer-package.html"];
+3[fontsize=10, label=< <font color="black"><b>NNG Builder</b></font><br/><font color="black">--num-neighbors<br align="left"/>--distance-range<br align="left"/>--nng-sym<br align="left"/>--nng-connected<br align="left"/>--nng-file<br align="left"/></font> >, style="dashed", URL="group__Transition__graph__of__energy__landscape__builders-package.html"];
+4[fontsize=10, label=< <font color="black"><b>MTB Analysis</b></font><br/><font color="black">--persistence-threshold<br align="left"/>--sublevelset-threshold<br align="left"/>--no-popup<br align="left"/>--keep-largest-ccs<br align="left"/>--club-saddles<br align="left"/>--view-labels<br align="left"/>--split-basins<br align="left"/>--MSW-filename<br align="left"/>--normalize-gradient<br align="left"/>--report-MSW-as-txt<br align="left"/></font> >, URL="group__Morse__theory__based__analyzer-package.html"];
 3->4 [fontsize=10, label="NNG"];
 0->2 ;
 0->3 ;

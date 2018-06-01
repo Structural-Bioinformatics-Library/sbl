@@ -4,16 +4,16 @@ subgraph cluster_Legend
 {
 graph [label=< <font color="black"><i>Legend</i></font> >, color=gray];
 l0Out[style=invis];
-l0[fontsize=10, label=< <font color="black"><b>Workflow Start</b><br/><i>options to launch <br/> optional modules</i></font> >, shape=diamond, style=filled];
+l0[fontsize=10, label=< <font color="black"><b>Workflow start</b><br/><i>options to launch <br/> optional modules</i></font> >, shape=diamond, style=filled];
 {rank=same l0 l0Out};
 l0 -> l0Out[fontsize=10, label=< <font color="black"><i>first module</i></font> >];
-l1[fontsize=10, label=< <font color="black"><b>Workflow End</b></font> >, shape=diamond, style=filled];
+l1[fontsize=10, label=< <font color="black"><b>Workflow end</b></font> >, shape=diamond, style=filled];
 l1In[style=invis];
 {rank=same l1 l1In};
 l1In -> l1 [fontsize=10, label=< <font color="black"><i>report module</i></font> >];
 l0 -> l1 [style=invis];
 l2Out[style=invis];
-l2[fontsize=10, label=< <font color="black"><b>Compulsory Module</b><br/><i>options of the module</i></font> >, shape=ellipse];
+l2[fontsize=10, label=< <font color="black"><b>Compulsory module</b><br/><i>options of the module</i></font> >, shape=ellipse];
 l2In[style=invis];
 {rank=same l2 l2In l2Out};
 l2In -> l2[fontsize=10, label=< <font color="black"><i>Input</i></font> >];
@@ -48,20 +48,28 @@ subgraph cluster_Workflow
 {
 0[fontsize=10, label=< <font color="black"><b>Start</b></font>>, shape=diamond, fillcolor=gray, style=filled];
 1[fontsize=10, label=< <font color="black"><b>End</b></font>>, shape=diamond, fillcolor=gray, style=filled];
-2[fontsize=10, label=< <font color="black"><b>Selector</b></font><br/><font color="black">--init-sample<br align="left"/></font> >, URL="group__Landscape__explorer-package.html"];
-3[fontsize=10, label=< <font color="black"><b>Extender</b></font><br/><font color="black">--extender-mode<br align="left"/></font> >, URL="group__Landscape__explorer-package.html"];
-4[fontsize=10, label=< <font color="black"><b>Acceptance Test</b></font><br/><font color="black">--acceptance-mode<br align="left"/>--nb-reject-max<br align="left"/>--proba-accept<br align="left"/>--nb-tests-tuning<br align="left"/>--Boltzmann-constant<br align="left"/></font> >, URL="group__Landscape__explorer-package.html"];
-5[fontsize=10, label=< <font color="black"><b>Stop Criterion</b></font><br/><font color="black">--stop-mode<br align="left"/>--nb-samples<br align="left"/>--check-points<br align="left"/></font> >, URL="group__Landscape__explorer-package.html"];
-6[fontsize=10, label=< <font color="black"><b>AND</b></font>>, shape=triangle, fillcolor=gray, style=filled];
-7[fontsize=10, label=< <font color="black"><b>IF: Continue Algorithm</b></font>>, shape=triangle, fillcolor=gray, style=filled];
+2[fontsize=10, label=< <font color="black"><b>Selector</b></font><br/><font color="black">--init-sample<br align="left"/>--nb-main-selector<br align="left"/>--nb-hybrid-selector<br align="left"/></font> >, URL="group__Landscape__explorer-package.html"];
+3[fontsize=10, label=< <font color="black"><b>Extender</b></font><br/><font color="black">--moveset-mode<br align="left"/>--adaptive-displace-delta<br align="left"/>--target-proba-displace-delta<br align="left"/></font> >, URL="group__Landscape__explorer-package.html"];
+4[fontsize=10, label=< <font color="black"><b>Acceptance Test</b></font><br/><font color="black">--Boltzmann-constant<br align="left"/></font> >, URL="group__Landscape__explorer-package.html"];
+5[fontsize=10, label=< <font color="black"><b>Record Sample</b></font>>, URL="group__Landscape__explorer-package.html"];
+6[fontsize=10, label=< <font color="black"><b>Update Parameters</b></font><br/><font color="black">--temperature-tuning-mode<br align="left"/>--temperature-max-reject<br align="left"/>--target-proba-acceptance<br align="left"/>--nb-tests-tuning<br align="left"/></font> >, URL="group__Landscape__explorer-package.html"];
+7[fontsize=10, label=< <font color="black"><b>Stop Criterion</b></font><br/><font color="black">--stop-mode<br align="left"/>--nb-samples<br align="left"/>--landmarks<br align="left"/></font> >, URL="group__Landscape__explorer-package.html"];
+8[fontsize=10, label=< <font color="black"><b>AND</b></font>>, shape=triangle, fillcolor=gray, style=filled];
+9[fontsize=10, label=< <font color="black"><b>IF : Accept Sample</b></font>>, shape=triangle, fillcolor=gray, style=filled];
+10[fontsize=10, label=< <font color="black"><b>IF : Continue Algorithm</b></font>>, shape=triangle, fillcolor=gray, style=filled];
 0->2 ;
 2->3 [fontsize=10, label="selected sample"];
-2->6 ;
-3->6 ;
-6->4 [fontsize=10, label="selected and extended samples"];
-4->5 ;
-5->7 ;
-7->2 ;
+2->8 ;
+3->8 ;
+8->4 [fontsize=10, label="selected and extended samples"];
+4->9 ;
+9->5 [fontsize=10, label="true"];
+9->6 [fontsize=10, label="false"][style=dashed];
+5->6 ;
+6->7 ;
+7->10 ;
+10->2 [fontsize=10, label="true"];
 5->1 ;
+7->1 ;
 }
 }

@@ -322,7 +322,7 @@ namespace SBL
     {
       boost::program_options::options_description options("Earth Mover Distance (EMD)");
       options.add_options()
-	("with-connectivity-constraints", boost::program_options::bool_switch(&Self::s_with_cc_constraints)->default_value(false),"Run EMD-CC instead of EMD.")
+	("with-connectivity-constraints",  boost::program_options::value<bool>(&Self::s_with_cc_constraints)->default_value(false)->implicit_value(true),"Run EMD-CC instead of EMD.")
 	("with-cc-checker", boost::program_options::bool_switch(&Self::s_with_cc_checker)->default_value(false),"Run the connectivity constraints checker in addition.")
 	("algorithm", boost::program_options::value<SBL::CADS::EMD_algorithm_type>(&EMD_CC_engine::get_algorithm_type())->default_value(SBL::CADS::EMD_regular), "Algorithm when constrained:\n\t-- reg (default)\n\t-- star")
 	("edge-selection", boost::program_options::value<SBL::CADS::EMD_edge_selection_strategy>(&EMD_CC_engine::get_edge_selection_strategy())->default_value(SBL::CADS::EMD_min_cost), "With connectivity constraints, edge selection:\n\t-- min-cost (default)\n\t-- first-found")

@@ -8,5 +8,6 @@ if(SBL_FOUND)
   include(${SBL_USE_FILE})  
 
   create_sbl_program(example_molecular_covalent_structure)
+  create_sbl_program(example_molecular_covalent_structure_mol)
 
 endif()

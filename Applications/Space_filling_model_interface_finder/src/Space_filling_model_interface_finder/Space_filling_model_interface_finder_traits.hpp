@@ -133,10 +133,19 @@ struct T_Space_filling_model_interface_finder_traits
 
 public:
 
+  //! Traits class defining system's labels attached to particles.
+  typedef PartnerLabelsTraits                                                     Label_traits;
+
   //! \copydoc SBL::Models::T_PDB_file_loader
   typedef SBL::Models::T_PDB_file_loader
   <typename ParticleTraitsBase::Molecular_system>                                 Molecular_geometry_loader;
-     
+
+  //! Representation of a loaded PDB file with a hierarchical data structure.
+  typedef typename ParticleTraitsBase::Molecular_system                           ESBTL_molecular_system;
+
+  //! Representation of a geometric model of a loaded PDB file with a hierarchical data structure.
+  typedef typename ESBTL_molecular_system::Model                                  Molecular_model;
+  
   //! Loader of annotations for the input particles.
   typedef ParticleAnnotator                                                       Particle_annotator;
 
@@ -170,7 +179,7 @@ public:
   typedef PartnerLabelsTraits                                                      Partner_label_traits;
 
   //! \copydoc SBL::Models::Water_label_traits 
-  typedef SBL::Models::Water_label_traits                                         Mediator_label_traits;
+  typedef SBL::Models::Water_label_traits                                          Mediator_label_traits;
 
   struct Get_label_identifier;
 
@@ -217,8 +226,12 @@ public:
   {
     std::ostringstream oss;
     std::pair<bool, typename Partner_label_traits::Label> pair = (*this->m_classifier)(p);
-    if(!pair.first)
-      return "";
+    if(!pair.first && p.residue_name().compare("HOH") == 0)
+      return "HOH";
+    else if(!pair.first && p.is_hetatm())
+      return "het";
+    else if(!pair.first)
+      return "other";
     else
       {
 	return Partner_label_traits::to_string(pair.second);
@@ -303,5 +316,23 @@ public:
   //! @}
 
 };//end struct Is_in_partner
+
+namespace SBL
+{
+  namespace CSB
+  {
+    template <class System, class Point>
+    inline bool is_fake_particle(const ESBTL::Molecular_atom<System, Point>& p)
+    {
+      return false;
+    }
+    template <class System, class Point>
+    inline bool is_atom_particle(const ESBTL::Molecular_atom<System, Point>& p)
+    {
+      return true;
+    }
+  }//end namespace CSB
+
+}//end namespace SBL
 
 #endif

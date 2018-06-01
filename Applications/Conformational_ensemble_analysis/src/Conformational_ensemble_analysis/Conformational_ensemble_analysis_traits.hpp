@@ -36,12 +36,6 @@
 
  */
 
-//Biological models
-
-#ifndef _SBL_MODELS_GEOMETIC_CONFORMATION_TRAITS_HPP_
-#include<SBL/Models/Geometric_conformation_traits.hpp>
-#endif
-
 //Requirements for modules
 
 #ifndef _CGAL_CARTESIAN_H_
@@ -56,6 +50,8 @@
 #ifndef _SBL_GT_ANN_META_HPP_
 #include <SBL/GT/ANN_meta.hpp>
 #endif
+
+#include<SBL/Models/Conformation_traits_vector.hpp>
 
 //List of classes
 template <class GeometricKernel, class DistanceFunction, template <class GraphType> class TDensityFunction>
@@ -86,8 +82,8 @@ class T_Conformational_ensemble_analysis_traits
 {
 public:
 
-  typedef SBL::Models::T_Geometric_conformation_traits<>              Conformation_traits;
-  typedef Conformation_traits::Conformation                           Conformation;
+  typedef std::vector<typename GeometricKernel::FT> Conformation;
+  typedef SBL::Models::T_Conformation_traits<Conformation>              Conformation_traits;                         
 
   class Distance : public DistanceFunction
   {
@@ -108,10 +104,10 @@ public:
 				Conformation, Edge_property>                  Nearest_neighbors_graph;
 
   // template <class DistanceType>
-  // class Nearest_neighbors_query : public SBL::GT::T_NN_naive<DistanceType>
+  // class Nearest_neighbors_query : public SBL::GT::T_NN_linear_scan<DistanceType>
   // {
   // public:
-  //   inline Nearest_neighbors_query(DistanceType& dist) : SBL::GT::T_NN_naive<DistanceType>(dist){}
+  //   inline Nearest_neighbors_query(DistanceType& dist) : SBL::GT::T_NN_linear_scan<DistanceType>(dist){}
   // };//end class Nearest_neighbors_query     
 
   template <class DistanceType>

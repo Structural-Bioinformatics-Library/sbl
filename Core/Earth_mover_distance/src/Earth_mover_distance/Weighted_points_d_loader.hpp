@@ -252,7 +252,7 @@ namespace SBL
     T_Weighted_points_d_loader<PointD, WeightType>::
     get_name(void)const
     {
-      return "SBL::Models::T_Weighted_points_d_loader";
+      return "SBL::IO::T_Weighted_points_d_loader";
     }
 
     template <class PointD, class WeightType>

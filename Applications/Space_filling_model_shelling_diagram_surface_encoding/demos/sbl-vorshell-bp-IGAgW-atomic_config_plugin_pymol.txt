@@ -1,11 +1,12 @@
 filename = /path/ #PDB entry
-igL = "" #Specifying light chains
-igH = "" #Specifying heavy chains
+igL = "" # Specification for light chains
+igH = "" # Specification for heavy chains
 ag = "" #Specifying antigen chains
 no-water = false #Do not load water molecules
 hetatoms = false #Load hetero-atoms
 no-boundary-shell = false #Includes patches with no boundary
-is-tree = false #Builds a tree rather than a forest for the ball shelling forest
+is-tree = false #Builds a tree rather than a forest for the shelling forest on balls
 minimal-shell-size = "" #Treshold on the minimal size of a shell to be included in the ball shelling forest
+#hidden boundary-viewer = pymol #Viewer for the interfaces
 #hidden patch-viewer = pymol #Viewer for the interfaces
 #hidden view-patch-boundaries = 1 #Viewer for the interfaces

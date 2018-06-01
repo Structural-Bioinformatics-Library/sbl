@@ -60,6 +60,10 @@
 #include <limits>
 #endif
 
+#ifndef _SBL_MODELS_CONFORMATION_TRAITS_HPP_
+#include <SBL/Models/Conformation_traits.hpp>
+#endif
+
 namespace SBL
 {
 
@@ -105,6 +109,8 @@ namespace SBL
       typedef typename Exploration_algorithm::EL_sample_rep            EL_sample_rep;
 
       typedef SBL::CSB::T_Metropolis_predicate<FT>                     Metropolis_predicate;
+      
+  typedef SBL::Models::T_Conformation_traits<EL_sample_type>                                     Conformation_traits;
       
       //Attributes
 
@@ -276,12 +282,15 @@ namespace SBL
     T_Acceptance_test_module<ModuleTraits>::
     run(unsigned verbose, std::ostream& out)
     {
-      assert(this->m_extended_sample->has_height());
-      assert(this->m_explorer->get_sample(this->m_selected_sample)->has_height());
-
-      Metropolis_predicate pred(Self::s_Boltz_K, this->m_parameters->get_temperature(this->m_explorer));
-      this->m_is_accepted = pred(this->m_extended_sample->get_height() -
-				 this->m_explorer->get_sample(this->m_selected_sample)->get_height(), !this->m_is_tuning_by_energy_range);
+      //Special case : If not a number, it is disqualified
+      if(Conformation_traits::get_height(*this->m_extended_sample) != Conformation_traits::get_height(*this->m_extended_sample))
+	this->m_is_accepted = false;
+      else
+	{
+	  Metropolis_predicate pred(Self::s_Boltz_K, this->m_parameters->get_temperature(this->m_explorer));
+	  this->m_is_accepted = pred(Conformation_traits::get_height(*this->m_extended_sample) -
+				     Conformation_traits::get_height(*this->m_explorer->get_sample(this->m_selected_sample)), !this->m_is_tuning_by_energy_range);
+	}
     }
 
     template <class ModuleTraits>

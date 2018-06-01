@@ -174,7 +174,7 @@ namespace SBL
 	template <class Particle>
 	inline std::pair<bool, Label> operator()(const Particle& p)const
 	{
-	  if(p.is_fake() || !p.is_atom())
+	  if(SBL::CSB::is_fake_particle(p) || !SBL::CSB::is_atom_particle(p))
 	    return std::make_pair(false, 0);
 	
 	  std::ostringstream chain_id;

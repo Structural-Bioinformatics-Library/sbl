@@ -4,6 +4,7 @@
 #include <SBL/CSB/Squared_RMSD_internal_distance.hpp>
 #include <CGAL/Cartesian_d.h>
 #include <CGAL/Cartesian.h>
+#include <SBL/Models/Conformation_traits_point_d.hpp>
 //Works with primitive types
 
 typedef CGAL::Cartesian_d<double>                           K;
@@ -20,23 +21,16 @@ typedef SBL::CSB::T_Squared_RMSD_internal_distance<Conformation, Internal_distan
 
 int main(int argc, char *argv[])
 {
+  
+  Conformation p, q;
+  std::ifstream in_p(argv[1]);
+  in_p >> p;
+  in_p.close();
 
-  std::vector<double> coords_p;
-  coords_p.push_back(0); coords_p.push_back(0); coords_p.push_back(0);
-  coords_p.push_back(1); coords_p.push_back(0); coords_p.push_back(0);
-  coords_p.push_back(0); coords_p.push_back(-1);coords_p.push_back(0);
-  coords_p.push_back(-1);coords_p.push_back(0); coords_p.push_back(0);
-  coords_p.push_back(0); coords_p.push_back(1); coords_p.push_back(0);
-  Conformation p(15, coords_p.begin(), coords_p.end());
-
-  std::vector<double> coords_q;
-  coords_q.push_back(1);coords_q.push_back(0); coords_q.push_back(0);
-  coords_q.push_back(2);coords_q.push_back(0); coords_q.push_back(0);
-  coords_q.push_back(1);coords_q.push_back(-1);coords_q.push_back(0);
-  coords_q.push_back(0);coords_q.push_back(0); coords_q.push_back(0);
-  coords_q.push_back(1);coords_q.push_back(1); coords_q.push_back(0);
-  Conformation q(15, coords_q.begin(), coords_q.end());
-
+  std::ifstream in_q(argv[2]);
+  in_q >> q;
+  in_q.close();
+  
   RMSD distance;
   std::cout << "RMSD for internal distances: " << CGAL::sqrt(distance(p, q)) << std::endl;
 

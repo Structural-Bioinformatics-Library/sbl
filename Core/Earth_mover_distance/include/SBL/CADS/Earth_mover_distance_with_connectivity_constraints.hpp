@@ -689,7 +689,7 @@ namespace SBL
       this->m_booleans.resize(size_s);
   
       // Initialization of the two matrices, on a per-row basis, and the vector of sigmas
-      for(int i=0; i < size_s; i++)
+      for(std::size_t i=0; i < size_s; i++)
 	{
 	  this->m_costs[i].resize(size_d, 1);
 	  this->m_flows[i].resize(size_d, 0);
@@ -748,8 +748,8 @@ namespace SBL
   
       unsigned int size_s = VerticesAccessor::get_number_of_vertices(source);
       unsigned int size_d = VerticesAccessor::get_number_of_vertices(demand);
-      for(int i = 0 ; i < size_s ; i++)
-	for(int j = 0 ; j < size_d ; j++)
+      for(std::size_t i = 0 ; i < size_s ; i++)
+	for(std::size_t j = 0 ; j < size_d ; j++)
 	  {
 	    this->m_flows[i][j] = 0;
 	    this->m_sigmas[i] = 0;

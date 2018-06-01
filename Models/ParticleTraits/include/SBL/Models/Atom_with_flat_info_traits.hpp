@@ -696,6 +696,20 @@ namespace SBL
 
   }//end namespace IO
 
+  namespace CSB
+  {
+    template <class NT>
+    inline bool is_fake_particle(const SBL::Models::T_Atom_with_flat_info<NT>& p)
+    {
+      return p.is_fake();
+    }
+    template <class NT>
+    inline bool is_atom_particle(const SBL::Models::T_Atom_with_flat_info<NT>& p)
+    {
+      return p.is_atom();
+    }
+  }//end namespace CSB
+  
 }//end namespace SBL
 
 #endif

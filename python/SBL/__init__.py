@@ -20,18 +20,24 @@ def get_env_or_die(name):
 
 ## Loading all modules of SBL, if they were not installed
 ##################################################################################
+
+def make_modules_path(directory):
+    #Here, we need to add to the modules, but not to import them
+    #directly (only the user should load them if required): it
+    #will solve dependencies issues + speed up the module loading.
+    for subdir in os.listdir(directory):
+        modules_path = "%s/python/SBL" % os.path.join(directory, subdir)
+        sys.path.append(modules_path)
+        error_in_import_subdir = False
+        if os.path.isdir(modules_path):
+            __path__.append(modules_path)
+    
 SBL_DIR = get_env("SBL_DIR")
 __all__ = []
 if SBL_DIR is not None:
     SBL_APPLICATIONS_DIR = "%s/Applications" % SBL_DIR
+    SBL_CORE_DIR = "%s/Core" % SBL_DIR
     if os.path.isdir(SBL_APPLICATIONS_DIR):
-
-        #Here, we need to add to the modules, but not to import them
-        #directly (only the user should load them if required): it
-        #will solve dependencies issues + speed up the module loading.
-        for application in os.listdir(SBL_APPLICATIONS_DIR):
-            modules_path = "%s/python/SBL" % os.path.join(SBL_APPLICATIONS_DIR, application)
-            sys.path.append(modules_path)
-            error_in_import_application = False
-            if os.path.isdir(modules_path):
-                __path__.append(modules_path)
+        make_modules_path(SBL_APPLICATIONS_DIR)
+    if os.path.isdir(SBL_CORE_DIR):
+        make_modules_path(SBL_CORE_DIR)

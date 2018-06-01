@@ -111,7 +111,7 @@ molecules (W).
    \sbl_end{remark}
    }
 
-\section sec-MolecularSystemLabelsTraits-user Using existing SBL Models in Existing Applications
+\section sec-MolecularSystemLabelsTraits-user Using existing models in existing Applications : I/O
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 From the user standpoint, using  programs  resorting to
@@ -216,7 +216,17 @@ specifying if necessary the template they are following (keyword
 
 \include "../demos/data/1a2y-imgt-cdrs.txt"
 
-\section sec-MolecularSystemLabelsTraits-developer Using existing SBL Models to Develop New Applications
+Note that the complementary region is denoted
+"*". When only one symbol "*" is found, all the complementary region
+is grouped under one label. When two symbols ("**") are found, one
+label is created for each connected component. The name for each label
+is the number of the connected component (starting at 1). Note also
+that there is always a created label for all residues in the
+complementary that are located after the residue with the largest id
+in the specification file, even if there is no such residue in the
+input PDB file.
+
+\section sec-MolecularSystemLabelsTraits-developer Using existing models to develop novel applications
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 In this section, the existing models of
@@ -342,7 +352,7 @@ labels, create the forest and save it in a file.
 
 \include "Molecular_structure_classifier/example_molecular_structure_traits.cpp"
 
-\section sec-MolecularSystemLabelsTraits-contributor Developing New SBL Models
+\section sec-MolecularSystemLabelsTraits-contributor Developing new models of MolecularSystemLabelsTraits concept
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 Conceptually, one may see a set of labels as forest. Internally, we

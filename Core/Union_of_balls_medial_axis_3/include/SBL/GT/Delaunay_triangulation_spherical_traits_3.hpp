@@ -479,6 +479,14 @@ namespace SBL
       { 
 	return Rep(o); 
       }
+      
+      //! Constructs a 3D point.
+      template <class Point3>
+      inline result_type operator()(const Point3& p)const
+      { 
+	return Rep(p.x(), p.y(), p.z()); 
+      }
+      
 
       //! Constructs a 2D point.
       inline result_type operator()(Return_base_tag, const RT& x, const RT& y)const

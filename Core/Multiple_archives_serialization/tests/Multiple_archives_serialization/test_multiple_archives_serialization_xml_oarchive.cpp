@@ -1,4 +1,4 @@
-#include <SBL/IO/Multiple_archives_serialization_xml_archive.hpp>
+#include <SBL/IO/Multiple_archives_serialization_xml_oarchive.hpp>
 #include <iostream>
 #include <fstream>
 

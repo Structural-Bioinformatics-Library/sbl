@@ -102,9 +102,9 @@ namespace SBL
     class T_Morse_theory_based_analyzer_module;
     template <class ModuleTraits> 
     class T_Morse_theory_based_analyzer_for_NNG_module;
-    template <class ModuleTraits> 
+    template <class ModuleTraits, class GraphType, class GetWeight>
     class T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module;
-    template <class ModuleTraits> 
+    template <class ModuleTraits, class GraphType, class GetWeight> 
     class T_Morse_theory_based_analyzer_for_weighted_graph_module;
 
     /**
@@ -452,28 +452,23 @@ namespace SBL
 
        }
     */
-    template <class ModuleTraits>
+    template <class ModuleTraits, class GraphType = typename ModuleTraits::Graph, class GetWeight = typename ModuleTraits::Get_weight>
     class T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module : 
       public T_Morse_theory_based_analyzer_module
     <ModuleTraits, 
      typename SBL::GT::T_Morse_Smale_Witten_chain_complex_from_vertex_weighted_graph_builder
-     <typename ModuleTraits::Graph, typename ModuleTraits::Get_weight>::Morse_Smale_Witten_chain_complex>
+     <GraphType, GetWeight>::Morse_Smale_Witten_chain_complex>
     {
 
       //Types
 
     public:
 
-      typedef T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module<ModuleTraits> Self;
+      typedef GraphType                                                  Graph;
 
-      //! \name Traits Requirements
-      //! @{
+      typedef GetWeight                                                  Get_weight;
 
-    public:
-
-      typedef typename ModuleTraits::Graph                                                      Graph;
-
-      typedef typename ModuleTraits::Get_weight                                                 Get_weight;
+      typedef T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module<ModuleTraits, Graph, Get_weight> Self;
 
       //! @}
       //! \name Other Types
@@ -567,28 +562,23 @@ namespace SBL
 
        }
     */
-    template <class ModuleTraits>
+    template <class ModuleTraits, class GraphType = typename ModuleTraits::Graph, class GetWeight = typename ModuleTraits::Get_weight>
     class T_Morse_theory_based_analyzer_for_weighted_graph_module : 
       public T_Morse_theory_based_analyzer_module
     <ModuleTraits, 
      typename SBL::GT::T_Morse_Smale_Witten_chain_complex_from_weighted_graph_builder
-     <typename ModuleTraits::Graph, typename ModuleTraits::Get_weight>::Morse_Smale_Witten_chain_complex>
+     <GraphType, GetWeight>::Morse_Smale_Witten_chain_complex>
     {
 
       //Types
 
     public:
 
-      typedef T_Morse_theory_based_analyzer_for_weighted_graph_module<ModuleTraits> Self;
+      typedef GraphType                                                  Graph;
 
-      //! \name Traits Requirements
-      //! @{
+      typedef GetWeight                                                  Get_weight;
 
-    public:
-
-      typedef typename ModuleTraits::Graph                                                      Graph;
-
-      typedef typename ModuleTraits::Get_weight                                                 Get_weight;
+      typedef T_Morse_theory_based_analyzer_for_weighted_graph_module<ModuleTraits, Graph, Get_weight> Self;
 
       //! @}
       //! \name Other Types
@@ -1150,7 +1140,7 @@ namespace SBL
       for(unsigned i = 0; i < minima.size(); i++)
 	{
 	  out << this->m_analyzer->get_point(minima[i])
-	      << " infinity "
+	      << " inf "
 	      << this->m_analyzer->get_Morse_function_value(minima[i])
 	      << std::endl;
 	}
@@ -1381,13 +1371,16 @@ namespace SBL
 	      std::ofstream pout(points_filename.c_str());
 	      std::string weights_filename = prefix + "_MSW_chain_complex_weights.txt";
 	      std::ofstream wout(weights_filename.c_str());
+	      std::map<typename Morse_Smale_Witten_chain_complex::Critical_vertex, unsigned> indices;
+	      unsigned i = 0;
 	      for(typename Morse_Smale_Witten_chain_complex::Critical_vertices_iterator
 		    it = this->get_Morse_Smale_Witten_chain_complex()->critical_vertices_begin();
 		  it != this->get_Morse_Smale_Witten_chain_complex()->critical_vertices_end();
-		  it++)
+		  it++, i++)
 		{
 		  pout << (*this->m_nng)[this->get_Morse_Smale_Witten_chain_complex()->get_critical_point(*it)] << std::endl;
 		  wout << (this->get_Morse_Smale_Witten_chain_complex()->get_stable_manifold(*it).size() + 1) << std::endl;
+		  indices.insert(std::make_pair(*it, i));
 		}
 	      pout.close();
 	      wout.close();
@@ -1399,7 +1392,10 @@ namespace SBL
 		  it != this->get_Morse_Smale_Witten_chain_complex()->get_directed_acyclic_graph().edges_end();
 		  it++)
 		{
-		  eout << this->get_Morse_Smale_Witten_chain_complex()->get_directed_acyclic_graph().get_parent(*it) << " " << this->get_Morse_Smale_Witten_chain_complex()->get_directed_acyclic_graph().get_child(*it) << std::endl;
+		  eout << indices[this->get_Morse_Smale_Witten_chain_complex()->get_directed_acyclic_graph().get_parent(*it)]
+		       << " "
+		       << indices[this->get_Morse_Smale_Witten_chain_complex()->get_directed_acyclic_graph().get_child(*it)]
+		       << std::endl;
 		}
 	      
 	      eout.close();
@@ -1410,8 +1406,8 @@ namespace SBL
 
     //! \cond INTERNAL_PUBLIC_METHODS
 
-    template <class ModuleTraits>
-    T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module<ModuleTraits>::
+    template <class ModuleTraits, class GraphType, class GetWeight>
+    T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module<ModuleTraits, GraphType, GetWeight>::
     T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module(void)
       : Base(),
 	m_graph(NULL),
@@ -1419,8 +1415,8 @@ namespace SBL
     {
     }
     
-    template <class ModuleTraits>
-    T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module<ModuleTraits>::
+    template <class ModuleTraits, class GraphType, class GetWeight>
+    T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module<ModuleTraits, GraphType, GetWeight>::
     T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module(const Self& other)
       : Base(other),
 	m_graph(NULL),
@@ -1428,8 +1424,8 @@ namespace SBL
     {
     }
 
-    template <class ModuleTraits>
-    T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module<ModuleTraits>::
+    template <class ModuleTraits, class GraphType, class GetWeight>
+    T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module<ModuleTraits, GraphType, GetWeight>::
     ~T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module(void)
     {
       this->m_graph = NULL;
@@ -1441,25 +1437,25 @@ namespace SBL
 
     //! \endcond
 
-    template <class ModuleTraits>
-    typename T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module<ModuleTraits>::Graph*&
-    T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module<ModuleTraits>::
+    template <class ModuleTraits, class GraphType, class GetWeight>
+    typename T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module<ModuleTraits, GraphType, GetWeight>::Graph*&
+    T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module<ModuleTraits, GraphType, GetWeight>::
     get_weighted_graph(void)
     {
       return this->m_graph;
     }
 
-    template <class ModuleTraits>
-    typename T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module<ModuleTraits>::Morse_function*&
-    T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module<ModuleTraits>::
+    template <class ModuleTraits, class GraphType, class GetWeight>
+    typename T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module<ModuleTraits, GraphType, GetWeight>::Morse_function*&
+    T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module<ModuleTraits, GraphType, GetWeight>::
     get_Morse_function(void)
     {
       return this->m_Morse_function;
     }
 
-    template <class ModuleTraits>
+    template <class ModuleTraits, class GraphType, class GetWeight>
     void
-    T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module<ModuleTraits>::
+    T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module<ModuleTraits, GraphType, GetWeight>::
     run(unsigned verbose, std::ostream& out)
     {
       if(Base::get_Morse_Smale_Witten_chain_complex_filename().compare("") == 0)
@@ -1475,25 +1471,25 @@ namespace SBL
       Base::run(verbose, out);
     }
 
-    template <class ModuleTraits>
+    template <class ModuleTraits, class GraphType, class GetWeight>
     bool
-    T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module<ModuleTraits>::
+    T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module<ModuleTraits, GraphType, GetWeight>::
     is_runnable(void)const
     {
       return true;
     }
 
-    template <class ModuleTraits>
+    template <class ModuleTraits, class GraphType, class GetWeight>
     std::string
-    T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module<ModuleTraits>::
+    T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module<ModuleTraits, GraphType, GetWeight>::
     get_name(void)const
     {
       return "Morse_theory_based_analyzer";
     }
 
-    template <class ModuleTraits>
+    template <class ModuleTraits, class GraphType, class GetWeight>
     void
-    T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module<ModuleTraits>::
+    T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module<ModuleTraits, GraphType, GetWeight>::
     report(const std::string& prefix)
     {
       Base::report(prefix);
@@ -1512,8 +1508,8 @@ namespace SBL
 
     //! \cond INTERNAL_PUBLIC_METHODS
 
-    template <class ModuleTraits>
-    T_Morse_theory_based_analyzer_for_weighted_graph_module<ModuleTraits>::
+    template <class ModuleTraits, class GraphType, class GetWeight>
+    T_Morse_theory_based_analyzer_for_weighted_graph_module<ModuleTraits, GraphType, GetWeight>::
     T_Morse_theory_based_analyzer_for_weighted_graph_module(void)
       : Base(),
 	m_graph(NULL),
@@ -1521,8 +1517,8 @@ namespace SBL
     {
     }
 
-    template <class ModuleTraits>
-    T_Morse_theory_based_analyzer_for_weighted_graph_module<ModuleTraits>::
+    template <class ModuleTraits, class GraphType, class GetWeight>
+    T_Morse_theory_based_analyzer_for_weighted_graph_module<ModuleTraits, GraphType, GetWeight>::
     T_Morse_theory_based_analyzer_for_weighted_graph_module(const Self& other)
       : Base(other),
 	m_graph(NULL),
@@ -1530,8 +1526,8 @@ namespace SBL
     {
     }
 
-    template <class ModuleTraits>
-    T_Morse_theory_based_analyzer_for_weighted_graph_module<ModuleTraits>::
+    template <class ModuleTraits, class GraphType, class GetWeight>
+    T_Morse_theory_based_analyzer_for_weighted_graph_module<ModuleTraits, GraphType, GetWeight>::
     ~T_Morse_theory_based_analyzer_for_weighted_graph_module(void)
     {
       this->m_graph = NULL;
@@ -1543,25 +1539,25 @@ namespace SBL
 
     //! \endcond
 
-    template <class ModuleTraits>
-    typename T_Morse_theory_based_analyzer_for_weighted_graph_module<ModuleTraits>::Graph*&
-    T_Morse_theory_based_analyzer_for_weighted_graph_module<ModuleTraits>::
+    template <class ModuleTraits, class GraphType, class GetWeight>
+    typename T_Morse_theory_based_analyzer_for_weighted_graph_module<ModuleTraits, GraphType, GetWeight>::Graph*&
+    T_Morse_theory_based_analyzer_for_weighted_graph_module<ModuleTraits, GraphType, GetWeight>::
     get_weighted_graph(void)
     {
       return this->m_graph;
     }
 
-    template <class ModuleTraits>
-    typename T_Morse_theory_based_analyzer_for_weighted_graph_module<ModuleTraits>::Morse_function*&
-    T_Morse_theory_based_analyzer_for_weighted_graph_module<ModuleTraits>::
+    template <class ModuleTraits, class GraphType, class GetWeight>
+    typename T_Morse_theory_based_analyzer_for_weighted_graph_module<ModuleTraits, GraphType, GetWeight>::Morse_function*&
+    T_Morse_theory_based_analyzer_for_weighted_graph_module<ModuleTraits, GraphType, GetWeight>::
     get_Morse_function(void)
     {
       return this->m_Morse_function;
     }
 
-    template <class ModuleTraits>
+    template <class ModuleTraits, class GraphType, class GetWeight>
     void
-    T_Morse_theory_based_analyzer_for_weighted_graph_module<ModuleTraits>::
+    T_Morse_theory_based_analyzer_for_weighted_graph_module<ModuleTraits, GraphType, GetWeight>::
     run(unsigned verbose, std::ostream& out)
     {
       if(Base::get_Morse_Smale_Witten_chain_complex_filename().compare("") == 0)
@@ -1577,25 +1573,25 @@ namespace SBL
       Base::run(verbose, out);
     }
 
-    template <class ModuleTraits>
+    template <class ModuleTraits, class GraphType, class GetWeight>
     bool
-    T_Morse_theory_based_analyzer_for_weighted_graph_module<ModuleTraits>::
+    T_Morse_theory_based_analyzer_for_weighted_graph_module<ModuleTraits, GraphType, GetWeight>::
     is_runnable(void)const
     {
       return true;
     }
 
-    template <class ModuleTraits>
+    template <class ModuleTraits, class GraphType, class GetWeight>
     std::string
-    T_Morse_theory_based_analyzer_for_weighted_graph_module<ModuleTraits>::
+    T_Morse_theory_based_analyzer_for_weighted_graph_module<ModuleTraits, GraphType, GetWeight>::
     get_name(void)const
     {
       return "Morse_theory_based_analyzer";
     }
 
-    template <class ModuleTraits>
+    template <class ModuleTraits, class GraphType, class GetWeight>
     void
-    T_Morse_theory_based_analyzer_for_weighted_graph_module<ModuleTraits>::
+    T_Morse_theory_based_analyzer_for_weighted_graph_module<ModuleTraits, GraphType, GetWeight>::
     report(const std::string& prefix)
     {
       Base::report(prefix);

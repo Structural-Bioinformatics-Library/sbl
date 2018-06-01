@@ -429,7 +429,6 @@ on the height criterion, and where selected edges have possibly been
 removed.
 \sbl_end{comment}
 
-
 \section sec-ela-code Programmer's Workflow
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
@@ -451,6 +450,15 @@ T_Energy_landscape_analysis_interface_workflow:
 \anchor fig-ela-workflow 
 
 \dotfile "sbl-energy-landscape-analysis__workflow.dot"
+
+
+\section sec-ela-others Other Utilities
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+This package provides also the program
+sbl-energy-landscape-analysis-graph-star.exe, allowing to
+select/extract/perform statistics on the star of a vertex in a
+weighted graph.
 
 \sbl_end_package_user_manual{Energy_landscape_analysis}
 */

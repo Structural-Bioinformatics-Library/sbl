@@ -3,3 +3,5 @@ no-water = false #Do not load water molecules
 hetatoms = false #Load hetero-atoms
 bif-threshold = "" #Threshold on the number of atoms at an interface
 #hidden bif-viewer = pymol #Viewer for the binary interfaces graph
+#hidden bbif-viewer = pymol #Viewer for the biochemical interfaces graph
+internal-biochem-annotations = true # Report S-S bonds and salt bridges within labels

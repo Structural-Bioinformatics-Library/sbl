@@ -29,7 +29,7 @@
 
 #include <SBL/Modules/Nearest_neighbors_graph_builder_module.hpp>
 
-#include <SBL/Models/Points_d_file_loader.hpp>
+#include <SBL/Models/Conformations_file_loader.hpp>
 
 template <class Traits>
 class T_Morse_theory_based_analyzer_for_conformations_workflow
@@ -37,7 +37,7 @@ class T_Morse_theory_based_analyzer_for_conformations_workflow
 
 public:
 
-  typedef SBL::Models::T_Points_d_file_loader<typename Traits::Point_d>           Points_d_loader;
+  typedef SBL::Models::T_Conformations_file_loader<typename Traits::Point_d>           Points_d_loader;
 
   typedef SBL::Modules::T_Nearest_neighbors_graph_builder_module<Traits>          NNG_module;
 

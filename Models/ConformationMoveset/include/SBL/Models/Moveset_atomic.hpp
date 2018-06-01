@@ -64,6 +64,10 @@
 #include <CGAL/utility.h>
 #endif
 
+#ifndef _SBL_MODELS_CONFORMATION_TRAITS_HPP_
+#include <SBL/Models/Conformation_traits.hpp>
+#endif
+
 namespace SBL
 {
 
@@ -87,7 +91,8 @@ namespace SBL
 
       typedef T_Moveset_atomic<ConformationType> Self;
 
-      typedef typename ConformationType::FT      FT;
+      typedef SBL::Models::T_Conformation_traits<ConformationType>                                     Conformation_traits;
+      typedef typename Conformation_traits::FT                                                     FT;
 
       typedef boost::mt19937                     RNG_type;
       
@@ -115,7 +120,9 @@ namespace SBL
       {
 	std::vector<FT> coordinates;
 	this->make_uniform_displace(delta, C, std::back_inserter(coordinates));
-	return new ConformationType(coordinates.size(), coordinates.begin() ,coordinates.end());
+	ConformationType* c = new ConformationType();
+	Conformation_traits::build(coordinates.size(), coordinates.begin() ,coordinates.end(), *c);
+	return c;
       }
 
     private:
@@ -123,7 +130,7 @@ namespace SBL
       template <class OutputIterator>
       inline OutputIterator make_uniform_displace(const FT& delta, const ConformationType& C, OutputIterator out)
       {
-	for(int i = 0; i < C.dimension()/3; i++)
+	for(std::size_t i = 0; i < Conformation_traits::dimension(C)/3; i++)
 	  {
 	    FT alpha = 2*CGAL_PI*this->m_dice_uniform();
 	    FT r  = 2*this->m_dice_uniform() - 1;
@@ -131,9 +138,9 @@ namespace SBL
 	    FT dy = delta*CGAL::sqrt(1 - r*r) * std::sin(alpha);
 	    FT dz = delta*r;
 
-	    *out = C[3*i  ] + dx;
-	    *out = C[3*i+1] + dy;
-	    *out = C[3*i+2] + dz;
+	    *out = Conformation_traits::at(C,3*i) + dx;
+	    *out = Conformation_traits::at(C,3*i+1) + dy;
+	    *out = Conformation_traits::at(C,3*i+2) + dz;
 	  }
 
 	return out;

@@ -56,6 +56,10 @@
 #include <vector>
 #endif
 
+#ifndef _SBL_MODELS_CONFORMATION_TRAITS_HPP_
+#include <SBL/Models/Conformation_traits.hpp>
+#endif
+
 namespace SBL
 {
 
@@ -87,6 +91,8 @@ namespace SBL
 					       GetParticle, MolecularAlignment>            Self;
 
       typedef Conformation                                                                 Point;
+
+      typedef SBL::Models::T_Conformation_traits<Point>                                    Conformation_traits;
 
       typedef typename InternalDistance::FT                                                FT;
 
@@ -125,6 +131,9 @@ namespace SBL
     public: 
 
       inline FT operator()(const Conformation& p, const Conformation& q)const;
+
+      template <class OutputIterator>
+      inline OutputIterator internal_distances(const Conformation& p, OutputIterator out)const;
   
     };//end class T_Squared_RMSD_internal_distance
 
@@ -203,23 +212,23 @@ namespace SBL
     T_Squared_RMSD_internal_distance<Conformation, InternalDistance, GetParticle, MolecularAlignment>::
     operator()(const Conformation& p, const Conformation& q)const
     {
-      assert(p.dimension() == q.dimension());
-      assert(p.dimension() % 3 == 0);
+      assert(Conformation_traits::dimension(p) == Conformation_traits::dimension(q));
+      assert(Conformation_traits::dimension(p) % 3 == 0);
     
-      unsigned n = p.dimension() / 3;
+      std::size_t n = Conformation_traits::dimension(p) / 3;
 
       std::vector<Particle_rep> points_1(n);
-      for(unsigned i = 0; i < n; i++)
+      for(std::size_t i = 0; i < n; i++)
 	points_1[i] = (*this->m_get_particle)(p, i);
     
       std::vector<Particle_rep> points_2(n);
-      for(unsigned i = 0; i < n; i++)
+      for(std::size_t i = 0; i < n; i++)
 	points_2[(*this->m_alignment)(i)] = (*this->m_get_particle)(q, i);
 
       
       FT dist_cumul = 0;
-      for(unsigned i = 0; i < n; i++)
-	for(unsigned j = 0; j < n; j++)
+      for(std::size_t i = 0; i < n; i++)
+	for(std::size_t j = 0; j < n; j++)
 	  {
 	    FT dist = 
 	      (*this->m_internal_distance)(points_1[i], points_1[j]) - 
@@ -228,6 +237,23 @@ namespace SBL
 	  }
       
       return 2*dist_cumul/(n*(n-1));
+    }
+  
+    template <class Conformation, class InternalDistance, class GetParticle, class MolecularAlignment>
+    template <class OutputIterator>
+    OutputIterator
+    T_Squared_RMSD_internal_distance<Conformation, InternalDistance, GetParticle, MolecularAlignment>::
+    internal_distances(const Conformation& p, OutputIterator out)const
+    {
+      assert(Conformation_traits::dimension(p) % 3 == 0);
+    
+      std::size_t n = Conformation_traits::dimension(p) / 3;
+
+      for(std::size_t i = 0; i < n; i++)
+	for(std::size_t j = 0; j < n; j++)
+	  *out = (*this->m_internal_distance)((*this->m_get_particle)(p, i), (*this->m_get_particle)(p, j));
+      
+      return out;
     }
   
   }//end namespace CSB

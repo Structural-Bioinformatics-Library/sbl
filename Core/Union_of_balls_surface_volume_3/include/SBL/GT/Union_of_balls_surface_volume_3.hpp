@@ -573,7 +573,7 @@ namespace SBL
 		    CGAL::Uncertain<bool> is_degenerated_circumcenter(d <= 0);
 		
 		    //Opposite of "If i am certain, then I check that I am degenerated"
-		    if(is_degenerated_circumcenter.is_certain() && !is_degenerated_circumcenter)
+		    if((is_degenerated_circumcenter.inf() == is_degenerated_circumcenter.sup()) && !is_degenerated_circumcenter)
 		      area += typename Output_kernel::Compute_area_3()(target.get_output_point(this->get_alpha_complex()),
 								       q.get_output_point(this->get_alpha_complex()),
 								       p.get_output_point(this->get_alpha_complex()));
@@ -596,7 +596,7 @@ namespace SBL
 	    //defined by the halfedge. Remove this area.	    
 	    FT_output angle = typename SBL::GT::T_Spherical_kernel_extension_3<SphericalKernel3>::template T_Construct_circular_arc_oriented_angle_3<FT_output>()(C);
 	    CGAL::Uncertain<bool> is_negative_angle(CGAL::sign(angle) == CGAL::NEGATIVE);
-	    if(!is_negative_angle.is_certain() || is_negative_angle)
+	    if((is_negative_angle.inf() != is_negative_angle.sup()) || is_negative_angle)
 	      {
 		angle +=  multiply_by_pi(2);
 	      }
@@ -604,7 +604,7 @@ namespace SBL
 	    FT_output circular_arc_segment_area = this->m_ft_converter(C.squared_radius())*(angle - get_sin(angle))/2;
 	    
 	    CGAL::Uncertain<bool> is_larger_than_pi(CGAL::sign(multiply_by_pi(1) - angle) == CGAL::NEGATIVE);
-	    if(!is_larger_than_pi.is_certain() || is_larger_than_pi)
+	    if((is_larger_than_pi.inf() != is_larger_than_pi.sup()) || is_larger_than_pi)
 	      {
 	    	circular_arc_segment_area = multiply_by_pi(this->m_ft_converter(C.squared_radius())) - circular_arc_segment_area;
 	      }

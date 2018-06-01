@@ -13,8 +13,8 @@ public:
   class Get_weight
   {    
     typedef boost::graph_traits<Graph>                               Graph_traits;
-    typedef typename Graph_traits::vertex_descriptor                 Vertex;
-    typedef typename Graph_traits::edge_descriptor                   Edge;
+    typedef Graph_traits::vertex_descriptor                 Vertex;
+    typedef Graph_traits::edge_descriptor                   Edge;
   public:
     typedef Vertex                                                   value_type;
     typedef NT                                                       FT;    
@@ -26,17 +26,17 @@ public:
 };
 
 
-typedef T_Graph_loader<Traits::Graph, Traits::NT>  Graph_loader;
+typedef SBL::Models::T_Graph_loader<Traits::Graph, Traits::NT>  Graph_loader;
 typedef SBL::Modules::T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module<Traits> MTB_analyzer_module;
 
 int main(int argc, char *argv[]){
-
+  
   if(argc < 3)
     return 0;
 
   Graph_loader loader;
-  loader.m_vertex_weights_file_name = argv[1];
-  loader.m_edges_file_name = argv[2];
+  loader.s_vertex_weights_file_name = argv[1];
+  loader.s_edges_file_name = argv[2];
   loader.load(true);
   
   MTB_analyzer_module module;

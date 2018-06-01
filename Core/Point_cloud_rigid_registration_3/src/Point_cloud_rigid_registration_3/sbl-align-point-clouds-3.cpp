@@ -3,13 +3,13 @@
 #include <CGAL/Cartesian_d.h>
 #include <CGAL/Cartesian.h>
 #include <SBL/GT/Point_cloud_rigid_registration_3.hpp>
-#include <SBL/Models/Conformations_file_loader.hpp>
+#include <SBL/Models/Points_d_file_loader.hpp>
 #include <boost/progress.hpp>
 
 typedef double                                             FT;
 typedef CGAL::Cartesian_d<FT>                              K;
 typedef CGAL::Cartesian<FT>                                K3;
-typedef SBL::Models::T_Conformations_file_loader<K::Point_d>    Points_d_loader;
+typedef SBL::Models::T_Points_d_file_loader<K::Point_d>    Points_d_loader;
 typedef SBL::GT::T_Point_cloud_rigid_registration_3<FT>    Registration_3;
 
 void parse_command_line(int argc, char*argv[], Points_d_loader& loader)
@@ -57,35 +57,35 @@ int main(int argc, char *argv[])
   parse_command_line(argc, argv, loader);
   loader.load(true, std::cout);
     
-  if(loader.get_number_of_loaded_geometric_model_ensembles() != 2)
+  if(loader.get_number_of_loaded_data() != 2)
     {
       std::cerr << "Error: two input files are required !" << std::endl;
       return -1;
     }
 
   std::vector<K3::Point_3> reference_cloud;
-  for(unsigned i = 0; i < loader.get_geometric_model_ensemble(0)[0].dimension()/3; i++)
-    reference_cloud.push_back(K3::Point_3(loader.get_geometric_model_ensemble(0)[0][i*3],
-					  loader.get_geometric_model_ensemble(0)[0][i*3 + 1],
-					  loader.get_geometric_model_ensemble(0)[0][i*3 + 2]));
+  for(unsigned i = 0; i < loader.get_data(0)[0].dimension()/3; i++)
+    reference_cloud.push_back(K3::Point_3(loader.get_data(0)[0][i*3],
+					  loader.get_data(0)[0][i*3 + 1],
+					  loader.get_data(0)[0][i*3 + 2]));
      
   Registration_3 registration;
   std::ofstream out("aligned_point_clouds.txt");
-  boost::progress_display show_progress(loader.get_geometric_model_ensemble(1).size());
-  for(unsigned i = 0; i < loader.get_geometric_model_ensemble(1).size(); i++)
+  boost::progress_display show_progress(loader.get_data(1).size());
+  for(unsigned i = 0; i < loader.get_data(1).size(); i++)
     {
       std::vector<K3::Point_3> cloud;
-      for(unsigned j = 0; j < loader.get_geometric_model_ensemble(1)[i].dimension()/3; j++)
-	cloud.push_back(K3::Point_3(loader.get_geometric_model_ensemble(0)[i][j*3],
-				    loader.get_geometric_model_ensemble(0)[i][j*3 + 1],
-				    loader.get_geometric_model_ensemble(0)[i][j*3 + 2]));
+      for(unsigned j = 0; j < loader.get_data(1)[i].dimension()/3; j++)
+	cloud.push_back(K3::Point_3(loader.get_data(1)[i][j*3],
+				    loader.get_data(1)[i][j*3 + 1],
+				    loader.get_data(1)[i][j*3 + 2]));
 
-      std::vector<K::FT> registered_cloud;
+      std::vector<K3::Point_3> registered_cloud;
       registration(reference_cloud, cloud, std::back_inserter(registered_cloud));
 
-      out << registered_cloud.size();
+      out << registered_cloud.size()*3;
       for(unsigned j = 0; j < registered_cloud.size(); j++)
-	out << " " << registered_cloud[j];
+	out << " " << registered_cloud[j].x() << " " << registered_cloud[j].y() << " " << registered_cloud[j].z();
       out << std::endl;
       ++show_progress;
     }

@@ -1,4 +1,4 @@
-#include <SBL/IO/Multiple_archives_serialization_xml_archive.hpp>
+#include <SBL/IO/Multiple_archives_serialization_xml_iarchive.hpp>
 #include <iostream>
 #include <fstream>
 #include <boost/serialization/list.hpp>

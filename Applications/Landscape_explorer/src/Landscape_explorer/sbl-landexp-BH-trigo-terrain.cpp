@@ -9,9 +9,9 @@
 #include <CGAL/Cartesian.h>
 
 //Explorer
-#include <SBL/Models/Geometric_conformation_traits.hpp>
-#include <SBL/Models/Conformation_with_implicit_height_traits.hpp>
-#include <SBL/CSB/Real_value_function_minimizer.hpp>
+#include <SBL/Models/Conformation_traits_vector.hpp>
+#include <SBL/Models/Conformation_traits_with_implicit_height.hpp>
+#include <SBL/CSB/Real_value_function_minimizer_LBFGS.hpp>
 #include "Exploration_algorithm_basins_hopping.hpp"
 #include "Exploration_parameters.hpp"
 #include "Distance_functions.hpp"
@@ -28,15 +28,15 @@ typedef Polynomial_function_traits::Get_height                    Get_height;
 
 typedef Polynomial_function_traits::Get_gradient                  Get_gradient;
 
-typedef SBL::Models::T_Conformation_with_implicit_height_traits
-<Get_height>                                                      EL_sample_traits;
-
-typedef EL_sample_traits::Conformation                            EL_sample_type;
+typedef std::vector<FT> Conformation;
+typedef SBL::Models::T_Conformation_with_implicit_height
+<Conformation, Get_height>                                       EL_sample_type;
+typedef SBL::Models::T_Conformation_traits<EL_sample_type>       EL_sample_traits;
 
 typedef T_Euclidean_distance<EL_sample_type, FT>                  Distance;
 
 //Quench a 2D point
-typedef SBL::CSB::T_Real_value_function_minimizer
+typedef SBL::CSB::T_Real_value_function_minimizer_LBFGS
 <EL_sample_type, Get_height, Get_gradient>                        Quencher;
 
 //Generation of a random 2D point
@@ -58,7 +58,9 @@ public:
     for(unsigned i = 0; i < Polynomial_function_traits::dimension; i++ ) { 
       coords.push_back(dice());
     }
-    return EL_sample_type(coords.size(), coords.begin(), coords.end());
+    EL_sample_type c;
+    EL_sample_traits::build(coords.size(), coords.begin(), coords.end(), c);
+    return c;
   }
 };
 

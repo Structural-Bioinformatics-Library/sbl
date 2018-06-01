@@ -1,17 +1,21 @@
 project(Earth_mover_distance)
 
 CMAKE_MINIMUM_REQUIRED(VERSION 2.6)
-
-set(SBL_USE_LIBS CGAL MPFR GMP Boost)
+add_definitions(-std=c++11)
+set(SBL_USE_LIBS CGAL MPFR GMP Boost Seqan)
 set(SBL_USE_OPT_LIBS LP_SOLVE)
 find_package(SBL)
 
 if ( SBL_FOUND )
   include(${SBL_USE_FILE})
 
-  create_sbl_application(sbl-transition-graph-from-voronoi-diagram)  
-  create_sbl_application(sbl-emd-wp-euclid)
-  create_sbl_application(sbl-emd-graph-euclid)
-  create_sbl_application(sbl-emd-tg-euclid)
-  create_sbl_application(sbl-emd-tg-lrmsd)
+  if(NOT SBL_MISSING_DEPENDENCIES)
+    create_sbl_application(sbl-transition-graph-from-voronoi-diagram)  
+    create_sbl_application(sbl-emd-wp-euclid)
+    create_sbl_application(sbl-emd-graph-euclid)
+    create_sbl_application(sbl-emd-tg-euclid)
+    create_sbl_application(sbl-emd-tg-lrmsd)
+    create_sbl_application(sbl-emd-sequences)
+  endif()
+  
 endif()

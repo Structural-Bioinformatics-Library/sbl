@@ -85,6 +85,8 @@ namespace SBL
       typedef SBL::Modules::Module_base                                                  Base;
 
       typedef typename ModuleTraits::Conformation                                        Conformation;
+      
+      typedef typename ModuleTraits::Conformation_traits                                 Conformation_traits;
 
       typedef typename ModuleTraits::FT                                                  FT;
 
@@ -166,7 +168,7 @@ namespace SBL
       template <class InputIterator>
       inline void compute_bounding_box(InputIterator begin, InputIterator end);
 
-      inline void compute_rotated_matrix(int dimension, const Matrix& ref, const Matrix& M, Matrix& res);
+      inline void compute_rotated_matrix(std::size_t dimension, const Matrix& ref, const Matrix& M, Matrix& res);
 
       inline void compute_centered_matrix(const Conformation& p, Matrix& M);
 
@@ -280,11 +282,13 @@ namespace SBL
       std::list<double> bbox_stats; 
       std::list<double> bbox; 
       std::list<double> rmsf;
-      
+
+      if(m_lengths_bb.size() == 0)
+	return;
       std::copy(m_rmsf.begin(), m_rmsf.end(), std::back_inserter(rmsf));
 
       // std::cout<<"RMSF" << m_rmsf.size() << rmsf.size()<<std::endl;
-	             typename std::multimap<double, unsigned>::const_iterator median = m_lengths_bb.begin();
+      typename std::multimap<double, unsigned>::const_iterator median = m_lengths_bb.begin();
       std::advance(median, m_lengths_bb.size() / 2);
 
       double mean = 0;
@@ -315,7 +319,7 @@ namespace SBL
     template <class ModuleTraits>
     void
     T_Conformational_ensemble_sampling_diversity_analysis_module<ModuleTraits>::
-    compute_rotated_matrix(int dimension, const Matrix& ref, const Matrix& M, Matrix& res)
+    compute_rotated_matrix(std::size_t dimension, const Matrix& ref, const Matrix& M, Matrix& res)
     {
       // 2. opt translation
       // 2a. Covariance matrix C = M1 * M2^t; then, decompose C as C = V S W^t
@@ -328,8 +332,8 @@ namespace SBL
       assert(CGAL::sign((W*V.transpose()).determinant()) == CGAL::sign(C.determinant()));
 
       Matrix E(dimension, dimension);
-      for(unsigned i = 0; i < dimension; i++)
-	for(unsigned j = 0; j < dimension; j++)
+      for(std::size_t i = 0; i < dimension; i++)
+	for(std::size_t j = 0; j < dimension; j++)
 	  if(i == j && i + 1 < dimension)
 	    E(i, j) = 1;
 	  else if(i == j && i + 1 == dimension)
@@ -349,16 +353,16 @@ namespace SBL
     T_Conformational_ensemble_sampling_diversity_analysis_module<ModuleTraits>::
     compute_centered_matrix(const Conformation& p, Matrix& M)
     {
-      assert(p.dimension() % 3 == 0);
+      assert(Conformation_traits::dimension(p) % 3 == 0);
 
       std::list<Point_3> points;
-      for(unsigned i = 0; i < p.dimension(); i += 3)
-	points.push_back(Point_3(p[i], p[i+1], p[i+2]));
+      for(std::size_t i = 0; i < Conformation_traits::dimension(p); i += 3)
+	points.push_back(Point_3(Conformation_traits::at(p, i), Conformation_traits::at(p, i+1), Conformation_traits::at(p, i+2)));
   
       Point_3 centroid = CGAL::centroid(points.begin(), points.end());
-      for(unsigned i = 0; i < p.dimension(); i++)
-	M(i % 3, i / 3) = p[i] - centroid[p.dimension() % 3]; 
-
+      for(std::size_t i = 0; i < Conformation_traits::dimension(p); i++)
+	M(i % 3, i / 3) = Conformation_traits::at(p, i) - centroid[Conformation_traits::dimension(p) % 3]; 
+      
     }
     
     template <class ModuleTraits>
@@ -370,7 +374,7 @@ namespace SBL
       std::list<Matrix> matrices;
       for(InputIterator it = begin; it != end; it++)
 	{
-	  Matrix M(3, (begin->dimension() / 3));
+	  Matrix M(3, (Conformation_traits::dimension(*begin) / 3));
 	  compute_centered_matrix(*it, M);
 	  matrices.push_back(M);
 	}
@@ -380,7 +384,7 @@ namespace SBL
 	  *out = *it;
 	else
 	  {
-	    Matrix M(3, (begin->dimension() / 3));
+	    Matrix M(3, (Conformation_traits::dimension(*begin) / 3));
 	    compute_rotated_matrix(3, *matrices.begin(), *it, M);
 	    *out = M;
 	  }

@@ -50,6 +50,7 @@ int main(){
 
   Graph G;
   NNG_builder builder;
+  builder.compute_sym = true;
   builder(points.begin(), points.end(), G);
 
   Distance dist(G);

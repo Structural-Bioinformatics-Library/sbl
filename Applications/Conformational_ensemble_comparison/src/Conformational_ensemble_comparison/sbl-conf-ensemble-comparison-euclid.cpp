@@ -2,20 +2,21 @@
 
 #include "Conformational_ensemble_comparison_traits.hpp"
 #include "Conformational_ensemble_comparison_workflow.hpp"
-#include<SBL/Models/Geometric_conformation_traits.hpp>
 
-
-typedef SBL::Models::T_Geometric_conformation_traits<>              Conformation_traits;
-typedef Conformation_traits::Conformation                           Sample;
-typedef Conformation_traits::Geometric_kernel                       K;
+typedef std::vector<double> Conformation;
+typedef SBL::Models::T_Conformation_traits<Conformation>              Conformation_traits;
+typedef CGAL::Cartesian_d<double> K;
 class Distance
 {
 public:
   typedef K::FT FT;
-  typedef Sample Point;
+  typedef Conformation Point;
   inline FT operator()(const Point& p, const Point& q)const
   {
-    return CGAL::sqrt((p - q).squared_length());
+    FT d = 0;
+    for(std::size_t i = 0; i < Conformation_traits::dimension(p); i++)
+      d += (Conformation_traits::at(p, i) - Conformation_traits::at(q, i))*(Conformation_traits::at(p, i) - Conformation_traits::at(q, i));
+    return CGAL::sqrt(d);
   }
 };
 

@@ -7,5 +7,8 @@ find_package(SBL)
 if(SBL_FOUND)
   
   include(${SBL_USE_FILE})
-  create_sbl_application(sbl-align-point-clouds-3)
+  if(NOT SBL_MISSING_DEPENDENCIES)
+    create_sbl_application(sbl-align-point-clouds-3)
+  endif()
+  
 endif()

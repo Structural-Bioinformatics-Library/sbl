@@ -1,0 +1,13 @@
+v = 1
+l = true
+o = IMPLICIT
+init-sample = data/ala5.txt
+nb-main-selector = 10
+moveset-mode = atomic
+nb-samples = 100
+d = results
+cs-pdb-files = data/ala5.pdb
+ff-parameters-filename = data/amber.xml
+ff-length-in-nanometer = true
+ff-energy-in-kilojoule = true
+ff-charge-in-coulomb = true

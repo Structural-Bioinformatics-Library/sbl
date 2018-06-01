@@ -132,6 +132,8 @@ private:
 
   Workflow_vertex                             m_alpha_complex_vertex;
 
+  Workflow_vertex                             m_volume;
+
   //! \cond INTERNAL_PUBLIC_METHODS
 
   //! @}
@@ -177,6 +179,14 @@ private :
 
   //! Initializes the workflow by adding loaders, modules, and flows.
   inline void build(void);
+
+public:
+  
+  //! Access to the volume engine :
+  inline Surface_volume_module& get_volume_module(void);
+
+  //! Access to the output prefix :
+  inline std::string get_output_prefix(void)const;
 
 };//end class T_Space_filling_model_surface_volume
 
@@ -275,12 +285,29 @@ build(void)
   this->m_workflow.make_optional_module(sampler, "sampler", "Run the boundary sampler");
   this->m_workflow.make_module_flow(boundary, sampler, &set_boundary_for_sampler, "boundary");
   
-  Workflow_vertex volume = this->m_workflow.template register_module<Surface_volume_module>("Surface / Volume");
-  this->m_workflow.make_module_flow(boundary, volume, &set_boundary_for_volume, "boundary");
+  this->m_volume = this->m_workflow.template register_module<Surface_volume_module>("Surface / Volume");
+  this->m_workflow.make_module_flow(boundary, this->m_volume, &set_boundary_for_volume, "boundary");
   
+  this->m_workflow.set_end_module(this->m_alpha_complex_vertex);
   this->m_workflow.set_end_module(boundary);
   this->m_workflow.set_end_module(sampler);
-  this->m_workflow.set_end_module(volume);
+  this->m_workflow.set_end_module(this->m_volume);
+}
+
+template <class Traits, class OutputArchive>
+typename T_Space_filling_model_surface_volume_workflow<Traits, OutputArchive>::Surface_volume_module&
+T_Space_filling_model_surface_volume_workflow<Traits, OutputArchive>::
+get_volume_module(void)
+{
+  return (Surface_volume_module&)this->m_workflow.get_module(this->m_volume);
+}
+
+template <class Traits, class OutputArchive>
+std::string
+T_Space_filling_model_surface_volume_workflow<Traits, OutputArchive>::
+get_output_prefix(void)const
+{
+  return this->m_workflow.get_output_prefix();
 }
 
 #endif

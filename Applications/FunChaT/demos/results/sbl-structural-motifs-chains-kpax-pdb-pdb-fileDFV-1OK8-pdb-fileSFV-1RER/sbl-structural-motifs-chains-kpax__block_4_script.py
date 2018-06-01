@@ -1,0 +1,2131 @@
+import pymol
+from pymol.cgo import *
+
+from pymol.vfont import plain
+
+cgolist = None
+
+cmd.load("/run/netsop/u/home-sam/home/rtetley/projects/proj-soft/sbl/Applications/FunChaT/demos/data/pdb/DFV-1OK8.pdb")
+cmd.load("/run/netsop/u/home-sam/home/rtetley/projects/proj-soft/sbl/Applications/FunChaT/demos/data/pdb/SFV-1RER.pdb")
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 24 and name N)"
+else:
+   selection = "(chain A and resid 24 and name N)"
+pymol.cmd.select('sele', "element N and name N ")
+pymol.cmd.alter('sele', "vdw=3.05")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 24 and name CA)"
+else:
+   selection = "(chain A and resid 24 and name CA)"
+pymol.cmd.select('sele', "element C and name CA ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 24 and name C)"
+else:
+   selection = "(chain A and resid 24 and name C)"
+pymol.cmd.select('sele', "element C and name C ")
+pymol.cmd.alter('sele', "vdw=3.16")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 24 and name O)"
+else:
+   selection = "(chain A and resid 24 and name O)"
+pymol.cmd.select('sele', "element O and name O ")
+pymol.cmd.alter('sele', "vdw=2.8")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 24 and name CB)"
+else:
+   selection = "(chain A and resid 24 and name CB)"
+pymol.cmd.select('sele', "element C and name CB ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 24 and name CG1)"
+else:
+   selection = "(chain A and resid 24 and name CG1)"
+pymol.cmd.select('sele', "element C and name CG1 ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 24 and name CG2)"
+else:
+   selection = "(chain A and resid 24 and name CG2)"
+pymol.cmd.select('sele', "element C and name CG2 ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 25 and name N)"
+else:
+   selection = "(chain A and resid 25 and name N)"
+pymol.cmd.select('sele', "element N and name N ")
+pymol.cmd.alter('sele', "vdw=3.05")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 25 and name CA)"
+else:
+   selection = "(chain A and resid 25 and name CA)"
+pymol.cmd.select('sele', "element C and name CA ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 25 and name C)"
+else:
+   selection = "(chain A and resid 25 and name C)"
+pymol.cmd.select('sele', "element C and name C ")
+pymol.cmd.alter('sele', "vdw=3.16")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 25 and name O)"
+else:
+   selection = "(chain A and resid 25 and name O)"
+pymol.cmd.select('sele', "element O and name O ")
+pymol.cmd.alter('sele', "vdw=2.8")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 25 and name CB)"
+else:
+   selection = "(chain A and resid 25 and name CB)"
+pymol.cmd.select('sele', "element C and name CB ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 25 and name CG)"
+else:
+   selection = "(chain A and resid 25 and name CG)"
+pymol.cmd.select('sele', "element C and name CG ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 25 and name CD1)"
+else:
+   selection = "(chain A and resid 25 and name CD1)"
+pymol.cmd.select('sele', "element C and name CD1 ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 25 and name CD2)"
+else:
+   selection = "(chain A and resid 25 and name CD2)"
+pymol.cmd.select('sele', "element C and name CD2 ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 26 and name N)"
+else:
+   selection = "(chain A and resid 26 and name N)"
+pymol.cmd.select('sele', "element N and name N ")
+pymol.cmd.alter('sele', "vdw=3.05")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 26 and name CA)"
+else:
+   selection = "(chain A and resid 26 and name CA)"
+pymol.cmd.select('sele', "element C and name CA ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 26 and name C)"
+else:
+   selection = "(chain A and resid 26 and name C)"
+pymol.cmd.select('sele', "element C and name C ")
+pymol.cmd.alter('sele', "vdw=3.16")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 26 and name O)"
+else:
+   selection = "(chain A and resid 26 and name O)"
+pymol.cmd.select('sele', "element O and name O ")
+pymol.cmd.alter('sele', "vdw=2.8")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 26 and name CB)"
+else:
+   selection = "(chain A and resid 26 and name CB)"
+pymol.cmd.select('sele', "element C and name CB ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 26 and name CG)"
+else:
+   selection = "(chain A and resid 26 and name CG)"
+pymol.cmd.select('sele', "element C and name CG ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 26 and name CD)"
+else:
+   selection = "(chain A and resid 26 and name CD)"
+pymol.cmd.select('sele', "element C and name CD ")
+pymol.cmd.alter('sele', "vdw=3.16")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 26 and name OE1)"
+else:
+   selection = "(chain A and resid 26 and name OE1)"
+pymol.cmd.select('sele', "element O and name OE1 ")
+pymol.cmd.alter('sele', "vdw=2.8")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 26 and name OE2)"
+else:
+   selection = "(chain A and resid 26 and name OE2)"
+pymol.cmd.select('sele', "element O and name OE2 ")
+pymol.cmd.alter('sele', "vdw=2.8")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 27 and name N)"
+else:
+   selection = "(chain A and resid 27 and name N)"
+pymol.cmd.select('sele', "element N and name N ")
+pymol.cmd.alter('sele', "vdw=3.05")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 27 and name CA)"
+else:
+   selection = "(chain A and resid 27 and name CA)"
+pymol.cmd.select('sele', "element C and name CA ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 27 and name C)"
+else:
+   selection = "(chain A and resid 27 and name C)"
+pymol.cmd.select('sele', "element C and name C ")
+pymol.cmd.alter('sele', "vdw=3.16")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 27 and name O)"
+else:
+   selection = "(chain A and resid 27 and name O)"
+pymol.cmd.select('sele', "element O and name O ")
+pymol.cmd.alter('sele', "vdw=2.8")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 27 and name CB)"
+else:
+   selection = "(chain A and resid 27 and name CB)"
+pymol.cmd.select('sele', "element C and name CB ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 27 and name CG)"
+else:
+   selection = "(chain A and resid 27 and name CG)"
+pymol.cmd.select('sele', "element C and name CG ")
+pymol.cmd.alter('sele', "vdw=3.16")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 27 and name ND1)"
+else:
+   selection = "(chain A and resid 27 and name ND1)"
+pymol.cmd.select('sele', "element N and name ND1 ")
+pymol.cmd.alter('sele', "vdw=3.05")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 27 and name CD2)"
+else:
+   selection = "(chain A and resid 27 and name CD2)"
+pymol.cmd.select('sele', "element C and name CD2 ")
+pymol.cmd.alter('sele', "vdw=3.16")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 27 and name CE1)"
+else:
+   selection = "(chain A and resid 27 and name CE1)"
+pymol.cmd.select('sele', "element C and name CE1 ")
+pymol.cmd.alter('sele', "vdw=3.16")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 27 and name NE2)"
+else:
+   selection = "(chain A and resid 27 and name NE2)"
+pymol.cmd.select('sele', "element N and name NE2 ")
+pymol.cmd.alter('sele', "vdw=3.05")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 31 and name N)"
+else:
+   selection = "(chain A and resid 31 and name N)"
+pymol.cmd.select('sele', "element N and name N ")
+pymol.cmd.alter('sele', "vdw=3.05")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 31 and name CA)"
+else:
+   selection = "(chain A and resid 31 and name CA)"
+pymol.cmd.select('sele', "element C and name CA ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 31 and name C)"
+else:
+   selection = "(chain A and resid 31 and name C)"
+pymol.cmd.select('sele', "element C and name C ")
+pymol.cmd.alter('sele', "vdw=3.16")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 31 and name O)"
+else:
+   selection = "(chain A and resid 31 and name O)"
+pymol.cmd.select('sele', "element O and name O ")
+pymol.cmd.alter('sele', "vdw=2.8")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 31 and name CB)"
+else:
+   selection = "(chain A and resid 31 and name CB)"
+pymol.cmd.select('sele', "element C and name CB ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 31 and name CG1)"
+else:
+   selection = "(chain A and resid 31 and name CG1)"
+pymol.cmd.select('sele', "element C and name CG1 ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 31 and name CG2)"
+else:
+   selection = "(chain A and resid 31 and name CG2)"
+pymol.cmd.select('sele', "element C and name CG2 ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 45 and name N)"
+else:
+   selection = "(chain A and resid 45 and name N)"
+pymol.cmd.select('sele', "element N and name N ")
+pymol.cmd.alter('sele', "vdw=3.05")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 45 and name CA)"
+else:
+   selection = "(chain A and resid 45 and name CA)"
+pymol.cmd.select('sele', "element C and name CA ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 45 and name C)"
+else:
+   selection = "(chain A and resid 45 and name C)"
+pymol.cmd.select('sele', "element C and name C ")
+pymol.cmd.alter('sele', "vdw=3.16")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 45 and name O)"
+else:
+   selection = "(chain A and resid 45 and name O)"
+pymol.cmd.select('sele', "element O and name O ")
+pymol.cmd.alter('sele', "vdw=2.8")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 45 and name CB)"
+else:
+   selection = "(chain A and resid 45 and name CB)"
+pymol.cmd.select('sele', "element C and name CB ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 45 and name CG)"
+else:
+   selection = "(chain A and resid 45 and name CG)"
+pymol.cmd.select('sele', "element C and name CG ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 45 and name CD1)"
+else:
+   selection = "(chain A and resid 45 and name CD1)"
+pymol.cmd.select('sele', "element C and name CD1 ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 45 and name CD2)"
+else:
+   selection = "(chain A and resid 45 and name CD2)"
+pymol.cmd.select('sele', "element C and name CD2 ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 140 and name N)"
+else:
+   selection = "(chain A and resid 140 and name N)"
+pymol.cmd.select('sele', "element N and name N ")
+pymol.cmd.alter('sele', "vdw=3.05")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 140 and name CA)"
+else:
+   selection = "(chain A and resid 140 and name CA)"
+pymol.cmd.select('sele', "element C and name CA ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 140 and name C)"
+else:
+   selection = "(chain A and resid 140 and name C)"
+pymol.cmd.select('sele', "element C and name C ")
+pymol.cmd.alter('sele', "vdw=3.16")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 140 and name O)"
+else:
+   selection = "(chain A and resid 140 and name O)"
+pymol.cmd.select('sele', "element O and name O ")
+pymol.cmd.alter('sele', "vdw=2.8")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 140 and name CB)"
+else:
+   selection = "(chain A and resid 140 and name CB)"
+pymol.cmd.select('sele', "element C and name CB ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 140 and name CG1)"
+else:
+   selection = "(chain A and resid 140 and name CG1)"
+pymol.cmd.select('sele', "element C and name CG1 ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 140 and name CG2)"
+else:
+   selection = "(chain A and resid 140 and name CG2)"
+pymol.cmd.select('sele', "element C and name CG2 ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 163 and name N)"
+else:
+   selection = "(chain A and resid 163 and name N)"
+pymol.cmd.select('sele', "element N and name N ")
+pymol.cmd.alter('sele', "vdw=3.05")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 163 and name CA)"
+else:
+   selection = "(chain A and resid 163 and name CA)"
+pymol.cmd.select('sele', "element C and name CA ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 163 and name C)"
+else:
+   selection = "(chain A and resid 163 and name C)"
+pymol.cmd.select('sele', "element C and name C ")
+pymol.cmd.alter('sele', "vdw=3.16")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 163 and name O)"
+else:
+   selection = "(chain A and resid 163 and name O)"
+pymol.cmd.select('sele', "element O and name O ")
+pymol.cmd.alter('sele', "vdw=2.8")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 163 and name CB)"
+else:
+   selection = "(chain A and resid 163 and name CB)"
+pymol.cmd.select('sele', "element C and name CB ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 163 and name CG)"
+else:
+   selection = "(chain A and resid 163 and name CG)"
+pymol.cmd.select('sele', "element C and name CG ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 163 and name CD)"
+else:
+   selection = "(chain A and resid 163 and name CD)"
+pymol.cmd.select('sele', "element C and name CD ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 163 and name CE)"
+else:
+   selection = "(chain A and resid 163 and name CE)"
+pymol.cmd.select('sele', "element C and name CE ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 163 and name NZ)"
+else:
+   selection = "(chain A and resid 163 and name NZ)"
+pymol.cmd.select('sele', "element N and name NZ ")
+pymol.cmd.alter('sele', "vdw=2.9")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 164 and name N)"
+else:
+   selection = "(chain A and resid 164 and name N)"
+pymol.cmd.select('sele', "element N and name N ")
+pymol.cmd.alter('sele', "vdw=3.05")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 164 and name CA)"
+else:
+   selection = "(chain A and resid 164 and name CA)"
+pymol.cmd.select('sele', "element C and name CA ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 164 and name C)"
+else:
+   selection = "(chain A and resid 164 and name C)"
+pymol.cmd.select('sele', "element C and name C ")
+pymol.cmd.alter('sele', "vdw=3.16")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 164 and name O)"
+else:
+   selection = "(chain A and resid 164 and name O)"
+pymol.cmd.select('sele', "element O and name O ")
+pymol.cmd.alter('sele', "vdw=2.8")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 164 and name CB)"
+else:
+   selection = "(chain A and resid 164 and name CB)"
+pymol.cmd.select('sele', "element C and name CB ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 164 and name CG1)"
+else:
+   selection = "(chain A and resid 164 and name CG1)"
+pymol.cmd.select('sele', "element C and name CG1 ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 164 and name CG2)"
+else:
+   selection = "(chain A and resid 164 and name CG2)"
+pymol.cmd.select('sele', "element C and name CG2 ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 164 and name CD1)"
+else:
+   selection = "(chain A and resid 164 and name CD1)"
+pymol.cmd.select('sele', "element C and name CD1 ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 170 and name N)"
+else:
+   selection = "(chain A and resid 170 and name N)"
+pymol.cmd.select('sele', "element N and name N ")
+pymol.cmd.alter('sele', "vdw=3.05")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 170 and name CA)"
+else:
+   selection = "(chain A and resid 170 and name CA)"
+pymol.cmd.select('sele', "element C and name CA ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 170 and name C)"
+else:
+   selection = "(chain A and resid 170 and name C)"
+pymol.cmd.select('sele', "element C and name C ")
+pymol.cmd.alter('sele', "vdw=3.16")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 170 and name O)"
+else:
+   selection = "(chain A and resid 170 and name O)"
+pymol.cmd.select('sele', "element O and name O ")
+pymol.cmd.alter('sele', "vdw=2.8")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 170 and name CB)"
+else:
+   selection = "(chain A and resid 170 and name CB)"
+pymol.cmd.select('sele', "element C and name CB ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 170 and name CG1)"
+else:
+   selection = "(chain A and resid 170 and name CG1)"
+pymol.cmd.select('sele', "element C and name CG1 ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 170 and name CG2)"
+else:
+   selection = "(chain A and resid 170 and name CG2)"
+pymol.cmd.select('sele', "element C and name CG2 ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 170 and name CD1)"
+else:
+   selection = "(chain A and resid 170 and name CD1)"
+pymol.cmd.select('sele', "element C and name CD1 ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 181 and name N)"
+else:
+   selection = "(chain A and resid 181 and name N)"
+pymol.cmd.select('sele', "element N and name N ")
+pymol.cmd.alter('sele', "vdw=3.05")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 181 and name CA)"
+else:
+   selection = "(chain A and resid 181 and name CA)"
+pymol.cmd.select('sele', "element C and name CA ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 181 and name C)"
+else:
+   selection = "(chain A and resid 181 and name C)"
+pymol.cmd.select('sele', "element C and name C ")
+pymol.cmd.alter('sele', "vdw=3.16")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 181 and name O)"
+else:
+   selection = "(chain A and resid 181 and name O)"
+pymol.cmd.select('sele', "element O and name O ")
+pymol.cmd.alter('sele', "vdw=2.8")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 181 and name CB)"
+else:
+   selection = "(chain A and resid 181 and name CB)"
+pymol.cmd.select('sele', "element C and name CB ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 181 and name CG1)"
+else:
+   selection = "(chain A and resid 181 and name CG1)"
+pymol.cmd.select('sele', "element C and name CG1 ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 181 and name CG2)"
+else:
+   selection = "(chain A and resid 181 and name CG2)"
+pymol.cmd.select('sele', "element C and name CG2 ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 183 and name N)"
+else:
+   selection = "(chain A and resid 183 and name N)"
+pymol.cmd.select('sele', "element N and name N ")
+pymol.cmd.alter('sele', "vdw=3.05")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 183 and name CA)"
+else:
+   selection = "(chain A and resid 183 and name CA)"
+pymol.cmd.select('sele', "element C and name CA ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 183 and name C)"
+else:
+   selection = "(chain A and resid 183 and name C)"
+pymol.cmd.select('sele', "element C and name C ")
+pymol.cmd.alter('sele', "vdw=3.16")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 183 and name O)"
+else:
+   selection = "(chain A and resid 183 and name O)"
+pymol.cmd.select('sele', "element O and name O ")
+pymol.cmd.alter('sele', "vdw=2.8")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 183 and name CB)"
+else:
+   selection = "(chain A and resid 183 and name CB)"
+pymol.cmd.select('sele', "element C and name CB ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 183 and name CG)"
+else:
+   selection = "(chain A and resid 183 and name CG)"
+pymol.cmd.select('sele', "element C and name CG ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 183 and name SD)"
+else:
+   selection = "(chain A and resid 183 and name SD)"
+pymol.cmd.select('sele', "element S and name SD ")
+pymol.cmd.alter('sele', "vdw=3.25")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 183 and name CE)"
+else:
+   selection = "(chain A and resid 183 and name CE)"
+pymol.cmd.select('sele', "element C and name CE ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 198 and name N)"
+else:
+   selection = "(chain A and resid 198 and name N)"
+pymol.cmd.select('sele', "element N and name N ")
+pymol.cmd.alter('sele', "vdw=3.05")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 198 and name CA)"
+else:
+   selection = "(chain A and resid 198 and name CA)"
+pymol.cmd.select('sele', "element C and name CA ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 198 and name C)"
+else:
+   selection = "(chain A and resid 198 and name C)"
+pymol.cmd.select('sele', "element C and name C ")
+pymol.cmd.alter('sele', "vdw=3.16")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 198 and name O)"
+else:
+   selection = "(chain A and resid 198 and name O)"
+pymol.cmd.select('sele', "element O and name O ")
+pymol.cmd.alter('sele', "vdw=2.8")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 198 and name CB)"
+else:
+   selection = "(chain A and resid 198 and name CB)"
+pymol.cmd.select('sele', "element C and name CB ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 198 and name CG)"
+else:
+   selection = "(chain A and resid 198 and name CG)"
+pymol.cmd.select('sele', "element C and name CG ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 198 and name CD1)"
+else:
+   selection = "(chain A and resid 198 and name CD1)"
+pymol.cmd.select('sele', "element C and name CD1 ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 198 and name CD2)"
+else:
+   selection = "(chain A and resid 198 and name CD2)"
+pymol.cmd.select('sele', "element C and name CD2 ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 199 and name N)"
+else:
+   selection = "(chain A and resid 199 and name N)"
+pymol.cmd.select('sele', "element N and name N ")
+pymol.cmd.alter('sele', "vdw=3.05")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 199 and name CA)"
+else:
+   selection = "(chain A and resid 199 and name CA)"
+pymol.cmd.select('sele', "element C and name CA ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 199 and name C)"
+else:
+   selection = "(chain A and resid 199 and name C)"
+pymol.cmd.select('sele', "element C and name C ")
+pymol.cmd.alter('sele', "vdw=3.16")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 199 and name O)"
+else:
+   selection = "(chain A and resid 199 and name O)"
+pymol.cmd.select('sele', "element O and name O ")
+pymol.cmd.alter('sele', "vdw=2.8")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 199 and name CB)"
+else:
+   selection = "(chain A and resid 199 and name CB)"
+pymol.cmd.select('sele', "element C and name CB ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 199 and name CG)"
+else:
+   selection = "(chain A and resid 199 and name CG)"
+pymol.cmd.select('sele', "element C and name CG ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 199 and name CD1)"
+else:
+   selection = "(chain A and resid 199 and name CD1)"
+pymol.cmd.select('sele', "element C and name CD1 ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 199 and name CD2)"
+else:
+   selection = "(chain A and resid 199 and name CD2)"
+pymol.cmd.select('sele', "element C and name CD2 ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 279 and name N)"
+else:
+   selection = "(chain A and resid 279 and name N)"
+pymol.cmd.select('sele', "element N and name N ")
+pymol.cmd.alter('sele', "vdw=3.05")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 279 and name CA)"
+else:
+   selection = "(chain A and resid 279 and name CA)"
+pymol.cmd.select('sele', "element C and name CA ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 279 and name C)"
+else:
+   selection = "(chain A and resid 279 and name C)"
+pymol.cmd.select('sele', "element C and name C ")
+pymol.cmd.alter('sele', "vdw=3.16")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 279 and name O)"
+else:
+   selection = "(chain A and resid 279 and name O)"
+pymol.cmd.select('sele', "element O and name O ")
+pymol.cmd.alter('sele', "vdw=2.8")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 279 and name CB)"
+else:
+   selection = "(chain A and resid 279 and name CB)"
+pymol.cmd.select('sele', "element C and name CB ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 279 and name CG)"
+else:
+   selection = "(chain A and resid 279 and name CG)"
+pymol.cmd.select('sele', "element C and name CG ")
+pymol.cmd.alter('sele', "vdw=3.16")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 279 and name CD1)"
+else:
+   selection = "(chain A and resid 279 and name CD1)"
+pymol.cmd.select('sele', "element C and name CD1 ")
+pymol.cmd.alter('sele', "vdw=3.16")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 279 and name CD2)"
+else:
+   selection = "(chain A and resid 279 and name CD2)"
+pymol.cmd.select('sele', "element C and name CD2 ")
+pymol.cmd.alter('sele', "vdw=3.16")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 279 and name CE1)"
+else:
+   selection = "(chain A and resid 279 and name CE1)"
+pymol.cmd.select('sele', "element C and name CE1 ")
+pymol.cmd.alter('sele', "vdw=3.16")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 279 and name CE2)"
+else:
+   selection = "(chain A and resid 279 and name CE2)"
+pymol.cmd.select('sele', "element C and name CE2 ")
+pymol.cmd.alter('sele', "vdw=3.16")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 279 and name CZ)"
+else:
+   selection = "(chain A and resid 279 and name CZ)"
+pymol.cmd.select('sele', "element C and name CZ ")
+pymol.cmd.alter('sele', "vdw=3.16")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 287 and name N)"
+else:
+   selection = "(chain A and resid 287 and name N)"
+pymol.cmd.select('sele', "element N and name N ")
+pymol.cmd.alter('sele', "vdw=3.05")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 287 and name CA)"
+else:
+   selection = "(chain A and resid 287 and name CA)"
+pymol.cmd.select('sele', "element C and name CA ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 287 and name C)"
+else:
+   selection = "(chain A and resid 287 and name C)"
+pymol.cmd.select('sele', "element C and name C ")
+pymol.cmd.alter('sele', "vdw=3.16")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 287 and name O)"
+else:
+   selection = "(chain A and resid 287 and name O)"
+pymol.cmd.select('sele', "element O and name O ")
+pymol.cmd.alter('sele', "vdw=2.8")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 287 and name CB)"
+else:
+   selection = "(chain A and resid 287 and name CB)"
+pymol.cmd.select('sele', "element C and name CB ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 287 and name CG)"
+else:
+   selection = "(chain A and resid 287 and name CG)"
+pymol.cmd.select('sele', "element C and name CG ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 287 and name CD1)"
+else:
+   selection = "(chain A and resid 287 and name CD1)"
+pymol.cmd.select('sele', "element C and name CD1 ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 287 and name CD2)"
+else:
+   selection = "(chain A and resid 287 and name CD2)"
+pymol.cmd.select('sele', "element C and name CD2 ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 8 and name N)"
+else:
+   selection = "(chain A and resid 8 and name N)"
+pymol.cmd.select('sele', "element N and name N ")
+pymol.cmd.alter('sele', "vdw=3.05")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 8 and name CA)"
+else:
+   selection = "(chain A and resid 8 and name CA)"
+pymol.cmd.select('sele', "element C and name CA ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 8 and name C)"
+else:
+   selection = "(chain A and resid 8 and name C)"
+pymol.cmd.select('sele', "element C and name C ")
+pymol.cmd.alter('sele', "vdw=3.16")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 8 and name O)"
+else:
+   selection = "(chain A and resid 8 and name O)"
+pymol.cmd.select('sele', "element O and name O ")
+pymol.cmd.alter('sele', "vdw=2.8")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 8 and name CB)"
+else:
+   selection = "(chain A and resid 8 and name CB)"
+pymol.cmd.select('sele', "element C and name CB ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 8 and name CG)"
+else:
+   selection = "(chain A and resid 8 and name CG)"
+pymol.cmd.select('sele', "element C and name CG ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 8 and name CD)"
+else:
+   selection = "(chain A and resid 8 and name CD)"
+pymol.cmd.select('sele', "element C and name CD ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 9 and name N)"
+else:
+   selection = "(chain A and resid 9 and name N)"
+pymol.cmd.select('sele', "element N and name N ")
+pymol.cmd.alter('sele', "vdw=3.05")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 9 and name CA)"
+else:
+   selection = "(chain A and resid 9 and name CA)"
+pymol.cmd.select('sele', "element C and name CA ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 9 and name C)"
+else:
+   selection = "(chain A and resid 9 and name C)"
+pymol.cmd.select('sele', "element C and name C ")
+pymol.cmd.alter('sele', "vdw=3.16")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 9 and name O)"
+else:
+   selection = "(chain A and resid 9 and name O)"
+pymol.cmd.select('sele', "element O and name O ")
+pymol.cmd.alter('sele', "vdw=2.8")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 9 and name CB)"
+else:
+   selection = "(chain A and resid 9 and name CB)"
+pymol.cmd.select('sele', "element C and name CB ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 9 and name CG)"
+else:
+   selection = "(chain A and resid 9 and name CG)"
+pymol.cmd.select('sele', "element C and name CG ")
+pymol.cmd.alter('sele', "vdw=3.16")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 9 and name OD1)"
+else:
+   selection = "(chain A and resid 9 and name OD1)"
+pymol.cmd.select('sele', "element O and name OD1 ")
+pymol.cmd.alter('sele', "vdw=2.8")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 9 and name ND2)"
+else:
+   selection = "(chain A and resid 9 and name ND2)"
+pymol.cmd.select('sele', "element N and name ND2 ")
+pymol.cmd.alter('sele', "vdw=3.05")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 10 and name N)"
+else:
+   selection = "(chain A and resid 10 and name N)"
+pymol.cmd.select('sele', "element N and name N ")
+pymol.cmd.alter('sele', "vdw=3.05")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 10 and name CA)"
+else:
+   selection = "(chain A and resid 10 and name CA)"
+pymol.cmd.select('sele', "element C and name CA ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 10 and name C)"
+else:
+   selection = "(chain A and resid 10 and name C)"
+pymol.cmd.select('sele', "element C and name C ")
+pymol.cmd.alter('sele', "vdw=3.16")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 10 and name O)"
+else:
+   selection = "(chain A and resid 10 and name O)"
+pymol.cmd.select('sele', "element O and name O ")
+pymol.cmd.alter('sele', "vdw=2.8")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 10 and name CB)"
+else:
+   selection = "(chain A and resid 10 and name CB)"
+pymol.cmd.select('sele', "element C and name CB ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 10 and name CG1)"
+else:
+   selection = "(chain A and resid 10 and name CG1)"
+pymol.cmd.select('sele', "element C and name CG1 ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 10 and name CG2)"
+else:
+   selection = "(chain A and resid 10 and name CG2)"
+pymol.cmd.select('sele', "element C and name CG2 ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 11 and name N)"
+else:
+   selection = "(chain A and resid 11 and name N)"
+pymol.cmd.select('sele', "element N and name N ")
+pymol.cmd.alter('sele', "vdw=3.05")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 11 and name CA)"
+else:
+   selection = "(chain A and resid 11 and name CA)"
+pymol.cmd.select('sele', "element C and name CA ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 11 and name C)"
+else:
+   selection = "(chain A and resid 11 and name C)"
+pymol.cmd.select('sele', "element C and name C ")
+pymol.cmd.alter('sele', "vdw=3.16")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 11 and name O)"
+else:
+   selection = "(chain A and resid 11 and name O)"
+pymol.cmd.select('sele', "element O and name O ")
+pymol.cmd.alter('sele', "vdw=2.8")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 11 and name CB)"
+else:
+   selection = "(chain A and resid 11 and name CB)"
+pymol.cmd.select('sele', "element C and name CB ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 11 and name CG1)"
+else:
+   selection = "(chain A and resid 11 and name CG1)"
+pymol.cmd.select('sele', "element C and name CG1 ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 11 and name CG2)"
+else:
+   selection = "(chain A and resid 11 and name CG2)"
+pymol.cmd.select('sele', "element C and name CG2 ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 15 and name N)"
+else:
+   selection = "(chain A and resid 15 and name N)"
+pymol.cmd.select('sele', "element N and name N ")
+pymol.cmd.alter('sele', "vdw=3.05")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 15 and name CA)"
+else:
+   selection = "(chain A and resid 15 and name CA)"
+pymol.cmd.select('sele', "element C and name CA ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 15 and name C)"
+else:
+   selection = "(chain A and resid 15 and name C)"
+pymol.cmd.select('sele', "element C and name C ")
+pymol.cmd.alter('sele', "vdw=3.16")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 15 and name O)"
+else:
+   selection = "(chain A and resid 15 and name O)"
+pymol.cmd.select('sele', "element O and name O ")
+pymol.cmd.alter('sele', "vdw=2.8")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 15 and name CB)"
+else:
+   selection = "(chain A and resid 15 and name CB)"
+pymol.cmd.select('sele', "element C and name CB ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 15 and name CG)"
+else:
+   selection = "(chain A and resid 15 and name CG)"
+pymol.cmd.select('sele', "element C and name CG ")
+pymol.cmd.alter('sele', "vdw=3.16")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 15 and name CD1)"
+else:
+   selection = "(chain A and resid 15 and name CD1)"
+pymol.cmd.select('sele', "element C and name CD1 ")
+pymol.cmd.alter('sele', "vdw=3.16")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 15 and name CD2)"
+else:
+   selection = "(chain A and resid 15 and name CD2)"
+pymol.cmd.select('sele', "element C and name CD2 ")
+pymol.cmd.alter('sele', "vdw=3.16")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 15 and name CE1)"
+else:
+   selection = "(chain A and resid 15 and name CE1)"
+pymol.cmd.select('sele', "element C and name CE1 ")
+pymol.cmd.alter('sele', "vdw=3.16")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 15 and name CE2)"
+else:
+   selection = "(chain A and resid 15 and name CE2)"
+pymol.cmd.select('sele', "element C and name CE2 ")
+pymol.cmd.alter('sele', "vdw=3.16")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 15 and name CZ)"
+else:
+   selection = "(chain A and resid 15 and name CZ)"
+pymol.cmd.select('sele', "element C and name CZ ")
+pymol.cmd.alter('sele', "vdw=3.16")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 15 and name OH)"
+else:
+   selection = "(chain A and resid 15 and name OH)"
+pymol.cmd.select('sele', "element O and name OH ")
+pymol.cmd.alter('sele', "vdw=2.8")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 33 and name N)"
+else:
+   selection = "(chain A and resid 33 and name N)"
+pymol.cmd.select('sele', "element N and name N ")
+pymol.cmd.alter('sele', "vdw=3.05")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 33 and name CA)"
+else:
+   selection = "(chain A and resid 33 and name CA)"
+pymol.cmd.select('sele', "element C and name CA ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 33 and name C)"
+else:
+   selection = "(chain A and resid 33 and name C)"
+pymol.cmd.select('sele', "element C and name C ")
+pymol.cmd.alter('sele', "vdw=3.16")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 33 and name O)"
+else:
+   selection = "(chain A and resid 33 and name O)"
+pymol.cmd.select('sele', "element O and name O ")
+pymol.cmd.alter('sele', "vdw=2.8")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 33 and name CB)"
+else:
+   selection = "(chain A and resid 33 and name CB)"
+pymol.cmd.select('sele', "element C and name CB ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 33 and name CG1)"
+else:
+   selection = "(chain A and resid 33 and name CG1)"
+pymol.cmd.select('sele', "element C and name CG1 ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 33 and name CG2)"
+else:
+   selection = "(chain A and resid 33 and name CG2)"
+pymol.cmd.select('sele', "element C and name CG2 ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 134 and name N)"
+else:
+   selection = "(chain A and resid 134 and name N)"
+pymol.cmd.select('sele', "element N and name N ")
+pymol.cmd.alter('sele', "vdw=3.05")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 134 and name CA)"
+else:
+   selection = "(chain A and resid 134 and name CA)"
+pymol.cmd.select('sele', "element C and name CA ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 134 and name C)"
+else:
+   selection = "(chain A and resid 134 and name C)"
+pymol.cmd.select('sele', "element C and name C ")
+pymol.cmd.alter('sele', "vdw=3.16")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 134 and name O)"
+else:
+   selection = "(chain A and resid 134 and name O)"
+pymol.cmd.select('sele', "element O and name O ")
+pymol.cmd.alter('sele', "vdw=2.8")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 134 and name CB)"
+else:
+   selection = "(chain A and resid 134 and name CB)"
+pymol.cmd.select('sele', "element C and name CB ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 134 and name CG)"
+else:
+   selection = "(chain A and resid 134 and name CG)"
+pymol.cmd.select('sele', "element C and name CG ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 134 and name CD)"
+else:
+   selection = "(chain A and resid 134 and name CD)"
+pymol.cmd.select('sele', "element C and name CD ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 134 and name NE)"
+else:
+   selection = "(chain A and resid 134 and name NE)"
+pymol.cmd.select('sele', "element N and name NE ")
+pymol.cmd.alter('sele', "vdw=2.9")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 134 and name CZ)"
+else:
+   selection = "(chain A and resid 134 and name CZ)"
+pymol.cmd.select('sele', "element C and name CZ ")
+pymol.cmd.alter('sele', "vdw=3.16")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 134 and name NH1)"
+else:
+   selection = "(chain A and resid 134 and name NH1)"
+pymol.cmd.select('sele', "element N and name NH1 ")
+pymol.cmd.alter('sele', "vdw=2.9")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 134 and name NH2)"
+else:
+   selection = "(chain A and resid 134 and name NH2)"
+pymol.cmd.select('sele', "element N and name NH2 ")
+pymol.cmd.alter('sele', "vdw=2.9")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 145 and name N)"
+else:
+   selection = "(chain A and resid 145 and name N)"
+pymol.cmd.select('sele', "element N and name N ")
+pymol.cmd.alter('sele', "vdw=3.05")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 145 and name CA)"
+else:
+   selection = "(chain A and resid 145 and name CA)"
+pymol.cmd.select('sele', "element C and name CA ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 145 and name C)"
+else:
+   selection = "(chain A and resid 145 and name C)"
+pymol.cmd.select('sele', "element C and name C ")
+pymol.cmd.alter('sele', "vdw=3.16")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 145 and name O)"
+else:
+   selection = "(chain A and resid 145 and name O)"
+pymol.cmd.select('sele', "element O and name O ")
+pymol.cmd.alter('sele', "vdw=2.8")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 145 and name CB)"
+else:
+   selection = "(chain A and resid 145 and name CB)"
+pymol.cmd.select('sele', "element C and name CB ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 145 and name CG)"
+else:
+   selection = "(chain A and resid 145 and name CG)"
+pymol.cmd.select('sele', "element C and name CG ")
+pymol.cmd.alter('sele', "vdw=3.16")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 145 and name OD1)"
+else:
+   selection = "(chain A and resid 145 and name OD1)"
+pymol.cmd.select('sele', "element O and name OD1 ")
+pymol.cmd.alter('sele', "vdw=2.8")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 145 and name OD2)"
+else:
+   selection = "(chain A and resid 145 and name OD2)"
+pymol.cmd.select('sele', "element O and name OD2 ")
+pymol.cmd.alter('sele', "vdw=2.8")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 146 and name N)"
+else:
+   selection = "(chain A and resid 146 and name N)"
+pymol.cmd.select('sele', "element N and name N ")
+pymol.cmd.alter('sele', "vdw=3.05")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 146 and name CA)"
+else:
+   selection = "(chain A and resid 146 and name CA)"
+pymol.cmd.select('sele', "element C and name CA ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 146 and name C)"
+else:
+   selection = "(chain A and resid 146 and name C)"
+pymol.cmd.select('sele', "element C and name C ")
+pymol.cmd.alter('sele', "vdw=3.16")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 146 and name O)"
+else:
+   selection = "(chain A and resid 146 and name O)"
+pymol.cmd.select('sele', "element O and name O ")
+pymol.cmd.alter('sele', "vdw=2.8")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 146 and name CB)"
+else:
+   selection = "(chain A and resid 146 and name CB)"
+pymol.cmd.select('sele', "element C and name CB ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 146 and name CG1)"
+else:
+   selection = "(chain A and resid 146 and name CG1)"
+pymol.cmd.select('sele', "element C and name CG1 ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 146 and name CG2)"
+else:
+   selection = "(chain A and resid 146 and name CG2)"
+pymol.cmd.select('sele', "element C and name CG2 ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 151 and name N)"
+else:
+   selection = "(chain A and resid 151 and name N)"
+pymol.cmd.select('sele', "element N and name N ")
+pymol.cmd.alter('sele', "vdw=3.05")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 151 and name CA)"
+else:
+   selection = "(chain A and resid 151 and name CA)"
+pymol.cmd.select('sele', "element C and name CA ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 151 and name C)"
+else:
+   selection = "(chain A and resid 151 and name C)"
+pymol.cmd.select('sele', "element C and name C ")
+pymol.cmd.alter('sele', "vdw=3.16")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 151 and name O)"
+else:
+   selection = "(chain A and resid 151 and name O)"
+pymol.cmd.select('sele', "element O and name O ")
+pymol.cmd.alter('sele', "vdw=2.8")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 151 and name CB)"
+else:
+   selection = "(chain A and resid 151 and name CB)"
+pymol.cmd.select('sele', "element C and name CB ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 151 and name CG)"
+else:
+   selection = "(chain A and resid 151 and name CG)"
+pymol.cmd.select('sele', "element C and name CG ")
+pymol.cmd.alter('sele', "vdw=3.16")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 151 and name OD1)"
+else:
+   selection = "(chain A and resid 151 and name OD1)"
+pymol.cmd.select('sele', "element O and name OD1 ")
+pymol.cmd.alter('sele', "vdw=2.8")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 151 and name OD2)"
+else:
+   selection = "(chain A and resid 151 and name OD2)"
+pymol.cmd.select('sele', "element O and name OD2 ")
+pymol.cmd.alter('sele', "vdw=2.8")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 157 and name N)"
+else:
+   selection = "(chain A and resid 157 and name N)"
+pymol.cmd.select('sele', "element N and name N ")
+pymol.cmd.alter('sele', "vdw=3.05")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 157 and name CA)"
+else:
+   selection = "(chain A and resid 157 and name CA)"
+pymol.cmd.select('sele', "element C and name CA ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 157 and name C)"
+else:
+   selection = "(chain A and resid 157 and name C)"
+pymol.cmd.select('sele', "element C and name C ")
+pymol.cmd.alter('sele', "vdw=3.16")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 157 and name O)"
+else:
+   selection = "(chain A and resid 157 and name O)"
+pymol.cmd.select('sele', "element O and name O ")
+pymol.cmd.alter('sele', "vdw=2.8")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 161 and name N)"
+else:
+   selection = "(chain A and resid 161 and name N)"
+pymol.cmd.select('sele', "element N and name N ")
+pymol.cmd.alter('sele', "vdw=3.05")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 161 and name CA)"
+else:
+   selection = "(chain A and resid 161 and name CA)"
+pymol.cmd.select('sele', "element C and name CA ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 161 and name C)"
+else:
+   selection = "(chain A and resid 161 and name C)"
+pymol.cmd.select('sele', "element C and name C ")
+pymol.cmd.alter('sele', "vdw=3.16")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 161 and name O)"
+else:
+   selection = "(chain A and resid 161 and name O)"
+pymol.cmd.select('sele', "element O and name O ")
+pymol.cmd.alter('sele', "vdw=2.8")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 161 and name CB)"
+else:
+   selection = "(chain A and resid 161 and name CB)"
+pymol.cmd.select('sele', "element C and name CB ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 161 and name CG)"
+else:
+   selection = "(chain A and resid 161 and name CG)"
+pymol.cmd.select('sele', "element C and name CG ")
+pymol.cmd.alter('sele', "vdw=3.16")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 161 and name CD1)"
+else:
+   selection = "(chain A and resid 161 and name CD1)"
+pymol.cmd.select('sele', "element C and name CD1 ")
+pymol.cmd.alter('sele', "vdw=3.16")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 161 and name CD2)"
+else:
+   selection = "(chain A and resid 161 and name CD2)"
+pymol.cmd.select('sele', "element C and name CD2 ")
+pymol.cmd.alter('sele', "vdw=3.16")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 161 and name CE1)"
+else:
+   selection = "(chain A and resid 161 and name CE1)"
+pymol.cmd.select('sele', "element C and name CE1 ")
+pymol.cmd.alter('sele', "vdw=3.16")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 161 and name CE2)"
+else:
+   selection = "(chain A and resid 161 and name CE2)"
+pymol.cmd.select('sele', "element C and name CE2 ")
+pymol.cmd.alter('sele', "vdw=3.16")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 161 and name CZ)"
+else:
+   selection = "(chain A and resid 161 and name CZ)"
+pymol.cmd.select('sele', "element C and name CZ ")
+pymol.cmd.alter('sele', "vdw=3.16")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 163 and name N)"
+else:
+   selection = "(chain A and resid 163 and name N)"
+pymol.cmd.select('sele', "element N and name N ")
+pymol.cmd.alter('sele', "vdw=3.05")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 163 and name CA)"
+else:
+   selection = "(chain A and resid 163 and name CA)"
+pymol.cmd.select('sele', "element C and name CA ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 163 and name C)"
+else:
+   selection = "(chain A and resid 163 and name C)"
+pymol.cmd.select('sele', "element C and name C ")
+pymol.cmd.alter('sele', "vdw=3.16")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 163 and name O)"
+else:
+   selection = "(chain A and resid 163 and name O)"
+pymol.cmd.select('sele', "element O and name O ")
+pymol.cmd.alter('sele', "vdw=2.8")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 163 and name CB)"
+else:
+   selection = "(chain A and resid 163 and name CB)"
+pymol.cmd.select('sele', "element C and name CB ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 163 and name CG)"
+else:
+   selection = "(chain A and resid 163 and name CG)"
+pymol.cmd.select('sele', "element C and name CG ")
+pymol.cmd.alter('sele', "vdw=3.16")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 163 and name CD1)"
+else:
+   selection = "(chain A and resid 163 and name CD1)"
+pymol.cmd.select('sele', "element C and name CD1 ")
+pymol.cmd.alter('sele', "vdw=3.16")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 163 and name CD2)"
+else:
+   selection = "(chain A and resid 163 and name CD2)"
+pymol.cmd.select('sele', "element C and name CD2 ")
+pymol.cmd.alter('sele', "vdw=3.16")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 163 and name CE1)"
+else:
+   selection = "(chain A and resid 163 and name CE1)"
+pymol.cmd.select('sele', "element C and name CE1 ")
+pymol.cmd.alter('sele', "vdw=3.16")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 163 and name CE2)"
+else:
+   selection = "(chain A and resid 163 and name CE2)"
+pymol.cmd.select('sele', "element C and name CE2 ")
+pymol.cmd.alter('sele', "vdw=3.16")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 163 and name CZ)"
+else:
+   selection = "(chain A and resid 163 and name CZ)"
+pymol.cmd.select('sele', "element C and name CZ ")
+pymol.cmd.alter('sele', "vdw=3.16")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 262 and name N)"
+else:
+   selection = "(chain A and resid 262 and name N)"
+pymol.cmd.select('sele', "element N and name N ")
+pymol.cmd.alter('sele', "vdw=3.05")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 262 and name CA)"
+else:
+   selection = "(chain A and resid 262 and name CA)"
+pymol.cmd.select('sele', "element C and name CA ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 262 and name C)"
+else:
+   selection = "(chain A and resid 262 and name C)"
+pymol.cmd.select('sele', "element C and name C ")
+pymol.cmd.alter('sele', "vdw=3.16")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 262 and name O)"
+else:
+   selection = "(chain A and resid 262 and name O)"
+pymol.cmd.select('sele', "element O and name O ")
+pymol.cmd.alter('sele', "vdw=2.8")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 262 and name CB)"
+else:
+   selection = "(chain A and resid 262 and name CB)"
+pymol.cmd.select('sele', "element C and name CB ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 262 and name CG)"
+else:
+   selection = "(chain A and resid 262 and name CG)"
+pymol.cmd.select('sele', "element C and name CG ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 262 and name CD)"
+else:
+   selection = "(chain A and resid 262 and name CD)"
+pymol.cmd.select('sele', "element C and name CD ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 262 and name CE)"
+else:
+   selection = "(chain A and resid 262 and name CE)"
+pymol.cmd.select('sele', "element C and name CE ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 262 and name NZ)"
+else:
+   selection = "(chain A and resid 262 and name NZ)"
+pymol.cmd.select('sele', "element N and name NZ ")
+pymol.cmd.alter('sele', "vdw=2.9")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 269 and name N)"
+else:
+   selection = "(chain A and resid 269 and name N)"
+pymol.cmd.select('sele', "element N and name N ")
+pymol.cmd.alter('sele', "vdw=3.05")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 269 and name CA)"
+else:
+   selection = "(chain A and resid 269 and name CA)"
+pymol.cmd.select('sele', "element C and name CA ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 269 and name C)"
+else:
+   selection = "(chain A and resid 269 and name C)"
+pymol.cmd.select('sele', "element C and name C ")
+pymol.cmd.alter('sele', "vdw=3.16")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 269 and name O)"
+else:
+   selection = "(chain A and resid 269 and name O)"
+pymol.cmd.select('sele', "element O and name O ")
+pymol.cmd.alter('sele', "vdw=2.8")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 269 and name CB)"
+else:
+   selection = "(chain A and resid 269 and name CB)"
+pymol.cmd.select('sele', "element C and name CB ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 269 and name CG)"
+else:
+   selection = "(chain A and resid 269 and name CG)"
+pymol.cmd.select('sele', "element C and name CG ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 269 and name SD)"
+else:
+   selection = "(chain A and resid 269 and name SD)"
+pymol.cmd.select('sele', "element S and name SD ")
+pymol.cmd.alter('sele', "vdw=3.25")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 269 and name CE)"
+else:
+   selection = "(chain A and resid 269 and name CE)"
+pymol.cmd.select('sele', "element C and name CE ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 278 and name N)"
+else:
+   selection = "(chain A and resid 278 and name N)"
+pymol.cmd.select('sele', "element N and name N ")
+pymol.cmd.alter('sele', "vdw=3.05")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 278 and name CA)"
+else:
+   selection = "(chain A and resid 278 and name CA)"
+pymol.cmd.select('sele', "element C and name CA ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 278 and name C)"
+else:
+   selection = "(chain A and resid 278 and name C)"
+pymol.cmd.select('sele', "element C and name C ")
+pymol.cmd.alter('sele', "vdw=3.16")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 278 and name O)"
+else:
+   selection = "(chain A and resid 278 and name O)"
+pymol.cmd.select('sele', "element O and name O ")
+pymol.cmd.alter('sele', "vdw=2.8")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 278 and name CB)"
+else:
+   selection = "(chain A and resid 278 and name CB)"
+pymol.cmd.select('sele', "element C and name CB ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 278 and name CG1)"
+else:
+   selection = "(chain A and resid 278 and name CG1)"
+pymol.cmd.select('sele', "element C and name CG1 ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+if ('selection' in locals() or 'selection' in globals()) and selection != None:
+   selection = selection + " or (chain A and resid 278 and name CG2)"
+else:
+   selection = "(chain A and resid 278 and name CG2)"
+pymol.cmd.select('sele', "element C and name CG2 ")
+pymol.cmd.alter('sele', "vdw=3.27")
+pymol.cmd.rebuild()
+pymol.cmd.delete('sele')
+cmd.select("sele" , "chain A and DFV-1OK8 or chain A and SFV-1RER")
+cmd.remove("!sele")
+cmd.remove("not (alt ''+A)")
+cmd.alter("all", "alt=''")
+cmd.select("alignment_atoms_A", "DFV-1OK8///24+25+26+27+31+45+140+163+164+170+181+183+198+279/CA")
+cmd.select("alignment_atoms_B", "SFV-1RER///8+9+10+11+15+33+134+145+146+151+161+163+262+269/CA")
+cmd.select("motif_A", "DFV-1OK8///24+25+26+27+31+45+140+163+164+170+181+183+198+279/")
+cmd.select("motif_B", "SFV-1RER///8+9+10+11+15+33+134+145+146+151+161+163+262+269/")
+cmd.pair_fit("alignment_atoms_A", "alignment_atoms_B")
+cmd.hide("lines", "all")
+cmd.show("cartoon", "all")
+cmd.color("wheat","DFV-1OK8")
+cmd.color("grey","SFV-1RER")
+cmd.color("ruby","alignment_atoms_A")
+cmd.color("skyblue","alignment_atoms_B")
+cmd.show("spheres","alignment_atoms_A")
+cmd.show("spheres","alignment_atoms_B")
+cmd.set("seq_view", "on")

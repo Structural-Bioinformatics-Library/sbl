@@ -5,7 +5,6 @@
 
 //BLN69 Model
 #include "BLN69_traits.hpp"
-#include "BLN69_potential_energy_gradient.hpp"
 
 //Geometry
 #include <CGAL/Cartesian_d.h>
@@ -15,8 +14,8 @@
 #include <SBL/GT/ANN_meta.hpp>
 
 //Explorer
-#include <SBL/Models/Conformation_with_implicit_height_traits.hpp>
-#include <SBL/CSB/Real_value_function_minimizer.hpp>
+#include <SBL/CSB/Real_value_function_minimizer_LBFGS.hpp>
+//#include <SBL/CSB/Real_value_function_minimizer_Ipopt.hpp>
 #include "Exploration_algorithm_basins_hopping.hpp"
 #include "Exploration_algorithm_basins_hopping_hybridized.hpp"
 #include "Exploration_algorithm_TRRT.hpp"
@@ -27,25 +26,27 @@
 #include "Landscape_explorer_workflow.hpp"
 #include "Landscape_explorer_traits.hpp"
 
+BLN69_traits::Covalent_structure* BLN69_traits::Energy_evaluator::s_S = NULL;
+BLN69_traits::Covalent_structure* BLN69_traits::Gradient_evaluator::s_S = NULL;
 
 typedef BLN69_traits::K                                           K;
 typedef K::FT                                                     FT;
 typedef BLN69_traits::Conformation                                Sample_type;
 
-typedef SBL::CSB::T_Molecular_potential_energy_gradient<BLN69_traits::Covalent_structure, BLN69_traits::Potential_energy_parameters> Gradient_evaluator;
-
-typedef SBL::Models::T_Conformation_with_implicit_height_traits
-<BLN69_traits::Energy_evaluator, BLN69_traits::Conformation_traits>             EL_sample_traits;
-typedef EL_sample_traits::Conformation                            EL_sample_type;
+typedef SBL::Models::T_Conformation_with_implicit_height
+<BLN69_traits::Conformation, BLN69_traits::Energy_evaluator> EL_sample_type;
+typedef SBL::Models::T_Conformation_traits
+<EL_sample_type>                                             EL_sample_traits;
 
 //typedef T_Lrmsd_distance<EL_sample_type, FT>                      Distance;
 typedef T_Euclidean_distance<EL_sample_type, FT>                  Distance;
 
 //Quench a conformation of BLN69
-typedef SBL::CSB::T_Real_value_function_minimizer
+typedef SBL::CSB::T_Real_value_function_minimizer_LBFGS
+//typedef SBL::CSB::T_Real_value_function_minimizer_Ipopt
 <EL_sample_type, 
  BLN69_traits::Energy_evaluator,
- Gradient_evaluator>                                   Quencher;
+ BLN69_traits::Gradient_evaluator>                                   Quencher;
 
 //Generation of a random conformation of BLN69
 typedef BLN69_traits::T_BLN69_random_generator<EL_sample_type> Sample_random_generator;
@@ -92,8 +93,34 @@ typedef T_Landscape_explorer_workflow<Traits>                             Workfl
 
 int main(int argc, char *argv[])
 {
-  BLN69_traits::Potential_energy_parameters::make_default();
   Workflow workflow("sbl-landexp-hybrid-BH-TRRT-BLN", "This explorer is designed for BLN69 using hybrid algorithm with basins hopping and TRRT algorithm, with the lRMSD.");
-  workflow.start(argc, argv);
+
+  workflow.m_workflow.add_loader<BLN69_traits::Potential_energy_parameters_loader>("Force Field Parameters");
+  
+  workflow.m_workflow.parse_command_line(argc, argv);
+  
+
+  //To do so, get the index of the params loader (the last one), load it, then
+  //load all other ones.
+  workflow.m_workflow.load(workflow.m_workflow.get_number_of_loaders() - 1);
+
+  BLN69_traits::Covalent_structure_base* S = new BLN69_traits::Covalent_structure_base();
+  BLN69_traits::Covalent_structure_builder()(*S);
+  BLN69_traits::Covalent_structure* S_optim = new BLN69_traits::Covalent_structure();
+  BLN69_traits::Build_structure_parameters builder;
+  builder(*S, *S_optim);
+  BLN69_traits::Energy_evaluator::s_S = S_optim;
+  BLN69_traits::Gradient_evaluator::s_S = S_optim;
+  SBL::T_Conformation_to_PDB<EL_sample_type>::s_S = S_optim;
+  
+  for(std::size_t i = 0; i+1 < workflow.m_workflow.get_number_of_loaders(); i++)
+    workflow.m_workflow.load(i);
+  
+  workflow.initialize();
+  workflow.m_workflow.start();
+
+  delete S;
+  delete S_optim;
+  
   return 0;
 }

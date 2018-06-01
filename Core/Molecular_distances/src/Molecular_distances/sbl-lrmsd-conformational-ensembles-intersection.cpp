@@ -12,11 +12,11 @@ int main(int argc, char *argv[])
   FT threshold;
   parse_command_line(argc, argv, loader, threshold);
   loader.load();
-  assert(loader.get_number_of_loaded_geometric_model_ensembles() == 2);
+  assert(loader.get_number_of_loaded_data() == 2);
 
   std::set<std::pair<unsigned, unsigned> >  matches;
-  collect_common_conformations(loader.get_geometric_model_ensemble(0).begin(), loader.get_geometric_model_ensemble(0).end(),
-			       loader.get_geometric_model_ensemble(1).begin(), loader.get_geometric_model_ensemble(1).end(), 
+  collect_common_conformations(loader.get_data(0).begin(), loader.get_data(0).end(),
+			       loader.get_data(1).begin(), loader.get_data(1).end(), 
 			       threshold, std::inserter(matches, matches.begin()));
 
   std::set<unsigned> first_indices;
@@ -27,8 +27,8 @@ int main(int argc, char *argv[])
     second_indices.insert(it->second);
 
   std::cout << matches.size() << " common conformations."<< std::endl;
-  std::cout << (loader.get_geometric_model_ensemble(0).size() - first_indices.size()) << " conformations in first set not in second set."<< std::endl;
-  std::cout << (loader.get_geometric_model_ensemble(1).size() - second_indices.size()) << " conformations in second set not in first set."<< std::endl;
+  std::cout << (loader.get_data(0).size() - first_indices.size()) << " conformations in first set not in second set."<< std::endl;
+  std::cout << (loader.get_data(1).size() - second_indices.size()) << " conformations in second set not in first set."<< std::endl;
 
   std::ofstream out("conformational_ensembles_intersection.txt");
   for(std::set<std::pair<unsigned, unsigned> >::const_iterator it = matches.begin(); it != matches.end(); it++)

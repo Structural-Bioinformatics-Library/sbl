@@ -52,6 +52,16 @@
 #include <SBL/Modules/Module_base.hpp>
 #endif
 
+#ifndef _BOOST_ARCHIVE_XML_OARCHIVE_HPP_
+#define _BOOST_ARCHIVE_XML_OARCHIVE_HPP_
+#include <boost/archive/xml_oarchive.hpp>
+#endif
+
+#ifndef _BOOST_SERIALIZATION_NVP_HPP_
+#define _BOOST_SERIALIZATION_NVP_HPP_
+#include <boost/serialization/nvp.hpp>
+#endif
+
 namespace SBL
 {
 
@@ -463,6 +473,58 @@ namespace SBL
     report(const std::string& prefix)
     {
       Base::report(prefix);
+      std::string f_name = prefix + "_alpha_complex.xml";
+      std::ofstream out_xml(f_name.c_str());
+      out_xml << std::fixed;
+      boost::archive::xml_oarchive* xml = new boost::archive::xml_oarchive(out_xml);
+
+      std::vector<typename Alpha_complex::Vertex_handle> vertices;
+      this->m_alpha_complex->get_alpha_shape_vertices(std::back_inserter(vertices), Alpha_complex::SINGULAR);
+      this->m_alpha_complex->get_alpha_shape_vertices(std::back_inserter(vertices), Alpha_complex::REGULAR);
+      this->m_alpha_complex->get_alpha_shape_vertices(std::back_inserter(vertices), Alpha_complex::INTERIOR);
+      std::vector<typename Alpha_complex::Edge> edges;
+      this->m_alpha_complex->get_alpha_shape_edges(std::back_inserter(edges), Alpha_complex::SINGULAR);
+      this->m_alpha_complex->get_alpha_shape_edges(std::back_inserter(edges), Alpha_complex::REGULAR);
+      this->m_alpha_complex->get_alpha_shape_edges(std::back_inserter(edges), Alpha_complex::INTERIOR);
+      std::vector<typename Alpha_complex::Facet> facets;
+      this->m_alpha_complex->get_alpha_shape_facets(std::back_inserter(facets), Alpha_complex::SINGULAR);
+      this->m_alpha_complex->get_alpha_shape_facets(std::back_inserter(facets), Alpha_complex::REGULAR);
+      this->m_alpha_complex->get_alpha_shape_facets(std::back_inserter(facets), Alpha_complex::INTERIOR);
+      std::vector<typename Alpha_complex::Cell_handle> cells;
+      this->m_alpha_complex->get_alpha_shape_cells(std::back_inserter(cells), Alpha_complex::INTERIOR);
+
+      int n = this->m_alpha_complex->number_of_vertices();
+      *xml << boost::serialization::make_nvp("number_of_vertices_in_triangulation", n);
+      n = this->m_alpha_complex->number_of_finite_edges();
+      *xml << boost::serialization::make_nvp("number_of_edges_in_triangulation", n);
+      n = this->m_alpha_complex->number_of_finite_facets();
+      *xml << boost::serialization::make_nvp("number_of_triangles_in_triangulation", n);
+      n = this->m_alpha_complex->number_of_finite_cells();
+      *xml << boost::serialization::make_nvp("number_of_tetrahedra_in_triangulation", n);
+
+      n = vertices.size();
+      *xml << boost::serialization::make_nvp("number_of_vertices_in_alpha_complex", n);
+      n = edges.size();
+      *xml << boost::serialization::make_nvp("number_of_edges_in_alpha_complex", n);
+      n = facets.size();
+      *xml << boost::serialization::make_nvp("number_of_triangles_in_alpha_complex", n);
+      n = cells.size();
+      *xml << boost::serialization::make_nvp("number_of_tetrahedra_in_alpha_complex", n);
+      
+
+      boost::tuple<unsigned, unsigned, unsigned> 
+	Betti = Betti_numbers_2()(*this->m_alpha_complex);
+      n = Betti.get<0>();
+      *xml << boost::serialization::make_nvp("Betti_number_0", n);
+      n = Betti.get<1>();
+      *xml << boost::serialization::make_nvp("Betti_number_1", n);
+      n = Betti.get<2>();
+      *xml << boost::serialization::make_nvp("Betti_number_2", n);
+      n = ((int)Betti.get<0>() - (int)Betti.get<1>() + (int)Betti.get<2>());
+      *xml << boost::serialization::make_nvp("Euler_characteristic", n);
+
+      delete xml;
+      out_xml.close();
     }
 
     template <class ModuleTraits>

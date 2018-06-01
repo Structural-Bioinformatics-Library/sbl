@@ -144,7 +144,7 @@ namespace SBL
       
       //! Sets the current color index.
       inline void set_color_id(unsigned color_id);
-      
+            
       //! Checks that the next object will be viewn using transparent material.
       inline bool is_transparent(void)const;
       
@@ -211,6 +211,9 @@ namespace SBL
       //! Sets the color of the current representation of the current molecule in VMD.
       inline void set_color(const std::string& color);
       
+      //! Sets the current color index.
+      inline void set_color(std::size_t color_id);
+            
       //! Sets the color of the current representation of the current molecule in VMD.
       inline void set_graphics_color(const std::string& color);
       
@@ -242,17 +245,17 @@ namespace SBL
       template <class ViewableObject>
       friend inline Self& operator<<(Self& viewer, std::pair<const char*, ViewableObject> object)
       {
-	viewer.make_new_molecule(object.first);
-	SBL::IO::Molecular_view<Self, ViewableObject>(viewer, object.second);
-	return viewer;
+        viewer.make_new_molecule(object.first);
+        SBL::IO::Molecular_view<Self, ViewableObject>(viewer, object.second);
+        return viewer;
       }
       
       //! Views into the current molecule the input object.
       template <class ViewableObject>
       friend inline Self& operator<<(Self& viewer, const ViewableObject& object)
       {
-	SBL::IO::Molecular_view<Self, ViewableObject>(viewer, object);
-	return viewer;
+        SBL::IO::Molecular_view<Self, ViewableObject>(viewer, object);
+        return viewer;
       }
       
       //! Views all objects in the input range into the current molecule.
@@ -317,11 +320,11 @@ namespace SBL
       }
 
       //! Adds a double number in the output stream;
-      friend inline Self& operator<<(Self& viewer, std::ostream& os)
+      /*      friend inline Self& operator<<(Self& viewer, std::ostream& os)
       {
 	viewer.m_out << os;
 	return viewer;
-      }
+	}*/
 
       //! @}
 
@@ -599,6 +602,16 @@ namespace SBL
     {
       this->m_out << "graphics top color " << this->get_color_id(color) << std::endl;
       this->m_out << "mol modcolor 0 top \"ColorID " << this->get_color_id(color) << "\"" << std::endl;
+      // this->m_color_id = this->get_color_id(color);
+    }
+      
+    template <class Dummy> 
+    void T_VMD_viewer<Dummy>::
+    set_color(std::size_t i)
+    {
+      this->m_color_id = i;
+      this->m_out << "graphics top color " << i << std::endl;
+      this->m_out << "mol modcolor 0 top \"ColorID " << i << "\"" << std::endl;
       // this->m_color_id = this->get_color_id(color);
     }
       

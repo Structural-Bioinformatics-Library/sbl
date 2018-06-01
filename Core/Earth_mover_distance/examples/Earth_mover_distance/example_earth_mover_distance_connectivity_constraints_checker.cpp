@@ -22,7 +22,7 @@ typedef SBL::CADS::T_Earth_mover_distance_connectivity_constraints_checker<EMD> 
 typedef EMD_vertices_accessor::Vertices_container Graph;
 
 int main(int argc, char *argv[])
-{ 
+{
   Graph source;
   boost::add_vertex(EMD_vertices_accessor::Weighted_vertex(Point_2(0, 0), .4), source);
   boost::add_vertex(EMD_vertices_accessor::Weighted_vertex(Point_2(1, 0), .2), source);

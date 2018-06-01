@@ -4,16 +4,16 @@ subgraph cluster_Legend
 {
 graph [label=< <font color="black"><i>Legend</i></font> >, color=gray];
 l0Out[style=invis];
-l0[fontsize=10, label=< <font color="black"><b>Workflow Start</b><br/><i>options to launch <br/> optional modules</i></font> >, shape=diamond, style=filled];
+l0[fontsize=10, label=< <font color="black"><b>Workflow start</b><br/><i>options to launch <br/> optional modules</i></font> >, shape=diamond, style=filled];
 {rank=same l0 l0Out};
 l0 -> l0Out[fontsize=10, label=< <font color="black"><i>first module</i></font> >];
-l1[fontsize=10, label=< <font color="black"><b>Workflow End</b></font> >, shape=diamond, style=filled];
+l1[fontsize=10, label=< <font color="black"><b>Workflow end</b></font> >, shape=diamond, style=filled];
 l1In[style=invis];
 {rank=same l1 l1In};
 l1In -> l1 [fontsize=10, label=< <font color="black"><i>report module</i></font> >];
 l0 -> l1 [style=invis];
 l2Out[style=invis];
-l2[fontsize=10, label=< <font color="black"><b>Compulsory Module</b><br/><i>options of the module</i></font> >, shape=ellipse];
+l2[fontsize=10, label=< <font color="black"><b>Compulsory module</b><br/><i>options of the module</i></font> >, shape=ellipse];
 l2In[style=invis];
 {rank=same l2 l2In l2Out};
 l2In -> l2[fontsize=10, label=< <font color="black"><i>Input</i></font> >];
@@ -29,7 +29,7 @@ subgraph cluster_Workflow
 {
 0[fontsize=10, label=< <font color="black"><b>Start</b></font>>, shape=diamond, fillcolor=gray, style=filled];
 1[fontsize=10, label=< <font color="black"><b>End</b></font>>, shape=diamond, fillcolor=gray, style=filled];
-2[fontsize=10, label=< <font color="black"><b>EMD Comparison</b></font><br/><font color="black">--with-connectivity-constraints<br align="left"/>--algorithm<br align="left"/>--edge-selection<br align="left"/>--recursion-mode<br align="left"/>--symmetric-mode<br align="left"/>--dot-flow-threshold<br align="left"/></font> >, URL="group__SBL::Modules::T__Earth__mover__distance__module-package.html"];
+2[fontsize=10, label=< <font color="black"><b>EMD Comparison</b></font><br/><font color="black">--with-connectivity-constraints<br align="left"/>--with-cc-checker<br align="left"/>--algorithm<br align="left"/>--edge-selection<br align="left"/>--recursion-mode<br align="left"/>--max-cost<br align="left"/>--symmetric-mode<br align="left"/>--dot-flow-threshold<br align="left"/></font> >, URL="group__SBL::Modules::T__Earth__mover__distance__module-package.html"];
 0->2 ;
 2->1 ;
 }

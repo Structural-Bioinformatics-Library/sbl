@@ -90,6 +90,16 @@
 #include <boost/date_time/posix_time/posix_time.hpp>
 #endif
 
+#ifndef _BOOST_ARCHIVE_XML_OARCHIVE_HPP_
+#define _BOOST_ARCHIVE_XML_OARCHIVE_HPP_
+#include <boost/archive/xml_oarchive.hpp>
+#endif
+
+#ifndef _BOOST_SERIALIZATION_NVP_HPP_
+#define _BOOST_SERIALIZATION_NVP_HPP_
+#include <boost/serialization/nvp.hpp>
+#endif
+
 #ifndef _CGAL_TIMER_H_
 #define _CGAL_TIMER_H_
 #include <CGAL/Timer.h>
@@ -367,6 +377,17 @@ namespace SBL
 
       bool                                                              m_report_at_end;
 
+      //XRT: ADDED THESE FIELDS TO ADD OPTIONS FROM WORKFLOW
+      std::vector<boost::program_options::options_description*>          m_pre_module_optional_descriptions;
+
+      std::vector<boost::program_options::options_description*>          m_post_module_optional_descriptions;
+
+      bool                                                              m_report_options;
+
+      bool                                                              m_is_module_uid_prefix;
+      
+      int                                                              m_module_uid_prefix;
+
       //! @}
       //! \name Constructors
       //! @{
@@ -401,6 +422,9 @@ namespace SBL
     public:
 
       inline bool check_options(std::string& message)const;
+
+      //XRT: ADDED FUNCTION
+      inline void add_options(boost::program_options::options_description* options, bool pre_module);
 
       inline std::string get_output_prefix(void)const;
 
@@ -566,6 +590,14 @@ namespace SBL
       inline Vertex make_conjunction(Vertex u, Vertex v);
 
       //! Make a condition module with exactly one possible outflow, and a predicate for checking if it is followed.
+      template <class ModuleOut, class Predicate, class UpdateIfTrue>
+      inline void make_start_condition(const Predicate& P, Vertex v, const UpdateIfTrue& update_true, const std::string& predicate_name, const std::string& update_name = "");
+
+      //! Make a condition module with exactly two possible outflows, and a predicate for checking which one to follow.      
+      template <class ModuleOutTrue, class ModuleOutFalse, class Predicate, class UpdateIfTrue, class UpdateIfFalse>
+      inline void make_start_condition(const Predicate& P, Vertex v, const UpdateIfTrue& update_true, Vertex w, const UpdateIfFalse& update_false, const std::string& predicate_name, const std::string& update_name = "");
+
+      //! Make a condition module with exactly one possible outflow, and a predicate for checking if it is followed.
       template <class ModuleIn, class ModuleOut, class Predicate, class UpdateIfTrue>
       inline void make_condition(Vertex u, const Predicate& P, Vertex v, const UpdateIfTrue& update_true, const std::string& predicate_name, const std::string& update_name = "");
 
@@ -628,6 +660,9 @@ namespace SBL
 
       //! Parses the command line options and store the values of the options: the check_options method is called for all loaders and all modules.
       inline void parse_command_line(int argc, char *argv[]);
+
+      //! Load the data using the loaders.
+      inline void load(std::size_t i);
 
       //! Load the data using the loaders.
       inline void load(void);
@@ -924,7 +959,10 @@ namespace SBL
 	m_uid_prefix(""),
 	m_output_directory("."),
 	m_is_colored_log(false),
-	m_report_at_end(false)
+	m_report_at_end(false),
+	m_report_options(false),
+	m_is_module_uid_prefix(false),
+	m_module_uid_prefix(1)
 
     {
       this->make_start_vertex();
@@ -944,7 +982,7 @@ namespace SBL
 
       for(typename Workflow_graph_traits::vertex_iterator 
 	    it = boost::vertices(this->m_graph).first; it != boost::vertices(this->m_graph).second; it++)
-	this->m_graph[*it].clear();
+        this->m_graph[*it].clear();
 
       for(typename Workflow_graph_traits::edge_iterator 
 	    it = boost::edges(this->m_graph).first; it != boost::edges(this->m_graph).second; it++)
@@ -971,13 +1009,15 @@ namespace SBL
 	    out << "\x1b[0m" << "\x1b[32m";
 	  out << ":"  << std::endl;
 	}
-      loader.load(verbose, out);
+      bool b = loader.load(verbose, out);
       if(verbose > 1)
 	{
 	  if(this->m_is_colored_log)
 	    out << "\x1b[0m";
 	  out << std::endl;
 	}
+      if(!b)
+	exit(EXIT_FAILURE);	
     }
 
     template <class Dummy>
@@ -1016,7 +1056,16 @@ namespace SBL
 		  out << "\x1b[0m" << "\x1b[0m";
 		out << "..."  << std::endl << std::endl;
 	      }
-	    this->get_module(u).report(this->get_output_prefix());
+	    
+	    std::string prefix = this->get_output_prefix();
+	    if(this->m_is_module_uid_prefix)
+	      {
+		std::ostringstream oss;
+		oss << "_" << this->m_module_uid_prefix << "_";
+		prefix += oss.str();
+		this->m_module_uid_prefix++;
+	      }
+	    this->get_module(u).report(prefix);
 	  }
     }
 
@@ -1087,7 +1136,15 @@ namespace SBL
 		    out << "\x1b[0m" << "\x1b[0m";
 		  out << "..."  << std::endl << std::endl;
 		}
-	      this->get_module(*it).report(this->get_output_prefix());
+	      std::string prefix = this->get_output_prefix();
+	      if(this->m_is_module_uid_prefix)
+		{
+		  std::ostringstream oss;
+		  oss << "_" << this->m_module_uid_prefix << "_";
+		  prefix += oss.str();
+		  this->m_module_uid_prefix++;
+		}
+	      this->get_module(*it).report(prefix);
 	    }
 	}
     }
@@ -1179,6 +1236,17 @@ namespace SBL
       return true;
     }
 
+    //XRT: THIS FUNCTION WAS ADDED TO ADD OPTIONS DIRECTLY FROM THE WORKFLOW
+    template <class Dummy>
+    void 
+    T_Module_based_workflow<Dummy>::add_options(boost::program_options::options_description* options, bool pre_module)
+    {
+      if(pre_module)
+        Self::m_pre_module_optional_descriptions.push_back(options);
+      else
+        Self::m_post_module_optional_descriptions.push_back(options);
+    }
+
     template <class Dummy>
     std::string 
     T_Module_based_workflow<Dummy>::get_output_prefix(void)const
@@ -1214,6 +1282,7 @@ namespace SBL
 	}
       if(this->m_is_uid_prefix)
 	prefix += "_" + this->m_uid_prefix + "_";
+      
       return prefix;
     }
 
@@ -1367,12 +1436,18 @@ namespace SBL
 	("uid,u",
 	 boost::program_options::bool_switch(&this->m_is_uid_prefix)->default_value(false), 
 	 "Add a unique identifier to file prefixes based on local time.")
+	("module-uid",
+	 boost::program_options::bool_switch(&this->m_is_module_uid_prefix)->default_value(false), 
+	 "Add a unique identifier to file prefixes for each reported module.")
 	// ("indices-from-1,i",
 	//  boost::program_options::bool_switch(&SBL::IO::T_Index_wrapper<>::is_starting_at_1())->default_value(false), 
 	//  "Printed indices start from 1 rather than 0.")
 	("report-at-end,r",
 	 boost::program_options::bool_switch(&this->m_report_at_end)->default_value(false), 
-	 "Make all reports at the end rather than at each step.");
+	 "Make all reports at the end rather than at each step.")
+	("report-options",
+	 boost::program_options::bool_switch(&this->m_report_options)->default_value(false), 
+	 "Creates a XML file listing the value of all options used for this run.");
       
     }
 
@@ -1390,6 +1465,12 @@ namespace SBL
 	    Self::get_options()->add(options);
 	}
 
+      //XRT: ADD THE PRE MODULE OPTIONS
+      for(typename std::vector<boost::program_options::options_description*>::iterator
+          it = Self::m_pre_module_optional_descriptions.begin();
+          it != Self::m_pre_module_optional_descriptions.end(); it++)
+        Self::get_options()->add(**it);
+      
       for(typename Workflow_graph_traits::vertex_iterator
 	    it = boost::vertices(this->m_graph).first; it != boost::vertices(this->m_graph).second; it++)
 	if(this->m_graph[*it].module != NULL)
@@ -1399,6 +1480,12 @@ namespace SBL
 	      Self::get_options()->add(options);
 	  }
 
+      //XRT: ADD THE POST MODULE OPTIONS
+      for(typename std::vector<boost::program_options::options_description*>::iterator
+            it = Self::m_post_module_optional_descriptions.begin();
+          it != Self::m_post_module_optional_descriptions.end(); it++)
+        Self::get_options()->add(**it);
+      
     }
 
     template <class Dummy>
@@ -1782,6 +1869,32 @@ namespace SBL
     }
     
     template <class Dummy> 
+    template <class ModuleOut, class Predicate, class UpdateIfTrue>
+    void
+    T_Module_based_workflow<Dummy>::make_start_condition(const Predicate& P, Vertex v, const UpdateIfTrue& update_true, const std::string& predicate_name, const std::string& update_name)
+    {
+      Vertex if_vertex = this->template register_module<SBL::Modules::T_Module_condition<void, Predicate> >("IF : " + predicate_name);
+      ((SBL::Modules::T_Module_condition<void, Predicate>&)this->get_module(if_vertex)).set_predicate(P);
+      this->make_module_flow(if_vertex, v,
+			     SBL::Modules::T_Join_functor<SBL::Modules::T_Module_condition<void, Predicate>, ModuleOut>(update_true), "true");
+      this->set_start_vertex(if_vertex);
+    }
+    
+    template <class Dummy> 
+    template <class ModuleOutTrue, class ModuleOutFalse, class Predicate, class UpdateIfTrue, class UpdateIfFalse>
+    void
+    T_Module_based_workflow<Dummy>::make_start_condition(const Predicate& P, Vertex v, const UpdateIfTrue& update_true, Vertex w, const UpdateIfFalse& update_false, const std::string& predicate_name, const std::string& update_name)
+    {
+      Vertex if_vertex = this->template register_module<SBL::Modules::T_Module_condition<void, Predicate> >("IF : " + predicate_name);
+      ((SBL::Modules::T_Module_condition<void, Predicate>&)this->get_module(if_vertex)).set_predicate(P);
+      this->make_module_flow(if_vertex, v,
+			     SBL::Modules::T_Join_functor<SBL::Modules::T_Module_condition<void, Predicate>, ModuleOutTrue>(update_true), "true");
+      this->make_module_flow(if_vertex, w,
+			     SBL::Modules::T_Join_functor<SBL::Modules::T_Module_condition<void, Predicate>, ModuleOutFalse>(update_false), "false");
+      this->set_start_vertex(if_vertex);
+    }
+    
+    template <class Dummy> 
     template <class ModuleIn, class ModuleOut, class Predicate, class UpdateIfTrue>
     void
     T_Module_based_workflow<Dummy>::make_condition(Vertex u, const Predicate& P, Vertex v, const UpdateIfTrue& update_true, const std::string& predicate_name, const std::string& update_name)
@@ -2032,26 +2145,49 @@ namespace SBL
 	    this->log() << " " << argv[i];
 	  this->log() << std::endl << std::endl;
 	}
+      
+      if(this->m_report_options)
+	{
+	  std::ofstream out((this->get_output_prefix() + "_options.xml").c_str());
+	  boost::archive::xml_oarchive* xml = new boost::archive::xml_oarchive(out);
+	  for(typename boost::program_options::variables_map::const_iterator it = vm.begin(); it != vm.end(); it++)
+	    {
+	      try{*xml & boost::serialization::make_nvp(it->first.c_str(), it->second.as<bool>());}catch(std::exception e){}
+	      try{*xml & boost::serialization::make_nvp(it->first.c_str(), it->second.as<int>());}catch(std::exception e){}
+	      try{*xml & boost::serialization::make_nvp(it->first.c_str(), it->second.as<unsigned>());}catch(std::exception e){}
+	      try{*xml & boost::serialization::make_nvp(it->first.c_str(), it->second.as<double>());}catch(std::exception e){}
+	      try{*xml & boost::serialization::make_nvp(it->first.c_str(), it->second.as<std::string>());}catch(std::exception e){}
+	    }
+
+	  delete xml;
+	  out.close();
+	}
+      
     }
+    
+    template <class Dummy>
+    void T_Module_based_workflow<Dummy>::load(std::size_t i)
+    {
+      if(this->verbose() > 1)
+	{
+	  if(this->m_is_colored_log)
+	    this->log() << "\x1b[31;1m";
+	  this->log() << boost::get<1>(this->m_loaders[i]);
+	  if(this->m_is_colored_log)
+	    this->log() << "\x1b[0m";
+	  this->log() << std::endl;
+	}
+      this->run_loader(this->get_loader(i), this->verbose(), this->log());
+    }
+
     
     template <class Dummy>
     void T_Module_based_workflow<Dummy>::load(void)
     {
 
       //First, load the data
-      for(unsigned i = 0; i < this->get_number_of_loaders(); i++)
-	{
-	  if(this->verbose() > 1)
-	    {
-	      if(this->m_is_colored_log)
-		this->log() << "\x1b[31;1m";
-	      this->log() << boost::get<1>(this->m_loaders[i]);
-	      if(this->m_is_colored_log)
-		this->log() << "\x1b[0m";
-	      this->log() << std::endl;
-	    }
-	  this->run_loader(this->get_loader(i), this->verbose(), this->log());
-	}
+      for(std::size_t i = 0; i < this->get_number_of_loaders(); i++)
+	this->load(i);
 
     }
 

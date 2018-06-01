@@ -14,12 +14,14 @@ if [ $# -eq 0 ]
 	find $SBL_DIR -name '*.cpp' | xargs wc -l | grep total
 	echo 'Number of lines in .py files:'
 	find $SBL_DIR -name '*.py' | xargs wc -l | grep total
+
+	# /tmp/sbl_doc/
 	echo 'Number of pages in documentation:'
-	ls /tmp/sbl_doc/share/doc/SBL/html/*.html | wc -l
+	ls $SBL_DIR_DOC/share/doc/SBL/html/*.html | wc -l
 	echo 'Number of classes:'
-	ls /tmp/sbl_doc/share/doc/SBL/html/class*.html | wc -l
+	ls $SBL_DIR_DOC/share/doc/SBL/html/class*.html | wc -l
 	echo 'Number of structs:'
-	ls /tmp/sbl_doc/share/doc/SBL/html/struct*.html | wc -ll
+	ls $SBL_DIR_DOC/share/doc/SBL/html/struct*.html | wc -ll
 fi
 if [ $# -eq 1 ]
    then

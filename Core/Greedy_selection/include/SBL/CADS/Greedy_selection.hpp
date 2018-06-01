@@ -356,10 +356,12 @@ namespace SBL
 	FT all_minus_this = (*this->m_get_weight)(this->m_selected_neighbors.begin(), 
 						  this->m_selected_neighbors.end());
 
-	CGAL::Uncertain<bool> b(all > all_minus_this);
+	FT diff = all - all_minus_this;
 
-	if(b.is_certain() && b)
-	  this->m_weight = all - all_minus_this;
+	CGAL::Uncertain<bool> b(diff > 0);
+
+	if(b.inf() == b.sup() && b)
+	  this->m_weight = diff;
 	else
 	  this->m_weight = 0;
       }
@@ -369,7 +371,7 @@ namespace SBL
       friend inline bool operator<(const Arrangement_property& Ap_1, const Arrangement_property& Ap_2)
       {
 	CGAL::Uncertain<bool> b(Ap_1.m_weight < Ap_2.m_weight);
-	if(b.is_certain())
+	if(b.inf() == b.sup())
 	  return b;
 	else
 	  return false;

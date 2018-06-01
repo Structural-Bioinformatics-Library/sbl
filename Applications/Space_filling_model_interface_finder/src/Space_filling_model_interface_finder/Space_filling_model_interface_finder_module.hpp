@@ -737,7 +737,7 @@ boost::program_options::options_description
 T_Space_filling_model_interface_finder_module<ModuleTraits>::
 add_options(void)const
 {
-  boost::program_options::options_description options("Binary Interfaces Finder");
+  boost::program_options::options_description options("Geomtrical Interfaces Finder");
   options.add_options()
     ("interchains-contacts-only",
      boost::program_options::bool_switch(&Self::s_only_interchains_contacts)->default_value(false)->implicit_value(true), "Inspect only  interfaces involving different chains")
@@ -845,6 +845,25 @@ report_interfaces_graph(InputIterator begin, InputIterator end, MolecularViewer&
   viewer.set_graphics_color("blue");
   viewer << std::make_pair("Interfaces Info", std::make_pair(interfaces_info.begin(), interfaces_info.end()));
   viewer.finalize_molecule();
+
+
+  //For each identifier, create a selection for this identifier
+  std::size_t i = 0;
+  for(typename std::map<Identifier_type, std::pair<typename CGAL::Cartesian<FT>::Point_3, unsigned> >::iterator
+	it = identifier_to_centroid.begin(); it != identifier_to_centroid.end(); it++, i++)
+    {
+      std::vector<typename Particle_traits::Particle_type> particles;
+      for(InputIterator jt = begin; jt != end; jt++)
+	if(this->m_identifier(*jt) == it->first)
+	  particles.push_back(*jt);
+      std::string id = "Selection : " + it->first;
+      viewer << std::make_pair(id.c_str(), std::make_pair(particles.begin(), particles.end()));
+      viewer.set_color(i);
+      viewer.set_representation("NewCartoon");
+      viewer.finalize_molecule();
+    }
+  
+  
 }
 
 template <class ModuleTraits>

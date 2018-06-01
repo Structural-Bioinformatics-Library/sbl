@@ -24,6 +24,15 @@
 #include <iostream>
 #endif
 
+#ifndef _STL_CSTDLIB_
+#define _STL_CSTDLIB_
+#include <cstdlib>
+#endif
+
+#ifndef _SBL_MODELS_CONFORMATION_TRAITS_HPP_
+#include <SBL/Models/Conformation_traits.hpp>
+#endif
+
 namespace SBL
 {
 

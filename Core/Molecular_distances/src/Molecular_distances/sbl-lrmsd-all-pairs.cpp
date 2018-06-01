@@ -15,7 +15,7 @@ int main(int argc, char *argv[])
   loader.statistics(std::cout);
   std::ofstream out("all_distances.txt");
   std::vector<std::vector<double> > lrmsds;
-  run_all_against_all(loader.get_geometric_model_ensemble().begin(), loader.get_geometric_model_ensemble().end(), std::back_inserter(lrmsds));
+  run_all_against_all(loader.get_data().begin(), loader.get_data().end(), std::back_inserter(lrmsds));
   for(unsigned i = 0; i < lrmsds.size(); i++)
     for(unsigned j = 0; j < lrmsds[i].size(); j++)
       {

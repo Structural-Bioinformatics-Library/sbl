@@ -308,16 +308,13 @@ namespace SBL
 	    boost::filesystem::path path(Self::s_radii_file_name);
 	    prefix_oss << "_atomic_group_radii_"  << path.stem().string() << "_";
 	  }
-	if(Self::s_radius_water != 1.4)
-	  {
-	    std::ostringstream oss;
-	    oss << Self::s_radius_water;
-	    std::string radius_water = oss.str();
-	    std::size_t i = radius_water.find_first_of('.');
-	    if(i != std::string::npos)
-	      radius_water = radius_water.replace(i, 1, "dot");
-	    prefix_oss << "_radius_water_" << radius_water << "_";	    
-	  }
+	std::ostringstream oss;
+	oss << Self::s_radius_water;
+	std::string radius_water = oss.str();
+	std::size_t i = radius_water.find_first_of('.');
+	if(i != std::string::npos)
+	  radius_water = radius_water.replace(i, 1, "dot");
+	prefix_oss << "_radius_water_" << radius_water << "_";
 	
 	return prefix_oss.str();
       }

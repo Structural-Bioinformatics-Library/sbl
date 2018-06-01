@@ -1,7 +1,9 @@
 filename = /path/ #PDB entry
-domain-labels = /path/ #Specification file name for domain labels
+domain-labels = /path/ #Specification file  for domain labels
 no-water = false #Do not load water molecules
 hetatoms = false #Load hetero-atoms
 bif-threshold = "" #Threshold on the number of atoms at an interface
 interchains-contacts-only = false #Inspect only  interfaces involving different chains
 #hidden bif-viewer = pymol #Viewer for the binary interfaces graph
+#hidden bbif-viewer = pymol #Viewer for the biochemical interfaces graph
+internal-biochem-annotations = true # Report S-S bonds and salt bridges within labels

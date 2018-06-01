@@ -4,16 +4,16 @@ subgraph cluster_Legend
 {
 graph [label=< <font color="black"><i>Legend</i></font> >, color=gray];
 l0Out[style=invis];
-l0[fontsize=10, label=< <font color="black"><b>Workflow Start</b><br/><i>options to launch <br/> optional modules</i></font> >, shape=diamond, style=filled];
+l0[fontsize=10, label=< <font color="black"><b>Workflow start</b><br/><i>options to launch <br/> optional modules</i></font> >, shape=diamond, style=filled];
 {rank=same l0 l0Out};
 l0 -> l0Out[fontsize=10, label=< <font color="black"><i>first module</i></font> >];
-l1[fontsize=10, label=< <font color="black"><b>Workflow End</b></font> >, shape=diamond, style=filled];
+l1[fontsize=10, label=< <font color="black"><b>Workflow end</b></font> >, shape=diamond, style=filled];
 l1In[style=invis];
 {rank=same l1 l1In};
 l1In -> l1 [fontsize=10, label=< <font color="black"><i>report module</i></font> >];
 l0 -> l1 [style=invis];
 l2Out[style=invis];
-l2[fontsize=10, label=< <font color="black"><b>Compulsory Module</b><br/><i>options of the module</i></font> >, shape=ellipse];
+l2[fontsize=10, label=< <font color="black"><b>Compulsory module</b><br/><i>options of the module</i></font> >, shape=ellipse];
 l2In[style=invis];
 {rank=same l2 l2In l2Out};
 l2In -> l2[fontsize=10, label=< <font color="black"><i>Input</i></font> >];
@@ -27,7 +27,7 @@ l3In -> l3[fontsize=10, label=< <font color="black"><i>Input</i></font> >];
 l3 -> l3Out[fontsize=10, label=< <font color="black"><i>Output</i></font> >];
 l2 -> l3[style=invis];
 l4Out[style=invis];
-l4[fontsize=10, label=< <font color="black"><b>Modules Collection</b><br/><i>options of the module</i></font> >, shape=tripleoctagon];
+l4[fontsize=10, label=< <font color="black"><b>Modules collection</b><br/><i>options of the module</i></font> >, shape=tripleoctagon];
 l4In[style=invis];
 {rank=same l4 l4In l4Out};
 l4In -> l4[fontsize=10, label=< <font color="black"><i>Input</i></font> >];
@@ -43,13 +43,13 @@ subgraph cluster_Workflow
 {
 0[fontsize=10, label=< <font color="black"><b>Start</b></font><br/><font color="black">--outer<br align="left"/>--interpolated<br align="left"/></font> >, shape=diamond, fillcolor=gray, style=filled];
 1[fontsize=10, label=< <font color="black"><b>End</b></font>>, shape=diamond, fillcolor=gray, style=filled];
-2[fontsize=10, label=< <font color="black"><b>Alpha Complex (loop over the residues)</b></font><br/><font color="black">--alpha<br align="left"/></font> >shape="tripleoctagon", URL="group__Alpha__complex__of__molecular__model-package.html"];
-3[fontsize=10, label=< <font color="black"><b>Boundary (loop over the residues)</b></font><br/><font color="black">--boundary-drawer<br align="left"/></font> >shape="tripleoctagon", URL="group__Union__of__balls__boundary__3-package.html"];
-4[fontsize=10, label=< <font color="black"><b>Surface / Volume (loop over the residues)</b></font><br/><font color="black">--exact<br align="left"/>--interval<br align="left"/>--precision<br align="left"/></font> >shape="tripleoctagon", URL="group__Union__of__balls__surface__volume__3-package.html"];
-5[fontsize=10, label=< <font color="black"><b>Inner Approximation (loop over the residues)</b></font><br/><font color="black">--n-inner-balls<br align="left"/>--r-inner-balls<br align="left"/>--v-inner-balls<br align="left"/>--cc-inner-balls<br align="left"/>--constraint-n-inner-balls<br align="left"/></font> >shape="tripleoctagon", URL="group__Space__filling__model__coarse__graining-package.html"];
-6[fontsize=10, label=< <font color="black"><b>Outer Approximation (loop over the residues)</b></font><br/><font color="black">--epsilon-sampling<br align="left"/></font> >, style="dashed"shape="tripleoctagon", URL="group__Space__filling__model__coarse__graining-package.html"];
+2[fontsize=10, label=< <font color="black"><b>Alpha Complex (loop over the constraints)</b></font><br/><font color="black">--alpha<br align="left"/></font> >shape="tripleoctagon", URL="group__Alpha__complex__of__molecular__model-package.html"];
+3[fontsize=10, label=< <font color="black"><b>Boundary (loop over the constraints)</b></font><br/><font color="black">--boundary-viewer<br align="left"/></font> >shape="tripleoctagon", URL="group__Union__of__balls__boundary__3-package.html"];
+4[fontsize=10, label=< <font color="black"><b>Surface / Volume (loop over the constraints)</b></font><br/><font color="black">--exact<br align="left"/>--interval<br align="left"/>--precision<br align="left"/>--restrictions-area<br align="left"/>--volume-viewer<br align="left"/></font> >shape="tripleoctagon", URL="group__Union__of__balls__surface__volume__3-package.html"];
+5[fontsize=10, label=< <font color="black"><b>Inner Approximation (loop over the constraints)</b></font><br/><font color="black">--n-inner-balls<br align="left"/>--r-inner-balls<br align="left"/>--v-inner-balls<br align="left"/>--cc-inner-balls<br align="left"/>--constraint-n-inner-balls<br align="left"/></font> >shape="tripleoctagon", URL="group__Space__filling__model__coarse__graining-package.html"];
+6[fontsize=10, label=< <font color="black"><b>Outer Approximation (loop over the constraints)</b></font><br/><font color="black">--epsilon-sampling<br align="left"/></font> >, style="dashed"shape="tripleoctagon", URL="group__Space__filling__model__coarse__graining-package.html"];
 7[fontsize=10, label=< <font color="black"><b>AND</b></font>>, shape=triangle, fillcolor=gray, style=filled];
-8[fontsize=10, label=< <font color="black"><b>Interpolated Approximation (loop over the residues)</b></font><br/><font color="black">--epsilon-interpolation<br align="left"/></font> >, style="dashed"shape="tripleoctagon", URL="group__Space__filling__model__coarse__graining-package.html"];
+8[fontsize=10, label=< <font color="black"><b>Interpolated Approximation (loop over the constraints)</b></font><br/><font color="black">--epsilon-interpolation<br align="left"/></font> >, style="dashed"shape="tripleoctagon", URL="group__Space__filling__model__coarse__graining-package.html"];
 0->2 ;
 2->3 [fontsize=10, label="alpha-complex"];
 3->4 [fontsize=10, label="boundary"];

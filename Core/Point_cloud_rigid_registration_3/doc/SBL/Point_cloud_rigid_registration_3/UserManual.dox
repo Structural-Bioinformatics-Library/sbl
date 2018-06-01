@@ -10,7 +10,162 @@
 
 \tableofcontents
 
-Under Construction.
+\section sec-registration-intro Introduction
+
+Consider two point sets \eql{X} and \eql{Y} of the same size;
+we also assume an <em> alignment</em> between them, meaning that
+the i-th point of \eql{X} is paired with the i-th point from \eql{Y}.
+
+The point set registration consists on finding a spatial
+transformation aligning \eql{Y} onto \eql{X}. The registration is said
+rigid if the distance between all pairs of points is conserved by the
+transformation. This package defines a rigid registration between two
+set of 3D points where the spatial transformation is a composition of
+translations and rotations.
+
+\section sec-registration-implementation Implementation
+
+\subsection sec-registration-implementation-theory Theory
+
+Assume that we want to perform the registration of the point cloud
+\eql{Y} onto the point cloud \eql{X}.  In doing so, we shall assume that
+the center of mass (aka centroid) of \eql{X} is the reference center of mass,
+and upon applying the optimal rigid motion to \eql{Y}, the centroid
+of this modified point set  will coincide with that of \eql{X}.
+
+The rigid registration is done using a linear algebra algorithm that
+computes the optimal rotation matrix between the two input set of
+points using the Singular Value Decomposition (SVD) of their
+covariance matrix. Basically, once centered on the origin, the
+covariance matrix \sbl_eql{C} of the two input sets of points
+\sbl_eql{X} and \sbl_eql{Y} is computed. The SVD of \sbl_eql{C = V * S
+* W^t} then produces orthogonal matrices representing rotations
+(\sbl_eql{V, W}).  
+
+More precisely, the  algorithm is as follows :
+
+\li 1) compute the centroids \eql{c_X} and \eql{c_Y} of \sbl_eql{X}
+and \sbl_eql{Y} respectively, so as to center the input set of points,
+and fills the matrices \sbl_eql{M_X} and \sbl_eql{M_Y} of size
+\sbl_eql{(3,N)} and \sbl_eql{(3,M)} with the new centered points;
+
+\li 2) compute the covariance matrix \sbl_eql{C = M_Y * M_X^t};
+
+\li 3) compute the SVD of \sbl_eql{C = V * S * W^t};
+
+\li 4) compute the matrix \sbl_eql{E} that is the identity matrix
+\sbl_eql{(3, 3)}, except that \sbl_eql{E(2, 2) = \mid C\mid}, and then
+computes the optimal rotation matrix \sbl_eql{U = W * E * V^t};
+
+\li 5) rotate the matrix \sbl_eql{M_Y} using \sbl_eql{U};
+denoting \eql{o} the origin of the coordinate system,
+further translate the resulting point cloud 
+with the vector \eql{oc_X} for its center of mass to coincide
+with that of \eql{X}.
+
+\subsection sec-registration-implementation-design Design
+
+The algorithm is coded in the class
+SBL::GT::T_Point_cloud_rigid_registration_3\<\sbl_tparam{FT}\>, where
+\sbl_tparam{FT} is the number type used for representing the
+coordinates of the points (by default, the double type).
+
+The class can be used in two modes :
+
+\li 1) using two point clouds and computing directly the associated rigid
+registration;
+
+\li 2) using two point clouds to initialize a transformation that can be
+reused anytime.
+
+Note that the second one is suited to cases where the same
+transformation has to be applied to a family of point clouds.
+
+The constructor of   SBL::GT::T_Point_cloud_rigid_registration_3 
+takes two containers of points and computes 
+the associated rigid  transformation. Then the class provides
+functors and methods for the aforementioned two  modes :
+
+\li 1) Functor taking two point clouds as argument: computes and
+stores internally the transformation defined by these two point
+clouds.
+
+\li 2) Method <em>transform</em> taking one point cloud as argument: uses the internal
+transformation to transform this point cloud.
+
+For both modes, the input points clouds can be represented in three different ways :
+
+\li random-access containers of points (e.g arrays or vectors),
+
+\li pairs of (begin, end) iterators over the containers of points,
+
+\li triples (size, begin, end), corresponding to the size and
+iterators over containers of the coordinates of the input points.
+
+The last one is useful when the input sets of points are represented
+by D-dimensional points, for exemple when computing the distance
+between molecular conformations (see package
+\sbl_ref_package{Molecular_distances})
+
+\section sec-registration-examples Examples
+
+\subsection sec-registration-examples-simple Registration with rotated and translated set of points
+
+The following example shows how to perform a rigid registration:
+
+\li A point set is loaded (variable points),
+
+\li This point set is rotated (variable points_transformed),
+
+\li points_transformed in then registered onto points (variable points_registered).
+
+\li It is then checked that points and points_registered coincide
+(see also  the  l-RMSD calculation in package \sbl_ref_package{Molecular_distances}).
+
+\include "Point_cloud_rigid_registration_3/example_point_cloud_rigid_registration_3.cpp"
+
+\subsection sec-registration-examples-transform Multiple rigid registrations
+
+The following example shows how to store the transformation defined by
+the rigid registration of a point cloud onto another one, so as to
+later use this  transformation to transform any  point cloud.
+
+Note that in this example, variable points2 is registered onto points1, so that
+the reference centroid is that of point1. Which means that in applying the optimal
+rigid motion to points3, the centroid of the transformed points3 coincides with 
+that of points1.
+
+\include "Point_cloud_rigid_registration_3/example_point_cloud_rigid_registration_3_transform.cpp" 
+
+\section sec-registration-applis Applications
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+This package offers alors a program for performing the rigid
+registration between a reference set of 3D points and a collection of
+sets of 3D points : <b>sbl-align-point-clouds-3.exe</b> . An input set
+of 3D points is represented as a D dimensional point, where D is
+divisable by 3. A file listing D dimensional points is a text file
+where each point is represented by its dimension followed by its
+coordinates. Note that breaklines are not considered, so that having
+one D dimensional point per line, or one 3D point per line are both
+acceptable :
+
+\verbatim
+6 0 0 0 1 1 1
+\endverbatim
+
+or
+
+\verbatim
+6
+0 0 0
+1 1 1
+\endverbatim
+
+The program <b>sbl-align-point-clouds-3.exe</b> takes two files as
+input : the first one containing one D dimensional point representing
+the reference set of points, and the second containing any number of D
+dimensional points.
 
 \sbl_end_package_user_manual{Point_cloud_rigid_registration_3}
 */

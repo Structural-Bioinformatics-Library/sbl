@@ -61,6 +61,16 @@ to run batches.
 \subsection sec-batch-manager-using-prereqs Pre-requisites
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+We define sequentially the notions required
+to use the batch manager:
+
+\li The run specification: specifies a particular run via
+so-called input file options (IFO) and non input file options (NFO)
+
+\li The run specification files: the file defining IFO and NFO,
+and from which the individual runs are defined.
+
+\li The batches: groups of individual runs.
 
 \subsubsection  sec-batch-manager-using-input-dataset Dataset
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -117,7 +127,7 @@ specification tuples -- see section \ref sec-batch-manager-using-input.
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 When the argument of an option is an input file, the option is termed
-an <em> Input File Option </em> (IFO). The number of IFO of an
+an <em> Input File Option </em> (IFO). The number of IFO of a
 program determines its <em> arity </em>. 
 
 Specifying an IFO requires three ingredients: (i) the name of the
@@ -125,7 +135,13 @@ option, (ii) a dataset containing the possible input files of the
 option, and (iii) a rule specifying how to generate the
 name-value-pairs of IFO within a run. 
 
-<b> Specification: Option name.</b> The IFO are specified in a run
+For the sequel, we wish to stress the following:
+\sbl_begin{definition}
+An IFO declaration specifies a single file (case simple IFO),
+or a tuple of file (declaration tuple IFO).
+\sbl_end{definition}
+
+<b> Simple IFO declaration.</b> The IFO are specified in a run
 specification file formally defined below, with the keyword IFO
 followed by the option name and possibly a regular expression
 characterizing the input file names for this option. In the following
@@ -148,54 +164,100 @@ not *.pdb.
 \sbl_end{remark}
 
 
+<b> Tuple  IFO declaration.</b>
+In using say two simple IFO declaration, both input files are totally
+independent, that is, there is an association rule between them.
+Sometimes, one wishes to group input files, for example by pairs of
+files with a common prefix. This is possible by specifying tuples of
+IFO :
+
+\verbatim 
+IFO (file-1, file-2) "common regex" ("regex_1", "regex_2")
+\endverbatim
+
+In this case, pairs of input files are filtered such that both files
+match the common regular expression exactly in the same way, and each
+file is further specified by its particular regular expression. Note
+that the regular expressions have to be enough specific : if there is
+an ambiguity on how several files should be associated within a tuple,
+an error is returned.
+
+\sbl_begin{remark}
+<b>Advanced</b>
+The tuples are constructed with the following strategy : for each
+regular expression in parenthesis, the list of files having a
+sub-string matching the corresponding regular expression is filtered.
+Then, for each element, the sub-list of filtered files having a
+sub-string matching the common regular expression is computed. At this
+step, the matching sub-string for each file in the sub-list is stored.
+The tuples of files are then constructed by associating files having
+the exact same matching sub-string for each element of the
+tuple.
+Note that if there are multiple files with the same matching
+sub-string for the same element, tuples cannot be constructed in a
+unique way, and an error is returned. This can be avoided by setting
+more specific regular expressions
+\sbl_end{remark}
+
 <b> Specification: Dataset.</b> Specified by the name of the directory
 defining the dataset.
- 
+
+
 <b> Specification: Name-value-pairs.</b> There are five types of rules
 to specify the name-value-pairs. We illustrate each of them with an
 example;
-
-\li <em> none </em> rule : when an program has no IFO, there is no rule.
 
 \verbatim 
 IFO-ASSOC-RULE none
 \endverbatim
 
-\li <em> unary </em> rule : when an program has a unique IFO, one
-name-value-pair is created for each file in an input dataset.
+\li <em> none </em> rule : when a program has no IFO, there is no
+association rule.
+
 
 \verbatim 
 IFO-ASSOC-RULE unary
 \endverbatim
 
-\li <em> combinatorial </em> rule : when an program has an arity
-\sbl_eql{k > 1} with a dataset of \sbl_eql{n \geq k} files, a \sbl_eql{k}-tuple
-of name-value-pairs is created for all \sbl_eql{\{n\choose k\}}
-possible combinations of files in the input dataset. 
+\li <em> unary </em> rule :  this case covers two sub-cases:
+
+<p>Case 1: for a simple IFO declaration: the unary rule states that a
+single file is used as input.
+
+<p>Case 2: for a tuple IFO declaration: the unary rule states that a
+unique/single tuple of input files is used as input.
 
 \verbatim 
-IFO-ASSOC-RULE combinatorial
+IFO-ASSOC-RULE cartesian-product <arity>
 \endverbatim
 
-\li <em> cartesian-product </em> rule : when an program has an
-arity \sbl_eql{k > 1} with a dataset of \sbl_eql{n \geq k} files, a
-\sbl_eql{k}-tuple of name-value-pairs is created per run for all \sbl_eql{n^k}
-possible tuples of files in the input dataset. Note that this options
-only makes sense provided that the ordering of files matters.
+\li <em> cartesian-product </em> rule : in this case, k>1 IFO
+specifications (simple or tuple) are provided.  The cartesian product
+between the name-value pairs for these k declarations is taken.
 
 \verbatim 
-IFO-ASSOC-RULE cartesian-product
+IFO-ASSOC-RULE combinatorial <arity>
 \endverbatim
 
-\li <em> common-regex </em> rule : when an program has an arity
-\sbl_eql{k > 1}, a \sbl_eql{k}-tuple of name-value-pairs is created per run
-for all possible combination of files in the input dataset that share
-a common given regular expression.
+\li <em> combinatorial </em> rule : This case is identical 
+to the cartesian product, yet, the order of name-value pairs does not
+matters. Therefore the \sbl_eql{n \geq k} cases are generated.
+Note that since the order does not matter, the k IFO declarations 
+must be consistent. To enforce this, the user is forced to use
+a single IFO  declaration (simple or tuple).
+
+<b> IFO restrictions.</b> When using the cartesian-product rule, one
+would like to form only a subset of tuples of input files. For
+example, only files starting with the same keyword should form a tuple
+of input files for a given run. To do so, one can use the IFO-REGEX
+specification:
 
 \verbatim 
-IFO-ASSOC-RULE common-regex "_instance_\d"
+IFO-REGEX "regex"
 \endverbatim
 
+This additional specification will constrain all input files of a
+given run to match identically the input regular expression.
 
 \subsubsection  sec-batch-manager-using-prereqs-nfo Non-input File Options
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -515,6 +577,80 @@ and fourth, the main python script.
 \li <b> batch-create-and-run-example.py </b> : python script using the \sbl_ref_package{Batch_manager} for generating random 3D balls and computing the volume of their union.
 
 \include batch-create-and-run-example.py
+
+\subsubsection sec-batch-manager-using-example-complex-run Using more complex association rules
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+In this example, \sbl_ref_package{Batch_manager} is first used to
+generate data using one program (dumping a collection of 2D points
+into a file), and then to process these data using a second program
+(clustering those points following their proximity in space). A Python
+script is then called for visualizing the clusters. Finally, the
+clusters from the different data, are compared two by two.
+
+There are two tricks in this pipeline.
+
+<b>The visualisation</b> script requires three input files :
+
+\li the <em>original points</em> file
+
+\li the <em>clusters</em> file, each cluster being represented by an
+index associated to each point in the original points file.
+
+\li the <em>centers</em> file, listing points representing each
+cluster
+
+If one wants to run several times the clustering with different
+parameter values, then we obtain several clusters and centers files :
+we do need to specify how these fiels are associated. Moreover, if
+several original points are generated, we need to associate each
+origin points files to a set of tuples of clusters and centers.
+
+<b>The comparison</b> program requires two input graphs as input, each
+graph being represented by three input files :
+
+\li the <em>points</em> file
+specifying the points to be compared--these are vertices of a graph.
+
+\li the <em>weights</em> file which assigns a weight to each point
+(the size of the corresponding cluster).
+
+\li the <em>edges</em> file which links points (i.e. clusters). To
+compare two clustering, we therefore need to compare all possible
+combinations of those tuples.
+
+This pipeline requires four specification files, namely one to
+generate the input points, one to compute the clusters, one to
+visualize them, and one to compare the clusters.
+
+The five files below are as follows: the four specification files and
+the main python script;
+
+\li <b> batch-generate-points-2.spec </b> : specification of the
+execution of the random 2D points generator.
+
+\include batch-generate-points-2.spec
+
+\li <b> batch-cluster.spec </b> : specification of the execution of
+the cluster machine.
+
+\include batch-cluster.spec
+
+\li <b> batch-cluster-visu.spec </b> : specification of the execution of
+the visualization script.
+
+\include batch-cluster-visu.spec
+
+\li <b> batch-compare-clusters.spec </b> : specification of the
+execution of the comparison of the clusters.
+
+\include batch-compare-clusters.spec
+
+\li <b> batch-create-run-compare-example.py </b> : python script using the
+\sbl_ref_package{Batch_manager} for generating random 2D points,
+computing clusters and comparing those clusters.
+
+\include batch-create-run-compare-example.py
 
 \section sec-batch-manager-code Programmer's Workflow
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}

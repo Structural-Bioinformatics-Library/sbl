@@ -11,7 +11,243 @@
 
 \tableofcontents
 
-Under Construction
+\section sec-ConformationTraits-introduction Introduction
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+In the \SBL, a molecule of N atoms may be considered following two
+aspects :
+
+<ul>
+
+<li>combinatorialy, atoms of a molecule are linked together forming a
+graph where atoms are vertices and bonds between atoms are edges of
+this graph;</li>
+
+<li>geometrically, atoms of a molecule may be considered as 3D points
+so that the molecule itself may be considered as a D-dimensional point
+in a space of dimension 3N.
+graph;</li>
+
+</ul>
+
+Such a D-dimensional point is called a <em>conformation</em>, and this
+package provides data structures for representing conformations. More
+precisely, it provides a unique <em> Traits </em> class listing types
+and static methods, that is definable for any data structure that
+could represent a the conformation. In this way, any data structure
+that could fit the concept of a conformation can be used by simply
+implementing this unique Traits class for this target data
+structure. Technically, this feature is called <a
+href="https://en.wikipedia.org/wiki/Partial_template_specialization">
+Partial Template Specialization </a>.
+
+
+\section section-ConformationTraits-user Using existing models in existing Applications : I/O
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\subsection section-ConformationTraits-user-mol Molecular conformations
+
+When using applications of the \SBL dealing with conformations, a
+critical matter is the way conformations are stored, and how to load
+them.
+
+The conformation of a molecule involving \sbl_eql{n} particles can be
+described by \sbl_eql{d=3N} Cartesian coordinates. Those coordinates
+can be stored in a text file following the D-dimensional point format
+: the number of coordinates, called the <em>dimension</em>, is
+followed by all the cartesian coordinates. Note that the format does
+not depend on line breaks, tabulations or spaces, so that both
+following formats are valid -- the latter being more user friendly /
+readable:
+
+\verbatim
+6 0 0 0 1 1 1
+\endverbatim
+
+or
+
+\verbatim
+6
+  0 0 0
+  1 1 1
+\endverbatim
+
+
+
+Programs of the \SBL requiring molecular conformations are dealing
+with flexible molecules, posing the problem of loading multiples
+conformations. To represent such conformations, we 
+decouple the information information as follows:
+
+\li The coordinates. These are stored as a D-dimensional point.
+
+\li The indices of the conformations. An index,
+in the range \sbl_eql{0..N-1}, uniquely identifies a conformation.
+
+This design has several advantages:
+
+\li It allows separating the molecular geometric model from the indices, which can be
+used in data structures performing operations on the
+conformations.
+
+For example, consider a tree connecting the \sbl_eql{n} conformations.
+Each node of the tree contains an index referencing a conformation.
+The coordinates of that conformation are recorded separately in some
+container (list, vector, matrix), and are accessed from that
+container.
+
+\li It is useful for IO operations, in particular in the context of
+\BOOST_serialization{serialization}
+
+Thus, programs of \SBL dealing with an ensemble of conformations allow
+to load conformations in two ways :
+
+\li from a plain text file listing D-dimensional points,
+
+\li from a plain text file listing PDB file paths from which conformations are created.
+
+In the second case, it is possible to control which atoms are loaded
+by switching tags using command-line options (in particular :
+<em>--water</em> for water molecules, <em> hydrogens</em> for
+hydrogens, <em>hetatoms</em> for hetero-atoms). It is also possible
+to save the loaded conformations from the PDB files into a
+D-dimensional point plain text file through the option
+<em>--save-ensembles</em>.
+
+\subsection section-ConformationTraits-user-geom Geometric conformations outside the molecular realm
+
+The conformations used may not have any molecular semantic.  For
+example, the \sbl_ref_package{Landscape_explorer} can be used to
+explore polynomial functions rather than the potential energy of a
+given molecule. In such a case, conformations can be used without any
+biological meaning, and a natural choice is to represent a conformation with
+a D-dimensional points. Such programs
+usually offer a restricted set of options, in particular it is only
+possible to load conformations from a plain text file listing
+D-dimensional points.  
+
+
+\sbl_begin{comment}
+\li Complete serialization: the DS is serialized, and so are the
+conformations (i.e. the coordinates are dumped into the archive). Cf
+the tree example above.
+
+\li Partial serialization: the DS is serialized, but an index is dumped
+for each conformation -- instead of its full coordinates. 
+
+See the package \sbl_ref_package{Multiple_archives_serialization} for more details.
+
+While the loader SBL::Models::T_PDB_file_loader is designed
+for loading one or more PDB files, it can be more useful to load
+several ensembles of PDB files. For example, if one wants to compare
+two different ensembles of conformations encoded in PDB files, it is
+mandatory to separate these two ensembles when loading the
+conformations. For this reason, the loader
+SBL::Models::T_Conformations_file_loader allows to load several
+ensembles of PDB files listed in different text files.
+\sbl_end{comment}
+
+\section section-ConformationTraits-developer Using existing models to develop novel applications
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+A model of a conformation can virtually be any type, provided that the
+class SBL::Models::T_Conformation_traits\<\sbl_tparam{Conformation}\>
+is defined for this type. A simple STL vector of float can be a
+conformation by include the file
+<em>SBL/Models/Conformation_traits_vector.hpp</em> that partially
+defines the class
+SBL::Models::T_Conformation_traits\<\sbl_tparam{Conformation}\> for
+STL vectors. Two important models are implemented :
+
+<ul>
+<li> STL vectors, in the file
+<em>SBL/Models/Conformation_traits_vector.hpp</em>, for a simple
+representation</li>
+
+<li> <a href="http://doc.cgal.org/latest/Kernel_d/classCGAL_1_1Point__d.html">CGAL Point_d</a>, in the file
+<em>SBL/Models/Conformation_traits_point_d.hpp</em>, for a more
+complete data structure allowing geometric manipulations -- e.g. manipulations
+involving point, vectors, etc.</li>
+</ul>
+
+In some circumstances, a more complete data structure is required :
+
+<ul>
+
+<li> when the conformation is elevated with a height -- which may e.g. represent
+a potential energy, this height needs
+to be attached to the conformation; the
+files<em>SBL/Models/Conformation_traits_with_height.hpp</em> and
+<em>SBL/Models/Conformation_traits_with_implicit_height.hpp</em>
+partially defines the data structures
+SBL::Models::T_Conformation_with_height and
+SBL::Models::T_Conformation_with_implicit_height and traits class over
+these data structures.</li>
+
+<li> when the potential energy needs to be computed over a
+conformation, its covalent structure needs to be attached to the
+conformation; the
+file<em>SBL/Models/Conformation_traits_with_covalent_structure.hpp</em>
+partially define the data structure
+SBL::Models::T_Conformation_with_covalent_structure and the traits
+class over this data structure.</li>
+</ul>
+
+\section section-ConformationTraits-contributor Developing new models of ConformationTraits concept
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Note that in the cases above, the data structures are minimalistic and
+can be easy replaced by any other data structures, provided the right
+traits class. For exemple, if one wants to use the type
+<em>std::list\<double\></em> as a conformation type (not recommanded
+due to the random access time), one has to define the class
+SBL::Models::T_Conformation_traits\<std::list\<double\>\> with the
+types and static methods :
+
+\li <em>FT</em> representing the number type used for the coordinates,
+
+\li <em>Conformation</em> representing the conformation itself,
+
+\li <em>Coordinates_const_iterator</em>, an iterator over the coordinates,
+
+\li <em>dimension(C)</em> returning the number of coordinates of C,
+
+\li <em>begin(C)</em> returning the first iterator over C,
+
+\li <em>end(C)</em> returning the last iterator over C,
+
+\li <em>at(C, i)</em> returning ith coordinate of C,
+
+\li <em>build(dim, begin, end, C)</em> builds the conformation C of
+dimension dim and coordinates defined in the range (begin, end),
+
+\li <em>build(C, c)</em> builds the conformation c from the
+conformation C.
+
+There are two particular cases where the conformation needs to be
+enriched :
+
+\li when the conformation is elevated : the supplemental static method
+<em>get_height(C)</em> returns the height of C, and the static method
+<em>set_height(C, h)</em> sets the height of C to be h;
+
+\li when computing the energy of the conformation : the supplemental
+static method <em>get_covalent_structure(C)</em> returns the covalent
+structure of C, and the static method <em>set_covalent_structure(C, S)</em> sets the covalent structure of C to be S.
+
+
+Some parts of the \SBL also requires I/O operations over the
+conformations, and the operators \<\< and \>\> needs tobe defined for
+printing / loading the conformations. This is the case when loading
+the conformations using the package
+\sbl_ref_package{MolecularGeometryLoader}. The \SBL uses heavily the
+Boost Serialization library for serializing to / deserializing from
+XML archives : some modules require to define the the global method
+<em>serialize(ar, C, flags)</em>, where ar is the archive where is
+serialized / deserialized the conformation, C is the conformation, and
+flags is a long integer flag for versioning the archive. See <a
+href="http://www.boost.org/doc/libs/1_60_0/libs/serialization/doc/index.html">Boost
+Serialization</a> for more details.
 
 \sbl_end_package_user_manual{ConformationTraits}
 */

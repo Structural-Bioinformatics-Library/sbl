@@ -1,0 +1,284 @@
+// Copyright (c) 2008-2017 Inria Sophia Antipolis - Méditerranée (France).
+// All rights reserved.
+//
+// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
+// to use this file for non-commercial research purposes only.
+// This file remains at your institution and is not published, distributed, 
+// or otherwise transferred or made available to other than institution employees
+// and students involved in research under your supervision.
+//
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
+//
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// and fitness for a particular purpose are disclaimed.
+//
+// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// If not, see <http://sbl.inria.fr/license>
+//
+// Author(s)     : Frédéric Cazals <frederic.cazals@inria.fr>
+//                 Tom Dreyfus <tom.dreyfus@inria.fr>
+//                 Romain Tetley <romain.tetley@inria.fr>
+//                
+//                
+#ifndef _SBL_DISULFIDE_BONDS_FINDER_HPP_
+#define _SBL_DISULFIDE_BONDS_FINDER_HPP_
+
+#include <CGAL/squared_distance_3.h> //for 3D functions
+#include <CGAL/centroid.h>
+#include <boost/program_options/options_description.hpp>
+#include <boost/serialization/vector.hpp>
+#include <boost/iterator/filter_iterator.hpp>
+#include <string>
+
+/**
+   \file Disulfide_bonds_finder.hpp
+
+   \brief A small class which searches for disulfide bonds in a given structure.
+
+   \author Romain Tetley
+
+   \details 
+
+   <b>Namespace</b>: CSB\n
+
+   <b>Dependency level</b>: 0\n
+
+   <b>Dependency list</b>: None\n
+ 
+   <b>External Dependency list</b> :
+
+ */
+
+
+namespace SBL
+{
+  namespace CSB
+  {
+    //List of classes
+    template <class ParticleTraits> class T_Disulfide_bonds_finder;
+
+    template <class ParticleTraits>
+    class T_Disulfide_bonds_finder
+    {
+
+    public:
+
+      typedef ParticleTraits                                         Particle_traits;
+
+      typedef T_Disulfide_bonds_finder<Particle_traits>              Self;
+
+      typedef typename Particle_traits::Molecular_system             Molecular_system;
+
+      typedef typename Molecular_system::Residue                     Residue;
+
+      typedef typename Residue::Atom                                 Atom;
+
+      typedef typename Residue::Atoms_iterator                       Atoms_iterator;
+
+      typedef typename Residue::Atoms_const_iterator                 Atoms_const_iterator;
+
+      typedef typename Particle_traits::Get_geometric_representation Get_geometric_representation;
+
+      typedef typename Get_geometric_representation::Point_3         Point_3;
+
+      struct Residue_info
+      { 
+        char chain;
+        std::string resname;
+        unsigned resid;
+
+        Residue_info() {};
+
+        Residue_info(const Residue* res)
+        {
+          chain = res->chain_identifier();
+          resname = res->residue_name();
+          resid = res->residue_sequence_number();
+        }
+
+        template <class Archive>
+        inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
+        {
+          ar & boost::serialization::make_nvp("Chain", chain);
+          ar & boost::serialization::make_nvp("Residue_name", resname);
+          ar & boost::serialization::make_nvp("Residue_sequence_number", resid);
+        }
+      };
+
+      struct Disulfide_bond
+      {
+        Residue_info cys_one;
+        Residue_info cys_two;
+        double distance;
+
+        Disulfide_bond(const Residue* c_one, const Residue* c_two, double dist) : cys_one(c_one), cys_two(c_two), distance(dist) {};
+
+        template <class Archive>
+        inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
+        {
+          ar & boost::serialization::make_nvp("First_cystein", cys_one);
+          ar & boost::serialization::make_nvp("Second_cystein", cys_two);
+          ar & boost::serialization::make_nvp("Distance", distance);
+        }
+
+      };
+
+      typedef std::vector<Disulfide_bond>                            Disulfide_bonds;
+
+      typedef std::vector<const Residue*>                            Structure;  
+
+    private:
+
+      Structure m_struct;
+
+      Disulfide_bonds m_disulfide_bonds;
+
+    public:
+
+      inline T_Disulfide_bonds_finder(){};
+
+    public:
+
+      void find_disulfide_bonds(void);
+
+      template <class InputIterator>
+      void add_residues(InputIterator begin, InputIterator end);
+
+      
+      const Disulfide_bonds& get_disulfide_bonds(void)const;
+
+      template <class Archive>
+      inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version) const
+      {
+        ar & boost::serialization::make_nvp("Disulfide_bonds", this->m_disulfide_bonds);
+      };
+
+
+    private:
+
+      bool is_cystein(const Residue& res) const;
+
+      double compute_distance(const Residue& acidic, const Residue& basic) const;
+
+      Point_3 get_sulfur_atom(const Residue& res) const;
+
+      void record_disulfide_bond(const Residue* cys_one, const Residue* cys_two, double distance);
+    
+    };//end class T_Disulfide_bonds_finder
+
+    //Implementation
+
+    template <class ParticleTraits>
+    template <class InputIterator>
+    void
+    T_Disulfide_bonds_finder<ParticleTraits>::
+    add_residues(InputIterator begin, InputIterator end)
+    {
+      while(begin != end)
+        {
+          this->m_struct.push_back(&*begin);
+          begin++;
+        }
+    }
+      
+    template <class ParticleTraits>
+    const typename T_Disulfide_bonds_finder<ParticleTraits>::Disulfide_bonds&
+    T_Disulfide_bonds_finder<ParticleTraits>::
+    get_disulfide_bonds(void)const
+    {
+      return this->m_disulfide_bonds;
+    }
+
+    template <class ParticleTraits>
+    void
+    T_Disulfide_bonds_finder<ParticleTraits>::
+    find_disulfide_bonds()
+    {
+      for(typename Structure::iterator it_one = this->m_struct.begin();
+          it_one != this->m_struct.end();
+          it_one++)
+        {
+          if(this->is_cystein(**it_one))
+            {
+              for(typename Structure::iterator it_two = it_one;
+                  it_two != this->m_struct.end();
+                  it_two++)
+                {
+                  if(it_two != it_one && this->is_cystein(**it_two))
+                    {
+                      double distance = this->compute_distance(**it_one, **it_two);
+                      // The SS Bond is about 2.05 Angstroms
+                      if(distance < 2.1)
+                        {
+                          std::cout << "SS BOND: " << (*it_one)->residue_name() << " " << (*it_one)->residue_sequence_number()
+                                    << " <--> " << (*it_two)->residue_name() << " " << (*it_two)->residue_sequence_number()
+                                    << " distance: " << distance
+                                    << std::endl;
+                          this->record_disulfide_bond(*it_one, *it_two, distance);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    template <class ParticleTraits>
+    void
+    T_Disulfide_bonds_finder<ParticleTraits>::
+    record_disulfide_bond(const Residue* cys_one, const Residue* cys_two, double distance)
+    {
+      Disulfide_bond new_ss_bond(cys_one, cys_two, distance);
+      this->m_disulfide_bonds.push_back(new_ss_bond);
+    }
+
+    template <class ParticleTraits>
+    bool
+    T_Disulfide_bonds_finder<ParticleTraits>::
+    is_cystein(const Residue& res) const
+    {
+      return  res.residue_name() == "CYS";
+    }
+
+    template <class ParticleTraits>
+    double
+    T_Disulfide_bonds_finder<ParticleTraits>::
+    compute_distance(const Residue& cys_one, const Residue& cys_two) const
+    {
+      Point_3 sulfur_one = this->get_sulfur_atom(cys_one);
+      Point_3 sulfur_two = this->get_sulfur_atom(cys_two);
+      double distance = CGAL::squared_distance(sulfur_one, sulfur_two);
+
+      return std::sqrt(distance);
+    }
+
+    template <class ParticleTraits>
+    typename T_Disulfide_bonds_finder<ParticleTraits>::Point_3
+    T_Disulfide_bonds_finder<ParticleTraits>::
+    get_sulfur_atom(const Residue& res) const 
+    {
+      assert(this->is_cystein(res));
+
+      Atoms_const_iterator begin = res.atoms_begin();
+      Atoms_const_iterator end = res.atoms_end();
+      for(; begin != end; begin++)
+        {
+          if(begin->atom_name().compare("SG") == 0)
+            return Point_3(begin->x(), begin->y(), begin->z());
+        } 
+
+      //XRT: THERE IS A BUG WHEN OCCUPANCY POLICY IS SET TO NONE AND SULFUR ATOMS HAVE OCCUPANCY < 1, WILL FIX IT LATER
+      assert(false);
+      return Point_3(0, 0, 0);
+    }
+
+
+  }//end namespace CSB
+}//end namespace SBL
+
+
+#endif
+
+

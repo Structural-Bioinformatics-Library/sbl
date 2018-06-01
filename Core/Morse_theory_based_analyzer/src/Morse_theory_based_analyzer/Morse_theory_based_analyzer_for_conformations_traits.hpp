@@ -29,6 +29,7 @@
 #include <SBL/GT/ANN_metric_space_proximity_tree.hpp>
 #include <SBL/GT/ANN_meta.hpp>
 #include <SBL/GT/ANN_metric_space_LAESA.hpp>
+#include <SBL/Models/Conformation_traits_point_d.hpp>
 
 #include <boost/serialization/utility.hpp>
 #include <boost/graph/adjacency_list.hpp>

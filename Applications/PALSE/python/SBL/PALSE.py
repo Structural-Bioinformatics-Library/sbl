@@ -288,8 +288,6 @@ class BioPDB_vs_XML_Etree:
 ## 	       	       specific elements common to all trees thanks to
 ## 	       	       so-called XPath queries.
 ## 	
-## 	       	       xfc-comment: possibly pass the filter string to build_Document_Object_Models(self)
-## todo: add comments on filters\, and mention examples of filters
 ## }
 class PALSE_xml_DB:
 
@@ -324,9 +322,18 @@ class PALSE_xml_DB:
         ## @}
         ## \name Load Files
         ## @{
+        
+        def _load_from_directory_recursive(self, directory, file_name_re, recursive, filenames):
+
+                for item in os.listdir(directory):
+                        if os.path.isfile(os.path.join(directory, item)):
+                                if re.search(file_name_re, item):
+                                        filenames.append(os.path.join(directory, item))  
+                        elif recursive and os.path.isdir(os.path.join(directory, item)):
+                                self._load_from_directory_recursive(os.path.join(directory, item), file_name_re, recursive, filenames)
 		
         ##Parse the input directory, possibly filter the filenames, and build one ETree for each file retained.
-	def load_from_directory(self, input_dir, regex=""):
+	def load_from_directory(self, input_dir, regex="", subdirs=False):
 		self.input_dir = input_dir
 		self.input_file_filter_str = regex
 		re_filter = re.compile("")
@@ -335,13 +342,17 @@ class PALSE_xml_DB:
 
 		#ls_cmd = "ls %s/*.xml" % self.input_dir
 		#list_of_files =  os.popen(ls_cmd).readlines()
-		
-		list_of_files = sorted(os.listdir(self.input_dir))
+
+		list_of_files = []
+                self._load_from_directory_recursive(input_dir, re_filter, subdirs, list_of_files)
+		list_of_files = sorted(list_of_files)
+
+                print list_of_files
 		xml_counter = 0
 		for fname in list_of_files:
 			#dir_fname = list_of_files[i][:-1]
 			#fname = os.path.split(dir_fname)[1]
-			dir_fname = self.input_dir+"/"+fname
+			dir_fname = fname
 			#only consider .xml or .XML files
 			
 			splitted_name = fname.split('.')
@@ -365,6 +376,38 @@ class PALSE_xml_DB:
 
 		print "XML: "+str(len(self.database))+" / "+str(xml_counter)+" files were loaded\n"
 		
+        ##Sorts input databases by looking for each of them its
+        ##corresponding options.xml file, and sorting following the
+        ##value of the described option
+        def sort_databases(self, varname, type = str, options_suffix = "__options.xml"):
+                options = {}
+                i = 0
+                for f in self.filenames:
+                        basename = f[::-1].split("__", 1)[1][::-1]
+                        opt_filename = basename + options_suffix
+                        if not os.path.isfile(opt_filename):
+                                exit("This options file does not exist : %s" % opt_filename)
+                        fp = open(opt_filename)
+                        for line in fp:
+                                rem_opt = re.search(r"<%s>(.*)</%s>" % (varname, varname), line)
+                                if rem_opt:
+                                        if type(rem_opt.group(1)) in options.keys():
+                                                exit("This option is not uniquely defined and the same value is found in different option files ! (%s, %s)" % (varname, rem_opt.group(1)))
+                                                
+                                        options[type(rem_opt.group(1))] = i
+                                        break
+                        fp.close()
+                        i += 1
+
+                new_database = []
+                new_filenames = []
+                for k in sorted(set(options.keys())):
+                        new_database.append(self.database[options[k]])
+                        new_filenames.append(self.filenames[options[k]])
+                self.database = new_database
+                self.filenames = new_filenames
+                return sorted(set(options.keys()))
+        
         ##Add all namespaces specific to xml files from PDB.
 	def add_pdb_namespaces(self):
 		self.add_namespace("PDBx", "http://pdbml.pdb.org/schema/pdbx-v40.xsd")
@@ -668,6 +711,29 @@ class PALSE_xml_DB:
         ## @}
         ## \name Filtering Elements
         ## @{
+        
+	def get_all_data_values_from_database_compare_to(self, xpath_query, type, data_value, comp):
+		filtered_values = []
+		LL = self.get_all_data_values_from_database(xpath_query, type)
+                for L in LL:
+                        filtered_values.append([])
+                        for l in L:
+                                if comp(l, data_value):
+                                        filtered_values[-1].append(l)
+
+                return filtered_values
+        
+	def get_all_data_values_from_database_equal_to(self, xpath_query, type, data_value):
+		def comp(x, y): return x == y
+		return self.get_all_data_values_from_database_compare_to(xpath_query, type, data_value, comp)
+        
+	def get_all_data_values_from_database_lower_than(self, xpath_query, type, data_value):
+		def comp(x, y): return x < y
+		return self.get_all_data_values_from_database_compare_to(xpath_query, type, data_value, comp)
+        
+	def get_all_data_values_from_database_greater_than(self, xpath_query, type, data_value):
+		def comp(x, y): return x > y
+		return self.get_all_data_values_from_database_compare_to(xpath_query, type, data_value, comp)
 	
         ## \brief Filter the input elements and create a list of filtered elements. 
         ## \details For each element in the input list, if

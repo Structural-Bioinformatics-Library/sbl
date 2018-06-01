@@ -104,8 +104,6 @@ namespace SBL
 
       inline T_Conformational_ensemble_pairwise_distances_module(const Self& other);
 
-      inline ~T_Conformational_ensemble_pairwise_distances_module(void);
-
       //! @}
       //! \name Input Accessors
       //! @{
@@ -171,14 +169,6 @@ namespace SBL
       : Base(), 
 	m_ensemble(NULL)
     {
-    }
-  
-    template<class ModuleTraits>
-    T_Conformational_ensemble_pairwise_distances_module<ModuleTraits>::
-    ~T_Conformational_ensemble_pairwise_distances_module(void)
-    {
-      if(this->m_ensemble != NULL)
-	delete this->m_ensemble;
     }
 
     template<class ModuleTraits>

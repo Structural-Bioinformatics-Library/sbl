@@ -42,6 +42,10 @@ class SBL_package_doc_manager:
 
 #i################################################################################
 
+    def add_css(self):
+        os.chdir("%s/share/doc/SBL" % self.output_directory)
+        os.system("mv Doxygen.css html/doxygen.css")
+
     def add_packages_logo(self):
         output_html = "html"
         output_fig = "fig"
@@ -91,7 +95,7 @@ class SBL_package_doc_manager:
         os.chdir("share/doc/SBL")
 
         if self.internal_docs:
-            os.system("cp %s/administration/doc/* ." % self.sbl)
+            os.system("cp -r %s/doc/SBL/* ." % self.sbl)
             doxyfile = open("Doxyfile", "a")
             doxy_internal = open("DoxyfileInternalSwitch", "r")
             for line in doxy_internal:
@@ -102,6 +106,7 @@ class SBL_package_doc_manager:
         os.system("doxygen Doxyfile > doxy.log")
 
         self.add_packages_logo()
+        self.add_css()
 
         if not (self.browser in "NULL"):
             os.system("%s html/index.html" % self.browser)        
@@ -121,7 +126,7 @@ class SBL_package_doc_manager:
         os.chdir("share/doc/SBL")
 
         if self.internal_docs:
-            os.system("cp %s/administration/doc/* ." % self.sbl)
+            os.system("cp -r %s/doc/SBL/* ." % self.sbl)
             doxyfile = open("Doxyfile", "a")
             doxy_internal = open("DoxyfileInternalSwitch", "r")
             for line in doxy_internal:
@@ -132,7 +137,7 @@ class SBL_package_doc_manager:
         doxyfile = open("Doxyfile", "a")
         if self.server_based_search != None:
             doxyfile.write("\nSERVER_BASED_SEARCH    = YES\n")
-            doxyfile.write("SEARCHENGINE_URL        = %s/doxysearch.cgi\n" % self.server_based_search)
+            doxyfile.write("SEARCHENGINE_URL        = %s/cgi-bin/doxysearch.cgi\n" % self.server_based_search)
             doxyfile.write("EXTERNAL_SEARCH         = YES\n")
         else:
             doxyfile.write("\nSERVER_BASED_SEARCH    = NO\n")
@@ -147,6 +152,7 @@ class SBL_package_doc_manager:
         fp.close()
 
         self.add_packages_logo()
+        self.add_css()
         
         if not (self.browser in "NULL"):
             os.system("%s html/index.html" % self.browser)
@@ -156,9 +162,10 @@ class SBL_package_doc_manager:
 
         #If an external search engine, create the database and move it in html directory using doxyindexer
         if self.server_based_search != None:
+            os.system("rm -rf html/doxysearch.db")
             os.system("doxyindexer searchdata.xml")
             os.system("mv doxysearch.db html")
-
+        
 #i################################################################################
     def __create_ackrc_sbl_file__(self):
 
