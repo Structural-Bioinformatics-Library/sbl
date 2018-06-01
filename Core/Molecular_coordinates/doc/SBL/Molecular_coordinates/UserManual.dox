@@ -1,0 +1,438 @@
+/**
+\sbl_new_CSB_package{Molecular_coordinates, F. Cazals and T. Dreyfus, Conversion between coordinate systems for a molecule}
+*/
+
+/**
+\sbl_start_package_user_manual{Molecular_coordinates}
+
+\sbl_add_logo_legend{Molecular_coordinates}
+
+\sbl_add_authors{F. Cazals and T. Dreyfus}
+
+\tableofcontents
+
+
+\section mol-coords-intro Introduction
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+This package discusses the representations used to represent molecular
+conformations. Such coordinates are cornerstones of the following tasks
+\cite schlegel2003exploring , \cite wales2003energy , \cite hratchian2005finding :
+
+<ul>
+<li> Energy calculations: computing the potential energy of a
+  (macro-)molecular system, using a so-called force field, see the 
+package \sbl_ref_package{Molecular_potential_energy}.</li>
+
+
+<li> Structure minimization: minimizing the potential energy of a system 
+by following its negative gradient.</li>
+
+<li> Structure generation: generating a novel structure given a known
+  structure -- aka a move set.</li>
+</ul>
+
+\section mol-coords-prereq Pre-requisites: representing molecular conformations
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection mol-coords-prereq-freedom Coordinates and degrees of freedom
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<p><b>Notations.</b></p> We consider a molecular graph,  as introduced in the package
+\sbl_ref_package{Molecular_covalent_structure}. We define:
+
+\sbl_begin{definition} 
+<b>Primitive internal coordinates</b> 
+refer to the set of all internal coordinates (bond lengths, valence
+angles, dihedral angles) defined from a covalent structure.
+\sbl_end{definition}
+
+\sbl_begin{remark}
+Dihedral angles in the previous definition actually refer to proper
+dihedral angles (Figure \ref fig-coord-dihedrals).  In the following,
+proper dihedral angles are plainly called dihedral angles, while
+improper dihedral angles are referred to as improper angles.
+\sbl_end{remark}
+
+
+Such coordinates  are  classically represented using a so-called Z-matrix
+(<a href="https://en.wikipedia.org/wiki/Z-matrix_(chemistry)#cite_note-NERF-2">Z-matrix</a>).
+
+To understand subtleties between the various types of coordinates, 
+the  following notations will be useful:
+<ul>
+<li> \sbl_eql{\numat}: number of particles.</li>
+
+<li> \sbl_eql{\numcc}: number of Cartesian coordinates. One has  \sbl_eql{\numcc = 3\times \numat}.</li>
+
+<li>\sbl_eql{\numdof}: number of degrees of freedom. For a non-linear molecules, removing 
+rigid motions (3 degrees of freedom for rotation and translation), one gets
+\sbl_eql{\numdof = 3\numat - 6}. (NB: we omit in the sequel the case of linear molecules.)</li>
+
+<li> \sbl_eql{\numic}: number of primitive internal coordinates.
+In general, one has \sbl_eql{\numic >
+  \numdof}. This set of coordinates depends on the topology of the
+  molecule studied, see examples \ref exple-ic-cyclobutane
+and \ref exple-ic-fluoroethylene .</li>
+</ul>
+
+We now discuss several examples illustrating these definitions.
+
+\anchor exple-ic-one 
+\sbl_begin{example} Consider the two molecules
+from Fig. \ref fig-internal-coords-examples (A,B). Both involve
+\sbl_eql{\numat = 4}, wich results in \sbl_eql{\numcc=12} and
+\sbl_eql{\numic = \numdof = 12-6 = 6}. However, for case (A), these 6
+internal coordinates are three bond lengths, two valence angles, and
+one dihedral angle.  But for case (B), one gets three bond lengths and
+three valence angles.  That is, the internal coordinates available
+depend on the graph topology.  \sbl_end{example}
+
+
+\anchor exple-ic-cyclobutane
+\sbl_begin{example}
+Consider the   cyclobutane  from Fig. \ref fig-internal-coords-examples (C). 
+With 4 bond lengths, 4 valence angles, 4 dihedral angles, one gets \sbl_eql{\numic = 12}.
+On the other hand, \sbl_eql{\numdof = 4\times 3 - 6 = 6}. The following internal coordinates are sufficient to represent uniquely the geometry:
+four bond lengths, one valence angle, one dihedral angle.
+\sbl_end{example}
+
+\anchor exple-ic-fluoroethylene
+\sbl_begin{example}
+Consider the fluoroethylene from
+Fig. \ref fig-internal-coords-examples (D).  It is easily seen that there
+are 5 bond lengths, 6 valence angles, 4 dihedral angles. For the
+latter, observe that once one has fixed the \sbl_eql{C=C} bond, one can form 4
+tuples (whence four dihedral angles) by taking the cartesian products
+of the groups of atoms bonded to the two carbons.
+Thus, \sbl_eql{\numic = 15}. But since  \sbl_eql{\numdof = 3\times 6 -6 = 12},
+it turns out that the 15 internal coordinates have three redundancies.
+They can be identified as explained in \cite baker1996generation .
+\sbl_end{example}
+
+
+\sbl_begin_fig{dihedral-angle-types-v2.png, Proper and improper dihedral angles, fig-coord-dihedrals, 300}
+(<b>A</b>) Proper dihedral angles (dihedral angles for short) are defined
+from  four successive particles. The angle \sbl_eql{\Phi_{ijkl}} is the one in between the two
+planes \sbl_eql{(p_i, p_j, p_k)} and \sbl_eql{(p_j, p_k, p_l)}
+(<b>B</b>) Improper dihedral angles (improper angles for short) are
+defined from one central particle with three bonded particles.
+The three edges emanating from the central particle define
+three planes, whence three improper dihedral angles (one for each pair of planes).
+\sbl_end_fig
+
+\sbl_begin_fig{covalent-structure-internal-coordinates.png, Covalent structure and coordinates: Cartesian
+    coordinates\, internal coordinates\, and degrees of freedom., fig-internal-coords-examples} 
+See examples \ref exple-ic-one , \ref exple-ic-cyclobutane and
+\ref exple-ic-fluoroethylene for details.
+<b>(A)</b> A molecular graph with 4 covalent bond lengths, 2 valence angles, and
+1 dihedral angle.
+<b>(B)</b> A molecular graph with  3 covalent bond lengths and 3 valence angles
+<b>(C)</b> Cyclobutane: 4 bond lengths, 4 valence angles, 4 dihedral angles.
+<b>(D)</b> Fluoroethylene: 5 bond lengths, 6 valence angles, 4 dihedral
+angles.  Inset: indices of the atoms for the z-matrix representation
+of Fig. \ref fig-z-matrix-fluoroethylene .
+\sbl_end_fig
+
+
+\sbl_begin_fig{z-matrix-fluoroethylene.png, Z-matrix representation of fluoroethylene from Fig. \ref fig-internal-coords-examples (D), fig-z-matrix-fluoroethylene, 250}
+(From \cite baker1996generation .)
+\sbl_end_fig
+
+
+\verbatim
+C2H3F
+APtclcactv11091612353D 0   0.00000     0.00000
+ 
+  6  5  0  0  0  0  0  0  0  0999 V2000
+   -1.0606    0.1723    0.0001 F   0  0  0  0  0  0  0  0  0  0  0  0
+    0.1319   -0.4627   -0.0005 C   0  0  0  0  0  0  0  0  0  0  0  0
+    1.2458    0.2325    0.0001 C   0  0  0  0  0  0  0  0  0  0  0  0
+    0.1690   -1.5420    0.0030 H   0  0  0  0  0  0  0  0  0  0  0  0
+    2.1991   -0.2751   -0.0004 H   0  0  0  0  0  0  0  0  0  0  0  0
+    1.2087    1.3119    0.0010 H   0  0  0  0  0  0  0  0  0  0  0  0
+  1  2  1  0  0  0  0
+  2  3  2  0  0  0  0
+  2  4  1  0  0  0  0
+  3  5  1  0  0  0  0
+  3  6  1  0  0  0  0
+M  END
+$$$$
+\endverbatim
+<center><b>Fluoroethylene in MOL/SDF format.</b>Generated with Jmol (right mouse click / File / Save.</center>
+
+
+\subsection mol-coords-prereq-cart-internal Cartesian versus internal coordinates
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<b><p>From Cartesian coordinates to internal coordinates.</b></p>
+Internal coordinates represent the geometry of a molecule in terms of
+bond lengths, valence angles, and dihedral angles
+\cite parsons2005practical . 
+
+<b><p>Equations.</b></p>
+Internal coordinates are defined as follows:
+
+
+<b>Bond length.</b> 
+The bond length between two particles \sbl_eql{p_i} and \sbl_eql{p_j}
+satisfies:
+
+\anchor eq-bond-length
+\sbl_begin{equation}
+\f$
+\dij = \sqrt{ (x_i-x_j)^2 + (y_i-y_j)^2 + (z_i-z_j)^2}.
+\f$
+\sbl_end{equation}
+
+<b>Valence angle.</b> The valence angle at particle \sbl_eql{p_j} is defined by:
+\anchor eq-valence-angle
+\sbl_begin{equation}
+\f$
+\theta = \arccos{ \frac{ \dotp{p_jp_i}{p_jp_k} } { \vvnormt{p_jp_i}\vvnormt{p_jp_k} } }.
+\f$
+\sbl_end{equation}
+
+
+<b>Dihedral angle (proper).</b> Denoting \sbl_eql{n_1} and \sbl_eql{n_2} the normal
+vectors to the two planes defined by particles \sbl_eql{p_1\dots p_3} and particles
+\sbl_eql{p_2\dots p_4}, the dihedral angle is defined by:
+\anchor eq-torsion-angle  
+\sbl_begin{equation}
+\f$
+\Phi = \arccos \frac{\dotp{n_1}{n_2}} {\vvnormt{n_1} \vvnormt{n_2}}.
+\f$
+\sbl_end{equation}
+
+Note that the orientations of \sbl_eql{n_1} and \sbl_eql{n_2}
+determine the sign of the dot product between \sbl_eql{n_1} and
+\sbl_eql{n_2}, whence the value of \sbl_eql{\Phi}.
+
+The two possible orientations of \sbl_eql{\Phi} can be illustrated
+with 
+<a HREF="https://en.wikipedia.org/wiki/Cis%E2%80%93trans_isomerism"> cis-trans isomerism</a>: in the <em>trans</em> configuration, the
+dihedral angle is expected to be \sbl_eql{\pi}, while in the
+<em>cis</em> configuration, it is expected to be
+\sbl_eql{0}.
+
+<b><p>From internal coordinates to Cartesian coordinates.</b></p>
+
+There exist several strategies to convert back internal coordinates to
+Cartesian coordinates, and these differ in several respects, namely
+the number and the type of floating point operations. As shown in
+\cite parsons2005practical , the most efficient one in the so-called
+SN-NeFR method. 
+
+
+\subsection mol-coords-prereq-wilson The Wilson B matrix
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Displacements in internal and cartesian coordinates are related
+by the so-called B matrix. To define it, consider:
+<ul>
+<li> \sbl_eql{q}: \sbl_eql{n\times 1} vector of internal coordinates. </li>
+
+<li> \sbl_eql{X}: \sbl_eql{\numcc \times 1} vector of cartesian coordinates.</li>
+</ul>
+
+Following \cite schlegel2003exploring , \cite hratchian2005finding and the references therein, we define:
+\sbl_begin{definition}
+The Wilson \sbl_eql{B} matrix is the \sbl_eql{n\times \numcc} matrix defined as the
+Jacobian of the transformation converting cartesian coordinates into
+internal coordinates, that is, denoting
+\sbl_eql{d} the differential used in multivariate calculus:
+\f$
+dq = B\ dX.
+\f$
+\sbl_end{definition}
+
+Practically, a row of matrix \sbl_eql{B} is obtained by differentiating the
+relevant equation ( Eq. (\ref eq-bond-length) or
+Eq. (\ref eq-valence-angle) or Eq. (\ref eq-torsion-angle)) with
+respect to the Cartesian coordinates defining the variable associated
+with the row.
+
+\subsection mol-coords-prereq-internal-types Internal coordinates: primitive, natural, delocalized
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+As illustrated by example \ref exple-ic-fluoroethylene, the choice of
+a coordinate system to represent a molecule may be non trivial. It is
+even more so in the presence of cycles.  The choice of the
+representation depends on the problem tackled, and is of paramount
+importance when geometric optimization (minimization of the potential
+energy) is carried out.  The reader is referred to the excellent
+overview provided in the Q-Chem user manual
+(<a href="http://www.q-chem.com/qchem-website/manual/qchem43_manual/index.html">Q-Chem</a>
+and more specifically
+<a href="http://www.q-chem.com/qchem-website/manual/qchem43_manual/sect0077.html">here</a>).
+
+In short:
+<ul>
+
+<li> Primitive internal coordinates are encoded in the graph topology.
+As illustrated by example \ref exple-ic-fluoroethylene, such
+coordinates are usually redundant, so that deciding of a non redundant
+set of coordinates does not admit a unique solution.  See also \cite schlegel1984estimating .</li>
+
+
+<li> 
+To reduce the coupling, both harmonic and anharmonic, between internal
+coordinates, <b>natural internal coordinates</b> were designed
+\cite pulay1979systematic , and algorithms to derive them proposed
+\cite fogarasi1992calculation . These algorithms remain complex,
+though.</li>
+
+<li> 
+Following the spirit of natural internals, yet with much simpler
+generation algorithms, <b>delocalized internal coordinates</b> were
+finally proposed \cite baker1996generation .
+In a nutshell, these coordinates, which stem for a linear
+transformation between redundant internal coordinates and cartesian
+coordinates, are characterized as follows:
+<ul>
+<li> they form a complete and non redundant set of \sbl_eql{\numdof} internal coordinates,</li>
+<li> each such coordinate is a linear combination of a number of all
+  internal coordinates.</li></li>
+</ul>
+</ul>
+
+In the sequel, we focus on primitive internal coordinates (PIC) and
+delocalized internal coordinates (DIC).
+
+
+\section mol-coords-pic Primitive internal coordinates (PIC)
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection mol-coords-pic-algo Algorithm
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Given a molecular graph, see package
+\sbl_ref_package{Molecular_covalent_structure}, all primitive internal
+coordinates are generated as follows:
+
+<ul>
+<li> bond lengths: one iterates over the edges of the graph.</li>
+
+<li> valence angles: one iterates over the pairs of consecutive edges of the graph.</li>
+
+<li> proper dihedral angles: one iterates over the edges \sbl_eql{e=(a,b)} of the
+  graph; for each edge, one takes the cartesian products of the particles
+  bonded to a and b, and generate a dihedral angle for each such
+  pair. See for example the four dihedral angles in example
+  \ref exple-ic-fluoroethylene .</li>
+</ul>
+
+\subsection mol-coords-pic-rep Representation
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The primitive internal coordinates are computed using the class
+SBL::CSB::T_Molecular_primitive_internal_coordinates
+\<\sbl_tparam{ConformationType}, \sbl_tparam{CovalentStructure}\>,
+where \sbl_tparam{ConformationType} represents a conformation with
+cartesian coordinates as defined in the package
+\sbl_ref_package{ConformationTraits}, and
+\sbl_tparam{CovalentStructure} represents a covalent structure as
+defined in the package
+\sbl_ref_package{Molecular_covalent_structure}.
+
+The class SBL::CSB::T_Molecular_primitive_internal_coordinates provides methods
+for computing the primitive internal coordinates of :
+
+\li a given bond : SBL::CSB::T_Molecular_primitive_internal_coordinates::get_distance ,
+
+\li a valence angle : SBL::CSB::T_Molecular_primitive_internal_coordinates::get_bond_angle ,
+
+\li a proper dihedral angle : SBL::CSB::T_Molecular_primitive_internal_coordinates::get_dihedral_angle .
+
+\sbl_begin{remark}
+Consider the case of dihedral angles involving a double bond. Its
+cis-trans configuration is determined using the method
+SBL::CSB::T_Molecular_primitive_internal_coordinates::get_cis_trans_orientation
+returning an enum value (ISOMERISM_CIS, ISOMERISM_TRANS or
+ISOMERISM_UNDEF).
+\sbl_end{remark}
+
+The class SBL::CSB::T_Molecular_primitive_internal_coordinates
+provides also methods to fill arrays (or other compliant data
+structures) with all primitive internal coordinates for :
+
+\li bonds : SBL::CSB::T_Molecular_primitive_internal_coordinates::get_bond_distances ,
+
+\li valence angles : SBL::CSB::T_Molecular_primitive_internal_coordinates::get_bond_angles ,
+
+\li dihedral angles : SBL::CSB::T_Molecular_primitive_internal_coordinates::get_dihedral_angles .
+
+\section mol-coords-dic Delocalized internal coordinates (DIC)
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection mol-coords-dic-alg Algorithm
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+To derive the DIC, we follow \cite baker1996generation :
+
+<ul>
+<li> 1. Compute \sbl_eql{G = B B^t}</li>
+<li> 2. Extract the eigenvector/values of \sbl_eql{G}. Denote \sbl_eql{m} the num. of  \sbl_eql{>0}
+eigenvalues. Typically, \sbl_eql{m=\numdof = 3\numat - 6}.</li>
+
+<li> Denote \sbl_eql{U} and \sbl_eql{R}, respectively, the eigenvectors associated to
+strictly positive and null eigenvalues. The eigen equation of \sbl_eql{G} satisfies
+\sbl_begin{equation}
+\f$G (U R)=
+(U R) 
+\left[
+\begin{array}{c|c}
+\Lambda & 0 \\
+\hline
+0 & 0
+\end{array}
+\right]\f$
+\sbl_end{equation}
+
+One may say that:
+<ul>
+<li> \sbl_eql{U}: spans the non redundant subspace of the original space of primitive coordinates</li>
+<li> \sbl_eql{R}: spans the redundant subspace.</li>
+</ul></li>
+</ul>
+
+<b><p>And their derivatives.</b></p> For the gradient in internal coordinates,
+see \cite schlegel2003exploring , \cite hratchian2005finding and the
+references therein.
+
+
+\sbl_begin{comment}
+subsection mol-coords-dic-rep Representation
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+matrices from eigen
+\sbl_end{comment}
+
+
+\subsection mol-coords-dic-impl Implementation
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\sbl_begin{underdev}
+Delocalized internal coordinates are not yet implemented.
+\sbl_end{underdev}
+
+\sbl_begin{comment}
+Later: rep is using matrices
+
+<b><p>DIC.</b></p>
+
+<b><p>And their derivatives.</b></p>
+\sbl_end{comment}
+
+\section mol-coords-apps Applications
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+This package offers also a program :
+sbl-coordinates-file-converter.exe, for converting PDB files and XTC
+files (if \Gromacs is installed) into the Point-d file format. This is
+usefull for executables of the \SBL that require the Point-d file
+format as input, such as the initialization of the explorer
+application in the package \sbl_ref_package{Landscape_explorer} .
+
+\sbl_end_package_user_manual{Molecular_coordinates}
+*/

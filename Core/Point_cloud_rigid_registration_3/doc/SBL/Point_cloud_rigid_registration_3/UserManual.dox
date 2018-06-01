@@ -12,14 +12,26 @@
 
 \section sec-registration-intro Introduction
 
+Consider two point sets \eql{X} and \eql{Y} of the same size;
+we also assume an <em> alignment</em> between them, meaning that
+the i-th point of \eql{X} is paired with the i-th point from \eql{Y}.
+
 The point set registration consists on finding a spatial
-transformation aligning a set of points onto another one. The
-registration is said rigid if the distance between all pairs of points
-is conserved by the transformation. This package defines a rigid
-registration between two set of 3D points where the spatial
-transformation is a composition of translations and rotations.
+transformation aligning \eql{Y} onto \eql{X}. The registration is said
+rigid if the distance between all pairs of points is conserved by the
+transformation. This package defines a rigid registration between two
+set of 3D points where the spatial transformation is a composition of
+translations and rotations.
 
 \section sec-registration-implementation Implementation
+
+\subsection sec-registration-implementation-theory Theory
+
+Assume that we want to perform the registration of the point cloud
+\eql{Y} onto the point cloud \eql{X}.  In doing so, we shall assume that
+the center of mass (aka centroid) of \eql{X} is the reference center of mass,
+and upon applying the optimal rigid motion to \eql{Y}, the centroid
+of this modified point set  will coincide with that of \eql{X}.
 
 The rigid registration is done using a linear algebra algorithm that
 computes the optimal rotation matrix between the two input set of
@@ -28,49 +40,67 @@ covariance matrix. Basically, once centered on the origin, the
 covariance matrix \sbl_eql{C} of the two input sets of points
 \sbl_eql{X} and \sbl_eql{Y} is computed. The SVD of \sbl_eql{C = V * S
 * W^t} then produces orthogonal matrices representing rotations
-(\sbl_eql{V, W}) and deformations (\sbl_eql{S}) from \sbl_eql{X} to
-\sbl_eql{Y}. By "removing" the deformation, it is then possible to
-compute the optimal rotation for aligning both set of points.
+(\sbl_eql{V, W}).  
 
-The algorithm then consists :
+More precisely, the  algorithm is as follows :
 
-\li 1) computes  the centroids of \sbl_eql{X} and \sbl_eql{Y} to
-center the input set of points, and fills the matrices \sbl_eql{M_X}
-and \sbl_eql{M_Y} of size \sbl_eql{(3,N)} and \sbl_eql{(3,M)} with the
-new centered points;
+\li 1) compute the centroids \eql{c_X} and \eql{c_Y} of \sbl_eql{X}
+and \sbl_eql{Y} respectively, so as to center the input set of points,
+and fills the matrices \sbl_eql{M_X} and \sbl_eql{M_Y} of size
+\sbl_eql{(3,N)} and \sbl_eql{(3,M)} with the new centered points;
 
-\li 2) computes the covariance matrix \sbl_eql{C = M_X * M_Y^t};
+\li 2) compute the covariance matrix \sbl_eql{C = M_Y * M_X^t};
 
-\li 3) computes the SVD of \sbl_eql{C = V * S * W^t};
+\li 3) compute the SVD of \sbl_eql{C = V * S * W^t};
 
-\li 4) computes the matrix \sbl_eql{E} that is the identity matrix
+\li 4) compute the matrix \sbl_eql{E} that is the identity matrix
 \sbl_eql{(3, 3)}, except that \sbl_eql{E(2, 2) = \mid C\mid}, and then
 computes the optimal rotation matrix \sbl_eql{U = W * E * V^t};
 
-\li 5) rotates the matrix \sbl_eql{M_X} using \sbl_eql{U} and
-translates the resulting points using the centroid of \sbl_eql{Y};
+\li 5) rotate the matrix \sbl_eql{M_Y} using \sbl_eql{U};
+denoting \eql{o} the origin of the coordinate system,
+further translate the resulting point cloud 
+with the vector \eql{oc_X} for its center of mass to coincide
+with that of \eql{X}.
 
 \subsection sec-registration-implementation-design Design
 
 The algorithm is coded in the class
 SBL::GT::T_Point_cloud_rigid_registration_3\<\sbl_tparam{FT}\>, where
 \sbl_tparam{FT} is the number type used for representing the
-coordinates of the points (by default, the double type). The class is
-a functor that takes as input the two set of points and fills an
-output container of 3D points. The type of the output 3D points has to
-be constructible from the type of the input 3D points. In other words,
-if the input and output points have the same type, it should be copy
-constructible. There are three way to call the functor :
+coordinates of the points (by default, the double type).
 
-\li by providing two random-access containers of points (e.g arrays or
-vectors), 
+The class can be used in two modes :
 
-\li by providing two pairs of (begin, end) iterators over the
-containers of points,
+\li 1) using two point clouds and computing directly the associated rigid
+registration;
 
-\li by providing two triples (size, begin, end), corresponding to the
-size and iterators over containers of the coordinates of the input
-points.
+\li 2) using two point clouds to initialize a transformation that can be
+reused anytime.
+
+Note that the second one is suited to cases where the same
+transformation has to be applied to a family of point clouds.
+
+The constructor of   SBL::GT::T_Point_cloud_rigid_registration_3 
+takes two containers of points and computes 
+the associated rigid  transformation. Then the class provides
+functors and methods for the aforementioned two  modes :
+
+\li 1) Functor taking two point clouds as argument: computes and
+stores internally the transformation defined by these two point
+clouds.
+
+\li 2) Method <em>transform</em> taking one point cloud as argument: uses the internal
+transformation to transform this point cloud.
+
+For both modes, the input points clouds can be represented in three different ways :
+
+\li random-access containers of points (e.g arrays or vectors),
+
+\li pairs of (begin, end) iterators over the containers of points,
+
+\li triples (size, begin, end), corresponding to the size and
+iterators over containers of the coordinates of the input points.
 
 The last one is useful when the input sets of points are represented
 by D-dimensional points, for exemple when computing the distance
@@ -81,13 +111,31 @@ between molecular conformations (see package
 
 \subsection sec-registration-examples-simple Registration with rotated and translated set of points
 
-The following example makes a registration of a set of points with the
-same set of points, but translated and rotated. It then computes the
-distance between pairs of corresponding points, computing the so
-called l-RMSD (see package \sbl_ref_package{Molecular_distances}).
+The following example shows how to perform a rigid registration:
+
+\li A point set is loaded (variable points),
+
+\li This point set is rotated (variable points_transformed),
+
+\li points_transformed in then registered onto points (variable points_registered).
+
+\li It is then checked that points and points_registered coincide
+(see also  the  l-RMSD calculation in package \sbl_ref_package{Molecular_distances}).
 
 \include "Point_cloud_rigid_registration_3/example_point_cloud_rigid_registration_3.cpp"
 
+\subsection sec-registration-examples-transform Multiple rigid registrations
+
+The following example shows how to store the transformation defined by
+the rigid registration of a point cloud onto another one, so as to
+later use this  transformation to transform any  point cloud.
+
+Note that in this example, variable points2 is registered onto points1, so that
+the reference centroid is that of point1. Which means that in applying the optimal
+rigid motion to points3, the centroid of the transformed points3 coincides with 
+that of points1.
+
+\include "Point_cloud_rigid_registration_3/example_point_cloud_rigid_registration_3_transform.cpp" 
 
 \section sec-registration-applis Applications
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}

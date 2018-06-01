@@ -64,6 +64,8 @@
 #include <SBL/Modules/Morse_theory_based_analyzer_module.hpp>
 #endif
 
+#include <SBL/Models/Conformation_traits_vector.hpp>
+
 //List of classes
 template <class Traits> 
 class T_Transition_graph_builder_from_sampled_energy_landscape_workflow;
@@ -241,9 +243,9 @@ initialize(void)
       tgb_module.get_edges() = &this->m_sample_to_quench_loader->get_data(0);
       
       for(unsigned i = 0; i < tgb_module.get_minima()->size(); i++)
-	(*tgb_module.get_minima())[i].set_height(this->m_energy_loader->get_data(0)[i]);
+	SBL::Models::T_Conformation_traits<typename Traits::EL_sample_rep>::set_height((*tgb_module.get_minima())[i], this->m_energy_loader->get_data(0)[i]);
       for(unsigned i = 0; i < tgb_module.get_transitions()->size(); i++)
-	(*tgb_module.get_transitions())[i].set_height(this->m_energy_loader->get_data(1)[i]);
+	SBL::Models::T_Conformation_traits<typename Traits::EL_sample_rep>::set_height((*tgb_module.get_transitions())[i], this->m_energy_loader->get_data(1)[i]);
     }
 
 
@@ -255,14 +257,14 @@ initialize(void)
     {
       nng_module.get_points() = &this->m_conf_loader->get_geometric_model_ensemble(0);
       for(unsigned i = 0; i < nng_module.get_points()->size(); i++)
-	(*nng_module.get_points())[i].set_height(this->m_energy_loader->get_data(0)[i]);
+	SBL::Models::T_Conformation_traits<typename Traits::EL_sample_rep>::set_height((*nng_module.get_points())[i], this->m_energy_loader->get_data(0)[i]);
     }
   if(this->m_conf_loader->get_number_of_loaded_geometric_model_ensembles() > 1 && this->m_energy_loader->get_number_of_data() > 1 &&
      this->m_sample_to_quench_loader->get_number_of_data() == 1)
     {
       nng_module.get_additional_points() = &this->m_conf_loader->get_geometric_model_ensemble(1);
       for(unsigned i = 0; i < nng_module.get_additional_points()->size(); i++)
-	(*nng_module.get_additional_points())[i].set_height(this->m_energy_loader->get_data(1)[i]);
+	SBL::Models::T_Conformation_traits<typename Traits::EL_sample_rep>::set_height((*nng_module.get_additional_points())[i], this->m_energy_loader->get_data(1)[i]);
       nng_module.get_edges() = &this->m_sample_to_quench_loader->get_data(0);
     }
 }

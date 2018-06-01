@@ -18,7 +18,11 @@
 
 In this package, we consider the problem of sampling a landscape, that
 is a height function defined as the real valued multivariate function.
-The algorithms presented fall in the realm of Monte Carlo based
+In biophysics, we notice, though, that this function typically codes
+the potential energy of a molecular system, so that the landscape is
+the potential energy landscape (PEL).
+
+<p> The algorithms presented fall in the realm of Monte Carlo based
 methods, in a broad sense.  The precise meaning of <em>sampling</em>
 shall depend on the specific algorithms presented, as one may want in
 particular to:
@@ -57,19 +61,25 @@ Practically, our main focus is on landscapes encoding the potential
 energy of a molecular system. Yet, our algorithms also handle the case
 of a multivariate real-valued function void of biophysical
 meaning. The  ability to handle such diverse cases owes to a generic
-framework. We illustrate it by providing explorer in two settings:
+framework. We illustrate it by providing explorer in three settings:
+
 
 <ul>
 <li> For a protein model known as BLN69, defined
  over a configuration space of dimension 3x69=207,
-see section \ref sec-CA-example-landscapes-bln,
+see section \ref data-CA-example-landscapes-bln,
+</li>
+
+<li> For small peptides such as pentalanine using the \wwwAmber force field, defined
+ over a configuration space of variable dimension (3x53=159 for pentalanine),
 </li> 
 
 <li> For real valued function of several variables, namely the 2D
 Rastrigin function and the trigonometric terrain presented in section
-\ref sec-CA-example-landscapes.
+\ref data-CA-example-landscapes.
 </li>
 </ul>
+
 
 Needless to stress that these are simple examples, and that
 instantiations of our exploration algorithms are easily derived by
@@ -296,12 +306,11 @@ reaches that target number.}
 acceptance test is the Metropolis criterion, which merely requires a
 temperature \eql{T} \cite landau2014guide .
 
-
 \sbl_begin{options}
 The main options are:
+<br>
 \sbl_program_option_string{--temperature,  setting the initial temperature used in the Metropolis test}
-\sbl_program_option_string{--Boltzmann-constant,  changing  the value
-of the constant if one wishes to go beyond the Boltzmann value}
+\sbl_program_option_float{--Boltzmann-constant,  multiplicative constant used in the exponant of the metropolis criterion (default is 1, i.e no multiplicative factor)}
 \sbl_end{options}
 
 
@@ -336,28 +345,66 @@ The main options are:
 \sbl_end{options}
 
 
-
 <b>Details for \sbl_latex{\recordConf}.</b>
-Recording  a  conformation may  be  trivial,  if the  conformation  is
-plainly added to a container.  In  some cases, though, the question of
-monitoring the redundancy of  the conformations generated arises.  For
-example,  if  an exploration  algorithm  generates  local minima,  one
-should identify local minima discovered several times.  This is indeed
-critical, as  energy minimizations  initialized at  different starting
-points may end up in the neighborhood of the same local minimum.
-Tracking redundancies is generally done using filters on energies
-and/or distances.
+
+<p> In recording conformations, we face two cases which are detailed below:
+
+\li Conformations are stored into a plain vector which is later dumped
+onto the disk. The linear nature of the vector container does not
+allow efficient filtering to avoid duplicates i.e. conformations
+discovered several times. Avoiding duplicates is of particular interest
+if conformations are local minima.
+
+\li Conformations are stored in data structures providing efficient
+ways to identify and filter out duplicates.  Such data structures may
+focus on the energy or the coordinates/distances between conformtions.
+
+
+
+<p> Without filtering data structure: the case of \sbl_latex{\algoBH}.
+If no filtering is carried out during the execution, duplicates are
+easily sorted out upon termination with a script, e.g.:
+
+
+ \sbl_begin{remark}
+ If one wants to avoid redundancy while using \sbl_latex{\algoBH}, it can be easily done through a bash script, as follows :
+ \verbatim
+rm -f $1_uniq.txt; touch $1_uniq.txt;
+rm -f $1_energies_uniq.txt; touch $1_energies_uniq.txt;
+zero=0
+i=1
+while read p; do
+    count=$(grep -c "$p" "$1_uniq.txt")   
+    if [ "$count" -eq "$zero" ]; then
+	echo "$p" >> "$1_uniq.txt"
+	sed "${i}q;d" "$1_energies.txt" >> "$1_energies_uniq.txt"
+    fi
+    ((i++))
+done < $1.txt
+\endverbatim
+Indeed, this does not guarantee anymore the number of different minima / samples that have been visited.
+ \sbl_end{remark}
+
+
+<p> With filtering data structure: the case of \sbl_latex{\algoTRRT} and \sbl_latex{\algoHY}.
+
+As mentioned above, filtering consists in identifying duplicates, at a sub-linear cost
+with respect to the conformations already identified. We distinguish filtering on the 
+energy and on distances.
 
 Filtering on energy commonly consists of checking that the energy of a
 newly found conformation differs by an amount \eql{\boundEner} from those
-collected so far. Filtering on energies is in general not sufficient
-though, since the set, in conformational space, of conformations
-having a prescribed energy is generically a \eql{d-1} manifold, with \eql{d}
-the dimension of the conformational space.
+collected so far. To be performed in logarithmic time, this check requires 
+a dictionary storing conformations and their energies.
+
+Filtering on energies is in general not sufficient though, since the
+set, in conformational space, of conformations having a prescribed
+energy is generically a \eql{d-1} manifold, with \eql{d} the dimension
+of the conformational space.
 
 To filter on distances (e.g., using the least root-mean-square
 deviation, \eql{\lrmsd}), several alternatives are possible.
-One approach consists of mapping an energy (bin) to all local minima
+One approach consists of assigning  an energy (bin) to all local minima
 having energy in this bin. Upon discovering a novel minimum, it is
 then sufficient to compute distances from local minima stored with
 that energy, retaining the new candidate provided that its nearest
@@ -400,6 +447,135 @@ The main options are:
 \sbl_end{options}
 
 
+\section sec-landexp-minimal-example Minimalistic example
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+This section provides a minimalistic example based on the program
+\latex{\algoHY}, showing how to run the explorer and exploit its
+results. Details to go beyond this simple example are provided in the
+subsequent sections.
+
+
+<p><b> Goals.</b>
+Given a molecule and a force field defining its PEL (e.g \wwwCHARMM or
+\wwwAmber), the explorer identifies non redundant local minima and their
+energies.  
+
+<p><b> Example.</b>
+The simplest way to explore this PEL is to use the
+executable sbl-landexp-hybrid-BH-TRRT-atomic.exe which implements the
+so-called hybrid algorithm detailed below.  To launch the exploration
+of the PEL defined by the \wwwAmber force field, one runs:
+
+\verbatim
+./sbl-landexp-hybrid-BH-TRRT-atomic.exe -v1 --ff-parameters-filename amber.xml --cs-pdb-files <path/to/pdb/file>
+\endverbatim
+
+This command will iteratively provides information on the local minima
+discovered. For each local minimum, 
+the five pieces of information provided read as follows:
+\li the number of recorded minima, 
+\li the potential energy of the last recorded minimum, 
+\li the current temperature,
+\li the current displace delta used for exploring the landscape,  and
+\li the stop condition.
+
+\verbatim
+...
+#2 | E: -83.168395 | T: 1.900000 | D: 0.200000 | 98 remaining samples
+...
+\endverbatim
+
+
+
+<p><b> Input.</b>
+
+
+The input options are in order :
+
+\li <em>v1</em> : the verbose mode set to show only on-going run
+statistics, allowing in particular to display the updating status of
+the exploration.
+
+\li <em>ff-parameters-filename</em> : the FFXML file representing the
+force field parameters to load; by default, this program is using the
+\wwwAmber force field, and a ffxml file for \wwwAmber is provided <a
+href="demos/data/amber.xml">here</a>.
+
+\li <em>cs-pdb-files</em> : a PDB file of the input molecule for
+loading its covalent structure; it can be any valid PDB file.
+
+\sbl_begin{remark} The algorithm starts the exploration from a random
+conformation. To enforce the algorithm to start from a given
+conformation, one can use the option <em>--init-sample</em>
+\</path/to/point_d/file\> . The given file has to list one
+conformation on the Point_d format (that is the number of coordinates
+followed by each coordinate). Note that the executable
+sbl-coordinates-file-converter.exe from the package
+\sbl_ref_package{Molecular_coordinates} can be used for converting PDB
+files or XTC files into the Point_d format. See the detailed
+descriptions for examples of such files.  \sbl_end{remark}
+
+<p><b> Output.</b>
+
+The program produces during the run two important files which are
+updated each time a new minimum is recorded:
+<ol>
+<li>  sbl-landexp-hybrid-BH-TRRT-atomic__minima.txt : 
+conformations of these minima in the Point_d format, i.e with the
+number of coordinates followed by the coordinates themselves.</li>
+
+<li>sbl-landexp-hybrid-BH-TRRT-atomic__minima_energies.txt : 
+ energies of the aforementioned  conformations in the same order.</li>
+</ol>
+
+
+<p><b> Main options and parameters.</b>
+
+
+
+The main parameters are the temperature and the delta
+parameters, also called the exploration parameters. One can directly
+tuned them as follows :
+
+\li <em>temperature</em> : the initial temperature, default is 2K; 
+a higher temperature increases the chances of
+accepting high energy minima.
+
+\li <em>lambda-T</em> : multiplicative factor between 0 and 1 for
+adjusting the temperature during the exploration (default is 0.95); a
+lower factor makes higher variations of the temperatures--the value of 1 keeps
+temperatures constant.
+
+\li <em>displace-delta</em> :  distance (lRMSD) used to define the sphere
+onto which a new sample is generated by the move-set;
+
+\li <em>height-epsilon</em> : threshold on the potential energy under
+which two samples are considered identical (default is 0.0001); if a
+newly generated sample is identical to a recorded one, it is
+discarded; a higher threshold results on more  samples discarded;
+
+\li <em>distance-epsilon</em> : threshold on the lRMSD distance in the
+conformational space under which two samples are considered identical
+(default is 0, i.e no threshold); if a newly generated sample has no
+recorded identical sample from the height threshold, the distance
+threshold is used to find a possible identical sample; a higher
+threshold results on more discarded samples;
+
+\li <em>reinit-number</em> : reinitialize the temperature and the
+delta values to their initial values every N recorded minimum (N = 0
+by default, i.e no reinitialization); reinitializing those parameters
+ensure not to have absurd parameter values during the exploration.
+
+It is also possible to tune directly each step of the algorithm, as
+seen in section \ref sec-landexp-goals-template .
+
+<p><b> Other parameters.</b>
+
+It is also possible to install a \VMD plugin to run exploration from
+VMD and visualizing the produced minima in live -- see \ref install-advanced-vmd for more details
+
+Numerous options are available to tune the algorithms, as detailed below.
 
 \section sec-landexp-using-bh Using Basin Hopping (BH)
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -480,7 +656,7 @@ the negative gradient of the energy, yielding a local minimum \eql{m_{i+1}}.
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \verbatim
-> sbl-landexp-BH-Rastrigin.exe --verbose 1 --output-prefix --log  --init-sample data/origin-2D.txt --moveset-mode global --adaptive-displace-delta 5 --temperature-tuning-mode probability --nb-samples 100 --directory results
+> sbl-landexp-BH-Rastrigin.exe -v1 -r -o -l --init-sample data/origin-2D.txt --moveset-mode global --adaptive-displace-delta 5 --temperature-tuning-mode probability --nb-samples 100 --directory results
 \endverbatim
 
 \sbl_begin{options}
@@ -596,10 +772,8 @@ Voronoi diagram implicitly, via nearest neighbor searches.
   In \cite devaurs2013multi, \cite devaurs2013enhancing , the range of energies associated
   with samples discovered is maintained. This range is used to tune
   the temperature as follows (algorithm \ref alg-adaptTd-algoTRRT):
-
 <ul>
 <li> If we transition to a point at a lower energy, the temperature is not changed;</li>
-
 <li> Otherwise, the transition is subject to the Metropolis criterion:
  \f{align}{
  T \text{ decreased upon acceptance: } & T /= 2^{(E(p_n)-E(p_e))/energyRange*0.1}\\
@@ -639,7 +813,7 @@ variation of the present conformational ensemble, as in
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \verbatim
-> sbl-landexp-TRRT-Rastrigin.exe --verbose 1 --output-prefix --log  --init-sample data/origin-2D.txt --moveset-mode global --nb-samples 100 --directory results
+> sbl-landexp-TRRT-Rastrigin.exe -v1 -r -o -l --init-sample data/origin-2D.txt --moveset-mode global --nb-samples 100 --directory results
 \endverbatim
 
 \sbl_begin{options}
@@ -772,18 +946,22 @@ the metric used for nearest neighbor queries is the RMSD.</li>
 \subsection sec-landexp-using-hybrid-input Input: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-We illustrate \sbl_latex{\algoHY} using the three landscapes mentioned in Introduction:
+We illustrate \sbl_latex{\algoHY} using the four landscapes mentioned in Introduction:
 
 \verbatim
-> sbl-landexp-hybrid-BH-TRRT-Rastrigin.exe --verbose 1 --output-prefix --log  --init-sample data/origin-2D.txt --nb-main-selector 10 --moveset-mode global --nb-samples 100 --directory results
+> sbl-landexp-hybrid-BH-TRRT-Rastrigin.exe -v1 -r -o -l --init-sample data/origin-2D.txt --nb-main-selector 10 --moveset-mode global --nb-samples 100 --directory results
 \endverbatim
 
 \verbatim
-> sbl-landexp-hybrid-BH-TRRT-trigo-terrain.exe --verbose 1 --output-prefix --log  --init-sample data/origin-2D.txt --nb-main-selector 100 --moveset-mode global --nb-samples 1000 --directory results
+> sbl-landexp-hybrid-BH-TRRT-trigo-terrain.exe -v1 -r -o -l --init-sample data/origin-2D.txt --nb-main-selector 100 --moveset-mode global --nb-samples 1000 --directory results
 \endverbatim
 
 \verbatim
-> sbl-landexp-hybrid-BH-TRRT-BLN69.exe --verbose 1 --output-prefix --log  --init-sample data/bln69_global_minimum.txt --nb-main-selector 10 --moveset-mode atomic --nb-samples 100 --directory results
+> sbl-landexp-hybrid-BH-TRRT-BLN.exe -v1 -r -o -l --init-sample data/bln69_global_minimum.txt --nb-main-selector 10 --moveset-mode atomic --nb-samples 100 --directory results --ff-parameters-filename data/bln69.xml
+\endverbatim
+
+\verbatim
+> sbl-landexp-hybrid-BH-TRRT-amber.exe -v1 -r -o -l --init-sample data/ala5.txt --nb-main-selector 10 --moveset-mode atomic --nb-samples 100 --directory results --cs-pdb-files data/ala5.pdb --ff-parameters-filename data/amber.xml --ff-length-in-nanometer --ff-energy-in-kilojoule --ff-charge-in-coulomb
 \endverbatim
 
 \sbl_begin{options}
@@ -793,7 +971,13 @@ We illustrate \sbl_latex{\algoHY} using the three landscapes mentioned in Introd
 \sbl_program_option_int{--nb-main-selector, number of consecutive steps using the main selector before switching to the hybrid selector}
 \sbl_program_option_int{--nb-hybrid-selector = 1, number of consecutive steps using the hybrid selector before switching to the main selector}
 \sbl_program_option_int{--nb-samples, number of samples to record before stopping the algorithm}
+\sbl_program_option_string{--cs-pdb-files, for amber : pdb file for loading the covalent structure of the peptide}
+\sbl_program_option_string{--ff-parameters, for amber : force fields parameters file name}
+\sbl_program_option_bool{--ff-length-in-nanometer, input parameters are in nanometers rather than angstroms}
+\sbl_program_option_string{--ff-length-in-kilojoule, input parameters are in kilojoules rather than kilocalories}
+\sbl_program_option_string{--ff-length-in-coulomb, input parameters are in coulomb rather than elementary charge}
 \sbl_end{options}
+
 
 \anchor table-landexp-hybrid-input-files
 <center>
@@ -802,6 +986,9 @@ We illustrate \sbl_latex{\algoHY} using the three landscapes mentioned in Introd
 <tr><td>File Name </td> <td> Description </td> </tr>
 <tr><td><a HREF="../demos/data/origin-2d.txt"> 2d points text file </a></td> <td> List of 2D points for initializing the engine </td></tr>
 <tr><td><a HREF="../demos/data/bln69_global_minimum.txt"> D-dimensional points text file </a></td> <td> Global minimum of the potential energy function of the BLN69 energy landscape </td></tr>
+<tr><td><a HREF="../demos/data/ala5.txt"> D-dimensional points text file </a></td> <td> A conformation of pentalanine </td></tr>
+<tr><td><a HREF="../demos/data/ala5.pdb"> PDB file </a></td> <td> Pentalanine PDB file for covalent structure building </td></tr>
+<tr><td><a HREF="../demos/data/amber.xml"> Force Field XML file </a></td> <td> Amber 99SB force field parameters stored in the ffxml format. </td></tr>
 </table>
 <b> Input files for the runs described in section \ref sec-landexp-using-hybrid-input .</b>
 </center>
@@ -861,6 +1048,16 @@ mentioned in Remark. 1 of section \ref sec-landexp-goals-template . In
 particular, the user should provide its own implementation of the
 gradient of the energy function, whatever is the source. An option is to use an automatic differentiation tool such as <a href="http://www-sop.inria.fr/tropics/tapenade.html">
 Tapenade </a> to generate this gradient.
+
+
+\section sec-landexp-dependencies External Dependencies
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+In addition to the usual external libraries used in the \SBL (\CGAL,
+\BOOST, \Eigen), this package is using two other external libraries :
+
+\li \ref install-dependencies-prerequisites-specific-lbfgs (mandatory) : used for the gradient calculation during the minimization step.
+\li \ref install-dependencies-prerequisites-specific-rapidxml (mandatory) : used for loading force field parameters stored in FFXML files.
 
 \section sec-landexp-code Programmer's Workflow
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}

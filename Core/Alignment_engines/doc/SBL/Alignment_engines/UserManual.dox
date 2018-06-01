@@ -2,6 +2,7 @@
 \sbl_new_CSB_package{Alignment_engines, F. Cazals and T. Dreyfus and S. Marillet and R. Tetley, Engines performing alignments of sequences or structures}
 */
 
+
 /**
 \sbl_start_package_user_manual{Alignment_engines}
 
@@ -173,7 +174,7 @@ of a unit in \sbl_tparam{SequenceType} to the name of a unit in \seqan
 <li>
 SBL::CSB::T_Alignment_engine_structures_apurva\<\sbl_tparam{StructureType},
 \sbl_tparam{FT}, \sbl_tparam{MolecularDistance}\> : specialization of
-the structural alignment engine with aligners from \Apurva \cite cmo-revisited-11.
+the structural alignment engine with aligners from \Apurva \cite andonov2011 .
 All parameters have been already described
 previously.</li>
 
@@ -186,7 +187,10 @@ There are three sets of functionality :
 <ul>
 
 <li>the generic alignment analysis : all engines provide at least the
-score of the aligner, the percentage of identity and similarity of an
+score of the aligner (depending on the aligner algorithm), the
+percentage of similarity (that is the score obtained by summing the
+substitution score of paired entities) and identity (that is the
+percentage of similarity for the identity substitution matrix) of an
 alignment given an input substitution matrix, and the possibility to
 view the alignment using \Graphviz .</li>
 

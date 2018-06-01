@@ -144,9 +144,11 @@ private:
   //! \name Attributes
   //! @{
 
-private:
+public:
 
   SBL::Modules::Module_based_workflow         m_workflow;
+
+private:
   
   Exploration_algorithm                       m_explorer;
 
@@ -190,30 +192,7 @@ public:
     this->initialize();
     this->m_workflow.start();  
   }
-
-private :
-
-  //! Does nothing, since selector module does not have any input.
-  static inline void set_selector_input(Stop_criterion_module* module_in, Sample_selector_module* module_out);
-
-  //! Does nothing, since extender module knows what is the selection from the algorithm data structure.
-  static inline void set_extender_input(Sample_selector_module* module_in, Sample_extender_module* module_out);
   
-  //! Sets selection and extension for the acceptance module.
-  static inline void set_accept_input(Selector_and_extender_module* module_in, Acceptance_test_module* module_out);
-  
-  //! Sets selection for the recorder module.
-  static inline void set_recorder_input(Acceptance_test_module* module_in, Record_new_sample_module* module_out);
-  
-  //! Sets selection and extension for the update module.
-  static inline void set_update_input_from_pred(Acceptance_test_module* module_in, Exploration_parameters_update_module* module_out);
-  
-  //! Sets selection and extension for the update module.
-  static inline void set_update_input_from_recorder(Record_new_sample_module* module_in, Exploration_parameters_update_module* module_out);
-  
-  //! Does nothing, since the stop criterion relies only on the algorithm data structure.
-  static inline void set_stop_input(Exploration_parameters_update_module* module_in, Stop_criterion_module* module_out);
-
   //! Initializes the modules of the workflow with the loaded data
   inline void initialize(void)
   {
@@ -241,6 +220,30 @@ private :
   
 
   }
+
+
+private :
+
+  //! Does nothing, since selector module does not have any input.
+  static inline void set_selector_input(Stop_criterion_module* module_in, Sample_selector_module* module_out);
+
+  //! Does nothing, since extender module knows what is the selection from the algorithm data structure.
+  static inline void set_extender_input(Sample_selector_module* module_in, Sample_extender_module* module_out);
+  
+  //! Sets selection and extension for the acceptance module.
+  static inline void set_accept_input(Selector_and_extender_module* module_in, Acceptance_test_module* module_out);
+  
+  //! Sets selection for the recorder module.
+  static inline void set_recorder_input(Acceptance_test_module* module_in, Record_new_sample_module* module_out);
+  
+  //! Sets selection and extension for the update module.
+  static inline void set_update_input_from_pred(Acceptance_test_module* module_in, Exploration_parameters_update_module* module_out);
+  
+  //! Sets selection and extension for the update module.
+  static inline void set_update_input_from_recorder(Record_new_sample_module* module_in, Exploration_parameters_update_module* module_out);
+  
+  //! Does nothing, since the stop criterion relies only on the algorithm data structure.
+  static inline void set_stop_input(Exploration_parameters_update_module* module_in, Stop_criterion_module* module_out);
 
   //! Initializes the workflow by adding loaders, modules, and flows.
   inline void build(void)

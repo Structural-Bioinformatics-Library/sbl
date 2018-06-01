@@ -68,9 +68,20 @@
 #include <SBL/Models/Pseudo_atom_per_residue_spec_with_flat_info_traits.hpp>
 #endif
 
+#ifdef CGAL_VERSION_GEQ_4_10
+
+#ifndef _CGAL_WEIGHTED_POINT_3_H_
+#define _CGAL_WEIGHTED_POINT_3_H_
+#include <CGAL/Weighted_point_3.h>
+#endif
+
+#else
+
 #ifndef _CGAL_WEIGHTED_POINT_H_
 #define _CGAL_WEIGHTED_POINT_H_
 #include <CGAL/Weighted_point.h>
+#endif
+
 #endif
 
 namespace SBL
@@ -128,7 +139,11 @@ namespace SBL
     
 	typedef typename GeometricKernel::FT              FT;
     
-	typedef CGAL::Weighted_point<Point_3, FT>         Weighted_point;
+#ifdef CGAL_VERSION_GEQ_4_10
+	typedef typename GeometricKernel::Weighted_point_3          Weighted_point;
+#else
+	typedef CGAL::Weighted_point<Point_3, FT>          Weighted_point;
+#endif
 
       public:
 

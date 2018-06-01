@@ -37,6 +37,7 @@ private:
 	}
   }
 public:
+  inline int residue_sequence_number(void)const{return this->m_res->residue_sequence_number();}
   inline const ResidueBase& residue(void)const{return *this->m_res;}
   inline Residue_name get_name(void)const{return residue_to_one_letter_code(*this->m_res);}
   inline double x(void)const{return this->m_x;}

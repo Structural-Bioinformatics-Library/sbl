@@ -199,6 +199,12 @@ namespace SBL
       {
 	this->m_report_mode = report_mode;
       }
+      //! Set a report mode, that is open or append modes.
+      void set_report_mode(std::ios_base::openmode& report_mode)
+      {
+        this->m_report_mode = report_mode;
+      }
+
 
       //! Get the report mode to be used when reporting.
       const std::ios_base::openmode get_report_mode(void)const

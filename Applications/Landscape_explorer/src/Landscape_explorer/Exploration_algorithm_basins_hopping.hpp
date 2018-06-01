@@ -47,6 +47,10 @@
 #include <boost/filesystem.hpp>
 #endif
 
+#ifndef _SBL_MODELS_CONFORMATION_TRAITS_HPP_
+#include <SBL/Models/Conformation_traits.hpp>
+#endif
+
 //List of classes
 template <class ELSampleType, class SampleSelector, class SampleExtender>
 class T_Exploration_algorithm_basins_hopping;
@@ -90,7 +94,8 @@ public:
 
   typedef ELSampleType                                                                         EL_sample_type;
 
-  typedef typename ELSampleType::FT                                                            FT;
+  typedef SBL::Models::T_Conformation_traits<ELSampleType>                                     Conformation_traits;
+  typedef typename Conformation_traits::FT                                                     FT;
 
   typedef std::vector<EL_sample_type*>                                                         Samples_container;
 
@@ -166,20 +171,19 @@ public:
   }
 
   template <class ExplorationParameters>
-  inline void insert(ExplorationParameters& parameters, EL_sample_type* s)
+  inline bool insert(ExplorationParameters& parameters, EL_sample_type* s)
   {
-    if(!s->has_height())
-      s->set_height();
     if(this->m_sample_selector.is_existing(parameters, s))
-      return;
+      return false;
 
-    if(!this->m_samples.empty())
-      {
-	EL_sample_type* t = this->m_samples.back();
-	// this->m_out_graph << (*s)[0] << " " << (*s)[1] << " " << s->get_height() << " " << (*t)[0] << " " << (*t)[1] << " " << t->get_height() << std::endl;
-      }
+    // if(!this->m_samples.empty())
+    //   {
+    // 	EL_sample_type* t = this->m_samples.back();
+    // 	// this->m_out_graph << (*s)[0] << " " << (*s)[1] << " " << s->get_height() << " " << (*t)[0] << " " << (*t)[1] << " " << t->get_height() << std::endl;
+    //   }
     this->m_samples.push_back(s);
     parameters.update_after_insertion(*this, this->get_last_sample());
+    return true;
   }
 
   template <class OutputIterator>
@@ -222,8 +226,8 @@ public:
 
   typedef ELSampleType EL_sample_type;
 
-  typedef typename EL_sample_type::FT                      FT;
-  
+  typedef SBL::Models::T_Conformation_traits<ELSampleType>                                     Conformation_traits;
+  typedef typename Conformation_traits::FT                                                     FT;
 private:
   
   static std::string                              s_init_filename;
@@ -250,8 +254,16 @@ public:
       {
 	try
 	  {
-	    std::ifstream in(Self::s_init_filename.c_str());
-	    in.close();
+	    std::ifstream in(Self::s_init_filename.c_str(), std::ios_base::in);
+	    if(in.is_open() == 0)
+	      {
+		std::ostringstream oss;
+		oss << "Error: cannot open this init file with a sample: " << Self::s_init_filename;
+		message = oss.str();
+		return false;
+	      }
+	    else
+	      in.close();
 	  }
 	catch(std::exception e)
 	  {
@@ -286,7 +298,6 @@ public:
 	else
 	  {
 	    ELSampleType* g = new ELSampleType(this->m_generator());
-	    g->set_height();
 	    explorer.insert(parameters, g);
 	  }
       }
@@ -317,7 +328,6 @@ public:
     ELSampleType* s = new ELSampleType();
     in >> *s;
     in.close();
-    s->set_height();
     explorer.insert(parameters, s);
   }
 };
@@ -359,7 +369,8 @@ public:
 
   typedef ELSampleType                                     EL_sample_type;
 
-  typedef typename EL_sample_type::FT                      FT;
+  typedef SBL::Models::T_Conformation_traits<ELSampleType>                                     Conformation_traits;
+  typedef typename Conformation_traits::FT                                                     FT;
   
 private:
 
@@ -433,9 +444,7 @@ public:
 	if(!q.first)
 	  continue;
 
-	e->set_height();
-	q.second->set_height();
-	if(CGAL::abs(explorer.get_sample(explorer.get_selection())->get_height() - q.second->get_height()) < parameters.get_epsilon_height(explorer))
+	if(CGAL::abs(Conformation_traits::get_height(*explorer.get_sample(explorer.get_selection())) - Conformation_traits::get_height(*q.second)) < parameters.get_epsilon_height(explorer))
 	  //if(parameters.are_identical(explorer.get_sample(explorer.get_selection()), q.second))
 	  {
 	    q.first = false;

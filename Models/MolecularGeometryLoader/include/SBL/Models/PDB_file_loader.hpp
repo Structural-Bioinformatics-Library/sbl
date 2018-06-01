@@ -110,21 +110,10 @@ namespace SBL
        \li In case of alternates\, the first occurrence is the one selected. 
 
        \li if several models of the structure coexist\, which one do we consider.
-
-
-
-       \toblue{the following should be move in PDB loader ???}
-
-       \sbl_begin{blue}
        Important Note about hetero atoms: When dealing with hetero
        atoms\, these ones may be associated to a chain. If the chain is
        associated to a partner\, these hetero atoms will be also associated to
        this partner.
-       \sbl_end{blue}
-
-
-       \sbl_begin{red}fc: this is misplaced: loaders??? also mention
-       loading/no loading for H and W atoms/ molecules\sbl_end{red}
 
        \li The classification of atoms used is such that hydrogen atoms are discarded\, see
        \sbl_ref{def-atomic-radii\, atomic group radii} above.
@@ -159,9 +148,9 @@ namespace SBL
       //! \name Other Types
       //! @{
 
-    private:
-
       typedef typename ESBTL_molecular_system::Model                     Molecular_geometric_model;
+
+    private:
   
       //! Occupancy policy: there is no occupancy.
       typedef ESBTL::No_occupancy_policy<PDBLineFormat>                  No_occupancy_policy;

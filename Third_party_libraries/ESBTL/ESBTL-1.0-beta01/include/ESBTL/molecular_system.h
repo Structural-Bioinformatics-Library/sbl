@@ -148,7 +148,7 @@ public:
   Secondary_structure_element& add_secondary_structure_element(const Secondary_structure_element& sse){
 
     Secondary_structure_element* added_sse = NULL;
-
+    
     if(sse.type() == Secondary_structure_element::HELIX_TYPE)
       {
 	helix_container_.push_back(Secondary_structure_element(sse, this));
@@ -167,6 +167,10 @@ public:
       }
     else
       assert(false);
+
+    for(typename Model_container::const_iterator it = model_container_.begin(); it != model_container_.end(); it++)
+      for(typename Secondary_structure_element::Residues_iterator jt = added_sse->residues_begin(it->first);  jt != added_sse->residues_end(it->first); jt++)
+	jt->set_sse(*added_sse);
 
     return *added_sse;
   }
@@ -340,7 +344,7 @@ public:
   typedef typename System::Residue                  Residue;
   typedef typename Residue::Atom                    Atom;
 
-  enum SSE_type {NONE_SSE_TYPE, HELIX_TYPE, SHEET_TYPE};
+  enum SSE_type {NONE_SSE_TYPE = 0, HELIX_TYPE = 1, SHEET_TYPE = 2};
 
   enum Helix_class {NONE_HELIX_CLASS = 0, 
 			 RIGHT_ALPHA_CLASS = 1, RIGHT_OMEGA_CLASS = 2, RIGHT_PI_CLASS = 3, RIGHT_GAMMA_CLASS = 4, RIGHT_THREE_TEN_CLASS = 5, 
@@ -621,7 +625,7 @@ public:
     return Atoms_const_iterator(Has_residue_or_atom(this), system->get_model(model).atoms_end(), system->get_model(model).atoms_end());
   }
 
-};
+ };//end class Molecular_secondary_structure_element 
 
 
 /** A class representing a SS bond between two residues.
@@ -721,7 +725,7 @@ public:
       return this->get_second_chain(model).get_or_create_residue(this->second_residue_name(),this->second_residue_id(), insertion_code);          
     }
 
-};
+ };//end class Molecular_SS_bond
 
 /** A class representing a model.
   * \tparam System_ is a system (like ESBTL::Molecular_system for example).
@@ -858,7 +862,7 @@ public:
   //DECLARE_AND_ACCESS(chain_container,Chain_container)
   DECLARE_AND_ACCESS(model_number,int)
 
-};
+    };
 
 /** A class representing a chain.
   * \tparam System is a system (like ESBTL::Molecular_system for example).
@@ -907,8 +911,8 @@ public:
     return (it!=residue_container_.end());
   }
   
-  const Residue& get_residue(int ressn,char insc=' '){
-    typename Residue_container::iterator it=residue_container_.find(std::make_pair(ressn,insc));
+  const Residue& get_residue(int ressn,char insc=' ')const{
+    typename Residue_container::const_iterator it=residue_container_.find(std::make_pair(ressn,insc));
     assert (it!=residue_container_.end());
     return it->second;    
   }
@@ -1154,7 +1158,7 @@ public:
 				this->model().system().sheet_end(id),
 				this->model().system().sheet_end(id));
   }
-};
+ };
 
 /** A class representing a residue.
   * \tparam System is a system (like ESBTL::Molecular_system for example).
@@ -1164,25 +1168,41 @@ class Molecular_residue{
 public:
   typedef typename System::Atom          Atom;
   typedef std::map<unsigned,Atom>        Atom_container;   
-  typedef typename System::Chain         Chain;
+  typedef typename System::Chain         Chain; 
+  typedef typename System::Secondary_structure_element Secondary_structure_element;
+  //typedef typename Secondary_structure_element::SSE_type SSE_type;
+  
 private:
   typedef Molecular_residue<System>      Self;
   const Chain& chain_;
+  const Secondary_structure_element* sse_;
+
 protected:
   Atom_container atom_container_;
 public:
   const Chain& chain() const {return chain_;}
   char chain_identifier() const {return chain_.chain_identifier();}
+  void set_sse(const Secondary_structure_element& sse){sse_=&sse;}
+  int sse_type()const{
+  //SSE_type sse_type() const {
+    if(sse_ == NULL)
+      return Secondary_structure_element::NONE_SSE_TYPE;
+    else
+      return sse_->type();
+  }
+  //XRT: MODIFIED THIS FOR THE MOMENT, DISCUSS WITH TOM
+  const Secondary_structure_element* sse() const {/* assert(sse_type() != Secondary_structure_element::NONE_SSE_TYPE); */return sse_;}
   
   template<class Line_format>
   Molecular_residue(const Line_format& line_format, const std::string& line,const Chain& ch):
     chain_(ch),
+      sse_(NULL),
     residue_name_(line_format.get_residue_name(line)),
     residue_sequence_number_(line_format.get_residue_sequence_number(line)),
     insertion_code_(line_format.get_insertion_code(line)){}
 
   Molecular_residue(const std::string& resname,int index,char insc,const Chain& ch):
-    chain_(ch),residue_name_(resname),residue_sequence_number_(index),insertion_code_(insc){}
+    chain_(ch),sse_(NULL),residue_name_(resname),residue_sequence_number_(index),insertion_code_(insc){}
       
   template<class Line_format>    
   void add_atom(const Line_format& line_format, const std::string& line)
@@ -1227,7 +1247,7 @@ public:
   DECLARE_AND_ACCESS(residue_name,std::string)
   DECLARE_AND_ACCESS(residue_sequence_number,int)
   DECLARE_AND_ACCESS(insertion_code,char)
-};
+    };
 
 
 /** A class representing an atom.
@@ -1264,6 +1284,20 @@ public:
       //~ element_=line_format.get_element_using_atom_name(line);
     //~ assert(element_==line_format.get_element_using_atom_name(line));
   }
+  
+  /* Molecular_atom(const Molecular_atom& other): */
+  /*   Point(other), */
+  /*     residue_(other.residue_), */
+  /*   is_hetatm_(other.is_hetatm_), */
+  /*   atom_serial_number_(other.atom_serial_number_), */
+  /*   atom_name_(other.atom_name_), */
+  /*   alternate_location_(other.alternate_location_), */
+  /*   occupancy_(other.occupancy_), */
+  /*   temperature_factor_(other.temperature_factor_), */
+  /*   element_(other.element_), */
+  /*   charge_(other.charge_) */
+  /* { */
+  /* } */
   
   Molecular_atom():Point(),residue_(NULL){}
   //TODO should use the number type of the Point 

@@ -1,5 +1,6 @@
 cmake_minimum_required(VERSION 2.6)
 
+set(CMAKE_CXX_FLAGS "-std=c++1y")
 set(SBL_USE_LIBS CGAL Eigen MPFR GMP Boost)
 find_package(SBL)
 if(SBL_FOUND)
@@ -8,6 +9,6 @@ if(SBL_FOUND)
   
   create_sbl_program(example_nearest_neighbors_graph_builder)
   create_sbl_program(example_nearest_neighbors_graph_builder_with_edge_weight)
-  create_sbl_program(compute_mst_from_nng)
+  create_sbl_program(example_compute_mst_from_nng)
 
 endif()

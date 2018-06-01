@@ -1,8 +1,8 @@
 filename = /path/ #PDB entry
 no-water = false #Do not load water molecules
-n-inner-balls = "" #Select balls for inner selection until the input number of balls are selected
-r-inner-balls = "" #Select balls for inner selection until the input ratio of number of balls is reached
-v-inner-balls = "" #Select balls for inner selection until the input ratio of volumes is reached
-outer = false #Run the outer approximation
-interpolated = false #Run the interpolated approximation
+n-inner-balls = "" # Inner balls selection policy: by cardinal
+r-inner-balls = "" # Inner balls selection policy: by ratio (in 0..1) w.r.t. the number of atoms
+v-inner-balls = "" # Inner balls selection policy: by volume ratio (in 0..1) w.r.t. volume of the molecule
+outer = false # Compute the outer approximation
+interpolated = false # Compute the interpolated approximation
 #hidden boundary-viewer = pymol #Viewer for the boundary

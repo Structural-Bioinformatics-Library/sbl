@@ -1,0 +1,108 @@
+#!/usr/bin/python
+
+from parmed.charmm import CharmmParameterSet
+
+import re  #regular expressions 
+import sys #misc system
+import os
+from optparse import OptionParser
+import pdb
+import numpy
+import SBL
+
+def collect_params(fname):
+
+    fp = open(fname, 'r')
+    params = []
+    re_improper = re.compile(r'^\s*IMPROPER\s*$')
+    re_proper = re.compile(r'^\s*DIHEDRALS\s*$')
+    re_params = re.compile(r'^\s*(\w+)\s+(\w+)\s+(\w+)\s+(\w+)\s+(\-?\d+\.\d+)\s+(\d+)\s+(\d+\.\d+)\s*')
+    is_improper = False
+    for line in fp:
+        if not is_improper:
+            rem_improper = re_improper.search(line)
+            if rem_improper:
+                is_improper = True
+            continue
+        else:
+            rem_proper = re_proper.search(line)
+            if rem_proper:
+                is_improper = False
+                continue
+            rem_params = re_params.search(line)
+            if rem_params:
+                params.append(line)
+
+    fp.close()
+    return params
+
+def make_new_params(fname, new_fname, index, params):
+
+    fp = open(fname, 'r')
+    out = open(new_fname, 'w')
+
+    re_improper = re.compile(r'^\s*IMPROPER\s*$')
+    re_proper = re.compile(r'^\s*DIHEDRALS\s*$')
+    re_params = re.compile(r'^\s*(\w+)\s+(\w+)\s+(\w+)\s+(\w+)\s+(\-?\d+\.\d+)\s+(\d+)\s+(\d+\.\d+)\s*')
+    is_improper = False
+    i = 0
+    for line in fp:
+        if not is_improper:
+            rem_improper = re_improper.search(line)
+            if rem_improper:
+                is_improper = True
+            out.write(line)
+            continue
+        else:
+            rem_proper = re_proper.search(line)
+            if rem_proper:
+                is_improper = False
+                out.write(line)
+                continue
+            rem_params = re_params.search(line)
+            if rem_params:
+                if i == index:
+                    out.write(params + "\n")
+                else:
+                    a1 = rem_params.group(1)
+                    a2 = rem_params.group(2)
+                    a3 = rem_params.group(3)
+                    a4 = rem_params.group(4)
+                    out.write("%s %s %s %s 0 0 0\n" % (a1, a2, a3, a4))
+                i += 1
+            else:
+                out.write(line)
+
+    fp.close()
+    out.close()
+
+
+def test_openmm(fname):
+    print("From OpenMM")
+    os.system("/usr/bin/python2 tests/energy.py %s tests/ala5_autopsf.psf tests/ala5_autopsf.pdb" % fname)
+
+def test_sbl(fname):
+    print("From SBL")
+    os.system("/usr/bin/python2 sbl-process-CHARMM-force-field.py toppar/top_all36_prot.rtf %s" % fname)
+    os.system("../examples/Molecular_potential_energy/build/example_molecular_potential_energy.exe pdb.txt charmm.xml ala5.pdb charmm")
+    
+
+fname = sys.argv[1]
+ext = os.path.splitext(fname)[1]
+name = os.path.splitext(fname)[0]
+params = collect_params(fname)
+
+for i in range(len(params)):
+    re_params = re.compile(r'^\s*(\w+)\s+(\w+)\s+(\w+)\s+(\w+)\s+(\-?\d+\.\d+)\s+(\d+)\s+(\d+\.\d+)\s*')
+    rem_params = re_params.search(params[i])
+    a1 = rem_params.group(1)
+    a2 = rem_params.group(2)
+    a3 = rem_params.group(3)
+    a4 = rem_params.group(4)
+    print("DOING %s %s %s %s" % (a1, a2, a3, a4))
+    
+    new_fname = name + "_" + a1 + "_" + a2 + "_" + a3 + "_" + a4 + ext
+    make_new_params(fname, new_fname, i, params[i])
+    #test_openmm(new_fname)
+    test_sbl(new_fname)
+                

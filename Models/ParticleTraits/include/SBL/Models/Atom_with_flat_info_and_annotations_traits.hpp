@@ -66,9 +66,20 @@
 #include <SBL/Models/Name_annotator_for_atoms.hpp>
 #endif
 
+#ifdef CGAL_VERSION_GEQ_4_10
+
+#ifndef _CGAL_WEIGHTED_POINT_3_H_
+#define _CGAL_WEIGHTED_POINT_3_H_
+#include <CGAL/Weighted_point_3.h>
+#endif
+
+#else
+
 #ifndef _CGAL_WEIGHTED_POINT_H_
 #define _CGAL_WEIGHTED_POINT_H_
 #include <CGAL/Weighted_point.h>
+#endif
+
 #endif
 
 #ifndef _SBL_MODELS_DYNAMIC_ANNOTATOR_FOR_ATOMS_HPP_
@@ -114,7 +125,7 @@ namespace SBL
 
       typedef T_Particle_with_annotations_traits<T_Atom_with_flat_info_traits<GeometricKernel, SystemItems>, Annotations> Base;
 
-      typedef SBL::Models::T_Name_annotator_for_atoms<>                                                            Name_annotator;
+      typedef SBL::Models::T_Name_annotator_for_atoms<>                                                                   Name_annotator;
 
       typedef SBL::Models::T_Radius_annotator_for_particles_with_annotated_name <typename Base::FT>                Radius_annotator;
 
@@ -136,7 +147,11 @@ namespace SBL
 
 	typedef typename GeometricKernel::FT               FT;
 
+#ifdef CGAL_VERSION_GEQ_4_10
+	typedef typename GeometricKernel::Weighted_point_3          Weighted_point;
+#else
 	typedef CGAL::Weighted_point<Point_3, FT>          Weighted_point;
+#endif
 
       public:
 

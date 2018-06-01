@@ -227,7 +227,7 @@ parser.add_option("-t", dest="file_type", default="dox", help="File type on whic
 parser.add_option("-q", dest="query", help="String:query")
 parser.add_option("-r", dest="replace", help="String:replace")
 
-parser.add_option("-p", dest="package_labels", action="store_true", help="Reset the dico of package labels")
+parser.add_option("-p", dest="package_labels", action="store_true", help="Recompute the dictionary of labels for packages")
 
 (options, args) = parser.parse_args()
 

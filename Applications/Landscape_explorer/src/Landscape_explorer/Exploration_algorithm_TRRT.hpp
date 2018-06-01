@@ -61,6 +61,11 @@
 #include <boost/graph/connected_components.hpp>
 #endif
 
+#ifndef _SBL_MODELS_CONFORMATION_TRAITS_HPP_
+#include <SBL/Models/Conformation_traits.hpp>
+#endif
+
+
 //List of classes
 template <class ELSampleType, class SampleSelector, class SampleExtender>
 class T_Exploration_algorithm_TRRT;
@@ -109,8 +114,8 @@ public:
   typedef SampleExtender                                    Sample_extender;
   
   typedef ELSampleType                                      EL_sample_type;
-
-  typedef typename ELSampleType::FT                         FT;
+  typedef SBL::Models::T_Conformation_traits<ELSampleType>                                     Conformation_traits;
+  typedef typename Conformation_traits::FT                                                     FT;
 
   typedef boost::adjacency_list<boost::vecS,
 				boost::vecS,
@@ -202,32 +207,31 @@ public:
   }
   
   template <class ExplorationParameters>
-  inline void insert(ExplorationParameters& parameters, EL_sample_type* s)
+  inline bool  insert(ExplorationParameters& parameters, EL_sample_type* s)
   {
     if(this->get_number_of_samples() > 0 && this->get_selector().is_existing(parameters, s))
-      return;
-        
+      return false;
+
     EL_sample_rep u = boost::add_vertex(s, this->m_tree);
     this->m_ufe.make_set();
 
     if(this->m_has_selection)
       {
 	boost::add_edge(this->get_selection(), u, this->m_tree);
-	EL_sample_type* t = this->m_tree[this->get_selection()];
+	this->m_tree[this->get_selection()];
+	this->m_ufe.union_sets(this->m_ufe[u], this->m_ufe[this->get_selection()]);
+	
+	EL_sample_rep v = parameters.get_sample_rep(this->get_selector().find_nearest_sample(s));
+	if(v != this->get_selection())
+	  {
+	    boost::add_edge(v, u, this->m_tree);
+	    this->m_ufe.union_sets(this->m_ufe[u], this->m_ufe[v]);
+	  }
       }
 
-    this->m_ufe.union_sets(this->m_ufe[u], this->m_ufe[this->get_selection()]);
 
-    EL_sample_rep v = parameters.get_sample_rep(this->get_selector().find_nearest_sample(s));
-    EL_sample_type* t = this->m_tree[v];
-    // this->m_out_graph << (*s)[0] << " " << (*s)[1] << " " << s->get_height() << " " << (*t)[0] << " " << (*t)[1] << " " << t->get_height() << std::endl;
-    if(v != this->get_selection())
-      {
-	boost::add_edge(v, u, this->m_tree);
-	this->m_ufe.union_sets(this->m_ufe[u], this->m_ufe[v]);
-      }
     parameters.update_after_insertion(*this, this->get_last_sample());
-     
+    return true;
   }
 
   template <class OutputIterator>
@@ -282,6 +286,9 @@ public:
   typedef T_Sample_selector_for_TRRT<ELSampleType, SampleRandomGenerator, SearchEngine> Self;
 
   typedef ELSampleType                                                                   EL_sample_type;
+
+  typedef SBL::Models::T_Conformation_traits<ELSampleType>                                     Conformation_traits;
+  typedef typename Conformation_traits::FT                                                     FT;
   
 private:
   
@@ -325,8 +332,16 @@ private:
       {
 	try
 	  {
-	    std::ifstream in(Self::s_init_filename.c_str());
-	    in.close();
+	    std::ifstream in(Self::s_init_filename.c_str(), std::ios_base::in);
+	    if(in.is_open() == 0)
+	      {
+		std::ostringstream oss;
+		oss << "Error: cannot open this init file with a sample: " << Self::s_init_filename;
+		message = oss.str();
+		return false;
+	      }
+	    else
+	      in.close();
 	  }
 	catch(std::exception e)
 	  {
@@ -356,15 +371,15 @@ private:
 	else
 	  {
 	    EL_sample_type* g = new EL_sample_type(this->m_generator());
-	    g->set_height();
 	    explorer.insert(parameters, g);
 	  }
       }
 
     if(this->m_last_generated_sample != NULL)
       delete this->m_last_generated_sample;
+
     this->m_last_generated_sample = new EL_sample_type(this->m_generator());
-    this->m_last_generated_sample->set_height();
+
     typename ExplorationAlgorithm::EL_sample_rep s = parameters.get_sample_rep(this->find_nearest_sample(this->get_last_generated_sample()));
     explorer.set_selection(s);
     return s;
@@ -391,7 +406,9 @@ private:
     if(t == s)
       return true;
     else
-      return parameters.are_identical(s, t);
+      {
+	return parameters.are_identical(s, t);
+      }
   }
 
 private:
@@ -401,24 +418,25 @@ private:
   {
     std::ifstream in(Self::s_init_filename.c_str());
     bool is_corrupted = false;
-    int dim = 0;
-    while(!in.eof() && !is_corrupted)
-      {
+    std::size_t dim = 0;
+    // while(!in.eof() && !is_corrupted)
+    //   {
 	EL_sample_type* s = new EL_sample_type();
 	in >> *s;
 	if(dim == 0)
-	  dim = s->dimension();
-	if(in.eof() || s->dimension() != dim)
+	  {
+	    dim = Conformation_traits::dimension(*s);
+	  }
+	if(dim == 0)
 	  {
 	    is_corrupted = true;
 	    delete s;
 	  }
 	else
 	  {
-	    s->set_height();
 	    explorer.insert(parameters, s);
 	  }
-      }
+      // }
     in.close();
   }
 };

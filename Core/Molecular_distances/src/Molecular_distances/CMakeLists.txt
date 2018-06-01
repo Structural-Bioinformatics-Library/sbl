@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 2.6)
 
-set(SBL_USE_LIBS ESBTL CGAL Eigen Boost)
+set(SBL_USE_LIBS ESBTL CGAL Eigen Boost MPFR GMP)
 set(SBL_USE_OPT_LIBS Gromacs)
 find_package(SBL)
 
@@ -8,11 +8,14 @@ if(SBL_FOUND)
   
   include(${SBL_USE_FILE})
   if(NOT SBL_MISSING_DEPENDENCIES)
-    create_sbl_application(sbl-lrmsd-pdb)
+    create_sbl_application(sbl-lrmsd-for-pdb-list)
+    create_sbl_application(sbl-lrmsd-for-pdb-pair)
     create_sbl_application(sbl-lrmsd-all-against-one)
     create_sbl_application(sbl-lrmsd-all-pairs)
     create_sbl_application(sbl-lrmsd-conformational-ensembles-intersection)
     create_sbl_application(sbl-lrmsd-conformational-ensembles-centroid-per-atom)
+    create_sbl_application(sbl-binet-cauchy)
+    create_sbl_application(sbl-internal-distance-calphas)
   endif()
   
 endif()

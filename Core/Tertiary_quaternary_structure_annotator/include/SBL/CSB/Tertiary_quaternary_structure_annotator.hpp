@@ -424,7 +424,9 @@ namespace SBL
 	  
 	  }
 	else
-	  out << "[label=\"(" << boost::get(boost::edge_name, *this->m_graph, e) << ")\"]";
+	  {
+	    out << "[label=\"(" << boost::get(boost::edge_name, *this->m_graph, e) << ")\"]";
+	  }
       }
 
       //! @}

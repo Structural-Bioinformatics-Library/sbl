@@ -519,11 +519,8 @@ namespace SBL
 
 
     /**
-       \sbl_add_package_internal_class{Union_of_balls_boundary_3,
-     
-       \class T_Union_of_balls_boundary_3_data_structure
-     
-       \brief Representation of the boundary of the union of balls.
+       \sbl_add_package_main_class{Union_of_balls_boundary_3,T_Union_of_balls_boundary_3_data_structure,Representation of the boundary of the union of balls.,
+       \details Representation of the boundary of the union of balls.
 
        \tparam WeightedAlphaComplex3 A Model of the 3D Weighted \f$\alpha\f$-complex of the CGAL Library.
 

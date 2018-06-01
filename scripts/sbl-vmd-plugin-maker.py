@@ -200,6 +200,7 @@ class SBL_VMD_plugin_maker:
         fp.write("  variable helpmessage   \"%s\";\n\n" % self.helper)
 
         if self.interactive:
+            fp.write("  variable refresh_rate 200;\n")
             fp.write("  variable pidc;\n")
             fp.write("  variable chan;\n\n")
 
@@ -290,6 +291,11 @@ class SBL_VMD_plugin_maker:
         fp.write("  label $w.otheroptions.label -text \"Additional options\"\n")
         fp.write("  entry $w.otheroptions.entry -width 50 -bg \"white\" -textvariable ::%s::otheroptions\n" % self.short_application_name)
         fp.write("  pack $w.otheroptions.label $w.otheroptions.entry -side left -anchor w\n\n")
+        if self.interactive:
+            fp.write("  frame $w.refresh_rate\n")
+            fp.write("  label $w.refresh_rate.label -text \"Refresh rate (high numbers for low refresh but less consuming job)\"\n")
+            fp.write("  entry $w.refresh_rate.entry -width 10 -bg \"white\" -textvariable ::%s::refresh_rate\n" % self.short_application_name)
+            fp.write("  pack $w.refresh_rate.label $w.refresh_rate.entry -side left -anchor w\n\n")
                 
                         
     def __make_run_option__(self, fp):
@@ -320,11 +326,11 @@ class SBL_VMD_plugin_maker:
         fp.write("  ##pack up the main frame\n")
         fp.write("  ##\n")
         fp.write("  pack")
-        for option_name in reversed(self.options.keys()):
+        for option_name in self.options.keys():
             for i in range(len(self.options[option_name])):
                 fp.write(" $w.%s_%d" % (self.get_formated_option_name(option_name), i+1))
         if self.interactive:
-            fp.write(" $w.otheroptions $w.run $w.stop $w.info -side top -fill x -anchor w\n\n")
+            fp.write(" $w.otheroptions $w.refresh_rate $w.run $w.stop $w.info -side top -fill x -anchor w\n\n")
         else:
             fp.write(" $w.otheroptions $w.run $w.info -side top -fill x -anchor w\n\n")
                             
@@ -362,7 +368,7 @@ class SBL_VMD_plugin_maker:
 
     def __make_command_line__(self, fp):
 
-        fp.write("  set commandline \"%s.exe -v3 -l -d /tmp $::%s::otheroptions\"\n" % (self.program_name, self.short_application_name))
+        fp.write("  set commandline \"%s.exe -v1 -l -d /tmp $::%s::otheroptions\"\n" % (self.program_name, self.short_application_name))
         for option_name in self.options.keys():
             for i in range(len(self.options[option_name])):
                 if self.options[option_name][i][2] not in "bool":
@@ -396,6 +402,7 @@ class SBL_VMD_plugin_maker:
         fp.write("             set terminated [string match *defunct* $pspid]\n")
         fp.write("        }\n")
         fp.write("        $callback\n")
+	fp.write("        for { set i 0 } { $i < $::Landexp::refresh_rate } { incr i 1 } {eval \"display update ui\"}\n")
         fp.write("        eval \"display update\"\n")
         fp.write("        eval \"display update ui\"\n")
         fp.write("    }\n\n")
@@ -415,6 +422,21 @@ class SBL_VMD_plugin_maker:
         fp.write(" 	               gets $dataFile curLine\n")
         fp.write(" 	               eval $curLine\n")
         fp.write(" 	           }\n")
+        fp.write(" 	       }\n")
+        fp.write(" 	   }\n")
+        fp.write("     }\n")
+        fp.write("     if {[catch {set log_files [glob -directory /tmp %s*log.txt]}]} {\n" % self.program_name)
+        fp.write("     } else {\n")
+        fp.write("         foreach log_file $log_files {\n")
+        fp.write("             catch {\n")
+        fp.write(" 	           set logFile [open $log_file r]\n")
+        fp.write(" 	           set lastLine \"None\"\n")
+        fp.write(" 	           set beforeLastLine \"None\"\n")
+        fp.write(" 	           while {! [eof $logFile] } {\n")
+        fp.write(" 	               set beforeLastLine $lastLine\n")
+        fp.write(" 	               gets $logFile lastLine\n")
+        fp.write(" 	           }\n")
+        fp.write(" 	        puts $beforeLastLine\n")
         fp.write(" 	       }\n")
         fp.write(" 	   }\n")
         fp.write("     }\n")

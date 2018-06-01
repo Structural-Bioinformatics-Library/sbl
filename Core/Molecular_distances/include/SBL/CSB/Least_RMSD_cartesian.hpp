@@ -50,6 +50,10 @@
 #include <SBL/CSB/Get_particle_default.hpp>
 #endif
 
+#ifndef _SBL_MODELS_CONFORMATION_TRAITS_HPP_
+#include <SBL/Models/Conformation_traits.hpp>
+#endif
+
 namespace SBL
 {
 
@@ -85,14 +89,18 @@ namespace SBL
 
       typedef Conformation                                                              Point;
 
-      typedef typename GetParticle::Particle_rep                                        Particle_rep;
+      typedef SBL::Models::T_Conformation_traits<Point>                                 Conformation_traits;
 
-      typedef typename GetParticle::FT                                                  FT;
+      typedef typename Conformation_traits::FT                                          FT;
+
+      typedef typename GetParticle::Particle_rep                                        Particle_rep;
 
     private:
 
       typedef GT::T_Point_cloud_rigid_registration_3<FT>                                Point_cloud_rigid_registration_3;
 
+      typedef typename Point_cloud_rigid_registration_3::Point_3                        Point_3;
+      
     private:
 
       Point_cloud_rigid_registration_3 m_registration;
@@ -121,7 +129,7 @@ namespace SBL
 
     public: 
 
-      inline FT operator()(const Conformation& p, const Conformation& q)const;
+      inline FT operator()(const Conformation& p, const Conformation& q);
   
     };//end class T_Least_RMSD_cartesian
 
@@ -150,9 +158,11 @@ namespace SBL
 
       typedef typename Base::Point                                                                     Point;
 
+      typedef typename Base::Conformation_traits                                                       Conformation_traits;
+
       typedef typename Base::FT                                                                        FT;
 
-      inline FT operator()(const Conformation& p, const Conformation& q)const;
+      inline FT operator()(const Conformation& p, const Conformation& q);
   
     };//end class T_Least_RMSD_cartesian_with_chirality
 
@@ -220,37 +230,32 @@ namespace SBL
     template <class Conformation, class GetParticle, class MolecularAlignment>
     typename T_Least_RMSD_cartesian<Conformation, GetParticle, MolecularAlignment>::FT
     T_Least_RMSD_cartesian<Conformation, GetParticle, MolecularAlignment>::
-    operator()(const Conformation& p, const Conformation& q)const
+    operator()(const Conformation& p, const Conformation& q)
     {
-      assert(p.dimension() == q.dimension());
-      assert(p.dimension() % 3 == 0);
+      assert(Conformation_traits::dimension(p) == Conformation_traits::dimension(q));
+      assert(Conformation_traits::dimension(p) % 3 == 0);
     
-      unsigned n = p.dimension() / 3;
+      std::size_t n = Conformation_traits::dimension(p) / 3;
 
       std::vector<Particle_rep> points_1(n);
-      for(unsigned i = 0; i < n; i++)
+      for(std::size_t i = 0; i < n; i++)
       	points_1[i] = (*this->m_get_particle)(p, i);
     
       std::vector<Particle_rep> points_2(n);
-      for(unsigned i = 0; i < n; i++)
+      for(std::size_t i = 0; i < n; i++)
       	points_2[(*this->m_alignment)(i)] = (*this->m_get_particle)(q, i);
 
-      std::vector<FT> points_2_mapped;
+      std::vector<Point_3> points_2_mapped;
       this->m_registration(points_1, points_2, std::back_inserter(points_2_mapped));
     
       FT d = 0;
-      for(int i = 0; i < p.dimension() / 3; i++)
+      for(std::size_t i = 0; i < n; i++)
       	{
-      	  int dim = points_1[i].dimension();
-      	  for(int j = 0; j < dim; j++)
-      	    d += (points_1[i][j] - points_2_mapped[3*i + j])*(points_1[i][j] - points_2_mapped[3*i + j]);
+	  d += (points_1[i][0] - points_2_mapped[i].x())*(points_1[i][0] - points_2_mapped[i].x());
+	  d += (points_1[i][1] - points_2_mapped[i].y())*(points_1[i][1] - points_2_mapped[i].y());
+	  d += (points_1[i][2] - points_2_mapped[i].z())*(points_1[i][2] - points_2_mapped[i].z());
       	}
       
-      // std::vector<FT> points_2_mapped;
-      // this->m_registration(p.dimension(), p.cartesian_begin(), p.cartesian_end(), q.dimension(), q.cartesian_begin(), q.cartesian_end(), std::back_inserter(points_2_mapped));
-      // FT d = 0;
-      // for(unsigned i = 0; i < p.dimension(); i++)
-      // 	d += (p[i] - points_2_mapped[i])*(p[i] - points_2_mapped[i]);
       return CGAL::sqrt(d/n);
 	
     }
@@ -258,14 +263,15 @@ namespace SBL
     template <class Conformation, class GetParticle, class MolecularAlignment>
     typename T_Least_RMSD_cartesian_with_chirality<Conformation, GetParticle, MolecularAlignment>::FT
     T_Least_RMSD_cartesian_with_chirality<Conformation, GetParticle, MolecularAlignment>::
-    operator()(const Conformation& p, const Conformation& q)const
+    operator()(const Conformation& p, const Conformation& q)
     {
       FT d = Base::operator()(p, q);
 
       std::vector<FT> coordinates;
-      for(int i = 0; i < q.dimension(); i++)
-	coordinates.push_back(-q[i]);
-      Conformation q_mirror(coordinates.size(), coordinates.begin(), coordinates.end());
+      for(std::size_t i = 0; i < Conformation_traits::dimension(q); i++)
+	coordinates.push_back(-Conformation_traits::at(q, i));
+      Conformation q_mirror;
+      Conformation_traits::build(coordinates.size(), coordinates.begin(), coordinates.end(), q_mirror);
 
       FT d_mirror = Base::operator()(p, q_mirror);
 

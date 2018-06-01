@@ -1,3 +1,8 @@
+cmake_policy(SET CMP0011 NEW)
+cmake_policy(SET CMP0012 NEW)
+cmake_policy(SET CMP0054 NEW)
+
+
 #If Win32, forbids the use of some packages(like Hierarchical Serialization)
 if("${WIN32}" OR "${WIN64}")
     add_definitions(-DWINDOWS_PLATFORM)
@@ -24,7 +29,6 @@ if(NOT CMAKE_BUILD_TYPE)
 endif()
 message(STATUS "Building in ${CMAKE_BUILD_TYPE} mode...")
 
-
 include_directories("${PROJECT_BINARY_DIR}")
 
 include(${SBL_CMAKE_DIR}/SBL_UseLibraries.cmake)
@@ -32,13 +36,6 @@ include(${SBL_CMAKE_DIR}/SBL_UseOptionalLibraries.cmake)
 include(${SBL_CMAKE_DIR}/SBL_UseCore.cmake)
 include(${SBL_CMAKE_DIR}/SBL_UseModels.cmake)
 include(${SBL_CMAKE_DIR}/SBL_CreateSBLProgram.cmake)
-
-if("${CMAKE_BUILD_TYPE}" STREQUAL "Debug")
-#Traits class defines types that are not used locally, so we desactive these warnings
-#In the CGAL mesher, there are unused variables ?
-#add_definitions(-Wall -Wno-unused-local-typedefs -Wno-unused-variable)
-add_definitions(-Wall -Wno-unused-local-typedefs)
-endif()
 
 if(BUILD_STATIC_SBL)
   message(STATUS "Building STATIC executables...")
@@ -49,15 +46,26 @@ if(BUILD_STATIC_SBL)
       message(STATUS "Building as most as possible STATIC executables...")
       set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /bigobj")
     else()
-      message(STATUS "Building STATIC executables...")
+      set(CMAKE_FIND_LIBRARY_SUFFIXES ".a")
       if(CMAKE_EXE_LINKER_FLAGS)
 	set(CMAKE_EXE_LINKER_FLAGS "-static ${CMAKE_EXE_LINKER_FLAGS}")
       else()
-	set(CMAKE_EXE_LINKER_FLAGS "-static")
+        set(CMAKE_EXE_LINKER_FLAGS "-static")
       endif()
-      set(SBL_COMMON_LIBS ${SBL_COMMON_LIBS} pthread)
     endif()
   endif()
+endif()
+
+
+if(NOT "${WIN32}" AND NOT "${WIN64}" AND NOT ${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
+  set(SBL_COMMON_LIBS ${SBL_COMMON_LIBS} pthread)
+endif()
+
+if("${CMAKE_BUILD_TYPE}" STREQUAL "Debug")
+#Traits class defines types that are not used locally, so we desactive these warnings
+#In the CGAL mesher, there are unused variables ?
+#add_definitions(-Wall -Wno-unused-local-typedefs -Wno-unused-variable)
+add_definitions(-Wall -Wno-unused-local-typedefs)
 endif()
 
 if(SBL_OPENMP)

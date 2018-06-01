@@ -3,6 +3,7 @@
 
 #include <SBL/CSB/External_distance.hpp>
 #include <CGAL/Cartesian_d.h>
+#include <SBL/Models/Conformation_traits_point_d.hpp>
 
 typedef CGAL::Cartesian_d<double>                           K;
 typedef K::Point_d                                          Conformation;

@@ -1,0 +1,61 @@
+#include <iostream>
+
+#include "Force_field_coarse_Martini.hpp"
+
+
+int main(int argc, char *argv[])
+{
+  if(argc < 4)
+    return -1;
+
+  //First loads the full covalent structure for computing the Martini coarse grain model.
+  Covalent_structure_loader structure_loader_full;
+  structure_loader_full.add_input_file_name(argv[1]);
+  structure_loader_full.set_coarse_level(0);//Full structure
+  structure_loader_full.load(false);
+  Conformation_builder::set_atom_names(structure_loader_full.get_covalent_structure(0));
+
+  //TODO : Le mapping est particulier pour Martini !! A REVOIR
+  
+  //Then loads the covalent structure for Martini model.
+  Covalent_structure_loader structure_loader;
+  structure_loader.set_coarse_level(3);//Martini coarse grain mode
+  structure_loader.load(true, std::cout);
+  Covalent_structure S = structure_loader.get_covalent_structure(0);
+
+  //Loads a conformation file.
+  Conformations_loader conformation_loader;
+  conformation_loader.add_input_pdb_file_name(argv[2]);
+  conformation_loader.set_loaded_hydrogen(true);
+  conformation_loader.load(true, std::cout);
+  
+  //Loads force field parameters.
+  Potential_energy_parameters parameters;
+  parameters.set_file_name(argv[3]);
+  //Usually angles in FF parameters are specified in degree
+  parameters.set_is_degree(true);
+  parameters.set_is_nanometer(false);
+  parameters.set_is_kilojoule(false);
+  parameters.load(true);
+  
+  // Potential_energy_bonded calculator_bonded;
+  Bond_length_contribution blc;
+  Bond_angle_contribution bac;
+  Dihedral_angle_contribution tac;
+  Potential_energy_non_bonded calculator_non_bonded;
+  for(unsigned i = 0; i <  conformation_loader.get_geometric_model_ensemble().size(); i++)
+    {
+      Molar_energy bl = blc(conformation_loader.get_geometric_model_ensemble()[i], S);
+      Molar_energy ba = bac(conformation_loader.get_geometric_model_ensemble()[i], S);
+      Molar_energy ta = tac(conformation_loader.get_geometric_model_ensemble()[i], S);
+      Molar_energy nb = calculator_non_bonded(conformation_loader.get_geometric_model_ensemble()[i], S);
+      std::cout << std::setprecision(20);
+      std::cout << "bonds        : " << bl << std::endl;
+      std::cout << "angles       : " << ba << std::endl;
+      std::cout << "propers      : " << ta << std::endl;
+      std::cout << "non-bonded   : " << nb << std::endl;
+      std::cout << "Total        : " << (bl + ba + ta + nb) << std::endl;
+    }
+
+  return 0;
+}

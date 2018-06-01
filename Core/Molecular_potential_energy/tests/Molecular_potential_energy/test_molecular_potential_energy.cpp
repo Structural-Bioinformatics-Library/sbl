@@ -1,74 +1,73 @@
 #include <iostream>
 
-#include <SBL/CSB/Molecular_potential_energy_linear_structure.hpp>
-#include <SBL/CSB/Molecular_covalent_structure.hpp>
-#include <SBL/Models/Conformation_with_covalent_structure_traits.hpp>
-#include <SBL/Models/Geometric_particle_traits.hpp>
-#include <SBL/Models/Potential_energy_parameters_BLN.hpp>
-
-//Load a PDB file
+#include <SBL/Models/Conformation_traits_vector.hpp>
 #include <SBL/Models/Conformations_file_loader.hpp>
 
-typedef SBL::Models::T_Geometric_particle_traits<> Particle_traits;
-typedef Particle_traits::Geometric_kernel          K;
+#include <SBL/CSB/Particle_info_for_proteins.hpp>
+#include <SBL/CSB/Molecular_covalent_structure.hpp>
+#include <SBL/IO/Molecular_covalent_structure_loader_from_PDB.hpp>
 
-typedef SBL::CSB::T_Molecular_covalent_structure<Particle_traits::Particle_type, K::FT> Covalent_structure;
+#include <SBL/CSB/Molecular_potential_energy.hpp>
+#include <SBL/IO/Potential_energy_parameters.hpp>
 
-class Covalent_structure_builder
-{
-public:
-  template <class ConformationType>
-  inline void operator()(ConformationType& C)
-  {
-    for(unsigned i = 0; i < C.dimension()/3; i++)
-      {
-	Particle_traits::Particle_type p(C[i*3], C[i*3+1], C[i*3+2]);
-	C.get_covalent_structure().add_particle(p);
-	if(i > 0)
-	  C.get_covalent_structure().add_bond(i-1, i);
-      }
-  }
-};
+//Conformation definition
+typedef std::vector<double>                                    Conformation;
+typedef SBL::Models::T_Conformation_traits_vector<Conformation>Conformation_traits;
+typedef SBL::Models::T_Conformations_file_loader<Conformation> Conformations_loader;
 
-typedef SBL::Models::T_Conformation_with_covalent_structure_traits<Covalent_structure, Covalent_structure_builder> Conformation_traits;
-typedef Conformation_traits::Conformation                                          Conformation;
+//Covalent Structure definition
+typedef SBL::CSB::T_Particle_info_for_proteins<>                                                                Particle_info;
+typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info>                                                 Covalent_structure;
+typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<Covalent_structure>                       Covalent_structure_builder;
+typedef SBL::IO::T_Molecular_covalent_structure_loader_from_PDB<Covalent_structure, Covalent_structure_builder> Covalent_structure_loader;
 
-typedef SBL::Models::T_Conformations_file_loader<Conformation>      Molecular_geometry_loader;
+//Potential Energy definition
+typedef SBL::IO::T_Potential_energy_parameters<Covalent_structure>                                     Potential_energy_parameters;
 
-typedef SBL::Models::T_Potential_energy_parameters_BLN<Covalent_structure>  Potential_energy_parameters;
-typedef SBL::CSB::T_Molecular_potential_energy_linear_structure_bonded_contribution
-<Conformation::Covalent_structure, Potential_energy_parameters>                         Potential_energy_bonded;
+typedef SBL::CSB::T_Molecular_potential_energy_bonded_contribution
+<Conformation, Covalent_structure, Potential_energy_parameters>                                        Bonded_contributions;
 
-typedef SBL::CSB::T_Unbounded_particles_visitor<Conformation::Covalent_structure>       Non_bonded_visitor;
+typedef SBL::CSB::T_Unbonded_particles_visitor<Covalent_structure>                                     Non_bonded_visitor;
 typedef SBL::CSB::T_Molecular_potential_energy_Lennard_Jones_term
-<Conformation::Covalent_structure, Potential_energy_parameters>                         Lennard_Jones_term;
+<Conformation, Covalent_structure, Potential_energy_parameters>                                        Lennard_Jones_term;
+typedef SBL::CSB::T_Molecular_potential_energy_electrostatic_term
+<Conformation, Covalent_structure, Potential_energy_parameters>                                        Electrostatic_term;
 
 typedef SBL::CSB::T_Molecular_potential_energy_contribution
-<Non_bonded_visitor, Lennard_Jones_term>                                                Potential_energy_non_bonded;
+<Non_bonded_visitor, Lennard_Jones_term, Electrostatic_term>                                           Non_bonded_contributions;
 
 int main(int argc, char *argv[])
 {
-  if(argc < 3)
+  if(argc < 4)
     return -1;
   
-  //Loads a Conformation ensemble file.
-  Molecular_geometry_loader loader;
-  loader.add_input_points_file_name(argv[1]);
-  loader.load(true, std::cout);
+  //Loads a a conformation file.
+  Conformations_loader conformation_loader;
+  conformation_loader.add_input_pdb_file_name(argv[1]);
+  conformation_loader.load(true, std::cout);
+  
+  //Loads force field parameters.
   Potential_energy_parameters parameters;
   parameters.set_file_name(argv[2]);
-  parameters.load();
+  //Usually PDB are in Angstrom, while force fields are in nanometers
+  parameters.set_metric_scale_factor(0.1);
+  parameters.load(true);
+    
+  //Creates the linear covalent structure from the loaded conformations.
+  Covalent_structure_loader structure_loader;
+  structure_loader.add_input_file_name(argv[3]);
+  structure_loader.set_coarse_level(1);
+  structure_loader.load(true, std::cout);
+  Covalent_structure S = structure_loader.get_covalent_structure(0);
   
-  Potential_energy_bonded calculator_bonded;
-  Potential_energy_non_bonded calculator_non_bonded;
-  for(unsigned i = 0; i < loader.get_geometric_model_ensemble().size(); i++)
+  // Potential_energy_bonded calculator_bonded;
+  Bonded_contributions bc_funct;
+  Non_bonded_contributions nbc_funct;
+  for(unsigned i = 0; i <  conformation_loader.get_geometric_model_ensemble().size(); i++)
     {
-      double b = calculator_bonded(loader.get_geometric_model_ensemble()[i].get_covalent_structure());
-      double nb = calculator_non_bonded(loader.get_geometric_model_ensemble()[i].get_covalent_structure());
-      std::cout << b;
-      std::cout << " " << nb << " ";
-      std::cout << (b + nb);
-      std::cout << std::endl;
+      double bc = bc_funct(conformation_loader.get_geometric_model_ensemble()[i], S);
+      double nbc = nbc_funct(conformation_loader.get_geometric_model_ensemble()[i], S);
+      std::cout << bc << " + " << nbc << " = " << (bc + nbc) << std::endl;
     }
 
   return 0;

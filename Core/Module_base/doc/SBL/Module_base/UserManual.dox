@@ -162,6 +162,9 @@ micro-second time scale.</li>
 <li> <em>--report-at-end</em> : reports all the output files after the
 execution of all modules in the workflow, rather than after each
 module execution.</li>
+
+<li> <em>--report-options</em> : reports a XML archive listing all the
+options used for the current calculation.</li>
 </ul>
 
 

@@ -122,6 +122,8 @@ namespace SBL
 
       class Get_arc_cosinus;
 
+      class Get_cosine;
+
       class Get_sinus;
 
     };//end class Trigonometric_interval_kernel;
@@ -188,7 +190,12 @@ namespace SBL
     public:
 
       inline double operator()(double angle)const
-      {     
+      {
+	//Possible imprecision, we set it.
+	if(angle < -1)
+	  angle = -1;
+	if(angle > 1)
+	  angle = 1;
 	assert(angle >= -1 && angle <= 1);
       
 	return std::acos(angle);
@@ -198,16 +205,45 @@ namespace SBL
       inline CGAL::Interval_nt<PROTECTED> operator()(const CGAL::Interval_nt<PROTECTED>& value)const
       {     
 	assert(value.sup() >= -1 && value.inf() <= 1);
-      
+
 	CGAL::Protect_FPU_rounding<true> protector(CGAL_FE_TONEAREST);
 	boost::numeric::interval<double, boost::numeric::interval_lib::policies<boost::numeric::interval_lib::save_state<full_rounding>,
 										boost::numeric::interval_lib::checking_strict<double> > >
 	  v(value.inf(), value.sup());
+	if(value.inf() >= 1)
+	  return CGAL::Interval_nt<PROTECTED>(std::acos(1), std::acos(1));
+	if(value.sup() <= -1)
+	  return CGAL::Interval_nt<PROTECTED>(std::acos(-1), std::acos(-1));
 	v = boost::numeric::acos(v);
 	return CGAL::Interval_nt<PROTECTED>(boost::numeric::lower(v), boost::numeric::upper(v));
       }
 
     };//end class Get_arc_cosinus
+
+    class Trigonometric_interval_kernel::Get_cosine
+    {
+
+      //Functors
+    
+    public:
+
+      inline double operator()(double angle)const
+      {           
+	return std::cos(angle);
+      }
+
+      template <bool PROTECTED>
+      inline CGAL::Interval_nt<PROTECTED> operator()(const CGAL::Interval_nt<PROTECTED>& angle)const
+      {           
+	CGAL::Protect_FPU_rounding<true> protector(CGAL_FE_TONEAREST);
+	boost::numeric::interval<double, boost::numeric::interval_lib::policies<boost::numeric::interval_lib::save_state<full_rounding>,
+										boost::numeric::interval_lib::checking_strict<double> > >
+	  v(angle.inf(), angle.sup());
+	v = boost::numeric::cos(v);
+	return CGAL::Interval_nt<PROTECTED>(boost::numeric::lower(v), boost::numeric::upper(v));
+      }
+
+    };//end class Get_cosine
 
     class Trigonometric_interval_kernel::Get_sinus
     {

@@ -240,6 +240,8 @@ namespace SBL
 	*this->m_out << "%%Pages: 1" << std::endl;
 	*this->m_out << "%%DocumentData: Clean7Bit" << std::endl;
 
+	if(begin == end)
+	  return;
 	this->get_bounding_box(begin, end, this->m_x_min, this->m_x_max, this->m_y_min, this->m_y_max);
 
 	if(this->m_x_max == this->m_x_min)

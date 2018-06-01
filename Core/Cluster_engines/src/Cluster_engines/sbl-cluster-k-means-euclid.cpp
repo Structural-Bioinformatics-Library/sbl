@@ -3,6 +3,7 @@
 #include "Cluster_engine_workflow.hpp"
 #include <CGAL/Cartesian_d.h>
 #include <SBL/GT/Cluster_engine_k_means.hpp>
+#include <SBL/Models/Conformation_traits_point_d.hpp>
 
 struct Traits
 {  

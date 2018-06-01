@@ -4,6 +4,7 @@
 #include <SBL/CSB/Squared_angular_internal_distance.hpp>
 #include <CGAL/Cartesian_d.h>
 #include <CGAL/Cartesian.h>
+#include <SBL/Models/Conformation_traits_point_d.hpp>
 //Works with primitive types
 
 typedef CGAL::Cartesian_d<double>                      K;

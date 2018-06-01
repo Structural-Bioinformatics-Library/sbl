@@ -46,6 +46,58 @@
 #include <SBL/IO/Point_3_serialize.hpp>
 #endif
 
+#ifdef CGAL_VERSION_GEQ_4_10
+
+#ifndef _CGAL_WEIGHTED_POINT_3_H_
+#define _CGAL_WEIGHTED_POINT_3_H_
+#include <CGAL/Weighted_point_3.h>
+#endif
+
+namespace boost
+{
+  namespace serialization
+  {
+    //! Saves the coordinates and the weight of a 3D weighted point in an archive.
+    template <class Archive, class Kernel>
+    void save(Archive& ar, const CGAL::Weighted_point_3<Kernel>& wp, const unsigned BOOST_PFTO int version)
+    {
+      boost::serialization::save(ar, wp.point(), version);
+      double w = CGAL::to_double(wp.weight());
+      ar & boost::serialization::make_nvp("weight", w);
+    }
+
+    //! Loads the coordinates and the weight of a 3D weighted point from an archive.
+    template <class Archive, class Kernel>
+    void load(Archive& ar, CGAL::Weighted_point_3<Kernel>& wp, const unsigned BOOST_PFTO int version)
+    {
+      typename Kernel::Point_3 p;
+      double w;
+      boost::serialization::load(ar, p, version);
+      ar & boost::serialization::make_nvp("weight", w);
+      wp = CGAL::Weighted_point_3<Kernel>(p, w);
+    }
+
+    //! Serializes the coordinates and the weight of a 3D weighted point w.r.t an archive (const).
+    template <class Archive, class Kernel>
+    void serialize(Archive& ar, const CGAL::Weighted_point_3<Kernel>& wp, const unsigned BOOST_PFTO int version)
+    {
+      split_free(ar, const_cast<CGAL::Weighted_point_3<Kernel>&>(wp), version);
+    }
+
+    //! Serializes the coordinates and the weight of a 3D weighted point w.r.t an archive.
+    template <class Archive, class Kernel>
+    void serialize(Archive& ar, CGAL::Weighted_point_3<Kernel>& wp, const unsigned BOOST_PFTO int version)
+    {
+      split_free(ar, wp, version);
+    }
+
+  }//end namespace serialization
+
+}//end namespace boost
+
+
+#else
+
 #ifndef _CGAL_WEIGHTED_POINT_H_
 #define _CGAL_WEIGHTED_POINT_H_
 #include <CGAL/Weighted_point.h>
@@ -92,6 +144,8 @@ namespace boost
   }//end namespace serialization
 
 }//end namespace boost
+
+#endif
 
 
 #endif

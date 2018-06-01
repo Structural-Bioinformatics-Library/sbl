@@ -49,6 +49,10 @@
 #include <boost/math/constants/constants.hpp>
 #endif
 
+#ifndef _SBL_MODELS_CONFORMATION_TRAITS_HPP_
+#include <SBL/Models/Conformation_traits.hpp>
+#endif
+
 namespace SBL
 {
 
@@ -86,6 +90,8 @@ namespace SBL
 
       typedef PointType                                                                      Point;
 
+      typedef SBL::Models::T_Conformation_traits<Point>                                      Conformation_traits;
+
     private:
 
       const Point*    m_point;
@@ -99,6 +105,7 @@ namespace SBL
     public:
 
       /** constructor initializing the init point */
+      
       inline T_Minimizer_parameters_without_constraint(const Point* point);
 
       inline Point* get_minimum(void);
@@ -275,7 +282,7 @@ namespace SBL
 		 Ipopt::Index& nnz_h_lag, IndexStyleEnum& index_style)
     {
       // The problem described in Real_value_function_minimizer.hpp has 3*m variables corresponding to the internal coordinates of a Polynomials protein model
-      n = this->m_point->dimension();
+      n = Conformation_traits::dimension(*this->m_point);
 
       // m equality constraint,
       m = 0;
@@ -299,7 +306,7 @@ namespace SBL
 		    Ipopt::Index m, Ipopt::Number* g_l, Ipopt::Number* g_u)
     {
       
-      for (Ipopt::Index i = 0; i < this->m_point->dimension(); i++)
+      for (Ipopt::Index i = 0; i < Conformation_traits::dimension(*this->m_point); i++)
 	{
 	  x_l[i] = -2e19;      
 	  x_u[i] = 2e19;
@@ -323,9 +330,9 @@ namespace SBL
       assert(init_lambda == false);
 
       //initialize with center of the sphere
-      for (Ipopt::Index i = 0; i < this->m_point->dimension(); i++ )
+      for (Ipopt::Index i = 0; i < Conformation_traits::dimension(*this->m_point); i++ )
 	{
-	  x[i] = (*this->m_point)[i];
+	  x[i] = Conformation_traits::at(*this->m_point,i);
 	}
 
       return true;
@@ -381,9 +388,10 @@ namespace SBL
       if (x != NULL) 
 	{
 	  std::vector<Ipopt::Number> coords;
-	  for (int i =0 ; i < this->m_point->dimension(); i++)
+	  for (std::size_t i =0 ; i < Conformation_traits::dimension(*this->m_point); i++)
 	    coords.push_back(x[i]);
-	  this->m_minimum = new Point(coords.size(), coords.begin(), coords.end());
+	  this->m_minimum = new PointType();
+	  Conformation_traits::build(*this->m_point, *this->m_minimum);
 	}
       // here is where we would store the solution to variables, or write to a file, etc
       // so we could use the solution. 

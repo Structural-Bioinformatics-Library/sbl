@@ -23,11 +23,11 @@ def run(app):
 
    hetatoms_1 = tkSimpleDialog.askstring('hetatoms_1', 'Load hetero-atoms:', parent=app.root)
    no_water_1 = tkSimpleDialog.askstring('no-water_1', 'Do not load water molecules:', parent=app.root)
-   sampler_1 = tkSimpleDialog.askstring('sampler_1', 'Do the sampling:', parent=app.root)
-   sampling_epsilon_1 = tkSimpleDialog.askstring('sampling-epsilon_1', 'Epsilon value of the sampling:', parent=app.root)
+   sampler_1 = tkSimpleDialog.askstring('sampler_1', 'Mesh the boundary--points only are displayed:', parent=app.root)
+   sampling_epsilon_1 = tkSimpleDialog.askstring('sampling-epsilon_1', 'Distance upper bound for meshing:', parent=app.root)
    filename_1 = tkFileDialog.askopenfilename()
    otheroptions = tkSimpleDialog.askstring('Other Options', 'Other command-line options:', parent=app.root)
-   cmd = "sbl-vorlume-pdb.exe -v -d . %s" % otheroptions
+   cmd = "sbl-vorlume-pdb.exe -v 3 -d . %s" % otheroptions
    if hetatoms_1 not in "":
       cmd += " --hetatoms %s" % hetatoms_1
    if no_water_1 not in "":

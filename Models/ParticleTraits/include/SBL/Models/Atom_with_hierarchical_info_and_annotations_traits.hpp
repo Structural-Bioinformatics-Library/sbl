@@ -70,9 +70,20 @@
 #include <SBL/Models/Name_annotator_for_atoms.hpp>
 #endif
 
+#ifdef CGAL_VERSION_GEQ_4_10
+
+#ifndef _CGAL_WEIGHTED_POINT_3_H_
+#define _CGAL_WEIGHTED_POINT_3_H_
+#include <CGAL/Weighted_point_3.h>
+#endif
+
+#else
+
 #ifndef _CGAL_WEIGHTED_POINT_H_
 #define _CGAL_WEIGHTED_POINT_H_
 #include <CGAL/Weighted_point.h>
+#endif
+
 #endif
 
 #ifndef _SBL_MODELS_DYNAMIC_ANNOTATOR_FOR_ATOMS_HPP_
@@ -194,8 +205,8 @@ namespace SBL
        }
     */
     template <class Annotations = void,
-	      class GeometricKernel = CGAL::Epick, 
-	      class SystemItems = ESBTL::Default_system_items>
+              class GeometricKernel = CGAL::Epick, 
+              class SystemItems = ESBTL::Default_system_items>
     class T_Atom_with_hierarchical_info_and_annotations_traits : 
       public T_Atom_with_hierarchical_info_traits<GeometricKernel, 
 				 T_System_items_with_annotations<T_Name_and_radius_annotations<typename GeometricKernel::FT, 
@@ -207,8 +218,8 @@ namespace SBL
       typedef T_Atom_with_hierarchical_info_and_annotations_traits<Annotations, GeometricKernel, SystemItems>               Self;
 
       typedef T_Atom_with_hierarchical_info_traits<GeometricKernel, 
-						   T_System_items_with_annotations
-						   <T_Name_and_radius_annotations<typename GeometricKernel::FT, Annotations>, SystemItems> > Base;
+                                                   T_System_items_with_annotations
+                                                   <T_Name_and_radius_annotations<typename GeometricKernel::FT, Annotations>, SystemItems> > Base;
 
       typedef SBL::Models::T_Name_annotator_for_atoms<>                                                            Name_annotator;
 
@@ -233,7 +244,11 @@ namespace SBL
 
 	typedef typename GeometricKernel::FT               FT;
 
+#ifdef CGAL_VERSION_GEQ_4_10
+	typedef typename GeometricKernel::Weighted_point_3          Weighted_point;
+#else
 	typedef CGAL::Weighted_point<Point_3, FT>          Weighted_point;
+#endif
 
       public:
 

@@ -43,19 +43,27 @@ along the way information on cavities of the model.
 
 To recap, the main features of \vorlumepack are as follows:
 
-\li calculation of surface areas and volumes for a whole molecular model,
+<ul>
+<li> Calculation of surface areas and volumes for a whole molecular model,
 or on a per ball basis -- see package \sbl_ref_package{Union_of_balls_surface_volume_3}.
+For the particular case of an atomic model of a protein, surface areas
+and volumes are also reported on a per residue level.
 
-\li calculation of the Betti numbers \sbl_eql{\beta_0, \beta_1, \beta_2}
+<li> Calculation of the Betti numbers \sbl_eql{\beta_0, \beta_1, \beta_2}
 of the union of balls, which respectively characterize the number of
 connected components, the number of tunnels, and the number of
 cavities (i.e. pockets inside the molecule) -- see package \sbl_ref_package{Betti_numbers}.
+</li>
 
-\li dissection of the surface area into its connected components. In
+<li> Dissection of the surface area into its connected components. In
 particular, for a connected molecule, the surface areas of the
 cavities are returned -- see package \sbl_ref_package{Union_of_balls_surface_volume_3}.
+</li>
 
-\li Computation of the volume of the cavities, if any -- see package \sbl_ref_package{Union_of_balls_surface_volume_3}.
+<li>
+Computation of the volume of the cavities, if any -- see package \sbl_ref_package{Union_of_balls_surface_volume_3}.
+</li>
+
 
 \sbl_begin_fig{vorlume-restrictions.jpg, A union of five balls in 3D., fig-vorlume-restrictions}
 
@@ -65,6 +73,12 @@ are represented by green curves.
 
 \sbl_end_fig
 
+\sbl_begin{remark}
+The software Vorlume used to be distributed as a
+stand-alone program.  It now embedded in the
+\sbl_ref_package{Space_filling_model_surface_volume} application of
+the \SBL .
+\sbl_end{remark}
 
 \section sec-using-vorlume Using Vorlume: Computing Surface Area and Volume of a Family of 3D Balls
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -225,8 +239,15 @@ delivered with the library (in the scripts/vmd directory).
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 This section presents the program \latex{\vorlumeEP} . The
-pre-requisites being identical to those of \latex{\vorlumeET}\, the reader
+pre-requisites being identical to those of \latex{\vorlumeET}, the reader
 is referred to section \ref sec-vorlume-using-prereq.
+
+
+We just note that for the particular case of an atomic model of a
+protein or protein complex, surface areas and volumes are reported on
+a per atom basis, but also for individual residues--in two different
+files.
+
 
 \subsection sec-vorlume-using-pdb-input Input : Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -285,6 +306,8 @@ classified by particle.
 <tr><td align="left" colspan="3"><b>Module surface / volume</b></td></tr>
 
 <tr><td>\sbl_embedded_xml{../demos/results/sbl-vorlume-pdb__annotated_names___atomic_group_radii___f_1vfb__alpha_0__surface_volumes.xml, 150}</td> <td> <a HREF="../demos/results/sbl-vorlume-pdb__annotated_names___atomic_group_radii___f_1vfb__alpha_0__surface_volumes.xml"> Surface-Volumes XML file </a></td> <td> Description of volumes and surface areas of the input PDB file </td></tr>
+
+<tr><td>\sbl_embedded_xml{../demos/results/sbl-vorlume-pdb__annotated_names___atomic_group_radii___f_1vfb__alpha_0__residues_volume.xml, 150}</td> <td> <a HREF="../demos/results/sbl-vorlume-pdb__annotated_names___atomic_group_radii___f_1vfb__alpha_0__residues_volume.xml"> Surface-Volumes per Residue XML file </a></td> <td> Description of volumes and surface areas per residue in the input PDB file </td></tr>
 
 </table>
 <b> Output files for the runs described in section \ref sec-vorlume-using-pdb-input .</b>

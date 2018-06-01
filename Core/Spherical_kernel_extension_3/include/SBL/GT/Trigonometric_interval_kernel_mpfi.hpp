@@ -82,6 +82,8 @@ namespace SBL
 
       class Get_arc_cosinus;
 
+      class Get_cosine;
+
       class Get_sinus;
 
     };//end class Trigonometric_interval_kernel;
@@ -225,6 +227,53 @@ namespace SBL
 
     };//end class Get_arc_cosinus
 
+    class Trigonometric_interval_kernel::Get_cosine
+    {
+
+      //Functors
+    
+    public:
+
+      inline double operator()(double angle)const
+      {     
+	return std::cos(angle);
+      }
+
+      template <bool PROTECTED>
+      inline CGAL::Interval_nt<PROTECTED> operator()(const CGAL::Interval_nt<PROTECTED>& angle)const
+      {           
+	CGAL::Protect_FPU_rounding<true> protector(CGAL_FE_TONEAREST);
+
+	mpfi_t l, u;
+	mpfi_init_set_d(l, angle.inf());
+	mpfi_init_set_d(u, angle.sup());
+
+	mpfi_cos(l, l);
+	
+	mpfi_cos(u, u);
+
+	int cmp = mpfi_cmp(l, u);
+	if(cmp == 0)
+	  {
+	    CGAL::Interval_nt<PROTECTED> output(mpfi_get_d(l));
+	    mpfi_clear(l);
+	    mpfi_clear(u);
+	    return output;
+	  }
+	else
+	  {
+	    CGAL::Interval_nt<PROTECTED> output
+	      (cmp < 0 ? mpfi_get_d(l) : mpfi_get_d(u),
+	       cmp < 0 ? mpfi_get_d(u) : mpfi_get_d(l));
+	    mpfi_clear(l);
+	    mpfi_clear(u);
+	    return output;
+	  }
+
+      }
+
+    };//end class Get_cosine
+
     class Trigonometric_interval_kernel::Get_sinus
     {
 
@@ -270,7 +319,7 @@ namespace SBL
 
       }
 
-    };//end class Get_sinuns
+    };//end class Get_sinus
 
   }//end namespace GT
 

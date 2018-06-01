@@ -29,7 +29,7 @@ else()
                HINTS ENV IPOPT_LIB_DIR
                      ENV IPOPT_DIR
                      ENV IPOPT_ROOT
-	       PATH_SUFFIXES lib
+	       PATH_SUFFIXES lib lib64
 	       DOC "Path to the Ipopt library"
 	      )
 

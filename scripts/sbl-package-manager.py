@@ -440,13 +440,13 @@ class SBL_package_creator:
         f.write("\\section sec-%s-introduction  Introduction: bla bla\n" % self.package_name)
         f.write("\\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}\n\n")
 
-        f.write("\\section sec-%s-user Using existing SBL models in existing Applications\n" % (self.package_name))
+        f.write("\\section sec-%s-user Using existing models in existing Applications : I/O\n" % (self.package_name))
         f.write("\\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}\n\n")
 
-        f.write("\\section sec-%s-developer Using existing SBL models for new Applications\n" % self.package_name)
+        f.write("\\section sec-%s-developer Using existing models to develop novel applications\n" % self.package_name)
         f.write("\\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}\n\n")
 
-        f.write("\\section sec-%s-contributor Developing new SBL models\n" % self.package_name)
+        f.write("\\section sec-%s-contributor Developing new models of %s concept\n" % (self.package_name, self.package_name))
         f.write("\\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}\n\n")
 
         f.write("\\section sec-%s-examples Examples\n" % self.package_name)
@@ -492,10 +492,10 @@ class SBL_package_creator:
             elif self.application_group in "Integrated Analysis":
                 f.write("\\sbl_new_Integrated_package{%s, %s, Here you should put an abstract of your package}\n" % (self.package_name, self.authors))
             else:
-                print "Not an existing group !"
+                print "Not an existing group ! Possible groups are \"Data Management\" \"Data Analysis\" \"Space Filling Model\" \"Conformational Analysis\" \"Assemblies\" \"Integrated Analysis\""
                 exit(1)
         else:
-            f.write("\\sbl_new_%s_package{%s, %s, Here you should put an abstract of your package}\n" % (typeP, self.authors, self.package_name))
+            f.write("\\sbl_new_%s_package{%s, %s, Here you should put an abstract of your package}\n" % (typeP, self.package_name, self.authors))
             
         f.write("*/\n\n")
 
