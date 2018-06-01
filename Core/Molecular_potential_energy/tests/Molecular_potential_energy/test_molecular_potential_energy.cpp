@@ -3,7 +3,7 @@
 #include <SBL/Models/Conformation_traits_vector.hpp>
 #include <SBL/Models/Conformations_file_loader.hpp>
 
-#include <SBL/CSB/Particle_info_for_force_field.hpp>
+#include <SBL/CSB/Particle_info_for_proteins.hpp>
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
 #include <SBL/IO/Molecular_covalent_structure_loader_from_PDB.hpp>
 
@@ -16,7 +16,7 @@ typedef SBL::Models::T_Conformation_traits_vector<Conformation>Conformation_trai
 typedef SBL::Models::T_Conformations_file_loader<Conformation> Conformations_loader;
 
 //Covalent Structure definition
-typedef SBL::CSB::Particle_info_for_force_field                                                                 Particle_info;
+typedef SBL::CSB::T_Particle_info_for_proteins<>                                                                Particle_info;
 typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info>                                                 Covalent_structure;
 typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<Covalent_structure>                       Covalent_structure_builder;
 typedef SBL::IO::T_Molecular_covalent_structure_loader_from_PDB<Covalent_structure, Covalent_structure_builder> Covalent_structure_loader;

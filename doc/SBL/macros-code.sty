@@ -38,6 +38,8 @@
 
 
 
+
+
 \newcommand{\gmin}{\codecx{gmin}}
 \newcommand{\gminweb}{\codecx{http://www-wales.ch.cam.ac.uk/GMIN/}}
 
@@ -68,6 +70,7 @@
 \newcommand{\phoebius}{\codecx{Phoebius}}
 
 \newcommand{\crubbar}{\codecx{CRUBBAR}}
+
 
 
 
@@ -202,15 +205,12 @@
 %% Themes and PhD topics
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-%% prevision
-%% Denys Bulavka
-\newcommand{\dbThesis}{Combining dimensionality reduction and feature detection, with applications to molecular data analysis\xspace}
-
-%% xx??
-\newcommand{\ucaThesis}{Structural modeling of multidrug resistance transporters in cancer\xspace}
-
 
 %% ongoing
+\newcommand{\msThesis}{Structural modeling of multidrug resistance transporters in cancer\xspace}
+\newcommand{\dbThesis}{Modeling macro-molecular motions\xspace}
+%%\newcommand{\dbThesis}{Combining dimensionality reduction and feature detection, with applications to molecular data analysis\xspace}
+
 \newcommand{\acThesis}{Sampling energy landscapes\xspace}
 \newcommand{\rtThesis}{Functional annotations of proteins based on mixed sequence-structure analysis\xspace}
 
@@ -294,14 +294,16 @@
 \newcommand{\frederict}{Fr\a'ed\a'eric\xspace}
 \newcommand{\remi}{R\'emi\xspace}
 
+
 \newcommand{\joel}{Jo\"el\xspace}
 \newcommand{\noel}{No\"el\xspace}
 \newcommand{\seb}{S\'ebastien\xspace}
 \newcommand{\cortes}{Cort\'es\xspace}
 \newcommand{\bocker}{B\"ocker\xspace}
 \newcommand{\lheritier}{Lh\'eritier\xspace}
+\newcommand{\meline}{M\'elin\'e\xspace}
+
 \newcommand{\grunwald}{Gr\"unwald\xspace}
-\newcommand{\boltz}{Boltzmann\xspace}
 \newcommand{\boruvka}{Bor\r{u}vka\xspace}
 
 \newcommand{\crisam}{Inria Sophia-Antipolis - M\'editerran\'ee\xspace}
@@ -328,3 +330,43 @@
 \newcommand{\swissprot}{Swiss-Prot}
 
 \newcommand{\eurox}{\euro\xspace}
+
+
+%% Biology - medicine: systems
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand{\patched}{Patched\xspace}
+\newcommand{\acra}{AcrA\xspace}
+\newcommand{\acrb}{AcrB\xspace}
+\newcommand{\tolc}{TolC\xspace}
+
+\newcommand{\npco}{NPC1\xspace}
+
+\newcommand{\Hemog}{Hemoglobin\xspace}
+\newcommand{\hemog}{hemoglobin\xspace}
+\newcommand{\hemogchains}[2]{\alpha_{#1}\beta_{#2}}
+\newcommand{\hemogonetwo}{\ensuremath{\hemogchains{1}{2}}}
+
+% new states for hemoglobin; arg is the state of the tetramer
+% \newcommand{\hemogflp}{FL+}
+% \newcommand{\hemoghlm}{HL-}
+% \newcommand{\hemoghlp}{HL+}
+\NewDocumentCommand\hemogflp{g}{%
+\IfNoValueTF{#1}
+{FL+}{FL+[#1]}
+}
+\NewDocumentCommand\hemoghlm{g}{%
+\IfNoValueTF{#1}
+{HL-}{HL-[#1]}
+}
+\NewDocumentCommand\hemoghlp{g}{%
+\IfNoValueTF{#1}
+{HL+}{HL+[#1]}
+}
+
+
+
+
+\newcommand{\doxo}{Doxorubicin\xspace}
+
+%\newcommand{\trembl}{TrEMBL\xspace}
+%\newcommand{\ncbitaxo}{NCBI-Taxonomy\xspace}

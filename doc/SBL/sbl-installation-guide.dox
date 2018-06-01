@@ -157,13 +157,13 @@ library :
 \li \FLANN : used in \sbl_ref_package{Spatial_search},
 from the class SBL::GT::T_ANN_FLANN_wrapper
 
-\li \Ipopt : used in \sbl_ref_package{Real_value_function_minimizer},
+\li \Ipopt (a.k.a. coin-or-Ipopt): used in \sbl_ref_package{Real_value_function_minimizer},
 from the class SBL::CSB::T_Real_value_function_minimizer_Ipopt
 
 \li \LBFGSpp : used in \sbl_ref_package{Real_value_function_minimizer},
 from the class SBL::CSB::T_Real_value_function_minimizer_LBFGS
 
-\li \libxml2 : used in \sbl_ref_package{Molecular_potential_energy},
+\li \rapidxml : used in \sbl_ref_package{Molecular_potential_energy},
 from the class SBL::CSB::T_Potential_energy_parameters
 
 \li \seqan : used in \sbl_ref_package{Alignment_engines},
@@ -177,11 +177,11 @@ since the specific dependency is restrained to a file. For instance,
 \sbl_ref_package{Spatial_search} and
 \sbl_ref_package{MolecularGeometryLoader} can be used without
 the dependencies. The package \sbl_ref_package{Alignment_engines} will
-rely on \seqan only if using sequence aglinments. The package
+rely on \seqan only if using sequence alignments. The package
 \sbl_ref_package{Real_value_function_minimizer} requires at least one
 of the two libraries \Ipopt or \LBFGSpp . The package
 \sbl_ref_package{Molecular_potential_energy} relies heavily on
-\libxml2 and cannot be used without it.
+\rapidxml and cannot be used without it.
 
 \subsubsection install-dependencies-prerequisites-specific-flann FLANN
 
@@ -196,7 +196,7 @@ variable needs to point to the root directory of the library.
 
 \subsubsection install-dependencies-prerequisites-specific-ipopt Ipopt
 
-\Ipopt (Interior Point OPTimizer) is a library for non-linear
+\Ipopt (Interior Point OPTimizer; a.k.a. coin-or-Ipopt) is a library for non-linear
 optimization. It is used in the package
 \sbl_ref_package{Real_value_function_minimizer} for finding local
 minima of real value functions. If the library is installed in a
@@ -205,8 +205,12 @@ point to the root directory of the library.
 
 \subsubsection install-dependencies-prerequisites-specific-lbfgs LBFGS++
 
+
+
+
 \LBFGSpp (Limited-memory BFGS) is a header-only C++ library that
-implements the eponym algorithm. t is used in the package
+implements the eponym algorithm--see the <a HREF="https://github.com/yixuan/LBFGSpp/"> Download or clone</a>  page.
+It is used in the package
 \sbl_ref_package{Real_value_function_minimizer} for finding local
 minima of real value functions. Since it is header-only, it is easy to
 install and to use, making an easy alternative to the \Ipopt
@@ -214,12 +218,12 @@ library. If the library is installed in a non-standard location, the
 LBFGSPP_DIR environment variable needs to point to the include
 directory of the library.
 
-\subsubsection install-dependencies-prerequisites-specific-libxml2 LibXml2
+\subsubsection install-dependencies-prerequisites-specific-rapidxml rapidxml
 
-\libxml2 is a XML C parser used in the \SBL for loading force field
+\rapidxml is a header only C++ XML parser used in the \SBL for loading force field
 parameters from XML files in the package
 \sbl_ref_package{Molecular_potential_energy} . If the library is
-installed in a non-standard location, the LIBXML2_DIR environment
+installed in a non-standard location, the RAPIDXML_DIR environment
 variable needs to point to the root directory of the library.
 
 \subsubsection install-dependencies-prerequisites-specific-seqan Seqan
@@ -537,8 +541,8 @@ be available in static mode :
 </li>
 <li><b>specific dependencies</b> :
 <ul>
-<li>\seqan and \LBFGSpp are header-only libraries. </li>
-<li> \FLANN and \libxml2 are generally provided by Unix systems with a static version. </li>
+<li>\seqan, \LBFGSpp and \rapidxml are header-only libraries. </li>
+<li> \FLANN is generally provided by Unix systems with a static version. </li>
 <li> \Ipopt and \Gromacs require a local static compilation if not provided by the OS.</li>
 </ul>
 </li>
@@ -552,10 +556,27 @@ examples or static tests, such compilations should be done locally.
 
 \subsection install-advanced-vmd Installing VMD plugins
 
-The \SBL library provides \VMD plugins for visualizing the output of
+<p> The \SBL library provides \VMD plugins for visualizing the output of
 the programs (details in section \ref end-user-tuto-applis-post-VMD).
-It is possible to automatically install the \VMD plugins by using
-cmake variable SBL_VMD_PLUGINS :
+
+
+<p> It should be recalled that VMD plugins involve three ingredients:
+
+\li The executables from the SBL, which are called by the plugins.
+In the sequel, we assume that these have been installed in a directory
+referenced in one's PATH, as explained above.
+
+\li A folder containing the tcl code for the plugins. For the \SBL,
+this folder is called sblvmdplugins, and we create/update it in 
+one's home directory.
+
+\li The so-called .vmdrc file, located in one's home directory, which
+ parameterizes one's VMD.  For \SBL plugins, it indicates where the
+ plugins are installed.
+
+<p> To automatically install the \VMD plugins, i.e.  create or update the
+ sblvmdplugins directory and create or update the .vmdrc file, proceed
+ as follows with cmake:
 
 \verbatim
 > cmake \</path/to/sbl/directory\> -DSBL_VMD_PLUGINS=ON
@@ -563,11 +584,6 @@ cmake variable SBL_VMD_PLUGINS :
 \endverbatim
 
 
-The previous command looks for a folder sblvmdplugins one's home
-directory, creates it if necessary, and installs the plugins. In
-addition, it manages an initialization file for \VMD called ".vmdrc"
-indicating where the plugins are installed. This .vmdrc file is located
-in one's home directory, and created if necessary.
 
 \sbl_begin{remark}
 Note that the \VMD plugins do not require any compilation. That is,

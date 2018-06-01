@@ -289,7 +289,8 @@ namespace SBL
     T_Sample_selector_module<ModuleTraits>::
     check_options(std::string& message)const
     {
-      return this->m_sample_selector->check_options(message);
+      bool b = this->m_sample_selector->check_options(message);
+      return b;
     }
 
     template <class ModuleTraits>

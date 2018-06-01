@@ -8,9 +8,10 @@ CDR1      27-38
 CDR2      56-65
 CDR3      105-117
 
-#the star denotes the complementary, i.e all residues not
-#mentionned before in the template
-COIL    *
+#the star denotes the complementary, i.e all residues not mentionned
+#before in the template, the second star indicates that each connected
+#component of the complementary will be attributed a different label
+COIL **
 
 #terminates the template
 end

@@ -189,10 +189,10 @@ namespace SBL {
     typename T_Unit_system_traits_none_AKMA<FT>::Angle_unit T_Unit_system_traits_none_AKMA<FT>::radians = 1;
       
     template <class FT>
-    typename T_Unit_system_traits_none_AKMA<FT>::Angle_quantity T_Unit_system_traits_none_AKMA<FT>::degree = 180./3.141592653589793*T_Unit_system_traits_none_AKMA<FT>::radians;
+    typename T_Unit_system_traits_none_AKMA<FT>::Angle_quantity T_Unit_system_traits_none_AKMA<FT>::degree = 3.141592653589793/180.*T_Unit_system_traits_none_AKMA<FT>::radians;
       
     template <class FT>
-    typename T_Unit_system_traits_none_AKMA<FT>::Angle_quantity T_Unit_system_traits_none_AKMA<FT>::degrees = 180./3.141592653589793*T_Unit_system_traits_none_AKMA<FT>::radians;
+    typename T_Unit_system_traits_none_AKMA<FT>::Angle_quantity T_Unit_system_traits_none_AKMA<FT>::degrees = 3.141592653589793/180.*T_Unit_system_traits_none_AKMA<FT>::radians;
       
     template <class FT>
     typename T_Unit_system_traits_none_AKMA<FT>::Amount_unit T_Unit_system_traits_none_AKMA<FT>::mole = 1;

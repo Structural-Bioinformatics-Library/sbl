@@ -112,7 +112,7 @@ private:
   //! \copydoc SBL::Modules::Module_based_workflow::Vertex
   typedef typename SBL::Modules::Module_based_workflow::Vertex                  Workflow_vertex;
 
-  typedef typename Traits::Graph                                                Graph;
+  typedef typename Traits::Intersection_graph                                   Intersection_graph;
 
   // typedef T_MST_Solution_computer<typename Traits::Graph>                       MST_Solution_computer;
 
@@ -120,7 +120,7 @@ private:
 
   // typedef SBL::Modules::T_D_Family_matching_module<Traits, SBL::CADS::T_RST_solution_computer>   D_Family_matching_module;
 
-  typedef SBL::Modules::T_RST_MST_D_Family_matching_module<Traits>   D_Family_matching_module;
+  typedef SBL::Modules::T_RST_MST_D_Family_matching_module<Traits>              D_Family_matching_module;
 
   //! \name Attributes
   //! @{
@@ -231,7 +231,7 @@ T_D_Family_matching_problem_workflow<Traits>::
 build(void)
 {
   this->m_kd_matching = this->m_workflow.template register_module<D_Family_matching_module>("KD Family matching");
-  this->s_file_loader = this->m_workflow.template add_loader<File_loader>("Graph File Loader");
+  this->s_file_loader = this->m_workflow.template add_loader<File_loader>("Clustering File Loader");
 
   this->m_workflow.set_end_module(m_kd_matching);
   this->m_workflow.set_start_module(m_kd_matching);

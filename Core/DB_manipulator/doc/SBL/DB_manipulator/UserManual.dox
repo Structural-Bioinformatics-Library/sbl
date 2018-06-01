@@ -1,0 +1,200 @@
+/**
+\sbl_new_CSB_package{DB_manipulator,  R. Tetley and F. Cazals,  A package providing methods to ease the access to various protein related databases}
+*/
+
+/**
+
+\sbl_start_package_user_manual{DB_manipulator}
+
+\sbl_add_logo_legend{DB_manipulator}
+
+\sbl_add_authors{R. Tetley and F. Cazals}
+
+\tableofcontents
+
+
+\section sec-DB_manipulator-intro Introduction
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+When working with protein databases such as \latex{\uniprot}, it is
+useful to link a given protein to its corresponding species in a
+taxonomic tree, e.g. that from \latex{\ncbitaxo}. We define:
+
+
+\sbl_begin{definition}
+In \latex{\uniprot},  the <em>accesion code</em> of  a protein is the
+alpha-numeric  string of  characters uniquely identifying this protein.
+\sbl_end{definition}
+
+\sbl_begin{definition}
+In \latex{\ncbitaxo},  the <em>taxid</em> of  a taxon is 
+the positive integer uniquely identifying this taxon.
+\sbl_end{definition}
+
+As an example, the EFF1 fusogen protein has accession code  G5ECA1, and taxid 6239 which corresponds to Caenorhabditis elegans. 
+
+To map proteins (accession codes) to taxa, a key difficulty is to use
+non ambiguous information, avoiding redundancies and determining
+species. Taxonomy information from \latex{\uniprot} fails both
+features. For example, different common names (say the Belterra virus
+and the Icoaraci virus) are used for the same species (both Rift
+valley fever phleboviruses).
+
+Fortunately, \latex{\uniprot} hits usually contain a NCBI identifier which
+links to the \latex{\ncbitaxo} database.  This package provides
+users with  the script  sbl_database_creator.py to
+
+\li  build an <a HREF="https://www.sqlite.org/"> Sqlite</a> database for \latex{\uniprot},
+
+\li build an <a HREF="https://www.sqlite.org/"> Sqlite</a>  database for \latex{\ncbitaxo},
+
+\li query the created databases and incorporate these queries into
+Python scripts.
+
+
+\section sec-DB-UniprotKB-prerequisites UniprotKB
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-UniprotKB-DB Database
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The UniProt Knowledge Base (\latex{\uniprot}) is a database which
+aims at collecting data on proteins and their functional annotation.
+In this context, each protein sequence is associated with its
+co-called accession code, as defined above.
+
+Assume that the xml dump of <a
+HREF="http://www.uniprot.org/downloads"> Uniprot</a> has been
+obtained. The script sbl_database_creator.py described below
+instantiates the following fields in a sqlite table:
+
+\li \latex{\uniprot} accession code.
+\li The fasta sequence associated to the given accesion code.
+\li The \latex{\ncbitaxo} taxid: this characterizes an organism in the \latex{\ncbitaxo} database.
+
+\sbl_begin{remark} 
+As of November 2017, the \latex{\uniprot} dump is
+quite large, weighing approximatively 65Gb.  
+\sbl_end{remark}
+
+\subsection sec-UniprotKB-wrapper Wrapper
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The class SBL::DB_manipulators::Uniprot_wrapper is provided in the DB_manipulators.py
+module.  Initializing a SBL::DB_manipulators::Uniprot_wrapper object with the path to
+<a HREF="https://www.sqlite.org/"> Sqlite</a>
+ database opens a connection to the database, which is closed
+when the destructor is called.  From this wrapper, a user can access
+the fasta sequence as well as the NCBI identifier of a protein from
+its \latex{\uniprot} accession code.
+
+
+\section sec-DB-NCBI-prerequisites NCBI taxonomy
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-NCBI-taxo-DB Database
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The \latex{\ncbitaxo} is a nomenclature of all the organisms in the public sequence databases.
+
+In the field of taxonomy, a taxon is a conceptual entity which
+regroups all organisms that share common traits.  A taxon is
+associated to a <em>taxonomic rank</em>.  In this documentation, we
+use the following non exhaustive list of ranks used in this package,
+sorted by ancestry:
+
+
+\sbl_begin{definition}(Canonical set of ranks)
+superkingdom,  kingdom,  phylum, class, order, family, genus, species.
+\sbl_end{definition}
+
+\latex{\ncbitaxo}: provides a custom dump (ftp://ftp.ncbi.nlm.nih.gov/pub/taxonomy/).
+Download the taxdump.tar.gz archive.
+The database is designed as a tree. For each node, the script instantiates:
+\li The \latex{\ncbitaxo} taxid: this integer uniquely characterizes a taxon in the \latex{\ncbitaxo} database.
+\li The name of the taxon (i.e. Vertebrates, Bacteria, etc...).
+\li the \latex{\ncbitaxo} taxid of its parent rank. If the current node is a root this is the same as its own taxid.
+\li The name of the taxonomic rank (i.e. Superkingdom, Kingdom, Phylum, etc..)
+
+
+\subsection sec-NCBI-taxo Wrapper
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The class SBL::DB_manipulators::NCBI_wrapper is provided in the DB_manipulators.py module.
+Initializing a SBL::DB_manipulators::NCBI_wrapper object with the path to sqlite database
+opens a connection to the database, which is closed when the
+destructor is called.  From this wrapper, a user can access the
+taxonomic information of a protein through an NCBI taxid. Note that
+the NCBI Taxonomy database is a built as a tree, so each entry has a
+parent field which is also an NCBI taxid.
+
+\section sec-DB_manipulator-scripts Script
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+We provide the script sbl-database-creator.py script to build the
+databases locally.  This script assumes the user has downloaded the
+dump of the database they wish to create.  The creation of all
+databases is launched as follows:
+
+\verbatim
+> sbl-database-creator.py -d Database -n NCBI_dmp -u Uniprot_dmp
+\endverbatim
+
+\sbl_begin{options}
+\sbl_program_options_header{sbl-rigid-blocks.exe}
+\sbl_program_option_string{-d, Directory to store the Sqlite databases}
+\sbl_program_option_string{-n, Location of the unpacked NCBI dump}
+\sbl_program_option_string{-u, Location of the .xml Uniprot dump}
+\sbl_end{options}
+
+
+\section sec-DB_manipulator-hits Hit manager
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+We additionaly provide a class to handle the result of a query:
+
+\sbl_begin{definition} When querying Uniprot, we recover a list of
+protein sequences in the form of accession codes. Each protein
+sequence is called a <em>hit</em>.  
+\sbl_end{definition}
+
+
+The class SBL::DB_hit_manager::Hits_manager is provided in the DB_hit_manager.py module.
+It takes a set of accession codes as argument and instantiates the following
+fields for each hit:
+\li An annotated sequence (using the Phobius annotator by default), see
+\sbl_ref_package{Protein_sequence_annotator}
+\li The taxonomic information from NCBI. Since some taxonomic ranks are unique
+to a given branch in the tree of life, we only instantiate taxon names for the
+aforementioned canonical group.
+
+We have previously defined filters for annotated sequences (see \sbl_ref_package{Protein_sequence_annotator}).
+We extend this principle: a <em>hit filter</em> allows the user to filter a list of hits
+by using criterions on their annotated sequence as well as on their taxonomic
+information.
+A <em>hit filter</em> is a functor containing a member function, which takes as argument a hit and returns true if the
+hit follows the defined restrictions.
+
+For example, the following filter will look for a protein sequence, from an organism which belongs to the "Chordata" taxon, which contains a "Transmembrane" feature:
+
+\include Chordata_transmembrane_filter.py
+
+\sbl_begin{remark}
+As for sequence filters (see \sbl_ref_package{Protein_sequence_annotator}),
+users can define their own filters. 
+\sbl_end{remark}
+
+The class SBL::DB_hit_manager::Hits_manager provides a function which returns all the hits, as well as a function that takes
+as argument a <em>hit filter</em> and returns filtered hits. 
+
+\section sec-DB_manipulator-exple Example
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+In the following example, we parse a file containing a list of
+\latex{\uniprot} accesion codes. For each code, we display its taxonomic rank,
+and its name.
+
+\include find_taxonomic_information.py
+
+\sbl_end_package_user_manual{DB_manipulator}
+*/

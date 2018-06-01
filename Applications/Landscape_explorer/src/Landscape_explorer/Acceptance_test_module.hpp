@@ -282,9 +282,15 @@ namespace SBL
     T_Acceptance_test_module<ModuleTraits>::
     run(unsigned verbose, std::ostream& out)
     {
-      Metropolis_predicate pred(Self::s_Boltz_K, this->m_parameters->get_temperature(this->m_explorer));
-      this->m_is_accepted = pred(Conformation_traits::get_height(*this->m_extended_sample) -
-				 Conformation_traits::get_height(*this->m_explorer->get_sample(this->m_selected_sample)), !this->m_is_tuning_by_energy_range);
+      //Special case : If not a number, it is disqualified
+      if(Conformation_traits::get_height(*this->m_extended_sample) != Conformation_traits::get_height(*this->m_extended_sample))
+	this->m_is_accepted = false;
+      else
+	{
+	  Metropolis_predicate pred(Self::s_Boltz_K, this->m_parameters->get_temperature(this->m_explorer));
+	  this->m_is_accepted = pred(Conformation_traits::get_height(*this->m_extended_sample) -
+				     Conformation_traits::get_height(*this->m_explorer->get_sample(this->m_selected_sample)), !this->m_is_tuning_by_energy_range);
+	}
     }
 
     template <class ModuleTraits>

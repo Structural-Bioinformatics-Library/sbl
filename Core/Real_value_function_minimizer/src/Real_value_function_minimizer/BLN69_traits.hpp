@@ -11,7 +11,7 @@
 #include <boost/generator_iterator.hpp>
 
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
-
+#include <SBL/CSB/Particle_info_string.hpp>
 #include <SBL/CSB/Molecular_potential_energy_linear_structure.hpp>
 #include <SBL/CSB/Molecular_potential_energy_gradient.hpp>
 
@@ -22,7 +22,7 @@ public:
   typedef SBL::Models::T_Geometric_particle_traits<>            Particle_traits_base;
   typedef Particle_traits_base::Geometric_kernel                K;
   
-  typedef SBL::CSB::T_Molecular_covalent_structure<>            Covalent_structure;
+  typedef SBL::CSB::T_Molecular_covalent_structure<std::string> Covalent_structure;
 
   typedef SBL::Models::T_Unit_system_traits_none_AKMA<K::FT>    UST_base;
   typedef SBL::Models::T_Unit_system_traits_for_potential_energy
@@ -96,7 +96,9 @@ public:
     //sample and compute the energy from the sample.
     inline FT operator()(double* const C)const
     {
-      return Energy_evaluator::operator()(C);
+      Conformation c;
+      SBL::Models::T_Conformation_traits<Conformation>::build(Self::s_S->get_number_of_embedded_particles()*3, C, C+(Self::s_S->get_number_of_embedded_particles()*3), c);
+      return Energy_evaluator::operator()(c);
     }
     
   };//end class Energy_evaluator
@@ -138,6 +140,14 @@ public:
     static Covalent_structure*          s_S;
 
     template <class ConformationWithCovalentStructure>
+    inline void operator()(const ConformationWithCovalentStructure& C, ConformationWithCovalentStructure& G)
+    {
+      std::vector<typename K::FT> coords;
+      gradient(C, *s_S, coords);
+      SBL::Models::T_Conformation_traits<ConformationWithCovalentStructure>::build(coords.size(), coords.begin(), coords.end(), G);
+    }
+
+    template <class ConformationWithCovalentStructure>
     inline void operator()(const ConformationWithCovalentStructure& C, typename K::FT* G)const
     {
       std::vector<typename K::FT> coords;
@@ -151,20 +161,12 @@ public:
     inline void operator()(typename K::FT* const C, typename K::FT* G)const
     {
       std::vector<typename K::FT> coords;
-      for(unsigned i = 0; i < s_S->get_number_of_modeled_particles()*3; i++)
+      for(unsigned i = 0; i < s_S->get_number_of_embedded_particles()*3; i++)
 	coords.push_back(C[i]);
       Conformation s;
       SBL::Models::T_Conformation_traits<Conformation>::build(coords.size(), coords.begin(), coords.end(), s);
       Gradient_evaluator::operator()(s, G);
     }
-
-    template <class ConformationType>
-    inline void operator()(const ConformationType& C, ConformationType& G)const
-    {
-      Gradient_evaluator::operator()(C, G);
-    }
-
-
     
   };//end class Gradient_evaluator
   

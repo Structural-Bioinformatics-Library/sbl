@@ -300,6 +300,8 @@ ALIASES                = "sbl_def_package{3}=\defgroup \1-package \1 \n @{ \brie
                          "BOOST_regex=\BOOST_regex{Boost Regex}" \
                          "BOOST_filesystem{1}=<a href=\"http://www.boost.org/doc/libs/1_58_0/libs/filesystem/doc/index.htm\">\1</a>" \
                          "BOOST_filesystem=\BOOST_filesystem{Boost FileSystem}" \
+                         "BOOST_graph{1}=<a href=\"http://www.boost.org/doc/libs/1_58_0/libs/graph/doc/index.html\">\1</a>" \
+                         "BOOST_graph=\BOOST_graph{Boost Graph}" \
                          "BOOST_system{1}=<a href=\"http://www.boost.org/doc/libs/1_58_0/libs/system/doc/index.html\">\1</a>" \
                          "BOOST_system=\BOOST_system{Boost System}" \
                          "BOOST_thread{1}=<a href=\"http://www.boost.org/doc/libs/1_58_0/doc/html/thread.html\">\1</a>" \
@@ -354,7 +356,7 @@ ALIASES                = "sbl_def_package{3}=\defgroup \1-package \1 \n @{ \brie
                          "FLANN=<a HREF=\"http://www.cs.ubc.ca/research/flann/\">FLANN</a>"\
                          "Ipopt=<a HREF=\"https://projects.coin-or.org/Ipopt\">Ipopt</a>"\
                          "LBFGSpp=<a HREF=\"http://yixuan.cos.name/LBFGSpp/doc/index.html\">LBFGS++</a>"\
-                         "libxml2=<a HREF=\"http://www.xmlsoft.org/\">LibXml2</a>"\
+                         "rapidxml=<a HREF=\"http://rapidxml.sourceforge.net/manual.html\">rapidxml</a>"\
                          "OpenMP=<a HREF=\"http://www.openmp.org/\">OpenMP</a>"\
                          "wwwAmber=<a HREF=\"http://ambermd.org/\">Amber</a>"\
 			 "wwwMartini=<a HREF=\"http://cgmartini.nl/\">Martini</a>"\
@@ -932,7 +934,7 @@ WARN_LOGFILE           =
 
 INPUT                  = "." \
                          "../../../include" \
-                         "../../../lib/python"
+                         "../../../lib"
 
 # This tag can be used to specify the character encoding of the source files
 # that doxygen parses. Internally doxygen uses the UTF-8 encoding. Doxygen uses
@@ -1789,25 +1791,27 @@ PAPER_TYPE             = a4
 # If left blank no extra packages will be included.
 # This tag requires that the tag GENERATE_LATEX is set to YES.
 
+
 EXTRA_PACKAGES         = comment \
                          algorithm \
                          algorithmic \
                          amssymb \
                          amsmath \
-                         calligra \
                          xspace \
                          xparse \
                          nicefrac \
+			 xcolor \
                          "../macros-symbols" \
                          "../macros-code" \
                          "../macros-SBL" \
                          "../macros-connectivity-inference" \
                          "../macros-probas-stats-information-theory" \
-                         "../macros-data-analysis" \
-                         "../macros-conformational-analysis" \
                          "../macros-probas-stats-information-theory-al" \
+                         "../macros-conformational-analysis" \
                          "../macros-delaunay-voronoi" \
-                         "../macros-affinity"
+                         "../macros-affinity"\
+                         "../macros-algorithms"\
+                         "../macros-space-filling-models"\
 
 # The LATEX_HEADER tag can be used to specify a personal LaTeX header for the
 # generated LaTeX document. The header should contain everything until the first

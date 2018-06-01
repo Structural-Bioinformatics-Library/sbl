@@ -59,10 +59,6 @@
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
 #endif
 
-#ifndef _SBL_CSB_MOLECULAR_COVALENT_STRUCTURE_BUILDER_FOR_MOLECULES_HPP_
-#include <SBL/CSB/Molecular_covalent_structure_builder_for_molecules.hpp>
-#endif
-
 namespace SBL
 {
 
@@ -100,7 +96,9 @@ namespace SBL
 
       typedef typename MolecularCovalentStructure::Particle_info      Particle_info;
       
-      typedef SBL::CSB::T_Particle_info_builder<Particle_info>        Info_builder;
+      typedef SBL::CSB::T_Particle_info_traits<Particle_info>         Particle_info_traits;
+
+      typedef typename Particle_info_traits::Builder                  Info_builder;
 
       //! \name Attributes
       //! @{

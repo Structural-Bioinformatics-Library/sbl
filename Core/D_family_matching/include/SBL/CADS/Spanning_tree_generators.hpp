@@ -383,7 +383,7 @@ namespace SBL
           if(boost::out_degree(*vi, cc) > max_degree) max_degree = boost::out_degree(*vi, cc);
         return max_degree;
       }
-      
+
       bool has_cycle(Negative_sub_graph_type& cc)
       {
         if(boost::num_vertices(cc) < 4) return false;

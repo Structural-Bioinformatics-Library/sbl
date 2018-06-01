@@ -80,7 +80,7 @@ namespace SBL
 
       typedef T_Aligner_structure_apurva_wrapper<StructureType> Self;
       
-      typedef double                                           Score_type;
+      typedef double                                            Score_type;
 
       typedef T_Apurva<StructureType>                           Apurva;
       
@@ -102,7 +102,7 @@ namespace SBL
 
       inline static void add_options(boost::program_options::options_description& options)
       {
-	Apurva::add_options(options);
+        Apurva::add_options(options);
       }
       
       //! @}
@@ -213,7 +213,7 @@ namespace SBL
       Score_type score = 0;
       this->m_aligner.work(struct_1, struct_2, alignment, score, false);
       for(unsigned i = 0; i < alignment.size(); i++)
-	*out = std::make_pair(alignment[i].first, alignment[i].second);
+        *out = std::make_pair(alignment[i].first, alignment[i].second);
       return score;
     }
     

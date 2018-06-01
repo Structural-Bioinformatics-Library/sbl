@@ -63,11 +63,11 @@ namespace SBL
   class T_Conformation_to_PDB
   {
   public:
-    std::ostream& operator()(const Conformation& C, std::ostream& out)const
-    {
-      out << "END" << std::endl;
-      return out;
-    }      
+    // std::ostream& operator()(const Conformation& C, std::ostream& out)const
+    // {
+    //   out << "END" << std::endl;
+    //   return out;
+    // }      
   };
 #endif
 

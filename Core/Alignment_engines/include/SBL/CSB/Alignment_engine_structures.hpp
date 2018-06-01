@@ -176,7 +176,7 @@ namespace SBL
 
     public:
 
-      inline const Distance_difference_matrix& get_difference_distance_matrix(void);
+      inline const Distance_difference_matrix& get_distance_difference_matrix(void);
 
       inline FT get_dRMSD(void);
 
@@ -186,7 +186,7 @@ namespace SBL
 
     private:
 
-      inline void compute_difference_distance_matrix(void);
+      inline void compute_distance_difference_matrix(void);
       
       //! @}
     
@@ -213,10 +213,10 @@ namespace SBL
     template <class StructureType, class AlignerAlgorithm, class FT, class MolecularDistance>
     const typename T_Alignment_engine_structures<StructureType, AlignerAlgorithm, FT, MolecularDistance>::Distance_difference_matrix&
     T_Alignment_engine_structures<StructureType, AlignerAlgorithm, FT, MolecularDistance>::
-    get_difference_distance_matrix(void)
+    get_distance_difference_matrix(void)
     {
       if(this->m_ddm.empty())
-	this->compute_difference_distance_matrix();
+        this->compute_distance_difference_matrix();
       return this->m_ddm;
     }
     
@@ -227,19 +227,19 @@ namespace SBL
     {
       //This first call to the accessor allows to compute the ddm if
       //it has never been called.
-      std::size_t n = this->get_difference_distance_matrix().size();
+      std::size_t n = this->get_distance_difference_matrix().size();
       
       if(n == 0)
-	return 0;
-
+        return 0;
+      
       //This is the number of distances under the diagonal in the ddm.
       n = n*(n - 1)/2;
-
+      
       FT d = 0;
       for(std::size_t i = 0; i < this->get_alignment().size(); i++)
-	for(std::size_t j = i+1; j < this->get_alignment().size(); j++)
-	  d += this->m_ddm[i][j]*this->m_ddm[i][j];
-
+        for(std::size_t j = i+1; j < this->get_alignment().size(); j++)
+          d += this->m_ddm[i][j]*this->m_ddm[i][j];
+      
       
       return CGAL::sqrt(d/n);
     }
@@ -252,17 +252,19 @@ namespace SBL
       std::vector<FT> coords_1;
       std::vector<FT> coords_2;
       for(unsigned i = 0; i < this->get_alignment().size(); i++)
-	{
-	  coords_1.push_back(this->get_first_sos()[this->get_alignment()[i].first].x());
-	  coords_1.push_back(this->get_first_sos()[this->get_alignment()[i].first].y());
-	  coords_1.push_back(this->get_first_sos()[this->get_alignment()[i].first].z());
-	  coords_2.push_back(this->get_second_sos()[this->get_alignment()[i].second].x());
-	  coords_2.push_back(this->get_second_sos()[this->get_alignment()[i].second].y());
-	  coords_2.push_back(this->get_second_sos()[this->get_alignment()[i].second].z());
-	}
+        {
+          if((this->get_alignment()[i].first < 0) | (this->get_alignment()[i].second < 0))
+            continue;
+          coords_1.push_back(this->get_first_sos()[this->get_alignment()[i].first].x());
+          coords_1.push_back(this->get_first_sos()[this->get_alignment()[i].first].y());
+          coords_1.push_back(this->get_first_sos()[this->get_alignment()[i].first].z());
+          coords_2.push_back(this->get_second_sos()[this->get_alignment()[i].second].x());
+          coords_2.push_back(this->get_second_sos()[this->get_alignment()[i].second].y());
+          coords_2.push_back(this->get_second_sos()[this->get_alignment()[i].second].z());
+        }
 
       if(this->get_alignment().empty())
-	return 0;
+        return 0;
       
       Conformation align_1(coords_1.size(), coords_1.begin(), coords_1.end());
       Conformation align_2(coords_2.size(), coords_2.begin(), coords_2.end());
@@ -283,42 +285,42 @@ namespace SBL
     template <class StructureType, class AlignerAlgorithm, class FT, class MolecularDistance>
     void
     T_Alignment_engine_structures<StructureType, AlignerAlgorithm, FT, MolecularDistance>::
-    compute_difference_distance_matrix(void)
+    compute_distance_difference_matrix(void)
     {
       this->m_ddm.clear();
       
       this->m_ddm.resize(this->get_alignment().size());
       for(std::size_t i = 0; i < this->get_alignment().size(); i++)
-	this->m_ddm[i].resize(this->get_alignment().size(), 0);
-
+        this->m_ddm[i].resize(this->get_alignment().size(), 0);
+      
       for(std::size_t i = 0; i < this->get_alignment().size(); i++)
-	{
-	  const Alignment_unit& p1 = this->get_first_sos()[this->get_alignment()[i].first];
-	  const Alignment_unit& p2 = this->get_second_sos()[this->get_alignment()[i].second];
-	  for(std::size_t j = i+1; j < this->get_alignment().size(); j++)
-	    {
-	      const Alignment_unit& q1 = this->get_first_sos()[this->get_alignment()[j].first];
-	      const Alignment_unit& q2 = this->get_second_sos()[this->get_alignment()[j].second];
-	      FT d1 = CGAL::sqrt(
-				 (q1.x() - p1.x())*(q1.x() - p1.x()) +
-				 (q1.y() - p1.y())*(q1.y() - p1.y()) +
-				 (q1.z() - p1.z())*(q1.z() - p1.z())
-				 );
-	      FT d2 = CGAL::sqrt(
-				 (q2.x() - p2.x())*(q2.x() - p2.x()) +
-				 (q2.y() - p2.y())*(q2.y() - p2.y()) +
-				 (q2.z() - p2.z())*(q2.z() - p2.z())
-				 );
-	      FT d = CGAL::abs(d1 - d2);
-	      this->m_ddm[i][j] = d;
-	      this->m_ddm[j][i] = d;
-	    }
-	}
+        {
+          const Alignment_unit& p1 = this->get_first_sos()[this->get_alignment()[i].first];
+          const Alignment_unit& p2 = this->get_second_sos()[this->get_alignment()[i].second];
+          for(std::size_t j = i+1; j < this->get_alignment().size(); j++)
+            {
+              const Alignment_unit& q1 = this->get_first_sos()[this->get_alignment()[j].first];
+              const Alignment_unit& q2 = this->get_second_sos()[this->get_alignment()[j].second];
+              FT d1 = CGAL::sqrt(
+                                 (q1.x() - p1.x())*(q1.x() - p1.x()) +
+                                 (q1.y() - p1.y())*(q1.y() - p1.y()) +
+                                 (q1.z() - p1.z())*(q1.z() - p1.z())
+                                 );
+              FT d2 = CGAL::sqrt(
+                                 (q2.x() - p2.x())*(q2.x() - p2.x()) +
+                                 (q2.y() - p2.y())*(q2.y() - p2.y()) +
+                                 (q2.z() - p2.z())*(q2.z() - p2.z())
+                                 );
+              FT d = CGAL::abs(d1 - d2);
+              this->m_ddm[i][j] = d;
+              this->m_ddm[j][i] = d;
+            }
+        }
       
     }   
-      
+    
   }//end namespace CSB
-      
+  
 }//end namespace SBL
 
 #endif
