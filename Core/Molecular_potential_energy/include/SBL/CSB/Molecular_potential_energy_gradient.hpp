@@ -984,9 +984,13 @@ namespace SBL
 	std::pow(-(-xi + xj)*(-zj + zk) + (-xj + xk)*(-zi + zj), 2) +
 	std::pow((-xi + xj)*(-yj + yk) - (-xj + xk)*(-yi + yj), 2);
       FT val2 = CGAL::sqrt(sval2);
-
       
-      FT div = sign*CGAL::sqrt(-std::pow(((-xi + xj)*(-yj + yk) - (-xj + xk)*(-yi + yj))*((-xj + xk)*(-yk + yl) - (-xk + xl)*(-yj + yk)) + (-(-xi + xj)*(-zj + zk) + (-xj + xk)*(-zi + zj))*(-(-xj + xk)*(-zk + zl) + (-xk + xl)*(-zj + zk)) + ((-yi + yj)*(-zj + zk) - (-yj + yk)*(-zi + zj))*((-yj + yk)*(-zk + zl) - (-yk + yl)*(-zj + zk)), 2)/(sval2*sval1) + 1);
+      FT div_nosqrt = -std::pow(((-xi + xj)*(-yj + yk) - (-xj + xk)*(-yi + yj))*((-xj + xk)*(-yk + yl) - (-xk + xl)*(-yj + yk)) + (-(-xi + xj)*(-zj + zk) + (-xj + xk)*(-zi + zj))*(-(-xj + xk)*(-zk + zl) + (-xk + xl)*(-zj + zk)) + ((-yi + yj)*(-zj + zk) - (-yj + yk)*(-zi + zj))*((-yj + yk)*(-zk + zl) - (-yk + yl)*(-zj + zk)), 2)/(sval2*sval1) + 1;
+      FT div = 0;
+      //rounding errors around zero lead to negative square.
+      if(div_nosqrt > 0)
+	div = sign*CGAL::sqrt(div_nosqrt);
+      
       if(div == 0)
 	{
           for(std::size_t i = 0; i < 12; i++)
