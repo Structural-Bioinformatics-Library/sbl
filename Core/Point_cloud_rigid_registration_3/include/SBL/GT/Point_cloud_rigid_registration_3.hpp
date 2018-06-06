@@ -430,7 +430,7 @@ namespace SBL
       //assert failed : not exact calculations...
       // assert(V.determinant() == 1);
       // assert(W.determinant() == 1);
-      assert(CGAL::sign(C.determinant()) == CGAL::ZERO || (V.determinant() == 1 && W.determinant() == 1));
+      assert(CGAL::sign(C.determinant()) == CGAL::ZERO || CGAL::sign((W*V.transpose()).determinant()) == CGAL::sign(C.determinant()));
 
 
       //5 Computes the optimal rotation as U = W * E * V^t
