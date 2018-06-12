@@ -10,7 +10,7 @@ if ( SBL_FOUND )
   include(${SBL_USE_FILE})
 
   if(NOT SBL_MISSING_DEPENDENCIES)
-    create_sbl_application(sbl-transition-graph-from-voronoi-diagram)  
+    create_sbl_application(sbl-emd-transition-graph-from-voronoi-diagram)  
     create_sbl_application(sbl-emd-wp-euclid)
     create_sbl_application(sbl-emd-graph-euclid)
     create_sbl_application(sbl-emd-tg-euclid)
