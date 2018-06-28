@@ -255,24 +255,24 @@ These methods are defined in the file <em>cmake/Modules/SBL_CreateSBLProgram.cma
 
 \subsection devel-with-sbl-advanced-cmake Advanced CMake Configuration
 
-<p>Profiling.</p>
 
+<p><b>Profiling.</b></p>
 In order to use gprof for profiling the code, it is possible to use the CMake option SBL_PROFILING :
 
 \verbatim
 cmake . -DSBL_PROFILING=ON
 \endverbatim
 
-This option will add the necessary links for using gprof. Then, for
-generating the profile file "gmon.out", you need to compile your
-executable, and to run it :
+This option will add the necessary links to use gprof.  The
+generation of the "gmon.out" file which contains the execution
+information requires compiling and running the executable:
 
 \verbatim
 make <executable.exe>
 ./<executable.exe>
 \endverbatim
 
-Finally, just run gprof on your executable and save the output :
+Finally, one  runs gprof and  saves the output :
 
 \verbatim
 gprof <executable.exe> > myprofile.txt
