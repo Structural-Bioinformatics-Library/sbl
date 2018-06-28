@@ -253,6 +253,33 @@ These methods are defined in the file <em>cmake/Modules/SBL_CreateSBLProgram.cma
 
 \include "SBL_CreateSBLProgram.cmake"
 
+\subsection devel-with-sbl-advanced-cmake Advanced CMake Configuration
+
+<p>Profiling.</p>
+
+In order to use gprof for profiling the code, it is possible to use the CMake option SBL_PROFILING :
+
+\verbatim
+cmake . -DSBL_PROFILING=ON
+\endverbatim
+
+This option will add the necessary links for using gprof. Then, for
+generating the profile file "gmon.out", you need to compile your
+executable, and to run it :
+
+\verbatim
+make <executable.exe>
+./<executable.exe>
+\endverbatim
+
+Finally, just run gprof on your executable and save the output :
+
+\verbatim
+gprof <executable.exe> > myprofile.txt
+\endverbatim
+
+gprof has many options, see : <a href="https://www.sourceware.org/binutils/docs/gprof/Compiling.html#Compiling">gprof page</a>.
+
 
 \section devel-with-sbl-models Creating one's programs based on existing Applications
 
