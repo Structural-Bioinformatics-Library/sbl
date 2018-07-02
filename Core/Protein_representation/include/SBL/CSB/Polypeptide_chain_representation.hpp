@@ -515,7 +515,7 @@ namespace SBL
       //! \fn void set_conformation(Conformation_type& C)
       //! \brief Modify the conformation
       //! \param C Reference to the new conformation 
-      inline void set_conformation(Conformation_type& C);
+      inline void set_conformation(const Conformation_type& C);
 
       //! @}
       //! \name Internal modifiers
@@ -3137,6 +3137,14 @@ namespace SBL
     get_conformation()const
     {
       return this->m_conformation;
+    };
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    void
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    set_conformation(const ConformationType& conformation)
+    {
+      this->m_conformation = conformation;
     };
 
   }//end namespace CSB
