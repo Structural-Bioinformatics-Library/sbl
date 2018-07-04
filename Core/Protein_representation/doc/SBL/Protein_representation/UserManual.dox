@@ -156,6 +156,12 @@ As previously, backbone atoms are returned as
 Found in the backbone : 129 CA, 129 C, 129 N.
 \endverbatim
 
+\sbl_begin{remark} We only iterate on those atoms which are provided
+in the PDB. That is, for a structure presenting gaps, backbone atoms
+in the gaps are skipped.  Since the primary sequence information is
+easily accessed, users can identify gaps based on  resids.
+\sbl_end{remark}
+
 \subsection sec-prep-count-residues Counting residues by type
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
