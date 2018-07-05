@@ -287,10 +287,11 @@ public:
 	    typename Covalent_structure::Particle_rep p = particles[i];
 	    int pp = s_S->get_model_position(p);
 	    
-	    //if the first iteration takes only N, C and CA to go through the backbone as a linear path
+	    //if the first iteration, takes only N, C and CA to go through the backbone as a linear path
 	    if(first && !(s_S->get_particle_info(p).atom_name.compare("N") == 0 ||
 			  s_S->get_particle_info(p).atom_name.compare("C") == 0 ||
-			  s_S->get_particle_info(p).atom_name.compare("CA") == 0))
+			  s_S->get_particle_info(p).atom_name.compare("CA") == 0 ||
+			  s_S->get_particle_info(p).atom_name.compare("CH3") == 0))
 	      {
 		unvisited.push_back(p);
 		continue;
@@ -434,8 +435,10 @@ public:
 	  }
 
 	first = false;
-	if(nb_unvisited == unvisited.size())
+	if(nb_unvisited == unvisited.size()){
+	  std::cerr << std::endl << "Error in random generator : unable to build " << nb_unvisited << " atoms " << std::endl;
 	  exit(EXIT_FAILURE);
+	}
       }
 
     }
