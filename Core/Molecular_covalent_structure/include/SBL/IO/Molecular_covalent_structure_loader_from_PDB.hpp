@@ -587,8 +587,8 @@ namespace SBL
 	{
 	  const  typename Disulfide_bonds_finder::Disulfide_bond& bond = finder.get_disulfide_bonds()[i];
 #warning "Disulfide bonds caracterized by resid instead of resid + insertion code"
-	  std::pair<bool, typename MolecularCovalentStructure::Particle_rep> p1 = this->m_info_finder(structure, bond.cys_one.chain, bond.cys_one.resid, "SG");
-	  std::pair<bool, typename MolecularCovalentStructure::Particle_rep> p2 = this->m_info_finder(structure, bond.cys_two.chain, bond.cys_two.resid, "SG");
+	  std::pair<bool, typename MolecularCovalentStructure::Particle_rep> p1 = this->m_info_finder(structure, bond.cys_one.chain, bond.cys_one.resid, bond.cys_one.inscode, "SG");
+	  std::pair<bool, typename MolecularCovalentStructure::Particle_rep> p2 = this->m_info_finder(structure, bond.cys_two.chain, bond.cys_two.resid, bond.cys_two.inscode, "SG");
 	  
 	  if(p1.first && p2.first)
 	    {

@@ -89,6 +89,7 @@ namespace SBL
         char chain;
         std::string resname;
         unsigned resid;
+        char inscode;
 
         Residue_info() {};
 
@@ -97,6 +98,7 @@ namespace SBL
           chain = res->chain_identifier();
           resname = res->residue_name();
           resid = res->residue_sequence_number();
+          inscode = res->insertion_code();
         }
 
         template <class Archive>
@@ -105,6 +107,7 @@ namespace SBL
           ar & boost::serialization::make_nvp("Chain", chain);
           ar & boost::serialization::make_nvp("Residue_name", resname);
           ar & boost::serialization::make_nvp("Residue_sequence_number", resid);
+          ar & boost::serialization::make_nvp("Insertion_code", inscode);
         }
       };
 
@@ -213,8 +216,8 @@ namespace SBL
                       // The SS Bond is about 2.05 Angstroms
                       if(distance < 2.1)
                         {
-                          std::cout << "SS BOND: " << (*it_one)->residue_name() << " " << (*it_one)->residue_sequence_number()
-                                    << " <--> " << (*it_two)->residue_name() << " " << (*it_two)->residue_sequence_number()
+                          std::cout << "SS BOND: " << (*it_one)->residue_name() << " " << (*it_one)->residue_sequence_number() << (*it_one)->insertion_code()
+                                    << " <--> " << (*it_two)->residue_name() << " " << (*it_two)->residue_sequence_number() << (*it_one)->insertion_code()
                                     << " distance: " << distance
                                     << std::endl;
                           this->record_disulfide_bond(*it_one, *it_two, distance);

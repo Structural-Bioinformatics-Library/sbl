@@ -177,8 +177,10 @@ namespace SBL
 	std::string name;
 	char        chain_id_1;
 	int         res_id_1;
+	char        ins_code_1;
 	char        chain_id_2;
 	int         res_id_2;
+	char        ins_code_2;
     
 	friend std::ostream& operator<<(std::ostream& out, const Bond_rep& br)
 	{
@@ -193,8 +195,10 @@ namespace SBL
 	  ar & boost::serialization::make_nvp("name", this->name);
 	  ar & boost::serialization::make_nvp("chain_id_1",this->chain_id_1);
 	  ar & boost::serialization::make_nvp("res_id_1",this->res_id_1);
+	  ar & boost::serialization::make_nvp("ins_code_1",this->ins_code_1);
 	  ar & boost::serialization::make_nvp("chain_id_2",this->chain_id_2);
 	  ar & boost::serialization::make_nvp("res_id_2",this->res_id_2);
+	  ar & boost::serialization::make_nvp("ins_code_2",this->ins_code_2);
 	}
       };
 
@@ -261,7 +265,8 @@ namespace SBL
 
       typedef std::map<std::string, unsigned>                         Id_to_nb_bonds_map;
 
-      typedef std::map<int, std::string>                                   Resid_to_identifier_map;
+      //The res id is composed by the resid itself and the insertion code
+      typedef std::map<std::string, std::string>                      Resid_to_identifier_map;
   
       typedef typename Resid_to_identifier_map::iterator              Resid_to_identifier_map_iterator;
   
@@ -269,7 +274,8 @@ namespace SBL
   
       typedef typename Resid_to_identifier_by_chain_map::iterator     Resid_to_identifier_by_chain_map_iterator;
 
-      typedef std::map<int, std::string>                              Resid_to_id_map;
+      //The res id is composed by the resid itself and the insertion code
+      typedef std::map<std::string, std::string>                      Resid_to_id_map;
   
       typedef std::map<char,  Resid_to_id_map>                        Resid_to_id_by_chain_map;
   
@@ -299,6 +305,15 @@ namespace SBL
       //! @{
 
     private:
+
+      //Converts the concataned resid / inscode into an int representing the resid itself.
+      inline int to_resid(const std::string& resid_inscode)const;
+
+      //Converts the concataned resid / inscode into a char representing the insertion code itself.
+      inline char to_inscode(const std::string& resid_inscode)const;
+      
+      //Converts a resid with an inscode into a concataned string
+      inline std::string to_resid_inscode(int res_id, char ins_code = ' ')const;
   
       //Returns the first interval of missing residues, if any. Otherwise, returns a pair of zero.
       inline std::pair<int, int> get_first_missing_interval(Resid_to_identifier_map& resid_to_identifiers)const;
@@ -363,7 +378,7 @@ namespace SBL
 
     public:
     
-      //! Write in the otuput stream the two properties associated to one graph item.
+      //! Write in the output stream the two properties associated to one graph item.
       template <class Vertex>
       inline void operator()(std::ostream& out, const Vertex& v)const 
       {
@@ -537,16 +552,19 @@ namespace SBL
 			Interfaces_graph_edge e = boost::add_edge(last_v, v, G).first;
 			//If one of the resid is missing, add a missing bond
 			//loop, or increments it.
+			typename Resid_to_id_map::const_iterator kt = jt; kt--;
 			if(sorted_particles.find(it->first)->second.find(jt->first)->second.compare("") == 0 ||
-			   sorted_particles.find(it->first)->second.find(jt->first-1)->second.compare("") == 0)
+			   sorted_particles.find(it->first)->second.find(kt->first)->second.compare("") == 0)
 			  {
 			    boost::put(boost::edge_weight, G, e, MISSING_BOND);
 			    Bond_rep rep;
 			    rep.name = "M";
 			    rep.chain_id_1 = it->first;
-			    rep.res_id_1 = jt->first-1;
+			    rep.res_id_1 = this->to_resid(kt->first);
+			    rep.ins_code_1 = this->to_inscode(kt->first);
 			    rep.chain_id_2 = it->first;
-			    rep.res_id_2 = jt->first;
+			    rep.res_id_2 = this->to_resid(jt->first);
+			    rep.ins_code_2 = this->to_inscode(jt->first);
 			    boost::get(boost::edge_name, G, e).bonds.push_back(rep);
 			  }
 			else
@@ -555,9 +573,11 @@ namespace SBL
 			    Bond_rep rep;
 			    rep.name = "C";
 			    rep.chain_id_1 = it->first;
-			    rep.res_id_1 = jt->first-1;
+			    rep.res_id_1 = this->to_resid(kt->first);
+			    rep.ins_code_1 = this->to_inscode(kt->first);
 			    rep.chain_id_2 = it->first;
-			    rep.res_id_2 = jt->first;
+			    rep.res_id_2 = this->to_resid(jt->first);
+			    rep.ins_code_2 = this->to_inscode(jt->first);
 			    boost::get(boost::edge_name, G, e).bonds.push_back(rep);
 			  }
 			last_v = v;
@@ -577,8 +597,8 @@ namespace SBL
       const typename Disulfide_bonds_finder::Disulfide_bonds& ss = ss_finder.get_disulfide_bonds();
       for(unsigned i = 0; i < ss.size(); i++)
 	{
-	  std::string id1 = resid_to_id.find(ss[i].cys_one.chain)->second.find(ss[i].cys_one.resid)->second;
-	  std::string id2 = resid_to_id.find(ss[i].cys_two.chain)->second.find(ss[i].cys_two.resid)->second;
+	  std::string id1 = resid_to_id.find(ss[i].cys_one.chain)->second.find(this->to_resid_inscode(ss[i].cys_one.resid, ss[i].cys_one.inscode))->second;
+	  std::string id2 = resid_to_id.find(ss[i].cys_two.chain)->second.find(this->to_resid_inscode(ss[i].cys_two.resid, ss[i].cys_two.inscode))->second;
 	  
 	  if(!(internal || id_to_vertex[id1] != id_to_vertex[id2]))
 	    continue;
@@ -601,8 +621,10 @@ namespace SBL
 	  rep.name = "S-S";
 	  rep.chain_id_1 = ss[i].cys_one.chain;
 	  rep.res_id_1 = ss[i].cys_one.resid;
+	  rep.ins_code_1 = ss[i].cys_one.inscode;
 	  rep.chain_id_2 = ss[i].cys_two.chain;
 	  rep.res_id_2 = ss[i].cys_two.resid;
+	  rep.ins_code_2 = ss[i].cys_two.inscode;
 	  boost::get(boost::edge_name, G, e).bonds.push_back(rep);
 	}
   
@@ -616,8 +638,8 @@ namespace SBL
       const typename Salt_bridges_finder::Salt_bridges& sb = finder.get_salt_bridges();
       for(unsigned i = 0; i < sb.size(); i++)
 	{
-	  std::string id1 = resid_to_id.find(sb[i].acidic_residue.chain)->second.find(sb[i].acidic_residue.resid)->second;
-	  std::string id2 = resid_to_id.find(sb[i].basic_residue.chain)->second.find(sb[i].basic_residue.resid)->second;
+	  std::string id1 = resid_to_id.find(sb[i].acidic_residue.chain)->second.find(this->to_resid_inscode(sb[i].acidic_residue.resid, sb[i].acidic_residue.inscode))->second;
+	  std::string id2 = resid_to_id.find(sb[i].basic_residue.chain)->second.find(this->to_resid_inscode(sb[i].basic_residue.resid, sb[i].basic_residue.inscode))->second;
 
 	  if(!(internal || id_to_vertex[id1] != id_to_vertex[id2]))
 	    continue;
@@ -640,8 +662,10 @@ namespace SBL
 	  rep.name = "S-B";
 	  rep.chain_id_1 = sb[i].acidic_residue.chain;
 	  rep.res_id_1 = sb[i].acidic_residue.resid;
+	  rep.ins_code_1 = sb[i].acidic_residue.inscode;
 	  rep.chain_id_2 = sb[i].basic_residue.chain;
 	  rep.res_id_2 = sb[i].basic_residue.resid;
+	  rep.ins_code_2 = sb[i].basic_residue.inscode;
 	  boost::get(boost::edge_name, G, e).bonds.push_back(rep);
 	}  
   
@@ -678,9 +702,23 @@ namespace SBL
 		  Bond_rep rep;
 		  rep.name = "M";
 		  rep.chain_id_1 = rep_u.chain_id_1;
-		  rep.res_id_1 = std::min(rep_u.res_id_1, rep_v.res_id_1);
+		  if(rep_u.res_id_1 < rep_v.res_id_1){
+		    rep.res_id_1 = rep_u.res_id_1;
+		    rep.ins_code_1 = rep_u.ins_code_1;
+		  }
+		  else{
+		    rep.res_id_1 = rep_v.res_id_1;
+		    rep.ins_code_1 = rep_v.ins_code_1;
+		  }
 		  rep.chain_id_2 = rep_u.chain_id_2;
-		  rep.res_id_2 = std::max(rep_u.res_id_2, rep_v.res_id_2);
+		  if(rep_u.res_id_2 < rep_v.res_id_2){
+		    rep.res_id_2 = rep_v.res_id_2;
+		    rep.ins_code_2 = rep_v.ins_code_2;
+		  }
+		  else{
+		    rep.res_id_2 = rep_u.res_id_2;
+		    rep.ins_code_2 = rep_u.ins_code_2;
+		  }
 		  boost::get(boost::edge_name, G, e).bonds.push_back(rep);
 		  it = boost::vertices(G).first;
 		}
@@ -694,7 +732,45 @@ namespace SBL
 	}
       return G;
     }
-  
+
+    
+    template <class ParticleTraits, class MolecularSystemLabelTraits>
+    int
+    T_Tertiary_quaternary_structure_annotator<ParticleTraits, MolecularSystemLabelTraits>::
+    to_resid(const std::string& resid_inscode)const
+    {
+      int resid = -1;
+      try{
+	resid = atoi(resid_inscode.c_str());
+      }
+      catch(std::exception e){
+	resid = atoi(resid_inscode.substr(0, resid_inscode.length()-1).c_str());
+      }
+      return resid;
+    }
+    
+    template <class ParticleTraits, class MolecularSystemLabelTraits>
+    char
+    T_Tertiary_quaternary_structure_annotator<ParticleTraits, MolecularSystemLabelTraits>::
+    to_inscode(const std::string& resid_inscode)const
+    {
+      std::locale loc;
+      char inscode = ' ';
+      if(std::isalpha(resid_inscode[resid_inscode.length() - 1], loc))
+	inscode = resid_inscode[resid_inscode.length() - 1];
+      return inscode;
+    }
+    
+    template <class ParticleTraits, class MolecularSystemLabelTraits>
+    std::string
+    T_Tertiary_quaternary_structure_annotator<ParticleTraits, MolecularSystemLabelTraits>::
+    to_resid_inscode(int res_id, char ins_code)const
+    {
+      std::ostringstream oss;
+      oss <<  res_id << ins_code;
+      return oss.str();      
+    }
+    
     template <class ParticleTraits, class MolecularSystemLabelTraits>
     template <class InputIterator>
     void
@@ -769,8 +845,8 @@ namespace SBL
       //Second, insert known ids with more than 2 connexions.
 
       //Find the first and last residues that has been recorded
-      int first_resid = resid_to_id.begin()->first;
-      int last_resid = resid_to_id.rbegin()->first;
+      std::string first_resid = resid_to_id.begin()->first;
+      std::string last_resid = resid_to_id.rbegin()->first;
   
       for(InputIterator it = begin; it != end; it++)
 	{
@@ -784,7 +860,7 @@ namespace SBL
 	      //If the first residue with more than 2 connexions is before
 	      //the first residue with at most 2 connexions, insert it as
 	      //NTER
-	      if(it->first < first_resid)
+	      if(this->to_resid(it->first) < this->to_resid(first_resid))
 		{
 		  std::string new_id = id + "-NTER";
 		  resid_to_id.insert(std::make_pair(it->first, new_id));
@@ -793,7 +869,7 @@ namespace SBL
 	      //If the last residue with more than 2 connexions is after
 	      //the last residue with at most 2 connexions, insert it as
 	      //CTER
-	      else if(it->first > last_resid)
+	      else if(this->to_resid(it->first) > this->to_resid(last_resid))
 		{
 		  std::string new_id = id + "-CTER";
 		  resid_to_id.insert(std::make_pair(it->first, new_id));
@@ -840,7 +916,7 @@ namespace SBL
       assert(!resid_to_identifiers.empty());
   
       Resid_to_identifier_map_iterator it = resid_to_identifiers.begin();
-      int end = it->first;
+      int end = this->to_resid(it->first);
       if(1 < end)
 	return std::make_pair(1, end);
 
@@ -849,8 +925,8 @@ namespace SBL
 
       while(next != resid_to_identifiers.end())
 	{
-	  int begin = it->first;
-	  end = next->first;
+	  int begin = this->to_resid(it->first);
+	  end = this->to_resid(next->first);
 	  if(begin + 1 < end)
 	    return std::make_pair(begin+1, end);
 	  it++;
@@ -868,8 +944,10 @@ namespace SBL
       do
 	{
 	  missing_resids = this->get_first_missing_interval(resid_to_identifiers);
-	  for(int i = missing_resids.first; i < missing_resids.second; i++)
-	    resid_to_identifiers[i] = "";
+	  for(int i = missing_resids.first; i < missing_resids.second; i++){
+	    std::string resid = this->to_resid_inscode(i);
+	    resid_to_identifiers[resid] = "";
+	  }
 	}
       while(missing_resids.first < missing_resids.second);
     }
@@ -894,7 +972,7 @@ namespace SBL
 	  else
 	    chain = &sorted_particles.insert(std::make_pair(chain_id, Resid_to_identifier_map())).first->second;
 
-	  int res_id = it->residue_sequence_number();
+	  std::string res_id = this->to_resid_inscode(it->residue_sequence_number(), it->insertion_code());
 	  if(chain->find(res_id) == chain->end())
 	    {
 	      if(classifier(*it).first)
