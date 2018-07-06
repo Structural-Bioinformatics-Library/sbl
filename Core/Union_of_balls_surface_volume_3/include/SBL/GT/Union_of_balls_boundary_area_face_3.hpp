@@ -307,7 +307,7 @@ namespace SBL
       CGAL::Protect_FPU_rounding<true> protector(CGAL_FE_TONEAREST);
       if(face->is_degenerated())
 	return CGAL::to_interval(0);
-      
+
       if(face->is_full_sphere())
 	return this->get_area_of_sphere(face); 
           
@@ -323,12 +323,14 @@ namespace SBL
     T_Union_of_balls_boundary_area_face_3<UnionOfBallsBoundary3, SphericalKernel3, LinearIntervalKernel3>::
     get_next_halfedge(Halfedge_handle h)const
     {
-      //a degenerated halfedge has always a next not degenerated halfedge
+      //Particular case with tangent balls : it exists degenerated
+      //halfedges that points to himself
+      Halfedge_handle begin = h;
       do
 	{
 	  h = h->next();
 	}
-      while(h->is_degenerated());
+      while(h->is_degenerated() && h != begin);
       return h;
     }
 

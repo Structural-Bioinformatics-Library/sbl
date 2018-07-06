@@ -689,7 +689,9 @@ namespace SBL
       typename SphericalKernel3::Intersect_3 intersection;
       CGAL::Object obj = intersection(S_1, S_2);
 
-      assert(obj.is<typename SphericalKernel3::Circle_3>());
+      if(!obj.is<typename SphericalKernel3::Circle_3>())
+	return 0;
+      
       typename SphericalKernel3::Circle_3 
       C = CGAL::object_cast<typename SphericalKernel3::Circle_3>(obj);
       return C.squared_radius();
