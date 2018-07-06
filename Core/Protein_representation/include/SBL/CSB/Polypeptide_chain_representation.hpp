@@ -512,7 +512,7 @@ namespace SBL
 
     public:
 
-      //! \fn void set_conformation(Conformation_type& C)
+      //! \fn void set_conformation(const Conformation_type& C)
       //! \brief Modify the conformation
       //! \param C Reference to the new conformation 
       inline void set_conformation(const Conformation_type& C);

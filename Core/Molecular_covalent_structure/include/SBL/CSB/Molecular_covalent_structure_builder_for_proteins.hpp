@@ -235,7 +235,7 @@ namespace SBL
       	    return S.add_particle(this->m_info_builder(S, *it, atom_name, ter));
       	}
       std::string res_name = residue.residue_name();
-      return S.add_particle(this->m_info_builder(S, residue.chain().chain_identifier(), residue.residue_sequence_number(), res_name, atom_name, ter));
+      return S.add_particle(this->m_info_builder(S, residue.chain().chain_identifier(), residue.residue_sequence_number(), residue.insertion_code(), res_name, atom_name, ter));
     }
     
     template <class CovalentStructure>
@@ -1254,7 +1254,6 @@ namespace SBL
     T_Molecular_covalent_structure_builder_for_proteins<CovalentStructure>::
     make_residue(Residue& residue, CovalentStructure& S)const
     {
-
       if(this->m_coarse_level == 3)
 	return this->make_martini(residue, S);
       

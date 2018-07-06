@@ -566,7 +566,7 @@ namespace SBL
       for(typename std::map<int, const typename Molecular_system::Atom*> ::const_iterator it = index_to_atom.begin(); it != index_to_atom.end(); it++, i++)
 	{
 	  //Find the atom in the structure.	  
-	  std::pair<bool, typename MolecularCovalentStructure::Particle_rep> p = this->m_info_finder(structure, it->second->residue().chain().chain_identifier(), it->second->residue().residue_sequence_number(), it->second->atom_name());
+	  std::pair<bool, typename MolecularCovalentStructure::Particle_rep> p = this->m_info_finder(structure, it->second->residue().chain().chain_identifier(), it->second->residue().residue_sequence_number(), it->second->residue().insertion_code(), it->second->atom_name());
 	  //Set its index.
 	  if(p.first)
 	    {
@@ -586,6 +586,7 @@ namespace SBL
       for(unsigned i = 0; i < finder.get_disulfide_bonds().size(); i++)
 	{
 	  const  typename Disulfide_bonds_finder::Disulfide_bond& bond = finder.get_disulfide_bonds()[i];
+#warning "Disulfide bonds caracterized by resid instead of resid + insertion code"
 	  std::pair<bool, typename MolecularCovalentStructure::Particle_rep> p1 = this->m_info_finder(structure, bond.cys_one.chain, bond.cys_one.resid, "SG");
 	  std::pair<bool, typename MolecularCovalentStructure::Particle_rep> p2 = this->m_info_finder(structure, bond.cys_two.chain, bond.cys_two.resid, "SG");
 	  
@@ -758,6 +759,7 @@ namespace SBL
 	  this->m_number_of_loaded_atoms.push_back(this->m_systems.back()[0].get_model(1).number_of_atoms());
 	  this->m_structures.push_back(MolecularCovalentStructure());
 	  MolecularCovalentStructureBuilder builder(Self::s_coarse_level);
+	  std::cout << this->m_systems.back()[0].get_model(1).number_of_atoms() << std::endl;
 	  builder(this->m_systems.back()[0].get_model(1), this->m_structures.back());
 
 	  int index = this->make_covalent_structure_conformation_mapping(this->m_systems.back()[0].get_model(1), this->m_structures.back());

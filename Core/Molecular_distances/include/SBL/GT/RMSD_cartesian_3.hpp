@@ -133,7 +133,7 @@ namespace SBL
 
     /**
        \sbl_add_package_main_class{Molecular_distances, T_Squared_Least_RMSD_cartesian_3,
-       Perform a 3D rigid registration between two 3D point clouds, then computes the squared RMSD distance between the two aligned clouds ,
+       Perform a 3D rigid registration between two 3D point clouds\, then computes the squared RMSD distance between the two aligned clouds ,
 
        \details
       
@@ -176,7 +176,7 @@ namespace SBL
 
     /**
        \sbl_add_package_main_class{Molecular_distances, T_Least_RMSD_cartesian_3,
-       Perform a 3D rigid registration between two 3D point clouds, then computes the RMSD distance between the two aligned clouds ,
+       Perform a 3D rigid registration between two 3D point clouds\, then computes the RMSD distance between the two aligned clouds ,
 
        \details
       
