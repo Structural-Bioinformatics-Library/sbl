@@ -1461,10 +1461,15 @@ namespace SBL
       typename SphericalKernel3::Intersect_3 intersection;
       intersection(S_1, S_2, S_3, std::back_inserter(intersections));
 
-      assert((v->is_degenerated() && intersections.size() == 1) ||
-	     (!v->is_degenerated() && intersections.size() == 2));
+      //Previously, it was supposed that there spheres intersect at 2
+      //points iff v is not degenerated. It happens that there are
+      //cases where v is not degenareted but 3 spheres intersect at 1
+      //point.
+      assert(intersections.size() > 0 &&
+	     ((v->is_degenerated() && intersections.size() == 1) ||
+	      (!v->is_degenerated() && intersections.size() <= 2)));
 
-      if(v->is_degenerated())
+      if(intersections.size() == 1)
 	return CGAL::object_cast
 	  <std::pair<typename SphericalKernel3::Circular_arc_point_3, unsigned> >
 	  (intersections[0]).first;

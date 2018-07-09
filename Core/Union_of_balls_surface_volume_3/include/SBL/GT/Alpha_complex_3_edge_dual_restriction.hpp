@@ -437,6 +437,8 @@ namespace SBL
 
       inline bool is_full_circle(void)const;
 
+      inline bool is_degenerated_full_circle(void)const;
+
       inline bool is_center_positively_oriented(void)const;
 
       inline const Point_3_input& get_source(const Boundary_edge& edge)const;
@@ -569,6 +571,17 @@ namespace SBL
     template <class AlphaComplex3, class SphericalKernel3, class LinearIntervalKernel3>
     bool
     T_Alpha_complex_3_edge_dual_restriction< AlphaComplex3, SphericalKernel3, LinearIntervalKernel3>::
+    is_degenerated_full_circle(void)const
+    {
+      //Catch cases where it is not considered a full circle but it
+      //has only one boundary edge, that is necessarily the full
+      //intersection circle between the two spheres of the alpha-edge.
+      return (this->m_boundary_edges.size() == 1);
+    }
+
+    template <class AlphaComplex3, class SphericalKernel3, class LinearIntervalKernel3>
+    bool
+    T_Alpha_complex_3_edge_dual_restriction< AlphaComplex3, SphericalKernel3, LinearIntervalKernel3>::
     is_center_positively_oriented(void)const
     {
       return this->m_is_center_positively_oriented;
@@ -688,7 +701,7 @@ namespace SBL
       assert(typename SphericalKernel3::Do_intersect_3()(S_1, S_2));
       typename SphericalKernel3::Intersect_3 intersection;
       CGAL::Object obj = intersection(S_1, S_2);
-
+      
       if(!obj.is<typename SphericalKernel3::Circle_3>())
 	return 0;
       
@@ -716,7 +729,11 @@ namespace SBL
     T_Alpha_complex_3_edge_dual_restriction<AlphaComplex3, SphericalKernel3, LinearIntervalKernel3>::  
     get_area_from_circular_arc(Boundary_edge& edge, const typename SphericalKernel3::FT& squared_radius)
     {
-      assert(squared_radius > 0);
+      //Previously unhandled case : if degenerated, squared radius of
+      //circular arc is 0 and we should return a null area.
+      // assert(squared_radius > 0);
+      if(squared_radius == 0)
+	return 0;
       FT_output sr = CGAL::NT_converter<typename SphericalKernel3::FT, FT_output>()(squared_radius);
       Vector_3_output u = this->get_source(edge).get_output_point(*this->m_alpha_complex) - 
 	this->m_Voronoi_facet_center;
@@ -759,7 +776,7 @@ namespace SBL
 	squared_radius = this->get_circle_squared_radius();
       
       FT_output area = 0;
-      if(this->is_full_circle())
+      if(this->is_full_circle() || this->is_degenerated_full_circle())
 	return this->multiply_by_pi(squared_radius);
       else
 	for(unsigned i = 0; i < this->m_boundary_edges.size(); i++)
