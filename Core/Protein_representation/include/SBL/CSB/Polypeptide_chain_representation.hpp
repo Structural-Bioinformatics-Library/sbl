@@ -2799,6 +2799,9 @@ namespace SBL
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
     get_x(const Atom& a)const
     {
+      if(this->m_atom_map.find(a.atom_serial_number()) == this->m_atom_map.end())
+	std::cerr << "Warning : atom not found in covalent structure. Possible causes are : (i) the atom has not been properly loaded, (ii) the atom is not embedded, or (iii) the residue is missing." << std::endl;
+      assert(this->m_atom_map.find(a.atom_serial_number()) != this->m_atom_map.end());
       Particle_rep p = this->m_atom_map.at(a.atom_serial_number());
       return this->m_structure.get_x(this->m_conformation, p);
     }
@@ -2809,6 +2812,9 @@ namespace SBL
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
     get_y(const Atom& a)const
     {
+      if(this->m_atom_map.find(a.atom_serial_number()) == this->m_atom_map.end())
+	std::cerr << "Warning : atom not found in covalent structure. Possible causes are : (i) the atom has not been properly loaded, (ii) the atom is not embedded, or (iii) the residue is missing." << std::endl;
+      assert(this->m_atom_map.find(a.atom_serial_number()) != this->m_atom_map.end());
       Particle_rep p = this->m_atom_map.at(a.atom_serial_number());
       return this->m_structure.get_y(this->m_conformation, p);
     }
@@ -2819,6 +2825,9 @@ namespace SBL
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
     get_z(const Atom& a)const
     {
+      if(this->m_atom_map.find(a.atom_serial_number()) == this->m_atom_map.end())
+	std::cerr << "Warning : atom not found in covalent structure. Possible causes are : (i) the atom has not been properly loaded, (ii) the atom is not embedded, or (iii) the residue is missing." << std::endl;
+      assert(this->m_atom_map.find(a.atom_serial_number()) != this->m_atom_map.end());
       Particle_rep p = this->m_atom_map.at(a.atom_serial_number());
       return this->m_structure.get_z(this->m_conformation, p);
     }
@@ -2829,6 +2838,8 @@ namespace SBL
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
     get_x(const Atom& a)
     {
+      if(this->m_atom_map.find(a.atom_serial_number()) == this->m_atom_map.end())
+	std::cerr << "Warning : atom not found in covalent structure. Possible causes are : (i) the atom has not been properly loaded, (ii) the atom is not embedded, or (iii) the residue is missing." << std::endl;
       assert(this->m_atom_map.find(a.atom_serial_number()) != this->m_atom_map.end());
       Particle_rep p = this->m_atom_map.at(a.atom_serial_number());
       return this->m_structure.get_x(this->m_conformation, p);
@@ -2840,6 +2851,8 @@ namespace SBL
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
     get_y(const Atom& a)
     {
+      if(this->m_atom_map.find(a.atom_serial_number()) == this->m_atom_map.end())
+	std::cerr << "Warning : atom not found in covalent structure. Possible causes are : (i) the atom has not been properly loaded, (ii) the atom is not embedded, or (iii) the residue is missing." << std::endl;
       assert(this->m_atom_map.find(a.atom_serial_number()) != this->m_atom_map.end());
       Particle_rep p = this->m_atom_map.at(a.atom_serial_number());
       return this->m_structure.get_y(this->m_conformation, p);
@@ -2851,6 +2864,8 @@ namespace SBL
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
     get_z(const Atom& a)
     {
+      if(this->m_atom_map.find(a.atom_serial_number()) == this->m_atom_map.end())
+	std::cerr << "Warning : atom not found in covalent structure. Possible causes are : (i) the atom has not been properly loaded, (ii) the atom is not embedded, or (iii) the residue is missing." << std::endl;
       Particle_rep p = this->m_atom_map.at(a.atom_serial_number());
       return this->m_structure.get_z(this->m_conformation, p);
     }
@@ -2922,6 +2937,8 @@ namespace SBL
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
     get_phi_angle(const Residue& res) const
     {
+      if(res.residue_sequence_number() == m_N_terminal->residue_sequence_number())
+	std::cerr << "Warning : trying to compute phi angle on the N terminal residue" << std::endl;
       assert(res.residue_sequence_number() != m_N_terminal->residue_sequence_number());
       Internal_coordinates ic;
       Particle_rep c1, n, ca, c2;
