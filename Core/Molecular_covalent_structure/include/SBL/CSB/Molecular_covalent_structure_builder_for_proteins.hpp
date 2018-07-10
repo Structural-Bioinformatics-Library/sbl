@@ -1719,39 +1719,18 @@ namespace SBL
     make_residues(InputIterator begin, InputIterator end, CovalentStructure& S)const
     {
       InputIterator it = begin;
-
       //Get the position of the last residue that is not water
-      std::size_t nb = 0;
-      for(std::size_t i = 0; it != end; it++, i++)
-	if((*it).residue_name().compare("HOH") != 0)
-	  nb = i;
-      if(nb == 0)
-	return;
-
-      it = begin;
-      
+      std::size_t nb = std::distance(begin, end);     
       InputIterator jt = it; std::advance(jt, nb-1);
       if(it == jt)
 	{
 	  this->make_residue(*it, S);
 	  return;
 	}
-
-      while(it != jt && (*it).residue_name().compare("HOH") == 0)
-	it++;
-      if(it == jt){
-	InputIterator kt = it;
-	kt++;
-	if((*kt).residue_name().compare("HOH") == 0)
-	  return;
-      }
       
       Particle_rep c = this->make_first_residue(*it, S);
-      Particle_rep n;
-
+      Particle_rep n;	
       it++;
-      while(it != jt && (*it).residue_name().compare("HOH") == 0)
-	it++;
       while(it != jt)
 	{
 	  std::pair<Particle_rep, Particle_rep> p = this->make_residue(*it, S);
@@ -1759,8 +1738,6 @@ namespace SBL
 	  S.add_bond(c, n);
 	  c = p.second;
 	  it++;
-	  while(it != jt && (*it).residue_name().compare("HOH") == 0)
-	    it++;
 	}
 	
       n = this->make_last_residue(*it, S);

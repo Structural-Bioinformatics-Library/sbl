@@ -913,12 +913,14 @@ namespace SBL
 	}
 
       std::string chain_ids;
-      for(typename Molecular_system::Model::Chains_iterator it = systems[0].get_model(Self::s_model_number).chains_begin(); it != systems[0].get_model(Self::s_model_number).chains_end(); it++)
-	{
-	  std::ostringstream oss;
-	  oss << it->chain_identifier();
-	  chain_ids += oss.str();
-	}
+      if(ok){
+	for(typename Molecular_system::Model::Chains_iterator it = systems[0].get_model(Self::s_model_number).chains_begin(); it != systems[0].get_model(Self::s_model_number).chains_end(); it++)
+	  {
+	    std::ostringstream oss;
+	    oss << it->chain_identifier();
+	    chain_ids += oss.str();
+	  }
+      }
       return chain_ids;
     }
 
