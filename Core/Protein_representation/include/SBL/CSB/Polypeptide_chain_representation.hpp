@@ -512,10 +512,10 @@ namespace SBL
 
     public:
 
-      //! \fn void set_conformation(const Conformation_type& C)
+      //! \fn void set_conformation(Conformation_type& C)
       //! \brief Modify the conformation
       //! \param C Reference to the new conformation 
-      inline void set_conformation(const Conformation_type& C);
+      inline void set_conformation(Conformation_type& C);
 
       //! @}
       //! \name Internal modifiers
@@ -893,7 +893,7 @@ namespace SBL
 
       bool operator()(const Dihedral_angle& t)const
       {
-        return ((t.get_left_atom().atom_name().compare("C") == 0) & (t.get_left_center_atom().atom_name().compare("N") == 0) & (t.get_right_center_atom().atom_name().compare("CA") == 0) & (t.get_right_atom().atom_name().compare("C") == 0));
+        return ((t.get_left_atom().atom_name().compare("C") == 0) && (t.get_left_center_atom().atom_name().compare("N") == 0) && (t.get_right_center_atom().atom_name().compare("CA") == 0) && (t.get_right_atom().atom_name().compare("C") == 0));
       }
     };
 
@@ -904,7 +904,7 @@ namespace SBL
 
       bool operator()(const Dihedral_angle& t)const
       {
-        return ((t.get_left_atom().atom_name().compare("CA") == 0) & (t.get_left_center_atom().atom_name().compare("C") == 0) & (t.get_right_center_atom().atom_name().compare("N") == 0) & (t.get_right_atom().atom_name().compare("CA") == 0));
+        return ((t.get_left_atom().atom_name().compare("CA") == 0) && (t.get_left_center_atom().atom_name().compare("C") == 0) && (t.get_right_center_atom().atom_name().compare("N") == 0) && (t.get_right_atom().atom_name().compare("CA") == 0));
       }
     };
 
@@ -915,7 +915,7 @@ namespace SBL
 
       bool operator()(const Dihedral_angle& t)const
       {
-        return ((t.get_left_atom().atom_name().compare("N") == 0) & (t.get_left_center_atom().atom_name().compare("CA") == 0) & (t.get_right_center_atom().atom_name().compare("C") == 0) & (t.get_right_atom().atom_name().compare("N") == 0));
+        return ((t.get_left_atom().atom_name().compare("N") == 0) && (t.get_left_center_atom().atom_name().compare("CA") == 0) && (t.get_right_center_atom().atom_name().compare("C") == 0) && (t.get_right_atom().atom_name().compare("N") == 0));
       }
     };
 
@@ -987,7 +987,7 @@ namespace SBL
         //get the interal bond reps
         std::pair<bool, Bond_rep> bond1 = this->m_P->m_structure.get_bond_rep(a, b);
         std::pair<bool, Bond_rep> bond2 = this->m_P->m_structure.get_bond_rep(b, c);
-        assert(bond1.first & bond2.first);
+        assert(bond1.first && bond2.first);
 
         //get the internal bond angle rep
         std::pair<bool, Bond_angle_rep> bond_angle = this->m_P->m_structure.get_bond_angle_rep(bond1.second, bond2.second);
@@ -1080,7 +1080,7 @@ namespace SBL
         std::pair<bool, Bond_rep> bond1 = this->m_P->m_structure.get_bond_rep(a, b);
         std::pair<bool, Bond_rep> bond2 = this->m_P->m_structure.get_bond_rep(b, c);
         std::pair<bool, Bond_rep> bond3 = this->m_P->m_structure.get_bond_rep(c, d);
-        assert(bond1.first & bond2.first & bond3.first);
+        assert(bond1.first && bond2.first && bond3.first);
 
         //get the internal bond angle rep
         std::pair<bool, Torsion_angle_rep> dihedral_angle = this->m_P->m_structure.get_torsion_angle_rep(bond1.second, bond2.second, bond3.second);
@@ -1556,13 +1556,14 @@ namespace SBL
             else
               {
                 Particle_rep p = this->m_current + 1;
-                while(!(this->m_P->get_covalent_structure().has_model(p) & next_atom.compare((*this->m_P)[m_current]->atom_name()) == 0) |
-                      p == this->m_P->get_covalent_structure().get_number_of_particles())
-                  p++;
-                if(p == this->m_P->get_covalent_structure().get_number_of_particles())
-                  this->m_current = this->m_end;
-                else
-                  this->m_current = p;
+                while(p < this->m_P->get_covalent_structure().get_number_of_particles() &&
+                      !(this->m_P->get_covalent_structure().has_model(p) && next_atom.compare((*this->m_P)[p]->atom_name()) == 0))
+                  {
+                    //This would mean that the break occurs at the end of the PDB, should not happen (the covalent structure would not be built)
+                    assert(p != this->m_P->get_covalent_structure().get_number_of_particles());
+                    p++;
+                  }
+                this->m_current = p;
               }
           }
         return *this;
@@ -1699,13 +1700,15 @@ namespace SBL
             else
               {
                 Particle_rep p = this->m_current + 1;
-                while(!(this->m_P->get_covalent_structure().has_model(p) & next_atom.compare((*this->m_P)[m_current]->atom_name()) == 0) |
-                      p == this->m_P->get_covalent_structure().get_number_of_particles())
-                  p++;
-                if(p == this->m_P->get_covalent_structure().get_number_of_particles())
-                  this->m_current = this->m_end;
-                else
-                  this->m_current = p;
+                while(p < this->m_P->get_covalent_structure().get_number_of_particles() &&
+                      !(this->m_P->get_covalent_structure().has_model(p) && next_atom.compare((*this->m_P)[p]->atom_name()) == 0))
+                  {
+                    //This would mean that the break occurs at the end of the PDB, should not happen (the covalent structure would not be built)
+                    assert(p != this->m_P->get_covalent_structure().get_number_of_particles());
+                    p++;
+                  }
+
+                this->m_current = p;
               }
           }
         return *this;
@@ -1750,7 +1753,7 @@ namespace SBL
       Bond_iterator(Self* P, Base_iterator current, Base_iterator end)
         : m_P(P),
           m_current(current),
-          m_end(m_end)
+          m_end(end)
       {}
 
     public:
@@ -1785,6 +1788,7 @@ namespace SBL
           return *this;
 
         this->m_current++;
+        return *this;
       }
 
       friend Bond_iterator& operator++(Bond_iterator& it, int)
@@ -1907,7 +1911,7 @@ namespace SBL
       Bond_angle_iterator(Self* P, Base_iterator current, Base_iterator end)
         : m_P(P),
           m_current(current),
-          m_end(m_end)
+          m_end(end)
       {}
 
     public:
@@ -1942,6 +1946,7 @@ namespace SBL
           return *this;
 
         this->m_current++;
+        return *this;
       }
 
       friend Bond_angle_iterator& operator++(Bond_angle_iterator& it, int)
@@ -2073,7 +2078,7 @@ namespace SBL
       Dihedral_angle_iterator(Self* P, Base_iterator current, Base_iterator end)
         : m_P(P),
           m_current(current),
-          m_end(m_end)
+          m_end(end)
       {}
 
     public:
@@ -2108,6 +2113,7 @@ namespace SBL
           return *this;
         
         this->m_current++;
+        return *this;
       }
 
       friend Dihedral_angle_iterator& operator++(Dihedral_angle_iterator& it, int)
@@ -2793,9 +2799,6 @@ namespace SBL
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
     get_x(const Atom& a)const
     {
-      if(this->m_atom_map.find(a.atom_serial_number()) == this->m_atom_map.end())
-	std::cerr << "Warning : atom not found in covalent structure. Possible causes are : (i) the atom has not been properly loaded, (ii) the atom is not embedded, or (iii) the residue is missing." << std::endl;
-      assert(this->m_atom_map.find(a.atom_serial_number()) != this->m_atom_map.end());
       Particle_rep p = this->m_atom_map.at(a.atom_serial_number());
       return this->m_structure.get_x(this->m_conformation, p);
     }
@@ -2806,9 +2809,6 @@ namespace SBL
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
     get_y(const Atom& a)const
     {
-      if(this->m_atom_map.find(a.atom_serial_number()) == this->m_atom_map.end())
-	std::cerr << "Warning : atom not found in covalent structure. Possible causes are : (i) the atom has not been properly loaded, (ii) the atom is not embedded, or (iii) the residue is missing." << std::endl;
-      assert(this->m_atom_map.find(a.atom_serial_number()) != this->m_atom_map.end());
       Particle_rep p = this->m_atom_map.at(a.atom_serial_number());
       return this->m_structure.get_y(this->m_conformation, p);
     }
@@ -2819,9 +2819,6 @@ namespace SBL
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
     get_z(const Atom& a)const
     {
-      if(this->m_atom_map.find(a.atom_serial_number()) == this->m_atom_map.end())
-	std::cerr << "Warning : atom not found in covalent structure. Possible causes are : (i) the atom has not been properly loaded, (ii) the atom is not embedded, or (iii) the residue is missing." << std::endl;
-      assert(this->m_atom_map.find(a.atom_serial_number()) != this->m_atom_map.end());
       Particle_rep p = this->m_atom_map.at(a.atom_serial_number());
       return this->m_structure.get_z(this->m_conformation, p);
     }
@@ -2832,8 +2829,6 @@ namespace SBL
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
     get_x(const Atom& a)
     {
-      if(this->m_atom_map.find(a.atom_serial_number()) == this->m_atom_map.end())
-	std::cerr << "Warning : atom not found in covalent structure. Possible causes are : (i) the atom has not been properly loaded, (ii) the atom is not embedded, or (iii) the residue is missing." << std::endl;
       assert(this->m_atom_map.find(a.atom_serial_number()) != this->m_atom_map.end());
       Particle_rep p = this->m_atom_map.at(a.atom_serial_number());
       return this->m_structure.get_x(this->m_conformation, p);
@@ -2845,8 +2840,6 @@ namespace SBL
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
     get_y(const Atom& a)
     {
-      if(this->m_atom_map.find(a.atom_serial_number()) == this->m_atom_map.end())
-	std::cerr << "Warning : atom not found in covalent structure. Possible causes are : (i) the atom has not been properly loaded, (ii) the atom is not embedded, or (iii) the residue is missing." << std::endl;
       assert(this->m_atom_map.find(a.atom_serial_number()) != this->m_atom_map.end());
       Particle_rep p = this->m_atom_map.at(a.atom_serial_number());
       return this->m_structure.get_y(this->m_conformation, p);
@@ -2858,9 +2851,6 @@ namespace SBL
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
     get_z(const Atom& a)
     {
-      if(this->m_atom_map.find(a.atom_serial_number()) == this->m_atom_map.end())
-	std::cerr << "Warning : atom not found in covalent structure. Possible causes are : (i) the atom has not been properly loaded, (ii) the atom is not embedded, or (iii) the residue is missing." << std::endl;
-      assert(this->m_atom_map.find(a.atom_serial_number()) != this->m_atom_map.end());
       Particle_rep p = this->m_atom_map.at(a.atom_serial_number());
       return this->m_structure.get_z(this->m_conformation, p);
     }
@@ -2932,8 +2922,6 @@ namespace SBL
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
     get_phi_angle(const Residue& res) const
     {
-      if(res.residue_sequence_number() == m_N_terminal->residue_sequence_number())
-	std::cerr << "Warning : trying to compute phi angle on the N terminal residue" << std::endl;
       assert(res.residue_sequence_number() != m_N_terminal->residue_sequence_number());
       Internal_coordinates ic;
       Particle_rep c1, n, ca, c2;
@@ -2958,7 +2946,7 @@ namespace SBL
       std::pair<bool, Bond_rep> bond1 = this->m_structure.get_bond_rep(c1, n);
       std::pair<bool, Bond_rep> bond2 = this->m_structure.get_bond_rep(n, ca);
       std::pair<bool, Bond_rep> bond3 = this->m_structure.get_bond_rep(ca, c2);
-      assert(bond1.first & bond2.first & bond3.first);
+      assert(bond1.first && bond2.first && bond3.first);
 
       //get the internal bond angle rep
       std::pair<bool, Torsion_angle_rep> dihedral_angle = this->m_structure.get_torsion_angle_rep(bond1.second, bond2.second, bond3.second);
@@ -2997,7 +2985,7 @@ namespace SBL
       std::pair<bool, Bond_rep> bond1 = this->m_structure.get_bond_rep(n1, ca);
       std::pair<bool, Bond_rep> bond2 = this->m_structure.get_bond_rep(ca, c);
       std::pair<bool, Bond_rep> bond3 = this->m_structure.get_bond_rep(c, n2);
-      assert(bond1.first & bond2.first & bond3.first);
+      assert(bond1.first && bond2.first && bond3.first);
 
       //get the internal bond angle rep
       std::pair<bool, Torsion_angle_rep> dihedral_angle = this->m_structure.get_torsion_angle_rep(bond1.second, bond2.second, bond3.second);
@@ -3047,7 +3035,7 @@ namespace SBL
       std::pair<bool, Bond_rep> bond1 = this->m_structure.get_bond_rep(ca1, c);
       std::pair<bool, Bond_rep> bond2 = this->m_structure.get_bond_rep(c, n);
       std::pair<bool, Bond_rep> bond3 = this->m_structure.get_bond_rep(n, ca2);
-      assert(bond1.first & bond2.first & bond3.first);
+      assert(bond1.first && bond2.first && bond3.first);
 
       //get the internal bond angle rep
       std::pair<bool, Torsion_angle_rep> dihedral_angle = this->m_structure.get_torsion_angle_rep(bond1.second, bond2.second, bond3.second);
@@ -3157,14 +3145,6 @@ namespace SBL
     get_conformation()const
     {
       return this->m_conformation;
-    };
-
-    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
-    void
-    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
-    set_conformation(const ConformationType& conformation)
-    {
-      this->m_conformation = conformation;
     };
 
   }//end namespace CSB
