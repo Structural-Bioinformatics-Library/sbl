@@ -404,10 +404,17 @@ namespace SBL
 	std::vector<typename CGAL::Cartesian<FT>::Point_3> C1;
 	for(std::size_t i = 0; i < Conformation_traits::dimension(*s)/3; i++)
 	  C1.push_back(typename CGAL::Cartesian<FT>::Point_3(Conformation_traits::at(*s,3*i), Conformation_traits::at(*s,3*i+1), Conformation_traits::at(*s,3*i+2)));
-	std::vector<FT> aligned;
+	std::vector<typename CGAL::Cartesian<FT>::Point_3> aligned;
 	rigid_registration(C2, C1, std::back_inserter(aligned));
+	std::vector<FT> coords;
+	for(std::size_t i = 0; i < aligned.size(); i++)
+	  {
+	    coords.push_back(aligned[i].x());
+	    coords.push_back(aligned[i].y());
+	    coords.push_back(aligned[i].z());
+	  }
 	EL_sample_type a;
-	Conformation_traits::build(aligned.size(), aligned.begin(), aligned.end(), a);
+	Conformation_traits::build(coords.size(), coords.begin(), coords.end(), a);
 	to_pdb(a, out_pdb);
       }
     out_pdb.close();
@@ -476,9 +483,15 @@ namespace SBL
     for(unsigned i = 0; i < Conformation_traits::dimension(*r)/3; i++)
       C2.push_back(typename CGAL::Cartesian<FT>::Point_3(Conformation_traits::at(*r,3*i), Conformation_traits::at(*r,3*i+1), Conformation_traits::at(*r,3*i+2)));
     Rigid_registration rigid_registration;
-    std::vector<FT> aligned;
+    std::vector<typename CGAL::Cartesian<FT>::Point_3> aligned;
     rigid_registration(C2, C1, std::back_inserter(aligned));
-    Conformation_traits::build(aligned.size(), aligned.begin(), aligned.end(), a);
+    std::vector<FT> coords;
+    for(std::size_t i = 0; i < aligned.size(); i++)
+      {
+	coords.push_back(aligned[i].x());
+	coords.push_back(aligned[i].y());
+	coords.push_back(aligned[i].z());
+      }
 	
     std::ostringstream oss_pdb;
     oss_pdb << prefix << "_minima" << this->m_explorer->get_number_of_samples() << ".pdb";

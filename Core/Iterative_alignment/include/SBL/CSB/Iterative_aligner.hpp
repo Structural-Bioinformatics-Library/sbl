@@ -277,7 +277,7 @@ namespace SBL
       Point_cloud_rigid_registration_3 weighted_registration, registration;
       std::vector<double> weights;
       Point_cloud cloud_1, cloud_2;
-      std::vector<double> registered_points;
+      std::vector<Point_3> registered_points;
 
       //Get the weights and points for the first registration
       // The seed type contains a pair: 1. Score, 2. Alignment_pair
@@ -297,7 +297,7 @@ namespace SBL
       //Get the transformed cloud 
       Point_cloud t_cloud_2;
       for(std::size_t i = 0; i < cloud_2.size(); i++)
-        t_cloud_2.push_back(Point_3(registered_points[3 * i], registered_points[3 * i + 1], registered_points[3 * i + 2]));
+        t_cloud_2.push_back(registered_points[i]);
 
       //after first registration we keep the calphas whose distance is smaller than 7 angstroms
       Point_cloud filtered_cloud_1, filtered_cloud_2;
@@ -325,7 +325,7 @@ namespace SBL
       registered_points.clear();
       registration.transform(this->m_point_cloud_2, centroid_2, std::back_inserter(registered_points));
       for(std::size_t i = 0; i < this->m_point_cloud_2.size(); i++)
-        this->m_point_cloud_2[i] = Point_3(registered_points[3 * i], registered_points[3 * i + 1], registered_points[3 * i + 2]);
+        this->m_point_cloud_2[i] = registered_points[i];
 
       return true;
     };
@@ -400,7 +400,7 @@ namespace SBL
     {
       Point_cloud_rigid_registration_3 registration; 
       Point_cloud cloud_1, cloud_2;
-      std::vector<double> registered_points;
+      std::vector<Point_3> registered_points;
 
       //Get the points for the registration
       for(typename Alignment_type::const_iterator it = alignment.begin();
@@ -418,7 +418,7 @@ namespace SBL
       Point_3 centroid_2 = CGAL::centroid(cloud_2.begin(), cloud_2.end());
       registration.transform(this->m_point_cloud_2, centroid_2, std::back_inserter(registered_points));
       for(std::size_t i = 0; i < this->m_point_cloud_2.size(); i++)
-        this->m_point_cloud_2[i] = Point_3(registered_points[3 * i], registered_points[3 * i + 1], registered_points[3 * i + 2]);
+        this->m_point_cloud_2[i] = registered_points[i];
     };
 
     template <class StructureType, class Seeder, class ScoreComputer>

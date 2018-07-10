@@ -7,6 +7,7 @@ if(SBL_FOUND)
 
   include(${SBL_USE_FILE})  
 
+  create_sbl_program(example_RMSD_cartesian_3)
   create_sbl_program(example_least_RMSD_cartesian)
   create_sbl_program(example_angular_distance)
   create_sbl_program(example_squared_RMSD_internal_distance)

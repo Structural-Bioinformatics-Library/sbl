@@ -119,6 +119,8 @@ namespace SBL
       typedef Eigen::Matrix<FT, Eigen::Dynamic, Eigen::Dynamic>     Matrix;
 
       typedef CGAL::Cartesian<FT>                                   K;
+
+    public:
       
       typedef typename K::Point_3                                   Point_3;
 
@@ -195,22 +197,26 @@ namespace SBL
 
       //! Transform a set of 3D points into a container of concatenated coordinates
       template <class PointContainer, class OutputIterator>
-      inline OutputIterator points_to_coordinates(const PointContainer& x, OutputIterator out)const; 
+      inline OutputIterator points_to_coordinates(const PointContainer& x, OutputIterator out)const;
+      
+      //! Hard copy a set of 3D points
+      template <class PointContainer, class OutputIterator>
+      inline OutputIterator points_to_points(const PointContainer& x, OutputIterator out)const; 
 
     public: 
     
       //! Return the reference centroid if any
       inline const Point_3& get_reference_centroid(void)const; 
     
-      //! Make the rigid registration of the input points w.r.t the internal transformation.
+      //! Make the rigid registration of the input points w.r.t the internal transformation, and output the transformed points.
       template <class PointContainer, class OutputIterator>
       inline OutputIterator transform(const PointContainer& points, OutputIterator out)const; 
 
-      //! Make the rigid registration of the input points w.r.t the internal transformation and the given centroid.
+      //! Make the rigid registration of the input points w.r.t the internal transformation and the given centroid, and output the transformed points.
       template <class PointContainer, class OutputIterator>
       inline OutputIterator transform(const PointContainer& points, const Point_3& ref_centroid, OutputIterator out)const; 
     
-      //! Same as before, but input is coordinates
+      //! Same as before, but input and output are coordinates
       template <class InputIterator, class OutputIterator>
       inline OutputIterator transform(unsigned size, InputIterator begin, InputIterator end, OutputIterator out)const;
   
@@ -547,6 +553,17 @@ namespace SBL
 	  *out = (*it_x)[j];
       return out;
     }
+      
+    template <class FT>
+    template <class PointContainer, class OutputIterator>
+    OutputIterator
+    T_Point_cloud_rigid_registration_3<FT>::points_to_points(const PointContainer& x, OutputIterator out)const
+    {
+      typename PointContainer::const_iterator it_x = x.begin(); 
+      for(; it_x != x.end(); it_x++)
+	*out = *it_x;
+      return out;
+    }
     
     template <class FT>
     const typename T_Point_cloud_rigid_registration_3<FT>::Point_3&
@@ -561,13 +578,18 @@ namespace SBL
     T_Point_cloud_rigid_registration_3<FT>::transform(const PointContainer& x, OutputIterator out)const
     {
       if(!this->m_has_transformation)
-        return this->points_to_coordinates(x, out);
+        return this->points_to_points(x, out);
 
       Point_3 centroid_x = this->compute_centroid(x, false);
       Matrix X = this->compute_centered_matrix(x, centroid_x);
 
       //6. rotates X to Y, and translates it back from the centroid of Y
-      return this->make_transformation(X, x.size(), x.front().dimension(), out);
+      std::vector<FT> T;
+      this->make_transformation(X, x.size(), x.front().dimension(), std::back_inserter(T));
+      for(std::size_t i = 0; i < T.size()/3; i++)
+	*out = typename PointContainer::value_type(T[3*i], T[3*i+1], T[3*i+2]);
+	
+      return out;
     }
     
     template <class FT>
@@ -576,7 +598,7 @@ namespace SBL
     T_Point_cloud_rigid_registration_3<FT>::transform(const PointContainer& x, const Point_3& ref_centroid, OutputIterator out)const
     {
       if(!this->m_has_transformation)
-        return this->points_to_coordinates(x, out);
+        return this->points_to_points(x, out);
 
       assert(!x.empty());
       assert(x.front().dimension() == 3);
@@ -587,7 +609,11 @@ namespace SBL
       Matrix X = this->compute_centered_matrix(x, ref_centroid);
 
       //6. rotates X to Y, and translates it back from the centroid of Y
-      return this->make_transformation(X, x.size(), x.front().dimension(), out);
+      std::vector<FT> T;
+      this->make_transformation(X, x.size(), x.front().dimension(), std::back_inserter(T));
+      for(std::size_t i = 0; i < T.size()/3; i++)
+	*out = typename PointContainer::value_type(T[3*i], T[3*i+1], T[3*i+2]);	
+      return out;
     }
 
     template <class FT>
@@ -645,7 +671,11 @@ namespace SBL
 
       this->compute_transformation(X, Y, dimension);
 
-      return this->make_transformation(Y, y.size(), dimension, out);
+      std::vector<FT> T;
+      this->make_transformation(Y, y.size(), dimension, std::back_inserter(T));
+      for(std::size_t i = 0; i < T.size()/3; i++)
+	*out = typename PointContainer1::value_type(T[3*i], T[3*i+1], T[3*i+2]);
+      return out;
     }
   
     template <class FT>
@@ -655,28 +685,46 @@ namespace SBL
 						       unsigned size_2, InputIterator2 begin_2, InputIterator2 end_2,
 						       OutputIterator out)
     {
-      std::vector<Point_3> X;
-      std::vector<Point_3> Y;
+      std::vector<Point_3> x;
+      std::vector<Point_3> y;
       InputIterator1 it_1 = begin_1;
       InputIterator2 it_2 = begin_2;
       for(std::size_t i = 0; i < size_1/3; i++)
 	{
-	  FT x = *it_1;
+	  FT ax = *it_1;
 	  it_1++;
-	  FT y = *it_1;
+	  FT ay = *it_1;
 	  it_1++;
-	  FT z = *it_1;
+	  FT az = *it_1;
 	  it_1++;
-	  X.push_back(Point_3(x, y, z));
-	  x = *it_2;
+	  x.push_back(Point_3(ax, ay, az));
+	  ax = *it_2;
 	  it_2++;
-	  y = *it_2;
+	  ay = *it_2;
 	  it_2++;
-	  z = *it_2;
+	  az = *it_2;
 	  it_2++;
-	  Y.push_back(Point_3(x, y, z));
+	  y.push_back(Point_3(ax, ay, az));
 	}
-      return (*this)(X, Y, out);
+
+      this->m_has_transformation = true;
+      
+      assert(!x.empty());
+      assert(!y.empty());
+      assert(x.front().dimension() == y.front().dimension());
+      assert(x.front().dimension() == 3);
+      assert(x.size() == y.size());
+      
+      this->m_centroid = this->compute_centroid(x);
+      Matrix X = this->compute_centered_matrix(x, this->m_centroid);
+
+      unsigned dimension = y.front().dimension();
+      Point_3 centroid_y = this->compute_centroid(y);
+      Matrix Y = this->compute_centered_matrix(y, centroid_y);
+
+      this->compute_transformation(X, Y, dimension);
+
+      return this->make_transformation(Y, y.size(), dimension, out);
     }
   
     template <class FT>

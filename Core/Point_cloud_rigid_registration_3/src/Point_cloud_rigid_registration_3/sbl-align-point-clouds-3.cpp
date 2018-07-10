@@ -80,12 +80,12 @@ int main(int argc, char *argv[])
 				    loader.get_data(1)[i][j*3 + 1],
 				    loader.get_data(1)[i][j*3 + 2]));
 
-      std::vector<K::FT> registered_cloud;
+      std::vector<K3::Point_3> registered_cloud;
       registration(reference_cloud, cloud, std::back_inserter(registered_cloud));
 
-      out << registered_cloud.size();
+      out << registered_cloud.size()*3;
       for(unsigned j = 0; j < registered_cloud.size(); j++)
-	out << " " << registered_cloud[j];
+	out << " " << registered_cloud[j].x() << " " << registered_cloud[j].y() << " " << registered_cloud[j].z();
       out << std::endl;
       ++show_progress;
     }

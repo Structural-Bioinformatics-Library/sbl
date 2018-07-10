@@ -853,7 +853,7 @@ namespace SBL
     {
       this->build_volumes_from_spherical_caps();
       this->build_volumes_from_restrictions();
- 
+      
       this->m_total_volume = 0;
       this->m_total_area = 0;
 

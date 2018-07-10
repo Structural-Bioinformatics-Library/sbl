@@ -76,6 +76,7 @@ namespace SBL
     {    
       typename ParticleTraits::Particle_type*       atom;
       int                                           res_id;
+      char                                          ins_code;
       std::string                                   res_name;
       std::string                                   atom_name;
       char                                          chain_id;
@@ -103,6 +104,8 @@ namespace SBL
 
       inline static int residue_sequence_number(const Particle_info& p){return p.res_id;}
 
+      inline static char insertion_code(const Particle_info& p){return p.ins_code;}
+
       inline static std::string residue_name(const Particle_info& p){return p.res_name;}
 
       inline static std::string atom_name(const Particle_info& p){return p.atom_name;}
@@ -128,6 +131,10 @@ namespace SBL
 	    return true;
 	  if(Self::residue_sequence_number(p) > Self::residue_sequence_number(q))
 	    return false;
+	  if(Self::insertion_code(p) < Self::insertion_code(q))
+	    return true;
+	  if(Self::insertion_code(p) > Self::insertion_code(q))
+	    return false;
 	  return Self::atom_name(p) < Self::atom_name(q);
 	}
 
@@ -141,6 +148,21 @@ namespace SBL
 	  Particle_info info;
 	  info.chain_id = chain_id;
 	  info.res_id = res_id;
+	  info.ins_code = ' ';
+	  info.atom_name = atom_name;
+	  info.res_name = res_name;
+	  if(ter > 0)
+	    info.res_name = "N" + info.res_name;
+	  else if(ter < 0)
+	    info.res_name = "C" + info.res_name;
+	  return info;
+	}
+	inline Particle_info operator()(const Covalent_structure& S, char chain_id, int res_id, char ins_code, const std::string& res_name, const std::string& atom_name, int ter = 0)const
+	{
+	  Particle_info info;
+	  info.chain_id = chain_id;
+	  info.res_id = res_id;
+	  info.ins_code = ins_code;
 	  info.atom_name = atom_name;
 	  info.res_name = res_name;
 	  if(ter > 0)
@@ -155,6 +177,7 @@ namespace SBL
 	  info.atom = &a;
 	  info.chain_id = a.residue().chain().chain_identifier();
 	  info.res_id = a.residue().residue_sequence_number();
+	  info.ins_code = a.residue().insertion_code();
 	  auto it = a.residue().chain().residues_begin();
 	  int nb = std::distance(a.residue().chain().residues_begin(),
 				 a.residue().chain().residues_end());
@@ -192,6 +215,18 @@ namespace SBL
 	{
 	  Particle_info info;
 	  info.res_id = res_id;
+	  info.ins_code = ' ';
+	  //If atom is XHH3, then converts it to HH3X :
+	  info.atom_name = atom_name;
+	  info.atom_name = Aliases()(info.atom_name);
+	  info.chain_id = chain_id;
+	  return S.find_particle(info);
+	}
+	inline std::pair<bool, Particle_rep> operator()(const Covalent_structure& S, char chain_id, int res_id, char ins_code, std::string atom_name = "CA")const
+	{
+	  Particle_info info;
+	  info.res_id = res_id;
+	  info.ins_code = ins_code;
 	  //If atom is XHH3, then converts it to HH3X :
 	  info.atom_name = atom_name;
 	  info.atom_name = Aliases()(info.atom_name);

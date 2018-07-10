@@ -25,7 +25,7 @@ int main(int argc, char *argv[])
   in.close();
 
   Point_cloud_rigid_registration_3 registration;
-  std::vector<K::FT> points_registered;
+  std::vector<K::Point_3> points_registered;
   std::vector<Point_3> points_transformed;
 
   std::mt19937 gen(1); //Standard mersenne_twister_engine seeded with rd()
@@ -46,7 +46,7 @@ int main(int argc, char *argv[])
   //Comptes the distance between pairs of 3D points
   K::FT d = 0;
   for(unsigned i = 0;i < points.size(); i++)
-    d += (points[i] - Point_3(points_registered[3*i], points_registered[3*i + 1], points_registered[3*i + 2])).squared_length()/(K::FT)points.size();
+    d += (points[i] - points_registered[i]).squared_length()/(K::FT)points.size();
   
   std::cout << "Rotated and Translated Registration: " << d << std::endl;
 

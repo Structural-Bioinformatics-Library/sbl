@@ -247,6 +247,9 @@ namespace SBL
       //! When several models are in a PDB file, select one of them.
       static unsigned                                    s_model_number;
 
+      //! Tag for checking if the PDB is coherent.
+      static unsigned                                    s_pdb_checker;
+
       //! List of chains to be loaded (if empty, all of them are loaded).
       static std::vector<std::string>                    s_loaded_chains;
 
@@ -377,6 +380,9 @@ namespace SBL
     
     private:
 
+      //! Checks that the loaded PDB files are coherent.
+      inline void check_pdb(std::ostream& out)const;
+
       //! Checks that the input file name is valid for this loader.
       inline bool check_options(const std::string& file_name, std::string& message)const;
 
@@ -484,6 +490,9 @@ namespace SBL
 
     template <class ESBTLMolecularSystem, class PDBLineFormat>
     unsigned T_PDB_file_loader<ESBTLMolecularSystem, PDBLineFormat>::s_model_number = 1;
+
+    template <class ESBTLMolecularSystem, class PDBLineFormat>
+    unsigned T_PDB_file_loader<ESBTLMolecularSystem, PDBLineFormat>::s_pdb_checker = 0;
 
     template <class ESBTLMolecularSystem, class PDBLineFormat>
     std::vector<std::string> T_PDB_file_loader<ESBTLMolecularSystem, PDBLineFormat>::s_loaded_chains;
@@ -740,7 +749,11 @@ namespace SBL
 
 	("load-chains", 
 	 boost::program_options::value<std::vector<std::string> >(&Self::s_loaded_chains), 
-	 "Subset of chains to be loaded.");
+	 "Subset of chains to be loaded.")
+
+	("pdb-checker", 
+	 boost::program_options::value<unsigned>(&Self::s_pdb_checker)->default_value(0), 
+	 "Checks if the PDB is coherent. Allowed values are:\n 0 (no check, default) \n 1 (warning)\n 2 (error)");
 
       return options;
     }
@@ -762,9 +775,73 @@ namespace SBL
 	  std::cerr << "Problem while parsing input file" << std::endl;
 	  return false;
 	}
+            
+      if(Self::s_pdb_checker > 0)
+	{
+	  if(verbose)
+	    out << "Checking PDB file..." << std::endl;
+	  this->check_pdb(out);
+	}
+      
       if(verbose)
 	this->statistics(out);
       return true;
+    }
+
+    template <class ESBTLMolecularSystem, class PDBLineFormat>
+    void
+    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineFormat>::
+    check_pdb(std::ostream& out)const
+    {
+      for(unsigned i = 0; i < this->m_systems.size(); i++)
+	{
+	  const Molecular_geometric_model& model = this->get_geometric_model(i, Self::get_model_number());
+	  //Count the number of residues, check that each residue has
+	  //a C alpha, and compares the res ids to the number of
+	  //residues.
+	  std::set<int> res_ids;
+	  for(typename Molecular_geometric_model::Residues_const_iterator it = model.residues_begin(); it != model.residues_end(); it++)
+	    {
+	      res_ids.insert(it->residue_sequence_number());
+	      bool has_ca = false;
+	      for(typename Molecular_geometric_model::Chain::Residue::Atoms_const_iterator jt = it->atoms_begin(); !has_ca && jt != it->atoms_end(); jt++)
+		has_ca = (jt->atom_name().compare("CA") == 0);
+	      if(!has_ca)
+		{
+		  if(Self::s_pdb_checker == 1)
+		    out << "Warning : " << i << "th PDB file, model " << Self::get_model_number() << ", residue " << it->residue_name() << " (" << it->residue_sequence_number() << ") has no c-alpha." << std::endl;
+		  else
+		    {
+		      out << "Fatal error : " << i << "th PDB file, model " << Self::get_model_number() << ", residue " << it->residue_name() << " (" << it->residue_sequence_number() << ") has no c-alpha." << std::endl;
+		      exit(EXIT_FAILURE);		      
+		    }
+		}		
+	    }
+
+	  //Get the missing residues, if any
+	  if(*res_ids.rbegin() > res_ids.size())
+	    {
+	      std::ostringstream oss;
+	      int id = 1;
+	      for(typename std::set<int>::const_iterator it = res_ids.begin(); it != res_ids.end(); it++, id++)
+		{
+		  if(id < *it)
+		    {
+		      oss << "(" << id << ", " << (*it-1) << ") ";
+		      id = *it;
+		    }
+		}
+	      
+	      if(Self::s_pdb_checker == 1)
+		out << "Warning : " << i << "th PDB file, model " << Self::get_model_number() << ", missing residues in range(s) : " << oss.str() << std::endl;
+	      else
+		{
+		out << "Fatal error : " << i << "th PDB file, model " << Self::get_model_number() << ", missing residues in range(s) : " << oss.str() << std::endl;
+		  exit(EXIT_FAILURE);		      
+		}
+
+	    }
+	}
     }
 
     template <class ESBTLMolecularSystem, class PDBLineFormat>
