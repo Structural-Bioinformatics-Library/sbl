@@ -57,9 +57,9 @@ import Gnuplot
 from Bio.PDB import PDBParser
 from Bio.PDB import parse_pdb_header
 
-##\sbl_add_package_main_class{PALSE, Python_dico_vs_XML_Etree ,
-##                            A class performing manipulations between python dictionaries and XML Etrees.,
-##                            A class performing manipulations (from python dico to ETRee\, and vice versa) between python dictionaries and XML Etrees.
+##\sbl_add_package_main_class{PALSE, SBL::PALSE::Python_dico_vs_XML_Etree ,
+##                            Manipulations between python dictionaries and XML Etrees.,
+##                            Manipulations (from python dico to ETRee\, and vice versa) between python dictionaries and XML Etrees.
 ##                       }
 class Python_dico_vs_XML_Etree:
 
@@ -122,8 +122,8 @@ class Python_dico_vs_XML_Etree:
 
         ## @}
 
-##\sbl_add_package_main_class{PALSE, BioPDB_vs_XML_Etree , A class performing manipulations between the PDB format from BioPython and XML Etrees.,
-##                    \details A class performing manipulations between the PDB format from BioPython and XML Etrees. The class allows loading directly a text PDB file into an ETree\, without using the PDBML format.  }
+##\sbl_add_package_main_class{PALSE, SBL::PALSE::BioPDB_vs_XML_Etree , Manipulations between the PDB format from BioPython and XML Etrees.,
+##                    \details Manipulations between the PDB format from BioPython and XML Etrees. The class allows loading directly a text PDB file into an ETree\, without using the PDBML format.  }
 class BioPDB_vs_XML_Etree:
 
         ## \name Internal Methods
@@ -278,7 +278,7 @@ class BioPDB_vs_XML_Etree:
 		
         ## @}
 
-##\sbl_add_package_main_class{PALSE, PALSE_xml_DB ,
+##\sbl_add_package_main_class{PALSE, SBL::PALSE::PALSE_xml_DB ,
 ##                     A class to represent XML files having the same hierarchical structure.,
 ##
 ##             	       This class parses a list of xml files\, returns
@@ -788,7 +788,7 @@ class PALSE_xml_DB:
         ## @}
 
 
-##\sbl_add_package_main_class{PALSE, PALSE_DS_manipulator  ,
+##\sbl_add_package_main_class{PALSE, SBL::PALSE::PALSE_DS_manipulator  ,
 ##                     A class providing functions to manipulate python Data Structures in general\, and lists of strings / native python data types in particular.,
 ##                     A class providing functions to manipulate (casts and  operations on lists) python Data Structures in general\, and lists of strings / native python data types in particular.
 ##                       }
@@ -938,7 +938,7 @@ class PALSE_DS_manipulator:
         ## @}
 	
 
-##\sbl_add_package_main_class{PALSE,  PALSE_statistic_handle ,
+##\sbl_add_package_main_class{PALSE,  SBL::PALSE::PALSE_statistic_handle ,
 ##                     A class providing elementary statistics and plotting facilities.,
 ##                     All its functions are static members\, and resort to low level operations borrowed to R and scientific python.
 ##                       }		

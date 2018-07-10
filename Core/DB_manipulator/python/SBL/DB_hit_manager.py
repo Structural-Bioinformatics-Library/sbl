@@ -71,7 +71,7 @@ from time import sleep
 # superclass
 
 
-##\sbl_add_package_main_class{DB_manipulator, Hit_info,
+##\sbl_add_package_main_class{DB_manipulator, SBL::DB_hit_manager::Hit_info,
 ##  Undefined,
 ##  \details Undefined.
 ##}
@@ -103,7 +103,7 @@ class Hit_info:
         return True
         # return self.taxonomy["species"] == other.taxonomy["species"]
 
-##\sbl_add_package_main_class{DB_manipulator, Hits_manager,
+##\sbl_add_package_main_class{DB_manipulator, SBL::DB_hit_manager::Hits_manager,
 ##  Undefined,
 ##  \details Undefined.
 ##}
@@ -293,7 +293,7 @@ class Hits_manager:
         return ranks
 
 
-##\sbl_add_package_main_class{DB_manipulator, Hits_manager_no_annotations,
+##\sbl_add_package_main_class{DB_manipulator, SBL::DB_hit_manager::Hits_manager_no_annotations,
 ##  Undefined,
 ##  \details Undefined.
 ##}

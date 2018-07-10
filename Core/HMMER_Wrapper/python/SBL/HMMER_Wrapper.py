@@ -32,7 +32,7 @@ Author(s)     : Romain Tetley <romaintetley@gmail.com>
                 Frederic Cazals <Frederic.Cazals@inria.fr>
 """
               
-##\sbl_add_package_main_class{HMMER_Wrapper, HMM,
+##\sbl_add_package_main_class{HMMER_Wrapper, SBL::HMMER_Wrapper::HMM,
 ##  HMM wrapper class.,
 ##  \details HMM wrapper class.
 ##}

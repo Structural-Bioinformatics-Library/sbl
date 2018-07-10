@@ -28,10 +28,10 @@ Author(s)     : Romain Tetley <romaintetley@gmail.com>
 import sys
 import sqlite3
 
-##\sbl_add_package_main_class{DB_manipulator, Uniprot_wrapper,
-##  Undefined,
-##  \details Undefined.
-##}
+##\sbl_add_package_main_class{DB_manipulator, SBL::DB_manipulators::Uniprot_wrapper,
+#Undefined,
+#\details Undefined.
+#}
 class Uniprot_wrapper:
 
     def __init__(self, db_path):
@@ -65,10 +65,10 @@ class Uniprot_wrapper:
             print "Problem: %s" % accession_code
             return ""
 
-##\sbl_add_package_main_class{DB_manipulator, NCBI_wrapper,
-##  Undefined,
-##  \details Undefined.
-##}
+##\sbl_add_package_main_class{DB_manipulator, SBL::DB_manipulators::NCBI_wrapper,
+#  Undefined,
+#  \details Undefined.
+#}
 class NCBI_wrapper:
 
     def __init__(self, db_path):

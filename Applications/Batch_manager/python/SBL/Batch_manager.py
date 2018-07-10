@@ -54,7 +54,7 @@ def which(program):
 
         return None
 
-##\sbl_add_package_main_class{Batch_manager, BM_Dataset ,
+##\sbl_add_package_main_class{Batch_manager, SBL::Batch_manager::BM_Dataset ,
 ##                     Data structure representing a dataset\, i.e a collection of files.,
 ##                     The existence of each file added to the dataset is tested.
 ##                       }
@@ -219,7 +219,7 @@ class BM_Dataset:
         ## @}
 
 
-##\sbl_add_package_main_class{Batch_manager, BM_Database ,
+##\sbl_add_package_main_class{Batch_manager, SBL::Batch_manager::BM_Database ,
 ##                     Data structure representing a set of datasets.,
 ##                     The datasets can be added one by one\, or from specification file.
 ##                       }
@@ -310,7 +310,7 @@ class BM_Database:
 
 
 ##\sbl_add_package_internal_class{Batch_manager, 
-##                             \class BM_Dataset_association_rules 
+##                             \class SBL::Batch_manager::BM_Dataset_association_rules 
 ##                             \brief Associate a rule between files of a dataset.
 ##                       }
 class BM_Dataset_association_rules:
@@ -582,7 +582,7 @@ class BM_Dataset_association_rules:
         ## @}
 
 
-##\sbl_add_package_main_class{Batch_manager, BM_Run_specification_tuple ,
+##\sbl_add_package_main_class{Batch_manager, SBL::Batch_manager::BM_Run_specification_tuple ,
 ##                     A list of name-value-pairs to specify one run.,
 ##                     A list of name-value-pairs to specify one run.
 ##                       }
@@ -677,7 +677,7 @@ class BM_Run_specification_tuple:
         ## @}
 
 
-##\sbl_add_package_main_class{Batch_manager, BM_Run_specification_ensemble,
+##\sbl_add_package_main_class{Batch_manager, SBL::Batch_manager::BM_Run_specification_ensemble,
 ##                     A list of run specifications.,
 ##                     It manages also the start of the runs\, in particular when several instances of the same run are required.
 ##                       }
@@ -780,7 +780,7 @@ class BM_Run_specification_ensemble:
 
 
 ##\sbl_add_package_internal_class{Batch_manager,
-##                             \class BM_NFO_set
+##                             \class SBL::Batch_manager::BM_NFO_set
 ##                             \brief Set of non-file options with multiple values.
 ##                     
 ##                             \details This data structure provides the method get_options_list allowing to return all possible combination of non-file options for a run.
@@ -947,7 +947,7 @@ class BM_NFO_set:
 
 
 ##\sbl_add_package_internal_class{Batch_manager,
-##                     \class BM_IFO_set
+##                     \class SBL::Batch_manager::BM_IFO_set
 ##                     \brief Set of input file options with multiple values.
 ##                     \details This data structure provides the method get_options_list allowing to return all possible tuples of input files for a run.
 ##                       }
@@ -1042,7 +1042,7 @@ class BM_IFO_set:
         ## @}
 
 
-##\sbl_add_package_main_class{Batch_manager, BM_Batch,
+##\sbl_add_package_main_class{Batch_manager, SBL::Batch_manager::BM_Batch,
 ##                     Definition of a batch with a data set\, and specification of runs.,
 ##                     The functionnality are :
 ##                     \li loading the batch from a couple (dataset\, specification_file)\,

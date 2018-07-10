@@ -29,7 +29,7 @@ Author(s)     : Romain Tetley <romaintetley@gmail.com>
                 Frederic Cazals <Frederic.Cazals@inria.fr>
 """
 
-##\sbl_add_package_main_class{Protein_sequence_annotator, Transmembrane_filter,
+##\sbl_add_package_main_class{Protein_sequence_annotator, SBL::Sequence_filters::Transmembrane_filter,
 ## Undefined.,
 ##  \details Undefined
 ##}
@@ -44,7 +44,7 @@ class Transmembrane_filter:
             return True
         return False
 
-##\sbl_add_package_main_class{Protein_sequence_annotator, Class_II_filter,
+##\sbl_add_package_main_class{Protein_sequence_annotator, SBL::Sequence_filters::Class_II_filter,
 ## Undefined.,
 ##  \details Undefined
 ##}

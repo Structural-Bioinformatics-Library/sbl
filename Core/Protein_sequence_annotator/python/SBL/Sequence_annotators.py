@@ -39,7 +39,7 @@ import SBL
 
 
 ##\sbl_add_package_internal_class{Protein_sequence_annotator,
-## \class Feature
+## \class SBL::Sequence_annotators::Feature
 ## \brief Undefined.
 ##}
 class Feature:
@@ -60,7 +60,7 @@ class Feature:
         begin, end = aa_range
         return end - begin
       
-##\sbl_add_package_main_class{Protein_sequence_annotator, Annotated_sequence,
+##\sbl_add_package_main_class{Protein_sequence_annotator, SBL::Sequence_annotators::Annotated_sequence,
 ##  Undefined.,
 ##  \details Undefined.
 ##}
@@ -86,7 +86,7 @@ class Annotated_sequence:
         return returned_features
 
 
-##\sbl_add_package_main_class{Protein_sequence_annotator, Phobius_annotator,
+##\sbl_add_package_main_class{Protein_sequence_annotator, SBL::Sequence_annotators::Phobius_annotator,
 ##This class runs the Phobius executable to annotate a sequence.,
 ##  \details This class runs the Phobius executable to annotate a sequence.
 ##}
