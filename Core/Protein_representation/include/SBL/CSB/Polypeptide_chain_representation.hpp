@@ -3164,6 +3164,14 @@ namespace SBL
       return this->m_conformation;
     };
 
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    void
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    set_conformation(Conformation_type& C)
+    {
+      this->m_conformation = C;
+    };
+
   }//end namespace CSB
 }//end namespace SBL
 

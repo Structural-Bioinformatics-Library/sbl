@@ -253,11 +253,13 @@ namespace SBL
       
       //! Return the number of the model used in the PDB files.
       inline unsigned get_model_number(void)const;
+      
+      static inline void set_model_number(unsigned i);
 
       //! Check that water molecules are loaded.
       inline bool is_loaded_water(void)const;
 
-      inline void set_occupancy_policy(Occ_pol policy);
+      inline void set_occupancy_policy(unsigned policy);
 
       inline void set_loaded_water(bool b);
 
@@ -504,6 +506,14 @@ namespace SBL
     }
 
     template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
+    void
+    T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::
+    set_model_number(unsigned i)
+    {
+      Self::s_model_number = i;
+    }
+
+    template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
     bool
     T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::
     is_loaded_water(void)const
@@ -514,9 +524,9 @@ namespace SBL
     template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
     void
     T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::
-    set_occupancy_policy(Occ_pol policy)
+    set_occupancy_policy(unsigned policy)
     {
-      Self::s_occupancy_policy = policy;
+      Self::s_occupancy_mode = policy;
     }
 
     template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>

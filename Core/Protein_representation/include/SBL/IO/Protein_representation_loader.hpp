@@ -276,10 +276,14 @@ namespace SBL
       //! \param with_water Tag to set with or without water
       static inline void set_loaded_water(bool with_water);
       
+      static inline bool is_loaded_water(void);
+      
       //! \fn void set_loaded_hetatoms(bool with_hetatoms)
       //! \brief Configure the loader to load or not the hetero-atoms
       //! \param with_hetatoms Tag to set with or without hetero-atoms
       static inline void set_loaded_hetatoms(bool with_hetatoms);
+      
+      static inline bool is_loaded_hetatoms(void);
 
       //! Set the load incomplete residues tag.
       static inline void set_allow_incomplete_chains(bool with_incomplete_chains);
@@ -293,6 +297,8 @@ namespace SBL
       //! \brief Selection policy for atoms in the input PDB files with no alternate location and occupancy not equal to 1
       //! \param i Occupancy value. Allowed values are: 1 (all), 2 (forbbiden, default), 3 (none), 4 (max), 5 (min)
       static inline void set_occupancy_factor(unsigned i);
+      
+      static inline unsigned get_occupancy_factor(void);
 
       //! \fn void set_alternate_coordinate(char altc)
       //! \brief Alternate coordinates: alternative to be used
@@ -308,12 +314,16 @@ namespace SBL
       //! \brief Subset of chains to be loaded : do it for all input PDB files
       //! \param chains Concatenated list of chains
       static inline void set_loaded_chains(const std::string& chains);
+      
+      static inline std::string get_loaded_chains(void);
 
       //! \fn void set_loaded_chains(unsigned i, const std::string& chains)
       //! \brief Subset of chains to be loaded : do it for the ith input PDB file
       //! \param i Number of the PDB file for which chains are specified
       //! \param chains Concatenated list of chains
       static inline void set_loaded_chains(unsigned i, const std::string& chains);
+      
+      static inline std::string get_loaded_chains(unsigned i);
 
       //! @}
       //! \name Access
@@ -481,9 +491,6 @@ namespace SBL
 	("water",
 	 boost::program_options::value<bool>(&Self::s_is_loaded_water)->default_value(false)->implicit_value(true),
 	 "loads water molecules")
-	("hetatoms",
-	 boost::program_options::value<bool>(&Self::s_is_loaded_hetatoms)->default_value(false)->implicit_value(true),
-	 "loads hetero atoms")
 	("coarse-level",
 	 boost::program_options::value<unsigned>(&Self::s_coarse_level)->default_value(0),
 	 "coarse level (0 : none, 1 : heavy atoms, 2 : residues)")
@@ -557,11 +564,27 @@ namespace SBL
     }
 
     template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    bool
+    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    is_loaded_water(void)
+    {
+      return Self::s_is_loaded_water;
+    }
+
+    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
     void
     T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::
     set_loaded_hetatoms(bool with_hetatoms)
     {
       Self::s_is_loaded_hetatoms = with_hetatoms;
+    }
+
+    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    bool
+    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    is_loaded_hetatoms(void)
+    {
+      return Self::s_is_loaded_hetatoms;
     }
 
     template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
@@ -585,6 +608,13 @@ namespace SBL
     set_occupancy_factor(unsigned i)
     {
       Self::s_occupancy_mode = i;
+    }
+    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    unsigned
+    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    get_occupancy_factor(void)
+    {
+      return (unsigned)Self::s_occupancy_mode;
     }
 
     template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
@@ -612,6 +642,28 @@ namespace SBL
 	Self::s_loaded_chains.push_back(chains);
       else
 	Self::s_loaded_chains[0] = chains;
+    }
+
+    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    std::string
+    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    get_loaded_chains(void)
+    {
+      if(Self::s_loaded_chains.empty())
+	return "";
+      else
+	return Self::s_loaded_chains[0];
+    }
+
+    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    std::string
+    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    get_loaded_chains(unsigned i)
+    {
+      if(Self::s_loaded_chains.size() < i)
+	return "";
+      else
+	return Self::s_loaded_chains[i];
     }
 
     template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
