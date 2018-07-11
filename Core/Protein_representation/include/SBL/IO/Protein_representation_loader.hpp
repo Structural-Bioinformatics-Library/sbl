@@ -1109,6 +1109,7 @@ namespace SBL
       for(unsigned i = 0; i < this->get_number_of_loaded_proteins(); i++)
 	{
 	  out << "-- structure " << (i+1) << ":" << std::endl;
+      	  out << "-- -- Number of loaded chains: " << this->get_protein(i).get_number_of_chains() << std::endl;
       	  out << "-- -- Number of loaded atoms: " << this->m_number_of_loaded_atoms[i] << std::endl;
       	  out << "-- -- Number of particles: " << this->get_protein(i).get_number_of_particles() << std::endl;
       	  out << "-- -- Number of embedded particles: " << this->get_protein(i).get_number_of_embedded_particles() << std::endl;
