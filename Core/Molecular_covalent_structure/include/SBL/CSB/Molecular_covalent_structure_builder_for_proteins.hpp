@@ -184,25 +184,25 @@ namespace SBL
       inline std::size_t make_glx(Residue& residue, CovalentStructure& S, Particle_rep c_alpha, int ter = 0)const;
       
       template <class Residue>
-      inline std::size_t make_sidechain(Residue& residue, CovalentStructure& S, Particle_rep c_alpha, int ter = 0)const;
+      inline std::size_t make_sidechain(Residue& residue, CovalentStructure& S, Particle_rep c_alpha, int ter, bool& b)const;
       
       template <class Residue>      
       inline std::pair<std::size_t, std::pair<Particle_rep, Particle_rep> > make_backbone(Residue& residue, CovalentStructure& S, Particle_rep& c_alpha, int ter = 0)const;
             
       template <class Residue>
-      inline std::pair<Particle_rep, Particle_rep> make_martini(Residue& residue, CovalentStructure& S)const;
+      inline std::pair<Particle_rep, Particle_rep> make_martini(Residue& residue, CovalentStructure& S, bool& b)const;
       
       template <class Residue>
-      inline Particle_rep make_first_residue(Residue& residue, CovalentStructure& S)const;
+      inline Particle_rep make_first_residue(Residue& residue, CovalentStructure& S, bool& b)const;
       
       template <class Residue>
-      inline std::pair<Particle_rep, Particle_rep> make_residue(Residue& residue, CovalentStructure& S)const;
+      inline std::pair<Particle_rep, Particle_rep> make_residue(Residue& residue, CovalentStructure& S, bool& b)const;
       
       template <class Residue>
-      inline Particle_rep make_last_residue(Residue& residue, CovalentStructure& S)const;
+      inline Particle_rep make_last_residue(Residue& residue, CovalentStructure& S, bool& b)const;
 
       template <class InputIterator>
-      inline void make_residues(InputIterator begin, InputIterator end, CovalentStructure& S)const;
+      inline bool make_residues(InputIterator begin, InputIterator end, CovalentStructure& S)const;
 
       template <class Residue>
       inline void check_embedded_particles(Residue& residue, std::size_t n)const;
@@ -213,7 +213,7 @@ namespace SBL
       //! map from chain ids to a collection of residues, them selves
       //! represented by pairs of id / name.
       template <class Structure>
-      inline void operator()(Structure& structure, CovalentStructure& S)const;
+      inline bool operator()(Structure& structure, CovalentStructure& S)const;
 
       //! Adds a water molecule to the covalent structure and returns
       //! the oxygen / HOH particle.
@@ -1432,7 +1432,7 @@ namespace SBL
     template <class Residue>    
     std::size_t
     T_Molecular_covalent_structure_builder_for_proteins<CovalentStructure>::
-    make_sidechain(Residue& residue, CovalentStructure& S, Particle_rep c_alpha, int ter)const
+    make_sidechain(Residue& residue, CovalentStructure& S, Particle_rep c_alpha, int ter, bool& b)const
     {
       if(residue.residue_name().compare("GLY") == 0 || residue.residue_name().compare("G") == 0)
 	return this->make_glycine(residue, S, c_alpha, ter);
@@ -1474,6 +1474,11 @@ namespace SBL
 	return this->make_lysine(residue, S, c_alpha, ter);
       else if(residue.residue_name().compare("ARG") == 0 || residue.residue_name().compare("R") == 0)
 	return this->make_arginine(residue, S, c_alpha, ter);
+      else
+	{
+	  std::cerr << "Error : residue " << residue.residue_name() << " number " << residue.residue_sequence_number() << " in chain " << residue.chain_identifier() << " is not a conventional residue. Aborting the current covalent structure building." << std::endl;
+	  b = false;
+	}
       // //Case of coarse graining level 2 only
       // else if(residue.residue_name().compare("ASX") == 0 || residue.residue_name().compare("B") == 0)
       // 	return this->make_asx(residue, S, c_alpha, ter);
@@ -1519,7 +1524,7 @@ namespace SBL
     std::pair<typename T_Molecular_covalent_structure_builder_for_proteins<CovalentStructure>::Particle_rep,
 	      typename T_Molecular_covalent_structure_builder_for_proteins<CovalentStructure>::Particle_rep>
     T_Molecular_covalent_structure_builder_for_proteins<CovalentStructure>::
-    make_martini(Residue& residue, CovalentStructure& S)const
+    make_martini(Residue& residue, CovalentStructure& S, bool& b)const
     {
       //Make backbone particle
       std::string atom_name;
@@ -1528,8 +1533,8 @@ namespace SBL
       else
 	atom_name = "P5-" + residue.residue_name() + "-0";
       std::pair<bool, Particle_rep> bb = this->make_atom(residue, S, atom_name);
-
-      this->make_sidechain(residue, S, bb.second);
+      
+      this->make_sidechain(residue, S, bb.second, 0, b);
       return std::make_pair(bb.second, bb.second);
     }
         
@@ -1537,11 +1542,11 @@ namespace SBL
     template <class Residue>    
     typename T_Molecular_covalent_structure_builder_for_proteins<CovalentStructure>::Particle_rep
     T_Molecular_covalent_structure_builder_for_proteins<CovalentStructure>::
-    make_first_residue(Residue& residue, CovalentStructure& S)const
+    make_first_residue(Residue& residue, CovalentStructure& S, bool& b)const
     {
       std::size_t n = 0;
       if(this->m_coarse_level == 3)
-	return this->make_martini(residue, S).first;
+	return this->make_martini(residue, S, b).first;
 
       //Special case when the first residue is ACE in atomic representation (with or without hydrogens)
       if(this->m_coarse_level < 2 && residue.residue_name().compare("ACE") == 0)
@@ -1596,7 +1601,9 @@ namespace SBL
       
       if(this->m_coarse_level < 2)
 	{
-	  n += this->make_sidechain(residue, S, c_alpha, 1);
+	  n += this->make_sidechain(residue, S, c_alpha, 1, b);
+	  if(!b)
+	    return c_alpha;
 	  if(residue.residue_name().compare("PRO") == 0)
 	    {
 	      std::pair<bool, Particle_rep> cd = typename Particle_info_traits::Finder()(S, residue.chain().chain_identifier(), residue.residue_sequence_number(), "CD");
@@ -1612,11 +1619,11 @@ namespace SBL
     std::pair<typename T_Molecular_covalent_structure_builder_for_proteins<CovalentStructure>::Particle_rep,
 	      typename T_Molecular_covalent_structure_builder_for_proteins<CovalentStructure>::Particle_rep>
     T_Molecular_covalent_structure_builder_for_proteins<CovalentStructure>::
-    make_residue(Residue& residue, CovalentStructure& S)const
+    make_residue(Residue& residue, CovalentStructure& S, bool& b)const
     {
       std::size_t n = 0;
       if(this->m_coarse_level == 3)
-	return this->make_martini(residue, S);
+	return this->make_martini(residue, S, b);
       
       Particle_rep c_alpha;
       std::pair<std::size_t, std::pair<Particle_rep, Particle_rep> > p = this->make_backbone(residue, S, c_alpha);
@@ -1634,7 +1641,9 @@ namespace SBL
 	  }
       if(this->m_coarse_level < 2)
 	{
-	  n += this->make_sidechain(residue, S, c_alpha);
+	  n += this->make_sidechain(residue, S, c_alpha, 0, b);
+	  if(!b)
+	    return std::make_pair(c_alpha, c_alpha);
 	  if(residue.residue_name().compare("PRO") == 0)
 	    {
 	      std::pair<bool, Particle_rep> cd = typename Particle_info_traits::Finder()(S, residue.chain().chain_identifier(), residue.residue_sequence_number(), "CD");
@@ -1649,11 +1658,11 @@ namespace SBL
     template <class Residue>    
     typename T_Molecular_covalent_structure_builder_for_proteins<CovalentStructure>::Particle_rep
     T_Molecular_covalent_structure_builder_for_proteins<CovalentStructure>::
-    make_last_residue(Residue& residue, CovalentStructure& S)const
+    make_last_residue(Residue& residue, CovalentStructure& S, bool& b)const
     {
       std::size_t count = 0;
       if(this->m_coarse_level == 3)
-	return this->make_martini(residue, S).first;
+	return this->make_martini(residue, S, b).first;
       
       //Special case when the last residue is NME in atomic representation (with or without hydrogens)
       if(this->m_coarse_level < 2 && residue.residue_name().compare("NME") == 0)
@@ -1701,7 +1710,9 @@ namespace SBL
 		count += h.first ? 1 : 0;
 		S.add_bond(p.second.first, h.second);
 	      }
-	  count += this->make_sidechain(residue, S, c_alpha, -1);  
+	  count += this->make_sidechain(residue, S, c_alpha, -1, b);
+	  if(!b)
+	    return c_alpha;
 	  if(residue.residue_name().compare("PRO") == 0)
 	    {
 	      std::pair<bool, Particle_rep> cd = typename Particle_info_traits::Finder()(S, residue.chain().chain_identifier(), residue.residue_sequence_number(), "CD");
@@ -1714,34 +1725,41 @@ namespace SBL
     
     template <class CovalentStructure>
     template <class InputIterator>
-    void
+    bool
     T_Molecular_covalent_structure_builder_for_proteins<CovalentStructure>::
     make_residues(InputIterator begin, InputIterator end, CovalentStructure& S)const
     {
+      bool b = true;
       InputIterator it = begin;
       //Get the position of the last residue that is not water
       std::size_t nb = std::distance(begin, end);     
       InputIterator jt = it; std::advance(jt, nb-1);
       if(it == jt)
 	{
-	  this->make_residue(*it, S);
-	  return;
+	  this->make_residue(*it, S, b);
+	  return b;
 	}
       
-      Particle_rep c = this->make_first_residue(*it, S);
+      Particle_rep c = this->make_first_residue(*it, S, b);
+      if(!b)
+	return b;
       Particle_rep n;	
       it++;
       while(it != jt)
 	{
-	  std::pair<Particle_rep, Particle_rep> p = this->make_residue(*it, S);
+	  std::pair<Particle_rep, Particle_rep> p = this->make_residue(*it, S, b);
+	  if(!b)
+	    return b;
 	  n = p.first;
 	  S.add_bond(c, n);
 	  c = p.second;
 	  it++;
 	}
 	
-      n = this->make_last_residue(*it, S);
-      S.add_bond(c, n);
+      n = this->make_last_residue(*it, S, b);
+      if(b)
+	S.add_bond(c, n);
+      return b;
     }
 
     template <class CovalentStructure>
@@ -1777,16 +1795,19 @@ namespace SBL
     
     template <class CovalentStructure>
     template <class Structure>
-    void
+    bool
     T_Molecular_covalent_structure_builder_for_proteins<CovalentStructure>::
     operator()(Structure& structure, CovalentStructure& S)const
     {
-      for(typename Structure::Chains_iterator it = structure.chains_begin(); it != structure.chains_end(); it++)
+      bool b = true;
+      for(typename Structure::Chains_iterator it = structure.chains_begin(); it != structure.chains_end() && b; it++)
         {
           typename Structure::Chain::Residues_iterator begin = it->residues_begin();
           typename Structure::Chain::Residues_iterator end = it->residues_end();
-          this->make_residues(begin, end, S);
-        }
+          b = this->make_residues(begin, end, S);
+	}
+      
+      return b;
     }
     
     template <class CovalentStructure>

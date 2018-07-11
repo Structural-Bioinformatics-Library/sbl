@@ -691,8 +691,7 @@ namespace SBL
       Disulfide_bonds_finder finder;
       finder.add_residues(model.residues_begin(), model.residues_end());
       finder.find_disulfide_bonds();
-      this->m_tot_number_of_ss_bonds.push_back(finder.get_disulfide_bonds().size());
-      this->m_number_of_ss_bonds.push_back(0);
+      this->m_tot_number_of_ss_bonds.back() = finder.get_disulfide_bonds().size();
       
       for(unsigned i = 0; i < finder.get_disulfide_bonds().size(); i++)
 	{
@@ -989,6 +988,8 @@ namespace SBL
 	{
 	  this->m_proteins.push_back(Protein_representation());
 	  this->m_structures.push_back(std::vector<Molecular_covalent_structure>());
+	  this->m_number_of_ss_bonds.push_back(0);
+	  this->m_tot_number_of_ss_bonds.push_back(0);
 	  for(size_t i = 0; i < this->m_systems.back().size(); i++)
 	    {	      
 	      if(!this->m_systems.back()[i].has_model(Self::s_model_number))
@@ -1017,12 +1018,16 @@ namespace SBL
 
 	      this->m_structures.back().push_back(Molecular_covalent_structure());
 	      MolecularCovalentStructureBuilder builder(Self::s_coarse_level);
-	      builder(this->m_systems.back()[i].get_model(Self::s_model_number), this->m_structures.back().back());
-
-	      int index = this->make_covalent_structure_conformation_mapping(this->m_systems.back()[i].get_model(Self::s_model_number), this->m_structures.back().back());
-
-	      this->add_water(this->m_systems.back()[i].get_model(Self::s_model_number), this->m_structures.back().back(), builder, index);
-
+	      bool b = builder(this->m_systems.back()[i].get_model(Self::s_model_number), this->m_structures.back().back());
+	      if(!b)
+		{
+		  this->m_structures.back().pop_back();
+		}
+	      else
+		{
+		  int index = this->make_covalent_structure_conformation_mapping(this->m_systems.back()[i].get_model(Self::s_model_number), this->m_structures.back().back());
+		  this->add_water(this->m_systems.back()[i].get_model(Self::s_model_number), this->m_structures.back().back(), builder, index);
+		}
 	    }
 	}
       return ok;
@@ -1042,9 +1047,11 @@ namespace SBL
 
       for(size_t i = 0; i < this->m_structures.back().size(); i++)
 	{
+	  char current_chain_id = ' ';
 	  std::vector<FT> coords;
 	  for(typename Molecular_covalent_structure::Particles_iterator it = this->m_structures.back()[i].particles_begin(); it != this->m_structures.back()[i].particles_end(); it++)
 	    {
+	      current_chain_id = this->m_structures.back()[i].get_graph()[*it].chain_id;
 	      coords.push_back(this->m_structures.back()[i].get_graph()[*it].atom->x());
 	      coords.push_back(this->m_structures.back()[i].get_graph()[*it].atom->y());
 	      coords.push_back(this->m_structures.back()[i].get_graph()[*it].atom->z());
@@ -1052,10 +1059,16 @@ namespace SBL
 	  this->m_conformations_ensembles.push_back(std::vector<Conformation_type>());
 	  this->m_conformations_ensembles.back().push_back(Conformation_type());
 	  Conformation_traits::build(coords.size(), coords.begin(), coords.end(), this->m_conformations_ensembles.back().back());
-	  char chain_id =  this->m_systems.back()[i].get_model(Self::s_model_number).chains_begin()->chain_identifier();
-	  this->m_proteins.back().create_chain(chain_id, this->m_systems.back()[i].get_model(Self::s_model_number), this->m_structures.back()[i], this->m_conformations_ensembles.back().back());
-    boost::filesystem::path pdb_path(Self::s_pdb_file_names[pos]);
-    this->m_proteins.back().get_name() = pdb_path.stem().string();
+	  std::size_t j = i;
+	  char chain_id = this->m_systems.back()[j].get_model(Self::s_model_number).chains_begin()->chain_identifier();
+	  while(chain_id != current_chain_id)
+	    {
+	      j++;
+	      chain_id = this->m_systems.back()[j].get_model(Self::s_model_number).chains_begin()->chain_identifier();
+	    }
+	  this->m_proteins.back().create_chain(chain_id, this->m_systems.back()[j].get_model(Self::s_model_number), this->m_structures.back()[i], this->m_conformations_ensembles.back().back());
+	  boost::filesystem::path pdb_path(Self::s_pdb_file_names[pos]);
+	  this->m_proteins.back().get_name() = pdb_path.stem().string();
 	}
       
       return b;

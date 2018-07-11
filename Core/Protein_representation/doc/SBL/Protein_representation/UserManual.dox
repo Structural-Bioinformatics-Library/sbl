@@ -116,14 +116,13 @@ Details for each covalent structure :
 \endverbatim
 
 
-\sbl_begin{remark}\tored{A common difficulty with PDB files is the 
-presence of non-standard molecules / residues. Since this package
-is concerned with protein chains only, upon facing a residue which is 
-non standard for a protein, the loader halts and issues a message.
-In other words, for a file containing a mixture of molecules
-(proteins, nucleic acids, drugs, etc), the loader only returns the
-protein chains found.}
-\sbl_end{remark}
+\sbl_begin{remark}A common difficulty with PDB files is the presence
+of non-standard molecules / residues. Since this package is concerned
+with protein chains only, upon facing a residue which is non standard
+for a protein, the loader issues a message and halts the construction
+of the molecule.  In other words, for a file containing a mixture of
+molecules (proteins, nucleic acids, drugs, etc), the loader only
+returns the protein chains found.\sbl_end{remark}
 
 \subsection sec-prep-enum-atoms Enumerating atoms, residues, and the associated information
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -151,9 +150,14 @@ S : 10
 min / max / average of temperature factors : 0 84.09 28.3898
 \endverbatim
 
-\sbl_begin{remark}\tored{In a number of protein chains, residues are
-accompanied by insertion codes. Resid and insertion codes are accessed
-as follows: bla bla }
+\sbl_begin{remark}
+In a number of protein chains, residues are accompanied by insertion
+codes. Resid and insertion codes are accessed directly from the
+residue as follows :
+
+\verbatim
+residue.residue_sequence_number(); residue.insertion_code();
+\endverbatim
 \sbl_end{remark}
 
 \subsection sec-prep-iterate-backbone Iterating on the backbone
