@@ -9,5 +9,6 @@ if(SBL_FOUND)
 
   create_sbl_program(example_molecular_covalent_structure)
   create_sbl_program(example_molecular_covalent_structure_mol)
+  create_sbl_program(example_molecular_covalent_structure_constraints)
 
 endif()
