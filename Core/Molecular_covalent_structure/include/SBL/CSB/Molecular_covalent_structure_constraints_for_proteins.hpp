@@ -346,7 +346,8 @@ namespace SBL
       std::istringstream iss(str);
       iss.imbue(std::locale(iss.getloc(), new dash_is_space));
       iss >> chain_id >> res_id >> res_name >> atom_name;
-    
+      if(chain_id == '*')
+	chain_id = ' ';
       Particle_info p = this->m_builder(this->m_S, chain_id, res_id, res_name, atom_name);
       std::pair<bool, Particle_rep> pp = this->m_S.find_particle(p);
       if(pp.first)
