@@ -80,6 +80,8 @@ namespace SBL
       //! An alignment residue (used for the particle aligner and as our primitive residue type)
       typedef typename Structure::value_type                                             Alignment_residue;
 
+      //! The atom mode, to know which atoms should be used for lRMSD computations
+      typedef typename Structure::Atom_mode                                              Atom_mode;
       //! A label classifier, to determine the sub domain a particular atom belongs to
       typedef typename Label_traits::Primitive_label_classifier                          Label_classifier;
 
@@ -150,6 +152,12 @@ namespace SBL
 
       //! A bool switch to decide wether to report the label matrix
       static bool                                s_report_scripts;
+
+      //! The atom mode for comparisons, only for conformations!!
+      static Atom_mode                           s_atom_mode;
+
+      //! If we are in the case of homologous proteins, we must fire a warning if the atom mode is not set to CA
+      static bool                                s_homologous_proteins; 
 
     public:
 
@@ -317,6 +325,15 @@ namespace SBL
     T_Subdomain_comparator_module<ModuleTraits>::s_report_scripts = false;
 
     template <class ModuleTraits>
+    typename T_Subdomain_comparator_module<ModuleTraits>::Atom_mode
+    T_Subdomain_comparator_module<ModuleTraits>::s_atom_mode =
+      T_Subdomain_comparator_module<ModuleTraits>::Atom_mode::CA;
+
+    template <class ModuleTraits>
+    bool
+    T_Subdomain_comparator_module<ModuleTraits>::s_homologous_proteins = true;
+
+    template <class ModuleTraits>
     T_Subdomain_comparator_module<ModuleTraits>:: 
     T_Subdomain_comparator_module(void)
       : Base(),
@@ -442,6 +459,11 @@ namespace SBL
     T_Subdomain_comparator_module<ModuleTraits>:: 
     run(unsigned verbose, std::ostream& out)
     {
+      if(Self::s_homologous_proteins && Self::s_atom_mode != Atom_mode::CA)
+        {
+          std::cout << "Atom mode for homologous proteins must be CA!" << std::endl;
+          std::exit(0);
+        }
       if(this->m_run_type == Run_type::ONEPNC)
         this->compare_chains_from_one_protein();
       else if(this->m_run_type == Run_type::NPNC)
@@ -551,7 +573,10 @@ namespace SBL
       options.add_options()
         ("chain-mapping",
          boost::program_options::value<std::string>(&this->s_chain_matching_filename)->default_value("ALL"),
-         "The chain mapping when comparing proteins with several chains") 
+         "The chain mapping for proteins with more than a single chain")
+         ("atom-mode",
+          boost::program_options::value<Atom_mode>(&this->s_atom_mode)->default_value(Atom_mode::CA),
+         "Which atoms are used for lRMSD computations") 
         ("report-label-distances",
          boost::program_options::bool_switch(&this->s_report_labels)->default_value(false),
          "Report the label distances (for N proteins but a single chain)") 
@@ -1169,9 +1194,10 @@ namespace SBL
     {
       for(InputIterator it = begin; it != end; it++)
         {
-          *out = it->x();
-          *out = it->y();
-          *out = it->z();
+          it->get_comparison_atoms(Self::s_atom_mode, out);
+          // *out = it->x();
+          // *out = it->y();
+          // *out = it->z();
         }
       return out;
     };

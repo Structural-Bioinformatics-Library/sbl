@@ -125,7 +125,7 @@ struct T_Local_structural_comparison_traits
 
   typedef T_Structure<Residue>                                                                               Structure;
 
-  //The alignment engine! Builds structural alignments using Apurva (by default)
+  //The alignment engine! Builds structural alignments using identity alignment (by default)
   typedef SBL::CSB::T_Alignment_engine_structures_identity<Structure>                                        Alignment_engine;
 
   typedef SBL::IO::T_Primitive_labels_loader<Label_traits>                                                   Labels_loader;
