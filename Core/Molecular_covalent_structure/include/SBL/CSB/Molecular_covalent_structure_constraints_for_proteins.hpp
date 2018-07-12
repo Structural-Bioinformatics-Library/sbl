@@ -259,7 +259,10 @@ namespace SBL
 	    {
 	      std::string s1, s2;
 	      FT min, max;
-	      in >> s1 >> s2 >> min >> max;
+	      in >> s1 ;if(in.eof())continue;
+	      in >> s2 ;if(in.eof())continue;
+	      in >> min;if(in.eof())continue;
+	      in >> max;
 	      Particle_rep p1 = this->get_particle(s1);
 	      Particle_rep p2 = this->get_particle(s2);
 	      std::pair<bool, Bond_rep> b = this->m_S.get_bond_rep(p1, p2);
@@ -272,7 +275,11 @@ namespace SBL
 	    {
 	      std::string s1, s2, s3;
 	      FT min, max;
-	      in >> s1 >> s2 >> s3 >> min >> max;
+	      in >> s1 ;if(in.eof())continue;
+	      in >> s2 ;if(in.eof())continue;
+	      in >> s3 ;if(in.eof())continue;
+	      in >> min;if(in.eof())continue;
+	      in >> max;
 	      Particle_rep p1 = this->get_particle(s1);
 	      Particle_rep p2 = this->get_particle(s2);
 	      Particle_rep p3 = this->get_particle(s3);
@@ -299,7 +306,13 @@ namespace SBL
 	    {
 	      std::string s1, s2, s3, s4;
 	      FT min, max;
-	      in >> s1 >> s2 >> s3 >> s4 >> min >> max;
+	      in >> s1;if(in.eof())continue;
+	      
+	      in >> s2 ;if(in.eof())continue;
+	      in >> s3 ;if(in.eof())continue;
+	      in >> s4 ;if(in.eof())continue;
+	      in >> min;if(in.eof())continue;
+	      in >> max;
 	      Particle_rep p1 = this->get_particle(s1);
 	      Particle_rep p2 = this->get_particle(s2);
 	      Particle_rep p3 = this->get_particle(s3);
