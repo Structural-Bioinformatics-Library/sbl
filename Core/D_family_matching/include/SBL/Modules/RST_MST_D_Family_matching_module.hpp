@@ -104,39 +104,34 @@ namespace SBL
 
     public:
 
-      typedef T_RST_MST_D_Family_matching_module<ModuleTraits>                        Self;
+      typedef T_RST_MST_D_Family_matching_module<ModuleTraits>                             Self;
 
-      typedef SBL::Modules::Module_base                                       Base;
+      typedef SBL::Modules::Module_base                                                    Base;
 
-      typedef typename ModuleTraits::Graph                                    Graph;
+      typedef typename ModuleTraits::Intersection_graph                                    Intersection_graph;
 
-      typedef SBL::CADS::T_MST_Solution_computer<Graph>                       MST_Solution_computer;
+      typedef SBL::CADS::T_MST_Solution_computer<Intersection_graph>                       MST_Solution_computer;
 
-      typedef SBL::CADS::T_RST_Solution_computer<Graph>                       RST_Solution_computer;
+      typedef SBL::CADS::T_RST_Solution_computer<Intersection_graph>                       RST_Solution_computer;
 
-      typedef typename boost::graph_traits<Graph>::vertex_descriptor          Graph_vertex;
+      typedef typename boost::graph_traits<Intersection_graph>::vertex_descriptor          Intersection_graph_vertex;
 
-      //! A part of the bipartite graph
-      typedef typename std::vector<Graph_vertex>                              Graph_part;
+      typedef typename ModuleTraits::Cluster_writer                                        Cluster_writer;
 
-      typedef typename ModuleTraits::Edge_weight_property                     Edge_weight_property;
+      typedef typename ModuleTraits::Edge_weight_writer                                    Edge_weight_writer;
 
-      typedef typename ModuleTraits::Cluster_writer                           Cluster_writer;
-
-      typedef typename ModuleTraits::Edge_weight_writer                       Edge_weight_writer;
-
-      typedef typename boost::property_map<Graph, boost::edge_weight_t>::type Edge_weight_map;
+      typedef typename boost::property_map<Intersection_graph, boost::edge_weight_t>::type Edge_weight_map;
 
       //! For a MST solver, the solution is unique
-      typedef typename MST_Solution_computer::Solution_type                   D_Solution; 
+      typedef typename MST_Solution_computer::Solution_type                                D_Solution; 
 
       //! For a RST solver, the solution space involves several solutions
-      typedef typename RST_Solution_computer::Solution_type                   Solution_type;
+      typedef typename RST_Solution_computer::Solution_type                                Solution_type;
   
     private:
 
       // A bipartite graph modeling an instance of the problem
-      Graph*                 m_graph;
+      Intersection_graph*    m_graph;
 
       //! A Minimum spanning tree solution computer
       MST_Solution_computer* m_mst_computer;
@@ -166,7 +161,7 @@ namespace SBL
 
       T_RST_MST_D_Family_matching_module(const Self& other);
   
-      inline Self* clone(void)const;
+      // inline Self* clone(void)const;
   
       //! \copydoc SBL::Modules::Module_base::run
       inline void run(unsigned verbose, std::ostream& out);
@@ -181,7 +176,7 @@ namespace SBL
       inline bool check_options(std::string& message)const;
 
       //! \copydoc SBL::Modules::Module_base::statistics
-      inline void statistics(std::ostream& out){std::cout << "Statistics: to be implemented" << std::endl; };
+      inline void statistics(std::ostream& out){std::cout << "Found " << this->get_num_meta_clusters() << " meta-clusters" << std::endl; };
 
       inline std::string get_name(void) const {return "RST_MST_D_Family_matching"; };
 
@@ -192,10 +187,12 @@ namespace SBL
       //! Print solution graph
       inline void print_graph(std::ofstream& out);
 
-      inline Graph*& get_graph();
+      inline Intersection_graph*& get_graph();
 
       inline void write_meta_cluster_mapping(std::ofstream& out, unsigned clustering_index);
-  
+
+      inline unsigned get_num_meta_clusters() {return this->m_d_solutions.get_num_meta_clusters(); }
+
     private:
 
       inline void update_d_solutions(unsigned D, unsigned score);
@@ -227,13 +224,13 @@ namespace SBL
     }
 
 
-    template <class ModuleTraits>
-    T_RST_MST_D_Family_matching_module<ModuleTraits>*
-    T_RST_MST_D_Family_matching_module<ModuleTraits>::
-    clone(void)const
-    {
-      return new Self(*this);
-    };
+    // template <class ModuleTraits>
+    // T_RST_MST_D_Family_matching_module<ModuleTraits>*
+    // T_RST_MST_D_Family_matching_module<ModuleTraits>::
+    // clone(void)const
+    // {
+    //   return new Self(*this);
+    // };
 
     template <class ModuleTraits>
     bool
@@ -248,25 +245,15 @@ namespace SBL
     void
     T_RST_MST_D_Family_matching_module<ModuleTraits>::
     run(unsigned verbose, std::ostream& out)
-    {
-  
-      std::ofstream gout("graph.dot");
-      this->print_graph(gout);
-      gout.close();
-      // exit(0);
-  
+    {  
       this->compute_graph_statistics();
 
       std::cout << "Starting search" << std::endl;
       this->find_D_family_matching();
-
-      std::ofstream g_out("graph_solution.dot");
-      this->print_graph(g_out);
-      g_out.close();
     }
 
     template <class ModuleTraits>
-    typename T_RST_MST_D_Family_matching_module<ModuleTraits>::Graph*&
+    typename T_RST_MST_D_Family_matching_module<ModuleTraits>::Intersection_graph*&
     T_RST_MST_D_Family_matching_module<ModuleTraits>::
     get_graph()
     {
@@ -279,13 +266,13 @@ namespace SBL
     T_RST_MST_D_Family_matching_module<ModuleTraits>::
     compute_graph_statistics()
     {
-      std::vector<Graph_vertex> p(boost::num_vertices(*this->m_graph));
+      std::vector<Intersection_graph_vertex> p(boost::num_vertices(*this->m_graph));
       std::vector<unsigned> w(boost::num_edges(*this->m_graph), 1);
-      typename boost::graph_traits <Graph>::vertex_iterator vi, vend;
+      typename boost::graph_traits <Intersection_graph>::vertex_iterator vi, vend;
       unsigned diameter = 0;     
     
       for (boost::tie(vi, vend) = boost::vertices(*this->m_graph); vi != vend; ++vi) {
-        typename boost::graph_traits<Graph>::vertices_size_type d[boost::num_vertices(*this->m_graph)];
+        typename boost::graph_traits<Intersection_graph>::vertices_size_type d[boost::num_vertices(*this->m_graph)];
         std::fill_n(d, boost::num_vertices(*this->m_graph), 0);
     
         boost::breadth_first_search
@@ -296,7 +283,7 @@ namespace SBL
                            )
                           )
            );
-    
+        
         for(unsigned i = 0; i < boost::num_vertices(*this->m_graph); i++)
           {
             if (d[i] > diameter) diameter = d[i];
@@ -390,7 +377,7 @@ namespace SBL
     T_RST_MST_D_Family_matching_module<ModuleTraits>::
     write_meta_cluster_mapping(std::ofstream& out, unsigned clustering_index)
     {
-      typename boost::graph_traits <Graph>::vertex_iterator vi, vend;
+      typename boost::graph_traits <Intersection_graph>::vertex_iterator vi, vend;
           
       for (boost::tie(vi, vend) = boost::vertices(*this->m_graph); vi != vend; ++vi)
         {

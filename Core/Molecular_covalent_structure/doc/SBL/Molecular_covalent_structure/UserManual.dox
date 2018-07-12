@@ -1,5 +1,5 @@
 /**
-\sbl_new_CSB_package{Molecular_covalent_structure, F. Cazals and T. Dreyfus, Representation of the topology of a molecule}
+\sbl_new_CSB_package{Molecular_covalent_structure, F. Cazals and A. Chevallier and T. Dreyfus, Representation of the topology of a molecule}
 */
 
 /**
@@ -109,9 +109,18 @@ Practically, the following file formats are used:
 and <a href="https://en.wikipedia.org/wiki/Chemical_table_file">MOL format</a>.</li>
 
 </ul>
-
 \section covalent-impl-default Implementation: default covalent structure -- with graph representation
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+The first implementation provided uses internally a graph data structure
+to code particles and bonds, which comes with the following pros and cons:
+
+\li (pro) The graph comes with topological operations
+
+\li (cons) Access to the data members (internal coordinates in particular)
+are not optimized.
+
 
 Three important data structures are provided by this package :
 
@@ -129,7 +138,138 @@ Three important data structures are provided by this package :
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 This concept is used to represent a particle in the covalent structure
-and to attach information to it. The properties required for the
+and to attach information to it.
+
+
+
+Depending on the context,  the relevant information and
+the necessary operations on a particle vary. 
+
+For example, the particle
+could belong to a small molecule or to a polypeptidic chain. 
+
+In this latter case, one may want to retrieve a particular atom
+(e.g. the Calpha carbon) -- an irrelevant request if the molecule is
+not a polypeptide chain.
+
+For this reason, the class
+SBL::CSB::T_Particle_info_traits\<\sbl_tparam{ParticleInfo}\> provides
+all the necessary types and operations depending on the model of
+\sbl_tparam{ParticleInfo}. Such a mechanism uses the C++ Partial Template
+Specialization : any structure can be used as a model of the concept
+\sbl_tparam{ParticleInfo} provided that the class
+SBL::CSB::T_Particle_info_traits is redefined for this particular
+model. The required operations depend on the context where it is used :
+
+<ul>
+<li>
+For any covalent structure, the requirements are given by the
+class SBL::CSB::T_Molecular_covalent_structure :
+SBL::CSB::T_Particle_info_traits , which must  define two operators:
+ 
+<ul>
+<li>
+\sbl_tparam{Less} :  comparator used to retrieve a 
+vertex in the covalent structure from its info. </li>
+
+\code
+bool operator()(const Particle_info& p, const Particle_info& q)const;
+\endcode
+
+<li>\sbl_tparam{Printer} : prints the information of the particle 
+into a stream passed as argument.</li>
+
+\code
+void operator()(std::ostream& out, const Particle_info& info)const;
+\endcode
+
+</ul>
+</li>
+
+<li>
+For proteins, the requirements are given by the classes
+SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins and
+SBL::IO::T_Molecular_covalent_structure_loader_from_PDB : 
+SBL::CSB::T_Particle_info_traits must define three operators:
+
+<ul>
+<li>
+\sbl_tparam{Finder} :  uses the covalent structure and biochemical
+data 
+identifying a particle (chain identifier, residue sequence number, insertion code, atom name) to 
+retrieve the corresponding vertex in
+the covalent structure; </li>
+
+\code
+std::pair<bool, Particle_rep> operator()(const Covalent_structure& S, char chain_id, int res_id, std::string atom_name = "CA")const;
+\endcode
+
+<li> \sbl_tparam{Builder} : builds an info from the relevant
+biochemical data (chain identifier, residue sequence number, insertion code, atom
+name, or a \ESBTL atom having all this data) and a terminal tag
+(positive if N-terminal, negative if C-terminal, null otherwise);
+</li>
+
+\code
+Particle_info operator()(const Covalent_structure& S, char chain_id, int res_id, const std::string& res_name, const std::string& atom_name, int ter = 0)const;
+Particle_info operator()(const Covalent_structure& S, const Atom_type& a, const std::string& atom_name, int ter = 0)const;
+\endcode
+
+<li>
+\sbl_tparam{Aliases} implements a dictionnary of aliases for the atom
+names in a protein, in order to have a unique atomic naming convention
+-- see \ref atom-naming-convention; </li>
+
+\code
+const std::string& operator()(const std::string& name)const;
+\endcode
+
+</ul>
+</li>
+
+<li>
+For other molecules, the requirements are given by the class
+SBL::IO::T_Molecular_covalent_structure_loader_from_MOL :
+SBL::CSB::T_Particle_info_traits must define the operator
+\sbl_tparam{Builder};
+</li>
+</ul>
+
+
+Two models of \sbl_tparam{ParticleInfo} are provided :
+
+\li As a simple structure, a std::string can be used for representing
+the information of a particle; this can be done by including the file
+"SBL/CSB/Particle_info_string.hpp"
+
+\li For proteins, the structure SBL::CSB::T_Particle_info_for_proteins
+wraps a Particle_type defined from the concept
+\sbl_ref_package{ParticleTraits}. Usually, one can use the model
+SBL::Models::T_Atom_with_hierarchical_info_traits, that uses the
+\ESBTL atom type as Particle_type. This can be done by including the
+file "SBL/CSB/Particle_info_for_proteins.hpp".
+
+\sbl_begin{remark} Note that some atoms in the covalent structure may
+have no equivalent in the \ESBTL data structure, e.g.  because there
+is no representation of this atom in the loaded file representing the
+protein. This happens typically for missing hydrogen atoms, or
+portions of long side chains unresolved in a crystal
+structure. To be able to identify an atom from the particle
+info data structure even without the \ESBTL data structure, the chain
+identifier, residue sequence number, insertion code and atom name are also directly
+stored within the SBL::CSB::T_Particle_info_for_proteins .
+structure.
+\sbl_end{remark}
+
+
+\sbl_begin{comment}
+\sbl_begin{remark}
+ : Comment on the following case: a system containing a protein and
+a drug is loaded. which ParticleInfo should we use?
+That case is not covered by remark 1.
+\sbl_end{remark}
+
+The properties required for the
 class used are twofold:
 
 <ul>
@@ -145,16 +285,34 @@ covalent structure as a graph using \Graphviz .</li>
 
 The concept can be represented by a simple string representing the
 name of the particle. When used for proteins, the name is built from
-the chain identifier, the residue sequence number, and the atom
+the chain identifier, the residue sequence number, the insertion code, and the atom
 name. In doing so, it is possible to find particles in the
 covalent structure from  biochemical information.
 
-In the twin package \sbl_ref_package{Molecular_potential_energy}, the
-concept is used to store biochemical information of a particle, including
-its chain identifier, its residue name and sequence number, and its
-atom name. This allows  retrieving its associated force field
-parameters. Therefore, the comparable and streamable data structure
-SBL::CSB::Particle_info_for_force_field is used. 
+A more complete data structure is provided as
+SBL::CSB::Particle_info_for_proteins and defines three features :
+
+\li it stores separatly all the information required for identifying
+the particle; this allows to use the covalent structure in the twin
+package \sbl_ref_package{Molecular_potential_energy} where access to
+the biochemical information is required for associating the force
+field parameters;
+
+\li it provides geometric helper functions for accessing the
+coordinates of the associated particle; it wraps the methods
+SBL::CSB::T_Molecular_covalent_structure::get_x,
+SBL::CSB::T_Molecular_covalent_structure::get_y and
+SBL::CSB::T_Molecular_covalent_structure::get_z into the methods
+SBL::CSB::Particle_info_for_proteins::x,
+SBL::CSB::Particle_info_for_proteins::y,
+SBL::CSB::Particle_info_for_proteins::z .
+
+\li it provides a static helper for finding a particle from its
+biochemical information; it wraps the method
+SBL::CSB::T_Molecular_covalent_structure::find_particle into the
+method SBL::CSB::Particle_info_for_proteins::find
+
+\sbl_end{comment}
 
 
 \subsection covalent-impl-covstruct Representing covalent structures: main data structure
@@ -213,8 +371,6 @@ the methods SBL::CSB::T_Molecular_covalent_structure::get_x,
 SBL::CSB::T_Molecular_covalent_structure::get_y and
 SBL::CSB::T_Molecular_covalent_structure::get_z . 
 
-
-
 <p><b>Iterating over the covalent structure.</b></p>
 
 It is possible to iterate over the particles, bonds, bond angles and
@@ -225,6 +381,22 @@ internal coordinates, it is only possible to do so from particles that
 are mapped. To switch between the modes, each iteration method has
 as argument an optional boolean tag (by default, it iterates over
 mapped particles).
+
+\sbl_begin{remark} 
+As noticed above, a covalent bond is represented as an edge of the
+underlying graph; which implies that there is no specific ordering on
+the vertices.  On the other hand, a canonical representation of a bond
+is easily defined by ordering its two vertices.
+Generalizing, we define a cannonized representation of
+bonds, bond angles and dihedral angles such that the first vertex
+index of the first bond is smaller than the second vertex index of the
+last bond.  (Note that this leaves no choice for the middle bond defining
+a dihedral angle.)
+When iterating over the entities, either cannonized or its
+mirror representations can be returned. The method
+SBL::CSB::T_Molecular_covalent_structure::get_cannonized_rep returns
+the cannonized representation of a bond, a bond angle or a dihedral
+angle. \sbl_end{remark}
 
 Consider a set of particles associated with one or several connected
 components of the covalent structure. The subgraph induced by these
@@ -346,7 +518,23 @@ them into the built covalent structure, see the package
 This feature is available by
 default but can be turned off using the method
 SBL::IO::T_Molecular_covalent_structure_loader_from_PDB::set_without_disulfide_bonds . </li>
+</ul>
 
+\anchor atom-naming-convention
+<p> <b> Specific atomic naming conventions. </b>
+
+<ul> <li> Some atom names may have different conventions. However, it
+is important for further calculations (e.g potential energy
+calculation) to have a unique convention for each atom name. When
+required, we fixed the convention for the naming to be the one used
+within force field parameters. For example, hydrogen atoms bonded to
+the first carbon in the N-terminal cap called ACE, or the C-terminal
+cap called NME can be names XHH3 or HH3X, where X is replaced by 1, 2
+or 3. In Amber force fields, it is named HH3X.  To handle such cases,
+we fixed our convention on HH3X. This label is set by
+the operator \sbl_tparam{Aliases} defined in a
+specialization of the class SBL::CSB::T_Particle_info_traits .
+</li>
 </ul>
 
 
@@ -392,7 +580,6 @@ library,</li>
 
 </ul>
 
-
 \section covalent-impl-optimized Implementation: covalent structure with optimized access
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
@@ -420,6 +607,7 @@ graph data structure itself, dynamically changing the graph (adding
 particles or bonds), and printing the covalent structure in the
 <em>.dot</em> format.
 \sbl_end{remark}
+
 
 \section covalent-examples Examples
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}

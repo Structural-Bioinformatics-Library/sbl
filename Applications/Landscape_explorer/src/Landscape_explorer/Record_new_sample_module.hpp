@@ -155,6 +155,8 @@ namespace SBL
 
       unsigned                    m_last_nb_samples;
 
+      bool                        m_has_been_recorded;
+
     public:
 
       inline T_Record_new_sample_module(void);
@@ -220,7 +222,7 @@ namespace SBL
     private:
 
       template <class InputIterator>
-      inline void report_samples(InputIterator begin, InputIterator end, std::ofstream& out)const;
+      inline void report_samples(InputIterator begin, InputIterator end, std::ofstream& out_minima, std::ofstream& out_energies)const;
 
       //! @}
 
@@ -242,7 +244,8 @@ namespace SBL
 	  m_extended_sample(NULL),
 	  m_nb_reports(0),
 	  m_report_at_end(false),
-	  m_last_nb_samples(0)
+	  m_last_nb_samples(0),
+	  m_has_been_recorded(false)
       {
       }
 
@@ -254,7 +257,8 @@ namespace SBL
 	m_selected_sample(other.m_selected_sample),
 	m_extended_sample(other.m_extended_sample),
 	m_nb_reports(0),
-	m_last_nb_samples(0)
+	m_last_nb_samples(0),
+	m_has_been_recorded(false)
     {
     }
 
@@ -303,7 +307,7 @@ namespace SBL
     T_Record_new_sample_module<ModuleTraits>::
     run(unsigned verbose, std::ostream& out)
     {
-      this->m_explorer->insert(*this->m_parameters, this->m_extended_sample);
+      this->m_has_been_recorded = this->m_explorer->insert(*this->m_parameters, this->m_extended_sample);
     }
 
     template <class ModuleTraits>
@@ -362,7 +366,8 @@ namespace SBL
 	  if(!minima.empty())
 	    {                                        
 	      std::ofstream out_minima((prefix + "_minima.txt").c_str());
-	      this->report_samples(minima.begin(), minima.end(), out_minima);
+	      std::ofstream out_energies((prefix + "_minima_energies.txt").c_str());
+	      this->report_samples(minima.begin(), minima.end(), out_minima, out_energies);
 	      out_minima.close();
 	    }
 
@@ -371,7 +376,8 @@ namespace SBL
 	  if(!samples.empty())                                  
 	    {
 	      std::ofstream out_samples((prefix + "_samples.txt").c_str());
-	      this->report_samples(samples.begin(), samples.end(), out_samples);
+	      std::ofstream out_energies((prefix + "_samples_energies.txt").c_str());
+	      this->report_samples(samples.begin(), samples.end(), out_samples, out_energies);
 	      out_samples.close();
   }
 #ifdef IS_SAMPLE_MOLECULE
@@ -382,7 +388,7 @@ namespace SBL
     SBL::IO::VMD_viewer viewer(out_vmd);
     viewer.make_add_molecule((prefix + "_minima.pdb").c_str());
     viewer.set_representation("vdw");
-    viewer << "mol modcolor 0 top \"ResType\"\n";
+    viewer << "mol modcolor 0 top \"Name\"\n";
   }
     out_vmd.close();
     std::ofstream out_pdb((prefix + "_minima.pdb").c_str());
@@ -398,10 +404,17 @@ namespace SBL
 	std::vector<typename CGAL::Cartesian<FT>::Point_3> C1;
 	for(std::size_t i = 0; i < Conformation_traits::dimension(*s)/3; i++)
 	  C1.push_back(typename CGAL::Cartesian<FT>::Point_3(Conformation_traits::at(*s,3*i), Conformation_traits::at(*s,3*i+1), Conformation_traits::at(*s,3*i+2)));
-	std::vector<FT> aligned;
+	std::vector<typename CGAL::Cartesian<FT>::Point_3> aligned;
 	rigid_registration(C2, C1, std::back_inserter(aligned));
+	std::vector<FT> coords;
+	for(std::size_t i = 0; i < aligned.size(); i++)
+	  {
+	    coords.push_back(aligned[i].x());
+	    coords.push_back(aligned[i].y());
+	    coords.push_back(aligned[i].z());
+	  }
 	EL_sample_type a;
-	Conformation_traits::build(aligned.size(), aligned.begin(), aligned.end(), a);
+	Conformation_traits::build(coords.size(), coords.begin(), coords.end(), a);
 	to_pdb(a, out_pdb);
       }
     out_pdb.close();
@@ -410,48 +423,58 @@ namespace SBL
 	}
       else
 	{
-          if(this->m_explorer->get_number_of_samples() == 2)
+          if(this->m_explorer->get_number_of_samples() == 2 && this->m_has_been_recorded)
             {
               std::ofstream out_minima((prefix + "_minima.txt").c_str());
+              std::ofstream out_menergies((prefix + "_minima_energies.txt").c_str());
               if(this->m_explorer->get_last_minimum() != NULL)
-                out_minima << *this->m_explorer->get_last_minimum() << std::endl;
-              out_minima.close();       
+		{
+		  out_minima << *this->m_explorer->get_last_minimum() << std::endl;
+		  out_menergies << Conformation_traits::get_height(*this->m_explorer->get_last_minimum()) << std::endl;
+		}
+              out_minima.close();
+	      out_menergies.close();
               std::ofstream out_samples((prefix + "_samples.txt").c_str());
-                out_samples << *this->m_explorer->get_sample(this->m_explorer->get_last_sample()) << std::endl;
-              out_samples.close();              
+              std::ofstream out_senergies((prefix + "_samples_energies.txt").c_str());
+	      out_samples << *this->m_explorer->get_sample(this->m_explorer->get_last_sample()) << std::endl;
+	      out_senergies << Conformation_traits::get_height(*this->m_explorer->get_sample(this->m_explorer->get_last_sample())) << std::endl;
+              out_samples.close();  
+              out_senergies.close();              
             }
-          else if(this->m_explorer->get_number_of_samples() > 2)
+          else if(this->m_explorer->get_number_of_samples() > 2 && this->m_has_been_recorded)
             {
               std::ofstream out_minima((prefix + "_minima.txt").c_str(), std::ios_base::app);
+              std::ofstream out_menergies((prefix + "_minima_energies.txt").c_str(), std::ios_base::app);
               if(this->m_explorer->get_last_minimum() != NULL)
-                out_minima << *this->m_explorer->get_last_minimum() << std::endl;
-              out_minima.close();       
+		{
+		  out_minima << *this->m_explorer->get_last_minimum() << std::endl;
+		  out_menergies << Conformation_traits::get_height(*this->m_explorer->get_last_minimum()) << std::endl;
+		  std::cout << "adding energy" << std::endl;
+		}
+              out_minima.close();
+	      out_menergies.close();
               std::ofstream out_samples((prefix + "_samples.txt").c_str(), std::ios_base::app);
-              out_samples << *this->m_explorer->get_sample(this->m_explorer->get_last_sample()) << std::endl;
-              out_samples.close();                                           
+	      std::ofstream out_senergies((prefix + "_samples_energies.txt").c_str(), std::ios_base::app);	      
+              out_samples << *this->m_explorer->get_sample(this->m_explorer->get_last_sample()) << std::endl;     
+              out_senergies << Conformation_traits::get_height(*this->m_explorer->get_sample(this->m_explorer->get_last_sample())) << std::endl;
+              out_samples.close();
+	      out_senergies.close();
             }
 
 #ifdef IS_SAMPLE_MOLECULE
-              if(Self::s_molecular_viewer_name.compare("vmd") == 0)
+              if(Self::s_molecular_viewer_name.compare("vmd") == 0 && this->m_has_been_recorded)
                 {
-    SBL::T_Conformation_to_PDB<EL_sample_type> to_pdb;
-    std::ostringstream oss_pdb;
-    oss_pdb << prefix << "_minima" << (this->m_explorer->get_last_sample() + 1) << ".pdb";
-    std::ofstream out_vmd((prefix + "_minima.vmd").c_str());
-    {
-      SBL::IO::VMD_viewer viewer(out_vmd);
-      viewer.make_add_molecules_with_index((prefix + "_minima").c_str(), ".pdb", this->m_explorer->get_last_sample() + 1);
-    }
-    out_vmd.close();
     EL_sample_type* r = this->m_explorer->get_sample(0);
+    EL_sample_type a;
+    SBL::T_Conformation_to_PDB<EL_sample_type> to_pdb;
     if(this->m_nb_reports == 0)
       {
 	std::ofstream out_pdb_1((prefix + "_minima1.pdb").c_str());  
 	to_pdb(*r, out_pdb_1);
 	out_pdb_1.close();
+	Conformation_traits::build(Conformation_traits::dimension(*r), Conformation_traits::begin(*r), Conformation_traits::end(*r), a);
       }
-
-    std::ofstream out_pdb(oss_pdb.str().c_str());  
+    
     EL_sample_type* s = this->m_explorer->get_sample(this->m_explorer->get_last_sample());
     std::vector<typename CGAL::Cartesian<FT>::Point_3> C1;
     for(unsigned i = 0; i < Conformation_traits::dimension(*s)/3; i++)
@@ -460,13 +483,36 @@ namespace SBL
     for(unsigned i = 0; i < Conformation_traits::dimension(*r)/3; i++)
       C2.push_back(typename CGAL::Cartesian<FT>::Point_3(Conformation_traits::at(*r,3*i), Conformation_traits::at(*r,3*i+1), Conformation_traits::at(*r,3*i+2)));
     Rigid_registration rigid_registration;
-    std::vector<FT> aligned;
+    std::vector<typename CGAL::Cartesian<FT>::Point_3> aligned;
     rigid_registration(C2, C1, std::back_inserter(aligned));
-    EL_sample_type a;
-    Conformation_traits::build(aligned.size(), aligned.begin(), aligned.end(), a);
+    std::vector<FT> coords;
+    for(std::size_t i = 0; i < aligned.size(); i++)
+      {
+	coords.push_back(aligned[i].x());
+	coords.push_back(aligned[i].y());
+	coords.push_back(aligned[i].z());
+      }
+	
+    std::ostringstream oss_pdb;
+    oss_pdb << prefix << "_minima" << this->m_explorer->get_number_of_samples() << ".pdb";
+    std::ofstream out_pdb(oss_pdb.str().c_str());  
     to_pdb(a, out_pdb);
     out_pdb.close();
-		}    
+
+    std::ofstream out_vmd((prefix + "_minima.vmd").c_str());
+    {
+      SBL::IO::VMD_viewer viewer(out_vmd);
+      viewer.make_add_molecules_with_index((prefix + "_minima").c_str(), ".pdb", this->m_explorer->get_number_of_samples());
+      // if(this->m_nb_reports == 0)
+	{
+	  viewer.set_representation("vdw");
+	  viewer << "mol modcolor 0 top \"Name\"\n";
+	}
+    }
+    out_vmd.close();
+		}
+
+	      
     this->m_nb_reports++;          
 #endif
   
@@ -487,10 +533,13 @@ namespace SBL
     template <class InputIterator>        
     void
     T_Record_new_sample_module<ModuleTraits>::    
-    report_samples(InputIterator begin, InputIterator end, std::ofstream& out)const
+    report_samples(InputIterator begin, InputIterator end, std::ofstream& out_minima, std::ofstream& out_energies)const
     {
       for(InputIterator it = begin; it != end; it++)
-	out << **it << std::endl;
+	{
+	  out_minima << **it << std::endl;
+	  out_energies << Conformation_traits::get_height(**it) << std::endl;
+	}
     }
   
   }//end namespace Modules

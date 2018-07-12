@@ -37,7 +37,7 @@ def _unpickle_method(func_name, obj, cls):
 
 pickle(MethodType, _pickle_method, _unpickle_method)
 
-## \sbl_add_package_main_class{Binding_affinity_prediction, Exec_runner,
+## \sbl_add_package_main_class{Binding_affinity_prediction, SBL::Binding_affinity_utils::Exec_runner,
 ##  Runs a set of commands with their corresponding parameters.Possible on multiple processes. ,
 ##
 ## \details This class\, once instanciated\, can be used in three steps:
@@ -99,7 +99,7 @@ class Exec_runner(object):
         #
         os.chdir(self._base_dir)
 
-## \sbl_add_package_main_class{Binding_affinity_prediction, Bounds_data_filter,
+## \sbl_add_package_main_class{Binding_affinity_prediction, SBL::Binding_affinity_utils::Bounds_data_filter,
 ## Records min and max value for variables in a parameter file and uses it to filter data.
 ##
 class Bounds_data_filter(object):

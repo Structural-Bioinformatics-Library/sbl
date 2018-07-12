@@ -86,6 +86,7 @@ namespace SBL
         char chain;
         std::string resname;
         unsigned resid;
+        char inscode;
 
         Residue_info() {};
 
@@ -94,6 +95,7 @@ namespace SBL
           chain = res->chain_identifier();
           resname = res->residue_name();
           resid = res->residue_sequence_number();
+          inscode = res->insertion_code();
         }
 
         template <class Archive>
@@ -102,6 +104,7 @@ namespace SBL
           ar & boost::serialization::make_nvp("Chain", chain);
           ar & boost::serialization::make_nvp("Residue_name", resname);
           ar & boost::serialization::make_nvp("Residue_sequence_number", resid);
+          ar & boost::serialization::make_nvp("Insertion_code", inscode);
         }
       };
 
@@ -247,9 +250,6 @@ namespace SBL
                       double distance = this->compute_distance(**it_one, **it_two);
                       if(distance < this->s_threshold)
                         {
-                          // std::cout << "SALT BRIDGE: " << (*it_one)->residue_name() << " " << (*it_one)->residue_sequence_number()
-                                    // << " <--> " << (*it_two)->residue_name() << " " << (*it_two)->residue_sequence_number()
-                                    // << std::endl;
                           this->record_salt_bridge(*it_one, *it_two, distance);
                         }
                     }

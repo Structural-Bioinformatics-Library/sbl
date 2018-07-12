@@ -27,6 +27,18 @@
 #ifndef PARAMETERS_1
 #define PARAMETERS_1
 
+
+#ifndef _BOOST_ARCHIVE_XML_OARCHIVE_HPP_
+#define _BOOST_ARCHIVE_XML_OARCHIVE_HPP_
+#include <boost/archive/xml_oarchive.hpp>
+#endif
+
+#ifndef _BOOST_ARCHIVE_XML_IARCHIVE_HPP_
+#define _BOOST_ARCHIVE_XML_IARCHIVE_HPP_
+#include <boost/archive/xml_iarchive.hpp>
+#endif
+
+
 #include <limits>
 
 using namespace std;
@@ -70,6 +82,10 @@ class parameters
         */
         float theta;
 
+  //DEBUG
+  //XRT: KEPT HERE IN CASE
+  /* unsigned call_number; */
+
         /**
         * Default Constructor, usualy for root problem
         */
@@ -78,7 +94,7 @@ class parameters
                    max_node(1000000),
                    time_limit(1800.0),
                    epsilon(0.0),
-		     limit_lb(std::numeric_limits<float>::max()),
+		     limit_lb(SBL_APURVA_INFINITY),
                    gamma(1.),
                    theta(0.9) /*0.5*/
                    {};
@@ -86,7 +102,7 @@ class parameters
         /**
         * Constructor not used anymore, should be removed...
         */
-        parameters(int iter, int node, double time, double eps, float ub=std::numeric_limits<float>::max()) :
+        parameters(int iter, int node, double time, double eps, float ub=SBL_APURVA_INFINITY) :
                 max_iteration(iter),
                 max_node(node),
                 time_limit(time),
@@ -100,6 +116,26 @@ class parameters
         * Destructor
         */
         ~parameters(){};
+
+
+  //DEBUG
+  //KEPT HERE IN CASE
+  /* void set_call(unsigned call) {this->call_number = call;}; */
+
+  template <class Archive>
+  void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
+  {
+    // KEPT HERE IN CASE
+    /* ar & boost::serialization::make_nvp("call", this->call_number); */
+    ar & boost::serialization::make_nvp("max_iteration", this->max_iteration);
+    ar & boost::serialization::make_nvp("max_node", this->max_node);
+    ar & boost::serialization::make_nvp("time_limit", this->time_limit);
+    ar & boost::serialization::make_nvp("epsilon", this->epsilon);
+    ar & boost::serialization::make_nvp("limit_lb", this->limit_lb);
+    ar & boost::serialization::make_nvp("gamma", this->gamma);
+    ar & boost::serialization::make_nvp("theta", this->theta);
+  };
+
 };
 
 #endif

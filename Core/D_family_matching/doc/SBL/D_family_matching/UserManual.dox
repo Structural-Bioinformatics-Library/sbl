@@ -83,6 +83,7 @@ The set of edges of \eql{G} is
 \eql{E = \\{\\{u_{i},u'_{j}\\} \mid F_{i} \cap F'_{j} \neq \emptyset, 1 \leq i \leq r, 1 \leq j \leq r'\\}}.
 The weight of any edge \eql{e = \\{u_{i}, u'_{j}\\} \in E} is
 \eql{w_{e} = |F_{i} \cap F'_{j}|}.
+The number of edges and vertices of the intersection graph are respectively denoted \eql{n} and \eql{m}.
 \sbl_end{definition}
 
 \sbl_begin{definition}
@@ -130,7 +131,7 @@ Let \eql{\mathcal{S}_{D}(G)} be the set of all
 \eql{D-\FM~} for \eql{G}.
 Let \eql{D \in \mathbb{N}^{+}}.
 Given an intersection graph \eql{G}, the \eql{D-\FM~problem} consists in
-computing \eql{\optimalD{D}(G) = \max_{\mathcal{S} \in \mathcal{S}_{D}(G)} \optimal(\mathcal{S})}.
+computing \eql{\scoreOpt{D}{G} = \max_{\mathcal{S} \in \mathcal{S}_{D}(G)} \optimal(\mathcal{S})}.
 \sbl_end{definition}
 
 Intuitively, the D-family-matching problem involves computing disjoint subset of nodes
@@ -157,14 +158,18 @@ constant.
 The \eql{2-\FM} problem is NP-complete for bipartite graphs of
 maximum degree \eql{3} and with unary weights.
 
-There exist polynomial time algorithms for certain classes of graphs:
+There exist polynomial time algorithms for certain classes of graphs.
+Denoting \eql{n} and \eql{m} the number of vertices and edges of the intersection
+graph, the following is proved in \cite cazals2017comparing :
+
 \li For a tree \eql{T}, the \eql{D-\FM} problem can be solved in
-\eql{O(D^2\Delta^2n)} time (where \eql{\Delta} is the maximum degree of \eql{T}
-and \eql{n} the number of nodes). 
+\eql{O(D^2\Delta^2n)} time (where \eql{\Delta} is the maximum degree of \eql{T}).
+
 \li For a path \eql{P},  the \eql{D-\FM} problem can be solved in
 \eql{O(Dn)} time.  
-\li For a cycle \eql{C} (or any graph of maximum degree 2),  the \eql{D-\FM} problem can be solved in
-\eql{O(D^2n)} time.  
+
+\li For a cycle \eql{C} (or any graph of maximum degree 2), the
+\eql{D-\FM} problem can be solved in \eql{O(D^2n)} time.
 
 \subsection sec-DFM-algos Algorithms
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}

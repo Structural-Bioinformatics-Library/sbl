@@ -44,7 +44,7 @@ from Connectivity_inference_analysis import *
 from table import *
 
 
-##\sbl_add_package_main_class{Connectivity_inference, Minimum_connectivity_inference_bootstrap,
+##\sbl_add_package_main_class{Connectivity_inference, SBL::mcibootstrap::Minimum_connectivity_inference_bootstrap,
 ##                            A class to enrich set of initial consensus contacts by bootstraping procedure.,
 ##                             \details A class to enrich set of initial consensus contacts by bootstraping procedure.
 ##  }

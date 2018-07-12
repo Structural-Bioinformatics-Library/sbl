@@ -1,0 +1,2475 @@
+Running:  /user/rtetley/home/projects/proj-soft/sbl/Applications/Structural_motifs/src/Structural_motifs/build/sbl-structural-motifs-chains-kpax.exe --pdb-file=/run/netsop/u/home-sam/home/rtetley/projects/proj-soft/sbl/Applications/FunChaT/demos/data/pdb/DFV-1OK8.pdb --pdb-file=/run/netsop/u/home-sam/home/rtetley/projects/proj-soft/sbl/Applications/FunChaT/demos/data/pdb/TBEV-1URZ.pdb --chains=A --chains=A -p3 -v -l --allow-incomplete-chains --no-popup
+
+Annotations Loader
+Statistics:
+
+Molecule File Loader
+Statistics:
+Covalent Structure File Loader statistics: 
+Number of loaded proteins: 2
+Details for each protein :
+-- structure 1:
+-- -- Number of loaded atoms: 2962
+-- -- Number of particles: 5997
+-- -- Number of modeled particles: 2962
+-- -- Number of bonds: 6054
+-- -- Number of modeled bonds: 3019
+-- -- Number of built disulfide bonds: 6 / 6
+-- structure 2:
+-- -- Number of loaded atoms: 2921
+-- -- Number of particles: 5883
+-- -- Number of modeled particles: 2921
+-- -- Number of bonds: 5939
+-- -- Number of modeled bonds: 2977
+-- -- Number of built disulfide bonds: 6 / 6
+
+Alignment
+Statistics:
+Alignment length: 365
+Alignment score : 260.022884
+Alignment identity percentage: 0.383562
+Alignment similarity percentage: 0.515068
+Alignment lRMSD : 1.921413
+Alignment dRMSD : 1.345280
+
+Report...
+
+SFD
+Statistics:
+Number or residues: 365
+Number of contacts: 1980
+
+Morse Theory Based Analysis
+Statistics:
+Number of critical vertices of index 0: 365
+Number of regular critical vertices of index 1: 1980
+Number of degenerated critical vertices (num, #faces): 
+Number of connected components, i.e Betti_0: 1
+Size of connected components (num, size): (1, 365)
+Number of cycles (after simplification), i.e Betti_1: 1616
+Number of clusters for stable manifold partition: 365
+Size of stable manifolds, i.e Watershed (num, size): (365, 1)
+
+Report...
+
+SFD
+Statistics:
+Number or residues: 365
+Number of contacts: 1997
+
+Morse Theory Based Analysis
+Statistics:
+Number of critical vertices of index 0: 365
+Number of regular critical vertices of index 1: 1997
+Number of degenerated critical vertices (num, #faces): 
+Number of connected components, i.e Betti_0: 1
+Size of connected components (num, size): (1, 365)
+Number of cycles (after simplification), i.e Betti_1: 1633
+Number of clusters for stable manifold partition: 365
+Size of stable manifolds, i.e Watershed (num, size): (365, 1)
+
+Report...
+
+Alignment
+Running instance p_one_95-105p_two_95-105
+Running instance p_one_29-43p_two_25-31
+Running instance p_one_29-43p_two_25-31
+Running instance p_one_29-43p_two_25-31
+Running instance p_one_29-43p_two_17-28
+Running instance p_one_29-43p_two_17-28
+Running instance p_one_29-43p_two_29-46
+Running instance p_one_29-43p_two_29-46
+Running instance p_one_29-43p_two_29-46
+Running instance p_one_29-43p_two_18-37
+Running instance p_one_29-43p_two_18-37
+Running instance p_one_29-43p_two_18-37
+Running instance p_one_29-43p_two_13-38
+Running instance p_one_29-43p_two_13-38
+Running instance p_one_29-43p_two_13-38
+Running instance p_one_29-43p_two_11-38
+Running instance p_one_29-43p_two_11-38
+Running instance p_one_29-43p_two_11-38
+Running instance p_one_29-43p_two_11-42
+Running instance p_one_29-43p_two_11-42
+Running instance p_one_29-43p_two_11-42
+Running instance p_one_29-43p_two_11-42
+Running instance p_one_18-37p_two_25-31
+Running instance p_one_18-37p_two_25-31
+Running instance p_one_18-37p_two_25-31
+Running instance p_one_18-37p_two_25-31
+Running instance p_one_18-37p_two_25-31
+Running instance p_one_18-37p_two_25-31
+Running instance p_one_18-37p_two_12-20
+Running instance p_one_18-37p_two_12-20
+Running instance p_one_18-37p_two_12-20
+Running instance p_one_18-37p_two_16-24
+Running instance p_one_18-37p_two_16-24
+Running instance p_one_18-37p_two_16-24
+Running instance p_one_18-37p_two_17-28
+Running instance p_one_18-37p_two_17-28
+Running instance p_one_18-37p_two_17-28
+Running instance p_one_18-37p_two_17-28
+Running instance p_one_18-37p_two_17-28
+Running instance p_one_18-37p_two_17-28
+Running instance p_one_18-37p_two_29-46
+Running instance p_one_18-37p_two_29-46
+Running instance p_one_18-37p_two_29-46
+Running instance p_one_18-37p_two_29-46
+Running instance p_one_18-37p_two_18-37
+Running instance p_one_18-37p_two_18-37
+Running instance p_one_18-37p_two_18-37
+Running instance p_one_18-37p_two_13-38
+Running instance p_one_18-37p_two_13-38
+Running instance p_one_18-37p_two_13-38
+Running instance p_one_18-37p_two_11-38
+Running instance p_one_18-37p_two_11-38
+Running instance p_one_18-37p_two_11-38
+Running instance p_one_18-37p_two_2-32
+Running instance p_one_18-37p_two_2-32
+Running instance p_one_18-37p_two_2-32
+Running instance p_one_18-37p_two_2-32
+Running instance p_one_18-37p_two_2-32
+Running instance p_one_18-37p_two_2-32
+Running instance p_one_18-37p_two_11-42
+Running instance p_one_18-37p_two_11-42
+Running instance p_one_18-37p_two_11-42
+Running instance p_one_18-37p_two_7-44
+Running instance p_one_18-37p_two_6-51
+Running instance p_one_18-37p_two_6-51
+Running instance p_one_18-37p_two_6-51
+Running instance p_one_18-37p_two_4-50
+Running instance p_one_18-37p_two_4-50
+Running instance p_one_18-37p_two_4-50
+Running instance p_one_2-28p_two_12-20
+Running instance p_one_2-28p_two_12-20
+Running instance p_one_2-28p_two_16-24
+Running instance p_one_2-28p_two_16-24
+Running instance p_one_2-28p_two_17-28
+Running instance p_one_2-28p_two_17-28
+Running instance p_one_2-28p_two_17-28
+Running instance p_one_2-28p_two_17-28
+Running instance p_one_2-28p_two_3-19
+Running instance p_one_2-28p_two_3-19
+Running instance p_one_2-28p_two_18-37
+Running instance p_one_2-28p_two_18-37
+Running instance p_one_2-28p_two_13-38
+Running instance p_one_2-28p_two_13-38
+Running instance p_one_2-28p_two_11-38
+Running instance p_one_2-28p_two_11-38
+Running instance p_one_2-28p_two_2-32
+Running instance p_one_2-28p_two_2-32
+Running instance p_one_2-28p_two_2-32
+Running instance p_one_2-28p_two_11-42
+Running instance p_one_11-38p_two_25-31
+Running instance p_one_11-38p_two_25-31
+Running instance p_one_11-38p_two_25-31
+Running instance p_one_11-38p_two_25-31
+Running instance p_one_11-38p_two_25-31
+Running instance p_one_11-38p_two_25-31
+Running instance p_one_11-38p_two_12-20
+Running instance p_one_11-38p_two_12-20
+Running instance p_one_11-38p_two_12-20
+Running instance p_one_11-38p_two_16-24
+Running instance p_one_11-38p_two_16-24
+Running instance p_one_11-38p_two_16-24
+Running instance p_one_11-38p_two_17-28
+Running instance p_one_11-38p_two_17-28
+Running instance p_one_11-38p_two_17-28
+Running instance p_one_11-38p_two_17-28
+Running instance p_one_11-38p_two_17-28
+Running instance p_one_11-38p_two_17-28
+Running instance p_one_11-38p_two_29-46
+Running instance p_one_11-38p_two_29-46
+Running instance p_one_11-38p_two_29-46
+Running instance p_one_11-38p_two_29-46
+Running instance p_one_11-38p_two_18-37
+Running instance p_one_11-38p_two_18-37
+Running instance p_one_11-38p_two_18-37
+Running instance p_one_11-38p_two_13-38
+Running instance p_one_11-38p_two_13-38
+Running instance p_one_11-38p_two_13-38
+Running instance p_one_11-38p_two_11-38
+Running instance p_one_11-38p_two_11-38
+Running instance p_one_11-38p_two_11-38
+Running instance p_one_11-38p_two_2-32
+Running instance p_one_11-38p_two_2-32
+Running instance p_one_11-38p_two_2-32
+Running instance p_one_11-38p_two_2-32
+Running instance p_one_11-38p_two_2-32
+Running instance p_one_11-38p_two_2-32
+Running instance p_one_11-38p_two_11-42
+Running instance p_one_11-38p_two_11-42
+Running instance p_one_11-38p_two_11-42
+Running instance p_one_11-38p_two_7-44
+Running instance p_one_11-38p_two_6-51
+Running instance p_one_11-38p_two_6-51
+Running instance p_one_11-38p_two_6-51
+Running instance p_one_11-38p_two_4-50
+Running instance p_one_11-38p_two_4-50
+Running instance p_one_11-38p_two_4-50
+Running instance p_one_49-80p_two_49-80
+Running instance p_one_49-80p_two_33-77
+Running instance p_one_13-46p_two_25-31
+Running instance p_one_13-46p_two_25-31
+Running instance p_one_13-46p_two_17-28
+Running instance p_one_13-46p_two_17-28
+Running instance p_one_13-46p_two_17-28
+Running instance p_one_13-46p_two_29-46
+Running instance p_one_13-46p_two_29-46
+Running instance p_one_13-46p_two_29-46
+Running instance p_one_13-46p_two_29-46
+Running instance p_one_13-46p_two_18-37
+Running instance p_one_13-46p_two_18-37
+Running instance p_one_13-46p_two_18-37
+Running instance p_one_13-46p_two_18-37
+Running instance p_one_13-46p_two_13-38
+Running instance p_one_13-46p_two_13-38
+Running instance p_one_13-46p_two_13-38
+Running instance p_one_13-46p_two_13-38
+Running instance p_one_13-46p_two_11-38
+Running instance p_one_13-46p_two_11-38
+Running instance p_one_13-46p_two_11-38
+Running instance p_one_13-46p_two_11-38
+Running instance p_one_13-46p_two_2-32
+Running instance p_one_13-46p_two_2-32
+Running instance p_one_13-46p_two_2-32
+Running instance p_one_13-46p_two_11-42
+Running instance p_one_13-46p_two_11-42
+Running instance p_one_13-46p_two_11-42
+Running instance p_one_13-46p_two_7-44
+Running instance p_one_13-46p_two_7-44
+Running instance p_one_13-46p_two_7-44
+Running instance p_one_13-46p_two_6-51
+Running instance p_one_13-46p_two_6-51
+Running instance p_one_13-46p_two_6-51
+Running instance p_one_13-46p_two_4-50
+Running instance p_one_13-46p_two_4-50
+Running instance p_one_13-46p_two_4-50
+Running instance p_one_13-46p_two_13-61
+Running instance p_one_13-46p_two_3-61
+Running instance p_one_3-43p_two_18-37
+Running instance p_one_3-43p_two_18-37
+Running instance p_one_3-43p_two_18-37
+Running instance p_one_3-43p_two_13-38
+Running instance p_one_3-43p_two_13-38
+Running instance p_one_3-43p_two_13-38
+Running instance p_one_3-43p_two_11-38
+Running instance p_one_3-43p_two_11-38
+Running instance p_one_3-43p_two_11-38
+Running instance p_one_3-43p_two_2-32
+Running instance p_one_3-43p_two_2-32
+Running instance p_one_3-43p_two_2-32
+Running instance p_one_3-43p_two_11-42
+Running instance p_one_3-43p_two_11-42
+Running instance p_one_3-43p_two_11-42
+Running instance p_one_3-43p_two_11-42
+Running instance p_one_3-43p_two_7-44
+Running instance p_one_3-43p_two_7-44
+Running instance p_one_3-43p_two_7-44
+Running instance p_one_3-43p_two_6-51
+Running instance p_one_3-43p_two_6-51
+Running instance p_one_3-43p_two_4-50
+Running instance p_one_3-43p_two_4-50
+Running instance p_one_3-43p_two_3-61
+Running instance p_one_7-48p_two_18-37
+Running instance p_one_7-48p_two_18-37
+Running instance p_one_7-48p_two_18-37
+Running instance p_one_7-48p_two_18-37
+Running instance p_one_7-48p_two_13-38
+Running instance p_one_7-48p_two_13-38
+Running instance p_one_7-48p_two_13-38
+Running instance p_one_7-48p_two_13-38
+Running instance p_one_7-48p_two_11-38
+Running instance p_one_7-48p_two_11-38
+Running instance p_one_7-48p_two_11-38
+Running instance p_one_7-48p_two_11-38
+Running instance p_one_7-48p_two_2-32
+Running instance p_one_7-48p_two_2-32
+Running instance p_one_7-48p_two_2-32
+Running instance p_one_7-48p_two_11-42
+Running instance p_one_7-48p_two_11-42
+Running instance p_one_7-48p_two_11-42
+Running instance p_one_7-48p_two_7-44
+Running instance p_one_7-48p_two_7-44
+Running instance p_one_7-48p_two_7-44
+Running instance p_one_7-48p_two_7-44
+Running instance p_one_7-48p_two_6-51
+Running instance p_one_7-48p_two_6-51
+Running instance p_one_7-48p_two_6-51
+Running instance p_one_7-48p_two_6-51
+Running instance p_one_7-48p_two_4-50
+Running instance p_one_7-48p_two_4-50
+Running instance p_one_7-48p_two_4-50
+Running instance p_one_7-48p_two_4-50
+Running instance p_one_7-48p_two_13-61
+Running instance p_one_7-48p_two_13-61
+Running instance p_one_7-48p_two_3-61
+Running instance p_one_7-48p_two_3-61
+Running instance p_one_33-77p_two_49-80
+Running instance p_one_33-77p_two_33-77
+Running instance p_one_6-51p_two_18-37
+Running instance p_one_6-51p_two_18-37
+Running instance p_one_6-51p_two_13-38
+Running instance p_one_6-51p_two_13-38
+Running instance p_one_6-51p_two_11-38
+Running instance p_one_6-51p_two_11-38
+Running instance p_one_6-51p_two_2-32
+Running instance p_one_6-51p_two_2-32
+Running instance p_one_6-51p_two_11-42
+Running instance p_one_6-51p_two_11-42
+Running instance p_one_6-51p_two_7-44
+Running instance p_one_6-51p_two_7-44
+Running instance p_one_6-51p_two_6-51
+Running instance p_one_6-51p_two_6-51
+Running instance p_one_6-51p_two_6-51
+Running instance p_one_6-51p_two_4-50
+Running instance p_one_6-51p_two_4-50
+Running instance p_one_6-51p_two_4-50
+Running instance p_one_6-51p_two_13-61
+Running instance p_one_6-51p_two_3-61
+Running instance p_one_4-50p_two_18-37
+Running instance p_one_4-50p_two_18-37
+Running instance p_one_4-50p_two_13-38
+Running instance p_one_4-50p_two_13-38
+Running instance p_one_4-50p_two_11-38
+Running instance p_one_4-50p_two_11-38
+Running instance p_one_4-50p_two_2-32
+Running instance p_one_4-50p_two_2-32
+Running instance p_one_4-50p_two_11-42
+Running instance p_one_4-50p_two_11-42
+Running instance p_one_4-50p_two_7-44
+Running instance p_one_4-50p_two_7-44
+Running instance p_one_4-50p_two_6-51
+Running instance p_one_4-50p_two_6-51
+Running instance p_one_4-50p_two_6-51
+Running instance p_one_4-50p_two_4-50
+Running instance p_one_4-50p_two_4-50
+Running instance p_one_4-50p_two_4-50
+Running instance p_one_4-50p_two_13-61
+Running instance p_one_4-50p_two_3-61
+Running instance p_one_13-61p_two_6-51
+Running instance p_one_13-61p_two_4-50
+Running instance p_one_13-61p_two_13-61
+Running instance p_one_13-61p_two_13-61
+Running instance p_one_13-61p_two_3-61
+Running instance p_one_13-61p_two_3-61
+Running instance p_one_11-60p_two_6-51
+Running instance p_one_11-60p_two_4-50
+Running instance p_one_11-60p_two_13-61
+Running instance p_one_11-60p_two_13-61
+Running instance p_one_11-60p_two_3-61
+Running instance p_one_11-60p_two_3-61
+Running instance p_one_3-56p_two_11-38
+Running instance p_one_3-56p_two_6-51
+Running instance p_one_3-56p_two_4-50
+Running instance p_one_3-56p_two_13-61
+Running instance p_one_3-56p_two_3-61
+Running instance p_one_15-68p_two_15-68
+Running instance p_one_2-75p_two_2-75
+Statistics:
+Statistics for instance p_one_95-105p_two_95-105
+Alignment length: 173
+Alignment score : 128.497560
+Alignment identity percentage: 0.427746
+Alignment similarity percentage: 0.531792
+Alignment lRMSD : 1.709609
+Alignment dRMSD : 1.103563
+Statistics for instance p_one_29-43p_two_25-31
+Alignment length: 19
+Alignment score : 16.249425
+Alignment identity percentage: 0.315789
+Alignment similarity percentage: 0.578947
+Alignment lRMSD : 1.150025
+Alignment dRMSD : 0.953240
+Statistics for instance p_one_29-43p_two_25-31
+Alignment length: 11
+Alignment score : 10.419132
+Alignment identity percentage: 0.545455
+Alignment similarity percentage: 0.636364
+Alignment lRMSD : 0.654681
+Alignment dRMSD : 0.535617
+Statistics for instance p_one_29-43p_two_25-31
+Alignment length: 0
+Alignment score : 0.000000
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.000000
+Alignment lRMSD : 0.000000
+Alignment dRMSD : 0.000000
+Statistics for instance p_one_29-43p_two_17-28
+Alignment length: 11
+Alignment score : 10.419132
+Alignment identity percentage: 0.545455
+Alignment similarity percentage: 0.636364
+Alignment lRMSD : 0.654681
+Alignment dRMSD : 0.535617
+Statistics for instance p_one_29-43p_two_17-28
+Alignment length: 16
+Alignment score : 2.364325
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.062500
+Alignment lRMSD : 12.464448
+Alignment dRMSD : 11.983010
+Statistics for instance p_one_29-43p_two_29-46
+Alignment length: 14
+Alignment score : 3.845726
+Alignment identity percentage: 0.071429
+Alignment similarity percentage: 0.214286
+Alignment lRMSD : 9.795164
+Alignment dRMSD : 7.025080
+Statistics for instance p_one_29-43p_two_29-46
+Alignment length: 29
+Alignment score : 24.351453
+Alignment identity percentage: 0.379310
+Alignment similarity percentage: 0.620690
+Alignment lRMSD : 1.216663
+Alignment dRMSD : 0.848399
+Statistics for instance p_one_29-43p_two_29-46
+Alignment length: 19
+Alignment score : 17.755403
+Alignment identity percentage: 0.473684
+Alignment similarity percentage: 0.526316
+Alignment lRMSD : 0.756608
+Alignment dRMSD : 0.671558
+Statistics for instance p_one_29-43p_two_18-37
+Alignment length: 25
+Alignment score : 21.165735
+Alignment identity percentage: 0.360000
+Alignment similarity percentage: 0.600000
+Alignment lRMSD : 1.183994
+Alignment dRMSD : 0.871102
+Statistics for instance p_one_29-43p_two_18-37
+Alignment length: 17
+Alignment score : 15.779015
+Alignment identity percentage: 0.529412
+Alignment similarity percentage: 0.588235
+Alignment lRMSD : 0.790894
+Alignment dRMSD : 0.710092
+Statistics for instance p_one_29-43p_two_18-37
+Alignment length: 7
+Alignment score : 2.776147
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.142857
+Alignment lRMSD : 7.890569
+Alignment dRMSD : 9.176203
+Statistics for instance p_one_29-43p_two_13-38
+Alignment length: 26
+Alignment score : 22.125963
+Alignment identity percentage: 0.346154
+Alignment similarity percentage: 0.615385
+Alignment lRMSD : 1.165752
+Alignment dRMSD : 0.859199
+Statistics for instance p_one_29-43p_two_13-38
+Alignment length: 17
+Alignment score : 15.779015
+Alignment identity percentage: 0.529412
+Alignment similarity percentage: 0.588235
+Alignment lRMSD : 0.790894
+Alignment dRMSD : 0.710092
+Statistics for instance p_one_29-43p_two_13-38
+Alignment length: 11
+Alignment score : 2.670521
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.181818
+Alignment lRMSD : 10.384604
+Alignment dRMSD : 11.195017
+Statistics for instance p_one_29-43p_two_11-38
+Alignment length: 26
+Alignment score : 22.125963
+Alignment identity percentage: 0.346154
+Alignment similarity percentage: 0.615385
+Alignment lRMSD : 1.165752
+Alignment dRMSD : 0.859199
+Statistics for instance p_one_29-43p_two_11-38
+Alignment length: 17
+Alignment score : 15.779015
+Alignment identity percentage: 0.529412
+Alignment similarity percentage: 0.588235
+Alignment lRMSD : 0.790894
+Alignment dRMSD : 0.710092
+Statistics for instance p_one_29-43p_two_11-38
+Alignment length: 11
+Alignment score : 2.670521
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.181818
+Alignment lRMSD : 10.384604
+Alignment dRMSD : 11.195017
+Statistics for instance p_one_29-43p_two_11-42
+Alignment length: 12
+Alignment score : 3.938184
+Alignment identity percentage: 0.083333
+Alignment similarity percentage: 0.250000
+Alignment lRMSD : 7.779589
+Alignment dRMSD : 6.148990
+Statistics for instance p_one_29-43p_two_11-42
+Alignment length: 27
+Alignment score : 23.019839
+Alignment identity percentage: 0.370370
+Alignment similarity percentage: 0.629630
+Alignment lRMSD : 1.157912
+Alignment dRMSD : 0.861210
+Statistics for instance p_one_29-43p_two_11-42
+Alignment length: 19
+Alignment score : 17.755403
+Alignment identity percentage: 0.473684
+Alignment similarity percentage: 0.526316
+Alignment lRMSD : 0.756608
+Alignment dRMSD : 0.671558
+Statistics for instance p_one_29-43p_two_11-42
+Alignment length: 15
+Alignment score : 2.678788
+Alignment identity percentage: 0.066667
+Alignment similarity percentage: 0.066667
+Alignment lRMSD : 11.008161
+Alignment dRMSD : 9.867646
+Statistics for instance p_one_18-37p_two_25-31
+Alignment length: 6
+Alignment score : 1.157659
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.333333
+Alignment lRMSD : 6.080844
+Alignment dRMSD : 6.583738
+Statistics for instance p_one_18-37p_two_25-31
+Alignment length: 8
+Alignment score : 6.352428
+Alignment identity percentage: 0.375000
+Alignment similarity percentage: 0.500000
+Alignment lRMSD : 5.727109
+Alignment dRMSD : 2.587427
+Statistics for instance p_one_18-37p_two_25-31
+Alignment length: 8
+Alignment score : 2.023506
+Alignment identity percentage: 0.375000
+Alignment similarity percentage: 0.625000
+Alignment lRMSD : 7.455460
+Alignment dRMSD : 6.328220
+Statistics for instance p_one_18-37p_two_25-31
+Alignment length: 12
+Alignment score : 10.581887
+Alignment identity percentage: 0.250000
+Alignment similarity percentage: 0.583333
+Alignment lRMSD : 1.023868
+Alignment dRMSD : 0.645741
+Statistics for instance p_one_18-37p_two_25-31
+Alignment length: 11
+Alignment score : 10.419132
+Alignment identity percentage: 0.545455
+Alignment similarity percentage: 0.636364
+Alignment lRMSD : 0.654681
+Alignment dRMSD : 0.535617
+Statistics for instance p_one_18-37p_two_25-31
+Alignment length: 0
+Alignment score : 0.000000
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.000000
+Alignment lRMSD : 0.000000
+Alignment dRMSD : 0.000000
+Statistics for instance p_one_18-37p_two_12-20
+Alignment length: 8
+Alignment score : 6.491601
+Alignment identity percentage: 0.375000
+Alignment similarity percentage: 0.500000
+Alignment lRMSD : 5.727109
+Alignment dRMSD : 2.587427
+Statistics for instance p_one_18-37p_two_12-20
+Alignment length: 7
+Alignment score : 1.254632
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.428571
+Alignment lRMSD : 7.933915
+Alignment dRMSD : 8.164577
+Statistics for instance p_one_18-37p_two_12-20
+Alignment length: 4
+Alignment score : 1.620042
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.250000
+Alignment lRMSD : 3.636096
+Alignment dRMSD : 3.847646
+Statistics for instance p_one_18-37p_two_16-24
+Alignment length: 8
+Alignment score : 6.352428
+Alignment identity percentage: 0.375000
+Alignment similarity percentage: 0.500000
+Alignment lRMSD : 5.727109
+Alignment dRMSD : 2.587427
+Statistics for instance p_one_18-37p_two_16-24
+Alignment length: 9
+Alignment score : 7.923105
+Alignment identity percentage: 0.222222
+Alignment similarity percentage: 0.555556
+Alignment lRMSD : 1.016634
+Alignment dRMSD : 0.715304
+Statistics for instance p_one_18-37p_two_16-24
+Alignment length: 0
+Alignment score : 0.000000
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.000000
+Alignment lRMSD : 0.000000
+Alignment dRMSD : 0.000000
+Statistics for instance p_one_18-37p_two_17-28
+Alignment length: 6
+Alignment score : 1.157659
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.333333
+Alignment lRMSD : 6.080844
+Alignment dRMSD : 6.583738
+Statistics for instance p_one_18-37p_two_17-28
+Alignment length: 8
+Alignment score : 6.352428
+Alignment identity percentage: 0.375000
+Alignment similarity percentage: 0.500000
+Alignment lRMSD : 5.727109
+Alignment dRMSD : 2.587427
+Statistics for instance p_one_18-37p_two_17-28
+Alignment length: 8
+Alignment score : 2.023506
+Alignment identity percentage: 0.375000
+Alignment similarity percentage: 0.625000
+Alignment lRMSD : 7.455460
+Alignment dRMSD : 6.328220
+Statistics for instance p_one_18-37p_two_17-28
+Alignment length: 10
+Alignment score : 8.901481
+Alignment identity percentage: 0.200000
+Alignment similarity percentage: 0.600000
+Alignment lRMSD : 0.975890
+Alignment dRMSD : 0.677522
+Statistics for instance p_one_18-37p_two_17-28
+Alignment length: 11
+Alignment score : 10.419132
+Alignment identity percentage: 0.545455
+Alignment similarity percentage: 0.636364
+Alignment lRMSD : 0.654681
+Alignment dRMSD : 0.535617
+Statistics for instance p_one_18-37p_two_17-28
+Alignment length: 0
+Alignment score : 0.000000
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.000000
+Alignment lRMSD : 0.000000
+Alignment dRMSD : 0.000000
+Statistics for instance p_one_18-37p_two_29-46
+Alignment length: 6
+Alignment score : 1.971245
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.166667
+Alignment lRMSD : 3.861837
+Alignment dRMSD : 3.220051
+Statistics for instance p_one_18-37p_two_29-46
+Alignment length: 8
+Alignment score : 3.644125
+Alignment identity percentage: 0.125000
+Alignment similarity percentage: 0.125000
+Alignment lRMSD : 4.319738
+Alignment dRMSD : 3.861684
+Statistics for instance p_one_18-37p_two_29-46
+Alignment length: 7
+Alignment score : 2.249455
+Alignment identity percentage: 0.142857
+Alignment similarity percentage: 0.285714
+Alignment lRMSD : 4.809862
+Alignment dRMSD : 4.139217
+Statistics for instance p_one_18-37p_two_29-46
+Alignment length: 17
+Alignment score : 15.779015
+Alignment identity percentage: 0.529412
+Alignment similarity percentage: 0.588235
+Alignment lRMSD : 0.790894
+Alignment dRMSD : 0.710092
+Statistics for instance p_one_18-37p_two_18-37
+Alignment length: 9
+Alignment score : 2.848717
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.000000
+Alignment lRMSD : 8.488067
+Alignment dRMSD : 8.208482
+Statistics for instance p_one_18-37p_two_18-37
+Alignment length: 4
+Alignment score : 3.181347
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.250000
+Alignment lRMSD : 2.141283
+Alignment dRMSD : 1.779249
+Statistics for instance p_one_18-37p_two_18-37
+Alignment length: 16
+Alignment score : 14.831712
+Alignment identity percentage: 0.500000
+Alignment similarity percentage: 0.562500
+Alignment lRMSD : 0.797553
+Alignment dRMSD : 0.728216
+Statistics for instance p_one_18-37p_two_13-38
+Alignment length: 9
+Alignment score : 2.848717
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.000000
+Alignment lRMSD : 8.488067
+Alignment dRMSD : 8.208482
+Statistics for instance p_one_18-37p_two_13-38
+Alignment length: 4
+Alignment score : 3.181347
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.250000
+Alignment lRMSD : 2.141283
+Alignment dRMSD : 1.779249
+Statistics for instance p_one_18-37p_two_13-38
+Alignment length: 16
+Alignment score : 14.831712
+Alignment identity percentage: 0.500000
+Alignment similarity percentage: 0.562500
+Alignment lRMSD : 0.797553
+Alignment dRMSD : 0.728216
+Statistics for instance p_one_18-37p_two_11-38
+Alignment length: 9
+Alignment score : 2.848717
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.000000
+Alignment lRMSD : 8.488067
+Alignment dRMSD : 8.208482
+Statistics for instance p_one_18-37p_two_11-38
+Alignment length: 4
+Alignment score : 3.181347
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.250000
+Alignment lRMSD : 2.141283
+Alignment dRMSD : 1.779249
+Statistics for instance p_one_18-37p_two_11-38
+Alignment length: 16
+Alignment score : 14.831712
+Alignment identity percentage: 0.500000
+Alignment similarity percentage: 0.562500
+Alignment lRMSD : 0.797553
+Alignment dRMSD : 0.728216
+Statistics for instance p_one_18-37p_two_2-32
+Alignment length: 10
+Alignment score : 3.050775
+Alignment identity percentage: 0.100000
+Alignment similarity percentage: 0.100000
+Alignment lRMSD : 4.422591
+Alignment dRMSD : 3.655680
+Statistics for instance p_one_18-37p_two_2-32
+Alignment length: 8
+Alignment score : 6.352428
+Alignment identity percentage: 0.375000
+Alignment similarity percentage: 0.500000
+Alignment lRMSD : 5.727109
+Alignment dRMSD : 2.587427
+Statistics for instance p_one_18-37p_two_2-32
+Alignment length: 8
+Alignment score : 2.434521
+Alignment identity percentage: 0.125000
+Alignment similarity percentage: 0.250000
+Alignment lRMSD : 5.240871
+Alignment dRMSD : 4.503068
+Statistics for instance p_one_18-37p_two_2-32
+Alignment length: 12
+Alignment score : 10.581887
+Alignment identity percentage: 0.250000
+Alignment similarity percentage: 0.583333
+Alignment lRMSD : 1.023868
+Alignment dRMSD : 0.645741
+Statistics for instance p_one_18-37p_two_2-32
+Alignment length: 15
+Alignment score : 14.265785
+Alignment identity percentage: 0.466667
+Alignment similarity percentage: 0.533333
+Alignment lRMSD : 0.631013
+Alignment dRMSD : 0.494626
+Statistics for instance p_one_18-37p_two_2-32
+Alignment length: 0
+Alignment score : 0.000000
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.000000
+Alignment lRMSD : 0.000000
+Alignment dRMSD : 0.000000
+Statistics for instance p_one_18-37p_two_11-42
+Alignment length: 10
+Alignment score : 3.776789
+Alignment identity percentage: 0.100000
+Alignment similarity percentage: 0.100000
+Alignment lRMSD : 5.486971
+Alignment dRMSD : 4.546388
+Statistics for instance p_one_18-37p_two_11-42
+Alignment length: 10
+Alignment score : 3.598095
+Alignment identity percentage: 0.100000
+Alignment similarity percentage: 0.300000
+Alignment lRMSD : 7.140723
+Alignment dRMSD : 5.370601
+Statistics for instance p_one_18-37p_two_11-42
+Alignment length: 17
+Alignment score : 15.779015
+Alignment identity percentage: 0.529412
+Alignment similarity percentage: 0.588235
+Alignment lRMSD : 0.790894
+Alignment dRMSD : 0.710092
+Statistics for instance p_one_18-37p_two_7-44
+Alignment length: 17
+Alignment score : 15.779015
+Alignment identity percentage: 0.529412
+Alignment similarity percentage: 0.588235
+Alignment lRMSD : 0.790894
+Alignment dRMSD : 0.710092
+Statistics for instance p_one_18-37p_two_6-51
+Alignment length: 7
+Alignment score : 3.290926
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.000000
+Alignment lRMSD : 3.192164
+Alignment dRMSD : 3.079441
+Statistics for instance p_one_18-37p_two_6-51
+Alignment length: 9
+Alignment score : 2.043923
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.111111
+Alignment lRMSD : 4.477853
+Alignment dRMSD : 5.420602
+Statistics for instance p_one_18-37p_two_6-51
+Alignment length: 8
+Alignment score : 2.685245
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.000000
+Alignment lRMSD : 3.888533
+Alignment dRMSD : 4.733473
+Statistics for instance p_one_18-37p_two_4-50
+Alignment length: 7
+Alignment score : 3.290926
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.000000
+Alignment lRMSD : 3.192164
+Alignment dRMSD : 3.079441
+Statistics for instance p_one_18-37p_two_4-50
+Alignment length: 9
+Alignment score : 2.043923
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.111111
+Alignment lRMSD : 4.477853
+Alignment dRMSD : 5.420602
+Statistics for instance p_one_18-37p_two_4-50
+Alignment length: 8
+Alignment score : 2.685245
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.000000
+Alignment lRMSD : 3.888533
+Alignment dRMSD : 4.733473
+Statistics for instance p_one_2-28p_two_12-20
+Alignment length: 5
+Alignment score : 2.975825
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.200000
+Alignment lRMSD : 2.309588
+Alignment dRMSD : 1.839214
+Statistics for instance p_one_2-28p_two_12-20
+Alignment length: 7
+Alignment score : 1.499906
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.000000
+Alignment lRMSD : 8.711290
+Alignment dRMSD : 6.705048
+Statistics for instance p_one_2-28p_two_16-24
+Alignment length: 9
+Alignment score : 7.923105
+Alignment identity percentage: 0.222222
+Alignment similarity percentage: 0.555556
+Alignment lRMSD : 1.016634
+Alignment dRMSD : 0.715304
+Statistics for instance p_one_2-28p_two_16-24
+Alignment length: 6
+Alignment score : 1.814867
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.500000
+Alignment lRMSD : 3.572780
+Alignment dRMSD : 3.487617
+Statistics for instance p_one_2-28p_two_17-28
+Alignment length: 8
+Alignment score : 1.931396
+Alignment identity percentage: 0.125000
+Alignment similarity percentage: 0.250000
+Alignment lRMSD : 9.082566
+Alignment dRMSD : 8.551878
+Statistics for instance p_one_2-28p_two_17-28
+Alignment length: 10
+Alignment score : 8.901481
+Alignment identity percentage: 0.200000
+Alignment similarity percentage: 0.600000
+Alignment lRMSD : 0.975890
+Alignment dRMSD : 0.677522
+Statistics for instance p_one_2-28p_two_17-28
+Alignment length: 11
+Alignment score : 10.419132
+Alignment identity percentage: 0.545455
+Alignment similarity percentage: 0.636364
+Alignment lRMSD : 0.654681
+Alignment dRMSD : 0.535617
+Statistics for instance p_one_2-28p_two_17-28
+Alignment length: 6
+Alignment score : 1.814867
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.500000
+Alignment lRMSD : 3.572780
+Alignment dRMSD : 3.487617
+Statistics for instance p_one_2-28p_two_3-19
+Alignment length: 5
+Alignment score : 2.975825
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.200000
+Alignment lRMSD : 2.309588
+Alignment dRMSD : 1.839214
+Statistics for instance p_one_2-28p_two_3-19
+Alignment length: 7
+Alignment score : 1.499906
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.000000
+Alignment lRMSD : 8.711290
+Alignment dRMSD : 6.705048
+Statistics for instance p_one_2-28p_two_18-37
+Alignment length: 3
+Alignment score : 2.760780
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.000000
+Alignment lRMSD : 4.346247
+Alignment dRMSD : 7.394325
+Statistics for instance p_one_2-28p_two_18-37
+Alignment length: 14
+Alignment score : 13.315435
+Alignment identity percentage: 0.500000
+Alignment similarity percentage: 0.571429
+Alignment lRMSD : 0.630782
+Alignment dRMSD : 0.501451
+Statistics for instance p_one_2-28p_two_13-38
+Alignment length: 3
+Alignment score : 2.760780
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.000000
+Alignment lRMSD : 4.346247
+Alignment dRMSD : 7.394325
+Statistics for instance p_one_2-28p_two_13-38
+Alignment length: 14
+Alignment score : 13.315435
+Alignment identity percentage: 0.500000
+Alignment similarity percentage: 0.571429
+Alignment lRMSD : 0.630782
+Alignment dRMSD : 0.501451
+Statistics for instance p_one_2-28p_two_11-38
+Alignment length: 3
+Alignment score : 2.760780
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.000000
+Alignment lRMSD : 4.346247
+Alignment dRMSD : 7.394325
+Statistics for instance p_one_2-28p_two_11-38
+Alignment length: 14
+Alignment score : 13.315435
+Alignment identity percentage: 0.500000
+Alignment similarity percentage: 0.571429
+Alignment lRMSD : 0.630782
+Alignment dRMSD : 0.501451
+Statistics for instance p_one_2-28p_two_2-32
+Alignment length: 8
+Alignment score : 1.485671
+Alignment identity percentage: 0.125000
+Alignment similarity percentage: 0.125000
+Alignment lRMSD : 7.518740
+Alignment dRMSD : 8.112711
+Statistics for instance p_one_2-28p_two_2-32
+Alignment length: 14
+Alignment score : 13.315435
+Alignment identity percentage: 0.500000
+Alignment similarity percentage: 0.571429
+Alignment lRMSD : 0.630782
+Alignment dRMSD : 0.501451
+Statistics for instance p_one_2-28p_two_2-32
+Alignment length: 6
+Alignment score : 1.814867
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.500000
+Alignment lRMSD : 3.572780
+Alignment dRMSD : 3.487617
+Statistics for instance p_one_2-28p_two_11-42
+Alignment length: 14
+Alignment score : 13.315435
+Alignment identity percentage: 0.500000
+Alignment similarity percentage: 0.571429
+Alignment lRMSD : 0.630782
+Alignment dRMSD : 0.501451
+Statistics for instance p_one_11-38p_two_25-31
+Alignment length: 6
+Alignment score : 1.157659
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.333333
+Alignment lRMSD : 6.080844
+Alignment dRMSD : 6.583738
+Statistics for instance p_one_11-38p_two_25-31
+Alignment length: 8
+Alignment score : 6.352428
+Alignment identity percentage: 0.375000
+Alignment similarity percentage: 0.500000
+Alignment lRMSD : 5.727109
+Alignment dRMSD : 2.587427
+Statistics for instance p_one_11-38p_two_25-31
+Alignment length: 7
+Alignment score : 2.015650
+Alignment identity percentage: 0.142857
+Alignment similarity percentage: 0.285714
+Alignment lRMSD : 5.732832
+Alignment dRMSD : 5.117054
+Statistics for instance p_one_11-38p_two_25-31
+Alignment length: 12
+Alignment score : 10.581887
+Alignment identity percentage: 0.250000
+Alignment similarity percentage: 0.583333
+Alignment lRMSD : 1.023868
+Alignment dRMSD : 0.645741
+Statistics for instance p_one_11-38p_two_25-31
+Alignment length: 11
+Alignment score : 10.419132
+Alignment identity percentage: 0.545455
+Alignment similarity percentage: 0.636364
+Alignment lRMSD : 0.654681
+Alignment dRMSD : 0.535617
+Statistics for instance p_one_11-38p_two_25-31
+Alignment length: 0
+Alignment score : 0.000000
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.000000
+Alignment lRMSD : 0.000000
+Alignment dRMSD : 0.000000
+Statistics for instance p_one_11-38p_two_12-20
+Alignment length: 8
+Alignment score : 6.491601
+Alignment identity percentage: 0.375000
+Alignment similarity percentage: 0.500000
+Alignment lRMSD : 5.727109
+Alignment dRMSD : 2.587427
+Statistics for instance p_one_11-38p_two_12-20
+Alignment length: 7
+Alignment score : 1.254632
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.428571
+Alignment lRMSD : 7.933915
+Alignment dRMSD : 8.164577
+Statistics for instance p_one_11-38p_two_12-20
+Alignment length: 4
+Alignment score : 1.620042
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.250000
+Alignment lRMSD : 3.636096
+Alignment dRMSD : 3.847646
+Statistics for instance p_one_11-38p_two_16-24
+Alignment length: 8
+Alignment score : 6.352428
+Alignment identity percentage: 0.375000
+Alignment similarity percentage: 0.500000
+Alignment lRMSD : 5.727109
+Alignment dRMSD : 2.587427
+Statistics for instance p_one_11-38p_two_16-24
+Alignment length: 9
+Alignment score : 7.923105
+Alignment identity percentage: 0.222222
+Alignment similarity percentage: 0.555556
+Alignment lRMSD : 1.016634
+Alignment dRMSD : 0.715304
+Statistics for instance p_one_11-38p_two_16-24
+Alignment length: 0
+Alignment score : 0.000000
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.000000
+Alignment lRMSD : 0.000000
+Alignment dRMSD : 0.000000
+Statistics for instance p_one_11-38p_two_17-28
+Alignment length: 6
+Alignment score : 1.157659
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.333333
+Alignment lRMSD : 6.080844
+Alignment dRMSD : 6.583738
+Statistics for instance p_one_11-38p_two_17-28
+Alignment length: 8
+Alignment score : 6.352428
+Alignment identity percentage: 0.375000
+Alignment similarity percentage: 0.500000
+Alignment lRMSD : 5.727109
+Alignment dRMSD : 2.587427
+Statistics for instance p_one_11-38p_two_17-28
+Alignment length: 7
+Alignment score : 2.015650
+Alignment identity percentage: 0.142857
+Alignment similarity percentage: 0.285714
+Alignment lRMSD : 5.732832
+Alignment dRMSD : 5.117054
+Statistics for instance p_one_11-38p_two_17-28
+Alignment length: 10
+Alignment score : 8.901481
+Alignment identity percentage: 0.200000
+Alignment similarity percentage: 0.600000
+Alignment lRMSD : 0.975890
+Alignment dRMSD : 0.677522
+Statistics for instance p_one_11-38p_two_17-28
+Alignment length: 11
+Alignment score : 10.419132
+Alignment identity percentage: 0.545455
+Alignment similarity percentage: 0.636364
+Alignment lRMSD : 0.654681
+Alignment dRMSD : 0.535617
+Statistics for instance p_one_11-38p_two_17-28
+Alignment length: 0
+Alignment score : 0.000000
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.000000
+Alignment lRMSD : 0.000000
+Alignment dRMSD : 0.000000
+Statistics for instance p_one_11-38p_two_29-46
+Alignment length: 6
+Alignment score : 1.971245
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.166667
+Alignment lRMSD : 3.861837
+Alignment dRMSD : 3.220051
+Statistics for instance p_one_11-38p_two_29-46
+Alignment length: 8
+Alignment score : 3.644125
+Alignment identity percentage: 0.125000
+Alignment similarity percentage: 0.125000
+Alignment lRMSD : 4.319738
+Alignment dRMSD : 3.861684
+Statistics for instance p_one_11-38p_two_29-46
+Alignment length: 7
+Alignment score : 2.249455
+Alignment identity percentage: 0.142857
+Alignment similarity percentage: 0.285714
+Alignment lRMSD : 4.809862
+Alignment dRMSD : 4.139217
+Statistics for instance p_one_11-38p_two_29-46
+Alignment length: 17
+Alignment score : 15.779015
+Alignment identity percentage: 0.529412
+Alignment similarity percentage: 0.588235
+Alignment lRMSD : 0.790894
+Alignment dRMSD : 0.710092
+Statistics for instance p_one_11-38p_two_18-37
+Alignment length: 9
+Alignment score : 2.848717
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.000000
+Alignment lRMSD : 8.488067
+Alignment dRMSD : 8.208482
+Statistics for instance p_one_11-38p_two_18-37
+Alignment length: 4
+Alignment score : 3.181347
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.250000
+Alignment lRMSD : 2.141283
+Alignment dRMSD : 1.779249
+Statistics for instance p_one_11-38p_two_18-37
+Alignment length: 16
+Alignment score : 14.831712
+Alignment identity percentage: 0.500000
+Alignment similarity percentage: 0.562500
+Alignment lRMSD : 0.797553
+Alignment dRMSD : 0.728216
+Statistics for instance p_one_11-38p_two_13-38
+Alignment length: 9
+Alignment score : 2.848717
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.000000
+Alignment lRMSD : 8.488067
+Alignment dRMSD : 8.208482
+Statistics for instance p_one_11-38p_two_13-38
+Alignment length: 4
+Alignment score : 3.181347
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.250000
+Alignment lRMSD : 2.141283
+Alignment dRMSD : 1.779249
+Statistics for instance p_one_11-38p_two_13-38
+Alignment length: 16
+Alignment score : 14.831712
+Alignment identity percentage: 0.500000
+Alignment similarity percentage: 0.562500
+Alignment lRMSD : 0.797553
+Alignment dRMSD : 0.728216
+Statistics for instance p_one_11-38p_two_11-38
+Alignment length: 9
+Alignment score : 2.848717
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.000000
+Alignment lRMSD : 8.488067
+Alignment dRMSD : 8.208482
+Statistics for instance p_one_11-38p_two_11-38
+Alignment length: 4
+Alignment score : 3.181347
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.250000
+Alignment lRMSD : 2.141283
+Alignment dRMSD : 1.779249
+Statistics for instance p_one_11-38p_two_11-38
+Alignment length: 16
+Alignment score : 14.831712
+Alignment identity percentage: 0.500000
+Alignment similarity percentage: 0.562500
+Alignment lRMSD : 0.797553
+Alignment dRMSD : 0.728216
+Statistics for instance p_one_11-38p_two_2-32
+Alignment length: 10
+Alignment score : 3.050775
+Alignment identity percentage: 0.100000
+Alignment similarity percentage: 0.100000
+Alignment lRMSD : 4.422591
+Alignment dRMSD : 3.655680
+Statistics for instance p_one_11-38p_two_2-32
+Alignment length: 8
+Alignment score : 6.352428
+Alignment identity percentage: 0.375000
+Alignment similarity percentage: 0.500000
+Alignment lRMSD : 5.727109
+Alignment dRMSD : 2.587427
+Statistics for instance p_one_11-38p_two_2-32
+Alignment length: 8
+Alignment score : 2.434521
+Alignment identity percentage: 0.125000
+Alignment similarity percentage: 0.250000
+Alignment lRMSD : 5.240871
+Alignment dRMSD : 4.503068
+Statistics for instance p_one_11-38p_two_2-32
+Alignment length: 12
+Alignment score : 10.581887
+Alignment identity percentage: 0.250000
+Alignment similarity percentage: 0.583333
+Alignment lRMSD : 1.023868
+Alignment dRMSD : 0.645741
+Statistics for instance p_one_11-38p_two_2-32
+Alignment length: 15
+Alignment score : 14.265785
+Alignment identity percentage: 0.466667
+Alignment similarity percentage: 0.533333
+Alignment lRMSD : 0.631013
+Alignment dRMSD : 0.494626
+Statistics for instance p_one_11-38p_two_2-32
+Alignment length: 0
+Alignment score : 0.000000
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.000000
+Alignment lRMSD : 0.000000
+Alignment dRMSD : 0.000000
+Statistics for instance p_one_11-38p_two_11-42
+Alignment length: 10
+Alignment score : 3.776789
+Alignment identity percentage: 0.100000
+Alignment similarity percentage: 0.100000
+Alignment lRMSD : 5.486971
+Alignment dRMSD : 4.546388
+Statistics for instance p_one_11-38p_two_11-42
+Alignment length: 11
+Alignment score : 3.938184
+Alignment identity percentage: 0.090909
+Alignment similarity percentage: 0.272727
+Alignment lRMSD : 7.278025
+Alignment dRMSD : 5.280668
+Statistics for instance p_one_11-38p_two_11-42
+Alignment length: 17
+Alignment score : 15.779015
+Alignment identity percentage: 0.529412
+Alignment similarity percentage: 0.588235
+Alignment lRMSD : 0.790894
+Alignment dRMSD : 0.710092
+Statistics for instance p_one_11-38p_two_7-44
+Alignment length: 17
+Alignment score : 15.779015
+Alignment identity percentage: 0.529412
+Alignment similarity percentage: 0.588235
+Alignment lRMSD : 0.790894
+Alignment dRMSD : 0.710092
+Statistics for instance p_one_11-38p_two_6-51
+Alignment length: 7
+Alignment score : 3.290926
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.000000
+Alignment lRMSD : 3.192164
+Alignment dRMSD : 3.079441
+Statistics for instance p_one_11-38p_two_6-51
+Alignment length: 9
+Alignment score : 2.043923
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.111111
+Alignment lRMSD : 4.477853
+Alignment dRMSD : 5.420602
+Statistics for instance p_one_11-38p_two_6-51
+Alignment length: 8
+Alignment score : 2.685245
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.000000
+Alignment lRMSD : 3.888533
+Alignment dRMSD : 4.733473
+Statistics for instance p_one_11-38p_two_4-50
+Alignment length: 7
+Alignment score : 3.290926
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.000000
+Alignment lRMSD : 3.192164
+Alignment dRMSD : 3.079441
+Statistics for instance p_one_11-38p_two_4-50
+Alignment length: 9
+Alignment score : 2.043923
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.111111
+Alignment lRMSD : 4.477853
+Alignment dRMSD : 5.420602
+Statistics for instance p_one_11-38p_two_4-50
+Alignment length: 8
+Alignment score : 2.685245
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.000000
+Alignment lRMSD : 3.888533
+Alignment dRMSD : 4.733473
+Statistics for instance p_one_49-80p_two_49-80
+Alignment length: 140
+Alignment score : 102.848594
+Alignment identity percentage: 0.435714
+Alignment similarity percentage: 0.542857
+Alignment lRMSD : 1.749831
+Alignment dRMSD : 1.104358
+Statistics for instance p_one_49-80p_two_33-77
+Alignment length: 133
+Alignment score : 97.772943
+Alignment identity percentage: 0.436090
+Alignment similarity percentage: 0.548872
+Alignment lRMSD : 1.757645
+Alignment dRMSD : 1.117731
+Statistics for instance p_one_13-46p_two_25-31
+Alignment length: 6
+Alignment score : 1.135547
+Alignment identity percentage: 0.333333
+Alignment similarity percentage: 0.500000
+Alignment lRMSD : 4.821813
+Alignment dRMSD : 6.031114
+Statistics for instance p_one_13-46p_two_25-31
+Alignment length: 0
+Alignment score : 0.000000
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.000000
+Alignment lRMSD : 0.000000
+Alignment dRMSD : 0.000000
+Statistics for instance p_one_13-46p_two_17-28
+Alignment length: 6
+Alignment score : 1.135547
+Alignment identity percentage: 0.333333
+Alignment similarity percentage: 0.500000
+Alignment lRMSD : 4.821813
+Alignment dRMSD : 6.031114
+Statistics for instance p_one_13-46p_two_17-28
+Alignment length: 10
+Alignment score : 2.525465
+Alignment identity percentage: 0.100000
+Alignment similarity percentage: 0.300000
+Alignment lRMSD : 11.114314
+Alignment dRMSD : 10.414287
+Statistics for instance p_one_13-46p_two_17-28
+Alignment length: 0
+Alignment score : 0.000000
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.000000
+Alignment lRMSD : 0.000000
+Alignment dRMSD : 0.000000
+Statistics for instance p_one_13-46p_two_29-46
+Alignment length: 9
+Alignment score : 8.529333
+Alignment identity percentage: 0.555556
+Alignment similarity percentage: 0.555556
+Alignment lRMSD : 0.653723
+Alignment dRMSD : 0.541377
+Statistics for instance p_one_13-46p_two_29-46
+Alignment length: 14
+Alignment score : 3.818582
+Alignment identity percentage: 0.071429
+Alignment similarity percentage: 0.214286
+Alignment lRMSD : 9.795164
+Alignment dRMSD : 7.025080
+Statistics for instance p_one_13-46p_two_29-46
+Alignment length: 30
+Alignment score : 24.442987
+Alignment identity percentage: 0.366667
+Alignment similarity percentage: 0.600000
+Alignment lRMSD : 1.375690
+Alignment dRMSD : 0.960861
+Statistics for instance p_one_13-46p_two_29-46
+Alignment length: 20
+Alignment score : 18.034129
+Alignment identity percentage: 0.450000
+Alignment similarity percentage: 0.500000
+Alignment lRMSD : 0.981265
+Alignment dRMSD : 0.768652
+Statistics for instance p_one_13-46p_two_18-37
+Alignment length: 8
+Alignment score : 2.695884
+Alignment identity percentage: 0.250000
+Alignment similarity percentage: 0.500000
+Alignment lRMSD : 7.847566
+Alignment dRMSD : 3.991166
+Statistics for instance p_one_13-46p_two_18-37
+Alignment length: 25
+Alignment score : 21.165735
+Alignment identity percentage: 0.360000
+Alignment similarity percentage: 0.600000
+Alignment lRMSD : 1.183994
+Alignment dRMSD : 0.871102
+Statistics for instance p_one_13-46p_two_18-37
+Alignment length: 17
+Alignment score : 15.779015
+Alignment identity percentage: 0.529412
+Alignment similarity percentage: 0.588235
+Alignment lRMSD : 0.790894
+Alignment dRMSD : 0.710092
+Statistics for instance p_one_13-46p_two_18-37
+Alignment length: 13
+Alignment score : 2.264555
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.076923
+Alignment lRMSD : 14.728992
+Alignment dRMSD : 14.365373
+Statistics for instance p_one_13-46p_two_13-38
+Alignment length: 8
+Alignment score : 2.695884
+Alignment identity percentage: 0.250000
+Alignment similarity percentage: 0.500000
+Alignment lRMSD : 7.847566
+Alignment dRMSD : 3.991166
+Statistics for instance p_one_13-46p_two_13-38
+Alignment length: 26
+Alignment score : 22.125963
+Alignment identity percentage: 0.346154
+Alignment similarity percentage: 0.615385
+Alignment lRMSD : 1.165752
+Alignment dRMSD : 0.859199
+Statistics for instance p_one_13-46p_two_13-38
+Alignment length: 17
+Alignment score : 15.779015
+Alignment identity percentage: 0.529412
+Alignment similarity percentage: 0.588235
+Alignment lRMSD : 0.790894
+Alignment dRMSD : 0.710092
+Statistics for instance p_one_13-46p_two_13-38
+Alignment length: 13
+Alignment score : 3.174244
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.307692
+Alignment lRMSD : 11.640083
+Alignment dRMSD : 9.332849
+Statistics for instance p_one_13-46p_two_11-38
+Alignment length: 8
+Alignment score : 2.695884
+Alignment identity percentage: 0.250000
+Alignment similarity percentage: 0.500000
+Alignment lRMSD : 7.847566
+Alignment dRMSD : 3.991166
+Statistics for instance p_one_13-46p_two_11-38
+Alignment length: 26
+Alignment score : 22.125963
+Alignment identity percentage: 0.346154
+Alignment similarity percentage: 0.615385
+Alignment lRMSD : 1.165752
+Alignment dRMSD : 0.859199
+Statistics for instance p_one_13-46p_two_11-38
+Alignment length: 17
+Alignment score : 15.779015
+Alignment identity percentage: 0.529412
+Alignment similarity percentage: 0.588235
+Alignment lRMSD : 0.790894
+Alignment dRMSD : 0.710092
+Statistics for instance p_one_13-46p_two_11-38
+Alignment length: 13
+Alignment score : 3.174244
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.307692
+Alignment lRMSD : 11.640083
+Alignment dRMSD : 9.332849
+Statistics for instance p_one_13-46p_two_2-32
+Alignment length: 5
+Alignment score : 2.873303
+Alignment identity percentage: 0.200000
+Alignment similarity percentage: 0.400000
+Alignment lRMSD : 2.165872
+Alignment dRMSD : 1.628094
+Statistics for instance p_one_13-46p_two_2-32
+Alignment length: 16
+Alignment score : 15.215936
+Alignment identity percentage: 0.500000
+Alignment similarity percentage: 0.562500
+Alignment lRMSD : 0.632155
+Alignment dRMSD : 0.489039
+Statistics for instance p_one_13-46p_two_2-32
+Alignment length: 0
+Alignment score : 0.000000
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.000000
+Alignment lRMSD : 0.000000
+Alignment dRMSD : 0.000000
+Statistics for instance p_one_13-46p_two_11-42
+Alignment length: 27
+Alignment score : 23.019839
+Alignment identity percentage: 0.370370
+Alignment similarity percentage: 0.629630
+Alignment lRMSD : 1.157912
+Alignment dRMSD : 0.861210
+Statistics for instance p_one_13-46p_two_11-42
+Alignment length: 19
+Alignment score : 17.755403
+Alignment identity percentage: 0.473684
+Alignment similarity percentage: 0.526316
+Alignment lRMSD : 0.756608
+Alignment dRMSD : 0.671558
+Statistics for instance p_one_13-46p_two_11-42
+Alignment length: 13
+Alignment score : 3.204187
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.307692
+Alignment lRMSD : 11.213228
+Alignment dRMSD : 9.170638
+Statistics for instance p_one_13-46p_two_7-44
+Alignment length: 14
+Alignment score : 3.818582
+Alignment identity percentage: 0.071429
+Alignment similarity percentage: 0.214286
+Alignment lRMSD : 9.795164
+Alignment dRMSD : 7.025080
+Statistics for instance p_one_13-46p_two_7-44
+Alignment length: 29
+Alignment score : 24.351453
+Alignment identity percentage: 0.379310
+Alignment similarity percentage: 0.620690
+Alignment lRMSD : 1.216663
+Alignment dRMSD : 0.848399
+Statistics for instance p_one_13-46p_two_7-44
+Alignment length: 20
+Alignment score : 18.034129
+Alignment identity percentage: 0.450000
+Alignment similarity percentage: 0.500000
+Alignment lRMSD : 0.981265
+Alignment dRMSD : 0.768652
+Statistics for instance p_one_13-46p_two_6-51
+Alignment length: 6
+Alignment score : 1.475069
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.166667
+Alignment lRMSD : 5.361706
+Alignment dRMSD : 4.641675
+Statistics for instance p_one_13-46p_two_6-51
+Alignment length: 12
+Alignment score : 4.671310
+Alignment identity percentage: 0.083333
+Alignment similarity percentage: 0.166667
+Alignment lRMSD : 5.066912
+Alignment dRMSD : 5.317041
+Statistics for instance p_one_13-46p_two_6-51
+Alignment length: 20
+Alignment score : 18.034129
+Alignment identity percentage: 0.450000
+Alignment similarity percentage: 0.500000
+Alignment lRMSD : 0.981265
+Alignment dRMSD : 0.768652
+Statistics for instance p_one_13-46p_two_4-50
+Alignment length: 6
+Alignment score : 1.475069
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.166667
+Alignment lRMSD : 5.361706
+Alignment dRMSD : 4.641675
+Statistics for instance p_one_13-46p_two_4-50
+Alignment length: 12
+Alignment score : 4.671310
+Alignment identity percentage: 0.083333
+Alignment similarity percentage: 0.166667
+Alignment lRMSD : 5.066912
+Alignment dRMSD : 5.317041
+Statistics for instance p_one_13-46p_two_4-50
+Alignment length: 20
+Alignment score : 18.034129
+Alignment identity percentage: 0.450000
+Alignment similarity percentage: 0.500000
+Alignment lRMSD : 0.981265
+Alignment dRMSD : 0.768652
+Statistics for instance p_one_13-46p_two_13-61
+Alignment length: 10
+Alignment score : 2.010924
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.200000
+Alignment lRMSD : 6.036899
+Alignment dRMSD : 4.370904
+Statistics for instance p_one_13-46p_two_3-61
+Alignment length: 10
+Alignment score : 2.010924
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.200000
+Alignment lRMSD : 6.036899
+Alignment dRMSD : 4.370904
+Statistics for instance p_one_3-43p_two_18-37
+Alignment length: 25
+Alignment score : 21.165735
+Alignment identity percentage: 0.360000
+Alignment similarity percentage: 0.600000
+Alignment lRMSD : 1.183994
+Alignment dRMSD : 0.871102
+Statistics for instance p_one_3-43p_two_18-37
+Alignment length: 17
+Alignment score : 15.779015
+Alignment identity percentage: 0.529412
+Alignment similarity percentage: 0.588235
+Alignment lRMSD : 0.790894
+Alignment dRMSD : 0.710092
+Statistics for instance p_one_3-43p_two_18-37
+Alignment length: 7
+Alignment score : 2.776147
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.142857
+Alignment lRMSD : 7.890569
+Alignment dRMSD : 9.176203
+Statistics for instance p_one_3-43p_two_13-38
+Alignment length: 26
+Alignment score : 22.125963
+Alignment identity percentage: 0.346154
+Alignment similarity percentage: 0.615385
+Alignment lRMSD : 1.165752
+Alignment dRMSD : 0.859199
+Statistics for instance p_one_3-43p_two_13-38
+Alignment length: 17
+Alignment score : 15.779015
+Alignment identity percentage: 0.529412
+Alignment similarity percentage: 0.588235
+Alignment lRMSD : 0.790894
+Alignment dRMSD : 0.710092
+Statistics for instance p_one_3-43p_two_13-38
+Alignment length: 11
+Alignment score : 2.670521
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.181818
+Alignment lRMSD : 10.384604
+Alignment dRMSD : 11.195017
+Statistics for instance p_one_3-43p_two_11-38
+Alignment length: 26
+Alignment score : 22.125963
+Alignment identity percentage: 0.346154
+Alignment similarity percentage: 0.615385
+Alignment lRMSD : 1.165752
+Alignment dRMSD : 0.859199
+Statistics for instance p_one_3-43p_two_11-38
+Alignment length: 17
+Alignment score : 15.779015
+Alignment identity percentage: 0.529412
+Alignment similarity percentage: 0.588235
+Alignment lRMSD : 0.790894
+Alignment dRMSD : 0.710092
+Statistics for instance p_one_3-43p_two_11-38
+Alignment length: 11
+Alignment score : 2.670521
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.181818
+Alignment lRMSD : 10.384604
+Alignment dRMSD : 11.195017
+Statistics for instance p_one_3-43p_two_2-32
+Alignment length: 19
+Alignment score : 16.249425
+Alignment identity percentage: 0.315789
+Alignment similarity percentage: 0.578947
+Alignment lRMSD : 1.150025
+Alignment dRMSD : 0.953240
+Statistics for instance p_one_3-43p_two_2-32
+Alignment length: 16
+Alignment score : 15.215936
+Alignment identity percentage: 0.500000
+Alignment similarity percentage: 0.562500
+Alignment lRMSD : 0.632155
+Alignment dRMSD : 0.489039
+Statistics for instance p_one_3-43p_two_2-32
+Alignment length: 0
+Alignment score : 0.000000
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.000000
+Alignment lRMSD : 0.000000
+Alignment dRMSD : 0.000000
+Statistics for instance p_one_3-43p_two_11-42
+Alignment length: 12
+Alignment score : 3.938184
+Alignment identity percentage: 0.083333
+Alignment similarity percentage: 0.250000
+Alignment lRMSD : 7.779589
+Alignment dRMSD : 6.148990
+Statistics for instance p_one_3-43p_two_11-42
+Alignment length: 27
+Alignment score : 23.019839
+Alignment identity percentage: 0.370370
+Alignment similarity percentage: 0.629630
+Alignment lRMSD : 1.157912
+Alignment dRMSD : 0.861210
+Statistics for instance p_one_3-43p_two_11-42
+Alignment length: 19
+Alignment score : 17.755403
+Alignment identity percentage: 0.473684
+Alignment similarity percentage: 0.526316
+Alignment lRMSD : 0.756608
+Alignment dRMSD : 0.671558
+Statistics for instance p_one_3-43p_two_11-42
+Alignment length: 15
+Alignment score : 2.678788
+Alignment identity percentage: 0.066667
+Alignment similarity percentage: 0.066667
+Alignment lRMSD : 11.008161
+Alignment dRMSD : 9.867646
+Statistics for instance p_one_3-43p_two_7-44
+Alignment length: 14
+Alignment score : 3.845726
+Alignment identity percentage: 0.071429
+Alignment similarity percentage: 0.214286
+Alignment lRMSD : 9.795164
+Alignment dRMSD : 7.025080
+Statistics for instance p_one_3-43p_two_7-44
+Alignment length: 29
+Alignment score : 24.351453
+Alignment identity percentage: 0.379310
+Alignment similarity percentage: 0.620690
+Alignment lRMSD : 1.216663
+Alignment dRMSD : 0.848399
+Statistics for instance p_one_3-43p_two_7-44
+Alignment length: 19
+Alignment score : 17.755403
+Alignment identity percentage: 0.473684
+Alignment similarity percentage: 0.526316
+Alignment lRMSD : 0.756608
+Alignment dRMSD : 0.671558
+Statistics for instance p_one_3-43p_two_6-51
+Alignment length: 10
+Alignment score : 3.806096
+Alignment identity percentage: 0.100000
+Alignment similarity percentage: 0.200000
+Alignment lRMSD : 5.542704
+Alignment dRMSD : 4.497819
+Statistics for instance p_one_3-43p_two_6-51
+Alignment length: 19
+Alignment score : 17.755403
+Alignment identity percentage: 0.473684
+Alignment similarity percentage: 0.526316
+Alignment lRMSD : 0.756608
+Alignment dRMSD : 0.671558
+Statistics for instance p_one_3-43p_two_4-50
+Alignment length: 10
+Alignment score : 3.806096
+Alignment identity percentage: 0.100000
+Alignment similarity percentage: 0.200000
+Alignment lRMSD : 5.542704
+Alignment dRMSD : 4.497819
+Statistics for instance p_one_3-43p_two_4-50
+Alignment length: 19
+Alignment score : 17.755403
+Alignment identity percentage: 0.473684
+Alignment similarity percentage: 0.526316
+Alignment lRMSD : 0.756608
+Alignment dRMSD : 0.671558
+Statistics for instance p_one_3-43p_two_3-61
+Alignment length: 10
+Alignment score : 3.787314
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.000000
+Alignment lRMSD : 6.011849
+Alignment dRMSD : 5.758399
+Statistics for instance p_one_7-48p_two_18-37
+Alignment length: 8
+Alignment score : 2.695884
+Alignment identity percentage: 0.250000
+Alignment similarity percentage: 0.500000
+Alignment lRMSD : 7.847566
+Alignment dRMSD : 3.991166
+Statistics for instance p_one_7-48p_two_18-37
+Alignment length: 7
+Alignment score : 2.797490
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.142857
+Alignment lRMSD : 3.589547
+Alignment dRMSD : 4.145243
+Statistics for instance p_one_7-48p_two_18-37
+Alignment length: 25
+Alignment score : 21.165735
+Alignment identity percentage: 0.360000
+Alignment similarity percentage: 0.600000
+Alignment lRMSD : 1.183994
+Alignment dRMSD : 0.871102
+Statistics for instance p_one_7-48p_two_18-37
+Alignment length: 8
+Alignment score : 3.095747
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.250000
+Alignment lRMSD : 3.199856
+Alignment dRMSD : 3.004937
+Statistics for instance p_one_7-48p_two_13-38
+Alignment length: 8
+Alignment score : 2.695884
+Alignment identity percentage: 0.250000
+Alignment similarity percentage: 0.500000
+Alignment lRMSD : 7.847566
+Alignment dRMSD : 3.991166
+Statistics for instance p_one_7-48p_two_13-38
+Alignment length: 7
+Alignment score : 2.797490
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.142857
+Alignment lRMSD : 3.589547
+Alignment dRMSD : 4.145243
+Statistics for instance p_one_7-48p_two_13-38
+Alignment length: 26
+Alignment score : 22.125963
+Alignment identity percentage: 0.346154
+Alignment similarity percentage: 0.615385
+Alignment lRMSD : 1.165752
+Alignment dRMSD : 0.859199
+Statistics for instance p_one_7-48p_two_13-38
+Alignment length: 6
+Alignment score : 2.384440
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.000000
+Alignment lRMSD : 5.817984
+Alignment dRMSD : 4.750046
+Statistics for instance p_one_7-48p_two_11-38
+Alignment length: 8
+Alignment score : 2.695884
+Alignment identity percentage: 0.250000
+Alignment similarity percentage: 0.500000
+Alignment lRMSD : 7.847566
+Alignment dRMSD : 3.991166
+Statistics for instance p_one_7-48p_two_11-38
+Alignment length: 7
+Alignment score : 2.797490
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.142857
+Alignment lRMSD : 3.589547
+Alignment dRMSD : 4.145243
+Statistics for instance p_one_7-48p_two_11-38
+Alignment length: 26
+Alignment score : 22.125963
+Alignment identity percentage: 0.346154
+Alignment similarity percentage: 0.615385
+Alignment lRMSD : 1.165752
+Alignment dRMSD : 0.859199
+Statistics for instance p_one_7-48p_two_11-38
+Alignment length: 6
+Alignment score : 2.384440
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.000000
+Alignment lRMSD : 5.817984
+Alignment dRMSD : 4.750046
+Statistics for instance p_one_7-48p_two_2-32
+Alignment length: 5
+Alignment score : 2.873303
+Alignment identity percentage: 0.200000
+Alignment similarity percentage: 0.400000
+Alignment lRMSD : 2.165872
+Alignment dRMSD : 1.628094
+Statistics for instance p_one_7-48p_two_2-32
+Alignment length: 7
+Alignment score : 2.797490
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.142857
+Alignment lRMSD : 3.589547
+Alignment dRMSD : 4.145243
+Statistics for instance p_one_7-48p_two_2-32
+Alignment length: 9
+Alignment score : 2.343499
+Alignment identity percentage: 0.111111
+Alignment similarity percentage: 0.222222
+Alignment lRMSD : 6.186501
+Alignment dRMSD : 6.017300
+Statistics for instance p_one_7-48p_two_11-42
+Alignment length: 27
+Alignment score : 23.019839
+Alignment identity percentage: 0.370370
+Alignment similarity percentage: 0.629630
+Alignment lRMSD : 1.157912
+Alignment dRMSD : 0.861210
+Statistics for instance p_one_7-48p_two_11-42
+Alignment length: 19
+Alignment score : 17.755031
+Alignment identity percentage: 0.473684
+Alignment similarity percentage: 0.526316
+Alignment lRMSD : 0.756608
+Alignment dRMSD : 0.671558
+Statistics for instance p_one_7-48p_two_11-42
+Alignment length: 6
+Alignment score : 2.384440
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.000000
+Alignment lRMSD : 5.817984
+Alignment dRMSD : 4.750046
+Statistics for instance p_one_7-48p_two_7-44
+Alignment length: 14
+Alignment score : 3.818582
+Alignment identity percentage: 0.071429
+Alignment similarity percentage: 0.214286
+Alignment lRMSD : 9.795164
+Alignment dRMSD : 7.025080
+Statistics for instance p_one_7-48p_two_7-44
+Alignment length: 29
+Alignment score : 24.351453
+Alignment identity percentage: 0.379310
+Alignment similarity percentage: 0.620690
+Alignment lRMSD : 1.216663
+Alignment dRMSD : 0.848399
+Statistics for instance p_one_7-48p_two_7-44
+Alignment length: 24
+Alignment score : 21.778813
+Alignment identity percentage: 0.416667
+Alignment similarity percentage: 0.458333
+Alignment lRMSD : 0.938908
+Alignment dRMSD : 0.727378
+Statistics for instance p_one_7-48p_two_7-44
+Alignment length: 16
+Alignment score : 3.338378
+Alignment identity percentage: 0.125000
+Alignment similarity percentage: 0.187500
+Alignment lRMSD : 15.125546
+Alignment dRMSD : 14.006071
+Statistics for instance p_one_7-48p_two_6-51
+Alignment length: 6
+Alignment score : 1.475069
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.166667
+Alignment lRMSD : 5.361706
+Alignment dRMSD : 4.641675
+Statistics for instance p_one_7-48p_two_6-51
+Alignment length: 9
+Alignment score : 8.912230
+Alignment identity percentage: 1.000000
+Alignment similarity percentage: 1.000000
+Alignment lRMSD : 0.277852
+Alignment dRMSD : 0.210823
+Statistics for instance p_one_7-48p_two_6-51
+Alignment length: 12
+Alignment score : 4.671310
+Alignment identity percentage: 0.083333
+Alignment similarity percentage: 0.166667
+Alignment lRMSD : 5.066912
+Alignment dRMSD : 5.317041
+Statistics for instance p_one_7-48p_two_6-51
+Alignment length: 26
+Alignment score : 23.516033
+Alignment identity percentage: 0.384615
+Alignment similarity percentage: 0.423077
+Alignment lRMSD : 0.953695
+Alignment dRMSD : 0.716304
+Statistics for instance p_one_7-48p_two_4-50
+Alignment length: 6
+Alignment score : 1.475069
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.166667
+Alignment lRMSD : 5.361706
+Alignment dRMSD : 4.641675
+Statistics for instance p_one_7-48p_two_4-50
+Alignment length: 9
+Alignment score : 8.912230
+Alignment identity percentage: 1.000000
+Alignment similarity percentage: 1.000000
+Alignment lRMSD : 0.277852
+Alignment dRMSD : 0.210823
+Statistics for instance p_one_7-48p_two_4-50
+Alignment length: 12
+Alignment score : 4.671310
+Alignment identity percentage: 0.083333
+Alignment similarity percentage: 0.166667
+Alignment lRMSD : 5.066912
+Alignment dRMSD : 5.317041
+Statistics for instance p_one_7-48p_two_4-50
+Alignment length: 26
+Alignment score : 23.516033
+Alignment identity percentage: 0.384615
+Alignment similarity percentage: 0.423077
+Alignment lRMSD : 0.953695
+Alignment dRMSD : 0.716304
+Statistics for instance p_one_7-48p_two_13-61
+Alignment length: 10
+Alignment score : 2.010924
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.200000
+Alignment lRMSD : 6.036899
+Alignment dRMSD : 4.370904
+Statistics for instance p_one_7-48p_two_13-61
+Alignment length: 10
+Alignment score : 9.801450
+Alignment identity percentage: 1.000000
+Alignment similarity percentage: 1.000000
+Alignment lRMSD : 0.398694
+Alignment dRMSD : 0.293498
+Statistics for instance p_one_7-48p_two_3-61
+Alignment length: 10
+Alignment score : 2.010924
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.200000
+Alignment lRMSD : 6.036899
+Alignment dRMSD : 4.370904
+Statistics for instance p_one_7-48p_two_3-61
+Alignment length: 10
+Alignment score : 9.801450
+Alignment identity percentage: 1.000000
+Alignment similarity percentage: 1.000000
+Alignment lRMSD : 0.398694
+Alignment dRMSD : 0.293498
+Statistics for instance p_one_33-77p_two_49-80
+Alignment length: 133
+Alignment score : 97.730054
+Alignment identity percentage: 0.436090
+Alignment similarity percentage: 0.548872
+Alignment lRMSD : 1.757645
+Alignment dRMSD : 1.117731
+Statistics for instance p_one_33-77p_two_33-77
+Alignment length: 132
+Alignment score : 97.261521
+Alignment identity percentage: 0.431818
+Alignment similarity percentage: 0.545455
+Alignment lRMSD : 1.750609
+Alignment dRMSD : 1.118398
+Statistics for instance p_one_6-51p_two_18-37
+Alignment length: 7
+Alignment score : 2.797490
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.142857
+Alignment lRMSD : 3.589547
+Alignment dRMSD : 4.145243
+Statistics for instance p_one_6-51p_two_18-37
+Alignment length: 9
+Alignment score : 3.318397
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.000000
+Alignment lRMSD : 14.754850
+Alignment dRMSD : 15.599036
+Statistics for instance p_one_6-51p_two_13-38
+Alignment length: 7
+Alignment score : 2.797490
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.142857
+Alignment lRMSD : 3.589547
+Alignment dRMSD : 4.145243
+Statistics for instance p_one_6-51p_two_13-38
+Alignment length: 10
+Alignment score : 3.546523
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.100000
+Alignment lRMSD : 14.149371
+Alignment dRMSD : 14.707313
+Statistics for instance p_one_6-51p_two_11-38
+Alignment length: 7
+Alignment score : 2.797490
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.142857
+Alignment lRMSD : 3.589547
+Alignment dRMSD : 4.145243
+Statistics for instance p_one_6-51p_two_11-38
+Alignment length: 10
+Alignment score : 3.546523
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.100000
+Alignment lRMSD : 14.149371
+Alignment dRMSD : 14.707313
+Statistics for instance p_one_6-51p_two_2-32
+Alignment length: 7
+Alignment score : 2.797490
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.142857
+Alignment lRMSD : 3.589547
+Alignment dRMSD : 4.145243
+Statistics for instance p_one_6-51p_two_2-32
+Alignment length: 13
+Alignment score : 3.023247
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.000000
+Alignment lRMSD : 11.549205
+Alignment dRMSD : 11.471654
+Statistics for instance p_one_6-51p_two_11-42
+Alignment length: 19
+Alignment score : 17.755031
+Alignment identity percentage: 0.473684
+Alignment similarity percentage: 0.526316
+Alignment lRMSD : 0.756608
+Alignment dRMSD : 0.671558
+Statistics for instance p_one_6-51p_two_11-42
+Alignment length: 8
+Alignment score : 3.550316
+Alignment identity percentage: 0.125000
+Alignment similarity percentage: 0.250000
+Alignment lRMSD : 11.677342
+Alignment dRMSD : 14.670856
+Statistics for instance p_one_6-51p_two_7-44
+Alignment length: 24
+Alignment score : 21.778813
+Alignment identity percentage: 0.416667
+Alignment similarity percentage: 0.458333
+Alignment lRMSD : 0.938908
+Alignment dRMSD : 0.727378
+Statistics for instance p_one_6-51p_two_7-44
+Alignment length: 12
+Alignment score : 3.383922
+Alignment identity percentage: 0.083333
+Alignment similarity percentage: 0.166667
+Alignment lRMSD : 12.355273
+Alignment dRMSD : 12.481849
+Statistics for instance p_one_6-51p_two_6-51
+Alignment length: 9
+Alignment score : 8.912230
+Alignment identity percentage: 1.000000
+Alignment similarity percentage: 1.000000
+Alignment lRMSD : 0.277852
+Alignment dRMSD : 0.210823
+Statistics for instance p_one_6-51p_two_6-51
+Alignment length: 45
+Alignment score : 36.122116
+Alignment identity percentage: 0.400000
+Alignment similarity percentage: 0.555556
+Alignment lRMSD : 1.392201
+Alignment dRMSD : 0.865468
+Statistics for instance p_one_6-51p_two_6-51
+Alignment length: 27
+Alignment score : 24.484744
+Alignment identity percentage: 0.370370
+Alignment similarity percentage: 0.407407
+Alignment lRMSD : 0.939632
+Alignment dRMSD : 0.707414
+Statistics for instance p_one_6-51p_two_4-50
+Alignment length: 9
+Alignment score : 8.912230
+Alignment identity percentage: 1.000000
+Alignment similarity percentage: 1.000000
+Alignment lRMSD : 0.277852
+Alignment dRMSD : 0.210823
+Statistics for instance p_one_6-51p_two_4-50
+Alignment length: 42
+Alignment score : 34.283416
+Alignment identity percentage: 0.404762
+Alignment similarity percentage: 0.571429
+Alignment lRMSD : 1.354827
+Alignment dRMSD : 0.882954
+Statistics for instance p_one_6-51p_two_4-50
+Alignment length: 27
+Alignment score : 24.484744
+Alignment identity percentage: 0.370370
+Alignment similarity percentage: 0.407407
+Alignment lRMSD : 0.939632
+Alignment dRMSD : 0.707414
+Statistics for instance p_one_6-51p_two_13-61
+Alignment length: 10
+Alignment score : 9.801450
+Alignment identity percentage: 1.000000
+Alignment similarity percentage: 1.000000
+Alignment lRMSD : 0.398694
+Alignment dRMSD : 0.293498
+Statistics for instance p_one_6-51p_two_3-61
+Alignment length: 10
+Alignment score : 9.801450
+Alignment identity percentage: 1.000000
+Alignment similarity percentage: 1.000000
+Alignment lRMSD : 0.398694
+Alignment dRMSD : 0.293498
+Statistics for instance p_one_4-50p_two_18-37
+Alignment length: 7
+Alignment score : 2.797490
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.142857
+Alignment lRMSD : 3.589547
+Alignment dRMSD : 4.145243
+Statistics for instance p_one_4-50p_two_18-37
+Alignment length: 9
+Alignment score : 3.318397
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.000000
+Alignment lRMSD : 14.754850
+Alignment dRMSD : 15.599036
+Statistics for instance p_one_4-50p_two_13-38
+Alignment length: 7
+Alignment score : 2.797490
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.142857
+Alignment lRMSD : 3.589547
+Alignment dRMSD : 4.145243
+Statistics for instance p_one_4-50p_two_13-38
+Alignment length: 10
+Alignment score : 3.546523
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.100000
+Alignment lRMSD : 14.149371
+Alignment dRMSD : 14.707313
+Statistics for instance p_one_4-50p_two_11-38
+Alignment length: 7
+Alignment score : 2.797490
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.142857
+Alignment lRMSD : 3.589547
+Alignment dRMSD : 4.145243
+Statistics for instance p_one_4-50p_two_11-38
+Alignment length: 10
+Alignment score : 3.546523
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.100000
+Alignment lRMSD : 14.149371
+Alignment dRMSD : 14.707313
+Statistics for instance p_one_4-50p_two_2-32
+Alignment length: 7
+Alignment score : 2.797490
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.142857
+Alignment lRMSD : 3.589547
+Alignment dRMSD : 4.145243
+Statistics for instance p_one_4-50p_two_2-32
+Alignment length: 13
+Alignment score : 3.023247
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.000000
+Alignment lRMSD : 11.549205
+Alignment dRMSD : 11.471654
+Statistics for instance p_one_4-50p_two_11-42
+Alignment length: 19
+Alignment score : 17.755031
+Alignment identity percentage: 0.473684
+Alignment similarity percentage: 0.526316
+Alignment lRMSD : 0.756608
+Alignment dRMSD : 0.671558
+Statistics for instance p_one_4-50p_two_11-42
+Alignment length: 8
+Alignment score : 3.550316
+Alignment identity percentage: 0.125000
+Alignment similarity percentage: 0.250000
+Alignment lRMSD : 11.677342
+Alignment dRMSD : 14.670856
+Statistics for instance p_one_4-50p_two_7-44
+Alignment length: 24
+Alignment score : 21.778813
+Alignment identity percentage: 0.416667
+Alignment similarity percentage: 0.458333
+Alignment lRMSD : 0.938908
+Alignment dRMSD : 0.727378
+Statistics for instance p_one_4-50p_two_7-44
+Alignment length: 12
+Alignment score : 3.383922
+Alignment identity percentage: 0.083333
+Alignment similarity percentage: 0.166667
+Alignment lRMSD : 12.355273
+Alignment dRMSD : 12.481849
+Statistics for instance p_one_4-50p_two_6-51
+Alignment length: 9
+Alignment score : 8.912230
+Alignment identity percentage: 1.000000
+Alignment similarity percentage: 1.000000
+Alignment lRMSD : 0.277852
+Alignment dRMSD : 0.210823
+Statistics for instance p_one_4-50p_two_6-51
+Alignment length: 42
+Alignment score : 34.283416
+Alignment identity percentage: 0.404762
+Alignment similarity percentage: 0.571429
+Alignment lRMSD : 1.354827
+Alignment dRMSD : 0.882954
+Statistics for instance p_one_4-50p_two_6-51
+Alignment length: 27
+Alignment score : 24.484744
+Alignment identity percentage: 0.370370
+Alignment similarity percentage: 0.407407
+Alignment lRMSD : 0.939632
+Alignment dRMSD : 0.707414
+Statistics for instance p_one_4-50p_two_4-50
+Alignment length: 9
+Alignment score : 8.912230
+Alignment identity percentage: 1.000000
+Alignment similarity percentage: 1.000000
+Alignment lRMSD : 0.277852
+Alignment dRMSD : 0.210823
+Statistics for instance p_one_4-50p_two_4-50
+Alignment length: 42
+Alignment score : 34.283416
+Alignment identity percentage: 0.404762
+Alignment similarity percentage: 0.571429
+Alignment lRMSD : 1.354827
+Alignment dRMSD : 0.882954
+Statistics for instance p_one_4-50p_two_4-50
+Alignment length: 27
+Alignment score : 24.484744
+Alignment identity percentage: 0.370370
+Alignment similarity percentage: 0.407407
+Alignment lRMSD : 0.939632
+Alignment dRMSD : 0.707414
+Statistics for instance p_one_4-50p_two_13-61
+Alignment length: 10
+Alignment score : 9.801450
+Alignment identity percentage: 1.000000
+Alignment similarity percentage: 1.000000
+Alignment lRMSD : 0.398694
+Alignment dRMSD : 0.293498
+Statistics for instance p_one_4-50p_two_3-61
+Alignment length: 10
+Alignment score : 9.801450
+Alignment identity percentage: 1.000000
+Alignment similarity percentage: 1.000000
+Alignment lRMSD : 0.398694
+Alignment dRMSD : 0.293498
+Statistics for instance p_one_13-61p_two_6-51
+Alignment length: 10
+Alignment score : 9.801450
+Alignment identity percentage: 1.000000
+Alignment similarity percentage: 1.000000
+Alignment lRMSD : 0.398694
+Alignment dRMSD : 0.293498
+Statistics for instance p_one_13-61p_two_4-50
+Alignment length: 10
+Alignment score : 9.801450
+Alignment identity percentage: 1.000000
+Alignment similarity percentage: 1.000000
+Alignment lRMSD : 0.398694
+Alignment dRMSD : 0.293498
+Statistics for instance p_one_13-61p_two_13-61
+Alignment length: 10
+Alignment score : 9.801450
+Alignment identity percentage: 1.000000
+Alignment similarity percentage: 1.000000
+Alignment lRMSD : 0.398694
+Alignment dRMSD : 0.293498
+Statistics for instance p_one_13-61p_two_13-61
+Alignment length: 89
+Alignment score : 67.800274
+Alignment identity percentage: 0.393258
+Alignment similarity percentage: 0.505618
+Alignment lRMSD : 1.541235
+Alignment dRMSD : 0.960977
+Statistics for instance p_one_13-61p_two_3-61
+Alignment length: 10
+Alignment score : 9.801450
+Alignment identity percentage: 1.000000
+Alignment similarity percentage: 1.000000
+Alignment lRMSD : 0.398694
+Alignment dRMSD : 0.293498
+Statistics for instance p_one_13-61p_two_3-61
+Alignment length: 89
+Alignment score : 67.800274
+Alignment identity percentage: 0.393258
+Alignment similarity percentage: 0.505618
+Alignment lRMSD : 1.541235
+Alignment dRMSD : 0.960977
+Statistics for instance p_one_11-60p_two_6-51
+Alignment length: 10
+Alignment score : 9.801450
+Alignment identity percentage: 1.000000
+Alignment similarity percentage: 1.000000
+Alignment lRMSD : 0.398694
+Alignment dRMSD : 0.293498
+Statistics for instance p_one_11-60p_two_4-50
+Alignment length: 10
+Alignment score : 9.801450
+Alignment identity percentage: 1.000000
+Alignment similarity percentage: 1.000000
+Alignment lRMSD : 0.398694
+Alignment dRMSD : 0.293498
+Statistics for instance p_one_11-60p_two_13-61
+Alignment length: 10
+Alignment score : 9.801450
+Alignment identity percentage: 1.000000
+Alignment similarity percentage: 1.000000
+Alignment lRMSD : 0.398694
+Alignment dRMSD : 0.293498
+Statistics for instance p_one_11-60p_two_13-61
+Alignment length: 86
+Alignment score : 66.120440
+Alignment identity percentage: 0.383721
+Alignment similarity percentage: 0.500000
+Alignment lRMSD : 1.506609
+Alignment dRMSD : 0.955949
+Statistics for instance p_one_11-60p_two_3-61
+Alignment length: 10
+Alignment score : 9.801450
+Alignment identity percentage: 1.000000
+Alignment similarity percentage: 1.000000
+Alignment lRMSD : 0.398694
+Alignment dRMSD : 0.293498
+Statistics for instance p_one_11-60p_two_3-61
+Alignment length: 86
+Alignment score : 66.120440
+Alignment identity percentage: 0.383721
+Alignment similarity percentage: 0.500000
+Alignment lRMSD : 1.506609
+Alignment dRMSD : 0.955949
+Statistics for instance p_one_3-56p_two_11-38
+Alignment length: 7
+Alignment score : 2.797490
+Alignment identity percentage: 0.000000
+Alignment similarity percentage: 0.142857
+Alignment lRMSD : 3.589547
+Alignment dRMSD : 4.145243
+Statistics for instance p_one_3-56p_two_6-51
+Alignment length: 10
+Alignment score : 9.801450
+Alignment identity percentage: 1.000000
+Alignment similarity percentage: 1.000000
+Alignment lRMSD : 0.398694
+Alignment dRMSD : 0.293498
+Statistics for instance p_one_3-56p_two_4-50
+Alignment length: 10
+Alignment score : 9.801450
+Alignment identity percentage: 1.000000
+Alignment similarity percentage: 1.000000
+Alignment lRMSD : 0.398694
+Alignment dRMSD : 0.293498
+Statistics for instance p_one_3-56p_two_13-61
+Alignment length: 10
+Alignment score : 9.801450
+Alignment identity percentage: 1.000000
+Alignment similarity percentage: 1.000000
+Alignment lRMSD : 0.398694
+Alignment dRMSD : 0.293498
+Statistics for instance p_one_3-56p_two_3-61
+Alignment length: 10
+Alignment score : 9.801450
+Alignment identity percentage: 1.000000
+Alignment similarity percentage: 1.000000
+Alignment lRMSD : 0.398694
+Alignment dRMSD : 0.293498
+Statistics for instance p_one_15-68p_two_15-68
+Alignment length: 113
+Alignment score : 83.890705
+Alignment identity percentage: 0.442478
+Alignment similarity percentage: 0.539823
+Alignment lRMSD : 1.687988
+Alignment dRMSD : 1.101903
+Statistics for instance p_one_2-75p_two_2-75
+Alignment length: 126
+Alignment score : 92.510579
+Alignment identity percentage: 0.428571
+Alignment similarity percentage: 0.547619
+Alignment lRMSD : 1.766576
+Alignment dRMSD : 1.127338
+
+Report...
+
+Motif distance computer
+Statistics:
+Number of structural motifs: 93
+Number of motif graph components: 1
+Flexible lRMSD: 1.506609
+
+Report...
+
+Iterative alignment
+Statistics:
+Alignment length: 365
+Alignment score : 260.033154
+Alignment identity percentage: 0.383562
+Alignment similarity percentage: 0.515068
+Alignment lRMSD : 1.921413
+Alignment dRMSD : 1.345280
+
+Report...
+
+End Run
+
+General Statistics:
+
+Times elapsed for computations (in seconds):
+-- Alignment: 2.902614
+-- Alignment: 1.570542
+-- Motif distance computer: 0.006058
+-- Iterative alignment: 14.797092
+-- CD: 0.000000
+-- CD: 0.000000
+-- SFD: 0.443705
+-- SFD: 0.426722
+-- Morse Theory Based Analysis: 0.046258
+-- Morse Theory Based Analysis: 0.046199
+-- Morse Theory Based Analysis: 0.000000
+-- Morse Theory Based Analysis: 0.000000
+Total: 20.239192
+

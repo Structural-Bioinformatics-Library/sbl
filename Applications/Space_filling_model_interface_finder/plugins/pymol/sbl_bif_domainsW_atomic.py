@@ -21,6 +21,7 @@ def __init__(self):
 ##
 def run(app):
 
+   internal_biochem_annotations_1 = tkSimpleDialog.askstring('internal-biochem-annotations_1', ' Report S-S bonds and salt bridges within labels:', parent=app.root)
    domain_labels_1 = tkFileDialog.askopenfilename()
    filename_1 = tkFileDialog.askopenfilename()
    bif_threshold_1 = tkSimpleDialog.askstring('bif-threshold_1', 'Threshold on the number of atoms at an interface:', parent=app.root)
@@ -29,6 +30,8 @@ def run(app):
    hetatoms_1 = tkSimpleDialog.askstring('hetatoms_1', 'Load hetero-atoms:', parent=app.root)
    otheroptions = tkSimpleDialog.askstring('Other Options', 'Other command-line options:', parent=app.root)
    cmd = "sbl-bif-domainsW-atomic.exe -v 3 -d . %s" % otheroptions
+   if internal_biochem_annotations_1 not in "":
+      cmd += " --internal-biochem-annotations %s" % internal_biochem_annotations_1
    if domain_labels_1 not in "":
       cmd += " --domain-labels %s" % domain_labels_1
    if filename_1 not in "":

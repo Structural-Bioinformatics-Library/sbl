@@ -1,6 +1,6 @@
 filename = /path/ #PDB entry
-partners = "" #Specifying first partner
-partners = "" #Specifying second partner
+partners = "" # First partner specification
+partners = "" # Second partner specification
 interface-shelling = false #Do the shelling of each non empty tricolor interface
 no-water = false #Do not load water molecules
 hetatoms = false #Load hetero-atoms

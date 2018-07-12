@@ -273,6 +273,8 @@ namespace SBL
 	      this->m_is_largest_part_of_circle_map.insert
 		(std::make_pair(it,  this->is_largest_part_of_circle_filtered(it)));
 	  }
+      else
+	this->set_geodesic_curvature(it);
 
       for(typename UnionOfBallsBoundary3::Vertex_iterator
 	    it = boundary.vertices_begin(); it != boundary.vertices_end(); it++)
@@ -307,7 +309,7 @@ namespace SBL
       CGAL::Protect_FPU_rounding<true> protector(CGAL_FE_TONEAREST);
       if(face->is_degenerated())
 	return CGAL::to_interval(0);
-      
+
       if(face->is_full_sphere())
 	return this->get_area_of_sphere(face); 
           
@@ -323,12 +325,14 @@ namespace SBL
     T_Union_of_balls_boundary_area_face_3<UnionOfBallsBoundary3, SphericalKernel3, LinearIntervalKernel3>::
     get_next_halfedge(Halfedge_handle h)const
     {
-      //a degenerated halfedge has always a next not degenerated halfedge
+      //Particular case with tangent balls : it exists degenerated
+      //halfedges that points to himself
+      Halfedge_handle begin = h;
       do
 	{
 	  h = h->next();
 	}
-      while(h->is_degenerated());
+      while(h->is_degenerated() && h != begin);
       return h;
     }
 
@@ -401,7 +405,6 @@ namespace SBL
     T_Union_of_balls_boundary_area_face_3<UnionOfBallsBoundary3, SphericalKernel3, LinearIntervalKernel3>::  
     get_geodesic_curvature(Halfedge_handle h)const
     {
-      assert(!h->is_degenerated());
       assert(this->m_geodesic_curvature_map.find(h) != this->m_geodesic_curvature_map.end());
 
       return this->m_geodesic_curvature_map.find(h)->second;
@@ -412,9 +415,18 @@ namespace SBL
     T_Union_of_balls_boundary_area_face_3<UnionOfBallsBoundary3, SphericalKernel3, LinearIntervalKernel3>::  
     set_geodesic_curvature(Halfedge_handle h)
     {
-      assert(!h->is_degenerated());
       assert(this->m_geodesic_curvature_map.find(h) == this->m_geodesic_curvature_map.end());
 
+      //If degenerated, the halfedge corresponds to a circle reduced
+      //to a point. It should have an infinite geodesic_curvature, but
+      //it seems that it tends to -2PI. Note that since there is only
+      //one not degenerate face to the halfedge, it is necessarily the
+      //largest, hence the negative value.
+      if(h->is_degenerated())
+	{
+	  this->m_geodesic_curvature_map.insert(std::make_pair(h, this->multiply_by_pi(-2)));
+	  return;
+	}
       typename SphericalKernel3::Circle_3 
 	C = this->m_boundary.template get_supporting_circle<SphericalKernel3>(h);
       typename SphericalKernel3::Sphere_3 
@@ -423,9 +435,17 @@ namespace SBL
 	this->m_ft_converter(CGAL::squared_distance(C.center(), S.center())/
 			     (C.squared_radius()*S.squared_radius()));
 
-      FT geodesic_curvature = 
-	(this->is_incident_to_face_of_smallest_part_of_sphere_filtered(h) ? 1 : -1) * 
-	CGAL::sqrt(squared_geodesic_curvature);
+      FT geodesic_curvature = CGAL::sqrt(squared_geodesic_curvature);
+      //If incident to a circle reduced to a point, it seems that it
+      //the geodesic curvature is always negative, meaning that the
+      //face of halfedge is always the largest face to the halfedge,
+      //hence the negative value (normal since there is only one face
+      //?)
+      if(h->is_degenerated_full_circle())
+	geodesic_curvature *= -1;
+      else
+	geodesic_curvature = 
+	  (this->is_incident_to_face_of_smallest_part_of_sphere_filtered(h) ? 1 : -1) * geodesic_curvature;
       this->m_geodesic_curvature_map.insert(std::make_pair(h, geodesic_curvature));
     }
 
@@ -451,7 +471,7 @@ namespace SBL
       catch(CGAL::Uncertain_conversion_exception e)
 	{
 	  CGAL::Uncertain<CGAL::Sign> s = this->template is_largest_part_of_circle<CGAL::Exact_spherical_kernel_3>(h);
-	  return CGAL::is_certain(s) ? CGAL::get_certain(s) : CGAL::ZERO;
+	  return s.inf() == s.sup() ? CGAL::get_certain(s) : CGAL::ZERO;
 	}
     }
 
@@ -486,7 +506,7 @@ namespace SBL
       catch(CGAL::Uncertain_conversion_exception e)
 	{	
 	  CGAL::Uncertain<bool> b = this->template is_incident_to_face_of_smallest_part_of_sphere<CGAL::Exact_spherical_kernel_3>(h);
-	  return CGAL::is_certain(b) ? CGAL::get_certain(b) : false;
+	  return b.inf() == b.sup() ? CGAL::get_certain(b) : false;
 	}	
     }
 
@@ -557,6 +577,8 @@ namespace SBL
 
       Halfedge_handle end_face = this->get_next_halfedge(h);
       h = end_face;
+      if(h->is_degenerated())
+	return this->get_geodesic_curvature(h);
       do
 	{
 	  typename SphericalKernel3::Circle_3 
@@ -602,7 +624,7 @@ namespace SBL
 	(this->m_boundary.template get_supporting_sphere<SphericalKernel3>(face).squared_radius());
 
       CGAL::Uncertain<bool> b = (this->multiply_by_pi(2) >= sum_of_angles + sum_of_geodesic_curvatures);
-      assert(!b.is_certain() || b);
+      assert((b.inf() != b.sup()) || b);
       return squared_radius_of_sphere * 
 	(this->multiply_by_pi(2) - sum_of_angles - sum_of_geodesic_curvatures);
     }

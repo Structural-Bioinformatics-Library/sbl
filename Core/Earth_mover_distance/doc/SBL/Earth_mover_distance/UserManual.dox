@@ -146,7 +146,7 @@ The following remarks are in order:
 <li>It is actually easy to respect all connectivity constraints, by
   using an arbitrary number of edges which may carry an arbitrarily
   small amount of flow, and guarantee that connectivity constraints
-  are respected \cite cazals2015mass . This motivates
+  are respected \cite cazals2016optimal . This motivates
 the definition of a new problem denoted \sbl_latex{\pbemdccc}.</li>
 </ul>
 
@@ -227,7 +227,7 @@ Eq. (\ref emd-eq-emd-lp) is called \sbl_latex{\algoEMDLP}.
 
 Finding transport plans respecting
 connectivity constraints are hard combinatorial problems.  The
-following results are proved in \cite cazals2015mass :
+following results are proved in \cite cazals2016optimal :
 
 <ul>
 <li> the decision version of \sbl_latex{\pbemdccc} is NP-complete,</li>
@@ -281,7 +281,7 @@ provided that  \eql{\dCalC} is itself a metric, and that the sum of
 weights for the source and the demand graphs are equal
 \cite rubner2000earth .
 On the other hand, earth mover distances with connectivity constraints
-are not symmetric in general \cite cazals2015mass , but can easily be
+are not symmetric in general \cite cazals2016optimal , but can easily be
 made so by taking a symmetric function of the one sided quantities.
 To assess this lack of symmetry, we introduce the following ratios,
 respectively geared towards the flow and the cost:

@@ -427,9 +427,9 @@ private:
     int row;
 		for(size_t col(0); col<res_alignment.size(); ++col){
 			row = res_alignment[col];
-			if(row != -1){
+			if(row != -1)
 				align.push_back(make_pair(row, col));
-			}}
+    }
 	};
 
 	int alignment_length(){
@@ -623,7 +623,7 @@ public:
 	//work returns now the score in addition of the status, and has a verbose mode.
 	int work(const Particle_container& one, const Particle_container& two, std::vector< std::pair<unsigned, unsigned> >& align, double& score, bool verbose = true){
 		int status(0);
-
+		
 		//Start time counter
 		long tic_per_sec = sysconf(_SC_CLK_TCK);
 		struct tms start, end;
@@ -847,3 +847,5 @@ int T_Apurva<ParticleContainer>::s_n_limit_param = 10000000;
 
 template<class ParticleContainer>
 float T_Apurva<ParticleContainer>::s_t_limit = 3600.;
+
+//XRT NB: IN PREVIOUS CODE, N LIMIT PARAM AND ITER LIMIT WERE SWITCHED!!!

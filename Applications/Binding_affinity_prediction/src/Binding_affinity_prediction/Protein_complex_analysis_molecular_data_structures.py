@@ -12,7 +12,7 @@ from SBL import Binding_affinity_utils as ba_utils
 
 
 ## \sbl_add_package_internal_class{Binding_affinity_prediction, 
-## \class Atom_data
+## \class SBL::Protein_complex_analysis_molecular_data_structures::Atom_data
 ## \brief The properties of an atom as given by vorshell + vorlume.
 ## } 
 class Atom_data(object):
@@ -144,7 +144,7 @@ class Atom_data(object):
 
 
 ## \sbl_add_package_internal_class{Binding_affinity_prediction, 
-## \class Residue_contact_data
+## \class SBL::Protein_complex_analysis_molecular_data_structures::Residue_contact_data
 ## \brief The properties of a residue as given by vorshell + vorlume.
 ## \details Updates are necessary every time an atom belonging to a residue is treated.
 ## } 
@@ -223,7 +223,7 @@ class Residue_contact_data(object):
 
 
 ## \sbl_add_package_internal_class{Binding_affinity_prediction, 
-## \class Atomic_contact_data
+## \class SBL::Protein_complex_analysis_molecular_data_structures::Atomic_contact_data
 ## \brief Information about contacts between atoms.
 ## }
 class Atomic_contact_data(object):
@@ -267,7 +267,7 @@ class Atomic_contact_data(object):
 
 
 ## \sbl_add_package_internal_class{Binding_affinity_prediction, 
-## \class Residue_data
+## \class SBL::Protein_complex_analysis_molecular_data_structures::Residue_data
 ## \brief The properties of a residue as given by vorshell + vorlume.
 ## }
 class Residue_data(object):
@@ -439,7 +439,7 @@ class Residue_data(object):
 
 
 ## \sbl_add_package_internal_class{Binding_affinity_prediction, 
-## \class Chain_data
+## \class SBL::Protein_complex_analysis_molecular_data_structures::Chain_data
 ## \brief Essentially a collection of Residue_data
 ## } 
 class Chain_data(object):
@@ -480,7 +480,7 @@ class Chain_data(object):
 
 
 ## \sbl_add_package_internal_class{Binding_affinity_prediction, 
-## \class File_data
+## \class SBL::Protein_complex_analysis_molecular_data_structures::File_data
 ## \brief Essentially a collection of Chain_data
 ## } 
 class File_data(object):
@@ -517,7 +517,7 @@ class File_data(object):
         return "\n" .join(ret)
 
 
-## \sbl_add_package_main_class{Binding_affinity_prediction, Complex_data_collector,
+## \sbl_add_package_main_class{Binding_affinity_prediction, SBL::Protein_complex_analysis_molecular_data_structures::Complex_data_collector,
 ## Class responsible for parsing the directory structure output by
 ## sbl-binding-affinity-run-applications.py, and filling the data
 ## structures with the gathered information.

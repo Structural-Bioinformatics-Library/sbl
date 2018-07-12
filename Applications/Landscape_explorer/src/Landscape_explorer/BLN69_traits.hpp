@@ -12,12 +12,14 @@
 
 #include <SBL/Models/Conformation_traits_with_implicit_height.hpp>
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
+#include <SBL/CSB/Particle_info_string.hpp>
 
 #include <SBL/CSB/Molecular_potential_energy_linear_structure.hpp>
 #include <SBL/CSB/Molecular_potential_energy_gradient.hpp>
 
 #include <SBL/CSB/Molecular_potential_energy_structure_parameters_traits_default.hpp>
 #include <SBL/CSB/Molecular_potential_energy_structure_parameters_traits_optimal.hpp>
+#include "Conformation_to_PDB.hpp"
 
 class BLN69_traits
 {
@@ -26,7 +28,7 @@ public:
   typedef SBL::Models::T_Geometric_particle_traits<>                       Particle_traits_base;
   typedef Particle_traits_base::Geometric_kernel                           K;
   
-  typedef SBL::CSB::T_Molecular_covalent_structure<>                       Covalent_structure_base;
+  typedef SBL::CSB::T_Molecular_covalent_structure<std::string>            Covalent_structure_base;
   
   typedef SBL::Models::T_Unit_system_traits_none_AKMA<K::FT>               UST_base;
   typedef SBL::Models::T_Unit_system_traits_for_potential_energy<UST_base> Unit_system_traits;
@@ -244,9 +246,9 @@ public:
     {
       Conformation s;
       Conformation_traits::build(SBL::Models::T_Conformation_traits<ConformationWithCovalentStructure>::dimension(C),
-				 SBL::Models::T_Conformation_traits<ConformationWithCovalentStructure>::begin(C), 
-				 SBL::Models::T_Conformation_traits<ConformationWithCovalentStructure>::end(C),
-				 s);
+    				 SBL::Models::T_Conformation_traits<ConformationWithCovalentStructure>::begin(C), 
+    				 SBL::Models::T_Conformation_traits<ConformationWithCovalentStructure>::end(C),
+    				 s);
       Conformation_traits::set_covalent_structure(s, *s_S);
       return Energy_evaluator::operator()(s);
     }
@@ -255,11 +257,8 @@ public:
     //sample and compute the energy from the sample.
     inline FT operator()(double* const C)const
     {
-      std::vector<FT> coords;
-      for(unsigned i = 0; i < 207; i++)
-	coords.push_back(C[i]);
       Conformation s;
-      Conformation_traits::build(coords.size(), coords.begin(), coords.end(), s);
+      Conformation_traits::build(Self::s_S->get_number_of_embedded_particles()*3, C, C+(Self::s_S->get_number_of_embedded_particles()*3), s);
       Conformation_traits::set_covalent_structure(s, *s_S);
       return Energy_evaluator::operator()(s);
     }
@@ -340,7 +339,7 @@ public:
     inline void operator()(K::FT* const C, K::FT* G)const
     {
       std::vector<K::FT> coords;
-      for(unsigned i = 0; i < s_S->get_number_of_modeled_particles()*3; i++)
+      for(unsigned i = 0; i < s_S->get_number_of_embedded_particles()*3; i++)
 	coords.push_back(C[i]);
       Conformation s;
       Conformation_traits::build(coords.size(), coords.begin(), coords.end(), s);
@@ -351,5 +350,52 @@ public:
   };//end class Gradient_evaluator
   
 };//end class BLN69_traits
+
+namespace SBL
+{
+  template <class Conf, class E>
+  class T_Conformation_to_PDB<SBL::Models::T_Conformation_with_implicit_height<Conf, E> >
+  {
+  public:
+    typedef SBL::Models::T_Conformation_with_implicit_height<Conf, E> Conformation;
+    typedef SBL::Models::T_Conformation_traits<Conformation>      Conformation_traits;
+    static BLN69_traits::Covalent_structure* s_S;
+    std::ostream& operator()(const Conformation& C, std::ostream& out)const
+    {
+      for(std::size_t n = 1; n <= Conformation_traits::dimension(C)/3; n++)
+	{
+	  if(n < 10)
+	    out << "ATOM      ";
+	  else if(n < 100)
+	    out << "ATOM     ";
+	  else if(n < 1000)
+	    out << "ATOM    ";
+	  else if(n < 10000)
+	    out << "ATOM   ";
+	  if(s_S->get_particles()[n-1][0] == 'B')
+	    out << n << "  B     B X          ";
+	  else if(s_S->get_particles()[n-1][0] == 'L')
+	    out << n << "  L     L X          ";
+	  else if(s_S->get_particles()[n-1][0] == 'N')
+	    out << n << "  N     N X          ";
+	  out<< std::fixed << std::setprecision(3);
+	  if(Conformation_traits::at(C, (n-1)*3) > 0)
+	    out << " ";
+	  out << Conformation_traits::at(C, (n-1)*3) << "  ";
+	  if(Conformation_traits::at(C, (n-1)*3+1) > 0)
+	    out << " ";
+	  out << Conformation_traits::at(C, (n-1)*3+1) << "  ";
+	  if(Conformation_traits::at(C, (n-1)*3+2) > 0)
+	    out << " ";
+	  out << Conformation_traits::at(C, (n-1)*3+2) << "  1.00  0.00";
+	  out << std::endl;
+	}
+      out << "END" << std::endl;
+      return out;
+    }      
+  };
+  template <class Conf, class E>
+  typename BLN69_traits::Covalent_structure* T_Conformation_to_PDB<SBL::Models::T_Conformation_with_implicit_height<Conf, E> >::s_S = NULL;
+}//end namespace SBL
 
 #endif

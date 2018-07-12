@@ -1,0 +1,38 @@
+Running:  /user/rtetley/home/projects/proj-soft/sbl/Applications/Molecular_distances_flexible/src/Molecular_distances_flexible/build/sbl-rmsd-flexible-motifs.exe --pdb-file /user/rtetley/home/projects/proj-research/trunk/pdb/SFV-1RER.pdb --chains A --pdb-file /user/rtetley/home/projects/proj-research/trunk/pdb/RVFV.pdb --chains A --motif-file data/motifs.txt --allow-incomplete-chains -p 3 -v -d results/motifs -l
+
+Protein loader
+Statistics:
+Covalent Structure File Loader statistics: 
+Number of loaded proteins: 2
+Details for each protein :
+-- structure 1:
+-- -- Number of loaded atoms: 2993
+-- -- Number of particles: 5939
+-- -- Number of modeled particles: 2993
+-- -- Number of bonds: 6015
+-- -- Number of modeled bonds: 3069
+-- -- Number of built disulfide bonds: 8 / 8
+-- structure 2:
+-- -- Number of loaded atoms: 3430
+-- -- Number of particles: 6725
+-- -- Number of modeled particles: 3378
+-- -- Number of bonds: 6789
+-- -- Number of modeled bonds: 3442
+-- -- Number of built disulfide bonds: 12 / 12
+
+Combined RMSD
+Statistics:
+Number of structural motifs: 63
+Number of motif graph components: 1
+Flexible lRMSD: 4.130494
+
+Report...
+
+End Run
+
+General Statistics:
+
+Times elapsed for computations (in seconds):
+-- Combined RMSD: 0.079123
+Total: 0.079123
+

@@ -362,7 +362,7 @@ namespace SBL
 	("salt-use-center-of-mass",
 	 boost::program_options::bool_switch(&TQS_annotator::Salt_bridges_finder::s_use_center_of_mass),
 	 "Use the center of mass for distance calculations.")
-	("internal",
+	("internal-biochem-annotations",
 	 boost::program_options::bool_switch(&Self::s_internal)->implicit_value(true)->default_value(false), "Add also SS bonds and salt bridges within a vertex")
 	("bbif-viewer",
 	 boost::program_options::value<std::string>(&Self::s_bif_viewer_name)->default_value("none"), "Viewer for the binary interfaces graph (vmd or pymol or none)");
@@ -427,10 +427,12 @@ namespace SBL
       		  {
       		    if(kt->chain_identifier() == jt->chain_id_1 &&
       		       kt->residue_sequence_number() == jt->res_id_1 && 
+      		       kt->insertion_code() == jt->ins_code_1 && 
       		       kt->element().compare("S") == 0)
       		      p1 = &*kt;
       		    if(kt->chain_identifier() == jt->chain_id_2 &&
       		       kt->residue_sequence_number() == jt->res_id_2 && 
+      		       kt->insertion_code() == jt->ins_code_2 && 
       		       kt->element().compare("S") == 0)
       		      p2 = &*kt;
       		    if(p1 != NULL && p2 != NULL)
@@ -460,11 +462,13 @@ namespace SBL
       		  {
       		    if(kt->chain_identifier() == jt->chain_id_1 &&
       		       kt->residue_sequence_number() == jt->res_id_1 && 
+      		       kt->insertion_code() == jt->ins_code_1 && 
       		       (kt->atom_name().compare("OD2") == 0 ||
       			kt->atom_name().compare("OE2") == 0))
       		      p1 = &*kt;
       		    if(kt->chain_identifier() == jt->chain_id_2 &&
       		       kt->residue_sequence_number() == jt->res_id_2 &&  
+      		       kt->insertion_code() == jt->ins_code_2 && 
       		       (kt->atom_name().compare("NH1") == 0 ||
       			kt->atom_name().compare("NZ") == 0 ||
       			kt->atom_name().compare("ND1") == 0))

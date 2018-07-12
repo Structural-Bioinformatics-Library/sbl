@@ -30,6 +30,17 @@
 #include <limits>
 #include <algorithm>
 
+#ifndef _BOOST_ARCHIVE_XML_OARCHIVE_HPP_
+#define _BOOST_ARCHIVE_XML_OARCHIVE_HPP_
+#include <boost/archive/xml_oarchive.hpp>
+#endif
+
+#ifndef _BOOST_ARCHIVE_XML_IARCHIVE_HPP_
+#define _BOOST_ARCHIVE_XML_IARCHIVE_HPP_
+#include <boost/archive/xml_iarchive.hpp>
+#endif
+
+
 using namespace std;
 
 /**
@@ -42,6 +53,10 @@ using namespace std;
 
 template<class problem> class branch_and_bound
 {
+public:
+
+   typedef boost::archive::xml_oarchive Archive;
+
     private :
 
         /**
@@ -197,8 +212,8 @@ template<class problem> class branch_and_bound
             solve_time = 0.;
             max_visited_depth = 0;
             visited_nodes = 0;
-            ub =  std::numeric_limits<float>::max();
-            lb = -std::numeric_limits<float>::max();
+            ub =  SBL_APURVA_INFINITY;
+            lb = -SBL_APURVA_INFINITY;
             best_solution.clear();
         };
 
@@ -267,6 +282,18 @@ template<class problem> class branch_and_bound
             * Step 1 : Root                       *
             *                                     *
             **************************************/
+
+
+            //XRT: KEEPING THIS IN CASE... 
+	    /* //DEBUG */
+	    /* unsigned call = 1; */
+	    /* std::ofstream out ("parameters.xml"); */
+	    /* Archive ar(out); */
+
+	    /* //DEBUG */
+	    /* my_param.set_call(call); */
+	    /* ar & boost::serialization::make_nvp("lr_sgd_call", my_param); */
+	    /* call++; */
 
             root.lr_sgd_solve(my_param);
 
@@ -361,6 +388,13 @@ template<class problem> class branch_and_bound
 
                 problem * current_problem(problem_list.front());
                 problem_list.pop_front();
+
+                //XRT: KEPT HERE JUST IN CASE... 
+		/* //DEBUG */
+		/* my_param.set_call(call); */
+		/* ar & boost::serialization::make_nvp("lr_sgd_call", my_param); */
+		/* call++; */
+		
                 current_problem->lr_sgd_solve(my_param);
 
                 //update upper_bound (and possibly get a new best solution) and lower_bound

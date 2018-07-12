@@ -46,7 +46,7 @@ from table import *
 
 
 
-##\sbl_add_package_main_class{Connectivity_inference, MCI_bootstrap,
+##\sbl_add_package_main_class{Connectivity_inference, SBL::mcibootstrap_iterative::MCI_bootstrap,
 ##  A class to enrich set of initial consensus contacts by bootstraping procedure.,
 ##  A class to enrich set of initial consensus contacts by bootstraping procedure.
 ##  }

@@ -207,11 +207,11 @@ public:
   }
   
   template <class ExplorationParameters>
-  inline void insert(ExplorationParameters& parameters, EL_sample_type* s)
+  inline bool  insert(ExplorationParameters& parameters, EL_sample_type* s)
   {
     if(this->get_number_of_samples() > 0 && this->get_selector().is_existing(parameters, s))
-      return;
-        
+      return false;
+
     EL_sample_rep u = boost::add_vertex(s, this->m_tree);
     this->m_ufe.make_set();
 
@@ -219,19 +219,19 @@ public:
       {
 	boost::add_edge(this->get_selection(), u, this->m_tree);
 	this->m_tree[this->get_selection()];
+	this->m_ufe.union_sets(this->m_ufe[u], this->m_ufe[this->get_selection()]);
+	
+	EL_sample_rep v = parameters.get_sample_rep(this->get_selector().find_nearest_sample(s));
+	if(v != this->get_selection())
+	  {
+	    boost::add_edge(v, u, this->m_tree);
+	    this->m_ufe.union_sets(this->m_ufe[u], this->m_ufe[v]);
+	  }
       }
 
-    this->m_ufe.union_sets(this->m_ufe[u], this->m_ufe[this->get_selection()]);
 
-    EL_sample_rep v = parameters.get_sample_rep(this->get_selector().find_nearest_sample(s));
-    this->m_tree[v];
-    if(v != this->get_selection())
-      {
-	boost::add_edge(v, u, this->m_tree);
-	this->m_ufe.union_sets(this->m_ufe[u], this->m_ufe[v]);
-      }
     parameters.update_after_insertion(*this, this->get_last_sample());
-     
+    return true;
   }
 
   template <class OutputIterator>
@@ -332,8 +332,16 @@ private:
       {
 	try
 	  {
-	    std::ifstream in(Self::s_init_filename.c_str());
-	    in.close();
+	    std::ifstream in(Self::s_init_filename.c_str(), std::ios_base::in);
+	    if(in.is_open() == 0)
+	      {
+		std::ostringstream oss;
+		oss << "Error: cannot open this init file with a sample: " << Self::s_init_filename;
+		message = oss.str();
+		return false;
+	      }
+	    else
+	      in.close();
 	  }
 	catch(std::exception e)
 	  {
@@ -369,7 +377,9 @@ private:
 
     if(this->m_last_generated_sample != NULL)
       delete this->m_last_generated_sample;
+
     this->m_last_generated_sample = new EL_sample_type(this->m_generator());
+
     typename ExplorationAlgorithm::EL_sample_rep s = parameters.get_sample_rep(this->find_nearest_sample(this->get_last_generated_sample()));
     explorer.set_selection(s);
     return s;
@@ -396,7 +406,9 @@ private:
     if(t == s)
       return true;
     else
-      return parameters.are_identical(s, t);
+      {
+	return parameters.are_identical(s, t);
+      }
   }
 
 private:
@@ -412,8 +424,10 @@ private:
 	EL_sample_type* s = new EL_sample_type();
 	in >> *s;
 	if(dim == 0)
-	  dim = Conformation_traits::dimension(*s);
-	if(in.eof() || Conformation_traits::dimension(*s) != dim)
+	  {
+	    dim = Conformation_traits::dimension(*s);
+	  }
+	if(dim == 0)
 	  {
 	    is_corrupted = true;
 	    delete s;

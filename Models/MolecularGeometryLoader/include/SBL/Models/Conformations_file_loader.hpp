@@ -253,9 +253,13 @@ namespace SBL
       
       //! Return the number of the model used in the PDB files.
       inline unsigned get_model_number(void)const;
+      
+      static inline void set_model_number(unsigned i);
 
       //! Check that water molecules are loaded.
       inline bool is_loaded_water(void)const;
+
+      inline void set_occupancy_policy(unsigned policy);
 
       inline void set_loaded_water(bool b);
 
@@ -265,6 +269,8 @@ namespace SBL
       inline void set_loaded_hydrogen(bool b);
 
       inline void set_loaded_chains(const std::string& loaded_chains);
+
+      inline void save_ensembles(void);
 
       //! @}
       //! \name Access
@@ -327,8 +333,6 @@ namespace SBL
 #endif
       
       inline void statistics(std::ostream& out);
-
-      inline void save_ensembles(void);
 
       //! @}
 
@@ -502,11 +506,27 @@ namespace SBL
     }
 
     template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
+    void
+    T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::
+    set_model_number(unsigned i)
+    {
+      Self::s_model_number = i;
+    }
+
+    template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
     bool
     T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::
     is_loaded_water(void)const
     {
       return Self::s_load_water;
+    }
+
+    template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
+    void
+    T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::
+    set_occupancy_policy(unsigned policy)
+    {
+      Self::s_occupancy_mode = policy;
     }
 
     template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>

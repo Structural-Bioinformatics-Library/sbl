@@ -138,7 +138,7 @@ namespace SBL
       inline FT& get_z(std::vector<FT>& C, unsigned pos)const;
 
       template <class IndexMap>
-      inline Particle_rep get_last_modeled_particle(const CovalentStructure& S, Particle_rep p, const IndexMap& indices)const;
+      inline Particle_rep get_last_embedded_particle(const CovalentStructure& S, Particle_rep p, const IndexMap& indices)const;
       
       template <class ParticleMap, class DistanceMap, class IndexMap>
       inline const FT& get_distance(const CovalentStructure& C, unsigned pos, const ParticleMap& particles, const DistanceMap& distances, const IndexMap& indices)const;
@@ -196,7 +196,7 @@ namespace SBL
     T_Molecular_cartesian_coordinates<ConformationType, CovalentStructure>::
     operator()(const CovalentStructure& S, const DistanceMap& distances, const BondAngleMap& bond_angles, const DihedralAngleMap& dihedral_angles)const
     {
-      //Map the modeled particles to successive indices.
+      //Map the embedded particles to successive indices.
       std::vector<Particle_rep> particles(S.particles_begin(), S.particles_end());
       std::map<Particle_rep, unsigned> indices;
       
@@ -244,10 +244,10 @@ namespace SBL
     template <class IndexMap>
     typename T_Molecular_cartesian_coordinates<ConformationType, CovalentStructure>::Particle_rep
     T_Molecular_cartesian_coordinates<ConformationType, CovalentStructure>::
-    get_last_modeled_particle(const CovalentStructure& S, Particle_rep p, const IndexMap& indices)const
+    get_last_embedded_particle(const CovalentStructure& S, Particle_rep p, const IndexMap& indices)const
     {
       Particle_rep q = p;
-      //Find the modeled bonded particle that is right before the current particle
+      //Find the embedded bonded particle that is right before the current particle
       for(typename CovalentStructure::Incident_bonds_iterator it = S.incident_bonds_begin(p); it != S.incident_bonds_end(p); it++)
 	{
 	  Particle_rep r = S.get_particle_rep(*it, 1);
@@ -265,7 +265,7 @@ namespace SBL
     get_distance(const CovalentStructure& S, unsigned pos, const ParticleMap& particles, const DistanceMap& distances, const IndexMap& indices)const
     {
       Particle_rep p = particles[pos];
-      Particle_rep q = this->get_last_modeled_particle(S, p, indices);
+      Particle_rep q = this->get_last_embedded_particle(S, p, indices);
       Bond_rep b = S.get_bond_rep(p, q).second;
       if(distances.find(b) == distances.end())
 	b = S.get_bond_rep(q, p).second;
@@ -280,8 +280,8 @@ namespace SBL
     get_bond_angle(const CovalentStructure& S, unsigned pos, const ParticleMap& particles, const BondAngleMap& bond_angles, const IndexMap& indices)const
     {
       Particle_rep p = particles[pos];
-      Particle_rep q = this->get_last_modeled_particle(S, p, indices);
-      Particle_rep r = this->get_last_modeled_particle(S, q, indices);
+      Particle_rep q = this->get_last_embedded_particle(S, p, indices);
+      Particle_rep r = this->get_last_embedded_particle(S, q, indices);
       Bond_rep b1 = S.get_bond_rep(r, q).second;
       Bond_rep b2 = S.get_bond_rep(q, p).second;
       Bond_angle_rep a = S.get_bond_angle_rep(b1, b2).second;
@@ -296,9 +296,9 @@ namespace SBL
     get_dihedral_angle(const CovalentStructure& S, unsigned pos, const ParticleMap& particles, const DihedralAngleMap& dihedral_angles, const IndexMap& indices)const
     {
       Particle_rep p = particles[pos];
-      Particle_rep q = this->get_last_modeled_particle(S, p, indices);
-      Particle_rep r = this->get_last_modeled_particle(S, q, indices);
-      Particle_rep t = this->get_last_modeled_particle(S, r, indices);
+      Particle_rep q = this->get_last_embedded_particle(S, p, indices);
+      Particle_rep r = this->get_last_embedded_particle(S, q, indices);
+      Particle_rep t = this->get_last_embedded_particle(S, r, indices);
       Bond_rep b1 = S.get_bond_rep(t, r).second;
       Bond_rep b2 = S.get_bond_rep(r, q).second;
       Bond_rep b3 = S.get_bond_rep(q, p).second;
@@ -340,7 +340,7 @@ namespace SBL
       FT angle = this->get_bond_angle(S, pos, particles, bond_angles, indices);
       FT dist = this->get_distance(S, pos, particles, distances, indices);
       
-      Particle_rep q = this->get_last_modeled_particle(S, particles[pos], indices);
+      Particle_rep q = this->get_last_embedded_particle(S, particles[pos], indices);
 	
       this->get_x(C, pos) = 0;
       this->get_y(C, pos) = SBL::GT::Trigonometric_interval_kernel::Get_sinus()(angle)*dist;
@@ -357,11 +357,11 @@ namespace SBL
       FT theta = this->get_bond_angle(S, pos, particles, bond_angles, indices);
       FT psi = this->get_dihedral_angle(S, pos, particles, dihedral_angles, indices);
       
-      Particle_rep q1 = this->get_last_modeled_particle(S, particles[pos], indices);
+      Particle_rep q1 = this->get_last_embedded_particle(S, particles[pos], indices);
       unsigned pos1 = indices.find(q1)->second;
-      Particle_rep q2 = this->get_last_modeled_particle(S, q1, indices);
+      Particle_rep q2 = this->get_last_embedded_particle(S, q1, indices);
       unsigned pos2 = indices.find(q2)->second;
-      Particle_rep q3 = this->get_last_modeled_particle(S, q2, indices);
+      Particle_rep q3 = this->get_last_embedded_particle(S, q2, indices);
       unsigned pos3 = indices.find(q3)->second;
       
       FT dm1 = this->get_distance(S, pos1, particles, distances, indices);

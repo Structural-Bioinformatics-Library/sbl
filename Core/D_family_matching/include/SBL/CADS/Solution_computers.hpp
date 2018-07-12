@@ -72,16 +72,16 @@ namespace SBL
     class T_RST_Solution_computer : public T_Spanning_tree_solver<Graph, Random_spanning_tree_property, T_Random_spanning_tree_generator<Graph>, T_Tree_solver<Graph> >
     {
     public:
-
+      
       typedef T_RST_Solution_computer<Graph> Self;
-
+      
       typedef T_Spanning_tree_solver<Graph, Random_spanning_tree_property, T_Random_spanning_tree_generator<Graph>, T_Tree_solver<Graph> > Base;
-
+      
     public:
-
+      
       T_RST_Solution_computer(Graph* g) : Base(g) {};
     };
-
+    
     
   }//end namespace CADS
 }//end namespace SBL

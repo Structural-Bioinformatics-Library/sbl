@@ -984,9 +984,13 @@ namespace SBL
 	std::pow(-(-xi + xj)*(-zj + zk) + (-xj + xk)*(-zi + zj), 2) +
 	std::pow((-xi + xj)*(-yj + yk) - (-xj + xk)*(-yi + yj), 2);
       FT val2 = CGAL::sqrt(sval2);
-
       
-      FT div = sign*CGAL::sqrt(-std::pow(((-xi + xj)*(-yj + yk) - (-xj + xk)*(-yi + yj))*((-xj + xk)*(-yk + yl) - (-xk + xl)*(-yj + yk)) + (-(-xi + xj)*(-zj + zk) + (-xj + xk)*(-zi + zj))*(-(-xj + xk)*(-zk + zl) + (-xk + xl)*(-zj + zk)) + ((-yi + yj)*(-zj + zk) - (-yj + yk)*(-zi + zj))*((-yj + yk)*(-zk + zl) - (-yk + yl)*(-zj + zk)), 2)/(sval2*sval1) + 1);
+      FT div_nosqrt = -std::pow(((-xi + xj)*(-yj + yk) - (-xj + xk)*(-yi + yj))*((-xj + xk)*(-yk + yl) - (-xk + xl)*(-yj + yk)) + (-(-xi + xj)*(-zj + zk) + (-xj + xk)*(-zi + zj))*(-(-xj + xk)*(-zk + zl) + (-xk + xl)*(-zj + zk)) + ((-yi + yj)*(-zj + zk) - (-yj + yk)*(-zi + zj))*((-yj + yk)*(-zk + zl) - (-yk + yl)*(-zj + zk)), 2)/(sval2*sval1) + 1;
+      FT div = 0;
+      //rounding errors around zero lead to negative square.
+      if(div_nosqrt > 0)
+	div = sign*CGAL::sqrt(div_nosqrt);
+      
       if(div == 0)
 	{
           for(std::size_t i = 0; i < 12; i++)
@@ -1075,16 +1079,8 @@ namespace SBL
       T_Molecular_covalent_structure_bond_length_gradient<ConformationType, CovalentStructure> bond_length_gradient;
       std::array<FT,6> g = bond_length_gradient(C, S, S.get_particle_rep(angle, 0), S.get_particle_rep(angle, 2));
       auto d = Internal_coordinates().get_distance(C, S, S.get_particle_rep(angle, 0), S.get_particle_rep(angle, 2))*Unit_system_traits::angstroms;
-      auto k = PotentialEnergyParameters::get_Urey_Bradley_force_constant
-	(S,
-	 S.get_particle_rep(angle, 0),
-	 S.get_particle_rep(angle, 1),
-	 S.get_particle_rep(angle, 2));
-      auto d0 = PotentialEnergyParameters::get_equilibrium_Urey_Bradley
-	(S,
-	 S.get_particle_rep(angle, 0),
-	 S.get_particle_rep(angle, 1),
-	 S.get_particle_rep(angle, 2));
+      auto k = PotentialEnergyParameters::get_Urey_Bradley_force_constant(S, angle);
+      auto d0 = PotentialEnergyParameters::get_equilibrium_Urey_Bradley(S, angle);
       
       gradient[3*S.get_model_position(S.get_particle_rep(angle, 0))+0] += g[0]*2*k*(d - d0);
       gradient[3*S.get_model_position(S.get_particle_rep(angle, 0))+1] += g[1]*2*k*(d - d0);

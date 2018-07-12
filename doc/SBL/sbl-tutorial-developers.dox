@@ -207,9 +207,26 @@ typedefs warning) if compiling in debug mode,
 cmake variable <em>BUILD_STATIC_TYPE</em> was defined and set to
 <em>ON</em>.
 
-All this operations are done in  <em>cmake/Modules/UseSBL.cmake</em>:
+All these operations are done in  <em>cmake/Modules/UseSBL.cmake</em>:
 
 \include "UseSBL.cmake"
+
+\subsection devel-with-sbl-compile-use-SBL-compiled Using Pre-compiled high level functionalities
+
+It is possible to use pre-compiled functionalities of the \SBL by
+adding SBL to the list of librairies SBL_USE_LIBS.  The incentive to do so 
+is  twofold:
+
+\li Reduce the compilation time -- main motivation.
+
+\li Enjoy the high level functionalities available from the headers under
+include/SBL/lib . Note that for a given package, the resources
+made available this way (cpp files and headers)
+are  located the lib/src 
+and include/SBL/lib subfolders of the package. As an example, one may check
+\sbl_ref_package{Molecular_potential_energy}  .
+
+
 
 \subsection devel-with-sbl-compile-create Creating a program
 
@@ -235,6 +252,33 @@ flags in <em>SBL_COMMON_LIBS</em>) are linked.
 These methods are defined in the file <em>cmake/Modules/SBL_CreateSBLProgram.cmake</em>:
 
 \include "SBL_CreateSBLProgram.cmake"
+
+\subsection devel-with-sbl-advanced-cmake Advanced CMake Configuration
+
+
+<p><b>Profiling.</b></p>
+In order to use gprof for profiling the code, it is possible to use the CMake option SBL_PROFILING :
+
+\verbatim
+cmake . -DSBL_PROFILING=ON
+\endverbatim
+
+This option will add the necessary links to use gprof.  The
+generation of the "gmon.out" file which contains the execution
+information requires compiling and running the executable:
+
+\verbatim
+make <executable.exe>
+./<executable.exe>
+\endverbatim
+
+Finally, one  runs gprof and  saves the output :
+
+\verbatim
+gprof <executable.exe> > myprofile.txt
+\endverbatim
+
+gprof has many options, see : <a href="https://www.sourceware.org/binutils/docs/gprof/Compiling.html#Compiling">gprof page</a>.
 
 
 \section devel-with-sbl-models Creating one's programs based on existing Applications

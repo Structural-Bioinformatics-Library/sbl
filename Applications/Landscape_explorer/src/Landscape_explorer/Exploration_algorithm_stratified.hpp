@@ -117,8 +117,16 @@ private:
       {
 	try
 	  {
-	    std::ifstream in(Self::s_init_filename.c_str());
-	    in.close();
+	    std::ifstream in(Self::s_init_filename.c_str(), std::ios_base::in);
+	    if(in.is_open() == 0)
+	      {
+		std::ostringstream oss;
+		oss << "Error: cannot open this init file with a sample: " << Self::s_init_filename;
+		message = oss.str();
+		return false;
+	      }
+	    else
+	      in.close();
 	  }
 	catch(std::exception e)
 	  {
@@ -328,7 +336,7 @@ public:
     return cc;
   }
   template <class ExplorationParameters>
-  inline void insert(ExplorationParameters& parameters, EL_sample_type* s)
+  inline bool insert(ExplorationParameters& parameters, EL_sample_type* s)
   {
     while(parameters.get_number_of_layers() > this->m_explorers.size())
       this->m_explorers.push_back(new ExplorationAlgorithmBase());
@@ -345,6 +353,7 @@ public:
       }
 
     this->change_layer(parameters);
+    return q.first;
   }
 
   template <class OutputIterator>

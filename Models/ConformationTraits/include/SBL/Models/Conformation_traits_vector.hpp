@@ -122,6 +122,8 @@ namespace std
   {
     std::size_t dim;
     in >> dim;
+    if(dim == 0)
+      return in;
     C.reserve(dim);
     C.resize(dim);
     std::size_t i = 0;
