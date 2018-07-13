@@ -12,6 +12,7 @@
 
 \section sec-mol-dist-intro Introduction
 
+<p><b>Goal.</b>
 Molecular distances aim to compare different conformations of the same
 molecule or complex.
 
@@ -29,15 +30,17 @@ In the former case, it is clear that the same atoms are available. In
 the latter, the hydrogen atoms are typically not reported in a
 coherent way. 
 
+<p><b>Modes.</b>
 For distances based on Cartesian coordinates, this account for the
-following three modes used in distance calculations:
-
-\li All atoms: distances are computed on all atoms, including hydrogen atoms.
-
-\li Heavy atoms: distances are computed on all atoms but hydrogen atoms.
+following four modes used in distance calculations:
 
 \li Calpha atoms: distances are computed on Calpha.
 
+\li Backbone atoms: only Calpha, C and N atoms.
+
+\li Heavy atoms: distances are computed on all atoms but hydrogen atoms.
+
+\li All atoms: distances are computed on all atoms, including hydrogen atoms.
 
 For proteins which do not have the same sequence, distance calculations
 require an alignment. Such calculations are  available shortly

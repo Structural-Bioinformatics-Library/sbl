@@ -15,6 +15,7 @@
 \section sec-Molecular_distances_flexible-goals  Goals
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+<p><b>Goal.</b>
 The root mean square deviation (RMSD) and the least RMSD
 which are provided in the companion package \sbl_ref_package{Molecular_distances}
 are two widely used similarity measures in structural
@@ -48,6 +49,17 @@ package \sbl_ref_package{MolecularSystemLabelsTraits}. In the sequel, it is assu
 that regions involve 4 or more residues. If not, a warning is issued, and the 
 \latex{\lrmsd} output for the corresponding comparisons is set to -1.
 \sbl_end{remark}
+
+<p><b>Modes.</b> As in the package 
+\sbl_ref_package{Molecular_distances}, four modes are provided:
+
+\li Calpha atoms: distances are computed on Calpha.
+
+\li Backbone atoms: only Calpha, C and N atoms.
+
+\li Heavy atoms: distances are computed on all atoms but hydrogen atoms.
+
+\li All atoms: distances are computed on all atoms, including hydrogen atoms.
 
 
 
