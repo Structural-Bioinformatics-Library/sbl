@@ -71,7 +71,7 @@ public:
 
   typedef typename Residue::Chain::Model::System::Secondary_structure_element::SSE_type            SSE_Type;
 
-  enum Atom_mode {CA, HEAVY, ALL};
+  enum Atom_mode {CA, BACKBONE, HEAVY, ALL};
 
 private:
 
@@ -113,7 +113,7 @@ public:
 
   //get the correct set of atoms depending on the specified atom mode
   template <class OutputIterator>
-  inline void get_comparison_atoms(Atom_mode mode, OutputIterator out)
+  inline void get_comparison_atoms(Atom_mode mode, OutputIterator out) const
   {
     if(mode == Atom_mode::CA)
       {
@@ -121,9 +121,9 @@ public:
         *out = this->m_y;
         *out = this->m_z;
       }
-    else if (mode == Atom_mode::HEAVY)
+    else if (mode == Atom_mode::BACKBONE)
       {
-        for(typename Residue::atoms_const_iterator a_it = this->m_res->atoms_begin();
+        for(typename Residue::Atoms_const_iterator a_it = this->m_res->atoms_begin();
             a_it != this->m_res->atoms_end();
             a_it++)
           {
@@ -137,9 +137,22 @@ public:
               }
           }
       }
+    else if (mode == Atom_mode::HEAVY)
+      {
+        for(typename Residue::Atoms_const_iterator a_it = this->m_res->atoms_begin();
+            a_it != this->m_res->atoms_end();
+            a_it++)
+          {
+            //do not load hydrogens
+            if(a_it->element().compare("H") == 0) continue;
+            *out = a_it->x();
+            *out = a_it->y();
+            *out = a_it->z();
+          }
+      }
     else if (mode == Atom_mode::ALL)
       {
-        for(typename Residue::atoms_const_iterator a_it = this->m_res->atoms_begin();
+        for(typename Residue::Atoms_const_iterator a_it = this->m_res->atoms_begin();
             a_it != this->m_res->atoms_end();
             a_it++)
           {

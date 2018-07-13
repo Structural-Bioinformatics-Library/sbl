@@ -135,6 +135,9 @@ namespace SBL
       //! The run type of the module
       Run_type                                   m_run_type;
 
+      //! The atom mode, which atoms should be loaded
+      Atom_mode                                  m_atom_mode;
+
       //! The mapping for chains accross proteins (all chains are stored in correct order)
       std::map<std::string, std::vector<char> >  m_chain_mapping;
 
@@ -153,8 +156,8 @@ namespace SBL
       //! A bool switch to decide wether to report the label matrix
       static bool                                s_report_scripts;
 
-      //! The atom mode for comparisons, only for conformations!!
-      static Atom_mode                           s_atom_mode;
+      //! The atom mode, will be casted to the Atom_mode enum, for comparisons, only for conformations!!
+      static unsigned                            s_atom_mode_code;
 
       //! If we are in the case of homologous proteins, we must fire a warning if the atom mode is not set to CA
       static bool                                s_homologous_proteins; 
@@ -177,6 +180,8 @@ namespace SBL
       std::vector<const Protein_representation*>& get_proteins() {return this->m_proteins;};
 
       inline void initialize_proteins(const Label_classifier& classifier);
+
+      static inline void set_conformations_flag(void) {Self::s_homologous_proteins = false; };
 
       //! @}
       //! \name Mandatory Requirements
@@ -325,9 +330,8 @@ namespace SBL
     T_Subdomain_comparator_module<ModuleTraits>::s_report_scripts = false;
 
     template <class ModuleTraits>
-    typename T_Subdomain_comparator_module<ModuleTraits>::Atom_mode
-    T_Subdomain_comparator_module<ModuleTraits>::s_atom_mode =
-      T_Subdomain_comparator_module<ModuleTraits>::Atom_mode::CA;
+    unsigned
+    T_Subdomain_comparator_module<ModuleTraits>::s_atom_mode_code = 0;
 
     template <class ModuleTraits>
     bool
@@ -459,11 +463,21 @@ namespace SBL
     T_Subdomain_comparator_module<ModuleTraits>:: 
     run(unsigned verbose, std::ostream& out)
     {
-      if(Self::s_homologous_proteins && Self::s_atom_mode != Atom_mode::CA)
+      if(Self::s_atom_mode_code > 3)
+        {
+          std::cout << "Unknown atom code: " << Self::s_atom_mode_code << std::endl;
+          std::exit(0);
+        }
+
+      //get the atom mode from the atom code
+      this->m_atom_mode = static_cast<Atom_mode>(Self::s_atom_mode_code);
+
+      if(Self::s_homologous_proteins && this->m_atom_mode != Atom_mode::CA)
         {
           std::cout << "Atom mode for homologous proteins must be CA!" << std::endl;
           std::exit(0);
         }
+
       if(this->m_run_type == Run_type::ONEPNC)
         this->compare_chains_from_one_protein();
       else if(this->m_run_type == Run_type::NPNC)
@@ -575,8 +589,8 @@ namespace SBL
          boost::program_options::value<std::string>(&this->s_chain_matching_filename)->default_value("ALL"),
          "The chain mapping for proteins with more than a single chain")
          ("atom-mode",
-          boost::program_options::value<Atom_mode>(&this->s_atom_mode)->default_value(Atom_mode::CA),
-         "Which atoms are used for lRMSD computations") 
+          boost::program_options::value<unsigned>(&this->s_atom_mode_code)->default_value(0),
+          "Grain mode :\n\t-- 0 for c-alpha (default)\n\t-- 1 for back-bone atoms\n\t-- 2 for heavy atoms\n\t-- 3 for all atoms (hydrogens should be in the same order)") 
         ("report-label-distances",
          boost::program_options::bool_switch(&this->s_report_labels)->default_value(false),
          "Report the label distances (for N proteins but a single chain)") 
@@ -1194,7 +1208,7 @@ namespace SBL
     {
       for(InputIterator it = begin; it != end; it++)
         {
-          it->get_comparison_atoms(Self::s_atom_mode, out);
+          it->get_comparison_atoms(this->m_atom_mode, out);
           // *out = it->x();
           // *out = it->y();
           // *out = it->z();
