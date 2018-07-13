@@ -65,20 +65,26 @@ int main(int argc, char *argv[])
     {
       switch(grain_mode)
 	{
-	case 0 : atoms_1.insert(&*it); break;
-	case 1 : if(it->element().compare("H") != 0) atoms_1.insert(&*it); break;
-	case 2 : if(it->atom_name().compare("CA") == 0) atoms_1.insert(&*it); break;
+  case 0 : if(it->atom_name().compare("CA") == 0) atoms_1.insert(&*it); break;
+	case 1 : if ((it->atom_name().compare("CA") == 0) ||
+               (it->atom_name().compare("N") == 0) ||
+               (it->atom_name().compare("C") == 0) ) atoms_1.insert(&*it); break;
+	case 2 : if(it->element().compare("H") != 0) atoms_1.insert(&*it); break;
+	case 3 : atoms_1.insert(&*it); break;
 	default : assert(false);
 	}
     }
   for(File_loader::Molecular_geometric_model::Atoms_iterator it = loader.get_geometric_model(1).atoms_begin(); it != loader.get_geometric_model(1).atoms_end(); it++)
     {
       switch(grain_mode)
-	{
-	case 0 : atoms_2.insert(&*it); break;
-	case 1 : if(it->element().compare("H") != 0) atoms_2.insert(&*it); break;
-	case 2 : if(it->atom_name().compare("CA") == 0) atoms_2.insert(&*it); break;
-	default : assert(false);
+        {
+        case 0 : if(it->atom_name().compare("CA") == 0) atoms_1.insert(&*it); break;
+        case 1 : if ((it->atom_name().compare("CA") == 0) ||
+                     (it->atom_name().compare("N") == 0) ||
+                     (it->atom_name().compare("C") == 0) ) atoms_1.insert(&*it); break;
+        case 2 : if(it->element().compare("H") != 0) atoms_1.insert(&*it); break;
+        case 3 : atoms_1.insert(&*it); break;
+        default : assert(false);
 	}
     }
   std::vector<double> C1;
