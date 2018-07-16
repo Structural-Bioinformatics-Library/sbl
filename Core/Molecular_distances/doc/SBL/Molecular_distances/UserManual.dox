@@ -263,7 +263,7 @@ and computes the distance from an external executable called
 \section sec-mol-dist-applis Applications
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-This package offers also a variety of programs performing different
+This package also offers  a variety of programs performing different
 tasks related to the least-RMSD:
 
 \li <b>sbl-lrmsd-for-pdb-pair.exe</b> : computes the least-RMSD
