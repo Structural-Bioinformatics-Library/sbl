@@ -70,11 +70,11 @@ that regions involve 4 or more residues. If not, a warning is issued, and the
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 <p><b> Vertex weighted \eql{\lrmsd}.</b> Consider two point sets
-\eql{A=\{ a_i \}} and \eql{B=\{ b_i \}} of size \eql{N}.  Naturally,
+\eql{A=\\{ a_i \\}} and \eql{B=\\{ b_i \\}} of size \eql{N}.  Naturally,
 each point corresponds to an atom or pseudo-atom -- which we
 generically call a particle.
 
-Also consider a set of positive weights \eql{\{ w_i\}_{i=1,\dots, N}},
+Also consider a set of positive weights \eql{\\{ w_i\\}_{i=1,\dots, N}},
 meant to stress the importance of certain points. The weighted
 \eql{\rmsd} reads as
 \f{equation}{
@@ -99,10 +99,24 @@ Note that the celebrated  \eql{\lrmsd} is the particular case of the previous wi
 \lrmsd{A}{B} = \lrmsdvw{A}{B} \text{ with } w_i \equiv 1, \forall i.
 \f}
 
-<p><b> Functionalities.</b>
-The executable \latex{\sblrmsdflexprot} computes a vertex weighted
-\eql{\rmsd} for homologous proteins. A pairwise comparison therefore
-requires an alignment, as discussed below.
+
+We arrive at the main definition, which combines individual RMSD:
+\anchor def-rmsd-comb 
+\sbl_begin{definition}
+Consider two structures \eql{A}  and \eql{B} for which non-overlapping regions
+\eql{ \\{ \motifacc{i}, \motifbcc{i} \\}_{i=1,\dots,m}} have been identified
+Assume that a \eql{\lrmsd} has been computed
+for each pair \eql{(\motifacc{i}, \motifbcc{i} )}.
+Let  \eql{w_i}  be the weights associated with an individual \eql{\lrmsd}.
+The <em> combined</em> \eql{\rmsd} is defined by
+\f{equation}{
+\rmsdcomb{A}{B} = 
+\sqrt{ \sum_{i=1}^m \frac{w_i}{\sum_i w_i} \lrmsds{ \motifacc{i}}{\motifbcc{i}} }.
+\f}
+\sbl_end{definition}
+
+
+
 
 <p><b> Alignments.</b>
 In the \SBL, alignments are defined in the package   \sbl_ref_package{Alignment_engines}.
@@ -128,6 +142,14 @@ two lines define a matching between the \eql{m} chains of these two proteins.</l
 </ul>
 \sbl_end{definition}
 
+
+\subsection sec-Molecular_distances_flexible-scenarios Functionalities and scenarios
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<p><b> Functionalities.</b>
+The executable \latex{\sblrmsdflexprot} computes a vertex weighted
+\eql{\rmsd} for homologous proteins. A pairwise comparison therefore
+requires an alignment, as discussed below.
 
 <p> <b> Scenarios.</b>
 In the following, we apply \eql{\rmsd} calculations to several scenarios,
@@ -455,7 +477,7 @@ to handle them coherently.  Since motifs may overlap, we define:
 \anchor def-motif-graph
 \sbl_begin{definition}(Motif graph)
 The <em> motif graph</em> of a list of motifs 
-\eql{\{ (\motifa{i}, \motifb{i}) \}_{i=1,\dots,p}} is
+\eql{\\{ (\motifa{i}, \motifb{i}) \\}_{i=1,\dots,p}} is
 defined as follows: its node set is the union of the particles \eql{A}
 and \eql{B}; its edge set is the union of  two types of edges:
 \li <em> matching edges</em>: the edges associated with the matchings
@@ -468,7 +490,7 @@ and \eql{B}; its edge set is the union of  two types of edges:
 Consider a  connected component (c.c.) of the motif graph. 
 Restricting each  c.c. to each structure yields
 two subgraphs.  The set of all such subgraphs is 
-denoted \eql{\{ \motifacc{i}, \motifbcc{i} \}_{i=1,\dots,m}}.
+denoted \eql{\\{ \motifacc{i}, \motifbcc{i} \\}_{i=1,\dots,m}}.
 \sbl_end{definition}
 
 Consider now the case where motifs have been defined for the two structures
@@ -491,10 +513,9 @@ The rigid motion yielding the minimum is denoted \eql{\lrmsdoptrm{i}}.
 The weight of the \eql{\lrmsdew} is defined as \eql{\rmsdW{ew}{\motifacc{i}}{\motifbcc{i}} = e_i}.
 \sbl_end{definition}
 
-
-This definition recalled, Once \latex{\sblrmsdflexmot} computed an edge
-weighted \eql{\rmsdcomb} in the following setting. 
-
+This definition recalled, we note that the \eql{\rmsdcomb} from
+Eq. \ref def-rmsd-comb generalizes, using edge weighted rather than
+vertex weighted \eql{\rmsd}.
 
 
 \subsection sec-Molecular_distances_flexible-input-mot Input
