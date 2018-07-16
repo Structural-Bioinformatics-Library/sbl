@@ -1502,7 +1502,8 @@ namespace SBL
 		{
 		  std::string atom_name = Self::get_value(cur_node, "name");
 		  int atom_index = Self::get_value(cur_node, "type", int());
-		  Self::s_name_to_index.insert(std::make_pair(atom_name + "-" + res_name, atom_index));
+		  // Self::s_name_to_index.insert(std::make_pair(atom_name + "-" + res_name, atom_index));
+		  Self::s_name_to_index.insert(std::make_pair(res_name + "-" + atom_name, atom_index));
 		}
 	    }
 
