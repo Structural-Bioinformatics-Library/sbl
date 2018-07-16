@@ -33,7 +33,6 @@ typedef SBL::Models::T_Unit_system_traits_AKMA<FT> UST_base;
 typedef SBL::Models::T_Unit_system_traits_for_potential_energy<UST_base> Unit_system_traits;
 typedef SBL::IO::T_Potential_energy_parameters<Covalent_structure,
 					       Unit_system_traits,
-					       SBL::IO::T_Get_particle_name_default<Covalent_structure>,
 					       FT> Potential_energy_parameters;
 
 typedef SBL::CSB::T_Molecular_potential_energy_bonded_contribution

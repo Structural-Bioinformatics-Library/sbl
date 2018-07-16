@@ -49,8 +49,7 @@ public:
   <UST_base>                                                          Unit_system_traits;
   
   typedef SBL::IO::T_Potential_energy_parameters
-  <Covalent_structure_base, Unit_system_traits,
-   SBL::IO::T_Get_particle_name_default<Covalent_structure_base>, FT> Potential_energy_parameters_loader_base;
+  <Covalent_structure_base, Unit_system_traits, FT> Potential_energy_parameters_loader_base;
 
   class Potential_energy_parameters_loader : public Potential_energy_parameters_loader_base
   {

@@ -39,7 +39,6 @@ typedef SBL::IO::T_Molecular_covalent_structure_loader_from_PDB<Particle_traits,
 
 typedef SBL::IO::T_Potential_energy_parameters<Covalent_structure_base,
 					       Unit_system_traits,
-					       SBL::IO::T_Get_particle_name_default<Covalent_structure_base>,
 					       FT> Potential_energy_parameters_loader;
 
 

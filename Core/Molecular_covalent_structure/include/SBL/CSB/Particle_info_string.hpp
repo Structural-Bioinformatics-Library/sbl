@@ -65,6 +65,11 @@ namespace SBL
 
       typedef std::string                             Particle_info;
 
+    public:
+      
+      inline static std::string residue_name(const std::string& p){return p;}
+
+      inline static std::string atom_name(const std::string& p){return p;}
       //Functors
       
     public:

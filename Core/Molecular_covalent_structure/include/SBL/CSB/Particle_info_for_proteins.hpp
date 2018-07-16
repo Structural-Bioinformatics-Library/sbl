@@ -205,7 +205,10 @@ namespace SBL
       public :
 	inline void operator()(std::ostream& out, const Particle_info& info)const
 	{
-	  out << info.res_name + "-" + info.atom_name;
+	  out << info.res_name << "-" << info.atom_name;
+	}    
+	inline std::string make_name(const std::string& res_name, const std::string& atom_name)const
+	{
 	}      
       };//end class Printer
     
