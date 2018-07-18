@@ -154,7 +154,6 @@ min / max / average of temperature factors : 0 84.09 28.3898
 In a number of protein chains, residues are accompanied by insertion
 codes. Resid and insertion codes are accessed directly from the
 residue as follows :
-
 \verbatim
 residue.residue_sequence_number(); residue.insertion_code();
 \endverbatim
@@ -382,4 +381,25 @@ The following example is the tutorial example presented in section
 \include "Protein_representation/example_protein_representation.cpp"
 
 \sbl_end_package_user_manual{Protein_representation}
+
+
+\section sec-prot-reps-applis Applications
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+This package also offers several useful programs to inspect properties of 
+proteins  / their conformations:
+
+\li <b> sbl-protein-info.exe</b>: loads protein chain(s) form a PDB
+file, and parses it to deliver a variety of statistics (number of
+a.a. of each type, center of mass of the structure, calculation of
+internal coordinates and average statistics, etc. Note that the
+corresponding code of interest for developers that wish to use this
+package to develop novel applications.
+
+\li <b> sbl-protein-ramachandran.exe</b>: computes the Ramachandran plot of a protein;
+alternatively, for conformations of the same protein, computes  the Ramachandran plot
+of specified amino-acids.
+
+
 */
+
