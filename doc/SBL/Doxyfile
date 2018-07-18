@@ -387,7 +387,7 @@ ALIASES                = sbl_def_package{3}="\defgroup \1-package \1 ^^ @{ \brie
                          "sbl_embedded_txt{2}=<img align=\"MIDDLE\" src= ../fig/txt-file-icons.png height=\"\2\" width=\"\2\"/>" \
                          "sbl_embedded_vmd{2}=\htmlonly<iframe src= \1 height=\"\2\" width=\"\2\"></iframe>\endhtmlonly" \
                          "sbl_embedded_dot{2}=\sbl_comment{\dotfile \"\1.dot\"} \sbl_embedded_png{dot_\1.png, \2}" \
-                         sbl_eql{1}="\f$ \1 \f$" \
+                         sbl_eql{1}="\f$\1\f$" \
                          eql{1}="\sbl_eql{\1}" \
                          "sbl_latex{1}=\sbl_eql{\text{\1}}" \
                          "latex{1}=\sbl_latex{\1}" \
