@@ -61,6 +61,13 @@ void stats_chain(Polypeptide_chain_representation& P){
 
   std::cout << std::endl << "Statistics over chain " << P.get_chain_id() << std::endl;
   
+  std::vector<Covalent_structure::Particle_rep> ccs;
+  P.get_covalent_structure().get_molecules(std::back_inserter(ccs));
+  if(ccs.size() > 1)
+    std::cout << "Found " << (ccs.size() - 1) << " gaps in the chain" << std::endl;
+  else
+    std::cout << "No gap found in the chain" << std::endl;
+    
   //Count the number of elements of each type :
   //Compute min / max / average of temperature factors :
   double min_B = 0, max_B = 0, ave_B = 0;

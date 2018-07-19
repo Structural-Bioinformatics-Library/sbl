@@ -47,11 +47,11 @@ void parse_command_line(int argc, char *argv[], Protein_loader& protein_loader, 
   
   description.add_options()
     ("help,h", boost::program_options::bool_switch(&help)->implicit_value(true)->default_value(false), "Print this help message");
-description.add(protein_loader.add_options());
+  description.add(protein_loader.add_options());
   description.add_options()
-  ("conformations", boost::program_options::value<std::string>(&pdb_file_list), "Text file listing PDB files from which conformations are loaded")
-  ("min-range", boost::program_options::value<int>(&min), "When specifying conformations, specify the min range of residues on which Ramachandran plot is performed for each loaded chain")
-  ("max-range", boost::program_options::value<int>(&max), "When specifying conformations, specify the max range of residues on which Ramachandran plot is performed for each loaded chain");
+    ("conformations", boost::program_options::value<std::string>(&pdb_file_list), "Text file listing PDB files from which conformations are loaded")
+    ("min-range", boost::program_options::value<int>(&min), "When specifying conformations, specify the min range of residues on which Ramachandran plot is performed for each loaded chain")
+    ("max-range", boost::program_options::value<int>(&max), "When specifying conformations, specify the max range of residues on which Ramachandran plot is performed for each loaded chain");
   
   boost::program_options::variables_map vm; 
   boost::program_options::store(boost::program_options::parse_command_line(argc, argv, description), vm);
@@ -65,53 +65,43 @@ description.add(protein_loader.add_options());
 }
 
 void ramachandran(Polypeptide_chain_representation& P, int min, int max){
-std::ostringstream oss;
-if(max > 0)
-  oss << "ramachandran_" << P.get_chain_id() << "_" << min << "_" << max;
- else if(min > 1)
-  oss << "ramachandran_" << P.get_chain_id() << "_" << min;
-else
-  oss << "ramachandran_" << P.get_chain_id();
- oss << ".txt";
-std::ofstream out(oss.str().c_str());
- int max_resid = 0;
- for(Polypeptide_chain_representation::Residues_iterator it = P.residues_begin(); it != P.residues_end(); it++)
-   if((*it).residue_sequence_number() > max_resid)
-     max_resid = (*it).residue_sequence_number();
-for(Polypeptide_chain_representation::Residues_iterator it = P.residues_begin(); it != P.residues_end(); it++)
-  if((*it).residue_sequence_number() > 1 &&
-     (*it).residue_sequence_number() + 1 < max_resid &&
-     (*it).residue_sequence_number() >= min && (max < 0 || (*it).residue_sequence_number() <= max))
-    out << P.get_phi_angle(*it) << " " << P.get_psi_angle(*it) << std::endl;
-out.close();
+  std::ostringstream oss;
+  if(max > 0)
+    oss << "ramachandran_" << P.get_chain_id() << "_" << min << "_" << max;
+  else if(min > 1)
+    oss << "ramachandran_" << P.get_chain_id() << "_" << min;
+  else
+    oss << "ramachandran_" << P.get_chain_id();
+  oss << ".txt";
+  std::ofstream out(oss.str().c_str());
+  Polypeptide_chain_representation::Psi_iterator it = P.psi_angles_begin();
+  Polypeptide_chain_representation::Phi_iterator jt = P.phi_angles_begin();
+  for(; it != P.psi_angles_end() && jt != P.phi_angles_end(); it++, jt++)
+    out << (*jt).get_dihedral_angle() << " " << (*it).get_dihedral_angle() << std::endl;
+  out.close();
 }
 
 template <class InputIterator>
 void ramachandran(Polypeptide_chain_representation& P, InputIterator begin, InputIterator end, int min, int max){
 
-std::ostringstream oss;
-if(max > 0)
-  oss << "ramachandran_" << P.get_chain_id() << "_" << min << "_" << max;
- else if(min > 1)
-  oss << "ramachandran_" << P.get_chain_id() << "_" << min;
-else
-  oss << "ramachandran_" << P.get_chain_id();
- oss << ".txt";
- int max_resid = 0;
- for(Polypeptide_chain_representation::Residues_iterator it = P.residues_begin(); it != P.residues_end(); it++)
-   if((*it).residue_sequence_number() > max_resid)
-     max_resid = (*it).residue_sequence_number();
-std::ofstream out(oss.str().c_str());
-for(InputIterator it = begin; it != end; it++)
-  {
-P.set_conformation(*it);
-for(Polypeptide_chain_representation::Residues_iterator jt = P.residues_begin(); jt != P.residues_end(); jt++)
-  if((*jt).residue_sequence_number() > 1 &&
-     (*jt).residue_sequence_number() + 1 <  max_resid &&
-     (*jt).residue_sequence_number() >= min && (max < 0 || (*jt).residue_sequence_number() <= max))
-  out << P.get_phi_angle(*jt) << " " << P.get_psi_angle(*jt) << std::endl;
-}
-out.close();
+  std::ostringstream oss;
+  if(max > 0)
+    oss << "ramachandran_" << P.get_chain_id() << "_" << min << "_" << max;
+  else if(min > 1)
+    oss << "ramachandran_" << P.get_chain_id() << "_" << min;
+  else
+    oss << "ramachandran_" << P.get_chain_id();
+  oss << ".txt";
+  std::ofstream out(oss.str().c_str());
+  for(InputIterator it = begin; it != end; it++)
+    {
+      P.set_conformation(*it);
+      Polypeptide_chain_representation::Psi_iterator kt = P.psi_angles_begin();
+      Polypeptide_chain_representation::Phi_iterator jt = P.phi_angles_begin();
+      for(; kt != P.psi_angles_end() && jt != P.phi_angles_end(); kt++, jt++)
+	out << (*jt).get_dihedral_angle() << " " << (*kt).get_dihedral_angle() << std::endl;
+    }
+  out.close();
 }
   
 int main(int argv, char** argc){
@@ -126,31 +116,31 @@ int main(int argv, char** argc){
 
   Protein_representation& prot = protein_loader.get_protein(0);
 
-if(pdb_file_list.compare("") == 0)
-  for(Protein_representation::Polypeptide_chains_iterator
-	it = prot.chains_begin(); it != prot.chains_end(); it++)
-    ramachandran(it->second, min, max);
- else
-   {
+  if(pdb_file_list.compare("") == 0)
+    for(Protein_representation::Polypeptide_chains_iterator
+	  it = prot.chains_begin(); it != prot.chains_end(); it++)
+      ramachandran(it->second, min, max);
+  else
+    {
 
-Conformations_loader conf_loader;
-conf_loader.add_input_pdb_file_name(pdb_file_list);
-conf_loader.set_loaded_water(protein_loader.is_loaded_water());
-conf_loader.set_loaded_hydrogen(false);
-conf_loader.set_occupancy_policy(protein_loader.get_occupancy_factor());
-conf_loader.set_model_number(protein_loader.get_model_number());
-conf_loader.set_loaded_chains(protein_loader.get_loaded_chains());
+      Conformations_loader conf_loader;
+      conf_loader.add_input_pdb_file_name(pdb_file_list);
+      conf_loader.set_loaded_water(protein_loader.is_loaded_water());
+      conf_loader.set_loaded_hydrogen(false);
+      conf_loader.set_occupancy_policy(protein_loader.get_occupancy_factor());
+      conf_loader.set_model_number(protein_loader.get_model_number());
+      conf_loader.set_loaded_chains(protein_loader.get_loaded_chains());
 
   
-b = conf_loader.load(true, std::cout);
-if(!b)
-  return -1;
+      b = conf_loader.load(true, std::cout);
+      if(!b)
+	return -1;
 
 
-for(Protein_representation::Polypeptide_chains_iterator
-it = prot.chains_begin(); it != prot.chains_end(); it++)
-  ramachandran(it->second, conf_loader.get_geometric_model_ensemble().begin(), conf_loader.get_geometric_model_ensemble().end(), min, max);
-}
+      for(Protein_representation::Polypeptide_chains_iterator
+	    it = prot.chains_begin(); it != prot.chains_end(); it++)
+	ramachandran(it->second, conf_loader.get_geometric_model_ensemble().begin(), conf_loader.get_geometric_model_ensemble().end(), min, max);
+    }
 
   return 0;
 

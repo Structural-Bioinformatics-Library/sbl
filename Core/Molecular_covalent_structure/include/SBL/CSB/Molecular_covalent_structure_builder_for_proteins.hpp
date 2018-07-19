@@ -102,12 +102,14 @@ namespace SBL
       //Level of coarse graining the structure : 0 for none, 1 for
       //only heavy atoms, 2 for one vertex per residue, 3 martini coarse grain.
       unsigned              m_coarse_level;
+      
+      double                m_squared_max_bond_distance;
 
       Particle_info_builder m_info_builder;
       
     public:
       
-      inline T_Molecular_covalent_structure_builder_for_proteins(unsigned coarse_level = 0);
+      inline T_Molecular_covalent_structure_builder_for_proteins(unsigned coarse_level = 0, double max_bond_distance = 3);
 
     private:
 
@@ -204,6 +206,10 @@ namespace SBL
       template <class InputIterator>
       inline bool make_residues(InputIterator begin, InputIterator end, CovalentStructure& S)const;
 
+      //Check that the C of a residue is enough close to the N of the next residue
+      template <class Residue>
+      inline bool check_residue_distance(Residue& r1, Residue& r2)const;
+
       template <class Residue>
       inline void check_embedded_particles(Residue& residue, std::size_t n)const;
       
@@ -224,8 +230,9 @@ namespace SBL
           
     template <class CovalentStructure>
     T_Molecular_covalent_structure_builder_for_proteins<CovalentStructure>::
-    T_Molecular_covalent_structure_builder_for_proteins(unsigned coarse_level)
-      : m_coarse_level(coarse_level)
+    T_Molecular_covalent_structure_builder_for_proteins(unsigned coarse_level, double max_bond_distance)
+      : m_coarse_level(coarse_level),
+	m_squared_max_bond_distance(max_bond_distance*max_bond_distance)
     {
     }
 
@@ -1731,37 +1738,82 @@ namespace SBL
     {
       bool b = true;
       InputIterator it = begin;
-      //Get the position of the last residue that is not water
-      std::size_t nb = std::distance(begin, end);     
-      InputIterator jt = it; std::advance(jt, nb-1);
+      while(it != end && (*it).second->residue_name().compare("HOH") == 0)
+	it++;
+      //Get the last residue that is not water
+      InputIterator jt = it;
+      for(InputIterator kt = it; kt != end; kt++)
+	{
+	  InputIterator next = kt; next++;
+	  if(next == end)
+	    continue;
+	  if((*next).second->residue_name().compare("HOH") != 0)
+	    jt = next;
+	}
       if(it == jt)
 	{
-	  this->make_residue(*it, S, b);
+	  this->make_residue(*(*it).second, S, b);
 	  return b;
 	}
-      
-      Particle_rep c = this->make_first_residue(*it, S, b);
+
+      Particle_rep c = this->make_first_residue(*(*it).second, S, b);
       if(!b)
 	return b;
       Particle_rep n;	
-      it++;
+
+      do{it++;}
+      while(it != jt && (*it).second->residue_name().compare("HOH") == 0);
+      
+      InputIterator last = it;
       while(it != jt)
 	{
-	  std::pair<Particle_rep, Particle_rep> p = this->make_residue(*it, S, b);
+	  std::pair<Particle_rep, Particle_rep> p = this->make_residue(*(*it).second, S, b);
 	  if(!b)
 	    return b;
 	  n = p.first;
-	  S.add_bond(c, n);
+	  if(this->check_residue_distance(*(*last).second, *(*it).second))
+	    S.add_bond(c, n);
 	  c = p.second;
-	  it++;
+	  if(last != it)
+	    last = it;
+	  do{it++;}
+	  while(it != jt && (*it).second->residue_name().compare("HOH") == 0);
 	}
 	
-      n = this->make_last_residue(*it, S, b);
-      if(b)
+      n = this->make_last_residue(*(*it).second, S, b);
+      if(this->check_residue_distance(*(*last).second, *(*it).second))
 	S.add_bond(c, n);
       return b;
     }
 
+    template <class CovalentStructure>
+    template <class Residue>
+    bool 
+    T_Molecular_covalent_structure_builder_for_proteins<CovalentStructure>::
+    check_residue_distance(Residue& r1, Residue& r2)const
+    {
+      if(this->m_coarse_level > 1)
+	return true;
+      const typename Residue::Atom* c = NULL;
+      for(typename Residue::Atoms_const_iterator it = r1.atoms_begin();
+	  it != r1.atoms_end(); it++)
+	if((*it).atom_name().compare("C") == 0)
+	  c = &*it;
+      const typename Residue::Atom* n = NULL;
+      for(typename Residue::Atoms_const_iterator it = r2.atoms_begin();
+	  it != r2.atoms_end(); it++)
+	if((*it).atom_name().compare("N") == 0)
+	  n = &*it;
+
+      if(c == NULL || n == NULL)
+	return true;
+
+      double x = c->x() - n->x();
+      double y = c->y() - n->y();
+      double z = c->z() - n->z();
+      return x*x + y*y + z*z < this->m_squared_max_bond_distance;
+    }
+    
     template <class CovalentStructure>
     template <class Residue>
     void
@@ -1802,9 +1854,12 @@ namespace SBL
       bool b = true;
       for(typename Structure::Chains_iterator it = structure.chains_begin(); it != structure.chains_end() && b; it++)
         {
-          typename Structure::Chain::Residues_iterator begin = it->residues_begin();
-          typename Structure::Chain::Residues_iterator end = it->residues_end();
-          b = this->make_residues(begin, end, S);
+	  //Sort the residues by the atomic serial number of their first atom. This is necessary to sort residues with insertion code since there are not ordered in the structure.
+
+	  std::map<int, typename Structure::Chain::Residue*> residues;
+	  for(typename Structure::Chain::Residues_iterator jt = it->residues_begin(); jt != it->residues_end(); jt++)
+	    residues.insert(std::make_pair((*(*jt).atoms_begin()).atom_serial_number(), &*jt));
+	  b = this->make_residues(residues.begin(), residues.end(), S);
 	}
       
       return b;

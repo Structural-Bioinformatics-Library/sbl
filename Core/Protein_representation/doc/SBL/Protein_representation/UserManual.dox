@@ -91,6 +91,10 @@ Note that one can specify the chains to be loaded. In that case,
 SBL::CSB::T_Protein_representation contains a map mapping a chain id to the
 corresponding SBL::CSB::T_Polypeptide_chain_representation .
 
+\sbl_begin{blue}
+Note also that if there are missing residues in the input PDB file, the chain will be constructed with the missing residues. As a result, the corresponding SBL::CSB::T_Polypeptide_chain_representation will have several connected components.
+\sbl_end{blue}
+
 In the sequel, we show how to access the various pieces of information.
 The following point should be stressed:
 

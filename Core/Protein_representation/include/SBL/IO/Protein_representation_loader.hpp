@@ -225,6 +225,8 @@ namespace SBL
       
       static unsigned                                    s_coarse_level;
       
+      static double                                      s_max_bond_distance;
+      
       static bool                                        s_without_disulfide_bonds;
 
       static unsigned                                    s_occupancy_mode;
@@ -270,6 +272,9 @@ namespace SBL
       //! \brief Configure the loader to build the covalent structure at different levels
       //! \param coarse_level Building level of the covalent structure (0 : all atoms, 1 : heavy atoms only, 2 : c-alpha only)
       static inline void set_coarse_level(unsigned coarse_level);
+      
+      //! Set the maximal bond distance between the C of a residue and the N of its next residue.
+      static inline void set_max_bond_distance(double max_bond_distance);
       
       //! \fn void set_loaded_water(bool with_water)
       //! \brief Configure the loader to load or not the water molecules
@@ -452,6 +457,9 @@ namespace SBL
     unsigned T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::s_coarse_level = 0;
     
     template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    double T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::s_max_bond_distance = 3;
+    
+    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
     bool T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::s_is_loaded_water = false;
     
     template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
@@ -494,6 +502,9 @@ namespace SBL
 	("coarse-level",
 	 boost::program_options::value<unsigned>(&Self::s_coarse_level)->default_value(0),
 	 "coarse level (0 : none, 1 : heavy atoms, 2 : residues)")
+	("max-bond-distance",
+	 boost::program_options::value<double>(&Self::s_max_bond_distance)->default_value(3),
+	 "Maximal bond distance between C of a residue and N of the next residue (3 Angstrom by default)")
 	("no-ss-bonds",
 	 boost::program_options::value<bool>(&Self::s_without_disulfide_bonds)->default_value(false)->implicit_value(true),
 	 "does not perform disulfide bonds calculations")
@@ -552,6 +563,14 @@ namespace SBL
     set_coarse_level(unsigned coarse_level)
     {
       Self::s_coarse_level = coarse_level;
+    }
+
+    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    void
+    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    set_max_bond_distance(double max_bond_distance)
+    {
+      Self::s_max_bond_distance = max_bond_distance;
     }
       
 
@@ -1069,7 +1088,7 @@ namespace SBL
 	      
 
 	      this->m_structures.back().push_back(Molecular_covalent_structure());
-	      MolecularCovalentStructureBuilder builder(Self::s_coarse_level);
+	      MolecularCovalentStructureBuilder builder(Self::s_coarse_level, Self::s_max_bond_distance);
 	      bool b = builder(this->m_systems.back()[i].get_model(Self::s_model_number), this->m_structures.back().back());
 	      if(!b)
 		{

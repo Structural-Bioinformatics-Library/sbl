@@ -199,6 +199,8 @@ namespace SBL
       static bool                                        s_allow_incomplete_chains;
       
       static unsigned                                    s_coarse_level;
+            
+      static double                                      s_max_bond_distance;
       
       static bool                                        s_without_disulfide_bonds;
 
@@ -240,6 +242,9 @@ namespace SBL
 
       //! Set the coarse level.
       static inline void set_coarse_level(unsigned coarse_level);
+
+      //! Set the maximal bond distance between the C of a residue and the N of its next residue.
+      static inline void set_max_bond_distance(double max_bond_distance);
       
       //! Set the loaded water tag.
       static inline void set_loaded_water(bool with_water);
@@ -363,6 +368,9 @@ namespace SBL
     unsigned T_Molecular_covalent_structure_loader_from_PDB<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, PDBLineFormat>::s_coarse_level = 0;
     
     template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    double T_Molecular_covalent_structure_loader_from_PDB<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, PDBLineFormat>::s_max_bond_distance = 3;
+    
+    template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class PDBLineFormat>
     bool T_Molecular_covalent_structure_loader_from_PDB<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, PDBLineFormat>::s_is_loaded_water = false;
     
     template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class PDBLineFormat>
@@ -399,6 +407,9 @@ namespace SBL
 	("coarse-level",
 	 boost::program_options::value<unsigned>(&Self::s_coarse_level)->default_value(0),
 	 "coarse level (0 : none, 1 : heavy atoms, 2 : residues)")
+	("max-bond-distance",
+	 boost::program_options::value<double>(&Self::s_max_bond_distance)->default_value(3),
+	 "Maximal bond distance between C of a residue and N of the next residue (3 Angstrom by default)")
 	("no-ss-bonds",
 	 boost::program_options::value<bool>(&Self::s_without_disulfide_bonds)->default_value(false)->implicit_value(true),
 	 "does not perform disulfide bonds calculations")
@@ -449,6 +460,14 @@ namespace SBL
     set_coarse_level(unsigned coarse_level)
     {
       Self::s_coarse_level = coarse_level;
+    }
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    void
+    T_Molecular_covalent_structure_loader_from_PDB<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    set_max_bond_distance(double max_bond_distance)
+    {
+      Self::s_max_bond_distance = max_bond_distance;
     }
       
 
@@ -757,7 +776,7 @@ namespace SBL
 	    }
 	  this->m_number_of_loaded_atoms.push_back(this->m_systems.back()[0].get_model(1).number_of_atoms());
 	  this->m_structures.push_back(MolecularCovalentStructure());
-	  MolecularCovalentStructureBuilder builder(Self::s_coarse_level);
+	  MolecularCovalentStructureBuilder builder(Self::s_coarse_level, Self::s_max_bond_distance);
 	  builder(this->m_systems.back()[0].get_model(1), this->m_structures.back());
 
 	  int index = this->make_covalent_structure_conformation_mapping(this->m_systems.back()[0].get_model(1), this->m_structures.back());
@@ -804,6 +823,7 @@ namespace SBL
       for(unsigned i = 0; i < this->get_number_of_loaded_covalent_structures(); i++)
 	{
 	  out << "-- structure " << (i+1) << ":" << std::endl;
+      	  out << "-- -- Number of loaded chains: " << this->m_systems[i][0].get_model(1).number_of_chains() << std::endl;
       	  out << "-- -- Number of loaded atoms: " << this->m_number_of_loaded_atoms[i] << std::endl;
       	  out << "-- -- Number of particles: " << this->get_covalent_structure(i).get_number_of_particles() << std::endl;
       	  out << "-- -- Number of embedded particles: " << this->get_covalent_structure(i).get_number_of_embedded_particles() << std::endl;
@@ -830,6 +850,9 @@ namespace SBL
 	int last_resid = -1;
 	for(typename Molecular_system::Model::Chain::Residues_const_iterator jt = it->residues_begin(); jt != it->residues_end(); jt++)
 	  {
+	    if(jt->residue_name().compare("HOH") == 0)
+	      continue;
+	    
 	    int resid = jt->residue_sequence_number();
 	    if(last_resid >= 0)
 	      for(int id = last_resid + 1; id < jt->residue_sequence_number(); id++)

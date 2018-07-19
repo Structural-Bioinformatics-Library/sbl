@@ -207,9 +207,6 @@ namespace SBL
 	{
 	  out << info.res_name << "-" << info.atom_name;
 	}    
-	inline std::string make_name(const std::string& res_name, const std::string& atom_name)const
-	{
-	}      
       };//end class Printer
     
       class Finder

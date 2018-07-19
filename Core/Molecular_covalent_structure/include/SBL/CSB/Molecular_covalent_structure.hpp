@@ -1492,21 +1492,29 @@ namespace SBL
     T_Molecular_covalent_structure<ParticleInfo>
     T_Molecular_covalent_structure<ParticleInfo>::get_sub_structure(InputIterator begin, InputIterator end)
     {
-      //Debug to do, the example does not run well to get the sub
-      //structure of a second polypeptid chain
-      //assert(false);
       Self S;
       S.m_graph = this->m_graph.create_subgraph();
-      std::vector<Particle_rep> this_to_mol_map(std::distance(begin, end));
+      std::unordered_map<Particle_rep, Particle_rep> this_to_mol_map;
       for(InputIterator it = begin; it != end; it++)
 	{
-	  this_to_mol_map[*it] = boost::add_vertex(*it, S.m_graph);
+	  this_to_mol_map[*it] = boost::add_vertex(S.m_graph);
+	  S.m_graph[this_to_mol_map[*it]] = this->m_graph[*it];
 	  S.m_info_map.insert(std::make_pair(S.m_graph[this_to_mol_map[*it]], this_to_mol_map[*it]));
 	  S.m_vertex_to_conformation_pos.push_back(this_to_mol_map[*it]);
 	  if(this->is_embedded(*it))
 	    S.set_particle_position(this_to_mol_map[*it], this->get_model_position(*it));
 	  else
 	    S.set_particle_position(this_to_mol_map[*it], -1);
+	}
+
+      for(InputIterator it = begin; it != end; it++)
+	{
+	  for(Incident_bonds_iterator jt = this->incident_bonds_begin(*it, false); jt != this->incident_bonds_end(*it, false); jt++)
+	    {
+	      Particle_rep p = this->get_particle_rep(*jt, 1);
+	      if(!S.get_bond_rep(this_to_mol_map[*it], this_to_mol_map[p]).first)
+		S.add_bond(this_to_mol_map[*it], this_to_mol_map[p], this->m_graph[*jt]);
+	    }
 	}
 
       return S;
