@@ -50,6 +50,11 @@
 #include <boost/graph/adjacency_list.hpp>
 #endif
 
+#ifndef _BOOST_GRAPH_BREADTH_FIRST_SEARCH_HPP_
+#define _BOOST_GRAPH_BREADTH_FIRST_SEARCH_HPP_
+#include <boost/graph/breadth_first_search.hpp>
+#endif
+
 #ifndef _BOOST_GRAPH_VISITORS_HPP_
 #define _BOOST_GRAPH_VISITORS_HPP_
 #include <boost/graph/visitors.hpp>
@@ -420,6 +425,7 @@ namespace SBL
       {
         std::vector<std::vector<Graph_vertex> > cc;
         unsigned num_components = this->get_connected_components(std::back_inserter(cc));
+
         for(unsigned i = 0; i < num_components; i++)
           for(typename std::vector<Graph_vertex>::iterator it = cc[i].begin();
               it != cc[i].end(); it++)
@@ -428,7 +434,6 @@ namespace SBL
               if(boost::edge(*it, *jt, *this->m_graph).second)
                 this->add_edge(boost::edge(*it, *jt, *this->m_graph).first);
       };
-      
 
       //! Return the score of the current sub-graph (weights of the connected-components)
       unsigned compute_current_score() const
@@ -443,7 +448,37 @@ namespace SBL
           score += boost::get(boost::edge_weight, *this->m_graph, *it);
         return score;
       };
-      
+
+      int compute_current_diameter() const
+      {
+        std::vector<Sub_graph_vertex> p(boost::num_vertices(this->m_sub_graph));
+        std::vector<unsigned> w(boost::num_edges(this->m_sub_graph), 1);
+        typename boost::graph_traits <Sub_graph_type>::vertex_iterator vi, vend;
+        unsigned diameter = 0;
+        
+        for (boost::tie(vi, vend) = boost::vertices(this->m_sub_graph); vi != vend; ++vi)
+          {
+          typename boost::graph_traits<Sub_graph_type>::vertices_size_type d[boost::num_vertices(this->m_sub_graph)];
+          std::fill_n(d, boost::num_vertices(this->m_sub_graph), 0);
+    
+          boost::breadth_first_search
+            (this->m_sub_graph, *vi,
+             boost::visitor(boost::make_bfs_visitor
+                            (boost::record_distances
+                             (d, boost::on_tree_edge())
+                             )
+                            )
+             );
+          
+          for(unsigned i = 0; i < boost::num_vertices(this->m_sub_graph); i++)
+            {
+              if (d[i] > diameter) diameter = d[i];
+            }
+          }
+        
+        return diameter; 
+      };
+
       //XRT: Maybe re-write this properly
       // void print_sub_graph(std::ofstream& out)
       // {

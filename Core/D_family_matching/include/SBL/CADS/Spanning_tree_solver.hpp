@@ -357,18 +357,25 @@ namespace SBL
     {
       unsigned score = 0;
       unsigned K = 0;
+      unsigned diameter = 0;
       std::vector<unsigned> meta_cluster_sizes;
       Sub_graph solution_graph(this->m_graph);
-      unsigned num_vertices = boost::num_vertices(*this->m_graph);
+      //unsigned num_vertices = boost::num_vertices(*this->m_graph);
 
       for(typename Results::const_iterator it = component_results.begin(); it != component_results.end(); it++)
         {
           Sub_graph component = *it;
-          
+
           //update the score
           component.add_free_edges();
           score += component.compute_current_score();
-          
+
+          //record the largest diameter
+          unsigned component_diameter = component.compute_current_diameter();
+          assert(component_diameter <= D);
+          if(component_diameter > diameter)
+            diameter = component_diameter;
+
           //get the added meta clusters
           std::vector<std::vector<Intersection_graph_vertex> > meta_clusters;
           unsigned num_meta_clusters = component.get_connected_components(std::back_inserter(meta_clusters));
@@ -390,7 +397,7 @@ namespace SBL
           this->m_final_result = solution_graph;
         }
       
-      solution_space.update_solution(K, D, score, meta_cluster_sizes);
+      solution_space.update_solution(K, diameter, score, meta_cluster_sizes);
     };
     
     

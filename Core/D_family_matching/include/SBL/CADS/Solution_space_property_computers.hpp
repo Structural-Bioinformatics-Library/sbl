@@ -274,7 +274,7 @@ namespace SBL
       
       static double s_epsilon;
       
-      static int s_p;
+      static std::size_t s_p;
       
       static unsigned s_num_iter;
 
@@ -324,7 +324,7 @@ namespace SBL
            "Threshold for the stop condition: the p best scores have to have a maximum difference within epsilon.")
           
           ("p_scores",
-           boost::program_options::value<int>(&this->s_p)->default_value(2),
+           boost::program_options::value<std::size_t>(&this->s_p)->default_value(2),
            "The number of scores to consider for the stop condition.")
           
           ("num-iterations",
@@ -344,7 +344,7 @@ namespace SBL
     double T_Random_spanning_tree_property<Dummy>::s_epsilon = 1;
 
     template <class Dummy>
-    int T_Random_spanning_tree_property<Dummy>::s_p = 2;
+    std::size_t T_Random_spanning_tree_property<Dummy>::s_p = 2;
 
     template <class Dummy>
     unsigned T_Random_spanning_tree_property<Dummy>::s_num_iter = 1000;
