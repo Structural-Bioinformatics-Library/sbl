@@ -81,7 +81,7 @@ between <b>primitive labels</b> and <b>hierarchical labels</b>. The
 set of all primitive labels is denoted \sbl_eql{P}, and given a label
 \sbl_eql{l}, the set of primitive labels in the sub-tree rooted at
 \sbl_eql{l} is denoted \sbl_eql{P(l)}. Note that if \sbl_eql{l} is a
-primitive label, then \sbl_eql{P(l)=\{l\}}.
+primitive label, then \sbl_eql{P(l)=\\{l \\}}.
 
 Given a list of particles \sbl_eql{ \cal A }, \sbl_eql{L} induces a unique
 partition of \sbl_eql{ \cal A }, so that the <b>particle classifier</b>
@@ -470,11 +470,11 @@ conformational ensemble </em>, even though it does not carry any
 statistical property.
 
 A <em>conformational ensemble </em>, also called <em>sampling</em> \eql{C}
-is a set of \eql{n} conformations, that is \eql{C=\{ c_1, \dots, c_n\}}.  
+is a set of \eql{n} conformations, that is \eql{C=\\{ c_1, \dots, c_n\\}}.  
 Whenever a local energy minimizer is available, that is, when the
 conformations can be <em>quenched</em>, the associated set of quenched
-conformations is denoted \eql{C_q}, that is \eql{C_q = \{ q(c_1), \dots,
-q(c_n)\}}.
+conformations is denoted \eql{C_q}, that is 
+\eql{C_q = \\{ q(c_1), \dots, q(c_n)\\}}.
 
 If Cartesian coordinates are used, the conformations in \eql{C} can also
 be aligned on a reference conformation, say \eql{c_1}. Aligning the i-th
