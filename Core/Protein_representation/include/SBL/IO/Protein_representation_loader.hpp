@@ -443,7 +443,7 @@ namespace SBL
 	int status = Base::keep(line_format, line, occupancy);
 	if (line_format.record_type()==ESBTL::PDB::HETATM && !_keep_hetatms)
 	  //Discard
-	    return -1;
+	  return DISCARD;
 	else
 	  return status;
       }
@@ -1046,6 +1046,7 @@ namespace SBL
 	  ok = false;
 	  break;
 	}
+
       return ok;
     }
 

@@ -1858,8 +1858,12 @@ namespace SBL
 
 	  std::map<int, typename Structure::Chain::Residue*> residues;
 	  for(typename Structure::Chain::Residues_iterator jt = it->residues_begin(); jt != it->residues_end(); jt++)
-	    residues.insert(std::make_pair((*(*jt).atoms_begin()).atom_serial_number(), &*jt));
+	    {
+	      if(!(*(*jt).atoms_begin()).is_hetatm())
+		residues.insert(std::make_pair((*(*jt).atoms_begin()).atom_serial_number(), &*jt));
+	    }
 	  b = this->make_residues(residues.begin(), residues.end(), S);
+	    
 	}
       
       return b;

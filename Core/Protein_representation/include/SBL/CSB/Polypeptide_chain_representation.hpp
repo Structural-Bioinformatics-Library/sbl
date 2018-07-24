@@ -1492,14 +1492,14 @@ namespace SBL
           if(a_it->atom_name().compare("N") == 0)
             begin = P->m_atom_map.at(a_it->atom_serial_number());
 
-        end = std::numeric_limits<unsigned>::max();
+        end = boost::num_vertices(P->get_covalent_structure().get_graph());
 
         return Back_bone_iterator(P, begin, end);
       }
 
       static Back_bone_iterator make_end(Self* P)
       {
-        Particle_rep end = std::numeric_limits<unsigned>::max();
+        Particle_rep end =  boost::num_vertices(P->get_covalent_structure().get_graph());
 
         return Back_bone_iterator(P, end, end);
       }
@@ -1577,7 +1577,8 @@ namespace SBL
       reference operator*() const
       {
         assert(this->m_current != this->m_end);
-        return *(*this->m_P)[m_current];
+	assert((*this->m_P)[m_current] != NULL);
+	return *(*this->m_P)[m_current];
       }
 
     };//end class Back_bone_iterator
@@ -1636,14 +1637,14 @@ namespace SBL
           if(a_it->atom_name().compare("N") == 0)
             begin = P->m_atom_map.at(a_it->atom_serial_number());
 
-        end = std::numeric_limits<unsigned>::max();
+        end = boost::num_vertices(P->get_covalent_structure().get_graph());
 
         return Back_bone_const_iterator(P, begin, end);
       }
 
       static Back_bone_const_iterator make_end(const Self* P)
       {
-        Particle_rep end = std::numeric_limits<unsigned>::max();
+        Particle_rep end = boost::num_vertices(P->get_covalent_structure().get_graph());
 
         return Back_bone_const_iterator(P, end, end);
       }
