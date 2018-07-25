@@ -245,6 +245,14 @@ sphere \sbl_eql{\spherei}. Also, the boundary of the space filling model
 of \sbl_eql{\balls} is denoted \sbl_eql{\boundary{\sfmballs}}.
 
 
+We note that in the \SBL, space filling models are key in the following two packages:
+
+\li \sbl_ref_package{Alpha_complex_of_molecular_model} 
+
+\li \sbl_ref_package{Union_of_balls_boundary_3} 
+
+
+
 \subsection def-atomic-radii Atomic Radii and Group Radii
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
@@ -285,6 +293,19 @@ residue type. The radius of an amino acid is computed as the radius of
 a 3D sphere from the average volume of the residue \cite richards1977areas
 (available <a
 href="../../../../include/SBL/Models/Richards_1977_amino_acids_group_radii.txt">here</a>).
+
+\sbl_begin{remark}(Advanced) Space filling models are best studied
+using the \eql{\alpha}}-complex.  In the \eql{\alpha}-complex, the
+simplices are tagged exterior, singular, regular, or interior.  The
+case of 0-simplices i.e. vertices is of special interest.  Indeed,
+depending on the atomic radii used, vertices corresponding to hydrogen
+atoms may be hidden or exterior. The first case corresponds to a
+hydrogen atom which does not have a Voronoi cell in the power diagram.
+The second one corresponds to a hydrogen atom which has a cell, yet,
+such that the restriction of this ball is empty. Such cases are rarely
+found and should trigger a careful inspection of the atomic
+coordinates.  
+\sbl_end{remark}
 
 \subsection def-SAS-model Solvent Accessible Model
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
