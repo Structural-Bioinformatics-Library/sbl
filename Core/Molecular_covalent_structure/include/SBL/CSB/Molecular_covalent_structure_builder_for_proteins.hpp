@@ -206,6 +206,11 @@ namespace SBL
       template <class InputIterator>
       inline bool make_residues(InputIterator begin, InputIterator end, CovalentStructure& S)const;
 
+      //Check that a given atom is in the input residue
+      template <class Residue>
+      inline bool has_atom(Residue& residue, const std::string& atom_name)const;
+
+
       //Check that the C of a residue is enough close to the N of the next residue
       template <class Residue>
       inline bool check_residue_distance(Residue& r1, Residue& r2)const;
@@ -1592,18 +1597,31 @@ namespace SBL
       S.add_bond(p.second.second, oxygen.second, CovalentStructure::DOUBLE_BOND);
       if(this->m_coarse_level < 1)
 	{
-	  if(residue.residue_name().compare("PRO") != 0)
+	  //Possibly, the first residue is not ionized and there is only one H
+	  if(this->has_atom(residue, "H"))
 	    {
-	      std::pair<bool, Particle_rep> h1 = this->make_atom(residue, S, "H1", 1);
-	      n += h1.first ? 1 : 0;
-	      S.add_bond(p.second.first, h1.second);
+	      if(residue.residue_name().compare("PRO") != 0)
+		{
+		  std::pair<bool, Particle_rep> hh = this->make_atom(residue, S, "H");
+		  n += hh.first ? 1 : 0;
+		  S.add_bond(p.second.first, hh.second);
+		}
 	    }
-	  std::pair<bool, Particle_rep> h2 = this->make_atom(residue, S, "H2", 1);
-	  n += h2.first ? 1 : 0;
-	  std::pair<bool, Particle_rep> h3 = this->make_atom(residue, S, "H3", 1);
-	  n += h3.first ? 1 : 0;
-	  S.add_bond(p.second.first, h2.second);
-	  S.add_bond(p.second.first, h3.second);
+	  else
+	    {
+	      if(residue.residue_name().compare("PRO") != 0)
+		{
+		  std::pair<bool, Particle_rep> h1 = this->make_atom(residue, S, "H1", 1);
+		  n += h1.first ? 1 : 0;
+		  S.add_bond(p.second.first, h1.second);
+		}
+	      std::pair<bool, Particle_rep> h2 = this->make_atom(residue, S, "H2", 1);
+	      n += h2.first ? 1 : 0;
+	      std::pair<bool, Particle_rep> h3 = this->make_atom(residue, S, "H3", 1);
+	      n += h3.first ? 1 : 0;
+	      S.add_bond(p.second.first, h2.second);
+	      S.add_bond(p.second.first, h3.second);
+	    }
 	}
       
       if(this->m_coarse_level < 2)
@@ -1784,6 +1802,19 @@ namespace SBL
       if(this->check_residue_distance(*(*last).second, *(*it).second))
 	S.add_bond(c, n);
       return b;
+    }
+
+    template <class CovalentStructure>
+    template <class Residue>
+    bool 
+    T_Molecular_covalent_structure_builder_for_proteins<CovalentStructure>::
+    has_atom(Residue& residue, const std::string& atom_name)const
+    {
+      for(typename Residue::Atoms_const_iterator it = residue.atoms_begin();
+	  it != residue.atoms_end(); it++)
+	if((*it).atom_name().compare(atom_name) == 0)
+	  return true;
+      return false;      
     }
 
     template <class CovalentStructure>
