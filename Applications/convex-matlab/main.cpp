@@ -140,7 +140,7 @@ int main(int argc,char **argv){
 	d.A = A;
 	d.b = b;
 	
-	d.travel_time = 0.5;
+	d.travel_time = 5;
 	
 	iRRAM_initialize(argc,argv);
 	//test(test2,p);

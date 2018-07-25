@@ -83,6 +83,8 @@ void updateTrajNoReflection(std::vector<iRRAM::REAL>& x,std::vector<iRRAM::REAL>
         u[i] = -p.w*p.C * iRRAM::sin(p.w*t + p.phi);
         //}
     }
+    //TODO: assert(is_in_convexe)
+    //TODO: round to double if possible
 }
 
 // compute the reflection wrt the normal n to the hyperplane
@@ -179,6 +181,11 @@ std::pair<iRRAM::REAL,std::vector<iRRAM::REAL>> intersectionHMCPlanes(std::vecto
     }
 }
 
+double get_closest_inferior_double(iRRAM::REAL& t){
+	double t_ = t.dp.lower_pos;
+	return t_;
+}
+
 // main function
 // See algorithm 3 in draft
 int HMC_internal(std::vector<iRRAM::REAL>& x,std::vector<iRRAM::REAL>& u,double* A,double* b, int dim, int nhp,iRRAM::REAL a,iRRAM::REAL dist){
@@ -194,14 +201,25 @@ int HMC_internal(std::vector<iRRAM::REAL>& x,std::vector<iRRAM::REAL>& u,double*
         std::vector<iRRAM::REAL> n = res.second;
         if(t < 0 || dist < t){
             updateTrajNoReflection(x,u,a,dist,dim);
+		if(!is_in_convexe(x,A,b,dim,nhp)){
+			std::cout << "Error: point not in convex!" << std::endl;
+		}
             dist = 0;
         }
         else{
             dist = dist - t;
-            iRRAM::REAL eps = 0.000001;
-            if(t > eps){
-                t = t - eps;//10^-6;//%avoid numerical errors
-                updateTrajNoReflection(x,u,a,t,dim);
+		
+		//TODO: remove epsilon, by taking t_inf = borne inf as double de t
+		//use as_double puis check < puis std::nextafter
+            //iRRAM::REAL eps = 0.000001;
+		
+		double t_ = get_closest_inferior_double(t);
+            if(t_ > 0){
+                //t = t - eps;//10^-6;//%avoid numerical errors
+                updateTrajNoReflection(x,u,a,t_,dim);
+		    if(!is_in_convexe(x,A,b,dim,nhp)){
+			    std::cout << "Error: point not in convex!" << std::endl;
+		    }
                 reflect(u,n,dim);
             }
             else{
