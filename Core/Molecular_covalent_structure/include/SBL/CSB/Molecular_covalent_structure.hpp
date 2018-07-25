@@ -474,7 +474,22 @@ namespace SBL
 	  m_is_embedded(other.m_is_embedded)
       {}
       //no filter
-      template <class T> bool operator()(T a)const{return true;}
+      template <class T> bool operator()(T a)const{
+	return true;
+      }
+      // bool operator()(const Bond_angle_rep& p)const{
+      // 	return !this->m_is_embedded ||
+      // 	  (this->m_self->is_embedded(this->m_self->get_particle_rep(p, 0)) &&
+      // 	   this->m_self->is_embedded(this->m_self->get_particle_rep(p, 1)) &&
+      // 	   this->m_self->is_embedded(this->m_self->get_particle_rep(p, 2)));
+      // }
+      // bool operator()(const Torsion_angle_rep& p)const{
+      // 	return !this->m_is_embedded ||
+      // 	  (this->m_self->is_embedded(this->m_self->get_particle_rep(p, 0)) &&
+      // 	   this->m_self->is_embedded(this->m_self->get_particle_rep(p, 1)) &&
+      // 	   this->m_self->is_embedded(this->m_self->get_particle_rep(p, 2)) &&
+      // 	   this->m_self->is_embedded(this->m_self->get_particle_rep(p, 3)));
+      // }
       
     };//end class Is_valid
 
@@ -644,9 +659,9 @@ namespace SBL
 	    //If not at the end, set the left and right bonds:
 	    this->m_ebond_it = this->m_C->incident_bonds_end(*this->m_p_it, this->m_is_embedded);
 	    this->m_lbond_it = this->m_C->incident_bonds_begin(*this->m_p_it, this->m_is_embedded);
-	    if(this->m_lbond_it != this->m_ebond_it)
-	      this->m_rbond_it = this->m_lbond_it;
-	    this->m_rbond_it++;
+	    this->m_rbond_it = this->m_lbond_it;
+	    if(this->m_rbond_it != this->m_ebond_it)
+	      this->m_rbond_it++;
 
 	    while(this->m_rbond_it == this->m_ebond_it && this->m_lbond_it != this->m_ebond_it)
 	      {

@@ -1506,7 +1506,7 @@ namespace SBL
 
       bool operator==(const Back_bone_iterator& it)const
       {
-        return ((this->m_current == this->m_end && it.m_current == it.m_end) || (this->m_current == it.m_current));
+        return ((this->m_current >= this->m_end && it.m_current >= it.m_end) || (this->m_current == it.m_current));
       }
 
       bool operator!=(const Back_bone_iterator& it)const
@@ -1516,7 +1516,7 @@ namespace SBL
 
       Back_bone_iterator& operator++()
       {
-        if(this->m_current == this->m_end)
+        if(this->m_current >= this->m_end)
           return *this;
 
         //We get the current atom name
@@ -1576,7 +1576,7 @@ namespace SBL
 
       reference operator*() const
       {
-        assert(this->m_current != this->m_end);
+        assert(this->m_current < this->m_end);
 	assert((*this->m_P)[m_current] != NULL);
 	return *(*this->m_P)[m_current];
       }
