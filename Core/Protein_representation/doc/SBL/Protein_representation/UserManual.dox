@@ -167,6 +167,17 @@ residue.residue_sequence_number(); residue.insertion_code();
 \endverbatim
 \sbl_end{remark}
 
+\sbl_begin{blue}
+\sbl_begin{remark}
+It is possible that there are some missing residues in a chain. In
+such a case, the chain is made of several connected components. When
+the statistics are accessible for a connected component, they are
+parametrized by the number of the connected component. By default, the
+number is negative, meaning that the corresponding statistics are for
+the whole chain.
+\sbl_end{remark}
+\sbl_end{blue}
+
 \subsection sec-prep-iterate-backbone Iterating on the backbone
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
@@ -185,7 +196,7 @@ Found in the backbone : 129 CA, 129 C, 129 N.
 \sbl_begin{remark} We only iterate on those atoms which are provided
 in the PDB. That is, for a structure presenting gaps, backbone atoms
 in the gaps are skipped.  Since the primary sequence information is
-easily accessed, users can identify gaps based on  resids.
+easily accessed, users can identify gaps based on  resids. \sbl_begin{blue}It is also possible to iterate over the backbone for each connected component of the chain : the begin and end iterators are parametrized by the number of the connected component (if none specified, the whole chain is considered)\sbl_end{blue}
 \sbl_end{remark}
 
 \subsection sec-prep-count-residues Counting residues by type
