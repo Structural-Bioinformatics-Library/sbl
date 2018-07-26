@@ -59,9 +59,13 @@ bool is_in_convexe(std::vector<iRRAM::REAL>& pt,double* A,double* b,int dim,int 
 // Out: Return a Params struct
 Params getHMCTrajParams(iRRAM::REAL xi,iRRAM::REAL ui,iRRAM::REAL a){
     Params p;
+    //iRRAM::cout << xi << " " << ui << " " << a<< std::endl;
+    //std::cout << "D" << std::endl;
+    //iRRAM::cout << 2*a << " " << xi*xi + ui*ui/p.w/p.w << " " << ui << " " << xi << std::endl;
     p.w = iRRAM::sqrt(2*a);
     p.C = iRRAM::sqrt(xi*xi + ui*ui/p.w/p.w);
     p.phi = iRRAM::atan(-ui/xi/p.w);
+    //iRRAM::cout << ui <<" " << p.phi << std::endl;
     if(ui < 0 && p.phi < 0){
         p.phi = p.phi + iRRAM::pi();
     }
@@ -123,15 +127,19 @@ iRRAM::REAL intersectionHMCPlane(std::vector<iRRAM::REAL>& x,std::vector<iRRAM::
     }
     iRRAM::REAL xi = dot(x,n,dim);
     iRRAM::REAL ui = dot(u,n,dim);
+    //std::cout << "B"<<std::endl;
     Params p = getHMCTrajParams(xi,ui,a);
+    //std::cout << "C" << std::endl;
     //double epsilon = 0.0000001;
     iRRAM::REAL current_b= b[index] / n_;
     iRRAM::REAL t = -1;
+    //iRRAM::cout << p.C << " " << current_b << std::endl;
     if (p.C < current_b){
         t = -1;
     }
     else{
         iRRAM::REAL t1 = (iRRAM::acos(current_b/p.C) - p.phi)/p.w;
+	  //iRRAM::cout << "t1 " << t1 <<std::endl;
         if(t1 < 0){
             t1 = t1 + 2*iRRAM::pi()/p.w;
         }
@@ -161,6 +169,7 @@ std::pair<iRRAM::REAL,std::vector<iRRAM::REAL>> intersectionHMCPlanes(std::vecto
     }
     else{
         iRRAM::REAL t = intersectionHMCPlane(x,u,A,b,a,dim,nhp,0);
+	  //iRRAM::cout << "t " << t << std::endl;
         int index = 0;
         for (int i = 1; i < nhp; i++){
             iRRAM::REAL ti = intersectionHMCPlane(x,u,A,b,a,dim,nhp,i);
@@ -200,11 +209,13 @@ int HMC_internal(std::vector<iRRAM::REAL>& x,std::vector<iRRAM::REAL>& u,double*
     //updateTrajNoReflection(x,u,a,dist,dim);
     //int numReflection = 0;
     while(dist > 0.0000001){
+	    //iRRAM::cout << "dist" << dist << std::endl;
         //not in while loop because of iRRAM
         if(nsteps >= 10) break;
         nsteps = nsteps + 1;
         std::pair<iRRAM::REAL,std::vector<iRRAM::REAL>> res = intersectionHMCPlanes(x,u,a,dim,A,b,nhp);
         iRRAM::REAL t = res.first;
+	  //iRRAM::cout << "inters time " << t << std::endl;
         std::vector<iRRAM::REAL> n = res.second;
         if(t < 0 || dist < t){
             updateTrajNoReflection(x,u,a,dist,dim);
@@ -218,14 +229,14 @@ int HMC_internal(std::vector<iRRAM::REAL>& x,std::vector<iRRAM::REAL>& u,double*
 		
 		//TODO: remove epsilon, by taking t_inf = borne inf as double de t
 		//use as_double puis check < puis std::nextafter
-            iRRAM::REAL eps = 0.000001;
+            //iRRAM::REAL eps = 0.000001;
 		
 		double t_ = get_closest_inferior_double(t);
-		if(t > eps){
-            //if(t_ > 0){
-                t = t - eps;//10^-6;//%avoid numerical errors
-                //updateTrajNoReflection(x,u,a,t_,dim);
-                updateTrajNoReflection(x,u,a,t,dim);
+		//if(t > eps){
+            if(t_ > 0){
+                //t = t - eps;//10^-6;//%avoid numerical errors
+                updateTrajNoReflection(x,u,a,t_,dim);
+                //updateTrajNoReflection(x,u,a,t,dim);
 		    if(!is_in_convexe(x,A,b,dim,nhp)){
 			    std::cout << "Error: point not in convex!" << std::endl;
 		    }

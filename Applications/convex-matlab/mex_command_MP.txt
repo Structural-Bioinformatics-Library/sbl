@@ -1,0 +1,1 @@
+mex HMC.cpp -I/home/achevall/projects/proj-soft/IRRAM/iRRAM-master/installed/include -L/home/achevall/projects/proj-soft/IRRAM/iRRAM-master/installed/lib -liRRAM -lmpfr -lgmp
