@@ -167,16 +167,16 @@ residue.residue_sequence_number(); residue.insertion_code();
 \endverbatim
 \sbl_end{remark}
 
-\sbl_begin{blue}
-\sbl_begin{remark}
-If one or more residues are missing in a chain, that chain
-contains  several connected components. When
-the statistics are accessible for a connected component, they are
-parametrized by the number of the connected component. By default, the
-number is negative, meaning that the corresponding statistics are for
-the whole chain.
+
+\sbl_begin{remark} If one or more residues are missing in a chain,
+that chain contains several connected components.  Several methods
+apply both to the whole chain, and to connected components.  These
+methods are parameterized by an integer: by default, this number is
+negative and the method applied to the whole chain irrespective of
+connected components.  If there are say n connected components, the
+index in 0..n-1 indicates which c.c.  should be processed.
 \sbl_end{remark}
-\sbl_end{blue}
+
 
 \subsection sec-prep-iterate-backbone Iterating on the backbone
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
