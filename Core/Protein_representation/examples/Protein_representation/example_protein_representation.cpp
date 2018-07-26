@@ -104,6 +104,22 @@ int main(int argc, char *argv[])
       std::cout << std::endl  << "Found in the backbone : " << cas.size() << " CA, " << cs.size() << " C, " << ns.size() << " N." << std::endl;
       //! [collect-backbone]
 
+      //! [collect-backbone-cc]
+      //Collect the CA, C and N in the backbone
+      for(std::size_t i = 0; i < P.get_number_of_components(); i++)
+	{
+	  cas.clear();cs.clear();ns.clear();
+	  for(Polypeptide_chain_representation::Back_bone_iterator it = P.back_bone_begin(i); it != P.back_bone_end(i); it++)
+	    {
+	      std::string atom_name = (*it).atom_name();
+	      if(atom_name.compare("CA") == 0)    cas.push_back(*it);
+	      else if(atom_name.compare("C") == 0) cs.push_back(*it); 
+	      else if(atom_name.compare("N") == 0) ns.push_back(*it);
+	    }
+	  std::cout << std::endl  << "Found in the backbone between residues " << P.get_first_residue(i).residue_sequence_number() << P.get_first_residue(i).insertion_code() << " and " <<  P.get_last_residue(i).residue_sequence_number() << P.get_last_residue(i).insertion_code()<<  ": " << cas.size() << " CA, " << cs.size() << " C, " << ns.size() << " N." << std::endl;
+	}
+      //! [collect-backbone-cc]
+
       //! [count-residues]
       //Count the residues of each type
       std::cout << std::endl << "Number of residues of each type : " << std::endl;

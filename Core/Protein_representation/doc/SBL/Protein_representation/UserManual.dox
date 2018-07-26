@@ -203,6 +203,8 @@ by the number of the connected component (if none is specified, the whole
 chain is considered).
 \sbl_end{remark}
 
+\snippet example_protein_representation.cpp collect-backbone-cc
+
 \subsection sec-prep-count-residues Counting residues by type
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
