@@ -200,7 +200,7 @@ easily accessed, users can identify gaps based on  resids.
 It is also possible to iterate over the backbone for each connected
 component of the chain : the begin and end iterators are parameterized
 by the number of the connected component (if none is specified, the whole
-chain is considered).
+chain is considered). See the code snippet below for an illustration. 
 \sbl_end{remark}
 
 \snippet example_protein_representation.cpp collect-backbone-cc
