@@ -26,7 +26,7 @@ K = ConvexBody(P_cube,E,eps,flags);
 
 
 
-x_HMC = zeros(num,dim);
+x_HMC = zeros(num_repeat,dim);
 x_ = x0;
 
 for i =1:num_repeat
@@ -38,7 +38,7 @@ for i =1:num_repeat
     x_HMC(i,:) = x_;
 end
 
-x_HAR = zeros(num,dim);
+x_HAR = zeros(num_repeat,dim);
 x_ = x0;
 
 for i =1:num_repeat
