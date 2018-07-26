@@ -1,8 +1,8 @@
-dim=4;
-a = 1;
-dist = 4.5;
+dim=4; %
+a = 1; % variance of isotropic Gaussian
+dist = 1.5; % travel time
 num_steps = 5;
-num_repeat = 6000;
+num_repeat = 6000; % num repeats for the prescribed num steps
 
 starting_pt_filename = 'corner_cube_4.txt'
 x0 = importdata(starting_pt_filename,'\t')';
@@ -17,6 +17,9 @@ x0 = importdata(starting_pt_filename,'\t')';
 %     fprintf(fid,'\n');
 % fclose(fid)
 
+
+
+
 [P_cube, cube_vol] = makeBody('cube',dim);
 [P_long_box, long_box_vol] = makeBody('long_box',dim);
 [E_ellipsoid, ellipsoid_vol] = makeBody('ellipsoid',dim);
@@ -28,7 +31,6 @@ x0 = importdata(starting_pt_filename,'\t')';
 E=[]
 
 flags = '-walk har';
-
 convex_name = 'cube';
 K = ConvexBody(P_cube,E,eps,flags);
 
@@ -36,7 +38,6 @@ if(~K.in_K(x0))
     fprintf('starting point not in convex! Aborting computation')
     return
 end
-
 
 x_HMC = zeros(num_repeat,dim);
 x_ = x0;
