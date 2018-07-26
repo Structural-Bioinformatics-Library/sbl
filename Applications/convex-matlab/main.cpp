@@ -64,9 +64,9 @@ int main_internal(const Data& init_val){
     try{
 	    //updateTrajNoReflection(x,u,a,1,dim);
 	    
-        bool isinK = is_in_convexe(x,A,b,dim,nbr_hyperplanes);
+        bool isinK = HMC_MP::is_in_convexe(x,A,b,dim,nbr_hyperplanes);
         std::cout << "is in convex " << isinK << std::endl;
-        nsteps = HMC_internal(x,u,A,b, dim, nbr_hyperplanes,a,dist);
+	  nsteps = HMC_MP::HMC_internal(x,u,A,b, dim, nbr_hyperplanes,a,dist);
     }
     catch ( iRRAM::Iteration it)  {
         std::cout << "===========================================\n";
@@ -113,8 +113,8 @@ int main(int argc,char **argv){
 	
 	d.x[0] = 0.9;//0.99999999999999;
 	d.x[1] = 0.99999999999999;
+	d.u[0] = 0.00001;
 	d.u[1] = 1;
-	d.u[0] = 0.1;
 	
 	d.nbr_hyperplanes = 2*d.dim;
 	
@@ -140,7 +140,7 @@ int main(int argc,char **argv){
 	d.A = A;
 	d.b = b;
 	
-	d.travel_time = 5;
+	d.travel_time = 4;
 	
 	iRRAM_initialize(argc,argv);
 	//test(test2,p);

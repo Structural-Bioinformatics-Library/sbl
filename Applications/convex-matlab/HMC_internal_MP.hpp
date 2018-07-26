@@ -7,6 +7,9 @@
 //#define double iRRAM::REAL
 //#define std::sqrt iRRAM::sqrt
 
+
+namespace HMC_MP{
+
 // params for 1D harmonic oscillator
 struct Params{
     iRRAM::REAL C; // amplitude of 1D oscillation
@@ -151,7 +154,7 @@ iRRAM::REAL intersectionHMCPlane(std::vector<iRRAM::REAL>& x,std::vector<iRRAM::
 // if an intersectin is found:  returns (time,  normal to the nearest hplane)
 std::pair<iRRAM::REAL,std::vector<iRRAM::REAL>> intersectionHMCPlanes(std::vector<iRRAM::REAL>& x,std::vector<iRRAM::REAL> u,iRRAM::REAL a,int dim,double* A, double* b, int nhp){
 
-    std::cout << "starting intersections" << std::endl;
+    //std::cout << "starting intersections" << std::endl;
     //K.num_steps_hmc = K.num_steps_hmc + 1;
     if (a == 0){
         //[t,n] = get_boundary_dist_and_normal(K,x,u);
@@ -182,7 +185,11 @@ std::pair<iRRAM::REAL,std::vector<iRRAM::REAL>> intersectionHMCPlanes(std::vecto
 }
 
 double get_closest_inferior_double(iRRAM::REAL& t){
-	double t_ = t.dp.lower_pos;
+
+	double t_ = t.as_double();
+	while(t_ > t){
+		t_ = std::nextafter(t_,0);
+	}
 	return t_;
 }
 
@@ -211,12 +218,14 @@ int HMC_internal(std::vector<iRRAM::REAL>& x,std::vector<iRRAM::REAL>& u,double*
 		
 		//TODO: remove epsilon, by taking t_inf = borne inf as double de t
 		//use as_double puis check < puis std::nextafter
-            //iRRAM::REAL eps = 0.000001;
+            iRRAM::REAL eps = 0.000001;
 		
 		double t_ = get_closest_inferior_double(t);
-            if(t_ > 0){
-                //t = t - eps;//10^-6;//%avoid numerical errors
-                updateTrajNoReflection(x,u,a,t_,dim);
+		if(t > eps){
+            //if(t_ > 0){
+                t = t - eps;//10^-6;//%avoid numerical errors
+                //updateTrajNoReflection(x,u,a,t_,dim);
+                updateTrajNoReflection(x,u,a,t,dim);
 		    if(!is_in_convexe(x,A,b,dim,nhp)){
 			    std::cout << "Error: point not in convex!" << std::endl;
 		    }
@@ -231,3 +240,4 @@ int HMC_internal(std::vector<iRRAM::REAL>& x,std::vector<iRRAM::REAL>& u,double*
     return nsteps;
 }
 
+}
