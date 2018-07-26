@@ -1,13 +1,15 @@
-dim=4;
-a = 1;
-dist = 1.5;
+dim=4; %
+a = 1; % variance of isotropic Gaussian
+dist = 1.5; % travel time
 num_steps = 5;
-num_repeat = 6000;
+num_repeat = 6000; % num repeats for the prescribed num steps
 
-x0 = zeros(dim,1);
+x0 = zeros(dim,1); % starting point
 for i = 1:dim
-    x0(i) = 0.99;
+    x0(i) = 0.099;
 end
+
+
 
 [P_cube, cube_vol] = makeBody('cube',dim);
 [P_long_box, long_box_vol] = makeBody('long_box',dim);
@@ -22,8 +24,8 @@ E=[]
 flags = '-walk har';
 
 
-K = ConvexBody(P_cube,E,eps,flags);
-
+K = ConvexBody(P_simplex_iso,E,eps,flags);
+%K = ConvexBody(P_cube,E,eps,flags);
 
 
 x_HMC = zeros(num_repeat,dim);
