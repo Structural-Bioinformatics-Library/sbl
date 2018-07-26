@@ -61,13 +61,8 @@ void stats_chain(Polypeptide_chain_representation& P){
 
   std::cout << std::endl << "Statistics over chain " << P.get_chain_id() << std::endl;
   
-  std::vector<Covalent_structure::Particle_rep> ccs;
-  P.get_covalent_structure().get_molecules(std::back_inserter(ccs));
-  if(ccs.size() > 1)
-    std::cout << "Found " << (ccs.size() - 1) << " gaps in the chain" << std::endl;
-  else
-    std::cout << "No gap found in the chain" << std::endl;
-    
+  std::cout << "Found " << P.get_number_of_components() << " components in the chain" << std::endl;
+      
   //Count the number of elements of each type :
   //Compute min / max / average of temperature factors :
   double min_B = 0, max_B = 0, ave_B = 0;
@@ -108,7 +103,22 @@ void stats_chain(Polypeptide_chain_representation& P){
       else if(atom_name.compare("C") == 0) cs.push_back(*it); 
       else if(atom_name.compare("N") == 0) ns.push_back(*it);
     }
-  std::cout << "-- -- Found in the backbone : " << cas.size() << " CA, " << cs.size() << " C, " << ns.size() << " N." << std::endl;
+  std::cout << "-- -- Found in the backbone between residues " << P.get_first_residue().residue_sequence_number() << P.get_first_residue().insertion_code() << " and " <<  P.get_last_residue().residue_sequence_number() << P.get_last_residue().insertion_code()<<  ": " << cas.size() << " CA, " << cs.size() << " C, " << ns.size() << " N." << std::endl;
+  if(P.get_number_of_components() > 1)
+    for(std::size_t i = 0; i < P.get_number_of_components(); i++)
+      {
+	cas.clear();
+	cs.clear();
+	ns.clear();
+	for(Polypeptide_chain_representation::Back_bone_iterator it = P.back_bone_begin(i); it != P.back_bone_end(i); it++)
+	  {
+	    std::string atom_name = (*it).atom_name();
+	    if(atom_name.compare("CA") == 0)    cas.push_back(*it);
+	    else if(atom_name.compare("C") == 0) cs.push_back(*it); 
+	    else if(atom_name.compare("N") == 0) ns.push_back(*it);
+	  }
+	std::cout << "-- -- Found in the component between residues " << P.get_first_residue(i).residue_sequence_number() << P.get_first_residue(i).insertion_code() << " and " <<  P.get_last_residue(i).residue_sequence_number() << P.get_last_residue(i).insertion_code()<<  ": " << cas.size() << " CA, " << cs.size() << " C, " << ns.size() << " N." << std::endl;
+      }
 
   //Count the residues of each type
   std::cout << std::endl << "-- Number of residues of each type : " << std::endl;

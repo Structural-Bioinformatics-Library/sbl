@@ -79,7 +79,8 @@ int main(int argc, char *argv[])
   std::cout << "Number of molecules : " << ccs.size() << std::endl;
   for(unsigned i = 0; i < ccs.size(); i++)
     {
-      Covalent_structure mol = S.get_molecule(ccs[i]);
+      Covalent_structure mol;
+      S.get_molecule(ccs[i], mol);
       std::cout << "Molecule " << (i+1) << " (particles / bonds) : " << std::distance(mol.particles_begin(true), mol.particles_end(true)) << "/" << std::distance(mol.particles_begin(false), mol.particles_end(false)) << " / " << std::distance(mol.bonds_begin(true), mol.bonds_end(true)) << "/" << std::distance(mol.bonds_begin(false), mol.bonds_end(false))  << std::endl;
       Covalent_structure::Particles_iterator jt = mol.particles_begin(false);
       Covalent_structure::Particle_rep p = *jt;

@@ -216,7 +216,7 @@ namespace SBL
       inline bool check_residue_distance(Residue& r1, Residue& r2)const;
 
       template <class Residue>
-      inline void check_embedded_particles(Residue& residue, std::size_t n)const;
+      inline void check_embedded_particles(Residue& residue, std::size_t n, CovalentStructure& S)const;
       
     public:
 
@@ -1585,7 +1585,7 @@ namespace SBL
 	      S.add_bond(ch3.second, hh3.second);
 	    }
 
-	  this->check_embedded_particles(residue, n);
+	  this->check_embedded_particles(residue, n, S);
 	  return c.second;
 	}
       
@@ -1635,7 +1635,7 @@ namespace SBL
 	      S.add_bond(p.second.first, cd.second);
 	    }
 	}
-      this->check_embedded_particles(residue, n);
+      this->check_embedded_particles(residue, n, S);
       return p.second.second;
     }
     
@@ -1675,7 +1675,7 @@ namespace SBL
 	      S.add_bond(p.second.first, cd.second);
 	    }	  
 	}
-      this->check_embedded_particles(residue, n);
+      this->check_embedded_particles(residue, n, S);
       return p.second;
     }
     
@@ -1713,7 +1713,7 @@ namespace SBL
 	      S.add_bond(ch3.second, hh2.second);
 	      S.add_bond(ch3.second, hh3.second);
 	    }
-	  this->check_embedded_particles(residue, count);
+	  this->check_embedded_particles(residue, count, S);
 	  return n.second;
 	}
       
@@ -1744,7 +1744,7 @@ namespace SBL
 	      S.add_bond(p.second.first, cd.second);
 	    } 
 	}    
-      this->check_embedded_particles(residue, count);
+      this->check_embedded_particles(residue, count, S);
       return p.second.first;
     }
     
@@ -1849,7 +1849,7 @@ namespace SBL
     template <class Residue>
     void
     T_Molecular_covalent_structure_builder_for_proteins<CovalentStructure>::
-    check_embedded_particles(Residue& residue, std::size_t n)const
+    check_embedded_particles(Residue& residue, std::size_t n, CovalentStructure& S)const
     {
       if(this->m_coarse_level >= 3)
 	return;
@@ -1861,19 +1861,22 @@ namespace SBL
 	  return;
 	}
 
-      std::size_t count = 0;
-      for(typename Residue::Atoms_iterator it = residue.atoms_begin(); it != residue.atoms_end(); it++)
-	if(this->m_coarse_level == 0 ||
-	   (*it).element().compare("C") == 0 || 
-	   (*it).element().compare("N") == 0 || 
-	   (*it).element().compare("O") == 0 || 
-	   (*it).element().compare("S") == 0 || 
-	   (*it).element().compare("P") == 0)
-	  count++;
-      
-      if(count != n)
-	std::cerr << "Warning : there are " << (count - n) << " loaded atoms that are not embedded in residue " << residue.residue_name() << residue.residue_sequence_number() << " in chain " << residue.chain().chain_identifier() << std::endl;
-      assert(count == n);
+      std::vector<typename Residue::Atom*> missings;
+      for(typename Residue::Atoms_iterator it = residue.atoms_begin(); it != residue.atoms_end(); it++){
+	std::pair<bool, Particle_rep> p = typename Particle_info_traits::Finder()(S, residue.chain().chain_identifier(), residue.residue_sequence_number(), (*it).atom_name());
+	if(!p.first)
+	  {
+	    std::cerr << "Warning : atom " << (*it).atom_name() << " " << (*it).atom_serial_number() << " of residue " << residue.residue_name() << residue.residue_sequence_number() << " in chain " << residue.chain().chain_identifier() << " is not represented in the covalent structure due to erroneous name in input file" << std::endl;
+	    assert(false);
+	  }
+	else
+	  {
+	    if(!S.is_embedded(p.second) && (this->m_coarse_level == 0 || (*it).element().compare("H") != 0)){
+	      std::cerr << "Warning : atom " << (*it).atom_name() << " " << (*it).atom_serial_number() << " of residue " << residue.residue_name() << residue.residue_sequence_number() << " in chain " << residue.chain().chain_identifier() << " is defined in the original model but cannot embedded in the covalent structure" << std::endl;
+	      assert(false);
+	    }
+	  }
+      }
     }
     
     template <class CovalentStructure>

@@ -382,10 +382,10 @@ namespace SBL
 
       //! Builds a new covalent structure containing only the particles in the input range; note that no new copy of the information is created, and modifying the underlying graph of one covalent structure affects the other one.
       template <class InputIterator>
-      inline Self get_sub_structure(InputIterator begin, InputIterator end);
+      inline Self& get_sub_structure(InputIterator begin, InputIterator end, Self& S);
 
       //! Builds a new covalent structure containing only the particles of the molecule containing p;
-      inline Self get_molecule(Particle_rep p);
+      inline Self& get_molecule(Particle_rep p, Self& S);
       
       //! @}
       //! \name Print
@@ -1504,16 +1504,14 @@ namespace SBL
 
     template <class ParticleInfo>
     template <class InputIterator>
-    T_Molecular_covalent_structure<ParticleInfo>
-    T_Molecular_covalent_structure<ParticleInfo>::get_sub_structure(InputIterator begin, InputIterator end)
+    T_Molecular_covalent_structure<ParticleInfo>&
+    T_Molecular_covalent_structure<ParticleInfo>::get_sub_structure(InputIterator begin, InputIterator end, Self& S)
     {
-      Self S;
       S.m_graph = this->m_graph.create_subgraph();
       std::unordered_map<Particle_rep, Particle_rep> this_to_mol_map;
       for(InputIterator it = begin; it != end; it++)
 	{
-	  this_to_mol_map[*it] = boost::add_vertex(S.m_graph);
-	  S.m_graph[this_to_mol_map[*it]] = this->m_graph[*it];
+	  this_to_mol_map[*it] = boost::add_vertex(*it, S.m_graph);
 	  S.m_info_map.insert(std::make_pair(S.m_graph[this_to_mol_map[*it]], this_to_mol_map[*it]));
 	  S.m_vertex_to_conformation_pos.push_back(this_to_mol_map[*it]);
 	  if(this->is_embedded(*it))
@@ -1522,26 +1520,16 @@ namespace SBL
 	    S.set_particle_position(this_to_mol_map[*it], -1);
 	}
 
-      for(InputIterator it = begin; it != end; it++)
-	{
-	  for(Incident_bonds_iterator jt = this->incident_bonds_begin(*it, false); jt != this->incident_bonds_end(*it, false); jt++)
-	    {
-	      Particle_rep p = this->get_particle_rep(*jt, 1);
-	      if(!S.get_bond_rep(this_to_mol_map[*it], this_to_mol_map[p]).first)
-		S.add_bond(this_to_mol_map[*it], this_to_mol_map[p], this->m_graph[*jt]);
-	    }
-	}
-
       return S;
     }
 
     template <class ParticleInfo>
-    T_Molecular_covalent_structure<ParticleInfo>
-    T_Molecular_covalent_structure<ParticleInfo>::get_molecule(Particle_rep p)
+    T_Molecular_covalent_structure<ParticleInfo>&
+    T_Molecular_covalent_structure<ParticleInfo>::get_molecule(Particle_rep p, Self& S)
     {
       std::vector<Particle_rep> particles;
       this->get_particles_in_molecule(p, std::back_inserter(particles));
-      return this->get_sub_structure(particles.begin(), particles.end());
+      return this->get_sub_structure(particles.begin(), particles.end(), S);
     }
 
     template <class ParticleInfo>
