@@ -169,13 +169,14 @@ std::pair<double,std::vector<double>> intersectionHMCPlanes(double *x,double *u,
 
 // main function -- written in a recursive fashion
 // See algorithm 3 in draft
-int HMC_internal(double *x,double *u,double* A,double* b, int dim, int nhp,double a,double dist){
+int HMC_internal(double *x,double *u,double* A,double* b, int dim, int nhp,double a,double dist,int max_reflections){
     
     int nsteps = 0;
     //updateTrajNoReflection(x,u,a,dist,dim);
     int numReflection = 0;
     while(dist > 0.0000001 && nsteps < 10){
-        nsteps = nsteps + 1;        
+        nsteps = nsteps + 1;
+	  if(nsteps >= max_reflections) break;
         std::pair<double,std::vector<double>> res = intersectionHMCPlanes(x,u,a,dim,A,b,nhp);
         double t = res.first;
         std::vector<double> n = res.second;

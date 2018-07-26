@@ -88,8 +88,10 @@ void updateTrajNoReflection(std::vector<iRRAM::REAL>& x,std::vector<iRRAM::REAL>
         Params p = getHMCTrajParams(x[i],u[i],a);
         x[i] = p.C * iRRAM::cos(p.w*t + p.phi);
         u[i] = -p.w*p.C * iRRAM::sin(p.w*t + p.phi);
+	  //iRRAM::cout << x[i] << " ";
         //}
     }
+    //std::cout << std::endl;
     //TODO: assert(is_in_convexe)
     //TODO: round to double if possible
 }
@@ -204,14 +206,14 @@ double get_closest_inferior_double(iRRAM::REAL& t){
 
 // main function
 // See algorithm 3 in draft
-int HMC_internal(std::vector<iRRAM::REAL>& x,std::vector<iRRAM::REAL>& u,double* A,double* b, int dim, int nhp,iRRAM::REAL a,iRRAM::REAL dist){
+int HMC_internal(std::vector<iRRAM::REAL>& x,std::vector<iRRAM::REAL>& u,double* A,double* b, int dim, int nhp,iRRAM::REAL a,iRRAM::REAL dist,int max_reflections){
     int nsteps = 0;
     //updateTrajNoReflection(x,u,a,dist,dim);
     //int numReflection = 0;
     while(dist > 0.0000001){
-	    //iRRAM::cout << "dist" << dist << std::endl;
+		//iRRAM::cout << "dist" << dist << std::endl;
         //not in while loop because of iRRAM
-        if(nsteps >= 10) break;
+        if(nsteps >= max_reflections) break;
         nsteps = nsteps + 1;
         std::pair<iRRAM::REAL,std::vector<iRRAM::REAL>> res = intersectionHMCPlanes(x,u,a,dim,A,b,nhp);
         iRRAM::REAL t = res.first;

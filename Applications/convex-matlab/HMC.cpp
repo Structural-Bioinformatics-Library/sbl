@@ -8,6 +8,7 @@ struct Data_MP{
 	double* u;
 	int dim;
 	int nbr_hyperplanes;
+	int max_reflections;
 	double* A;
 	double* b;
 	double a;
@@ -39,13 +40,15 @@ int main_internal(const Data_MP& init_val){
 	
 	iRRAM::REAL dist = init_val.travel_time;
 	
-	nsteps = HMC_MP::HMC_internal(x,u,A,b, dim, nbr_hyperplanes,a,dist);
+	nsteps = HMC_MP::HMC_internal(x,u,A,b, dim, nbr_hyperplanes,a,dist,init_val.max_reflections);
 
 	//std::cout << std::endl << "final pos" << std::endl;
 	for(int i = 0 ; i < dim; i++){
 		init_val.x_[i] = x[i].as_double();
 		init_val.u_[i] = u[i].as_double();
+		iRRAM::cout << x[i] << " ";
 	}
+	std::cout << std::endl;
 	
 	return nsteps;
 }
@@ -61,6 +64,8 @@ void mexFunction(int nlhs, mxArray *plhs[],int nrhs, const mxArray* prhs[]){
 	
 	double a = mxGetScalar(prhs[4]);
 	double dist = mxGetScalar(prhs[5]);
+	
+	int max_reflections = mxGetScalar(prhs[6]);
 	
 	int dim = mxGetM(prhs[0]);
 	int nbr_hyperplanes = mxGetM(prhs[2]);
@@ -80,7 +85,7 @@ void mexFunction(int nlhs, mxArray *plhs[],int nrhs, const mxArray* prhs[]){
 	//double dist = 0.5;
 	
 	//first try double precision
-	nsteps[0] = HMC_internal(x_,&u_[0],A,b, dim, nbr_hyperplanes,a,dist);
+	nsteps[0] = HMC_internal(x_,&u_[0],A,b, dim, nbr_hyperplanes,a,dist,max_reflections);
 	
 	//check if we are in convex, and if not start again with multiprecision calculation
 	if(!is_in_convexe(x_,A,b,dim,nbr_hyperplanes)){
@@ -90,6 +95,7 @@ void mexFunction(int nlhs, mxArray *plhs[],int nrhs, const mxArray* prhs[]){
 		data.a = a;
 		data.dim = dim;
 		data.nbr_hyperplanes = nbr_hyperplanes;
+		data.max_reflections = max_reflections;
 		data.u = u;
 		data.x = x;
 		data.travel_time = dist;
