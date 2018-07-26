@@ -17,7 +17,7 @@ end
 [P_simplex_std, simplex_std_vol] = makeBody('standard_simplex',dim);
 [P_birkhoff] = makeBody('birkhoff', ceil(sqrt(dim)));
 [P_triply_stoch] = makeBody('triply_stochastic', ceil(dim^(1/3)));
-
+E=[]
 
 flags = '-walk har';
 
