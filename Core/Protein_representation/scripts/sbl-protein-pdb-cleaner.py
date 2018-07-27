@@ -32,7 +32,20 @@ If not, see <http://sbl.inria.fr/license>
 
 Author(s)     : Tom Dreyfus <tom.dreyfus@inria.fr>
                 Frederic Cazals <Frederic.Cazals@inria.fr>
+
+
+This script reformats a PDB file to ensure
+
+-- compliance with loaders from ESBTL.  the (chemical) element must be present.
+for proteins atoms, it is added automatically if absent. nb: processing not applied to hetatoms.
+
+-- compliance with the covalent structure builder.  the  atom naming in AMBER is used,
+to that the following two fixes are implemented:
+* indices of Hydrogens: moved after H if present before. for example: 2HG1 renamed as HG12
+* Hydrogen indices: indices 2 and 3 systematically used, rather than indices 1 and 2.
+for example: HB1 and HB2 become HB2 and HB3
 """
+
 
 class Protein_PDB_cleaner:
 
