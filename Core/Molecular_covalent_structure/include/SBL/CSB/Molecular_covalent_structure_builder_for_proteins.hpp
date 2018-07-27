@@ -1863,7 +1863,7 @@ namespace SBL
 
       std::vector<typename Residue::Atom*> missings;
       for(typename Residue::Atoms_iterator it = residue.atoms_begin(); it != residue.atoms_end(); it++){
-	std::pair<bool, Particle_rep> p = typename Particle_info_traits::Finder()(S, residue.chain().chain_identifier(), residue.residue_sequence_number(), (*it).atom_name());
+	std::pair<bool, Particle_rep> p = typename Particle_info_traits::Finder()(S, residue.chain().chain_identifier(), residue.residue_sequence_number(), residue.insertion_code(), (*it).atom_name());
 	if(!p.first)
 	  {
 	    std::cerr << "Warning : atom " << (*it).atom_name() << " " << (*it).atom_serial_number() << " of residue " << residue.residue_name() << residue.residue_sequence_number() << " in chain " << residue.chain().chain_identifier() << " is not represented in the covalent structure due to erroneous name in input file" << std::endl;
