@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 
 import re  #regular expressions
-import string 
+import string
 import sys #misc system
 import os
 import shutil
@@ -16,21 +16,21 @@ All rights reserved.
 This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
 Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
 to use this file for non-commercial research purposes only.
-This file remains at your institution and is not published, distributed, 
+This file remains at your institution and is not published, distributed,
 or otherwise transferred or made available to other than institution employees
 and students involved in research under your supervision.
 
-NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE.
 PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
 
-This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
-Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+This file is provided "as is" and user undertakes to use the file on its own and entire liability.
+Any express or implied warranties, including, but not limited to, the implied warranties of merchantability
 and fitness for a particular purpose are disclaimed.
 
-You should have received a copy of the license along with SBL (see LICENSE.txt). 
+You should have received a copy of the license along with SBL (see LICENSE.txt).
 If not, see <http://sbl.inria.fr/license>
 
-Author(s)     : Tom Dreyfus <tom.dreyfus@inria.fr> 
+Author(s)     : Tom Dreyfus <tom.dreyfus@inria.fr>
                 Frederic Cazals <Frederic.Cazals@inria.fr>
 """
 
@@ -43,7 +43,7 @@ class Protein_PDB_cleaner:
     """
     Getters
     """
-    
+
     def get_record_name(self, line):
         return line[0:6].replace(" ", "")
 
@@ -83,6 +83,7 @@ class Protein_PDB_cleaner:
     def get_temperature_factor(self, line):
         return line[60:66].replace(" ", "")
 
+    # to remove blanks and see whether something remains
     def get_element(self, line):
         return line[76:78].replace(" ", "")
 
@@ -99,7 +100,7 @@ class Protein_PDB_cleaner:
             line[pos+i] = value[i]
         line = "".join(line)
         return line
-    
+
     def set_record_name(self, line, record_name):
         return self.set_field(line, record_name, 0)
 
@@ -148,14 +149,14 @@ class Protein_PDB_cleaner:
     """
     Corrections
     """
-    
+
     def get_element_from_atom_name(self, line):
 
         if self.get_record_name(line) != "ATOM":
             exit("Try to access atom name from a line with record name %s" % self.get_record_name(line))
         else:
             return self.get_atom_name(line)[0]
-    
+
     def check_atom_name_aliases(self, line):
 
         atom_name = self.get_atom_name(line)
@@ -298,14 +299,14 @@ class Protein_PDB_cleaner:
             return self.set_atom_name(line, "HB3")
 
 
-        
+
         return line
 
     def repair_atom_line(self, line):
-        
+
         line = self.check_atom_name_aliases(line)
         line = self.renumerate_hydrogens(line)
-        
+
         element = self.get_element(line)
         if len(element) == 0:
             element = self.get_element_from_atom_name(line)
@@ -315,7 +316,7 @@ class Protein_PDB_cleaner:
     """
     Main routine
     """
-    
+
     def run(self, pdb_in, pdb_out):
 
         fp_in = open(pdb_in, "r")
@@ -325,14 +326,14 @@ class Protein_PDB_cleaner:
 
             if self.get_record_name(line) == "ATOM":
                 line = self.repair_atom_line(line)
-                    
+
             fp_out.write(line)
-            
+
         fp_in.close()
         fp_out.close()
 
 
-        
+
 parser = OptionParser()
 
 parser.add_option("-p", "--pdb", dest="pdb", type="string", help="Input PDB file")
@@ -347,4 +348,3 @@ else:
     else:
         Protein_PDB_cleaner().run(options.pdb, "tmp.pdb")
         shutil.move("tmp.pdb", options.pdb)
-        
