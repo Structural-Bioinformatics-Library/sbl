@@ -94,7 +94,7 @@ int main(int argc, char *argv[])
       //! [collect-backbone]
       //Collect the CA, C and N in the backbone
       std::vector<Polypeptide_chain_representation::Atom> cas, cs, ns;
-      for(Polypeptide_chain_representation::Back_bone_iterator it = P.back_bone_begin(); it != P.back_bone_end(); it++)
+      for(Polypeptide_chain_representation::Backbone_iterator it = P.backbone_begin(); it != P.backbone_end(); it++)
 	{
 	  std::string atom_name = (*it).atom_name();
 	  if(atom_name.compare("CA") == 0)    cas.push_back(*it);
@@ -109,7 +109,7 @@ int main(int argc, char *argv[])
       for(std::size_t i = 0; i < P.get_number_of_components(); i++)
 	{
 	  cas.clear();cs.clear();ns.clear();
-	  for(Polypeptide_chain_representation::Back_bone_iterator it = P.back_bone_begin(i); it != P.back_bone_end(i); it++)
+	  for(Polypeptide_chain_representation::Backbone_iterator it = P.backbone_begin(i); it != P.backbone_end(i); it++)
 	    {
 	      std::string atom_name = (*it).atom_name();
 	      if(atom_name.compare("CA") == 0)    cas.push_back(*it);

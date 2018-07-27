@@ -156,13 +156,13 @@ namespace SBL
       //! \brief Iterator through bonded atoms to an input atom (const).
       class Incident_atoms_const_iterator;
 
-      //! \class Back_bone_iterator
+      //! \class Backbone_iterator
       //! \brief Iterator through the atoms of the polypeptide chain backbone.
-      class Back_bone_iterator;
+      class Backbone_iterator;
 
-      //! \class Back_bone_const_iterator
+      //! \class Backbone_const_iterator
       //! \brief Iterator through the atoms of the polypeptide chain backbone (const).
-      class Back_bone_const_iterator;
+      class Backbone_const_iterator;
 
       //! \class Residue_atoms_iterator
       //! \brief Iterator through all the atoms of an input residue.
@@ -689,25 +689,25 @@ namespace SBL
       //! \return Return the end iterator for atoms.
       inline Residue_atoms_const_iterator atoms_end(const Residue& res) const; 
 
-      //! \fn Back_bone_iterator back_bone_begin(int cc = -1)
+      //! \fn Backbone_iterator backbone_begin(int cc = -1)
       //! \brief For iterating on the back bone of the chain or its component.
       //! \return Return the begin iterator for the back bone.
-      inline Back_bone_iterator back_bone_begin(int cc = -1);
+      inline Backbone_iterator backbone_begin(int cc = -1);
 
-      //! \fn Back_bone_iterator back_bone_end(int cc = -1)
+      //! \fn Backbone_iterator backbone_end(int cc = -1)
       //! \brief For iterating on the back bonee of the chain or its component.
       //! \return Return the end iterator for the back bone.
-      inline Back_bone_iterator back_bone_end(int cc = -1); 
+      inline Backbone_iterator backbone_end(int cc = -1); 
 
-      //! \fn Back_bone_const_iterator back_bone_begin(int cc = -1) const
+      //! \fn Backbone_const_iterator backbone_begin(int cc = -1) const
       //! \brief For iterating on the back bonee of the chain or its component.
       //! \return Return the begin iterator for the back bone.
-      inline Back_bone_const_iterator back_bone_begin(int cc = -1) const;
+      inline Backbone_const_iterator backbone_begin(int cc = -1) const;
 
-      //! \fn Back_bone_iterator back_bone_end(int cc = -1) const
+      //! \fn Backbone_iterator backbone_end(int cc = -1) const
       //! \brief For iterating on the back bonee of the chain or its component.
       //! \return Return the end iterator for the back bone.
-      inline Back_bone_const_iterator back_bone_end(int cc = -1) const; 
+      inline Backbone_const_iterator backbone_end(int cc = -1) const; 
 
       //! \fn Calpha_iterator calphas_begin() 
       //! \brief For iterating on the calphas of the protein.
@@ -1463,7 +1463,7 @@ namespace SBL
 
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
-    class T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::Back_bone_iterator
+    class T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::Backbone_iterator
     {
     public:
 
@@ -1485,7 +1485,7 @@ namespace SBL
 
       int  m_cc;
 
-      Back_bone_iterator(Self* P, Particle_rep current, Particle_rep end, int cc = -1)
+      Backbone_iterator(Self* P, Particle_rep current, Particle_rep end, int cc = -1)
         : m_P(P),
           m_current(current),
           m_end(end),
@@ -1494,14 +1494,14 @@ namespace SBL
 
     public:
 
-      Back_bone_iterator(const Back_bone_iterator& it)
+      Backbone_iterator(const Backbone_iterator& it)
         : m_P(it.m_P),
           m_current(it.m_current),
           m_end(it.m_end),
 	  m_cc(it.m_cc)
       {}
 
-      Back_bone_iterator& operator=(const Back_bone_iterator& it)
+      Backbone_iterator& operator=(const Backbone_iterator& it)
       {
         this->m_P = it.m_P;
         this->m_current = it.m_current;
@@ -1510,7 +1510,7 @@ namespace SBL
         return *this;
       }
 
-      static Back_bone_iterator make_begin(Self* P, int cc = -1)
+      static Backbone_iterator make_begin(Self* P, int cc = -1)
       {
         Particle_rep begin, end;
 	const Residue* res = NULL;
@@ -1538,10 +1538,10 @@ namespace SBL
 	    end--;
 	  }
 	
-	return Back_bone_iterator(P, begin, end, cc);
+	return Backbone_iterator(P, begin, end, cc);
       }
 
-      static Back_bone_iterator make_end(Self* P, int cc = -1)
+      static Backbone_iterator make_end(Self* P, int cc = -1)
       {
 	int n = P->m_components.size();
 	Particle_rep end ;
@@ -1557,20 +1557,20 @@ namespace SBL
 	    end--;
 	  }
 
-        return Back_bone_iterator(P, end, end, cc);
+        return Backbone_iterator(P, end, end, cc);
       }
 
-      bool operator==(const Back_bone_iterator& it)const
+      bool operator==(const Backbone_iterator& it)const
       {
         return ((this->m_current >= this->m_end && it.m_current >= it.m_end) || (this->m_current == it.m_current));
       }
 
-      bool operator!=(const Back_bone_iterator& it)const
+      bool operator!=(const Backbone_iterator& it)const
       {
         return !(*this == it);
       }
 
-      Back_bone_iterator& operator++()
+      Backbone_iterator& operator++()
       {
         if(this->m_current >= this->m_end)
           return *this;
@@ -1625,7 +1625,7 @@ namespace SBL
         return *this;
       }
 
-      friend Back_bone_iterator& operator++(Back_bone_iterator& it, int)
+      friend Backbone_iterator& operator++(Backbone_iterator& it, int)
       {
         return ++it;
       }
@@ -1637,11 +1637,11 @@ namespace SBL
 	return *(*this->m_P)[m_current];
       }
 
-    };//end class Back_bone_iterator
+    };//end class Backbone_iterator
 
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
-    class T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::Back_bone_const_iterator
+    class T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::Backbone_const_iterator
     {
     public:
 
@@ -1663,7 +1663,7 @@ namespace SBL
 
       int  m_cc;
 
-      Back_bone_const_iterator(const Self* P, Particle_rep current, Particle_rep end, int cc = -1)
+      Backbone_const_iterator(const Self* P, Particle_rep current, Particle_rep end, int cc = -1)
         : m_P(P),
           m_current(current),
           m_end(end),
@@ -1672,14 +1672,14 @@ namespace SBL
 
     public:
 
-      Back_bone_const_iterator(const Back_bone_const_iterator& it)
+      Backbone_const_iterator(const Backbone_const_iterator& it)
         : m_P(it.m_P),
           m_current(it.m_current),
           m_end(it.m_end),
 	  m_cc(it.m_cc)
       {}
 
-      Back_bone_const_iterator& operator=(const Back_bone_const_iterator& it)
+      Backbone_const_iterator& operator=(const Backbone_const_iterator& it)
       {
         this->m_P = it.m_P;
         this->m_current = it.m_current;
@@ -1688,7 +1688,7 @@ namespace SBL
         return *this;
       }
 
-      static Back_bone_const_iterator make_begin(const Self* P, int cc = -1)
+      static Backbone_const_iterator make_begin(const Self* P, int cc = -1)
       {
         Particle_rep begin, end;
 	const Residue* res = NULL;
@@ -1716,10 +1716,10 @@ namespace SBL
 	    end--;
 	  }
 	
-        return Back_bone_const_iterator(P, begin, end, cc);
+        return Backbone_const_iterator(P, begin, end, cc);
       }
 
-      static Back_bone_const_iterator make_end(const Self* P, int cc = -1)
+      static Backbone_const_iterator make_end(const Self* P, int cc = -1)
       {
 	int n = P->m_components.size();
 	Particle_rep end ;
@@ -1735,20 +1735,20 @@ namespace SBL
 	    end--;
 	  }
 
-        return Back_bone_const_iterator(P, end, end, cc);
+        return Backbone_const_iterator(P, end, end, cc);
       }
 
-      bool operator==(const Back_bone_const_iterator& it)const
+      bool operator==(const Backbone_const_iterator& it)const
       {
         return ((this->m_current == this->m_end && it.m_current == it.m_end) || (this->m_current == it.m_current));
       }
 
-      bool operator!=(const Back_bone_const_iterator& it)const
+      bool operator!=(const Backbone_const_iterator& it)const
       {
         return !(*this == it);
       }
 
-      Back_bone_const_iterator& operator++()
+      Backbone_const_iterator& operator++()
       {
         if(this->m_current == this->m_end)
           return *this;
@@ -1804,7 +1804,7 @@ namespace SBL
         return *this;
       }
 
-      friend Back_bone_const_iterator& operator++(Back_bone_const_iterator& it, int)
+      friend Backbone_const_iterator& operator++(Backbone_const_iterator& it, int)
       {
         return ++it;
       }
@@ -1815,7 +1815,7 @@ namespace SBL
         return *(*this->m_P)[m_current];
       }
 
-    };//end class Back_bone_const_iterator
+    };//end class Backbone_const_iterator
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
     class T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::Bond_iterator
@@ -2596,38 +2596,38 @@ namespace SBL
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
     typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
-    Back_bone_iterator
+    Backbone_iterator
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
-    back_bone_begin(int cc)
+    backbone_begin(int cc)
     {
-      return Back_bone_iterator::make_begin(this, cc);
+      return Backbone_iterator::make_begin(this, cc);
     };
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
     typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
-    Back_bone_iterator
+    Backbone_iterator
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
-    back_bone_end(int cc)
+    backbone_end(int cc)
     {
-      return Back_bone_iterator::make_end(this, cc);
+      return Backbone_iterator::make_end(this, cc);
     };
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
     typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
-    Back_bone_const_iterator
+    Backbone_const_iterator
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
-    back_bone_begin(int cc) const
+    backbone_begin(int cc) const
     {
-      return Back_bone_const_iterator::make_begin(this, cc);
+      return Backbone_const_iterator::make_begin(this, cc);
     };
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
     typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
-    Back_bone_const_iterator
+    Backbone_const_iterator
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
-    back_bone_end(int cc) const
+    backbone_end(int cc) const
     {
-      return Back_bone_const_iterator::make_end(this, cc);
+      return Backbone_const_iterator::make_end(this, cc);
     };
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
