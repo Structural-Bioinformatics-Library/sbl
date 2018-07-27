@@ -1,25 +1,16 @@
-dim=4; %
-a = 1; % variance of isotropic Gaussian
-dist = 1.5; % travel time
-num_steps = 5;
-num_repeat = 6000; % num repeats for the prescribed num steps
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%script usage: modify the variables after the definition of the convexes bodies. The
+%output filename will depend on the value of the parameters
 
-starting_pt_filename = 'corner_cube_4.txt'
-x0 = importdata(starting_pt_filename,'\t')';
-
-% x0 = zeros(dim,1);
-% for i = 1:dim
-%     x0(i) = 0.99;
-% end
-% 
-% fid = fopen('corner_cube.txt','wt');
-%     fprintf(fid,'%g\t',x0(:,1));
-%     fprintf(fid,'\n');
-% fclose(fid)
+%output: HMC_samples_distrib_PARAMS.txt : point sampled with HMC
+%output: HMC_nsteps_PARAMS.txt: average number of internal steps (ie reflections
+%+1) in each HMC steps. Qualify how much more expensive HMC is compared to
+%HAR
+%output: HAR_samples_distrib_PARAMS.txt : point sampled with HAR
 
 
 
-
+%list of available convex bodies
 [P_cube, cube_vol] = makeBody('cube',dim);
 [P_long_box, long_box_vol] = makeBody('long_box',dim);
 [E_ellipsoid, ellipsoid_vol] = makeBody('ellipsoid',dim);
@@ -28,11 +19,40 @@ x0 = importdata(starting_pt_filename,'\t')';
 [P_simplex_std, simplex_std_vol] = makeBody('standard_simplex',dim);
 [P_birkhoff] = makeBody('birkhoff', ceil(sqrt(dim)));
 [P_triply_stoch] = makeBody('triply_stochastic', ceil(dim^(1/3)));
-E=[]
 
+E=[]
 flags = '-walk har';
-convex_name = 'cube';
-K = ConvexBody(P_cube,E,eps,flags);
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%variables to change
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+dim=4; % dimension of the system 
+a = 1; % variance of isotropic Gaussian
+num_steps = 5; %we look at the distribution P^(num_steps) (x0,.) with P the markov kernel of the random walk
+num_repeat = 6000; % num repeats for the prescribed num steps
+convex_name = 'cube'; %this is used for the output filename
+K = ConvexBody(P_cube,E,eps,flags); %here, pick one of the convex defined before
+starting_pt_filename = 'corner_cube_4.txt'; %file with starting point coords
+
+%HMC specific variables
+max_number_reflection = 10; %maximum number of reflection allowded by the HMC random walk
+travel_time = 4; % travel time
+%Note: here, we use a fixed travel time. But we might want a travel time
+%that depends on the dimension for example.
+%Note2: if the travel time is too high compared with the
+%max_number_reflection, the HMC random walk will be stuck at the starting
+%point! That's why we might want a random travel time.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%end of variables to change
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+x0 = importdata(starting_pt_filename,'\t')';
+% x0 = zeros(dim,1);
+% for i = 1:dim
+%     x0(i) = 0.99;
+% end
 
 if(~K.in_K(x0))
     fprintf('starting point not in convex! Aborting computation')
@@ -47,16 +67,12 @@ for i =1:num_repeat
     x_ = x0;
     for j = 1:num_steps
         u_ = randn(dim,1);
-        fid = fopen('dump.txt','at');
-        fprintf(fid,'%.15f\t',x_(:,1));
-        fprintf(fid,'\n');
-        fclose(fid)
-        fid = fopen('u_dump.txt','at');
-        fprintf(fid,'%.15f\t',u_(:,1));
-        fprintf(fid,'\n');
-        fclose(fid)
-        [x_,u_,nsteps] = HMC(x_,u_,K.A,K.b,a,dist)
+        [x__,u__,nsteps] = HMC(x_,u_,K.A,K.b,a,travel_time,max_number_reflection);
         tot_steps_HMC = tot_steps_HMC + double(nsteps);
+        if(nsteps < max_number_reflection)
+            x_ = x__;
+            u_ = u__;         
+        end
     end
     x_HMC(i,:) = x_;
 end
