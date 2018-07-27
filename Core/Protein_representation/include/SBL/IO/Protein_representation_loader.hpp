@@ -440,13 +440,14 @@ namespace SBL
   
         template <class Line_format,class Occupancy_handler>
       int keep(const Line_format& line_format,const std::string& line,Occupancy_handler& occupancy){
-	int status = Base::keep(line_format, line, occupancy);
-	if (line_format.record_type()==ESBTL::PDB::HETATM && !_keep_hetatms)
-	  //Discard
-	  return DISCARD;
-	else
-	  return status;
-      }
+	  if(line_format.record_type()==ESBTL::PDB::HETATM)
+	    {
+	      if(!ESBTL::is_water(std::make_pair(line_format,line)) && !_keep_hetatms)
+		return DISCARD;
+	    }
+	    
+	  return Base::keep(line_format, line, occupancy);
+	}
     };
 
 

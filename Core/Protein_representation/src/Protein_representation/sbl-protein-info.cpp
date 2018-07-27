@@ -70,6 +70,8 @@ void stats_chain(Polypeptide_chain_representation& P){
   std::map<std::string, std::size_t> elements;
   for(Polypeptide_chain_representation::Atoms_iterator it = P.atoms_begin(); it != P.atoms_end(); it++)
     {
+      if((*it).is_hetatm())
+	std::cout << ESBTL::PDB::get_atom_pdb_format(*it) << std::endl;
       //counting elements
       std::string element = (*it).element();
       std::map<std::string, std::size_t>::iterator find = elements.find(element);
