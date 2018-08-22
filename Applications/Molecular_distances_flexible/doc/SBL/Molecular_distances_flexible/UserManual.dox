@@ -15,17 +15,7 @@
 \section sec-Molecular_distances_flexible-goals  Goals
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-double backlash not needed
-\f{equation}{
-\{ x_i \}
-\f}
 
-
-double backlash  needed
-\eql{ \{ x_i \} }
-
-double backlash  needed
-\sbl_eqlc{ \{ x_i \}  }
 
 <p><b>Goal.</b>
 The root mean square deviation (RMSD) and the least RMSD
