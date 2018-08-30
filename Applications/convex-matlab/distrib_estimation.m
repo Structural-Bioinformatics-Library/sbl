@@ -8,7 +8,17 @@
 %HAR
 %output: HAR_samples_distrib_PARAMS.txt : point sampled with HAR
 
+clear all;
 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%variables to change
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+dim=50; % dimension of the system 
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%end of variables to change
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 %list of available convex bodies
 [P_cube, cube_vol] = makeBody('cube',dim);
@@ -27,17 +37,16 @@ flags = '-walk har';
 %variables to change
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-dim=4; % dimension of the system 
 a = 1; % variance of isotropic Gaussian
-num_steps = 5; %we look at the distribution P^(num_steps) (x0,.) with P the markov kernel of the random walk
-num_repeat = 6000; % num repeats for the prescribed num steps
+num_steps = 1; %we look at the distribution P^(num_steps) (x0,.) with P the markov kernel of the random walk
+num_repeat = 500; % num repeats for the prescribed num steps
 convex_name = 'cube'; %this is used for the output filename
 K = ConvexBody(P_cube,E,eps,flags); %here, pick one of the convex defined before
 starting_pt_filename = 'corner_cube_4.txt'; %file with starting point coords
 
 %HMC specific variables
-max_number_reflection = 10; %maximum number of reflection allowded by the HMC random walk
-travel_time = 4; % travel time
+max_number_reflection = 1000000; %maximum number of reflection allowded by the HMC random walk
+travel_time = 5; % travel time
 %Note: here, we use a fixed travel time. But we might want a travel time
 %that depends on the dimension for example.
 %Note2: if the travel time is too high compared with the
@@ -48,11 +57,11 @@ travel_time = 4; % travel time
 %end of variables to change
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-x0 = importdata(starting_pt_filename,'\t')';
-% x0 = zeros(dim,1);
-% for i = 1:dim
-%     x0(i) = 0.99;
-% end
+%x0 = importdata(starting_pt_filename,'\t')';
+ x0 = zeros(dim,1);
+ for i = 1:dim
+     x0(i) = 0.99;
+ end
 
 if(~K.in_K(x0))
     fprintf('starting point not in convex! Aborting computation')
@@ -63,15 +72,22 @@ x_HMC = zeros(num_repeat,dim);
 x_ = x0;
 
 tot_steps_HMC = 0.;
+num_fail = 0;
 for i =1:num_repeat
     x_ = x0;
+    %x_
+    if mod(i,100) == 0
+        i;
+    end
     for j = 1:num_steps
         u_ = randn(dim,1);
         [x__,u__,nsteps] = HMC(x_,u_,K.A,K.b,a,travel_time,max_number_reflection);
         tot_steps_HMC = tot_steps_HMC + double(nsteps);
         if(nsteps < max_number_reflection)
             x_ = x__;
-            u_ = u__;         
+            u_ = u__; 
+        else
+            num_fail = num_fail + 1;
         end
     end
     x_HMC(i,:) = x_;
@@ -90,7 +106,7 @@ for i =1:num_repeat
     x_HAR(i,:) = x_;
 end
 
-params_str = strcat([convex_name,'_',num2str(dim) , '_' , num2str(a) , '_' , num2str(dist)]);
+params_str = strcat([convex_name,'_',num2str(dim) , '_' , num2str(a) , '_' , num2str(travel_time)]);
 
 fid = fopen(strcat(['HMC_samples_distrib_', params_str , '.txt']),'wt');
 for ii = 1:size(x_HMC,1)
@@ -112,5 +128,7 @@ end
 fclose(fid)
 
 scatter(x_HAR(:,1),x_HAR(:,2));
+title('HAR')
 figure
 scatter(x_HMC(:,1),x_HMC(:,2));
+title('HMC')
