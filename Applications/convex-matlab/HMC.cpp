@@ -43,12 +43,12 @@ int main_internal(const Data_MP& init_val){
 	nsteps = HMC_MP::HMC_internal(x,u,A,b, dim, nbr_hyperplanes,a,dist,init_val.max_reflections);
 
 	//std::cout << std::endl << "final pos" << std::endl;
-	/*for(int i = 0 ; i < dim; i++){
+	for(int i = 0 ; i < dim; i++){
 		init_val.x_[i] = x[i].as_double();
 		init_val.u_[i] = u[i].as_double();
-		iRRAM::cout << x[i] << " ";
+		//iRRAM::cout << x[i] << " ";
 	}
-	std::cout << std::endl;*/
+	std::cout << std::endl;
 	
 	return nsteps;
 }
@@ -83,6 +83,10 @@ void mexFunction(int nlhs, mxArray *plhs[],int nrhs, const mxArray* prhs[]){
 	int* nsteps = (int*) mxGetData(plhs[2]); 
 	
 	//double dist = 0.5;
+    
+    if(!is_in_convexe(x_,A,b,dim,nbr_hyperplanes)){
+        std::cout << "START: not in convex!";
+    }
 	
 	//first try double precision
 	nsteps[0] = HMC_internal(x_,&u_[0],A,b, dim, nbr_hyperplanes,a,dist,max_reflections);
