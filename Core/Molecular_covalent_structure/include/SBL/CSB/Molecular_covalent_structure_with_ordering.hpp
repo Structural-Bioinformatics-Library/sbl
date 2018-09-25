@@ -248,9 +248,9 @@ namespace SBL
 									if(!Computed_or_not[next_particle])
 									{
 										//std::cout << "next to p1: " << next_particle << std::endl;
-										context_to_place_next_particle[0]=p3;
+										context_to_place_next_particle[0]=p1;
 										context_to_place_next_particle[1]=p2;
-										context_to_place_next_particle[2]=p1;
+										context_to_place_next_particle[2]=p3;
 										stack_Points_to_compute.push(next_particle);
 										Computed_or_not[next_particle]=true;
 										stack_Context_to_compute_points.push(context_to_place_next_particle);
@@ -338,9 +338,9 @@ namespace SBL
 											next_particle=S.get_particle_rep(*it, 1);
 											if(!Computed_or_not[next_particle])
 											{
-												context_to_place_next_particle[0]=p3;
+												context_to_place_next_particle[0]=p1;
 												context_to_place_next_particle[1]=p2;
-												context_to_place_next_particle[2]=p1;
+												context_to_place_next_particle[2]=p3;
 												stack_Points_to_compute.push(next_particle);
 												Computed_or_not[next_particle]=true;
 												stack_Context_to_compute_points.push(context_to_place_next_particle);

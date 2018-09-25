@@ -10,15 +10,12 @@
 #include <SBL/Models/Conformation_traits_vector.hpp>
 #include <SBL/Models/Conformations_file_loader.hpp>
 
-
-#include <SBL/CSB/Molecular_cartesian_coordinates_from_internal_for_move_set.hpp>
-#include <SBL/CSB/Molecular_covalent_structure_with_ordering.hpp>
+#include <SBL/CSB/Molecular_cartesian_coordinates_from_internal_with_rigid_bodies.hpp>
 
 //Covalent Structure definition
 typedef SBL::Models::T_Atom_with_hierarchical_info_traits<>     																		Particle_traits;
 typedef SBL::CSB::T_Particle_info_for_proteins<Particle_traits> 																		Particle_info;
 typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info> 																		Covalent_structure;
-typedef SBL::CSB::T_Molecular_covalent_structure_with_ordering<Covalent_structure> 														Covalent_structure_with_ordering;
 typedef typename Covalent_structure::Particle_rep                                       												Particle_rep;
 //Conformation definition
 typedef SBL::Models::T_Conformation_traits<std::vector<double> >         																Conformation_traits;
@@ -29,11 +26,16 @@ typedef SBL::Models::T_Conformations_file_loader<Conformation> 																	
 typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<Covalent_structure>                                           	Covalent_structure_builder;
 
 //Loader
-typedef SBL::IO::T_Molecular_covalent_structure_loader_from_PDB<Particle_traits, Covalent_structure, Covalent_structure_builder>        Covalent_structure_loader;
+typedef SBL::IO::T_Molecular_covalent_structure_loader_from_PDB
+<Particle_traits, Covalent_structure, Covalent_structure_builder>                    Covalent_structure_loader;
+
 //Internal Coordinates
-typedef SBL::CSB::T_Molecular_primitive_internal_coordinates<Conformation, Covalent_structure>                             				Internal_coordinates;
-typedef SBL::CSB::T_Molecular_cartesian_coordinates_from_internal_for_move_set<Conformation, Covalent_structure,Covalent_structure_with_ordering>                  Cartesian_coordinates;
-typedef SBL::CSB::T_Least_RMSD_cartesian<Conformation>         																			LRMSD;
+typedef SBL::CSB::T_Molecular_primitive_internal_coordinates
+<Conformation, Covalent_structure>                             			     Internal_coordinates;
+typedef SBL::CSB::T_Molecular_cartesian_coordinates_from_internal_with_rigid_bodies
+<Conformation, Covalent_structure>                                                   Cartesian_coordinates;
+typedef Cartesian_coordinates::Context_and_particles_for_embedding                   Context_and_particles_for_embedding;
+typedef SBL::CSB::T_Least_RMSD_cartesian<Conformation>         		  	     LRMSD;
 
 int main(int argc, char *argv[])
 {
@@ -79,13 +81,13 @@ int main(int argc, char *argv[])
     dihedral_angles[S.get_cannonized_rep(*it)] = ic.get_torsion_angle(C, S, S.get_cannonized_rep(*it));
     }
   Covalent_structure::Torsion_angle_rep Initial_points=dihedral_angles.begin()->first;
-  Covalent_structure_with_ordering::Context ABC(3);
+  Cartesian_coordinates::Context ABC(3);
   Particle_rep a = S.get_particle_rep(Initial_points,0);
   Particle_rep b = S.get_particle_rep(Initial_points,1);
   Particle_rep c = S.get_particle_rep(Initial_points,2);
   Particle_rep D = S.get_particle_rep(Initial_points,3);
   ABC[0]=a;ABC[1]=b;ABC[2]=c;
-  Covalent_structure_with_ordering  Swo;
+  Context_and_particles_for_embedding  Swo;
   rigidbody[0]=a;rigidbody[1]=b;rigidbody[2]=c;rigidbody[3]=D;
   rigidbodies[0]=rigidbody;
   Swo(S,rigidbodies);
