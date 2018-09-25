@@ -223,11 +223,11 @@ namespace SBL
       //! Builds a conformation with cartesian coordinates from the input internal coordinates.
       template <class DistanceMap, class BondAngleMap, class DihedralAngleMap>
       ConformationType
-      operator()(const DistanceMap& distances, const BondAngleMap& bond_angles, const DihedralAngleMap& dihedral_angles,const ConformationType& Conf)const;
+      operator()(const DistanceMap& distances, const BondAngleMap& bond_angles, const DihedralAngleMap& dihedral_angles,const ConformationType& Conf);
       
       template <class DistanceMap, class BondAngleMap, class DihedralAngleMap>
       ConformationType
-      operator()(const DistanceMap& distances, const BondAngleMap& bond_angles, const DihedralAngleMap& dihedral_angles)const;
+      operator()(const DistanceMap& distances, const BondAngleMap& bond_angles, const DihedralAngleMap& dihedral_angles);
 
       //! @}
   
@@ -269,7 +269,7 @@ namespace SBL
       void operator()(const CovalentStructure& S, InputIterator begin, InputIterator end);
 
       //! Initialize without rigid body
-      void operator()(const CovalentStructure& S,const Context& ABC, const Particle_rep& D);
+      void operator()(const CovalentStructure& S,const Context& ABC, Particle_rep D);
 	
     private:
 
@@ -350,7 +350,7 @@ namespace SBL
     void
     T_Molecular_cartesian_coordinates_from_internal_with_rigid_bodies<ConformationType, CovalentStructure>::
     Context_and_particles_for_embedding::
-    operator()(const CovalentStructure& S,const Context& ABC, const Particle_rep& D)
+    operator()(const CovalentStructure& S,const Context& ABC, Particle_rep D)
     {
       this->fill_order_vectors(S,ABC,D);
     }
@@ -768,8 +768,9 @@ namespace SBL
     template <class ConformationType, class CovalentStructure>
     T_Molecular_cartesian_coordinates_from_internal_with_rigid_bodies<ConformationType, CovalentStructure>::
     T_Molecular_cartesian_coordinates_from_internal_with_rigid_bodies(const Covalent_structure& S)
-      : m_S(S), m_rigid_bodies(), m_context(), m_p(S.particles_begin()), m_swo(), m_has_changed(true)
+      : m_S(S), m_rigid_bodies(), m_context(3), m_p(), m_swo(), m_has_changed(true)
     {
+      this->reset();
     }
 
     
@@ -779,8 +780,7 @@ namespace SBL
     add_rigid_body(const Rigid_body& rigid_body)
     {
       this->m_rigid_bodies.push_back(rigid_body);
-      this->m_context = Context();
-      this->m_p = Particle_rep();
+      this->m_context.clear();
       this->m_has_changed = true;
     }
     
@@ -791,8 +791,7 @@ namespace SBL
     add_rigid_bodies(InputIterator begin, InputIterator end)
     {
       std::copy(begin, end, std::back_inserter(this->m_rigid_bodies));
-      this->m_context = Context();
-      this->m_p = Particle_rep();
+      this->m_context.clear();
       this->m_has_changed = true;
     }
 
@@ -812,8 +811,11 @@ namespace SBL
     T_Molecular_cartesian_coordinates_from_internal_with_rigid_bodies<ConformationType, CovalentStructure>::
     reset(void)
     {
-      this->m_context = Context();
-      this->m_p = Particle_rep();
+      Torsion_angle_rep t = *this->m_S.dihedral_angles_begin();
+      this->m_context[0] = this->m_S.get_particle_rep(t, 0);
+      this->m_context[1] = this->m_S.get_particle_rep(t, 1);
+      this->m_context[2] = this->m_S.get_particle_rep(t, 2);
+      this->m_p = this->m_S.get_particle_rep(t, 3);
       this->m_rigid_bodies.clear(); 
       this->m_has_changed = true;     
     }
@@ -822,7 +824,7 @@ namespace SBL
     template <class DistanceMap, class BondAngleMap, class DihedralAngleMap>
     ConformationType
     T_Molecular_cartesian_coordinates_from_internal_with_rigid_bodies<ConformationType, CovalentStructure>::
-    operator()(const DistanceMap& distances, const BondAngleMap& bond_angles, const DihedralAngleMap& dihedral_angles,const ConformationType& Conf)const
+    operator()(const DistanceMap& distances, const BondAngleMap& bond_angles, const DihedralAngleMap& dihedral_angles,const ConformationType& Conf)
     {      
       if(this->m_has_changed){
 	if(!this->m_context.empty())
@@ -845,7 +847,7 @@ namespace SBL
 	}
       else
 	{
-	  ConformationType c = operator()(this->m_S, distances,bond_angles,dihedral_angles);
+	  ConformationType c = operator()(distances,bond_angles,dihedral_angles);
 	  return c;
 	}
 
@@ -854,7 +856,7 @@ namespace SBL
     template <class DistanceMap, class BondAngleMap, class DihedralAngleMap>
     ConformationType
     T_Molecular_cartesian_coordinates_from_internal_with_rigid_bodies<ConformationType, CovalentStructure>::
-    operator()(const DistanceMap& distances, const BondAngleMap& bond_angles, const DihedralAngleMap& dihedral_angles)const
+    operator()(const DistanceMap& distances, const BondAngleMap& bond_angles, const DihedralAngleMap& dihedral_angles)
     {
       if(this->m_has_changed){
 	if(!this->m_context.empty())
