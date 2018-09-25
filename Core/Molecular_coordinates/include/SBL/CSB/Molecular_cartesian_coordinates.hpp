@@ -24,6 +24,7 @@
 //                
 //
 
+
 #ifndef _SBL_CSB_MOLECULAR_CARTESIAN_COORDINATES_HPP_
 #define _SBL_CSB_MOLECULAR_CARTESIAN_COORDINATES_HPP_
 
@@ -96,26 +97,20 @@ namespace SBL
       typedef CovalentStructure                                                                            Covalent_structure;
 
       typedef SBL::Models::T_Conformation_traits<ConformationType> Conformation_traits;
-      typedef typename Conformation_traits::FT                                                                FT;
-
+      typedef typename Conformation_traits::FT                                                             FT;
       typedef typename Covalent_structure::Particle_rep                                                    Particle_rep;
-
       typedef typename Covalent_structure::Bond_rep                                                        Bond_rep;
-
       typedef typename Covalent_structure::Bond_angle_rep                                                  Bond_angle_rep;
-
       typedef typename Covalent_structure::Torsion_angle_rep                                               Torsion_angle_rep;
-
       typedef typename Covalent_structure::Particles_iterator                                              Particles_iterator;
-
       typedef typename Covalent_structure::Bonds_iterator                                                  Bonds_iterator;
-
       typedef typename Covalent_structure::Bond_angles_iterator                                            Bond_angles_iterator;
-
       typedef typename Covalent_structure::Dihedral_angles_iterator                                        Dihedral_angles_iterator;
-
       typedef typename Covalent_structure::Incident_bonds_iterator                                         Incident_bonds_iterator;
-
+      typedef typename std::vector<Particle_rep>                                                           Context;
+      typedef typename std::stack<Particle_rep>                                                            Stack_Points_to_compute;
+      typedef typename std::stack<Context>                                                                 Stack_Context_to_compute_points;
+      typedef typename std::unordered_map<Particle_rep,bool>                                               Boolean_map_for_particles;
       //! @}
       //! \name Constructors
       //! @{
@@ -128,45 +123,52 @@ namespace SBL
       //! @}
       //! \name Cartesian calculations
       //! @{
+      //! @}
+      //! \name Constructors
+      //! @{
   
     private:
-      
-      inline FT& get_x(std::vector<FT>& C, unsigned pos)const;
-      
-      inline FT& get_y(std::vector<FT>& C, unsigned pos)const;
-      
-      inline FT& get_z(std::vector<FT>& C, unsigned pos)const;
 
       template <class IndexMap>
+
       inline Particle_rep get_last_embedded_particle(const CovalentStructure& S, Particle_rep p, const IndexMap& indices)const;
       
-      template <class ParticleMap, class DistanceMap, class IndexMap>
-      inline const FT& get_distance(const CovalentStructure& C, unsigned pos, const ParticleMap& particles, const DistanceMap& distances, const IndexMap& indices)const;
-
-      template <class ParticleMap, class BondAngleMap, class IndexMap>
-      inline const FT& get_bond_angle(const CovalentStructure& C, unsigned pos, const ParticleMap& particles, const BondAngleMap& bond_angles, const IndexMap& indices)const;
-
-      template <class ParticleMap, class DihedralAngleMap, class IndexMap>
-      inline const FT& get_dihedral_angle(const CovalentStructure& C, unsigned pos, const ParticleMap& particles, const DihedralAngleMap& dihedral_angles, const IndexMap& indices)const;
-
       //Set the cartesian coordinates of the first particle of C
-      inline void set_coordinates_0(const CovalentStructure& S, std::vector<FT>& C)const;
-      
+      inline void set_coordinates_0(const CovalentStructure& S, std::vector<FT>& Conf,const Particle_rep& A);
+
+      template <class DistanceMap, class BondAngleMap, class DihedralAngleMap>
+      void expand(const CovalentStructure& S, std::vector<FT>& Conf, const DistanceMap& distances, const BondAngleMap& bond_angles, const DihedralAngleMap& dihedral_angles,const Context& ABC,const Particle_rep& D);
       //Set the cartesian coordinates of the second particle of C
-      template <class ParticleMap, class DistanceMap, class IndexMap>
-      inline void set_coordinates_1(const CovalentStructure& S, std::vector<FT>& C, const ParticleMap& particles, const DistanceMap& distances, const IndexMap& indices)const;
+      template <class DistanceMap>
+      inline void set_coordinates_1(const CovalentStructure& S, std::vector<FT>& Conf , const DistanceMap& distances, const Particle_rep& A, const Particle_rep& B);
       
+
       //Set the cartesian coordinates of the third particle of C
-      template <class IndexMap, class ParticleMap, class DistanceMap, class BondAngleMap>
-      inline void set_coordinates_2(const CovalentStructure& S, std::vector<FT>& C, const IndexMap& indices, const ParticleMap& particles, const DistanceMap& distances, const BondAngleMap& bond_angles)const;
+      template <class DistanceMap, class BondAngleMap>
+      inline void set_coordinates_2(const CovalentStructure& S, std::vector<FT>& Conf , const DistanceMap& distances, const BondAngleMap& bond_angles, const Particle_rep& A, const Particle_rep& B, const Particle_rep& C);
       
       //Set the cartesian coordinates of the ith particle of C, i > 2
-      template <class IndexMap, class ParticleMap, class DistanceMap, class BondAngleMap, class DihedralAngleMap>
-      inline void set_coordinates_n(unsigned pos, const CovalentStructure& S, std::vector<FT>& C, const IndexMap& indices, const ParticleMap& particles, const DistanceMap& distances, const BondAngleMap& bond_angles, const DihedralAngleMap& dihedral_angles)const;
-      
-      //Set the cartesian coordinates of the ith particle of C
-      template <class IndexMap, class ParticleMap, class DistanceMap, class BondAngleMap, class DihedralAngleMap>
-      inline void set_coordinates(unsigned pos, const CovalentStructure& S, std::vector<FT>& C, const IndexMap& indices, const ParticleMap& particles, const DistanceMap& distances, const BondAngleMap& bond_angles, const DihedralAngleMap& dihedral_angles)const;
+      template <class DistanceMap, class BondAngleMap, class DihedralAngleMap>
+      inline void set_coordinates_n(const CovalentStructure& S, std::vector<FT>& Conf , const DistanceMap& distances, const BondAngleMap& bond_angles, const DihedralAngleMap& dihedral_angles, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r,const Particle_rep& t);
+
+
+      // misc: housekeeping
+      //i===============================================================================
+      // todo tom: how come we do not have the following (more friendly):      inline FT& get_x(Particle_rep& r) 
+      inline FT& get_x(std::vector<FT>& C, unsigned pos)const;
+      inline FT& get_y(std::vector<FT>& C, unsigned pos)const;
+      inline FT& get_z(std::vector<FT>& C, unsigned pos)const;
+     
+      template <class DistanceMap>
+      inline const FT& get_distance(const CovalentStructure& C, const DistanceMap& distances, const Particle_rep& p, const Particle_rep& q)const;
+
+      template <class BondAngleMap>
+      inline const FT& get_bond_angle(const CovalentStructure& C, const BondAngleMap& bond_angles, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r)const;
+
+      template <class DihedralAngleMap>
+      inline const FT& get_dihedral_angle(const CovalentStructure& C, const DihedralAngleMap& dihedral_angles, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r,const Particle_rep& t)const;
+	  
+      Boolean_map_for_particles Computed_or_not;
 
       //! @}
       //! \name Functor
@@ -177,40 +179,47 @@ namespace SBL
       //! Builds a conformation with cartesian coordinates from the input internal coordinates.
       template <class DistanceMap, class BondAngleMap, class DihedralAngleMap>
       ConformationType
-      operator()(const CovalentStructure& S, const DistanceMap& distances, const BondAngleMap& bond_angles, const DihedralAngleMap& dihedral_angles)const;
-
+      operator()(const CovalentStructure& S, const DistanceMap& distances, const BondAngleMap& bond_angles, const DihedralAngleMap& dihedral_angles);
       //! @}
   
     };//end class T_Molecular_cartesian_coordinates
 
+
+
+
+
     //Implementation
+    //i===============================================================================
 
     template <class ConformationType, class CovalentStructure>
     T_Molecular_cartesian_coordinates<ConformationType, CovalentStructure>::T_Molecular_cartesian_coordinates(void)
     {
-    }
 
+    }
     template <class ConformationType, class CovalentStructure>
     template <class DistanceMap, class BondAngleMap, class DihedralAngleMap>
     ConformationType
     T_Molecular_cartesian_coordinates<ConformationType, CovalentStructure>::
-    operator()(const CovalentStructure& S, const DistanceMap& distances, const BondAngleMap& bond_angles, const DihedralAngleMap& dihedral_angles)const
+    operator()(const CovalentStructure& S, const DistanceMap& distances, const BondAngleMap& bond_angles, const DihedralAngleMap& dihedral_angles)
     {
-      //Map the embedded particles to successive indices.
       std::vector<Particle_rep> particles(S.particles_begin(), S.particles_end());
-      std::map<Particle_rep, unsigned> indices;
-      
-
-      //Initialize the conformation to build.
-      std::vector<FT> C(particles.size()*3, 0);
-
-      //Build each particle
       for(unsigned i = 0; i < particles.size(); i++)
-	{
-	  indices.insert(std::make_pair(particles[i], i));
-	  this->set_coordinates(i, S, C, indices, particles, distances, bond_angles, dihedral_angles);
-	}
-      
+        {
+          this->Computed_or_not[particles[i]]=false;
+        }
+    std::vector<FT> C(particles.size()*3, 0);
+    Torsion_angle_rep Initial_points = dihedral_angles.begin()->first;
+	Particle_rep p1 = S.get_particle_rep(Initial_points,0);
+	Particle_rep p2 = S.get_particle_rep(Initial_points,1);
+	Particle_rep p3 = S.get_particle_rep(Initial_points,2);
+	Particle_rep p4 = S.get_particle_rep(Initial_points,3);
+
+	set_coordinates_0(S, C,p1);
+	this->set_coordinates_1(S, C, distances,p1,p2);
+	this->set_coordinates_2(S, C, distances, bond_angles,p1,p2,p3);
+	Context ABC(3);
+	ABC[0]=p1;ABC[1]=p2;ABC[2]=p3;
+	this->expand(S, C, distances, bond_angles, dihedral_angles,ABC,p4);      
       ConformationType c;
       Conformation_traits::build(C.size(), C.begin(), C.end(), c);
       return c;
@@ -252,169 +261,202 @@ namespace SBL
 	{
 	  Particle_rep r = S.get_particle_rep(*it, 1);
 	  if(indices.find(r) != indices.end())
-	    if(q < r)
+	    if(q == p || q < r)
 	      q = r;
 	}
       return q;
     }
 
     template <class ConformationType, class CovalentStructure>
-    template <class ParticleMap, class DistanceMap, class IndexMap>
+    template <class DistanceMap>
     const typename T_Molecular_cartesian_coordinates<ConformationType, CovalentStructure>::FT&
     T_Molecular_cartesian_coordinates<ConformationType, CovalentStructure>::
-    get_distance(const CovalentStructure& S, unsigned pos, const ParticleMap& particles, const DistanceMap& distances, const IndexMap& indices)const
+    get_distance(const CovalentStructure& S, const DistanceMap& distances, const Particle_rep& p, const Particle_rep& q)const
     {
-      Particle_rep p = particles[pos];
-      Particle_rep q = this->get_last_embedded_particle(S, p, indices);
-      Bond_rep b = S.get_bond_rep(p, q).second;
-      if(distances.find(b) == distances.end())
-	b = S.get_bond_rep(q, p).second;
+      Bond_rep b = S.get_cannonized_rep(S.get_bond_rep(p, q).second);
       assert(distances.find(b) != distances.end());
       return distances.find(b)->second;
     }
 
     template <class ConformationType, class CovalentStructure>
-    template <class ParticleMap, class BondAngleMap, class IndexMap>
+    template <class BondAngleMap>
     const typename T_Molecular_cartesian_coordinates<ConformationType, CovalentStructure>::FT&
     T_Molecular_cartesian_coordinates<ConformationType, CovalentStructure>::
-    get_bond_angle(const CovalentStructure& S, unsigned pos, const ParticleMap& particles, const BondAngleMap& bond_angles, const IndexMap& indices)const
+    get_bond_angle(const CovalentStructure& S, const BondAngleMap& bond_angles, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r)const
     {
-      Particle_rep p = particles[pos];
-      Particle_rep q = this->get_last_embedded_particle(S, p, indices);
-      Particle_rep r = this->get_last_embedded_particle(S, q, indices);
       Bond_rep b1 = S.get_bond_rep(r, q).second;
       Bond_rep b2 = S.get_bond_rep(q, p).second;
-      Bond_angle_rep a = S.get_bond_angle_rep(b1, b2).second;
+      Bond_angle_rep a = S.get_cannonized_rep(S.get_bond_angle_rep(b1, b2).second);
       assert(bond_angles.find(a) != bond_angles.end());
       return bond_angles.find(a)->second;
     }
 
     template <class ConformationType, class CovalentStructure>
-    template <class ParticleMap, class DihedralAngleMap, class IndexMap>
+    template <class DihedralAngleMap>
     const typename T_Molecular_cartesian_coordinates<ConformationType, CovalentStructure>::FT&
     T_Molecular_cartesian_coordinates<ConformationType, CovalentStructure>::
-    get_dihedral_angle(const CovalentStructure& S, unsigned pos, const ParticleMap& particles, const DihedralAngleMap& dihedral_angles, const IndexMap& indices)const
+    get_dihedral_angle(const CovalentStructure& S, const DihedralAngleMap& dihedral_angles, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r,const Particle_rep& t)const
     {
-      Particle_rep p = particles[pos];
-      Particle_rep q = this->get_last_embedded_particle(S, p, indices);
-      Particle_rep r = this->get_last_embedded_particle(S, q, indices);
-      Particle_rep t = this->get_last_embedded_particle(S, r, indices);
       Bond_rep b1 = S.get_bond_rep(t, r).second;
       Bond_rep b2 = S.get_bond_rep(r, q).second;
       Bond_rep b3 = S.get_bond_rep(q, p).second;
-      Torsion_angle_rep a = S.get_torsion_angle_rep(b1, b2, b3).second;
+      Torsion_angle_rep a = S.get_cannonized_rep(S.get_torsion_angle_rep(b1, b2, b3).second);
       assert(dihedral_angles.find(a) != dihedral_angles.end());
       return dihedral_angles.find(a)->second;
     }
 
     template <class ConformationType, class CovalentStructure>
     void
-    T_Molecular_cartesian_coordinates<ConformationType, CovalentStructure>::
-    set_coordinates_0(const CovalentStructure& S, std::vector<FT>& C)const
+    T_Molecular_cartesian_coordinates<ConformationType, CovalentStructure>::set_coordinates_0(const CovalentStructure& S, std::vector<FT>& Conf,const Particle_rep& A)
     {
-      unsigned pos = 0;
-      this->get_x(C, pos) = 0;
-      this->get_y(C, pos) = 0;
-      this->get_z(C, pos) = 0;
+
+      S.get_x(Conf, A) = 0;
+      S.get_y(Conf, A) = 0;
+      S.get_z(Conf, A) = 0;
     }
 
     template <class ConformationType, class CovalentStructure>
-    template <class ParticleMap, class DistanceMap, class IndexMap>
+    template <class DistanceMap>
     void
     T_Molecular_cartesian_coordinates<ConformationType, CovalentStructure>::
-    set_coordinates_1(const CovalentStructure& S, std::vector<FT>& C, const ParticleMap& particles, const DistanceMap& distances, const IndexMap& indices)const
+    set_coordinates_1(const CovalentStructure& S, std::vector<FT>& Conf, const DistanceMap& distances, const Particle_rep& A, const Particle_rep& B)
     {
-      unsigned pos = 1;
-      this->get_x(C, pos) = 0;
-      this->get_y(C, pos) = 0;
-      this->get_z(C, pos) = this->get_distance(S, pos, particles, distances, indices);
+
+      S.get_x(Conf, B) = 0;
+      S.get_y(Conf, B) = 0;
+      S.get_z(Conf, B) = this->get_distance(S, distances,A,B);
     }
     
     template <class ConformationType, class CovalentStructure>
-    template <class IndexMap, class ParticleMap, class DistanceMap, class BondAngleMap>
+    template <class DistanceMap, class BondAngleMap>
     void
     T_Molecular_cartesian_coordinates<ConformationType, CovalentStructure>::
-    set_coordinates_2(const CovalentStructure& S, std::vector<FT>& C, const IndexMap& indices, const ParticleMap& particles, const DistanceMap& distances, const BondAngleMap& bond_angles)const
-    {      
-      unsigned pos = 2;  
-      FT angle = this->get_bond_angle(S, pos, particles, bond_angles, indices);
-      FT dist = this->get_distance(S, pos, particles, distances, indices);
-      
-      Particle_rep q = this->get_last_embedded_particle(S, particles[pos], indices);
-	
-      this->get_x(C, pos) = 0;
-      this->get_y(C, pos) = SBL::GT::Trigonometric_interval_kernel::Get_sinus()(angle)*dist;
-      this->get_z(C, pos) = this->get_z(C, indices.find(q)->second) - SBL::GT::Trigonometric_interval_kernel::Get_cosine()(angle)*dist;
+    set_coordinates_2(const CovalentStructure& S, std::vector<FT>& Conf , const DistanceMap& distances, const BondAngleMap& bond_angles, const Particle_rep& A, const Particle_rep& B, const Particle_rep& C)
+    {    
+      FT angle = this->get_bond_angle(S, bond_angles,A,B,C);
+      FT dist = this->get_distance(S, distances,B,C);
+      S.get_x(Conf, C) = 0;
+      S.get_y(Conf, C) = SBL::GT::Trigonometric_interval_kernel::Get_sinus()(angle)*dist;
+      S.get_z(Conf, C) = S.get_z(Conf, B) - SBL::GT::Trigonometric_interval_kernel::Get_cosine()(angle)*dist;
     }
     
     template <class ConformationType, class CovalentStructure>
-    template <class IndexMap, class ParticleMap, class DistanceMap, class BondAngleMap, class DihedralAngleMap>
+    template <class DistanceMap, class BondAngleMap, class DihedralAngleMap>
     void
     T_Molecular_cartesian_coordinates<ConformationType, CovalentStructure>::
-    set_coordinates_n(unsigned pos, const CovalentStructure& S, std::vector<FT>& C, const IndexMap& indices, const ParticleMap& particles, const DistanceMap& distances, const BondAngleMap& bond_angles, const DihedralAngleMap& dihedral_angles)const
+    set_coordinates_n(const CovalentStructure& S, std::vector<FT>& Conf , const DistanceMap& distances, const BondAngleMap& bond_angles, const DihedralAngleMap& dihedral_angles, const Particle_rep& particleD, const Particle_rep& particleC, const Particle_rep& particleB,const Particle_rep& particleA)
     {
-      FT r = this->get_distance(S, pos, particles, distances, indices);
-      FT theta = this->get_bond_angle(S, pos, particles, bond_angles, indices);
-      FT psi = this->get_dihedral_angle(S, pos, particles, dihedral_angles, indices);
-      
-      Particle_rep q1 = this->get_last_embedded_particle(S, particles[pos], indices);
-      unsigned pos1 = indices.find(q1)->second;
-      Particle_rep q2 = this->get_last_embedded_particle(S, q1, indices);
-      unsigned pos2 = indices.find(q2)->second;
-      Particle_rep q3 = this->get_last_embedded_particle(S, q2, indices);
-      unsigned pos3 = indices.find(q3)->second;
-      
-      FT dm1 = this->get_distance(S, pos1, particles, distances, indices);
-      FT dm2 = this->get_distance(S, pos2, particles, distances, indices);
-      
+      FT r = this->get_distance(S, distances,particleD,particleC);
+      FT theta = this->get_bond_angle(S, bond_angles,particleD,particleC,particleB);
+      FT psi = this->get_dihedral_angle(S, dihedral_angles,particleD,particleC,particleB,particleA);     
+      FT BClength = this->get_distance(S, distances,particleC,particleB);
       FT D21 = -r*SBL::GT::Trigonometric_interval_kernel::Get_cosine()(theta);
       FT D22 = r*SBL::GT::Trigonometric_interval_kernel::Get_sinus()(theta)*SBL::GT::Trigonometric_interval_kernel::Get_cosine()(psi);
       FT D23 = r*SBL::GT::Trigonometric_interval_kernel::Get_sinus()(theta)*SBL::GT::Trigonometric_interval_kernel::Get_sinus()(psi);
-      FT AB1 = (this->get_x(C, pos2)-this->get_x(C, pos3))/dm2;
-      FT AB2 = (this->get_y(C, pos2)-this->get_y(C, pos3))/dm2;
-      FT AB3 = (this->get_z(C, pos2)-this->get_z(C, pos3))/dm2;
-      FT BC1 = (this->get_x(C, pos1)-this->get_x(C, pos2))/dm1;
-      FT BC2 = (this->get_y(C, pos1)-this->get_y(C, pos2))/dm1;
-      FT BC3 = (this->get_z(C, pos1)-this->get_z(C, pos2))/dm1;
+      FT AB1 = (S.get_x(Conf,particleB)-S.get_x(Conf,particleA));
+      FT AB2 = (S.get_y(Conf,particleB)-S.get_y(Conf,particleA));
+      FT AB3 = (S.get_z(Conf,particleB)-S.get_z(Conf,particleA));
+      FT BC1 = (S.get_x(Conf,particleC)-S.get_x(Conf,particleB))/BClength;
+      FT BC2 = (S.get_y(Conf,particleC)-S.get_y(Conf,particleB))/BClength;
+      FT BC3 = (S.get_z(Conf,particleC)-S.get_z(Conf,particleB))/BClength;
       FT N1 = AB2*BC3 - BC2*AB3;
       FT N2 = BC1*AB3 - AB1*BC3;
       FT N3 = AB1*BC2 - BC1*AB2;
       FT DN = CGAL::sqrt(N1*N1 + N2*N2 + N3*N3);
       N1 /= DN; N2 /= DN; N3 /= DN;
-      FT Y1 = N2*BC3 - BC2*N3;
-      FT Y2 = BC1*N3 - N1*BC3;
-      FT Y3 = N1*BC2 - BC1*N2;
       FT M11 = BC1;
       FT M21 = BC2;
       FT M31 = BC3;
-      FT M12 = Y1;
-      FT M22 = Y2;
-      FT M32 = Y3;
+      FT M12 = N2*BC3 - BC2*N3;
+      FT M22 = BC1*N3 - N1*BC3;
+      FT M32 = N1*BC2 - BC1*N2;
       FT M13 = N1;
       FT M23 = N2;
       FT M33 = N3;
-      FT D1 = M11*D21 + M12*D22 + M13*D23;
-      FT D2 = M21*D21 + M22*D22 + M23*D23;
-      FT D3 = M31*D21 + M32*D22 + M33*D23;
-
-      this->get_x(C, pos) = this->get_x(C, pos1) + D1;
-      this->get_y(C, pos) = this->get_y(C, pos1) + D2;
-      this->get_z(C, pos) = this->get_z(C, pos1) + D3;
+      FT D1 = M11*D21 + M12*D22 + M13*D23 + S.get_x(Conf,particleC);
+      FT D2 = M21*D21 + M22*D22 + M23*D23 + S.get_y(Conf,particleC);
+      FT D3 = M31*D21 + M32*D22 + M33*D23 + S.get_z(Conf,particleC);
+      S.get_x(Conf, particleD) = D1;
+      S.get_y(Conf, particleD) = D2;
+      S.get_z(Conf, particleD) = D3;
     }
-
     template <class ConformationType, class CovalentStructure>
-    template <class IndexMap, class ParticleMap, class DistanceMap, class BondAngleMap, class DihedralAngleMap>
+    template <class DistanceMap, class BondAngleMap, class DihedralAngleMap>
     void
     T_Molecular_cartesian_coordinates<ConformationType, CovalentStructure>::
-    set_coordinates(unsigned pos, const CovalentStructure& S, std::vector<FT>& C, const IndexMap& indices, const ParticleMap& particles, const DistanceMap& distances, const BondAngleMap& bond_angles, const DihedralAngleMap& dihedral_angles)const
-    {
-      switch(pos)
+    expand(const CovalentStructure& S, std::vector<FT>& Conf, const DistanceMap& distances, const BondAngleMap& bond_angles, const DihedralAngleMap& dihedral_angles, const Context& ABC,const Particle_rep& D)
 	{
-	case 0  : set_coordinates_0(S, C);break;
-	case 1  : set_coordinates_1(S, C, particles, distances, indices);break;
-	case 2  : set_coordinates_2(S, C, indices, particles, distances, bond_angles);break;
-	default : set_coordinates_n(pos, S, C, indices, particles, distances, bond_angles, dihedral_angles);break;
-	}
+		Particle_rep particle_to_place;
+		Particle_rep next_particle;
+		Context context_to_place_particle(3);
+		Context context_to_place_next_particle(3);
+	  	Stack_Points_to_compute stack_Points_to_compute;
+		Stack_Context_to_compute_points stack_Context_to_compute_points;
+		this->Computed_or_not[ABC[0]]=true;
+		this->Computed_or_not[ABC[1]]=true;
+		this->Computed_or_not[ABC[2]]=true;
+		this->Computed_or_not[D]=true;
+	  	for(typename CovalentStructure::Incident_bonds_iterator it = S.incident_bonds_begin(ABC[2]); it != S.incident_bonds_end(ABC[2]); it++)
+		{
+		Particle_rep next_particle=S.get_particle_rep(*it, 1);
+			if(!this->Computed_or_not[next_particle])
+			{
+				context_to_place_next_particle=ABC;
+				stack_Context_to_compute_points.push(context_to_place_next_particle);
+				stack_Points_to_compute.push(next_particle);
+				this->Computed_or_not[next_particle]=true;
+			}
+		}
+
+		for(typename CovalentStructure::Incident_bonds_iterator it = S.incident_bonds_begin(ABC[1]); it != S.incident_bonds_end(ABC[1]); it++)
+		{
+			Particle_rep next_particle=S.get_particle_rep(*it, 1);
+			if(!this->Computed_or_not[next_particle])
+			{
+				context_to_place_next_particle[0]=D;
+				context_to_place_next_particle[1]=ABC[2];
+				context_to_place_next_particle[2]=ABC[1];
+				stack_Context_to_compute_points.push(context_to_place_next_particle);
+				stack_Points_to_compute.push(next_particle);
+				this->Computed_or_not[next_particle]=true;
+			}
+		}
+		for(typename CovalentStructure::Incident_bonds_iterator it = S.incident_bonds_begin(ABC[0]); it != S.incident_bonds_end(ABC[0]); it++)
+		{
+		Particle_rep next_particle=S.get_particle_rep(*it, 1);
+			if(!this->Computed_or_not[next_particle])
+			{
+				context_to_place_next_particle[0]=ABC[2];
+				context_to_place_next_particle[1]=ABC[1];
+				context_to_place_next_particle[2]=ABC[0];
+				stack_Context_to_compute_points.push(context_to_place_next_particle);
+				stack_Points_to_compute.push(next_particle);
+				this->Computed_or_not[next_particle]=true;
+			}
+		}
+		stack_Context_to_compute_points.push(ABC);
+		stack_Points_to_compute.push(D);
+		while (!stack_Points_to_compute.empty())
+		{
+			particle_to_place=stack_Points_to_compute.top();
+			context_to_place_particle=stack_Context_to_compute_points.top();
+			stack_Points_to_compute.pop();
+			stack_Context_to_compute_points.pop();
+			set_coordinates_n(S, Conf, distances, bond_angles, dihedral_angles,particle_to_place,context_to_place_particle[2],context_to_place_particle[1],context_to_place_particle[0]);
+   			for(typename CovalentStructure::Incident_bonds_iterator it = S.incident_bonds_begin(particle_to_place); it != S.incident_bonds_end(particle_to_place); it++)
+			{
+				next_particle=S.get_particle_rep(*it, 1);
+				if(!this->Computed_or_not[next_particle])
+				{
+					context_to_place_next_particle[0]=context_to_place_particle[1];
+					context_to_place_next_particle[1]=context_to_place_particle[2];
+					context_to_place_next_particle[2]=particle_to_place;
+					stack_Context_to_compute_points.push(context_to_place_next_particle);
+					stack_Points_to_compute.push(next_particle);
+					this->Computed_or_not[next_particle]=true;
+				}
+			}
+		}
     }
 
   }//end namespace CSB
