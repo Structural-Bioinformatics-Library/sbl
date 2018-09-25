@@ -34,7 +34,6 @@ typedef SBL::CSB::T_Molecular_primitive_internal_coordinates
 <Conformation, Covalent_structure>                             			     Internal_coordinates;
 typedef SBL::CSB::T_Molecular_cartesian_coordinates_from_internal_with_rigid_bodies
 <Conformation, Covalent_structure>                                                   Cartesian_coordinates;
-typedef Cartesian_coordinates::Context_and_particles_for_embedding                   Context_and_particles_for_embedding;
 typedef SBL::CSB::T_Least_RMSD_cartesian<Conformation>         		  	     LRMSD;
 
 int main(int argc, char *argv[])
@@ -81,31 +80,33 @@ int main(int argc, char *argv[])
     dihedral_angles[S.get_cannonized_rep(*it)] = ic.get_torsion_angle(C, S, S.get_cannonized_rep(*it));
     }
   Covalent_structure::Torsion_angle_rep Initial_points=dihedral_angles.begin()->first;
-  Cartesian_coordinates::Context ABC(3);
+  std::vector<Cartesian_coordinates::Particle_rep> ABC(3);
   Particle_rep a = S.get_particle_rep(Initial_points,0);
   Particle_rep b = S.get_particle_rep(Initial_points,1);
   Particle_rep c = S.get_particle_rep(Initial_points,2);
   Particle_rep D = S.get_particle_rep(Initial_points,3);
   ABC[0]=a;ABC[1]=b;ABC[2]=c;
-  Context_and_particles_for_embedding  Swo;
   rigidbody[0]=a;rigidbody[1]=b;rigidbody[2]=c;rigidbody[3]=D;
   rigidbodies[0]=rigidbody;
-  Swo(S,rigidbodies);
-  Cartesian_coordinates cc;
-  Conformation C2= cc(S, bond_distances, bond_angles, dihedral_angles,C,Swo);
+  Cartesian_coordinates cc(S);
+  cc.add_rigid_body(rigidbody);
+  Conformation C2 = cc(bond_distances, bond_angles, dihedral_angles, C);
   std::cout << "lRMSD computed coordinates vs original ones using valid rigid body: " << LRMSD()(C, C2) << std::endl;
-  Swo(S,ABC,D);//without rigid body starting point and context have to be given
-  Conformation C3= cc(S, bond_distances, bond_angles, dihedral_angles,Swo);
+  cc.reset();
+  cc.set_context(ABC,D);//without rigid body starting point and context have to be given
+  Conformation C3= cc(bond_distances, bond_angles, dihedral_angles);
   std::cout << "lRMSD computed coordinates vs original ones without rigid body: " << LRMSD()(C, C3) << std::endl;
   rigidbodies[0].push_back(particles[particles.size()-1]);
-  Swo(S,rigidbodies);
-  Conformation C4= cc(S, bond_distances, bond_angles, dihedral_angles,C,Swo);
+  cc.reset();
+  cc.add_rigid_bodies(rigidbodies.begin(), rigidbodies.end());
+  Conformation C4 = cc(bond_distances, bond_angles, dihedral_angles,C);
   std::cout << "lRMSD computed coordinates vs original ones with all atoms in rigid body: " << LRMSD()(C, C4) << std::endl;
   rigidbody.resize(1);
   rigidbody[0]=D;
   rigidbodies[0]=rigidbody;
-  Swo(S,rigidbodies);
-  Conformation C5= cc(S, bond_distances, bond_angles, dihedral_angles,C,Swo);
+  cc.reset();
+  cc.add_rigid_bodies(rigidbodies.begin(), rigidbodies.end());
+  Conformation C5= cc(bond_distances, bond_angles, dihedral_angles,C);
   std::cout << "lRMSD computed coordinates vs original ones with invalid rigid body of size one: " << LRMSD()(C, C5) << std::endl;
   return 0;
 }

@@ -103,94 +103,56 @@ namespace SBL
       typedef SBL::Models::T_Conformation_traits<ConformationType>                                         Conformation_traits;
       
       typedef typename Conformation_traits::FT                                                             FT;
+      
       typedef typename Covalent_structure::Particle_rep                                                    Particle_rep;
+      
+      typedef std::vector<Particle_rep> 			           	                           Rigid_body;
+      
+      typedef std::vector<Particle_rep>                                                                    Context;
+
+    private:
+      
       typedef typename Covalent_structure::Bond_rep                                                        Bond_rep;
+      
       typedef typename Covalent_structure::Bond_angle_rep                                                  Bond_angle_rep;
+      
       typedef typename Covalent_structure::Torsion_angle_rep                                               Torsion_angle_rep;
+      
       typedef typename Covalent_structure::Particles_iterator                                              Particles_iterator;
+      
       typedef typename Covalent_structure::Bonds_iterator                                                  Bonds_iterator;
+      
       typedef typename Covalent_structure::Bond_angles_iterator                                            Bond_angles_iterator;
+      
       typedef typename Covalent_structure::Dihedral_angles_iterator                                        Dihedral_angles_iterator;
+      
       typedef typename Covalent_structure::Incident_bonds_iterator                                         Incident_bonds_iterator;
-      typedef typename std::vector<Particle_rep>                                                           Context;
-      typedef typename std::unordered_map<Particle_rep,bool>                                               Boolean_map_for_particles;
+      
       typedef typename std::vector<Context>::const_iterator                                                Context_iterator;
+      
       typedef typename std::vector<Particle_rep>::const_iterator                                           Particle_iterator;
-      typedef typename std::vector<std::vector<Particle_rep> >			           	           Rigid_bodies;
+      
+    private:
 
-    public:
-      //private:
+      class Context_and_particles_for_embedding;
+      
+      //! @}
+      //! \name Attributes
+      //! @{
 
-      class Context_and_particles_for_embedding
-      {
+    private:
 
-	//Types
-	
-      private:
+      const Covalent_structure&           m_S;
 
-	typedef std::unordered_set<Particle_rep>       Particles_set;
+      std::vector<Rigid_body>             m_rigid_bodies;
 
-	typedef typename Particles_set::const_iterator Particles_set_iterator;
-	
-	//Attributes
+      Context                             m_context;
 
-      private:
-	
-	Particles_set                   m_largest_rigid_body;
-	
-	Boolean_map_for_particles 	m_computed_or_not;// To check when exploring molecular covalent graph if a vertex has been visited or not
-	std::vector<Context>  		m_contexts;// The context to place particles in Particle_vector with corresponding  indices
-	std::vector<Particle_rep> 	m_particles;// Particles in the order in wich they will be embeded by an instance of T_Molecular_cartesian_coordinates_for_move_set functor
-	bool		       	        m_found_path_in_rigid_body;
+      Particle_rep                        m_p;
+      
+      Context_and_particles_for_embedding m_swo;
 
-	//Building contexts
-      public:
-	
-	void			operator()(const CovalentStructure& S,const Rigid_bodies& rigid_bodies);
-	
-	void			operator()(const CovalentStructure& S,const Context& ABC, const Particle_rep& D);
-	
-      private:
-
-	void reset(const CovalentStructure& S);
-
-	void make_largest_rigid_body(const Rigid_bodies& rigid_bodies);
-
-	bool is_in_largest_rigid_body(Particle_rep p)const;
-	
-	void get_rigid_body_near_particle(const CovalentStructure& S, Particle_rep p, std::vector<Particle_rep>& rigid_body, bool is_considering_largest)const;
-    
-	void update_stacks_for_all_contexts(const CovalentStructure& S, Particle_rep A, Particle_rep B, Particle_rep C, Particle_rep D, std::stack<Context>& contexts, std::stack<Particle_rep>& particles, bool with_rigid_body);
-    
-	void update_stacks(const CovalentStructure& S, Particle_rep A, Particle_rep B, Particle_rep C, Particle_rep D, std::stack<Context>& contexts, std::stack<Particle_rep>& particles);
-	
-	bool process_particle(const CovalentStructure& S, Particle_rep p, std::stack<Context>& contexts, std::stack<Particle_rep>& particles);
-	
-	void prepare_context_without_path_of_three(const CovalentStructure& S, Particle_rep p, Context& ABC, Particle_rep& D);
-    
-	void fill_order_vectors_from_stacks(const CovalentStructure& S, std::stack<Context>& contexts, std::stack<Particle_rep>& particles, bool with_rigid_body);
-	
-	void fill_order_vectors(const CovalentStructure& S,const Rigid_bodies& rigid_bodies);// Fill Context_vector and Particle_vector data members in the order in wich particle and context are used to embed said particle
-	void fill_order_vectors(const CovalentStructure& S,const Context& ABC,const Particle_rep& D);//same as previous when no rigid bodies are used
-
-	//Accessors
-	
-      public:
-
-	std::size_t             number_of_particles()const;
-
-	bool                    found_path_in_rigid_body()const;
-	
-	Context_iterator  	contexts_begin()const;//Context_vector.begin()
-	
-	Context_iterator   	contexts_end()const;//Context_vector.end()
-	
-	Particle_iterator  	particles_begin()const;//Particle_vector.begin()
-	
-	Particle_iterator  	particles_end()const;//Particle_vector.end()
-	
-      };//end class Context_and_particles_for_embedding
-
+      bool                                m_has_changed;
       
       //! @}
       //! \name Constructors
@@ -199,30 +161,33 @@ namespace SBL
     public:
 
       //! Builds an empty covalent structure.
-      inline T_Molecular_cartesian_coordinates_from_internal_with_rigid_bodies(void);
+      inline T_Molecular_cartesian_coordinates_from_internal_with_rigid_bodies(const Covalent_structure& S);
       
       //! @}
-      //! \name Cartesian calculations
-      //! @{
-      //! @}
-      //! \name Constructors
+      //! \name Building coordinates
       //! @{
   
     private:
 
       //Set the cartesian coordinates of the first particle of C
       inline void set_coordinates_0(const CovalentStructure& S, std::vector<FT>& Conf,const Particle_rep& A)const;
+      
       //Set the cartesian coordinates of the second particle of C
       template < class DistanceMap>
       inline void set_coordinates_1(const CovalentStructure& S, std::vector<FT>& Conf , const DistanceMap& distances, const Context& A, const Particle_rep& B)const;
+      
       //Set the cartesian coordinates of the third particle of C
       template < class DistanceMap, class BondAngleMap>
       inline void set_coordinates_2(const CovalentStructure& S, std::vector<FT>& Conf , const DistanceMap& distances, const BondAngleMap& bond_angles, const Context& AB, const Particle_rep& C)const;
+      
       //Set the cartesian coordinates of a particle given three others
       template <class DistanceMap, class BondAngleMap, class DihedralAngleMap>
       inline void set_coordinates_n(const CovalentStructure& S, std::vector<FT>& Conf, const DistanceMap& distances, const BondAngleMap& bond_angles, const DihedralAngleMap& dihedral_angles,  const Particle_rep& particleD, const Context& ABC)const;
+      
       inline FT& get_x(std::vector<FT>& C, unsigned pos)const;
+      
       inline FT& get_y(std::vector<FT>& C, unsigned pos)const;
+      
       inline FT& get_z(std::vector<FT>& C, unsigned pos)const;
      
       template <class DistanceMap>
@@ -232,8 +197,22 @@ namespace SBL
       inline const FT& get_bond_angle(const CovalentStructure& C, const BondAngleMap& bond_angles, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r)const;
 
       template <class DihedralAngleMap>
-      inline const FT& get_dihedral_angle(const CovalentStructure& C, const DihedralAngleMap& dihedral_angles, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r,const Particle_rep& t)const;
-	  
+      inline const FT& get_dihedral_angle(const CovalentStructure& C, const DihedralAngleMap& dihedral_angles, const Particle_rep& p, const Particle_rep& q, const Particle_rep& r,const Particle_rep& t)const;  
+
+      //! @}
+      //! \name Parameters
+      //! @{
+
+    public:
+
+      void add_rigid_body(const Rigid_body& rigid_body);
+
+      template <class InputIterator>
+      void add_rigid_bodies(InputIterator begin, InputIterator end);
+
+      void set_context(const Context& context, Particle_rep p);
+
+      void reset(void);
 
       //! @}
       //! \name Functor
@@ -244,28 +223,127 @@ namespace SBL
       //! Builds a conformation with cartesian coordinates from the input internal coordinates.
       template <class DistanceMap, class BondAngleMap, class DihedralAngleMap>
       ConformationType
-      operator()(const CovalentStructure& S, const DistanceMap& distances, const BondAngleMap& bond_angles, const DihedralAngleMap& dihedral_angles,const ConformationType& Conf,  Context_and_particles_for_embedding& Swo)const;
+      operator()(const DistanceMap& distances, const BondAngleMap& bond_angles, const DihedralAngleMap& dihedral_angles,const ConformationType& Conf)const;
+      
       template <class DistanceMap, class BondAngleMap, class DihedralAngleMap>
       ConformationType
-      operator()(const CovalentStructure& S, const DistanceMap& distances, const BondAngleMap& bond_angles, const DihedralAngleMap& dihedral_angles,  Context_and_particles_for_embedding& Swo)const;
+      operator()(const DistanceMap& distances, const BondAngleMap& bond_angles, const DihedralAngleMap& dihedral_angles)const;
+
       //! @}
   
     };//end class T_Molecular_cartesian_coordinates_from_internal_with_rigid_bodies
-
-
-
-
 
     //Implementation
     //i===============================================================================
 
     template <class ConformationType, class CovalentStructure>
+    class T_Molecular_cartesian_coordinates_from_internal_with_rigid_bodies<ConformationType, CovalentStructure>::
+      Context_and_particles_for_embedding
+    {
+
+      //Types
+	
+    private:
+
+      typedef std::unordered_set<Particle_rep>       Particles_set;
+
+      typedef typename Particles_set::const_iterator Particles_set_iterator;
+	
+      //Attributes
+
+    private:
+	
+      Particles_set                   m_largest_rigid_body;
+	
+      Particles_set               	m_computed;// To check when exploring molecular covalent graph if a vertex has been visited or not
+	
+      std::vector<Context>  		m_contexts;// The context to place particles in Particle_vector with corresponding  indices
+      std::vector<Particle_rep> 	m_particles;// Particles in the order in wich they will be embeded by an instance of T_Molecular_cartesian_coordinates_for_move_set functor
+      bool		       	        m_found_path_in_rigid_body;
+
+      //Building contexts
+    public:
+
+      //! Initialize with a range of rigid bodies
+      template <class InputIterator>
+      void operator()(const CovalentStructure& S, InputIterator begin, InputIterator end);
+
+      //! Initialize without rigid body
+      void operator()(const CovalentStructure& S,const Context& ABC, const Particle_rep& D);
+	
+    private:
+
+      void reset(const CovalentStructure& S);
+
+      template <class InputIterator>
+      void make_largest_rigid_body(InputIterator begin, InputIterator end);
+
+      bool is_in_largest_rigid_body(Particle_rep p)const;
+	
+      bool is_computed(Particle_rep p)const;
+
+      //Find particles in the largest rigid body that are neighbor
+      //of the input particle.
+      void get_rigid_body_near_particle(const CovalentStructure& S, Particle_rep p, std::vector<Particle_rep>& rigid_body)const;
+	
+      //Gather neighbors of the input particle.
+      void get_neighbors_of_particle(const CovalentStructure& S, Particle_rep p, std::vector<Particle_rep>& neighbors)const;
+
+      //Update the stacks with all the contexts involving A, B, C
+      //and D.
+      void update_stacks_for_all_contexts(const CovalentStructure& S, Particle_rep A, Particle_rep B, Particle_rep C, Particle_rep D, std::stack<Context>& contexts, std::stack<Particle_rep>& particles);
+
+      //Update the context and particles stacks with the input ABC
+      //and D particles, if D has not been yet computed
+      void update_stacks(const CovalentStructure& S, Particle_rep A, Particle_rep B, Particle_rep C, Particle_rep D, std::stack<Context>& contexts, std::stack<Particle_rep>& particles);
+
+      //Process a particle to find all the paths of three involving
+      //this particle
+      bool process_particle(const CovalentStructure& S, Particle_rep p, std::stack<Context>& contexts, std::stack<Particle_rep>& particles);
+
+      //When using rigid bodies, if no path of three was found,
+      //initialize a context and a particle to fill the ordered
+      //contexts and particles
+      void prepare_context_without_path_of_three(const CovalentStructure& S, Particle_rep p, Context& ABC, Particle_rep& D);
+    	
+      //Main call for filling the contexts and particles vectors by
+      //recursively iterates over neighbors in the covalent
+      //structures, using the input stacks
+      void fill_order_vectors_from_stacks(const CovalentStructure& S, std::stack<Context>& contexts, std::stack<Particle_rep>& particles, bool with_rigid_body);
+	
+      //Fill Context_vector and Particle_vector data members in the order in wich particle and context are used to embed said particle
+      template <class InputIterator>
+      void fill_order_vectors(const CovalentStructure& S, InputIterator begin, InputIterator end);
+
+      //Same as previous when no rigid bodies are used
+      void fill_order_vectors(const CovalentStructure& S, const Context& ABC, const Particle_rep& D);
+
+      //Accessors
+	
+    public:
+
+      std::size_t             number_of_particles()const;
+
+      bool                    found_path_in_rigid_body()const;
+	
+      Context_iterator  	contexts_begin()const;
+	
+      Context_iterator   	contexts_end()const;
+	
+      Particle_iterator  	particles_begin()const;
+	
+      Particle_iterator  	particles_end()const;
+	
+    };//end class Context_and_particles_for_embedding
+    
+    template <class ConformationType, class CovalentStructure>
+    template <class InputIterator>
     void
     T_Molecular_cartesian_coordinates_from_internal_with_rigid_bodies<ConformationType, CovalentStructure>::
     Context_and_particles_for_embedding::
-    operator()(const CovalentStructure& S,const Rigid_bodies& rigid_bodies)
+    operator()(const CovalentStructure& S, InputIterator begin, InputIterator end)
     {
-      this->fill_order_vectors(S,rigid_bodies);
+      this->fill_order_vectors(S, begin, end);
     }
     
     template <class ConformationType, class CovalentStructure>
@@ -281,18 +359,12 @@ namespace SBL
     void
     T_Molecular_cartesian_coordinates_from_internal_with_rigid_bodies<ConformationType, CovalentStructure>::
     Context_and_particles_for_embedding::
-    update_stacks_for_all_contexts(const CovalentStructure& S, Particle_rep p1, Particle_rep p2, Particle_rep p3, Particle_rep p4, std::stack<Context>& contexts, std::stack<Particle_rep>& particles, bool with_rigid_body)
+    update_stacks_for_all_contexts(const CovalentStructure& S, Particle_rep p1, Particle_rep p2, Particle_rep p3, Particle_rep p4, std::stack<Context>& contexts, std::stack<Particle_rep>& particles)
     {
-      this->m_computed_or_not[p1]=true;
-      this->m_computed_or_not[p2]=true;
-      this->m_computed_or_not[p3]=true;
-      this->m_computed_or_not[p4]=true;
-      if(with_rigid_body)
-	for(Incident_bonds_iterator it = S.incident_bonds_begin(p4) ; it != S.incident_bonds_end(p4); it++)
-	  {			
-	    Particle_rep D = S.get_particle_rep(*it, 1);
-	    this->update_stacks(S, p2, p3, p4, D, contexts, particles);
-	  }
+      this->m_computed.insert(p1);
+      this->m_computed.insert(p2);
+      this->m_computed.insert(p3);
+      this->m_computed.insert(p4);
 
       for(Incident_bonds_iterator it = S.incident_bonds_begin(p3) ; it != S.incident_bonds_end(p3); it++)
 	{			
@@ -325,7 +397,7 @@ namespace SBL
       assert(S.get_bond_rep(B, C).first);
       assert(S.get_bond_rep(C, D).first);
       
-      if(this->m_computed_or_not[D])
+      if(this->is_computed(D))
 	return;
       
       Context context(3);
@@ -334,7 +406,7 @@ namespace SBL
       context[2] = C;
       contexts.push(context);
       particles.push(D);
-      this->m_computed_or_not[D]=true;
+      this->m_computed.insert(D);
     }
     
     template <class ConformationType, class CovalentStructure>
@@ -346,26 +418,31 @@ namespace SBL
       this->m_contexts.clear();
       this->m_particles.clear();
       this->m_found_path_in_rigid_body = false;
-      this->m_computed_or_not.clear();
-      for(Particles_iterator it = S.particles_begin(); it != S.particles_end(); it++)
-	this->m_computed_or_not[*it] = false;
+      this->m_computed.clear();
     }
     
     template <class ConformationType, class CovalentStructure>
+    template <class InputIterator>
     void
     T_Molecular_cartesian_coordinates_from_internal_with_rigid_bodies<ConformationType, CovalentStructure>::
     Context_and_particles_for_embedding::
-    make_largest_rigid_body(const Rigid_bodies& rigid_bodies)
+    make_largest_rigid_body(InputIterator begin, InputIterator end)
     {
       this->m_largest_rigid_body.clear();
 
       std::size_t max = 0;
-      for(std::size_t i = 0; i < rigid_bodies.size(); i++)
-	if(i == 0 || rigid_bodies[max].size() < rigid_bodies[i].size())
-	  max = i;
-      
-      for(std::size_t i = 0; i < rigid_bodies[max].size(); i++)
-	this->m_largest_rigid_body.insert(rigid_bodies[max][i]);
+      std::size_t max_i = 0;
+      std::size_t i = 0;
+      for(InputIterator it = begin; it != end; it++, i++)
+	if(i == 0 || max < (*it).size())
+	  {
+	    max = (*it).size();
+	    max_i = i;
+	  }
+
+      std::advance(begin, max_i);
+      for(std::size_t i = 0; i < (*begin).size(); i++)
+	this->m_largest_rigid_body.insert((*begin)[i]);
 	
     }
     
@@ -377,20 +454,44 @@ namespace SBL
     {
       return this->m_largest_rigid_body.find(p) != this->m_largest_rigid_body.end();
     }
+    
+    template <class ConformationType, class CovalentStructure>
+    bool
+    T_Molecular_cartesian_coordinates_from_internal_with_rigid_bodies<ConformationType, CovalentStructure>::
+    Context_and_particles_for_embedding::
+    is_computed(Particle_rep p)const
+    {
+      return this->m_computed.find(p) != this->m_computed.end();
+    }
 
     
     template <class ConformationType, class CovalentStructure>
     void
     T_Molecular_cartesian_coordinates_from_internal_with_rigid_bodies<ConformationType, CovalentStructure>::
     Context_and_particles_for_embedding::
-    get_rigid_body_near_particle(const CovalentStructure& S, Particle_rep p, std::vector<Particle_rep>& rigid_body, bool is_considering_largest)const
+    get_rigid_body_near_particle(const CovalentStructure& S, Particle_rep p, std::vector<Particle_rep>& rigid_body)const
     {
       rigid_body.clear();
       for(Incident_bonds_iterator it = S.incident_bonds_begin(p); it != S.incident_bonds_end(p); it++)
 	{
 	  Particle_rep q = S.get_particle_rep(*it, 1);
-	  if(!is_considering_largest || this->is_in_largest_rigid_body(q))
+	  if(this->is_in_largest_rigid_body(q))
 	    rigid_body.push_back(q);
+	}
+
+    }
+    
+    template <class ConformationType, class CovalentStructure>
+    void
+    T_Molecular_cartesian_coordinates_from_internal_with_rigid_bodies<ConformationType, CovalentStructure>::
+    Context_and_particles_for_embedding::
+    get_neighbors_of_particle(const CovalentStructure& S, Particle_rep p, std::vector<Particle_rep>& neighbors)const
+    {
+      neighbors.clear();
+      for(Incident_bonds_iterator it = S.incident_bonds_begin(p); it != S.incident_bonds_end(p); it++)
+	{
+	  Particle_rep q = S.get_particle_rep(*it, 1);
+	  neighbors.push_back(q);
 	}
 
     }
@@ -406,7 +507,7 @@ namespace SBL
       //necessessary to embed other particles starting with a
       //fourth in the rigid body refference frame
       std::vector<Particle_rep> rigid_body_near_starting_point;
-      this->get_rigid_body_near_particle(S, p, rigid_body_near_starting_point, true);
+      this->get_rigid_body_near_particle(S, p, rigid_body_near_starting_point);
 
       //If no rigid body around p1, do nothing
       if(rigid_body_near_starting_point.empty())
@@ -429,7 +530,7 @@ namespace SBL
 		  if(p4 == p2)
 		    continue;
 		  
-		  this->update_stacks_for_all_contexts(S, p1, p2, p3, p4, contexts, particles, true);
+		  this->update_stacks_for_all_contexts(S, p1, p2, p3, p4, contexts, particles);
 		  return true;
 		}
 	    }
@@ -448,7 +549,7 @@ namespace SBL
 	      if(p4 == p2)
 		continue;
 	      
-	      this->update_stacks_for_all_contexts(S, p1, p2, p3, p4, contexts, particles, true);
+	      this->update_stacks_for_all_contexts(S, p1, p2, p3, p4, contexts, particles);
 	      return true;
 	    }
 	}
@@ -464,7 +565,7 @@ namespace SBL
     prepare_context_without_path_of_three(const CovalentStructure& S, Particle_rep p, Context& ABC, Particle_rep& D)
     {
       std::vector<Particle_rep> particles;
-      this->get_rigid_body_near_particle(S, p, particles, false);
+      this->get_neighbors_of_particle(S, p, particles);
       assert(!particles.empty());
 	  
       if(particles.size() == 1)
@@ -550,13 +651,14 @@ namespace SBL
     }
     
     template <class ConformationType, class CovalentStructure>
+    template <class InputIterator>
     void
     T_Molecular_cartesian_coordinates_from_internal_with_rigid_bodies<ConformationType, CovalentStructure>::
     Context_and_particles_for_embedding::
-    fill_order_vectors(const CovalentStructure& S,const Rigid_bodies& rigid_bodies)
+    fill_order_vectors(const CovalentStructure& S, InputIterator begin, InputIterator end)
     {
       this->reset(S);
-      this->make_largest_rigid_body(rigid_bodies);
+      this->make_largest_rigid_body(begin, end);
       
       std::stack<Particle_rep> points_to_compute;
       std::stack<Context> context_to_compute_points;
@@ -588,6 +690,10 @@ namespace SBL
     Context_and_particles_for_embedding::
     fill_order_vectors(const CovalentStructure& S,const Context& ABC,const Particle_rep& D)
     {
+      assert(ABC.size() == 3);
+      if(ABC.size() != 3)
+	return;
+      
       this->reset(S);
       
       //First point without context
@@ -607,7 +713,7 @@ namespace SBL
       
       std::stack<Particle_rep> points_to_compute;
       std::stack<Context> context_to_compute_points;
-      this->update_stacks_for_all_contexts(S, ABC[0], ABC[1], ABC[2], D, context_to_compute_points, points_to_compute, false);
+      this->update_stacks_for_all_contexts(S, ABC[0], ABC[1], ABC[2], D, context_to_compute_points, points_to_compute);
       this->fill_order_vectors_from_stacks(S, context_to_compute_points, points_to_compute, false);
     }
 
@@ -660,56 +766,120 @@ namespace SBL
     }
     
     template <class ConformationType, class CovalentStructure>
-    T_Molecular_cartesian_coordinates_from_internal_with_rigid_bodies<ConformationType, CovalentStructure>::T_Molecular_cartesian_coordinates_from_internal_with_rigid_bodies(void)
+    T_Molecular_cartesian_coordinates_from_internal_with_rigid_bodies<ConformationType, CovalentStructure>::
+    T_Molecular_cartesian_coordinates_from_internal_with_rigid_bodies(const Covalent_structure& S)
+      : m_S(S), m_rigid_bodies(), m_context(), m_p(S.particles_begin()), m_swo(), m_has_changed(true)
     {
+    }
+
+    
+    template <class ConformationType, class CovalentStructure>
+    void
+    T_Molecular_cartesian_coordinates_from_internal_with_rigid_bodies<ConformationType, CovalentStructure>::
+    add_rigid_body(const Rigid_body& rigid_body)
+    {
+      this->m_rigid_bodies.push_back(rigid_body);
+      this->m_context = Context();
+      this->m_p = Particle_rep();
+      this->m_has_changed = true;
+    }
+    
+    template <class ConformationType, class CovalentStructure>
+    template <class InputIterator>
+    void
+    T_Molecular_cartesian_coordinates_from_internal_with_rigid_bodies<ConformationType, CovalentStructure>::
+    add_rigid_bodies(InputIterator begin, InputIterator end)
+    {
+      std::copy(begin, end, std::back_inserter(this->m_rigid_bodies));
+      this->m_context = Context();
+      this->m_p = Particle_rep();
+      this->m_has_changed = true;
+    }
+
+    template <class ConformationType, class CovalentStructure>
+    void
+    T_Molecular_cartesian_coordinates_from_internal_with_rigid_bodies<ConformationType, CovalentStructure>::
+    set_context(const Context& context, Particle_rep p)
+    {
+      this->m_context = context;
+      this->m_p = p;
+      this->m_rigid_bodies.clear();
+      this->m_has_changed = true;
+    }
+    
+    template <class ConformationType, class CovalentStructure>
+    void
+    T_Molecular_cartesian_coordinates_from_internal_with_rigid_bodies<ConformationType, CovalentStructure>::
+    reset(void)
+    {
+      this->m_context = Context();
+      this->m_p = Particle_rep();
+      this->m_rigid_bodies.clear(); 
+      this->m_has_changed = true;     
+    }
+    
+    template <class ConformationType, class CovalentStructure>
+    template <class DistanceMap, class BondAngleMap, class DihedralAngleMap>
+    ConformationType
+    T_Molecular_cartesian_coordinates_from_internal_with_rigid_bodies<ConformationType, CovalentStructure>::
+    operator()(const DistanceMap& distances, const BondAngleMap& bond_angles, const DihedralAngleMap& dihedral_angles,const ConformationType& Conf)const
+    {      
+      if(this->m_has_changed){
+	if(!this->m_context.empty())
+	  this->m_swo(this->m_S, this->m_context, this->m_p);
+	else
+	  this->m_swo(this->m_S, this->m_rigid_bodies.begin(), this->m_rigid_bodies.end());
+	this->m_has_changed = false;
+      }
+      
+      std::vector<FT> C = Conf;
+      if (this->m_swo.found_path_in_rigid_body())
+	{
+	  for(std::pair<Context_iterator,Particle_iterator> it(this->m_swo.contexts_begin(),this->m_swo.particles_begin()); it.first!=this->m_swo.contexts_end();it.first++,it.second++)
+	    {
+	      set_coordinates_n(this->m_S, C, distances, bond_angles, dihedral_angles,*it.second,*it.first);
+	    }
+	  ConformationType c;
+	  Conformation_traits::build(C.size(), C.begin(), C.end(), c);
+	  return c;
+	}
+      else
+	{
+	  ConformationType c = operator()(this->m_S, distances,bond_angles,dihedral_angles);
+	  return c;
+	}
 
     }
     template <class ConformationType, class CovalentStructure>
     template <class DistanceMap, class BondAngleMap, class DihedralAngleMap>
     ConformationType
     T_Molecular_cartesian_coordinates_from_internal_with_rigid_bodies<ConformationType, CovalentStructure>::
-    operator()(const CovalentStructure& S, const DistanceMap& distances, const BondAngleMap& bond_angles, const DihedralAngleMap& dihedral_angles,const ConformationType& Conf, Context_and_particles_for_embedding& Swo)const
+    operator()(const DistanceMap& distances, const BondAngleMap& bond_angles, const DihedralAngleMap& dihedral_angles)const
     {
-		std::vector<FT> C=Conf;
-		if (Swo.found_path_in_rigid_body())
-		{
-		 	for(std::pair<Context_iterator,Particle_iterator> it(Swo.contexts_begin(),Swo.particles_begin()); it.first!=Swo.contexts_end();it.first++,it.second++)
-			{
-				set_coordinates_n(S, C, distances, bond_angles, dihedral_angles,*it.second,*it.first);
-			}
-			ConformationType c;
-			Conformation_traits::build(C.size(), C.begin(), C.end(), c);
-			return c;
-		}
-		else
-		{
-			ConformationType c=operator()(S, distances,bond_angles,dihedral_angles,Swo);
-			return c;
-		}
-
-    }
-    template <class ConformationType, class CovalentStructure>
-    template <class DistanceMap, class BondAngleMap, class DihedralAngleMap>
-    ConformationType
-    T_Molecular_cartesian_coordinates_from_internal_with_rigid_bodies<ConformationType, CovalentStructure>::
-    operator()(const CovalentStructure& S, const DistanceMap& distances, const BondAngleMap& bond_angles, const DihedralAngleMap& dihedral_angles, Context_and_particles_for_embedding& Swo)const
-    {
-		std::vector<FT> C(Swo.number_of_particles()*3);
-		std::pair<Context_iterator,Particle_iterator> it(Swo.contexts_begin(),Swo.particles_begin());
-		set_coordinates_0(S,C,*it.second);
-		it.first++,it.second++;
-		set_coordinates_1(S,C,distances,*it.first,*it.second);
-		it.first++,it.second++;
-		set_coordinates_2(S,C,distances,bond_angles,*it.first,*it.second);
-		it.first++,it.second++;
-		while(it.first!=Swo.contexts_end())
-		{
-			set_coordinates_n(S, C, distances, bond_angles, dihedral_angles,*it.second,*it.first);
-			it.first++;it.second++;
-		}
-		ConformationType c;
-		Conformation_traits::build(C.size(), C.begin(), C.end(), c);
-		return c;
+      if(this->m_has_changed){
+	if(!this->m_context.empty())
+	  this->m_swo(this->m_S, this->m_context, this->m_p);
+	else
+	  this->m_swo(this->m_S, this->m_rigid_bodies.begin(), this->m_rigid_bodies.end());
+	this->m_has_changed = false;
+      }
+      
+      std::vector<FT> C(this->m_swo.number_of_particles()*3);
+      std::pair<Context_iterator,Particle_iterator> it(this->m_swo.contexts_begin(),this->m_swo.particles_begin());
+      set_coordinates_0(this->m_S,C,*it.second);
+      it.first++,it.second++;
+      set_coordinates_1(this->m_S,C,distances,*it.first,*it.second);
+      it.first++,it.second++;
+      set_coordinates_2(this->m_S,C,distances,bond_angles,*it.first,*it.second);
+      it.first++,it.second++;
+      while(it.first!=this->m_swo.contexts_end())
+	{
+	  set_coordinates_n(this->m_S, C, distances, bond_angles, dihedral_angles,*it.second,*it.first);
+	  it.first++;it.second++;
+	}
+      ConformationType c;
+      Conformation_traits::build(C.size(), C.begin(), C.end(), c);
+      return c;
     }
     template <class ConformationType, class CovalentStructure>
     typename T_Molecular_cartesian_coordinates_from_internal_with_rigid_bodies<ConformationType, CovalentStructure>::FT&
