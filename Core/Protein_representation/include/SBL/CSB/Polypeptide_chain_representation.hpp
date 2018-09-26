@@ -280,7 +280,7 @@ namespace SBL
 
       //! Iterator through all the omega dihedral angles within the polypeptide chain (const)
       typedef boost::filter_iterator<Is_Omega_angle, Dihedral_angle_const_iterator> Omega_const_iterator;
-
+      
       //! \name Attributes
       //! @{
 
