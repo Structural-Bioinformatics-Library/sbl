@@ -7,7 +7,7 @@
 
 \sbl_add_logo_legend{Molecular_coordinates}
 
-\sbl_add_authors{F. Cazals and T. Dreyfus}
+\sbl_add_authors{F. Cazals and T. Dreyfus and T. O'Donnell}
 
 \tableofcontents
 
@@ -368,9 +368,6 @@ Later: rep is using matrices
 \section mol-coords-ic-from-cc Internal coordinates from cartesian coordinates
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\subsection mol-coords-prereq-cart-internal Cartesian versus internal coordinates
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
 </b></p> Internal coordinates represent the geometry of a molecule in
 terms of bond lengths, valence angles, and dihedral angles \cite
 parsons2005practical .
@@ -445,6 +442,29 @@ structure determining the ordering in which atoms are embedded.
 This distinction is particularly important in the context of simulation algorithms -- say Monte Carlo based
 algorithms, where so-called move sets are repeatedly used to generate novel conformations.
 
+We define:
+\sbl_begin{definition}
+A rigid body is a set of atoms corresponding to a connected component of the covalent graph, such 
+that all IC of this subgraph are non mutable.
+\sbl_end{definition}
+
+In the following, we detail these three aspects.
+
+\anchor fig-ic-loop-move-set
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/cc-ic-loop-move-set.png" height="100"/>
+</td></tr>
+<tr><td class="caption"> 
+<b> Iterative conversion between cartesian coordinates and internal coordinates </b>
+The move set is the function generating a candidate conformation from a given conformation.
+</td></tr>
+</table>
+</center>
+
+
+
 \subsection  mol-coords-cc-from-ic-embedding Embedding
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
@@ -459,10 +479,16 @@ coordinates(distances,valence angles, torsion angles) requires three
 points already in the desired Cartesian frame of reference to place a
 fourth point.
 
-\subsection  mol-coords-cc-from-ic-trav Covalent structure traveral
+\subsection  mol-coords-cc-from-ic-trav Covalent structure traversal
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
+The efficient traversal of the covalent structure  hinges on tree key elements:
+\li Chooce of  the starting points or seed
+\li Preprocessing embedding order near the seed
+\li Traversing the graph
+
+TO BE DETAILED
 
 \subsection mol-coords-cart-rigid-body-impl Implementation
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -502,6 +528,16 @@ or by setting a pair (context, particle) through the method
 SBL::CSB::T_Molecular_cartesian_coordinates_from_internal_with_rigid_bodies::set_context
 . Note that if no rigid body nor context are given, an arbitrary valid
 pair (context, particle) is used.
+
+
+\sbl_begin{remark} The aforementioned functors takes three parameters.
+In the context of molecular simulation these data structures are
+permanent are reused in the loop of Fig. \ref fig-ic-loop-move-set .
+An efficient implementation of these data structures is provided in
+the pacakge \sbl_ref_package{Protein_representation} .
+\sbl_end{remark}
+
+
 
 \section mol-coords-apps Applications
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
