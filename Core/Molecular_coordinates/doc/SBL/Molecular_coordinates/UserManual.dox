@@ -162,67 +162,6 @@ $$$$
 <center><b>Fluoroethylene in MOL/SDF format.</b>Generated with Jmol (right mouse click / File / Save.</center>
 
 
-\subsection mol-coords-prereq-cart-internal Cartesian versus internal coordinates
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-<b><p>From Cartesian coordinates to internal coordinates.</b></p>
-Internal coordinates represent the geometry of a molecule in terms of
-bond lengths, valence angles, and dihedral angles
-\cite parsons2005practical . 
-
-<b><p>Equations.</b></p>
-Internal coordinates are defined as follows:
-
-
-<b>Bond length.</b> 
-The bond length between two particles \sbl_eql{p_i} and \sbl_eql{p_j}
-satisfies:
-
-\anchor eq-bond-length
-\sbl_begin{equation}
-\f$
-\dij = \sqrt{ (x_i-x_j)^2 + (y_i-y_j)^2 + (z_i-z_j)^2}.
-\f$
-\sbl_end{equation}
-
-<b>Valence angle.</b> The valence angle at particle \sbl_eql{p_j} is defined by:
-\anchor eq-valence-angle
-\sbl_begin{equation}
-\f$
-\theta = \arccos{ \frac{ \dotp{p_jp_i}{p_jp_k} } { \vvnormt{p_jp_i}\vvnormt{p_jp_k} } }.
-\f$
-\sbl_end{equation}
-
-
-<b>Dihedral angle (proper).</b> Denoting \sbl_eql{n_1} and \sbl_eql{n_2} the normal
-vectors to the two planes defined by particles \sbl_eql{p_1\dots p_3} and particles
-\sbl_eql{p_2\dots p_4}, the dihedral angle is defined by:
-\anchor eq-torsion-angle  
-\sbl_begin{equation}
-\f$
-\Phi = \arccos \frac{\dotp{n_1}{n_2}} {\vvnormt{n_1} \vvnormt{n_2}}.
-\f$
-\sbl_end{equation}
-
-Note that the orientations of \sbl_eql{n_1} and \sbl_eql{n_2}
-determine the sign of the dot product between \sbl_eql{n_1} and
-\sbl_eql{n_2}, whence the value of \sbl_eql{\Phi}.
-
-The two possible orientations of \sbl_eql{\Phi} can be illustrated
-with 
-<a HREF="https://en.wikipedia.org/wiki/Cis%E2%80%93trans_isomerism"> cis-trans isomerism</a>: in the <em>trans</em> configuration, the
-dihedral angle is expected to be \sbl_eql{\pi}, while in the
-<em>cis</em> configuration, it is expected to be
-\sbl_eql{0}.
-
-<b><p>From internal coordinates to Cartesian coordinates.</b></p>
-
-There exist several strategies to convert back internal coordinates to
-Cartesian coordinates, and these differ in several respects, namely
-the number and the type of floating point operations. As shown in
-\cite parsons2005practical , the most efficient one in the so-called
-SN-NeFR method. 
-
 
 \subsection mol-coords-prereq-wilson The Wilson B matrix
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -424,11 +363,106 @@ Later: rep is using matrices
 <b><p>And their derivatives.</b></p>
 \sbl_end{comment}
 
-\section mol-coords-cart-rigid-body Cartesian Coordinates with Rigid Bodies
+
+
+\section mol-coords-ic-from-cc Internal coordinates from cartesian coordinates
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\subsection mol-coords-cart-rigid-body-alg Algorithm
+\subsection mol-coords-prereq-cart-internal Cartesian versus internal coordinates
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+</b></p> Internal coordinates represent the geometry of a molecule in
+terms of bond lengths, valence angles, and dihedral angles \cite
+parsons2005practical .
+
+<b><p>Equations.</b></p>
+Internal coordinates are defined as follows:
+
+
+<b>Bond length.</b> 
+The bond length between two particles \sbl_eql{p_i} and \sbl_eql{p_j}
+satisfies:
+
+\anchor eq-bond-length
+\sbl_begin{equation}
+\f$
+\dij = \sqrt{ (x_i-x_j)^2 + (y_i-y_j)^2 + (z_i-z_j)^2}.
+\f$
+\sbl_end{equation}
+
+<b>Valence angle.</b> The valence angle at particle \sbl_eql{p_j} is defined by:
+\anchor eq-valence-angle
+\sbl_begin{equation}
+\f$
+\theta = \arccos{ \frac{ \dotp{p_jp_i}{p_jp_k} } { \vvnormt{p_jp_i}\vvnormt{p_jp_k} } }.
+\f$
+\sbl_end{equation}
+
+
+<b>Dihedral angle (proper).</b> Denoting \sbl_eql{n_1} and \sbl_eql{n_2} the normal
+vectors to the two planes defined by particles \sbl_eql{p_1\dots p_3} and particles
+\sbl_eql{p_2\dots p_4}, the dihedral angle is defined by:
+\anchor eq-torsion-angle  
+\sbl_begin{equation}
+\f$
+\Phi = \arccos \frac{\dotp{n_1}{n_2}} {\vvnormt{n_1} \vvnormt{n_2}}.
+\f$
+\sbl_end{equation}
+
+Note that the orientations of \sbl_eql{n_1} and \sbl_eql{n_2}
+determine the sign of the dot product between \sbl_eql{n_1} and
+\sbl_eql{n_2}, whence the value of \sbl_eql{\Phi}.
+
+The two possible orientations of \sbl_eql{\Phi} can be illustrated
+with 
+<a HREF="https://en.wikipedia.org/wiki/Cis%E2%80%93trans_isomerism"> cis-trans isomerism</a>: in the <em>trans</em> configuration, the
+dihedral angle is expected to be \sbl_eql{\pi}, while in the
+<em>cis</em> configuration, it is expected to be
+\sbl_eql{0}.
+
+
+
+
+\section mol-coords-cc-from-ic Cartesian coordinates from internal coordinates
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection  mol-coords-cc-from-ic-overview Overview
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The computation of cc from ic is more delicate. This is a greedy
+process, where the xyz coordinates of a given atom are set from a
+context of atoms whose cc are known.  We call this particular
+operation the embedding of the atom.  Therefore two aspects must be
+taken into account:
+
+
+\li The particular embedding algorithm.
+
+\li The choice of the context and the traversal of the covalent
+structure determining the ordering in which atoms are embedded.
+
+\li The possibility to distinguish between IC which are mutable and IC which are fixed.
+This distinction is particularly important in the context of simulation algorithms -- say Monte Carlo based
+algorithms, where so-called move sets are repeatedly used to generate novel conformations.
+
+\subsection  mol-coords-cc-from-ic-embedding Embedding
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+There exist several strategies to convert back internal coordinates to
+Cartesian coordinates, and these differ in several respects, namely
+the number and the type of floating point operations. As shown in
+\cite parsons2005practical , the most efficient one in the so-called
+SN-NeFR method. 
+
+In this algorithm placing a point in cartesian space given internal
+coordinates(distances,valence angles, torsion angles) requires three
+points already in the desired Cartesian frame of reference to place a
+fourth point.
+
+\subsection  mol-coords-cc-from-ic-trav Covalent structure traveral
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
 
 \subsection mol-coords-cart-rigid-body-impl Implementation
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
