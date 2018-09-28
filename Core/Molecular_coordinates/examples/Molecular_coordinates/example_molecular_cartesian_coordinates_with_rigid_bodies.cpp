@@ -92,20 +92,25 @@ int main(int argc, char *argv[])
   cc.add_rigid_body(rigidbody);
   Conformation C2 = cc(bond_distances, bond_angles, dihedral_angles, C);
   std::cout << "lRMSD computed coordinates vs original ones using valid rigid body: " << LRMSD()(C, C2) << std::endl;
+  
   cc.reset();
   cc.set_context(ABC,D);//without rigid body starting point and context have to be given
   Conformation C3= cc(bond_distances, bond_angles, dihedral_angles, C);
   std::cout << "lRMSD computed coordinates vs original ones without rigid body: " << LRMSD()(C, C3) << std::endl;
-  rigidbodies[0].push_back(particles[particles.size()-1]);
+
+  rigidbodies[0].push_back(particles.back());
   cc.reset();
   cc.add_rigid_bodies(rigidbodies.begin(), rigidbodies.end());
   Conformation C4 = cc(bond_distances, bond_angles, dihedral_angles,C);
   std::cout << "lRMSD computed coordinates vs original ones with all atoms in rigid body: " << LRMSD()(C, C4) << std::endl;
+
+  
   rigidbody.resize(1);
   rigidbody[0]=D;
   rigidbodies[0]=rigidbody;
   cc.reset();
   cc.add_rigid_bodies(rigidbodies.begin(), rigidbodies.end());
+  //cc.add_rigid_body(rigidbody);
   Conformation C5= cc(bond_distances, bond_angles, dihedral_angles,C);
   std::cout << "lRMSD computed coordinates vs original ones with invalid rigid body of size one: " << LRMSD()(C, C5) << std::endl;
   return 0;

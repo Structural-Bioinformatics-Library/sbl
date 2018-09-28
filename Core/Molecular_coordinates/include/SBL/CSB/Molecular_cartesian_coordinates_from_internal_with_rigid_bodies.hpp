@@ -273,8 +273,6 @@ namespace SBL
 	
     private:
 
-      void reset(const CovalentStructure& S);
-
       template <class InputIterator>
       void make_largest_rigid_body(InputIterator begin, InputIterator end);
 
@@ -322,17 +320,19 @@ namespace SBL
 	
     public:
 
-      std::size_t             number_of_particles()const;
+      std::size_t number_of_particles()const;
 
-      bool                    found_path_in_rigid_body()const;
+      bool found_path_in_rigid_body()const;
 	
-      Context_iterator  	contexts_begin()const;
+      Context_iterator contexts_begin()const;
 	
-      Context_iterator   	contexts_end()const;
+      Context_iterator contexts_end()const;
 	
-      Particle_iterator  	particles_begin()const;
+      Particle_iterator particles_begin()const;
 	
-      Particle_iterator  	particles_end()const;
+      Particle_iterator particles_end()const;
+
+      void reset(const CovalentStructure& S);
 	
     };//end class Context_and_particles_for_embedding
     
@@ -364,7 +364,7 @@ namespace SBL
       this->m_computed.insert(p1);
       this->m_computed.insert(p2);
       this->m_computed.insert(p3);
-      this->m_computed.insert(p4);
+      // this->m_computed.insert(p4);
 
       for(Incident_bonds_iterator it = S.incident_bonds_begin(p3) ; it != S.incident_bonds_end(p3); it++)
 	{			
@@ -645,6 +645,8 @@ namespace SBL
 	  for(Incident_bonds_iterator it = S.incident_bonds_begin(p); it != S.incident_bonds_end(p); it++)
 	    {
 	      Particle_rep q = S.get_particle_rep(*it, 1);
+	      if(q == context[2])
+		continue;
 	      this->update_stacks(S, context[1], context[2], p, q, contexts, particles);
 	    }
 	}
@@ -657,7 +659,6 @@ namespace SBL
     Context_and_particles_for_embedding::
     fill_order_vectors(const CovalentStructure& S, InputIterator begin, InputIterator end)
     {
-      this->reset(S);
       this->make_largest_rigid_body(begin, end);
       
       std::stack<Particle_rep> points_to_compute;
@@ -676,6 +677,7 @@ namespace SBL
 	  Context ABC;
 	  Particle_rep D;
 	  this->prepare_context_without_path_of_three(S, *this->m_largest_rigid_body.begin(), ABC, D);
+	  this->reset(S);
 	  this->fill_order_vectors(S, ABC, D);
 	}
       //A path was found the covalent graph is traversed, context and
@@ -691,7 +693,6 @@ namespace SBL
     fill_order_vectors(const CovalentStructure& S,const Context& ABC,Particle_rep D)
     {      
       assert(ABC.size() == 3);
-      this->reset(S);
       if(ABC.size() != 3)
 	return;
       
@@ -799,7 +800,8 @@ namespace SBL
     T_Molecular_cartesian_coordinates_from_internal_with_rigid_bodies<ConformationType, CovalentStructure>::
     set_context(const Context& context, Particle_rep p)
     {
-      this->m_context = context;
+      this->m_context.clear();
+      std::copy(context.begin(), context.end(), std::back_inserter(this->m_context));
       this->m_p = p;
       this->m_rigid_bodies.clear();
       this->m_has_changed = true;
@@ -811,12 +813,14 @@ namespace SBL
     reset(void)
     {
       Torsion_angle_rep t = *this->m_S.dihedral_angles_begin();
-      this->m_context[0] = this->m_S.get_particle_rep(t, 0);
-      this->m_context[1] = this->m_S.get_particle_rep(t, 1);
-      this->m_context[2] = this->m_S.get_particle_rep(t, 2);
+      this->m_context.clear();
+      this->m_context.push_back(this->m_S.get_particle_rep(t, 0));
+      this->m_context.push_back(this->m_S.get_particle_rep(t, 1));
+      this->m_context.push_back(this->m_S.get_particle_rep(t, 2));
       this->m_p = this->m_S.get_particle_rep(t, 3);
       this->m_rigid_bodies.clear(); 
-      this->m_has_changed = true;     
+      this->m_has_changed = true;
+      this->m_swo.reset(this->m_S);
     }
     
     template <class ConformationType, class CovalentStructure>
@@ -865,8 +869,7 @@ namespace SBL
 	this->m_has_changed = false;
       }
       
-      // std::vector<FT> C(this->m_S.get_number_of_modeled_particles()*3);
-      std::vector<FT> C(this->m_swo.number_of_particles()*3);
+      std::vector<FT> C(this->m_S.get_number_of_modeled_particles()*3);
       std::pair<Context_iterator,Particle_iterator> it(this->m_swo.contexts_begin(),this->m_swo.particles_begin());
       set_coordinates_0(this->m_S,C,*it.second);
       it.first++,it.second++;
