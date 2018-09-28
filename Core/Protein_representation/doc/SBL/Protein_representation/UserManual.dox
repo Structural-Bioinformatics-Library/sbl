@@ -239,6 +239,10 @@ VAL : 6
 \endverbatim
 
 
+\section sec-Protein_representation-coords Operations on coordinates
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
 \subsection sec-prep-xyz Accessing the Cartesian atomic coordinates
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
@@ -334,6 +338,7 @@ are associated with the i-th amino-acid.
 \subsection sec-prep-mutable-internal Changing the Internal Coordinates
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+<p><b>Updating internal coordinates.</b>
 The class SBL::CSB::T_Polypeptide_chain_representation provides tools
 for accessing and manipulating a polypeptide chain represented with
 its cartesian coordinates. Internal coordinates such as bond lengths,
@@ -351,6 +356,7 @@ for altering the internal coordinates :
 
 \li SBL::CSB::T_Polypeptide_chain_with_mutable_internal_coordinates::set_dihedral_angle
 
+
 Each method takes as input a bond, a valence angle or a dihedral
 angle, and its new value. When an internal coordinate is modified, the
 underlying conformation is not anymore valid and need to be
@@ -362,11 +368,17 @@ SBL::CSB::T_Polypeptide_chain_with_mutable_internal_coordinates::recompute_confo
 . This method uses the class
 SBL::CSB::T_Molecular_internal_coordinates_from_internal_with_rigid_bodies
 from the package \sbl_ref_package{Molecular_coordinates} to perform
-the calculations.  .
+the calculations. 
 
-In particular, it is possible to specify one or more residues that are
-ensured to be unaltered, allowing to perform more precise and faster
-calculations. Each set of unaltered residues is called a rigid body,
+\fc{Is the following true?}
+\sbl_begin{remark}
+If cartesian coordinates are accessed while the conformation has been altered,
+an exception is raised.
+\sbl_end{remark}
+
+<p><b>Rigid bodies.</b> It is possible to specify one or more residues whose
+atoms are involved in the definition of non mutable internal
+coordinates.  Each set of unaltered residues is called a rigid body,
 and there are three ways to specify them :
 
 \li SBL::CSB::T_Polypeptide_chain_with_mutable_internal_coordinates::add_rigid_body(unsigned resn) will create a rigid body with the atoms from the input residue
@@ -387,7 +399,7 @@ Here is an example that :
 
 \li recomputes the corresponding conformation,
 
-\li and prints the distance between the old and the new conformation.
+\li and prints the lRMSD distance between the old and the new conformation.
 
 \include "Protein_representation/example_protein_representation_with_mutable_internal_coordinates.cpp"
 
