@@ -94,7 +94,7 @@ int main(int argc, char *argv[])
   std::cout << "lRMSD computed coordinates vs original ones using valid rigid body: " << LRMSD()(C, C2) << std::endl;
   cc.reset();
   cc.set_context(ABC,D);//without rigid body starting point and context have to be given
-  Conformation C3= cc(bond_distances, bond_angles, dihedral_angles);
+  Conformation C3= cc(bond_distances, bond_angles, dihedral_angles, C);
   std::cout << "lRMSD computed coordinates vs original ones without rigid body: " << LRMSD()(C, C3) << std::endl;
   rigidbodies[0].push_back(particles[particles.size()-1]);
   cc.reset();

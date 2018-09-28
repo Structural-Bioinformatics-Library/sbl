@@ -375,6 +375,10 @@ namespace SBL
       //! @{
 
     public:
+      
+      //! \fn const Residue& get_residue(unsigned resn) const
+      //! \brief Function to get the residue specified by its residue sequence number
+      inline const Residue& get_residue(unsigned resn) const;
 
       
       //! \fn char get_chain_id() const
@@ -524,6 +528,11 @@ namespace SBL
       //! \return Underlying covalent structure
       inline const Molecular_covalent_structure& get_covalent_structure()const;
 
+      //! \fn const Molecular_covalent_structure& get_covalent_structure_component()const
+      //! \brief Return the ith underlying covalent structure component
+      //! \return ith Underlying covalent structure component
+      inline const Molecular_covalent_structure& get_covalent_structure_component(int cc)const;
+
       //! \fn const Conformation_type& get_conformation()const
       //! \brief Return the underlying geometrical conformation
       //! \return Underlying conformation
@@ -535,10 +544,10 @@ namespace SBL
 
     public:
 
-      //! \fn void set_conformation(Conformation_type& C)
+      //! \fn void set_conformation(const Conformation_type& C)
       //! \brief Modify the conformation
       //! \param C Reference to the new conformation 
-      inline void set_conformation(Conformation_type& C);
+      inline void set_conformation(const Conformation_type& C);
 
       //! @}
       //! \name Internal modifiers
@@ -896,6 +905,23 @@ namespace SBL
         const Atom& b = boost::get<1>(this->m_bond);
         return CGAL::sqrt(CGAL::squared_distance(this->m_P->get_coordinates(a), this->m_P->get_coordinates(b)));
       }
+
+      //! Lexicographical order on bonds
+      bool operator<(const Bond& other) const
+      {
+	Particle_rep a1 = this->m_P->get_particle_rep(boost::get<0>(this->m_bond));
+	Particle_rep b1 = this->m_P->get_particle_rep(boost::get<1>(this->m_bond));
+	if(b1 < a1)
+	  std::swap(a1, b1);
+	Particle_rep a2 = other.m_P->get_particle_rep(boost::get<0>(other.m_bond));
+	Particle_rep b2 = other.m_P->get_particle_rep(boost::get<1>(other.m_bond));
+	if(b2 < a2)
+	  std::swap(a2, b2);
+	if(a1 != a2)
+	  return a1 < a2;
+	else
+	  return b1 < b2;
+      }
     };//end class Bond
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
@@ -1019,6 +1045,27 @@ namespace SBL
         return this->m_ic.get_valence_angle(this->m_P->m_conformation, this->m_P->m_structure, bond_angle.second);
       }
 
+      //! Lexicographical order on bond angles
+      bool operator<(const Bond_angle& other) const
+      {
+	Particle_rep a1 = this->m_P->get_particle_rep(boost::get<0>(this->m_bond_angle));
+	Particle_rep b1 = this->m_P->get_particle_rep(boost::get<1>(this->m_bond_angle));
+	Particle_rep c1 = this->m_P->get_particle_rep(boost::get<2>(this->m_bond_angle));
+	if(c1 < a1)
+	  std::swap(a1, c1);
+	Particle_rep a2 = other.m_P->get_particle_rep(boost::get<0>(other.m_bond_angle));
+	Particle_rep b2 = other.m_P->get_particle_rep(boost::get<1>(other.m_bond_angle));
+	Particle_rep c2 = other.m_P->get_particle_rep(boost::get<2>(other.m_bond_angle));
+	if(c2 < a2)
+	  std::swap(a2, c2);
+	if(a1 != a2)
+	  return a1 < a2;
+	else if(b1 != b2)
+	  return b1 < b2;
+	else
+	  return c1 < c2;
+      }
+
     };//end class Bond_angle
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
@@ -1112,6 +1159,35 @@ namespace SBL
         return this->m_ic.get_dihedral_angle(this->m_P->m_conformation, this->m_P->m_structure, dihedral_angle.second);
       }
 
+      //! Lexicographical order on dihedral angles
+      bool operator<(const Dihedral_angle& other) const
+      {
+	Particle_rep a1 = this->m_P->get_particle_rep(boost::get<0>(this->m_dihedral_angle));
+	Particle_rep b1 = this->m_P->get_particle_rep(boost::get<1>(this->m_dihedral_angle));
+	Particle_rep c1 = this->m_P->get_particle_rep(boost::get<2>(this->m_dihedral_angle));
+	Particle_rep d1 = this->m_P->get_particle_rep(boost::get<3>(this->m_dihedral_angle));
+	if(d1 < a1){
+	  std::swap(a1, d1);
+	  std::swap(b1, c1);
+	}
+	Particle_rep a2 = other.m_P->get_particle_rep(boost::get<0>(other.m_dihedral_angle));
+	Particle_rep b2 = other.m_P->get_particle_rep(boost::get<1>(other.m_dihedral_angle));
+	Particle_rep c2 = other.m_P->get_particle_rep(boost::get<2>(other.m_dihedral_angle));
+	Particle_rep d2 = other.m_P->get_particle_rep(boost::get<3>(other.m_dihedral_angle));
+	if(d2 < a2){
+	  std::swap(a2, d2);
+	  std::swap(b2, c2);
+	}
+	if(a1 != a2)
+	  return a1 < a2;
+	else if(b1 != b2)
+	  return b1 < b2;
+	else if(c1 != c2)
+	  return c1 < c2;
+	else
+	  return d1 < d2;
+      }
+
     };//end class Dihedral_angle
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
@@ -1190,7 +1266,7 @@ namespace SBL
       reference operator*() const
       {
         assert(this->m_a_it != this->m_end_it);
-        return *(*this->m_P)[this->m_a_it->atom_serial_number()];
+        return *this->m_a_it;
       }
 
     };//end class Residue_atoms_iterator
@@ -1202,7 +1278,7 @@ namespace SBL
 
       typedef std::ptrdiff_t                difference_type; //almost always ptrdif_t
       typedef Atom                          value_type; //almost always T
-      typedef Atom                          reference; //almost always T& or const T&
+      typedef const Atom&                   reference; //almost always T& or const T&
       typedef Atom*                         pointer; //almost always T* or const T*
       typedef std::forward_iterator_tag     iterator_category;  //usually std::forward_iterator_tag or similar
 
@@ -1271,7 +1347,7 @@ namespace SBL
       reference operator*() const
       {
         assert(this->m_a_it != this->m_end_it);
-        return *(*this->m_P)[this->m_a_it->atom_serial_number()];
+        return *this->m_a_it;
       }
 
     };//end class Residue_atoms_const_iterator
@@ -3015,6 +3091,15 @@ namespace SBL
         if((*it).atom_name().compare(atom_name) == 0)
           return *it;
     }
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    const typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    Residue&
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    get_residue(unsigned resn)const
+    {
+      //There is only one chain
+      return this->m_model.get_residue(this->m_chain_id, resn);
+    }
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
     typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
@@ -3319,6 +3404,7 @@ namespace SBL
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
     get_particle_rep(const Atom& a)const
     {
+      assert(this->m_atom_map.find(a.atom_serial_number()) != this->m_atom_map.end());
       return this->m_atom_map.at(a.atom_serial_number());
     }
 
@@ -3333,6 +3419,15 @@ namespace SBL
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
     const typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    Molecular_covalent_structure&
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    get_covalent_structure_component(int cc)const
+    {
+      return this->m_components[cc];
+    }
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    const typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
     Conformation_type&
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
     get_conformation()const
@@ -3343,7 +3438,7 @@ namespace SBL
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
     void
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
-    set_conformation(Conformation_type& C)
+    set_conformation(const Conformation_type& C)
     {
       this->m_conformation = C;
     };

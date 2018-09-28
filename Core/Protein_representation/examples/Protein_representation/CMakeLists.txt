@@ -8,5 +8,6 @@ if(SBL_FOUND)
   include(${SBL_USE_FILE})  
 
   create_sbl_program(example_protein_representation)
+  create_sbl_program(example_protein_representation_with_mutable_internal_coordinates)
 
 endif()
