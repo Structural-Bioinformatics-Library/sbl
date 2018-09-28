@@ -264,7 +264,74 @@ nevertheless, functions  get_x() get_y() get_z() use the conformation.
 \sbl_end{remark}
 
 
-\subsection sec-prep-mutable-internal Modifying Internal Coordinates
+\subsection sec-prep-xyz-change Changing the  Cartesian atomic coordinates
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The following example shows how to change Cartesian coordinates:
+
+\snippet example_protein_representation.cpp move-atoms
+
+\verbatim
+Distance between new and old center of mass: 2
+\endverbatim
+
+\sbl_begin{remark}(Advanced) Following the remark above, upon changing
+the coordinates, Cartesian coordinates *must* be accessed via the
+conformation and not the ESBTL data structures.  This is naturally
+taken care of by the get_x() get_y() get_z() functions.  (NB: to put
+it sharply, the user should not mine the data structures to access the
+hidden ESBTL data structures!)  \sbl_end{remark}
+
+\subsection sec-prep-internal-coords Accessing internal coordinates
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+In the following, we show how to access internal coordinates, namely
+  bond lengths,  valence angles, and dihedral angles. Note in particular
+that the latter can be used to produce the so-called
+<a HREF="https://en.wikipedia.org/wiki/Ramachandran_plot">  ramachandran plot</a>.
+See also Fig.  \ref  dihedral-angles-backbone.
+
+This first snippet illustrates iterators returning all internal
+coordinates, which are accessed via dedicated iterators:
+
+\snippet example_protein_representation.cpp int-coords
+
+\verbatim
+Mean bond length: 2.0449
+Mean valence angle: 1.63797
+Mean dihedral angle: 0.222753
+Mean phi angle: -1.05698
+Mean psi angle: 0.52554
+Mean omega angle: 0.425752
+\endverbatim
+
+
+This second snippet focuses on the dihedral angles associated with a
+given residue:
+
+\snippet example_protein_representation.cpp dihedral-per-residue
+
+\verbatim
+Residue 2 has Phi angle: -1.87983, Psi angle: 2.15193 and Omega angle: 3.11996
+Residue 33 has Phi angle: -1.04222, Psi angle: -0.895227 and Omega angle: -3.08817
+\endverbatim
+
+\anchor dihedral-angles-backbone
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/dihedral-angles-backbone.png" height="400"/>
+</td></tr>
+<tr><td class="caption">
+<b> Dihedral angles along the backbone of a polypeptide chain.</b>
+By convention, the three angles
+display, namely \eql{\Phi, \Psi, \omega},
+are associated with the i-th amino-acid.
+</td></tr>
+</table>
+</center>
+
+\subsection sec-prep-mutable-internal Changing the Internal Coordinates
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The class SBL::CSB::T_Polypeptide_chain_representation provides tools
@@ -322,76 +389,7 @@ Here is an example that :
 
 \li and prints the distance between the old and the new conformation.
 
-\example example_protein_representation_with_mutable_internal_coordinates.cpp
-
-\subsection sec-prep-xyz-change Changing the  Cartesian atomic coordinates
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-The following example shows how to change Cartesian coordinates:
-
-\snippet example_protein_representation.cpp move-atoms
-
-\verbatim
-Distance between new and old center of mass: 2
-\endverbatim
-
-\sbl_begin{remark}(Advanced) Following the remark above, upon changing
-the coordinates, Cartesian coordinates *must* be accessed via the
-conformation and not the ESBTL data structures.  This is naturally
-taken care of by the get_x() get_y() get_z() functions.  (NB: to put
-it sharply, the user should not mine the data structures to access the
-hidden ESBTL data structures!)  \sbl_end{remark}
-
-
-\subsection sec-prep-internal-coords Accessing internal coordinates
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-In the following, we show how to access internal coordinates, namely
-  bond lengths,  valence angles, and dihedral angles. Note in particular
-that the latter can be used to produce the so-called
-<a HREF="https://en.wikipedia.org/wiki/Ramachandran_plot">  ramachandran plot</a>.
-See also Fig.  \ref  dihedral-angles-backbone.
-
-This first snippet illustrates iterators returning all internal
-coordinates, which are accessed via dedicated iterators:
-
-\snippet example_protein_representation.cpp int-coords
-
-\verbatim
-Mean bond length: 2.0449
-Mean valence angle: 1.63797
-Mean dihedral angle: 0.222753
-Mean phi angle: -1.05698
-Mean psi angle: 0.52554
-Mean omega angle: 0.425752
-\endverbatim
-
-
-This second snippet focuses on the dihedral angles associated with a
-given residue:
-
-\snippet example_protein_representation.cpp dihedral-per-residue
-
-\verbatim
-Residue 2 has Phi angle: -1.87983, Psi angle: 2.15193 and Omega angle: 3.11996
-Residue 33 has Phi angle: -1.04222, Psi angle: -0.895227 and Omega angle: -3.08817
-\endverbatim
-
-\anchor dihedral-angles-backbone
-<center>
-<table  border="1" class="image">
-<tr><td>
-<IMG align="MIDDLE" src="../fig/dihedral-angles-backbone.png" height="400"/>
-</td></tr>
-<tr><td class="caption">
-<b> Dihedral angles along the backbone of a polypeptide chain.</b>
-By convention, the three angles
-display, namely \eql{\Phi, \Psi, \omega},
-are associated with the i-th amino-acid.
-</td></tr>
-</table>
-</center>
-
+\include "Protein_representation/example_protein_representation_with_mutable_internal_coordinates.cpp"
 
 \section sec-Protein_representation-impl Implementation and functionalities
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}

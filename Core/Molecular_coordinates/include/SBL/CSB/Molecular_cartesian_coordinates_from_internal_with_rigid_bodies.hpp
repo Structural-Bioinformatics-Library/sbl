@@ -78,7 +78,7 @@ namespace SBL
 
     /**
        \sbl_add_package_main_class{Molecular_coordinates, T_Molecular_cartesian_coordinates_from_internal_with_rigid_bodies,
-       Computes the cartesian coordinates from a set of internal coordinates\, the covalent structure of a molecule\, and rigid bodies.
+       Computes the cartesian coordinates from a set of internal coordinates\, the covalent structure of a molecule\, and rigid bodies.,
 
        \details  Computes the cartesian coordinates from a set of internal coordinates\, the covalent structure of a molecule\, and rigid bodies.
 

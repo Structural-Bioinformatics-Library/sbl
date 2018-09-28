@@ -528,7 +528,7 @@ namespace SBL
       //! \return Underlying covalent structure
       inline const Molecular_covalent_structure& get_covalent_structure()const;
 
-      //! \fn const Molecular_covalent_structure& get_covalent_structure_component()const
+      //! \fn const Molecular_covalent_structure& get_covalent_structure_component(int cc)const
       //! \brief Return the ith underlying covalent structure component
       //! \return ith Underlying covalent structure component
       inline const Molecular_covalent_structure& get_covalent_structure_component(int cc)const;

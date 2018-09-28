@@ -368,11 +368,10 @@ Later: rep is using matrices
 \section mol-coords-ic-from-cc Internal coordinates from cartesian coordinates
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-</b></p> Internal coordinates represent the geometry of a molecule in
-terms of bond lengths, valence angles, and dihedral angles \cite
-parsons2005practical .
+Internal coordinates represent the geometry of a molecule in terms of
+bond lengths, valence angles, and dihedral angles \cite parsons2005practical .
 
-<b><p>Equations.</b></p>
+<b>Equations.</b>
 Internal coordinates are defined as follows:
 
 
