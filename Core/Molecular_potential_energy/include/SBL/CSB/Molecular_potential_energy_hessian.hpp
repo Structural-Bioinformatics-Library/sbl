@@ -255,7 +255,8 @@ namespace SBL
 
     public:
 
-      inline void operator()(const ConformationType& C, const CovalentStructure& S, const Bond_angle_rep& angle, std::vector<Molar_energy_hessian_quantity>& hessian)const;
+      template <class Matrix>
+      inline void operator()(const ConformationType& C, const CovalentStructure& S, const Bond_angle_rep& angle, Matrix& hessian)const;
 
     };//end class T_Molecular_potential_energy_bond_angle_hessian_Urey_Bradley
 
@@ -300,7 +301,8 @@ namespace SBL
 
     public:
 
-      inline void operator()(const ConformationType& C, const CovalentStructure& S, const Torsion_angle_rep& angle, std::vector<Molar_energy_hessian_quantity>& hessian)const;
+      template <class Matrix>
+      inline void operator()(const ConformationType& C, const CovalentStructure& S, const Torsion_angle_rep& angle, Matrix& hessian)const;
 
     };//end class T_Molecular_potential_energy_torsion_angle_hessian_harmonic
 
@@ -393,7 +395,8 @@ namespace SBL
 
     public:
 
-      inline void operator()(const ConformationType& C, const CovalentStructure& S, const Torsion_angle_rep& angle, std::vector<Molar_energy_hessian_quantity>& hessian)const;
+      template <class Matrix>
+      inline void operator()(const ConformationType& C, const CovalentStructure& S, const Torsion_angle_rep& angle, Matrix& hessian)const;
 
     };//end class T_Molecular_potential_energy_torsion_angle_hessian_Fourier
 
@@ -438,7 +441,8 @@ namespace SBL
 
     public:
 
-      inline void operator()(const ConformationType& C, const CovalentStructure& S, const Torsion_angle_rep& angle, std::vector<Molar_energy_hessian_quantity>& hessian)const;
+      template <class Matrix>
+      inline void operator()(const ConformationType& C, const CovalentStructure& S, const Torsion_angle_rep& angle, Matrix& hessian)const;
 
     };//end class T_Molecular_potential_energy_torsion_angle_hessian_Ryckaert_Bellemans
 
@@ -664,7 +668,8 @@ namespace SBL
 
     public:
 
-      inline void operator()(const Conformation& C, const Covalent_structure& S, std::vector<Molar_energy_hessian_quantity>& hessian)const;
+      template <class Matrix>
+      inline void operator()(const Conformation& C, const Covalent_structure& S, Matrix& hessian)const;
 
     };//end class T_Molecular_potential_energy_contribution
 
@@ -700,7 +705,8 @@ namespace SBL
 
     public:
 
-      inline void operator()(const Conformation& C, const Covalent_structure& S, std::vector<Molar_energy_hessian_quantity>& hessian)const;
+      template <class Matrix>
+      inline void operator()(const Conformation& C, const Covalent_structure& S, Matrix& hessian)const;
 
     };//end class T_Molecular_potential_energy_contribution
 
@@ -722,7 +728,8 @@ namespace SBL
 
     public:
 
-      inline void operator()(const Conformation& C, const Covalent_structure& S, std::vector<Molar_energy_hessian_quantity>& hessian)const;
+      template <class Matrix>
+      inline void operator()(const Conformation& C, const Covalent_structure& S, Matrix& hessian)const;
 
     };//end class T_Molecular_potential_energy_hessian
 #endif
@@ -1170,46 +1177,23 @@ namespace SBL
 
 
     template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
+    template <class Matrix>
     void
-    T_Molecular_potential_energy_bond_angle_hessian_Urey_Bradley<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const Bond_angle_rep& angle, std::vector<Molar_energy_hessian_quantity>& hessian)const
+    T_Molecular_potential_energy_bond_angle_hessian_Urey_Bradley<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const Bond_angle_rep& angle, Matrix& hessian)const
     {
-      /*T_Molecular_covalent_structure_bond_length_hessian<ConformationType, CovalentStructure> bond_length_hessian;
-	std::array<FT,6> g = bond_length_hessian(C, S, S.get_particle_rep(angle, 0), S.get_particle_rep(angle, 2));
-	auto d = Internal_coordinates().get_distance(C, S, S.get_particle_rep(angle, 0), S.get_particle_rep(angle, 2))*Unit_system_traits::angstroms;
-	auto k = PotentialEnergyParameters::get_Urey_Bradley_force_constant(S, angle);
-	auto d0 = PotentialEnergyParameters::get_equilibrium_Urey_Bradley(S, angle);
-      
-	hessian[3*S.get_model_position(S.get_particle_rep(angle, 0))+0] += g[0]*2*k*(d - d0);
-	hessian[3*S.get_model_position(S.get_particle_rep(angle, 0))+1] += g[1]*2*k*(d - d0);
-	hessian[3*S.get_model_position(S.get_particle_rep(angle, 0))+2] += g[2]*2*k*(d - d0);
-	hessian[3*S.get_model_position(S.get_particle_rep(angle, 2))+0] += g[3]*2*k*(d - d0);
-	hessian[3*S.get_model_position(S.get_particle_rep(angle, 2))+1] += g[4]*2*k*(d - d0);
-	hessian[3*S.get_model_position(S.get_particle_rep(angle, 2))+2] += g[5]*2*k*(d - d0);*/
+      if(hessian.empty())
+	hessian.init(3*std::distance(S.particles_begin(), S.particles_end()));
+      assert(false);
     }
 
     template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
+    template <class Matrix>
     void
-    T_Molecular_potential_energy_torsion_angle_hessian_harmonic<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const Torsion_angle_rep& angle, std::vector<Molar_energy_hessian_quantity>& hessian)const
+    T_Molecular_potential_energy_torsion_angle_hessian_harmonic<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const Torsion_angle_rep& angle, Matrix& hessian)const
     {
-      /*T_Molecular_covalent_structure_torsion_angle_hessian<ConformationType, CovalentStructure> torsion_angle_hessian;
-	std::array<FT,12> g = torsion_angle_hessian(C, S, angle);
-	auto phi = Internal_coordinates().get_torsion_angle(C, S, angle)*Unit_system_traits::radians;
-	auto k = PotentialEnergyParameters::get_improper_angle_force_constant
-        (S,
-	S.get_particle_rep(angle, 0),
-	S.get_particle_rep(angle, 1),
-	S.get_particle_rep(angle, 2),
-	S.get_particle_rep(angle, 3));
-	auto phi0 = PotentialEnergyParameters::get_equilibrium_improper_angle
-        (S,
-	S.get_particle_rep(angle, 0),
-	S.get_particle_rep(angle, 1),
-	S.get_particle_rep(angle, 2),
-	S.get_particle_rep(angle, 3));
-
-	for(std::size_t i = 0; i < 4; i++)
-        for(std::size_t j = 0; j < 3; j++)
-	hessian[3*S.get_model_position(S.get_particle_rep(angle, i))+j] += g[3*i+j]*k*(phi - phi0)*Unit_system_traits::radians/Unit_system_traits::angstroms;*/
+      if(hessian.empty())
+	hessian.init(3*std::distance(S.particles_begin(), S.particles_end()));
+      assert(false);
     }
 
     template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
@@ -3207,77 +3191,23 @@ namespace SBL
 
 
     template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
+    template<class Matrix>
     void
-    T_Molecular_potential_energy_torsion_angle_hessian_Fourier<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const Torsion_angle_rep& angle, std::vector<Molar_energy_hessian_quantity>& hessian)const
+    T_Molecular_potential_energy_torsion_angle_hessian_Fourier<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const Torsion_angle_rep& angle, Matrix& hessian)const
     {
-      /*T_Molecular_covalent_structure_torsion_angle_hessian<ConformationType, CovalentStructure> torsion_angle_hessian;
-	std::array<FT,12> g = torsion_angle_hessian(C, S, angle);
-	auto phi = Internal_coordinates().get_torsion_angle(C, S, angle)*Unit_system_traits::radians;
-	//By convention :
-	//-- if cis configuration, the angle should be close to 0
-	//-- if trans configuration, the angle should be close to PI
-	typename Internal_coordinates::Isomerism_type orientation = Internal_coordinates().get_cis_trans_orientation(C, S, angle);
-	if(orientation == CGAL::sign(2*CGAL::abs(phi) - CGAL_PI))
-        phi = CGAL::sign(phi)*(CGAL_PI - CGAL::abs(phi));
-
-	auto a = PotentialEnergyParameters::get_dihedral_coefficient(S, S.get_particle_rep(angle, 0), 0);
-	auto b = PotentialEnergyParameters::get_dihedral_coefficient(S, S.get_particle_rep(angle, 0), 1);
-	auto c = PotentialEnergyParameters::get_dihedral_coefficient(S, S.get_particle_rep(angle, 0), 2);
-	auto d = PotentialEnergyParameters::get_dihedral_coefficient(S, S.get_particle_rep(angle, 0), 3);
-      
-      
-	FT sin1 = -SBL::GT::Trigonometric_interval_kernel::Get_sinus()(Unit_system_traits::value(phi));
-	FT sin2 = -SBL::GT::Trigonometric_interval_kernel::Get_sinus()(Unit_system_traits::value(2*phi));
-	FT sin3 = -SBL::GT::Trigonometric_interval_kernel::Get_sinus()(Unit_system_traits::value(3*phi));
-	FT sin4 = -SBL::GT::Trigonometric_interval_kernel::Get_sinus()(Unit_system_traits::value(4*phi));
-
-	auto val = a*sin1 - b*sin2 + c*sin3 - d*sin4;
-	if(orientation == CGAL::sign(2*CGAL::abs(phi) - CGAL_PI))
-        val *= -1;
-
-	for(std::size_t i = 0; i < 4; i++)
-        for(std::size_t j = 0; j < 3; j++)
-	hessian[3*S.get_model_position(S.get_particle_rep(angle, i))+j] += g[3*i+j]*val/Unit_system_traits::angstroms;*/
+      if(hessian.empty())
+	hessian.init(3*std::distance(S.particles_begin(), S.particles_end()));
+      assert(false);
     }
 
     template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
+    template <class Matrix>
     void
-    T_Molecular_potential_energy_torsion_angle_hessian_Ryckaert_Bellemans<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const Torsion_angle_rep& angle, std::vector<Molar_energy_hessian_quantity>& hessian)const
+    T_Molecular_potential_energy_torsion_angle_hessian_Ryckaert_Bellemans<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const Torsion_angle_rep& angle, Matrix& hessian)const
     {
-      /*T_Molecular_covalent_structure_torsion_angle_hessian<ConformationType, CovalentStructure> torsion_angle_hessian;
-	std::array<FT,12> g = torsion_angle_hessian(C, S, angle);
-	auto phi = Internal_coordinates().get_torsion_angle(C, S, angle)*Unit_system_traits::radians;
-	//By convention :
-	//-- if cis configuration, the angle should be close to 0
-	//-- if trans configuration, the angle should be close to PI
-	typename Internal_coordinates::Isomerism_type orientation = Internal_coordinates().get_cis_trans_orientation(C, S, angle);
-	if(orientation == CGAL::sign(2*CGAL::abs(phi) - CGAL_PI))
-        phi = CGAL::sign(phi)*(CGAL_PI - CGAL::abs(phi));
-
-	//Values obtained from Gromacs
-	auto C1 = 12.16*Unit_system_traits::kilojoule/Unit_system_traits::moles/Unit_system_traits::radians;
-	auto C2 = -13.12*Unit_system_traits::kilojoule/Unit_system_traits::moles/Unit_system_traits::radians;
-	auto C3 = -3.06*Unit_system_traits::kilojoule/Unit_system_traits::moles/Unit_system_traits::radians;
-	auto C4 = 26.24*Unit_system_traits::kilojoule/Unit_system_traits::moles/Unit_system_traits::radians;
-	auto C5 = -31.5*Unit_system_traits::kilojoule/Unit_system_traits::moles/Unit_system_traits::radians;
-      
-	FT cos1 = SBL::GT::Trigonometric_interval_kernel::Get_cosine()(Unit_system_traits::value(phi - CGAL_PI));
-	FT sin1 = -SBL::GT::Trigonometric_interval_kernel::Get_sinus()(Unit_system_traits::value(phi - CGAL_PI));
-	FT cos2 = cos1*cos1;
-	FT sin2 = 2*cos1*sin1;
-	FT sin3 = cos1*sin2 + sin1*cos2;
-	FT cos4 = cos2*cos2;
-	FT sin4 = sin2*sin2;
-	FT sin5 = sin4*cos1 + cos4*sin1;
-
-	FT val = (C1*sin1 + C2*sin2 + C3*sin3 + C4*sin4 + C5*sin5);
-	if(orientation == CGAL::sign(2*CGAL::abs(phi) - CGAL_PI))
-        val *= -1;
-
-
-	for(std::size_t i = 0; i < 4; i++)
-        for(std::size_t j = 0; j < 3; j++)
-	hessian[3*S.get_model_position(S.get_particle_rep(angle, i))+j] += g[3*i+j]*val*Unit_system_traits::radians/Unit_system_traits::angstroms;*/
+      if(hessian.empty())
+	hessian.init(3*std::distance(S.particles_begin(), S.particles_end()));
+      assert(false);
     }
 
     template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
@@ -3285,7 +3215,9 @@ namespace SBL
     void
     T_Molecular_potential_energy_torsion_angle_hessian_in_linear_structure<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const Torsion_angle_rep& angle, Matrix& hessian)const
     {
-
+      if(hessian.empty())
+	hessian.init(3*std::distance(S.particles_begin(), S.particles_end()));
+      assert(false);
     }
 
 
@@ -3452,23 +3384,19 @@ namespace SBL
     {
       Term term;
       if(hessian.empty())
-	{
-	  hessian.init(3*std::distance(S.particles_begin(), S.particles_end()));
-	  //hessian.reserve(3*std::distance(S.particles_begin(), S.particles_end()));
-	}
+	hessian.init(3*std::distance(S.particles_begin(), S.particles_end()));
       for(typename Visitor::Iterator it = Visitor::begin(S); it != Visitor::end(S); it++)
         term(C, S, *it, hessian);
     }
 #else
     template <class Visitor, class Term>
+    template <class Matrix>
     void
-    T_Molecular_potential_energy_hessian_contribution<Visitor, Term>::operator()(const Conformation& C, const Covalent_structure& S, std::vector<Molar_energy_hessian_quantity>& hessian)const
+    T_Molecular_potential_energy_hessian_contribution<Visitor, Term>::operator()(const Conformation& C, const Covalent_structure& S, Matrix& hessian)const
     {
       if(hessian.empty())
-	{
-	  hessian.resize(3*std::distance(S.particles_begin(), S.particles_end()), 0.*Molar_energy_hessian_quantity());
-	  hessian.reserve(3*std::distance(S.particles_begin(), S.particles_end()));
-	}
+	hessian.init(3*std::distance(S.particles_begin(), S.particles_end()));
+
       Term term;
       for(typename Visitor::Iterator it = Visitor::begin(S); it != Visitor::end(S); it++)
         term(C, S, *it, hessian);
@@ -3478,22 +3406,21 @@ namespace SBL
 
 #ifndef BOOST_NO_CXX11_VARIADIC_TEMPLATES
     template <class Contribution, typename... Contributions>
+    template <class Matrix>
     void
-    T_Molecular_potential_energy_hessian<Contribution, Contributions...>::operator()(const Conformation& C, const Covalent_structure& S, std::vector<Molar_energy_hessian_quantity>& hessian)const
+    T_Molecular_potential_energy_hessian<Contribution, Contributions...>::operator()(const Conformation& C, const Covalent_structure& S, Matrix& hessian)const
     {
       T_Molecular_potential_energy_hessian<Contribution>()(C, S, hessian);
       T_Molecular_potential_energy_hessian<Contributions...>()(C, S, hessian);
     }
     template <class Contribution>
+    template <class Matrix> 
     void
-    T_Molecular_potential_energy_hessian<Contribution>::operator()(const Conformation& C, const Covalent_structure& S, std::vector<Molar_energy_hessian_quantity>& hessian)const
+    T_Molecular_potential_energy_hessian<Contribution>::operator()(const Conformation& C, const Covalent_structure& S, Matrix& hessian)const
     {
       Contribution c;
       if(hessian.empty())
-	{
-	  hessian.resize(3*std::distance(S.particles_begin(), S.particles_end()), 0.*Molar_energy_hessian_quantity());
-	  hessian.reserve(3*std::distance(S.particles_begin(), S.particles_end()));
-	}
+	hessian.init(3*std::distance(S.particles_begin(), S.particles_end()));
       c(C, S, hessian);
     }
 #endif

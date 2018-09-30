@@ -105,6 +105,13 @@ typedef SBL::CSB::T_Molecular_potential_energy_hessian_contribution<Non_bonded_v
 
 typedef Electrostatic_hessian_contribution::Molar_energy_hessian_quantity Molar_energy_hessian_quantity;
 
+typedef SBL::CSB::T_Molecular_potential_energy_hessian
+<Bond_length_hessian_contribution,
+ Bond_angle_hessian_contribution,
+ Torsion_angle_hessian_contribution,
+ Lennard_Jones_hessian_contribution,
+ Electrostatic_hessian_contribution>           Molecular_potential_energy_hessian;
+
 typedef SBL::CSB::T_Molecular_potential_energy<Bonded_contributions,
                                                Non_bonded_contributions> Molecular_potential_energy;
 

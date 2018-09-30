@@ -118,6 +118,12 @@ int main(int argv, char** argc){
 
         std::cout << "computing hessian direct computation...";
         Matrix hess(num_atoms);
+	Molecular_potential_energy_hessian calc;
+        calc(conformation_loader.get_geometric_model_ensemble()[i], S,hess);
+        std::cout << "done" << std::endl;
+	
+        std::cout << "computing contribution by contribution...";
+        hess.init(num_atoms);
         ah(conformation_loader.get_geometric_model_ensemble()[i], S,hess);
         lh(conformation_loader.get_geometric_model_ensemble()[i], S,hess);
         LJh(conformation_loader.get_geometric_model_ensemble()[i], S,hess);
