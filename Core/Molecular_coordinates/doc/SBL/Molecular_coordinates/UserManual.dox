@@ -368,7 +368,7 @@ Later: rep is using matrices
 \section mol-coords-ic-from-cc Internal coordinates from cartesian coordinates
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-Internal coordinates represent the geometry of a molecule in terms of
+Primitive internal coordinates represent the geometry of a molecule in terms of
 bond lengths, valence angles, and dihedral angles \cite parsons2005practical .
 
 <b>Equations.</b>
@@ -428,7 +428,7 @@ dihedral angle is expected to be \sbl_eql{\pi}, while in the
 The computation of cc from ic is more delicate. This is a greedy
 process, where the xyz coordinates of a given atom are set from a
 context of atoms whose cc are known.  We call this particular
-operation the embedding of the atom.  Therefore two aspects must be
+operation the <b>embedding</b> of the atom.  Therefore two aspects must be
 taken into account:
 
 
@@ -445,6 +445,8 @@ We define:
 \sbl_begin{definition}
 A rigid body is a set of atoms corresponding to a connected component of the covalent graph, such 
 that all IC of this subgraph are non mutable.
+
+A rigid body is specified by a vector of particles in the covalent structure -- the particles inducing the connected component.
 \sbl_end{definition}
 
 In the following, we detail these three aspects.
@@ -483,11 +485,10 @@ fourth point.
 
 
 The efficient traversal of the covalent structure  hinges on tree key elements:
-\li Chooce of  the starting points or seed
+\li Choice of  the starting points or seed
 \li Preprocessing embedding order near the seed
 \li Traversing the graph
 
-TO BE DETAILED
 
 \subsection mol-coords-cart-rigid-body-impl Implementation
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -518,8 +519,8 @@ the methods
 SBL::CSB::T_Molecular_cartesian_coordinates_from_internal_with_rigid_bodies::add_rigid_body
 and
 SBL::CSB::T_Molecular_cartesian_coordinates_from_internal_with_rigid_bodies::add_rigid_bodies
-that take one or a range of rigid bodies. A rigid body is simply a
-vector of particles in the covalent structure.
+that take one or a range of rigid bodies. A specified above, a rigid
+body is simply a vector of particles in the covalent structure.
 
 It is possible to remove all rigid bodies through the method
 SBL::CSB::T_Molecular_cartesian_coordinates_from_internal_with_rigid_bodies::reset,
