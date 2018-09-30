@@ -137,6 +137,36 @@ namespace SBL
 
       //! Get the number of cols
       std::size_t get_num_col(void)const;
+
+      //! @}
+      //! \name I/O
+      //! @{
+
+    public:
+
+      friend std::ostream& operator<<(std::ostream& out, const Self& M)
+      {
+	out << M.get_num_row() << " " << M.get_num_col();
+	for(std::size_t row = 0; row < M.get_num_row(); row++){
+	  out << std::endl << M.at(row, 0);
+	  for(std::size_t col = 1; col < M.get_num_col(); col++)
+	    out << " " << M.at(row, col);
+	}
+
+	return out;
+      }
+
+      friend std::istream& operator>>(std::istream& in, Self& M)
+      {
+	std::size_t rows, cols;
+	in >> rows >> cols;
+	M.init(rows, cols);
+	for(std::size_t row = 0; row < M.get_num_row(); row++)
+	  for(std::size_t col = 0; col < M.get_num_col(); col++)
+	    in >> M.at(row, col);
+
+	return in;
+      }
       
       //! @}
       
@@ -216,6 +246,42 @@ namespace SBL
       //! Get the number of cols
       std::size_t get_num_col(void)const;
       
+      //! @}
+      //! \name I/O
+      //! @{
+
+    public:
+
+      friend std::ostream& operator<<(std::ostream& out, const Self& M)
+      {
+	out << M.get_num_row() << " " << M.get_num_col();
+	for(std::size_t row = 0; row < M.get_num_row(); row++){
+	  out << std::endl << M.at(row, 0);
+	  for(std::size_t col = 1; col < M.get_num_col(); col++)
+	    out << " " << M.at(row, col);
+	}
+
+	return out;
+      }
+
+      friend std::istream& operator>>(std::istream& in, Self& M)
+      {
+	std::size_t rows, cols;
+	in >> rows >> cols;
+	M.init(rows, cols);
+	for(std::size_t row = 0; row < M.get_num_row(); row++)
+	  for(std::size_t col = 0; col < M.get_num_col(); col++){
+	    NT val;
+	    in >> val;
+	    if(val != 0)
+	      M.at(row, col) = val;
+	  }
+
+	return in;
+      }
+      
+      //! @}
+      
     };//end class T_Matrix_sparse
 
     /**
@@ -284,7 +350,37 @@ namespace SBL
       std::size_t get_num_col(void)const;
       
       //! @}
+      //! \name I/O
+      //! @{
+
+    public:
+
+      friend std::ostream& operator<<(std::ostream& out, const Self& M)
+      {
+	out << M.get_num_row() << " " << M.get_num_col();
+	for(std::size_t row = 0; row < M.get_num_row(); row++){
+	  out << std::endl << M.at(row, 0);
+	  for(std::size_t col = 1; col < M.get_num_col(); col++)
+	    out << " " << M.at(row, col);
+	}
+
+	return out;
+      }
+
+      friend std::istream& operator>>(std::istream& in, Self& M)
+      {
+	std::size_t rows, cols;
+	in >> rows >> cols;
+	M.init(rows);
+	for(std::size_t row = 0; row < M.get_num_row(); row++)
+	  for(std::size_t col = 0; col < M.get_num_col(); col++)
+	    in >> M.at(row, col);
+
+	return in;
+      }
       
+      //! @}
+            
     };//end class T_Matrix_sym
     
     /**
@@ -352,6 +448,42 @@ namespace SBL
       //! Get the number of cols
       std::size_t get_num_col(void)const;
       
+      //! @}
+      //! \name I/O
+      //! @{
+
+    public:
+
+      friend std::ostream& operator<<(std::ostream& out, const Self& M)
+      {
+	out << M.get_num_row() << " " << M.get_num_col();
+	for(std::size_t row = 0; row < M.get_num_row(); row++){
+	  out << std::endl << M.at(row, 0);
+	  for(std::size_t col = 1; col < M.get_num_col(); col++)
+	    out << " " << M.at(row, col);
+	}
+
+	return out;
+      }
+
+      friend std::istream& operator>>(std::istream& in, Self& M)
+      {
+	std::size_t rows, cols;
+	in >> rows >> cols;
+	M.init(rows);
+	for(std::size_t row = 0; row < M.get_num_row(); row++)
+	  for(std::size_t col = 0; col < M.get_num_col(); col++){
+	    NT val;
+	    in >> val;
+	    if(val != 0)
+	      M.at(row, col) = val;
+	  }
+
+	return in;
+      }
+      
+      //! @}
+            
     };//end class T_Matrix_sym_sparse
     
     template<class NT>
