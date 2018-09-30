@@ -2,6 +2,11 @@
 
 #include <iostream>
 #include "Force_field_atomic_amber_hess.hpp"
+#include <SBL/CSB/Matrix.hpp>
+typedef SBL::CSB::T_Matrix<FT> Matrix;
+//typedef SBL::CSB::T_Matrix_sparse<FT> Matrix;
+//typedef SBL::CSB::T_Matrix_sym<FT> Matrix;
+//typedef SBL::CSB::T_Matrix_sym_sparse<FT> Matrix;
 
 struct Options
 {
@@ -112,7 +117,7 @@ int main(int argv, char** argc){
 
 
         std::cout << "computing hessian direct computation...";
-        SBL::CSB::Matrix<FT > hess(num_atoms,num_atoms);
+        Matrix hess(num_atoms);
         ah(conformation_loader.get_geometric_model_ensemble()[i], S,hess);
         lh(conformation_loader.get_geometric_model_ensemble()[i], S,hess);
         LJh(conformation_loader.get_geometric_model_ensemble()[i], S,hess);
@@ -121,7 +126,7 @@ int main(int argv, char** argc){
         std::cout << "done" << std::endl;
 
         std::cout << "numerical computation of hessian..." ;
-        SBL::CSB::Matrix<FT > hess2(num_atoms,num_atoms);
+        Matrix hess2(num_atoms);
         Molecular_potential_energy_numerical_hessian_angles aaa;aaa(conformation_loader.get_geometric_model_ensemble()[i], S,hess2);
         std::cout <<"done" << std::endl;
 
