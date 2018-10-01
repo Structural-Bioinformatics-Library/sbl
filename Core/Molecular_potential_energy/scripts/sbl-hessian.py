@@ -1,3 +1,4 @@
+ #!/usr/bin/python3
  
 import sympy
 from sympy import Symbol
@@ -43,6 +44,8 @@ phi0 = Symbol('phi0')
 k_angle = Symbol('k_angle')
 k_torsion = Symbol('k_torsion')
 d_eq = Symbol('d_eq')
+ub_k  = Symbol('ub_k')
+ub_eq  = Symbol('ub_eq')
 pn = Symbol('pn')
 PI = Symbol('CGAL_PI')
 
@@ -83,6 +86,10 @@ def bond_length(p,q):
 def bond_length_energy(p,q):
 	d = bond_length(p,q) - d_eq
 	return k * d *d /2
+
+def UB_bond_energy(p,q):
+	d = bond_length(p,q) - ub_eq
+	return ub_k * d *d /2
 
 
 #######################################################################################################################################################################
@@ -136,6 +143,15 @@ def torsion_angle_energy3(p,q,r,s):
 	phi2 = - (PI - phi)
 	cos = sympy.cos(pn * phi2 - phi0)
 	return k_torsion * (1+cos)
+    
+def torsion_angle_fourier_energy(p,q,r,s):
+	phi = -torsion_angle(p,q,r,s)
+	phi2 = - (PI - phi)
+	cos1 = sympy.cos(phi2)
+	cos2 = sympy.cos(2*phi2)
+	cos3 = sympy.cos(3*phi2)
+	cos4 = sympy.cos(4*phi2)
+	return a*(1 + cos1) + b*(1 - cos2) + c*(1 + cos3) + d*(1 - cos4)
 
 #######################################################################################################################################################################
 #compute the hessian
@@ -425,6 +441,89 @@ def print_torsion_angle_energy_hessian():
 	#redirect print to consol
 	sys.stdout = orig_stdout
 
+#Prints out the necessary C++ code for computing the torsion angle gradient.
+def print_torsion_angle_fourier_energy_hessian():
+	#first compute hessian
+	l = [xi,yi,zi,xj,yj,zj,xk,yk,zk,xl,yl,zl]
+	H=[]
+	for s1 in l:
+		for s2 in l:
+			H.append(get_partial(torsion_angle_fourier_energy(pi, pj, pk,pl), s1,s2))
+		
+	#then factorize
+	[H2,exprlist,symbollist] = factorize.factorizeMultipleExpression(H,2)
+		
+	#redirect print to file
+	orig_stdout = sys.stdout
+	f = open('energy_hessian.hpp', 'a')
+	sys.stdout = f
+	
+	#finally, print C++ code
+	print("")
+	print("")
+	print("template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>")
+	print("template <class Matrix>")
+	print("void T_Molecular_potential_energy_torsion_angle_hessian_Fourier<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const Torsion_angle_rep& angle, Matrix& hessian)const{")
+	print("")
+	print("	typename CovalentStructure::Particle_rep p = S.get_particle_rep(angle, 0);")
+	print("	typename CovalentStructure::Particle_rep q = S.get_particle_rep(angle, 1);")
+	print("	typename CovalentStructure::Particle_rep r = S.get_particle_rep(angle, 2);")
+	print("	typename CovalentStructure::Particle_rep s = S.get_particle_rep(angle, 3);")
+	print("")
+	print("")
+	print(" FT a = PotentialEnergyParameters::get_dihedral_coefficient(S, p, 0);")
+	print(" FT b = PotentialEnergyParameters::get_dihedral_coefficient(S, p, 1);")
+	print(" FT c = PotentialEnergyParameters::get_dihedral_coefficient(S, p, 2);")
+	print(" FT d = PotentialEnergyParameters::get_dihedral_coefficient(S, p, 3);")
+	print("")
+	print("")
+	print("	std::array<int,4> indexes = {S.get_model_position(p),S.get_model_position(q),S.get_model_position(r),S.get_model_position(s)};")
+	print("")
+	print("")
+	print("	FT xi = S.get_x(C, p);")
+	print("	FT yi = S.get_y(C, p);")
+	print("	FT zi = S.get_z(C, p);")
+	print("	FT xj = S.get_x(C, q);")
+	print("	FT yj = S.get_y(C, q);")
+	print("	FT zj = S.get_z(C, q);")
+	print("	FT xk = S.get_x(C, r);")
+	print("	FT yk = S.get_y(C, r);")
+	print("	FT zk = S.get_z(C, r);")
+	print("	FT xl = S.get_x(C, s);")
+	print("	FT yl = S.get_y(C, s);")
+	print("	FT zl = S.get_z(C, s);")
+	print("")
+	
+	
+	print("	FT phi = Internal_coordinates().get_torsion_angle(C, S, angle);")
+	print("	//By convention :")
+	print("	//-- if cis configuration, the angle should be close to 0")
+	print("	//-- if trans configuration, the angle should be close to PI")
+	print("	typename Internal_coordinates::Isomerism_type orientation = Internal_coordinates().get_cis_trans_orientation(C, S, angle);")
+	
+	
+	
+	print("")
+	print("")	
+	
+	for i in range(len(exprlist_)):
+		index = len(exprlist_) - i - 1
+		print("			auto " + symbollist_[index].name + " = " + sympy.printing.ccode(exprlist_[index]) + ';')
+		
+	print("")
+	print("")
+	for i in range(4):
+		for j in range(4): 
+			for k in range(3):
+				for l in range(3):
+					indexi = "3*indexes["+str(i)+"]+"+str(k)
+					indexj = "3*indexes["+str(j)+"]+"+str(l)
+					print("			hessian.at("+indexi+","+indexj+") += " + sympy.printing.ccode(H[(3*i+k)*12 + 3*j+l]) + ";")
+	print("}")
+	
+	#redirect print to consol
+	sys.stdout = orig_stdout
+
 #Prints out the necessary C++ code for computing the bond length hessian
 def print_bond_length_energy_hessian():
 	#first compute hessian
@@ -460,6 +559,64 @@ def print_bond_length_energy_hessian():
 	print("	FT xj = S.get_x(C, p.second);")
 	print("	FT yj = S.get_y(C, p.second);")
 	print("	FT zj = S.get_z(C, p.second);")
+	print("")
+	
+	
+	for i in range(len(exprlist)):
+		index = len(exprlist) - i - 1
+		print("	auto " + symbollist[index].name + " = " + sympy.printing.ccode(exprlist[index]) + ';')
+		
+	print("")
+	print("")
+	for i in range(2):
+		for j in range(2): 
+			for k in range(3):
+				for l in range(3):
+					indexi = "3*indexes["+str(i)+"]+"+str(k)
+					indexj = "3*indexes["+str(j)+"]+"+str(l)
+					print("	hessian.at("+indexi+","+indexj+") += " + sympy.printing.ccode(H[(3*i+k)*6 + 3*j+l]) + ";")	     
+	print("}")
+	
+	#redirect print to consol
+	sys.stdout = orig_stdout
+
+#Prints out the necessary C++ code for computing the bond length hessian
+def print_bond_angle_UB_energy_hessian():
+	#first compute hessian
+	l = [xi,yi,zi,xj,yj,zj]
+	H=[]
+	for s1 in l:
+		for s2 in l:
+			H.append(get_partial(UB_bond_energy(pi, pj), s1,s2))
+		
+	#then factorize
+	[H2,exprlist,symbollist] = factorize.factorizeMultipleExpression(H,2)
+	
+	#redirect print to file
+	orig_stdout = sys.stdout
+	f = open('energy_hessian.hpp', 'a')
+	sys.stdout = f
+	
+	#finally, print C++ code
+	print("")
+	print("")
+	print("template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>")
+	print("template <class Matrix>")
+	print("void  T_Molecular_potential_energy_bond_angle_hessian_Urey_Bradley<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const Bond_angle_rep& angle, Matrix& hessian)const")
+	print("")
+	print("	typename CovalentStructure::Particle_rep p = S.get_particle(angle, 0);")
+	print("	typename CovalentStructure::Particle_rep a = S.get_particle(angle, 2);")
+	print("	std::array<int,2> indexes = {S.get_model_position(p),S.get_model_position(q)};")
+	print("")
+	print("	auto ub_k = PotentialEnergyParameters::get_Urey_Bradley_force_constant(S, angle);")
+	print("	auto ub_eq = PotentialEnergyParameters::get_equilibrium_Urey_Bradley(S, angle);")
+	print("")
+	print("	FT xi = S.get_x(C, p);")
+	print("	FT yi = S.get_y(C, p);")
+	print("	FT zi = S.get_z(C, p);")
+	print("	FT xj = S.get_x(C, q);")
+	print("	FT yj = S.get_y(C, q);")
+	print("	FT zj = S.get_z(C, q);")
 	print("")
 	
 	
@@ -611,6 +768,8 @@ def get_bond_angle_hessian():
 #then compute hessian
 #print_electrostatic_energy_hessian()
 #print_LJ_energy_hessian()
-print_bond_length_energy_hessian()
+#print_bond_length_energy_hessian()
 #print_bond_angle_energy_hessian()
 #print_torsion_angle_energy_hessian()
+#print_bond_angle_UB_energy_hessian()
+print_torsion_angle_fourier_energy_hessian()
