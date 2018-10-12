@@ -203,6 +203,87 @@ order to work properly, the admin branch should be regularly
 up-to-date with the develop branch.
 
 
+\section contributor-coding Coding style
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+In the following, we provide selected recommendations for C++ coding.
+
+\subsection contributor-coding-file  File organization
+
+\li First declare the list of classes implemented in the file.
+
+
+
+\subsection contributor-coding-class Class description
+
+\li Ordering: it  is recommended to comply with the following ordering:
+
+types, attributes, constructors, functors (if any), functions sorted by functionality.
+
+
+\li Blocks. To ease reading, blocks of declaration are recommended. These can in particular be
+isolated / materialized by the keywords private / public. Also, use
+doxygen tags to specify the name of the bloc namely
+
+\verbatim
+(//! @} Accessors @{).
+\endverbatim
+
+\li  Method: declaration versus implementation. Avoid implementating
+while declaring, unless the method is very concise -- and is likely to
+be inlined.
+
+\li End the class with  //end class <nom_class>
+
+
+
+\subsection contributor-coding-types Types defined in a class
+
+\li Only those types used in the class interface must be public; that is, all internal types must
+be private.
+
+\li Use the following conventions:
+
+<ol>
+<li>	Template parameters: single word (no blank), first letter of each word capitalized.
+</li>
+
+<li>	Template classes: prefixed with "T_", then the first word starting with a capital letter, then
+	the remaining words separated by underscores.
+</li>
+
+<li>	All other types: first letter capitalized, remaining words separated by underscores.
+</li>
+
+</ol>
+
+
+
+\subsection contributor-class-attributes  Class attributes
+
+\li Favor those which are private or protected. Define accessors modifiers to manipulate them -- instead of returning references
+or pointers.
+
+\li static attribute: s_my_attribute
+
+\li non static attribute: m_my_attribute
+
+\li constant in uppercase,  with words separated by underscores
+
+\li  variables in lowercase, with words separated by underscores
+
+\li  methods: lowercase, with words separated by underscores
+
+
+\subsection contributor-impl Class implementation
+
+\li body of method: short -- fit on a screen that is circa 50 lines. split into subroutines if needed.
+
+\li  code duplication via copy-paste is forbidden
+
+\li  variables with identical names is nested scopes: to be avoided. this bad practice is often resorted to for iterators, which
+are all called it or it_beg or it_end.
+
 
 
 */
