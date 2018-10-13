@@ -9,6 +9,7 @@
 
 #include <SBL/CSB/Molecular_potential_energy.hpp>
 #include <SBL/CSB/Molecular_potential_energy_gradient.hpp>
+#include <SBL/CSB/Molecular_potential_energy_hessian.hpp>
 #include <SBL/IO/Potential_energy_parameters.hpp>
 #include <SBL/CSB/Particle_info_string.hpp>
 #include <CGAL/Interval_nt.h>
@@ -27,8 +28,8 @@ typedef SBL::Models::T_Conformation_traits<Conformation>       Conformation_trai
 typedef SBL::Models::T_Conformations_file_loader<Conformation> Conformations_loader;
 
 //Potential Energy definition
-//typedef SBL::Models::T_Unit_system_traits_none_AKMA<FT> UST_base;
-typedef SBL::Models::T_Unit_system_traits_AKMA<FT> UST_base;
+typedef SBL::Models::T_Unit_system_traits_none_AKMA<FT> UST_base;
+//typedef SBL::Models::T_Unit_system_traits_AKMA<FT> UST_base;
 typedef SBL::Models::T_Unit_system_traits_for_potential_energy<UST_base> Unit_system_traits;
 //Potential energy
 typedef SBL::IO::T_Potential_energy_parameters<Covalent_structure, Unit_system_traits>  Potential_energy_parameters;
@@ -46,6 +47,9 @@ typedef SBL::CSB::T_Molecular_potential_energy
 <Potential_energy_bonded, Potential_energy_non_bonded>                                  Molecular_potential_energy;
 typedef SBL::CSB::T_Molecular_potential_energy_numerical_gradient
 <Molecular_potential_energy, Potential_energy_parameters>                               Molecular_potential_energy_numerical_gradient;
+
+typedef SBL::CSB::T_Molecular_potential_energy_numerical_hessian
+<Molecular_potential_energy, Potential_energy_parameters>                               Molecular_potential_energy_numerical_hessian;
 
 typedef Unit_system_traits::Molar_energy_quantity                                       Molar_energy;
 typedef Unit_system_traits::Molar_energy_gradient_quantity                              Molar_energy_gradient;

@@ -162,6 +162,9 @@ namespace SBL {
       typedef FT                  Molar_energy_gradient_unit;
       typedef FT                  Molar_energy_gradient_quantity;
       
+      typedef FT                  Molar_energy_hessian_unit;
+      typedef FT                  Molar_energy_hessian_quantity;
+      
     };
     template <class NT>
     class T_Unit_system_traits_for_potential_energy<T_Unit_system_traits_none_MD<NT> > : public T_Unit_system_traits_none_MD<NT>
@@ -188,6 +191,9 @@ namespace SBL {
       
       typedef FT                  Molar_energy_gradient_unit;
       typedef FT                  Molar_energy_gradient_quantity;
+      
+      typedef FT                  Molar_energy_hessian_unit;
+      typedef FT                  Molar_energy_hessian_quantity;
       
     };
     
