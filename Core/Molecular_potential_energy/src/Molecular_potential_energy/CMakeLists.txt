@@ -12,7 +12,6 @@ if(SBL_FOUND)
     create_sbl_application(sbl-energy-BLN) 
     create_sbl_application(sbl-energy-charmm) 
     create_sbl_application(sbl-energy-amber) 
-    create_sbl_application(sbl-hessian-amber) 
   endif()
 endif()
 

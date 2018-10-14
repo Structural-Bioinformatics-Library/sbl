@@ -1256,35 +1256,35 @@ namespace SBL
 	  for(std::size_t j = 0; j < dim; j++){
             if( i == j){
 	      SBL::Models::T_Conformation_traits<Conformation>::at(Cx, i) = SBL::Models::T_Conformation_traits<Conformation>::at(C, i) - epsilon;
-	      auto a = energy(Cx,S);
+	      auto a = PotentialEnergyParameters::Unit_system_traits::value(energy(Cx,S));
 
 	      SBL::Models::T_Conformation_traits<Conformation>::at(Cx, i) = SBL::Models::T_Conformation_traits<Conformation>::at(C, i);
-	      auto b = energy(Cx,S);
+	      auto b = PotentialEnergyParameters::Unit_system_traits::value(energy(Cx,S));
 
 	      SBL::Models::T_Conformation_traits<Conformation>::at(Cx, i) = SBL::Models::T_Conformation_traits<Conformation>::at(C, i) + epsilon;
-	      auto c = energy(Cx,S);
+	      auto c = PotentialEnergyParameters::Unit_system_traits::value(energy(Cx,S));
 
 	      SBL::Models::T_Conformation_traits<Conformation>::at(Cx, i) = SBL::Models::T_Conformation_traits<Conformation>::at(C, i);
 
 		
-	      hessian.at(i,j) = 1./(epsilon*epsilon) * (a - 2*b + c);
+	      hessian.at(i,j) = 1./(epsilon*epsilon) * (a - 2.*b + c);
             }
             else{
 	      SBL::Models::T_Conformation_traits<Conformation>::at(Cx, i) = SBL::Models::T_Conformation_traits<Conformation>::at(C, i) - epsilon;
 	      SBL::Models::T_Conformation_traits<Conformation>::at(Cx, j) = SBL::Models::T_Conformation_traits<Conformation>::at(C, j) - epsilon;
-	      auto a = energy(Cx,S);
+	      auto a = PotentialEnergyParameters::Unit_system_traits::value(energy(Cx,S));
 
 	      SBL::Models::T_Conformation_traits<Conformation>::at(Cx, i) = SBL::Models::T_Conformation_traits<Conformation>::at(C, i) + epsilon;
 	      SBL::Models::T_Conformation_traits<Conformation>::at(Cx, j) = SBL::Models::T_Conformation_traits<Conformation>::at(C, j) + epsilon;
-	      auto b = energy(Cx,S);
+	      auto b = PotentialEnergyParameters::Unit_system_traits::value(energy(Cx,S));
 
 	      SBL::Models::T_Conformation_traits<Conformation>::at(Cx, i) = SBL::Models::T_Conformation_traits<Conformation>::at(C, i) + epsilon;
 	      SBL::Models::T_Conformation_traits<Conformation>::at(Cx, j) = SBL::Models::T_Conformation_traits<Conformation>::at(C, j) - epsilon;
-	      auto c = energy(Cx,S);
+	      auto c = PotentialEnergyParameters::Unit_system_traits::value(energy(Cx,S));
 
 	      SBL::Models::T_Conformation_traits<Conformation>::at(Cx, i) = SBL::Models::T_Conformation_traits<Conformation>::at(C, i) - epsilon;
 	      SBL::Models::T_Conformation_traits<Conformation>::at(Cx, j) = SBL::Models::T_Conformation_traits<Conformation>::at(C, j) + epsilon;
-	      auto d = energy(Cx,S);
+	      auto d = PotentialEnergyParameters::Unit_system_traits::value(energy(Cx,S));
 
 	      SBL::Models::T_Conformation_traits<Conformation>::at(Cx, i) = SBL::Models::T_Conformation_traits<Conformation>::at(C, i);
 	      SBL::Models::T_Conformation_traits<Conformation>::at(Cx, j) = SBL::Models::T_Conformation_traits<Conformation>::at(C, j);
