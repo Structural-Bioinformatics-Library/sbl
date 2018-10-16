@@ -89,8 +89,79 @@ int main(int argc, char *argv[])
   rigidbody[0]=a;rigidbody[1]=b;rigidbody[2]=c;rigidbody[3]=D;
   rigidbodies[0]=rigidbody;
   Cartesian_coordinates cc(S);
+  std::cout <<  " Test Order context Body Bodies " << std::endl;
+  cc.set_context(ABC,D);
+  Conformation C4 = cc(bond_distances, bond_angles, dihedral_angles, C);
+  std::cout << "lRMSD computed coordinates vs original ones using valid initial context: " << LRMSD()(C, C4) << std::endl;
   cc.add_rigid_body(rigidbody);
   Conformation C2 = cc(bond_distances, bond_angles, dihedral_angles, C);
+  std::cout << "lRMSD computed coordinates vs original ones using valid rigid body: " << LRMSD()(C, C2) << std::endl;
+  cc.add_rigid_bodies(rigidbodies.begin(),rigidbodies.end());
+  Conformation C3 = cc(bond_distances, bond_angles, dihedral_angles, C);
+  std::cout << "lRMSD computed coordinates vs original ones using valid rigid bodies: " << LRMSD()(C, C3) << std::endl;
+  cc.reset();
+  std::cout <<  " Test Order Body Bodies context " << std::endl;
+  cc.add_rigid_body(rigidbody);
+  C2 = cc(bond_distances, bond_angles, dihedral_angles, C);
+  std::cout << "lRMSD computed coordinates vs original ones using valid rigid body: " << LRMSD()(C, C2) << std::endl;
+  cc.add_rigid_bodies(rigidbodies.begin(),rigidbodies.end());
+  C3 = cc(bond_distances, bond_angles, dihedral_angles, C);
+  std::cout << "lRMSD computed coordinates vs original ones using valid rigid bodies: " << LRMSD()(C, C3) << std::endl;
+  cc.set_context(ABC,D);
+  C4 = cc(bond_distances, bond_angles, dihedral_angles, C);
+  std::cout << "lRMSD computed coordinates vs original ones using valid rigid context: " << LRMSD()(C, C4) << std::endl;
+  cc.reset();
+  std::cout <<  " Test Order Bodies context Body " << std::endl;
+  cc.add_rigid_bodies(rigidbodies.begin(),rigidbodies.end());
+  C3 = cc(bond_distances, bond_angles, dihedral_angles, C);
+  std::cout << "lRMSD computed coordinates vs original ones using valid rigid bodies: " << LRMSD()(C, C3) << std::endl;
+  cc.set_context(ABC,D);
+  C4 = cc(bond_distances, bond_angles, dihedral_angles, C);
+  std::cout << "lRMSD computed coordinates vs original ones using valid initial context: " << LRMSD()(C, C4) << std::endl;
+  cc.add_rigid_body(rigidbody);
+  C2 = cc(bond_distances, bond_angles, dihedral_angles, C);
+  std::cout << "lRMSD computed coordinates vs original ones using valid rigid body: " << LRMSD()(C, C2) << std::endl;
+  cc.reset();
+  std::cout <<  " Test Order Body context Bodies " << std::endl;
+  cc.add_rigid_body(rigidbody);
+  C2 = cc(bond_distances, bond_angles, dihedral_angles, C);
+  std::cout << "lRMSD computed coordinates vs original ones using valid rigid body: " << LRMSD()(C, C2) << std::endl;
+  cc.set_context(ABC,D);
+  C4 = cc(bond_distances, bond_angles, dihedral_angles, C);
+  std::cout << "lRMSD computed coordinates vs original ones using valid initial context: " << LRMSD()(C, C4) << std::endl;
+  cc.add_rigid_bodies(rigidbodies.begin(),rigidbodies.end());
+  C3 = cc(bond_distances, bond_angles, dihedral_angles, C);
+  std::cout << "lRMSD computed coordinates vs original ones using valid rigid bodies: " << LRMSD()(C, C3) << std::endl;
+  cc.reset();
+  std::cout <<  " Test Order Bodies Body context " << std::endl;
+  cc.add_rigid_bodies(rigidbodies.begin(),rigidbodies.end());
+  C3 = cc(bond_distances, bond_angles, dihedral_angles, C);
+  std::cout << "lRMSD computed coordinates vs original ones using valid rigid bodies: " << LRMSD()(C, C3) << std::endl;
+  cc.add_rigid_body(rigidbody);
+  C2 = cc(bond_distances, bond_angles, dihedral_angles, C);
+  std::cout << "lRMSD computed coordinates vs original ones using valid rigid body: " << LRMSD()(C, C2) << std::endl;
+  cc.set_context(ABC,D);
+  C4 = cc(bond_distances, bond_angles, dihedral_angles, C);
+  std::cout << "lRMSD computed coordinates vs original ones using valid initial context: " << LRMSD()(C, C4) << std::endl;
+  cc.reset();
+  std::cout <<  " Test Order context Bodies Body " << std::endl;
+  cc.set_context(ABC,D);
+  C4 = cc(bond_distances, bond_angles, dihedral_angles, C);
+  std::cout << "lRMSD computed coordinates vs original ones using valid initial context: " << LRMSD()(C, C4) << std::endl;
+  cc.add_rigid_bodies(rigidbodies.begin(),rigidbodies.end());
+  C3 = cc(bond_distances, bond_angles, dihedral_angles, C);
+  std::cout << "lRMSD computed coordinates vs original ones using valid rigid bodies: " << LRMSD()(C, C3) << std::endl;
+  cc.add_rigid_body(rigidbody);
+  C2 = cc(bond_distances, bond_angles, dihedral_angles, C);
+  std::cout << "lRMSD computed coordinates vs original ones using valid rigid body: " << LRMSD()(C, C2) << std::endl;
+  cc.reset();
+  
+  
+
+
+
+
+/*
   std::cout << "lRMSD computed coordinates vs original ones using valid rigid body: " << LRMSD()(C, C2) << std::endl;
   
   cc.reset();
@@ -103,7 +174,6 @@ int main(int argc, char *argv[])
   cc.add_rigid_bodies(rigidbodies.begin(), rigidbodies.end());
   Conformation C4 = cc(bond_distances, bond_angles, dihedral_angles,C);
   std::cout << "lRMSD computed coordinates vs original ones with all atoms in rigid body: " << LRMSD()(C, C4) << std::endl;
-
   
   rigidbody.resize(1);
   rigidbody[0]=D;
@@ -113,5 +183,6 @@ int main(int argc, char *argv[])
   //cc.add_rigid_body(rigidbody);
   Conformation C5= cc(bond_distances, bond_angles, dihedral_angles,C);
   std::cout << "lRMSD computed coordinates vs original ones with invalid rigid body of size one: " << LRMSD()(C, C5) << std::endl;
+*/
   return 0;
 }
