@@ -369,7 +369,10 @@ namespace SBL
       for(Incident_bonds_iterator it = S.incident_bonds_begin(p3) ; it != S.incident_bonds_end(p3); it++)
 	{			
 	  Particle_rep D = S.get_particle_rep(*it, 1);
-	  this->update_stacks(S, p1, p2, p3, D, contexts, particles);
+	  if(D!=p4)
+	  {
+	    this->update_stacks(S, p1, p2, p3, D, contexts, particles);
+	  }
 	}
 
       for(Incident_bonds_iterator it = S.incident_bonds_begin(p2) ; it != S.incident_bonds_end(p2); it++)
@@ -781,6 +784,7 @@ namespace SBL
     {
       this->m_rigid_bodies.push_back(rigid_body);
       this->m_context.clear();
+      this->m_swo.reset(this->m_S);
       this->m_has_changed = true;
     }
     
@@ -792,6 +796,7 @@ namespace SBL
     {
       std::copy(begin, end, std::back_inserter(this->m_rigid_bodies));
       this->m_context.clear();
+      this->m_swo.reset(this->m_S);
       this->m_has_changed = true;
     }
 
@@ -804,6 +809,7 @@ namespace SBL
       std::copy(context.begin(), context.end(), std::back_inserter(this->m_context));
       this->m_p = p;
       this->m_rigid_bodies.clear();
+      this->m_swo.reset(this->m_S);
       this->m_has_changed = true;
     }
     
