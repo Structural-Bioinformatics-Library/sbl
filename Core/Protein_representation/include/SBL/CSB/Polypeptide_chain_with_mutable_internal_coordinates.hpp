@@ -114,6 +114,9 @@ namespace SBL
       //! \copydoc SBL::CSB::T_Polypeptide_chain_representation::FT
       typedef typename Base::FT                                                     FT;
 
+      //! \copydoc SBL::CSB::T_Polypeptide_chain_representation::Secondary_structure_element
+      typedef typename Base::Secondary_structure_element                            Secondary_structure_element;
+
     private:
 
       typedef typename Molecular_covalent_structure::Bond_rep                       Bond_rep;
@@ -182,6 +185,13 @@ namespace SBL
       //! Add a range of arbitrary residues as a rigid body
       template <class InputIterator>
       inline void add_rigid_body(InputIterator begin, InputIterator end);
+
+      //! Add a secondary structure as a rigid body
+      inline void add_rigid_body(const Secondary_structure_element& ss);
+
+
+      //! Rigidify all secondary structures in the chain
+      inline void rigidify_secondary_structures();
 
       //! Set the length of the input bond and possibly recompute cartesian coordinates
       inline void set_bond_length(const Bond& b, const FT& length, bool recompute = false);
@@ -288,6 +298,31 @@ namespace SBL
 	for(typename Base::Residue_atoms_const_iterator jt = Base::atoms_begin(Base::get_residue(*it)); jt != Base::atoms_end(Base::get_residue(*it)); jt++)
 	  rigid_body.push_back(Base::get_particle_rep(*jt));
       this->m_cc.add_rigid_body(rigid_body);
+    }
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    void
+    T_Polypeptide_chain_with_mutable_internal_coordinates<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    add_rigid_body(const Secondary_structure_element& ss)
+    {
+      Rigid_body rigid_body;
+      for(typename Base::SS_residues_const_iterator jt = Base::residues_of_ss_begin(ss); jt != Base::residues_of_ss_end(ss); jt++)
+	for(typename Base::Residue_atoms_const_iterator kt = Base::atoms_begin(*jt); kt != Base::atoms_end(*jt); kt++)
+	  rigid_body.push_back(Base::get_particle_rep(*kt));
+      this->m_cc.add_rigid_body(rigid_body);
+    }
+    
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    void
+    T_Polypeptide_chain_with_mutable_internal_coordinates<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    rigidify_secondary_structures()
+    {
+      for(typename Base::Helices_const_iterator it = Base::helices_begin(); it != Base::helices_end(); it++)
+	this->add_rigid_body(*it);
+	      
+      for(typename Base::Sheets_const_iterator it = Base::sheets_begin(); it != Base::sheets_end(); it++)
+	for(typename Base::Strands_const_iterator jt = Base::strands_begin(*it); jt != Base::strands_end(*it); jt++)
+	  this->add_rigid_body(*jt);
     }
     
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>

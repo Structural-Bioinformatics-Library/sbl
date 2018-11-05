@@ -242,6 +242,21 @@ namespace SBL
       //! Biophysical representation of a model of the protein, from \ESBTL
       typedef typename Molecular_system::Model                                      Molecular_model;
 
+      //! Biophysical representation of a secondary structure, from \ESBTL
+      typedef typename Molecular_system::Secondary_structure_element                Secondary_structure_element;
+
+      //! Iterator through the helices, from \ESBTL
+      typedef typename Molecular_system::Helices_const_iterator                     Helices_const_iterator;
+
+      //! Iterator through the sheets, from \ESBTL
+      typedef typename Molecular_system::Sheet_identifiers_const_iterator           Sheets_const_iterator;
+
+      //! Iterator through a sheet, from \ESBTL
+      typedef typename Molecular_system::Sheet_const_iterator                       Strands_const_iterator;
+
+      //! Iterator through a sheet, from \ESBTL
+      typedef typename Secondary_structure_element::Residues_const_iterator         SS_residues_const_iterator;
+
       //! Biophysical representation of a residue, from \ESBTL
       typedef typename Molecular_system::Residue                                    Residue;
 
@@ -252,10 +267,10 @@ namespace SBL
       typedef typename Molecular_model::Residues_const_iterator                     Residues_const_iterator;
 
       //! Iterator through all atoms within the polypeptide chain
-      typedef typename Molecular_model::Chain::Atoms_iterator                              Atoms_iterator;
+      typedef typename Molecular_model::Chain::Atoms_iterator                       Atoms_iterator;
 
       //! Iterator through all atoms within the polypeptide chain (const)
-      typedef typename Molecular_model::Chain::Atoms_const_iterator                        Atoms_const_iterator;
+      typedef typename Molecular_model::Chain::Atoms_const_iterator                 Atoms_const_iterator;
 
       //! Iterator through all the c-alpha atoms within the polypeptide chain
       typedef boost::filter_iterator<Is_Calpha, Atoms_iterator>                     Calpha_iterator;
@@ -657,6 +672,46 @@ namespace SBL
       //! \brief Function to initialize residues iterator
       //! \return Return the end iterator for the residues from the molecular chain.
       inline Residues_const_iterator residues_end()const;
+
+      //! \fn Helices_const_iterator helices_begin()const
+      //! \brief Function to initialize helices iterator
+      //! \return Return the begin iterator for the helices from the molecular chain.
+      inline Helices_const_iterator helices_begin()const;
+
+      //! \fn Helices_const_iterator helices_end()const
+      //! \brief Function to initialize helices iterator
+      //! \return Return the end iterator for the helices from the molecular chain.
+      inline Helices_const_iterator helices_end()const;
+
+      //! \fn Sheets_const_iterator sheets_begin()const
+      //! \brief Function to initialize sheets iterator
+      //! \return Return the begin iterator for the sheets from the molecular chain.
+      inline Sheets_const_iterator sheets_begin()const;
+
+      //! \fn Sheets_const_iterator sheets_end()const
+      //! \brief Function to initialize sheets iterator
+      //! \return Return the end iterator for the shets from the molecular chain.
+      inline Sheets_const_iterator sheets_end()const;
+
+      //! \fn Strands_const_iterator strands_begin(const std::string& sheet_id)const
+      //! \brief Function to initialize strands of a sheet iterator
+      //! \return Return the begin iterator for the strands of a sheet from the molecular chain.
+      inline Strands_const_iterator strands_begin(const std::string& sheet_id)const;
+
+      //! \fn Strands_const_iterator strands_end(const std::string& sheet_id)const
+      //! \brief Function to initialize strands of a sheet iterator
+      //! \return Return the end iterator for the strands of a sheet from the molecular chain.
+      inline Strands_const_iterator strands_end(const std::string& sheet_id)const;
+
+      //! \fn SS_residues_const_iterator residues_of_ss_begin(const Secondary_structure_element& ss)const
+      //! \brief Function to initialize residues of secondary structure iterator
+      //! \return Return the begin iterator for the residues of a secondary structure from the molecular chain.
+      inline SS_residues_const_iterator residues_of_ss_begin(const Secondary_structure_element& ss)const;
+
+      //! \fn SS_residues_const_iterator residues_of_ss_end(const Secondary_structure_element& ss)const
+      //! \brief Function to initialize residues of secondary structure iterator
+      //! \return Return the end iterator for the residues of a secondary structure from the molecular chain.
+      inline SS_residues_const_iterator residues_of_ss_end(const Secondary_structure_element& ss)const;
 
       //! \fn Atoms_iterator atoms_begin()
       //! \brief For iterating on atoms.
@@ -2502,6 +2557,78 @@ namespace SBL
     residues_end()const
     {
       return this->m_model.residues_end();
+    }
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    Helices_const_iterator
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    helices_begin()const
+    {
+      return this->m_model.system().helices_begin();      
+    }
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    Helices_const_iterator 
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    helices_end()const
+    {
+      return this->m_model.system().helices_end();    
+    }
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    Sheets_const_iterator 
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    sheets_begin()const
+    {
+      return this->m_model.system().sheet_identifiers_begin();    
+    }
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    Sheets_const_iterator
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    sheets_end()const
+    {
+      return this->m_model.system().sheet_identifiers_end(); 
+    }
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    Strands_const_iterator
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    strands_begin(const std::string& sheet_id)const
+    {
+      return this->m_model.system().sheet_begin(sheet_id);  
+    }
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    Strands_const_iterator
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    strands_end(const std::string& sheet_id)const
+    {
+      return this->m_model.system().sheet_end(sheet_id);  
+    }
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    SS_residues_const_iterator
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    residues_of_ss_begin(const Secondary_structure_element& ss)const
+    {
+      return ss.residues_begin(this->m_model.model_number());      
+    }
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    SS_residues_const_iterator
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    residues_of_ss_end(const Secondary_structure_element& ss)const
+    {
+      return ss.residues_end(this->m_model.model_number());
     }
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
