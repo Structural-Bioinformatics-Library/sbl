@@ -403,9 +403,11 @@ Here is an example that :
 
 \include "Protein_representation/example_protein_representation_with_mutable_internal_coordinates.cpp"
 
-\sbl_begin{blue}
-It is also possible to rigidify all the loaded secondary structure elements, i.e add one rigid body for each helix and for each strand of each sheet. This is done through the method SBL::CSB::T_Polypeptide_chain_with_mutable_internal_coordinates::rigidify_secondary_structures().
-\sbl_end{blue}
+\sbl_begin{remark} It is also possible to rigidify all the loaded
+secondary structure elements (SSEs), i.e add one rigid body for each helix
+and for each strand of each sheet. This is done through the method
+SBL::CSB::T_Polypeptide_chain_with_mutable_internal_coordinates::rigidify_secondary_structures().
+\sbl_end{remark}
 
 \section sec-Protein_representation-impl Implementation and functionalities
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
