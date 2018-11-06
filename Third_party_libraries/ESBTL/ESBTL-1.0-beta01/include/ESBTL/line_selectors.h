@@ -77,8 +77,9 @@ class PDB_line_selector{
   int keep(const Line_format& line_format,const std::string& line,Occupancy_handler& occupancy){
     if (line_format.record_type()==PDB::SSBOND)
       return 1;
-    if (line_format.record_type()==PDB::HELIX || line_format.record_type()==PDB::SHEET)
+    if (line_format.record_type()==PDB::HELIX || line_format.record_type()==PDB::SHEET){
       return 1;
+    }
     if (line_format.record_type()==PDB::ATOM || line_format.record_type()==PDB::HETATM)
       return occupancy.add_or_postpone(line_format,line,1);
     
@@ -214,6 +215,9 @@ class PDB_line_selector_chain{
       return occupancy.add_or_postpone(line_format,line,it->second);
     }
 
+    if (line_format.record_type()==PDB::HELIX || line_format.record_type()==PDB::SHEET){
+      return 1;
+    }
     if (line_format.record_type()==PDB::MODEL)
       return RMK;
     ++discarded;

@@ -445,7 +445,7 @@ namespace SBL
 	      if(!ESBTL::is_water(std::make_pair(line_format,line)) && !_keep_hetatms)
 		return DISCARD;
 	    }
-	    
+      
 	  return Base::keep(line_format, line, occupancy);
 	}
     };
@@ -1064,7 +1064,7 @@ namespace SBL
 	  this->m_number_of_ss_bonds.push_back(0);
 	  this->m_tot_number_of_ss_bonds.push_back(0);
 	  for(size_t i = 0; i < this->m_systems.back().size(); i++)
-	    {	      
+	    {
 	      if(!this->m_systems.back()[i].has_model(Self::s_model_number))
 		{
 		  std::cerr << "Warning : the loader was not able to load the " << (i+1) << "th chain of the " << this->m_systems.size() << "th PDB file" << std::endl;
