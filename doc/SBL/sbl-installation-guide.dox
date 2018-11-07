@@ -150,40 +150,16 @@ environment variable needs to point to the root directory of the
 
 \subsection install-dependencies-prerequisites-specific Specific Dependencies
 
-The following dependencies are specific, meaning that they are used in
-a specific file that will not be compiled without the necessary
-library :
+The dependencies listed below are specific, meaning that they are used
+in a specific program that will not be compiled without the necessary
+resource. This means that most packages can be used even if the
+library is missing, since the specific dependency is restrained to a
+file -- see details below.
+
+\subsubsection install-dependencies-prerequisites-specific-flann FLANN
 
 \li \FLANN : used in \sbl_ref_package{Spatial_search},
 from the class SBL::GT::T_ANN_FLANN_wrapper
-
-\li \Ipopt (a.k.a. coin-or-Ipopt): used in \sbl_ref_package{Real_value_function_minimizer},
-from the class SBL::CSB::T_Real_value_function_minimizer_Ipopt
-
-\li \LBFGSpp : used in \sbl_ref_package{Real_value_function_minimizer},
-from the class SBL::CSB::T_Real_value_function_minimizer_LBFGS
-
-\li \rapidxml : used in \sbl_ref_package{Molecular_potential_energy},
-from the class SBL::CSB::T_Potential_energy_parameters
-
-\li \seqan : used in \sbl_ref_package{Alignment_engines},
-from the class SBL::CSB::T_Alignment_engine_sequences_seqan
-
-\li \Gromacs : used in \sbl_ref_package{MolecularGeometryLoader},
-from the class SBL::Models::T_XTC_file_loader
-
-Note that most packages can be used even if the library is missing,
-since the specific dependency is restrained to a file. For instance,
-\sbl_ref_package{Spatial_search} and
-\sbl_ref_package{MolecularGeometryLoader} can be used without
-the dependencies. The package \sbl_ref_package{Alignment_engines} will
-rely on \seqan only if using sequence alignments. The package
-\sbl_ref_package{Real_value_function_minimizer} requires at least one
-of the two libraries \Ipopt or \LBFGSpp . The package
-\sbl_ref_package{Molecular_potential_energy} relies heavily on
-\rapidxml and cannot be used without it.
-
-\subsubsection install-dependencies-prerequisites-specific-flann FLANN
 
 \FLANN (Fast Library for Approximate Nearest Neighbors) is a library
 offering a collection of approximate nearest neighbor algorithms and
@@ -194,7 +170,17 @@ the other algorithms implemented in the package. If the library is
 installed in a non-standard location, the FLANN_DIR environment
 variable needs to point to the root directory of the library.
 
+\sbl_begin{remark}
+The packages \sbl_ref_package{Spatial_search} and
+\sbl_ref_package{MolecularGeometryLoader} can be used without
+this dependency, which is optional.
+\sbl_end{remark}
+
 \subsubsection install-dependencies-prerequisites-specific-ipopt Ipopt
+
+\li \Ipopt (a.k.a. coin-or-Ipopt): used in \sbl_ref_package{Real_value_function_minimizer},
+from the class SBL::CSB::T_Real_value_function_minimizer_Ipopt
+
 
 \Ipopt (Interior Point OPTimizer; a.k.a. coin-or-Ipopt) is a library for non-linear
 optimization. It is used in the package
@@ -203,9 +189,15 @@ minima of real value functions. If the library is installed in a
 non-standard location, the IPOPT_ROOT environment variable needs to
 point to the root directory of the library.
 
+\sbl_begin{remark}
+The package \sbl_ref_package{Real_value_function_minimizer} requires
+at least one of the two libraries \Ipopt or \LBFGSpp . 
+\sbl_end{remark}
+
 \subsubsection install-dependencies-prerequisites-specific-lbfgs LBFGS++
 
-
+\li \LBFGSpp : used in \sbl_ref_package{Real_value_function_minimizer},
+from the class SBL::CSB::T_Real_value_function_minimizer_LBFGS
 
 
 \LBFGSpp (Limited-memory BFGS) is a header-only C++ library that
@@ -218,7 +210,17 @@ library. If the library is installed in a non-standard location, the
 LBFGSPP_DIR environment variable needs to point to the include
 directory of the library.
 
+\sbl_begin{remark}
+The package \sbl_ref_package{Real_value_function_minimizer} requires
+at least one of the two libraries \Ipopt or \LBFGSpp . 
+\sbl_end{remark}
+
+
 \subsubsection install-dependencies-prerequisites-specific-rapidxml rapidxml
+
+\li \rapidxml : used in \sbl_ref_package{Molecular_potential_energy},
+from the class SBL::CSB::T_Potential_energy_parameters
+
 
 \rapidxml is a header only C++ XML parser used in the \SBL for loading force field
 parameters from XML files in the package
@@ -226,7 +228,16 @@ parameters from XML files in the package
 installed in a non-standard location, the RAPIDXML_DIR environment
 variable needs to point to the root directory of the library.
 
+\sbl_begin{remark}
+The package
+\sbl_ref_package{Molecular_potential_energy} relies heavily on
+\rapidxml and cannot be used without it.
+\sbl_end{remark}
+
 \subsubsection install-dependencies-prerequisites-specific-seqan Seqan
+
+\li \seqan : used in \sbl_ref_package{Alignment_engines},
+from the class SBL::CSB::T_Alignment_engine_sequences_seqan
 
 \seqan is a C++ header-only library providing a collection of sequence
 alignment algorithms. It is used in the package
@@ -234,13 +245,31 @@ alignment algorithms. It is used in the package
 non-standard location, the SEQAN_DIR environment variable needs to
 point to the include directory of the library.
 
+\sbl_begin{remark}
+The package \sbl_ref_package{Alignment_engines} relies
+on \seqan for sequence alignments  only.
+\sbl_end{remark}
+
 \subsubsection install-dependencies-prerequisites-specific-gromacs Gromacs
+
+\li \Gromacs : used in \sbl_ref_package{MolecularGeometryLoader},
+from the class SBL::Models::T_XTC_file_loader
+
 
 \Gromacs is used for loading trajectories of conformations from XTC
  files in the package \sbl_ref_package{MolecularGeometryLoader}. If
  the library is installed in a non-standard location, the GROMACS_DIR
  environment variable needs to point to the root directory of the
  library.
+
+\subsubsection install-dependencies-prerequisites-specific-lp-solve LP solve
+
+\li lp_solve:  
+used in the package  \sbl_ref_package{Energy_landscape_comparison}.
+
+The binary program lp_solve is used to solve the linear programs arising 
+when comparing energy landscapes. The environment variable
+LP_SOLVE  must be set to indicate the location of the binary.
 
 \subsection install-dependencies-prerequisites-optional Optional Dependencies
 
