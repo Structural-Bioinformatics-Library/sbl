@@ -233,7 +233,7 @@ doxygen tags to specify the name of the bloc namely
 while declaring, unless the method is very concise -- and is likely to
 be inlined.
 
-\li End the class with  //end class <nom_class>
+\li End the class with  //end class \<nom_class\>
 
 
 
