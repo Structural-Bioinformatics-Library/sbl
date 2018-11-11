@@ -18,7 +18,6 @@ else()
   	    DOC "The directory containing the LBFGS++ header file"
            )
 
-	 message("${LBFGSPP_INCLUDE_DIR} $ENV{LBFGSPP_DIR}")
   if ( LBFGSPP_INCLUDE_DIR )
     set(LBFGSpp_FOUND TRUE)
   endif()

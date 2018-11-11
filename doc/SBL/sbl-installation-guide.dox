@@ -445,6 +445,7 @@ bin. Phrased differently, if one set CMAKE_INSTALL_PREFIX to
 below /bin, which is clearly an undesired ending.
 \sbl_end{remark}
 
+
 \sbl_begin{remark}
 To update one's version of the library, it is sufficient to update
 one's local git repository.  However, note that the examples, tests
