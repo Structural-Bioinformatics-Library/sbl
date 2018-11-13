@@ -370,7 +370,7 @@ SBL::CSB::T_Molecular_internal_coordinates_from_internal_with_rigid_bodies
 from the package \sbl_ref_package{Molecular_coordinates} to perform
 the calculations. 
 
-\fc{Is the following true?}
+
 
 \sbl_begin{remark} The only possibility for accessing non updated
 cartesian coordinates while the conformation has been altered is to
@@ -379,7 +379,7 @@ cartesian coordinates : in such a case, an exception is raised.
 \sbl_end{remark}
 
 \td{There is no exception raised, we could add}
-
+\fc{yes please}
 
 <p><b>Rigid bodies.</b> It is possible to specify one or more residues whose
 atoms are involved in the definition of non mutable internal
