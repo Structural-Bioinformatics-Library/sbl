@@ -127,12 +127,14 @@ namespace SBL
 
       //Lexicographical order with cannonized bonds / angles
       class Is_less_rep;
-      
-      typedef std::map<Bond_rep, FT, Is_less_rep>                                   Bond_length_values_map;
+      class Bond_Hash;
+      class Bond_Angle_Hash;
+      class Torsion_Angle_Hash;
+      typedef std::unordered_map<Bond_rep, FT,Bond_Hash>                                   Bond_length_values_map;
 
-      typedef std::map<Bond_angle_rep, FT, Is_less_rep>                             Bond_angle_values_map;
+      typedef std::unordered_map<Bond_angle_rep, FT,Bond_Angle_Hash>                             Bond_angle_values_map;
 
-      typedef std::map<Torsion_angle_rep, FT, Is_less_rep>                          Dihedral_angle_values_map;
+      typedef std::unordered_map<Torsion_angle_rep, FT,Torsion_Angle_Hash>                          Dihedral_angle_values_map;
 
       typedef T_Molecular_cartesian_coordinates_from_internal_with_rigid_bodies
       <ConformationType, MolecularCovalentStructure>                                Cartesian_coordinates;
@@ -232,6 +234,67 @@ namespace SBL
 	return this->m_S->get_cannonized_rep(r1) < this->m_S->get_cannonized_rep(r2);
       }
     };//end class Is_less_rep
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    class T_Polypeptide_chain_with_mutable_internal_coordinates<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+      Bond_Hash
+    {
+      const MolecularCovalentStructure* m_S;
+    public:
+      Bond_Hash(const MolecularCovalentStructure* S = NULL) : m_S(S) {}
+      
+	std::size_t operator()(const typename MolecularCovalentStructure::Bond_rep& B) const
+	{
+	      using boost::hash_value;
+	      using boost::hash_combine;
+      	      std::size_t seed = 0;
+	      hash_combine(seed,hash_value(m_S->get_particle_rep(B,0)));
+	      hash_combine(seed,hash_value(m_S->get_particle_rep(B,1)));
+	      return seed;
+	}
+    };//end class Bond_hash
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    class T_Polypeptide_chain_with_mutable_internal_coordinates<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+      Bond_Angle_Hash
+    {
+      const MolecularCovalentStructure* m_S;
+    public:
+      Bond_Angle_Hash(const MolecularCovalentStructure* S = NULL) : m_S(S) {}
+
+	std::size_t operator()(const typename MolecularCovalentStructure::Bond_angle_rep& B) const
+	{
+	      using boost::hash_value;
+	      using boost::hash_combine;
+      	      std::size_t seed = 0;
+	      hash_combine(seed,hash_value(m_S->get_particle_rep(B,0)));
+	      hash_combine(seed,hash_value(m_S->get_particle_rep(B,1)));
+	      hash_combine(seed,hash_value(m_S->get_particle_rep(B,2)));
+	      return seed;
+	}
+    };//end class Bond_Angle_Hash
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    class T_Polypeptide_chain_with_mutable_internal_coordinates<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+      Torsion_Angle_Hash
+    {
+    const MolecularCovalentStructure* m_S;
+    public:
+
+      Torsion_Angle_Hash(const MolecularCovalentStructure* S = NULL) : m_S(S) {}
+
+	std::size_t operator()(const typename MolecularCovalentStructure::Torsion_angle_rep& B) const
+	{
+	      using boost::hash_value;
+	      using boost::hash_combine;
+	      std::size_t seed = 0;
+	      hash_combine(seed,hash_value(m_S->get_particle_rep(B,0)));
+	      hash_combine(seed,hash_value(m_S->get_particle_rep(B,1)));
+	      hash_combine(seed,hash_value(m_S->get_particle_rep(B,2)));
+	      hash_combine(seed,hash_value(m_S->get_particle_rep(B,3)));
+	      return seed;
+	}
+    };;//end class Torsion_Angle_Hash
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
     T_Polypeptide_chain_with_mutable_internal_coordinates<ParticleTraits, MolecularCovalentStructure, ConformationType>::
