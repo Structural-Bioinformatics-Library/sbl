@@ -111,7 +111,7 @@ namespace SBL
 	static mask const* get_table()
 	{
 	  static mask rc[table_size];
-	  rc[':'] = std::ctype_base::space;
+	  rc['-'] = std::ctype_base::space;
 	  rc['\n'] = std::ctype_base::space;
 	  return &rc[0];
 	}
@@ -138,11 +138,11 @@ namespace SBL
     
       Internal_coordinates     m_ic;
 
-      std::map<Bond_rep, FT> m_bond_length_constraints;
+      std::map<Bond_rep, std::pair<FT, FT> > m_bond_length_constraints;
 
-      std::map<Bond_angle_rep, FT> m_bond_angle_constraints;
+      std::map<Bond_angle_rep, std::pair<FT, FT> > m_bond_angle_constraints;
 
-      std::map<Torsion_angle_rep, FT> m_dihedral_angle_constraints;
+      std::map<Torsion_angle_rep, std::pair<FT, FT> > m_dihedral_angle_constraints;
 
       //! \name Constructors
       //! @{
@@ -165,11 +165,11 @@ namespace SBL
     
     public:
 
-      void add_constraint(Bond_rep b, const FT& val);
+      void add_constraint(Bond_rep b, const FT& min, const FT& max);
 
-      void add_constraint(Bond_angle_rep b, const FT& val);
+      void add_constraint(Bond_angle_rep b, const FT& min, const FT& max);
 
-      void add_constraint(Torsion_angle_rep b, const FT& val);
+      void add_constraint(Torsion_angle_rep b, const FT& min, const FT& max);
 
       void load(const std::string& file_name);
     
@@ -193,18 +193,29 @@ namespace SBL
     T_Molecular_covalent_structure_constraints_for_proteins<CovalentStructure, Conformation>::
     operator()(const Conformation& C)const
     {
-      for(typename std::map<Bond_rep, FT>::const_iterator it = this->m_bond_length_constraints.begin();
+      for(typename std::map<Bond_rep, std::pair<FT, FT> >::const_iterator it = this->m_bond_length_constraints.begin();
 	  it != this->m_bond_length_constraints.end(); it++)
-	if(this->m_ic.get_distance(C, this->m_S, this->m_S.get_particles(it->first).first, this->m_S.get_particles(it->first).second) > it->second)
-	  return false;
-      for(typename std::map<Bond_angle_rep, FT>::const_iterator it = this->m_bond_angle_constraints.begin();
+	{
+	  FT val = this->m_ic.get_distance(C, this->m_S,
+					   this->m_S.get_particles(it->first).first,
+					   this->m_S.get_particles(it->first).second);
+	  if(val < it->second.first || val > it->second.second)
+	    return false;
+	}
+      for(typename std::map<Bond_angle_rep, std::pair<FT, FT> >::const_iterator it = this->m_bond_angle_constraints.begin();
 	  it != this->m_bond_angle_constraints.end(); it++)
-	if(this->m_ic.get_valence_angle(C, this->m_S, it->first) > it->second)
-	  return false;
-      for(typename std::map<Torsion_angle_rep, FT>::const_iterator it = this->m_dihedral_angle_constraints.begin();
+	{
+	  FT val = this->m_ic.get_valence_angle(C, this->m_S, it->first);
+	  if(val < it->second.first || val > it->second.second)
+	    return false;
+	}
+      for(typename std::map<Torsion_angle_rep, std::pair<FT, FT> >::const_iterator it = this->m_dihedral_angle_constraints.begin();
 	  it != this->m_dihedral_angle_constraints.end(); it++)
-	if(this->m_ic.get_dihedral_angle(C, this->m_S, it->first) > it->second)
-	  return false;
+	{
+	  FT val = this->m_ic.get_dihedral_angle(C, this->m_S, it->first);
+	  if(val < it->second.first || val > it->second.second)
+	    return false;
+	}
     
       return true;
     }  
@@ -212,25 +223,25 @@ namespace SBL
     template <typename CovalentStructure, typename Conformation>
     void
     T_Molecular_covalent_structure_constraints_for_proteins<CovalentStructure, Conformation>::
-    add_constraint(Bond_rep b, const FT& val)
+    add_constraint(Bond_rep b, const FT& min, const FT& max)
     {
-      this->m_bond_length_constraints[b] = val;
+      this->m_bond_length_constraints[b] = std::make_pair(min, max);
     }
 
     template <typename CovalentStructure, typename Conformation>
     void
     T_Molecular_covalent_structure_constraints_for_proteins<CovalentStructure, Conformation>::
-    add_constraint(Bond_angle_rep b, const FT& val)
+    add_constraint(Bond_angle_rep b, const FT& min, const FT& max)
     {
-      this->m_bond_angle_constraints[b] = val;
+      this->m_bond_angle_constraints[b] = std::make_pair(min, max);
     }
 
     template <typename CovalentStructure, typename Conformation>
     void
     T_Molecular_covalent_structure_constraints_for_proteins<CovalentStructure, Conformation>::
-    add_constraint(Torsion_angle_rep b, const FT& val)
+    add_constraint(Torsion_angle_rep b, const FT& min, const FT& max)
     {
-      this->m_dihedral_angle_constraints[b] = val;
+      this->m_dihedral_angle_constraints[b] = std::make_pair(min, max);
     }
 
     template <typename CovalentStructure, typename Conformation>
@@ -247,21 +258,28 @@ namespace SBL
 	  if(type.compare("length") == 0)
 	    {
 	      std::string s1, s2;
-	      FT c;
-	      in >> s1 >> s2 >> c;
+	      FT min, max;
+	      in >> s1 ;if(in.eof())continue;
+	      in >> s2 ;if(in.eof())continue;
+	      in >> min;if(in.eof())continue;
+	      in >> max;
 	      Particle_rep p1 = this->get_particle(s1);
 	      Particle_rep p2 = this->get_particle(s2);
 	      std::pair<bool, Bond_rep> b = this->m_S.get_bond_rep(p1, p2);
 	      if(!b.first)
 		std::cerr << "Warning : constraint skipped because no bond was found for " << s1 << " " << s2 << std::endl;
 	      else
-		this->add_constraint(b.second, c);
+		this->add_constraint(b.second, min, max);
 	    }
 	  else if(type.compare("valence") == 0)
 	    {
 	      std::string s1, s2, s3;
-	      FT c;
-	      in >> s1 >> s2 >> s3 >> c;
+	      FT min, max;
+	      in >> s1 ;if(in.eof())continue;
+	      in >> s2 ;if(in.eof())continue;
+	      in >> s3 ;if(in.eof())continue;
+	      in >> min;if(in.eof())continue;
+	      in >> max;
 	      Particle_rep p1 = this->get_particle(s1);
 	      Particle_rep p2 = this->get_particle(s2);
 	      Particle_rep p3 = this->get_particle(s3);
@@ -282,13 +300,19 @@ namespace SBL
 	      if(!a.first)
 		std::cerr << "Warning : constraint skipped because no bond angle was found for " << s1 << " " << s2 << " " << s3 << std::endl;
 	      else
-		this->add_constraint(a.second, c);
+		this->add_constraint(a.second, min, max);
 	    }
 	  else if(type.compare("dihedral") == 0)
 	    {
 	      std::string s1, s2, s3, s4;
-	      FT c;
-	      in >> s1 >> s2 >> s3 >> s4 >> c;
+	      FT min, max;
+	      in >> s1;if(in.eof())continue;
+	      
+	      in >> s2 ;if(in.eof())continue;
+	      in >> s3 ;if(in.eof())continue;
+	      in >> s4 ;if(in.eof())continue;
+	      in >> min;if(in.eof())continue;
+	      in >> max;
 	      Particle_rep p1 = this->get_particle(s1);
 	      Particle_rep p2 = this->get_particle(s2);
 	      Particle_rep p3 = this->get_particle(s3);
@@ -316,7 +340,7 @@ namespace SBL
 	      if(!a.first)
 		std::cerr << "Warning : constraint skipped because no bond angle was found for " << s1 << " " << s2 << " " << s3 << " " << s4 << std::endl;
 	      else
-		this->add_constraint(a.second, c);
+		this->add_constraint(a.second, min, max);
 	    }
 	}
 
@@ -335,7 +359,8 @@ namespace SBL
       std::istringstream iss(str);
       iss.imbue(std::locale(iss.getloc(), new dash_is_space));
       iss >> chain_id >> res_id >> res_name >> atom_name;
-    
+      if(chain_id == '*')
+	chain_id = ' ';
       Particle_info p = this->m_builder(this->m_S, chain_id, res_id, res_name, atom_name);
       std::pair<bool, Particle_rep> pp = this->m_S.find_particle(p);
       if(pp.first)

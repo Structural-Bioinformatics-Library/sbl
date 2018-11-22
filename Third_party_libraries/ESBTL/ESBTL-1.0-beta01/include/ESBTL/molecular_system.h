@@ -39,6 +39,7 @@
 #include <set>
 #include <list>
 #include <vector>
+#include <unordered_map>
 #include <cassert>
 #include <string>
 #include <iostream>
@@ -51,7 +52,6 @@
 /** \defgroup grp_iters Iterators 
   * Iterators and functions offering iteration possibilities are gathered on this page.
   */
-
 namespace ESBTL{
 
 /** 
@@ -872,6 +872,12 @@ class Molecular_chain{
 public:
   typedef typename System::Residue                  Residue;
   typedef typename Residue::Atom                    Atom;
+  /* struct hash_pair */
+  /* { */
+  /*   std::size_t operator()(const std::pair<int, char>&p)const */
+  /*   { return p.first ^ std::hash<char>()(p.second);} */
+  /* }; */
+  /* typedef std::unordered_map<std::pair<int,char>,Residue, hash_pair>     Residue_container;      */
   typedef std::map<std::pair<int,char>,Residue>     Residue_container;     
   typedef typename System::Model                    Model;
 private:

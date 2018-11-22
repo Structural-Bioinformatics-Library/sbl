@@ -22,16 +22,16 @@ is of paramount importance for the regulation of their functions.
 
 <p><b> Proteins: a mix of geometry, topology, biophysics, and biology.</b>
 Biomolecules in general and polypeptide chains (PC in this package) in
-particular are complex objects. Their description indeed involves 
+particular are complex objects. Their description indeed involves
 
 \li topological information i.e.  the covalent bonds -- see also \sbl_ref_package{Molecular_covalent_structure},
 
-\li geometric information i.e. the coordinates which may be Cartesian or internal 
+\li geometric information i.e. the coordinates which may be Cartesian or internal
 -- see also \sbl_ref_package{Molecular_coordinates} ,
 
 \li biophysical annotations inherently associated to the PCs:
 the hierarchical organization of PCs (atoms, amino-acids, whole chain),
-and also selected annotations (e.g. secondary structures). 
+and also selected annotations (e.g. secondary structures).
 (See also \ESBTL for data structures giving access to such pieces of information.)
 
 It should be stressed that these three categories of information exist independently
@@ -40,14 +40,14 @@ and may be used independently. For example:
 \li The study of interfaces within protein complexes using space filling models
 (solvent accessible models) only require lists of atoms and their radii.
 See e.g. the applications
-\sbl_ref_package{Space_filling_model_interface_finder} and 
+\sbl_ref_package{Space_filling_model_interface_finder} and
 \sbl_ref_package{Space_filling_model_interface}.
 
 \li The study of conformations, say in the context of the exploration
-of potential (and free) energy landscape requires 
+of potential (and free) energy landscape requires
 geometric and topological information to compute energies
 See e.g. the packages
-\sbl_ref_package{Molecular_potential_energy} 
+\sbl_ref_package{Molecular_potential_energy}
 and \sbl_ref_package{Landscape_explorer} .
 
 
@@ -91,6 +91,14 @@ Note that one can specify the chains to be loaded. In that case,
 SBL::CSB::T_Protein_representation contains a map mapping a chain id to the
 corresponding SBL::CSB::T_Polypeptide_chain_representation .
 
+\sbl_begin{remark} Note also that if there are missing residues in the
+input PDB file, the chain will be constructed with the missing
+residues. As a result, the corresponding
+SBL::CSB::T_Polypeptide_chain_representation will have several
+connected components.
+See the package \sbl_ref_package{Molecular_covalent_structure}  for further details.
+\sbl_end{remark}
+
 In the sequel, we show how to access the various pieces of information.
 The following point should be stressed:
 
@@ -102,7 +110,7 @@ files).
 \snippet example_protein_representation.cpp loading
 
 \verbatim
-Covalent Structure File Loader statistics: 
+Covalent Structure File Loader statistics:
 Number of loaded covalent structures: 1
 Details for each covalent structure :
 -- structure 1:
@@ -132,15 +140,15 @@ to access information associated with atoms. As an illustration, the
 first part of the snippet shows how to count elements of each type via
 a map; the second one collects the temperature factors of all atoms.
 
-In terms of data structures, dereferencing the iterator on atoms via 
-(*it) gives access to the 
- <a HREF="http://esbtl.sourceforge.net/refman/doc/html/classESBTL_1_1Molecular__atom.html"> ESBTL::Molecular_atom</a>, 
+In terms of data structures, dereferencing the iterator on atoms via
+(*it) gives access to the
+ <a HREF="http://esbtl.sourceforge.net/refman/doc/html/classESBTL_1_1Molecular__atom.html"> ESBTL::Molecular_atom</a>,
 data structure.
 
 \snippet example_protein_representation.cpp count-elements
 
 \verbatim
-Number of elements of each type : 
+Number of elements of each type :
 C : 613
 H : 264
 N : 193
@@ -154,11 +162,21 @@ min / max / average of temperature factors : 0 84.09 28.3898
 In a number of protein chains, residues are accompanied by insertion
 codes. Resid and insertion codes are accessed directly from the
 residue as follows :
-
 \verbatim
 residue.residue_sequence_number(); residue.insertion_code();
 \endverbatim
 \sbl_end{remark}
+
+
+\sbl_begin{remark} If one or more residues are missing in a chain,
+that chain contains several connected components.  Several methods
+apply both to the whole chain, and to connected components.  These
+methods are parameterized by an integer: by default, this number is
+negative and the method applied to the whole chain irrespective of
+connected components.  If there are say n connected components, the
+index in 0..n-1 indicates which c.c.  should be processed.
+\sbl_end{remark}
+
 
 \subsection sec-prep-iterate-backbone Iterating on the backbone
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -166,7 +184,7 @@ residue.residue_sequence_number(); residue.insertion_code();
 In the following, an iterator on the backbone is used
 to store all backbone atoms into three containers,
 respectively for  Calpha, C, N.
-As previously, backbone atoms are returned as 
+As previously, backbone atoms are returned as
 <a HREF="http://esbtl.sourceforge.net/refman/doc/html/classESBTL_1_1Molecular__atom.html"> ESBTL::Molecular_atom</a> .
 
 \snippet example_protein_representation.cpp collect-backbone
@@ -179,7 +197,13 @@ Found in the backbone : 129 CA, 129 C, 129 N.
 in the PDB. That is, for a structure presenting gaps, backbone atoms
 in the gaps are skipped.  Since the primary sequence information is
 easily accessed, users can identify gaps based on  resids.
+It is also possible to iterate over the backbone for each connected
+component of the chain : the begin and end iterators are parameterized
+by the number of the connected component (if none is specified, the whole
+chain is considered). See the code snippet below for an illustration.
 \sbl_end{remark}
+
+\snippet example_protein_representation.cpp collect-backbone-cc
 
 \subsection sec-prep-count-residues Counting residues by type
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -191,7 +215,7 @@ from \ESBTL. Collecting residues of a given type is straightforward:
 \snippet example_protein_representation.cpp count-residues
 
 \verbatim
-Number of residues of each type : 
+Number of residues of each type :
 ALA : 12
 ARG : 11
 ASN : 14
@@ -262,7 +286,7 @@ hidden ESBTL data structures!)  \sbl_end{remark}
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 In the following, we show how to access internal coordinates, namely
-  bond lengths,  valence angles, and dihedral angles. Note in particular 
+  bond lengths,  valence angles, and dihedral angles. Note in particular
 that the latter can be used to produce the so-called
 <a HREF="https://en.wikipedia.org/wiki/Ramachandran_plot">  ramachandran plot</a>.
 See also Fig.  \ref  dihedral-angles-backbone.
@@ -298,7 +322,7 @@ Residue 33 has Phi angle: -1.04222, Psi angle: -0.895227 and Omega angle: -3.088
 <tr><td>
 <IMG align="MIDDLE" src="../fig/dihedral-angles-backbone.png" height="400"/>
 </td></tr>
-<tr><td class="caption"> 
+<tr><td class="caption">
 <b> Dihedral angles along the backbone of a polypeptide chain.</b>
 By convention, the three angles
 display, namely \eql{\Phi, \Psi, \omega},
@@ -336,7 +360,7 @@ topological information: SBL::CSB::T_Molecular_covalent_structure, from package 
 </li>
 
 <li>
-geometric information: \sbl_ref_package{ConformationTraits}, namely any data structure accommodating a conformation i.e. 
+geometric information: \sbl_ref_package{ConformationTraits}, namely any data structure accommodating a conformation i.e.
 a d-dimensional point. The simplest such data structure  is a vector of doubles, but more involved options
 are made available  in package \sbl_ref_package{ConformationTraits} .
 </li>
@@ -344,8 +368,8 @@ are made available  in package \sbl_ref_package{ConformationTraits} .
 <li> biophysical annotations: in \ESBTL, recall that a molecular system
 refers to a collection of molecular models -- as found in a typical
 PDB file. Biophysical annotations, including the hierarchy associated
-with a PC (chain, a.a., atoms), are stored within 
-<ul> 
+with a PC (chain, a.a., atoms), are stored within
+<ul>
 <li><a HREF="http://esbtl.sourceforge.net/refman/doc/html/classESBTL_1_1Molecular__chain.html"> ESBTL::Molecular_chain</a></li>
 <li><a HREF="http://esbtl.sourceforge.net/refman/doc/html/classESBTL_1_1Molecular__residue.html"> ESBTL::Molecular_residue</a></li>
 <li><a HREF="http://esbtl.sourceforge.net/refman/doc/html/classESBTL_1_1Molecular__atom.html"> ESBTL::Molecular_atom</a></li>
@@ -382,4 +406,29 @@ The following example is the tutorial example presented in section
 \include "Protein_representation/example_protein_representation.cpp"
 
 \sbl_end_package_user_manual{Protein_representation}
+
+
+\section sec-prot-reps-applis Applications
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+This package also offers several useful programs to inspect properties of
+proteins  / their conformations:
+
+\li <b> sbl-protein-info.exe</b>: loads protein chain(s) form a PDB
+file, and parses it to deliver a variety of statistics (number of
+a.a. of each type, center of mass of the structure, calculation of
+internal coordinates and average statistics, etc. Note that the
+corresponding code of interest for developers that wish to use this
+package to develop novel applications.
+
+\li <b> sbl-protein-ramachandran.exe</b>: computes the Ramachandran plot of a protein;
+alternatively, for conformations of the same protein, computes  the Ramachandran plot
+of specified amino-acids.
+
+\li <b> sbl-protein-pdb-cleaner.py </b>: a python script cleaning PDB
+files to make sure the contain the required information for ESBTL
+loaders (in particular chemical element names), and builders of the
+covalent structure (correct atom naming required to build the
+molecular topology).
+
 */

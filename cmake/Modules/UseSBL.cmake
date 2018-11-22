@@ -10,6 +10,8 @@ if("${WIN32}" OR "${WIN64}")
 endif()
 
 
+#set (CMAKE_CXX_STANDARD 11)
+
 #set the version number to add to all applications
 if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/VERSION) 
    file (STRINGS ${CMAKE_CURRENT_SOURCE_DIR}/VERSION SBL_VERSION)

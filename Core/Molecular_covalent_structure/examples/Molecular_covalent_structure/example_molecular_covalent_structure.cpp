@@ -26,7 +26,8 @@ int main(int argc, char *argv[])
   loader.add_input_file_name(argv[1]);
   if(argc > 2)
     loader.set_coarse_level(atoi(argv[2]));
-  loader.set_loaded_water(true);
+  loader.set_loaded_water(false);//(true);
+  loader.set_without_disulfide_bonds(true);
   loader.set_allow_incomplete_chains(true);
   bool b = loader.load(true, std::cout);
   if(!b)
@@ -78,8 +79,21 @@ int main(int argc, char *argv[])
   std::cout << "Number of molecules : " << ccs.size() << std::endl;
   for(unsigned i = 0; i < ccs.size(); i++)
     {
-      Covalent_structure mol = S.get_molecule(ccs[i]);
-      std::cout << "Molecule " << i << " (particles / bonds) : " << std::distance(mol.particles_begin(true), mol.particles_end(true)) << "/" << std::distance(mol.particles_begin(false), mol.particles_end(false)) << " / " << std::distance(mol.bonds_begin(true), mol.bonds_end(true)) << "/" << std::distance(mol.bonds_begin(false), mol.bonds_end(false))  << std::endl;
+      Covalent_structure mol;
+      S.get_molecule(ccs[i], mol);
+      std::cout << "Molecule " << (i+1) << " (particles / bonds) : " << std::distance(mol.particles_begin(true), mol.particles_end(true)) << "/" << std::distance(mol.particles_begin(false), mol.particles_end(false)) << " / " << std::distance(mol.bonds_begin(true), mol.bonds_end(true)) << "/" << std::distance(mol.bonds_begin(false), mol.bonds_end(false))  << std::endl;
+      Covalent_structure::Particles_iterator jt = mol.particles_begin(false);
+      Covalent_structure::Particle_rep p = *jt;
+      std::cout << "First atom: " << mol.get_graph()[p].atom_name << " "  << mol.get_graph()[p].res_name << " "  << mol.get_graph()[p].res_id << mol.get_graph()[p].ins_code << " " <<  mol.get_graph()[p].chain_id << std::endl;
+      Covalent_structure::Particles_iterator next = jt;
+      next++;
+      while(next != mol.particles_end(false))
+	{
+	  jt++;
+	  next++;
+	}
+      p = *jt;
+      std::cout << "Last atom: " << mol.get_graph()[p].atom_name << " "  << mol.get_graph()[p].res_name << " "  << mol.get_graph()[p].res_id << mol.get_graph()[p].ins_code << " " <<  mol.get_graph()[p].chain_id << std::endl;
     }
 
   //Special feature : look for a particle from info :

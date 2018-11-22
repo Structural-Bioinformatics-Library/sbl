@@ -126,17 +126,18 @@ namespace SBL
 	  C_opti.get_are_13().resize(C_opti.get_particles().size()*C_opti.get_particles().size());
 	  C_opti.get_are_14().resize(C_opti.get_particles().size()*C_opti.get_particles().size());
 	  for(auto it = C.particles_begin(); it != C.particles_end(); it++){
-	    for(auto it2 = C.particles_begin(); it2 != C.particles_end(); it2++)
-	      {
-		int i1 = C.get_model_position(*it);
-		int i2 = C.get_model_position(*it2);
-		if(i2 < i1)
-		  std::swap(i1, i2);
-		int pos = i2 * C_opti.get_particles().size() + i1;
-		C_opti.get_are_12()[pos] = C.are_1_2(*it,*it2);
-		C_opti.get_are_13()[pos] = C.are_1_3(*it,*it2);
-		C_opti.get_are_14()[pos] = C.are_1_4(*it,*it2);
-	      }
+	    for(auto it2 = it; it2 != C.particles_end(); it2++)
+	      if(it != it2)
+		{
+		  int i1 = C.get_model_position(*it);
+		  int i2 = C.get_model_position(*it2);
+		  if(i2 < i1)
+		    std::swap(i1, i2);
+		  int pos = i1 * C_opti.get_particles().size() + i2;
+		  C_opti.get_are_12()[pos] = C.are_1_2(*it,*it2);
+		  C_opti.get_are_13()[pos] = C.are_1_3(*it,*it2);
+		  C_opti.get_are_14()[pos] = C.are_1_4(*it,*it2);
+		}
 	  }
 
 

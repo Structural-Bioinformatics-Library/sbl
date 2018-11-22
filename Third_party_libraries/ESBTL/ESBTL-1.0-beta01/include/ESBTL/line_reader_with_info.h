@@ -80,11 +80,11 @@ private:
       if(line_format.record_type()==PDB::ATOM || line_format.record_type()==PDB::HETATM)
 	{
 	  char altloc=line_format.get_alternate_location(line);
-	  double occupancy=line_format.get_occupancy(line);
+	  double occ=line_format.get_occupancy(line);
 
-	  if(occupancy < 1 && altloc == ' ')
+	  if(occ < 1 && altloc == ' ')
 	    atoms_not_full_occupancy.push_back(line);
-	  if(occupancy == 0)
+	  if(occ == 0)
 	    atoms_null_occupancy++;
 	    
 	  if (altloc!=' '){

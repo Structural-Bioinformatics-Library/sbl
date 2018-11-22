@@ -58,7 +58,7 @@ namespace SBL
 
 
 
-    template <class CovalentStructure, class UnitSystemTraits>//,  class GetParticleName = T_Get_particle_name_default<CovalentStructure>, class FT = double>
+    template <class CovalentStructure, class UnitSystemTraits>
     class T_Potential_energy_parameters_optimal// : public SBL::IO::Loader_base
     {
 

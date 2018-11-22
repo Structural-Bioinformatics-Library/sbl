@@ -127,7 +127,9 @@ namespace SBL
 
       typedef T_Molecular_covalent_structure<ParticleInfo>                                                 Self;
 
-      typedef ParticleInfo                                                                                 Particle_info;
+      typedef T_Particle_info_traits<ParticleInfo>                                                         Particle_info_traits;
+      
+      typedef typename Particle_info_traits::Particle_info                                                 Particle_info;
       
       enum Bond_type
 	{
@@ -142,7 +144,7 @@ namespace SBL
       typedef boost::subgraph<boost::adjacency_list<boost::vecS,
 						    boost::vecS,
 						    boost::undirectedS,
-						    ParticleInfo,
+						    Particle_info,
 						    boost::property< boost::edge_index_t, int, Bond_type>  > >      Covalent_structure_graph;
       
       typedef boost::graph_traits<Covalent_structure_graph>                                               Covalent_structure_graph_traits;
@@ -192,11 +194,9 @@ namespace SBL
 
     private:
 
-      typedef T_Particle_info_traits<ParticleInfo>                                                        Particle_info_traits;
-
       typedef typename Particle_info_traits::Less                                                      Particle_info_less;
       
-      typedef std::map<ParticleInfo, Particle_rep, Particle_info_less>                                 Info_map;
+      typedef std::map<Particle_info, Particle_rep, Particle_info_less>                                 Info_map;
       
       class Label_writer;
       
@@ -289,7 +289,7 @@ namespace SBL
       //! If a proper angle, return it with the samellest vertex index first, otherwise return the improper angle itself.
       inline Torsion_angle_rep get_cannonized_rep(Torsion_angle_rep a)const;
 
-      inline std::pair<bool, Particle_rep> find_particle(const ParticleInfo& info)const;
+      inline std::pair<bool, Particle_rep> find_particle(const Particle_info& info)const;
       
       inline bool has_model(Particle_rep p)const;
       
@@ -322,7 +322,7 @@ namespace SBL
     public:
 
       //! Add a new particle in the covalent structure corresponding to the ith particle in a given conformation of the molecule.
-      inline Particle_rep add_particle(const ParticleInfo& info);
+      inline Particle_rep add_particle(const Particle_info& info);
 
       inline std::pair<Bond_rep, bool> add_bond(Particle_rep p, Particle_rep q, Bond_type bond_type = SIMPLE_BOND);
       
@@ -382,10 +382,10 @@ namespace SBL
 
       //! Builds a new covalent structure containing only the particles in the input range; note that no new copy of the information is created, and modifying the underlying graph of one covalent structure affects the other one.
       template <class InputIterator>
-      inline Self get_sub_structure(InputIterator begin, InputIterator end);
+      inline Self& get_sub_structure(InputIterator begin, InputIterator end, Self& S);
 
       //! Builds a new covalent structure containing only the particles of the molecule containing p;
-      inline Self get_molecule(Particle_rep p);
+      inline Self& get_molecule(Particle_rep p, Self& S);
       
       //! @}
       //! \name Print
@@ -474,7 +474,22 @@ namespace SBL
 	  m_is_embedded(other.m_is_embedded)
       {}
       //no filter
-      template <class T> bool operator()(T a)const{return true;}
+      template <class T> bool operator()(T a)const{
+	return true;
+      }
+      // bool operator()(const Bond_angle_rep& p)const{
+      // 	return !this->m_is_embedded ||
+      // 	  (this->m_self->is_embedded(this->m_self->get_particle_rep(p, 0)) &&
+      // 	   this->m_self->is_embedded(this->m_self->get_particle_rep(p, 1)) &&
+      // 	   this->m_self->is_embedded(this->m_self->get_particle_rep(p, 2)));
+      // }
+      // bool operator()(const Torsion_angle_rep& p)const{
+      // 	return !this->m_is_embedded ||
+      // 	  (this->m_self->is_embedded(this->m_self->get_particle_rep(p, 0)) &&
+      // 	   this->m_self->is_embedded(this->m_self->get_particle_rep(p, 1)) &&
+      // 	   this->m_self->is_embedded(this->m_self->get_particle_rep(p, 2)) &&
+      // 	   this->m_self->is_embedded(this->m_self->get_particle_rep(p, 3)));
+      // }
       
     };//end class Is_valid
 
@@ -644,9 +659,9 @@ namespace SBL
 	    //If not at the end, set the left and right bonds:
 	    this->m_ebond_it = this->m_C->incident_bonds_end(*this->m_p_it, this->m_is_embedded);
 	    this->m_lbond_it = this->m_C->incident_bonds_begin(*this->m_p_it, this->m_is_embedded);
-	    if(this->m_lbond_it != this->m_ebond_it)
-	      this->m_rbond_it = this->m_lbond_it;
-	    this->m_rbond_it++;
+	    this->m_rbond_it = this->m_lbond_it;
+	    if(this->m_rbond_it != this->m_ebond_it)
+	      this->m_rbond_it++;
 
 	    while(this->m_rbond_it == this->m_ebond_it && this->m_lbond_it != this->m_ebond_it)
 	      {
@@ -1245,7 +1260,7 @@ namespace SBL
     template <class ParticleInfo>
     std::pair<bool,
 	      typename T_Molecular_covalent_structure<ParticleInfo>::Particle_rep>
-    T_Molecular_covalent_structure<ParticleInfo>::find_particle(const ParticleInfo& info)const
+    T_Molecular_covalent_structure<ParticleInfo>::find_particle(const Particle_info& info)const
     {
       typename Info_map::const_iterator find = this->m_info_map.find(info);
       if(find != this->m_info_map.end())
@@ -1324,7 +1339,7 @@ namespace SBL
     
     template <class ParticleInfo>
     typename T_Molecular_covalent_structure<ParticleInfo>::Particle_rep
-    T_Molecular_covalent_structure<ParticleInfo>::add_particle(const ParticleInfo& info)
+    T_Molecular_covalent_structure<ParticleInfo>::add_particle(const Particle_info& info)
     {
       Particle_rep p = boost::add_vertex(this->m_graph);
       this->m_graph[p] = info;
@@ -1489,15 +1504,11 @@ namespace SBL
 
     template <class ParticleInfo>
     template <class InputIterator>
-    T_Molecular_covalent_structure<ParticleInfo>
-    T_Molecular_covalent_structure<ParticleInfo>::get_sub_structure(InputIterator begin, InputIterator end)
+    T_Molecular_covalent_structure<ParticleInfo>&
+    T_Molecular_covalent_structure<ParticleInfo>::get_sub_structure(InputIterator begin, InputIterator end, Self& S)
     {
-      //Debug to do, the example does not run well to get the sub
-      //structure of a second polypeptid chain
-      //assert(false);
-      Self S;
       S.m_graph = this->m_graph.create_subgraph();
-      std::vector<Particle_rep> this_to_mol_map(std::distance(begin, end));
+      std::unordered_map<Particle_rep, Particle_rep> this_to_mol_map;
       for(InputIterator it = begin; it != end; it++)
 	{
 	  this_to_mol_map[*it] = boost::add_vertex(*it, S.m_graph);
@@ -1513,12 +1524,12 @@ namespace SBL
     }
 
     template <class ParticleInfo>
-    T_Molecular_covalent_structure<ParticleInfo>
-    T_Molecular_covalent_structure<ParticleInfo>::get_molecule(Particle_rep p)
+    T_Molecular_covalent_structure<ParticleInfo>&
+    T_Molecular_covalent_structure<ParticleInfo>::get_molecule(Particle_rep p, Self& S)
     {
       std::vector<Particle_rep> particles;
       this->get_particles_in_molecule(p, std::back_inserter(particles));
-      return this->get_sub_structure(particles.begin(), particles.end());
+      return this->get_sub_structure(particles.begin(), particles.end(), S);
     }
 
     template <class ParticleInfo>

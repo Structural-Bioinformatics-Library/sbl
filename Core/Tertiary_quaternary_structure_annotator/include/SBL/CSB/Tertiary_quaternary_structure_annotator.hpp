@@ -266,7 +266,7 @@ namespace SBL
       typedef std::map<std::string, unsigned>                         Id_to_nb_bonds_map;
 
       //The res id is composed by the resid itself and the insertion code
-      typedef std::map<std::string, std::string>                      Resid_to_identifier_map;
+      typedef std::map<std::pair<int ,char>, std::string>                      Resid_to_identifier_map;
   
       typedef typename Resid_to_identifier_map::iterator              Resid_to_identifier_map_iterator;
   
@@ -275,7 +275,7 @@ namespace SBL
       typedef typename Resid_to_identifier_by_chain_map::iterator     Resid_to_identifier_by_chain_map_iterator;
 
       //The res id is composed by the resid itself and the insertion code
-      typedef std::map<std::string, std::string>                      Resid_to_id_map;
+      typedef std::map<std::pair<int, char>, std::string>                      Resid_to_id_map;
   
       typedef std::map<char,  Resid_to_id_map>                        Resid_to_id_by_chain_map;
   
@@ -307,17 +307,14 @@ namespace SBL
     private:
 
       //Converts the concataned resid / inscode into an int representing the resid itself.
-      inline int to_resid(const std::string& resid_inscode)const;
+      inline int to_resid(const std::pair<int, char>& resid_inscode)const;
 
       //Converts the concataned resid / inscode into a char representing the insertion code itself.
-      inline char to_inscode(const std::string& resid_inscode)const;
+      inline char to_inscode(const std::pair<int, char>& resid_inscode)const;
       
       //Converts a resid with an inscode into a concataned string
-      inline std::string to_resid_inscode(int res_id, char ins_code = ' ')const;
+      inline std::pair<int, char> to_resid_inscode(int res_id, char ins_code = ' ')const;
   
-      //Returns the first interval of missing residues, if any. Otherwise, returns a pair of zero.
-      inline std::pair<int, int> get_first_missing_interval(Resid_to_identifier_map& resid_to_identifiers)const;
-
       //Complete missing resids in the map.
       inline void complete_missing_resids(Resid_to_identifier_map& resid_to_identifiers)const;
 
@@ -638,8 +635,13 @@ namespace SBL
       const typename Salt_bridges_finder::Salt_bridges& sb = finder.get_salt_bridges();
       for(unsigned i = 0; i < sb.size(); i++)
 	{
-	  std::string id1 = resid_to_id.find(sb[i].acidic_residue.chain)->second.find(this->to_resid_inscode(sb[i].acidic_residue.resid, sb[i].acidic_residue.inscode))->second;
-	  std::string id2 = resid_to_id.find(sb[i].basic_residue.chain)->second.find(this->to_resid_inscode(sb[i].basic_residue.resid, sb[i].basic_residue.inscode))->second;
+	  Resid_to_identifier_map* chaina = &resid_to_id.find(sb[i].acidic_residue.chain)->second;
+	  Resid_to_identifier_map* chainb = &resid_to_id.find(sb[i].basic_residue.chain)->second;
+	  if(chaina->find(this->to_resid_inscode(sb[i].acidic_residue.resid, sb[i].acidic_residue.inscode)) == chaina->end() ||
+	     chainb->find(this->to_resid_inscode(sb[i].basic_residue.resid, sb[i].basic_residue.inscode)) == chainb->end())
+	    continue;
+	  std::string id1 = chaina->find(this->to_resid_inscode(sb[i].acidic_residue.resid, sb[i].acidic_residue.inscode))->second;
+	  std::string id2 = chainb->find(this->to_resid_inscode(sb[i].basic_residue.resid, sb[i].basic_residue.inscode))->second;
 
 	  if(!(internal || id_to_vertex[id1] != id_to_vertex[id2]))
 	    continue;
@@ -737,38 +739,25 @@ namespace SBL
     template <class ParticleTraits, class MolecularSystemLabelTraits>
     int
     T_Tertiary_quaternary_structure_annotator<ParticleTraits, MolecularSystemLabelTraits>::
-    to_resid(const std::string& resid_inscode)const
+    to_resid(const std::pair<int, char>& resid_inscode)const
     {
-      int resid = -1;
-      try{
-	resid = atoi(resid_inscode.c_str());
-      }
-      catch(std::exception e){
-	resid = atoi(resid_inscode.substr(0, resid_inscode.length()-1).c_str());
-      }
-      return resid;
+      return resid_inscode.first;
     }
     
     template <class ParticleTraits, class MolecularSystemLabelTraits>
     char
     T_Tertiary_quaternary_structure_annotator<ParticleTraits, MolecularSystemLabelTraits>::
-    to_inscode(const std::string& resid_inscode)const
+    to_inscode(const std::pair<int, char>& resid_inscode)const
     {
-      std::locale loc;
-      char inscode = ' ';
-      if(std::isalpha(resid_inscode[resid_inscode.length() - 1], loc))
-	inscode = resid_inscode[resid_inscode.length() - 1];
-      return inscode;
+      resid_inscode.second;
     }
     
     template <class ParticleTraits, class MolecularSystemLabelTraits>
-    std::string
+    std::pair<int, char>
     T_Tertiary_quaternary_structure_annotator<ParticleTraits, MolecularSystemLabelTraits>::
     to_resid_inscode(int res_id, char ins_code)const
     {
-      std::ostringstream oss;
-      oss <<  res_id << ins_code;
-      return oss.str();      
+      return std::make_pair(res_id, ins_code);
     }
     
     template <class ParticleTraits, class MolecularSystemLabelTraits>
@@ -841,12 +830,15 @@ namespace SBL
 	  if(n <= 2)
 	    resid_to_id.insert(std::make_pair(it->first, id));    
 	}
-  
+
+      if(resid_to_id.empty())
+	return;
+      
       //Second, insert known ids with more than 2 connexions.
 
       //Find the first and last residues that has been recorded
-      std::string first_resid = resid_to_id.begin()->first;
-      std::string last_resid = resid_to_id.rbegin()->first;
+      std::pair<int, char> first_resid = resid_to_id.begin()->first;
+      std::pair<int, char> last_resid = resid_to_id.rbegin()->first;
   
       for(InputIterator it = begin; it != end; it++)
 	{
@@ -909,47 +901,33 @@ namespace SBL
     }
 
     template <class ParticleTraits, class MolecularSystemLabelTraits>
-    std::pair<int, int>
-    T_Tertiary_quaternary_structure_annotator<ParticleTraits, MolecularSystemLabelTraits>::
-    get_first_missing_interval(Resid_to_identifier_map& resid_to_identifiers)const
-    {
-      assert(!resid_to_identifiers.empty());
-  
-      Resid_to_identifier_map_iterator it = resid_to_identifiers.begin();
-      int end = this->to_resid(it->first);
-      if(1 < end)
-	return std::make_pair(1, end);
-
-      Resid_to_identifier_map_iterator next = it;
-      next++;
-
-      while(next != resid_to_identifiers.end())
-	{
-	  int begin = this->to_resid(it->first);
-	  end = this->to_resid(next->first);
-	  if(begin + 1 < end)
-	    return std::make_pair(begin+1, end);
-	  it++;
-	  next++;
-	}
-      return std::make_pair(0, 0);
-    }
-
-    template <class ParticleTraits, class MolecularSystemLabelTraits>
     void
     T_Tertiary_quaternary_structure_annotator<ParticleTraits, MolecularSystemLabelTraits>::
     complete_missing_resids(Resid_to_identifier_map& resid_to_identifiers)const
     {
-      std::pair<int, int> missing_resids(0, 0);
-      do
+      if(resid_to_identifiers.empty())
+	return;
+      
+      Resid_to_identifier_map_iterator it = resid_to_identifiers.begin();
+      int resid = this->to_resid(it->first);
+      for(int i = 1; i < resid; i++)
 	{
-	  missing_resids = this->get_first_missing_interval(resid_to_identifiers);
-	  for(int i = missing_resids.first; i < missing_resids.second; i++){
-	    std::string resid = this->to_resid_inscode(i);
-	    resid_to_identifiers[resid] = "";
-	  }
+	  std::pair<int, char> id = this->to_resid_inscode(i);
+	  resid_to_identifiers[id] = "";
 	}
-      while(missing_resids.first < missing_resids.second);
+
+      Resid_to_identifier_map_iterator next = it;
+      next++;
+      for(; next != resid_to_identifiers.end(); it++, next++)
+	{
+	  int resid1 = this->to_resid(it->first);
+	  int resid2 = this->to_resid(next->first);
+	  for(int i = resid1 + 1; i < resid2; i++)
+	    {
+	      std::pair<int, char> id = this->to_resid_inscode(i);
+	      resid_to_identifiers[id] = "";
+	    }	  
+	}
     }
 
     template <class ParticleTraits, class MolecularSystemLabelTraits>
@@ -971,8 +949,8 @@ namespace SBL
 	    chain = &sorted_particles.find(chain_id)->second;
 	  else
 	    chain = &sorted_particles.insert(std::make_pair(chain_id, Resid_to_identifier_map())).first->second;
-
-	  std::string res_id = this->to_resid_inscode(it->residue_sequence_number(), it->insertion_code());
+	  
+	  std::pair<int, char> res_id = this->to_resid_inscode(it->residue_sequence_number(), it->insertion_code());
 	  if(chain->find(res_id) == chain->end())
 	    {
 	      if(classifier(*it).first)

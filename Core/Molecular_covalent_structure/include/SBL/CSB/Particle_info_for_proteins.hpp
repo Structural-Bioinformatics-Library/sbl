@@ -94,10 +94,6 @@ namespace SBL
       
       typedef T_Particle_info_for_proteins<ParticleTraits>                          Particle_info;
 
-      typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info>               Covalent_structure;
-
-      typedef typename Covalent_structure::Particle_rep                             Particle_rep;
-
       typedef typename ParticleTraits::Particle_type                                Atom_type;
 
     public :
@@ -143,7 +139,9 @@ namespace SBL
       class Builder
       {
       public:
-	inline Particle_info operator()(const Covalent_structure& S, char chain_id, int res_id, const std::string& res_name, const std::string& atom_name, int ter = 0)const
+
+	template <class CovalentStructure>
+	inline Particle_info operator()(const CovalentStructure& S, char chain_id, int res_id, const std::string& res_name, const std::string& atom_name, int ter = 0)const
 	{
 	  Particle_info info;
 	  info.chain_id = chain_id;
@@ -157,7 +155,9 @@ namespace SBL
 	    info.res_name = "C" + info.res_name;
 	  return info;
 	}
-	inline Particle_info operator()(const Covalent_structure& S, char chain_id, int res_id, char ins_code, const std::string& res_name, const std::string& atom_name, int ter = 0)const
+
+	template <class CovalentStructure>
+	inline Particle_info operator()(const CovalentStructure& S, char chain_id, int res_id, char ins_code, const std::string& res_name, const std::string& atom_name, int ter = 0)const
 	{
 	  Particle_info info;
 	  info.chain_id = chain_id;
@@ -171,7 +171,9 @@ namespace SBL
 	    info.res_name = "C" + info.res_name;
 	  return info;
 	}
-	inline Particle_info operator()(const Covalent_structure& S, Atom_type& a, const std::string& atom_name, int ter = 0)const
+
+	template <class CovalentStructure>
+	inline Particle_info operator()(const CovalentStructure& S, Atom_type& a, const std::string& atom_name, int ter = 0)const
 	{
 	  Particle_info info;
 	  info.atom = &a;
@@ -203,15 +205,16 @@ namespace SBL
       public :
 	inline void operator()(std::ostream& out, const Particle_info& info)const
 	{
-	  out << info.res_name + "-" + info.atom_name;
-	}      
+	  out << info.res_name << "-" << info.atom_name;
+	}    
       };//end class Printer
     
       class Finder
       {
       public :
-	
-	inline std::pair<bool, Particle_rep> operator()(const Covalent_structure& S, char chain_id, int res_id, std::string atom_name = "CA")const
+
+	template <class CovalentStructure>
+	inline std::pair<bool, typename CovalentStructure::Particle_rep> operator()(const CovalentStructure& S, char chain_id, int res_id, std::string atom_name = "CA")const
 	{
 	  Particle_info info;
 	  info.res_id = res_id;
@@ -222,7 +225,9 @@ namespace SBL
 	  info.chain_id = chain_id;
 	  return S.find_particle(info);
 	}
-	inline std::pair<bool, Particle_rep> operator()(const Covalent_structure& S, char chain_id, int res_id, char ins_code, std::string atom_name = "CA")const
+
+	template <class CovalentStructure>
+	inline std::pair<bool, typename CovalentStructure::Particle_rep> operator()(const CovalentStructure& S, char chain_id, int res_id, char ins_code, std::string atom_name = "CA")const
 	{
 	  Particle_info info;
 	  info.res_id = res_id;
@@ -255,8 +260,8 @@ namespace SBL
       class To_PDB
       {
       public :
-	template <class Conformation>
-	void operator()(const Covalent_structure& S, const Conformation& C, typename Covalent_structure::Particle_rep p, std::ostream& out)const
+	template <class Conformation, class CovalentStructure>
+	void operator()(const CovalentStructure& S, const Conformation& C, typename CovalentStructure::Particle_rep p, std::ostream& out)const
 	{
 	  typename SBL::Models::T_Conformation_traits<Conformation>::FT x = S.get_x(C, p);
 	  typename SBL::Models::T_Conformation_traits<Conformation>::FT y = S.get_y(C, p);
@@ -272,10 +277,10 @@ namespace SBL
 	  const_cast<typename SBL::Models::T_Conformation_traits<Conformation>::FT&>(S.get_graph()[p].atom->y()) = oldy;
 	  const_cast<typename SBL::Models::T_Conformation_traits<Conformation>::FT&>(S.get_graph()[p].atom->z()) = oldz;
 	}
-	template <class Conformation>
-	void operator()(const Covalent_structure& S, const Conformation& C, std::ostream& out)const
+	template <class Conformation, class CovalentStructure>
+	void operator()(const CovalentStructure& S, const Conformation& C, std::ostream& out)const
 	{
-	  for(typename Covalent_structure::Particles_iterator it = S.particles_begin();  it != S.particles_end(); it++)
+	  for(typename CovalentStructure::Particles_iterator it = S.particles_begin();  it != S.particles_end(); it++)
 	    (*this)(S, C, *it, out);
 	}
       };//end class To_PDB

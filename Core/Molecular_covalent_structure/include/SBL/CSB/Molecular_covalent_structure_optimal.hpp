@@ -210,15 +210,24 @@ namespace SBL
       //inline Covalent_structure_graph& get_graph(void);
 
       inline bool are_1_4(const Particle_rep& p,const Particle_rep& q) const{
-        return this->m_are_14[p * this->m_particles_vec.size() + q]; //TODO remove the .size by a precomputed constant?
+	if(q < p)
+	  return this->m_are_14[q * this->m_particles_vec.size() + p]; //TODO remove the .size by a precomputed constant?
+	else
+	  return this->m_are_14[p * this->m_particles_vec.size() + q]; //TODO remove the .size by a precomputed constant?
       }
 
       inline bool are_1_3(const Particle_rep& p,const Particle_rep& q)const{
-        return this->m_are_13[p * this->m_particles_vec.size() + q]; //TODO remove the .size by a precomputed constant?
+	if(q < p)
+	  return this->m_are_13[q * this->m_particles_vec.size() + p]; //TODO remove the .size by a precomputed constant?
+	else
+	  return this->m_are_13[p * this->m_particles_vec.size() + q]; //TODO remove the .size by a precomputed constant?
       }
 
       inline bool are_1_2(const Particle_rep& p,const Particle_rep& q)const{
-        return this->m_are_12[p * this->m_particles_vec.size() + q]; //TODO remove the .size by a precomputed constant?
+	if(q < p)
+	  return this->m_are_12[q * this->m_particles_vec.size() + p]; //TODO remove the .size by a precomputed constant?
+	else
+	  return this->m_are_12[p * this->m_particles_vec.size() + q]; //TODO remove the .size by a precomputed constant?
       }
 
       inline unsigned get_number_of_particles(void)const;

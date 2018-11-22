@@ -25,7 +25,6 @@ if(SBL_USE_LIBS)
       set(SBL_COMMON_LIBS SBL ${SBL_COMMON_LIBS})
       
     endif()
-
     
     if(EXISTS ${SBL_CMAKE_DIR}/SBL_Use${comp}.cmake)
       include(${SBL_CMAKE_DIR}/SBL_Use${comp}.cmake)
@@ -36,7 +35,7 @@ if(SBL_USE_LIBS)
       message(STATUS "No SBL configuration file for library ${comp}")
     endif()
     if(NOT ${comp}_FOUND)
-      message(SEND_WARNING "${comp} has not been found and programs will not be compiled")
+      message(WARNING " ${comp} has not been found and programs will not be compiled")
       if(NOT SBL_MISSING_DEPENDENCIES)
 	SET(SBL_MISSING_DEPENDENCIES ${comp})
       else()

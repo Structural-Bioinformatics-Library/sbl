@@ -156,13 +156,13 @@ namespace SBL
       //! \brief Iterator through bonded atoms to an input atom (const).
       class Incident_atoms_const_iterator;
 
-      //! \class Back_bone_iterator
+      //! \class Backbone_iterator
       //! \brief Iterator through the atoms of the polypeptide chain backbone.
-      class Back_bone_iterator;
+      class Backbone_iterator;
 
-      //! \class Back_bone_const_iterator
+      //! \class Backbone_const_iterator
       //! \brief Iterator through the atoms of the polypeptide chain backbone (const).
-      class Back_bone_const_iterator;
+      class Backbone_const_iterator;
 
       //! \class Residue_atoms_iterator
       //! \brief Iterator through all the atoms of an input residue.
@@ -201,6 +201,8 @@ namespace SBL
     private:
 
       typedef SBL::Models::T_Conformation_traits<ConformationType>                  Conformation_traits;
+
+      typedef typename Molecular_covalent_structure::Particle_info_traits           Particle_info_traits;
 
       typedef typename Molecular_covalent_structure::Particle_rep                   Particle_rep;
 
@@ -250,10 +252,10 @@ namespace SBL
       typedef typename Molecular_model::Residues_const_iterator                     Residues_const_iterator;
 
       //! Iterator through all atoms within the polypeptide chain
-      typedef typename Molecular_model::Atoms_iterator                              Atoms_iterator;
+      typedef typename Molecular_model::Chain::Atoms_iterator                              Atoms_iterator;
 
       //! Iterator through all atoms within the polypeptide chain (const)
-      typedef typename Molecular_model::Atoms_const_iterator                        Atoms_const_iterator;
+      typedef typename Molecular_model::Chain::Atoms_const_iterator                        Atoms_const_iterator;
 
       //! Iterator through all the c-alpha atoms within the polypeptide chain
       typedef boost::filter_iterator<Is_Calpha, Atoms_iterator>                     Calpha_iterator;
@@ -288,7 +290,7 @@ namespace SBL
       Molecular_model&                            m_model;
 
       //! The covalent structure of the protein
-      const Molecular_covalent_structure&         m_structure;
+      Molecular_covalent_structure&               m_structure;
 
       //! The conformation of the protein
       Conformation_type                           m_conformation;
@@ -305,6 +307,12 @@ namespace SBL
       //! The chain ID
       char                                        m_chain_id;
 
+      //! The components of this chain, when there are multiple connected components
+      std::vector<Molecular_covalent_structure>   m_components;
+
+      //! The bounding residue ids for each component
+      std::vector<std::pair<std::pair<int, char>, std::pair<int, char> > >           m_components_resids;
+
       //! @}
       //! \name Constructors
       //! @{
@@ -315,13 +323,13 @@ namespace SBL
 	  \brief Builds an empty polypeptide chain*/
       T_Polypeptide_chain_representation();
 
-      /** \fn T_Polypeptide_chain_representation(Molecular_model& m, const Molecular_covalent_structure& s, const Conformation_type& c)
+      /** \fn T_Polypeptide_chain_representation(Molecular_model& m, Molecular_covalent_structure& s, const Conformation_type& c)
 	  \brief Builds a polypeptide chain based on the biophysical information from the input model, the topology from the input covalent structure, and the geometry from the input conformation
 	  \param m input biophysical model from the ESBTL
 	  \param s input covalent structure
 	  \param c input geometrical conformation
       */
-      T_Polypeptide_chain_representation(Molecular_model& m, const Molecular_covalent_structure& s, const Conformation_type& c);
+      T_Polypeptide_chain_representation(Molecular_model& m, Molecular_covalent_structure& s, const Conformation_type& c);
 
       //! @}
       //! \name Operators
@@ -423,21 +431,21 @@ namespace SBL
       inline Point_3 get_coordinates(const Atom& a)const;
 
 
-      //! \fn Point_3 compute_heavy_atoms_center_of_mass()const
-      //! \brief Compute the center of mass of heavy atoms
+      //! \fn Point_3 compute_heavy_atoms_center_of_mass(int cc = -1)const
+      //! \brief Compute the center of mass of heavy atoms of the whole chain or of a connected component
       //! \return Return the COM as a CGAL::Point_3
-      inline Point_3 compute_heavy_atoms_center_of_mass()const;
+      inline Point_3 compute_heavy_atoms_center_of_mass(int cc = -1)const;
 
 
-      //! \fn unsigned get_number_of_embedded_particles()const
-      //! \brief Return the total number of embedded particles
+      //! \fn unsigned get_number_of_embedded_particles(int cc = -1)const
+      //! \brief Return the number of embedded particles in the chain or in one component
       //! \return Return the particle count as an unsigned
-      inline unsigned get_number_of_embedded_particles()const;
+      inline unsigned get_number_of_embedded_particles(int cc = -1)const;
 
-      //! \fn bool is_fully_embedded()const
-      //! \brief Return true iff all particles are embedded
+      //! \fn bool is_fully_embedded(int cc = -1)const
+      //! \brief Return true iff all particles in the chain or in a component are embedded
       //! \return Return true iff all particles are embedded
-      inline bool is_fully_embedded()const;
+      inline bool is_fully_embedded(int cc = -1)const;
 
       //! \fn FT get_phi_angle(const Residue& res) const 
       //! \brief Return the phi angle associated to a residue.
@@ -475,20 +483,35 @@ namespace SBL
       //! \return Return omega value as float type
       inline FT get_omega_angle(unsigned resn) const;
 
-      //! \fn unsigned get_number_of_bonds()const
-      //! \brief Return the total number of bonds
+      //! \fn unsigned get_number_of_bonds(int cc = -1)const
+      //! \brief Return the number of bonds in the chain or in a component
       //! \return Return the bond count as an unsigned
-      inline unsigned get_number_of_bonds()const;
+      inline unsigned get_number_of_bonds(int cc = -1)const;
 
-      //! \fn unsigned get_number_of_embedded_bonds()const
-      //! \brief Return the total number of embedded bonds
+      //! \fn unsigned get_number_of_embedded_bonds(int cc = -1)const
+      //! \brief Return the number of embedded bonds in the chain or in a component
       //! \return Return the bond count as an unsigned
-      inline unsigned get_number_of_embedded_bonds()const;
+      inline unsigned get_number_of_embedded_bonds(int cc = -1)const;
 
-      //! \fn unsigned get_number_of_particles()const
+      //! \fn unsigned get_number_of_particles(int cc = -1)const
       //! \brief Return the total number of particles
       //! \return Return the particle count as an unsigned
-      inline unsigned get_number_of_particles()const;
+      inline unsigned get_number_of_particles(int cc = -1)const;
+
+      //! \fn unsigned get_number_of_components()const
+      //! \brief Return the number of connected components
+      //! \return Return the number of connected components
+      inline unsigned get_number_of_components()const;
+
+      //! \fn const Residue& get_first_residue(int cc = -1)const
+      //! \brief Return the first residue of the chain or of the component
+      //! \return Return the first residue
+      inline const Residue& get_first_residue(int cc = -1)const;
+
+      //! \fn const Residue& get_last_residue(int cc = -1)const
+      //! \brief Return the last residue of the chain or of the component
+      //! \return Return the last residue
+      inline const Residue& get_last_residue(int cc = -1)const;
 
       //! \fn Particle_rep get_particle_rep(const Atom& a)const
       //! \brief (deprecated) Return the atom representation of the input within the covalent structure
@@ -666,25 +689,25 @@ namespace SBL
       //! \return Return the end iterator for atoms.
       inline Residue_atoms_const_iterator atoms_end(const Residue& res) const; 
 
-      //! \fn Back_bone_iterator back_bone_begin()
-      //! \brief For iterating on the back bone of the protein.
+      //! \fn Backbone_iterator backbone_begin(int cc = -1)
+      //! \brief For iterating on the back bone of the chain or its component.
       //! \return Return the begin iterator for the back bone.
-      inline Back_bone_iterator back_bone_begin();
+      inline Backbone_iterator backbone_begin(int cc = -1);
 
-      //! \fn Back_bone_iterator back_bone_end()
-      //! \brief For iterating on the back bone of the protein.
+      //! \fn Backbone_iterator backbone_end(int cc = -1)
+      //! \brief For iterating on the back bonee of the chain or its component.
       //! \return Return the end iterator for the back bone.
-      inline Back_bone_iterator back_bone_end(); 
+      inline Backbone_iterator backbone_end(int cc = -1); 
 
-      //! \fn Back_bone_const_iterator back_bone_begin() const
-      //! \brief For iterating on the back bone of the protein.
+      //! \fn Backbone_const_iterator backbone_begin(int cc = -1) const
+      //! \brief For iterating on the back bonee of the chain or its component.
       //! \return Return the begin iterator for the back bone.
-      inline Back_bone_const_iterator back_bone_begin() const;
+      inline Backbone_const_iterator backbone_begin(int cc = -1) const;
 
-      //! \fn Back_bone_iterator back_bone_end() const
-      //! \brief For iterating on the back bone of the protein.
+      //! \fn Backbone_iterator backbone_end(int cc = -1) const
+      //! \brief For iterating on the back bonee of the chain or its component.
       //! \return Return the end iterator for the back bone.
-      inline Back_bone_const_iterator back_bone_end() const; 
+      inline Backbone_const_iterator backbone_end(int cc = -1) const; 
 
       //! \fn Calpha_iterator calphas_begin() 
       //! \brief For iterating on the calphas of the protein.
@@ -1440,7 +1463,7 @@ namespace SBL
 
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
-    class T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::Back_bone_iterator
+    class T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::Backbone_iterator
     {
     public:
 
@@ -1460,63 +1483,96 @@ namespace SBL
 
       Particle_rep m_end;
 
-      Back_bone_iterator(Self* P, Particle_rep current, Particle_rep end)
+      int  m_cc;
+
+      Backbone_iterator(Self* P, Particle_rep current, Particle_rep end, int cc = -1)
         : m_P(P),
           m_current(current),
-          m_end(end)
+          m_end(end),
+	  m_cc(cc)
       {}
 
     public:
 
-      Back_bone_iterator(const Back_bone_iterator& it)
+      Backbone_iterator(const Backbone_iterator& it)
         : m_P(it.m_P),
           m_current(it.m_current),
-          m_end(it.m_end)
+          m_end(it.m_end),
+	  m_cc(it.m_cc)
       {}
 
-      Back_bone_iterator& operator=(const Back_bone_iterator& it)
+      Backbone_iterator& operator=(const Backbone_iterator& it)
       {
         this->m_P = it.m_P;
         this->m_current = it.m_current;
         this->m_end = it.m_end;
+        this->m_cc = it.m_cc;
         return *this;
       }
 
-      static Back_bone_iterator make_begin(Self* P)
+      static Backbone_iterator make_begin(Self* P, int cc = -1)
       {
         Particle_rep begin, end;
+	const Residue* res = NULL;
+	int n = P->m_components.size();
+	if(cc < 0 || cc >= n)
+	  res = P->m_N_terminal;
+	else
+	  res = &P->m_model.get_chain(P->m_chain_id).get_residue(P->m_components_resids[cc].first.first, P->m_components_resids[cc].first.second);
+	
+	for(typename Residue::Atoms_const_iterator a_it = res->atoms_begin();
+	    a_it != res->atoms_end();
+	    a_it++)
+	  if(a_it->atom_name().compare("N") == 0)
+	    begin = P->m_atom_map.at(a_it->atom_serial_number());
 
-        for(typename Residue::Atoms_const_iterator a_it = P->m_N_terminal->atoms_begin();
-            a_it != P->m_N_terminal->atoms_end();
-            a_it++)
-          if(a_it->atom_name().compare("N") == 0)
-            begin = P->m_atom_map.at(a_it->atom_serial_number());
-
-        end = std::numeric_limits<unsigned>::max();
-
-        return Back_bone_iterator(P, begin, end);
+	if(cc < 0 || cc >= n)
+	  end = boost::num_vertices(P->get_covalent_structure().get_graph());
+	else
+	  {
+	    res = &P->m_model.get_chain(P->m_chain_id).get_residue(P->m_components_resids[cc].second.first, P->m_components_resids[cc].second.second);
+	    end = P->m_atom_map.at((*res->atoms_begin()).atom_serial_number());
+	    while(end < boost::num_vertices(P->get_covalent_structure().get_graph()) &&
+		  Particle_info_traits::residue_sequence_number(P->m_structure.get_graph()[end]) == res->residue_sequence_number())
+	      end++;
+	    end--;
+	  }
+	
+	return Backbone_iterator(P, begin, end, cc);
       }
 
-      static Back_bone_iterator make_end(Self* P)
+      static Backbone_iterator make_end(Self* P, int cc = -1)
       {
-        Particle_rep end = std::numeric_limits<unsigned>::max();
+	int n = P->m_components.size();
+	Particle_rep end ;
+	if(cc < 0 || cc >= n)
+	  end =  boost::num_vertices(P->get_covalent_structure().get_graph());
+	else
+	  {
+	    const Residue* res = &P->m_model.get_chain(P->m_chain_id).get_residue(P->m_components_resids[cc].second.first, P->m_components_resids[cc].second.second);
+	    end = P->m_atom_map.at((*res->atoms_begin()).atom_serial_number());
+	    while(end < boost::num_vertices(P->get_covalent_structure().get_graph()) &&
+		  Particle_info_traits::residue_sequence_number(P->m_structure.get_graph()[end]) == res->residue_sequence_number())
+	      end++;
+	    end--;
+	  }
 
-        return Back_bone_iterator(P, end, end);
+        return Backbone_iterator(P, end, end, cc);
       }
 
-      bool operator==(const Back_bone_iterator& it)const
+      bool operator==(const Backbone_iterator& it)const
       {
-        return ((this->m_current == this->m_end && it.m_current == it.m_end) || (this->m_current == it.m_current));
+        return ((this->m_current >= this->m_end && it.m_current >= it.m_end) || (this->m_current == it.m_current));
       }
 
-      bool operator!=(const Back_bone_iterator& it)const
+      bool operator!=(const Backbone_iterator& it)const
       {
         return !(*this == it);
       }
 
-      Back_bone_iterator& operator++()
+      Backbone_iterator& operator++()
       {
-        if(this->m_current == this->m_end)
+        if(this->m_current >= this->m_end)
           return *this;
 
         //We get the current atom name
@@ -1569,22 +1625,23 @@ namespace SBL
         return *this;
       }
 
-      friend Back_bone_iterator& operator++(Back_bone_iterator& it, int)
+      friend Backbone_iterator& operator++(Backbone_iterator& it, int)
       {
         return ++it;
       }
 
       reference operator*() const
       {
-        assert(this->m_current != this->m_end);
-        return *(*this->m_P)[m_current];
+        assert(this->m_current < this->m_end);
+	assert((*this->m_P)[m_current] != NULL);
+	return *(*this->m_P)[m_current];
       }
 
-    };//end class Back_bone_iterator
+    };//end class Backbone_iterator
 
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
-    class T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::Back_bone_const_iterator
+    class T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::Backbone_const_iterator
     {
     public:
 
@@ -1604,61 +1661,94 @@ namespace SBL
 
       Particle_rep m_end;
 
-      Back_bone_const_iterator(const Self* P, Particle_rep current, Particle_rep end)
+      int  m_cc;
+
+      Backbone_const_iterator(const Self* P, Particle_rep current, Particle_rep end, int cc = -1)
         : m_P(P),
           m_current(current),
-          m_end(end)
+          m_end(end),
+	  m_cc(cc)
       {}
 
     public:
 
-      Back_bone_const_iterator(const Back_bone_const_iterator& it)
+      Backbone_const_iterator(const Backbone_const_iterator& it)
         : m_P(it.m_P),
           m_current(it.m_current),
-          m_end(it.m_end)
+          m_end(it.m_end),
+	  m_cc(it.m_cc)
       {}
 
-      Back_bone_const_iterator& operator=(const Back_bone_const_iterator& it)
+      Backbone_const_iterator& operator=(const Backbone_const_iterator& it)
       {
         this->m_P = it.m_P;
         this->m_current = it.m_current;
         this->m_end = it.m_end;
+        this->m_cc = it.m_cc;
         return *this;
       }
 
-      static Back_bone_const_iterator make_begin(const Self* P)
+      static Backbone_const_iterator make_begin(const Self* P, int cc = -1)
       {
         Particle_rep begin, end;
+	const Residue* res = NULL;
+	int n = P->m_components.size();
+	if(cc < 0 || cc >= n)
+	  res = P->m_N_terminal;
+	else
+	  res = &P->m_model.get_chain(P->m_chain_id).get_residue(P->m_components_resids[cc].first.first, P->m_components_resids[cc].first.second);
+	
+	for(typename Residue::Atoms_const_iterator a_it = res->atoms_begin();
+	    a_it != res->atoms_end();
+	    a_it++)
+	  if(a_it->atom_name().compare("N") == 0)
+	    begin = P->m_atom_map.at(a_it->atom_serial_number());
 
-        for(typename Residue::Atoms_const_iterator a_it = P->m_N_terminal->atoms_begin();
-            a_it != P->m_N_terminal->atoms_end();
-            a_it++)
-          if(a_it->atom_name().compare("N") == 0)
-            begin = P->m_atom_map.at(a_it->atom_serial_number());
-
-        end = std::numeric_limits<unsigned>::max();
-
-        return Back_bone_const_iterator(P, begin, end);
+	if(cc < 0 || cc >= n)
+	  end = boost::num_vertices(P->get_covalent_structure().get_graph());
+	else
+	  {
+	    res = &P->m_model.get_chain(P->m_chain_id).get_residue(P->m_components_resids[cc].second.first, P->m_components_resids[cc].second.second);
+	    end = P->m_atom_map.at((*res->atoms_begin()).atom_serial_number());
+	    while(end < boost::num_vertices(P->get_covalent_structure().get_graph()) &&
+		  Particle_info_traits::residue_sequence_number(P->m_structure.get_graph()[end]) == res->residue_sequence_number())
+	      end++;
+	    end--;
+	  }
+	
+        return Backbone_const_iterator(P, begin, end, cc);
       }
 
-      static Back_bone_const_iterator make_end(const Self* P)
+      static Backbone_const_iterator make_end(const Self* P, int cc = -1)
       {
-        Particle_rep end = std::numeric_limits<unsigned>::max();
+	int n = P->m_components.size();
+	Particle_rep end ;
+	if(cc < 0 || cc >= n)
+	  end =  boost::num_vertices(P->get_covalent_structure().get_graph());
+	else
+	  {
+	    const Residue* res = &P->m_model.get_chain(P->m_chain_id).get_residue(P->m_components_resids[cc].second.first, P->m_components_resids[cc].second.second);
+	    end = P->m_atom_map.at((*res->atoms_begin()).atom_serial_number());
+	    while(end < boost::num_vertices(P->get_covalent_structure().get_graph()) &&
+		  Particle_info_traits::residue_sequence_number(P->m_structure.get_graph()[end]) == res->residue_sequence_number())
+	      end++;
+	    end--;
+	  }
 
-        return Back_bone_const_iterator(P, end, end);
+        return Backbone_const_iterator(P, end, end, cc);
       }
 
-      bool operator==(const Back_bone_const_iterator& it)const
+      bool operator==(const Backbone_const_iterator& it)const
       {
         return ((this->m_current == this->m_end && it.m_current == it.m_end) || (this->m_current == it.m_current));
       }
 
-      bool operator!=(const Back_bone_const_iterator& it)const
+      bool operator!=(const Backbone_const_iterator& it)const
       {
         return !(*this == it);
       }
 
-      Back_bone_const_iterator& operator++()
+      Backbone_const_iterator& operator++()
       {
         if(this->m_current == this->m_end)
           return *this;
@@ -1714,7 +1804,7 @@ namespace SBL
         return *this;
       }
 
-      friend Back_bone_const_iterator& operator++(Back_bone_const_iterator& it, int)
+      friend Backbone_const_iterator& operator++(Backbone_const_iterator& it, int)
       {
         return ++it;
       }
@@ -1725,7 +1815,7 @@ namespace SBL
         return *(*this->m_P)[m_current];
       }
 
-    };//end class Back_bone_const_iterator
+    };//end class Backbone_const_iterator
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
     class T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::Bond_iterator
@@ -2231,7 +2321,7 @@ namespace SBL
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
     T_Polypeptide_chain_representation(Molecular_model& m,
-				       const Molecular_covalent_structure& s,
+				       Molecular_covalent_structure& s,
 				       const Conformation_type& c)
         : m_model(m),
           m_structure(s),
@@ -2240,6 +2330,31 @@ namespace SBL
         this->build_model_to_covalent_structure_mapping();
         this->find_N_and_C_terminal_residues();
         this->m_chain_id = m.chains_begin()->chain_identifier();
+	std::vector<Particle_rep> ccs;
+	this->m_structure.get_molecules(std::back_inserter(ccs));
+	for(std::size_t i = 0; i < ccs.size(); i++)
+	  {
+	    this->m_components.push_back(Molecular_covalent_structure());
+	    this->m_structure.get_molecule(ccs[i], this->m_components[i]);
+	    this->m_components_resids.push_back(std::make_pair(std::make_pair(-1, ' '), std::make_pair(-1, ' ')));
+	    for(typename Molecular_covalent_structure::Particles_iterator it = this->m_components[i].particles_begin(); it != this->m_components[i].particles_end(); it++)
+	      {
+		if(this->m_components_resids[i].first.first < 0 ||
+		   Particle_info_traits::residue_sequence_number(this->m_components[i].get_graph()[*it]) <
+		   this->m_components_resids[i].first.first)
+		  this->m_components_resids[i].first =
+		    std::make_pair(Particle_info_traits::residue_sequence_number(this->m_components[i].get_graph()[*it]),
+				   Particle_info_traits::insertion_code(this->m_components[i].get_graph()[*it]));
+		if(this->m_components_resids[i].second.first < 0 ||
+		   Particle_info_traits::residue_sequence_number(this->m_components[i].get_graph()[*it]) >=
+		   this->m_components_resids[i].second.first)
+		  this->m_components_resids[i].second = std::make_pair
+		    (Particle_info_traits::residue_sequence_number(this->m_components[i].get_graph()[*it]),
+		     Particle_info_traits::insertion_code(this->m_components[i].get_graph()[*it]));
+	      }
+	    
+	  }
+	  
       }
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
@@ -2355,7 +2470,7 @@ namespace SBL
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
     atoms_begin()
     {
-      return this->m_model.atoms_begin();
+      return this->m_model.get_or_create_chain(this->m_chain_id).atoms_begin();
       //return Atoms_iterator(this);
     };
 
@@ -2365,7 +2480,7 @@ namespace SBL
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
     atoms_end() 
     {
-      return this->m_model.atoms_end();
+      return this->m_model.get_or_create_chain(this->m_chain_id).atoms_end();
       //return Atoms_iterator(this, this->particles_end(), this->particles_end());
     };
 
@@ -2375,7 +2490,7 @@ namespace SBL
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
     atoms_begin() const
     {
-      return this->m_model.atoms_begin();
+      return this->m_model.get_chain(this->m_chain_id).atoms_begin();
       //return Atoms_iterator(this);
     };
 
@@ -2385,7 +2500,7 @@ namespace SBL
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
     atoms_end() const
     {
-      return this->m_model.atoms_end();
+      return this->m_model.get_chain(this->m_chain_id).atoms_end();
       //return Atoms_iterator(this, this->particles_end(), this->particles_end());
     };
 
@@ -2481,38 +2596,38 @@ namespace SBL
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
     typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
-    Back_bone_iterator
+    Backbone_iterator
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
-    back_bone_begin()
+    backbone_begin(int cc)
     {
-      return Back_bone_iterator::make_begin(this);
+      return Backbone_iterator::make_begin(this, cc);
     };
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
     typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
-    Back_bone_iterator
+    Backbone_iterator
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
-    back_bone_end()
+    backbone_end(int cc)
     {
-      return Back_bone_iterator::make_end(this);
+      return Backbone_iterator::make_end(this, cc);
     };
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
     typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
-    Back_bone_const_iterator
+    Backbone_const_iterator
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
-    back_bone_begin() const
+    backbone_begin(int cc) const
     {
-      return Back_bone_const_iterator::make_begin(this);
+      return Backbone_const_iterator::make_begin(this, cc);
     };
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
     typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
-    Back_bone_const_iterator
+    Backbone_const_iterator
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
-    back_bone_end() const
+    backbone_end(int cc) const
     {
-      return Back_bone_const_iterator::make_end(this);
+      return Backbone_const_iterator::make_end(this, cc);
     };
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
@@ -3065,17 +3180,22 @@ namespace SBL
     typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
     Point_3
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
-    compute_heavy_atoms_center_of_mass()const
+    compute_heavy_atoms_center_of_mass(int cc)const
     {
+      const Molecular_covalent_structure* S = &this->m_structure;
+      int n = this->m_components.size();
+      if(cc >= 0 && cc < n)
+	S = &this->m_components[cc];
+      
       double com_x = 0, com_y = 0, com_z = 0, num_heavy_atoms = 0; 
-      for(Atoms_iterator it = this->m_model.atoms_begin(); it != this->m_model.atoms_end(); it++)
+      for(Particles_iterator it = S->particles_begin(); it != S->particles_end(); it++)
         {
-          if((*it).element().compare("H") == 0)
+          if(S->get_graph()[*it].atom->element().compare("H") == 0)
             continue;
 
-          com_x += this->get_x(*it);
-          com_y += this->get_y(*it);
-          com_z += this->get_z(*it);
+          com_x += this->get_x(*S->get_graph()[*it].atom);
+          com_y += this->get_y(*S->get_graph()[*it].atom);
+          com_z += this->get_z(*S->get_graph()[*it].atom);
 
           num_heavy_atoms += 1;
         }
@@ -3089,43 +3209,99 @@ namespace SBL
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
     unsigned
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>:: 
-    get_number_of_embedded_particles()const
+    get_number_of_embedded_particles(int cc)const
     {
-      return this->m_structure.get_number_of_embedded_particles();
+      int n = this->m_components.size();
+      if(cc < 0 || cc >= n)
+	return this->m_structure.get_number_of_embedded_particles();
+      else
+	return this->m_components[cc].get_number_of_embedded_particles();
     }
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
     bool
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>:: 
-    is_fully_embedded()const
+    is_fully_embedded(int cc)const
     {
-      return this->m_structure.is_fully_embedded();
+      int n = this->m_components.size();
+      if(cc < 0 || cc >= n)
+	return this->m_structure.is_fully_embedded();
+      else
+	return this->m_components[cc].is_fully_embedded();
     }
 
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
     unsigned
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>:: 
-    get_number_of_particles()const
+    get_number_of_particles(int cc)const
     {
-      return this->m_structure.get_number_of_particles();
+      int n = this->m_components.size();
+      if(cc < 0 || cc >= n)
+	return this->m_structure.get_number_of_particles();
+      else
+	return this->m_components[cc].get_number_of_particles();
     }
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
     unsigned
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>:: 
-    get_number_of_embedded_bonds()const
+    get_number_of_components()const
     {
-      return this->m_structure.get_number_of_embedded_bonds();
+      return this->m_components.size();
+    }
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    const typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::Residue&
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>:: 
+    get_first_residue(int cc)const
+    {
+      int n = this->m_components.size();
+      if(cc >= 0 && cc < n)
+	{
+	  return this->m_model.get_chain(this->m_chain_id).get_residue(this->m_components_resids[cc].first.first, this->m_components_resids[cc].first.second);
+	}
+      else
+	return *this->m_N_terminal;
+    }
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    const typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::Residue&
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>:: 
+    get_last_residue(int cc)const
+    {
+      int n = this->m_components.size();
+      if(cc >= 0 && cc < n)
+	{
+	  return this->m_model.get_chain(this->m_chain_id).get_residue(this->m_components_resids[cc].second.first, this->m_components_resids[cc].second.second);
+	}
+      else
+	return *this->m_C_terminal;
+    }
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    unsigned
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>:: 
+    get_number_of_embedded_bonds(int cc)const
+    {
+      int n = this->m_components.size();
+      if(cc < 0 || cc >= n)
+	return this->m_structure.get_number_of_embedded_bonds();
+      else
+	return this->m_components[cc].get_number_of_embedded_bonds();
     }
 
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
     unsigned
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>:: 
-    get_number_of_bonds()const
+    get_number_of_bonds(int cc)const
     {
-      return this->m_structure.get_number_of_bonds();
+      int n = this->m_components.size();
+      if(cc < 0 || cc >= n)
+	return this->m_structure.get_number_of_bonds();
+      else
+	return this->m_components[cc].get_number_of_bonds();
     }
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>

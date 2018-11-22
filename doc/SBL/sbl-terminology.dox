@@ -81,7 +81,7 @@ between <b>primitive labels</b> and <b>hierarchical labels</b>. The
 set of all primitive labels is denoted \sbl_eql{P}, and given a label
 \sbl_eql{l}, the set of primitive labels in the sub-tree rooted at
 \sbl_eql{l} is denoted \sbl_eql{P(l)}. Note that if \sbl_eql{l} is a
-primitive label, then \sbl_eql{P(l)=\{l\}}.
+primitive label, then \sbl_eql{P(l)=\\{l \\}}.
 
 Given a list of particles \sbl_eql{ \cal A }, \sbl_eql{L} induces a unique
 partition of \sbl_eql{ \cal A }, so that the <b>particle classifier</b>
@@ -245,6 +245,14 @@ sphere \sbl_eql{\spherei}. Also, the boundary of the space filling model
 of \sbl_eql{\balls} is denoted \sbl_eql{\boundary{\sfmballs}}.
 
 
+We note that in the \SBL, space filling models are key in the following two packages:
+
+\li \sbl_ref_package{Alpha_complex_of_molecular_model} 
+
+\li \sbl_ref_package{Union_of_balls_boundary_3} 
+
+
+
 \subsection def-atomic-radii Atomic Radii and Group Radii
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
@@ -285,6 +293,19 @@ residue type. The radius of an amino acid is computed as the radius of
 a 3D sphere from the average volume of the residue \cite richards1977areas
 (available <a
 href="../../../../include/SBL/Models/Richards_1977_amino_acids_group_radii.txt">here</a>).
+
+\sbl_begin{remark}(Advanced) Space filling models are best studied
+using the \eql{\alpha}}-complex.  In the \eql{\alpha}-complex, the
+simplices are tagged exterior, singular, regular, or interior.  The
+case of 0-simplices i.e. vertices is of special interest.  Indeed,
+depending on the atomic radii used, vertices corresponding to hydrogen
+atoms may be hidden or exterior. The first case corresponds to a
+hydrogen atom which does not have a Voronoi cell in the power diagram.
+The second one corresponds to a hydrogen atom which has a cell, yet,
+such that the restriction of this ball is empty. Such cases are rarely
+found and should trigger a careful inspection of the atomic
+coordinates.  
+\sbl_end{remark}
 
 \subsection def-SAS-model Solvent Accessible Model
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -470,11 +491,11 @@ conformational ensemble </em>, even though it does not carry any
 statistical property.
 
 A <em>conformational ensemble </em>, also called <em>sampling</em> \eql{C}
-is a set of \eql{n} conformations, that is \eql{C=\{ c_1, \dots, c_n\}}.  
+is a set of \eql{n} conformations, that is \eql{C=\\{ c_1, \dots, c_n\\}}.  
 Whenever a local energy minimizer is available, that is, when the
 conformations can be <em>quenched</em>, the associated set of quenched
-conformations is denoted \eql{C_q}, that is \eql{C_q = \{ q(c_1), \dots,
-q(c_n)\}}.
+conformations is denoted \eql{C_q}, that is 
+\eql{C_q = \\{ q(c_1), \dots, q(c_n)\\}}.
 
 If Cartesian coordinates are used, the conformations in \eql{C} can also
 be aligned on a reference conformation, say \eql{c_1}. Aligning the i-th

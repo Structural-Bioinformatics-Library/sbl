@@ -480,6 +480,22 @@ coarse grain model. The scale factor is determined at the construction
 of the builder and is 0 by default. The only template parameter
 \sbl_tparam{Covalentstructure} is the covalent structure type.
 
+\sbl_begin{remark}
+For sequence alignement purposes, residues in PDB files are identified by their
+sequence number and their insertion code. In particular, sequence
+numbers are not necessarily successive, and several residues with the
+same sequence number and different insertion codes may coexist. For
+this reason, in the builder, residues are sorted by the atomic serial
+number of their first atom. In addition, a geometric predicate 
+is used to check if the atom C of a residue makes a bond with the atom N of
+the next residue in the sequence. Practically, it is checked that the distance
+between these atoms is less than 2 \eql{\AA}. If  it is not the
+case,  no bond is
+created in the covalent structure and the covalent structure has
+multiple connected components.
+\sbl_end{remark}
+
+
 <p> <b>Explicit builder for other molecules. </b>
 
 Since there is no particular difficulty nor operation for loading
@@ -518,6 +534,13 @@ them into the built covalent structure, see the package
 This feature is available by
 default but can be turned off using the method
 SBL::IO::T_Molecular_covalent_structure_loader_from_PDB::set_without_disulfide_bonds . </li>
+
+
+<li>\sbl_begin{blue} It is possible to change the maximal authorized length of the
+bond between the C of a residue and the N of the next residue using
+the method
+SBL::IO::T_Molecular_covalent_structure_loader_from_PDB::set_max_bond_distance.\sbl_end{blue}</li>
+
 </ul>
 
 \anchor atom-naming-convention
