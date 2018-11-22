@@ -308,7 +308,11 @@ namespace SBL
     T_Polypeptide_chain_with_mutable_internal_coordinates(Molecular_model& m,
 							  Molecular_covalent_structure& s,
 							  const Conformation_type& c)
-      : Base(m, s, c), m_lengths_map(&s), m_bond_angles_map(&s), m_dihedral_angles_map(&s), m_cc(s)
+      : Base(m, s, c), 
+	m_lengths_map(&s), 
+	m_bond_angles_map(&s), 
+	m_dihedral_angles_map(&s), 
+	m_cc(s)
       {
 	this->set_conformation(c);
       }
