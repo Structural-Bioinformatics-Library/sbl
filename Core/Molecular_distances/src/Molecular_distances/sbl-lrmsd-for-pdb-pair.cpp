@@ -58,7 +58,7 @@ int main(int argc, char *argv[])
     chains_1.insert(it->chain_identifier());
   for(File_loader::Molecular_geometric_model::Chains_iterator it = loader.get_geometric_model(1).chains_begin(); it != loader.get_geometric_model(1).chains_end(); it++)
     chains_2.insert(it->chain_identifier());
-
+  
   Atoms_set atoms_1(Is_less_atom(chains_1.begin(), chains_1.end()));
   Atoms_set atoms_2(Is_less_atom(chains_2.begin(), chains_2.end()));
   for(File_loader::Molecular_geometric_model::Atoms_iterator it = loader.get_geometric_model(0).atoms_begin(); it != loader.get_geometric_model(0).atoms_end(); it++)
@@ -78,12 +78,12 @@ int main(int argc, char *argv[])
     {
       switch(grain_mode)
         {
-        case 0 : if(it->atom_name().compare("CA") == 0) atoms_1.insert(&*it); break;
+        case 0 : if(it->atom_name().compare("CA") == 0) atoms_2.insert(&*it); break;
         case 1 : if ((it->atom_name().compare("CA") == 0) ||
                      (it->atom_name().compare("N") == 0) ||
-                     (it->atom_name().compare("C") == 0) ) atoms_1.insert(&*it); break;
-        case 2 : if(it->element().compare("H") != 0) atoms_1.insert(&*it); break;
-        case 3 : atoms_1.insert(&*it); break;
+                     (it->atom_name().compare("C") == 0) ) atoms_2.insert(&*it); break;
+        case 2 : if(it->element().compare("H") != 0) atoms_2.insert(&*it); break;
+        case 3 : atoms_2.insert(&*it); break;
         default : assert(false);
 	}
     }

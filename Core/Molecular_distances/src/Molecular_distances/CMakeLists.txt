@@ -15,6 +15,8 @@ if(SBL_FOUND)
     create_sbl_application(sbl-lrmsd-conformational-ensembles-intersection)
     create_sbl_application(sbl-lrmsd-conformational-ensembles-centroid-per-atom)
     create_sbl_application(sbl-lrmsd-internal-distance-calphas)
+    create_sbl_application(sbl-binet-cauchy-for-pdb-list)
+    create_sbl_application(sbl-binet-cauchy-for-pdb-pairs)
   endif()
   
 endif()
