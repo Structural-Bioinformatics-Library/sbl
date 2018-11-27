@@ -1,5 +1,5 @@
 /**
-\sbl_new_CSB_package{Molecular_coordinates, F. Cazals and T. Dreyfus, Conversion between coordinate systems for a molecule}
+\sbl_new_CSB_package{Molecular_coordinates, F. Cazals and T. Dreyfus and T.O'Donnell, Conversion between coordinate systems for a molecule}
 */
 
 /**
@@ -363,6 +363,11 @@ Later: rep is using matrices
 <b><p>And their derivatives.</b></p>
 \sbl_end{comment}
 
+\section mol-coords-restraints Internal coordinates restraints
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\li grammar for the spec,by the example
+\li comment on the main classes
 
 
 \section mol-coords-ic-from-cc Internal coordinates from cartesian coordinates
