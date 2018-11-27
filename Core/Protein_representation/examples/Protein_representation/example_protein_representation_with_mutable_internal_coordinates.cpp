@@ -13,6 +13,9 @@
 #include <SBL/CSB/Polypeptide_chain_with_mutable_internal_coordinates.hpp>
 #include <SBL/CSB/Protein_representation.hpp>
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
+#include <iostream>
+#include <fstream>
+#include <string>
 //! [includes]
 
 //! [typedefs]
@@ -40,7 +43,7 @@ typedef SBL::IO::T_Protein_representation_loader
 
 int main(int argc, char *argv[])
 {
-  if(argc < 2)
+  if(argc < 3)
     return -1;
   
   //Loads the covalent structure and the conformation from a PDB file.
@@ -60,14 +63,15 @@ int main(int argc, char *argv[])
 
       //Get the original conformation
       Conformation C1 = P.get_conformation();
-
+/*
       //Get the third residue and add it as a rigid body :
       {
 	Polypeptide_chain_representation::Residues_const_iterator it = P.residues_begin();
 	std::advance(it, 2);
 	P.add_rigid_body((*it).residue_sequence_number());
       }
-
+*/
+      P.get_rigid_specification(argv[2]);
       // //! [rigidify-ss]
       // //Rigidy all the secondary structure elements
       // {
@@ -76,6 +80,7 @@ int main(int argc, char *argv[])
       // //! [rigidify-ss]
       
       //Move the first bond , first bond angle and first dihedral angle
+      /*
       {
 	Polypeptide_chain_representation::Bond_iterator it = P.bonds_begin();
 	P.set_bond_length(*it, (*it).get_bond_length() + 0.1);
@@ -88,7 +93,7 @@ int main(int argc, char *argv[])
 	Polypeptide_chain_representation::Dihedral_angle_iterator it = P.dihedral_angles_begin();
 	P.set_dihedral_angle(*it, (*it).get_dihedral_angle() + 0.1);
       }
-
+      */
       //Recompute the conformation and get it:
       P.recompute_conformation();
       Conformation C2 = P.get_conformation();
