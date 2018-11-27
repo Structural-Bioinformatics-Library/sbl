@@ -308,11 +308,10 @@ namespace SBL
     T_Polypeptide_chain_with_mutable_internal_coordinates(Molecular_model& m,
 							  Molecular_covalent_structure& s,
 							  const Conformation_type& c)
-      : Base(m, s, c), 
-	m_lengths_map(&s), 
-	m_bond_angles_map(&s), 
-	m_dihedral_angles_map(&s), 
-	m_cc(s)
+      : Base(m, s, c), m_lengths_map(12,Bond_Hash(&s)),
+        m_bond_angles_map(12,Bond_Angle_Hash(&s)),
+        m_dihedral_angles_map(12,Torsion_Angle_Hash(&s)),
+        m_cc(s)
       {
 	this->set_conformation(c);
       }
@@ -400,7 +399,7 @@ namespace SBL
       Bond_rep rep = Base::get_covalent_structure().get_bond_rep
 	(Base::get_particle_rep(b.get_first_atom()),
 	 Base::get_particle_rep(b.get_second_atom())).second;
-      // rep = Base::get_covalent_structure().get_cannonized_rep(rep);
+         rep = Base::get_covalent_structure().get_cannonized_rep(rep);
       this->m_lengths_map[rep] = length;
       if(recompute)
 	this->recompute_conformation();
@@ -418,7 +417,7 @@ namespace SBL
 	(Base::get_particle_rep(a.get_center_atom()),
 	 Base::get_particle_rep(a.get_right_atom())).second;
       Bond_angle_rep rep = Base::get_covalent_structure().get_bond_angle_rep(rep1, rep2).second;
-      // rep = Base::get_covalent_structure().get_cannonized_rep(rep);
+         rep = Base::get_covalent_structure().get_cannonized_rep(rep);
       this->m_bond_angles_map[rep] = angle;
       if(recompute)
 	this->recompute_conformation();
@@ -439,7 +438,7 @@ namespace SBL
 	(Base::get_particle_rep(d.get_right_center_atom()),
 	 Base::get_particle_rep(d.get_right_atom())).second;
       Torsion_angle_rep rep = Base::get_covalent_structure().get_torsion_angle_rep(rep1, rep2, rep3).second;
-      // rep = Base::get_covalent_structure().get_cannonized_rep(rep);
+         rep = Base::get_covalent_structure().get_cannonized_rep(rep);
       this->m_dihedral_angles_map[rep] = angle;
       if(recompute)
 	this->recompute_conformation();
