@@ -11,55 +11,86 @@
 \section install-intro Introduction
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-This installation guide provides the information for compiling and
-installing the \SBL library and its documentation. 
+
+There are three modes to use the \SBL:
+
+\li  Using the SBL: conda based packaging. Three options: whole libraries, 
+development files only, demo data only.
+
+\li Using the SBL: pre-compiled static programs and plugins for VMD and pymol
+
+\li Using the SBL: (advanced) compilation and installation
+
+
+\section install-quick-conda Using the SBL: conda based packaging
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+UNDER CONSTRUCTION
+
 To download the  \SBL, you may get the tarball from  <a
 href="http://sbl.inria.fr/downloads">Download page</a> or 
 <a href="http://sbl.inria.fr/git-instructions">clone the Git repository</a>. 
 
 
-In the following:
 
-\li The section \ref install-dependencies shows all the common
-dependencies of the \SBL library, with references to the main pages of
-the corresponding libraries.
-
-\li The section \ref install-quick shows three simple ways to use the
-\SBL library, namely (i) without compilation, (ii) with static
-programs installation, and (iii) with compilation from source code.
-
-\li The section \ref install-advanced shows different common options
-to compile the library.
-
-\section install-dependencies Dependencies
+\section install-quick-precompiled Using the SBL: pre-compiled static programs and plugins
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-A number of generic C++ packages from the \SBL rely on external
-dependencies, which have to be installed prior to using the \SBL. For
-a specific package, the optional dependencies are listed at the end of
-the implementation section of the user manual of that package. For the
-sake of a synthetic view, all dependencies are summarized
-thereafter. We segragate three dependencies : mandatory, specific and
-optional dependencies.
+It is also possible to install the library using the script
+sbl-plugins-installer-unix.py (works for linux and macos), available from
+<a href="http://sbl.inria.fr/applications"> the website Applications page</a>.
 
-\subsection install-dependencies-prerequisites-mandatory Mandatory Dependencies
 
-The following libraries are used in almost all applications, so that
+This script:
+<ul>
+
+<li> (i) clones the \SBL,</li>
+
+<li> (ii) downloads the pre-compiled static programs</li>,
+
+<li> (iii) performs installations in local directories the VMD (in
+~/sblvmdplugins) and PyMOL (in ~/.pymol/startup/SBL) plugins, allowing
+one to use the SBL programs through a GUI.</li>
+
+ The option <em>--help</em> prints all available options for this
+script. If the \SBL is not already installed, the following command
+performs the tasks (i), (ii) and (iii) for a Linux platform :
+
+
+\verbatim
+> python sbl-plugins-installer-unix.py --sbl-dir=</path/to/target/install/dir> --sbl-install=clone --platform=linux
+\endverbatim
+
+If the \SBL is already installed, then the following command will
+perform the tasks (ii) and (iii) for a Linux platform :
+
+\verbatim
+> python sbl-plugins-installer-unix.py --sbl-dir=</path/to/target/install/dir> --sbl-install=pull --platform=linux
+\endverbatim
+
+On MacOS, just replace linux by macos. For PyMOL, if the local plugins
+directory has never been used, it should be parametrized within the
+GUI : Plugin > Settings > Add new directory, then select the directory
+~/.pymol/startup, and then restarts PyMOL. 
+
+
+\section install-dependencies Compilation dependencies
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+\li Selected libraries are used in almost all applications, so that
 it is better to install them whatever the use of the \SBL :
 
-\li \GMP and \MPFR
 
-\li \BOOST
+\li Selected libraries are specific, meaning that they are used
+in a specific program that will not be compiled without the necessary
+resource. This means that most packages can be used even if the
+library is missing, since the specific dependency is restrained to a
+file -- see details below.
 
-\li \CGAL
+\subsection install-dependencies-prerequisites-mandatory Mandatory dependencies
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\li \ESBTL
-
-\li \Eigen
-
-Note that all these libraries are either provided with the \SBL (like
-the \ESBTL), or are directly available on most Unix systems using
-native package installers (apt-get, dnf, yum, port, etc.)
 
 \subsubsection install-dependencies-prerequisites-mandatory-numerics GMP and MPFR
 
@@ -148,33 +179,8 @@ If the \Eigen is installed in a non standard location, the EIGEN_DIR
 environment variable needs to point to the root directory of the
 \Eigen library.
 
-\subsection install-dependencies-prerequisites-specific Specific Dependencies
-
-The dependencies listed below are specific, meaning that they are used
-in a specific program that will not be compiled without the necessary
-resource. This means that most packages can be used even if the
-library is missing, since the specific dependency is restrained to a
-file -- see details below.
-
-\subsubsection install-dependencies-prerequisites-specific-flann FLANN
-
-\li \FLANN : used in \sbl_ref_package{Spatial_search},
-from the class SBL::GT::T_ANN_FLANN_wrapper
-
-\FLANN (Fast Library for Approximate Nearest Neighbors) is a library
-offering a collection of approximate nearest neighbor algorithms and
-methods for peaking the best algorithm to use ependening on the input
-dataset. It is wrapped in the class SBL::GT::T_ANN_FLANN_wrapper of
-the package \sbl_ref_package{Spatial_search} for comparing / replacing
-the other algorithms implemented in the package. If the library is
-installed in a non-standard location, the FLANN_DIR environment
-variable needs to point to the root directory of the library.
-
-\sbl_begin{remark}
-The packages \sbl_ref_package{Spatial_search} and
-\sbl_ref_package{MolecularGeometryLoader} can be used without
-this dependency, which is optional.
-\sbl_end{remark}
+\subsection install-dependencies-opt (Specific) Optimization
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
 \subsubsection install-dependencies-prerequisites-specific-ipopt Ipopt
 
@@ -216,6 +222,103 @@ at least one of the two libraries \Ipopt or \LBFGSpp .
 \sbl_end{remark}
 
 
+\subsubsection install-dependencies-prerequisites-specific-lp-solve LP solve
+
+\li lp_solve:  
+used in the package  \sbl_ref_package{Energy_landscape_comparison}.
+
+The binary program lp_solve is used to solve the linear programs arising 
+when comparing energy landscapes. The environment variable
+LP_SOLVE  must be set to indicate the location of the binary.
+
+
+\subsection install-dependencies-seq-analysis (Specific) Biological sequence analysis
+
+
+\subsubsection install-dependencies-prerequisites-specific-seqan Seqan
+\li \seqan : used in \sbl_ref_package{Alignment_engines},
+from the class SBL::CSB::T_Alignment_engine_sequences_seqan
+
+\seqan is a C++ header-only library providing a collection of sequence
+alignment algorithms. It is used in the package
+\sbl_ref_package{Alignment_engines}. If the library is installed in a
+non-standard location, the SEQAN_DIR environment variable needs to
+point to the include directory of the library.
+
+\sbl_begin{remark}
+The package \sbl_ref_package{Alignment_engines} relies
+on \seqan for sequence alignments  only.
+\sbl_end{remark}
+
+\subsubsection install-dependencies-prerequisites-specific-muscle Muscle
+\li \muscle : used in \sbl_ref_package{FunChaT};
+
+Muscle is multiple alignment programs, see <a HREF="https://www.drive5.com/muscle/"> Muscle</a>
+
+
+\subsubsection install-dependencies-prerequisites-specific-clustal-omega Clustal Omega
+\li \clustalomega:  used in \sbl_ref_package{FunChaT} 
+
+Clustal Omega is a  multiple alignment program, see 
+<a HREF="http://www.clustal.org/omega/"> Clustal Omega</a>
+
+
+\subsubsection install-dependencies-prerequisites-specific-hmmer HMMER
+
+\li \hmmer: used in \sbl_ref_package{FunChaT} 
+    HMMER is a biosequence analysis using profile hidden Markov models,
+see <a HREF="http://www.hmmer.org/"> HMMER</a>.
+
+
+\subsubsection install-dependencies-prerequisites-specific-phobius Phoebius
+\li \phoebius:  : used in \sbl_ref_package{FunChaT} 
+
+\phoebius Phobius is a 
+combined transmembrane topology and signal peptide predictor, see
+<a HREF="http://phobius.sbc.su.se/"> Phoebius</a>; 
+
+
+\subsection install-dependencies-misc (Specific) Misc
+
+\subsubsection install-dependencies-prerequisites-specific-flann FLANN
+
+\li \FLANN : used in \sbl_ref_package{Spatial_search},
+from the class SBL::GT::T_ANN_FLANN_wrapper
+
+\FLANN (Fast Library for Approximate Nearest Neighbors) is a library
+offering a collection of approximate nearest neighbor algorithms and
+methods for peaking the best algorithm to use ependening on the input
+dataset. It is wrapped in the class SBL::GT::T_ANN_FLANN_wrapper of
+the package \sbl_ref_package{Spatial_search} for comparing / replacing
+the other algorithms implemented in the package. If the library is
+installed in a non-standard location, the FLANN_DIR environment
+variable needs to point to the root directory of the library.
+
+\sbl_begin{remark}
+The packages \sbl_ref_package{Spatial_search} and
+\sbl_ref_package{MolecularGeometryLoader} can be used without
+this dependency, which is optional.
+\sbl_end{remark}
+
+\subsubsection install-dependencies-prerequisites-specific-gromacs Gromacs
+
+\li \Gromacs : used in \sbl_ref_package{MolecularGeometryLoader},
+from the class SBL::Models::T_XTC_file_loader
+
+
+\Gromacs is used for loading trajectories of conformations from XTC
+ files in the package \sbl_ref_package{MolecularGeometryLoader}. If
+ the library is installed in a non-standard location, the GROMACS_DIR
+ environment variable needs to point to the root directory of the
+ library.
+
+
+
+Toto
+
+
+
+
 \subsubsection install-dependencies-prerequisites-specific-rapidxml rapidxml
 
 \li \rapidxml : used in \sbl_ref_package{Molecular_potential_energy},
@@ -234,51 +337,6 @@ The package
 \rapidxml and cannot be used without it.
 \sbl_end{remark}
 
-\subsubsection install-dependencies-prerequisites-specific-seqan Seqan
-
-\li \seqan : used in \sbl_ref_package{Alignment_engines},
-from the class SBL::CSB::T_Alignment_engine_sequences_seqan
-
-\seqan is a C++ header-only library providing a collection of sequence
-alignment algorithms. It is used in the package
-\sbl_ref_package{Alignment_engines}. If the library is installed in a
-non-standard location, the SEQAN_DIR environment variable needs to
-point to the include directory of the library.
-
-\sbl_begin{remark}
-The package \sbl_ref_package{Alignment_engines} relies
-on \seqan for sequence alignments  only.
-\sbl_end{remark}
-
-\subsubsection install-dependencies-prerequisites-specific-gromacs Gromacs
-
-\li \Gromacs : used in \sbl_ref_package{MolecularGeometryLoader},
-from the class SBL::Models::T_XTC_file_loader
-
-
-\Gromacs is used for loading trajectories of conformations from XTC
- files in the package \sbl_ref_package{MolecularGeometryLoader}. If
- the library is installed in a non-standard location, the GROMACS_DIR
- environment variable needs to point to the root directory of the
- library.
-
-\subsubsection install-dependencies-prerequisites-specific-lp-solve LP solve
-
-\li lp_solve:  
-used in the package  \sbl_ref_package{Energy_landscape_comparison}.
-
-The binary program lp_solve is used to solve the linear programs arising 
-when comparing energy landscapes. The environment variable
-LP_SOLVE  must be set to indicate the location of the binary.
-
-\subsection install-dependencies-prerequisites-optional Optional Dependencies
-
-Dependencies are optional when applications can be compiled without
-the corresponding library : 
-
-\li \OpenMP
-
-\li \MPFI 
 
 \subsubsection install-dependencies-prerequisites-optional-openmp OpenMP
 
@@ -302,61 +360,8 @@ installed in a non standard location, the MPFI_DIR environment
 variable needs to point to the root directory of the library.
 
 
-\section install-quick Quick Start
+\section install-with-compilation Using the SBL: compilation and installation
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-
-
-\subsection install-quick-git-no-install Using the SBL without compilation
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-The \SBL provides generic C++ code. This code may be referenced
-directly, and used to develop applications. The location of the .hpp
-files is specified below--see \ref install-quick-compile-source .
-
-
-
-
-
-\subsection install-quick-precompiled Installation from pre-compiled static programs
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-It is also possible to install the library using the script
-sbl-plugins-installer-unix.py (works for linux and macos), available from
-<a href="http://sbl.inria.fr/applications"> the website Applications page</a>.
-
-
-This script:
-<ul>
-
-<li> (i) clones the \SBL,</li>
-
-<li> (ii) downloads the pre-compiled static programs</li>,
-
-<li> (iii) performs installations in local directories the VMD (in
-~/sblvmdplugins) and PyMOL (in ~/.pymol/startup/SBL) plugins, allowing
-one to use the SBL programs through a GUI.</li>
-
- The option <em>--help</em> prints all available options for this
-script. If the \SBL is not already installed, the following command
-performs the tasks (i), (ii) and (iii) for a Linux platform :
-
-
-\verbatim
-> python sbl-plugins-installer-unix.py --sbl-dir=</path/to/target/install/dir> --sbl-install=clone --platform=linux
-\endverbatim
-
-If the \SBL is already installed, then the following command will
-perform the tasks (ii) and (iii) for a Linux platform :
-
-\verbatim
-> python sbl-plugins-installer-unix.py --sbl-dir=</path/to/target/install/dir> --sbl-install=pull --platform=linux
-\endverbatim
-
-On MacOS, just replace linux by macos. For PyMOL, if the local plugins
-directory has never been used, it should be parametrized within the
-GUI : Plugin > Settings > Add new directory, then select the directory
-~/.pymol/startup, and then restarts PyMOL. 
 
 
 \subsection install-get-source-code Getting the source code
@@ -462,8 +467,7 @@ installed files, proceed as follows:
 \endverbatim
 \sbl_end{remark}
 
-
-\section install-advanced Advanced Installation
+\section install-advanced Using the SBL: advanced compilation and installation
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 In this section, we show the various options for compiling the
