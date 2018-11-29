@@ -354,8 +354,8 @@ ALIASES                = sbl_def_package{3}="\defgroup \1-package \1 ^^ @{ \brie
                          "clustalomega=\clustalomega{Clustal-Omega}" \
                          "hmmer{1}=<a HREF=\"http://www.hmmer.org\">\1</a>" \
                          "hmmer=\hmmer{HMMER}" \
-                         "phoebius{1}=<a HREF=\"http://phobius.sbc.su.se">\1</a>" \
-                         "phoebius=\phoebius{Phoebius}" \
+                         "phobius{1}=<a HREF=\"http://phobius.sbc.su.se">\1</a>" \
+                         "phobius=\phobius{Phobius}" \
                          "sage{1}=<a HREF=\"http://www.sagemath.org\">\1</a>" \
                          "sage=\sage{SAGE}" \
                          "Apurva=\sbl_ref_package{Apurva}"\

@@ -251,31 +251,25 @@ on \seqan for sequence alignments  only.
 \sbl_end{remark}
 
 \subsubsection install-dependencies-prerequisites-specific-muscle Muscle
-\li \muscle : used in \sbl_ref_package{FunChaT};
 
-Muscle is multiple alignment programs, see <a HREF="https://www.drive5.com/muscle/"> Muscle</a>
-
+\li \muscle : a  multiple sequence alignment program;  used in \sbl_ref_package{FunChaT}
 
 \subsubsection install-dependencies-prerequisites-specific-clustal-omega Clustal Omega
-\li \clustalomega:  used in \sbl_ref_package{FunChaT} 
 
-Clustal Omega is a  multiple alignment program, see 
-<a HREF="http://www.clustal.org/omega/"> Clustal Omega</a>
-
+\li \clustalomega:   a  multiple sequence alignment program; 
+used in \sbl_ref_package{FunChaT} 
 
 \subsubsection install-dependencies-prerequisites-specific-hmmer HMMER
 
-\li \hmmer: used in \sbl_ref_package{FunChaT} 
-    HMMER is a biosequence analysis using profile hidden Markov models,
-see <a HREF="http://www.hmmer.org/"> HMMER</a>.
+\li \hmmer: a biosequence analysis tool using profile hidden Markov models;
+used in \sbl_ref_package{FunChaT}
+
+\subsubsection install-dependencies-prerequisites-specific-phobius Phobius
+
+\li \phobius: a combined transmembrane topology and signal peptide
+predictor; used in \sbl_ref_package{FunChaT} 
 
 
-\subsubsection install-dependencies-prerequisites-specific-phobius Phoebius
-\li \phoebius:  : used in \sbl_ref_package{FunChaT} 
-
-\phoebius Phobius is a 
-combined transmembrane topology and signal peptide predictor, see
-<a HREF="http://phobius.sbc.su.se/"> Phoebius</a>; 
 
 
 \subsection install-dependencies-misc (Specific) Misc
