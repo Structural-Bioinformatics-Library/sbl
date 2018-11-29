@@ -36,6 +36,9 @@ href="http://sbl.inria.fr/downloads">Download page</a> or
 \section install-quick-precompiled Using the SBL: pre-compiled static programs and plugins
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+TODO check that the install script  for plugins also works
+with the binaries from the conda based distrib
+
 It is also possible to install the library using the script
 sbl-plugins-installer-unix.py (works for linux and macos), available from
 <a href="http://sbl.inria.fr/applications"> the website Applications page</a>.
