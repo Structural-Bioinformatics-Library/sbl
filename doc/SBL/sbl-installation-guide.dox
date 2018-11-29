@@ -14,7 +14,7 @@
 
 There are three modes to use the \SBL:
 
-\li  Using the SBL: conda based packaging. Three options: whole libraries, 
+\li  Using the SBL: conda based packaging. Three options: whole library,
 development files only, demo data only.
 
 \li Using the SBL: pre-compiled static programs and plugins for VMD and pymol
@@ -88,7 +88,7 @@ resource. This means that most packages can be used even if the
 library is missing, since the specific dependency is restrained to a
 file -- see details below.
 
-\subsection install-dependencies-prerequisites-mandatory Mandatory dependencies
+\subsection install-dependencies-prerequisites-mandatory (Mandatory) General dependencies
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
