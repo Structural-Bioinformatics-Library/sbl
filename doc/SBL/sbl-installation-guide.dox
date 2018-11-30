@@ -14,7 +14,7 @@
 
 There are three modes to use the \SBL:
 
-\li  Using the SBL: conda based packaging. Three options: whole library,
+\li  Using the SBL: Conda based packaging. Three options: whole library,
 development files only, demo data only.
 
 \li Using the SBL: pre-compiled static programs and plugins for VMD and pymol
@@ -22,7 +22,7 @@ development files only, demo data only.
 \li Using the SBL: (advanced) compilation and installation
 
 
-\section install-quick-conda Using the SBL: conda based packaging
+\section install-quick-conda Using the SBL: Conda based packaging
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 
@@ -36,19 +36,18 @@ HREF="https://en.wikipedia.org/wiki/Conda_(package_manager)">
 Conda</a> .  To distribute an environment, one creates a Conda
 channel, from which packages are distributed.
 
-The channel for the Structural Bioinformatics Library is
- <a HREF="https://anaconda.org/sbl/"> SBL</a>. From  this channel,
-one easily accesses packages
+\li The channel for the Structural Bioinformatics Library is
+ <a HREF="https://anaconda.org/sbl/"> SBL</a>. 
+
+\li From  this channel, one easily accesses packages
 <a HREF="https://anaconda.org/sbl/"> packages on the SBL channel</a> .
 
 Note that upon clicking on a package, one is told which operating systems
 are supported.
 
 To proceed, install a distribution of conda, e.g.  <a
-HREF="https://conda.io/miniconda.html"> miniconda</a> .
-
-In the sequel, a Conda home directory is assumed -- in one's
-directory.
+HREF="https://conda.io/miniconda.html"> miniconda</a> .  We shall
+assume that the Conda directory created has name miniconda2 .
 
 \subsection install-sbl Installing the SBL from the Conda channel
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -77,9 +76,6 @@ This said, the  main commands are as follows:
     conda activate sbl
     conda deactivate
 
-NB: activates updates  the PATH  env variable to hide/expose the  binaries/executables, and also adds
-env variables prefixed by CONDA
-
 \li To install a package available from the SBL channel, e.g. the sbl package:
 
     conda install -c sbl sbl
@@ -88,6 +84,10 @@ env variables prefixed by CONDA
 
     cd miniconda2/envs/sbl/
 
+\sbl_begin{remark} On Linux like systems, activates updates the PATH
+environment variable to hide/expose the binaries/executables, and also adds
+environment variables prefixed by CONDA 
+\sbl_end{remark}
 
 
 \section install-quick-precompiled Using the SBL: pre-compiled static programs and plugins
