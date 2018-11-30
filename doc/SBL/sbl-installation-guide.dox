@@ -25,11 +25,68 @@ development files only, demo data only.
 \section install-quick-conda Using the SBL: conda based packaging
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-UNDER CONSTRUCTION
 
-To download the  \SBL, you may get the tarball from  <a
-href="http://sbl.inria.fr/downloads">Download page</a> or 
-<a href="http://sbl.inria.fr/git-instructions">clone the Git repository</a>. 
+\subsection install-sbl-conda Conda and the SBL channel
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+Conda is a cross-platform multi-language environment management
+system, see <a
+HREF="https://en.wikipedia.org/wiki/Conda_(package_manager)">
+Conda</a> .  To distribute an environment, one creates a Conda
+channel, from which packages are distributed.
+
+The channel for the Structural Bioinformatics Library is
+ <a HREF="https://anaconda.org/sbl/"> SBL</a>. From  this channel,
+one easily accesses packages
+<a HREF="https://anaconda.org/sbl/"> packages on the SBL channel</a> .
+
+Note that upon clicking on a package, one is told which operating systems
+are supported.
+
+To proceed, install a distribution of conda, e.g.  <a
+HREF="https://conda.io/miniconda.html"> miniconda</a> .
+
+In the sequel, a Conda home directory is assumed -- in one's
+directory.
+
+\subsection install-sbl Installing the SBL from the Conda channel
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+Conda allows one to create local environments. A local environment has
+all required resources (libraries and dependencies in particular) to
+compile and run executables from a library.  It may be seen as a
+virtual environment, except that all files are located in one's Conda
+directory. Two nice features are the following ones:
+
+\li The creation of a local environment takes place in one's conda
+home directory. That is, no root privileges are required.
+
+\li The number of local environments is arbitrary, which is convenient
+to handle different versions of libraries in particular.
+
+This said, the  main commands are as follows:
+
+\li To create en environment for the sbl 
+
+	conda create -n sbl
+
+\li To  activating / deactivating the sbl environment:
+
+    conda activate sbl
+    conda deactivate
+
+NB: activates updates  the PATH  env variable to hide/expose the  binaries/executables, and also adds
+env variables prefixed by CONDA
+
+\li To install a package available from the SBL channel, e.g. the sbl package:
+
+    conda install -c sbl sbl
+
+\li Finally, all resources can be accessed as follows:
+
+    cd miniconda2/envs/sbl/
 
 
 
