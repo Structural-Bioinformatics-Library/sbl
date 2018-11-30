@@ -65,7 +65,7 @@ home directory. That is, no root privileges are required.
 \li The number of local environments is arbitrary, which is convenient
 to handle different versions of libraries in particular.
 
-This said, the  main commands are as follows:
+This said, the  main commands are as follows -- see also the <a HREF="https://conda.io/docs/user-guide/tasks/manage-pkgs.html"> Conda package management commands</a> :
 
 \li To create en environment for the sbl 
 
@@ -88,6 +88,9 @@ This said, the  main commands are as follows:
 environment variable to hide/expose the binaries/executables, and also adds
 environment variables prefixed by CONDA 
 \sbl_end{remark}
+
+
+
 
 
 \section install-quick-precompiled Using the SBL: pre-compiled static programs and plugins
