@@ -80,9 +80,28 @@ This said, the  main commands are as follows -- see also the <a HREF="https://co
 
     conda install -c sbl sbl
 
+\li For those interested in running applications dealing with sequence alignemnts,
+which use  \hmmer, \muscle, and \clustalomega, add the biobuilds channel:
+
+    conda install -c sbl sbl -c biobuilds
+
 \li Finally, all resources can be accessed as follows:
 
     cd miniconda2/envs/sbl/
+
+Once installed, the main resources are: 
+
+\li Documentation    
+
+    File miniconda2/envs/sbl/share/doc/SBL/html/index.html
+
+\li Executables
+    
+    In directory miniconda2/envs/sbl/bin
+
+\li Include files for development:
+
+    In directory miniconda2/envs/sbl/include/SBL
 
 \sbl_begin{remark} On Linux like systems, activates updates the PATH
 environment variable to hide/expose the binaries/executables, and also adds
