@@ -89,7 +89,7 @@ which use  \hmmer, \muscle, and \clustalomega, add the biobuilds channel:
 
     cd miniconda2/envs/sbl/
 
-Once installed, the main resources are: 
+The main resources are: 
 
 \li Documentation    
 
