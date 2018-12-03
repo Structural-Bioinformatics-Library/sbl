@@ -869,7 +869,7 @@ namespace SBL
       this->m_ensembles.push_back(Molecular_geometric_model_ensemble());
       t_fileio * in = open_xtc(file_name.c_str(), "r");
       int natoms;
-      int step;
+      long int step;
       float time;
       matrix box;
       rvec* x;
@@ -887,10 +887,9 @@ namespace SBL
 		  coordinates.push_back(x[i][1]);
 		  coordinates.push_back(x[i][2]);
 		}
-	      Molecular_geometric_model p(coordinates.size(), coordinates.begin(), coordinates.end());
-	      this->m_ensembles.back().push_back(this->m_builders.back()(SBL::Models::T_Conformation_traits<ConformationType>::dimension(p),
-									 SBL::Models::T_Conformation_traits<ConformationType>::begin(p),
-									 SBL::Models::T_Conformation_traits<ConformationType>::end(p)));
+	      this->m_ensembles.back().push_back(this->m_builders.back()(coordinates.size(),
+									 coordinates.begin(),
+									 coordinates.end()));
 	    }
 	  catch(std::exception e)
 	    {
