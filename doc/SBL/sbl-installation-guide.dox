@@ -41,7 +41,7 @@ channel, from which packages are distributed.
 \li From  this channel, one easily accesses packages
 <a HREF="https://anaconda.org/sbl/"> packages on the SBL channel</a> .
 
-Note that upon clicking on a package, one is told which operating systems
+Note that the web page of a  package informs on which operating systems
 are supported.
 
 To proceed, install a distribution of conda, e.g.  <a
