@@ -16,9 +16,9 @@ There are three modes to use the \SBL:
 
 \li  Using the SBL: Conda based packaging of the whole library.
 
-\li Using the SBL: pre-compiled static programs and plugins for VMD and pymol
+\li Using the SBL: pre-compiled static programs and plugins for VMD and pymol.
 
-\li Using the SBL: (advanced) compilation and installation
+\li Using the SBL: (advanced) compilation and installation.
 
 
 \section install-quick-conda Using the SBL: Conda based packaging
