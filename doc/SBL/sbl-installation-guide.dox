@@ -14,8 +14,7 @@
 
 There are three modes to use the \SBL:
 
-\li  Using the SBL: Conda based packaging. Three options: whole library,
-development files only, demo data only.
+\li  Using the SBL: Conda based packaging of the whole library.
 
 \li Using the SBL: pre-compiled static programs and plugins for VMD and pymol
 
