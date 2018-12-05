@@ -536,10 +536,10 @@ default but can be turned off using the method
 SBL::IO::T_Molecular_covalent_structure_loader_from_PDB::set_without_disulfide_bonds . </li>
 
 
-<li>\sbl_begin{blue} It is possible to change the maximal authorized length of the
+<li> It is possible to change the maximal authorized length of the
 bond between the C of a residue and the N of the next residue using
 the method
-SBL::IO::T_Molecular_covalent_structure_loader_from_PDB::set_max_bond_distance.\sbl_end{blue}</li>
+SBL::IO::T_Molecular_covalent_structure_loader_from_PDB::set_max_bond_distance.</li>
 
 </ul>
 
