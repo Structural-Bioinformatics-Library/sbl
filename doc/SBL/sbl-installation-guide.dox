@@ -28,11 +28,23 @@ There are three modes to use the \SBL:
 \subsection install-sbl-conda Conda and the SBL channel
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-
+<b>Conda and miniconda.</b>
 Conda is a cross-platform multi-language environment management
 system, see <a
 HREF="https://en.wikipedia.org/wiki/Conda_(package_manager)">
-Conda</a> .  To distribute an environment, one creates a Conda
+Conda</a> .  
+There are several distributions, including Anaconda and 
+Miniconda.
+The latter just ships the repository management system, which is
+sufficient for our purposes. Thus, visit the
+<a HREF="https://conda.io/miniconda.html"> Miniconda distribution per OS</a>
+page  and install miniconda for your operating system.
+In the sequel, we  assume that the Conda directory created is named miniconda2 .
+
+
+<p>
+<b>Conda channels and the sbl chanel.</b>
+<p> To distribute an environment, one creates a Conda
 channel, from which packages are distributed.
 
 \li The channel for the Structural Bioinformatics Library is
@@ -44,9 +56,6 @@ channel, from which packages are distributed.
 Note that the web page of a  package informs on which operating systems
 are supported.
 
-To proceed, install a distribution of conda, e.g.  <a
-HREF="https://conda.io/miniconda.html"> miniconda</a> .  We shall
-assume that the Conda directory created has name miniconda2 .
 
 \subsection install-sbl Installing the SBL from the Conda channel
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -114,7 +123,7 @@ environment variables prefixed by CONDA
 \section install-quick-precompiled Using the SBL: pre-compiled static programs and plugins
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-TODO check that the install script  for plugins also works
+TODO TD check that the install script  for plugins also works
 with the binaries from the conda based distrib
 
 It is also possible to install the library using the script
@@ -333,7 +342,7 @@ on \seqan for sequence alignments  only.
 
 \subsubsection install-dependencies-prerequisites-specific-muscle Muscle
 
-todo do we have to set env variables for the cmakelist?
+Todo  RT do we have to set env variables for the cmakelist?
 
 \li \muscle : a  multiple sequence alignment program;  used in \sbl_ref_package{FunChaT}
 
