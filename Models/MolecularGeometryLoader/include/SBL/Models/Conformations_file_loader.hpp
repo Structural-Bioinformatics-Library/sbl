@@ -51,7 +51,8 @@
 
 #ifdef SBL_WITH_GROMACS
 #ifndef _GROMACS_XTCIO_H_
-#include <gromacs/xtcio.h>
+//#include <gromacs/xtcio.h>
+#include <gromacs/fileio/xtcio.h>
 #endif
 #endif
 
