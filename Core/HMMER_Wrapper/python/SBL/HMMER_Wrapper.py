@@ -57,7 +57,7 @@ class HMM:
     def __check_third_party_executables(self, aligner): 
 
         #aligner not known... 
-        if(aligner != "clustal" & aligner != "muscle"):
+        if(aligner != "clustal" and aligner != "muscle"):
             sys.exit("Unrecognized specified aligner: %s, unable to initialize" % aligner)
 
         print "Searching for aligner installation..."
