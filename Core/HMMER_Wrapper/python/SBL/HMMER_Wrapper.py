@@ -61,7 +61,7 @@ class HMM:
             sys.exit("Unrecognized specified aligner: %s, unable to initialize" % aligner)
 
         print "Searching for aligner installation..."
-        aligner_path = self.__check_third_party_executables_in_path__(aligner)
+        aligner_path = self.__check_aligner_in_path__(aligner)
         if(aligner_path):
             print "Aligner found in PATH: %s, proceeding..." % aligner_path
         else:
