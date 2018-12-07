@@ -52,15 +52,58 @@ class HMM:
         self.__tmp_file_names__ = dict()
         self.__init_tmp_files__()
         self.__aligner__ = aligner
+        self.__aligner_path__, self.__hmmbuild_path__, self.__hmmsearch_path__ = self.__check_third_party_executables(aligner)
 
-        #install checks
-        SBL.get_env_or_die("HMMER_PATH")
-        if aligner == "clustal":
-            SBL.get_env_or_die("CLUSTAL_PATH")
-        elif aligner == "muscle":
-            SBL.get_env_or_die("MUSCLE_PATH")
+    def __check_third_party_executables(self, aligner): 
+
+        #aligner not known... 
+        if(aligner != "clustal" & aligner != "muscle"):
+            sys.exit("Unrecognized specified aligner: %s, unable to initialize" % aligner)
+
+        print "Searching for aligner installation..."
+        aligner_path = self.__check_third_party_executables_in_path__(aligner)
+        if(aligner_path):
+            print "Aligner found in PATH: %s, proceeding..." % aligner_path
         else:
-            sys.exit("Unrecognized aligner: %s" % aligner)
+            print "Aligner not found, checking for standard environment variables..."
+            if aligner == "clustal":
+                SBL.get_env_or_die("CLUSTAL_PATH")
+                aligner_path = "$CLUSTAL_PATH/clustalo"
+            elif aligner == "muscle":
+                SBL.get_env_or_die("MUSCLE_PATH")
+                aligner_path = "$MUSCLE_PATH/muscle"
+            print "Environment variable defined, proceeding..."
+
+        print "Searching for hmmer install..."
+        hmmbuild_path = self.__which_exec__("hmmbuild")
+        hmmsearch_path = self.__which_exec__("hmmsearch")
+        if(not hmmbuild_path):
+            print "hmmbuild not found, searching environment variables..."
+            SBL.get_env_or_die("HMMER_PATH")
+            hmmbuild_path = "$HMMER_PATH/hmmbuild"
+
+        if(not hmmsearch_path):
+            print "hmmsearch not found, searching environment variables..."
+            SBL.get_env_or_die("HMMER_PATH")
+            hmmsearch_path = "$HMMER_PATH/hmmsearch"
+
+        return aligner_path, hmmbuild_path, hmmsearch_path
+
+    def __check_aligner_in_path__(self, aligner):
+
+        if aligner == "clustal":
+            return self.__which_exec__('clustalo')
+        elif aligner == "muscle":
+            return self.__which_exec__('muscle')
+
+    def __which_exec__(self, name):
+
+        for path in os.getenv("PATH").split(os.path.pathsep):
+            full_path = path + os.sep + name
+            if os.path.exists(full_path):
+                return full_path
+
+        return False
 
     def __init_tmp_files__(self):
 
@@ -84,10 +127,7 @@ class HMM:
 
         self.__build_hmm__()
         self.__query_db__()
-        #old version
-        #res_file = open("tmp_%s.res" % self.signature)
         self.__parse_hmm_results__()
-        #res_file.close()
         self.__clean_up__()
 
     def parse(self, hmm_results_file_name):
@@ -103,24 +143,9 @@ class HMM:
         aln_file_name = self.__tmp_file_names__["aln"]
 
         #launch clustal omega with on the specified amount of threads
-        clustal_command = "$CLUSTAL_PATH/clustalo --force --threads %s -i %s -o %s &> /dev/null" % (self.__num_cores__, fasta_file_name, aln_file_name)
-        muscle_command = "$MUSCLE_PATH/muscle -in %s -out %s &> /dev/null" % (fasta_file_name, aln_file_name)
-        hmm_command = "$HMMER_PATH/hmmbuild %s %s &> /dev/null"  % (hmm_file_name, aln_file_name)
-
-        #OLD VERSION
-        # clustal_command = "$CLUSTAL_PATH/clustalo --threads %s -i tmp_%s.fasta -o tmp_%s.aln &> /dev/null" % (self.__num_cores__, self.signature, self.signature)
-        # hmm_command = "$HMMER_PATH/hmmbuild tmp_%s.hmm tmp_%s.aln &> /dev/null"  % (self.signature, self.signature)
-
-        # #STORAGE COMMANDS
-        # aln_cp_command = "cp tmp_%s.aln %s/%s.aln" % (self.signature, self.__output_path__, self.signature)
-        # hmm_cp_command = "cp tmp_%s.hmm %s/%s.hmm" % (self.signature, self.__output_path__, self.signature)
-        # fasta_cp_command = "cp tmp_%s.fasta %s/%s.fasta" % (self.signature, self.__output_path__, self.signature)
-
-        # #write the fasta file
-        # align_file = open("tmp_%s.fasta" % (self.signature), "w")
-        # for partner in self.__sequences__:
-        #     align_file.write(">%s\n%s\n" % (partner, self.__sequences__[partner]))
-        # align_file.close()
+        clustal_command = "%s --force --threads %s -i %s -o %s &> /dev/null" % (self.__aligner_path__, self.__num_cores__, fasta_file_name, aln_file_name)
+        muscle_command = "%s -in %s -out %s &> /dev/null" % (self.__aligner_path__, fasta_file_name, aln_file_name)
+        hmm_command = "%s %s %s &> /dev/null"  % (self.__hmmbuild_path__, hmm_file_name, aln_file_name)
 
         #write the fasta file
         fasta_file = open(fasta_file_name, "w")
@@ -139,13 +164,6 @@ class HMM:
         print "Building hmm..."
         os.popen(hmm_command).read()
 
-        #OLD VERSION
-        # #if specified record the created files
-        # if(self.__output_path__): 
-        #     os.popen(aln_cp_command).read()
-        #     os.popen(hmm_cp_command).read()
-        #     os.popen(fasta_cp_command).read()
-
 
     def __query_db__(self):
 
@@ -154,18 +172,12 @@ class HMM:
         res_file_name = self.__tmp_file_names__["res"]
 
         # Launching the search using the specified amount of cores
-        hmmsearch_cmd = "$HMMER_PATH/hmmsearch -E 10 --domE 10 --incE 10 --incdomE 10 --cpu %s -o %s %s %s/uniprot_trembl.fasta" % (self.__num_cores__, res_file_name, hmm_file_name, self.__db_path__)
-        #OLD VERSION
-        #res_cp_cmd = "cp tmp_%s.res %s/%s.res" % (self.signature, self.__output_path__, self.signature)
+        hmmsearch_cmd = "%s -E 10 --domE 10 --incE 10 --incdomE 10 --cpu %s -o %s %s %s/uniprot_trembl.fasta" % (self.__hmmsearch_path__, self.__num_cores__, res_file_name, hmm_file_name, self.__db_path__)
 
         #query the data base
         print "Querying database..."
         #print hmmsearch_cmd
         os.popen(hmmsearch_cmd).read()
-
-        # #if specified record the file
-        # if self.__output_path__:
-        #     os.popen(res_cp_cmd).read()
 
     def __parse_hmm_results__(self):
 
@@ -190,14 +202,7 @@ class HMM:
             destination_prefix = "%s/%s" % (self.__output_path__, self.signature)
             for suffix in self.__tmp_file_names__:
                 shutil.copyfile(self.__tmp_file_names__[suffix], "%s.%s" % (destination_prefix, suffix))
-
         #on close, the temp files delete themselves
-        # for suffix in self.__tmp_file_names__:
-        #     os.remove(self.__tmp_file_names__[suffix])
-
-        #OLD VERSION
-        # rm_cmd = "rm tmp_%s.*" % self.signature
-        # os.popen(rm_cmd).read()
 
     def get_results(self, threshold):
 
