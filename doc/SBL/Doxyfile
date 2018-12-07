@@ -348,6 +348,14 @@ ALIASES                = sbl_def_package{3}="\defgroup \1-package \1 ^^ @{ \brie
                          "cplex=\cplex{CPLEX}" \
                          "seqan{1}=<a HREF=\"http://www.seqan.de\">\1</a>" \
                          "seqan=\seqan{Seqan}" \
+                         "muscle{1}=<a HREF=\"https://www.drive5.com/muscle/\">\1</a>" \
+                         "muscle=\muscle{Muscle}" \
+                         "clustalomega{1}=<a HREF=\"http://www.clustal.org/omega\">\1</a>" \
+                         "clustalomega=\clustalomega{Clustal-Omega}" \
+                         "hmmer{1}=<a HREF=\"http://www.hmmer.org\">\1</a>" \
+                         "hmmer=\hmmer{HMMER}" \
+                        "phobius{1}=<a HREF=\"http://phobius.sbc.su.se\">\1</a>" \
+                         "phobius=\phobius{Phobius}" \
                          "sage{1}=<a HREF=\"http://www.sagemath.org\">\1</a>" \
                          "sage=\sage{SAGE}" \
                          "Apurva=\sbl_ref_package{Apurva}"\

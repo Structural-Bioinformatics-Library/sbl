@@ -144,7 +144,7 @@ void parse_command_line_pdb_pair(int argc, char*argv[], MolecularGeometryLoader&
       
       if(vm.count("help"))
 	{
-	  std::cerr << "Compute the least-RMSD between the first given conformation and all other ones." << std::endl;
+	  std::cerr << "Compute the least-RMSD between the first specified PDB and the second one. Use the '--filename' option twice to specify the two PDB files." << std::endl;
 	  std::cerr << desc << std::endl;
 	  exit(EXIT_SUCCESS);
 	}  

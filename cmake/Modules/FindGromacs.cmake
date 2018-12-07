@@ -24,7 +24,8 @@ else()
   	        DOC "The directory containing the Gromacs header files"
            )
 
-  find_library(GROMACS_LIBRARIES NAMES gmx libgmx
+#  find_library(GROMACS_LIBRARIES NAMES gmx libgmx
+  find_library(GROMACS_LIBRARIES NAMES gromacs libgromacs
                HINTS ENV GROMACS_LIB_DIR
                ENV GROMACS_DIR
 	       PATH_SUFFIXES lib lib64
