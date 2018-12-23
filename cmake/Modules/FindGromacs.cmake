@@ -11,7 +11,7 @@ set(SBL_WITH_Gromacs ON)
 # Is it already configured?
 if (GROMACS_in_cache)
 
-  set(GROMACS_FOUND TRUE)
+  set(Gromacs_FOUND TRUE)
   get_filename_component(GROMACS_LIBRARIES_DIR ${GROMACS_LIBRARIES} PATH CACHE )
 
 else()
@@ -31,8 +31,8 @@ else()
 	       PATH_SUFFIXES lib lib64
 	       DOC "Path to the Gromacs library")
 	     
-  if ( GROMACS_LIBRARIES )
-    set(GROMACS_FOUND TRUE)
+   if ( GROMACS_LIBRARIES )
+    set(Gromacs_FOUND TRUE)
     get_filename_component(GROMACS_LIBRARIES_DIR ${GROMACS_LIBRARIES} PATH CACHE )
   endif()
 

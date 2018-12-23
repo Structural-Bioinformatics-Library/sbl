@@ -2,7 +2,7 @@ message(STATUS "Looking for Gromacs library...")
 
 find_package(Gromacs)
 
-if(GROMACS_FOUND) 
+if(Gromacs_FOUND) 
   message(STATUS "Gromacs library found: ${GROMACS_INCLUDE_DIR}")
   include_directories(${GROMACS_INCLUDE_DIR})
   link_directories(${GROMACS_LIBRARIES_DIR})
