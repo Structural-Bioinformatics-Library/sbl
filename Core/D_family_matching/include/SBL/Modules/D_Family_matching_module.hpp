@@ -237,7 +237,6 @@ namespace SBL
     T_D_Family_matching_module<ModuleTraits, TSolutionComputer>::
     run(unsigned verbose, std::ostream& out)
     {
- 
       this->compute_graph_statistics();
 
       std::cout << "Starting search" << std::endl;
@@ -261,8 +260,8 @@ namespace SBL
       std::vector<Graph_vertex> p(boost::num_vertices(*this->m_graph));
       std::vector<unsigned> w(boost::num_edges(*this->m_graph), 1);
       typename boost::graph_traits <Graph>::vertex_iterator vi, vend;
-      unsigned diameter = 0;     
-    
+      unsigned diameter = 0;
+
       for (boost::tie(vi, vend) = boost::vertices(*this->m_graph); vi != vend; ++vi) {
         typename boost::graph_traits<Graph>::vertices_size_type d[boost::num_vertices(*this->m_graph)];
         std::fill_n(d, boost::num_vertices(*this->m_graph), 0);
@@ -275,14 +274,14 @@ namespace SBL
                            )
                           )
            );
-    
+
         for(unsigned i = 0; i < boost::num_vertices(*this->m_graph); i++)
           {
             if (d[i] > diameter) diameter = d[i];
           }
-    
+
       }
-  
+
       this->m_graph_diameter = diameter;
 
       std::vector<unsigned> components(boost::num_vertices(*this->m_graph));

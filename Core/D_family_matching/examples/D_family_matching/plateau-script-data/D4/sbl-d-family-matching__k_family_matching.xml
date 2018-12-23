@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<!DOCTYPE boost_serialization>
+<boost_serialization signature="serialization::archive" version="14">
+<d_family_matching class_id="0" tracking_level="0" version="0">
+	<graph_diameter>2</graph_diameter>
+	<num_connected_components>4</num_connected_components>
+	<solution class_id="1" tracking_level="0" version="0">
+		<best_solution class_id="2" tracking_level="0" version="0">
+			<k_value>4</k_value>
+			<solution_diameter>2</solution_diameter>
+			<score>5000</score>
+			<meta_cluster_sizes>
+				<count>4</count>
+				<item_version>0</item_version>
+				<item>5</item>
+				<item>4</item>
+				<item>2</item>
+				<item>4</item>
+			</meta_cluster_sizes>
+		</best_solution>
+		<other_solutions class_id="4" tracking_level="0" version="0">
+			<count>1</count>
+			<item_version>0</item_version>
+			<item>
+				<k_value>4</k_value>
+				<solution_diameter>2</solution_diameter>
+				<score>5000</score>
+				<meta_cluster_sizes>
+					<count>4</count>
+					<item_version>0</item_version>
+					<item>5</item>
+					<item>4</item>
+					<item>2</item>
+					<item>4</item>
+				</meta_cluster_sizes>
+			</item>
+		</other_solutions>
+		<divergences>
+			<count>1</count>
+			<item_version>0</item_version>
+			<item>0</item>
+		</divergences>
+	</solution>
+</d_family_matching>
+</boost_serialization>
+

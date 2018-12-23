@@ -14,6 +14,7 @@ typedef T_Local_structural_comparison_workflow<Traits>                         W
 int main(int argc, char *argv[])
 {
   Workflow workflow("sbl-rmsd-flexible-conformations", "PDB Files");
+  workflow.set_module_for_conformations();
   workflow.start(argc, argv);
   return 0;
 }

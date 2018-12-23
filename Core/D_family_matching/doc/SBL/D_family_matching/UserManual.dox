@@ -426,7 +426,7 @@ sbl-d-family-matching.exe -f sbl-cluster-k-means-euclid__f_points-N1000-d20__mod
 </table>
 </center>
 
-Our comparison scheme rapidly converges to 0 as most smaller clusters of the second clustering can be aggregated into one of bigger clusters of the first clustering when \eql{D \geq 2}. 
+Our comparison scheme rapidly converges to 0 as most smaller clusters of the second clustering can be aggregated into one of the bigger clusters of the first clustering when \eql{D \geq 2}. 
 
 The reader is referred to \cite cazals2017comparing for a detailed comparison of VI against the scores
 yielded by our comparison strategy.

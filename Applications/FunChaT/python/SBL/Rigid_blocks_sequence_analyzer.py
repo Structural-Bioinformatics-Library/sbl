@@ -268,8 +268,7 @@ class Sequence_analyzer:
         elements = PALSE_DS_manipulator.convert_listoflists_to_list(data_base.get_all_elements_from_database("*"))
         if len(elements) == 3:
             return
-
-
+        
         # Get the full alignment lRMSD
         reference_lrmsd = PALSE_DS_manipulator.convert_listoflists_to_list(data_base.get_all_data_values_from_database("reference_lrmsd", float))
         # Load the motifs 

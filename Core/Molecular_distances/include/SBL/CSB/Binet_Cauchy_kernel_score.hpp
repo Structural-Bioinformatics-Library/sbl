@@ -65,6 +65,12 @@
 #include <CGAL/Cartesian.h>
 #endif
 
+#ifndef _CGAL_CENTROID_H_
+#define _CGAL_CENTROID_H_
+#include <CGAL/centroid.h>
+#endif
+
+
 
 namespace SBL
 {
@@ -223,15 +229,18 @@ namespace SBL
       Matrix X(points_1.size(), dimension);
       Matrix Y(points_2.size(), dimension);
 
+      typename CGAL::Cartesian<double>::Point_3 c1 = CGAL::centroid(points_1.begin(), points_1.end());
+      typename CGAL::Cartesian<double>::Point_3 c2 = CGAL::centroid(points_2.begin(), points_2.end());
+
       typename std::vector<Particle_rep>::const_iterator it_1 = points_1.begin(); 
       for(unsigned i = 0; it_1 != points_1.end() && i < points_1.size(); it_1++, i++)
 	for(unsigned j = 0; j < dimension; j++)
-	  X(i, j) = (*it_1)[j]; 
+	  X(i, j) = (*it_1)[j] - c1[j]; 
 
       typename std::vector<Particle_rep>::const_iterator it_2 = points_2.begin(); 
       for(unsigned i = 0; it_2 != points_2.end() && i < points_2.size(); it_2++, i++)
 	for(unsigned j = 0; j < dimension; j++)
-	  Y(i, j) = (*it_2)[j]; 
+	  Y(i, j) = (*it_2)[j] - c2[j]; 
 
       Matrix XtY = X.transpose() * Y;
       Matrix XtX = X.transpose() * X;

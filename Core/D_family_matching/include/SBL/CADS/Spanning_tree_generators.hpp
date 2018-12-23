@@ -452,7 +452,7 @@ namespace SBL
         this->initialize_sub_graph_and_tree(connected_component, cc, t);
 
         //We check if the sub graph is already a tree
-        bool cycle = this->has_cycle(cc);
+        //bool cycle = this->has_cycle(cc);
         if(!this->has_cycle(cc)) get_tree(cc, t);
         //Otherwise we return a minimum spanning tree
         else get_random_spanning_tree(cc, t); 

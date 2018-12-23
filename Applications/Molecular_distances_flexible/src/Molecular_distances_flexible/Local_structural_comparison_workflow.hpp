@@ -114,6 +114,9 @@ public:
 
 public:
 
+  //! Sets a flag for the subdomain comparator to be in conformations mode
+  inline void set_module_for_conformations();
+
   //! Build a custom prefix for the output names
   inline std::string make_prefixed_filename(const std::string& name);
 
@@ -170,6 +173,14 @@ initialize(void)
   Subdomain_comparator_module& scm_module = (Subdomain_comparator_module&) this->m_workflow.get_module(m_subdomain_comparator_module);
   scm_module.get_proteins() = this->m_proteins;
   scm_module.initialize_proteins(this->s_label_loader->get_partner_classifier());
+}
+
+template <class Traits>
+void
+T_Local_structural_comparison_workflow<Traits>::
+set_module_for_conformations()
+{
+  Subdomain_comparator_module::set_conformations_flag(); 
 }
 
 template <class Traits>
