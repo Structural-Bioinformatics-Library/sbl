@@ -1,9 +1,34 @@
 #! /usr/bin/python
+# -*- coding: utf-8 -*-
 
-# ./scripts/sbl-packages-dependencies.py -p Applications/Molecular_distances_flexible
+"""
+Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France). All rights reserved.
 
-# ./scripts/sbl-packages-dependencies.py -f Applications/Molecular_distances_flexible/src/Molecular_distances_flexible/sbl-rmsd-flexible-motifs.cpp
+This script lists the dependencies incurred by -- 3 modes:
 
+1. a single cpp file:
+ scripts/sbl-packages-dependencies.py -f Applications/Molecular_distances_flexible/src/Molecular_distances_flexible/sbl-rmsd-flexible-motifs.cpp
+
+2. all cpp files from a package:
+ scripts/sbl-packages-dependencies.py -p Applications/Molecular_distances_flexible
+
+3. all cpp files found a  list of pacakges listed in a text file
+ scripts/sbl-packages-dependencies.py -P list_of_pacakges.txt
+
+
+The method used is as follows:
+1. collect one or more cpp file
+2. recursively parse each file, seeking 2 types of includes:
+    #include <SBL/Models/Atom_with_hierarchical_info_and_annotations_traits.hpp>
+    #include "Structural_motifs_conformations_traits.hpp"
+
+3. Recover the pacakge names from the file names
+
+Todo:
+
+
+Author(s)     : Frederic Cazals <Frederic.Cazals@inria.fr>
+"""
 
 import re  #regular expressions
 import sys #misc system
@@ -30,14 +55,15 @@ class Project:
         self.my_home = getenv_or_die("HOME")
         self.sbl = getenv_or_die("SBL_DIR")
 
-        # toto
-        self.input_re = re.compile("input{(.*)}")
-        self.label_def_re = re.compile("label{(.*)}")
-        self.label_ref_re = re.compile(r'ref{([\w\d:-]+)}')
-
+        # lists
         self.packages_core = []
         self.packages_models = []
         self.packages_applications = []
+
+        # sets
+        self.cpp_files_processed = set()
+        self.incl_files_processed = set()
+        self.packages_found = set()
 
     def _list_packages(self, dir):
         packages = []
@@ -48,8 +74,9 @@ class Project:
             packages.append(dir)
         return packages
 
-    def list_packages(self):
 
+
+    def list_packages(self):
         self.packages_core = self._list_packages("Core")
         self.packages_models = self._list_packages("Models")
         self.packages_applications = self._list_packages("Applications")
@@ -77,6 +104,35 @@ class Project:
         found = os.popen(cmd).readlines()
         self.process_cpp_files( found )
 
+
+    def list_packages_from_processed_files(self):
+        # list of packages from files
+        all = self.cpp_files_processed.union( self.incl_files_processed)
+        for ifn in all:
+            words = os.path.split(ifn)
+            found = []
+            for d in ["Core", "Models", "Applications"]:
+                cmd = "find %s/%s -name  %s" % (self.sbl, d, words[1])
+                found = found +  os.popen(cmd).readlines()
+            if len(found) != 1 and not self.options.duplicated_names_valid:
+                print "\n\nMore than one file with the same name, exiting:"
+                sys.exit( found)
+
+            for fname in found:
+                self.tmp_re = re.compile(r'(Core|Models|Applications)/([\d\w_]+)')
+                rem = self.tmp_re.search( fname )
+
+                if not rem:
+                    print ifn
+                    sys.exit("Error, exiting")
+                else:
+                    self.packages_found.add( rem.group(2) )
+
+        print "Summary:"
+        print("Num files processed: ",len(self.incl_files_processed))
+        print("Packages found:", len(self.packages_found), self.packages_found)
+
+
     def process_cpp_files(self, files):
 
         # cleanup: remove spurious cpp files
@@ -95,30 +151,8 @@ class Project:
             self.cpp_files_processed.add(ifn)
             self._rec_process_file(ifn)
 
-        # list of packages from files
-        all = self.cpp_files_processed.union( self.incl_files_processed)
-        for ifn in all:
-            words = os.path.split(ifn)
-            found = []
-            for d in ["Core", "Models", "Applications"]:
-                cmd = "find %s/%s -name  %s" % (self.sbl, d, words[1])
-                found = found +  os.popen(cmd).readlines()
-            if len(found) != 1:
-                print "More than one file with the same name, exiting:"
-                sys.exit( found)
-            else:
-                self.tmp_re = re.compile(r'(Core|Models|Applications)/([\d\w_]+)')
-                rem = self.tmp_re.search(found[0])
+        self.list_packages_from_processed_files()
 
-                if not rem:
-                    print ifn
-                    sys.exit("Error, exiting")
-                else:
-                    self.packages_found.add( rem.group(2) )
-
-        print "Summary:"
-        print("Num files processed: ",len(self.incl_files_processed))
-        print("Packages found:", len(self.packages_found), self.packages_found)
 
 
     # resursive inclusion parsing. note that there are 2 types of includes:
@@ -194,7 +228,7 @@ class Project:
 parser = OptionParser()
 
 # some action
-parser.add_option("-a", action="store_true", dest="all_labels", default=False, help="Display all labels, not just fig: and tab:")
+parser.add_option("-d", action="store_true", dest="duplicated_names_valid", default=False, help="Allow duplicated filenames. Default is nope")
 
 # one input cpp file
 parser.add_option("-f", "--file", dest="ifname", metavar="FILE", help="File to be process")
