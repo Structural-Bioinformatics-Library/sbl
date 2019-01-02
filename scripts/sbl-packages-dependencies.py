@@ -104,6 +104,7 @@ class Project:
                 cmd = "find %s/%s -name  %s" % (self.sbl, d, words[1])
                 found = found +  os.popen(cmd).readlines()
             if len(found) != 1:
+                print "More than one file with the same name, exiting:"
                 sys.exit( found)
             else:
                 self.tmp_re = re.compile(r'(Core|Models|Applications)/([\d\w_]+)')
@@ -137,6 +138,7 @@ class Project:
         #include "Structural_motifs_conformations_traits.hpp"
         self.include_loc_re = re.compile(r'#include "([\d\w_-]+.[\w]+)"')
 
+        #print "processing this one ",fname
         fp = open(fname, "r")
         lines = fp.readlines()
 
@@ -149,6 +151,8 @@ class Project:
             if nloc_rem:
                 tmp = nloc_rem.group(2)
             elif loc_rem:
+                #print "here",line
+                #print loc_rem.group(1)
                 tmp = loc_rem.group(1)
                 #pdb.set_trace()
 
@@ -158,9 +162,10 @@ class Project:
                 cmd = "find %s/%s -name  %s" % (self.sbl, d, tmp)
                 found = found +  os.popen(cmd).readlines()
 
-            # todo filter with 1 of the 3 prefixes
+            # for the files (but not the directories): recurse
             for ifile in found:
-                self._rec_process_file(ifile[:-1])
+                if os.path.isfile( ifile[:-1] ):
+                    self._rec_process_file(ifile[:-1])
 
 
     def run(self):
