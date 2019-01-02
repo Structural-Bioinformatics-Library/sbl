@@ -38,7 +38,8 @@ import subprocess
 import pdb
 
 ## Accessing environment variable
-##--------------------------------------------------------------------------------
+#i################################################################################
+
 def getenv_or_die(name):
     if not(name in os.environ.keys()):
         sys.exit(("The env. %s must be defined. exiting." % name))
@@ -46,8 +47,9 @@ def getenv_or_die(name):
         return os.environ.get(name)
 
 
+## Main class
+#i################################################################################
 class Project:
-
 
     def __init__(self, options):
         self.options = options
@@ -74,18 +76,15 @@ class Project:
             packages.append(dir)
         return packages
 
-
-
     def list_packages(self):
         self.packages_core = self._list_packages("Core")
         self.packages_models = self._list_packages("Models")
         self.packages_applications = self._list_packages("Applications")
-        str =  "Num packages in Core/Models/Applications: %d/%d/%d" % \
+        str =  "Number of  packages in Core/Models/Applications: %d/%d/%d\n\n" % \
             (len(self.packages_core),len(self.packages_models),len(self.packages_applications))
         print str
 
-
-    # Applications/Space_filling_model_surface_volume
+    # To process a list of packages: collect all cpp files, and call the function process_cpp_files()
     def process_packages(self, lpackages):
         lines = open(lpackages).readlines()
         print "Processing the following pacakges:",lines
@@ -96,15 +95,15 @@ class Project:
 
         self.process_cpp_files( found )
 
-    # find and process cpp files in  a package
-    # Applications: pacakage
-    # Cor: cpp in package/src
+    # To process a list of packages: collect all cpp files, and call the function process_cpp_files()
     def process_package(self, package):
         cmd = "find %s/%s -name  \"*.cpp\"" % (self.sbl, package)
         found = os.popen(cmd).readlines()
         self.process_cpp_files( found )
 
 
+    # For a list of processed files: find the corresponding pacakge
+    # Done with the re self.tmp_re applied to the whole name, as reported by unix find
     def list_packages_from_processed_files(self):
         # list of packages from files
         all = self.cpp_files_processed.union( self.incl_files_processed)
@@ -133,6 +132,7 @@ class Project:
         print("Packages found:", len(self.packages_found), self.packages_found)
 
 
+    # Main function,which calls _rec_process_file()
     def process_cpp_files(self, files):
 
         # cleanup: remove spurious cpp files
