@@ -1,0 +1,208 @@
+#! /usr/bin/python
+
+# ./scripts/sbl-packages-dependencies.py -p Applications/Molecular_distances_flexible
+
+# ./scripts/sbl-packages-dependencies.py -f Applications/Molecular_distances_flexible/src/Molecular_distances_flexible/sbl-rmsd-flexible-motifs.cpp
+
+
+import re  #regular expressions
+import sys #misc system
+import os
+from optparse import OptionParser
+import subprocess
+import pdb
+
+## Accessing environment variable
+##--------------------------------------------------------------------------------
+def getenv_or_die(name):
+    if not(name in os.environ.keys()):
+        sys.exit(("The env. %s must be defined. exiting." % name))
+    else:
+        return os.environ.get(name)
+
+
+class Project:
+
+
+    def __init__(self, options):
+        self.options = options
+
+        self.my_home = getenv_or_die("HOME")
+        self.sbl = getenv_or_die("SBL_DIR")
+
+        # toto
+        self.input_re = re.compile("input{(.*)}")
+        self.label_def_re = re.compile("label{(.*)}")
+        self.label_ref_re = re.compile(r'ref{([\w\d:-]+)}')
+
+        self.packages_core = []
+        self.packages_models = []
+        self.packages_applications = []
+
+    def _list_packages(self, dir):
+        packages = []
+        cmd = "ls -d %s/%s/*" % (getenv_or_die("SBL_DIR"), dir)
+        print "Executing %s" % cmd
+        for dir in os.popen(cmd).readlines():
+            dir = dir[:-1]
+            packages.append(dir)
+        return packages
+
+    def list_packages(self):
+
+        self.packages_core = self._list_packages("Core")
+        self.packages_models = self._list_packages("Models")
+        self.packages_applications = self._list_packages("Applications")
+        str =  "Num packages in Core/Models/Applications: %d/%d/%d" % \
+            (len(self.packages_core),len(self.packages_models),len(self.packages_applications))
+        print str
+
+
+    # Applications/Space_filling_model_surface_volume
+    def process_packages(self, lpackages):
+        lines = open(lpackages).readlines()
+        print "Processing the following pacakges:",lines
+        found = []
+        for line in lines:
+            cmd = "find %s/%s -name  \"*.cpp\"" % (self.sbl, line[:-1])
+            found = found + os.popen(cmd).readlines()
+
+        self.process_cpp_files( found )
+
+    # find and process cpp files in  a package
+    # Applications: pacakage
+    # Cor: cpp in package/src
+    def process_package(self, package):
+        cmd = "find %s/%s -name  \"*.cpp\"" % (self.sbl, package)
+        found = os.popen(cmd).readlines()
+        self.process_cpp_files( found )
+
+    def process_cpp_files(self, files):
+
+        # cleanup: remove spurious cpp files
+        clean = []
+        for ifn in files:
+            if not (re.search("build", ifn) or re.search("CMake", ifn) or re.search("Compiler", ifn)):
+                clean.append(ifn[:-1])
+
+        # init DS
+        self.cpp_files_processed = set()
+        self.incl_files_processed = set()
+        self.packages_found = set()
+
+        # recursive processing of included files, starting from a cpp file
+        for ifn in clean:
+            self.cpp_files_processed.add(ifn)
+            self._rec_process_file(ifn)
+
+        # list of packages from files
+        all = self.cpp_files_processed.union( self.incl_files_processed)
+        for ifn in all:
+            words = os.path.split(ifn)
+            found = []
+            for d in ["Core", "Models", "Applications"]:
+                cmd = "find %s/%s -name  %s" % (self.sbl, d, words[1])
+                found = found +  os.popen(cmd).readlines()
+            if len(found) != 1:
+                sys.exit( found)
+            else:
+                self.tmp_re = re.compile(r'(Core|Models|Applications)/([\d\w_]+)')
+                rem = self.tmp_re.search(found[0])
+
+                if not rem:
+                    print ifn
+                    sys.exit("Error, exiting")
+                else:
+                    self.packages_found.add( rem.group(2) )
+
+        print "Summary:"
+        print("Num files processed: ",len(self.incl_files_processed))
+        print("Packages found:", len(self.packages_found), self.packages_found)
+
+
+    # resursive inclusion parsing. note that there are 2 types of includes:
+    #include <SBL/Models/Atom_with_hierarchical_info_and_annotations_traits.hpp>
+    #include "Structural_motifs_conformations_traits.hpp"
+    def _rec_process_file(self, fname):
+        if fname in self.incl_files_processed:
+            return
+
+        # first add to the list of processed files
+        if  re.search(".hpp", fname): self.incl_files_processed.add(fname)
+
+        # rem.group(1): group rem.group(2): fname
+        #include <SBL/Models/Atom_with_hierarchical_info_and_annotations_traits.hpp>
+        self.include_nloc_re = re.compile(r'#include <SBL/([\d\w_]+)/([\d\w_-]+.[\w]+)')
+
+        #include "Structural_motifs_conformations_traits.hpp"
+        self.include_loc_re = re.compile(r'#include "([\d\w_-]+.[\w]+)"')
+
+        fp = open(fname, "r")
+        lines = fp.readlines()
+
+        for line in lines:
+            nloc_rem = self.include_nloc_re.search(line)
+            loc_rem = self.include_loc_re.search(line)
+
+            # recursive file inclusion
+            tmp = ""
+            if nloc_rem:
+                tmp = nloc_rem.group(2)
+            elif loc_rem:
+                tmp = loc_rem.group(1)
+                #pdb.set_trace()
+
+            if tmp == "": continue
+            found = []
+            for d in ["Core", "Models", "Applications"]:
+                cmd = "find %s/%s -name  %s" % (self.sbl, d, tmp)
+                found = found +  os.popen(cmd).readlines()
+
+            # todo filter with 1 of the 3 prefixes
+            for ifile in found:
+                self._rec_process_file(ifile[:-1])
+
+
+    def run(self):
+        self.list_packages()
+
+        if self.options.ifname:
+            self.process_cpp_files([ self.options.ifname])
+        elif self.options.package:
+            self.process_package(  self.options.package )
+        elif self.options.packages:
+            self.process_packages(  self.options.packages )
+
+        sys.exit()
+
+        try:
+            fp = open(self.options.ifname, "r")
+        except IOError:
+            print "Fatal error, as I Could not open ",self.options.ifname
+        else:
+            self.process_file(self.options.ifname)
+
+
+# main
+#i################################################################################
+
+parser = OptionParser()
+
+# some action
+parser.add_option("-a", action="store_true", dest="all_labels", default=False, help="Display all labels, not just fig: and tab:")
+
+# one input cpp file
+parser.add_option("-f", "--file", dest="ifname", metavar="FILE", help="File to be process")
+
+# one package
+parser.add_option("-p", "--pack", dest="package", help="Package to process")
+
+# a list of packages
+parser.add_option("-P", "--packs", dest="packages", help="Packages to process")
+
+
+
+(options, args) = parser.parse_args()
+
+proj = Project(options)
+proj.run()
