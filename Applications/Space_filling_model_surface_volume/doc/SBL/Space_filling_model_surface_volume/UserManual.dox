@@ -1,7 +1,6 @@
-/** \sbl_new_SFM_package{Space_filling_model_surface_volume, F. Cazals and T. Dreyfus and S. Loriot, Space_filling_model_surface_volume is a package of applications providing
-numerically certified estimates of the surface area and of the volume
-of a model defined by a collection of balls\, e.g. a van der Waals or
-solvent accessible model.} */
+/** 
+\sbl_new_SFM_package{Space_filling_model_surface_volume, F. Cazals and T. Dreyfus and S. Loriot, Space_filling_model_surface_volume is a package of applications providing numerically certified estimates of the surface area and of the volume of a model defined by a collection of balls\, e.g. a van der Waals or solvent accessible model.} 
+*/
 
 /**
 \sbl_start_package_user_manual{Space_filling_model_surface_volume}

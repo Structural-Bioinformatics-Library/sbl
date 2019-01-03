@@ -60,11 +60,14 @@ class SBL_package:
 
         # the line containing the declarion may be the first or second one, typically
         lines = open(dox_fname).readlines()
+
+        # grab the block /** bla bla  */
+        #block = ""
         for line in lines:
             if re.search(r'sbl_new_([\w_-]+)_package', line):
                 break
 
-        # pdb.set_trace()
+        #pdb.set_trace()
         rem = self.newpack_re.search( line )
         if not rem:
             pdb.set_trace()
@@ -108,10 +111,13 @@ class Project:
             cmd = "find %s -name UserManual.dox" % dir
             lines = os.popen(cmd).readlines()
             if len(lines) != 1:
-                sys.exit( ("Could not find UserManual.dox for %s" % dir) )
-            dox_file = lines[0].rstrip()
-
-            sbl_pack = SBL_package(dox_file)
+                if self.options.warning:
+                    print "WARNING: could not find UserManual.dox for %s" % dir
+                else:
+                    sys.exit( ("Could not find UserManual.dox for %s" % dir) )
+            else:
+                dox_file = lines[0].rstrip()
+                sbl_pack = SBL_package(dox_file)
         return packages
 
     def list_all_packages(self):
@@ -124,8 +130,8 @@ class Project:
 
 
 
-    def get_package_from_file_name(self, fname):
-        pdb.set_trace()
+    def infer_package_from_processed_fname(self, fname):
+        #pdb.set_trace()
         self.tmp_re = re.compile(r'(Core|Models|Applications)/([\d\w_]+)')
         rem = self.tmp_re.search( fname )
 
@@ -166,12 +172,12 @@ class Project:
             for d in ["Core", "Models", "Applications"]:
                 cmd = "find %s/%s -name  %s" % (self.sbl, d, words[1])
                 found = found +  os.popen(cmd).readlines()
-            if len(found) != 1 and not self.options.duplicated_names_valid:
+            if len(found) != 1 and not self.options.warning:
                 print "\n\nMore than one file with the same name, exiting:"
                 sys.exit( found)
 
             for fname in found:
-                self.packages_found.add( self.get_package_from_file_name(fname) )
+                self.packages_found.add( self.infer_package_from_processed_fname(fname) )
 
         print "Summary:"
         print("Num files processed: ",len(self.incl_files_processed))
@@ -273,7 +279,7 @@ class Project:
 parser = OptionParser()
 
 # some action
-parser.add_option("-d", action="store_true", dest="duplicated_names_valid", default=False, help="Allow duplicated filenames. Default is nope")
+parser.add_option("-w", action="store_true", dest="warning", default=False, help="Warning instead of abort")
 
 # one input cpp file
 parser.add_option("-f", "--file", dest="ifname", metavar="FILE", help="File to be process")

@@ -1,11 +1,5 @@
 /**
-\sbl_new_SFM_package{Space_filling_model_interface_finder, F. Cazals and T. Dreyfus, 
-Space_filling_model_interface is a package proposing algorithms to
-   automatically identify all the interfaces present in a molecular
-   structure. Interfaces may be sought between different chains or
-   between regions of different chains. The interface identified by
-   Space_filling_model_interface_finder may be further analyzed with
-   applications of the package Space_filling_model_interface.}
+\sbl_new_SFM_package{Space_filling_model_interface_finder, F. Cazals and T. Dreyfus, Space_filling_model_interface is a package proposing algorithms to    automatically identify all the interfaces present in a molecular    structure. Interfaces may be sought between different chains or    between regions of different chains. The interface identified by    Space_filling_model_interface_finder may be further analyzed with    applications of the package Space_filling_model_interface.}
 */
 
 /**
