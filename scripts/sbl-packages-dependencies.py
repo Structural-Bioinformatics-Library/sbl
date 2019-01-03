@@ -24,7 +24,6 @@ The method used is as follows:
 
 3. Recover the pacakge names from the file names
 
-Todo:
 
 
 Author(s)     : Frederic Cazals <Frederic.Cazals@inria.fr>
@@ -47,8 +46,10 @@ def getenv_or_die(name):
         return os.environ.get(name)
 
 
-## Main class
+## SBL_package and SBL_packages
 #i################################################################################
+
+#ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
 class SBL_package:
 
     # In $SBL_DIR/doc/SBL/Doxyfile: macros  sbl_new_*_package
@@ -57,7 +58,9 @@ class SBL_package:
     def __init__(self, dox_fname):
 
         self.newpack_re = re.compile(r'sbl_new_([\w_-]+)_package{(.+)}')
+        self.set_from_dox_fname(dox_fname)
 
+    def set_from_dox_fname(self, dox_fname):
         # the line containing the declarion may be the first or second one, typically
         lines = open(dox_fname).readlines()
 
@@ -80,25 +83,41 @@ class SBL_package:
         self.who = all[1]
         self.sentence = all[2]
 
-## Main class
-#i################################################################################
-class Project:
+    @staticmethod
+    def infer_package_from_processed_fname(fname):
+        #pdb.set_trace()
+        tmp_re = re.compile(r'(Core|Models|Applications)/([\d\w_]+)')
+        rem = tmp_re.search( fname )
+
+        if not rem:
+            print fname
+            sys.exit("Error, exiting")
+        return "%s/%s" % (rem.group(1), rem.group(2))
+
+
+#ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
+class SBL_packages:
 
     def __init__(self, options):
         self.options = options
-
-        self.my_home = getenv_or_die("HOME")
-        self.sbl = getenv_or_die("SBL_DIR")
 
         # lists
         self.packages_core = []
         self.packages_models = []
         self.packages_applications = []
 
-        # sets
-        self.cpp_files_processed = set()
-        self.incl_files_processed = set()
-        self.packages_found = set()
+        self.packages_idcards = set()
+
+        print "+++SBL_packages:bulding database"
+        self.packages_core_str = self._list_all_packages("Core")
+        self.packages_models_str = self._list_all_packages("Models")
+        self.packages_applications_str = self._list_all_packages("Applications")
+
+        str =  "Number of  packages listed in Core/Models/Applications: %d/%d/%d\n" % \
+            (len(self.packages_core_str),len(self.packages_models_str),len(self.packages_applications_str))
+        print str
+        print "Number of packages whose id card were determined from user manuals:",len(self.packages_idcards)
+        print "---SBL_packages\n\n"
 
     def _list_all_packages(self, dir):
         packages = []
@@ -118,30 +137,27 @@ class Project:
             else:
                 dox_file = lines[0].rstrip()
                 sbl_pack = SBL_package(dox_file)
+                self.packages_idcards.add(sbl_pack)
         return packages
 
-    def list_all_packages(self):
-        self.packages_core = self._list_all_packages("Core")
-        self.packages_models = self._list_all_packages("Models")
-        self.packages_applications = self._list_all_packages("Applications")
-        str =  "Number of  packages in Core/Models/Applications: %d/%d/%d\n\n" % \
-            (len(self.packages_core),len(self.packages_models),len(self.packages_applications))
-        print str
 
 
+## Main class
+#i################################################################################
+class SBL_packages_dependencies:
 
-    def infer_package_from_processed_fname(self, fname):
-        #pdb.set_trace()
-        self.tmp_re = re.compile(r'(Core|Models|Applications)/([\d\w_]+)')
-        rem = self.tmp_re.search( fname )
+    def __init__(self, options):
+        self.options = options
 
-        if not rem:
-            print fname
-            sys.exit("Error, exiting")
-        return "%s/%s" % (rem.group(1), rem.group(2))
+        self.my_home = getenv_or_die("HOME")
+        self.sbl = getenv_or_die("SBL_DIR")
 
+        # sets
+        self.cpp_files_processed = set()
+        self.incl_files_processed = set()
+        self.packages_found = set()
 
-
+        self.sbl_packages = SBL_packages(options)
 
     # To process a list of packages: collect all cpp files, and call the function process_cpp_files()
     def process_packages(self, lpackages):
@@ -163,7 +179,7 @@ class Project:
 
     # For a list of processed files: find the corresponding pacakge
     # Done with the re self.tmp_re applied to the whole name, as reported by unix find
-    def list_packages_from_processed_files(self):
+    def infer_packages_used_from_processed_files(self):
         # list of packages from files
         all = self.cpp_files_processed.union( self.incl_files_processed)
         for ifn in all:
@@ -177,11 +193,14 @@ class Project:
                 sys.exit( found)
 
             for fname in found:
-                self.packages_found.add( self.infer_package_from_processed_fname(fname) )
+                pack_name = SBL_package.infer_package_from_processed_fname(fname)
+                self.packages_found.add( pack_name )
+                # todo: use pack_name to retrieve info from self.sbl_packages
 
-        print "Summary:"
+
+        print "Summary for this request:"
         print("Num files processed: ",len(self.incl_files_processed))
-        print("Packages found:", len(self.packages_found), self.packages_found)
+        print("Packages used:", len(self.packages_found), self.packages_found)
 
 
     # Main function,which calls _rec_process_file()
@@ -203,7 +222,7 @@ class Project:
             self.cpp_files_processed.add(ifn)
             self._rec_process_file(ifn)
 
-        self.list_packages_from_processed_files()
+        self.infer_packages_used_from_processed_files()
 
 
 
@@ -254,8 +273,8 @@ class Project:
 
 
     def run(self):
-        self.list_all_packages()
 
+        print "+++SBL_packages_dependencies...\n"
         if self.options.ifname:
             self.process_cpp_files([ self.options.ifname])
         elif self.options.package:
@@ -271,7 +290,7 @@ class Project:
             print "Fatal error, as I Could not open ",self.options.ifname
         else:
             self.process_file(self.options.ifname)
-
+        print "---SBL_packages_dependencies\n"
 
 # main
 #i################################################################################
@@ -294,5 +313,5 @@ parser.add_option("-P", "--packs", dest="packages", help="Packages to process")
 
 (options, args) = parser.parse_args()
 
-proj = Project(options)
+proj = SBL_packages_dependencies(options)
 proj.run()
