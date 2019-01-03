@@ -49,6 +49,36 @@ def getenv_or_die(name):
 
 ## Main class
 #i################################################################################
+class SBL_package:
+
+    # In $SBL_DIR/doc/SBL/Doxyfile: macros  sbl_new_*_package
+    # Each declaration has 3 params, separated by 2 commas
+    # \sbl_new_IO_package{Multiple_archives_serialization, F. Cazals and T. Dreyfus, Boost based framework for serializing a data structure over multiple files.}
+    def __init__(self, dox_fname):
+
+        self.newpack_re = re.compile(r'sbl_new_([\w_-]+)_package{(.+)}')
+
+        # the line containing the declarion may be the first or second one, typically
+        lines = open(dox_fname).readlines()
+        for line in lines:
+            if re.search(r'sbl_new_([\w_-]+)_package', line):
+                break
+
+        # pdb.set_trace()
+        rem = self.newpack_re.search( line )
+        if not rem:
+            pdb.set_trace()
+            print( ("Second line of file %s does not declare a new SBL package" % dox_fname) )
+            sys.exit()
+        all = re.split(",", rem.group(2))
+
+        self.pack_group = rem.group(1)
+        self.pack_name = all[0]
+        self.who = all[1]
+        self.sentence = all[2]
+
+## Main class
+#i################################################################################
 class Project:
 
     def __init__(self, options):
@@ -67,25 +97,35 @@ class Project:
         self.incl_files_processed = set()
         self.packages_found = set()
 
-    def _list_packages(self, dir):
+    def _list_all_packages(self, dir):
         packages = []
         cmd = "ls -d %s/%s/*" % (getenv_or_die("SBL_DIR"), dir)
         print "Executing %s" % cmd
         for dir in os.popen(cmd).readlines():
-            dir = dir[:-1]
+            dir = dir.rstrip()
             packages.append(dir)
+
+            cmd = "find %s -name UserManual.dox" % dir
+            lines = os.popen(cmd).readlines()
+            if len(lines) != 1:
+                sys.exit( ("Could not find UserManual.dox for %s" % dir) )
+            dox_file = lines[0].rstrip()
+
+            sbl_pack = SBL_package(dox_file)
         return packages
 
-    def list_packages(self):
-        self.packages_core = self._list_packages("Core")
-        self.packages_models = self._list_packages("Models")
-        self.packages_applications = self._list_packages("Applications")
+    def list_all_packages(self):
+        self.packages_core = self._list_all_packages("Core")
+        self.packages_models = self._list_all_packages("Models")
+        self.packages_applications = self._list_all_packages("Applications")
         str =  "Number of  packages in Core/Models/Applications: %d/%d/%d\n\n" % \
             (len(self.packages_core),len(self.packages_models),len(self.packages_applications))
         print str
 
 
+
     def get_package_from_file_name(self, fname):
+        pdb.set_trace()
         self.tmp_re = re.compile(r'(Core|Models|Applications)/([\d\w_]+)')
         rem = self.tmp_re.search( fname )
 
@@ -93,6 +133,8 @@ class Project:
             print fname
             sys.exit("Error, exiting")
         return "%s/%s" % (rem.group(1), rem.group(2))
+
+
 
 
     # To process a list of packages: collect all cpp files, and call the function process_cpp_files()
@@ -192,7 +234,6 @@ class Project:
                 #print "here",line
                 #print loc_rem.group(1)
                 tmp = loc_rem.group(1)
-                #pdb.set_trace()
 
             if tmp == "": continue
             found = []
@@ -207,7 +248,7 @@ class Project:
 
 
     def run(self):
-        self.list_packages()
+        self.list_all_packages()
 
         if self.options.ifname:
             self.process_cpp_files([ self.options.ifname])
