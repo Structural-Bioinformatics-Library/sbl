@@ -84,6 +84,17 @@ class Project:
             (len(self.packages_core),len(self.packages_models),len(self.packages_applications))
         print str
 
+
+    def get_package_from_file_name(self, fname):
+        self.tmp_re = re.compile(r'(Core|Models|Applications)/([\d\w_]+)')
+        rem = self.tmp_re.search( fname )
+
+        if not rem:
+            print fname
+            sys.exit("Error, exiting")
+        return "%s/%s" % (rem.group(1), rem.group(2))
+
+
     # To process a list of packages: collect all cpp files, and call the function process_cpp_files()
     def process_packages(self, lpackages):
         lines = open(lpackages).readlines()
@@ -118,14 +129,7 @@ class Project:
                 sys.exit( found)
 
             for fname in found:
-                self.tmp_re = re.compile(r'(Core|Models|Applications)/([\d\w_]+)')
-                rem = self.tmp_re.search( fname )
-
-                if not rem:
-                    print ifn
-                    sys.exit("Error, exiting")
-                else:
-                    self.packages_found.add( rem.group(2) )
+                self.packages_found.add( self.get_package_from_file_name(fname) )
 
         print "Summary:"
         print("Num files processed: ",len(self.incl_files_processed))
@@ -139,7 +143,7 @@ class Project:
         clean = []
         for ifn in files:
             if not (re.search("build", ifn) or re.search("CMake", ifn) or re.search("Compiler", ifn)):
-                clean.append(ifn[:-1])
+                clean.append(ifn.rstrip())
 
         # init DS
         self.cpp_files_processed = set()
