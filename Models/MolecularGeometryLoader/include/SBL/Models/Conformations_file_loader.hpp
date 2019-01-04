@@ -50,9 +50,25 @@
 #endif
 
 #ifdef SBL_WITH_GROMACS
+
+#ifndef YY
+#define SBL_UNDEFINED_YY_MACRO
+#endif
+
 #ifndef _GROMACS_XTCIO_H_
 //#include <gromacs/xtcio.h>
 #include <gromacs/fileio/xtcio.h>
+
+//In new versions of gromacs, a YY macro is defined to be 1, messing
+//with boost/quantity using a YY template parameter. We unset it if it
+//exists and did not exist before
+#ifdef SBL_UNDEFINED_YY_MACRO
+#ifdef YY
+#undef SBL_UNDEFINED_YY_MACRO
+#undef YY
+#endif
+#endif
+
 #endif
 #endif
 
