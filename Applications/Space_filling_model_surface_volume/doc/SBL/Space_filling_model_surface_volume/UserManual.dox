@@ -176,7 +176,7 @@ residues--in two different files.
 See the following jupyter demos:
 
 \li jupyter.ipynb
-\li  \htmlinclude jupyter.html 
+\li  \htmlinclude SBL/Space_filling_model_surface_volume/jupyter.html 
 
 \subsection sec-vorlume-using-pdb-output-visu Visualization
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
