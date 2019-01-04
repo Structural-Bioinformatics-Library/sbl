@@ -23,4 +23,4 @@ for particles_per_file in particles:
             volumes_of_particles = PALSE_DS_manipulator.convert_listoflists_to_list(volumes_of_particles)
             residue_volumes.append(sum(volumes_of_particles))
 
-PALSE_statistic_handle.Rhist2d(residue_volumes, "results/residue_volumes_histogram.ps", 'Volume_of_Residues', 16, 20)
+PALSE_statistic_handle.hist2d(residue_volumes, "results/residue_volumes_histogram.ps", 'Volume_of_Residues', 16, 20)

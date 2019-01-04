@@ -43,15 +43,13 @@ import sys
 #os depedent
 import os
 
-# R 
-import rpy2.robjects as robjects
 
 #Stats
 from scipy import stats
 import numpy
 
-#Gnuplot
-import Gnuplot
+#PyPlot
+import matplotlib.pyplot as plt
 
 #PDB files
 from Bio.PDB import PDBParser
@@ -945,77 +943,25 @@ class PALSE_statistic_handle:
         ## \name 2D Plots
         ## @{
 
-        ## \brief Plots the data of list L1 against the ones of L2 using gnuplot.
-        ## \details The arguments are in order: the list of x row
-        ## data; the list of y row data (a list of list), the output
-        ## file name, the main title of the graph, the x axis name,
-        ## the y axis name, a title for each y row data, a drawing
-        ## method for each y row data.
+        ## Plots the histogram of data in l using matplotlib.
         @staticmethod
-        def gnuplot2d(lx, ly, ofilename, _title = '', namex='x', namey='y', lytitles = [], lywith = []):                
-                graph = Gnuplot.Gnuplot()
-                graph('set xlabel \"%s\"' % namex)
-                graph('set ylabel \"%s\"' % namey)
+        def hist2d(l, ofilename, name1='l', fontsize = 16, breaks = None):
+
+                plt.hist(l, bins = breaks)
+                plt.rcParams.update({'font.size': fontsize})
+                plt.xlabel(name1)
+                plt.ylabel('Counts')
+                plt.savefig(ofilename)
                 
-                graphs = []
-                for i in range(len(lx)):
-                        if len(lytitles) == 0 and len(lywith) == 0:
-                                graphs.append(Gnuplot.Data(lx[i], ly[i]))
-                        elif len(lytitles) == 1 and  len(lywith) == 0:
-                                graphs.append(Gnuplot.Data(lx[i], ly[i], title = lytitles[0]))
-                        elif len(lytitles) > 1 and  len(lywith) == 0:
-                                graphs.append(Gnuplot.Data(lx[i], ly[i], title = lytitles[i]))
-                        elif len(lytitles) == 0 and  len(lywith) == 1:
-                                graphs.append(Gnuplot.Data(lx[i], ly[i], title = lytitles[0], with_=lywith[0]))
-                        elif len(lytitles) == 1 and  len(lywith) == 1:
-                                graphs.append(Gnuplot.Data(lx[i], ly[i], title = lytitles[1], with_=lywith[0]))
-                        elif len(lytitles) > 1 and  len(lywith) == 1:
-                                graphs.append(Gnuplot.Data(lx[i], ly[i], title = lytitles[i], with_=lywith[0]))
-                        elif len(lytitles) == 0 and  len(lywith) > 1:
-                                graphs.append(Gnuplot.Data(lx[i], ly[i], title = lytitles[0], with_=lywith[i]))
-                        elif len(lytitles) == 1 and  len(lywith) > 1:
-                                graphs.append(Gnuplot.Data(lx[i], ly[i], title = lytitles[1], with_=lywith[i]))
-                        elif len(lytitles) > 1 and  len(lywith) > 1:
-                                graphs.append(Gnuplot.Data(lx[i], ly[i], title = lytitles[i], with_=lywith[i]))
-
-                for i in range(len(graphs)):
-                        if i == 0:
-                                graph.plot(graphs[i], title = _title)
-                        else:
-                                graph.replot(graphs[i])
-                                
-                graph.hardcopy(ofilename, enhanced=1,color=1,fontsize=24)
-
-        ## Plots the histogram of data in l using R.
+        ##Plots the data of list L1 against the ones of L2 using matplotlib.
         @staticmethod
-        def Rhist2d(l, ofilename, name1='l', fontsize = 16, breaks = 0):
-                #setting up R object
-                rcommand1 = "postscript(\""+ofilename+"\")"
-                robjects.r(rcommand1)
-                robjects.r("par(ps=%d)" % fontsize)
-                x_R = robjects.FloatVector(l)
-                robjects.globalenv[name1] = x_R
-                if breaks > 0:
-                        string_plot = "hist(%s, ylab=\"Counts\", breaks=%s)" % (name1, breaks)
-                else:
-                        string_plot = "hist("+name1+", ylab=\"Counts\")"
-                robjects.r(string_plot)
-                robjects.r("dev.off()")
+        def plot2d(l1, l2, ofilename, name1='l1', name2='l2', fontsize = 16):
 
-        ##Plots the data of list L1 against the ones of L2 using R.
-        @staticmethod
-        def Rplot2d(l1, l2, ofilename, name1='l1', name2='l2', fontsize = 16):
-                #setting up R object
-                rcommand1 = "postscript(\""+ofilename+"\")"
-                robjects.r(rcommand1)
-                robjects.r("par(ps=%d)" % fontsize)
-                x_R = robjects.FloatVector(l1)
-                y_R = robjects.FloatVector(l2)
-                robjects.globalenv[name1] = x_R
-                robjects.globalenv[name2] = y_R
-                string_plot = "plot("+name1+","+name2+", pch=4)"
-                robjects.r(string_plot)
-                robjects.r("dev.off()")
+                plt.scatter(l1, l2)
+                plt.rcParams.update({'font.size': fontsize})
+                plt.xlabel(name1)
+                plt.ylabel(name2)
+                plt.savefig(ofilename)
                 
         ## @}
         ## \name Basic Statistics
@@ -1037,39 +983,13 @@ class PALSE_statistic_handle:
         ## \name Advanced Statistics
         ## @{
 
-        ##Computes Spearman's correlation between the data of list L1 and the ones of L2 using R.
-        @staticmethod
-        def Rspearman(l1, l2, name1='l1', name2='l2'):
-                #setting up R object
-                x_R = robjects.FloatVector(l1)
-                y_R = robjects.FloatVector(l2)
-                robjects.globalenv['x_R'] = x_R
-                robjects.globalenv['y_R'] = y_R
-                robjects.r("correl<-cor(x_R, y_R, method='spearman')")
-                spearman_r = robjects.r.correl[0]
-                print("Spearman correlation between "+name1+" and "+name2+" = ",spearman_r)
-                return spearman_r
-
         ##Computes Spearman's correlation between the data of list L1 and the ones of L2 using Scipy.
         @staticmethod
         def spearman(l1, l2, name1='l1', name2='l2'):
                 my_stats = stats.spearmanr(l1,l2)
                 print("Spearman correlation between "+name1+" and "+name2+"; coef = ",my_stats[0],", p-value = ",my_stats[1])
                 return(my_stats)
-        
-        ##Computes the Mann-Whitney's U-test between the data of list L1 and the ones of L2 using R.
-        @staticmethod
-        def Rmann_whitney(l1, l2, name1='l1', name2='l2'):
-                #setting up R object
-                x_R = robjects.FloatVector(l1)
-                y_R = robjects.FloatVector(l2)
-                robjects.globalenv['x_R'] = x_R
-                robjects.globalenv['y_R'] = y_R
-                robjects.r("pvalue<-wilcox.test(x_R, y_R)[[3]]")
-                wilcoxon_r = robjects.r.pvalue[0]
-                print("Mann-Whitney U-test between "+name1+" and "+name2+" = ",wilcoxon_r)
-                return wilcoxon_r
-        
+                
         ##Computes the Mann-Whitney's U-test between the data of list L1 and the ones of L2 using Scipy.
         @staticmethod
         def mann_whitney(l1, l2, name1='l1', name2='l2'):
