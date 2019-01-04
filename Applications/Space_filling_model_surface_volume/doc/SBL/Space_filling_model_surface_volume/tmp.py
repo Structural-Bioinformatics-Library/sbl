@@ -11,7 +11,7 @@ import shutil # python 3 only
 
 def one():
     #input filename
-    ifname = ".././../../demos/data/1vfb.pdb"
+    ifname = "../../../demos/data/1vfb.pdb"
 
     # output directory
     if not os.path.exists("results"):    os.system("mkdir results")
@@ -37,8 +37,18 @@ def one():
 from SBL import PALSE
 from PALSE import *
 
+# create a DB of xml output files
 database = PALSE_xml_DB()
-database.load_from_directory("data",".*volumes.xml")
+database.load_from_directory("results",".*volumes.xml")
+
+# from the XML files, retrive the  volume of atomic restrictions and compute the average
 volumes = database.get_all_data_values_from_database("restrictions/item/total_volume", float)
 volumes = PALSE_DS_manipulator.convert_listoflists_to_list(volumes)
-print(sum(volumes)/float(len(volumes)))
+ave_volume = sum(volumes)/float(len(volumes))
+print( ("Average volume of atomic restrictions: %s" % ave_volume) )
+
+# from the XML files, retrive the  surface areas of atomic restrictions and compute the average
+areas = database.get_all_data_values_from_database("restrictions/item/total_area", float)
+areas = PALSE_DS_manipulator.convert_listoflists_to_list(areas)
+ave_area = sum(areas)/float(len(areas))
+print( ("Average surface area of atomic restrictions: %s" % ave_volume) )
