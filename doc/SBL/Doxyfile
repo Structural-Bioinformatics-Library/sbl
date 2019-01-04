@@ -1013,7 +1013,7 @@ EXCLUDE_SYMBOLS        = boost::serialization::*
 EXAMPLE_PATH           = "examples" \
                          "demos" \
                          "src" \
-                         "doc" \
+                         ".." \
                          "../../../include/SBL/Models" \
                          "../../cmake/Modules"
 
