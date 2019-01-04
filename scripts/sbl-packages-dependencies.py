@@ -10,7 +10,7 @@ This script lists the dependencies incurred by -- 3 modes:
  scripts/sbl-packages-dependencies.py -f Applications/Molecular_distances_flexible/src/Molecular_distances_flexible/sbl-rmsd-flexible-motifs.cpp
 
 2. all cpp files from a package:
- scripts/sbl-packages-dependencies.py -p Applications/Molecular_distances_flexible
+ scripts/sbl-packages-dependencies.py -p Applications/Molecular_distances_flexible -w
 
 3. all cpp files found a  list of pacakges listed in a text file
  scripts/sbl-packages-dependencies.py -P list_of_pacakges.txt
@@ -81,7 +81,7 @@ class SBL_package:
         self.pack_group = rem.group(1)
         self.pack_name = all[0]
         self.who = all[1]
-        self.sentence = all[2]
+        self.brief = all[2]
 
     @staticmethod
     def infer_package_from_processed_fname(fname):
@@ -274,7 +274,7 @@ class SBL_packages_dependencies:
 
     def run(self):
 
-        print "+++SBL_packages_dependencies...\n"
+        print "+++SBL_packages_dependencies:starting analysis"
         if self.options.ifname:
             self.process_cpp_files([ self.options.ifname])
         elif self.options.package:
