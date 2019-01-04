@@ -144,7 +144,7 @@ intervals.
 \section sec-using-vorlume-pdb Using Vorlume: Computing Surface Area and Volume of a Molecule
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\subsection sec-vorlume-using-pdb-input Input : Specifications and File Types
+\subsection sec-vorlume-using-pdb-input Specifications and main options
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The main input of \latex{\vorlumeEP} is a molecular structure loaded from
@@ -193,7 +193,7 @@ delivered with the library (in the scripts/vmd directory).
 \section sec-using-vorlume Using Vorlume: Computing Surface Area and Volume of a Family of 3D Balls
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\subsection sec-vorlume-using-txt-input Input : Specifications and File Types
+\subsection sec-vorlume-using-txt-input Input : Specifications and main options
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The main input of \latex{\vorlumeET} is a collection of balls from which the

@@ -285,5 +285,32 @@ or pointers.
 are all called it or it_beg or it_end.
 
 
+\section contributor-demos Demos: notebooks with jupyter
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+Jupyter notebooks are used to give live demos of functionalities of applications -- and also of selected packages.
+
+The structure adopted for UserManual.dox of an Application package is as follows:
+
+\li Introduction
+
+\li Pre-requisites
+
+Notions which are mandatory to exploit the output.
+
+\li Using XXX
+
+The goal is to provides a concise example illustrating (i) how to
+perform a calculation, and (ii) how to exploit the results, ideally
+using PALSE.
+
+The structure of this section is as follows: (i) Specifications and
+main options (ii) Jupyter demo. The latter subsection provides a file
+jupyter.ipynb, and also embeds the corresponding html version.
+
+
+\li Programmers' workflow
+
+
 
 */
