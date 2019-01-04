@@ -231,7 +231,9 @@ public:
       case SELECTOR_MAIN   : return this->m_main_selector.get_last_generated_sample(); break;
       case SELECTOR_HYBRID : return this->m_hybrid_selector.get_last_generated_sample(); break;
       default              : assert(false);
-      }   
+      }
+
+    return NULL;
   }
   
   template <class ExplorationParameters>

@@ -481,6 +481,8 @@ namespace SBL
 	  }
 	default                     : assert(false);
 	}
+
+      return NULL;
     }
 
   }//end namespace Modules
