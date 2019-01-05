@@ -51,10 +51,10 @@ branch. The develop branch is used for three purposes :
 
 <ul>
 <li>to update the production.</li>
-  
+
 <li>to share between all contributors all the code which is in
   production, and is about to migrate to the master branch.</li>
-  
+
 <li>to receive new experimental features which have been thoroughly
   tested,  and which are schedule to move into production.</li>
 </ul>
@@ -292,25 +292,32 @@ Jupyter notebooks are used to give live demos of functionalities of applications
 
 The structure adopted for UserManual.dox of an Application package is as follows:
 
-\li Introduction
+<ol>
+<li>Introduction</li>
 
-\li Pre-requisites
-
+<li>Prerequisites</li>
 Notions which are mandatory to exploit the output.
 
-\li Using XXX
+<li>Using XXX</li>
 
 The goal is to provides a concise example illustrating (i) how to
 perform a calculation, and (ii) how to exploit the results, ideally
 using PALSE.
 
-The structure of this section is as follows: (i) Specifications and
-main options (ii) Jupyter demo. The latter subsection provides a file
-jupyter.ipynb, and also embeds the corresponding html version.
+<ol>
+<li>Main specifications</li>
+<b>Input.</b>
+<b>Main options. </b>
+<b>Output. </b>
+<b>Remarks.</b>
+
+<li>Jupyter demo.</li>
+Provides a file jupyter.ipynb, and also embeds the corresponding html version.
+</ol>
+
+<li>Programmers' workflow.</li>
 
 
-\li Programmers' workflow
-
-
+</ol>
 
 */

@@ -1,5 +1,5 @@
-/** 
-\sbl_new_SFM_package{Space_filling_model_surface_volume, F. Cazals and T. Dreyfus and S. Loriot, Space_filling_model_surface_volume is a package of applications providing numerically certified estimates of the surface area and of the volume of a model defined by a collection of balls\, e.g. a van der Waals or solvent accessible model.} 
+/**
+\sbl_new_SFM_package{Space_filling_model_surface_volume, F. Cazals and T. Dreyfus and S. Loriot, Space_filling_model_surface_volume is a package of applications providing numerically certified estimates of the surface area and of the volume of a model defined by a collection of balls\, e.g. a van der Waals or solvent accessible model.}
 */
 
 /**
@@ -109,7 +109,7 @@ volumes, from a numerical standpoint. To understand why, it should be
 observed that two types of points are found on the boundary of a
 restriction:
 
-\li points found at the intersection of three Voronoi facets. Such points 
+\li points found at the intersection of three Voronoi facets. Such points
 are weighted circumcenters of the Delaunay triangulation of the input balls.
 These points have rational coordinates if one assumes that the input balls
 have a rational specification.
@@ -137,33 +137,47 @@ weighted circumcenters using interval arithmetic;
 \li 3: approximating boundary points and weighted circumcenters from
 their exact counterparts.
 
-In any case, a surface area or a volume is returned as an interval certified to 
+In any case, a surface area or a volume is returned as an interval certified to
 contain the exact unknown value. See \cite ckl-cvub-11 for the typical width of these
 intervals.
 
 \section sec-using-vorlume-pdb Using Vorlume: Computing Surface Area and Volume of a Molecule
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\subsection sec-vorlume-using-pdb-input Specifications and main options
+\subsection sec-vorlume-using-pdb-input Main specifications
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+
+<b>Input.</b>
 The main input of \latex{\vorlumeEP} is a molecular structure loaded from
 a PDB file. In this case, the ESBTL library is used for deducing the
 set of balls corresponding to the molecule. Various options are
 available for tunning the set of balls representing the molecule (see
 the class SBL::Models::T_PDB_file_loader). Note that a default radius
 of \sbl_eql{1.4 \AA} is added to all atoms to define the
-\sbl_ref{def-SAS-model} of the input molecule. A basic calculation is
-launched as follows:
+\sbl_ref{def-SAS-model} of the input molecule.
 
-The main program options are:
-
+<b>Main options. </b>
 \sbl_begin{options}
 \sbl_program_options_header{\latex{\vorlumeEP}}
 \sbl_program_option_string{-f,PDB file of the molecule to coarse grain}
 \sbl_program_option_string{--boundary-viewer,none,create a file for visualizing the boundary arcs with vmd or pymol}
 \sbl_program_option{-E,switch to more exact but longer calculations}
 \sbl_end{options}
+
+<b>Main output. </b>
+
+The files generated are:
+
+\li Main log file: suffix log.txt
+
+\li VMD file displaying the boundary of the union of balls (points, circle arcs): suffix boundary.vmd
+
+\li Surface areas and volumes on a per ball restriction basis: suffix  surface_volumes.xml
+
+\li  Surface areas and volumes added up on a per residue basis: suffix  residues_volume.xml
+
+\li Statistics on the alpha complex (Euler characteristic, Betti numbers): suffix  alpha_complex.xml
 
 
 \subsection sec-vorlume-using-pdb-demo Jupyter demo
@@ -176,7 +190,7 @@ residues--in two different files.
 See the following jupyter demos:
 
 \li jupyter.ipynb
-\li  \htmlinclude SBL/Space_filling_model_surface_volume/jupyter.html 
+\li  \htmlinclude SBL/Space_filling_model_surface_volume/jupyter.html
 
 \subsection sec-vorlume-using-pdb-output-visu Visualization
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -196,18 +210,25 @@ delivered with the library (in the scripts/vmd directory).
 \subsection sec-vorlume-using-txt-input Input : Specifications and main options
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+
+<b>Input.</b>
 The main input of \latex{\vorlumeET} is a collection of balls from which the
 (power) Voronoi diagram will be computed. The file format used is a
-text file listing the balls.
+text file listing the balls (x y z radius).
 
-The main program options are:
 
+<b>Main options. </b>
 \sbl_begin{options}
 \sbl_program_options_header{\latex{\vorlumeET}}
 \sbl_program_option_string{-f,file listing the input family of 3D balls}
 \sbl_program_option_string{--boundary-viewer,none,create a file for visualizing the boundary arcs with vmd or pymol}
 \sbl_program_option{-E,switch to more exact but longer calculations}
 \sbl_end{options}
+
+<b>Main output. </b>
+Identical to the PDB mode -- except that the file on a per residue basis is not reported.
+
+<b>Remarks.</b>
 
 \sbl_begin{remark}
 The option <em>-E</em> switches to a computation
@@ -268,9 +289,9 @@ T_Space_filling_model_surface_volume_traits:
 
 T_Space_filling_model_surface_volume_workflow:
 
-\anchor fig-vorlume-workflow 
+\anchor fig-vorlume-workflow
 
-\dotfile "sbl-vorlume-pdb__workflow.dot" 
+\dotfile "sbl-vorlume-pdb__workflow.dot"
 
 
 \sbl_end_package_user_manual{Space_filling_model_surface_volume}
