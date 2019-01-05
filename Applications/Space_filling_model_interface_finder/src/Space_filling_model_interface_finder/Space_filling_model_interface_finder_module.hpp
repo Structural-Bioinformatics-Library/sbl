@@ -871,14 +871,14 @@ void
 T_Space_filling_model_interface_finder_module<ModuleTraits>::
 report(const std::string& prefix)
 {
-  std::ofstream out((prefix + "_interfaces_graph.dot").c_str());
+  std::ofstream out((prefix + "vor_interfaces_graph.dot").c_str());
   boost::write_graphviz(out, this->m_graph, 
 			boost::make_label_writer(boost::get(boost::vertex_name, this->m_graph)),
 			this->make_double_label_writer(boost::get(boost::edge_weight, this->m_graph),
 						       boost::get(boost::edge_weight2, this->m_graph)));
   out.close();
 
-  std::ofstream out_xml((prefix + "_interfaces_graph.xml").c_str());
+  std::ofstream out_xml((prefix + "vor_interfaces_graph.xml").c_str());
   boost::archive::xml_oarchive* xml = new boost::archive::xml_oarchive(out_xml);
   *xml  << boost::serialization::make_nvp("interfaces_graph", this->m_graph);
   delete xml;
@@ -886,7 +886,7 @@ report(const std::string& prefix)
 
   if(Self::s_bif_viewer_name.compare("vmd") == 0)
     {
-      std::ofstream* vmd_out = new std::ofstream((prefix + "_interfaces_graph.vmd").c_str());
+      std::ofstream* vmd_out = new std::ofstream((prefix + "vor_interfaces_graph.vmd").c_str());
       SBL::IO::VMD_viewer* vmd_viewer = new SBL::IO::VMD_viewer(*vmd_out);
       vmd_viewer->set_cloning(true);
       this->report_interfaces_graph(this->m_particles->begin(), this->m_particles->end(), *vmd_viewer);
@@ -895,7 +895,7 @@ report(const std::string& prefix)
     }
   else if(Self::s_bif_viewer_name.compare("pymol") == 0)
     {
-      std::ofstream* pymol_out = new std::ofstream((prefix + "_interfaces_graph.py").c_str());
+      std::ofstream* pymol_out = new std::ofstream((prefix + "vor_interfaces_graph.py").c_str());
       SBL::IO::PyMOL_viewer* pymol_viewer = new SBL::IO::PyMOL_viewer(*pymol_out);
       this->report_interfaces_graph(this->m_particles->begin(), this->m_particles->end(), *pymol_viewer);
       delete pymol_viewer;
