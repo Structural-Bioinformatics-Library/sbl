@@ -70,7 +70,6 @@ class SBL_package:
             if re.search(r'sbl_new_([\w_-]+)_package', line):
                 break
 
-        #pdb.set_trace()
         rem = self.newpack_re.search( line )
         if not rem:
             pdb.set_trace()
@@ -85,7 +84,6 @@ class SBL_package:
 
     @staticmethod
     def infer_package_from_processed_fname(fname):
-        #pdb.set_trace()
         tmp_re = re.compile(r'(Core|Models|Applications)/([\d\w_]+)')
         rem = tmp_re.search( fname )
 
@@ -141,52 +139,18 @@ class SBL_packages:
         return packages
 
 
-
-## Main class
-#i################################################################################
-class SBL_packages_dependencies:
-
-    def __init__(self, options):
-        self.options = options
-
-        self.my_home = getenv_or_die("HOME")
-        self.sbl = getenv_or_die("SBL_DIR")
-
-        # sets
-        self.cpp_files_processed = set()
-        self.incl_files_processed = set()
-        self.packages_found = set()
-
-        self.sbl_packages = SBL_packages(options)
-
-    # To process a list of packages: collect all cpp files, and call the function process_cpp_files()
-    def process_packages(self, lpackages):
-        lines = open(lpackages).readlines()
-        print "Processing the following pacakges:",lines
-        found = []
-        for line in lines:
-            cmd = "find %s/%s -name  \"*.cpp\"" % (self.sbl, line[:-1])
-            found = found + os.popen(cmd).readlines()
-
-        self.process_cpp_files( found )
-
-    # To process a list of packages: collect all cpp files, and call the function process_cpp_files()
-    def process_package(self, package):
-        cmd = "find %s/%s -name  \"*.cpp\"" % (self.sbl, package)
-        found = os.popen(cmd).readlines()
-        self.process_cpp_files( found )
-
-
     # For a list of processed files: find the corresponding pacakge
     # Done with the re self.tmp_re applied to the whole name, as reported by unix find
-    def infer_packages_used_from_processed_files(self):
+    def infer_packages_used_from_processed_files(self, files):
         # list of packages from files
-        all = self.cpp_files_processed.union( self.incl_files_processed)
-        for ifn in all:
+
+        sbl = getenv_or_die("SBL_DIR")
+        packages_found = set()
+        for ifn in files:
             words = os.path.split(ifn)
             found = []
             for d in ["Core", "Models", "Applications"]:
-                cmd = "find %s/%s -name  %s" % (self.sbl, d, words[1])
+                cmd = "find %s/%s -name  %s" % (sbl, d, words[1])
                 found = found +  os.popen(cmd).readlines()
             if len(found) != 1 and not self.options.warning:
                 print "\n\nMore than one file with the same name, exiting:"
@@ -194,16 +158,60 @@ class SBL_packages_dependencies:
 
             for fname in found:
                 pack_name = SBL_package.infer_package_from_processed_fname(fname)
-                self.packages_found.add( pack_name )
+                packages_found.add( pack_name )
                 # todo: use pack_name to retrieve info from self.sbl_packages
 
-
         print "Summary for this request:"
-        print("Num files processed: ",len(self.incl_files_processed))
-        print("Packages used:", len(self.packages_found), self.packages_found)
+        print("Num files processed: ",len(files))
+        print("Packages used:", len(packages_found), packages_found)
+        return packages_found
+
+## Processing py files
+#i################################################################################
+class PY_file_processor:
+
+    def __init__(self, options):
+        self.options = options
+        self.sbl = getenv_or_die("SBL_DIR")
+
+        self.hits = set()
+
+    def rec_process_py_file(self, ifile):
+
+        lines = open(ifile.rstrip(), "r").readlines()
+
+        self.sbl_import_re = re.compile(r'from SBL\s+import\s+([\d\w_-]+)')
+        for line in lines:
+            rem = self.sbl_import_re.search(line)
+            if rem:
+                #pdb.set_trace()
+                #print("found", rem.group(1))
+                self.hits.add(ifile)
+
+                # eg: from SBL import PALSE -> locate PALSE.py and add to list of hits
+                cmd = "find %s -name  %s.py" % (self.sbl, rem.group(1))
+                found = os.popen(cmd).readlines()
+                self.hits.add(found[0].rstrip())
 
 
-    # Main function,which calls _rec_process_file()
+    def process_py_files(self, files):
+
+        for ifile in files:
+            self.rec_process_py_file(ifile)
+
+        # final analysis of packages used
+        pack_manager = SBL_packages(self.options)
+        self.packages_found = pack_manager.infer_packages_used_from_processed_files( list(self.hits))
+        return self.packages_found
+
+## Processing cpp files
+#i################################################################################
+class CPP_file_processor:
+
+    def __init__(self, options):
+        self.options = options
+        self.sbl = getenv_or_die("SBL_DIR")
+
     def process_cpp_files(self, files):
 
         # cleanup: remove spurious cpp files
@@ -220,16 +228,19 @@ class SBL_packages_dependencies:
         # recursive processing of included files, starting from a cpp file
         for ifn in clean:
             self.cpp_files_processed.add(ifn)
-            self._rec_process_file(ifn)
+            self._rec_process_cpp_file(ifn)
 
-        self.infer_packages_used_from_processed_files()
+        # final analysis of packages used
+        all = self.cpp_files_processed.union( self.incl_files_processed)
 
-
+        pack_manager = SBL_packages(self.options)
+        self.packages_found = pack_manager.infer_packages_used_from_processed_files(all)
+        return self.packages_found
 
     # resursive inclusion parsing. note that there are 2 types of includes:
     #include <SBL/Models/Atom_with_hierarchical_info_and_annotations_traits.hpp>
     #include "Structural_motifs_conformations_traits.hpp"
-    def _rec_process_file(self, fname):
+    def _rec_process_cpp_file(self, fname):
         if fname in self.incl_files_processed:
             return
 
@@ -269,8 +280,71 @@ class SBL_packages_dependencies:
             # for the files (but not the directories): recurse
             for ifile in found:
                 if os.path.isfile( ifile[:-1] ):
-                    self._rec_process_file(ifile[:-1])
+                    self._rec_process_cpp_file(ifile[:-1])
 
+
+
+
+## Main class
+#i################################################################################
+class SBL_packages_dependencies:
+
+    def __init__(self, options):
+        self.options = options
+        self.sbl = getenv_or_die("SBL_DIR")
+        #self.my_home = getenv_or_die("HOME")
+
+        # sets
+        self.cpp_files_processed = set()
+        self.incl_files_processed = set()
+        self.packages_found = set()
+
+        self.sbl_packages = SBL_packages(options)
+
+    # To process a list of packages: collect all cpp files, and call the function process_cpp_files()
+    def process_packages(self, lpackages):
+        lines = open(lpackages).readlines()
+        print "Processing the following pacakges:",lines
+        cpp_found = []
+        py_found = []
+        for line in lines:
+            if re.search("^#", line): continue
+
+            cmd = "find %s/%s -name  \"*.cpp\"" % (self.sbl, line[:-1])
+            cpp_found = cpp_found + os.popen(cmd).readlines()
+
+            cmd = "find %s/%s -name  \"*.py\"" % (self.sbl, line[:-1])
+            py_found = py_found + os.popen(cmd).readlines()
+
+        # process all cpp files collected
+        cpp_proc = CPP_file_processor(self.options)
+        cpp_packs = cpp_proc.process_cpp_files(cpp_found)
+
+        py_proc = PY_file_processor(self.options)
+        py_packs = py_proc.process_py_files(py_found)
+
+        # Final list of pacakge used, from cpp and py files
+        print lines
+        print("\n\nFinal list of packages used, from cpp and py files")
+        all_packs = py_packs.union(cpp_packs)
+        print(len(all_packs), all_packs)
+
+    # To process a list of packages: collect all cpp files, and call the function process_cpp_files()
+    def process_package(self, package):
+
+        # cpp files in the package
+        cmd = "find %s/%s -name  \"*.cpp\"" % (self.sbl, package)
+        cpp_found = os.popen(cmd).readlines()
+
+        cpp_proc = CPP_file_processor(self.options)
+        cpp_proc.process_cpp_files(cpp_found)
+
+        # py files in the package
+        cmd = "find %s/%s -name  \"*.py\"" % (self.sbl, package)
+        py_found = os.popen(cmd).readlines()
+
+        py_proc = PY_file_processor(self.options)
+        py_proc.process_py_files(py_found)
 
     def run(self):
 
@@ -282,14 +356,6 @@ class SBL_packages_dependencies:
         elif self.options.packages:
             self.process_packages(  self.options.packages )
 
-        sys.exit()
-
-        try:
-            fp = open(self.options.ifname, "r")
-        except IOError:
-            print "Fatal error, as I Could not open ",self.options.ifname
-        else:
-            self.process_file(self.options.ifname)
         print "---SBL_packages_dependencies\n"
 
 # main
