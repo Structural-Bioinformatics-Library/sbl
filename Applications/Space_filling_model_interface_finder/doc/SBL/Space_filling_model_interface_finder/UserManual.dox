@@ -168,7 +168,7 @@ library for drawing the graphs with different embedding.
 \subsection sec-bifEC-using-jupyter   Jupyter demo
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\li jupyter.ipynb
+\li <a href="SBL/Space_filling_model_interface_finder/jupyter.ipynb">Jupyter notebook file</a>
 \li  \htmlinclude SBL/Space_filling_model_interface_finder/jupyter.html
 
 

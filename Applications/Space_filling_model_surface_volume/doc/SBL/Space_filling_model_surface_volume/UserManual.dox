@@ -189,7 +189,7 @@ residues--in two different files.
 
 See the following jupyter demos:
 
-\li jupyter.ipynb
+\li <a href="SBL/Space_filling_model_interface_finder/jupyter.ipynb">Jupyter notebook file</a>
 \li  \htmlinclude SBL/Space_filling_model_surface_volume/jupyter.html
 
 \subsection sec-vorlume-using-pdb-output-visu Visualization
