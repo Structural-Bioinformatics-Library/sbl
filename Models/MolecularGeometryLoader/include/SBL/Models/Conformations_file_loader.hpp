@@ -886,7 +886,7 @@ namespace SBL
       this->m_ensembles.push_back(Molecular_geometric_model_ensemble());
       t_fileio * in = open_xtc(file_name.c_str(), "r");
       int natoms;
-      long int step;
+      int step;
       float time;
       matrix box;
       rvec* x;
