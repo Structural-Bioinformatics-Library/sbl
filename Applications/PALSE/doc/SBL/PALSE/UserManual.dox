@@ -62,24 +62,12 @@ lines of python code.
 The framework applies to virtually any type of data, and may find a
 broad class of applications.
 
-\section sec-palse-using Using PALSE : Making Statistics from a Database
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-In this section, we present a short example to compute the average
-volume of atoms in a molecule. Consider the (power) Voronoi diagram of
-the 3D balls representing the atoms, and let the
-<em> restriction </em> of an atom be the intersection between its ball
-and the Voronoi region of that ball.  Also assume that the volumes of
-restrictions have been computed using the program \latex{\vorlumeEP}
-from the package \sbl_ref_package{Space_filling_model_surface_volume}.
-In the sequel, having introduced basic notions on \palse, we show how
-to compute statistics on volumes of restrictions.
 
 
-\subsection sec-palse-using-prereqs  Prerequisites
+\section sec-palse-using-prereqs  Prerequisites
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\subsubsection sec-palse-using-prereqs-representation The XML Hierarchical Representation
+\subsection sec-palse-using-prereqs-representation The XML Hierarchical Representation
 \sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
 
 XML provides a hierarchical representation of a document, which may be
@@ -149,7 +137,7 @@ Note that a tree $T$ is  recursively defined from Elements
 
 \endhtmlonly
 
-\subsubsection sec-palse-using-prereqs-query The XPath Query Language
+\subsection sec-palse-using-prereqs-query The XPath Query Language
 \sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
 
 Given an XML document, the XPath language has been developed to
@@ -211,14 +199,20 @@ availability, \palse uses XML, since this language is a standard one,
 and most importantly, provides an abstract structure amenable to
 high-level querying and filtering operations.
 
-\subsection sec-palse-using-average Example Python Script : Average Volume of Atoms
+
+\section sec-palse-using Using PALSE : example
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+In this section, we present a short example in which one computes
+various statistics from a Database storing surface areas and volumes
+of atoms in molecules, computed using tools from the package
+\sbl_ref_package{Space_filling_model_surface_volume}.
+
+
+
+\subsection sec-palse-exple-rep Representation used
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-Assume that one's python path contains the \palse python directory:
-
-\verbatim
-export PYTHONPATH=${PYTHONPATH}:${SBL_DIR}/Applications/PALSE/python
-\endverbatim
 
 In \palse, each result file is loaded into an XML ETree, so that one
 gather data by traversing paths in this tree.
@@ -245,173 +239,26 @@ SBL::PALSE::PALSE_xml_DB::get_common_hierarchy_as_list :
 \include "../demos/results/sbl-vorlume-pdb_hierarchy.txt"
 
 
-Computing the average volume of the restrictions requires the following step:
-
-\li creating an empty database,
-
-\li loading the target XML files into the database,
-
-\li looking for the volume of each restriction,
-
-\li making the average of all volumes.
-
-This is simply done with the following python script:
-
-\include atoms_volume.py
-
-\sbl_begin{remark}
-The search path does not contain the global tag \<boost_serialization\>, since
-by default, the XML tree is represented by its root.
-\sbl_end{remark}
-
-\sbl_begin{remark}
-If the database is partitioned over several subdirectories, it is possible to recursively load all the XML files using the method <em>load_from_directory(input_dir, regex, True)</em>
-\sbl_end{remark}
-
-\sbl_begin{remark} 
-One XML file listing several volumes, and a database possibly
-containing several XML files, the method
-<em>get_all_data_values_from_database</em> always returns a list of
-lists. If one does not want to discriminate in between the different
-XML files, the method <em>convert_listoflists_to_list</em> returns a
-unique concatenated list from an input list of lists.
-\sbl_end{remark}
-
-\sbl_begin{remark} 
-In the example above, the files involved in the database do not obey 
-any specific ordering. As explained below, the function
-database.sort_databases can be used to sort these files
-based on a regular expression acting on their names.
-\sbl_end{remark}
-
-\subsection sec-palse-using-average-sorted Example Python Script : Average Volume by Increasing Radius
+\subsection sec-palse-using-main-spec Jupyter demo
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-When analyzing the results of a run, the analysis may be driven by the
-variation of a given parameter. For example, the volume of a molecule
-can be computed for different atomic radii set, in particular with
-different Van der Waals radii. In this case, one wants to sort the
-different analysis from \sbl_ref_package{PALSE} by increasing (or
-decreasing) Van der Waals radius. When XML files correspond to
-archives from different runs of the same \SBL executable, this is
-achieved in two steps :
+For our application, each  XML file generated  contains, amongst other things,
+the surface area (   <total_area></total_area>) and the volume
+(  <total_volume></total_volume>) associated with each atomic restriction.
 
-<ul>
+The attached jupyter notebooks illustrates various features of PALSE
+to extract the following statistics:
 
-<li>adding the option <em>--report-options</em> to the run of the \SBL
-executable, allowing to report an XML file listing all the options
-used for the calculations;</li>
+\li Average volume of atomic restrictions by increasing expansion radius
+\li Average volume of atomic restrictions by increasing expansion radius
+\li Average area of specific residue type
+\li Average Volume by Atom Property
+\li Distribution of Residue Volumes
 
-<li>sorting the database of loaded XML files w.r.t a given option
-using the method PALSE_xml_DB::sort_databases;</li>
+For the details, check out:
+\li <a href="../demos/PALSE.ipynb">Jupyter notebook file</a>
+\li  \htmlinclude SBL/PALSE/jupyter.html
 
-</ul>
-
-This is done with the following python script:
-
-\include atoms_volume_sorted.py
-
-\sbl_begin{remark} The sort is done over strings by default. To change
-this behaviour, the second positional argument (or the type argument)
-can be set to any comparable type. \sbl_end{remark}
-
-\sbl_begin{remark} the XML archives containing all the options of a
-run of a \SBL executable always terminate by "__options.xml". However,
-if for any reason the files listing the options are terminated
-differently, the third positional argument (or the options_suffix
-argument) can be set to any file suffix.\sbl_end{remark}
-
-
-\subsection sec-palse-using-average-specific Example Python Script : Average area of specific residue type
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-It is also possible to analyze specific elements amongst the data,
-such as the volume of a specific residue type, or the volume of an
-residue identified by its sequence number. To do so, three steps are
-required :
-
-<ul>
-<li><em>gathering all elements</em> in the database at the desired level; for
-example, if the analysis undertaken focuses on  residues,  one has to gather all
-elements corresponding to residues; this is done with the method
-PALSE_xml_DB::get_all_elements_from_database that returns one list of
-elements for each dataset in the database;</li>
-
-<li><em>filtering elements</em> matching a given requirement; for
-example, assume that one wishes  to select  elements corresponding to residues of
-type "GLY", or only in the chain "A"; this is done through the method
-PALSE_xml_DB::filter_elements_by_data_values_equal_to that returns a
-filtered sublist of elements from the input list of elements;</li>
-
-<li><em>accessing desired values</em> from the filtered elements; for
-example, for each filtered residue, one may want to access
-its identifiers, volume and area; this is done with the method
-PALSE_xml_DB::get_all_data_values_from_elements that returns a list of
-values matching the input XPath query for each element in the input
-list of elements;</li>
-
-The following script shows how to print the average area for all
-non-buried glycines using the three methods:
-
-\include residue_gly_area.py
-
-\subsection sec-palse-using-average-per-prop Example Python Script : Average Volume by Atom Property
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-It is also possible to compute the volume statistics of atoms sharing
-a common property. For example, one wants to know the average volume
-of carbons depending on the residue containing it. The python script
-is similar to the one presented in section \ref
-sec-palse-using-average, but one has to collect separately all the
-carbons of each residue type instead of just collecting all the atoms
-together. This is done in three steps:
-
-\li collecting all the particles in the database,
-
-\li collecting all the existing residues from the particles,
-
-\li for each such residue, filtering the particles having the same residue name and that are carbons.
-
-This is done with the following python script:
-
-\include carbons_per_residue_volume.py
-
-\subsection sec-palse-using-histogram Example Python Script : Distribution of Residue Volumes
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-\palse offers also the possibility to plot simple diagrams as 2D plots
-or histograms. For example, it is possible to plot the distribution of
-the volumes of the residues. To do so, the following steps are
-required:
-
-\li collecting all the particles in the database per input XML file,
-
-\li for each XML file, (i) collecting all the existing residues ids
-from the particles, (ii) classifying the particles per residue id, and
-(iii) summing the volumes of the particles of each residue,
-
-\li plotting the histogram of the volumes of the residues.
-
-This is done with the following python script:
-
-\include residue_volumes_histogram.py
-
-\subsection sec-palse-using-sqlite Advanced script : combining Batch_manager, PALSE, and SQLite
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-Often, advanced analysis of results require selecting specific records
-from the results obtained.  Such an endeavor is best done using
-database queries and selection mechanisms, see e.g. <a href="https://en.wikipedia.org/wiki/SQLite"> SQLite </a>.
-
-In the context of python coding, <a href="https://docs.python.org/2/library/sqlite3.html">sqlite3</a>
-provides an interface for SQLite databases.
-
-The following example shows how to combine \sbl_ref_package{Batch_manager}, \sbl_ref_package{PALSE},
-and <a href="https://en.wikipedia.org/wiki/SQLite"> SQLite </a>. For the sake of conciseness, advanced selection mechanisms
-have been omitted, and the reader is referred to standard sources on
-<a href="https://en.wikipedia.org/wiki/SQLite"> SQLite </a> and <a href="https://docs.python.org/2/library/sqlite3.html">sqlite3</a> for the description of such mechanisms.
-
-\include batch_palse_sqlite.py
 
 \section sec-palse-methods Algorithms and Methods
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
