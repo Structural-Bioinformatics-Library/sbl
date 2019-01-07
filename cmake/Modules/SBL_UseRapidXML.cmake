@@ -21,7 +21,7 @@ if(NOT RapidXML_FOUND AND NOT RAPIDXML_INCLUDE_DIR)
   find_path(RAPIDXML_INCLUDE_DIR
     NAMES rapidxml.h
     HINTS ENV RAPIDXML_DIR
-    PATH_SUFFIXES include rapidxml
+    PATH_SUFFIXES include
     DOC "The directory containing the RapidXML header files"
     )
 endif()
