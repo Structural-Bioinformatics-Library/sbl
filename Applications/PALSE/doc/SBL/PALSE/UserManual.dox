@@ -239,7 +239,7 @@ SBL::PALSE::PALSE_xml_DB::get_common_hierarchy_as_list :
 \include "../demos/results/sbl-vorlume-pdb_hierarchy.txt"
 
 
-\subsection sec-palse-using-main-spec Illustrations
+\subsection sec-palse-using-main-spec Jupyter demo
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 For our application, each  XML file generated  contains, amongst other things,
@@ -255,6 +255,7 @@ to extract the following statistics:
 \li Average Volume by Atom Property
 \li Distribution of Residue Volumes
 
+For the details, check out:
 \li <a href="../demos/PALSE.ipynb">Jupyter notebook file</a>
 \li  \htmlinclude SBL/PALSE/jupyter.html
 
