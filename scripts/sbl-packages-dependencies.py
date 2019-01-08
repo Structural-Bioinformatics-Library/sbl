@@ -350,7 +350,14 @@ class SBL_packages_dependencies:
 
         print "+++SBL_packages_dependencies:starting analysis"
         if self.options.ifname:
-            self.process_cpp_files([ self.options.ifname])
+
+            cpp_proc = CPP_file_processor(self.options)
+            cpp_packs = cpp_proc.process_cpp_files( [ self.options.ifname] )
+
+            print("\n\nFinal list of packages used, from cpp and py files")
+            print(len(cpp_packs), cpp_packs)
+
+
         elif self.options.package:
             self.process_package(  self.options.package )
         elif self.options.packages:
