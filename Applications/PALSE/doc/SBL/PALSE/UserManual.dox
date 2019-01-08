@@ -243,8 +243,8 @@ SBL::PALSE::PALSE_xml_DB::get_common_hierarchy_as_list :
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 For our application, each  XML file generated  contains, amongst other things,
-the surface area (   <total_area></total_area>) and the volume
-(  <total_volume></total_volume>) associated with each atomic restriction.
+the surface area (   \<total_area\>\</total_area\>) and the volume
+(  \<total_volume\>\</total_volume\>) associated with each atomic restriction.
 
 The attached jupyter notebooks illustrates various features of PALSE
 to extract the following statistics:
