@@ -527,7 +527,6 @@ the volume of a molecular structure, and run the batch.
 
 \li <b> batch-simple-example.py </b> : python script using the \sbl_ref_package{Batch_manager} for computing the volume of one given molecular structure.
 
-\include batch-simple-example.py
 
 \subsubsection sec-batch-manager-using-example-dataset-run Specifying a Batch over a Dataset using one Specification File
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -540,11 +539,8 @@ structure. The second file is the python script running the batches.
 
 \li <b> batch-vorlume-pdb.spec </b> : specification of the computation of the volume of a molecular structure.
 
-\include batch-vorlume-pdb.spec
-
 \li <b> batch-dataset-example.py </b> : python script using the \sbl_ref_package{Batch_manager} for computing the volume of molecular structures in a given dataset.
 
-\include batch-dataset-example.py
 
 \subsubsection sec-batch-manager-using-example-datageneration-run Coupling Data Generation and Processing with two Specification Files
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -563,20 +559,12 @@ and fourth, the main python script.
 
 \li <b> generate-random-balls-3.py </b> : python script for generating random 3D balls with centers located in a bounding box.
 
-\include generate-random-balls-3.py
 
 \li <b> batch-generate-balls-3.spec </b> : specification of the execution of the random 3D balls generator.
-\include generate-random-spheres.py
-
-\include batch-generate-balls-3.spec
 
 \li <b> batch-vorlume-txt.spec </b> : specification of the execution of the volume computation of an union of 3D balls.
 
-\include batch-vorlume-txt.spec
-
 \li <b> batch-create-and-run-example.py </b> : python script using the \sbl_ref_package{Batch_manager} for generating random 3D balls and computing the volume of their union.
-
-\include batch-create-and-run-example.py
 
 \subsubsection sec-batch-manager-using-example-complex-run Using more complex association rules
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -629,28 +617,18 @@ the main python script;
 \li <b> batch-generate-points-2.spec </b> : specification of the
 execution of the random 2D points generator.
 
-\include batch-generate-points-2.spec
-
 \li <b> batch-cluster.spec </b> : specification of the execution of
 the cluster machine.
-
-\include batch-cluster.spec
 
 \li <b> batch-cluster-visu.spec </b> : specification of the execution of
 the visualization script.
 
-\include batch-cluster-visu.spec
-
 \li <b> batch-compare-clusters.spec </b> : specification of the
 execution of the comparison of the clusters.
-
-\include batch-compare-clusters.spec
 
 \li <b> batch-create-run-compare-example.py </b> : python script using the
 \sbl_ref_package{Batch_manager} for generating random 2D points,
 computing clusters and comparing those clusters.
-
-\include batch-create-run-compare-example.py
 
 \section sec-batch-manager-code Programmer's Workflow
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}

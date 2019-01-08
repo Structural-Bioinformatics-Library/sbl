@@ -946,8 +946,10 @@ class PALSE_statistic_handle:
         ## Plots the histogram of data in l using matplotlib.
         @staticmethod
         def hist2d(l, ofilename, name1='l', fontsize = 16, breaks = None):
-
-                plt.hist(l, bins = breaks)
+                if breaks:
+                        plt.hist(l, bins = breaks)
+                else:
+                        plt.hist(l)
                 plt.rcParams.update({'font.size': fontsize})
                 plt.xlabel(name1)
                 plt.ylabel('Counts')
