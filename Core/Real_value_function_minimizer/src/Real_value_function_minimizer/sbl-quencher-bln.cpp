@@ -2,7 +2,6 @@
 #include "BLN69_traits.hpp"
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
 #include <SBL/CSB/Real_value_function_minimizer_LBFGS.hpp>
-#include <SBL/CSB/Real_value_function_minimizer_Ipopt.hpp>
 
 
 #include <map>
