@@ -1,8 +1,6 @@
-/** \sbl_new_SFM_package{Space_filling_model_interface, F. Cazals and T. Dreyfus, Space_filling_model_interface is a package of applications to
-model interfaces within a macro-molecular assembly\, at atomic or
-coarse grain resolution. The interface particles are reported\,
-together with a number of geometric\, topological and bio-physical
-statistics describing the interfaces.}  */
+/** 
+\sbl_new_SFM_package{Space_filling_model_interface, F. Cazals and T. Dreyfus, Space_filling_model_interface is a package of applications to model interfaces within a macro-molecular assembly\, at atomic or coarse grain resolution. The interface particles are reported\, together with a number of geometric\, topological and bio-physical statistics describing the interfaces.}  
+*/
 
 /**
 \sbl_start_package_user_manual{Space_filling_model_interface}
