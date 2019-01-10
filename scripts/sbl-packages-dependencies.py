@@ -24,7 +24,8 @@ The method used is as follows:
 
 3. Recover the pacakge names from the file names
 
-
+Todolist:
+* incorporate function list_dependencies_of_package() from sbl-package-manager.py
 
 Author(s)     : Frederic Cazals <Frederic.Cazals@inria.fr>
 """
