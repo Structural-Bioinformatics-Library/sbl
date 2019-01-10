@@ -1,7 +1,6 @@
 #!/usr/bin/python
 
-"""Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France). All rights reserved.
-
+"""
 This script compiles the notebooks of input packages, and can either
 check or update the output html page. One can :
 
