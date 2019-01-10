@@ -440,8 +440,8 @@ namespace SBL
       if(is_infinite)
 	total_area = -1;
       std::string lstr = "_with_" + Partner_labels_traits::to_string(label);
-      std::string tot_area_str = "total_spherical_area" + lstr;
-      std::string area_cc_str = "spherical_area_per_connected_component" + lstr;
+      std::string tot_area_str = "total_Voronoi_area" + lstr;
+      std::string area_cc_str = "Voronoi_area_per_connected_component" + lstr;
       ar << boost::serialization::make_nvp(tot_area_str.c_str(), total_area);
       ar << boost::serialization::make_nvp(area_cc_str.c_str(), areas);
 
