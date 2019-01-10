@@ -1,5 +1,29 @@
 #!/usr/bin/python
 
+"""Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France). All rights reserved.
+
+This script compiles the notebooks of input packages, and can either
+check or update the output html page. One can :
+
+-- give a simple package name :
+
+./sbl-notebook-manager.py -p Space_filling_model_interface
+
+-- give a text file listing package names
+
+./sbl-notebook-manager.py -P packages.txt
+
+-- indicate to compile all existing notebooks
+
+./sbl-notebook-manager.py -A
+
+It is possible to only check (option -m check) or to only update the
+html file (option -m update). If no option is specified (or if option
+"-m all" is specified), then the script both checks and updates all
+input notebooks.
+
+"""
+
 import re  #regular expressions 
 import sys #misc system
 import os
