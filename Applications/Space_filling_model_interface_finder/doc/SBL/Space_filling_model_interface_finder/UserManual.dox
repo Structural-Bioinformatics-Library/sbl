@@ -165,12 +165,6 @@ site</a>), and using the circo software for drawing the graph from a
 library for drawing the graphs with different embedding.
 
 
-\subsection sec-bifEC-using-jupyter   Jupyter demo
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-\li <a href="../demos/Space_filling_model_interface_finder.ipynb">Jupyter notebook file</a>
-\li  \htmlinclude SBL/Space_filling_model_interface_finder/jupyter.html
-
 
 
 \section sec-bif-using-domains Using BIF: analysis between units of a molecule
@@ -230,11 +224,6 @@ may lead to uncontrolled behaviors: an extra virtual domain
 representing all the remaining atoms of a chain should always be
 defined.
 \sbl_end{remark}
-
-\subsection sec-bifED-using-jupyter   Jupyter demo
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-The demo is included in the last section of the afore-provided notebook.
 
 
 
@@ -306,6 +295,14 @@ T_Space_filling_model_interface_finder_workflow:
 \anchor fig-bif-workflow
 
 \dotfile "sbl-bif-domains-atomic__workflow.dot"
+
+
+\section sec-bif-using-jupyter   Jupyter demo
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+\li <a href="../demos/Space_filling_model_interface_finder.ipynb">Jupyter notebook file</a>
+\li  \htmlinclude SBL/Space_filling_model_interface_finder/jupyter.html
 
 \sbl_end_package_user_manual{Space_filling_model_interface_finder}
 */

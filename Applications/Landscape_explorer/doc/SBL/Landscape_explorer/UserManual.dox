@@ -101,7 +101,7 @@ instantiating our generic classes.
 <tr>
 <td class=caption colspan = "3"> <b>Comparing the explorations on the trigonometric terrain</b><br/>
 
-<b>Top.</b>Trigonometric terrain to be explored : \eql{(x\sin(20y)+y\sin(20x))^2\cosh(\sin(10x)x)+(x\cos(10y)-y\sin(10x))^2\cosh(\cos(20y)y)}<br/>
+<b>Top.</b>Trigonometric terrain to be explored : \eql{f(x,y)=(x\sin(20y)+y\sin(20x))^2\cosh(\sin(10x)x)+(x\cos(10y)-y\sin(10x))^2\cosh(\cos(20y)y)}<br/>
 
 <b>Bottom.</b> From Left to Right : Basins Hopping, TRRT and
 Hybrid. 50 minima (samples for TRRT) were generated. For TRRT, the
@@ -689,14 +689,6 @@ local minima, one conformation per line
 
 <b>Comments.</b>
 
-\subsection sec-landexp-using-jupyter-bh   Jupyter demo
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-See the following jupyter notebook:
-
-\li <a href="../demos/Landscape_explorer.ipynb">Jupyter notebook file</a>
-\li  \htmlinclude SBL/Landscape_explorer/jupyter.html
-
 
 \section sec-landexp-using-trrt Using Transition based Rapidly Exploring Random Trees (T-RRT)
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -840,14 +832,6 @@ visited conformations, one conformation per line
 
 \li Minima file, suffix minima.txt: text file listing all the visited
 local minima, one conformation per line
-
-\subsection sec-landexp-using-jupyter-trrt   Jupyter demo
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-See the following jupyter notebook:
-
-\li <a href="../demos/Landscape_explorer.ipynb">Jupyter notebook file</a>
-\li  \htmlinclude SBL/Landscape_explorer/jupyter.html
 
 
 \section sec-landexp-using-hybrid Using a hybrid algorithm (Hybrid) combining BH and T-RRT
@@ -1007,14 +991,6 @@ global minimum of the potential energy function of the BLN69 energy landscape
 <b>Comments.</b>
 
 
-\subsection sec-landexp-using-jupyter-hybrid  Jupyter demo
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-See the following jupyter notebook:
-
-\li <a href="../demos/Landscape_explorer.ipynb">Jupyter notebook file</a>
-\li  \htmlinclude SBL/Landscape_explorer/jupyter.html
-
 
 \section sec-landexp-algos Algorithms and Methods
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -1068,6 +1044,16 @@ T_Landscape_explorer_workflow:
 \anchor fig-landexp-workflow 
 
 \dotfile "sbl-landexp-TRRT-BLN__workflow.dot"
+
+
+\section sec-landexp-using-jupyter   Jupyter demo
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+See the following jupyter notebook:
+
+\li <a href="../demos/Landscape_explorer.ipynb">Jupyter notebook file</a>
+\li  \htmlinclude SBL/Landscape_explorer/jupyter.html
+
 
 \sbl_end_package_user_manual{Landscape_explorer}
 */

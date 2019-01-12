@@ -324,15 +324,6 @@ the interface surface area across the complexes. The following python
 script uses \palse over the generated xml files to get these
 statistics:
 
-\subsection sec-intervor-using-jupyter   Jupyter demo
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-See the following jupyter notebook:
-
-\li <a href="../demos/Space_filling_model_interface.ipynb">Jupyter notebook file</a>
-\li  \htmlinclude SBL/Space_filling_model_interface/jupyter.html
-
-
 
 \section sec-intervor-H Using Intervor: dissecting  hierarchical interfaces
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -544,19 +535,6 @@ and heavy chains of IG for the VMD software
 
 <b>Comments.</b>
 
-\subsection sec-intervor-using-jupyter   Jupyter demo
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-The demo is provided in the aforementioned jupyter notebook:
-
-\li <a href="../demos/Space_filling_model_interface.ipynb">Jupyter notebook file</a>
-\li  \htmlinclude SBL/Space_filling_model_interface/jupyter.html
-
-
-
-
-
-
 
 
 
@@ -675,6 +653,18 @@ T_Space_filling_model_interface_workflow:
 \anchor fig-intervor-workflow
 
 \dotfile "sbl-intervor-ABW-atomic__workflow.dot"
+
+
+\section sec-intervor-using-jupyter   Jupyter demo
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+See the following jupyter notebook:
+
+\li <a href="../demos/Space_filling_model_interface.ipynb">Jupyter notebook file</a>
+\li  \htmlinclude SBL/Space_filling_model_interface/jupyter.html
+
+
 
 \sbl_end_package_user_manual{Space_filling_model_interface}
 */
