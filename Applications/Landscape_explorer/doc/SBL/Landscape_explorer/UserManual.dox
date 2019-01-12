@@ -652,13 +652,17 @@ applying a move set to a local minimum \eql{m_i}, this conformation is minimized
 the negative gradient of the energy, yielding a local minimum \eql{m_{i+1}}.
 \sbl_end_fig
 
-\subsection sec-landexp-using-bh-input Input: Specifications and File Types
+
+\subsection sec-intervor-flat-using-main-spec-bh Main specifications
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \verbatim
 > sbl-landexp-BH-Rastrigin.exe -v1 -r -o -l --init-sample data/origin-2D.txt --moveset-mode global --adaptive-displace-delta 5 --temperature-tuning-mode probability --nb-samples 100 --directory results
 \endverbatim
 
+
+
+<b>Main options. </b>
 \sbl_begin{options}
 \sbl_program_options_header{sbl-landexp-BH-Rastrigin.exe}
 \sbl_program_option_string{--init-sample, plain text file listing at least one conformation for initaliwing the explorer}
@@ -668,37 +672,31 @@ the negative gradient of the energy, yielding a local minimum \eql{m_{i+1}}.
 \sbl_program_option_int{--nb-samples, number of samples to record before stopping the algorithm}
 \sbl_end{options}
 
-\anchor table-landexp-bh-input-files
-<center>
-<table  border="1" class="image">
+<b>Input.</b>
+\li 2d points text file, suffix txt: list of 2D points to initialize  the engine
 
-<tr><td>File Name </td> <td> Description </td> </tr>
-<tr><td><a HREF="../demos/data/origin-2d.txt"> 2d points text file </a></td> <td> List of 2D points for initializing the engine </td></tr>
-</table>
-<b> Input files for the run described in section \ref sec-landexp-using-bh-input .</b>
-</center>
 
-\subsection sec-landexp-using-bh-output Output: Specifications and File Types
+<b>Main output. </b>
+\li Main log file, suffix log.txt: log file containing high level information on the run
+of sbl-landexp-BH-Rastrigin.exe
+
+\li Samples file, suffix samples.txt:  text file listing all the visited conformations, one conformation per line
+
+\li Minima file, suffix minima.txt: text file listing all the visited
+local minima, one conformation per line
+
+<b>Optional output. </b>
+
+<b>Comments.</b>
+
+\subsection sec-landexp-using-jupyter-bh   Jupyter demo
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\anchor table-landexp-bh-output-files
-<center>
-<table  border="1" class="image">
+See the following jupyter notebook:
 
-<tr><td>Preview</td><td>File Name </td> <td> Description </td> </tr>
+\li <a href="../demos/Landscape_explorer.ipynb">Jupyter notebook file</a>
+\li  \htmlinclude SBL/Landscape_explorer/jupyter.html
 
-<tr><td align="left" colspan="3"><b>General: log file</b></td></tr>
-
-<tr><td>\sbl_embedded_txt{../demos/results/sbl-landexp-BH-Rastrigin__log.txt, 150}</td><td><a HREF="../demos/results/sbl-landexp-BH-Rastrigin__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of sbl-landexp-BH-Rastrigin.exe </td></tr>
-
-<tr><td align="left" colspan="3"><b>Samples</b></td></tr>
-
-<tr><td>\sbl_embedded_txt{../demos/results/sbl-landexp-BH-Rastrigin__samples.txt, 150}</td><td><a HREF="../demos/results/sbl-landexp-BH-Rastrigin__samples.txt"> Samples file </a></td> <td> Text file listing all the visited conformations, one conformation per line </td></tr>
-<tr><td>\sbl_embedded_txt{../demos/results/sbl-landexp-BH-Rastrigin__minima.txt, 150}</td><td><a HREF="../demos/results/sbl-landexp-BH-Rastrigin__minima.txt"> Minima file </a></td> <td> Text file listing all the visited local minima, one conformation per line</td></tr>
-
-</table>
-<b> Output files for the run described in section \ref sec-landexp-using-bh-input .</b>
-</center>
 
 \section sec-landexp-using-trrt Using Transition based Rapidly Exploring Random Trees (T-RRT)
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -809,13 +807,17 @@ variation of the present conformational ensemble, as in
 \cite devaurs2013multi .}
 \f}
 
-\subsection sec-landexp-using-trrt-input Input: Specifications and File Types
+\subsection sec-intervor-flat-using-main-spec-trrt Main specifications
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+part-2
 
 \verbatim
 > sbl-landexp-TRRT-Rastrigin.exe -v1 -r -o -l --init-sample data/origin-2D.txt --moveset-mode global --nb-samples 100 --directory results
 \endverbatim
 
+
+<b>Main options. </b>
 \sbl_begin{options}
 \sbl_program_options_header{sbl-landexp-TRRT-Rastrigin.exe}
 \sbl_program_option_string{--init-sample, plain text file listing at least one conformation for initaliwing the explorer}
@@ -823,38 +825,30 @@ variation of the present conformational ensemble, as in
 \sbl_program_option_int{--nb-samples, number of samples to record before stopping the algorithm}
 \sbl_end{options}
 
-\anchor table-landexp-trrt-input-files
-<center>
-<table  border="1" class="image">
+<b>Input.</b>
+\li Input file, suffix .txt:  2d points text file
 
-<tr><td>File Name </td> <td> Description </td> </tr>
-<tr><td><a HREF="../demos/data/origin-2d.txt"> 2d points text file </a></td> <td> List of 2D points for initializing the engine </td></tr>
-</table>
-<b> Input files for the run described in section \ref sec-landexp-using-trrt-input .</b>
-</center>
+<b>Main output. </b>
+<b>Optional output. </b>
+<b>Comments.</b>
 
+\li Main log file, suffix log.txt: log file containing high level information on the run
+of sbl-landexp-TRRT-Rastrigin.exe
 
-\subsection sec-landexp-using-trrt-output Output: Specifications and File Types
+\li Samples file, suffix samples.txt: text file listing all the
+visited conformations, one conformation per line
+
+\li Minima file, suffix minima.txt: text file listing all the visited
+local minima, one conformation per line
+
+\subsection sec-landexp-using-jupyter-trrt   Jupyter demo
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\anchor table-landexp-trrt-output-files
-<center>
-<table  border="1" class="image">
+See the following jupyter notebook:
 
-<tr><td>Preview</td><td>File Name </td> <td> Description </td> </tr>
+\li <a href="../demos/Landscape_explorer.ipynb">Jupyter notebook file</a>
+\li  \htmlinclude SBL/Landscape_explorer/jupyter.html
 
-<tr><td align="left" colspan="3"><b>General: log file</b></td></tr>
-
-<tr><td>\sbl_embedded_txt{../demos/results/sbl-landexp-TRRT-Rastrigin__log.txt, 150}</td><td><a HREF="../demos/results/sbl-landexp-TRRT-Rastrigin__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of sbl-landexp-TRRT-Rastrigin.exe </td></tr>
-
-<tr><td align="left" colspan="3"><b>Samples</b></td></tr>
-
-<tr><td>\sbl_embedded_txt{../demos/results/sbl-landexp-TRRT-Rastrigin__samples.txt, 150}</td><td><a HREF="../demos/results/sbl-landexp-TRRT-Rastrigin__samples.txt"> Samples file </a></td> <td> Text file listing all the visited conformations, one conformation per line </td></tr>
-<tr><td>\sbl_embedded_txt{../demos/results/sbl-landexp-TRRT-Rastrigin__minima.txt, 150}</td><td><a HREF="../demos/results/sbl-landexp-TRRT-Rastrigin__minima.txt"> Minima file </a></td> <td> Text file listing all the visited local minima, one conformation per line</td></tr>
-
-</table>
-<b> Output files for the run described in section \ref sec-landexp-using-trrt-input .</b>
-</center>
 
 \section sec-landexp-using-hybrid Using a hybrid algorithm (Hybrid) combining BH and T-RRT
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -943,8 +937,11 @@ the metric used for nearest neighbor queries is the RMSD.</li>
   this example, \sbl_latex{\algoHY} has generated four threads of size three.
 \sbl_end_fig
 
-\subsection sec-landexp-using-hybrid-input Input: Specifications and File Types
+\subsection sec-intervor-flat-using-main-spec-hybrid Main specifications
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+part-3
+
 
 We illustrate \sbl_latex{\algoHY} using the four landscapes mentioned in Introduction:
 
@@ -964,6 +961,9 @@ We illustrate \sbl_latex{\algoHY} using the four landscapes mentioned in Introdu
 > sbl-landexp-hybrid-BH-TRRT-amber.exe -v1 -r -o -l --init-sample data/ala5.txt --nb-main-selector 10 --moveset-mode atomic --nb-samples 100 --directory results --cs-pdb-files data/ala5.pdb --ff-parameters-filename data/amber.xml --ff-length-in-nanometer --ff-energy-in-kilojoule --ff-charge-in-coulomb
 \endverbatim
 
+
+
+<b>Main options. </b>
 \sbl_begin{options}
 \sbl_program_options_header{sbl-landexp-hybrid-BH-TRRT-*.exe}
 \sbl_program_option_string{--init-sample, plain text file listing at least one conformation for initalizing the explorer}
@@ -978,55 +978,43 @@ We illustrate \sbl_latex{\algoHY} using the four landscapes mentioned in Introdu
 \sbl_program_option_string{--ff-length-in-coulomb, input parameters are in coulomb rather than elementary charge}
 \sbl_end{options}
 
+<b>Input.</b> The examples we provide use the following files:
 
-\anchor table-landexp-hybrid-input-files
-<center>
-<table  border="1" class="image">
 
-<tr><td>File Name </td> <td> Description </td> </tr>
-<tr><td><a HREF="../demos/data/origin-2d.txt"> 2d points text file </a></td> <td> List of 2D points for initializing the engine </td></tr>
-<tr><td><a HREF="../demos/data/bln69_global_minimum.txt"> D-dimensional points text file </a></td> <td> Global minimum of the potential energy function of the BLN69 energy landscape </td></tr>
-<tr><td><a HREF="../demos/data/ala5.txt"> D-dimensional points text file </a></td> <td> A conformation of pentalanine </td></tr>
-<tr><td><a HREF="../demos/data/ala5.pdb"> PDB file </a></td> <td> Pentalanine PDB file for covalent structure building </td></tr>
-<tr><td><a HREF="../demos/data/amber.xml"> Force Field XML file </a></td> <td> Amber 99SB force field parameters stored in the ffxml format. </td></tr>
-</table>
-<b> Input files for the runs described in section \ref sec-landexp-using-hybrid-input .</b>
-</center>
+\li 2d points text file, suffix txt: list of 2D points to initialize  the engine
 
-\subsection sec-landexp-using-hybrid-output Output: Specifications and File Types
+\li demos/data/origin-2d.txt,  2d points text file:  List of 2D points for initializing the engine
+
+\li demos/data/bln69_global_minimum.txt:  D-dimensional points text file; 
+global minimum of the potential energy function of the BLN69 energy landscape
+
+\li demos/data/ala5.txt,  D-dimensional points text file, a conformation of pentalanine
+
+\li demos/data/ala5.pdb,  PDB file: pentalanine PDB file for covalent structure building
+
+\li demos/data/amber.xml, force field XML file:  Amber 99SB force field parameters stored in the ffxml format
+
+
+<b>Main output. </b> Whatever the system, the output files are as described previously:
+
+
+\li Main log file
+\li Samples file
+\li Local minima file
+
+
+<b>Optional output. </b>
+<b>Comments.</b>
+
+
+\subsection sec-landexp-using-jupyter-hybrid  Jupyter demo
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\anchor table-landexp-hybrid-output-files
-<center>
-<table  border="1" class="image">
+See the following jupyter notebook:
 
-<tr><td>Preview</td><td>File Name </td> <td> Description </td> </tr>
+\li <a href="../demos/Landscape_explorer.ipynb">Jupyter notebook file</a>
+\li  \htmlinclude SBL/Landscape_explorer/jupyter.html
 
-<tr><td align="left" colspan="3"><b>General: log file</b></td></tr>
-
-<tr><td>\sbl_embedded_txt{../demos/results/sbl-landexp-hybrid-BH-TRRT-Rastrigin__log.txt, 150}</td><td><a HREF="../demos/results/sbl-landexp-hybrid-BH-TRRT-Rastrigin__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of sbl-landexp-hybrid-BH-TRRT-Rastrigin.exe </td></tr>
-
-<tr><td>\sbl_embedded_txt{../demos/results/sbl-landexp-hybrid-BH-TRRT-trigo-terrain__log.txt, 150}</td><td><a HREF="../demos/results/sbl-landexp-hybrid-BH-TRRT-trigo-terrain__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of sbl-landexp-hybrid-BH-TRRT-trigo-terrain.exe </td></tr>
-
-<tr><td>\sbl_embedded_txt{../demos/results/sbl-landexp-hybrid-BH-TRRT-BLN__log.txt, 150}</td><td><a HREF="../demos/results/sbl-landexp-hybrid-BH-TRRT-BLN__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of sbl-landexp-hybrid-BH-TRRT-BLN.exe </td></tr>
-
-<tr><td align="left" colspan="3"><b>Samples</b></td></tr>
-
-<tr><td>\sbl_embedded_txt{../demos/results/sbl-landexp-hybrid-BH-TRRT-Rastrigin__samples.txt, 150}</td><td><a HREF="../demos/results/sbl-landexp-hybrid-BH-TRRT-Rastrigin__samples.txt"> Samples file </a></td> <td> Text file listing all the visited conformations of the Rastrigin function, one conformation per line </td></tr>
-
-<tr><td>\sbl_embedded_txt{../demos/results/sbl-landexp-hybrid-BH-TRRT-Rastrigin__minima.txt, 150}</td><td><a HREF="../demos/results/sbl-landexp-hybrid-BH-TRRT-Rastrigin__minima.txt"> Minima file </a></td> <td> Text file listing all the visited local minima of the Rastrigin function, one conformation per line</td></tr>
-
-<tr><td>\sbl_embedded_txt{../demos/results/sbl-landexp-hybrid-BH-TRRT-trigo-terrain__samples.txt, 150}</td><td><a HREF="../demos/results/sbl-landexp-hybrid-BH-TRRT-trigo-terrain__samples.txt"> Samples file </a></td> <td> Text file listing all the visited conformations of the trigonometric function, one conformation per line </td></tr>
-
-<tr><td>\sbl_embedded_txt{../demos/results/sbl-landexp-hybrid-BH-TRRT-trigo-terrain__minima.txt, 150}</td><td><a HREF="../demos/results/sbl-landexp-hybrid-BH-TRRT-trigo-terrain__minima.txt"> Minima file </a></td> <td> Text file listing all the visited local minima of the trigonometric function, one conformation per line</td></tr>
-
-<tr><td>\sbl_embedded_txt{../demos/results/sbl-landexp-hybrid-BH-TRRT-BLN__samples.txt, 150}</td><td><a HREF="../demos/results/sbl-landexp-hybrid-BH-TRRT-BLN__samples.txt"> Samples file </a></td> <td> Text file listing all the visited conformations of BLN69, one conformation per line </td></tr>
-
-<tr><td>\sbl_embedded_txt{../demos/results/sbl-landexp-hybrid-BH-TRRT-BLN__minima.txt, 150}</td><td><a HREF="../demos/results/sbl-landexp-hybrid-BH-TRRT-BLN__minima.txt"> Minima file </a></td> <td> Text file listing all the visited local minima of BLN69, one conformation per line</td></tr>
-
-</table>
-<b> Output files for the runs described in section \ref sec-landexp-using-hybrid-input .</b>
-</center>
 
 \section sec-landexp-algos Algorithms and Methods
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
