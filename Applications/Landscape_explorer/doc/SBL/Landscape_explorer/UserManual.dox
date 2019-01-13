@@ -552,17 +552,25 @@ executables.
 \sbl_end{options}
 
 <b>Input.</b>
-\li 2d points text file, suffix txt: list of 2D points to initialize  the engine
+
+\li Sample points file, suffix txt: list of samples / conformations to
+get started, Point_d format. Note that for BH, the algorithms starts
+from the last sample.
+
 
 
 <b>Main output. </b>
 \li Main log file, suffix log.txt: log file containing high level information on the run
 of sbl-landexp-BH-Rastrigin.exe
 
-\li Samples file, suffix samples.txt:  text file listing all the visited conformations, one conformation per line
+\li Samples file - conformations, suffix samples.txt:  text file listing all the visited conformations, one conformation per line
 
-\li Minima file, suffix minima.txt: text file listing all the visited
+\li Samples file - energies, suffix samples_energies.txt: energy of each sample in the previous file
+
+\li Minima file - conformations, suffix minima.txt: text file listing all the visited
 local minima, one conformation per line
+
+\li Minima file - energies, suffix minima_energies.txt:  energy of each minimum in the previous file
 
 <b>Optional output. </b>
 
@@ -707,11 +715,13 @@ executables.
 \sbl_end{options}
 
 <b>Input.</b>
-\li Input file, suffix .txt:  2d points text file
+
+\li Sample points file, suffix txt: list of samples / conformations to
+get started, Point_d format. Note that for TRRT, these samples are
+used to initialize the spatial search data structure, from which the
+next sample extended is chosen -- using the Voronoi bias.
 
 <b>Main output. </b>
-<b>Optional output. </b>
-<b>Comments.</b>
 
 \li Main log file, suffix log.txt: log file containing high level information on the run
 of sbl-landexp-TRRT-Rastrigin.exe
@@ -721,6 +731,10 @@ visited conformations, one conformation per line
 
 \li Minima file, suffix minima.txt: text file listing all the visited
 local minima, one conformation per line
+
+<b>Optional output. </b>
+<b>Comments.</b>
+
 
 
 \section sec-landexp-using-hybrid Using a hybrid algorithm (Hybrid) combining BH and T-RRT
@@ -856,23 +870,21 @@ executables.
 
 <b>Input.</b> The examples we provide use the following files:
 
+\li Sample points file, suffix txt: list of samples / conformations to
+get started, Point_d format. Note that for TRRT, these samples are
+used to initialize the spatial search data structure, from which the
+next sample extended is chosen -- using the Voronoi bias.
 
-\li 2d points text file, suffix txt: list of 2D points to initialize  the engine
 
-\li demos/data/origin-2d.txt,  2d points text file:  List of 2D points for initializing the engine
+In dealing with atomic molecular models in general and proteins in particular, the following are also needed:
 
-\li demos/data/bln69_global_minimum.txt:  D-dimensional points text file; 
-global minimum of the potential energy function of the BLN69 energy landscape
+\li Topology file, PDB format: PDB file used to build the covalent structure topology.
 
-\li demos/data/ala5.txt,  D-dimensional points text file, a conformation of pentalanine
-
-\li demos/data/ala5.pdb,  PDB file: pentalanine PDB file for covalent structure building
-
-\li demos/data/amber.xml, force field XML file:  Amber 99SB force field parameters stored in the ffxml format
+\li Force field, FF-XML file format: the xml file for the force field used, see the 
+\sbl_ref_package{Molecular_potential_energy}
 
 
 <b>Main output. </b> Whatever the system, the output files are as described previously:
-
 
 \li Main log file
 \li Samples file
@@ -880,6 +892,7 @@ global minimum of the potential energy function of the BLN69 energy landscape
 
 
 <b>Optional output. </b>
+
 <b>Comments.</b>
 
 
