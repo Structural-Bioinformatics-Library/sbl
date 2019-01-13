@@ -85,7 +85,7 @@ class Notebook_manager:
         os.chdir( ("%s/demos" % package) )
         cmd = "%s nbconvert --to=html --ExecutePreprocessor.enabled=True %s.ipynb" % \
             (self.ipython, name)
-        print( ("Executig %s" % cmd) )
+        print( ("Executing: %s" % cmd) )
         os.system(cmd)
 
         if os.path.exists( ("%s.html" % name) ):
