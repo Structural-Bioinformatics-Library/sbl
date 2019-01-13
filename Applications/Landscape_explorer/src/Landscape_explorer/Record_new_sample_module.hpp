@@ -468,7 +468,7 @@ namespace SBL
     SBL::T_Conformation_to_PDB<EL_sample_type> to_pdb;
     if(this->m_nb_reports == 0)
       {
-	std::ofstream out_pdb_1((prefix + "_minima1.pdb").c_str());  
+	std::ofstream out_pdb_1((prefix + "_minimum1.pdb").c_str());  
 	to_pdb(*r, out_pdb_1);
 	out_pdb_1.close();
 	Conformation_traits::build(Conformation_traits::dimension(*r), Conformation_traits::begin(*r), Conformation_traits::end(*r), a);
@@ -493,7 +493,7 @@ namespace SBL
       }
 	
     std::ostringstream oss_pdb;
-    oss_pdb << prefix << "_minima" << this->m_explorer->get_number_of_samples() << ".pdb";
+    oss_pdb << prefix << "_minimum" << this->m_explorer->get_number_of_samples() << ".pdb";
     std::ofstream out_pdb(oss_pdb.str().c_str());  
     to_pdb(a, out_pdb);
     out_pdb.close();
@@ -501,7 +501,7 @@ namespace SBL
     std::ofstream out_vmd((prefix + "_minima.vmd").c_str());
     {
       SBL::IO::VMD_viewer viewer(out_vmd);
-      viewer.make_add_molecules_with_index((prefix + "_minima").c_str(), ".pdb", this->m_explorer->get_number_of_samples());
+      viewer.make_add_molecules_with_index((prefix + "_minimum").c_str(), ".pdb", this->m_explorer->get_number_of_samples());
       // if(this->m_nb_reports == 0)
 	{
 	  viewer.set_representation("vdw");
