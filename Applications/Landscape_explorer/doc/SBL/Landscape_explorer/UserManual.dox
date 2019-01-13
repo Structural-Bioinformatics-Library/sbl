@@ -525,15 +525,25 @@ the negative gradient of the energy, yielding a local minimum \eql{m_{i+1}}.
 \subsection sec-intervor-flat-using-main-spec-bh Main specifications
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+\sbl_comment{
 \verbatim
 > sbl-landexp-BH-Rastrigin.exe -v1 -r -o -l --init-sample data/origin-2D.txt --moveset-mode global --adaptive-displace-delta 5 --temperature-tuning-mode probability --nb-samples 100 --directory results
 \endverbatim
+}
 
+
+BH may be used to explore any model (mathematical function, toy
+protein model BLN, regular atomic model, etc). Since every such model
+yields a different executable, this executable is referred to as 
+sbl-landexp-BH-NAME-OF-MODEL.exe in the sequel.
+
+The Jupyter notebook provided in this user manual uses several such
+executables.
 
 
 <b>Main options. </b>
 \sbl_begin{options}
-\sbl_program_options_header{sbl-landexp-BH-Rastrigin.exe}
+\sbl_program_options_header{sbl-landexp-BH-NAME-OF-MODEL.exe}
 \sbl_program_option_string{--init-sample, plain text file listing at least one conformation for initaliwing the explorer}
 \sbl_program_option{--moveset-mode, moveset method (global\, interpolation)}
 \sbl_program_option{--adaptive-displace-delta, number of steps after what the algorithm attempts to adapt}
@@ -671,16 +681,26 @@ variation of the present conformational ensemble, as in
 \subsection sec-intervor-flat-using-main-spec-trrt Main specifications
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-part-2
 
+\sbl_comment{
 \verbatim
 > sbl-landexp-TRRT-Rastrigin.exe -v1 -r -o -l --init-sample data/origin-2D.txt --moveset-mode global --nb-samples 100 --directory results
 \endverbatim
+}
+
+
+TRRT may be used to explore any model (mathematical function, toy
+protein model BLN, regular atomic model, etc). Since every such model
+yields a different executable, this executable is referred to as 
+sbl-landexp-TRRT-NAME-OF-MODEL.exe in the sequel.
+
+The Jupyter notebook provided in this user manual uses several such
+executables.
 
 
 <b>Main options. </b>
 \sbl_begin{options}
-\sbl_program_options_header{sbl-landexp-TRRT-Rastrigin.exe}
+\sbl_program_options_header{sbl-landexp-TRRT-NAME-OF-MODEL.exe}
 \sbl_program_option_string{--init-sample, plain text file listing at least one conformation for initaliwing the explorer}
 \sbl_program_option{--moveset-mode, moveset method (atomic\, global interpolation)}
 \sbl_program_option_int{--nb-samples, number of samples to record before stopping the algorithm}
@@ -793,26 +813,29 @@ the metric used for nearest neighbor queries is the RMSD.</li>
 \subsection sec-intervor-flat-using-main-spec-hybrid Main specifications
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-part-3
-
-
+\sbl_comment{
 We illustrate \sbl_latex{\algoHY} using the four landscapes mentioned in Introduction:
-
 \verbatim
 > sbl-landexp-hybrid-BH-TRRT-Rastrigin.exe -v1 -r -o -l --init-sample data/origin-2D.txt --nb-main-selector 10 --moveset-mode global --nb-samples 100 --directory results
 \endverbatim
-
 \verbatim
 > sbl-landexp-hybrid-BH-TRRT-trigo-terrain.exe -v1 -r -o -l --init-sample data/origin-2D.txt --nb-main-selector 100 --moveset-mode global --nb-samples 1000 --directory results
 \endverbatim
-
 \verbatim
 > sbl-landexp-hybrid-BH-TRRT-BLN.exe -v1 -r -o -l --init-sample data/bln69_global_minimum.txt --nb-main-selector 10 --moveset-mode atomic --nb-samples 100 --directory results --ff-parameters-filename data/bln69.xml
 \endverbatim
-
 \verbatim
 > sbl-landexp-hybrid-BH-TRRT-amber.exe -v1 -r -o -l --init-sample data/ala5.txt --nb-main-selector 10 --moveset-mode atomic --nb-samples 100 --directory results --cs-pdb-files data/ala5.pdb --ff-parameters-filename data/amber.xml --ff-length-in-nanometer --ff-energy-in-kilojoule --ff-charge-in-coulomb
 \endverbatim
+}
+
+Hybrid  may be used to explore any model (mathematical function, toy
+protein model BLN, regular atomic model, etc). Since every such model
+yields a different executable, this executable is referred to as 
+sbl-landexp-hybrid-NAME-OF-MODEL.exe in the sequel.
+
+The Jupyter notebook provided in this user manual uses several such
+executables.
 
 
 

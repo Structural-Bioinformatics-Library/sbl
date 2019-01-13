@@ -37,7 +37,8 @@ class Notebook_manager:
     def __init__(self, options):
         self.options = options
         self.sbl  = SBL.get_env_or_die("SBL_DIR")
-        self.ipython = "ipython3"
+        #self.ipython = "ipython3"
+        self.ipython = "jupyter"
         self.packages  = []
 
     def get_package(self, package_name):
@@ -71,14 +72,28 @@ class Notebook_manager:
         return packages
 
     def make_html_file(self, package, name):
+        # print("Generating html file %s/demos/%s.html" % (package, name))
+        # cmd = "%s nbconvert --to=html --ExecutePreprocessor.enabled=True %s/demos/%s.ipynb" % \
+        #     (self.ipython, package, name)
+        # os.system(cmd)
+        # if os.path.exists("%s/demos/%s.html" % (package, name)):
+        #     return "%s/demos/%s.html" % (package, name)
+        # else:
+        #     return None
+
         print("Generating html file %s/demos/%s.html" % (package, name))
-        cmd = "%s nbconvert --to=html --ExecutePreprocessor.enabled=True %s/demos/%s.ipynb" % \
-            (self.ipython, package, name)
+        os.chdir( ("%s/demos" % package) )
+        cmd = "%s nbconvert --to=html --ExecutePreprocessor.enabled=True %s.ipynb" % \
+            (self.ipython, name)
+        print( ("Executig %s" % cmd) )
         os.system(cmd)
-        if os.path.exists("%s/demos/%s.html" % (package, name)):
+
+        if os.path.exists( ("%s.html" % name) ):
             return "%s/demos/%s.html" % (package, name)
         else:
             return None
+
+
 
     def update_notebook_html_file(self, package, name, html_file):
         print("Updating notebook %s/doc/SBL/%s/jupyter.html" % (package, name))

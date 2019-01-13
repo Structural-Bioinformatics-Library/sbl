@@ -253,7 +253,7 @@ delivered with the library (in the scripts/vmd directory).
 
 
 
-\subsection sec-intervor-using-main-spec Main specifications
+\subsection sec-intervor-using-main-spec-flat Main specifications
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The main specification for  \latex{\intervorEABW} are as follows:
@@ -458,7 +458,7 @@ mediated on the matrix, tricolor under the matrix).
 
 
 
-\subsection sec-intervor-using-main-spec Main specifications
+\subsection sec-intervor-using-main-spec-hierarchical Main specifications
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
