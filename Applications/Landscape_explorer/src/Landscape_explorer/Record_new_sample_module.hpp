@@ -449,7 +449,6 @@ namespace SBL
 		{
 		  out_minima << *this->m_explorer->get_last_minimum() << std::endl;
 		  out_menergies << Conformation_traits::get_height(*this->m_explorer->get_last_minimum()) << std::endl;
-		  std::cout << "adding energy" << std::endl;
 		}
               out_minima.close();
 	      out_menergies.close();
