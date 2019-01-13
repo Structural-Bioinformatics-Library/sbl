@@ -1,28 +1,33 @@
-#include <SBL/Models/Atom_with_hierarchical_info_traits.hpp>
-#include <SBL/CSB/Particle_info_for_proteins.hpp>
-#include <SBL/CSB/Molecular_covalent_structure.hpp>
-#include <SBL/CSB/Molecular_covalent_structure_builder_for_proteins.hpp>
-#include <SBL/IO/Molecular_covalent_structure_loader_from_PDB.hpp>
+#ifndef _FORCE_FIELD_ATOMIC_TRAITS_HPP_
+#define _FORCE_FIELD_ATOMIC_TRAITS_HPP_
+
+#include <CGAL/Cartesian_d.h>
+#include <CGAL/Cartesian.h>
 
 #include <SBL/Models/Conformation_traits_vector.hpp>
 #include <SBL/Models/Conformation_traits_with_covalent_structure.hpp>
 #include <SBL/Models/Conformation_traits_with_implicit_height.hpp>
 #include <SBL/Models/Conformations_file_loader.hpp>
+
+#include <SBL/Models/Atom_with_hierarchical_info_traits.hpp>
+
 #include <SBL/Models/Unit_system_traits_for_potential_energy.hpp>
 #include <SBL/Models/Unit_system_traits_none_AKMA.hpp>
 
-
-
 #include <SBL/IO/Potential_energy_parameters.hpp>
-
-#include <CGAL/Cartesian_d.h>
-#include <CGAL/Cartesian.h>
 
 #include <boost/random.hpp>
 #include <boost/generator_iterator.hpp>
 
+#include <SBL/CSB/Molecular_covalent_structure.hpp>
+#include <SBL/CSB/Molecular_covalent_structure_builder_for_proteins.hpp>
+#include <SBL/IO/Molecular_covalent_structure_loader_from_PDB.hpp>
+
+#include <SBL/CSB/Particle_info_for_proteins.hpp>
+
 #include <SBL/CSB/Molecular_potential_energy_structure_parameters_traits_default.hpp>
 #include <SBL/CSB/Molecular_potential_energy_structure_parameters_traits_optimal.hpp>
+
 #include "Conformation_to_PDB.hpp"
 
 template < template <typename CS, typename C, typename PEP, typename PEPL> typename TForceFieldFunctionTraits>
@@ -519,3 +524,5 @@ namespace SBL
   template <class CS, class Conf, class E>
   CS* T_Conformation_to_PDB<SBL::Models::T_Conformation_with_implicit_height<SBL::Models::T_Conformation_with_covalent_structure<Conf, CS>, E> >::s_S = NULL;
 }//end namespace SBL
+
+#endif

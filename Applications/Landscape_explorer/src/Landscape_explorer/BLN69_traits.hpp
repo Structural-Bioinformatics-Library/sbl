@@ -3,15 +3,20 @@
 
 #include <SBL/Models/Conformation_traits_vector.hpp>
 #include <SBL/Models/Conformation_traits_with_covalent_structure.hpp>
+
 #include <SBL/Models/Geometric_particle_traits.hpp>
+
 #include <SBL/Models/Unit_system_traits_for_potential_energy.hpp>
 #include <SBL/Models/Unit_system_traits_none_AKMA.hpp>
+
 #include <SBL/IO/Potential_energy_parameters.hpp>
+
 #include <boost/random.hpp>
 #include <boost/generator_iterator.hpp>
 
 #include <SBL/Models/Conformation_traits_with_implicit_height.hpp>
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
+
 #include <SBL/CSB/Particle_info_string.hpp>
 
 #include <SBL/CSB/Molecular_potential_energy_linear_structure.hpp>
@@ -19,6 +24,7 @@
 
 #include <SBL/CSB/Molecular_potential_energy_structure_parameters_traits_default.hpp>
 #include <SBL/CSB/Molecular_potential_energy_structure_parameters_traits_optimal.hpp>
+
 #include "Conformation_to_PDB.hpp"
 
 class BLN69_traits
