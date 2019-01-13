@@ -73,25 +73,11 @@ We note that compressed transition graphs (rather than transition
 graphs) are built (definition \ref def-compressed-tg), to minimize
 the memory footprint.
 
-\subsection sec-Transition_graph_of_energy_landscape_builders-using-database-input Input: Specifications and File Types
+
+\subsection sec-tgbuilder-using-main-spec-from-db Main specifications
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-The input consists on five files:
-
-<ul>
-<li>a text file listing the conformations of the local minima,</li>
-<li>a text file listing the energies of the local minima,</li>
-<li>a text file listing the pairs of minima linked by the transition states, on transition state per line,</li>
-<li>a text file listing the conformations of the transition states,</li>
-<li>a text file listing the energies of the transition states</li>
-</ul>
-
-A calculation is launched as follows:
-
-\verbatim
-> sbl-tg-builder-lrmsd.exe --from-DB --discard-loops --samples-to-mins data/bln69_databasetransitions.txt --points-file data/bln69_database_minima_conformations.txt --energies data/bln69_database_minima_energies.txt --points-file data/bln69_database_transitions_conformations.txt --energies data/bln69_database_transitions_energies.txt --directory results --verbose --output-prefix --log 
-\endverbatim
-
+<b>Main options. </b>
 \sbl_begin{options}
 \sbl_program_options_header{sbl-tg-builder-lrmsd.exe}
 \sbl_program_option{--from-DB, run transition graph building from a database}
@@ -107,38 +93,50 @@ the same option for both transitions and minima: the minima correspond
 always to the first specified file.
 \sbl_end{remark}
 
-\anchor table-tgb-input-files
-<center>
-<table  border="1" class="image">
 
-<tr><td>File Name </td> <td> Description </td> </tr>
 
-<tr><td><a HREF="../demos/data/bln69_database_transitions.txt"> Transitions file </a></td> <td> Transitions as pairs of minima indices </td></tr>
-<tr><td><a HREF="../demos/data/bln69_database_transitions_conformations.txt"> BLN69 conformations file </a></td> <td> Conformations of sampled transition states of BLN69 </td></tr>
-<tr><td><a HREF="../demos/data/bln69_database_transitions_energies.txt"> Energies file </a></td> <td> Energies of sampled transition states of BLN69 </td></tr>
-<tr><td><a HREF="../demos/data/bln69_database_minima_conformations.txt"> BLN69 conformations file </a></td> <td> Conformations of sampled local minima of BLN69 </td></tr>
-<tr><td><a HREF="../demos/data/bln69_database_minima_energies.txt"> Energies file </a></td> <td> Energies of sampled local minima of BLN69 </td></tr>
+<b>Input.</b>
+The input consists of five files:
 
-</table>
-<b> Input files for the run described in section \ref sec-Transition_graph_of_energy_landscape_builders-using-database-input .</b>
-</center>
+\li Transition states, suffix transitions.txt: text file listing the
+pairs of minima linked by the transition states, on transition state
+per line
 
-\subsection sec-Transition_graph_of_energy_landscape_builders-using-database-output Output: Specifications and File Types
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\li Conformations, local minima, suffix minima_conformations.txt: 
+a text file listing the conformations of the local minima
 
-\anchor table-tgb-output-files
-<center>
-<table  border="1" class="image">
+\li Energies, local minima, suffix minima_energies.txt:
+a text file listing the energies of the local minima
 
-<tr><td>Preview</td><td>File Name </td> <td> Description </td></tr>
-<tr><td align="left" colspan="3"><b>General: log file</b></td></tr>
-<tr><td>\sbl_embedded_txt{../demos/results/sbl-tg-builder-lrmsd_bln69_database__log.txt, 150}</td><td><a HREF="../demos/results/sbl-tg-builder-lrmsd_bln69_database__log.txt"> Log text file </a></td> <td> High level information on the run </td></tr>
-<tr><td align="left" colspan="3"><b>Moduel TG builder from DB</b></td></tr>
-<tr><td>\sbl_embedded_xml{../demos/results/sbl-tg-builder-lrmsd_bln69_database__tg.xml, 150}</td><td><a HREF="../demos/results/sbl-tg-builder-lrmsd_bln69_database__tg.xml"> Transition graph XML archive </a></td> <td> Output transition graph serializedinto an XML archive </td></tr>
+\li Conformations, transition states,  suffix transitions_conformations.txt: 
+a text file listing the conformations of the transition states
 
-</table>
-<b> Output files for the runs described in section \ref  sec-Transition_graph_of_energy_landscape_builders-using-database-input, classified by modules -- see Fig. \ref fig-tgb-workflow .</b>
-</center>
+\li Energies, transition states,  suffix transitions_energies.txt:
+a text file listing the energies of the transition states.
+
+
+\sbl_comment{
+Executing sbl-tg-builder-lrmsd.exe 
+--from-DB 
+--samples-to-mins data/bln69_database_transitions.txt
+--points-file data/bln69_database_minima_conformations.txt 
+--energies data/bln69_database_minima_energies.txt 
+--points-file data/bln69_database_transitions_conformations.txt 
+--energies data/bln69_database_transitions_energies.txt             
+}
+
+
+<b>Main output. </b>
+
+\li Main log file, suffix  log.txt: main log file
+
+\li Transition graph, suffix tg.xml: output transition graph serialized into an XML archive 
+
+
+<b>Optional output. </b>
+
+<b>Comments.</b>
+
 
 
 \section sec-Transition_graph_of_energy_landscape_builders-using-el  Using sbl-tg-builder-lrmsd.exe from a set of samples and associated local minima
@@ -168,24 +166,12 @@ For small enough value of the distance threshold, the sample with
 lowest energy amidst such pairs witnesses the adjacency of the
 catchment basins of \eql{q(c_i)} and \eql{q(c_j)}.  An algorithm to detect
 such pairs is sketched below, see section \ref sec-Transition_graph_of_energy_landscape_builders-algos.
-\subsection sec-Transition_graph_of_energy_landscape_builders-using-el-input Input: Specifications and File Types
+
+
+\subsection sec-tgbuilder-using-main-spec-from-quenched Main specifications
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-The input consists on five files:
 
-<ul>
-<li>a text file listing all the conformations,</li>
-<li>a text file listing the energies of all the conformations,</li>
-<li>a text file listing the quenched conformations,</li>
-<li>a text file listing the energies of the quenched conformations,</li>
-<li>a text file listing the pairs of indices (conformations, quenched conformations).</li>
-</ul>
-
-A calculation is launched as follows:
-
-\verbatim
-> sbl-tg-builder-lrmsd.exe --from-sampling --points-file data/bln69_sampling_samples_conformations.txt --energies data/bln69_sampling_samples_energies.txt --samples-to-mins data/bln69_sampling_samples_to_quench.txt --points-file data/bln69_sampling_quenched_conformations.txt --energies data/bln69_sampling_quenched_energies.txt  --directory results --verbose --output-prefix --log 
-\endverbatim
-
+<b>Main options. </b>
 \sbl_begin{options}
 \sbl_program_options_header{bl-tg-builder-lrmsd.exe}
 \sbl_program_option{--from-sampling, run transition graph building from a sampling}
@@ -194,58 +180,67 @@ A calculation is launched as follows:
 \sbl_program_option_string{--samples-to-mins, plain text file listing pairs of indices (conformations, quenched conformations)}
 \sbl_end{options}
 
-\anchor table-tgb-input-files-el
-<center>
-<table  border="1" class="image">
+<b>Input.</b>
 
-<tr><td>File Name </td> <td> Description </td> </tr>
+\li Conformations, suffix conformations.txt, Point_d format: a text
+file listing all the conformations Energies for conformations.
 
-<tr><td><a HREF="../demos/data/bln69_sampling_samples_conformations.txt"> BLN69 conformations file </a></td> <td> A small sampling of BLN69 </td></tr>
-<tr><td><a HREF="../demos/data/bln69_sampling_samples_energies.txt"> BLN69 energies file </a></td> <td> Energies of conformations in the sampling </td></tr>
-<tr><td><a HREF="../demos/data/bln69_sampling_quenched_conformations.txt"> BLN69 conformations file </a></td> <td> Quenched conformations from the sampling </td></tr>
-<tr><td><a HREF="../demos/data/bln69_sampling_quenched_energies.txt"> BLN69 energies file </a></td> <td> Energies of the quenched conformations </td></tr>
-<tr><td><a HREF="../demos/data/bln69_sampling_samples_to_quench.txt"> Indices pairs file </a></td> <td> List of pairs (conformation, quenched conformation) </td></tr>
-<b> Input files for the run described in section \ref sec-Transition_graph_of_energy_landscape_builders-using-el-input .</b>
+\li Conformations, energies, suffix samples_energies.txt, text format:
+energies for each conformation.
 
-</table>
-<b> Input files for the run described in section \ref sec-Transition_graph_of_energy_landscape_builders-using-el-input .</b>
-</center>
+\li Local minima, conformations, suffix quenches_conformations.txt,
+Point_d format: local minima obtained by quenching the conformations.
+
+\li Quenched conformations, energies: text file with one energy of the
+local minima just described
+
+\li Mapping conformations-quenched conformations: a file listing
+pairs of indices (conformation index, associated local min)
+
+\sbl_comment{
+Executing sbl-tg-builder-euclid.exe 
+--from-sampling               
+--points-file data/bln69_sampling_samples_conformations.txt 
+--energies data/bln69_sampling_samples_energies.txt 
+--points-file data/bln69_sampling_quenched_conformations.txt 
+--energies data/bln69_sampling_quenched_energies.txt 
+--samples-to-mins data/bln69_sampling_samples_to_quench.txt               
+--directory tmp-results-minima-euclid 
+--verbose --log
+}
+
+<b>Main output. </b>
+
+\li Disconnectivity forest image file, sbl-tg-builder-euclid__disconnectivity_forest.eps:
+disconnectivity forest drawn in eps file format.
+
+\li sbl-tg-builder-euclid__log.txt:
+
+\li sbl-tg-builder-euclid__MSW_chain_complex.xml: Morse Smale Witten chain complex serialized using Boost into an XML archive
 
 
-\subsection sec-Transition_graph_of_energy_landscape_builders-using-el-output Output: Specifications and File Types
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\li Persistence diagram,  sbl-tg-builder-euclid__persistence_diagram.txt:
+list of all basins sorted by persistence
 
-\anchor table-tgb-output-files-el
-<center>
-<table  border="1" class="image">
 
-<tr><td>Preview</td><td>File Name </td> <td> Description </td> </tr>
 
-<tr><td align="left" colspan="3"><b>General: log file and weighted TG</b></td></tr>
-<tr><td>\sbl_embedded_txt{../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__log.txt, 150}</td> <td> <a HREF="../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__log.txt"> Log file </a></td> <td> Log file containing high level information on the run </td></tr>
-<tr><td>\sbl_embedded_xml{../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__wtg.xml, 150}</td> <td> <a HREF="../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__wtg.xml"> Transition graph XML archive </a></td> <td> Transition graph of input sampling serialized into an XML archive</td></tr>
+\li Persistences plain text file, sbl-tg-builder-euclid__persistence_histogram.txt:
+list of all finite persistences.
 
-<tr><td align="left" colspan="3"><b>Module MTB analysis: minima weights in TG</b></td></tr>
+\li Persistence histogram, sbl-tg-builder-euclid__persistence_histogram.pdf:
+persistence histogram drawn by R in pdf file format.
 
-<tr><td>\sbl_embedded_xml{../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__MSW_chain_complex.xml, 150}</td> <td> <a HREF="../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__MSW_chain_complex.xml"> Morse Smale Witten chain complex xml file </a></td> <td> Morse Smale Witten chain complex serialized using Boost into an XML archive </td></tr>
+\li Stable manifold partition xml file, sbl-tg-builder-euclid__stable_manifold_partition.xml:
+XML archive listing the samples repartition by persistent basin of the landscape.
 
-<tr><td>\sbl_embedded_xml{../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__stable_manifold_partition.xml, 150}</td> <td> <a HREF="../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__stable_manifold_partition.xml"> Stable manifold partition xml file </a></td> <td> XML archive listing the samples repartition by persistent basin </td></tr>
+\li sbl-tg-builder-euclid__weighted_transition_graph.xml:
 
-<tr><td>\sbl_embedded_eps{../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__disconnectivity_forest.eps, 150}</td> <td> <a HREF="../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__disconnectivity_forest.eps"> Disconnectivity forest image file </a></td> <td> Disconnectivity forest drawn in eps file formnat </td></tr>
 
-<tr><td>\sbl_embedded_txt{../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__persistence_diagram.txt, 150}</td> <td> <a HREF="../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__persistence_diagram.txt"> Sorted basins plain text file </a></td> <td> List of all basins sorted by persistence </td></tr>
+<b>Optional output. </b>
 
-<tr><td>\sbl_embedded_txt{../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__persistence_diagram.plot, 150}</td> <td> <a HREF="../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__persistence_diagram.plot"> Persistence diagram plot script </a></td> <td> Gnuplot script for the persistence diagram </td></tr>
 
-<tr><td>\sbl_embedded_txt{../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__persistence_histogram.txt, 150}</td> <td> <a HREF="../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__persistence_histogram.txt"> Persistences plain text file </a></td> <td> List of all finite persistences </td></tr>
+<b>Comments.</b>
 
-<tr><td>\sbl_embedded_txt{../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__persistence_histogram.r, 150}</td> <td> <a HREF="../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__persistence_histogram.r"> Persistence histogram plot script </a></td> <td> R script for the persistence histogram </td></tr>
-
-<tr><td>\sbl_embedded_pdf{../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__persistence_historgram.pdf, 150}</td> <td> <a HREF="../demos/results/sbl-tg-builder-lrmsd_bln69_sampling__persistence_histogram.pdf">  Persistence histogram image </a></td> <td> Persistence histogram drawn by R in pdf file format </td></tr>
-
-</table>
-<b> Output files for the run described in section \ref sec-Transition_graph_of_energy_landscape_builders-using-el-input, classified by modules -- see Fig. \ref fig-tgb-workflow .</b>
-</center>
 
 
 \section sec-Transition_graph_of_energy_landscape_builders-using-homogen  Using sbl-tg-builder-euclid.exe from a set of samples
@@ -440,6 +435,17 @@ For an analysis on the star of a vertex in a weighted graph, we
 recommand the use of the program
 sbl-energy-landscape-analysis-graph-star.exe, defined in the package
 \sbl_ref_package{Energy_landscape_analysis} .
+
+
+
+\section sec-tgbuilder-using-jupyter   Jupyter demo
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+See the following jupyter notebook:
+\li <a href="../demos/Transition_graph_of_energy_landscape_builders.ipynb">Jupyter notebook file</a>
+\li  \htmlinclude SBL/Transition_graph_of_energy_landscape_builders/jupyter.html
+
+
 
 \sbl_end_package_user_manual{Transition_graph_of_energy_landscape_builders}
 */
