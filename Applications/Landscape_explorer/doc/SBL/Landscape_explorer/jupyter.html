@@ -11806,18 +11806,129 @@ div#notebook {
 </div>
 </div>
 </div>
+<div class="cell border-box-sizing text_cell rendered"><div class="prompt input_prompt">
+</div>
+<div class="inner_cell">
+<div class="text_cell_render border-box-sizing rendered_html">
+<h2 id="Example-:-trigonometric-terrain">Example : trigonometric terrain<a class="anchor-link" href="#Example-:-trigonometric-terrain">&#182;</a></h2><p>The options of the <b>runTrigo</b> method in the next cell are:</p>
+<ul>
+<li><em>algorithm</em>: algorithm to use (BH, TRRT, hybrid)</li>
+<li><em>initSample</em>: plain text file listing at least one conformation for initaliwing the explorer</li>
+<li><em>movesetMode</em>: moveset method (global, interpolation)</li>
+<li><em>delta</em>: number of steps after what the algorithm attempts to adapt</li>
+<li><em>temperature</em>: initial temperature used in the acceptance test</li>
+<li><em>tempMode</em>: updating method after the acceptance test (default, probability or energy-range</li>
+<li><em>nbSamples</em>: number of samples to record before stopping the algorithm</li>
+</ul>
+
+</div>
+</div>
+</div>
 <div class="cell border-box-sizing code_cell rendered">
 <div class="input">
 <div class="prompt input_prompt">In&nbsp;[1]:</div>
+<div class="inner_cell">
+    <div class="input_area">
+<div class=" highlight hl-ipython3"><pre><span></span><span class="kn">import</span> <span class="nn">re</span>  <span class="c1">#regular expressions</span>
+<span class="kn">import</span> <span class="nn">sys</span> <span class="c1">#misc system</span>
+<span class="kn">import</span> <span class="nn">os</span>
+<span class="kn">import</span> <span class="nn">pdb</span>
+<span class="kn">import</span> <span class="nn">shutil</span> <span class="c1"># python 3 only</span>
+
+<span class="k">def</span> <span class="nf">runTrigo</span><span class="p">(</span><span class="n">algorithm</span><span class="p">,</span> <span class="n">initSample</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">movesetMode</span> <span class="o">=</span> <span class="s2">&quot;global&quot;</span><span class="p">,</span> <span class="n">delta</span> <span class="o">=</span> <span class="mi">5</span><span class="p">,</span> <span class="n">temperature</span> <span class="o">=</span> <span class="mf">2.</span><span class="p">,</span> \
+             <span class="n">tempMode</span> <span class="o">=</span> <span class="s2">&quot;probability&quot;</span><span class="p">,</span> <span class="n">nbSamples</span> <span class="o">=</span> <span class="mi">10</span><span class="p">):</span>
+
+    <span class="n">odir</span> <span class="o">=</span> <span class="s2">&quot;tmp-results-trigo-</span><span class="si">%s</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">algorithm</span> 
+    <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">odir</span><span class="p">):</span>
+        <span class="n">os</span><span class="o">.</span><span class="n">system</span><span class="p">(</span><span class="s2">&quot;rm -rf </span><span class="si">%s</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">odir</span><span class="p">)</span>
+    <span class="n">os</span><span class="o">.</span><span class="n">system</span><span class="p">(</span> <span class="p">(</span><span class="s2">&quot;mkdir </span><span class="si">%s</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">odir</span><span class="p">)</span> <span class="p">)</span>
+    
+    <span class="n">program</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="k">if</span> <span class="n">algorithm</span> <span class="o">==</span> <span class="s2">&quot;BH&quot;</span><span class="p">:</span>
+        <span class="n">program</span> <span class="o">=</span> <span class="s2">&quot;sbl-landexp-BH-trigo-terrain.exe&quot;</span>
+    <span class="k">elif</span> <span class="n">algorithm</span> <span class="o">==</span> <span class="s2">&quot;TRRT&quot;</span><span class="p">:</span>
+        <span class="n">program</span> <span class="o">=</span> <span class="s2">&quot;sbl-landexp-TRRT-trigo-terrain.exe&quot;</span>
+    <span class="k">elif</span> <span class="n">algorithm</span> <span class="o">==</span> <span class="s2">&quot;hybrid&quot;</span><span class="p">:</span>
+        <span class="n">program</span> <span class="o">=</span> <span class="s2">&quot;sbl-landexp-hybrid-BH-TRRT-trigo-terrain.exe&quot;</span>
+    <span class="c1"># check executable exists and is visible</span>
+    <span class="n">exe</span> <span class="o">=</span> <span class="n">shutil</span><span class="o">.</span><span class="n">which</span><span class="p">(</span><span class="n">program</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">exe</span><span class="p">:</span>
+        <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="s2">&quot;Executable </span><span class="si">%s</span><span class="s2"> not found, exiting&quot;</span> <span class="o">%</span> <span class="n">program</span><span class="p">)</span>
+    
+    <span class="nb">print</span><span class="p">((</span><span class="s2">&quot;Using executable </span><span class="si">%s</span><span class="se">\n</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">exe</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">initSample</span><span class="p">:</span>
+        <span class="n">cmd</span> <span class="o">=</span> <span class="s2">&quot;</span><span class="si">%s</span><span class="s2"> -v1 -l -o --init-sample=</span><span class="si">%s</span><span class="s2"> </span><span class="se">\</span>
+<span class="s2">                --moveset-mode=</span><span class="si">%s</span><span class="s2"> --temperature=</span><span class="si">%f</span><span class="s2"> </span><span class="se">\</span>
+<span class="s2">                --temperature-tuning-mode=</span><span class="si">%s</span><span class="s2"> --nb-samples=</span><span class="si">%d</span><span class="s2"> --directory=</span><span class="si">%s</span><span class="s2">&quot;</span> \
+                <span class="o">%</span> <span class="p">(</span><span class="n">program</span><span class="p">,</span> <span class="n">initSample</span><span class="p">,</span> <span class="n">movesetMode</span><span class="p">,</span> <span class="n">temperature</span><span class="p">,</span> <span class="n">tempMode</span><span class="p">,</span> <span class="n">nbSamples</span><span class="p">,</span> <span class="n">odir</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">cmd</span> <span class="o">=</span> <span class="s2">&quot;</span><span class="si">%s</span><span class="s2"> -v1 -l -o --moveset-mode=</span><span class="si">%s</span><span class="s2"> </span><span class="se">\</span>
+<span class="s2">                --temperature=</span><span class="si">%f</span><span class="s2"> --temperature-tuning-mode=</span><span class="si">%s</span><span class="s2"> </span><span class="se">\</span>
+<span class="s2">                --nb-samples=</span><span class="si">%d</span><span class="s2"> --directory=</span><span class="si">%s</span><span class="s2">&quot;</span> \
+                <span class="o">%</span> <span class="p">(</span><span class="n">program</span><span class="p">,</span> <span class="n">movesetMode</span><span class="p">,</span> <span class="n">temperature</span><span class="p">,</span> <span class="n">tempMode</span><span class="p">,</span> <span class="n">nbSamples</span><span class="p">,</span> <span class="n">odir</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">algorithm</span> <span class="o">!=</span> <span class="s2">&quot;TRRT&quot;</span><span class="p">:</span>
+        <span class="n">cmd</span> <span class="o">+=</span> <span class="s2">&quot; --adaptive-displace-delta=</span><span class="si">%d</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">delta</span>
+    <span class="n">os</span><span class="o">.</span><span class="n">system</span><span class="p">(</span><span class="n">cmd</span><span class="p">)</span>
+        
+    <span class="n">cmd</span> <span class="o">=</span> <span class="s2">&quot;ls </span><span class="si">%s</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">odir</span>
+    <span class="n">ofnames</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">popen</span><span class="p">(</span><span class="n">cmd</span><span class="p">)</span><span class="o">.</span><span class="n">readlines</span><span class="p">()</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;All output files:&quot;</span><span class="p">,</span><span class="n">ofnames</span><span class="p">)</span>
+</pre></div>
+
+</div>
+</div>
+</div>
+
+</div>
+<div class="cell border-box-sizing code_cell rendered">
+<div class="input">
+<div class="prompt input_prompt">In&nbsp;[2]:</div>
+<div class="inner_cell">
+    <div class="input_area">
+<div class=" highlight hl-ipython3"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Marker : Calculation Started&quot;</span><span class="p">)</span>
+<span class="n">runTrigo</span><span class="p">(</span><span class="s2">&quot;BH&quot;</span><span class="p">,</span> <span class="n">initSample</span> <span class="o">=</span> <span class="s2">&quot;data/origin-2D.txt&quot;</span><span class="p">)</span>
+<span class="c1">#runTrigo(&quot;TRRT&quot;, initSample = &quot;data/origin-2D.txt&quot;)</span>
+<span class="c1">#runTrigo(&quot;hybrid&quot;, initSample = &quot;data/origin-2D.txt&quot;)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Marker : Calculation Ended&quot;</span><span class="p">)</span>
+</pre></div>
+
+</div>
+</div>
+</div>
+
+<div class="output_wrapper">
+<div class="output">
+
+
+<div class="output_area">
+
+<div class="prompt"></div>
+
+
+<div class="output_subarea output_stream output_stdout output_text">
+<pre>Marker : Calculation Started
+Using executable /user/fcazals/home/projects/proj-soft/sbl-install/bin/sbl-landexp-BH-trigo-terrain.exe
+
+All output files: [&#39;sbl-landexp-BH-trigo-terrain__temp_2__delta_0dot2__epsh_0dot001__init_file_origin-2D__displace_delta_5__temperature_tuning_mode_probability__nb_samples_10__log.txt\n&#39;, &#39;sbl-landexp-BH-trigo-terrain__temp_2__delta_0dot2__epsh_0dot001__init_file_origin-2D__displace_delta_5__temperature_tuning_mode_probability__nb_samples_10__minima_energies.txt\n&#39;, &#39;sbl-landexp-BH-trigo-terrain__temp_2__delta_0dot2__epsh_0dot001__init_file_origin-2D__displace_delta_5__temperature_tuning_mode_probability__nb_samples_10__minima.txt\n&#39;, &#39;sbl-landexp-BH-trigo-terrain__temp_2__delta_0dot2__epsh_0dot001__init_file_origin-2D__displace_delta_5__temperature_tuning_mode_probability__nb_samples_10__samples_energies.txt\n&#39;, &#39;sbl-landexp-BH-trigo-terrain__temp_2__delta_0dot2__epsh_0dot001__init_file_origin-2D__displace_delta_5__temperature_tuning_mode_probability__nb_samples_10__samples.txt\n&#39;]
+Marker : Calculation Ended
+</pre>
+</div>
+</div>
+
+</div>
+</div>
+
+</div>
+<div class="cell border-box-sizing code_cell rendered">
+<div class="input">
+<div class="prompt input_prompt">In&nbsp;[3]:</div>
 <div class="inner_cell">
     <div class="input_area">
 <div class=" highlight hl-ipython3"><pre><span></span><span class="kn">import</span> <span class="nn">matplotlib.pyplot</span> <span class="k">as</span> <span class="nn">plt</span>
 <span class="kn">from</span> <span class="nn">PIL</span> <span class="k">import</span> <span class="n">Image</span>
 
 <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span><span class="mi">100</span><span class="p">))</span>
-
 <span class="n">images</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;fig/bh-trigo-50.png&quot;</span><span class="p">,</span> <span class="s2">&quot;fig/trrt-trigo-50.png&quot;</span><span class="p">,</span> <span class="s2">&quot;fig/hybrid-trigo-50.png&quot;</span><span class="p">]</span>
-
 <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="mi">3</span><span class="p">):</span>       
     <span class="n">ax</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">set_xticks</span><span class="p">([]);</span> <span class="n">ax</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">set_yticks</span><span class="p">([])</span>
     <span class="n">ax</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span> <span class="n">Image</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">images</span><span class="p">[</span><span class="n">i</span><span class="p">])</span> <span class="p">)</span>
@@ -11832,286 +11943,12 @@ div#notebook {
 </div>
 <div class="inner_cell">
 <div class="text_cell_render border-box-sizing rendered_html">
-<h2 id="Using-Basin-Hopping-(BH)">Using Basin Hopping (BH)<a class="anchor-link" href="#Using-Basin-Hopping-(BH)">&#182;</a></h2><p>We now present the functions used by <b>BH</b>, explaining in particular how the parameters of the algorithm (temperature $T$, step size $\delta$) are adapted:</p>
+<h2 id="Example:-BLN69">Example: BLN69<a class="anchor-link" href="#Example:-BLN69">&#182;</a></h2><p>The options of the <b>runBLN69</b> method in the next cell are:</p>
 <ul>
-<li><p><b>SelectConformationToExtend</b>: for <b>BH</b>, this function simply returns the last local minimum generated.</p>
-</li>
-<li><p><b>ExtendConformation</b>: a function applying a move set to the conformation to be extended, then quenching it. This process is iterated until a novel local minimum is discovered–equivalently, the conformation generated must leave the catchment basin of the local minimum being extended.</p>
-</li>
-<li><p><b>AcceptConformation</b>: the Metropolis Transition test.</p>
-</li>
-<li><p><b>RecordNewConformation</b>: adds the local minimum just accepted to the path of local minima being generated.</p>
-</li>
-<li><p><b>UpdateMoveSetParams</b>: In the <b>BH</b> used here, the stepsize $\delta$ is adapted so as to reach a target probability – representing the fraction of extended samples escaping the current basin. The update is performed at a predetermined frequency with respect to the number of extension attempts.</p>
-</li>
-<li><p><b>UpdateAcceptanceTestParams</b>: Temperature adaptation is performed to achieve a target fraction of accepted samples. If the target value is surpassed, the temperature is decreased, otherwise it is increased after a fixed number of iterations.</p>
-</li>
-</ul>
-<p><img src="attachment:algoBHTemperature.png" alt="algoBHTemperature.png"></p>
-<p><img src="attachment:basin-hopping-transform.png" alt="basin-hopping-transform.png"></p>
-<center><b>The basin hopping algorithm</b>
-The algorithm performs a walk in the space of local minima. Upon generating a new conformation by applying a move set to a local minimum $m_i$, this conformation is minimized by following the negative gradient of the energy, yielding a local minimum $m_{i+1}$.
-</center><p>The options of the <b>runBHForBLN69</b> method in the next cell are:</p>
-<ul>
+<li><em>algorithm</em>: algorithm to use (BH, TRRT, hybrid)</li>
 <li><em>ffParameters</em>: XML file listing the force field parameters for BLN69</li>
 <li><em>initSample</em>: plain text file listing at least one conformation for initaliwing the explorer</li>
-<li><em>movesetMode</em>: moveset method (global, interpolation)</li>
-<li><em>delta</em>: number of steps after what the algorithm attempts to adapt</li>
-<li><em>temperature</em>: initial temperature used in the acceptance test</li>
-<li><em>tempMode</em>: updating method after the acceptance test (default, probability or energy-range</li>
-<li><em>nbSamples</em>: number of samples to record before stopping the algorithm</li>
-</ul>
-
-</div>
-</div>
-</div>
-<div class="cell border-box-sizing code_cell rendered">
-<div class="input">
-<div class="prompt input_prompt">In&nbsp;[2]:</div>
-<div class="inner_cell">
-    <div class="input_area">
-<div class=" highlight hl-ipython3"><pre><span></span><span class="kn">import</span> <span class="nn">re</span>  <span class="c1">#regular expressions</span>
-<span class="kn">import</span> <span class="nn">sys</span> <span class="c1">#misc system</span>
-<span class="kn">import</span> <span class="nn">os</span>
-<span class="kn">import</span> <span class="nn">pdb</span>
-<span class="kn">import</span> <span class="nn">shutil</span> <span class="c1"># python 3 only</span>
-
-<span class="k">def</span> <span class="nf">runBHForBLN69</span><span class="p">(</span><span class="n">ffParameters</span><span class="p">,</span> <span class="n">initSample</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">movesetMode</span> <span class="o">=</span> <span class="s2">&quot;atomic&quot;</span><span class="p">,</span> <span class="n">delta</span> <span class="o">=</span> <span class="mi">5</span><span class="p">,</span> <span class="n">temperature</span> <span class="o">=</span> <span class="mf">2.</span><span class="p">,</span> \
-                  <span class="n">tempMode</span> <span class="o">=</span> <span class="s2">&quot;probability&quot;</span><span class="p">,</span> <span class="n">nbSamples</span> <span class="o">=</span> <span class="mi">10</span><span class="p">):</span>
-
-    <span class="n">odir</span> <span class="o">=</span> <span class="s2">&quot;tmp-results&quot;</span>
-    <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">odir</span><span class="p">):</span>
-        <span class="n">os</span><span class="o">.</span><span class="n">system</span><span class="p">(</span><span class="s2">&quot;rm -rf </span><span class="si">%s</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">odir</span><span class="p">)</span>
-    <span class="n">os</span><span class="o">.</span><span class="n">system</span><span class="p">(</span> <span class="p">(</span><span class="s2">&quot;mkdir </span><span class="si">%s</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">odir</span><span class="p">)</span> <span class="p">)</span>
-    
-    <span class="c1"># check executable exists and is visible</span>
-    <span class="n">exe</span> <span class="o">=</span> <span class="n">shutil</span><span class="o">.</span><span class="n">which</span><span class="p">(</span><span class="s2">&quot;sbl-landexp-BH-BLN.exe&quot;</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">exe</span><span class="p">:</span>
-        <span class="nb">print</span><span class="p">((</span><span class="s2">&quot;Using executable </span><span class="si">%s</span><span class="se">\n</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">exe</span><span class="p">))</span>
-        <span class="k">if</span> <span class="n">initSample</span><span class="p">:</span>
-            <span class="n">cmd</span> <span class="o">=</span> <span class="s2">&quot;sbl-landexp-BH-BLN.exe -v1 -l -o --ff-parameters-filename=</span><span class="si">%s</span><span class="s2"> --init-sample=</span><span class="si">%s</span><span class="s2"> </span><span class="se">\</span>
-<span class="s2">                  --moveset-mode=</span><span class="si">%s</span><span class="s2"> --adaptive-displace-delta=</span><span class="si">%d</span><span class="s2"> --temperature=</span><span class="si">%f</span><span class="s2"> </span><span class="se">\</span>
-<span class="s2">                  --temperature-tuning-mode=</span><span class="si">%s</span><span class="s2"> --nb-samples=</span><span class="si">%d</span><span class="s2"> --directory=</span><span class="si">%s</span><span class="s2">&quot;</span> \
-                  <span class="o">%</span> <span class="p">(</span><span class="n">ffParameters</span><span class="p">,</span> <span class="n">initSample</span><span class="p">,</span> <span class="n">movesetMode</span><span class="p">,</span> <span class="n">delta</span><span class="p">,</span> <span class="n">temperature</span><span class="p">,</span> <span class="n">tempMode</span><span class="p">,</span> <span class="n">nbSamples</span><span class="p">,</span> <span class="n">odir</span><span class="p">)</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="n">cmd</span> <span class="o">=</span> <span class="s2">&quot;sbl-landexp-BH-BLN.exe -v1 -l -o --ff-parameters-filename=</span><span class="si">%s</span><span class="s2"> --moveset-mode=</span><span class="si">%s</span><span class="s2"> </span><span class="se">\</span>
-<span class="s2">                  --adaptive-displace-delta=</span><span class="si">%d</span><span class="s2"> --temperature=</span><span class="si">%f</span><span class="s2"> --temperature-tuning-mode=</span><span class="si">%s</span><span class="s2"> </span><span class="se">\</span>
-<span class="s2">                  --nb-samples=</span><span class="si">%d</span><span class="s2"> --directory=</span><span class="si">%s</span><span class="s2">&quot;</span> \
-                  <span class="o">%</span> <span class="p">(</span><span class="n">ffParameters</span><span class="p">,</span> <span class="n">movesetMode</span><span class="p">,</span> <span class="n">delta</span><span class="p">,</span> <span class="n">temperature</span><span class="p">,</span> <span class="n">tempMode</span><span class="p">,</span> <span class="n">nbSamples</span><span class="p">,</span> <span class="n">odir</span><span class="p">)</span>
-        <span class="n">os</span><span class="o">.</span><span class="n">system</span><span class="p">(</span><span class="n">cmd</span><span class="p">)</span>
-        
-        <span class="n">cmd</span> <span class="o">=</span> <span class="s2">&quot;ls </span><span class="si">%s</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">odir</span>
-        <span class="n">ofnames</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">popen</span><span class="p">(</span><span class="n">cmd</span><span class="p">)</span><span class="o">.</span><span class="n">readlines</span><span class="p">()</span>
-        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;All output files:&quot;</span><span class="p">,</span><span class="n">ofnames</span><span class="p">)</span>
-        <span class="sd">&quot;&quot;&quot;</span>
-<span class="sd">        #find the log file and display log file</span>
-<span class="sd">        cmd = &quot;find %s -name *log.txt&quot; % odir</span>
-<span class="sd">        lines = os.popen(cmd).readlines()</span>
-<span class="sd">        if len(lines) &gt; 0:</span>
-<span class="sd">            lfname = lines[0].rstrip()</span>
-<span class="sd">            print(&quot;Log file is:&quot;, lfname)</span>
-<span class="sd">            log = open(lfname).readlines()</span>
-<span class="sd">            for line in log:         print(line.rstrip())</span>
-<span class="sd">        &quot;&quot;&quot;</span>
-    <span class="k">else</span><span class="p">:</span>
-        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Executable not found&quot;</span><span class="p">)</span>
-        
-<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Marker : Calculation Started&quot;</span><span class="p">)</span>
-<span class="n">runBHForBLN69</span><span class="p">(</span><span class="s2">&quot;data/bln69.xml&quot;</span><span class="p">,</span> <span class="n">initSample</span> <span class="o">=</span> <span class="s2">&quot;data/bln69_global_minimum.txt&quot;</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Marker : Calculation Ended&quot;</span><span class="p">)</span>
-</pre></div>
-
-</div>
-</div>
-</div>
-
-<div class="output_wrapper">
-<div class="output">
-
-
-<div class="output_area">
-
-<div class="prompt"></div>
-
-
-<div class="output_subarea output_stream output_stdout output_text">
-<pre>Marker : Calculation Started
-Using executable /user/fcazals/home/projects/proj-soft/sbl-install/bin/sbl-landexp-BH-BLN.exe
-
-All output files: [&#39;sbl-landexp-BH-BLN__temp_2__delta_0dot2__epsh_0dot001__parameters_filename_bln69__init_file_bln69_global_minimum__moveset-mode_atomic__displace_delta_5__temperature_tuning_mode_probability__nb_samples_10__log.txt\n&#39;, &#39;sbl-landexp-BH-BLN__temp_2__delta_0dot2__epsh_0dot001__parameters_filename_bln69__init_file_bln69_global_minimum__moveset-mode_atomic__displace_delta_5__temperature_tuning_mode_probability__nb_samples_10__minima_energies.txt\n&#39;, &#39;sbl-landexp-BH-BLN__temp_2__delta_0dot2__epsh_0dot001__parameters_filename_bln69__init_file_bln69_global_minimum__moveset-mode_atomic__displace_delta_5__temperature_tuning_mode_probability__nb_samples_10__minima.txt\n&#39;, &#39;sbl-landexp-BH-BLN__temp_2__delta_0dot2__epsh_0dot001__parameters_filename_bln69__init_file_bln69_global_minimum__moveset-mode_atomic__displace_delta_5__temperature_tuning_mode_probability__nb_samples_10__samples_energies.txt\n&#39;, &#39;sbl-landexp-BH-BLN__temp_2__delta_0dot2__epsh_0dot001__parameters_filename_bln69__init_file_bln69_global_minimum__moveset-mode_atomic__displace_delta_5__temperature_tuning_mode_probability__nb_samples_10__samples.txt\n&#39;]
-Marker : Calculation Ended
-</pre>
-</div>
-</div>
-
-</div>
-</div>
-
-</div>
-<div class="cell border-box-sizing text_cell rendered"><div class="prompt input_prompt">
-</div>
-<div class="inner_cell">
-<div class="text_cell_render border-box-sizing rendered_html">
-<h2 id="Using-Transition-based-Rapidly-Exploring-Random-Trees-(T-RRT)">Using Transition based Rapidly Exploring Random Trees (T-RRT)<a class="anchor-link" href="#Using-Transition-based-Rapidly-Exploring-Random-Trees-(T-RRT)">&#182;</a></h2><p>The method generates a tree spanning the conformational space. The steps are:</p>
-<ul>
-<li><p><b>SelectConformationToExtend</b>: this function generates uniformly at random a configuration $p_r$ in the conformational space, and returns the local minimum $p_n$ nearest to it. This strategy promotes samples with large Voronoi regions– intuitively corresponding to regions with low sampling density– as a sample is selected with a probability proportional to the volume of its Voronoi region~. We call this property the Voronoi bias (selection) rule hereafter.</p>
-</li>
-<li><p><b>ExtendConformation</b>: the new conformation $p_e$ is obtained by linearly interpolating between $p_r$ and $p_n$, at a predefined distance $\delta$ from $p_n$.. Note that by the convexity of Voronoi regions, the new sample remains within the Voronoi cell of $p_n$. It is also possible to iteratively generate a new conformation until the new conformation lies in the current Voronoi cell, i.e. in the Voronoi cell of the sample chosen for extension – as one may indeed generate a new conformation outside this Voronoi cell.</p>
-</li>
-<li><p><b>AcceptConformation</b>: Metropolis test as for <b>BH</b>. (See also remark remark 2.)</p>
-</li>
-<li><p><b>RecordNewConformation</b>: the accepted sample is used to add the edge $(p_n, p_e)$ to the random tree grown.</p>
-</li>
-<li><p><b>UpdateMoveSetParams</b>: in <b>T-RRT</b>, the step size is constant.</p>
-</li>
-</ul>
-<p>NB: the previous is sufficient when using an interpolation scheme to extend the point selected. (If the euclidean distance is used, by convexity of Voronoi regions, any point on the line-segment $[p_n,p_i]$ lies in the Voronoi cell of $p_n$.) The situation differs in using a move set, since the point generated might be located outside the Voronoi region targeted. In that case, the extension requires generating samples until a point in the Voronoi region targeted has been found. This may require a step size adaptation—a situation analogous to that faced in <b>BH</b>.</p>
-<ul>
-<li><b>UpdateAcceptanceTestParams</b>: upon accepting a sample with increasing energy, the temperature is tuned using the range of energies of samples already inserted into the tree. The temperature is adapted taking into account the maximal energy variation of the conformational ensemble generated.</li>
-</ul>
-<p><b>Remark 1.</b><em>Practically, the Voronoi diagram for the set of samples cannot be built, as its complexity is exponential in the dimension. The Voronoi bias rule thus exploits the structure of the Voronoi diagram implicitly, via nearest neighbor searches.</em></p>
-<p><b>Remark 2.</b><em>Originally, the range of energies associated with samples discovered is maintained. This range is used to tune the temperature as follows:</p>
-<ul>
-<li>If we transition to a point at a lower energy, the temperature is not changed;</li>
-<li><p>Otherwise, the transition is subject to the Metropolis criterion:</p>
-<p>$$\begin{align} T \text{ decreased upon acceptance: } &amp; T /= 2^{(E(p_n)-E(p_e))/energyRange*0.1}\\ T \text{ increased upon rejection: } &amp; T *= 2^c, \text{ with } c \text{ fixed.} \end{align}$$</p>
-</li>
-</ul>
-<p><img src="attachment:algoTRRTTemperature.png" alt="algoTRRTTemperature.png"></p>
-<p>The options of the <b>runTRRTForBLN69</b> method in the next cell are:</p>
-<ul>
-<li><em>ffParameters</em>: XML file listing the force field parameters for BLN69</li>
-<li><em>initSample</em>: plain text file listing at least one conformation for initaliwing the explorer</li>
-<li><em>movesetMode</em>: moveset method (global, interpolation)</li>
-<li><em>delta</em>: number of steps after what the algorithm attempts to adapt</li>
-<li><em>temperature</em>: initial temperature used in the acceptance test</li>
-<li><em>tempMode</em>: updating method after the acceptance test (default, probability or energy-range</li>
-<li><em>nbSamples</em>: number of samples to record before stopping the algorithm</li>
-</ul>
-
-</div>
-</div>
-</div>
-<div class="cell border-box-sizing code_cell rendered">
-<div class="input">
-<div class="prompt input_prompt">In&nbsp;[3]:</div>
-<div class="inner_cell">
-    <div class="input_area">
-<div class=" highlight hl-ipython3"><pre><span></span><span class="kn">import</span> <span class="nn">re</span>  <span class="c1">#regular expressions</span>
-<span class="kn">import</span> <span class="nn">sys</span> <span class="c1">#misc system</span>
-<span class="kn">import</span> <span class="nn">os</span>
-<span class="kn">import</span> <span class="nn">pdb</span>
-<span class="kn">import</span> <span class="nn">shutil</span> <span class="c1"># python 3 only</span>
-
-<span class="k">def</span> <span class="nf">runTRRTForBLN69</span><span class="p">(</span><span class="n">ffParameters</span><span class="p">,</span> <span class="n">initSample</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">movesetMode</span> <span class="o">=</span> <span class="s2">&quot;atomic&quot;</span><span class="p">,</span> <span class="n">delta</span> <span class="o">=</span> <span class="mi">5</span><span class="p">,</span> <span class="n">temperature</span> <span class="o">=</span> <span class="mf">2.</span><span class="p">,</span> \
-                    <span class="n">tempMode</span> <span class="o">=</span> <span class="s2">&quot;probability&quot;</span><span class="p">,</span> <span class="n">nbSamples</span> <span class="o">=</span> <span class="mi">10</span><span class="p">):</span>
-
-    <span class="n">odir</span> <span class="o">=</span> <span class="s2">&quot;tmp-results&quot;</span>
-    <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">odir</span><span class="p">):</span>
-        <span class="n">os</span><span class="o">.</span><span class="n">system</span><span class="p">(</span><span class="s2">&quot;rm -rf </span><span class="si">%s</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">odir</span><span class="p">)</span>
-    <span class="n">os</span><span class="o">.</span><span class="n">system</span><span class="p">(</span> <span class="p">(</span><span class="s2">&quot;mkdir </span><span class="si">%s</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">odir</span><span class="p">)</span> <span class="p">)</span>
-    
-    <span class="c1"># check executable exists and is visible</span>
-    <span class="n">exe</span> <span class="o">=</span> <span class="n">shutil</span><span class="o">.</span><span class="n">which</span><span class="p">(</span><span class="s2">&quot;sbl-landexp-TRRT-BLN.exe&quot;</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">exe</span><span class="p">:</span>
-        <span class="nb">print</span><span class="p">((</span><span class="s2">&quot;Using executable </span><span class="si">%s</span><span class="se">\n</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">exe</span><span class="p">))</span>
-        <span class="k">if</span> <span class="n">initSample</span><span class="p">:</span>
-            <span class="n">cmd</span> <span class="o">=</span> <span class="s2">&quot;sbl-landexp-TRRT-BLN.exe -v1 -l -o --ff-parameters-filename=</span><span class="si">%s</span><span class="s2"> --init-sample=</span><span class="si">%s</span><span class="s2"> </span><span class="se">\</span>
-<span class="s2">                  --moveset-mode=</span><span class="si">%s</span><span class="s2"> --displace-delta=</span><span class="si">%d</span><span class="s2"> --temperature=</span><span class="si">%f</span><span class="s2"> --temperature-tuning-mode=</span><span class="si">%s</span><span class="s2"> </span><span class="se">\</span>
-<span class="s2">                  --nb-samples=</span><span class="si">%d</span><span class="s2"> --directory=</span><span class="si">%s</span><span class="s2">&quot;</span> \
-                  <span class="o">%</span> <span class="p">(</span><span class="n">ffParameters</span><span class="p">,</span> <span class="n">initSample</span><span class="p">,</span> <span class="n">movesetMode</span><span class="p">,</span> <span class="n">delta</span><span class="p">,</span> <span class="n">temperature</span><span class="p">,</span> <span class="n">tempMode</span><span class="p">,</span> <span class="n">nbSamples</span><span class="p">,</span> <span class="n">odir</span><span class="p">)</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="n">cmd</span> <span class="o">=</span> <span class="s2">&quot;sbl-landexp-TRRT-BLN.exe -v1 -l -o --ff-parameters-filename=</span><span class="si">%s</span><span class="s2"> --moveset-mode=</span><span class="si">%s</span><span class="s2"> </span><span class="se">\</span>
-<span class="s2">                  --displace-delta=</span><span class="si">%d</span><span class="s2"> --temperature=</span><span class="si">%f</span><span class="s2"> --temperature-tuning-mode=</span><span class="si">%s</span><span class="s2"> --nb-samples=</span><span class="si">%d</span><span class="s2"> </span><span class="se">\</span>
-<span class="s2">                  --directory=</span><span class="si">%s</span><span class="s2">&quot;</span> \
-                  <span class="o">%</span> <span class="p">(</span><span class="n">ffParameters</span><span class="p">,</span> <span class="n">movesetMode</span><span class="p">,</span> <span class="n">delta</span><span class="p">,</span> <span class="n">temperature</span><span class="p">,</span> <span class="n">tempMode</span><span class="p">,</span> <span class="n">nbSamples</span><span class="p">,</span> <span class="n">odir</span><span class="p">)</span>
-        <span class="n">os</span><span class="o">.</span><span class="n">system</span><span class="p">(</span><span class="n">cmd</span><span class="p">)</span>
-        
-        <span class="n">cmd</span> <span class="o">=</span> <span class="s2">&quot;ls </span><span class="si">%s</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">odir</span>
-        <span class="n">ofnames</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">popen</span><span class="p">(</span><span class="n">cmd</span><span class="p">)</span><span class="o">.</span><span class="n">readlines</span><span class="p">()</span>
-        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;All output files:&quot;</span><span class="p">,</span><span class="n">ofnames</span><span class="p">)</span>
-    <span class="k">else</span><span class="p">:</span>
-        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Executable not found&quot;</span><span class="p">)</span>
-        
-<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Marker : Calculation Started&quot;</span><span class="p">)</span>
-<span class="n">runTRRTForBLN69</span><span class="p">(</span><span class="s2">&quot;data/bln69.xml&quot;</span><span class="p">,</span> <span class="n">initSample</span> <span class="o">=</span> <span class="s2">&quot;data/bln69_global_minimum.txt&quot;</span><span class="p">)</span>      
-<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Marker : Calculation Ended&quot;</span><span class="p">)</span>
-</pre></div>
-
-</div>
-</div>
-</div>
-
-<div class="output_wrapper">
-<div class="output">
-
-
-<div class="output_area">
-
-<div class="prompt"></div>
-
-
-<div class="output_subarea output_stream output_stdout output_text">
-<pre>Marker : Calculation Started
-Using executable /user/fcazals/home/projects/proj-soft/sbl-install/bin/sbl-landexp-TRRT-BLN.exe
-
-All output files: [&#39;sbl-landexp-TRRT-BLN__temp_2__delta_5__epsh_0dot001__parameters_filename_bln69__init_file_bln69_global_minimum__moveset-mode_atomic__temperature_tuning_mode_probability__nb_samples_10__log.txt\n&#39;, &#39;sbl-landexp-TRRT-BLN__temp_2__delta_5__epsh_0dot001__parameters_filename_bln69__init_file_bln69_global_minimum__moveset-mode_atomic__temperature_tuning_mode_probability__nb_samples_10__minima_energies.txt\n&#39;, &#39;sbl-landexp-TRRT-BLN__temp_2__delta_5__epsh_0dot001__parameters_filename_bln69__init_file_bln69_global_minimum__moveset-mode_atomic__temperature_tuning_mode_probability__nb_samples_10__minima.txt\n&#39;, &#39;sbl-landexp-TRRT-BLN__temp_2__delta_5__epsh_0dot001__parameters_filename_bln69__init_file_bln69_global_minimum__moveset-mode_atomic__temperature_tuning_mode_probability__nb_samples_10__samples_energies.txt\n&#39;, &#39;sbl-landexp-TRRT-BLN__temp_2__delta_5__epsh_0dot001__parameters_filename_bln69__init_file_bln69_global_minimum__moveset-mode_atomic__temperature_tuning_mode_probability__nb_samples_10__samples.txt\n&#39;]
-Marker : Calculation Ended
-</pre>
-</div>
-</div>
-
-</div>
-</div>
-
-</div>
-<div class="cell border-box-sizing text_cell rendered"><div class="prompt input_prompt">
-</div>
-<div class="inner_cell">
-<div class="text_cell_render border-box-sizing rendered_html">
-<p><img src="attachment:trrt-trigo-50.png" alt="trrt-trigo-50.png"></p>
-<center>Exploration of T-RRT after 50 iterations on a landscape from a trigonometric function</center>
-</div>
-</div>
-</div>
-<div class="cell border-box-sizing text_cell rendered"><div class="prompt input_prompt">
-</div>
-<div class="inner_cell">
-<div class="text_cell_render border-box-sizing rendered_html">
-<h2 id="Using-a-hybrid-algorithm-(Hybrid)-combining-BH-and-T-RRT">Using a hybrid algorithm (Hybrid) combining BH and T-RRT<a class="anchor-link" href="#Using-a-hybrid-algorithm-(Hybrid)-combining-BH-and-T-RRT">&#182;</a></h2><p>Intuitively, our hybrid algorithm may be seen as a variant of <b>BH</b> in which, instead of systematically extending the local minimum just found, the Voronoi bias rule from <b>T-RRT</b> is used every $b ( &gt; 1)$ <b>BH</b> steps, in order to select the local minimum to be extended. In the following, the parameter $b$ is called the switch parameter. Similarly to <b>T-RRT</b>, the algorithm generates a tree connecting local minima. In <b>Hybrid</b>, however, this tree can be partitioned into threads, each thread consisting of local minima generated by a contiguous sequence of extensions and quenches of <b>BH</b>.</p>
-<p>More precisely, <b>Hybrid</b> uses the following five functions to instantiate the generic algorithm :</p>
-<ul>
-<li><p><b>SelectConformationToExtend</b>: once every $b$ steps, the Voronoi bias is used to select the local minimum to be extended. For the remaining steps, the sample to be extended is the last local minimum generated.</p>
-</li>
-<li><p><b>ExtendConformation</b>: the extension strategy is identical to that used in <b>BH</b> (NB: this departs from <b>T-RRT</b> in that here a move set is used, as opposed to an interpolation scheme.)</p>
-</li>
-<li><p><b>AcceptConformation</b>: the acceptance test is identical to that used in <b>BH</b>.</p>
-</li>
-<li><p><b>RecordConformation</b>: the record step is identical to that used in <b>BH</b>.</p>
-</li>
-<li><p><b>UpdateMoveSetParameters</b>: upon starting a new thread, i.e. upon selecting a sample to extend using the Voronoi bias rule, the step size is re-initialized.</p>
-</li>
-<li><p><b>UpdateAcceptanceTestParameters</b>: similar to <b>UpdateMoveSetParameters</b> – temperature is re-initialized.</p>
-</li>
-</ul>
-<p>The following important remarks are in order:</p>
-<ul>
-<li><p>The switch parameter $b$ can be optimized to best exploit features of a given PEL.</p>
-</li>
-<li><p>For the extension strategy, using a move set (rather than the interpolation in <b>T-RRT</b>) provides much more flexibility. This turns out to be critical to focus the exploration on low energy regions.</p>
-</li>
-<li><p>In the parameter update step, resetting the parameters upon starting a new thread is also critical, as this allows locally adapting the parameters to the landscape. Because <b>T-RRT</b> explores very diverse regions of the PEL thanks to the Voronoi bias rule, failure to reinitialize may result in using inappropriate parameter values. We note in passing that an alternative to the reset was tested in which each local minimum was stored with the parameters it was discovered with–see comments on the memory mechanism in the Results section.</p>
-</li>
-<li><p>A key operation in <b>T-RRT</b> is that of locating the nearest neighbor $p_n$ of the random sample $p_r$, as $p_n$ is the node undergoing the extension. To facilitate this step, we use data structures designed for searching nearest neighbors in metric spaces, namely random forests of metric trees. Practically, since the move set is implemented in Cartesian coordinates, the metric used for nearest neighbor queries is the RMSD.</p>
-</li>
-</ul>
-<p><img src="attachment:hybrid-is-threads.png" alt="hybrid-is-threads.png"></p>
-<center><b>The Hybrid algorithm.</b>
-    <b>Hybrid</b> consists of interleaving calls to <b>T-RRT</b> and <b>BH</b>. In this cartoon, starting from the initial configuration (black dot), one step of <b>T-RRT</b> is performed after every three steps of <b>BH</b> (i.e., $b=3$). The local minima generated by a contiguous sequence of <b>BH</b> extensions and quenches are represented with the same color. Each such set of local minima is also called a thread. Thus, in this example, <b>Hybrid>/b> has generated four threads of size three.</center><p>The options of the <b>runHybridForBLN69</b> method in the next cell are:</p>
-<ul>
-<li><em>ffParameters</em>: XML file listing the force field parameters for BLN69</li>
-<li><em>initSample</em>: plain text file listing at least one conformation for initaliwing the explorer</li>
-<li><em>movesetMode</em>: moveset method (global, interpolation)</li>
+<li><em>movesetMode</em>: moveset method (atomic, global, interpolation)</li>
 <li><em>delta</em>: number of steps after what the algorithm attempts to adapt</li>
 <li><em>temperature</em>: initial temperature used in the acceptance test</li>
 <li><em>tempMode</em>: updating method after the acceptance test (default, probability or energy-range</li>
@@ -12132,39 +11969,60 @@ Marker : Calculation Ended
 <span class="kn">import</span> <span class="nn">pdb</span>
 <span class="kn">import</span> <span class="nn">shutil</span> <span class="c1"># python 3 only</span>
 
-<span class="k">def</span> <span class="nf">runHybridForBLN69</span><span class="p">(</span><span class="n">ffParameters</span><span class="p">,</span> <span class="n">initSample</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">movesetMode</span> <span class="o">=</span> <span class="s2">&quot;atomic&quot;</span><span class="p">,</span> <span class="n">delta</span> <span class="o">=</span> <span class="mi">5</span><span class="p">,</span> <span class="n">temperature</span> <span class="o">=</span> <span class="mf">2.</span><span class="p">,</span>\
-                      <span class="n">tempMode</span> <span class="o">=</span> <span class="s2">&quot;probability&quot;</span><span class="p">,</span> <span class="n">nbSamples</span> <span class="o">=</span> <span class="mi">10</span><span class="p">):</span>
+<span class="k">def</span> <span class="nf">runBLN69</span><span class="p">(</span><span class="n">algorithm</span><span class="p">,</span> <span class="n">ffParameters</span> <span class="o">=</span> <span class="s2">&quot;data/bln69.xml&quot;</span><span class="p">,</span> <span class="n">initSample</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">movesetMode</span> <span class="o">=</span> <span class="s2">&quot;atomic&quot;</span><span class="p">,</span> <span class="n">delta</span> <span class="o">=</span> <span class="mi">5</span><span class="p">,</span> <span class="n">temperature</span> <span class="o">=</span> <span class="mf">2.</span><span class="p">,</span> \
+             <span class="n">tempMode</span> <span class="o">=</span> <span class="s2">&quot;probability&quot;</span><span class="p">,</span> <span class="n">nbSamples</span> <span class="o">=</span> <span class="mi">10</span><span class="p">):</span>
 
-    <span class="n">odir</span> <span class="o">=</span> <span class="s2">&quot;tmp-results&quot;</span>
+    <span class="n">odir</span> <span class="o">=</span> <span class="s2">&quot;tmp-results-BLN-</span><span class="si">%s</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">algorithm</span> 
     <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">odir</span><span class="p">):</span>
         <span class="n">os</span><span class="o">.</span><span class="n">system</span><span class="p">(</span><span class="s2">&quot;rm -rf </span><span class="si">%s</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">odir</span><span class="p">)</span>
     <span class="n">os</span><span class="o">.</span><span class="n">system</span><span class="p">(</span> <span class="p">(</span><span class="s2">&quot;mkdir </span><span class="si">%s</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">odir</span><span class="p">)</span> <span class="p">)</span>
     
+    <span class="n">program</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="k">if</span> <span class="n">algorithm</span> <span class="o">==</span> <span class="s2">&quot;BH&quot;</span><span class="p">:</span>
+        <span class="n">program</span> <span class="o">=</span> <span class="s2">&quot;sbl-landexp-BH-BLN.exe&quot;</span>
+    <span class="k">elif</span> <span class="n">algorithm</span> <span class="o">==</span> <span class="s2">&quot;TRRT&quot;</span><span class="p">:</span>
+        <span class="n">program</span> <span class="o">=</span> <span class="s2">&quot;sbl-landexp-TRRT-BLN.exe&quot;</span>
+    <span class="k">elif</span> <span class="n">algorithm</span> <span class="o">==</span> <span class="s2">&quot;hybrid&quot;</span><span class="p">:</span>
+        <span class="n">program</span> <span class="o">=</span> <span class="s2">&quot;sbl-landexp-hybrid-BH-TRRT-BLN.exe&quot;</span>
     <span class="c1"># check executable exists and is visible</span>
-    <span class="n">exe</span> <span class="o">=</span> <span class="n">shutil</span><span class="o">.</span><span class="n">which</span><span class="p">(</span><span class="s2">&quot;sbl-landexp-hybrid-BH-TRRT-BLN.exe&quot;</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">exe</span><span class="p">:</span>
-        <span class="nb">print</span><span class="p">((</span><span class="s2">&quot;Using executable </span><span class="si">%s</span><span class="se">\n</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">exe</span><span class="p">))</span>
-        
-        <span class="k">if</span> <span class="n">initSample</span><span class="p">:</span>
-            <span class="n">cmd</span> <span class="o">=</span> <span class="s2">&quot;sbl-landexp-hybrid-BH-TRRT-BLN.exe -v1 -l -o --ff-parameters-filename=</span><span class="si">%s</span><span class="s2"> </span><span class="se">\</span>
-<span class="s2">                  --init-sample=</span><span class="si">%s</span><span class="s2"> --moveset-mode=</span><span class="si">%s</span><span class="s2"> --displace-delta=</span><span class="si">%d</span><span class="s2"> --temperature=</span><span class="si">%f</span><span class="s2"> </span><span class="se">\</span>
-<span class="s2">                  --temperature-tuning-mode=</span><span class="si">%s</span><span class="s2"> --nb-samples=</span><span class="si">%d</span><span class="s2"> --directory=</span><span class="si">%s</span><span class="s2">&quot;</span> \
-                  <span class="o">%</span> <span class="p">(</span><span class="n">ffParameters</span><span class="p">,</span> <span class="n">initSample</span><span class="p">,</span> <span class="n">movesetMode</span><span class="p">,</span> <span class="n">delta</span><span class="p">,</span> <span class="n">temperature</span><span class="p">,</span> <span class="n">tempMode</span><span class="p">,</span> <span class="n">nbSamples</span><span class="p">,</span> <span class="n">odir</span><span class="p">)</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="n">cmd</span> <span class="o">=</span> <span class="s2">&quot;sbl-landexp-hybrid-BH-TRRT-BLN.exe -v1 -l -o --ff-parameters-filename=</span><span class="si">%s</span><span class="s2"> </span><span class="se">\</span>
-<span class="s2">                  --moveset-mode=</span><span class="si">%s</span><span class="s2"> --displace-delta=</span><span class="si">%d</span><span class="s2"> --temperature=</span><span class="si">%f</span><span class="s2"> --temperature-tuning-mode=</span><span class="si">%s</span><span class="s2"> </span><span class="se">\</span>
-<span class="s2">                  --nb-samples=</span><span class="si">%d</span><span class="s2"> --directory=</span><span class="si">%s</span><span class="s2">&quot;</span> \
-                  <span class="o">%</span> <span class="p">(</span><span class="n">ffParameters</span><span class="p">,</span> <span class="n">movesetMode</span><span class="p">,</span> <span class="n">delta</span><span class="p">,</span> <span class="n">temperature</span><span class="p">,</span> <span class="n">tempMode</span><span class="p">,</span> <span class="n">nbSamples</span><span class="p">,</span> <span class="n">odir</span><span class="p">)</span>
-        <span class="n">os</span><span class="o">.</span><span class="n">system</span><span class="p">(</span><span class="n">cmd</span><span class="p">)</span>
-        
-        <span class="n">cmd</span> <span class="o">=</span> <span class="s2">&quot;ls </span><span class="si">%s</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">odir</span>
-        <span class="n">ofnames</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">popen</span><span class="p">(</span><span class="n">cmd</span><span class="p">)</span><span class="o">.</span><span class="n">readlines</span><span class="p">()</span>
-        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;All output files:&quot;</span><span class="p">,</span><span class="n">ofnames</span><span class="p">)</span>
+    <span class="n">exe</span> <span class="o">=</span> <span class="n">shutil</span><span class="o">.</span><span class="n">which</span><span class="p">(</span><span class="n">program</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">exe</span><span class="p">:</span>
+        <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="s2">&quot;Executable </span><span class="si">%s</span><span class="s2"> not found, exiting&quot;</span> <span class="o">%</span> <span class="n">program</span><span class="p">)</span>
+    
+    <span class="nb">print</span><span class="p">((</span><span class="s2">&quot;Using executable </span><span class="si">%s</span><span class="se">\n</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">exe</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">initSample</span><span class="p">:</span>
+        <span class="n">cmd</span> <span class="o">=</span> <span class="s2">&quot;</span><span class="si">%s</span><span class="s2"> -v1 -l -o --sampling-viewer vmd --ff-parameters-filename=</span><span class="si">%s</span><span class="s2"> --init-sample=</span><span class="si">%s</span><span class="s2"> </span><span class="se">\</span>
+<span class="s2">                --moveset-mode=</span><span class="si">%s</span><span class="s2"> --temperature=</span><span class="si">%f</span><span class="s2"> </span><span class="se">\</span>
+<span class="s2">                --temperature-tuning-mode=</span><span class="si">%s</span><span class="s2"> --nb-samples=</span><span class="si">%d</span><span class="s2"> --directory=</span><span class="si">%s</span><span class="s2">&quot;</span> \
+                <span class="o">%</span> <span class="p">(</span><span class="n">program</span><span class="p">,</span> <span class="n">ffParameters</span><span class="p">,</span> <span class="n">initSample</span><span class="p">,</span> <span class="n">movesetMode</span><span class="p">,</span> <span class="n">temperature</span><span class="p">,</span> <span class="n">tempMode</span><span class="p">,</span> <span class="n">nbSamples</span><span class="p">,</span> <span class="n">odir</span><span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
-        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Executable not found&quot;</span><span class="p">)</span>
+        <span class="n">cmd</span> <span class="o">=</span> <span class="s2">&quot;</span><span class="si">%s</span><span class="s2"> -v1 -l -o --sampling-viewer vmd --ff-parameters-filename=</span><span class="si">%s</span><span class="s2"> --moveset-mode=</span><span class="si">%s</span><span class="s2"> </span><span class="se">\</span>
+<span class="s2">                --temperature=</span><span class="si">%f</span><span class="s2"> --temperature-tuning-mode=</span><span class="si">%s</span><span class="s2"> </span><span class="se">\</span>
+<span class="s2">                --nb-samples=</span><span class="si">%d</span><span class="s2"> --directory=</span><span class="si">%s</span><span class="s2">&quot;</span> \
+                <span class="o">%</span> <span class="p">(</span><span class="n">program</span><span class="p">,</span> <span class="n">ffParameters</span><span class="p">,</span> <span class="n">movesetMode</span><span class="p">,</span> <span class="n">temperature</span><span class="p">,</span> <span class="n">tempMode</span><span class="p">,</span> <span class="n">nbSamples</span><span class="p">,</span> <span class="n">odir</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">algorithm</span> <span class="o">!=</span> <span class="s2">&quot;TRRT&quot;</span><span class="p">:</span>
+        <span class="n">cmd</span> <span class="o">+=</span> <span class="s2">&quot; --adaptive-displace-delta=</span><span class="si">%d</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">delta</span>
+    <span class="n">os</span><span class="o">.</span><span class="n">system</span><span class="p">(</span><span class="n">cmd</span><span class="p">)</span>
         
-<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Marker : Calculation Started&quot;</span><span class="p">)</span>
-<span class="n">runHybridForBLN69</span><span class="p">(</span><span class="s2">&quot;data/bln69.xml&quot;</span><span class="p">,</span> <span class="n">initSample</span> <span class="o">=</span> <span class="s2">&quot;data/bln69_global_minimum.txt&quot;</span><span class="p">)</span>     
+    <span class="n">cmd</span> <span class="o">=</span> <span class="s2">&quot;ls </span><span class="si">%s</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">odir</span>
+    <span class="n">ofnames</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">popen</span><span class="p">(</span><span class="n">cmd</span><span class="p">)</span><span class="o">.</span><span class="n">readlines</span><span class="p">()</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;All output files:&quot;</span><span class="p">,</span><span class="n">ofnames</span><span class="p">)</span>
+</pre></div>
+
+</div>
+</div>
+</div>
+
+</div>
+<div class="cell border-box-sizing code_cell rendered">
+<div class="input">
+<div class="prompt input_prompt">In&nbsp;[5]:</div>
+<div class="inner_cell">
+    <div class="input_area">
+<div class=" highlight hl-ipython3"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Marker : Calculation Started&quot;</span><span class="p">)</span>
+<span class="n">runBLN69</span><span class="p">(</span><span class="s2">&quot;BH&quot;</span><span class="p">,</span> <span class="n">initSample</span> <span class="o">=</span> <span class="s2">&quot;data/bln69_global_minimum.txt&quot;</span><span class="p">)</span>
+<span class="c1">#runBLN69(&quot;TRRT&quot;, initSample = &quot;data/bln69_global_minimum.txt&quot;)</span>
+<span class="c1">#runBLN69(&quot;hybrid&quot;, initSample = &quot;data/bln69_global_minimum.txt&quot;)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Marker : Calculation Ended&quot;</span><span class="p">)</span>
 </pre></div>
 
@@ -12183,9 +12041,125 @@ Marker : Calculation Ended
 
 <div class="output_subarea output_stream output_stdout output_text">
 <pre>Marker : Calculation Started
-Using executable /user/fcazals/home/projects/proj-soft/sbl-install/bin/sbl-landexp-hybrid-BH-TRRT-BLN.exe
+Using executable /user/fcazals/home/projects/proj-soft/sbl-install/bin/sbl-landexp-BH-BLN.exe
 
-All output files: [&#39;sbl-landexp-hybrid-BH-TRRT-BLN__temp_2__delta_5__epsh_0dot001__parameters_filename_bln69__init_file_bln69_global_minimum__main_select_100__moveset-mode_atomic__displace_delta_5__temperature_tuning_mode_probability__nb_samples_10__log.txt\n&#39;]
+All output files: [&#39;sbl-landexp-BH-BLN__temp_2__delta_0dot2__epsh_0dot001__parameters_filename_bln69__init_file_bln69_global_minimum__moveset-mode_atomic__displace_delta_5__temperature_tuning_mode_probability__nb_samples_10__log.txt\n&#39;, &#39;sbl-landexp-BH-BLN__temp_2__delta_0dot2__epsh_0dot001__parameters_filename_bln69__init_file_bln69_global_minimum__moveset-mode_atomic__displace_delta_5__temperature_tuning_mode_probability__nb_samples_10__minima10.pdb\n&#39;, &#39;sbl-landexp-BH-BLN__temp_2__delta_0dot2__epsh_0dot001__parameters_filename_bln69__init_file_bln69_global_minimum__moveset-mode_atomic__displace_delta_5__temperature_tuning_mode_probability__nb_samples_10__minima11.pdb\n&#39;, &#39;sbl-landexp-BH-BLN__temp_2__delta_0dot2__epsh_0dot001__parameters_filename_bln69__init_file_bln69_global_minimum__moveset-mode_atomic__displace_delta_5__temperature_tuning_mode_probability__nb_samples_10__minima1.pdb\n&#39;, &#39;sbl-landexp-BH-BLN__temp_2__delta_0dot2__epsh_0dot001__parameters_filename_bln69__init_file_bln69_global_minimum__moveset-mode_atomic__displace_delta_5__temperature_tuning_mode_probability__nb_samples_10__minima2.pdb\n&#39;, &#39;sbl-landexp-BH-BLN__temp_2__delta_0dot2__epsh_0dot001__parameters_filename_bln69__init_file_bln69_global_minimum__moveset-mode_atomic__displace_delta_5__temperature_tuning_mode_probability__nb_samples_10__minima3.pdb\n&#39;, &#39;sbl-landexp-BH-BLN__temp_2__delta_0dot2__epsh_0dot001__parameters_filename_bln69__init_file_bln69_global_minimum__moveset-mode_atomic__displace_delta_5__temperature_tuning_mode_probability__nb_samples_10__minima4.pdb\n&#39;, &#39;sbl-landexp-BH-BLN__temp_2__delta_0dot2__epsh_0dot001__parameters_filename_bln69__init_file_bln69_global_minimum__moveset-mode_atomic__displace_delta_5__temperature_tuning_mode_probability__nb_samples_10__minima5.pdb\n&#39;, &#39;sbl-landexp-BH-BLN__temp_2__delta_0dot2__epsh_0dot001__parameters_filename_bln69__init_file_bln69_global_minimum__moveset-mode_atomic__displace_delta_5__temperature_tuning_mode_probability__nb_samples_10__minima6.pdb\n&#39;, &#39;sbl-landexp-BH-BLN__temp_2__delta_0dot2__epsh_0dot001__parameters_filename_bln69__init_file_bln69_global_minimum__moveset-mode_atomic__displace_delta_5__temperature_tuning_mode_probability__nb_samples_10__minima7.pdb\n&#39;, &#39;sbl-landexp-BH-BLN__temp_2__delta_0dot2__epsh_0dot001__parameters_filename_bln69__init_file_bln69_global_minimum__moveset-mode_atomic__displace_delta_5__temperature_tuning_mode_probability__nb_samples_10__minima8.pdb\n&#39;, &#39;sbl-landexp-BH-BLN__temp_2__delta_0dot2__epsh_0dot001__parameters_filename_bln69__init_file_bln69_global_minimum__moveset-mode_atomic__displace_delta_5__temperature_tuning_mode_probability__nb_samples_10__minima9.pdb\n&#39;, &#39;sbl-landexp-BH-BLN__temp_2__delta_0dot2__epsh_0dot001__parameters_filename_bln69__init_file_bln69_global_minimum__moveset-mode_atomic__displace_delta_5__temperature_tuning_mode_probability__nb_samples_10__minima_energies.txt\n&#39;, &#39;sbl-landexp-BH-BLN__temp_2__delta_0dot2__epsh_0dot001__parameters_filename_bln69__init_file_bln69_global_minimum__moveset-mode_atomic__displace_delta_5__temperature_tuning_mode_probability__nb_samples_10__minima.txt\n&#39;, &#39;sbl-landexp-BH-BLN__temp_2__delta_0dot2__epsh_0dot001__parameters_filename_bln69__init_file_bln69_global_minimum__moveset-mode_atomic__displace_delta_5__temperature_tuning_mode_probability__nb_samples_10__minima.vmd\n&#39;, &#39;sbl-landexp-BH-BLN__temp_2__delta_0dot2__epsh_0dot001__parameters_filename_bln69__init_file_bln69_global_minimum__moveset-mode_atomic__displace_delta_5__temperature_tuning_mode_probability__nb_samples_10__samples_energies.txt\n&#39;, &#39;sbl-landexp-BH-BLN__temp_2__delta_0dot2__epsh_0dot001__parameters_filename_bln69__init_file_bln69_global_minimum__moveset-mode_atomic__displace_delta_5__temperature_tuning_mode_probability__nb_samples_10__samples.txt\n&#39;]
+Marker : Calculation Ended
+</pre>
+</div>
+</div>
+
+</div>
+</div>
+
+</div>
+<div class="cell border-box-sizing text_cell rendered"><div class="prompt input_prompt">
+</div>
+<div class="inner_cell">
+<div class="text_cell_render border-box-sizing rendered_html">
+<h2 id="Example-:-penta-alanine-(Ala5)">Example : penta-alanine (Ala5)<a class="anchor-link" href="#Example-:-penta-alanine-(Ala5)">&#182;</a></h2><p>The options of the <b>runAla5</b> method in the next cell are:</p>
+<ul>
+<li><em>algorithm</em>: algorithm to use (BH, TRRT, hybrid)</li>
+<li><em>pdb</em>: PDB file of the input peptide</li>
+<li><em>ffType</em>: type of the force field (amber or charmm) </li>
+<li><em>ffParameters</em>: XML file listing the force field parameters</li>
+<li><em>initSample</em>: plain text file listing at least one conformation for initaliwing the explorer</li>
+<li><em>movesetMode</em>: moveset method (atomic, global, interpolation)</li>
+<li><em>delta</em>: number of steps after what the algorithm attempts to adapt</li>
+<li><em>temperature</em>: initial temperature used in the acceptance test</li>
+<li><em>tempMode</em>: updating method after the acceptance test (default, probability or energy-range</li>
+<li><em>nbSamples</em>: number of samples to record before stopping the algorithm</li>
+</ul>
+
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing code_cell rendered">
+<div class="input">
+<div class="prompt input_prompt">In&nbsp;[6]:</div>
+<div class="inner_cell">
+    <div class="input_area">
+<div class=" highlight hl-ipython3"><pre><span></span><span class="kn">import</span> <span class="nn">re</span>  <span class="c1">#regular expressions</span>
+<span class="kn">import</span> <span class="nn">sys</span> <span class="c1">#misc system</span>
+<span class="kn">import</span> <span class="nn">os</span>
+<span class="kn">import</span> <span class="nn">pdb</span>
+<span class="kn">import</span> <span class="nn">shutil</span> <span class="c1"># python 3 only</span>
+
+<span class="k">def</span> <span class="nf">runAla5</span><span class="p">(</span><span class="n">algorithm</span><span class="p">,</span> <span class="n">pdb</span><span class="p">,</span> <span class="n">ffType</span> <span class="o">=</span> <span class="s2">&quot;amber&quot;</span><span class="p">,</span> <span class="n">ffParameters</span> <span class="o">=</span> <span class="s2">&quot;data/amber.xml&quot;</span><span class="p">,</span> <span class="n">initSample</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">movesetMode</span> <span class="o">=</span> <span class="s2">&quot;atomic&quot;</span><span class="p">,</span> <span class="n">delta</span> <span class="o">=</span> <span class="mi">5</span><span class="p">,</span> <span class="n">temperature</span> <span class="o">=</span> <span class="mf">2.</span><span class="p">,</span> \
+             <span class="n">tempMode</span> <span class="o">=</span> <span class="s2">&quot;probability&quot;</span><span class="p">,</span> <span class="n">nbSamples</span> <span class="o">=</span> <span class="mi">10</span><span class="p">):</span>
+
+    <span class="n">odir</span> <span class="o">=</span> <span class="s2">&quot;tmp-results-ala5-</span><span class="si">%s</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">algorithm</span> 
+    <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">odir</span><span class="p">):</span>
+        <span class="n">os</span><span class="o">.</span><span class="n">system</span><span class="p">(</span><span class="s2">&quot;rm -rf </span><span class="si">%s</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">odir</span><span class="p">)</span>
+    <span class="n">os</span><span class="o">.</span><span class="n">system</span><span class="p">(</span> <span class="p">(</span><span class="s2">&quot;mkdir </span><span class="si">%s</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">odir</span><span class="p">)</span> <span class="p">)</span>
+    
+    <span class="n">program</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="k">if</span> <span class="n">algorithm</span> <span class="o">==</span> <span class="s2">&quot;BH&quot;</span><span class="p">:</span>
+        <span class="n">program</span> <span class="o">=</span> <span class="s2">&quot;sbl-landexp-BH-atomic.exe&quot;</span>
+    <span class="k">elif</span> <span class="n">algorithm</span> <span class="o">==</span> <span class="s2">&quot;TRRT&quot;</span><span class="p">:</span>
+        <span class="n">program</span> <span class="o">=</span> <span class="s2">&quot;sbl-landexp-TRRT-atomic.exe&quot;</span>
+    <span class="k">elif</span> <span class="n">algorithm</span> <span class="o">==</span> <span class="s2">&quot;hybrid&quot;</span><span class="p">:</span>
+        <span class="n">program</span> <span class="o">=</span> <span class="s2">&quot;sbl-landexp-hybrid-BH-TRRT-atomic.exe&quot;</span>
+    <span class="c1"># check executable exists and is visible</span>
+    <span class="n">exe</span> <span class="o">=</span> <span class="n">shutil</span><span class="o">.</span><span class="n">which</span><span class="p">(</span><span class="n">program</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">exe</span><span class="p">:</span>
+        <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="s2">&quot;Executable </span><span class="si">%s</span><span class="s2"> not found, exiting&quot;</span> <span class="o">%</span> <span class="n">program</span><span class="p">)</span>
+    
+    <span class="nb">print</span><span class="p">((</span><span class="s2">&quot;Using executable </span><span class="si">%s</span><span class="se">\n</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">exe</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">initSample</span><span class="p">:</span>
+        <span class="n">cmd</span> <span class="o">=</span> <span class="s2">&quot;</span><span class="si">%s</span><span class="s2"> -v1 -l -o --sampling-viewer vmd --cs-pdb-files=</span><span class="si">%s</span><span class="s2"> --ff-type=</span><span class="si">%s</span><span class="s2"> --ff-parameters-filename=</span><span class="si">%s</span><span class="s2"> --init-sample=</span><span class="si">%s</span><span class="s2"> </span><span class="se">\</span>
+<span class="s2">                --moveset-mode=</span><span class="si">%s</span><span class="s2"> --temperature=</span><span class="si">%f</span><span class="s2"> </span><span class="se">\</span>
+<span class="s2">                --temperature-tuning-mode=</span><span class="si">%s</span><span class="s2"> --nb-samples=</span><span class="si">%d</span><span class="s2"> --directory=</span><span class="si">%s</span><span class="s2">&quot;</span> \
+                <span class="o">%</span> <span class="p">(</span><span class="n">program</span><span class="p">,</span> <span class="n">pdb</span><span class="p">,</span> <span class="n">ffType</span><span class="p">,</span> <span class="n">ffParameters</span><span class="p">,</span> <span class="n">initSample</span><span class="p">,</span> <span class="n">movesetMode</span><span class="p">,</span> <span class="n">temperature</span><span class="p">,</span> <span class="n">tempMode</span><span class="p">,</span> <span class="n">nbSamples</span><span class="p">,</span> <span class="n">odir</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">cmd</span> <span class="o">=</span> <span class="s2">&quot;</span><span class="si">%s</span><span class="s2"> -v1 -l -o --sampling-viewer vmd --cs-pdb-files=</span><span class="si">%s</span><span class="s2"> --ff-type=</span><span class="si">%s</span><span class="s2"> --ff-parameters-filename=</span><span class="si">%s</span><span class="s2"> --moveset-mode=</span><span class="si">%s</span><span class="s2"> </span><span class="se">\</span>
+<span class="s2">                --temperature=</span><span class="si">%f</span><span class="s2"> --temperature-tuning-mode=</span><span class="si">%s</span><span class="s2"> </span><span class="se">\</span>
+<span class="s2">                --nb-samples=</span><span class="si">%d</span><span class="s2"> --directory=</span><span class="si">%s</span><span class="s2">&quot;</span> \
+                <span class="o">%</span> <span class="p">(</span><span class="n">program</span><span class="p">,</span> <span class="n">pdb</span><span class="p">,</span> <span class="n">ffType</span><span class="p">,</span> <span class="n">ffParameters</span><span class="p">,</span> <span class="n">movesetMode</span><span class="p">,</span> <span class="n">temperature</span><span class="p">,</span> <span class="n">tempMode</span><span class="p">,</span> <span class="n">nbSamples</span><span class="p">,</span> <span class="n">odir</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">algorithm</span> <span class="o">!=</span> <span class="s2">&quot;TRRT&quot;</span><span class="p">:</span>
+        <span class="n">cmd</span> <span class="o">+=</span> <span class="s2">&quot; --adaptive-displace-delta=</span><span class="si">%d</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">delta</span>
+    <span class="n">os</span><span class="o">.</span><span class="n">system</span><span class="p">(</span><span class="n">cmd</span><span class="p">)</span>
+        
+    <span class="n">cmd</span> <span class="o">=</span> <span class="s2">&quot;ls </span><span class="si">%s</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">odir</span>
+    <span class="n">ofnames</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">popen</span><span class="p">(</span><span class="n">cmd</span><span class="p">)</span><span class="o">.</span><span class="n">readlines</span><span class="p">()</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;All output files:&quot;</span><span class="p">,</span><span class="n">ofnames</span><span class="p">)</span>
+</pre></div>
+
+</div>
+</div>
+</div>
+
+</div>
+<div class="cell border-box-sizing code_cell rendered">
+<div class="input">
+<div class="prompt input_prompt">In&nbsp;[7]:</div>
+<div class="inner_cell">
+    <div class="input_area">
+<div class=" highlight hl-ipython3"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Marker : Calculation Started&quot;</span><span class="p">)</span>
+<span class="n">runAla5</span><span class="p">(</span><span class="s2">&quot;BH&quot;</span><span class="p">,</span> <span class="n">pdb</span><span class="o">=</span><span class="s2">&quot;data/ala5.pdb&quot;</span><span class="p">,</span> <span class="n">initSample</span> <span class="o">=</span> <span class="s2">&quot;data/ala5.txt&quot;</span><span class="p">)</span>
+<span class="c1">#runAla5(&quot;TRRT&quot;, pdb=&quot;data/ala5.pdb&quot;, initSample = &quot;data/ala5.txt&quot;)</span>
+<span class="c1">#runAla5(&quot;hybrid&quot;, pdb=&quot;data/ala5.pdb&quot;, initSample = &quot;data/ala5.txt&quot;)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Marker : Calculation Ended&quot;</span><span class="p">)</span>
+</pre></div>
+
+</div>
+</div>
+</div>
+
+<div class="output_wrapper">
+<div class="output">
+
+
+<div class="output_area">
+
+<div class="prompt"></div>
+
+
+<div class="output_subarea output_stream output_stdout output_text">
+<pre>Marker : Calculation Started
+Using executable /user/fcazals/home/projects/proj-soft/sbl-install/bin/sbl-landexp-BH-atomic.exe
+
+All output files: [&#39;sbl-landexp-BH-atomic__temp_2__delta_0dot2__epsh_0dot001__parameters_filename_amber__cs_pdb_files_ala5__init_file_ala5__moveset-mode_atomic__displace_delta_5__temperature_tuning_mode_probability__nb_samples_10__log.txt\n&#39;, &#39;sbl-landexp-BH-atomic__temp_2__delta_0dot2__epsh_0dot001__parameters_filename_amber__cs_pdb_files_ala5__init_file_ala5__moveset-mode_atomic__displace_delta_5__temperature_tuning_mode_probability__nb_samples_10__minima10.pdb\n&#39;, &#39;sbl-landexp-BH-atomic__temp_2__delta_0dot2__epsh_0dot001__parameters_filename_amber__cs_pdb_files_ala5__init_file_ala5__moveset-mode_atomic__displace_delta_5__temperature_tuning_mode_probability__nb_samples_10__minima11.pdb\n&#39;, &#39;sbl-landexp-BH-atomic__temp_2__delta_0dot2__epsh_0dot001__parameters_filename_amber__cs_pdb_files_ala5__init_file_ala5__moveset-mode_atomic__displace_delta_5__temperature_tuning_mode_probability__nb_samples_10__minima1.pdb\n&#39;, &#39;sbl-landexp-BH-atomic__temp_2__delta_0dot2__epsh_0dot001__parameters_filename_amber__cs_pdb_files_ala5__init_file_ala5__moveset-mode_atomic__displace_delta_5__temperature_tuning_mode_probability__nb_samples_10__minima2.pdb\n&#39;, &#39;sbl-landexp-BH-atomic__temp_2__delta_0dot2__epsh_0dot001__parameters_filename_amber__cs_pdb_files_ala5__init_file_ala5__moveset-mode_atomic__displace_delta_5__temperature_tuning_mode_probability__nb_samples_10__minima3.pdb\n&#39;, &#39;sbl-landexp-BH-atomic__temp_2__delta_0dot2__epsh_0dot001__parameters_filename_amber__cs_pdb_files_ala5__init_file_ala5__moveset-mode_atomic__displace_delta_5__temperature_tuning_mode_probability__nb_samples_10__minima4.pdb\n&#39;, &#39;sbl-landexp-BH-atomic__temp_2__delta_0dot2__epsh_0dot001__parameters_filename_amber__cs_pdb_files_ala5__init_file_ala5__moveset-mode_atomic__displace_delta_5__temperature_tuning_mode_probability__nb_samples_10__minima5.pdb\n&#39;, &#39;sbl-landexp-BH-atomic__temp_2__delta_0dot2__epsh_0dot001__parameters_filename_amber__cs_pdb_files_ala5__init_file_ala5__moveset-mode_atomic__displace_delta_5__temperature_tuning_mode_probability__nb_samples_10__minima6.pdb\n&#39;, &#39;sbl-landexp-BH-atomic__temp_2__delta_0dot2__epsh_0dot001__parameters_filename_amber__cs_pdb_files_ala5__init_file_ala5__moveset-mode_atomic__displace_delta_5__temperature_tuning_mode_probability__nb_samples_10__minima7.pdb\n&#39;, &#39;sbl-landexp-BH-atomic__temp_2__delta_0dot2__epsh_0dot001__parameters_filename_amber__cs_pdb_files_ala5__init_file_ala5__moveset-mode_atomic__displace_delta_5__temperature_tuning_mode_probability__nb_samples_10__minima8.pdb\n&#39;, &#39;sbl-landexp-BH-atomic__temp_2__delta_0dot2__epsh_0dot001__parameters_filename_amber__cs_pdb_files_ala5__init_file_ala5__moveset-mode_atomic__displace_delta_5__temperature_tuning_mode_probability__nb_samples_10__minima9.pdb\n&#39;, &#39;sbl-landexp-BH-atomic__temp_2__delta_0dot2__epsh_0dot001__parameters_filename_amber__cs_pdb_files_ala5__init_file_ala5__moveset-mode_atomic__displace_delta_5__temperature_tuning_mode_probability__nb_samples_10__minima_energies.txt\n&#39;, &#39;sbl-landexp-BH-atomic__temp_2__delta_0dot2__epsh_0dot001__parameters_filename_amber__cs_pdb_files_ala5__init_file_ala5__moveset-mode_atomic__displace_delta_5__temperature_tuning_mode_probability__nb_samples_10__minima.txt\n&#39;, &#39;sbl-landexp-BH-atomic__temp_2__delta_0dot2__epsh_0dot001__parameters_filename_amber__cs_pdb_files_ala5__init_file_ala5__moveset-mode_atomic__displace_delta_5__temperature_tuning_mode_probability__nb_samples_10__minima.vmd\n&#39;, &#39;sbl-landexp-BH-atomic__temp_2__delta_0dot2__epsh_0dot001__parameters_filename_amber__cs_pdb_files_ala5__init_file_ala5__moveset-mode_atomic__displace_delta_5__temperature_tuning_mode_probability__nb_samples_10__samples_energies.txt\n&#39;, &#39;sbl-landexp-BH-atomic__temp_2__delta_0dot2__epsh_0dot001__parameters_filename_amber__cs_pdb_files_ala5__init_file_ala5__moveset-mode_atomic__displace_delta_5__temperature_tuning_mode_probability__nb_samples_10__samples.txt\n&#39;]
 Marker : Calculation Ended
 </pre>
 </div>
