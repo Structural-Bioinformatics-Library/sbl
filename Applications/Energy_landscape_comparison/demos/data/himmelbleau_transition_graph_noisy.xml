@@ -10,14 +10,12 @@
 			<second>0.248</second>
 		</property_value>
 		<property_base class_id="3" tracking_level="0" version="0">
-			<sample class_id="4" tracking_level="0" version="0">
-				<coordinates>
-					<count>2</count>
-					<item_version>0</item_version>
-					<item>2.9798</item>
-					<item>1.9697</item>
-				</coordinates>
-			</sample>
+		  <coordinates>
+		    <count>2</count>
+		    <item_version>0</item_version>
+		    <item>2.9798</item>
+		    <item>1.9697</item>
+		  </coordinates>
 			<height>-2.4647999999999999</height>
 		</property_base>
 	</vertex_property>
@@ -27,14 +25,12 @@
 			<second>0.1704</second>
 		</property_value>
 		<property_base>
-			<sample>
 				<coordinates>
 					<count>2</count>
 					<item_version>0</item_version>
 					<item>3.5859000000000001</item>
 					<item>-1.9697</item>
 				</coordinates>
-			</sample>
 			<height>-2.4148000000000001</height>
 		</property_base>
 	</vertex_property>
@@ -44,14 +40,12 @@
 			<second>0.064000000000000001</second>
 		</property_value>
 		<property_base>
-			<sample>
 				<coordinates>
 					<count>2</count>
 					<item_version>0</item_version>
 					<item>3.4847999999999999</item>
 					<item>-1.3635999999999999</item>
 				</coordinates>
-			</sample>
 			<height>-0.30513000000000001</height>
 		</property_base>
 	</vertex_property>
@@ -61,14 +55,12 @@
 			<second>0.26179999999999998</second>
 		</property_value>
 		<property_base>
-			<sample>
 				<coordinates>
 					<count>2</count>
 					<item_version>0</item_version>
 					<item>-2.7778</item>
 					<item>2.9798</item>
 				</coordinates>
-			</sample>
 			<height>0.91000000000000003</height>
 		</property_base>
 	</vertex_property>
@@ -78,14 +70,12 @@
 			<second>0.23119999999999999</second>
 		</property_value>
 		<property_base>
-			<sample>
 				<coordinates>
 					<count>2</count>
 					<item_version>0</item_version>
 					<item>-3.5859000000000001</item>
 					<item>-3.1818</item>
 				</coordinates>
-			</sample>
 			<height>8.4322999999999997</height>
 		</property_base>
 	</vertex_property>
@@ -95,14 +85,12 @@
 			<second>0.0097000000000000003</second>
 		</property_value>
 		<property_base>
-			<sample>
 				<coordinates>
 					<count>2</count>
 					<item_version>0</item_version>
 					<item>3.4847999999999999</item>
 					<item>0.25252999999999998</item>
 				</coordinates>
-			</sample>
 			<height>9.0588999999999995</height>
 		</property_base>
 	</vertex_property>
@@ -112,14 +100,12 @@
 			<second>0.00050000000000000001</second>
 		</property_value>
 		<property_base>
-			<sample>
 				<coordinates>
 					<count>2</count>
 					<item_version>0</item_version>
 					<item>3.1818</item>
 					<item>-0.65656999999999999</item>
 				</coordinates>
-			</sample>
 			<height>9.6372</height>
 		</property_base>
 	</vertex_property>
@@ -129,14 +115,12 @@
 			<second>0.0035000000000000001</second>
 		</property_value>
 		<property_base>
-			<sample>
 				<coordinates>
 					<count>2</count>
 					<item_version>0</item_version>
 					<item>3.3837999999999999</item>
 					<item>-0.25252999999999998</item>
 				</coordinates>
-			</sample>
 			<height>10.178000000000001</height>
 		</property_base>
 	</vertex_property>
@@ -146,14 +130,12 @@
 			<second>0.00069999999999999999</second>
 		</property_value>
 		<property_base>
-			<sample>
 				<coordinates>
 					<count>2</count>
 					<item_version>0</item_version>
 					<item>-1.2625999999999999</item>
 					<item>-0.25252999999999998</item>
 				</coordinates>
-			</sample>
 			<height>156.27000000000001</height>
 		</property_base>
 	</vertex_property>
@@ -162,14 +144,12 @@
 	<edge_property class_id="6" tracking_level="0" version="0">
 		<property_value>1</property_value>
 		<property_base>
-			<sample>
 				<coordinates>
 					<count>2</count>
 					<item_version>0</item_version>
 					<item>3.3837999999999999</item>
 					<item>-1.4645999999999999</item>
 				</coordinates>
-			</sample>
 			<height>4.3391000000000002</height>
 		</property_base>
 	</edge_property>
@@ -178,14 +158,12 @@
 	<edge_property>
 		<property_value>1</property_value>
 		<property_base>
-			<sample>
 				<coordinates>
 					<count>2</count>
 					<item_version>0</item_version>
 					<item>3.3837999999999999</item>
 					<item>-0.35354000000000002</item>
 				</coordinates>
-			</sample>
 			<height>13.231</height>
 		</property_base>
 	</edge_property>
@@ -194,14 +172,12 @@
 	<edge_property>
 		<property_value>1</property_value>
 		<property_base>
-			<sample>
 				<coordinates>
 					<count>2</count>
 					<item_version>0</item_version>
 					<item>3.4847999999999999</item>
 					<item>0.35354000000000002</item>
 				</coordinates>
-			</sample>
 			<height>13.397</height>
 		</property_base>
 	</edge_property>
@@ -210,14 +186,12 @@
 	<edge_property>
 		<property_value>1</property_value>
 		<property_base>
-			<sample>
 				<coordinates>
 					<count>2</count>
 					<item_version>0</item_version>
 					<item>3.2827999999999999</item>
 					<item>0.15151999999999999</item>
 				</coordinates>
-			</sample>
 			<height>13.747999999999999</height>
 		</property_base>
 	</edge_property>
@@ -226,14 +200,12 @@
 	<edge_property>
 		<property_value>1</property_value>
 		<property_base>
-			<sample>
 				<coordinates>
 					<count>2</count>
 					<item_version>0</item_version>
 					<item>3.3837999999999999</item>
 					<item>0.25252999999999998</item>
 				</coordinates>
-			</sample>
 			<height>14.596</height>
 		</property_base>
 	</edge_property>
@@ -242,14 +214,12 @@
 	<edge_property>
 		<property_value>1</property_value>
 		<property_base>
-			<sample>
 				<coordinates>
 					<count>2</count>
 					<item_version>0</item_version>
 					<item>3.2827999999999999</item>
 					<item>-0.55556000000000005</item>
 				</coordinates>
-			</sample>
 			<height>14.843</height>
 		</property_base>
 	</edge_property>
@@ -258,14 +228,12 @@
 	<edge_property>
 		<property_value>1</property_value>
 		<property_base>
-			<sample>
 				<coordinates>
 					<count>2</count>
 					<item_version>0</item_version>
 					<item>3.1818</item>
 					<item>-0.45455000000000001</item>
 				</coordinates>
-			</sample>
 			<height>15.244999999999999</height>
 		</property_base>
 	</edge_property>
@@ -274,14 +242,12 @@
 	<edge_property>
 		<property_value>1</property_value>
 		<property_base>
-			<sample>
 				<coordinates>
 					<count>2</count>
 					<item_version>0</item_version>
 					<item>3.5859000000000001</item>
 					<item>-0.050505000000000001</item>
 				</coordinates>
-			</sample>
 			<height>16.835000000000001</height>
 		</property_base>
 	</edge_property>
@@ -290,14 +256,12 @@
 	<edge_property>
 		<property_value>1</property_value>
 		<property_base>
-			<sample>
 				<coordinates>
 					<count>2</count>
 					<item_version>0</item_version>
 					<item>0.050505000000000001</item>
 					<item>2.9798</item>
 				</coordinates>
-			</sample>
 			<height>68.838999999999999</height>
 		</property_base>
 	</edge_property>
@@ -306,14 +270,12 @@
 	<edge_property>
 		<property_value>1</property_value>
 		<property_base>
-			<sample>
 				<coordinates>
 					<count>2</count>
 					<item_version>0</item_version>
 					<item>1.6667000000000001</item>
 					<item>-0.35354000000000002</item>
 				</coordinates>
-			</sample>
 			<height>101.92</height>
 		</property_base>
 	</edge_property>
@@ -322,14 +284,12 @@
 	<edge_property>
 		<property_value>1</property_value>
 		<property_base>
-			<sample>
 				<coordinates>
 					<count>2</count>
 					<item_version>0</item_version>
 					<item>-3.0808</item>
 					<item>-0.050505000000000001</item>
 				</coordinates>
-			</sample>
 			<height>107.86</height>
 		</property_base>
 	</edge_property>
@@ -338,14 +298,12 @@
 	<edge_property>
 		<property_value>1</property_value>
 		<property_base>
-			<sample>
 				<coordinates>
 					<count>2</count>
 					<item_version>0</item_version>
 					<item>-1.3635999999999999</item>
 					<item>-0.25252999999999998</item>
 				</coordinates>
-			</sample>
 			<height>160.38</height>
 		</property_base>
 	</edge_property>
@@ -354,14 +312,12 @@
 	<edge_property>
 		<property_value>1</property_value>
 		<property_base>
-			<sample>
 				<coordinates>
 					<count>2</count>
 					<item_version>0</item_version>
 					<item>-0.95960000000000001</item>
 					<item>-0.85858999999999996</item>
 				</coordinates>
-			</sample>
 			<height>175.03</height>
 		</property_base>
 	</edge_property>
@@ -370,14 +326,12 @@
 	<edge_property>
 		<property_value>1</property_value>
 		<property_base>
-			<sample>
 				<coordinates>
 					<count>2</count>
 					<item_version>0</item_version>
 					<item>-0.25252999999999998</item>
 					<item>-1.8687</item>
 				</coordinates>
-			</sample>
 			<height>181.13</height>
 		</property_base>
 	</edge_property>
@@ -386,14 +340,12 @@
 	<edge_property>
 		<property_value>1</property_value>
 		<property_base>
-			<sample>
 				<coordinates>
 					<count>2</count>
 					<item_version>0</item_version>
 					<item>-0.45455000000000001</item>
 					<item>-1.0606</item>
 				</coordinates>
-			</sample>
 			<height>182.09</height>
 		</property_base>
 	</edge_property>
@@ -402,14 +354,12 @@
 	<edge_property>
 		<property_value>1</property_value>
 		<property_base>
-			<sample>
 				<coordinates>
 					<count>2</count>
 					<item_version>0</item_version>
 					<item>-0.45455000000000001</item>
 					<item>-1.0606</item>
 				</coordinates>
-			</sample>
 			<height>182.09</height>
 		</property_base>
 	</edge_property>
@@ -418,14 +368,12 @@
 	<edge_property>
 		<property_value>1</property_value>
 		<property_base>
-			<sample>
 				<coordinates>
 					<count>2</count>
 					<item_version>0</item_version>
 					<item>-0.050505000000000001</item>
 					<item>-1.2625999999999999</item>
 				</coordinates>
-			</sample>
 			<height>182.77000000000001</height>
 		</property_base>
 	</edge_property>
@@ -434,14 +382,12 @@
 	<edge_property>
 		<property_value>1</property_value>
 		<property_base>
-			<sample>
 				<coordinates>
 					<count>2</count>
 					<item_version>0</item_version>
 					<item>-0.050505000000000001</item>
 					<item>-2.6768000000000001</item>
 				</coordinates>
-			</sample>
 			<height>191.5</height>
 		</property_base>
 	</edge_property>
