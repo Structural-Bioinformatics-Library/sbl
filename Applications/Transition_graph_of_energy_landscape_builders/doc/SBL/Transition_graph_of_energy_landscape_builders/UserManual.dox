@@ -236,10 +236,8 @@ Persistences: list of all finite persistences.
 \li (pdf format, suffix persistence_histogram.pdf) 
 Persistence histogram: pdf format, drawn by R.
 
-\li (xml format, suffix weighted_transition_graph.xml) 
+\li (xml format, suffix wtg.xml) 
 Transition graph:  output transition graph serialized into an XML archive.
-
-\tored{questions: suffix not the same as in previous archive, why weighted?}
 
 <b>Optional output. </b>
 
@@ -315,10 +313,8 @@ Persistences: list of all finite persistences.
 \li (pdf format, suffix persistence_histogram.pdf) 
 Persistence histogram: pdf format, drawn by R.
 
-\li (xml format, suffix weighted_transition_graph.xml) 
+\li (xml format, suffix wtg.xml) 
 Transition graph:  output transition graph serialized into an XML archive.
-
-\tored{questions: suffix not the same as in previous archive, why weighted?}
 
 <b>Optional output. </b>
 
