@@ -318,6 +318,7 @@ namespace SBL
     T_Numbers_file_loader<FT>::
     load(unsigned verbose, std::ostream& out)
     {
+      std::cout << "test" << std::endl;
       this->m_data.clear();
       for(unsigned i = 0; i < Self::s_file_names.size(); i++)
 	{
@@ -340,7 +341,6 @@ namespace SBL
 	      return false;
 	    }
 	}
-      
       if(verbose)
 	this->statistics(out);
       
