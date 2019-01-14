@@ -553,31 +553,28 @@ executables.
 
 <b>Input.</b>
 
-\li Sample points file, suffix txt: list of samples / conformations to
-get started, Point_d format. Note that for BH, the algorithms starts
-from the last sample.
-
+\li (Point_d format) 
+Conformations: list of samples / conformations to get started.  Note that for BH, the algorithms starts from the last sample.
 
 <b>Main output. </b>
 
-\li Main log file, suffix log.txt: log file containing high level information on the run.
+\li (txt format, suffix log.txt) Main log file, containing high level information on the run.
 
-\li Samples file - conformations, suffix samples.txt:  
-samples generated, Point_d format, one sample per line.
+\li (Point_d format, suffix samples.txt)  Samples,  geometry:
+samples generated, one sample per line.
 
-\li Samples file - energies, suffix samples_energies.txt: 
-energy of each sample in the previous file.
+\li (txt format, suffix samples_energies.txt)
+Samples, energies: energy of each sample in the previous file.
 
 
-\li Minima file - conformations, suffix minima.txt: 
-minima found, Point_d format, one minimum per line.
+\li (Point_d format, suffix minima.txt)
+Minima, geometry: minima found, one minimum per line.
 
-\li Minima fileS - conformations, suffix minima7.vmd: 
-one VMD file for each local minimum.
+\li (PDB format, suffix minimumINTEGER.vmd) 
+Minima, PDB: one  PDB file for each local minimum.
 
-\li Minima file - energies, suffix minima_energies.txt:  
-energy of each sample in the previous file.
-
+\li (txt format,  suffix minima_energies.txt)
+Minima, energies: energy of each local minimum.
 
 <b>Optional output. </b>
 
@@ -723,8 +720,8 @@ executables.
 
 <b>Input.</b>
 
-\li Sample points file, suffix txt: list of samples / conformations to
-get started, Point_d format. Note that for TRRT, these samples are
+\li (Point_d format, suffix txt) Samples: list of samples / conformations to
+get started. Note that for TRRT, these samples are
 used to initialize the spatial search data structure, from which the
 next sample extended is chosen -- using the Voronoi bias.
 
@@ -868,19 +865,19 @@ executables.
 \sbl_program_option_string{--ff-length-in-coulomb, input parameters are in coulomb rather than elementary charge}
 \sbl_end{options}
 
-<b>Input.</b> The examples we provide use the following files:
+<b>Input.</b> 
 
-\li Sample points file, suffix txt: list of samples / conformations to
-get started, Point_d format. Note that for TRRT, these samples are
+\li (Point_d format, suffix txt) Samples: list of samples / conformations to
+get started. These samples are
 used to initialize the spatial search data structure, from which the
 next sample extended is chosen -- using the Voronoi bias.
 
-
 In dealing with atomic molecular models in general and proteins in particular, the following are also needed:
 
-\li Topology file, PDB format: PDB file used to build the covalent structure topology.
+\li (PDB format) Topology file:  
+the PDB file implicitly encodes  the covalent structure.
 
-\li Force field, FF-XML file format: the xml file for the force field used, see the 
+\li (FF-XML file format) Force field: the xml file for the force field used, see the 
 \sbl_ref_package{Molecular_potential_energy}
 
 
