@@ -380,7 +380,7 @@ save_transition_graph(void)
 	    }
     }
 	
-  std::ofstream out((this->m_workflow.get_output_prefix() + "_weighted_transition_graph.xml").c_str());
+  std::ofstream out((this->m_workflow.get_output_prefix() + "_wtg.xml").c_str());
   boost::archive::xml_oarchive* archive = new boost::archive::xml_oarchive(out);
   *archive << boost::serialization::make_nvp("transition_graph", G);
   delete archive;
