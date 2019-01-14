@@ -68,11 +68,13 @@ while len(minima) < options.nbVertices:
             candidates.append(m2)
 
     n = len(candidates)
+    if n == 0:
+        continue
     d = options.degree
     p = float(d)/float(n)
     if p > 1:
         p = 1
-    for m in candidates:
+    for m2 in candidates:
         if np.random.rand() <= p:
             queue.append(m2)
             tts[m].append(m2)
