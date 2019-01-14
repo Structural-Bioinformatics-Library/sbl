@@ -8,49 +8,7 @@ import pdb
 import time
 import shutil
 import SBL
-
-class UnionFind:
-
-    def __init__(self):
-
-        self.data = {}
-        self.parents = []
-        self.ranks = []
-        self.nbcc = 0
-        
-    def makeSet(self, val):
-        u = len(self.parents)
-        self.data[val] = u
-        self.ranks.append(0)
-        self.parents.append(u)
-        self.nbcc += 1
-        return u
-    
-    def findSet(self, u):
-        if self.parents[u] != u:
-            self.parents[u] = self.findSet(self.parents[u])
-        return self.parents[u]
-
-    def unionSets(self, u, v):
-        lu = self.findSet(u)
-        lv = self.findSet(v)
-
-        if lu == lv:
-            return lu
-        elif self.ranks[lu] > self.ranks[lv]:
-            self.nbcc -=1
-            self.parents[lv] = lu
-            return lu
-        elif self.ranks[lv] > self.ranks[lu]:
-            self.nbcc -= 1
-            self.parents[lu] = lv
-            return lv
-        else:
-            self.nbcc -= 1
-            self.ranks[lu] += 1
-            self.parents[lv] = lu
-            return lu
-
+import numpy as np
         
 parser = OptionParser()
 parser.add_option("-g","--graph", dest="graph", type="string", help="Graph file listing the transitions between minima")
@@ -99,11 +57,23 @@ while len(minima) < options.nbVertices:
         continue
     minima.append(m)
     tts[m] = []
+
+    #Compute probability of picking a node among the neighbors of m if we expect a degree d for m:
+    candidates = []
     for t in T[m]:
         m2 = ts[t][0]
         if m == m2:
             m2 = ts[t][1]
-        if m2 not in minima and len(tts[m]) < options.degree:
+        if m2 not in minima and m2 not in candidates:
+            candidates.append(m2)
+
+    n = len(candidates)
+    d = options.degree
+    p = float(d)/float(n)
+    if p > 1:
+        p = 1
+    for m in candidates:
+        if np.random.rand() <= p:
             queue.append(m2)
             tts[m].append(m2)
             tts[m2] = [m]
