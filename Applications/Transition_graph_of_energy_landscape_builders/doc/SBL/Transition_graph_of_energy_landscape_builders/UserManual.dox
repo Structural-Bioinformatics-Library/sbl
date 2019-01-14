@@ -98,21 +98,22 @@ always to the first specified file.
 <b>Input.</b>
 The input consists of five files:
 
-\li Transition states, suffix transitions.txt: text file listing the
+\li (txt format, suffix transitions.txt)
+ Transition states: text file listing the
 pairs of minima linked by the transition states, on transition state
 per line
 
-\li Conformations, local minima, suffix minima_conformations.txt: 
-a text file listing the conformations of the local minima
+\li (Point_d format, suffix minima_conformations.txt) Local minima, geometry:
+text file listing the conformations of the local minima.
 
-\li Energies, local minima, suffix minima_energies.txt:
-a text file listing the energies of the local minima
+\li (txt format, suffix minima_energies.txt) Local minima, energy:
+text file listing the energies of the local minima.
 
-\li Conformations, transition states,  suffix transitions_conformations.txt: 
-a text file listing the conformations of the transition states
+\li (Point_d format, suffix transitions_conformations.txt) Transition states, geometry:
+text file listing the conformations of the TS.
 
-\li Energies, transition states,  suffix transitions_energies.txt:
-a text file listing the energies of the transition states.
+\li (txt format, suffix suffix transitions_energies.txt) Transition states,  energy:
+text file listing the energies of the TS.
 
 
 \sbl_comment{
@@ -128,9 +129,10 @@ Executing sbl-tg-builder-lrmsd.exe
 
 <b>Main output. </b>
 
-\li Main log file, suffix  log.txt: main log file
+\li (txt format, suffix  log.txt) Main log file.
 
-\li Transition graph, suffix tg.xml: output transition graph serialized into an XML archive 
+\li (xml format, suffix tg.xml) Transition graph: 
+output transition graph serialized into an XML archive.
 
 
 <b>Optional output. </b>
@@ -182,20 +184,21 @@ such pairs is sketched below, see section \ref sec-Transition_graph_of_energy_la
 
 <b>Input.</b>
 
-\li Conformations, suffix conformations.txt, Point_d format: a text
-file listing all the conformations Energies for conformations.
+\li (Point_d format, suffix conformations.txt) 
+Conformations, geometry: a text file listing the conformations.
 
-\li Conformations, energies, suffix samples_energies.txt, text format:
-energies for each conformation.
+\li (txt format, suffix samples_energies.txt) 
+Conformations, energies: energy of each conformation.
 
-\li Local minima, conformations, suffix quenches_conformations.txt,
-Point_d format: local minima obtained by quenching the conformations.
+\li (Point_d format, suffix quenches_conformations.txt)
+Local minima, geometry: local minima obtained by quenching the conformations.
 
-\li Quenched conformations, energies: text file with one energy of the
-local minima just described
+\li (txt format,  suffix quenched_energies.txt)
+Quenched conformations, energies: text file with one energy of the
+local minima just described.
 
-\li Mapping conformations-quenched conformations: a file listing
-pairs of indices (conformation index, associated local min)
+\li (txt format, suffix samples_to_quench.txt) Quench mapping:
+a file listing  pairs of indices (conformation index, associated local min).
 
 \sbl_comment{
 Executing sbl-tg-builder-euclid.exe 
@@ -211,30 +214,32 @@ Executing sbl-tg-builder-euclid.exe
 
 <b>Main output. </b>
 
-\li Disconnectivity forest image file, sbl-tg-builder-euclid__disconnectivity_forest.eps:
-disconnectivity forest drawn in eps file format.
+\li (txt format, suffix log.txt) Main log file
 
-\li sbl-tg-builder-euclid__log.txt:
+\li (eps format, sufix , suffix disconnectivity_forest.eps)
+Disconnectivity forest in eps file format.
 
-\li sbl-tg-builder-euclid__MSW_chain_complex.xml: Morse Smale Witten chain complex serialized using Boost into an XML archive
+\li (xml format, suffix MSW_chain_complex.xml) Morse Smale Witten
+chain complex, which connects critical points in codimension one,
+serialized using Boost into an XML archive.
 
-
-\li Persistence diagram,  sbl-tg-builder-euclid__persistence_diagram.txt:
-list of all basins sorted by persistence
-
-
-
-\li Persistences plain text file, sbl-tg-builder-euclid__persistence_histogram.txt:
-list of all finite persistences.
-
-\li Persistence histogram, sbl-tg-builder-euclid__persistence_histogram.pdf:
-persistence histogram drawn by R in pdf file format.
-
-\li Stable manifold partition xml file, sbl-tg-builder-euclid__stable_manifold_partition.xml:
+\li (xml format, suffix stable_manifold_partition.xml) 
+Stable manifold partition: 
 XML archive listing the samples repartition by persistent basin of the landscape.
 
-\li sbl-tg-builder-euclid__weighted_transition_graph.xml:
+\li (txt format, suffix persistence_diagram.txt) 
+Persistence diagram,   list of all basins sorted by persistence.
 
+\li (txt format, suffix persistence_histogram.txt)  
+Persistences: list of all finite persistences.
+
+\li (pdf format, suffix persistence_histogram.pdf) 
+Persistence histogram: pdf format, drawn by R.
+
+\li (xml format, suffix weighted_transition_graph.xml) 
+Transition graph:  output transition graph serialized into an XML archive.
+
+\tored{questions: suffix not the same as in previous archive, why weighted?}
 
 <b>Optional output. </b>
 
@@ -261,21 +266,11 @@ following this estimated gradient eventually leads to a sample having
 all its neighbors above it. One can use this sample as a substitute
 \eql{\tilde{q}(c_i)} for \eql{q(c_i)}.
 
-\subsection sec-Transition_graph_of_energy_landscape_builders-using-homogen-input Input: Specifications and File Types
+
+\subsection sec-tgbuilder-using-main-spec-from-samples Main specifications
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-The input consists on two files:
-
-<ul>
-<li>a text file listing all the conformations,</li>
-<li>a text file listing the energies of all the conformations.</li>
-</ul>
-
-A calculation is launched as follows:
-
-\verbatim
-> sbl-tg-builder-euclid.exe --from-sampling --points-file data/himmelbleau_sampling.txt --energies data/himmelbleau_heights.txt --persistence-threshold 10 --directory results --verbose --output-prefix --log 
-\endverbatim
+<b>Main options. </b>
 
 \sbl_begin{options}
 \sbl_program_options_header{bl-tg-builder-euclid.exe}
@@ -285,60 +280,51 @@ A calculation is launched as follows:
 \sbl_program_option_float{--persistence-threshold, persistence threshold for removing not-persistent basins due to noisy data}
 \sbl_end{options}
 
-\anchor table-tgb-input-files-homogen
-<center>
-<table  border="1" class="image">
 
-<tr><td>File Name </td> <td> Description </td> </tr>
+<b>Input.</b>
+\li (Point_d format, suffix conformations.txt) 
+Conformations, geometry: a text file listing the conformations.
 
-<tr><td><a HREF="../demos/data/himmelbleau_sampling.txt"> 2D points conformations file </a></td> <td> 2D points on a grid for sampling Himmelbleau function </td></tr>
-<tr><td><a HREF="../demos/data/himmelbleau_heights.txt"> Energies file </a></td> <td> Height of points in the Himmelbleau sampling </td></tr>
-</table>
-<b> input files for the run described in section \ref sec-Transition_graph_of_energy_landscape_builders-using-homogen-input .</b>
-</center>
+\li (txt format, suffix samples_energies.txt) 
+Conformations, energies: energy of each conformation.
 
-\subsection sec-Transition_graph_of_energy_landscape_builders-using-homogen-output Output: Specifications and File Types
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\li (real number) Persistence-threshold : 
+threshold used to get rid of non persistent basins.
 
-\anchor table-tgb-output-files-homogen
-<center>
-<table  border="1" class="image">
+<b>Main output. </b>
 
-<tr><td>Preview</td><td>File Name </td> <td> Description </td> </tr>
+\li (txt format, suffix log.txt) Main log file
 
-<tr><td align="left" colspan="3"><b>General: log file</b></td></tr>
+\li (eps format, sufix , suffix disconnectivity_forest.eps)
+Disconnectivity forest in eps file format.
 
-<tr><td>\sbl_embedded_xml{../demos/results/sbl-tg-builder-euclid__himmelbleau_sampling__wtg.xml, 150}</td> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__himmelbleau_sampling__wtg.xml"> Transition graph XML archive </a></td> <td> Transition graph of input sampling serialized into an XML archive</td></tr>
+\li (xml format, suffix MSW_chain_complex.xml) Morse Smale Witten
+chain complex, which connects critical points in codimension one,
+serialized using Boost into an XML archive.
 
-<tr> <td>\sbl_embedded_txt{../demos/results/sbl-tg-builder-euclid__himmelbleau_sampling__log.txt, 150}</td> <td> <a HREF="../demos/results/sbl-tg-builder-euclid_himmelbleau_sampling__log.txt"> Log file </a></td> <td> Log file containing high level information on the run </td></tr>
+\li (xml format, suffix stable_manifold_partition.xml) 
+Stable manifold partition: 
+XML archive listing the samples repartition by persistent basin of the landscape.
 
-<tr><td align="left" colspan="3"><b>Module NNG builder</b></td></tr>
+\li (txt format, suffix persistence_diagram.txt) 
+Persistence diagram,   list of all basins sorted by persistence.
 
-<tr><td>\sbl_embedded_xml{../demos/results/sbl-tg-builder-euclid_himmelbleau_sampling__nng.xml, 150}</td> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__himmelbleau_sampling__nng.xml"> NNG xml file </a></td> <td> Nearest neighbor graph serialized using Boost into an XML archive </td></tr>
+\li (txt format, suffix persistence_histogram.txt)  
+Persistences: list of all finite persistences.
 
-<tr><td align="left" colspan="3"><b>Module MTB abalysis: minima weights in TG</b></td></tr>
+\li (pdf format, suffix persistence_histogram.pdf) 
+Persistence histogram: pdf format, drawn by R.
 
-<tr><td>\sbl_embedded_xml{../demos/results/sbl-tg-builder-euclid__himmelbleau_sampling__MSW_chain_complex.xml, 150}</td> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__himmelbleau_sampling__MSW_chain_complex.xml"> Morse Smale Witten chain complex xml file </a></td> <td> Morse Smale Witten chain complex serialized using Boost into an XML archive </td></tr>
+\li (xml format, suffix weighted_transition_graph.xml) 
+Transition graph:  output transition graph serialized into an XML archive.
 
-<tr><td>\sbl_embedded_xml{../demos/results/sbl-tg-builder-euclid_himmelbleau_sampling__stable_manifold_partition.xml, 150}</td> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__himmelbleau_sampling__stable_manifold_partition.xml"> Stable manifold partition xml file </a></td> <td> XML archive listing the samples repartition by persistent basin </td></tr>
+\tored{questions: suffix not the same as in previous archive, why weighted?}
 
-<tr><td>\sbl_embedded_eps{../demos/results/sbl-tg-builder-euclid__himmelbleau_sampling__disconnectivity_forest.eps, 150}</td> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__himmelbleau_sampling__disconnectivity_forest.eps"> Disconnectivity forest image file </a></td> <td> Disconnectivity forest drawn in eps file formnat </td></tr>
+<b>Optional output. </b>
 
-<tr><td>\sbl_embedded_txt{../demos/results/sbl-tg-builder-euclid__himmelbleau_sampling__persistence_diagram.txt, 150}</td> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__himmelbleau_sampling__persistence_diagram.txt"> Sorted basins plain text file </a></td> <td> List of all basins sorted by persistence </td></tr>
+<b>Comments.</b>
 
-<tr><td>\sbl_embedded_txt{../demos/results/sbl-tg-builder-euclid__himmelbleau_sampling__persistence_diagram.plot, 150}</td> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__himmelbleau_sampling__persistence_diagram.plot"> Persistence diagram plot script </a></td> <td> Gnuplot script for the persistence diagram </td></tr>
 
-<tr><td>\sbl_embedded_pdf{../demos/results/sbl-tg-builder-euclid__himmelbleau_sampling__persistence_diagram.pdf, 150}</td> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__himmelbleau_sampling__persistence_diagram.pdf"> Persistence diagram image </a></td> <td> Persistence diagram drawn by gnuplot in pdf file format </td></tr>
-
-<tr><td>\sbl_embedded_txt{../demos/results/sbl-tg-builder-euclid__himmelbleau_sampling__persistence_histogram.txt, 150}</td> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__himmelbleau_sampling__persistence_histogram.txt"> Persistences plain text file </a></td> <td> List of all finite persistences </td></tr>
-
-<tr><td>\sbl_embedded_txt{../demos/results/sbl-tg-builder-euclid__himmelbleau_sampling__persistence_histogram.r, 150}</td> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__himmelbleau_sampling__persistence_histogram.r"> Persistence histogram plot script </a></td> <td> R script for the persistence histogram </td></tr>
-
-<tr><td>\sbl_embedded_pdf{../demos/results/sbl-tg-builder-euclid__himmelbleau_sampling__persistence_histogram.pdf, 150}</td> <td> <a HREF="../demos/results/sbl-tg-builder-euclid__himmelbleau_sampling__persistence_histogram.pdf">  Persistence histogram image </a></td> <td> Persistence histogram drawn by R in pdf file format </td></tr>
-
-</table>
-<b> Output files for the run described in section \ref sec-Transition_graph_of_energy_landscape_builders-using-homogen-input, classified by modules -- see Fig. \ref fig-tgb-workflow .</b>
-</center>
 
 
 \section sec-Transition_graph_of_energy_landscape_builders-algos   Algorithms and Methods
