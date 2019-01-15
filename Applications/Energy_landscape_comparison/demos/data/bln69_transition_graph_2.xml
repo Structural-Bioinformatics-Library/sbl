@@ -7,7 +7,7 @@
 	<vertex_property class_id="1" tracking_level="0" version="0">
 		<property_value class_id="2" tracking_level="0" version="0">
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>3.34992829662000002e-01</second>
 		</property_value>
 		<property_base class_id="3" tracking_level="0" version="0">
 			<coordinates>
@@ -227,7 +227,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>4.38713890153000017e-10</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -447,7 +447,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>7.66634442752000040e-06</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -667,7 +667,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>1.16036244081000005e-05</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -887,7 +887,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>4.56938639101000027e-09</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -1107,7 +1107,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>5.38496886778999997e-02</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -1327,7 +1327,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>2.19480769737999989e-04</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -1547,7 +1547,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>1.24098485202000010e-07</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -1767,7 +1767,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>1.71002505141999998e-10</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -1987,7 +1987,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>5.36017672055000004e-05</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -2207,7 +2207,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>4.76389348951000005e-07</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -2427,7 +2427,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>1.14698052187000007e-04</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -2647,7 +2647,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>4.03436079189000000e-06</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -2867,7 +2867,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>2.76357030405999987e-05</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -3087,7 +3087,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>4.48137594796000016e-18</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -3307,7 +3307,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>2.43137386589999983e-03</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -3527,7 +3527,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>2.62032256254999986e-08</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -3747,7 +3747,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>1.44238314313999990e-10</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -3967,7 +3967,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>2.03160530525999999e-01</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -4187,7 +4187,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>4.44087567891000009e-07</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -4407,7 +4407,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>5.27614354878000024e-09</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -4627,7 +4627,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>2.80218394664999990e-03</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -4847,7 +4847,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>6.29037461896000006e-03</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -5067,7 +5067,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>4.59065873946000024e-04</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -5287,7 +5287,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>1.26692684800000008e-06</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -5507,7 +5507,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>3.15659493310999975e-02</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -5727,7 +5727,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>1.41966237829000001e-08</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -5947,7 +5947,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>1.28176629628000000e-05</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -6167,7 +6167,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>1.40117885458000003e-05</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -6387,7 +6387,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>2.97032945391999988e-02</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -6607,7 +6607,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>9.32654687768000047e-07</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -6827,7 +6827,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>5.69189643769999962e-03</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -7047,7 +7047,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>3.06137803115999969e-08</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -7267,7 +7267,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>7.36630991075000050e-07</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -7487,7 +7487,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>6.81067741982000028e-05</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -7707,7 +7707,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>7.36642036943999972e-06</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -7927,7 +7927,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>1.31452892406000010e-04</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -8147,7 +8147,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>4.55822828069000008e-05</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -8367,7 +8367,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>5.81837044453000003e-05</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -8587,7 +8587,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>3.97495747045000013e-05</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -8807,7 +8807,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>1.62579624028000012e-05</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -9027,7 +9027,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>2.52393965065000001e-05</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -9247,7 +9247,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>9.14700832649999960e-08</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -9467,7 +9467,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>8.62883991149999986e-08</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -9687,7 +9687,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>8.92300051176999964e-08</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -9907,7 +9907,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>1.08285601536000003e-07</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -10127,7 +10127,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>3.44579858325999998e-09</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -10347,7 +10347,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>3.99151691590999998e-07</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -10567,7 +10567,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>5.46517402607000041e-09</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -10787,7 +10787,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>1.15165089830000006e-07</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -11007,7 +11007,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>2.70486779087999984e-08</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -11227,7 +11227,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>3.36332698900000010e-08</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -11447,7 +11447,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>1.66868670023000002e-03</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -11667,7 +11667,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>8.22592362276999972e-02</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -11887,7 +11887,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>3.54351746567999976e-05</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -12107,7 +12107,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>1.32110794482000001e-07</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -12327,7 +12327,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>3.80607100239000014e-06</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -12547,7 +12547,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>3.88813773909000001e-05</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -12767,7 +12767,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>8.54608405940000040e-06</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -12987,7 +12987,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>4.42396811934000025e-04</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -13207,7 +13207,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>1.30790128040000008e-06</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -13427,7 +13427,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>4.89422748163000016e-07</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -13647,7 +13647,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>1.12932754150000009e-09</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -13867,7 +13867,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>1.66969852799999998e-07</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -14087,7 +14087,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>5.96812488624000000e-10</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -14307,7 +14307,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>8.71044928743999998e-07</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -14527,7 +14527,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>2.94688203697000006e-07</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -14747,7 +14747,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>1.46734755928999987e-04</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -14967,7 +14967,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>1.42449953369000008e-02</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -15187,7 +15187,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>4.30751121918000042e-06</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -15407,7 +15407,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>8.10143153752000022e-05</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -15627,7 +15627,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>1.17169453451000004e-04</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -15847,7 +15847,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>1.06716395829000002e-04</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -16067,7 +16067,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>1.04977004172000007e-04</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -16287,7 +16287,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>6.78963286189999959e-04</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -16507,7 +16507,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>2.04399673547000005e-01</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -16727,7 +16727,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>3.41928987373000003e-11</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -16947,7 +16947,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>2.77445839063000018e-03</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -17167,7 +17167,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>3.38304087332999982e-03</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -17387,7 +17387,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>6.26189120180999960e-03</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -17607,7 +17607,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>4.92988747172000001e-06</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -17827,7 +17827,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>2.67297919454000015e-09</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -18047,7 +18047,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>3.91512367656999973e-06</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -18267,7 +18267,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>2.10067482274000004e-08</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -18487,7 +18487,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>4.97089297046999991e-04</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -18707,7 +18707,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>9.26074052155000056e-05</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -18927,7 +18927,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>5.20876644785000005e-06</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -19147,7 +19147,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>5.98558221731000000e-04</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -19367,7 +19367,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>1.46934740831999996e-03</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -19587,7 +19587,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>6.68414247591999971e-08</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -19807,7 +19807,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>9.56656104127000046e-11</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -20027,7 +20027,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>1.42071009397999994e-03</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -20247,7 +20247,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>9.95353866517000083e-06</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -20467,7 +20467,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>4.63978121087000000e-04</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -20687,7 +20687,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>5.05053281473999982e-05</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -20907,7 +20907,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>2.80087757794000008e-09</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -21127,7 +21127,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>6.75547929364000033e-03</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -21347,7 +21347,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>5.12356615829999990e-05</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -21567,7 +21567,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>6.01504306216000002e-15</second>
 		</property_value>
 		<property_base>
 			<coordinates>
@@ -21787,7 +21787,7 @@
 	<vertex_property>
 		<property_value>
 			<first>1</first>
-			<second>1.00000000000000002e-02</second>
+			<second>2.49587211592000004e-06</second>
 		</property_value>
 		<property_base>
 			<coordinates>
