@@ -34,9 +34,12 @@ sampled energy landscapes.
 The following functionalities are provided on transition graphs  and disconnectivity graphs (see def. \ref def-DG):
 
 <ul>
+<li> Transition graph
 
-<li> Transition graph: computation of topological properties (Betti
-Numbers) and metric properties (path lengths),</li>
+<ul>
+<li>topological properties (Betti Numbers) ,</li>
+<li> metric properties (path lengths).</li>
+</ul>
 
 <li> Transition graph: Morse based analysis, including persistence analysis for local minima 
 and distribution of barriers' heights.</li>
