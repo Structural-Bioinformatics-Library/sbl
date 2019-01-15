@@ -16,17 +16,22 @@ This package provides various methods to analyze sampled energy landscapes, with
 \section sec-ela-goals  Goals
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-The importance of recognizing archetypal energy landscapes has long
-been acknowledged \cite wales1998archetypal, in particular in the
-context of assessing the dynamics of the systems studied
-\cite despa2005archetypal . In this perspective, this package
-proposes various methods to characterize sampled energy landscapes.
+We have seen in the package 
+\sbl_ref_package{Transition_graph_of_energy_landscape_builders}
+that there are three options to build a transition graph
+(see def. \ref def-transition-graph):
 
-More specifically, consider a sampled energy landscape, that is, a set
-of conformations, each equipped with an energy--see general concepts
-in section \ref sec-ca-landscapes .
-The following functionalities are provided on transition graphs (see def.
-\ref def-transition-graph) and disconnectivity graphs (see def. \ref def-DG):
+\li from a database of stationary points,
+\li from a collection of pairs (sample, associated local minimum),
+\li from a collection of samples.
+
+In the following, we exploit such transition graphs, to ultimately
+gain insights on the structure and dynamics of molecular systems, see
+\cite wales1998archetypal and \cite despa2005archetypal . In this
+perspective, this package proposes various methods to characterize
+sampled energy landscapes.
+
+The following functionalities are provided on transition graphs  and disconnectivity graphs (see def. \ref def-DG):
 
 <ul>
 
