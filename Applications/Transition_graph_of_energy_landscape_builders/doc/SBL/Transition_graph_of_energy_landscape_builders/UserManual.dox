@@ -46,7 +46,9 @@ Methods to build TG are provided in three settings:
 
 <li>From a database of stationary points (local minima and index one saddles). </li>
 
-<li>From a conformational ensemble \eql{C\cup C_q}</li>
+<li>From a conformational ensemble \eql{C\cup C_q} with \eql{C} a set of conformations,
+and  \eql{C_q} the local minima associated to all conformations -- obtained upon quenching.
+</li>
 
 <li>From a dense sampling  \eql{C = \{ c_1, \dots, c_n\}}.</li>
 
@@ -58,6 +60,27 @@ Methods to build TG are provided in three settings:
 <b>(C)</b> The compressed transition graph, where the information associated with saddles
 is stored in the edges joining local minima.
 \sbl_end_fig
+
+
+\section sec-Transition_graph_of_energy_landscape_builders-prereqs Prerequisites
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The construction of the  transition  graph also output a weight for each local minimum. 
+There are two ways to do this:
+
+\li When the TG is built from a DB of stationary points: 
+ the weight of a local minimum is the normalized Boltzmann's factor computed
+using the energy of this local minimum. (NB: beware of units for systems with reduced
+units, such as BLN69.)
+
+\li When the TG is built from a sampling: the weight of a local minimum is the fraction 
+of samples in the basin of the local minimum.
+
+\sbl_begin{remark}
+Ideally, one may compute the weight of a basin by computing the partition function restricted
+to this basin. This task requires the calculation of density of states, which is beyond this
+application.
+\sbl_end{remark}
 
 
 \section sec-Transition_graph_of_energy_landscape_builders-using-database  Using sbl-tg-builder-lrmsd.exe from a database of stationary points
