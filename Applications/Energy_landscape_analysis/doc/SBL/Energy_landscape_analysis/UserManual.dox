@@ -38,7 +38,7 @@ The following functionalities are provided on transition graphs  and disconnecti
 
 <ul>
 <li>topological properties (Betti Numbers) ,</li>
-<li> metric properties (path lengths).</li>
+<li> metric properties i.e. path lengths.</li>
 </ul>
 
 <li> Transition graph: Morse based analysis, including persistence analysis for local minima 
