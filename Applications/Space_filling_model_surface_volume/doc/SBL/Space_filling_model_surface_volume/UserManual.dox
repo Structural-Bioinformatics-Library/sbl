@@ -180,18 +180,6 @@ The files generated are:
 \li Statistics on the alpha complex (Euler characteristic, Betti numbers): suffix  alpha_complex.xml
 
 
-\subsection sec-vorlume-using-pdb-demo Jupyter demo
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-For an atomic model of a protein or protein complex, surface areas and
-volumes are reported on a per atom basis, but also for individual
-residues--in two different files.
-
-See the following jupyter demos:
-
-\li <a href="../demos/Space_filling_model_surface_volume.ipynb">Jupyter notebook file</a>
-\li  \htmlinclude SBL/Space_filling_model_surface_volume/jupyter.html
-
 \subsection sec-vorlume-using-pdb-output-visu Visualization
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
@@ -239,11 +227,7 @@ areas and volumes, but a more time consuming computation--see package
 \sbl_ref_package{Union_of_balls_surface_volume_3} for more details.
 \sbl_end{remark}
 
-\subsection sec-vorlume-using-txt-demo Jupyter demo
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-Just replace \latex{\vorlumeEP} by \latex{\vorlumeET} in the demo
-provided for PDB files.
 
 
 \section sec-volume-plugins Visualization, Plugins, GUIs
@@ -292,6 +276,15 @@ T_Space_filling_model_surface_volume_workflow:
 \anchor fig-vorlume-workflow
 
 \dotfile "sbl-vorlume-pdb__workflow.dot"
+
+
+\section sec-vorlume-using-jupyter   Jupyter demo
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+See the following jupyter demos:
+
+\li <a href="../demos/Space_filling_model_surface_volume.ipynb">Jupyter notebook file</a>
+\li  \htmlinclude SBL/Space_filling_model_surface_volume/jupyter.html
 
 
 \sbl_end_package_user_manual{Space_filling_model_surface_volume}
