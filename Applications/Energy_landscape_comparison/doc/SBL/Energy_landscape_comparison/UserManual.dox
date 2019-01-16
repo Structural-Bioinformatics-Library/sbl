@@ -50,11 +50,9 @@ Earth Mover Distance: a comparison method exploiting
 These functionalities are available in the programs \eql{\sblELCL} and \eql{\sblELCE}.
 
 
-\section sec-elc-using Using sbl-energy-landscape-comparison-euclid.exe
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\subsection sec-elc-using-prereqs Pre-requisites
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\section sec-elc-prereqs Prerequisites
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 <p><b>Landscapes and vertex weighted TG.</b> In the sequel, we assume
 that the energy landscape (EL) is coded in a compressed transition
@@ -101,7 +99,7 @@ points \eql{n_B} falling in the basin region:
 
 </ul>
 
-\subsubsection sec-elc-using-prereqs-emd Earth mover distance
+\subsection sec-elc-using-prereqs-emd Earth mover distance
 \sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--}
 
 Consider two landscapes, for which masses of the basins have been computed.
@@ -192,7 +190,7 @@ connected basins from the top landscape are mapped to connected basins
 of the bottom landscape.
 \sbl_end_fig
 
-\subsubsection sec-elc-using-prereqs-wcc Earth mover distance with connectivity constraints
+\subsection sec-elc-using-prereqs-wcc Earth mover distance with connectivity constraints
 \sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--}
 
 The previous comparison ignores transitions
@@ -277,6 +275,13 @@ A transport plan between a source and a
   the demand graph induced by these vertices is not connected -- there
   is no edge linking \eql{d_1} to \eql{d_3}.
 \sbl_end_fig
+
+
+
+
+\section sec-elc-using Using sbl-energy-landscape-comparison-euclid.exe
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
 
 \subsection sec-elc-using-input Input: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
