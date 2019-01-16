@@ -54,6 +54,9 @@ These functionalities are available in the programs \eql{\sblELCL} and \eql{\sbl
 \section sec-elc-prereqs Prerequisites
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+\subsection sec-elc-using-prereqs-tg Landscapes modeled as transition graphs
+\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--}
+
 <p><b>Landscapes and vertex weighted TG.</b> In the sequel, we assume
 that the energy landscape (EL) is coded in a compressed transition
 graphs, as defined in section \ref sec-ca-landscapes . We also assume
