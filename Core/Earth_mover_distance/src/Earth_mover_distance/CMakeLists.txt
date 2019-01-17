@@ -1,7 +1,7 @@
 project(Earth_mover_distance)
 
 CMAKE_MINIMUM_REQUIRED(VERSION 2.6)
-add_definitions(-std=c++14)
+set(CMAKE_CXX_STANDARD 14)
 set(SBL_USE_LIBS CGAL MPFR GMP Boost Seqan)
 set(SBL_USE_OPT_LIBS LP_SOLVE)
 find_package(SBL)
