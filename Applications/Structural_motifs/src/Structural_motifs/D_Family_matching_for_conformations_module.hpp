@@ -183,10 +183,18 @@ namespace SBL
             {
 
               if((*g)[*vi].meta_index == j)
-                if((*g)[*vi].part == 1) //The part of the meta-cluster which is in the first structure
-                  std::copy((*g)[*vi].structure.begin(), (*g)[*vi].structure.end(), std::back_inserter(s_one));
-                else // The part of the meta-cluster which is in the second cluster
-                  std::copy((*g)[*vi].structure.begin(), (*g)[*vi].structure.end(), std::back_inserter(s_two));
+		{
+		  //The part of the meta-cluster which is in the first structure
+		  if((*g)[*vi].part == 1)
+		    {
+		      std::copy((*g)[*vi].structure.begin(), (*g)[*vi].structure.end(), std::back_inserter(s_one));
+		    }
+		  // The part of the meta-cluster which is in the second cluster
+		  else
+		    {
+		      std::copy((*g)[*vi].structure.begin(), (*g)[*vi].structure.end(), std::back_inserter(s_two));
+		    }
+		}
             }
 
           if(!(s_one.empty() | s_two.empty()))
