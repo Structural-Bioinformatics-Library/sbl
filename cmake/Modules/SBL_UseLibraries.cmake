@@ -22,9 +22,10 @@ if(SBL_USE_LIBS)
       else()
 	add_library(SBL SHARED ${SBL_LIBS})
       endif()
+      message(STATUS "Compiled SBL lib added : ${SBL_LIBS}")
       set(SBL_COMMON_LIBS SBL ${SBL_COMMON_LIBS})
       
-    endif()
+    else()
     
     if(EXISTS ${SBL_CMAKE_DIR}/SBL_Use${comp}.cmake)
       include(${SBL_CMAKE_DIR}/SBL_Use${comp}.cmake)
@@ -41,6 +42,8 @@ if(SBL_USE_LIBS)
       else()
 	SET(SBL_MISSING_DEPENDENCIES ${SBL_MISSING_DEPENDENCIES} ${comp})	
       endif()
+    endif()
+
     endif()
   endforeach()
   
