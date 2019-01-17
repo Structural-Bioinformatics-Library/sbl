@@ -104,7 +104,7 @@ namespace SBL
       
     public:
       
-      inline bool operator<(const D_Solution& sol){return this->score < sol.score; } 
+      inline bool operator<(const D_Solution& sol)const{return this->score < sol.score; } 
       
       inline unsigned get_num_meta_clusters() {return this->K; }
 
