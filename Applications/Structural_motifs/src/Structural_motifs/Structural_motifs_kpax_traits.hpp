@@ -112,7 +112,8 @@
 #endif
 
 #ifndef _SBL_MODELS_CONFORMATIONS_TRAITS_VECTOR_HPP_
-#include <SBL/Models/Conformation_traits_vector.hpp>
+#include <SBL/Models/Conformation_traits_point_d.hpp>
+//#include <SBL/Models/Conformation_traits_vector.hpp>
 #endif
 
 #ifndef _SBL_CSB_MOLECULAR_COVALENT_STRUCTURE_HPP_
@@ -212,8 +213,10 @@ struct T_Structural_motifs_traits
 
   //------------------------- Protein representation -------------------------------------//
 
+  typedef CGAL::Cartesian_d<double> K;
+  typedef K::Point_d                              Conformation;
   //Conformation to compute distances (lRMSD, etc...)
-  typedef std::vector<double>                                                                                        Conformation;
+  // typedef std::vector<double>                                                                                        Conformation;
 
   //Particle info with ESBTL (builds the hierchical information from the PDB)
   typedef SBL::CSB::T_Particle_info_for_proteins<Particle_traits>                                                    Particle_info;
