@@ -70,9 +70,18 @@ There are two ways to do this:
 
 \li When the TG is built from a DB of stationary points: the weight of
  a local minimum is the normalized Boltzmann's factor computed using
- the energy of this local minimum. (NB: beware of units for systems
- with reduced units, such as BLN69 for which both Boltzmann constant
- and temperature are set to unity.)
+ the energy of this local minimum. Beware of units for systems with
+ reduced units, such as BLN69 for which both Boltzmann constant and
+ temperature are set to unity. The following Python script has been
+ used to generate the weights in the case of BLN69 :
+
+\verbatim
+import sys, numpy
+with open(sys.argv[1]) as fp: 
+    exps = [numpy.exp(-float(l)) for l in fp]
+    vals = [v/numpy.sum(exps) for v in exps]
+    for v in vals: print(v)
+\endverbatim
 
 \li When the TG is built from a sampling: the weight of a local minimum is the fraction 
 of samples in the basin of the local minimum.

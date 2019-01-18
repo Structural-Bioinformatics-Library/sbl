@@ -30,7 +30,7 @@
 
 #include "Conformation_to_PDB.hpp"
 
-template < template <typename CS, typename C, typename PEP, typename PEPL> typename TForceFieldFunctionTraits>
+template < template <typename CS, typename C, typename PEP, typename PEPL> class TForceFieldFunctionTraits>
 class T_Force_field_atomic_traits
 {
 
@@ -451,17 +451,17 @@ public:
 
 };
 
-template < template <typename CS, typename C, typename PEP, typename PEPL> typename TForceFieldFunctionTraits>
+template < template <typename CS, typename C, typename PEP, typename PEPL> class TForceFieldFunctionTraits>
 template<class ELSampleType>
 typename T_Force_field_atomic_traits<TForceFieldFunctionTraits>::Covalent_structure*
 T_Force_field_atomic_traits<TForceFieldFunctionTraits>::T_Conformation_random_generator<ELSampleType>::s_S = NULL;
-template < template <typename CS, typename C, typename PEP, typename PEPL> typename TForceFieldFunctionTraits>
+template < template <typename CS, typename C, typename PEP, typename PEPL> class TForceFieldFunctionTraits>
 typename T_Force_field_atomic_traits<TForceFieldFunctionTraits>::Covalent_structure*
 T_Force_field_atomic_traits<TForceFieldFunctionTraits>::Energy_evaluator::s_SE = NULL;
-template < template <typename CS, typename C, typename PEP, typename PEPL> typename TForceFieldFunctionTraits>
+template < template <typename CS, typename C, typename PEP, typename PEPL> class TForceFieldFunctionTraits>
 typename T_Force_field_atomic_traits<TForceFieldFunctionTraits>::Covalent_structure*
 T_Force_field_atomic_traits<TForceFieldFunctionTraits>::Gradient_evaluator::s_SG = NULL;
-template < template <typename CS, typename C, typename PEP, typename PEPL> typename TForceFieldFunctionTraits>
+template < template <typename CS, typename C, typename PEP, typename PEPL> class TForceFieldFunctionTraits>
 std::string
 T_Force_field_atomic_traits<TForceFieldFunctionTraits>::Potential_energy_parameters_loader::s_force_field = "amber";
 
