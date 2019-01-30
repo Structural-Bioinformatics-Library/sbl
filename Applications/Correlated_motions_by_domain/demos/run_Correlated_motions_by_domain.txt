@@ -1,1 +1,1 @@
-./sbl-comodo-domainsW-atomic.exe -f 1a2y-IG-hydrolase.pdb -f 1a2y-IG-hydrolase.pdb --domain 1a2y-imgt-cdrs.txt --alignment apurva
+./sbl-comodo-domainsW-atomic.exe -f data/1a2y-IG-hydrolase.pdb --load-chains "A" -f data/1a2y-IG-hydrolase.pdb --load-chains "A" --domain data/1a2y-imgt-cdrs.txt --alignment apurva -v

@@ -100,9 +100,9 @@
 
 #include <boost/assign/list_of.hpp>
 
-#include <SBL/Models/Conformation_traits_vector.hpp>
+#include <SBL/CSB/Least_RMSD_cartesian.hpp>
 
-#include <SBL/GT/Point_cloud_rigid_registration_3.hpp>
+#include <SBL/Models/Conformation_traits_vector.hpp>
  
 //List of classes
 template <class ModuleTraits> 
@@ -154,6 +154,10 @@ private:
   //! Representation of a particle
   typedef typename Particle_traits::Particle_type                        Particle_type;
 
+  typedef std::vector<double>                                             Conformation;
+  
+  typedef SBL::CSB::T_Least_RMSD_cartesian<Conformation>                 LRMSD;
+
   typedef SBL::GT::T_Point_cloud_rigid_registration_3<double>            Registration;
 
   typedef typename Registration::Point_3                                 Point_3;
@@ -185,7 +189,7 @@ private:
     typedef int                          Alignment_unit_rep;
   };
   
-  //! Trivial alignment algorithm
+  //! Sequence alignment algorithm
   typedef typename SBL::CSB::T_Alignment_engine_sequences_seqan<Structure>     Alignment_engine_seqan;
   
   //! Trivial alignment algorithm
@@ -390,13 +394,25 @@ run(unsigned verbose, std::ostream& out)
 
   // creation of the transformation matrices, one for each domain
   std::map<Identifier_type, std::vector<std::vector<double> > > transforms;
+  std::map<Identifier_type, double> lrmsds;
+  LRMSD distance;
   for(typename std::map<Identifier_type, std::vector<Point_3> >::iterator it = domains_1.begin(); it != domains_1.end(); it++)
     {
       Identifier_type id = it->first;// id is common to both structures
       // Registration from which we extract the rotation matrix
-      Registration registration(it->second, domains_2[it->first]);
+      Registration registration(it->second, domains_2[id]);
       transforms.insert(std::make_pair(id, registration.get_transform_matrix()));
-      lrmsd.insert ();
+      Conformation c1, c2;
+      for(int i = 0; i < it->second.size(); i++)
+	{
+	  c1.push_back(it->second[i].x());
+	  c1.push_back(it->second[i].y());
+	  c1.push_back(it->second[i].z());
+	  c2.push_back(domains_2[id][i].x());
+	  c2.push_back(domains_2[id][i].y());
+	  c2.push_back(domains_2[id][i].z());
+	}
+      lrmsds.insert(std::make_pair(id, distance(c1, c2)));
     }
 }
 
