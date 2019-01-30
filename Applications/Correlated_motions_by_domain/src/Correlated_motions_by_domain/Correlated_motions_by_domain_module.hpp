@@ -433,6 +433,7 @@ T_Correlated_motions_by_domain_module<ModuleTraits>::align(void)
       res = aligner.get_alignment();
     }
 
+  // convert the output of the alignemnt into a vector of pairs of particles
   std::vector<std::pair<Particle_type*, Particle_type*> > alignment;
   for(int i = 0; i < res.size(); i++)
     {
