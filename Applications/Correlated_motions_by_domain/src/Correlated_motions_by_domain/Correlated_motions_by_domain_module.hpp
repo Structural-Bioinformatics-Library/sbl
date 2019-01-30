@@ -364,8 +364,10 @@ void
 T_Correlated_motions_by_domain_module<ModuleTraits>::
 run(unsigned verbose, std::ostream& out)
 {
+  // compute the alignment: return a list of pairs of particles
   std::vector<std::pair<Particle_type*, Particle_type*> > alignment = this->align();
 
+  // create the domains: for each structure, a label is mapped to the included Ca
   std::map<Identifier_type, std::vector<Point_3> > domains_1;
   std::map<Identifier_type, std::vector<Point_3> > domains_2;
   for(int i = 0; i < alignment.size(); i++)
@@ -386,13 +388,15 @@ run(unsigned verbose, std::ostream& out)
 				       alignment[i].second->z()));      
     }
 
-
+  // creation of the transformation matrices, one for each domain
   std::map<Identifier_type, std::vector<std::vector<double> > > transforms;
   for(typename std::map<Identifier_type, std::vector<Point_3> >::iterator it = domains_1.begin(); it != domains_1.end(); it++)
     {
-      Identifier_type id = it->first;
+      Identifier_type id = it->first;// id is common to both structures
+      // Registration from which we extract the rotation matrix
       Registration registration(it->second, domains_2[it->first]);
       transforms.insert(std::make_pair(id, registration.get_transform_matrix()));
+      lrmsd.insert ();
     }
 }
 
