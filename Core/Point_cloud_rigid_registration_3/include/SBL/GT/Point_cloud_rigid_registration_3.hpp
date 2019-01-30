@@ -229,6 +229,9 @@ namespace SBL
 
       //! Print the matrix.
       inline void print_transform_matrix() const;
+      
+      //! Access to the matrix.
+      inline std::vector<std::vector<FT> > get_transform_matrix() const;
 
     public:
     
@@ -465,6 +468,21 @@ namespace SBL
         for(unsigned j = 0; j < dimension; j++)
           *out = U_X(j, i) + ref_centroid[j];
       return out;
+    }
+
+    template <class FT>
+    std::vector<std::vector<FT> >
+    T_Point_cloud_rigid_registration_3<FT>::get_transform_matrix()const
+    {
+      std::vector<std::vector<FT> > M;
+      for(unsigned i = 0; i < 3; i++)
+        {
+	  M.push_back(std::vector<FT>());
+          for(unsigned j = 0; j < 3; j++)
+            M[i].push_back(this->m_U(i, j));
+        }
+
+      return M;
     }
 
     template <class FT>
