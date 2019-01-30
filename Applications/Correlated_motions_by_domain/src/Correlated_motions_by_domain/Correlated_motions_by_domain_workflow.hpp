@@ -180,13 +180,18 @@ initialize(void)
 {
   Comodo_module&  comodo_module  = (Comodo_module&)this->m_workflow.get_module(this->m_comodo_vertex);
 
-  comodo_module.get_particles() = new typename Comodo_module::Particles_container();
+  comodo_module.get_first_particles() = new typename Comodo_module::Particles_container();
+  comodo_module.get_second_particles() = new typename Comodo_module::Particles_container();
   
-  Particles_builder()(this->m_molecule_loader->get_geometric_model(),
-		      std::back_inserter(*comodo_module.get_particles()));
+  Particles_builder()(this->m_molecule_loader->get_geometric_model(0),
+		      std::back_inserter(*comodo_module.get_first_particles()));
+  Particles_builder()(this->m_molecule_loader->get_geometric_model(1),
+		      std::back_inserter(*comodo_module.get_second_particles()));
 
-  for(unsigned i = 0; i < comodo_module.get_particles()->size(); i++)
-    (*this->m_annotator)((*comodo_module.get_particles())[i]);
+  for(unsigned i = 0; i < comodo_module.get_first_particles()->size(); i++)
+    (*this->m_annotator)((*comodo_module.get_first_particles())[i]);
+  for(unsigned i = 0; i < comodo_module.get_second_particles()->size(); i++)
+    (*this->m_annotator)((*comodo_module.get_second_particles())[i]);
 
   comodo_module.get_label_identifier().set_label_classifier(this->m_labels_loader->get_partner_classifier());
 }

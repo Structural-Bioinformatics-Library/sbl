@@ -55,6 +55,22 @@
 #ifndef _SBL_MODELS_PARTICLE_WITH_SYSTEM_LABEL_TRAITS_HPP_
 #include <SBL/Models/Particle_with_system_label_traits.hpp>
 #endif
+
+#ifndef _SBL_CSB_ALIGNMENT_ENGINE_SEQUENCES_SEQAN_HPP_
+#include <SBL/CSB/Alignment_engine_sequences_seqan.hpp>
+#endif
+
+#ifndef _SBL_CSB_ALIGNMENT_ENGINE_STRUCTURES_IDENTITY_HPP_
+#include <SBL/CSB/Alignment_engine_structures_identity.hpp>
+#endif
+
+#ifndef _SBL_CSB_ALIGNMENT_ENGINE_STRUCTURES_APURVA_HPP_
+#include <SBL/CSB/Alignment_engine_structures_apurva.hpp>
+#endif
+
+#ifndef _SBL_CSB_ALIGNMENT_ENGINE_STRUCTURES_KPAX_HPP_
+#include <SBL/CSB/Alignment_engine_structures_kpax.hpp>
+#endif
  
 #ifndef _BOOST_TUPLE_TUPLE_COMPARISON_HPP_
 #define _BOOST_TUPLE_TUPLE_COMPARISON_HPP_
@@ -81,6 +97,12 @@
 #ifndef _SBL_IO_TEXT_MOLECULAR_VIEW_HPP_
 #include <SBL/IO/Text_molecular_view.hpp>
 #endif
+
+#include <boost/assign/list_of.hpp>
+
+#include <SBL/Models/Conformation_traits_vector.hpp>
+
+#include <SBL/GT/Point_cloud_rigid_registration_3.hpp>
  
 //List of classes
 template <class ModuleTraits> 
@@ -118,25 +140,76 @@ public:
   //! \copydoc T_Correlated_motions_by_domain_traits::Particles_container
   typedef typename ModuleTraits::Particles_container                     Particles_container;
 
+//! \copydoc T_Correlated_motions_by_domain_traits::Label_traits
+  typedef typename ModuleTraits::Label_traits                            Label_traits;
+
   //! \copydoc T_Correlated_motions_by_domain_traits::Get_label_identifier
   typedef typename ModuleTraits::Get_label_identifier                    Get_label_identifier;
 
 private:
 
-  //! Classifier for primitive mediators' labels.
-  typedef typename Particle_traits::Primitive_mediator_classifier        Mediator_classifier;
-
   //! Type of the partner's identifier.
   typedef typename Get_label_identifier::result_type                     Identifier_type;
 
+  //! Representation of a particle
+  typedef typename Particle_traits::Particle_type                        Particle_type;
+
+  typedef SBL::GT::T_Point_cloud_rigid_registration_3<double>            Registration;
+
+  typedef typename Registration::Point_3                                 Point_3;
+  
+  struct Alignment_item
+  {
+    Particle_type* particle;
+    Alignment_item(Particle_type& p) : particle(&p) {}
+    char get_name(void)const
+    {
+      std::map<std::string, char>::const_iterator it = Self::s_t_to_o.find(particle->residue_name());
+      if (it == Self::s_t_to_o.end())
+	return 'X';
+      return it->second;
+    }
+    int residue_sequence_number(void)const
+    {
+      return particle->residue_sequence_number();
+    }
+    double x(void)const {return particle->x();}
+    double y(void)const {return particle->y();}
+    double z(void)const {return particle->z();}
+  };
+  class Structure : public std::vector<Alignment_item>
+  {
+  public:
+    typedef Alignment_item               Alignment_unit;
+    typedef char                         Alignment_unit_name;
+    typedef int                          Alignment_unit_rep;
+  };
+  
+  //! Trivial alignment algorithm
+  typedef typename SBL::CSB::T_Alignment_engine_sequences_seqan<Structure>     Alignment_engine_seqan;
+  
+  //! Trivial alignment algorithm
+  typedef typename SBL::CSB::T_Alignment_engine_structures_identity<Structure> Alignment_engine_identity;
+  
+  //! Alignment engine with Apurva
+  typedef typename SBL::CSB::T_Alignment_engine_structures_apurva<Structure>  Alignment_engine_apurva;
+  
   //! \name Attributes
   //! @{
     
 private:
 
-  //! Input container of particles.
-  Particles_container*   m_particles;
+  //! Input container of first particles.
+  Particles_container*   m_particles_1;
 
+  //! Input container of second particles.
+  Particles_container*   m_particles_2;
+
+  //! Alignment engine type (id, seqan, apurva, kpax)
+  static std::string     s_alignment_type;
+  
+  static const std::map<std::string, char> s_t_to_o;
+  
   //! Input functor identifying the labels.
   Get_label_identifier  m_identifier;
 
@@ -165,10 +238,13 @@ public:
     
 public:
 
-  //! Reference to the container of particles.
-  inline Particles_container*& get_particles(void);
+  //! Reference to the first container of particles.
+  inline Particles_container*& get_first_particles(void);
 
-  //! Reference to the functor labeling the particles.
+  //! Reference to the second container of particles.
+  inline Particles_container*& get_second_particles(void);
+
+  //! Reference to the functor labeling the particles in the first container.
   inline Get_label_identifier& get_label_identifier(void);
 
   //! @}
@@ -192,6 +268,10 @@ public:
   //! \copydoc SBL::Modules::Module_base::get_name
   inline std::string get_name(void)const;
 
+private:
+
+  inline std::vector<std::pair<Particle_type*, Particle_type*> > align(void);
+  
   //! @}
   //! \name Optional Requirements
   //! @{
@@ -217,16 +297,33 @@ public:
 //Implementation
 
 template <class ModuleTraits>
+std::string
+T_Correlated_motions_by_domain_module<ModuleTraits>::s_alignment_type = "id";
+
+template <class ModuleTraits>
+const std::map<std::string, char>
+T_Correlated_motions_by_domain_module<ModuleTraits>::s_t_to_o = 
+  boost::assign::map_list_of("ALA",'A') ("CYS",'C') ("ASP",'D') 
+  ("GLU",'E') ("PHE",'F') ("GLY",'G') ("HIS",'H') ("ILE",'I') 
+  ("LYS",'K') ("LEU",'L') ("MET",'M') ("ASN",'N') ("PRO",'P') 
+  ("GLN",'Q') ("ARG",'R') ("SER",'S') ("THR",'T') ("VAL",'V') 
+  ("TRP",'W') ("TYR",'Y');
+
+template <class ModuleTraits>
 T_Correlated_motions_by_domain_module<ModuleTraits>::
 T_Correlated_motions_by_domain_module(void)
-  : Base()
+  : Base(),
+    m_particles_1(NULL),
+    m_particles_2(NULL)
 {
 }
 
 template <class ModuleTraits>
 T_Correlated_motions_by_domain_module<ModuleTraits>::
 T_Correlated_motions_by_domain_module(const Self& other)
-  : Base(other)
+  : Base(other),
+    m_particles_1(NULL),
+    m_particles_2(NULL)
 {
 }
 
@@ -241,9 +338,17 @@ T_Correlated_motions_by_domain_module<ModuleTraits>::
 template <class ModuleTraits>
 typename T_Correlated_motions_by_domain_module<ModuleTraits>::Particles_container*&
 T_Correlated_motions_by_domain_module<ModuleTraits>::
-get_particles(void)
+get_first_particles(void)
 {
-  return this->m_particles;
+  return this->m_particles_1;
+}
+
+template <class ModuleTraits>
+typename T_Correlated_motions_by_domain_module<ModuleTraits>::Particles_container*&
+T_Correlated_motions_by_domain_module<ModuleTraits>::
+get_second_particles(void)
+{
+  return this->m_particles_2;
 }
 
 template <class ModuleTraits>
@@ -259,7 +364,78 @@ void
 T_Correlated_motions_by_domain_module<ModuleTraits>::
 run(unsigned verbose, std::ostream& out)
 {
-  // this->run(this->m_particles->begin(), this->m_particles->end(), this->m_graph, Self::s_threshold);
+  std::vector<std::pair<Particle_type*, Particle_type*> > alignment = this->align();
+
+  std::map<Identifier_type, std::vector<Point_3> > domains_1;
+  std::map<Identifier_type, std::vector<Point_3> > domains_2;
+  for(int i = 0; i < alignment.size(); i++)
+    {
+      Identifier_type id = this->m_identifier(*alignment[i].first);
+      typename std::map<Identifier_type, std::vector<Point_3> >::iterator find_1 = domains_1.find(id);
+      if(find_1 == domains_1.end())
+	find_1 = domains_1.insert(std::make_pair(id, std::vector<Point_3>())).first;
+      find_1->second.push_back(Point_3(alignment[i].first->x(),
+				       alignment[i].first->y(),
+				       alignment[i].first->z()));
+	
+      typename std::map<Identifier_type, std::vector<Point_3> >::iterator find_2 = domains_2.find(id);
+      if(find_2 == domains_2.end())
+	find_2 = domains_2.insert(std::make_pair(id, std::vector<Point_3>())).first;
+      find_2->second.push_back(Point_3(alignment[i].second->x(),
+				       alignment[i].second->y(),
+				       alignment[i].second->z()));      
+    }
+
+
+  std::map<Identifier_type, std::vector<std::vector<double> > > transforms;
+  for(typename std::map<Identifier_type, std::vector<Point_3> >::iterator it = domains_1.begin(); it != domains_1.end(); it++)
+    {
+      Identifier_type id = it->first;
+      Registration registration(it->second, domains_2[it->first]);
+      transforms.insert(std::make_pair(id, registration.get_transform_matrix()));
+    }
+}
+
+template <class ModuleTraits>
+inline std::vector<std::pair<typename T_Correlated_motions_by_domain_module<ModuleTraits>::Particle_type*,
+			     typename T_Correlated_motions_by_domain_module<ModuleTraits>::Particle_type*> >
+T_Correlated_motions_by_domain_module<ModuleTraits>::align(void)
+{
+  Structure struct_1;
+  for(int i = 0; i < this->m_particles_1->size(); i++)
+    if((*this->m_particles_1)[i].atom_name().compare("CA") == 0)
+      struct_1.push_back(Alignment_item((*this->m_particles_1)[i]));
+  Structure struct_2;
+  for(int i = 0; i < this->m_particles_2->size(); i++)
+    if((*this->m_particles_2)[i].atom_name().compare("CA") == 0)
+      struct_2.push_back(Alignment_item((*this->m_particles_2)[i]));
+  typename Alignment_engine_seqan::Alignment_type res;
+  if(Self::s_alignment_type.compare("seqan") == 0)
+    {
+      Alignment_engine_seqan aligner(struct_1, struct_2);
+      aligner.align();
+      res = aligner.get_alignment();
+    }
+  else if(Self::s_alignment_type.compare("id") == 0)
+    {
+      Alignment_engine_identity aligner(struct_1, struct_2);
+      aligner.align();
+      res = aligner.get_alignment();
+    }
+  else if(Self::s_alignment_type.compare("apurva") == 0)
+    {
+      Alignment_engine_apurva aligner(struct_1, struct_2);
+      aligner.align();
+      res = aligner.get_alignment();
+    }
+
+  std::vector<std::pair<Particle_type*, Particle_type*> > alignment;
+  for(int i = 0; i < res.size(); i++)
+    {
+      alignment.push_back(std::make_pair(struct_1[res[i].first].particle, struct_2[res[i].second].particle));
+    }
+  return alignment;
+  
 }
 
 template <class ModuleTraits>
@@ -267,9 +443,11 @@ bool
 T_Correlated_motions_by_domain_module<ModuleTraits>::
 is_runnable(void)const
 {
-  return !this->m_particles->empty();
+  return
+    this->m_particles_1 != NULL && !this->m_particles_1->empty() &&
+    this->m_particles_2 != NULL && !this->m_particles_2->empty();
 }
-
+  
 template <class ModuleTraits>
 void
 T_Correlated_motions_by_domain_module<ModuleTraits>::
@@ -301,9 +479,7 @@ add_options(void)const
 {
   boost::program_options::options_description options("Comodo");
   options.add_options()
-    // ("interchains-contacts-only",
-    //  boost::program_options::bool_switch(&Self::s_only_interchains_contacts)->default_value(false)->implicit_value(true), "Inspect only  interfaces involving different chains")
-    // ("bif-threshold",boost::program_options::value<unsigned>(&Self::s_threshold)->default_value(0),"Threshold on the number of atoms at an interface")
+    ("alignment", boost::program_options::value<std::string>(&Self::s_alignment_type)->default_value("id"),"Alignment algorithm (id is default, seqan, apurva or kpax)")
     // ("bif-viewer",
     //  boost::program_options::value<std::string>(&Self::s_bif_viewer_name)->default_value("none"), "Viewer for the binary interfaces graph (vmd or pymol or none)")
     ;

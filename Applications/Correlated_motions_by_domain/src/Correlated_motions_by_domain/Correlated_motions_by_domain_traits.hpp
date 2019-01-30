@@ -126,6 +126,9 @@ public:
   //! Traits class defining system's labels attached to particles.
   typedef PartnerLabelsTraits                                                     Label_traits;
 
+  //! Traits class for particles
+  typedef ParticleTraitsBase Particle_traits;
+
   //! \copydoc SBL::Models::T_PDB_file_loader
   typedef SBL::Models::T_PDB_file_loader
   <typename ParticleTraitsBase::Molecular_system>                                 Molecular_geometry_loader;
@@ -145,14 +148,8 @@ public:
 
   //! \copydoc SBL::IO::T_Primitive_labels_loader
   typedef SBL::IO::T_Primitive_labels_loader
-  <PartnerLabelsTraits, SBL::Models::Water_label_traits, 
+  <PartnerLabelsTraits, SBL::Models::No_label_traits, 
    SBL::Models::No_label_traits>                                                  Labels_loader;
-
-  //! \copydoc SBL::Models::T_Particle_with_system_label_traits
-  typedef SBL::Models::T_Particle_with_system_label_traits
-  <ParticleTraitsBase,
-   SBL::Models::One_label_traits, SBL::Models::Water_label_traits, 
-   SBL::Models::No_label_traits>                                                  Particle_traits;
 
   //! \brief Container for the input particles (atoms or pseudo-atoms).
   //! \details See \sbl_ref_package{ParticleTraits} for more details.
@@ -210,6 +207,7 @@ public:
   {
     std::ostringstream oss;
     std::pair<bool, typename Partner_label_traits::Label> pair = (*this->m_classifier)(p);
+    std::cout << pair.first << " " << pair.second << std::endl;
     if(!pair.first && p.residue_name().compare("HOH") == 0)
       return "HOH";
     else if(!pair.first && p.is_hetatm())
@@ -220,14 +218,8 @@ public:
       {
 	return Partner_label_traits::to_string(pair.second);
       }
-  }  
-
-  template <class ParticleHandle>
-  inline result_type operator()(ParticleHandle p)const
-  {
-    return (*this)(p->get_particle());
   }
-
+  
 public:
 
   template <class ParticleHandle>
