@@ -393,6 +393,7 @@ run(unsigned verbose, std::ostream& out)
     }
 
   // creation of the transformation matrices, one for each domain
+  // storate of lrmsds
   std::map<Identifier_type, std::vector<std::vector<double> > > transforms;
   std::map<Identifier_type, double> lrmsds;
   LRMSD distance;
@@ -412,7 +413,9 @@ run(unsigned verbose, std::ostream& out)
 	  c2.push_back(domains_2[id][i].y());
 	  c2.push_back(domains_2[id][i].z());
 	}
-      lrmsds.insert(std::make_pair(id, distance(c1, c2)));
+      double dist = distance(c1, c2);
+      std::cerr << "lrmsd for label " << id << " is " << dist << "\n";
+      lrmsds.insert(std::make_pair(id, dist));
     }
 }
 
