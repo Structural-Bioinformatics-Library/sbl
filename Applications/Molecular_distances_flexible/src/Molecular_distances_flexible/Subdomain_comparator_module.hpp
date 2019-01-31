@@ -424,7 +424,7 @@ namespace SBL
       //set the run type
       this->set_run_type(more_than_one_chain);
       //read the chain mapping if necessary
-      if(more_than_one_chain & this->m_proteins.size() > 2 & (Self::s_chain_matching_filename.compare("ALL") != 0))
+      if(more_than_one_chain & (this->m_proteins.size() > 2) & (Self::s_chain_matching_filename.compare("ALL") != 0))
         this->read_chain_mapping();
     };
 
@@ -454,7 +454,7 @@ namespace SBL
               std::cout << "Nothing to compare... (Only one chain was loaded...)" << std::endl;
               std::exit(0);
             }
-          this->m_run_type == Run_type::ONEPNC;
+          this->m_run_type = Run_type::ONEPNC;
         }
     };
 
@@ -720,7 +720,7 @@ namespace SBL
                       c_it_one++)
                     {
 
-                      if(c_it_one->first == c_it_two->first & i == j)
+                      if((c_it_one->first == c_it_two->first) & (i == j))
                         {
                           out << "\t";
                           continue;
@@ -994,7 +994,7 @@ namespace SBL
           {
             //we even compare different chains of the same protein
             //so we need to check for identical chains
-            if(i == j & c_it_one->first == c_it_two->first) continue;
+            if((i == j) & (c_it_one->first == c_it_two->first)) continue;
 
             const Subdomains_map& subdomains_one = c_it_one->second;
             const Subdomains_map& subdomains_two = c_it_two->second;

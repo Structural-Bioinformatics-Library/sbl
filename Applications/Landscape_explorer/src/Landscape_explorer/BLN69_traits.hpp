@@ -379,11 +379,18 @@ namespace SBL
 	  else if(n < 10000)
 	    out << "ATOM   ";
 	  if(s_S->get_particles()[n-1][0] == 'B')
-	    out << n << "  B     B X          ";
+	    out << n << "  B     B X";
 	  else if(s_S->get_particles()[n-1][0] == 'L')
-	    out << n << "  L     L X          ";
+	    out << n << "  L     L X";
 	  else if(s_S->get_particles()[n-1][0] == 'N')
-	    out << n << "  N     N X          ";
+	    out << n << "  N     N X";
+	  if(n < 10)
+	    out << "   ";
+	  else if(n < 100)
+	    out << "  ";
+	  else if(n < 1000)
+	    out << " ";
+	  out << n << "     ";
 	  out<< std::fixed << std::setprecision(3);
 	  if(Conformation_traits::at(C, (n-1)*3) > 0)
 	    out << " ";
@@ -394,6 +401,7 @@ namespace SBL
 	  if(Conformation_traits::at(C, (n-1)*3+2) > 0)
 	    out << " ";
 	  out << Conformation_traits::at(C, (n-1)*3+2) << "  1.00  0.00";
+	  out << "           " << s_S->get_particles()[n-1][0];
 	  out << std::endl;
 	}
       out << "END" << std::endl;

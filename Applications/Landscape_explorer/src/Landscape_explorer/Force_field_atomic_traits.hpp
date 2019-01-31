@@ -30,7 +30,7 @@
 
 #include "Conformation_to_PDB.hpp"
 
-template < template <typename CS, typename C, typename PEP, typename PEPL> typename TForceFieldFunctionTraits>
+template < template <typename CS, typename C, typename PEP, typename PEPL> class TForceFieldFunctionTraits>
 class T_Force_field_atomic_traits
 {
 
@@ -451,17 +451,17 @@ public:
 
 };
 
-template < template <typename CS, typename C, typename PEP, typename PEPL> typename TForceFieldFunctionTraits>
+template < template <typename CS, typename C, typename PEP, typename PEPL> class TForceFieldFunctionTraits>
 template<class ELSampleType>
 typename T_Force_field_atomic_traits<TForceFieldFunctionTraits>::Covalent_structure*
 T_Force_field_atomic_traits<TForceFieldFunctionTraits>::T_Conformation_random_generator<ELSampleType>::s_S = NULL;
-template < template <typename CS, typename C, typename PEP, typename PEPL> typename TForceFieldFunctionTraits>
+template < template <typename CS, typename C, typename PEP, typename PEPL> class TForceFieldFunctionTraits>
 typename T_Force_field_atomic_traits<TForceFieldFunctionTraits>::Covalent_structure*
 T_Force_field_atomic_traits<TForceFieldFunctionTraits>::Energy_evaluator::s_SE = NULL;
-template < template <typename CS, typename C, typename PEP, typename PEPL> typename TForceFieldFunctionTraits>
+template < template <typename CS, typename C, typename PEP, typename PEPL> class TForceFieldFunctionTraits>
 typename T_Force_field_atomic_traits<TForceFieldFunctionTraits>::Covalent_structure*
 T_Force_field_atomic_traits<TForceFieldFunctionTraits>::Gradient_evaluator::s_SG = NULL;
-template < template <typename CS, typename C, typename PEP, typename PEPL> typename TForceFieldFunctionTraits>
+template < template <typename CS, typename C, typename PEP, typename PEPL> class TForceFieldFunctionTraits>
 std::string
 T_Force_field_atomic_traits<TForceFieldFunctionTraits>::Potential_energy_parameters_loader::s_force_field = "amber";
 
@@ -478,21 +478,28 @@ namespace SBL
     {
       for(std::size_t n = 1; n <= Conformation_traits::dimension(C)/3; n++)
 	{
-	  int N = s_S->get_particles()[n-1].res_id;
-	  if(N < 10)
+	  if(n < 10)
 	    out << "ATOM      ";
-	  else if(N < 100)
+	  else if(n < 100)
 	    out << "ATOM     ";
-	  else if(N < 1000)
+	  else if(n < 1000)
 	    out << "ATOM    ";
-	  else if(N < 10000)
+	  else if(n < 10000)
 	    out << "ATOM   ";
-	  out << N << "  " << s_S->get_particles()[n-1].atom_name[0] << "   ";
+	  out << n << "  " << s_S->get_particles()[n-1].atom_name[0]<< "   ";
 	  //Some amino acids are written with a four letter code
 	  //(starting with N or C for temrinals), so we put only the
 	  //three last caracters
 	  out << s_S->get_particles()[n-1].res_name.substr(s_S->get_particles()[n-1].res_name.length()-3, 3);
-	  out << " " << s_S->get_particles()[n-1].chain_id << "        ";
+	  out << " " << s_S->get_particles()[n-1].chain_id;
+	  int N = s_S->get_particles()[n-1].res_id;
+	  if(N < 10)
+	    out << "   ";
+	  else if(N < 100)
+	    out << "  ";
+	  else if(N < 1000)
+	    out << " ";
+	  out << N << "   ";
 	  out<< std::fixed << std::setprecision(3);
 	  if(Conformation_traits::at(C, (n-1)*3) > 0)
 	    out << " ";
@@ -515,11 +522,12 @@ namespace SBL
 	  else if(CGAL::abs(Conformation_traits::at(C, (n-1)*3+2)) < 100)
 	    out << " ";
 	  out << Conformation_traits::at(C, (n-1)*3+2) << "  1.00  0.00";
+	  out << "           " << s_S->get_particles()[n-1].atom_name[0];
 	  out << std::endl;
 	}
       out << "END" << std::endl;
       return out;
-    }      
+    }
   };
   template <class CS, class Conf, class E>
   CS* T_Conformation_to_PDB<SBL::Models::T_Conformation_with_implicit_height<SBL::Models::T_Conformation_with_covalent_structure<Conf, CS>, E> >::s_S = NULL;

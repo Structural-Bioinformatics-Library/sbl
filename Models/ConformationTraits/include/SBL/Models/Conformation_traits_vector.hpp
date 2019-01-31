@@ -166,13 +166,12 @@ namespace boost
 	  SBL::Models::T_Conformation_traits<std::vector<FT> >::build(coords.size(), coords.begin(), coords.end(), p);
       	}
     }
-
     template<class Archive, class FT>
     inline void serialize(Archive& ar,  std::vector<FT>& p, typename boost::serialization::version_type flags)
     {
       split_free(ar, p, flags); 
     }
-
+    
   }//end namespace serialization
 
 }//end namespace boost

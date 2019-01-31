@@ -130,9 +130,20 @@ class Notebook_manager:
         return len(findTrouble), n
 
 
+
+    def list_all_notebooks(self):
+        cmd = "find %s -type f \( -iname \"*.ipynb\" -and -not -iname \"\.ipynb\" -and -not -iname \"*checkpoint*\" \)" % self.sbl
+        lines = os.popen(cmd).readlines()
+        for line in lines: print(line.rstrip())
+
+
     def run(self):
+
+        if self.options.list_packages:
+            self.list_all_notebooks()
+            return
+
         print("Gathering packages")
-        #pdb.set_trace()
         if options.package_name:
             P = self.get_package(options.package_name)
             if P:
@@ -170,6 +181,9 @@ parser.add_option("-p","--package", dest="package_name", type="string", help="Na
 parser.add_option("-P","--Packages", dest="packages_list", type="string",  help="Filepath to a text file listing the packages containing ipynb files")
 parser.add_option("-A","--All", dest="all_packages", action="store_true", default=False, help="Parse all packages and find all packages containing a ipynb file")
 parser.add_option("-m","--mode", dest="mode", type="string",  default="all", help="Mode : update|check|all")
+parser.add_option("-L","--list", dest="list_packages", action="store_true", default=False, help="List pacakges with a notebook")
+
+
 
 (options, args) = parser.parse_args()
 proj = Notebook_manager(options)

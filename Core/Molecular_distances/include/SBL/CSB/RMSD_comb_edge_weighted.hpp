@@ -45,9 +45,9 @@
 #include <boost/iterator/indirect_iterator.hpp>
 #endif
 
-#ifndef _SBL_MODELS_CONFORMATION_TRAITS_VECTOR_HPP_
-#include <SBL/Models/Conformation_traits_vector.hpp>
-#endif
+//#ifndef _SBL_MODELS_CONFORMATION_TRAITS_VECTOR_HPP_
+//#include <SBL/Models/Conformation_traits_vector.hpp>
+//#endif
 
 #include <algorithm>
 

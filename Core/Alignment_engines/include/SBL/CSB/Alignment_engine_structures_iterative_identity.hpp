@@ -100,7 +100,7 @@ namespace SBL
 
     public:
 
-      typedef T_Alignment_engine_structures_iterative_apurva<StructureType, FT, MolecularDistance>   Self;
+      typedef T_Alignment_engine_structures_iterative_identity<StructureType, FT, MolecularDistance>   Self;
 
       typedef typename SBL::CSB::T_Identity_alignment_iterative<StructureType>                       Aligner_algorithm;
 

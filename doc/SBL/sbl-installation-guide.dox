@@ -86,12 +86,10 @@ This said, the  main commands are as follows -- see also the <a HREF="https://co
 
 \li To install a package available from the SBL channel, e.g. the sbl package:
 
-    conda install -c sbl sbl
-
-\li For those interested in running applications dealing with sequence alignemnts,
-which use  \hmmer, \muscle, and \clustalomega, add the biobuilds channel:
-
     conda install -c sbl sbl -c biobuilds
+
+NB: the biobuilds package adds required dependencies, including
+ \hmmer, \muscle, and \clustalomega.
 
 \li Finally, all resources can be accessed as follows:
 
