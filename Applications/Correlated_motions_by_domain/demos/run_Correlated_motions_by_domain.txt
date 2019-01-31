@@ -1,12 +1,15 @@
 COMPARING THE cdrs of an IG
 
-# twice same chain: ca plante
+# test 1: 1a3y / apurva / twice same chain: ca plante
 sbl-comodo-domainsW-atomic.exe -f data/IMGT-1A2Y.pdb  --load-chains "A" -f data/IMGT-1A2Y.pdb  --load-chains "A" --domain data/1a2y-imgt-cdrs.txt --alignment apurva 
 
 
-# chains A and B: ca tourne
+# test 2: chains A and B: ca tourne
 sbl-comodo-domainsW-atomic.exe -f data/IMGT-1A2Y.pdb  --load-chains "A" -f data/IMGT-1A2Y.pdb  --load-chains "B" --domain data/1a2y-imgt-cdrs.txt --alignment apurva 
 
 
-
+# test 3: AcrB / apurva: ca plante
 sbl-comodo-domainsW-atomic.exe -f data/4dx5-AcrB.pdb --load-chains "A" -f data/4dx7-AcrB.pdb  --load-chains "B" --domain data/AcrB_rmsdw_monomer_subdomain_withCoils_ABCchains.spect --alignment apurva 
+
+# test 4: AcrB / seqan: ca plante
+sbl-comodo-domainsW-atomic.exe -f data/4dx5-AcrB.pdb --load-chains "A" -f data/4dx7-AcrB.pdb --load-chains "B" --domain data/AcrB_rmsdw_monomer_subdomain_withCoils_ABCchains.spect --alignment seqan
