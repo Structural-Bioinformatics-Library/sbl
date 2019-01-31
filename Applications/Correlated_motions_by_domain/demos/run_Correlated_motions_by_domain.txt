@@ -1,1 +1,12 @@
-./sbl-comodo-domainsW-atomic.exe -f data/1a2y-IG-hydrolase.pdb --load-chains "A" -f data/1a2y-IG-hydrolase.pdb --load-chains "A" --domain data/1a2y-imgt-cdrs.txt --alignment apurva -v
+COMPARING THE cdrs of an IG
+
+# twice same chain: ca plante
+sbl-comodo-domainsW-atomic.exe -f data/IMGT-1A2Y.pdb  --load-chains "A" -f data/IMGT-1A2Y.pdb  --load-chains "A" --domain data/1a2y-imgt-cdrs.txt --alignment apurva 
+
+
+# chains A and B: ca tourne
+sbl-comodo-domainsW-atomic.exe -f data/IMGT-1A2Y.pdb  --load-chains "A" -f data/IMGT-1A2Y.pdb  --load-chains "B" --domain data/1a2y-imgt-cdrs.txt --alignment apurva 
+
+
+
+sbl-comodo-domainsW-atomic.exe -f data/4dx5-AcrB.pdb --load-chains "A" -f data/4dx7-AcrB.pdb  --load-chains "B" --domain data/AcrB_rmsdw_monomer_subdomain_withCoils_ABCchains.spect --alignment apurva 
