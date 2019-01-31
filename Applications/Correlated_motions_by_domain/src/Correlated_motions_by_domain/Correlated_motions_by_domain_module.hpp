@@ -228,7 +228,7 @@ public:
   //! Constructs the module with default parameters, and no input / output..
   inline T_Correlated_motions_by_domain_module(void);
 
-  //! Constructs the module by cloning the parameters but not the input / output.
+  //! Constructs the module by cloning the parameters but not the input / output
   inline T_Correlated_motions_by_domain_module(const Self& other);
 
   //! Deletes the \sbl_eql{\alpha}-complex.
@@ -300,6 +300,7 @@ public:
   
 //Implementation
 
+//! \cond INTERNAL_PUBLIC_METHODS
 template <class ModuleTraits>
 std::string
 T_Correlated_motions_by_domain_module<ModuleTraits>::s_alignment_type = "id";
