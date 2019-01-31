@@ -385,7 +385,6 @@ namespace SBL
     void
     T_Point_cloud_rigid_registration_3<FT>::compute_transformation(const PointContainer1& x, const PointContainer2& y)
     {
-      CGAL::NT_converter<typename PointContainer2::value_type::R::FT, FT> converter_2;
       
       assert(!x.empty());
       assert(!y.empty());
@@ -420,7 +419,8 @@ namespace SBL
       else
         {
           C = Matrix::Zero(dimension, dimension);
-          for (std::size_t i = 0; i < Y.cols(); i++)
+	  std::size_t cols = Y.cols();
+          for (std::size_t i = 0; i < cols; i++)
             C += this->m_weights[i] * Y.col(i) * (X.col(i)).transpose();
         }
 

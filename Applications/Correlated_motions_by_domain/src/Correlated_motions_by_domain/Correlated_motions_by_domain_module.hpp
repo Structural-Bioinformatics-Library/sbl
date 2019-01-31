@@ -217,6 +217,10 @@ private:
   //! Input functor identifying the labels.
   Get_label_identifier  m_identifier;
 
+  std::size_t m_nb_misaligned;
+
+  std::size_t m_nb_aligned;
+
   //! \cond INTERNAL_PUBLIC_METHODS
 
   //! @}
@@ -375,7 +379,7 @@ run(unsigned verbose, std::ostream& out)
   // create the domains: for each structure, a label is mapped to the included Ca
   std::map<Identifier_type, std::vector<Point_3> > domains_1;
   std::map<Identifier_type, std::vector<Point_3> > domains_2;
-  for(int i = 0; i < alignment.size(); i++)
+  for(std::size_t i = 0; i < alignment.size(); i++)
     {
       Identifier_type id = this->m_identifier(*alignment[i].first);
       typename std::map<Identifier_type, std::vector<Point_3> >::iterator find_1 = domains_1.find(id);
@@ -405,7 +409,7 @@ run(unsigned verbose, std::ostream& out)
       Registration registration(it->second, domains_2[id]);
       transforms.insert(std::make_pair(id, registration.get_transform_matrix()));
       Conformation c1, c2;
-      for(int i = 0; i < it->second.size(); i++)
+      for(std::size_t i = 0; i < it->second.size(); i++)
 	{
 	  c1.push_back(it->second[i].x());
 	  c1.push_back(it->second[i].y());
@@ -426,13 +430,14 @@ inline std::vector<std::pair<typename T_Correlated_motions_by_domain_module<Modu
 T_Correlated_motions_by_domain_module<ModuleTraits>::align(void)
 {
   Structure struct_1;
-  for(int i = 0; i < this->m_particles_1->size(); i++)
+  for(std::size_t i = 0; i < this->m_particles_1->size(); i++)
     if((*this->m_particles_1)[i].atom_name().compare("CA") == 0)
       struct_1.push_back(Alignment_item((*this->m_particles_1)[i]));
   Structure struct_2;
-  for(int i = 0; i < this->m_particles_2->size(); i++)
+  for(std::size_t i = 0; i < this->m_particles_2->size(); i++)
     if((*this->m_particles_2)[i].atom_name().compare("CA") == 0)
       struct_2.push_back(Alignment_item((*this->m_particles_2)[i]));
+
   typename Alignment_engine_seqan::Alignment_type res;
   if(Self::s_alignment_type.compare("seqan") == 0)
     {
@@ -442,12 +447,22 @@ T_Correlated_motions_by_domain_module<ModuleTraits>::align(void)
     }
   else if(Self::s_alignment_type.compare("id") == 0)
     {
+      if(struct_1.size() != struct_2.size())
+	{
+	  std::cerr << "Chains need to have the same number of residue when using the id alignment" << std::endl;
+	  exit(EXIT_FAILURE);
+	}
       Alignment_engine_identity aligner(struct_1, struct_2);
       aligner.align();
       res = aligner.get_alignment();
     }
   else if(Self::s_alignment_type.compare("apurva") == 0)
     {
+      if(struct_1.size() != struct_2.size())
+	{
+	  std::cerr << "Chains need to have the same number of residue when using the apurva alignment" << std::endl;
+	  exit(EXIT_FAILURE);
+	}
       Alignment_engine_apurva aligner(struct_1, struct_2);
       aligner.align();
       res = aligner.get_alignment();
@@ -455,10 +470,16 @@ T_Correlated_motions_by_domain_module<ModuleTraits>::align(void)
 
   // convert the output of the alignemnt into a vector of pairs of particles
   std::vector<std::pair<Particle_type*, Particle_type*> > alignment;
-  for(int i = 0; i < res.size(); i++)
+  this->m_nb_misaligned = 0;
+  for(std::size_t i = 0; i < res.size(); i++)
     {
-      alignment.push_back(std::make_pair(struct_1[res[i].first].particle, struct_2[res[i].second].particle));
+      //skip residues that are misaligned
+      if(res[i].first < 0 || res[i].second < 0)
+	this->m_nb_misaligned++;
+      else
+	alignment.push_back(std::make_pair(struct_1[res[i].first].particle, struct_2[res[i].second].particle));
     }
+  this->m_nb_aligned = alignment.size();
   return alignment;
   
 }
@@ -478,7 +499,8 @@ void
 T_Correlated_motions_by_domain_module<ModuleTraits>::
 statistics(std::ostream& out)
 {
-
+  out << "-- Number of aligned residues : " << this->m_nb_aligned << std::endl;
+  out << "-- Number of misaligned residues : " << this->m_nb_misaligned << std::endl;
 }
 
 template <class ModuleTraits>
