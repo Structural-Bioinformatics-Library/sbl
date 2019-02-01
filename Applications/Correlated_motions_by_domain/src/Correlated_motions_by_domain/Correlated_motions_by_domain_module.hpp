@@ -202,8 +202,14 @@ private:
   //! Input container of second particles.
   Particles_container*   m_particles_2;
 
-  //! Alignment engine type (seqan, apurva, kpax)
+  //! Alignment engine type (precomp, seqan, apurva, kpax)
   static std::string     s_alignment_type;
+  
+  static std::string     s_alignment_file;
+  
+  Alignment_engine_apurva* m_aligner_apurva;
+  
+  Alignment_engine_seqan* m_aligner_seqan;
   
   static const std::map<std::string, char> s_t_to_o;
   
@@ -301,6 +307,9 @@ public:
 template <class ModuleTraits>
 std::string
 T_Correlated_motions_by_domain_module<ModuleTraits>::s_alignment_type = "seqan";
+template <class ModuleTraits>
+std::string
+T_Correlated_motions_by_domain_module<ModuleTraits>::s_alignment_file = "";
 
 template <class ModuleTraits>
 const std::map<std::string, char>
@@ -316,7 +325,9 @@ T_Correlated_motions_by_domain_module<ModuleTraits>::
 T_Correlated_motions_by_domain_module(void)
   : Base(),
     m_particles_1(NULL),
-    m_particles_2(NULL)
+    m_particles_2(NULL),
+    m_aligner_apurva(NULL),
+    m_aligner_seqan(NULL)
 {
 }
 
@@ -325,7 +336,9 @@ T_Correlated_motions_by_domain_module<ModuleTraits>::
 T_Correlated_motions_by_domain_module(const Self& other)
   : Base(other),
     m_particles_1(NULL),
-    m_particles_2(NULL)
+    m_particles_2(NULL),
+    m_aligner_apurva(NULL),
+    m_aligner_seqan(NULL)
 {
 }
 
@@ -333,6 +346,12 @@ template <class ModuleTraits>
 T_Correlated_motions_by_domain_module<ModuleTraits>::
 ~T_Correlated_motions_by_domain_module(void)
 {
+  if(this->m_aligner_apurva != NULL)
+    delete this->m_aligner_apurva;
+  this->m_aligner_apurva = NULL;
+  if(this->m_aligner_seqan != NULL)
+    delete this->m_aligner_seqan;
+  this->m_aligner_seqan = NULL;
 }
 
 //!   \endcond
@@ -366,6 +385,13 @@ void
 T_Correlated_motions_by_domain_module<ModuleTraits>::
 run(unsigned verbose, std::ostream& out)
 {
+  if(this->m_aligner_apurva != NULL)
+    delete this->m_aligner_apurva;
+  this->m_aligner_apurva = NULL;
+  if(this->m_aligner_seqan != NULL)
+    delete this->m_aligner_seqan;
+  this->m_aligner_seqan = NULL;
+  
   // compute the alignment: return a list of pairs of particles
   std::vector<std::pair<Particle_type*, Particle_type*> > alignment = this->align();
 
@@ -436,20 +462,47 @@ T_Correlated_motions_by_domain_module<ModuleTraits>::align(void)
   typename Alignment_engine_seqan::Alignment_type res;
   if(Self::s_alignment_type.compare("seqan") == 0)
     {
-      Alignment_engine_seqan aligner(struct_1, struct_2);
-      aligner.align();
-      res = aligner.get_alignment();
+      this->m_aligner_seqan = new Alignment_engine_seqan(struct_1, struct_2);
+      this->m_aligner_seqan->align();
+      res = this->m_aligner_seqan->get_alignment();
     }
   else if(Self::s_alignment_type.compare("apurva") == 0)
     {
-      Alignment_engine_apurva aligner(struct_1, struct_2);
-      aligner.align();
-      res = aligner.get_alignment();
+      this->m_aligner_apurva = new Alignment_engine_apurva(struct_1, struct_2);
+      this->m_aligner_apurva->align();
+      res = this->m_aligner_apurva->get_alignment();
+    }
+  else if(Self::s_alignment_type.compare("precomp") == 0)
+    {
+      if(Self::s_alignment_file.compare("") == 0)
+	{
+	  std::cerr << "Error : you have to specify an alignment file with option precomp" << std::endl;
+	  exit(EXIT_FAILURE);
+	}
+      std::map<unsigned, unsigned> res_id_to_index_map_one;
+      std::map<unsigned, unsigned> res_id_to_index_map_two;
+
+      for(std::size_t i = 0; i < struct_1.size(); i++)
+        res_id_to_index_map_one[struct_1[i].residue_sequence_number()] = i;
+
+      for(std::size_t i = 0; i < struct_2.size(); i++)
+        res_id_to_index_map_two[struct_2[i].residue_sequence_number()] = i;
+      std::ifstream in(Self::s_alignment_file.c_str());
+      std::string line;
+      while(std::getline(in, line))
+        {
+          std::stringstream ss(line);
+          unsigned i, j;
+          ss >> i;
+          ss >> j;
+          res.push_back(std::make_pair(res_id_to_index_map_one[i], res_id_to_index_map_two[j]));
+        }
+      in.close();
     }
   else
     {
       assert(false);
-      std::cerr << "Alignment algorithm can only be seqan or apurva but is set to " << Self::s_alignment_type << std::endl;
+      std::cerr << "Alignment algorithm can only be precomp, seqan or apurva but is set to " << Self::s_alignment_type << std::endl;
       exit(EXIT_FAILURE);
       
     }
@@ -512,7 +565,8 @@ add_options(void)const
 {
   boost::program_options::options_description options("Comodo");
   options.add_options()
-    ("alignment", boost::program_options::value<std::string>(&Self::s_alignment_type)->default_value("id"),"Alignment algorithm (id is default, seqan, apurva or kpax)")
+    ("alignment", boost::program_options::value<std::string>(&Self::s_alignment_type)->default_value("seqan"),"Alignment algorithm (seqan is default, precomp, apurva or kpax)")
+    ("align-file", boost::program_options::value<std::string>(&Self::s_alignment_file),"When precomp is selected, file path to the alignment file")
     // ("bif-viewer",
     //  boost::program_options::value<std::string>(&Self::s_bif_viewer_name)->default_value("none"), "Viewer for the binary interfaces graph (vmd or pymol or none)")
     ;
@@ -541,6 +595,17 @@ void
 T_Correlated_motions_by_domain_module<ModuleTraits>::
 report(const std::string& prefix)
 {
+  //Dot graph
+  std::ofstream dot_out((prefix + "_alignment.dot").c_str());
+  if(this->m_aligner_seqan != NULL)
+    this->m_aligner_seqan->print_alignment(dot_out);
+  else if(this->m_aligner_apurva != NULL)
+    this->m_aligner_apurva->print_alignment(dot_out);
+  else
+    {
+      std::cerr << "No alignment has been calculated, hence no alignment file is created" << std::endl;
+    }
+  dot_out.close();
 }
 
 #endif
