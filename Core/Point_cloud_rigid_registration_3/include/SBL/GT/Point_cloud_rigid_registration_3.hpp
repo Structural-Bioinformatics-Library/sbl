@@ -114,21 +114,23 @@ namespace SBL
     class T_Point_cloud_rigid_registration_3
     {
 
-    private:
+    public:
 
       typedef Eigen::Matrix<FT, Eigen::Dynamic, Eigen::Dynamic>     Matrix;
 
       typedef CGAL::Cartesian<FT>                                   K;
-
-    public:
       
       typedef typename K::Point_3                                   Point_3;
+
+      typedef typename K::Vector_3                                  Vector_3;
 
     private:
 
       bool    m_has_transformation;
 
       Matrix  m_U;
+
+      Vector_3 m_translation;
 
       Point_3 m_centroid;
 
@@ -230,9 +232,12 @@ namespace SBL
       //! Print the matrix.
       inline void print_transform_matrix() const;
       
-      //! Access to the matrix.
-      inline std::vector<std::vector<FT> > get_transform_matrix() const;
+      //! Access to the rotation matrix.
+      inline const Matrix& get_rotation() const;
 
+      //! Acces to the translation vector.
+      inline const Vector_3& get_translation() const;
+      
     public:
     
       //! Make the rigid registration from y to x, and return it in the output iterator.
@@ -401,7 +406,8 @@ namespace SBL
       
       Point_3 centroid_y = this->compute_centroid(y);
       Matrix Y = this->compute_centered_matrix(y, centroid_y);
-      
+
+      this->m_translation = this->m_centroid - centroid_y;
 
       this->compute_transformation(X, Y, dimension);
     }
@@ -471,18 +477,17 @@ namespace SBL
     }
 
     template <class FT>
-    std::vector<std::vector<FT> >
-    T_Point_cloud_rigid_registration_3<FT>::get_transform_matrix()const
+    const typename T_Point_cloud_rigid_registration_3<FT>::Matrix&
+    T_Point_cloud_rigid_registration_3<FT>::get_rotation()const
     {
-      std::vector<std::vector<FT> > M;
-      for(unsigned i = 0; i < 3; i++)
-        {
-	  M.push_back(std::vector<FT>());
-          for(unsigned j = 0; j < 3; j++)
-            M[i].push_back(this->m_U(i, j));
-        }
+      return this->m_U;
+    }
 
-      return M;
+    template <class FT>
+    const typename T_Point_cloud_rigid_registration_3<FT>::Vector_3&
+    T_Point_cloud_rigid_registration_3<FT>::get_translation()const
+    {
+      return this->m_translation;
     }
 
     template <class FT>

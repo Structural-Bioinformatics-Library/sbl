@@ -60,10 +60,6 @@
 #include <SBL/CSB/Alignment_engine_sequences_seqan.hpp>
 #endif
 
-#ifndef _SBL_CSB_ALIGNMENT_ENGINE_STRUCTURES_IDENTITY_HPP_
-#include <SBL/CSB/Alignment_engine_structures_identity.hpp>
-#endif
-
 #ifndef _SBL_CSB_ALIGNMENT_ENGINE_STRUCTURES_APURVA_HPP_
 #include <SBL/CSB/Alignment_engine_structures_apurva.hpp>
 #endif
@@ -192,9 +188,6 @@ private:
   //! Sequence alignment algorithm
   typedef typename SBL::CSB::T_Alignment_engine_sequences_seqan<Structure>     Alignment_engine_seqan;
   
-  //! Trivial alignment algorithm
-  typedef typename SBL::CSB::T_Alignment_engine_structures_identity<Structure> Alignment_engine_identity;
-  
   //! Alignment engine with Apurva
   typedef typename SBL::CSB::T_Alignment_engine_structures_apurva<Structure>  Alignment_engine_apurva;
   
@@ -209,7 +202,7 @@ private:
   //! Input container of second particles.
   Particles_container*   m_particles_2;
 
-  //! Alignment engine type (id, seqan, apurva, kpax)
+  //! Alignment engine type (seqan, apurva, kpax)
   static std::string     s_alignment_type;
   
   static const std::map<std::string, char> s_t_to_o;
@@ -307,7 +300,7 @@ public:
 //! \cond INTERNAL_PUBLIC_METHODS
 template <class ModuleTraits>
 std::string
-T_Correlated_motions_by_domain_module<ModuleTraits>::s_alignment_type = "id";
+T_Correlated_motions_by_domain_module<ModuleTraits>::s_alignment_type = "seqan";
 
 template <class ModuleTraits>
 const std::map<std::string, char>
@@ -399,7 +392,8 @@ run(unsigned verbose, std::ostream& out)
 
   // creation of the transformation matrices, one for each domain
   // storate of lrmsds
-  std::map<Identifier_type, std::vector<std::vector<double> > > transforms;
+  std::map<Identifier_type, typename Registration::Matrix> rotations;
+  std::map<Identifier_type, typename Registration::Vector_3> translations;
   std::map<Identifier_type, double> lrmsds;
   LRMSD distance;
   for(typename std::map<Identifier_type, std::vector<Point_3> >::iterator it = domains_1.begin(); it != domains_1.end(); it++)
@@ -407,7 +401,8 @@ run(unsigned verbose, std::ostream& out)
       Identifier_type id = it->first;// id is common to both structures
       // Registration from which we extract the rotation matrix
       Registration registration(it->second, domains_2[id]);
-      transforms.insert(std::make_pair(id, registration.get_transform_matrix()));
+      rotations.insert(std::make_pair(id, registration.get_rotation()));
+      translations.insert(std::make_pair(id, registration.get_translation()));
       Conformation c1, c2;
       for(std::size_t i = 0; i < it->second.size(); i++)
 	{
@@ -445,27 +440,18 @@ T_Correlated_motions_by_domain_module<ModuleTraits>::align(void)
       aligner.align();
       res = aligner.get_alignment();
     }
-  else if(Self::s_alignment_type.compare("id") == 0)
-    {
-      if(struct_1.size() != struct_2.size())
-	{
-	  std::cerr << "Chains need to have the same number of residue when using the id alignment" << std::endl;
-	  exit(EXIT_FAILURE);
-	}
-      Alignment_engine_identity aligner(struct_1, struct_2);
-      aligner.align();
-      res = aligner.get_alignment();
-    }
   else if(Self::s_alignment_type.compare("apurva") == 0)
     {
-      if(struct_1.size() != struct_2.size())
-	{
-	  std::cerr << "Chains need to have the same number of residue when using the apurva alignment" << std::endl;
-	  exit(EXIT_FAILURE);
-	}
       Alignment_engine_apurva aligner(struct_1, struct_2);
       aligner.align();
       res = aligner.get_alignment();
+    }
+  else
+    {
+      assert(false);
+      std::cerr << "Alignment algorithm can only be seqan or apurva but is set to " << Self::s_alignment_type << std::endl;
+      exit(EXIT_FAILURE);
+      
     }
 
   // convert the output of the alignemnt into a vector of pairs of particles
