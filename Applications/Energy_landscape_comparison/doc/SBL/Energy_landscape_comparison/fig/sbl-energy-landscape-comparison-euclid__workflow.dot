@@ -19,25 +19,6 @@ l2In[style=invis];
 l2In -> l2[fontsize=10, label=< <font color="black"><i>Input</i></font> >];
 l2 -> l2Out[fontsize=10, label=< <font color="black"><i>Output</i></font> >];
 l1 -> l2[style=invis];
-l6Ina[style=invis];
-l6Inb[style=invis];
-l7Ina[style=invis];
-{rank=same l6Ina l6Inb, l7Ina};
-l2 -> l6Ina [style=invis];
-l2 -> l6Inb [style=invis];
-l2 -> l7Ina [style=invis];
-l6[fontsize=10, label=< <font color="black"><b>AND</b></font> >, shape=triangle, style=filled];
-l7[fontsize=10, label=< <font color="black"><b>IF</b></font> >, shape=triangle, style=filled];
-{rank=same l6 l7};
-l6Ina -> l6;
-l6Inb -> l6;
-l7Ina -> l7;
-l6Out [style=invis];
-l7Outa [style=invis];
-l7Outb [style=invis];
-l6 -> l6Out;
-l7 -> l7Outa[fontsize=10, label=< <font color="black"><i>true</i></font> >];
-l7 -> l7Outb[style=dashed, fontsize=10, label=< <font color="black"><i>false</i></font> >];
 }
 subgraph cluster_Workflow
 {
@@ -48,28 +29,8 @@ subgraph cluster_Workflow
 {
 0[fontsize=10, label=< <font color="black"><b>Start</b></font>>, shape=diamond, fillcolor=gray, style=filled];
 1[fontsize=10, label=< <font color="black"><b>End</b></font>>, shape=diamond, fillcolor=gray, style=filled];
-2[fontsize=10, label=< <font color="black"><b>Selector</b></font><br/><font color="black">--init-sample<br align="left"/>--nb-main-selector<br align="left"/>--nb-hybrid-selector<br align="left"/></font> >, URL="group__Landscape__explorer-package.html"];
-3[fontsize=10, label=< <font color="black"><b>Extender</b></font><br/><font color="black">--moveset-mode<br align="left"/>--adaptive-displace-delta<br align="left"/>--target-proba-displace-delta<br align="left"/></font> >, URL="group__Landscape__explorer-package.html"];
-4[fontsize=10, label=< <font color="black"><b>Acceptance Test</b></font><br/><font color="black">--Boltzmann-constant<br align="left"/></font> >, URL="group__Landscape__explorer-package.html"];
-5[fontsize=10, label=< <font color="black"><b>Record Sample</b></font><br/><font color="black">--sampling-viewer<br align="left"/></font> >, URL="group__Landscape__explorer-package.html"];
-6[fontsize=10, label=< <font color="black"><b>Update Parameters</b></font><br/><font color="black">--temperature-tuning-mode<br align="left"/>--temperature-max-reject<br align="left"/>--target-proba-acceptance<br align="left"/>--nb-tests-tuning<br align="left"/></font> >, URL="group__Landscape__explorer-package.html"];
-7[fontsize=10, label=< <font color="black"><b>Stop Criterion</b></font><br/><font color="black">--stop-mode<br align="left"/>--nb-samples<br align="left"/>--landmarks<br align="left"/></font> >, URL="group__Landscape__explorer-package.html"];
-8[fontsize=10, label=< <font color="black"><b>AND</b></font>>, shape=triangle, fillcolor=gray, style=filled];
-9[fontsize=10, label=< <font color="black"><b>IF : Accept Sample</b></font>>, shape=triangle, fillcolor=gray, style=filled];
-10[fontsize=10, label=< <font color="black"><b>IF : Continue Algorithm</b></font>>, shape=triangle, fillcolor=gray, style=filled];
+2[fontsize=10, label=< <font color="black"><b>EMD Comparison</b></font><br/><font color="black">--with-connectivity-constraints<br align="left"/>--with-cc-checker<br align="left"/>--algorithm<br align="left"/>--edge-selection<br align="left"/>--recursion-mode<br align="left"/>--max-cost<br align="left"/>--symmetric-mode<br align="left"/>--dot-flow-threshold<br align="left"/></font> >, URL="group__SBL::Modules::T__Earth__mover__distance__module-package.html"];
 0->2 ;
-2->3 [fontsize=10, label="selected sample"];
-2->8 ;
-3->8 ;
-8->4 [fontsize=10, label="selected and extended samples"];
-4->9 ;
-9->5 [fontsize=10, label="true"];
-9->6 [fontsize=10, label="false"][style=dashed];
-5->6 ;
-6->7 ;
-7->10 ;
-10->2 [fontsize=10, label="true"];
-5->1 ;
-7->1 ;
+2->1 ;
 }
 }

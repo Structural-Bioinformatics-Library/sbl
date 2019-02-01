@@ -12,13 +12,20 @@ l1In[style=invis];
 {rank=same l1 l1In};
 l1In -> l1 [fontsize=10, label=< <font color="black"><i>report module</i></font> >];
 l0 -> l1 [style=invis];
+l2Out[style=invis];
+l2[fontsize=10, label=< <font color="black"><b>Compulsory module</b><br/><i>options of the module</i></font> >, shape=ellipse];
+l2In[style=invis];
+{rank=same l2 l2In l2Out};
+l2In -> l2[fontsize=10, label=< <font color="black"><i>Input</i></font> >];
+l2 -> l2Out[fontsize=10, label=< <font color="black"><i>Output</i></font> >];
+l1 -> l2[style=invis];
 l3Out[style=invis];
 l3[fontsize=10, label=< <font color="black"><b>Optional module</b><br/><i>options of the module</i></font> >, shape=ellipse, style=dashed];
 l3In[style=invis];
 {rank=same l3 l3In l3Out};
 l3In -> l3[fontsize=10, label=< <font color="black"><i>Input</i></font> >];
 l3 -> l3Out[fontsize=10, label=< <font color="black"><i>Output</i></font> >];
-l1 -> l3[style=invis];
+l2 -> l3[style=invis];
 }
 subgraph cluster_Workflow
 {
@@ -27,22 +34,16 @@ graph[color=white, label=""]
 0 -> l0[weight=0.001, ltail=cluster_Workflow, lhead=cluster_Legend, style=invis]
 subgraph cluster_Workflow
 {
-0[fontsize=10, label=< <font color="black"><b>Start</b></font><br/><font color="black">--sampling-diversity<br align="left"/>--pairwise-distances<br align="left"/>--nng-builder<br align="left"/>--mst<br align="left"/>--mtb<br align="left"/></font> >, shape=diamond, fillcolor=gray, style=filled];
+0[fontsize=10, label=< <font color="black"><b>Start</b></font><br/><font color="black">--from-DB<br align="left"/>--from-sampling<br align="left"/></font> >, shape=diamond, fillcolor=gray, style=filled];
 1[fontsize=10, label=< <font color="black"><b>End</b></font>>, shape=diamond, fillcolor=gray, style=filled];
-2[fontsize=10, label=< <font color="black"><b>Sampling Diversity</b></font>>, style="dashed", URL="group__Conformational__ensemble__analysis-package.html"];
-3[fontsize=10, label=< <font color="black"><b>Pairwise Distances</b></font>>, style="dashed", URL="group__Conformational__ensemble__analysis-package.html"];
-4[fontsize=10, label=< <font color="black"><b>NNG Builder</b></font><br/><font color="black">--num-neighbors<br align="left"/>--distance-range<br align="left"/>--nng-sym<br align="left"/>--nng-connected<br align="left"/>--nng-file<br align="left"/></font> >, style="dashed", URL="group__Nearest__neighbors__graph__builder-package.html"];
-5[fontsize=10, label=< <font color="black"><b>MST Analysis</b></font>>, style="dashed", URL="group__Conformational__ensemble__analysis-package.html"];
-6[fontsize=10, label=< <font color="black"><b>MTB Analysis</b></font><br/><font color="black">--persistence-threshold<br align="left"/>--sublevelset-threshold<br align="left"/>--no-popup<br align="left"/>--keep-largest-ccs<br align="left"/>--club-saddles<br align="left"/>--view-labels<br align="left"/>--split-basins<br align="left"/>--MSW-filename<br align="left"/>--normalize-gradient<br align="left"/>--report-MSW-as-txt<br align="left"/></font> >, style="dashed", URL="group__Morse__theory__based__analyzer-package.html"];
+2[fontsize=10, label=< <font color="black"><b>TG Builder from DB</b></font><br/><font color="black">--discard-loops<br align="left"/>--split-graph<br align="left"/></font> >, style="dashed", URL="group__Transition__graph__of__energy__landscape__builders-package.html"];
+3[fontsize=10, label=< <font color="black"><b>NNG Builder</b></font><br/><font color="black">--num-neighbors<br align="left"/>--distance-range<br align="left"/>--nng-sym<br align="left"/>--nng-connected<br align="left"/>--nng-file<br align="left"/></font> >, style="dashed", URL="group__Transition__graph__of__energy__landscape__builders-package.html"];
+4[fontsize=10, label=< <font color="black"><b>MTB Analysis</b></font><br/><font color="black">--persistence-threshold<br align="left"/>--sublevelset-threshold<br align="left"/>--no-popup<br align="left"/>--keep-largest-ccs<br align="left"/>--club-saddles<br align="left"/>--view-labels<br align="left"/>--split-basins<br align="left"/>--MSW-filename<br align="left"/>--normalize-gradient<br align="left"/>--report-MSW-as-txt<br align="left"/></font> >, URL="group__Morse__theory__based__analyzer-package.html"];
+3->4 [fontsize=10, label="NNG"];
 0->2 ;
 0->3 ;
-0->4 ;
-4->5 [fontsize=10, label="NNG"];
-4->6 [fontsize=10, label="NNG"];
-3->1 ;
 2->1 ;
+3->1 ;
 4->1 ;
-5->1 ;
-6->1 ;
 }
 }
