@@ -90,7 +90,12 @@ namespace SBL
 
        \details  Computes the updated positions of a conformation given the initial ones\, the covalent structure of a molecule\, the constrained vertices\, the weights \, and the number of iterative steps..
 
-       \tparam Molecular Covalent structure, constrained vertices, number of iterative steps, the weightscorresponding to edges in a matrix, the initial conformation, the container for the updated conformation.
+       \tparam Molecular Covalent structure
+       \tparam constrained vertices
+       \tparam number of iterative steps
+       \tparam weights of corresponding edges in a matrix
+       \tparam The initial conformation
+       \tparam Conformation for the updated conformation with the position of constrained vertices
 
        }
     */
@@ -125,17 +130,17 @@ namespace SBL
       //typedef typename Covalent_structure::Dihedral_angles_iterator                                        Dihedral_angles_iterator;
       typedef typename Covalent_structure::Incident_bonds_iterator                                         Incident_bonds_iterator; 
       typedef typename std::vector<Particle_rep>::const_iterator                                           Particle_iterator;
-      typedef typename Eigen::Matrix<FT, Eigen::Dynamic, Eigen::Dynamic>                                   Positions;
-      typedef typename Eigen::Matrix<FT, Eigen::Dynamic, Eigen::Dynamic>                                   Laplacian;
+      typedef typename Eigen::Matrix<FT, Eigen::Dynamic, Eigen::Dynamic>                                   Positions;//3 by n matrix storing positions
+      typedef typename Eigen::Matrix<FT, Eigen::Dynamic, Eigen::Dynamic>                                   Laplacian;//This corresponds to the discrete Laplace-Beltrami operator
       typedef typename Eigen::Matrix<FT, Eigen::Dynamic, Eigen::Dynamic>                                   Matrix;
-      typedef typename Eigen::Matrix<FT, Eigen::Dynamic, Eigen::Dynamic>                                   Atom_coordinates;
+      typedef typename Eigen::Matrix<FT, Eigen::Dynamic, Eigen::Dynamic>                                   Atom_coordinates;//3 by one matrix defining positions
       // do not copy information!!!!!!!!!!!!!!!!!!!!!!!!!!!1
       //typedef typename std::pair<Particle_rep,Atom_coordinates>                                            Cell;
-      typedef typename std::pair<Particle_rep&,Matrix>                                                      Cell;
+      typedef typename std::pair<Particle_rep&,Matrix>                                                      Cell;//Coresponds to all atom and their positions with an edge to a common centre atom
       //typedef typename std::pair<Particle_rep*,Matrix>                                                      Cell;
 
 
-      typedef typename std::vector<Cell>                                                                   Cells;
+      typedef typename std::vector<Cell>                                                                   Cells;//vector of Cells
 
   
 
@@ -183,10 +188,9 @@ namespace SBL
     T_Arap_transformation<ConformationType, CovalentStructure, Weights>::
     operator()(const CovalentStructure& S,const ConformationType& Initial_conformation,ConformationType& Target_conformation,const std::vector<Particle_rep>& Constrained_vertices,const unsigned& num_iter,Weights W)
     {
-        std::vector<Particle_rep> particles(S.particles_begin(), S.particles_end());
         Matrix Initial_Positions=this->Vector_to_matrix(Initial_conformation);
         Matrix Updated_Positions=this->Vector_to_matrix(Target_conformation);
-        Cells Cells_initial;
+        Cells Cells_initial(Initial_conformation.size()/3);
         Cells Cells_mod(Initial_conformation.size()/3);
         std::vector<Matrix> Rotations;
         for(unsigned i=0; i<Initial_conformation.size()/3;i++)
@@ -194,14 +198,14 @@ namespace SBL
             Cells_initial.push_back(this->compute_cell(S,Initial_Positions,i));
         }
         Laplacian L(Cells_initial.size(), Cells_initial.size());
-        this->fill_laplacian_matrix(L,W,S);
+        this->fill_laplacian_matrix(L,W);
         Matrix B(3, Cells_initial.size());
         for(unsigned k=0;k<num_iter;k++)
         {
             for(Particle_iterator Centre=S.particles_begin();Centre!=S.particles_end();Centre++)
             {
-                Cells_mod[i]=this->compute_cell(S,Updated_Positions,Centre);
-                Rotations.push_back(this->compute_rotation(Cells_initial[i],Cells_mod[i]));
+                this->compute_cell(S,Updated_Positions,Centre,Cells_mod[Centre]);
+                Rotations.push_back(this->compute_rotation(Cells_initial[Centre],Cells_mod[Centre]));
             }
             this->update_positions(Rotations,Updated_Positions,Initial_Positions,Constrained_vertices,L,B);
         }
@@ -211,7 +215,7 @@ namespace SBL
     T_Arap_transformation<ConformationType, CovalentStructure, Weights>::
     Cell
     T_Arap_transformation<ConformationType, CovalentStructure, Weights>::
-    compute_cell(const CovalentStructure& S, const Matrix& Initial_conformation,Particle_rep& Centre)
+    compute_cell(const CovalentStructure& S, const Positions& Initial_conformation,Particle_rep& Centre)
     {
         Cell Celli;
         unsigned i=0;
@@ -231,7 +235,7 @@ namespace SBL
     template <class ConformationType, class CovalentStructure, class Weights>
     void
     T_Arap_transformation<ConformationType, CovalentStructure, Weights>::
-    compute_cell(const CovalentStructure& S, const Matrix& Updated_conformation,Particle_rep& Centre,Cell& Celli)
+    compute_cell(const CovalentStructure& S, const Positions& Updated_conformation,Particle_rep& Centre,Cell& Celli)
     {
         Matrix Position(3,1);
         unsigned i=0;
@@ -251,6 +255,7 @@ namespace SBL
     T_Arap_transformation<ConformationType, CovalentStructure, Weights>::
     compute_rotation(Cell& Initial_cell, Cell& Updated_cell)
     {
+        // The rotation minimizing local ARAP Cell deformation enrgy is determined using svd
         unsigned dimension=3;
         Matrix X(3, Initial_cell.size());
         Matrix Y(3, Initial_cell.size());
@@ -291,6 +296,7 @@ namespace SBL
     T_Arap_transformation<ConformationType, CovalentStructure, Weights>::
     compute_rotation(Cell& Initial_cell, Cell& Updated_cell,Matrix& R)
     {
+        // The rotation minimizing local ARAP Cell deformation enrgy is determined using svd
         unsigned dimension=3;
         Matrix X(3, Initial_cell.size());
         Matrix Y(3, Initial_cell.size());
@@ -345,6 +351,7 @@ namespace SBL
     T_Arap_transformation<ConformationType, CovalentStructure, Weights>::
     update_positions(std::vector<Matrix>& Rotations,Matrix& Updated_Positions,Matrix& Initial_positions,std::vector<Particle_rep>& Constrained_vertices,Laplacian& L, Matrix& B)
     {
+        //L is the discrete Laplace Beltrami operator that follows : L*Updated_Positions=B This equation is used to determine the position vector
         for(unsigned i=0;i<W.rows();i++)
         {
             for(unsigned j=0;j<W.rows();j++)
