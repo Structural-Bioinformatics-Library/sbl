@@ -39,7 +39,10 @@ class Notebook_manager:
         self.sbl  = SBL.get_env_or_die("SBL_DIR")
         #self.ipython = "ipython3"
         self.ipython = "jupyter"
-        self.packages  = []
+
+        # a list of pairs
+        # [('/user/fcazals/home/projects/proj-soft/sbl/Applications/Structural_motifs', 'Structural_motifs')]
+        self.packages_path_name  = []
 
     def get_package(self, package_name):
         if os.path.exists("%s/Applications/%s" % (self.sbl, package_name)) and os.path.exists("%s/Applications/%s/demos/%s.ipynb" % (self.sbl, package_name, package_name)):
@@ -147,15 +150,16 @@ class Notebook_manager:
         if options.package_name:
             P = self.get_package(options.package_name)
             if P:
-                self.packages.append(P)
+                self.packages_path_name.append(P)
         if options.packages_list:
-            self.packages.extend(get_packages(options.packages_list))
+            self.packages_path_name.extend(get_packages(options.packages_list))
         if options.all_packages:
-            self.packages = self.get_all_packages()
+            self.packages_path_name = self.get_all_packages()
 
-        self.packages = sorted(set(self.packages))
+        self.packages_path_name = sorted(set(self.packages_path_name))
         stats = []
-        for P, N in self.packages:
+        for P, N in self.packages_path_name:
+            #pdb.set_trace()
             f = self.make_html_file(P, N)
             if f is None:
                 stats.append((N, 0, 0))

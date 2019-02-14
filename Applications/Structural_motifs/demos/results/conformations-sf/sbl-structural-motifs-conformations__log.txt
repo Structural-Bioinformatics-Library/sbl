@@ -643,18 +643,18 @@ End Run
 General Statistics:
 
 Times elapsed for computations (in seconds):
--- Alignment: 0.012817
--- Alignment: 0.055466
--- Motif distance computer: 0.002229
--- Iterative alignment: 0.053720
+-- Alignment: 0.013712
+-- Alignment: 0.041496
+-- Motif distance computer: 0.002473
+-- Iterative alignment: 0.045067
 -- CD: -nan
 -- CD: -nan
--- SFD: 0.512409
--- SFD: 0.507655
--- Morse Theory Based Analysis: 0.063127
--- Morse Theory Based Analysis: 0.064061
+-- SFD: 0.524926
+-- SFD: 0.487449
+-- Morse Theory Based Analysis: 0.067231
+-- Morse Theory Based Analysis: 0.058419
 -- Morse Theory Based Analysis: -nan
 -- Morse Theory Based Analysis: -nan
--- D-Family matching: 0.022871
+-- D-Family matching: 0.019791
 Total: -nan
 
