@@ -25,8 +25,6 @@ class Project:
 
     def __init__(self, options):
         self.options = options
-
-
         # a line in the persistence file provides
         # (i) the pt index (ii) the birth date b (possibly infinity) (iii) the death date d < b
         # Example
@@ -105,14 +103,13 @@ class Project:
         num_clusters = max(unique_cluster_indices)+1
         cluster_dicts[num_clusters] = [[], []]
 
-        #xrt: colors for my version ( <= 10) must find a better way..
-        #cluster_colors = ['chocolate', 'g', 'b', 'c', 'm', 'y', 'maroon', 'darkcyan', 'rosybrown', 'teal', 'r']
+
+
 
         #xrt: colors for the legend
         cluster_colors = []
-        # bug xfc
-        for name in clr.cnames.iteritems():
-            cluster_colors.append(name)
+        for name in clr.cnames.items():     cluster_colors.append(name)
+        cluster_colors = ['chocolate', 'g', 'b', 'c', 'm', 'y', 'maroon', 'darkcyan', 'rosybrown', 'teal', 'r']
 
         print("Processing points and clusters")
         for i in range(0, num_points):
@@ -125,13 +122,12 @@ class Project:
             # add y to the list of x coords of cluster c_index
             cluster_dicts[c_index][1].append( float(words[2]) )
 
-            if i == 10:
-                print(cluster_dicts)
+            # if i == 10:                 print(cluster_dicts)
 
         if self.options.ifn_centers:
             print("Processing k-means centers...")
             # new index for centers
-            centers_index = num_clusters # toto +1
+            centers_index = num_clusters
             print("Adding centers, num_centers=",num_centers)
             for i in range(0,num_centers):
                 xy = centers[i].rstrip()
@@ -151,9 +147,14 @@ class Project:
         else:
             ofn_png = "%s--%s.png" % (self.prefix_points, self.prefix_clusters)
 
+        if self.options.odir:
+            ofn_png = "%s/%s" % (self.options.odir, ofn_png)
 
-        for i in cluster_dicts:
+        # first: plot each cluster
+        for i in range(0, len(cluster_dicts.keys())-1):
+        #for i in cluster_dicts:
             plt.scatter(cluster_dicts[i][0], cluster_dicts[i][1], label=str(i), color=cluster_colors[i])
+        # second: plot the centers of the clusters
         if self.options.ifn_centers:
             plt.scatter(cluster_dicts[num_clusters][0], cluster_dicts[num_clusters][1], color = 'r', label="centers")
         plt.legend(loc='lower right')
@@ -185,6 +186,7 @@ parser.add_option("-f", dest="ifn_points", help="File containing the points (Poi
 parser.add_option("-c", dest="ifn_clusters", help="File containing the indices mapping points to clusters")
 parser.add_option("-C", dest="ifn_centers", help="Centers (k-means: centers of mass) (tomato: local max of density) ")
 parser.add_option("-v", action="store_true", dest="view", default=False, help="View plot")
+parser.add_option("-o", dest="odir", help="Output directory for plot figures")
 
 # this option is specific to Tomato
 parser.add_option("-p", dest="ifn_persistences", help="Persistences of local maxima")
