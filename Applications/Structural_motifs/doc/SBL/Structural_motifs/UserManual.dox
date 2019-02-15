@@ -275,13 +275,13 @@ containing in sequential order the domain name, the number of residue
 ranges and the residue sequence number ranges (examples below).
 
 
-<b>Main options. </b>
+<b>Main options. </b> The main options are:
 \sbl_begin{options}
-\sbl_program_option_string{--pdb-file, PDB file (passed twice, once for each structure)}
-\sbl_program_option_string{--chains, Chain(s) to load (passed twice, once for each structure)}
+\sbl_program_option_string{--pdb-file, PDB file passed twice ie once for each structure}
+\sbl_program_option_string{--chains, Chain(s) to load passed twice ie once for each structure}
 \sbl_program_option{--allow-incomplete-chains, Allow loading incomplete structures}
-\sbl_program_option{--motif-size, The motif size threshold \latex{$s_0$}}
-\sbl_program_option{--lrmsd-threshold, The \latex{\lrmsd} threshold \latex{$\tau$}}
+\sbl_program_option{--motif-size, The motif size threshold \eql{s_0}}
+\sbl_program_option{--lrmsd-threshold, The \latex{\lrmsd} threshold \eql{\tau}}
 \sbl_program_option{--load-domains, The domains spec file. Domains are defined as residue sequence number ranges. }
 \sbl_end{options}
 
@@ -369,7 +369,7 @@ complex. Practically, we use the class defined in
 input structure, it builds an edge weighted graph. The vertices are
 the set of residues, and the edges correspond to all pairs of
 a.a. (complete graph). The edge weights correspond to the order in
-which a residue pair appears in the ordering of \latex{$s_{ij}$}
+which a residue pair appears in the ordering of \eql{s_{ij}}
 scores. The template parameter is the representation of a proteic
 structure. .
 
@@ -381,9 +381,14 @@ These two classes allow to switch between the different types of filtration.
 
 The package \sbl_ref_package{Structural_motifs} is centered around two main new modules:
 
-\li SBL::Modules::T_Pairwise_structural_alignment_module<\sbl_tparam{ModuleTraits}> inherits from SBL::Modules::T_Alignment_structures_module<\sbl_tparam{ModuleTraits}>.
-This module has two run modes. In the first mode, it computes a structural alignment between the two input structures and the \latex{$s_{ij}$} ordering.
-In the second mode, it simply computes an alignment and a \eql{\lrmsd}. This is necessary for step 4.
+\li
+SBL::Modules::T_Pairwise_structural_alignment_module<\sbl_tparam{ModuleTraits}>
+inherits from
+SBL::Modules::T_Alignment_structures_module<\sbl_tparam{ModuleTraits}>.
+This module has two run modes. In the first mode, it computes a
+structural alignment between the two input structures and the
+\eql{s_{ij}} ordering.  In the second mode, it simply computes an
+alignment and a \eql{\lrmsd}. This is necessary for step 4.
 
 \li SBL::Modules::T_Filtration_graph_module<\sbl_tparam{ModuleTraits}> is the module associated with the previously defined classes. It is used for step 2 of the computation. 
 
