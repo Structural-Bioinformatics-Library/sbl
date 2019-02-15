@@ -314,7 +314,7 @@ fig-rigid-blocks-results, 300}
 \sbl_end_fig
 
 
-\subsubsection sec-Structural_motifs-impl-pymol Using the PyMol scripts
+\subsection sec-Structural_motifs-impl-pymol Using the PyMol scripts
 
 To further investigate each structural motif, the executable outputs PyMol scripts.
 In order to run the script corresponding to, say motif 8, in the previous run, the user should follow these steps:
@@ -339,7 +339,7 @@ run results/conformations-sf/sbl-structural-motifs-conformations__block_8_script
 PyMol scripts for viewing the final iterative alignment are also outputted (sbl-structural-motifs-conformations__iterative_alignment.py). 
 \sbl_end{remark}
 
-\subsubsection sec-Structural_motifs-impl-vmd Using the VMD script
+\subsection sec-Structural_motifs-impl-vmd Using the VMD script
 
 To be added.
 
