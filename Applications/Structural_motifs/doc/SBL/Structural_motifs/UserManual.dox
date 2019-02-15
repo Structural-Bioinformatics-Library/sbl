@@ -215,6 +215,12 @@ structural motifs can be used to seed an iterative aligner (see
 the package \sbl_ref_package{Iterative_alignment}).
 
 
+
+
+
+
+
+
 \section sec-Structural_motifs-using Using structural motif finders
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
@@ -251,86 +257,64 @@ The results of these two bonus calculations are always output.
 \sbl_end{remark}
 
 
-\subsection sec-Structural_motifs-impl-input Input: Specifications and File Types
+\subsection sec-structural-motifs-using-main-spec Main specifications
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-We illustrate how to run the program on one executable. The other executables are used in the same manner. 
+We illustrate how to run the program on one executable, namely sbl-structural-motifs-conformations.exe .
+The other executables are used in the same manner. 
 
-The main inputs  of any of the aforementioned programs are as follows:
+<b>Input.</b> In a nutshell:
 
 \li  A pair of proteins, in PDB file format.
 
-\li Possibly a specification of domains for these proteins. This enables searching for motifs in nested regions of the protein. The specification file is a simpler version of the one described in \sbl_ref_package{MolecularSystemLabelsTraits} : one line per domain containing in sequential order the domain name, the number of residue ranges and the residue sequence number ranges (examples below).  
+\li Possibly a specification of domains for these proteins. This
+enables searching for motifs in nested regions of the protein. The
+specification file is a simpler version of the one described in
+\sbl_ref_package{MolecularSystemLabelsTraits} : one line per domain
+containing in sequential order the domain name, the number of residue
+ranges and the residue sequence number ranges (examples below).
 
 
-A basic calculation is launched as follows:
-
-\verbatim
-> sbl-structural-motifs-conformations.exe --pdb-file data/1URZ.pdb --chains A --pdb-file data/1SVB.pdb --chains A --allow-incomplete-chains -p 3 --motif-size 20 --lrmsd-threshold 0.5 -d results/conformations-sf -v -l --load-domains data/1URZ.dom --load-domains data/1SVB.dom
-\endverbatim
-
+<b>Main options. </b>
 \sbl_begin{options}
-\sbl_program_options_header{\latex{\sblsmotifsapurva}}
-\sbl_program_option_string{--pdb-file, PDB file}
-\sbl_program_option_string{--chains, which chain to load}
+\sbl_program_option_string{--pdb-file, PDB file (passed twice, once for each structure)}
+\sbl_program_option_string{--chains, Chain(s) to load (passed twice, once for each structure)}
 \sbl_program_option{--allow-incomplete-chains, Allow loading incomplete structures}
-\sbl_program_option{-p, choose the occupancy selection strategy}
 \sbl_program_option{--motif-size, The motif size threshold \latex{$s_0$}}
 \sbl_program_option{--lrmsd-threshold, The \latex{\lrmsd} threshold \latex{$\tau$}}
 \sbl_program_option{--load-domains, The domains spec file. Domains are defined as residue sequence number ranges. }
 \sbl_end{options}
 
-\sbl_begin{remark}
-If no domains are specified using the --load-domains option, the executable searches for a file with the same prefix as the PDB file but with the .dom extension in the PDB file directory. 
-\sbl_end{remark}
+\sbl_begin{remark} If no domains are specified using the --load-domains option,
+the executable searches for a file with the same prefix as the PDB file but with
+the .dom extension in the PDB file directory.  \sbl_end{remark}
 
+<b>Main output. </b>
+The output provides statistics for all the structural motifs that were found
+along with a PyMol script that can be used to visualize them:
 
-\anchor table-rigid-blocks-input-files
-<center>
-<table  border="1" class="image">
+\li Run log, txt file, suffix log.txt: main log file
 
-<tr><td>File Name </td> <td> Description </td> </tr>
+\li Alignment file, txt file, suffix __alignment.txt :  the initial alignment, for re-running purposes.
 
-<tr><td><a HREF="../demos/data/1URZ.pdb"> PDB file </a></td> <td> A PDB file (TBEV post-fusion glycoprotein) </td></tr>
+\li Motifs, xml file, suffix __persistent_motifs.xml : XML Archive of all the found structural motifs
 
-<tr><td><a HREF="../demos/data/1URZ.dom"> Domains specification file </a></td> <td> A .dom domain specification file) </td></tr>
+\li Motifs graph, xml file, suffix motif_graph.xml: XML Archive of the so-called
+motif graph (see \sbl_ref_package{Molecular_distances_flexible})
 
-</table>
-<b> Input files for the run described in section \ref sec-ballcovor-using-balls-input .</b>
-</center>
+\li Motifs diagram, GraphViz file, suffix hasse_diagram_one.dot: 
+Hasse diagram of motifs. Each motif is identified with a unique index.
 
+\li Pymol scripts, python file, suffix .py: one script for each structural
+motif, as discussed below.
 
-\subsection sec-Structural_motifs-impl-output Output
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-
-
-The output provides statistics for all the structural motifs that were found along with a PyMol script that can be used to visualize them.
-
-\sbl_begin_fig{Results_blocks.png, Rigid blocks: Two main blocks found by the executable. Images generated using the outputted pymol scripts, fig-rigid-blocks-results, 300}
+\sbl_begin_fig{Results_blocks.png, Rigid blocks: Two main blocks found by the
+executable. Images generated using the outputted pymol scripts,
+fig-rigid-blocks-results, 300} 
 \sbl_end_fig
 
-\anchor table-rigid-blocks-output-files
-<center>
-<table  border="1" class="image">
 
-<tr><td>File Name </td> <td> Description </td> </tr>
-
-<tr><td><a HREF="../demos/results/conformations-sf/sbl-structural-motifs-conformations__log.txt"> Plain text file </a></td> <td> Run log. </td></tr>
-
-<tr><td><a HREF="../demos/results/conformations-sf/sbl-structural-motifs-conformations__alignment.txt"> Plain text file </a></td> <td> The initial alignment (for re-running purposes). </td></tr>
-
-<tr><td><a HREF="../demos/results/conformations-sf/sbl-structural-motifs-conformations__persistent_motifs.xml"> XML archive file </a></td> <td> XML Archive of all the found structural motifs. </td></tr>
-
-<tr><td><a HREF="../demos/results/conformations-sf/sbl-structural-motifs-conformations_motif_graph.xml"> XML archive file </a></td> <td> XML Archive of the so-called motif graph (see \sbl_ref_package{Molecular_distances_flexible}. </td></tr>
-
-<tr><td><a HREF="../demos/results/conformations-sf/sbl-structural-motifs-conformations__hasse_diagram_one.dot"> GraphViz file </a></td> <td> Hasse diagram of motifs. Each motif is identified with a unique index </td></tr>
-
-</table>
-<b> Output files for the run described in section \ref sec-ballcovor-using-balls-input .</b>
-</center>
-
-\subsubsection sec-Structural_motifs-impl-pymol Using the PyMol script
+\subsubsection sec-Structural_motifs-impl-pymol Using the PyMol scripts
 
 To further investigate each structural motif, the executable outputs PyMol scripts.
 In order to run the script corresponding to, say motif 8, in the previous run, the user should follow these steps:
@@ -420,6 +404,16 @@ T_Structural_motifs_workflow:
 \anchor fig-rb-workflow 
 
 \dotfile "sbl-structural-motifs-chains-apurva__workflow.dot" 
+
+
+\section sec-structural-motifs-using-jupyter   Jupyter demo
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+See the following jupyter notebook:
+\li <a href="../demos/Structural_motifs.ipynb">Jupyter notebook file</a>
+\li  \htmlinclude SBL/Structural_motifs/jupyter.html
+
+
 
 \sbl_end_package_user_manual{Structural_motifs}
 */
