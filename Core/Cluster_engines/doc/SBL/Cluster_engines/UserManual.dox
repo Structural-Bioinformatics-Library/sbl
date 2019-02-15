@@ -12,6 +12,7 @@
 \tableofcontents
 
 \section sec-clusters-intro Introduction
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 We provide a generic framework for clustering algorithms, together
 with specific implementations corresponding to various algorithms,
@@ -33,8 +34,10 @@ center.  We provide in particular the smart seeding procedure from
 
 
 \section sec-clusters-implementation Implementation
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection sec-clusters-implementation-terminology Terminology
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \sbl_begin{definition}
 Consider a dataset \eql{P} consisting of \eql{n} observations (data points or points for short).
@@ -48,6 +51,7 @@ is strictly contained in the input dataset (e.g. some outliers have been removed
 \sbl_end{definition}
 
 \subsection sec-clusters-implementation-design Design
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The package is designed around the module class
 SBL::Modules::T_Cluster_engine_module : while each engine is
@@ -86,6 +90,7 @@ engine);</li>
 
 
 \subsection sec-clusters-implementation-functionnality Functionnality
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 <ol>
 <li> Generic input: a file containing points, complying with the
@@ -105,11 +110,13 @@ Visualization: we also provide a script displaying the clusters.
 
 
 \section sec-clusters-examples Examples
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 The following examples show how to use the K-means algorithm with the
 different selectors, and how to use the provided module.
 
 \subsection sec-clusters-examples-k-means Using k-means
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 This example loads an input set of points and computes 4 clusters
 using k-means algorithm using the random strategy for selecting the
@@ -118,6 +125,7 @@ initial centers of mass.
 \include "Cluster_engines/example_cluster_engine_k_means.cpp"
 
 \subsection sec-clusters-examples-morse Using Morse theory based strategy
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 This example loads an input set of points and computes 4 clusters
 using k-means algorithm using the random strategy for selecting the
@@ -126,6 +134,7 @@ initial centers of mass.
 \include "Cluster_engines/example_cluster_engine_Morse_theory_based.cpp"
 
 \subsection sec-clusters-examples-module Using the module
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 This example loads an input set of points and instantiates the K-means
 module for computing an input number of clusters using the default
@@ -133,8 +142,15 @@ module for computing an input number of clusters using the default
 
 \include "Cluster_engines/example_cluster_engine_module_k_means.cpp"
 
+
+
+
+
+
+
 \section sec-clusters-implementation-app Applications
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
 
 This package offers programs for computing a clustering of a set of
 points in an Euclidean space, using k-means
@@ -156,6 +172,7 @@ toto
 
 
 \subsection sec-clusters-implementation-app-k-means k-means
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \li <b>sbl-cluster-k-means-euclid.exe</b> : a program comparing two
 sets of D-dimensional points using the Euclidean metric and k-means
@@ -178,8 +195,8 @@ with 4 clusters of . Then, visualizing the corresponding clusters:
 
 
 \verbatim
-sbl-cluster-k-means-euclid.exe --k-means-k 4 --points-file points-N200-d50.txt --k-means-selector=random
-sbl-clusters-display.py -f points-N200-d50.txt -c sbl-cluster-k-means-euclid__clusters.txt -C sbl-cluster-k-means-euclid__centers.txt
+sbl-cluster-k-means-euclid.exe  --k-means-k 4 --points-file points-N200-d50.txt 
+--k-means-selector=random
 \endverbatim
 
 
@@ -187,8 +204,8 @@ sbl-clusters-display.py -f points-N200-d50.txt -c sbl-cluster-k-means-euclid__cl
 computing a clustering with 4 clusters of the same dataset
 
 \verbatim
-sbl-cluster-k-means-euclid.exe --k-means-k 4 --points-file points-N200-d50.txt --k-means-selector=plusplus
-sbl-clusters-display.py -f points-N200-d50.txt -c sbl-cluster-k-means-euclid__clusters.txt -C sbl-cluster-k-means-euclid__centers.txt
+sbl-cluster-k-means-euclid.exe  --k-means-k 4 --points-file points-N200-d50.txt 
+--k-means-selector=plusplus
 \endverbatim
 
 
@@ -223,6 +240,7 @@ the red points in the middle of the clusters are the centers.
 
 
 \subsection sec-clusters-implementation-app-tomato Tomato
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \li <b>sbl-cluster-MTB-euclid.exe</b> : a program comparing two sets
 of D-dimensional points using Euclidean metric and the package
@@ -249,7 +267,6 @@ below the diagonal y=x.
 
 \verbatim
 sbl-cluster-MTB-euclid.exe --points-file points-N200-d50.txt --num-neighbors=10 --persistence-threshold=.1
-sbl-clusters-display.py -f points-N200-d50.txt -c sbl-cluster-MTB-euclid__clusters.txt -p sbl-cluster-MTB-euclid__persistence_diagram.txt
 \endverbatim
 
 
@@ -283,6 +300,35 @@ persistence diagram, corresponding to the four clusters.
 </td></tr>
 </table>
 </center>
+
+\subsection sec-clusters-visu-2d Visualization of clusters in 2D
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+In two dimensions, one can plot clusters with the script 
+sbl-clusters-display.py. 
+
+<p> For the first and second examples above, generated by kmeans (with
+random or ++ initialization):
+
+\verbatim
+sbl-clusters-display.py  -f points-N200-d50.txt  -c sbl-cluster-k-means-euclid__clusters.txt -C sbl-cluster-k-means-euclid__centers.txt
+\endverbatim
+
+
+<p> For the third  example above, generated by Tomato:
+
+\verbatim
+sbl-clusters-display.py -f points-N200-d50.txt -c sbl-cluster-MTB-euclid__clusters.txt -p sbl-cluster-MTB-euclid__persistence_diagram.txt
+\endverbatim
+
+
+
+\section sec-Cluster_engines-using-jupyter   Jupyter demo
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+See the following jupyter notebook:
+\li <a href="../demos/Cluster_engines.ipynb">Jupyter notebook file</a>
+\li  \htmlinclude SBL/Cluster_engines/jupyter.html
 
 \sbl_end_package_user_manual{Cluster_engines}
 */
