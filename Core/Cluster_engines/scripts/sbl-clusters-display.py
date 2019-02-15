@@ -95,16 +95,13 @@ class Project:
         unique_cluster_indices = list(set(clusters))
         print(unique_cluster_indices)
 
-        # for the clusters
+        # for the clusters: list of x and y coordinates for each cluster
         for u in unique_cluster_indices:
             cluster_dicts[u] = [[], []]
 
-        # and for the centers
+        # and for the centers:  list of x and y coordinates for centers
         num_clusters = max(unique_cluster_indices)+1
         cluster_dicts[num_clusters] = [[], []]
-
-
-
 
         #xrt: colors for the legend
         cluster_colors = []
@@ -113,6 +110,8 @@ class Project:
 
         print("Processing points and clusters")
         for i in range(0, num_points):
+            # if i == 10:                 print(cluster_dicts)
+
             c_index = clusters[i]
             xy = points[i].rstrip()
             words = re.split('\s+', xy)
@@ -122,7 +121,7 @@ class Project:
             # add y to the list of x coords of cluster c_index
             cluster_dicts[c_index][1].append( float(words[2]) )
 
-            # if i == 10:                 print(cluster_dicts)
+
 
         if self.options.ifn_centers:
             print("Processing k-means centers...")
@@ -141,7 +140,6 @@ class Project:
         self.prefix_clusters = re.sub('\..*', '', words_clusters[1])
         if self.options.ifn_centers:
             prefix_centers  = re.sub('\..*', '', words_centers[1])
-
         if self.options.ifn_centers:
             ofn_png = "%s--%s--%s.png" % (self.prefix_points, self.prefix_clusters, prefix_centers)
         else:
