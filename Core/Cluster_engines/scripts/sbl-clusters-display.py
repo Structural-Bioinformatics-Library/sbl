@@ -58,8 +58,8 @@ class Project:
         plt.clf() # clear current figure: to remove the previous plot
         plt.scatter(xxp,yyp)
         #pdb.set_trace()
-        print(min(xxp)," ",max(xxp))
-        print(min(yyp)," ",max(yyp))
+        #print(min(xxp)," ",max(xxp))
+        #print(min(yyp)," ",max(yyp))
         plt.plot([0,max(max(xxp), max(yyp))], [0, max(max(xxp), max(yyp))], 'k-', lw=2)
         plt.savefig(ofn_png)
 
@@ -101,7 +101,7 @@ class Project:
 
         # for each cluster: we shall have a list of x coords, and alist of y coords
         unique_cluster_indices = list(set(clusters))
-        print(unique_cluster_indices)
+        #print(unique_cluster_indices)
 
         # for the clusters: list of x and y coordinates for each cluster
         for u in unique_cluster_indices:
@@ -133,7 +133,7 @@ class Project:
 
 
         if self.options.ifn_centers:
-            print("Processing cluster centers...")
+            print("Processing cluster centers")
             # new index for centers
             centers_index = num_clusters
             print("Adding centers, num_centers=",num_centers)
