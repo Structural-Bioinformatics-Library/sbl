@@ -33,33 +33,41 @@ class Project:
         #457 0.036 0.028
     def display_persistences(self):
 
-            lines = open(self.options.ifn_persistences).readlines()
-            #leaders = []
-            xxp = []; yyp = []; n = 0
-            for line in lines:
-                if re.search("-inf", line):
-                    #leaders.append(line.rstrip())
-                    words = re.split('\s+', line.rstrip())
-                    xxp.append(float(words[1]))
-                    yyp.append(0)
-                    continue
-
-                # 2 finite numbers
-                xy = line.rstrip();
-                words = re.split('\s+', xy)
+        lines = open(self.options.ifn_persistences).readlines()
+        #leaders = []
+        xxp = []; yyp = []; n = 0
+        for line in lines:
+            if re.search("-inf", line):
+                #leaders.append(line.rstrip())
+                words = re.split('\s+', line.rstrip())
                 xxp.append(float(words[1]))
-                yyp.append(float(words[2]))
-                print(len(words))
-            ofn_png = "%s--%s--persistences.png" % (self.prefix_points, self.prefix_clusters)
-            plt.scatter(xxp,yyp)
-            print(min(xxp)," ",max(xxp))
-            print(min(yyp)," ",max(yyp))
-            plt.plot([0,max(max(xxp), max(yyp))], [0, max(max(xxp), max(yyp))], 'k-', lw=2)
-            plt.savefig(ofn_png)
+                yyp.append(0)
+                continue
+
+            # 2 finite numbers
+            xy = line.rstrip();
+            words = re.split('\s+', xy)
+            xxp.append(float(words[1]))
+            yyp.append(float(words[2]))
+            #print(len(words))
+
+        ofn_png = "%s--%s--persistences.png" % (self.prefix_points, self.prefix_clusters)
+        if self.options.odir:
+            ofn_png = "%s/%s" % (self.options.odir, ofn_png)
+
+        plt.clf() # clear current figure: to remove the previous plot
+        plt.scatter(xxp,yyp)
+        #pdb.set_trace()
+        print(min(xxp)," ",max(xxp))
+        print(min(yyp)," ",max(yyp))
+        plt.plot([0,max(max(xxp), max(yyp))], [0, max(max(xxp), max(yyp))], 'k-', lw=2)
+        plt.savefig(ofn_png)
+
+        # possibly display it
+        if self.options.view:
             plt.show()
 
     def display(self):
-
         # data
         points = open(self.options.ifn_points).readlines()
         clusters_str = open(self.options.ifn_clusters).readlines()
@@ -77,10 +85,10 @@ class Project:
         num_centers = len(centers)
 
         # filenames
-        words_points = os.path.split(self.options.ifn_points)
-        words_clusters = os.path.split(self.options.ifn_clusters)
+        dir_fname_points = os.path.split(self.options.ifn_points)
+        dir_fname_clusters = os.path.split(self.options.ifn_clusters)
         if self.options.ifn_centers:
-            words_centers = os.path.split(self.options.ifn_centers)
+            dir_fname_centers = os.path.split(self.options.ifn_centers)
 
         # make sure we have a cluster index for each point
         if num_points != len(clusters):
@@ -107,6 +115,7 @@ class Project:
         cluster_colors = []
         for name in clr.cnames.items():     cluster_colors.append(name)
         cluster_colors = ['chocolate', 'g', 'b', 'c', 'm', 'y', 'maroon', 'darkcyan', 'rosybrown', 'teal', 'r']
+        num_colors = len(cluster_colors)-1 # last color ie red is for centers
 
         print("Processing points and clusters")
         for i in range(0, num_points):
@@ -124,7 +133,7 @@ class Project:
 
 
         if self.options.ifn_centers:
-            print("Processing k-means centers...")
+            print("Processing cluster centers...")
             # new index for centers
             centers_index = num_clusters
             print("Adding centers, num_centers=",num_centers)
@@ -136,22 +145,24 @@ class Project:
                 cluster_dicts[num_clusters][1].append( float(words[2]))
 
         # output file name to dump the figure
-        self.prefix_points = re.sub('\..*', '', words_points[1])
-        self.prefix_clusters = re.sub('\..*', '', words_clusters[1])
+        #pdb.set_trace()
+        self.prefix_points = re.sub('\..*', '', dir_fname_points[1]) # fname for points: remove suffix
+        self.prefix_clusters = re.sub('\..*', '', dir_fname_clusters[1]) # fname for clustes: remove suffix
+        # default output filename
+        ofn_png = "%s--%s.png" % (self.prefix_points, self.prefix_clusters)
+
         if self.options.ifn_centers:
-            prefix_centers  = re.sub('\..*', '', words_centers[1])
-        if self.options.ifn_centers:
+            prefix_centers  = re.sub('\..*', '', dir_fname_centers[1])
             ofn_png = "%s--%s--%s.png" % (self.prefix_points, self.prefix_clusters, prefix_centers)
-        else:
-            ofn_png = "%s--%s.png" % (self.prefix_points, self.prefix_clusters)
 
         if self.options.odir:
             ofn_png = "%s/%s" % (self.options.odir, ofn_png)
+        print("Dumping pict:",ofn_png)
 
         # first: plot each cluster
         for i in range(0, len(cluster_dicts.keys())-1):
         #for i in cluster_dicts:
-            plt.scatter(cluster_dicts[i][0], cluster_dicts[i][1], label=str(i), color=cluster_colors[i])
+            plt.scatter(cluster_dicts[i][0], cluster_dicts[i][1], label=str(i), color=cluster_colors[i % num_colors])
         # second: plot the centers of the clusters
         if self.options.ifn_centers:
             plt.scatter(cluster_dicts[num_clusters][0], cluster_dicts[num_clusters][1], color = 'r', label="centers")
