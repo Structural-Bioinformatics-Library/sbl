@@ -13,6 +13,10 @@
 # -- all points should have the Point_d format
 # -- the file containing centers is optional
 
+# Rmks
+# -- clusters indices are integers, but no requirement on them: we use a set to collect them uniquely
+
+
 import sys
 import re
 from optparse import OptionParser
@@ -81,7 +85,6 @@ class Project:
 
         # num of points, clusters, centers
         num_points = len(points)
-        num_clusters = len(set(clusters))
         num_centers = len(centers)
 
         # filenames
@@ -108,8 +111,8 @@ class Project:
             cluster_dicts[u] = [[], []]
 
         # and for the centers:  list of x and y coordinates for centers
-        num_clusters = max(unique_cluster_indices)+1
-        cluster_dicts[num_clusters] = [[], []]
+        centers_index = max(unique_cluster_indices)+1
+        cluster_dicts[centers_index] = [[], []]
 
         #xrt: colors for the legend
         cluster_colors = []
@@ -135,14 +138,14 @@ class Project:
         if self.options.ifn_centers:
             print("Processing cluster centers")
             # new index for centers
-            centers_index = num_clusters
+
             print("Adding centers, num_centers=",num_centers)
             for i in range(0,num_centers):
                 xy = centers[i].rstrip()
                 words = re.split('\s+', xy)
                 #pdb.set_trace()
-                cluster_dicts[num_clusters][0].append( float(words[1]))
-                cluster_dicts[num_clusters][1].append( float(words[2]))
+                cluster_dicts[centers_index][0].append( float(words[1]))
+                cluster_dicts[centers_index][1].append( float(words[2]))
 
         # output file name to dump the figure
         #pdb.set_trace()
@@ -160,12 +163,14 @@ class Project:
         print("Dumping pict:",ofn_png)
 
         # first: plot each cluster
-        for i in range(0, len(cluster_dicts.keys())-1):
-        #for i in cluster_dicts:
-            plt.scatter(cluster_dicts[i][0], cluster_dicts[i][1], label=str(i), color=cluster_colors[i % num_colors])
+        print("Num clusters:", len(cluster_dicts.keys())-1)
+        #for i in range(0, len(cluster_dicts.keys())-1):
+        for u in unique_cluster_indices:
+            plt.scatter(cluster_dicts[u][0], cluster_dicts[u][1], label=str(u), color=cluster_colors[u % num_colors])
+
         # second: plot the centers of the clusters
         if self.options.ifn_centers:
-            plt.scatter(cluster_dicts[num_clusters][0], cluster_dicts[num_clusters][1], color = 'r', label="centers")
+            plt.scatter(cluster_dicts[centers_index][0], cluster_dicts[centers_index][1], color = 'r', label="centers")
         plt.legend(loc='lower right')
 
         # save pict
