@@ -441,8 +441,12 @@ within  a workflow.
 
 \include example_earth_mover_distance_module.cpp
 
-\subsection emd-examples-emd-src Applications
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\section emd-examples-emd-src Applications
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+\subsection sec-Earth_mover_distance_programs Programs
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 Practically, the sources of the examples above are provided in the
 examples section.
@@ -456,11 +460,27 @@ derived from sampled energy landscapes.
 In addition, this package defines four programs for using EMD and EMD
 CC in different contexts:
 
+sbl-emd-graph-euclid.exe  
+sbl-emd-tg-euclid.exe  , sbl-emd-tg-lrmsd.exe   
+sbl-emd-transition-graph-from-voronoi-diagram.exe
+
+
+
+sbl-emd-wp-euclid.exe
+sbl-emd-sequences.exe     
+
+<p><b> Comparing weighted points.</b>
+
 \li <b>sbl-emd-wp-euclid.exe</b> : a program  comparing two ensembles of weighted
 D-dimensional points, using the Euclidean metric; the input consists of
 two text files listing the points (dimension followed by coordinates,
 one point per line), and two text files listing the weights of the
 points. (NB: the ordering of points and weight must be the same.)
+
+
+
+<p><b> Comparing graphs.</b>
+
 
 \li <b>sbl-emd-graph-euclid.exe</b> : a program comparing
 vertex-weighted graphs where vertices are D-dimensional points, using
@@ -488,6 +508,43 @@ target molecule.
 the lRMSD metric, as defined in the package
 \sbl_ref_package{Energy_landscape_comparison}.
 
+
+\subsection sec-Earth_mover_distance-using-main-spec Main specifications
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<b>Main options. </b>
+
+\sbl_begin{options}
+The main options are:
+\sbl_program_option_string{-- , }
+\sbl_program_option_string{-- , }
+\sbl_program_option_string{-- , }
+\sbl_program_option_string{-- , }
+\sbl_end{options}
+
+<b>Input.</b>
+
+ <b>Main output. </b>
+
+\li  title,  format, suffix : desc
+\li  title,  format, suffix : desc
+\li  title,  format, suffix : desc
+\li  title,  format, suffix : desc
+\li  title,  format, suffix : desc
+\li  title,  format, suffix : desc
+
+<b>Optional output. </b>
+
+<b>Comments.</b>
+
+
+
+\section sec-Earth_mover_distance-using-jupyter   Jupyter demo
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+See the following jupyter notebook:
+\li <a href="../demos/Earth_mover_distance.ipynb">Jupyter notebook file</a>
+\li  \htmlinclude SBL/Earth_mover_distance/jupyter.html
 
 
 \sbl_end_package_user_manual{Earth_mover_distance}
