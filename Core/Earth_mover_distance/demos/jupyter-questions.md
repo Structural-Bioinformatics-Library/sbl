@@ -1,4 +1,9 @@
 
+# Three classes of programs, right, for:
+
+* weighted points
+* graphs 
+* transition graphs
 
 # Example : Comparing weighted points : 
 

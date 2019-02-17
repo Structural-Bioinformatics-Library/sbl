@@ -466,6 +466,8 @@ sbl-emd-transition-graph-from-voronoi-diagram.exe
 
 
 
+
+
 sbl-emd-wp-euclid.exe
 sbl-emd-sequences.exe     
 
@@ -512,15 +514,49 @@ the lRMSD metric, as defined in the package
 \subsection sec-Earth_mover_distance-using-main-spec Main specifications
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-<b>Main options. </b>
+
+<b>Main options -- comparing weighted points. </b>
+
+points1: Text file listing the first D-dimensional points
+weights1: Text file listing the first weights
 
 \sbl_begin{options}
 The main options are:
-\sbl_program_option_string{-- , }
-\sbl_program_option_string{-- , }
-\sbl_program_option_string{-- , }
+\sbl_program_option_string{--points-file, Input points as D-dimensional points -- passed twice} 
+\sbl_program_option_string{--weights-file, Input weights -- passed twice}
+
+\sbl_end{options}
+
+
+<b>Main options -- comparing graphs. </b>
+
+\sbl_begin{options}
+The main options are:
+\sbl_program_option_string{--points-file , }
+\sbl_program_option_string{--weights-file , }
+\sbl_program_option_string{--edges-file, File listing edges of the graph -- passed twice
+\sbl_end{options}
+
+ - <em>constraints</em>: use EMD-CC
+ - <em>algorithm</em>: with EMD-CC, select the algorithm (reg or star)
+ - <em>edgeSelection</em>: with EMD-CC, selection scheme (min-cost or first-found)
+ - <em>recursion</em>: with EMD-CC, recursion mode (norec, refined or coarse)
+
+
+\sbl_begin{options}
+The main options are:
+\sbl_program_option_string{--points-file , }
+\sbl_program_option_string{--weights-file , }
+\sbl_program_option_string{--transition-graph , }
 \sbl_program_option_string{-- , }
 \sbl_end{options}
+
+
+
+
+<b>Main options -- comparing transition graphs. </b>
+
+
 
 <b>Input.</b>
 
