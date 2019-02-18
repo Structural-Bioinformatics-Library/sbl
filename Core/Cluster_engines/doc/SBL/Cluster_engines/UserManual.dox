@@ -155,6 +155,8 @@ module for computing an input number of clusters using the default
 \section sec-clusters-implementation-app Applications
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+\subsection sec-Cluster_engines-programs Programs
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 This package offers programs for computing a clustering of a set of
 points in an Euclidean space, using k-means

@@ -274,6 +274,9 @@ spanning trees or a minimum spanning tree.
 \section sec-DFM-application Applications
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+\subsection sec-DFM-programs Programs
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
 This package provides two executables to compare clusterings:
 
 \li sbl-cmp-clust-VI.exe : computes the so-called Variation of Information.
