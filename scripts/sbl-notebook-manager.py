@@ -45,11 +45,14 @@ class Notebook_manager:
         self.packages_path_name  = []
 
     def get_package(self, package_name):
-        if os.path.exists("%s/Applications/%s" % (self.sbl, package_name)) and os.path.exists("%s/Applications/%s/demos/%s.ipynb" % (self.sbl, package_name, package_name)):
+        if os.path.exists("%s/Applications/%s" % (self.sbl, package_name)) and \
+           os.path.exists("%s/Applications/%s/demos/%s.ipynb" % (self.sbl, package_name, package_name)):
             return "%s/Applications/%s" % (self.sbl, package_name), package_name
-        if os.path.exists("%s/Core/%s" % (self.sbl, package_name)) and os.path.exists("%s/Core/%s/demos/%s.ipynb" % (self.sbl, package_name, package_name)):
+        if os.path.exists("%s/Core/%s" % (self.sbl, package_name)) and \
+           os.path.exists("%s/Core/%s/demos/%s.ipynb" % (self.sbl, package_name, package_name)):
             return "%s/Core/%s" % (self.sbl, package_name), package_name
-        if os.path.exists("%s/Models/%s" % (self.sbl, package_name)) and os.path.exists("%s/Models/%s/demos/%s.ipynb" % (self.sbl, package_name, package_name)):
+        if os.path.exists("%s/Models/%s" % (self.sbl, package_name)) and \
+           os.path.exists("%s/Models/%s/demos/%s.ipynb" % (self.sbl, package_name, package_name)):
             return "%s/Models/%s" % (self.sbl, package_name), package_name
         return None
 
