@@ -299,8 +299,8 @@ along with a PyMol script that can be used to visualize them:
 
 \li Motifs, xml file, suffix __persistent_motifs.xml : XML Archive of all the found structural motifs
 
-\li Motifs graph, xml file, suffix motif_graph.xml: XML Archive of the so-called
-motif graph (see \sbl_ref_package{Molecular_distances_flexible})
+\li Motifs graph, xml file, suffix motif_graph.xml: 
+XML Archive of the so-called motif graph (see \sbl_ref_package{Molecular_distances_flexible})
 
 \li Motifs diagram, GraphViz file, suffix hasse_diagram_one.dot: 
 Hasse diagram of motifs. Each motif is identified with a unique index.
@@ -308,9 +308,9 @@ Hasse diagram of motifs. Each motif is identified with a unique index.
 \li Pymol scripts, python file, suffix .py: one script for each structural
 motif, as discussed below.
 
-\sbl_begin_fig{Results_blocks.png, Rigid blocks: Two main blocks found by the
-executable. Images generated using the outputted pymol scripts,
-fig-rigid-blocks-results, 300} 
+\sbl_begin_fig{Results_blocks.png, Rigid blocks: Two main blocks found by the executable, fig-rigid-blocks-results, 300} 
+
+Images generated using the outputted pymol scripts.
 \sbl_end_fig
 
 
@@ -322,6 +322,7 @@ In order to run the script corresponding to, say motif 8, in the previous run, t
 \li Open PyMol
 
 \li Load each of the structures. In PyMol:
+
 \verbatim
 load data/1URZ.pdb
 load data/1SVB.pdb

@@ -1,9 +1,12 @@
 
 # Three classes of programs, right, for:
 
+we have 3 types of programs, namely for
 * weighted points
 * graphs 
 * transition graphs
+
+thus: sbl-emd-sequences.exe  -> sbl-emd-wp-sequences???
 
 # Example : Comparing weighted points : 
 
@@ -42,4 +45,4 @@ print("Marker : Calculation Ended")
 cumulative mass source: -9373.71124229750239464920
 cumulative mass demand: -9388.33313279270078055561
 
-question: nombres negatifs???
+question: nombres negatifs??? how are the default weights  set???
