@@ -8,6 +8,8 @@ we have 3 types of programs, namely for
 
 thus: sbl-emd-sequences.exe  -> sbl-emd-wp-sequences???
 
+TOM: Remind that we name the executables as a function of the input, not of the DS. Inputs are sequences
+
 # Example : Comparing weighted points : 
 
 ## call:
