@@ -214,7 +214,6 @@ of D-dimensional points using Euclidean metric and the package
 \sbl_program_option_string{--points-file, Input points with the  d-dimensional point format}
 \sbl_program_option_string{--num-neighbors, Number of neighbors used to define the nearest neighbor graph}
 \sbl_program_option_string{--persistence-threshold, Threshold used to define local maxima whence clusters}
-\sbl_program_option_string{ , }
 \sbl_end{options}
 
 <b>Input.</b> The main input is the point set in Point_d format
