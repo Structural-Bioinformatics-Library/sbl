@@ -209,6 +209,9 @@ namespace SBL
       //! Parameter for reporting the clusters in different files.
       static bool                                     s_report_full_basins;
 
+      //! Parameter for reporting the extremum of each cluster in a txt file.
+      static bool                                     s_report_extrema_txt;
+
       //! Parameter for adjusting the number of trees to show on the forest.
       static unsigned                                 s_keep_largest_ccs;
 
@@ -680,6 +683,9 @@ namespace SBL
     bool T_Morse_theory_based_analyzer_module<ModuleTraits, MorseSmaleWittenChainComplex>::s_report_full_basins = false;
 
     template <class ModuleTraits, class MorseSmaleWittenChainComplex>
+    bool T_Morse_theory_based_analyzer_module<ModuleTraits, MorseSmaleWittenChainComplex>::s_report_extrema_txt = false;
+
+    template <class ModuleTraits, class MorseSmaleWittenChainComplex>
     unsigned T_Morse_theory_based_analyzer_module<ModuleTraits, MorseSmaleWittenChainComplex>::s_keep_largest_ccs = 0;
 
     template <class ModuleTraits, class MorseSmaleWittenChainComplex>
@@ -923,6 +929,7 @@ namespace SBL
 	("club-saddles", boost::program_options::value<double>(&Self::s_delta_height)->default_value(-1, "-1"),"Club the saddles in the displayed disconnectivity forest within intervals of the input size.")
 	("view-labels", boost::program_options::bool_switch(&Self::s_is_dg_with_labels)->default_value(false)->implicit_value(true),"Add labels to the leaves of the disconnectivity forest.")
 	("split-basins", boost::program_options::bool_switch(&Self::s_report_full_basins)->default_value(false)->implicit_value(true),"Report each persistent basin into a separate plain text file (default is: a single serialized xml file).")
+	("basins-txt", boost::program_options::bool_switch(&Self::s_report_extrema_txt)->default_value(false)->implicit_value(true),"Report extrema of each basin in a plain text file.")
 	("MSW-filename", boost::program_options::value<std::string>(&Self::s_MSW_filename)->default_value(""),"Load the MSW chain complex instead of computing it.");
       return options;
     }
@@ -997,6 +1004,17 @@ namespace SBL
       else
 	this->show_disconnectivity_forest(this->m_analyzer->get_disconnectivity_forest(), prefix, false);
 
+      if(Self::s_report_extrema_txt)
+	{
+	  std::ostringstream filename;
+	  filename << prefix << "_stable_manifold_clusters.txt";
+	  std::ofstream out(filename.str().c_str());
+	  for(typename Stable_manifold_partition::const_iterator
+		it = this->m_stable_manifold_partition.begin(); it != this->m_stable_manifold_partition.end(); it++)
+	    out << *(*it).begin() << std::endl;
+	  out.close();
+	}
+      
       //Report the stable manifold partition
       if(Self::s_report_full_basins)
 	{
