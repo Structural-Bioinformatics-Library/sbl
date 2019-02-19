@@ -464,7 +464,6 @@ vertices.
 \section sec-mtba-applis Applications
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-
 \subsection sec-mtba-applis-programs Programs
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
@@ -491,100 +490,48 @@ chain complex associated to the input vertex weighted graph as
 discussed in the examples, and run the analysis.
 
 
-\subsection sec-mtba-applis-use Use case
+
+\subsection sec-MTB-using-main-spec Main specifications
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<b>Main options. </b>
+
+The main options are:
+\sbl_begin{options}
+\sbl_program_option_string{, }
+\sbl_program_option_string{, }
+\sbl_program_option_string{, }
+\sbl_program_option_string{, }
+\sbl_end{options}
+
+<b>Input.</b>
+
+ <b>Main output. </b>
+
+\li  title,  format, suffix : desc
+\li  title,  format, suffix : desc
+\li  title,  format, suffix : desc
+\li  title,  format, suffix : desc
+\li  title,  format, suffix : desc
+\li  title,  format, suffix : desc
+
+<b>Optional output. </b>
+
+<b>Comments.</b>
+
+
+
+
+
+
+
+\section sec-MTB-using-jupyter   Jupyter demo
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-This section an example of use of the program
-<b>sbl-Morse-theory-based-analyzer-nng-euclid-density-gauss.exe</b>
-over a collection of 2D points. Consider a distribution of points
-following a mixture of gaussians, as shown on figure \ref fig-points-mixture-input . These
-points are saved in a file "points.txt", each line representing a
-point, and each point being represented by its dimension followed by
-its coordinates :
+See the following jupyter notebook:
+\li <a href="../demos/MTB.ipynb">Jupyter notebook file</a>
+\li  \htmlinclude SBL/MTB/jupyter.html
 
-\verbatim
-2 -10.56576 7.42972
-2 -4.15042 11.18972
-...
-\endverbatim
-
-\sbl_begin_fig{points-N100-d8.png, Randomly generated 2D points, fig-points-mixture-input}
-
-500 points randomly generated following a mixture of 5 gaussians (100 points per gaussian)
-
-\sbl_end_fig
-
-We want to cluster these input points so that each cluster is saved in
-a separate file :
-
-\verbatim
-./sbl-Morse-theory-based-analyzer-nng-euclid-density-gauss.exe --points-file points.txt --num-neighbors 8 --persistence-threshold 1 --split-basins --no-popup
-\endverbatim
-
-The different options are :
-
-\li <em>--num-neighbors</em> : determines the minimal number of
-neighbors that each points has in the NNG;
-
-\li <em>--persistence-threshold</em> : allows to eliminate non
-persistent minima, i.e to merge small clusters into larger ones.
-
-\li <em>--split-basins</em> : prints the clusters into different
-files.
-
-\li <em>--no-popup</em> : prevents the program from popping graphs
-such as the persistence diagram and the disconnectivity forest.
-
-Once the program terminated, the files prefixed by
-<em>sbl-Morse-theory-based-analyzer-nng-euclid-density-gauss__stable_manifold_cluster_</em>
-contains the list of indices of points for each cluster. The index of
-a points is the line of the original input file describing this
-point. Note that the indices start at 0, not 1. In order to convert
-indices to points, one can use the following bash script using sed
-command-line :
-
-\verbatim
-for f in sbl-Morse-theory-based-analyzer-nng-euclid-density-gauss__stable_manifold_cluster_*.txt; do
-x=$(echo $f | egrep -o '[0-9]+')
-rm -rf points_$x.txt
-while read i; do; sed -n "$((${i}+1))p" points.txt >> points_$x.txt; done < $f;
-done;
-\endverbatim
-
-or equivalently using perl command-line :
-
-\verbatim
-for f in sbl-Morse-theory-based-analyzer-nng-euclid-density-gauss__stable_manifold_cluster_*.txt; do
-x=$(echo $f | egrep -o '[0-9]+')
-rm -rf points_$x.txt
-while read i; do; perl -n -e 'print $_ if $.==(${i}+1)' points.txt >> points_$x.txt; done < $f;
-done;
-\endverbatim
-
-As a result, there is one file prefixed by <em>points_</em> per
-cluster with the index of the corresponding minimum. From those files,
-software like gnuplot can be easily used for displaying the points
-colored by cluster, as shown on figure \ref fig-points-mixture-cluster .
-
-\anchor fig-points-mixture-cluster
-<center>
- <table  border="1" class="image">
-  <tr>
-    <td>
-      <IMG align="MIDDLE" src="../fig/points-N100-d8.png" height="500"/>
-    </td>
-    <td>
-      <IMG align="MIDDLE" src="../fig/points-N100-d8-clusters.png" height="430"/>
-    </td>
-  </tr>
-  <tr>
-    <td colspan=2 class="caption"><b>Clusters of input 2D  points</b>
-      <br/>
-      The 500 input points from the mixture of gaussians (left) have been separated in four clusters (right).
-    </td>
-  </tr>
- </table>
-</center>	
 
 \sbl_end_package_user_manual{Morse_theory_based_analyzer}
 */
