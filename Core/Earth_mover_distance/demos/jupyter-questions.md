@@ -33,7 +33,7 @@ Earth Mover Distance (EMD):
 question: est-il logique d'avoir --with-cc alors que c'est sbl-emd-wp ... ie on traite
 des weighted points et pas un graphe???
 
-
+nb: res le meme car pas de contrainte ... a verifier res le meme
 
 # Example : Comparing graphs
 
