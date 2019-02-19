@@ -224,7 +224,7 @@ the package \sbl_ref_package{Iterative_alignment}).
 \section sec-Structural_motifs-using Using structural motif finders
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\subsection sec-Structural_motifs-impl-exe Executables
+\subsection sec-Structural_motifs-impl-exe Programs
 
 As explained above, the detection of motifs hinges on two ingredients:
 
@@ -342,7 +342,7 @@ PyMol scripts for viewing the final iterative alignment are also outputted (sbl-
 
 \subsection sec-Structural_motifs-impl-vmd Using the VMD script
 
-To be added.
+To be developed.
 
 \section sec-Structural_motifs-impl Implementation and functionalities
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
