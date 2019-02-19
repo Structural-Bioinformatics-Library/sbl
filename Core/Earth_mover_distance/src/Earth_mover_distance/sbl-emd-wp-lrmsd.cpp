@@ -1,5 +1,6 @@
 //! \sbl_add_program_to_Core{sbl-emd-wp-lrmsd.exe, Earth Mover Distance solver for weighted points using LRMSD metric, Earth_mover_distance}
 
+#include <SBL/Models/Conformation_traits_point_d.hpp>
 #include "EMD_traits_vector.hpp"
 #include "EMD_workflow.hpp"
 #include <CGAL/Cartesian_d.h>
