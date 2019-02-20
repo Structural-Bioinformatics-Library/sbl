@@ -195,8 +195,8 @@ template <class Traits>
 T_Transition_graph_builder_from_sampled_energy_landscape_workflow<Traits>::
 T_Transition_graph_builder_from_sampled_energy_landscape_workflow(const std::string& application_name, const std::string& specific_help)
   : m_workflow(application_name),
-    m_energy_loader(new Energy_loader("Energy Loader", "File providing one energy per conformation of an ensemble (txt file).", "energies")), 
-    m_weights_loader(new Weights_loader("Weights Loader", "File providing one weight per conformation of an ensemble (txt file).", "weights")), 
+    m_energy_loader(new Energy_loader("Energy Loader", "File listing energies of conformations of an ensemble (with option --from-sampling).", "energies")), 
+    m_weights_loader(new Weights_loader("Weights Loader", "File listing energies of conformations of an ensemble (with option --from-DB).", "weights")), 
     m_sample_to_quench_loader(new Pair_indices_loader("Map Sample to Local Minimum Loader", "File listing the pairs of indices of (sample_i, local_min_i).", "samples-to-mins"))
 {
   this->m_workflow.add_helper("Compute the compressed transition graph associated to a sampled energy landscape based on nearest neighbors and watershed tranform analysis.\nThe input consists of conformations in PDB or Point_d format.\n" + specific_help);

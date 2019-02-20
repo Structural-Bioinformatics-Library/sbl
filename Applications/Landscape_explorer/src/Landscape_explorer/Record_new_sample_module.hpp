@@ -308,6 +308,7 @@ namespace SBL
     run(unsigned verbose, std::ostream& out)
     {
       this->m_has_been_recorded = this->m_explorer->insert(*this->m_parameters, this->m_extended_sample);
+   
     }
 
     template <class ModuleTraits>
