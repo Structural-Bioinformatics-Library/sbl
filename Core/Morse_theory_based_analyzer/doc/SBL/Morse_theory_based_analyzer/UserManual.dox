@@ -15,9 +15,11 @@
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 This package offers a set of topological analysis inspired by Morse
-theory, namely the study of real valued function defined on a While
-Morse theory is classically defined in the differential setting (\cite m-mt-63 , \cite bott1988morse or \cite morse-homology-04), we are
-instead concerned with discrete structures (coded as graphs, see
+theory, namely the study of real valued function defined on a topological space.
+
+While Morse theory is classically defined in the differential setting
+(\cite m-mt-63 , \cite bott1988morse or \cite morse-homology-04), we
+are instead concerned with discrete structures (coded as graphs, see
 details below).
 
 
@@ -470,16 +472,19 @@ vertices.
 This package offers also a number of programs applying the analysis to
 the following cases :
 
-\li <b>sbl-Morse-theory-based-analyzer-nng-euclid.exe</b> : (i) computes
-the NNG of a set of elevated points in the Euclidean space, (ii) builds
-the MSW chain complex with the elevation of the points as function,
-and (iii) run the analysis.
-
 \li
 <b>sbl-Morse-theory-based-analyzer-nng-euclid-density-gauss.exe</b> :
 (i) computes the NNG of a set of points in the Euclidean space, (ii) computes
 an elevation for each of them based upon a Gaussian based kernel
 density estimate, (iii) builds the MSW chain complex, and (iv) run the analysis.
+Note that this construction can in particular be used to perform a density based clustering,
+with one cluster for each (persistent) mode of the estimated density.
+
+\li <b>sbl-Morse-theory-based-analyzer-nng-euclid.exe</b> : (i) computes
+the NNG of a set of elevated points in the Euclidean space, (ii) builds
+the MSW chain complex with the elevation of the points as function,
+and (iii) run the analysis.
+
 
 \li <b>sbl-Morse-theory-based-analyzer-wg.exe</b> : builds the MSW
 chain complex associated to the input weighted graph as discussed in
@@ -494,26 +499,42 @@ discussed in the examples, and run the analysis.
 \subsection sec-MTB-using-main-spec Main specifications
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-<b>Main options. </b>
+Below, we list of the specific options of the various executables.
+
+<b> Main options: sbl-Morse-theory-based-analyzer-nng-euclid-density-gauss.exe</b>
+The main options are:
+\sbl_begin{options}
+\sbl_program_option_string{--points-file, The input points in Point_d format}
+\sbl_program_option_string{--num-neighbors, The num of neighbors used to compute the nearest neighbor graph}
+\sbl_program_option_string{--persistence-threshold, The persistence threshold}
+\sbl_program_option_string{--split-basins,  Report each persistent basin into a  separate  text file (default is a  single serialized xml file)}
+\sbl_end{options}
+
+<b> Main options: sbl-Morse-theory-based-analyzer-nng-euclid-density-gauss.exe</b>
+
+The options are identical to those just described. The only difference
+is that the elevation is give -- as opposed to computed from a density estimation:
+
+\sbl_begin{options} 
+\sbl_program_option_string{--heights-file, The elevation of the points -- one line per point}
+\sbl_end{options}
+
+<b> Main options: sbl-Morse-theory-based-analyzer-wg.exe   </b>
 
 The main options are:
 \sbl_begin{options}
-\sbl_program_option_string{, }
-\sbl_program_option_string{, }
-\sbl_program_option_string{, }
-\sbl_program_option_string{, }
+\sbl_program_option_string{--edges-file, The edges of the graph given as pairs of integers}
+\sbl_program_option_string{-edge-weights-file, The weights on the edges}
 \sbl_end{options}
 
-<b>Input.</b>
+<b>Input.</b> See above.
 
- <b>Main output. </b>
+<b>Main output. </b> The main file generated, common to all programs, are the following ones:
 
-\li  title,  format, suffix : desc
-\li  title,  format, suffix : desc
-\li  title,  format, suffix : desc
-\li  title,  format, suffix : desc
-\li  title,  format, suffix : desc
-\li  title,  format, suffix : desc
+\li Persistence diagram, txt format, suffix persistence_diagram.txt: point defining the persistence diagram
+\li Persistence diagram, pdf format, suffix persistence_diagram.pdf: plot of the persistence diagram
+\li Disconnectivity forest, eps format, suffix disconnectivity_forest.eps: the forest of binary trees describing merge event between sub/super level-sets.
+\li  Basins, xml format, suffix stable_manifold_partition.xml: the partition of input samples into basins as selected by the persistence threshold.
 
 <b>Optional output. </b>
 

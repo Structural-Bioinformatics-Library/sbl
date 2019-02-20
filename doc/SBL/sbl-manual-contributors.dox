@@ -292,17 +292,9 @@ Jupyter notebooks are used to give live demos of functionalities of applications
 
 \subsection contributor-struct-user-dox Structure adopted for UserManual
 
-Similar to that of an  Application package:
-
+Similar to that of an  Application package, with the specific section Applications and Notebook:
 <ol>
-<li>Introduction</li>
-
-<li>Prerequisites</li>
-Notions which are mandatory to exploit the output.
-
-<li>Programmers' workflow.</li>
-
-<li>Using XXX</li>
+<li>Applications</li>
 
 The goal is to provides a concise example illustrating (i) how to
 perform a calculation, and (ii) how to exploit the results, ideally
