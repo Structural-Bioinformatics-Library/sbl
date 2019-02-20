@@ -7,22 +7,24 @@ import os
 from optparse import OptionParser
 import subprocess
 import sys, numpy
+import re
 
-class TG_weight_from_PE:
-
+# Compute a weight from a potential energy
+class Project:
     def __init__(self, options):
         self.options = options
 
     def run(self):
         if self.options.ifname:
-            ofname = re.subs("\.[\w]+", ".z", ifname)
+            ofname = re.sub("\.[\w]+", "-weights.txt", self.options.ifname)
 
             ifp = open(self.options.ifname)
-            ofp.open(ofname, "w")
+            ofp = open(ofname, "w")
             exps = [numpy.exp(-float(l)) for l in ifp]
             vals = [v/numpy.sum(exps) for v in exps]
-            for v in vals: ofp.write(vals)
+            for v in vals: ofp.write( ("%s\n" % v) )
             ofp.close()
+            print("Sum of values:%s" % sum(vals))
 
 
 #options
