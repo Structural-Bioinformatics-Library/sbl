@@ -290,34 +290,49 @@ are all called it or it_beg or it_end.
 
 Jupyter notebooks are used to give live demos of functionalities of applications -- and also of selected packages.
 
-The structure adopted for UserManual.dox of an Application package is as follows:
+\subsection contributor-struct-user-dox Structure adopted for UserManual
 
+Similar to that of an  Application package, with the specific section Applications and Notebook:
 <ol>
-<li>Introduction</li>
-
-<li>Prerequisites</li>
-Notions which are mandatory to exploit the output.
-
-<li>Using XXX</li>
+<li>Applications</li>
 
 The goal is to provides a concise example illustrating (i) how to
 perform a calculation, and (ii) how to exploit the results, ideally
 using PALSE.
 
 <ol>
+<li>Programs</li>
 <li>Main specifications</li>
-<b>Input.</b>
 <b>Main options. </b>
+<b>Input.</b>
 <b>Output. </b>
 <b>Remarks.</b>
-
-<li>Jupyter demo.</li>
-Provides a file jupyter.ipynb, and also embeds the corresponding html version.
 </ol>
 
-<li>Programmers' workflow.</li>
 
-
+<li>Jupyter demo.</li> Provides a file jupyter.ipynb, and also embeds the corresponding html version.</li>
 </ol>
+
+\subsection contributor-python-code-nb Python code in notebooks
+
+The python module  sbl_jupyter.py provides a class <b>tools</b>, which provides a number of 
+useful functions:
+
+\li finding files with a prescribed suffix, etc.
+\li converting files and generating images
+\li showing images, showing the main log file, etc.
+
+
+\sbl_begin{remark}
+To use these functions in a notebook, make  sure sbl/python/SBL is in one's PYTHONPATH environment variable.
+\verbatim
+from SBL import sbl_jupyter as sblj
+help(sblj)
+\endverbatim
+\sbl_end{remark}
+
+
+
 
 */
+

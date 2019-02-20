@@ -65,15 +65,24 @@ is stored in the edges joining local minima.
 \section sec-Transition_graph_of_energy_landscape_builders-prereqs Prerequisites
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-The construction of the  transition  graph also output a weight for each local minimum. 
+<p> We first recall the following two definitions (details  \ref def-transition-graph)):
+\sbl_begin{definition}
+A <em>transition graph</em> is  a graph such that (i) nodes are local minima and saddle points,
+and (ii) an edge connects one local minimum and one saddle.
+A <em> compressed transition graph</em> is a graph in which the two edges emanating from a saddle have been merged.
+\sbl_end{definition}
+
+\tored{todo Tom: specify possible weights on vertices and edges: energies or weights?}
+
+<p> The construction of the  transition  graph also output a weight for each local minimum. 
 There are two ways to do this:
 
-\li When the TG is built from a DB of stationary points: the weight of
+<p> <b> TG is built from a DB of stationary points.</b> The  weight of
  a local minimum is the normalized Boltzmann's factor computed using
  the energy of this local minimum. Beware of units for systems with
  reduced units, such as BLN69 for which both Boltzmann constant and
- temperature are set to unity. The following Python script has been
- used to generate the weights in the case of BLN69 :
+ temperature are set to unity. The following Python script 
+computes the normalized Boltzmann's factor:
 
 \verbatim
 import sys, numpy
@@ -83,8 +92,11 @@ with open(sys.argv[1]) as fp:
     for v in vals: print(v)
 \endverbatim
 
-\li When the TG is built from a sampling: the weight of a local minimum is the fraction 
-of samples in the basin of the local minimum.
+\todo{todo Tom: complete and update options in 4.2}
+In that case, the user must specify energies and/or weights???
+
+<p> <b> TG is built from sample points.</b>  The weight of a local
+minimum is the fraction of samples in the basin of the local minimum.
 
 \sbl_begin{remark}
 Ideally, one may compute the weight of a basin by computing the partition function restricted
@@ -92,6 +104,8 @@ to this basin. This task requires the calculation of density of states, which is
 application.
 \sbl_end{remark}
 
+In that case, the user must specify energies only -- since weights are
+computed from the fraction of samples in a basin.
 
 \section sec-Transition_graph_of_energy_landscape_builders-using-database  Using sbl-tg-builder-lrmsd.exe from a database of stationary points
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}

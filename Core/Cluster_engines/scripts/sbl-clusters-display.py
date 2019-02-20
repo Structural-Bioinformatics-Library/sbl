@@ -25,6 +25,9 @@ import matplotlib.colors as clr
 import pdb
 import os.path
 
+from SBL import PALSE
+from PALSE import *
+
 class Project:
 
     def __init__(self, options):
@@ -72,11 +75,41 @@ class Project:
             plt.show()
 
     def display(self):
-        # data
+        # data points
         points = open(self.options.ifn_points).readlines()
-        clusters_str = open(self.options.ifn_clusters).readlines()
-        #clusters = map(int, clusters_str)
-        clusters = [int(c) for c in clusters_str]
+
+        # list of indices for clusters: directly from txt file
+        clusters = []
+        if re.search(".txt", self.options.ifn_clusters):
+            clusters_str = open(self.options.ifn_clusters).readlines()
+            #clusters = map(int, clusters_str)
+            clusters = [int(c) for c in clusters_str]
+        # list of indices for clusters: from xml file stable_manifold_partition
+        elif re.search("stable_manifold_partition.xml", self.options.ifn_clusters):
+            print(self.options.ifn_clusters)
+            dir_file  = os.path.split(self.options.ifn_clusters)
+
+            database = PALSE_xml_DB()
+            database.load_from_directory(dir_file[0], ".*stable_manifold_partition.xml")
+            cluster_sizes = database.get_all_data_values_from_database("stable_manifold_partition/item/count", int)[0]
+            indices = database.get_all_data_values_from_database("stable_manifold_partition/item/item", int)[0]
+            i_min = min(indices); i_max = max(indices)
+
+            # create one set of index values for each cluster
+            tot = 0; aaa = []
+            for c in cluster_sizes:
+                aaa.append( set(indices[tot:tot+c]) ); tot += c
+
+            # for each point index, find the cluster containing it
+            for i in range(i_min, i_max+1):
+                assigned = -1
+                for j in range(0, len(aaa)):
+                    if (i in aaa[j]):
+                        assigned = j; clusters.append(assigned); break
+                if assigned == -1: sys.exit( ("Cluster not found for sample of index %s" % i) )
+            print("Num of samples assiged from xml files of cluster indices:", len(clusters))
+        else:
+            sys.exit("No clusters info passed")
 
 
         centers = []
@@ -197,9 +230,11 @@ class Project:
 parser = OptionParser()
 
 parser.add_option("-f", dest="ifn_points", help="File containing the points (Point_d) format")
-parser.add_option("-c", dest="ifn_clusters", help="File containing the indices mapping points to clusters")
+parser.add_option("-c", dest="ifn_clusters", help="File containing the indices mapping points to clusters -- txt or xml file")
 parser.add_option("-C", dest="ifn_centers", help="Centers (k-means: centers of mass) (tomato: local max of density) ")
 parser.add_option("-v", action="store_true", dest="view", default=False, help="View plot")
+
+
 parser.add_option("-o", dest="odir", help="Output directory for plot figures")
 
 # this option is specific to Tomato
