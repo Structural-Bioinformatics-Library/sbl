@@ -172,6 +172,8 @@ namespace SBL
 
       inline void set_report_at_end(bool b);
 
+      inline bool has_been_recorded(void)const;
+
       inline Exploration_parameters*& get_exploration_parameters(void);
 
       inline Exploration_algorithm*& get_exploration_algorithm(void);
@@ -287,6 +289,14 @@ namespace SBL
     }
 
     template <class ModuleTraits>
+    bool
+    T_Record_new_sample_module<ModuleTraits>::
+    has_been_recorded(void)const
+    {
+      return this->m_has_been_recorded;
+    }
+
+    template <class ModuleTraits>
     typename T_Record_new_sample_module<ModuleTraits>::EL_sample_type*&
     T_Record_new_sample_module<ModuleTraits>::
     get_extended_sample(void)
@@ -308,6 +318,7 @@ namespace SBL
     run(unsigned verbose, std::ostream& out)
     {
       this->m_has_been_recorded = this->m_explorer->insert(*this->m_parameters, this->m_extended_sample);
+   
     }
 
     template <class ModuleTraits>
