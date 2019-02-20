@@ -72,10 +72,8 @@ and (ii) an edge connects one local minimum and one saddle.
 A <em> compressed transition graph</em> is a graph in which the two edges emanating from a saddle have been merged.
 \sbl_end{definition}
 
-\tored{todo Tom: specify possible weights on vertices and edges: energies or weights?}
-
-<p> The construction of the  transition  graph also output a weight for each local minimum. 
-There are two ways to do this:
+<p> The construction of the  transition  graph also output a weight for each local minimum. \sbl_begin{blue}Because weights are only on minima, we use the compressed transition graph representation, and set the weights on the vertices.
+There are two ways to set the weights\sbl_end{blue}:
 
 <p> <b> TG is built from a DB of stationary points.</b> The  weight of
  a local minimum is the normalized Boltzmann's factor computed using
@@ -91,9 +89,6 @@ with open(sys.argv[1]) as fp:
     vals = [v/numpy.sum(exps) for v in exps]
     for v in vals: print(v)
 \endverbatim
-
-\todo{todo Tom: complete and update options in 4.2}
-In that case, the user must specify energies and/or weights???
 
 <p> <b> TG is built from sample points.</b>  The weight of a local
 minimum is the fraction of samples in the basin of the local minimum.
@@ -131,6 +126,7 @@ the memory footprint.
 \sbl_program_option{--discard-loops, remove from the transition graph all transitions incident to only one minimum}
 \sbl_program_option_string{--points-file, plain text file listing all conformations as D-dimensional points (first for minima, second for transitions)}
 \sbl_program_option_string{--energies, plain text file listing all energies (first for minima, second for transitions)}
+\sbl_program_option_string{--weights, plain text file listing weights on minima (e.g Boltzmann factors)}
 \sbl_program_option_string{--samples-to-mins, plain text file listing transitions as pairs of indices of minima}
 \sbl_end{options}
 
