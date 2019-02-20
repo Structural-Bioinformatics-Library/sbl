@@ -520,17 +520,12 @@ The main options are:
 <b>Comments.</b>
 
 
-
-
-
-
-
 \section sec-MTB-using-jupyter   Jupyter demo
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 See the following jupyter notebook:
-\li <a href="../demos/MTB.ipynb">Jupyter notebook file</a>
-\li  \htmlinclude SBL/MTB/jupyter.html
+\li <a href="../demos/Morse_theory_based_analyzer.ipynb">Jupyter notebook file</a>
+\li  \htmlinclude SBL/Morse_theory_based_analyzer/jupyter.html
 
 
 \sbl_end_package_user_manual{Morse_theory_based_analyzer}
