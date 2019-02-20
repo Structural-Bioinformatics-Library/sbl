@@ -72,10 +72,18 @@ and (ii) an edge connects one local minimum and one saddle.
 A <em> compressed transition graph</em> is a graph in which the two edges emanating from a saddle have been merged.
 \sbl_end{definition}
 
-<p> The construction of the  transition  graph also output a weight for each local minimum. \sbl_begin{blue}Because weights are only on minima, we use the compressed transition graph representation, and set the weights on the vertices.
-There are two ways to set the weights\sbl_end{blue}:
+<p> The construction of the transition graph also output a weight for
+each local minimum. The weight is expected to code the probability of
+occupancy of the basin associated with the local minimum. Note that
+when persistence is used, the weight is the sum of the weights from
+the basins associated to the persistent local minimum.
 
-<p> <b> TG is built from a DB of stationary points.</b> The  weight of
+<p> Because weights are only on minima, we use the compressed
+transition graph representation, and set the weights on the vertices.
+There are two ways to set the weights:
+
+
+<p> <b> TG built from a DB of stationary points.</b> The  weight of
  a local minimum is the normalized Boltzmann's factor computed using
  the energy of this local minimum. Beware of units for systems with
  reduced units, such as BLN69 for which both Boltzmann constant and
@@ -90,7 +98,7 @@ with open(sys.argv[1]) as fp:
     for v in vals: print(v)
 \endverbatim
 
-<p> <b> TG is built from sample points.</b>  The weight of a local
+<p> <b> TG built from sample points.</b>  The weight of a local
 minimum is the fraction of samples in the basin of the local minimum.
 
 \sbl_begin{remark}

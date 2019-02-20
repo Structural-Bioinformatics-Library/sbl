@@ -16,7 +16,15 @@ class Project:
 
     def run(self):
         if self.options.ifname:
-            ofname = re.sub("\.[\w]+", "-weights.txt", self.options.ifname)
+            # odir imposed
+            #pdb.set_trace()
+            if self.options.odir:
+                aux = os.path.split(self.options.ifname)
+                ofname = "%s/%s" % (self.options.odir, aux[1])
+                ofname = re.sub("\.[\w]+", "-weights.txt", ofname)
+            # default: same directory
+            else:
+                ofname = re.sub("\.[\w]+", "-weights.txt", self.options.ifname)
 
             ifp = open(self.options.ifname)
             ofp = open(ofname, "w")
@@ -31,6 +39,8 @@ class Project:
 #i################################################################################
 parser = OptionParser()
 parser.add_option("-f", "--file", dest="ifname", metavar="FILE", help="Process one file")
+parser.add_option("-o", "--odir", dest="odir", metavar="FILE", help="Output directory")
+
 #parser.add_option("-a", action="store_true", dest="action", default=False, help="Performa action")
 
 
