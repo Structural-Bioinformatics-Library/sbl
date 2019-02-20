@@ -25,7 +25,7 @@ class Project:
             for v in vals: ofp.write( ("%s\n" % v) )
             ofp.close()
             print("Sum of values:%s" % sum(vals))
-
+            return ofname
 
 #options
 #i################################################################################
