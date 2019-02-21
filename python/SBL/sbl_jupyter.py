@@ -19,8 +19,14 @@ class tools:
 
     @staticmethod
     def find_file_in_output_directory(suffix, odir):
+
         cmd = "find %s -name \"*%s\"" % (odir,suffix)
-        return os.popen(cmd).readlines()[0].rstrip()
+        files = os.popen(cmd).readlines()
+        if len(files)!=1:
+            sys.exit(("Expected 1 file but got %d" % len(files)))
+        return files[0].rstrip()
+
+
     @staticmethod
     def convert_eps_to_png(ifname, osize):
         ofname = re.sub(".eps", ".png", ifname)
