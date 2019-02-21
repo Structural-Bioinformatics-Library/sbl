@@ -92,6 +92,7 @@ class tools:
         cmd = "find %s -name \"*%s\"" % (odir,suffix)
         lines = os.popen(cmd).readlines()
         images = [line.rstrip() for line in lines]
+        print("Images:",images)
         tools.show_row_n_images(images, osize)
 
 
