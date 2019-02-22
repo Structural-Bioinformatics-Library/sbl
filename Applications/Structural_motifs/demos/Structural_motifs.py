@@ -41,7 +41,6 @@ def process_two_structures(ifname1, ifname2, use_cd=False):
 
     print(cmd)
     os.system(cmd)
-    os.system("rm tmp__*.*")# cleaning up tmp files
 
     # list output files
     cmd = "ls %s" % odir
