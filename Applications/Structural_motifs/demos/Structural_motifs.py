@@ -170,7 +170,16 @@ def perform_analysis(odir):
     CA_distance_plot(odir)
     sequence_shift_plot(odir)
 
-    plot_persistence_diagrams(odir)
+    #plot_persistence_diagrams(odir)
+
+    print("Disconnectivity forest and persistence diagram for both structures:")
+    images = []
+    images.append( sblj.tools.find_and_convert("__2__disconnectivity_forest.eps", odir, 100) )
+    images.append( sblj.tools.find_and_convert("__3__disconnectivity_forest.eps", odir, 100) )
+
+    images.append( sblj.tools.find_and_convert("__2__persistence_diagram.pdf", odir, 100) )
+    images.append( sblj.tools.find_and_convert("__3__persistence_diagram.pdf", odir, 100) )
+    #sblj.tools.show_row_n_images(images, 100)
     return (lrmsd_stats, size_stats)
 
 

@@ -63,7 +63,8 @@ class tools:
        if len(files)==1:
            ifname = files[0].rstrip()
        else:
-           sys.exit("Too many files ",len(files))
+           print("Files found:", files)
+           sys.exit("Num files expected is one")
 
        # just return filename
        if re.search(".png", ifname):
