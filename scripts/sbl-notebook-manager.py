@@ -89,8 +89,10 @@ class Notebook_manager:
 
         print("Generating html file %s/demos/%s.html" % (package, name))
         os.chdir( ("%s/demos" % package) )
-        cmd = "%s nbconvert --to=html --ExecutePreprocessor.enabled=True %s.ipynb" % \
-            (self.ipython, name)
+        cmd = "%s nbconvert --to=html --ExecutePreprocessor.enabled=True %s.ipynb" % (self.ipython, name)
+        if self.options.timeout:
+            cmd += " --ExecutePreprocessor.timeout=%d " %  int(self.options.timeout)
+
         print( ("Executing: %s" % cmd) )
         os.system(cmd)
 
@@ -220,7 +222,7 @@ parser.add_option("-m","--mode", dest="mode", type="string",  default="all", hel
 parser.add_option("-L","--list", dest="list_packages", action="store_true", default=False, help="List packages with a notebook")
 parser.add_option("-j","--join", dest="join_notebooks", action="store_true", default=False, help="Join all notebooks into single html file")
 
-
+parser.add_option("-t","--timeout", dest="timeout", type="string", help="Time out in seconds")
 
 (options, args) = parser.parse_args()
 proj = Notebook_manager(options)
