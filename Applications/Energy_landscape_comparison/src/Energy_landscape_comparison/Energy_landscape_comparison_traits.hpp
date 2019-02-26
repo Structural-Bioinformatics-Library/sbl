@@ -56,6 +56,7 @@
 #include "Earth_mover_distance_vertices_accessor_transition_graph.hpp"
 #endif
 
+#include <iostream>
 
 //List of classes
 template <class GeometricKernel, class ELSample, class DistanceType>
