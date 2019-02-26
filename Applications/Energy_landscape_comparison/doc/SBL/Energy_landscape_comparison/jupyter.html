@@ -11906,8 +11906,59 @@ FILE
 <span class="kn">import</span> <span class="nn">matplotlib.pyplot</span> <span class="k">as</span> <span class="nn">plt</span> <span class="c1"># python 3 only</span>
 <span class="kn">from</span> <span class="nn">SBL</span> <span class="k">import</span> <span class="n">PALSE</span>
 
+<span class="k">def</span> <span class="nf">buildTransitionGraphFromDB</span><span class="p">(</span><span class="n">metric</span><span class="p">,</span> <span class="n">minimaPoints</span><span class="p">,</span> <span class="n">minimaEnergies</span><span class="p">,</span> <span class="n">transitionPoints</span><span class="p">,</span> <span class="n">transitionEnergies</span><span class="p">,</span> <span class="n">samples2Mins</span><span class="p">,</span> <span class="n">odir</span> <span class="o">=</span> <span class="s2">&quot;tmp-results-tg-db&quot;</span><span class="p">,</span> <span class="n">weights</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">discardLoop</span> <span class="o">=</span> <span class="kc">True</span><span class="p">):</span>
 
+    <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">odir</span><span class="p">):</span>
+        <span class="n">os</span><span class="o">.</span><span class="n">system</span><span class="p">(</span><span class="s2">&quot;rm -rf </span><span class="si">%s</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">odir</span><span class="p">)</span>
+    <span class="n">os</span><span class="o">.</span><span class="n">system</span><span class="p">(</span> <span class="p">(</span><span class="s2">&quot;mkdir </span><span class="si">%s</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">odir</span><span class="p">)</span> <span class="p">)</span>
+    
+    <span class="c1"># check executable exists and is visible</span>
+    <span class="n">exe</span> <span class="o">=</span> <span class="n">shutil</span><span class="o">.</span><span class="n">which</span><span class="p">(</span><span class="s2">&quot;sbl-tg-builder-</span><span class="si">%s</span><span class="s2">.exe&quot;</span> <span class="o">%</span> <span class="n">metric</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">exe</span><span class="p">:</span> 
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Executable not found&quot;</span><span class="p">)</span>
+        <span class="k">return</span> 
+    
+    <span class="n">cmd</span> <span class="o">=</span> <span class="s2">&quot;sbl-tg-builder-</span><span class="si">%s</span><span class="s2">.exe --from-DB --samples-to-mins </span><span class="si">%s</span><span class="s2"> </span><span class="se">\</span>
+<span class="s2">            --points-file </span><span class="si">%s</span><span class="s2"> --energies </span><span class="si">%s</span><span class="s2"> --points-file </span><span class="si">%s</span><span class="s2"> --energies </span><span class="si">%s</span><span class="s2"> </span><span class="se">\</span>
+<span class="s2">            --directory </span><span class="si">%s</span><span class="s2"> --verbose --log&quot;</span> \
+            <span class="o">%</span> <span class="p">(</span><span class="n">metric</span><span class="p">,</span> <span class="n">samples2Mins</span><span class="p">,</span> <span class="n">minimaPoints</span><span class="p">,</span> <span class="n">minimaEnergies</span><span class="p">,</span> <span class="n">transitionPoints</span><span class="p">,</span> <span class="n">transitionEnergies</span><span class="p">,</span> <span class="n">odir</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">discardLoop</span><span class="p">:</span>
+        <span class="n">cmd</span> <span class="o">+=</span> <span class="s2">&quot; --discard-loops&quot;</span>
+    <span class="k">if</span> <span class="n">weights</span><span class="p">:</span>
+        <span class="n">cmd</span> <span class="o">+=</span> <span class="s2">&quot; --weights </span><span class="si">%s</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">weights</span>
+    <span class="nb">print</span><span class="p">((</span><span class="s2">&quot;Executing </span><span class="si">%s</span><span class="se">\n</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">cmd</span><span class="p">))</span>        
+    <span class="n">os</span><span class="o">.</span><span class="n">system</span><span class="p">(</span><span class="n">cmd</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isfile</span><span class="p">(</span><span class="s2">&quot;</span><span class="si">%s</span><span class="s2">/sbl-tg-builder-</span><span class="si">%s</span><span class="s2">__tg.xml&quot;</span> <span class="o">%</span> <span class="p">(</span><span class="n">odir</span><span class="p">,</span> <span class="n">metric</span><span class="p">)):</span>
+        <span class="k">return</span> <span class="s2">&quot;</span><span class="si">%s</span><span class="s2">/sbl-tg-builder-</span><span class="si">%s</span><span class="s2">__tg.xml&quot;</span> <span class="o">%</span> <span class="p">(</span><span class="n">odir</span><span class="p">,</span> <span class="n">metric</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Something went wrong during TG build and there is no output TG&quot;</span><span class="p">)</span>
+        <span class="k">return</span> <span class="kc">None</span>
+        
+            
+<span class="k">def</span> <span class="nf">buildTransitionGraphFromMinima</span><span class="p">(</span><span class="n">metric</span><span class="p">,</span> <span class="n">confPoints</span><span class="p">,</span> <span class="n">confEnergies</span><span class="p">,</span> <span class="n">quenchedPoints</span><span class="p">,</span> <span class="n">quenchedEnergies</span><span class="p">,</span> <span class="n">samples2Mins</span><span class="p">,</span> <span class="n">odir</span> <span class="o">=</span> <span class="s2">&quot;tmp-results-tg-minima&quot;</span><span class="p">):</span>
 
+    <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">odir</span><span class="p">):</span>
+        <span class="n">os</span><span class="o">.</span><span class="n">system</span><span class="p">(</span><span class="s2">&quot;rm -rf </span><span class="si">%s</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">odir</span><span class="p">)</span>
+    <span class="n">os</span><span class="o">.</span><span class="n">system</span><span class="p">(</span> <span class="p">(</span><span class="s2">&quot;mkdir </span><span class="si">%s</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">odir</span><span class="p">)</span> <span class="p">)</span>
+    
+    <span class="c1"># check executable exists and is visible</span>
+    <span class="n">exe</span> <span class="o">=</span> <span class="n">shutil</span><span class="o">.</span><span class="n">which</span><span class="p">(</span><span class="s2">&quot;sbl-tg-builder-</span><span class="si">%s</span><span class="s2">.exe&quot;</span> <span class="o">%</span> <span class="n">metric</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">exe</span><span class="p">:</span> 
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Executable not found&quot;</span><span class="p">)</span>
+        <span class="k">return</span> 
+    
+    <span class="n">cmd</span> <span class="o">=</span> <span class="s2">&quot;sbl-tg-builder-</span><span class="si">%s</span><span class="s2">.exe --from-sampling </span><span class="se">\</span>
+<span class="s2">              --points-file </span><span class="si">%s</span><span class="s2"> --energies </span><span class="si">%s</span><span class="s2"> --points-file </span><span class="si">%s</span><span class="s2"> --energies </span><span class="si">%s</span><span class="s2"> --samples-to-mins </span><span class="si">%s</span><span class="s2"> </span><span class="se">\</span>
+<span class="s2">              --directory </span><span class="si">%s</span><span class="s2">&quot;</span> \
+              <span class="o">%</span> <span class="p">(</span><span class="n">metric</span><span class="p">,</span> <span class="n">confPoints</span><span class="p">,</span> <span class="n">confEnergies</span><span class="p">,</span> <span class="n">quenchedPoints</span><span class="p">,</span> <span class="n">quenchedEnergies</span><span class="p">,</span> <span class="n">samples2Mins</span><span class="p">,</span> <span class="n">odir</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">((</span><span class="s2">&quot;Executing </span><span class="si">%s</span><span class="se">\n</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">cmd</span><span class="p">))</span>
+    <span class="n">os</span><span class="o">.</span><span class="n">system</span><span class="p">(</span><span class="n">cmd</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isfile</span><span class="p">(</span><span class="s2">&quot;</span><span class="si">%s</span><span class="s2">/sbl-tg-builder-</span><span class="si">%s</span><span class="s2">__weighted_transition_graph.xml&quot;</span> <span class="o">%</span> <span class="p">(</span><span class="n">odir</span><span class="p">,</span> <span class="n">metric</span><span class="p">)):</span>
+        <span class="k">return</span> <span class="s2">&quot;</span><span class="si">%s</span><span class="s2">/sbl-tg-builder-</span><span class="si">%s</span><span class="s2">__weighted_transition_graph.xml&quot;</span> <span class="o">%</span> <span class="p">(</span><span class="n">odir</span><span class="p">,</span> <span class="n">metric</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Something went wrong during TG build and there is no output TG&quot;</span><span class="p">)</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    
 <span class="c1"># A function to run the calculation</span>
 <span class="k">def</span> <span class="nf">compare</span><span class="p">(</span><span class="n">metric</span><span class="p">,</span> <span class="n">transGraph1</span><span class="p">,</span> <span class="n">transGraph2</span><span class="p">,</span> <span class="n">symmetric</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="n">connectivityConstraints</span> <span class="o">=</span> <span class="kc">True</span><span class="p">):</span>
 
@@ -11938,7 +11989,7 @@ FILE
     <span class="nb">print</span><span class="p">(</span> <span class="p">(</span><span class="s2">&quot;All output files in </span><span class="si">%s</span><span class="s2">:&quot;</span> <span class="o">%</span> <span class="n">odir</span><span class="p">),</span><span class="n">ofnames</span><span class="p">)</span>
         
     <span class="c1">#find the log file and display log file</span>
-    <span class="n">sblj</span><span class="o">.</span><span class="n">tools</span><span class="o">.</span><span class="n">show_log_file</span><span class="p">(</span><span class="n">odir</span><span class="p">)</span>
+    <span class="c1">#sblj.tools.show_log_file(odir)</span>
     <span class="k">return</span> <span class="n">odir</span>
         
 <span class="c1"># sbl-energy-landscape-comparison-lrmsd__emd_engine_symmetric.xml  sbl-energy-landscape-comparison-lrmsd__emd_engine.xml</span>
@@ -11946,14 +11997,17 @@ FILE
 <span class="k">def</span> <span class="nf">scatter_plot_cost_flow</span><span class="p">(</span><span class="n">odir</span><span class="p">,</span> <span class="n">if_suffix</span><span class="p">):</span>
     <span class="n">database</span> <span class="o">=</span> <span class="n">PALSE</span><span class="o">.</span><span class="n">PALSE_xml_DB</span><span class="p">()</span>
     <span class="n">database</span><span class="o">.</span><span class="n">load_from_directory</span><span class="p">(</span><span class="n">odir</span><span class="p">,</span> <span class="p">(</span><span class="s2">&quot;.*</span><span class="si">%s</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">if_suffix</span><span class="p">))</span>
-    <span class="n">costs</span> <span class="o">=</span> <span class="n">database</span><span class="o">.</span><span class="n">get_all_data_values_from_database</span><span class="p">(</span><span class="s2">&quot;transportation_plan/edge-to-cost/item/second&quot;</span><span class="p">,</span> <span class="nb">float</span><span class="p">)</span>
-    <span class="n">flows</span> <span class="o">=</span> <span class="n">database</span><span class="o">.</span><span class="n">get_all_data_values_from_database</span><span class="p">(</span><span class="s2">&quot;transportation_plan/edge-to-flow/item/second&quot;</span><span class="p">,</span> <span class="nb">float</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Nb:&quot;</span><span class="p">,</span><span class="nb">len</span><span class="p">(</span><span class="n">costs</span><span class="p">))</span>
-    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">costs</span><span class="p">)):</span>
-        <span class="n">plt</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="n">costs</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">flows</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
-        <span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s2">&quot;Cost&quot;</span><span class="p">)</span>
-        <span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s2">&quot;Flow&quot;</span><span class="p">)</span>
-        <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+    <span class="n">costs</span> <span class="o">=</span> <span class="n">database</span><span class="o">.</span><span class="n">get_all_data_values_from_database</span><span class="p">(</span><span class="s2">&quot;transportation_plan/edge-to-cost/item/second&quot;</span><span class="p">,</span> <span class="nb">float</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">flows</span> <span class="o">=</span> <span class="n">database</span><span class="o">.</span><span class="n">get_all_data_values_from_database</span><span class="p">(</span><span class="s2">&quot;transportation_plan/edge-to-flow/item/second&quot;</span><span class="p">,</span> <span class="nb">float</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+    
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Total cost:&quot;</span><span class="p">,</span> <span class="nb">sum</span><span class="p">(</span><span class="n">costs</span><span class="p">))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Total flow:&quot;</span><span class="p">,</span> <span class="nb">sum</span><span class="p">(</span><span class="n">flows</span><span class="p">))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">Normalized cost:&quot;</span><span class="p">,</span> <span class="nb">sum</span><span class="p">(</span><span class="n">costs</span><span class="p">)</span><span class="o">/</span><span class="nb">sum</span><span class="p">(</span><span class="n">flows</span><span class="p">))</span>
+    
+    <span class="n">plt</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="n">costs</span><span class="p">,</span> <span class="n">flows</span><span class="p">)</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s2">&quot;Cost&quot;</span><span class="p">)</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s2">&quot;Flow&quot;</span><span class="p">)</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
         
         
 
@@ -11993,7 +12047,12 @@ FILE
 </div>
 <div class="inner_cell">
 <div class="text_cell_render border-box-sizing rendered_html">
-<h2 id="First:-comparison-with-the---earth-mover-distance">First: comparison with the   earth mover distance<a class="anchor-link" href="#First:-comparison-with-the---earth-mover-distance">&#182;</a></h2>
+<h2 id="First:-comparison-with-the---earth-mover-distance">First: comparison with the   earth mover distance<a class="anchor-link" href="#First:-comparison-with-the---earth-mover-distance">&#182;</a></h2><ul>
+<li>Run the calculation</li>
+<li>Plot the  flows dthat circulate on selected priviledged edges</li>
+<li>Plot the transporation plan.</li>
+</ul>
+
 </div>
 </div>
 </div>
@@ -12002,7 +12061,11 @@ FILE
 <div class="prompt input_prompt">In&nbsp;[3]:</div>
 <div class="inner_cell">
     <div class="input_area">
-<div class=" highlight hl-ipython3"><pre><span></span><span class="n">compare</span><span class="p">(</span><span class="s2">&quot;euclid&quot;</span><span class="p">,</span> <span class="s2">&quot;data/himmelbleau_tg.xml&quot;</span><span class="p">,</span><span class="s2">&quot;data/himmelbleau_transition_graph_noisy.xml&quot;</span><span class="p">,</span> <span class="n">connectivityConstraints</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span>  
+<div class=" highlight hl-ipython3"><pre><span></span><span class="n">odir</span> <span class="o">=</span> <span class="n">compare</span><span class="p">(</span><span class="s2">&quot;euclid&quot;</span><span class="p">,</span> <span class="s2">&quot;data/himmelbleau_tg.xml&quot;</span><span class="p">,</span><span class="s2">&quot;data/himmelbleau_transition_graph_noisy.xml&quot;</span><span class="p">,</span> \
+            <span class="n">connectivityConstraints</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span>  
+<span class="n">scatter_plot_cost_flow</span><span class="p">(</span><span class="n">odir</span><span class="p">,</span> <span class="s2">&quot;emd_engine.xml&quot;</span><span class="p">)</span>
+<span class="n">scatter_plot_cost_flow</span><span class="p">(</span><span class="n">odir</span><span class="p">,</span> <span class="s2">&quot;emd_engine_symmetric.xml&quot;</span><span class="p">)</span>
+<span class="n">plot_transportation_plans</span><span class="p">(</span><span class="s2">&quot;euclid&quot;</span><span class="p">,</span> <span class="s2">&quot;tmp-results-euclid&quot;</span><span class="p">)</span>
 </pre></div>
 
 </div>
@@ -12022,114 +12085,12 @@ FILE
 <pre>Using executable /user/fcazals/home/projects/proj-soft/sbl-install/bin/sbl-energy-landscape-comparison-euclid.exe
 
 All output files in tmp-results-euclid: [&#39;sbl-energy-landscape-comparison-euclid__emd_engine_symmetric.xml\n&#39;, &#39;sbl-energy-landscape-comparison-euclid__emd_engine.xml\n&#39;, &#39;sbl-energy-landscape-comparison-euclid__log.txt\n&#39;, &#39;sbl-energy-landscape-comparison-euclid__transportation_plan.dot\n&#39;, &#39;sbl-energy-landscape-comparison-euclid__transportation_plan_symmetric.dot\n&#39;]
-Log file is: tmp-results-euclid/sbl-energy-landscape-comparison-euclid__log.txt
-Verbose mode automatically set to 2
-Running:  sbl-energy-landscape-comparison-euclid.exe --transition-graph data/himmelbleau_tg.xml --transition-graph data/himmelbleau_transition_graph_noisy.xml --directory tmp-results-euclid --log --symmetric-mode
+XML: 1 / 1 files were loaded
 
-Transition Graph Loader
-Statistics:
+Total cost: 9.077130258083344
+Total flow: 0.9897999788518064
 
-EMD Comparison
-Statistics:
-EMD without connectivity constraint...
-For each edge (u, v), flow and cost:
-u v flow cost
-0 0 0.248000 0.000000
-0 5 0.009700 1.789888
-1 1 0.170400 0.000000
-1 2 0.064000 0.614474
-1 6 0.000500 1.373902
-1 7 0.003500 1.729022
-2 3 0.261800 0.000000
-2 8 0.000700 3.569844
-3 4 0.231200 0.000000
-
-Source flow: 0.98980 / 0.99200 = 0.99778
-Remaining demand: 0.00000 / 0.98980 = 0.00000
-Ratio flow/demand: 1.00000
-Transportation cost (normalized): 0.06593 / 0.98980 = 0.06661
-EMD without connectivity constraint, symmetric...
-For each edge (u, v), flow and cost:
-u v flow cost
-0 0 0.248489 0.000000
-1 1 0.170889 0.000000
-2 1 0.064489 0.614474
-3 2 0.262289 0.000000
-4 3 0.231200 0.000000
-5 0 0.008122 1.789888
-6 1 0.000989 1.373902
-7 1 0.003333 1.729022
-
-Source flow: 0.98980 / 0.98980 = 1.00000
-Remaining demand: 0.00220 / 0.99200 = 0.00222
-Ratio flow/demand: 0.99778
-Transportation cost (normalized): 0.06129 / 0.98980 = 0.06192
-
-Report...
-
-End Run
-
-General Statistics:
-
-Times elapsed for computations (in seconds):
--- EMD Comparison: 0.000615
-Total: 0.000615
-
-</pre>
-</div>
-</div>
-
-<div class="output_area">
-
-<div class="prompt output_prompt">Out[3]:</div>
-
-
-
-
-<div class="output_text output_subarea output_execute_result">
-<pre>&#39;tmp-results-euclid&#39;</pre>
-</div>
-
-</div>
-
-</div>
-</div>
-
-</div>
-<div class="cell border-box-sizing text_cell rendered"><div class="prompt input_prompt">
-</div>
-<div class="inner_cell">
-<div class="text_cell_render border-box-sizing rendered_html">
-<h2 id="The-following-plot-shows-that-flows-do-circulate-on-selected-priviledged-edges">The following plot shows that flows do circulate on selected priviledged edges<a class="anchor-link" href="#The-following-plot-shows-that-flows-do-circulate-on-selected-priviledged-edges">&#182;</a></h2>
-</div>
-</div>
-</div>
-<div class="cell border-box-sizing code_cell rendered">
-<div class="input">
-<div class="prompt input_prompt">In&nbsp;[4]:</div>
-<div class="inner_cell">
-    <div class="input_area">
-<div class=" highlight hl-ipython3"><pre><span></span><span class="n">scatter_plot_cost_flow</span><span class="p">(</span><span class="s2">&quot;tmp-results-euclid&quot;</span><span class="p">,</span> <span class="s2">&quot;emd_engine.xml&quot;</span><span class="p">)</span>
-<span class="n">scatter_plot_cost_flow</span><span class="p">(</span><span class="s2">&quot;tmp-results-euclid&quot;</span><span class="p">,</span> <span class="s2">&quot;emd_engine_symmetric.xml&quot;</span><span class="p">)</span>
-</pre></div>
-
-</div>
-</div>
-</div>
-
-<div class="output_wrapper">
-<div class="output">
-
-
-<div class="output_area">
-
-<div class="prompt"></div>
-
-
-<div class="output_subarea output_stream output_stdout output_text">
-<pre>XML: 1 / 1 files were loaded
-
-Nb: 1
+Normalized cost: 9.170671299279123
 </pre>
 </div>
 </div>
@@ -12157,7 +12118,10 @@ Nb: 1
 <div class="output_subarea output_stream output_stdout output_text">
 <pre>XML: 1 / 1 files were loaded
 
-Nb: 1
+Total cost: 5.507286012172699
+Total flow: 0.9898003360722214
+
+Normalized cost: 5.56403732294839
 </pre>
 </div>
 </div>
@@ -12176,38 +12140,6 @@ Nb: 1
 </div>
 
 </div>
-
-</div>
-</div>
-
-</div>
-<div class="cell border-box-sizing text_cell rendered"><div class="prompt input_prompt">
-</div>
-<div class="inner_cell">
-<div class="text_cell_render border-box-sizing rendered_html">
-<h2 id="On-this-simple-example----with-a-small-number-of-nodes,-we-can-further-plot-the-transportation-plan">On this simple example -- with a small number of nodes, we can further plot the transportation plan<a class="anchor-link" href="#On-this-simple-example----with-a-small-number-of-nodes,-we-can-further-plot-the-transportation-plan">&#182;</a></h2><ul>
-<li>Note in particular that due to numerical rounding errors, since the sum of weights of nodes on the two graphs are not exactly identical, the
-two transporation plans do not match exactly</li>
-</ul>
-
-</div>
-</div>
-</div>
-<div class="cell border-box-sizing code_cell rendered">
-<div class="input">
-<div class="prompt input_prompt">In&nbsp;[5]:</div>
-<div class="inner_cell">
-    <div class="input_area">
-<div class=" highlight hl-ipython3"><pre><span></span> <span class="n">plot_transportation_plans</span><span class="p">(</span><span class="s2">&quot;euclid&quot;</span><span class="p">,</span> <span class="s2">&quot;tmp-results-euclid&quot;</span><span class="p">)</span>
-</pre></div>
-
-</div>
-</div>
-</div>
-
-<div class="output_wrapper">
-<div class="output">
-
 
 <div class="output_area">
 
@@ -12244,16 +12176,20 @@ Figs displayed
 </div>
 <div class="inner_cell">
 <div class="text_cell_render border-box-sizing rendered_html">
-<h1 id="Second:--comparison-using-imposing-connectivity-constraints">Second:  comparison using imposing connectivity constraints<a class="anchor-link" href="#Second:--comparison-using-imposing-connectivity-constraints">&#182;</a></h1>
+<h1 id="Second:--comparison-imposing-connectivity-constraints">Second:  comparison imposing connectivity constraints<a class="anchor-link" href="#Second:--comparison-imposing-connectivity-constraints">&#182;</a></h1>
 </div>
 </div>
 </div>
 <div class="cell border-box-sizing code_cell rendered">
 <div class="input">
-<div class="prompt input_prompt">In&nbsp;[6]:</div>
+<div class="prompt input_prompt">In&nbsp;[4]:</div>
 <div class="inner_cell">
     <div class="input_area">
-<div class=" highlight hl-ipython3"><pre><span></span><span class="n">compare</span><span class="p">(</span><span class="s2">&quot;euclid&quot;</span><span class="p">,</span> <span class="s2">&quot;data/himmelbleau_tg.xml&quot;</span><span class="p">,</span><span class="s2">&quot;data/himmelbleau_transition_graph_noisy.xml&quot;</span><span class="p">,</span> <span class="n">connectivityConstraints</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span>
+<div class=" highlight hl-ipython3"><pre><span></span><span class="n">compare</span><span class="p">(</span><span class="s2">&quot;euclid&quot;</span><span class="p">,</span> <span class="s2">&quot;data/himmelbleau_tg.xml&quot;</span><span class="p">,</span><span class="s2">&quot;data/himmelbleau_transition_graph_noisy.xml&quot;</span><span class="p">,</span>\
+            <span class="n">connectivityConstraints</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span>
+<span class="n">scatter_plot_cost_flow</span><span class="p">(</span><span class="s2">&quot;tmp-results-euclid&quot;</span><span class="p">,</span> <span class="s2">&quot;emd_engine.xml&quot;</span><span class="p">)</span>
+<span class="n">scatter_plot_cost_flow</span><span class="p">(</span><span class="s2">&quot;tmp-results-euclid&quot;</span><span class="p">,</span> <span class="s2">&quot;emd_engine_symmetric.xml&quot;</span><span class="p">)</span>
+ 
 </pre></div>
 
 </div>
@@ -12273,119 +12209,12 @@ Figs displayed
 <pre>Using executable /user/fcazals/home/projects/proj-soft/sbl-install/bin/sbl-energy-landscape-comparison-euclid.exe
 
 All output files in tmp-results-euclid: [&#39;sbl-energy-landscape-comparison-euclid__emd_engine_symmetric.xml\n&#39;, &#39;sbl-energy-landscape-comparison-euclid__emd_engine.xml\n&#39;, &#39;sbl-energy-landscape-comparison-euclid__log.txt\n&#39;, &#39;sbl-energy-landscape-comparison-euclid__transportation_plan.dot\n&#39;, &#39;sbl-energy-landscape-comparison-euclid__transportation_plan_symmetric.dot\n&#39;]
-Log file is: tmp-results-euclid/sbl-energy-landscape-comparison-euclid__log.txt
-Verbose mode automatically set to 2
-Running:  sbl-energy-landscape-comparison-euclid.exe --transition-graph data/himmelbleau_tg.xml --transition-graph data/himmelbleau_transition_graph_noisy.xml --directory tmp-results-euclid --log --symmetric-mode --with-connectivity-constraints
+XML: 1 / 1 files were loaded
 
-Transition Graph Loader
-Statistics:
+Total cost: 9.07713026852846
+Total flow: 0.9898
 
-EMD Comparison
-Statistics:
-EMD with connectivity constraints...
-For each edge (u, v), flow and cost:
-u v flow cost
-0 0 0.248000 0.000000
-0 5 0.009700 1.789888
-1 1 0.170400 0.000000
-1 2 0.064000 0.614474
-1 6 0.000500 1.373902
-1 7 0.003500 1.729022
-2 3 0.261800 0.000000
-2 8 0.000700 3.569844
-3 4 0.231200 0.000000
-
-Source flow: 0.98980 / 0.99200 = 0.99778
-Remaining demand: 0.00000 / 0.98980 = 0.00000
-Ratio flow/demand: 1.00000
-Transportation cost (normalized): 0.06593 / 0.98980 = 0.06661
-EMD with connectivity constraints, symmetric...
-For each edge (u, v), flow and cost:
-u v flow cost
-0 0 0.248000 0.000000
-1 1 0.170400 0.000000
-2 1 0.064000 0.614474
-3 2 0.261800 0.000000
-4 3 0.231200 0.000000
-5 0 0.009700 1.789888
-6 1 0.000500 1.373902
-7 1 0.003500 1.729022
-8 2 0.000700 3.569844
-
-Source flow: 0.98980 / 0.98980 = 1.00000
-Remaining demand: 0.00220 / 0.99200 = 0.00222
-Ratio flow/demand: 0.99778
-Transportation cost (normalized): 0.06593 / 0.98980 = 0.06661
-
-Report...
-
-End Run
-
-General Statistics:
-
-Times elapsed for computations (in seconds):
--- EMD Comparison: 0.000931
-Total: 0.000931
-
-</pre>
-</div>
-</div>
-
-<div class="output_area">
-
-<div class="prompt output_prompt">Out[6]:</div>
-
-
-
-
-<div class="output_text output_subarea output_execute_result">
-<pre>&#39;tmp-results-euclid&#39;</pre>
-</div>
-
-</div>
-
-</div>
-</div>
-
-</div>
-<div class="cell border-box-sizing text_cell rendered"><div class="prompt input_prompt">
-</div>
-<div class="inner_cell">
-<div class="text_cell_render border-box-sizing rendered_html">
-<h2 id="We-can-also-plot-the-distribution-of-flows/-costs-obtained-with-connectivity-constraints">We can also plot the distribution of flows/ costs obtained with connectivity constraints<a class="anchor-link" href="#We-can-also-plot-the-distribution-of-flows/-costs-obtained-with-connectivity-constraints">&#182;</a></h2><ul>
-<li>On this simple example, connectivity constraints do not play any role</li>
-</ul>
-
-</div>
-</div>
-</div>
-<div class="cell border-box-sizing code_cell rendered">
-<div class="input">
-<div class="prompt input_prompt">In&nbsp;[7]:</div>
-<div class="inner_cell">
-    <div class="input_area">
-<div class=" highlight hl-ipython3"><pre><span></span><span class="n">scatter_plot_cost_flow</span><span class="p">(</span><span class="s2">&quot;tmp-results-euclid&quot;</span><span class="p">,</span> <span class="s2">&quot;emd_engine.xml&quot;</span><span class="p">)</span>
-<span class="n">scatter_plot_cost_flow</span><span class="p">(</span><span class="s2">&quot;tmp-results-euclid&quot;</span><span class="p">,</span> <span class="s2">&quot;emd_engine_symmetric.xml&quot;</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Marker : Calculation Ended&quot;</span><span class="p">)</span>
-</pre></div>
-
-</div>
-</div>
-</div>
-
-<div class="output_wrapper">
-<div class="output">
-
-
-<div class="output_area">
-
-<div class="prompt"></div>
-
-
-<div class="output_subarea output_stream output_stdout output_text">
-<pre>XML: 1 / 1 files were loaded
-
-Nb: 1
+Normalized cost: 9.17067111389014
 </pre>
 </div>
 </div>
@@ -12413,7 +12242,10 @@ Nb: 1
 <div class="output_subarea output_stream output_stdout output_text">
 <pre>XML: 1 / 1 files were loaded
 
-Nb: 1
+Total cost: 9.07713026852846
+Total flow: 0.9897999999999999
+
+Normalized cost: 9.17067111389014
 </pre>
 </div>
 </div>
@@ -12431,17 +12263,6 @@ Nb: 1
 >
 </div>
 
-</div>
-
-<div class="output_area">
-
-<div class="prompt"></div>
-
-
-<div class="output_subarea output_stream output_stdout output_text">
-<pre>Marker : Calculation Ended
-</pre>
-</div>
 </div>
 
 </div>
@@ -12460,17 +12281,38 @@ Nb: 1
 </div>
 <div class="inner_cell">
 <div class="text_cell_render border-box-sizing rendered_html">
-<h2 id="First:-comparison-with-the-Earth-mover-distance">First: comparison with the Earth mover distance<a class="anchor-link" href="#First:-comparison-with-the-Earth-mover-distance">&#182;</a></h2>
+<h2 id="First:-comparison-with-the-Earth-mover-distance">First: comparison with the Earth mover distance<a class="anchor-link" href="#First:-comparison-with-the-Earth-mover-distance">&#182;</a></h2><p>We compare both landscapes, in both directions. Given that the sum of weights are identical, the transport plan retrieved is symmetric.</p>
+
 </div>
 </div>
 </div>
 <div class="cell border-box-sizing code_cell rendered">
 <div class="input">
-<div class="prompt input_prompt">In&nbsp;[8]:</div>
+<div class="prompt input_prompt">In&nbsp;[5]:</div>
 <div class="inner_cell">
     <div class="input_area">
 <div class=" highlight hl-ipython3"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Marker : Calculation Started&quot;</span><span class="p">)</span>
-<span class="n">compare</span><span class="p">(</span><span class="s2">&quot;lrmsd&quot;</span><span class="p">,</span> <span class="s2">&quot;data/bln69_transition_graph_1.xml&quot;</span><span class="p">,</span><span class="s2">&quot;data/bln69_transition_graph_2.xml&quot;</span><span class="p">,</span> <span class="n">connectivityConstraints</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span>
+<span class="n">tg1</span> <span class="o">=</span> <span class="n">buildTransitionGraphFromDB</span><span class="p">(</span><span class="s2">&quot;lrmsd&quot;</span><span class="p">,</span> <span class="s2">&quot;data/bln69_database_minima_conformations_1.txt&quot;</span><span class="p">,</span>\
+                                <span class="s2">&quot;data/bln69_database_minima_energies_1.txt&quot;</span><span class="p">,</span>\
+                                <span class="s2">&quot;data/bln69_database_transitions_conformations_1.txt&quot;</span><span class="p">,</span>\
+                                <span class="s2">&quot;data/bln69_database_transitions_energies_1.txt&quot;</span><span class="p">,</span>\
+                                <span class="s2">&quot;data/bln69_database_transitions_1.txt&quot;</span><span class="p">,</span>\
+                                 <span class="s2">&quot;tmp-results-tg-1&quot;</span><span class="p">,</span>\
+                                <span class="s2">&quot;data/bln69_database_minima_weights_1.txt&quot;</span><span class="p">)</span>
+<span class="sd">&quot;&quot;&quot;tg1 = buildTransitionGraphFromMinima(&quot;lrmsd&quot;, &quot;data/bln69_sampling_samples_conformations.txt&quot;,\</span>
+<span class="sd">              &quot;data/bln69_sampling_samples_energies.txt&quot;,\</span>
+<span class="sd">              &quot;data/bln69_sampling_quenched_conformations.txt&quot;,\</span>
+<span class="sd">              &quot;data/bln69_sampling_quenched_energies.txt&quot;,\</span>
+<span class="sd">              &quot;data/bln69_sampling_samples_to_quench.txt&quot;,\</span>
+<span class="sd">              &quot;tmp-results-tg-1&quot;) </span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="n">tg2</span> <span class="o">=</span> <span class="n">buildTransitionGraphFromDB</span><span class="p">(</span><span class="s2">&quot;lrmsd&quot;</span><span class="p">,</span> <span class="s2">&quot;data/bln69_database_minima_conformations_2.txt&quot;</span><span class="p">,</span>\
+                                <span class="s2">&quot;data/bln69_database_minima_energies_2.txt&quot;</span><span class="p">,</span>\
+                                <span class="s2">&quot;data/bln69_database_transitions_conformations_2.txt&quot;</span><span class="p">,</span>\
+                                <span class="s2">&quot;data/bln69_database_transitions_energies_2.txt&quot;</span><span class="p">,</span>\
+                                <span class="s2">&quot;data/bln69_database_transitions_2.txt&quot;</span><span class="p">,</span>\
+                                 <span class="s2">&quot;tmp-results-tg-2&quot;</span><span class="p">,</span>\
+                                <span class="s2">&quot;data/bln69_database_minima_weights_2.txt&quot;</span><span class="p">)</span>
 </pre></div>
 
 </div>
@@ -12488,439 +12330,12 @@ Nb: 1
 
 <div class="output_subarea output_stream output_stdout output_text">
 <pre>Marker : Calculation Started
-Using executable /user/fcazals/home/projects/proj-soft/sbl-install/bin/sbl-energy-landscape-comparison-lrmsd.exe
+Executing sbl-tg-builder-lrmsd.exe --from-DB --samples-to-mins data/bln69_database_transitions_1.txt             --points-file data/bln69_database_minima_conformations_1.txt --energies data/bln69_database_minima_energies_1.txt --points-file data/bln69_database_transitions_conformations_1.txt --energies data/bln69_database_transitions_energies_1.txt             --directory tmp-results-tg-1 --verbose --log --discard-loops --weights data/bln69_database_minima_weights_1.txt
 
-All output files in tmp-results-lrmsd: [&#39;sbl-energy-landscape-comparison-lrmsd__emd_engine_symmetric.xml\n&#39;, &#39;sbl-energy-landscape-comparison-lrmsd__emd_engine.xml\n&#39;, &#39;sbl-energy-landscape-comparison-lrmsd__log.txt\n&#39;, &#39;sbl-energy-landscape-comparison-lrmsd__transportation_plan.dot\n&#39;, &#39;sbl-energy-landscape-comparison-lrmsd__transportation_plan_symmetric.dot\n&#39;]
-Log file is: tmp-results-lrmsd/sbl-energy-landscape-comparison-lrmsd__log.txt
-Verbose mode automatically set to 2
-Running:  sbl-energy-landscape-comparison-lrmsd.exe --transition-graph data/bln69_transition_graph_1.xml --transition-graph data/bln69_transition_graph_2.xml --directory tmp-results-lrmsd --log --symmetric-mode
-
-Transition Graph Loader
-Statistics:
-
-EMD Comparison
-Statistics:
-EMD without connectivity constraint...
-For each edge (u, v), flow and cost:
-u v flow cost
-0 0 0.334993 0.000000
-0 75 0.135685 0.098193
-1 5 0.053850 0.000000
-1 22 0.006290 0.104528
-1 53 0.015521 0.200632
-2 15 0.000002 0.807630
-3 6 0.000000 0.343333
-4 18 0.000004 0.195442
-5 6 0.000000 0.300243
-7 53 0.000000 0.293503
-8 53 0.000015 0.331841
-9 18 0.045273 0.166324
-10 53 0.007511 0.475783
-11 28 0.000002 0.225030
-12 31 0.004674 0.309756
-12 53 0.000369 0.341590
-13 31 0.000006 0.275919
-14 15 0.000000 0.703597
-15 75 0.000004 0.267286
-16 6 0.000000 0.320302
-17 39 0.000000 0.366896
-18 3 0.000000 0.735341
-19 18 0.000000 0.272639
-20 3 0.000000 0.850836
-20 20 0.000000 0.842627
-21 18 0.000000 0.278252
-22 75 0.000001 0.229358
-23 53 0.038197 0.404395
-23 60 0.000001 0.391937
-24 3 0.000001 0.758908
-25 53 0.000006 0.310730
-26 21 0.002214 0.105507
-27 87 0.000014 0.497016
-28 2 0.000008 0.582356
-28 18 0.006514 0.538483
-28 29 0.016918 0.123928
-28 68 0.005298 0.602224
-28 92 0.000001 0.526203
-29 78 0.000617 0.233032
-30 18 0.000022 0.319471
-30 80 0.000005 0.274625
-31 85 0.000015 0.155759
-32 18 0.000007 0.313153
-33 18 0.000000 0.227174
-34 20 0.000000 0.768997
-35 68 0.000746 0.592415
-36 81 0.000000 0.564698
-36 86 0.000005 0.361039
-37 24 0.000001 0.408736
-37 44 0.000000 0.428216
-37 46 0.000000 0.365021
-37 47 0.000000 0.455851
-37 84 0.000044 0.453637
-38 4 0.000000 0.628139
-38 6 0.000219 0.488502
-38 10 0.000000 0.450734
-38 11 0.000115 0.545492
-38 15 0.000206 0.565727
-38 35 0.000007 0.390302
-38 38 0.000058 0.454956
-38 39 0.000040 0.485133
-38 42 0.000000 0.389332
-38 45 0.000000 0.318873
-38 49 0.000000 0.455806
-38 50 0.000000 0.497930
-38 51 0.000000 0.398402
-38 65 0.000001 0.468808
-38 66 0.000000 0.380783
-38 70 0.000081 0.548623
-38 71 0.000117 0.511538
-38 73 0.000105 0.540656
-38 75 0.018648 0.453362
-39 4 0.000000 0.583864
-40 25 0.031566 0.000000
-40 29 0.012785 0.072130
-41 50 0.000000 0.388545
-42 3 0.000000 0.768060
-42 26 0.000000 0.325194
-43 15 0.002179 0.561872
-44 7 0.000000 0.399724
-44 33 0.000001 0.356008
-44 48 0.000000 0.641328
-44 78 0.000003 0.495160
-45 23 0.000459 0.454166
-45 28 0.000012 0.429326
-45 30 0.000001 0.378738
-45 31 0.001012 0.415176
-45 32 0.000000 0.440071
-46 53 0.002736 0.308565
-46 96 0.006755 0.000000
-47 92 0.000006 0.367172
-48 18 0.000004 0.299228
-49 75 0.000001 0.356976
-50 75 0.000025 0.341201
-51 74 0.000000 0.288379
-52 3 0.000002 0.830762
-53 75 0.000000 0.330084
-54 39 0.000000 0.376207
-55 37 0.000000 0.392399
-56 3 0.000000 0.727628
-57 36 0.000000 0.390034
-58 75 0.000000 0.425630
-59 18 0.012216 0.179878
-59 75 0.050035 0.177350
-60 18 0.000000 0.302659
-61 75 0.000001 0.204438
-62 77 0.000110 0.434099
-63 2 0.000000 0.380181
-64 3 0.000000 0.697263
-65 78 0.000000 0.482254
-66 79 0.000000 0.233469
-67 18 0.000001 0.204419
-68 75 0.000000 0.346040
-69 53 0.000000 0.211764
-70 18 0.013146 0.398003
-70 53 0.017335 0.402770
-71 12 0.000000 0.583430
-71 27 0.000013 0.438878
-72 3 0.000009 0.804182
-72 18 0.022130 0.428612
-72 77 0.001647 0.537223
-72 79 0.006262 0.435970
-72 82 0.000004 0.376223
-73 15 0.000044 0.545961
-73 83 0.000000 0.466017
-74 3 0.000000 0.578118
-75 72 0.000000 0.479093
-76 99 0.000000 0.390967
-77 3 0.000000 0.793040
-78 77 0.001017 0.532221
-79 18 0.016182 0.296405
-79 40 0.000016 0.257533
-80 18 0.002160 0.342173
-81 18 0.000962 0.358945
-81 21 0.000588 0.152254
-81 91 0.000218 0.264559
-82 91 0.001203 0.104099
-83 53 0.000570 0.334473
-84 18 0.003139 0.357970
-84 93 0.000464 0.259426
-84 99 0.000000 0.279770
-85 92 0.000004 0.460649
-87 99 0.000002 0.100638
-88 84 0.000453 0.486170
-88 87 0.000200 0.518703
-89 62 0.000000 0.588907
-89 63 0.000000 0.535936
-89 87 0.000086 0.608252
-90 87 0.000032 0.514324
-91 87 0.000008 0.511517
-92 68 0.000647 0.530349
-93 18 0.004204 0.469371
-94 18 0.068189 0.508801
-94 41 0.000025 0.509489
-94 43 0.000000 0.324124
-94 67 0.000147 0.611934
-95 18 0.003928 0.463831
-96 12 0.000004 0.634787
-96 13 0.000028 0.629075
-96 16 0.000000 0.587427
-96 18 0.002685 0.559892
-96 19 0.000000 0.604885
-96 34 0.000068 0.563892
-96 36 0.000131 0.582633
-96 37 0.000045 0.623097
-96 56 0.000004 0.603007
-96 72 0.000107 0.639162
-96 74 0.000679 0.561321
-96 88 0.001469 0.579303
-96 89 0.000000 0.588226
-97 68 0.007554 0.579376
-97 69 0.000004 0.669163
-97 94 0.000051 0.445555
-98 9 0.000049 0.595212
-98 54 0.000035 0.594473
-98 55 0.000000 0.659140
-98 58 0.000009 0.607469
-98 85 0.000078 0.590643
-99 9 0.000005 0.560978
-99 18 0.002395 0.544401
-99 52 0.001669 0.562019
-99 57 0.000039 0.560112
-99 59 0.000442 0.537058
-99 61 0.000000 0.547044
-99 78 0.002763 0.585334
-99 87 0.000258 0.585383
-99 95 0.000000 0.563013
-99 97 0.000051 0.496969
-
-Source flow: 1.00000 / 1.00000 = 1.00000
-Remaining demand: 0.00000 / 1.00000 = 0.00000
-Ratio flow/demand: 1.00000
-Transportation cost (normalized): 0.16320 / 1.00000 = 0.16320
-EMD without connectivity constraint, symmetric...
-For each edge (u, v), flow and cost:
-u v flow cost
-0 0 0.334993 0.000000
-2 28 0.000008 0.582356
-2 63 0.000000 0.380181
-3 18 0.000000 0.735341
-3 20 0.000000 0.850836
-3 24 0.000001 0.758908
-3 42 0.000000 0.768060
-3 52 0.000002 0.830762
-3 56 0.000000 0.727628
-3 64 0.000000 0.697263
-3 72 0.000009 0.804182
-3 74 0.000000 0.578118
-3 77 0.000000 0.793040
-4 38 0.000000 0.628139
-4 39 0.000000 0.583864
-5 1 0.053850 0.000000
-6 3 0.000000 0.343333
-6 5 0.000000 0.300243
-6 16 0.000000 0.320302
-6 38 0.000219 0.488502
-7 44 0.000000 0.399724
-8 3 0.000000 0.284098
-9 98 0.000049 0.595212
-9 99 0.000005 0.560978
-10 38 0.000000 0.450734
-11 38 0.000115 0.545492
-12 71 0.000000 0.583430
-12 96 0.000004 0.634787
-13 96 0.000028 0.629075
-15 2 0.000002 0.807630
-15 14 0.000000 0.703597
-15 38 0.000206 0.565727
-15 43 0.002179 0.561872
-15 73 0.000044 0.545961
-16 96 0.000000 0.587427
-18 4 0.000004 0.195442
-18 9 0.045273 0.166324
-18 19 0.000000 0.272639
-18 21 0.000000 0.278252
-18 28 0.006514 0.538483
-18 30 0.000022 0.319471
-18 32 0.000007 0.313153
-18 33 0.000000 0.227174
-18 48 0.000004 0.299228
-18 59 0.012216 0.179878
-18 60 0.000000 0.302659
-18 67 0.000001 0.204419
-18 70 0.013146 0.398003
-18 72 0.022130 0.428612
-18 79 0.016182 0.296405
-18 80 0.002160 0.342173
-18 81 0.000962 0.358945
-18 84 0.003139 0.357970
-18 93 0.004204 0.469371
-18 94 0.068189 0.508801
-18 95 0.003928 0.463831
-18 96 0.002685 0.559892
-18 99 0.002395 0.544401
-19 96 0.000000 0.604885
-20 20 0.000000 0.842627
-20 34 0.000000 0.768997
-21 26 0.002214 0.105507
-21 81 0.000588 0.152254
-22 1 0.006290 0.104528
-23 45 0.000459 0.454166
-24 37 0.000001 0.408736
-25 40 0.031566 0.000000
-26 42 0.000000 0.325194
-27 71 0.000013 0.438878
-28 11 0.000002 0.225030
-28 45 0.000012 0.429326
-29 28 0.016918 0.123928
-29 40 0.012785 0.072130
-30 45 0.000001 0.378738
-31 12 0.004674 0.309756
-31 13 0.000006 0.275919
-31 45 0.001012 0.415176
-32 45 0.000000 0.440071
-33 44 0.000001 0.356008
-34 96 0.000068 0.563892
-35 38 0.000007 0.390302
-36 57 0.000000 0.390034
-36 96 0.000131 0.582633
-37 55 0.000000 0.392399
-37 96 0.000045 0.623097
-38 38 0.000058 0.454956
-39 17 0.000000 0.366896
-39 38 0.000040 0.485133
-39 54 0.000000 0.376207
-40 79 0.000016 0.257533
-41 94 0.000025 0.509489
-42 38 0.000000 0.389332
-43 94 0.000000 0.324124
-44 37 0.000000 0.428216
-45 38 0.000000 0.318873
-46 37 0.000000 0.365021
-47 37 0.000000 0.455851
-48 44 0.000000 0.641328
-49 38 0.000000 0.455806
-50 38 0.000000 0.497930
-50 41 0.000000 0.388545
-51 38 0.000000 0.398402
-52 99 0.001669 0.562019
-53 1 0.015521 0.200632
-53 7 0.000000 0.293503
-53 8 0.000015 0.331841
-53 10 0.007511 0.475783
-53 12 0.000369 0.341590
-53 23 0.038197 0.404395
-53 25 0.000006 0.310730
-53 46 0.002736 0.308565
-53 69 0.000000 0.211764
-53 70 0.017335 0.402770
-53 83 0.000570 0.334473
-54 98 0.000035 0.594473
-55 98 0.000000 0.659140
-56 96 0.000004 0.603007
-57 99 0.000039 0.560112
-58 98 0.000009 0.607469
-59 99 0.000442 0.537058
-60 23 0.000001 0.391937
-61 99 0.000000 0.547044
-62 89 0.000000 0.588907
-63 89 0.000000 0.535936
-64 96 0.000000 0.627807
-65 38 0.000001 0.468808
-66 38 0.000000 0.380783
-67 94 0.000147 0.611934
-68 28 0.005298 0.602224
-68 35 0.000746 0.592415
-68 92 0.000647 0.530349
-68 97 0.007554 0.579376
-69 97 0.000004 0.669163
-70 38 0.000081 0.548623
-71 38 0.000117 0.511538
-72 75 0.000000 0.479093
-72 96 0.000107 0.639162
-73 38 0.000105 0.540656
-74 51 0.000000 0.288379
-74 96 0.000679 0.561321
-75 0 0.135685 0.098193
-75 15 0.000004 0.267286
-75 22 0.000001 0.229358
-75 38 0.018648 0.453362
-75 49 0.000001 0.356976
-75 50 0.000025 0.341201
-75 53 0.000000 0.330084
-75 58 0.000000 0.425630
-75 59 0.050035 0.177350
-75 61 0.000001 0.204438
-75 68 0.000000 0.346040
-77 62 0.000110 0.434099
-77 72 0.001647 0.537223
-77 78 0.001017 0.532221
-78 29 0.000617 0.233032
-78 44 0.000003 0.495160
-78 65 0.000000 0.482254
-78 99 0.002763 0.585334
-79 66 0.000000 0.233469
-79 72 0.006262 0.435970
-80 30 0.000005 0.274625
-81 36 0.000000 0.564698
-81 99 0.000000 0.721864
-82 72 0.000004 0.376223
-83 73 0.000000 0.466017
-84 37 0.000044 0.453637
-84 88 0.000453 0.486170
-85 31 0.000015 0.155759
-85 98 0.000078 0.590643
-86 36 0.000005 0.361039
-87 27 0.000014 0.497016
-87 88 0.000200 0.518703
-87 89 0.000086 0.608252
-87 90 0.000032 0.514324
-87 91 0.000008 0.511517
-87 99 0.000258 0.585383
-88 96 0.001469 0.579303
-89 96 0.000000 0.588226
-91 81 0.000218 0.264559
-91 82 0.001203 0.104099
-92 28 0.000001 0.526203
-92 47 0.000006 0.367172
-92 85 0.000004 0.460649
-93 84 0.000464 0.259426
-94 97 0.000051 0.445555
-95 99 0.000000 0.563013
-96 46 0.006755 0.000000
-97 99 0.000051 0.496969
-99 76 0.000000 0.390967
-99 84 0.000000 0.279770
-99 87 0.000002 0.100638
-
-Source flow: 1.00000 / 1.00000 = 1.00000
-Remaining demand: 0.00000 / 1.00000 = 0.00000
-Ratio flow/demand: 1.00000
-Transportation cost (normalized): 0.16320 / 1.00000 = 0.16320
-
-Report...
-
-End Run
-
-General Statistics:
-
-Times elapsed for computations (in seconds):
--- EMD Comparison: 0.976061
-Total: 0.976061
+Executing sbl-tg-builder-lrmsd.exe --from-DB --samples-to-mins data/bln69_database_transitions_2.txt             --points-file data/bln69_database_minima_conformations_2.txt --energies data/bln69_database_minima_energies_2.txt --points-file data/bln69_database_transitions_conformations_2.txt --energies data/bln69_database_transitions_energies_2.txt             --directory tmp-results-tg-2 --verbose --log --discard-loops --weights data/bln69_database_minima_weights_2.txt
 
 </pre>
 </div>
-</div>
-
-<div class="output_area">
-
-<div class="prompt output_prompt">Out[8]:</div>
-
-
-
-
-<div class="output_text output_subarea output_execute_result">
-<pre>&#39;tmp-results-lrmsd&#39;</pre>
-</div>
-
 </div>
 
 </div>
@@ -12929,10 +12344,11 @@ Total: 0.976061
 </div>
 <div class="cell border-box-sizing code_cell rendered">
 <div class="input">
-<div class="prompt input_prompt">In&nbsp;[9]:</div>
+<div class="prompt input_prompt">In&nbsp;[6]:</div>
 <div class="inner_cell">
     <div class="input_area">
-<div class=" highlight hl-ipython3"><pre><span></span><span class="n">scatter_plot_cost_flow</span><span class="p">(</span><span class="s2">&quot;tmp-results-lrmsd&quot;</span><span class="p">,</span> <span class="s2">&quot;emd_engine.xml&quot;</span><span class="p">)</span>
+<div class=" highlight hl-ipython3"><pre><span></span><span class="n">compare</span><span class="p">(</span><span class="s2">&quot;lrmsd&quot;</span><span class="p">,</span> <span class="n">tg1</span><span class="p">,</span> <span class="n">tg2</span><span class="p">,</span> <span class="n">connectivityConstraints</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span>
+<span class="n">scatter_plot_cost_flow</span><span class="p">(</span><span class="s2">&quot;tmp-results-lrmsd&quot;</span><span class="p">,</span> <span class="s2">&quot;emd_engine.xml&quot;</span><span class="p">)</span>
 <span class="n">scatter_plot_cost_flow</span><span class="p">(</span><span class="s2">&quot;tmp-results-lrmsd&quot;</span><span class="p">,</span> <span class="s2">&quot;emd_engine_symmetric.xml&quot;</span><span class="p">)</span>
 </pre></div>
 
@@ -12950,9 +12366,15 @@ Total: 0.976061
 
 
 <div class="output_subarea output_stream output_stdout output_text">
-<pre>XML: 1 / 1 files were loaded
+<pre>Using executable /user/fcazals/home/projects/proj-soft/sbl-install/bin/sbl-energy-landscape-comparison-lrmsd.exe
 
-Nb: 1
+All output files in tmp-results-lrmsd: [&#39;sbl-energy-landscape-comparison-lrmsd__emd_engine_symmetric.xml\n&#39;, &#39;sbl-energy-landscape-comparison-lrmsd__emd_engine.xml\n&#39;, &#39;sbl-energy-landscape-comparison-lrmsd__log.txt\n&#39;, &#39;sbl-energy-landscape-comparison-lrmsd__transportation_plan.dot\n&#39;, &#39;sbl-energy-landscape-comparison-lrmsd__transportation_plan_symmetric.dot\n&#39;]
+XML: 1 / 1 files were loaded
+
+Total cost: 82.05229536443949
+Total flow: 0.9999998508942526
+
+Normalized cost: 82.05230759891013
 </pre>
 </div>
 </div>
@@ -12980,7 +12402,10 @@ Nb: 1
 <div class="output_subarea output_stream output_stdout output_text">
 <pre>XML: 1 / 1 files were loaded
 
-Nb: 1
+Total cost: 83.6860646083951
+Total flow: 0.9999998414315452
+
+Normalized cost: 83.68607787836716
 </pre>
 </div>
 </div>
@@ -13008,16 +12433,74 @@ Nb: 1
 </div>
 <div class="inner_cell">
 <div class="text_cell_render border-box-sizing rendered_html">
-<h2 id="Second:-comparison-with-connectivity-constraints">Second: comparison with connectivity constraints<a class="anchor-link" href="#Second:-comparison-with-connectivity-constraints">&#182;</a></h2>
+<h2 id="Second:-comparison-with-connectivity-constraints">Second: comparison with connectivity constraints<a class="anchor-link" href="#Second:-comparison-with-connectivity-constraints">&#182;</a></h2><p>Using connectivity constraints, the transportation plan is not symmetric anymore.
+It should also be noticed that connectivity constraints prevent the full satisfaction -- the total flow obtained is strictly less than the maximum total flow.</p>
+
 </div>
 </div>
 </div>
 <div class="cell border-box-sizing code_cell rendered">
 <div class="input">
-<div class="prompt input_prompt">In&nbsp;[10]:</div>
+<div class="prompt input_prompt">In&nbsp;[7]:</div>
 <div class="inner_cell">
     <div class="input_area">
-<div class=" highlight hl-ipython3"><pre><span></span><span class="n">compare</span><span class="p">(</span><span class="s2">&quot;lrmsd&quot;</span><span class="p">,</span> <span class="s2">&quot;data/bln69_transition_graph_1.xml&quot;</span><span class="p">,</span><span class="s2">&quot;data/bln69_transition_graph_2.xml&quot;</span><span class="p">)</span> 
+<div class=" highlight hl-ipython3"><pre><span></span><span class="n">tg1</span> <span class="o">=</span> <span class="n">buildTransitionGraphFromDB</span><span class="p">(</span><span class="s2">&quot;lrmsd&quot;</span><span class="p">,</span> <span class="s2">&quot;data/bln69_database_minima_conformations_1.txt&quot;</span><span class="p">,</span>\
+                                <span class="s2">&quot;data/bln69_database_minima_energies_1.txt&quot;</span><span class="p">,</span>\
+                                <span class="s2">&quot;data/bln69_database_transitions_conformations_1.txt&quot;</span><span class="p">,</span>\
+                                <span class="s2">&quot;data/bln69_database_transitions_energies_1.txt&quot;</span><span class="p">,</span>\
+                                <span class="s2">&quot;data/bln69_database_transitions_1.txt&quot;</span><span class="p">,</span>\
+                                 <span class="s2">&quot;tmp-results-tg-1&quot;</span><span class="p">,</span>\
+                                <span class="s2">&quot;data/bln69_database_minima_weights_1.txt&quot;</span><span class="p">)</span>
+<span class="sd">&quot;&quot;&quot;tg1 = buildTransitionGraphFromMinima(&quot;lrmsd&quot;, &quot;data/bln69_sampling_samples_conformations.txt&quot;,\</span>
+<span class="sd">              &quot;data/bln69_sampling_samples_energies.txt&quot;,\</span>
+<span class="sd">              &quot;data/bln69_sampling_quenched_conformations.txt&quot;,\</span>
+<span class="sd">              &quot;data/bln69_sampling_quenched_energies.txt&quot;,\</span>
+<span class="sd">              &quot;data/bln69_sampling_samples_to_quench.txt&quot;,\</span>
+<span class="sd">              &quot;tmp-results-tg-1&quot;\) </span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="n">tg2</span> <span class="o">=</span> <span class="n">buildTransitionGraphFromDB</span><span class="p">(</span><span class="s2">&quot;lrmsd&quot;</span><span class="p">,</span> <span class="s2">&quot;data/bln69_database_minima_conformations_2.txt&quot;</span><span class="p">,</span>\
+                                <span class="s2">&quot;data/bln69_database_minima_energies_2.txt&quot;</span><span class="p">,</span>\
+                                <span class="s2">&quot;data/bln69_database_transitions_conformations_2.txt&quot;</span><span class="p">,</span>\
+                                <span class="s2">&quot;data/bln69_database_transitions_energies_2.txt&quot;</span><span class="p">,</span>\
+                                <span class="s2">&quot;data/bln69_database_transitions_2.txt&quot;</span><span class="p">,</span>\
+                                 <span class="s2">&quot;tmp-results-tg-2&quot;</span><span class="p">,</span>\
+                                <span class="s2">&quot;data/bln69_database_minima_weights_2.txt&quot;</span><span class="p">)</span>
+</pre></div>
+
+</div>
+</div>
+</div>
+
+<div class="output_wrapper">
+<div class="output">
+
+
+<div class="output_area">
+
+<div class="prompt"></div>
+
+
+<div class="output_subarea output_stream output_stdout output_text">
+<pre>Executing sbl-tg-builder-lrmsd.exe --from-DB --samples-to-mins data/bln69_database_transitions_1.txt             --points-file data/bln69_database_minima_conformations_1.txt --energies data/bln69_database_minima_energies_1.txt --points-file data/bln69_database_transitions_conformations_1.txt --energies data/bln69_database_transitions_energies_1.txt             --directory tmp-results-tg-1 --verbose --log --discard-loops --weights data/bln69_database_minima_weights_1.txt
+
+Executing sbl-tg-builder-lrmsd.exe --from-DB --samples-to-mins data/bln69_database_transitions_2.txt             --points-file data/bln69_database_minima_conformations_2.txt --energies data/bln69_database_minima_energies_2.txt --points-file data/bln69_database_transitions_conformations_2.txt --energies data/bln69_database_transitions_energies_2.txt             --directory tmp-results-tg-2 --verbose --log --discard-loops --weights data/bln69_database_minima_weights_2.txt
+
+</pre>
+</div>
+</div>
+
+</div>
+</div>
+
+</div>
+<div class="cell border-box-sizing code_cell rendered">
+<div class="input">
+<div class="prompt input_prompt">In&nbsp;[8]:</div>
+<div class="inner_cell">
+    <div class="input_area">
+<div class=" highlight hl-ipython3"><pre><span></span><span class="n">compare</span><span class="p">(</span><span class="s2">&quot;lrmsd&quot;</span><span class="p">,</span> <span class="n">tg1</span><span class="p">,</span> <span class="n">tg2</span><span class="p">)</span> 
+<span class="n">scatter_plot_cost_flow</span><span class="p">(</span><span class="s2">&quot;tmp-results-lrmsd&quot;</span><span class="p">,</span> <span class="s2">&quot;emd_engine.xml&quot;</span><span class="p">)</span>
+<span class="n">scatter_plot_cost_flow</span><span class="p">(</span><span class="s2">&quot;tmp-results-lrmsd&quot;</span><span class="p">,</span> <span class="s2">&quot;emd_engine_symmetric.xml&quot;</span><span class="p">)</span>
 </pre></div>
 
 </div>
@@ -13037,329 +12520,12 @@ Nb: 1
 <pre>Using executable /user/fcazals/home/projects/proj-soft/sbl-install/bin/sbl-energy-landscape-comparison-lrmsd.exe
 
 All output files in tmp-results-lrmsd: [&#39;sbl-energy-landscape-comparison-lrmsd__emd_engine_symmetric.xml\n&#39;, &#39;sbl-energy-landscape-comparison-lrmsd__emd_engine.xml\n&#39;, &#39;sbl-energy-landscape-comparison-lrmsd__log.txt\n&#39;, &#39;sbl-energy-landscape-comparison-lrmsd__transportation_plan.dot\n&#39;, &#39;sbl-energy-landscape-comparison-lrmsd__transportation_plan_symmetric.dot\n&#39;]
-Log file is: tmp-results-lrmsd/sbl-energy-landscape-comparison-lrmsd__log.txt
-Verbose mode automatically set to 2
-Running:  sbl-energy-landscape-comparison-lrmsd.exe --transition-graph data/bln69_transition_graph_1.xml --transition-graph data/bln69_transition_graph_2.xml --directory tmp-results-lrmsd --log --symmetric-mode --with-connectivity-constraints
+XML: 1 / 1 files were loaded
 
-Transition Graph Loader
-Statistics:
+Total cost: 50.1654268596212
+Total flow: 0.7316503125753201
 
-EMD Comparison
-Statistics:
-EMD with connectivity constraints...
-For each edge (u, v), flow and cost:
-u v flow cost
-0 0 0.334993 0.000000
-0 75 0.135685 0.098193
-1 5 0.053850 0.000000
-1 22 0.006290 0.104528
-1 23 0.000459 0.243481
-1 24 0.000001 0.306173
-1 27 0.000013 0.744514
-1 28 0.000014 0.197554
-1 30 0.000001 0.173527
-1 31 0.005692 0.170038
-1 32 0.000000 0.227736
-2 15 0.000002 0.807630
-3 75 0.000000 0.323557
-4 18 0.000004 0.195442
-5 75 0.000000 0.268683
-6 14 0.000000 0.000000
-14 15 0.000000 0.703597
-15 75 0.000004 0.267286
-16 75 0.000000 0.295586
-18 75 0.000000 0.369352
-19 18 0.000000 0.272639
-20 75 0.000000 0.608167
-21 75 0.000000 0.277709
-23 18 0.038199 0.408425
-24 8 0.000000 0.362814
-25 53 0.000006 0.310730
-26 21 0.002214 0.105507
-28 29 0.016918 0.123928
-29 78 0.000617 0.233032
-30 18 0.000022 0.319471
-30 80 0.000005 0.274625
-31 85 0.000015 0.155759
-32 18 0.000007 0.313153
-33 18 0.000000 0.227174
-34 69 0.000000 0.578236
-35 10 0.000000 0.631547
-35 60 0.000001 0.682255
-35 61 0.000000 0.665634
-35 62 0.000000 0.643120
-35 63 0.000000 0.515439
-35 64 0.000000 0.661007
-35 65 0.000001 0.663450
-35 66 0.000000 0.679827
-36 18 0.000000 0.447136
-36 86 0.000005 0.361039
-37 7 0.000000 0.572478
-37 42 0.000000 0.523551
-37 44 0.000000 0.428216
-37 47 0.000000 0.455851
-37 48 0.000000 0.731206
-37 49 0.000000 0.583456
-37 50 0.000000 0.488352
-37 51 0.000000 0.495753
-38 6 0.000219 0.488502
-38 34 0.000068 0.517425
-38 36 0.000131 0.521207
-38 37 0.000046 0.526671
-38 38 0.000058 0.454956
-38 39 0.000040 0.485133
-38 40 0.000016 0.430752
-38 41 0.000025 0.475711
-38 53 0.018995 0.464881
-39 75 0.000000 0.442504
-40 25 0.031566 0.000000
-40 29 0.012785 0.072130
-41 7 0.000000 0.511433
-41 46 0.000000 0.350993
-42 26 0.000000 0.325194
-43 35 0.000007 0.454157
-44 33 0.000001 0.356008
-45 53 0.001485 0.447335
-46 96 0.006755 0.000000
-47 92 0.000006 0.367172
-48 75 0.000004 0.297376
-49 75 0.000001 0.356976
-50 75 0.000025 0.341201
-51 75 0.000000 0.368009
-52 75 0.000002 0.494217
-53 75 0.000000 0.330084
-54 53 0.000000 0.361642
-55 38 0.000000 0.343713
-56 45 0.000000 0.298883
-57 36 0.000000 0.390034
-60 18 0.000000 0.302659
-61 75 0.000001 0.204438
-62 77 0.000110 0.434099
-63 75 0.000000 0.359803
-64 75 0.000000 0.527852
-65 97 0.000000 0.458921
-66 79 0.000000 0.233469
-67 18 0.000001 0.204419
-68 75 0.000000 0.346040
-69 53 0.000000 0.211764
-70 18 0.030477 0.398003
-70 82 0.000004 0.372451
-71 2 0.000008 0.665935
-71 18 0.000005 0.764579
-71 19 0.000000 0.743849
-72 18 0.030051 0.428612
-73 18 0.000044 0.443545
-74 79 0.000000 1.125588
-75 77 0.000000 0.514692
-76 18 0.000000 0.599531
-76 83 0.000000 0.592409
-77 18 0.000000 0.591188
-78 18 0.001017 0.425617
-80 99 0.000001 0.331387
-81 21 0.000588 0.152254
-81 90 0.000000 1.641234
-81 92 0.000004 0.418129
-81 94 0.000051 0.480644
-81 95 0.000000 0.433350
-81 97 0.000051 0.468370
-82 91 0.001203 0.104099
-83 91 0.000218 0.248910
-84 93 0.000464 0.259426
-85 98 0.000000 1.612014
-87 99 0.000002 0.100638
-88 43 0.000000 0.326340
-89 84 0.000087 0.583571
-91 84 0.000008 0.483733
-
-Source flow: 0.73165 / 1.00000 = 0.73165
-Remaining demand: 0.26835 / 1.00000 = 0.26835
-Ratio flow/demand: 0.73165
-Transportation cost (normalized): 0.06992 / 0.73165 = 0.09557
-EMD with connectivity constraints, symmetric...
-For each edge (u, v), flow and cost:
-u v flow cost
-0 0 0.334993 0.000000
-5 1 0.053850 0.000000
-8 22 0.000000 0.271431
-14 6 0.000000 0.000000
-15 2 0.000002 0.807630
-15 14 0.000000 0.703597
-16 5 0.000000 0.303586
-16 16 0.000000 0.363353
-19 30 0.000000 0.393326
-20 64 0.000000 0.721606
-22 1 0.006290 0.104528
-23 9 0.000459 0.262717
-24 9 0.000001 0.320575
-25 40 0.031566 0.000000
-26 13 0.000000 0.452728
-27 9 0.000013 0.755284
-28 11 0.000002 0.225030
-29 28 0.016918 0.123928
-29 40 0.012785 0.072130
-30 1 0.000001 0.173527
-31 1 0.005692 0.170038
-32 9 0.000000 0.247809
-33 44 0.000001 0.356008
-34 59 0.000068 0.291072
-35 38 0.000007 0.390302
-36 59 0.000131 0.305384
-39 7 0.000000 0.334212
-39 21 0.000000 0.334341
-39 22 0.000001 0.275903
-39 59 0.000037 0.300108
-39 61 0.000001 0.294848
-39 67 0.000001 0.298360
-39 69 0.000000 0.276949
-40 79 0.000016 0.257533
-41 79 0.000025 0.353088
-42 38 0.000000 0.389332
-43 94 0.000000 0.324124
-44 37 0.000000 0.428216
-45 56 0.000000 0.298883
-46 41 0.000000 0.350993
-47 10 0.000000 0.539425
-47 41 0.000000 0.371308
-48 44 0.000000 0.641327
-49 56 0.000000 0.447146
-50 55 0.000000 0.390614
-51 38 0.000000 0.398402
-53 4 0.000004 0.226302
-54 72 0.000035 0.520864
-55 79 0.000000 0.514756
-56 25 0.000004 0.443425
-57 79 0.000039 0.471958
-58 79 0.000009 0.461440
-59 8 0.000015 0.426893
-59 23 0.000425 0.454787
-59 25 0.000003 0.448498
-60 60 0.000000 0.346580
-61 32 0.000000 0.446515
-62 79 0.000000 0.472735
-63 92 0.000000 0.440619
-64 32 0.000000 0.458566
-65 6 0.000000 3.022984
-66 38 0.000000 0.380783
-67 59 0.000147 0.477972
-68 28 0.011820 0.602224
-68 92 0.000647 0.530349
-68 95 0.001778 0.552530
-69 9 0.000004 0.659040
-69 34 0.000000 0.578236
-70 59 0.000081 0.444492
-72 59 0.000107 0.348061
-73 59 0.000105 0.453643
-74 3 0.000000 0.389531
-74 15 0.000004 0.386764
-74 48 0.000004 0.383629
-74 49 0.000001 0.458659
-74 50 0.000025 0.378839
-74 51 0.000000 0.288379
-74 52 0.000002 0.534928
-74 53 0.000000 0.368605
-75 0 0.135685 0.098193
-75 1 0.009828 0.197010
-75 59 0.058887 0.177350
-76 64 0.000000 1.057938
-77 9 0.002774 0.418117
-78 9 0.002766 0.536574
-78 29 0.000617 0.233032
-79 66 0.000000 0.233469
-80 30 0.000005 0.274625
-81 9 0.000000 0.469588
-82 9 0.000004 0.332107
-83 70 0.000000 0.447332
-84 17 0.000000 0.436620
-84 18 0.000000 0.640659
-84 54 0.000000 0.516979
-84 55 0.000000 0.391018
-84 57 0.000000 0.499666
-84 58 0.000000 0.686643
-84 72 0.000497 0.698641
-85 9 0.000078 0.444000
-85 31 0.000015 0.155759
-86 36 0.000005 0.361039
-87 19 0.000000 0.451316
-88 9 0.001469 0.275456
-89 30 0.000000 0.371776
-90 74 0.000000 0.758195
-91 26 0.000218 0.250014
-91 82 0.001203 0.104099
-92 12 0.000004 0.622444
-92 47 0.000006 0.367172
-93 84 0.000464 0.259426
-94 97 0.000051 0.445555
-95 84 0.000000 0.386591
-96 46 0.006755 0.000000
-97 84 0.000051 0.427652
-98 64 0.000000 1.594148
-99 26 0.000001 0.309004
-99 87 0.000002 0.100638
-
-Source flow: 0.69951 / 1.00000 = 0.69951
-Remaining demand: 0.30049 / 1.00000 = 0.30049
-Ratio flow/demand: 0.69951
-Transportation cost (normalized): 0.04340 / 0.69951 = 0.06204
-
-Report...
-
-End Run
-
-General Statistics:
-
-Times elapsed for computations (in seconds):
--- EMD Comparison: 13.584863
-Total: 13.584863
-
-</pre>
-</div>
-</div>
-
-<div class="output_area">
-
-<div class="prompt output_prompt">Out[10]:</div>
-
-
-
-
-<div class="output_text output_subarea output_execute_result">
-<pre>&#39;tmp-results-lrmsd&#39;</pre>
-</div>
-
-</div>
-
-</div>
-</div>
-
-</div>
-<div class="cell border-box-sizing code_cell rendered">
-<div class="input">
-<div class="prompt input_prompt">In&nbsp;[11]:</div>
-<div class="inner_cell">
-    <div class="input_area">
-<div class=" highlight hl-ipython3"><pre><span></span><span class="n">scatter_plot_cost_flow</span><span class="p">(</span><span class="s2">&quot;tmp-results-lrmsd&quot;</span><span class="p">,</span> <span class="s2">&quot;emd_engine.xml&quot;</span><span class="p">)</span>
-<span class="n">scatter_plot_cost_flow</span><span class="p">(</span><span class="s2">&quot;tmp-results-lrmsd&quot;</span><span class="p">,</span> <span class="s2">&quot;emd_engine_symmetric.xml&quot;</span><span class="p">)</span>
-
-<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Marker : Calculation Ended&quot;</span><span class="p">)</span>
-</pre></div>
-
-</div>
-</div>
-</div>
-
-<div class="output_wrapper">
-<div class="output">
-
-
-<div class="output_area">
-
-<div class="prompt"></div>
-
-
-<div class="output_subarea output_stream output_stdout output_text">
-<pre>XML: 1 / 1 files were loaded
-
-Nb: 1
+Normalized cost: 68.56475832429429
 </pre>
 </div>
 </div>
@@ -13387,7 +12553,10 @@ Nb: 1
 <div class="output_subarea output_stream output_stdout output_text">
 <pre>XML: 1 / 1 files were loaded
 
-Nb: 1
+Total cost: 48.52413363243705
+Total flow: 0.6995052012572126
+
+Normalized cost: 69.36922491101593
 </pre>
 </div>
 </div>
@@ -13405,17 +12574,6 @@ Nb: 1
 >
 </div>
 
-</div>
-
-<div class="output_area">
-
-<div class="prompt"></div>
-
-
-<div class="output_subarea output_stream output_stdout output_text">
-<pre>Marker : Calculation Ended
-</pre>
-</div>
 </div>
 
 </div>
