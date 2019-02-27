@@ -96,7 +96,8 @@ int main(int argc, char *argv[]){
 	if (v1->has_particle() && v2->has_particle()){
           typename Particle_traits::Particle_type w1 = v1->get_particle();
           typename Particle_traits::Particle_type w2 = v2->get_particle();
-          edges_file << w1.atom_serial_number() << " " << w2.atom_serial_number() << std::endl;
+	  int a = w1.atom_serial_number(), b  = w2.atom_serial_number();
+          edges_file << std::min(a,b) << " " << std::max(a,b) << std::endl;
 	}
       }
     edges_file.close();
