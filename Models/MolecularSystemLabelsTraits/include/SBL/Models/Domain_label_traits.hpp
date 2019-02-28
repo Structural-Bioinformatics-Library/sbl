@@ -131,14 +131,16 @@ namespace SBL
       //! Total number of system's labels.
       inline static unsigned get_number_of_labels(void)
       {
-	assert(Self::s_current_set_of_labels_index >= 0 && Self::s_current_set_of_labels_index < Self::s_strings.size());
+	int ss = Self::s_strings.size();
+	assert(Self::s_current_set_of_labels_index >= 0 && Self::s_current_set_of_labels_index < ss);
 	return Self::s_strings[Self::s_current_set_of_labels_index].size();
       }
 
       //! Number of primitive system's labels.
       inline static unsigned get_number_of_primitive_labels(void)
       {
-	assert(Self::s_current_set_of_labels_index >= 0 && Self::s_current_set_of_labels_index < Self::s_number_of_primitive_labels.size());
+	int ss = Self::s_number_of_primitive_labels.size();
+	assert(Self::s_current_set_of_labels_index >= 0 && Self::s_current_set_of_labels_index < ss);
 	return Self::s_number_of_primitive_labels[Self::s_current_set_of_labels_index];
       }
   
@@ -305,9 +307,12 @@ namespace SBL
 	      std::set<int> residue_ids;
 	      for(typename std::multimap<std::string, std::pair<std::string, std::vector<int> > >::const_iterator
 		    it = template_to_domains.lower_bound(template_name); it != template_to_domains.upper_bound(template_name); it++)
-		for(int i = 0; i < it->second.second.size(); i++)
-		  residue_ids.insert(it->second.second[i]);
-		
+		{
+		  int ss = it->second.second.size();
+		  for(int i = 0; i < ss; i++)
+		    residue_ids.insert(it->second.second[i]);
+		}
+	      
 	      int nb_cc = 0;
 	      std::set<int>::const_iterator it = residue_ids.begin();
 	      std::set<int>::const_iterator last = it;
@@ -626,7 +631,8 @@ namespace SBL
 	template <class Particle>
 	inline std::pair<bool, Label> operator()(const Particle& p)const
 	{
-	  assert(Self::s_current_set_of_labels_index >= 0 && s_current_set_of_labels_index < Self::s_number_of_primitive_labels.size());
+	  int ss = Self::s_number_of_primitive_labels.size();
+	  assert(Self::s_current_set_of_labels_index >= 0 && Self::s_current_set_of_labels_index < ss);
 	  	
 	  int res_id = p.residue_sequence_number();
 	  if(res_id < 0)

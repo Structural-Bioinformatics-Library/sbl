@@ -1,4 +1,5 @@
-Running:  sbl-structural-motifs-conformations.exe --dist-threshold 10 --lrmsd-threshold 0.5 --size-diff 5 --allow-incomplete-chains --pdb-file data/1SVB.pdb --chains A --pdb-file data/1URZ.pdb --chains A --directory-output results/conformations-sf --verbose --module-uid --log
+Verbose mode automatically set to 2
+Running:  sbl-structural-motifs-conformations.exe --dist-threshold 10 --lrmsd-threshold 0.5 --size-diff 5 --allow-incomplete-chains --pdb-file data/1SVB.pdb --chains A --pdb-file data/1URZ.pdb --chains A --directory-output results/conformations-sf --module-uid --log
 
 Annotations Loader
 Statistics:
@@ -73,46 +74,6 @@ Size of stable manifolds, i.e Watershed (num, size): (376, 1)
 Report...
 
 D-Family matching
-Running instance p_one_7-9p_two_7-9
-Running instance p_one_7-9p_two_3-11
-Running instance p_one_36-46p_two_36-38
-Running instance p_one_3-17p_two_7-9
-Running instance p_one_3-17p_two_3-11
-Running instance p_one_3-17p_two_6-25
-Running instance p_one_18-34p_two_18-34
-Running instance p_one_18-34p_two_10-32
-Running instance p_one_6-25p_two_6-25
-Running instance p_one_6-25p_two_10-32
-Running instance p_one_6-25p_two_4-32
-Running instance p_one_5-32p_two_6-25
-Running instance p_one_5-32p_two_10-32
-Running instance p_one_5-32p_two_4-32
-Running instance p_one_5-32p_two_3-36
-Running instance p_one_12-39p_two_18-34
-Running instance p_one_12-39p_two_10-32
-Running instance p_one_12-39p_two_3-36
-Running instance p_one_12-39p_two_7-44
-Running instance p_one_12-39p_two_5-45
-Running instance p_one_4-32p_two_6-25
-Running instance p_one_4-32p_two_10-32
-Running instance p_one_4-32p_two_4-32
-Running instance p_one_4-32p_two_3-36
-Running instance p_one_7-44p_two_3-36
-Running instance p_one_7-44p_two_7-44
-Running instance p_one_7-44p_two_5-45
-Running instance p_one_3-42p_two_3-36
-Running instance p_one_3-42p_two_7-44
-Running instance p_one_3-42p_two_5-45
-Running instance p_one_16-63p_two_12-56
-Running instance p_one_16-63p_two_16-63
-Running instance p_one_16-63p_two_15-67
-Running instance p_one_15-67p_two_16-63
-Running instance p_one_15-67p_two_15-67
-Running instance p_one_21-84p_two_21-84
-Running instance p_one_10-81p_two_10-81
-Running instance p_one_12-106p_two_12-106
-Running instance p_one_1-104p_two_1-104
-Running instance p_one_2-126p_two_2-126
 Statistics:
 Statistics for instance p_one_7-9p_two_7-9
 Statistics for instance p_one_7-9p_two_3-11
@@ -156,76 +117,6 @@ Statistics for instance p_one_1-104p_two_1-104
 Statistics for instance p_one_2-126p_two_2-126
 
 Alignment
-Running instance p_one_36-46p_two_36-38
-Running instance p_one_36-46p_two_36-38
-Running instance p_one_18-34p_two_18-34
-Running instance p_one_18-34p_two_18-34
-Running instance p_one_18-34p_two_18-34
-Running instance p_one_18-34p_two_10-32
-Running instance p_one_18-34p_two_10-32
-Running instance p_one_6-25p_two_10-32
-Running instance p_one_6-25p_two_4-32
-Running instance p_one_5-32p_two_6-25
-Running instance p_one_5-32p_two_10-32
-Running instance p_one_5-32p_two_10-32
-Running instance p_one_5-32p_two_4-32
-Running instance p_one_5-32p_two_4-32
-Running instance p_one_5-32p_two_3-36
-Running instance p_one_5-32p_two_3-36
-Running instance p_one_5-32p_two_3-36
-Running instance p_one_12-39p_two_18-34
-Running instance p_one_12-39p_two_18-34
-Running instance p_one_12-39p_two_18-34
-Running instance p_one_12-39p_two_10-32
-Running instance p_one_12-39p_two_10-32
-Running instance p_one_12-39p_two_3-36
-Running instance p_one_12-39p_two_3-36
-Running instance p_one_12-39p_two_3-36
-Running instance p_one_12-39p_two_7-44
-Running instance p_one_12-39p_two_7-44
-Running instance p_one_12-39p_two_5-45
-Running instance p_one_12-39p_two_5-45
-Running instance p_one_4-32p_two_6-25
-Running instance p_one_4-32p_two_10-32
-Running instance p_one_4-32p_two_10-32
-Running instance p_one_4-32p_two_4-32
-Running instance p_one_4-32p_two_4-32
-Running instance p_one_4-32p_two_3-36
-Running instance p_one_4-32p_two_3-36
-Running instance p_one_4-32p_two_3-36
-Running instance p_one_7-44p_two_3-36
-Running instance p_one_7-44p_two_3-36
-Running instance p_one_7-44p_two_7-44
-Running instance p_one_7-44p_two_7-44
-Running instance p_one_7-44p_two_5-45
-Running instance p_one_7-44p_two_5-45
-Running instance p_one_3-42p_two_3-36
-Running instance p_one_3-42p_two_3-36
-Running instance p_one_3-42p_two_3-36
-Running instance p_one_3-42p_two_7-44
-Running instance p_one_3-42p_two_7-44
-Running instance p_one_3-42p_two_5-45
-Running instance p_one_3-42p_two_5-45
-Running instance p_one_16-63p_two_12-56
-Running instance p_one_16-63p_two_12-56
-Running instance p_one_16-63p_two_16-63
-Running instance p_one_16-63p_two_16-63
-Running instance p_one_16-63p_two_15-67
-Running instance p_one_16-63p_two_15-67
-Running instance p_one_15-67p_two_16-63
-Running instance p_one_15-67p_two_16-63
-Running instance p_one_15-67p_two_15-67
-Running instance p_one_15-67p_two_15-67
-Running instance p_one_15-67p_two_15-67
-Running instance p_one_21-84p_two_21-84
-Running instance p_one_21-84p_two_21-84
-Running instance p_one_10-81p_two_10-81
-Running instance p_one_10-81p_two_10-81
-Running instance p_one_12-106p_two_12-106
-Running instance p_one_12-106p_two_12-106
-Running instance p_one_1-104p_two_1-104
-Running instance p_one_1-104p_two_1-104
-Running instance p_one_2-126p_two_2-126
 Statistics:
 Statistics for instance p_one_36-46p_two_36-38
 Alignment length: 32
@@ -729,8 +620,6 @@ Flexible lRMSD: 2.534399
 Report...
 
 Iterative alignment
-Running instance 
-Running instance 
 Statistics:
 Statistics for instance 
 Alignment length: 171
@@ -754,18 +643,18 @@ End Run
 General Statistics:
 
 Times elapsed for computations (in seconds):
--- Alignment: 0.067740
--- Alignment: 0.149652
--- Motif distance computer: 0.105191
--- Iterative alignment: 0.507558
--- CD: 0.000000
--- CD: 0.000000
--- SFD: 10.921265
--- SFD: 9.791504
--- Morse Theory Based Analysis: 0.711887
--- Morse Theory Based Analysis: 0.727535
--- Morse Theory Based Analysis: 0.000000
--- Morse Theory Based Analysis: 0.000000
--- D-Family matching: 0.331666
-Total: 23.314002
+-- Alignment: 0.013712
+-- Alignment: 0.041496
+-- Motif distance computer: 0.002473
+-- Iterative alignment: 0.045067
+-- CD: -nan
+-- CD: -nan
+-- SFD: 0.524926
+-- SFD: 0.487449
+-- Morse Theory Based Analysis: 0.067231
+-- Morse Theory Based Analysis: 0.058419
+-- Morse Theory Based Analysis: -nan
+-- Morse Theory Based Analysis: -nan
+-- D-Family matching: 0.019791
+Total: -nan
 
