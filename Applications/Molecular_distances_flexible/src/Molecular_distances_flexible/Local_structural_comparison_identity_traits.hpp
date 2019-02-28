@@ -84,6 +84,7 @@
 #include <SBL/CSB/Molecular_primitive_internal_coordinates.hpp>
 #include <SBL/CSB/Polypeptide_chain_representation.hpp>
 #include <SBL/CSB/Protein_representation.hpp>
+#include <SBL/Models/Conformation_traits_vector.hpp>
 
 
 #include "Structure.hpp"
@@ -125,7 +126,7 @@ struct T_Local_structural_comparison_traits
 
   typedef T_Structure<Residue>                                                                               Structure;
 
-  //The alignment engine! Builds structural alignments using Apurva (by default)
+  //The alignment engine! Builds structural alignments using identity alignment (by default)
   typedef SBL::CSB::T_Alignment_engine_structures_identity<Structure>                                        Alignment_engine;
 
   typedef SBL::IO::T_Primitive_labels_loader<Label_traits>                                                   Labels_loader;

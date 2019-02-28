@@ -78,10 +78,10 @@ class DDBC_feedback:
         labels = np.ndarray(shape=(nsampled,))
 
 
-        points[0:counts[0],:] = self.datasets[0][[rd.sample(xrange(self.datasets[0].shape[0]),counts[0])]]
+        points[0:counts[0],:] = self.datasets[0][[rd.sample(range(self.datasets[0].shape[0]),counts[0])]]
         labels[0:counts[0]] = np.zeros((counts[0],))
 
-        points[counts[0]:,:] = self.datasets[1][[rd.sample(xrange(self.datasets[1].shape[0]),counts[1])]]
+        points[counts[0]:,:] = self.datasets[1][[rd.sample(range(self.datasets[1].shape[0]),counts[1])]]
         labels[counts[0]:] = np.ones((counts[1],))
 
 
@@ -95,7 +95,7 @@ class DDBC_feedback:
         f = lambda cprob: cm.localJSD(cprob,self.theta0)
 
         #resample
-        for b in xrange(self.B):
+        for b in range(self.B):
             #subsample datasets with random device
             pointsLabels = self.random_device()
 
@@ -110,8 +110,8 @@ class DDBC_feedback:
             prob0_0 = clf.predict_proba(self.datasets[0])[:,0]
             prob0_1 = clf.predict_proba(self.datasets[1])[:,0]
 
-            locJSDTable[0:prob0_0.shape[0],b] = map(f,prob0_0)
-            locJSDTable[prob0_0.shape[0]:,b] = map(f,prob0_1)
+            locJSDTable[0:prob0_0.shape[0],b] = list(map(f,prob0_0))
+            locJSDTable[prob0_0.shape[0]:,b] = list(map(f,prob0_1))
 
         local_jsd = np.apply_along_axis(np.median,1,locJSDTable)
 

@@ -997,6 +997,14 @@ namespace SBL
       else
 	this->show_disconnectivity_forest(this->m_analyzer->get_disconnectivity_forest(), prefix, false);
 
+      std::ostringstream filename;
+      filename << prefix << "_stable_manifold_clusters.txt";
+      std::ofstream out(filename.str().c_str());
+      for(typename Stable_manifold_partition::const_iterator
+	    it = this->m_stable_manifold_partition.begin(); it != this->m_stable_manifold_partition.end(); it++)
+	out << *(*it).begin() << std::endl;
+      out.close();
+      
       //Report the stable manifold partition
       if(Self::s_report_full_basins)
 	{

@@ -131,8 +131,8 @@ void parse_command_line_pdb_pair(int argc, char*argv[], MolecularGeometryLoader&
       desc.add_options()
 	("help,h","Print this help message.")
 	("grain-mode", 
-	 boost::program_options::value(&grain_mode)->default_value(2),
-	 "Grain mode :\n\t-- 0 for all atoms (hydrogens should be in the same order)\n\t-- 1 for heavy atoms\n\t--2 for c-alpha (default)");
+	 boost::program_options::value(&grain_mode)->default_value(0),
+   "Grain mode :\n\t-- 0 for c-alpha (default)\n\t-- 1 for back-bone atoms\n\t-- 2 for heavy atoms\n\t-- 3 for all atoms (hydrogens should be in the same order)");
 
       desc.add(loader.add_options());
       boost::program_options::variables_map vm;        
@@ -144,7 +144,7 @@ void parse_command_line_pdb_pair(int argc, char*argv[], MolecularGeometryLoader&
       
       if(vm.count("help"))
 	{
-	  std::cerr << "Compute the least-RMSD between the first given conformation and all other ones." << std::endl;
+	  std::cerr << "Compute the least-RMSD between the first specified PDB and the second one. Use the '--filename' option twice to specify the two PDB files." << std::endl;
 	  std::cerr << desc << std::endl;
 	  exit(EXIT_SUCCESS);
 	}  

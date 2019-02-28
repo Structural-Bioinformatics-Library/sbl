@@ -61,9 +61,9 @@ namespace SBL
         Score_type score = 0;
         
         //Go through both structures
-        for(int i = 0; i < one.size(); i++)
+        for(std::size_t i = 0; i < one.size(); i++)
           {
-            for(int j = 0; j < two.size(); j++)
+            for(std::size_t j = 0; j < two.size(); j++)
               {
                 // If it is the same residue
                 if(one[i].residue_sequence_number() == two[j].residue_sequence_number())

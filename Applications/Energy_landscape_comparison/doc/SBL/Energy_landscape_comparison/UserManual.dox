@@ -50,11 +50,12 @@ Earth Mover Distance: a comparison method exploiting
 These functionalities are available in the programs \eql{\sblELCL} and \eql{\sblELCE}.
 
 
-\section sec-elc-using Using sbl-energy-landscape-comparison-euclid.exe
+
+\section sec-elc-prereqs Prerequisites
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\subsection sec-elc-using-prereqs Pre-requisites
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\subsection sec-elc-using-prereqs-tg Landscapes modeled as transition graphs
+\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--}
 
 <p><b>Landscapes and vertex weighted TG.</b> In the sequel, we assume
 that the energy landscape (EL) is coded in a compressed transition
@@ -101,7 +102,7 @@ points \eql{n_B} falling in the basin region:
 
 </ul>
 
-\subsubsection sec-elc-using-prereqs-emd Earth mover distance
+\subsection sec-elc-using-prereqs-emd Earth mover distance
 \sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--}
 
 Consider two landscapes, for which masses of the basins have been computed.
@@ -131,10 +132,10 @@ A basin from \eql{\PELsource} can be split into several parts, and
 equivalently, a basin from \eql{\PELdemand} can be filled from several basins
 from \eql{\PELsource} (Fig. \ref fig-comparison-of-basins-energy-landscapes).
 Denote \eql{\flowij} the mass from \eql{\basinof{s_i}\in \PELsource} moved into \eql{\basinof{d_j}\in
-\PELdemand}. 
+\PELdemand}.
 The cost of moving \eql{\flowij} units of mass depends linearly on
 the distances between the minima \eql{\PELsourcemin{i}} associated with
-\eql{\basinof{s_i}} and 
+\eql{\basinof{s_i}} and
 \eql{\PELdemandmin{j}} associated with \eql{\basinof{d_j}}.
 A <em>transport plan</em> from \eql{\PELsource} to \eql{\PELdemand} is defined by
 triples \eql{(\PELsourcemin{i}, \PELdemandmin{j}, \flowij)}, with
@@ -145,7 +146,7 @@ linear program (LP):
 
 \anchor eq-emd-lp
 \sbl_eqlc{
-LP 
+LP
 \begin{cases}
 \mbox{Min} \sum_{i=1,\dots,n_s, j=1,\dots,n_d} \flowij \times \dCalC(\PELsourcemin{i}, \PELdemandmin{j})\\
 \sum_{i =1,\dots,n_s} \flowij = \dbasinw      &    \forall j \in 1,\dots,n_d, \\
@@ -163,11 +164,12 @@ cannot provide more than it contains.
 assumed that \eql{W_s \geq W_d}. Handling the case \eql{W_s < W_d} poses no
 difficulty, and the reader is referred to \cite rubner2000earth .)
 
-Based on this linear program, we introduce 
-the <em>total number of edges</em>, 
-the <em>total flow</em>, 
+
+Based on this linear program, we introduce
+the <em>total number of edges</em>,
+the <em>total flow</em>,
 the <em>total cost</em>, and
-their ratio, known as the <em>earth mover distance</em> 
+their ratio, known as the <em>earth mover distance</em>
 \cite rubner2000earth :
 
 \anchor eq-emd-lp-dist
@@ -180,9 +182,14 @@ their ratio, known as the <em>earth mover distance</em>
 \end{cases}
 }
 
+\sbl_begin{remark}
+If the sum of basins from both landscapes match i.e.
+are identical, then the LP is symmetric. If not, one should consider solving
+the two LP.
+\sbl_end{remark}
 
 
-\sbl_begin_fig{comparison-of-basins-energy-landscapes-MSF--with-colors.png, Comparing two energy landscapes \eql{\PELsource} and \eql{\PELdemand}, fig-comparison-of-basins-energy-landscapes, 300}   
+\sbl_begin_fig{comparison-of-basins-energy-landscapes-MSF--with-colors.png, Comparing two energy landscapes \eql{\PELsource} and \eql{\PELdemand}, fig-comparison-of-basins-energy-landscapes, 300}
 The landscape \eql{\PELsource} is partitioned into the basins
 associated to its local minima (three of them on this example), and
 likewise for \eql{\PELdemand} (four local minima).  Comparing the
@@ -192,7 +199,7 @@ connected basins from the top landscape are mapped to connected basins
 of the bottom landscape.
 \sbl_end_fig
 
-\subsubsection sec-elc-using-prereqs-wcc Earth mover distance with connectivity constraints
+\subsection sec-elc-using-prereqs-wcc Earth mover distance with connectivity constraints
 \sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--}
 
 The previous comparison ignores transitions
@@ -204,7 +211,7 @@ minima in \eql{\PELsource}. Let \eql{D} be the set of vertices from
 \eql{\PELdemand} such that for each vertex \eql{d_j} in \eql{D}, there is at least
 one edge emanating from a vertex \eql{s_i} of the subgraph \eql{S} with
 \eql{\flowij>0}. The transport plan is called valid iff the subgraph \eql{D}
-is also connected. We summarize this discussion with the following definition--see also 
+is also connected. We summarize this discussion with the following definition--see also
 (Fig. \ref fig-emd-LP-not-edge-connectivity-violated}:
 
 
@@ -220,8 +227,8 @@ connectivity constraints may not fully satisfy the demand. (It can
 actually be shown that there exist instance such that no transport
 plan fully satisfies the demand.)
 
-Since EMD-CC does not necessarily admit a solution 
- fully satisfying the demand, we define the problem 
+Since EMD-CC does not necessarily admit a solution
+ fully satisfying the demand, we define the problem
 <em>
 Earth Mover Distance with Cost and Connectivity Constraints
  </em>:
@@ -239,7 +246,7 @@ Note that the previous definition calls for two algorithms:
 
 <ul>
 <li>
-algorithm \latex{\algoemdcccg}: computes 
+algorithm \latex{\algoemdcccg}: computes
 a transport plan given a upper bound \eql{C} on the transport cost.
 </li>
 
@@ -257,15 +264,15 @@ is called three times for the different costs \eql{C_{inf}},
 \eql{C=(C_{inf}+C_{sup})/2}, and \eql{C_{sup}}. Then:
 
 <ul>
-<li> a) If the two total volumes of flow with cost \eql{C_{inf}} and \eql{C} are different, then 
+<li> a) If the two total volumes of flow with cost \eql{C_{inf}} and \eql{C} are different, then
 \latex{\algoemdcccgi} is called with the interval \eql{[C_{inf},C]}.
 </li>
 
-<li> b) If the two total volumes of flow with cost \eql{C} and \eql{C_{sup}} are different, 
+<li> b) If the two total volumes of flow with cost \eql{C} and \eql{C_{sup}} are different,
 then \latex{\algoemdcccgi} is called with the interval \eql{[C,C_{sup}]}.</li>
 </ul>
 
-<p> <em>Recursion mode: coarse.</em> Similar to refined mode, 
+<p> <em>Recursion mode: coarse.</em> Similar to refined mode,
 except that  only option b) is considered.
 
 \sbl_begin_fig{emd-LP-not-edge-connectivity-violated.png, The solution of the linear program may not satisfy
@@ -278,18 +285,22 @@ A transport plan between a source and a
   is no edge linking \eql{d_1} to \eql{d_3}.
 \sbl_end_fig
 
-\subsection sec-elc-using-input Input: Specifications and File Types
+
+
+
+\section sec-elc-using Using sbl-energy-landscape-comparison-euclid.exe and sbl-energy-landscape-comparison-lrmsd.exe
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+In the following, we specify the two programs
+sbl-energy-landscape-comparison-euclid.exe and sbl-energy-landscape-comparison-lrmsd.exe, which
+differ by the type of metric used to compare distances between the points associated to vertices
+defining the graphs.
+
+\subsection sec-elc-using-main-spec Main specifications
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-The input are transition graphs of energy landscapes of the same
-molecule. They are produced by programs of the application
-\sbl_ref_package{Transition_graph_of_energy_landscape_builders}, and
-stored in XML archives. A calculation is launched as follows:
 
-\verbatim
-> sbl-energy-landscape-comparison-euclid.exe --transition-graph data/himmelbleau_transition_graph_noisy.xml --transition-graph data/himmelbleau_transition_graph_simplified.xml --with-connectivity-constraints --symmetric-mode --directory results --verbose --output-prefix --log 
-\endverbatim
-
+<b>Main options. </b>
 \sbl_begin{options}
 \sbl_program_options_header{sbl-energy-landscape-comparison-euclid.exe}
 \sbl_program_option_string{--transition-graph, transition graph XML archives (used twice for target and source transition graphs)}
@@ -297,101 +308,34 @@ stored in XML archives. A calculation is launched as follows:
 \sbl_program_option_string{--symmetric-mode, when using connectivity constraints, moving also from target to source}
 \sbl_end{options}
 
-\anchor table-elc-input-files
-<center>
-<table  border="1" class="image">
 
-<tr><td>File Name </td> <td> Description </td> </tr>
+<b>Input.</b>
 
-<tr><td><a HREF="../demos/data/himmelbleau_transition_graph_noisy.xml"> XML transition graph </a></td> <td> Transition graph of noisy energy landscape of Himmelbleau function </td></tr>
-<tr><td><a HREF="../demos/data/himmelbleau_transition_graph_simplified.xml"> XML transition graph </a></td> <td> Transition graph of energy landscape of Himmelbleau function </td></tr>
+\li (xml format, suffix tg.xml) The two transition graphs, built with the package
+\sbl_ref_package{Transition_graph_of_energy_landscape_builders} must be provided.
 
-</table>
-<b> Input files for the run described in section \ref sec-elc-using-input .</b>
-</center>
+\li Possibly, the options displayed above.
+
+<b>Main output. </b>
+
+\li (txt format, suffix log.txt) Main log file
+
+\li (xml format, suffix emd_engine.xml) Transport plan in xml format, from
+first landscape (say A) to the second landscape (say B)
+
+\li (xml format, suffix engine_symmetric.xml) As above, but for the transport plan from B to A
+
+\li (dot format, suffix transportation_plan.dot) Transportation plan
+in dot format, to be rendered with graphviz (dot, circo)
+
+\li (dot format, suffix transportation_plan_symmetric.dot) As above,
+but for the transport plan from B to A
+
+<b>Optional output. </b>
+<b>Comments.</b>
 
 
-\subsection sec-elc-using-output Output: Specifications and File Types
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\anchor table-elc-output-files
-<center>
-<table  border="1" class="image">
-
-<tr><td>Preview</td><td>File Name </td> <td> Description </td></tr>
-
-<tr><td align="left" colspan="3"><b>General: log file</b></td></tr>
-
-<tr><td>\sbl_embedded_txt{../demos/results/sbl-elc-euclid__himmelbleau_noisy__log.txt, 150}</td> <td> <a HREF="../demos/results/sbl-elc-euclid__himmelbleau_noisy__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b sbl-energy-landscape-comparison-euclid.exe </td></tr>
-
-<tr><td align="left" colspan="3"><b>Module EMD comparisons: Earth Mover distance with and without connectivity constraints</b></td></tr>
-
-<tr><td>\sbl_embedded_xml{../demos/results/sbl-elc-euclid__himmelbleau_noisy__emd_engine.xml, 150}</td> <td> <a HREF="../demos/results/sbl-elc-euclid__himmelbleau_noisy__emd_engine.xml"> EMD XML archive </a></td> <td> Low level information on the run of EMD from source to target</td></tr>
-
-<tr><td>\sbl_embedded_xml{../demos/results/sbl-elc-euclid__himmelbleau_noisy__emd_engine_symmetric.xml, 150}</td> <td> <a HREF="../demos/results/sbl-elc-euclid__himmelbleau_noisy__emd_engine_symmetric.xml"> EMD XML archive </a></td> <td> Low level information on the run of EMD from target to source</td></tr>
-
-<tr><td>\sbl_embedded_dot{sbl-elc-euclid__himmelbleau_noisy__transportation_plan, 150}</td> <td> <a HREF="../demos/results/sbl-elc-euclid__himmelbleau_noisy__transportation_plan.dot"> EMD graph graphviz file </a></td> <td> Graph representation of EMD from source to target (see \Graphviz) </td></tr>
-
-<tr><td>\sbl_embedded_dot{sbl-elc-euclid__himmelbleau_noisy__transportation_plan_symmetric, 150}</td> <td> <a HREF="../demos/results/sbl-elc-euclid__himmelbleau_noisy__transportation_plan_symmetric.dot"> EMD graph graphviz file </a></td> <td> Graph representation of EMD from target to source (see \Graphviz) </td></tr>
-
-</table>
-<b> Output files for the runs described in section \ref  sec-elc-using-input, classified by modules -- see Fig. \ref fig-elc-workflow  .</b>
-</center>
-
-\section sec-elc-using-lrmsd Using sbl-energy-landscape-comparison-lrmsd.exe
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-\subsection sec-elc-using-input-lrmsd Input: Specifications and File Types
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-The input are transition graphs of energy landscapes of the same BLN
-69 molecule. They are produced by programs of the application
-\sbl_ref_package{Transition_graph_of_energy_landscape_builders}, and
-stored in XML archives. A calculation is launched as follows:
-
-\verbatim
-> sbl-energy-landscape-comparison-lrmsd.exe --transition-graph data/bln69_transition_graph.xml --transition-graph data/bln69_transition_graph.xml --with-connectivity-constraints --directory results --verbose --output-prefix --log 
-\endverbatim
-
-\sbl_begin{options}
-\sbl_program_options_header{sbl-energy-landscape-comparison-lrmsd.exe}
-\sbl_program_option_string{--transition-graph, transition graph XML archives (used twice for target and source transition graphs)}
-\sbl_program_option_string{--with-connectivity-constraints, run Earth Mover Distance with connectivity constraints}
-\sbl_end{options}
-
-\anchor table-elc-lrmsd-input-files
-<center>
-<table  border="1" class="image">
-
-<tr><td>File Name </td> <td> Description </td> </tr>
-
-<tr><td><a HREF="../demos/data/bln69_transition_graph.xml"> XML transition graph </a></td> <td> Transition graph of BLN69 energy landscape </td></tr>
-</table>
-<b> Input files for the run described in section \ref sec-elc-using-input-lrmsd .</b>
-</center>
-
-\subsection sec-elc-using-output-lrmsd Output: Specifications and File Types
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-\anchor table-elc-output-files-lrmsd
-<center>
-<table  border="1" class="image">
-
-<tr><td>Preview</td><td>File Name </td> <td> Description </td></tr>
-
-<tr><td align="left" colspan="3"><b>General: log file</b></td></tr>
-
-<tr><td>\sbl_embedded_txt{../demos/results/sbl-elc-lrmsd__bln69__log.txt, 150}</td> <td> <a HREF="../demos/results/sbl-elc-lrmsd__bln69__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b sbl-energy-landscape-comparison-lrmsd.exe </td></tr>
-
-<tr><td align="left" colspan="3"><b>Module EMD comparisons: Earth Mover distance with and without connectivity constraints</b></td></tr>
-
-<tr><td>\sbl_embedded_xml{../demos/results/sbl-elc-lrmsd__bln69__emd_engine.xml, 150}</td> <td> <a HREF="../demos/results/sbl-elc-lrmsd__bln69__emd_engine.xml"> EMD XML archive </a></td> <td> Low level information on the run of EMD from source to target</td></tr>
-
-<tr><td>\sbl_embedded_dot{sbl-elc-lrmsd__bln69__transportation_plan, 150}</td> <td> <a HREF="../demos/results/sbl-elc-lrmsd__bln69__transportation_plan.dot"> EMD graph graphviz file </a></td> <td> Graph representation of EMD from source to target (see \Graphviz) </td></tr>
-
-</table>
-<b> Output files for the runs described in section \ref  sec-elc-using-input-lrmsd, classified by modules -- see Fig. \ref fig-elc-workflow  .</b>
-</center>
 
 
 \section sec-elc-algos Algorithms and Methods
@@ -448,7 +392,7 @@ Using the previous algorithm(s), in a manner analogous to Eq. (\ref
 eq-emd-lp-dist), we define the
 <em>total number of edges</em>, the <em>total flow</em>, the <em>total
   cost</em>, and their ratio:
-  
+
 \anchor eq-emd-ccc-dist
 \sbl_eqlc{
 \begin{cases}
@@ -460,7 +404,7 @@ eq-emd-lp-dist), we define the
 }
 
 \sbl_begin{remark}
-It can be shown that the Earth Mover Distance 
+It can be shown that the Earth Mover Distance
 as defined by Eq. (\ref eq-emd-lp}) yields a  metric,
 provided that  \eql{\dCalC} is itself a metric, and that the sum of
 weights for the source and the demand graphs are equal
@@ -474,7 +418,7 @@ respectively geared towards the flow and the cost:
 
 \anchor eq-emd-cc-sym-ratio
 \sbl_eqlc{
-\begin{cases}   
+\begin{cases}
 \ratiosymFlow =
 \frac{ \min(\flowAemdccc(A, B), \flowAemdccc(B, A)) }
 {
@@ -507,9 +451,19 @@ T_Energy_landscape_comparison_traits:
 
 T_Energy_landscape_comparison_interface_workflow:
 
-\anchor fig-elc-workflow 
+\anchor fig-elc-workflow
 
 \dotfile sbl-energy-landscape-comparison-euclid__workflow.dot width=5cm
+
+
+\section sec-elc-using-jupyter   Jupyter demo
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+See the following jupyter notebook:
+\li <a href="../demos/Energy_landscape_comparison.ipynb">Jupyter notebook file</a>
+\li  \htmlinclude SBL/Energy_landscape_comparison/jupyter.html
+
+
 
 \sbl_end_package_user_manual{Energy_landscape_comparison}
 */

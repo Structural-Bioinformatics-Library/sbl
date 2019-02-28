@@ -64,6 +64,8 @@
 #include <boost/regex.hpp>
 #endif
 
+#ifdef RAPIDXML_EXT_H
+
 #ifndef _RAPIDXML_H_
 #define _RAPIDXML_H_
 #include <rapidxml.h>
@@ -72,6 +74,24 @@
 #ifndef _RAPIDXML_UTILS_H_
 #define _RAPIDXML_UTILS_H_
 #include <rapidxml_utils.h>
+#endif
+
+#else
+
+#ifdef RAPIDXML_EXT_HPP
+
+#ifndef _RAPIDXML_HPP_
+#define _RAPIDXML_HPP_
+#include <rapidxml.hpp>
+#endif
+
+#ifndef _RAPIDXML_UTILS_HPP_
+#define _RAPIDXML_UTILS_HPP_
+#include <rapidxml_utils.hpp>
+#endif
+
+#endif
+
 #endif
 
 //Used for reading rational numbers from file

@@ -55,7 +55,7 @@ def outputFeedback(labeledpoints, local_jsd, fnamePrefix):
     localJSDFp = open( localJSDFname, 'w');
     verticesFp = open(verticesFname, 'w')
 
-    for i in xrange(len(labeledpoints)):
+    for i in range(len(labeledpoints)):
         lp = labeledpoints[i]
 
         pointsWdimFp.write('%i %s\n' % (len(lp.point),' '.join(map(str, lp.point))))

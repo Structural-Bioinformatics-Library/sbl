@@ -1,6 +1,5 @@
 /**
-\sbl_new_Integrated_package{FunChaT, R. Tetley and F. Cazals,
-A package to build biased HMMs by exploiting the results of Structural motifs.}
+\sbl_new_Integrated_package{FunChaT, R. Tetley and F. Cazals, A package to build biased HMMs by exploiting the results of Structural motifs.}
 */
 
 /**
@@ -339,13 +338,13 @@ UniprotKB with the HMM. </td></tr>
 \section sec-FunChaT-depend  External dependencies
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-This package has the following dependencies:
-<ul>
-<li> <a HREF="https://www.drive5.com/muscle/downloads.htm"> Muscle </a> </li>
-<li> <a HREF="http://www.clustal.org/omega/"> Clustal Omega </a> </li>
-<li> <a HREF="http://www.hmmer.org/"> HMMER </a> </li>
-<li> <a HREF="http://phobius.sbc.su.se/"> Phobius </a> </li>
-</ul>
+This package uses binaries from the following packages:
+
+\li \muscle : a  multiple sequence alignment program
+\li \clustalomega:   a  multiple sequence alignment program
+\li \hmmer: a biosequence analysis tool using profile hidden Markov models
+\li \phobius: a combined transmembrane topology and signal peptide
+
 
 \sbl_end_package_user_manual{FunChaT}
 */

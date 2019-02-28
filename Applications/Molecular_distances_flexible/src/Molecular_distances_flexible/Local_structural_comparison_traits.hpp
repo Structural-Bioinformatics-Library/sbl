@@ -84,6 +84,7 @@
 #include <SBL/CSB/Molecular_primitive_internal_coordinates.hpp>
 #include <SBL/CSB/Polypeptide_chain_representation.hpp>
 #include <SBL/CSB/Protein_representation.hpp>
+#include <SBL/Models/Conformation_traits_vector.hpp>
 
 
 #include "Structure.hpp"

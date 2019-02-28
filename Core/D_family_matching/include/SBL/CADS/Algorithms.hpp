@@ -246,6 +246,9 @@ namespace SBL
       // For each of its children, we add the best possible score (and the corresponding sub graph)
       // the index (D + 2) * v + 0 corresponds to the case where the vertex v is ignored
 
+      //This has not been processed, the sub graph should be empty
+      assert((this->m_res_map[(D + 2) * v].second).compute_current_diameter() == 0);
+
       typename std::vector<Graph_vertex>::const_iterator it = (t[v].children).begin();
       for(; it != (t[v].children).end(); it++)
         {
@@ -253,9 +256,22 @@ namespace SBL
           
           //add the score
           this->m_res_map[(D + 2) * v].first += this->m_res_map[(D + 2) * (*it) + max_index].first;
-          
+
+          // for assert
+          int d1 = (this->m_res_map[(D + 2) * v].second).compute_current_diameter();
+          int d_added = (this->m_res_map[(D + 2) * (*it) + max_index].second).compute_current_diameter();
+
           // add the sub graph
           this->merge_sub_graphs(this->m_res_map[(D + 2) * v].second, this->m_res_map[(D + 2) * (*it) + max_index].second);
+
+          //for assert
+          int d2 = (this->m_res_map[(D + 2) * v].second).compute_current_diameter();
+
+          //We have now updated the sub graph
+          //The max diameter is the max of the previous two
+          assert(d2 == std::max(d1, d_added));
+          //We also check that the diameter condition isn't violated
+          assert(d2 <= D);
         }
     };
     
@@ -266,12 +282,16 @@ namespace SBL
     {
       // In terms of score, adding a single vertex or not adding it at all is the same (here i = 1)
       this->m_res_map[(D + 2) * v + 1] = this->m_res_map[(D + 2) * v];
-          
-      // // add the sub graph
-      // this->merge_sub_graphs(this->m_res_map[(D + 2) * v + 1].second, this->m_res_map[(D + 2) * v].second);
 
       // We add the vertex in the sub graph
       (this->m_res_map[(D + 2) * v + 1].second).add_vertex(v);
+
+      int d = (this->m_res_map[(D + 2) * v + 1].second).compute_current_diameter();
+      //The max diameter should be the same as without the vertex
+      assert(d == (this->m_res_map[(D + 2) * v].second).compute_current_diameter());
+
+      //check that the diameter condition isn't violated
+      assert(d <= D);
     };
 
     template <class Graph>
@@ -292,7 +312,7 @@ namespace SBL
             {
               //reinitialize the solution
               Result_map_element current_best = std::make_pair(0, Sub_graph(this->m_graph));
-              
+
               assert(boost::edge(v, *it, *(this->m_graph)).second);
               Edge e = boost::edge(v, *it, *(this->m_graph)).first;
 
@@ -304,21 +324,24 @@ namespace SBL
                   if(jt == it) continue;
                   this->add_best_solution(current_best, v, *jt, i, D);	      
                 }
-              
+
+              //to make sure the diameter condition won't be violated
+              assert((current_best.second).compute_current_diameter() <= D);
+
               //insert the edge v -- (*it)
               (current_best.second).add_edge(e);
-                            
+
               // update the current best score 
               current_best.first += (this->m_res_map[(D + 2) * (*it) + i - 1].first + ewm(e));
-              
+
               //if this is not the best result, continue
               if(current_best.first <= this->m_res_map[(D + 2) * v + i].first) continue;
-              
+
               //merge the solution graphs (only if this solution is the current best)
               this->merge_sub_graphs(current_best.second, this->m_res_map[(D + 2) * (*it) + i - 1].second);
               this->m_res_map[(D + 2) * v + i] = current_best;
             }
-        };
+        }
     }
   
     template <class Graph>
@@ -336,6 +359,10 @@ namespace SBL
       std::vector<Graph_vertex> g2_vertices; 
       g2.get_vertices(std::back_inserter(g2_vertices));
 
+      //DEBUG
+      int d1 = g1.compute_current_diameter();
+      int d2 = g2.compute_current_diameter();
+
       // add the vertices
       for(typename std::vector<Graph_vertex>::iterator it = g2_vertices.begin();
           it != g2_vertices.end();
@@ -347,10 +374,12 @@ namespace SBL
           it != g2_edges.end();
           it++)
         g1.add_edge(*it);
+
+      int d1_after = g1.compute_current_diameter();
+      assert((d1_after <= (d1+d2)));
+
     }
-    
-    
-    
+
     template <class Graph>
     void
     T_Tree_solver<Graph>::
@@ -372,7 +401,7 @@ namespace SBL
           buffer = this->m_res_map[s * (D + 2) + j];
       
       // We look at all the solutions involving the edge (f -- s)
-      for(unsigned j = 1; j <= (D + 2 - i - 1); j++) //XRT: WRITTEN LIKE THIS TO BE EXPLICIT
+      for(unsigned j = 1; j <= std::min((D + 2 - i - 1), i - 1); j++) //XRT: WRITTEN LIKE THIS TO BE EXPLICIT
         {
           
           if(!(this->m_res_map[s * (D + 2) + j].second).has_vertex(s)) continue;
@@ -383,11 +412,22 @@ namespace SBL
           if(this->m_res_map[s * (D + 2) + j].first + ewm(e) > buffer.first)
             {
               buffer = this->m_res_map[s * (D + 2) + j];
+
+              //DEBUG
+              int d1 = (buffer.second).compute_current_diameter();
+
               buffer.first += ewm(e);
               (buffer.second).add_edge(e);
+
+              int d2 = (buffer.second).compute_current_diameter();
+
+              assert(d1 <= D);
+              assert((d2 <= d1 + 1));
+              assert((d2 <= D));
             }
         }
       
+
       //update the current_best
       current_best.first += buffer.first;
       this->merge_sub_graphs(current_best.second, buffer.second);

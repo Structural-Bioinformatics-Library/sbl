@@ -50,8 +50,25 @@
 #endif
 
 #ifdef SBL_WITH_GROMACS
+
+#ifndef YY
+#define SBL_UNDEFINED_YY_MACRO
+#endif
+
 #ifndef _GROMACS_XTCIO_H_
-#include <gromacs/xtcio.h>
+//#include <gromacs/xtcio.h>
+#include <gromacs/fileio/xtcio.h>
+
+//In new versions of gromacs, a YY macro is defined to be 1, messing
+//with boost/quantity using a YY template parameter. We unset it if it
+//exists and did not exist before
+#ifdef SBL_UNDEFINED_YY_MACRO
+#ifdef YY
+#undef SBL_UNDEFINED_YY_MACRO
+#undef YY
+#endif
+#endif
+
 #endif
 #endif
 
@@ -869,7 +886,7 @@ namespace SBL
       this->m_ensembles.push_back(Molecular_geometric_model_ensemble());
       t_fileio * in = open_xtc(file_name.c_str(), "r");
       int natoms;
-      int step;
+      int64_t step;
       float time;
       matrix box;
       rvec* x;
@@ -887,10 +904,9 @@ namespace SBL
 		  coordinates.push_back(x[i][1]);
 		  coordinates.push_back(x[i][2]);
 		}
-	      Molecular_geometric_model p(coordinates.size(), coordinates.begin(), coordinates.end());
-	      this->m_ensembles.back().push_back(this->m_builders.back()(SBL::Models::T_Conformation_traits<ConformationType>::dimension(p),
-									 SBL::Models::T_Conformation_traits<ConformationType>::begin(p),
-									 SBL::Models::T_Conformation_traits<ConformationType>::end(p)));
+	      this->m_ensembles.back().push_back(this->m_builders.back()(coordinates.size(),
+									 coordinates.begin(),
+									 coordinates.end()));
 	    }
 	  catch(std::exception e)
 	    {

@@ -99,7 +99,22 @@ class Phobius_annotator:
     def __init__(self):
         
         #Check that Phobius is installed
-        SBL.get_env_or_die("PHOBIUS_PATH")
+        phobius_path = self.__which_exec__('phobius.pl')
+        if(not phobius_path):
+            print "Phobius not found in path, searching standard environment variables..."
+            SBL.get_env_or_die("PHOBIUS_PATH")
+            phobius_path = "$PHOBIUS_PATH/phobius.pl"
+
+        self.__phobius__ = phobius_path
+
+    def __which_exec__(self, name):
+
+        for path in os.getenv("PATH").split(os.path.pathsep):
+            full_path = path + os.sep + name
+            if os.path.exists(full_path):
+                return full_path
+
+        return False
 
     #Annotate an individual sequence
     def annotate(self, annotated_sequence):
@@ -109,7 +124,7 @@ class Phobius_annotator:
         phobius_file = NamedTemporaryFile(suffix='.phobius')#delete=False)
 
         #The phobius command
-        phobius_cmd = "phobius.pl %s &> %s" % (fasta_file.name, phobius_file.name) 
+        phobius_cmd = "%s %s &> %s" % (self.__phobius__, fasta_file.name, phobius_file.name) 
 
         #Write the temporary fasta file
         fasta_file.write(">%s\n%s\n" % (annotated_sequence.name, annotated_sequence.fasta_seq))

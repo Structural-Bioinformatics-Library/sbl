@@ -134,7 +134,7 @@ namespace SBL
 
     public:
 
-      inline std::vector<FT> get_center_of_mass(const std::vector<FT>& C)const;
+      inline ConformationType get_center_of_mass(const ConformationType& C)const;
   
     private:
 
@@ -174,7 +174,7 @@ namespace SBL
   
     private:
 	
-      inline void build_segment_from_covalent_structure(const CovalentStructure& S, const ConformationType& C, const std::vector<FT>& com, Particle_rep Ca, int n, Canonized_segment& segment, bool use_virtual_atom)const;
+      inline void build_segment_from_covalent_structure(const CovalentStructure& S, const ConformationType& C, const ConformationType& com, Particle_rep Ca, int n, Canonized_segment& segment, bool use_virtual_atom)const;
       
       //! @}
 
@@ -211,7 +211,8 @@ namespace SBL
       //Rotation to put N on the xz plane, with a positive x-coordinate
       this->make_rotation(T, this->get_rot_xz(T, S.get_model_position(cn.second.second)));
 
-      std::vector<FT> com;
+      ConformationType com;
+      //std::vector<FT> com;
       if(use_virtual_atom)
         com = this->get_center_of_mass(T);
       this->build_segment_from_covalent_structure(S, T, com, Ca, n, segment, use_virtual_atom);
@@ -322,17 +323,19 @@ namespace SBL
     T_Canonize_conformation <CovalentStructure, ConformationType>::
     make_translation(ConformationType& C, int pos)const
     {
+      std::vector<FT> T(Conformation_traits::begin(C), Conformation_traits::end(C));
       for(std::size_t i = 0; i < Conformation_traits::dimension(C)/3; i++)
 	if(i != pos)
 	  {
-	    Conformation_traits::at(C, 3*i)   -= Conformation_traits::at(C, 3*pos);
-	    Conformation_traits::at(C, 3*i+1) -= Conformation_traits::at(C, 3*pos+1);
-	    Conformation_traits::at(C, 3*i+2) -= Conformation_traits::at(C, 3*pos+2);
+	    T[3*i]   -= Conformation_traits::at(C, 3*pos);
+	    T[3*i+1] -= Conformation_traits::at(C, 3*pos+1);
+	    T[3*i+2] -= Conformation_traits::at(C, 3*pos+2);
 	  }
 
-      Conformation_traits::at(C, 3*pos)   = 0;
-      Conformation_traits::at(C, 3*pos+1) = 0;
-      Conformation_traits::at(C, 3*pos+2) = 0;
+      T[3*pos]   = 0;
+      T[3*pos+1] = 0;
+      T[3*pos+2] = 0;
+      Conformation_traits::build(T.size(), T.begin(), T.end(), C);
     }
 
     template <class CovalentStructure, class ConformationType>
@@ -340,15 +343,17 @@ namespace SBL
     T_Canonize_conformation <CovalentStructure, ConformationType>::
     make_rotation(ConformationType& C, const std::vector<std::vector<FT> >& rot)const
     {
+      std::vector<FT> T(Conformation_traits::begin(C), Conformation_traits::end(C));
       for(std::size_t i = 0; i < Conformation_traits::dimension(C)/3; i++)
 	{
 	  FT x = Conformation_traits::at(C, 3*i);
 	  FT y = Conformation_traits::at(C, 3*i+1);
 	  FT z = Conformation_traits::at(C, 3*i+2);
-	  Conformation_traits::at(C, 3*i) = rot[0][0]*x + rot[0][1]*y + rot[0][2]*z;
-	  Conformation_traits::at(C, 3*i+1) = rot[1][0]*x + rot[1][1]*y + rot[1][2]*z;
-	  Conformation_traits::at(C, 3*i+2) = rot[2][0]*x + rot[2][1]*y + rot[2][2]*z;
+	  T[3*i] = rot[0][0]*x + rot[0][1]*y + rot[0][2]*z;
+	  T[3*i+1] = rot[1][0]*x + rot[1][1]*y + rot[1][2]*z;
+	  T[3*i+2] = rot[2][0]*x + rot[2][1]*y + rot[2][2]*z;
 	}
+      Conformation_traits::build(T.size(), T.begin(), T.end(), C);
     }
 
     template <class CovalentStructure, class ConformationType>
@@ -405,9 +410,9 @@ namespace SBL
     }
 
     template <class CovalentStructure, class ConformationType>
-    std::vector<typename T_Canonize_conformation <CovalentStructure, ConformationType>::FT> 
+    ConformationType
     T_Canonize_conformation <CovalentStructure, ConformationType>::
-    get_center_of_mass(const std::vector<FT>& C)const
+    get_center_of_mass(const ConformationType& C)const
     {
       std::vector<FT> com(3, 0);
       for(std::size_t i = 0; i < Conformation_traits::dimension(C)/3; i++)
@@ -420,7 +425,9 @@ namespace SBL
       com[0] /= (Conformation_traits::dimension(C)/3);
       com[1] /= (Conformation_traits::dimension(C)/3);
       com[2] /= (Conformation_traits::dimension(C)/3);
-      return com;
+      ConformationType T;
+      Conformation_traits::build(com.size(), com.begin(), com.end(), T);
+      return T;
     }
 
     template <class CovalentStructure, class ConformationType>
@@ -514,7 +521,7 @@ namespace SBL
     template <class CovalentStructure, class ConformationType>
     void
     T_Canonize_conformation <CovalentStructure, ConformationType>::
-    build_segment_from_covalent_structure(const CovalentStructure& S, const ConformationType& C, const std::vector<FT>& com, Particle_rep Ca, int n, Canonized_segment& segment, bool use_virtual_atom)const
+    build_segment_from_covalent_structure(const CovalentStructure& S, const ConformationType& C, const ConformationType& com, Particle_rep Ca, int n, Canonized_segment& segment, bool use_virtual_atom)const
     {
 
       Point_3 CAp(S.get_x(C, Ca), S.get_y(C, Ca), S.get_z(C, Ca));

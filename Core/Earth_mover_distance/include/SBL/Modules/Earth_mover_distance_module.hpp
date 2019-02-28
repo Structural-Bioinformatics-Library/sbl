@@ -525,7 +525,7 @@ namespace SBL
     T_Earth_mover_distance_module<ModuleTraits>::
     dump_transportation_plan(TransportationPlan& tplan, std::ostream& out)const
     {
-      tplan.dump(out);
+      //tplan.dump(out);
 
       unsigned prec = out.precision();
       out << std::setprecision(5);

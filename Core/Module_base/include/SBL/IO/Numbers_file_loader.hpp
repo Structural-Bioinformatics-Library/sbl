@@ -64,7 +64,7 @@ namespace SBL
   {
 
     //List of classes
-    template <class FT> class T_Numbers_file_loader;
+    template <class FT, class Tag> class T_Numbers_file_loader;
 
     /**
        \sbl_add_package_main_class{Module_base, T_Numbers_file_loader,  
@@ -73,7 +73,7 @@ namespace SBL
        \tparam FT  Type of the numbers to load.
        }
     */
-    template <class FT>
+    template <class FT, class Tag = void>
     class T_Numbers_file_loader : public SBL::IO::Loader_base
     {
 
@@ -81,7 +81,7 @@ namespace SBL
 
     public:
   
-      typedef T_Numbers_file_loader<FT>   Self;
+      typedef T_Numbers_file_loader<FT, Tag>   Self;
 
       typedef SBL::IO::Loader_base                             Base;
 
@@ -177,11 +177,11 @@ namespace SBL
 
     //Implementation
 
-    template <class FT>
-    std::vector<std::string> T_Numbers_file_loader<FT>::s_file_names;
+    template <class FT, class Tag>
+    std::vector<std::string> T_Numbers_file_loader<FT, Tag>::s_file_names;
 
-    template <class FT>
-    T_Numbers_file_loader<FT>::
+    template <class FT, class Tag>
+    T_Numbers_file_loader<FT, Tag>::
     T_Numbers_file_loader(const std::string& tag, const std::string& helper, const std::string& option_name)
       : Base(),
 	m_tag(tag),
@@ -190,9 +190,9 @@ namespace SBL
     {
     }
 
-    template <class FT>
+    template <class FT, class Tag>
     boost::program_options::options_description
-    T_Numbers_file_loader<FT>::
+    T_Numbers_file_loader<FT, Tag>::
     add_options(void)const
     {
       boost::program_options::options_description options(this->m_tag);
@@ -203,77 +203,77 @@ namespace SBL
       return options;
     }
 
-    template <class FT>
+    template <class FT, class Tag>
     std::vector<std::string>&
-    T_Numbers_file_loader<FT>::
+    T_Numbers_file_loader<FT, Tag>::
     get_file_names(void)
     {
       return Self::s_file_names;
     }
       
-    template <class FT>
-    const typename T_Numbers_file_loader<FT>::Data_vector&
-    T_Numbers_file_loader<FT>::
+    template <class FT, class Tag>
+    const typename T_Numbers_file_loader<FT, Tag>::Data_vector&
+    T_Numbers_file_loader<FT, Tag>::
     get_all_data(void)const
     {
       return this->m_data;
     }
 
-    template <class FT>
-    typename T_Numbers_file_loader<FT>::Data_vector&
-    T_Numbers_file_loader<FT>::
+    template <class FT, class Tag>
+    typename T_Numbers_file_loader<FT, Tag>::Data_vector&
+    T_Numbers_file_loader<FT, Tag>::
     get_all_data(void)
     {
       return this->m_data;
     }
 
-    template <class FT>
+    template <class FT, class Tag>
     unsigned
-    T_Numbers_file_loader<FT>::
+    T_Numbers_file_loader<FT, Tag>::
     get_number_of_data(void)const
     {
       return this->m_data.size();
     }
 
-    template <class FT>
+    template <class FT, class Tag>
     const std::vector<FT>&
-    T_Numbers_file_loader<FT>::
+    T_Numbers_file_loader<FT, Tag>::
     get_data(unsigned i)const
     {
       assert(i < this->get_number_of_data());
       return this->m_data[i];
     }
 
-    template <class FT>
+    template <class FT, class Tag>
     std::vector<FT>&
-    T_Numbers_file_loader<FT>::
+    T_Numbers_file_loader<FT, Tag>::
     get_data(unsigned i)
     {
       assert(i < this->get_number_of_data());
       return this->m_data[i];
     }
 
-    template <class FT>
+    template <class FT, class Tag>
     const std::vector<FT>&
-    T_Numbers_file_loader<FT>::
+    T_Numbers_file_loader<FT, Tag>::
     get_data(void)const
     {
       assert(this->get_number_of_data() == 1);
       return this->m_data.front();
     }
 
-    template <class FT>
+    template <class FT, class Tag>
     std::vector<FT>&
-    T_Numbers_file_loader<FT>::
+    T_Numbers_file_loader<FT, Tag>::
     get_data(void)
     {
       assert(this->get_number_of_data() == 1);
       return this->m_data.front();
     }
 
-    template <class FT>
+    template <class FT, class Tag>
     std::string
-    T_Numbers_file_loader<FT>::
+    T_Numbers_file_loader<FT, Tag>::
     get_output_prefix(void)const
     {
       std::ostringstream prefix_oss;
@@ -291,9 +291,9 @@ namespace SBL
       return prefix_oss.str();
     }
 
-    template <class FT>
+    template <class FT, class Tag>
     bool
-    T_Numbers_file_loader<FT>::
+    T_Numbers_file_loader<FT, Tag>::
     check_options(std::string& message)const
     {
       std::ostringstream oss;
@@ -313,9 +313,9 @@ namespace SBL
       return true;
     }
 
-    template <class FT>
+    template <class FT, class Tag>
     bool
-    T_Numbers_file_loader<FT>::
+    T_Numbers_file_loader<FT, Tag>::
     load(unsigned verbose, std::ostream& out)
     {
       this->m_data.clear();
@@ -340,16 +340,15 @@ namespace SBL
 	      return false;
 	    }
 	}
-      
       if(verbose)
 	this->statistics(out);
       
       return true;
     }
 
-    template <class FT>
+    template <class FT, class Tag>
     void
-    T_Numbers_file_loader<FT>::
+    T_Numbers_file_loader<FT, Tag>::
     statistics(std::ostream& out)const
     {
       out << "Number of loaded files: " << this->m_data.size() << std::endl;

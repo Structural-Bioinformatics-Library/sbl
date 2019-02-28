@@ -104,9 +104,9 @@
 #include <SBL/Models/Conformations_file_loader.hpp>
 #endif
 
-#ifndef _SBL_MODELS_CONFORMATION_TRAITS_VECTOR_HPP_
-#include <SBL/Models/Conformation_traits_vector.hpp>
-#endif
+//#ifndef _SBL_MODELS_CONFORMATION_TRAITS_VECTOR_HPP_
+//#include <SBL/Models/Conformation_traits_vector.hpp>
+//#endif
 
 #ifndef _SBL_CSB_PROTEIN_REPRESENTATION_HPP_
 #include <SBL/CSB/Protein_representation.hpp>

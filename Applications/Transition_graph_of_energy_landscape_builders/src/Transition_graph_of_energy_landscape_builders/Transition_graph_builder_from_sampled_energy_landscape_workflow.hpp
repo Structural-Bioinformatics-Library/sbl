@@ -102,8 +102,13 @@ public:
   //! \copydoc SBL::Models::T_Conformations_file_loader
   typedef SBL::Models::T_Conformations_file_loader<typename Traits::EL_sample_rep>           Conformations_loader;
 
+  struct energy_tag{};
   //! \copydoc SBL::IO::T_Numbers_file_loader
-  typedef SBL::IO::T_Numbers_file_loader<typename Traits::FT>                                 Energy_loader;
+  typedef SBL::IO::T_Numbers_file_loader<typename Traits::FT, energy_tag>                    Energy_loader;
+
+  struct weight_tag{};
+  //! \copydoc SBL::IO::T_Numbers_file_loader
+  typedef SBL::IO::T_Numbers_file_loader<typename Traits::FT, weight_tag>                    Weights_loader;
 
   //! \copydoc SBL::IO::T_Numbers_file_loader
   typedef SBL::IO::T_Numbers_file_loader<std::pair<unsigned, unsigned> >                      Pair_indices_loader;
@@ -132,6 +137,8 @@ private:
   Conformations_loader*                       m_conf_loader;
   
   Energy_loader*                              m_energy_loader;
+  
+  Weights_loader*                             m_weights_loader;
 
   Pair_indices_loader*                        m_sample_to_quench_loader;
 
@@ -188,7 +195,8 @@ template <class Traits>
 T_Transition_graph_builder_from_sampled_energy_landscape_workflow<Traits>::
 T_Transition_graph_builder_from_sampled_energy_landscape_workflow(const std::string& application_name, const std::string& specific_help)
   : m_workflow(application_name),
-    m_energy_loader(new Energy_loader("Energy Loader", "File providing one energy per conformation of an ensemble (txt file).", "energies")), 
+    m_energy_loader(new Energy_loader("Energy Loader", "File listing energies of conformations of an ensemble (with option --from-sampling).", "energies")), 
+    m_weights_loader(new Weights_loader("Weights Loader", "File listing energies of conformations of an ensemble (with option --from-DB).", "weights")), 
     m_sample_to_quench_loader(new Pair_indices_loader("Map Sample to Local Minimum Loader", "File listing the pairs of indices of (sample_i, local_min_i).", "samples-to-mins"))
 {
   this->m_workflow.add_helper("Compute the compressed transition graph associated to a sampled energy landscape based on nearest neighbors and watershed tranform analysis.\nThe input consists of conformations in PDB or Point_d format.\n" + specific_help);
@@ -201,6 +209,7 @@ T_Transition_graph_builder_from_sampled_energy_landscape_workflow<Traits>::
 ~T_Transition_graph_builder_from_sampled_energy_landscape_workflow(void)
 {
   delete this->m_energy_loader;
+  delete this->m_weights_loader;
   delete this->m_sample_to_quench_loader;
 }
 
@@ -241,9 +250,15 @@ initialize(void)
       tgb_module.get_minima() = &this->m_conf_loader->get_geometric_model_ensemble(0);
       tgb_module.get_transitions() = &this->m_conf_loader->get_geometric_model_ensemble(1);
       tgb_module.get_edges() = &this->m_sample_to_quench_loader->get_data(0);
+
+      if(this->m_weights_loader->get_number_of_data() > 0)
+	tgb_module.get_weights() = &this->m_weights_loader->get_data(0);
       
       for(unsigned i = 0; i < tgb_module.get_minima()->size(); i++)
-	SBL::Models::T_Conformation_traits<typename Traits::EL_sample_rep>::set_height((*tgb_module.get_minima())[i], this->m_energy_loader->get_data(0)[i]);
+	{
+	  SBL::Models::T_Conformation_traits<typename Traits::EL_sample_rep>::set_height((*tgb_module.get_minima())[i], this->m_energy_loader->get_data(0)[i]);
+	}
+      
       for(unsigned i = 0; i < tgb_module.get_transitions()->size(); i++)
 	SBL::Models::T_Conformation_traits<typename Traits::EL_sample_rep>::set_height((*tgb_module.get_transitions())[i], this->m_energy_loader->get_data(1)[i]);
     }
@@ -276,6 +291,7 @@ build(void)
 {
   this->m_conf_loader = this->m_workflow.template add_loader<Conformations_loader>("Conformations Loader");
   this->m_workflow.add_loader(*this->m_energy_loader, "Energies Loader");
+  this->m_workflow.add_loader(*this->m_weights_loader, "Weights Loader");
   this->m_workflow.add_loader(*this->m_sample_to_quench_loader, "Sample to Quench Map Loader");
 
   this->m_tgb = this->m_workflow.template register_module<TGB_module>("TG Builder from DB");
@@ -380,7 +396,7 @@ save_transition_graph(void)
 	    }
     }
 	
-  std::ofstream out((this->m_workflow.get_output_prefix() + "_weighted_transition_graph.xml").c_str());
+  std::ofstream out((this->m_workflow.get_output_prefix() + "_wtg.xml").c_str());
   boost::archive::xml_oarchive* archive = new boost::archive::xml_oarchive(out);
   *archive << boost::serialization::make_nvp("transition_graph", G);
   delete archive;

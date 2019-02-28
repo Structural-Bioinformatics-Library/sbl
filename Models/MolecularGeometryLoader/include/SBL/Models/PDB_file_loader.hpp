@@ -819,7 +819,8 @@ namespace SBL
 	    }
 
 	  //Get the missing residues, if any
-	  if(*res_ids.rbegin() > res_ids.size())
+	  int ss = res_ids.size();
+	  if(*res_ids.rbegin() > ss)
 	    {
 	      std::ostringstream oss;
 	      int id = 1;

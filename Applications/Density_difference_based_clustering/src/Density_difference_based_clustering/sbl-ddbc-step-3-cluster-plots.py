@@ -114,7 +114,7 @@ def read_CC(xmlFname = 'sbl-Morse-theory-based-analyzer-nng-euclid__sublevelsets
 
     basins = root.findall('.//sublevelsets_connected_components/item')
 
-    itemsPerBasin = [ [int(x.text) for x in b.findall('./item/index')] for b in basins]
+    itemsPerBasin = [ [int(x.text) for x in b.findall('./item')] for b in basins]
 
     cc = range(len(itemsPerBasin))
 

@@ -172,6 +172,8 @@ namespace SBL
 
       inline void set_report_at_end(bool b);
 
+      inline bool has_been_recorded(void)const;
+
       inline Exploration_parameters*& get_exploration_parameters(void);
 
       inline Exploration_algorithm*& get_exploration_algorithm(void);
@@ -287,6 +289,14 @@ namespace SBL
     }
 
     template <class ModuleTraits>
+    bool
+    T_Record_new_sample_module<ModuleTraits>::
+    has_been_recorded(void)const
+    {
+      return this->m_has_been_recorded;
+    }
+
+    template <class ModuleTraits>
     typename T_Record_new_sample_module<ModuleTraits>::EL_sample_type*&
     T_Record_new_sample_module<ModuleTraits>::
     get_extended_sample(void)
@@ -308,6 +318,7 @@ namespace SBL
     run(unsigned verbose, std::ostream& out)
     {
       this->m_has_been_recorded = this->m_explorer->insert(*this->m_parameters, this->m_extended_sample);
+   
     }
 
     template <class ModuleTraits>
@@ -449,7 +460,6 @@ namespace SBL
 		{
 		  out_minima << *this->m_explorer->get_last_minimum() << std::endl;
 		  out_menergies << Conformation_traits::get_height(*this->m_explorer->get_last_minimum()) << std::endl;
-		  std::cout << "adding energy" << std::endl;
 		}
               out_minima.close();
 	      out_menergies.close();
@@ -469,7 +479,7 @@ namespace SBL
     SBL::T_Conformation_to_PDB<EL_sample_type> to_pdb;
     if(this->m_nb_reports == 0)
       {
-	std::ofstream out_pdb_1((prefix + "_minima1.pdb").c_str());  
+	std::ofstream out_pdb_1((prefix + "_minimum1.pdb").c_str());  
 	to_pdb(*r, out_pdb_1);
 	out_pdb_1.close();
 	Conformation_traits::build(Conformation_traits::dimension(*r), Conformation_traits::begin(*r), Conformation_traits::end(*r), a);
@@ -494,7 +504,7 @@ namespace SBL
       }
 	
     std::ostringstream oss_pdb;
-    oss_pdb << prefix << "_minima" << this->m_explorer->get_number_of_samples() << ".pdb";
+    oss_pdb << prefix << "_minimum" << this->m_explorer->get_number_of_samples() << ".pdb";
     std::ofstream out_pdb(oss_pdb.str().c_str());  
     to_pdb(a, out_pdb);
     out_pdb.close();
@@ -502,7 +512,7 @@ namespace SBL
     std::ofstream out_vmd((prefix + "_minima.vmd").c_str());
     {
       SBL::IO::VMD_viewer viewer(out_vmd);
-      viewer.make_add_molecules_with_index((prefix + "_minima").c_str(), ".pdb", this->m_explorer->get_number_of_samples());
+      viewer.make_add_molecules_with_index((prefix + "_minimum").c_str(), ".pdb", this->m_explorer->get_number_of_samples());
       // if(this->m_nb_reports == 0)
 	{
 	  viewer.set_representation("vdw");

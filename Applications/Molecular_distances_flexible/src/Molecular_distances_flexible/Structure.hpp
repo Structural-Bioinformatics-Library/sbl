@@ -71,6 +71,8 @@ public:
 
   typedef typename Residue::Chain::Model::System::Secondary_structure_element::SSE_type            SSE_Type;
 
+  enum Atom_mode {CA, BACKBONE, HEAVY, ALL};
+
 private:
 
   //A pointer to the original residue
@@ -108,6 +110,64 @@ public:
     this->set_coordinates(this->m_res->atoms_begin(), this->m_res->atoms_end());
   }
 
+
+  //get the correct set of atoms depending on the specified atom mode
+  template <class OutputIterator>
+  inline void get_comparison_atoms(Atom_mode mode, OutputIterator out) const
+  {
+    if(mode == Atom_mode::CA)
+      {
+        *out = this->m_x;
+        *out = this->m_y;
+        *out = this->m_z;
+      }
+    else if (mode == Atom_mode::BACKBONE)
+      {
+        for(typename Residue::Atoms_const_iterator a_it = this->m_res->atoms_begin();
+            a_it != this->m_res->atoms_end();
+            a_it++)
+          {
+            if((a_it->atom_name().compare("CA") == 0) ||
+               (a_it->atom_name().compare("C") == 0) ||
+               (a_it->atom_name().compare("N") == 0))
+              {
+                *out = a_it->x();
+                *out = a_it->y();
+                *out = a_it->z();
+              }
+          }
+      }
+    else if (mode == Atom_mode::HEAVY)
+      {
+        for(typename Residue::Atoms_const_iterator a_it = this->m_res->atoms_begin();
+            a_it != this->m_res->atoms_end();
+            a_it++)
+          {
+            //do not load hydrogens
+            if(a_it->element().compare("H") == 0) continue;
+            *out = a_it->x();
+            *out = a_it->y();
+            *out = a_it->z();
+          }
+      }
+    else if (mode == Atom_mode::ALL)
+      {
+        for(typename Residue::Atoms_const_iterator a_it = this->m_res->atoms_begin();
+            a_it != this->m_res->atoms_end();
+            a_it++)
+          {
+            *out = a_it->x();
+            *out = a_it->y();
+            *out = a_it->z();
+          }
+      }
+    else
+      {
+        std::cerr << "Error: unrecognized atom mode..." << std::endl;
+        std::exit(0);
+      }
+  }
+
 private:
 
   template <class InputIterator>
@@ -122,6 +182,7 @@ private:
           break;
         }
   }
+
 
 public:
 
@@ -226,6 +287,8 @@ public:
   typedef T_Structure_from_alignment_residue<T_Alignment_residue<Residue> >                    Base;
 
   typedef typename Base::Alignment_unit                                                        Alignment_residue;
+
+  typedef typename Alignment_residue::Atom_mode                                                Atom_mode;
 
 public:
 

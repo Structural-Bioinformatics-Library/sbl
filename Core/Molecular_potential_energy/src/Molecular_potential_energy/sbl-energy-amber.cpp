@@ -7,7 +7,9 @@ struct Options
 {
   bool help;
 
-  std::string conformations_fn;
+
+  std::string confpoints_fn;
+  std::string confpdb_fn;
   std::string structure_fn;
   std::string parameters_fn;
   double      non_bonded_threshold;
@@ -17,7 +19,8 @@ struct Options
   
   inline Options(void)
     : help(false),
-      conformations_fn(""),
+      confpoints_fn(""),
+      confpdb_fn(""),
       structure_fn(""),
       parameters_fn(""),
       non_bonded_threshold(-1),
@@ -34,7 +37,8 @@ void parse_command_line(int argc, char *argv[], Options& options)
 
   description.add_options()
     ("help,h", boost::program_options::bool_switch(&options.help)->implicit_value(true)->default_value(false), "Print this help message")
-    ("conformations,c", boost::program_options::value<std::string>(&options.conformations_fn), "List of conformations")
+    ("conf-from-pdbs,c", boost::program_options::value<std::string>(&options.confpdb_fn), "File listing conformations as PDB files")
+    ("conf-from-points,C", boost::program_options::value<std::string>(&options.confpoints_fn), "File listing conformations as D points")
     ("structure,s", boost::program_options::value<std::string>(&options.structure_fn), "PDB file for the covalent structure of the molecule")
     ("parameters,p", boost::program_options::value<std::string>(&options.parameters_fn), "FFXML file for the force fields parameters")
     ("non-bonded-threshold,t", boost::program_options::value<double>(&options.non_bonded_threshold), "Threshold over non-bonded distances (non positive is ignored)")
@@ -65,8 +69,11 @@ int main(int argv, char** argc){
   Potential_energy_parameters_loader parameters_loader;
   
   structure_loader.add_input_file_name(options.structure_fn);
+  if(options.confpdb_fn.compare("") != 0)
+    conformation_loader.add_input_pdb_file_name(options.confpdb_fn);
+  if(options.confpoints_fn.compare("") != 0)
+    conformation_loader.add_input_points_file_name(options.confpoints_fn);
   structure_loader.set_loaded_water(options.load_water); 
-  conformation_loader.add_input_pdb_file_name(options.conformations_fn);
   conformation_loader.set_loaded_water(options.load_water);
   parameters_loader.set_file_name(options.parameters_fn);
   if(options.non_bonded_threshold > 0)
