@@ -38,7 +38,7 @@ typedef T_EMD_workflow<Traits>                                 Workflow;
 
 int main(int argc, char *argv[])
 {
-  Workflow workflow("sbl-emd-lrmsd", "This application is designed for transition graphs in lRMSD metric.");
+  Workflow workflow("sbl-emd-tg-lrmsd", "This application is designed for transition graphs in lRMSD metric.");
   workflow.start(argc, argv);
   return 0;
 }

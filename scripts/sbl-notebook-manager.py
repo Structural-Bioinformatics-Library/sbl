@@ -45,11 +45,14 @@ class Notebook_manager:
         self.packages_path_name  = []
 
     def get_package(self, package_name):
-        if os.path.exists("%s/Applications/%s" % (self.sbl, package_name)) and os.path.exists("%s/Applications/%s/demos/%s.ipynb" % (self.sbl, package_name, package_name)):
+        if os.path.exists("%s/Applications/%s" % (self.sbl, package_name)) and \
+           os.path.exists("%s/Applications/%s/demos/%s.ipynb" % (self.sbl, package_name, package_name)):
             return "%s/Applications/%s" % (self.sbl, package_name), package_name
-        if os.path.exists("%s/Core/%s" % (self.sbl, package_name)) and os.path.exists("%s/Core/%s/demos/%s.ipynb" % (self.sbl, package_name, package_name)):
+        if os.path.exists("%s/Core/%s" % (self.sbl, package_name)) and \
+           os.path.exists("%s/Core/%s/demos/%s.ipynb" % (self.sbl, package_name, package_name)):
             return "%s/Core/%s" % (self.sbl, package_name), package_name
-        if os.path.exists("%s/Models/%s" % (self.sbl, package_name)) and os.path.exists("%s/Models/%s/demos/%s.ipynb" % (self.sbl, package_name, package_name)):
+        if os.path.exists("%s/Models/%s" % (self.sbl, package_name)) and \
+           os.path.exists("%s/Models/%s/demos/%s.ipynb" % (self.sbl, package_name, package_name)):
             return "%s/Models/%s" % (self.sbl, package_name), package_name
         return None
 
@@ -86,8 +89,10 @@ class Notebook_manager:
 
         print("Generating html file %s/demos/%s.html" % (package, name))
         os.chdir( ("%s/demos" % package) )
-        cmd = "%s nbconvert --to=html --ExecutePreprocessor.enabled=True %s.ipynb" % \
-            (self.ipython, name)
+        cmd = "%s nbconvert --to=html --ExecutePreprocessor.enabled=True %s.ipynb" % (self.ipython, name)
+        if self.options.timeout:
+            cmd += " --ExecutePreprocessor.timeout=%d " %  int(self.options.timeout)
+
         print( ("Executing: %s" % cmd) )
         os.system(cmd)
 
@@ -139,12 +144,41 @@ class Notebook_manager:
         lines = os.popen(cmd).readlines()
         for line in lines: print(line.rstrip())
 
+        # merging all jupyter files
+        cmd = "find %s -iname jupyter.html" % self.sbl
+        lines = os.popen(cmd).readlines()
+        cmd = "pandoc -s "
+        for line in lines:
+            cmd += "%s " % line.rstrip()
+        cmd += " -o jupyter-all.html"
+        os.system(cmd)
+        print cmd
+
+    def join_all_notebooks(self):
+        # use ipynb files -- not a good idea since files are too large
+        #cmd = "find %s -type f \( -iname \"*.ipynb\" -and -not -iname \"\.ipynb\" -and -not -iname \"*checkpoint*\" \)" % self.sbl
+        #lines = os.popen(cmd).readlines()
+
+        # use html files
+        cmd = "find %s -iname jupyter.html" % self.sbl
+        lines = os.popen(cmd).readlines()
+
+        cmd = "pandoc -s " # output is standalone file
+        for line in lines:
+            cmd += "%s " % line.rstrip()
+        cmd += " -o jupyter-all.html"
+        os.system(cmd)
+        print cmd
 
     def run(self):
 
         if self.options.list_packages:
             self.list_all_notebooks()
             return
+        if self.options.join_notebooks:
+            self.join_all_notebooks()
+            return
+
 
         print("Gathering packages")
         if options.package_name:
@@ -185,9 +219,10 @@ parser.add_option("-p","--package", dest="package_name", type="string", help="Na
 parser.add_option("-P","--Packages", dest="packages_list", type="string",  help="Filepath to a text file listing the packages containing ipynb files")
 parser.add_option("-A","--All", dest="all_packages", action="store_true", default=False, help="Parse all packages and find all packages containing a ipynb file")
 parser.add_option("-m","--mode", dest="mode", type="string",  default="all", help="Mode : update|check|all")
-parser.add_option("-L","--list", dest="list_packages", action="store_true", default=False, help="List pacakges with a notebook")
+parser.add_option("-L","--list", dest="list_packages", action="store_true", default=False, help="List packages with a notebook")
+parser.add_option("-j","--join", dest="join_notebooks", action="store_true", default=False, help="Join all notebooks into single html file")
 
-
+parser.add_option("-t","--timeout", dest="timeout", type="string", help="Time out in seconds")
 
 (options, args) = parser.parse_args()
 proj = Notebook_manager(options)
