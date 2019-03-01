@@ -31,9 +31,10 @@ int main(int argc, char *argv[]){
       ("help,h", "Produce this help message")
       ("filename,f", boost_po::value<std::string>(), "Input file must have .pdb suffix.")
       ("alpha,a", boost_po::value<float>()->default_value(1.4),  "Alpha value for alpha complex.")
-      ("edges,e", boost_po::value<bool>()->default_value(false),  "Dump edges")
-      ("triangles,t", boost_po::value<bool>()->default_value(false),  "Dump triangles")
-      ("cells,c", boost_po::value<bool>()->default_value(false),  "Dump cells ie tets")
+      ("edges,e", boost_po::bool_switch()->default_value(false),  "Dump edges")
+      ("triangles,t", boost_po::bool_switch()->default_value(false),  "Dump triangles")
+      ("cells,c", boost_po::bool_switch()->default_value(false),  "Dump cells ie tets")
+      ("classification,l", boost_po::bool_switch()->default_value(false),  "Dump atomid with alpha shape classification")
       ;
   
     boost_po::variables_map vm;        
@@ -101,6 +102,44 @@ int main(int argc, char *argv[]){
       }
     edges_file.close();
   }//edges
+  // Dump Atom id and classification
+  //i===============================================================================
+  if ( vm["classification"].as<bool>()){
+      std::string ofname_classification = boost::regex_replace(ifname, re_dot_pdb, "-alpha-complex-atom-classification.txt");
+      std::cout << boost::format("Dumping atomid with alpha shape classification for file %s and alpha value=%.2f into output file %s\n") % ifname % alpha % ofname_classification;
+      std::cout << std::flush;
+
+      std::ofstream classification_file;
+      classification_file.open( ofname_classification );  //"Alpha_complex_atom_classification_pdb_"+pdb_code+".txt");
+
+      for(Alpha_complex::Finite_vertices_iterator  it = A.finite_vertices_begin() ; it != A.finite_vertices_end()   ; it++) {
+
+          typename Alpha_complex::Vertex_handle v1 = it;
+          if (v1->has_particle()){
+                typename Particle_traits::Particle_type w1 = v1->get_particle();
+              if(A.classify(v1)==Alpha_complex::EXTERIOR){
+                  classification_file << w1.atom_serial_number() << " " << "exterior" << std::endl;
+              }
+              else {
+                  if(A.classify(v1)==Alpha_complex::INTERIOR){
+                      classification_file << w1.atom_serial_number() << " " << "interior" << std::endl;
+                  }
+                  else {
+                      if(A.classify(v1)==Alpha_complex::SINGULAR){
+                          classification_file << w1.atom_serial_number() << " " << "singular" << std::endl;
+                      }
+                      else{
+                          if(A.classify(v1)==Alpha_complex::REGULAR){
+                              classification_file << w1.atom_serial_number() << " " << "regular" << std::endl;
+                          }
+                      }
+                  }
+              }
+
+          }
+      }
+      classification_file.close();
+  }//classification
 
   if ( vm["edges"].as<bool>() ||  vm["edges"].as<bool>()){
      {std::cerr << "Not implemented yet"; exit(EXIT_FAILURE);}
