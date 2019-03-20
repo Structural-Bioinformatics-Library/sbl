@@ -257,5 +257,16 @@ Third, the module is run and statistics are printed.
 
 \include example_alpha_complex_of_molecular_model_module.cpp
 
+\section  sec-alpha-complex-molecular-model-applications Applications
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+This package also offers the following application(s):
+
+\li <b> sbl-alpha-complex-of-molecular-model.exe</b>: a program
+computing the alpha complex of a molecular model from a PDB file, and
+dumping information on vertices (atom id and their status in the
+alpha-complex) and edges (pairs of atom ids) found in the
+alpha-complex for the given alpha.
+
 \sbl_end_package_user_manual{Alpha_complex_of_molecular_model}
 */
