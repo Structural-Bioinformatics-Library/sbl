@@ -521,7 +521,7 @@ namespace SBL
       inline unsigned get_number_of_time_steps(void)const;
 
       //! Access to the time of the ith reset (starting at 1).
-      inline const double& get_time(Vertex u)const;
+      inline double get_time(Vertex u)const;
 
       //! Return the sum of all times recorded at each reset.
       inline double get_total_time(void)const;
@@ -1621,10 +1621,13 @@ namespace SBL
     }
 
     template <class Dummy>
-    const double&
+    double
     T_Module_based_workflow<Dummy>::get_time(Vertex u)const
     {
-      return this->m_times.find(u)->second;
+      if(this->m_times.find(u) != this->m_times.end())
+	return this->m_times.find(u)->second;
+      else
+	return 0;
     }
 
     template <class Dummy>
