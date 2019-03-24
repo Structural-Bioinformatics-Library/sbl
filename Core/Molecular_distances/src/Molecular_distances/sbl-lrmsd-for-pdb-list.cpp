@@ -2,9 +2,7 @@
 
 #include "sbl_lrmsd.hpp"
 #include <SBL/Models/Conformations_file_loader.hpp>
-#include <SBL/Models/PDB_file_loader.hpp>
 typedef SBL::Models::T_Conformations_file_loader<>               File_loader;
-typedef SBL::Models::T_PDB_file_loader<>                         PDB_loader;
 
 int main(int argc, char *argv[])
 {
