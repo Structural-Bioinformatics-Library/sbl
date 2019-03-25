@@ -425,6 +425,8 @@ namespace SBL
       else
         {
           C = Matrix::Zero(dimension, dimension);
+	  std::size_t cols = Y.cols();
+          for (std::size_t i = 0; i < cols; i++)
             C += this->m_weights[i] * Y.col(i) * (X.col(i)).transpose();
         }
 
