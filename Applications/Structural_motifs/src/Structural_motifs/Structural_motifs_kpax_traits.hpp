@@ -111,9 +111,11 @@
 #include <SBL/CSB/Particle_info_for_proteins.hpp>
 #endif
 
-#ifndef _SBL_MODELS_CONFORMATIONS_TRAITS_VECTOR_HPP_
-#include <SBL/Models/Conformation_traits_point_d.hpp>
-//#include <SBL/Models/Conformation_traits_vector.hpp>
+//Point_d is an immutable DS, while vector is too much general to be
+//used in complex workflows (problems with serialization). Use
+//Conformation_as_vector, that is a specialization of vector instead
+#ifndef _SBL_MODELS_CONFORMATIONS_TRAITS_VECTOR_SPECIALIZED_HPP_
+#include <SBL/Models/Conformation_traits_vector_specialized.hpp>
 #endif
 
 #ifndef _SBL_CSB_MOLECULAR_COVALENT_STRUCTURE_HPP_
@@ -213,10 +215,7 @@ struct T_Structural_motifs_traits
 
   //------------------------- Protein representation -------------------------------------//
 
-  typedef CGAL::Cartesian_d<double> K;
-  typedef K::Point_d                              Conformation;
-  //Conformation to compute distances (lRMSD, etc...)
-  // typedef std::vector<double>                                                                                        Conformation;
+  typedef SBL::Models::T_Conformation_as_vector<double>                                                              Conformation;
 
   //Particle info with ESBTL (builds the hierchical information from the PDB)
   typedef SBL::CSB::T_Particle_info_for_proteins<Particle_traits>                                                    Particle_info;

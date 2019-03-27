@@ -21,6 +21,9 @@ typedef std::vector<double>                                                     
 namespace boost_po = boost::program_options;
 
 
+// From Alpha_shape_2.h: enum Classification_type {EXTERIOR, SINGULAR, REGULAR, INTERIOR};
+const char *classification_names[] = {"EXTERIOR", "SINGULAR", "REGULAR", "INTERIOR"};
+
 int main(int argc, char *argv[]){
 
 
@@ -34,7 +37,7 @@ int main(int argc, char *argv[]){
       ("edges,e", boost_po::bool_switch()->default_value(false),  "Dump edges")
       ("triangles,t", boost_po::bool_switch()->default_value(false),  "Dump triangles")
       ("cells,c", boost_po::bool_switch()->default_value(false),  "Dump cells ie tets")
-      ("classification,l", boost_po::bool_switch()->default_value(false),  "Dump atomid with alpha shape classification")
+      ("vertex classification,l", boost_po::bool_switch()->default_value(false),  "Dump atomid with alpha shape classification status (ext, singular, regular, interior")
       ;
   
     boost_po::variables_map vm;        
@@ -97,7 +100,8 @@ int main(int argc, char *argv[]){
 	if (v1->has_particle() && v2->has_particle()){
           typename Particle_traits::Particle_type w1 = v1->get_particle();
           typename Particle_traits::Particle_type w2 = v2->get_particle();
-          edges_file << w1.atom_serial_number() << " " << w2.atom_serial_number() << std::endl;
+	  int a = w1.atom_serial_number(), b  = w2.atom_serial_number();
+          edges_file << std::min(a,b) << " " << std::max(a,b) << std::endl;
 	}
       }
     edges_file.close();
@@ -141,6 +145,28 @@ int main(int argc, char *argv[]){
       classification_file.close();
   }//classification
 
+  // Dump Atom id and classification
+  //i===============================================================================
+  if ( vm["classification"].as<bool>()){
+      std::string ofname_classification = boost::regex_replace(ifname, re_dot_pdb, "-alpha-complex-atom-classification.txt");
+      std::cout << boost::format("Dumping atomid with alpha shape classification for file %s and alpha value=%.2f into output file %s\n") % ifname % alpha % ofname_classification;
+      std::cout << std::flush;
+
+      std::ofstream classification_file;
+      classification_file.open( ofname_classification );  //"Alpha_complex_atom_classification_pdb_"+pdb_code+".txt");
+
+      for(Alpha_complex::Finite_vertices_iterator  it = A.finite_vertices_begin() ; it != A.finite_vertices_end()   ; it++) {
+          typename Alpha_complex::Vertex_handle v1 = it;
+          if (v1->has_particle()){
+                typename Particle_traits::Particle_type w1 = v1->get_particle();
+		boost::format fm("%d %s"); fm %  w1.atom_serial_number() % classification_names[A.classify(v1)] ;
+		classification_file << fm;
+	  }
+      }
+      classification_file.close();
+  }
+
+  
   if ( vm["edges"].as<bool>() ||  vm["edges"].as<bool>()){
      {std::cerr << "Not implemented yet"; exit(EXIT_FAILURE);}
   }

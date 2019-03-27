@@ -10,5 +10,4 @@ if(SBL_FOUND)
   if(NOT SBL_MISSING_DEPENDENCIES)
     create_sbl_application(sbl-alpha-complex-of-molecular-model)
   endif()
-  
 endif()

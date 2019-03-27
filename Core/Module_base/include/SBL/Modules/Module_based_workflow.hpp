@@ -384,6 +384,8 @@ namespace SBL
 
       bool                                                              m_report_options;
 
+      bool                                                              m_quiet_collections;
+      
       bool                                                              m_is_module_uid_prefix;
       
       int                                                              m_module_uid_prefix;
@@ -519,7 +521,7 @@ namespace SBL
       inline unsigned get_number_of_time_steps(void)const;
 
       //! Access to the time of the ith reset (starting at 1).
-      inline const double& get_time(Vertex u)const;
+      inline double get_time(Vertex u)const;
 
       //! Return the sum of all times recorded at each reset.
       inline double get_total_time(void)const;
@@ -961,6 +963,7 @@ namespace SBL
 	m_is_colored_log(false),
 	m_report_at_end(false),
 	m_report_options(false),
+	m_quiet_collections(false),
 	m_is_module_uid_prefix(false),
 	m_module_uid_prefix(1)
 
@@ -1027,22 +1030,28 @@ namespace SBL
 
       if(verbose == 2)
 	this->get_module(u).run(0, out);
-      else
-	this->get_module(u).run(verbose, out);
+      else{
+	if(this->is_modules_collection_vertex(u) && this->m_quiet_collections)
+	  this->get_module(u).run(0, out);
+	else
+	  this->get_module(u).run(verbose, out);
+      }
 
-      if(!this->is_logical_module_vertex(u) && !this->is_condition_module_vertex(u) && verbose > 1)
-	{
-	  if(this->m_is_colored_log)
-	    out << "\x1b[32;4m";
-	  out << "Statistics";
-	  if(this->m_is_colored_log)
-	    out << "\x1b[0m" << "\x1b[32m";
-	  out << ":"  << std::endl;
-	  this->get_module(u).statistics(out);
-	  if(this->m_is_colored_log)
-	    out << "\x1b[0m";
-	  out << std::endl;
-	}
+      if(!this->is_modules_collection_vertex(u) || !this->m_quiet_collections){
+	if(!this->is_logical_module_vertex(u) && !this->is_condition_module_vertex(u) && verbose > 1)
+	  {
+	    if(this->m_is_colored_log)
+	      out << "\x1b[32;4m";
+	    out << "Statistics";
+	    if(this->m_is_colored_log)
+	      out << "\x1b[0m" << "\x1b[32m";
+	    out << ":"  << std::endl;
+	    this->get_module(u).statistics(out);
+	    if(this->m_is_colored_log)
+	      out << "\x1b[0m";
+	    out << std::endl;
+	  }
+      }
       
       if(!this->m_report_at_end)
 	if(!this->is_logical_module_vertex(u) && !this->is_condition_module_vertex(u) && this->is_to_be_reported(u))
@@ -1447,7 +1456,10 @@ namespace SBL
 	 "Make all reports at the end rather than at each step.")
 	("report-options",
 	 boost::program_options::bool_switch(&this->m_report_options)->default_value(false), 
-	 "Creates a XML file listing the value of all options used for this run.");
+	 "Creates a XML file listing the value of all options used for this run.")
+	("quiet-collection",
+	 boost::program_options::bool_switch(&this->m_quiet_collections)->default_value(false), 
+	 "If set, collections of modules do not print any statistics during and after the run.");
       
     }
 
@@ -1609,10 +1621,13 @@ namespace SBL
     }
 
     template <class Dummy>
-    const double&
+    double
     T_Module_based_workflow<Dummy>::get_time(Vertex u)const
     {
-      return this->m_times.find(u)->second;
+      if(this->m_times.find(u) != this->m_times.end())
+	return this->m_times.find(u)->second;
+      else
+	return 0;
     }
 
     template <class Dummy>

@@ -208,10 +208,10 @@ public:
   typedef SBL::Modules::T_Filtration_graph_module<Traits,
                                                   typename Traits::Filtration_graph_builder_SFD>                               Filtration_graph_SFD_module;
 
-  //! \copydoc SBL::Modules::T_Morse_theory_based_analyzer_for_weighted_graph_module
+  //! \copydoc SBL::Modules::T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module
   typedef SBL::Modules::T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module<Traits,
-                                                                                       typename Traits::Filtration_graph_SFD,
-                                                                                       typename Traits::Get_weight_for_SFD>    MTB_analyzer_SFD_module;
+										       typename Traits::Filtration_graph_SFD,
+										       typename Traits::Get_weight_for_SFD>    MTB_analyzer_SFD_module;
 
   //! \copydoc SBL::Modules::T_Morse_theory_based_analyzer_for_weighted_graph_module
   typedef SBL::Modules::T_Morse_theory_based_analyzer_for_weighted_graph_module<Traits,
@@ -628,6 +628,8 @@ add_workflow_options()
     ("use-cd-filtration",
      boost::program_options::bool_switch(&this->s_cd_filtration)->default_value(false),
      "Use the conserved distances filtration rather than the space filling model. ");
+  //("no-popup-sfd", boost::program_options::bool_switch(&MTB_analyzer_SFD_module::get_no_popup())->default_value(false)->implicit_value(true),"Prevent the graphical display of the persistence diagram and the disconnectivity forest.")
+  //("no-popup-cd", boost::program_options::bool_switch(&MTB_analyzer_CD_module::get_no_popup())->default_value(false)->implicit_value(true),"Prevent the graphical display of the persistence diagram and the disconnectivity forest.");
   this->m_workflow.add_options(this->m_options, false);
   
 }
