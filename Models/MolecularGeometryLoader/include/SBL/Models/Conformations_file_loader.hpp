@@ -265,6 +265,9 @@ namespace SBL
       //! \brief Add manually the name of an input PDB file.
       static inline void add_input_pdb_file_name(const std::string& file_name);
 
+
+      inline bool load_ensemble_from_one_pdb(const std::string& file_name);
+
       //! \brief Add manually the name of an input Points file.
       static inline void add_input_points_file_name(const std::string& file_name);
       
@@ -323,6 +326,7 @@ namespace SBL
       inline std::string get_name(void)const;
 
       inline bool check_options(std::string& message)const;
+
 
       //! @}
       //! \name Internal
@@ -840,6 +844,15 @@ namespace SBL
 	  pdb_file_names.push_back(pdb_file_name);
 	}
       in.close();
+      return this->load_ensemble_from_pdb(pdb_file_names.begin(), pdb_file_names.end());
+    }
+    template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
+    bool
+    T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::
+    load_ensemble_from_one_pdb(const std::string& file_name)
+    {
+      std::list<std::string> pdb_file_names;
+      pdb_file_names.push_back(file_name);
       return this->load_ensemble_from_pdb(pdb_file_names.begin(), pdb_file_names.end());
     }
 
