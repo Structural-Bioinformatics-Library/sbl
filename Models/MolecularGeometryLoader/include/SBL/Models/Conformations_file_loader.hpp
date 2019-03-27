@@ -77,6 +77,11 @@
 #include <CGAL/Cartesian_d.h>
 #endif
 
+#ifndef _BOOST_REGEX_HPP_
+#define _BOOST_REGEX_HPP_
+#include <boost/regex.hpp>
+#endif
+
 #include<SBL/Models/Conformation_traits.hpp>
 
 namespace SBL
@@ -262,11 +267,9 @@ namespace SBL
       //! Return the name of the ith input file.
       inline const std::string& get_input_file_name(unsigned i)const;
 
-      //! \brief Add manually the name of an input PDB file.
+      //! \brief Add manually the name of an input PDB file or a text file PDB list.
       static inline void add_input_pdb_file_name(const std::string& file_name);
 
-
-      inline bool load_ensemble_from_one_pdb(const std::string& file_name);
 
       //! \brief Add manually the name of an input Points file.
       static inline void add_input_points_file_name(const std::string& file_name);
@@ -832,8 +835,15 @@ namespace SBL
     T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::
     load_ensemble_from_pdb(const std::string& file_name)
     {
-      bool reading_ok = true;
+      boost::regex reg("(.*\\.pdb)");
       std::list<std::string> pdb_file_names;
+          if(boost::regex_search(file_name, reg))
+	{
+	  pdb_file_names.push_back(file_name);
+	}
+	  else
+	{
+      bool reading_ok = true;
       std::ifstream in(file_name.c_str());
       while(!in.eof() && reading_ok)
 	{
@@ -844,15 +854,7 @@ namespace SBL
 	  pdb_file_names.push_back(pdb_file_name);
 	}
       in.close();
-      return this->load_ensemble_from_pdb(pdb_file_names.begin(), pdb_file_names.end());
-    }
-    template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
-    bool
-    T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::
-    load_ensemble_from_one_pdb(const std::string& file_name)
-    {
-      std::list<std::string> pdb_file_names;
-      pdb_file_names.push_back(file_name);
+        }
       return this->load_ensemble_from_pdb(pdb_file_names.begin(), pdb_file_names.end());
     }
 
