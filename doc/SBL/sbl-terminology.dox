@@ -861,9 +861,10 @@ section \ref def-decorating-models .
 
 When dealing with conformations, the same problem as section \ref
 def-loading-balls occurs. The simplest format for representing a
-conformation is a D-dimensional point, that is a concatenation of all
-the coordinates of the particles of a molecule. A file listing
-D-dimensional points as follows:
+conformation is a D-dimensional point,
+also known as the Point_d format, which
+ concatenation all coordinates of the particles of a line. 
+As an example, in dimension say 6, one line reads as : 
 
 \verbatim
 6 x_1 y_1 z_1 x_2 y_2 z_2
