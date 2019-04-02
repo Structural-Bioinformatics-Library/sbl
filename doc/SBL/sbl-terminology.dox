@@ -856,7 +856,7 @@ annotate these geometric particles using the annotators provided by
 the package \sbl_ref_package{ParticleAnnotator}, as explained in
 section \ref def-decorating-models .
 
-\subsection def-loading-d-points Loading D-dimensional points
+\subsection def-loading-d-points Loading D-dimensional points using the Point_d format
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 When dealing with conformations, the same problem as section \ref
