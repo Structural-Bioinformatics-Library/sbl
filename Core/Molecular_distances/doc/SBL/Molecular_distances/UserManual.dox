@@ -273,6 +273,9 @@ passed as arguments. The chains loaded can be selected.
 \li <b>sbl-lrmsd-for-pdb-list.exe</b> : computes the least-RMSD between
 any two conformations of a molecule defined in PDB files  listed in a given text file.
 
+\li <b> sbl-lrmsd-for-pdb-models.exe</b> : computes the least-RMSD between
+any two models found in a given PDB file.
+
 \li <b>sbl-binet-cauchy-for-pdb-pairs.exe</b> : computes the Binet Cauchy kernel score
 between two conformations of a molecule defined in two PDB files
 passed as arguments. The chains loaded can be selected.

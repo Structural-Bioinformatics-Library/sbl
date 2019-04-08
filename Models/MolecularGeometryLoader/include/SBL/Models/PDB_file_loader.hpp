@@ -304,6 +304,10 @@ namespace SBL
       //! Number of loaded PDB files.
       inline unsigned get_number_of_loaded_geometric_models(void)const;
 
+      //! Number of models in the ith PDB file
+      inline unsigned get_number_of_models_in_loaded_PDB(unsigned i)const;
+
+
       //! n-th ESBTL molecular model from the ith ESBTL system
       //! corresponding to the ith loaded PDB file (const).
       //! \pre there are at least (i+1) loaded PDB files.
@@ -599,6 +603,15 @@ namespace SBL
     get_number_of_loaded_geometric_models(void)const
     {
       return this->m_systems.size();
+    }
+
+    template <class ESBTLMolecularSystem, class PDBLineFormat>
+    unsigned
+    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineFormat>::
+    get_number_of_models_in_loaded_PDB(unsigned i)const
+    {
+      assert(i < this->get_number_of_loaded_geometric_models());
+      return (*this->m_systems[i])[0].number_of_models();
     }
 
     template <class ESBTLMolecularSystem, class PDBLineFormat>

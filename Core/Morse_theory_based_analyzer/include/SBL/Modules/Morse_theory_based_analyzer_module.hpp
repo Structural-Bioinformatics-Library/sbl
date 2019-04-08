@@ -238,6 +238,14 @@ namespace SBL
       //! \endcond
 
       //! @}
+      //! \name Parameters
+      //! @{
+    
+    public:
+
+      inline static bool& get_no_popup(void);
+
+      //! @}
       //! \name Input Accessors
       //! @{
     
@@ -723,6 +731,14 @@ namespace SBL
 
     //! \endcond
 
+    template <class ModuleTraits, class MorseSmaleWittenChainComplex>
+    bool&
+    T_Morse_theory_based_analyzer_module<ModuleTraits, MorseSmaleWittenChainComplex>::
+    get_no_popup(void)
+    {
+      return Self::s_no_popup;
+    }
+    
     template <class ModuleTraits, class MorseSmaleWittenChainComplex>
     MorseSmaleWittenChainComplex*&
     T_Morse_theory_based_analyzer_module<ModuleTraits, MorseSmaleWittenChainComplex>::
