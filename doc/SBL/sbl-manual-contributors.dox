@@ -208,6 +208,39 @@ up-to-date with the develop branch.
 
 In the following, we provide selected recommendations for C++ coding.
 
+\subsection contributor-algo-progs-output Algorithms,  programs and their output
+
+Programs from the SBL typically dump their output into xml files,
+which is especially convenient to parse these output and compute
+statistics -- see the package \sbl_ref_package{PALSE}.
+
+On the other hand, the algorithms themselves may dump run level
+statistics and/or concise high level statistics. Note that by high
+level statistics we refer to simple / overall statistics, as opposed
+to exhaustive statistics which are dumped into xml files. The level of
+information provided to the user is controlled by a <em>verbose
+level</em>, specified as follows:
+
+\li Verbose level 0 (default) : no output gets printed.
+
+\li Verbose level 1 (run level): the program prints intermediate statistics on the tasks performed.
+
+\li Verbose level 2  (final statistics): the program prints the final statistics.
+
+\li Verbose level 3 (all, implicit behavior if -v is used): run level + final statistics.
+
+
+Summarizing, the following is recommended:
+
+\li The implementation of algorithms should use a flage verbose whose
+semantics is that just decribed.
+
+\li Algorithms are integrated within workflows using so-called Modules
+-- see the package \sbl_ref_package{Module_base} , which offer a program line
+option --verbose. This option should be used to retrieve the verbose
+level passes to the algorithm at hand.
+
+
 \subsection contributor-coding-file  File organization
 
 \li First declare the list of classes implemented in the file.
