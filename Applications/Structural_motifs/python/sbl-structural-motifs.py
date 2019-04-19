@@ -276,12 +276,13 @@ class Structural_motifs_engine:
         cmd += " --allow-incomplete-chains -p %s" % self.options.occupancy
 
         # chains
-        cmd += " --pdb-file %s/%s --chains %s --pdb-file %s/%s --chains %s --directory-output %s  --module-uid --log --no-popup" % \
+        cmd += " --pdb-file %s/%s --chains %s --pdb-file %s/%s --chains %s --directory-output %s  --module-uid --log" % \
         (self.options.idir, ifname1, chain1, self.options.idir, ifname2, chain2, odir)
 
         # nb: for CD: PD are identiical, so that we compare the same points of the PD -> dist-threshold = 0
+        cmd += " --no-popup"
         if self.filtration == "sfd":
-            cmd += " --use-sfd-filtration --no-popup"
+            cmd += " --use-sfd-filtration"
 
         print(cmd)
         if self.options.dry:
