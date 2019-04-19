@@ -199,7 +199,10 @@ class Motifs_multiple_comparator:
         mp.set_size_lrmsd_values( "fatcat", t[0], t[1] )
         self.motifs.append(mp)
 
-    def plot(self):
+    def plot(self, title):
+        plt.title(title)
+
+        # successively add the data for all comparisons to the plot
         for mt in self.motifs:
             color = mt.get_color()
             label_motifs = "%s motifs" % mt.get_aligner()
@@ -304,9 +307,12 @@ class Structural_motifs_engine:
         # process all cases
         for i in range(0, len(self.tuples)):
             t = self.tuples[i]
+            pdb1 = re.sub(".pdb", "", t[0])
+            pdb2 = re.sub(".pdb", "", t[2])
+            title = "%s-%s" % (pdb1,pdb2)
 
             ofname_png = "%s/%s-%s-p%s.png" % \
-                (self.options.odir_png, re.sub(".pdb", "", t[0]), re.sub(".pdb", "", t[2]), self.options.occupancy)
+                (self.options.odir_png, pdb1, pdb2, self.options.occupancy)
 
             mm_comp = Motifs_multiple_comparator(self.options, ofname_png)
 
@@ -321,7 +327,7 @@ class Structural_motifs_engine:
                 elif aligner == "fatcat":
                     mm_comp.process_fatcat_entry(self.tuples[0][0])
 
-            mm_comp.plot()
+            mm_comp.plot(title)
 
         # cleanup
         os.system("rm tmp__persistence_diagram.txt tmp__persistence_diagram.plot tmp__persistence_diagram.pdf tmp__disconnectivity_forest.eps tmp__disconnectivity_forest.pdf score_points.txt iterative_alignment_statistics.txt")
