@@ -174,19 +174,19 @@ class Plateaux_computer:
             ax.add_patch(rect)
 
         ax.set_xticks(range(0, max(diameters) + 1))
-        ax.set_xlabel(r'$D$', fontsize=20)
-        ax.set_ylabel(r'$\Phi(D)$', fontsize=20)
+        ax.set_xlabel(r'$D$', fontsize=30)
+        ax.set_ylabel(r'$\Phi(D)$', fontsize=30)
 
         for tick in ax.xaxis.get_major_ticks():
-            tick.label.set_fontsize(16)
+            tick.label.set_fontsize(20)
 
         for tick in ax.yaxis.get_major_ticks():
-            tick.label.set_fontsize(16)
+            tick.label.set_fontsize(20)
 
         plt.setp(ax.get_yticklabels()[1], visible=False)    
         plt.setp(ax.get_xticklabels()[0], visible=False)
         ax.grid(True)
-        ax.legend(fontsize=16)
+        ax.legend(fontsize=30, loc='upper left')
         plt.show()
 
 parser = OptionParser()

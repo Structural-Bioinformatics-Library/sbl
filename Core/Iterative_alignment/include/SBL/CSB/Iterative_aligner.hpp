@@ -202,13 +202,14 @@ namespace SBL
         this->work(struct_1, struct_2, *it);
 
       //CONVEX HULL TEST
-      std::vector<Point_2> pareto;
-      CGAL::lower_hull_points_2(this->m_score_points.begin(), this->m_score_points.end(), std::back_inserter(pareto));
-      std::cout << "Pareto envelope with " << pareto.size() << " points: " << std::endl;
-      for(typename std::vector<Point_2>::iterator it = pareto.begin();
-          it != pareto.end();
-          it++)
-        std::cout << "(" << it->x() << ", " << it->y() << ")" << std::endl;
+      //XRT: THIS WAS REMOVED FOR THE MOMENT
+      // std::vector<Point_2> pareto;
+      // CGAL::lower_hull_points_2(this->m_score_points.begin(), this->m_score_points.end(), std::back_inserter(pareto));
+      // std::cout << "Pareto envelope with " << pareto.size() << " points: " << std::endl;
+      // for(typename std::vector<Point_2>::iterator it = pareto.begin();
+      //     it != pareto.end();
+      //     it++)
+      //   std::cout << "(" << it->x() << ", " << it->y() << ")" << std::endl;
 
       std::ofstream out_score("score_points.txt");
       for(typename std::vector<Point_2>::iterator it = this->m_score_points.begin();
@@ -494,7 +495,8 @@ namespace SBL
           if(cycle_length)
             {
               //output info
-              std::cout << "Converged to a " << cycle_length << "-cycle after " << i+1 << " iterations... " << std::endl;
+              //XRT: STAY QUIET FOR THE MOMENT
+              //std::cout << "Converged to a " << cycle_length << "-cycle after " << i+1 << " iterations... " << std::endl;
               //record number of iterations to convergence
               this->m_seed_iterations.push_back(i+1);
               //clear the recorded alignments
