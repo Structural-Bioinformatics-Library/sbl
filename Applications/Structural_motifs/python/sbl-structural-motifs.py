@@ -24,9 +24,12 @@
 #                 Romain Tetley
 # Contact       : sbl-contact@inria.fr
 
-# Use as follows:
-# /sbl-structural-motifs.py -i ../demos/pdb-fatcat-2003 -f ../demos/pdb-fatcat-2003/list-pairs-of-structures--fatcat-2003.txt -a three
 
+# Generating results
+# ./sbl-structural-motifs.py -i ../demos/pdb-fatcat-2003 -f ../demos/pdb-fatcat-2003/list-pairs-of-structures--fatcat-2003.txt -a three
+
+# Generating latex report
+# ./sbl-structural-motifs.py -f ../demos/pdb-fatcat-2003/list-pairs-of-structures--fatcat-2003.txt -t
 
 import pdb
 import re  #regular expressions
@@ -53,14 +56,23 @@ def getenv_or_die(name):
     else:
         return os.environ.get(name)
 
-def find_log_file(odir):
-    find_cmd = "find %s -name \"*__log.txt\"" % odir
-    tmp = os.popen(find_cmd).readlines()
-    print(tmp)
-    if not len(tmp)==1: sys.exit("Expecting one log file exactly")
-    log_fn = tmp[0].rstrip()
-    return log_fn
+# def find_log_file(odir):
+#     find_cmd = "find %s -name \"*__log.txt\"" % odir
+#     tmp = os.popen(find_cmd).readlines()
+#     print(tmp)
+#     if not len(tmp)==1: sys.exit("Expecting one log file exactly")
+#     log_fn = tmp[0].rstrip()
+#     return log_fn
 
+
+def find_file_in_output_directory(suffix, odir):
+
+    cmd = "find %s -name \"*%s\"" % (odir,suffix)
+    files = os.popen(cmd).readlines()
+    if len(files)!=1:
+        pdb.set_trace()
+        sys.exit(("Expected 1 file but got %d" % len(files)))
+    return files[0].rstrip()
 
 # Class parsing the results of a structural-motifs run, and storing all the information
 #i################################################################################
@@ -105,7 +117,7 @@ class Comparison_motifs_parser:
         aligner_re = re.compile("sbl-structural-motifs-chains-(\w+)__log.txt")
 
         #For initial alignment
-        log_fn = find_log_file( self.__results_directory__)
+        log_fn = find_file_in_output_directory("log.txt",  self.__results_directory__)
 
         aligner_rem = aligner_re.search(log_fn)
         if aligner_rem:
@@ -181,11 +193,11 @@ fatcat_results = {
 
 class Motifs_multiple_comparator:
 
-    def __init__(self, options, ofname_png):
+    def __init__(self, options, ofname_plot):
         self.options = options
 
         self.motifs = []
-        self.ofname_png = ofname_png
+        self.ofname_plot = ofname_plot
 
     def process_alignment(self, odir):
 
@@ -197,6 +209,7 @@ class Motifs_multiple_comparator:
         mp = Comparison_motifs_parser("irrelevant")
         t = fatcat_results[re.sub(".pdb", "", pdb1) ]
         mp.set_size_lrmsd_values( "fatcat", t[0], t[1] )
+        #pdb.set_trace()
         self.motifs.append(mp)
 
     def plot(self, title):
@@ -216,7 +229,7 @@ class Motifs_multiple_comparator:
                 plt.annotate(label, (mt.get_motif_sizes()[i], mt.get_motif_lrmsds()[i]))
 
         plt.legend(bbox_to_anchor=(0., 1.02, 1., .102), loc=3, ncol=2, mode="expand", borderaxespad=0.)
-        plt.savefig(self.ofname_png, bbox_inches="tight")
+        plt.savefig(self.ofname_plot, bbox_inches="tight", format="pdf")
 
         if not self.options.blind:
             plt.show()
@@ -229,6 +242,10 @@ class Structural_motifs_engine:
     def __init__(self, options):
         self.options = options
         self.tuples = []
+
+        self.plots_main = []
+        self.hasse_one = []
+        self.hasse_two  = []
 
         # we may use one, two or three aligners
         self.aligners = []
@@ -261,6 +278,23 @@ class Structural_motifs_engine:
             aux = re.split("\s+", line)
             self.tuples.append(aux)
 
+    # tag: one or two ie molecule1 or molecule2
+    # self.generate_hasse_pdf(odir, "hasse_diagram_one.dot", "one")
+    # self.generate_hasse_pdf(odir, "hasse_diagram_two.dot", "two")
+    def generate_hasse_pdf(self, odir, suffix, tag):
+        # generate the pdf file
+        dot = find_file_in_output_directory(suffix,  odir)
+        ofn_hasse_pdf = "%s-%s-hasse-%s.pdf" % (self.pdbid1, self.pdbid2, tag)
+        cmd = "dot %s -Tpdf -o %s/%s" % (dot, self.options.odir_plots, ofn_hasse_pdf)
+        os.system(cmd)
+
+        # store the pdf file
+        dot_pdf = find_file_in_output_directory(ofn_hasse_pdf,  self.options.odir_plots)
+        if tag=="one":
+            self.hasse_one.append(dot_pdf)
+        else:
+            self.hasse_two.append(dot_pdf)
+
     def process_two_structures(self, aligner, t):
         # output directory
         ifname1 = t[0]; chain1 = t[1]; ifname2 = t[2]; chain2 = t[3]
@@ -292,30 +326,72 @@ class Structural_motifs_engine:
         # list output files
         cmd = "ls %s" % odir
         ofnames = os.popen(cmd).readlines()
-        log_fn = find_log_file( odir )
+        log_fn = find_file_in_output_directory("log.txt",  odir)
         print("Log file:", log_fn)
+
+        # generate and store the pdf files for Hasse diagrams
+        self.generate_hasse_pdf(odir, "hasse_diagram_one.dot", "one")
+        self.generate_hasse_pdf(odir, "hasse_diagram_two.dot", "two")
+
         return odir
+
+    def latex_entry(self, file1, file2, file3):
+        tex = ""
+        tex += "\\clearpage\n\\centerline{\includegraphics[width=8cm]{%s}}\n\n" % file1
+        tex += "\\begin{tabular}{cc}\n"
+        tex += "\includegraphics[width=4cm]{%s}&\n" % file2
+        tex += "\includegraphics[width=4cm]{%s}\n"  % file3
+        tex += "\end{tabular}\n\n"
+        return tex
+
+    def latex(self):
+        # make sure output directory for plots exists
+        if not os.path.exists(self.options.odir_plots):
+            sys.exit( ("Could not find output directory %s" % self.options.odir_plots) )
+
+        # process all cases
+        tex = ""
+        for i in range(0, len(self.tuples)):
+            t = self.tuples[i]
+            self.pdbid1 = re.sub(".pdb", "", t[0])
+            self.pdbid2 = re.sub(".pdb", "", t[2])
+
+            # main fing
+            ofname_plot = "%s-%s-p%s.pdf" % (self.pdbid1, self.pdbid2, self.options.occupancy)
+            hasse_one = re.sub("-p[\w\d]+.pdf", "-hasse-one.pdf", ofname_plot)
+            hasse_two = re.sub("-p[\w\d]+.pdf", "-hasse-two.pdf", ofname_plot)
+
+            tex += self.latex_entry(ofname_plot, hasse_one, hasse_two)
+
+        fp = open( ("%s/all.tex" % self.options.odir_plots), "w")
+        fp.write(tex)
+        fp.close()
 
     # perform all comparisons
     def run(self):
         # list of cases to process: one case <=> one comparison
         self.load_tuples()
 
+        if self.options.tex:
+            self.latex()
+            sys.exit()
+
         # make sure output directory for plots exists
-        if not os.path.exists(self.options.odir_png):
-            os.system( ("mkdir -p %s" % self.options.odir_png) )
+        if not os.path.exists(self.options.odir_plots):
+            os.system( ("mkdir -p %s" % self.options.odir_plots) )
 
         # process all cases
         for i in range(0, len(self.tuples)):
             t = self.tuples[i]
-            pdb1 = re.sub(".pdb", "", t[0])
-            pdb2 = re.sub(".pdb", "", t[2])
-            title = "%s-%s" % (pdb1,pdb2)
+            self.pdbid1 = re.sub(".pdb", "", t[0])
+            self.pdbid2 = re.sub(".pdb", "", t[2])
 
-            ofname_png = "%s/%s-%s-p%s.png" % \
-                (self.options.odir_png, pdb1, pdb2, self.options.occupancy)
+            title = "%s-%s" % (self.pdbid1, self.pdbid2)
 
-            mm_comp = Motifs_multiple_comparator(self.options, ofname_png)
+            ofname_plot = "%s/%s-%s-p%s.pdf" % \
+                (self.options.odir_plots, self.pdbid1, self.pdbid2, self.options.occupancy)
+
+            mm_comp = Motifs_multiple_comparator(self.options, ofname_plot)
 
             for aligner in self.aligners:
 
@@ -326,12 +402,21 @@ class Structural_motifs_engine:
                     odir = self.process_two_structures("sbl-structural-motifs-chains-apurva.exe", self.tuples[i])
                     mm_comp.process_alignment(odir)
                 elif aligner == "fatcat":
-                    mm_comp.process_fatcat_entry(self.tuples[0][0])
+                    mm_comp.process_fatcat_entry(self.tuples[i][0])
 
+            # all aligners used: prepare aggregate figure
             mm_comp.plot(title)
+            self.plots_main.append(ofname_plot)
 
         # cleanup
         os.system("rm tmp__persistence_diagram.txt tmp__persistence_diagram.plot tmp__persistence_diagram.pdf tmp__disconnectivity_forest.eps tmp__disconnectivity_forest.pdf score_points.txt iterative_alignment_statistics.txt")
+
+        # check
+        print(self.plots_main)
+        print(self.hasse_one)
+        print(self.hasse_two)
+
+
 
 #options
 #i################################################################################
@@ -348,7 +433,9 @@ parser.add_option("-l", "--lrmsd-ratio", dest="lrmsd_ratio",  default="0.8", hel
 parser.add_option("-P", "--PD-dist-threshold", dest="ps_dist_threshold",  default="0.8", help="PD distance threshold")
 
 parser.add_option("-b", action="store_true", dest="blind", default=False, help="Blind ie do not show result")
-parser.add_option("-o", "--output-png-dir", dest="odir_png",  default="png", help="Output dir for png plots")
+parser.add_option("-o", "--output-png-dir", dest="odir_plots",  default="png", help="Output dir for png plots")
+
+parser.add_option("-t", action="store_true", dest="tex", default=False, help="Prepare latex summary file")
 
 (options, args) = parser.parse_args()
 proj = Structural_motifs_engine(options)
