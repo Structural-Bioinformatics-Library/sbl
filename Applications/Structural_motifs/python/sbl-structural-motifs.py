@@ -26,10 +26,14 @@
 
 
 # Generating results
-# ./sbl-structural-motifs.py -i ../demos/pdb-fatcat-2003 -f ../demos/pdb-fatcat-2003/list-pairs-of-structures--fatcat-2003.txt -a three
+# ./sbl-structural-motifs.py -i ../demos/fatcat-2003-pdb-files -f ../demos/fatcat-2003-pdb-files/list-pairs-of-structures--fatcat-2003.txt -a three
+
+# ./sbl-structural-motifs.py -i ../demos/fatcat-2003-pdb-files -f ../demos/fatcat-2003-pdb-files/misc.txt -a three
+
+
 
 # Generating latex report
-# ./sbl-structural-motifs.py -f ../demos/pdb-fatcat-2003/list-pairs-of-structures--fatcat-2003.txt -t
+# ./sbl-structural-motifs.py -f ../demos/fatcat-2003-pdb-files/list-pairs-of-structures--fatcat-2003.txt -t
 
 import pdb
 import re  #regular expressions
@@ -243,9 +247,12 @@ class Structural_motifs_engine:
         self.options = options
         self.tuples = []
 
-        self.plots_main = []
-        self.hasse_one = []
-        self.hasse_two  = []
+        self.pdbid1 = ""
+        self.pdbid2 = ""
+        self.pdbid12 = ""
+
+        self.scatter_plots = {}
+        self.hasse_diagrams = {}
 
         # we may use one, two or three aligners
         self.aligners = []
@@ -281,24 +288,21 @@ class Structural_motifs_engine:
     # tag: one or two ie molecule1 or molecule2
     # self.generate_hasse_pdf(odir, "hasse_diagram_one.dot", "one")
     # self.generate_hasse_pdf(odir, "hasse_diagram_two.dot", "two")
-    def generate_hasse_pdf(self, odir, suffix, tag):
+    def generate_hasse_pdf(self, odir, aligner_tag, dot_suffix, dot_tag):
         # generate the pdf file
-        dot = find_file_in_output_directory(suffix,  odir)
-        ofn_hasse_pdf = "%s-%s-hasse-%s.pdf" % (self.pdbid1, self.pdbid2, tag)
+        dot = find_file_in_output_directory(dot_suffix,  odir)
+        ofn_hasse_pdf = "%s-%s-hasse-%s.pdf" % (self.pdbid12, aligner_tag, dot_tag)
         cmd = "dot %s -Tpdf -o %s/%s" % (dot, self.options.odir_plots, ofn_hasse_pdf)
         os.system(cmd)
 
-        # store the pdf file
+        # return the pdf file of the Hasse diagram generated
         dot_pdf = find_file_in_output_directory(ofn_hasse_pdf,  self.options.odir_plots)
-        if tag=="one":
-            self.hasse_one.append(dot_pdf)
-        else:
-            self.hasse_two.append(dot_pdf)
+        return dot_pdf
 
-    def process_two_structures(self, aligner, t):
+    def process_two_structures(self, aligner, aligner_tag, t):
         # output directory
         ifname1 = t[0]; chain1 = t[1]; ifname2 = t[2]; chain2 = t[3]
-        odir = "results/%s/%s-%s--%s-%s" % (aligner, ifname1, chain1, ifname2, chain2)
+        odir = "results/%s/%s-%s--%s-%s" % (aligner_tag, ifname1, chain1, ifname2, chain2)
         if os.path.exists(odir):
             os.system( ("rm %s" % odir) )
         os.system( ("mkdir -p %s" % odir) )
@@ -330,19 +334,19 @@ class Structural_motifs_engine:
         print("Log file:", log_fn)
 
         # generate and store the pdf files for Hasse diagrams
-        self.generate_hasse_pdf(odir, "hasse_diagram_one.dot", "one")
-        self.generate_hasse_pdf(odir, "hasse_diagram_two.dot", "two")
+        hasse1 = self.generate_hasse_pdf(odir, aligner_tag, "hasse_diagram_one.dot", "one")
+        hasse2 = self.generate_hasse_pdf(odir, aligner_tag, "hasse_diagram_two.dot", "two")
 
+        if not self.hasse_diagrams.has_key(self.pdbid12):
+            self.hasse_diagrams[self.pdbid12] = [hasse1, hasse2]
+        else:
+            self.hasse_diagrams[self.pdbid12].append(hasse1)
+            self.hasse_diagrams[self.pdbid12].append(hasse2)
+
+        if self.options.blind:
+            os.system("killall xpdf")
         return odir
 
-    def latex_entry(self, file1, file2, file3):
-        tex = ""
-        tex += "\\clearpage\n\\centerline{\includegraphics[width=8cm]{%s}}\n\n" % file1
-        tex += "\\begin{tabular}{cc}\n"
-        tex += "\includegraphics[width=4cm]{%s}&\n" % file2
-        tex += "\includegraphics[width=4cm]{%s}\n"  % file3
-        tex += "\end{tabular}\n\n"
-        return tex
 
     def latex(self):
         # make sure output directory for plots exists
@@ -351,18 +355,30 @@ class Structural_motifs_engine:
 
         # process all cases
         tex = ""
-        for i in range(0, len(self.tuples)):
-            t = self.tuples[i]
-            self.pdbid1 = re.sub(".pdb", "", t[0])
-            self.pdbid2 = re.sub(".pdb", "", t[2])
+        for k in self.scatter_plots.iterkeys():
 
-            # main fing
-            ofname_plot = "%s-%s-p%s.pdf" % (self.pdbid1, self.pdbid2, self.options.occupancy)
-            hasse_one = re.sub("-p[\w\d]+.pdf", "-hasse-one.pdf", ofname_plot)
-            hasse_two = re.sub("-p[\w\d]+.pdf", "-hasse-two.pdf", ofname_plot)
+            tex += "\\clearpage\n\\centerline{\includegraphics[width=10cm]{%s}}\n\n" % os.path.split(self.scatter_plots[k])[1]
+            hds = self.hasse_diagrams[k]
 
-            tex += self.latex_entry(ofname_plot, hasse_one, hasse_two)
 
+            tex += "\\begin{center}\n"
+            tex += "\\begin{tabular}{cc}\n"
+
+            if len(hds) >= 2:
+                pdf1 = os.path.split(hds[0])[1]; pdf2 = os.path.split(hds[1])[1]
+                tex += "\includegraphics[width=7cm]{%s} &  \includegraphics[width=7cm]{%s}\\\\\n"  % (pdf1, pdf2)
+                tex += "%s & %s\\\\\n" % (pdf1, pdf2)
+
+            if len(hds) >= 4:
+                pdf1 = os.path.split(hds[2])[1]; pdf2 = os.path.split(hds[3])[1]
+                tex += "\includegraphics[width=7cm]{%s} &  \includegraphics[width=7cm]{%s}\\\\\n"  % (pdf1, pdf2)
+                tex += "%s & %s\\\\\n" % (pdf1, pdf2)
+
+            tex += "\end{tabular}\n"
+            tex += "\\end{center}\n\n"
+
+            #tex += self.latex_entry()
+            print("one")
         fp = open( ("%s/all.tex" % self.options.odir_plots), "w")
         fp.write(tex)
         fp.close()
@@ -371,10 +387,6 @@ class Structural_motifs_engine:
     def run(self):
         # list of cases to process: one case <=> one comparison
         self.load_tuples()
-
-        if self.options.tex:
-            self.latex()
-            sys.exit()
 
         # make sure output directory for plots exists
         if not os.path.exists(self.options.odir_plots):
@@ -385,38 +397,36 @@ class Structural_motifs_engine:
             t = self.tuples[i]
             self.pdbid1 = re.sub(".pdb", "", t[0])
             self.pdbid2 = re.sub(".pdb", "", t[2])
+            self.pdbid12 = "%s-%s" % (self.pdbid1, self.pdbid2)
 
-            title = "%s-%s" % (self.pdbid1, self.pdbid2)
+            scatter_plot_title = "%s-%s" % (self.pdbid1, self.pdbid2)
+            ofn_scatter_plot = "%s/%s-%s-p%s.pdf" % (self.options.odir_plots, self.pdbid1, self.pdbid2, self.options.occupancy)
 
-            ofname_plot = "%s/%s-%s-p%s.pdf" % \
-                (self.options.odir_plots, self.pdbid1, self.pdbid2, self.options.occupancy)
-
-            mm_comp = Motifs_multiple_comparator(self.options, ofname_plot)
+            mm_comp = Motifs_multiple_comparator(self.options, ofn_scatter_plot)
 
             for aligner in self.aligners:
 
                 if aligner == "kpax":
-                    odir = self.process_two_structures("sbl-structural-motifs-chains-kpax.exe", self.tuples[i])
+                    odir = self.process_two_structures("sbl-structural-motifs-chains-kpax.exe", "kpax", self.tuples[i])
                     mm_comp.process_alignment(odir)
                 elif aligner == "apurva":
-                    odir = self.process_two_structures("sbl-structural-motifs-chains-apurva.exe", self.tuples[i])
+                    odir = self.process_two_structures("sbl-structural-motifs-chains-apurva.exe", "apurva", self.tuples[i])
                     mm_comp.process_alignment(odir)
                 elif aligner == "fatcat":
                     mm_comp.process_fatcat_entry(self.tuples[i][0])
 
             # all aligners used: prepare aggregate figure
-            mm_comp.plot(title)
-            self.plots_main.append(ofname_plot)
+            mm_comp.plot(scatter_plot_title)
+            self.scatter_plots[self.pdbid12] = ofn_scatter_plot
 
         # cleanup
         os.system("rm tmp__persistence_diagram.txt tmp__persistence_diagram.plot tmp__persistence_diagram.pdf tmp__disconnectivity_forest.eps tmp__disconnectivity_forest.pdf score_points.txt iterative_alignment_statistics.txt")
 
         # check
-        print(self.plots_main)
-        print(self.hasse_one)
-        print(self.hasse_two)
+        print(self.scatter_plots)
+        print(self.hasse_diagrams)
 
-
+        self.latex()
 
 #options
 #i################################################################################
