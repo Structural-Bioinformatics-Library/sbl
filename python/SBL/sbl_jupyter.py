@@ -4,7 +4,18 @@
 #help(sblj)
 #
 ## Use as follows
-# sblj.SBLjupyter.find_and_show_images(".png", odir, 50)
+# sblpyt.SBLjupyter.find_and_show_images(".png", odir, 50)
+
+
+#from SBL import SBL_pytools as sblpyt
+#help(sblpyt)
+
+#
+## Use as follows
+# sblpyt.SBLjupyter.find_and_show_images(".png", odir, 50)
+
+
+
 
 import re  #regular expressions
 import sys #misc system
@@ -15,7 +26,7 @@ import shutil # python 3 only
 import matplotlib.pyplot as plt
 import matplotlib.image as mplimg
 
-class tools:
+class SBL_pytools:
 
     @staticmethod
     def find_file_in_output_directory(suffix, odir):

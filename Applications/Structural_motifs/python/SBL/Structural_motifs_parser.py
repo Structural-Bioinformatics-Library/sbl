@@ -1,3 +1,8 @@
+from SBL import PALSE
+from PALSE import *
+
+from SBL import sbl_jupyter
+
 # Class parsing the results of a structural-motifs run, and storing all the information
 #i################################################################################
 class Structural_motifs_parser:
@@ -90,8 +95,8 @@ class Structural_motifs_parser:
                 continue
             lrmsd_set.add(lrmsd[0])
 
-            atoms = PALSE_DS_manipulator.convert_listoflists_to_list(data_base.get_all_data_values_from_elements([pm], "atom"))
-            print("atoms:", len(atoms))
+            #atoms = PALSE_DS_manipulator.convert_listoflists_to_list(data_base.get_all_data_values_from_elements([pm], "atom"))
+            #print("atoms:", len(atoms))
 
             self.__recovered_motifs.append(motif_index[0])
             self.__motif_lrmsds.append(lrmsd[0])
@@ -99,7 +104,7 @@ class Structural_motifs_parser:
 
 
     def get_aa_in_motif(self, motif_index):
-
+        return 0
 
 
 
