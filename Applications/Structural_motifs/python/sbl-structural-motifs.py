@@ -44,6 +44,10 @@ import subprocess
 
 from SBL import PALSE
 from PALSE import *
+
+from SBL import Structural_motifs_parser
+from Structural_motifs_parser import *
+
 from optparse import OptionParser
 import scipy.stats as stat
 from scipy import ndimage
@@ -78,105 +82,6 @@ def find_file_in_output_directory(suffix, odir):
         sys.exit(("Expected 1 file but got %d" % len(files)))
     return files[0].rstrip()
 
-# Class parsing the results of a structural-motifs run, and storing all the information
-#i################################################################################
-class Comparison_motifs_parser:
-
-    def __init__(self, results_directory):
-
-        self.__results_directory__ = results_directory
-
-        self.aligner = "None"
-        self.aligner_color = {"apurva":"red" , "kpax":"blue" , "fatcat":"green"}
-
-        self.__initial_alignment_size = 0
-        self.__initial_alignment_lrmsd = 0
-
-        self.__recovered_motifs = []
-        self.__motif_lrmsds = []
-        self.__motif_sizes = []
-
-    def get_initial_alignment_size(self): return self.__initial_alignment_size
-    def get_initial_alignment_lrmsd(self): return self.__initial_alignment_lrmsd
-
-    def get_recovered_motifs(self): return self.__recovered_motifs
-    def get_motif_lrmsds(self): return self.__motif_lrmsds
-    def get_motif_sizes(self): return self.__motif_sizes
-
-    def get_aligner(self): return self.aligner
-    def get_color(self):
-        if self.aligner != "None":
-            return self.aligner_color[self.aligner]
-        else: sys.exit("self.aligner not set")
-
-    # special case for fatcat since we only have the total alignment size and lrmsd value
-    def set_size_lrmsd_values(self, aligner, s, lrmsd):
-        self.aligner = aligner
-        self.__initial_alignment_size = s
-        self.__initial_alignment_lrmsd = lrmsd
-
-    def stats_from_log_file(self):
-        alignment_lrmsd_re = re.compile("Alignment lRMSD : (\d+\.\d+)")
-        alignment_length_re = re.compile("Alignment length: (\d+)")
-        aligner_re = re.compile("sbl-structural-motifs-chains-(\w+)__log.txt")
-
-        #For initial alignment
-        log_fn = find_file_in_output_directory("log.txt",  self.__results_directory__)
-
-        aligner_rem = aligner_re.search(log_fn)
-        if aligner_rem:
-            self.aligner = aligner_rem.group(1)
-        else:
-            sys.exit(("Could not infer the aligner name from string %s" % log_fn))
-
-        log_file = open(log_fn)
-        self.__initial_alignment_size = 0
-        self.__initial_alignment_lrmsd = 0
-        for line in log_file:
-            lrmsd_rem = alignment_lrmsd_re.search(line)
-            length_rem = alignment_length_re.search(line)
-            if(lrmsd_rem):
-                self.__initial_alignment_lrmsd = float(lrmsd_rem.group(1))
-            if(length_rem):
-                self.__initial_alignment_size = float(length_rem.group(1))
-
-            # todo: change this ... be removing the salad at the end of the log file
-            # due to the structure of the log file, we MUST take the first occurence of the regexp
-            if self.__initial_alignment_lrmsd>0 and self.__initial_alignment_size>0: break
-
-        log_file.close()
-
-        #Return initial alignment stats
-        return self.__initial_alignment_size, self.__initial_alignment_lrmsd
-
-    def recover_motifs(self):
-
-        #For motifs
-        data_base = PALSE_xml_DB()
-        data_base.load_from_directory(self.__results_directory__, ".*motifs.xml")
-
-        #Get all motifs
-        persistent_motifs = PALSE_DS_manipulator.convert_listoflists_to_list(data_base.get_all_elements_from_database("persistent_motif"))
-
-        #Record stats
-        lrmsd_set = set()
-        for pm in persistent_motifs:
-            size = PALSE_DS_manipulator.convert_listoflists_to_list(data_base.get_all_data_values_from_elements([pm], "alignment_size", int))
-            lrmsd = PALSE_DS_manipulator.convert_listoflists_to_list(data_base.get_all_data_values_from_elements([pm], "lrmsd", float))
-            motif_index = PALSE_DS_manipulator.convert_listoflists_to_list(data_base.get_all_data_values_from_elements([pm], "motif_index", int))
-
-            #to avoid redundant motifs
-            if lrmsd[0] in lrmsd_set :
-                continue
-            lrmsd_set.add(lrmsd[0])
-
-            self.__recovered_motifs.append(motif_index[0])
-            self.__motif_lrmsds.append(lrmsd[0])
-            self.__motif_sizes.append(size[0])
-
-    def parse(self):
-        self.recover_motifs()
-        self.stats_from_log_file()
 
 # Motifs plotter: processes several individual comparisons, and makes a combined plot
 #i################################################################################
@@ -205,12 +110,12 @@ class Motifs_multiple_comparator:
 
     def process_alignment(self, odir):
 
-        mp = Comparison_motifs_parser(odir)
+        mp = Structural_motifs_parser(odir)
         mp.parse()
         self.motifs.append(mp)
 
     def process_fatcat_entry(self, pdb1):
-        mp = Comparison_motifs_parser("irrelevant")
+        mp = Structural_motifs_parser("irrelevant")
         t = fatcat_results[re.sub(".pdb", "", pdb1) ]
         mp.set_size_lrmsd_values( "fatcat", t[0], t[1] )
         #pdb.set_trace()
