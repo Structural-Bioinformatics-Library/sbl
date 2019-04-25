@@ -64,23 +64,17 @@ def getenv_or_die(name):
     else:
         return os.environ.get(name)
 
-# def find_log_file(odir):
-#     find_cmd = "find %s -name \"*__log.txt\"" % odir
-#     tmp = os.popen(find_cmd).readlines()
-#     print(tmp)
-#     if not len(tmp)==1: sys.exit("Expecting one log file exactly")
-#     log_fn = tmp[0].rstrip()
-#     return log_fn
 
 
-def find_file_in_output_directory(suffix, odir):
+# def find_file_in_output_directory(suffix, odir):
 
-    cmd = "find %s -name \"*%s\"" % (odir,suffix)
-    files = os.popen(cmd).readlines()
-    if len(files)!=1:
-        pdb.set_trace()
-        sys.exit(("Expected 1 file but got %d" % len(files)))
-    return files[0].rstrip()
+#     cmd = "find %s -name \"*%s\"" % (odir,suffix)
+#     files = os.popen(cmd).readlines()
+#     if len(files)!=1:
+#         pdb.set_trace()
+#         sys.exit(("Expected 1 file but got %d" % len(files)))
+#     return files[0].rstrip()
+
 
 
 # Motifs plotter: processes several individual comparisons, and makes a combined plot
@@ -195,13 +189,13 @@ class Structural_motifs_engine:
     # self.generate_hasse_pdf(odir, "hasse_diagram_two.dot", "two")
     def generate_hasse_pdf(self, odir, aligner_tag, dot_suffix, dot_tag):
         # generate the pdf file
-        dot = find_file_in_output_directory(dot_suffix,  odir)
+        dot = sblpyt.find_file_in_output_directory(dot_suffix,  odir)
         ofn_hasse_pdf = "%s-%s-hasse-%s.pdf" % (self.pdbid12, aligner_tag, dot_tag)
         cmd = "dot %s -Tpdf -o %s/%s" % (dot, self.options.odir_plots, ofn_hasse_pdf)
         os.system(cmd)
 
         # return the pdf file of the Hasse diagram generated
-        dot_pdf = find_file_in_output_directory(ofn_hasse_pdf,  self.options.odir_plots)
+        dot_pdf = sblpyt.find_file_in_output_directory(ofn_hasse_pdf,  self.options.odir_plots)
         return dot_pdf
 
     def process_two_structures(self, aligner, aligner_tag, t):
@@ -235,7 +229,7 @@ class Structural_motifs_engine:
         # list output files
         cmd = "ls %s" % odir
         ofnames = os.popen(cmd).readlines()
-        log_fn = find_file_in_output_directory("log.txt",  odir)
+        log_fn = sblpyt.find_file_in_output_directory("log.txt",  odir)
         print("Log file:", log_fn)
 
         # generate and store the pdf files for Hasse diagrams

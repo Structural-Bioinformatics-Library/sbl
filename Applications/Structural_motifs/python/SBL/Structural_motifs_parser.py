@@ -1,7 +1,8 @@
 from SBL import PALSE
 from PALSE import *
 
-from SBL import sbl_jupyter
+from SBL import SBL_pytools
+from SBL_pytools import SBL_pytools as sblpyt
 
 # Class parsing the results of a structural-motifs run, and storing all the information
 #i################################################################################
@@ -47,7 +48,7 @@ class Structural_motifs_parser:
         aligner_re = re.compile("sbl-structural-motifs-chains-(\w+)__log.txt")
 
         #For initial alignment
-        log_fn = find_file_in_output_directory("log.txt",  self.__results_directory__)
+        log_fn = sblpyt.find_file_in_output_directory("log.txt",  self.__results_directory__)
 
         aligner_rem = aligner_re.search(log_fn)
         if aligner_rem:
