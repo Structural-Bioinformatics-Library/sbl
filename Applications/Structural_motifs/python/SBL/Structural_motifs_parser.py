@@ -1,3 +1,5 @@
+import pdb
+
 from SBL import PALSE
 from PALSE import *
 
@@ -16,10 +18,14 @@ class Structural_motifs_parser:
         fn_pm = sblpyt.find_file_in_output_directory("persistent_motifs.xml",  self.__results_directory__)
         if not os.path.isfile(fn_pm):
             sys.exit( ("File for persistent motifs not found in dir %s" % results_directory) )
-
+        else:
+            print( ("Motif file is %s" % fn_pm) )
         #Log file for  initial alignment
         fn_log = sblpyt.find_file_in_output_directory("log.txt",  self.__results_directory__)
-        if os.path.isfile(fn_log):
+        if not os.path.isfile(fn_log):
+            sys.exit( ("Log file for persistent motifs not found in dir %s" % results_directory) )
+        else:
+            print( ("Log file is %s" % fn_log) )
             self.stats_from_log_file(fn_log)
 
         self.persistent_motifs = []
@@ -29,14 +35,18 @@ class Structural_motifs_parser:
         self.__initial_alignment_size = 0
         self.__initial_alignment_lrmsd = 0
 
-        self.__recovered_motifs = []
+        self.__motif_indices = []
         self.__motif_lrmsds = []
         self.__motif_sizes = []
+
+        # list of list of resid, for each molecule
+        self.__motifs_resids_mol1 = []
+        self.__motifs_resids_mol2 = []
 
     def get_initial_alignment_size(self): return self.__initial_alignment_size
     def get_initial_alignment_lrmsd(self): return self.__initial_alignment_lrmsd
 
-    def get_recovered_motifs(self): return self.__recovered_motifs
+    def get_motif_indices(self): return self.__motif_indices
     def get_motif_lrmsds(self): return self.__motif_lrmsds
     def get_motif_sizes(self): return self.__motif_sizes
 
@@ -86,31 +96,59 @@ class Structural_motifs_parser:
 
     def load_motifs(self):
         #For motifs
-        data_base = PALSE_xml_DB()
-        data_base.load_from_directory(self.__results_directory__, ".*motifs.xml")
+        database = PALSE_xml_DB()
+        database.load_from_directory(self.__results_directory__, ".*motifs.xml")
 
         #Get all motifs
-        self.persistent_motifs = PALSE_DS_manipulator.convert_listoflists_to_list(data_base.get_all_elements_from_database("persistent_motif"))
+        self.persistent_motifs = PALSE_DS_manipulator.convert_listoflists_to_list(database.get_all_elements_from_database("persistent_motif"))
 
         #Record stats
         lrmsd_set = set()
         for pm in self.persistent_motifs:
-            size = PALSE_DS_manipulator.convert_listoflists_to_list(data_base.get_all_data_values_from_elements([pm], "alignment_size", int))
-            lrmsd = PALSE_DS_manipulator.convert_listoflists_to_list(data_base.get_all_data_values_from_elements([pm], "lrmsd", float))
-            motif_index = PALSE_DS_manipulator.convert_listoflists_to_list(data_base.get_all_data_values_from_elements([pm], "motif_index", int))
+            size = PALSE_DS_manipulator.convert_listoflists_to_list(database.get_all_data_values_from_elements([pm], "alignment_size", int))
+            lrmsd = PALSE_DS_manipulator.convert_listoflists_to_list(database.get_all_data_values_from_elements([pm], "lrmsd", float))
+            motif_index = PALSE_DS_manipulator.convert_listoflists_to_list(database.get_all_data_values_from_elements([pm], "motif_index", int))
 
+            # todo romain: add a comment here; why do we need this trick?
             #to avoid redundant motifs
             if lrmsd[0] in lrmsd_set :
                 continue
             lrmsd_set.add(lrmsd[0])
 
-            #atoms = PALSE_DS_manipulator.convert_listoflists_to_list(data_base.get_all_data_values_from_elements([pm], "atom"))
-            #print("atoms:", len(atoms))
-
-            self.__recovered_motifs.append(motif_index[0])
+            self.__motif_indices.append(motif_index[0])
             self.__motif_lrmsds.append(lrmsd[0])
             self.__motif_sizes.append(size[0])
 
+            # resids for motif in molecule 1
+            tmp = PALSE_DS_manipulator.convert_listoflists_to_list(database.get_all_data_values_from_elements([pm], "first_motif_atoms/item/atom/residue_sequence_number", int))
+            resids_motif_mol1 = sorted(set(tmp)) # since multiplicity of each resid = #atoms in that residue
+            #print(resids_motif_mol1)
+            self.__motifs_resids_mol1.append(resids_motif_mol1)
 
-    def get_aa_in_motif(self, motif_index):
-        return 0
+            # resids for motif in molecule 2
+            # resids for motif in molecule 1
+            tmp = PALSE_DS_manipulator.convert_listoflists_to_list(database.get_all_data_values_from_elements([pm], "second_motif_atoms/item/atom/residue_sequence_number", int))
+            resids_motif_mol2 = sorted(set(tmp)) # since multiplicity of each resid = #atoms in that residue
+            #print(resids_motif_mol2)
+            self.__motifs_resids_mol2.append(resids_motif_mol2)
+
+
+
+
+    def dump_stats(self):
+        print("Motif indices:", self.__motif_indices)
+        print("Motif lrmsds:", self.__motif_lrmsds)
+        print("Motif sizes:", self.__motif_sizes)
+
+    def get_resids_in_motif(self, mid):
+
+        try:
+            r = self.__motif_indices.index(mid)
+            print( ("\nResides in molecule 1 for motif index %s:" % mid) )
+            print(self.__motifs_resids_mol1[r])
+
+            print( ("Resides in molecule 2 for motif index %s:" % mid) )
+            print(self.__motifs_resids_mol2[r])
+
+        except ValueError:
+            print( ("Index %s not found in list %s" % (mid, self.__motif_indices)) )

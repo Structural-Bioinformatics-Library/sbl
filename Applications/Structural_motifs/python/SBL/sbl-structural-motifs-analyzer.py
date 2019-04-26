@@ -25,15 +25,9 @@
 # Contact       : sbl-contact@inria.fr
 
 
-# Generating results
-# ./sbl-structural-motifs.py -i ../../demos/fatcat-2003-pdb-files -f ../../demos/fatcat-2003-pdb-files/list-pairs-of-structures--fatcat-2003.txt -a three
+# Use as
+# ./sbl-structural-motifs-analyzer.py -d results/kpax/1TEN.pdb-A--3HHR.pdb-B
 
-# ./sbl-structural-motifs.py -i ../../demos/fatcat-2003-pdb-files -f ../../demos/fatcat-2003-pdb-files/misc.txt -a three
-
-
-
-# Generating latex report
-# ./sbl-structural-motifs.py -f ../../demos/fatcat-2003-pdb-files/list-pairs-of-structures--fatcat-2003.txt -t
 
 import pdb
 import re  #regular expressions
@@ -79,14 +73,18 @@ class Structural_motifs_analyzer:
 
         mp = Structural_motifs_parser(self.options.idir)
         mp.load_motifs()
+        mp.dump_stats()
         self.motifs.append(mp)
 
+        if self.options.motif_id:
+            mp.get_resids_in_motif( int(self.options.motif_id) )
 
 #options
 #i################################################################################
 parser = OptionParser()
 parser.add_option("-d", "--idir", dest="idir", metavar="FILE", help="Directory containing the results of a calculation")
 
+parser.add_option("-m", "--motif_id", dest="motif_id",  help="Motif id to get the resids in that motif")
 
 (options, args) = parser.parse_args()
 proj = Structural_motifs_analyzer(options)
