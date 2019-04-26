@@ -297,7 +297,9 @@ along with a PyMol script that can be used to visualize them:
 
 \li Alignment file, txt file, suffix __alignment.txt :  the initial alignment, for re-running purposes.
 
-\li Motifs, xml file, suffix __persistent_motifs.xml : XML Archive of all the found structural motifs
+\li Motifs, xml file, suffix __persistent_motifs.xml : XML Archive of all the found structural motifs.
+Nb: the python module Structural_motifs defines classes to parse this file and retrive
+the information on motifs. See also the script sbl-structural-motifs-analyzer.py, described below.
 
 \li Motifs graph, xml file, suffix motif_graph.xml:
 XML Archive of the so-called motif graph (see \sbl_ref_package{Molecular_distances_flexible})
@@ -371,7 +373,7 @@ proposes two analysis:
 the corresponding lists of resids is printed. This analysis eases the
 interpretation of Hasse diagrams.
 
-The script is called as follows:
+The following call lists the resids found in the motif whose id is 5:
 \verbatim
 dulfer-fcazals> ./sbl-structural-motifs-analyzer.py -d results/apurva/1CID.pdb-A--2RHE.pdb-A -m 5
 Motif file is results/apurva/1CID.pdb-A--2RHE.pdb-A/sbl-structural-motifs-chains-apurva__persistent_motifs.xml
@@ -391,6 +393,10 @@ List of the 12 resids in molecule 1 for motif index 5:
 dulfer-fcazals>
 \endverbatim
 
+The following call compares the lists of resids associated with two
+motif ids -- which is especially useful to investigate the
+relationship between motifs of interest identified on the Hasse
+diagram of motifs:
 \verbatim
 dulfer-fcazals> ./sbl-structural-motifs-analyzer.py -d results/apurva/1CID.pdb-A--2RHE.pdb-A -m 5 -n 7
 Motif file is results/apurva/1CID.pdb-A--2RHE.pdb-A/sbl-structural-motifs-chains-apurva__persistent_motifs.xml
