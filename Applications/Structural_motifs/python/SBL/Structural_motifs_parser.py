@@ -11,8 +11,18 @@ class Structural_motifs_parser:
     def __init__(self, results_directory):
         self.__results_directory__ = results_directory
 
-        self.persistent_motifs = []
+        # make sure we have the required files: xml and log
+        # 1TEN.pdb-A--3HHR.pdb-B/sbl-structural-motifs-chains-kpax__persistent_motifs.xml
+        fn_pm = sblpyt.find_file_in_output_directory("persistent_motifs.xml",  self.__results_directory__)
+        if not os.path.isfile(fn_pm):
+            sys.exit( ("File for persistent motifs not found in dir %s" % results_directory) )
 
+        #Log file for  initial alignment
+        fn_log = sblpyt.find_file_in_output_directory("log.txt",  self.__results_directory__)
+        if os.path.isfile(fn_log):
+            self.stats_from_log_file(fn_log)
+
+        self.persistent_motifs = []
         self.aligner = "None"
         self.aligner_color = {"apurva":"red" , "kpax":"blue" , "fatcat":"green"}
 
@@ -42,13 +52,11 @@ class Structural_motifs_parser:
         self.__initial_alignment_size = s
         self.__initial_alignment_lrmsd = lrmsd
 
-    def stats_from_log_file(self):
+    def stats_from_log_file(self, log_fn):
         alignment_lrmsd_re = re.compile("Alignment lRMSD : (\d+\.\d+)")
         alignment_length_re = re.compile("Alignment length: (\d+)")
         aligner_re = re.compile("sbl-structural-motifs-chains-(\w+)__log.txt")
 
-        #For initial alignment
-        log_fn = sblpyt.find_file_in_output_directory("log.txt",  self.__results_directory__)
 
         aligner_rem = aligner_re.search(log_fn)
         if aligner_rem:
@@ -76,7 +84,7 @@ class Structural_motifs_parser:
         #Return initial alignment stats
         return self.__initial_alignment_size, self.__initial_alignment_lrmsd
 
-    def recover_motifs(self):
+    def load_motifs(self):
         #For motifs
         data_base = PALSE_xml_DB()
         data_base.load_from_directory(self.__results_directory__, ".*motifs.xml")
@@ -106,9 +114,3 @@ class Structural_motifs_parser:
 
     def get_aa_in_motif(self, motif_index):
         return 0
-
-
-
-    def parse(self):
-        self.recover_motifs()
-        self.stats_from_log_file()
