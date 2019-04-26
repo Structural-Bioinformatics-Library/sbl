@@ -6,6 +6,8 @@ from PALSE import *
 from SBL import SBL_pytools
 from SBL_pytools import SBL_pytools as sblpyt
 
+import numpy as np
+
 # Class parsing the results of a structural-motifs run, and storing all the information
 #i################################################################################
 class Structural_motifs_parser:
@@ -64,12 +66,16 @@ class Structural_motifs_parser:
     def stats_from_log_file(self, log_fn):
         alignment_lrmsd_re = re.compile("Alignment lRMSD : (\d+\.\d+)")
         alignment_length_re = re.compile("Alignment length: (\d+)")
-        aligner_re = re.compile("sbl-structural-motifs-chains-(\w+)__log.txt")
+        aligner_chain_re = re.compile("sbl-structural-motifs-chains-(\w+)__log.txt")
+        aligner_conf_re = re.compile("sbl-structural-motifs-conformations__log.txt")
 
 
-        aligner_rem = aligner_re.search(log_fn)
-        if aligner_rem:
-            self.aligner = aligner_rem.group(1)
+        aligner_chain_rem = aligner_chain_re.search(log_fn)
+        aligner_conf_rem = aligner_conf_re.search(log_fn)
+        if aligner_chain_rem:
+            self.aligner = aligner_chain_rem.group(1)
+        elif aligner_conf_rem:
+            self.aligner = "identity"
         else:
             sys.exit(("Could not infer the aligner name from string %s" % log_fn))
 
@@ -81,8 +87,10 @@ class Structural_motifs_parser:
             length_rem = alignment_length_re.search(line)
             if(lrmsd_rem):
                 self.__initial_alignment_lrmsd = float(lrmsd_rem.group(1))
+                print("Initial alignment lRMSD: %s" % self.__initial_alignment_lrmsd)
             if(length_rem):
                 self.__initial_alignment_size = float(length_rem.group(1))
+                print("Initial alignment size: %s" % self.__initial_alignment_size)
 
             # todo: change this ... be removing the salad at the end of the log file
             # due to the structure of the log file, we MUST take the first occurence of the regexp
@@ -174,9 +182,7 @@ class Motifs_calculation_collector:
         "1TIE" : (117, 3.05)
     }
 
-    def __init__(self, options, ofname_plot):
-        self.options = options
-
+    def __init__(self, ofname_plot):
         self.motifs = []
         self.ofname_plot = ofname_plot
 
@@ -191,7 +197,7 @@ class Motifs_calculation_collector:
     def process_fatcat_entry(self, pdb1):
         mp = Structural_motifs_parser("irrelevant")
 
-        if Motifs_calculation_collector.fatcat_results.has_key( re.sub(".pdb", "", pdb1) ):
+        if re.sub(".pdb", "", pdb1)  in Motifs_calculation_collector.fatcat_results:
             t = Motifs_calculation_collector.fatcat_results[re.sub(".pdb", "", pdb1) ]
             mp.set_size_lrmsd_values( "fatcat", t[0], t[1] )
             self.motifs.append(mp)
@@ -203,20 +209,20 @@ class Motifs_calculation_collector:
 #i################################################################################
 class Structural_motifs_plotter:
 
-    Aligner_color = {"apurva":"red" , "kpax":"blue" , "fatcat":"green"}
+    Aligner_color = {"apurva":"red" , "kpax":"blue" , "fatcat":"green", "identity":"orange"}
 
     @staticmethod
     def get_color(aligner):
-        if Structural_motifs_plotter.Aligner_color.has_key(aligner):
+        if aligner in Structural_motifs_plotter.Aligner_color:
             return Structural_motifs_plotter.Aligner_color[aligner]
         else: sys.exit( ("Aligner %s unknown") % aligner )
 
+    # aggregated scatter plot that may contain the results for several aligners
     @staticmethod
     def plot(motifs_collector, title, ofname_scatter_plot, blind=False):
         plt.title(title)
 
         # successively add the data for all comparisons to the plot
-        pdb.set_trace()
         motifs = motifs_collector.get_motifs()
         for mt in motifs:
 
@@ -237,3 +243,74 @@ class Structural_motifs_plotter:
         if not blind:
             plt.show()
         plt.close()
+
+    # tag: one or two ie molecule1 or molecule2
+    # self.generate_hasse_pdf(odir, "hasse_diagram_one.dot", "one")
+    # self.generate_hasse_pdf(odir, "hasse_diagram_two.dot", "two")
+    @staticmethod
+    def generate_hasse_pdf(pdbid12, idir, aligner_tag, dot_suffix, dot_tag, odir):
+        # generate the pdf file
+        dot = sblpyt.find_file_in_output_directory(dot_suffix,  idir)
+        ofn_hasse_pdf = "%s-%s-hasse-%s.pdf" % (pdbid12, aligner_tag, dot_tag)
+        cmd = "dot %s -Tpdf -o %s/%s" % (dot, odir, ofn_hasse_pdf)
+        os.system(cmd)
+
+        # return the pdf file of the Hasse diagram generated
+        dot_pdf = sblpyt.find_file_in_output_directory(ofn_hasse_pdf,  odir)
+        return dot_pdf
+
+    # score plot
+    @staticmethod
+    def score_plot(odir):
+        print("Score plot:")
+        score = np.loadtxt( ("%s/sbl-structural-motifs-conformations__1__score.txt" % odir), unpack=True)
+        plt.plot(score)
+        plt.xlabel('CA rank')
+        plt.ylabel('s_ij')
+        plt.show()
+
+    @staticmethod
+    def CA_distance_plot(odir):
+        print("CA distance plots:")
+
+        CA_one = np.loadtxt( ("%s/sbl-structural-motifs-conformations__1__CA_distance_one.txt" % odir), unpack=True)
+        CA_two = np.loadtxt( ("%s/sbl-structural-motifs-conformations__1__CA_distance_two.txt" % odir), unpack=True)
+
+        plt.subplot(121)
+        plt.plot(CA_one)
+        plt.xlabel('CA rank')
+        plt.ylabel('|CA_i - CA_j|')
+        plt.subplot(122)
+        plt.plot(CA_two)
+        plt.xlabel('CA rank')
+        plt.ylabel('|CA_i\' - CA_j\'|')
+        plt.tight_layout()
+        plt.show()
+
+    @staticmethod
+    def sequence_shift_plot(odir):
+
+        print("Sequence shift plots:")
+        seqshift_one = np.loadtxt( ("%s/sbl-structural-motifs-conformations__1__resid_diff_one.txt" % odir), unpack=True)
+        seqshift_two = np.loadtxt( ("%s/sbl-structural-motifs-conformations__1__resid_diff_two.txt" % odir), unpack=True)
+
+        plt.subplot(121)
+        plt.plot(seqshift_one)
+        plt.xlabel('CA rank')
+        plt.ylabel('|i - j|')
+        plt.subplot(122)
+        plt.plot(seqshift_two)
+        plt.xlabel('CA rank')
+        plt.ylabel('|i\' - j\'|')
+        plt.tight_layout()
+        plt.show()
+
+    @staticmethod
+    def plot_persistence_diagrams(odir):
+        print("Persistence diagrams:")
+        pd_one = np.loadtxt( ("%s/sbl-structural-motifs-conformations__2__persistence_diagram.txt" % odir), unpack=True)
+        pd_two = np.loadtxt( ("%s/sbl-structural-motifs-conformations__3__persistence_diagram.txt" % odir), unpack=True)
+
+        plt.scatter(pd_one[1], pd_one[2], marker="+")
+        plt.scatter(pd_two[1], pd_two[2], marker="+", color="red")
+        plt.show()

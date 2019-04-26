@@ -110,19 +110,7 @@ class Structural_motifs_computer:
             aux = re.split("\s+", line)
             self.tuples.append(aux)
 
-    # tag: one or two ie molecule1 or molecule2
-    # self.generate_hasse_pdf(odir, "hasse_diagram_one.dot", "one")
-    # self.generate_hasse_pdf(odir, "hasse_diagram_two.dot", "two")
-    def generate_hasse_pdf(self, odir, aligner_tag, dot_suffix, dot_tag):
-        # generate the pdf file
-        dot = sblpyt.find_file_in_output_directory(dot_suffix,  odir)
-        ofn_hasse_pdf = "%s-%s-hasse-%s.pdf" % (self.pdbid12, aligner_tag, dot_tag)
-        cmd = "dot %s -Tpdf -o %s/%s" % (dot, self.options.odir_plots, ofn_hasse_pdf)
-        os.system(cmd)
 
-        # return the pdf file of the Hasse diagram generated
-        dot_pdf = sblpyt.find_file_in_output_directory(ofn_hasse_pdf,  self.options.odir_plots)
-        return dot_pdf
 
     def process_two_structures(self, aligner, aligner_tag, t):
         # output directory
@@ -159,8 +147,8 @@ class Structural_motifs_computer:
         print("Log file:", log_fn)
 
         # generate and store the pdf files for Hasse diagrams
-        hasse1 = self.generate_hasse_pdf(odir, aligner_tag, "hasse_diagram_one.dot", "one")
-        hasse2 = self.generate_hasse_pdf(odir, aligner_tag, "hasse_diagram_two.dot", "two")
+        hasse1 = Structural_motifs_plotter.generate_hasse_pdf(self.pdbid12, odir, aligner_tag, "hasse_diagram_one.dot", "one", self.options.odir_plots)
+        hasse2 = Structural_motifs_plotter.generate_hasse_pdf(self.pdbid12, odir, aligner_tag, "hasse_diagram_two.dot", "two", self.options.odir_plots)
 
         if not self.hasse_diagrams.has_key(self.pdbid12):
             self.hasse_diagrams[self.pdbid12] = [hasse1, hasse2]
@@ -216,7 +204,7 @@ class Structural_motifs_computer:
             scatter_plot_title = "%s-%s" % (self.pdbid1, self.pdbid2)
             ofn_scatter_plot = "%s/%s-%s-p%s.pdf" % (self.options.odir_plots, self.pdbid1, self.pdbid2, self.options.occupancy)
 
-            motifs_collector = Motifs_calculation_collector(self.options, ofn_scatter_plot)
+            motifs_collector = Motifs_calculation_collector(ofn_scatter_plot)
             for aligner in self.aligners:
                 if aligner == "kpax":
                     odir = self.process_two_structures("sbl-structural-motifs-chains-kpax.exe", "kpax", t)
