@@ -15,7 +15,7 @@ class Structural_motifs_parser:
 
         self.persistent_motifs = []
         self.aligner = "None"
-        self.aligner_color = {"apurva":"red" , "kpax":"blue" , "fatcat":"green"}
+
 
         self.__initial_alignment_size = 0
         self.__initial_alignment_lrmsd = 0
@@ -53,10 +53,7 @@ class Structural_motifs_parser:
     def get_motif_sizes(self): return self.__motif_sizes
 
     def get_aligner(self): return self.aligner
-    def get_color(self):
-        if self.aligner != "None":
-            return self.aligner_color[self.aligner]
-        else: sys.exit("self.aligner not set")
+
 
     # special case for fatcat since we only have the total alignment size and lrmsd value
     def set_size_lrmsd_values(self, aligner, s, lrmsd):
@@ -156,3 +153,39 @@ class Structural_motifs_parser:
             return (self.__motifs_resids_mol1[r], self.__motifs_resids_mol2[r])
         except ValueError:
             print( ("\nERROR: index %s not found in list %s" % (mid, self.__motif_indices)) )
+
+# Motif plotter
+#i################################################################################
+class Structural_motifs_plotter:
+
+    Aligner_color = {"apurva":"red" , "kpax":"blue" , "fatcat":"green"}
+
+    @staticmethod
+    def get_color(aligner):
+        if Structural_motifs_plotter.Aligner_color.has_key(aligner):
+            return Structural_motifs_plotter.Aligner_color[aligner]
+        else: sys.exit( ("Aligner %s unknown") % aligner )
+
+    @staticmethod
+    def plot(self,  motifs, title, ofname_scatter_plot, blind=False):
+        plt.title(title)
+
+        # successively add the data for all comparisons to the plot
+        for mt in motifs:
+            color = Structural_motifs_plotter.get_color(mt.get_aligner())
+            label_motifs = "%s motifs" % mt.get_aligner()
+            #pdb.set_trace()
+
+            plt.axvline(x=mt.get_initial_alignment_size(), color=color, label=mt.get_aligner())
+            plt.axhline(y=mt.get_initial_alignment_lrmsd(), color=color)
+
+            plt.scatter(mt.get_motif_sizes(), mt.get_motif_lrmsds(), marker='+', color=color, label=label_motifs)
+            for i, label in enumerate(mt.get_motif_indices()):
+                plt.annotate(label, (mt.get_motif_sizes()[i], mt.get_motif_lrmsds()[i]))
+
+        plt.legend(bbox_to_anchor=(0., 1.02, 1., .102), loc=3, ncol=2, mode="expand", borderaxespad=0.)
+        plt.savefig(ofname_scatter_plot, bbox_inches="tight", format="pdf")
+
+        if not blind:
+            plt.show()
+        plt.close()

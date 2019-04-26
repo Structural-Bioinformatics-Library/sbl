@@ -32,8 +32,6 @@
 
 
 
-# Generating latex report
-# ./sbl-structural-motifs-computer.py -f ../../demos/fatcat-2003-pdb-files/list-pairs-of-structures--fatcat-2003.txt -t
 
 import pdb
 import re  #regular expressions
@@ -66,17 +64,6 @@ def getenv_or_die(name):
 
 
 
-# def find_file_in_output_directory(suffix, odir):
-
-#     cmd = "find %s -name \"*%s\"" % (odir,suffix)
-#     files = os.popen(cmd).readlines()
-#     if len(files)!=1:
-#         pdb.set_trace()
-#         sys.exit(("Expected 1 file but got %d" % len(files)))
-#     return files[0].rstrip()
-
-
-
 # Motifs plotter: processes several individual comparisons, and makes a combined plot
 #i################################################################################
 ## since we do not have fatact
@@ -94,7 +81,7 @@ fatcat_results = {
     "1TIE" : (117, 3.05)
 }
 
-class Motifs_multiple_comparator:
+class Motifs_collector:
 
     def __init__(self, options, ofname_plot):
         self.options = options
@@ -102,8 +89,10 @@ class Motifs_multiple_comparator:
         self.motifs = []
         self.ofname_plot = ofname_plot
 
-    def process_alignment(self, odir):
+    def get_motifs(self):
+        return self.motifs
 
+    def process_alignment(self, odir):
         mp = Structural_motifs_parser(odir)
         mp.load_motifs()
         self.motifs.append(mp)
@@ -115,28 +104,7 @@ class Motifs_multiple_comparator:
         #pdb.set_trace()
         self.motifs.append(mp)
 
-    def plot(self, title):
-        plt.title(title)
 
-        # successively add the data for all comparisons to the plot
-        for mt in self.motifs:
-            color = mt.get_color()
-            label_motifs = "%s motifs" % mt.get_aligner()
-            #pdb.set_trace()
-
-            plt.axvline(x=mt.get_initial_alignment_size(), color=color, label=mt.get_aligner())
-            plt.axhline(y=mt.get_initial_alignment_lrmsd(), color=color)
-
-            plt.scatter(mt.get_motif_sizes(), mt.get_motif_lrmsds(), marker='+', color=color, label=label_motifs)
-            for i, label in enumerate(mt.get_motif_indices()):
-                plt.annotate(label, (mt.get_motif_sizes()[i], mt.get_motif_lrmsds()[i]))
-
-        plt.legend(bbox_to_anchor=(0., 1.02, 1., .102), loc=3, ncol=2, mode="expand", borderaxespad=0.)
-        plt.savefig(self.ofname_plot, bbox_inches="tight", format="pdf")
-
-        if not self.options.blind:
-            plt.show()
-        plt.close()
 
 # Project
 #i################################################################################
@@ -299,21 +267,19 @@ class Structural_motifs_engine:
             scatter_plot_title = "%s-%s" % (self.pdbid1, self.pdbid2)
             ofn_scatter_plot = "%s/%s-%s-p%s.pdf" % (self.options.odir_plots, self.pdbid1, self.pdbid2, self.options.occupancy)
 
-            mm_comp = Motifs_multiple_comparator(self.options, ofn_scatter_plot)
-
+            motifs_collector = Motifs_collector(self.options, ofn_scatter_plot)
             for aligner in self.aligners:
-
                 if aligner == "kpax":
                     odir = self.process_two_structures("sbl-structural-motifs-chains-kpax.exe", "kpax", self.tuples[i])
-                    mm_comp.process_alignment(odir)
+                    motifs_collector.process_alignment(odir)
                 elif aligner == "apurva":
                     odir = self.process_two_structures("sbl-structural-motifs-chains-apurva.exe", "apurva", self.tuples[i])
-                    mm_comp.process_alignment(odir)
+                    motifs_collector.process_alignment(odir)
                 elif aligner == "fatcat":
-                    mm_comp.process_fatcat_entry(self.tuples[i][0])
+                    motifs_collector.process_fatcat_entry(self.tuples[i][0])
 
             # all aligners used: prepare aggregate figure
-            mm_comp.plot(scatter_plot_title)
+            Structural_motifs_plotter.plot(motifs_collector.get_motifs(), scatter_plot_title,  ofn_scatter_plot, self.options.blind)
             self.scatter_plots[self.pdbid12] = ofn_scatter_plot
 
         # cleanup
@@ -322,7 +288,6 @@ class Structural_motifs_engine:
         # check
         print(self.scatter_plots)
         print(self.hasse_diagrams)
-
         self.latex()
 
 #options
@@ -341,8 +306,6 @@ parser.add_option("-P", "--PD-dist-threshold", dest="ps_dist_threshold",  defaul
 
 parser.add_option("-b", action="store_true", dest="blind", default=False, help="Blind ie do not show result")
 parser.add_option("-o", "--output-png-dir", dest="odir_plots",  default="png", help="Output dir for png plots")
-
-parser.add_option("-t", action="store_true", dest="tex", default=False, help="Prepare latex summary file")
 
 (options, args) = parser.parse_args()
 proj = Structural_motifs_engine(options)
