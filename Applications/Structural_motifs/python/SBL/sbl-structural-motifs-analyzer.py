@@ -69,15 +69,16 @@ class Structural_motifs_analyzer:
         self.options = options
         self.motifs = []
 
-    def symmetric_difference_lists(self, list1, list2):
-        a = sorted([set(list1) - set(list2)])
-        b = sorted([set(list1) & set(list2)])
-        c = sorted([set(list2) - set(list1)])
-        print( ("Symmetric differences, sizes %d %d %d\n" % (len(a), len(b), len(c))) )
+    def symmetric_difference_lists(self, list1, list2, msg=""):
+        a = sorted(list(set(list1) - set(list2)))
+        b = sorted(list(set(list1) & set(list2)))
+        c = sorted(list(set(list2) - set(list1)))
+
+        print( ("\n[%s] Symmetric differences, sizes %d %d %d\n" % (msg, len(a), len(b), len(c))) )
         print("Symmetric differences, items:")
-        print("A\B:", a)
-        print("A\cap B:", b)
-        print("B\A", c)
+        print("A\\B:", a)
+        print("A\\cap B:", b)
+        print("B\\A", c)
 
     def run(self):
 
@@ -96,8 +97,8 @@ class Structural_motifs_analyzer:
 
 
         if self.options.motif_id1 and self.options.motif_id2:
-            self.symmetric_difference_lists(motif1_mol1, motif2_mol1) # comparison in molecule 1
-            self.symmetric_difference_lists(motif1_mol2, motif2_mol2) # comparison in molecule 2
+            self.symmetric_difference_lists(motif1_mol1, motif2_mol1, "molecule1") # comparison in molecule 1
+            self.symmetric_difference_lists(motif1_mol2, motif2_mol2, "molecule2") # comparison in molecule 2
 
 
 #options
