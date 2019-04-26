@@ -10,23 +10,8 @@ from SBL_pytools import SBL_pytools as sblpyt
 #i################################################################################
 class Structural_motifs_parser:
 
-    def __init__(self, results_directory):
+    def __init__(self, results_directory, ):
         self.__results_directory__ = results_directory
-
-        # make sure we have the required files: xml and log
-        # 1TEN.pdb-A--3HHR.pdb-B/sbl-structural-motifs-chains-kpax__persistent_motifs.xml
-        fn_pm = sblpyt.find_file_in_output_directory("persistent_motifs.xml",  self.__results_directory__)
-        if not os.path.isfile(fn_pm):
-            sys.exit( ("File for persistent motifs not found in dir %s" % results_directory) )
-        else:
-            print( ("Motif file is %s" % fn_pm) )
-        #Log file for  initial alignment
-        fn_log = sblpyt.find_file_in_output_directory("log.txt",  self.__results_directory__)
-        if not os.path.isfile(fn_log):
-            sys.exit( ("Log file for persistent motifs not found in dir %s" % results_directory) )
-        else:
-            print( ("Log file is %s" % fn_log) )
-            self.stats_from_log_file(fn_log)
 
         self.persistent_motifs = []
         self.aligner = "None"
@@ -42,6 +27,23 @@ class Structural_motifs_parser:
         # list of list of resid, for each molecule
         self.__motifs_resids_mol1 = []
         self.__motifs_resids_mol2 = []
+
+        # do not proceed  only for fatcat ... since values artificially stored using function set_size_lrmsd_values()
+        if os.path.exists(results_directory):
+            # make sure we have the required files: xml and log
+            # 1TEN.pdb-A--3HHR.pdb-B/sbl-structural-motifs-chains-kpax__persistent_motifs.xml
+            fn_pm = sblpyt.find_file_in_output_directory("persistent_motifs.xml",  self.__results_directory__)
+            if not os.path.isfile(fn_pm):
+                sys.exit( ("File for persistent motifs not found in dir %s" % results_directory) )
+            else:
+                print( ("Motif file is %s" % fn_pm) )
+            #Log file for  initial alignment
+            fn_log = sblpyt.find_file_in_output_directory("log.txt",  self.__results_directory__)
+            if not os.path.isfile(fn_log):
+                sys.exit( ("Log file for persistent motifs not found in dir %s" % results_directory) )
+            else:
+                print( ("Log file is %s" % fn_log) )
+                self.stats_from_log_file(fn_log)
 
     def get_initial_alignment_size(self): return self.__initial_alignment_size
     def get_initial_alignment_lrmsd(self): return self.__initial_alignment_lrmsd
@@ -151,4 +153,4 @@ class Structural_motifs_parser:
             print(self.__motifs_resids_mol2[r])
 
         except ValueError:
-            print( ("Index %s not found in list %s" % (mid, self.__motif_indices)) )
+            print( ("\nERROR: index %s not found in list %s" % (mid, self.__motif_indices)) )

@@ -105,7 +105,7 @@ class Motifs_multiple_comparator:
     def process_alignment(self, odir):
 
         mp = Structural_motifs_parser(odir)
-        mp.parse()
+        mp.load_motifs()
         self.motifs.append(mp)
 
     def process_fatcat_entry(self, pdb1):
@@ -128,7 +128,7 @@ class Motifs_multiple_comparator:
             plt.axhline(y=mt.get_initial_alignment_lrmsd(), color=color)
 
             plt.scatter(mt.get_motif_sizes(), mt.get_motif_lrmsds(), marker='+', color=color, label=label_motifs)
-            for i, label in enumerate(mt.get_recovered_motifs()):
+            for i, label in enumerate(mt.get_motif_indices()):
                 plt.annotate(label, (mt.get_motif_sizes()[i], mt.get_motif_lrmsds()[i]))
 
         plt.legend(bbox_to_anchor=(0., 1.02, 1., .102), loc=3, ncol=2, mode="expand", borderaxespad=0.)
@@ -276,8 +276,6 @@ class Structural_motifs_engine:
             tex += "\end{tabular}\n"
             tex += "\\end{center}\n\n"
 
-            #tex += self.latex_entry()
-            print("one")
         fp = open( ("%s/all.tex" % self.options.odir_plots), "w")
         fp.write(tex)
         fp.close()
