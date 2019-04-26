@@ -43,8 +43,8 @@ import subprocess
 from SBL import PALSE
 from PALSE import *
 
-from SBL import Structural_motifs_parser
-from Structural_motifs_parser import *
+from SBL import Structural_motifs
+from Structural_motifs import *
 
 from optparse import OptionParser
 import scipy.stats as stat
@@ -64,51 +64,9 @@ def getenv_or_die(name):
 
 
 
-# Motifs plotter: processes several individual comparisons, and makes a combined plot
-#i################################################################################
-## since we do not have fatact
-#i################################################################################
-fatcat_results = {
-    "1FXI" : (63, 3.01),
-    "1TEN" : (87, 1.9),
-    "3HLA" : (79, 2.81),
-    "2AZA" : (87, 3.01),
-    "1CEW" : (83, 2.44),
-    "1CID" : (100, 3.11),
-    "1CRL" : (269, 3.55),
-    "2SIM" : (286, 3.07),
-    "1BGE" : (100, 3.19),
-    "1TIE" : (117, 3.05)
-}
-
-class Motifs_collector:
-
-    def __init__(self, options, ofname_plot):
-        self.options = options
-
-        self.motifs = []
-        self.ofname_plot = ofname_plot
-
-    def get_motifs(self):
-        return self.motifs
-
-    def process_alignment(self, odir):
-        mp = Structural_motifs_parser(odir)
-        mp.load_motifs()
-        self.motifs.append(mp)
-
-    def process_fatcat_entry(self, pdb1):
-        mp = Structural_motifs_parser("irrelevant")
-        t = fatcat_results[re.sub(".pdb", "", pdb1) ]
-        mp.set_size_lrmsd_values( "fatcat", t[0], t[1] )
-        #pdb.set_trace()
-        self.motifs.append(mp)
-
-
-
 # Project
 #i################################################################################
-class Structural_motifs_engine:
+class Structural_motifs_computer:
 
     def __init__(self, options):
         self.options = options
@@ -248,7 +206,32 @@ class Structural_motifs_engine:
         fp.write(tex)
         fp.close()
 
-    # perform all comparisons
+    # process four - tuple t
+    def process_pair(self, t):
+
+            self.pdbid1 = re.sub(".pdb", "", t[0])
+            self.pdbid2 = re.sub(".pdb", "", t[2])
+            self.pdbid12 = "%s-%s" % (self.pdbid1, self.pdbid2)
+
+            scatter_plot_title = "%s-%s" % (self.pdbid1, self.pdbid2)
+            ofn_scatter_plot = "%s/%s-%s-p%s.pdf" % (self.options.odir_plots, self.pdbid1, self.pdbid2, self.options.occupancy)
+
+            motifs_collector = Motifs_calculation_collector(self.options, ofn_scatter_plot)
+            for aligner in self.aligners:
+                if aligner == "kpax":
+                    odir = self.process_two_structures("sbl-structural-motifs-chains-kpax.exe", "kpax", t)
+                    motifs_collector.process_alignment(odir)
+                elif aligner == "apurva":
+                    odir = self.process_two_structures("sbl-structural-motifs-chains-apurva.exe", "apurva", t)
+                    motifs_collector.process_alignment(odir)
+                elif aligner == "fatcat":
+                    motifs_collector.process_fatcat_entry(t[0])
+
+            # all aligners used: prepare aggregate figure
+            Structural_motifs_plotter.plot(motifs_collector, scatter_plot_title,  ofn_scatter_plot, self.options.blind)
+            self.scatter_plots[self.pdbid12] = ofn_scatter_plot
+
+
     def run(self):
         # list of cases to process: one case <=> one comparison
         self.load_tuples()
@@ -259,28 +242,7 @@ class Structural_motifs_engine:
 
         # process all cases
         for i in range(0, len(self.tuples)):
-            t = self.tuples[i]
-            self.pdbid1 = re.sub(".pdb", "", t[0])
-            self.pdbid2 = re.sub(".pdb", "", t[2])
-            self.pdbid12 = "%s-%s" % (self.pdbid1, self.pdbid2)
-
-            scatter_plot_title = "%s-%s" % (self.pdbid1, self.pdbid2)
-            ofn_scatter_plot = "%s/%s-%s-p%s.pdf" % (self.options.odir_plots, self.pdbid1, self.pdbid2, self.options.occupancy)
-
-            motifs_collector = Motifs_collector(self.options, ofn_scatter_plot)
-            for aligner in self.aligners:
-                if aligner == "kpax":
-                    odir = self.process_two_structures("sbl-structural-motifs-chains-kpax.exe", "kpax", self.tuples[i])
-                    motifs_collector.process_alignment(odir)
-                elif aligner == "apurva":
-                    odir = self.process_two_structures("sbl-structural-motifs-chains-apurva.exe", "apurva", self.tuples[i])
-                    motifs_collector.process_alignment(odir)
-                elif aligner == "fatcat":
-                    motifs_collector.process_fatcat_entry(self.tuples[i][0])
-
-            # all aligners used: prepare aggregate figure
-            Structural_motifs_plotter.plot(motifs_collector.get_motifs(), scatter_plot_title,  ofn_scatter_plot, self.options.blind)
-            self.scatter_plots[self.pdbid12] = ofn_scatter_plot
+            self.process_pair( self.tuples[i] )
 
         # cleanup
         os.system("rm tmp__persistence_diagram.txt tmp__persistence_diagram.plot tmp__persistence_diagram.pdf tmp__disconnectivity_forest.eps tmp__disconnectivity_forest.pdf score_points.txt iterative_alignment_statistics.txt")
@@ -308,5 +270,5 @@ parser.add_option("-b", action="store_true", dest="blind", default=False, help="
 parser.add_option("-o", "--output-png-dir", dest="odir_plots",  default="png", help="Output dir for png plots")
 
 (options, args) = parser.parse_args()
-proj = Structural_motifs_engine(options)
+proj = Structural_motifs_computer(options)
 proj.run()

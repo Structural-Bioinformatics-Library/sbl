@@ -39,8 +39,8 @@ import subprocess
 from SBL import PALSE
 from PALSE import *
 
-from SBL import Structural_motifs_parser
-from Structural_motifs_parser import *
+from SBL import Structural_motifs
+from Structural_motifs import *
 
 from optparse import OptionParser
 import scipy.stats as stat

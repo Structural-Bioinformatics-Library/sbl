@@ -154,7 +154,52 @@ class Structural_motifs_parser:
         except ValueError:
             print( ("\nERROR: index %s not found in list %s" % (mid, self.__motif_indices)) )
 
-# Motif plotter
+
+# Motif collector
+#i################################################################################
+class Motifs_calculation_collector:
+
+    ## since we do not have fatact
+    #i################################################################################
+    fatcat_results = {
+        "1FXI" : (63, 3.01),
+        "1TEN" : (87, 1.9),
+        "3HLA" : (79, 2.81),
+        "2AZA" : (87, 3.01),
+        "1CEW" : (83, 2.44),
+        "1CID" : (100, 3.11),
+        "1CRL" : (269, 3.55),
+        "2SIM" : (286, 3.07),
+        "1BGE" : (100, 3.19),
+        "1TIE" : (117, 3.05)
+    }
+
+    def __init__(self, options, ofname_plot):
+        self.options = options
+
+        self.motifs = []
+        self.ofname_plot = ofname_plot
+
+    def get_motifs(self):
+        return self.motifs
+
+    def process_alignment(self, odir):
+        mp = Structural_motifs_parser(odir)
+        mp.load_motifs()
+        self.motifs.append(mp)
+
+    def process_fatcat_entry(self, pdb1):
+        mp = Structural_motifs_parser("irrelevant")
+
+        if Motifs_calculation_collector.fatcat_results.has_key( re.sub(".pdb", "", pdb1) ):
+            t = Motifs_calculation_collector.fatcat_results[re.sub(".pdb", "", pdb1) ]
+            mp.set_size_lrmsd_values( "fatcat", t[0], t[1] )
+            self.motifs.append(mp)
+        else:
+            sys.exit( ("Following entry unknown in fatcat table %s" % pdb1) )
+
+
+# Structural motifs plotter
 #i################################################################################
 class Structural_motifs_plotter:
 
@@ -167,11 +212,14 @@ class Structural_motifs_plotter:
         else: sys.exit( ("Aligner %s unknown") % aligner )
 
     @staticmethod
-    def plot(self,  motifs, title, ofname_scatter_plot, blind=False):
+    def plot(motifs_collector, title, ofname_scatter_plot, blind=False):
         plt.title(title)
 
         # successively add the data for all comparisons to the plot
+        pdb.set_trace()
+        motifs = motifs_collector.get_motifs()
         for mt in motifs:
+
             color = Structural_motifs_plotter.get_color(mt.get_aligner())
             label_motifs = "%s motifs" % mt.get_aligner()
             #pdb.set_trace()
