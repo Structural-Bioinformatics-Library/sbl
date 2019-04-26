@@ -152,10 +152,10 @@ class Structural_motifs_parser:
         try:
             r = self.__motif_indices.index(mid)
             if dump:
-                print( ("\n%s resids in molecule 1 for motif index %s:" % (self.__motif_sizes[r], mid) ))
+                print( ("\nList of the %s resids in molecule 1 for motif index %s:" % (self.__motif_sizes[r], mid) ))
                 print(self.__motifs_resids_mol1[r])
 
-                print( ("%s resids in molecule 2 for motif index %s:" % (self.__motif_sizes[r], mid) ))
+                print( ("List of the %s resids in molecule 2 for motif index %s:" % (self.__motif_sizes[r], mid) ))
                 print(self.__motifs_resids_mol2[r])
 
             return (self.__motifs_resids_mol1[r], self.__motifs_resids_mol2[r])

@@ -76,9 +76,9 @@ class Structural_motifs_analyzer:
 
         print( ("\n[%s] Symmetric differences, sizes %d %d %d\n" % (msg, len(a), len(b), len(c))) )
         print("Symmetric differences, items:")
-        print("A\\B:", a)
-        print("A\\cap B:", b)
-        print("B\\A", c)
+        print("A minus B:", a)
+        print("A intersection B:", b)
+        print("B minus A", c)
 
     def run(self):
 
