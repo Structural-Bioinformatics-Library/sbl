@@ -142,15 +142,17 @@ class Structural_motifs_parser:
         print("Motif lrmsds:", self.__motif_lrmsds)
         print("Motif sizes:", self.__motif_sizes)
 
-    def get_resids_in_motif(self, mid):
+    def get_resids_in_motif(self, mid, dump=True):
 
         try:
             r = self.__motif_indices.index(mid)
-            print( ("\nResides in molecule 1 for motif index %s:" % mid) )
-            print(self.__motifs_resids_mol1[r])
+            if dump:
+                print( ("\n%s resids in molecule 1 for motif index %s:" % (self.__motif_sizes[r], mid) ))
+                print(self.__motifs_resids_mol1[r])
 
-            print( ("Resides in molecule 2 for motif index %s:" % mid) )
-            print(self.__motifs_resids_mol2[r])
+                print( ("%s resids in molecule 2 for motif index %s:" % (self.__motif_sizes[r], mid) ))
+                print(self.__motifs_resids_mol2[r])
 
+            return (self.__motifs_resids_mol1[r], self.__motifs_resids_mol2[r])
         except ValueError:
             print( ("\nERROR: index %s not found in list %s" % (mid, self.__motif_indices)) )

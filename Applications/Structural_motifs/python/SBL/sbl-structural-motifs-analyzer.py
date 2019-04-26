@@ -69,6 +69,16 @@ class Structural_motifs_analyzer:
         self.options = options
         self.motifs = []
 
+    def symmetric_difference_lists(self, list1, list2):
+        a = sorted([set(list1) - set(list2)])
+        b = sorted([set(list1) & set(list2)])
+        c = sorted([set(list2) - set(list1)])
+        print( ("Symmetric differences, sizes %d %d %d\n" % (len(a), len(b), len(c))) )
+        print("Symmetric differences, items:")
+        print("A\B:", a)
+        print("A\cap B:", b)
+        print("B\A", c)
+
     def run(self):
 
         mp = Structural_motifs_parser(self.options.idir)
@@ -76,15 +86,28 @@ class Structural_motifs_analyzer:
         mp.dump_stats()
         self.motifs.append(mp)
 
-        if self.options.motif_id:
-            mp.get_resids_in_motif( int(self.options.motif_id) )
+        motif1_mol1 = []; motif1_mol2 = []
+        motif2_mol1 = []; motif2_mol2 = []
+        if self.options.motif_id1:
+            (motif1_mol1, motif1_mol2) = mp.get_resids_in_motif( int(self.options.motif_id1) )
+
+        if self.options.motif_id2:
+            (motif2_mol1, motif2_mol2) = mp.get_resids_in_motif( int(self.options.motif_id2) )
+
+
+        if self.options.motif_id1 and self.options.motif_id2:
+            self.symmetric_difference_lists(motif1_mol1, motif2_mol1) # comparison in molecule 1
+            self.symmetric_difference_lists(motif1_mol2, motif2_mol2) # comparison in molecule 2
+
 
 #options
 #i################################################################################
 parser = OptionParser()
 parser.add_option("-d", "--idir", dest="idir", metavar="FILE", help="Directory containing the results of a calculation")
 
-parser.add_option("-m", "--motif_id", dest="motif_id",  help="Motif id to get the resids in that motif")
+parser.add_option("-m", "--motif_id1", dest="motif_id1",  help="Motif id 1 to get the resids in that motif")
+parser.add_option("-n", "--motif_id2", dest="motif_id2",  help="Motif id 2 to get the resids in that motif")
+
 
 (options, args) = parser.parse_args()
 proj = Structural_motifs_analyzer(options)
