@@ -131,6 +131,9 @@ class Structural_motifs_computer:
         if self.filtration == "sfd":
             cmd += " --use-sfd-filtration"
 
+        if self.options.show_diagrams:
+            cmd += " --show-diagrams"
+
         print(cmd)
         if self.options.dry:
             sys.exit()
@@ -152,8 +155,6 @@ class Structural_motifs_computer:
             self.hasse_diagrams[self.pdbid12].append(hasse1)
             self.hasse_diagrams[self.pdbid12].append(hasse2)
 
-        if self.options.blind:
-            os.system("killall xpdf")
         return odir
 
 
@@ -212,7 +213,7 @@ class Structural_motifs_computer:
                     motifs_collector.process_fatcat_entry(t[0])
 
             # all aligners used: prepare aggregate figure
-            Structural_motifs_plotter.plot(motifs_collector, scatter_plot_title,  ofn_scatter_plot, self.options.blind)
+            Structural_motifs_plotter.plot(motifs_collector, scatter_plot_title,  ofn_scatter_plot, self.options.show_diagrams)
             self.scatter_plots[self.pdbid12] = ofn_scatter_plot
 
 
@@ -250,7 +251,7 @@ parser.add_option("-m", "--min-motif-size", dest="min_motif_size",  default="10"
 parser.add_option("-l", "--lrmsd-ratio", dest="lrmsd_ratio",  default="0.8", help="lRMSD ratio")
 parser.add_option("-P", "--PD-dist-threshold", dest="ps_dist_threshold",  default="0.8", help="PD distance threshold")
 
-parser.add_option("-b", action="store_true", dest="blind", default=False, help="Blind ie do not show result")
+parser.add_option("-s", "--show-diagrams", action="store_true", dest="show_diagrams", default=False, help="Display-show  the diagrams")
 parser.add_option("-o", "--output-png-dir", dest="odir_plots",  default="png", help="Output dir for png plots")
 
 (options, args) = parser.parse_args()

@@ -219,7 +219,7 @@ class Structural_motifs_plotter:
 
     # aggregated scatter plot that may contain the results for several aligners
     @staticmethod
-    def plot(motifs_collector, title, ofname_scatter_plot, blind=False):
+    def plot(motifs_collector, title, ofname_scatter_plot, show_plot=True):
         plt.title(title)
 
         # successively add the data for all comparisons to the plot
@@ -240,7 +240,7 @@ class Structural_motifs_plotter:
         plt.legend(bbox_to_anchor=(0., 1.02, 1., .102), loc=3, ncol=2, mode="expand", borderaxespad=0.)
         plt.savefig(ofname_scatter_plot, bbox_inches="tight", format="pdf")
 
-        if not blind:
+        if not show_plot:
             plt.show()
         plt.close()
 
