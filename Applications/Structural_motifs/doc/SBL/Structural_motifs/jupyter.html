@@ -11930,11 +11930,10 @@ class SBL_pytools(builtins.object)
     <span class="nb">print</span><span class="p">(</span> <span class="p">(</span><span class="s2">&quot;Using executable </span><span class="si">%s</span><span class="se">\n</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">exe</span><span class="p">)</span> <span class="p">)</span>
 
     <span class="c1"># run command</span>
-    <span class="n">cmd</span> <span class="o">=</span> <span class="s2">&quot;</span><span class="si">%s</span><span class="s2"> --dist-threshold 10 --lrmsd-threshold 0.5 --size-diff 5 --allow-incomplete-chains</span><span class="se">\</span>
-<span class="s2">        --pdb-file </span><span class="si">%s</span><span class="s2"> --chains A --pdb-file </span><span class="si">%s</span><span class="s2"> --chains A --directory-output </span><span class="si">%s</span><span class="s2">  --module-uid --log&quot;</span> <span class="o">%</span> <span class="p">(</span><span class="n">exe</span><span class="p">,</span> <span class="n">dfname1</span><span class="p">,</span> <span class="n">dfname2</span><span class="p">,</span> <span class="n">odir</span><span class="p">)</span>
-
-    <span class="k">if</span> <span class="n">use_sfd</span><span class="p">:</span>
-        <span class="n">cmd</span> <span class="o">+</span><span class="s2">&quot; --use-sfd-filtration &quot;</span>
+    <span class="n">cmd</span> <span class="o">=</span> <span class="s2">&quot;sbl-structural-motifs-conformations.exe --dist-threshold 10 --lrmsd-threshold 0.5 --size-diff 5 --allow-incomplete-chains</span><span class="se">\</span>
+<span class="s2">        --pdb-file </span><span class="si">%s</span><span class="s2"> --chains A --pdb-file </span><span class="si">%s</span><span class="s2"> --chains A --directory-output </span><span class="si">%s</span><span class="s2">  --module-uid --log&quot;</span> <span class="o">%</span> <span class="p">(</span><span class="n">ifname1</span><span class="p">,</span> <span class="n">ifname2</span><span class="p">,</span> <span class="n">odir</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">use_cd</span><span class="p">:</span>
+        <span class="n">cmd</span> <span class="o">+=</span> <span class="s2">&quot; --use-cd-filtration&quot;</span>
 
     <span class="nb">print</span><span class="p">(</span><span class="n">cmd</span><span class="p">)</span>
     <span class="n">os</span><span class="o">.</span><span class="n">system</span><span class="p">(</span><span class="n">cmd</span><span class="p">)</span>   

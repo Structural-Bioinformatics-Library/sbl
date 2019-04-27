@@ -59,7 +59,10 @@ template <class Residue, class CanonizedSegment>
 class T_Structure;
 
 template <class PolypeptideChain>
-class T_Structure_builder;
+class T_Structure_builder_for_kpax;
+
+template <class PolypeptideChain>
+class T_Structure_builder_for_apurva;
 
 
   // --------------------------- Alignment residue (for Kpax) -------------------------------//

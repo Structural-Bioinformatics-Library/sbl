@@ -128,7 +128,6 @@ class Structural_motifs_computer:
         (self.options.idir, ifname1, chain1, self.options.idir, ifname2, chain2, odir)
 
         # nb: for CD: PD are identiical, so that we compare the same points of the PD -> dist-threshold = 0
-        cmd += " --no-popup"
         if self.filtration == "sfd":
             cmd += " --use-sfd-filtration"
 

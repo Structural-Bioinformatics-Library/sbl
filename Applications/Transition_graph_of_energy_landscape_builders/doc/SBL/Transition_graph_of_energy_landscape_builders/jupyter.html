@@ -12056,7 +12056,7 @@ Note that the same two local minima may be witnessed by multiple pairs. For smal
     <span class="nb">print</span><span class="p">((</span><span class="s2">&quot;Using executable </span><span class="si">%s</span><span class="se">\n</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">exe</span><span class="p">))</span>
     <span class="n">cmd</span> <span class="o">=</span> <span class="s2">&quot;sbl-tg-builder-</span><span class="si">%s</span><span class="s2">.exe --from-sampling </span><span class="se">\</span>
 <span class="s2">              --points-file </span><span class="si">%s</span><span class="s2"> --energies </span><span class="si">%s</span><span class="s2"> --points-file </span><span class="si">%s</span><span class="s2"> --energies </span><span class="si">%s</span><span class="s2"> --samples-to-mins </span><span class="si">%s</span><span class="s2"> </span><span class="se">\</span>
-<span class="s2">              --directory </span><span class="si">%s</span><span class="s2"> --verbose --log --num-neighbors 8 --no-popup&quot;</span> \
+<span class="s2">              --directory </span><span class="si">%s</span><span class="s2"> --verbose --log --num-neighbors 8&quot;</span> \
               <span class="o">%</span> <span class="p">(</span><span class="n">metric</span><span class="p">,</span> <span class="n">confPoints</span><span class="p">,</span> <span class="n">confEnergies</span><span class="p">,</span> <span class="n">quenchedPoints</span><span class="p">,</span> <span class="n">quenchedEnergies</span><span class="p">,</span> <span class="n">samples2Mins</span><span class="p">,</span> <span class="n">odir</span><span class="p">)</span>
     <span class="nb">print</span><span class="p">((</span><span class="s2">&quot;Executing </span><span class="si">%s</span><span class="se">\n</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">cmd</span><span class="p">))</span>
     <span class="n">os</span><span class="o">.</span><span class="n">system</span><span class="p">(</span><span class="n">cmd</span><span class="p">)</span>
@@ -12113,7 +12113,7 @@ Note that the same two local minima may be witnessed by multiple pairs. For smal
 <pre>Marker : Calculation Started
 Using executable /user/fcazals/home/projects/proj-soft/sbl-install/bin/sbl-tg-builder-euclid.exe
 
-Executing sbl-tg-builder-euclid.exe --from-sampling               --points-file data/bln69_sampling_samples_conformations.txt --energies data/bln69_sampling_samples_energies.txt --points-file data/bln69_sampling_quenched_conformations.txt --energies data/bln69_sampling_quenched_energies.txt --samples-to-mins data/bln69_sampling_samples_to_quench.txt               --directory tmp-results-minima-euclid --verbose --log --num-neighbors 8 --no-popup
+Executing sbl-tg-builder-euclid.exe --from-sampling               --points-file data/bln69_sampling_samples_conformations.txt --energies data/bln69_sampling_samples_energies.txt --points-file data/bln69_sampling_quenched_conformations.txt --energies data/bln69_sampling_quenched_energies.txt --samples-to-mins data/bln69_sampling_samples_to_quench.txt               --directory tmp-results-minima-euclid --verbose --log --num-neighbors 8
 
 All output files: [&#39;sbl-tg-builder-euclid__disconnectivity_forest.eps\n&#39;, &#39;sbl-tg-builder-euclid__log.txt\n&#39;, &#39;sbl-tg-builder-euclid__MSW_chain_complex.xml\n&#39;, &#39;sbl-tg-builder-euclid__nng.xml\n&#39;, &#39;sbl-tg-builder-euclid__persistence_diagram.pdf\n&#39;, &#39;sbl-tg-builder-euclid__persistence_diagram.plot\n&#39;, &#39;sbl-tg-builder-euclid__persistence_diagram.txt\n&#39;, &#39;sbl-tg-builder-euclid__persistence_histogram.pdf\n&#39;, &#39;sbl-tg-builder-euclid__persistence_histogram.r\n&#39;, &#39;sbl-tg-builder-euclid__persistence_histogram.txt\n&#39;, &#39;sbl-tg-builder-euclid__stable_manifold_clusters.txt\n&#39;, &#39;sbl-tg-builder-euclid__stable_manifold_partition.xml\n&#39;, &#39;sbl-tg-builder-euclid__wtg.xml\n&#39;]
 Figs displayed
@@ -12185,7 +12185,7 @@ Marker : Calculation Ended
     <span class="nb">print</span><span class="p">((</span><span class="s2">&quot;Using executable </span><span class="si">%s</span><span class="se">\n</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">exe</span><span class="p">))</span>
     <span class="n">cmd</span> <span class="o">=</span> <span class="s2">&quot;sbl-tg-builder-</span><span class="si">%s</span><span class="s2">.exe --from-sampling </span><span class="se">\</span>
 <span class="s2">              --points-file </span><span class="si">%s</span><span class="s2"> --energies </span><span class="si">%s</span><span class="s2"> --persistence-threshold </span><span class="si">%f</span><span class="s2"> </span><span class="se">\</span>
-<span class="s2">              --directory </span><span class="si">%s</span><span class="s2"> --verbose --log --num-neighbors 8 --no-popup&quot;</span> \
+<span class="s2">              --directory </span><span class="si">%s</span><span class="s2"> --verbose --log --num-neighbors 8&quot;</span> \
               <span class="o">%</span> <span class="p">(</span><span class="n">metric</span><span class="p">,</span> <span class="n">confPoints</span><span class="p">,</span> <span class="n">confEnergies</span><span class="p">,</span> <span class="n">persistence</span><span class="p">,</span> <span class="n">odir</span><span class="p">)</span>
     <span class="nb">print</span><span class="p">((</span><span class="s2">&quot;Executing </span><span class="si">%s</span><span class="se">\n</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">cmd</span><span class="p">))</span>
     <span class="n">os</span><span class="o">.</span><span class="n">system</span><span class="p">(</span><span class="n">cmd</span><span class="p">)</span>
@@ -12238,7 +12238,7 @@ Marker : Calculation Ended
 <pre>Marker : Calculation Started
 Using executable /user/fcazals/home/projects/proj-soft/sbl-install/bin/sbl-tg-builder-euclid.exe
 
-Executing sbl-tg-builder-euclid.exe --from-sampling               --points-file data/himmelblau_rand_points.txt --energies data/himmelblau_rand_heights.txt --persistence-threshold -1.000000               --directory tmp-results-samples-euclid --verbose --log --num-neighbors 8 --no-popup
+Executing sbl-tg-builder-euclid.exe --from-sampling               --points-file data/himmelblau_rand_points.txt --energies data/himmelblau_rand_heights.txt --persistence-threshold -1.000000               --directory tmp-results-samples-euclid --verbose --log --num-neighbors 8
 
 All output files: [&#39;sbl-tg-builder-euclid__disconnectivity_forest.eps\n&#39;, &#39;sbl-tg-builder-euclid__log.txt\n&#39;, &#39;sbl-tg-builder-euclid__MSW_chain_complex.xml\n&#39;, &#39;sbl-tg-builder-euclid__nng.xml\n&#39;, &#39;sbl-tg-builder-euclid__persistence_diagram.pdf\n&#39;, &#39;sbl-tg-builder-euclid__persistence_diagram.plot\n&#39;, &#39;sbl-tg-builder-euclid__persistence_diagram.txt\n&#39;, &#39;sbl-tg-builder-euclid__persistence_histogram.pdf\n&#39;, &#39;sbl-tg-builder-euclid__persistence_histogram.r\n&#39;, &#39;sbl-tg-builder-euclid__persistence_histogram.txt\n&#39;, &#39;sbl-tg-builder-euclid__stable_manifold_clusters.txt\n&#39;, &#39;sbl-tg-builder-euclid__stable_manifold_partition.xml\n&#39;, &#39;sbl-tg-builder-euclid__wtg.xml\n&#39;]
 Figs displayed
@@ -12297,7 +12297,7 @@ Marker : Calculation Ended
 <pre>Marker : Calculation Started
 Using executable /user/fcazals/home/projects/proj-soft/sbl-install/bin/sbl-tg-builder-lrmsd.exe
 
-Executing sbl-tg-builder-lrmsd.exe --from-sampling               --points-file data/bln69_wales_samples.txt --energies data/bln69_wales_energies.txt --persistence-threshold -1.000000               --directory tmp-results-samples-lrmsd --verbose --log --num-neighbors 8 --no-popup
+Executing sbl-tg-builder-lrmsd.exe --from-sampling               --points-file data/bln69_wales_samples.txt --energies data/bln69_wales_energies.txt --persistence-threshold -1.000000               --directory tmp-results-samples-lrmsd --verbose --log --num-neighbors 8
 
 All output files: [&#39;sbl-tg-builder-lrmsd__disconnectivity_forest.eps\n&#39;, &#39;sbl-tg-builder-lrmsd__log.txt\n&#39;, &#39;sbl-tg-builder-lrmsd__MSW_chain_complex.xml\n&#39;, &#39;sbl-tg-builder-lrmsd__nng.xml\n&#39;, &#39;sbl-tg-builder-lrmsd__persistence_diagram.pdf\n&#39;, &#39;sbl-tg-builder-lrmsd__persistence_diagram.plot\n&#39;, &#39;sbl-tg-builder-lrmsd__persistence_diagram.txt\n&#39;, &#39;sbl-tg-builder-lrmsd__persistence_histogram.pdf\n&#39;, &#39;sbl-tg-builder-lrmsd__persistence_histogram.r\n&#39;, &#39;sbl-tg-builder-lrmsd__persistence_histogram.txt\n&#39;, &#39;sbl-tg-builder-lrmsd__stable_manifold_clusters.txt\n&#39;, &#39;sbl-tg-builder-lrmsd__stable_manifold_partition.xml\n&#39;, &#39;sbl-tg-builder-lrmsd__wtg.xml\n&#39;]
 Figs displayed
