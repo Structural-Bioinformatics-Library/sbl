@@ -26,11 +26,8 @@
 
 
 # Generating results
-# ./sbl-structural-motifs-computer.py -i ../../demos/fatcat-2003-pdb-files -f ../../demos/fatcat-2003-pdb-files/list-pairs-of-structures--fatcat-2003.txt -a three
-
-# ./sbl-structural-motifs-computer.py -i ../../demos/fatcat-2003-pdb-files -f ../../demos/fatcat-2003-pdb-files/misc.txt -a three
-
-
+# ./sbl-structural-motifs-computer.py -i ../../demos/fatcat-2003-pdb-files -f ../../demos/fatcat-2003-pdb-files/list-pairs-of-structures--fatcat-2003.txt -a three -b
+# ./sbl-structural-motifs-computer.py -i ../../demos/fatcat-2003-pdb-files -f ../../demos/fatcat-2003-pdb-files/misc.txt -a three -b
 
 
 import pdb
