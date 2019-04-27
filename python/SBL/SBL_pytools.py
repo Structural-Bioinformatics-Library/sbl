@@ -1,10 +1,14 @@
 
+
 ## Load as follows
-#from SBL import sbl_jupyter as sblj
-#help(sblj)
+# from SBL import SBL_pytools
+# from SBL_pytools import SBL_pytools as sblpyt
+# help(sblpyt)
 #
 ## Use as follows
-# sblj.SBLjupyter.find_and_show_images(".png", odir, 50)
+# sblpyt.SBLjupyter.find_and_show_images(".png", odir, 50)
+
+
 
 import re  #regular expressions
 import sys #misc system
@@ -15,7 +19,7 @@ import shutil # python 3 only
 import matplotlib.pyplot as plt
 import matplotlib.image as mplimg
 
-class tools:
+class SBL_pytools:
 
     @staticmethod
     def find_file_in_output_directory(suffix, odir):
@@ -45,11 +49,11 @@ class tools:
 
     @staticmethod
     def show_eps_file(eps_file, osize):
-        plt.imshow( mplimg.imread( tools.convert_eps_to_png(eps_file, osize) ) )
+        plt.imshow( mplimg.imread( SBL_pytools.convert_eps_to_png(eps_file, osize) ) )
 
     @staticmethod
     def show_pdf_file(pdf_file):
-        plt.imshow( mplimg.imread( tools.convert_eps_to_png(pdf_file, osize) ) )
+        plt.imshow( mplimg.imread( SBL_pytools.convert_eps_to_png(pdf_file, osize) ) )
 
     @staticmethod
     def show_image(img):
@@ -71,10 +75,10 @@ class tools:
            return ifname
        # convert and return
        if re.search(".eps", ifname):
-           return tools.convert_eps_to_png(ifname, osize)
+           return SBL_pytools.convert_eps_to_png(ifname, osize)
         # convert and return
        elif re.search(".pdf", ifname):
-           return tools.convert_pdf_to_png(ifname, osize)
+           return SBL_pytools.convert_pdf_to_png(ifname, osize)
 
     @staticmethod
     def show_row_n_images(images, size):
@@ -94,7 +98,7 @@ class tools:
         lines = os.popen(cmd).readlines()
         images = [line.rstrip() for line in lines]
         print("Images:",images)
-        tools.show_row_n_images(images, osize)
+        SBL_pytools.show_row_n_images(images, osize)
 
 
     @staticmethod

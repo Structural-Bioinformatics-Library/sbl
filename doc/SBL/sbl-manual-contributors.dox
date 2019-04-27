@@ -348,24 +348,35 @@ using PALSE.
 
 \subsection contributor-python-code-nb Python code in notebooks
 
-The python module  sbl_jupyter.py provides a class <b>tools</b>, which provides a number of 
-useful functions:
+<p> To ease the adoption of SBL functionalities, it is recommended to deliver
+python code providing two types of functionalities: (i) running the executables, (ii) performing simple analysis.
+This python code should preferably be developed in the module
+Package_name/python/SBL/Package_name.py
+
+
+<p> The general python module SBL_pytools.py provides several classes
+with useful functions:
 
 \li finding files with a prescribed suffix, etc.
 \li converting files and generating images
 \li showing images, showing the main log file, etc.
 
-
-\sbl_begin{remark}
-To use these functions in a notebook, make  sure sbl/python/SBL is in one's PYTHONPATH environment variable.
+<p> Such python modules can then be used directly from Jupyter -- just make
+sure  sure sbl/python/SBL is in one's PYTHONPATH environment variable:
 \verbatim
-from SBL import sbl_jupyter as sblj
-help(sblj)
+# Using the general python tools
+from SBL import SBL_pytools
+from SBL_pytools import SBL_pytools as sblpyt
+
+# Using python code specific to a package
+from SBL import Structural_motifs
+
+help(sblpyt)
 \endverbatim
-\sbl_end{remark}
+As an example, one may consult \sbl_ref_package{Structural_motifs} and the associated notebook.
+
 
 
 
 
 */
-
