@@ -91,8 +91,6 @@ if __name__ == "__main__":
         if options.verbose:
             cmd += " -v"
             
-        cmd += " --no-popup"
-
         return cmd
 
     parser = OptionParser()

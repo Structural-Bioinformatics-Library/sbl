@@ -7,7 +7,7 @@
 
 typedef SBL::Models::T_Atom_with_hierarchical_info_and_annotations_traits<>    Particle_traits;
 
-typedef T_Local_structural_comparison_traits<Particle_traits>                  Traits;
+typedef T_Local_structural_comparison_identity_traits<Particle_traits>                  Traits;
 
 typedef T_Local_structural_comparison_workflow<Traits>                         Workflow;
 

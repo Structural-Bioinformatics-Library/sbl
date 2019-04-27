@@ -34,10 +34,10 @@ def process_two_structures(ifname1, ifname2, use_cd=False):
 
     # run command
     cmd = "sbl-structural-motifs-conformations.exe --dist-threshold 10 --lrmsd-threshold 0.5 --size-diff 5 --allow-incomplete-chains\
-        --pdb-file %s --chains A --pdb-file %s --chains A --directory-output %s  --module-uid --log --no-popup" % (ifname1, ifname2, odir)
+        --pdb-file %s --chains A --pdb-file %s --chains A --directory-output %s  --module-uid --log" % (ifname1, ifname2, odir)
 
     if use_cd:
-        cmd += " --use-cd-filtration --no-popup"
+        cmd += " --use-cd-filtration"
 
     print(cmd)
     os.system(cmd)
