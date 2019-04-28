@@ -86,8 +86,9 @@
 #include <SBL/CSB/Protein_representation.hpp>
 #include <SBL/Models/Conformation_traits_vector.hpp>
 
-
-#include "Structure.hpp"
+//Use Apurva structure for the identity comparison, since it is the
+//simplest one and we do not want to duplicate the code.
+#include "Structure_for_apurva.hpp"
 
 //List of classes
 template <class ParticleTraits> struct T_Local_structural_comparison_identity_traits;
@@ -123,6 +124,8 @@ struct T_Local_structural_comparison_identity_traits
   typedef typename Molecular_system::Residue                                                                 Residue;
 
   typedef typename Molecular_system::Model                                                                   Molecular_model;
+
+  typedef T_Structure_builder<Polypeptide_chain_representation>                                              Structure_builder;
 
   typedef T_Structure<Residue>                                                                               Structure;
 

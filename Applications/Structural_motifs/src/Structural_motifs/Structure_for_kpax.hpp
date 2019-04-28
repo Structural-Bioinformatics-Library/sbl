@@ -199,7 +199,7 @@ public:
   inline int get_calpha_rank() const { return m_calpha_rank; }
   inline double get_score() const {return m_score; }
   inline double get_filtration() const {if(this->s_use_score) return this->m_score; return this->m_calpha_rank; }
-  inline string get_domain() const {return this->m_res->atoms_begin()->get_annotations().domain; }
+  inline std::string get_domain() const {return this->m_res->atoms_begin()->get_annotations().domain; }
   inline Point_3 get_coordinates() const {return Point_3(this->x(), this->y(), this->z()); }
 
   //Modifiers

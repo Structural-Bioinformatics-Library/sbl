@@ -22,11 +22,11 @@
 //                 Romain Tetley <romain.tetley@inria.fr>
 //
 //
-#ifndef _LOCAL_STRUCTURAL_COMPARISON_TRAITS_HPP_
-#define _LOCAL_STRUCTURAL_COMPARISON_TRAITS_HPP_
+#ifndef _LOCAL_STRUCTURAL_COMPARISON_APURVA_TRAITS_HPP_
+#define _LOCAL_STRUCTURAL_COMPARISON_APURVA_TRAITS_HPP_
 
 /**
-   \file Local_structural_comparison_traits.hpp
+   \file Local_structural_comparison_apurva_traits.hpp
 
    \brief  Traits class for instantiating the workflow.
 
@@ -87,13 +87,13 @@
 #include <SBL/Models/Conformation_traits_vector.hpp>
 
 
-#include "Structure.hpp"
+#include "Structure_for_apurva.hpp"
 
 //List of classes
-template <class ParticleTraits> struct T_Local_structural_comparison_traits;
+template <class ParticleTraits> struct T_Local_structural_comparison_apurva_traits;
 
 template <class ParticleTraits>
-struct T_Local_structural_comparison_traits
+struct T_Local_structural_comparison_apurva_traits
 {
   typedef ParticleTraits                                                                                     Particle_traits;
 
@@ -124,6 +124,8 @@ struct T_Local_structural_comparison_traits
 
   typedef typename Molecular_system::Model                                                                   Molecular_model;
 
+  typedef T_Structure_builder<Polypeptide_chain_representation>                                              Structure_builder;
+
   typedef T_Structure<Residue>                                                                               Structure;
 
   //The alignment engine! Builds structural alignments using Apurva (by default)
@@ -131,6 +133,6 @@ struct T_Local_structural_comparison_traits
 
   typedef SBL::IO::T_Primitive_labels_loader<Label_traits>                                                   Labels_loader;
 
-};//end struct T_Local_structural_comparison_traits;
+};//end struct T_Local_structural_comparison_apurva_traits;
 
 #endif

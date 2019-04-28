@@ -45,7 +45,8 @@
 #endif
 
 #include <iomanip>
-
+#include <unordered_map>
+#include <boost/iterator/indirect_iterator.hpp>
 
 namespace SBL
 {
@@ -74,14 +75,18 @@ namespace SBL
       //! The structures aren't always the same: they require a molecular aligner to compute an alignment
       typedef typename ModuleTraits::Alignment_engine                                    Molecular_aligner;
 
+      //! Representation of a residue in the input representation.
+      typedef typename ModuleTraits::Residue                                             Residue;
+      
       //! The structure in which sub domains will be stored (to perform an alignment and compute distances)
       typedef typename ModuleTraits::Structure                                           Structure;
+
+      //! Builder of the structure, particularly important when used with Kpax that requires the built of cannonized segments.
+      typedef typename ModuleTraits::Structure_builder                                   Structure_builder;
 
       //! An alignment residue (used for the particle aligner and as our primitive residue type)
       typedef typename Structure::value_type                                             Alignment_residue;
 
-      //! The atom mode, to know which atoms should be used for lRMSD computations
-      typedef typename Structure::Atom_mode                                              Atom_mode;
       //! A label classifier, to determine the sub domain a particular atom belongs to
       typedef typename Label_traits::Primitive_label_classifier                          Label_classifier;
 
@@ -135,9 +140,6 @@ namespace SBL
       //! The run type of the module
       Run_type                                   m_run_type;
 
-      //! The atom mode, which atoms should be loaded
-      Atom_mode                                  m_atom_mode;
-
       //! The mapping for chains accross proteins (all chains are stored in correct order)
       std::map<std::string, std::vector<char> >  m_chain_mapping;
 
@@ -156,8 +158,8 @@ namespace SBL
       //! A bool switch to decide wether to report the label matrix
       static bool                                s_report_scripts;
 
-      //! The atom mode, will be casted to the Atom_mode enum, for comparisons, only for conformations!!
-      static unsigned                            s_atom_mode_code;
+      //! The atom mode, will be casted to the Atom_mode enum, for comparisons, only for conformations!! (0 CA, 1 BACKBONE, 2 HEAVY, 3 ALL)
+      static unsigned                            s_atom_mode;
 
       //! If we are in the case of homologous proteins, we must fire a warning if the atom mode is not set to CA
       static bool                                s_homologous_proteins; 
@@ -331,7 +333,7 @@ namespace SBL
 
     template <class ModuleTraits>
     unsigned
-    T_Subdomain_comparator_module<ModuleTraits>::s_atom_mode_code = 0;
+    T_Subdomain_comparator_module<ModuleTraits>::s_atom_mode = 0;
 
     template <class ModuleTraits>
     bool
@@ -381,8 +383,10 @@ namespace SBL
               c_it++)
             {
               char chain_id = c_it->first;
-              //Each chain has an associated subdomains map
-              this->m_protein_maps.back()[chain_id] = Subdomains_map();
+	      //We first store the residues per label, then build the
+	      //structures for each label using the Structure_builder
+	      //functor.
+	      std::unordered_map<Label, std::list<const Residue*>> label_2_residues_map;
               for(typename Protein_representation::Polypeptide_chain::Residues_const_iterator r_it = (c_it->second).residues_begin();
                   r_it != (c_it->second).residues_end();
                   r_it++)
@@ -397,18 +401,26 @@ namespace SBL
 
                       label = label.substr(2);
                       this->m_loaded_labels.insert(label);
-                      //if the current label has not yet been encountered
-                      if(this->m_protein_maps.back()[chain_id].find(label) == this->m_protein_maps.back()[chain_id].end())
+                      //if the current label has not yet been encountered, init the list
+                      if(label_2_residues_map.find(classifier_pair.second) == label_2_residues_map.end())
                         {
-                          //we build a new structure and add the residue
-                          this->m_protein_maps.back()[chain_id][label] = Structure();
-                          this->m_protein_maps.back()[chain_id][label].push_back(*r_it);
-                        }
-                      //else just add the residue
-                      else
-                        this->m_protein_maps.back()[chain_id][label].push_back(*r_it);
+			  label_2_residues_map[classifier_pair.second] = std::list<const Residue*>();
+			}
+		      label_2_residues_map[classifier_pair.second].push_back(&*r_it);
                     }
                 }
+
+              //Each chain has an associated subdomains map
+              this->m_protein_maps.back()[chain_id] = Subdomains_map();
+	      // Build the structures for each label from the stored residues
+	      for(auto label_2_residues : label_2_residues_map) {
+		std::string label = Label_traits::to_string(label_2_residues.first);
+		label = label.substr(2);
+		Structure_builder builder(c_it->second);
+		builder(boost::make_indirect_iterator(label_2_residues.second.begin()),
+			boost::make_indirect_iterator(label_2_residues.second.end()),
+			this->m_protein_maps.back()[chain_id][label]);
+	      }
 
               // We check for short labels and print warnings
               for(typename Subdomains_map::iterator it = m_protein_maps.back()[chain_id].begin();
@@ -463,16 +475,13 @@ namespace SBL
     T_Subdomain_comparator_module<ModuleTraits>:: 
     run(unsigned verbose, std::ostream& out)
     {
-      if(Self::s_atom_mode_code > 3)
+      if(Self::s_atom_mode > 3)
         {
-          std::cout << "Unknown atom code: " << Self::s_atom_mode_code << std::endl;
+          std::cout << "Unknown atom mode: " << Self::s_atom_mode << std::endl;
           std::exit(0);
         }
 
-      //get the atom mode from the atom code
-      this->m_atom_mode = static_cast<Atom_mode>(Self::s_atom_mode_code);
-
-      if(Self::s_homologous_proteins && this->m_atom_mode != Atom_mode::CA)
+      if(Self::s_homologous_proteins && Self::s_atom_mode != 0)
         {
           std::cout << "Atom mode for homologous proteins must be CA!" << std::endl;
           std::exit(0);
@@ -589,7 +598,7 @@ namespace SBL
          boost::program_options::value<std::string>(&this->s_chain_matching_filename)->default_value("ALL"),
          "The chain mapping for proteins with more than a single chain")
          ("atom-mode",
-          boost::program_options::value<unsigned>(&this->s_atom_mode_code)->default_value(0),
+          boost::program_options::value<unsigned>(&Self::s_atom_mode)->default_value(0),
           "Grain mode :\n\t-- 0 for c-alpha (default)\n\t-- 1 for back-bone atoms\n\t-- 2 for heavy atoms\n\t-- 3 for all atoms (hydrogens should be in the same order)") 
         ("report-label-distances",
          boost::program_options::bool_switch(&this->s_report_labels)->default_value(false),
@@ -1208,7 +1217,7 @@ namespace SBL
     {
       for(InputIterator it = begin; it != end; it++)
         {
-          it->get_comparison_atoms(this->m_atom_mode, out);
+          it->get_comparison_atoms(Self::s_atom_mode, out);
           // *out = it->x();
           // *out = it->y();
           // *out = it->z();

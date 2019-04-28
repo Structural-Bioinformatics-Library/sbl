@@ -24,8 +24,8 @@
 // Contact       : sbl-contact@inria.fr
 //
 //
-#ifndef _STRUCTURE_HPP_
-#define _STRUCTURE_HPP_
+#ifndef _STRUCTURE_FOR_APURVA_HPP_
+#define _STRUCTURE_FOR_APURVA_HPP_
 
 /**
    \file src/Molecular_distances_flexible/Structure.hpp
@@ -54,6 +54,9 @@ class T_Structure_from_alignment_residue;
 
 template <class Residue>
 class T_Structure;
+
+template <class PolypeptideChain>
+class T_Structure_builder;
 
   // --------------------------- Alignment residue -------------------------------//
 
@@ -113,8 +116,9 @@ public:
 
   //get the correct set of atoms depending on the specified atom mode
   template <class OutputIterator>
-  inline void get_comparison_atoms(Atom_mode mode, OutputIterator out) const
+  inline void get_comparison_atoms(unsigned atom_mode, OutputIterator out) const
   {
+    Atom_mode mode = static_cast<Atom_mode>(atom_mode);
     if(mode == Atom_mode::CA)
       {
         *out = this->m_x;
@@ -315,5 +319,43 @@ public:
 
 };//end class T_Structure
 
+
+template <class PolypeptideChain>
+class T_Structure_builder
+{
+
+private:
+
+  const PolypeptideChain* m_chain;
+
+public:
+
+  T_Structure_builder(const PolypeptideChain& chain) : m_chain(&chain) {};
+
+  template <class InputIterator, class Structure>
+  void operator()(InputIterator begin, InputIterator end, Structure& structure)
+  {
+    while(begin != end)
+      {
+        if(has_CA(begin->atoms_begin(), begin->atoms_end()))
+          structure.push_back(*begin);
+        begin++;
+      }
+  }
+
+private:
+
+  template <class InputIterator>
+  bool has_CA(InputIterator begin, InputIterator end)
+  {
+    while(begin!=end)
+      {
+        if(begin->atom_name() == "CA")
+          return true;
+        begin++;
+      }
+    return false;
+  };
+};//end class T_Structure_builder
 
 #endif
