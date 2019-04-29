@@ -26,8 +26,10 @@
 
 
 # Generating results
-# ./sbl-structural-motifs-computer.py -i ../../demos/fatcat-2003-pdb-files -f ../../demos/fatcat-2003-pdb-files/list-pairs-of-structures--fatcat-2003.txt -a three -b
-# ./sbl-structural-motifs-computer.py -i ../../demos/fatcat-2003-pdb-files -f ../../demos/fatcat-2003-pdb-files/misc.txt -a three -b
+# ./sbl-structural-motifs-computer.py -i ../../demos/fatcat-2003-pdb-files -f ../../demos/fatcat-2003-pdb-files/list-pairs-of-structures--fatcat-2003.txt -a three
+
+# ./sbl-structural-motifs-computer.py -i ../../demos/fatcat-2003-pdb-files -f ../../demos/fatcat-2003-pdb-files/misc.txt -a three
+# ./sbl-structural-motifs-computer.py -i ../../demos/fatcat-2003-pdb-files -f ../../demos/fatcat-2003-pdb-files/misc.txt -a three -o ~/sbl-prod/sm/results
 
 
 import pdb
@@ -76,6 +78,14 @@ class Structural_motifs_computer:
         self.scatter_plots = {}
         self.hasse_diagrams = {}
 
+        # make sure output directory for plots exists
+        if not os.path.exists(self.options.odir_main):
+             os.system( ("mkdir -p %s" % self.odir_main) )
+
+        self.odir_plots = "%s/plots"  % self.options.odir_main
+        if not os.path.exists(self.odir_plots):
+            os.system( ("mkdir -p %s" % self.odir_plots) )
+
         # we may use one, two or three aligners
         self.aligners = []
         if self.options.aligner == "kpax"     :
@@ -112,7 +122,7 @@ class Structural_motifs_computer:
     def process_two_structures(self, aligner, aligner_tag, t):
         # output directory
         ifname1 = t[0]; chain1 = t[1]; ifname2 = t[2]; chain2 = t[3]
-        odir = "results/%s/%s-%s--%s-%s" % (aligner_tag, ifname1, chain1, ifname2, chain2)
+        odir = "%s/%s/%s-%s--%s-%s" % (self.options.odir_main, aligner_tag, ifname1, chain1, ifname2, chain2)
         if os.path.exists(odir):
             os.system( ("rm %s" % odir) )
         os.system( ("mkdir -p %s" % odir) )
@@ -146,8 +156,8 @@ class Structural_motifs_computer:
         print("Log file:", log_fn)
 
         # generate and store the pdf files for Hasse diagrams
-        hasse1 = Structural_motifs_plotter.generate_hasse_pdf(self.pdbid12, odir, aligner_tag, "hasse_diagram_one.dot", "one", self.options.odir_plots)
-        hasse2 = Structural_motifs_plotter.generate_hasse_pdf(self.pdbid12, odir, aligner_tag, "hasse_diagram_two.dot", "two", self.options.odir_plots)
+        hasse1 = Structural_motifs_plotter.generate_hasse_pdf(self.pdbid12, odir, aligner_tag, "hasse_diagram_one.dot", "one", self.odir_plots)
+        hasse2 = Structural_motifs_plotter.generate_hasse_pdf(self.pdbid12, odir, aligner_tag, "hasse_diagram_two.dot", "two", self.odir_plots)
 
         if not self.hasse_diagrams.has_key(self.pdbid12):
             self.hasse_diagrams[self.pdbid12] = [hasse1, hasse2]
@@ -159,12 +169,12 @@ class Structural_motifs_computer:
 
 
     def latex(self):
-        # make sure output directory for plots exists
-        if not os.path.exists(self.options.odir_plots):
-            sys.exit( ("Could not find output directory %s" % self.options.odir_plots) )
+
+        tex = "\\documentclass{article}\n\\usepackage{graphicx}\n\\usepackage{float}\n\\usepackage[usenames,dvipsnames]{xcolor}\n\\usepackage{fullpage}\n"
+        tex += "\\title{}\n\\author{ABS}\n"
+        tex += "\\begin{document}\n"
 
         # process all cases
-        tex = ""
         for k in self.scatter_plots.iterkeys():
 
             tex += "\\clearpage\n\\centerline{\includegraphics[width=10cm]{%s}}\n\n" % os.path.split(self.scatter_plots[k])[1]
@@ -187,7 +197,8 @@ class Structural_motifs_computer:
             tex += "\end{tabular}\n"
             tex += "\\end{center}\n\n"
 
-        fp = open( ("%s/all.tex" % self.options.odir_plots), "w")
+        tex += "\\end{document}\n"
+        fp = open( ("%s/report.tex" % self.odir_plots), "w")
         fp.write(tex)
         fp.close()
 
@@ -199,7 +210,7 @@ class Structural_motifs_computer:
             self.pdbid12 = "%s-%s" % (self.pdbid1, self.pdbid2)
 
             scatter_plot_title = "%s-%s" % (self.pdbid1, self.pdbid2)
-            ofn_scatter_plot = "%s/%s-%s-p%s.pdf" % (self.options.odir_plots, self.pdbid1, self.pdbid2, self.options.occupancy)
+            ofn_scatter_plot = "%s/%s-%s-p%s.pdf" % (self.odir_plots, self.pdbid1, self.pdbid2, self.options.occupancy)
 
             motifs_collector = Motifs_calculation_collector(ofn_scatter_plot)
             for aligner in self.aligners:
@@ -221,9 +232,6 @@ class Structural_motifs_computer:
         # list of cases to process: one case <=> one comparison
         self.load_tuples()
 
-        # make sure output directory for plots exists
-        if not os.path.exists(self.options.odir_plots):
-            os.system( ("mkdir -p %s" % self.options.odir_plots) )
 
         # process all cases
         for i in range(0, len(self.tuples)):
@@ -252,7 +260,7 @@ parser.add_option("-l", "--lrmsd-ratio", dest="lrmsd_ratio",  default="0.8", hel
 parser.add_option("-P", "--PD-dist-threshold", dest="ps_dist_threshold",  default="0.8", help="PD distance threshold")
 
 parser.add_option("-s", "--show-diagrams", action="store_true", dest="show_diagrams", default=False, help="Display-show  the diagrams")
-parser.add_option("-o", "--output-png-dir", dest="odir_plots",  default="png", help="Output dir for png plots")
+parser.add_option("-o", "--output-dir", dest="odir_main",  default="results", help="Output dir for results files and plots")
 
 (options, args) = parser.parse_args()
 proj = Structural_motifs_computer(options)

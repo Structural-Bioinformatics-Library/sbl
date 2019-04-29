@@ -240,7 +240,7 @@ class Structural_motifs_plotter:
         plt.legend(bbox_to_anchor=(0., 1.02, 1., .102), loc=3, ncol=2, mode="expand", borderaxespad=0.)
         plt.savefig(ofname_scatter_plot, bbox_inches="tight", format="pdf")
 
-        if not show_plot:
+        if show_plot:
             plt.show()
         plt.close()
 
