@@ -5,6 +5,6 @@
 1CEW.pdb  I  1MOL.pdb  A
 1CID.pdb  A  2RHE.pdb  A
 1CRL.pdb  A  1EDE.pdb  A
-2SIM.pdb  A  1NSB.pdb  A
 1BGE.pdb  B  2GMF.pdb  A
 1TIE.pdb  A  4FGF.pdb  A
+2SIM.pdb  A  1NSB.pdb  A
