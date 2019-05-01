@@ -82,6 +82,8 @@ public:
 
   typedef typename Residue::Chain::Model::System::Secondary_structure_element::SSE_type            SSE_Type;
 
+  enum Atom_mode {CA, BACKBONE, HEAVY, ALL};
+
   //! Coordinates of a particle in a canonized segment
   typedef typename Canonized_segment::mapped_type                                                  Particle_coordinates;
 
@@ -102,11 +104,6 @@ private:
   //SSE type
   SSE_Type m_sse_type;
 
-  //the calpha rank and score
-  int      m_calpha_rank;
-  double   m_score;
-  static bool s_use_score; 
-
   // A canonized segment, the virtual atoms and the window size
   Canonized_segment m_segment;
   Canonized_segment m_virtual_atoms;
@@ -126,9 +123,7 @@ public:
       m_segment(other.m_segment),
       m_virtual_atoms(other.m_virtual_atoms),
       m_n(other.m_n),
-      m_border(false),
-      m_calpha_rank(other.m_calpha_rank),
-      m_score(other.m_score)
+      m_border(false)
   {
   }
 
@@ -141,9 +136,7 @@ public:
       m_n(3),
       m_segment(),
       m_virtual_atoms(),
-      m_border(false),
-      m_calpha_rank(-1),
-      m_score(std::numeric_limits<double>::max())
+      m_border(false)
   {
   }
 
@@ -156,9 +149,7 @@ public:
       m_n(3),
       m_segment(),
       m_virtual_atoms(),
-      m_border(false),
-      m_calpha_rank(-1),
-      m_score(std::numeric_limits<double>::max())
+      m_border(false)
   {
     this->set_coordinates(this->m_res->atoms_begin(), this->m_res->atoms_end());
   }
@@ -193,9 +184,6 @@ public:
   inline double z(void)const{return this->m_z;}
   inline unsigned residue_sequence_number(void)const{return this->m_res->residue_sequence_number(); }
   inline std::string residue_name(void)const{return this->m_res->residue_name(); }
-  inline int get_calpha_rank() const { return m_calpha_rank; }
-  inline double get_score() const {return m_score; }
-  inline double get_filtration() const {if(this->s_use_score) return this->m_score; return this->m_calpha_rank; }
   inline std::string get_domain() const {return this->m_res->atoms_begin()->get_annotations().domain; }
   inline Point_3 get_coordinates() const {return Point_3(this->x(), this->y(), this->z()); }
 
@@ -207,15 +195,14 @@ public:
   {
     if(atom_mode != 0)
       {
-	std::cout << "Atom mode should be always 0(CA) for Kpax" << std::endl;
-	std::exit(0);
+        std::cout << "Atom mode should be always 0(CA) for Kpax" << std::endl;
+        std::exit(0);
       }
+    *out = this->m_x;
+    *out = this->m_y;
+    *out = this->m_z;
   }
   
-  //Modifiers
-  inline void set_rank(int new_rank){m_calpha_rank = new_rank; };
-  inline void set_score(double new_score){m_score = new_score; };
-
   //inline Residue* residue(void){return this->m_res; }
   inline const Residue* residue(void)const{return this->m_res; }
   inline bool is_break_border(void) const {return this->m_border; }
@@ -285,12 +272,7 @@ public:
       ar & boost::serialization::make_nvp("atom", *a_it);
   }
 
-  static inline void use_scores() {s_use_score = true; }
-
 };
-
-template<class Residue, class CanonizedSegment>
-bool T_Alignment_residue<Residue, CanonizedSegment>::s_use_score = false; 
 
   //------------------------ Structure (for Kpax) -----------------------------------------//
 
