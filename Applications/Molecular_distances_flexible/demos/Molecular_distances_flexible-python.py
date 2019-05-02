@@ -11,12 +11,30 @@ from SBL_pytools import SBL_pytools as sblpyt
 
 
 odir = "results-new"
-sdirs = ["two-pc", "n-pc-two-proteins", "n-pc", "m-pc-n-proteins", "motifs"]
+sdirs = ["n-pc-one-protein", "two-pc", "n-pc-two-proteins", "n-pc", "m-pc-n-proteins", "motifs"]
 
 for sdir in sdirs:
     w = "%s/%s" % (odir, sdir)
     if not os.path.exists(w):
         os.system( ("mkdir -p %s" % w) )
+
+## 2.3 Comparing n polypeptide chains of one protein: n-pc-one-protein
+def cmp_proteins_with_aligner_n_pc_one_protein(aligner, aligner_tag):
+
+    osdir = "n-pc-one-protein"
+    cmd = "sbl-rmsd-flexible-proteins.exe --pdb-file data/pdb_files/SFV-1RER.pdb --domain-labels data/spec_files/SFV.spec --chains ABC -d results/onepnc -v -l" % (aligner,odir,osdir)
+(aligner,odir,osdir)
+    os.system(cmd)
+
+    #ofn = "%s/%s/sbl-rmsd-flexible-proteins-%s__labels_lrmsd.txt" % (odir,osdir,aligner_tag)
+    #sblpyt.show_text_file(ofn)
+
+aligner_kpax = "sbl-rmsd-flexible-proteins-kpax.exe"   # kpax
+cmp_proteins_with_aligner_n_pc_one_protein(aligner_kpax, "kpax")
+
+aligner_apurva = "sbl-rmsd-flexible-proteins-apurva.exe" # apurva
+cmp_proteins_with_aligner_n_pc_one_protein(aligner_apurva, "apurva")
+
 
 # cmp proteins using aligner
 #i################################################################################
