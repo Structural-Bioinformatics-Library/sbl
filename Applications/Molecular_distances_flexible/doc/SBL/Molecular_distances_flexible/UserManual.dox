@@ -71,11 +71,16 @@ retained and aligned.
 \li If this is not the case, a structural alignment is computed
 using \latex{\kpax} or \latex{\apurva} -- see above.
 
+\sbl_begin{remark}
+The rationale for performing a structural alignment is that motifs are primarily defined
+based on structural elements. For long motifs, a sequence alignment could be envisioned too.
+\sbl_end{remark}
 
 \sbl_begin{remark} In the sequel, it is assumed that any local
 alignment involves 4 or more residues; if not, a warning is issued,
 and the \latex{\lrmsd} output for the corresponding comparisons is set
-to -1.  \sbl_end{remark}
+to -1.  
+\sbl_end{remark}
 
 <p><b>Modes.</b> As in the package
 \sbl_ref_package{Molecular_distances}, four modes are provided:
