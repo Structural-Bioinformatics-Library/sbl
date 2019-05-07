@@ -163,12 +163,28 @@ threshold \eql{\tau_{PD}}.
 
 When two points are comparable, we identify motifs as follows:
 
-\li First, we compute the connected components associated to the sublevel set
-of the graph (CD filtration), or SFD (SFD filtration).
 
-\li Second, we perform a structural alignment between all pairs of connected components.
+<ul>
+<li> First, we compute the connected components associated to the sublevel set of the graph (CD filtration), or SFD (SFD filtration).</li>
 
-\li Third,  we selected the alignments satisfying the \latex{\lrmsd} ratio of Eq. \ref eq-lrmsdratio .
+<li> Second, we perform a structural alignment between all pairs of connected components. We distinguish the cases of homologous proteins and that of conformations:
+<ul>
+<li> Homologous proteins: the aligner used is that used to compute the seed alignment.
+</li>
+<li> Conformations: the sequences being identical, the alignment is
+ trivial.  To enlarge the size of motifs, we perform a one step
+ clustering of c.c. using the D-family matching algorithm from
+ \sbl_ref_package{D_family_matching}.  In a nutshell, this method
+ finds a many-to-many correspondence between connected
+ components.
+</li>
+</ul>
+
+<li> Third, we selected the alignments satisfying the \latex{\lrmsd}
+ratio of Eq. \ref eq-lrmsdratio .</li>
+</ul>
+
+
 
 \sbl_begin{remark}
 Practically, we impose constraints on motifs:
@@ -189,15 +205,7 @@ on the structure, but not on the sequence. See details in the
 companion paper \cite cazals2018multiscale .
 \sbl_end{remark}
 
-\sbl_begin{remark} The seed alignment mentioned in Step 1 actually
-requires distinguishing homologous proteins from conformations of the
-same proteins.  Indeed, when comparing two conformations, the id
-alignment is readily available.  In that case, we perform a one step
-clustering of c.c.  associated with a sub-level set of the PD,
-using the D-family matching method from 
-\sbl_ref_package{D_family_matching}.
-We then  process  the pairs corresponding to meta-clusters.
-\sbl_end{remark}
+
 
 \subsection sec-motifs-assessment Step 4: Filtering structural motifs
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
