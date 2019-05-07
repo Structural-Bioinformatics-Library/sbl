@@ -116,6 +116,7 @@ namespace SBL
             cnt+=1;
         }
         return dist/cnt;
+      }
   };
   /*
   class Point_type;
