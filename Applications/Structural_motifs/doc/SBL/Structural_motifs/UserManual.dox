@@ -189,6 +189,15 @@ on the structure, but not on the sequence. See details in the
 companion paper \cite cazals2018multiscale .
 \sbl_end{remark}
 
+\sbl_begin{remark} The seed alignment mentioned in Step 1 actually
+requires distinguishing homologous proteins from conformations of the
+same proteins.  Indeed, when comparing two conformations, the id
+alignment is readily available.  In that case, we perform a one step
+clustering of c.c.  associated with a sub-level set of the PD,
+using the D-family matching method from 
+\sbl_ref_package{D_family_matching}.
+We then  process  the pairs corresponding to meta-clusters.
+\sbl_end{remark}
 
 \subsection sec-motifs-assessment Step 4: Filtering structural motifs
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
