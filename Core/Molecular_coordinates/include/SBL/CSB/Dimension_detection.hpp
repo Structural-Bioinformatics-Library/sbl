@@ -69,7 +69,7 @@ namespace SBL
 
   //List of classes
 
-templace <class K> class T_PCA_output{
+template <class K> class T_PCA_output{
 public:
   typedef K::NT    NT;
   typedef K::Point_type Point;
@@ -84,14 +84,18 @@ protected:
   std::vector<NT> m_eigenvalues;
 
 public:
-    
+  Point get_com();
+  std::vector<Vector> get_eigenvectors();
+  std::vector<NT> get_eigenvalues();
+  void set_com(const Point& com);
+  void set_eigenvectors(const std::vector<Vector>& eigenvectors);
+  void set_eigenvalues(const std::vector<NT>& eigenvalues);
 
 };
 
     
 
     template <class PointIterator, class K> class T_Principal_components_analysis;
-    template <class PointIterator, class K> class T_Principal_components_analysis_for_angular_coordinates;
     template  <class PointIterator, class K> class T_Point_cloud_dimensionality_analysis;
     
 
@@ -100,6 +104,9 @@ public:
   template <class PointIterator, class K> 
 class T_Principal_components_analysis{
 public:
+    typedef K::NT    NT;
+    //typedef K::Point_type Point;
+    typedef K::Vector_type Vector;
     typedef PointIterator Point_iterator;
     typedef typename Point_iterator::value_type Point;
 
@@ -108,7 +115,8 @@ protected:
      PCA_output m_pca_output;
 
 public:
-
+    PCA_output get_pca_output();
+    void operator()(const NT& threshold,Point_iterator& begin,const Point_iterator& end);
 
 
 };
@@ -118,210 +126,120 @@ public:
 template  <class PointIterator, class K> 
 class T_Point_cloud_dimensionality_analysis{
 public:
-
-  typedef T_Dimension_detection<class Point_cloud, class Metric>                       Self;
-  
-  
-  typedef T_Principal_components_analysis<PointIterator, K> Principal_components_analysis;
-  typedef typename Principal_components_analysis::PCA_output PCA_output;
+    typedef K::NT    NT;
+    //typedef K::Point_type Point;
+    typedef K::Vector_type Vector;
+    typedef PointIterator Point_iterator;
+    typedef typename Point_iterator::value_type Point;
+    typedef T_Principal_components_analysis<PointIterator, K> Principal_components_analysis;
+    typedef typename Principal_components_analysis::PCA_output PCA_output;
+    typedef typename T_angular_to_euclidian_converter<Point> Angular_to_euclidan;
+    typedef typename SBL::GT::T_ANN_metric_space_LAESA<distance<Point>> ANN;
   
 protected:
   
-  std::list<PCA_output> m_pca_outputs;
-
+    std::list<PCA_output> m_pca_outputs;
 
 public:
+    std::list<PCA_output> get_pca_outputs();
+    void operator()(const NT& treshold,const NT& radius,Point_iterator& pn,const Point_iterator& end);
+    void operator()(const NT& treshold, const NT& radius,Point_iterator& pn,const Point_iterator& end,const Euclidianconverter& Pointcloud_converter);
+private:
+    std::vector<Point> get_local_point_cloud(const ANN& query,const Point& center_point, const double& radius);
 
-
-          typedef typename SBL::GT::T_ANN_metric_space_LAESA<class Metric> ANN;
 
 
 };
 
 
-  /*
-  class Point_type;
-  class Distance;
-  class Point_type
-  {
-  public:
-    std::vector<double> coord;
-    Point_type(int i = 0, int j = 0) : x(i), y(j){}
-    friend std::ostream& operator<<(std::ostream& out, const Point_type& p)
-    {
-      out << "[";
-      for(unsigned k=0;k<coord.size()-1;k++)
-      {
-         out << coord[k] << " ";
-      }
-      out << coord[coord.size()-1];
-      out << "]";
-      return out;
-    }
-  };
-  class Distance
-  {
-  public:
-    typedef double     FT;
+
+template <class Point_type> class Distance;
+template <class Point_type> class Distance
+{
+public:
+    typedef Pointiterator Point_iterator;
     typedef Point_type Point;
-    FT operator()(const Point& p, const Point& q)const
+    template<coorditerator>
+    coorditerator::Value_type operator()(const Point& p, const Point& q)const
     {
-      FT dist=0;
-      FT cnt;
-      for(unsigned i=0;i<Point.size();i++)
+      typedef coorditerator coord_iterator;
+      coord_iterator coordp=p.begin();
+      coord_iterator coordq=q.begin();
+      coorditerator::Value_type dist=0;
+      while(coordp!=coordp.end())
       {
-          dist+=(p[i]-q[i])(p[i]-q[i]);
-          cnt+=1;
+        dist+=((*coordp)-(*coordp))((*coordp)-(*coordp));
+        coordp++;
+        coordq++;
       }
-      return dist/cnt;
+      return sqrt(dist);
     }
-  };
-  */
+};
 
-template <class PointIterator, class Kernel, class Metric> class T_Dimension_detection
 
-      {
-      //Types
 
- 
-
-      //methods and constructors
-          Centers_of_Mass get_centers_of_mass();
-          reference_frames get_reference_frames();
-          eigen_vectors get_main_eigen_vectors();
-          void operator()(const double& Covariance_percentage, const Point_cloud& Points, const double& radius);
-       private:
-          template<Point_iterator>
-          Point_cloud get_local_point_cloud(const Point& center_point,Point_iterator& Begin,Point_iterator& end, const double& radius);
-
-          template<Point_iterator>
-          Point get_center_of_mass(Point_iterator& begin,Point_iterator& end);
-
-      //data members
-          Centers_of_Mass m_centers_of_Mass_list;
-          reference_frames m_pca_reference_frame_list;
-          eigen_vectors m_eigen_vectors_list;
-      };// end class dimension detection
-
-      template <class Point_cloud> class T_Local_dimention_detection
-      {
-    //Types
-      public:
-
-        typedef T_Local_dimention_detection<class Point_cloud>                       Self;
-        typedef typename Point_cloud::value_type Point;
-        typedef typename std::vector<std::vector<double>> reference_frame;
-        typedef typename std::vector<std::vector<double>> eigen_vectors;
-
-        //methods and constructors
-        reference_frame get_reference_frame();
-        eigen_vector get_main_eigen_vectors();
-        void operator()(const double& Covariance_percentage, const Point_cloud& Local_points, const Point& COM);
-
-        //data members
-      private:
-        reference_frames m_local_pca_reference_frame;
-        eigen_vectors m_local_eigen_vectors;
-
-      }; // end class local dimension detection
-  template <class Point_cloud> class T_angular_distance_metric
-  {
-      //Types
-        public:
-
-      //methods and constructors
-      Point_cloud operator()(const Point_cloud& Angular_point_cloud);
-
-      //data members
-  };
-  template<class Point_cloud, class Metric>
+  template<class PointIterator, class K>
   void
-  T_Dimension_detection<Point_cloud,Metric>::
-  operator()(const double& Covariance_percentage, const Point_cloud& Points, const double& radius)
+  T_Point_cloud_dimensionality_analysis<PointIterator,K>::
+  operator()(const NT& treshold, const NT& radius,Point_iterator& pn,const Point_iterator& end)
   {
+    Distance dist;
+    ANN query(dist);
     Point_cloud local_cloud;
-    T_Local_dimention_detection<Point_cloud> Local_pca;
-    std::vector<double> COM;
-    for(P i=0;i<Euclidian_point_cloud.size();i++)
+    Principal_components_analysis Local_pca;
+    Point_iterator starting_point_iterator=pn;
+    while(pn!=end)
     {
-        local_cloud=get_local_point_cloud(i,Euclidian_point_cloud,radius);
-        COM=get_center_of_mass(local_cloud);
-        Local_pca(Covariance_percentage,local_cloud,COM);
-        this->m_centers_of_Mass_list.pushback(COM);
-        this->m_pca_reference_frame_list.pushback(Local_pca.get_reference_frame());
-        this->m_eigen_vectors_list.pushback(Local_pca.get_main_eigen_vectors());
+      Local_cloud=get_local_point_cloud(query,*pn,radius);
+      Local_pca(treshold,Local_cloud.begin(),Local_cloud.end()());
+      pn++;
     }
 
   }
-  template<class Point_cloud, class Metric>
-  std::vector<std::vector<double>>
-  T_Dimension_detection<Point_cloud,Metric>::get_centers_of_mass()
+  template<class PointIterator, class K>
+  template <class Euclidianconverter>
+  void
+  T_Point_cloud_dimensionality_analysis<PointIterator,K>::
+  operator()(const NT& treshold, const NT& radius,Point_iterator& pn,const Point_iterator& end,const Euclidianconverter& Pointcloud_converter)
   {
-    return this->m_centers_of_Mass_list;
+    Distance dist;
+    ANN query(dist);
+    Principal_components_analysis Local_pca;
+    std::vector<Point> Euclidian_cloud=Pointcloud_converter(pn,end);
+    std::vector<Point> Local_cloud;
+    for(PointIterator pi=Euclidian_cloud.begin();pi!=Euclidian_cloud.end();pi++)
+    {
+      Local_cloud=get_local_point_cloud(dist,*pi,radius);
+      Local_pca(treshold,Local_cloud.begin(),Local_cloud.end()());
+    }
+
   }
 
-  template<class Point_cloud, class Metric>
-  std::vector<std::vector<std::vector<double>>>
-  T_Dimension_detection<Point_cloud,Metric>::get_main_eigen_vectors()
-  {
-    return this->m_eigen_vectors_list;
-  }
-
-  template<class Point_cloud, class Metric>
-  std::vector<std::vector<std::vector<double>>>
-  T_Dimension_detection<Point_cloud,Metric>::get_reference_frames()
-  {
-    return this->m_pca_reference_frame_list;
-  }
-  template<class Point_cloud, class Metric>
+  template<class PointIterator,class K>
   template<class Point_iterator>
-  T_Dimension_detection<Point_cloud,Metric>::Point
-  T_Dimension_detection<Point_cloud,Metric>::get_center_of_mass(Point_iterator& begin,Point_iterator& end)
+  std::vector<T_Point_cloud_dimensionality_analysis<PointIterator,K>::Point>
+  T_Point_cloud_dimensionality_analysis<PointIterator,K>::get_local_point_cloud(const ANN& query,const T_Point_cloud_dimensionality_analysis<PointIterator,K>::Point& center_point, const double& radius)
   {
-      while(begin!=end)
-      {
-      }
-  }
-  template<class Point_cloud, class Metric>
-  template<class Point_iterator>
-  Point_cloud
-  T_Dimension_detection<Point_cloud,Metric>::get_local_point_cloud(const T_Dimension_detection<Point_cloud,Metric>::Point& center_point,Point_iterator& begin,Point_iterator& end, const double& radius)
-  {
-      Metric dist;
-      ANN query(dist);
-      while(begin!=end)
-      {
-          query.add_new_point;
-          begin++;
-      }
-      Point_cloud local_cloud;
+      std::vector<Point> local_cloud;
       query.set_query_type(ANN::ANN_BY_RANGE);
       query.set_range(radius);
       query(center_point,true,std::back_inserter(local_cloud));
       return local_cloud;
   }
-  /*
-  template<class Point_cloud>
-  Point_cloud
-  T_angular_to_euclidian_point_cloud_converter<Point_cloud>::
-  operator()(const Point_cloud& Angular_point_cloud)
+
+  template<class PointIterator,class K>
+  void
+  T_Principal_components_analysis<PointIterator,K>::
+  operator()(const NT& threshold,Point_iterator& begin,const Point_iterator& end)
   {
 
   }
-  template<class Point_cloud>
-  void
-  T_angular_to_euclidian_point_cloud_converter<Point_cloud>::
-  operator()(Point_cloud& Angular_point_cloud)
+  template<class PointIterator,class K>
+  T_Principal_components_analysis<PointIterator,K>::PCA_output
+  T_Principal_components_analysis<PointIterator,K>::
+  get_pca_output()
   {
-
-  }
-  */
-  template<class Point_cloud>
-  void
-  T_Local_dimention_detection<Point_cloud>::
-  operator()(const double& Covariance_percentage, const Point_cloud& Points, const std::vector<double&> COM)
-  {
-
+    return this->PCA_output;
   }
 
 
