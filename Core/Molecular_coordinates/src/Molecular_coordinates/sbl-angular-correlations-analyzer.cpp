@@ -62,7 +62,7 @@ int main(int argc, char *argv[]){
       myfile.close();
     }
     else std::cerr << "Unable to open point cloud file "<< vm[filename] << desc << std::endl; exit(EXIT_FAILURE);
-    pca(vm["threshold"].as<float>(),Point_cloud_container.begin(),Point_cloud_container.end(),vm["radius"].as<float>(),EC)
+    pca(vm["threshold"].as<float>(),Point_cloud_container.begin(),Point_cloud_container.end(),vm["radius"].as<float>(),EC);
 
 
   return 0;

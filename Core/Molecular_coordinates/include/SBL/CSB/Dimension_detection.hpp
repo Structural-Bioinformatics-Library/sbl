@@ -256,8 +256,8 @@ public:
     Matrix C(dimension, dimension);
     C = X * X.transpose();
     EigenSolver<Matrix> es(C);
-    cout << "The eigenvalues of A are:" << endl << es.eigenvalues() << endl;
-    cout << "The matrix of eigenvectors, V, is:" << endl << es.eigenvectors() << endl << endl;
+    std::cout << "The eigenvalues of A are:" << std::endl << es.eigenvalues() << std::endl;
+    std::cout << "The matrix of eigenvectors, V, is:" << std::endl << es.eigenvectors() << std::endl << std::endl;
   }
   template<class PointIterator,class K>
   typename T_Principal_components_analysis<PointIterator,K>::Matrix
