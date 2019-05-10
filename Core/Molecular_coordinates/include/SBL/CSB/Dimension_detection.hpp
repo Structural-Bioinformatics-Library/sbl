@@ -105,8 +105,9 @@ protected:
   std::vector<FT> m_eigenvalues;
 
 public:
-  Point get_com();
-  std::vector<Vector> get_eigenvectors();
+  //todo: return const&
+  const& Point get_com() {return m_com;} 
+  const std::vector<Vector>& get_eigenvectors() const;
   std::vector<FT> get_eigenvalues();
   void set_com(const Point& mass_center);
   void set_eigenvectors(const std::vector<Vector>& eigenvectors);
@@ -116,8 +117,17 @@ public:
 };
 
     
+// Distance used to perform ANN queries
+template <class K> Distance_functor{
+public:
 
-    template <class K> class Distance;
+typedef typename K::NT NT;
+typedef typename K::Point_d Point_d;
+
+ NT operator()(const& Point_d p, const& Point_d q)  {return sqrt( Vector_d(p, q) * Vector_d(p, q)) ;}
+};
+
+// defined and then implemented
     template <class PointIterator, class K> class T_Principal_components_analysis;
     template  <class PointIterator, class K> class T_Point_cloud_dimensionality_analysis;
     
@@ -137,10 +147,11 @@ protected:
      PCA_output m_pca_output;
 
 public:
+    // todo return const&
     PCA_output get_pca_output();
     void operator()(const FT& threshold,Point_iterator& begin,const Point_iterator& end);
 private:
-    Matrix compute_centered_matrix(Point_iterator& begin,const Point_iterator& end,unsigned& Point_number, const Point_3& centroid);
+    Matrix compute_centered_matrix(Point_iterator& begin, const Point_iterator& end, const Point_3& centroid);
 
 
 };
@@ -159,39 +170,32 @@ public:
     typedef typename SBL::GT::T_ANN_metric_space_LAESA<Distance<K>> ANN;
   
 protected:
+  FT m_dist_threshold;
+   ANN m_query; // DS used for NN queries
   
-    std::list<PCA_output> m_pca_outputs;
+  std::vector<PCA_output> m_pca_outputs; // output
 
 public:
-    std::list<PCA_output> get_pca_outputs();
-    void operator()(const FT& treshold,const FT& radius,Point_iterator& pn,const Point_iterator& end);
+    const std::vector<PCA_output>& get_pca_outputs() const {return m_pca_outputs;}
+
+//todo pick meaningful names
+
+T_Point_cloud_dimensionality_analysis(const FT& treshold,const FT& radius, Point_iterator& pn, const Point_iterator& end){
+  m_dist_threshold = ;
+  m_eigen_threshold = ;
+  
+  m_pca_outputs.reserve( distance(begin, end) ); // allocate memory once for all. todo check
+  
+  // to build the N NDS
+}
     template<class Euclidianconverter>
     void operator()(const FT& treshold, const FT& radius,Point_iterator& pn,const Point_iterator& end,const Euclidianconverter& Pointcloud_converter);
+
 private:
-    std::vector<Point> get_local_point_cloud(const ANN& query,const Point& center_point, const double& radius);
+    std::vector<Point> get_local_point_cloud(const Point& center_point, const double& radius);
 
 
 
-};
-
-
-
-template <class K> class Distance
-{
-public:
-    typedef typename K::point_d Point;
-    typedef typename K::FT FT;
-    FT operator()(const Point& p, const Point& q)const
-    {
-
-      FT dist=0;
-      assert(p.dimension()==q.dimension);
-      for(unsigned i=0;i<p.dimension();i++)
-      {
-        dist+=((p[i])-(q[i]))((p[i])-(q[i]));
-      }
-      return sqrt(dist);
-    }
 };
 
 
@@ -207,14 +211,14 @@ public:
     Principal_components_analysis Local_pca;
     Point_iterator starting_point_iterator=pn;
     std::vector<Point> Local_cloud;
-    while(pn!=end)
-    {
+    while(pn!=end){
+      // todo store the result
       Local_cloud=get_local_point_cloud(query,*pn,radius);
-      Local_pca(treshold,Local_cloud.begin(),Local_cloud.end()());
+      Local_pca(treshold, Local_cloud.begin(), Local_cloud.end());
       pn++;
     }
-
   }
+
   template<class PointIterator, class K>
   template <class Euclidianconverter>
   void
@@ -226,18 +230,21 @@ public:
     Principal_components_analysis Local_pca;
     std::vector<Point> Euclidian_cloud=Pointcloud_converter(pn,end);
     std::vector<Point> Local_cloud;
-    for(PointIterator pi=Euclidian_cloud.begin();pi!=Euclidian_cloud.end();pi++)
+    for(int i=0, PointIterator pi=Euclidian_cloud.begin();pi!=Euclidian_cloud.end();pi++, i++)
     {
       Local_cloud=get_local_point_cloud(dist,*pi,radius);
       Local_pca(treshold,Local_cloud.begin(),Local_cloud.end()());
+
+      //todo pick the right solution
       this->m_pca_outputs.push_back(Local_pca.get_pca_output());
+      this->m_pca_outputs[i] = Local_pca.get_pca_output();
     }
 
   }
 
   template<class PointIterator,class K>
   std::vector<typename K::Point_d>
-  T_Point_cloud_dimensionality_analysis<PointIterator,K>::get_local_point_cloud(const ANN& query,const Point& center_point, const double& radius)
+  T_Point_cloud_dimensionality_analysis<PointIterator,K>::get_local_point_cloud(const Point& center_point, const double& radius)
   {
       std::vector<Point> local_cloud;
       query.set_query_type(ANN::ANN_BY_RANGE);
@@ -259,6 +266,8 @@ public:
     std::cout << "The eigenvalues of A are:" << std::endl << es.eigenvalues() << std::endl;
     std::cout << "The matrix of eigenvectors, V, is:" << std::endl << es.eigenvectors() << std::endl << std::endl;
   }
+
+
   template<class PointIterator,class K>
   typename T_Principal_components_analysis<PointIterator,K>::Matrix
   T_Principal_components_analysis<PointIterator,K>::compute_centered_matrix(Point_iterator& begin,const Point_iterator& end,unsigned& Point_number, const Point_3& centroid)
