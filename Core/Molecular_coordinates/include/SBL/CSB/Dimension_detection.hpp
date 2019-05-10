@@ -23,8 +23,8 @@
 //
 //
 
-#ifndef _SBL_CSB_DIMENTION_DETECTION_HPP_
-#define _SBL_CSB_DIMENTION_DETECTION_HPP_
+#ifndef _SBL_CSB_DIMEFTION_DETECTION_HPP_
+#define _SBL_CSB_DIMEFTION_DETECTION_HPP_
 /**
    \file Dimension_detection.hpp
    \brief Computes given a radius a point cloud all local principal component analysies .
@@ -47,9 +47,29 @@
 #include <CGAL/utility.h>
 #endif
 
+#ifndef _CGAL_CENTROID_H_
+#define _CGAL_CENTROID_H_
+#include <CGAL/centroid.h>
+#endif
+
 #ifndef _ANN_METRIC_SPACE_LAESA_HPP_
 #define _ANN_METRIC_SPACE_LAESA_HPP_
 #include <SBL/GT/ANN_metric_space_LAESA.hpp>
+#endif
+
+#ifndef _CGAL_NT_CONVERTER_H_
+#define _CGAL_NT_CONVERTER_H_
+#include <CGAL/NT_converter.h>
+#endif
+
+#ifndef _EIGEN3_EIGEN_CORE_H_
+#define _EIGEN3_EIGEN_CORE_H_
+#include <eigen3/Eigen/Core>
+#endif
+
+#ifndef _EIGEN3_EIGENVALUES_
+#define _EIGEN3_EIGENVALUES_
+#include <Eigen/Eigenvalues>
 #endif
 
 #ifndef _CGAL_NUMBER_UTILS_H_
@@ -57,7 +77,7 @@
 #include <CGAL/number_utils.h>
 #endif
 
-#ifndef _SBL_GT_TRIGONOMETRIC_INTERVAL_KERNEL_HPP_
+#ifndef _SBL_GT_TRIGONOMETRIC_IFTERVAL_KERNEL_HPP_
 #include <SBL/GT/Trigonometric_interval_kernel.hpp>
 #endif
 
@@ -71,9 +91,10 @@ namespace SBL
 
 template <class K> class T_PCA_output{
 public:
-  typedef K::NT    NT;
-  typedef K::Point_type Point;
-  typedef K::Vector_type Vector;
+  //typedef typename T_PCA_output<K> self;
+  typedef typename K::FT    FT;
+  typedef typename K::Point_d Point;
+  typedef typename K::Vector_d Vector;
   
 
 //output of the PCA
@@ -81,20 +102,22 @@ protected:
   //center of mass
   Point m_com;
   std::vector<Vector> m_eigenvectors;
-  std::vector<NT> m_eigenvalues;
+  std::vector<FT> m_eigenvalues;
 
 public:
   Point get_com();
   std::vector<Vector> get_eigenvectors();
-  std::vector<NT> get_eigenvalues();
-  void set_com(const Point& com);
+  std::vector<FT> get_eigenvalues();
+  void set_com(const Point& mass_center);
   void set_eigenvectors(const std::vector<Vector>& eigenvectors);
-  void set_eigenvalues(const std::vector<NT>& eigenvalues);
+  void set_eigenvalues(const std::vector<FT>& eigenvalues);
+
 
 };
 
     
 
+    template <class K> class Distance;
     template <class PointIterator, class K> class T_Principal_components_analysis;
     template  <class PointIterator, class K> class T_Point_cloud_dimensionality_analysis;
     
@@ -104,19 +127,20 @@ public:
   template <class PointIterator, class K> 
 class T_Principal_components_analysis{
 public:
-    typedef K::NT    NT;
-    //typedef K::Point_type Point;
-    typedef K::Vector_type Vector;
+    typedef typename K::FT    FT;
+    typedef typename K::Point_d Point;
+    typedef typename K::Vector_d Vector;
     typedef PointIterator Point_iterator;
-    typedef typename Point_iterator::value_type Point;
-
+    typedef Eigen::Matrix<FT, Eigen::Dynamic, Eigen::Dynamic>     Matrix;
     typedef  T_PCA_output<K> PCA_output;
 protected:
      PCA_output m_pca_output;
 
 public:
     PCA_output get_pca_output();
-    void operator()(const NT& threshold,Point_iterator& begin,const Point_iterator& end);
+    void operator()(const FT& threshold,Point_iterator& begin,const Point_iterator& end);
+private:
+    Matrix compute_centered_matrix(Point_iterator& begin,const Point_iterator& end,unsigned& Point_number, const Point_3& centroid);
 
 
 };
@@ -126,15 +150,13 @@ public:
 template  <class PointIterator, class K> 
 class T_Point_cloud_dimensionality_analysis{
 public:
-    typedef K::NT    NT;
-    //typedef K::Point_type Point;
-    typedef K::Vector_type Vector;
+    typedef typename K::FT    FT;
+    typedef typename K::Point_d Point;
+    typedef typename K::Vector_d Vector;
     typedef PointIterator Point_iterator;
-    typedef typename Point_iterator::value_type Point;
     typedef T_Principal_components_analysis<PointIterator, K> Principal_components_analysis;
     typedef typename Principal_components_analysis::PCA_output PCA_output;
-    typedef typename T_angular_to_euclidian_converter<Point> Angular_to_euclidan;
-    typedef typename SBL::GT::T_ANN_metric_space_LAESA<distance<Point>> ANN;
+    typedef typename SBL::GT::T_ANN_metric_space_LAESA<Distance<K>> ANN;
   
 protected:
   
@@ -142,8 +164,9 @@ protected:
 
 public:
     std::list<PCA_output> get_pca_outputs();
-    void operator()(const NT& treshold,const NT& radius,Point_iterator& pn,const Point_iterator& end);
-    void operator()(const NT& treshold, const NT& radius,Point_iterator& pn,const Point_iterator& end,const Euclidianconverter& Pointcloud_converter);
+    void operator()(const FT& treshold,const FT& radius,Point_iterator& pn,const Point_iterator& end);
+    template<class Euclidianconverter>
+    void operator()(const FT& treshold, const FT& radius,Point_iterator& pn,const Point_iterator& end,const Euclidianconverter& Pointcloud_converter);
 private:
     std::vector<Point> get_local_point_cloud(const ANN& query,const Point& center_point, const double& radius);
 
@@ -153,24 +176,19 @@ private:
 
 
 
-template <class Point_type> class Distance;
-template <class Point_type> class Distance
+template <class K> class Distance
 {
 public:
-    typedef Pointiterator Point_iterator;
-    typedef Point_type Point;
-    template<coorditerator>
-    coorditerator::Value_type operator()(const Point& p, const Point& q)const
+    typedef typename K::point_d Point;
+    typedef typename K::FT FT;
+    FT operator()(const Point& p, const Point& q)const
     {
-      typedef coorditerator coord_iterator;
-      coord_iterator coordp=p.begin();
-      coord_iterator coordq=q.begin();
-      coorditerator::Value_type dist=0;
-      while(coordp!=coordp.end())
+
+      FT dist=0;
+      assert(p.dimension()==q.dimension);
+      for(unsigned i=0;i<p.dimension();i++)
       {
-        dist+=((*coordp)-(*coordp))((*coordp)-(*coordp));
-        coordp++;
-        coordq++;
+        dist+=((p[i])-(q[i]))((p[i])-(q[i]));
       }
       return sqrt(dist);
     }
@@ -181,13 +199,14 @@ public:
   template<class PointIterator, class K>
   void
   T_Point_cloud_dimensionality_analysis<PointIterator,K>::
-  operator()(const NT& treshold, const NT& radius,Point_iterator& pn,const Point_iterator& end)
+  operator()(const FT& treshold, const FT& radius,Point_iterator& pn,const Point_iterator& end)
   {
-    Distance dist;
+    Distance<K> dist;
     ANN query(dist);
-    Point_cloud local_cloud;
+    std::vector<Point> local_cloud;
     Principal_components_analysis Local_pca;
     Point_iterator starting_point_iterator=pn;
+    std::vector<Point> Local_cloud;
     while(pn!=end)
     {
       Local_cloud=get_local_point_cloud(query,*pn,radius);
@@ -200,9 +219,9 @@ public:
   template <class Euclidianconverter>
   void
   T_Point_cloud_dimensionality_analysis<PointIterator,K>::
-  operator()(const NT& treshold, const NT& radius,Point_iterator& pn,const Point_iterator& end,const Euclidianconverter& Pointcloud_converter)
+  operator()(const FT& treshold, const FT& radius,Point_iterator& pn,const Point_iterator& end,const Euclidianconverter& Pointcloud_converter)
   {
-    Distance dist;
+    Distance<K> dist;
     ANN query(dist);
     Principal_components_analysis Local_pca;
     std::vector<Point> Euclidian_cloud=Pointcloud_converter(pn,end);
@@ -211,14 +230,14 @@ public:
     {
       Local_cloud=get_local_point_cloud(dist,*pi,radius);
       Local_pca(treshold,Local_cloud.begin(),Local_cloud.end()());
+      this->m_pca_outputs.push_back(Local_pca.get_pca_output());
     }
 
   }
 
   template<class PointIterator,class K>
-  template<class Point_iterator>
-  std::vector<T_Point_cloud_dimensionality_analysis<PointIterator,K>::Point>
-  T_Point_cloud_dimensionality_analysis<PointIterator,K>::get_local_point_cloud(const ANN& query,const T_Point_cloud_dimensionality_analysis<PointIterator,K>::Point& center_point, const double& radius)
+  std::vector<typename K::Point_d>
+  T_Point_cloud_dimensionality_analysis<PointIterator,K>::get_local_point_cloud(const ANN& query,const Point& center_point, const double& radius)
   {
       std::vector<Point> local_cloud;
       query.set_query_type(ANN::ANN_BY_RANGE);
@@ -230,18 +249,78 @@ public:
   template<class PointIterator,class K>
   void
   T_Principal_components_analysis<PointIterator,K>::
-  operator()(const NT& threshold,Point_iterator& begin,const Point_iterator& end)
+  operator()(const FT& threshold,Point_iterator& begin,const Point_iterator& end)
   {
-
+    this->m_pca_output.set_com(CGAL::centroid(begin,end,CGAL::Dimension_tag<(*begin).dimension()>()));
+    Matrix X = this->compute_centered_matrix(begin,end, this->m_pca_output.get_com());
+    Matrix C(dimension, dimension);
+    C = X * X.transpose();
+    EigenSolver<Matrix> es(C);
+    cout << "The eigenvalues of A are:" << endl << es.eigenvalues() << endl;
+    cout << "The matrix of eigenvectors, V, is:" << endl << es.eigenvectors() << endl << endl;
   }
   template<class PointIterator,class K>
-  T_Principal_components_analysis<PointIterator,K>::PCA_output
+  typename T_Principal_components_analysis<PointIterator,K>::Matrix
+  T_Principal_components_analysis<PointIterator,K>::compute_centered_matrix(Point_iterator& begin,const Point_iterator& end,unsigned& Point_number, const Point_3& centroid)
+  {
+    CGAL::NT_converter<typename PointContainer::value_type::R::FT, FT> converter;
+    unsigned dimension = (*begin).dimension();
+    Matrix X(dimension, Point_number);
+    typename PointContainer::const_iterator it_x = x.begin();
+    unsigned i=0;
+    while(begin!=end)
+    {
+        for(unsigned j = 0; j < dimension; j++)
+            X(j, i) = converter((*begin)[j]-centroid[j]);
+        begin++;
+        i++;
+    }
+
+    return X;
+  }
+  template<class PointIterator,class K>
+  typename T_Principal_components_analysis<PointIterator,K>::PCA_output
   T_Principal_components_analysis<PointIterator,K>::
   get_pca_output()
   {
-    return this->PCA_output;
+    return this->m_pca_output;
   }
-
-
+  template <class K>
+  void
+  T_PCA_output<K>::set_com(const Point& center)
+  {
+      this->m_com=center;
+  }
+  template <class K>
+  void
+  T_PCA_output<K>::set_eigenvalues(const std::vector<FT>& eigenvalues)
+  {
+      this->m_eigenvalues=eigenvalues;
+  }
+  template <class K>
+  void
+  T_PCA_output<K>::set_eigenvectors(const std::vector<Vector>& eigenvectors)
+  {
+      this->m_eigenvectors=eigenvectors;
+  }
+  template <class K>
+  typename T_PCA_output<K>::Point
+  T_PCA_output<K>::get_com()
+  {
+      return this->m_com;
+  }
+  template <class K>
+  std::vector<typename K::FT>
+  T_PCA_output<K>::get_eigenvalues()
+  {
+      return this ->m_eigenvalues;
+  }
+  template <class K>
+  std::vector<typename T_PCA_output<K>::Vector>
+  T_PCA_output<K>::get_eigenvectors()
+  {
+      return this->m_eigenvectors;
+  }
   }
 }
+#endif
