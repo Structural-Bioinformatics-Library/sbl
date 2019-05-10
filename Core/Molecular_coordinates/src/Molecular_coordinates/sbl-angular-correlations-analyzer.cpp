@@ -43,16 +43,26 @@ int main(int argc, char *argv[]){
     std::ifstream PC ("example.txt");
     std::string real_number="([+\-]{0,1}[\d]+(?:\.[\\d]+)*)";
     std::vector<double> Pointcontainer;
-    K::Point_d current_point;
     if (PC.is_open())
     {
       while (std::getline(PC,line))
       {
-        Pointcontainer.push_back(Double.valueOf(line.next(realNumber)));
+            K::Point_d current_point;
+            std::sregex_iterator next(line.begin(), line.end(), real_number);
+            std::sregex_iterator end;
+            while (next != end) {
+              std::smatch match = *next;
+              Pointcontainer.push_back(Double.valueOf(match.str()));
+              next++;
+             }
+            current_point(Pointcontainer.size(),Pointcontainer,Pointcontainer+Pointcontainer.size());
+            Point_cloud_container.push_back(current_point);
+            Pointcontainer.clear();
       }
       myfile.close();
     }
     else std::cerr << "Unable to open point cloud file "<< vm[filename] << desc << std::endl; exit(EXIT_FAILURE);
+    pca(vm["threshold"].as<float>(),Point_cloud_container.begin(),Point_cloud_container.end(),vm["radius"].as<float>(),EC)
 
 
   return 0;
