@@ -113,7 +113,7 @@ public:
   void set_eigenvectors(const std::vector<Vector>& eigenvectors);
   void set_eigenvalues(const std::vector<FT>& eigenvalues);
 
-
+// todo implement a serialized output into an archive
 };
 
     
@@ -194,7 +194,7 @@ T_Point_cloud_dimensionality_analysis(const FT& treshold,const FT& radius, Point
 private:
     std::vector<Point> get_local_point_cloud(const Point& center_point, const double& radius);
 
-
+// todo implement a serialized output into an archive: the serialization of the vector output will call the output of the PCA_output
 
 };
 
