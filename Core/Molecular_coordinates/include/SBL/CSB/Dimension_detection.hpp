@@ -252,7 +252,7 @@ public:
   operator()(const FT& threshold,Point_iterator& begin,const Point_iterator& end)
   {
     this->m_pca_output.set_com(CGAL::centroid(begin,end,CGAL::Dimension_tag<(*begin).dimension()>()));
-    Matrix X = this->compute_centered_matrix((*begin).dimension,begin,end, this->m_pca_output.get_com());
+    Matrix X = this->compute_centered_matrix((*begin).dimension(),begin,end, this->m_pca_output.get_com());
     Matrix C(dimension, dimension);
     C = X * X.transpose();
     EigenSolver<Matrix> es(C);
