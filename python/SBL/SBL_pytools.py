@@ -6,7 +6,7 @@
 # help(sblpyt)
 #
 ## Use as follows
-#sblpyt.SBL_pytools.find_and_show_images(".png", odir, 50)
+#sblpyt.find_and_show_images(".png", odir, 50)
 
 
 
@@ -104,32 +104,31 @@ class SBL_pytools:
     def show_text_file(file_suffix, odir):
         try:
             dfn = SBL_pytools.find_file_in_output_directory(file_suffix, odir)
-            print( ("Showing file %s" % dnf) )
-            lines = open(dnf).readlines()
-            print( ("\n++Showing file %s" % dnf) )
+            print( ("Showing file %s" % dfn) )
+            lines = open(dfn).readlines()
+            print( ("\n++Showing file %s" % dfn) )
             for line in lines:         print(line.rstrip())
             print( "--Done\n\n")
         except ValueError:
             print( ("File %s not found  in directory %s" % (file_suffix, odir)) )
 
     @staticmethod
-    def show_text_file(dnf):
-        try:
-            print( ("\n++Showing file %s" % dnf) )
-            lines = open(dnf).readlines()
-            for line in lines:         print(line.rstrip())
-            print( "--Done\n\n")
-        except ValueError:
-            print( ("File %s not found  in directory %s" % (file_suffix, odir)) )
+    def show_txt_file(file_suffix, odir):
+        SBL_pytools.show_text_file(file_suffix, odir)
+
+    #@staticmethod
+    # def show_text_file(dnf):
+    #     try:
+    #         print( ("\n++Showing file %s" % dnf) )
+    #         lines = open(dnf).readlines()
+    #         for line in lines:         print(line.rstrip())
+    #         print( "--Done\n\n")
+    #     except ValueError:
+    #         print( ("File %s not found  in directory %s" % (file_suffix, odir)) )
+    # @staticmethod
+    # def show_txt_file(dnf):
+    #     SBL_pytools.show_text_file(dnf)
 
     @staticmethod
     def show_log_file(odir):
-        SBL_pytools.show_log_file("log.txt", odir)
-        # #find the log file and display log file
-        # cmd = "find %s -name *log.txt" % odir
-        # lines = os.popen(cmd).readlines()
-        # if len(lines) > 0:
-        #     lfname = lines[0].rstrip()
-        #     print("Log file is:", lfname)
-        #     log = open(lfname).readlines()
-        #     for line in log:         print(line.rstrip())
+        SBL_pytools.show_text_file("log.txt", odir)
