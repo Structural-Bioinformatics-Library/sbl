@@ -2,18 +2,22 @@
 
 #include <SBL/CSB/Angular_distance.hpp>
 #include <SBL/CSB/Dimension_detection.hpp>
-#include <SBL/CSB/Angular_distance.hpp>
-#include <SBL/CSB/Dimension_detection.hpp>
 #include <CGAL/Cartesian_d.h>
 #include <iostream>
 #include <fstream>
 #include <string>
+#include <boost/regex.hpp>
+#include <boost/format.hpp>
+#include <boost/program_options.hpp>
+#include <regex>
 
+#include <iterator>
+namespace boost_po = boost::program_options;
 typedef double                     FT;
 typedef CGAL::Cartesian_d<double> K;
 typedef std::vector<K::Point_d>::iterator Point_iterator;
 typedef SBL::CSB::T_Point_cloud_dimensionality_analysis<Point_iterator,K> Point_cloud_analyser;
-typedef T_angular_to_euclidian_converter<Point_iterator,K> Euclidian_converter;
+typedef SBL::CSB::T_angular_to_euclidian_converter<Point_iterator,K> Euclidian_converter;
 
 
 int main(int argc, char *argv[]){
@@ -26,7 +30,7 @@ int main(int argc, char *argv[]){
       ("help,h", "Produce this help message")
       ("filename,f", boost_po::value<std::string>(), "Input file whit point cloud angular coordinates.")
       ("radius,r", boost_po::value<float>(),  "Radius to builds point cloud subsets around each point.")
-      ("threshold,t", boost_po::value<float>()->default_value(0),  "eigen threshold value.")
+      //("threshold,t", boost_po::value<float>()->default_value(0),  "eigen threshold value.")
       ;
 
     boost_po::variables_map vm;
@@ -34,36 +38,37 @@ int main(int argc, char *argv[]){
     boost_po::notify(vm);
     //pull back values into static class variables
     if (vm.count("help")) {std::cerr << desc << std::endl; exit(EXIT_FAILURE);}
-
-    if ( vm.count("filename")==0  && vm.count("threshold radius") ==0 ){
-          std::cerr << "Provide Point cloud file and radius value" << desc << std::endl; exit(EXIT_FAILURE);}
+    if ( vm.count("filename")==0){
+          std::cerr << "Provide Point cloud file" << desc << std::endl; exit(EXIT_FAILURE);}
+    if (vm.count("radius") ==0 ){
+          std::cerr << "Provide radius value" << desc << std::endl; exit(EXIT_FAILURE);}
     std::vector<K::Point_d> Point_cloud_container;
     Euclidian_converter EC;
-    Point_cloud_analyser pca;
     std::ifstream PC ("example.txt");
-    std::string real_number="([+\-]{0,1}[\d]+(?:\.[\\d]+)*)";
+    std::regex real_number{"([+\-]{0,1}[\d]+(?:\.[\\d]+)*)"};
+    std::string line;
     std::vector<double> Pointcontainer;
     if (PC.is_open())
     {
       while (std::getline(PC,line))
       {
-            K::Point_d current_point;
             std::sregex_iterator next(line.begin(), line.end(), real_number);
             std::sregex_iterator end;
             while (next != end) {
               std::smatch match = *next;
-              Pointcontainer.push_back(Double.valueOf(match.str()));
+              Pointcontainer.push_back(std::stod(match.str()));
               next++;
              }
-            current_point(Pointcontainer.size(),Pointcontainer,Pointcontainer+Pointcontainer.size());
+            K::Point_d current_point(Pointcontainer.size(),Pointcontainer.begin(),Pointcontainer.end());
             Point_cloud_container.push_back(current_point);
             Pointcontainer.clear();
       }
-      myfile.close();
+      PC.close();
     }
-    else std::cerr << "Unable to open point cloud file "<< vm[filename] << desc << std::endl; exit(EXIT_FAILURE);
-    pca(vm["threshold"].as<float>(),Point_cloud_container.begin(),Point_cloud_container.end(),vm["radius"].as<float>(),EC);
-
-
+    else std::cerr << "Unable to open point cloud file "<< vm["filename"].as<char>() << desc << std::endl; exit(EXIT_FAILURE);
+    Point_iterator begin=Point_cloud_container.begin();
+    Point_iterator end=Point_cloud_container.end();
+    Point_cloud_analyser    pca(vm["radius"].as<float>(),begin,end,EC);
+    pca.produce_archives("","Prout");
   return 0;
 }

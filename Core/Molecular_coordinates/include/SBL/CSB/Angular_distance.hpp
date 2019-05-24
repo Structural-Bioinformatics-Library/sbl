@@ -28,6 +28,10 @@
 #define _MATH_H_
 #include <math.h>
 #endif
+#ifndef _VECTOR_
+#define _VECTOR_
+#include <vector>
+#endif
 namespace SBL
 {
 
@@ -46,28 +50,32 @@ template<class Pointiterator, class K>   class T_angular_to_euclidian_converter;
   template<class Pointiterator, class K>
   class T_angular_to_euclidian_converter
   {
+  public:
       typedef typename K::Point_d Point;
       typedef typename K::FT FT;
       typedef Pointiterator Point_iterator;
-      std::vector<Point>
-      operator()(Point_iterator point_i, const Point_iterator& end)const
-      {
-        std::vector<Point> Euclidian_point_cloud;
-        std::vector<FT> Euclidian_point;
-        for(point_i;point_i!=end;point_i++)
-        {
-            for(unsigned coord=0;coord<(*point_i).size();coord++)
-            {
-                Euclidian_point.pushback(cos((*point_i)[coord]));
-                Euclidian_point.pushback(sin((*point_i)[coord]));
-            }
-            Point p((*point_i).size(),Euclidian_point,Euclidian_point+Euclidian_point.size());
-            Euclidian_point_cloud.pushback(p);
-            Euclidian_point.clear();
-        }
-        return Euclidian_point_cloud;
-      }
+      typedef typename std::vector<Point> Point_cloud;
+      Point_cloud  operator()(Point_iterator point_i, const Point_iterator& end)const;
   };
+  template<class Pointiterator, class K>
+  typename T_angular_to_euclidian_converter<Pointiterator,K>::Point_cloud
+  T_angular_to_euclidian_converter<Pointiterator,K>::operator()(Point_iterator point_i, const Point_iterator& end)const
+  {
+    std::vector<Point> Euclidian_point_cloud;
+    std::vector<FT> Euclidian_point;
+    for(point_i;point_i!=end;point_i++)
+    {
+        for(unsigned coord=0;coord<(*point_i).dimension();coord++)
+        {
+            Euclidian_point.push_back(cos((*point_i)[coord]));
+            Euclidian_point.push_back(sin((*point_i)[coord]));
+        }
+        Point p((*point_i).dimension(),Euclidian_point[0],Euclidian_point[(*point_i).dimension()]);
+        Euclidian_point_cloud.push_back(p);
+        Euclidian_point.clear();
+    }
+    return Euclidian_point_cloud;
+  }
   }
 }
 #endif
