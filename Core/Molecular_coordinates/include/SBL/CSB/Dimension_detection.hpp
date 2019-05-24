@@ -89,8 +89,11 @@ namespace SBL
   {
 
   //List of classes
+//todo: to handle both CGAL and Eigen types
 
-template <class K> class T_PCA_output{
+//template <class K> class T_PCA_output{
+template <class FT, Vector_type, Point_type> class T_PCA_output{
+
 public:
   //typedef typename T_PCA_output<K> self;
   typedef typename K::FT    FT;
@@ -104,17 +107,30 @@ protected:
   Point m_com;
   std::vector<Vector> m_eigenvectors;
   std::vector<FT> m_eigenvalues;
-
+  
 public:
-  const Point& get_com() {return m_com;}
-  const std::vector<Vector>& get_eigenvectors() {return m_eigenvectors;}
-  const std::vector<FT>& get_eigenvalues(){return m_eigenvalues;}
+  T_PCA_output(unsigned dim) {
+    // todo resa vectors
+  }
+
+  const Point& get_com() const {return m_com;}
+  const std::vector<Vector>& get_eigenvectors() const {return m_eigenvectors;}
+  const std::vector<FT>& get_eigenvalues() const {return m_eigenvalues;}
+
+  // todo fill these
+  std::vector<Vector>& get_eigenvectors()  {return m_eigenvectors;}
+  std::vector<FT>& get_eigenvalues()  {return m_eigenvalues;}
+
   void set_com(const Point& mass_center);
-  void set_eigenvectors(const std::vector<Vector>& eigenvectors);
-  void set_eigenvalues(const std::vector<FT>& eigenvalues);
+  //todo
+ // https://www.boost.org/doc/libs/1_70_0/libs/serialization/doc/tutorial.html  
   void produce_file(std::ofstream &outputfile);
-  unsigned get_dimension(const FT& eigen_threshold);
-  std::vector<Vector> get_reference_frame(const FT& eigen_threshold);
+
+  unsigned get_dimension() const {return m_eigenvectors.size();}
+  
+  // direction such that the eigvenvalue is >= threshold
+  unsigned get_effective_dimension(const FT& eigen_threshold);
+  std::vector<Vector> get_effective_reference_frame(const FT& eigen_threshold);
 };
 
     
@@ -151,12 +167,19 @@ protected:
      PCA_output m_pca_output;
 
 public:
-    const PCA_output& get_pca_output(){return m_pca_output;}
-    void operator()(const FT& eigen_threshold,Point_iterator& begin,Point_iterator& end);
+
+    T_Principal_components_analysis()(Point_iterator& begin,Point_iterator& end, const FT& eigen_threshold,);
+    
+    const PCA_output& get_pca_output() const {return m_pca_output;}
 private:
-    Matrix compute_centered_matrix(Point_iterator& begin, Point_iterator& end, const Point& centroid);
+    
+
+    void compute_centered_matrix(Point_iterator& begin, Point_iterator& end, const Point& centroid, Matrix& matrix);
+    
+    //todo : remove???
     const std::vector<FT>& Eigenvalue_data_converter(const typename EigenSolver::EigenvalueType& eigenvalues);
     const std::vector<Vector>& Eigenvector_data_converter(const typename EigenSolver::EigenvectorsType& eigenvectors);
+    
     void set_com(Point_iterator begin,Point_iterator end);
 
 };
@@ -185,9 +208,11 @@ public:
     std::vector<unsigned> get_local_dimensions();
     const std::vector<PCA_output>& get_pca_outputs() const {return m_pca_outputs;}
     void output_archive(std::string output_folder);
-    T_Point_cloud_dimensionality_analysis(const FT& radius,Point_iterator& pn,Point_iterator& end,const FT& eigen_treshold=0);
+
+    T_Point_cloud_dimensionality_analysis(FT radius, Point_iterator& pn,Point_iterator& end, FT eigen_treshold);
     template<class Euclidianconverter>
-    T_Point_cloud_dimensionality_analysis(const FT& radius,Point_iterator& pn,Point_iterator& end,const Euclidianconverter& Pointcloud_converter,const FT& eigen_treshold=0);
+    T_Point_cloud_dimensionality_analysis( FT radius,Point_iterator& pn,Point_iterator& end,  Euclidianconverter Pointcloud_converter, FT eigen_treshold=0);
+  
     void produce_archives(const std::string& output_folder,const std::string& Base_name);
 private:
     std::vector<Point> get_local_point_cloud(const Point& center_point, const double& radius);
