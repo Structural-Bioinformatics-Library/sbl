@@ -16,18 +16,15 @@
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 
-
-
-
-<p><b>Goal.</b>
+<p><b>Goals.</b>
 The root mean square deviation (RMSD) and the least RMSD
 which are provided in the companion package \sbl_ref_package{Molecular_distances}
 are two widely used similarity measures in structural
 bioinformatics. Yet, they stem from global comparisons, possibly
 obliterating locally conserved motifs.
 
-To foster our understanding of molecular flexibility, 
-this  package, based upon developments presented in  \cite cazals2018characterizing, 
+To foster our understanding of molecular flexibility,
+this  package, based upon developments presented in  \cite cazals2018characterizing,
 provides so-called <em>combined</em>  \eql{\rmsd},
 which mixes independent \eql{\lrmsd} measures, each computed with its own
 optimal rigid motion.
@@ -53,14 +50,39 @@ following three executables are provided:
 \li  \latex{\sblrmsdflexmot} to  compare structural motifs -- see also the companion package \sbl_ref_package{Structural_motifs} .
 
 
+<p><b> Labels and local alignments.</b>
+As noticed above, regions are defined using the labels, as indicated in the
+package \sbl_ref_package{MolecularSystemLabelsTraits}. 
+
+Two regions with the same label specification may not contain the same
+number of amino-acids -- this typically occurs for homologous proteins
+or when the crystallographer could not resolve some amino acids.
+Therefore, for each label, a local alignment is run to ensure a 1-1
+correspondence between a.a.
+
+
+In the \SBL, alignments are defined in the package
+\sbl_ref_package{Alignment_engines}.  Following the previous remark,
+we consider structural alignments in two settings:
+
+\li For two chains  with identical  sequence, the alignment is trivial as common residues are
+retained and aligned.
+
+\li If this is not the case, a structural alignment is computed
+using \latex{\kpax} or \latex{\apurva} -- see above.
+
 \sbl_begin{remark}
-As noticed above, regions are defined using the labels, as indicated in the 
-package \sbl_ref_package{MolecularSystemLabelsTraits}. In the sequel, it is assumed
-that regions involve 4 or more residues. If not, a warning is issued, and the 
-\latex{\lrmsd} output for the corresponding comparisons is set to -1.
+The rationale for performing a structural alignment is that motifs are primarily defined
+based on structural elements. For long motifs, a sequence alignment could be envisioned too.
 \sbl_end{remark}
 
-<p><b>Modes.</b> As in the package 
+\sbl_begin{remark} In the sequel, it is assumed that any local
+alignment involves 4 or more residues; if not, a warning is issued,
+and the \latex{\lrmsd} output for the corresponding comparisons is set
+to -1.  
+\sbl_end{remark}
+
+<p><b>Modes.</b> As in the package
 \sbl_ref_package{Molecular_distances}, four modes are provided:
 
 \li Calpha atoms: distances are computed on Calpha.
@@ -88,7 +110,7 @@ Also consider a set of positive weights \eql{\\{ w_i\\}_{i=1,\dots, N}},
 meant to stress the importance of certain points. The weighted
 \eql{\rmsd} reads as
 \f{equation}{
-\rmsdw{A}{B} = \sqrt{\frac{1}{\sum_i w_i} \sum_{i=1,\dots, N} w_i \vvnorm{a_i-b_i}^2}  
+\rmsdw{A}{B} = \sqrt{\frac{1}{\sum_i w_i} \sum_{i=1,\dots, N} w_i \vvnorm{a_i-b_i}^2}
 \f}
 
 Let \eql{g} a rigid motion from the <a href="https://en.wikipedia.org/wiki/Euclidean_group#Direct_and_indirect_isometriesspecial"> special Euclidean group \eql{SE(3)}</a>.
@@ -111,7 +133,7 @@ Note that the celebrated  \eql{\lrmsd} is the particular case of the previous wi
 
 
 We arrive at the main definition, which combines individual RMSD:
-\anchor def-rmsd-comb 
+\anchor def-rmsd-comb
 \sbl_begin{definition}
 Consider two structures \eql{A}  and \eql{B} for which non-overlapping regions
 \eql{ \\{ \motifacc{i}, \motifbcc{i} \\}_{i=1,\dots,m}} have been identified
@@ -120,7 +142,7 @@ for each pair \eql{(\motifacc{i}, \motifbcc{i} )}.
 Let  \eql{w_i}  be the weights associated with an individual \eql{\lrmsd}.
 The <em> combined</em> \eql{\rmsd} is defined by
 \f{equation}{
-\rmsdcomb{A}{B} = 
+\rmsdcomb{A}{B} =
 \sqrt{ \sum_{i=1}^m \frac{w_i}{\sum_i w_i} \lrmsds{ \motifacc{i}}{\motifbcc{i}} }.
 \f}
 \sbl_end{definition}
@@ -128,15 +150,7 @@ The <em> combined</em> \eql{\rmsd} is defined by
 
 
 
-<p><b> Alignments.</b>
-In the \SBL, alignments are defined in the package   \sbl_ref_package{Alignment_engines}.
-For the purpose of this package, we consider structural alignments in two settings:
 
-\li For two chains  with identical  sequence, the alignment is trivial as common residues are
-retained and aligned.
-
-\li If this is not the case, a structural alignment is computed 
-using \latex{\kpax} or \latex{\apurva} -- see above.
 
 <p> <b>Chain mappings for quaternary structures.</b>
 Consider the case where one wishes to compare chains from different quaternary structures.
@@ -164,54 +178,31 @@ pairwise comparison therefore requires an alignment, as discussed
 below.
 
 <p> <b> Scenarios.</b>
-In the following, we apply \eql{\rmsd} calculations to several scenarios,
-which we classify as a function of the protein type (a single polypeptide chain (PC),
-or several PCs):
+The scenarii discussed below depend on
 
-<ul>
-<li>For one protein with quaternary structure, we compare the polypeptide chains.
-</li>
-
-<li>
-For two proteins, we  distinguish two cases: 
-if the proteins have a single chain, a combined \eql{\rmsd} is reported;
-if they have several chains, a matrix is reported.
-</li>
-
-<li>
-for \eql{N\geq 2} proteins, we also distinguish two cases,
-depending on the number of polypeptide chains, 
-
-<ul>
-<li>for two chains, a matrix is reported. Nb: entries indexed by names
-of the individual structures.</li>
-
-<li>for several chains, one matrix per chain is reported. Nb: again
-the matrix entries are indexed by the names of structures
-(filenames). Note that in this case, a mapping is required -- see Def.
-\ref def-chain-mapping .
-
-</li>
-</ul>
-</ul>
-
-In the sequel, we detail run examples for each of the scenarios.
-
-\subsection sec-Molecular_distances_flexible-input-ONEPNC Comparing n chains of one protein
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-\subsubsection sec-Molecular_distances_flexible-input-one Input
+\li the number of proteins processed -- one, two or more
+\li the number of polypeptide chains studied of interest.
 
 
-\li One PDB file containing the protein in question
-\li A spec file for the sub-domain definitions (as in \sbl_ref_package{MolecularSystemLabelsTraits}).
-
-\verbatim
-sbl-rmsd-flexible-proteins.exe --pdb-file data/pdb_files/SFV-1RER.pdb --domain-labels data/spec_files/SFV.spec --chains ABC -d results/onepnc -v -l
-\endverbatim
-
+<p> <b> Options to compare polypeptide chains.</b>
+The programs \latex{\sblrmsdflexprotkpax} and
+\latex{\sblrmsdflexprotapurva} enjoy the same options, the main ones being:
 
 \sbl_begin{options}
+\sbl_program_options_header{\eql{\sblrmsdflexprotkpax}}
+\sbl_program_option_string{--pdb-file, PDB file}
+\sbl_program_option{--domain-labels, Spec. file defining the subdomain labels}
+\sbl_program_option{--chains, Which chains to load}
+\sbl_program_option{-d, Output directory}
+\sbl_program_option{--allow-incomplete-chains, Load the polypeptide chains even
+if they are incomplete}
+\sbl_program_option{-p, Set oocupancy policy}
+\sbl_end{options}
+
+<p> <b> Options to compare conformations.</b>
+As noticed above, the identity alignment  between residues can be used. The options are:
+\sbl_begin{options}
+
 \sbl_program_options_header{\eql{\sblrmsdflexconf}}
 \sbl_program_option_string{--pdb-file, PDB file}
 \sbl_program_option{--domain-labels, Spec. file defining the subdomain labels}
@@ -219,190 +210,99 @@ sbl-rmsd-flexible-proteins.exe --pdb-file data/pdb_files/SFV-1RER.pdb --domain-l
 \sbl_program_option{-d, Output directory}
 \sbl_end{options}
 
-\anchor table-onepnc-input-files-1
-<center>
-<table  border="1" class="image">
 
-<tr><td>File Name </td> <td> Description </td> </tr>
-
-<tr><td><a HREF="../demos/data/pdb_file/SFV-1RER.pdb"> PDB file </a></td> <td>
-Protein from the PDB: 1RER </td></tr>
-
-<tr><td><a HREF="../demos/data/spec_files/SFV.spec"> Spec. file </a></td> <td>
-Defines the subdomains as residue sequence number ranges </td></tr>
-
-</table>
-<b> Input files for the run described in section \ref sec-Molecular_distances_flexible-input-ONEPNC .</b>
-</center>
-
-\subsubsection sec-Molecular_distances_flexible-output-one Output
+The reader is referred to the jupyter notebook -- section
+\ref sec-Molecular_distances_flexible-using-jupyter for illustrations.
 
 
-\anchor table-mdf-ONEPNC-output-files
-<center>
-<table  border="1" class="image">
-
-<tr><td>Preview</td><td>File Name </td> <td> Description </td></tr>
-
-<tr><td>\sbl_embedded_txt{../examples/results/onepnc/sbl-rmsd-flexible-conformations__log.txt, 150}</td> <td> <a HREF="../examples/results/onepnc/sbl-rmsd-flexible-conformations__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b \eql{\sblrmsdflexconf} </td></tr>
-
-<tr><td>\sbl_embedded_txt{../examples/results/onepnc/sbl-rmsd-flexible-conformations__weighted_lrmsd.txt,
-150}</td> <td> <a
-HREF="../examples/results/onepnc/sbl-rmsd-flexible-conformations__weighted_lrmsd.txt">
-Distance matrix </a></td> <td> Distance matrix containing \eql{\rmsdcomb} between
-each chain  </td></tr>
-
-</table>
-<b> Output files for the runs described in section \ref
-sec-Molecular_distances_flexible-input-ONEPNC .</b>
-</center>
-
-\subsection sec-Molecular_distances_flexible-input-TWOPONEC Comparing two polypeptide chains
+\subsection sec-Molecular_distances_flexible-input-ONEPNC Comparing n chains of one protein
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\subsubsection sec-Molecular_distances_flexible-input-two Input
+This case is that of a protein with quaternary structure, in which
+ case we compare the polypeptide chains.
 
+<p><b>Input.</b>
+\li One PDB file containing the protein in question
+\li A spec file for the sub-domain definitions (as in \sbl_ref_package{MolecularSystemLabelsTraits}).
+
+
+<p><b>Output.</b> We report the matrix of \latex{\rmsdcomb} distances.
+
+\sbl_begin{comment}
+\verbatim
+sbl-rmsd-flexible-proteins.exe --pdb-file data/pdb_files/SFV-1RER.pdb --domain-labels data/spec_files/SFV.spec --chains ABC -d results/onepnc -v -l
+\endverbatim
+\sbl_end{comment}
+
+\subsection sec-Molecular_distances_flexible-input-TWOPONEC Comparing two polypeptide chains of two proteins
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+Consider two proteins, with a focus on one chain for each.
+
+<p><b>Input.</b>
 \li A PDB file for each chain.
 \li One spec file per chain for the sub-domain definitions (as in \sbl_ref_package{MolecularSystemLabelsTraits}) for each chain.
 
+
+<p><b>Output.</b> The \latex{\rmsdcomb} is reported.
+
+
+\sbl_begin{comment}
 \verbatim
 $SBL_DIR/Applications/Molecular_distances_flexible/src/Molecular_distances_flexible/build/sbl-rmsd-flexible-proteins.exe --pdb-file data/pdb_files/SFV-1RER.pdb --domain-labels data/spec_files/SFV.spec --chains A --pdb-file data/pdb_files/TBEV.pdb --domain-labels data/spec_files/TBEV.spec --chains A -d results/twoponec -v -l --allow-incomplete-chains -p 3
 \endverbatim
-
-
-\sbl_begin{options}
-\sbl_program_options_header{\eql{\sblrmsdflexprotkpax}}
-\sbl_program_option_string{--pdb-file, PDB file}
-\sbl_program_option{--domain-labels, Spec. file defining the subdomain labels}
-\sbl_program_option{--chains, Which chains to load}
-\sbl_program_option{-d, Output directory}
-\sbl_program_option{--allow-incomplete-chains, Load the polypeptide chains even
-if they are incomplete}
-\sbl_program_option{-p, Set oocupancy policy}
-\sbl_end{options}
-
-\sbl_begin{options}
-\sbl_program_options_header{\eql{\sblrmsdflexprotapurva}}
-\sbl_program_option_string{--pdb-file, PDB file}
-\sbl_program_option{--domain-labels, Spec. file defining the subdomain labels}
-\sbl_program_option{--chains, Which chains to load}
-\sbl_program_option{-d, Output directory}
-\sbl_program_option{--allow-incomplete-chains, Load the polypeptide chains even
-if they are incomplete}
-\sbl_program_option{-p, Set oocupancy policy}
-\sbl_end{options}
-
-The example input files are no different from the ones described in \ref sec-Molecular_distances_flexible-input-ONEPNC .  
-
-\subsubsection sec-Molecular_distances_flexible-output-two Output
-
-
-\anchor table-mdf-TWOPONEC-output-files
-<center>
-<table  border="1" class="image">
-
-<tr><td>Preview</td><td>File Name </td> <td> Description </td></tr>
-
-<tr><td>\sbl_embedded_txt{../examples/results/onepnc/sbl-rmsd-flexible-proteins__log.txt, 150}</td> <td> <a HREF="../examples/results/twoponec/sbl-rmsd-flexible-proteins__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b \eql{\sblrmsdflexprotkpax} 
-or  \b \eql{\sblrmsdflexprotapurva} </td></tr>
-
-<tr><td>\sbl_embedded_txt{../examples/results/onepnc/sbl-rmsd-flexible-proteins__labels_lrmsd.txt,
-150}</td> <td> <a
-HREF="../examples/results/onepnc/sbl-rmsd-flexible-proteins__labels_lrmsd.txt">
-Label distances </a></td> <td> \eql{\lrmsd} between each of the defined subdomain labels  </td></tr>
-
-</table>
-<b> Output files for the runs described in section \ref
-sec-Molecular_distances_flexible-input-TWOPONEC .</b>
-</center>
+\sbl_end{comment}
 
 
 \subsection sec-Molecular_distances_flexible-input-TWOPNC Comparing n chains of two proteins
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\subsubsection sec-Molecular_distances_flexible-input-three Input
-
-
+<p><b>Input.</b> Consider two proteins, each of which with n chains, specified as follows:
 \li A PDB file for each protein,
 \li A spec file for each protein.
 
+<p><b> Output.</b> A matrix of \latex{\rmsdcomb} is reported -- one
+entry for each pair of chains.
+
+
+\sbl_begin{comment}
 \verbatim
 $SBL_DIR/Applications/Molecular_distances_flexible/src/Molecular_distances_flexible/build/sbl-rmsd-flexible-proteins.exe --pdb-file data/pdb_files/SFV-1RER.pdb --domain-labels data/spec_files/SFV.spec --chains ABC --pdb-file data/pdb_files/TBEV.pdb --domain-labels data/spec_files/TBEV.spec --chains ABC -d results/twoponec -v -l --allow-incomplete-chains -p 3
 \endverbatim
+\sbl_end{comment}
 
-\subsubsection sec-Molecular_distances_flexible-output-three Output
-
-\anchor table-mdf-TWOPNC-output-files
-<center>
-<table  border="1" class="image">
-
-<tr><td>Preview</td><td>File Name </td> <td> Description </td></tr>
-
-<tr><td>\sbl_embedded_txt{../examples/results/twopnc/sbl-rmsd-flexible-proteins__log.txt, 150}</td> <td> <a HREF="../examples/results/twopnc/sbl-rmsd-flexible-proteins__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of 
-\b \eql{\sblrmsdflexprotkpax} or \eql{\sblrmsdflexprotapurva}</td></tr>
-
-<tr><td>\sbl_embedded_txt{../examples/results/twopnc/sbl-rmsd-flexible-proteins__weighted_lrmsd.txt,
-150}</td> <td> <a
-HREF="../examples/results/twopnc/sbl-rmsd-flexible-proteins__weighted_lrmsd.txt">
-Distance matrix </a></td> <td> \eql{\rmsdcomb} between each of N chains </td></tr>
-
-</table>
-<b> Output files for the runs described in section \ref
-sec-Molecular_distances_flexible-input-TWOPNC .</b>
-</center>
 
 
 \subsection sec-Molecular_distances_flexible-input-NPONEC Comparing n polypeptide chains
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\subsubsection sec-Molecular_distances_flexible-input-four Input
-
+<p><b>Input.</b>
 \li A PDB file for each chain.
 \li One spec file per chain for the sub-domain definitions (as in \sbl_ref_package{MolecularSystemLabelsTraits}) for each chain.
 
+<p><b>Output.</b>
+The matrix of all pairwise \latex{\rmsdcomb} distances   is reported -- one entry for each pair of chains.
+
+
+\sbl_begin{comment}
 \verbatim
 $SBL_DIR/Applications/Molecular_distances_flexible/src/Molecular_distances_flexible/build/sbl-rmsd-flexible-proteins.exe --pdb-file data/pdb_files/SFV-1RER.pdb --domain-labels data/spec_files/SFV.spec --chains A --pdb-file data/pdb_files/TBEV.pdb --domain-labels data/spec_files/TBEV.spec --chains A --pdb-file data/pdb_files/EFF1.pdb --domain-labels data/spec_files/EFF1.spec --chains A -d results/nponec -v -l --allow-incomplete-chains -p 3
 \endverbatim
+\sbl_end{comment}
 
-\subsubsection sec-Molecular_distances_flexible-output-four Output
 
-We report a unique distance matrix containing the \latex{\rmsdcomb} for the \latex{$\dbinom{N}{2}$} comparisons. 
-
-\anchor table-mdf-NPONEC-output-files-1
-<center>
-<table  border="1" class="image">
-
-<tr><td>Preview</td><td>File Name </td> <td> Description </td></tr>
-
-<tr><td>\sbl_embedded_txt{../examples/results/nponec/sbl-rmsd-flexible-proteins__log.txt, 150}</td> <td> <a HREF="../examples/results/nponec/sbl-rmsd-flexible-proteins__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of 
-\b \eql{\sblrmsdflexprotkpax} or \eql{\sblrmsdflexprotapurva} </td></tr>
-
-<tr><td>\sbl_embedded_txt{../examples/results/twopnc/sbl-rmsd-flexible-proteins__weighted_lrmsd.txt,
-150}</td> <td> <a
-HREF="../examples/results/nponec/sbl-rmsd-flexible-proteins__weighted_lrmsd.txt">
-Distance matrix </a></td> <td> \eql{\rmsdcomb} between each of N proteins (one chain
-per protein) </td></tr>
-
-</table>
-<b> Output files for the runs described in section \ref
-sec-Molecular_distances_flexible-input-NPONEC .</b>
-</center>
 
 
 \subsection sec-Molecular_distances_flexible-input-NPNC Comparing m chains of n proteins
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\subsubsection sec-Molecular_distances_flexible-input-five Input
-
+<p><b>Input.</b>
 Consider now  a set of \eql{n} proteins, each involving \eql{m}
-chains defining the common quaternary structure. 
+chains defining the common quaternary structure.
 
 We assume a  a mapping between chains is provided -- see Def. \ref def-chain-mapping.
-
-
-\verbatim
-$SBL_DIR/Applications/Molecular_distances_flexible/src/Molecular_distances_flexible/build/sbl-rmsd-flexible-proteins.exe --pdb-file data/pdb_files/SFV-1RER.pdb --domain-labels data/spec_files/SFV.spec --chains ABC --pdb-file data/pdb_files/TBEV.pdb --domain-labels data/spec_files/TBEV.spec --chains ABC --pdb-file data/pdb_files/EFF1.pdb --domain-labels data/spec_files/EFF1.spec --chains ABC --chain-mapping data/mapping.txt -d results/npnc -v -l --allow-incomplete-chains -p 3
-\endverbatim
+The corresponding options are the following ones:
 
 \sbl_begin{options}
 \sbl_program_options_header{\eql{\sblrmsdflexprotkpax}}
@@ -416,53 +316,38 @@ be compared}
 be compared}
 \sbl_end{options}
 
-\anchor table-onepnc-input-files-2
-<center>
-<table  border="1" class="image">
 
-<tr><td>File Name </td> <td> Description </td> </tr>
-
-<tr><td><a HREF="../demos/data/mapping.txt"> Chain mapping file </a></td> <td>
-The format is describe above </td></tr>
-
-</table>
-<b> Input files for the run described in section \ref sec-Molecular_distances_flexible-input-NPNC .</b>
-</center>
-
-\subsubsection sec-Molecular_distances_flexible-output-five Output
-
+<p><b>Output.</b>
 We report \eql{\binom{n}{2}(m+1)} numbers,
  corresponding to \eql{m+1} distance matrices, stored in \eql{m+1}
  files:
 
-\li For each column of the mapping,  we report in a file the
-\eql{\binom{n}{2}} numbers corresponding to pairwise comparisons
-between the chains identified by the  column.
+\li For each column of the mapping i.e. each chain, we report in a
+file the \eql{\binom{n}{2}} numbers corresponding to pairwise
+comparisons between the chains identified by the column -- that is
+each entry corresponds to a comparison between two files.
 
 \li The last file contains weighted lRMSD for all pairs of proteins.
 For a pair of proteins \eql{P_i} and \eql{P_j}, we also mix
 the weighted lRMSD obtained by comparing their chains (pairwise).
 
 
-\anchor table-mdf-NPONEC-output-files-2
-<center>
-<table  border="1" class="image">
+\sbl_begin{comment}
+\verbatim
+$SBL_DIR/Applications/Molecular_distances_flexible/src/Molecular_distances_flexible/build/sbl-rmsd-flexible-proteins.exe --pdb-file data/pdb_files/SFV-1RER.pdb --domain-labels data/spec_files/SFV.spec --chains ABC --pdb-file data/pdb_files/TBEV.pdb --domain-labels data/spec_files/TBEV.spec --chains ABC --pdb-file data/pdb_files/EFF1.pdb --domain-labels data/spec_files/EFF1.spec --chains ABC --chain-mapping data/mapping.txt -d results/npnc -v -l --allow-incomplete-chains -p 3
+\endverbatim
+\sbl_end{comment}
 
-<tr><td>Preview</td><td>File Name </td> <td> Description </td></tr>
 
-<tr><td>\sbl_embedded_txt{../examples/results/npnc/sbl-rmsd-flexible-proteins__log.txt, 150}</td> <td> <a HREF="../examples/results/npnc/sbl-rmsd-flexible-proteins__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of 
-\b \eql{\sblrmsdflexprotkpax}  or \eql{\sblrmsdflexprotapurva} </td></tr>
 
-<tr><td>\sbl_embedded_txt{../examples/results/twopnc/sbl-rmsd-flexible-proteins__weighted_lrmsd.txt,
-150}</td> <td> <a
-HREF="../examples/results/nponec/sbl-rmsd-flexible-proteins__weighted_lrmsd_0.txt">
-Distance matrix </a></td> <td> One file per chain mapping. Contains the distance
-matrix for the N proteins and a given chain. </td></tr>
 
-</table>
-<b> Output files for the runs described in section \ref
-sec-Molecular_distances_flexible-input-NPNC .</b>
-</center>
+
+\sbl_begin{comment}
+../examples/results/nponec/sbl-rmsd-flexible-proteins__weighted_lrmsd_0.txt
+Distance matrix  One file per chain mapping. Contains the distance
+matrix for the N proteins and a given chain.
+\sbl_end{comment}
+
 
 \section sec-Molecular_distances_flexible-using-confs Combined RMSD for conformations
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -480,7 +365,7 @@ behaves as follows:
 That is, for each pair, the \eql{\lrmsd} of specified structural units are computed,
 and combined into a \eql{\rmsdcomb}.
 
-\li The structural units are specified using  the mechanisms from  \sbl_ref_package{MolecularSystemLabelsTraits} 
+\li The structural units are specified using  the mechanisms from  \sbl_ref_package{MolecularSystemLabelsTraits}
 
 \li If several chains are loaded (per conformation), a chain mapping
 is required -- see Definition \ref def-chain-mapping.
@@ -509,7 +394,7 @@ to handle them coherently.  Since motifs may overlap, we define:
 
 \anchor def-motif-graph
 \sbl_begin{definition}(Motif graph)
-The <em> motif graph</em> of a list of motifs 
+The <em> motif graph</em> of a list of motifs
 \eql{\\{ (\motifa{i}, \motifb{i}) \\}_{i=1,\dots,p}} is
 defined as follows: its node set is the union of the particles \eql{A}
 and \eql{B}; its edge set is the union of  two types of edges:
@@ -520,9 +405,9 @@ and \eql{B}; its edge set is the union of  two types of edges:
 \li <em> motif edges</em>: edges defining a path connecting all amino acids in a
   motif.
 
-Consider a  connected component (c.c.) of the motif graph. 
+Consider a  connected component (c.c.) of the motif graph.
 Restricting each  c.c. to each structure yields
-two subgraphs.  The set of all such subgraphs is 
+two subgraphs.  The set of all such subgraphs is
 denoted \eql{\\{ \motifacc{i}, \motifbcc{i} \\}_{i=1,\dots,m}}.
 \sbl_end{definition}
 
@@ -535,7 +420,7 @@ matching edges of this c.c.  As usual, let \eql{g(b_j)} the position of
 atom \eql{b_j} from \eql{\motifbcc{i}} matched with atom \eql{a_j} from
 \eql{\motifacc{i}}, upon applying a rigid motion \eql{g}.  We define:
 
-\sbl_begin{definition} 
+\sbl_begin{definition}
 The  <em> edge weighted </em> \eql{\lrmsdew} of the i-th c.c.  of the motif graph is defined by
 \anchor eq-lrmsded
 \f{align}
@@ -551,16 +436,19 @@ Eq. \ref def-rmsd-comb generalizes, using edge weighted rather than
 vertex weighted \eql{\rmsd}.
 
 
-\subsection sec-Molecular_distances_flexible-input-mot Input
+\subsection sec-Molecular_distances_flexible-input-mot Using
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-The input requires two structures (PDB files) and a specification of motifs. 
+The input requires two structures (PDB files) and a specification of motifs.
 The motifs are defined as an identifier followed by a list of aligned residues
-(example file below).  
+(example file below).
 
+
+\sbl_begin{comment}
 \verbatim
 sbl-rmsd-flexible-motifs.exe --pdb-file data/pdb_files/SFV-1RER.pdb --chains A --pdb-file data/pdb-files/RVFV.pdf --motif-file data/motifs.txt --allow-incomplete-chains -p 3 -d results/motifs -v -l
 \endverbatim
+\sbl_end{comment}
 
 \sbl_begin{options}
 \sbl_program_options_header{\eql{\sblrmsdflexmot}}
@@ -569,44 +457,12 @@ sbl-rmsd-flexible-motifs.exe --pdb-file data/pdb_files/SFV-1RER.pdb --chains A -
 \sbl_program_option{--chains, Which chains to load}
 \sbl_end{options}
 
-\anchor table-motif-input-files
-<center>
-<table  border="1" class="image">
-
-<tr><td>File Name </td> <td> Description </td> </tr>
-
-<tr><td><a HREF="../demos/data/pdb_file/SFV-1RER.pdb"> PDB file </a></td> <td>
-Protein from the PDB: 1RER </td></tr>
-
-<tr><td><a HREF="../demos/data/motifs.txt"> Motif file </a></td> <td>
-Defines the motifs as lists of aligned residues </td></tr>
-
-</table>
-<b> Input files for the run described in section \ref sec-Molecular_distances_flexible-input-mot .</b>
-</center>
-
-\subsection sec-Molecular_distances_flexible-output-mot Output
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_begin{comment}
+../examples/results/onepnc/sbl-rmsd-flexible-motifs_motif_graph.xml
+Motif graph  XML archive containing all the residues in the motif graph components
+\sbl_end{comment}
 
 
-\anchor table-mdf-motif-output-files
-<center>
-<table  border="1" class="image">
-
-<tr><td>Preview</td><td>File Name </td> <td> Description </td></tr>
-
-<tr><td>\sbl_embedded_txt{../examples/results/motifs/sbl-rmsd-flexible-motifs__log.txt, 150}</td> <td> <a HREF="../examples/results/motifs/sbl-rmsd-flexible-motifs__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b \eql{\sblrmsdflexmot} </td></tr>
-
-<tr><td>\sbl_embedded_xml{../examples/results/motifs/sbl-rmsd-flexible-motifs_motif_graph.xml,
-150}</td> <td> <a
-HREF="../examples/results/onepnc/sbl-rmsd-flexible-motifs_motif_graph.xml">
-Motif graph </a></td> <td> XML archive containing all the residues in the motif
-graph components  </td></tr>
-
-</table>
-<b> Output files for the runs described in section \ref
-sec-Molecular_distances_flexible-input-mot .</b>
-</center>
 
 
 \section sec-Molecular_distances_flexible-code Programmer's Workflow
@@ -617,15 +473,15 @@ sec-Molecular_distances_flexible-input-mot .</b>
 
 The implementation rationale behind the three executables is straightforward. Each executable has a workflow
 consisiting of one loader (SBL::IO::T_Protein_representation_loader, see \sbl_ref_package{Protein_representation})
-and one module. 
-There are two different modules used among the three workflows : 
+and one module.
+There are two different modules used among the three workflows :
 
-\li SBL::Modules::T_Subdomain_comparator_module<\sbl_tparam{ModuleTraits}> is used in the \eql{\sblrmsdflexconf} and \eql{\sblrmsdflexprotkpax}  and \eql{\sblrmsdflexprotapurva}   
-executables.  
+\li SBL::Modules::T_Subdomain_comparator_module<\sbl_tparam{ModuleTraits}> is used in the \eql{\sblrmsdflexconf} and \eql{\sblrmsdflexprotkpax}  and \eql{\sblrmsdflexprotapurva}
+executables.
 It simply instantiates the pairwise comparisons between all the specified labels. In the former case, it uses the trivial identity alignment
-(from the ModuleTraits class), in the latter case, it uses  \sbl_ref_package{Apurva}.  
+(from the ModuleTraits class), in the latter case, it uses  \sbl_ref_package{Apurva}.
 
-\li SBL::Modules::T_RMSD_comb_for_motifs_module<\sbl_tparam{ModuleTraits}> is used in \eql{\sblrmsdflexmot}. See \sbl_ref_package{Molecular_distances} for more details.  
+\li SBL::Modules::T_RMSD_comb_for_motifs_module<\sbl_tparam{ModuleTraits}> is used in \eql{\sblrmsdflexmot}. See \sbl_ref_package{Molecular_distances} for more details.
 
 \subsection sec-Molecular_distances_flexible-code-workflow Workflow example
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -635,10 +491,17 @@ The workflows are extremely basic. One out of the three is displayed below as an
 
 T_Local_structural_comparison_workflow:
 
-\anchor fig-mdf-workflow 
+\anchor fig-mdf-workflow
 
-\dotfile "sbl-rmsd-flexible-proteins__workflow.dot" 
+\dotfile "sbl-rmsd-flexible-proteins__workflow.dot"
 
+
+\section sec-Molecular_distances_flexible-using-jupyter   Jupyter demo
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+See the following jupyter notebook:
+\li <a href="../demos/Molecular_distances_flexible.ipynb">Jupyter notebook file</a>
+\li  \htmlinclude SBL/Molecular_distances_flexible/jupyter.html
 
 
 \sbl_end_package_user_manual{Molecular_distances_flexible}

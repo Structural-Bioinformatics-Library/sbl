@@ -28,7 +28,7 @@
 #define _STRUCTURE_FOR_APURVA_HPP_
 
 /**
-   \file src/Molecular_distances_flexible/Structure.hpp
+   \file src/Molecular_distances_flexible/Structure_for_apurva.hpp
 
    \brief  Contains the definitions for residues and their containers in the context of the Local structural comparison application.
 
