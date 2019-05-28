@@ -978,6 +978,10 @@ namespace SBL
                 }
               //record the weighted lrmsd for the current chain comparison
               double weighted_lrmsd = std::sqrt(chain_pair_lrmsd / total_aligned);
+
+              //sometimes no comparisons will be succesful... indicate it with a -1 
+              if(total_aligned == 0) weighted_lrmsd = -1;
+
               std::string signature = this->get_chain_comparison_signature(0, 0, c_it_one->first, c_it_two->first);
               this->m_chain_scores.push_back(weighted_lrmsd);
               this->m_score_index_map[signature] = this->s_num_chain_scores++;
@@ -1030,6 +1034,10 @@ namespace SBL
 
             //record the weighted lrmsd for the current chain comparison
             double weighted_lrmsd = std::sqrt(chain_pair_lrmsd / total_aligned);
+
+            //sometimes no comparisons will be succesful... indicate it with a -1 
+            if(total_aligned == 0) weighted_lrmsd = -1;
+
             std::string signature = this->get_chain_comparison_signature(i, j, c_it_one->first, c_it_two->first);
             this->m_chain_scores.push_back(weighted_lrmsd);
             this->m_score_index_map[signature] = this->s_num_chain_scores++;
@@ -1077,6 +1085,10 @@ namespace SBL
 
           //record the weighted lrmsd for the current chain comparison
           double weighted_lrmsd = std::sqrt(chain_pair_lrmsd / total_aligned);
+
+          //sometimes no comparisons will be succesful... indicate it with a -1 
+          if(total_aligned == 0) weighted_lrmsd = -1;
+
           std::string signature = this->get_chain_comparison_signature(i, j, this->m_chain_mapping[protein_1][c], this->m_chain_mapping[protein_2][c]);
           this->m_chain_scores.push_back(weighted_lrmsd);
           this->m_score_index_map[signature] = this->s_num_chain_scores++;
@@ -1136,6 +1148,10 @@ namespace SBL
                 }
               //record the weighted lrmsd for the current chain comparison
               double weighted_lrmsd = std::sqrt(chain_pair_lrmsd / total_aligned);
+
+              //sometimes no comparisons will be succesful... indicate it with a -1 
+              if(total_aligned == 0) weighted_lrmsd = -1;
+
               std::string signature = this->get_chain_comparison_signature(i, j, c_it_one->first, c_it_two->first);
               this->m_chain_scores.push_back(weighted_lrmsd);
               this->m_score_index_map[signature] = this->s_num_chain_scores++;
@@ -1166,6 +1182,7 @@ namespace SBL
       conformations.push_back(coord_two);
 
       double distance = m_distance_computer(conformations[0], conformations[1]);
+
       return std::make_pair(struct_one.size(), distance);
     };
 
@@ -1204,6 +1221,13 @@ namespace SBL
 
       //compute the distance and return the number of aligned residues as well as the distance
       double distance = m_distance_computer(conformations[0], conformations[1]);
+
+      //if something bad happens during alignment
+      if(std::isnan(distance)) {
+        std::cerr << "Warning: Comparison returned not a number..." << std::endl;
+        assert(false);
+      }
+
       return std::make_pair(alignment.size(), distance);
     };
 
