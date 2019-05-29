@@ -248,6 +248,7 @@ namespace SBL
       std::vector<std::vector<Conformation_type> >        m_conformations_ensembles;
       
       std::vector<unsigned>                              m_number_of_loaded_atoms;
+      std::vector<unsigned>                              m_number_of_loaded_residues;
       std::vector<unsigned>                              m_number_of_ss_bonds;
       std::vector<unsigned>                              m_tot_number_of_ss_bonds;
       Particle_info_finder                               m_info_finder;
@@ -1083,11 +1084,14 @@ namespace SBL
 		{
 		  return false;
 		}
-	      if(i == 0)
+	      if(i == 0){
 		this->m_number_of_loaded_atoms.push_back(this->m_systems.back()[0].get_model(Self::s_model_number).number_of_atoms());
-	      else
+		this->m_number_of_loaded_residues.push_back(this->m_systems.back()[0].get_model(Self::s_model_number).number_of_residues());
+	      }
+	      else{
 		this->m_number_of_loaded_atoms.back() += this->m_systems.back()[i].get_model(Self::s_model_number).number_of_atoms();
-	      
+		this->m_number_of_loaded_residues.back() += this->m_systems.back()[i].get_model(Self::s_model_number).number_of_residues();
+	      }
 
 	      this->m_structures.back().push_back(Molecular_covalent_structure());
 	      MolecularCovalentStructureBuilder builder(Self::s_coarse_level, Self::s_max_bond_distance);
@@ -1184,6 +1188,7 @@ namespace SBL
 	  out << "-- structure " << (i+1) << ":" << std::endl;
       	  out << "-- -- Number of loaded chains: " << this->get_protein(i).get_number_of_chains() << std::endl;
       	  out << "-- -- Number of loaded atoms: " << this->m_number_of_loaded_atoms[i] << std::endl;
+	  out << "-- -- Number of loaded residues: " << this->m_number_of_loaded_residues[i] << std::endl;
       	  out << "-- -- Number of particles: " << this->get_protein(i).get_number_of_particles() << std::endl;
       	  out << "-- -- Number of embedded particles: " << this->get_protein(i).get_number_of_embedded_particles() << std::endl;
       	  out << "-- -- Number of bonds: " << this->get_protein(i).get_number_of_bonds() << std::endl;
