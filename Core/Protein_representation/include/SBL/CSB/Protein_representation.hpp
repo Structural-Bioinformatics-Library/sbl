@@ -175,6 +175,17 @@ namespace SBL
       //! \return Polypeptide chain (const)
       inline const Polypeptide_chain& get_chain(char c)const;
 
+      //! \fn const Polypeptide_chain& get_the_unique_chain(char c)const
+      //! \brief Return a const representation of the unique chain of the protein
+      //! \return Polypeptide chain
+      inline const PolypeptideChain& get_the_unique_chain()const;
+
+      //! \fn Polypeptide_chain& get_the_unique_chain()
+      //! \brief Return a const representation of the unique chain of the protein
+      //! \return Polypeptide chain
+      inline  PolypeptideChain& get_the_unique_chain();
+      
+
       //! \fn std::string& get_name()
       //! \brief Return a reference to the name of this protein
       //! \return Reference to the name.
@@ -263,6 +274,24 @@ namespace SBL
       assert(this->m_chains.find(c) != this->m_chains.end());
       return this->m_chains.find(c)->second;
     }
+
+
+    template <class PolypeptideChain>
+    PolypeptideChain&
+    T_Protein_representation<PolypeptideChain>::get_the_unique_chain()
+    {
+      assert(this->m_chains.size() == 1);
+      return this->m_chains.begin()->second;
+    }
+
+    template <class PolypeptideChain>
+    const PolypeptideChain&
+    T_Protein_representation<PolypeptideChain>::get_the_unique_chain()const
+    {
+     assert(this->m_chains.size() == 1);
+     return this->m_chains.begin()->second;
+    }
+
 
     template <class PolypeptideChain>
     std::string&
