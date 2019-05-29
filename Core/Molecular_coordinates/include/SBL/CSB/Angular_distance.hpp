@@ -28,53 +28,49 @@
 #define _MATH_H_
 #include <math.h>
 #endif
-#ifndef _VECTOR_
-#define _VECTOR_
-#include <vector>
-#endif
 namespace SBL
 {
 
   namespace CSB
   {
-template<class Pointiterator, class K>   class T_angular_to_euclidian_converter;
+template<class Eigen_coordinates_Matrix_type>   class T_angular_to_euclidian_converter;
     /**
      \sbl_add_package_main_class{Molecular_coordinates, T_angular_distance_metric,
      Computes Euclidian cloud point from angular one.,
 
-     \details Computes Euclidian cloud point from angular one.
+     \details Euclidian cloud point coordinates from angular one.
 
-     \tparam Point_cloud coordinates.
+     \tparam Eigen matrix type to store coordinates.
      }
     */
-  template<class Pointiterator, class K>
+  template<class Eigen_coordinates_Matrix_type>
   class T_angular_to_euclidian_converter
   {
   public:
-      typedef typename K::Point_d Point;
-      typedef typename K::FT FT;
-      typedef Pointiterator Point_iterator;
-      typedef typename std::vector<Point> Point_cloud;
-      Point_cloud  operator()(Point_iterator point_i, const Point_iterator& end)const;
+      typedef T_angular_to_euclidian_converter<Eigen_coordinates_Matrix_type> self;
+      typedef Eigen_coordinates_Matrix_type Point;
+      typedef Eigen_coordinates_Matrix_type Matrix;
+      typedef typename Eigen_coordinates_Matrix_type::Scalar FT;
+      const Matrix&  operator()(const Eigen_coordinates_Matrix_type& Angular_coordinates)const;
   };
-  template<class Pointiterator, class K>
-  typename T_angular_to_euclidian_converter<Pointiterator,K>::Point_cloud
-  T_angular_to_euclidian_converter<Pointiterator,K>::operator()(Point_iterator point_i, const Point_iterator& end)const
+  template<class Eigen_coordinates_Matrix_type>
+  const
+  typename T_angular_to_euclidian_converter<Eigen_coordinates_Matrix_type>::Matrix&
+  T_angular_to_euclidian_converter<Eigen_coordinates_Matrix_type>::operator()(const Eigen_coordinates_Matrix_type& Angular_coordinates)const
   {
-    std::vector<Point> Euclidian_point_cloud;
-    std::vector<FT> Euclidian_point;
-    for(point_i;point_i!=end;point_i++)
+    unsigned nrows=Angular_coordinates.rows();
+    unsigned ncols=Angular_coordinates.cols();
+
+    Matrix Converted_coordinates(nrows,ncols*2);
+    for(unsigned i=0;i<nrows;i++)
     {
-        for(unsigned coord=0;coord<(*point_i).dimension();coord++)
+        for(unsigned j=0;j<ncols;j++)
         {
-            Euclidian_point.push_back(cos((*point_i)[coord]));
-            Euclidian_point.push_back(sin((*point_i)[coord]));
+            Converted_coordinates(i,j*2)=cos(Angular_coordinates(i,j));
+            Converted_coordinates(i,j*2+1)=sin(Angular_coordinates(i,j));
         }
-        Point p((*point_i).dimension(),Euclidian_point[0],Euclidian_point[(*point_i).dimension()]);
-        Euclidian_point_cloud.push_back(p);
-        Euclidian_point.clear();
     }
-    return Euclidian_point_cloud;
+    return Converted_coordinates;
   }
   }
 }

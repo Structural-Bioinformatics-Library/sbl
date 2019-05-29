@@ -10,14 +10,13 @@
 #include <boost/format.hpp>
 #include <boost/program_options.hpp>
 #include <regex>
-
 #include <iterator>
 namespace boost_po = boost::program_options;
 typedef double                     FT;
-typedef CGAL::Cartesian_d<double> K;
-typedef std::vector<K::Point_d>::iterator Point_iterator;
-typedef SBL::CSB::T_Point_cloud_dimensionality_analysis<Point_iterator,K> Point_cloud_analyser;
-typedef SBL::CSB::T_angular_to_euclidian_converter<Point_iterator,K> Euclidian_converter;
+typedef Eigen::MatrixXd         Matrix;
+typedef SBL::CSB::T_Point_cloud_dimensionality_analysis<Matrix> Point_cloud_analyser;
+typedef SBL::CSB::T_angular_to_euclidian_converter<Matrix> Euclidian_converter;
+
 
 
 int main(int argc, char *argv[]){
@@ -30,24 +29,37 @@ int main(int argc, char *argv[]){
       ("help,h", "Produce this help message")
       ("filename,f", boost_po::value<std::string>(), "Input file whit point cloud angular coordinates.")
       ("radius,r", boost_po::value<float>(),  "Radius to builds point cloud subsets around each point.")
-      //("threshold,t", boost_po::value<float>()->default_value(0),  "eigen threshold value.")
+      ("threshold,t", boost_po::value<float>()->default_value(0),  "eigen threshold value.")
+      ("output folder,f", boost_po::value<float>()->default_value(0),  "output folder location.")
       ;
 
     boost_po::variables_map vm;
     boost_po::store(boost_po::parse_command_line(argc, argv, desc), vm);
     boost_po::notify(vm);
-    //pull back values into static class variables
+
     if (vm.count("help")) {std::cerr << desc << std::endl; exit(EXIT_FAILURE);}
     if ( vm.count("filename")==0){
           std::cerr << "Provide Point cloud file" << desc << std::endl; exit(EXIT_FAILURE);}
+    std::string filename=vm["filename"].as<std::string>();
+    std::string outputfolder;
+    if ( vm.count("output folder")==0){
+          outputfolder="";}
+    else
+    {
+        outputfolder=vm["outputfolder"].as<std::string>();
+    }
     if (vm.count("radius") ==0 ){
           std::cerr << "Provide radius value" << desc << std::endl; exit(EXIT_FAILURE);}
-    std::vector<K::Point_d> Point_cloud_container;
+    std::vector<std::vector<double>> Point_cloud_container;
     Euclidian_converter EC;
-    std::ifstream PC ("example.txt");
-    std::regex real_number{"([+\-]{0,1}[\d]+(?:\.[\\d]+)*)"};
+    std::ifstream PC (filename);
+    std::regex real_number{"(-|+)?[0-9]*(?!(-|+)?[0-9])"};
     std::string line;
     std::vector<double> Pointcontainer;
+
+    //load data into vector of unkown size
+    unsigned i=0;
+    std::vector<std::string> splitline;
     if (PC.is_open())
     {
       while (std::getline(PC,line))
@@ -59,16 +71,46 @@ int main(int argc, char *argv[]){
               Pointcontainer.push_back(std::stod(match.str()));
               next++;
              }
-            K::Point_d current_point(Pointcontainer.size(),Pointcontainer.begin(),Pointcontainer.end());
-            Point_cloud_container.push_back(current_point);
+            Point_cloud_container.push_back(Pointcontainer);
             Pointcontainer.clear();
       }
       PC.close();
     }
+    // Populate matrix with numbers.
     else std::cerr << "Unable to open point cloud file "<< vm["filename"].as<char>() << desc << std::endl; exit(EXIT_FAILURE);
-    Point_iterator begin=Point_cloud_container.begin();
-    Point_iterator end=Point_cloud_container.end();
-    Point_cloud_analyser    pca(vm["radius"].as<float>(),begin,end,EC);
-    pca.produce_archives("","Prout");
+    Matrix Point_cloud(Point_cloud_container.size(),Point_cloud_container[0].size());
+    for(unsigned i=0;i<Point_cloud_container.size();i++)
+        for(unsigned j=0;i<Point_cloud_container[j].size();j++)
+            Point_cloud(i,j)=Point_cloud_container[i][j];
+
+    // launch dimentionality analysis
+    std::string::size_type p=filename.rfind('.',filename.length());
+    if (p != std::string::npos) {
+       filename.replace(p+1, 3, "xml");
+    }
+    else {
+        //todo: handle no extention
+    }
+    std::string::size_type j=filename.rfind('.',filename.length());
+    if (j != std::string::npos) {
+       filename.replace(0, j, outputfolder);
+    }
+    if(vm.count("threshold")==0){
+       Point_cloud_analyser    pca(vm["radius"].as<float>(),Point_cloud,EC);
+       /*std::ofstream ofs(filename);
+       {
+           boost::archive::xml_oarchive oa(ofs);
+           oa << pca;
+       }*/
+    }
+    else
+    {
+        Point_cloud_analyser pca(vm["radius"].as<float>(),Point_cloud,EC,vm["threshold"].as<float>());
+        /*std::ofstream ofs(filename);
+        {
+            boost::archive::xml_oarchive oa(ofs);
+            oa << pca;
+        }*/
+    }
   return 0;
 }
