@@ -51,17 +51,14 @@ template<class Eigen_coordinates_Matrix_type>   class T_angular_to_euclidian_con
       typedef Eigen_coordinates_Matrix_type Point;
       typedef Eigen_coordinates_Matrix_type Matrix;
       typedef typename Eigen_coordinates_Matrix_type::Scalar FT;
-      const Matrix&  operator()(const Eigen_coordinates_Matrix_type& Angular_coordinates)const;
+      void  operator()(const Eigen_coordinates_Matrix_type& Angular_coordinates,Eigen_coordinates_Matrix_type& Converted_coordinates)const;
   };
   template<class Eigen_coordinates_Matrix_type>
-  const
-  typename T_angular_to_euclidian_converter<Eigen_coordinates_Matrix_type>::Matrix&
-  T_angular_to_euclidian_converter<Eigen_coordinates_Matrix_type>::operator()(const Eigen_coordinates_Matrix_type& Angular_coordinates)const
+  void
+  T_angular_to_euclidian_converter<Eigen_coordinates_Matrix_type>::operator()(const Eigen_coordinates_Matrix_type& Angular_coordinates,Eigen_coordinates_Matrix_type& Converted_coordinates)const
   {
     unsigned nrows=Angular_coordinates.rows();
     unsigned ncols=Angular_coordinates.cols();
-
-    Matrix Converted_coordinates(nrows,ncols*2);
     for(unsigned i=0;i<nrows;i++)
     {
         for(unsigned j=0;j<ncols;j++)
@@ -70,7 +67,6 @@ template<class Eigen_coordinates_Matrix_type>   class T_angular_to_euclidian_con
             Converted_coordinates(i,j*2+1)=sin(Angular_coordinates(i,j));
         }
     }
-    return Converted_coordinates;
   }
   }
 }

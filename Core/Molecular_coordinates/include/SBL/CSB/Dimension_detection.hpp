@@ -96,7 +96,6 @@ namespace SBL
   {
 
   //List of classes
-//todo: to handle both CGAL and Eigen types
 
 //template <class Eigen_coordinates_Matrix_type> class T_PCA_output{
 template <class Eigen_coordinates_Matrix_type> class T_PCA_output{
@@ -118,11 +117,12 @@ protected:
   Values m_eigenvalues;
   
 public:
-
+  T_PCA_output() {
+  }
   T_PCA_output(unsigned points_number,unsigned dim) {
-    m_com(1,dim);
-    m_eigenvectors(points_number,dim);
-    m_eigenvalues(points_number,1);
+    m_com.resize(1,dim);
+    m_eigenvectors.resize(points_number,dim);
+    m_eigenvalues.resize(points_number,1);
   }
   const Point& get_com() const {return m_com;}
   const Vectors& get_eigenvectors() const {return m_eigenvectors;}
@@ -186,12 +186,12 @@ public:
     typedef  T_PCA_output<Matrix> PCA_output;
 public:
 
-    const PCA_output& operator()(const Matrix& Point_cloud_Coordinates)const;
+    void operator()(const Matrix& Point_cloud_Coordinates,PCA_output& output)const;
 
 private:
     
 
-    const Matrix& compute_centered_matrix(const Matrix& Point_cloud_Coordinates, const Point& centroid)const;
+    void compute_centered_matrix(const Matrix& Point_cloud_Coordinates, const Point& centroid, Matrix& centered_matrix)const;
     
     void set_com(const Matrix& Coordinates, PCA_output &pca_output) const;
 
@@ -215,8 +215,8 @@ public:
     typedef typename std::vector<std::pair<FT,FT>> Distance_dimention_pairs;
   
 protected:
-  Distance_dimention_pairs m_dists_dims;
-  Principal_components_analysis m_pca;
+  Distance_dimention_pairs m_radius_dimenstions_pairs;//output for the average number of dimensions depending on the radius for given eigenthreshold
+  Principal_components_analysis m_pca; //pca functor
   FT m_radius_threshold;
   FT m_eigen_threshold;
   ANN m_query; // DS used for NN queries
@@ -225,7 +225,7 @@ protected:
 
 public:
     //
-    const Distance_dimention_pairs& get_distance_dimention_pairs()const{return m_dists_dims;}
+    const Distance_dimention_pairs& get_distance_dimention_pairs()const{return m_radius_dimenstions_pairs;}
     const std::vector<PCA_output>& get_pca_outputs() const {return m_pca_outputs;}
     void output_archive(std::string output_folder);
 
@@ -235,7 +235,7 @@ public:
   
     void produce_txt_archives(const std::string& output_folder,const std::string& Base_name);
     template<class Euclidianconverter>
-    T_Point_cloud_dimensionality_analysis(const Matrix& General_point_cloud_coordinates, Euclidianconverter Pointcloud_converter, FT eigen_threshold, FT radius_step,FT dmax);
+    T_Point_cloud_dimensionality_analysis(const Matrix& General_point_cloud_coordinates, Euclidianconverter Pointcloud_converter, FT radius_step,FT eigen_threshold=0.9, FT dmax=2);
 
 private:
     //get local points inside a sphere of given radius around a point
@@ -250,65 +250,63 @@ private:
             ar & m_pca_outputs[i];
     }
     // sort a vector of pairs index distance according to distance
-    bool compare(const std::pair<unsigned,FT> &a,const std::pair<unsigned,FT> &b){
-        return a.second<b.second;
-    }
+
 
 };
+
+template<class FT>
+bool compare(const std::pair<unsigned,FT> &a,const std::pair<unsigned,FT> &b){
+    return a.second<b.second;
+}
 
   template<class Eigen_coordinates_Matrix_type>
   template <class Euclidianconverter>
   T_Point_cloud_dimensionality_analysis<Eigen_coordinates_Matrix_type>::
-  T_Point_cloud_dimensionality_analysis(const Matrix& General_point_cloud_coordinates, Euclidianconverter Pointcloud_converter, FT eigen_threshold, FT radius_step,FT dmax)
+  T_Point_cloud_dimensionality_analysis(const Matrix& General_point_cloud_coordinates, Euclidianconverter Pointcloud_converter, FT radius_step, FT eigen_threshold, FT dmax)
   {
 
     unsigned Points_number=General_point_cloud_coordinates.rows();
-    m_dists_dims.reserve(trunc(dmax/radius_step));
-    m_pca_outputs.reserve(1);
+    m_radius_dimenstions_pairs.resize(trunc(dmax/radius_step));
     m_eigen_threshold = eigen_threshold;
-    Matrix Euclidian_cloud=Pointcloud_converter(General_point_cloud_coordinates);
+    Matrix Euclidian_cloud(General_point_cloud_coordinates.rows(),General_point_cloud_coordinates.cols()*2);
+    Pointcloud_converter(General_point_cloud_coordinates,Euclidian_cloud);
     Distance_functor<Eigen_coordinates_Matrix_type> dist;
-    Matrix Local_cloud;
-    std::vector<std::pair<unsigned,FT>> Point_index_distance_pairs;
-    Point_index_distance_pairs.reserve(Points_number-1);
+    Matrix Local_cloud(1,Euclidian_cloud.cols());
+    std::vector<std::pair<unsigned,FT>> Point_index_distance_pairs(Points_number-1);
+    //Point_index_distance_pairs.reserve(Points_number-1);
     //for all points
-    for(unsigned i=0;i<Euclidian_cloud.rows();i++)
+    for(unsigned i=0;i<Euclidian_cloud.rows()-1;i++)
     {
         // for all pair of points
-        for(unsigned j=0;j<Euclidian_cloud.rows();j++)
+        for(unsigned j=i+1;j<Euclidian_cloud.rows();j++)
         {
             //store j and distance ij in vector
-            if(i<j)
-            {
-                Point_index_distance_pairs[j]=make_pair(j,dist(Euclidian_cloud.row(i),Euclidian_cloud.row(j)));
-            }
-            else
-            {
-                if(i>j)
-                {
-                    Point_index_distance_pairs[j-1]=make_pair(j,dist(Euclidian_cloud.row(i),Euclidian_cloud.row(j)));
-                }
-            }
+            Point_index_distance_pairs[j]=std::make_pair(j,dist(Euclidian_cloud.row(i),Euclidian_cloud.row(j)));
+
         }
         //sort indices distances vector according to distance
-        std::sort(Point_index_distance_pairs.begin(),Point_index_distance_pairs.end(),compare);
+        std::sort(Point_index_distance_pairs.begin(),Point_index_distance_pairs.end(),compare<FT>);
         //for all radius step
-        for(unsigned j=0;j<m_dists_dims.size();j++)
+        for(unsigned j=0;j<m_radius_dimenstions_pairs.size();j++)
         {
             //perform pca on local point cloud
             update_local_point_cloud(radius_step*(j+1),Point_index_distance_pairs,Local_cloud,Euclidian_cloud);
-            m_pca_outputs[0]=m_pca(Local_cloud);
-            m_dists_dims[j].second+=m_pca_outputs[0].get_effective_dimension(m_eigen_threshold);
+            PCA_output pca_output(Points_number,Euclidian_cloud.cols());
+            m_pca(Local_cloud,pca_output);
+            m_radius_dimenstions_pairs[j].second+=pca_output.get_effective_dimension(m_eigen_threshold);
+            m_pca_outputs.clear();
         }
         //clear vectors for next point
         m_pca_outputs.clear();
         Point_index_distance_pairs.clear();
     }
-    for(unsigned i=0;i<m_dists_dims.size();i++)
+    for(unsigned i=0;i<m_radius_dimenstions_pairs.size();i++)
     {
-        m_dists_dims[i].first=radius_step*(i+1);
-        m_dists_dims[i].second/=m_dists_dims.size();
+        m_radius_dimenstions_pairs[i].first=radius_step*(i+1);
+        m_radius_dimenstions_pairs[i].second/=m_radius_dimenstions_pairs.size();
+        std::cout << m_radius_dimenstions_pairs[i].second << std::endl;
     }
+    std::cout << m_radius_dimenstions_pairs.size() <<std::endl;
   }
 
   template<class Eigen_coordinates_Matrix_type>
@@ -329,7 +327,9 @@ private:
     for(unsigned i=0;i<General_point_cloud_coordinates.rows();i++)
     {
         Local_cloud=get_local_point_cloud(General_point_cloud_coordinates.col(i),radius);
-        m_pca_outputs[i]=m_pca(Local_cloud);
+        PCA_output pca_output(Points_number,General_point_cloud_coordinates.cols());
+        m_pca(Local_cloud,pca_output);
+        m_pca_outputs[i]=pca_output;
     }
   }
 
@@ -354,7 +354,9 @@ private:
     for(unsigned i=0;i<Euclidian_cloud.rows();i++)
     {
       Local_cloud=get_local_point_cloud(Euclidian_cloud.row(i),radius);
-      m_pca_outputs[i] = m_pca(Local_cloud);
+      PCA_output pca_output(Points_number,Euclidian_cloud.cols());
+      m_pca(Local_cloud,pca_output);
+      m_pca_outputs[i] = pca_output;
     }
 
   }
@@ -379,24 +381,31 @@ private:
   void
   T_Point_cloud_dimensionality_analysis<Eigen_coordinates_Matrix_type>::update_local_point_cloud(const double& radius,const std::vector<std::pair<unsigned,FT>>& Distance_index_pairs,Matrix& Local_cloud,const Matrix& General_point_cloud)
   {
-
+    unsigned i=Local_cloud.rows();
+    if(i<General_point_cloud.rows())
+    {
+        while(Distance_index_pairs[i].second<radius)
+        {
+            Local_cloud.conservativeResize(Local_cloud.rows()+1,Local_cloud.cols());
+            Local_cloud.row(Local_cloud.rows()-1)= General_point_cloud.row(Distance_index_pairs[i].first);
+            i++;
+        }
+    }
   }
 
   template<class Eigen_coordinates_Matrix_type>
-  const
-  typename T_Principal_components_analysis<Eigen_coordinates_Matrix_type>::PCA_output&
-  T_Principal_components_analysis<Eigen_coordinates_Matrix_type>::  operator()(const Matrix& Point_cloud_Coordinates)const
+  void
+  T_Principal_components_analysis<Eigen_coordinates_Matrix_type>::  operator()(const Matrix& Point_cloud_Coordinates, PCA_output& pca_output)const
   {
     unsigned dimension=Point_cloud_Coordinates.rows();
-    PCA_output pca_output(dimension,Point_cloud_Coordinates.cols());
     set_com(Point_cloud_Coordinates,pca_output);
-    Matrix X = this->compute_centered_matrix(Point_cloud_Coordinates, pca_output.get_com());
+    Matrix X(Point_cloud_Coordinates.rows(), Point_cloud_Coordinates.cols());
+    this->compute_centered_matrix(Point_cloud_Coordinates, pca_output.get_com(),X);
     Matrix C(dimension, dimension);
     C = X * X.transpose();
     EigenSolver es(C);
     pca_output.set_eigenvalues(es.eigenvalues().real());
     pca_output.set_eigenvectors(es.eigenvectors().real());
-    return pca_output;
   }
   template<class Eigen_coordinates_Matrix_type>
   void
@@ -409,14 +418,13 @@ private:
   }
 
   template<class Eigen_coordinates_Matrix_type>
-  const typename T_Principal_components_analysis<Eigen_coordinates_Matrix_type>::Matrix &T_Principal_components_analysis<Eigen_coordinates_Matrix_type>::compute_centered_matrix(const Matrix& Point_cloud_Coordinates, const Point& centroid) const
+  void
+  T_Principal_components_analysis<Eigen_coordinates_Matrix_type>::compute_centered_matrix(const Matrix& Point_cloud_Coordinates, const Point& centroid, Matrix& centered_matrix) const
   {
     //CGAL::NT_converter<K::FT, FT> converter;
-    Matrix X(Point_cloud_Coordinates.rows(), Point_cloud_Coordinates.cols());
     //typename PointContainer::const_iterator it_x = x.begin();
     for(unsigned i=0;i<Point_cloud_Coordinates.rows();i++)
-    X.row(i)=Point_cloud_Coordinates.row(i)- centroid;
-    return X;
+    centered_matrix.row(i)=Point_cloud_Coordinates.row(i)- centroid;
   }
   template <class Eigen_coordinates_Matrix_type>
   void
@@ -493,7 +501,7 @@ private:
     unsigned d=0;
     for(unsigned i=0;i<m_eigenvalues.size();i++)
     {
-        if(m_eigenvalues[i]>eigen_threshold)
+        if(m_eigenvalues(i)>eigen_threshold)
         {
             d+=1;
         }

@@ -32,7 +32,7 @@ int main(int argc, char *argv[]){
       ("threshold,t", boost_po::value<float>()->default_value(0),  "eigen threshold value.")
       ("output folder,f", boost_po::value<float>()->default_value(0),  "output folder location.")
       ;
-
+    Matrix test(1,5);
     boost_po::variables_map vm;
     boost_po::store(boost_po::parse_command_line(argc, argv, desc), vm);
     boost_po::notify(vm);
@@ -53,7 +53,7 @@ int main(int argc, char *argv[]){
     std::vector<std::vector<double>> Point_cloud_container;
     Euclidian_converter EC;
     std::ifstream PC (filename);
-    std::regex real_number{"(-|+)?[0-9]*(?!(-|+)?[0-9])"};
+    std::regex real_number{"(-|+)?[0-9]*(\.[0-9]*)?(?![0-9])"};
     std::string line;
     std::vector<double> Pointcontainer;
 
@@ -101,7 +101,7 @@ int main(int argc, char *argv[]){
        {
            boost::archive::xml_oarchive oa(ofs);
            oa << pca;
-       }*/
+       }
     }
     else
     {
