@@ -1,0 +1,65 @@
+/**
+\sbl_new_GT_package{WL-2, A. Chevallier and F. Cazals,  A generic implementation of the Wang-Landau algorithm}
+*/
+
+/**
+\sbl_start_package_user_manual{WL-2}
+
+\sbl_add_logo_legend{WL-2}
+
+\sbl_add_authors{A. Chevallier and F. Cazals}
+
+\tableofcontents
+
+\section sec-Wang-Landau-intro Introduction
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection wl-gen-intro Generalities
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\subsection wl-iop Input, Outpout, Main parameters
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+
+\section sec-Wang-Landau-algos Algorithms
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\section sec-Wang-Landau-exples Implementation and functionalities
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+Main classes provided
+
+\subsection wl-classes-pyton Python
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\subsection wl-classes-cpp Cplusplus
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+\section sec-wl-using-integration Using WL for numerical integration
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+Later: notebook first
+
+\section sec-wl-using-physics  Using WL for statistical physics: the Ising model
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+Later: notebook first
+
+\section sec-wl-using-molecules Using WL for molecular studies
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+Later: notebook first
+
+\section sec-Wang-Landau-using-jupyter   Jupyter demo
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+See the following jupyter notebook:
+\li <a href="../demos/WL-2.ipynb">Jupyter notebook file</a>
+\li  \htmlinclude SBL/WL-2/jupyter.html
+
+\sbl_end_package_user_manual{WL-2}
+*/
+
+
