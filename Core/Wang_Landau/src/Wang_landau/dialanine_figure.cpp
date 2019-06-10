@@ -298,12 +298,12 @@ public:
 SBL::Covalent_structure Physical_System_Amber::Physical_Conformation::C;
 
 //template <class Conformation, int num_generators = 1>
-class WL_DS_Diala : public T_WL_Data_Structure_Adaptative<Physical_System_Amber::Conformation,1>{
+class WL_DS_Diala : public T_WL_Data_Structure_Adaptative<Physical_System_Amber::Conformation>{
 public:
-    typedef T_WL_Data_Structure_Adaptative<Physical_System_Amber::Conformation,1> Base;
+    typedef T_WL_Data_Structure_Adaptative<Physical_System_Amber::Conformation> Base;
 
     typedef typename Base::DS_conformation DS_conformation;
-    typedef typename Base::Bin_index Bin_index;
+  //typedef typename Base::Bin_index Bin_index;
 
     typedef typename Base::Initial_Parameters Initial_Parameters;
 
@@ -390,9 +390,9 @@ typedef T_Wang_Landau_2_Adaptative_Hess<Physical_System_Amber,1,WL_DS_Diala> WL_
 //make copies of the arguments for paraleisation
 std::tuple<std::vector<std::pair<uint64_t,double>>,
 std::vector<std::tuple<double,double,double>>,std::vector<Dihedrals>,
-std::vector<std::vector<double>>> run(uint64_t num_steps,double T,WL_Amber::Initial_Parameters params_test_adaptative,
-                                                                                             WL_Amber::Physical_systems_initial_parameters params_phy,
-                                                                                             WL_Amber::WL_DS_Initial_Parameters params_ds){
+std::vector<std::vector<double>>> run(uint64_t num_steps,double T,typename WL_Amber::Initial_Parameters params_test_adaptative,
+                                                                                             typename WL_Amber::Physical_systems_initial_parameters params_phy,
+                                                                                             typename WL_Amber::WL_DS_Initial_Parameters params_ds){
 
     WL_Amber WL_test_amber(params_test_adaptative,params_phy,params_ds);
     WL_test_amber.run_WL(num_steps);

@@ -10,7 +10,6 @@
 
 #include <SBL/CSB/Molecular_potential_energy.hpp>
 #include <SBL/CSB/Molecular_potential_energy_hessian.hpp>
-#include <SBL/CSB/Molecular_potential_energy_hessian.hpp>
 #include <SBL/IO/Potential_energy_parameters.hpp>
 #include <CGAL/Interval_nt.h>
 
