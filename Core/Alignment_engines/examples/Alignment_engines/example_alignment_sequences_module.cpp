@@ -10,7 +10,7 @@
 
 #include <SBL/Modules/Alignment_sequences_module.hpp>
 
-#include "Sequence.hpp"
+#include <SBL/CSB/Alignment_sequence.hpp>
 
 typedef SBL::Models::T_Atom_with_flat_info_and_annotations_traits<>            Particle_traits;
 
@@ -23,7 +23,7 @@ public:
 
   typedef double FT;
 
-  typedef T_Sequence<Particle_traits::Molecular_system::Residue>  Sequence;
+  typedef SBL::CSB::T_Alignment_sequence<Particle_traits::Molecular_system::Residue>  Sequence;
 
 };//end class Module_traits;
 

@@ -10,14 +10,13 @@
 
 #include <SBL/CSB/Alignment_engine_sequences_seqan.hpp>
 
-#include "Sequence.hpp"
-
+#include <SBL/CSB/Alignment_sequence.hpp>
 
 typedef SBL::Models::T_Atom_with_flat_info_and_annotations_traits<>            Particle_traits;
 
 typedef SBL::Models::T_PDB_file_loader<Particle_traits::Molecular_system>      Molecular_geometry_loader;
 
-typedef T_Sequence<Particle_traits::Molecular_system::Residue>  Sequence;
+typedef SBL::CSB::T_Alignment_sequence<Particle_traits::Molecular_system::Residue>  Sequence;
 typedef SBL::CSB::T_Alignment_engine_sequences_seqan<Sequence>  Alignment_engine;
 
 int main(int argc, char *argv[])
