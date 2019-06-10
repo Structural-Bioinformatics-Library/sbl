@@ -56,14 +56,7 @@ aligned.  In general, a unit is an amino-acid or a nucleotide.
 each unit being characterized by a name and a position in the
 sequence. The position of a unit in the sequence is also referred as
 the <em>index</em> of the unit within the sequence. Indices follow the
-\eql{0..n-1} convention.
-\sbl_end{definition}
-
-\sbl_begin{definition}
-A <em> structure </em> is a succession of units, each unit being
-characterized by a name, a position in the structure, and three
-cartesian coordinates. The position of a unit in the structure is also
-referred as the <em>index</em> of the unit within the structure.
+\eql{0..n-1} convention.\sbl_begin{blue} If each unit has also cartesian coordinates, it is geometrically embedded and the sequence is referred also as a <em>structure</em>.\sbl_end{blue}
 \sbl_end{definition}
 
 \sbl_begin{definition}
@@ -243,7 +236,7 @@ should be treated.
 
 The definition of the Sequence data structure is :
 
-\include "Alignment_engines/Sequence.hpp"
+\include "SBL/CSB/Alignment_sequence.hpp"
 
 \subsection sec-alignment-examples-apurva Structural alignments with Apurva
 
@@ -258,13 +251,12 @@ PDB file should be treated.
 
 \include "Alignment_engines/example_alignment_engine_structures.cpp"
 
-The definition of the Structure data structure is :
-
-\include "Alignment_engines/Structure.hpp"
+\sbl_begin{blue}The definition of the Structure data structure is the same as the
+Sequence data structure.\sbl_end{blue}
 
 Note that \Apurva can filter the alignment with
 Secondary Structure Elements (SSE), if these are provided. The
-Structure data structure is designed so that \Apurva
+Sequence data structure is designed so that \Apurva
 uses the SSE information in the PDB file to filter the alignment.
 
 \subsection sec-alignment-examples-module-sequences Module for sequence alignments
