@@ -155,7 +155,7 @@ SBL::CSB::Matrix<double > Hessian_Calculator_Amber(const std::vector<double>& pt
     Torsion_angle_hessian_contribution tah;
 
     int num_atoms = pt.size();
-    SBL::CSB::Matrix<double > hess(num_atoms,num_atoms);
+    SBL::CSB::Matrix<Molar_energy_hessian_quantity> hess(num_atoms,num_atoms);
     ah(pt, C,hess);
     lh(pt, C,hess);
     LJh(pt, C,hess);
@@ -180,7 +180,7 @@ public:
 
     inline auto operator()(const Conformation& C)const
     {
-        return energy(C, *s_SE).value();
+      return Unit_system_traits::value(energy(C, *s_SE));
     }
 
     //For the minimizer, the input is a const array of double. We make a
@@ -228,12 +228,12 @@ public:
         eg(coords,*s_SG,g);
 
         for(std::size_t i = 0; i < G.size(); i++){
-            G[i] = g[i].value();
+            G[i] = Unit_system_traits::value(g[i]);
             //G[i] = 0;
         }
 
         Molecular_potential_energy energy;
-        return energy(coords,*s_SG).value();
+        return Unit_system_traits::value(energy(coords,*s_SG));
         //gradient(C, *s_SG, coords);
 
     }
@@ -370,7 +370,7 @@ public:
         SBL::CSB::Matrix<double> hess_internal;
 
     public:
-        double get_energy() const {return energy.value();}
+        double get_energy() const {return Unit_system_traits::value(energy);}
         std::vector<double>& get_data(){return data;}
         const std::vector<double>& get_data()const{return data;}
 
@@ -532,12 +532,12 @@ public:
 
         int closest_min = get_closest_min(conf);
         //std::cout << " E_closest min " << closest_min << " ";
-        auto unit = ecalc(conf->get_data(), C)/ecalc(conf->get_data(), C).value();
+        auto unit = ecalc(conf->get_data(), C)/Unit_system_traits::value(ecalc(conf->get_data(), C));
         auto e0 = ecalc(conf->get_data(), C) - minima_E[closest_min] * unit;
         auto e1 = unit * 0.5 * (internal_vec - minima[closest_min]).dot(minima_hess[closest_min] * (internal_vec - minima[closest_min]));
 
-        double p = bump_function(e1.value());
-        if(e0.value() < 0.05 && p < 0.0001){
+        double p = bump_function(Unit_system_traits::value(e1));
+        if(Unit_system_traits::value(e0) < 0.05 && p < 0.0001){
             std::cout << " p " << p << " e0 " << e0 << " e1 " << e1;
             char a;
             std::cout << "HERE WE GO" << std::endl;
@@ -549,12 +549,12 @@ public:
         conf->energy = p * e1 + (1-p)*e0 + minima_E[closest_min] * unit;
 
         Eigen::VectorXd grad = 2 * minima_hess[closest_min] * (internal_vec - minima[closest_min]);
-        auto grad_unit = conf->grad[0] / conf->grad[0].value();
-        double dp = dbump_function(e1.value());
+        auto grad_unit = conf->grad[0] / Unit_system_traits::value(conf->grad[0]);
+        double dp = dbump_function(Unit_system_traits::value(e1));
         for(int i = 0; i < internal_vec.size(); i++){
             auto gi = conf->grad[coordinates_map[i]];
             conf->grad[coordinates_map[i]] = (1 - p)*gi + p*grad[i]*grad_unit
-                    -dp*grad[i]*e0.value()*grad_unit + dp*grad[i]*e1.value()*grad_unit;
+                    -dp*grad[i]*Unit_system_traits::value(e0)*grad_unit + dp*grad[i]*Unit_system_traits::value(e1)*grad_unit;
         }*/
 
 
@@ -1040,7 +1040,7 @@ int main(int argc, char* argv[]){
     }
 
     SBL::Molecular_potential_energy ecalc;
-    double min_energy = ecalc(min_pos,S).value();
+    double min_energy = Unit_system_traits::value(ecalc(min_pos,S));
 
     //adjusting min_pos with hessian and gradient
     Energy_Calculator_Amber gcalc;
@@ -1048,7 +1048,7 @@ int main(int argc, char* argv[]){
     std::vector<SBL::Molar_energy_gradient_quantity> g_min(min_pos.size());
     Eigen::VectorXd grad(min_pos.size());
     for(int i = 0; i < min_pos.size();i++){
-        grad[i] = g_min[i].value();
+        grad[i] = Unit_system_traits::value(g_min[i]);
     }
     gcalc.compute_energy(min_pos, g_min,e_min,S);
     Eigen::SelfAdjointEigenSolver<Eigen::MatrixXd> es;

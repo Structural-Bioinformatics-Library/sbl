@@ -21,8 +21,8 @@
 typedef double                                                 FT;
 //typedef CGAL::Interval_nt<>                                    FT;
 
-//typedef SBL::Models::T_Unit_system_traits_none_AKMA<FT> UST_base;
-typedef SBL::Models::T_Unit_system_traits_AKMA<FT> UST_base;
+typedef SBL::Models::T_Unit_system_traits_none_AKMA<FT> UST_base;
+//typedef SBL::Models::T_Unit_system_traits_AKMA<FT> UST_base;
 typedef SBL::Models::T_Unit_system_traits_for_potential_energy<UST_base> Unit_system_traits;
 typedef Unit_system_traits::Molar_energy_quantity                                                 Molar_energy;
 
@@ -45,7 +45,6 @@ typedef SBL::IO::T_Molecular_covalent_structure_loader_from_PDB
 
 typedef SBL::IO::T_Potential_energy_parameters<Covalent_structure_base,
                                                Unit_system_traits,
-                                               SBL::IO::T_Get_particle_name_default<Covalent_structure_base>,
                                                FT> Potential_energy_parameters_loader;
 
 
