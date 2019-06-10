@@ -238,6 +238,12 @@ The definition of the Sequence data structure is :
 
 \include "SBL/CSB/Alignment_sequence.hpp"
 
+\sbl_begin{blue}
+\sbl_begin{remark} The file "SBL/CSB/residue_to_one_letter_code.hpp"
+defines the method residue_to_one_letter_code() that converts the 3
+letters code of a residue to its 1 letter version.  \sbl_end{remark}
+\sbl_end{blue}
+
 \subsection sec-alignment-examples-apurva Structural alignments with Apurva
 
 This example loads an input set of polypeptidic chains from two PDB
