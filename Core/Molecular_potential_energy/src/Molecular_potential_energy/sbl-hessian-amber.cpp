@@ -112,7 +112,7 @@ int main(int argv, char** argc){
 
 
         std::cout << "computing hessian direct computation...";
-        SBL::CSB::Matrix<FT > hess(num_atoms,num_atoms);
+        SBL::CSB::Matrix<Molar_energy_hessian_quantity> hess(num_atoms,num_atoms);
         ah(conformation_loader.get_geometric_model_ensemble()[i], S,hess);
         lh(conformation_loader.get_geometric_model_ensemble()[i], S,hess);
         LJh(conformation_loader.get_geometric_model_ensemble()[i], S,hess);
@@ -121,8 +121,9 @@ int main(int argv, char** argc){
         std::cout << "done" << std::endl;
 
         std::cout << "numerical computation of hessian..." ;
-        SBL::CSB::Matrix<FT > hess2(num_atoms,num_atoms);
-        Molecular_potential_energy_numerical_hessian aaa;aaa(conformation_loader.get_geometric_model_ensemble()[i], S,hess2);
+        SBL::CSB::Matrix<Molar_energy_hessian_quantity> hess2(num_atoms,num_atoms);
+	Unit_system_traits::Length_quantity eps; eps *= 0.00001;
+        Molecular_potential_energy_numerical_hessian aaa;aaa(conformation_loader.get_geometric_model_ensemble()[i], S,hess2, eps);
         std::cout <<"done" << std::endl;
 
         double max = 0;
@@ -130,12 +131,12 @@ int main(int argv, char** argc){
         for(int i  = 0; i < num_atoms; i++){
             for(int j = 0; j < num_atoms; j++){
                 //std::cout << hess.at(i,j) - hess2.at(i,j) << "  ";
-                if(std::abs(hess2.at(i,j)) < 0.0001) hess2.at(i,j) = 0;
-                if(std::abs( hess.at(i,j) - hess2.at(i,j)) > 10) {//std::cout << "HERE";
-                    std::cout <<hess2.at(i,j) << " " << hess.at(i,j) <<"  ";
+	      if(std::abs(Unit_system_traits::value(hess2.at(i,j))) < 0.0001) hess2.at(i,j) *= 0.;
+	      if(std::abs(Unit_system_traits::value(hess.at(i,j) - hess2.at(i,j))) > 10) {//std::cout << "HERE";
+		std::cout <<Unit_system_traits::value(hess2.at(i,j)) << " " << Unit_system_traits::value(hess.at(i,j)) <<"  ";
                     std::cout << i << " " << j << std::endl;
                 }
-                if(std::abs( hess.at(i,j) - hess2.at(i,j)) > max) max = std::abs( hess.at(i,j) - hess2.at(i,j));
+	      if(std::abs(Unit_system_traits::value(hess.at(i,j) - hess2.at(i,j))) > max) max = std::abs(Unit_system_traits::value(hess.at(i,j) - hess2.at(i,j)));
             }
             //std::cout << std::endl;
         }

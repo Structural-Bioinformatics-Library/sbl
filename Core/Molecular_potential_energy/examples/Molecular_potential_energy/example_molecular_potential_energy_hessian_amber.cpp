@@ -79,7 +79,7 @@ int main(int argc, char *argv[])
 	{
 	  for(std::size_t k = 0; k < num_atoms; k++)
 	    {
-	      out << " " << H.at(j, k);
+	      out << " " << Unit_system_traits::value(H.at(j, k));
 	    }
 	  out << std::endl;
 	}

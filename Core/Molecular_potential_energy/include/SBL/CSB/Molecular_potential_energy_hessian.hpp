@@ -779,10 +779,12 @@ public:
     typedef typename PotentialEnergyParameters::Unit_system_traits::Molar_energy_quantity Molar_energy_quantity;
 
     typedef typename PotentialEnergyParameters::Unit_system_traits::Molar_energy_hessian_quantity Molar_energy_hessian_quantity;
+  
+    typedef typename PotentialEnergyParameters::Unit_system_traits Unit_system_traits;
 
 public:
 
-    inline void operator()(const Conformation& C, const Covalent_structure& S, Matrix<Molar_energy_hessian_quantity>& hessian, const FT& epsilon = 0.1)const;
+    inline void operator()(const Conformation& C, const Covalent_structure& S, Matrix<Molar_energy_hessian_quantity>& hessian, const typename Unit_system_traits::Length_quantity& epsilon)const;
 
 };//end class T_Molecular_potential_energy_numerical_hessian
 
@@ -901,8 +903,9 @@ T_Molecular_potential_energy_bond_angle_hessian_harmonic<ConformationType, Coval
 
     std::array<int,3> indexes = {S.get_model_position(p),S.get_model_position(q),S.get_model_position(r)};
 
-    auto k_angle = PotentialEnergyParameters::get_bond_angle_force_constant(S,angle);
-    auto theta0 = PotentialEnergyParameters::get_equilibrium_bond_angle(S,angle);
+    //Todo : Remove the angle dimension for compatibility
+    auto k_angle = PotentialEnergyParameters::get_bond_angle_force_constant(S,angle) * typename Unit_system_traits::Angle_quantity() *typename Unit_system_traits::Angle_quantity();
+    auto theta0 = Unit_system_traits::value(PotentialEnergyParameters::get_equilibrium_bond_angle(S,angle));
 
     auto xi = S.get_x(C, p)*typename Unit_system_traits::Length_quantity();
     auto yi = S.get_y(C, p)*typename Unit_system_traits::Length_quantity();
@@ -1058,7 +1061,7 @@ T_Molecular_potential_energy_bond_angle_hessian_harmonic<ConformationType, Coval
     auto inter49 = 0.5*inter173*inter178*inter181*(-2.*xi + 2.*xj) + 0.5*inter177*inter181*inter184*(-2.*xj + 2.*xk);
     auto inter48 = 1.0/inter50;
     auto inter47 = 1.0/sqrt(inter50);
-    auto inter46 = -theta0 + acos(Unit_system_traits::value(inter175*inter180*inter184))*typename Unit_system_traits::Angle_quantity();
+    auto inter46 = -theta0 + acos(Unit_system_traits::value(inter175*inter180*inter184));
     auto inter45 = 1./(inter50*sqrt(inter50));
     auto inter44 = inter48*inter52*inter67*k_angle;
     auto inter43 = -inter46*inter47*k_angle*(inter171*inter175*(-xi + xj)*(yi - yj) + inter171*inter176*inter184*(-xi + xj)*(yj - yk) + inter176*inter180*(-xj + xk)*(yj - yk));
@@ -1105,7 +1108,7 @@ T_Molecular_potential_energy_bond_angle_hessian_harmonic<ConformationType, Coval
     auto inter2 = inter48*inter63*inter65*k_angle;
     auto inter1 = inter48*inter65*inter67*k_angle;
     auto inter0 = inter48*inter54*inter59*k_angle;
-
+    
     hessian.at(3*indexes[0]+0,3*indexes[0]+0) += -inter45*inter46*inter49*inter67*k_angle - inter46*inter47*k_angle*(inter169 + 2.*inter171*inter175*(-xi + xj)*(-xj + xk) + inter175*inter179*inter184*(-3.*xi + 3.*xj)*(-xi + xj)) + inter48*inter67*inter67*k_angle;
     hessian.at(3*indexes[0]+0,3*indexes[0]+1) += inter12 - inter45*inter46*inter56*inter67*k_angle - inter46*inter47*k_angle*(inter127 + inter161 + inter175*inter179*inter184*(-xi + xj)*(-3.*yi + 3.*yj));
     hessian.at(3*indexes[0]+0,3*indexes[0]+2) += inter1 - inter45*inter46*inter51*inter67*k_angle - inter46*inter47*k_angle*(inter175*inter179*inter184*(-xi + xj)*(-3.*zi + 3.*zj) + inter83 + inter91);
@@ -3517,7 +3520,7 @@ T_Molecular_potential_energy_hessian<Contribution>::operator()(const Conformatio
 template <class MolecularPotentialEnergy, class PotentialEnergyParameters>
 void
 T_Molecular_potential_energy_numerical_hessian<MolecularPotentialEnergy, PotentialEnergyParameters>::operator()
-(const Conformation& C, const Covalent_structure& S, Matrix<Molar_energy_hessian_quantity>& hessian, const FT& epsilon)const
+(const Conformation& C, const Covalent_structure& S, Matrix<Molar_energy_hessian_quantity>& hessian, const typename Unit_system_traits::Length_quantity& epsilon)const
 {
     MolecularPotentialEnergy energy;
     std::size_t dim = SBL::Models::T_Conformation_traits<Conformation>::dimension(C);
@@ -3528,13 +3531,13 @@ T_Molecular_potential_energy_numerical_hessian<MolecularPotentialEnergy, Potenti
     {
         for(int j = 0; j < dim; j++){
             if( i == j){
-                SBL::Models::T_Conformation_traits<Conformation>::at(Cx, i) = SBL::Models::T_Conformation_traits<Conformation>::at(C, i) - epsilon;
+	      SBL::Models::T_Conformation_traits<Conformation>::at(Cx, i) = SBL::Models::T_Conformation_traits<Conformation>::at(C, i) - Unit_system_traits::value(epsilon);
                 auto a = energy(Cx,S);
 
                 SBL::Models::T_Conformation_traits<Conformation>::at(Cx, i) = SBL::Models::T_Conformation_traits<Conformation>::at(C, i);
                 auto b = energy(Cx,S);
 
-                SBL::Models::T_Conformation_traits<Conformation>::at(Cx, i) = SBL::Models::T_Conformation_traits<Conformation>::at(C, i) + epsilon;
+                SBL::Models::T_Conformation_traits<Conformation>::at(Cx, i) = SBL::Models::T_Conformation_traits<Conformation>::at(C, i) + Unit_system_traits::value(epsilon);
                 auto c = energy(Cx,S);
 
                 SBL::Models::T_Conformation_traits<Conformation>::at(Cx, i) = SBL::Models::T_Conformation_traits<Conformation>::at(C, i);
@@ -3542,26 +3545,26 @@ T_Molecular_potential_energy_numerical_hessian<MolecularPotentialEnergy, Potenti
                 hessian.at(i,j) = 1./(epsilon*epsilon) * (a - 2.*b + c);
             }
             else{
-                SBL::Models::T_Conformation_traits<Conformation>::at(Cx, i) = SBL::Models::T_Conformation_traits<Conformation>::at(C, i) - epsilon;
-                SBL::Models::T_Conformation_traits<Conformation>::at(Cx, j) = SBL::Models::T_Conformation_traits<Conformation>::at(C, j) - epsilon;
+	      SBL::Models::T_Conformation_traits<Conformation>::at(Cx, i) = SBL::Models::T_Conformation_traits<Conformation>::at(C, i) - Unit_system_traits::value(epsilon);
+	      SBL::Models::T_Conformation_traits<Conformation>::at(Cx, j) = SBL::Models::T_Conformation_traits<Conformation>::at(C, j) - Unit_system_traits::value(epsilon);
                 auto a = energy(Cx,S);
 
-                SBL::Models::T_Conformation_traits<Conformation>::at(Cx, i) = SBL::Models::T_Conformation_traits<Conformation>::at(C, i) + epsilon;
-                SBL::Models::T_Conformation_traits<Conformation>::at(Cx, j) = SBL::Models::T_Conformation_traits<Conformation>::at(C, j) + epsilon;
+                SBL::Models::T_Conformation_traits<Conformation>::at(Cx, i) = SBL::Models::T_Conformation_traits<Conformation>::at(C, i) + Unit_system_traits::value(epsilon);
+                SBL::Models::T_Conformation_traits<Conformation>::at(Cx, j) = SBL::Models::T_Conformation_traits<Conformation>::at(C, j) + Unit_system_traits::value(epsilon);
                 auto b = energy(Cx,S);
 
-                SBL::Models::T_Conformation_traits<Conformation>::at(Cx, i) = SBL::Models::T_Conformation_traits<Conformation>::at(C, i) + epsilon;
-                SBL::Models::T_Conformation_traits<Conformation>::at(Cx, j) = SBL::Models::T_Conformation_traits<Conformation>::at(C, j) - epsilon;
+                SBL::Models::T_Conformation_traits<Conformation>::at(Cx, i) = SBL::Models::T_Conformation_traits<Conformation>::at(C, i) + Unit_system_traits::value(epsilon);
+                SBL::Models::T_Conformation_traits<Conformation>::at(Cx, j) = SBL::Models::T_Conformation_traits<Conformation>::at(C, j) - Unit_system_traits::value(epsilon);
                 auto c = energy(Cx,S);
 
-                SBL::Models::T_Conformation_traits<Conformation>::at(Cx, i) = SBL::Models::T_Conformation_traits<Conformation>::at(C, i) - epsilon;
-                SBL::Models::T_Conformation_traits<Conformation>::at(Cx, j) = SBL::Models::T_Conformation_traits<Conformation>::at(C, j) + epsilon;
+                SBL::Models::T_Conformation_traits<Conformation>::at(Cx, i) = SBL::Models::T_Conformation_traits<Conformation>::at(C, i) - Unit_system_traits::value(epsilon);
+                SBL::Models::T_Conformation_traits<Conformation>::at(Cx, j) = SBL::Models::T_Conformation_traits<Conformation>::at(C, j) + Unit_system_traits::value(epsilon);
                 auto d = energy(Cx,S);
 
                 SBL::Models::T_Conformation_traits<Conformation>::at(Cx, i) = SBL::Models::T_Conformation_traits<Conformation>::at(C, i);
                 SBL::Models::T_Conformation_traits<Conformation>::at(Cx, j) = SBL::Models::T_Conformation_traits<Conformation>::at(C, j);
 
-                hessian.at(i,j) = 1./(4*epsilon*epsilon) * (a + b -c - d);
+                hessian.at(i,j) = 1./(4.*epsilon*epsilon) * (a + b -c - d);
             }
         }
     }
