@@ -111,6 +111,6 @@ typedef SBL::CSB::T_Molecular_potential_energy_contribution<Non_bonded_visitor,L
 typedef SBL::CSB::T_Molecular_potential_energy_contribution<Non_bonded_visitor,Electrostatic_term>  Electrostatic_contribution;
 
 typedef SBL::CSB::T_Molecular_potential_energy_numerical_hessian
-<Molecular_potential_energy, Potential_energy_parameters>                               Molecular_potential_energy_numerical_hessian_angles;
+<Molecular_potential_energy, Potential_energy_parameters>                               Molecular_potential_energy_numerical_hessian;
 
 

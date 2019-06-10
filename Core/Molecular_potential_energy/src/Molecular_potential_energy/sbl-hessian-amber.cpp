@@ -1,7 +1,7 @@
-//! \sbl_add_program_to_Applications{sbl-energy-amber.exe, Computes the potential energy of a list of conformations using the Amber force field, Molecular_potential_energy}
+//! \sbl_add_program_to_Applications{sbl-hessian-amber.exe, Computes the Hessian of the potential energy of a list of conformations using the Amber force field, Molecular_potential_energy}
 
 #include <iostream>
-#include "Force_field_atomic_amber_hess.hpp"
+#include "Force_field_atomic_amber_hessian.hpp"
 
 struct Options
 {
@@ -122,7 +122,7 @@ int main(int argv, char** argc){
 
         std::cout << "numerical computation of hessian..." ;
         SBL::CSB::Matrix<FT > hess2(num_atoms,num_atoms);
-        Molecular_potential_energy_numerical_hessian_angles aaa;aaa(conformation_loader.get_geometric_model_ensemble()[i], S,hess2);
+        Molecular_potential_energy_numerical_hessian aaa;aaa(conformation_loader.get_geometric_model_ensemble()[i], S,hess2);
         std::cout <<"done" << std::endl;
 
         double max = 0;

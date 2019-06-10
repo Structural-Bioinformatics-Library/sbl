@@ -16,5 +16,8 @@ if(SBL_FOUND)
   create_sbl_program(example_molecular_potential_energy_gradient_BLN)
   create_sbl_program(example_molecular_potential_energy_gradient_amber) 
   create_sbl_program(example_molecular_potential_energy_gradient_charmm) 
+  create_sbl_program(example_molecular_potential_energy_hessian_BLN)
+  create_sbl_program(example_molecular_potential_energy_hessian_amber) 
+  create_sbl_program(example_molecular_potential_energy_hessian_charmm) 
     
 endif()
