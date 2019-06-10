@@ -19,18 +19,19 @@
 // If not, see <http://sbl.inria.fr/license>
 //
 // Author(s)     : Frédéric Cazals
+//                 Augustin Lechevallier
 //                 Tom Dreyfus
 // Contact       : sbl-contact@inria.fr
 //                
 //
-#ifndef _SBL_CSB_MOLECULAR_POTENTIAL_ENERGY_hessian_HPP_
-#define _SBL_CSB_MOLECULAR_POTENTIAL_ENERGY_hessian_HPP_
+#ifndef _SBL_CSB_MOLECULAR_POTENTIAL_ENERGY_HESSIAN_HPP_
+#define _SBL_CSB_MOLECULAR_POTENTIAL_ENERGY_HESSIAN_HPP_
 
 
 /**
    \file Molecular_potential_energy_hessian.hpp
    \brief hessian functors based on molecular potential energy functions defined in Molecular_potential_energy.hpp
-   \author Frederic Cazals and Tom Dreyfus
+   \author Frederic Cazals and Augustin Lechevallier and Tom Dreyfus
    \details
    <b>Namespace</b>: CSB\n
 
