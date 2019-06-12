@@ -385,6 +385,8 @@ void
 T_Correlated_motions_by_domain_module<ModuleTraits>::
 run(unsigned verbose, std::ostream& out)
 {
+  unsigned min_motif_size = 4;
+
   if(this->m_aligner_apurva != NULL)
     delete this->m_aligner_apurva;
   this->m_aligner_apurva = NULL;
@@ -398,23 +400,61 @@ run(unsigned verbose, std::ostream& out)
   // create the domains: for each structure, a label is mapped to the included Ca
   std::map<Identifier_type, std::vector<Point_3> > domains_1;
   std::map<Identifier_type, std::vector<Point_3> > domains_2;
-  for(std::size_t i = 0; i < alignment.size(); i++)
-    {
-      Identifier_type id = this->m_identifier(*alignment[i].first);
-      typename std::map<Identifier_type, std::vector<Point_3> >::iterator find_1 = domains_1.find(id);
-      if(find_1 == domains_1.end())
-	find_1 = domains_1.insert(std::make_pair(id, std::vector<Point_3>())).first;
-      find_1->second.push_back(Point_3(alignment[i].first->x(),
-				       alignment[i].first->y(),
-				       alignment[i].first->z()));
+
+
+  // Using the alignment, collect atoms (Ca) making up the domains.
+  // Note that a domain may not be contiguous along the sequence: final size of domain is thus
+  // only known once the whole alignment has been processed.
+  for(std::size_t i = 0; i < alignment.size(); i++){
+    // Id of domain
+    Identifier_type id = this->m_identifier(*alignment[i].first);
+
+    typename std::map<Identifier_type, std::vector<Point_3> >::iterator find_1 = domains_1.find(id);
+    // Create/insert container for Ca of this domain
+    if(find_1 == domains_1.end()) find_1 = domains_1.insert(std::make_pair(id, std::vector<Point_3>())).first;
+    // Expand container of known domain
+    find_1->second.push_back(Point_3(alignment[i].first->x(), alignment[i].first->y(), alignment[i].first->z()));
 	
-      typename std::map<Identifier_type, std::vector<Point_3> >::iterator find_2 = domains_2.find(id);
-      if(find_2 == domains_2.end())
-	find_2 = domains_2.insert(std::make_pair(id, std::vector<Point_3>())).first;
-      find_2->second.push_back(Point_3(alignment[i].second->x(),
-				       alignment[i].second->y(),
-				       alignment[i].second->z()));      
+    typename std::map<Identifier_type, std::vector<Point_3> >::iterator find_2 = domains_2.find(id);
+    // Create/insert container for Ca of this domain
+    if(find_2 == domains_2.end()) find_2 = domains_2.insert(std::make_pair(id, std::vector<Point_3>())).first;
+    // Expand container of known domain
+    find_2->second.push_back(Point_3(alignment[i].second->x(), alignment[i].second->y(), alignment[i].second->z()));    
+  }
+
+  // Check sizes of domains and removing those whose size is < min_motif_size
+  std::cerr << "Process alignment of size  " << alignment.size() << "\n";
+  std::vector<unsigned> sizes;
+  std::vector<unsigned> small_domains_sizes;
+  std::vector<Identifier_type> small_domains_names;
+  
+  typename std::map<Identifier_type, std::vector<Point_3> >::iterator itb = domains_1.begin(), ite = domains_1.end();
+  for(; itb != ite; itb++) {
+    sizes.push_back( (*itb).second.size() );
+    if ( (*itb).second.size() < min_motif_size) {
+      small_domains_sizes.push_back( (*itb).second.size() );
+      small_domains_names.push_back( (*itb).first );
+      }
     }
+  unsigned total = std::accumulate(sizes.begin(), sizes.end(), 0);
+  assert(total == alignment.size());
+  
+  if (small_domains_sizes().sizes() > 0)
+    std::cout << "Small domains with <= " <<  min_motif_size << " a.a. removed:";
+  for(unsigned k = 0; k < small_domains_names.sizes(); k++){
+    std::cout << boost::format("(%s, %d) ") % small_domains_names[k] % small_domains_sizes[k];
+    
+    typename std::map<Identifier_type, std::vector<Point_3> >::iterator 
+      it1 = domains_1.find( small_domains_names[k] );
+    assert( it1 != domains_1.end() );     domains_1.erase( it1 );
+    
+    typename std::map<Identifier_type, std::vector<Point_3> >::iterator 
+      it2 = domains_2.find( small_domains_names[k] );
+    assert( it2 != domains_2.end() );     domains_2.erase( it2 );
+  }
+  std::cout << "\n";
+
+
 
   // creation of the transformation matrices, one for each domain
   // storate of lrmsds
