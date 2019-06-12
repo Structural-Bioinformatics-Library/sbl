@@ -94,6 +94,8 @@
 #include <SBL/IO/Text_molecular_view.hpp>
 #endif
 
+#include <tuple>
+
 #include <boost/assign/list_of.hpp>
 
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
@@ -291,6 +293,7 @@ public:
 private:
   void prepare_domains();
   void compute_transformations();
+  void compute_transformations_correlations();
   inline std::vector<std::pair<Particle_type*, Particle_type*> > align(void);
   
   //! @}
@@ -445,10 +448,10 @@ void T_Correlated_motions_by_domain_module<ModuleTraits>::prepare_domains()
   assert(total == alignment.size());
   
   if (small_domains_sizes.size() > 0)
-    std::cout << "Small domains with <= " <<  m_min_motif_size << " a.a. removed:";
+    std::cout << "\nbSmall domains with <= " <<  m_min_motif_size << " a.a. removed:";
   for(unsigned k = 0; k < small_domains_names.size(); k++){
     std::cout << boost::format("(%s, %d) ") % small_domains_names[k] % small_domains_sizes[k];
-    
+
     typename std::map<Identifier_type, std::vector<Point_3> >::iterator 
       it1 = m_domains_1.find( small_domains_names[k] );
     assert( it1 != m_domains_1.end() );     m_domains_1.erase( it1 );
@@ -457,7 +460,7 @@ void T_Correlated_motions_by_domain_module<ModuleTraits>::prepare_domains()
       it2 = m_domains_2.find( small_domains_names[k] );
     assert( it2 != m_domains_2.end() );     m_domains_2.erase( it2 );
   }
-  std::cout << "\n";
+  std::cout << "\n\n";
 }
 
 
@@ -494,6 +497,37 @@ void T_Correlated_motions_by_domain_module<ModuleTraits>::compute_transformation
     }
 }
 
+template <class ModuleTraits>
+void T_Correlated_motions_by_domain_module<ModuleTraits>::compute_transformations_correlations()
+{
+  std::vector< Identifier_type > tags;
+
+  typedef std::pair<Identifier_type, double> Label_dist;
+  std::vector< Label_dist > results;
+  
+
+  typename std::map<Identifier_type, typename Registration::Matrix>::iterator 
+    itb =  m_rotations.begin(), ite = m_rotations.end();
+  for(; itb != ite; itb++) tags.push_back( (*itb).first );
+  unsigned n = tags.size();
+  
+  for(unsigned i = 0; i < n; i++){
+    // rotation of i-th tag
+    typename Registration::Matrix Mi = m_rotations[tags[i]];
+    typename Registration::Matrix   I( Mi.rows(), Mi.cols() );
+    
+    for(unsigned j = 0; j < i; j++){
+      // rotation of j-th tag
+      typename Registration::Matrix Mj = m_rotations[tags[j]];
+
+      
+      typename Registration::Matrix p = I - Mi*Mj.transpose();
+      results.push_back( std::make_pair( tags[i], p.norm() ) );
+      std::cout << boost::format("Label - dist: %s %d") % tags[i] % p.norm();
+     }
+  }
+}
+
 
 template <class ModuleTraits>
 void T_Correlated_motions_by_domain_module<ModuleTraits>::run(unsigned verbose, std::ostream& out)
@@ -507,6 +541,7 @@ void T_Correlated_motions_by_domain_module<ModuleTraits>::run(unsigned verbose, 
   
   this->prepare_domains();
   this->compute_transformations();
+  this->compute_transformations_correlations();
 }
 
 template <class ModuleTraits>
