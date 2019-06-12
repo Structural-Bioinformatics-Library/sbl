@@ -436,17 +436,20 @@ namespace SBL
       Matrix V = svd.matrixU();
       Matrix W = svd.matrixV();
       Vector s = svd.singularValues();//xfc
-      std::cout << "Singular values are:" <<  s << "\n" << std::flush;
+      
       //4 Computes sign of determinant of covariance matrix
       //assert failed : not exact calculations...
-      // xfc assert(CGAL::sign(C.determinant()) == CGAL::ZERO || CGAL::sign((W*V.transpose()).determinant()) == CGAL::sign(C.determinant()));
-
+      // xfc: removed so as to refine test and make err msg more explicit
+      // assert(CGAL::sign(C.determinant()) == CGAL::ZERO || CGAL::sign((W*V.transpose()).determinant()) == CGAL::sign(C.determinant()));
+      
       // check that we are in the coplanar - non colinear case. See paper "Least-squares fitting of two 3-D point sets", by Arun Huang and Blostein
       if ( CGAL::sign((W*V.transpose()).determinant()) != CGAL::sign(C.determinant())){
 	if ( ! ( s[0]>0  && s[1] > 0 && s[2] == 0. )){
-	  std::cout << "Singular values are:" <<  s << "\n";
-	  std::cout << "Sign for C:" << CGAL::sign(C.determinant()) << "\n";
-	  std::cout << "Sign for W*V^t:" << CGAL::sign((W*V.transpose()).determinant()) << "\n" << std::flush;
+	  std::cout << "Point_cloud_rigid_registration: facing a degeneracy, exiting:\n";
+	  std::cout << "Sign for determinant of C:" << CGAL::sign(C.determinant()) << "\n";
+	  std::cout << "Sign for determinant of W*V^t:" << CGAL::sign((W*V.transpose()).determinant()) << "\n";
+	  std::cout << "Singular values:" <<  s << "\n" << std::flush;
+	  
 	  std::cout << "Matrix X:" << X;
 	  std::cout << "Matrix Y:" << Y << std::flush;
 	  assert(0);

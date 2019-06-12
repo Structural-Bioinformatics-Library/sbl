@@ -441,7 +441,7 @@ run(unsigned verbose, std::ostream& out)
   
   if (small_domains_sizes.size() > 0)
     std::cout << "Small domains with <= " <<  min_motif_size << " a.a. removed:";
-  for(unsigned k = 0; k < small_domains_names.sizes(); k++){
+  for(unsigned k = 0; k < small_domains_names.size(); k++){
     std::cout << boost::format("(%s, %d) ") % small_domains_names[k] % small_domains_sizes[k];
     
     typename std::map<Identifier_type, std::vector<Point_3> >::iterator 
@@ -457,7 +457,7 @@ run(unsigned verbose, std::ostream& out)
 
 
   // creation of the transformation matrices, one for each domain
-  // storate of lrmsds
+  // storage of lrmsds
   std::map<Identifier_type, typename Registration::Matrix> rotations;
   std::map<Identifier_type, typename Registration::Vector_3> translations;
   std::map<Identifier_type, double> lrmsds;
@@ -636,16 +636,23 @@ T_Correlated_motions_by_domain_module<ModuleTraits>::
 report(const std::string& prefix)
 {
   //Dot graph
+  // todo Tom: bug in m_aligner_seqan->print_alignment(dot_out)
+/*
+Program received signal SIGSEGV, Segmentation fault.
+0x0000000000826d60 in SBL::Models::T_Atom_with_flat_info<double>::residue_name[abi:cxx11]() const (this=0x3)
+    at /user/fcazals/home/projects/proj-soft/sbl/Models/ParticleTraits/include/SBL/Models/Atom_with_flat_info_traits.hpp:233
+233               assert(this->m_is_built && !this->m_is_fake);
+*/
+/*
   std::ofstream dot_out((prefix + "_alignment.dot").c_str());
-  if(this->m_aligner_seqan != NULL)
-    this->m_aligner_seqan->print_alignment(dot_out);
-  else if(this->m_aligner_apurva != NULL)
-    this->m_aligner_apurva->print_alignment(dot_out);
+  if(this->m_aligner_seqan != NULL)          this->m_aligner_seqan->print_alignment(dot_out);
+  else if(this->m_aligner_apurva != NULL)    this->m_aligner_apurva->print_alignment(dot_out);
   else
     {
       std::cerr << "No alignment has been calculated, hence no alignment file is created" << std::endl;
     }
   dot_out.close();
+*/
 }
 
 #endif
