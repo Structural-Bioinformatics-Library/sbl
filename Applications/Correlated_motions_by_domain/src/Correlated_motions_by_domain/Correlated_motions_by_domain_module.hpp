@@ -439,7 +439,7 @@ run(unsigned verbose, std::ostream& out)
   unsigned total = std::accumulate(sizes.begin(), sizes.end(), 0);
   assert(total == alignment.size());
   
-  if (small_domains_sizes().sizes() > 0)
+  if (small_domains_sizes.size() > 0)
     std::cout << "Small domains with <= " <<  min_motif_size << " a.a. removed:";
   for(unsigned k = 0; k < small_domains_names.sizes(); k++){
     std::cout << boost::format("(%s, %d) ") % small_domains_names[k] % small_domains_sizes[k];
