@@ -220,6 +220,19 @@ private:
 
   std::size_t m_nb_aligned;
 
+  
+  //! DS to store the output: for each domain, identified by its label,  we store:
+  //! translation, rotation, and lrmsd
+  unsigned m_min_motif_size;
+
+  // create the domains: for each structure, a label is mapped to the included Ca
+  std::map<Identifier_type, std::vector<Point_3> > m_domains_1;
+  std::map<Identifier_type, std::vector<Point_3> > m_domains_2;
+  
+  std::map<Identifier_type, typename Registration::Matrix> m_rotations;
+  std::map<Identifier_type, typename Registration::Vector_3> m_translations;
+  std::map<Identifier_type, double> m_lrmsds;
+
   //! \cond INTERNAL_PUBLIC_METHODS
 
   //! @}
@@ -276,7 +289,8 @@ public:
   inline std::string get_name(void)const;
 
 private:
-
+  void prepare_domains();
+  void compute_transformations();
   inline std::vector<std::pair<Particle_type*, Particle_type*> > align(void);
   
   //! @}
@@ -380,26 +394,17 @@ get_label_identifier(void)
   return this->m_identifier;
 }
 
-template <class ModuleTraits>
-void
-T_Correlated_motions_by_domain_module<ModuleTraits>::
-run(unsigned verbose, std::ostream& out)
-{
-  unsigned min_motif_size = 4;
 
-  if(this->m_aligner_apurva != NULL)
-    delete this->m_aligner_apurva;
-  this->m_aligner_apurva = NULL;
-  if(this->m_aligner_seqan != NULL)
-    delete this->m_aligner_seqan;
-  this->m_aligner_seqan = NULL;
-  
+
+
+
+template <class ModuleTraits>
+void T_Correlated_motions_by_domain_module<ModuleTraits>::prepare_domains()
+{
   // compute the alignment: return a list of pairs of particles
   std::vector<std::pair<Particle_type*, Particle_type*> > alignment = this->align();
 
-  // create the domains: for each structure, a label is mapped to the included Ca
-  std::map<Identifier_type, std::vector<Point_3> > domains_1;
-  std::map<Identifier_type, std::vector<Point_3> > domains_2;
+
 
 
   // Using the alignment, collect atoms (Ca) making up the domains.
@@ -409,29 +414,29 @@ run(unsigned verbose, std::ostream& out)
     // Id of domain
     Identifier_type id = this->m_identifier(*alignment[i].first);
 
-    typename std::map<Identifier_type, std::vector<Point_3> >::iterator find_1 = domains_1.find(id);
+    typename std::map<Identifier_type, std::vector<Point_3> >::iterator find_1 = m_domains_1.find(id);
     // Create/insert container for Ca of this domain
-    if(find_1 == domains_1.end()) find_1 = domains_1.insert(std::make_pair(id, std::vector<Point_3>())).first;
+    if(find_1 == m_domains_1.end()) find_1 = m_domains_1.insert(std::make_pair(id, std::vector<Point_3>())).first;
     // Expand container of known domain
     find_1->second.push_back(Point_3(alignment[i].first->x(), alignment[i].first->y(), alignment[i].first->z()));
 	
-    typename std::map<Identifier_type, std::vector<Point_3> >::iterator find_2 = domains_2.find(id);
+    typename std::map<Identifier_type, std::vector<Point_3> >::iterator find_2 = m_domains_2.find(id);
     // Create/insert container for Ca of this domain
-    if(find_2 == domains_2.end()) find_2 = domains_2.insert(std::make_pair(id, std::vector<Point_3>())).first;
+    if(find_2 == m_domains_2.end()) find_2 = m_domains_2.insert(std::make_pair(id, std::vector<Point_3>())).first;
     // Expand container of known domain
     find_2->second.push_back(Point_3(alignment[i].second->x(), alignment[i].second->y(), alignment[i].second->z()));    
   }
 
-  // Check sizes of domains and removing those whose size is < min_motif_size
+  // Check sizes of domains and removing those whose size is < m_min_motif_size
   std::cerr << "Process alignment of size  " << alignment.size() << "\n";
   std::vector<unsigned> sizes;
   std::vector<unsigned> small_domains_sizes;
   std::vector<Identifier_type> small_domains_names;
   
-  typename std::map<Identifier_type, std::vector<Point_3> >::iterator itb = domains_1.begin(), ite = domains_1.end();
+  typename std::map<Identifier_type, std::vector<Point_3> >::iterator itb = m_domains_1.begin(), ite = m_domains_1.end();
   for(; itb != ite; itb++) {
     sizes.push_back( (*itb).second.size() );
-    if ( (*itb).second.size() < min_motif_size) {
+    if ( (*itb).second.size() < m_min_motif_size) {
       small_domains_sizes.push_back( (*itb).second.size() );
       small_domains_names.push_back( (*itb).first );
       }
@@ -440,49 +445,68 @@ run(unsigned verbose, std::ostream& out)
   assert(total == alignment.size());
   
   if (small_domains_sizes.size() > 0)
-    std::cout << "Small domains with <= " <<  min_motif_size << " a.a. removed:";
+    std::cout << "Small domains with <= " <<  m_min_motif_size << " a.a. removed:";
   for(unsigned k = 0; k < small_domains_names.size(); k++){
     std::cout << boost::format("(%s, %d) ") % small_domains_names[k] % small_domains_sizes[k];
     
     typename std::map<Identifier_type, std::vector<Point_3> >::iterator 
-      it1 = domains_1.find( small_domains_names[k] );
-    assert( it1 != domains_1.end() );     domains_1.erase( it1 );
+      it1 = m_domains_1.find( small_domains_names[k] );
+    assert( it1 != m_domains_1.end() );     m_domains_1.erase( it1 );
     
     typename std::map<Identifier_type, std::vector<Point_3> >::iterator 
-      it2 = domains_2.find( small_domains_names[k] );
-    assert( it2 != domains_2.end() );     domains_2.erase( it2 );
+      it2 = m_domains_2.find( small_domains_names[k] );
+    assert( it2 != m_domains_2.end() );     m_domains_2.erase( it2 );
   }
   std::cout << "\n";
+}
 
 
+template <class ModuleTraits>
+void T_Correlated_motions_by_domain_module<ModuleTraits>::compute_transformations()
+{
 
-  // creation of the transformation matrices, one for each domain
-  // storage of lrmsds
-  std::map<Identifier_type, typename Registration::Matrix> rotations;
-  std::map<Identifier_type, typename Registration::Vector_3> translations;
-  std::map<Identifier_type, double> lrmsds;
+  // Creation of the transformation matrices, one for each domain
+  // Plus storage of lrmsds
+
   LRMSD distance;
-  for(typename std::map<Identifier_type, std::vector<Point_3> >::iterator it = domains_1.begin(); it != domains_1.end(); it++)
+  for(typename std::map<Identifier_type, std::vector<Point_3> >::iterator it = m_domains_1.begin(); it != m_domains_1.end(); it++)
     {
       Identifier_type id = it->first;// id is common to both structures
       // Registration from which we extract the rotation matrix
-      Registration registration(it->second, domains_2[id]);
-      rotations.insert(std::make_pair(id, registration.get_rotation()));
-      translations.insert(std::make_pair(id, registration.get_translation()));
+      Registration registration(it->second, m_domains_2[id]);
+      m_rotations.insert(std::make_pair(id, registration.get_rotation()));
+      m_translations.insert(std::make_pair(id, registration.get_translation()));
+
+      // Also compute the lrmsd on the fly
       Conformation c1, c2;
       for(std::size_t i = 0; i < it->second.size(); i++)
 	{
 	  c1.push_back(it->second[i].x());
 	  c1.push_back(it->second[i].y());
 	  c1.push_back(it->second[i].z());
-	  c2.push_back(domains_2[id][i].x());
-	  c2.push_back(domains_2[id][i].y());
-	  c2.push_back(domains_2[id][i].z());
+	  c2.push_back(m_domains_2[id][i].x());
+	  c2.push_back(m_domains_2[id][i].y());
+	  c2.push_back(m_domains_2[id][i].z());
 	}
       double dist = distance(c1, c2);
       std::cerr << "lrmsd for label " << id << " is " << dist << "\n";
-      lrmsds.insert(std::make_pair(id, dist));
+      m_lrmsds.insert(std::make_pair(id, dist));
     }
+}
+
+
+template <class ModuleTraits>
+void T_Correlated_motions_by_domain_module<ModuleTraits>::run(unsigned verbose, std::ostream& out)
+{
+  m_min_motif_size = 4;
+  
+  if(this->m_aligner_apurva != NULL)    delete this->m_aligner_apurva;
+  this->m_aligner_apurva = NULL;
+  if(this->m_aligner_seqan != NULL)    delete this->m_aligner_seqan;
+  this->m_aligner_seqan = NULL;
+  
+  this->prepare_domains();
+  this->compute_transformations();
 }
 
 template <class ModuleTraits>
