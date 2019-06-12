@@ -511,6 +511,7 @@ void T_Correlated_motions_by_domain_module<ModuleTraits>::compute_transformation
   for(; itb != ite; itb++) tags.push_back( (*itb).first );
   unsigned n = tags.size();
   
+  std::cout << boost::format("Processing %d labels ie %d pairs\n") % n % (n*(n-1)/2);
   for(unsigned i = 0; i < n; i++){
     // rotation of i-th tag
     typename Registration::Matrix Mi = m_rotations[tags[i]];
@@ -523,7 +524,8 @@ void T_Correlated_motions_by_domain_module<ModuleTraits>::compute_transformation
       
       typename Registration::Matrix p = I - Mi*Mj.transpose();
       results.push_back( std::make_pair( tags[i], p.norm() ) );
-      std::cout << boost::format("Label - dist: %s %d") % tags[i] % p.norm();
+      std::cout << boost::format("Label - dist: %10s %10.5f\n") % tags[i] % p.norm();
+      std::cout << boost::format("dist-only: %.3f\n") % p.norm();
      }
   }
 }
