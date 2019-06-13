@@ -1,5 +1,5 @@
 /**
-\sbl_new_Conformational_package{Correlated_motions_by_domain, F. Cazals and T. Dreyfus, Here you should put an abstract of your package}
+\sbl_new_Conformational_package{Correlated_motions_by_domain, F. Cazals and T. Dreyfus, Correlation analsysis between rigid motions undergone by protein domains}
 */
 
 /**
@@ -11,34 +11,132 @@
 
 \tableofcontents
 
-Here, you should provide the User Manual of your package.
 
-\section sec-Correlated_motions_by_domain-goals  Goals: bla bla
+\section sec-Correlated_motions_by_domain-goals  Studying correlated motions between protein domains
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+Consider two conformations denoted 1 and 2  of a given molecule, together with two domains A and B.
+Further denote:
+
+\li A1: domain A in conformation 1; A2: domain A in conformation 2;
+\li B1: domain B in conformation 1; B2: domain B in conformation 2;
+
+When switching from conformation 1 to conformation 2, we wish to assess the coherence of the
+conformational changes undergone by domains A and B.
+
+To see how, denote:
+
+\li \latex{R_{A1A2}} : the rotation associated with the best rigid motion superimposing A1 onto A2.
+
+\li \latex{R_{B1B2}} : the rotation associated with the best rigid motion superimposing B1 onto B2.
+
+In this application, we study the distances between these  rotations.
+
+In the general setting, we consider a molecule with n domain.
+
+In that case, one wishes to perform n*(n-1)/2 pairwise comparisons --
+one comparison for each pair of domains.
 
 \section sec-Correlated_motions_by_domain-using  Using Correlated_motions_by_domain
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+In the following, we specify the input/output of the program
+\latex{sbl-comodo-domainsW-atomic.exe}.
+
 \subsection sec-Correlated_motions_by_domain-using-prereqs Pre-requisites
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+In addition to the information provided in Introduction, the following should be noted:
+
+\li One needs to distinguish two cases, namely two conformations of
+the same molecule, or two conformations of homologous proteins. In the
+latter case, since the sequences may differ, an alignment is in order.
+
+\li Several metrics to compare two rotations exist, see \ref huynh2009metrics .
+In the sequel, we use \latex{\Phi_5}.
+
+\li We specify domains as usual ... todo.
+
+\li For a molecule with n domain, one expects n*(n-1)/2 pairwise
+comparisons between domains. However, we omit comparisons between domains involving less
+than four a.a. -- or when the calculation of the opt rigid motion faces a degeneracy.
+
 
 \subsection sec-Correlated_motions_by_domain-using-input Input: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+
+An individual calculation requires 5 pieces of information, namely:
+
+\li  1-2: PDB file + and associated chain for the first conformation
+\li  3-4: PDB file + and associated chain for the second conformation
+\li  5: file providing the specification of domains
+
+
+We further provide the script \latex{sbl-comodo.py}, which performs a
+set of individual calculations.  The input file is a text file such
+that each line specifies
+
+As an example:
+\sbl_begin{verbatim}
+data/IMGT-1A2Y.pdb A data/IMGT-1A2Y.pdb B data/1a2y-imgt-cdrs.txt
+data/4dx5-AcrB.pdb A data/4dx7-AcrB.pdb B data/AcrB_rmsdw_monomer_subdomain_withCoils_ABCchains.spect
+\sbl_end{verbatim}
+
+Assuming such a file is named tuples.txt, a calculation is launched as follows:
+\sbl_begin{verbatim}
+sbl-comodo.py -f tuples.txt
+\sbl_end{verbatim}
+
+
 \subsection sec-Correlated_motions_by_domain-using-output Output: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\section sec-Correlated_motions_by_domain-plugins  Visualization, Plugins, GUIs
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+<p><b>Number of pairwise comparisons.</b>
+The main output file is an XML file
+containing the information for all comparisons performed.
+
+This file is best parsed with PALSE.
+
+<p><b> Individual comparison.</b> An individual comparison for two domains provides
+three pieces of information:
+
+\li Domain1: the first domain
+\li Domain2: the second domain
+\li Distance: the distance between the aforementioned roations
+
+As an example:
+\sbl_begin{verbatim}
+			 <item class_id="3" tracking_level="0" version="0">
+			 	<Domain1>A_ACRB_DN</Domain1>
+			 	<Domain2>A_ACRB_DC</Domain2>
+			 	<Distance>2.20287159166206514e+00</Distance>
+			 </item>
+\sbl_end{verbatim}
+
+
+
 
 \section sec-Correlated_motions_by_domain-algos   Algorithms and Methods
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The analysis  carried out consists of the following steps:
+
+\li Loading the PDB files -- package
+\li Specifying the domains
+\li Computing the rigid motions
+\li Computing distances between the rotations
+
 
 \section sec-Correlated_motions_by_domain-code  Programmer's Workflow
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \section sec-Correlated_motions_by_domain-depend  External dependencies
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+Linear algebra is carried out using Eigen.
 
 \sbl_end_package_user_manual{Correlated_motions_by_domain}
 */

@@ -1,4 +1,31 @@
-#!/usr/bin/python
+#!/usr/bin/python3
+
+# Copyright (c) 2008-2014 Inria Sophia Antipolis - Mediterranee (France).
+# All rights reserved.
+#
+# This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+# Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
+# to use this file for non-commercial research purposes only.
+# This file remains at your institution and is not published, distributed,
+# or otherwise transferred or made available to other than institution employees
+# and students involved in research under your supervision.
+#
+# NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE.
+# PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
+#
+# This file is provided "as is" and user undertakes to use the file on its own and entire liability.
+# Any express or implied warranties, including, but not limited to, the implied warranties of merchantability
+# and fitness for a particular purpose are disclaimed.
+#
+# You should have received a copy of the license along with SBL (see LICENSE.txt).
+# If not, see <http://sbl.inria.fr/license>
+#
+# Author(s)     : Frederic Cazals
+# Contact       : sbl-contact@inria.fr
+
+
+# Use as
+# ./sbl-comodo.py -f tuples.txt
 
 
 import pdb
@@ -7,6 +34,7 @@ import sys #misc system
 import os
 from optparse import OptionParser
 import subprocess
+import shutil
 
 from SBL import PALSE
 from PALSE import *
@@ -24,14 +52,13 @@ import matplotlib.pyplot as plt
 
 
 
-
-
 # Project
 #i################################################################################
 class Structural_motifs_computer:
 
     def __init__(self, options):
         self.options = options
+        self.exe = "sbl-comodo-domainsW-atomic.exe"
         self.tuples = []
 
     def load_tuples(self):
@@ -61,13 +88,14 @@ class Structural_motifs_computer:
 
         # run command
         # cmd = "%s  --motif-size %s --lrmsd-threshold %s" % (aligner, self.min_motif_size, self.lrmsd_ratio)
-        cmd = "sbl-comodo-domainsW-atomic.exe -f %s --load-chains %s -f %s  --load-chains %s --domain %s --alignment %s -v --output-prefix --log -d %s" % \
-            (ifname1, chain1, ifname2, chain2, domains, self.options.aligner, odir)
+        cmd = "%s -f %s --load-chains %s -f %s  --load-chains %s --domain %s --alignment %s -v --output-prefix --log -d %s" % \
+            (self.exe, ifname1, chain1, ifname2, chain2, domains, self.options.aligner, odir)
 
         # PDB loader: occupancy policy
         cmd += " -p %s" % self.options.occupancy
 
         #pdb.set_trace()
+        print( ("Executing command %s" % cmd) )
         if self.options.dry:
             sys.exit()
         os.system(cmd)
@@ -100,24 +128,14 @@ class Structural_motifs_computer:
 
         print(len(domains_1), len(domains_2), len(distances))
 
-        elements = PALSE_DS_manipulator.convert_listoflists_to_list(database.get_all_elements_from_database("Comodo-stats/Label_label_distances/coordinates/item"))
-        domains_1_bis = []
-        for el in elements:
-            domains_1_bis.append( PALSE_DS_manipulator.convert_listoflists_to_list(database.get_all_data_values_from_elements([el], "Domain1")) )
-        print(len(domains_1_bis))
-
-        # #Record stats
-        # lrmsd_set = set()
-        # for pm in self.persistent_motifs:
-        #     size = PALSE_DS_manipulator.convert_listoflists_to_list(database.get_all_data_values_from_elements([pm], "alignment_size", int))
-        #     lrmsd = PALSE_DS_manipulator.convert_listoflists_to_list(database.get_all_data_values_from_elements([pm], "lrmsd", float))
-        #     motif_index = PALSE_DS_manipulator.convert_listoflists_to_list(database.get_all_data_values_from_elements([pm], "motif_index", int))
-
 
     def run(self):
         # checks
         if self.options.aligner != "seqan" and self.options.aligner != "apurva":
             sys.exit("Aligner: seqan or apurva")
+
+        if not shutil.which( self.exe ):
+            sys.exit( ("Executable %s not found in PATH" % self.exe) )
 
         # list of cases to process: one case <=> one comparison
         self.load_tuples()
@@ -125,10 +143,6 @@ class Structural_motifs_computer:
         # process all cases
         for i in range(0, len(self.tuples)):
             self.process_pair( self.tuples[i] )
-
-# sbl-comodo-domainsW-atomic.exe -f data/IMGT-1A2Y.pdb  --load-chains "A" -f data/IMGT-1A2Y.pdb  --load-chains "B" --domain data/1a2y-imgt-cdrs.txt --alignment apurva -v
-# sbl-comodo-domainsW-atomic.exe -f  --load-chains  -f   --load-chains "B" --domain  --alignment apurva   -v
-# sbl-comodo-domainsW-atomic.exe -f data/4dx5-AcrB.pdb --load-chains "A" -f data/4dx7-AcrB.pdb --load-chains "B" --domain data/AcrB_rmsdw_monomer_subdomain_withCoils_ABCchains.spect --alignment seqan -v
 
 
 
