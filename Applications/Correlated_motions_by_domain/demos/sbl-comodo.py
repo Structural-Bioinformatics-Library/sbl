@@ -88,8 +88,7 @@ class Structural_motifs_computer:
         database = PALSE_xml_DB()
         database.load_from_directory(odir, "trsf-correlations.xml")
 
-        # #Get all motifs
-        # self.persistent_motifs = PALSE_DS_manipulator.convert_listoflists_to_list(database.get_all_elements_from_database("persistent_motif"))
+        # Get information
         tmp1 = database.get_all_data_values_from_database("Comodo-stats/Label_label_distances/coordinates/item/Domain1")
         domains_1 = PALSE_DS_manipulator.convert_listoflists_to_list(tmp1)
 

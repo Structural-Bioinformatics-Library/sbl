@@ -238,7 +238,22 @@ SBL::PALSE::PALSE_xml_DB::get_common_hierarchy_as_list :
 
 \include "../demos/results/sbl-vorlume-pdb_hierarchy.txt"
 
+\subsection sec-palse-values-vs-elements Values versus elements
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+The previous also shows that values can be accessed in two  from the XML file, that is:
+
+\li Directly via a specification of the tag leading to the values
+
+\li In two steps via (1) the specification of the tag leading to elements, and (2)
+the extraction of the desired values from the elements.
+
+This duality, which is especially relevant for serialized containers such as those
+from the STD library, are illustrate on the following example:
+
+
+
+\include "../demos/results/sbl-vorlume-pdb_values-vs-elements.py"
 
 
 \section sec-palse-methods Algorithms and Methods
