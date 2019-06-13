@@ -98,6 +98,10 @@
 
 #include <boost/assign/list_of.hpp>
 
+#include <boost/archive/xml_oarchive.hpp>
+#include <boost/archive/xml_iarchive.hpp>
+#include <boost/serialization/nvp.hpp>
+
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
 
 #include <SBL/Models/Conformation_traits_vector.hpp>
@@ -206,35 +210,38 @@ private:
 
   //! Alignment engine type (precomp, seqan, apurva, kpax)
   static std::string     s_alignment_type;
-  
   static std::string     s_alignment_file;
   
   Alignment_engine_apurva* m_aligner_apurva;
-  
   Alignment_engine_seqan* m_aligner_seqan;
   
   static const std::map<std::string, char> s_t_to_o;
   
   //! Input functor identifying the labels.
   Get_label_identifier  m_identifier;
-
+  
   std::size_t m_nb_misaligned;
-
   std::size_t m_nb_aligned;
-
   
   //! DS to store the output: for each domain, identified by its label,  we store:
   //! translation, rotation, and lrmsd
   unsigned m_min_motif_size;
-
-  // create the domains: for each structure, a label is mapped to the included Ca
+  
+  std::vector<std::pair<Particle_type*, Particle_type*> > m_alignment;
+  
+  // Create the domains: for each structure, a label is mapped to the Ca of this domain
   std::map<Identifier_type, std::vector<Point_3> > m_domains_1;
   std::map<Identifier_type, std::vector<Point_3> > m_domains_2;
   
   std::map<Identifier_type, typename Registration::Matrix> m_rotations;
   std::map<Identifier_type, typename Registration::Vector_3> m_translations;
   std::map<Identifier_type, double> m_lrmsds;
-
+ 
+  // final DS for the pairs (label, distance)
+  // typedef std::pair<Identifier_type, Identifier_type, double> Domain_label_rotation_distance;
+  typedef boost::tuple<Identifier_type, Identifier_type, double> Domain_labels_rotation_distance;
+  std::vector< Domain_labels_rotation_distance > m_labels_distance_triples;
+ 
   //! \cond INTERNAL_PUBLIC_METHODS
 
   //! @}
@@ -291,11 +298,23 @@ public:
   inline std::string get_name(void)const;
 
 private:
+  inline std::vector<std::pair<Particle_type*, Particle_type*> > align(void);
+  
   void prepare_domains();
   void compute_transformations();
   void compute_transformations_correlations();
-  inline std::vector<std::pair<Particle_type*, Particle_type*> > align(void);
-  
+
+  // todo: serialize the tuple
+  // ar & get<0>(t) & get<1>(t);
+
+
+  friend class boost::serialization::access;
+  template<class archive>   void serialize(archive& ar, const unsigned int version)
+    {
+        using boost::serialization::make_nvp;
+	ar & make_nvp("Domain_labels_rotation_distances", m_labels_distance_triples);
+    }
+
   //! @}
   //! \name Optional Requirements
   //! @{
@@ -310,6 +329,7 @@ public:
 
   //! \copydoc SBL::Modules::Module_base::get_output_prefix
   inline std::string get_output_prefix(void)const;
+
 
   //! \copydoc SBL::Modules::Module_base::report
   inline void report(const std::string& prefix);
@@ -404,34 +424,29 @@ get_label_identifier(void)
 template <class ModuleTraits>
 void T_Correlated_motions_by_domain_module<ModuleTraits>::prepare_domains()
 {
-  // compute the alignment: return a list of pairs of particles
-  std::vector<std::pair<Particle_type*, Particle_type*> > alignment = this->align();
-
-
-
 
   // Using the alignment, collect atoms (Ca) making up the domains.
   // Note that a domain may not be contiguous along the sequence: final size of domain is thus
   // only known once the whole alignment has been processed.
-  for(std::size_t i = 0; i < alignment.size(); i++){
+  for(std::size_t i = 0; i < m_alignment.size(); i++){
     // Id of domain
-    Identifier_type id = this->m_identifier(*alignment[i].first);
+    Identifier_type id = this->m_identifier(*m_alignment[i].first);
 
     typename std::map<Identifier_type, std::vector<Point_3> >::iterator find_1 = m_domains_1.find(id);
     // Create/insert container for Ca of this domain
     if(find_1 == m_domains_1.end()) find_1 = m_domains_1.insert(std::make_pair(id, std::vector<Point_3>())).first;
     // Expand container of known domain
-    find_1->second.push_back(Point_3(alignment[i].first->x(), alignment[i].first->y(), alignment[i].first->z()));
+    find_1->second.push_back(Point_3(m_alignment[i].first->x(), m_alignment[i].first->y(), m_alignment[i].first->z()));
 	
     typename std::map<Identifier_type, std::vector<Point_3> >::iterator find_2 = m_domains_2.find(id);
     // Create/insert container for Ca of this domain
     if(find_2 == m_domains_2.end()) find_2 = m_domains_2.insert(std::make_pair(id, std::vector<Point_3>())).first;
     // Expand container of known domain
-    find_2->second.push_back(Point_3(alignment[i].second->x(), alignment[i].second->y(), alignment[i].second->z()));    
+    find_2->second.push_back(Point_3(m_alignment[i].second->x(), m_alignment[i].second->y(), m_alignment[i].second->z()));    
   }
 
   // Check sizes of domains and removing those whose size is < m_min_motif_size
-  std::cerr << "Process alignment of size  " << alignment.size() << "\n";
+  std::cerr << "Process alignment of size  " << m_alignment.size() << "\n";
   std::vector<unsigned> sizes;
   std::vector<unsigned> small_domains_sizes;
   std::vector<Identifier_type> small_domains_names;
@@ -445,7 +460,7 @@ void T_Correlated_motions_by_domain_module<ModuleTraits>::prepare_domains()
       }
     }
   unsigned total = std::accumulate(sizes.begin(), sizes.end(), 0);
-  assert(total == alignment.size());
+  assert(total == m_alignment.size());
   
   if (small_domains_sizes.size() > 0)
     std::cout << "\nbSmall domains with <= " <<  m_min_motif_size << " a.a. removed:";
@@ -501,11 +516,7 @@ template <class ModuleTraits>
 void T_Correlated_motions_by_domain_module<ModuleTraits>::compute_transformations_correlations()
 {
   std::vector< Identifier_type > tags;
-
-  typedef std::pair<Identifier_type, double> Label_dist;
-  std::vector< Label_dist > results;
   
-
   typename std::map<Identifier_type, typename Registration::Matrix>::iterator 
     itb =  m_rotations.begin(), ite = m_rotations.end();
   for(; itb != ite; itb++) tags.push_back( (*itb).first );
@@ -520,15 +531,18 @@ void T_Correlated_motions_by_domain_module<ModuleTraits>::compute_transformation
     for(unsigned j = 0; j < i; j++){
       // rotation of j-th tag
       typename Registration::Matrix Mj = m_rotations[tags[j]];
-
       
+      // See paper Metrics for 3D rotations: comparison and analysis, Huyin, J Math Imaging Vis, 2009
       typename Registration::Matrix p = I - Mi*Mj.transpose();
-      results.push_back( std::make_pair( tags[i], p.norm() ) );
-      std::cout << boost::format("Label - dist: %10s %10.5f\n") % tags[i] % p.norm();
+      m_labels_distance_triples.push_back( boost::make_tuple( tags[i], tags[j], p.norm() ) );
+      std::cout << boost::format("Label - dist: %10s %10s %10.5f\n") % tags[i] % tags[j] % p.norm();
       std::cout << boost::format("dist-only: %.3f\n") % p.norm();
      }
   }
 }
+
+
+
 
 
 template <class ModuleTraits>
@@ -541,9 +555,15 @@ void T_Correlated_motions_by_domain_module<ModuleTraits>::run(unsigned verbose, 
   if(this->m_aligner_seqan != NULL)    delete this->m_aligner_seqan;
   this->m_aligner_seqan = NULL;
   
+
+  m_alignment = this->align();
   this->prepare_domains();
   this->compute_transformations();
   this->compute_transformations_correlations();
+
+  std::ofstream ofs("stats.xml");
+  boost::archive::xml_oarchive xml(ofs);
+  xml << boost::serialization::make_nvp("Test", *this);
 }
 
 template <class ModuleTraits>
