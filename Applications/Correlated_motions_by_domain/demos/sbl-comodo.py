@@ -101,6 +101,12 @@ class Structural_motifs_computer:
 
         print(len(domains_1), len(domains_2), len(distances))
 
+        elements = PALSE_DS_manipulator.convert_listoflists_to_list(database.get_all_elements_from_database("Comodo-stats/Label_label_distances/coordinates/item"))
+        domains_1_bis = []
+        for el in elements:
+            domains_1_bis.append( PALSE_DS_manipulator.convert_listoflists_to_list(database.get_all_data_values_from_elements([el], "Domain1")) )
+        print(len(domains_1_bis))
+
         # #Record stats
         # lrmsd_set = set()
         # for pm in self.persistent_motifs:
