@@ -4,24 +4,24 @@
 // This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
 // Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
 // to use this file for non-commercial research purposes only.
-// This file remains at your institution and is not published, distributed, 
+// This file remains at your institution and is not published, distributed,
 // or otherwise transferred or made available to other than institution employees
 // and students involved in research under your supervision.
 //
-// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE.
 // PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
 //
-// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
-// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability.
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability
 // and fitness for a particular purpose are disclaimed.
 //
-// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// You should have received a copy of the license along with SBL (see LICENSE.txt).
 // If not, see <http://sbl.inria.fr/license>
 //
 // Author(s)     : Frédéric Cazals <frederic.cazals@inria.fr>
 //                 Tom Dreyfus <tom.dreyfus@inria.fr>
-//                
-//                
+//
+//
 #ifndef _CORRELATED_MOTIONS_BY_DOMAIN_MODULE_HPP_
 #define _CORRELATED_MOTIONS_BY_DOMAIN_MODULE_HPP_
 
@@ -29,13 +29,13 @@
 \file Correlated_motions_by_domain_module.hpp
    \brief Module computing the rigid motion between domains and comparing the rotations of the rigid motions.
    \author  Frederic Cazals and Tom Dreyfus
-   \details 
+   \details
    <b>Namespace</b>: Modules\n
 
    <b>Dependency level</b>: ??\n
 
    <b>Dependency list</b>: None\n
- 
+
    <b>External Dependency list</b> :
 
  */
@@ -67,7 +67,7 @@
 #ifndef _SBL_CSB_ALIGNMENT_ENGINE_STRUCTURES_KPAX_HPP_
 #include <SBL/CSB/Alignment_engine_structures_kpax.hpp>
 #endif
- 
+
 #ifndef _BOOST_TUPLE_TUPLE_COMPARISON_HPP_
 #define _BOOST_TUPLE_TUPLE_COMPARISON_HPP_
 #include <boost/tuple/tuple_comparison.hpp>
@@ -105,13 +105,13 @@
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
 
 #include <SBL/Models/Conformation_traits_vector.hpp>
- 
+
 //List of classes
-template <class ModuleTraits> 
-class T_Correlated_motions_by_domain_module; 
+template <class ModuleTraits>
+class T_Correlated_motions_by_domain_module;
 
 /**
-   \sbl_add_package_internal_class{Correlated_motions_by_domain, 
+   \sbl_add_package_internal_class{Correlated_motions_by_domain,
 
    \class T_Correlated_motions_by_domain_module
 
@@ -120,17 +120,17 @@ class T_Correlated_motions_by_domain_module;
    \details Module computing the rigid motion between domains and comparing the rotations of the rigid motions.
 
    \tparam ModuleTraits Traits class defining the types T_Correlated_motions_by_domain_module::Particle_traits\, T_Correlated_motions_by_domain_module::Particles_container\, T_Correlated_motions_by_domain_module::Get_label_identifier.
-   } 
+   }
   */
 
 
 // xfc
-// We define a triple and the associated serialization operator: used to serialize the vector of all 
+// We define a triple and the associated serialization operator: used to serialize the vector of all
 // possible comparisons
 template<class F, class S, class T> class My_tuple : public boost::tuple<F,S,T> {
 public:
   My_tuple(F f, S s, T t) :  boost::tuple<F,S,T>(f,s,t) {}
-  
+
   friend class boost::serialization::access;
   template<class archive>   void serialize(archive& ar, const unsigned int version)
     {
@@ -183,7 +183,7 @@ private:
   typedef SBL::CSB::T_Least_RMSD_cartesian<Conformation>                 LRMSD;
   typedef SBL::GT::T_Point_cloud_rigid_registration_3<double>            Registration;
   typedef typename Registration::Point_3                                 Point_3;
-  
+
   struct Alignment_item
   {
     Particle_type* particle;
@@ -210,16 +210,16 @@ private:
     typedef char                         Alignment_unit_name;
     typedef int                          Alignment_unit_rep;
   };
-  
+
   //! Sequence alignment algorithm
   typedef typename SBL::CSB::T_Alignment_engine_sequences_seqan<Structure>     Alignment_engine_seqan;
-  
+
   //! Alignment engine with Apurva
   typedef typename SBL::CSB::T_Alignment_engine_structures_apurva<Structure>  Alignment_engine_apurva;
-  
+
   //! \name Attributes
   //! @{
-    
+
 private:
 
   //! Input container of first particles.
@@ -231,44 +231,44 @@ private:
   //! Alignment engine type (precomp, seqan, apurva, kpax)
   static std::string     s_alignment_type;
   static std::string     s_alignment_file;
-  
+
   Alignment_engine_apurva* m_aligner_apurva;
   Alignment_engine_seqan* m_aligner_seqan;
-  
+
   static const std::map<std::string, char> s_t_to_o;
-  
+
   //! Input functor identifying the labels of a Particle_type
   Get_label_identifier  m_label_identifier;
-  
+
   //! Alignemnt i.e. pairs of particle types
-  std::vector<std::pair<Particle_type*, Particle_type*> > m_alignment;  
+  std::vector<std::pair<Particle_type*, Particle_type*> > m_alignment;
   std::size_t m_nb_misaligned;
   std::size_t m_nb_aligned;
-  
+
   // Min size for a motif/domain to be considered
   unsigned m_min_motif_size;
-  
+
   //! Mapping  a label to the associated Ca
   std::map<Identifier_type, std::vector<Point_3> > m_domains_1;
   std::map<Identifier_type, std::vector<Point_3> > m_domains_2;
 
-  //! Output DS: for each domain, identified by its label,  we store translation / rotation / lrmsd  
+  //! Output DS: for each domain, identified by its label,  we store translation / rotation / lrmsd
   std::map<Identifier_type, typename Registration::Matrix> m_rotations;
   std::map<Identifier_type, typename Registration::Vector_3> m_translations;
   std::map<Identifier_type, double> m_lrmsds;
- 
+
   //! Final DS for the triples  (domain label, domain label, distance)
   // typedef std::pair<Identifier_type, Identifier_type, double> Domain_label_rotation_distance;
   // typedef boost::tuple<Identifier_type, Identifier_type, double> Label_label_distance;
   typedef My_tuple<Identifier_type, Identifier_type, double> Label_label_distance;
   std::vector< Label_label_distance > m_labels_distance_triples;
- 
+
   //! \cond INTERNAL_PUBLIC_METHODS
 
   //! @}
   //! \name Constructors
   //! @{
-    
+
 public:
 
   //! Constructs the module with default parameters, and no input / output..
@@ -285,7 +285,7 @@ public:
   //! @}
   //! \name Input Accessors
   //! @{
-    
+
 public:
 
   //! Reference to the first container of particles.
@@ -300,7 +300,7 @@ public:
   //! @}
   //! \name Mandatory Requirements
   //! @{
-    
+
 public:
 
   //! \copydoc SBL::Modules::Module_base::run
@@ -320,7 +320,7 @@ public:
 
 private:
   inline std::vector<std::pair<Particle_type*, Particle_type*> > align(void);
-  
+
   void prepare_domains();
   void compute_transformations();
   void compute_transformations_correlations();
@@ -330,11 +330,11 @@ private:
         using boost::serialization::make_nvp;
 	ar & make_nvp("Label_label_distances", m_labels_distance_triples);
     }
-  
+
   //! @}
   //! \name Optional Requirements
   //! @{
-    
+
 public:
 
   //! \copydoc SBL::Modules::Module_base::add_options(void)const
@@ -351,9 +351,9 @@ public:
   inline void report(const std::string& prefix);
 
   //! @}
-  
+
 };//end class T_Correlated_motions_by_domain_module
-  
+
 //Implementation
 
 //! \cond INTERNAL_PUBLIC_METHODS
@@ -362,11 +362,11 @@ template <class ModuleTraits> std::string T_Correlated_motions_by_domain_module<
 
 template <class ModuleTraits>
 const std::map<std::string, char>
-T_Correlated_motions_by_domain_module<ModuleTraits>::s_t_to_o = 
-  boost::assign::map_list_of("ALA",'A') ("CYS",'C') ("ASP",'D') 
-  ("GLU",'E') ("PHE",'F') ("GLY",'G') ("HIS",'H') ("ILE",'I') 
-  ("LYS",'K') ("LEU",'L') ("MET",'M') ("ASN",'N') ("PRO",'P') 
-  ("GLN",'Q') ("ARG",'R') ("SER",'S') ("THR",'T') ("VAL",'V') 
+T_Correlated_motions_by_domain_module<ModuleTraits>::s_t_to_o =
+  boost::assign::map_list_of("ALA",'A') ("CYS",'C') ("ASP",'D')
+  ("GLU",'E') ("PHE",'F') ("GLY",'G') ("HIS",'H') ("ILE",'I')
+  ("LYS",'K') ("LEU",'L') ("MET",'M') ("ASN",'N') ("PRO",'P')
+  ("GLN",'Q') ("ARG",'R') ("SER",'S') ("THR",'T') ("VAL",'V')
   ("TRP",'W') ("TYR",'Y');
 
 template <class ModuleTraits>
@@ -451,12 +451,12 @@ void T_Correlated_motions_by_domain_module<ModuleTraits>::prepare_domains()
     if(find_1 == m_domains_1.end()) find_1 = m_domains_1.insert(std::make_pair(id, std::vector<Point_3>())).first;
     // Expand container of known domain
     find_1->second.push_back(Point_3(m_alignment[i].first->x(), m_alignment[i].first->y(), m_alignment[i].first->z()));
-	
+
     typename std::map<Identifier_type, std::vector<Point_3> >::iterator find_2 = m_domains_2.find(id);
     // Create/insert container for Ca of this domain
     if(find_2 == m_domains_2.end()) find_2 = m_domains_2.insert(std::make_pair(id, std::vector<Point_3>())).first;
     // Expand container of known domain
-    find_2->second.push_back(Point_3(m_alignment[i].second->x(), m_alignment[i].second->y(), m_alignment[i].second->z()));    
+    find_2->second.push_back(Point_3(m_alignment[i].second->x(), m_alignment[i].second->y(), m_alignment[i].second->z()));
   }
 
   // Check sizes of domains and removing those whose size is < m_min_motif_size
@@ -464,7 +464,7 @@ void T_Correlated_motions_by_domain_module<ModuleTraits>::prepare_domains()
   std::vector<unsigned> sizes;
   std::vector<unsigned> small_domains_sizes;
   std::vector<Identifier_type> small_domains_names;
-  
+
   typename std::map<Identifier_type, std::vector<Point_3> >::iterator itb = m_domains_1.begin(), ite = m_domains_1.end();
   for(; itb != ite; itb++) {
     sizes.push_back( (*itb).second.size() );
@@ -475,17 +475,17 @@ void T_Correlated_motions_by_domain_module<ModuleTraits>::prepare_domains()
     }
   unsigned total = std::accumulate(sizes.begin(), sizes.end(), 0);
   assert(total == m_alignment.size());
-  
+
   if (small_domains_sizes.size() > 0)
     std::cout << "\nbSmall domains with <= " <<  m_min_motif_size << " a.a. removed:";
   for(unsigned k = 0; k < small_domains_names.size(); k++){
     std::cout << boost::format("(%s, %d) ") % small_domains_names[k] % small_domains_sizes[k];
 
-    typename std::map<Identifier_type, std::vector<Point_3> >::iterator 
+    typename std::map<Identifier_type, std::vector<Point_3> >::iterator
       it1 = m_domains_1.find( small_domains_names[k] );
     assert( it1 != m_domains_1.end() );     m_domains_1.erase( it1 );
-    
-    typename std::map<Identifier_type, std::vector<Point_3> >::iterator 
+
+    typename std::map<Identifier_type, std::vector<Point_3> >::iterator
       it2 = m_domains_2.find( small_domains_names[k] );
     assert( it2 != m_domains_2.end() );     m_domains_2.erase( it2 );
   }
@@ -521,7 +521,7 @@ void T_Correlated_motions_by_domain_module<ModuleTraits>::compute_transformation
 	  c2.push_back(m_domains_2[id][i].z());
 	}
       double dist = distance(c1, c2);
-      std::cerr << "lrmsd for label " << id << " is " << dist << "\n";
+      // std::cerr << "lrmsd for label " << id << " is " << dist << "\n";
       m_lrmsds.insert(std::make_pair(id, dist));
     }
 }
@@ -530,22 +530,22 @@ template <class ModuleTraits>
 void T_Correlated_motions_by_domain_module<ModuleTraits>::compute_transformations_correlations()
 {
   std::vector< Identifier_type > tags;
-  
-  typename std::map<Identifier_type, typename Registration::Matrix>::iterator 
+
+  typename std::map<Identifier_type, typename Registration::Matrix>::iterator
     itb =  m_rotations.begin(), ite = m_rotations.end();
   for(; itb != ite; itb++) tags.push_back( (*itb).first );
   unsigned n = tags.size();
-  
+
   std::cout << boost::format("Processing %d labels ie %d pairs\n") % n % (n*(n-1)/2);
   for(unsigned i = 0; i < n; i++){
     // rotation of i-th tag
     typename Registration::Matrix Mi = m_rotations[tags[i]];
     typename Registration::Matrix   I( Mi.rows(), Mi.cols() );
-    
+
     for(unsigned j = 0; j < i; j++){
       // rotation of j-th tag
       typename Registration::Matrix Mj = m_rotations[tags[j]];
-      
+
       // See paper Metrics for 3D rotations: comparison and analysis, Huyin, J Math Imaging Vis, 2009
       typename Registration::Matrix p = I - Mi*Mj.transpose();
       // m_labels_distance_triples.push_back( boost::make_tuple( tags[i], tags[j], p.norm() ) );
@@ -564,12 +564,12 @@ template <class ModuleTraits>
 void T_Correlated_motions_by_domain_module<ModuleTraits>::run(unsigned verbose, std::ostream& out)
 {
   m_min_motif_size = 4;
-  
+
   if(this->m_aligner_apurva != NULL)    delete this->m_aligner_apurva;
   this->m_aligner_apurva = NULL;
   if(this->m_aligner_seqan != NULL)    delete this->m_aligner_seqan;
   this->m_aligner_seqan = NULL;
-  
+
 
   m_alignment = this->align();
   this->prepare_domains();
@@ -638,7 +638,7 @@ T_Correlated_motions_by_domain_module<ModuleTraits>::align(void)
       assert(false);
       std::cerr << "Alignment algorithm can only be precomp, seqan or apurva but is set to " << Self::s_alignment_type << std::endl;
       exit(EXIT_FAILURE);
-      
+
     }
 
   // convert the output of the alignemnt into a vector of pairs of particles
@@ -654,7 +654,7 @@ T_Correlated_motions_by_domain_module<ModuleTraits>::align(void)
     }
   this->m_nb_aligned = alignment.size();
   return alignment;
-  
+
 }
 
 template <class ModuleTraits>
@@ -666,7 +666,7 @@ is_runnable(void)const
     this->m_particles_1 != NULL && !this->m_particles_1->empty() &&
     this->m_particles_2 != NULL && !this->m_particles_2->empty();
 }
-  
+
 template <class ModuleTraits>
 void
 T_Correlated_motions_by_domain_module<ModuleTraits>::
@@ -748,7 +748,7 @@ Program received signal SIGSEGV, Segmentation fault.
   dot_out.close();
 */
 
-  std::string ofn = prefix + "_stats.xml";
+  std::string ofn = prefix + "_trsf-correlations.xml";
   std::ofstream ofs(ofn);
   boost::archive::xml_oarchive xml(ofs);
   xml << boost::serialization::make_nvp("Comodo-stats", *this);

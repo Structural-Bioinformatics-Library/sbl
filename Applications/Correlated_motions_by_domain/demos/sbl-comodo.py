@@ -61,14 +61,13 @@ class Structural_motifs_computer:
 
         # run command
         # cmd = "%s  --motif-size %s --lrmsd-threshold %s" % (aligner, self.min_motif_size, self.lrmsd_ratio)
-        cmd = "sbl-comodo-domainsW-atomic.exe -f %s --load-chains %s -f %s  --load-chains %s --domain %s --alignment %s -v --output-prefix --log" % \
-            (ifname1, chain1, ifname2, chain2, domains, self.options.aligner)
+        cmd = "sbl-comodo-domainsW-atomic.exe -f %s --load-chains %s -f %s  --load-chains %s --domain %s --alignment %s -v --output-prefix --log -d %s" % \
+            (ifname1, chain1, ifname2, chain2, domains, self.options.aligner, odir)
 
         # PDB loader: occupancy policy
         cmd += " -p %s" % self.options.occupancy
 
-        pdb.set_trace()
-        print(cmd)
+        #pdb.set_trace()
         if self.options.dry:
             sys.exit()
         os.system(cmd)
@@ -78,6 +77,36 @@ class Structural_motifs_computer:
         ofnames = os.popen(cmd).readlines()
         log_fn = sblpyt.find_file_in_output_directory("log.txt",  odir)
         print("Log file:", log_fn)
+
+        xml_fn = sblpyt.find_file_in_output_directory("trsf-correlations.xml",  odir)
+        print("XML file is:", xml_fn)
+        self.process_stats(odir)
+
+    def process_stats(self, odir):
+
+        #For motifs
+        database = PALSE_xml_DB()
+        database.load_from_directory(odir, "trsf-correlations.xml")
+
+        # #Get all motifs
+        # self.persistent_motifs = PALSE_DS_manipulator.convert_listoflists_to_list(database.get_all_elements_from_database("persistent_motif"))
+        tmp1 = database.get_all_data_values_from_database("Comodo-stats/Label_label_distances/coordinates/item/Domain1")
+        domains_1 = PALSE_DS_manipulator.convert_listoflists_to_list(tmp1)
+
+        tmp2 = database.get_all_data_values_from_database("Comodo-stats/Label_label_distances/coordinates/item/Domain2")
+        domains_2 = PALSE_DS_manipulator.convert_listoflists_to_list(tmp1)
+
+        tmpd = database.get_all_data_values_from_database("Comodo-stats/Label_label_distances/coordinates/item/Distance")
+        distances = PALSE_DS_manipulator.convert_listoflists_to_list(tmpd)
+
+        print(len(domains_1), len(domains_2), len(distances))
+
+        # #Record stats
+        # lrmsd_set = set()
+        # for pm in self.persistent_motifs:
+        #     size = PALSE_DS_manipulator.convert_listoflists_to_list(database.get_all_data_values_from_elements([pm], "alignment_size", int))
+        #     lrmsd = PALSE_DS_manipulator.convert_listoflists_to_list(database.get_all_data_values_from_elements([pm], "lrmsd", float))
+        #     motif_index = PALSE_DS_manipulator.convert_listoflists_to_list(database.get_all_data_values_from_elements([pm], "motif_index", int))
 
 
     def run(self):
@@ -89,7 +118,6 @@ class Structural_motifs_computer:
         self.load_tuples()
 
         # process all cases
-        print(self.tuples)
         for i in range(0, len(self.tuples)):
             self.process_pair( self.tuples[i] )
 
