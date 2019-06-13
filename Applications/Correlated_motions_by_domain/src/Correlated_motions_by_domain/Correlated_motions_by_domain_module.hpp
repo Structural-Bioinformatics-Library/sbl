@@ -123,14 +123,6 @@ class T_Correlated_motions_by_domain_module;
    } 
   */
 
-/*
-  template<class Archive, class F, class S, class T>
-  inline void serialize(boost::tuple<F, S, T>& t, Archive & ar,    const unsigned int){
-    ar & boost::serialization::make_nvp("Domain1" , get<0>(t)  );
-    ar & boost::serialization::make_nvp("Domain2", get<1>(t)  );
-    ar & boost::serialization::make_nvp("Dist" , get<2>(t)  );
-  }
-*/
 
 // xfc
 // We define a triple and the associated serialization operator: used to serialize the vector of all 
@@ -148,6 +140,11 @@ public:
 	ar & boost::serialization::make_nvp("Distance" , get<2>(*this)  );
   }
 };
+
+
+
+
+
 
 
 template <class ModuleTraits>
@@ -182,13 +179,9 @@ private:
 
   //! Representation of a particle
   typedef typename Particle_traits::Particle_type                        Particle_type;
-
   typedef std::vector<double>                                             Conformation;
-  
   typedef SBL::CSB::T_Least_RMSD_cartesian<Conformation>                 LRMSD;
-
   typedef SBL::GT::T_Point_cloud_rigid_registration_3<double>            Registration;
-
   typedef typename Registration::Point_3                                 Point_3;
   
   struct Alignment_item
@@ -244,27 +237,27 @@ private:
   
   static const std::map<std::string, char> s_t_to_o;
   
-  //! Input functor identifying the labels.
-  Get_label_identifier  m_identifier;
+  //! Input functor identifying the labels of a Particle_type
+  Get_label_identifier  m_label_identifier;
   
+  //! Alignemnt i.e. pairs of particle types
+  std::vector<std::pair<Particle_type*, Particle_type*> > m_alignment;  
   std::size_t m_nb_misaligned;
   std::size_t m_nb_aligned;
   
-  //! DS to store the output: for each domain, identified by its label,  we store:
-  //! translation, rotation, and lrmsd
+  // Min size for a motif/domain to be considered
   unsigned m_min_motif_size;
   
-  std::vector<std::pair<Particle_type*, Particle_type*> > m_alignment;
-  
-  // Create the domains: for each structure, a label is mapped to the Ca of this domain
+  //! Mapping  a label to the associated Ca
   std::map<Identifier_type, std::vector<Point_3> > m_domains_1;
   std::map<Identifier_type, std::vector<Point_3> > m_domains_2;
-  
+
+  //! Output DS: for each domain, identified by its label,  we store translation / rotation / lrmsd  
   std::map<Identifier_type, typename Registration::Matrix> m_rotations;
   std::map<Identifier_type, typename Registration::Vector_3> m_translations;
   std::map<Identifier_type, double> m_lrmsds;
  
-  // final DS for the pairs (label, distance)
+  //! Final DS for the triples  (domain label, domain label, distance)
   // typedef std::pair<Identifier_type, Identifier_type, double> Domain_label_rotation_distance;
   // typedef boost::tuple<Identifier_type, Identifier_type, double> Label_label_distance;
   typedef My_tuple<Identifier_type, Identifier_type, double> Label_label_distance;
@@ -296,13 +289,13 @@ public:
 public:
 
   //! Reference to the first container of particles.
-  inline Particles_container*& get_first_particles(void);
+  inline Particles_container*& get_first_particles(void) { return this->m_particles_1;}
 
   //! Reference to the second container of particles.
-  inline Particles_container*& get_second_particles(void);
+  inline Particles_container*& get_second_particles(void){return this->m_particles_2;}
 
   //! Reference to the functor labeling the particles in the first container.
-  inline Get_label_identifier& get_label_identifier(void);
+  inline Get_label_identifier& get_label_identifier(void) {return this->m_label_identifier;}
 
   //! @}
   //! \name Mandatory Requirements
@@ -333,13 +326,10 @@ private:
   void compute_transformations_correlations();
 
   friend class boost::serialization::access;
-  template<class archive>   void serialize(archive& ar, const unsigned int version)
-    {
+  template<class archive>   void serialize(archive& ar, const unsigned int version){
         using boost::serialization::make_nvp;
 	ar & make_nvp("Label_label_distances", m_labels_distance_triples);
     }
-
-
   
   //! @}
   //! \name Optional Requirements
@@ -367,12 +357,8 @@ public:
 //Implementation
 
 //! \cond INTERNAL_PUBLIC_METHODS
-template <class ModuleTraits>
-std::string
-T_Correlated_motions_by_domain_module<ModuleTraits>::s_alignment_type = "seqan";
-template <class ModuleTraits>
-std::string
-T_Correlated_motions_by_domain_module<ModuleTraits>::s_alignment_file = "";
+template <class ModuleTraits> std::string T_Correlated_motions_by_domain_module<ModuleTraits>::s_alignment_type = "seqan";
+template <class ModuleTraits> std::string T_Correlated_motions_by_domain_module<ModuleTraits>::s_alignment_file = "";
 
 template <class ModuleTraits>
 const std::map<std::string, char>
@@ -419,29 +405,31 @@ T_Correlated_motions_by_domain_module<ModuleTraits>::
 
 //!   \endcond
 
-template <class ModuleTraits>
-typename T_Correlated_motions_by_domain_module<ModuleTraits>::Particles_container*&
-T_Correlated_motions_by_domain_module<ModuleTraits>::
-get_first_particles(void)
-{
-  return this->m_particles_1;
-}
+// template <class ModuleTraits>
+// typename T_Correlated_motions_by_domain_module<ModuleTraits>::Particles_container*&
+// T_Correlated_motions_by_domain_module<ModuleTraits>::
+// get_first_particles(void)
+// {
+//   return this->m_particles_1;
+// }
 
-template <class ModuleTraits>
-typename T_Correlated_motions_by_domain_module<ModuleTraits>::Particles_container*&
-T_Correlated_motions_by_domain_module<ModuleTraits>::
-get_second_particles(void)
-{
-  return this->m_particles_2;
-}
+// template <class ModuleTraits>
+// typename T_Correlated_motions_by_domain_module<ModuleTraits>::Particles_container*&
+// T_Correlated_motions_by_domain_module<ModuleTraits>::
+// get_second_particles(void)
+// {
+//   return this->m_particles_2;
+// }
 
-template <class ModuleTraits>
-typename T_Correlated_motions_by_domain_module<ModuleTraits>::Get_label_identifier&
-T_Correlated_motions_by_domain_module<ModuleTraits>::
-get_label_identifier(void)
-{
-  return this->m_identifier;
-}
+
+// template <class ModuleTraits>
+// typename T_Correlated_motions_by_domain_module<ModuleTraits>::Get_label_identifier&
+// T_Correlated_motions_by_domain_module<ModuleTraits>::
+// get_label_identifier(void)
+// {
+//   return this->m_label_identifier;
+// }
+
 
 
 
@@ -456,7 +444,7 @@ void T_Correlated_motions_by_domain_module<ModuleTraits>::prepare_domains()
   // only known once the whole alignment has been processed.
   for(std::size_t i = 0; i < m_alignment.size(); i++){
     // Id of domain
-    Identifier_type id = this->m_identifier(*m_alignment[i].first);
+    Identifier_type id = this->m_label_identifier(* m_alignment[i].first);
 
     typename std::map<Identifier_type, std::vector<Point_3> >::iterator find_1 = m_domains_1.find(id);
     // Create/insert container for Ca of this domain
@@ -562,8 +550,8 @@ void T_Correlated_motions_by_domain_module<ModuleTraits>::compute_transformation
       typename Registration::Matrix p = I - Mi*Mj.transpose();
       // m_labels_distance_triples.push_back( boost::make_tuple( tags[i], tags[j], p.norm() ) );
       m_labels_distance_triples.push_back( Label_label_distance(tags[i], tags[j], p.norm()) );
-      std::cout << boost::format("Label - dist: %10s %10s %10.5f\n") % tags[i] % tags[j] % p.norm();
-      std::cout << boost::format("dist-only: %.3f\n") % p.norm();
+      //std::cout << boost::format("Label - dist: %10s %10s %10.5f\n") % tags[i] % tags[j] % p.norm();
+      //std::cout << boost::format("dist-only: %.3f\n") % p.norm();
      }
   }
 }
@@ -588,9 +576,7 @@ void T_Correlated_motions_by_domain_module<ModuleTraits>::run(unsigned verbose, 
   this->compute_transformations();
   this->compute_transformations_correlations();
 
-  std::ofstream ofs("stats.xml");
-  boost::archive::xml_oarchive xml(ofs);
-  xml << boost::serialization::make_nvp("Test", *this);
+
 }
 
 template <class ModuleTraits>
@@ -750,8 +736,8 @@ Program received signal SIGSEGV, Segmentation fault.
 0x0000000000826d60 in SBL::Models::T_Atom_with_flat_info<double>::residue_name[abi:cxx11]() const (this=0x3)
     at /user/fcazals/home/projects/proj-soft/sbl/Models/ParticleTraits/include/SBL/Models/Atom_with_flat_info_traits.hpp:233
 233               assert(this->m_is_built && !this->m_is_fake);
-*/
-/*
+
+
   std::ofstream dot_out((prefix + "_alignment.dot").c_str());
   if(this->m_aligner_seqan != NULL)          this->m_aligner_seqan->print_alignment(dot_out);
   else if(this->m_aligner_apurva != NULL)    this->m_aligner_apurva->print_alignment(dot_out);
@@ -761,6 +747,11 @@ Program received signal SIGSEGV, Segmentation fault.
     }
   dot_out.close();
 */
+
+  std::string ofn = prefix + "_stats.xml";
+  std::ofstream ofs(ofn);
+  boost::archive::xml_oarchive xml(ofs);
+  xml << boost::serialization::make_nvp("Comodo-stats", *this);
 }
 
 #endif

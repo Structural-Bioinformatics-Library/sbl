@@ -1,0 +1,6 @@
+# Each line is expected to provide a five tuple: 1-2:file+ chain + 3-4:file+chain + 5:domain-spec
+
+data/IMGT-1A2Y.pdb A data/IMGT-1A2Y.pdb A data/1a2y-imgt-cdrs.txt
+
+#data/IMGT-1A2Y.pdb A data/IMGT-1A2Y.pdb B data/1a2y-imgt-cdrs.txt
+data/4dx5-AcrB.pdb A data/4dx7-AcrB.pdb B data/AcrB_rmsdw_monomer_subdomain_withCoils_ABCchains.spect
