@@ -132,6 +132,9 @@ class T_Correlated_motions_by_domain_module;
   }
 */
 
+// xfc
+// We define a triple and the associated serialization operator: used to serialize the vector of all 
+// possible comparisons
 template<class F, class S, class T> class My_tuple : public boost::tuple<F,S,T> {
 public:
   My_tuple(F f, S s, T t) :  boost::tuple<F,S,T>(f,s,t) {}
@@ -140,12 +143,11 @@ public:
   template<class archive>   void serialize(archive& ar, const unsigned int version)
     {
         using boost::serialization::make_nvp;
-	//ar & make_nvp("Domain_labels_rotation_distances", m_labels_distance_triples);
 	ar & boost::serialization::make_nvp("Domain1" , get<0>(*this)  );
 	ar & boost::serialization::make_nvp("Domain2", get<1>(*this)  );
-	ar & boost::serialization::make_nvp("Dist" , get<2>(*this)  );
+	ar & boost::serialization::make_nvp("Distance" , get<2>(*this)  );
   }
-};//toto
+};
 
 
 template <class ModuleTraits>
@@ -157,7 +159,6 @@ class T_Correlated_motions_by_domain_module : public SBL::Modules::Module_base
 public:
 
   typedef T_Correlated_motions_by_domain_module<ModuleTraits>            Self;
-
   typedef SBL::Modules::Module_base                                      Base;
 
 public:
@@ -265,9 +266,9 @@ private:
  
   // final DS for the pairs (label, distance)
   // typedef std::pair<Identifier_type, Identifier_type, double> Domain_label_rotation_distance;
-  // typedef boost::tuple<Identifier_type, Identifier_type, double> Domain_labels_rotation_distance;
-  typedef My_tuple<Identifier_type, Identifier_type, double> Domain_labels_rotation_distance;
-  std::vector< Domain_labels_rotation_distance > m_labels_distance_triples;
+  // typedef boost::tuple<Identifier_type, Identifier_type, double> Label_label_distance;
+  typedef My_tuple<Identifier_type, Identifier_type, double> Label_label_distance;
+  std::vector< Label_label_distance > m_labels_distance_triples;
  
   //! \cond INTERNAL_PUBLIC_METHODS
 
@@ -335,7 +336,7 @@ private:
   template<class archive>   void serialize(archive& ar, const unsigned int version)
     {
         using boost::serialization::make_nvp;
-	ar & make_nvp("Domain_labels_rotation_distances", m_labels_distance_triples);
+	ar & make_nvp("Label_label_distances", m_labels_distance_triples);
     }
 
 
@@ -560,7 +561,7 @@ void T_Correlated_motions_by_domain_module<ModuleTraits>::compute_transformation
       // See paper Metrics for 3D rotations: comparison and analysis, Huyin, J Math Imaging Vis, 2009
       typename Registration::Matrix p = I - Mi*Mj.transpose();
       // m_labels_distance_triples.push_back( boost::make_tuple( tags[i], tags[j], p.norm() ) );
-      m_labels_distance_triples.push_back( My_tuple<Identifier_type, Identifier_type, double>(tags[i], tags[j], p.norm()) );
+      m_labels_distance_triples.push_back( Label_label_distance(tags[i], tags[j], p.norm()) );
       std::cout << boost::format("Label - dist: %10s %10s %10.5f\n") % tags[i] % tags[j] % p.norm();
       std::cout << boost::format("dist-only: %.3f\n") % p.norm();
      }
