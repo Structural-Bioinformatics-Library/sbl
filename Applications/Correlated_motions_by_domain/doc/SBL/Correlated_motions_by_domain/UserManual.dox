@@ -60,8 +60,11 @@ In addition to the information provided in Introduction, the following should be
 \li One needs to distinguish two cases, namely two conformations of
 the same molecule, or two conformations of homologous proteins. In the
 latter case, since the sequences may differ, an alignment is in order.
-
-
+We offer the following options to perform a global alignment: either a
+sequence based alignment using seqan (package
+\sbl_ref_package{Alignment_engines}) , or structure based alignments
+using Apurva (package \sbl_ref_package{Apurva}) or Kpax (package
+\sbl_ref_package{Iterative_alignment}).
 
 \li Several metrics to compare two rotations exist, see \cite huynh2009metrics .
 In the sequel, we use \eql{\Phi_5}. This  distance, which is a number
