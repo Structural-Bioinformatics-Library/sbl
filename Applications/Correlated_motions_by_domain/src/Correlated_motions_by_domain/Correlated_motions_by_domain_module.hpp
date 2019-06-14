@@ -519,7 +519,7 @@ void T_Correlated_motions_by_domain_module<ModuleTraits>::compute_transformation
       Registration registration(it->second, m_domains_2[id]);
       m_rotations.insert(std::make_pair(id, registration.get_rotation()));
       m_translations.insert(std::make_pair(id, registration.get_translation()));
-      std::cerr << registration.get_translation()  << "\n";
+      // std::cerr << registration.get_translation()  << "\n";
       // Also compute the lrmsd on the fly
       Conformation c1, c2;
       for(std::size_t i = 0; i < it->second.size(); i++)
