@@ -17,7 +17,7 @@
 
 
 Consider two conformations of a given molecule, denoted 1 and 2. Also
-assume that this molecules features two domains A and B. Further
+assume that this molecule features two domains A and B. Further
 denote:
 
 \li A1: domain A in conformation 1; A2: domain A in conformation 2;
@@ -109,12 +109,12 @@ An individual calculation requires 5 pieces of information, namely:
 
 As an illustration, the following examples compares domains of the AcrB protein:
 \code
-sbl-comodo-domainsW-atomic.exe -f data/4dx5-AcrB.pdb --load-chains A -f data/4dx7-AcrB.pdb  --load-chains B --domain data/AcrB_rmsdw_monomer_subdomain_withCoils_ABCchains.spect --alignment seqan -v --output-prefix --log -d results/4dx5-AcrB-A--4dx7-AcrB-B--seqan -p 4
+sbl-comodo-domainsW-atomic.exe -f data/4dx5-AcrB.pdb --load-chains A -f data/4dx7-AcrB.pdb  --load-chains B --domain data/AcrB_rmsdw_monomer_subdomain_withCoils_ABCchains.spect --alignment seqan -v --output-prefix --log -p 4
 \endcode
 
 Similarly, the following examples compares regions of an antibody (CDR, coil regions):
 \code
-sbl-comodo-domainsW-atomic.exe -f data/IMGT-1A2Y.pdb --load-chains A -f data/IMGT-1A2Y.pdb  --load-chains B --domain data/1a2y-imgt-cdrs.txt --alignment seqan -v --output-prefix --log -d results/IMGT-1A2Y-A--IMGT-1A2Y-B--seqan -p 4
+sbl-comodo-domainsW-atomic.exe -f data/IMGT-1A2Y.pdb --load-chains A -f data/IMGT-1A2Y.pdb  --load-chains B --domain data/1a2y-imgt-cdrs.txt --alignment seqan -v --output-prefix --log -p 4
 \endcode
 
 
@@ -164,7 +164,7 @@ sbl-comodo.py -f tuples.txt
 \section sec-Correlated_motions_by_domain-algos   Algorithms and Methods
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-The analysis  carried out involves  following steps:
+The analysis  carried out involves  the following elementary steps:
 
 \li Loading PDB files: using the package \sbl_ref_package{MolecularGeometryLoader}.
 

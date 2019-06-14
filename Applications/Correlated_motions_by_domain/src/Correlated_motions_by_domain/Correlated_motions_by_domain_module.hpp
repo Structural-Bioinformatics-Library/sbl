@@ -483,7 +483,7 @@ void T_Correlated_motions_by_domain_module<ModuleTraits>::prepare_domains()
   assert(total == m_alignment.size());
 
   if (small_domains_sizes.size() > 0)
-    std::cout << "\nbSmall domains with <= " <<  m_min_motif_size << " a.a. removed:";
+    std::cout << "\nSmall domains with <= " <<  m_min_motif_size << " a.a. removed:";
   for(unsigned k = 0; k < small_domains_names.size(); k++){
     std::cout << boost::format("(%s, %d) ") % small_domains_names[k] % small_domains_sizes[k];
 
@@ -566,9 +566,6 @@ void T_Correlated_motions_by_domain_module<ModuleTraits>::compute_transformation
 				p.norm(),  // distance between rotations
 				sqrt(v.squared_length()) ); // distance between translations
       m_cmp_results.push_back(r);
-
-      //std::cout << boost::format("Label - dist: %10s %10s %10.5f\n") % tags[i] % tags[j] % p.norm();
-      //std::cout << boost::format("dist-only: %.3f\n") % p.norm();
      }
   }
 }

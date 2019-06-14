@@ -175,7 +175,7 @@ namespace SBL
       //! \return Polypeptide chain (const)
       inline const Polypeptide_chain& get_chain(char c)const;
 
-      //! \fn const Polypeptide_chain& get_the_unique_chain(char c)const
+      //! \fn const Polypeptide_chain& get_the_unique_chain()const
       //! \brief Return a const representation of the unique chain of the protein
       //! \return Polypeptide chain
       inline const PolypeptideChain& get_the_unique_chain()const;
