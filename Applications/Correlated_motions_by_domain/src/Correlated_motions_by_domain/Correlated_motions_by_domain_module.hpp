@@ -124,24 +124,23 @@ class T_Correlated_motions_by_domain_module;
   */
 
 
-// We define a four-tuple and the associated serialization operator: 
+// We define a four-tuple and the associated serialization operator:
 // used to serialize the vector containing the results for all possible comparisons
-template<class D1, class D2, class RMSD1, class RMSD2, class DISTR, class DISTT> 
-class My_tuple : public boost::tuple<D1,D2,RMSD1,RMSD2,DISTR,DISTT> {
+template<class LabelType> class My_tuple : public boost::tuple<LabelType,LabelType,double,double,double,double>{
 public:
-  My_tuple(D1 d1, D2 d2, RMSD1 r1, RMSD2 r2, DISTR distr, DISTT distt) :  
-    boost::tuple<D1,D2,RMSD1,RMSD2,DISTR,DISTT>(d1,d2,r1,r2,distr,distt) {}
+  My_tuple(LabelType d1, LabelType d2, double  rmsd1, double rmsd2, double dist_rot, double dist_trsl) :
+    boost::tuple<LabelType,LabelType,double,double,double,double>(d1,d2,rmsd1,rmsd2,dist_rot,dist_trsl) {}
 
   friend class boost::serialization::access;
   template<class archive>   void serialize(archive& ar, const unsigned int version)
     {
         using boost::serialization::make_nvp;
-	ar & boost::serialization::make_nvp("Domain1" , get<0>(*this)  );
+	ar & boost::serialization::make_nvp("Domain1", get<0>(*this)  );
 	ar & boost::serialization::make_nvp("Domain2", get<1>(*this)  );
-	
+
 	ar & boost::serialization::make_nvp("lRMSD1" , get<2>(*this)  );
 	ar & boost::serialization::make_nvp("lRMSD2" , get<3>(*this)  );
-	
+
 	ar & boost::serialization::make_nvp("Distance-rotation" , get<4>(*this)  );
 	ar & boost::serialization::make_nvp("Distance-translation" , get<5>(*this)  );
   }
@@ -266,7 +265,7 @@ private:
   //! Final DS for the triples  (domain label, domain label, distance)
   // typedef std::pair<Identifier_type, Identifier_type, double> Domain_label_rotation_distance;
   // typedef boost::tuple<Identifier_type, Identifier_type, double> Cmp_result;
-  typedef My_tuple<Identifier_type, Identifier_type, double, double, double, double> Cmp_result;
+  typedef My_tuple<Identifier_type> Cmp_result;
   std::vector< Cmp_result > m_cmp_results;
 
   //! \cond INTERNAL_PUBLIC_METHODS
@@ -333,7 +332,13 @@ private:
 
   friend class boost::serialization::access;
   template<class archive>   void serialize(archive& ar, const unsigned int version){
-        using boost::serialization::make_nvp;
+	using boost::serialization::make_nvp;
+
+	// Global information on the alignment
+	unsigned s = m_alignment.size();
+	ar & boost::serialization::make_nvp("Alignment-size", s);
+
+	// Individual comparisons
 	ar & make_nvp("Cmp_results", m_cmp_results);
     }
 
@@ -547,19 +552,19 @@ void T_Correlated_motions_by_domain_module<ModuleTraits>::compute_transformation
     // rotation of i-th tag
     typename Registration::Matrix   Mi = m_rotations[tags[i]];
     typename Registration::Vector_3 Ti = m_translations[tags[i]];
-    
+
     typename Registration::Matrix   I( Mi.rows(), Mi.cols() );
 
-    
+
     for(unsigned j = 0; j < i; j++){
       // rotation of j-th tag
       typename Registration::Matrix   Mj = m_rotations[tags[j]];
       typename Registration::Vector_3 Tj = m_translations[tags[j]];
-      
+
       // See paper Metrics for 3D rotations: comparison and analysis, Huyin, J Math Imaging Vis, 2009
       typename Registration::Matrix p = I - Mi*Mj.transpose();
       typename Registration::Vector_3 v = Ti-Tj;
-      
+
       // m_cmp_results.push_back( boost::make_tuple( tags[i], tags[j], p.norm() ) );
       Cmp_result r = Cmp_result(tags[i], tags[j],  // domains
 				m_lrmsds[ tags[i] ], m_lrmsds[ tags[j] ],  // their lrmsd

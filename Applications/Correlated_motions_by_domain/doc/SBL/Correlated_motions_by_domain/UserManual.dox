@@ -64,7 +64,7 @@ latter case, since the sequences may differ, an alignment is in order.
 
 
 \li Several metrics to compare two rotations exist, see \cite huynh2009metrics .
-In the sequel, we use \eql{\Phi_5}. This  distance, which is a number 
+In the sequel, we use \eql{\Phi_5}. This  distance, which is a number
 in \eql{[0, 2\sqrt{2}]}. It is defined from the matrix Frobenius norm as follows:
 
 \anchor eq-phi-five
@@ -82,7 +82,7 @@ the optimal rigid motion faces a degeneracy.
 
 
 \sbl_begin{remark}
-As shown in  \cite huynh2009metrics, various other metrics 
+As shown in  \cite huynh2009metrics, various other metrics
 \eql{\Phi_2,\dots,\Phi_4} are functions of \eql{\Phi_5}. Thus, we only report \eql{\Phi_5}.
 \sbl_end{remark}
 
@@ -123,7 +123,7 @@ the information for all comparisons performed.  This file is best
 parsed with PALSE.
 
 In this XML file, an individual comparison for two domains provides
-six pieces of information:
+the following pieces of information:
 
 \li Domain1: the first domain
 \li Domain2: the second domain
