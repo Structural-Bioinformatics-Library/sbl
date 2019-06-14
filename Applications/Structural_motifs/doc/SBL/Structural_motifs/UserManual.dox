@@ -518,7 +518,6 @@ T_Structural_motifs_workflow:
 
 \dotfile "sbl-structural-motifs-chains-apurva__workflow.dot"
 
-
 \section sec-structural-motifs-using-jupyter   Jupyter demo
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 

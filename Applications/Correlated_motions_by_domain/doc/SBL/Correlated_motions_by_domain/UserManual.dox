@@ -186,6 +186,13 @@ The analysis  carried out involves  the following elementary steps:
 \section sec-Correlated_motions_by_domain-code  Programmer's Workflow
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+Correlated motions workflow:
+
+\anchor fig-correlated-motions-workflow
+
+\dotfile "sbl-comodo-domainsW-atomic__workflow.dot"
+
+
 \section sec-Correlated_motions_by_domain-depend  External dependencies
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
