@@ -117,16 +117,20 @@ class Structural_motifs_computer:
         database.load_from_directory(odir, "trsf-correlations.xml")
 
         # Get information
-        tmp1 = database.get_all_data_values_from_database("Comodo-stats/Label_label_distances/coordinates/item/Domain1")
+        tmp1 = database.get_all_data_values_from_database("Comodo-stats/Cmp_results/coordinates/item/Domain1")
         domains_1 = PALSE_DS_manipulator.convert_listoflists_to_list(tmp1)
 
-        tmp2 = database.get_all_data_values_from_database("Comodo-stats/Label_label_distances/coordinates/item/Domain2")
+        tmp2 = database.get_all_data_values_from_database("Comodo-stats/Cmp_results/coordinates/item/Domain2")
         domains_2 = PALSE_DS_manipulator.convert_listoflists_to_list(tmp1)
 
-        tmpd = database.get_all_data_values_from_database("Comodo-stats/Label_label_distances/coordinates/item/Distance")
-        distances = PALSE_DS_manipulator.convert_listoflists_to_list(tmpd)
+        tmpd = database.get_all_data_values_from_database("Comodo-stats/Cmp_results/coordinates/item/Distance-rotation")
+        distances_rot = PALSE_DS_manipulator.convert_listoflists_to_list(tmpd)
 
-        print(len(domains_1), len(domains_2), len(distances))
+        tmpd = database.get_all_data_values_from_database("Comodo-stats/Cmp_results/coordinates/item/Distance-translation")
+        distances_trsl = PALSE_DS_manipulator.convert_listoflists_to_list(tmpd)
+
+        print("Length of data structures containing domains_1/domains_2/distances_rotations/distances_translations:")
+        print(len(domains_1), len(domains_2), len(distances_rot), len(distances_trsl))
 
 
     def run(self):

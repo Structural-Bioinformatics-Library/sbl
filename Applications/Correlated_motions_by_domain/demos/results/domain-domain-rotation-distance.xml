@@ -1,5 +1,8 @@
-<item class_id="3" tracking_level="0" version="0">
-  <Domain1>A_ACRB_DN</Domain1>
-  <Domain2>A_ACRB_DC</Domain2>
-  <Distance>2.20287159166206514e+00</Distance>
-</item>
+			<item class_id="3" tracking_level="0" version="0">
+				<Domain1>A_CDR3</Domain1>
+				<Domain2>A_CDR1</Domain2>
+				<lRMSD1>3.81154538800104392e+00</lRMSD1>
+				<lRMSD2>2.26966325341404618e+00</lRMSD2>
+				<Distance-rotation>1.83275250807724421e+00</Distance-rotation>
+				<Distance-translation>1.89912193084327114e+01</Distance-translation>
+			</item>

@@ -124,12 +124,13 @@ class T_Correlated_motions_by_domain_module;
   */
 
 
-// xfc
-// We define a triple and the associated serialization operator: used to serialize the vector of all
-// possible comparisons
-template<class F, class S, class T> class My_tuple : public boost::tuple<F,S,T> {
+// We define a four-tuple and the associated serialization operator: 
+// used to serialize the vector containing the results for all possible comparisons
+template<class D1, class D2, class RMSD1, class RMSD2, class DISTR, class DISTT> 
+class My_tuple : public boost::tuple<D1,D2,RMSD1,RMSD2,DISTR,DISTT> {
 public:
-  My_tuple(F f, S s, T t) :  boost::tuple<F,S,T>(f,s,t) {}
+  My_tuple(D1 d1, D2 d2, RMSD1 r1, RMSD2 r2, DISTR distr, DISTT distt) :  
+    boost::tuple<D1,D2,RMSD1,RMSD2,DISTR,DISTT>(d1,d2,r1,r2,distr,distt) {}
 
   friend class boost::serialization::access;
   template<class archive>   void serialize(archive& ar, const unsigned int version)
@@ -137,7 +138,12 @@ public:
         using boost::serialization::make_nvp;
 	ar & boost::serialization::make_nvp("Domain1" , get<0>(*this)  );
 	ar & boost::serialization::make_nvp("Domain2", get<1>(*this)  );
-	ar & boost::serialization::make_nvp("Distance" , get<2>(*this)  );
+	
+	ar & boost::serialization::make_nvp("lRMSD1" , get<2>(*this)  );
+	ar & boost::serialization::make_nvp("lRMSD2" , get<3>(*this)  );
+	
+	ar & boost::serialization::make_nvp("Distance-rotation" , get<4>(*this)  );
+	ar & boost::serialization::make_nvp("Distance-translation" , get<5>(*this)  );
   }
 };
 
@@ -259,9 +265,9 @@ private:
 
   //! Final DS for the triples  (domain label, domain label, distance)
   // typedef std::pair<Identifier_type, Identifier_type, double> Domain_label_rotation_distance;
-  // typedef boost::tuple<Identifier_type, Identifier_type, double> Label_label_distance;
-  typedef My_tuple<Identifier_type, Identifier_type, double> Label_label_distance;
-  std::vector< Label_label_distance > m_labels_distance_triples;
+  // typedef boost::tuple<Identifier_type, Identifier_type, double> Cmp_result;
+  typedef My_tuple<Identifier_type, Identifier_type, double, double, double, double> Cmp_result;
+  std::vector< Cmp_result > m_cmp_results;
 
   //! \cond INTERNAL_PUBLIC_METHODS
 
@@ -328,7 +334,7 @@ private:
   friend class boost::serialization::access;
   template<class archive>   void serialize(archive& ar, const unsigned int version){
         using boost::serialization::make_nvp;
-	ar & make_nvp("Label_label_distances", m_labels_distance_triples);
+	ar & make_nvp("Cmp_results", m_cmp_results);
     }
 
   //! @}
@@ -508,7 +514,7 @@ void T_Correlated_motions_by_domain_module<ModuleTraits>::compute_transformation
       Registration registration(it->second, m_domains_2[id]);
       m_rotations.insert(std::make_pair(id, registration.get_rotation()));
       m_translations.insert(std::make_pair(id, registration.get_translation()));
-
+      std::cerr << registration.get_translation()  << "\n";
       // Also compute the lrmsd on the fly
       Conformation c1, c2;
       for(std::size_t i = 0; i < it->second.size(); i++)
@@ -539,17 +545,28 @@ void T_Correlated_motions_by_domain_module<ModuleTraits>::compute_transformation
   std::cout << boost::format("Processing %d labels ie %d pairs\n") % n % (n*(n-1)/2);
   for(unsigned i = 0; i < n; i++){
     // rotation of i-th tag
-    typename Registration::Matrix Mi = m_rotations[tags[i]];
+    typename Registration::Matrix   Mi = m_rotations[tags[i]];
+    typename Registration::Vector_3 Ti = m_translations[tags[i]];
+    
     typename Registration::Matrix   I( Mi.rows(), Mi.cols() );
 
+    
     for(unsigned j = 0; j < i; j++){
       // rotation of j-th tag
-      typename Registration::Matrix Mj = m_rotations[tags[j]];
-
+      typename Registration::Matrix   Mj = m_rotations[tags[j]];
+      typename Registration::Vector_3 Tj = m_translations[tags[j]];
+      
       // See paper Metrics for 3D rotations: comparison and analysis, Huyin, J Math Imaging Vis, 2009
       typename Registration::Matrix p = I - Mi*Mj.transpose();
-      // m_labels_distance_triples.push_back( boost::make_tuple( tags[i], tags[j], p.norm() ) );
-      m_labels_distance_triples.push_back( Label_label_distance(tags[i], tags[j], p.norm()) );
+      typename Registration::Vector_3 v = Ti-Tj;
+      
+      // m_cmp_results.push_back( boost::make_tuple( tags[i], tags[j], p.norm() ) );
+      Cmp_result r = Cmp_result(tags[i], tags[j],  // domains
+				m_lrmsds[ tags[i] ], m_lrmsds[ tags[j] ],  // their lrmsd
+				p.norm(),  // distance between rotations
+				sqrt(v.squared_length()) ); // distance between translations
+      m_cmp_results.push_back(r);
+
       //std::cout << boost::format("Label - dist: %10s %10s %10.5f\n") % tags[i] % tags[j] % p.norm();
       //std::cout << boost::format("dist-only: %.3f\n") % p.norm();
      }

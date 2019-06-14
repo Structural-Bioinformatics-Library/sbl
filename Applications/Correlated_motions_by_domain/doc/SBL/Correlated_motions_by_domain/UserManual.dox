@@ -26,13 +26,19 @@ denote:
 When switching from conformation 1 to conformation 2, we wish to assess the coherence of the
 conformational changes undergone by domains A and B.
 
-To see how, denote:
+Assume that the conformational change of domain A (and likewise for B)
+is modeled by a rigid motion, the is the composition of a translation
+and of a rotation.  That is, denote:
 
 \li \eql{R_{A1-A2}} : the rotation associated with the best rigid motion superimposing A1 onto A2.
 
 \li \eql{R_{B1-B2}} : the rotation associated with the best rigid motion superimposing B1 onto B2.
 
-In this application, we study the distances between these  rotations.
+\li \eql{T_{A1-A2}} : the rotation associated with the best rigid motion superimposing A1 onto A2.
+
+\li \eql{T_{B1-B2}} : the rotation associated with the best rigid motion superimposing B1 onto B2.
+
+In this application, we study the distances between these  rotations and translations.
 
 In the general setting, we consider a molecule with n domains, in which
 case we perform n*(n-1)/2 pairwise comparisons -- one comparison for
@@ -58,8 +64,13 @@ latter case, since the sequences may differ, an alignment is in order.
 
 
 \li Several metrics to compare two rotations exist, see \cite huynh2009metrics .
-In the sequel, we use \eql{\Phi_5}. Note that the distance returned is a number
-in \eql{[0, 2\sqrt{2}]}.
+In the sequel, we use \eql{\Phi_5}. This  distance, which is a number 
+in \eql{[0, 2\sqrt{2}]}. It is defined from the matrix Frobenius norm as follows:
+
+\anchor eq-phi-five
+\sbl_eqlc{
+\Phi_5(R_{A1-A2}, R_{A1-A2}) = \mid\mid I_3 - R_{A1-A2}*R_{A1-A2}^t\mid\mid_F.
+}
 
 \li A domain is specified using a list of ranges of a.a. -- as a
 domain is not necessarily connected along the sequence.
@@ -70,6 +81,10 @@ domains involving less than four a.a. -- or when the calculation of
 the optimal rigid motion faces a degeneracy.
 
 
+\sbl_begin{remark}
+As shown in  \cite huynh2009metrics, various other metrics 
+\eql{\Phi_2,\dots,\Phi_4} are functions of \eql{\Phi_5}. Thus, we only report \eql{\Phi_5}.
+\sbl_end{remark}
 
 \subsection sec-Correlated_motions_by_domain-using-input Input and output: specifications
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -92,20 +107,34 @@ An individual calculation requires 5 pieces of information, namely:
 \sbl_end{options}
 
 
+As an illustration, the following examples compares domains of the AcrB protein:
+\code
+sbl-comodo-domainsW-atomic.exe -f data/4dx5-AcrB.pdb --load-chains A -f data/4dx7-AcrB.pdb  --load-chains B --domain data/AcrB_rmsdw_monomer_subdomain_withCoils_ABCchains.spect --alignment seqan -v --output-prefix --log -d results/4dx5-AcrB-A--4dx7-AcrB-B--seqan -p 4
+\endcode
+
+Similarly, the following examples compares regions of an antibody (CDR, coil regions):
+\code
+sbl-comodo-domainsW-atomic.exe -f data/IMGT-1A2Y.pdb --load-chains A -f data/IMGT-1A2Y.pdb  --load-chains B --domain data/1a2y-imgt-cdrs.txt --alignment seqan -v --output-prefix --log -d results/IMGT-1A2Y-A--IMGT-1A2Y-B--seqan -p 4
+\endcode
+
+
 <p><b>Main output.</b>  The main output file is an XML file containing
 the information for all comparisons performed.  This file is best
 parsed with PALSE.
 
 In this XML file, an individual comparison for two domains provides
-three pieces of information:
+six pieces of information:
 
 \li Domain1: the first domain
 \li Domain2: the second domain
+\li lRMSD1: the lRMSD for the pair (A1, A2)
+\li lRMSD2: the lRMSD for the pair (B1, B2)
+\li The distance defined by Eq. \ref eq-phi-five
+\li The norm of the vector \eql{T_{A1-A2} - T_{B1-B2}}
 \li Distance: the distance between the aforementioned roations
 
-As an example:
+An example tuple generated is the following one:
 \include "../demos/results/domain-domain-rotation-distance.xml"
-
 
 
 
