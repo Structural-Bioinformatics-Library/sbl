@@ -239,6 +239,8 @@ private:
 
   Alignment_engine_apurva* m_aligner_apurva;
   Alignment_engine_seqan* m_aligner_seqan;
+  Structure m_struct_1;
+  Structure m_struct_2;
 
   static const std::map<std::string, char> s_t_to_o;
 
@@ -603,25 +605,25 @@ inline std::vector<std::pair<typename T_Correlated_motions_by_domain_module<Modu
 			     typename T_Correlated_motions_by_domain_module<ModuleTraits>::Particle_type*> >
 T_Correlated_motions_by_domain_module<ModuleTraits>::align(void)
 {
-  Structure struct_1;
+  this->m_struct_1.clear();
   for(std::size_t i = 0; i < this->m_particles_1->size(); i++)
     if((*this->m_particles_1)[i].atom_name().compare("CA") == 0)
-      struct_1.push_back(Alignment_item((*this->m_particles_1)[i]));
-  Structure struct_2;
+      this->m_struct_1.push_back(Alignment_item((*this->m_particles_1)[i]));
+  this->m_struct_2.clear();
   for(std::size_t i = 0; i < this->m_particles_2->size(); i++)
     if((*this->m_particles_2)[i].atom_name().compare("CA") == 0)
-      struct_2.push_back(Alignment_item((*this->m_particles_2)[i]));
+      this->m_struct_2.push_back(Alignment_item((*this->m_particles_2)[i]));
 
   typename Alignment_engine_seqan::Alignment_type res;
   if(Self::s_alignment_type.compare("seqan") == 0)
     {
-      this->m_aligner_seqan = new Alignment_engine_seqan(struct_1, struct_2);
+      this->m_aligner_seqan = new Alignment_engine_seqan(this->m_struct_1, this->m_struct_2);
       this->m_aligner_seqan->align();
       res = this->m_aligner_seqan->get_alignment();
     }
   else if(Self::s_alignment_type.compare("apurva") == 0)
     {
-      this->m_aligner_apurva = new Alignment_engine_apurva(struct_1, struct_2);
+      this->m_aligner_apurva = new Alignment_engine_apurva(this->m_struct_1, this->m_struct_2);
       this->m_aligner_apurva->align();
       res = this->m_aligner_apurva->get_alignment();
     }
@@ -635,11 +637,11 @@ T_Correlated_motions_by_domain_module<ModuleTraits>::align(void)
       std::map<unsigned, unsigned> res_id_to_index_map_one;
       std::map<unsigned, unsigned> res_id_to_index_map_two;
 
-      for(std::size_t i = 0; i < struct_1.size(); i++)
-        res_id_to_index_map_one[struct_1[i].residue_sequence_number()] = i;
+      for(std::size_t i = 0; i < this->m_struct_1.size(); i++)
+        res_id_to_index_map_one[this->m_struct_1[i].residue_sequence_number()] = i;
 
-      for(std::size_t i = 0; i < struct_2.size(); i++)
-        res_id_to_index_map_two[struct_2[i].residue_sequence_number()] = i;
+      for(std::size_t i = 0; i < this->m_struct_2.size(); i++)
+        res_id_to_index_map_two[this->m_struct_2[i].residue_sequence_number()] = i;
       std::ifstream in(Self::s_alignment_file.c_str());
       std::string line;
       while(std::getline(in, line))
@@ -669,7 +671,7 @@ T_Correlated_motions_by_domain_module<ModuleTraits>::align(void)
       if(res[i].first < 0 || res[i].second < 0)
 	this->m_nb_misaligned++;
       else
-	alignment.push_back(std::make_pair(struct_1[res[i].first].particle, struct_2[res[i].second].particle));
+	alignment.push_back(std::make_pair(this->m_struct_1[res[i].first].particle, this->m_struct_2[res[i].second].particle));
     }
   this->m_nb_aligned = alignment.size();
   return alignment;
@@ -750,11 +752,10 @@ report(const std::string& prefix)
 {
   //Dot graph
   // todo Tom: bug in m_aligner_seqan->print_alignment(dot_out)
-/*
-Program received signal SIGSEGV, Segmentation fault.
-0x0000000000826d60 in SBL::Models::T_Atom_with_flat_info<double>::residue_name[abi:cxx11]() const (this=0x3)
-    at /user/fcazals/home/projects/proj-soft/sbl/Models/ParticleTraits/include/SBL/Models/Atom_with_flat_info_traits.hpp:233
-233               assert(this->m_is_built && !this->m_is_fake);
+// Program received signal SIGSEGV, Segmentation fault.
+// 0x0000000000826d60 in SBL::Models::T_Atom_with_flat_info<double>::residue_name[abi:cxx11]() const (this=0x3)
+//     at /user/fcazals/home/projects/proj-soft/sbl/Models/ParticleTraits/include/SBL/Models/Atom_with_flat_info_traits.hpp:233
+// 233               assert(this->m_is_built && !this->m_is_fake);
 
 
   std::ofstream dot_out((prefix + "_alignment.dot").c_str());
@@ -765,7 +766,6 @@ Program received signal SIGSEGV, Segmentation fault.
       std::cerr << "No alignment has been calculated, hence no alignment file is created" << std::endl;
     }
   dot_out.close();
-*/
 
   std::string ofn = prefix + "_trsf-correlations.xml";
   std::ofstream ofs(ofn);
