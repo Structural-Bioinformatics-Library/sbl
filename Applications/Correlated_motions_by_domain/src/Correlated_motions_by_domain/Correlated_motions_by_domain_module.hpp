@@ -524,21 +524,24 @@ void T_Correlated_motions_by_domain_module<ModuleTraits>::compute_transformation
   // Plus storage of lrmsds
 
   LRMSD distance;
-  for(typename std::map<Identifier_type, std::vector<Point_3> >::iterator it = m_domains_1.begin(); it != m_domains_1.end(); it++)
+typename std::map<Identifier_type, std::vector<Point_3> >::iterator 
+  itb = m_domains_1.begin(), ite = m_domains_1.end();
+  for(; itb != ite; itb++)
     {
-      Identifier_type id = it->first;// id is common to both structures
+      Identifier_type id = itb->first;// id is common to both structures
       // Registration from which we extract the rotation matrix
-      Registration registration(it->second, m_domains_2[id]);
+      Registration registration(itb->second, m_domains_2[id]);
+      
       m_rotations.insert(std::make_pair(id, registration.get_rotation()));
       m_translations.insert(std::make_pair(id, registration.get_translation()));
       // std::cerr << registration.get_translation()  << "\n";
       // Also compute the lrmsd on the fly
       Conformation c1, c2;
-      for(std::size_t i = 0; i < it->second.size(); i++)
+      for(std::size_t i = 0; i < itb->second.size(); i++)
 	{
-	  c1.push_back(it->second[i].x());
-	  c1.push_back(it->second[i].y());
-	  c1.push_back(it->second[i].z());
+	  c1.push_back(itb->second[i].x());
+	  c1.push_back(itb->second[i].y());
+	  c1.push_back(itb->second[i].z());
 	  c2.push_back(m_domains_2[id][i].x());
 	  c2.push_back(m_domains_2[id][i].y());
 	  c2.push_back(m_domains_2[id][i].z());
