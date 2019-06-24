@@ -64,9 +64,10 @@
 #include <SBL/CSB/Alignment_engine_structures_apurva.hpp>
 #endif
 
-#ifndef _SBL_CSB_ALIGNMENT_ENGINE_STRUCTURES_KPAX_HPP_
-#include <SBL/CSB/Alignment_engine_structures_kpax.hpp>
-#endif
+// #ifndef _SBL_CSB_ALIGNMENT_ENGINE_STRUCTURES_KPAX_HPP_
+// #include <SBL/CSB/Alignment_engine_structures_kpax.hpp>
+// #endif
+
 
 #ifndef _BOOST_TUPLE_TUPLE_COMPARISON_HPP_
 #define _BOOST_TUPLE_TUPLE_COMPARISON_HPP_
@@ -126,10 +127,10 @@ class T_Correlated_motions_by_domain_module;
 
 // We define a four-tuple and the associated serialization operator:
 // used to serialize the vector containing the results for all possible comparisons
-template<class LabelType> class My_tuple : public boost::tuple<LabelType,LabelType,double,double,double,double>{
+template<class LabelType> class My_tuple : public boost::tuple<LabelType,LabelType,unsigned,unsigned,double,double,double,double>{
 public:
-  My_tuple(LabelType d1, LabelType d2, double  rmsd1, double rmsd2, double dist_rot, double dist_trsl) :
-    boost::tuple<LabelType,LabelType,double,double,double,double>(d1,d2,rmsd1,rmsd2,dist_rot,dist_trsl) {}
+  My_tuple(LabelType d1, LabelType d2, unsigned size1, unsigned size2, double  rmsd1, double rmsd2, double dist_rot, double dist_trsl) :
+    boost::tuple<LabelType,LabelType,unsigned,unsigned,double,double,double,double>(d1,d2,size1,size2,rmsd1,rmsd2,dist_rot,dist_trsl) {}
 
   friend class boost::serialization::access;
   template<class archive>   void serialize(archive& ar, const unsigned int version)
@@ -137,12 +138,15 @@ public:
         using boost::serialization::make_nvp;
 	ar & boost::serialization::make_nvp("Domain1", get<0>(*this)  );
 	ar & boost::serialization::make_nvp("Domain2", get<1>(*this)  );
+	
+	ar & boost::serialization::make_nvp("Size1", get<2>(*this)  );
+	ar & boost::serialization::make_nvp("Size2", get<3>(*this)  );
+	
+	ar & boost::serialization::make_nvp("lRMSD1" , get<4>(*this)  );
+	ar & boost::serialization::make_nvp("lRMSD2" , get<5>(*this)  );
 
-	ar & boost::serialization::make_nvp("lRMSD1" , get<2>(*this)  );
-	ar & boost::serialization::make_nvp("lRMSD2" , get<3>(*this)  );
-
-	ar & boost::serialization::make_nvp("Distance-rotation" , get<4>(*this)  );
-	ar & boost::serialization::make_nvp("Distance-translation" , get<5>(*this)  );
+	ar & boost::serialization::make_nvp("Distance-rotation" , get<6>(*this)  );
+	ar & boost::serialization::make_nvp("Distance-translation" , get<7>(*this)  );
   }
 };
 
@@ -258,6 +262,7 @@ private:
   //! Mapping  a label to the associated Ca
   std::map<Identifier_type, std::vector<Point_3> > m_domains_1;
   std::map<Identifier_type, std::vector<Point_3> > m_domains_2;
+  std::map<Identifier_type, unsigned> m_domains_sizes;
 
   //! Output DS: for each domain, identified by its label,  we store translation / rotation / lrmsd
   std::map<Identifier_type, typename Registration::Matrix> m_rotations;
@@ -474,20 +479,25 @@ void T_Correlated_motions_by_domain_module<ModuleTraits>::prepare_domains()
 
   // Check sizes of domains and removing those whose size is < m_min_motif_size
   std::cerr << "Process alignment of size  " << m_alignment.size() << "\n";
-  std::vector<unsigned> sizes;
+  
   std::vector<unsigned> small_domains_sizes;
   std::vector<Identifier_type> small_domains_names;
 
-  typename std::map<Identifier_type, std::vector<Point_3> >::iterator itb = m_domains_1.begin(), ite = m_domains_1.end();
+  typename std::map<Identifier_type, std::vector<Point_3> >::iterator 
+    itb = m_domains_1.begin(), ite = m_domains_1.end();
+  unsigned num_aa = 0;
   for(; itb != ite; itb++) {
-    sizes.push_back( (*itb).second.size() );
+    unsigned s = (*itb).second.size(); num_aa += s;
+    m_domains_sizes.insert( std::make_pair( (*itb).first, s ) );
+    
     if ( (*itb).second.size() < m_min_motif_size) {
       small_domains_sizes.push_back( (*itb).second.size() );
       small_domains_names.push_back( (*itb).first );
       }
     }
-  unsigned total = std::accumulate(sizes.begin(), sizes.end(), 0);
-  assert(total == m_alignment.size());
+  // check that all aligned a.a. are in some domain
+  assert(num_aa == m_alignment.size());
+
 
   if (small_domains_sizes.size() > 0)
     std::cout << "\nSmall domains with <= " <<  m_min_motif_size << " a.a. removed:";
@@ -555,20 +565,24 @@ void T_Correlated_motions_by_domain_module<ModuleTraits>::compute_transformation
     typename Registration::Matrix   Mi = m_rotations[tags[i]];
     typename Registration::Vector_3 Ti = m_translations[tags[i]];
 
-    typename Registration::Matrix   I( Mi.rows(), Mi.cols() );
-
-
+    typename Registration::Matrix   I = Registration::Matrix::Identity( Mi.rows(), Mi.cols() );
+    
     for(unsigned j = 0; j < i; j++){
       // rotation of j-th tag
       typename Registration::Matrix   Mj = m_rotations[tags[j]];
       typename Registration::Vector_3 Tj = m_translations[tags[j]];
 
       // See paper Metrics for 3D rotations: comparison and analysis, Huyin, J Math Imaging Vis, 2009
-      typename Registration::Matrix p = I - Mi*Mj.transpose();
+      typename Registration::Matrix p = I - Mi*(Mj.transpose());
+      
       typename Registration::Vector_3 v = Ti-Tj;
 
       // m_cmp_results.push_back( boost::make_tuple( tags[i], tags[j], p.norm() ) );
       Cmp_result r = Cmp_result(tags[i], tags[j],  // domains
+				
+				m_domains_sizes[tags[i]],
+				m_domains_sizes[tags[j]],
+				
 				m_lrmsds[ tags[i] ], m_lrmsds[ tags[j] ],  // their lrmsd
 				p.norm(),  // distance between rotations
 				sqrt(v.squared_length()) ); // distance between translations
