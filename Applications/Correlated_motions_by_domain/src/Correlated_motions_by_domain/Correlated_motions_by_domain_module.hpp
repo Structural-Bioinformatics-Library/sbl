@@ -720,7 +720,8 @@ add_options(void)const
 {
   boost::program_options::options_description options("Comodo");
   options.add_options()
-    ("alignment", boost::program_options::value<std::string>(&Self::s_alignment_type)->default_value("seqan"),"Alignment algorithm (seqan is default, precomp, apurva or kpax)")
+    //("alignment", boost::program_options::value<std::string>(&Self::s_alignment_type)->default_value("seqan"),"Alignment algorithm (seqan is default, precomp, apurva or kpax)")
+    ("alignment", boost::program_options::value<std::string>(&Self::s_alignment_type)->default_value("seqan"),"Alignment algorithm (seqan is default, precomp, apurva)")
     ("align-file", boost::program_options::value<std::string>(&Self::s_alignment_file),"When precomp is selected, file path to the alignment file")
     // ("bif-viewer",
     //  boost::program_options::value<std::string>(&Self::s_bif_viewer_name)->default_value("none"), "Viewer for the binary interfaces graph (vmd or pymol or none)")
