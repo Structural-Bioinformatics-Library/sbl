@@ -29,7 +29,7 @@
 
 
 /**
-   \file residue_to_one_letter_code.hpp
+   \file include/SBL/CSB/residue_to_one_letter_code.hpp
    \brief converter from 3 letters to 1 letter code for residues.
    \author Frederic Cazals and Tom Dreyfus and Romain Tetley
    \details
