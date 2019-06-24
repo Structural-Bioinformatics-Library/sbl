@@ -750,14 +750,6 @@ void
 T_Correlated_motions_by_domain_module<ModuleTraits>::
 report(const std::string& prefix)
 {
-  //Dot graph
-  // todo Tom: bug in m_aligner_seqan->print_alignment(dot_out)
-// Program received signal SIGSEGV, Segmentation fault.
-// 0x0000000000826d60 in SBL::Models::T_Atom_with_flat_info<double>::residue_name[abi:cxx11]() const (this=0x3)
-//     at /user/fcazals/home/projects/proj-soft/sbl/Models/ParticleTraits/include/SBL/Models/Atom_with_flat_info_traits.hpp:233
-// 233               assert(this->m_is_built && !this->m_is_fake);
-
-
   std::ofstream dot_out((prefix + "_alignment.dot").c_str());
   if(this->m_aligner_seqan != NULL)          this->m_aligner_seqan->print_alignment(dot_out);
   else if(this->m_aligner_apurva != NULL)    this->m_aligner_apurva->print_alignment(dot_out);
