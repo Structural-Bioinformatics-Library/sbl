@@ -182,9 +182,35 @@ initialize(void)
 
   comodo_module.get_first_particles() = new typename Comodo_module::Particles_container();
   comodo_module.get_second_particles() = new typename Comodo_module::Particles_container();
+
+  assert(this->m_molecule_loader-> get_number_of_loaded_geometric_models() == 2);
+  if (this->m_molecule_loader-> get_number_of_loaded_geometric_models() != 2) {
+    std::cerr << this->m_molecule_loader-> get_number_of_loaded_geometric_models()
+	      << " PDB files have been loaded while exactly 2 are expected !"
+	      << std::endl;
+    exit(EXIT_FAILURE);
+  }
   
+  if (Traits::Label_traits::get_number_of_sets_of_labels() == 0) {
+    std::cerr << "At least 1 spec for domain labels has to be specifid, none has been specified !"
+	      << std::endl;
+    exit(EXIT_FAILURE);
+  }
+  
+  if (Traits::Label_traits::get_number_of_sets_of_labels() > 2) {
+    std::cerr << "At most 2 specs for domain labels have to be specifid, "
+	      << Traits::Label_traits::get_number_of_sets_of_labels()
+	      << " have been specified !"
+	      << std::endl;
+    exit(EXIT_FAILURE);
+  }
   Particles_builder()(this->m_molecule_loader->get_geometric_model(0),
 		      std::back_inserter(*comodo_module.get_first_particles()));
+  
+  if (Traits::Label_traits::get_number_of_sets_of_labels() == 2) {
+    Traits::Label_traits::set_current_set_of_labels_index(1);
+  }
+  
   Particles_builder()(this->m_molecule_loader->get_geometric_model(1),
 		      std::back_inserter(*comodo_module.get_second_particles()));
 

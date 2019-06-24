@@ -171,6 +171,11 @@ namespace SBL
 	Self::s_current_set_of_labels_index = i;
       }
 
+      inline static std::size_t get_number_of_sets_of_labels(void)
+      {
+	return Self::s_number_of_primitive_labels.size();
+      }
+      
       //! \brief Functor returning a pair classifying a particle.
       //! \details The first member is a boolean checking that the input particle is a partner.
       //! The second member is the corresponding primitive label.
