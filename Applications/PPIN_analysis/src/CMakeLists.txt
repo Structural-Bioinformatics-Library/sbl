@@ -18,10 +18,10 @@ set (CMAKE_BUILD_TYPE Debug)
 
   set(CFILES Application_manager_blind.cpp)
   add_library (Base STATIC ${CFILES})
-
-  add_executable(blind.exe blind.cpp )
+  
+  add_executable(sbl-ppin-gen-Markov-transition-matrix.exe  sbl-ppin-gen-Markov-transition-matrix.cpp)
 
   set(LIBS boost_program_options boost_regex)
 
-  target_link_libraries(blind.exe Base ${LIBS})
+  target_link_libraries(sbl-ppin-gen-Markov-transition-matrix.exe Base ${LIBS})
 

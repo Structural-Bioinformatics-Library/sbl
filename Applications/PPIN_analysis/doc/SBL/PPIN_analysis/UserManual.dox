@@ -16,8 +16,62 @@ Here, you should provide the User Manual of your package.
 \section sec-PPIN_analysis-goals  Goals: bla bla
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+Consider:
+
+1. A PPIN modeled as a graph, denoted G
+2. A list of proteins called the sources, denoted S
+3. A list of proteins called the targets, denoted T
+
+This packages determines the proximity of nodes in S and T by analysing path of G joining these nodes.
+
+
+For a node from G in general (and S in particular) : let hit(s) be the vector of hitting probas for nodes in T.
+
+Consider a pair (s in S, t in T)
+Output 1: ranks the pairs of nodes (s,t) according to their proximity in graph G.
+
+
 \section sec-PPIN_analysis-using  Using PPIN_analysis
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The workflow involves three main steps:
+
+1. Generation of the Markov transition matrix from the graph
+
+Program: sbl-ppin-gen-Markov-transition-matrix.cpp
+Input: graph G  + the sets S and T
+Output: the transition matrix -- details later.
+
+todo gs: write the equations into latex
+todo gs: give an example command line
+
+Example command line:
+\verbatim
+todo sbl-ppin-gen-Markov-transition-matrix.exe bla bla
+\endverbatim
+
+2. Calculation of the stationary distribution with restart using marmote.
+
+Program: sbl-ppin-gen-hit-vectors.cpp
+
+Input: the transition matrix + the node sets S and T
+
+Output: the vector hit(s) for each node s in S. Format:  a set of triples (s,t,proba_st) in a text file
+todo gs: send fc the instruction to install marmote
+todo fc: adjust the makefile
+
+
+Example command line:
+\verbatim
+todo bla bla
+\endverbatim
+
+3. Plot of results in terms of
+
+Program: ??? 
+Input:
+Output:
+
 
 \subsection sec-PPIN_analysis-using-prereqs Pre-requisites
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
