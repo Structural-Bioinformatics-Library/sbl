@@ -216,12 +216,24 @@ specifying if necessary the template they are following (keyword
 
 \include "../demos/data/1a2y-imgt-cdrs.txt"
 
-Note that the complementary region is denoted
-"*". When only one symbol "*" is found, all the complementary region
-is grouped under one label. When two symbols ("**") are found, one
-label is created for each connected component. The name for each label
-is the number of the connected component (starting at 1). Note also
-that there is always a created label for all residues in the
+\subsection sec-MolecularSystemLabelsTraits-labels-coil Labels and their complement aka coil regions
+
+The previous example illustrates an interesting feature, as one specifies
+\li regions -- the CDR
+\li the complement of these regions, with the directive COIL.
+
+The COIL directive can be used in three ways:
+
+
+\li COIL *: a single star symbol ("*") means that all the
+complementary regions of the specified regions are grouped under a
+unique label.
+
+\li COIL **: two star symbols ("**") are found, one label is created
+for each connected component. The name for each label is the number of
+the connected component (starting at 1).
+
+Note also that there is always a created label for all residues in the
 complementary that are located after the residue with the largest id
 in the specification file, even if there is no such residue in the
 input PDB file.

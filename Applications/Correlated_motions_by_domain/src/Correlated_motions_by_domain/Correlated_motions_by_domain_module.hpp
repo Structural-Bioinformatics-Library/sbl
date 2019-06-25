@@ -193,8 +193,10 @@ private:
   typedef SBL::GT::T_Point_cloud_rigid_registration_3<double>            Registration;
   typedef typename Registration::Point_3                                 Point_3;
 
-  struct Alignment_item
+  class Alignment_item
   {
+    public:
+    
     Particle_type* particle;
     Alignment_item(Particle_type& p) : particle(&p) {}
     char get_name(void)const
@@ -204,20 +206,31 @@ private:
 	return 'X';
       return it->second;
     }
-    int residue_sequence_number(void)const
-    {
-      return particle->residue_sequence_number();
-    }
+    std::string get_residue_name() const {return particle->residue_name();}
+    int residue_sequence_number(void)const{return particle->residue_sequence_number();}
+    
     double x(void)const {return particle->x();}
     double y(void)const {return particle->y();}
     double z(void)const {return particle->z();}
+
+    friend  std::ostream& operator<<(std::ostream& out, const Alignment_item& ai){
+      out << boost::format("(%s,%d)") % ai.get_residue_name() % ai.residue_sequence_number();
+      return out;
+    }
   };
+
   class Structure : public std::vector<Alignment_item>
   {
   public:
     typedef Alignment_item               Alignment_unit;
     typedef char                         Alignment_unit_name;
     typedef int                          Alignment_unit_rep;
+    
+    std::ostream& operator<<(std::ostream& out){
+      for(unsigned i=0; i<this->size(); i++)
+	out << (*this)[i];
+      return out;
+      }
   };
 
   //! Sequence alignment algorithm
@@ -465,13 +478,13 @@ void T_Correlated_motions_by_domain_module<ModuleTraits>::prepare_domains()
     Identifier_type id = this->m_label_identifier(* m_alignment[i].first);
 
     typename std::map<Identifier_type, std::vector<Point_3> >::iterator find_1 = m_domains_1.find(id);
-    // Create/insert container for Ca of this domain
+    // Create/insert container for Ca of this domain, and update find_1 for the next instruction
     if(find_1 == m_domains_1.end()) find_1 = m_domains_1.insert(std::make_pair(id, std::vector<Point_3>())).first;
     // Expand container of known domain
     find_1->second.push_back(Point_3(m_alignment[i].first->x(), m_alignment[i].first->y(), m_alignment[i].first->z()));
 
     typename std::map<Identifier_type, std::vector<Point_3> >::iterator find_2 = m_domains_2.find(id);
-    // Create/insert container for Ca of this domain
+    // Create/insert container for Ca of this domain, and update find_2 for the next instruction
     if(find_2 == m_domains_2.end()) find_2 = m_domains_2.insert(std::make_pair(id, std::vector<Point_3>())).first;
     // Expand container of known domain
     find_2->second.push_back(Point_3(m_alignment[i].second->x(), m_alignment[i].second->y(), m_alignment[i].second->z()));
@@ -769,8 +782,19 @@ T_Correlated_motions_by_domain_module<ModuleTraits>::
 report(const std::string& prefix)
 {
   std::ofstream dot_out((prefix + "_alignment.dot").c_str());
-  if(this->m_aligner_seqan != NULL)          this->m_aligner_seqan->print_alignment(dot_out);
-  else if(this->m_aligner_apurva != NULL)    this->m_aligner_apurva->print_alignment(dot_out);
+  std::ofstream txt_out((prefix + "_alignment.txt").c_str());
+  
+  if(this->m_aligner_seqan != NULL){
+    std::cout << "First seq:"  << this->m_aligner_seqan->get_first_sos() << "\n\n";
+    std::cout << "Second seq:" << this->m_aligner_seqan->get_second_sos()  << "\n\n";
+    
+    this->m_aligner_seqan->print_alignment(dot_out);
+    this->m_aligner_seqan->print_txt_alignment(txt_out);
+  }
+  else if(this->m_aligner_apurva != NULL) {
+    this->m_aligner_apurva->print_alignment(dot_out);
+    this->m_aligner_apurva->print_txt_alignment(txt_out);
+  }
   else
     {
       std::cerr << "No alignment has been calculated, hence no alignment file is created" << std::endl;

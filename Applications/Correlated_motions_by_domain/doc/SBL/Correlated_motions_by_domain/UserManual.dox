@@ -62,9 +62,12 @@ the same molecule, or two conformations of homologous proteins. In the
 latter case, since the sequences may differ, an alignment is in order.
 We offer the following options to perform a global alignment: either a
 sequence based alignment using seqan (package
-\sbl_ref_package{Alignment_engines}) , or structure based alignments
-using Apurva (package \sbl_ref_package{Apurva}) or Kpax (package
-\sbl_ref_package{Iterative_alignment}).
+\sbl_ref_package{Alignment_engines}) , or the structure based alignment
+using Apurva (package \sbl_ref_package{Apurva}).
+
+\sbl_begin{comment}
+ or Kpax (package \sbl_ref_package{Iterative_alignment}).
+\sbl_end{comment}
 
 \li Several metrics to compare two rotations exist, see \cite huynh2009metrics .
 In the sequel, we use \eql{\Phi_5}. This  distance, which is a number
