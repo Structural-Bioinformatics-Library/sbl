@@ -16,6 +16,7 @@ Here, you should provide the User Manual of your package.
 \section sec-PPIN_analysis-goals  Goals: bla bla
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+SUBSECTION What
 Consider:
 
 1. A PPIN modeled as a graph, denoted G
@@ -30,6 +31,16 @@ For a node from G in general (and S in particular) : let hit(s) be the vector of
 Consider a pair (s in S, t in T)
 Output 1: ranks the pairs of nodes (s,t) according to their proximity in graph G.
 
+
+SUBSECTION Data
+
+todo gs: rename these files so as to make the names explicit:
+-rw-r--r-- 1 gsalessa abs 737143 Jun 25 18:25 ppi.in			ppi_mint_version_may_2019.txt
+-rw-r--r-- 1 gsalessa abs     35 Jun 25 18:25 source_proteins.in	sources_cancer_4.in
+-rw-r--r-- 1 gsalessa abs    775 Jun 25 18:25 target_proteins.in	targets_cancer_35.in
+
+todo gs: add them under git
+NB: the example command lines below should use these filenames
 
 \section sec-PPIN_analysis-using  Using PPIN_analysis
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
