@@ -1,0 +1,44 @@
+/**
+\sbl_new_Integrated_package{PPIN_analysis, F. Cazals and D. Mazauric and G. Sales Santa Cruz, Here you should put an abstract of your package}
+*/
+
+/**
+\sbl_start_package_user_manual{PPIN_analysis}
+
+\sbl_add_logo_legend{PPIN_analysis}
+
+\sbl_add_authors{F. Cazals and D. Mazauric and G. Sales Santa Cruz}
+
+\tableofcontents
+
+Here, you should provide the User Manual of your package.
+
+\section sec-PPIN_analysis-goals  Goals: bla bla
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\section sec-PPIN_analysis-using  Using PPIN_analysis
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-PPIN_analysis-using-prereqs Pre-requisites
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\subsection sec-PPIN_analysis-using-input Input: Specifications and File Types
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\subsection sec-PPIN_analysis-using-output Output: Specifications and File Types
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\section sec-PPIN_analysis-plugins  Visualization, Plugins, GUIs
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\section sec-PPIN_analysis-algos   Algorithms and Methods
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\section sec-PPIN_analysis-code  Programmer's Workflow
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\section sec-PPIN_analysis-depend  External dependencies
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\sbl_end_package_user_manual{PPIN_analysis}
+*/
