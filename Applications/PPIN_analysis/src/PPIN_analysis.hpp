@@ -1,0 +1,313 @@
+#ifndef _PPIN_analysis_hpp_
+#define _PPIN_analysis_hpp_
+
+
+// #ifndef _BOOST_GRAPH_VISITORS_HPP_
+// #define _BOOST_GRAPH_VISITORS_HPP_
+// #include <boost/graph/visitors.hpp>
+// #endif
+#include <algorithm>
+#include <iterator>
+
+#include <boost/format.hpp>
+#include <boost/graph/topological_sort.hpp>
+
+#include <boost/tokenizer.hpp>
+
+#include<cstdlib>
+//#include<cmath>
+#include<limits>
+
+#include<string>
+#include<map>
+#include<set>
+
+
+#include <boost/config.hpp>
+#include <iostream>
+#include <fstream>
+
+#include <boost/graph/graph_traits.hpp>
+#include <boost/graph/adjacency_list.hpp>
+#include <boost/graph/dijkstra_shortest_paths.hpp>
+
+
+
+// template definition
+//i===============================================================================
+template <class GraphType>
+class T_PPIN_analysis{
+
+public:
+  // Retrieving the types and possibly renaming them
+  typedef GraphType Graph_type;
+  typedef typename boost::graph_traits<Graph_type>::vertex_descriptor Vertex_type;
+  typedef typename boost::graph_traits<Graph_type>::edge_descriptor Edge_type;
+  typedef typename boost::graph_traits<Graph_type>::adjacency_iterator Adjacency_iterator;
+  typedef typename boost::graph_traits<Graph_type>::vertex_iterator Vertex_iterator;
+  typedef typename boost::graph_traits<Graph_type>::edge_iterator  Edge_iterator;
+
+  typedef typename boost::graph_traits<Graph_type>::in_edge_iterator In_edge_iterator;
+  typedef typename boost::graph_traits<Graph_type>::out_edge_iterator Out_edge_iterator;
+  // typedef boost::graph_traits < Graph >::out_edge_iterator out_edge_iterator;
+  
+  // retrieve more types in particular those of iterators
+  // http://programmingexamples.net/wiki/Boost/BGL/BidirectionalGraph
+  
+  // todo: define output types
+
+protected:
+
+  std::map<std::string, int> m_protein_index_by_name;
+  std::map<int, std::string> m_protein_name_by_index;
+  std::set<std::string> m_proteins;
+  std::vector<std::vector<double>> m_ppi;
+  std::set<int> m_source;
+  std::set<int> m_target;
+  std::vector<std::vector<double>> m_mc_base; 
+
+public:
+
+  void run(double restart_rate);
+  void map_proteins();
+  void load_ppi();
+  void load_target();
+  void load_source();
+  void gen_markov_chain();
+  void gen_mc_restart(double restart_rate);
+  void progress_bar(double percentage);
+
+};
+
+// Implementation
+//i===============================================================================
+
+// The order to call the methods is important
+template <class GraphType>
+void T_PPIN_analysis<GraphType>::run(double restart_rate)
+{
+  map_proteins();
+  load_ppi();
+  load_target();
+  load_source();
+  gen_markov_chain();
+  gen_mc_restart(restart_rate);
+}
+
+template <class GraphType>
+void T_PPIN_analysis<GraphType>::map_proteins()
+{
+
+  std::string protein;
+  
+  std::ifstream f_graph("input/ppi.in");
+  std::ofstream f_protein_map("output/map_protein_name_idx.txt");
+
+  int idx=0;
+
+  while(f_graph >> protein) m_proteins.insert(protein);
+
+  for (std::set<std::string>::iterator i = m_proteins.begin(); i != m_proteins.end(); ++i) {
+    m_protein_index_by_name.insert(std::pair<std::string, int>(*i, idx));
+    m_protein_name_by_index.insert(std::pair<int, std::string>(idx, *i));
+    f_protein_map << *i << "\t" << idx << "\n";
+    idx++;    
+  }
+
+  //Statistics
+  std::cout << "Nodes:\t" << m_proteins.size() << "\n";
+}
+
+
+template <class GraphType>
+void T_PPIN_analysis<GraphType>::load_ppi()
+{
+
+  // initialize the adjacency matrix to represent the ppi
+  int len = m_proteins.size();
+  m_ppi = std::vector<std::vector<double>>(len, std::vector<double>(len, 0));
+
+  std::ifstream f_graph("input/ppi.in");
+  std::string prot1, prot2;
+  int i, j;
+
+  while (f_graph >> prot1 >> prot2) {
+    i = m_protein_index_by_name[prot1];
+    j = m_protein_index_by_name[prot2];
+
+    m_ppi[i][j] = 1;
+    m_ppi[j][i] = 1;
+  }
+
+  // Statistics
+  int sum=0;
+  for (i=0; i<len; ++i)
+    for (j=0; j<len; ++j)
+      sum+=m_ppi[i][j];
+
+  std::cout << "Edges:\t" << sum << "\n";
+}
+
+
+template <class GraphType>
+void T_PPIN_analysis<GraphType>::load_target()
+{
+  std::ifstream f_tar("input/target_proteins.in");
+  std::string protein;
+  int prot_idx, sum=0;
+
+  while (f_tar >> protein) {
+    sum++;
+
+    // Checking if protein is in PPI
+    if (m_proteins.find(protein) == m_proteins.end())
+      continue;
+
+    prot_idx = m_protein_index_by_name[protein];
+    m_target.insert(prot_idx);
+  }
+
+  // Write to file
+  std::ofstream f_out("output/target_idx.txt");
+
+  for (std::set<int>::iterator i = m_target.begin(); i != m_target.end(); i++)
+    f_out << *i << "\n";
+
+  f_out.close();
+
+  // Statistics
+  std::cout << "Target:\t" << m_target.size() << "\tout of " << sum << "\n";
+}
+
+
+template <class GraphType>
+void T_PPIN_analysis<GraphType>::load_source()
+{
+  std::ifstream f_src("input/source_proteins.in");
+  std::string protein;
+  int prot_idx, sum=0;
+
+  while (f_src >> protein) {
+    sum++;
+
+    // Checking if protein is in PPI
+    if (m_proteins.find(protein) == m_proteins.end())
+      continue;
+
+    prot_idx = m_protein_index_by_name[protein];
+
+    // Looking for protein in target set
+    if (m_target.find(prot_idx) != m_target.end()) {
+      sum--;
+      continue;
+    }
+
+    m_source.insert(prot_idx);
+  }
+
+  // Write to file
+  std::ofstream f_out("output/source_idx.txt");
+
+  for (std::set<int>::iterator i = m_source.begin(); i != m_source.end(); i++)
+    f_out << *i << "\n";
+
+  f_out.close();
+
+  // Statistics
+  std::cout << "Source:\t" << m_source.size() << "\tout of " << sum << "\n";
+}
+
+
+// Generates the base Markov Chain with the absorbing states
+template <class GraphType>
+void T_PPIN_analysis<GraphType>::gen_markov_chain()
+{
+  std::ofstream f_out("output/markov_chain.mcl");
+  const int len = m_proteins.size();
+  double sum=0;
+  
+  m_mc_base = m_ppi;
+
+  // Create absorbing states
+  for (std::set<int>::iterator i=m_target.begin(); i!=m_target.end(); i++) {
+    for (int j=0; j<len; j++) {
+      m_mc_base[*i][j] = 0;
+    }
+    m_mc_base[*i][*i] = 1;
+  }
+
+  // Normalize matrix
+  for (int i=0; i<len; i++) {
+    sum=0;
+    for (int j=0; j<len; j++) sum += m_mc_base[i][j];
+    for (int j=0; j<len; j++) m_mc_base[i][j] /= sum;
+  }
+
+  // Write to file
+  f_out.precision(17);
+  f_out << "discrete sparse\n" << len << "\n";
+  for (int i=0; i<len; i++)
+    for (int j=0; j<len; j++)
+      if (m_mc_base[i][j] != 0)
+        f_out << i << "\t" << j << "\t" << m_mc_base[i][j] << "\n";
+  f_out << "stop\n" << *m_source.begin() << "\n";
+}
+
+
+// Generates the Markov Chains with restart embed
+template <class GraphType>
+void T_PPIN_analysis<GraphType>::gen_mc_restart(double restart_rate)
+{
+  const int len = m_proteins.size();
+  std::string fname;
+  std::vector<std::vector<double>> mc_tmp;
+  int n_iter=0;
+
+  std::cout << "\nGenerating Markov Chains...\n";
+
+  // Iterate through all the sources
+  for (std::set<int>::iterator src=m_source.begin(); src!=m_source.end(); src++) {
+    
+    // Show progress
+    n_iter++;
+    progress_bar((double)n_iter/(double)m_source.size());
+
+    // Configure restart keeping the absorbing states
+    mc_tmp = m_mc_base;
+    for (int i=0; i<len; i++) {
+      if (m_target.find(i) != m_target.end()) continue;
+      for (int j=0; j<len; j++) mc_tmp[i][j] *= (1 - restart_rate);
+      mc_tmp[i][*src] += restart_rate;
+    }
+
+    // Print to file
+    fname = "output/markov_chain_restart/mcr_" + std::to_string(*src) + ".mcl";
+    std::ofstream f_out(fname);
+    f_out.precision(17);
+  
+    f_out << "discrete sparse\n" << len << "\n";
+    for (int i=0; i<len; i++)
+      for (int j=0; j<len; j++)
+        if (mc_tmp[i][j] != 0)
+          f_out << i << "\t" << j << "\t" << mc_tmp[i][j] << "\n";
+    f_out << "stop\n" << *src << "\n";    
+
+    // Free memory
+    mc_tmp.clear();
+    
+  }
+
+  std::cout << "\n\n";
+}
+
+
+template <class GraphType>
+void T_PPIN_analysis<GraphType>::progress_bar(double percentage)
+{
+  int val = (int) (percentage * 100), lpad = (int) (percentage * 60), rpad = 60 - lpad;
+  printf ("\r%3d%% [%.*s%*s]", val, lpad, "||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||", rpad, "");
+  fflush (stdout);
+
+}
+
+#endif

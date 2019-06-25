@@ -1,0 +1,27 @@
+project( application_skeleton )
+
+CMAKE_MINIMUM_REQUIRED(VERSION 2.6)
+#SET(CMAKE_CXX_COMPILER /usr/bin/clang)
+#SET(CMAKE_CXX_COMPILER /usr/bin/gcc)
+#SET ( CMAKE_CXX_FLAGS "-H" )
+
+set(CMAKE_ALLOW_LOOSE_LOOP_CONSTRUCTS true)
+set (CMAKE_BUILD_TYPE Debug) 
+
+ 
+# advanced; for backward compatibility
+#if ( COMMAND cmake_policy )
+#  cmake_policy( SET CMP0003 NEW )  
+#endif()
+ 
+
+
+  set(CFILES Application_manager_blind.cpp)
+  add_library (Base STATIC ${CFILES})
+
+  add_executable(blind.exe blind.cpp )
+
+  set(LIBS boost_program_options boost_regex)
+
+  target_link_libraries(blind.exe Base ${LIBS})
+
