@@ -39,7 +39,7 @@ todo gs: rename these files so as to make the names explicit:
 -rw-r--r-- 1 gsalessa abs     35 Jun 25 18:25 source_proteins.in	sources_cancer_4.in
 -rw-r--r-- 1 gsalessa abs    775 Jun 25 18:25 target_proteins.in	targets_cancer_35.in
 
-todo gs: add them under git
+todo gs: git mv
 NB: the example command lines below should use these filenames
 
 \section sec-PPIN_analysis-using  Using PPIN_analysis
