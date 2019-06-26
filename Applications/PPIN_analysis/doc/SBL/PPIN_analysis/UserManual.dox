@@ -68,7 +68,6 @@ Program: sbl-ppin-gen-hit-vectors.cpp
 Input: the transition matrix + the node sets S and T
 
 Output: the vector hit(s) for each node s in S. Format:  a set of triples (s,t,proba_st) in a text file
-todo gs: send fc the instruction to install marmote
 todo fc: adjust the makefile
 
 

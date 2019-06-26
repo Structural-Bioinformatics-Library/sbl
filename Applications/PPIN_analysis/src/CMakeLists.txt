@@ -16,11 +16,12 @@ set (CMAKE_BUILD_TYPE Debug)
  
 
 
-  set(CFILES Application_manager_blind.cpp)
+  set(CFILES Application_manager_Markov_transition_matrix_blind.cpp Application_manager_hit_vectors_blind.cpp)
   add_library (Base STATIC ${CFILES})
   
   add_executable(sbl-ppin-gen-Markov-transition-matrix.exe  sbl-ppin-gen-Markov-transition-matrix.cpp)
-
+  add_executable(sbl-ppin-gen-hit-vectors.exe   sbl-ppin-gen-hit-vectors.cpp)
+  
   set(LIBS boost_program_options boost_regex)
 
   target_link_libraries(sbl-ppin-gen-Markov-transition-matrix.exe Base ${LIBS})

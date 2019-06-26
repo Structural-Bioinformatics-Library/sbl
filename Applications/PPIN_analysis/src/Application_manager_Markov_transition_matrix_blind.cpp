@@ -13,8 +13,7 @@
 #include <boost/regex.hpp>
 #include <boost/format.hpp>
 
-#include "Application_manager_blind.hpp"
-
+#include "Application_manager_Markov_transition_matrix_blind.hpp"
 
 namespace boost_po = boost::program_options;
 
@@ -22,7 +21,7 @@ namespace boost_po = boost::program_options;
 //================================================================================
 // command line
 //================================================================================
-void Application_manager_blind::parse_command_line(int argc, char *argv[])
+void Application_manager_Markov_transition_matrix_blind::parse_command_line(int argc, char *argv[])
 {
   
  try{
@@ -55,7 +54,7 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
 //================================================================================
 // application
 //================================================================================
-void Application_manager_blind::run_application()
+void Application_manager_Markov_transition_matrix_blind::run_application()
 {
   PPIN_analysis ppin;
 

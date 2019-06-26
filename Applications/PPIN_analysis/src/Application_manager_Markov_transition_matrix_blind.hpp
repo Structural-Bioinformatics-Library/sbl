@@ -1,5 +1,5 @@
-#ifndef _APPLI_MANAGER_BLIND_H_
-#define _APPLI_MANAGER_BLIND_H_
+#ifndef _APPLI_MANAGER_BLIND_MARKOV_TRANSITION_MATRIX_H_
+#define _APPLI_MANAGER_BLIND_MARKOV_TRANSITION_MATRIX_H_
 
 #include <boost/program_options.hpp>
 #include <cstdlib>
@@ -16,7 +16,7 @@
 
 using namespace boost;
 
-class Application_manager_blind{
+class Application_manager_Markov_transition_matrix_blind{
 
 protected:
   // We plug the graph type into the class T_PPIN_analysis
@@ -27,8 +27,8 @@ protected:
   
 public:
 
-  Application_manager_blind() {}
-  ~Application_manager_blind() {}
+  Application_manager_Markov_transition_matrix_blind() {}
+  ~Application_manager_Markov_transition_matrix_blind() {}
 
   void parse_command_line(int argc, char*argv[]);
   
