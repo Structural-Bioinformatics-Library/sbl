@@ -9,12 +9,12 @@ endif()
 
 # Is it already configured?
 if (Marmote_in_cache)
-
   set(Marmote_FOUND TRUE)
   get_filename_component(Marmote_LIBRARIES_DIR ${Marmote_LIBRARIES} PATH CACHE )
 
+
 else()
-  # Goal : set the variable Marmote_INCLUDE_DIR
+  # Goal : set the variable Marmote_INCLUDE_DIR, by finding marmote_constants.h, using the listed HINTS
   find_path(Marmote_INCLUDE_DIR
             NAMES marmote_constants.h
             HINTS ENV Marmote_INC_DIR
@@ -23,7 +23,8 @@ else()
   	        DOC "The directory containing the Marmote header files"
            )
 
-  # Goal: set the variable Marmote_LIBRARIES ... used in SBL_UseMarmote.cmake
+  # Goal: set the variable Marmote_LIBRARIES using NAMES, and the HINTS
+  # NB: varible used in SBL_UseMarmote.cmake
   find_library(Marmote_LIBRARIES
 
     # NB: I (xfc) am not including distribution.a since no lib prefix

@@ -8,15 +8,12 @@ if(Marmote_FOUND)
   
   include_directories(${Marmote_INCLUDE_DIR})
   link_directories(${Marmote_LIBRARIES_DIR})
-  
+
+  # Libraries provided by Marmote
   set(SBL_COMMON_LIBS ${SBL_COMMON_LIBS}   MarmoteCore   psi  Xborne) 
+  
   add_definitions("-DSBL_WITH_Marmote")
 else()
   message(STATUS "Marmote library not found")
   set(SBL_WITH_Marmote OFF)
 endif()
-
-# $ g++ -ansi -Wall -pedantic -g 
-# -IMAR_DIR/include appli.cpp -o appli 
-# -LMAR_DIR/lib 
-# -lMarmoteCore -lXborne -lpsi -lboost_thread -lboost_filesystem -lboost_system
