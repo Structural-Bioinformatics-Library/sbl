@@ -30,7 +30,7 @@ public:
 protected:
 
 // Command line input
-std::string ifilename, ofilename;
+std::string idir=".", odir=".";
 
 
 // Input: the  sets of source and target proteins

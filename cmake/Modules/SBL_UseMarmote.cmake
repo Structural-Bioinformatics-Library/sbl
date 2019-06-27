@@ -9,7 +9,7 @@ if(Marmote_FOUND)
   include_directories(${Marmote_INCLUDE_DIR})
   link_directories(${Marmote_LIBRARIES_DIR})
   
-  set(SBL_COMMON_LIBS ${SBL_COMMON_LIBS}   MarmoteCore  distribution psi  Xborne)
+  set(SBL_COMMON_LIBS ${SBL_COMMON_LIBS}   MarmoteCore   psi  Xborne) #distribution
   add_definitions("-DSBL_WITH_Marmote")
 else()
   message(STATUS "Marmote library not found")

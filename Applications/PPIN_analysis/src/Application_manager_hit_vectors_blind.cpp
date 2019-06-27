@@ -45,12 +45,12 @@ parse_command_line(int argc, char *argv[])
     if (vm.count("help")) {std::cerr << desc << std::endl; exit(EXIT_FAILURE);}
 
     if (vm.count("idir")) {
-      ifilename = vm["idir"].as<std::string>();
-      std::cerr << "Input directory:\t" << ifilename << "\n";
+      idir = vm["idir"].as<std::string>();
+      std::cerr << "Input directory:\t" << idir << "\n";
     }
     if (vm.count("odir")) {
-      ofilename = vm["odir"].as<double>();
-      std::cerr << "Output directory:\t" << ofilename << "\n";
+      odir = vm["odir"].as<std::string>();
+      std::cerr << "Output directory:\t" << odir << "\n";
     }
  }
  catch(std::exception& e) {
@@ -66,10 +66,8 @@ parse_command_line(int argc, char *argv[])
 
 void Application_manager_hit_vectors_blind::gen_source_hitting_vector(int source_idx) 
 {
-  char file_path[100];
-  sprintf(file_path, "input/markov_chain_restart/mcr_%d", source_idx);
 
-  MarkovChain* mc = new MarkovChain("Ers", NULL, 0, file_path);
+  MarkovChain* mc = new MarkovChain("Ers", NULL, 0, (idir + "/mcr_" + to_string(source_idx)).c_str());
 
   // Counting number of states
   m_n_states = mc->state_space_size();
@@ -108,7 +106,7 @@ Application_manager_hit_vectors_blind::s_precision, initial, false);
 void Application_manager_hit_vectors_blind::gen_all_proteins_hitting_vector()
 {
 
-  MarkovChain* mc = new MarkovChain("Ers", NULL, 0, "input/markov_chain");
+  MarkovChain* mc = new MarkovChain("Ers", NULL, 0, (idir + "/markov_chain").c_str());
 
   // Counting number of states
   m_n_states = mc->state_space_size();
@@ -150,7 +148,7 @@ initial, false);
 
 void Application_manager_hit_vectors_blind::dump_source_dist(DiscreteDistribution* dis, int source_idx)
 {
-  FILE* outf = fopen("output/restart_distribution.txt","a");
+  FILE* outf = fopen((odir + "/restart_distribution.txt").c_str(), "a");
 
   for (int i = 0; i < dis->nb_vals(); i++)
       if (m_tar.find((int)dis->getValue(i)) != m_tar.end()){
@@ -165,7 +163,7 @@ void Application_manager_hit_vectors_blind::dump_source_dist(DiscreteDistributio
 
 void Application_manager_hit_vectors_blind::dump_all_proteins_dist(DiscreteDistribution* dis)
 {
-  FILE* outf = fopen("output/normalization_distribution.txt","w");
+  FILE* outf = fopen((odir + "/normalization_distribution.txt").c_str(), "w");
 
   double sum=0;
 
@@ -190,9 +188,9 @@ void Application_manager_hit_vectors_blind::dump_all_proteins_dist(DiscreteDistr
 
 
 //todo fc
-void clean()
+void clean(std::string filename)
 {
-  FILE* outf = fopen("output/restart_distribution.txt","w");
+  FILE* outf = fopen(filename.c_str(),"w");
   fclose(outf);
 }
 
@@ -203,26 +201,21 @@ void Application_manager_hit_vectors_blind::run_application()
   std::string protein_name;
 
   // Fetching states of interest  
-  std::ifstream f_src((ifilename + "/source_idx.txt"));
+  std::ifstream f_src((idir + "/source_idx.txt"));
   while (f_src >> index) m_src.insert(index);
 
-  std::ifstream f_tar((ifilename + "/target_idx.txt"));
+  std::ifstream f_tar((idir + "/target_idx.txt"));
   while (f_tar >> index) m_tar.insert(index);
 
-  std::ifstream f_map((ifilename + "/map_protein_name_idx.txt"));
+  std::ifstream f_map((idir + "/map_protein_name_idx.txt"));
   while (f_map >> protein_name >> index)
     m_protein_id_to_protein_name_map.insert(std::pair<int, std::string>(index, protein_name));
 
-  //ok todo: load the map <protein id, protein name>
-  // todo use ofilename
-
-
-
-
+  // todo use odir
 
 
   // Cleans the output file
-  clean();
+  clean((odir + "/restart_distribution.txt"));
 
   // Calculating distributions
   int iter=0;
