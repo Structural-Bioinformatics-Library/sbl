@@ -1,4 +1,9 @@
 
+// call dulfer-fcazals> ./sbl-ppin-gen-Markov-transition-matrix.exe -g data/ppi.in -s data/source_proteins.in -t data/target_proteins.in
+// directory genereated: ppi_source_proteins_target_proteins_0.30
+
+#include <stdlib.h>
+
 #include <iostream>
 #include <fstream>
 
@@ -9,6 +14,9 @@
 #include <string>
 #include <iterator>
 
+
+#include <boost/filesystem.hpp>
+
 #include <boost/format.hpp>
 #include <boost/regex.hpp>
 #include <boost/format.hpp>
@@ -16,6 +24,7 @@
 #include "Application_manager_Markov_transition_matrix_blind.hpp"
 
 namespace boost_po = boost::program_options;
+namespace boost_fs = boost::filesystem;
 
 
 //================================================================================
@@ -72,14 +81,19 @@ void Application_manager_Markov_transition_matrix_blind::run_application()
   assert( m_sources_filename != "");
   assert( m_targets_filename != "" );
 
-  m_odir = (boost::format("%s_%s_%s_%.2f")  % 
-    m_graph_filename% m_sources_filename % m_targets_filename % m_restart_rate).str();
+  boost_fs::path path_g = boost_fs::path(m_graph_filename);
+  boost_fs::path path_s = boost_fs::path(m_sources_filename);
+  boost_fs::path path_t = boost_fs::path(m_targets_filename);
+
+  std::cout << path_g.stem() << "done\n";
+
+  m_odir = (boost::format("%s_%s_%s_%.2f")  
+	    % path_g.stem() % path_s.stem() % path_t.stem() % m_restart_rate).str();
   
   // the command to create the directory
   std::string cmd =  (boost::format("mkdir %s") % m_odir).str();
   std::cout << "cmd:" << cmd << "\n";
-  // todo: fork system system(cmd);
-  // fc end
+  std::system(cmd.c_str());
 
   ppin.run(m_restart_rate);
 
