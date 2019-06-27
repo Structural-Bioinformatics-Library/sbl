@@ -8,6 +8,7 @@ CMAKE_MINIMUM_REQUIRED(VERSION 2.6)
 
 set(SBL_USE_LIBS Boost Marmote)
 find_package(SBL)
+find_package(Marmote)# updates ${SBL_COMMON_LIBS}
 
 if (SBL_FOUND)
 
@@ -18,11 +19,13 @@ if (SBL_FOUND)
     add_library (Base STATIC ${CFILES})
 
     add_executable(sbl-ppin-gen-Markov-transition-matrix.exe  sbl-ppin-gen-Markov-transition-matrix.cpp)
-    #add_executable(sbl-ppin-gen-hit-vectors.exe   sbl-ppin-gen-hit-vectors.cpp)
+    add_executable(sbl-ppin-gen-hit-vectors.exe   sbl-ppin-gen-hit-vectors.cpp)
     
-    set(LIBS boost_program_options boost_regex)
-    
-    target_link_libraries(sbl-ppin-gen-Markov-transition-matrix.exe Base ${LIBS})
+#    set(LIBS boost_program_options Base boost_regex     distribution    MarmoteCore  psi          Xborne)
+    set(LIBS Base ${SBL_COMMON_LIBS})
+
+    target_link_libraries(sbl-ppin-gen-Markov-transition-matrix.exe ${LIBS})
+    target_link_libraries(sbl-ppin-gen-hit-vectors.exe ${LIBS})
 
     #create_sbl_application(sbl-ppin-gen-Markov-transition-matrix)
     #create_sbl_application(sbl-ppin-gen-hit-vectors)
