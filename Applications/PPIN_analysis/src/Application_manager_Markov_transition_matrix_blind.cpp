@@ -92,9 +92,9 @@ void Application_manager_Markov_transition_matrix_blind::run_application()
   
   // the command to create the directory
   std::string cmd =  (boost::format("mkdir %s") % m_odir).str();
-  std::cout << "cmd:" << cmd << "\n";
+  std::cout << "cmd: " << cmd << "\n";
   std::system(cmd.c_str());
 
-  ppin.run(m_restart_rate);
+  ppin.run(m_restart_rate, m_odir, m_sources_filename, m_targets_filename, m_graph_filename);
 
 }

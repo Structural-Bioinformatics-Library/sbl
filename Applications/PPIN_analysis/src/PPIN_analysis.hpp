@@ -66,15 +66,23 @@ protected:
   std::set<int> m_target;
   std::vector<std::vector<double>> m_mc_base; 
 
+private:
+
+  double m_restart_rate;
+  std::string m_odir;
+  std::string m_sources_filename;
+  std::string m_targets_filename;
+  std::string m_graph_filename;
+
 public:
 
-  void run(double restart_rate);
+  void run(double restart_rate, std::string odir, std::string sources_filename, std::string targets_filename, std::string graph_filename);
   void map_proteins();
   void load_ppi();
   void load_target();
   void load_source();
   void gen_markov_chain();
-  void gen_mc_restart(double restart_rate);
+  void gen_mc_restart();
   void progress_bar(double percentage);
 
 };
@@ -84,14 +92,21 @@ public:
 
 // The order to call the methods is important
 template <class GraphType>
-void T_PPIN_analysis<GraphType>::run(double restart_rate)
+void T_PPIN_analysis<GraphType>::run(double restart_rate, std::string odir, std::string sources_filename, std::string targets_filename, std::string graph_filename)
 {
+
+  m_restart_rate = restart_rate;
+  m_odir = odir;
+  m_sources_filename = sources_filename;
+  m_targets_filename = targets_filename;
+  m_graph_filename = graph_filename;
+
   map_proteins();
   load_ppi();
   load_target();
   load_source();
   gen_markov_chain();
-  gen_mc_restart(restart_rate);
+  gen_mc_restart();
 }
 
 template <class GraphType>
@@ -100,8 +115,8 @@ void T_PPIN_analysis<GraphType>::map_proteins()
 
   std::string protein;
   
-  std::ifstream f_graph("input/ppi.in");
-  std::ofstream f_protein_map("output/map_protein_name_idx.txt");
+  std::ifstream f_graph(m_graph_filename);
+  std::ofstream f_protein_map(m_odir + "/map_protein_name_idx.txt");
 
   int idx=0;
 
@@ -127,7 +142,7 @@ void T_PPIN_analysis<GraphType>::load_ppi()
   int len = m_proteins.size();
   m_ppi = std::vector<std::vector<double>>(len, std::vector<double>(len, 0));
 
-  std::ifstream f_graph("input/ppi.in");
+  std::ifstream f_graph(m_graph_filename);
   std::string prot1, prot2;
   int i, j;
 
@@ -152,7 +167,7 @@ void T_PPIN_analysis<GraphType>::load_ppi()
 template <class GraphType>
 void T_PPIN_analysis<GraphType>::load_target()
 {
-  std::ifstream f_tar("input/target_proteins.in");
+  std::ifstream f_tar(m_targets_filename);
   std::string protein;
   int prot_idx, sum=0;
 
@@ -168,7 +183,7 @@ void T_PPIN_analysis<GraphType>::load_target()
   }
 
   // Write to file
-  std::ofstream f_out("output/target_idx.txt");
+  std::ofstream f_out(m_odir + "/target_idx.txt");
 
   for (std::set<int>::iterator i = m_target.begin(); i != m_target.end(); i++)
     f_out << *i << "\n";
@@ -183,7 +198,7 @@ void T_PPIN_analysis<GraphType>::load_target()
 template <class GraphType>
 void T_PPIN_analysis<GraphType>::load_source()
 {
-  std::ifstream f_src("input/source_proteins.in");
+  std::ifstream f_src(m_sources_filename);
   std::string protein;
   int prot_idx, sum=0;
 
@@ -206,7 +221,7 @@ void T_PPIN_analysis<GraphType>::load_source()
   }
 
   // Write to file
-  std::ofstream f_out("output/source_idx.txt");
+  std::ofstream f_out(m_odir + "/source_idx.txt");
 
   for (std::set<int>::iterator i = m_source.begin(); i != m_source.end(); i++)
     f_out << *i << "\n";
@@ -222,7 +237,7 @@ void T_PPIN_analysis<GraphType>::load_source()
 template <class GraphType>
 void T_PPIN_analysis<GraphType>::gen_markov_chain()
 {
-  std::ofstream f_out("output/markov_chain.mcl");
+  std::ofstream f_out(m_odir + "/markov_chain.mcl");
   const int len = m_proteins.size();
   double sum=0;
   
@@ -256,7 +271,7 @@ void T_PPIN_analysis<GraphType>::gen_markov_chain()
 
 // Generates the Markov Chains with restart embed
 template <class GraphType>
-void T_PPIN_analysis<GraphType>::gen_mc_restart(double restart_rate)
+void T_PPIN_analysis<GraphType>::gen_mc_restart()
 {
   const int len = m_proteins.size();
   std::string fname;
@@ -276,12 +291,12 @@ void T_PPIN_analysis<GraphType>::gen_mc_restart(double restart_rate)
     mc_tmp = m_mc_base;
     for (int i=0; i<len; i++) {
       if (m_target.find(i) != m_target.end()) continue;
-      for (int j=0; j<len; j++) mc_tmp[i][j] *= (1 - restart_rate);
-      mc_tmp[i][*src] += restart_rate;
+      for (int j=0; j<len; j++) mc_tmp[i][j] *= (1 - m_restart_rate);
+      mc_tmp[i][*src] += m_restart_rate;
     }
 
     // Print to file
-    fname = "output/markov_chain_restart/mcr_" + std::to_string(*src) + ".mcl";
+    fname = m_odir + "/mcr_" + std::to_string(*src) + ".mcl";
     std::ofstream f_out(fname);
     f_out.precision(17);
   
