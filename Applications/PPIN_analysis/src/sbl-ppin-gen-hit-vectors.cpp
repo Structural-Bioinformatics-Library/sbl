@@ -5,9 +5,10 @@
 //
 
 // Include necessary header files to use marmoteCore and other functonalities.
-#include "markovChain/markov_chain.h"
-#include "Distribution/discrete_distribution.h"
-#include "transitionStructure/sparse_matrix.h"
+#include <markovChain/markov_chain.h>
+#include <Distribution/discrete_distribution.h>
+#include <transitionStructure/sparse_matrix.h>
+
 #include <stdlib.h>
 #include <iostream>
 #include <sstream>
