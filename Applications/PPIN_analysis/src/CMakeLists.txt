@@ -7,53 +7,31 @@ CMAKE_MINIMUM_REQUIRED(VERSION 2.6)
 
 
 set(SBL_USE_LIBS Boost Marmote)
+
+# The find_package commands update variables, in particular ${SBL_COMMON_LIBS}
+# See e.g. 
 find_package(SBL)
-find_package(Marmote)# updates ${SBL_COMMON_LIBS}
+find_package(Marmote)
 
 if (SBL_FOUND)
 
   include(${SBL_USE_FILE})
   if(NOT SBL_MISSING_DEPENDENCIES)
 
+    # The local cpp files, put into a library
     set(CFILES Application_manager_Markov_transition_matrix_blind.cpp   Application_manager_hit_vectors_blind.cpp)
     add_library (Base STATIC ${CFILES})
 
+    # The 2 executables
     add_executable(sbl-ppin-gen-Markov-transition-matrix.exe  sbl-ppin-gen-Markov-transition-matrix.cpp)
     add_executable(sbl-ppin-gen-hit-vectors.exe   sbl-ppin-gen-hit-vectors.cpp)
     
-#    set(LIBS boost_program_options Base boost_regex     distribution    MarmoteCore  psi          Xborne)
+    # Note that local files must be included before, for ld to resolv the link
     set(LIBS Base ${SBL_COMMON_LIBS})
 
+    # The link
     target_link_libraries(sbl-ppin-gen-Markov-transition-matrix.exe ${LIBS})
     target_link_libraries(sbl-ppin-gen-hit-vectors.exe ${LIBS})
-
-    #create_sbl_application(sbl-ppin-gen-Markov-transition-matrix)
-    #create_sbl_application(sbl-ppin-gen-hit-vectors)
   endif()
 
 endif()
-
-# find_package(SBL)
-# set(SBL_USE_LIBS MARMOTE)
-
-# find_package(MARMOTE)
-# IF (${MARMOTE_FOUND})
-#    MESSAGE(STATUS "Found mMARMOTE.")
-
-#    include_directories(${MARMOTE_INCLUDE_DIR})
-#    link_directories(${MARMOTE_LIBRARIES_DIR})
-   
-# ELSE (${MARMOTE_FOUND})
-#    MESSAGE(STATUS "Could not locate MARMOTE.")
-# ENDIF (${MARMOTE_FOUND})
-# set(CFILES Application_manager_Markov_transition_matrix_blind.cpp Application_manager_hit_vectors_blind.cpp)
-# add_library (Base STATIC ${CFILES})
-  
-# add_executable(sbl-ppin-gen-Markov-transition-matrix.exe  sbl-ppin-gen-Markov-transition-matrix.cpp)
-# add_executable(sbl-ppin-gen-hit-vectors.exe   sbl-ppin-gen-hit-vectors.cpp)
-  
-# set(LIBS boost_program_options boost_regex)
-# target_link_libraries(sbl-ppin-gen-Markov-transition-matrix.exe Base ${LIBS})
-
-
-

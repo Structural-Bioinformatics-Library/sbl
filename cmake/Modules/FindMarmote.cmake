@@ -14,6 +14,7 @@ if (Marmote_in_cache)
   get_filename_component(Marmote_LIBRARIES_DIR ${Marmote_LIBRARIES} PATH CACHE )
 
 else()
+  # Goal : set the variable Marmote_INCLUDE_DIR
   find_path(Marmote_INCLUDE_DIR
             NAMES marmote_constants.h
             HINTS ENV Marmote_INC_DIR
@@ -22,8 +23,11 @@ else()
   	        DOC "The directory containing the Marmote header files"
            )
 
+  # Goal: set the variable Marmote_LIBRARIES ... used in SBL_UseMarmote.cmake
   find_library(Marmote_LIBRARIES
-    NAMES distribution.a   libMarmoteCore.a libpsi.a         libXborne.a
+
+    # NB: I (xfc) am not including distribution.a since no lib prefix
+    NAMES   libMarmoteCore.a libpsi.a  libXborne.a
     HINTS ENV Marmote_LIB_DIR
           ENV Marmote_DIR
     PATH_SUFFIXES lib
