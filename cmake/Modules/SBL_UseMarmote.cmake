@@ -1,7 +1,6 @@
 message(STATUS "Looking for Marmote library...")
 
 find_package(Marmote)
-find_package(MARMOTE)
 
 if(Marmote_FOUND) 
   message(STATUS "Marmote library found: ${Marmote_INCLUDE_DIR}")
