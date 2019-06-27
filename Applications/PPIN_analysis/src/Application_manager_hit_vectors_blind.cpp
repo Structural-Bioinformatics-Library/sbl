@@ -13,6 +13,8 @@
 #include <boost/regex.hpp>
 #include <boost/format.hpp>
 
+#include "markovChain/markov_chain.h"
+
 
 #include "Application_manager_hit_vectors_blind.hpp"
 
@@ -47,7 +49,7 @@ parse_command_line(int argc, char *argv[])
       std::cerr << "Input directory:\t" << ifilename << "\n";
     }
     if (vm.count("odir")) {
-      m_restart_rate = vm["odir"].as<double>();
+      ofilename = vm["odir"].as<double>();
       std::cerr << "Output directory:\t" << ofilename << "\n";
     }
  }
@@ -93,7 +95,7 @@ void Application_manager_hit_vectors_blind::gen_source_hitting_vector(int source
 Application_manager_hit_vectors_blind::s_max_iter,
 Application_manager_hit_vectors_blind::s_precision, initial, false);
     
-  parse_source_dist(dynamic_cast<DiscreteDistribution*>(distribution), source_idx);
+  dump_source_dist(dynamic_cast<DiscreteDistribution*>(distribution), source_idx);
 
 
   delete initial;
@@ -136,7 +138,7 @@ Application_manager_hit_vectors_blind::s_max_iter,
 Application_manager_hit_vectors_blind::s_precision,
 initial, false);
     
-  parse_all_proteins_dist(dynamic_cast<DiscreteDistribution*>(distribution));
+  dump_all_proteins_dist(dynamic_cast<DiscreteDistribution*>(distribution));
 
 
   delete initial;
@@ -209,7 +211,7 @@ void Application_manager_hit_vectors_blind::run_application()
 
   std::ifstream f_map((ifilename + "/map_protein_name_idx.txt"));
   while (f_map >> protein_name >> index)
-    m_protein_id_to_protein_name_map.insert(std::pair<int, std::string>(index, protein));
+    m_protein_id_to_protein_name_map.insert(std::pair<int, std::string>(index, protein_name));
 
   //ok todo: load the map <protein id, protein name>
   // todo use ofilename
@@ -231,6 +233,4 @@ void Application_manager_hit_vectors_blind::run_application()
   }
   
   this->gen_all_proteins_hitting_vector();
-
-  return 0;
 }

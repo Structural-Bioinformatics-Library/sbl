@@ -10,6 +10,8 @@
 #include <vector>
 #include <string>
 
+#include "Distribution/discrete_distribution.h"
+
 
 #include "Graph_for_PPIN.hpp"
 #include "PPIN_analysis.hpp"
@@ -51,7 +53,7 @@ private:
   void gen_all_proteins_hitting_vector();
 
   void dump_source_dist(DiscreteDistribution* dis, int source_idx);
-    void dump_all_proteins_dist(DiscreteDistribution* dis);
+  void dump_all_proteins_dist(DiscreteDistribution* dis);
 public:
 
   Application_manager_hit_vectors_blind() {}

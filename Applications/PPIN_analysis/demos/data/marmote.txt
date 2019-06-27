@@ -1,0 +1,19 @@
+-1.
+success capital letter: coherence betweeen env variables and names in FindMarmote.cmake
+-> the calls find_path() 
+and find_library() must succeed
+
+0. added the files
+/home/fcazals/projects/proj-soft/sbl/cmake/Modules
+FindMarmote.cmake
+SBL_UseMarmote.cmake
+
+
+1. declare env variables:
+
+setenv Marmote_DIR ${MAR_DIR}
+setenv Marmote_INC_DIR ${MAR_DIR}/include
+setenv Marmote_LIB_DIR ${MAR_DIR}/lib
+
+2. use the stp CMakeList from the sbl -- see any application
+

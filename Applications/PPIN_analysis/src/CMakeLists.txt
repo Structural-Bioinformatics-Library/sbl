@@ -14,7 +14,7 @@ if (SBL_FOUND)
   include(${SBL_USE_FILE})
   if(NOT SBL_MISSING_DEPENDENCIES)
 
-    set(CFILES Application_manager_Markov_transition_matrix_blind.cpp    Application_manager_hit_vectors_blind.cpp)
+    set(CFILES Application_manager_Markov_transition_matrix_blind.cpp   Application_manager_hit_vectors_blind.cpp)
     add_library (Base STATIC ${CFILES})
 
     add_executable(sbl-ppin-gen-Markov-transition-matrix.exe  sbl-ppin-gen-Markov-transition-matrix.cpp)
