@@ -68,6 +68,9 @@
 // #include <SBL/CSB/Alignment_engine_structures_kpax.hpp>
 // #endif
 
+#ifndef _SBL_CSB_ALIGNMENT_ENGINE_STRUCTURES_IDENTITY_HPP_
+#include <SBL/CSB/Alignment_engine_structures_identity.hpp>
+#endif
 
 #ifndef _BOOST_TUPLE_TUPLE_COMPARISON_HPP_
 #define _BOOST_TUPLE_TUPLE_COMPARISON_HPP_
@@ -239,6 +242,9 @@ private:
   //! Alignment engine with Apurva
   typedef typename SBL::CSB::T_Alignment_engine_structures_apurva<Structure>  Alignment_engine_apurva;
 
+  //! Identity alignment engine
+  typedef SBL::CSB::T_Alignment_engine_structures_identity<Structure>   Alignment_engine_identity;
+
   //! \name Attributes
   //! @{
 
@@ -250,12 +256,14 @@ private:
   //! Input container of second particles.
   Particles_container*   m_particles_2;
 
-  //! Alignment engine type (precomp, seqan, apurva, kpax)
+  //! Alignment engine type (precomp, seqan, apurva, identity)
   static std::string     s_alignment_type;
   static std::string     s_alignment_file;
-
+  
   Alignment_engine_apurva* m_aligner_apurva;
   Alignment_engine_seqan* m_aligner_seqan;
+  Alignment_engine_identity* m_aligner_identity;
+
   Structure m_struct_1;
   Structure m_struct_2;
 
@@ -657,6 +665,12 @@ T_Correlated_motions_by_domain_module<ModuleTraits>::align(void)
       this->m_aligner_apurva->align();
       res = this->m_aligner_apurva->get_alignment();
     }
+  else if(Self::s_alignment_type.compare("identity") == 0)
+    {
+      this->m_aligner_identity = new Alignment_engine_identity(this->m_struct_1, this->m_struct_2);
+      this->m_aligner_identity->align();
+      res = this->m_aligner_identity->get_alignment();
+    }
   else if(Self::s_alignment_type.compare("precomp") == 0)
     {
       if(Self::s_alignment_file.compare("") == 0)
@@ -750,8 +764,8 @@ add_options(void)const
 {
   boost::program_options::options_description options("Comodo");
   options.add_options()
-    //("alignment", boost::program_options::value<std::string>(&Self::s_alignment_type)->default_value("seqan"),"Alignment algorithm (seqan is default, precomp, apurva or kpax)")
-    ("alignment", boost::program_options::value<std::string>(&Self::s_alignment_type)->default_value("seqan"),"Alignment algorithm (seqan is default, precomp, apurva)")
+    //("alignment", boost::program_options::value<std::string>(&Self::s_alignment_type)->default_value("seqan"),"Alignment algorithm (seqan is default, precomp, apurva)")
+    ("alignment", boost::program_options::value<std::string>(&Self::s_alignment_type)->default_value("seqan"),"Alignment algorithm (seqan is default, precomp, apurva, identity)")
     ("align-file", boost::program_options::value<std::string>(&Self::s_alignment_file),"When precomp is selected, file path to the alignment file")
     // ("bif-viewer",
     //  boost::program_options::value<std::string>(&Self::s_bif_viewer_name)->default_value("none"), "Viewer for the binary interfaces graph (vmd or pymol or none)")
@@ -785,15 +799,18 @@ report(const std::string& prefix)
   std::ofstream txt_out((prefix + "_alignment.txt").c_str());
   
   if(this->m_aligner_seqan != NULL){
-    std::cout << "First seq:"  << this->m_aligner_seqan->get_first_sos() << "\n\n";
-    std::cout << "Second seq:" << this->m_aligner_seqan->get_second_sos()  << "\n\n";
-    
+    //std::cout << "First seq:"  << this->m_aligner_seqan->get_first_sos() << "\n\n";
+    //std::cout << "Second seq:" << this->m_aligner_seqan->get_second_sos()  << "\n\n";
     this->m_aligner_seqan->print_alignment(dot_out);
     this->m_aligner_seqan->print_txt_alignment(txt_out);
   }
   else if(this->m_aligner_apurva != NULL) {
     this->m_aligner_apurva->print_alignment(dot_out);
     this->m_aligner_apurva->print_txt_alignment(txt_out);
+  }
+  else if(this->m_aligner_identity != NULL) {
+    this->m_aligner_identity->print_alignment(dot_out);
+    this->m_aligner_identity->print_txt_alignment(txt_out);
   }
   else
     {
