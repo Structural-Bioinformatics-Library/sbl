@@ -41,6 +41,7 @@ void Application_manager_Markov_transition_matrix_blind::parse_command_line(int 
       ("graph,g", boost_po::value<std::string>(), "File for the graph")
       ("sources,s", boost_po::value<std::string>(), "File for the sources")
       ("targets,t", boost_po::value<std::string>(), "File for the targets")
+      ("odir,o", boost_po::value<std::string>(), "Output directory")
   ;
 
    //transfer command line to variable vm
@@ -58,6 +59,7 @@ void Application_manager_Markov_transition_matrix_blind::parse_command_line(int 
     if (vm.count("sources")) {m_sources_filename = vm["sources"].as<std::string>();}
     if (vm.count("targets")) {m_targets_filename = vm["targets"].as<std::string>();}
     if (vm.count("graph")) {m_graph_filename = vm["graph"].as<std::string>();}
+    if (vm.count("odir")) {m_odir = vm["odir"].as<std::string>();}
     
 
 
@@ -76,7 +78,6 @@ void Application_manager_Markov_transition_matrix_blind::run_application()
 {
   PPIN_analysis ppin;
 
-  // fc begin
   assert( m_graph_filename != "");
   assert( m_sources_filename != "");
   assert( m_targets_filename != "" );
@@ -85,14 +86,12 @@ void Application_manager_Markov_transition_matrix_blind::run_application()
   boost_fs::path path_s = boost_fs::path(m_sources_filename);
   boost_fs::path path_t = boost_fs::path(m_targets_filename);
 
-  std::cout << path_g.stem() << "done\n";
-
-  m_odir = (boost::format("%s_%s_%s_%.2f")  
-	    % path_g.stem() % path_s.stem() % path_t.stem() % m_restart_rate).str();
+  m_odir += (boost::format("%s_%s_%s_%.2f")  
+	    % path_g.stem().c_str() % path_s.stem().c_str() % path_t.stem().c_str() % m_restart_rate).str();
   
   // the command to create the directory
   std::string cmd =  (boost::format("mkdir %s") % m_odir).str();
-  std::cout << "cmd: " << cmd << "\n";
+  std::cout << "cmd: $ " << cmd << "\n";
   std::system(cmd.c_str());
 
   ppin.run(m_restart_rate, m_odir, m_sources_filename, m_targets_filename, m_graph_filename);

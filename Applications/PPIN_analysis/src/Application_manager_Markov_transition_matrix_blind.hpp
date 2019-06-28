@@ -28,7 +28,7 @@ protected:
   std::string m_sources_filename = "";
   std::string m_targets_filename = "";
   
-  std::string m_odir; // output directory
+  std::string m_odir = ""; // output directory
 public:
 
   Application_manager_Markov_transition_matrix_blind() {}
