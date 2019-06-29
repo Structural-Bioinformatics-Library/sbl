@@ -1,4 +1,4 @@
-//! \sbl_add_program_to_Applications{sbl-comodo-domainsW-atomic.exe, Analyze the correlation between identical domains of two conformations of the same protein, or homologous domains of two different proteins, Correlated_motions_by_domain}
+//! \sbl_add_program_to_Applications{sbl-comodo-domainsW-atomic.exe, Analyze the correlation between identical domains of two conformations of the same protein\, or homologous domains of two different proteins, Correlated_motions_by_domain}
 
 #include "Correlated_motions_by_domain_traits.hpp"
 #include "Correlated_motions_by_domain_workflow.hpp"
