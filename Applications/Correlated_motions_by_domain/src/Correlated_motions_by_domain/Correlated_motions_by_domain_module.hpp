@@ -482,6 +482,7 @@ void T_Correlated_motions_by_domain_module<ModuleTraits>::prepare_domains()
   // Note that a domain may not be contiguous along the sequence: final size of domain is thus
   // only known once the whole alignment has been processed.
   for(std::size_t i = 0; i < m_alignment.size(); i++){
+    
     // Id of domain
     Identifier_type id = this->m_label_identifier(* m_alignment[i].first);
 
@@ -628,6 +629,8 @@ void T_Correlated_motions_by_domain_module<ModuleTraits>::run(unsigned verbose, 
   this->m_aligner_apurva = NULL;
   if(this->m_aligner_seqan != NULL)    delete this->m_aligner_seqan;
   this->m_aligner_seqan = NULL;
+  if(this->m_aligner_identity != NULL)    delete this->m_aligner_identity;
+  this->m_aligner_identity = NULL;
 
 
   m_alignment = this->align();
@@ -799,8 +802,6 @@ report(const std::string& prefix)
   std::ofstream txt_out((prefix + "_alignment.txt").c_str());
   
   if(this->m_aligner_seqan != NULL){
-    //std::cout << "First seq:"  << this->m_aligner_seqan->get_first_sos() << "\n\n";
-    //std::cout << "Second seq:" << this->m_aligner_seqan->get_second_sos()  << "\n\n";
     this->m_aligner_seqan->print_alignment(dot_out);
     this->m_aligner_seqan->print_txt_alignment(txt_out);
   }
