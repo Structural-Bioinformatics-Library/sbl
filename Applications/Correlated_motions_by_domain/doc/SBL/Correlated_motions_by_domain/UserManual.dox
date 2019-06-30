@@ -55,19 +55,55 @@ script \latex{sbl-comodo.py}.
 \subsection sec-Correlated_motions_by_domain-using-prereqs Pre-requisites
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-In addition to the information provided in Introduction, the following should be noted:
+<p><b> Domains under the identity alignment.</b></p>
+The default specification of domains is as follows:
 
-\li One needs to distinguish two cases, namely two conformations of
-the same molecule, or two conformations of homologous proteins. In the
-latter case, since the sequences may differ, an alignment is in order.
-We offer the following options to perform a global alignment: either a
-sequence based alignment using seqan (package
-\sbl_ref_package{Alignment_engines}) , or the structure based alignment
-using Apurva (package \sbl_ref_package{Apurva}).
+\li A domain is specified using a list of ranges of a.a. -- as a
+domain is not necessarily connected along the sequence.
+
+\li It is assumed that the i-th a.a. of the first structure
+corresponds to the i-th a.a. of the second structure, and this a.a. is
+considered if and only if it is present in both structures.  In other
+words, we consider the two structures under the identity alignment,
+and consider the common a.a. as specified by the domains.
+
+\li Because of the previous design choice, a single domain
+specification file is used for both structures.
+
+We note that this design choice aims at controlling carefully the alignments used
+before comparing rigid motions. For cases where this constraint can be relaxed, one can proceed
+as follows.
+
+\sbl_begin{remark}
+As an illustration of the previous design choice, consider the following case:
+one wishes to compare chain A from pdb1 against chain D from pdb2.
+We assume that the domain spec file defines domains for chain A from pdb1.
+In fact, there is no need to specify anything for chain D. Indeed, as noticed
+above, the identity mapping between chains A and D allows transferring the 
+definition of domains from chain A to chain D.
+\sbl_end{remark}
+
+<p><b> Domains under a computed alignment.</b></p>  An alignment can
+naturally be computed on the fly, in which case this alignment
+replaces the identity alignment. If so:
+
+\li We align the two structures.  The following alignment methods are
+provides: a sequence based alignment using seqan (package
+\sbl_ref_package{Alignment_engines}) , or the structure based
+alignment using Apurva (package \sbl_ref_package{Apurva}).
+
+\li A single domain specification file is used: it directly defines
+the a.a.  of the domains on the first structure, and also on the
+second structure via the computed alignment.
+
 
 \sbl_begin{comment}
  or Kpax (package \sbl_ref_package{Iterative_alignment}).
 \sbl_end{comment}
+
+
+
+<p><b> Metrics.</b></p>
 
 \li Several metrics to compare two rotations exist, see \cite huynh2009metrics .
 In the sequel, we use \eql{\Phi_5}. This  distance, which is a number
@@ -77,9 +113,6 @@ in \eql{[0, 2\sqrt{2}]}. It is defined from the matrix Frobenius norm as follows
 \sbl_eqlc{
 \Phi_5(R_{A1-A2}, R_{A1-A2}) = \mid\mid I_3 - R_{A1-A2}*R_{A1-A2}^t\mid\mid_F.
 }
-
-\li A domain is specified using a list of ranges of a.a. -- as a
-domain is not necessarily connected along the sequence.
 
 \li For a molecule with n domain, one expects n*(n-1)/2 pairwise
 comparisons between domains. However, we omit comparisons between
