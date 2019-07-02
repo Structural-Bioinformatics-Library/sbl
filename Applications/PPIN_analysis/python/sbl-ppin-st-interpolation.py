@@ -28,8 +28,13 @@ class Project:
         self.options = options
 
         self.exe1 = shutil.which("sbl-ppin-gen-Markov-transition-matrix.exe") # fix or die("could not find exe2")
+        assert self.exe1 is not None, "\n\nsbl-ppin-gen-Markov-transition-matrix.exe not found"
+
         self.exe2 = shutil.which("sbl-ppin-gen-hit-vectors.exe") # fix or die("could not find exe1")
+        assert self.exe2 is not None, "\n\nsbl-ppin-gen-hit-vectors.exe not found"
+
         self.exe3 = shutil.which("sbl-ppin-plot-results.py") # fix or die("could not find exe3")
+        assert self.exe2 is not None, "\n\nsbl-ppin-gen-hit-vectors.exe not found"
 
         # Verifying obligatory input
         assert self.options.ifn_ppi_graph is not None, "\n\n\nMust specify the PPIN graph.\n Use [-h] for help\n\n"
