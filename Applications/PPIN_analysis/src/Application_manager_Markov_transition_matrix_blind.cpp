@@ -21,6 +21,8 @@
 #include <boost/regex.hpp>
 #include <boost/format.hpp>
 
+#include <filesystem>
+
 #include "Application_manager_Markov_transition_matrix_blind.hpp"
 
 namespace boost_po = boost::program_options;
@@ -52,10 +54,7 @@ void Application_manager_Markov_transition_matrix_blind::parse_command_line(int 
     //pull back values into static class variables
     if (vm.count("help")) {std::cerr << desc << std::endl; exit(EXIT_FAILURE);}
 
-    if (vm.count("restart_param")) {
-      m_restart_rate = vm["restart_param"].as<double>();
-      std::cerr << "Restart rate:\t" << m_restart_rate << "\n";
-    }
+    if (vm.count("restart_param")) {m_restart_rate = vm["restart_param"].as<double>();}
     if (vm.count("sources")) {m_sources_filename = vm["sources"].as<std::string>();}
     if (vm.count("targets")) {m_targets_filename = vm["targets"].as<std::string>();}
     if (vm.count("graph")) {m_graph_filename = vm["graph"].as<std::string>();}
@@ -86,13 +85,13 @@ void Application_manager_Markov_transition_matrix_blind::run_application()
   boost_fs::path path_s = boost_fs::path(m_sources_filename);
   boost_fs::path path_t = boost_fs::path(m_targets_filename);
 
+  // Assemble the output directory name as a function of the input files
   m_odir += (boost::format("%s_%s_%s_%.2f")  
 	    % path_g.stem().c_str() % path_s.stem().c_str() % path_t.stem().c_str() % m_restart_rate).str();
-  
-  // the command to create the directory
-  std::string cmd =  (boost::format("mkdir %s") % m_odir).str();
-  std::cout << "cmd: $ " << cmd << "\n";
-  std::system(cmd.c_str());
+
+  // Create the output directory for this input
+  std::cout << "Creating output directory\n" << m_odir << "\n\n";
+  filesystem::create_directory(m_odir);
 
   ppin.run(m_restart_rate, m_odir, m_sources_filename, m_targets_filename, m_graph_filename);
 

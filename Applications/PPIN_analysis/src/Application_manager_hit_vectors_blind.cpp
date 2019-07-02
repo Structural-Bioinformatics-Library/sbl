@@ -44,14 +44,8 @@ parse_command_line(int argc, char *argv[])
     //pull back values into static class variables
     if (vm.count("help")) {std::cerr << desc << std::endl; exit(EXIT_FAILURE);}
 
-    if (vm.count("idir")) {
-      m_idir = vm["idir"].as<std::string>();
-      std::cerr << "Input directory:\t" << m_idir << "\n";
-    }
-    if (vm.count("odir")) {
-      m_odir = vm["odir"].as<std::string>();
-      std::cerr << "Output directory:\t" << m_odir << "\n";
-    }
+    if (vm.count("idir")) {m_idir = vm["idir"].as<std::string>();}
+    if (vm.count("odir")) {m_odir = vm["odir"].as<std::string>();}
  }
  catch(std::exception& e) {
     std::cerr << "Error: " << e.what() << "\n";

@@ -7,6 +7,8 @@ import os
 from optparse import OptionParser
 import subprocess
 import shutil
+import time
+from pathlib import Path
 
 ## Accessing environment variable
 #i################################################################################
@@ -29,47 +31,123 @@ class Project:
         self.exe2 = shutil.which("sbl-ppin-gen-hit-vectors.exe") # fix or die("could not find exe1")
         self.exe3 = shutil.which("sbl-ppin-plot-results.py") # fix or die("could not find exe3")
 
+        # Verifying obligatory input
+        assert self.options.ifn_ppi_graph is not None, "\n\n\nMust specify the PPIN graph.\n Use [-h] for help\n\n"
+        assert self.options.ifn_sources is not None, "\n\n\nMust specify the source proteins file.\n Use [-h] for help\n\n"
+        assert self.options.ifn_targets is not None, "\n\n\nMust specify the target proteins file.\n Use [-h] for help\n\n"
+
+        # if the steps are not specified run all steps
+        if not (self.options.step1 or self.options.step2 or self.options.step3) :
+            self.options.step1 = True
+            self.options.step2 = True
+            self.options.step3 = True
+
     # First step
     def run_step1_generate_matrix(self):
 
-        # prepare output filename
-        # ofn = re.sub("\.\w+", "", ifn_matrix)
-        # ofn +=  "--distrib.mc"
-        # cmd = "%s -s %s -o %s" % (self.marmote_exe, ifn_matrix, ofn)
-        # print( ("Executing %s" % cmd) )
-        # os.system(cmd)
-
+        # Assemble command
         cmd = "%s -g %s -s %s -t %s -r %s -o %s" %\
-            (self.exe1, self.options.ifn_ppi_graph, self.options.ifn_sources, self.options.ifn_targets,
-             self.options.restart_proba, self.options.odir)
-        print( ("Executing step 1: %s" % cmd) )
+            (self.exe1,
+             self.options.ifn_ppi_graph,
+             self.options.ifn_sources,
+             self.options.ifn_targets,
+             self.options.restart_proba,
+             self.options.odir)
 
+        # Print beginning time
+        print("\nExecuting step 1...")
+        print(time.strftime("%m/%d/%Y, %H:%M:%S\n", time.localtime()))
+        if self.options.verbose :
+            print("cmd: $ %s\n" % cmd)
+
+        # Run step 1
         os.system(cmd)
 
+        # Print finish time
+        print(time.strftime("%m/%d/%Y, %H:%M:%S", time.localtime()))
+        print("Step 1, done!\n")
+
+
     # Second step
-    def run_marmote(self, ifn_matrix):
-        cmd = ""
-        print( ("Executing step 2: %s" % cmd) )
-        return
+    def run_step2_generate_hitting_vectors(self):
+
+        # Assemble input/output directory name
+        iodir = "%s/%s_%s_%s_%.2f" % \
+                (self.options.odir,
+                 Path(self.options.ifn_ppi_graph).resolve().stem,
+                 Path(self.options.ifn_sources).resolve().stem,
+                 Path(self.options.ifn_targets).resolve().stem,
+                 float(self.options.restart_proba))
+
+        # Cannot continue w/o the directory
+        assert os.path.exists(iodir), "\n\n\nCouldn't find directory:\n%s\n\n" % iodir
+
+        # Assemble command
+        # Use grep to avoid verbose when calculating the distributions with MARMOTE
+        cmd = "%s -i %s -o %s | grep Status" % (self.exe2, iodir, iodir)
+
+        # Print beginning time
+        print("\nExecuting step 2...")
+        print(time.strftime("%m/%d/%Y, %H:%M:%S\n", time.localtime()))
+        if self.options.verbose :
+            print("cmd: $ %s\n" % cmd)
+
+        # Run step 2
+        os.system(cmd)
+
+        # Print finish time
+        print(time.strftime("\n%m/%d/%Y, %H:%M:%S", time.localtime()))
+        print("Step 2, done!\n")
+
 
     # Third step
-    def run_stats(self):
-        cmd = ""
-        print( ("Executing step 2: %s" % cmd) )
-        return
+    def run_step3_parse_results(self):
 
+        # Assemble input/output directory name
+        iodir = "%s/%s_%s_%s_%.2f" % \
+                (self.options.odir,
+                 Path(self.options.ifn_ppi_graph).resolve().stem,
+                 Path(self.options.ifn_sources).resolve().stem,
+                 Path(self.options.ifn_targets).resolve().stem,
+                 float(self.options.restart_proba))
+
+        # Cannot continue w/o the directory
+        assert os.path.exists(iodir), "\n\n\nCouldn't find directory:\n%s\n\n" % iodir
+
+        # Assemble command
+        cmd = "%s -i %s -o %s" % (self.exe3, iodir, iodir)
+
+        # Print beginning time
+        print("Executing step 3...")
+        print(time.strftime("%m/%d/%Y, %H:%M:%S\n", time.localtime()))
+        if self.options.verbose :
+            print("cmd: $ %s\n" % cmd)
+
+        # Run step 3
+        os.system(cmd)
+
+        # Display results
+        print("Top 10 rank (normalized):")
+        os.system("head -n 10 %s/rank_normalized_source_target_hitting-score.txt" % iodir)
+        os.system("xdg-open %s/normalized_hitting_probability.png" % iodir)
+
+        # Print finish time
+        print(time.strftime("\n%m/%d/%Y, %H:%M:%S", time.localtime()))
+        print("Step 3, done!\n")
 
 
     def run(self):
-        if self.options.step1 or self.options.steps_all:
-            # pdb.set_trace()
+        if self.options.step1 :
             if self.options.ifn_ppi_graph and self.options.ifn_sources and self.options.ifn_targets:
                 self.run_step1_generate_matrix()
 
-        else:
-            sys.exit("You'd better specify the step(s) to be undertaken.")
+        if self.options.step2 :
+            if self.options.ifn_ppi_graph and self.options.ifn_sources and self.options.ifn_targets:
+                self.run_step2_generate_hitting_vectors()
 
-
+        if self.options.step3 :
+            if self.options.ifn_ppi_graph and self.options.ifn_sources and self.options.ifn_targets:
+                self.run_step3_parse_results()
 
 
 
@@ -81,7 +159,7 @@ parser = OptionParser()
 #parser.add_option("-f", "--file", dest="ifname", metavar="FILE", help="Process one file")
 #parser.add_option("-a", action="store_true", dest="action", default=False, help="Performa action")
 
-parser.add_option("-g", "--ppi-graph", dest="ifn_ppi_graph", metavar="FILE", help="PPI graph -- pairs of vertx ids???")
+parser.add_option("-g", "--ppi-graph", dest="ifn_ppi_graph", metavar="FILE", help="PPIN graph -- pairs of vertx ids???")
 parser.add_option("-s", "--sources", dest="ifn_sources", metavar="FILE", help="File listing the sources")
 parser.add_option("-t", "--targets", dest="ifn_targets", metavar="FILE", help="File listing the sources")
 parser.add_option("-o", "--odir", dest="odir", metavar="FILE", help="Output directory for step one", default='.')
@@ -90,9 +168,10 @@ parser.add_option("-r", "--restart-proba", dest="restart_proba",  default="0.3",
 parser.add_option("-l", "--logscale", dest="logscale", action="store_true", default=False, help="Plot the y-axis of the results in log scale")
 
 parser.add_option("-1", "--step-one", action="store_true", dest="step1", default=False, help="Perform step 1: Generate the Markov chains")
-parser.add_option("-2", "--step-two", action="store_true", dest="step2", default=False, help="Perform step 2: Generate hitting vectors from the Markov chains")
+parser.add_option("-2", "--step-two", action="store_true", dest="step2", default=False, help="Perform step 2: Generate the hitting vectors")
 parser.add_option("-3", "--step-three", action="store_true", dest="step3", default=False, help="Perform step 3: Parse and plot the results")
-parser.add_option("-4", "--all-steps", action="store_true", dest="steps_all", default=False, help="Perform all steps")
+
+parser.add_option("-v", "--verbose", action="store_true", dest="verbose", default=False, help="Turn on verbose output")
 
 
 (options, args) = parser.parse_args()
