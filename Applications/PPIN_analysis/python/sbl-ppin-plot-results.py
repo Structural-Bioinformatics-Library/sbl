@@ -1,0 +1,271 @@
+#!/usr/bin/env python
+
+import matplotlib.pyplot as plt
+import matplotlib.cm as cm
+import numpy as np
+
+import pdb
+import re  #regular expressions
+import sys #misc system
+import os
+from optparse import OptionParser
+import subprocess
+
+## Accessing environment variable
+#i################################################################################
+def getenv_or_die(name):
+    if not(name in os.environ.keys()):
+        sys.exit(("The env. %s must be defined. exiting." % name))
+    else:
+        return os.environ.get(name)
+
+## Main class
+#i###############################################################################
+def sortTuple(val) :
+	return val[0]
+
+class Project:
+
+    # all options shall be accessed as self.options.idir
+    def __init__(self, options):
+        self.options = options
+
+        # Data structure reused all over the class
+        self.dictionary={}
+
+
+    #todo: for each function, 1 line each
+    # Input:
+    # Output:
+    # Desc.:  plot the rel. centrality curve from the normalized distribution
+    def relative_centrality_curve(self, scatter=False, show=False):
+
+            filename = self.options.idir  + '/normalization_distribution.txt'
+            tar = []; 	val = []
+
+            tar, val = np.loadtxt(filename, delimiter='\t', unpack=True)
+
+            fig = plt.figure()
+
+            if scatter :
+                    plt.scatter(range(len(val)), val)
+            else :
+                    plt.plot(range(len(val)), val)
+
+            plt.title('Relative centrality curve')
+            plt.grid()
+
+            if self.options.logscale :
+                    plt.yscale('log')
+            if show :
+                    plt.show()
+            else :
+                    filename = self.options.odir + '/relative_centrality_curve.png'
+                    plt.savefig(filename)
+                    plt.close(fig)
+
+
+    def hitting_probability(self, scatter=False, show=False):
+
+            # Input file name
+            filename = self.options.idir + '/restart_distribution.txt'
+
+            src = []; 	tar = []; 	val = []
+
+            # Load input file
+            src, tar, val = np.loadtxt(filename, delimiter='\t', unpack=True)
+
+            # Calculate the length of a hit vector in the list
+            vec_len = len(filter(lambda x: x == src[0], src))
+
+
+            # Plot the figure
+            fig = plt.figure()
+
+            # Get different colors for each line and put on a list
+            colors = cm.rainbow(np.linspace(0, 1, len(src)/vec_len))
+
+            for i, c in zip(range(len(src)/vec_len), colors) :
+                    x = val[vec_len*i:vec_len*(i+1)]
+
+                    if scatter :
+                            plt.scatter(range(len(x)), x, color=c, label=self.dictionary[src[vec_len*i]])
+                    else :
+                            plt.plot(range(len(x)), x, color=c, label=self.dictionary[src[vec_len*i]])
+
+            plt.title('Hitting probability curve')
+            plt.legend()
+            plt.grid()
+
+            if self.options.logscale :
+                    plt.yscale('log')
+
+            if show :
+                    plt.show()
+            else :
+                    filename = self.options.odir + '/hitting_probability.png'
+                    plt.savefig(filename)
+                    plt.close(fig)
+
+
+
+    def normalized_hitting_rank(self, scatter=False, show=False, output_filename=None):
+
+            restart_distribution_filename = self.options.idir + '/restart_distribution.txt'
+            src = []; 	tar = [];	val = []
+            src, tar, val = np.loadtxt(restart_distribution_filename, delimiter='\t', unpack=True)
+
+            # Normalization step
+            normalization_distribution_filename = self.options.idir + '/normalization_distribution.txt'
+
+            n_tar = [];	n_val = []
+
+            n_tar, n_val = np.loadtxt(normalization_distribution_filename, delimiter='\t', unpack=True)
+
+            # Creating dictionary for each target's normalization coefficient
+            n_map = {}
+            for i in range(len(n_tar)) :
+                    n_map[n_tar[i]] = n_val[i]
+
+            # Normalizing
+            norm_val = []
+            for i in range(len(tar)) :
+                    norm_val.append(val[i]/n_map[tar[i]])
+
+            # Extracting vectors size
+            vec_len = len(filter(lambda x: x == src[0], src))
+
+            # Ranking results
+            triple_val_src_tar = []
+            triple_norm_val_src_tar = []
+            for i in range(len(src)) :
+                    triple_val_src_tar.append([val[i], src[i], tar[i]])
+                    triple_norm_val_src_tar.append([norm_val[i], src[i], tar[i]])
+            triple_norm_val_src_tar.sort(key=sortTuple, reverse=True)
+            triple_val_src_tar.sort(key=sortTuple, reverse=True)
+
+            # Writing results to file
+            rank_output_filename = self.options.odir + '/rank_source_target_hitting-score.txt'
+            outf = open(rank_output_filename, 'w')
+
+            for i in triple_val_src_tar :
+                    outf.write('%s\t%s\t%.5f\n' % (self.dictionary[i[1]], self.dictionary[i[2]], i[0]))
+            outf.close()
+
+            # Writing normalized results to file
+            rank_output_filename = self.options.odir + '/rank_normalized_source_target_hitting-score.txt'
+            outf = open(rank_output_filename, 'w')
+
+            y=[]
+            for i in triple_norm_val_src_tar :
+                    outf.write('%s\t%s\t%.5f\n' % (self.dictionary[i[1]], self.dictionary[i[2]], i[0]))
+                    y.append(i[0]) # Extracting ranked values
+            outf.close()
+
+            # Plot normalized ranked scores curve
+            fig = plt.figure()
+            plt.plot(range(len(y)), y)
+            plt.title('All hitting score (decreasing) curve')
+            plt.grid()
+
+            if self.options.logscale :
+                    plt.yscale('log')
+
+            rank_output_filename = self.options.odir + '/rank_normalized_source_target_hitting-score.png'
+
+            plt.savefig(rank_output_filename)
+            plt.close(fig)
+
+
+    def normalized_hitting_probability(self, scatter=False, show=False, output_filename=None):
+
+
+            restart_distribution_filename = self.options.idir + '/restart_distribution.txt'
+
+            src = [];             tar = [];             val = []
+
+            src, tar, val = np.loadtxt(restart_distribution_filename, delimiter='\t', unpack=True)
+
+            # Normalization step
+            normalization_distribution_filename = self.options.idir + '/normalization_distribution.txt'
+
+            n_tar = [];             n_val = []
+            n_tar, n_val = np.loadtxt(normalization_distribution_filename, delimiter='\t', unpack=True)
+
+            # Creating dictionary for each target's normalization coefficient
+            n_map = {}
+            for i in range(len(n_tar)) :
+                    n_map[n_tar[i]] = n_val[i]
+
+            # Normalizing
+            for i in range(len(tar)) :
+                    val[i] = val[i]/n_map[tar[i]]
+
+            # Extracting vectors size
+            vec_len = len(filter(lambda x: x == src[0], src))
+
+
+            # Plotting figure
+            fig = plt.figure()
+
+            # Get different colors for each curve
+            colors = cm.rainbow(np.linspace(0, 1, len(src)/vec_len))
+
+            for i, c in zip(range(len(src)/vec_len), colors) :
+                    x = val[vec_len*i:vec_len*(i+1)]
+
+                    if scatter :
+                            plt.scatter(range(len(x)), x, color=c, label=self.dictionary[src[vec_len*i]])
+                    else :
+                            plt.plot(range(len(x)), x, color=c, label=self.dictionary[src[vec_len*i]])
+
+            plt.title('Hitting coefficient (normalized) curve')
+            plt.grid()
+            plt.legend()
+
+            if self.options.logscale:
+                    plt.yscale('log')
+
+            if output_filename is None :
+                    output_filename = self.options.odir + '/normalized_hitting_probability.png'
+
+            if show :
+                    plt.show()
+            else :
+                    plt.savefig(output_filename)
+                    plt.close(fig)
+
+    # Desc.: load the map <protein index, protein name>
+    # Input:  the file map_protein_name_protin_index (todo) generated by XXX
+    # Output: the dictionary
+    def load_dictionary(self) :
+
+            filename = self.options.idir + '/map_protein_name_idx.txt'
+
+            # name, idx = np.loadtxt(filename, delimiter='\t', unpack=True)
+            for line in open(filename, 'r').readlines():
+                    n, i = line.split()
+                    self.dictionary[int(i)]=n
+
+    def run(self):
+        self.load_dictionary()
+        self.relative_centrality_curve()
+        self.hitting_probability()
+        self.normalized_hitting_rank()
+        self.normalized_hitting_probability()
+
+#options
+#i################################################################################
+parser = OptionParser()
+#parser.add_option("-f", "--file", dest="ifname", metavar="FILE", help="Process one file")
+#parser.add_option("-a", action="store_true", dest="action", default=False, help="Performa action")
+
+parser.add_option("-i", "--idir", dest="idir", metavar="FILE", help="Input directory")
+parser.add_option("-o", "--odir", dest="odir", metavar="FILE", help="Output directory")
+parser.add_option("-l", "--logscale", action="store_true", dest="logscale", default=False,  help="Boolean to plot the y-axis in log scale")
+
+(options, args) = parser.parse_args()
+
+# pass the options to the main class
+proj = Project(options)
+proj.run()
