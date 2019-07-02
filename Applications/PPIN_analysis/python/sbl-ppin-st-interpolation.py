@@ -27,13 +27,13 @@ class Project:
     def __init__(self, options):
         self.options = options
 
-        self.exe1 = shutil.which("sbl-ppin-gen-Markov-transition-matrix.exe") # fix or die("could not find exe2")
+        self.exe1 = shutil.which("sbl-ppin-gen-Markov-transition-matrix.exe")
         assert self.exe1 is not None, "\n\nsbl-ppin-gen-Markov-transition-matrix.exe not found"
 
-        self.exe2 = shutil.which("sbl-ppin-gen-hit-vectors.exe") # fix or die("could not find exe1")
+        self.exe2 = shutil.which("sbl-ppin-gen-hit-vectors.exe")
         assert self.exe2 is not None, "\n\nsbl-ppin-gen-hit-vectors.exe not found"
 
-        self.exe3 = shutil.which("sbl-ppin-plot-results.py") # fix or die("could not find exe3")
+        self.exe3 = shutil.which("sbl-ppin-st-interpolation-visu.py")
         assert self.exe2 is not None, "\n\nsbl-ppin-gen-hit-vectors.exe not found"
 
         # Verifying obligatory input
@@ -65,7 +65,8 @@ class Project:
         if self.options.verbose :
             print("cmd: $ %s\n" % cmd)
 
-        # Run step 1
+        # Run step 1 -- if not in dry mode
+        if self.options.dry: return
         os.system(cmd)
 
         # Print finish time
@@ -97,7 +98,8 @@ class Project:
         if self.options.verbose :
             print("cmd: $ %s\n" % cmd)
 
-        # Run step 2
+        # Run step 2 -- if not in dry mode
+        if self.options.dry: return
         os.system(cmd)
 
         # Print finish time
@@ -128,9 +130,10 @@ class Project:
         if self.options.verbose :
             print("cmd: $ %s\n" % cmd)
 
-        # Run step 3
-        os.system(cmd)
+        # Run step 3 -- if not in dry mode
+        if self.options.dry: return
 
+        os.system(cmd)
         # Display results
         print("Top 10 rank (normalized):")
         os.system("head -n 10 %s/rank_normalized_source_target_hitting-score.txt" % iodir)
@@ -171,6 +174,9 @@ parser.add_option("-o", "--odir", dest="odir", metavar="FILE", help="Output dire
 parser.add_option("-r", "--restart-proba", dest="restart_proba",  default="0.3", help="Restart proba for the markov chain")
 
 parser.add_option("-l", "--logscale", dest="logscale", action="store_true", default=False, help="Plot the y-axis of the results in log scale")
+
+parser.add_option("-d", "--dry", dest="dry", action="store_true", default=False, help="Dry run: just dumps the commands")
+
 
 parser.add_option("-1", "--step-one", action="store_true", dest="step1", default=False, help="Perform step 1: Generate the Markov chains")
 parser.add_option("-2", "--step-two", action="store_true", dest="step2", default=False, help="Perform step 2: Generate the hitting vectors")

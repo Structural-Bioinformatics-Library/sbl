@@ -86,7 +86,7 @@ void Application_manager_Markov_transition_matrix_blind::run_application()
   boost_fs::path path_t = boost_fs::path(m_targets_filename);
 
   // Assemble the output directory name as a function of the input files
-  m_odir += (boost::format("%s_%s_%s_%.2f")  
+  m_odir += (boost::format("/%s_%s_%s_%.2f")  
 	    % path_g.stem().c_str() % path_s.stem().c_str() % path_t.stem().c_str() % m_restart_rate).str();
 
   // Create the output directory for this input
