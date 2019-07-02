@@ -320,9 +320,17 @@ namespace SBL
 
       //! Score from the aligner.
       Score_type          m_score;
-      
+
+      // Log
+
+      //! For logging purposes (cout by default)
+      std::ostream&       m_log;
+
+      //! Verbose level (0 by default)
+      unsigned            m_verbose;
+
       //Internal
-      
+
       //! Algorithm for the alignment.
       AlignerAlgorithm    m_aligner;
 
@@ -331,7 +339,7 @@ namespace SBL
       Substitution_matrix m_matrix;
 
       Matrix_function     m_matrix_function;
-      
+
       //! @}
       //! \name Constructors
       //! @{
@@ -339,8 +347,10 @@ namespace SBL
     public:
 
       //!Constructor initializing the input sos and possibly the aligner algorithm.
-      inline T_Alignment_engine(const SequenceOrStructure& sos_1, const SequenceOrStructure& sos_2, const AlignerAlgorithm& aligner = AlignerAlgorithm());
-    
+      inline T_Alignment_engine(const SequenceOrStructure& sos_1, const SequenceOrStructure& sos_2,
+                                const AlignerAlgorithm& aligner = AlignerAlgorithm(),
+                                std::ostream& log = std::cout, unsigned verbose = 0);
+
       //! @}
       //! \name Accessors
       //! @{
@@ -356,15 +366,17 @@ namespace SBL
 
       //! Returns the second sequence or structure of the alignment.
       inline const SequenceOrStructure& get_second_sos(void)const;
-    
+
       //! @}
       //! \name Algorithm
       //! @{
 
     public:
-      
-      inline void align(void);
-      
+
+      inline void align();
+
+      inline void align(unsigned verbose, std::ostream& out);
+
       //! @}
       //! \name Outputs
       //! @{
@@ -438,12 +450,14 @@ namespace SBL
     //Implementation    
     
     template <class SequenceOrStructure, class AlignerAlgorithm, class FT>
-    T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm, FT>::T_Alignment_engine(const SequenceOrStructure& sos_1, const SequenceOrStructure& sos_2, const AlignerAlgorithm& aligner)
+    T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm, FT>::T_Alignment_engine(const SequenceOrStructure& sos_1, const SequenceOrStructure& sos_2, const AlignerAlgorithm& aligner, std::ostream& log, unsigned verbose)
       : m_sos_1(sos_1),
-	m_sos_2(sos_2),
-	m_aligner(aligner),
-	m_matrix(),
-	m_matrix_function(this->m_matrix)
+        m_sos_2(sos_2),
+        m_aligner(aligner),
+        m_matrix(),
+        m_matrix_function(this->m_matrix),
+        m_log(log),
+        m_verbose(verbose)
     {
     }
     
@@ -474,13 +488,20 @@ namespace SBL
     {
       return this->m_sos_2;
     }
-    
     template <class SequenceOrStructure, class AlignerAlgorithm, class FT>
     void
-    T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm, FT>::align(void)
+    T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm, FT>::align()
     {
       this->m_alignment.empty();
       this->m_score = this->m_aligner(this->m_sos_1, this->m_sos_2, std::back_inserter(this->m_alignment));
+    }
+
+    template <class SequenceOrStructure, class AlignerAlgorithm, class FT>
+    void
+    T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm, FT>::align(unsigned verbose, std::ostream& out)
+    {
+      this->m_alignment.empty();
+      this->m_score = this->m_aligner(this->m_sos_1, this->m_sos_2, std::back_inserter(this->m_alignment), verbose, out);
     }
     
     template <class SequenceOrStructure, class AlignerAlgorithm, class FT>

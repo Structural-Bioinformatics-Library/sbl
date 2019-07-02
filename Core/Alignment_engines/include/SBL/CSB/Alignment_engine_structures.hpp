@@ -169,7 +169,9 @@ namespace SBL
     public:
 
       inline void align(void);
-        
+
+      inline void align(unsigned verbose, std::ostream& out);
+
       //! @}
       //! \name Structures Analysis
       //! @{
@@ -187,20 +189,20 @@ namespace SBL
     private:
 
       inline void compute_distance_difference_matrix(void);
-      
+
       //! @}
-    
+
     };//end class T_Alignment_engine_structures
 
     //Implementation
-    
+
     template <class StructureType, class AlignerAlgorithm, class FT, class MolecularDistance>
     T_Alignment_engine_structures<StructureType, AlignerAlgorithm, FT, MolecularDistance>::T_Alignment_engine_structures(const StructureType& struct_1, const StructureType& struct_2, const AlignerAlgorithm& aligner)
       : Base(struct_1, struct_2, aligner),
 	m_ddm()
     {
     }
-    
+
     template <class StructureType, class AlignerAlgorithm, class FT, class MolecularDistance>
     void
     T_Alignment_engine_structures<StructureType, AlignerAlgorithm, FT, MolecularDistance>::
@@ -209,7 +211,16 @@ namespace SBL
       Base::align();
       this->m_ddm.clear();
     }
-    
+
+    template <class StructureType, class AlignerAlgorithm, class FT, class MolecularDistance>
+    void
+    T_Alignment_engine_structures<StructureType, AlignerAlgorithm, FT, MolecularDistance>::
+    align(unsigned verbose, std::ostream& out)
+    {
+      Base::align(verbose, out);
+      this->m_ddm.clear();
+    }
+
     template <class StructureType, class AlignerAlgorithm, class FT, class MolecularDistance>
     const typename T_Alignment_engine_structures<StructureType, AlignerAlgorithm, FT, MolecularDistance>::Distance_difference_matrix&
     T_Alignment_engine_structures<StructureType, AlignerAlgorithm, FT, MolecularDistance>::
