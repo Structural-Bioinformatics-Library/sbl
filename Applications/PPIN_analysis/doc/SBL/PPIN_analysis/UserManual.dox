@@ -16,27 +16,34 @@ Here, you should provide the User Manual of your package.
 \section sec-PPIN_analysis-goals  Goals: proximity between two nodes sets in a PPIN
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-In the following, we consider:
 
-\li  A protein-protein interaction network (PPIN) modeled as a graph, denoted G
+A central problem in the omics era is to bridge the gap between
+genes/proteins over-expressed in some conditions (call them S as
+sources), and proteins known to be involved in a specific pathway
+(call them T as targets).
 
-\li  A list of proteins called the sources, denoted S
+Due to the scarcity of biology knowledge, the sets S and T may be
+disjoint.
 
-\li  A list of proteins called the targets, denoted T.
+To connect S and T, we assume a protein-protein interaction network
+(PPIN) modeled as a graph G is given.
 
-This packages determines the proximity of nodes in S and T by
-analysing path of G joining these nodes.
+
+Using these premises, this packages determines the proximity of nodes
+in S and T by analysing paths of G joining these nodes.
 
 Paths are analyzed using a random walk with restart model.
 
-For a given node \eql{s\inS}, the proximity to nodes in \eql{T} is defined in terms of
+The output is qualified as follows:
+
+\sbl_begin{definition}
+Probabilities to joint \eql{s\in S} to \eql{t\in T}, for
+all pairs of nodes in \eql{S\times T}.
+\sbl_end{definition}
 
 \sbl_begin{definition} For a node \eql{s\in S}, the hitting vector
 hit(s) is the vector of hitting probabilities for nodes in T.
 \sbl_end{definition}
-
-More plainly: the hitting probabilities refer to the probability of going
-from \eql{s\in S} to \eql{t\in T}, for all pairs of nodes in \eql{S\times T}.
 
 
 \section sec-PPIN_analysis-using  Using PPIN_analysis
@@ -44,7 +51,6 @@ from \eql{s\in S} to \eql{t\in T}, for all pairs of nodes in \eql{S\times T}.
 
 \subsection sec-ppin-st-individual-steps Individual steps
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
 
 
 The workflow involves three main steps:
@@ -130,14 +136,57 @@ sbl-ppin-st-interpolation.py -g data/MINT-ppin-human-july-2019.in -s data/protei
 \subsection sec-PPIN_analysis-using-input Input: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+todo gs: give examples of input format using the verbatim env:
+
+<p><b> PPIN graph.</b></p>
+\li Format: bla bla
+
+\li Example: file data/MINT-ppin-human-july-2019.in
+
+\verbatim
+dulfer-fcazals> more demos/data/MINT-ppin-human-july-2019.in
+Q72547 Q72547
+Q90VU7 Q900A7
+Q2Q067 Q13015
+Q2Q067 Q15287
+...
+\endverbatim
+
+<p><b> Source proteins. </b></p>
+\li Format: bla bla
+
+\li Example: file data/proteins-sources-example-5-entries.in
+
+\verbatim
+O00429
+P13196
+O15304
+P30050
+P38919
+\endverbatim
+
+
+<p><b> Target proteins.</b></p> Format identical to source proteins.
+
+
+
 \subsection sec-PPIN_analysis-using-output Output: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+todo gs:  specify as I did for input files
+
 
 \section sec-PPIN_analysis-plugins  Visualization, Plugins, GUIs
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+None.
+
 \section sec-PPIN_analysis-algos   Algorithms and Methods
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+<p><b> Step 1. </b></p>
+
+<p><b> Step 2.</b></p> See  \cite  jean2016marmotecore and references therein.
 
 \section sec-PPIN_analysis-code  Programmer's Workflow
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
