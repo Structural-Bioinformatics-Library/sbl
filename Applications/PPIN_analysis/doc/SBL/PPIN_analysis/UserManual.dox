@@ -1,5 +1,5 @@
 /**
-\sbl_new_Integrated_package{PPIN_analysis, F. Cazals and D. Mazauric and G. Sales Santa Cruz, Here you should put an abstract of your package}
+\sbl_new_Integrated_package{PPIN_analysis, F. Cazals and A. Jean-Marie and D. Mazauric and J. Roux and G. Sales Santa Cruz, Here you should put an abstract of your package}
 */
 
 /**
@@ -16,14 +16,16 @@ Here, you should provide the User Manual of your package.
 \section sec-PPIN_analysis-goals  Goals: bla bla
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-SUBSECTION What
-Consider:
+In the following, we consider:
 
-1. A PPIN modeled as a graph, denoted G
-2. A list of proteins called the sources, denoted S
-3. A list of proteins called the targets, denoted T
+\li  A protein-protein interaction network (PPIN) modeled as a graph, denoted G
 
-This packages determines the proximity of nodes in S and T by analysing path of G joining these nodes.
+\li  A list of proteins called the sources, denoted S
+
+\li  A list of proteins called the targets, denoted T.
+
+This packages determines the proximity of nodes in S and T by
+analysing path of G joining these nodes.
 
 
 For a node from G in general (and S in particular) : let hit(s) be the vector of hitting probas for nodes in T.
@@ -46,7 +48,7 @@ The workflow involves three main steps:
 
 1. Generation of the Markov transition matrix from the graph
 
-Program: sbl-ppin-gen-Markov-transition-matrix.cpp
+Program: sbl-ppin-st-Markov-transition-matrix.cpp
 Input: graph G  + the sets S and T
 Output: the transition matrix -- details later.
 
@@ -55,7 +57,7 @@ todo gs: give an example command line
 
 Example command line:
 \verbatim
-sbl-ppin-gen-Markov-transition-matrix.exe \
+sbl-ppin-st-Markov-transition-matrix.exe \
 -g data/MINT-ppin-human-july-2019.in \
 -s data/proteins-sources-example-5-entries.in \
 -t data/proteins-targets-apoptosis-103-entries.in \
@@ -64,7 +66,7 @@ sbl-ppin-gen-Markov-transition-matrix.exe \
 
 2. Calculation of the stationary distribution with restart using marmote.
 
-Program: sbl-ppin-gen-hit-vectors.cpp
+Program: sbl-ppin-st-hit-vectors.cpp
 
 Input: the transition matrix + the node sets S and T
 
@@ -73,7 +75,7 @@ Output: the vector hit(s) for each node s in S. Format:  a set of triples (s,t,p
 
 Example command line:
 \verbatim
-sbl-ppin-gen-hit-vectors.exe \
+sbl-ppin-st-hit-vectors.exe \
 -i test/MINT-ppin-human-july-2019_proteins-sources-example-5-entries_proteins-targets-apoptosis-103-entries_0.30 \
 -o test/MINT-ppin-human-july-2019_proteins-sources-example-5-entries_proteins-targets-apoptosis-103-entries_0.30 | grep -i status
 \endverbatim
@@ -123,9 +125,17 @@ hitting-probability-normalized.png
 \section sec-PPIN_analysis-code  Programmer's Workflow
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+
+sbl-ppin-st-Markov-transition-matrix.exe
+sbl-ppin-st-hit-vectors.exe
+sbl-ppin-st-interpolation-visu.py
+
 \section sec-PPIN_analysis-depend  External dependencies
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+Calculations on Markov chains are carried out using the
+<a HREF="http://marmotecore.gforge.inria.fr/dokuwiki/doku.php"> marmote</a>
+library.
 
 \section sec-PPIN_analysis-using-jupyter   Jupyter demo
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
