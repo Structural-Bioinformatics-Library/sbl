@@ -59,7 +59,7 @@ class Project:
             if show :
                     plt.show()
             else :
-                    filename = self.options.odir + '/relative-centrality-curve.png'
+                    filename = self.options.odir + '/hit-vectors-cumulated.png'
                     plt.savefig(filename)
                     plt.close(fig)
 
@@ -105,7 +105,7 @@ class Project:
             if show :
                     plt.show()
             else :
-                    filename = self.options.odir + '/hitting-probability.png'
+                    filename = self.options.odir + '/hit-probability-vectors.png'
                     plt.savefig(filename)
                     plt.close(fig)
 
@@ -149,7 +149,7 @@ class Project:
             triple_val_src_tar.sort(key=sortTuple, reverse=True)
 
             # Writing results to file
-            rank_output_filename = self.options.odir + '/hitting-probability-sorted.txt'
+            rank_output_filename = self.options.odir + '/hit-probabilities-all-sorted.txt'
             outf = open(rank_output_filename, 'w')
 
             for i in triple_val_src_tar :
@@ -157,7 +157,7 @@ class Project:
             outf.close()
 
             # Writing normalized results to file
-            rank_output_filename = self.options.odir + '/hitting-score-sorted.txt'
+            rank_output_filename = self.options.odir + '/hit-scores-all-sorted.txt'
             outf = open(rank_output_filename, 'w')
 
             y=[]
@@ -175,7 +175,7 @@ class Project:
             if self.options.logscale :
                     plt.yscale('log')
 
-            rank_output_filename = self.options.odir + '/hitting-score-sorted.png'
+            rank_output_filename = self.options.odir + '/hit-scores-all-sorted.png'
 
             plt.savefig(rank_output_filename)
             plt.close(fig)
@@ -234,7 +234,7 @@ class Project:
                     plt.yscale('log')
 
             if output_filename is None :
-                    output_filename = self.options.odir + '/hitting-probability-normalized.png'
+                    output_filename = self.options.odir + '/hit-score-vectors.png'
 
             if show :
                     plt.show()

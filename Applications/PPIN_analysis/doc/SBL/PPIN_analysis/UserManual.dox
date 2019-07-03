@@ -65,9 +65,25 @@ todo gs : plug the math
 
 def of the Markov chain with restart
 
+The markov chain with restart is the statistical tool used to perform a random walk with restart (RWR). In this chain the probability of the next state is given by;
+
+P_{t+1} = (1 - r)*M*P_{t} + r*P_{0} | P_{t} is the probability vector for each state in t_th iteration; r is the restart coefficient; and M is the transition matrix
+
+In this code we integrate the restart feature in the transition matrix except for the absorbing states.
+
+
 def of absorbing states
 
+The absorbing states are the states in a Markov chain with probability 1 of arriving at itself in the next iteration. 
+
+In this code we use absorbing states for the nodes representing the target proteins in the Markov chain. 
+
+
 def of the normalization coeff
+
+The normalization coefficient is given by a Markov chain modeled by the PPIN where in the initial state all the nodes except for the ones representing the target proteins have the same probability and the nodes representing the target proteins are absorbing states. There is one coefficient for each target t \in T and sometimes it may not sum up to 1, for example, when the PPIN has multiple connect components.
+
+
 
 \section sec-PPIN_analysis-using Using PPIN_analysis to perform  Source-Target interpolations
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -179,12 +195,12 @@ Plots:
 \li relative-centrality-curve.png
 normalizing curve. hitting vector cumulated for the set of target S=V[G] minus T
 
-hitting-vectors-cumulated.png
+hit-vectors-cumulated.png
 
 
-\li hitting-probability.png            -> hitting-probability-vectors.png: one curve with t vertices for each source
-\li hitting-probability-normalized.png -> hitting-score-vectors.png
-\li hitting-score-sorted.png           -> hitting-scores-all-sorted  one score for each pair (s,t)
+\li hitting-probability.png            -> hit-probability-vectors.png: one curve with t vertices for each source
+\li hitting-probability-normalized.png -> hit-score-vectors.png
+\li hitting-score-sorted.png           -> hit-scores-all-sorted  one score for each pair (s,t)
 
 
 

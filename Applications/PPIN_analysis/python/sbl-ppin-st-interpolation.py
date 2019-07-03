@@ -138,8 +138,8 @@ class Project:
         os.system(cmd)
         # Display results
         print("Top 10 rank (normalized):")
-        os.system("head -n 10 %s/rank_normalized_source_target_hitting-score.txt" % iodir)
-        os.system("xdg-open %s/normalized_hitting_probability.png" % iodir)
+        os.system("head -n 10 %s/hit-scores-all-sorted.txt" % iodir)
+        os.system("xdg-open %s/hit-score-vectors.png" % iodir)
 
         # Print finish time
         print(time.strftime("\n%m/%d/%Y, %H:%M:%S", time.localtime()))
@@ -178,7 +178,6 @@ parser.add_option("-r", "--restart-proba", dest="restart_proba",  default="0.3",
 parser.add_option("-l", "--logscale", dest="logscale", action="store_true", default=False, help="Plot the y-axis of the results in log scale")
 
 parser.add_option("-d", "--dry", dest="dry", action="store_true", default=False, help="Dry run: just dumps the commands")
-
 
 parser.add_option("-1", "--step-one", action="store_true", dest="step1", default=False, help="Perform step 1: Generate the Markov chains")
 parser.add_option("-2", "--step-two", action="store_true", dest="step2", default=False, help="Perform step 2: Generate the hitting vectors")
