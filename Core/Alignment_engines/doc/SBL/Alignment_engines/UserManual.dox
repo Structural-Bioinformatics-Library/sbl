@@ -237,9 +237,7 @@ should be treated.
 
 \include "Alignment_engines/example_alignment_engine_sequences.cpp"
 
-The definition of the Sequence data structure is :
-
-\include "SBL/CSB/Alignment_sequence.hpp"
+See the reference manual of SBL::CSB::T_Alignment_sequence for the definition of the Sequence data structure.
 
 \sbl_begin{remark} The file "SBL/CSB/residue_to_one_letter_code.hpp"
 defines the method residue_to_one_letter_code(), which converts the 3

@@ -661,10 +661,11 @@ namespace SBL
 		return std::make_pair(true, it->second.second);
 	    }
       
-	  //if residue id not found at all, look for the chain
-	  if(Self::s_chain_id_to_label[Self::s_current_set_of_labels_index].find(chain_id) != Self::s_chain_id_to_label[Self::s_current_set_of_labels_index].end())
-	    return std::make_pair(true, Self::s_chain_id_to_label[Self::s_current_set_of_labels_index].find(chain_id)->second);
-
+	  //if residue id not found at all, look for the chain iff the chain is a primitive label
+	  if(Self::s_chain_id_to_label[Self::s_current_set_of_labels_index].find(chain_id) != Self::s_chain_id_to_label[Self::s_current_set_of_labels_index].end()) {
+	    Label label = Self::s_chain_id_to_label[Self::s_current_set_of_labels_index].find(chain_id)->second;
+	    return std::make_pair(label < Self::get_number_of_primitive_labels(), label);
+	  }
 	  //if not found at all, return false
 	  return std::make_pair(false, 0);
 	}

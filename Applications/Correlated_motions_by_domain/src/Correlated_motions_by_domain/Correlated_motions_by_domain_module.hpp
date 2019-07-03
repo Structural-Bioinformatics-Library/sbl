@@ -68,6 +68,9 @@
 // #include <SBL/CSB/Alignment_engine_structures_kpax.hpp>
 // #endif
 
+#ifndef _SBL_CSB_ALIGNMENT_ENGINE_STRUCTURES_IDENTITY_HPP_
+#include <SBL/CSB/Alignment_engine_structures_identity.hpp>
+#endif
 
 #ifndef _BOOST_TUPLE_TUPLE_COMPARISON_HPP_
 #define _BOOST_TUPLE_TUPLE_COMPARISON_HPP_
@@ -239,6 +242,9 @@ private:
   //! Alignment engine with Apurva
   typedef typename SBL::CSB::T_Alignment_engine_structures_apurva<Structure>  Alignment_engine_apurva;
 
+  //! Identity alignment engine
+  typedef SBL::CSB::T_Alignment_engine_structures_identity<Structure>   Alignment_engine_identity;
+
   //! \name Attributes
   //! @{
 
@@ -250,12 +256,14 @@ private:
   //! Input container of second particles.
   Particles_container*   m_particles_2;
 
-  //! Alignment engine type (precomp, seqan, apurva, kpax)
+  //! Alignment engine type (precomp, seqan, apurva, identity)
   static std::string     s_alignment_type;
   static std::string     s_alignment_file;
-
+  
+  Alignment_engine_identity* m_aligner_identity;  
   Alignment_engine_apurva* m_aligner_apurva;
   Alignment_engine_seqan* m_aligner_seqan;
+  
   Structure m_struct_1;
   Structure m_struct_2;
 
@@ -388,7 +396,7 @@ public:
 //Implementation
 
 //! \cond INTERNAL_PUBLIC_METHODS
-template <class ModuleTraits> std::string T_Correlated_motions_by_domain_module<ModuleTraits>::s_alignment_type = "seqan";
+template <class ModuleTraits> std::string T_Correlated_motions_by_domain_module<ModuleTraits>::s_alignment_type = "identity";
 template <class ModuleTraits> std::string T_Correlated_motions_by_domain_module<ModuleTraits>::s_alignment_file = "";
 
 template <class ModuleTraits>
@@ -406,8 +414,9 @@ T_Correlated_motions_by_domain_module(void)
   : Base(),
     m_particles_1(NULL),
     m_particles_2(NULL),
-    m_aligner_apurva(NULL),
-    m_aligner_seqan(NULL)
+    m_aligner_identity(NULL),
+    m_aligner_seqan(NULL),
+    m_aligner_apurva(NULL)
 {
 }
 
@@ -417,8 +426,9 @@ T_Correlated_motions_by_domain_module(const Self& other)
   : Base(other),
     m_particles_1(NULL),
     m_particles_2(NULL),
-    m_aligner_apurva(NULL),
-    m_aligner_seqan(NULL)
+    m_aligner_identity(NULL),
+    m_aligner_seqan(NULL),
+    m_aligner_apurva(NULL)
 {
 }
 
@@ -426,12 +436,14 @@ template <class ModuleTraits>
 T_Correlated_motions_by_domain_module<ModuleTraits>::
 ~T_Correlated_motions_by_domain_module(void)
 {
-  if(this->m_aligner_apurva != NULL)
-    delete this->m_aligner_apurva;
-  this->m_aligner_apurva = NULL;
-  if(this->m_aligner_seqan != NULL)
-    delete this->m_aligner_seqan;
+  if(this->m_aligner_identity != NULL)    delete this->m_aligner_identity;
+  this->m_aligner_identity = NULL;  
+ 
+  if(this->m_aligner_seqan != NULL)    delete this->m_aligner_seqan;
   this->m_aligner_seqan = NULL;
+
+  if(this->m_aligner_apurva != NULL)     delete this->m_aligner_apurva;
+  this->m_aligner_apurva = NULL;
 }
 
 //!   \endcond
@@ -474,6 +486,7 @@ void T_Correlated_motions_by_domain_module<ModuleTraits>::prepare_domains()
   // Note that a domain may not be contiguous along the sequence: final size of domain is thus
   // only known once the whole alignment has been processed.
   for(std::size_t i = 0; i < m_alignment.size(); i++){
+    
     // Id of domain
     Identifier_type id = this->m_label_identifier(* m_alignment[i].first);
 
@@ -616,18 +629,19 @@ void T_Correlated_motions_by_domain_module<ModuleTraits>::run(unsigned verbose, 
 {
   m_min_motif_size = 4;
 
-  if(this->m_aligner_apurva != NULL)    delete this->m_aligner_apurva;
-  this->m_aligner_apurva = NULL;
+  if(this->m_aligner_identity != NULL)    delete this->m_aligner_identity;
+  this->m_aligner_identity = NULL;
+
   if(this->m_aligner_seqan != NULL)    delete this->m_aligner_seqan;
   this->m_aligner_seqan = NULL;
-
-
+  
+  if(this->m_aligner_apurva != NULL)    delete this->m_aligner_apurva;
+  this->m_aligner_apurva = NULL;
+  
   m_alignment = this->align();
   this->prepare_domains();
   this->compute_transformations();
   this->compute_transformations_correlations();
-
-
 }
 
 template <class ModuleTraits>
@@ -645,7 +659,13 @@ T_Correlated_motions_by_domain_module<ModuleTraits>::align(void)
       this->m_struct_2.push_back(Alignment_item((*this->m_particles_2)[i]));
 
   typename Alignment_engine_seqan::Alignment_type res;
-  if(Self::s_alignment_type.compare("seqan") == 0)
+ if(Self::s_alignment_type.compare("identity") == 0)
+    {
+      this->m_aligner_identity = new Alignment_engine_identity(this->m_struct_1, this->m_struct_2);
+      this->m_aligner_identity->align();
+      res = this->m_aligner_identity->get_alignment();
+    }
+  else if(Self::s_alignment_type.compare("seqan") == 0)
     {
       this->m_aligner_seqan = new Alignment_engine_seqan(this->m_struct_1, this->m_struct_2);
       this->m_aligner_seqan->align();
@@ -750,8 +770,8 @@ add_options(void)const
 {
   boost::program_options::options_description options("Comodo");
   options.add_options()
-    //("alignment", boost::program_options::value<std::string>(&Self::s_alignment_type)->default_value("seqan"),"Alignment algorithm (seqan is default, precomp, apurva or kpax)")
-    ("alignment", boost::program_options::value<std::string>(&Self::s_alignment_type)->default_value("seqan"),"Alignment algorithm (seqan is default, precomp, apurva)")
+    //("alignment", boost::program_options::value<std::string>(&Self::s_alignment_type)->default_value("seqan"),"Alignment algorithm (seqan is default, precomp, apurva)")
+    ("alignment", boost::program_options::value<std::string>(&Self::s_alignment_type)->default_value("seqan"),"Alignment algorithm (seqan is default, precomp, apurva, identity)")
     ("align-file", boost::program_options::value<std::string>(&Self::s_alignment_file),"When precomp is selected, file path to the alignment file")
     // ("bif-viewer",
     //  boost::program_options::value<std::string>(&Self::s_bif_viewer_name)->default_value("none"), "Viewer for the binary interfaces graph (vmd or pymol or none)")
@@ -783,11 +803,12 @@ report(const std::string& prefix)
 {
   std::ofstream dot_out((prefix + "_alignment.dot").c_str());
   std::ofstream txt_out((prefix + "_alignment.txt").c_str());
-  
-  if(this->m_aligner_seqan != NULL){
-    std::cout << "First seq:"  << this->m_aligner_seqan->get_first_sos() << "\n\n";
-    std::cout << "Second seq:" << this->m_aligner_seqan->get_second_sos()  << "\n\n";
-    
+
+  if(this->m_aligner_identity != NULL) {
+    this->m_aligner_identity->print_alignment(dot_out);
+    this->m_aligner_identity->print_txt_alignment(txt_out);
+  }  
+  else if(this->m_aligner_seqan != NULL){
     this->m_aligner_seqan->print_alignment(dot_out);
     this->m_aligner_seqan->print_txt_alignment(txt_out);
   }

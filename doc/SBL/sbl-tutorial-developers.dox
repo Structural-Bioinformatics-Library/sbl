@@ -8,6 +8,7 @@
 \tableofcontents
 
 \section devel-with-sbl-intro Introduction
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 As seen from Fig.  \ref fig-intro-sbl-architecture , the \SBL is a
 library providing various resources for developers. The goal of this
@@ -22,6 +23,7 @@ particular task:
 -- in section \ref devel-with-sbl-workflow : creating an application using the \ref sbl-core-modules framework.
 
 \section devel-with-sbl-compile Compiling with SBL
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 As mentioned in the \ref sbl-installation-guide , <a
 href="http://www.cmake.org/">CMake</a> is used to compile programs based on
@@ -103,54 +105,109 @@ example_alpha_complex_of_molecular_model.cpp source file, as explained
 in section \ref devel-with-sbl-compile-create .
 
 
-\subsection devel-with-sbl-compile-libs Linking libraries to SBL programs
+\subsection devel-with-sbl-compile-libs Compiling SBL programs using external libraries
+
+<p><b> General mechanism to use a library/libraries.</b></p>  We use
+make, and therefore assume that the library to be used, say LIB_NAME,
+provides a general config file named LIB_NAMEConfig.cmake.  The cmake
+method find_package() indeed searches this file to the resources of a
+library.
 
 
-The \SBL library relies upon a number of libraries that needs to be
-included or linked during the compilation: the variable
-<em>SBL_USE_LIBS</em> must list all of them. Note that the
-libraries listed in <em>SBL_USE_LIBS</em> need to have an associated
-<em>SBL_Use\<LIB_NAME\>.cmake</em> file in a standard path or in a
-path <a href="http://www.cmake.org/">CMake</a> can find it. Such files
-are provided for all the libraries required for compiling a program
-that requires only the \SBL library. If the files are not in the standard
-path, it is possible to indicate the directories that contain them
-using the cmake variable <em>CMAKE_MODULE_PATH</em>.
+<p> In the following, we review the mechanism used in the SBL to make the
+process of using libraries homogeneous for all libraries.
+
+The general idea is to list 
+all the libraries used in a variable named
+<em>SBL_USE_LIBS</em>. To this end, we define two files
+for each library: a Find file, and a Use file.
+
+<p><b>The Find file: FindLIB_NAME.cmake</b></p>
+In a nutshell, this  file checks several options so as finally
+to identify (i) the directory containing the included files provided by
+the library, and (ii) the lib files (.so, .a) provided by the library.
+
+\li If  LIB_NAME is located in a standard system location,  nothing specific has to be done.
+\li If not, one should define environment variables LIB_NAME_DIR or the
+like, which are used within FindLIB_NAME.cmake so as to locate the
+included and lib files.
+
+<p><b>The Use file: SBL_Use\<LIB_NAME\>.cmake</b></p> 
+Assume that the library has been
+found, so that the INCLUDE_DIR AND LIBRARY_DIR (or LIBRARIES_DIR)
+directories are known.  Using these directories, this file defines the
+resources of the library:
+
+
+\li Include files. One defines the include directory: 
+\verbatim
+include_directories(${LIB_NAME_INCLUDE_DIR})
+\endverbatim
+
+\li Link files. We use the common (shared by all libraries) variable
+SBL_COMMON_LIBS to aggregate info on all the libraries used:
+
+
+\verbatim
+link_directories(${Marmote_LIBRARIES_DIR})
+set(SBL_COMMON_LIBS ${SBL_COMMON_LIBS}   LIB_NAME_file1.so/a  LIB_NAME_file2.so/a
+\endverbatim
 
 The following example shows the file <em>SBL_UseGMP.cmake</em>
 to use the \GMP library within the SBL:
 
 \include "SBL_UseGMP.cmake"
 
-<p> If one wishes to use his/her own libraries, or libraries that
-were not previously used with the \SBL , the following steps are
-required:
-
-\li find the library location, for example using the cmake function
-<em>find_package</em>, as explained in section \ref
-devel-with-sbl-compile-find (note that some libraries are using other
-software than <a href="http://www.cmake.org/">CMake</a> for
-configuring the make files: please check that it is supported by <a
-href="http://www.cmake.org/">CMake</a> on its documentation),
-
-\li include the directories containing the headers using the cmake
-function <em>include_directories</em>,
-
-\li link the libraries (if necessary) by adding the flags to the cmake
-variable SBL_COMMON_LIBS (note that the cmake method
+\sbl_begin{remark}
+The cmake method
 <em>target_link_libraries</em> allows to link the libraries, but in
 order to have an homogeneous way to link all the libraries during the
 compilation, using the cmake variable SBL_COMMON_LIBS) is recommended.
+\sbl_end{remark}
 
-All these steps may be directly included in one's
-<em>CMakeLists.txt</em> file, or in a file called
-<em>SBL_Use\<LIB_NAME\>.cmake</em>. In the latter case, one uses
-the cmake variable <em>SBL_USE_LIBS</em> in your
-<em>CMakeLists.txt</em> file: for each library listed in
-<em>SBL_USE_LIBS</em>, a cmake configuration file of this library will
-be searched and used for setting the includes and links. This
-framework allows one to use his/her libraries in different projects
-without duplicating the configuration code.
+\sbl_begin{remark}
+If the files are not in the standard path, it is possible to indicate
+the directories that contain them using the cmake
+variable <em>CMAKE_MODULE_PATH</em>.
+\sbl_end{remark}
+
+
+<p><b> The CMakeList.txt</b> </p> While a CMakeList can naturally use all the primary
+command seen above, namely find_package(), link_directories(),
+target_link_libraries(), etc,
+the mechanisms presented above eases the process.
+Indeed, instructions specific to a library have been factored out
+in its Find and Use files.
+ 
+Using these, a typical CMakeList merely assembles all these resources:
+
+\li List the libs used:
+\verbatim
+set(SBL_USE_LIBS Boost LIB_NAME1 LIB_NAME2 LIB_NAME3)
+\endverbatim
+
+
+\li Run  find_package(LIB_NAME) for all libs, in order to update the include and link resources.
+
+\li Define executable and commands:   add_executable(),  target_link_libraries(), etc.
+
+The developer is referred to CMakeList files present in all packages, e.g. those
+from the Applications group.
+
+<!-- find the library location, for example using the cmake function -->
+<!-- <em>find_package</em>, as explained in section \ref -->
+<!-- devel-with-sbl-compile-find (note that some libraries are using other -->
+<!-- software than <a href="http://www.cmake.org/">CMake</a> for -->
+<!-- configuring the make files: please check that it is supported by <a -->
+<!-- href="http://www.cmake.org/">CMake</a> on its documentation), -->
+<!-- In the latter case, one uses the cmake variable <em>SBL_USE_LIBS</em> -->
+<!-- in your -->
+<!-- <em>CMakeLists.txt</em> file: for each library listed in -->
+<!-- <em>SBL_USE_LIBS</em>, a cmake configuration file of this library will -->
+<!-- be searched and used for setting the includes and links. This -->
+<!-- framework allows one to use his/her libraries in different projects -->
+<!-- without duplicating the configuration code. -->
+
 
 \subsection devel-with-sbl-compile-find Finding the SBL location 
 
@@ -282,6 +339,7 @@ gprof has many options, see : <a href="https://www.sourceware.org/binutils/docs/
 
 
 \section devel-with-sbl-models Creating one's programs based on existing Applications
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 All the \SBLA in the \SBL library are instantiated with one or more
 C++ models, leading to different programs solving the same problem,
@@ -360,6 +418,7 @@ corresponding package in \SBLM.
 
 
 \section devel-with-sbl-workflow Creating Workflow, Modules and Loaders
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 	    
 All \SBL applications are designed with a workflow class (see class

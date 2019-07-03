@@ -139,7 +139,7 @@ namespace SBL
     public:
 
       template <class OutputIterator>
-      Score_type operator()(const Structure_type& struct_1, const Structure_type& struct_2, OutputIterator out);
+      Score_type operator()(const Structure_type& struct_1, const Structure_type& struct_2, OutputIterator out, unsigned verbose = 0, std::ostream& log = std::cout);
 
       static inline void add_options(boost::program_options::options_description& options);
 
@@ -151,7 +151,7 @@ namespace SBL
 
     private:
 
-      inline void work(const Structure_type& structure_one, const Structure_type& structure_two, const Seed_type& seed);
+      inline void work(const Structure_type& structure_one, const Structure_type& structure_two, const Seed_type& seed, unsigned verbose, std::ostream& out);
 
       inline void perform_DP_step(const Structure_type& struct_1, const Structure_type& struct_2);
 
@@ -184,7 +184,7 @@ namespace SBL
     template <class OutputIterator>
     typename T_Iterative_aligner<StructureType, Seeder, ScoreComputer>::Score_type
     T_Iterative_aligner<StructureType, Seeder, ScoreComputer>::
-    operator()(const Structure_type& struct_1, const Structure_type& struct_2, OutputIterator out)
+    operator()(const Structure_type& struct_1, const Structure_type& struct_2, OutputIterator out, unsigned verbose, std::ostream& log)
     {
       //INIT
       this->initialize_in_built_structures_1(struct_1);
@@ -193,13 +193,15 @@ namespace SBL
       //COMPUTE THE SEEDS AND SEEDER SCORE
       this->m_seeder_score = (this->m_seeder)(struct_1, struct_2);
 
-      std::cout << "Performing iterative alignment with " << this->m_seeder.get_num_seeds() << " seeds..." << std::endl;
+      if(verbose > 0)
+        log << "Seeder score: " << this->m_seeder_score << std::endl
+            << "Performing iterative alignment with " << this->m_seeder.get_num_seeds() << " seeds..." << std::endl;
 
       //DO THE DP and FITTING ITERATIONS FOR EACH SEED1
       for(typename Seeder::Seed_iterator it = this->m_seeder.seeds_begin();
           it != this->m_seeder.seeds_end();
           it++)
-        this->work(struct_1, struct_2, *it);
+        this->work(struct_1, struct_2, *it, verbose, log);
 
       //CONVEX HULL TEST
       //XRT: THIS WAS REMOVED FOR THE MOMENT
@@ -210,13 +212,6 @@ namespace SBL
       //     it != pareto.end();
       //     it++)
       //   std::cout << "(" << it->x() << ", " << it->y() << ")" << std::endl;
-
-      std::ofstream out_score("score_points.txt");
-      for(typename std::vector<Point_2>::iterator it = this->m_score_points.begin();
-          it != this->m_score_points.end();
-          it++)
-        out_score << it->x() << " " << it->y() << std::endl;
-      out_score.close();
 
       Alignment_type alignment = this->m_optimal_alignment.second;
 
@@ -471,7 +466,7 @@ namespace SBL
     template <class StructureType, class Seeder, class ScoreComputer>
     void
     T_Iterative_aligner<StructureType, Seeder, ScoreComputer>::
-    work(const Structure_type& struct_1, const Structure_type& struct_2, const Seed_type& seed)
+    work(const Structure_type& struct_1, const Structure_type& struct_2, const Seed_type& seed, unsigned verbose, std::ostream& log)
     {
       //First compute initial 3D superposition 
       // The initial superposition can be weighted (see Dave Ritchie Kpax paper for details)
@@ -495,8 +490,8 @@ namespace SBL
           if(cycle_length)
             {
               //output info
-              //XRT: STAY QUIET FOR THE MOMENT
-              //std::cout << "Converged to a " << cycle_length << "-cycle after " << i+1 << " iterations... " << std::endl;
+              if(verbose == 1 || verbose == 3)
+                log << "Converged to a " << cycle_length << "-cycle after " << i+1 << " iterations... " << std::endl;
               //record number of iterations to convergence
               this->m_seed_iterations.push_back(i+1);
               //clear the recorded alignments
@@ -545,6 +540,15 @@ namespace SBL
           out << *it << std::endl;
       out << no_convergence << " seeds did not converge" << std::endl;
       out.close();
+
+      //To perform pareto calculations
+      std::ofstream out_score("score_points.txt");
+      for(typename std::vector<Point_2>::const_iterator it = this->m_score_points.begin();
+          it != this->m_score_points.end();
+          it++)
+        out_score << it->x() << " " << it->y() << std::endl;
+      out_score.close();
+
     };
 
   }//end namespace CSB

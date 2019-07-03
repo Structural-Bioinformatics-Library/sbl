@@ -183,7 +183,9 @@ namespace SBL
       inline bool check_options(std::string& message)const;
 
       //! \copydoc SBL::Modules::Module_base::statistics
-      inline void statistics(std::ostream& out){std::cout << "Found " << this->get_num_meta_clusters() << " meta-clusters" << std::endl; };
+      inline void statistics(std::ostream& out){ out << "Best solution: " << std::endl
+                                                     << "\t" << this->get_num_meta_clusters() << " meta-clusters" << std::endl
+                                                     << "\t Score: " << this->m_solution_score << std::endl; };
 
       inline std::string get_name(void) const {return "RST_MST_D_Family_matching"; };
 
@@ -252,10 +254,16 @@ namespace SBL
     void
     T_RST_MST_D_Family_matching_module<ModuleTraits>::
     run(unsigned verbose, std::ostream& out)
-    {  
+    {
       this->compute_graph_statistics();
 
-      std::cout << "Starting search" << std::endl;
+      if(verbose == 1 || verbose == 3) {
+        out << "Computed graph statistics: " << std::endl
+            << "\t Diameter: " << this->m_graph_diameter << std::endl
+            << "\t Num. components: " << this->m_num_connected_components << std::endl << std::endl
+            << "Starting search..." << std::endl;;
+      }
+
       this->find_D_family_matching();
     }
 
@@ -399,8 +407,7 @@ namespace SBL
       this->m_d_solutions.update_solution(sol);
 
       //Compute the solutions for the RST
-      unsigned score = (*this->m_rst_computer)(this->s_D, this->m_d_solutions);
-      std::cout << "Score: " << score << std::endl;
+      m_solution_score = (*this->m_rst_computer)(this->s_D, this->m_d_solutions);
     };
 
     template <class ModuleTraits>

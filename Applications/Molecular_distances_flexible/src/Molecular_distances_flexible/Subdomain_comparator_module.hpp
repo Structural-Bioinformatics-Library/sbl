@@ -234,16 +234,16 @@ namespace SBL
     private:
 
       //! Compare all chains from a unique protein
-      inline void compare_chains_from_one_protein(void);
+      inline void compare_chains_from_one_protein(unsigned verbose, std::ostream& log);
 
       //! Compare one partner to another (only compares the same labels)
-      inline void one_to_one_comparison(unsigned i, unsigned j);
+      inline void one_to_one_comparison(unsigned i, unsigned j, unsigned verbose, std::ostream& log);
 
       //! Compare all chains in the loaded chain mapping
-      inline void one_to_one_comparison_with_mapping(unsigned i, unsigned j); 
+      inline void one_to_one_comparison_with_mapping(unsigned i, unsigned j, unsigned verbose, std::ostream& log); 
 
       //! Compare all chains to all chains
-      inline void one_to_one_comparison_all_chains(unsigned i, unsigned j); 
+      inline void one_to_one_comparison_all_chains(unsigned i, unsigned j, unsigned verbose, std::ostream& log); 
 
       inline void set_run_type(bool more_than_one_chain);
 
@@ -271,10 +271,10 @@ namespace SBL
                                               Structure& structure);
 
       //! Compares the structures passed as parameters (if they are of the same size)
-      inline std::pair<unsigned, double> compare_structures(const Structure& struct_one, const Structure& struct_two);
+      inline std::pair<unsigned, double> compare_structures(const Structure& struct_one, const Structure& struct_two, unsigned verbose, std::ostream& log);
 
       //! Aligns the structures and then compares them
-      inline std::pair<unsigned, double> align_and_compare_structures(const Structure& struct_one, const Structure& struct_two);
+      inline std::pair<unsigned, double> align_and_compare_structures(const Structure& struct_one, const Structure& struct_two, unsigned verbose, std::ostream& log);
 
       //! Records the computed distance in the file (as referenced in m_label_filenames)
       inline void record_distance_in_file(double distance, std::string label, unsigned index, std::string partner_name);
@@ -488,7 +488,7 @@ namespace SBL
         }
 
       if(this->m_run_type == Run_type::ONEPNC)
-        this->compare_chains_from_one_protein();
+        this->compare_chains_from_one_protein(verbose, out);
       else if(this->m_run_type == Run_type::NPNC)
         {
           for(std::size_t i = 0; i < this->m_proteins.size(); i++)
@@ -496,15 +496,15 @@ namespace SBL
               if(Self::s_chain_matching_filename.compare("ALL") != 0)
                 {
                   if(i != j)
-                    this->one_to_one_comparison_with_mapping(i, j);
+                    this->one_to_one_comparison_with_mapping(i, j, verbose, out);
                 }
               else
-                this->one_to_one_comparison_all_chains(i, j);
+                this->one_to_one_comparison_all_chains(i, j, verbose, out);
         }
       else
         for(std::size_t i = 0; i < this->m_proteins.size(); i++)
           for(std::size_t j = i + 1; j < this->m_proteins.size(); j++)
-              this->one_to_one_comparison(i, j);
+            this->one_to_one_comparison(i, j, verbose, out);
 
     };
 
@@ -930,7 +930,7 @@ namespace SBL
     template <class ModuleTraits>
     void 
     T_Subdomain_comparator_module<ModuleTraits>:: 
-    compare_chains_from_one_protein(void)
+    compare_chains_from_one_protein(unsigned verbose, std::ostream& log)
     {
       //we get the maps containing the subdomain maps for the protein
       const Chain_map& chains = this->m_protein_maps[0];
@@ -954,7 +954,7 @@ namespace SBL
                   if((c_it_two->second).find(it->first) == (c_it_two->second).end()) continue;
 
                   //get the number of aligned pairs and the lRMSD
-                  std::pair<unsigned, double> results = this->compare_structures(it->second, (c_it_two->second).at(it->first));
+                  std::pair<unsigned, double> results = this->compare_structures(it->second, (c_it_two->second).at(it->first), verbose, log);
 
                   //record the label score
                   std::string label_signature = this->get_label_comparison_signature(it->first, 0, 0, c_it_one->first, c_it_two->first);
@@ -992,7 +992,7 @@ namespace SBL
     template <class ModuleTraits>
     void 
     T_Subdomain_comparator_module<ModuleTraits>:: 
-    one_to_one_comparison_all_chains(unsigned i, unsigned j) 
+    one_to_one_comparison_all_chains(unsigned i, unsigned j, unsigned verbose, std::ostream& log) 
     {
       std::string protein_1 = this->m_proteins[i]->get_name();
       std::string protein_2 = this->m_proteins[j]->get_name();
@@ -1022,7 +1022,7 @@ namespace SBL
                 if(subdomains_two.find(it->first) == subdomains_two.end()) continue;
 
                 //get the number of aligned pairs and the lRMSD
-                std::pair<unsigned, double> results = this->compare_structures(it->second, subdomains_two.at(it->first));
+                std::pair<unsigned, double> results = this->compare_structures(it->second, subdomains_two.at(it->first), verbose, log);
 
                 //sometimes the subdomains are too small to perform a viable comparison
                 if(results.first == 0) continue;
@@ -1047,7 +1047,7 @@ namespace SBL
     template <class ModuleTraits>
     void 
     T_Subdomain_comparator_module<ModuleTraits>:: 
-    one_to_one_comparison_with_mapping(unsigned i, unsigned j) 
+    one_to_one_comparison_with_mapping(unsigned i, unsigned j, unsigned verbose, std::ostream& log) 
     {
       assert(!this->m_chain_mapping.empty());
 
@@ -1073,7 +1073,7 @@ namespace SBL
               if(subdomains_two.find(it->first) == subdomains_two.end()) continue;
 
               //get the number of aligned pairs and the lRMSD
-              std::pair<unsigned, double> results = this->compare_structures(it->second, subdomains_two.at(it->first));
+              std::pair<unsigned, double> results = this->compare_structures(it->second, subdomains_two.at(it->first), verbose, log);
 
               //sometimes the subdomains are too small to perform a viable comparison
               if(results.first == 0) continue;
@@ -1099,7 +1099,7 @@ namespace SBL
     template <class ModuleTraits>
     void 
     T_Subdomain_comparator_module<ModuleTraits>:: 
-    one_to_one_comparison(unsigned i, unsigned j) 
+    one_to_one_comparison(unsigned i, unsigned j, unsigned verbose, std::ostream& log) 
     {
       //we get the maps containing the subdomain maps for each chain for protein i and j
       const Chain_map& first_chains = this->m_protein_maps[i];
@@ -1124,7 +1124,7 @@ namespace SBL
                   if((c_it_two->second).find(it->first) == (c_it_two->second).end()) continue;
 
                   //get the number of aligned pairs and the lRMSD
-                  std::pair<unsigned, double> results = this->compare_structures(it->second, (c_it_two->second).at(it->first));
+                  std::pair<unsigned, double> results = this->compare_structures(it->second, (c_it_two->second).at(it->first), verbose, log);
 
                   //record the label score
                   std::string label_signature = this->get_label_comparison_signature(it->first, i, j, c_it_one->first, c_it_two->first);
@@ -1163,7 +1163,7 @@ namespace SBL
     template <class ModuleTraits>
     std::pair<unsigned, double>
     T_Subdomain_comparator_module<ModuleTraits>::
-    compare_structures(const Structure& struct_one, const Structure& struct_two)
+    compare_structures(const Structure& struct_one, const Structure& struct_two, unsigned verbose, std::ostream& log)
     {
       if(struct_one.size() < 4 | struct_two.size() < 4)
         return std::make_pair(0, 0);
@@ -1173,7 +1173,7 @@ namespace SBL
 
       //if the sub domains are not comparable in size, we must align them
       if(struct_one.size() != struct_two.size())
-        return this->align_and_compare_structures(struct_one, struct_two);
+        return this->align_and_compare_structures(struct_one, struct_two, verbose, log);
 
       //otherwise, assume they are in the correct order and mapped
       this->copy_coordinates(struct_one.begin(), struct_one.end(), std::back_inserter(coord_one));
@@ -1189,7 +1189,7 @@ namespace SBL
     template <class ModuleTraits>
     std::pair<unsigned, double>
     T_Subdomain_comparator_module<ModuleTraits>::
-    align_and_compare_structures(const Structure& struct_one, const Structure& struct_two)
+    align_and_compare_structures(const Structure& struct_one, const Structure& struct_two, unsigned verbose, std::ostream& log)
     {
       std::vector<double> coord_one, coord_two;
       std::vector<Conformation> conformations;
@@ -1197,7 +1197,7 @@ namespace SBL
 
       //align the two subdomains
       m_aligner = new Molecular_aligner(struct_one, struct_two);
-      m_aligner->align();
+      m_aligner->align(verbose, log);
 
       alignment = m_aligner->get_alignment();
 

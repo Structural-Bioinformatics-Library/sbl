@@ -60,6 +60,9 @@ class Structural_motifs_computer:
         self.options = options
         self.exe = "sbl-comodo-domainsW-atomic.exe"
         self.tuples = []
+        self.aligner_names = ["seqan", "apurva", "identity"]
+        self.aligner_tags = ["seqan", "apurva", "identity", "triple"]
+
 
     def load_tuples(self):
         if not self.options.ifname: sys.exit("File not provided: use option -f")
@@ -72,7 +75,7 @@ class Structural_motifs_computer:
         #print(self.tuples)
 
     # t: five tuple
-    def process_pair(self, t):
+    def process_pair(self, t, aligner):
 
         # names
         ifname1 = t[0]; chain1 = t[1]; ifname2 = t[2]; chain2 = t[3]
@@ -81,7 +84,7 @@ class Structural_motifs_computer:
         pdbid2 = re.sub(".pdb", "", os.path.split(ifname2)[1])
 
         # output directory
-        odir = "%s/%s-%s--%s-%s--%s" % (self.options.odir_main,  pdbid1, chain1, pdbid2, chain2, self.options.aligner,)
+        odir = "%s/%s-%s--%s-%s--%s" % (self.options.odir_main,  pdbid1, chain1, pdbid2, chain2, aligner,)
         if os.path.exists(odir):
             os.system( ("rm -rf %s" % odir) )
         os.system( ("mkdir -p %s" % odir) )
@@ -89,7 +92,7 @@ class Structural_motifs_computer:
         # run command
         # cmd = "%s  --motif-size %s --lrmsd-threshold %s" % (aligner, self.min_motif_size, self.lrmsd_ratio)
         cmd = "%s -f %s --load-chains %s -f %s  --load-chains %s --domain %s --alignment %s -v --output-prefix --log -d %s" % \
-            (self.exe, ifname1, chain1, ifname2, chain2, domains, self.options.aligner, odir)
+            (self.exe, ifname1, chain1, ifname2, chain2, domains, aligner, odir)
 
         # PDB loader: occupancy policy
         cmd += " -p %s" % self.options.occupancy
@@ -106,6 +109,7 @@ class Structural_motifs_computer:
         log_fn = sblpyt.find_file_in_output_directory("log.txt",  odir)
         print("Log file:", log_fn)
 
+        pdb.set_trace()
         xml_fn = sblpyt.find_file_in_output_directory("trsf-correlations.xml",  odir)
         print("XML file is:", xml_fn)
         self.process_stats(odir)
@@ -135,8 +139,13 @@ class Structural_motifs_computer:
 
     def run(self):
         # checks
-        if self.options.aligner != "seqan" and self.options.aligner != "apurva":
-            sys.exit("Aligner: seqan or apurva")
+        aligners = self.aligner_names
+        if not (self.options.aligner in self.aligner_tags):
+            sys.exit("Aligner: seqan or apurva or identity or triple")
+        else:
+            # use all 3 aligners, or only one?
+            if self.options.aligner != "triple":
+                aligners = [self.options.aligner]
 
         if not shutil.which( self.exe ):
             sys.exit( ("Executable %s not found in PATH" % self.exe) )
@@ -146,7 +155,9 @@ class Structural_motifs_computer:
 
         # process all cases
         for i in range(0, len(self.tuples)):
-            self.process_pair( self.tuples[i] )
+            for a in aligners:
+                print("==========Processing with aligner",a)
+                self.process_pair( self.tuples[i], a)
 
 
 
