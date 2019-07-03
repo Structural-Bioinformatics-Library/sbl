@@ -27,14 +27,10 @@ class Project:
     def __init__(self, options):
         self.options = options
 
+        # Finding path to executables
         self.exe1 = shutil.which("sbl-ppin-gen-Markov-transition-matrix.exe")
-        assert self.exe1 is not None, "\n\nsbl-ppin-gen-Markov-transition-matrix.exe not found"
-
         self.exe2 = shutil.which("sbl-ppin-gen-hit-vectors.exe")
-        assert self.exe2 is not None, "\n\nsbl-ppin-gen-hit-vectors.exe not found"
-
         self.exe3 = shutil.which("sbl-ppin-st-interpolation-visu.py")
-        assert self.exe2 is not None, "\n\nsbl-ppin-gen-hit-vectors.exe not found"
 
         # Verifying obligatory input
         assert self.options.ifn_ppi_graph is not None, "\n\n\nMust specify the PPIN graph.\n Use [-h] for help\n\n"
@@ -49,6 +45,8 @@ class Project:
 
     # First step
     def run_step1_generate_matrix(self):
+
+        assert self.exe1 is not None, "\n\nsbl-ppin-gen-Markov-transition-matrix.exe not found"
 
         # Assemble command
         cmd = "%s -g %s -s %s -t %s -r %s -o %s" %\
@@ -76,6 +74,8 @@ class Project:
 
     # Second step
     def run_step2_generate_hitting_vectors(self):
+
+        assert self.exe2 is not None, "\n\nsbl-ppin-gen-hit-vectors.exe not found"
 
         # Assemble input/output directory name
         iodir = "%s/%s_%s_%s_%.2f" % \
@@ -109,6 +109,8 @@ class Project:
 
     # Third step
     def run_step3_parse_results(self):
+
+        assert self.exe3 is not None, "\n\nsbl-ppin-st-interpolation-visu.py not found"
 
         # Assemble input/output directory name
         iodir = "%s/%s_%s_%s_%.2f" % \
