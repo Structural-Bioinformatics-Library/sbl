@@ -1,0 +1,7 @@
+
+sbl-ppin-gen-Markov-transition-matrix.exe -g data/MINT-ppin-human-july-2019.in -s data/proteins-sources-example-5-entries.in -t data/proteins-targets-apoptosis-103-entries.in -r 0.3 -o test
+
+sbl-ppin-gen-hit-vectors.exe -i test/MINT-ppin-human-july-2019_proteins-sources-example-5-entries_proteins-targets-apoptosis-103-entries_0.30 -o test/MINT-ppin-human-july-2019_proteins-sources-example-5-entries_proteins-targets-apoptosis-103-entries_0.30 | grep -i status
+
+sbl-ppin-st-interpolation-visu.py -i test/MINT-ppin-human-july-2019_proteins-sources-example-5-entries_proteins-targets-apoptosis-103-entries_0.30 -o test/MINT-ppin-human-july-2019_proteins-sources-example-5-entries_proteins-targets-apoptosis-103-entries_0.3
+
