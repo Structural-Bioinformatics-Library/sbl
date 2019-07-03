@@ -55,7 +55,11 @@ todo gs: give an example command line
 
 Example command line:
 \verbatim
-todo sbl-ppin-gen-Markov-transition-matrix.exe bla bla
+sbl-ppin-gen-Markov-transition-matrix.exe \
+-g data/MINT-ppin-human-july-2019.in \
+-s data/proteins-sources-example-5-entries.in \
+-t data/proteins-targets-apoptosis-103-entries.in \
+-r 0.3 -o test
 \endverbatim
 
 2. Calculation of the stationary distribution with restart using marmote.
@@ -69,21 +73,34 @@ Output: the vector hit(s) for each node s in S. Format:  a set of triples (s,t,p
 
 Example command line:
 \verbatim
-todo bla bla
+sbl-ppin-gen-hit-vectors.exe \
+-i test/MINT-ppin-human-july-2019_proteins-sources-example-5-entries_proteins-targets-apoptosis-103-entries_0.30 \
+-o test/MINT-ppin-human-july-2019_proteins-sources-example-5-entries_proteins-targets-apoptosis-103-entries_0.30 | grep -i status
 \endverbatim
 
 3. Plot of results in terms of
 
-Program: ??? 
+Program: ???
 Input:
 Output:
 
-1 and 2. ranking file: sorted sequence of pairs in S x T, sorted by decreasing 
+1 and 2. ranking file: sorted sequence of pairs in S x T, sorted by decreasing
 proba (unormalized), or score (normalized).
 
 
+\verbatim
+sbl-ppin-st-interpolation-visu.py \
+-i test/MINT-ppin-human-july-2019_proteins-sources-example-5-entries_proteins-targets-apoptosis-103-entries_0.30 \
+-o test/MINT-ppin-human-july-2019_proteins-sources-example-5-entries_proteins-targets-apoptosis-103-entries_0.30
+\endverbatim
+
+relative-centrality-curve.png
+hitting-probability.png
+hitting-score-sorted.png
+hitting-probability-normalized.png
+
 \li pict 1: normalizing curve. hitting vector cumulated for the set of target S=V[G] minus T
- 
+
 \li picts 2 and 3: hitting vectors for vertices in S, normalized and unnormalized.
 
 \li pict 4: plot of the second ie normalized file by decreasing value (S x T values)
@@ -108,6 +125,16 @@ proba (unormalized), or score (normalized).
 
 \section sec-PPIN_analysis-depend  External dependencies
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+\section sec-PPIN_analysis-using-jupyter   Jupyter demo
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+See the following jupyter demos:
+
+\li <a href="../demos/PPIN_analysis.ipynb">Jupyter notebook file</a>
+\li  \htmlinclude SBL/PPIN_analysis/jupyter.html
+
 
 \sbl_end_package_user_manual{PPIN_analysis}
 */
