@@ -78,22 +78,11 @@ def of the normalization coeff
 
 todo gs: complete
 
-<p><b>PPINs. </b></p> The following graphs can be used
+
+<p><b> Input: PPIN graph.</b></p>
 
 \li <a HREF="https://mint.bio.uniroma2.it"> The Molecular INTeraction Database</a> bla bla
 
-
-
-<p><b>Sources and targets.  </b></p>
-
-todo gs
-Identified by Uniprot codes???
-
-
-\subsection sec-ppin-st-step-one Step 1: Markov chain transition matrix
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-<p><b> Input: PPIN graph.</b></p>
 \li Format: bla bla
 
 \li Example: file data/MINT-ppin-human-july-2019.in
@@ -122,6 +111,12 @@ P38919
 
 
 <p><b> Input: Target proteins.</b></p> Format identical to source proteins.
+
+
+
+\subsection sec-ppin-st-step-one Step 1: Markov chain transition matrix
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
 
 
 <p><b> Output.</b></p>
