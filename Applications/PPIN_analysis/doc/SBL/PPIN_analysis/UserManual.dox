@@ -13,7 +13,7 @@
 
 Here, you should provide the User Manual of your package.
 
-\section sec-PPIN_analysis-goals  Goals: bla bla
+\section sec-PPIN_analysis-goals  Goals: proximity between two nodes sets in a PPIN
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 In the following, we consider:
@@ -27,35 +27,35 @@ In the following, we consider:
 This packages determines the proximity of nodes in S and T by
 analysing path of G joining these nodes.
 
+Paths are analyzed using a random walk with restart model.
 
-For a node from G in general (and S in particular) : let hit(s) be the vector of hitting probas for nodes in T.
+For a given node \eql{s\inS}, the proximity to nodes in \eql{T} is defined in terms of
 
-Consider a pair (s in S, t in T)
-Output 1: ranks the pairs of nodes (s,t) according to their proximity in graph G.
+\sbl_begin{definition} For a node \eql{s\in S}, the hitting vector
+hit(s) is the vector of hitting probabilities for nodes in T.
+\sbl_end{definition}
 
-
-SUBSECTION Data
-
+More plainly: the hitting probabilities refer to the probability of going
+from \eql{s\in S} to \eql{t\in T}, for all pairs of nodes in \eql{S\times T}.
 
 
 \section sec-PPIN_analysis-using  Using PPIN_analysis
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-./sbl-ppin-st-interpolation.py -g ../demos/data/MINT-ppin-human-july-2019.in -s ../demos/data/proteins-sources-example-5-entries.in -t ../demos/data/proteins-targets-apoptosis-103-entries.in -o test/
+\subsection sec-ppin-st-individual-steps Individual steps
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
 
 
 The workflow involves three main steps:
 
-1. Generation of the Markov transition matrix from the graph
+<p><b>Step 1: Markov chain transition matrix.</b></p>
 
-Program: sbl-ppin-st-Markov-transition-matrix.cpp
-Input: graph G  + the sets S and T
-Output: the transition matrix -- details later.
+\li Input: graph G, node sets S and T.
 
-todo gs: write the equations into latex
-todo gs: give an example command line
+\li Output: the transition matrix -- details later.
 
-Example command line:
+\li Command line:
 \verbatim
 sbl-ppin-st-Markov-transition-matrix.exe \
 -g data/MINT-ppin-human-july-2019.in \
@@ -64,13 +64,14 @@ sbl-ppin-st-Markov-transition-matrix.exe \
 -r 0.3 -o test
 \endverbatim
 
-2. Calculation of the stationary distribution with restart using marmote.
+<p><b>Step 2. Stationary distribution with restart.</b></p>
 
-Program: sbl-ppin-st-hit-vectors.cpp
 
-Input: the transition matrix + the node sets S and T
+\li Input: Markov chain transition matrix
 
-Output: the vector hit(s) for each node s in S. Format:  a set of triples (s,t,proba_st) in a text file
+\li Output: hitting probabilities and hitting vectors.
+
+\li Command line:
 
 
 Example command line:
@@ -80,11 +81,9 @@ sbl-ppin-st-hit-vectors.exe \
 -o test/MINT-ppin-human-july-2019_proteins-sources-example-5-entries_proteins-targets-apoptosis-103-entries_0.30 | grep -i status
 \endverbatim
 
-3. Plot of results in terms of
 
-Program: ???
-Input:
-Output:
+<p><b>Step 3: Analysis.</b></p>
+
 
 1 and 2. ranking file: sorted sequence of pairs in S x T, sorted by decreasing
 proba (unormalized), or score (normalized).
@@ -107,6 +106,24 @@ hitting-probability-normalized.png
 
 \li pict 4: plot of the second ie normalized file by decreasing value (S x T values)
 
+\subsection sec-ppin-st-python-script Python script
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The python script sbl-ppin-st-interpolation.py  can also  be used to run the previous
+steps independently:
+
+\verbatim
+# Step 1
+sbl-ppin-st-interpolation.py -g data/MINT-ppin-human-july-2019.in -s data/proteins-sources-example-5-entries.in -t data/proteins-targets-apoptosis-103-entries.in -r 0.3 -o test -1 -v
+
+# Step 2
+sbl-ppin-st-interpolation.py -g data/MINT-ppin-human-july-2019.in -s data/proteins-sources-example-5-entries.in -t data/proteins-targets-apoptosis-103-entries.in -r 0.3 -o test -2 -v
+
+# Step 3
+sbl-ppin-st-interpolation.py -g data/MINT-ppin-human-july-2019.in -s data/proteins-sources-example-5-entries.in -t data/proteins-targets-apoptosis-103-entries.in -r 0.3 -o test -3 -v
+\endverbatim
+
+
 \subsection sec-PPIN_analysis-using-prereqs Pre-requisites
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
@@ -125,10 +142,11 @@ hitting-probability-normalized.png
 \section sec-PPIN_analysis-code  Programmer's Workflow
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+As explained below, the workflow invovles three steps implemented by the following programs:
 
-sbl-ppin-st-Markov-transition-matrix.exe
-sbl-ppin-st-hit-vectors.exe
-sbl-ppin-st-interpolation-visu.py
+\li sbl-ppin-st-Markov-transition-matrix.exe
+\li sbl-ppin-st-hit-vectors.exe
+\li sbl-ppin-st-interpolation-visu.py
 
 \section sec-PPIN_analysis-depend  External dependencies
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
