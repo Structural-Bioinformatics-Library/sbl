@@ -93,8 +93,36 @@ Identified by Uniprot codes???
 \subsection sec-ppin-st-step-one Step 1: Markov chain transition matrix
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-<p><b> Input.</b></p>
-Input: graph G, node sets S and T.
+<p><b> Input: PPIN graph.</b></p>
+\li Format: bla bla
+
+\li Example: file data/MINT-ppin-human-july-2019.in
+
+\verbatim
+dulfer-fcazals> more demos/data/MINT-ppin-human-july-2019.in
+Q72547 Q72547
+Q90VU7 Q900A7
+Q2Q067 Q13015
+Q2Q067 Q15287
+...
+\endverbatim
+
+<p><b> Input: Source proteins. </b></p>
+\li Format: bla bla
+
+\li Example: file data/proteins-sources-example-5-entries.in
+
+\verbatim
+O00429
+P13196
+O15304
+P30050
+P38919
+\endverbatim
+
+
+<p><b> Input: Target proteins.</b></p> Format identical to source proteins.
+
 
 <p><b> Output.</b></p>
 
@@ -207,53 +235,6 @@ sbl-ppin-st-interpolation.py -g data/MINT-ppin-human-july-2019.in -s data/protei
 \endverbatim
 
 
-
-\subsection sec-PPIN_analysis-using-input Input: Specifications and File Types
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-todo gs: give examples of input format using the verbatim env:
-
-<p><b> PPIN graph.</b></p>
-\li Format: bla bla
-
-\li Example: file data/MINT-ppin-human-july-2019.in
-
-\verbatim
-dulfer-fcazals> more demos/data/MINT-ppin-human-july-2019.in
-Q72547 Q72547
-Q90VU7 Q900A7
-Q2Q067 Q13015
-Q2Q067 Q15287
-...
-\endverbatim
-
-<p><b> Source proteins. </b></p>
-\li Format: bla bla
-
-\li Example: file data/proteins-sources-example-5-entries.in
-
-\verbatim
-O00429
-P13196
-O15304
-P30050
-P38919
-\endverbatim
-
-
-<p><b> Target proteins.</b></p> Format identical to source proteins.
-
-
-\subsection sec-PPIN_analysis-using-output Output: Specifications and File Types
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-todo gs:  specify as I did for input files
-
-<p><b> Markov chain transition matrix.</b></p>
-
-<p><b> Hitting probabilites.</b></p>
-
-<p><b> Hitting vectors.</b></p>
 
 
 
