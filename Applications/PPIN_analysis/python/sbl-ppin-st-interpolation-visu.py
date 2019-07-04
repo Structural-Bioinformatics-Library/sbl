@@ -40,22 +40,29 @@ class Project:
     def relative_centrality_curve(self, scatter=False, show=False):
 
             filename = self.options.idir  + '/normalization_distribution.txt'
-            tar = []; 	val = []
+            tar = [];   val = []
 
             tar, val = np.loadtxt(filename, delimiter='\t', unpack=True)
 
             fig = plt.figure()
+            ax = plt.subplot2grid((1,1),(0,0))
 
             if scatter :
-                    plt.scatter(range(len(val)), val)
+                    ax.scatter(map((lambda x: self.dictionary[x]), tar), val)
             else :
-                    plt.plot(range(len(val)), val)
+                    ax.plot(map((lambda x: self.dictionary[x]), tar), val)
 
-            plt.title('Relative centrality curve')
+            plt.title('Relative centrality\n(normalization factor)')
             plt.grid()
 
-            if self.options.logscale :
+            for label in ax.xaxis.get_ticklabels():
+                    label.set_rotation(270)
+
+            plt.subplots_adjust(bottom=0.2)
+
+            if self.options.logscale and not scatter :
                     plt.yscale('log')
+
             if show :
                     plt.show()
             else :
@@ -64,10 +71,10 @@ class Project:
                     plt.close(fig)
 
 
-    # Input:    FILE containing the hitting vectors
-    # Output:   PNG FILE of the hitting curves
-    # Desc.:    Plot the hitting curves from the hitting vectors
-    def hitting_probability(self, scatter=False, show=False):
+    # Input:    FILE containing the hit vectors
+    # Output:   PNG FILE of the hit curves
+    # Desc.:    Plot the hit curves from the hit vectors
+    def hit_probability(self, scatter=False, show=False):
 
             # Input file name
             filename = self.options.idir + '/restart_distribution.txt'
@@ -80,9 +87,13 @@ class Project:
             # Calculate the length of a hit vector in the list
             vec_len = len(filter(lambda x: x == src[0], src))
 
+            # Getting the target protein names to label the point in the x-axis
+            tar_labels = map(lambda x : self.dictionary[x], tar[0:vec_len])
+
 
             # Plot the figure
             fig = plt.figure()
+            ax = plt.subplot2grid((1,1),(0,0))
 
             # Get different colors for each line and put on a list
             colors = cm.rainbow(np.linspace(0, 1, len(src)/vec_len))
@@ -91,15 +102,20 @@ class Project:
                     x = val[vec_len*i:vec_len*(i+1)]
 
                     if scatter :
-                            plt.scatter(range(len(x)), x, color=c, label=self.dictionary[src[vec_len*i]])
+                            ax.scatter(tar_labels, x, color=c, label=self.dictionary[src[vec_len*i]])
                     else :
-                            plt.plot(range(len(x)), x, color=c, label=self.dictionary[src[vec_len*i]])
+                            ax.plot(tar_labels, x, color=c, label=self.dictionary[src[vec_len*i]])
 
-            plt.title('Hitting probability curve')
+            plt.title('Hit probability')
             plt.legend()
             plt.grid()
 
-            if self.options.logscale :
+            for label in ax.xaxis.get_ticklabels():
+                    label.set_rotation(270)
+
+            plt.subplots_adjust(bottom=0.2)
+
+            if self.options.logscale and not scatter :
                     plt.yscale('log')
 
             if show :
@@ -110,10 +126,10 @@ class Project:
                     plt.close(fig)
 
 
-    # Input:    FILE containing the hitting vectors, FILE containing the normalization data, MAP protein index to protein name
-    # Output:   TXT FILEs of the pairs of proteins (source, target) normalized/unnormalized
-    # Desc.:    Rank the pairs of proteins (source, target) from the hitting vectors and the rel. centrality data
-    def hitting_ranks(self, scatter=False, show=False, output_filename=None):
+    # Input:    FILE containing the hit vectors, FILE containing the normalization data, MAP protein index to protein name
+    # Output:   TXT FILEs of the pairs of proteins (source, target) normalized/unnormalized, PNG FILE hit score ranking
+    # Desc.:    Rank the pairs of proteins (source, target) from the hit vectors and the rel. centrality data
+    def hit_ranks(self, scatter=False, show=False, output_filename=None):
 
             restart_distribution_filename = self.options.idir + '/restart_distribution.txt'
             src = []; 	tar = [];	val = []
@@ -169,7 +185,7 @@ class Project:
             # Plot normalized ranked scores curve
             fig = plt.figure()
             plt.plot(range(len(y)), y)
-            plt.title('All hitting score (decreasing) curve')
+            plt.title('All hit scores\n(ranking)')
             plt.grid()
 
             if self.options.logscale :
@@ -181,10 +197,10 @@ class Project:
             plt.close(fig)
 
 
-    # Input:    FILE containing the hitting vectors, FILE containing the normalization data
-    # Output:   PNG FILE of the normalized hitting curves
-    # Desc.:    Plot the hitting curves from the hitting vectors and the rel. centrality data
-    def normalized_hitting_probability(self, scatter=False, show=False, output_filename=None):
+    # Input:    FILE containing the hit vectors, FILE containing the normalization data
+    # Output:   PNG FILE of the normalized hit curves
+    # Desc.:    Plot the hit curves from the hit vectors and the rel. centrality data
+    def normalized_hit_probability(self, scatter=False, show=False, output_filename=None):
 
 
             restart_distribution_filename = self.options.idir + '/restart_distribution.txt'
@@ -211,9 +227,12 @@ class Project:
             # Extracting vectors size
             vec_len = len(filter(lambda x: x == src[0], src))
 
+            # Getting the target protein names to label the point in the x-axis
+            tar_labels = map(lambda x : self.dictionary[x], tar[0:vec_len])
 
             # Plotting figure
             fig = plt.figure()
+            ax = plt.subplot2grid((1,1),(0,0))
 
             # Get different colors for each curve
             colors = cm.rainbow(np.linspace(0, 1, len(src)/vec_len))
@@ -222,15 +241,20 @@ class Project:
                     x = val[vec_len*i:vec_len*(i+1)]
 
                     if scatter :
-                            plt.scatter(range(len(x)), x, color=c, label=self.dictionary[src[vec_len*i]])
+                            ax.scatter(tar_labels, x, color=c, label=self.dictionary[src[vec_len*i]])
                     else :
-                            plt.plot(range(len(x)), x, color=c, label=self.dictionary[src[vec_len*i]])
+                            ax.plot(tar_labels, x, color=c, label=self.dictionary[src[vec_len*i]])
 
-            plt.title('Hitting coefficient (normalized) curve')
+            plt.title('Hit score')
             plt.grid()
             plt.legend()
 
-            if self.options.logscale:
+            for label in ax.xaxis.get_ticklabels():
+                    label.set_rotation(270)
+
+            plt.subplots_adjust(bottom=0.2)
+
+            if self.options.logscale and not scatter :
                     plt.yscale('log')
 
             if output_filename is None :
@@ -257,9 +281,9 @@ class Project:
     def run(self):
         self.load_dictionary()
         self.relative_centrality_curve()
-        self.hitting_probability()
-        self.hitting_ranks()
-        self.normalized_hitting_probability()
+        self.hit_probability()
+        self.hit_ranks()
+        self.normalized_hit_probability()
 
 #options
 #i################################################################################
