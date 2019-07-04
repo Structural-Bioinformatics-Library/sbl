@@ -180,17 +180,22 @@ an absorbing state.
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
-in progress gs: complete
-
-
 <p><b> Input: PPIN graph.</b></p>
-
-% todo fc : help
+There exists several PPIN, including:
 \li <a HREF="https://mint.bio.uniroma2.it"> The Molecular INTeraction Database</a> bla bla
 
-\li Format: List of pairs of protein names. The user is free to choose the desired format of the protein name as long as it's the same in all .in files 
+todo gs: put more examples
+\li 
 
-\li Example: file data/MINT-ppin-human-july-2019.in. This example uses the format UniProtKB (Universal Protein Resource Knowledge Base)
+In the following, we convert them to the following custom file format:
+
+\li Edges: pairs of strings identifying the interacting molecules.
+\li Vertices: strings involved in edges. (NB: that is, vertices are not explicitly listed.)
+
+The following example, a subset of the MINT PPIN, 
+uses strings corresponding to 
+<a HREF="https://www.uniprot.org/help/uniprotkb"> UniProtKB </a>
+identifiers (Universal Protein Resource Knowledge Base):
 
 \verbatim
 dulfer-fcazals> more demos/data/MINT-ppin-human-july-2019.in
@@ -201,8 +206,8 @@ Q2Q067 Q15287
 ...
 \endverbatim
 
-<p><b> Input: Source proteins. </b></p>
-\li Format: List of protein names in the same format as all the .in files
+<p><b> Input: Source proteins. </b></p> \li Format: List of protein
+names complying with the convention used on the PPIN graph file.
 
 \li Example: file data/proteins-sources-example-5-entries.in
 
