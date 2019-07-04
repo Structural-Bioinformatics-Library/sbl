@@ -25,15 +25,21 @@ Due to the scarcity of biology knowledge, the sets S and T may be
 disjoint.
 
 To connect S and T, we assume a protein-protein interaction network
-(PPIN) modeled as a graph G is given.
+(PPIN) whose vertices are the individual molecules, and whose edges
+represent pairwise interactions.  This graph is formally denoted 
+\eql{ G = (\VG{G}, \EG{G})} .
 
 
-Using these premises, this packages determines the proximity of nodes
+
+
+Using this formalism,  this packages determines the proximity of nodes
 in S and T by analysing paths of G joining these nodes.
 
-Paths are analyzed using a random walk with restart model.
+Paths are analyzed using a random walk with restart model -- see below.
 
 The output is qualified as follows:
+
+todo gs: the notion of stationary distribution should appear somewhere
 
 \sbl_begin{definition}
 Hitting probabilities: probabilities to joint \eql{s\in S} to \eql{t\in T}, for
@@ -50,8 +56,9 @@ To remove bias to be discussed later, we introduce
  normalized probabilities, which we call scores:
 
 \sbl_begin{definition}
-Hitting score: normalized probability. For a source, do not add up to one.
+Hitting score: normalized probability. 
 \sbl_end{definition}
+Due to the normalization, note that scores do not add up to one for a given source.
 
 \sbl_begin{definition}
 Hitting vector: vector of hitting scores.
@@ -61,27 +68,62 @@ Hitting vector: vector of hitting scores.
 \section sec-PPIN_analysis-using-prereqs Pre-requisites
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-todo gs : plug the math
+\subsection sec-ppin-st-rw Random walk and Markov chain
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-def of the Markov chain with restart
+Random walks with restart are a classical way to assess the proximity
+of two nodes in large graphs \cite tong2006fast.
 
-The markov chain with restart is the statistical tool used to perform a random walk with restart (RWR). In this chain the probability of the next state is given by;
-
-P_{t+1} = (1 - r)*M*P_{t} + r*P_{0} | P_{t} is the probability vector for each state in t_th iteration; r is the restart coefficient; and M is the transition matrix
-
-In this code we integrate the restart feature in the transition matrix except for the absorbing states.
-
-
-def of absorbing states
-
-The absorbing states are the states in a Markov chain with probability 1 of arriving at itself in the next iteration. 
-
-In this code we use absorbing states for the nodes representing the target proteins in the Markov chain. 
+To define the 
+The corresponding mathematical model is a Markov chain defined as follows:
 
 
-def of the normalization coeff
+\li \eql{P_{t}}: the probability vector for each state in t_th iteration,
+\li \eql{r}: the restart coefficient,
+\li \eql{M}: the transition matrix.
 
-The normalization coefficient is given by a Markov chain modeled by the PPIN where in the initial state all the nodes except for the ones representing the target proteins have the same probability and the nodes representing the target proteins are absorbing states. There is one coefficient for each target t \in T and sometimes it may not sum up to 1, for example, when the PPIN has multiple connect components.
+The random walk is defined by
+\f{equation}{
+P_{t+1} = (1 - r)*M*P_{t} + r*P_{0}.
+\f}
+
+In this code we integrate the restart feature in the transition matrix
+except for the so-called  absorbing states:
+
+\sbl_begin{definition}
+A state is termed absorbing if once reached by the random walk, it is never  exited.
+\sbl_end{definition}
+
+
+In this code we use absorbing states for the nodes representing the
+target proteins in the Markov chain.
+
+todo gs:  add construction of matrix M from graph connectivity and absorbing states
+
+\subsection sec-ppin-st-normalization Normalization
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Consider the random walk defined by:
+\li Graph \eql{ G = (\VG{G}, \EG{G})}
+\li Intitial states: \eql{\VG{G} \backslash T}
+\li Absorbing states: \eql{T}
+
+todo gs: revise the definition, as you sentence is too complex. golden rule:
+only one idea in a given sentence.
+
+
+
+\sbl_begin{definition}
+Normalization coefficient is the probability of a target ...
+\sbl_end{definition}
+
+<!-- The normalization coefficient is given by a Markov chain modeled by -->
+<!-- the PPIN where in the initial state all the nodes except for the ones -->
+<!-- representing the target proteins have the same probability and the -->
+<!-- nodes representing the target proteins are absorbing states. -->
+
+Note that the previous coefficients may not sum to 1, e.g.  when G has
+multiple connect components.
 
 
 

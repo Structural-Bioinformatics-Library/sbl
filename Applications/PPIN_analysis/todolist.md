@@ -1,7 +1,10 @@
 
+TODO
 
-1. change the output filenames in sbl-ppin-st-interpolivation-visu.py - ok
+DONE
 
-2. propose proper defs in section 2 Pre-requisites
+(gs) change the output filenames in sbl-ppin-st-interpolivation-visu.py
 
-3. fill the output sections for the 3 steps
+(gs) propose proper defs in section 2 Pre-requisites
+
+(gs) fill the output sections for the 3 steps
