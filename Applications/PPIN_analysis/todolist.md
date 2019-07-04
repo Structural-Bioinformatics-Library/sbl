@@ -1,6 +1,6 @@
 
 
-1. change the output filenames in sbl-ppin-st-interpolivation-visu.py
+1. change the output filenames in sbl-ppin-st-interpolivation-visu.py - ok
 
 2. propose proper defs in section 2 Pre-requisites
 
