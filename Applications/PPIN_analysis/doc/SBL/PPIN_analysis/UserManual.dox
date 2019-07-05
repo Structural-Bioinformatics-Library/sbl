@@ -120,19 +120,26 @@ of leaving from state i and arriving in state j
 the star sign (*) refers to any index. We define 
 a transition matrix \eql{M} for graph \eql{G} as follows:
 
-\li 0. M is initially a zero matrix.
-
-\li 1. This generates the base of Matrix but it's not yet a Markov chain transition matrix
+\li Intialize matrix \eql{M} as follows: 
 \f{equation}{
-\forall e(i,j) \in E, M(i,j) = 1 \text{ and } M(j,i) = 1.
+M(i,j) = 
+\begin{cases}
+1 \text{ and } M(j,i) = 1 \text{ if } (i,j)\in \EG{G},\\
+0 \text{ otherwise.}
+\end{cases}
 \f}
 
-\li 2. This generates the absorbing states
+
+\li Update matrix \eql{ M} to account for absorbing states:
 \f{equation}{
-\forall t \in T, M(t,*) = 0 \text{ and } M(t,t) = 1.
+\forall t \in T: M(t,j) = 
+\begin{cases}
+1 \text{ and } j=t,\\
+0 \text{ otherwise.}
+\end{cases}
 \f}
 
-\li 3. Make matrix \eql{M} row stochastic -- via the proper normalization.
+\li Make matrix \eql{M} row stochastic -- via the proper normalization.
 
 
 Matrix \eql{M} yields the following stationary distribution:
@@ -182,7 +189,7 @@ todo Add comments on conditions to get the stationary distribution.
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
-We now formally define the hit vector 
+We now formally define the hit vector  associated with a source vertex:
 \sbl_begin{definition}
 The hit vector  \eql{\grwhitvec[s]} associated with each source \eql{s\inS} is defined by:
 \f{equation}{
@@ -190,7 +197,7 @@ The hit vector  \eql{\grwhitvec[s]} associated with each source \eql{s\inS} is d
 \forall t\in T: \grwHitVec[s]{t} = \grwsd[M_s]{t}
 \f}
 \sbl_end{definition}
-Finally, combining hit vectors with normalization coefficients yield:
+Finally, we renormalize the hit vectors with the stationary distribution:
 
 \sbl_begin{definition}
 The hit score \eql{\grwScoreVec[s]} associated with each source \eql{s\inS} is defined by:
