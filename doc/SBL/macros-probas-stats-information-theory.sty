@@ -1,4 +1,35 @@
+%% Random walks
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
+%% default is no norm: opt-mandatory as []{}
+% O{} : opt arg passed as [], with defaul value  nothing
+% g: opt arg passed with {} ... no default since If tested
+%% graph random walk stationary distribution
+\NewDocumentCommand\grwsd{O{} g}{%
+\pi
+\IfValueTF{#1}{_{#1}}{}
+\IfValueTF{#2}{(#2)}{}
+}
+%\newcommand{\grwncoeff}[1]{N(#1)}
+
+% source hit vector
+\NewDocumentCommand\grwHitVec{O{} g}{%
+H
+\IfValueTF{#1}{_{#1}}{}
+\IfValueTF{#2}{(#2)}{}
+}
+
+% source score vector
+\NewDocumentCommand\grwScoreVec{O{} g}{%
+H
+\IfValueTF{#1}{_{#1}}{}
+\IfValueTF{#2}{(#2)}{}
+}
+
+
+
+%% Information theory
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 \newcommand{\JSDe}{Jensen-Shannon\xspace}
 \newcommand{\KLDe}{Kullbak-Leibler\xspace}
 
