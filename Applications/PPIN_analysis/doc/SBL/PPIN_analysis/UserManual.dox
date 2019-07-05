@@ -168,13 +168,15 @@ M_s = (1-r) M + r M'_s
 \f}
 
 
-Matrix \eql{M'_s} yields the following stationary distribution:
+Matrix \eql{M_s} yields the following stationary distribution:
 \f{equation}{
-\grwsd[M'_s] \in \mathbb{R}^n : \grwsd[M'_s] = 
-\transpose{ (\dots, \grwsd[M'_s]{v},\dots)}, v\in \VG{G}
+\grwsd[M_s] \in \mathbb{R}^n : \grwsd[M_s] = 
+\transpose{ (\dots, \grwsd[M_s]{v},\dots)}, v\in \VG{G}
 \f}
 
-
+\sbl_begin{remark}
+todo Add comments on conditions to get the stationary distribution.
+\sbl_end{remark}
 
 \subsubsection sec-ppin-st-rw-hit-scores Hit vectors and scores
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -191,7 +193,6 @@ The hit vector  \eql{\grwhitvec[s]} associated with each source \eql{s\inS} is d
 Finally, combining hit vectors with normalization coefficients yield:
 
 \sbl_begin{definition}
-% todo fc: change the Hit score simbol (grwScoreVec) from H to S
 The hit score \eql{\grwScoreVec[s]} associated with each source \eql{s\inS} is defined by:
 \f{equation}{
 \forall s\in S, \grwScoreVec[s] \in \mathbb{R}^{\size{T}};
@@ -209,11 +210,31 @@ The hit score \eql{\grwScoreVec[s]} associated with each source \eql{s\inS} is d
 \subsection sec-ppin-st-data-formats PPIN and proteins
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-
+todo gs
 <p><b> Input: PPIN graph.</b></p>
 There exists several PPIN, including:
+
+<ol>
+
+<li>PPI 1
+<ol>
+<li>Pros:</li>
+<li>Cons:</li>
+</ol>
+</li>
+
+<li>PPI 2
+<ol>
+<li>Pros:</li>
+<li>Cons:</li>
+</ol>
+</li>
+
+</ol>
+
 \li <a HREF="https://mint.bio.uniroma2.it"> The Molecular INTeraction Database (MINT)</a>
-% todo gs: put more examples
+
+
 \li <a HREF="https://www.ebi.ac.uk/miriam/main/collections/MIR:00000001"> Biomolecular Interaction Network Database (BIND)</a>
 \li <a HREF="https://www.uniprot.org/database/DB-0016"> Database of Interacting Proteins (DIP)</a>
 \li <a HREF="http://www.hprd.org/"> Human Protein Reference Database (HPRD)</a>
