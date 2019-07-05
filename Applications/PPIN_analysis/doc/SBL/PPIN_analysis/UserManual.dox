@@ -214,11 +214,11 @@ The hit score \eql{\grwScoreVec[s]} associated with each source \eql{s\inS} is d
 There exists several PPIN, including:
 \li <a HREF="https://mint.bio.uniroma2.it"> The Molecular INTeraction Database (MINT)</a>
 % todo gs: put more examples
-\li <a HREF="https://mint.bio.uniroma2.it"> Biomolecular Interaction Network Database (BIND)</a>
-\li <a HREF="https://mint.bio.uniroma2.it"> Database of Interacting Proteins (DIP)</a>
-\li <a HREF="https://mint.bio.uniroma2.it"> Human Protein Reference Database (HPRD)</a>
-\li <a HREF="https://mint.bio.uniroma2.it"> IntAct Molecular Interaction (IntAct)</a>
-\li <a HREF="https://mint.bio.uniroma2.it"> Biological Repository for Interaction Databases (BioGRID)</a>
+\li <a HREF="https://www.ebi.ac.uk/miriam/main/collections/MIR:00000001"> Biomolecular Interaction Network Database (BIND)</a>
+\li <a HREF="https://www.uniprot.org/database/DB-0016"> Database of Interacting Proteins (DIP)</a>
+\li <a HREF="http://www.hprd.org/"> Human Protein Reference Database (HPRD)</a>
+\li <a HREF="https://www.ebi.ac.uk/intact/"> IntAct Molecular Interaction (IntAct)</a>
+\li <a HREF="https://thebiogrid.org/"> Biological Repository for Interaction Databases (BioGRID)</a>
 
 
 \li 
