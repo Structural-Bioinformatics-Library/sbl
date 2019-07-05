@@ -108,9 +108,10 @@ The focus on states in T will be handled using the following notion:
 A state is termed absorbing if once reached by the random walk, it is never exited.
 \sbl_end{definition}
 
-<p><b>General Markov chain.</b></p>
+<p><b>General Markov chain.</b></p> We shall need the following notions and notations.
 
-Recall the following:
+\fc{G.: out degree not used}
+
 \sbl_begin{definition}
 The degree of a vertex is the sum of all the edges connected to it.
 The in-degree (resp. out-degree) of a vertex in a directed graph is
@@ -124,16 +125,13 @@ Graph:
 \li Target vertices: \eql{T}
 
 Markov chain:
-\li Restart factor: \eql{r}
-
 \li Transition matrix \eql{M}: \eql{M(i,j)} represents the probability
 of leaving from state i and arriving in state j
 
-\li Transition matrix with restart to node i \eql{M_{i}}
+\li Restart factor: \eql{r\in [0,1]}
 
-
-<p><b> Transition matrix \eql{M}.</b></p>
-In the following, the star sign (*) refers to any index. We define 
+<p><b> Transition matrix \eql{M}.</b></p> In the following, 
+the star sign (*) refers to any index. We define 
 a transition matrix \eql{M} for graph \eql{G} as follows:
 
 \li 0. M is initially a zero matrix.
@@ -153,7 +151,7 @@ a transition matrix \eql{M} for graph \eql{G} as follows:
 
 Matrix \eql{M} yields the following stationary distribution:
 \f{equation}{
-\grwsd[M] \in \mathbb{R}^n : \grwsd[M] = \transpose{ (\dots, \grwsd[M]{v},\dots)_{v\in \VG{G}} }
+\grwsd[M] \in \mathbb{R}^n : \grwsd[M] = \transpose{ (\dots, \grwsd[M]{v},\dots)}, v\in \VG{G}
 \f}
 
 <!-- From which we also define the following normalization coefficients: -->
@@ -165,32 +163,31 @@ Matrix \eql{M} yields the following stationary distribution:
 \subsubsection sec-ppin-st-rw-restart Random walk with restart for each source
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+A random walk with restart is defined for each source, based on two conditions:
 
+\li For each vertex which is not a target: move back to source \eql{s}
+\li For each vertex which is a target:  stay there.
 
-
-In this code we integrate the restart feature in the transition matrix
-except for the so-called  absorbing states:
-
-todo
-restart: with probability r, jump to the initial vertex.
-
-benefit: avoids running long paths and getting trapped in communities
-
-
-we shall need
--- one general matrix M: stationary distribution 
-
--- one matrix for each source
-
-
-<p><b> Restart matrices.</b></p>
-
-\li 4. Creating the restart matrices
-\f{equation}{
-\forall s \in S, M_{s} = (1-r) * M + r * M` + r * M`` \mid
-	\forall v \in V \backslash T, M`(v,s) = 1 \text{ and }
-	\forall t \in T, M``(t,t) = 1
+More formally, the associated transition matrix \eql{M'_s} reads as:
+\f{align}{
+\forall v\in \VG{G}\backslash T: & M'_s(v, s) =1\\
+\forall v\in T: & M'_s(v,v) = 1.
 \f}
+
+Using the two matrices \eql{M} and \eql{M'_s}, we finally define the
+transition matrix of the random walk associated with the source
+\eql{s}:
+\f{equation}{
+M_s = (1-r) M + r M'_s
+\f}
+
+
+Matrix \eql{M'_s} yields the following stationary distribution:
+\f{equation}{
+\grwsd[M'_s] \in \mathbb{R}^n : \grwsd[M'_s] = 
+\transpose{ (\dots, \grwsd[M'_s]{v},\dots)}, v\in \VG{G}
+\f}
+
 
 
 \subsubsection sec-ppin-st-rw-hit-scores Hit vectors and scores
@@ -216,28 +213,6 @@ The score  vector  \eql{\grwhitvec[s]} associated with each source \eql{s\inS} i
 \sbl_end{definition}
 
 
-\subsection sec-ppin-st-gen-matrices Transition matrices
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-
-
-
-
-\subsection sec-ppin-st-normalization Normalization
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-\eql{\pi(i): sta. proba for  i-th vertex}
-
-done gs: revise the definition, as you sentence is too complex. golden rule:
-only one idea in a given sentence.
-
-\sbl_begin{definition}
-Normalization coefficient of a target is the probability of this target being hit by any given node that is not a target.
-\sbl_end{definition}
-
-Note that the previous coefficients may not sum to 1, e.g.  when G has
-multiple connect components and a initial state is in a component without
-an absorbing state.
 
 
 
