@@ -32,9 +32,9 @@ represent pairwise interactions.  This graph is formally denoted
 
 
 
-Using this formalism, this packages determines the proximity of nodes
+Using this formalism, this package determines the proximity of nodes
 in S and T by analyzing paths of G joining these nodes.  Paths are
-encoded using a Markov chain on the PPI.  Recall that the <em>
+encoded using a Markov chain on the PPIN.  Recall that the <em>
 stationary distribution </em> of a Markov chain is the probability
 distribution (for vertices) which remains unchanged when iterated.
 
@@ -49,27 +49,22 @@ Paths are analyzed using a random walk with restart model -- see
 below, the output is qualified as follows:
 
 \sbl_begin{definition}
-Hit probabilities: probabilities to joint \eql{s\in S} to \eql{t\in T}, for
+Hitting probability: the probability to joint \eql{s\in S} to \eql{t\in T}, for
 all pairs of nodes in \eql{S\times T} in the stationary distribution.
-% One has \eql{\forall s\in S: \sum_t proba_{st} = 1}
 \sbl_end{definition}
 
 \sbl_begin{definition}
 Hit vector: for  a node \eql{s\in S}, the hit vector
-hit(s) is the vector of hitting probability for nodes in T.
+H_{s} is the vector of the hitting probability for nodes in s to T.
 \sbl_end{definition}
 
 To remove bias to be discussed later, we introduce
  normalized probabilities, which we call scores:
 
 \sbl_begin{definition}
-Hit score: normalized probability. 
+Hit score: the vector of normalized probability. 
 \sbl_end{definition}
 Due to the normalization, note that scores do not add up to one for a given source.
-
-\sbl_begin{definition}
-Hit vector: vector of hit scores.
-\sbl_end{definition}
 
 
 \section sec-PPIN_analysis-using-prereqs Pre-requisites
@@ -110,17 +105,8 @@ A state is termed absorbing if once reached by the random walk, it is never exit
 
 <p><b>General Markov chain.</b></p> We shall need the following notions and notations.
 
-\fc{G.: out degree not used}
-
-\sbl_begin{definition}
-The degree of a vertex is the sum of all the edges connected to it.
-The in-degree (resp. out-degree) of a vertex in a directed graph is
-the sum of all the arcs entering (resp. leaving) the vertex.
-\sbl_end{definition}
-
 Graph:
 \li Graph \eql{ G = (\VG{G}, \EG{G})}
-\li Out-degree function \eql{out\_degree(v)}
 \li Source vertices: \eql{S}
 \li Target vertices: \eql{T}
 
@@ -205,7 +191,8 @@ The hit vector  \eql{\grwhitvec[s]} associated with each source \eql{s\inS} is d
 Finally, combining hit vectors with normalization coefficients yield:
 
 \sbl_begin{definition}
-The score  vector  \eql{\grwhitvec[s]} associated with each source \eql{s\inS} is defined by:
+% todo fc: change the Hit score simbol (grwScoreVec) from H to S
+The hit score \eql{\grwScoreVec[s]} associated with each source \eql{s\inS} is defined by:
 \f{equation}{
 \forall s\in S, \grwScoreVec[s] \in \mathbb{R}^{\size{T}};
 \forall t\in T: \grwScoreVec[s]{t} = \grwsd[M_s]{t} /  \grwsd[M]{t}.
@@ -225,9 +212,15 @@ The score  vector  \eql{\grwhitvec[s]} associated with each source \eql{s\inS} i
 
 <p><b> Input: PPIN graph.</b></p>
 There exists several PPIN, including:
-\li <a HREF="https://mint.bio.uniroma2.it"> The Molecular INTeraction Database</a> bla bla
+\li <a HREF="https://mint.bio.uniroma2.it"> The Molecular INTeraction Database (MINT)</a>
+% todo gs: put more examples
+\li <a HREF="https://mint.bio.uniroma2.it"> Biomolecular Interaction Network Database (BIND)</a>
+\li <a HREF="https://mint.bio.uniroma2.it"> Database of Interacting Proteins (DIP)</a>
+\li <a HREF="https://mint.bio.uniroma2.it"> Human Protein Reference Database (HPRD)</a>
+\li <a HREF="https://mint.bio.uniroma2.it"> IntAct Molecular Interaction (IntAct)</a>
+\li <a HREF="https://mint.bio.uniroma2.it"> Biological Repository for Interaction Databases (BioGRID)</a>
 
-todo gs: put more examples
+
 \li 
 
 In the following, we convert them to the following custom file format:
@@ -302,7 +295,7 @@ sbl-ppin-st-Markov-transition-matrix.exe \
 Markov chain transition matrix.
 
 <p><b> Output.</b></p>
-Output: hit probabilities and hit vectors.
+Output: hit vectors and hit scores.
 
 <p><b> Options.</b></p>
 
@@ -323,31 +316,24 @@ sbl-ppin-st-hit-vectors.exe \
 1 and 2. ranking file: sorted sequence of pairs in S x T, sorted by decreasing probabilities (unormalized), or scores (normalized).
 
 Data files:
-\li
 
-\li
+\li hit-scores-all-sorted.txt
+\li hit-probabilities-all-sorted.txt
 
 Plots:
 
-\li relative-centrality-curve.png
-normalizing curve. hit vector cumulated for the set of target S=V[G] minus T
+pict 1: the normalization vector curve
+normalizing curve. hit vector cumulated for the set of target S=V[G] minus T:
+\li hit-vectors-cumulated.png
 
-hit-vectors-cumulated.png
+picts 2 and 3: hit vectors for vertices in S, normalized and unnormalized.
+one curve with t vertices for each source:
+\li hit-score-vectors.png
+\li hit-probability-vectors.png
 
-
-\li hit-probability.png            -> hit-probability-vectors.png: one curve with t vertices for each source
-\li hit-probability-normalized.png -> hit-score-vectors.png
-\li hit-score-sorted.png           -> hit-scores-all-sorted  one score for each pair (s,t)
-
-
-
-
-
-\li pict 1:
-
-\li picts 2 and 3: hit vectors for vertices in S, normalized and unnormalized.
-
-\li pict 4: plot of the second ie normalized file by decreasing value (S x T values)
+pict 4: plot of the second data file, ie normalized, by decreasing value (S x T values)
+one score for each pair (s,t):
+\li hit-scores-all-sorted.png
 
 
 <p><b> Options.</b></p>
@@ -394,13 +380,7 @@ None.
 \section sec-PPIN_analysis-algos   Algorithms and Methods
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-<p><b> Step 1. </b></p>
-
-do we have options to
-\li prune the graph (nodes with large degrees), frequent edges, etc
-\li handle connected components
-
-<p><b> Step 2.</b></p> See  \cite  jean2016marmotecore and references therein.
+<p><b> Step 1.</b></p> See  \cite  jean2016marmotecore and references therein.
 
 \section sec-PPIN_analysis-code  Programmer's Workflow
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -424,7 +404,7 @@ library.
 See the following jupyter demos:
 
 \li <a href="../demos/PPIN_analysis.ipynb">Jupyter notebook file</a>
-\li  \htmlinclude SBL/PPIN_analysis/jupyter.html
+\htmlinclude SBL/PPIN_analysis/jupyter.html
 
 
 \sbl_end_package_user_manual{PPIN_analysis}
