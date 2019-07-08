@@ -147,6 +147,7 @@ class Project:
 
 
     def run(self):
+
         if self.options.step1 :
             if not os.path.exists(self.options.odir):
                 cmd = "mkdir -p %s" % self.options.odir
