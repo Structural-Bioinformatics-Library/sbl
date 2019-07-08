@@ -35,21 +35,15 @@ represent pairwise interactions.  This graph is formally denoted
 Using this formalism, this package determines the proximity of nodes
 in S and T by analyzing paths of G joining these nodes.  Paths are
 encoded using a Markov chain on the PPIN.  Recall that the <em>
-stationary distribution </em> of a Markov chain is the probability
+steady state (or stationary) distribution </em> of a Markov chain is the probability
 distribution (for vertices) which remains unchanged when iterated.
 
-
-<!-- \sbl_begin{definition} -->
-<!-- The stationary distribution of a Markov chain is a probability distribution that equals itself when iterated. -->
-<!-- This behavior is usually achieved after many iterations for a converging Markov chain.  -->
-<!-- \sbl_end{definition}
- -->
 
 Paths are analyzed using a random walk with restart model -- see
 below, the output is qualified as follows:
 
 \sbl_begin{definition}
-Hitting probability: the probability to joint \eql{s\in S} to \eql{t\in T}, for
+Hitting probability: the probability to join \eql{s\in S} to \eql{t\in T}, for
 all pairs of nodes in \eql{S\times T} in the stationary distribution.
 \sbl_end{definition}
 
@@ -62,7 +56,7 @@ To remove bias to be discussed later, we introduce
  normalized probabilities, which we call scores:
 
 \sbl_begin{definition}
-Hit score: the vector of normalized probability. 
+Hit score: the vector of normalized probability.
 \sbl_end{definition}
 Due to the normalization, note that scores do not add up to one for a given source.
 
@@ -142,15 +136,10 @@ M(i,j) =
 \li Make matrix \eql{M} row stochastic -- via the proper normalization.
 
 
-Matrix \eql{M} yields the following stationary distribution:
+Matrix \eql{M} yields the following steady state distribution:
 \f{equation}{
 \grwsd[M] \in \mathbb{R}^n : \grwsd[M] = \transpose{ (\dots, \grwsd[M]{v},\dots)}, v\in \VG{G}
 \f}
-
-<!-- From which we also define the following normalization coefficients: -->
-<!-- \f{equation}{ -->
-<!-- N: T\rightarrow \mathbb{R}^+; \forall t\in T, \grwncoeff{t} = \grwsd[M]{t} -->
-<!-- \f} -->
 
 
 \subsubsection sec-ppin-st-rw-restart Random walk with restart for each source
@@ -175,14 +164,20 @@ M_s = (1-r) M + r M'_s
 \f}
 
 
-Matrix \eql{M_s} yields the following stationary distribution:
+Matrix \eql{M_s} yields the following steady state distribution:
 \f{equation}{
 \grwsd[M_s] \in \mathbb{R}^n : \grwsd[M_s] = 
 \transpose{ (\dots, \grwsd[M_s]{v},\dots)}, v\in \VG{G}
 \f}
 
 \sbl_begin{remark}
-todo Add comments on conditions to get the stationary distribution.
+<a HREF="https://people.cs.umass.edu/~mcgregor/240S17/lec15.pdf"> Steady state theorem</a>
+
+Let Pi_t be the distribution in the moment t and Pi* be the steady state distribution, then:
+
+If a Markov Chain is aperiodic and irreducible then there exists a distribution Pi* such that Pi_t approaches Pi*
+
+Note that, after encoding the PPIN into a transition matrix and creating the absorbing states the stationary distribution is no longer the same for every initial state. 
 \sbl_end{remark}
 
 \subsubsection sec-ppin-st-rw-hit-scores Hit vectors and scores
@@ -217,39 +212,57 @@ The hit score \eql{\grwScoreVec[s]} associated with each source \eql{s\inS} is d
 \subsection sec-ppin-st-data-formats PPIN and proteins
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-todo gs
 <p><b> Input: PPIN graph.</b></p>
 There exists several PPIN, including:
 
 <ol>
 
-<li>PPI 1
+<li> <a HREF="https://mint.bio.uniroma2.it"> The Molecular INTeraction Database (MINT)</a>
 <ol>
 <li>Pros:</li>
+\li Active IMEx (International Molecular Exchange Consortium) partner
+\li Supports PSI (Protein Standard Initiative)
+\li Only protein-protein interactions
+\li Manually verified from literature
 <li>Cons:</li>
+</ol>
+\li Fewer human proteins and interactions than the average 
+</li>
+
+<li><a HREF="http://www.hprd.org/"> Human Protein Reference Database (HPRD)</a>
+<ol>
+<li>Pros:</li>
+\li Only human proteins
+\li Manually curated from literature
+\li Only protein-protein interactions
+<li>Cons:</li>
+\li last update in Apr 2010
 </ol>
 </li>
 
-<li>PPI 2
+<li><a HREF="https://www.uniprot.org/database/DB-0016"> Database of Interacting Proteins (DIP)</a>
 <ol>
 <li>Pros:</li>
+\li Only protein-protein interactions
 <li>Cons:</li>
+\li Retrieve data from other databases
 </ol>
 </li>
 
+<li><a HREF="https://www.ebi.ac.uk/intact/"> IntAct Molecular Interaction (IntAct)</a>
+<ol>
+<li>Pros:</li>
+\li Contains more molecules and interaction than the average
+<li>Cons:</li>
+\li Contains molecules other than proteins
+\li Interactions between mixed molecules
+\li Direct and undirected interactions
+</ol>
+</li>
+
+
 </ol>
 
-\li <a HREF="https://mint.bio.uniroma2.it"> The Molecular INTeraction Database (MINT)</a>
-
-
-\li <a HREF="https://www.ebi.ac.uk/miriam/main/collections/MIR:00000001"> Biomolecular Interaction Network Database (BIND)</a>
-\li <a HREF="https://www.uniprot.org/database/DB-0016"> Database of Interacting Proteins (DIP)</a>
-\li <a HREF="http://www.hprd.org/"> Human Protein Reference Database (HPRD)</a>
-\li <a HREF="https://www.ebi.ac.uk/intact/"> IntAct Molecular Interaction (IntAct)</a>
-\li <a HREF="https://thebiogrid.org/"> Biological Repository for Interaction Databases (BioGRID)</a>
-
-
-\li 
 
 In the following, we convert them to the following custom file format:
 
@@ -315,7 +328,7 @@ sbl-ppin-st-Markov-transition-matrix.exe \
 \endverbatim
 
 
-\subsection sec-ppin-st-step-two Step 2. Stationary distribution with restart
+\subsection sec-ppin-st-step-two Step 2. stationary distribution with restart
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
