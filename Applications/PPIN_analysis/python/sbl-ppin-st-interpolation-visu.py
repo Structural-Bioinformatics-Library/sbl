@@ -37,7 +37,7 @@ class Project:
     # Input:    FILE containing the normalization data
     # Output:   PNG FILE of the normalization curve
     # Desc.:    Plot the rel. centrality curve from the normalized distribution
-    def relative_centrality_curve(self, scatter=False, show=False):
+    def hit_vectors_cumulated_curve(self, scatter=False):
 
             filename = self.options.idir  + '/normalization_distribution.txt'
             tar = [];   val = []
@@ -63,7 +63,7 @@ class Project:
             if self.options.logscale and not scatter :
                     plt.yscale('log')
 
-            if show :
+            if self.options.show :
                     plt.show()
             else :
                     filename = self.options.odir + '/hit-vectors-cumulated.png'
@@ -74,7 +74,7 @@ class Project:
     # Input:    FILE containing the hit vectors
     # Output:   PNG FILE of the hit curves
     # Desc.:    Plot the hit curves from the hit vectors
-    def hit_probability(self, scatter=False, show=False):
+    def hit_probability(self, scatter=False):
 
             # Input file name
             filename = self.options.idir + '/restart_distribution.txt'
@@ -118,7 +118,7 @@ class Project:
             if self.options.logscale and not scatter :
                     plt.yscale('log')
 
-            if show :
+            if self.options.show :
                     plt.show()
             else :
                     filename = self.options.odir + '/hit-probability-vectors.png'
@@ -129,7 +129,7 @@ class Project:
     # Input:    FILE containing the hit vectors, FILE containing the normalization data, MAP protein index to protein name
     # Output:   TXT FILEs of the pairs of proteins (source, target) normalized/unnormalized, PNG FILE hit score ranking
     # Desc.:    Rank the pairs of proteins (source, target) from the hit vectors and the rel. centrality data
-    def hit_ranks(self, scatter=False, show=False, output_filename=None):
+    def hit_ranks(self, scatter=False, output_filename=None):
 
             restart_distribution_filename = self.options.idir + '/restart_distribution.txt'
             src = []; 	tar = [];	val = []
@@ -200,7 +200,7 @@ class Project:
     # Input:    FILE containing the hit vectors, FILE containing the normalization data
     # Output:   PNG FILE of the normalized hit curves
     # Desc.:    Plot the hit curves from the hit vectors and the rel. centrality data
-    def normalized_hit_probability(self, scatter=False, show=False, output_filename=None):
+    def hit_score(self, scatter=False, output_filename=None):
 
 
             restart_distribution_filename = self.options.idir + '/restart_distribution.txt'
@@ -260,7 +260,7 @@ class Project:
             if output_filename is None :
                     output_filename = self.options.odir + '/hit-score-vectors.png'
 
-            if show :
+            if self.options.show :
                     plt.show()
             else :
                     plt.savefig(output_filename)
@@ -280,10 +280,10 @@ class Project:
 
     def run(self):
         self.load_dictionary()
-        self.relative_centrality_curve()
+        self.hit_vectors_cumulated_curve()
         self.hit_probability()
         self.hit_ranks()
-        self.normalized_hit_probability()
+        self.hit_score()
 
 #options
 #i################################################################################
@@ -294,6 +294,8 @@ parser = OptionParser()
 parser.add_option("-i", "--idir", dest="idir", metavar="FILE", help="Input directory")
 parser.add_option("-o", "--odir", dest="odir", metavar="FILE", help="Output directory")
 parser.add_option("-l", "--logscale", action="store_true", dest="logscale", default=False,  help="Boolean to plot the y-axis in log scale")
+
+parser.add_option("-s", "--show", action="store_true", dest="show", default=False,  help="Show plots")
 
 (options, args) = parser.parse_args()
 

@@ -111,7 +111,7 @@ class Project:
     def run_step3_parse_results(self):
 
         assert self.exe3 is not None, "\n\nsbl-ppin-st-interpolation-visu.py not found"
-
+        print("Using ",self.exe3)
         # Assemble input/output directory name
         iodir = "%s/%s_%s_%s_%.2f" % \
                 (self.options.odir,
@@ -139,7 +139,7 @@ class Project:
         # Display results
         print("Top 10 rank (normalized):")
         os.system("head -n 10 %s/hit-scores-all-sorted.txt" % iodir)
-        os.system("xdg-open %s/hit-score-vectors.png" % iodir)
+        #os.system("xdg-open %s/hit-score-vectors.png" % iodir)
 
         # Print finish time
         print(time.strftime("\n%m/%d/%Y, %H:%M:%S", time.localtime()))
@@ -148,6 +148,11 @@ class Project:
 
     def run(self):
         if self.options.step1 :
+            if not os.path.exists(self.options.odir):
+                cmd = "mkdir -p %s" % self.options.odir
+                print("Creating directory ",cmd)
+                os.system( cmd )
+
             if self.options.ifn_ppi_graph and self.options.ifn_sources and self.options.ifn_targets:
                 self.run_step1_generate_matrix()
 
