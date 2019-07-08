@@ -411,8 +411,7 @@ sbl-ppin-st-interpolation.py -g data/MINT-ppin-human-july-2019.in -s data/protei
 
 To perform all steps, just run:
 \verbatim
-sbl-ppin-st-interpolation.py -g data/MINT-ppin-human-july-2019.in -s data/proteins-sources-example-5-entries.in -t data/proteins-targets-apoptosis-103-entries.in -r 0.3 -o test5s-bis -1 -2 -3 -v
-
+sbl-ppin-st-interpolation.py -g data/MINT-ppin-human-july-2019.in -s data/proteins-sources-example-5-entries.in -t data/proteins-targets-apoptosis-103-entries.in -r 0.3 -o test5s -1 -2 -3 -v
 \endverbatim
 
 
