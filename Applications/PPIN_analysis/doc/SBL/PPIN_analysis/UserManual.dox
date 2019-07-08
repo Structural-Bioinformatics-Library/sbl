@@ -44,7 +44,8 @@ below, the output is qualified as follows:
 
 \sbl_begin{definition}
 Hitting probability: the probability to join \eql{s\in S} to \eql{t\in T}, for
-all pairs of nodes in \eql{S\times T} in the stationary distribution.
+all pairs of nodes in \eql{S\times T}.
+ <!-- in the stationary distribution. -->
 \sbl_end{definition}
 
 \sbl_begin{definition}
@@ -138,9 +139,13 @@ M(i,j) =
 
 Matrix \eql{M} yields the following steady state distribution:
 \f{equation}{
-\grwsd[M] \in \mathbb{R}^n : \grwsd[M] = \transpose{ (\dots, \grwsd[M]{v},\dots)}, v\in \VG{G}
+\grwsd[M] \in \mathbb{R}^n : \grwsd[M] = (\dots, \grwsd[M]{v},\dots), v\in \VG{G}
 \f}
 
+Note that
+\f{equation}{
+\grwsd[M] M = \grwsd[M].
+\f}
 
 \subsubsection sec-ppin-st-rw-restart Random walk with restart for each source
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -167,16 +172,13 @@ M_s = (1-r) M + r M'_s
 Matrix \eql{M_s} yields the following steady state distribution:
 \f{equation}{
 \grwsd[M_s] \in \mathbb{R}^n : \grwsd[M_s] = 
-\transpose{ (\dots, \grwsd[M_s]{v},\dots)}, v\in \VG{G}
+ (\dots, \grwsd[M_s]{v},\dots), v\in \VG{G}
 \f}
 
 \sbl_begin{remark}
 <a HREF="https://people.cs.umass.edu/~mcgregor/240S17/lec15.pdf"> Steady state theorem</a>
-
 Let Pi_t be the distribution in the moment t and Pi* be the steady state distribution, then:
-
 If a Markov Chain is aperiodic and irreducible then there exists a distribution Pi* such that Pi_t approaches Pi*
-
 Note that, after encoding the PPIN into a transition matrix and creating the absorbing states the stationary distribution is no longer the same for every initial state. 
 \sbl_end{remark}
 
@@ -203,7 +205,7 @@ The hit score \eql{\grwScoreVec[s]} associated with each source \eql{s\inS} is d
 \sbl_end{definition}
 
 
-
+\todo{fc: see remark by Alain; proxy for def 1 and 2}
 
 
 \section sec-PPIN_analysis-using Using PPIN_analysis to perform  Source-Target interpolations
