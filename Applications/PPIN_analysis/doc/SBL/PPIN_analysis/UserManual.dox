@@ -315,18 +315,19 @@ restart feature to keep the absorbing state for each target)
 
 \li mcr_700.mcl:  Markov chain with restart for source with index 700
 
-<p><b> Options.</b></p>
-
-<p><b> Example command line.</b></p>
+<p><b> Main options.</b></p>
+\sbl_begin{options}
+\sbl_program_options_header{sbl-ppin-st-Markov-transition-matrix.exe}
+\sbl_program_option{-g, File for the graph}
+\sbl_program_option{-s, File for the sources}
+\sbl_program_option{-t, File for the targets}
+\sbl_program_option{-o,  Output directory}
+\sbl_end{options}
 
 <p><b> Example command line.</b></p>
 
 \verbatim
-sbl-ppin-st-Markov-transition-matrix.exe \
--g data/MINT-ppin-human-july-2019.in \
--s data/proteins-sources-example-5-entries.in \
--t data/proteins-targets-apoptosis-103-entries.in \
--r 0.3 -o test
+sbl-ppin-st-Markov-transition-matrix.exe  -g data/MINT-ppin-human-july-2019.in  -s data/proteins-sources-example-5-entries.in  -t data/proteins-targets-apoptosis-103-entries.in  -r 0.3 -o test5s
 \endverbatim
 
 
@@ -340,57 +341,53 @@ Markov chain transition matrix.
 <p><b> Output.</b></p>
 Output: hit vectors and hit scores.
 
-<p><b> Options.</b></p>
+<p><b> Main options.</b></p>
+\sbl_begin{options}
+\sbl_program_options_header{sbl-ppin-st-Markov-transition-matrix.exe}
+\sbl_program_option{-i, Directory containing the input files}
+\sbl_program_option{-o, Directory to place the output files}
+\sbl_end{options}
+
 
 <p><b> Example command line.</b></p>
 
 \verbatim
-sbl-ppin-st-hit-vectors.exe \
--i test/MINT-ppin-human-july-2019_proteins-sources-example-5-entries_proteins-targets-apoptosis-103-entries_0.30 \
--o test/MINT-ppin-human-july-2019_proteins-sources-example-5-entries_proteins-targets-apoptosis-103-entries_0.30 | grep -i status
+sbl-ppin-st-hit-vectors.exe -i test5s/MINT-ppin-human-july-2019_proteins-sources-example-5-entries_proteins-targets-apoptosis-103-entries_0.30 -o test5s/MINT-ppin-human-july-2019_proteins-sources-example-5-entries_proteins-targets-apoptosis-103-entries_0.30 | grep -i status
 \endverbatim
 
 \subsection sec-ppin-st-step-three Step 3: Analysis
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-<p><b> Input.</b></p>
-<p><b> Output.</b></p>
+<p><b> Input.</b></p> Files generated at step 2.
 
-1 and 2. ranking file: sorted sequence of pairs in S x T, sorted by decreasing probabilities (unormalized), or scores (normalized).
-
-Data files:
+<p><b> Output: data files.</b></p>
 
 \li hit-scores-all-sorted.txt
 \li hit-probabilities-all-sorted.txt
 
-Plots:
 
-pict 1: the normalization vector curve
-normalizing curve. hit vector cumulated for the set of target S=V[G] minus T:
-\li hit-vectors-cumulated.png
+<p><b> Output: plots.</b></p>
 
-picts 2 and 3: hit vectors for vertices in S, normalized and unnormalized.
-one curve with t vertices for each source:
-\li hit-score-vectors.png
-\li hit-probability-vectors.png
+\li hit-vectors-cumulated.png: the normalization vector curve.  Plot
+of hit vector values cumulated for the set of target S=V[G] minus T.
 
-pict 4: plot of the second data file, ie normalized, by decreasing value (S x T values)
-one score for each pair (s,t):
-\li hit-scores-all-sorted.png
+\li hit-probability-vectors.png: hit vector of probabilities for vertices in S.
+One curve with t vertices for each source.
 
+\li hit-score-vectors.png: hit vector of scores for vertices in S.
+One curve with t vertices for each source.
+
+\li hit-scores-all-sorted.png: plot of the second data file, ie
+normalized, by decreasing value (S x T values) one score for each pair
+(s,t).
 
 <p><b> Options.</b></p>
 
 <p><b> Example command line.</b></p>
 
 
-
-
-
 \verbatim
-sbl-ppin-st-interpolation-visu.py \
--i test/MINT-ppin-human-july-2019_proteins-sources-example-5-entries_proteins-targets-apoptosis-103-entries_0.30 \
--o test/MINT-ppin-human-july-2019_proteins-sources-example-5-entries_proteins-targets-apoptosis-103-entries_0.30
+sbl-ppin-st-interpolation-visu.py -i test5s/MINT-ppin-human-july-2019_proteins-sources-example-5-entries_proteins-targets-apoptosis-103-entries_0.30 -o test5s/MINT-ppin-human-july-2019_proteins-sources-example-5-entries_proteins-targets-apoptosis-103-entries_0.30
 \endverbatim
 
 
@@ -402,13 +399,13 @@ steps independently:
 
 \verbatim
 # Step 1
-sbl-ppin-st-interpolation.py -g data/MINT-ppin-human-july-2019.in -s data/proteins-sources-example-5-entries.in -t data/proteins-targets-apoptosis-103-entries.in -r 0.3 -o test -1 -v
+sbl-ppin-st-interpolation.py -g data/MINT-ppin-human-july-2019.in -s data/proteins-sources-example-5-entries.in -t data/proteins-targets-apoptosis-103-entries.in -r 0.3 -o test5s -1 -v
 
 # Step 2
-sbl-ppin-st-interpolation.py -g data/MINT-ppin-human-july-2019.in -s data/proteins-sources-example-5-entries.in -t data/proteins-targets-apoptosis-103-entries.in -r 0.3 -o test -2 -v
+sbl-ppin-st-interpolation.py -g data/MINT-ppin-human-july-2019.in -s data/proteins-sources-example-5-entries.in -t data/proteins-targets-apoptosis-103-entries.in -r 0.3 -o test5s -2 -v
 
 # Step 3
-sbl-ppin-st-interpolation.py -g data/MINT-ppin-human-july-2019.in -s data/proteins-sources-example-5-entries.in -t data/proteins-targets-apoptosis-103-entries.in -r 0.3 -o test -3 -v
+sbl-ppin-st-interpolation.py -g data/MINT-ppin-human-july-2019.in -s data/proteins-sources-example-5-entries.in -t data/proteins-targets-apoptosis-103-entries.in -r 0.3 -o test5s -3 -v
 \endverbatim
 
 
