@@ -286,6 +286,6 @@ class SBL_PPIN_st_statistics:
     def run(self):
 
         self.hit_vectors_cumulated_normalization_curve()
-        self.hit_probability_curves()
-        self.hit_score_curves()
-        self.hit_probabilities_and_scores_all_sorted()
+        #self.hit_probability_curves()
+        #self.hit_score_curves()
+        #self.hit_probabilities_and_scores_all_sorted()
