@@ -142,7 +142,8 @@ initial, false);
 
 void Application_manager_hit_vectors_blind::dump_source_dist(DiscreteDistribution* dis, int source_idx)
 {
-  FILE* outf = fopen((m_odir + "/restart_distribution.txt").c_str(), "a");
+  //FILE* outf = fopen((m_odir + "/restart_distribution.txt").c_str(), "a");
+  FILE* outf = fopen((m_odir + "/hit-vectors.txt").c_str(), "a");
 
   for (int i = 0; i < dis->nb_vals(); i++)
       if (m_tar.find((int)dis->getValue(i)) != m_tar.end()){
@@ -157,7 +158,7 @@ void Application_manager_hit_vectors_blind::dump_source_dist(DiscreteDistributio
 
 void Application_manager_hit_vectors_blind::dump_all_proteins_dist(DiscreteDistribution* dis)
 {
-  FILE* outf = fopen((m_odir + "/normalization_distribution.txt").c_str(), "w");
+  FILE* outf = fopen((m_odir + "/normalization-distribution.txt").c_str(), "w");
 
   double sum=0;
 
@@ -209,7 +210,8 @@ void Application_manager_hit_vectors_blind::run_application()
 
 
   // Cleans the output file
-  clean((m_odir + "/restart_distribution.txt"));
+  // clean((m_odir + "/restart_distribution.txt"));
+  clean((m_odir + "/hit-vectors.txt"));
 
   // Calculating distributions
   int iter=0;

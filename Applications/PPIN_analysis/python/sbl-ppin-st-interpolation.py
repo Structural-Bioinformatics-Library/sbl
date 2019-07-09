@@ -18,9 +18,20 @@ def getenv_or_die(name):
     else:
         return os.environ.get(name)
 
+# Output: data files.
+# --    hit-scores-all-sorted.txt
+# --    hit-probabilities-all-sorted.txt
+
+# Output: plots.
+# -- hit-vectors-cumulated.png: the normalization vector curve. Plot of hit vector values cumulated for the set of target S=V[G] minus T.
+# -- hit-probability-vectors.png: hit vector of probabilities for vertices in S. One curve with t vertices for each source.
+# -- hit-score-vectors.png: hit vector of scores for vertices in S. One curve with t vertices for each source.
+# --  hit-scores-all-sorted.png: plot of the second data file, ie normalized, by decreasing value (S x T values) one score for each pair (s,t).
+
+
+#i################################################################################
 # Project
 #i################################################################################
-
 class Project:
 
 
@@ -137,7 +148,7 @@ class Project:
 
         os.system(cmd)
         # Display results
-        print("Top 10 rank (normalized):")
+        print("Top 10 rank (normalized) from hit-scores-all-sorted.txt:")
         os.system("head -n 10 %s/hit-scores-all-sorted.txt" % iodir)
         #os.system("xdg-open %s/hit-score-vectors.png" % iodir)
 

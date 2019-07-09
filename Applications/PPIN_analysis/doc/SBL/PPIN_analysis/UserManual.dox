@@ -339,7 +339,28 @@ sbl-ppin-st-Markov-transition-matrix.exe  -g data/MINT-ppin-human-july-2019.in  
 Markov chain transition matrix.
 
 <p><b> Output.</b></p>
-Output: hit vectors and hit scores.
+
+\li normalization-distribution.txt: see definition above. Example:
+\verbatim
+dulfer-fcazals> head -5 normalization-distribution.txt
+440     0.02269822
+576     0.00764953
+720     0.01721876
+744     0.01776251
+887     0.00182358
+\endverbatim
+
+\li hit-vectors.txt: see definition above. Example:
+
+\verbatim
+dulfer-fcazals> head -5 hit-vectors.txt
+700     440     0.01581263
+700     576     0.00858305
+700     720     0.00908938
+700     744     0.00671175
+700     887     0.00066808
+\endverbatim
+
 
 <p><b> Main options.</b></p>
 \sbl_begin{options}
