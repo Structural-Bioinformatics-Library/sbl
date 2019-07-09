@@ -32,19 +32,6 @@ def sortTuple(val) :
 
 class SBL_PPIN_st_statistics:
 
-    # all options shall be accessed as self.options.idir
-    # def __init__(self, options):
-    #     self.options = options
-
-    #     self.idir = self.options.idir
-    #     self.odir = self.options.odir
-
-    #     self.logscale = self.options.logscale
-    #     self.show = self.options.show
-
-    #     self.scatter = False
-
-
     def __init__(self, idir, odir, logscale, show):
 
         self.idir = idir
@@ -66,7 +53,9 @@ class SBL_PPIN_st_statistics:
         # hit_vectors_filename = self.idir + '/restart_distribution.txt'
         hit_vectors_filename = self.idir + '/hit-vectors.txt'
 
-        self.m_d_src = []; 	self.m_d_tar = []; 	self.m_d_val = []
+        self.m_d_src = []; self.m_d_tar = [];
+        self.m_d_val = []; self.m_d_val_norm = [] # value and normalized value
+
         # Load input file
         self.m_d_src, self.m_d_tar, self.m_d_val = \
             np.loadtxt(hit_vectors_filename, delimiter='\t', unpack=True)
@@ -79,19 +68,19 @@ class SBL_PPIN_st_statistics:
             n, i = line.split()
             self.m_dico_index_to_name[int(i)]=n
 
-        # xfc: moved
         # Creating m_dico_index_to_name for each target's normalization coefficient
         self.m_n_map = {}
-        self.norm_val = []
         for i in range(len(self.m_n_tar)) :
                 self.m_n_map[self.m_n_tar[i]] = self.m_n_val[i]
-                self.norm_val.append(self.m_d_val[i]/self.m_n_map[self.m_d_tar[i]])
-        # Normalizing
-        for i in range(len(self.m_d_tar)) :
-                self.m_d_val[i] = self.m_d_val[i]/self.m_n_map[self.m_d_tar[i]]
 
-        # Extracting vectors size
-        self.m_vec_len = len(filter(lambda x: x == self.m_d_src[0], self.m_d_src))
+        # Normalizing: storing normalized scores into self.m_d_val_norm
+        for i in range(len(self.m_d_tar)) :
+                self.m_d_val_norm.append( self.m_d_val[i]/self.m_n_map[self.m_d_tar[i]] )
+
+        # Extracting vectors size i.e. num targets
+        self.m_vec_len = len(self.m_n_tar)
+        assert self.m_vec_len == len(filter(lambda x: x == self.m_d_src[0], self.m_d_src))
+
 
     # Input:    FILE containing the normalization data
     # Output:   PNG FILE of the normalization curve
@@ -131,6 +120,7 @@ class SBL_PPIN_st_statistics:
     # 700     576     0.00858305
     # 700     720     0.00908938
     def hit_probability_curves(self):
+
 
             # Getting the target protein names to label the point in the x-axis
             tar_labels = map(lambda x : self.m_dico_index_to_name[x], self.m_d_tar[0:self.m_vec_len])
@@ -173,17 +163,6 @@ class SBL_PPIN_st_statistics:
     # Desc.:    Plot the hit curves from the hit vectors and the rel. centrality data
     def hit_score_curves(self, output_filename=None):
 
-           # xfc moved
-            # # Creating m_dico_index_to_name for each target's normalization coefficient
-            # n_map = {}
-            # for i in range(len(self.m_n_tar)) :
-            #         n_map[self.m_n_tar[i]] = self.m_n_val[i]
-            # # Normalizing
-            # for i in range(len(self.m_d_tar)) :
-            #         self.m_d_val[i] = self.m_d_val[i]/n_map[self.m_d_tar[i]]
-            # # Extracting vectors size
-            # vec_len = len(filter(lambda x: x == self.m_d_src[0], self.m_d_src))
-
 
             # Getting the target protein names to label the point in the x-axis
             tar_labels = map(lambda x : self.m_dico_index_to_name[x], self.m_d_tar[0:self.m_vec_len])
@@ -196,7 +175,7 @@ class SBL_PPIN_st_statistics:
             colors = cm.rainbow(np.linspace(0, 1, len(self.m_d_src)/self.m_vec_len))
 
             for i, c in zip(range(len(self.m_d_src)/self.m_vec_len), colors) :
-                    x = self.m_d_val[self.m_vec_len*i:self.m_vec_len*(i+1)]
+                    x = self.m_d_val_norm[self.m_vec_len*i:self.m_vec_len*(i+1)]
 
                     if self.scatter :
                             ax.scatter(tar_labels, x, color=c, label=self.m_dico_index_to_name[src[self.m_vec_len*i]])
@@ -230,24 +209,14 @@ class SBL_PPIN_st_statistics:
     # Desc.:    Rank the pairs of proteins (source, target) from the hit vectors and the rel. centrality data
     def hit_probabilities_and_scores_all_sorted(self, output_filename=None):
 
-            # xfc moved
-            # Creating m_dico_index_to_name for each target's normalization coefficient
-            # n_map = {}
-            # for i in range(len(self.m_n_tar)) :
-            #         n_map[self.m_n_tar[i]] = self.m_n_val[i]
-            # # Normalizing
-            # norm_val = []
-            # for i in range(len(self.m_d_tar)) :
-            #         norm_val.append(self.m_d_val[i]/n_map[self.m_d_tar[i]])
-            # # Extracting vectors size
-            # vec_len = len(filter(lambda x: x == src[0], src))
-
             # Ranking results
             triple_val_src_tar = []
             triple_norm_val_src_tar = []
+
             for i in range(len(self.m_d_src)) :
                     triple_val_src_tar.append([self.m_d_val[i], self.m_d_src[i], self.m_d_tar[i]])
-                    triple_norm_val_src_tar.append([self.norm_val[i], self.m_d_src[i], self.m_d_tar[i]])
+                    triple_norm_val_src_tar.append([self.m_d_val_norm[i], self.m_d_src[i], self.m_d_tar[i]])
+
             triple_norm_val_src_tar.sort(key=sortTuple, reverse=True)
             triple_val_src_tar.sort(key=sortTuple, reverse=True)
 
@@ -286,6 +255,6 @@ class SBL_PPIN_st_statistics:
     def run(self):
 
         self.hit_vectors_cumulated_normalization_curve()
-        #self.hit_probability_curves()
-        #self.hit_score_curves()
-        #self.hit_probabilities_and_scores_all_sorted()
+        self.hit_probability_curves()
+        self.hit_score_curves()
+        self.hit_probabilities_and_scores_all_sorted()
