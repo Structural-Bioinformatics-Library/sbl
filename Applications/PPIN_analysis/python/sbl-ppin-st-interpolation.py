@@ -28,6 +28,9 @@ def getenv_or_die(name):
 # -- hit-score-vectors.png: hit vector of scores for vertices in S. One curve with t vertices for each source.
 # --  hit-scores-all-sorted.png: plot of the second data file, ie normalized, by decreasing value (S x T values) one score for each pair (s,t).
 
+#i################################################################################
+# Statistics
+#i################################################################################
 
 #i################################################################################
 # Project
