@@ -47,9 +47,14 @@ class SBL_PPIN_st_statistics:
 
     def __init__(self, idir, odir, logscale, show):
 
+        self.idir = idir
+        self.odir = odir
+        self.logscale = logscale
+        self.show = show
 
         self.scatter = False
 
+        pdb.set_trace()
 
         # Data structure reused all over the class
         self.m_dico_index_to_name={}
