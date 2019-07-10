@@ -8,12 +8,15 @@ from SBL_PPIN_st_statistics import *
 
 from scipy import stats
 
-rvalues = [0.05, 0.1, 0.2, 0.3, 0.4, 0.5]
-#rvalues = [0.5]
+#rvalues = [0.001, 0.01, 0.05, 0.1, 0.2, 0.3, 0.4, 0.5]
+rvalues = [0.001]
 class Project:
 
     def __init__(self, options):
         self.options = options
+
+        # MINT-ppin-human-july-2019_proteins-sources-example-5-entries_proteins-targets-apoptosis-103-entries_r0.30
+        self.restart_rate_re = re.compile("\.*\_r([\d\.]+)")
 
     # run the usual 3 steps
     def compute(self):
@@ -38,31 +41,39 @@ class Project:
         # Load all files hit-scores-all-sorted.txt: we shall compare 2 consecutives such files
         # Each file is stored into a list of triples (s, t, proba_st)
         triples_all = []
+        r_values  = []
         for ifn in files:
-            print(ifn)
-            #logscale = False; show = False
-            #proj = SBL_PPIN_st_statistics(iodir, iodir, logscale, show)
+            #print(ifn)
+            rem = self.restart_rate_re.search(ifn)
+            if rem:
+                r_val = float(rem.group(1))
+                r_values.append( r_val )
 
+            # list of triples: option 1
             triples_tmp = open(ifn.rstrip()).readlines()
             triples = [x.rstrip() for x in triples_tmp]
-            #A = triples
-            #B[0], B[1] = B[1], B[0]
-            triples_all.append(triples)
-            # option 2
+            # list of triples: option 2
             #src, tar, val = np.loadtxt(ifn.rstrip(),  delimiter='\t', unpack=True)
             #triples = [ (src[i], tar[i], val[i]) for i in range(0,len(src))]
             #print(triples)
 
+            triples_all.append( (r_val, triples) )
+
+        triples_sorted = sorted(triples_all, key = lambda x: x[0])
+        r_sorted = [x[0] for x in triples_sorted]
+        print("Triples and triples sorted:", r_values, r_sorted);
+
+
+        print("Values of r used:",r_values)
         if not len(triples_all)>1:
             return ""
 
         str = "Kendall tau value analysis for consecutive values of the restart param:\n\n\\noindent\ "
-        for i in range(1, len(triples_all)):
-            A = triples_all[i]
-            B = triples_all[i-1]
+        for i in range(1, len(triples_sorted)):
+            rA = triples_sorted[i][0]  ; A = triples_sorted[i][1]
+            rB = triples_sorted[i-1][0]; B = triples_sorted[i-1][1]
             tau, p_value = stats.kendalltau(A, B)
-            print("i-th comparison:\n\n", i, len(A), len(B), tau, p_value)
-            str += "i-th comparison: i:%d len(A):%d lend(B):%d tau:%.2f pval:%.2f\\\\\n" % (i, len(A), len(B), tau, p_value)
+            str += "i-th comparison: r(i-1):%.3f to r(i):%.3f  tau:%.2f pval:%.2f\\\\\n" % (rB, rA, tau, p_value)
         return str
 
 
@@ -71,6 +82,7 @@ class Project:
 
         str = ""
         for dir  in directories:
+
             odir = "%s/%s" % (self.options.odir, dir.strip())
             str += "\\begin{small}\\begin{verbatim}%s\\end{verbatim}\\end{small}\n" % odir
             str += "\\begin{tabular}{cc}\n"
@@ -97,7 +109,7 @@ class Project:
         ofp.write(str)
         ofp.close()
 
-        cmd = "pdflatex %s" % ofn_tex
+        cmd = "pdflatex -quiet %s" % ofn_tex
         os.system(cmd)
         cmd = "okular %s" % ofn_pdf
         os.system(cmd)
@@ -105,13 +117,12 @@ class Project:
     def run(self):
         if self.options.run:
             self.compute()
-        if self.options.stats:
-            self.stats()
-        if self.options.test:
-            self.test_tau()
+
         if self.options.tex:
             self.tex()
 
+        if self.options.test:
+            self.test_tau()
 
 #options
 #i################################################################################
@@ -120,7 +131,6 @@ parser = OptionParser()
 parser.add_option("-o", "--odir", dest="odir", metavar="FILE", default="prod", help="Output directory for step one")
 
 parser.add_option("-r", "--run",  action="store_true", dest="run", default=False,  help="Run")
-parser.add_option("-s", "--stats", action="store_true", dest="stats", default=False,  help="Stats")
 parser.add_option("-t", "--test", action="store_true", dest="test", default=False,  help="Test")
 parser.add_option("-T", "--tex", action="store_true", dest="tex", default=False,  help="Tex")
 
