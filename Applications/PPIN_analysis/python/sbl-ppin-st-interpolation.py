@@ -41,7 +41,6 @@ def getenv_or_die(name):
 #i################################################################################
 class Project:
 
-
     def __init__(self, options):
         self.options = options
 
@@ -144,7 +143,7 @@ class Project:
         # proj = SBL_PPIN_st_statistics(options.idir, options.odir, options.logscale, options.show)
         logscale = False; show = False
         proj = SBL_PPIN_st_statistics(iodir, iodir, logscale, show)
-        proj.run()
+        proj.run_stats_plots()
 
         # # # Assemble command
         # cmd = "%s -i %s -o %s" % (self.exe3, iodir, iodir)

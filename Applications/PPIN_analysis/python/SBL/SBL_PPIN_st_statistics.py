@@ -92,7 +92,6 @@ class SBL_PPIN_st_statistics:
                 self.m_d_val[i] / self.m_n_map[self.m_d_tar[i]])
 
         # Extracting vectors size i.e. num targets
-
         # python2 ok, python 3 ko
         # assert self.num_tar == len(filter(lambda x: x == self.m_d_src[0], self.m_d_src))
         #assert self.num_tar == len(list(filter(lambda x: x == self.m_d_src[0], self.m_d_src)))
@@ -284,7 +283,7 @@ class SBL_PPIN_st_statistics:
         plt.savefig(rank_output_filename)
         plt.close(fig)
 
-    def run(self):
+    def run_stats_plots(self):
         self.hit_vectors_cumulated_normalization_curve()
         self.hit_probability_curves()
         self.hit_score_curves()
