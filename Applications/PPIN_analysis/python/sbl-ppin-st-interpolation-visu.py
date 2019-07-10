@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 
 from optparse import OptionParser
 
@@ -21,5 +21,4 @@ parser.add_option("-s", "--show", action="store_true", dest="show", default=Fals
 # pass the options to the main class
 #proj = PPIN_st_statistics(options)
 proj = SBL_PPIN_st_statistics(options.idir, options.odir, options.logscale, options.show)
-
 proj.run()

@@ -373,7 +373,7 @@ dulfer-fcazals> head -5 hit-vectors.txt
 <p><b> Example command line.</b></p>
 
 \verbatim
-sbl-ppin-st-hit-vectors.exe -i test5s/MINT-ppin-human-july-2019_proteins-sources-example-5-entries_proteins-targets-apoptosis-103-entries_0.30 -o test5s/MINT-ppin-human-july-2019_proteins-sources-example-5-entries_proteins-targets-apoptosis-103-entries_0.30 | grep -i status
+sbl-ppin-st-hit-vectors.exe -i test5s/MINT-ppin-human-july-2019_proteins-sources-example-5-entries_proteins-targets-apoptosis-103-entries_r0.30 -o test5s/MINT-ppin-human-july-2019_proteins-sources-example-5-entries_proteins-targets-apoptosis-103-entries_r0.30 | grep -i status
 \endverbatim
 
 \subsection sec-ppin-st-step-three Step 3: Analysis
@@ -409,7 +409,7 @@ normalized, by decreasing value (S x T values) one score for each pair
 
 
 \verbatim
-sbl-ppin-st-interpolation-visu.py -i test5s/MINT-ppin-human-july-2019_proteins-sources-example-5-entries_proteins-targets-apoptosis-103-entries_0.30 -o test5s/MINT-ppin-human-july-2019_proteins-sources-example-5-entries_proteins-targets-apoptosis-103-entries_0.30
+sbl-ppin-st-interpolation-visu.py -i test5s/MINT-ppin-human-july-2019_proteins-sources-example-5-entries_proteins-targets-apoptosis-103-entries_r0.30 -o test5s/MINT-ppin-human-july-2019_proteins-sources-example-5-entries_proteins-targets-apoptosis-103-entries_r0.30
 \endverbatim
 
 

@@ -84,9 +84,13 @@ void Application_manager_Markov_transition_matrix_blind::run_application()
   boost_fs::path path_g = boost_fs::path(m_graph_filename);
   boost_fs::path path_s = boost_fs::path(m_sources_filename);
   boost_fs::path path_t = boost_fs::path(m_targets_filename);
-
+  
+  if (!boost::filesystem::exists( m_graph_filename)) {std::cerr << "Exiting since file does not exits:" << m_graph_filename<<"\n"; exit(0);}
+  if (!boost::filesystem::exists( m_sources_filename))  {std::cerr << "Exiting since file does not exits:" << m_sources_filename<<"\n"; exit(0);}
+  if (!boost::filesystem::exists( m_targets_filename)) {std::cerr << "Exiting since file does not exits:" << m_targets_filename<<"\n"; exit(0);}
+  
   // Assemble the output directory name as a function of the input files
-  m_odir += (boost::format("/%s_%s_%s_%.2f")  
+  m_odir += (boost::format("/%s_%s_%s_r%.2f")  
 	    % path_g.stem().c_str() % path_s.stem().c_str() % path_t.stem().c_str() % m_restart_rate).str();
 
   // Create the output directory for this input

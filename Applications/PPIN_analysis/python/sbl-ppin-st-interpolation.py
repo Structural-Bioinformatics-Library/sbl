@@ -10,6 +10,10 @@ import shutil
 import time
 from pathlib import Path
 
+from SBL import SBL_PPIN_st_statistics
+# from SBL_PPIN_st_statistics import SBL_PPIN_st_statistics sblppinstats
+from SBL_PPIN_st_statistics import *
+
 ## Accessing environment variable
 #i################################################################################
 def getenv_or_die(name):
@@ -86,20 +90,25 @@ class Project:
         print("Step 1, done!\n")
 
 
-    # Second step
-    def run_step2_generate_hitting_vectors(self):
 
-        assert self.exe2 is not None, "\n\nsbl-ppin-st-hit-vectors.exe not found"
-
-        # Assemble input/output directory name
-        iodir = "%s/%s_%s_%s_%.2f" % \
+    # Assemble the output directory name as a function of the input files
+    # Nb: must match that from Application_manager_Markov_transition_matrix_blind.cpp
+    def assemble_iodir(self):
+        iodir = "%s/%s_%s_%s_r%.2f" % \
                 (self.options.odir,
                  Path(self.options.ifn_ppi_graph).resolve().stem,
                  Path(self.options.ifn_sources).resolve().stem,
                  Path(self.options.ifn_targets).resolve().stem,
                  float(self.options.restart_proba))
+        return iodir
 
-        # Cannot continue w/o the directory
+    # Second step
+    def run_step2_generate_hitting_vectors(self):
+
+        assert self.exe2 is not None, "\n\nsbl-ppin-st-hit-vectors.exe not found"
+
+        # Assemble iodir; check existence -- cannot continue w/o the directory
+        iodir = self.assemble_iodir()
         assert os.path.exists(iodir), "\n\n\nCouldn't find directory:\n%s\n\n" % iodir
 
         # Assemble command
@@ -124,40 +133,43 @@ class Project:
     # Third step
     def run_step3_parse_results(self):
 
-        assert self.exe3 is not None, "\n\nsbl-ppin-st-interpolation-visu.py not found"
-        print("Using ",self.exe3)
-        # Assemble input/output directory name
-        iodir = "%s/%s_%s_%s_%.2f" % \
-                (self.options.odir,
-                 Path(self.options.ifn_ppi_graph).resolve().stem,
-                 Path(self.options.ifn_sources).resolve().stem,
-                 Path(self.options.ifn_targets).resolve().stem,
-                 float(self.options.restart_proba))
+        #assert self.exe3 is not None, "\n\nsbl-ppin-st-interpolation-visu.py not found"
+        #print("Using ",self.exe3)
+        self.exe3 = "../python/sbl-ppin-st-interpolation-visu.py"
 
-        # Cannot continue w/o the directory
+        # Assemble iodir; check existence -- cannot continue w/o the directory
+        iodir = self.assemble_iodir()
         assert os.path.exists(iodir), "\n\n\nCouldn't find directory:\n%s\n\n" % iodir
 
-        # Assemble command
-        cmd = "%s -i %s -o %s" % (self.exe3, iodir, iodir)
+        # proj = SBL_PPIN_st_statistics(options.idir, options.odir, options.logscale, options.show)
+        logscale = False; show = False
+        proj = SBL_PPIN_st_statistics(iodir, iodir, logscale, show)
+        proj.run()
 
-        # Print beginning time
-        print("Executing step 3...")
-        print(time.strftime("%m/%d/%Y, %H:%M:%S\n", time.localtime()))
-        if self.options.verbose :
-            print("cmd: $ %s\n" % cmd)
+        # # # Assemble command
+        # cmd = "%s -i %s -o %s" % (self.exe3, iodir, iodir)
+        # # # Print beginning time
+        # pdb.set_trace()
+        # print("Executing step 3...")
+        # print(time.strftime("%m/%d/%Y, %H:%M:%S\n", time.localtime()))
+        # if self.options.verbose :
+        #     print("cmd: $ %s\n" % cmd)
+
 
         # Run step 3 -- if not in dry mode
         if self.options.dry: return
+        #os.system(cmd)
 
-        os.system(cmd)
         # Display results
+        hit_scores_file = "%s/hit-scores-all-sorted.txt" % iodir
         print("Top 10 rank (normalized) from hit-scores-all-sorted.txt:")
-        os.system("head -n 10 %s/hit-scores-all-sorted.txt" % iodir)
-        #os.system("xdg-open %s/hit-score-vectors.png" % iodir)
+        os.system( ("head -n 10 %s" % hit_scores_file) )
+
 
         # Print finish time
-        print(time.strftime("\n%m/%d/%Y, %H:%M:%S", time.localtime()))
-        print("Step 3, done!\n")
+        # print(time.strftime("\n%m/%d/%Y, %H:%M:%S", time.localtime()))
+        # print("Step 3, done!\n")
+
 
 
     def run(self):
