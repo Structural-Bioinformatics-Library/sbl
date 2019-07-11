@@ -14,6 +14,7 @@ class Project:
 
     def __init__(self, options):
         self.options = options
+        self.all_steps = True
 
         # small dataset
         self.ifn_graph = "data/MINT-ppin-human-july-2019.in"
@@ -32,7 +33,13 @@ class Project:
     # run the usual 3 steps
     def compute(self):
         for r in rvalues:
-            cmd = "../python/sbl-ppin-st-interpolation.py -g %s -s %s -t %s -r %s -o %s -1 -2 -3 -v" % (self.ifn_graph, self.ifn_src, self.ifn_tar, r, self.options.odir)
+            cmd = "nohup ../python/sbl-ppin-st-interpolation.py -g %s -s %s -t %s -r %s -o %s -v" % (self.ifn_graph, self.ifn_src, self.ifn_tar, r, self.options.odir)
+
+            if self.options.step1: cmd += " -1" ; self.all_steps = False
+            if self.options.step2: cmd += " -2"; self.all_steps = False
+            if self.options.step3: cmd += " -3"; self.all_steps = False
+            if self.all_steps: cmd += " -1 -2 -3"
+
             print(cmd)
             if not self.options.dry:
                 os.system(cmd)
@@ -151,6 +158,9 @@ parser.add_option("-T", "--tex", action="store_true", dest="tex", default=False,
 
 parser.add_option("-d", "--dry", action="store_true", dest="dry", default=False, help="Dry")
 
+parser.add_option("-1", "--step-one", action="store_true", dest="step1", default=False, help="Perform step 1: Generate the Markov chains")
+parser.add_option("-2", "--step-two", action="store_true", dest="step2", default=False, help="Perform step 2: Generate the hitting vectors")
+parser.add_option("-3", "--step-three", action="store_true", dest="step3", default=False, help="Perform step 3: Parse and plot the results")
 
 (options, args) = parser.parse_args()
 
