@@ -1,5 +1,5 @@
 1FXI.pdb  A  1UBQ.pdb  A
-1TEN.pdb  A  3HHR.pdb  B
+#1TEN.pdb  A  3HHR.pdb  B
 #3HLA.pdb  B  2RHE.pdb  A
 #2AZA.pdb  A  1PAZ.pdb  A
 #1CEW.pdb  I  1MOL.pdb  A

@@ -277,8 +277,8 @@ The results of these two bonus calculations are always output.
 \subsection sec-structural-motifs-using-main-spec Main specifications
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-We illustrate how to run the program on one executable, namely sbl-structural-motifs-conformations.exe .
-The other executables are used in the same manner.
+We illustrate how to run the program on one executable since all
+behave in the same manner.
 
 <b>Input.</b> In a nutshell:
 
@@ -301,6 +301,16 @@ ranges and the residue sequence number ranges (examples below).
 \sbl_program_option{--lrmsd-threshold, The \latex{\lrmsd} threshold \eql{\tau}}
 \sbl_program_option{--load-domains, The domains spec file. Domains are defined as residue sequence number ranges. }
 \sbl_end{options}
+
+<p> Example command line for two conformations:
+\verbatim
+sbl-structural-motifs-conformations.exe --dist-threshold 10 --lrmsd-threshold 0.5 --size-diff 5 --allow-incomplete-chains       --pdb-file data/1SVB.pdb --chains A --pdb-file data/1URZ.pdb --chains A --directory-output results/conformations-cd  --module-uid --log
+\endverbatim
+
+<p> Example command line for two proteins:
+\verbatim
+sbl-structural-motifs-chains-kpax.exe --motif-size 10 --lrmsd-threshold 0.8 --allow-incomplete-chains -p 4 --pdb-file fatcat-2003-pdb-files/1FXI.pdb --chains A --pdb-file fatcat-2003-pdb-files/1UBQ.pdb --chains A --directory-output results --module-uid -v 2
+\endverbatim
 
 \sbl_begin{remark} If no domains are specified using the --load-domains option,
 the executable searches for a file with the same prefix as the PDB file but with
@@ -375,7 +385,7 @@ text file.  The following call uses \latex{\sblsmotifskpax} and/or
 calculation for each four-tuple:
 
 \verbatim
-sbl-structural-motifs-computer.py -i demos/fatcat-2003-pdb-files -f demos/fatcat-2003-pdb-files/list-pairs-of-structures--fatcat-2003.txt -a three
+sbl-structural-motifs-computer.py -i fatcat-2003-pdb-files -f fatcat-2003-pdb-files/list-pairs-of-structures--fatcat-2003--small.txt -a three
 \endverbatim
 
 <p><b>sbl-structural-motifs-analyzer.py.</b></p> The scatter plots for

@@ -82,7 +82,7 @@ class Structural_motifs_computer:
 
         # make sure output directory for plots exists
         if not os.path.exists(self.options.odir_main):
-             os.system( ("mkdir -p %s" % self.odir_main) )
+             os.system( ("mkdir -p %s" % self.options.odir_main) )
 
         self.odir_plots = "%s/plots"  % self.options.odir_main
         if not os.path.exists(self.odir_plots):

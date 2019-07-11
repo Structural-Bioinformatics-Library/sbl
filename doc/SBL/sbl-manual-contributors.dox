@@ -328,6 +328,8 @@ Package_name/src
 Package_name/python
 Package_name/python/SBL
 Package_name/prod
+Package_name/demos
+Package_name/demos/data
 \endverbatim
 
 It is recommended to used these directories as follows:
@@ -348,6 +350,11 @@ package, possibly using modules in Package_name/python/SBL
 \li Package_name/prod: optional directory hosting python utilities which are
 convenient to run large scale experiments / have been used to write
 (a) publication(s) accompanying the package.
+
+\li Package_name/demos: directory containing data files, which are used to
+run tests.
+Examples from the documentation are run from this directory, assuming an access
+to the various executables and python scripts.
 
 \section contributor-demos Demos and jupyter  notebooks
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
