@@ -1028,15 +1028,19 @@ namespace SBL
     {
       assert(this->is_module_vertex(u) && this->get_module(u).is_runnable());
 
-      if(verbose == 2)
-	this->get_module(u).run(0, out);
-      else{
-	if(this->is_modules_collection_vertex(u) && this->m_quiet_collections)
-	  this->get_module(u).run(0, out);
-	else
-	  this->get_module(u).run(verbose, out);
-      }
+      //To display a start and end to module run
+      if(verbose > 1)
+        out << "Starting module " << this->get_module(u).get_name() << "..." << std::endl;
 
+      if(verbose == 2)
+        this->get_module(u).run(0, out);
+      else{
+        if(this->is_modules_collection_vertex(u) && this->m_quiet_collections)
+          this->get_module(u).run(0, out);
+        else
+          this->get_module(u).run(verbose, out);
+      }
+      
       if(!this->is_modules_collection_vertex(u) || !this->m_quiet_collections){
 	if(!this->is_logical_module_vertex(u) && !this->is_condition_module_vertex(u) && verbose > 1)
 	  {
@@ -1076,6 +1080,9 @@ namespace SBL
 	      }
 	    this->get_module(u).report(prefix);
 	  }
+
+      if(verbose > 1)
+        out << "Ending module " << this->get_module(u).get_name() << "..." << std::endl << std::endl;
     }
 
     template <class Dummy>
@@ -1573,17 +1580,17 @@ namespace SBL
     T_Module_based_workflow<Dummy>::step_begin(Vertex u)
     {
       if(!this->is_logical_module_vertex(u) && !this->is_condition_module_vertex(u) && this->verbose() > 1 && !this->is_start_vertex(u) && !this->is_end_vertex(u))
-	{
-	  if(this->m_is_colored_log)
-	    this->log() << "\x1b[31;1m";
-	  this->log() << this->get_step_name(u);
-	  if(this->m_is_colored_log)
-	    this->log() << "\x1b[0m";
-	  this->log() << std::endl;
-	}
+        {
+          if(this->m_is_colored_log)
+            this->log() << "\x1b[31;1m";
+          this->log() << this->get_step_name(u);
+          if(this->m_is_colored_log)
+            this->log() << "\x1b[0m";
+          this->log() << std::endl;
+        }
       this->start_timer(u);
     }
-
+    
     template <class Dummy>
     void
     T_Module_based_workflow<Dummy>::step_end(Vertex u)
