@@ -1,6 +1,8 @@
 
 TODO
 
+(??) step 1: add computation  for structural props of graphs
+
 (fc) check num sources on plot: 4 and not 5 for small dataset
 (fc) check num targets: ~ 35 and not 103
 
