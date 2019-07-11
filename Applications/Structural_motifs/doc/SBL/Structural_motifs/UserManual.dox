@@ -302,12 +302,12 @@ ranges and the residue sequence number ranges (examples below).
 \sbl_program_option{--load-domains, The domains spec file. Domains are defined as residue sequence number ranges. }
 \sbl_end{options}
 
-<p> Example command line for two conformations:
+<p> Example command line for two conformations--launched from the demos directory:
 \verbatim
 sbl-structural-motifs-conformations.exe --dist-threshold 10 --lrmsd-threshold 0.5 --size-diff 5 --allow-incomplete-chains       --pdb-file data/1SVB.pdb --chains A --pdb-file data/1URZ.pdb --chains A --directory-output results/conformations-cd  --module-uid --log
 \endverbatim
 
-<p> Example command line for two proteins:
+<p> Example command line for two proteins--launched from the demos directory:
 \verbatim
 sbl-structural-motifs-chains-kpax.exe --motif-size 10 --lrmsd-threshold 0.8 --allow-incomplete-chains -p 4 --pdb-file fatcat-2003-pdb-files/1FXI.pdb --chains A --pdb-file fatcat-2003-pdb-files/1UBQ.pdb --chains A --directory-output results --module-uid -v 2
 \endverbatim
