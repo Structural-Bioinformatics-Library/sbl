@@ -149,6 +149,8 @@ class Structural_motifs_computer:
         print(cmd)
         if self.options.dry:
             sys.exit()
+        if self.options.verbose:
+            print("Executing ",cmd)
         os.system(cmd)
 
         # list output files
@@ -253,6 +255,7 @@ parser = OptionParser()
 parser.add_option("-i", "--input-pdb-dir", dest="idir",  default="pdb", help="Directory containing the PDB files. Default is pdb")
 parser.add_option("-f", "--file", dest="ifname", metavar="FILE", help="Input file name, one 4-tuple per line ie (pdbid, chain, pdbid, chain)")
 parser.add_option("-d", action="store_true", dest="dry", default=False, help="Dry ie do not run")
+parser.add_option("-v", "--verbose", action="store_true", dest="verbose", default=False, help="Verbose")
 
 parser.add_option("-p", "--occupancy", dest="occupancy",  default="4", help="Occupancy policy for PDB loader -- 1 to 5 as usual")
 
