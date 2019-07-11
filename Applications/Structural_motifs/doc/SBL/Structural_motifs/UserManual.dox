@@ -304,7 +304,7 @@ ranges and the residue sequence number ranges (examples below).
 
 <p> Example command line for two conformations--launched from the demos directory:
 \verbatim
-sbl-structural-motifs-conformations.exe --dist-threshold 10 --lrmsd-threshold 0.5 --size-diff 5 --allow-incomplete-chains       --pdb-file data/1SVB.pdb --chains A --pdb-file data/1URZ.pdb --chains A --directory-output results/conformations-cd  --module-uid --log
+sbl-structural-motifs-conformations.exe --dist-threshold 10 --lrmsd-threshold 0.5 --size-diff 5 --allow-incomplete-chains       --pdb-file data/1SVB.pdb --chains A --pdb-file data/1URZ.pdb --chains A --directory-output results/conformations-cd  --module-uid -v 2
 \endverbatim
 
 <p> Example command line for two proteins--launched from the demos directory:
