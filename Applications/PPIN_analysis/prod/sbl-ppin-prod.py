@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
 
+# Using, example: running the first step on a remote machine
+# ./sbl-ppin-prod.py -D prod -r -1
+
 from optparse import OptionParser
 
 from SBL import SBL_PPIN_st_statistics
