@@ -9,7 +9,10 @@ import shutil # python 3 only
 import matplotlib.pyplot as plt
 import matplotlib.image as mplimg
 
-from SBL import sbl_jupyter as sblj
+#from SBL import sbl_jupyter as sblj
+from SBL import SBL_pytools
+from SBL_pytools import SBL_pytools as sblpyt
+
 from SBL import PALSE
 from PALSE import *
 
@@ -47,7 +50,7 @@ def process_two_structures(ifname1, ifname2, use_cd=False):
     ofnames = os.popen(cmd).readlines()
 
     # find the lof file and display log file
-    sblj.tools.show_log_file(odir)
+    sblpyt.show_log_file(odir)
     return odir
 
 def stats_on_seed_alignment(odir):
@@ -174,12 +177,12 @@ def perform_analysis(odir):
 
     print("Disconnectivity forest and persistence diagram for both structures:")
     images = []
-    images.append( sblj.tools.find_and_convert("__2__disconnectivity_forest.eps", odir, 100) )
-    images.append( sblj.tools.find_and_convert("__3__disconnectivity_forest.eps", odir, 100) )
+    images.append( sblpyt.find_and_convert("__2__disconnectivity_forest.eps", odir, 100) )
+    images.append( sblpyt.find_and_convert("__3__disconnectivity_forest.eps", odir, 100) )
 
-    images.append( sblj.tools.find_and_convert("__2__persistence_diagram.pdf", odir, 100) )
-    images.append( sblj.tools.find_and_convert("__3__persistence_diagram.pdf", odir, 100) )
-    #sblj.tools.show_row_n_images(images, 100)
+    images.append( sblpyt.find_and_convert("__2__persistence_diagram.pdf", odir, 100) )
+    images.append( sblpyt.find_and_convert("__3__persistence_diagram.pdf", odir, 100) )
+    #sblpyt.show_row_n_images(images, 100)
     return (lrmsd_stats, size_stats)
 
 
