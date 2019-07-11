@@ -317,8 +317,39 @@ or pointers.
 \li  variables with identical names is nested scopes: to be avoided. this bad practice is often resorted to for iterators, which
 are all called it or it_beg or it_end.
 
+\section contributor-python-utils Python utilities within packages
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\section contributor-demos Demos: notebooks with jupyter
+
+Consider the following architecture for an application package:
+\verbatim
+Package_name
+Package_name/src
+Package_name/python
+Package_name/python/SBL
+Package_name/prod
+\endverbatim
+
+It is recommended to used these directories as follows:
+
+\li Package_name/src: directory hosting the source code of cpp files
+compiled and to be installed at the user's convenience.
+
+\li Package_name/python/SBL: optional directory meant to host python modules
+which are specific to this package. (Nb: general python modules should
+be deposit in $SBL_DIR/python/SBL). We note in passing that the
+directory $SBL_DIR/python/SBL contains a mechanism (function
+make_modules_path()) browsing all such directories, and storing them
+in one's Python path
+
+\li Package_name/python: optional directory hosting python utilities of the
+package, possibly using modules in Package_name/python/SBL
+
+\li Package_name/prod: optional directory hosting python utilities which are
+convenient to run large scale experiments / have been used to write
+(a) publication(s) accompanying the package.
+
+\section contributor-demos Demos and jupyter  notebooks
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 Jupyter notebooks are used to give live demos of functionalities of applications -- and also of selected packages.
