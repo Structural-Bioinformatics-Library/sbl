@@ -9,22 +9,33 @@ from SBL_PPIN_st_statistics import *
 from scipy import stats
 
 #rvalues = [0.001, 0.01, 0.05, 0.1, 0.2, 0.3, 0.4, 0.5]
-rvalues = [0.001]
+rvalues = [0.3]
 class Project:
 
     def __init__(self, options):
         self.options = options
+
+        # small dataset
+        self.ifn_graph = "data/MINT-ppin-human-july-2019.in"
+        self.ifn_src = "data/proteins-sources-example-5-entries.in"
+        self.ifn_tar = "data/proteins-targets-apoptosis-103-entries.in"
+
+        # production dataset
+        if self.options.dataset == "prod":
+            self.ifn_graph = "data/MINT-ppin-human-july-2019.in"
+            self.ifn_src = "data/proteins-sources-ucancer-top-320-entries.in"
+            self.ifn_tar = "data/proteins-targets-apoptosis-103-entries.in"
 
         # MINT-ppin-human-july-2019_proteins-sources-example-5-entries_proteins-targets-apoptosis-103-entries_r0.30
         self.restart_rate_re = re.compile("\.*\_r([\d\.]+)")
 
     # run the usual 3 steps
     def compute(self):
-        odir = "prod"
         for r in rvalues:
-            cmd = "../python/sbl-ppin-st-interpolation.py -g data/MINT-ppin-human-july-2019.in -s data/proteins-sources-example-5-entries.in -t data/proteins-targets-apoptosis-103-entries.in -r %s -o %s -1 -2 -3 -v" % (r,odir)
+            cmd = "../python/sbl-ppin-st-interpolation.py -g %s -s %s -t %s -r %s -o %s -1 -2 -3 -v" % (self.ifn_graph, self.ifn_src, self.ifn_tar, r, self.options.odir)
             print(cmd)
-            os.system(cmd)
+            if not self.options.dry:
+                os.system(cmd)
 
     # https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.kendalltau.html
     def test_tau(self):
@@ -118,22 +129,27 @@ class Project:
         if self.options.run:
             self.compute()
 
-        if self.options.tex:
+        elif self.options.tex:
             self.tex()
 
-        if self.options.test:
+        elif self.options.test:
             self.test_tau()
 
+        else:
+            print("No options: iddle !")
 #options
 #i################################################################################
 parser = OptionParser()
 
-parser.add_option("-o", "--odir", dest="odir", metavar="FILE", default="prod", help="Output directory for step one")
+parser.add_option("-o", "--odir", dest="odir", default="prod", help="Output directory for step one")
+
+parser.add_option("-D", "--dataset", dest="dataset", default="test5", help="Dataset, options are: test5 (default), prod")
 
 parser.add_option("-r", "--run",  action="store_true", dest="run", default=False,  help="Run")
 parser.add_option("-t", "--test", action="store_true", dest="test", default=False,  help="Test")
 parser.add_option("-T", "--tex", action="store_true", dest="tex", default=False,  help="Tex")
 
+parser.add_option("-d", "--dry", action="store_true", dest="dry", default=False, help="Dry")
 
 
 (options, args) = parser.parse_args()
