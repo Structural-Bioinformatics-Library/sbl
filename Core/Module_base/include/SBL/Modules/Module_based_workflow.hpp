@@ -1029,7 +1029,7 @@ namespace SBL
       assert(this->is_module_vertex(u) && this->get_module(u).is_runnable());
 
       //To display a start and end to module run
-      if(verbose > 1)
+      if(verbose > 0)
         out << "Starting module " << this->get_module(u).get_name() << "..." << std::endl;
 
       if(verbose == 2)
@@ -1081,7 +1081,7 @@ namespace SBL
 	    this->get_module(u).report(prefix);
 	  }
 
-      if(verbose > 1)
+      if(verbose > 0)
         out << "Ending module " << this->get_module(u).get_name() << "..." << std::endl << std::endl;
     }
 
