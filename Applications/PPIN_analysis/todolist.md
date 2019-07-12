@@ -5,6 +5,7 @@ TODO
 
 (fc) check num sources on plot: 4 and not 5 for small dataset
 (fc) check num targets: ~ 35 and not 103
+(xx) computation of all shortests paths for S x T
 
 DONE
 
