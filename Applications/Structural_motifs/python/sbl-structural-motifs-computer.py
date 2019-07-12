@@ -172,6 +172,32 @@ class Structural_motifs_computer:
         return odir
 
 
+
+    # process four - tuple t
+    def process_pair_from_4tuple(self, t):
+
+            self.pdbid1 = re.sub(".pdb", "", t[0])
+            self.pdbid2 = re.sub(".pdb", "", t[2])
+            self.pdbid12 = "%s-%s" % (self.pdbid1, self.pdbid2)
+
+            scatter_plot_title = "%s-%s" % (self.pdbid1, self.pdbid2)
+            ofn_scatter_plot = "%s/%s-%s-p%s.pdf" % (self.odir_plots, self.pdbid1, self.pdbid2, self.options.occupancy)
+
+            motifs_collector = Motifs_calculation_collector(ofn_scatter_plot)
+            for aligner in self.aligners:
+                if aligner == "kpax":
+                    odir = self.process_two_structures("sbl-structural-motifs-chains-kpax.exe", "kpax", t)
+                    motifs_collector.process_alignment(odir)
+                elif aligner == "apurva":
+                    odir = self.process_two_structures("sbl-structural-motifs-chains-apurva.exe", "apurva", t)
+                    motifs_collector.process_alignment(odir)
+                elif aligner == "fatcat":
+                    motifs_collector.process_fatcat_entry(t[0])
+
+            # all aligners used: prepare aggregate figure
+            Structural_motifs_plotter.plot(motifs_collector, scatter_plot_title,  ofn_scatter_plot, self.options.show_diagrams)
+            self.scatter_plots[self.pdbid12] = ofn_scatter_plot
+
     def latex(self):
 
         tex = "\\documentclass{article}\n\\usepackage{graphicx}\n\\usepackage{float}\n\\usepackage[usenames,dvipsnames]{xcolor}\n\\usepackage{fullpage}\n"
@@ -206,32 +232,6 @@ class Structural_motifs_computer:
         fp.write(tex)
         fp.close()
 
-    # process four - tuple t
-    def process_pair(self, t):
-
-            self.pdbid1 = re.sub(".pdb", "", t[0])
-            self.pdbid2 = re.sub(".pdb", "", t[2])
-            self.pdbid12 = "%s-%s" % (self.pdbid1, self.pdbid2)
-
-            scatter_plot_title = "%s-%s" % (self.pdbid1, self.pdbid2)
-            ofn_scatter_plot = "%s/%s-%s-p%s.pdf" % (self.odir_plots, self.pdbid1, self.pdbid2, self.options.occupancy)
-
-            motifs_collector = Motifs_calculation_collector(ofn_scatter_plot)
-            for aligner in self.aligners:
-                if aligner == "kpax":
-                    odir = self.process_two_structures("sbl-structural-motifs-chains-kpax.exe", "kpax", t)
-                    motifs_collector.process_alignment(odir)
-                elif aligner == "apurva":
-                    odir = self.process_two_structures("sbl-structural-motifs-chains-apurva.exe", "apurva", t)
-                    motifs_collector.process_alignment(odir)
-                elif aligner == "fatcat":
-                    motifs_collector.process_fatcat_entry(t[0])
-
-            # all aligners used: prepare aggregate figure
-            Structural_motifs_plotter.plot(motifs_collector, scatter_plot_title,  ofn_scatter_plot, self.options.show_diagrams)
-            self.scatter_plots[self.pdbid12] = ofn_scatter_plot
-
-
     def run(self):
         # list of cases to process: one case <=> one comparison
         self.load_tuples()
@@ -239,7 +239,7 @@ class Structural_motifs_computer:
 
         # process all cases
         for i in range(0, len(self.tuples)):
-            self.process_pair( self.tuples[i] )
+            self.process_pair_from_4tuple( self.tuples[i] )
 
         # cleanup
         os.system("rm tmp__persistence_diagram.txt tmp__persistence_diagram.plot tmp__persistence_diagram.pdf tmp__disconnectivity_forest.eps tmp__disconnectivity_forest.pdf score_points.txt iterative_alignment_statistics.txt")
