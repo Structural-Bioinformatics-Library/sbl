@@ -385,7 +385,7 @@ text file.  The following call uses \latex{\sblsmotifskpax} and/or
 calculation for each four-tuple:
 
 \verbatim
-sbl-structural-motifs-computer.py -i fatcat-2003-pdb-files -f fatcat-2003-pdb-files/list-pairs-of-structures--fatcat-2003--small.txt -a three
+sbl-structural-motifs-computer.py -i fatcat-2003-pdb-files -f fatcat-2003-pdb-files/fatcat2003--small.txt -a three
 \endverbatim
 
 <p><b>sbl-structural-motifs-analyzer.py.</b></p> The scatter plots for
