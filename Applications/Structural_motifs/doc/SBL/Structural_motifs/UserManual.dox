@@ -304,12 +304,12 @@ ranges and the residue sequence number ranges (examples below).
 
 <p> Example command line for two conformations--launched from the demos directory:
 \verbatim
-sbl-structural-motifs-conformations.exe --dist-threshold 10 --lrmsd-threshold 0.5 --size-diff 5 --allow-incomplete-chains       --pdb-file data/1SVB.pdb --chains A --pdb-file data/1URZ.pdb --chains A --directory-output results/conformations-cd  --module-uid -v 2
+sbl-structural-motifs-conformations.exe --dist-threshold 10 --lrmsd-threshold 0.5 --size-diff 5 --allow-incomplete-chains       --pdb-file data/1SVB.pdb --chains A --pdb-file data/1URZ.pdb --chains A --directory-output exple-conformations-cd  -v 2
 \endverbatim
 
 <p> Example command line for two proteins--launched from the demos directory:
 \verbatim
-sbl-structural-motifs-chains-kpax.exe --motif-size 10 --lrmsd-threshold 0.8 --allow-incomplete-chains -p 4 --pdb-file fatcat-2003-pdb-files/1FXI.pdb --chains A --pdb-file fatcat-2003-pdb-files/1UBQ.pdb --chains A --directory-output results --module-uid -v 2
+sbl-structural-motifs-chains-kpax.exe --motif-size 10 --lrmsd-threshold 0.8 --allow-incomplete-chains -p 4 --pdb-file fatcat-2003-pdb-files/1FXI.pdb --chains A --pdb-file fatcat-2003-pdb-files/1UBQ.pdb --chains A --directory-output exple-proteins-cd -v 2
 \endverbatim
 
 \sbl_begin{remark} If no domains are specified using the --load-domains option,
