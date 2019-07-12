@@ -309,7 +309,7 @@ sbl-structural-motifs-conformations.exe --dist-threshold 10 --lrmsd-threshold 0.
 
 <p> Example command line for two proteins--launched from the demos directory:
 \verbatim
-sbl-structural-motifs-chains-kpax.exe --motif-size 10 --lrmsd-threshold 0.8 --allow-incomplete-chains -p 4 --pdb-file fatcat-2003-pdb-files/1FXI.pdb --chains A --pdb-file fatcat-2003-pdb-files/1UBQ.pdb --chains A --directory-output exple-proteins-cd -v 2
+sbl-structural-motifs-chains-kpax.exe --motif-size 10 --lrmsd-threshold 0.8 --allow-incomplete-chains -p 4 --pdb-file fatcat2003/1FXI.pdb --chains A --pdb-file fatcat2003/1UBQ.pdb --chains A --directory-output exple-proteins-cd -v 2
 \endverbatim
 
 \sbl_begin{remark} If no domains are specified using the --load-domains option,
@@ -385,7 +385,7 @@ text file.  The following call uses \latex{\sblsmotifskpax} and/or
 calculation for each four-tuple:
 
 \verbatim
-sbl-structural-motifs-computer.py -i fatcat-2003-pdb-files -f fatcat-2003-pdb-files/fatcat2003--small.txt -a three
+sbl-structural-motifs-computer.py -i fatcat2003 -f fatcat2003/fatcat2003--small.txt -a three
 \endverbatim
 
 <p><b>sbl-structural-motifs-analyzer.py.</b></p> The scatter plots for
