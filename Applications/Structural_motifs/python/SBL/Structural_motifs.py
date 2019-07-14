@@ -150,7 +150,7 @@ class Structural_motifs_computer_for_pair:
             # scatter_plot_title = "%s-%s" % (self.pdbid1, self.pdbid2)
             # ofn_scatter_plot = "%s/%s-%s-p%s.pdf" % (self.odir_plots, self.pdbid1, self.pdbid2, self.smgo.occupancy)
             # motifs_sets = Structural_motifs_sets(ofn_scatter_plot)
-           # Structural_motifs_plotter.plot(motifs_sets, scatter_plot_title,  ofn_scatter_plot, self.smgo.show_diagrams)
+           # Structural_motifs_plot_utils.plot(motifs_sets, scatter_plot_title,  ofn_scatter_plot, self.smgo.show_diagrams)
             # self.scatter_plots[pdbid1_pdbid2] = ofn_scatter_plot
 
 
@@ -225,6 +225,8 @@ class Structural_motifs_computer_for_list:
         #print(str(self.res_triples))
         return self.res_triples
 
+    def get_res_triples(self):
+        return self.res_triples
 
 #i################################################################################
 # Class parsing the results of one structural-motifs run, and storing all the information
@@ -403,7 +405,7 @@ class Structural_motifs_sets:
         "1TIE" : (117, 3.05)
     }
 
-    def __init__(self, res_triples):
+    def __init__(self, res_triples_list):
         self.motifs = []
 
         # Res_triple: Res_triple(aligner, pdbid1_pdbid2, odir)
@@ -411,7 +413,7 @@ class Structural_motifs_sets:
 
 
         # loading results from a lit of results_triple
-        for t in res_triples:
+        for t in res_triples_list:
             if t.aligner == "facat":
                 aux = re.split("-", t.pdbid1_pdbid2)
                 self.process_fatcat_entry(aux[1])
@@ -452,28 +454,28 @@ class Structural_motifs_sets:
 
 
 #i################################################################################
-# Structural motifs plotter
+# Structural motifs plot_utils
 #i################################################################################
-class Structural_motifs_plotter:
+class Structural_motifs_plot_utils:
 
     Aligner_color = {"apurva":"red" , "kpax":"blue" , "fatcat":"green", "identity":"orange"}
 
     @staticmethod
     def get_color(aligner):
-        if aligner in Structural_motifs_plotter.Aligner_color:
-            return Structural_motifs_plotter.Aligner_color[aligner]
+        if aligner in Structural_motifs_plot_utils.Aligner_color:
+            return Structural_motifs_plot_utils.Aligner_color[aligner]
         else: sys.exit( ("Aligner %s unknown") % aligner )
 
     # aggregated scatter plot that may contain the results for several aligners
     @staticmethod
-    def plot(motifs_sets, title, ofname_scatter_plot, show_plot=True):
+    def scatter_plot_lrmsd_size(motifs_sets, title, ofname_scatter_plot, show_plot=True):
         plt.title(title)
 
         # successively add the data for all comparisons to the plot
         motifs = motifs_sets.get_motifs()
         for mt in motifs:
 
-            color = Structural_motifs_plotter.get_color(mt.get_aligner())
+            color = Structural_motifs_plot_utils.get_color(mt.get_aligner())
             label_motifs = "%s motifs" % mt.get_aligner()
             #pdb.set_trace()
 
@@ -495,10 +497,10 @@ class Structural_motifs_plotter:
     # self.generate_hasse_pdf(odir, "hasse_diagram_one.dot", "one")
     # self.generate_hasse_pdf(odir, "hasse_diagram_two.dot", "two")
     @staticmethod
-    def generate_hasse_pdf(pdbid12, idir, aligner_tag, dot_suffix, dot_tag, odir):
+    def generate_hasse_pdf(pdbid12, idir, aligner, dot_suffix, dot_tag, odir):
         # generate the pdf file
         dot = sblpyt.find_file_in_output_directory(dot_suffix,  idir)
-        ofn_hasse_pdf = "%s-%s-hasse-%s.pdf" % (pdbid12, aligner_tag, dot_tag)
+        ofn_hasse_pdf = "%s-%s-hasse-%s.pdf" % (pdbid12, aligner, dot_tag)
         cmd = "dot %s -Tpdf -o %s/%s" % (dot, odir, ofn_hasse_pdf)
         os.system(cmd)
 
@@ -510,7 +512,10 @@ class Structural_motifs_plotter:
     @staticmethod
     def score_plot(odir):
         print("Score plot:")
-        score = np.loadtxt( ("%s/sbl-structural-motifs-conformations__1__score.txt" % odir), unpack=True)
+
+        ifn = sblpyt.find_file_in_output_directory("__score.txt", odir)
+        score = np.loadtxt(ifn, unpack=True)
+
         plt.plot(score)
         plt.xlabel('CA rank')
         plt.ylabel('s_ij')
@@ -520,8 +525,11 @@ class Structural_motifs_plotter:
     def CA_distance_plot(odir):
         print("CA distance plots:")
 
-        CA_one = np.loadtxt( ("%s/sbl-structural-motifs-conformations__1__CA_distance_one.txt" % odir), unpack=True)
-        CA_two = np.loadtxt( ("%s/sbl-structural-motifs-conformations__1__CA_distance_two.txt" % odir), unpack=True)
+        ifn_one = sblpyt.find_file_in_output_directory("__CA_distance_one.txt", odir)
+        CA_one = np.loadtxt( ifn_one, unpack=True)
+
+        ifn_two = sblpyt.find_file_in_output_directory("__CA_distance_two.txt", odir)
+        CA_two = np.loadtxt( ifn_two,  unpack=True)
 
         plt.subplot(121)
         plt.plot(CA_one)
@@ -538,8 +546,11 @@ class Structural_motifs_plotter:
     def sequence_shift_plot(odir):
 
         print("Sequence shift plots:")
-        seqshift_one = np.loadtxt( ("%s/sbl-structural-motifs-conformations__1__resid_diff_one.txt" % odir), unpack=True)
-        seqshift_two = np.loadtxt( ("%s/sbl-structural-motifs-conformations__1__resid_diff_two.txt" % odir), unpack=True)
+        ifn_one = sblpyt.find_file_in_output_directory("resid_diff_one.txt", odir)
+        seqshift_one = np.loadtxt(ifn_one, unpack=True)
+
+        ifn_two = sblpyt.find_file_in_output_directory("resid_diff_two.txt", odir)
+        seqshift_two = np.loadtxt( ifn_two, unpack=True)
 
         plt.subplot(121)
         plt.plot(seqshift_one)
@@ -561,3 +572,79 @@ class Structural_motifs_plotter:
         plt.scatter(pd_one[1], pd_one[2], marker="+")
         plt.scatter(pd_two[1], pd_two[2], marker="+", color="red")
         plt.show()
+
+
+# Rendering a calculation
+#i################################################################################
+class Structural_motifs_renderer:
+    def __init__(self, res_triples):
+        self.res_triples = res_triples
+
+    # Function typically used in the jupyter notebook
+    # idir    results/kpax-cd/1TEN-A--3HHR-B
+    def render_pairwise_cmp_one_algo(self, res_triple):
+        # load motifs
+        motifs_sets = Structural_motifs_sets( [res_triple] )
+
+        aligner = res_triple.aligner
+        iodir = res_triple.odir
+        pdb1_pdb2 = res_triple.pdb1_pdb2
+
+        ofn_scatter_plot = "%s/scatter_plot.pdf" % iodir
+
+        init_size = motifs_sets.get_motifs()[0].get_initial_alignment_size()
+        init_lrmsd = motifs_sets.get_motifs()[0].get_initial_alignment_lrmsd()
+
+        stats_lrmsd = motifs_sets.get_motifs()[0].get_motif_lrmsds()
+        stats_size = motifs_sets.get_motifs()[0].get_motif_sizes()
+
+        # perform the scatter plot lrmsd x size
+        Structural_motifs_plot_utils.scatter_plot_lrmsd_size(motifs_sets, pdb1_pdb2,  ofn_scatter_plot)
+
+        # score plot + CA_distance plot + seq shift plot
+        Structural_motifs_plot_utils.score_plot(iodir)
+        Structural_motifs_plot_utils.CA_distance_plot(iodir)
+        Structural_motifs_plot_utils.sequence_shift_plot(iodir)
+
+        hasse1 = Structural_motifs_plot_utils.generate_hasse_pdf(pdb1_pdb2, iodir, aligner, "hasse_diagram_one.dot", "one", iodir)
+        hasse2 = Structural_motifs_plot_utils.generate_hasse_pdf(pdb1_pdb2, iodir, aligner, "hasse_diagram_two.dot", "two", iodir)
+
+        print("Disconnectivity forest and Hasse diagram of motifs for both structures:")
+        images = []
+        images.append( sblpyt.find_and_convert("__2__disconnectivity_forest.eps", iodir, 100) )
+        images.append( sblpyt.find_and_convert("__3__disconnectivity_forest.eps", iodir, 100) )
+
+        images.append( sblpyt.find_and_convert("-hasse-one.pdf", iodir, 100) )
+        images.append( sblpyt.find_and_convert("-hasse-two.pdf", iodir, 100) )
+        sblpyt.show_row_n_images(images, 100)
+
+        # Intitial alignment: size and lrmsd
+        return (stats_size, stats_lrmsd)
+
+
+    # one cmp but
+    def render_aggregate_scatter_plot(self, res_triples):
+
+        # todo: check pieces of information are coherent for all triples
+        rest = res_triple[0]
+        aligner = rest.aligner
+        iodir = rest.odir
+        pdb1_pdb2 = rest.pdb1_pdb2
+
+        motifs_sets = Structural_motifs_sets( res_triples )
+
+        # all aligners used: prepare aggregate figure
+        scatter_plot_title = "%s-%s" % (self.pdbid1, self.pdbid2)
+        ofn_scatter_plot = "%s/%s-p%s.pdf" % (iodir, pdb1_pdb2, self.smgo.occupancy)
+
+        Structural_motifs_plotter.plot(motifs_sets, scatter_plot_title,  ofn_scatter_plot, self.smgo.show_diagrams)
+        self.scatter_plots[pdbid1_pdbid2] = ofn_scatter_plot
+
+
+        # check
+        self.scatter_plots = {}
+        self.hasse_diagrams = {}
+
+        print(self.scatter_plots)
+        print(self.hasse_diagrams)
+        self.latex()

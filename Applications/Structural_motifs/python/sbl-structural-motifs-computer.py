@@ -88,8 +88,15 @@ parser.add_option("-o", "--output-dir", dest="odir_root",  default="results", he
 
 (options, args) = parser.parse_args()
 
-
+# compute
 smo = Structural_motifs_general_options(options)
 cmp = Structural_motifs_computer_for_list(smo, options.idir, options.ifn_list)
 cmp.run()
 print(str(cmp))
+
+# parse
+sms = Structural_motifs_sets(cmp.get_res_triples())
+
+# plot
+ren = Structural_motifs_renderer(cmp.get_res_triples())
+ren.render_pairwise_cmp_one_algo(cmp.get_res_triples()[0])

@@ -89,6 +89,7 @@ class SBL_pytools:
             ax[i].set_xticks([]); ax[i].set_yticks([])
 
             ax[i].imshow( mplimg.imread( images[i] ) )
+        plt.show()
         print("Figs displayed")
 
 
