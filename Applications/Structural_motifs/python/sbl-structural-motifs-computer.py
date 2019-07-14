@@ -92,3 +92,4 @@ parser.add_option("-o", "--output-dir", dest="odir_root",  default="results", he
 smo = Structural_motifs_general_options(options)
 cmp = Structural_motifs_computer_for_list(smo, options.idir, options.ifn_list)
 cmp.run()
+print(str(cmp))

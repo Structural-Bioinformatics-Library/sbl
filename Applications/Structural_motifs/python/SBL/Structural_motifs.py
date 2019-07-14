@@ -61,7 +61,17 @@ class Structural_motifs_general_options:
 
 #i################################################################################
 # Class processe a tuple (pdb1, chain1, pdb2, chain2)
+# todo: do we store the result or not?
 #i################################################################################
+class Structural_motifs_res_triple:
+    def __init__(self,  aligner, pdb1_pdb2, odir):
+        self.aligner = aligner
+        self.pdb1_pdb2 =  pdb1_pdb2
+        self.odir =  odir
+
+    def __str__(self):
+        return "Res-triple:<%s|%s|%s>" % (self.aligner, self.pdb1_pdb2, self.odir)
+
 class Structural_motifs_computer_for_pair:
 
     def __init__(self,  sm_gen_options):
@@ -119,41 +129,32 @@ class Structural_motifs_computer_for_pair:
         log_fn = sblpyt.find_file_in_output_directory("log.txt",  odir)
         print("Log file:", log_fn)
 
-        # generate and store the pdf files for Hasse diagrams
-        hasse1 = Structural_motifs_plotter.generate_hasse_pdf(pdbid1_pdbid2, odir, self.smgo.aligner, "hasse_diagram_one.dot", "one", self.odir_plots)
-        hasse2 = Structural_motifs_plotter.generate_hasse_pdf(pdbid1_pdbid2, odir, self.smgo.aligner, "hasse_diagram_two.dot", "two", self.odir_plots)
-
-        # todo: who owns hasse_diagrams
-        if not self.hasse_diagrams.has_key(pdbid1_pdbid2):
-            self.hasse_diagrams[pdbid1_pdbid2] = [hasse1, hasse2]
-        else:
-            self.hasse_diagrams[pdbid1_pdbid2].append(hasse1)
-            self.hasse_diagrams[pdbid1_pdbid2].append(hasse2)
-
-        return odir
+        return Structural_motifs_res_triple(aligner, pdbid1_pdbid2, odir)
 
     def process_two_structures_several_aligners(self, t):
+        res_triples = []
+        for aligner in self.aligners:
+            if aligner == "kpax":
+                (pdbid1_pdbid2, odir) = self.process_two_structures("sbl-structural-motifs-chains-kpax.exe", "kpax", t)
+                odirs.append( Structural_motifs_res_triple("kpax", pdbid1_pdbid2, odir) )
+            elif aligner == "apurva":
+                (pdbid1_pdbid2, odir) = self.process_two_structures("sbl-structural-motifs-chains-apurva.exe", "apurva", t)
+                odirs.append( Structural_motifs_res_triple("apurva", pdbid1_pdbid2, odir) )
+            elif aligner == "fatcat":
+                odirs.append( Structural_motifs_res_triple("fatcat", None, None) )
+        return res_triples
 
-            for aligner in self.aligners:
-                if aligner == "kpax":
-                    (pdbid1_pdbid2, odir) = self.process_two_structures("sbl-structural-motifs-chains-kpax.exe", "kpax", t)
-                    odirs.append(odir)
-                elif aligner == "apurva":
-                    odir = self.process_two_structures("sbl-structural-motifs-chains-apurva.exe", "apurva", t)
-                    odirs.append(odir)
-                elif aligner == "fatcat":
-                    motifs_collector.process_fatcat_entry(t[0])
 
-            # all aligners used: prepare aggregate figure
-            scatter_plot_title = "%s-%s" % (self.pdbid1, self.pdbid2)
-            ofn_scatter_plot = "%s/%s-%s-p%s.pdf" % (self.odir_plots, self.pdbid1, self.pdbid2, self.smgo.occupancy)
-            motifs_collector = Motifs_calculation_collector(ofn_scatter_plot)
 
-            for odir in odirs:
-                motifs_collector.process_alignment(odir)
+            # # all aligners used: prepare aggregate figure
+            # scatter_plot_title = "%s-%s" % (self.pdbid1, self.pdbid2)
+            # ofn_scatter_plot = "%s/%s-%s-p%s.pdf" % (self.odir_plots, self.pdbid1, self.pdbid2, self.smgo.occupancy)
+            # motifs_sets = Structural_motifs_sets(ofn_scatter_plot)
+           # Structural_motifs_plotter.plot(motifs_sets, scatter_plot_title,  ofn_scatter_plot, self.smgo.show_diagrams)
+            # self.scatter_plots[pdbid1_pdbid2] = ofn_scatter_plot
 
-            Structural_motifs_plotter.plot(motifs_collector, scatter_plot_title,  ofn_scatter_plot, self.smgo.show_diagrams)
-            self.scatter_plots[pdbid1_pdbid2] = ofn_scatter_plot
+
+
 
 
 #i################################################################################
@@ -163,15 +164,19 @@ class Structural_motifs_computer_for_pair:
 # todo: use  idir
 class Structural_motifs_computer_for_list:
 
+    def __str__(self):
+        tmp = ""
+        for r in self.res_triples:
+            tmp += str(r) + "\n"
+        return tmp
+
     def __init__(self, sm_gen_options, idir, ifn_list):
         self.smgo = sm_gen_options
         self.idir = idir
         self.ifn_list = ifn_list
 
         self.tuples = []
-        self.scatter_plots = {}
-        self.hasse_diagrams = {}
-
+        self.res_triples = []
 
 
         # we may use one, two or three aligners
@@ -202,41 +207,6 @@ class Structural_motifs_computer_for_list:
             # add the input directory
             bux = ("%s/%s" % (self.idir, aux[0]), aux[1], "%s/%s" % (self.idir, aux[2]), aux[3])
             self.tuples.append( bux )
-            print(aux)
-
-    def latex(self):
-
-        tex = "\\documentclass{article}\n\\usepackage{graphicx}\n\\usepackage{float}\n\\usepackage[usenames,dvipsnames]{xcolor}\n\\usepackage{fullpage}\n"
-        tex += "\\title{}\n\\author{ABS}\n"
-        tex += "\\begin{document}\n"
-
-        # process all cases
-        for k in self.scatter_plots.iterkeys():
-
-            tex += "\\clearpage\n\\centerline{\includegraphics[width=10cm]{%s}}\n\n" % os.path.split(self.scatter_plots[k])[1]
-            hds = self.hasse_diagrams[k]
-
-
-            tex += "\\begin{center}\n"
-            tex += "\\begin{tabular}{cc}\n"
-
-            if len(hds) >= 2:
-                pdf1 = os.path.split(hds[0])[1]; pdf2 = os.path.split(hds[1])[1]
-                tex += "\includegraphics[width=7cm]{%s} &  \includegraphics[width=7cm]{%s}\\\\\n"  % (pdf1, pdf2)
-                tex += "%s & %s\\\\\n" % (pdf1, pdf2)
-
-            if len(hds) >= 4:
-                pdf1 = os.path.split(hds[2])[1]; pdf2 = os.path.split(hds[3])[1]
-                tex += "\includegraphics[width=7cm]{%s} &  \includegraphics[width=7cm]{%s}\\\\\n"  % (pdf1, pdf2)
-                tex += "%s & %s\\\\\n" % (pdf1, pdf2)
-
-            tex += "\end{tabular}\n"
-            tex += "\\end{center}\n\n"
-
-        tex += "\\end{document}\n"
-        fp = open( ("%s/report.tex" % self.odir_plots), "w")
-        fp.write(tex)
-        fp.close()
 
 
     def run(self):
@@ -248,22 +218,16 @@ class Structural_motifs_computer_for_list:
         for i in range(0, len(self.tuples)):
             # todo: re-insert __several_aligners
             #self.process_two_structures_several_aligners( self.tuples[i] )
-            sm_for_pairs.process_two_structures(self.smgo.aligner, self.tuples[i] )
 
-        # cleanup
-        os.system("rm tmp__persistence_diagram.txt tmp__persistence_diagram.plot tmp__persistence_diagram.pdf tmp__disconnectivity_forest.eps tmp__disconnectivity_forest.pdf score_points.txt iterative_alignment_statistics.txt")
-
-        # check
-        print(self.scatter_plots)
-        print(self.hasse_diagrams)
-        self.latex()
-
-
-
+            res_triple = sm_for_pairs.process_two_structures(self.smgo.aligner, self.tuples[i] )
+            print(str(res_triple))
+            self.res_triples.append(res_triple)
+        #print(str(self.res_triples))
+        return self.res_triples
 
 
 #i################################################################################
-# Class parsing the results of a structural-motifs run, and storing all the information
+# Class parsing the results of one structural-motifs run, and storing all the information
 #i################################################################################
 class Structural_motifs_parser:
 
@@ -419,10 +383,12 @@ class Structural_motifs_parser:
 
 
 # Motif collector
+# Uses one Structural_motifs_parser for each directory parsed
 #i################################################################################
-class Motifs_calculation_collector:
+class Structural_motifs_sets:
 
     ## since we do not have fatact
+    ## Static attribute of the class
     #i################################################################################
     fatcat_results = {
         "1FXI" : (63, 3.01),
@@ -437,27 +403,53 @@ class Motifs_calculation_collector:
         "1TIE" : (117, 3.05)
     }
 
-    def __init__(self, ofname_plot):
+    def __init__(self, res_triples):
         self.motifs = []
-        self.ofname_plot = ofname_plot
+
+        # Res_triple: Res_triple(aligner, pdbid1_pdbid2, odir)
+        self.res_triples_list = res_triples_list
+
+
+        # loading results from a lit of results_triple
+        for t in res_triples:
+            if t.aligner == "facat":
+                aux = re.split("-", t.pdbid1_pdbid2)
+                self.process_fatcat_entry(aux[1])
+            else:
+                self.collect_motifs_computed(t.odir)
 
     def get_motifs(self):
         return self.motifs
 
-    def process_alignment(self, odir):
+    # processes the output of our program
+    # was: process_alignment
+    def collect_motifs_computed(self, odir):
         mp = Structural_motifs_parser(odir)
         mp.load_motifs()
         self.motifs.append(mp)
 
-    def process_fatcat_entry(self, pdb1):
+    # for fatcat motifs only since we do not have the executable
+    # was process_fatcat_entry
+    def collect_motifs_fatcat(self, pdb1):
         mp = Structural_motifs_parser("irrelevant")
 
-        if re.sub(".pdb", "", pdb1)  in Motifs_calculation_collector.fatcat_results:
-            t = Motifs_calculation_collector.fatcat_results[re.sub(".pdb", "", pdb1) ]
+        # if re.sub(".pdb", "", pdb1)  in Structural_motifs_sets.fatcat_results:
+        #     t = Structural_motifs_sets.fatcat_results[re.sub(".pdb", "", pdb1) ]
+        #     mp.set_size_lrmsd_values( "fatcat", t[0], t[1] )
+        #     self.motifs.append(mp)
+        # else:
+        #     sys.exit( ("Following entry unknown in fatcat table %s" % pdb1) )
+
+        if pdb1 in Structural_motifs_sets.fatcat_results:
+            t = Structural_motifs_sets.fatcat_results[re.sub(".pdb", "", pdb1) ]
             mp.set_size_lrmsd_values( "fatcat", t[0], t[1] )
             self.motifs.append(mp)
         else:
             sys.exit( ("Following entry unknown in fatcat table %s" % pdb1) )
+
+
+
+
 
 #i################################################################################
 # Structural motifs plotter
@@ -474,11 +466,11 @@ class Structural_motifs_plotter:
 
     # aggregated scatter plot that may contain the results for several aligners
     @staticmethod
-    def plot(motifs_collector, title, ofname_scatter_plot, show_plot=True):
+    def plot(motifs_sets, title, ofname_scatter_plot, show_plot=True):
         plt.title(title)
 
         # successively add the data for all comparisons to the plot
-        motifs = motifs_collector.get_motifs()
+        motifs = motifs_sets.get_motifs()
         for mt in motifs:
 
             color = Structural_motifs_plotter.get_color(mt.get_aligner())
