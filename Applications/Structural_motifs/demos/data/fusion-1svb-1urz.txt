@@ -1,2 +1,0 @@
-data/1SVB.pdb
-data/1URZ.pdb

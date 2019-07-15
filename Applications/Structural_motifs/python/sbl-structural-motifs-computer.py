@@ -66,12 +66,20 @@ def getenv_or_die(name):
 
 #options
 #i################################################################################
+options_map = {
+    "molecule_mode": "proteins",
+    "odir_root": "results"
+}
+
 parser = OptionParser()
-parser.add_option("-i", "--input-pdb-dir", dest="idir",  default="pdb", help="Directory containing the PDB files. Default is pdb")
+parser.add_option("-i", "--input-pdb-dir", dest="idir",  default="pdb", help="Directory containing the PDB files. Deifault is pdb")
 parser.add_option("-f", "--file", dest="ifn_list", metavar="FILE", help="Input file name, one 4-tuple per line ie (pdbid, chain, pdbid, chain)")
 
-parser.add_option("-t", "--type-mol-conf", dest="molecule_type", default="proteins", help="Molecule type: proteins, conformations")
-parser.add_option("-a", "--aligner", dest="aligner",  default="kpax", help="Aligner: kpax, apurva, two (ie kpax+apurva), three (ie kpax+apurva+fatcat)")
+
+
+#parser.add_option("-a", "--aligner", dest="aligner",  default="kpax", help="Aligner: kpax, apurva, two (ie kpax+apurva), three (ie kpax+apurva+fatcat)")
+parser.add_option("-M", "--mode", dest="mode",  default="kpax", help="conformations,  proteins-kpax, proteins-apurva, proteins-two (ie kpax+apurva), proteins-three (ie kpax+apurva+fatcat)")
+
 parser.add_option("-D", "--use-sfd", action="store_true", dest="use_sfd", default=False, help="Use space filling diagram")
 parser.add_option("-p", "--occupancy", dest="occupancy",  default="4", help="Occupancy policy for PDB loader -- 1 to 5 as usual")
 parser.add_option("-s", "--show-diagrams", action="store_true", dest="show_diagrams", default=False, help="Display-show  the diagrams")
@@ -86,17 +94,31 @@ parser.add_option("-P", "--PD-dist-threshold", dest="pd_dist_threshold",  defaul
 
 parser.add_option("-o", "--output-dir", dest="odir_root",  default="results", help="Output dir for results files and plots")
 
+# 2. Map of options chosen by the user
 (options, args) = parser.parse_args()
+options_map = vars(options)
 
-# compute
-smo = Structural_motifs_general_options(options)
-cmp = Structural_motifs_computer_for_list(smo, options.idir, options.ifn_list)
-cmp.run()
-print(str(cmp))
+# 3. Update of the default DS
+smgo = Structural_motifs_general_options()
+smgo.update(options_map)
+
+# 4. Compute
+#smo = Structural_motifs_general_options()
+#smo.set_options(smgo)
+
+computer = Structural_motifs_computer_for_list(smgo, options.idir, options.ifn_list)
+computer.run()
+print(str(computer))
 
 # parse
-sms = Structural_motifs_sets(cmp.get_res_triples())
+sms = Structural_motifs_sets(computer.get_res_triples())
 
 # plot
-ren = Structural_motifs_renderer(cmp.get_res_triples())
-ren.render_pairwise_cmp_one_algo(cmp.get_res_triples()[0])
+ren = Structural_motifs_renderer(computer.get_res_triples())
+ren.render_pairwise_comparison_one_aligner(cmp.get_res_triples()[0])
+
+
+# pass all as aligner
+render_aggregate_scatter_plot(cmp.get_res_triples())
+
+# ../python/sbl-structural-motifs-computer.py -i fatcat2003 -f fatcat2003/fatcat2003-small.txt
