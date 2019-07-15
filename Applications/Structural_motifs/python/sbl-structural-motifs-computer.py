@@ -72,8 +72,8 @@ options_map = {
 }
 
 parser = OptionParser()
-parser.add_option("-i", "--input-pdb-dir", dest="idir",  default="pdb", help="Directory containing the PDB files. Deifault is pdb")
-parser.add_option("-f", "--file", dest="ifn_list", metavar="FILE", help="Input file name, one 4-tuple per line ie (pdbid, chain, pdbid, chain)")
+parser.add_option("-i", "--input-dir", dest="input_dir",  default="pdb", help="Directory containing the PDB files. Deifault is pdb")
+parser.add_option("-f", "--file", dest="input_list", metavar="FILE", help="Input file name, one 4-tuple per line ie (pdbid, chain, pdbid, chain)")
 
 
 
@@ -106,7 +106,7 @@ smgo.update(options_map)
 #smo = Structural_motifs_general_options()
 #smo.set_options(smgo)
 
-computer = Structural_motifs_computer_for_list(smgo, options.idir, options.ifn_list)
+computer = Structural_motifs_computer_for_list(smgo)
 computer.run()
 print(str(computer))
 
@@ -115,10 +115,10 @@ sms = Structural_motifs_sets(computer.get_res_triples())
 
 # plot
 ren = Structural_motifs_renderer(computer.get_res_triples())
-ren.render_pairwise_comparison_one_aligner(cmp.get_res_triples()[0])
+ren.render_pairwise_comparison_one_aligner(computer.get_res_triples()[0])
 
 
 # pass all as aligner
-render_aggregate_scatter_plot(cmp.get_res_triples())
+#render_aggregate_scatter_plot(computer.get_res_triples())
 
 # ../python/sbl-structural-motifs-computer.py -i fatcat2003 -f fatcat2003/fatcat2003-small.txt

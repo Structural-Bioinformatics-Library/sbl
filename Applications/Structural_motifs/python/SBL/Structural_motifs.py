@@ -21,11 +21,11 @@ class Structural_motifs_general_options:
     def __init__(self):
         self.options = {
             # Input
-            "idir" : "",
-            "ifn_list" : "",
+            "input_dir" : "",
+            "input_list" : "",
 
             # PDB files
-            "occupancy" : 0,
+            "occupancy" : 4,
 
             # Algo used and options
             "mode" : "proteins-kpax",
@@ -47,10 +47,7 @@ class Structural_motifs_general_options:
     def __str__(self):
         return str(self.options)
 
-    # Modes:
-    # conf :
-    # kpax :
-    # apurva :
+    # Modes: conformations,  proteins-kpax, proteins-apurva, proteins-two (ie kpax+apurva), proteins-three (ie kpax+apurva+fatcat)"
     def update_mode(self, mode):
         if not mode in self.modes: sys.exit( ("Unknow mode %s" % mode) )
         self.options["mode"] = mode
@@ -104,8 +101,9 @@ class Structural_motifs_general_options:
         self.update_mode(self.options["mode"])
 
 
-    def prepare_directories(self, t, cd_sfd=True):
-        pdb1 = t[0]; chain1 = t[1]; pdb2 = t[2]; chain2 = t[3]
+    def prepare_directories(self, t):
+        pdb1 = os.path.split(t[0])[1]; chain1 = t[1];
+        pdb2 = os.path.split(t[2])[1]; chain2 = t[3]
         pdbid1 = re.sub(".pdb", "", os.path.split(pdb1)[1])
         chain1 = chain1
 
@@ -126,7 +124,6 @@ class Structural_motifs_general_options:
 
 #i################################################################################
 # Class processe a tuple (pdb1, chain1, pdb2, chain2)
-# todo: do we store the result or not?
 #i################################################################################
 class Structural_motifs_res_triple:
     def __init__(self,  aligner, pdb1_pdb2, odir):
@@ -144,6 +141,8 @@ class Structural_motifs_res_triple:
         print("Concatenation of pdb ids:", self.pdb1_pdb2)
         print("Output directory:", self.odir)
 
+
+# Nb: individual calculation requires the input dir and the 4-tuple, independently
 class Structural_motifs_computer_for_pair:
 
     def __init__(self,  sm_gen_options):
@@ -158,7 +157,7 @@ class Structural_motifs_computer_for_pair:
         # output directory
         pdb1 = t[0]; chain1 = t[1]; pdb2 = t[2]; chain2 = t[3]
 
-        (pdbid1_pdbid2, odir) = self.smgo.prepare_directories(self.smgo.get("aligner"), t)
+        (pdbid1_pdbid2, odir) = self.smgo.prepare_directories(t)
         #sys.exit( ("finally %s %s" % (pdbid1_pdbid2, odir) ) )
 
         # run command
@@ -169,8 +168,8 @@ class Structural_motifs_computer_for_pair:
         cmd += " --allow-incomplete-chains -p %s" % self.smgo.get("occupancy")
 
         # chains
-        cmd += " --pdb-file %s --chains %s --pdb-file %s --chains %s --directory-output %s  --module-uid --log" % \
-        (pdb1, chain1, pdb2, chain2, odir)
+        cmd += " --pdb-file %s/%s --chains %s --pdb-file %s/%s --chains %s --directory-output %s  --module-uid --log" % \
+        (self.smgo.get("input_dir"), pdb1, chain1, self.smgo.get("input_dir"), pdb2, chain2, odir)
 
         # nb: for CD: PD are identiical, so that we compare the same points of the PD -> dist-threshold = 0
         if self.smgo.get("use_sfd"):
@@ -230,10 +229,8 @@ class Structural_motifs_computer_for_pair:
 class Structural_motifs_computer_for_list:
 
 
-    def __init__(self, smgo,  idir, ifn_list):
+    def __init__(self, smgo): #,  idir, ifn_list):
         self.smgo = smgo
-        self.idir = idir
-        self.ifn_list = ifn_list
 
         self.tuples = []
         self.res_triples = []
@@ -246,8 +243,9 @@ class Structural_motifs_computer_for_list:
 
 
     def load_tuples_list(self):
-        if not self.ifn_list: sys.exit("File not provided: use option -f")
-        lines  = open(self.ifn_list, "r").readlines()
+        ifn_list = self.smgo.get("input_list")
+        if not ifn_list: sys.exit("File not provided: use option -f")
+        lines  = open(ifn_list, "r").readlines()
         for line in lines:
             if re.search("^#", line): continue
             aux = re.split("\s+", line.rstrip())
@@ -256,8 +254,8 @@ class Structural_motifs_computer_for_list:
                 print(aux)
                 sys.exit("Expected per line: pdb1 chain1 pdb2 chain2")
             # add the input directory
-            bux = ("%s/%s" % (self.idir, aux[0]), aux[1], "%s/%s" % (self.idir, aux[2]), aux[3])
-            self.tuples.append( bux )
+            #bux = ("%s/%s" % (self.smgo.get("input_dir"), aux[0]), aux[1], "%s/%s" % (self.smgo.get("input_dir"), aux[2]), aux[3])
+            self.tuples.append( aux )
 
 
     def run(self):
