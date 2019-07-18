@@ -66,10 +66,7 @@ def getenv_or_die(name):
 
 #options
 #i################################################################################
-options_map = {
-    "molecule_mode": "proteins",
-    "odir_root": "results"
-}
+
 
 parser = OptionParser()
 parser.add_option("-i", "--input-dir", dest="input_dir",  default="pdb", help="Directory containing the PDB files. Deifault is pdb")
@@ -100,7 +97,7 @@ options_map = vars(options)
 
 # 3. Update of the default DS
 smgo = Structural_motifs_general_options()
-smgo.update(options_map)
+smgo.update_options(options_map)
 
 # 4. Compute
 #smo = Structural_motifs_general_options()

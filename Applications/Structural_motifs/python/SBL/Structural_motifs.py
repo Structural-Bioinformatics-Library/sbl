@@ -85,7 +85,7 @@ class Structural_motifs_general_options:
 
 
     # Options passed from the command line
-    def update(self, options_map):
+    def update_options(self, options_map):
 
         # Checking options
         old_keys = set(self.options.keys())
