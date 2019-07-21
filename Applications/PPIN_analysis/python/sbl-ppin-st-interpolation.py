@@ -124,7 +124,11 @@ class Project:
         # Set as a function of the tag ST, TS, or ST-TS passed
         self.ifn_sources = None
         self.ifn_targets = None
-        self.odirs_mode = set() # output directories: two of them  for mode ST-TS
+
+        # output directories: two of them  for mode ST-TS; set if 2 or 3 steps done at once
+        self.odirs_by_mode = set()
+        # stat results:  two of them  for mode ST-TS
+        self.stats_by_mode = []
 
         # For step 3
         self.logscale = False; self.show = False
@@ -176,7 +180,7 @@ class Project:
 
         # todo check
         iodir = self.assemble_iodir()
-        self.odirs_mode.add(iodir)
+        self.odirs_by_mode.add(iodir)
 
         # Print finish time
         print(time.strftime("%m/%d/%Y, %H:%M:%S", time.localtime()))
@@ -192,7 +196,7 @@ class Project:
         # Assemble iodir; check existence -- cannot continue w/o the directory
         iodir = self.assemble_iodir()
         assert os.path.exists(iodir), "\n\n\nCouldn't find directory:\n%s\n\n" % iodir
-        self.odirs_mode.add(iodir)
+        self.odirs_by_mode.add(iodir)
 
         # Assemble command
         # Use grep to avoid verbose when calculating the distributions with MARMOTE
@@ -217,33 +221,21 @@ class Project:
     # todo: mode st-ts needs both ways
     def run_step3_parse_results(self, sym_tag):
 
-
-
         # Assemble iodir; check existence -- cannot continue w/o the directory
         iodir = self.assemble_iodir()
         assert os.path.exists(iodir), "\n\n\nCouldn't find directory:\n%s\n\n" % iodir
-        self.odirs_mode.add(iodir)
+        self.odirs_by_mode.add(iodir)
 
-        #assert self.exe3 is not None, "\n\nsbl-ppin-st-interpolation-visu.py not found"
-        #print("Using ",self.exe3)
-        self.exe3 = "../python/sbl-ppin-st-interpolation-visu.py"
-
-        proj = SBL_PPIN_st_statistics(iodir, iodir, self.logscale, self.show)
-        proj.run_stats_plots()
-
-        # Run step 3 -- if not in dry mode
-        if self.options_map.get("dry"): return
-        #os.system(cmd)
+        stats = SBL_PPIN_st_statistics(iodir, iodir, self.logscale, self.show)
+        stats.run_stats_plots()
+        self.stats_by_mode.add(stats)
 
         # Display results
         hit_scores_file = "%s/hit-scores-all-sorted.txt" % iodir
         print("Top 10 rank (normalized) from hit-scores-all-sorted.txt:")
         os.system( ("head -n 10 %s" % hit_scores_file) )
 
-
-        # Print finish time
-        # print(time.strftime("\n%m/%d/%Y, %H:%M:%S", time.localtime()))
-        # print("Step 3, done!\n")
+        print("Step 3, done!\n")
 
 
     # Run for mode ST or TS
