@@ -19,6 +19,9 @@ import subprocess
 import shutil
 from pathlib import Path
 
+from SBL import SBL_pytools
+from SBL_pytools import SBL_pytools as sblpyt
+
 # Accessing environment variable
 #i########################################################################
 
@@ -41,7 +44,7 @@ class PPIN_general_options:
             "ifn_ppi_graph" : None,
             "ifn_sources": None,
             "ifn_targets": None,
-            "odir": None,
+            "odir_main": None,
             "restart_proba": None,
             "sym_mode": "ST",
             "mode": "ST",
@@ -407,7 +410,7 @@ class PPIN_analysis:
     # Nb2: we do not use the sym_tag, since the ordering of files (sources, targets) give the info
     def assemble_iodir(self):
         iodir = "%s/%s_%s_%s_r%.2f" % \
-                (self.options_map.get("odir"),
+                (self.options_map.get("odir_main"),
                  Path(self.options_map.get("ifn_ppi_graph")).resolve().stem,
                  Path(self.ifn_sources).resolve().stem,
                  Path(self.ifn_targets).resolve().stem,
@@ -424,7 +427,7 @@ class PPIN_analysis:
              self.ifn_sources,
              self.ifn_targets,
              self.options_map.get("restart_proba"),
-             self.options_map.get("odir"))
+             self.options_map.get("odir_main"))
 
         # Print beginning time
         print("\nExecuting step 1...")
@@ -493,6 +496,12 @@ class PPIN_analysis:
         print("Top 10 rank (normalized) from hit-scores-all-sorted.txt:")
         os.system( ("head -n 10 %s" % hit_scores_file) )
 
+        picts_line1 = ["hit-vectors-cumulated.png",  "hit-scores-all-sorted.png"]
+        picts_line2 = ["hit-probability-vectors.png", "hit-score-vectors.png"]
+        picts_tabular_pattern = [picts_line1, picts_line2]
+
+        SBL_pytools_latex.tex_report_pictures("reportfc", iodir,
+                                              picts_tabular_pattern)
         print("Step 3, done!\n")
 
 
@@ -505,8 +514,8 @@ class PPIN_analysis:
 
         # Markov chains
         if self.options_map.get("step_one") :
-            if not os.path.exists(self.options_map.get("odir")):
-                cmd = "mkdir -p %s" % self.options_map.get("odir")
+            if not os.path.exists(self.options_map.get("odir_main")):
+                cmd = "mkdir -p %s" % self.options_map.get("odir_main")
                 print("Creating directory ",cmd)
                 os.system( cmd )
 
@@ -530,3 +539,83 @@ class PPIN_analysis:
         elif self.options_map.get("sym_mode") == "ST-TS":
             self.run_one_mode("ST")
             self.run_one_mode("TS")
+
+
+
+#i################################################################################
+# Latex
+#i################################################################################
+
+
+
+class SBL_pytools_latex:
+
+    @staticmethod
+    def process_directory(odir, picts_tabular_pattern):
+
+        str = "\\begin{small}\\begin{verbatim}%s\\end{verbatim}\\end{small}\n" % odir
+        str += "\\begin{tabular}{cc}\n"
+
+        for line_pattern in picts_tabular_pattern:
+            # process one line
+            str_incl = ""
+            str_labels = ""
+            for i in range(0, len(line_pattern)):
+
+                pict_name = line_pattern[i]
+                pict_file = sblpyt.find_file_in_output_directory(pict_name, odir)
+
+                # last pict: finish line
+                if i == len(line_pattern)-1:
+                    str_incl += "\\includegraphics[width=7cm]{%s}\\\\\n" % pict_file
+                    str_labels += "%s\\\\\n " % pict_name
+
+                    str += str_incl
+                    str += str_labels
+                # expand line
+                else:
+                    str_incl += "\\includegraphics[width=7cm]{%s} & " % pict_file
+                    str_labels += "%s & " % pict_name
+
+
+        # close latex tabular
+        str += "\\end{tabular}\n\n"
+        str += "\\clearpage\n\n"
+        return str
+
+    # @staticmethod
+    # def prepare_tabular_envs_for_pictures(odir, picts_tabular_pattern):
+    #     directories = os.popen( ("ls -d %s" % odir) )
+
+    #     str = ""
+    #     for adir  in directories:
+    #         str += SBL_pytools_latex.process_directory(adir, picts_tabular_pattern)
+    #     return str
+
+
+    @staticmethod
+    def latex_preamble():
+        return "\\documentclass{article}\n\\usepackage{graphicx}\n\\usepackage{fullpage}\n\n\n\\begin{document}\n"
+
+
+
+    @staticmethod
+    def tex_report_pictures(report_fname, odir, picts_tabular_pattern):
+        report_prefix = report_fname
+        if re.match(".tex", report_fname):
+            report_prefix = re.sub(".tex", "", report_fname)
+
+        ofn_tex = "%s.tex" % report_prefix
+        ofn_pdf = "%s.pdf" % report_prefix
+        ofp = open(ofn_tex, "w")
+
+        str  = SBL_pytools_latex.latex_preamble()
+        str += SBL_pytools_latex.process_directory(odir, picts_tabular_pattern)
+        str += "\\end{document}\n"
+        ofp.write(str)
+        ofp.close()
+
+        cmd = "pdflatex -quiet %s" % ofn_tex
+        os.system(cmd)
+        cmd = "okular %s" % ofn_pdf
+        os.system(cmd)

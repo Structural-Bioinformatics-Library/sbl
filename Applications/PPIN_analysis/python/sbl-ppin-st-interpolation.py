@@ -35,7 +35,7 @@ parser = OptionParser()
 parser.add_option("-g", "--ppi-graph", dest="ifn_ppi_graph", metavar="FILE", help="PPIN graph -- pairs of vertx ids???")
 parser.add_option("-s", "--sources", dest="ifn_sources", metavar="FILE", help="File listing the sources")
 parser.add_option("-t", "--targets", dest="ifn_targets", metavar="FILE", help="File listing the sources")
-parser.add_option("-o", "--odir", dest="odir", metavar="FILE", default=".", help="Output directory for step one")
+parser.add_option("-o", "--odir", dest="odir_main", metavar="FILE", default=".", help="Output directory for step one")
 parser.add_option("-r", "--restart-proba", dest="restart_proba",  default="0.3", help="Restart proba for the markov chain")
 
 parser.add_option("-m", "--mode", dest="sym_mode", default="ST",  help="Symmetry mode: ST, TS, or ST-TS")
