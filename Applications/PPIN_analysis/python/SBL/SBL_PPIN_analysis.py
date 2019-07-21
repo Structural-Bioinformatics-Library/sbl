@@ -17,6 +17,7 @@ import os
 
 import subprocess
 import shutil
+from pathlib import Path
 
 # Accessing environment variable
 #i########################################################################
@@ -485,7 +486,7 @@ class PPIN_analysis:
 
         stats = PPIN_st_statistics(iodir, iodir, self.logscale, self.show)
         stats.run_stats_plots()
-        self.stats_by_mode.add(stats)
+        self.stats_by_mode.append( (iodir, stats) )
 
         # Display results
         hit_scores_file = "%s/hit-scores-all-sorted.txt" % iodir
