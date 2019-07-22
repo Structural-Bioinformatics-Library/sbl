@@ -1,13 +1,9 @@
-
-
 ## Load as follows
 #from SBL import SBL_pytools
 #from SBL_pytools import SBL_pytools as sblpyt
-# help(sblpyt)
 #
 ## Use as follows
 #sblpyt.find_and_show_images(".png", odir, 50)
-
 
 
 import re  #regular expressions
@@ -19,8 +15,14 @@ import shutil # python 3 only
 import matplotlib.pyplot as plt
 import matplotlib.image as mplimg
 
+
+
 #i################################################################################
-# Class to handle files: find, convert etc
+##\sbl_add_package_main_class{MyModule, SBL::SBL_pytools::SBL_pytools ,
+##
+##  Find files, handle directories, display images, etc
+##
+## }
 #i################################################################################
 
 class SBL_pytools:
@@ -142,10 +144,23 @@ class SBL_pytools:
 
 
 #i################################################################################
-# Latex: generating including pictures, based on a template
+##\sbl_add_package_main_class{MyModule, SBL::SBL_pytools::SBL_pytools_latex ,
+##
+##  Prepares and compiles a latex report, based on a
+## -- a list of pictures/plots located in a directory
+## -- a template (list of list of pictures/plots) from which a tabular env is created
+##
+## }
 #i################################################################################
-
 class SBL_pytools_latex:
+
+    @staticmethod
+    def latex_begin():
+        return "\\documentclass{article}\n\\usepackage{graphicx}\n\\usepackage{fullpage}\n\n\n\\begin{document}\n"
+
+    @staticmethod
+    def latex_end():
+        return "\\end{document}\n\n"
 
     @staticmethod
     def process_directory_for_pictures(odir, picts_tabular_pattern):
@@ -181,13 +196,7 @@ class SBL_pytools_latex:
         return str
 
 
-    @staticmethod
-    def latex_begin():
-        return "\\documentclass{article}\n\\usepackage{graphicx}\n\\usepackage{fullpage}\n\n\n\\begin{document}\n"
 
-    @staticmethod
-    def latex_end():
-        return "\\end{document}\n\n"
 
     @staticmethod
     def tex_report_pictures(report_fname, iodir, picts_tabular_pattern):

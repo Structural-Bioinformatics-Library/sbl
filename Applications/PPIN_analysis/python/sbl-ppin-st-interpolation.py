@@ -6,9 +6,6 @@ import sys #misc system
 import os
 from optparse import OptionParser
 import subprocess
-import shutil
-import time
-from pathlib import Path
 
 from SBL import SBL_PPIN_analysis
 from SBL_PPIN_analysis import *

@@ -14,6 +14,7 @@ import pdb
 import re  # regular expressions
 import sys  # misc system
 import os
+import time
 
 import subprocess
 import shutil
@@ -23,23 +24,28 @@ from SBL import SBL_pytools
 from SBL_pytools import SBL_pytools as sblpyt
 from SBL_pytools import SBL_pytools_latex as sblpytlat
 
-# Accessing environment variable
-#i########################################################################
+
+##\sbl_add_package_main_class{SBL_PPIN_analysis, SBL::PPIN_general_options  ,
+##  PPIN_general_options:
+##  PPIN_st_statistics:
+##  PPIN_analysis:
+## }
 
 
-def getenv_or_die(name):
-    if not(name in os.environ.keys()):
-        sys.exit(("The env. %s must be defined. exiting." % name))
-    else:
-        return os.environ.get(name)
+
 
 
 #i################################################################################
-# Class handling the options for PPIN_analysis
+##\sbl_add_package_main_class{SBL_PPIN_analysis, SBL::PPIN_general_options  ,
+##  PPIN_general_options: general options to run calculations and perform analysis.
+## }
 #i################################################################################
 class PPIN_general_options:
 
-    # Map of default options: names of attribues should match those of the command line
+    ## \name Options to run the PPIN analysis by source-target interpotation
+    ## @{
+
+    ## Map of default options: names of attribues should match those of the command line
     def __init__(self):
         self.options_map = {
             "ifn_ppi_graph" : None,
@@ -57,7 +63,6 @@ class PPIN_general_options:
             "verbose": False
         }
 
-    # todo: try catch
     def get(self, key):
         if key in self.options_map.keys():
             return self.options_map[key]
@@ -100,11 +105,13 @@ class PPIN_general_options:
     def prepare_input_output_directories(self):
         return
 
+    ## @}
 
 #i########################################################################
-# Main class for statistics
+##\sbl_add_package_main_class{SBL_PPIN_analysis, SBL::PPIN_st_statistics ,
+##  Class to compute stats and perform plots from the output of a claculation
+## }
 #i########################################################################
-
 def sortTuple(val):
     return val[0]
 
@@ -366,8 +373,14 @@ class PPIN_st_statistics:
 
 
 #i################################################################################
-# Main class: assembles all
+##\sbl_add_package_main_class{SBL_PPIN_analysis, SBL::PPIN_analysis  ,
+## A calculation is done in 3 steps:
+## 1. Generation of matrices for the random walks
+## 2. Calculation of stationary distributions
+## 3. Stats
+## }
 #i################################################################################
+
 class PPIN_analysis:
 
     def __init__(self, options_map):
@@ -397,7 +410,13 @@ class PPIN_analysis:
         # For step 3
         self.logscale = False; self.show = False
 
-    # Symmetry tag decides which is source and which is target
+
+    ## \name Block for functions handling  directories
+    ## The output directory is created from the input files for sources and targets
+    ## Thus, two different dirs created for the ST and TS modes
+    ## @{
+
+    ## Func: sets attributes from symmetry tag, to later build the output directory
     def set_sources_targets(self, sym_tag):
         if sym_tag == "ST":
                 self.ifn_sources = self.options_map.get("ifn_sources")
@@ -408,7 +427,7 @@ class PPIN_analysis:
         else:
                 sys.exit( ("Mode must be ST for SourceTarget or TS; got instead %s" % sym_tag) )
 
-    # Assemble the output directory name as a function of the input files
+    ## Func: assemble the output directory name as a function of the input files
     # Nb1: must match that from Application_manager_Markov_transition_matrix_blind.cpp
     # Nb2: we do not use the sym_tag, since the ordering of files (sources, targets) give the info
     def assemble_iodir(self):
@@ -419,8 +438,13 @@ class PPIN_analysis:
                  Path(self.ifn_targets).resolve().stem,
                  float(self.options_map.get("restart_proba")))
         return iodir
+    ## @}
 
-    # First step
+
+    ## \name Block for steps 1 2 and 3
+    ## @{
+
+    ## Function for step 1: calls exe1 to buld the transition matrices
     def run_step1_generate_matrix(self, sym_tag):
 
         # Assemble command
@@ -450,15 +474,13 @@ class PPIN_analysis:
         print(time.strftime("%m/%d/%Y, %H:%M:%S", time.localtime()))
         print("Step 1, done!\n")
 
-
-
-
-
-    # Second step
+    ## Function for step two.
+    ## Files are generated in the same directory as that contaning output of step one
     def run_step2_generate_hitting_vectors(self, sym_tag):
 
         # Assemble iodir; check existence -- cannot continue w/o the directory
         iodir = self.assemble_iodir()
+        pdb.set_trace()
         assert os.path.exists(iodir), "\n\n\nCouldn't find directory:\n%s\n\n" % iodir
         self.odirs_by_mode.add(iodir)
 
@@ -481,8 +503,9 @@ class PPIN_analysis:
         print("Step 2, done!\n")
 
 
-    # Third step
-    # todo: mode st-ts needs both ways
+    ## Function for step 3:
+    ## -- stat analysis is done using  the class PPIN_st_statistics
+    ## -- latex report assembled using the class SBL_pytools_latex:
     def run_step3_parse_results(self):
 
         # Assemble iodir; check existence -- cannot continue w/o the directory
@@ -503,15 +526,17 @@ class PPIN_analysis:
         picts_line2 = ["hit-probability-vectors.png", "hit-score-vectors.png"]
         picts_tabular_pattern = [picts_line1, picts_line2]
 
-
-        pdf_file = sblpytlat.tex_report_pictures("report-ppin", iodir,
-                                                 picts_tabular_pattern)
+        pdf_file = sblpytlat.tex_report_pictures("report-ppin", iodir, picts_tabular_pattern)
         self.pdfs_by_mode.append(pdf_file)
 
         print("Step 3, done!\n")
+    ## @}
 
 
-    # Run for mode ST or TS
+    ## \name Block for main functions
+    ## @{
+
+    ## Run one calculation for the mode  ST or TS
     def run_one_mode(self, sym_tag):
         self.set_sources_targets(sym_tag)
 
@@ -535,7 +560,8 @@ class PPIN_analysis:
         if self.options_map.get("step_three") :
                 self.run_step3_parse_results()
 
- # todo: add sym_tag everywhere
+
+    ## Run one or two calculations, depending on the mode passed
     def run(self):
 
         if self.options_map.get("sym_mode") == "ST":
@@ -545,5 +571,7 @@ class PPIN_analysis:
         elif self.options_map.get("sym_mode") == "ST-TS":
             self.run_one_mode("ST")
             self.run_one_mode("TS")
-
+            # todo: merge reports if both ways
             print(self.pdfs_by_mode)
+
+    ## @}
