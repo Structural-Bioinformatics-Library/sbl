@@ -19,6 +19,10 @@ import shutil # python 3 only
 import matplotlib.pyplot as plt
 import matplotlib.image as mplimg
 
+#i################################################################################
+# Class to handle files: find, convert etc
+#i################################################################################
+
 class SBL_pytools:
 
     @staticmethod
@@ -135,3 +139,74 @@ class SBL_pytools:
     @staticmethod
     def show_log_file(odir):
         SBL_pytools.show_text_file("log.txt", odir)
+
+
+#i################################################################################
+# Latex: generating including pictures, based on a template
+#i################################################################################
+
+class SBL_pytools_latex:
+
+    @staticmethod
+    def process_directory_for_pictures(odir, picts_tabular_pattern):
+
+        str = "\\begin{small}\\begin{verbatim}%s\\end{verbatim}\\end{small}\n" % odir
+        str += "\\begin{tabular}{cc}\n"
+
+        for line_pattern in picts_tabular_pattern:
+            # process one line
+            str_incl = ""
+            str_labels = ""
+            for i in range(0, len(line_pattern)):
+
+                pict_name = line_pattern[i]
+                pict_file = SBL_pytools.find_file_in_output_directory(pict_name, odir)
+
+                # last pict: finish line
+                if i == len(line_pattern)-1:
+                    str_incl += "\\includegraphics[width=7cm]{%s}\\\\\n" % pict_file
+                    str_labels += "%s\\\\\n " % pict_name
+
+                    str += str_incl
+                    str += str_labels
+                # expand line
+                else:
+                    str_incl += "\\includegraphics[width=7cm]{%s} & " % pict_file
+                    str_labels += "%s & " % pict_name
+
+
+        # close latex tabular
+        str += "\\end{tabular}\n\n"
+        str += "\\clearpage\n\n"
+        return str
+
+
+    @staticmethod
+    def latex_begin():
+        return "\\documentclass{article}\n\\usepackage{graphicx}\n\\usepackage{fullpage}\n\n\n\\begin{document}\n"
+
+    @staticmethod
+    def latex_end():
+        return "\\end{document}\n\n"
+
+    @staticmethod
+    def tex_report_pictures(report_fname, iodir, picts_tabular_pattern):
+        report_prefix = report_fname
+        if re.match(".tex", report_fname):
+            report_prefix = re.sub(".tex", "", report_fname)
+
+        ofn_tex = "%s.tex" % report_prefix
+        ofn_pdf = "%s.pdf" % report_prefix
+        ofp = open(ofn_tex, "w")
+
+        str  = SBL_pytools_latex.latex_begin()
+        str += SBL_pytools_latex.process_directory_for_pictures(iodir, picts_tabular_pattern)
+        str +=  SBL_pytools_latex.latex_end()
+        ofp.write(str)
+        ofp.close()
+
+        cmd = "pdflatex -quiet %s" % ofn_tex
+        os.system(cmd)
+        cmd = "okular %s" % ofn_pdf
+        os.system(cmd)
+        return ofn_pdf

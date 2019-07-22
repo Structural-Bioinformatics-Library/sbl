@@ -21,6 +21,7 @@ from pathlib import Path
 
 from SBL import SBL_pytools
 from SBL_pytools import SBL_pytools as sblpyt
+from SBL_pytools import SBL_pytools_latex as sblpytlat
 
 # Accessing environment variable
 #i########################################################################
@@ -388,6 +389,8 @@ class PPIN_analysis:
 
         # output directories: two of them  for mode ST-TS; set if 2 or 3 steps done at once
         self.odirs_by_mode = set()
+        self.pdfs_by_mode = []
+
         # stat results:  two of them  for mode ST-TS
         self.stats_by_mode = []
 
@@ -480,7 +483,7 @@ class PPIN_analysis:
 
     # Third step
     # todo: mode st-ts needs both ways
-    def run_step3_parse_results(self, sym_tag):
+    def run_step3_parse_results(self):
 
         # Assemble iodir; check existence -- cannot continue w/o the directory
         iodir = self.assemble_iodir()
@@ -500,8 +503,11 @@ class PPIN_analysis:
         picts_line2 = ["hit-probability-vectors.png", "hit-score-vectors.png"]
         picts_tabular_pattern = [picts_line1, picts_line2]
 
-        SBL_pytools_latex.tex_report_pictures("reportfc", iodir,
-                                              picts_tabular_pattern)
+
+        pdf_file = sblpytlat.tex_report_pictures("report-ppin", iodir,
+                                                 picts_tabular_pattern)
+        self.pdfs_by_mode.append(pdf_file)
+
         print("Step 3, done!\n")
 
 
@@ -525,9 +531,9 @@ class PPIN_analysis:
         if self.options_map.get("step_two") :
                 self.run_step2_generate_hitting_vectors(sym_tag)
 
-        # Stats
+        # Stats and tex report, generated in the main output directory
         if self.options_map.get("step_three") :
-                self.run_step3_parse_results(sym_tag)
+                self.run_step3_parse_results()
 
  # todo: add sym_tag everywhere
     def run(self):
@@ -540,82 +546,4 @@ class PPIN_analysis:
             self.run_one_mode("ST")
             self.run_one_mode("TS")
 
-
-
-#i################################################################################
-# Latex
-#i################################################################################
-
-
-
-class SBL_pytools_latex:
-
-    @staticmethod
-    def process_directory(odir, picts_tabular_pattern):
-
-        str = "\\begin{small}\\begin{verbatim}%s\\end{verbatim}\\end{small}\n" % odir
-        str += "\\begin{tabular}{cc}\n"
-
-        for line_pattern in picts_tabular_pattern:
-            # process one line
-            str_incl = ""
-            str_labels = ""
-            for i in range(0, len(line_pattern)):
-
-                pict_name = line_pattern[i]
-                pict_file = sblpyt.find_file_in_output_directory(pict_name, odir)
-
-                # last pict: finish line
-                if i == len(line_pattern)-1:
-                    str_incl += "\\includegraphics[width=7cm]{%s}\\\\\n" % pict_file
-                    str_labels += "%s\\\\\n " % pict_name
-
-                    str += str_incl
-                    str += str_labels
-                # expand line
-                else:
-                    str_incl += "\\includegraphics[width=7cm]{%s} & " % pict_file
-                    str_labels += "%s & " % pict_name
-
-
-        # close latex tabular
-        str += "\\end{tabular}\n\n"
-        str += "\\clearpage\n\n"
-        return str
-
-    # @staticmethod
-    # def prepare_tabular_envs_for_pictures(odir, picts_tabular_pattern):
-    #     directories = os.popen( ("ls -d %s" % odir) )
-
-    #     str = ""
-    #     for adir  in directories:
-    #         str += SBL_pytools_latex.process_directory(adir, picts_tabular_pattern)
-    #     return str
-
-
-    @staticmethod
-    def latex_preamble():
-        return "\\documentclass{article}\n\\usepackage{graphicx}\n\\usepackage{fullpage}\n\n\n\\begin{document}\n"
-
-
-
-    @staticmethod
-    def tex_report_pictures(report_fname, odir, picts_tabular_pattern):
-        report_prefix = report_fname
-        if re.match(".tex", report_fname):
-            report_prefix = re.sub(".tex", "", report_fname)
-
-        ofn_tex = "%s.tex" % report_prefix
-        ofn_pdf = "%s.pdf" % report_prefix
-        ofp = open(ofn_tex, "w")
-
-        str  = SBL_pytools_latex.latex_preamble()
-        str += SBL_pytools_latex.process_directory(odir, picts_tabular_pattern)
-        str += "\\end{document}\n"
-        ofp.write(str)
-        ofp.close()
-
-        cmd = "pdflatex -quiet %s" % ofn_tex
-        os.system(cmd)
-        cmd = "okular %s" % ofn_pdf
-        os.system(cmd)
+            print(self.pdfs_by_mode)
