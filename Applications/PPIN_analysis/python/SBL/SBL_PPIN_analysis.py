@@ -55,6 +55,7 @@ class PPIN_general_options:
             "restart_proba": None,
             "sym_mode": "ST",
             "mode": "ST",
+            "time_to_hit": False,
             "logscale": False,
             "step_one": False,
             "step_two": False,
@@ -461,6 +462,8 @@ class PPIN_analysis:
              self.options_map.get("restart_proba"),
              self.options_map.get("odir_main"))
 
+
+
         # Print beginning time
         print("\nExecuting step 1...")
         print(time.strftime("%m/%d/%Y, %H:%M:%S\n", time.localtime()))
@@ -485,14 +488,17 @@ class PPIN_analysis:
 
         # Assemble iodir; check existence -- cannot continue w/o the directory
         iodir = self.assemble_iodir()
-        pdb.set_trace()
+        #pdb.set_trace()
         assert os.path.exists(iodir), "\n\n\nCouldn't find directory:\n%s\n\n" % iodir
         self.odirs_by_mode.add(iodir)
 
         # Assemble command
         # Use grep to avoid verbose when calculating the distributions with MARMOTE
-        cmd = "%s -i %s -o %s | grep Status" % (self.exe2, iodir, iodir)
-
+        cmd = "%s -i %s -o %s -T %s| grep Status" % \
+            (self.exe2, iodir, iodir,
+             self.options_map.get("time_to_hit")
+            )
+        #sys.exit(cmd)
         # Print beginning time
         print("\nExecuting step 2...")
         print(time.strftime("%m/%d/%Y, %H:%M:%S\n", time.localtime()))

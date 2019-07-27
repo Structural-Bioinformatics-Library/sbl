@@ -32,6 +32,7 @@ protected:
 // Command line input
 std::string m_idir=".", m_odir=".";
 
+bool m_hitting_times;
 
 // Input: the  sets of source and target proteins
 std::set<int> m_src, m_tar;
@@ -46,21 +47,32 @@ typedef std::tuple<unsigned, unsigned, double> Sourceid_targetid_hit_probability
 std::vector< Sourceid_targetid_hit_probability > m_sourceid_targetid_triples;
 
 private:
+
+  // For all proteins of the PPIN; normalization distribution
+  void gen_all_proteins_hitting_probas_vector_no_restart();
+  void dump_all_proteins_hitting_probas_no_restart(DiscreteDistribution* dis);
+
   // Computes the hit vector for a given source
-  void gen_source_hitting_vector(int source_idx);
+  void gen_source_hitting_probas_vector(int source_idx);
+  void dump_source_hitting_probas(DiscreteDistribution* dis, int source_idx);
 
-  // For all proteins of the PPIN
-  void gen_all_proteins_hitting_vector();
 
-  void dump_source_dist(DiscreteDistribution* dis, int source_idx);
-  void dump_all_proteins_dist(DiscreteDistribution* dis);
+  // Hitting times for all proteins of the PPIN
+  // void gen_all_proteins_hitting_times_vector();
+
+  // Computes the hitting times vector for a given source
+  void gen_source_hitting_times_vector(int source_idx);
+  void dump_source_hitting_times(double* times, double totTime, int source_idx);
+
+
 public:
 
-  Application_manager_hit_vectors_blind() {}
+  Application_manager_hit_vectors_blind() : m_hitting_times(false)
+  {}
   ~Application_manager_hit_vectors_blind() {}
 
   void parse_command_line(int argc, char*argv[]);
-  
+
   void run_application();
 };
 
