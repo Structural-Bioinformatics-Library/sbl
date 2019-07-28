@@ -12,6 +12,8 @@
 #include <boost/format.hpp>
 #include <boost/regex.hpp>
 #include <boost/format.hpp>
+#include <boost/iterator/distance.hpp>
+#include <boost/progress.hpp>
 
 #include "markovChain/markov_chain.h"
 
@@ -282,13 +284,15 @@ void Application_manager_hit_vectors_blind::run_application()
   // 1. Used to compute the distrib. used for normalization
   this->gen_all_proteins_hitting_probas_vector_no_restart();
 
-
   // 2. Hitting probas: per source
   int iter=0;
+  int N = boost::distance(m_src.begin(), m_src.end());
+  boost::progress_display show_progress_probas(N);
+  std::cout << "Hitting probas: progress up to " << N << " sources\n" << std::flush;
   for (std::set<int>::iterator i=m_src.begin(); i!=m_src.end(); i++) {
-    iter++;
-    std::cout << "Status: " << "\t\t\t" << iter << " out of " << m_src.size() << "\n";
+    std::cout << "Status: " << "\t\t\t" << ++iter << " out of " << m_src.size() << "\n";
     this->gen_source_hitting_probas_vector(*i);
+	++show_progress_probas;
   }
 
   // 3. Average hitting times:  per source
@@ -296,10 +300,12 @@ void Application_manager_hit_vectors_blind::run_application()
 	clean((m_odir + "/hit-time-vectors.txt"));
 	std::cout << "Status: computing average hitting times" << std::endl;
 	iter=0;
+	std::cout << "Hitting times: progress up to " << N << " sources\n" << std::flush;
+	boost::progress_display show_progress_times(N);
 	for (std::set<int>::iterator i=m_src.begin(); i!=m_src.end(); i++) {
-	  iter++;
-	  std::cout << "Status: " << "\t\t\t" << iter << " out of " << m_src.size() << "\n";
+	  std::cout << "Status: " << "\t\t\t" << ++iter << " out of " << m_src.size() << "\n";
 	  this->gen_source_hitting_times_vector(*i);
+	  ++show_progress_times;
 	}
   }
 }

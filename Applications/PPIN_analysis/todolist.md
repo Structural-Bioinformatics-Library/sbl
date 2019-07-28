@@ -1,13 +1,8 @@
 
-(todo Alain) Que fair qd on a
+(for Alain) Que faire qd on a
 	Warning: Maximum number of iterations reached. Distribution may be very imprecise.
 
-(for Alain)
-	computation of hitting times:  could you add a boost progress bar, to see the progress of the calculation:
 
-    // Show progress
-    n_iter++;
-    progress_bar((double)n_iter/(double)m_source.size());
 
 
 
