@@ -182,6 +182,11 @@ If a Markov Chain is aperiodic and irreducible then there exists a distribution 
 Note that, after encoding the PPIN into a transition matrix and creating the absorbing states the stationary distribution is no longer the same for every initial state.
 \sbl_end{remark}
 
+\sbl_begin{remark}
+Comment on the hitting times
+\sbl_end{remark}
+
+
 \subsubsection sec-ppin-st-rw-hit-scores Hit vectors and scores
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
@@ -210,6 +215,24 @@ The hit score \eql{\grwScoreVec[s]} associated with each source \eql{s\inS} is d
 
 \section sec-PPIN_analysis-using Using PPIN_analysis to perform  Source-Target interpolations
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-ppin-st-ts Sources, targets, and vice versa
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Given a set of sources and a set of targets, the targets may also
+considered as sources and the sources as targets.
+
+The generation of stationary distributions thus admits three modes:
+
+\li ST: sources as sources and targets as targets.
+
+\li TS: sources as targets and targets as sources.
+
+\li ST-TS: calculations are carried out both ways.
+
+The python script (see below) manages these modes, and in the results
+are found in a directory whose names indicates which files contains
+the sources and the targets.
 
 \subsection sec-ppin-st-data-formats PPIN and proteins
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -327,7 +350,7 @@ restart feature to keep the absorbing state for each target)
 <p><b> Example command line.</b></p>
 
 \verbatim
-sbl-ppin-st-Markov-transition-matrix.exe  -g data/MINT-ppin-human-july-2019.in  -s data/proteins-sources-example-5-entries.in  -t data/proteins-targets-apoptosis-103-entries.in  -r 0.3 -o test5s
+sbl-ppin-st-Markov-transition-matrix.exe  -g data/MINT-ppin-human-july-2019.in  -s data/proteins-sources-example-5-entries.in  -t data/proteins-targets-apoptosis-10-entries.in  -r 0.3 -o test5s
 \endverbatim
 
 
@@ -373,7 +396,7 @@ dulfer-fcazals> head -5 hit-vectors.txt
 <p><b> Example command line.</b></p>
 
 \verbatim
-sbl-ppin-st-hit-vectors.exe -i test5s/MINT-ppin-human-july-2019_proteins-sources-example-5-entries_proteins-targets-apoptosis-103-entries_r0.30 -o test5s/MINT-ppin-human-july-2019_proteins-sources-example-5-entries_proteins-targets-apoptosis-103-entries_r0.30 | grep -i status
+sbl-ppin-st-hit-vectors.exe -i test5s/MINT-ppin-human-july-2019_proteins-sources-example-5-entries_proteins-targets-apoptosis-10-entries_r0.30 -o test5s/MINT-ppin-human-july-2019_proteins-sources-example-5-entries_proteins-targets-apoptosis-10-entries_r0.30 | grep -i status
 \endverbatim
 
 \subsection sec-ppin-st-step-three Step 3: Analysis
@@ -409,7 +432,7 @@ normalized, by decreasing value (S x T values) one score for each pair
 
 
 \verbatim
-sbl-ppin-st-interpolation-visu.py -i test5s/MINT-ppin-human-july-2019_proteins-sources-example-5-entries_proteins-targets-apoptosis-103-entries_r0.30 -o test5s/MINT-ppin-human-july-2019_proteins-sources-example-5-entries_proteins-targets-apoptosis-103-entries_r0.30
+sbl-ppin-st-interpolation-visu.py -i test5s/MINT-ppin-human-july-2019_proteins-sources-example-5-entries_proteins-targets-apoptosis-10-entries_r0.30 -o test5s/MINT-ppin-human-july-2019_proteins-sources-example-5-entries_proteins-targets-apoptosis-10-entries_r0.30
 \endverbatim
 
 
@@ -421,19 +444,25 @@ steps independently:
 
 \verbatim
 # Step 1
-sbl-ppin-st-interpolation.py -g data/MINT-ppin-human-july-2019.in -s data/proteins-sources-example-5-entries.in -t data/proteins-targets-apoptosis-103-entries.in -r 0.3 -o test5s -1 -v
+sbl-ppin-st-interpolation.py -g data/MINT-ppin-human-july-2019.in -s data/proteins-sources-example-5-entries.in -t data/proteins-targets-apoptosis-10-entries.in -r 0.3 -o test5s -1 -v
 
 # Step 2
-sbl-ppin-st-interpolation.py -g data/MINT-ppin-human-july-2019.in -s data/proteins-sources-example-5-entries.in -t data/proteins-targets-apoptosis-103-entries.in -r 0.3 -o test5s -2 -v
+sbl-ppin-st-interpolation.py -g data/MINT-ppin-human-july-2019.in -s data/proteins-sources-example-5-entries.in -t data/proteins-targets-apoptosis-10-entries.in -r 0.3 -o test5s -2 -v
 
 # Step 3
-sbl-ppin-st-interpolation.py -g data/MINT-ppin-human-july-2019.in -s data/proteins-sources-example-5-entries.in -t data/proteins-targets-apoptosis-103-entries.in -r 0.3 -o test5s -3 -v
+sbl-ppin-st-interpolation.py -g data/MINT-ppin-human-july-2019.in -s data/proteins-sources-example-5-entries.in -t data/proteins-targets-apoptosis-10-entries.in -r 0.3 -o test5s -3 -v
 \endverbatim
 
 To perform all steps, just run:
 \verbatim
-sbl-ppin-st-interpolation.py -g data/MINT-ppin-human-july-2019.in -s data/proteins-sources-example-5-entries.in -t data/proteins-targets-apoptosis-103-entries.in -r 0.3 -o test5s -1 -2 -3 -v
+sbl-ppin-st-interpolation.py -g data/MINT-ppin-human-july-2019.in -s data/proteins-sources-example-5-entries.in -t data/proteins-targets-apoptosis-10-entries.in -r 0.3 -o test5s -1 -2 -3 -v
 \endverbatim
+
+
+\sbl_begin{remark}
+The python script also contains an option <em>mode</em>, to specify which mode (ST, TS, ST-TS)
+should be used.
+\sbl_end{remark}
 
 
 \section sec-PPIN_analysis-plugins  Visualization, Plugins, GUIs

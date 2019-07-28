@@ -50,10 +50,10 @@ public:
   typedef typename boost::graph_traits<Graph_type>::in_edge_iterator In_edge_iterator;
   typedef typename boost::graph_traits<Graph_type>::out_edge_iterator Out_edge_iterator;
   // typedef boost::graph_traits < Graph >::out_edge_iterator out_edge_iterator;
-  
+
   // retrieve more types in particular those of iterators
   // http://programmingexamples.net/wiki/Boost/BGL/BidirectionalGraph
-  
+
   // todo: define output types
 
 protected:
@@ -64,7 +64,7 @@ protected:
   std::vector<std::vector<double>> m_ppi;
   std::set<int> m_source;
   std::set<int> m_target;
-  std::vector<std::vector<double>> m_mc_base; 
+  std::vector<std::vector<double>> m_mc_base;
 
 private:
 
@@ -114,7 +114,7 @@ void T_PPIN_analysis<GraphType>::map_proteins()
 {
 
   std::string protein;
-  
+
   std::ifstream f_graph(m_graph_filename);
   std::ofstream f_protein_map(m_odir + "/map_protein_name_idx.txt");
 
@@ -126,7 +126,7 @@ void T_PPIN_analysis<GraphType>::map_proteins()
     m_protein_index_by_name.insert(std::pair<std::string, int>(*i, idx));
     m_protein_name_by_index.insert(std::pair<int, std::string>(idx, *i));
     f_protein_map << *i << "\t" << idx << "\n";
-    idx++;    
+    idx++;
   }
 
   //Statistics
@@ -240,7 +240,7 @@ void T_PPIN_analysis<GraphType>::gen_markov_chain()
   std::ofstream f_out(m_odir + "/markov_chain.mcl");
   const int len = m_proteins.size();
   double sum=0;
-  
+
   m_mc_base = m_ppi;
 
   // Create absorbing states
@@ -278,11 +278,11 @@ void T_PPIN_analysis<GraphType>::gen_mc_restart()
   std::vector<std::vector<double>> mc_tmp;
   int n_iter=0;
 
-  std::cout << "\nGenerating Markov Chains...\n";
+  std::cout << "\nGenerating Markov chains...\n";
 
   // Iterate through all the sources
   for (std::set<int>::iterator src=m_source.begin(); src!=m_source.end(); src++) {
-    
+
     // Show progress
     n_iter++;
     progress_bar((double)n_iter/(double)m_source.size());
@@ -299,17 +299,17 @@ void T_PPIN_analysis<GraphType>::gen_mc_restart()
     fname = m_odir + "/mcr_" + std::to_string(*src) + ".mcl";
     std::ofstream f_out(fname);
     f_out.precision(17);
-  
+
     f_out << "discrete sparse\n" << len << "\n";
     for (int i=0; i<len; i++)
       for (int j=0; j<len; j++)
         if (mc_tmp[i][j] != 0)
           f_out << i << "\t" << j << "\t" << mc_tmp[i][j] << "\n";
-    f_out << "stop\n" << *src << "\n";    
+    f_out << "stop\n" << *src << "\n";
 
     // Free memory
     mc_tmp.clear();
-    
+
   }
 
   std::cout << "\n\n";

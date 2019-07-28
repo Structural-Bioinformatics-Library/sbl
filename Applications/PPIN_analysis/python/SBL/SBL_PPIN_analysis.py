@@ -537,6 +537,7 @@ class PPIN_analysis:
         picts_line2 = ["hit-probability-vectors.png", "hit-score-vectors.png"]
         picts_tabular_pattern = [picts_line1, picts_line2]
 
+
         pdf_file = sblpytlat.tex_report_pictures("report-ppin", iodir, picts_tabular_pattern)
         self.pdfs_by_mode.append(pdf_file)
 
@@ -584,5 +585,16 @@ class PPIN_analysis:
             self.run_one_mode("TS")
             # todo: merge reports if both ways
             print(self.pdfs_by_mode)
+
+            file1 = self.pdfs_by_mode[0]
+            file2 = self.pdfs_by_mode[1]
+            # recall that os.path.split splits into (head,tail), with tail of size 1
+            # so, the following takes the prefix of the prefix:  common dir for modes st and ts
+            final_dir = os.path.split(os.path.split(file1)[0])[0]
+            opdf = "%s/report-ppin-st-ts.pdf" % (final_dir)
+            cmd = "pdfunite %s %s %s" % (file1,file2,opdf)
+            print(cmd)
+            os.system(cmd)
+            print(("okular %s" % opdf))
 
     ## @}
