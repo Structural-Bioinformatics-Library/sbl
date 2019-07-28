@@ -9,7 +9,8 @@
 
 
 \section contributor-git Manipulating the Git repository
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
 
 The following section details the architecture of the git of the SBL.
 The architecture is of prime importance for all collaborators
@@ -33,6 +34,7 @@ the branches under development, and the archives.</b>
 </center>
 
 \subsection contributor-git-master Release / production: the master branch
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The code released is stored in the <b>master</b> branch. The master
 branch is only used for public purposes and is never directly
@@ -44,6 +46,7 @@ every body. All other remote branches are only available from the
 GForge repository.
 
 \subsection contributor-git-develop Development / pre-production: the develop branch
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The pre-production of the library is represented by the <b>develop</b>
 branch. The develop branch is used for three purposes :
@@ -70,6 +73,7 @@ Similarly, updating a particular branch so that it is up to date with
 the develop branch is a simple merge.
 
 \subsection contributor-git-exp Experimental features: the exp/XXX branches
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 In order to ease the development and the sharing of experimental
 features, each such feature should be developed in separate
@@ -125,6 +129,7 @@ in develop into another feature <b>exp/more-energy</b> :
 \endverbatim
 
 \subsection contributor-git-user Personal laboratories: the user/login branches
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 Personal laboratories are branches specific to a collaborator -
 contributor to the SBL. There name are prefixed by "user/" followed by
@@ -193,6 +198,7 @@ its branch is renamed "alumni/login" :
 
 
 \subsection contributor-git-admin Administration: the admin branch
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The administration part of the SBL is represented in the <b>admin</b>
 branch and is never used for updating any other branch. In particular,
@@ -203,12 +209,14 @@ order to work properly, the admin branch should be regularly
 up-to-date with the develop branch.
 
 
-\section contributor-coding Coding style
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\section contributor-coding CPP coding style
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
 
 In the following, we provide selected recommendations for C++ coding.
 
 \subsection contributor-algo-progs-output Algorithms,  programs and their output
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 Programs from the SBL typically dump their output into xml files,
 which is especially convenient to parse these output and compute
@@ -242,12 +250,14 @@ level passes to the algorithm at hand.
 
 
 \subsection contributor-coding-file  File organization
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \li First declare the list of classes implemented in the file.
 
 
 
 \subsection contributor-coding-class Class description
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \li Ordering: it  is recommended to comply with the following ordering:
 
@@ -271,6 +281,7 @@ be inlined.
 
 
 \subsection contributor-coding-types Types defined in a class
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \li Only those types used in the class interface must be public; that is, all internal types must
 be private.
@@ -293,6 +304,7 @@ be private.
 
 
 \subsection contributor-class-attributes  Class attributes
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \li Favor those which are private or protected. Define accessors modifiers to manipulate them -- instead of returning references
 or pointers.
@@ -309,6 +321,7 @@ or pointers.
 
 
 \subsection contributor-impl Class implementation
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \li body of method: short -- fit on a screen that is circa 50 lines. split into subroutines if needed.
 
@@ -318,12 +331,180 @@ or pointers.
 are all called it or it_beg or it_end.
 
 
+\section contributor-pyton-cpp Python code accompanying cpp executables
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+\subsection contributor-python-code-general SBL Pytools
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The  python module python/SBLSBL_pytools.py provides several classes
+with useful functions:
+
+\li Finding files with a prescribed suffix, etc.
+
+\li Converting files and generating images
+
+\li Showing images, showing the main log file, etc.
+
+\li Compiling a latex report including plots and images, based
+on a director containing them and a template for the graphical layout.
+
+It is often convenient to provide python scripts to run and analyse sbl programs
+which have been compiled.
+
+\subsection contributor-python-code-package Python modules and scripts in packages
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+When preparing python scripts to access calculations provided by
+executables obtained upon compiling cpp programs from the SBL, it is recommended to
+proceed in two steps;
+
+\li Write the python module Package_name/python/SBL/Package_name.py.
+This package
+typically contains 3 types of classes:
+
+(i) class Package_general_options, which contains the map mapping options to their values.
+Note that using such a class allows passing the options from the command line,
+or from any python program which sets them (which is e.g. the case in a Jupyter notebook).
+
+(ii) class Package_statistics, which computes statistics and performs the plots
+from the output directories.
+
+(iii) class Package_application, which uses Package_general_options
+to launch the calculations, and class Package_statistics to perform the statistics.
+
+In all cases, relevant functionalities in the SBL are  Palse and SBL_pytools.
+
+\li Write the script Package_name/python/sbl-my-application.py based
+upon the functionalities provided by the module.
+
+The following code provides these guidelines:
+
+\verbatim
+import sys #misc system
+import os
+from optparse import OptionParser
+
+
+## File: Package_name/python/SBL/Package_name.py:
+## Python module accompanying the package
+#i################################################################################
+
+# Class handling the options used by sbl-appli.exe, and passed from the command line
+#ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
+class Package_general_options:
+
+    # Map of default options: names of attribues should match those of the command line
+    def __init__(self):
+        self.options_map = {
+            "input_dir" : "data"
+        }
+    # todo: try catch
+    def get(self, key):
+        if key in self.options_map.keys():
+            return self.options_map[key]
+        else:
+            print( ("Unknown key %s" % key) )
+            sys.exit()
+
+    def set(self, key, value):
+        if key in self.options_map.keys():
+            self.options_map[key] = value
+        else:
+            print( ("Unknown key %s" % key) )
+            sys.exit()
+
+    # Options passed from the command line; make sure no new options are provided
+    def update_options_map(self, options_map):
+
+        # Checking options
+        old_keys = set(self.options_map.keys())
+        new_keys = set(options_map.keys())
+
+        if len(list(new_keys - old_keys)):
+            print( "options introduced, exiting:", new_keys-old_keys )
+            sys.exit()
+
+        # Update values and check that no keys were introduced
+        self.options_map.update( options_map )
+
+    def prepare_input_output_directories(self):
+        return
+
+# Class performing the statistics by exploiting output files generated by cpp programs
+#ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
+class Package_statistics:
+
+       def __init__(self, idir, odir):
+
+
+
+## Class: Package_application
+#ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
+class Package_application:
+
+    def __init__(self,  pack_gen_options):
+        self.pgo = pack_gen_options # package general options
+
+    def run(self):
+      if not os.path.exists( self.pgo.get("input_dir") ):
+        sys.exit ( ( "Directory does not exist: %s" % self.pgo.get("input_dir") ) )
+
+      print("Running...")
+
+
+## File: Package_name/python/sbl-my-application.py
+## The python script  launching the calculations and performing the analysis.
+#i################################################################################
+
+#1. Declare a command line parser
+parser = OptionParser()
+parser.add_option("-i", "--input-dir", dest="input_dir",  default="data", help="Directory containing the PDB files. Deifault is pdb")
+
+# 2. Parse options and store them into a dictionary
+(options, args) = parser.parse_args()
+options_map = vars(options)
+
+# Create and update general otpions from those of the command line
+pgo = Package_general_options()
+pgo.update_options_map(options_map)
+
+# Create the application
+appli = Package_application(pgo)
+appli.run()
+\endverbatim
+
+\sbl_-begin{remark}
+As an example, the developer may consult the package Structural_motifs
+\sbl_end{remark}
+
+
 \section contributor-demos Demos: notebooks with jupyter
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
 
 Jupyter notebooks are used to give live demos of functionalities of applications -- and also of selected packages.
 
+\subsection contributor-python-code-jupyter Jupyter notebooks
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The aforementioned  python modules can be directly used from Jupyter -- just make
+sure  sure sbl/python/SBL is in one's PYTHONPATH environment variable:
+\verbatim
+# General python classes from the SBL
+from SBL import SBL_pytools
+from SBL_pytools import SBL_pytools as sblpyt
+
+# Classes from the package
+from SBL_package_name import *
+\endverbatim
+As an example, one may consult \sbl_ref_package{Structural_motifs} and the associated notebook.
+
+
 \subsection contributor-struct-user-dox Structure adopted for UserManual
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 Similar to that of an  Application package, with the specific section Applications and Notebook:
 <ol>
@@ -346,34 +527,7 @@ using PALSE.
 <li>Jupyter demo.</li> Provides a file jupyter.ipynb, and also embeds the corresponding html version.</li>
 </ol>
 
-\subsection contributor-python-code-nb Python code in notebooks
 
-<p> To ease the adoption of SBL functionalities, it is recommended to deliver
-python code providing two types of functionalities: (i) running the executables, (ii) performing simple analysis.
-This python code should preferably be developed in the module
-Package_name/python/SBL/Package_name.py
-
-
-<p> The general python module SBL_pytools.py provides several classes
-with useful functions:
-
-\li finding files with a prescribed suffix, etc.
-\li converting files and generating images
-\li showing images, showing the main log file, etc.
-
-<p> Such python modules can then be used directly from Jupyter -- just make
-sure  sure sbl/python/SBL is in one's PYTHONPATH environment variable:
-\verbatim
-# Using the general python tools
-from SBL import SBL_pytools
-from SBL_pytools import SBL_pytools as sblpyt
-
-# Using python code specific to a package
-from SBL import Structural_motifs
-
-help(sblpyt)
-\endverbatim
-As an example, one may consult \sbl_ref_package{Structural_motifs} and the associated notebook.
 
 
 

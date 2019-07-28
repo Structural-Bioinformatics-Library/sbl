@@ -56,7 +56,7 @@ options_map = vars(options)
 
 # Create and update general otpions from those of the command line
 pgo = PPIN_general_options()
-pgo.update_options(options_map)
+pgo.update_options_map(options_map)
 
 proj = PPIN_analysis(pgo)
 proj.run()
