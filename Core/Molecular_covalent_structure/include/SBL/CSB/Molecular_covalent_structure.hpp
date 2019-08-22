@@ -132,7 +132,7 @@ namespace SBL
        built say from a PDB file, some atoms may be missing, which
        requires the mapping stored in DS2 and DS3.
 
-       (DS2) todo
+       (DS2) This data structures stores ParticleInfo as key and The Vertex descritpor aka Particle_rep of the particle corresponding to this ParticleInfo as value.
 
        (DS3) Consider atom i:
        Case 1: embedded atom: DS3[i] == j means that its coordintes are at locations (3*j, 3*j+1, 3*j+2) in the conformation
