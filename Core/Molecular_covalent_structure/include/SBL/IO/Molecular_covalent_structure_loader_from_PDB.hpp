@@ -582,15 +582,16 @@ namespace SBL
 	}
 
       int i = 0;
-      for(typename std::map<int, const typename Molecular_system::Atom*> ::const_iterator it = index_to_atom.begin(); it != index_to_atom.end(); it++, i++)
+      for(typename std::map<int, const typename Molecular_system::Atom*> ::const_iterator it = index_to_atom.begin(); it != index_to_atom.end(); it++)//, i++)
 	{
 	  //Find the atom in the structure.	  
 	  std::pair<bool, typename MolecularCovalentStructure::Particle_rep> p = this->m_info_finder(structure, it->second->residue().chain().chain_identifier(), it->second->residue().residue_sequence_number(), it->second->residue().insertion_code(), it->second->atom_name());
-	  //Set its index.
-	  if(p.first)
+          //Set its index.
+          if(p.first)
 	    {
-	      structure.set_particle_position(p.second, i);
-	    }
+              structure.set_particle_position(p.second, i);
+              i++;
+            }
 	}
       if(Self::s_without_disulfide_bonds)
 	return i;

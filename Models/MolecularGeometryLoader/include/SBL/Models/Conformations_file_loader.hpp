@@ -279,6 +279,10 @@ namespace SBL
       
       static inline void set_model_number(unsigned i);
 
+      inline size_t get_number_of_models(const std::string& pdb_file_name)const;
+
+      inline size_t get_number_of_models()const;
+
       //! Check that water molecules are loaded.
       inline bool is_loaded_water(void)const;
 
@@ -387,12 +391,16 @@ namespace SBL
       template <class Atom>
       inline  bool operator()(const Atom& atom)const
       {
-	if(ESBTL::is_hydrogen(atom))
-	  return this->m_load_hydrogen;
+          if(atom.first.is_hetatm()){
+              if(ESBTL::is_hydrogen(atom))
+                  return this->m_load_hydrogen && this->m_load_heteroatom;
+              return this->m_load_heteroatom;
+
+          }
+          if(ESBTL::is_hydrogen(atom))
+          return this->m_load_hydrogen;
 	else if(ESBTL::is_water(atom))
-	  return this->m_load_water;
-	else if(atom.first.is_hetatm())
-	  return this->m_load_heteroatom;
+          return this->m_load_water;
 	else if(!this->m_loaded_chains.empty())
 	  return this->m_loaded_chains.find_first_of(ESBTL::get_chain_identifier(atom)) != std::string::npos;
 
@@ -810,6 +818,110 @@ namespace SBL
 	}
       else
 	return std::make_pair(Molecular_geometric_model(), false);
+    }
+
+    template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
+    size_t
+    T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::
+    get_number_of_models(const std::string& pdb_file_name)const
+    {
+      std::vector<ESBTLMolecularSystem> systems;
+      PDB_line_selector_one_system selector(Is_loaded_atom(Self::s_load_water, Self::s_load_hydrogens, Self::s_load_hetatms, Self::s_loaded_chains));
+      All_atom_system_builder system_builder(systems, selector.max_nb_systems());
+      ESBTL::Line_reader_with_info<PDBLineFormat, PDB_line_selector_one_system, All_atom_system_builder> reader(selector,system_builder);
+      bool reading_ok = false;
+      switch((Occ_pol)Self::s_occupancy_mode)
+        {
+        case OP_FORBIDDEN:
+          reading_ok = reader.template read<ESBTL::ASCII>(pdb_file_name,
+                                                          No_occupancy_policy(),
+                                                          Self::s_alternate_selected);
+          break;
+        case OP_ALL:
+          reading_ok = reader.template read<ESBTL::ASCII>(pdb_file_name,
+                                                          Accept_all_occupancy_policy(),
+                                                          Self::s_alternate_selected);
+          break;
+        case OP_NONE:
+          reading_ok = reader.template read<ESBTL::ASCII>(pdb_file_name,
+                                                          Accept_none_occupancy_policy(),
+                                                          Self::s_alternate_selected);
+          break;
+        case OP_MAX:
+          reading_ok = reader.template read<ESBTL::ASCII>(pdb_file_name,
+                                                          Max_occupancy_policy(),
+                                                          Self::s_alternate_selected);
+          break;
+        case OP_MIN:
+          reading_ok = reader.template read<ESBTL::ASCII>(pdb_file_name,
+                                                          Min_occupancy_policy(),
+                                                          Self::s_alternate_selected);
+          break;
+        case OP_LIST:
+          reading_ok = false;
+          break;
+        }
+
+      if(reading_ok)
+        {
+          return systems[0].number_of_models();
+        }
+      else
+        return 0;
+    }
+
+    template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
+    size_t
+    T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::
+    get_number_of_models()const
+    {
+      assert(Self::s_pdb_file_names.size()==1);
+      boost::regex reg("(.*\\.pdb)");
+      assert(boost::regex_search(Self::s_pdb_file_names[0], reg));
+      std::string pdb_file_name=Self::s_pdb_file_names[0];
+      std::vector<ESBTLMolecularSystem> systems;
+      PDB_line_selector_one_system selector(Is_loaded_atom(Self::s_load_water, Self::s_load_hydrogens, Self::s_load_hetatms, Self::s_loaded_chains));
+      All_atom_system_builder system_builder(systems, selector.max_nb_systems());
+      ESBTL::Line_reader_with_info<PDBLineFormat, PDB_line_selector_one_system, All_atom_system_builder> reader(selector,system_builder);
+      bool reading_ok = false;
+      switch((Occ_pol)Self::s_occupancy_mode)
+        {
+        case OP_FORBIDDEN:
+          reading_ok = reader.template read<ESBTL::ASCII>(pdb_file_name,
+                                                          No_occupancy_policy(),
+                                                          Self::s_alternate_selected);
+          break;
+        case OP_ALL:
+          reading_ok = reader.template read<ESBTL::ASCII>(pdb_file_name,
+                                                          Accept_all_occupancy_policy(),
+                                                          Self::s_alternate_selected);
+          break;
+        case OP_NONE:
+          reading_ok = reader.template read<ESBTL::ASCII>(pdb_file_name,
+                                                          Accept_none_occupancy_policy(),
+                                                          Self::s_alternate_selected);
+          break;
+        case OP_MAX:
+          reading_ok = reader.template read<ESBTL::ASCII>(pdb_file_name,
+                                                          Max_occupancy_policy(),
+                                                          Self::s_alternate_selected);
+          break;
+        case OP_MIN:
+          reading_ok = reader.template read<ESBTL::ASCII>(pdb_file_name,
+                                                          Min_occupancy_policy(),
+                                                          Self::s_alternate_selected);
+          break;
+        case OP_LIST:
+          reading_ok = false;
+          break;
+        }
+
+      if(reading_ok)
+        {
+          return systems[0].number_of_models();
+        }
+      else
+        return 0;
     }
 
     template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
