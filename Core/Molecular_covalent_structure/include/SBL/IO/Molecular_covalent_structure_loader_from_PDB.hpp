@@ -589,6 +589,9 @@ namespace SBL
           //Set its index.
           if(p.first)
 	    {
+
+              //Bug correction
+              //Once an embedded particle is found its position is set in the index map and the index is incremented
               structure.set_particle_position(p.second, i);
               i++;
             }
