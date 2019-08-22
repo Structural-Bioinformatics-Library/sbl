@@ -562,6 +562,11 @@ namespace SBL
       return this->m_structures[i];
     }
 
+    // Input:
+    // Molecular_system::Model: contains the ESBTL pieces of information (in particular the geometry)
+    // MolecularCovalentStructure: covalent structure, whose mapping (data member) is built
+    // mapping: key -> value
+    // NB: keys of the mapping are integers from 0 to N-1
     template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class PDBLineFormat>
     int
     T_Molecular_covalent_structure_loader_from_PDB<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, PDBLineFormat>::
@@ -582,16 +587,15 @@ namespace SBL
 	}
 
       int i = 0;
-      for(typename std::map<int, const typename Molecular_system::Atom*> ::const_iterator it = index_to_atom.begin(); it != index_to_atom.end(); it++)//, i++)
+      // (TOD) Bug correction:  systematic incrementation i++ not correct for particles not present in the conformation
+      // See comment on DS1 and DS3 in Molecular_covalent_structure.hpp
+      // for(typename std::map<int, const typename Molecular_system::Atom*> ::const_iterator it = index_to_atom.begin(); it != index_to_atom.end(); it++, i++)
+     for(typename std::map<int, const typename Molecular_system::Atom*> ::const_iterator it = index_to_atom.begin(); it != index_to_atom.end(); it++)//, i++)
 	{
 	  //Find the atom in the structure.	  
 	  std::pair<bool, typename MolecularCovalentStructure::Particle_rep> p = this->m_info_finder(structure, it->second->residue().chain().chain_identifier(), it->second->residue().residue_sequence_number(), it->second->residue().insertion_code(), it->second->atom_name());
-          //Set its index.
-          if(p.first)
-	    {
-
-              //Bug correction
-              //Once an embedded particle is found its position is set in the index map and the index is incremented
+          //Set its index only if particle found, as checked with p.first
+          if(p.first){
               structure.set_particle_position(p.second, i);
               i++;
             }

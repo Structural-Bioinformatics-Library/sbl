@@ -388,10 +388,12 @@ namespace SBL
       {
       }
 
+      // Operator returning a bool stating whether the atom will be embeded -- depending on its nature
+      // and the options passed to the loader
       template <class Atom>
       inline  bool operator()(const Atom& atom)const
       {
-          //Bug correction
+          // (TOD) Bug correction: 
           //The particle is checked for being a heteroatom and hydrogen and embedded only if both are authorized
           if(atom.first.is_hetatm()){
               if(ESBTL::is_hydrogen(atom))
