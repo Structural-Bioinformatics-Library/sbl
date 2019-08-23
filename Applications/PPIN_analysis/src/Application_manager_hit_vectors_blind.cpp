@@ -89,7 +89,8 @@ Application_manager_hit_vectors_blind::s_precision, initial, false);
     
   dump_source_dist(dynamic_cast<DiscreteDistribution*>(distribution), source_idx);
 
-
+  free( states );  // need to free this array: it was copied when creating 
+  free( probas );  // the distribution object
   delete initial;
   delete distribution;
 
@@ -139,6 +140,40 @@ initial, false);
   delete mc;   
 }
 
+void Application_manager_hit_vectors_blind::gen_source_hitting_times_vector( int source_idx )
+{
+
+  MarkovChain* mc = new MarkovChain("Ers", NULL, 0, (m_idir + "/mcr_" + to_string(source_idx)).c_str());
+
+  // Counting number of states
+  m_n_states = mc->state_space_size();
+
+  // Create hitting indicator vector with target states
+  bool *hitSet;
+  hitSet = (bool*) malloc(sizeof(bool)*m_n_states);
+
+  for (int i=0; i<m_n_states; i++) {
+    hitSet[i] = (m_tar.find(i) != m_tar.end());
+  }
+
+  // Creating an array containing the average hitting times from all sources
+  double** hitTimes = mc->AverageHittingTimeDT_ConditionalIterative( hitSet );
+  // Creating a second one with the **total** hitting times. This is for
+  // cross checking purposes
+  double* totHitTimes = mc->AverageHittingTimeDTIterative( hitSet );
+    
+  dump_source_times( hitTimes[source_idx], totHitTimes[source_idx], source_idx );
+
+  // Cleanup
+  for ( int i = 0; i < m_n_states; i++ ) {
+    free( hitTimes[i] );
+  }
+  free( hitTimes );
+  free( hitSet );
+  free( totHitTimes );
+  
+  delete mc;  
+}
 
 void Application_manager_hit_vectors_blind::dump_source_dist(DiscreteDistribution* dis, int source_idx)
 {
@@ -154,8 +189,6 @@ void Application_manager_hit_vectors_blind::dump_source_dist(DiscreteDistributio
   fclose(outf);
 }
 
-
-
 void Application_manager_hit_vectors_blind::dump_all_proteins_dist(DiscreteDistribution* dis)
 {
   FILE* outf = fopen((m_odir + "/normalization-distribution.txt").c_str(), "w");
@@ -166,7 +199,7 @@ void Application_manager_hit_vectors_blind::dump_all_proteins_dist(DiscreteDistr
     if ( m_tar.find((int)dis->getValue(i)) != m_tar.end())
       sum += dis->getProbaByIndex(i);
 
-  for (int i = 0; i < dis->nb_vals(); i++)
+  for ( int i = 0; i < dis->nb_vals(); i++)
     if ( m_tar.find((int)dis->getValue(i)) != m_tar.end()) {
       m_stationary_distribution.push_back(std::pair<unsigned, double>((int)dis->getValue(i), (dis->getProbaByIndex(i)/sum)));
       fprintf(outf, "%d\t%10.8f\n", (int)dis->getValue(i), (dis->getProbaByIndex(i)/sum));
@@ -174,6 +207,25 @@ void Application_manager_hit_vectors_blind::dump_all_proteins_dist(DiscreteDistr
 
   fclose(outf);
 }
+
+void Application_manager_hit_vectors_blind::dump_source_times( double* times, double totTime, int source_idx )
+{
+  FILE* outf = fopen((m_odir + "/hit-time-vectors.txt").c_str(), "a");
+  double totTimeCheck = 0.0;
+  
+  for ( std::set<int>::iterator iter = m_tar.begin(); iter != m_tar.end(); iter++ ) {
+    m_sourceid_targetid_triples.push_back(std::tuple<unsigned, unsigned,
+					  double>(source_idx, *iter, times[*iter]) );
+    totTimeCheck += times[*iter];
+    fprintf(outf, "%d\t%d\t%10.8f\n", source_idx, *iter, times[*iter] );
+  }
+
+  fprintf( outf, "# Check total: %f should be %f\n", totTimeCheck, totTime );
+
+  fclose(outf);
+}
+
+
 
 
 
@@ -186,7 +238,8 @@ void Application_manager_hit_vectors_blind::dump_all_proteins_dist(DiscreteDistr
 void clean(std::string filename)
 {
   FILE* outf = fopen(filename.c_str(),"w");
-  fclose(outf);
+  if ( (FILE*)NULL != outf ) 
+    fclose(outf);
 }
 
 void Application_manager_hit_vectors_blind::run_application()
@@ -217,9 +270,20 @@ void Application_manager_hit_vectors_blind::run_application()
   int iter=0;
   for (std::set<int>::iterator i=m_src.begin(); i!=m_src.end(); i++) {
     iter++;
-    std::cout << "Status: " << "\t\t\t" << iter << " out of " << m_src.size()+1 << "\n";
+    std::cout << "Status: " << "\t\t\t" << iter << " out of " << m_src.size() << "\n";
     this->gen_source_hitting_vector(*i);
   }
   
   this->gen_all_proteins_hitting_vector();
+
+  // Calculating average hitting times
+  clean((m_odir + "/hit-time-vectors.txt"));
+  std::cout << "Status: computing average hitting times" << std::endl;
+  iter=0;
+  for (std::set<int>::iterator i=m_src.begin(); i!=m_src.end(); i++) {
+    iter++;
+    std::cout << "Status: " << "\t\t\t" << iter << " out of " << m_src.size() << "\n";
+    this->gen_source_hitting_times_vector(*i);
+  }
+
 }
