@@ -56,16 +56,14 @@ private:
   void gen_source_hitting_probas_vector(int source_idx);
   void dump_source_hitting_probas(DiscreteDistribution* dis, int source_idx);
 
-  // Computes the hitting times vector for a given source
-  void gen_source_hitting_times_vector(int source_idx);
-  void dump_source_hitting_times(double* times, double totTime, int source_idx);
 
   // Hitting times for all proteins of the PPIN
   // void gen_all_proteins_hitting_times_vector();
 
-  void dump_source_dist(DiscreteDistribution* dis, int source_idx);
-  void dump_all_proteins_dist(DiscreteDistribution* dis);
-  void dump_source_times(double* times, double totTime, int source_idx);
+  // Computes the hitting times vector for a given source
+  void gen_source_hitting_times_vector(int source_idx);
+  void dump_source_hitting_times(double* times, double totTime, int source_idx);
+
 
 public:
 
