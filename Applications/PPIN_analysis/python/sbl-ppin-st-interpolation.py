@@ -35,6 +35,8 @@ parser.add_option("-t", "--targets", dest="ifn_targets", metavar="FILE", help="F
 parser.add_option("-o", "--odir", dest="odir_main", metavar="FILE", default=".", help="Output directory for step one")
 parser.add_option("-r", "--restart-proba", dest="restart_proba",  default="0.3", help="Restart proba for the markov chain")
 
+parser.add_option("-T", "--time-to-hit", dest="time_to_hit", action="store_true", default=False, help="Compute ave hitting times")
+
 parser.add_option("-m", "--mode", dest="sym_mode", default="ST",  help="Symmetry mode: ST, TS, or ST-TS")
 
 parser.add_option("-l", "--logscale", dest="logscale", action="store_true", default=False, help="Plot the y-axis of the results in log scale")
@@ -54,7 +56,7 @@ options_map = vars(options)
 
 # Create and update general otpions from those of the command line
 pgo = PPIN_general_options()
-pgo.update_options(options_map)
+pgo.update_options_map(options_map)
 
 proj = PPIN_analysis(pgo)
 proj.run()

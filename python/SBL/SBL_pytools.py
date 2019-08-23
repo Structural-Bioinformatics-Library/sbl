@@ -204,8 +204,8 @@ class SBL_pytools_latex:
         if re.match(".tex", report_fname):
             report_prefix = re.sub(".tex", "", report_fname)
 
-        ofn_tex = "%s.tex" % report_prefix
-        ofn_pdf = "%s.pdf" % report_prefix
+        ofn_tex = "%s/%s.tex" % (iodir, report_prefix)
+        ofn_pdf = "%s/%s.pdf" % (iodir, report_prefix)
         ofp = open(ofn_tex, "w")
 
         str  = SBL_pytools_latex.latex_begin()
@@ -214,7 +214,7 @@ class SBL_pytools_latex:
         ofp.write(str)
         ofp.close()
 
-        cmd = "pdflatex -quiet %s" % ofn_tex
+        cmd = "pdflatex -quiet -output-directory %s %s" % (iodir,ofn_tex)
         os.system(cmd)
         cmd = "okular %s" % ofn_pdf
         os.system(cmd)

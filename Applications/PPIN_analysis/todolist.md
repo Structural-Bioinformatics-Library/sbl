@@ -1,4 +1,11 @@
 
+(for Alain) Que faire qd on a
+	Warning: Maximum number of iterations reached. Distribution may be very imprecise.
+
+
+
+
+
 TODO
 
 (??) step 1: add computation  for structural props of graphs

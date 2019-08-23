@@ -55,6 +55,7 @@ class PPIN_general_options:
             "restart_proba": None,
             "sym_mode": "ST",
             "mode": "ST",
+            "time_to_hit": False,
             "logscale": False,
             "step_one": False,
             "step_two": False,
@@ -78,7 +79,7 @@ class PPIN_general_options:
             sys.exit()
 
     # Options passed from the command line; make sure no new options are provided
-    def update_options(self, options_map):
+    def update_options_map(self, options_map):
 
         # Checking options
         old_keys = set(self.options_map.keys())
@@ -461,6 +462,8 @@ class PPIN_analysis:
              self.options_map.get("restart_proba"),
              self.options_map.get("odir_main"))
 
+
+
         # Print beginning time
         print("\nExecuting step 1...")
         print(time.strftime("%m/%d/%Y, %H:%M:%S\n", time.localtime()))
@@ -485,14 +488,17 @@ class PPIN_analysis:
 
         # Assemble iodir; check existence -- cannot continue w/o the directory
         iodir = self.assemble_iodir()
-        pdb.set_trace()
+        #pdb.set_trace()
         assert os.path.exists(iodir), "\n\n\nCouldn't find directory:\n%s\n\n" % iodir
         self.odirs_by_mode.add(iodir)
 
         # Assemble command
         # Use grep to avoid verbose when calculating the distributions with MARMOTE
-        cmd = "%s -i %s -o %s | grep Status" % (self.exe2, iodir, iodir)
-
+        cmd = "%s -i %s -o %s -T %s| grep Status" % \
+            (self.exe2, iodir, iodir,
+             self.options_map.get("time_to_hit")
+            )
+        #sys.exit(cmd)
         # Print beginning time
         print("\nExecuting step 2...")
         print(time.strftime("%m/%d/%Y, %H:%M:%S\n", time.localtime()))
@@ -530,6 +536,7 @@ class PPIN_analysis:
         picts_line1 = ["hit-vectors-cumulated.png",  "hit-scores-all-sorted.png"]
         picts_line2 = ["hit-probability-vectors.png", "hit-score-vectors.png"]
         picts_tabular_pattern = [picts_line1, picts_line2]
+
 
         pdf_file = sblpytlat.tex_report_pictures("report-ppin", iodir, picts_tabular_pattern)
         self.pdfs_by_mode.append(pdf_file)
@@ -576,7 +583,20 @@ class PPIN_analysis:
         elif self.options_map.get("sym_mode") == "ST-TS":
             self.run_one_mode("ST")
             self.run_one_mode("TS")
-            # todo: merge reports if both ways
-            print(self.pdfs_by_mode)
+
+            # If the reports have been generated: merge them
+            if self.options_map.get("step_three") :
+                print(self.pdfs_by_mode)
+
+                file1 = self.pdfs_by_mode[0]
+                file2 = self.pdfs_by_mode[1]
+                # recall that os.path.split splits into (head,tail), with tail of size 1
+                # so, the following takes the prefix of the prefix:  common dir for modes st and ts
+                final_dir = os.path.split(os.path.split(file1)[0])[0]
+                opdf = "%s/report-ppin-st-ts.pdf" % (final_dir)
+                cmd = "pdfunite %s %s %s" % (file1,file2,opdf)
+                print(cmd)
+                os.system(cmd)
+                print(("okular %s" % opdf))
 
     ## @}
