@@ -127,11 +127,11 @@ namespace SBL
        MolecularCovalentStructureBuilder,
        PDBLineFormat>                                                     Self;
 
+	  //! \copydoc SBL::IO::Loader_base
       typedef SBL::IO::Loader_base                                        Base;
-
+	  //! Representation of the number type.
       typedef typename ESBTL::CGAL::EPIC_kernel_with_atom::FT             FT;
-      
-    private:
+
       
       typedef typename ParticleTraits::Molecular_system                  Molecular_system;
     
@@ -187,7 +187,6 @@ namespace SBL
       //! \name Attributes
       //! @{
 
-    private:
 
       //! File names for pdb, one per conformations ensemble.
       static std::vector<std::string>                    s_pdb_file_names;
@@ -226,52 +225,65 @@ namespace SBL
       //! @}
       //! \name Parameters
       //! @{
-    
-    public:
+
 
       inline boost::program_options::options_description add_options(void)const;
 
       //! Return the name of the input file when only one is given.
-      inline const std::string& get_input_file_name(void)const;
+      //inline const std::string& get_input_file_name(void)const;
 
       //! Return the name of the ith input file.
-      inline const std::string& get_input_file_name(unsigned i)const;
+      //inline const std::string& get_input_file_name(unsigned i)const;
 
       //! \brief Add manually the name of an input PDB file.
       static inline void add_input_file_name(const std::string& file_name);
 
-      //! Set the coarse level.
+      //! \fn void set_coarse_level(unsigned coarse_level)
+      //! \brief Configure the loader to build the covalent structure at different levels
+      //! \param coarse_level Building level of the covalent structure (0 : all atoms, 1 : heavy atoms only, 2 : c-alpha only)
       static inline void set_coarse_level(unsigned coarse_level);
 
       //! Set the maximal bond distance between the C of a residue and the N of its next residue.
       static inline void set_max_bond_distance(double max_bond_distance);
       
-      //! Set the loaded water tag.
+      //! \fn void set_loaded_water(bool with_water)
+      //! \brief Configure the loader to load or not the water molecules
+      //! \param with_water Tag to set with or without water
       static inline void set_loaded_water(bool with_water);
       
-      //! Set the loaded hetatoms tag.
+      //! \fn void set_loaded_hetatoms(bool with_hetatoms)
+      //! \brief Configure the loader to load or not the hetero-atoms
+      //! \param with_hetatoms Tag to set with or without hetero-atoms
       static inline void set_loaded_hetatoms(bool with_hetatoms);
 
       //! Set the load incomplete residues tag.
       static inline void set_allow_incomplete_chains(bool with_incomplete_chains);
       
-      //! Set the without disulfide bonds tag.
+      //! \fn void set_without_disulfide_bonds(bool without_ss)
+      //! \brief Configure the loader not to build disulfide bonds
+      //! \param without_ss Tag to set with or without disulfide bonds
       static inline void set_without_disulfide_bonds(bool without_ss);
 
-      //! Set the occupancy factor for all input PDB
+      //! \fn void set_occupancy_factor(unsigned i)
+      //! \brief Selection policy for atoms in the input PDB files with no alternate location and occupancy not equal to 1
+      //! \param i Occupancy value. Allowed values are: 1 (all), 2 (forbbiden, default), 3 (none), 4 (max), 5 (min)
       static inline void set_occupancy_factor(unsigned i);
 
-      //! Set the loaded chains (if only one or none were given)
+      //! \fn void set_loaded_chains(const std::string& chains)
+      //! \brief Subset of chains to be loaded : do it for all input PDB files
+      //! \param chains Concatenated list of chains
       static inline void set_loaded_chains(const std::string& chains);
 
-      //! Set the loaded chains (if as many as loaded PDB files)
+      //! \fn void set_loaded_chains(unsigned i, const std::string& chains)
+      //! \brief Subset of chains to be loaded : do it for the ith input PDB file
+      //! \param i Number of the PDB file for which chains are specified
+      //! \param chains Concatenated list of chains
       static inline void set_loaded_chains(unsigned i, const std::string& chains);
 
       //! @}
       //! \name Access
       //! @{
-    
-    public:
+
 
       //! Number of loaded covalent structures.
       inline unsigned get_number_of_loaded_covalent_structures(void)const;
@@ -285,22 +297,24 @@ namespace SBL
       //! @}
       //! \name Requirements
       //! @{
-    
-    public:
 
+
+      //! \copydoc SBL::IO::Loader_base::load
       inline bool load(unsigned verbose = false, std::ostream& out = std::cout);
 
+      //! \copydoc SBL::IO::Loader_base::get_output_prefix
       inline std::string get_output_prefix(void)const;
 
+      //! \copydoc SBL::IO::Loader_base::get_name
       inline std::string get_name(void)const;
 
+      //! \copydoc SBL::IO::Loader_base::check_options
       inline bool check_options(std::string& message)const;
 
       //! @}
       //! \name Internal
       //! @{
-    
-    private:
+
 
       inline int make_covalent_structure_conformation_mapping(const typename Molecular_system::Model& model, MolecularCovalentStructure& structure);
 
