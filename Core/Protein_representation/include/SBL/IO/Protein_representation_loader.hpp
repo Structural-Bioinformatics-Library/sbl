@@ -220,33 +220,6 @@ namespace SBL
 
         //! \name Attributes
         //! @{
-/*
-    public:
-
-      //! The class itself.
-      typedef T_Protein_representation_loader
-      <ProteinRepresentation,
-       MolecularCovalentStructureBuilder,
-       PDBLineFormat>                                                     Self;
-
-      //! \copydoc SBL::CSB::T_Protein_representation .
-      typedef ProteinRepresentation                                       Protein_representation;
-
-      //! \copydoc SBL::CSB::T_Polypeptide_chain_representation
-      typedef typename ProteinRepresentation::Polypeptide_chain           Polypeptide_chain;
-      
-    private:
-
-      typedef typename Polypeptide_chain::Conformation_type                 Conformation_type;
-
-      typedef typename Polypeptide_chain::Molecular_covalent_structure      Molecular_covalent_structure;
-      
-      typedef SBL::Models::T_Conformation_traits<Conformation_type>       Conformation_traits;
-
-      typedef typename Molecular_system::Model                           Molecular_geometric_model;
-
-      typedef My_PDB_line_selector_chain                                  PDB_line_selector_chain;
-*/
       //! \name Attributes
       //! @{
 
@@ -259,6 +232,7 @@ namespace SBL
 
       static unsigned                                    s_model_number;
 
+      std::vector<std::vector<Molecular_covalent_structure> > m_structures;
 
       std::vector<Protein_representation>                m_proteins;
       
