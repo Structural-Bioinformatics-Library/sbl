@@ -395,18 +395,19 @@ namespace SBL
       {
           // (TOD) Bug correction: 
           //The particle is checked for being a heteroatom and hydrogen and embedded only if both are authorized
-          if(atom.first.is_hetatm()){
+          if(!this->m_loaded_chains.empty())
+            if(this->m_loaded_chains.find_first_of(ESBTL::get_chain_identifier(atom)) == std::string::npos)
+              return false;
+          else if(atom.first.is_hetatm()){
               if(ESBTL::is_hydrogen(atom))
                   return this->m_load_hydrogen && this->m_load_heteroatom;
               return this->m_load_heteroatom;
 
           }
-          if(ESBTL::is_hydrogen(atom))
+          else if(ESBTL::is_hydrogen(atom))
           return this->m_load_hydrogen;
-	else if(ESBTL::is_water(atom))
-          return this->m_load_water;
-	else if(!this->m_loaded_chains.empty())
-	  return this->m_loaded_chains.find_first_of(ESBTL::get_chain_identifier(atom)) != std::string::npos;
+          else if(ESBTL::is_water(atom))
+            return this->m_load_water;
 
 	return true;
       }
