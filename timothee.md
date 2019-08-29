@@ -1,5 +1,10 @@
 
-# update doc/SBL/sbl-terminology.dox
+# doc files being updated:
+
+* doc/SBL/sbl-terminology.dox
+* Models/MolecularGeometryLoader/doc/SBL/MolecularGeometryLoader/UserManual.dox
+* Core/Molecular_covalent_structure/doc/SBL/Molecular_covalent_structure/UserManual.dox
+* Core/Protein_representation/doc/SBL/Protein_representation/UserManual.dox
 
 # Files and classes whose user need a revamp
 	
