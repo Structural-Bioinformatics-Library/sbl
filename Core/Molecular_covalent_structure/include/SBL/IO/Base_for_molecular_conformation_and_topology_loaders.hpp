@@ -6,6 +6,14 @@ namespace SBL
 
   namespace IO
   {
+  class T_Base_loader_for_conformation_and_topology;
+  /**
+     \sbl_add_package_main_class{Base_for_molecular_conformation_and_topology_loaders, T_Base_loader_for_conformation_and_topology,
+     Common code used when loading conformations and a covalent structures instances.,
+
+     \details
+
+     */
 class T_Base_loader_for_conformation_and_topology: public SBL::IO::Loader_base
 {
 public:
