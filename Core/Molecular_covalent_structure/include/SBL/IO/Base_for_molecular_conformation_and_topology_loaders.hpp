@@ -9,11 +9,19 @@ namespace SBL
   class T_Base_loader_for_conformation_and_topology;
   /**
      \sbl_add_package_main_class{Base_for_molecular_conformation_and_topology_loaders, T_Base_loader_for_conformation_and_topology,
-     Common code used when loading conformations and a covalent structures instances.,
+     Common code used when loading conformations todo add name of classes and a covalent structures instances.,
+
+Core/Molecular_covalent_structure/include/SBL/IO/T_Molecular_covalent_structure_loader_from_PDB
+Models/MolecularGeometryLoader/include/SBL/Models/Conformations_file_loader.hpp
+
+     todo remove T_ which is meant for templates only
 
      \details
 
+     Note that this base class inherits from Loader_base (file Core/Module_base/include/SBL/IO/Loader_base.hpp), in order for loaders to be considered as modules within workflows.
      */
+todo rename class Atomic_filters_and_flags_for_loaders
+
 class T_Base_loader_for_conformation_and_topology: public SBL::IO::Loader_base
 {
 public:
@@ -30,6 +38,7 @@ public:
 
     struct Is_loaded_atom;
 
+todo one line function with their signature
     //! Check that water molecules are loaded.
     inline bool is_loaded_water(void)const;
 
