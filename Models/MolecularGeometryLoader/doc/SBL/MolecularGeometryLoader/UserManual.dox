@@ -22,14 +22,14 @@ loaded, determine the model of
 There are two important types of molecular geometric models used within the \SBL:
 
   \li the \ref sec-SFM, that is, collections of 3D balls representing
-  particles in a molecule or complex. Abusing terminology, we since a ball is bounded
+  particles in a molecule or complex. Abusing terminology, since a ball is bounded
   by a sphere, we use balls and spheres interchangeably.
 
-  \li the \ref sec-CA "Conformations" of a flexible molecule
-or complex, represented \old{using} either in Cartesian or internal
-coordinates.  In the former case, the conformation is represented as a
-d-dimensional point (dD point for short); in the latter, various
-formats may be used to store the conformation.
+  \li the \ref sec-CA "Conformations" of a flexible molecule or
+complex, represented in Cartesian or internal coordinates.  In the
+former case, the conformation is represented as a d-dimensional point
+(dD point for short); in the latter, various formats may be used to
+store the conformation.
 
 Note that the \SBL uses the \CGAL library for representing geometric
   primitives in general, and 3D balls as well as d-dimensional points
