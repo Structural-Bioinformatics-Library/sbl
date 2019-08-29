@@ -41,9 +41,6 @@
    \li ESBTL
 */
 
-#ifndef _SBL_MODULE_LOADER_BASE_HPP_
-#include <SBL/IO/Loader_base.hpp>
-#endif
 
 #ifndef _ESBTL_DEFAULT_H_
 #define _ESBTL_DEFAULT_H_
@@ -85,7 +82,8 @@
 #include <SBL/CSB/Disulfide_bonds_finder.hpp>
 #endif
 
-#ifndef _SBL_IO_BASE_FOR_CONFORMATION_AND_TOPOLOGY_LOADERS_HPP_
+
+#ifndef _SBL_IO_ATOMIC_FILTERS_AND_FLAGS_FOR_LOADERS_HPP_
 #include <SBL/IO/Atomic_filters_and_flags_for_loaders.hpp>
 #endif
 
@@ -116,7 +114,7 @@ namespace SBL
     */
     template <class MolecularCovalentStructureBuilder = SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<SBL::CSB::T_Molecular_covalent_structure<SBL::CSB::T_Particle_info_for_proteins<SBL::Models::T_Atom_with_hierarchical_info_traits<>>>>,
               class PDBLineFormat = ESBTL::PDB::Line_format<> >
-    class T_Molecular_covalent_structure_loader_from_PDB : public SBL::IO::T_Base_loader_for_conformation_and_topology
+    class T_Molecular_covalent_structure_loader_from_PDB : public SBL::IO::Atomic_filters_and_flags_for_loaders
     {
 
       //Types
