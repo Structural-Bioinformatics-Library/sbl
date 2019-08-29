@@ -144,9 +144,7 @@ namespace SBL
 	      class MolecularCovalentStructureBuilder = SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<typename ProteinRepresentation::Polypeptide_chain::Molecular_covalent_structure>,
 	      class PDBLineFormat = ESBTL::PDB::Line_format<> >
     class T_Protein_representation_loader : public
-            SBL::IO::T_Molecular_covalent_structure_loader_from_PDB<typename ProteinRepresentation::Polypeptide_chain::Particle_traits,
-            typename ProteinRepresentation::Polypeptide_chain::Molecular_covalent_structure,
-            MolecularCovalentStructureBuilder,
+            SBL::IO::T_Molecular_covalent_structure_loader_from_PDB<MolecularCovalentStructureBuilder,
             PDBLineFormat>
     {
 
