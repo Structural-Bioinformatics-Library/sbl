@@ -204,7 +204,7 @@ namespace SBL
       static double                                   s_sublevelset_threshold;
 
       //! Parameter for not poping graphic windows during the execution of the module.
-      static bool                                     s_no_popup;
+      static bool                                     s_show_diagrams;
 
       //! Parameter for reporting the clusters in different files.
       static bool                                     s_report_full_basins;
@@ -243,7 +243,7 @@ namespace SBL
     
     public:
 
-      inline static bool& get_no_popup(void);
+      inline static bool& get_show_diagrams(void);
 
       //! @}
       //! \name Input Accessors
@@ -682,7 +682,7 @@ namespace SBL
     double T_Morse_theory_based_analyzer_module<ModuleTraits, MorseSmaleWittenChainComplex>::s_sublevelset_threshold = 0;
 
     template <class ModuleTraits, class MorseSmaleWittenChainComplex>
-    bool T_Morse_theory_based_analyzer_module<ModuleTraits, MorseSmaleWittenChainComplex>::s_no_popup = false;
+    bool T_Morse_theory_based_analyzer_module<ModuleTraits, MorseSmaleWittenChainComplex>::s_show_diagrams = false;
 
     template <class ModuleTraits, class MorseSmaleWittenChainComplex>
     bool T_Morse_theory_based_analyzer_module<ModuleTraits, MorseSmaleWittenChainComplex>::s_report_full_basins = false;
@@ -734,9 +734,9 @@ namespace SBL
     template <class ModuleTraits, class MorseSmaleWittenChainComplex>
     bool&
     T_Morse_theory_based_analyzer_module<ModuleTraits, MorseSmaleWittenChainComplex>::
-    get_no_popup(void)
+    get_show_diagrams(void)
     {
-      return Self::s_no_popup;
+      return Self::s_show_diagrams;
     }
     
     template <class ModuleTraits, class MorseSmaleWittenChainComplex>
@@ -906,7 +906,7 @@ namespace SBL
 	out << " (" << size_of_clusters.count(*it) << ", " << *it << ")";
       out << std::endl;
       
-      if(!Self::s_no_popup)
+      if(Self::s_show_diagrams)
 	{
 	  this->show_persistence_diagram("tmp_", true);
 	  if(Self::s_delta_height > 0)
@@ -934,7 +934,7 @@ namespace SBL
       options.add_options()
 	("persistence-threshold", boost::program_options::value<double>(&Self::s_persistence_threshold)->default_value(-1, "-1"),"Persistence threshold (default -1, i.e no persistence).")
 	("sublevelset-threshold", boost::program_options::value<double>(&Self::s_sublevelset_threshold)->default_value(0, "0"),"Sublevelset threshold (default 0, i.e no sublevelset).")
-	("no-popup", boost::program_options::bool_switch(&Self::s_no_popup)->default_value(false)->implicit_value(true),"Prevent the graphical display of the persistence diagram and the disconnectivity forest.")
+	("show-diagrams", boost::program_options::bool_switch(&Self::s_show_diagrams),"Display the persistence diagram and the disconnectivity forest.")
 	("keep-largest-ccs", boost::program_options::value<unsigned>(&Self::s_keep_largest_ccs)->default_value(0),"Keep only the n ccs with the largest number of points (default: keep all ccs.")
 	("club-saddles", boost::program_options::value<double>(&Self::s_delta_height)->default_value(-1, "-1"),"Club the saddles in the displayed disconnectivity forest within intervals of the input size.")
 	("view-labels", boost::program_options::bool_switch(&Self::s_is_dg_with_labels)->default_value(false)->implicit_value(true),"Add labels to the leaves of the disconnectivity forest.")

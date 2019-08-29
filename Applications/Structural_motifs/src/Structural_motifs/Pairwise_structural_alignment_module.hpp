@@ -739,19 +739,19 @@ namespace SBL
         }
       *pymol_viewer << "cmd.remove(\"not (alt ''+A)\")\n";
       *pymol_viewer << "cmd.alter(\"all\", \"alt=''\")\n";
-      *pymol_viewer << "cmd.select(\"alignment_atoms_A\", \"" << path_one.stem().string() << "///" << ss1.str() << "/CA" << "\")\n";
-      *pymol_viewer << "cmd.select(\"alignment_atoms_B\", \"" << path_two.stem().string() << "///" << ss2.str() << "/CA" << "\")\n";
+      *pymol_viewer << "cmd.select(\"CA_A\", \"" << path_one.stem().string() << "///" << ss1.str() << "/CA" << "\")\n";
+      *pymol_viewer << "cmd.select(\"CA_B\", \"" << path_two.stem().string() << "///" << ss2.str() << "/CA" << "\")\n";
       *pymol_viewer << "cmd.select(\"motif_A\", \"" << path_one.stem().string() << "///" << ss1.str() << "/\")\n";
       *pymol_viewer << "cmd.select(\"motif_B\", \"" << path_two.stem().string() << "///" << ss2.str() << "/\")\n";
-      *pymol_viewer << "cmd.pair_fit(\"alignment_atoms_A\", \"alignment_atoms_B\")\n";
+      *pymol_viewer << "cmd.pair_fit(\"CA_A\", \"CA_B\")\n";
       *pymol_viewer << "cmd.hide(\"lines\", \"all\")\n";
       *pymol_viewer << "cmd.show(\"cartoon\", \"all\")\n";
       *pymol_viewer << "cmd.color(\"wheat\",\"" << path_one.stem().string() << "\")\n";
       *pymol_viewer << "cmd.color(\"grey\",\"" << path_two.stem().string() << "\")\n";
-      *pymol_viewer << "cmd.color(\"ruby\",\"alignment_atoms_A\")\n";
-      *pymol_viewer << "cmd.color(\"skyblue\",\"alignment_atoms_B\")\n";
-      *pymol_viewer << "cmd.show(\"spheres\",\"alignment_atoms_A\")\n";
-      *pymol_viewer << "cmd.show(\"spheres\",\"alignment_atoms_B\")\n";
+      *pymol_viewer << "cmd.color(\"ruby\",\"CA_A\")\n";
+      *pymol_viewer << "cmd.color(\"skyblue\",\"CA_B\")\n";
+      *pymol_viewer << "cmd.show(\"spheres\",\"CA_A\")\n";
+      *pymol_viewer << "cmd.show(\"spheres\",\"CA_B\")\n";
       *pymol_viewer << "cmd.set(\"seq_view\", \"on\")\n";
       delete pymol_viewer;
       out.close();

@@ -117,6 +117,7 @@ namespace SBL
     public:
 
       typedef Eigen::Matrix<FT, Eigen::Dynamic, Eigen::Dynamic>     Matrix;
+      typedef Eigen::Matrix<FT, Eigen::Dynamic, 1>     Vector;//xfc
 
       typedef CGAL::Cartesian<FT>                                   K;
       
@@ -434,14 +435,28 @@ namespace SBL
       Eigen::JacobiSVD<Matrix> svd(C, Eigen::ComputeFullU | Eigen::ComputeFullV);
       Matrix V = svd.matrixU();
       Matrix W = svd.matrixV();
-
+      Vector s = svd.singularValues();//xfc
+      
       //4 Computes sign of determinant of covariance matrix
       //assert failed : not exact calculations...
-      // assert(V.determinant() == 1);
-      // assert(W.determinant() == 1);
-      assert(CGAL::sign(C.determinant()) == CGAL::ZERO || CGAL::sign((W*V.transpose()).determinant()) == CGAL::sign(C.determinant()));
-
-
+      // xfc: removed so as to refine test and make err msg more explicit
+      // assert(CGAL::sign(C.determinant()) == CGAL::ZERO || CGAL::sign((W*V.transpose()).determinant()) == CGAL::sign(C.determinant()));
+      
+      // check that we are in the coplanar - non colinear case. See paper "Least-squares fitting of two 3-D point sets", by Arun Huang and Blostein
+      if ( CGAL::sign((W*V.transpose()).determinant()) != CGAL::sign(C.determinant())){
+	if ( ! ( s[0]>0  && s[1] > 0 && s[2] == 0. )){
+	  std::cout << "Point_cloud_rigid_registration: facing a degeneracy, exiting:\n";
+	  std::cout << "Sign for determinant of C:" << CGAL::sign(C.determinant()) << "\n";
+	  std::cout << "Sign for determinant of W*V^t:" << CGAL::sign((W*V.transpose()).determinant()) << "\n";
+	  std::cout << "Singular values:" <<  s << "\n" << std::flush;
+	  
+	  std::cout << "Matrix X:" << X;
+	  std::cout << "Matrix Y:" << Y << std::flush;
+	  assert(0);
+	}
+      }
+      assert(CGAL::sign(C.determinant()) != CGAL::ZERO);
+      
       //5 Computes the optimal rotation as U = W * E * V^t
       Matrix E(dimension,dimension);
       for(unsigned i = 0; i < dimension; i++)

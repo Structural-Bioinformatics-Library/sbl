@@ -213,6 +213,8 @@ namespace SBL
       std::vector<MolecularCovalentStructure>            m_structures;
       
       std::vector<unsigned>                              m_number_of_loaded_atoms;
+ 
+      std::vector<unsigned>                              m_number_of_loaded_residues;
       
       std::vector<unsigned>                              m_number_of_ss_bonds;
       
@@ -749,6 +751,7 @@ namespace SBL
 	      return false;
 	    }
 	  this->m_number_of_loaded_atoms.push_back(this->m_systems.back()[0].get_model(1).number_of_atoms());
+	  this->m_number_of_loaded_residues.push_back(this->m_systems.back()[0].get_model(1).number_of_residues());
 	  this->m_structures.push_back(MolecularCovalentStructure());
 	  MolecularCovalentStructureBuilder builder(Self::s_coarse_level, Self::s_max_bond_distance);
 	  builder(this->m_systems.back()[0].get_model(1), this->m_structures.back());
@@ -799,6 +802,7 @@ namespace SBL
 	  out << "-- structure " << (i+1) << ":" << std::endl;
       	  out << "-- -- Number of loaded chains: " << this->m_systems[i][0].get_model(1).number_of_chains() << std::endl;
       	  out << "-- -- Number of loaded atoms: " << this->m_number_of_loaded_atoms[i] << std::endl;
+	  out << "-- -- Number of loaded residues: " << this->m_number_of_loaded_residues[i] << std::endl;
       	  out << "-- -- Number of particles: " << this->get_covalent_structure(i).get_number_of_particles() << std::endl;
       	  out << "-- -- Number of embedded particles: " << this->get_covalent_structure(i).get_number_of_embedded_particles() << std::endl;
       	  out << "-- -- Number of bonds: " << this->get_covalent_structure(i).get_number_of_bonds() << std::endl;

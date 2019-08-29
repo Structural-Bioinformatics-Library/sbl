@@ -45,7 +45,8 @@
 #endif
 
 #include <iomanip>
-
+#include <unordered_map>
+#include <boost/iterator/indirect_iterator.hpp>
 
 namespace SBL
 {
@@ -74,14 +75,18 @@ namespace SBL
       //! The structures aren't always the same: they require a molecular aligner to compute an alignment
       typedef typename ModuleTraits::Alignment_engine                                    Molecular_aligner;
 
+      //! Representation of a residue in the input representation.
+      typedef typename ModuleTraits::Residue                                             Residue;
+      
       //! The structure in which sub domains will be stored (to perform an alignment and compute distances)
       typedef typename ModuleTraits::Structure                                           Structure;
+
+      //! Builder of the structure, particularly important when used with Kpax that requires the built of cannonized segments.
+      typedef typename ModuleTraits::Structure_builder                                   Structure_builder;
 
       //! An alignment residue (used for the particle aligner and as our primitive residue type)
       typedef typename Structure::value_type                                             Alignment_residue;
 
-      //! The atom mode, to know which atoms should be used for lRMSD computations
-      typedef typename Structure::Atom_mode                                              Atom_mode;
       //! A label classifier, to determine the sub domain a particular atom belongs to
       typedef typename Label_traits::Primitive_label_classifier                          Label_classifier;
 
@@ -135,9 +140,6 @@ namespace SBL
       //! The run type of the module
       Run_type                                   m_run_type;
 
-      //! The atom mode, which atoms should be loaded
-      Atom_mode                                  m_atom_mode;
-
       //! The mapping for chains accross proteins (all chains are stored in correct order)
       std::map<std::string, std::vector<char> >  m_chain_mapping;
 
@@ -156,8 +158,8 @@ namespace SBL
       //! A bool switch to decide wether to report the label matrix
       static bool                                s_report_scripts;
 
-      //! The atom mode, will be casted to the Atom_mode enum, for comparisons, only for conformations!!
-      static unsigned                            s_atom_mode_code;
+      //! The atom mode, will be casted to the Atom_mode enum, for comparisons, only for conformations!! (0 CA, 1 BACKBONE, 2 HEAVY, 3 ALL)
+      static unsigned                            s_atom_mode;
 
       //! If we are in the case of homologous proteins, we must fire a warning if the atom mode is not set to CA
       static bool                                s_homologous_proteins; 
@@ -232,16 +234,16 @@ namespace SBL
     private:
 
       //! Compare all chains from a unique protein
-      inline void compare_chains_from_one_protein(void);
+      inline void compare_chains_from_one_protein(unsigned verbose, std::ostream& log);
 
       //! Compare one partner to another (only compares the same labels)
-      inline void one_to_one_comparison(unsigned i, unsigned j);
+      inline void one_to_one_comparison(unsigned i, unsigned j, unsigned verbose, std::ostream& log);
 
       //! Compare all chains in the loaded chain mapping
-      inline void one_to_one_comparison_with_mapping(unsigned i, unsigned j); 
+      inline void one_to_one_comparison_with_mapping(unsigned i, unsigned j, unsigned verbose, std::ostream& log); 
 
       //! Compare all chains to all chains
-      inline void one_to_one_comparison_all_chains(unsigned i, unsigned j); 
+      inline void one_to_one_comparison_all_chains(unsigned i, unsigned j, unsigned verbose, std::ostream& log); 
 
       inline void set_run_type(bool more_than_one_chain);
 
@@ -269,10 +271,10 @@ namespace SBL
                                               Structure& structure);
 
       //! Compares the structures passed as parameters (if they are of the same size)
-      inline std::pair<unsigned, double> compare_structures(const Structure& struct_one, const Structure& struct_two);
+      inline std::pair<unsigned, double> compare_structures(const Structure& struct_one, const Structure& struct_two, unsigned verbose, std::ostream& log);
 
       //! Aligns the structures and then compares them
-      inline std::pair<unsigned, double> align_and_compare_structures(const Structure& struct_one, const Structure& struct_two);
+      inline std::pair<unsigned, double> align_and_compare_structures(const Structure& struct_one, const Structure& struct_two, unsigned verbose, std::ostream& log);
 
       //! Records the computed distance in the file (as referenced in m_label_filenames)
       inline void record_distance_in_file(double distance, std::string label, unsigned index, std::string partner_name);
@@ -331,7 +333,7 @@ namespace SBL
 
     template <class ModuleTraits>
     unsigned
-    T_Subdomain_comparator_module<ModuleTraits>::s_atom_mode_code = 0;
+    T_Subdomain_comparator_module<ModuleTraits>::s_atom_mode = 0;
 
     template <class ModuleTraits>
     bool
@@ -381,8 +383,10 @@ namespace SBL
               c_it++)
             {
               char chain_id = c_it->first;
-              //Each chain has an associated subdomains map
-              this->m_protein_maps.back()[chain_id] = Subdomains_map();
+	      //We first store the residues per label, then build the
+	      //structures for each label using the Structure_builder
+	      //functor.
+	      std::unordered_map<Label, std::list<const Residue*>> label_2_residues_map;
               for(typename Protein_representation::Polypeptide_chain::Residues_const_iterator r_it = (c_it->second).residues_begin();
                   r_it != (c_it->second).residues_end();
                   r_it++)
@@ -397,18 +401,26 @@ namespace SBL
 
                       label = label.substr(2);
                       this->m_loaded_labels.insert(label);
-                      //if the current label has not yet been encountered
-                      if(this->m_protein_maps.back()[chain_id].find(label) == this->m_protein_maps.back()[chain_id].end())
+                      //if the current label has not yet been encountered, init the list
+                      if(label_2_residues_map.find(classifier_pair.second) == label_2_residues_map.end())
                         {
-                          //we build a new structure and add the residue
-                          this->m_protein_maps.back()[chain_id][label] = Structure();
-                          this->m_protein_maps.back()[chain_id][label].push_back(*r_it);
-                        }
-                      //else just add the residue
-                      else
-                        this->m_protein_maps.back()[chain_id][label].push_back(*r_it);
+			  label_2_residues_map[classifier_pair.second] = std::list<const Residue*>();
+			}
+		      label_2_residues_map[classifier_pair.second].push_back(&*r_it);
                     }
                 }
+
+              //Each chain has an associated subdomains map
+              this->m_protein_maps.back()[chain_id] = Subdomains_map();
+	      // Build the structures for each label from the stored residues
+	      for(auto label_2_residues : label_2_residues_map) {
+		std::string label = Label_traits::to_string(label_2_residues.first);
+		label = label.substr(2);
+		Structure_builder builder(c_it->second);
+		builder(boost::make_indirect_iterator(label_2_residues.second.begin()),
+			boost::make_indirect_iterator(label_2_residues.second.end()),
+			this->m_protein_maps.back()[chain_id][label]);
+	      }
 
               // We check for short labels and print warnings
               for(typename Subdomains_map::iterator it = m_protein_maps.back()[chain_id].begin();
@@ -463,23 +475,20 @@ namespace SBL
     T_Subdomain_comparator_module<ModuleTraits>:: 
     run(unsigned verbose, std::ostream& out)
     {
-      if(Self::s_atom_mode_code > 3)
+      if(Self::s_atom_mode > 3)
         {
-          std::cout << "Unknown atom code: " << Self::s_atom_mode_code << std::endl;
+          std::cout << "Unknown atom mode: " << Self::s_atom_mode << std::endl;
           std::exit(0);
         }
 
-      //get the atom mode from the atom code
-      this->m_atom_mode = static_cast<Atom_mode>(Self::s_atom_mode_code);
-
-      if(Self::s_homologous_proteins && this->m_atom_mode != Atom_mode::CA)
+      if(Self::s_homologous_proteins && Self::s_atom_mode != 0)
         {
           std::cout << "Atom mode for homologous proteins must be CA!" << std::endl;
           std::exit(0);
         }
 
       if(this->m_run_type == Run_type::ONEPNC)
-        this->compare_chains_from_one_protein();
+        this->compare_chains_from_one_protein(verbose, out);
       else if(this->m_run_type == Run_type::NPNC)
         {
           for(std::size_t i = 0; i < this->m_proteins.size(); i++)
@@ -487,15 +496,15 @@ namespace SBL
               if(Self::s_chain_matching_filename.compare("ALL") != 0)
                 {
                   if(i != j)
-                    this->one_to_one_comparison_with_mapping(i, j);
+                    this->one_to_one_comparison_with_mapping(i, j, verbose, out);
                 }
               else
-                this->one_to_one_comparison_all_chains(i, j);
+                this->one_to_one_comparison_all_chains(i, j, verbose, out);
         }
       else
         for(std::size_t i = 0; i < this->m_proteins.size(); i++)
           for(std::size_t j = i + 1; j < this->m_proteins.size(); j++)
-              this->one_to_one_comparison(i, j);
+            this->one_to_one_comparison(i, j, verbose, out);
 
     };
 
@@ -589,7 +598,7 @@ namespace SBL
          boost::program_options::value<std::string>(&this->s_chain_matching_filename)->default_value("ALL"),
          "The chain mapping for proteins with more than a single chain")
          ("atom-mode",
-          boost::program_options::value<unsigned>(&this->s_atom_mode_code)->default_value(0),
+          boost::program_options::value<unsigned>(&Self::s_atom_mode)->default_value(0),
           "Grain mode :\n\t-- 0 for c-alpha (default)\n\t-- 1 for back-bone atoms\n\t-- 2 for heavy atoms\n\t-- 3 for all atoms (hydrogens should be in the same order)") 
         ("report-label-distances",
          boost::program_options::bool_switch(&this->s_report_labels)->default_value(false),
@@ -921,7 +930,7 @@ namespace SBL
     template <class ModuleTraits>
     void 
     T_Subdomain_comparator_module<ModuleTraits>:: 
-    compare_chains_from_one_protein(void)
+    compare_chains_from_one_protein(unsigned verbose, std::ostream& log)
     {
       //we get the maps containing the subdomain maps for the protein
       const Chain_map& chains = this->m_protein_maps[0];
@@ -945,7 +954,7 @@ namespace SBL
                   if((c_it_two->second).find(it->first) == (c_it_two->second).end()) continue;
 
                   //get the number of aligned pairs and the lRMSD
-                  std::pair<unsigned, double> results = this->compare_structures(it->second, (c_it_two->second).at(it->first));
+                  std::pair<unsigned, double> results = this->compare_structures(it->second, (c_it_two->second).at(it->first), verbose, log);
 
                   //record the label score
                   std::string label_signature = this->get_label_comparison_signature(it->first, 0, 0, c_it_one->first, c_it_two->first);
@@ -969,6 +978,10 @@ namespace SBL
                 }
               //record the weighted lrmsd for the current chain comparison
               double weighted_lrmsd = std::sqrt(chain_pair_lrmsd / total_aligned);
+
+              //sometimes no comparisons will be succesful... indicate it with a -1 
+              if(total_aligned == 0) weighted_lrmsd = -1;
+
               std::string signature = this->get_chain_comparison_signature(0, 0, c_it_one->first, c_it_two->first);
               this->m_chain_scores.push_back(weighted_lrmsd);
               this->m_score_index_map[signature] = this->s_num_chain_scores++;
@@ -979,7 +992,7 @@ namespace SBL
     template <class ModuleTraits>
     void 
     T_Subdomain_comparator_module<ModuleTraits>:: 
-    one_to_one_comparison_all_chains(unsigned i, unsigned j) 
+    one_to_one_comparison_all_chains(unsigned i, unsigned j, unsigned verbose, std::ostream& log) 
     {
       std::string protein_1 = this->m_proteins[i]->get_name();
       std::string protein_2 = this->m_proteins[j]->get_name();
@@ -1009,7 +1022,7 @@ namespace SBL
                 if(subdomains_two.find(it->first) == subdomains_two.end()) continue;
 
                 //get the number of aligned pairs and the lRMSD
-                std::pair<unsigned, double> results = this->compare_structures(it->second, subdomains_two.at(it->first));
+                std::pair<unsigned, double> results = this->compare_structures(it->second, subdomains_two.at(it->first), verbose, log);
 
                 //sometimes the subdomains are too small to perform a viable comparison
                 if(results.first == 0) continue;
@@ -1021,6 +1034,10 @@ namespace SBL
 
             //record the weighted lrmsd for the current chain comparison
             double weighted_lrmsd = std::sqrt(chain_pair_lrmsd / total_aligned);
+
+            //sometimes no comparisons will be succesful... indicate it with a -1 
+            if(total_aligned == 0) weighted_lrmsd = -1;
+
             std::string signature = this->get_chain_comparison_signature(i, j, c_it_one->first, c_it_two->first);
             this->m_chain_scores.push_back(weighted_lrmsd);
             this->m_score_index_map[signature] = this->s_num_chain_scores++;
@@ -1030,7 +1047,7 @@ namespace SBL
     template <class ModuleTraits>
     void 
     T_Subdomain_comparator_module<ModuleTraits>:: 
-    one_to_one_comparison_with_mapping(unsigned i, unsigned j) 
+    one_to_one_comparison_with_mapping(unsigned i, unsigned j, unsigned verbose, std::ostream& log) 
     {
       assert(!this->m_chain_mapping.empty());
 
@@ -1056,7 +1073,7 @@ namespace SBL
               if(subdomains_two.find(it->first) == subdomains_two.end()) continue;
 
               //get the number of aligned pairs and the lRMSD
-              std::pair<unsigned, double> results = this->compare_structures(it->second, subdomains_two.at(it->first));
+              std::pair<unsigned, double> results = this->compare_structures(it->second, subdomains_two.at(it->first), verbose, log);
 
               //sometimes the subdomains are too small to perform a viable comparison
               if(results.first == 0) continue;
@@ -1068,6 +1085,10 @@ namespace SBL
 
           //record the weighted lrmsd for the current chain comparison
           double weighted_lrmsd = std::sqrt(chain_pair_lrmsd / total_aligned);
+
+          //sometimes no comparisons will be succesful... indicate it with a -1 
+          if(total_aligned == 0) weighted_lrmsd = -1;
+
           std::string signature = this->get_chain_comparison_signature(i, j, this->m_chain_mapping[protein_1][c], this->m_chain_mapping[protein_2][c]);
           this->m_chain_scores.push_back(weighted_lrmsd);
           this->m_score_index_map[signature] = this->s_num_chain_scores++;
@@ -1078,7 +1099,7 @@ namespace SBL
     template <class ModuleTraits>
     void 
     T_Subdomain_comparator_module<ModuleTraits>:: 
-    one_to_one_comparison(unsigned i, unsigned j) 
+    one_to_one_comparison(unsigned i, unsigned j, unsigned verbose, std::ostream& log) 
     {
       //we get the maps containing the subdomain maps for each chain for protein i and j
       const Chain_map& first_chains = this->m_protein_maps[i];
@@ -1103,7 +1124,7 @@ namespace SBL
                   if((c_it_two->second).find(it->first) == (c_it_two->second).end()) continue;
 
                   //get the number of aligned pairs and the lRMSD
-                  std::pair<unsigned, double> results = this->compare_structures(it->second, (c_it_two->second).at(it->first));
+                  std::pair<unsigned, double> results = this->compare_structures(it->second, (c_it_two->second).at(it->first), verbose, log);
 
                   //record the label score
                   std::string label_signature = this->get_label_comparison_signature(it->first, i, j, c_it_one->first, c_it_two->first);
@@ -1127,6 +1148,10 @@ namespace SBL
                 }
               //record the weighted lrmsd for the current chain comparison
               double weighted_lrmsd = std::sqrt(chain_pair_lrmsd / total_aligned);
+
+              //sometimes no comparisons will be succesful... indicate it with a -1 
+              if(total_aligned == 0) weighted_lrmsd = -1;
+
               std::string signature = this->get_chain_comparison_signature(i, j, c_it_one->first, c_it_two->first);
               this->m_chain_scores.push_back(weighted_lrmsd);
               this->m_score_index_map[signature] = this->s_num_chain_scores++;
@@ -1138,7 +1163,7 @@ namespace SBL
     template <class ModuleTraits>
     std::pair<unsigned, double>
     T_Subdomain_comparator_module<ModuleTraits>::
-    compare_structures(const Structure& struct_one, const Structure& struct_two)
+    compare_structures(const Structure& struct_one, const Structure& struct_two, unsigned verbose, std::ostream& log)
     {
       if(struct_one.size() < 4 | struct_two.size() < 4)
         return std::make_pair(0, 0);
@@ -1148,7 +1173,7 @@ namespace SBL
 
       //if the sub domains are not comparable in size, we must align them
       if(struct_one.size() != struct_two.size())
-        return this->align_and_compare_structures(struct_one, struct_two);
+        return this->align_and_compare_structures(struct_one, struct_two, verbose, log);
 
       //otherwise, assume they are in the correct order and mapped
       this->copy_coordinates(struct_one.begin(), struct_one.end(), std::back_inserter(coord_one));
@@ -1157,13 +1182,14 @@ namespace SBL
       conformations.push_back(coord_two);
 
       double distance = m_distance_computer(conformations[0], conformations[1]);
+
       return std::make_pair(struct_one.size(), distance);
     };
 
     template <class ModuleTraits>
     std::pair<unsigned, double>
     T_Subdomain_comparator_module<ModuleTraits>::
-    align_and_compare_structures(const Structure& struct_one, const Structure& struct_two)
+    align_and_compare_structures(const Structure& struct_one, const Structure& struct_two, unsigned verbose, std::ostream& log)
     {
       std::vector<double> coord_one, coord_two;
       std::vector<Conformation> conformations;
@@ -1171,7 +1197,7 @@ namespace SBL
 
       //align the two subdomains
       m_aligner = new Molecular_aligner(struct_one, struct_two);
-      m_aligner->align();
+      m_aligner->align(verbose, log);
 
       alignment = m_aligner->get_alignment();
 
@@ -1195,6 +1221,13 @@ namespace SBL
 
       //compute the distance and return the number of aligned residues as well as the distance
       double distance = m_distance_computer(conformations[0], conformations[1]);
+
+      //if something bad happens during alignment
+      if(std::isnan(distance)) {
+        std::cerr << "Warning: Comparison returned not a number..." << std::endl;
+        assert(false);
+      }
+
       return std::make_pair(alignment.size(), distance);
     };
 
@@ -1208,7 +1241,7 @@ namespace SBL
     {
       for(InputIterator it = begin; it != end; it++)
         {
-          it->get_comparison_atoms(this->m_atom_mode, out);
+          it->get_comparison_atoms(Self::s_atom_mode, out);
           // *out = it->x();
           // *out = it->y();
           // *out = it->z();

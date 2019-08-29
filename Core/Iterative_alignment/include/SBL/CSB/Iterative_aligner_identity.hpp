@@ -127,7 +127,7 @@ namespace SBL
     public:
 
       template <class OutputIterator>
-      Score_type operator()(const Structure_type& struct_1, const Structure_type& struct_2, OutputIterator out);
+      Score_type operator()(const Structure_type& struct_1, const Structure_type& struct_2, OutputIterator out, unsigned verbose = 0, std::ostream& log = std::cout);
 
       static inline void add_options(boost::program_options::options_description& options);
 
@@ -139,7 +139,7 @@ namespace SBL
 
     private:
 
-      inline void work(const Structure_type& structure_one, const Structure_type& structure_two, const Seed_type& seed);
+      inline void work(const Structure_type& structure_one, const Structure_type& structure_two, const Seed_type& seed, unsigned verbose, std::ostream& out);
 
       inline double perform_alignment_step(const Structure_type& struct_1, const Structure_type& struct_2, Alignment_type& alignment);
 
@@ -170,7 +170,7 @@ namespace SBL
     template <class OutputIterator>
     typename T_Iterative_aligner_identity<StructureType, Seeder, ScoreComputer>::Score_type
     T_Iterative_aligner_identity<StructureType, Seeder, ScoreComputer>::
-    operator()(const Structure_type& struct_1, const Structure_type& struct_2, OutputIterator out)
+    operator()(const Structure_type& struct_1, const Structure_type& struct_2, OutputIterator out, unsigned verbose, std::ostream& log)
     {
       //INIT
       this->initialize_in_built_structures_1(struct_1);
@@ -182,12 +182,14 @@ namespace SBL
 
       this->m_seeder_score = (this->m_seeder)(struct_1, struct_2);
 
-      std::cout << "Performing iterative alignment with " << this->m_seeder.get_num_seeds() << " seeds..." << std::endl;
+      if(verbose == 1 || verbose == 3)
+        log << "Seeder score: " << this->m_seeder_score << std::endl
+            << "Performing iterative alignment with " << this->m_seeder.get_num_seeds() << " seeds..." << std::endl;
 
       for(typename Seeder::Seed_iterator it = this->m_seeder.seeds_begin();
           it != this->m_seeder.seeds_end();
           it++)
-        this->work(struct_1, struct_2, *it);
+        this->work(struct_1, struct_2, *it, verbose, log);
 
       //put in output iterator
       for(typename Alignment_type::iterator it = this->m_alignment.begin();
@@ -369,7 +371,7 @@ namespace SBL
     template <class StructureType, class Seeder, class ScoreComputer>
     void
     T_Iterative_aligner_identity<StructureType, Seeder, ScoreComputer>::
-    work(const Structure_type& struct_1, const Structure_type& struct_2, const Seed_type& seed)
+    work(const Structure_type& struct_1, const Structure_type& struct_2, const Seed_type& seed, unsigned verbose, std::ostream& log)
     {
 
       //Then compute initial 3D superposition (see paper for details)
@@ -400,7 +402,8 @@ namespace SBL
           if(cycle_length)
             {
               //output info
-              std::cout << "Converged to a " << cycle_length << "-cycle after " << (i+1) << " iterations... " << std::endl;
+              if(verbose == 1 || verbose == 3)
+                log << "Converged to a " << cycle_length << "-cycle after " << (i+1) << " iterations... " << std::endl;
               //record number of iterations to convergence
               this->m_seed_iterations.push_back(i+1);
               //clear the recorded alignments

@@ -74,7 +74,9 @@
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
 #include <SBL/Models/Conformation_traits_vector.hpp>
 
-#include "Structure.hpp"
+//Use Apurva structure for the identity comparison, since it is the
+//simplest one and we do not want to duplicate the code.
+#include "Structure_for_apurva.hpp"
 
 //List of classes
 template <class ParticleTraits> struct T_Combined_RMSD_traits;

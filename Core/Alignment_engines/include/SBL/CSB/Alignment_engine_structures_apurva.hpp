@@ -100,6 +100,9 @@ namespace SBL
       template <class OutputIterator>
       inline Score_type operator()(const StructureType& struct_1, const StructureType& struct_2, OutputIterator out);
 
+      template <class OutputIterator>
+      inline Score_type operator()(const StructureType& struct_1, const StructureType& struct_2, OutputIterator out, unsigned verbose, std::ostream& log);
+
       inline static void add_options(boost::program_options::options_description& options)
       {
         Apurva::add_options(options);
@@ -211,12 +214,25 @@ namespace SBL
     {
       std::vector<std::pair<unsigned, unsigned> > alignment;
       Score_type score = 0;
-      this->m_aligner.work(struct_1, struct_2, alignment, score, false);
+      this->m_aligner.work(struct_1, struct_2, alignment, score);
       for(unsigned i = 0; i < alignment.size(); i++)
         *out = std::make_pair(alignment[i].first, alignment[i].second);
       return score;
     }
     
+    template <class StructureType>
+    template <class OutputIterator>
+    typename T_Aligner_structure_apurva_wrapper<StructureType>::Score_type
+    T_Aligner_structure_apurva_wrapper<StructureType>::operator()(const StructureType& struct_1, const StructureType& struct_2, OutputIterator out, unsigned verbose, std::ostream& log)
+    {
+      std::vector<std::pair<unsigned, unsigned> > alignment;
+      Score_type score = 0;
+      this->m_aligner.work(struct_1, struct_2, alignment, score, verbose, log);
+      for(unsigned i = 0; i < alignment.size(); i++)
+        *out = std::make_pair(alignment[i].first, alignment[i].second);
+      return score;
+    }
+        
     template <class StructureType, class FT, class MolecularDistance>
     T_Alignment_engine_structures_apurva<StructureType, FT, MolecularDistance>::
     T_Alignment_engine_structures_apurva(const StructureType& struct_1, const StructureType& struct_2, const Aligner_algorithm& aligner)

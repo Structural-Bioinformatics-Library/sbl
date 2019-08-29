@@ -107,7 +107,7 @@ namespace SBL
       //! \copydoc SBL::Modules::Module_base::run
       inline void run(unsigned verbose, std::ostream& out);
 
-      inline void statistics(std::ostream& out){std::cout << "Found " << this->m_num_meta_clusters << " meta-clusters" << std::endl; };
+      inline void statistics(std::ostream& out){ Base::statistics(out); };
 
       inline std::string get_name(void) const {return "D_Family_matching_for_conformations"; };
 

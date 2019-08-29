@@ -574,7 +574,6 @@ namespace SBL
       //find seeds
       // the score is the alignment score associated to the optimal path (inserted first)
       double seeder_score = this->find_seeds(struct_1, struct_2, alignment);
-      std::cout << "Seeder score = " << seeder_score << std::endl;
 
       //return the score
       return seeder_score;

@@ -238,6 +238,15 @@ namespace SBL
       
       std::vector<std::vector<Conformation_type> >        m_conformations_ensembles;
       
+<<<<<<< HEAD
+=======
+      std::vector<unsigned>                              m_number_of_loaded_atoms;
+      std::vector<unsigned>                              m_number_of_loaded_residues;
+      std::vector<unsigned>                              m_number_of_ss_bonds;
+      std::vector<unsigned>                              m_tot_number_of_ss_bonds;
+      Particle_info_finder                               m_info_finder;
+      
+>>>>>>> origin/develop
       //! @}
       //! \name Parameters
       //! @{
@@ -336,6 +345,13 @@ namespace SBL
       //! @{
     
     private:
+<<<<<<< HEAD
+=======
+
+      inline int make_covalent_structure_conformation_mapping(const typename Molecular_system::Model& model, Molecular_covalent_structure& structure, unsigned verbose, std::ostream& out);
+
+      inline void add_water(typename Molecular_system::Model& model, Molecular_covalent_structure& structure, const MolecularCovalentStructureBuilder& builder, int index);
+>>>>>>> origin/develop
       
       inline bool check_options(const std::string& file_name, std::string& message)const;
 
@@ -343,9 +359,9 @@ namespace SBL
 
       inline bool check_conformations_options(const std::string& file_name, std::string& message)const;
 
-      inline bool load_covalent_structure_from_pdb(const std::string& pdb_file_name, unsigned num);
+      inline bool load_covalent_structure_from_pdb(const std::string& pdb_file_name, unsigned num, unsigned verbose, std::ostream& out);
       
-      inline bool load_protein_representation(std::size_t pos);
+      inline bool load_protein_representation(std::size_t pos, unsigned verbose, std::ostream& out);
       
       inline std::string get_chain_ids(const std::string& pdb_file_name, unsigned num);
       
@@ -582,6 +598,80 @@ namespace SBL
       return this->m_proteins[i];
     }
 
+<<<<<<< HEAD
+=======
+    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    int
+    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    make_covalent_structure_conformation_mapping(const typename Molecular_system::Model& model, Molecular_covalent_structure& structure, unsigned verbose, std::ostream& out)
+    {
+      //First initializes all mapping to -1:
+      for(unsigned i = 0; i < structure.get_number_of_particles(); i++)
+	structure.set_particle_position(i, -1);
+
+      //Second, for each particle in the model, find the corresponding
+      //vertex, and set it to its index in the model, i.e its order of
+      //appearence in the PDB file. We need to sort the atoms by their
+      //atomic_serial_number :
+      std::map<int, const typename Molecular_system::Atom*> index_to_atom;
+      for(typename Molecular_system::Model::Atoms_const_iterator it = model.atoms_begin();  it != model.atoms_end(); it++)
+        {
+          index_to_atom.insert(std::make_pair(it->atom_serial_number(), &*it));
+        }
+      
+      int i = 0;
+      for(typename std::map<int, const typename Molecular_system::Atom*> ::const_iterator it = index_to_atom.begin(); it != index_to_atom.end(); it++, i++)
+        {
+          //Find the atom in the structure.	  
+          std::pair<bool, typename Molecular_covalent_structure::Particle_rep> p = this->m_info_finder(structure, it->second->residue().chain().chain_identifier(), it->second->residue().residue_sequence_number(), it->second->residue().insertion_code(), it->second->atom_name());
+          //Set its index.
+          if(p.first)
+            {
+              structure.set_particle_position(p.second, i);
+            }
+        }
+      if(Self::s_without_disulfide_bonds)
+	return i;
+      
+      //Finally add disulfide bonds
+      Disulfide_bonds_finder finder;
+      finder.add_residues(model.residues_begin(), model.residues_end());
+      finder.find_disulfide_bonds(verbose, out);
+      this->m_tot_number_of_ss_bonds.back() = finder.get_disulfide_bonds().size();
+      
+      for(unsigned i = 0; i < finder.get_disulfide_bonds().size(); i++)
+	{
+	  const  typename Disulfide_bonds_finder::Disulfide_bond& bond = finder.get_disulfide_bonds()[i];
+	  std::pair<bool, typename Molecular_covalent_structure::Particle_rep> p1 = this->m_info_finder(structure, bond.cys_one.chain, bond.cys_one.resid, bond.cys_one.inscode, "SG");
+	  std::pair<bool, typename Molecular_covalent_structure::Particle_rep> p2 = this->m_info_finder(structure, bond.cys_two.chain, bond.cys_two.resid, bond.cys_two.inscode, "SG");
+	  
+	  if(p1.first && p2.first)
+	    {
+	      structure.add_bond(p1.second, p2.second);
+	      this->m_number_of_ss_bonds.back()++;
+	    }
+	}
+
+      return i;
+    }
+
+    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    void
+    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    add_water(typename Molecular_system::Model& model, Molecular_covalent_structure& structure, const MolecularCovalentStructureBuilder& builder, int index)
+    {
+      for(typename Molecular_system::Model::Residues_iterator it = model.residues_begin(); it != model.residues_end(); it++)
+	{
+	  if(it->residue_name().compare("HOH") == 0)
+	    {
+	      typename Molecular_covalent_structure::Particle_rep o = builder.add_water(*it, structure);
+	      structure.set_particle_position(o, index);
+	      index++;
+	    }
+	}
+      
+    }
+>>>>>>> origin/develop
     
     
     template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
@@ -829,7 +919,7 @@ namespace SBL
     template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
     bool
     T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::
-    load_covalent_structure_from_pdb(const std::string& pdb_file_name, unsigned num)
+    load_covalent_structure_from_pdb(const std::string& pdb_file_name, unsigned num, unsigned verbose, std::ostream& out)
     {
       bool ok = load_pdb_file(pdb_file_name, num);
       if(ok)
@@ -858,11 +948,14 @@ namespace SBL
 		{
 		  return false;
 		}
-	      if(i == 0)
+	      if(i == 0){
 		this->m_number_of_loaded_atoms.push_back(this->m_systems.back()[0].get_model(Self::s_model_number).number_of_atoms());
-	      else
+		this->m_number_of_loaded_residues.push_back(this->m_systems.back()[0].get_model(Self::s_model_number).number_of_residues());
+	      }
+	      else{
 		this->m_number_of_loaded_atoms.back() += this->m_systems.back()[i].get_model(Self::s_model_number).number_of_atoms();
-	      
+		this->m_number_of_loaded_residues.back() += this->m_systems.back()[i].get_model(Self::s_model_number).number_of_residues();
+	      }
 
 	      this->m_structures.back().push_back(Molecular_covalent_structure());
 	      MolecularCovalentStructureBuilder builder(Self::s_coarse_level, Self::s_max_bond_distance);
@@ -873,7 +966,7 @@ namespace SBL
 		}
 	      else
 		{
-		  int index = this->make_covalent_structure_conformation_mapping(this->m_systems.back()[i].get_model(Self::s_model_number), this->m_structures.back().back());
+		  int index = this->make_covalent_structure_conformation_mapping(this->m_systems.back()[i].get_model(Self::s_model_number), this->m_structures.back().back(), verbose, out);
 		  this->add_water(this->m_systems.back()[i].get_model(Self::s_model_number), this->m_structures.back().back(), builder, index);
 		}
 	    }
@@ -884,9 +977,9 @@ namespace SBL
     template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
     bool
     T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::
-    load_protein_representation(std::size_t pos)
+    load_protein_representation(std::size_t pos, unsigned verbose, std::ostream& out)
     {
-      bool b = this->load_covalent_structure_from_pdb(Self::s_pdb_file_names[pos], pos);
+      bool b = this->load_covalent_structure_from_pdb(Self::s_pdb_file_names[pos], pos, verbose, out);
       if(!b)
 	{
 	  std::cerr << "Problem while parsing file " << Self::s_pdb_file_names[pos] << std::endl;
@@ -934,14 +1027,14 @@ namespace SBL
 	  return false;
 	}
       for(unsigned i = 0; i < Self::s_pdb_file_names.size(); i++)
-	if(!this->load_protein_representation(i))
+        if(!this->load_protein_representation(i, verbose, out))
 	  return false;
 	  
       if(verbose)
-	{
-	  out << "Covalent Structure File Loader statistics: " << std::endl;
-	  this->statistics(out);
-	}
+        {
+          out << "Covalent Structure File Loader statistics: " << std::endl;
+          this->statistics(out);
+        }
       
       return true;
     }
@@ -959,6 +1052,7 @@ namespace SBL
 	  out << "-- structure " << (i+1) << ":" << std::endl;
       	  out << "-- -- Number of loaded chains: " << this->get_protein(i).get_number_of_chains() << std::endl;
       	  out << "-- -- Number of loaded atoms: " << this->m_number_of_loaded_atoms[i] << std::endl;
+	  out << "-- -- Number of loaded residues: " << this->m_number_of_loaded_residues[i] << std::endl;
       	  out << "-- -- Number of particles: " << this->get_protein(i).get_number_of_particles() << std::endl;
       	  out << "-- -- Number of embedded particles: " << this->get_protein(i).get_number_of_embedded_particles() << std::endl;
       	  out << "-- -- Number of bonds: " << this->get_protein(i).get_number_of_bonds() << std::endl;

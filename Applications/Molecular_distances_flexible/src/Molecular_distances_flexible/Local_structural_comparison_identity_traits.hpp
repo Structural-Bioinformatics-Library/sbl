@@ -22,11 +22,11 @@
 //                 Romain Tetley <romain.tetley@inria.fr>
 //
 //
-#ifndef _LOCAL_STRUCTURAL_COMPARISON_TRAITS_HPP_
-#define _LOCAL_STRUCTURAL_COMPARISON_TRAITS_HPP_
+#ifndef _LOCAL_STRUCTURAL_COMPARISON_IDENTITY_TRAITS_HPP_
+#define _LOCAL_STRUCTURAL_COMPARISON_IDENTITY_TRAITS_HPP_
 
 /**
-   \file Local_structural_comparison_traits.hpp
+   \file Local_structural_comparison_identity_traits.hpp
 
    \brief  Traits class for instantiating the workflow.
 
@@ -71,8 +71,8 @@
 #include <SBL/IO/Primitive_labels_loader.hpp>
 #endif
 
-#ifndef SBL_CSB_ALIGNMENT_ENGINE_STRUCTURES_APURVA_HPP_
-#define SBL_CSB_ALIGNMENT_ENGINE_STRUCTURES_APURVA_HPP_
+#ifndef SBL_CSB_ALIGNMENT_ENGINE_STRUCTURES_IDENTITY_HPP_
+#define SBL_CSB_ALIGNMENT_ENGINE_STRUCTURES_IDENTITY_HPP_
 #include <SBL/CSB/Alignment_engine_structures_identity.hpp>
 #endif
 
@@ -86,14 +86,15 @@
 #include <SBL/CSB/Protein_representation.hpp>
 #include <SBL/Models/Conformation_traits_vector.hpp>
 
-
-#include "Structure.hpp"
+//Use Apurva structure for the identity comparison, since it is the
+//simplest one and we do not want to duplicate the code.
+#include "Structure_for_apurva.hpp"
 
 //List of classes
-template <class ParticleTraits> struct T_Local_structural_comparison_traits;
+template <class ParticleTraits> struct T_Local_structural_comparison_identity_traits;
 
 template <class ParticleTraits>
-struct T_Local_structural_comparison_traits
+struct T_Local_structural_comparison_identity_traits
 {
   typedef ParticleTraits                                                                                     Particle_traits;
 
@@ -124,6 +125,8 @@ struct T_Local_structural_comparison_traits
 
   typedef typename Molecular_system::Model                                                                   Molecular_model;
 
+  typedef T_Structure_builder<Polypeptide_chain_representation>                                              Structure_builder;
+
   typedef T_Structure<Residue>                                                                               Structure;
 
   //The alignment engine! Builds structural alignments using identity alignment (by default)
@@ -131,6 +134,6 @@ struct T_Local_structural_comparison_traits
 
   typedef SBL::IO::T_Primitive_labels_loader<Label_traits>                                                   Labels_loader;
 
-};//end struct T_Local_structural_comparison_traits;
+};//end struct T_Local_structural_comparison_identity_traits;
 
 #endif

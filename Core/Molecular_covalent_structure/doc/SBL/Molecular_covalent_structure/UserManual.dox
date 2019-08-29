@@ -481,6 +481,13 @@ of the builder and is 0 by default. The only template parameter
 \sbl_tparam{Covalentstructure} is the covalent structure type.
 
 \sbl_begin{remark}
+The nomemclature for atoms in PDB files can be found here:
+<a HREF="http://www.imgt.org/IMGTeducation/Aide-memoire/_UK/aminoacids/formuleAA/"> IMGT / Amino acids: 3D model and atoms nomenclature</a>.
+Should the  PDB  parser find an atom whose naming is unknown, 
+a warning is issued.
+\sbl_end{remark}
+
+\sbl_begin{remark}
 For sequence alignement purposes, residues in PDB files are identified by their
 sequence number and their insertion code. In particular, sequence
 numbers are not necessarily successive, and several residues with the

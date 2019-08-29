@@ -208,6 +208,39 @@ up-to-date with the develop branch.
 
 In the following, we provide selected recommendations for C++ coding.
 
+\subsection contributor-algo-progs-output Algorithms,  programs and their output
+
+Programs from the SBL typically dump their output into xml files,
+which is especially convenient to parse these output and compute
+statistics -- see the package \sbl_ref_package{PALSE}.
+
+On the other hand, the algorithms themselves may dump run level
+statistics and/or concise high level statistics. Note that by high
+level statistics we refer to simple / overall statistics, as opposed
+to exhaustive statistics which are dumped into xml files. The level of
+information provided to the user is controlled by a <em>verbose
+level</em>, specified as follows:
+
+\li Verbose level 0 (default) : no output gets printed.
+
+\li Verbose level 1 (run level): the program prints intermediate statistics on the tasks performed.
+
+\li Verbose level 2  (final statistics): the program prints the final statistics.
+
+\li Verbose level 3 (all, implicit behavior if -v is used): run level + final statistics.
+
+
+Summarizing, the following is recommended:
+
+\li The implementation of algorithms should use a flage verbose whose
+semantics is that just decribed.
+
+\li Algorithms are integrated within workflows using so-called Modules
+-- see the package \sbl_ref_package{Module_base} , which offer a program line
+option --verbose. This option should be used to retrieve the verbose
+level passes to the algorithm at hand.
+
+
 \subsection contributor-coding-file  File organization
 
 \li First declare the list of classes implemented in the file.
@@ -284,8 +317,46 @@ or pointers.
 \li  variables with identical names is nested scopes: to be avoided. this bad practice is often resorted to for iterators, which
 are all called it or it_beg or it_end.
 
+\section contributor-python-utils Python utilities within packages
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\section contributor-demos Demos: notebooks with jupyter
+
+Consider the following architecture for an application package:
+\verbatim
+Package_name
+Package_name/src
+Package_name/python
+Package_name/python/SBL
+Package_name/prod
+Package_name/demos
+Package_name/demos/data
+\endverbatim
+
+It is recommended to used these directories as follows:
+
+\li Package_name/src: directory hosting the source code of cpp files
+compiled and to be installed at the user's convenience.
+
+\li Package_name/python/SBL: optional directory meant to host python modules
+which are specific to this package. (Nb: general python modules should
+be deposit in $SBL_DIR/python/SBL). We note in passing that the
+directory $SBL_DIR/python/SBL contains a mechanism (function
+make_modules_path()) browsing all such directories, and storing them
+in one's Python path
+
+\li Package_name/python: optional directory hosting python utilities of the
+package, possibly using modules in Package_name/python/SBL
+
+\li Package_name/prod: optional directory hosting python utilities which are
+convenient to run large scale experiments / have been used to write
+(a) publication(s) accompanying the package.
+
+\li Package_name/demos: directory containing data files, which are used to
+run tests.
+Examples from the documentation are run from this directory, assuming an access
+to the various executables and python scripts.
+
+\section contributor-demos Demos and jupyter  notebooks
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 Jupyter notebooks are used to give live demos of functionalities of applications -- and also of selected packages.
@@ -315,24 +386,35 @@ using PALSE.
 
 \subsection contributor-python-code-nb Python code in notebooks
 
-The python module  sbl_jupyter.py provides a class <b>tools</b>, which provides a number of 
-useful functions:
+<p> To ease the adoption of SBL functionalities, it is recommended to deliver
+python code providing two types of functionalities: (i) running the executables, (ii) performing simple analysis.
+This python code should preferably be developed in the module
+Package_name/python/SBL/Package_name.py
+
+
+<p> The general python module SBL_pytools.py provides several classes
+with useful functions:
 
 \li finding files with a prescribed suffix, etc.
 \li converting files and generating images
 \li showing images, showing the main log file, etc.
 
-
-\sbl_begin{remark}
-To use these functions in a notebook, make  sure sbl/python/SBL is in one's PYTHONPATH environment variable.
+<p> Such python modules can then be used directly from Jupyter -- just make
+sure  sure sbl/python/SBL is in one's PYTHONPATH environment variable:
 \verbatim
-from SBL import sbl_jupyter as sblj
-help(sblj)
+# Using the general python tools
+from SBL import SBL_pytools
+from SBL_pytools import SBL_pytools as sblpyt
+
+# Using python code specific to a package
+from SBL import Structural_motifs
+
+help(sblpyt)
 \endverbatim
-\sbl_end{remark}
+As an example, one may consult \sbl_ref_package{Structural_motifs} and the associated notebook.
+
 
 
 
 
 */
-

@@ -296,7 +296,7 @@ private:
   static std::vector<string>                   s_domains;
 
   //! Use CD filtration rather than SFD
-  static bool                                  s_cd_filtration;
+  static bool                                  s_sfd_filtration;
 
   //! @}
   // \name Constructor
@@ -341,7 +341,7 @@ private :
                                                            GraphModule* rigid_components_module);
 
   template <class PSAM>
-  static inline bool use_cd_filtration(PSAM* alignment_module) {return Self::s_cd_filtration; }
+  static inline bool use_sfd_filtration(PSAM* alignment_module) {return Self::s_sfd_filtration; }
 
   //! Initialize the Morse Theory based analyzer
   template <class GraphModule, class MTBAnalyzerModule>
@@ -454,7 +454,7 @@ T_Structural_motifs_workflow<Traits>::s_domains;
 
 template <class Traits>
 bool
-T_Structural_motifs_workflow<Traits>::s_cd_filtration = false;
+T_Structural_motifs_workflow<Traits>::s_sfd_filtration = false;
 
 template <class Traits>
 class T_Structural_motifs_workflow<Traits>::
@@ -614,7 +614,7 @@ add_workflow_options()
   this->m_options->add_options()
     ("dist-threshold",
      boost::program_options::value<double>(&this->s_threshold)->default_value(20),
-     "The maximum distance between two comparable points in the persistence diagrams. ")
+     "The maximum distance between two comparable points in the persistence diagrams (only for sfd filtrations). ")
     ("size-diff",
      boost::program_options::value<unsigned>(&this->s_size_diff)->default_value(10),
      "The maximum size difference between two comparable blocks"
@@ -625,11 +625,9 @@ add_workflow_options()
     ("domains",
      boost::program_options::value<std::vector<string> >(&this->s_domains)->multitoken()->default_value(std::vector<string>{"ALL"}, "ALL"),
      "Keep only the specified domains for the comparison. By default takes all.")
-    ("use-cd-filtration",
-     boost::program_options::bool_switch(&this->s_cd_filtration)->default_value(false),
-     "Use the conserved distances filtration rather than the space filling model. ");
-  //("no-popup-sfd", boost::program_options::bool_switch(&MTB_analyzer_SFD_module::get_no_popup())->default_value(false)->implicit_value(true),"Prevent the graphical display of the persistence diagram and the disconnectivity forest.")
-  //("no-popup-cd", boost::program_options::bool_switch(&MTB_analyzer_CD_module::get_no_popup())->default_value(false)->implicit_value(true),"Prevent the graphical display of the persistence diagram and the disconnectivity forest.");
+    ("use-sfd-filtration",
+     boost::program_options::bool_switch(&this->s_sfd_filtration)->default_value(false),
+     "Use the space filling model filtration rather than the conserved distances. ");
   this->m_workflow.add_options(this->m_options, false);
   
 }
@@ -641,6 +639,11 @@ start(int argc, char *argv[])
 {
   this->add_workflow_options();
   this->m_workflow.parse_command_line(argc, argv);
+
+  if(!Self::s_sfd_filtration) {
+    Self::s_threshold = 0;
+  }
+
   this->m_workflow.load();
   this->initialize();
   this->m_workflow.start();
@@ -1178,22 +1181,22 @@ build(void)
 
   //conditional flow
   this->m_workflow.template make_condition<Pairwise_structural_alignment_module,
-                                           Filtration_graph_CD_module,
-                                           Filtration_graph_SFD_module>
-    (m_alignment, &Self::template use_cd_filtration<Pairwise_structural_alignment_module>, //if the user has specified that we should use the rigid component graph
-     cd_one, &Self::template initialize_filtration_graph_one<Pairwise_structural_alignment_module, Filtration_graph_CD_module>, //use that module
-     sfd_one, &Self::template initialize_filtration_graph_one<Pairwise_structural_alignment_module, Filtration_graph_SFD_module>, //otherwise use the residue contact map module
-     "Use rigid component graph", 
+                                           Filtration_graph_SFD_module,
+                                           Filtration_graph_CD_module>
+    (m_alignment, &Self::template use_sfd_filtration<Pairwise_structural_alignment_module>, //if the user has specified that we should use the space filling model filtration
+     sfd_one, &Self::template initialize_filtration_graph_one<Pairwise_structural_alignment_module, Filtration_graph_SFD_module>, //use that module
+     cd_one, &Self::template initialize_filtration_graph_one<Pairwise_structural_alignment_module, Filtration_graph_CD_module>, //otherwise use the conserved distances module
+     "Use SFD filtration", 
      "Ordered set of residue pairs");
 
   //conditional flow
   this->m_workflow.template make_condition<Pairwise_structural_alignment_module,
-                                  Filtration_graph_CD_module,
-                                  Filtration_graph_SFD_module>
-    (m_alignment, &Self::template use_cd_filtration<Pairwise_structural_alignment_module>, //if the user has specified that we should use the rigid component graph
-     cd_two, &Self::template initialize_filtration_graph_two<Pairwise_structural_alignment_module, Filtration_graph_CD_module>, //use that module
-     sfd_two, &Self::template initialize_filtration_graph_two<Pairwise_structural_alignment_module, Filtration_graph_SFD_module>, //otherwise use the residue contact map module
-     "Use rigid component graph", 
+                                  Filtration_graph_SFD_module,
+                                  Filtration_graph_CD_module>
+    (m_alignment, &Self::template use_sfd_filtration<Pairwise_structural_alignment_module>, //if the user has specified that we should use the space filling model filtration
+     sfd_two, &Self::template initialize_filtration_graph_two<Pairwise_structural_alignment_module, Filtration_graph_SFD_module>, //use that module
+     cd_two, &Self::template initialize_filtration_graph_two<Pairwise_structural_alignment_module, Filtration_graph_CD_module>, //otherwise use the conserved distances module
+     "Use SFD filtration", 
      "Ordered set of residue pairs"); 
 
 

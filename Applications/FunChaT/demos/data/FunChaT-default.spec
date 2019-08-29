@@ -16,4 +16,4 @@ NFO p 3
 NFO v
 NFO l
 NFO allow-incomplete-chains
-NFO no-popup
+

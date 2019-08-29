@@ -192,6 +192,16 @@ the output of a process. The case study is as follows:
 </table>
 </center>
 
+
+\sbl_begin{remark} A module developed for a particular application
+typically inherit from Module_base.  Inheritance allows in particular
+to access the various generic options discussed above.  Consider for
+example the verbose level.  Once its value from Module_base has been
+retrieved, it can be passed to a specific algorithm so as to
+selectively dump the relevant information either into the std::cout
+stream, or in a file if verbose level 0 has been chosen.
+\sbl_end{remark}
+
 \subsection sec-application-module-base-applications-custom Customizing applications: workflow's traits class
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 

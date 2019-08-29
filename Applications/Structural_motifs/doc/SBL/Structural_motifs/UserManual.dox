@@ -19,7 +19,7 @@ polypeptide chains aim at identifying conserved structural motifs
 between structures.
 
 Global structural alignment methods often fail to exploit local
-properties, i.e.  locally conserved distances. Phrased differently, 
+properties, i.e.  locally conserved distances. Phrased differently,
 for similarity measures such as \eql{\lrmsd} (see
 \sbl_ref_package{Molecular_distances} and \sbl_ref_package{Molecular_distances_flexible}),
 large values  between two structures possibly obliterates regions
@@ -27,18 +27,18 @@ of smaller size and with a much better structural conservation.
 
 This package provides a method identifying locally conserved
 <em>structural motifs</em> shared by two polypeptide chains whose structure is
-known. In a nutshell, a structural motif 
+known. In a nutshell, a structural motif
 consists in two sets of a.a., one on each structure, such that
 the \eql{\lrmsd} of the motif is significantly smaller than that associated
 with a global alignment between the two structures:
 
 \anchor eq-lrmsdratio
 \sbl_begin{equation}
-\sbl_eqlc{\lRMSDRatio \leq \tau}  
+\sbl_eqlc{\lRMSDRatio \leq \tau}
 \sbl_end{equation}
 
 
-<p><b> Applications involving structural motifs.</b> 
+<p><b> Applications involving structural motifs.</b>
 Motifs may be used to compute combined
 \eql{\rmsd} as done in \sbl_ref_package{Molecular_distances_flexible} ,
 and/or investigate the homology between proteins using profile hidden
@@ -77,7 +77,7 @@ G-score \cite ritchie2012fast. See the package \sbl_ref_package{Iterative_alignm
 Denoting \eql{\distaij} the distance between the \eql{\Calpha} carbons of
 indices i and j on chain \eql{A}, and likewise on chain \eql{B}, an
 assessment of the matching is provided by the distance difference
-matrix (DDM), a \eql{N \times N} symmetric matrix whose 
+matrix (DDM), a \eql{N \times N} symmetric matrix whose
 entries, also called scores, are given by:
 
 \sbl_begin{equation}
@@ -85,7 +85,7 @@ entries, also called scores, are given by:
 \sbl_end{equation}
 
 Note that these distances qualify the conservation of distances
-between \eql{\Calpha} between the two structures. 
+between \eql{\Calpha} between the two structures.
 
 
 \subsection sec-Structural_motifs-step-two Step 2: Building the filtration and its space filling diagram
@@ -111,7 +111,7 @@ graphs the <em>conserved distances (CD) filtration</em>.
 Molecular models defined by union of balls are called space filling diagrams (SFD).
 Geometric and topological properties of such diagrams
 are encoded in the so-called
-  \eql{\alpha}-complex 
+  \eql{\alpha}-complex
 (see \sbl_ref_package{Alpha_complex_of_molecular_model} ,
 as well as \sbl_ref_package{Space_filling_model_surface_volume} ).
 
@@ -119,7 +119,7 @@ Upon sorting the scores \eql{\scoreij} by ascending value, define the
 <em>absolute \eql{\Calpha}</em> rank of a given a.a. as the smallest
 index of a score involving that \eql{\Calpha}.
 Finally, let the <em>\eql{\Calpha}</em> rank of a given a.a.
-be the index of its absolute <em>\eql{\Calpha}</em> rank 
+be the index of its absolute <em>\eql{\Calpha}</em> rank
 (see details in \cite cazals2018multiscale ).
 
 
@@ -158,17 +158,33 @@ Denote \eql{a \in \persDiagA} and \eql{b\in \persDiagB} two such points.
 We say that \eql{a} and \eql{b} are comparable if the
 Euclidean distance between the two points (computed by using their
 respective birth and death dates as coordinates) is below a given
-threshold \eql{\tau_{PD}}. 
+threshold \eql{\tau_{PD}}.
 
 
 When two points are comparable, we identify motifs as follows:
 
-\li First, we compute the connected components associated to the sublevel set
-of the graph (CD filtration), or SFD (SFD filtration).
 
-\li Second, we perform a structural alignment between all pairs of connected components.
+<ul>
+<li> First, we compute the connected components associated to the sublevel set of the graph (CD filtration), or SFD (SFD filtration).</li>
 
-\li Third,  we selected the alignments satisfying the \latex{\lrmsd} ratio of Eq. \ref eq-lrmsdratio .
+<li> Second, we perform a structural alignment between all pairs of connected components. We distinguish the cases of homologous proteins and that of conformations:
+<ul>
+<li> Homologous proteins: the aligner used is that used to compute the seed alignment.
+</li>
+<li> Conformations: the sequences being identical, the alignment is
+ trivial.  To enlarge the size of motifs, we perform a one step
+ clustering of c.c. using the D-family matching algorithm from
+ \sbl_ref_package{D_family_matching}.  In a nutshell, this method
+ finds a many-to-many correspondence between connected
+ components.
+</li>
+</ul>
+
+<li> Third, we selected the alignments satisfying the \latex{\lrmsd}
+ratio of Eq. \ref eq-lrmsdratio .</li>
+</ul>
+
+
 
 \sbl_begin{remark}
 Practically, we impose constraints on motifs:
@@ -179,7 +195,7 @@ Practically, we impose constraints on motifs:
 </ul>
 \sbl_end{remark}
 
-\sbl_begin{remark} 
+\sbl_begin{remark}
 Note that for a given structure, a structural motif is not necessarily
 connected, neither on the structure, nor on the sequence. This stems
 from the fact that a motif is defined upon performing a structural
@@ -188,6 +204,7 @@ SFD filtration).  In practice, though, motifs are generally connected
 on the structure, but not on the sequence. See details in the
 companion paper \cite cazals2018multiscale .
 \sbl_end{remark}
+
 
 
 \subsection sec-motifs-assessment Step 4: Filtering structural motifs
@@ -233,7 +250,7 @@ As explained above, the detection of motifs hinges on two ingredients:
  two conformations of the same protein, the trivial identity alignment
  is used.
 
-\li A filtration. We use two options: the filtration of 
+\li A filtration. We use two options: the filtration of
 conserved distances (CD), and the filtration based on  space filling diagrams (SFD).
 
 Combining these yields four methods:
@@ -245,7 +262,7 @@ Combining these yields four methods:
 
 These four methods  are implemented within the following
 executables:  each giving access to the CD and SFD
-filtrations: 
+filtrations:
 
 \li \latex{\sblsmotifsapurva}: structural motifs for proteins,  using the \latex{\apurva} aligner
 \li \latex{\sblsmotifskpax}:  structural motifs for proteins,  using the \latex{\kpax} aligner
@@ -260,8 +277,8 @@ The results of these two bonus calculations are always output.
 \subsection sec-structural-motifs-using-main-spec Main specifications
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-We illustrate how to run the program on one executable, namely sbl-structural-motifs-conformations.exe .
-The other executables are used in the same manner. 
+We illustrate how to run the program on one executable since all
+behave in the same manner.
 
 <b>Input.</b> In a nutshell:
 
@@ -285,6 +302,16 @@ ranges and the residue sequence number ranges (examples below).
 \sbl_program_option{--load-domains, The domains spec file. Domains are defined as residue sequence number ranges. }
 \sbl_end{options}
 
+<p> Example command line for two conformations--launched from the demos directory:
+\verbatim
+sbl-structural-motifs-conformations.exe --dist-threshold 10 --lrmsd-threshold 0.5 --size-diff 5 --allow-incomplete-chains       --pdb-file data/1SVB.pdb --chains A --pdb-file data/1URZ.pdb --chains A --directory-output exple-conformations-cd  -v 2
+\endverbatim
+
+<p> Example command line for two proteins--launched from the demos directory:
+\verbatim
+sbl-structural-motifs-chains-kpax.exe --motif-size 10 --lrmsd-threshold 0.8 --allow-incomplete-chains -p 4 --pdb-file fatcat2003/1FXI.pdb --chains A --pdb-file fatcat2003/1UBQ.pdb --chains A --directory-output exple-proteins-cd -v 2
+\endverbatim
+
 \sbl_begin{remark} If no domains are specified using the --load-domains option,
 the executable searches for a file with the same prefix as the PDB file but with
 the .dom extension in the PDB file directory.  \sbl_end{remark}
@@ -297,18 +324,20 @@ along with a PyMol script that can be used to visualize them:
 
 \li Alignment file, txt file, suffix __alignment.txt :  the initial alignment, for re-running purposes.
 
-\li Motifs, xml file, suffix __persistent_motifs.xml : XML Archive of all the found structural motifs
+\li Motifs, xml file, suffix __persistent_motifs.xml : XML Archive of all the found structural motifs.
+Nb: the python module Structural_motifs defines classes to parse this file and retrive
+the information on motifs. See also the script sbl-structural-motifs-analyzer.py, described below.
 
-\li Motifs graph, xml file, suffix motif_graph.xml: 
+\li Motifs graph, xml file, suffix motif_graph.xml:
 XML Archive of the so-called motif graph (see \sbl_ref_package{Molecular_distances_flexible})
 
-\li Motifs diagram, GraphViz file, suffix hasse_diagram_one.dot: 
+\li Motifs diagram, GraphViz file, suffix hasse_diagram_one.dot:
 Hasse diagram of motifs. Each motif is identified with a unique index.
 
 \li Pymol scripts, python file, suffix .py: one script for each structural
 motif, as discussed below.
 
-\sbl_begin_fig{Results_blocks.png, Rigid blocks: Two main blocks found by the executable, fig-rigid-blocks-results, 300} 
+\sbl_begin_fig{Results_blocks.png, Rigid blocks: Two main blocks found by the executable, fig-rigid-blocks-results, 300}
 
 Images generated using the outputted pymol scripts.
 \sbl_end_fig
@@ -337,12 +366,100 @@ run results/conformations-sf/sbl-structural-motifs-conformations__block_8_script
 \sbl_end_fig
 
 \sbl_begin{remark}
-PyMol scripts for viewing the final iterative alignment are also outputted (sbl-structural-motifs-conformations__iterative_alignment.py). 
+PyMol scripts for viewing the final iterative alignment are also outputted (sbl-structural-motifs-conformations__iterative_alignment.py).
 \sbl_end{remark}
 
 \subsection sec-Structural_motifs-impl-vmd Using the VMD script
 
 To be developed.
+
+
+\subsection sec-Structural_motifs-impl-python Using python scripts
+
+The package provides two python scripts:
+
+<p><b>sbl-structural-motifs-computer.py.</b></p> Consider a list of
+four-tuples, namely {(pdbid1, chain1, pdbid2, chain2)}, listed in a
+text file.  The following call uses \latex{\sblsmotifskpax} and/or
+\latex{\sblsmotifsapurva} (see option -a) to perform a motif
+calculation for each four-tuple:
+
+\verbatim
+sbl-structural-motifs-computer.py -i fatcat2003 -f fatcat2003/fatcat2003--small.txt -a three
+\endverbatim
+
+<p><b>sbl-structural-motifs-analyzer.py.</b></p> The scatter plots for
+motifs indicate motif ids, and the associated Hasse diagram (one for
+each molecule) also indicates how motifs are nested. The following
+script processes a directory generated by the previous script, and
+proposes two analysis:
+
+\li If one motif index is given: the list of resids in this motif is printed.
+
+\li If two motif indices are given, the symmetric difference between
+the corresponding lists of resids is printed. This analysis eases the
+interpretation of Hasse diagrams.
+
+The following call lists the resids found in the motif whose id is 5:
+\verbatim
+dulfer-fcazals> ./sbl-structural-motifs-analyzer.py -d results/apurva/1CID.pdb-A--2RHE.pdb-A -m 5
+Motif file is results/apurva/1CID.pdb-A--2RHE.pdb-A/sbl-structural-motifs-chains-apurva__persistent_motifs.xml
+Log file is results/apurva/1CID.pdb-A--2RHE.pdb-A/sbl-structural-motifs-chains-apurva__log.txt
+Initial alignment size: 103.0
+Initial alignment lRMSD: 3.944686
+XML: 1 / 1 files were loaded
+
+('Motif indices:', [1, 2, 3, 4, 5, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18])
+('Motif lrmsds:', [1.715135302837146, 3.027206911843852, 2.794978851169716, 3.03162145728718, 1.4790716539949267, 1.7351701619296112, 1.695979267778361, 2.9667660204140045, 3.0269885774433014, 2.689248812159066, 3.031806753459111, 2.739264842927472, 1.6532866267424344, 2.871028387233174, 3.031927685048948, 3.0744944632903914])
+('Motif sizes:', [34, 77, 47, 63, 12, 17, 19, 40, 68, 52, 75, 50, 32, 44, 66, 61])
+
+List of the 12 resids in molecule 1 for motif index 5:
+[9, 10, 13, 16, 26, 31, 73, 83, 95, 96, 97, 98]
+12 resids in molecule 2 for motif index 5:
+[14, 15, 18, 21, 32, 37, 73, 83, 97, 98, 99, 100]
+dulfer-fcazals>
+\endverbatim
+
+The following call compares the lists of resids associated with two
+motif ids -- which is especially useful to investigate the
+relationship between motifs of interest identified on the Hasse
+diagram of motifs:
+\verbatim
+dulfer-fcazals> ./sbl-structural-motifs-analyzer.py -d results/apurva/1CID.pdb-A--2RHE.pdb-A -m 5 -n 7
+Motif file is results/apurva/1CID.pdb-A--2RHE.pdb-A/sbl-structural-motifs-chains-apurva__persistent_motifs.xml
+Log file is results/apurva/1CID.pdb-A--2RHE.pdb-A/sbl-structural-motifs-chains-apurva__log.txt
+Initial alignment size: 103.0
+Initial alignment lRMSD: 3.944686
+XML: 1 / 1 files were loaded
+
+('Motif indices:', [1, 2, 3, 4, 5, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18])
+('Motif lrmsds:', [1.715135302837146, 3.027206911843852, 2.794978851169716, 3.03162145728718, 1.4790716539949267, 1.7351701619296112, 1.695979267778361, 2.9667660204140045, 3.0269885774433014, 2.689248812159066, 3.031806753459111, 2.739264842927472, 1.6532866267424344, 2.871028387233174, 3.031927685048948, 3.0744944632903914])
+('Motif sizes:', [34, 77, 47, 63, 12, 17, 19, 40, 68, 52, 75, 50, 32, 44, 66, 61])
+
+List of the 12 resids in molecule 1 for motif index 5:
+[9, 10, 13, 16, 26, 31, 73, 83, 95, 96, 97, 98]
+12 resids in molecule 2 for motif index 5:
+[14, 15, 18, 21, 32, 37, 73, 83, 97, 98, 99, 100]
+
+List of the 17 resids in molecule 1 for motif index 7:
+[9, 10, 13, 16, 25, 26, 28, 31, 60, 67, 73, 83, 84, 95, 96, 97, 98]
+17 resids in molecule 2 for motif index 7:
+[14, 15, 18, 21, 31, 32, 34, 37, 59, 66, 73, 83, 84, 97, 98, 99, 100]
+
+[molecule1] Symmetric differences, sizes 0 12 5
+
+Symmetric differences, items:
+('A minus B:', [])
+('A intersection B:', [9, 10, 13, 16, 26, 31, 73, 83, 95, 96, 97, 98])
+('B minus A', [25, 28, 60, 67, 84])
+
+[molecule2] Symmetric differences, sizes 0 12 5
+
+Symmetric differences, items:
+('A minus B:', [])
+('A intersection B:', [14, 15, 18, 21, 32, 37, 73, 83, 97, 98, 99, 100])
+('B minus A', [31, 34, 59, 66, 84])
+\endverbatim
 
 \section sec-Structural_motifs-impl Implementation and functionalities
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -376,7 +493,7 @@ structure. .
 
 
 
-These two classes allow to switch between the different types of filtration. 
+These two classes allow to switch between the different types of filtration.
 
 \subsection sec-Structural_motifs-impl-mod Modules
 
@@ -391,7 +508,7 @@ structural alignment between the two input structures and the
 \eql{s_{ij}} ordering.  In the second mode, it simply computes an
 alignment and a \eql{\lrmsd}. This is necessary for step 4.
 
-\li SBL::Modules::T_Filtration_graph_module<\sbl_tparam{ModuleTraits}> is the module associated with the previously defined classes. It is used for step 2 of the computation. 
+\li SBL::Modules::T_Filtration_graph_module<\sbl_tparam{ModuleTraits}> is the module associated with the previously defined classes. It is used for step 2 of the computation.
 
 The package also uses the following modules:
 
@@ -399,18 +516,17 @@ The package also uses the following modules:
 
 \li SBL::Modules::T_RMSD_comb_edge_weighted_module<\sbl_tparam{ModuleTraits}> is used to compute the \latex{\rmsdcomb} from the list of structural motifs found in the previous steps.
 
-\li SBL::Modules::T_Iterative_alignment_module<\sbl_tparam{ModuleTraits}> is used to seed an iterative aligner with the previously computed structural motifs. 
+\li SBL::Modules::T_Iterative_alignment_module<\sbl_tparam{ModuleTraits}> is used to seed an iterative aligner with the previously computed structural motifs.
 
 \sbl_begin{remark}
-  SBL::Modules::T_Iterative_alignment_module<\sbl_tparam{ModuleTraits}> was created as a new module in this package because it goes beyond the use cases of the module in \sbl_ref_package{Iterative_alignment}.  
+  SBL::Modules::T_Iterative_alignment_module<\sbl_tparam{ModuleTraits}> was created as a new module in this package because it goes beyond the use cases of the module in \sbl_ref_package{Iterative_alignment}.
 \sbl_end{remark}
 
 T_Structural_motifs_workflow:
 
-\anchor fig-rb-workflow 
+\anchor fig-rb-workflow
 
-\dotfile "sbl-structural-motifs-chains-apurva__workflow.dot" 
-
+\dotfile "sbl-structural-motifs-chains-apurva__workflow.dot"
 
 \section sec-structural-motifs-using-jupyter   Jupyter demo
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}

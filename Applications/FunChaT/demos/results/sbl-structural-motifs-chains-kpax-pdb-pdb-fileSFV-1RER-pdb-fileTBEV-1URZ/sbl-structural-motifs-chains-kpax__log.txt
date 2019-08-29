@@ -1,4 +1,4 @@
-Running:  /user/rtetley/home/projects/proj-soft/sbl/Applications/Structural_motifs/src/Structural_motifs/build/sbl-structural-motifs-chains-kpax.exe --pdb-file=/run/netsop/u/home-sam/home/rtetley/projects/proj-soft/sbl/Applications/FunChaT/demos/data/pdb/SFV-1RER.pdb --pdb-file=/run/netsop/u/home-sam/home/rtetley/projects/proj-soft/sbl/Applications/FunChaT/demos/data/pdb/TBEV-1URZ.pdb --chains=A --chains=A -p3 -v -l --allow-incomplete-chains --no-popup
+Running:  /user/rtetley/home/projects/proj-soft/sbl/Applications/Structural_motifs/src/Structural_motifs/build/sbl-structural-motifs-chains-kpax.exe --pdb-file=/run/netsop/u/home-sam/home/rtetley/projects/proj-soft/sbl/Applications/FunChaT/demos/data/pdb/SFV-1RER.pdb --pdb-file=/run/netsop/u/home-sam/home/rtetley/projects/proj-soft/sbl/Applications/FunChaT/demos/data/pdb/TBEV-1URZ.pdb --chains=A --chains=A -p3 -v -l --allow-incomplete-chains
 
 Annotations Loader
 Statistics:
