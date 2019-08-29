@@ -83,7 +83,7 @@
 #endif
 
 #ifndef _SBL_IO_BASE_LOADER_FOR_CONFORMATION_AND_TOPOLOGY_HPP_
-#include <SBL/IO/Base_for_molecular_conformation_and_topology_loaders.hpp>
+#include <Atomic_filters_and_flags_for_loaders.hpp>
 #endif
 
 #include<SBL/Models/Conformation_traits.hpp>
