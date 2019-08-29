@@ -82,6 +82,10 @@
 #include <boost/regex.hpp>
 #endif
 
+#ifndef _SBL_IO_BASE_LOADER_FOR_CONFORMATION_AND_TOPOLOGY_HPP_
+#include <SBL/IO/Base_for_molecular_conformation_and_topology_loaders.hpp>
+#endif
+
 #include<SBL/Models/Conformation_traits.hpp>
 
 namespace SBL
@@ -141,7 +145,7 @@ namespace SBL
 	      class ConformationBuilder = T_Conformation_builder_cartesian_default<ConformationType>,
 	      class ESBTLMolecularSystem = ESBTL::Molecular_system<ESBTL::Default_system_items, ESBTL::CGAL::EPIC_kernel_with_atom::Point_3>, 
 	      class PDBLineFormat = ESBTL::PDB::Line_format<> >
-    class T_Conformations_file_loader : public SBL::IO::Loader_base
+    class T_Conformations_file_loader : public SBL::IO::T_Base_loader_for_conformation_and_topology
     {
 
       //Types
@@ -190,8 +194,7 @@ namespace SBL
 	  OP_MAX = 4,
 	  OP_MIN = 5,
 	  OP_LIST = 6
-	}; //enum to select the occupancy policy
-      struct Is_loaded_atom;
+        }; //enum to select the occupancy policy
 
       //! Selector checking wheter an atom has to be included in a ESBTL molecular system or not.
       typedef ESBTL::Generic_line_selector<Is_loaded_atom>            PDB_line_selector_one_system;
@@ -212,14 +215,7 @@ namespace SBL
       static std::vector<std::string>                    s_xtc_file_names;
 #endif
       
-      //! Tag checking that water molecules are loaded.
-      static  bool                                        s_load_water;
 
-      //! Tag checking that atoms not specified for any system are loaded in a supplemental system.
-      static  bool                                        s_load_hetatms;
-
-      //! Tag checking that hydrogen is loaded.
-      static bool                                        s_load_hydrogens;
 
       //! Specification of an alternate selection.
       static char                                        s_alternate_selected;
@@ -283,17 +279,9 @@ namespace SBL
 
       inline size_t get_number_of_models()const;
 
-      //! Check that water molecules are loaded.
-      inline bool is_loaded_water(void)const;
 
       inline void set_occupancy_policy(unsigned policy);
 
-      inline void set_loaded_water(bool b);
-
-      //! Check that hydrogen are loaded.
-      inline bool is_loaded_hydrogen(void)const;
-
-      inline void set_loaded_hydrogen(bool b);
 
       inline void set_loaded_chains(const std::string& loaded_chains);
 
@@ -368,50 +356,6 @@ namespace SBL
 
     //Implementation
 
-    template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
-    struct T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::
-      Is_loaded_atom
-    {
-      bool m_load_water;
-
-      bool m_load_hydrogen;
-
-      bool m_load_heteroatom;
-
-      std::string m_loaded_chains;
-
-      inline Is_loaded_atom(bool load_water, bool load_hydrogen, bool load_heteroatom, const std::string& loaded_chains = "")
-	: m_load_water(load_water),
-	  m_load_hydrogen(load_hydrogen),
-	  m_load_heteroatom(load_heteroatom),
-	  m_loaded_chains(loaded_chains)
-      {
-      }
-
-      // Operator returning a bool stating whether the atom will be embeded -- depending on its nature
-      // and the options passed to the loader
-      template <class Atom>
-      inline  bool operator()(const Atom& atom)const
-      {
-          // (TOD) Bug correction: 
-          //The particle is checked for being a heteroatom and hydrogen and embedded only if both are authorized
-          if(!this->m_loaded_chains.empty())
-            if(this->m_loaded_chains.find_first_of(ESBTL::get_chain_identifier(atom)) == std::string::npos)
-              return false;
-          else if(atom.first.is_hetatm()){
-              if(ESBTL::is_hydrogen(atom))
-                  return this->m_load_hydrogen && this->m_load_heteroatom;
-              return this->m_load_heteroatom;
-
-          }
-          else if(ESBTL::is_hydrogen(atom))
-          return this->m_load_hydrogen;
-          else if(ESBTL::is_water(atom))
-            return this->m_load_water;
-
-	return true;
-      }
-    };//end struct Is_loaded_atom
 
     template <class ConformationType, class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
     std::vector<std::string> T_Conformations_file_loader<ConformationType, ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::s_pdb_file_names;
@@ -423,15 +367,6 @@ namespace SBL
     template <class ConformationType, class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
     std::vector<std::string> T_Conformations_file_loader<ConformationType, ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::s_xtc_file_names;
 #endif
-    
-    template <class ConformationType, class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
-    bool T_Conformations_file_loader<ConformationType, ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::s_load_water = false;
-
-    template <class ConformationType, class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
-    bool T_Conformations_file_loader<ConformationType, ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::s_load_hetatms = false;
-
-    template <class ConformationType, class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
-    bool T_Conformations_file_loader<ConformationType, ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::s_load_hydrogens = false;
 
     template <class ConformationType, class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
     char T_Conformations_file_loader<ConformationType, ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::s_alternate_selected = ' ';
@@ -454,7 +389,6 @@ namespace SBL
     template <class ConformationType, class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
     T_Conformations_file_loader<ConformationType, ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
     T_Conformations_file_loader(void)
-      : Base()
     {
     }
 
@@ -479,15 +413,15 @@ namespace SBL
 #endif
 	
 	("water,w", 
-	 boost::program_options::bool_switch(&Self::s_load_water)->implicit_value(true)->default_value(false), 
+         boost::program_options::bool_switch(&Self::s_is_loaded_water)->implicit_value(true)->default_value(false),
 	 "Load water molecules (default is false).")
 
 	("hetatoms",
-	 boost::program_options::bool_switch(&Self::s_load_hetatms)->implicit_value(true)->default_value(false),
+         boost::program_options::bool_switch(&Self::s_is_loaded_hetatoms)->implicit_value(true)->default_value(false),
 	 "Load hetero-atoms (default is false).")
 
 	("hydrogens", 
-	 boost::program_options::bool_switch(&Self::s_load_hydrogens)->implicit_value(true)->default_value(false),
+         boost::program_options::bool_switch(&Self::s_is_loaded_hydrogens)->implicit_value(true)->default_value(false),
 	 "Load hydrogens (default is false).")
 
 	("alternate,a",
@@ -550,13 +484,6 @@ namespace SBL
       Self::s_model_number = i;
     }
 
-    template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
-    bool
-    T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::
-    is_loaded_water(void)const
-    {
-      return Self::s_load_water;
-    }
 
     template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
     void
@@ -566,29 +493,6 @@ namespace SBL
       Self::s_occupancy_mode = policy;
     }
 
-    template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
-    void
-    T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::
-    set_loaded_water(bool b)
-    {
-      Self::s_load_water = b;
-    }
-
-    template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
-    bool
-    T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::
-    is_loaded_hydrogen(void)const
-    {
-      return Self::s_load_hydrogens;
-    }
-
-    template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
-    void
-    T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::
-    set_loaded_hydrogen(bool b)
-    {
-      Self::s_load_hydrogens = b;
-    }
 
     template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
     void
@@ -676,11 +580,11 @@ namespace SBL
       for(unsigned i = 0; i < Self::s_points_file_names.size(); i++)
 	prefix_oss << this->get_output_prefix_from_points(Self::s_points_file_names[i]);
 	      
-      if(Self::s_load_water)
+      if(Self::s_is_loaded_water)
 	prefix_oss << "_w_";
-      if(Self::s_load_hetatms)
+      if(Self::s_is_loaded_hetatoms)
 	prefix_oss << "_hetatms_";
-      if(Self::s_load_hydrogens)
+      if(Self::s_is_loaded_hydrogens)
 	prefix_oss << "_hydrogens_";
       if(Self::s_alternate_selected != ' ')
 	prefix_oss << "_a_" << Self::s_alternate_selected << "_";
@@ -772,7 +676,7 @@ namespace SBL
     load_conformation_from_pdb(const std::string& pdb_file_name, ConformationBuilder& builder)const
     {
       std::vector<ESBTLMolecularSystem> systems;
-      PDB_line_selector_one_system selector(Is_loaded_atom(Self::s_load_water, Self::s_load_hydrogens, Self::s_load_hetatms, Self::s_loaded_chains));
+      PDB_line_selector_one_system selector(Is_loaded_atom(Self::s_is_loaded_water, Self::s_is_loaded_hydrogens, Self::s_is_loaded_hetatoms, Self::s_loaded_chains));
       All_atom_system_builder system_builder(systems, selector.max_nb_systems());
       ESBTL::Line_reader_with_info<PDBLineFormat, PDB_line_selector_one_system, All_atom_system_builder> reader(selector,system_builder);
       bool reading_ok = false;
@@ -831,7 +735,7 @@ namespace SBL
     get_number_of_models(const std::string& pdb_file_name)const
     {
       std::vector<ESBTLMolecularSystem> systems;
-      PDB_line_selector_one_system selector(Is_loaded_atom(Self::s_load_water, Self::s_load_hydrogens, Self::s_load_hetatms, Self::s_loaded_chains));
+      PDB_line_selector_one_system selector(Is_loaded_atom(Self::s_is_loaded_water, Self::s_is_loaded_hydrogens, Self::s_is_loaded_hetatoms, Self::s_loaded_chains));
       All_atom_system_builder system_builder(systems, selector.max_nb_systems());
       ESBTL::Line_reader_with_info<PDBLineFormat, PDB_line_selector_one_system, All_atom_system_builder> reader(selector,system_builder);
       bool reading_ok = false;
@@ -885,7 +789,7 @@ namespace SBL
       assert(boost::regex_search(Self::s_pdb_file_names[0], reg));
       std::string pdb_file_name=Self::s_pdb_file_names[0];
       std::vector<ESBTLMolecularSystem> systems;
-      PDB_line_selector_one_system selector(Is_loaded_atom(Self::s_load_water, Self::s_load_hydrogens, Self::s_load_hetatms, Self::s_loaded_chains));
+      PDB_line_selector_one_system selector(Is_loaded_atom(Self::s_is_loaded_water, Self::s_is_loaded_hydrogens, Self::s_is_loaded_hetatoms, Self::s_loaded_chains));
       All_atom_system_builder system_builder(systems, selector.max_nb_systems());
       ESBTL::Line_reader_with_info<PDBLineFormat, PDB_line_selector_one_system, All_atom_system_builder> reader(selector,system_builder);
       bool reading_ok = false;
