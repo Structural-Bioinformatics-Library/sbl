@@ -82,8 +82,8 @@
 #include <boost/regex.hpp>
 #endif
 
-#ifndef _SBL_IO_BASE_LOADER_FOR_CONFORMATION_AND_TOPOLOGY_HPP_
-#include <SBL/IO/Base_for_molecular_conformation_and_topology_loaders.hpp>
+#ifndef _SBL_IO_ATOMIC_FILTERS_AND_FLAGS_FOR_LOADERS_HPP_
+#include <SBL/IO/Atomic_filters_and_flags_for_loaders.hpp>
 #endif
 
 #include<SBL/Models/Conformation_traits.hpp>
@@ -145,7 +145,7 @@ namespace SBL
 	      class ConformationBuilder = T_Conformation_builder_cartesian_default<ConformationType>,
 	      class ESBTLMolecularSystem = ESBTL::Molecular_system<ESBTL::Default_system_items, ESBTL::CGAL::EPIC_kernel_with_atom::Point_3>, 
 	      class PDBLineFormat = ESBTL::PDB::Line_format<> >
-    class T_Conformations_file_loader : public SBL::IO::T_Base_loader_for_conformation_and_topology
+    class T_Conformations_file_loader : public SBL::IO::Atomic_filters_and_flags_for_loaders
     {
 
       //Types
