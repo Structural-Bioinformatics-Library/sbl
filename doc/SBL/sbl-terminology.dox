@@ -16,30 +16,20 @@ We now introduce the general terminology used throughout the library.
 
 
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-\section sec-SSM  Generalities: Molecular Structures, Geometry and Systems
+\section sec-SSM  Generalities on molecular systems: geometry, topology, annotations
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\subsection def-molecular-structure Molecular structure
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+The description of a molecular system encompasses three aspects:
 
+todo tod: why these 3 groups?
 
+\li Geometry: positions of atoms in space
+\li Topology: description of the covalent graph
+\li Annotations: properties used in  specific context.
 
-
-A <b> molecular structure </b> is a representation of one or more
-molecules made of <b> particles </b>, namely atoms, or pseudo-atoms
-for coarse-grain models.  The description of a molecular structure has
-two components: the \sbl_ref{def-molecular-geometric-model} and the
-\sbl_ref{def-molecular-system}, as described below.
-
-<p>In short:
-<center>
-  <b>Molecular structure = Molecular Geometric Model + Molecular System.
-    </b>
-</center>
 
 \subsection def-molecular-geometric-model Molecular Geometric Model
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
 
 By <b> molecular geometric model </b>, we refer to the three-dimensional
 arrangement of the particles constituting a molecule or a complex.
@@ -59,6 +49,292 @@ In the \SBL, models are typically used in applications gathered in
 eponymous parts. For example, space filling models, defined in section
 \ref sec-SFM, are used in the part of the library using such models
 i.e. \sbl_ref{sbl-applications-sfm}.
+
+
+todo tod add 2 more subsections on topo and annotations
+
+  
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\section sec-SFM Geometry: Space Filling Models
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+A space filling model is a molecular geometric model where each
+particle is represented by a 3D ball.  Such models are of special
+interest to represent molecular surfaces and volumes, as well as
+interfaces.  In the \SBL, applications using space filling models are grouped
+in the Applications page \ref sbl-applications-sfm .
+
+<p> In the sequel, we review some basic facts about these models.  For
+a discussion of such models from the biophysical standpoint, the
+reader may consult \cite gerstein2002protein as well as 
+\cite gavezzoti2007molecular and the references therein. For a treatment of
+selected aspects of such models, \eql{\alpha}-shapes in particular,
+the reader may consult \cite he-gtmg-01.
+
+\subsection def-space-filling-model Space Filling Models: Notations
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+A finite family of balls is denoted \sbl_eql{\balls}, the \sbl_eql{i}-th ball
+is denoted \sbl_eql{\balli}, and its bounding sphere \sbl_eql{\spherei}. The
+union of the balls in \sbl_eql{\balls} is denoted \sbl_eql{\sfmballs}:
+
+<center>
+\sbl_eql{\sfmballs = \bigcup_\balls\balli}. 
+</center>
+
+The boundary operator is denoted
+\sbl_eql{\boundary{}}. For example, \sbl_eql{\boundary{\balli}} is exactly the
+sphere \sbl_eql{\spherei}. Also, the boundary of the space filling model
+of \sbl_eql{\balls} is denoted \sbl_eql{\boundary{\sfmballs}}.
+
+
+We note that in the \SBL, space filling models are key in the following two packages:
+
+\li \sbl_ref_package{Alpha_complex_of_molecular_model} 
+
+\li \sbl_ref_package{Union_of_balls_boundary_3} 
+
+
+
+\subsection def-atomic-radii Atomic Radii and Group Radii
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+In a space filling model, the radius of a particle typically depends on
+the atomic type and on its covalent environment.
+
+In dealing with crystal structures, the radii may be adapted, depending
+on the presence or not of hydrogen atoms. When all H atoms have not
+been reported, which is in general the case, a common strategy
+consists of using so-called <b> group radii</b>: the group radius of
+one heavy atom accounts for its own size together with that of the H
+atoms it is covalently bonded to, see \cite janin1975principles .
+
+In the \SBL, the radii of particles are annotations attached to the
+particles, loaded from a file specifying the radius for each particle
+type.  In particular, the class
+SBL::Models::T_Radius_annotator_for_particles_with_annotated_name
+allows:
+
+<ul>
+<li> to load the radii from a specification file, or to load default
+radii if no file is given (default radii are the ones from \cite janin1975principles ,
+see SBL::Models::T_Radius_annotator_for_particles_with_annotated_name),</li>
+
+<li> to add a constant value to all loaded radii (e.g for accounting
+for a water probe, by adding 1.4 to all radii, see section \ref def-SAS-model),</li>
+
+<li> to set the radius of an input particle.</li>
+</ul>
+
+For atoms, two group radii are available: from Chothia et al in 1975
+\cite chothia1975structural (the default ones, available <a
+href="../../../../include/SBL/Models/Chothia_1975_atom_group_radii.txt">here</a>),
+and from Tsai et al in 1999 \cite gerstein-packing-99 (avalaible <a
+href="../../../../include/SBL/Models/Tsai_1999_atomic_group_radii.txt">here</a>). When
+using pseudo-atoms representing the residues, there is one radius per
+residue type. The radius of an amino acid is computed as the radius of
+a 3D sphere from the average volume of the residue \cite richards1977areas
+(available <a
+href="../../../../include/SBL/Models/Richards_1977_amino_acids_group_radii.txt">here</a>).
+
+\sbl_begin{remark}(Advanced) Space filling models are best studied
+using the \eql{\alpha}}-complex.  In the \eql{\alpha}-complex, the
+simplices are tagged exterior, singular, regular, or interior.  The
+case of 0-simplices i.e. vertices is of special interest.  Indeed,
+depending on the atomic radii used, vertices corresponding to hydrogen
+atoms may be hidden or exterior. The first case corresponds to a
+hydrogen atom which does not have a Voronoi cell in the power diagram.
+The second one corresponds to a hydrogen atom which has a cell, yet,
+such that the restriction of this ball is empty. Such cases are rarely
+found and should trigger a careful inspection of the atomic
+coordinates.  
+\sbl_end{remark}
+
+\subsection def-SAS-model Solvent Accessible Model
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The <b> Solvent Accessible Model (SAM) </b> is a molecular geometric
+model where the particle radii are expanded by the mean radius of a
+water molecule (circa \sbl_eql{1.4\AA}). Doing so results in a <b>
+space filling model</b>, where particles nearby in 3D space, yet,
+not covalently linked, intersect.
+
+The <b> Solvent Accessible Surface (SAS) </b> of a SAM is the
+boundary of the balls defining the SAM. The SAS consists of spherical
+polygons, circle arcs (found at the intersection of two spheres), and
+vertices (found at the intersection of three spheres), as defined in the package \sbl_ref_package{Union_of_balls_boundary_3}. The area of the
+SAS is called the <b> Solvent Accessible Surface Area (SASA) </b>.
+
+\subsection def-bsa-core-rim-models Interfaces, Buried Surface Area,  and Core-rim Models
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Consider two partners \sbl_eql{A} and \sbl_eql{B} forming a complex
+\sbl_eql{C=A\cup B}. One classical way to identify the interface
+particles of this complex, using the SAM of \sbl_eql{C}, is the
+following: any particle contributing to the SAS of its subunit, part
+of this exposed surface being covered in the complex \sbl_eql{C}. Phrased
+differently, the particle contributes to the SAS of its subunit, but
+part (possibly all) of this surface is covered by the partner. The
+<b> buried surface area (BSA)</b> of the complex is defined by:
+
+\sbl_eql{BSA(A \cup B) =  
+\marea{SAS(A)}+\marea{SAS(B)} - \marea{SAS(A\cup B)} }
+
+See also the  \sbl_ref_package{Buried_surface_area} package for more details.
+
+Using this model, the <b> core </b> and the <b> rim </b> of an interface are
+easily defined \cite llc-jj-aspprs-99 : the <b> rim </b> consists of the
+particles retaining solvent accessibility in the complex, while the core
+consists of the particles which are buried in the complex.
+
+This model is related to Voronoi models of <b>interfaces</b> \cite cpj-rdppi-06 ,
+\cite bgnc-svipp-09 , and \cite pp-interf-algos:10 , which may
+be seen as improvements in several respects, in particular:
+
+<ul>
+<li> selected particles which are buried in their own sub-unit can be found
+at the interface.</li>
+
+<li> the binary partitioning into a core and a rim gets refined by a
+notion of depth (shelling order) which measures the distance to the
+boundary of the interface.</li>
+</ul>
+
+
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\section sec-CA Geometry: conformations and conformational Analysis
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+In the \SBL, topics related to conformational analysis are studied in
+the more general setting of energy landscapes \cite wales2003energy.  
+The  \SBL provides numerous tools to
+sample EL and study the resulting sets of conformations, as detailed
+in \cite cazals2015conformational and \cite roth2015hybridizing.
+
+<p> The corresponding applications are gathered in the part
+\sbl_ref{sbl-applications-conf}. The corresponding C++ code hinges on
+the following concepts:
+
+<ul>
+<li> Conformations and their representations</li>
+
+<li> Energy landscapes and their representations</li>
+
+<li> Algorithms to explore energy landscapes</li>
+
+<li> Algorithms to compare (sampled) energy landscapes</li>
+</ul>
+
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\subsection sec-ca-conformations Conformations
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+<p><b>Conformations and their representation in Cartesian or internal
+coordinates.</b> We consider a macromolecular system \eql{m} involving
+\eql{s} atoms, the \eql{i}th-atom being denoted
+\eql{\atomi{m}{i}}. The conformational space of the system is denoted
+\eql{\calC}, and its dimension \eql{d}. A <em>conformation </em>  or
+<em>sample </em> refers to a conformation of the system.
+
+In Cartesian coordinates, each atom is attributed 3 coordinates (x, y
+,z). In internal coordinates -- also known as <a
+href="http://en.wikipedia.org/wiki/Z-matrix_%28chemistry%29">Z-matrix</a>,
+see \cite parsons2005practical,
+the atoms of a molecule are rather described using bond distances
+between two atoms, bond angles between three atoms and torsion angles
+between four atoms -- see Fig. \ref fig-internal-coordinates . It is possible to switch from a coordinates system
+to another one by applying a transformation. However, each
+transformation requires an information that is not encoded in the
+original coordinates system.
+
+\sbl_begin_fig{conformations-internal-coordinates.png, Internal coordinates representation:  illustration for a system of four atoms, fig-internal-coordinates, 200}
+The four atoms are \eql{a_1, a_2, a_3, a_4}; they are assumed to be non coplanar,
+and the covalent bonds are represented by bold line segments. 
+There are three bond lengths represented by bold solid line segments, two
+bond angles represented by solid circular arcs, and one torsion angle
+represented by dashed circular arcs. Note that the torsion angle is
+the dihedral angle between the plane defined by \eql{a_1, a_2, a_3}
+and the plane defined by \eql{a_2, a_3, a_4} .
+\sbl_end_fig
+
+<p><b>Moving from internal coordinates to cartesian coordinates.</b>
+This transformation requires the cartesian coordinates of the first
+three atoms:
+
+<ul>
+
+<li> The first atom corresponds to the origin of the coordinate
+system. Practically, its three Cartesian coordinates are set to
+zero. </li>
+
+<li> The second atom is at a fixed distance from the first one (their
+  bond distance), so that there are two degrees of freedom
+  left. Practically, one may set the x value to distance, and the
+  remaining two coordinates to zero. </li>
+
+<li> Finally, the third atom is at a fixed distance from the second
+  one, and makes a fixed angle with the first two (their bond
+  angle). Practically, the \eql{x} and \eql{y} coordinates are inferred from
+  these constraints, and \eql{z} is set to zero. </li>
+</ul>
+
+<p><b>Moving from cartesian coordinates to internal coordinates.</b>
+Assume that the topology of the molecule (the bonds) is known. From
+this topology, internal coordinates can be computed for each bond (its
+bond length), for each pair of consecutive bonds (their bond angle),
+and for each triple of consecutive bonds (their torsion angle).
+
+The class
+SBL::CSB::T\_Molecular\_internal\_coordinates allows to compute
+individually each bond length, bond angle and torsion angle. 
+
+\sbl_begin{remark} The previous description assumes an atomic model,
+as coarse grain models require dedicated rules.  For example, when the
+molecule is a protein represented by a coarse-grain model with only
+\eql{C_{\alpha}}, the topology is trivial, as the only bonds are those
+defining a path connecting consecutive \eql{C_{\alpha}} carbons.
+\sbl_end{remark}
+
+<p><b>Comparing conformations.</b> In general the distance between two
+conformations is denoted \eql{\dCalC{\cdot}{\cdot}}. A default choice
+is the least root mean square deviation (\eql{\lrmsd}),
+namely the square root of the average squared distance deviation in
+atom positions, minimized over rigid motions of the system. The
+\eql{\lrmsd} with chirality may also be used.
+
+\anchor def-rmsd
+\sbl_begin{definition}
+Let \eql{C_1} and \eql{C_2} be two conformations of a molecule of
+\eql{N} atoms. We note \eql{x_{1, 3*i}, x_{1, 3*i+1}, x_{1, 3*i+2}}
+the \eql{x, y, z} coordinates of the \eql{i}-th atom of the
+conformation \eql{C_1}. The regid registration of \eql{C_2} over
+\eql{C_1} is denoted \eql{\hat{C}_2}, and its coordinates
+\eql{\hat{x}_{2, i}}. The <em> least-RMSD </em> of \eql{C_1} and
+\eql{C_2} is the root mean square distance between coordinates
+of \eql{C_1} and \eql{\hat{C_2}}:
+\sbl_eqlc{\sqrt{\frac{\Sigma_{}^{}(\hat{x}_{2, i} - x_{1,i})^2}{3*N}}}
+\sbl_end{definition}
+
+\sbl_begin{remark} In investigating energy landscapes, a pitfall must
+be mentioned: two conformations may be separated by relatively small
+distances, yet separated by large or even insurmountable (enthalpic)
+barriers.  
+\sbl_end{remark}
+
+
+
+
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\section sec-topology Topology: covalent structure
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+todo tod: add short description
+
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\section sec-annotations Annotations
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 
 \subsection def-molecular-system Molecular Systems
@@ -210,277 +486,269 @@ chains. In particular, it is possible to query the type of the SSE
 according to the PDB nomenclature, or to visit all residues or atoms
 in the SSE.
 
-  
+
+
+
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-\section sec-SFM Space Filling Models
+\section sec-loading-main Loaders for geometry, topology, and annotations
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-A space filling model is a molecular geometric model where each
-particle is represented by a 3D ball.  Such models are of special
-interest to represent molecular surfaces and volumes, as well as
-interfaces.  In the \SBL, applications using space filling models are grouped
-in the Applications page \ref sbl-applications-sfm .
+Loading structures and geometric models consists of converting
+structures and geometric models stored in a file into main memory data
+structures. 
 
-<p> In the sequel, we review some basic facts about these models.  For
-a discussion of such models from the biophysical standpoint, the
-reader may consult \cite gerstein2002protein as well as 
-\cite gavezzoti2007molecular and the references therein. For a treatment of
-selected aspects of such models, \eql{\alpha}-shapes in particular,
-the reader may consult \cite he-gtmg-01.
-
-\subsection def-space-filling-model Space Filling Models: Notations
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-A finite family of balls is denoted \sbl_eql{\balls}, the \sbl_eql{i}-th ball
-is denoted \sbl_eql{\balli}, and its bounding sphere \sbl_eql{\spherei}. The
-union of the balls in \sbl_eql{\balls} is denoted \sbl_eql{\sfmballs}:
-
-<center>
-\sbl_eql{\sfmballs = \bigcup_\balls\balli}. 
-</center>
-
-The boundary operator is denoted
-\sbl_eql{\boundary{}}. For example, \sbl_eql{\boundary{\balli}} is exactly the
-sphere \sbl_eql{\spherei}. Also, the boundary of the space filling model
-of \sbl_eql{\balls} is denoted \sbl_eql{\boundary{\sfmballs}}.
-
-
-We note that in the \SBL, space filling models are key in the following two packages:
-
-\li \sbl_ref_package{Alpha_complex_of_molecular_model} 
-
-\li \sbl_ref_package{Union_of_balls_boundary_3} 
-
-
-
-\subsection def-atomic-radii Atomic Radii and Group Radii
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-In a space filling model, the radius of a particle typically depends on
-the atomic type and on its covalent environment.
-
-In dealing with crystal structures, the radii may be adapted, depending
-on the presence or not of hydrogen atoms. When all H atoms have not
-been reported, which is in general the case, a common strategy
-consists of using so-called <b> group radii</b>: the group radius of
-one heavy atom accounts for its own size together with that of the H
-atoms it is covalently bonded to, see \cite janin1975principles .
-
-In the \SBL, the radii of particles are annotations attached to the
-particles, loaded from a file specifying the radius for each particle
-type.  In particular, the class
-SBL::Models::T_Radius_annotator_for_particles_with_annotated_name
-allows:
+As seen from Fig.  \ref fig-terminology-loader,  loading involves three ingredients, namely:
 
 <ul>
-<li> to load the radii from a specification file, or to load default
-radii if no file is given (default radii are the ones from \cite janin1975principles ,
-see SBL::Models::T_Radius_annotator_for_particles_with_annotated_name),</li>
-
-<li> to add a constant value to all loaded radii (e.g for accounting
-for a water probe, by adding 1.4 to all radii, see section \ref def-SAS-model),</li>
-
-<li> to set the radius of an input particle.</li>
+<li> The input file</li>
+<li> The loader</li>
+<li> The targetted data structure(s).</li>
 </ul>
 
-For atoms, two group radii are available: from Chothia et al in 1975
-\cite chothia1975structural (the default ones, available <a
-href="../../../../include/SBL/Models/Chothia_1975_atom_group_radii.txt">here</a>),
-and from Tsai et al in 1999 \cite gerstein-packing-99 (avalaible <a
-href="../../../../include/SBL/Models/Tsai_1999_atomic_group_radii.txt">here</a>). When
-using pseudo-atoms representing the residues, there is one radius per
-residue type. The radius of an amino acid is computed as the radius of
-a 3D sphere from the average volume of the residue \cite richards1977areas
-(available <a
-href="../../../../include/SBL/Models/Richards_1977_amino_acids_group_radii.txt">here</a>).
-
-\sbl_begin{remark}(Advanced) Space filling models are best studied
-using the \eql{\alpha}}-complex.  In the \eql{\alpha}-complex, the
-simplices are tagged exterior, singular, regular, or interior.  The
-case of 0-simplices i.e. vertices is of special interest.  Indeed,
-depending on the atomic radii used, vertices corresponding to hydrogen
-atoms may be hidden or exterior. The first case corresponds to a
-hydrogen atom which does not have a Voronoi cell in the power diagram.
-The second one corresponds to a hydrogen atom which has a cell, yet,
-such that the restriction of this ball is empty. Such cases are rarely
-found and should trigger a careful inspection of the atomic
-coordinates.  
-\sbl_end{remark}
-
-\subsection def-SAS-model Solvent Accessible Model
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-The <b> Solvent Accessible Model (SAM) </b> is a molecular geometric
-model where the particle radii are expanded by the mean radius of a
-water molecule (circa \sbl_eql{1.4\AA}). Doing so results in a <b>
-space filling model</b>, where particles nearby in 3D space, yet,
-not covalently linked, intersect.
-
-The <b> Solvent Accessible Surface (SAS) </b> of a SAM is the
-boundary of the balls defining the SAM. The SAS consists of spherical
-polygons, circle arcs (found at the intersection of two spheres), and
-vertices (found at the intersection of three spheres), as defined in the package \sbl_ref_package{Union_of_balls_boundary_3}. The area of the
-SAS is called the <b> Solvent Accessible Surface Area (SASA) </b>.
-
-\subsection def-bsa-core-rim-models Interfaces, Buried Surface Area,  and Core-rim Models
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-Consider two partners \sbl_eql{A} and \sbl_eql{B} forming a complex
-\sbl_eql{C=A\cup B}. One classical way to identify the interface
-particles of this complex, using the SAM of \sbl_eql{C}, is the
-following: any particle contributing to the SAS of its subunit, part
-of this exposed surface being covered in the complex \sbl_eql{C}. Phrased
-differently, the particle contributes to the SAS of its subunit, but
-part (possibly all) of this surface is covered by the partner. The
-<b> buried surface area (BSA)</b> of the complex is defined by:
-
-\sbl_eql{BSA(A \cup B) =  
-\marea{SAS(A)}+\marea{SAS(B)} - \marea{SAS(A\cup B)} }
-
-See also the  \sbl_ref_package{Buried_surface_area} package for more details.
-
-Using this model, the <b> core </b> and the <b> rim </b> of an interface are
-easily defined \cite llc-jj-aspprs-99 : the <b> rim </b> consists of the
-particles retaining solvent accessibility in the complex, while the core
-consists of the particles which are buried in the complex.
-
-This model is related to Voronoi models of <b>interfaces</b> \cite cpj-rdppi-06 ,
-\cite bgnc-svipp-09 , and \cite pp-interf-algos:10 , which may
-be seen as improvements in several respects, in particular:
-
-<ul>
-<li> selected particles which are buried in their own sub-unit can be found
-at the interface.</li>
-
-<li> the binary partitioning into a core and a rim gets refined by a
-notion of depth (shelling order) which measures the distance to the
-boundary of the interface.</li>
-</ul>
+<p> In the following, we will detail the information contained in the
+different loadable file formats, and in which contextes they can be
+used.
 
 
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-\section sec-CA Conformational Analysis
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-
-In the \SBL, topics related to conformational analysis are studied in
-the more general setting of energy landscapes \cite wales2003energy.  
-The  \SBL provides numerous tools to
-sample EL and study the resulting sets of conformations, as detailed
-in \cite cazals2015conformational and \cite roth2015hybridizing.
-
-<p> The corresponding applications are gathered in the part
-\sbl_ref{sbl-applications-conf}. The corresponding C++ code hinges on
-the following concepts:
-
-<ul>
-<li> Conformations and their representations</li>
-
-<li> Energy landscapes and their representations</li>
-
-<li> Algorithms to explore energy landscapes</li>
-
-<li> Algorithms to compare (sampled) energy landscapes</li>
-</ul>
-
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-\subsection sec-ca-conformations Conformations
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-
-<p><b>Conformations and their representation in Cartesian or internal
-coordinates.</b> We consider a macromolecular system \eql{m} involving
-\eql{s} atoms, the \eql{i}th-atom being denoted
-\eql{\atomi{m}{i}}. The conformational space of the system is denoted
-\eql{\calC}, and its dimension \eql{d}. A <em>conformation </em>  or
-<em>sample </em> refers to a conformation of the system.
-
-In Cartesian coordinates, each atom is attributed 3 coordinates (x, y
-,z). In internal coordinates -- also known as <a
-href="http://en.wikipedia.org/wiki/Z-matrix_%28chemistry%29">Z-matrix</a>,
-see \cite parsons2005practical,
-the atoms of a molecule are rather described using bond distances
-between two atoms, bond angles between three atoms and torsion angles
-between four atoms -- see Fig. \ref fig-internal-coordinates . It is possible to switch from a coordinates system
-to another one by applying a transformation. However, each
-transformation requires an information that is not encoded in the
-original coordinates system.
-
-\sbl_begin_fig{conformations-internal-coordinates.png, Internal coordinates representation:  illustration for a system of four atoms, fig-internal-coordinates, 200}
-The four atoms are \eql{a_1, a_2, a_3, a_4}; they are assumed to be non coplanar,
-and the covalent bonds are represented by bold line segments. 
-There are three bond lengths represented by bold solid line segments, two
-bond angles represented by solid circular arcs, and one torsion angle
-represented by dashed circular arcs. Note that the torsion angle is
-the dihedral angle between the plane defined by \eql{a_1, a_2, a_3}
-and the plane defined by \eql{a_2, a_3, a_4} .
+\sbl_begin_fig{sbl-from-file-to-data.png, Data flow from files to data structures, fig-terminology-loader, 200}
+The files (first row) containing the data are loaded using loaders
+(second row) into internal data structures. Then, builders transform
+these internal data structures into data structures (third row) that
+are usable by the different components of the \SBL. Depending on the
+context, these data structures may be defined by different models
+(last row).
 \sbl_end_fig
 
-<p><b>Moving from internal coordinates to cartesian coordinates.</b>
-This transformation requires the cartesian coordinates of the first
-three atoms:
+\subsection def-loading-PDB-files Loading PDB Files
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\subsubsection def-loading-PDB-format PDB format
+\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
+
+<a HREF="http://www.rcsb.org">The Protein Data Bank</a> is the
+reference resource for structures of macro-molecules and their
+complexes.  For general information on structures, one may consult : <a
+HREF="http://www.rcsb.org/pdb/101/static101.do?p=education_discussion/Looking-at-Structures/bioassembly_tutorial.html">
+Introduction to Biological Assemblies and the PDB Archive</a>
+
+
+For information on the PDB file format, one may consult:
 
 <ul>
+<li> <a HREF="http://www.wwpdb.org/procedure.html"> Section A: wwPDB processing procedures</a></li>
 
-<li> The first atom corresponds to the origin of the coordinate
-system. Practically, its three Cartesian coordinates are set to
-zero. </li>
+<li> <a HREF="http://deposit.rcsb.org/format-faq-v1.html"> PDB format: FAQ</a></li>
 
-<li> The second atom is at a fixed distance from the first one (their
-  bond distance), so that there are two degrees of freedom
-  left. Practically, one may set the x value to distance, and the
-  remaining two coordinates to zero. </li>
+<li> <a HREF="http://www.rcsb.org/pdb/static.do?p=help/glossary.html"> PDB: Glossary of technical terms</a></li>
 
-<li> Finally, the third atom is at a fixed distance from the second
-  one, and makes a fixed angle with the first two (their bond
-  angle). Practically, the \eql{x} and \eql{y} coordinates are inferred from
-  these constraints, and \eql{z} is set to zero. </li>
+<li> <a HREF="http://deposit.rcsb.org/adit/docs/pdb_atom_format.html"> PDB format: Coordinate File Description</a></li>
 </ul>
 
-<p><b>Moving from cartesian coordinates to internal coordinates.</b>
-Assume that the topology of the molecule (the bonds) is known. From
-this topology, internal coordinates can be computed for each bond (its
-bond length), for each pair of consecutive bonds (their bond angle),
-and for each triple of consecutive bonds (their torsion angle).
 
-The class
-SBL::CSB::T\_Molecular\_internal\_coordinates allows to compute
-individually each bond length, bond angle and torsion angle. 
-
-\sbl_begin{remark} The previous description assumes an atomic model,
-as coarse grain models require dedicated rules.  For example, when the
-molecule is a protein represented by a coarse-grain model with only
-\eql{C_{\alpha}}, the topology is trivial, as the only bonds are those
-defining a path connecting consecutive \eql{C_{\alpha}} carbons.
-\sbl_end{remark}
-
-<p><b>Comparing conformations.</b> In general the distance between two
-conformations is denoted \eql{\dCalC{\cdot}{\cdot}}. A default choice
-is the least root mean square deviation (\eql{\lrmsd}),
-namely the square root of the average squared distance deviation in
-atom positions, minimized over rigid motions of the system. The
-\eql{\lrmsd} with chirality may also be used.
-
-\anchor def-rmsd
-\sbl_begin{definition}
-Let \eql{C_1} and \eql{C_2} be two conformations of a molecule of
-\eql{N} atoms. We note \eql{x_{1, 3*i}, x_{1, 3*i+1}, x_{1, 3*i+2}}
-the \eql{x, y, z} coordinates of the \eql{i}-th atom of the
-conformation \eql{C_1}. The regid registration of \eql{C_2} over
-\eql{C_1} is denoted \eql{\hat{C}_2}, and its coordinates
-\eql{\hat{x}_{2, i}}. The <em> least-RMSD </em> of \eql{C_1} and
-\eql{C_2} is the root mean square distance between coordinates
-of \eql{C_1} and \eql{\hat{C_2}}:
-\sbl_eqlc{\sqrt{\frac{\Sigma_{}^{}(\hat{x}_{2, i} - x_{1,i})^2}{3*N}}}
-\sbl_end{definition}
-
-\sbl_begin{remark} In investigating energy landscapes, a pitfall must
-be mentioned: two conformations may be separated by relatively small
-distances, yet separated by large or even insurmountable (enthalpic)
-barriers.  \sbl_end{remark}
+\subsubsection def-loading-PDB-files-commonalities Commonalities
+\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
+All loaders using PDB files as input have common propoerties that are gathered in a common base class SBL::IO::Atomic_filters_and_flags_for_loaders. These classes inherit this base loader containing Filters and tags to decide which atoms in a PDB file should be loaded in the corresponding data structure. More specefically in the \sbl_ref_package{MolecularGeometryLoader} package SBL::Models::T_Conformations_file_loader, SBL::Models::T_XTC_file_loader, T_PDB_file_loader as well as in the \sbl_ref_package{Molecular_covalent_structure} package 
+SBL::IO::T_Molecular_covalent_structure_loader_from_PDB all inherit SBL::IO::Atomic_filters_and_flags_for_loaders. When adding a particle to the data structure created by each loaders a filter(SBL::IO::Atomic_filters_and_flags_for_loaders::Is_loaded_atom) from the base class is used to determine if such a particle is to be added. This filter relies on flags that are boolean data members of the same base class(ie if the flag s_is_loaded_hydrogens 
+is true then hydrogen atoms will be loaded). In the case of SBL::IO::T_Molecular_covalent_structure_loader_from_PDB and SBL::Models::T_Conformations_file_loader it is especially necessary to gather the commonalities between those two classes in a common base one in order to be able to navigate between the conformational information and information from the covalent structure graph.
+Some atoms may not be loaded in the graph as there may be insufficient information on how they are 
+connected to the rest of the covalent graph. 
+However the same atoms may be loaded in the conformation provided they pass the filter. 
+A mapping to navigate between conformation and structure is stored in 
+SBL::IO::T_Molecular_covalent_structure(SBL::IO::T_Molecular_covalent_structure::m_vertex_to_conformation_pos) however to build the mapping when using 
+SBL::IO::T_Molecular_covalent_structure_loader_from_PDB, 
+access to same filter used when building the conformation is necessary.
 
 
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\subsubsection def-loading-PDB-into-particles Loading into ESBTL::Molecular_model
+\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
+
+Loader from \sbl_ref_package{MolecularGeometryLoader}.
+In the \SBL, the PDB files are loaded into C++ data structures using
+the class SBL::Models::T_PDB_file_loader: this class uses the <a
+href="http://esbtl.sourceforge.net">(ESBTL)</a> for parsing PDB files
+and uses parsimonious  data structures to store the  hierarchical 
+information contained in a PDB file. See the documentation of the
+class SBL::Models::T_PDB_file_loader for a more detailed description
+of the available options.
+A molecule loaded using the class
+SBL::Models::T_PDB_file_loader is represented by the \ESBTL class
+ESBTL::Molecular_model .  Two comments are in order.
+
+<p><b>Multiple models.</b> First,  if a molecule is represented by
+several models in the PDB file, one instance of ESBTL::Molecular_model
+is created for each model. It is possible to access to these data
+structures using the method
+SBL::Models::T_PDB_file_loader::get_geometric_model . 
+
+<p> <b>Conversions.</b> Depending on the context, the PDB format
+may have to be converted to a different data format,
+using a  <em>builder</em>. Such a class
+takes as input an instance of
+ESBTL::Molecular_model, and fills an output data structure dedicated
+to a particular context. 
+
+<p> For example, in \ref sec-SFM, the data structure can be a
+container of particles, each particle being represented by a 3D ball
+-- see
+SBL::Models::T_Atom_with_flat_info_traits::Atom_with_flat_infos_builder
+. In \ref sec-CA, the data structure can be a conformation, that is
+represented by a D-dimensional point -- see
+SBL::Models::T_Conformation_as_d_point_traits::Conformation_as_d_point_builder .
+
+\subsubsection def-loading-PDB-into-conformations Loading into conformations
+\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
+
+Another loader from \sbl_ref_package{MolecularGeometryLoader} is
+SBL::Models::T_Conformations_file_loader. Rather than storing
+hierarchical information contained in a PDB file this loader can be
+used to store coordinates of atoms contained in said file within a
+more efficient template defined container. This is interesting in the
+case where it is necessary to access and or update this information. A
+typical example is when trying to explore potential energy
+landscape(todo:ref). In order to compute the potential energy of a
+molecule for each conformation the coordinates within the container
+will be changed and accessed a great number of times. A more efficient
+data storage than in an ESBTL::Model is necessary to complete this
+task efficiently. This class Filters the atoms to be loaded as defined
+in base class SBL::IO::Atomic_filters_and_flags_for_loaders and ads
+their coordinates iteratively into the template defined container.
+
+\subsubsection def-loading-PDB-into-covalent-structure Loading into a covalent structure
+\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
+
+SBL::IO::T_Molecular_covalent_structure_loader_from_PDB is a loader
+from package \sbl_ref_package{Molecular_covalent_structure}. Using the
+same flags and filters inherited from
+SBL::IO::Atomic_filters_and_flags_for_loaders This class adds atoms to
+a covalent graph. The pdb file do not contain the explicit topology
+however most of the edges in said graph can be inferred as most of the
+data from pdb files corresponds to proteins composed residues whose
+covalent graph are known(The edges between residues can also be
+deduced). All atoms for which topological information is known are
+added to the graph. The atoms for which there is no information are
+not added to the covalent graph and a mapping is defined to navigate
+between topological information and coordinates contained in a
+conformation object is created. This is necessary as some atoms may be
+loaded in the conformation and not the covalent graph for lacking
+topological information. This mapping enables to know where would the
+coordinates of a given atom be stored in a conformation object.
+\sbl_begin{remark} The user must be careful to use the same flags when
+using both SBL::IO::T_Molecular_covalent_structure_loader_from_PDB and
+SBL::Models::T_Conformations_file_loader. If for example hydrogens are
+loded in one and not the other the mapping stored in
+SBL::SBL::IO::T_Molecular_covalent_structure will return incorrect
+positions in the conformation data container for a given particle in
+the graph.  \sbl_end{remark} 
+
+\subsubsection def-loading-PDB-into-protein Loading into a protein
+\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
+
+A specialised loader from \sbl_ref_package{Protein_representation}
+enables one to load a SBL::CSB::T_Protein_representation containing
+both a covalent structure graph and a conformation. This loders uses
+both the above mentioned
+SBL::IO::T_Molecular_covalent_structure_loader_from_PDB and
+SBL::Models::T_Conformations_file_loader(todo ref). These two classes
+are templated specifically for loading proteic information.
+\sbl_begin{remark} This architecture avoids the problem incurred when
+using different flags with the two loaders. Also the complexity of the
+code for users is greatly reduced as only one loader needs to be
+templated and instantiated.  \sbl_end{remark}
+
+
+
+
+
+
+
+\subsection def-loading-balls Loading 3D spheres
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+In the \SBL, the applications implement combinatorial, geometric and
+topological in a biophysical context. While loading a PDB file gives a
+great number of biophysical properties, one may use the applications
+on molecules stored in much more basic formats. The simplest format
+for representing a particle is a 3D ball (or its bounding 3D
+sphere). A file listing 3D spheres as follows:
+
+\verbatim
+x_1 y_1 z_1 r_1
+...
+\endverbatim
+
+can be loaded using the loader SBL::Models::T_Spheres_3_file_loader .
+
+The class SBL::Models::T_Geometric_particle_traits defines a particle
+reduced to its geometric representation. Then, it is possible to
+annotate these geometric particles using the annotators provided by
+the package \sbl_ref_package{ParticleAnnotator}, as explained in
+section \ref def-decorating-models .
+
+\subsection def-loading-d-points Loading D-dimensional points using the Point_d format
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+When dealing with conformations, the same problem as section \ref
+def-loading-balls occurs. The simplest format for representing a
+conformation is a D-dimensional point,
+also known as the Point_d format, which
+ concatenation all coordinates of the particles of a line. 
+As an example, in dimension say 6, one line reads as : 
+
+\verbatim
+6 x_1 y_1 z_1 x_2 y_2 z_2
+...
+\endverbatim
+
+can be loaded using the loader SBL::Models::T_Points_d_file_loader .
+
+The class SBL::Models::T_Geometric_conformation_traits defines a conformation
+reduced to its geometric representation.
+
+\subsection def-decorating-models Annotations
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+When using the programs of the \SBL, one may want to decorate the
+particles of the input molecule(s) to analyze the output as a function
+of some properties. For example, to compute the ratio of buried
+residues in a protein that are hydrophobic, one may use the program
+\latex{\vorlumeEP}. The output provides the exposure of each atom,
+each atom being decorated by the residue containing it. However, the
+hydrophobicity of a residue being not available from a PDB file, one
+has to add this information.
+
+The \SBL offers the possibility to annotate <em>dynamically</em> the
+particles of a molecule with user-defined properties. The term
+<em>dynamical</em> refers to the possibility to load new properties
+when starting the program, and to decorate each particle with this new
+property. It is opposed to <em>static</em> that refers to properties
+that are already decorating the particles, but that can be modified
+(e.g, the atomic group radii). Therefore, an atom that is reported in
+an output file will be reported with all its annotations.
+
+
+In all the programs of \sbl_ref{sbl-applications-sfm}, dynamical
+properties can be loaded using the option <em>--annotations-file
+\<path/to/file\></em>. A file describing such properties has to follow
+simple rules, as shown in the following example:
+
+\verbatim
+# First line: 3 keywords i.e. (i) annotation name (ii) key composition (iii) type of annotation
+# Subsequent lines: 
+hydrophobicity RES_NAME char
+ALA H
+ARG C
+GLU P
+...
+\endverbatim
+
+For more details on annotations, see the package \sbl_ref_package{ParticleAnnotator}.
+
+
+
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\section sec-app-landscapes Applications: Conformational analysis and energy landscapes
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
 \subsection sec-ca-ensembles Conformational ensembles -- aka samplings
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
@@ -743,231 +1011,15 @@ are labelled \eql{\ebarrier} here.
 
 
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-\sbl_comment{\section sec-large-assemblies Large Assemblies}
+\section sec-app-large-assemblies Large Assemblies
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 
 
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-\section sec-loading-structures-models Generalities: Loading Structures and Geometric Models
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-Loading structures and geometric models consists of converting
-structures and geometric models stored in a file into main memory data
-structures. 
-
-As seen from Fig.  \ref fig-terminology-loader,  loading involves three ingredients, namely:
-
-<ul>
-<li> The input file</li>
-<li> The loader</li>
-<li> The targetted data structure(s).</li>
-</ul>
-
-<p> In the following, we will detail the information contained in the
-different loadable file formats, and in which contextes they can be
-used.
-
-todo tod: revise the figure  sbl/doc/SBL/fig/sbl-from-file-to-data.pdf 
-
-\sbl_begin_fig{sbl-from-file-to-data.jpg, Data flow from files to data structures, fig-terminology-loader, 200}
-The files (first row) containing the data are loaded using loaders
-(second row) into internal data structures. Then, builders transform
-these internal data structures into data structures (third row) that
-are usable by the different components of the \SBL. Depending on the
-context, these data structures may be defined by different models
-(last row).
-\sbl_end_fig
-
-\subsection def-loading-PDB-files Loading PDB Files
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-\subsubsection def-loading-PDB-format PDB format
-\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
-
-<a HREF="http://www.rcsb.org">The Protein Data Bank</a> is the
-reference resource for structures of macro-molecules and their
-complexes.  For general information on structures, one may consult : <a
-HREF="http://www.rcsb.org/pdb/101/static101.do?p=education_discussion/Looking-at-Structures/bioassembly_tutorial.html">
-Introduction to Biological Assemblies and the PDB Archive</a>
-
-
-For information on the PDB file format, one may consult:
-
-<ul>
-<li> <a HREF="http://www.wwpdb.org/procedure.html"> Section A: wwPDB processing procedures</a></li>
-
-<li> <a HREF="http://deposit.rcsb.org/format-faq-v1.html"> PDB format: FAQ</a></li>
-
-<li> <a HREF="http://www.rcsb.org/pdb/static.do?p=help/glossary.html"> PDB: Glossary of technical terms</a></li>
-
-<li> <a HREF="http://deposit.rcsb.org/adit/docs/pdb_atom_format.html"> PDB format: Coordinate File Description</a></li>
-</ul>
-
-
-\subsubsection def-loading-PDB-files-commonalities Commonalities
-\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
-All loaders using PDB files as input have common propoerties that are gathered in a common base class SBL::IO::Atomic_filters_and_flags_for_loaders. These classes inherit this base loader containing Filters and tags to decide which atoms in a PDB file should be loaded in the corresponding data structure. More specefically in the \sbl_ref_package{MolecularGeometryLoader} package SBL::Models::T_Conformations_file_loader, SBL::Models::T_XTC_file_loader, T_PDB_file_loader as well as in the \sbl_ref_package{Molecular_covalent_structure} package 
-SBL::IO::T_Molecular_covalent_structure_loader_from_PDB all inherit SBL::IO::Atomic_filters_and_flags_for_loaders. When adding a particle to the data structure created by each loaders a filter(SBL::IO::Atomic_filters_and_flags_for_loaders::Is_loaded_atom) from the base class is used to determine if such a particle is to be added. This filter relies on flags that are boolean data members of the same base class(ie if the flag s_is_loaded_hydrogens 
-is true then hydrogen atoms will be loaded). In the case of SBL::IO::T_Molecular_covalent_structure_loader_from_PDB and SBL::Models::T_Conformations_file_loader it is especially necessary to gather the commonalities between those two classes in a common base one in order to be able to navigate between the conformational information and information from the covalent structure graph.
-Some atoms may not be loaded in the graph as there may be insufficient information on how they are 
-connected to the rest of the covalent graph. 
-However the same atoms may be loaded in the conformation provided they pass the filter. 
-A mapping to navigate between conformation and structure is stored in 
-SBL::IO::T_Molecular_covalent_structure(SBL::IO::T_Molecular_covalent_structure::m_vertex_to_conformation_pos) however to build the mapping when using 
-SBL::IO::T_Molecular_covalent_structure_loader_from_PDB, 
-access to same filter used when building the conformation is necessary.
-
-
-\subsubsection def-loading-PDB-into-particles Loading into ESBTL::Molecular_model
-\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
-
-Loader from \sbl_ref_package{MolecularGeometryLoader}.
-In the \SBL, the PDB files are loaded into C++ data structures using
-the class SBL::Models::T_PDB_file_loader: this class uses the <a
-href="http://esbtl.sourceforge.net">(ESBTL)</a> for parsing PDB files
-and uses parsimonious  data structures to store the  hierarchical 
-information contained in a PDB file. See the documentation of the
-class SBL::Models::T_PDB_file_loader for a more detailed description
-of the available options.
-A molecule loaded using the class
-SBL::Models::T_PDB_file_loader is represented by the \ESBTL class
-ESBTL::Molecular_model .  Two comments are in order.
-
-<p><b>Multiple models.</b> First,  if a molecule is represented by
-several models in the PDB file, one instance of ESBTL::Molecular_model
-is created for each model. It is possible to access to these data
-structures using the method
-SBL::Models::T_PDB_file_loader::get_geometric_model . 
-
-<p> <b>Conversions.</b> Depending on the context, the PDB format
-may have to be converted to a different data format,
-using a  <em>builder</em>. Such a class
-takes as input an instance of
-ESBTL::Molecular_model, and fills an output data structure dedicated
-to a particular context. 
-
-<p> For example, in \ref sec-SFM, the data structure can be a
-container of particles, each particle being represented by a 3D ball
--- see
-SBL::Models::T_Atom_with_flat_info_traits::Atom_with_flat_infos_builder
-. In \ref sec-CA, the data structure can be a conformation, that is
-represented by a D-dimensional point -- see
-SBL::Models::T_Conformation_as_d_point_traits::Conformation_as_d_point_builder .
-
-\subsubsection def-loading-PDB-into-conformations Loading into conformations
-\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
-
-Another loader from \sbl_ref_package{MolecularGeometryLoader} is SBL::Models::T_Conformations_file_loader. Rather than storing hierarchical 
-information contained in a PDB file this loader can be used to store coordinates of atoms contained in said file within a more efficient template defined container. This is interesting in the case where it is necessary to access and or update this information. A typical example is when trying to explore potential energy landscape(todo:ref). In order to compute the potential energy of a molecule for each conformation the coordinates within the container will be changed and accessed a great number of times. A more efficient data storage than in an ESBTL::Model is necessary to complete this task efficiently. This class Filters the atoms to be loaded as defined in base class SBL::IO::Atomic_filters_and_flags_for_loaders and ads their coordinates iteratively into the template defined container. 
-
-\subsubsection def-loading-PDB-into-covalent-structure Loading into a covalent structure
-\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
-
-SBL::IO::T_Molecular_covalent_structure_loader_from_PDB is a loader from package \sbl_ref_package{Molecular_covalent_structure}. Using the same flags and filters inherited from  
-SBL::IO::Atomic_filters_and_flags_for_loaders This class adds atoms to a covalent graph. The pdb file do not contain the explicit topology however most of the edges in said graph can be inferred as most of the data from pdb files corresponds to proteins composed residues whose covalent graph are known(The edges between residues can also be deduced). All atoms for which topological information is known are added to the graph. The atoms for which there is no information are not added to the covalent graph and a mapping is defined to navigate between topological information and coordinates contained in a conformation object is created. This is necessary as some atoms may be loaded in the conformation and not the covalent graph for lacking topological information. This mapping enables to know where would the coordinates of a given atom be stored in a conformation object.
-\sbl_begin{remark}
-The user must be careful to use the same flags when using both SBL::IO::T_Molecular_covalent_structure_loader_from_PDB and SBL::Models::T_Conformations_file_loader. If for example hydrogens are loded in one and not the other the mapping stored in SBL::SBL::IO::T_Molecular_covalent_structure will return incorrect positions in the conformation  data container for a given particle in the graph.
-\sbl_end{remark}
-\subsubsection def-loading-PDB-into-protein Loading into a protein
-\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
-
-A specialised loader from \sbl_ref_package{Protein_representation} enables one to load a SBL::CSB::T_Protein_representation containing both a covalent structure graph and a conformation. This loders uses both the above mentionned SBL::IO::T_Molecular_covalent_structure_loader_from_PDB and SBL::Models::T_Conformations_file_loader(todo ref). These two classes are templated specifically for loading proteic information. 
-\sbl_begin{remark}
-This architecture avoids the problem incurred when using different flags with the two loaders. Also the complexity of the code for users is greatly reduced as only one loader needs to be templated and instantiated.
-\sbl_end{remark}
-
-
-
-
-
-
-
-\subsection def-loading-balls Loading 3D spheres
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-In the \SBL, the applications implement combinatorial, geometric and
-topological in a biophysical context. While loading a PDB file gives a
-great number of biophysical properties, one may use the applications
-on molecules stored in much more basic formats. The simplest format
-for representing a particle is a 3D ball (or its bounding 3D
-sphere). A file listing 3D spheres as follows:
-
-\verbatim
-x_1 y_1 z_1 r_1
-...
-\endverbatim
-
-can be loaded using the loader SBL::Models::T_Spheres_3_file_loader .
-
-The class SBL::Models::T_Geometric_particle_traits defines a particle
-reduced to its geometric representation. Then, it is possible to
-annotate these geometric particles using the annotators provided by
-the package \sbl_ref_package{ParticleAnnotator}, as explained in
-section \ref def-decorating-models .
-
-\subsection def-loading-d-points Loading D-dimensional points using the Point_d format
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-When dealing with conformations, the same problem as section \ref
-def-loading-balls occurs. The simplest format for representing a
-conformation is a D-dimensional point,
-also known as the Point_d format, which
- concatenation all coordinates of the particles of a line. 
-As an example, in dimension say 6, one line reads as : 
-
-\verbatim
-6 x_1 y_1 z_1 x_2 y_2 z_2
-...
-\endverbatim
-
-can be loaded using the loader SBL::Models::T_Points_d_file_loader .
-
-The class SBL::Models::T_Geometric_conformation_traits defines a conformation
-reduced to its geometric representation.
-
-\subsection def-decorating-models Decorating Models
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-When using the programs of the \SBL, one may want to decorate the
-particles of the input molecule(s) to analyze the output as a function
-of some properties. For example, to compute the ratio of buried
-residues in a protein that are hydrophobic, one may use the program
-\latex{\vorlumeEP}. The output provides the exposure of each atom,
-each atom being decorated by the residue containing it. However, the
-hydrophobicity of a residue being not available from a PDB file, one
-has to add this information.
-
-The \SBL offers the possibility to annotate <em>dynamically</em> the
-particles of a molecule with user-defined properties. The term
-<em>dynamical</em> refers to the possibility to load new properties
-when starting the program, and to decorate each particle with this new
-property. It is opposed to <em>static</em> that refers to properties
-that are already decorating the particles, but that can be modified
-(e.g, the atomic group radii). Therefore, an atom that is reported in
-an output file will be reported with all its annotations.
-
-
-In all the programs of \sbl_ref{sbl-applications-sfm}, dynamical
-properties can be loaded using the option <em>--annotations-file
-\<path/to/file\></em>. A file describing such properties has to follow
-simple rules, as shown in the following example:
-
-\verbatim
-# First line: 3 keywords i.e. (i) annotation name (ii) key composition (iii) type of annotation
-# Subsequent lines: 
-hydrophobicity RES_NAME char
-ALA H
-ARG C
-GLU P
-...
-\endverbatim
-
-For more details on annotations, see the package \sbl_ref_package{ParticleAnnotator}.
-
-
 \section def-IO-serialization Generalities: IO operations, Serialization
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
 
 The \SBL uses intensively the \BOOST_serialization for saving and
 loading the data structures of the different programs. In the
