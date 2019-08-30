@@ -807,56 +807,22 @@ For information on the PDB file format, one may consult:
 
 \subsubsection def-loading-PDB-files-commonalities Commonalities
 \sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
-
-todo fc: revise
-
-\sbl_begin{remark}
-SBL::Models::T_Conformations_file_loader inherits the class SBL::IO::Atomic_filters_and_flags_for_loaders, 
-implementing commonalities between SBL::Models::T_Conformations_file_loader and 
-SBL::IO::T_Molecular_covalent_structure_loader_from_PDB which also inherits 
-SBL::IO::Atomic_filters_and_flags_for_loaders. 
-SBL::IO::T_Molecular_covalent_structure_loader_from_PDB loads a covalent 
-structure graph from a given pdb file. When adding a particle to a 
-conformation or when adding it to a covalent structure graph 
-a filter(SBL::IO::Atomic_filters_and_flags_for_loaders::Is_loaded_atom) from the base class is used to determine if 
-such a particle is to be added. This filter relies on flags that are boolean 
-data members of the same base class(ie if the flag s_is_loaded_hydrogens 
-is true then hydrogen atoms will be loaded). It is necessary to gather the 
-commonalities between those two classes in a common base one in order to be able to 
-navigate between the conformational information and information from the covalent structure graph.
+All loaders using PDB files as input have common propoerties that are gathered in a common base class SBL::IO::Atomic_filters_and_flags_for_loaders. These classes inherit this base loader containing Filters and tags to decide which atoms in a PDB file should be loaded in the corresponding data structure. More specefically in the \sbl_ref_package{MolecularGeometryLoader} package SBL::Models::T_Conformations_file_loader, SBL::Models::T_XTC_file_loader, T_PDB_file_loader as well as in the \sbl_ref_package{Molecular_covalent_structure} package 
+SBL::IO::T_Molecular_covalent_structure_loader_from_PDB all inherit SBL::IO::Atomic_filters_and_flags_for_loaders. When adding a particle to the data structure created by each loaders a filter(SBL::IO::Atomic_filters_and_flags_for_loaders::Is_loaded_atom) from the base class is used to determine if such a particle is to be added. This filter relies on flags that are boolean data members of the same base class(ie if the flag s_is_loaded_hydrogens 
+is true then hydrogen atoms will be loaded). In the case of SBL::IO::T_Molecular_covalent_structure_loader_from_PDB and SBL::Models::T_Conformations_file_loader it is especially necessary to gather the commonalities between those two classes in a common base one in order to be able to navigate between the conformational information and information from the covalent structure graph.
 Some atoms may not be loaded in the graph as there may be insufficient information on how they are 
 connected to the rest of the covalent graph. 
 However the same atoms may be loaded in the conformation provided they pass the filter. 
 A mapping to navigate between conformation and structure is stored in 
-SBL::IO::T_Molecular_covalent_structure however to build the mapping when using 
+SBL::IO::T_Molecular_covalent_structure(SBL::IO::T_Molecular_covalent_structure::m_vertex_to_conformation_pos) however to build the mapping when using 
 SBL::IO::T_Molecular_covalent_structure_loader_from_PDB, 
 access to same filter used when building the conformation is necessary.
-\sbl_end{remark}
 
 
-\subsubsection def-loading-PDB-into-particles Loading into particles
+\subsubsection def-loading-PDB-into-particles Loading into ESBTL::Molecular_model
 \sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
 
-Loader from \sbl_ref_package{MolecularGeometryLoader}
-
-\subsubsection def-loading-PDB-into-conformations Loading into conformations
-\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
-
-Loader from \sbl_ref_package{MolecularGeometryLoader}
-
-\subsubsection def-loading-PDB-into-covalent-structure Loading into a covalent structure
-\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
-
-Loader from package \sbl_ref_package{Molecular_covalent_structure}  
-
-\subsubsection def-loading-PDB-into-protein Loading into a protein
-\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
-
-Loader from \sbl_ref_package{Protein_representation}
-
-todo tod: redistribute the following into the sections above
-
-
+Loader from \sbl_ref_package{MolecularGeometryLoader}.
 In the \SBL, the PDB files are loaded into C++ data structures using
 the class SBL::Models::T_PDB_file_loader: this class uses the <a
 href="http://esbtl.sourceforge.net">(ESBTL)</a> for parsing PDB files
@@ -864,7 +830,6 @@ and uses parsimonious  data structures to store the  hierarchical
 information contained in a PDB file. See the documentation of the
 class SBL::Models::T_PDB_file_loader for a more detailed description
 of the available options.
-
 A molecule loaded using the class
 SBL::Models::T_PDB_file_loader is represented by the \ESBTL class
 ESBTL::Molecular_model .  Two comments are in order.
@@ -889,6 +854,34 @@ SBL::Models::T_Atom_with_flat_info_traits::Atom_with_flat_infos_builder
 . In \ref sec-CA, the data structure can be a conformation, that is
 represented by a D-dimensional point -- see
 SBL::Models::T_Conformation_as_d_point_traits::Conformation_as_d_point_builder .
+
+\subsubsection def-loading-PDB-into-conformations Loading into conformations
+\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
+
+Another loader from \sbl_ref_package{MolecularGeometryLoader} is SBL::Models::T_Conformations_file_loader. Rather than storing hierarchical 
+information contained in a PDB file this loader can be used to store coordinates of atoms contained in said file within a more efficient template defined container. This is interesting in the case where it is necessary to access and or update this information. A typical example is when trying to explore potential energy landscape(todo:ref). In order to compute the potential energy of a molecule for each conformation the coordinates within the container will be changed and accessed a great number of times. A more efficient data storage than in an ESBTL::Model is necessary to complete this task efficiently. This class Filters the atoms to be loaded as defined in base class SBL::IO::Atomic_filters_and_flags_for_loaders and ads their coordinates iteratively into the template defined container. 
+
+\subsubsection def-loading-PDB-into-covalent-structure Loading into a covalent structure
+\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
+
+SBL::IO::T_Molecular_covalent_structure_loader_from_PDB is a loader from package \sbl_ref_package{Molecular_covalent_structure}. Using the same flags and filters inherited from  
+SBL::IO::Atomic_filters_and_flags_for_loaders This class adds atoms to a covalent graph. The pdb file do not contain the explicit topology however most of the edges in said graph can be inferred as most of the data from pdb files corresponds to proteins composed residues whose covalent graph are known(The edges between residues can also be deduced). All atoms for which topological information is known are added to the graph. The atoms for which there is no information are not added to the covalent graph and a mapping is defined to navigate between topological information and coordinates contained in a conformation object is created. This is necessary as some atoms may be loaded in the conformation and not the covalent graph for lacking topological information. This mapping enables to know where would the coordinates of a given atom be stored in a conformation object.
+\sbl_begin{remark}
+The user must be careful to use the same flags when using both SBL::IO::T_Molecular_covalent_structure_loader_from_PDB and SBL::Models::T_Conformations_file_loader. If for example hydrogens are loded in one and not the other the mapping stored in SBL::SBL::IO::T_Molecular_covalent_structure will return incorrect positions in the conformation  data container for a given particle in the graph.
+\sbl_end{remark}
+\subsubsection def-loading-PDB-into-protein Loading into a protein
+\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
+
+A specialised loader from \sbl_ref_package{Protein_representation} enables one to load a SBL::CSB::T_Protein_representation containing both a covalent structure graph and a conformation. This loders uses both the above mentionned SBL::IO::T_Molecular_covalent_structure_loader_from_PDB and SBL::Models::T_Conformations_file_loader(todo ref). These two classes are templated specifically for loading proteic information. 
+\sbl_begin{remark}
+This architecture avoids the problem incurred when using different flags with the two loaders. Also the complexity of the code for users is greatly reduced as only one loader needs to be templated and instantiated.
+\sbl_end{remark}
+
+
+
+
+
+
 
 \subsection def-loading-balls Loading 3D spheres
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
