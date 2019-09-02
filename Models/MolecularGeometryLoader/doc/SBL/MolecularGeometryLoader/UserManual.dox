@@ -175,28 +175,6 @@ possibility to save the loaded \ref sec-CA "Conformations" in a file as
 a simple list of dD points.
 
 
-\sbl_begin{remark}
-SBL::Models::T_Conformations_file_loader inherits the class SBL::IO::Atomic_filters_and_flags_for_loaders, 
-implementing commonalities between SBL::Models::T_Conformations_file_loader and 
-SBL::IO::T_Molecular_covalent_structure_loader_from_PDB which also inherits 
-SBL::IO::Atomic_filters_and_flags_for_loaders. 
-SBL::IO::T_Molecular_covalent_structure_loader_from_PDB loads a covalent 
-structure graph from a given pdb file. When adding a particle to a 
-conformation or when adding it to a covalent structure graph 
-a filter(SBL::IO::Atomic_filters_and_flags_for_loaders::Is_loaded_atom) from the base class is used to determine if 
-such a particle is to be added. This filter relies on flags that are boolean 
-data members of the same base class(ie if the flag s_is_loaded_hydrogens 
-is true then hydrogen atoms will be loaded). It is necessary to gather the 
-commonalities between those two classes in a common base one in order to be able to 
-navigate between the conformational information and information from the covalent structure graph.
-Some atoms may not be loaded in the graph as there may be insufficient information on how they are 
-connected to the rest of the covalent graph. 
-However the same atoms may be loaded in the conformation provided they pass the filter. 
-A mapping to navigate between conformation and structure is stored in 
-SBL::IO::T_Molecular_covalent_structure however to build the mapping when using 
-SBL::IO::T_Molecular_covalent_structure_loader_from_PDB, 
-access to same filter used when building the conformation is necessary.
-\sbl_end{remark}
 
 
 

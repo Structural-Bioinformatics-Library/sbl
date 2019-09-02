@@ -43,26 +43,18 @@ these complex models and operations.
 
 <p><b> Resources: </b></p>
 <center>
-<table align="center"  border="1">
-<tr>
-<td>Guides</td>
-<td align="center" title="A guide through the documentation">\ref sbl-documentation-guide</td>
-<td align="center" title="Installation instructions">\ref sbl-installation-guide</td>
-<td></td>
-</tr>
-<tr>
-<td>Tutos</td>
-<td align="center" title="How to use the applications from the  \SBL library, How to navigate across the documentation by means of examples">\ref sbl-end-user-tutorial</td>
-<td align="center" title="Guideline on the development of applications based upon the \SBL library. The aspects discussed span the range from the design of \ref  sbl-core-modules, to the compilation using cmake.">\ref sbl-devel-with-sbl-tutorial</td>
-<td align="center" title="Manual for the contributors of the \SBL library">\ref sbl-manual-contributors "Contributors : Manual"</td>
-</tr>
-<tr>
-<td>Others</td>
-<td align="center" title="Basic concepts and terms used throughout the library">\ref sbl-terminology "Terminology and Concepts"</td>
-<td align="center" title="References mentioned in all packages">\ref citelist "Bibliography"</td>
-<td align="center" title="Data used within the SBL">\ref sbl-data-models </td>
-</tr>
-</table> 
+\li A guide through the documentation \ref sbl-documentation-guide
+\li Installation instructions         \ref sbl-installation-guide
+
+\li Molecules and their representations: terminology and concepts \ref sbl-terminology
+\li End-user applications: main concepts \ref sbl-applications-concepts.dox
+\li Data and data models  within the SBL  \ref sbl-data-models
+\li End-user applications: how to        \ref sbl-end-user-tutorial
+
+\li Developing with the \SBL (design, core modules, cmake, etc) \ref sbl-devel-with-sbl-tutorial
+\li Contributing packages to the  \SBL                          \ref sbl-manual-contributors
+
+\li Bibliography \ref citelist "Bibliography"
 </center>
 
 <p><b> Overview of the SBL</b></p>
