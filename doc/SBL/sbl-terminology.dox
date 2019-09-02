@@ -19,16 +19,24 @@ We now introduce the general terminology used throughout the library.
 \section sec-SSM  Generalities on molecular systems: geometry, topology, annotations
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-The description of a molecular system encompasses three aspects:
+In order to define a specific molecules and represent them as data structures on needs to store 
+what makes a molecule specific. First would be the position of it's component atoms in space, 
+then would come to which other atom each atom is connected, and finally various annotations 
+specific to each atoms such as their nature and physical properties.
+Therefore description of a molecular system encompasses these three aspects:
 
-todo tod: why these 3 groups?
 
 \li Geometry: positions of atoms in space
 \li Topology: description of the covalent graph
 \li Annotations: properties used in  specific context.
+\sbl_begin{remark}
+Positions in space might be seen as annotations but as theirs is the memory most accessed and 
+updated as atomic components of a molecule move around in space they have their own data 
+structure to ensure efficiency.
+\sbl_end{remark}
 
 
-\subsection def-molecular-geometric-model Molecular Geometric Model
+\subsection def-molecular-geometric-model Geometry: Molecular Geometric Model
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 By <b> molecular geometric model </b>, we refer to the three-dimensional
@@ -50,9 +58,21 @@ eponymous parts. For example, space filling models, defined in section
 \ref sec-SFM, are used in the part of the library using such models
 i.e. \sbl_ref{sbl-applications-sfm}.
 
+\subsection def-molecular-covalent-structure Topology: Molecular Covalent Structure
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-todo tod add 2 more subsections on topo and annotations
+By <b> Molecular Covalent Structure </b>, we refer to the graph defined 
+by atoms or pseudo-atoms for coarse grain models as vertices and covalent 
+bonds as edges in a molecule.
+Said graph may not be connected corresponding to several molecules. 
+It also might contain cycles as they are present in certain molecules.
+Each vertex corresponds to a point in a \ref def-molecular-geometric-model 
+and it's properties are described as \ref def-molecular-annotations.
 
+
+
+\subsection def-molecular-annotations Annotations: Molecular Annotations
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
   
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 \section sec-SFM Geometry: Space Filling Models
@@ -329,8 +349,16 @@ barriers.
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 \section sec-topology Topology: covalent structure
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-todo tod: add short description
+As mentioned in \ref def-molecular-covalent-structure a covalent structure is a graph.
+In the class SBL::CSB::Molecular_covalent_structure the information is stored in three main data members: 
+\li SBL::CSB::Molecular_covalent_structure::m_graph: The covalent structure encoded as a boost graph
+\li	SBL::CSB::Molecular_covalent_structure::m_vertex_to_conformation_pos: A vector storing for each particle the position to access coordinates in a conformation object(\ref sec-ca-conformations)
+\li SBL::CSB::Molecular_covalent_structure::m_info_map: A mapping to recover a Particle given the specific information(template class Particle_info)
+The first data member enables one to:
+\li Iteration on molecules
+\li Iteration on particles(graph vertices),bonds , bond angles and dihedral angles within a molecule
+\li report tuples (pairs, triples, quadruples) used to compute potential energies
+The second and third data member mentioned allow for navigation between geometric information, annotations and the graph.
 
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 \section sec-annotations Annotations
@@ -605,7 +633,7 @@ used to store coordinates of atoms contained in said file within a
 more efficient template defined container. This is interesting in the
 case where it is necessary to access and or update this information. A
 typical example is when trying to explore potential energy
-landscape(todo:ref). In order to compute the potential energy of a
+landscape(\ref sec-CA Geometry). In order to compute the potential energy of a
 molecule for each conformation the coordinates within the container
 will be changed and accessed a great number of times. A more efficient
 data storage than in an ESBTL::Model is necessary to complete this
@@ -648,7 +676,7 @@ enables one to load a SBL::CSB::T_Protein_representation containing
 both a covalent structure graph and a conformation. This loders uses
 both the above mentioned
 SBL::IO::T_Molecular_covalent_structure_loader_from_PDB and
-SBL::Models::T_Conformations_file_loader(todo ref). These two classes
+SBL::Models::T_Conformations_file_loader. These two classes
 are templated specifically for loading proteic information.
 \sbl_begin{remark} This architecture avoids the problem incurred when
 using different flags with the two loaders. Also the complexity of the
