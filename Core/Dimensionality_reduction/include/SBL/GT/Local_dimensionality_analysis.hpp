@@ -26,7 +26,7 @@
 #ifndef _SBL_CSB_DIMEFTION_DETECTION_HPP_
 #define _SBL_CSB_DIMEFTION_DETECTION_HPP_
 /**
-   \file Local_Dimensionality_analysis.hpp
+   \file Local_dimensionality_analysis.hpp
    \brief Computes Dimensionnality analysis of point cloud.
    \author Timothee O'Donnell and Fréderic Cazals
    \details
@@ -109,6 +109,71 @@ namespace SBL
   {
 
   //List of classes
+  template<typename Value_t, typename Container_t>
+  class index_iterator : public std::iterator<std::random_access_iterator_tag, Value_t>
+  {
+  protected:
+     Container_t* container_;
+     int          index_;
+
+  public:
+     index_iterator() : container_(0), index_(0) { }
+     index_iterator(Container_t& container, int index) : container_(&container), index_(index) { }
+
+     bool operator==(const index_iterator& other) { return container_ == other.container_ && index_ == other.index_; }
+     bool operator!=(const index_iterator& other) { return !(*this == other); }
+
+     Value_t&       operator*()       { return (*container_)(index_); }
+     Value_t const& operator*() const { return (*container_)(index_); }
+
+     Value_t*       operator->()       { return &((*container_)(index_)); }
+     Value_t const* operator->() const { return &((*container_)(index_)); }
+
+     index_iterator& operator++() { ++index_; return *this;}
+     index_iterator operator++(int) { index_iterator prev(*this); operator++(); return prev;}
+
+     index_iterator& operator--() { --index_; return *this;}
+     index_iterator operator--(int) { index_iterator prev(*this); operator--(); return prev;}
+
+     friend index_iterator operator+(const index_iterator& a, int b) { index_iterator ret(a); ret += b; return ret; }
+     friend index_iterator operator-(const index_iterator& a, int b) { index_iterator ret(a); ret -= b; return ret; }
+     friend index_iterator operator+(int a, const index_iterator& b) { index_iterator ret(b); ret += a; return ret; }
+     friend index_iterator operator-(int a, const index_iterator& b) { index_iterator ret(b); ret -= a; return ret; }
+
+     int operator-(const index_iterator& other) const { return index_ - other.index_; }
+
+     bool operator< (const index_iterator& other) { return container_ == other.container_ && index_ <  other.index_; }
+     bool operator<=(const index_iterator& other) { return container_ == other.container_ && index_ <= other.index_; }
+     bool operator> (const index_iterator& other) { return container_ == other.container_ && index_ >  other.index_; }
+     bool operator>=(const index_iterator& other) { return container_ == other.container_ && index_ >= other.index_; }
+
+     index_iterator& operator+=(int b) { index_ += b; }
+     index_iterator& operator-=(int b) { index_ -= b; }
+
+     Value_t&       operator[](int i)       { return (*container_)(i); }
+     Value_t const& operator[](int i) const { return (*container_)(i); }
+  };
+  template<typename Value_t, typename Container_t>
+  inline index_iterator<Value_t, Container_t> index_begin(Container_t& container)
+  {
+     return index_iterator<Value_t, Container_t>(container, 0);
+  }
+  template<typename Value_t, typename Container_t>
+  inline index_iterator<Value_t, Container_t> index_end(Container_t& container)
+  {
+     return index_iterator<Value_t, Container_t>(container, container.size());
+  }
+  template<typename Value_t, typename Container_t>
+  inline index_iterator<const Value_t, const Container_t> index_begin(const Container_t& container)
+  {
+     return index_iterator<const Value_t, const Container_t>(container, 0);
+  }
+  template<typename Value_t, typename Container_t>
+  inline index_iterator<const Value_t, const Container_t> index_end(const Container_t& container)
+  {
+     return index_iterator<const Value_t, const Container_t>(container, container.size());
+  }
+
 
 
 // PCA output, bound the Eigen types for efficiency purposes
@@ -255,26 +320,40 @@ public:
     typedef typename Dimensonal_reduction_method::Values             Values;
     typedef T_Principal_components_analysis<Matrix>           Principal_components_analysis;
     typedef typename Principal_components_analysis::PCA_output PCA_output;
+    typedef typename SBL::GT::T_ANN_metric_space_LAESA<Distance_functor<Matrix>> ANN;
+    //typedef typename SBL::GT::T_ANN_metric_space_proximity_tree<Distance_functor<Matrix>> ANN_proximity_tree;
+    //typedef typename SBL::GT::T_ANN_meta<ANN_proximity_tree>              ANN;
     typedef typename std::vector<std::pair<FT,FT>> Distance_dimention_pairs;
+    typedef typename std::vector<std::tuple<FT,FT,FT,FT>> Eigen_and_radius_dependant_average_dim_and_var;
 
 protected:
     Distance_dimention_pairs m_radius_dimenstions_pairs;//output for the average number of dimensions depending on the radius for given eigenthreshold
+    Eigen_and_radius_dependant_average_dim_and_var m_radius_eigen_var_dimenstions;
     Principal_components_analysis m_Dim_reduction; //pca functor
     FT m_max_radius;
     FT m_min_radius;
     FT m_number_of_steps;
     FT m_eigen_threshold;
+    ANN m_nn_query_algo;
     std::vector<std::pair<unsigned,FT>> m_Distance_index_pairs; // used to sort distances between points
 
 public:
     // this constructor will compute the average dimension of pcas performed on subpointclouds around points depending on radius
     template<class Euclidianconverter>
+    T_Point_cloud_iterative_dimensionality_analysis(const Matrix& General_point_cloud_coordinates, Euclidianconverter Pointcloud_converter,FT dmin, FT number_of_steps_radius, FT dmax,FT eigenmin,FT number_of_steps_eigen,FT eigenmax);
+T_Point_cloud_iterative_dimensionality_analysis(const Matrix& General_point_cloud_coordinates,FT dmin, FT number_of_steps_radius, FT dmax,FT eigenmin,FT number_of_steps_eigen,FT eigenmax);
+    template<class Euclidianconverter>
     T_Point_cloud_iterative_dimensionality_analysis(const Matrix& General_point_cloud_coordinates, Euclidianconverter Pointcloud_converter,FT eigen_threshold ,FT dmin, FT number_of_steps, FT dmax);
+    T_Point_cloud_iterative_dimensionality_analysis(const Matrix& General_point_cloud_coordinates,FT eigen_threshold ,FT dmin, FT number_of_steps, FT dmax);
     // Returns the output data member storing the average effective dimension depending on radius as a vector of pairs
     const Distance_dimention_pairs& get_distance_dimention_pairs()const{return m_radius_dimenstions_pairs;}
+    const Eigen_and_radius_dependant_average_dim_and_var& get_distance_dimention_var_eigen_tuple()const{return m_radius_eigen_var_dimenstions;}
 
 private:
-    void update_local_point_cloud(Matrix& Local_cloud,const Matrix& General_point_cloud);
+    void   launch_point_cloud_iterative_dimensionality_analysis(const Matrix& Point_cloud,FT dmin, FT number_of_steps_radius, FT dmax,FT eigenmin,FT number_of_steps_eigen,FT eigenmax);
+    void launch_point_cloud_iterative_dimensionality_analysis(const Matrix& Point_cloud,FT eigen_threshold ,FT dmin, FT number_of_steps, FT dmax);
+    void update_local_point_cloud(Matrix& Local_cloud,const std::vector<Point>& Local_cloud_vector);
+    void get_local_point_cloud(const Point& center_point,std::vector<Point>& local_cloud);
     friend class boost::serialization::access;
     //output boost xml serialisation
     template<class Archive>
@@ -348,73 +427,228 @@ bool compare(const std::pair<unsigned,FT> &a,const std::pair<unsigned,FT> &b){
     return a.second<b.second;
 }
 
+template<class Eigen_matrix_type,class Dimensonal_reduction_method>
+template <class Euclidianconverter>
+T_Point_cloud_iterative_dimensionality_analysis<Eigen_matrix_type,Dimensonal_reduction_method>::
+T_Point_cloud_iterative_dimensionality_analysis(const Matrix& General_point_cloud_coordinates, Euclidianconverter Pointcloud_converter,FT eigen_threshold ,FT dmin, FT number_of_steps, FT dmax)
+{
+
+  unsigned Points_number = General_point_cloud_coordinates.rows();
+  unsigned dimension = General_point_cloud_coordinates.cols()*2;
+  Matrix Euclidian_cloud(Points_number,dimension);
+  Pointcloud_converter(General_point_cloud_coordinates,Euclidian_cloud);
+  launch_point_cloud_iterative_dimensionality_analysis(Euclidian_cloud,eigen_threshold ,dmin,number_of_steps,dmax);
+}
+template<class Eigen_matrix_type,class Dimensonal_reduction_method>
+template <class Euclidianconverter>
+T_Point_cloud_iterative_dimensionality_analysis<Eigen_matrix_type,Dimensonal_reduction_method>::
+T_Point_cloud_iterative_dimensionality_analysis(const Matrix& General_point_cloud_coordinates, Euclidianconverter Pointcloud_converter,FT dmin, FT number_of_steps_radius, FT dmax,FT eigenmin,FT number_of_steps_eigen,FT eigenmax)
+{
+  unsigned Points_number = General_point_cloud_coordinates.rows();
+  unsigned dimension = General_point_cloud_coordinates.cols()*2;
+  Matrix Euclidian_cloud(Points_number,dimension);
+  Pointcloud_converter(General_point_cloud_coordinates,Euclidian_cloud);
+  launch_point_cloud_iterative_dimensionality_analysis(Euclidian_cloud ,dmin,number_of_steps_radius,dmax, eigenmin, number_of_steps_eigen, eigenmax);
+}
+template<class Eigen_matrix_type,class Dimensonal_reduction_method>
+T_Point_cloud_iterative_dimensionality_analysis<Eigen_matrix_type,Dimensonal_reduction_method>::
+T_Point_cloud_iterative_dimensionality_analysis(const Matrix& General_point_cloud_coordinates,FT eigen_threshold ,FT dmin, FT number_of_steps, FT dmax)
+{
+
+  launch_point_cloud_iterative_dimensionality_analysis(General_point_cloud_coordinates,eigen_threshold ,dmin,number_of_steps,dmax);
+}
+template<class Eigen_matrix_type,class Dimensonal_reduction_method>
+T_Point_cloud_iterative_dimensionality_analysis<Eigen_matrix_type,Dimensonal_reduction_method>::
+T_Point_cloud_iterative_dimensionality_analysis(const Matrix& General_point_cloud_coordinates,FT dmin, FT number_of_steps_radius, FT dmax,FT eigenmin,FT number_of_steps_eigen,FT eigenmax)
+{
+
+  launch_point_cloud_iterative_dimensionality_analysis(General_point_cloud_coordinates,dmin,number_of_steps_radius,dmax, eigenmin, number_of_steps_eigen, eigenmax);
+}
 // The algo runs through 4 steps,
-//step 1: Convert to Euclidian space
 //for each point:
-    // Step 3: sort distances to the reference/processed point by increasing value
-    // Step 4: for the specified distance thresholds, perform local pca and store the estimated dimensions
+    // Step 1: sort distances to the reference/processed point by increasing value
+    // Step 2: for the specified distance thresholds, perform local pca and store the estimated dimensions
 // Step 3: compute the average over all points estimated dimension for each  radius value
   template<class Eigen_matrix_type,class Dimensonal_reduction_method>
-  template <class Euclidianconverter>
+  void
   T_Point_cloud_iterative_dimensionality_analysis<Eigen_matrix_type,Dimensonal_reduction_method>::
-  T_Point_cloud_iterative_dimensionality_analysis(const Matrix& General_point_cloud_coordinates, Euclidianconverter Pointcloud_converter,FT eigen_threshold ,FT dmin, FT number_of_steps, FT dmax)
+  launch_point_cloud_iterative_dimensionality_analysis(const Matrix& Point_cloud,FT eigen_threshold ,FT dmin, FT number_of_steps, FT dmax)
   {
 
-    unsigned Points_number = General_point_cloud_coordinates.rows();
-    unsigned dimension = General_point_cloud_coordinates.cols()*2;
+    unsigned Points_number = Point_cloud.rows();
+    unsigned dimension = Point_cloud.cols();
     m_radius_dimenstions_pairs.resize(number_of_steps);
     m_eigen_threshold = eigen_threshold;
     m_max_radius=dmax;
     m_min_radius=dmin;
     m_number_of_steps=number_of_steps;
-    m_Distance_index_pairs.resize(Points_number);
+    m_Distance_index_pairs.reserve(Points_number);
     Matrix Local_cloud(Points_number,dimension);
     FT stepsize = (m_max_radius-m_min_radius)/m_number_of_steps;
-    Matrix Euclidian_cloud(Points_number,dimension);
-    Pointcloud_converter(General_point_cloud_coordinates,Euclidian_cloud);
-    Distance_functor<Eigen_matrix_type> dist;
+    Distance_functor<Point> dist;
+    ANN query(dist);
+    m_nn_query_algo=query;
+    std::vector<Point> local_cloud_vector;
+    local_cloud_vector.reserve(Points_number);
+    for(unsigned i=0;i<Point_cloud.rows();i++)
+    {
+        m_nn_query_algo.add_new_point(Point_cloud.row(i));
+    }
     unsigned cloudsize;
     //for all points
-    for(unsigned i=0;i<Euclidian_cloud.rows()-1;i++)
+    for(unsigned i=0;i<Point_cloud.rows();i++)
     {
-        // for all pair of points
-        for(unsigned j=0;j<Euclidian_cloud.rows();j++)
+
+        get_local_point_cloud(Point_cloud.row(i),local_cloud_vector);
+        m_Distance_index_pairs.resize(local_cloud_vector.size());
+        //std::cout << local_cloud_vector.size() << std::endl;
+        // for all pair of pointswithin max radius
+        for(unsigned j=0;j<local_cloud_vector.size();j++)
         {
                 //store j and distance ij in vector
-                m_Distance_index_pairs[j]=std::make_pair(j,dist(Euclidian_cloud.row(i),Euclidian_cloud.row(j)));
+                m_Distance_index_pairs[j]=std::make_pair(j,dist(Point_cloud.row(i),local_cloud_vector[j]));
         }
-        for(unsigned k=0;k<m_Distance_index_pairs.size();k++)
         //sort indices distances vector according to distance
         std::sort(m_Distance_index_pairs.begin(),m_Distance_index_pairs.end(),compare<FT>);
-        update_local_point_cloud(Local_cloud,Euclidian_cloud);
+        update_local_point_cloud(Local_cloud,local_cloud_vector);
         //for all radius step
         cloudsize=0;
         for(unsigned j=0;j<m_number_of_steps;j++)
         {
             //perform pca on local point cloud
-            while ((j+1)*stepsize>m_Distance_index_pairs[cloudsize].second && cloudsize<Points_number) {
+            while ((j+1)*stepsize+m_min_radius>m_Distance_index_pairs[cloudsize].second && cloudsize<local_cloud_vector.size()) {
                 cloudsize++;
             }
             PCA_output pca_output(cloudsize,dimension);
             m_Dim_reduction(Local_cloud.block(0,0,cloudsize,dimension),pca_output);
             m_radius_dimenstions_pairs[j].second+=pca_output.get_effective_dimension(m_eigen_threshold);
         }
+        m_Distance_index_pairs.clear();
+        local_cloud_vector.clear();
 
         //m_Distance_index_pairs.clear();
     }
     for(unsigned i=0;i<m_number_of_steps;i++)
     {
-        m_radius_dimenstions_pairs[i].first=stepsize*(i+1);
-        m_radius_dimenstions_pairs[i].second/=m_number_of_steps;
+        m_radius_dimenstions_pairs[i].first=stepsize*(i+1)+m_min_radius;
+        m_radius_dimenstions_pairs[i].second/=Point_cloud.rows();
     }
+
 
   }
   template<class Eigen_matrix_type,class Dimensonal_reduction_method>
   void
-  T_Point_cloud_iterative_dimensionality_analysis<Eigen_matrix_type,Dimensonal_reduction_method>::update_local_point_cloud(Matrix& Local_cloud, const Matrix& General_point_cloud)
+  T_Point_cloud_iterative_dimensionality_analysis<Eigen_matrix_type,Dimensonal_reduction_method>::
+  launch_point_cloud_iterative_dimensionality_analysis(const Matrix& Point_cloud,FT dmin, FT number_of_steps_radius, FT dmax,FT eigenmin,FT number_of_steps_eigen,FT eigenmax)
+  {
+
+    unsigned Points_number = Point_cloud.rows();
+    unsigned dimension = Point_cloud.cols();
+    m_radius_eigen_var_dimenstions.resize(number_of_steps_radius*number_of_steps_eigen*Points_number);
+    m_max_radius=dmax;
+    m_min_radius=dmin;
+    m_number_of_steps=number_of_steps_radius;
+    m_Distance_index_pairs.reserve(Points_number);
+    FT effective_dim_buffer;
+    Matrix Local_cloud(Points_number,dimension);
+    FT stepsize = (m_max_radius-m_min_radius)/m_number_of_steps;
+    FT eigen_step_size = (eigenmax - eigenmin)/number_of_steps_eigen;
+    Distance_functor<Point> dist;
+    ANN query(dist);
+    m_nn_query_algo=query;
+    std::vector<Point> local_cloud_vector;
+    local_cloud_vector.reserve(Points_number);
+    for(unsigned i=0;i<Point_cloud.rows();i++)
+    {
+        m_nn_query_algo.add_new_point(Point_cloud.row(i));
+    }
+    unsigned cloudsize;
+    //for all points
+    for(unsigned i=0;i<Point_cloud.rows();i++)
+    {
+
+        get_local_point_cloud(Point_cloud.row(i),local_cloud_vector);
+        m_Distance_index_pairs.resize(local_cloud_vector.size());
+        //std::cout << local_cloud_vector.size() << std::endl;
+        // for all pair of pointswithin max radius
+        for(unsigned j=0;j<local_cloud_vector.size();j++)
+        {
+                //store j and distance ij in vector
+                m_Distance_index_pairs[j]=std::make_pair(j,dist(Point_cloud.row(i),local_cloud_vector[j]));
+        }
+        //sort indices distances vector according to distance
+        std::sort(m_Distance_index_pairs.begin(),m_Distance_index_pairs.end(),compare<FT>);
+        update_local_point_cloud(Local_cloud,local_cloud_vector);
+        //std::cout << local_cloud_vector.size()<<std::endl;
+        //for all radius step
+        cloudsize=0;
+        /*if(i==0){
+            for(unsigned j=0;j<m_number_of_steps;j++)
+            {
+                while ((j+1)*stepsize+m_min_radius>m_Distance_index_pairs[cloudsize].second && cloudsize<local_cloud_vector.size()) {
+                    cloudsize++;
+                }
+                PCA_output pca_output(cloudsize,dimension);
+                m_Dim_reduction(Local_cloud.block(0,0,cloudsize,dimension),pca_output);
+                for(unsigned k=0;k<number_of_steps_eigen;k++){
+                    effective_dim_buffer=pca_output.get_effective_dimension((k+1)*eigen_step_size+eigenmin);
+                    std::get<1>(m_radius_eigen_var_dimenstions[j+k*m_number_of_steps])+=effective_dim_buffer;
+                    std::cout<<effective_dim_buffer<<std::endl;
+                    std::get<3>(m_radius_eigen_var_dimenstions[j+k*m_number_of_steps])=0;
+                }
+            }
+        }*/
+        //else{
+            for(unsigned j=0;j<m_number_of_steps;j++)
+            {
+                //perform pca on local point cloud
+                while ((j+1)*stepsize+m_min_radius>m_Distance_index_pairs[cloudsize].second && cloudsize<local_cloud_vector.size()) {
+                    cloudsize++;
+                }
+                PCA_output pca_output(cloudsize,dimension);
+                m_Dim_reduction(Local_cloud.block(0,0,cloudsize,dimension),pca_output);
+                for(unsigned k=0;k<number_of_steps_eigen;k++){
+                    effective_dim_buffer=pca_output.get_effective_dimension((k+1)*eigen_step_size+eigenmin);
+                    std::get<0>(m_radius_eigen_var_dimenstions[i*m_number_of_steps*number_of_steps_eigen+j*number_of_steps_eigen+k])=(j+1)*stepsize+m_min_radius;
+                    std::get<1>(m_radius_eigen_var_dimenstions[i*m_number_of_steps*number_of_steps_eigen+j*number_of_steps_eigen+k])=(k+1)*eigen_step_size+eigenmin;
+                    std::get<2>(m_radius_eigen_var_dimenstions[i*m_number_of_steps*number_of_steps_eigen+j*number_of_steps_eigen+k])=effective_dim_buffer;
+                    std::get<3>(m_radius_eigen_var_dimenstions[i*m_number_of_steps*number_of_steps_eigen+j*number_of_steps_eigen+k])=cloudsize;
+                    if(cloudsize<effective_dim_buffer){
+                        std::cout<< std::endl<< cloudsize << " " << effective_dim_buffer << std::endl << Local_cloud.block(0,0,cloudsize,dimension) << std::endl<< std::endl<<pca_output.get_eigenvalues()<<std::endl<<"Threshold " <<pca_output.get_eigenvalues().sum()*(k+1)*eigen_step_size+eigenmin <<std::endl;
+                    }
+                    //std::get<3>(m_radius_eigen_var_dimenstions[i*Points_number+j+k*m_number_of_steps])+=std::pow(effective_dim_buffer-std::get<1>(m_radius_eigen_var_dimenstions[j+k*m_number_of_steps]),2)/((i+1)*(i));
+
+                }
+            }
+        //}
+        m_Distance_index_pairs.clear();
+        local_cloud_vector.clear();
+    }/*
+    for (unsigned k=0;k<Points_number;k++){
+        for(unsigned i=0;i<m_number_of_steps;i++)
+        {
+
+            for(unsigned j=0;j<number_of_steps_eigen;j++)
+            {
+                    std::get<0>(m_radius_eigen_var_dimenstions[k*m_number_of_steps*number_of_steps_eigen+i*number_of_steps_eigen+j])=stepsize*(i+1)+m_min_radius;
+                    std::get<2>(m_radius_eigen_var_dimenstions[k*m_number_of_steps*number_of_steps_eigen+i*number_of_steps_eigen+j])=eigenmin+eigen_step_size*(j+1);
+                }
+                std::get<0>(m_radius_eigen_var_dimenstions[i+j*m_number_of_steps])=stepsize*(i+1)+m_min_radius;
+                //std::get<3>(m_radius_eigen_var_dimenstions[i+j*m_number_of_steps])/=Points_number;
+                //std::get<1>(m_radius_eigen_var_dimenstions[i+j*m_number_of_steps])/=Points_number;
+                std::get<2>(m_radius_eigen_var_dimenstions[i+j*m_number_of_steps])=eigenmin+eigen_step_size*(j+1);
+        }
+    }*/
+    //std::cout << Point_cloud.rows() << std::endl;
+
+
+  }
+  template<class Eigen_matrix_type,class Dimensonal_reduction_method>
+  void
+  T_Point_cloud_iterative_dimensionality_analysis<Eigen_matrix_type,Dimensonal_reduction_method>::update_local_point_cloud(Matrix& Local_cloud, const std::vector<Point>& Local_cloud_vector)
   {
       for(unsigned i=0;i<m_Distance_index_pairs.size();i++)
-          Local_cloud.row(i)= General_point_cloud.row(m_Distance_index_pairs[i].first);
+          Local_cloud.row(i)= Local_cloud_vector[m_Distance_index_pairs[i].first];
   }
 //
   template <class Eigen_matrix_type,class Dimensonal_reduction_method>
@@ -425,8 +659,9 @@ bool compare(const std::pair<unsigned,FT> &a,const std::pair<unsigned,FT> &b){
     m_Dim_reduction_outputs.reserve(Points_number);
     m_eigen_threshold = eigen_threshold;
     m_radius_threshold = radius;
-    Distance_functor<Eigen_matrix_type> dist;
-    m_nn_query_algo(dist);
+    Distance_functor<Matrix> dist;
+    ANN query(dist);
+    m_nn_query_algo=query;
     for(unsigned i=0;i<General_point_cloud_coordinates.rows();i++)
     {
         m_nn_query_algo.add_new_point(General_point_cloud_coordinates.row(i));
@@ -503,6 +738,14 @@ bool compare(const std::pair<unsigned,FT> &a,const std::pair<unsigned,FT> &b){
       return local_matrix_coordinates;
   }
 
+  template<class Eigen_matrix_type,class Dimensonal_reduction_method>
+  void
+  T_Point_cloud_iterative_dimensionality_analysis<Eigen_matrix_type,Dimensonal_reduction_method>::get_local_point_cloud(const Point& center_point,std::vector<Point>& local_cloud)
+  {
+      m_nn_query_algo.set_query_type(ANN::ANN_BY_RANGE);
+      m_nn_query_algo.set_range(m_max_radius);
+      m_nn_query_algo(center_point,true,std::back_inserter(local_cloud));
+  }
 
 
   template<class Eigen_matrix_type>
@@ -511,13 +754,19 @@ bool compare(const std::pair<unsigned,FT> &a,const std::pair<unsigned,FT> &b){
   {
     unsigned dimension=Point_cloud_Coordinates.rows();
     set_com(Point_cloud_Coordinates,pca_output);
+    //std::cout <<  " Point cloud "<< std::endl <<  Point_cloud_Coordinates << std::endl;
     Matrix X(Point_cloud_Coordinates.rows(), Point_cloud_Coordinates.cols());
     this->compute_centered_matrix(Point_cloud_Coordinates, pca_output.get_com(),X);
+    //std::cout <<  " Centered point cloud "<< std::endl <<  X << std::endl;
+    //std::cout <<  " Centroid "<< std::endl <<  pca_output.get_com() << std::endl;
     Matrix C(dimension, dimension);
-    C = X * X.transpose();
+    C = X.transpose() * X;
+    //std::cout <<  " Covariance matrix " << std::endl <<  C << std::endl;
     EigenSolver es(C);
     pca_output.set_eigenvalues(es.eigenvalues().real());
     pca_output.set_eigenvectors(es.eigenvectors().real());
+    //std::cout << " eigenvalues " << std::endl  << pca_output.get_eigenvalues() << std::endl;
+    //std::cout << " eigenvectors " << std::endl  <<  pca_output.get_eigenvectors() << std::endl;
   }
 
   template<class Eigen_matrix_type>
@@ -527,6 +776,7 @@ bool compare(const std::pair<unsigned,FT> &a,const std::pair<unsigned,FT> &b){
     Point com(1,Point_cloud_Coordinates.cols());
     for(unsigned i=0;i<com.size();i++)
     com(0,i)=Point_cloud_Coordinates.col(i).sum();
+    com/=Point_cloud_Coordinates.rows();
     pca_output.set_com(com);
   }
 
@@ -579,38 +829,57 @@ bool compare(const std::pair<unsigned,FT> &a,const std::pair<unsigned,FT> &b){
     outputfile << m_eigenvalues[i];
     outputfile << m_eigenvalues[m_eigenvalues.size()-1] << std::endl;
   }
-  template <class Eigen_matrix_type>
-  unsigned
-  T_PCA_output<Eigen_matrix_type>::get_effective_dimension(const FT& eigen_threshold)
-  {
-    unsigned d=0;
-    for(unsigned i=0;i<m_eigenvalues.size();i++)
-    {
-        if(m_eigenvalues(i)>eigen_threshold)
-        {
-            d+=1;
-        }
-    }
-    return d;
-  }
+
   template <class Eigen_matrix_type>
   std::vector<Eigen_matrix_type>
   T_PCA_output<Eigen_matrix_type>::get_effective_reference_frame(const FT& eigen_threshold)
   {
     std::vector<Matrix> Reference_frame;
-    for(unsigned i=0;i<m_eigenvectors.rows();i++)
+    FT buffer_sum=0;
+    FT Threshold=m_eigenvalues.sum()*eigen_threshold;
+    std::vector<size_t> idx(m_eigenvalues.size());
+    std::iota(idx.begin(), idx.end(), 0);
+    Matrix test=m_eigenvalues;
+    std::sort(idx.begin(), idx.end(),[test](size_t i1, size_t i2) {return test(i1) > test(i2);});
+    for(unsigned i=0;i<idx.size();i++)
     {
-        if(m_eigenvalues[i]>eigen_threshold)
+        buffer_sum+=m_eigenvalues.row(idx[i]);
+        if(buffer_sum>Threshold)
         {
-            Reference_frame.push_back(m_eigenvectors.row(i));
+            Reference_frame.push_back(m_eigenvectors.row(idx[i]));
+            return Reference_frame;
         }
+        Reference_frame.push_back(m_eigenvectors.row(idx[i]));
     }
     return Reference_frame;
   }
+  template <class Eigen_matrix_type>
+  unsigned
+  T_PCA_output<Eigen_matrix_type>::get_effective_dimension(const FT& eigen_threshold)
+  {
+    unsigned d=0;
+    FT buffer_sum=0;
+    FT Threshold=m_eigenvalues.sum()*eigen_threshold;
+    if(Threshold==0)
+        return d;
+    index_iterator<FT,Matrix> begin=index_begin<FT>(m_eigenvalues);
+    index_iterator<FT,Matrix> end=index_end<FT>(m_eigenvalues);
+    std::sort(begin,end);
+    for(unsigned i=1;i<m_eigenvalues.size()+1;i++)
+    {
+        buffer_sum+=m_eigenvalues(m_eigenvalues.size()-i);
+        if(buffer_sum>Threshold)
+        {
+            d+=1;
+            return d;
+        }
+        d+=1;
+    }
+    return d;
   }
+  }
+
 }
-
-
 
 
 #endif
