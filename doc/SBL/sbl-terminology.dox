@@ -87,10 +87,7 @@ graph.
 For example, an atom in a protein loaded from a PDB file typically
 comes with various pieces of information (atom type, atom serial
 number, B factor, etc).
-
-todo: annotations for the topology
-
-All such annotations are stored  WHERE?
+As implemented with topology in the SBL such anotations are stored as vertex properties.
 
 
  
@@ -403,8 +400,9 @@ barriers.
 
 \subsection sec-geom-conf-rep Representations
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-
+Conformations are template parameters in the sbl and as such can be represented as any type of container.
+If the default loader from the SBL is to be used(SBL::Models::T_Conformations_file_loader) it must have a similar "[]" operator as emplemented in 
+std::vector as well as the same method "begin()" and "end()" In order to work.
 
 
 
@@ -414,7 +412,15 @@ barriers.
 
 \subsection sec-top-con Concepts
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
+\sbl_begin_fig{diamond-model.png, Molecular covalent structure:  illustration for a covalent structure graph system of atoms, fig-molecular-covalent-structure, 200}
+Each circle corresponds to an atom or a group of atoms represented as a pseudo atom. Edges in turn are the covalent bonds between those.
+\sbl_end_fig
+An important part of what distinguishes a molecule form another is how it's atoms connect to one another. This information is as a graph and
+each vertex of this graph corresponds to an atom or pseudo atom reffered to as particle. 
+Information about such a particle is reffered to as ParticleInfo a template concept used to represent information associated with a particle.
+This Particle could for example belong to a small molecule or to a polypeptidic chain loaded from a pdb file(\sbl_ref{sbl-data-models}).
+Such a file format contains several annotations for each atom such as the residue to which it belongs, a serial number, an atom type ...
+This information would be stored as properties of the corresponding vertex.
 \subsection sec-top-rep Representations
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
@@ -423,11 +429,15 @@ In the class SBL::CSB::Molecular_covalent_structure the information is stored in
 \li SBL::CSB::Molecular_covalent_structure::m_graph: The covalent structure encoded as a boost graph
 \li	SBL::CSB::Molecular_covalent_structure::m_vertex_to_conformation_pos: A vector storing for each particle the position to access coordinates in a conformation object(\ref sec-ca-conformations)
 \li SBL::CSB::Molecular_covalent_structure::m_info_map: A mapping to recover a Particle given the specific information(template class Particle_info)
-\\The first data member enables one to:
+
+The first data member enables one to:
 \li Iteration on molecules
 \li Iteration on particles(graph vertices),bonds , bond angles and dihedral angles within a molecule
 \li report tuples (pairs, triples, quadruples) used to compute potential energies
-\\The second and third data member mentioned allow for navigation between geometric information, annotations and the graph.
+
+The second and third data member mentioned allow for navigation between geometric information, annotations and the graph.
+SBL::CSB::Molecular_covalent_structure has a template parameter.
+Annotations are also stored in the graph as vertex properties in an instanciation of said template parameter ParticleInfo.
 
 
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
