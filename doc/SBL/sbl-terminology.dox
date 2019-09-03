@@ -7,16 +7,10 @@
 
 \tableofcontents
 
-We now introduce the general terminology used throughout the library.
-
-toto
-\subsubsection def-con-xxx Concepts
-\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
-
-\subsubsection def-rep-xxx Representation
-\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
-
-
+We now introduce the general terminology used throughout the library
+to represent molecules and molecular systems. We do so in two steps:
+first, the concepts are presented; second, the related packages and
+classes are referred to.
 
 
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
