@@ -611,7 +611,7 @@ In the case of proteins we have a number of properties warranting a specific imp
 These chains are a linear sequence of residues also called amino acids. Residues being organic compounds that start in the conventional orientation by an 
 amine group connecting it to a previous residue and end with a carboxyl functional group connecting it to the next residue. In between those two groups is 
 an atom dubbed carbon alpha connecting the residue to a side chain. The residues are distinguished from each other by said side chain. 
-There are 20 conventional residues each have a fixed and specific topology. As the topology determined by the type of residue is not 
+There are 20 conventional residues each have a fixed and specific topology. As the topology is determined by the type of residue it is not 
 contained explicitly in the structural pdb file.
 In order to deal with this a Representation containing the protein conformation and covalent structure with its loader, parameters 
 and templates specific to this architecture is available in the SBL. This representation also contains various iterators in order to iterate over atoms, residues and chains.
