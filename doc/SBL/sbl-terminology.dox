@@ -598,11 +598,50 @@ chains. In particular, it is possible to query the type of the SSE
 according to the PDB nomenclature, or to visit all residues or atoms
 in the SSE.
 
+\subsubsection def-decorating-models Adding information
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+When using the programs of the \SBL, one may want to decorate the
+particles of the input molecule(s) to analyze the output as a function
+of some properties. For example, to compute the ratio of buried
+residues in a protein that are hydrophobic, one may use the program
+\latex{\vorlumeEP}. The output provides the exposure of each atom,
+each atom being decorated by the residue containing it. However, the
+hydrophobicity of a residue being not available from a PDB file, one
+has to add this information.
+
+The \SBL offers the possibility to annotate <em>dynamically</em> the
+particles of a molecule with user-defined properties. The term
+<em>dynamical</em> refers to the possibility to load new properties
+when starting the program, and to decorate each particle with this new
+property. It is opposed to <em>static</em> that refers to properties
+that are already decorating the particles, but that can be modified
+(e.g, the atomic group radii). Therefore, an atom that is reported in
+an output file will be reported with all its annotations.
+
+
+In all the programs of \sbl_ref{sbl-applications-sfm}, dynamical
+properties can be loaded using the option <em>--annotations-file
+\<path/to/file\></em>. A file describing such properties has to follow
+simple rules, as shown in the following example:
+
+\verbatim
+# First line: 3 keywords i.e. (i) annotation name (ii) key composition (iii) type of annotation
+# Subsequent lines: 
+hydrophobicity RES_NAME char
+ALA H
+ARG C
+GLU P
+...
+\endverbatim
 
 \subsection sec-annotations-rep Representations
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+Annotations are stored in various manners. Generally they are stored as vertex or edge properties. Vertex annotator is referred to as \sbl_ref_package{ParticleAnnotator}.
+A number of particle annotators are implemented in the \SBL such as  SBL::Models::T_Domain_annotator_for_particles : For attributing a domain to atoms, as defined by the user or     SBL::Models::T_Name_annotator_for_atoms : for annotating an atom with a name. Annotations may be compulsory or optionnal if compulsory a particle cannot be added to a data structure if all expected annotation fields do not have a value.
 
 
+For more details on annotations, see the package \sbl_ref_package{ParticleAnnotator}.
 
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 \section sec-proteins-con-rep The particular case of proteins
@@ -832,44 +871,6 @@ can be loaded using the loader SBL::Models::T_Points_d_file_loader .
 The class SBL::Models::T_Geometric_conformation_traits defines a conformation
 reduced to its geometric representation.
 
-\subsection def-decorating-models Annotations
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-When using the programs of the \SBL, one may want to decorate the
-particles of the input molecule(s) to analyze the output as a function
-of some properties. For example, to compute the ratio of buried
-residues in a protein that are hydrophobic, one may use the program
-\latex{\vorlumeEP}. The output provides the exposure of each atom,
-each atom being decorated by the residue containing it. However, the
-hydrophobicity of a residue being not available from a PDB file, one
-has to add this information.
-
-The \SBL offers the possibility to annotate <em>dynamically</em> the
-particles of a molecule with user-defined properties. The term
-<em>dynamical</em> refers to the possibility to load new properties
-when starting the program, and to decorate each particle with this new
-property. It is opposed to <em>static</em> that refers to properties
-that are already decorating the particles, but that can be modified
-(e.g, the atomic group radii). Therefore, an atom that is reported in
-an output file will be reported with all its annotations.
-
-
-In all the programs of \sbl_ref{sbl-applications-sfm}, dynamical
-properties can be loaded using the option <em>--annotations-file
-\<path/to/file\></em>. A file describing such properties has to follow
-simple rules, as shown in the following example:
-
-\verbatim
-# First line: 3 keywords i.e. (i) annotation name (ii) key composition (iii) type of annotation
-# Subsequent lines: 
-hydrophobicity RES_NAME char
-ALA H
-ARG C
-GLU P
-...
-\endverbatim
-
-For more details on annotations, see the package \sbl_ref_package{ParticleAnnotator}.
 
 
 
