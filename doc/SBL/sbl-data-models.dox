@@ -135,17 +135,7 @@ The following are used to define / illustrate such data.
 \subsection data-SFM-radii Radii for space filling models
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-The atomic group radii define different sets of radii for the
-atoms. They are used as annotations of atoms from the pacakge
-\sbl_ref_package{ParticleAnnotator} and are particularly important
-when particles (atoms or residues) are represented by 3D balls. The
-SBL provides three particular groups radii borrowed from <a
-HREF="http://esbtl.sourceforge.net/faq.html">ESBTL</a>:
-
-\li <a href="http://sbl.inria.fr/data-models/default_atom_radii.txt">Default atomic group radii from Chotia 1976 </a>
-\li <a href="http://sbl.inria.fr/data-models/Tsai_1999_atomic_group_radii.txt"> atomic group radii from Tsai et al 1999</a>
-\li <a href="http://sbl.inria.fr/data-models/Richards_1977_amino_acids_group_radii.txt">residue based radii from Richards 1977</a>
-
+Atomic and group radii are defined in \ref def-atomic-radii.
 
 \subsection data-SFM-balls 3D Balls
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
