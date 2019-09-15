@@ -193,7 +193,7 @@ Comment on the hitting times
 
 We now formally define the hit vector  associated with a source vertex:
 \sbl_begin{definition}
-The hit vector  \eql{\grwhitvec[s]} associated with each source \eql{s\inS} is defined by:
+The hit vector  \eql{\grwHitVec[s]} associated with each source \eql{s\in S} is defined by:
 \f{equation}{
 \forall s\in S, \grwHitVec[s] \in \mathbb{R}^{\size{T}};
 \forall t\in T: \grwHitVec[s]{t} = \grwsd[M_s]{t}
@@ -202,7 +202,7 @@ The hit vector  \eql{\grwhitvec[s]} associated with each source \eql{s\inS} is d
 Finally, we renormalize the hit vectors with the stationary distribution:
 
 \sbl_begin{definition}
-The hit score \eql{\grwScoreVec[s]} associated with each source \eql{s\inS} is defined by:
+The hit score \eql{\grwScoreVec[s]} associated with each source \eql{s\in S} is defined by:
 \f{equation}{
 \forall s\in S, \grwScoreVec[s] \in \mathbb{R}^{\size{T}};
 \forall t\in T: \grwScoreVec[s]{t} = \grwsd[M_s]{t} /  \grwsd[M]{t}.
