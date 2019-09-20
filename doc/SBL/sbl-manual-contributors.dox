@@ -354,7 +354,6 @@ an instance of SBL::IO::T_Multiple_archives_serialization_xml_iarchive .
 For more detailed information on multiple archives serialization, see
 the package \sbl_ref_package{Multiple_archives_serialization} .
 
-
 \section contributor-python-utils Python utilities within packages
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
