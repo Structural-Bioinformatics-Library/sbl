@@ -155,6 +155,8 @@ namespace SBL
 
     public:
 
+      typedef typename  ParticleInfo::Particle_Traits                                                      Particle_Traits;
+
       typedef T_Molecular_covalent_structure<ParticleInfo>                                                 Self;
 
       typedef T_Particle_info_traits<ParticleInfo>                                                         Particle_info_traits;

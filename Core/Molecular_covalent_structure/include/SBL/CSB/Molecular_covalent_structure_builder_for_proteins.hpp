@@ -87,6 +87,8 @@ namespace SBL
 
       typedef T_Molecular_covalent_structure_builder_for_proteins<CovalentStructure> Self;
 
+      typedef  CovalentStructure                                              Covalent_structure;
+
       typedef typename CovalentStructure::Particle_info                               Particle_info;
       
       typedef T_Particle_info_traits<Particle_info>                                   Particle_info_traits;
@@ -1890,15 +1892,15 @@ namespace SBL
       for(typename Residue::Atoms_iterator it = residue.atoms_begin(); it != residue.atoms_end(); it++){
 	std::pair<bool, Particle_rep> p = typename Particle_info_traits::Finder()(S, residue.chain().chain_identifier(), residue.residue_sequence_number(), residue.insertion_code(), (*it).atom_name());
 	if(!p.first)
-	  {
-	    std::cerr << "Warning : atom " << (*it).atom_name() << " " << (*it).atom_serial_number() << " of residue " << residue.residue_name() << residue.residue_sequence_number() << " in chain " << residue.chain().chain_identifier() << " is not represented in the covalent structure due to erroneous name in input file" << std::endl;
-	    assert(false);
+          {
+                std::cerr << "Warning : atom " << (*it).atom_name() << " " << (*it).atom_serial_number() << " of residue " << residue.residue_name() << residue.residue_sequence_number() << " in chain " << residue.chain().chain_identifier() << " is not represented in the covalent structure due to erroneous name in input file" << std::endl;
+                //assert(false);
 	  }
 	else
 	  {
 	    if(!S.is_embedded(p.second) && (this->m_coarse_level == 0 || (*it).element().compare("H") != 0)){
 	      std::cerr << "Warning : atom " << (*it).atom_name() << " " << (*it).atom_serial_number() << " of residue " << residue.residue_name() << residue.residue_sequence_number() << " in chain " << residue.chain().chain_identifier() << " is defined in the original model but cannot embedded in the covalent structure" << std::endl;
-	      assert(false);
+              assert(false);
 	    }
 	  }
       }

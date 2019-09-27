@@ -36,7 +36,7 @@ typedef SBL::CSB::T_Least_RMSD_cartesian<Conformation>         LRMSD;
 
 int main(int argc, char *argv[])
 {
-  if(argc < 4)
+  if(argc < 3)
     return -1;
   
   //Loads a PDB file.
@@ -46,10 +46,12 @@ int main(int argc, char *argv[])
   conformation_loader.set_loaded_hydrogen(true);
   conformation_loader.load(true, std::cout);
   Conformation C = conformation_loader.get_geometric_model_ensemble(0)[0];
+  conformation_loader.set_model_number(4);
+  std::cout << conformation_loader.get_number_of_models() << std::endl;
   //Loads a covalent structure from the same PDB file.
   Covalent_structure_loader structure_loader;
-  structure_loader.set_occupancy_factor(atoi(argv[3]));
-  structure_loader.add_input_file_name(argv[2]);
+  structure_loader.set_occupancy_factor(atoi(argv[2]));
+  structure_loader.add_input_file_name(argv[1]);
   structure_loader.load(true, std::cout);
   Covalent_structure S = structure_loader.get_covalent_structure(0);
   std::ofstream out("struct.dot");

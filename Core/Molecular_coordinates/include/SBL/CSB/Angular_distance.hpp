@@ -31,7 +31,7 @@
 namespace SBL
 {
 
-  namespace CSB
+  namespace GT
   {
 template<class Eigen_coordinates_Matrix_type>   class T_angular_to_euclidian_converter;
     /**

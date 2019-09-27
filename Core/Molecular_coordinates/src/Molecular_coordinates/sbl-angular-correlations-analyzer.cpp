@@ -1,7 +1,7 @@
 //! \sbl_add_program_to_Applications{sbl-coordinates-file-converter.exe, Convert molecular geometry files such as PDB or XTC files into point-D file format, Molecular_coordinates}
 
-#include <SBL/CSB/Angular_distance.hpp>
-#include <SBL/CSB/Dimension_detection.hpp>
+#include <SBL/GT/Angular_distance.hpp>
+#include <SBL/GT/Local_dimensionality_analysis.hpp>
 #include <CGAL/Cartesian_d.h>
 #include <iostream>
 #include <fstream>
@@ -14,8 +14,8 @@
 namespace boost_po = boost::program_options;
 typedef double                     FT;
 typedef Eigen::MatrixXd         Matrix;
-typedef SBL::CSB::T_Point_cloud_dimensionality_analysis<Matrix> Point_cloud_analyser;
-typedef SBL::CSB::T_angular_to_euclidian_converter<Matrix> Euclidian_converter;
+typedef SBL::GT::T_Point_cloud_dimensionality_analysis<Matrix> Point_cloud_analyser;
+typedef SBL::GT::T_angular_to_euclidian_converter<Matrix> Euclidian_converter;
 
 
 
