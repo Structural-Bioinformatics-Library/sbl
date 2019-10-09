@@ -361,11 +361,13 @@ namespace SBL
 
       //record the cycle length
       unsigned cycle_length = std::distance(it, this->m_alignment_strings.end());
-
-      // if the cycle length is 0, record the current alignment
+      
+      // string not found: distance is 0, so that the alignment is pushed
       if(!cycle_length)
         this->m_alignment_strings.push_back(alignment_string);
-      return cycle_length;
+
+      // if string is found: then the length of the cycle is actually cycle_length-1
+      return cycle_length-1;
     };
 
     template <class StructureType, class Seeder, class ScoreComputer>
@@ -399,6 +401,7 @@ namespace SBL
             }
 
           unsigned cycle_length = this->detect_fixed_point(alignment);
+	  log << "Current iteration " << i << "\n" << std::endl;
           if(cycle_length)
             {
               //output info
