@@ -402,7 +402,7 @@ namespace SBL
 
           unsigned cycle_length = this->detect_fixed_point(alignment);
 	  log << "Current iteration " << i << "\n" << std::endl;
-          if(cycle_length)
+          if(cycle_length >= 0)
             {
               //output info
               if(verbose == 1 || verbose == 3)
