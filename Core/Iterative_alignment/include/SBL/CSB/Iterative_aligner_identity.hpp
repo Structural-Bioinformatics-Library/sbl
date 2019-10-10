@@ -388,7 +388,7 @@ namespace SBL
       //As a fail safe, we break after a fixed number of iterations, user defined (10000 by default)
       for(unsigned i = 0; i < this->s_num_iterations; i++)
         {
-	  if((verbose == 1 || verbose == 3) &&(i==0)) log << "(iter, lRMSD) " << "\n";
+	  if((verbose == 1 || verbose == 3) &&(i==0)) log << "(iter, lRMSD) ";
 	  
           Alignment_type alignment;
 
