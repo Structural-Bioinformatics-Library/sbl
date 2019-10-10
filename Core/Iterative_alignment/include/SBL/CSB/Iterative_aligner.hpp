@@ -44,8 +44,10 @@
 #include <CGAL/Cartesian_d.h>
 #endif
 
-#include <CGAL/convex_hull_2.h>
+#include <boost/algorithm/string.hpp>
+#include <boost/format.hpp>
 
+#include <CGAL/convex_hull_2.h>
 #include <SBL/GT/Point_cloud_rigid_registration_3.hpp>
 
 namespace SBL
@@ -169,7 +171,8 @@ namespace SBL
       inline unsigned find_optimal_index();
 
       inline void write_statistics()const;
-
+      
+      // return 0 is alignment is new, or cycle_length+1 if a cycle has been found
       inline unsigned detect_fixed_point(const Alignment_type& alignment);
 
       inline std::string compute_alignment_string(const Alignment_type& alignment)const;
@@ -443,9 +446,11 @@ namespace SBL
       //record the cycle length
       unsigned cycle_length = std::distance(it, this->m_alignment_strings.end());
 
-      // if the cycle length is 0, record the current alignment
+      // string not found: distance is 0, so that the alignment is pushed
       if(!cycle_length)
         this->m_alignment_strings.push_back(alignment_string);
+      
+      // if string is found: then the length of the cycle is actually cycle_length-1
       return cycle_length;
     };
 
@@ -476,6 +481,8 @@ namespace SBL
       //As a fail safe, we break after a fixed number of iterations, user defined (10000 by default)
       for(unsigned i = 0; i < this->s_num_iterations; i++)
         {
+	  if((verbose == 1 || verbose == 3) &&(i==0)) log << "(iter, lRMSD) " << "\n";
+	  
           //compute a new energy matrix
           this->perform_DP_step(struct_1, struct_2);
           //search for the best alignment (path in the energy matrix)
@@ -486,29 +493,36 @@ namespace SBL
 
           //detect cycles
           unsigned cycle_length = this->detect_fixed_point(this->m_D[opt].second);
-          //if a fixed point is reached (cycle length > 0)
+
+	  // recall that if cycle_length > 0: there is a cycle of length cycle_length-1
           if(cycle_length)
             {
               //output info
-              if(verbose == 1 || verbose == 3)
-                log << "Converged to a " << cycle_length << "-cycle after " << i+1 << " iterations... " << std::endl;
+              if(verbose == 1 || verbose == 3){
+                //log << "Converged to a " << cycle_length-1 << "-cycle after " << i+1 << " iterations... " << std::endl;
+		log << boost::str(boost::format("\nConverged to a %s-cycle after %s iterations\n\n") % (cycle_length-1) % (i+1));
+	      }
               //record number of iterations to convergence
               this->m_seed_iterations.push_back(i+1);
               //clear the recorded alignments
               this->m_alignment_strings.clear();
-              break;
+              break;//exit for loop
             }
 
           //no fixed point detected, continue the loop -> perform a new transformation
+
           this->perform_3D_superposition(this->m_D[opt].second);
           double lRMSD = this->compute_current_RMSD(this->m_D[opt].second);
+	  
           this->m_score_points.push_back(Point_2(lRMSD, this->m_D[opt].first));
+	  
+	  //if(verbose == 1 || verbose == 3) log << "Current iteration " << i << " " << lRMSD << "\n";
+	  if(verbose == 1 || verbose == 3) log <<  boost::str(boost::format("(%s, %.5f) ") % (i+1) % lRMSD) << "\n";
         }
     };
 
     template <class StructureType, class Seeder, class ScoreComputer>
-    double
-    T_Iterative_aligner<StructureType, Seeder, ScoreComputer>::
+    double     T_Iterative_aligner<StructureType, Seeder, ScoreComputer>::
     compute_current_RMSD(const Alignment_type& alignment)
     {
       double RMSD = 0;
@@ -520,7 +534,7 @@ namespace SBL
         RMSD += CGAL::squared_distance(this->m_point_cloud_1[it->first], this->m_point_cloud_2[it->second]);
 
       return CGAL::sqrt(RMSD/alignment.size());
-    };
+    }
 
     template <class StructureType, class Seeder, class ScoreComputer>
     void
