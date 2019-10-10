@@ -347,9 +347,7 @@ namespace SBL
     {
       std::stringstream ss;
       //Since this is identity, the first part of the alignment is enough to characterize it
-      for(typename Alignment_type::const_iterator it = alignment.begin();
-          it != alignment.end();
-          it++)
+      for(typename Alignment_type::const_iterator it = alignment.begin();          it != alignment.end();          it++)
         ss << it->first;
       return ss.str();
     };
@@ -388,7 +386,7 @@ namespace SBL
       //As a fail safe, we break after a fixed number of iterations, user defined (10000 by default)
       for(unsigned i = 0; i < this->s_num_iterations; i++)
         {
-	  if((verbose == 1 || verbose == 3) &&(i==0)) log << "(iter, lRMSD) ";
+	  if((verbose == 1 || verbose == 3) &&(i==0)) log << "\n(iter, lRMSD) ";
 	  
           Alignment_type alignment;
 
@@ -416,7 +414,7 @@ namespace SBL
               //output info
               if(verbose == 1 || verbose == 3){
                 //log << "Converged to a " << cycle_length-1 << "-cycle after " << (i+1) << " iterations... " << std::endl;
-		log << boost::str(boost::format("\nConverged to a %s-cycle after %s iterations\n\n") % (cycle_length-1) % (i+1));
+		log << boost::str(boost::format("\nConverged to a %s-cycle after %s iterations\n") % (cycle_length-1) % (i+1));
 	      }
               //record number of iterations to convergence
               this->m_seed_iterations.push_back(i+1);
@@ -429,7 +427,7 @@ namespace SBL
 	  double lRMSD = this->compute_current_RMSD(alignment);
 	  
 	  //if(verbose == 1 || verbose == 3) log << "Current iteration " << i << " " << lRMSD << "\n";
-	  if(verbose == 1 || verbose == 3) log <<  boost::str(boost::format("(%s, %.5f) ") % (i+1) % lRMSD) << "\n";
+	  if(verbose == 1 || verbose == 3) log <<  boost::str(boost::format("(%s, %.5f) ") % (i+1) % lRMSD);
         }
     };
 

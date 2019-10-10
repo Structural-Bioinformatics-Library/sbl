@@ -440,6 +440,8 @@ namespace SBL
       //We detect any cycle in the alignments, to do so we use the alignment string
       std::string alignment_string = this->compute_alignment_string(alignment);
 
+      //std::cerr << "<<" <<  alignment_string << ">>\n"; // xfc
+      
       //search for an identical alignment string in the previous alignments
       typename std::vector<std::string>::iterator it = std::find(this->m_alignment_strings.begin(), this->m_alignment_strings.end(), alignment_string);
 
@@ -461,10 +463,10 @@ namespace SBL
     compute_alignment_string(const Alignment_type& alignment)const
     {
       std::stringstream ss;
-      for(typename Alignment_type::const_iterator it = alignment.begin();
-          it != alignment.end();
-          it++)
+      for(typename Alignment_type::const_iterator it = alignment.begin();  it != alignment.end();   it++)
         ss << it->first << it->second;
+	//ss << boost::str(boost::format("-%s-%s--") % it->first % it->second);//xfc: to plot alignments
+      
       return ss.str();
     };
 
@@ -481,7 +483,7 @@ namespace SBL
       //As a fail safe, we break after a fixed number of iterations, user defined (10000 by default)
       for(unsigned i = 0; i < this->s_num_iterations; i++)
         {
-	  if((verbose == 1 || verbose == 3) &&(i==0)) log << "(iter, lRMSD) ";
+	  if((verbose == 1 || verbose == 3) &&(i==0)) log << "\n(iter, lRMSD) ";
 	  
           //compute a new energy matrix
           this->perform_DP_step(struct_1, struct_2);
@@ -500,7 +502,7 @@ namespace SBL
               //output info
               if(verbose == 1 || verbose == 3){
                 //log << "Converged to a " << cycle_length-1 << "-cycle after " << i+1 << " iterations... " << std::endl;
-		log << boost::str(boost::format("\nConverged to a %s-cycle after %s iterations\n\n") % (cycle_length-1) % (i+1));
+		log << boost::str(boost::format("\nConverged to a %s-cycle after %s iterations\n") % (cycle_length-1) % (i+1));
 	      }
               //record number of iterations to convergence
               this->m_seed_iterations.push_back(i+1);
@@ -517,7 +519,7 @@ namespace SBL
           this->m_score_points.push_back(Point_2(lRMSD, this->m_D[opt].first));
 	  
 	  //if(verbose == 1 || verbose == 3) log << "Current iteration " << i << " " << lRMSD << "\n";
-	  if(verbose == 1 || verbose == 3) log <<  boost::str(boost::format("(%s, %.5f) ") % (i+1) % lRMSD) << "\n";
+	  if(verbose == 1 || verbose == 3) log <<  boost::str(boost::format("(%s, %.5f) ") % (i+1) % lRMSD);
         }
     };
 
