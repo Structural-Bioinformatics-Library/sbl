@@ -120,6 +120,9 @@ namespace SBL
       //! The distance threshold for considering an alignment pair
       static double s_distance_threshold;
 
+      //! The successive lrmsd obtained during a run with one seed
+      std::vector<double> m_lRMSDs;
+
       //! The number of repeats
       static unsigned s_num_iterations;
 
@@ -149,6 +152,8 @@ namespace SBL
       inline void perform_initial_3D_superposition(const Seed_type& seed);
 
       inline void perform_3D_superposition(const Alignment_type& alignment);
+      
+      inline void check_lRMSDS_monotony(bool& decreasing, unsigned& staircase) const;
       
       inline double compute_current_RMSD(const Alignment_type& alignment);
 
@@ -386,7 +391,7 @@ namespace SBL
       //As a fail safe, we break after a fixed number of iterations, user defined (10000 by default)
       for(unsigned i = 0; i < this->s_num_iterations; i++)
         {
-	  if((verbose == 1 || verbose == 3) &&(i==0)) log << "\n(iter, lRMSD) ";
+	  if((verbose == 1 || verbose == 3) &&(i==0)) log << "\n(i, lRMSD) ";
 	  
           Alignment_type alignment;
 
@@ -413,23 +418,47 @@ namespace SBL
             {
               //output info
               if(verbose == 1 || verbose == 3){
-                //log << "Converged to a " << cycle_length-1 << "-cycle after " << (i+1) << " iterations... " << std::endl;
 		log << boost::str(boost::format("\nConverged to a %s-cycle after %s iterations\n") % (cycle_length-1) % (i+1));
+		// dump info on the monotonicity of lRMSD
+		bool decreasing;
+		unsigned staircase;
+		check_lRMSDS_monotony(decreasing, staircase);
+		if (decreasing) log << "Decreasing lRMSDs true\n";
+		else log << boost::str(boost::format("Decreasing lRMSDs false: increasing at iteration index %s\n") % staircase);
+
 	      }
               //record number of iterations to convergence
               this->m_seed_iterations.push_back(i+1);
               //clear the recorded alignments
               this->m_alignment_strings.clear();
+	      // clear the recorded lrmsds
+	      m_lRMSDs.clear();
+	      
               break;//exit for loop
             }
 
           this->perform_3D_superposition(alignment);
 	  double lRMSD = this->compute_current_RMSD(alignment);
-	  
+	  m_lRMSDs.push_back(lRMSD);
+	   
 	  //if(verbose == 1 || verbose == 3) log << "Current iteration " << i << " " << lRMSD << "\n";
-	  if(verbose == 1 || verbose == 3) log <<  boost::str(boost::format("(%s, %.5f) ") % (i+1) % lRMSD);
+	  if(verbose == 1 || verbose == 3) log <<  boost::str(boost::format("(%s, %.5f) ") % i % lRMSD);
         }
     };
+
+   template <class StructureType, class Seeder, class ScoreComputer>
+    void     T_Iterative_aligner_identity<StructureType, Seeder, ScoreComputer>::
+    check_lRMSDS_monotony(bool& decreasing, unsigned& staircase) const{
+      decreasing = true;
+      int i, n = m_lRMSDs.size();
+      for(i=1; i<n; i++){
+	double d = m_lRMSDs[i]-m_lRMSDs[i-1];
+	if (d>0){
+	  decreasing = false;
+	  staircase=i-1;
+	}
+      }
+    }
 
     template <class StructureType, class Seeder, class ScoreComputer>
     double     T_Iterative_aligner_identity<StructureType, Seeder, ScoreComputer>::
