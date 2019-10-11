@@ -194,21 +194,20 @@ namespace SBL
       this->m_seeder_score = (this->m_seeder)(struct_1, struct_2);
 
       if(verbose == 1 || verbose == 3)
-        log << "Seeder score: " << this->m_seeder_score << std::endl
-            << "\n+++Performing iterative alignment with " << this->m_seeder.get_num_seeds() << " seeds..." << std::endl;
+        log << "\n+++Seeder score: " << this->m_seeder_score << std::endl
+            << "+++Performing iterative alignment with " << this->m_seeder.get_num_seeds() << " seeds..." << std::endl;
 
+      // Iteration on all seeds
       for(typename Seeder::Seed_iterator it = this->m_seeder.seeds_begin();  it != this->m_seeder.seeds_end();  it++){
 	if(verbose>0)
-	  log << boost::str(boost::format("(non id case)Iter %d out of %d with seed of size %d\n") % 
+	  log << boost::str(boost::format("(id case)Iter %d out of %d with seed of size %d\n") % 
 			    (1+std::distance(m_seeder.seeds_begin(),it)) % m_seeder.get_num_seeds() % (*it).size());
         this->work(struct_1, struct_2, *it, verbose, log);
       }
       //put in output iterator
-      for(typename Alignment_type::iterator it = this->m_alignment.begin();
-          it != this->m_alignment.end();
-          it++)
+      for(typename Alignment_type::iterator it = this->m_alignment.begin();          it != this->m_alignment.end();          it++)
         *out = std::make_pair(it->first, it->second);
-
+      
       //return the score
       return this->m_alignment_score;
     };

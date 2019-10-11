@@ -27,6 +27,8 @@
 #define _SBL_CSB_SEEDER_DP_SCORE_HPP_
 
 #include <queue>
+#include <boost/format.hpp>
+
 
 /** \file Seeder_DP_score.hpp
     \brief Given two structures (as list of cannonized C-alpha paths), compute the scores and find suitable seeds for the iterative aligner.  
@@ -191,7 +193,9 @@ namespace SBL
       inline void load_score_matrix(const Structure_type& struct_1, const Structure_type& struct_2);
 
       inline void write_score_matrix(const Structure_type& struct_1, const Structure_type& struct_2);
-
+      
+      inline void dump_buffer(Seed_type& buffer);
+      inline double get_random_seeds(const Structure_type& struct_1, const Structure_type& struct_2, unsigned n);
       inline double find_seeds(const Structure_type& struct_1, const Structure_type& struct_2, const Seed_type& alignment);
 
       inline void load_seed_alignment(const Structure_type& struct_1, const Structure_type& struct_2, Seed_type& alignment);
@@ -370,8 +374,9 @@ namespace SBL
 
 
       //exclusively for Kpax, must find a better way
-      bool spatial = !(struct_1.size() > 180 & struct_2.size() > 180);
+      bool spatial = !( struct_1.size() > 180 && struct_2.size() > 180);
 
+      // Intially: the K-score designed by Dave; made generic here
       Score_computer score_computer(spatial);
 
       for(unsigned i = 1; i < struct_1.size() + 1; i++)
@@ -529,6 +534,7 @@ namespace SBL
       Seed_type gapless_alignment;
       Seed_type buffer;
       double score = 0;
+      std::cerr << "al size:" << alignment.size() << "\n";
       for(typename Seed_type::const_iterator it = alignment.begin();  it != alignment.end();    it++)
         {
           if(it->first >= this->s_score_thr)
@@ -547,12 +553,68 @@ namespace SBL
             }
         }
       // condition on size similar to that of buffer above
-      //xfc
-      if ( gapless_alignment.size()  >= 3)
+      if ( gapless_alignment.size()  >= 4)
 	this->m_seeds.push_back(gapless_alignment);
 
       return score;
     };
+
+    template <class StructureType, class ScoreComputer>
+    void  T_Seeder_DP_score<StructureType, ScoreComputer>::dump_buffer(Seed_type& buffer){
+      typename Seed_type::iterator itb = buffer.begin(), ite = buffer.end();
+      std::cerr << "==Buffer:\n";
+      for(; itb != ite; itb++){
+	Seed_pair sp = *itb;
+	std::cerr <<   boost::str(boost::format("index index score: %d %d %.3f\n") % 
+				  sp.second.first %  sp.second.second %  sp.first);
+      }
+    }
+
+    // added to deal with the case where the initial alignment has less than 4 seeds
+    //typedef std::pair<int, int>                           Aligned_pair;
+    //typedef std::pair<Score_type, Aligned_pair>           Seed_pair;
+    // typedef std::vector<Seed_pair>                        Seed_type;
+    template <class StructureType, class ScoreComputer>
+    double    T_Seeder_DP_score<StructureType, ScoreComputer>::
+    get_random_seeds(const Structure_type& struct_1, const Structure_type& struct_2, unsigned n)
+    {
+      Seed_type buffer;
+      unsigned s1 = struct_1.size(), s2 = struct_2.size();
+      unsigned smin = std::min(s1, s2), smax  =  std::max(s1, s2);
+      bool smallest_is_first = (s1==smin);
+      assert(smin>=4);
+      
+      for(unsigned k=0; k<n; k++){
+	// one vector of ints for the smallest struct, and also for the biggest one
+	std::vector<int> vmin(smin), vmax(smax), vmaxs(smin); // s for sorted
+      
+	// smallest: fill vector with increasing values
+	std::iota(vmin.begin(), vmin.end(), 0);
+
+	// biggest: fill vector with increasing values and shuffle
+	std::iota(vmax.begin(), vmax.end(), 0); std::random_shuffle (vmax.begin(), vmax.end());
+	// pick first smin values
+	for(unsigned j = 0; j<smin; j++) vmaxs[j] = vmax[j];
+	std::sort(vmaxs.begin(), vmaxs.end());
+
+	// create smin pairs 
+	// indices:each protein must get its own ones
+	for (unsigned j = 0; j < smin; j++){
+	  Aligned_pair p;
+	  if (smallest_is_first) p = std::make_pair( vmin[j], vmaxs[j] );
+	  else p = std::make_pair( vmaxs[j] , vmin[j]);
+	    
+	  Seed_pair sp = std::make_pair( 1.0, p); 
+	  buffer.push_back(sp);
+	}
+
+	// Store the random seed
+	this->m_seeds.push_back(buffer);
+	buffer.clear();
+      }
+      
+      return smin;
+    }
 
     template <class StructureType, class ScoreComputer>
     typename T_Seeder_DP_score<StructureType, ScoreComputer>::
@@ -580,8 +642,15 @@ namespace SBL
 
       //find seeds
       // the score is the alignment score associated to the optimal path (inserted first)
-      double seeder_score = this->find_seeds(struct_1, struct_2, alignment);
+      double seeder_score;
+      
+      // for large enough alignment: use it
+      if (alignment.size()>= 4)
+	seeder_score = this->find_seeds(struct_1, struct_2, alignment);
+      // generate random seeds
+      else seeder_score = get_random_seeds(struct_1, struct_2, 2);
 
+      //dump_buffer(this->m_seeds[0]);//debug: to check values make sense
       //return the score
       return seeder_score;
     };
