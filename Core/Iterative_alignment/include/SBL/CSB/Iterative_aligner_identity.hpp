@@ -195,13 +195,14 @@ namespace SBL
 
       if(verbose == 1 || verbose == 3)
         log << "Seeder score: " << this->m_seeder_score << std::endl
-            << "Performing iterative alignment with " << this->m_seeder.get_num_seeds() << " seeds..." << std::endl;
+            << "\n+++Performing iterative alignment with " << this->m_seeder.get_num_seeds() << " seeds..." << std::endl;
 
-      for(typename Seeder::Seed_iterator it = this->m_seeder.seeds_begin();
-          it != this->m_seeder.seeds_end();
-          it++)
+      for(typename Seeder::Seed_iterator it = this->m_seeder.seeds_begin();  it != this->m_seeder.seeds_end();  it++){
+	if(verbose>0)
+	  log << boost::str(boost::format("(non id case)Iter %d out of %d with seed of size %d\n") % 
+			    (1+std::distance(m_seeder.seeds_begin(),it)) % m_seeder.get_num_seeds() % (*it).size());
         this->work(struct_1, struct_2, *it, verbose, log);
-
+      }
       //put in output iterator
       for(typename Alignment_type::iterator it = this->m_alignment.begin();
           it != this->m_alignment.end();
@@ -391,7 +392,7 @@ namespace SBL
       //As a fail safe, we break after a fixed number of iterations, user defined (10000 by default)
       for(unsigned i = 0; i < this->s_num_iterations; i++)
         {
-	  if((verbose == 1 || verbose == 3) &&(i==0)) log << "\n(i, lRMSD) ";
+	  if((verbose == 1 || verbose == 3) &&(i==0)) log << "(i, lRMSD) ";
 	  
           Alignment_type alignment;
 

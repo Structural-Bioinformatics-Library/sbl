@@ -71,12 +71,11 @@ namespace SBL
 {
   namespace CSB
   {
+    // Alignment derived with the kpax method
+    template <class StructureType>    class T_Kpax;
 
-    template <class StructureType>
-    class T_Kpax;
-
-    template <class StructureType>
-    class T_Identity_alignment_iterative;
+    // Identity alignment
+    template <class StructureType>    class T_Identity_alignment_iterative;
 
     struct G_Score_computer
     {

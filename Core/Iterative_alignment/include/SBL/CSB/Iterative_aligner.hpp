@@ -44,11 +44,28 @@
 #include <CGAL/Cartesian_d.h>
 #endif
 
+#include <iostream>
+#include <fstream>
+
 #include <boost/algorithm/string.hpp>
 #include <boost/format.hpp>
 
 #include <CGAL/convex_hull_2.h>
 #include <SBL/GT/Point_cloud_rigid_registration_3.hpp>
+
+/*
+template <class Point_3>
+    void dump_points(std::vector<Point_3>& points, std::string ofname){
+      std::ofstream ofs;
+      ofs.open (ofname);
+      
+      typename std::vector<Point_3>::iterator itb = points.begin(), ite = points.end();
+      for(; itb != ite; itb++){
+	ofs << *itb << "\n";
+      }
+      ofs.close();
+    }
+*/
 
 namespace SBL
 {
@@ -203,14 +220,15 @@ namespace SBL
 
       if(verbose > 0)
         log << "Seeder score: " << this->m_seeder_score << std::endl
-            << "Performing iterative alignment with " << this->m_seeder.get_num_seeds() << " seeds..." << std::endl;
+            << "\n+++Performing iterative alignment with " << this->m_seeder.get_num_seeds() << " seeds..." << std::endl;
 
       //DO THE DP and FITTING ITERATIONS FOR EACH SEED1
-      for(typename Seeder::Seed_iterator it = this->m_seeder.seeds_begin();
-          it != this->m_seeder.seeds_end();
-          it++)
+      for(typename Seeder::Seed_iterator it = this->m_seeder.seeds_begin(); it != this->m_seeder.seeds_end(); it++){
+	if(verbose>0)
+	  log << boost::str(boost::format("\n(id case)Iter %d out of %d with seed of size %d\n") % 
+			    (1+std::distance(m_seeder.seeds_begin(),it)) % m_seeder.get_num_seeds() % (*it).size());
         this->work(struct_1, struct_2, *it, verbose, log);
-
+      }
       //CONVEX HULL TEST
       //XRT: THIS WAS REMOVED FOR THE MOMENT
       // std::vector<Point_2> pareto;
@@ -273,6 +291,8 @@ namespace SBL
         this->m_point_cloud_2.push_back(Point_3(it->x(), it->y(), it->z()));
     };
 
+
+
     template <class StructureType, class Seeder, class ScoreComputer>
     bool
     T_Iterative_aligner<StructureType, Seeder, ScoreComputer>::
@@ -295,6 +315,9 @@ namespace SBL
         }
 
       //perform the first round of structural fitting (with K score as weights)
+      //dump_points(cloud_1, "cloud1.txt");
+      //dump_points(cloud_2, "cloud2.txt");
+      
       weighted_registration.set_weights(weights);
       weighted_registration(cloud_1, cloud_2, std::back_inserter(registered_points));
 
@@ -488,7 +511,7 @@ namespace SBL
       //As a fail safe, we break after a fixed number of iterations, user defined (10000 by default)
       for(unsigned i = 0; i < this->s_num_iterations; i++)
         {
-	  if((verbose == 1 || verbose == 3) &&(i==0)) log << "\n(i, lRMSD) ";
+	  if((verbose == 1 || verbose == 3) &&(i==0)) log << "(i, lRMSD) ";
 	  
           //compute a new energy matrix
           this->perform_DP_step(struct_1, struct_2);

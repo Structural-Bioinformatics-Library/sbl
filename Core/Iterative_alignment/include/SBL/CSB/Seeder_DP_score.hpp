@@ -517,6 +517,10 @@ namespace SBL
       plus3.close();
     };
 
+    // Two types of seeds are sought: 
+    // -- seed of sufficient score as Dave defined that
+    // -- the overall alignment whithin which unmatched a.a. are removed -- gapless alignment
+    // In both case, at least four points are required, for the rigid motion calculation to work
     template <class StructureType, class ScoreComputer>
     double
     T_Seeder_DP_score<StructureType, ScoreComputer>::
@@ -525,9 +529,7 @@ namespace SBL
       Seed_type gapless_alignment;
       Seed_type buffer;
       double score = 0;
-      for(typename Seed_type::const_iterator it = alignment.begin();
-          it != alignment.end();
-          it++)
+      for(typename Seed_type::const_iterator it = alignment.begin();  it != alignment.end();    it++)
         {
           if(it->first >= this->s_score_thr)
             buffer.push_back(*it);
@@ -537,13 +539,18 @@ namespace SBL
                 this->m_seeds.push_back(buffer);
               buffer.clear();
             }
-          if(it->first >= 0)
-            {
+
+	  // assemble the overall alignemnt without gaps
+          if(it->first >= 0){
               gapless_alignment.push_back(*it);
               score += it->first;
             }
         }
-      this->m_seeds.push_back(gapless_alignment);
+      // condition on size similar to that of buffer above
+      //xfc
+      if ( gapless_alignment.size()  >= 3)
+	this->m_seeds.push_back(gapless_alignment);
+
       return score;
     };
 

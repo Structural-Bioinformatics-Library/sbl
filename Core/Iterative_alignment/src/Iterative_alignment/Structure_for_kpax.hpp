@@ -415,9 +415,9 @@ public:
         double helix_score = sse_checker.get_template_helix_score(structure.back());
 
         //decide wether a helix or strand or none
-        if(helix_score > strand_score & strand_score > 0.1)
+        if(helix_score > strand_score && strand_score > 0.1)
           structure.back().set_SSE_type(SSE_Type::HELIX_TYPE);
-        else if (strand_score > helix_score & helix_score > 0.1)
+        else if (strand_score > helix_score && helix_score > 0.1)
           structure.back().set_SSE_type(SSE_Type::SHEET_TYPE);
         else
           structure.back().set_SSE_type(SSE_Type::NONE_SSE_TYPE);
