@@ -126,11 +126,19 @@ namespace SBL
       //! The matrix containing all the solutions of the dynamic programming
       DP_matrix m_D;
 
+     
       //! The seeds
       std::vector<Seed_type> m_seeds;
 
       //! Optimal score
       Score_type m_opt;
+
+      
+      //! Min admissible size for a seed
+      static unsigned s_min_seed_size;
+
+      //! Num random seeds
+      static unsigned s_num_random_seeds;
 
       //! Gap penalty parameter
       static double s_rho;
@@ -195,7 +203,7 @@ namespace SBL
       inline void write_score_matrix(const Structure_type& struct_1, const Structure_type& struct_2);
       
       inline void dump_buffer(Seed_type& buffer);
-      inline double get_random_seeds(const Structure_type& struct_1, const Structure_type& struct_2, unsigned n);
+      inline double get_random_seeds(const Structure_type& struct_1, const Structure_type& struct_2);
       inline double find_seeds(const Structure_type& struct_1, const Structure_type& struct_2, const Seed_type& alignment);
 
       inline void load_seed_alignment(const Structure_type& struct_1, const Structure_type& struct_2, Seed_type& alignment);
@@ -205,6 +213,14 @@ namespace SBL
       //! @}
 
     }; //end class T_Seeder_DP_score
+
+    // min seed size to launch the iterative calculation
+    template <class StructureType, class ScoreComputer>
+    unsigned T_Seeder_DP_score<StructureType, ScoreComputer>::s_min_seed_size = 4;
+    
+    // num random seeds if seeds found by the algo are too small
+    template <class StructureType, class ScoreComputer>
+    unsigned T_Seeder_DP_score<StructureType, ScoreComputer>::s_num_random_seeds = 5;
 
     //approximate rho, could get more precise version
     template <class StructureType, class ScoreComputer>
@@ -541,7 +557,7 @@ namespace SBL
             buffer.push_back(*it);
           else
             {
-              if(buffer.size() >= 4)
+              if(buffer.size() >= this->s_min_seed_size)
                 this->m_seeds.push_back(buffer);
               buffer.clear();
             }
@@ -553,7 +569,7 @@ namespace SBL
             }
         }
       // condition on size similar to that of buffer above
-      if ( gapless_alignment.size()  >= 4)
+      if ( gapless_alignment.size()  >= this->s_min_seed_size)
 	this->m_seeds.push_back(gapless_alignment);
 
       return score;
@@ -576,15 +592,15 @@ namespace SBL
     // typedef std::vector<Seed_pair>                        Seed_type;
     template <class StructureType, class ScoreComputer>
     double    T_Seeder_DP_score<StructureType, ScoreComputer>::
-    get_random_seeds(const Structure_type& struct_1, const Structure_type& struct_2, unsigned n)
+    get_random_seeds(const Structure_type& struct_1, const Structure_type& struct_2)
     {
       Seed_type buffer;
       unsigned s1 = struct_1.size(), s2 = struct_2.size();
       unsigned smin = std::min(s1, s2), smax  =  std::max(s1, s2);
       bool smallest_is_first = (s1==smin);
-      assert(smin>=4);
+      assert(smin >= this->s_min_seed_size);
       
-      for(unsigned k=0; k<n; k++){
+      for(unsigned k=0; k<this->s_num_random_seeds; k++){
 	// one vector of ints for the smallest struct, and also for the biggest one
 	std::vector<int> vmin(smin), vmax(smax), vmaxs(smin); // s for sorted
       
@@ -643,12 +659,13 @@ namespace SBL
       //find seeds
       // the score is the alignment score associated to the optimal path (inserted first)
       double seeder_score;
+
       
       // for large enough alignment: use it
-      if (alignment.size()>= 4)
+      if (alignment.size()>= this->s_min_seed_size)
 	seeder_score = this->find_seeds(struct_1, struct_2, alignment);
       // generate random seeds
-      else seeder_score = get_random_seeds(struct_1, struct_2, 2);
+      else seeder_score = get_random_seeds(struct_1, struct_2);
 
       //dump_buffer(this->m_seeds[0]);//debug: to check values make sense
       //return the score
