@@ -142,12 +142,14 @@ namespace SBL
       //! The number of iterations before reaching a fixed point per seed
       std::vector<unsigned> m_seed_iterations;
 
-      //! The alignment strings so far
+      //! The alignment strings found during the successive iterations associated with a seed
       std::vector<std::string> m_alignment_strings; 
 
       //! The alignments represented as 2D points (lRMSD, GScore) to compute the Pareto envelope
       std::vector<Point_2> m_score_points;
 
+      
+      
       //! The successive lrmsd obtained during a run with one seed
       std::vector<double> m_lRMSDs;
 
@@ -239,19 +241,18 @@ namespace SBL
       //     it++)
       //   std::cout << "(" << it->x() << ", " << it->y() << ")" << std::endl;
 
-      Alignment_type alignment = this->m_optimal_alignment.second;
 
-      double score = this->m_optimal_alignment.first;
+      // Final output: alignment passed into the ostream
       //put in output iterator
-      for(typename Alignment_type::iterator it = alignment.begin();
-          it != alignment.end();
-          it++)
+      Alignment_type alignment = this->m_optimal_alignment.second;
+      for(typename Alignment_type::iterator it = alignment.begin();  it != alignment.end();     it++)
         *out = std::make_pair(it->first, it->second);
 
       //XRT: THIS WILL BE REPLACED BY A PROPER SERIALIZATION OR SOMETHING
       this->write_statistics();
 
       //return the score
+      double score = this->m_optimal_alignment.first;
       return score;
     };
 
@@ -517,6 +518,7 @@ namespace SBL
           this->perform_DP_step(struct_1, struct_2);
           //search for the best alignment (path in the energy matrix)
           unsigned opt = this->find_optimal_index();
+	  
           //if the current alignment is best, record it
           if(this->m_D[opt].first > this->m_optimal_alignment.first)
             this->m_optimal_alignment = this->m_D[opt];
@@ -537,15 +539,16 @@ namespace SBL
 		if (decreasing) log << "Decreasing lRMSDs true\n";
 		else log << boost::str(boost::format("Decreasing lRMSDs false: increasing at iteration index %s\n") % staircase);
 	      }
+
               //record number of iterations to convergence: num iter = i+1
               this->m_seed_iterations.push_back(i+1);
-              //clear the recorded alignments
+              //clear the recorded alignments for this seed
               this->m_alignment_strings.clear();
-	      // clear the recorded lrmsds
+	      // clear the recorded lrmsds for this seed
 	      m_lRMSDs.clear();
 	      
               break;//exit for loop
-            }
+            }//cycle_length
 
           //no fixed point detected, continue the loop -> perform a new transformation
 
