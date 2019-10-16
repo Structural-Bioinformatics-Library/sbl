@@ -391,7 +391,7 @@ namespace SBL
       //As a fail safe, we break after a fixed number of iterations, user defined (10000 by default)
       for(unsigned i = 0; i < this->s_num_iterations; i++)
         {
-	  if((verbose == 1 || verbose == 3) &&(i==0)) log << "(i, lRMSD) ";
+	  if((verbose == 1 || verbose == 3) &&(i==0)) log << "(i, lRMSD, size) ";
 	  
           Alignment_type alignment;
 
@@ -442,7 +442,7 @@ namespace SBL
 	  m_lRMSDs.push_back(lRMSD);
 	   
 	  //if(verbose == 1 || verbose == 3) log << "Current iteration " << i << " " << lRMSD << "\n";
-	  if(verbose == 1 || verbose == 3) log <<  boost::str(boost::format("(%s, %.5f) ") % i % lRMSD);
+	  if(verbose == 1 || verbose == 3) log <<  boost::str(boost::format("(%s, %.5f, %d) ") % i % lRMSD % alignment.size());
         }
     };
 
