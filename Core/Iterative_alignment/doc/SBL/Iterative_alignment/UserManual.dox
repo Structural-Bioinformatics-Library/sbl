@@ -113,6 +113,16 @@ its 3-dimensionnal conformation.
 The executable sbl-iterative-alignment-kpax.cpp implements the \latex{\kpax}
 algorithm using the previous classes.
 
+\sbl_begin{remark} An important implementation detail for Kpax is the
+following.  The aforementioned iterative process starts from an
+initial alignment computed from scores encoding so-called canonized
+fragments.  If this alignment is too small (current threshold: 4
+a.a.), seeds to start the iterative process cannot be found. In that
+case, a predefined number of random seeds is computed. A random seed
+is a crossing free random alignment between the two sequences, whose
+length is set to the size of the smallest protein.  
+\sbl_end{remark}
+
 
 \sbl_end_package_user_manual{Iterative_alignment}
 */
