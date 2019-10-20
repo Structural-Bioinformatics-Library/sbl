@@ -91,7 +91,7 @@ namespace SBL
         double exponent = squared_distance / (4 * this->s_sigma_pose * this->s_sigma_pose);
         return std::exp(-exponent);
       }
-    };
+    };//end struct G_Score_computer
 
     double G_Score_computer::s_sigma_pose = 1.4;
 
@@ -121,7 +121,7 @@ namespace SBL
 
       inline T_Kpax() : Base() {};
 
-    };
+    };//end class T_Kpax
 
     //Identity iterative alignment
     template <class StructureType>
@@ -142,7 +142,7 @@ namespace SBL
 
       inline T_Identity_alignment_iterative() : Base() {};
 
-    };
+    };//end class T_Identity_alignment_iterative
 
   }//end namespace CSB
 }//end namespace SBL

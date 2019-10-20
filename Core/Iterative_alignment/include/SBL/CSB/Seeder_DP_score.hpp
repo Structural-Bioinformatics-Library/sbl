@@ -608,7 +608,12 @@ namespace SBL
 	std::iota(vmin.begin(), vmin.end(), 0);
 
 	// biggest: fill vector with increasing values and shuffle
-	std::iota(vmax.begin(), vmax.end(), 0); std::random_shuffle (vmax.begin(), vmax.end());
+	// note that we reset the random num generator to have a deterministic behaviour when comparing 2 chains
+	// otherwise the result may depend on the nu of calls to random_shuffle before this one
+	std::iota(vmax.begin(), vmax.end(), 0); 
+	srand(0);
+	std::random_shuffle (vmax.begin(), vmax.end());
+	
 	// pick first smin values
 	for(unsigned j = 0; j<smin; j++) vmaxs[j] = vmax[j];
 	std::sort(vmaxs.begin(), vmaxs.end());
