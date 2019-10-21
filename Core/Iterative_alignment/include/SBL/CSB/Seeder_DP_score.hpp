@@ -44,6 +44,10 @@
 
 */
 
+// xfc Defines Sequence?
+#include <SBL/CSB/Alignment_engine_sequences_seqan.hpp>
+#include <SBL/CSB/Alignment_sequence.hpp>
+
 
 namespace SBL
 {
@@ -71,8 +75,7 @@ namespace SBL
 
       typedef ScoreComputer                                 Score_computer;
 
-      typedef T_Seeder_DP_score<Structure_type,
-                                Score_computer>             Self;
+      typedef T_Seeder_DP_score<Structure_type,  Score_computer>             Self;
 
       typedef typename Structure_type::value_type           Canonized_residue;
 
@@ -203,6 +206,8 @@ namespace SBL
       inline void write_score_matrix(const Structure_type& struct_1, const Structure_type& struct_2);
       
       inline void dump_buffer(Seed_type& buffer);
+      
+      inline double get_seed_from_sequence_alignment(const Structure_type& struct_1, const Structure_type& struct_2);
       inline double get_random_seeds(const Structure_type& struct_1, const Structure_type& struct_2);
       inline double find_seeds(const Structure_type& struct_1, const Structure_type& struct_2, const Seed_type& alignment);
 
@@ -555,8 +560,8 @@ namespace SBL
         {
           if(it->first >= this->s_score_thr)
             buffer.push_back(*it);
-          else
-            {
+	  // store the seed if buffer is big enough; then clear buffer
+          else {
               if(buffer.size() >= this->s_min_seed_size)
                 this->m_seeds.push_back(buffer);
               buffer.clear();
@@ -585,6 +590,32 @@ namespace SBL
 				  sp.second.first %  sp.second.second %  sp.first);
       }
     }
+
+
+    //xfc 
+    template <class StructureType, class ScoreComputer>
+    double    T_Seeder_DP_score<StructureType, ScoreComputer>::
+    get_seed_from_sequence_alignment(const Structure_type& struct_1, const Structure_type& struct_2){
+      //Sequence seq1 (stypedef SBL::Models::T_PDB_file_loader<Particle_traits::Molecular_system>      Molecular_geometry_loader;
+      typedef SBL::CSB::T_Alignment_sequence<typename Structure_type::Residue_type>  Sequence;
+      typedef SBL::CSB::T_Alignment_engine_sequences_seqan<Sequence>  Alignment_engine;
+
+      Sequence seq1 (struct_1.residues_begin(), struct_1.residues_end());
+      Sequence seq2 (struct_2.residues_begin(), struct_2.residues_end());
+  
+      Alignment_engine engine(seq1, seq2);
+      engine.set_blosum_80();
+  
+      engine.align();
+      engine.print_txt_alignment();
+      std::cout << "Algorithm score : " << engine.get_score() << std::endl;
+      std::cout << "Identity percentage : " << engine.get_identity_percentage() << std::endl;
+      std::cout << "Similarity percentage : " << engine.get_similarity_percentage() << std::endl;
+      std::cout << "dRMSD : " << engine.get_dRMSD() << std::endl;
+      std::cout << "lRMSD : " << engine.get_lRMSD() << std::endl;
+ 
+}
+
 
     // added to deal with the case where the initial alignment has less than 4 seeds
     //typedef std::pair<int, int>                           Aligned_pair;
@@ -670,8 +701,10 @@ namespace SBL
       if (alignment.size()>= this->s_min_seed_size)
 	seeder_score = this->find_seeds(struct_1, struct_2, alignment);
       // generate random seeds
-      else seeder_score = get_random_seeds(struct_1, struct_2);
-
+      else {
+	seeder_score = get_seed_from_sequence_alignment(struct_1, struct_2);
+	seeder_score = get_random_seeds(struct_1, struct_2);
+      }
       //dump_buffer(this->m_seeds[0]);//debug: to check values make sense
       //return the score
       return seeder_score;

@@ -73,7 +73,7 @@ class T_Alignment_residue
 {
 
 public:
-
+  typedef Residue                                                                                  Residue_type;
   typedef CanonizedSegment                                                                         Canonized_segment;
 
   typedef T_Alignment_residue<Residue, Canonized_segment>                                          Self;
