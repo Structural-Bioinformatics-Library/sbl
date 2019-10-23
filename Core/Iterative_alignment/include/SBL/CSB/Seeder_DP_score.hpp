@@ -70,9 +70,15 @@ namespace SBL
     {
 
     public:
-
+      // StructureType: T_Structure_for_kpax, see Structure_for_kpax.hpp
       typedef StructureType                                 Structure_type;
 
+      // xfc: types recovered to form the sequence of that structure
+      typedef typename Structure_type::Residue Residue;
+      typedef SBL::CSB::T_Alignment_sequence<Residue>  Alignment_sequence;
+      typedef SBL::CSB::T_Alignment_engine_sequences_seqan<Alignment_sequence>  Alignment_sequence_engine;
+      
+      // Machinery for seeds and stuff via DP
       typedef ScoreComputer                                 Score_computer;
 
       typedef T_Seeder_DP_score<Structure_type,  Score_computer>             Self;
@@ -207,10 +213,12 @@ namespace SBL
       
       inline void dump_buffer(Seed_type& buffer);
       
+      //xfc
+      inline void get_sequence(const Structure_type& structure, Alignment_sequence*& pseq);
       inline double get_seed_from_sequence_alignment(const Structure_type& struct_1, const Structure_type& struct_2);
       inline double get_random_seeds(const Structure_type& struct_1, const Structure_type& struct_2);
-      inline double find_seeds(const Structure_type& struct_1, const Structure_type& struct_2, const Seed_type& alignment);
 
+      inline double find_seeds(const Structure_type& struct_1, const Structure_type& struct_2, const Seed_type& alignment);
       inline void load_seed_alignment(const Structure_type& struct_1, const Structure_type& struct_2, Seed_type& alignment);
 
       inline void write_distance_histograms(const Structure_type& struct_1, const Structure_type& struct_2);
@@ -591,28 +599,49 @@ namespace SBL
       }
     }
 
-
+    
+    template <class StructureType, class ScoreComputer>
+    void    T_Seeder_DP_score<StructureType, ScoreComputer>::
+    get_sequence(const Structure_type& structure, Alignment_sequence*& pseq){
+      typename Structure_type::Base::const_iterator itb = structure.begin(), ite = structure.end();
+      std::vector<Residue> residues;
+      for(; itb != ite; itb++) {
+	const Residue* r = itb->residue();
+	residues.push_back(*r);
+      }
+      pseq = new Alignment_sequence(residues.begin(), residues.end());
+    }
     //xfc 
     template <class StructureType, class ScoreComputer>
     double    T_Seeder_DP_score<StructureType, ScoreComputer>::
     get_seed_from_sequence_alignment(const Structure_type& struct_1, const Structure_type& struct_2){
-      //Sequence seq1 (stypedef SBL::Models::T_PDB_file_loader<Particle_traits::Molecular_system>      Molecular_geometry_loader;
-      typedef SBL::CSB::T_Alignment_sequence<typename Structure_type::Residue_type>  Sequence;
-      typedef SBL::CSB::T_Alignment_engine_sequences_seqan<Sequence>  Alignment_engine;
 
-      Sequence seq1 (struct_1.residues_begin(), struct_1.residues_end());
-      Sequence seq2 (struct_2.residues_begin(), struct_2.residues_end());
-  
-      Alignment_engine engine(seq1, seq2);
+      // nb CSB/Alignment_sequence.hpp
+      // template<class ResidueBase>    class T_Alignment_sequence : public std::vector<T_Alignment_residue<ResidueBase> >
+      Alignment_sequence *pseq1, *pseq2;
+      get_sequence(struct_1, pseq1);
+      get_sequence(struct_2, pseq2);
+
+      std::cerr << "al-sizes:" << pseq1->size() << " " << pseq2->size() << "\n";
+
+      Alignment_sequence_engine engine(*pseq1, *pseq2);
       engine.set_blosum_80();
-  
+
       engine.align();
-      engine.print_txt_alignment();
-      std::cout << "Algorithm score : " << engine.get_score() << std::endl;
-      std::cout << "Identity percentage : " << engine.get_identity_percentage() << std::endl;
-      std::cout << "Similarity percentage : " << engine.get_similarity_percentage() << std::endl;
-      std::cout << "dRMSD : " << engine.get_dRMSD() << std::endl;
-      std::cout << "lRMSD : " << engine.get_lRMSD() << std::endl;
+      //engine.print_txt_alignment();
+      delete pseq1; pseq1 = NULL;
+      delete pseq2; pseq2 = NULL;
+
+      // recall
+      // typedef std::pair<Score_type, Aligned_pair>           Seed_pair;
+      // typedef std::vector<Seed_pair>                        Seed_type;
+
+      // std::cout << "Algorithm score : " << engine.get_score() << std::endl;
+      // std::cout << "Identity percentage : " << engine.get_identity_percentage() << std::endl;
+      // std::cout << "Similarity percentage : " << engine.get_similarity_percentage() << std::endl;
+      // std::cout << "dRMSD : " << engine.get_dRMSD() << std::endl;
+      // std::cout << "lRMSD : " << engine.get_lRMSD() << std::endl;
+
  
 }
 
@@ -702,7 +731,7 @@ namespace SBL
 	seeder_score = this->find_seeds(struct_1, struct_2, alignment);
       // generate random seeds
       else {
-	seeder_score = get_seed_from_sequence_alignment(struct_1, struct_2);
+	//xfc todo seeder_score = get_seed_from_sequence_alignment(struct_1, struct_2);
 	seeder_score = get_random_seeds(struct_1, struct_2);
       }
       //dump_buffer(this->m_seeds[0]);//debug: to check values make sense

@@ -49,27 +49,27 @@
 
 
 //List of classes
-template <class Residue, class CanonizedSegment>
-class T_Alignment_residue;
+// Contains the original residue and the canonized segment
+template <class ResidueType, class CanonizedSegment> class T_Alignment_residue;
 
-template <class Alignment_residue>
-class T_Structure_from_alignment_residue;
+// Inherits from a vector<T_Alignment_residue>
+template <class Alignment_residue> class T_Structure_from_alignment_residue;
 
-template <class Residue, class CanonizedSegment>
-class T_Structure;
+// Inherits from the previous class
+template <class ResidueType, class CanonizedSegment> class T_Structure;
 
-template <class PolypeptideChain>
-class T_Structure_builder;
+template <class PolypeptideChain> class T_Structure_builder;
 
 
   // --------------------------- Alignment residue (for Kpax) -------------------------------//
 
-template <class Residue, class CanonizedSegment>
+template <class ResidueType, class CanonizedSegment>
 class T_Alignment_residue
 {
 
 public:
-
+  typedef ResidueType Residue;
+  
   typedef CanonizedSegment                                                                         Canonized_segment;
 
   typedef T_Alignment_residue<Residue, Canonized_segment>                                          Self;
@@ -276,11 +276,13 @@ public:
 
   //------------------------ Structure (for Kpax) -----------------------------------------//
 
-template <class Alignment_residue>
-class T_Structure_from_alignment_residue : public std::vector<Alignment_residue>
+template <class AlignmentResidue>
+class T_Structure_from_alignment_residue : public std::vector<AlignmentResidue>
 {
 
 public:
+  typedef AlignmentResidue Alignment_residue;
+  typedef typename  Alignment_residue::Residue Residue;
 
   typedef std::vector<Alignment_residue>               Base;
 
@@ -331,12 +333,13 @@ public:
   }
 };//end class T_Structure_from_aligment_residue
 
-template <class Residue, class CanonizedSegment>
-class T_Structure : public T_Structure_from_alignment_residue<T_Alignment_residue<Residue, CanonizedSegment> >
+template <class ResidueType, class CanonizedSegment>
+class T_Structure : public T_Structure_from_alignment_residue<T_Alignment_residue<ResidueType, CanonizedSegment> >
 {
 
 public:
-
+  typedef ResidueType Residue;
+  
   typedef CanonizedSegment                                                                     Canonized_segment;
 
   typedef T_Structure<Residue, Canonized_segment>                                              Self;
