@@ -281,7 +281,7 @@ class T_Structure_from_alignment_residue : public std::vector<AlignmentResidue>
 {
 
 public:
-  typedef AlignmentResidue Alignment_residue;
+  typedef AlignmentResidue Alignment_residue;//xfc
   typedef typename  Alignment_residue::Residue Residue;
 
   typedef std::vector<Alignment_residue>               Base;
