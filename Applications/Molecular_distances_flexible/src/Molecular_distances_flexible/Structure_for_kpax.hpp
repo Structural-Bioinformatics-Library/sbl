@@ -35,7 +35,7 @@
 */
 
 #include <boost/serialization/base_object.hpp>
-//#include "residue_to_one_letter_code.hpp"
+#include "residue_to_one_letter_code.hpp"
 #include <SBL/IO/ESBTL_residue_view.hpp>
 
 #ifndef _SBL_CSB_CANONIZE_CONFORMATION_HPP_

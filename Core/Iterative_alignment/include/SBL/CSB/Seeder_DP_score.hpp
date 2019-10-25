@@ -83,7 +83,7 @@ namespace SBL
 
       // xfc let us try to perform an alignment of sequences using the Alignment_residue
       typedef SBL::CSB::T_Alignment_sequence<Alignment_residue>  Alignment_sequence;
-      typedef SBL::CSB::T_Alignment_engine_sequences_seqan<Alignment_sequence>  Alignment_sequence_engine;
+      typedef SBL::CSB::T_Alignment_engine_sequences_seqan<Structure_type>  Alignment_sequence_engine;
 
 
       
