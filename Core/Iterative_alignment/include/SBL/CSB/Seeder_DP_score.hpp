@@ -647,12 +647,9 @@ namespace SBL
       */
       
       // recall
-      // typedef std::pair<Score_type, Aligned_pair>           Seed_pair;
-      // typedef std::vector<Seed_pair>                        Seed_type;
-
-      // std::cout << "Algorithm score : " << engine.get_score() << std::endl;
-      // std::cout << "Identity percentage : " << engine.get_identity_percentage() << std::endl;
-      // std::cout << "Similarity percentage : " << engine.get_similarity_percentage() << std::endl;
+       std::cout << "Algorithm score : " << engine.get_score() << std::endl;
+       std::cout << "Identity percentage : " << engine.get_identity_percentage() << std::endl;
+       std::cout << "Similarity percentage : " << engine.get_similarity_percentage() << std::endl;
       // std::cout << "dRMSD : " << engine.get_dRMSD() << std::endl;
       // std::cout << "lRMSD : " << engine.get_lRMSD() << std::endl;
 
