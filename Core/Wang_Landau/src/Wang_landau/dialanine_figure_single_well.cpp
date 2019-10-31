@@ -430,9 +430,10 @@ public:
             no_constraints = true;
         }
         else{
-            constraints.set_covalent_structure(&C);
-            constraints.load(parameters.constraints_file);
-            if(!constraints(initial_pos)){
+            //constraints.set_covalent_structure(&C);
+            constraints = new Constraints(C);
+            constraints->load(parameters.constraints_file);
+            if(!constraints->operator()(initial_pos)){
                 throw std::invalid_argument( "Initial position does not satisfy constraints!" );
             }
         }
@@ -720,7 +721,7 @@ private:
 
     int sampled_min;
 
-    Constraints constraints;
+    Constraints* constraints;
     bool no_constraints;
 
     SBL::Bond_length_gradient_contribution bg;
@@ -875,7 +876,6 @@ int main(int argc, char* argv[]){
     namespace po = boost::program_options;
 
     uint64_t num_steps;
-    int num_repeats;
     double bin_size;
     double max_energy;
     double min_eigenvalue;
@@ -899,7 +899,6 @@ int main(int argc, char* argv[]){
     desc.add_options()
             ("help,h", "produce help message")
             ("num_steps,n", po::value<uint64_t>(&num_steps)->default_value(1000000),  "number of steps")
-            ("num_repeats,r", po::value<int>(&num_repeats)->default_value(1), "number of repeats for the computation of the average error")
             ("bin_size,b", po::value<double>(&bin_size)->default_value(0.5), "default bin size")
             ("allow_splitting", po::value<int>(&allow_splitting)->default_value(0), "0 if bin splitting is not allowded, 1 if allowded")
             ("max_energy", po::value<double>(&max_energy)->default_value(10), "max energy sampled")
@@ -1153,62 +1152,121 @@ int main(int argc, char* argv[]){
     //=====================================  start simulation  ==============================================================================
     //========================================================================================================================================
     double T = 300; //room temperature
-    std::vector<
-            std::tuple<
-                std::vector<std::pair<uint64_t,double>>,std::vector<std::tuple<double,double,double>>,std::vector<std::vector<double>>
-                >
-            > results(num_repeats);
 
-#pragma omp parallel for
-    for(int i = 0; i < num_repeats; i++){
-        results[i] = run(num_steps,T,params_test_adaptative,params_phy,params_ds,params_controller,params_ms);
+    WL_Amber WL_test_amber(params_test_adaptative,params_ds,params_phy,params_controller,params_ms);
+    WL_test_amber.run_WL(num_steps);
+
+    //std::vector<Dihedrals> angles = WL_test_amber.get_data_structure().angles_list;
+    //std::vector<std::vector<double>> pos = WL_test_amber.get_data_structure().pos_list;
+
+    std::vector<std::pair<uint64_t,double>> results_cv;
+    std::vector<std::tuple<double,double,double>> results_distribution;
+    std::vector<std::vector<double>> pos_list = WL_test_amber.get_data_structure().pos_list;
+
+    //compute integral
+    for (auto &snap : WL_test_amber.get_snapshots()){
+
+        boost::multiprecision::mpfr_float max = 0;
+        std::vector<boost::multiprecision::mpfr_float> log_theta(snap.ds_snapshot.bin_properties.size());
+        for(int i = 0; i < snap.ds_snapshot.bin_properties.size(); i++){
+            log_theta[i] = boost::multiprecision::mpfr_float(snap.ds_snapshot.bin_properties[i].density);
+        }
+
+        //rescaling so that we don't get infinity
+        for (int i = 0; i < snap.ds_snapshot.bin_properties.size(); i++){
+            if(max < log_theta[i]) max = log_theta[i];
+        }
+
+        boost::multiprecision::mpfr_float tot = 0;
+        for (int i = 0; i < snap.ds_snapshot.bin_properties.size(); i++){
+            tot = tot + boost::multiprecision::exp(log_theta[i] - max);
+        }
+
+        boost::multiprecision::mpfr_float integral_res = 0;
+        //boost::multiprecision::mpfr_float error = 0;
+        for(int i = 0; i < snap.ds_snapshot.bin_properties.size();i++){
+            double bin_up = snap.ds_snapshot.bin_ranges[i].second;
+            double bin_down = snap.ds_snapshot.bin_ranges[i].first;
+            boost::multiprecision::mpfr_float estimated = boost::multiprecision::exp(log_theta[i] - max) / tot;
+
+            //integral_res += estimated.convert_to<double>() * snap.ds_snapshot.bin_properties[i].energy_average;//(bin_up + bin_down)/2;
+            //std::cout << snap.ds_snapshot.bin_properties[i].energy_average << "    " << (bin_up + bin_down)/2 << std::endl;
+            //integral_res += estimated * bin_up;
+
+            //double E = (bin_up + bin_down)/2 * 6.9477 * std::pow(10,-21);
+            //double Kb = 1.38064852 * std::pow(10,-23);
+            //we simplify the std::pow
+            double E = (bin_up + bin_down)/2 * 6.9477;
+            double Kb = 1.38064852 / 100.;
+
+            double val = std::exp(-E/(Kb*T));
+            //std::cout << val << " " << E << " " << Kb << " " << estimated.convert_to<double>() << std::endl;
+            integral_res += val * estimated.convert_to<double>();
+            //std::cout << integral_res << std::endl;
+        }
+        //std::cout << "====" << std::endl;
+        results_cv.push_back({snap.ds_snapshot.num_steps,integral_res.convert_to<double>()});
     }
+
+    auto snap = WL_test_amber.get_snapshots().back();
+
+    boost::multiprecision::mpfr_float max = 0;
+    std::vector<boost::multiprecision::mpfr_float> log_theta(snap.ds_snapshot.bin_properties.size());
+    for(int i = 0; i < snap.ds_snapshot.bin_properties.size(); i++){
+        log_theta[i] = boost::multiprecision::mpfr_float(snap.ds_snapshot.bin_properties[i].density);
+    }
+
+    //rescaling so that we don't get infinity
+    for (int i = 0; i < snap.ds_snapshot.bin_properties.size(); i++){
+        if(max < log_theta[i]) max = log_theta[i];
+    }
+
+    boost::multiprecision::mpfr_float tot = 0;
+    for (int i = 0; i < snap.ds_snapshot.bin_properties.size(); i++){
+        tot = tot + boost::multiprecision::exp(log_theta[i] - max);
+    }
+
+    boost::multiprecision::mpfr_float integral_res = 0;
+    //boost::multiprecision::mpfr_float error = 0;
+    for(int i = 0; i < snap.ds_snapshot.bin_properties.size();i++){
+        double bin_up = snap.ds_snapshot.bin_ranges[i].second;
+        double bin_down = snap.ds_snapshot.bin_ranges[i].first;
+        boost::multiprecision::mpfr_float estimated = boost::multiprecision::exp(log_theta[i] - max) / tot;
+        results_distribution.push_back({bin_down,bin_up,estimated.convert_to<double>()});
+        //std::cout << (bin_up + bin_down)/2 << " " << proba << std::endl;
+    }
+
 
     std::string filename = output_names + std::string("diala_res.txt");
     std::ofstream myfile;
     myfile.open (filename);
 
-    for(int i = 0; i < std::get<0>(results[0]).size(); i++){
-        myfile << std::get<0>(results[0])[i].first << " ";
-        for(int j = 0; j < results.size() ; j++){
-            myfile << std::get<0>(results[j])[i].second << " ";
-        }
-        myfile << std::endl;
+    for(int i = 0; i < results_cv.size(); i++){
+        myfile << results_cv[i].first << " " <<results_cv[i].second << std::endl;
     }
 
     myfile.close();
 
-    for(int i = 0; i < num_repeats; i++){
-        std::string filename2 = output_names + "diala_distribution" + std::to_string(i) + ".txt";
-        std::ofstream myfile2;
-        myfile2.open (filename2);
+    std::string filename2 = output_names + "diala_distribution" + ".txt";
+    std::ofstream myfile2;
+    myfile2.open (filename2);
 
-        std::vector<std::tuple<double,double,double>> distrib = std::get<1>(results[i]);
-        //only save the first distribution
-        for(int j = 0; j < distrib.size() ; j++){
-            myfile2 << std::get<0>(distrib[j]) << " " << std::get<1>(distrib[j]) << " " << std::get<2>(distrib[j]) << std::endl;
-        }
-
-        myfile2.close();
+    //only save the first distribution
+    for(int j = 0; j < results_distribution.size() ; j++){
+        myfile2 << std::get<0>(results_distribution[j]) << " " << std::get<1>(results_distribution[j]) << " " << std::get<2>(results_distribution[j]) << std::endl;
     }
 
+    myfile2.close();
 
-    std::string filename3 = output_names + "phi_psi.txt";
-    std::ofstream myfile3;
-    myfile3.open (filename3);
-
-
-    /*std::vector<Dihedrals> angles = std::get<2>(results[0]);
-    for(auto& angle : angles){
-        myfile3 << angle.phi << " " << angle.psi << std::endl;
-    }
-    myfile3.close();*/
+    std::string filename_connectivity = output_names + "diala_connectivity.txt";
+    WL_Stats_Serializer WLSS;
+    WLSS.save_connectivity(filename_connectivity,snap);
 
     std::string filename4 = output_names + "wl_conf_history.txt";
     std::ofstream myfile4;
     myfile4.open (filename4);
 
-    std::vector<std::vector<double>> pos_list = std::get<2>(results[0]);
+    //std::vector<std::vector<double>> pos_list = std::get<2>(results[0]);
     for(auto& pos : pos_list){
         myfile4 << pos.size() << std::endl;
         for(int i = 0; i < pos.size(); i++){

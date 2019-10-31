@@ -2,7 +2,7 @@
 #include <SBL/Models/Conformations_file_loader.hpp>
 #include <SBL/Models/Unit_system_traits_for_potential_energy.hpp>
 #include <SBL/Models/Unit_system_traits_AKMA.hpp>
-#include <SBL/Models/Unit_system_traits_none_AKMA.hpp>
+//#include <SBL/Models/Unit_system_traits_none_AKMA.hpp>
 
 //#include <SBL/CSB/Particle_info_for_force_field.hpp>
 #include <SBL/CSB/Particle_info_for_proteins.hpp>
@@ -24,7 +24,7 @@ typedef double                                                 FT;
 //typedef CGAL::Interval_nt<>                                    FT;
 
 //typedef SBL::Models::T_Unit_system_traits_none_AKMA<FT> UST_base;
-typedef SBL::Models::T_Unit_system_traits_AKMA<FT> UST_base;
+typedef SBL::Models::T_Unit_system_traits_none_AKMA<FT> UST_base;
 typedef SBL::Models::T_Unit_system_traits_for_potential_energy<UST_base> Unit_system_traits;
 
 typedef std::vector<FT>                                        Conformation;

@@ -220,6 +220,9 @@ public:
     public:
         double f_accumulate = 0;
         uint64_t num_f_eval = 0;
+
+        std::array<uint64_t,3> rw_trials = {0,0,0}; //down same up
+        std::array<uint64_t,3> rw_success = {0,0,0};
     };
 
 
@@ -255,9 +258,18 @@ public:
                               auto& controller){
             Base::update_histogram(newpt,oldpt,accepted,boundary_check,move_stats,controller);
 
+            if(newpt.bin_index > oldpt.bin_index) Base::bin_properties[oldpt.bin_index].rw_trials[2]++;
+            if(newpt.bin_index == oldpt.bin_index) Base::bin_properties[oldpt.bin_index].rw_trials[1]++;
+            if(newpt.bin_index < oldpt.bin_index) Base::bin_properties[oldpt.bin_index].rw_trials[0]++;
+
+            if(newpt.bin_index > oldpt.bin_index) Base::bin_properties[oldpt.bin_index].rw_success[2]+=accepted;
+            if(newpt.bin_index == oldpt.bin_index) Base::bin_properties[oldpt.bin_index].rw_success[1]+=accepted;
+            if(newpt.bin_index < oldpt.bin_index) Base::bin_properties[oldpt.bin_index].rw_success[0]+=accepted;
+
             if(accepted){
                 Base::bin_properties[newpt.bin_index].f_accumulate += f(newpt);
                 Base::bin_properties[newpt.bin_index].num_f_eval++;
+
             }
             else{
                 Base::bin_properties[oldpt.bin_index].f_accumulate += f(oldpt);
@@ -415,6 +427,10 @@ public:
         std::ofstream descents_file;
         descents_file.open (descents_filename);
 
+        std::string connectivity_filename = "connectivity_" + filename;
+        std::ofstream connectivity_file;
+        connectivity_file.open (connectivity_filename);
+
         for (auto &snap : WL_test_radial.get_snapshots()){
 
             boost::multiprecision::mpfr_float max = 0;
@@ -477,10 +493,19 @@ public:
                 descents_file << c.first << " " << c.second << std::endl;
         }
 
+        for(int i =0; i< snap.ds_snapshot.bin_properties.size();i++){
+            connectivity_file << snap.ds_snapshot.bin_ranges[i].first << " " << snap.ds_snapshot.bin_ranges[i].second << " ";
+            for(int j = 0; j < 3; j++){
+                connectivity_file << snap.ds_snapshot.bin_properties[i].rw_trials[j] << " " << snap.ds_snapshot.bin_properties[i].rw_success[j] << " ";
+            }
+            connectivity_file << std::endl;
+        }
+
         res_file.close();
         hist_file.close();
         climbs_file.close();
         descents_file.close();
+        connectivity_file.close();
 
         //Result_Serializer_XML<WL_Radial> serializer;
         //serializer.serialize("test",WL_test_radial);

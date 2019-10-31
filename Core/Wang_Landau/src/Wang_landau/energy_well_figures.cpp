@@ -50,30 +50,6 @@
 #include <fstream>
 
 
-//TODO: ising convergence/flat_hist
-//TODO: example 2D convergence/bin splitting
-
-//TODO list: save errors every 10000000 steps
-
-
-
-/*typedef T_Wang_Landau<generator_darting, Bin_builder_default, Default_density_updater_2,1> WL_Darting;
-typedef T_Wang_Landau<generator_darting_ref, Bin_builder_default, Default_density_updater_2,1> WL_Darting_ref;// ie no darting
-
-typedef T_Wang_Landau<generator_10D, Bin_builder_default, Default_density_updater_2,1> WL_10D;
-typedef T_Wang_Landau<generator_2D_1, Bin_builder_default, Default_density_updater_2,1> WL_2D;
-
-typedef T_Wang_Landau<Spin_conformation_generator<16>, Bin_builder_default, Default_density_updater_2,1> WL_Ising;*/
-
-//typedef T_Wang_Landau_Default_2<Spin_conformation_generator<16>,Snapshot_Saver_XML_Default<Spin_conformation_generator<16> > > WL_Ising_2;
-//typedef T_Wang_Landau_2<Physical_System_2D_1> WL_2D_2;
-//typedef T_Wang_Landau_2_Adaptative<Physical_System_2D_1> WL_2D_2_adaptative;
-//typedef T_Wang_Landau_2_Adaptative_Grad<Physical_System_2D> WL_2D_2_adaptative;
-
-//typedef T_Wang_Landau_2_Adaptative_Hess<Physical_System_2D_Hess> WL_2D_2_adaptative;
-
-//typedef T_Wang_Landau_2_Adaptative_Hess<Physical_System_2D_Hess_Fast> WL_2D_2_adaptative;
-
 
 struct Parameters{
     uint64_t num_steps;
@@ -205,6 +181,14 @@ public:
     using Move_Set_Traits = Gradient_Move_Set_Traits;//Composition_Move_Set_Traits_WL<Move_Set_Selector,Gradient_Move_Set_Traits,Gradient_Move_Set_Traits>;
 
 
+    template <class Move_Set_Controller_Data>
+    class Bin_properties_Custom : public Bin_properties_MS<Move_Set_Controller_Data>{
+    public:
+
+        //std::array<uint64_t,3> rw_trials = {0,0,0}; //down same up
+        //std::array<uint64_t,3> rw_success = {0,0,0};
+    };
+
     template<class Bin_properties>
     class DS_snapshot_custom : public DS_snapshot_default<Bin_properties>{
     public:
@@ -216,11 +200,11 @@ public:
     };
 
     class custom_DS: public T_WL_Data_Structure_MS<typename Physical_System::Conformation,
-            typename Move_Set_Traits::template Controller<typename Physical_System::Conformation>,Bin_properties_MS,DS_snapshot_custom>{
+            typename Move_Set_Traits::template Controller<typename Physical_System::Conformation>,Bin_properties_Custom,DS_snapshot_custom>{
 
     public:
         using Base = T_WL_Data_Structure_MS<typename Physical_System::Conformation,
-        typename Move_Set_Traits::template Controller<typename Physical_System::Conformation>,Bin_properties_MS,DS_snapshot_custom>;
+        typename Move_Set_Traits::template Controller<typename Physical_System::Conformation>,Bin_properties_Custom,DS_snapshot_custom>;
 
         using Base::DS_Interface;
         using Base::DS_snapshot;
@@ -239,6 +223,14 @@ public:
         void update_histogram(const Base::DS_conformation& newpt,const Base::DS_conformation& oldpt,const bool& accepted,const bool& boundary_check, auto& move_stats,
                               auto& controller){
             Base::update_histogram(newpt,oldpt,accepted,boundary_check,move_stats,controller);
+
+            /*if(newpt.bin_index > oldpt.bin_index) Base::bin_properties[oldpt.bin_index].rw_trials[2]++;
+            if(newpt.bin_index == oldpt.bin_index) Base::bin_properties[oldpt.bin_index].rw_trials[1]++;
+            if(newpt.bin_index < oldpt.bin_index) Base::bin_properties[oldpt.bin_index].rw_trials[0]++;
+
+            if(newpt.bin_index > oldpt.bin_index) Base::bin_properties[oldpt.bin_index].rw_success[2]+=accepted;
+            if(newpt.bin_index == oldpt.bin_index) Base::bin_properties[oldpt.bin_index].rw_success[1]+=accepted;
+            if(newpt.bin_index < oldpt.bin_index) Base::bin_properties[oldpt.bin_index].rw_success[0]+=accepted;*/
 
             if(is_mixing){
                 num_steps_mixing++;
@@ -389,6 +381,10 @@ public:
         std::ofstream descents_file;
         descents_file.open (descents_filename);
 
+        std::string connectivity_filename = "connectivity_" + filename;
+        //std::ofstream connectivity_file;
+        //connectivity_file.open (connectivity_filename);
+
         for (auto &snap : WL_test_radial.get_snapshots()){
 
             boost::multiprecision::mpfr_float max = 0;
@@ -443,10 +439,23 @@ public:
                 descents_file << c.first << " " << c.second << std::endl;
         }
 
+        /*for(int i =0; i< snap.ds_snapshot.bin_properties.size();i++){
+            connectivity_file << snap.ds_snapshot.bin_ranges[i].first << " " << snap.ds_snapshot.bin_ranges[i].second
+                              << " " << snap.ds_snapshot.bin_properties[i].rw_trials << " ";
+            for(auto& c : snap.ds_snapshot.bin_properties[i].rw_connectivity){
+                connectivity_file << c.first << " " << c.second.first << " " << c.second.second << " ";
+            }
+            connectivity_file << std::endl;
+        }*/
+
+        WL_Stats_Serializer WLSS;
+        WLSS.save_connectivity(connectivity_filename,snap);
+
         err_file.close();
         hist_file.close();
         climbs_file.close();
         descents_file.close();
+        //connectivity_file.close();
 
         //Result_Serializer_XML<WL_Radial> serializer;
         //serializer.serialize("test",WL_test_radial);
@@ -470,67 +479,6 @@ public:
 };
 
 
-/*void create_figure_cone(uint64_t num_steps,int num_repeats,int dim){
-
-    //int num_repeats = 24;
-    //uint64_t num_steps = 100000000;//50000000;
-
-    //int dim = 15;
-
-    std::vector<std::vector<std::pair<double,uint64_t>>> errors_cone_split_(num_repeats);
-    std::vector<std::vector<std::pair<double,uint64_t>>> errors_cone_(num_repeats);
-    std::vector<std::vector<std::pair<double,uint64_t>>> errors_no_cone_(num_repeats);
-
-    test_ND_Cone cone_split_0(dim,false,false,0.5,0.1,false,0.5);
-    test_ND_Cone cone_0(dim,false,false,0.5,0.1,false,0.05);
-    test_ND_Cone no_cone_0(dim,false,false,0.5,0.1,false,0.005);
-
-
-
-    #pragma omp parallel for
-    for(int i = 0; i < num_repeats; i++){
-        test_ND_Cone cone(dim,true,false,0.5,0.1,false);
-        test_ND_Cone no_cone(dim,false,false,0.5,0.1,false);
-        test_ND_Cone cone_split(dim,true,true,0.5,0.1,false);
-        cone.run(num_steps);
-        no_cone.run(num_steps);
-        cone_split.run(num_steps);
-
-        errors_cone_[i] = cone.error_res;
-        errors_no_cone_[i] = no_cone.error_res;
-        errors_cone_split_[i] = cone_split.error_res;
-    }
-
-    std::vector<std::pair<double,uint64_t>> errors_cone_split = errors_cone_split_[0];
-    std::vector<std::pair<double,uint64_t>> errors_cone = errors_cone_[0];
-    std::vector<std::pair<double,uint64_t>> errors_no_cone = errors_no_cone_[0];
-
-    for(int i = 1; i < num_repeats; i++){
-        for(int j = 0; j < errors_cone_split.size(); j++){
-            errors_cone_split[j].first += errors_cone_split_[i][j].first;
-            errors_cone[j].first += errors_cone_[i][j].first;
-            errors_no_cone[j].first += errors_no_cone_[i][j].first;
-        }
-    }
-
-
-    std::string filename = "figure_energy_well_" + std::to_string(dim) + ".txt";
-    std::ofstream myfile;
-    myfile.open (filename);
-
-    for(int i = 0; i < errors_cone.size(); i++){
-        errors_cone[i].first = errors_cone[i].first / (double)num_repeats;
-        errors_no_cone[i].first = errors_no_cone[i].first / (double)num_repeats;
-        errors_cone_split[i].first = errors_cone_split[i].first / (double)num_repeats;
-
-        myfile << errors_cone[i].second << " " << errors_cone[i].first << " " << errors_no_cone[i].first << " " << errors_cone_split[i].first << std::endl;
-        //myfile2 << errors_no_cone[i].first  << std::endl;
-        std::cout << "cone: " << errors_cone[i].first << " no cone: " << errors_no_cone[i].first << std::endl;
-    }
-
-    myfile.close();
-
-}*/
 
 
 
