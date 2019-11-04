@@ -52,7 +52,8 @@ private:
   void gen_all_proteins_hitting_probas_vector_no_restart();
   void dump_all_proteins_hitting_probas_no_restart(DiscreteDistribution* dis);
 
-  // Computes the hit vector for a given source
+  // Computes the hit probas vector for a given source
+  // Nb: scores are computed from the python scripts
   void gen_source_hitting_probas_vector(int source_idx);
   void dump_source_hitting_probas(DiscreteDistribution* dis, int source_idx);
 
