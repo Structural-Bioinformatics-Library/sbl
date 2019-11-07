@@ -688,6 +688,10 @@ protected:
 };
 
 
+//!
+//! \brief Helper class which stores into files:
+//! * the DoS
+//! * the connectivity info to build the ATM matrices
 class WL_stats_serializer{
 public:
 
