@@ -93,6 +93,13 @@ public:
     std::vector<std::pair<uint64_t,uint64_t>> descents;// for a descent: time begin, time end
 };
 
+//!
+//! \brief bin management: main data structure used by Wang_landau algorithm
+//! * manages  bins (creation, index of bin for point, etc)
+//! * handles the flat histogram  or 1/t policy
+//! * performs the DoS update for a new point
+//! * records all relevant stats
+
 template <class Conformation,class Bin_properties = Bin_properties_Default,template<class>class DS_snapshot_ = T_DS_snapshot_default>//,class Snapshot_Saver>
 class T_WL_Data_Structure_Internal{
 public:
