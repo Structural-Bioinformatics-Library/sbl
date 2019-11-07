@@ -96,7 +96,9 @@ private:
     //====================================+++++++++++++++++++++============================
 
 protected:
-
+  //!
+  //! \brief Informotion used to roll back, including the states for random number generators
+  //!
     struct Roll_Back_Restoration_Point{
         uint64_t num_steps;
         double next_save_point;
@@ -113,6 +115,10 @@ protected:
         std::array<std::uniform_real_distribution<double>,NumCores> unif_distribution; //these can have internal states.... so we need to save them too
     };
 
+  //!
+  //! \brief Class used by the move set controllers (one for each move set), to access information stored in the DS
+  //! Nb: for WL, there is a single move set, the combined one
+  //!
     class WL_DS_Interface{
     public:
         WL_DS_Interface(WL_DS* wl_ds):ds(wl_ds){}
