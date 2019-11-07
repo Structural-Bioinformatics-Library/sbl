@@ -97,7 +97,7 @@ private:
 
 protected:
 
-    struct Restoration_Point{
+    struct Roll_Back_Restoration_Point{
         uint64_t num_steps;
         double next_save_point;
         typename WL_DS::Snapshot_ptr  DS_snapshot;
@@ -227,7 +227,7 @@ protected:
     std::array<typename Physical_System::Conformation,NumCores> conformationA; //used for memory management
     std::array<typename Physical_System::Conformation,NumCores> conformationB; //same
 
-    Restoration_Point restoration_pt;
+    Roll_Back_Restoration_Point restoration_pt;
 
     // Counter for the number of steps
     uint64_t num_steps;
