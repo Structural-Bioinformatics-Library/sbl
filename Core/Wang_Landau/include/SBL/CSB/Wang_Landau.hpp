@@ -280,49 +280,6 @@ T_Wang_Landau(Parameters parameters, WL_DS_Parameters ds_params,
     WL_ds = WL_DS(ds_params);
 }
 
-/*template<class Physical_System, class Move_Set_Traits,
-         class WL_DS,
-         int NumCores>
-T_Wang_Landau<Physical_System,Move_Set_Traits,WL_DS,NumCores>::
-T_Wang_Landau(std::shared_ptr<Parameters> parametersPtr,const Physical_systems_parameters& physical_sys_params,const WL_DS_Parameters& ds_params):
-    mParams(parametersPtr)
-{
-    for (int i = 0; i < NumCores; i++){
-        metropolis_rng[i] = std::mt19937(std::random_device{}()); // TODO change this? seems like C++11 is not good at seeding...
-        unif_distribution[i] = std::uniform_real_distribution<double>(0, 1);
-
-        physical_systems[i] = new Physical_System(physical_sys_params[i]);
-
-        current_ds_conformations[i].pt = &conformationA[i];
-        next_ds_conformations[i].pt = &conformationB[i];
-    }
-
-    WL_ds = WL_DS(ds_params);
-}
-
-
-
-template<class Physical_System, class Move_Set_Traits,
-         class WL_DS,
-         int NumCores>
-T_Wang_Landau<Physical_System,Move_Set_Traits,WL_DS,NumCores>::
-T_Wang_Landau(std::shared_ptr<Parameters> parametersPtr, std::shared_ptr<Restoration_Point> restoration_point, const Physical_systems_parameters& physical_sys_params,const WL_DS_Parameters& ds_params):
-    mParams(parametersPtr),
-    restoration_pt(restoration_point)
-{
-    for (int i = 0; i < NumCores; i++){
-        metropolis_rng[i] = std::mt19937(std::random_device{}()); // TODO change this? seems like C++11 is not good at seeding...
-        unif_distribution[i] = std::uniform_real_distribution<double>(0, 1);
-
-        physical_systems[i] = new Physical_System(physical_sys_params[i]);
-
-        current_ds_conformations[i].pt = &conformationA[i];
-        next_ds_conformations[i].pt = &conformationB[i];
-    }
-
-    WL_ds = WL_DS(ds_params);
-}*/
-
 
 
 template<class Physical_System, class Move_Set_Traits,
@@ -666,7 +623,6 @@ void T_Wang_Landau<Physical_System,Move_Set_Traits,WL_DS,NumCores>::restore_from
 
 
 
-//TODO:  remove snapshot in the saver...
 template<class Physical_System,  class Move_Set_Traits,
          class WL_DS,
          int NumCores>
@@ -683,17 +639,6 @@ bool T_Wang_Landau<Physical_System,Move_Set_Traits,WL_DS,NumCores>::are_current_
 
     return check;
 
-    /*if(out_of_boundary){
-        std::cout << "a point does not respect boundary condition,  rolling back." << std::endl;
-        restore_from_restoration_pt();
-
-        //find at which step the system went out
-
-        //TODO:after a roll back, check more often for boundary condition
-    }
-    else{
-        create_restoration_pt();
-    }*/
 }
 
 template<class Physical_System,  class Move_Set_Traits,
@@ -704,26 +649,6 @@ void T_Wang_Landau<Physical_System,Move_Set_Traits,WL_DS,NumCores>::conformation
     //first we roll back
     std::cerr << "rolling back" << std::endl;
     restore_from_restoration_pt();
-
-    /*bool boundary_check_slow = true;
-
-    //then find when the system goes out
-    //TODO: optimize this!
-    while(boundary_check_slow){
-        boundary_check_slow = sample_next_points(true);
-        num_steps++;
-        for (unsigned i = 0; i < NumCores; i++)
-            WL_ds.update_densities(current_ds_conformations[i].bin_index);
-    }
-
-    //then we keep generating points until we find a point in the boundary: TODO move this?
-    while(!boundary_check_slow){
-        boundary_check_slow = sample_next_points(true);
-        num_steps++;
-        for (unsigned i = 0; i < NumCores; i++)
-            WL_ds.update_densities(current_ds_conformations[i].bin_index);
-    }*/
-
 
 }
 
