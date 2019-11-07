@@ -28,7 +28,7 @@ struct Bin_properties_Default;
 template <class Bin_properties> class T_DS_snapshot_default;
 template <class Conformation,class Bin_properties = Bin_properties_Default,template<class>class DS_snapshot_ = T_DS_snapshot_default>
 class T_WL_Data_Structure_Default;
-class WL_Stats_Serializer;
+class WL_stats_serializer;
 
 typedef std::pair<double, double> Bin_energy_range;
 
@@ -680,7 +680,7 @@ protected:
 };
 
 
-class WL_Stats_Serializer{
+class WL_stats_serializer{
 public:
 
     bool save_connectivity(std::string fileName,const auto& snap){
