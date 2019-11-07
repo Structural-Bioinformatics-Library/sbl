@@ -24,10 +24,10 @@
 
 
 
-struct Bin_properties_Default;
+struct Bin_properties_Internal;
 template <class Conformation> struct T_DS_conformation;
 template <class Bin_properties> class T_DS_snapshot_default;
-template <class Conformation,class Bin_properties = Bin_properties_Default,template<class>class DS_snapshot_ = T_DS_snapshot_default>
+template <class Conformation,class Bin_properties = Bin_properties_Internal,template<class>class DS_snapshot_ = T_DS_snapshot_default>
 class T_WL_Data_Structure_Internal;
 class WL_stats_serializer;
 
@@ -40,7 +40,7 @@ typedef std::pair<double, double> Bin_energy_range;
 //! \brief The Bin_properties struct defines which properties are stored per bin.
 //! by default, the density and the histogram, plus some custom user-defined stats.
 //!
-struct Bin_properties_Default{
+struct Bin_properties_Internal{
     double density = 0;
     uint64_t histo = 0;
 
@@ -100,7 +100,7 @@ public:
 //! * performs the DoS update for a new point
 //! * records all relevant stats
 
-template <class Conformation,class Bin_properties = Bin_properties_Default,template<class>class DS_snapshot_ = T_DS_snapshot_default>//,class Snapshot_Saver>
+template <class Conformation,class Bin_properties = Bin_properties_Internal,template<class>class DS_snapshot_ = T_DS_snapshot_default>//,class Snapshot_Saver>
 class T_WL_Data_Structure_Internal{
 public:
     typedef T_DS_conformation<Conformation> DS_conformation;

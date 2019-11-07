@@ -3,7 +3,7 @@
 
 #include <SBL/CSB/WL_DS_v3.hpp>
 
-template <class Move_Set_Controller_Data> class Bin_properties_MS : public Bin_properties_Default;
+template <class Move_Set_Controller_Data> class Bin_properties_MS;
 template <class Conformation, class Move_Set_Controller,
 	  template<class> class Bin_properties_ = Bin_properties_MS,
           template<class> class DS_Snapshot_ = DS_snapshot_default>
@@ -15,7 +15,7 @@ class T_WL_Data_Structure_MS;
 //! 
 //! 
 template <class Move_Set_Controller_Data>
-class Bin_properties_MS : public Bin_properties_Default{
+class T_Bin_properties : public Bin_properties_Default{
 public:
     Move_Set_Controller_Data MS_data;
     double f_accumulate = 0;
@@ -25,7 +25,7 @@ public:
 //!
 //! \brief This class specializes its internal counterpart to record additional info used by move sets.
 //! 
-template <class Conformation, class Move_Set_Controller,template<class> class Bin_properties_ = Bin_properties_MS,
+template <class Conformation, class Move_Set_Controller,template<class> class Bin_properties_ = T_Bin_properties,
           template<class> class DS_Snapshot_ = DS_snapshot_default>
 class T_WL_Data_Structure_MS : public T_WL_Data_Structure_Internal<Conformation,Bin_properties_<typename Move_Set_Controller::Move_Set_Controller_Data>,
         DS_Snapshot_>{
