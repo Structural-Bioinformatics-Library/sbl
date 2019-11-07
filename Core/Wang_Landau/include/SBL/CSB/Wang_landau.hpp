@@ -1,5 +1,5 @@
-#ifndef WL_v3
-#define WL_v3
+#ifndef Wang_Landau
+#define Wang_Landau
 
 #include <iostream>
 #include <map>
@@ -17,8 +17,7 @@
 
 #include <thread>
 
-#include <SBL/CSB/WL_DS_v3.hpp>
-#include <SBL/CSB/WL_DS_MS.hpp>
+#include <SBL/CSB/WL_data_structure.hpp>
 
 
 enum class DoS_save_frequency_type {Log_scale, Normal_scale};
