@@ -68,6 +68,41 @@ public:
         typename WL_DS::DS_snapshot ds_snapshot;
     };
 
+public:
+    T_Wang_Landau(Parameters parameters,WL_DS_Parameters ds_params,Physical_systems_parameters physical_sys_params,
+                  MS_controllers_parameters ms_controller_params,Move_Set_Parameters ms_params);
+
+    //T_Wang_Landau(std::shared_ptr<Parameters> parametersPtr,const Physical_systems_initial_parameters& physical_sys_params,const WL_DS_Initial_Parameters& ds_params);
+
+    //T_Wang_Landau(std::shared_ptr<Parameters> parametersPtr, std::shared_ptr<Restoration_Point> restoration_point, const Physical_systems_initial_parameters& physical_sys_params,const WL_DS_Initial_Parameters& ds_params);
+
+
+    virtual ~T_Wang_Landau();
+
+
+    //!
+    //! Run the Wang landau algorithm. Note: if one wants to launch the algorithm twice with the same parameters, this class should be instanciated twice, and one should not call twice this function on the same instance.
+    //! \param[in] maxSteps    number of steps of the algorithm
+    //!
+    void run_WL(uint64_t maxSteps);
+
+
+    //!
+    //! \brief get_data_structure
+    //! \return the data structure where all the info should be saved. WARNING: does not return a copy!
+    //!
+    const WL_DS& get_data_structure()const{
+        return WL_ds;
+    }
+
+    const std::shared_ptr<Parameters> get_parameters() const {
+        return mParams;
+    }
+
+    const std::vector<Snapshot>& get_snapshots() const {
+        return snapshot_vector;
+    }
+
 protected:
 
 
@@ -150,42 +185,6 @@ protected:
     private:
         WL_DS* ds;
     };
-
-public:
-
-    T_Wang_Landau(Parameters parameters,WL_DS_Parameters ds_params,Physical_systems_parameters physical_sys_params,
-                  MS_controllers_parameters ms_controller_params,Move_Set_Parameters ms_params);
-
-    //T_Wang_Landau(std::shared_ptr<Parameters> parametersPtr,const Physical_systems_initial_parameters& physical_sys_params,const WL_DS_Initial_Parameters& ds_params);
-
-    //T_Wang_Landau(std::shared_ptr<Parameters> parametersPtr, std::shared_ptr<Restoration_Point> restoration_point, const Physical_systems_initial_parameters& physical_sys_params,const WL_DS_Initial_Parameters& ds_params);
-
-
-    virtual ~T_Wang_Landau();
-
-
-    //!
-    //! Run the Wang landau algorithm. Note: if one wants to launch the algorithm twice with the same parameters, this class should be instanciated twice, and one should not call twice this function on the same instance.
-    //! \param[in] maxSteps    number of steps of the algorithm
-    //!
-    void run_WL(uint64_t maxSteps);
-
-
-    //!
-    //! \brief get_data_structure
-    //! \return the data structure where all the info should be saved. WARNING: does not return a copy!
-    //!
-    const WL_DS& get_data_structure()const{
-        return WL_ds;
-    }
-
-    const std::shared_ptr<Parameters> get_parameters() const {
-        return mParams;
-    }
-
-    const std::vector<Snapshot>& get_snapshots() const {
-        return snapshot_vector;
-    }
 
 
 protected:
