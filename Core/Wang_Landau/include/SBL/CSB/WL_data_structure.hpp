@@ -81,10 +81,6 @@ public:
     virtual Snapshot_ptr create_snapshot(){
 
         Snapshot_ptr snap = Base::create_snapshot();
-        snap->num_mixing = num_mixing;
-        snap->num_steps_mixing = num_steps_mixing;
-        snap->climbs = climbs;
-        snap->descents = descents;
         return snap;
     }
 
@@ -112,38 +108,6 @@ public:
             }
         }
 
-        if(is_mixing){
-            num_steps_mixing++;
-            if(oldpt.bin_index == 0){
-                is_mixing = false;
-                num_mixing++;
-            }
-        }
-        else{
-            if(oldpt.bin_index == Base::bin_properties.size()-1){
-                is_mixing = true;
-            }
-        }
-        if(oldpt.bin_index == Base::bin_properties.size()-1){
-            if(is_climbing){
-                climbs[climbs.size()-1].second = Base::num_steps;
-                is_climbing = false;
-            }
-            if(!is_descending){
-                descents.push_back({Base::num_steps,0});
-                is_descending = true;
-            }
-        }
-        if(oldpt.bin_index == 0){
-            if(is_descending){
-                descents[descents.size()-1].second = Base::num_steps;
-                is_descending = false;
-            }
-            if(!is_climbing){
-                climbs.push_back({Base::num_steps,0});
-                is_climbing = true;
-            }
-        }
     }
 
     void split_bin(const Bin_index& bin){
@@ -207,77 +171,6 @@ protected:
         }
     }
 
-    /*bool split_bins(){
-        bool splitted = false;
-        for (unsigned int i = 0; i < Base::bin_properties.size();i++){
-            if(-Base::bin_ranges[i].first + Base::bin_ranges[i].second > 0.05) //we don't want to small bin because precision TODO param
-            {
-                if (should_split_bin(i)){
-                    splitted = true;
-                    split_bin(i);
-                    //for extremities, no new bins are created
-                    if(i >0 && i <Base::bin_ranges.size()-1){
-                        i++; // the bin was divided so the array is larger!
-                    }
-                    std::cout << "splitting";
-                }
-            }
-        }
-        return splitted;
-    }*/
-
-
-
-    //virtual void display_state(){
-        //in default, we do nothing, we just display some debug info
-        /*boost::multiprecision::mpfr_float max = 0;
-        std::vector<boost::multiprecision::mpfr_float> log_theta(Base::bin_properties.size());
-        for(int i = 0; i < Base::bin_properties.size(); i++){
-            log_theta[i] = boost::multiprecision::mpfr_float(Base::bin_properties[i].density);
-        }
-
-        //rescaling so that we don't get infinity
-        for (int i = 0; i < Base::bin_properties.size(); i++){
-            if(max < log_theta[i]) max = log_theta[i];
-        }
-
-        boost::multiprecision::mpfr_float tot = 0;
-        for (int i = 0; i < Base::bin_properties.size(); i++){
-            tot = tot + boost::multiprecision::exp(log_theta[i] - max);
-        }
-
-
-        std::cerr << "bins " << std::endl;
-        for (unsigned int i = 0; i < Base::bin_properties.size(); i++){
-
-            double sucess_up = (double)Base::bin_properties[i].sucess_up/((double)Base::bin_properties[i].sucess_up + Base::bin_properties[i].failure_up);
-            double sucess_down = (double)Base::bin_properties[i].sucess_down/((double)Base::bin_properties[i].sucess_down + Base::bin_properties[i].failure_down);
-            double sucess_same = (double)Base::bin_properties[i].sucess_same/((double)Base::bin_properties[i].sucess_same + Base::bin_properties[i].failure_same);
-            double num_interval = (double)Base::bin_properties[i].num_intervals / (double)Base::bin_properties[i].tot_stats;
-            double rw_out = (double)Base::bin_properties[i].rw_out_of_domain/(double)Base::bin_properties[i].histo;
-
-            double num_interval_down = (double)Base::bin_properties[i].num_interval_down ;// / (double)Base::bin_properties[i].tot_stats;
-            double num_interval_up = (double)Base::bin_properties[i].num_interval_up; // / (double)Base::bin_properties[i].tot_stats;
-
-            double metropolis_down = Base::bin_properties[i].cone_down_metropolis / (double)Base::bin_properties[i].num_cone_down;
-
-            double acceptance_rate= (double)Base::bin_properties[i].num_accepted/(double)Base::bin_properties[i].histo;
-
-            std::cout << boost::multiprecision::exp(log_theta[i] - max) / tot  << "   [" << Base::bin_ranges[i].first
-                      << "," << Base::bin_ranges[i].second << "] " << Base::bin_properties[i].density << " " << Base::bin_properties[i].histo << " " << i
-                      << " down " << num_interval_down << " up " << num_interval_up <<
-                         " num inter " << num_interval << //" metrpolis " << Base::bin_properties[i].metropolis_correction/Base::bin_properties[i].rw_down <<
-                         //" metro cone " << metropolis_down <<
-                         "boundary " << rw_out <<
-                         " ts " << Base::bin_properties[i].tot_stats <<
-                         " success down " << sucess_down << " " << Base::bin_properties[i].sucess_down  + Base::bin_properties[i].failure_down<<
-                         " up " << sucess_up << " " << Base::bin_properties[i].sucess_up + Base::bin_properties[i].failure_up<<
-                         " sa " << sucess_same << " " << Base::bin_properties[i].sucess_same + Base::bin_properties[i].failure_same<<
-                         " acceptance rate " << acceptance_rate << std::endl;
-        }
-        std::cout << "gamma index " << Base::gamma_index << "  num steps " << Base::num_steps << " exp regime " << Base::exp_regime << std::endl;*/
-    //}
-
 private:
     static auto get_conf_data_type(){
         Conformation a;
@@ -287,16 +180,6 @@ private:
 public:
     std::vector<decltype(get_conf_data_type())> pos_list;
     Initial_Parameters mParams_adaptive;
-    //Move_Set_D_Updater MS_DS;
-
-    uint64_t num_steps_mixing = 0;
-    uint64_t num_mixing = 0;
-    bool is_mixing = false;
-    //boost::circular_buffer<int> points_history = boost::circular_buffer<int>(100000);
-    std::vector<std::pair<uint64_t,uint64_t>> climbs;
-    std::vector<std::pair<uint64_t,uint64_t>> descents;
-    bool is_climbing = false;
-    bool is_descending = false;
 
 };
 

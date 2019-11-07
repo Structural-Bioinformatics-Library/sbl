@@ -356,6 +356,28 @@ public:
                 bin_properties[oldpt.bin_index].rw_connectivity[-1] = {1,accepted};
             }
         }
+
+        if(oldpt.bin_index == Base::bin_properties.size()-1){
+            if(is_climbing){
+                climbs[climbs.size()-1].second = Base::num_steps;
+                is_climbing = false;
+            }
+            if(!is_descending){
+                descents.push_back({Base::num_steps,0});
+                is_descending = true;
+            }
+        }
+        if(oldpt.bin_index == 0){
+            if(is_descending){
+                descents[descents.size()-1].second = Base::num_steps;
+                is_descending = false;
+            }
+            if(!is_climbing){
+                climbs.push_back({Base::num_steps,0});
+                is_climbing = true;
+            }
+        }
+
     }
 
     //!
@@ -451,6 +473,8 @@ public:
         snap->exp_regime = exp_regime;
         snap->num_steps = num_steps;
         snap->averageInterbinSize = averageInterbinSize;
+        snap->climbs = climbs;
+        snap->descents = descents;
         return snap;
     }
 
@@ -525,6 +549,11 @@ public:
 
     uint64_t num_steps;
     bool exp_regime;
+
+    std::vector<std::pair<uint64_t,uint64_t>> climbs;
+    std::vector<std::pair<uint64_t,uint64_t>> descents;
+    bool is_climbing = false;
+    bool is_descending = false;
 
 
 protected:
