@@ -93,19 +93,11 @@ public:
     std::vector<std::pair<uint64_t,uint64_t>> descents;
 };
 
-//TODO: save conformation
 template <class Conformation,class Bin_properties = Bin_properties_Default,template<class>class DS_snapshot_ = T_DS_snapshot_default>//,class Snapshot_Saver>
 class T_WL_Data_Structure_Default{
 public:
-    //!
-    //! \brief Bin_index is used to identify a bin. Here bins are stored in a vector, thus we get an int. -1 means that the bin is not valid
-    //!
-
-    //TODO: shared_ptr + constructeur
     typedef T_DS_conformation<Conformation> DS_conformation;
     using DS_snapshot = DS_snapshot_<Bin_properties>;
-
-    // typedef T_WL_Data_Structure_Default<WL_DS_Traits,num_generators,Snapshot_Saver> Self;
 
     class Initial_Parameters{
     public:
@@ -487,40 +479,12 @@ public:
         exp_regime = snap->exp_regime;
         num_steps = snap->num_steps;
         averageInterbinSize = snap->averageInterbinSize;
-        /*snap->bin_properties = bin_properties;
-        snap->increment = increment;
-        snap->gamma_index = gamma_index;
-        snap->exp_regime = exp_regime;
-        snap->num_steps = num_steps;*/
     }
 
     Initial_Parameters get_params() const {
         return mParams;
     }
 
-    /*Snapshot_Saver& get_snapshot_saver(){
-        return saver;
-    }*/
-
-    /*void save_snapshot(bool final_result){
-        if(final_result){
-            saver.save_snapshot(create_snapshot());
-        }
-        else{
-            //saving results every save_frequency steps
-            if(mParams.save_type == DoS_save_frequency_type::Normal_scale){
-                if (num_steps % mParams.save_frequency == 0){
-                    saver.save_snapshot(create_snapshot());
-                }
-            }
-            if(mParams.save_type == DoS_save_frequency_type::Log_scale){
-                if(num_steps == next_save_point){
-                    next_save_point = next_save_point * mParams.save_frequency;
-                    saver.save_snapshot(create_snapshot());
-                }
-            }
-        }
-    }*/
 
 
 public:
