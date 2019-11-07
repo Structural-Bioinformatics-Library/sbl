@@ -71,8 +71,11 @@ public:
 protected:
 
 
-    //=====================
+    //====================================+++++++++++++++++++++============================
     //SFINAE trick to call the density function of the Physical system only if it exists, returns the density in A / density in B
+    //This trick relies on the function ratio_density_impl implemented bellow
+    //if the function exist, the first version will be called
+    //if not, the second is used
     double ratio_density(typename Physical_System::Conformation* A,typename Physical_System::Conformation* B) {
         return ratio_density_impl(static_cast<Physical_System*>(nullptr),A,B);//static_cast<Physical_System*>(nullptr));
     }
@@ -90,7 +93,7 @@ private:
         return 1;
     }
     //end of the trick
-    //=====================
+    //====================================+++++++++++++++++++++============================
 
 protected:
 
