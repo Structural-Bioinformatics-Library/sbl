@@ -14,13 +14,13 @@ public:
 
 template <class Conformation, class Move_Set_Controller,template<class> class Bin_properties_ = Bin_properties_MS,
           template<class> class DS_Snapshot_ = DS_snapshot_default>
-class T_WL_Data_Structure_MS : public T_WL_Data_Structure_Default<Conformation,Bin_properties_<typename Move_Set_Controller::Move_Set_Controller_Data>,
+class T_WL_Data_Structure_MS : public T_WL_Data_Structure_Internal<Conformation,Bin_properties_<typename Move_Set_Controller::Move_Set_Controller_Data>,
         DS_Snapshot_>{
 public:
 
 
     typedef T_WL_Data_Structure_MS<Conformation,Move_Set_Controller,Bin_properties_,DS_Snapshot_> Self;
-    typedef T_WL_Data_Structure_Default<Conformation,Bin_properties_<typename Move_Set_Controller::Move_Set_Controller_Data>,DS_Snapshot_> Base;
+    typedef T_WL_Data_Structure_Internal<Conformation,Bin_properties_<typename Move_Set_Controller::Move_Set_Controller_Data>,DS_Snapshot_> Base;
     using Bin_Properties = Bin_properties_<typename Move_Set_Controller::Move_Set_Controller_Data>;
 
     typedef typename Base::DS_conformation DS_conformation;

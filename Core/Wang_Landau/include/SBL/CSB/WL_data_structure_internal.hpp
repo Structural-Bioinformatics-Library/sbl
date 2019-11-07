@@ -28,7 +28,7 @@ struct Bin_properties_Default;
 template <class Conformation> struct T_DS_conformation;
 template <class Bin_properties> class T_DS_snapshot_default;
 template <class Conformation,class Bin_properties = Bin_properties_Default,template<class>class DS_snapshot_ = T_DS_snapshot_default>
-class T_WL_Data_Structure_Default;
+class T_WL_Data_Structure_Internal;
 class WL_stats_serializer;
 
 typedef std::pair<double, double> Bin_energy_range;
@@ -94,7 +94,7 @@ public:
 };
 
 template <class Conformation,class Bin_properties = Bin_properties_Default,template<class>class DS_snapshot_ = T_DS_snapshot_default>//,class Snapshot_Saver>
-class T_WL_Data_Structure_Default{
+class T_WL_Data_Structure_Internal{
 public:
     typedef T_DS_conformation<Conformation> DS_conformation;
     using DS_snapshot = DS_snapshot_<Bin_properties>;
@@ -145,9 +145,9 @@ public:
 public:
 
     //required for compilation
-    T_WL_Data_Structure_Default(){}
+    T_WL_Data_Structure_Internal(){}
 
-    T_WL_Data_Structure_Default(Initial_Parameters parameters)://,std::array<Point_Generator*,num_generators> generators):
+    T_WL_Data_Structure_Internal(Initial_Parameters parameters)://,std::array<Point_Generator*,num_generators> generators):
         mParams(parameters),
         gamma_index(0),
         increment(mParams.gamma_0)
