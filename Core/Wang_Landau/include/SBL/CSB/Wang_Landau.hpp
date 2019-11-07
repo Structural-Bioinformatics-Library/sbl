@@ -23,7 +23,13 @@
 enum class DoS_save_frequency_type {Log_scale, Normal_scale};
 
 
-
+//!
+//! \brief The  class providing the implementation of the Wang-Landau algorithm. Its  template parameters are
+//! * the physical system
+//! * the move set  aka proposal
+//! * the WL data structure, for which a default is provided
+//! Nb: the following class is a template class Move_Set_Traits::Controller
+//!
 template<class Physical_System, class Move_Set_Traits,
          class WL_DS_ = T_WL_Data_Structure_MS<typename Physical_System::Conformation,
                                               typename Move_Set_Traits::template Controller<typename Physical_System::Conformation>>,
@@ -38,7 +44,8 @@ public:
     typedef typename Move_Set_Traits::template Move_Set<typename Physical_System::Conformation> Move_Set;
     typedef typename Move_Set::Move_Stats Move_Stats;
     typedef typename Move_Set_Traits::template Controller<typename Physical_System::Conformation> Move_Set_Controller;
-
+  
+  // Main  parameters for the algorithm
     class Parameters{
     public:
         DoS_save_frequency_type save_type = DoS_save_frequency_type::Normal_scale;
