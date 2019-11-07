@@ -89,8 +89,8 @@ public:
 
     uint64_t num_steps_mixing = 0;
     uint64_t num_mixing = 0;
-    std::vector<std::pair<uint64_t,uint64_t>> climbs;
-    std::vector<std::pair<uint64_t,uint64_t>> descents;
+    std::vector<std::pair<uint64_t,uint64_t>> climbs; // for a climb: time begin, time end
+    std::vector<std::pair<uint64_t,uint64_t>> descents;// for a descent: time begin, time end
 };
 
 //TODO: save conformation
