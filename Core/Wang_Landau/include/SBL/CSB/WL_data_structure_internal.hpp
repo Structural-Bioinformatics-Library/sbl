@@ -22,6 +22,14 @@
 #include <SBL/CSB/Cone_Distribution.hpp>
 
 
+
+
+struct Bin_properties_Default;
+template <class Bin_properties> class T_DS_snapshot_default;
+template <class Conformation,class Bin_properties = Bin_properties_Default,template<class>class DS_snapshot_ = T_DS_snapshot_default>
+class T_WL_Data_Structure_Default;
+class WL_Stats_Serializer;
+
 typedef std::pair<double, double> Bin_energy_range;
 
 
@@ -58,7 +66,7 @@ struct T_DS_conformation{
 };
 
 template <class Bin_properties>
-class DS_snapshot_default{
+class T_DS_snapshot_default{
 public:
     std::vector<Bin_energy_range> bin_ranges;
     std::vector<Bin_properties>   bin_properties;
@@ -78,7 +86,7 @@ public:
 };
 
 //TODO: save conformation
-template <class Conformation,class Bin_properties = Bin_properties_Default,template<class>class DS_snapshot_ = DS_snapshot_default>//,class Snapshot_Saver>
+template <class Conformation,class Bin_properties = Bin_properties_Default,template<class>class DS_snapshot_ = T_DS_snapshot_default>//,class Snapshot_Saver>
 class T_WL_Data_Structure_Default{
 public:
     //!
