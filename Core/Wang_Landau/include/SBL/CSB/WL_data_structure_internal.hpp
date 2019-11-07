@@ -25,6 +25,7 @@
 
 
 struct Bin_properties_Default;
+template <class Conformation> struct T_DS_conformation;
 template <class Bin_properties> class T_DS_snapshot_default;
 template <class Conformation,class Bin_properties = Bin_properties_Default,template<class>class DS_snapshot_ = T_DS_snapshot_default>
 class T_WL_Data_Structure_Default;
@@ -50,6 +51,10 @@ struct Bin_properties_Default{
 typedef int Bin_index;
 
 
+//!
+//! \brief This class contains a conformation from the physical system, to
+//! which we append information on the energy and the bin index
+//!
 template <class Conformation>
 struct T_DS_conformation{
 
@@ -65,15 +70,18 @@ struct T_DS_conformation{
     Bin_index bin_index;
 };
 
+//!
+//! \brief A class storing the main pieces of information, at a given time stamp in the course of the algorithm
+//!
 template <class Bin_properties>
 class T_DS_snapshot_default{
 public:
     std::vector<Bin_energy_range> bin_ranges;
     std::vector<Bin_properties>   bin_properties;
-
-    double increment;
-    int gamma_index;
-
+  // 
+    double increment; // increment in log scale, whence additive. two cases: exponential regime, then 1/t  rule
+    int gamma_index;  // num of times the flat histo has been reached
+  
     uint64_t num_steps;
     bool exp_regime;
 
