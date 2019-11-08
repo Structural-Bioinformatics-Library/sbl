@@ -19,6 +19,11 @@ template <template<class Base_Data_Interface,int i> class Composition_Move_Set_D
 template <class Conformation, class Move_Set_Selector, class ... Move_Set_Traits>
 class Composition_Move_Set;
 
+template<template<class Base_Data_Interface,int i> class Composition_Move_Set_Data_Interface,class Move_Set_Selector, class ... Move_Set_Traits> class Composition_Move_Set_Traits;
+
+template<class Move_Set_Selector, class ... Move_Set_Traits>
+using Composition_Move_Set_Traits_WL = Composition_Move_Set_Traits<Composition_WL_Move_Set_Data_Interface, Move_Set_Selector,Move_Set_Traits...>;
+
 
 //!
 //! \brief 
