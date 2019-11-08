@@ -16,10 +16,11 @@
 #include <SBL/CSB/WL_v3.hpp>
 #include <SBL/CSB/WL_DS_MS.hpp>
 
-
+// Gaussian width
 struct Gaussian_Move_Params{
     double sigma = 1;
 };
+
 
 template <class Conformation>
 class Gaussian_Move_Set{//: public Move_Set_Base<Conformation,Gaussian_Move_Params>{

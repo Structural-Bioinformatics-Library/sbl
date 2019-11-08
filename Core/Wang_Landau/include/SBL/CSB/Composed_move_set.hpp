@@ -5,10 +5,24 @@
 
 #include <SBL/CSB/WL_MS.hpp>
 
-
-
-//metaprogramming tricks from here: https://codereview.stackexchange.com/questions/173564/implementation-of-static-for-to-iterate-over-elements-of-stdtuple-using-c17
+// metaprogramming tricks from here: https://codereview.stackexchange.com/questions/173564/implementation-of-static-for-to-iterate-over-elements-of-stdtuple-using-c17
 //TODO:license?
+
+
+
+template <class Conformation,class ... Move_Set_Traits> struct Composition_Move_Params;
+template <class Conformation,class ... Move_Set_Traits> struct Composition_Move_Stats;
+template <class WL_DS_Interface,int i> class Composition_WL_Move_Set_Data_Interface;
+
+template <template<class Base_Data_Interface,int i> class Composition_Move_Set_Data_Interface, class Conformation, class ... Move_Set_Traits> class Composition_Move_Set_Controller;
+
+template <class Conformation, class Move_Set_Selector, class ... Move_Set_Traits>
+class Composition_Move_Set;
+
+
+//!
+//! \brief 
+//! 
 
 template <typename T, T Begin,  class Func, T ...Is>
 constexpr void static_for_impl( Func &&f, std::integer_sequence<T, Is...> )
@@ -49,14 +63,18 @@ void for_each(Tuple&& tuple, F&& f) {
 
 
 
-
+//!
+//! \brief Collect into a tuple the params of all move sets
+//! 
 template <class Conformation,class ... Move_Set_Traits>
 struct Composition_Move_Params{
 
     std::tuple<typename Move_Set_Traits::template Move_Set<Conformation>::Move_Params...> move_params;
 };
 
-
+//!
+//! \brief Collect into a tuple the stats of all move sets
+//! 
 template <class Conformation,class ... Move_Set_Traits>
 struct Composition_Move_Stats{
 
@@ -64,7 +82,13 @@ struct Composition_Move_Stats{
 };
 
 
-
+//!
+//! \brief Class for the i-th move set to access its data stored in the WL DS
+//! To see how it works: index i: generates a new interface  
+//! for a MS: in each bin: data for each MS
+//! for a combined MS: in each bin: tuple for all MS
+//! class on top on the interface, to access the data of the i-th MS
+//!
 template <class WL_DS_Interface,int i>
 class Composition_WL_Move_Set_Data_Interface{
 public:
@@ -141,6 +165,13 @@ public:
 //========================================================================================================================================================
 //========================================================================================================================================================
 //========================================================================================================================================================
+
+
+//!
+//! \brief Contoler : controls the MS
+//! WL calls the controller of the  combined MS, which (recursively, thanks to templates) calls 
+//! the defered controllers
+//!
 template <template<class Base_Data_Interface,int i> class Composition_Move_Set_Data_Interface, class Conformation, class ... Move_Set_Traits>
 class Composition_Move_Set_Controller{
 public:
@@ -235,6 +266,10 @@ public:
 //========================================================================================================================================================
 //========================================================================================================================================================
 //========================================================================================================================================================
+
+//!
+//! \brief As above, but for move sets rather than controllers
+//!
 template <class Conformation, class Move_Set_Selector, class ... Move_Set_Traits>
 class Composition_Move_Set{
 public:
