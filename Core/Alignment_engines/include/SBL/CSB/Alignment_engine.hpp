@@ -726,7 +726,7 @@ namespace SBL
     {
       for(unsigned i = 0; i < this->get_alignment().size(); i++)
         {
-          if(this->get_alignment()[i].first < 0 || this->get_alignment()[i].first < 0)
+          if(this->get_alignment()[i].first < 0 || this->get_alignment()[i].second < 0)
             continue;
 
           out << this->m_sos_1[this->get_alignment()[i].first].residue_sequence_number()

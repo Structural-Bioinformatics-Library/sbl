@@ -77,14 +77,10 @@ namespace SBL
       typedef typename Structure_type::Residue Residue;
       typedef typename Structure_type::Alignment_residue Alignment_residue;
 
-      // xfc-failed:did not work due to absence of copy constructor in molecular_system::Residue
-      // typedef SBL::CSB::T_Alignment_sequence<Residue>  Alignment_sequence;
-      // typedef SBL::CSB::T_Alignment_engine_sequences_seqan<Alignment_sequence>  Alignment_sequence_engine;
-
       // xfc let us try to perform an alignment of sequences using the Alignment_residue
       typedef SBL::CSB::T_Alignment_sequence<Alignment_residue>  Alignment_sequence;
       typedef SBL::CSB::T_Alignment_engine_sequences_seqan<Structure_type>  Alignment_sequence_engine;
-
+      typedef typename Alignment_sequence_engine::Alignment_type Alignment_type;
 
       
       // Machinery for seeds and stuff via DP
@@ -223,7 +219,7 @@ namespace SBL
       inline void dump_buffer(Seed_type& buffer);
       
       //xfc
-      inline void get_sequence(const Structure_type& structure, Alignment_sequence*& pseq);
+      //inline void get_sequence(const Structure_type& structure, Alignment_sequence*& pseq);
       inline double get_seed_from_sequence_alignment(const Structure_type& struct_1, const Structure_type& struct_2);
       inline double get_random_seeds(const Structure_type& struct_1, const Structure_type& struct_2);
 
@@ -608,7 +604,7 @@ namespace SBL
       }
     }
 
-    
+/*    
     template <class StructureType, class ScoreComputer>
     void    T_Seeder_DP_score<StructureType, ScoreComputer>::
     get_sequence(const Structure_type& structure, Alignment_sequence*& pseq){
@@ -621,35 +617,48 @@ namespace SBL
       }
       pseq = new Alignment_sequence(residues.begin(), residues.end());
     }
+*/
 
     template <class StructureType, class ScoreComputer>
     double    T_Seeder_DP_score<StructureType, ScoreComputer>::
     get_seed_from_sequence_alignment(const Structure_type& struct_1, const Structure_type& struct_2){
 
-      // nb CSB/Alignment_sequence.hpp
-      /*xfc-failed
-      Alignment_sequence *pseq1, *pseq2;
-      get_sequence(struct_1, pseq1);
-      get_sequence(struct_2, pseq2);
-      std::cerr << "al-sizes:" << pseq1->size() << " " << pseq2->size() << "\n";
-      Alignment_sequence_engine engine(*pseq1, *pseq2);
-      */
-
-      // xfc comment the following 3 lines to make the code compile
       Alignment_sequence_engine engine(struct_1, struct_2);
       engine.set_blosum_80();
       engine.align();
       //engine.print_txt_alignment();
+      Alignment_type ali = engine.get_alignment();
       
-      /*xfc-failed
-      delete pseq1; pseq1 = NULL;
-      delete pseq2; pseq2 = NULL;
-      */
+      // Types are as follows
+
+      // Alignment_engine.hpp
+      //! Representation of two aligned units.
+      // typedef std::pair<Alignment_unit_rep, Alignment_unit_rep>             Aligned_pair;
+      //! Representation of an alignment as a sequence of aligned units.
+      // typedef std::vector<Aligned_pair>                                     Alignment_type;
+      
+      // This file
+      // typedef std::pair<int, int>                           Aligned_pair;
+      // typedef std::pair<Score_type, Aligned_pair>           Seed_pair;
+      // typedef std::vector<Seed_pair>                        Seed_type;
+      Seed_type buffer;
+      for(unsigned i = 0; i < ali.size(); i++){
+          if(ali[i].first < 0 || ali[i].second < 0)
+            continue;
+
+	  //const Residue& r1 = struct_1[ali[i].first]; // .residue_sequence_number();
+	  //const Residue& r2 = struct_2[ali[i].second]; // .residue_sequence_number();
+	  Aligned_pair alp(ali[i].first, ali[i].second);
+	  buffer.push_back( std::make_pair(1, alp) );
+      }
+      this->m_seeds.push_back(buffer);
       
       // recall
+       std::cout << "Alignment length from sequence : " << ali.size() << std::endl;
        std::cout << "Algorithm score : " << engine.get_score() << std::endl;
        std::cout << "Identity percentage : " << engine.get_identity_percentage() << std::endl;
        std::cout << "Similarity percentage : " << engine.get_similarity_percentage() << std::endl;
+
       // std::cout << "dRMSD : " << engine.get_dRMSD() << std::endl;
       // std::cout << "lRMSD : " << engine.get_lRMSD() << std::endl;
 
@@ -744,7 +753,7 @@ namespace SBL
       // it could be that the alignment was long enough, but did not generate any seed: fix with random seed
       if (this->m_seeds.size()==0){
 	seeder_score = get_seed_from_sequence_alignment(struct_1, struct_2);
-	seeder_score = get_random_seeds(struct_1, struct_2);
+	//seeder_score = get_random_seeds(struct_1, struct_2);
       }
       //dump_buffer(this->m_seeds[0]);//debug: to check values make sense
       //return the score
