@@ -223,8 +223,8 @@ namespace SBL
       inline double get_seed_from_sequence_alignment(const Structure_type& struct_1, const Structure_type& struct_2);
       inline double get_random_seeds(const Structure_type& struct_1, const Structure_type& struct_2);
 
-      inline double find_seeds(const Structure_type& struct_1, const Structure_type& struct_2, const Seed_type& alignment);
-      inline void load_seed_alignment(const Structure_type& struct_1, const Structure_type& struct_2, Seed_type& alignment);
+      inline double find_seeds(const Structure_type& struct_1, const Structure_type& struct_2, const Seed_type& score_and_alignment);
+      inline void load_seed_alignment(const Structure_type& struct_1, const Structure_type& struct_2, Seed_type& score_and_alignment);
 
       inline void write_distance_histograms(const Structure_type& struct_1, const Structure_type& struct_2);
 
@@ -289,7 +289,7 @@ namespace SBL
     template <class StructureType, class ScoreComputer>
     void
     T_Seeder_DP_score<StructureType, ScoreComputer>::
-    load_seed_alignment(const Structure_type& struct_1, const Structure_type& struct_2, Seed_type& alignment)
+    load_seed_alignment(const Structure_type& struct_1, const Structure_type& struct_2, Seed_type& score_and_alignment)
     {
       assert(!this->m_scores.empty());
 
@@ -312,7 +312,7 @@ namespace SBL
           ss >> i;
           ss >> j;
           Aligned_pair ij = std::make_pair(res_id_to_index_map_one.at(i), res_id_to_index_map_two.at(j));
-          alignment.push_back(std::make_pair(this->m_scores[struct_2.size() * i + j], ij));
+          score_and_alignment.push_back(std::make_pair(this->m_scores[struct_2.size() * i + j], ij));
         }
     }
 
@@ -473,7 +473,7 @@ namespace SBL
     template <class StructureType, class ScoreComputer>
     void
     T_Seeder_DP_score<StructureType, ScoreComputer>::
-    get_optimal_alignment(const Structure_type& struct_1, const Structure_type& struct_2, Seed_type& alignment)
+    get_optimal_alignment(const Structure_type& struct_1, const Structure_type& struct_2, Seed_type& score_and_alignment)
     {
 
       std::size_t opt = 0;
@@ -499,21 +499,21 @@ namespace SBL
               j--;
               double score_ij = this->m_scores[struct_2.size() * i + j];
               Aligned_pair ij = std::make_pair(i, j);
-              alignment.push_back(std::make_pair(score_ij, ij));
+              score_and_alignment.push_back(std::make_pair(score_ij, ij));
             }
           //add a gap in chain A
           else if(this->m_D[(struct_2.size() + 1) * i + j].opt_direction == DP_direction::L)
             {
               j--;
               Aligned_pair gap_j = std::make_pair(-1, j);
-              alignment.push_back(std::make_pair(-1, gap_j));
+              score_and_alignment.push_back(std::make_pair(-1, gap_j));
             }
           //add a gap in chain B
           else if(this->m_D[(struct_2.size() + 1) * i + j].opt_direction == DP_direction::U)
             {
               i--;
               Aligned_pair i_gap = std::make_pair(i, -1);
-              alignment.push_back(std::make_pair(-1, i_gap));
+              score_and_alignment.push_back(std::make_pair(-1, i_gap));
             }
         }
     };
@@ -563,13 +563,13 @@ namespace SBL
     template <class StructureType, class ScoreComputer>
     double
     T_Seeder_DP_score<StructureType, ScoreComputer>::
-    find_seeds(const Structure_type& struct_1, const Structure_type& struct_2, const Seed_type& alignment)
+    find_seeds(const Structure_type& struct_1, const Structure_type& struct_2, const Seed_type& score_and_alignment)
     {
-      Seed_type gapless_alignment;
+      Seed_type gapless_score_and_alignment;
       Seed_type buffer;
       double score = 0;
-      std::cerr << "al size:" << alignment.size() << "\n";
-      for(typename Seed_type::const_iterator it = alignment.begin();  it != alignment.end();    it++)
+      std::cerr << "al size:" << score_and_alignment.size() << "\n";
+      for(typename Seed_type::const_iterator it = score_and_alignment.begin();  it != score_and_alignment.end();    it++)
         {
           if(it->first >= this->s_score_thr)
             buffer.push_back(*it);
@@ -582,13 +582,13 @@ namespace SBL
 
 	  // assemble the overall alignemnt without gaps
           if(it->first >= 0){
-              gapless_alignment.push_back(*it);
+              gapless_score_and_alignment.push_back(*it);
               score += it->first;
             }
         }
       // condition on size similar to that of buffer above
-      if ( gapless_alignment.size()  >= this->s_min_seed_size)
-	this->m_seeds.push_back(gapless_alignment);
+      if ( gapless_score_and_alignment.size()  >= this->s_min_seed_size)
+	this->m_seeds.push_back(gapless_score_and_alignment);
 
       return score;
     };
@@ -626,8 +626,16 @@ namespace SBL
       Alignment_sequence_engine engine(struct_1, struct_2);
       engine.set_blosum_80();
       engine.align();
-      //engine.print_txt_alignment();
       Alignment_type ali = engine.get_alignment();
+
+      /* For the record:
+      std::cout << "Alignment length from sequence : " << ali.size() << std::endl;
+      std::cout << "Algorithm score : " << engine.get_score() << std::endl;
+      std::cout << "Identity percentage : " << engine.get_identity_percentage() << std::endl;
+      std::cout << "Similarity percentage : " << engine.get_similarity_percentage() << std::endl;
+      std::cout << "dRMSD : " << engine.get_dRMSD() << std::endl;
+      std::cout << "lRMSD : " << engine.get_lRMSD() << std::endl;
+      */
       
       // Types are as follows
 
@@ -643,26 +651,16 @@ namespace SBL
       // typedef std::vector<Seed_pair>                        Seed_type;
       Seed_type buffer;
       for(unsigned i = 0; i < ali.size(); i++){
-          if(ali[i].first < 0 || ali[i].second < 0)
-            continue;
-
-	  //const Residue& r1 = struct_1[ali[i].first]; // .residue_sequence_number();
-	  //const Residue& r2 = struct_2[ali[i].second]; // .residue_sequence_number();
-	  Aligned_pair alp(ali[i].first, ali[i].second);
-	  buffer.push_back( std::make_pair(1, alp) );
+	// recall that a non aligned unit gets a -1
+	if(ali[i].first < 0 || ali[i].second < 0)            continue;
+	
+	// store the aligned pair
+	Aligned_pair alp(ali[i].first, ali[i].second);
+	buffer.push_back( std::make_pair(1, alp) );
       }
       // push the buffer if alignment is of sufficient size
       if(buffer.size() >= this->s_min_seed_size)
 	this->m_seeds.push_back(buffer);
-      
-      // recall
-      std::cout << "Alignment length from sequence : " << ali.size() << std::endl;
-      std::cout << "Algorithm score : " << engine.get_score() << std::endl;
-      std::cout << "Identity percentage : " << engine.get_identity_percentage() << std::endl;
-      std::cout << "Similarity percentage : " << engine.get_similarity_percentage() << std::endl;
-      // std::cout << "dRMSD : " << engine.get_dRMSD() << std::endl;
-      // std::cout << "lRMSD : " << engine.get_lRMSD() << std::endl;
-       
       return buffer.size();
 }
 
@@ -729,31 +727,35 @@ namespace SBL
       if(load_matrix)
         this->load_score_matrix(struct_1, struct_2);
 
-      Seed_type alignment;
+      Seed_type score_and_alignment;
 
       bool load_seed = std::strcmp(this->s_align_filename.c_str(), "") != 0;
       if(load_seed)
-        this->load_seed_alignment(struct_1, struct_2, alignment);
+        this->load_seed_alignment(struct_1, struct_2, score_and_alignment);
 
       //do the dynamic programing
       if(!(load_seed && load_matrix))
         {
           this->work(struct_1, struct_2, load_matrix);
-          this->get_optimal_alignment(struct_1, struct_2, alignment);
+          this->get_optimal_alignment(struct_1, struct_2, score_and_alignment);
         }
 
       //find seeds
-      // the score is the alignment score associated to the optimal path (inserted first)
-      double seeder_score;
-
+      // the score is the alignment 
+      // -- seed from DP: score associated to the optimal path (inserted first)
+      // -- seed from seq. alignment: num alinged units
+      double seeder_score = 0.;
       
       // for large enough alignment: use it
-      if (alignment.size()>= this->s_min_seed_size)
-	seeder_score = this->find_seeds(struct_1, struct_2, alignment);
+      if (score_and_alignment.size()>= this->s_min_seed_size)
+	seeder_score = this->find_seeds(struct_1, struct_2, score_and_alignment);
 
-      // it could be that the alignment was long enough, but did not generate any seed: fix with random seed
+      // it could be that the alignment was long enough, but did not generate any seed
+      // try to find a seed using a sequence alignment; in that case: score = num. units aligned
       if (this->m_seeds.size()==0){
 	seeder_score = get_seed_from_sequence_alignment(struct_1, struct_2);
+	// nb: using random seed is non deterministic in general: 
+	// it depends on where the random generator is
 	//seeder_score = get_random_seeds(struct_1, struct_2);
       }
 
