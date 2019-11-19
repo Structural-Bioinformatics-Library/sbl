@@ -651,18 +651,19 @@ namespace SBL
 	  Aligned_pair alp(ali[i].first, ali[i].second);
 	  buffer.push_back( std::make_pair(1, alp) );
       }
-      this->m_seeds.push_back(buffer);
+      // push the buffer if alignment is of sufficient size
+      if(buffer.size() >= this->s_min_seed_size)
+	this->m_seeds.push_back(buffer);
       
       // recall
-       std::cout << "Alignment length from sequence : " << ali.size() << std::endl;
-       std::cout << "Algorithm score : " << engine.get_score() << std::endl;
-       std::cout << "Identity percentage : " << engine.get_identity_percentage() << std::endl;
-       std::cout << "Similarity percentage : " << engine.get_similarity_percentage() << std::endl;
-
+      std::cout << "Alignment length from sequence : " << ali.size() << std::endl;
+      std::cout << "Algorithm score : " << engine.get_score() << std::endl;
+      std::cout << "Identity percentage : " << engine.get_identity_percentage() << std::endl;
+      std::cout << "Similarity percentage : " << engine.get_similarity_percentage() << std::endl;
       // std::cout << "dRMSD : " << engine.get_dRMSD() << std::endl;
       // std::cout << "lRMSD : " << engine.get_lRMSD() << std::endl;
-
- 
+       
+      return buffer.size();
 }
 
 
@@ -755,6 +756,7 @@ namespace SBL
 	seeder_score = get_seed_from_sequence_alignment(struct_1, struct_2);
 	//seeder_score = get_random_seeds(struct_1, struct_2);
       }
+
       //dump_buffer(this->m_seeds[0]);//debug: to check values make sense
       //return the score
       return seeder_score;
