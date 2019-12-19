@@ -1,12 +1,13 @@
 #ifndef WL_DS_MS_H
 #define WL_DS_MS_H
 
-#include <SBL/CSB/WL_DS_v3.hpp>
+#include <SBL/CSB/WL_data_structure_internal.hpp>
+
 
 template <class Move_Set_Controller_Data> class Bin_properties_MS;
 template <class Conformation, class Move_Set_Controller,
-	  template<class> class Bin_properties_ = Bin_properties_MS,
-          template<class> class DS_Snapshot_ = DS_snapshot_default>
+          template<class> class Bin_properties_,
+          template<class> class DS_Snapshot_>
 class T_WL_Data_Structure_MS;
 
 
@@ -15,7 +16,7 @@ class T_WL_Data_Structure_MS;
 //! 
 //! 
 template <class Move_Set_Controller_Data>
-class T_Bin_properties : public Bin_properties_Default{
+class T_Bin_properties : public Bin_properties_Internal{
 public:
     Move_Set_Controller_Data MS_data;
     double f_accumulate = 0;
@@ -26,7 +27,7 @@ public:
 //! \brief This class specializes its internal counterpart to record additional info used by move sets.
 //! 
 template <class Conformation, class Move_Set_Controller,template<class> class Bin_properties_ = T_Bin_properties,
-          template<class> class DS_Snapshot_ = DS_snapshot_default>
+          template<class> class DS_Snapshot_ = T_DS_snapshot_default>
 class T_WL_Data_Structure_MS : public T_WL_Data_Structure_Internal<Conformation,Bin_properties_<typename Move_Set_Controller::Move_Set_Controller_Data>,
         DS_Snapshot_>{
 public:
@@ -68,7 +69,7 @@ public:
             return ds->bin_properties[index].MS_data;
         }
 
-        Bin_properties_Default& get_general_bin_info(int index){
+        Bin_properties_Internal& get_general_bin_info(int index){
             return ds->bin_properties[index];
         }
 

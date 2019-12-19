@@ -166,7 +166,7 @@ protected:
             return ds->bin_properties[index].MS_data;
         }
 
-        Bin_properties_Default& get_general_bin_info(int index){
+        Bin_properties_Internal& get_general_bin_info(int index){
             return ds->bin_properties[index];
         }
 

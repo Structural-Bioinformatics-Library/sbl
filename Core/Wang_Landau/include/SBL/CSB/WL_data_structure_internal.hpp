@@ -1,5 +1,5 @@
-#ifndef WL_DS_v3_H
-#define WL_DS_v3_H
+#ifndef WL_data_structure_internal_HPP
+#define WL_data_structure_internal_HPP
 
 #include <iostream>
 #include <map>
@@ -19,7 +19,6 @@
 #include <boost/multiprecision/mpfi.hpp>
 #include <boost/multiprecision/mpfr.hpp>
 
-#include <SBL/CSB/Cone_Distribution.hpp>
 
 
 
@@ -27,7 +26,7 @@
 struct Bin_properties_Internal;
 template <class Conformation> struct T_DS_conformation;
 template <class Bin_properties> class T_DS_snapshot_default;
-template <class Conformation,class Bin_properties = Bin_properties_Internal,template<class>class DS_snapshot_ = T_DS_snapshot_default>
+template <class Conformation,class Bin_properties,template<class>class DS_snapshot_>
 class T_WL_Data_Structure_Internal;
 class WL_stats_serializer;
 
@@ -356,23 +355,23 @@ public:
             }
         }
 
-        if(oldpt.bin_index == Base::bin_properties.size()-1){
+        if(oldpt.bin_index == bin_properties.size()-1){
             if(is_climbing){
-                climbs[climbs.size()-1].second = Base::num_steps;
+                climbs[climbs.size()-1].second = num_steps;
                 is_climbing = false;
             }
             if(!is_descending){
-                descents.push_back({Base::num_steps,0});
+                descents.push_back({num_steps,0});
                 is_descending = true;
             }
         }
         if(oldpt.bin_index == 0){
             if(is_descending){
-                descents[descents.size()-1].second = Base::num_steps;
+                descents[descents.size()-1].second = num_steps;
                 is_descending = false;
             }
             if(!is_climbing){
-                climbs.push_back({Base::num_steps,0});
+                climbs.push_back({num_steps,0});
                 is_climbing = true;
             }
         }
