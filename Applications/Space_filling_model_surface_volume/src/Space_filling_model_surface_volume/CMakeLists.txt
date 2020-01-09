@@ -13,6 +13,7 @@ if (SBL_FOUND)
     create_sbl_application(sbl-vorlume-pdb)
     create_sbl_application(sbl-vorlume-pdb-whole-output)
     create_sbl_application(sbl-vorlume-pdb-sse)
+    create_sbl_application(test-sbl)
   endif()
 
 endif()
