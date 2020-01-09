@@ -1,5 +1,5 @@
 /**
-\sbl_new_CSB_package{Molecular_coordinates, F. Cazals and T. Dreyfus and T.O'Donnell, Conversion between coordinate systems for a molecule}
+\sbl_new_CSB_package{Molecular_coordinates, F. Cazals and T. Dreyfus, Conversion between coordinate systems for a molecule}
 */
 
 /**
@@ -7,7 +7,7 @@
 
 \sbl_add_logo_legend{Molecular_coordinates}
 
-\sbl_add_authors{F. Cazals and T. Dreyfus and T. O'Donnell}
+\sbl_add_authors{F. Cazals and T. Dreyfus}
 
 \tableofcontents
 
@@ -161,6 +161,67 @@ $$$$
 \endverbatim
 <center><b>Fluoroethylene in MOL/SDF format.</b>Generated with Jmol (right mouse click / File / Save.</center>
 
+
+\subsection mol-coords-prereq-cart-internal Cartesian versus internal coordinates
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<b><p>From Cartesian coordinates to internal coordinates.</b></p>
+Internal coordinates represent the geometry of a molecule in terms of
+bond lengths, valence angles, and dihedral angles
+\cite parsons2005practical . 
+
+<b><p>Equations.</b></p>
+Internal coordinates are defined as follows:
+
+
+<b>Bond length.</b> 
+The bond length between two particles \sbl_eql{p_i} and \sbl_eql{p_j}
+satisfies:
+
+\anchor eq-bond-length
+\sbl_begin{equation}
+\f$
+\dij = \sqrt{ (x_i-x_j)^2 + (y_i-y_j)^2 + (z_i-z_j)^2}.
+\f$
+\sbl_end{equation}
+
+<b>Valence angle.</b> The valence angle at particle \sbl_eql{p_j} is defined by:
+\anchor eq-valence-angle
+\sbl_begin{equation}
+\f$
+\theta = \arccos{ \frac{ \dotp{p_jp_i}{p_jp_k} } { \vvnormt{p_jp_i}\vvnormt{p_jp_k} } }.
+\f$
+\sbl_end{equation}
+
+
+<b>Dihedral angle (proper).</b> Denoting \sbl_eql{n_1} and \sbl_eql{n_2} the normal
+vectors to the two planes defined by particles \sbl_eql{p_1\dots p_3} and particles
+\sbl_eql{p_2\dots p_4}, the dihedral angle is defined by:
+\anchor eq-torsion-angle  
+\sbl_begin{equation}
+\f$
+\Phi = \arccos \frac{\dotp{n_1}{n_2}} {\vvnormt{n_1} \vvnormt{n_2}}.
+\f$
+\sbl_end{equation}
+
+Note that the orientations of \sbl_eql{n_1} and \sbl_eql{n_2}
+determine the sign of the dot product between \sbl_eql{n_1} and
+\sbl_eql{n_2}, whence the value of \sbl_eql{\Phi}.
+
+The two possible orientations of \sbl_eql{\Phi} can be illustrated
+with 
+<a HREF="https://en.wikipedia.org/wiki/Cis%E2%80%93trans_isomerism"> cis-trans isomerism</a>: in the <em>trans</em> configuration, the
+dihedral angle is expected to be \sbl_eql{\pi}, while in the
+<em>cis</em> configuration, it is expected to be
+\sbl_eql{0}.
+
+<b><p>From internal coordinates to Cartesian coordinates.</b></p>
+
+There exist several strategies to convert back internal coordinates to
+Cartesian coordinates, and these differ in several respects, namely
+the number and the type of floating point operations. As shown in
+\cite parsons2005practical , the most efficient one in the so-called
+SN-NeFR method. 
 
 
 \subsection mol-coords-prereq-wilson The Wilson B matrix
@@ -362,187 +423,6 @@ Later: rep is using matrices
 
 <b><p>And their derivatives.</b></p>
 \sbl_end{comment}
-
-\section mol-coords-restraints Internal coordinates restraints
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-\li grammar for the spec,by the example
-\li comment on the main classes
-
-
-\section mol-coords-ic-from-cc Internal coordinates from cartesian coordinates
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-Primitive internal coordinates represent the geometry of a molecule in terms of
-bond lengths, valence angles, and dihedral angles \cite parsons2005practical .
-
-<b>Equations.</b>
-Internal coordinates are defined as follows:
-
-
-<b>Bond length.</b> 
-The bond length between two particles \sbl_eql{p_i} and \sbl_eql{p_j}
-satisfies:
-
-\anchor eq-bond-length
-\sbl_begin{equation}
-\f$
-\dij = \sqrt{ (x_i-x_j)^2 + (y_i-y_j)^2 + (z_i-z_j)^2}.
-\f$
-\sbl_end{equation}
-
-<b>Valence angle.</b> The valence angle at particle \sbl_eql{p_j} is defined by:
-\anchor eq-valence-angle
-\sbl_begin{equation}
-\f$
-\theta = \arccos{ \frac{ \dotp{p_jp_i}{p_jp_k} } { \vvnormt{p_jp_i}\vvnormt{p_jp_k} } }.
-\f$
-\sbl_end{equation}
-
-
-<b>Dihedral angle (proper).</b> Denoting \sbl_eql{n_1} and \sbl_eql{n_2} the normal
-vectors to the two planes defined by particles \sbl_eql{p_1\dots p_3} and particles
-\sbl_eql{p_2\dots p_4}, the dihedral angle is defined by:
-\anchor eq-torsion-angle  
-\sbl_begin{equation}
-\f$
-\Phi = \arccos \frac{\dotp{n_1}{n_2}} {\vvnormt{n_1} \vvnormt{n_2}}.
-\f$
-\sbl_end{equation}
-
-Note that the orientations of \sbl_eql{n_1} and \sbl_eql{n_2}
-determine the sign of the dot product between \sbl_eql{n_1} and
-\sbl_eql{n_2}, whence the value of \sbl_eql{\Phi}.
-
-The two possible orientations of \sbl_eql{\Phi} can be illustrated
-with 
-<a HREF="https://en.wikipedia.org/wiki/Cis%E2%80%93trans_isomerism"> cis-trans isomerism</a>: in the <em>trans</em> configuration, the
-dihedral angle is expected to be \sbl_eql{\pi}, while in the
-<em>cis</em> configuration, it is expected to be
-\sbl_eql{0}.
-
-
-
-
-\section mol-coords-cc-from-ic Cartesian coordinates from internal coordinates
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-\subsection  mol-coords-cc-from-ic-overview Overview
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-The computation of cc from ic is more delicate. This is a greedy
-process, where the xyz coordinates of a given atom are set from a
-context of atoms whose cc are known.  We call this particular
-operation the <b>embedding</b> of the atom.  Therefore two aspects must be
-taken into account:
-
-
-\li The particular embedding algorithm.
-
-\li The choice of the context and the traversal of the covalent
-structure determining the ordering in which atoms are embedded.
-
-\li The possibility to distinguish between IC which are mutable and IC which are fixed.
-This distinction is particularly important in the context of simulation algorithms -- say Monte Carlo based
-algorithms, where so-called move sets are repeatedly used to generate novel conformations.
-
-We define:
-\sbl_begin{definition}
-A rigid body is a set of atoms corresponding to a connected component of the covalent graph, such 
-that all IC of this subgraph are non mutable.
-
-A rigid body is specified by a vector of particles in the covalent structure -- the particles inducing the connected component.
-\sbl_end{definition}
-
-In the following, we detail these three aspects.
-
-\anchor fig-ic-loop-move-set
-<center>
-<table  border="1" class="image">
-<tr><td>
-<IMG align="MIDDLE" src="../fig/cc-ic-loop-move-set.png" height="100"/>
-</td></tr>
-<tr><td class="caption"> 
-<b> Iterative conversion between cartesian coordinates and internal coordinates </b>
-The move set is the function generating a candidate conformation from a given conformation.
-</td></tr>
-</table>
-</center>
-
-
-
-\subsection  mol-coords-cc-from-ic-embedding Embedding
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-There exist several strategies to convert back internal coordinates to
-Cartesian coordinates, and these differ in several respects, namely
-the number and the type of floating point operations. As shown in
-\cite parsons2005practical , the most efficient one in the so-called
-SN-NeFR method. 
-
-In this algorithm placing a point in cartesian space given internal
-coordinates(distances,valence angles, torsion angles) requires three
-points already in the desired Cartesian frame of reference to place a
-fourth point.
-
-\subsection  mol-coords-cc-from-ic-trav Covalent structure traversal
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-
-The efficient traversal of the covalent structure  hinges on tree key elements:
-\li Choice of  the starting points or seed
-\li Preprocessing embedding order near the seed
-\li Traversing the graph
-
-
-\subsection mol-coords-cart-rigid-body-impl Implementation
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-The cartesian coordinates computation is done within the functor
-SBL::CSB::T_Molecular_cartesian_coordinates_from_internal_with_rigid_bodies\<\sbl_tparam{ConformationType},
-\sbl_tparam{CovalentStructure}\> . The first template parameter
-represents the geometry of a molecule as specified in the package
-\sbl_ref_package{ConformationTraits}, while the second template
-parameter represents its topology as specified in the package
-\sbl_ref_package{Molecular_covalent_structure}.
-
-The functor is only constructible with an input covalent structure :
-it is done such that calculations that have already been done with the
-same topology but a different geometry will not be performed again.
-
-The functor call takes three parameters :
-
-\li a map from the bond representations in the covalent structure to their bond length,
-
-\li a map from the valence angle representations in the covalent structure to their value,
-
-\li a map from the proper dihedral angle representations in the covalent structure to their value.
-
-It returns the geometry as a conformation with cartesian
-coordinates. To specify rigid bodies, the functor is parametrized by
-the methods
-SBL::CSB::T_Molecular_cartesian_coordinates_from_internal_with_rigid_bodies::add_rigid_body
-and
-SBL::CSB::T_Molecular_cartesian_coordinates_from_internal_with_rigid_bodies::add_rigid_bodies
-that take one or a range of rigid bodies. A specified above, a rigid
-body is simply a vector of particles in the covalent structure.
-
-It is possible to remove all rigid bodies through the method
-SBL::CSB::T_Molecular_cartesian_coordinates_from_internal_with_rigid_bodies::reset,
-or by setting a pair (context, particle) through the method
-SBL::CSB::T_Molecular_cartesian_coordinates_from_internal_with_rigid_bodies::set_context
-. Note that if no rigid body nor context are given, an arbitrary valid
-pair (context, particle) is used.
-
-
-\sbl_begin{remark} The aforementioned functors takes three parameters.
-In the context of molecular simulation these data structures are
-permanent are reused in the loop of Fig. \ref fig-ic-loop-move-set .
-An efficient implementation of these data structures is provided in
-the pacakge \sbl_ref_package{Protein_representation} .
-\sbl_end{remark}
-
-
 
 \section mol-coords-apps Applications
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}

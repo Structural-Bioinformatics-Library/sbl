@@ -113,6 +113,7 @@ namespace SBL
       template <class T, class Vertex, bool InternalVertexTag> 
       friend class T_Union_find_base;
     
+      //! @}
       //! \name Attributes
       //! @{
 

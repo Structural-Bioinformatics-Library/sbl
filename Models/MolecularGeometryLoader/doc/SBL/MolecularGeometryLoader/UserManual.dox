@@ -22,14 +22,14 @@ loaded, determine the model of
 There are two important types of molecular geometric models used within the \SBL:
 
   \li the \ref sec-SFM, that is, collections of 3D balls representing
-  particles in a molecule or complex. Abusing terminology, since a ball is bounded
+  particles in a molecule or complex. Abusing terminology, we since a ball is bounded
   by a sphere, we use balls and spheres interchangeably.
 
-  \li the \ref sec-CA "Conformations" of a flexible molecule or
-complex, represented in Cartesian or internal coordinates.  In the
-former case, the conformation is represented as a d-dimensional point
-(dD point for short); in the latter, various formats may be used to
-store the conformation.
+  \li the \ref sec-CA "Conformations" of a flexible molecule
+or complex, represented \old{using} either in Cartesian or internal
+coordinates.  In the former case, the conformation is represented as a
+d-dimensional point (dD point for short); in the latter, various
+formats may be used to store the conformation.
 
 Note that the \SBL uses the \CGAL library for representing geometric
   primitives in general, and 3D balls as well as d-dimensional points
@@ -70,16 +70,23 @@ x_2 y_2 z_2 r_2
 ...
 \endverbatim
 
-
-
-
-\section sec-MolecularGeometryLoader-developer-sfm Loaders for space filling models
+\section sec-MolecularGeometryLoader-user Using existing models in existing Applications : I/O
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+As exposed in section \ref sec-MolecularGeometryLoader-introduction,
+the \SBL relies on two types of molecular geometric models, each type being
+used in a group of \SBLA :
 
 \li \ref sec-SFM are used in applications of the group
 \ref sbl-applications-sfm,
 
-\subsection file-loader-models-sfm Rationale
+
+\li \ref sec-CA "Conformations" are used in applications of the
+group \ref sbl-applications-conf .
+
+<p> Thus, the type of molecular geometry used is generally clear from
+the application context.
+
 
 <p> In an application using the concept
 \sbl_ref_package{MolecularGeometryLoader}, two programs using
@@ -94,8 +101,31 @@ molecular geometric model;
 \li the program using plain text files for loading the molecular
 geometric model is named \latex{\vorlumeET} .
 
+\sbl_begin{remark} Molecular geometric models stored in text files
+(collections of balls, dD points) contains a minimal amount of
+information. On the opposite, pdb files contain numerous pieces of informations,
+so that options can be set when loading a molecular geometric
+model. For example, from the command line, one can set the number i.e. the id of the model to load (when
+multiple models are in the pdb file), set a threshold on the B factor,
+discard water molecules, load hydrogen atoms, etc.  \sbl_end{remark}
+
+\sbl_begin{remark} For any program dealing with particles, it
+is possible to annotate the particles with user defined annotations
+using the option <em> --annotations-file </em> -- see section \ref
+subsec-particle-annotator-optional . This option takes a specification
+file as input--see section \ref subsec-particle-annotator-optional for
+the specification. It is possible to load multiple annotations using
+multiple specification files. For more details about annotations, the
+reader is reffered to the package \sbl_ref_package{ParticleAnnotator}.
+\sbl_end{remark}
+
+\section sec-MolecularGeometryLoader-developer Using existing models to develop novel applications
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
 
 \subsection file-loader-models-pdb Space Filling Model Loaders
+
+  Two loaders can be used to load \ref sec-SFM :
 
   \li
   SBL::Models::T_Spheres_3_file_loader<\sbl_tparam{Sphere3},\sbl_tparam{Point_3}>
@@ -106,8 +136,7 @@ geometric model is named \latex{\vorlumeET} .
   library (CGAL::Weighted_point_3 or CGAL::Sphere_3), or the particle
   type of the class SBL::Models::T_Geometric_particle_traits . By
   default, \sbl_tparam{Point3} is inferred from the center type of
-  \sbl_tparam{Sphere3}.	   
- 
+  \sbl_tparam{Sphere3}.	    
 
   \li
   SBL::Models::T_PDB_file_loader<\sbl_tparam{ESBTLMolecularSystem},\sbl_tparam{PDBLineFormat}>
@@ -120,27 +149,8 @@ geometric model is named \latex{\vorlumeET} .
   systems, with an input PDB file with a default line format.
 
 
-\section sec-MolecularGeometryLoader-developer-conformations Loader for conformations
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-\li \ref sec-CA "Conformations" are used in applications of the
-group \ref sbl-applications-conf .
-
-
-\subsection file-loader-models-conformations Rationale
-
-todo fc
-
-
 
 \subsection file-loader-models-conformation Conformation Loaders
-
-File: Models/MolecularGeometryLoader/include/SBL/Models/Conformations_file_loader.hpp
-Class: T_Conformations_file_loader
-
-	* mention Atomic_filters_and_flags_for_loaders
-
-
 
 The class
 SBL::Models::T_Conformations_file_loader<\sbl_tparam{ConformationType},\sbl_tparam{ConformationBuilder},
@@ -155,7 +165,7 @@ geometric type of the conformation (e.g, a dD point),
 
 \li \sbl_tparam{ConformationBuilder} is a functor building one
 conformation from an input file (PDB file, dD point file, etc).  For
-example, if the conformation is loaded from a PDB file and the
+example, if the conformation is loaded from a PDB file and teh
 conformation type is represented with internal coordinates, the
 builder constructs the internal coordinates from the PDB file.
 
@@ -173,12 +183,6 @@ default line format, and to store the \ref sec-CA "Conformations" in
 that the class SBL::Models::T_Conformations_file_loader offers the
 possibility to save the loaded \ref sec-CA "Conformations" in a file as
 a simple list of dD points.
-
-
-
-
-
-
 
 
 \section sec-MolecularGeometryLoader-contributor Developing new models of MolecularGeometryLoader concept
@@ -214,26 +218,6 @@ get_geometric_model_ensemble(i) </em> that returns the ith loaded
 ensemble if several were loaded.
 
 \include example_conformations_loader.hpp
-
-
-
-\sbl_begin{remark} Molecular geometric models stored in text files
-(collections of balls, dD points) contains a minimal amount of
-information. On the opposite, pdb files contain numerous pieces of informations,
-so that options can be set when loading a molecular geometric
-model. For example, from the command line, one can set the number i.e. the id of the model to load (when
-multiple models are in the pdb file), set a threshold on the B factor,
-discard water molecules, load hydrogen atoms, etc.  \sbl_end{remark}
-
-\sbl_begin{remark} For any program dealing with particles, it
-is possible to annotate the particles with user defined annotations
-using the option <em> --annotations-file </em> -- see section \ref
-subsec-particle-annotator-optional . This option takes a specification
-file as input--see section \ref subsec-particle-annotator-optional for
-the specification. It is possible to load multiple annotations using
-multiple specification files. For more details about annotations, the
-reader is referred to the package \sbl_ref_package{ParticleAnnotator}.
-\sbl_end{remark}
 
 \sbl_end_package_user_manual{MolecularGeometryLoader}
 */

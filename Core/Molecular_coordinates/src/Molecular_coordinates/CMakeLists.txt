@@ -9,9 +9,7 @@ if(SBL_FOUND)
   include(${SBL_USE_FILE})  
   
   if(NOT SBL_MISSING_DEPENDENCIES)
-    create_sbl_application(sbl-coordinates-file-converter)
-	create_sbl_application(sbl-angular-correlations-analyzer) 
-	create_sbl_application(sbl-local-dimension-multiscale-analysis)
+    create_sbl_application(sbl-coordinates-file-converter) 
   endif()
 endif()
 

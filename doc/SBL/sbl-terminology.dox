@@ -1,5 +1,5 @@
 /**
-\page sbl-terminology Representing molecules: terminology and concepts
+\page sbl-terminology Terminology and Concepts
 
 \brief In the following, we provide the main concepts and the terminology used in \SBL
 
@@ -7,10 +7,8 @@
 
 \tableofcontents
 
-We now introduce the general terminology used throughout the library
-to represent molecules and molecular systems. We do so in two steps:
-first, the concepts are presented; second, the related packages and
-classes are referred to.
+We now introduce the general terminology used throughout the library.
+
 
 
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -18,28 +16,30 @@ classes are referred to.
 
 
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-\section sec-SSM  Generalities on molecular systems: geometry, topology, annotations
+\section sec-SSM  Generalities: Molecular Structures, Geometry and Systems
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-The description of a molecule (molecular system) encompasses three
-complementary aspects:
-
-\li Geometry: positions of atoms in space
-\li Topology: description of the covalent graph
-\li Annotations: properties used in  specific context.
-
-
-In the following, we detail the data structures used to store these pieces of information.
-
-\sbl_begin{remark}
-Positions in space might be seen as annotations but as theirs is the memory most accessed and 
-updated as atomic components of a molecule move around in space they have their own data 
-structure to ensure efficiency.
-\sbl_end{remark}
-
-
-\subsection def-molecular-geometric-model Geometry: Molecular Geometric Model
+\subsection def-molecular-structure Molecular structure
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+
+
+A <b> molecular structure </b> is a representation of one or more
+molecules made of <b> particles </b>, namely atoms, or pseudo-atoms
+for coarse-grain models.  The description of a molecular structure has
+two components: the \sbl_ref{def-molecular-geometric-model} and the
+\sbl_ref{def-molecular-system}, as described below.
+
+<p>In short:
+<center>
+  <b>Molecular structure = Molecular Geometric Model + Molecular System.
+    </b>
+</center>
+
+\subsection def-molecular-geometric-model Molecular Geometric Model
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
 
 By <b> molecular geometric model </b>, we refer to the three-dimensional
 arrangement of the particles constituting a molecule or a complex.
@@ -60,39 +60,159 @@ eponymous parts. For example, space filling models, defined in section
 \ref sec-SFM, are used in the part of the library using such models
 i.e. \sbl_ref{sbl-applications-sfm}.
 
-\subsection def-molecular-covalent-structure Topology: Molecular Covalent Structure
+
+\subsection def-molecular-system Molecular Systems
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-By <b> Molecular Covalent Structure </b>, we refer to the graph whose
-vertices are atoms or pseudo-atoms (for coarse grain models), and
-whose edges correspond to covalent bonds.
 
-Such a graph may not be connected if several molecules are
-represented, and it might contain cycles which may be present in
-certain molecules.
+A <b> molecular system </b> is a grouping of the particles of a
+molecular structure. Such grouping are used when the groups formed
+have specific properties, or when one wishes to investigate
+interactions between such groups.
 
-Each vertex corresponds to a point in a \ref def-molecular-geometric-model 
-and its properties are described as \ref def-molecular-annotations. 
-In the covalent structure class SBL::CSB::Molecular_covalent_structure 
-Data members enables the navigation between these representations.
+<p> Given a molecular structure, a set of labels \eql{L}, together
+with a mapping from the particles to the set \eql{L}, the molecular
+system associated to a label \eql{l} is the set of all the particles
+having \eql{l} as label.
+
+The labels may have a hierarchical structure, in which case they are
+represented as (a forest of) trees.  In that case, we distinguish
+between <b>primitive labels</b> and <b>hierarchical labels</b>. The
+set of all primitive labels is denoted \sbl_eql{P}, and given a label
+\sbl_eql{l}, the set of primitive labels in the sub-tree rooted at
+\sbl_eql{l} is denoted \sbl_eql{P(l)}. Note that if \sbl_eql{l} is a
+primitive label, then \sbl_eql{P(l)=\\{l \\}}.
+
+Given a list of particles \sbl_eql{ \cal A }, \sbl_eql{L} induces a unique
+partition of \sbl_eql{ \cal A }, so that the <b>particle classifier</b>
+associated with \sbl_eql{L} is the mapping from \sbl_eql{ \cal{A}} to the list
+of all primitive labels \sbl_eql{P}: \sbl_eql{f_L: {\cal A} \mapsto P}.
+
+In this respect, the molecular system associated with a label \sbl_eql{l},
+system(\sbl_eql{l}) for short, is the pre-image of \sbl_eql{P(l)} under the particle
+classifier \sbl_eql{f_L}, i.e \sbl_eql{f_L^{(-1)}(P(l)) = \cup_{x\in P(l)}
+f_L^{(-1)}(x)}.
 
 
-\subsection def-molecular-annotations Annotations: Molecular Annotations
+  
+\sbl_begin{example}
+As a simple example, one may consider a set of labels composed of the names
+of the chains of a protein complex whose structure is stored in the PDB
+  format. In that case, each polypeptide chain defines a
+molecular system.
+Such labels may be used to study the interface between the proteins
+defining the complex, using the program \sfmbif from the
+application \latex{\bifED}.
+\sbl_end{example}
+
+\sbl_begin{comment}Concept defining labels to identify particles in a molecular system
+  associated to a molecular structure
+  \sbl_end{comment}
+  
+<p> Practically, a number of classifiers defining  molecular systems
+  are provided. These classifiers follow a generic pattern
+(a C++ concept to perform a hierarchical decomposition), as defined in
+  the package   \sbl_ref_package{MolecularSystemLabelsTraits}.
+
+\subsection def-particle-annotations Particle Annotations
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-When loading a structural file it is necessary to store information beyond the 
-geometry and the covalent 
-graph.
+In the \SBL, each particle is annotated with
+properties. Depending on the context, the annotations may be
+compulsory or optional.
 
-For example, an atom in a protein loaded from a PDB file typically
-comes with various pieces of information (atom type, atom serial
-number, B factor, etc).
-As implemented with topology in the SBL such anotations are stored as vertex properties.
+<p> A <b>compulsory annotation</b> is such that memory space to store
+it within each particle is allocated at compile time to store it.  As
+the name suggests, such annotations are mandatory in a given context.
+See section \ref subsec-particle-annotator-compulsory for more details
+about compulsory annotations.
+
+As an example, one may consider the case of particles represented by
+3D balls: annotating such particles with a radius is mandatory. See
+section \ref def-atomic-radii for more details.
+
+<p> On the opposite, <b>optional annotations</b> are loaded on the fly
+-- no storage reserved at compile time.  Such annotations are
+typically used to further analyze the results of a \SBL program.
+Optional annotations are dynamics, i.e.  dynamically loaded using the
+option <em>--annotations-file</em>, while running the \SBL program.
+Note that any number of annotations can be loaded just by repeating
+the option for each annotation file.
+
+As an example of optional annotations, one may consider <a
+href="../ParticleAnnotator/eisenberg_solvation_parameters.txt">solvation
+parameters</a>, on a per particle (atom) basis. See section \ref
+subsec-particle-annotator-optional for more details.
+
+A precise description of the annotation's system is described in the
+package \sbl_ref_package{ParticleAnnotator}.
+
+\subsection def-EBSTL The ESBTL Framework
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
- 
+The \SBL relies on the Easy Structural Biology
+Template Library (\ESBTL) to load the pieces of information contained
+in a PDB file into \SBL data structures. The \ESBTL library is highly
+adaptable when it comes to the input source format.
+
+It defines a hierarchical representation of a protein, from the whole
+molecule to each atom of the protein. Each level of the hierarchy is
+represented by a data structure, which may be replaced by a custom
+one.  When loading the data from a PDB file, it is possible to define
+which fields of a PDB file will be used, and how the different data
+structures will be filled with these fields.
+
+The hierarchy of data structures in the \ESBTL library, from bottom
+to top, is the following one:
+
+<ul>
+<li>the molecular atom : the bottom of the hierarchy, meant to
+represent an atom in a molecule; by default, all the fields stored in
+a PDB file are stored.</li>
+
+<li>the molecular residue : a container of molecular atoms
+representing a residue. In particular, it is possible to visit all the
+atoms in the residue.</li>
+
+<li>the molecular chain : a container of molecular residues
+representing a polypeptidic chain. In particular, it is possible to visit all the
+residues in the chain.</li>
+
+<li>the molecular model : a container of molecular chains
+representing a geometric model of a  molecule or complex, a model
+being determined by  a set of coordinates. For example, if the PDB file
+contains several NMR models, there will be as many \ESBTL models.
+Given a model, an iterator to visit its chains is provided.
+</li>
+
+<li>the molecular system : the root representation.  In the simplest
+setting, the root corresponds to the whole molecule or systems.  But
+as seen earlier with labels, the molecule or complex may have been
+split into pieces, in which case, there are as many systems as pieces.
+
+
+Given a system, an iterator to visit its models is provided.
+</ul>
+
+\sbl_begin{remark}(Advanced)
+There are subtle differences differences between the \SBL and the \ESBTL 
+definitions of models and systems. In particular, the \SBL has a notion of 
+hierarchy for labels---which is not the case for \ESBTL systems.
+Also, models from \ESBTL are strongly coupled to NMR models, while those
+from the \SBL are more general.
+\sbl_end{remark}
+
+The \ESBTL offers also the possibility to visit the secondary
+structure elements (SSE) when they are available from the input
+PDB. The SSE are containers of residues accessible from the molecular
+chains. In particular, it is possible to query the type of the SSE
+according to the PDB nomenclature, or to visit all residues or atoms
+in the SSE.
+
+  
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-\section sec-SFM Geometry and Space Filling Models
+\section sec-SFM Work Package: Space Filling Models
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 A space filling model is a molecular geometric model where each
@@ -108,12 +228,8 @@ reader may consult \cite gerstein2002protein as well as
 selected aspects of such models, \eql{\alpha}-shapes in particular,
 the reader may consult \cite he-gtmg-01.
 
-\subsection def-SFM-con Concepts
+\subsection def-space-filling-model Space Filling Models: Notations
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-\subsubsection def-SFM-con-sfm Space Filling Models
-\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
-
 
 A finite family of balls is denoted \sbl_eql{\balls}, the \sbl_eql{i}-th ball
 is denoted \sbl_eql{\balli}, and its bounding sphere \sbl_eql{\spherei}. The
@@ -135,9 +251,10 @@ We note that in the \SBL, space filling models are key in the following two pack
 
 \li \sbl_ref_package{Union_of_balls_boundary_3} 
 
-\subsubsection def-SFM-con-radii Radii and Group Radii
-\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
 
+
+\subsection def-atomic-radii Atomic Radii and Group Radii
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 In a space filling model, the radius of a particle typically depends on
 the atomic type and on its covalent environment.
@@ -148,82 +265,6 @@ been reported, which is in general the case, a common strategy
 consists of using so-called <b> group radii</b>: the group radius of
 one heavy atom accounts for its own size together with that of the H
 atoms it is covalently bonded to, see \cite janin1975principles .
-
-SBL provides three particular groups radii borrowed
-from <a HREF="http://esbtl.sourceforge.net/faq.html">ESBTL</a>:
-
-\li <a href="http://sbl.inria.fr/data-models/default_atom_radii.txt">Default atomic group radii from Chotia 1976 </a>
-\li <a href="http://sbl.inria.fr/data-models/Tsai_1999_atomic_group_radii.txt"> atomic group radii from Tsai et al 1999</a>
-\li <a href="http://sbl.inria.fr/data-models/Richards_1977_amino_acids_group_radii.txt">residue based radii from Richards 1977</a>
-
-
-\subsubsection def-SFM-con-sas Solvent Accessible Model
-\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
-
-
-The <b> Solvent Accessible Model (SAM) </b> is a molecular geometric
-model where the particle radii are expanded by the mean radius of a
-water molecule (circa \sbl_eql{1.4\AA}). Doing so results in a <b>
-space filling model</b>, where particles nearby in 3D space, yet,
-not covalently linked, intersect.
-
-The <b> Solvent Accessible Surface (SAS) </b> of a SAM is the
-boundary of the balls defining the SAM. The SAS consists of spherical
-polygons, circle arcs (found at the intersection of two spheres), and
-vertices (found at the intersection of three spheres), as defined in the package \sbl_ref_package{Union_of_balls_boundary_3}. The area of the
-SAS is called the <b> Solvent Accessible Surface Area (SASA) </b>.
-
-\subsubsection def-SFM-con-bsa-interfaces Interfaces, Buried Surface Area,  and Core-rim Models
-\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
-
-
-Consider two partners \sbl_eql{A} and \sbl_eql{B} forming a complex
-\sbl_eql{C=A\cup B}. One classical way to identify the interface
-particles of this complex, using the SAM of \sbl_eql{C}, is the
-following: any particle contributing to the SAS of its subunit, part
-of this exposed surface being covered in the complex \sbl_eql{C}. Phrased
-differently, the particle contributes to the SAS of its subunit, but
-part (possibly all) of this surface is covered by the partner. The
-<b> buried surface area (BSA)</b> of the complex is defined by:
-
-\sbl_eql{BSA(A \cup B) =  
-\marea{SAS(A)}+\marea{SAS(B)} - \marea{SAS(A\cup B)} }
-
-See also the  \sbl_ref_package{Buried_surface_area} package for more details.
-
-Using this model, the <b> core </b> and the <b> rim </b> of an interface are
-easily defined \cite llc-jj-aspprs-99 : the <b> rim </b> consists of the
-particles retaining solvent accessibility in the complex, while the core
-consists of the particles which are buried in the complex.
-
-This model is related to Voronoi models of <b>interfaces</b> \cite cpj-rdppi-06 ,
-\cite bgnc-svipp-09 , and \cite pp-interf-algos:10 , which may
-be seen as improvements in several respects, in particular:
-
-<ul>
-<li> selected particles which are buried in their own sub-unit can be found
-at the interface.</li>
-
-<li> the binary partitioning into a core and a rim gets refined by a
-notion of depth (shelling order) which measures the distance to the
-boundary of the interface.</li>
-</ul>
-
-
-\subsection def-SFM-rep Representations
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-\subsubsection def-SFM-rep-sfm Space Filling Models
-\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
-
-
-\subsubsection def-SFM-rep-radii Atomic Radii and Group Radii
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-The atomic group radii define different sets of radii for the
-atoms. They are used as annotations of atoms from the pacakge
-\sbl_ref_package{ParticleAnnotator} and are particularly important
-when particles (atoms or residues) are represented by 3D balls.
 
 In the \SBL, the radii of particles are annotations attached to the
 particles, loaded from a file specifying the radius for each particle
@@ -266,16 +307,59 @@ found and should trigger a careful inspection of the atomic
 coordinates.  
 \sbl_end{remark}
 
-\subsubsection def-SFM-rep-sas Solvent Accessible Model
-\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
+\subsection def-SAS-model Solvent Accessible Model
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\subsubsection def-SFM-rep-bsa-interfaces Interfaces, Buried Surface Area,  and Core-rim Models
-\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
+The <b> Solvent Accessible Model (SAM) </b> is a molecular geometric
+model where the particle radii are expanded by the mean radius of a
+water molecule (circa \sbl_eql{1.4\AA}). Doing so results in a <b>
+space filling model</b>, where particles nearby in 3D space, yet,
+not covalently linked, intersect.
 
+The <b> Solvent Accessible Surface (SAS) </b> of a SAM is the
+boundary of the balls defining the SAM. The SAS consists of spherical
+polygons, circle arcs (found at the intersection of two spheres), and
+vertices (found at the intersection of three spheres), as defined in the package \sbl_ref_package{Union_of_balls_boundary_3}. The area of the
+SAS is called the <b> Solvent Accessible Surface Area (SASA) </b>.
+
+\subsection def-bsa-core-rim-models Interfaces, Buried Surface Area,  and Core-rim Models
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Consider two partners \sbl_eql{A} and \sbl_eql{B} forming a complex
+\sbl_eql{C=A\cup B}. One classical way to identify the interface
+particles of this complex, using the SAM of \sbl_eql{C}, is the
+following: any particle contributing to the SAS of its subunit, part
+of this exposed surface being covered in the complex \sbl_eql{C}. Phrased
+differently, the particle contributes to the SAS of its subunit, but
+part (possibly all) of this surface is covered by the partner. The
+<b> buried surface area (BSA)</b> of the complex is defined by:
+
+\sbl_eql{BSA(A \cup B) =  
+\marea{SAS(A)}+\marea{SAS(B)} - \marea{SAS(A\cup B)} }
+
+See also the  \sbl_ref_package{Buried_surface_area} package for more details.
+
+Using this model, the <b> core </b> and the <b> rim </b> of an interface are
+easily defined \cite llc-jj-aspprs-99 : the <b> rim </b> consists of the
+particles retaining solvent accessibility in the complex, while the core
+consists of the particles which are buried in the complex.
+
+This model is related to Voronoi models of <b>interfaces</b> \cite cpj-rdppi-06 ,
+\cite bgnc-svipp-09 , and \cite pp-interf-algos:10 , which may
+be seen as improvements in several respects, in particular:
+
+<ul>
+<li> selected particles which are buried in their own sub-unit can be found
+at the interface.</li>
+
+<li> the binary partitioning into a core and a rim gets refined by a
+notion of depth (shelling order) which measures the distance to the
+boundary of the interface.</li>
+</ul>
 
 
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-\section sec-geom-conf Geometry and conformations
+\section sec-CA Work Package: Conformational Analysis
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 
@@ -300,9 +384,8 @@ the following concepts:
 </ul>
 
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-\subsection sec-geom-conf-con Concepts
+\subsection sec-ca-conformations Conformations
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
 
 
 <p><b>Conformations and their representation in Cartesian or internal
@@ -394,270 +477,279 @@ of \eql{C_1} and \eql{\hat{C_2}}:
 \sbl_begin{remark} In investigating energy landscapes, a pitfall must
 be mentioned: two conformations may be separated by relatively small
 distances, yet separated by large or even insurmountable (enthalpic)
-barriers.  
-\sbl_end{remark}
+barriers.  \sbl_end{remark}
 
 
-\subsection sec-geom-conf-rep Representations
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-Conformations are template parameters in the sbl and as such can be represented as any type of container.
-If the default loader from the SBL is to be used(SBL::Models::T_Conformations_file_loader) it must have a similar "[]" operator as emplemented in 
-std::vector as well as the same method "begin()" and "end()" In order to work.
-
-
-
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-\section sec-topology-con Topology and covalent structure: concepts
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-\subsection sec-top-con Concepts
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-\sbl_begin_fig{diamond-model.png, Molecular covalent structure:  illustration for a covalent structure graph system of atoms, fig-molecular-covalent-structure, 200}
-Each circle corresponds to an atom or a group of atoms represented as a pseudo atom. Edges in turn are the covalent bonds between those.
-\sbl_end_fig
-An important part of what distinguishes a molecule form another is how it's atoms connect to one another. This information is as a graph and
-each vertex of this graph corresponds to an atom or pseudo atom reffered to as particle. 
-Information about such a particle is reffered to as ParticleInfo a template concept used to represent information associated with a particle.
-This Particle could for example belong to a small molecule or to a polypeptidic chain loaded from a pdb file(\sbl_ref{sbl-data-models}).
-Such a file format contains several annotations for each atom such as the residue to which it belongs, a serial number, an atom type ...
-This information would be stored as properties of the corresponding vertex.
-\subsection sec-top-rep Representations
+\subsection sec-ca-ensembles Conformational ensembles -- aka samplings
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-As mentioned in \ref def-molecular-covalent-structure a covalent structure is a graph.
-In the class SBL::CSB::Molecular_covalent_structure the information is stored in three main data members: 
-\li SBL::CSB::Molecular_covalent_structure::m_graph: The covalent structure encoded as a boost graph
-\li	SBL::CSB::Molecular_covalent_structure::m_vertex_to_conformation_pos: A vector storing for each particle the position to access coordinates in a conformation object(\ref sec-ca-conformations)
-\li SBL::CSB::Molecular_covalent_structure::m_info_map: A mapping to recover a Particle given the specific information(template class Particle_info)
 
-The first data member enables one to:
-\li Iteration on molecules
-\li Iteration on particles(graph vertices),bonds , bond angles and dihedral angles within a molecule
-\li report tuples (pairs, triples, quadruples) used to compute potential energies
+<p><b>Sampling.</b> In the context of the SBL, a <em> sampling </em>
+refers to a set of conformations. It may also be called a <em>
+conformational ensemble </em>, even though it does not carry any
+statistical property.
 
-The second and third data member mentioned allow for navigation between geometric information, annotations and the graph.
-SBL::CSB::Molecular_covalent_structure has a template parameter.
-Annotations are also stored in the graph as vertex properties in an instanciation of said template parameter ParticleInfo.
+A <em>conformational ensemble </em>, also called <em>sampling</em> \eql{C}
+is a set of \eql{n} conformations, that is \eql{C=\\{ c_1, \dots, c_n\\}}.  
+Whenever a local energy minimizer is available, that is, when the
+conformations can be <em>quenched</em>, the associated set of quenched
+conformations is denoted \eql{C_q}, that is 
+\eql{C_q = \\{ q(c_1), \dots, q(c_n)\\}}.
+
+If Cartesian coordinates are used, the conformations in \eql{C} can also
+be aligned on a reference conformation, say \eql{c_1}. Aligning the i-th
+conformation onto \eql{c_1} results in the representation of that
+conformation denoted \eql{\alignedconf{c_i}}, and the set of such conformations
+is denoted:
+
+\anchor eq-aligned-conformations
+\sbl_eqlc{\tilde{C} = \\{ \alignedconf{c_1},\dots,  \alignedconf{c_n}\\}.}
 
 
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-\section sec-annotations Annotations
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+Once a one-to-one correspondence between the atoms of \eql{c_i} and \eql{c_1}
+has been set, aligning \eql{c_i} onto \eql{c_1} requires computing the rigid
+motion yielding the least root mean square deviation between \eql{c_1} and
+\eql{c_i}.
 
-\subsection sec-annotations-con Concepts
+
+<p><b>Nearest neighbor graph.</b> 
+We define:
+
+\anchor def-nng
+\sbl_begin{definition}
+A <em>nearest neighbor graph</em> (NNG) of conformations is a graph whose
+vertices are conformations, with edges joining selected pairs.  
+\sbl_end{definition}
+
+That is, a NNG connects conformations in the configuration space
+\eql{\calC} of the system studied.  We use NNG in two guises. First,
+we build a NNG by connecting a sample to its \eql{k} nearest
+neighbors. Second, we build a NNG by connecting a sample to all
+samples of the ensemble within a given distance \eql{r}.
+
+
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\subsection sec-ca-landscapes Energy landscapes
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\subsubsection def-molecular-system Molecular Systems
-\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
 
-
-A <b> molecular system </b> is a grouping of the particles of a
-molecular structure. Such grouping are used when the groups formed
-have specific properties, or when one wishes to investigate
-interactions between such groups.
-
-<p> Given a molecular structure, a set of labels \eql{L}, together
-with a mapping from the particles to the set \eql{L}, the molecular
-system associated to a label \eql{l} is the set of all the particles
-having \eql{l} as label.
-
-The labels may have a hierarchical structure, in which case they are
-represented as (a forest of) trees.  In that case, we distinguish
-between <b>primitive labels</b> and <b>hierarchical labels</b>. The
-set of all primitive labels is denoted \sbl_eql{P}, and given a label
-\sbl_eql{l}, the set of primitive labels in the sub-tree rooted at
-\sbl_eql{l} is denoted \sbl_eql{P(l)}. Note that if \sbl_eql{l} is a
-primitive label, then \sbl_eql{P(l)=\\{l \\}}.
-
-Given a list of particles \sbl_eql{ \cal A }, \sbl_eql{L} induces a unique
-partition of \sbl_eql{ \cal A }, so that the <b>particle classifier</b>
-associated with \sbl_eql{L} is the mapping from \sbl_eql{ \cal{A}} to the list
-of all primitive labels \sbl_eql{P}: \sbl_eql{f_L: {\cal A} \mapsto P}.
-
-In this respect, the molecular system associated with a label \sbl_eql{l},
-system(\sbl_eql{l}) for short, is the pre-image of \sbl_eql{P(l)} under the particle
-classifier \sbl_eql{f_L}, i.e \sbl_eql{f_L^{(-1)}(P(l)) = \cup_{x\in P(l)}
-f_L^{(-1)}(x)}.
-
-
-  
-\sbl_begin{example}
-As a simple example, one may consider a set of labels composed of the names
-of the chains of a protein complex whose structure is stored in the PDB
-  format. In that case, each polypeptide chain defines a
-molecular system.
-Such labels may be used to study the interface between the proteins
-defining the complex, using the program \sfmbif from the
-application \latex{\bifED}.
-\sbl_end{example}
-
-\sbl_begin{comment}Concept defining labels to identify particles in a molecular system
-  associated to a molecular structure
-  \sbl_end{comment}
-  
-<p> Practically, a number of classifiers defining  molecular systems
-  are provided. These classifiers follow a generic pattern
-(a C++ concept to perform a hierarchical decomposition), as defined in
-  the package   \sbl_ref_package{MolecularSystemLabelsTraits}.
-
-\subsubsection def-particle-annotations Particle Annotations
-\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
-
-
-In the \SBL, each particle is annotated with
-properties. Depending on the context, the annotations may be
-compulsory or optional.
-
-<p> A <b>compulsory annotation</b> is such that memory space to store
-it within each particle is allocated at compile time to store it.  As
-the name suggests, such annotations are mandatory in a given context.
-See section \ref subsec-particle-annotator-compulsory for more details
-about compulsory annotations.
-
-As an example, one may consider the case of particles represented by
-3D balls: annotating such particles with a radius is mandatory. See
-section \ref def-atomic-radii for more details.
-
-<p> On the opposite, <b>optional annotations</b> are loaded on the fly
--- no storage reserved at compile time.  Such annotations are
-typically used to further analyze the results of a \SBL program.
-Optional annotations are dynamics, i.e.  dynamically loaded using the
-option <em>--annotations-file</em>, while running the \SBL program.
-Note that any number of annotations can be loaded just by repeating
-the option for each annotation file.
-
-As an example of optional annotations, one may consider <a
-href="../ParticleAnnotator/eisenberg_solvation_parameters.txt">solvation
-parameters</a>, on a per particle (atom) basis. See section \ref
-subsec-particle-annotator-optional for more details.
-
-A precise description of the annotation's system is described in the
-package \sbl_ref_package{ParticleAnnotator}.
-
-\subsubsection def-EBSTL The ESBTL Framework
-\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
-
-
-
-The \SBL relies on the Easy Structural Biology
-Template Library (\ESBTL) to load the pieces of information contained
-in a PDB file into \SBL data structures. The \ESBTL library is highly
-adaptable when it comes to the input source format.
-
-It defines a hierarchical representation of a protein, from the whole
-molecule to each atom of the protein. Each level of the hierarchy is
-represented by a data structure, which may be replaced by a custom
-one.  When loading the data from a PDB file, it is possible to define
-which fields of a PDB file will be used, and how the different data
-structures will be filled with these fields.
-
-The hierarchy of data structures in the \ESBTL library, from bottom
-to top, is the following one:
+<p><b>Landscape and potential energy landscape (PEL).</b> We define
+an <em> energy landscape </em> \cite wales2003energy, or landscape for
+short, as a triple:
 
 <ul>
-<li>the molecular atom : the bottom of the hierarchy, meant to
-represent an atom in a molecule; by default, all the fields stored in
-a PDB file are stored.</li>
 
-<li>the molecular residue : a container of molecular atoms
-representing a residue. In particular, it is possible to visit all the
-atoms in the residue.</li>
+<li> conformational space \eql{\calC},</li>
 
-<li>the molecular chain : a container of molecular residues
-representing a polypeptidic chain. In particular, it is possible to visit all the
-residues in the chain.</li>
+<li> a height function \eql{h: \calC \mapsto \Rnt},</li>
 
-<li>the molecular model : a container of molecular chains
-representing a geometric model of a  molecule or complex, a model
-being determined by  a set of coordinates. For example, if the PDB file
-contains several NMR models, there will be as many \ESBTL models.
-Given a model, an iterator to visit its chains is provided.
-</li>
+<li>distance function \eql{\calC \times \calC \rightarrow \Rnt^{+}}.</li>
 
-<li>the molecular system : the root representation.  In the simplest
-setting, the root corresponds to the whole molecule or systems.  But
-as seen earlier with labels, the molecule or complex may have been
-split into pieces, in which case, there are as many systems as pieces.
-
-
-Given a system, an iterator to visit its models is provided.
 </ul>
 
-\sbl_begin{remark}(Advanced)
-There are subtle differences differences between the \SBL and the \ESBTL 
-definitions of models and systems. In particular, the \SBL has a notion of 
-hierarchy for labels---which is not the case for \ESBTL systems.
-Also, models from \ESBTL are strongly coupled to NMR models, while those
-from the \SBL are more general.
+The <em> height function </em> \eql{h} is a mapping from the
+conformational space \eql{\calC} to the real numbers. Given a fixed
+elevation \eql{h}, the portion of the landscape located below
+(resp. above) the elevation \eql{h} is called a <em> sublevel set
+</em> (resp. <em> super level set </em>).
+
+\sbl_begin{remark}
+A typical case is that where \eql{h} represents the potential energy \eql{V}
+of a molecular system. In that case, the landscape obtained is called
+the potential energy landscape (PEL).  The potential energy of a
+conformation \eql{c} is denoted \eql{V(c)}.
 \sbl_end{remark}
 
-The \ESBTL offers also the possibility to visit the secondary
-structure elements (SSE) when they are available from the input
-PDB. The SSE are containers of residues accessible from the molecular
-chains. In particular, it is possible to query the type of the SSE
-according to the PDB nomenclature, or to visit all residues or atoms
-in the SSE.
+\anchor def-critical-point
+<p><b>Critical points and their connexions.</b> If the gradient of the
+height function vanishes at \eql{c}, the conformation is called a
+<em>critical point</em> or <em>stationary point </em>. Practically, we
+shall deal with two types of critical points: local minima, and index
+one saddles (saddles for short). The function value at a critical
+point is called the
+<em>critical value</em>.
 
-\subsubsection def-decorating-models Adding information
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+For a given minimum, or particular interest is the lowest transition
+state that directly connects it to a minimum of lower energy:
 
-When using the programs of the \SBL, one may want to decorate the
-particles of the input molecule(s) to analyze the output as a function
-of some properties. For example, to compute the ratio of buried
-residues in a protein that are hydrophobic, one may use the program
-\latex{\vorlumeEP}. The output provides the exposure of each atom,
-each atom being decorated by the residue containing it. However, the
-hydrophobicity of a residue being not available from a PDB file, one
-has to add this information.
+\anchor def-key-saddle
+\sbl_begin{definition}
+Consider the index one saddles connected to a given local minimum,
+and for each such saddle, consider the elevation drop between the saddle
+and the local minimum. The saddle (if any) of lowest elevation drop
+leading to a local minimum of lower energy is called the <em>key saddle </em>.
+\sbl_end{definition}
 
-The \SBL offers the possibility to annotate <em>dynamically</em> the
-particles of a molecule with user-defined properties. The term
-<em>dynamical</em> refers to the possibility to load new properties
-when starting the program, and to decorate each particle with this new
-property. It is opposed to <em>static</em> that refers to properties
-that are already decorating the particles, but that can be modified
-(e.g, the atomic group radii). Therefore, an atom that is reported in
-an output file will be reported with all its annotations.
+If \eql{c} is not a critical point, <em> quenching </em> \eql{c} consists of
+(numerically) following the negative gradient \eql{-\nabla h} until a
+local minimum \eql{q(c)} is found. In this case, there exists an integral
+curve of the gradient vector field \eql{-\nabla h} joining \eql{c} to \eql{q(c)},
+and one says that \eql{c} <em>flows </em> to \eql{q(c)}.
 
-
-In all the programs of \sbl_ref{sbl-applications-sfm}, dynamical
-properties can be loaded using the option <em>--annotations-file
-\<path/to/file\></em>. A file describing such properties has to follow
-simple rules, as shown in the following example:
-
-\verbatim
-# First line: 3 keywords i.e. (i) annotation name (ii) key composition (iii) type of annotation
-# Subsequent lines: 
-hydrophobicity RES_NAME char
-ALA H
-ARG C
-GLU P
-...
-\endverbatim
-
-\subsection sec-annotations-rep Representations
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-Annotations are stored in various manners. Generally they are stored as vertex or edge properties. Vertex annotator is referred to as \sbl_ref_package{ParticleAnnotator}.
-A number of particle annotators are implemented in the \SBL such as  SBL::Models::T_Domain_annotator_for_particles : For attributing a domain to atoms, as defined by the user or     SBL::Models::T_Name_annotator_for_atoms : for annotating an atom with a name. Annotations may be compulsory or optionnal if compulsory a particle cannot be added to a data structure if all expected annotation fields do not have a value.
+\sbl_begin{remark}
+Our definition of landscape does not embed a <em>move set</em> (see definition \ref bln-movesets), used to
+generate new conformations of the system. Move sets are typically used
+in cunjunction with exploration algorithms, though. See package \sbl_ref_package{Landscape_explorer}.
+\sbl_end{remark}
 
 
-For more details on annotations, see the package \sbl_ref_package{ParticleAnnotator}.
+<p><b>Discrete representations involving samples.</b> Various
+constructions can be carried out by combining samplings and energies.
+
+A <em>lifted sample</em> is a sample equipped with a real number,
+called its <em>height</em>.  When this number represents the potential
+energy, a collection of such samples is called a <em>sampled energy
+landscape</em>.
+
+Also, using the connectivity of a NNG to connect lifted samples
+results in a <em>lifted NNG</em>. For example, if the height is the
+potential energy, the lifted NNG defines a network on the PEL.
+
+
+<p><b>Discrete representations involving critical (i.e., stationary)
+points only.</b> Of special interest on a landscape are the local
+minima and the transition paths connecting them. In the smooth
+setting, a transition between two local minima corresponds to the
+existence of an integral curve joining the saddle to the minimum. More
+specifically, in Morse theory \cite milnor1963morse, these curves define the so-called
+<em>unstable manifold</em> of the saddle. Generically, two such curves
+are found for each saddle -- note however that they may end up in the
+same local minimum, a situation we refer to as a <em>bump
+transition</em> (Fig. \ref fig-bump-middle-slope-bassin).
+
+\anchor def-transition-graph
+\sbl_begin{definition}
+A <em>transition graph</em> (TG) associated with a landscape is a graph
+whose nodes are minima and saddles, with one edge between the minimum
+\eql{m_1} and the saddle \eql{\sigma} if there exists a direct transition path
+\eql{(m_1, \sigma, m_2)} with \eql{m_2} another local minimum.
+\sbl_end{definition}
+
+\anchor def-compressed-tg
+\sbl_begin{definition}
+A <em>compressed transition graph</em> is a TG where the two edges
+emanating from a saddle are merged. 
+\sbl_end{definition}
+
+Note that in a compressed TG, all vertices correspond to local minima,
+while every edge corresponds to two minima which are connected through
+a saddle in the TG. As we shall see, such compressed graphs are useful
+to derive a number of properties of EL, and also to compare them.
+
+
+<p> For a number of tasks related to the analysis of energy landscapes,
+it is useful to think of the TG as a bipartite graph:
+
+\anchor def-MSW 
+
+\sbl_begin{definition} Given a transition graph,
+consider the bipartite graph whose vertex sets are the local minima
+and the index one saddles, and whose edges correspond to the
+connexions minima-saddles.
+This bipartite graph is called the <em>restricted Morse-Smale-Witten
+chain complex</em> (MSW complex for short) of the landscape.  
+\sbl_end{definition}
+
+This definition calls for two comments:
+<ul>
+<li> In computational topology \cite morse-homology-04, the MSW
+complex is the mathematical object allowing one to efficiently compute
+the homology of sublevel sets of a manifold, from a function defined
+on that manifold -- in our case the conformational space and the
+energy. The MSW complex involves critical points of all indices, but
+for energy landscapes, we shall mainly use local minima and index one
+saddles.
+</li>
+
+<li> Practically, our MSW complexes shall in general be associated
+with molecular data generated by some simulation - exploration
+method. The MSW complex used might be incomplete if, for example, the
+exploration method missed saddles (transitions) between local minima.
+</li>
+</ul>
+
+
+<p> Selected saddles associated with a transition graph can also be used
+to define the following:
+
+\anchor def-DG
+\sbl_begin{definition}
+The <em>disconnectivity graph</em> (DG) associated with a transition graph 
+is a forest of trees such that:
+<ul>
+<li>the leaves correspond to local minima,</li>
+<li>the internal nodes correspond to the key saddles.</li>
+<li>there is one edge for each key saddle, connecting the basins
+associated with its two local minima.</li>
+</ul>
+\sbl_end{definition}
+
+The following comments are in order:
+<ul>
+<li> The forest associated with a DG has a single tree when the TG is connected.</li>
+
+<li> Generically, in the context of smooth Morse theory, a key saddle
+  is linked to two local minima, which may coincide. Practically,
+  degeneracies where the key saddles is linked to more local minima
+  may be encountered.</li>
+
+<li> When DG are simplified using energy slices, several key saddles
+  may be merged.</li>
+</ul>
+
+Several important operations can be carried on landscapes, including:
+<ul>
+<li>sampling: see package \sbl_ref_package{Landscape_explorer}, </li>
+<li>comparisons: see package \sbl_ref_package{Energy_landscape_comparison} .</li>
+</ul>
+
+
+\sbl_begin_fig{bump-middle-slope-bassin.png, A loop around a saddle \eql{s} may be anchored in a single local minimum \eql{m} -- a.k.a bump transition, fig-bump-middle-slope-bassin, 200}
+Note that the dotted path is located behind the bump of this
+fictitious 2D landscape. 
+\sbl_end_fig
+
+\sbl_begin_fig{himmelblau-matlab-cropped.png, The Himmelblau function: landscape, lfig-gen-himmelblau-matlab-cropped, 300}
+The function is defined by: \eql{f(x,y) = (x^2+y-11)^2 +
+  (x+y^2-7)^2}. It has four local minima, four index one saddles, and
+  one local maximum.
+\sbl_end_fig 
+
+\sbl_begin_fig{himmelblau-basins-TG.png, Himmelblau: (Compressed) Transition graph, lfig-gen-himmelblau-basins-TG, 200}
+<b>(A)</b>The landscape of Himmelblau, decomposed into the catchment basins of the four local minima
+<b>(B)</b>The transition graph, with one node for each critical (i.e., stationary) point
+<b>(C)</b>The compressed transition graph, where the information associated with saddles
+is stored in the edges joining local minima.
+\sbl_end_fig
+
+
+\sbl_begin_fig{himmelblau-DG.png, Himmelblau: disconnectivity graph, lfig-gen-himmelblau-DG, 400}
+\sbl_end_fig
+
+
+
+
+\sbl_begin{comment}
+The persistence of each local minimum (apart from the global minimum) is defined 
+here as the lowest barrier height to a lower-energy minimum, 
+i.e.~the absolute value of the energy difference between the 
+
+The persistence of the global minimum is infinite, since
+this particular minimum does not possess a key saddle.
+Persistences, sometimes referred to as prominences,
+are labelled \eql{\ebarrier} here.
+\sbl_end{comment}
+
 
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-\section sec-proteins-con-rep The particular case of proteins
+\sbl_comment{\section sec-large-assemblies Work Package: Large Assemblies}
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-In the case of proteins we have a number of properties warranting a specific implementation. Proteins are organized in chains sometimes covalently linked.
-These chains are a linear sequence of residues also called amino acids. Residues being organic compounds that start in the conventional orientation by an 
-amine group connecting it to a previous residue and end with a carboxyl functional group connecting it to the next residue. In between those two groups is 
-an atom dubbed carbon alpha connecting the residue to a side chain. The residues are distinguished from each other by said side chain. 
-There are 20 conventional residues each have a fixed and specific topology. As the topology is determined by the type of residue it is not 
-contained explicitly in the structural pdb file.
-In order to deal with this a Representation containing the protein conformation and covalent structure with its loader, parameters 
-and templates specific to this architecture is available in the SBL. This representation also contains various iterators in order to iterate over atoms, residues and chains.
-\sbl_ref_package{Protein_representation}
+
+
 
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-\section sec-loading-main Loaders for geometry, topology, and annotations
+\section sec-loading-structures-models Generalities: Loading Structures and Geometric Models
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 Loading structures and geometric models consists of converting
@@ -676,8 +768,7 @@ As seen from Fig.  \ref fig-terminology-loader,  loading involves three ingredie
 different loadable file formats, and in which contextes they can be
 used.
 
-
-\sbl_begin_fig{sbl-from-file-to-data.png, Data flow from files to data structures, fig-terminology-loader, 200}
+\sbl_begin_fig{sbl-from-file-to-data.jpg, Data flow from files to data structures, fig-terminology-loader, 200}
 The files (first row) containing the data are loaded using loaders
 (second row) into internal data structures. Then, builders transform
 these internal data structures into data structures (third row) that
@@ -689,8 +780,6 @@ context, these data structures may be defined by different models
 \subsection def-loading-PDB-files Loading PDB Files
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\subsubsection def-loading-PDB-format PDB format
-\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
 
 <a HREF="http://www.rcsb.org">The Protein Data Bank</a> is the
 reference resource for structures of macro-molecules and their
@@ -711,25 +800,6 @@ For information on the PDB file format, one may consult:
 <li> <a HREF="http://deposit.rcsb.org/adit/docs/pdb_atom_format.html"> PDB format: Coordinate File Description</a></li>
 </ul>
 
-
-\subsubsection def-loading-PDB-files-commonalities Commonalities
-\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
-All loaders using PDB files as input have common propoerties that are gathered in a common base class SBL::IO::Atomic_filters_and_flags_for_loaders. These classes inherit this base loader containing Filters and tags to decide which atoms in a PDB file should be loaded in the corresponding data structure. More specefically in the \sbl_ref_package{MolecularGeometryLoader} package SBL::Models::T_Conformations_file_loader, SBL::Models::T_XTC_file_loader, T_PDB_file_loader as well as in the \sbl_ref_package{Molecular_covalent_structure} package 
-SBL::IO::T_Molecular_covalent_structure_loader_from_PDB all inherit SBL::IO::Atomic_filters_and_flags_for_loaders. When adding a particle to the data structure created by each loaders a filter(SBL::IO::Atomic_filters_and_flags_for_loaders::Is_loaded_atom) from the base class is used to determine if such a particle is to be added. This filter relies on flags that are boolean data members of the same base class(ie if the flag s_is_loaded_hydrogens 
-is true then hydrogen atoms will be loaded). In the case of SBL::IO::T_Molecular_covalent_structure_loader_from_PDB and SBL::Models::T_Conformations_file_loader it is especially necessary to gather the commonalities between those two classes in a common base one in order to be able to navigate between the conformational information and information from the covalent structure graph.
-Some atoms may not be loaded in the graph as there may be insufficient information on how they are 
-connected to the rest of the covalent graph. 
-However the same atoms may be loaded in the conformation provided they pass the filter. 
-A mapping to navigate between conformation and structure is stored in 
-SBL::IO::T_Molecular_covalent_structure(SBL::IO::T_Molecular_covalent_structure::m_vertex_to_conformation_pos) however to build the mapping when using 
-SBL::IO::T_Molecular_covalent_structure_loader_from_PDB, 
-access to same filter used when building the conformation is necessary.
-
-
-\subsubsection def-loading-PDB-into-particles Loading into ESBTL::Molecular_model
-\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
-
-Loader from \sbl_ref_package{MolecularGeometryLoader}.
 In the \SBL, the PDB files are loaded into C++ data structures using
 the class SBL::Models::T_PDB_file_loader: this class uses the <a
 href="http://esbtl.sourceforge.net">(ESBTL)</a> for parsing PDB files
@@ -737,6 +807,7 @@ and uses parsimonious  data structures to store the  hierarchical
 information contained in a PDB file. See the documentation of the
 class SBL::Models::T_PDB_file_loader for a more detailed description
 of the available options.
+
 A molecule loaded using the class
 SBL::Models::T_PDB_file_loader is represented by the \ESBTL class
 ESBTL::Molecular_model .  Two comments are in order.
@@ -761,72 +832,6 @@ SBL::Models::T_Atom_with_flat_info_traits::Atom_with_flat_infos_builder
 . In \ref sec-CA, the data structure can be a conformation, that is
 represented by a D-dimensional point -- see
 SBL::Models::T_Conformation_as_d_point_traits::Conformation_as_d_point_builder .
-
-\subsubsection def-loading-PDB-into-conformations Loading into conformations
-\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
-
-Another loader from \sbl_ref_package{MolecularGeometryLoader} is
-SBL::Models::T_Conformations_file_loader. Rather than storing
-hierarchical information contained in a PDB file this loader can be
-used to store coordinates of atoms contained in said file within a
-more efficient template defined container. This is interesting in the
-case where it is necessary to access and or update this information. A
-typical example is when trying to explore potential energy
-landscape(\ref sec-CA Geometry). In order to compute the potential energy of a
-molecule for each conformation the coordinates within the container
-will be changed and accessed a great number of times. A more efficient
-data storage than in an ESBTL::Model is necessary to complete this
-task efficiently. This class Filters the atoms to be loaded as defined
-in base class SBL::IO::Atomic_filters_and_flags_for_loaders and ads
-their coordinates iteratively into the template defined container.
-
-\subsubsection def-loading-PDB-into-covalent-structure Loading into a covalent structure
-\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
-
-SBL::IO::T_Molecular_covalent_structure_loader_from_PDB is a loader
-from package \sbl_ref_package{Molecular_covalent_structure}. Using the
-same flags and filters inherited from
-SBL::IO::Atomic_filters_and_flags_for_loaders This class adds atoms to
-a covalent graph. The pdb file do not contain the explicit topology
-however most of the edges in said graph can be inferred as most of the
-data from pdb files corresponds to proteins composed residues whose
-covalent graph are known(The edges between residues can also be
-deduced). All atoms for which topological information is known are
-added to the graph. The atoms for which there is no information are
-not added to the covalent graph and a mapping is defined to navigate
-between topological information and coordinates contained in a
-conformation object is created. This is necessary as some atoms may be
-loaded in the conformation and not the covalent graph for lacking
-topological information. This mapping enables to know where would the
-coordinates of a given atom be stored in a conformation object.
-\sbl_begin{remark} The user must be careful to use the same flags when
-using both SBL::IO::T_Molecular_covalent_structure_loader_from_PDB and
-SBL::Models::T_Conformations_file_loader. If for example hydrogens are
-loded in one and not the other the mapping stored in
-SBL::SBL::IO::T_Molecular_covalent_structure will return incorrect
-positions in the conformation data container for a given particle in
-the graph.  \sbl_end{remark} 
-
-\subsubsection def-loading-PDB-into-protein Loading into a protein
-\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
-
-A specialised loader from \sbl_ref_package{Protein_representation}
-enables one to load a SBL::CSB::T_Protein_representation containing
-both a covalent structure graph and a conformation. This loders uses
-both the above mentioned
-SBL::IO::T_Molecular_covalent_structure_loader_from_PDB and
-SBL::Models::T_Conformations_file_loader. These two classes
-are templated specifically for loading proteic information.
-\sbl_begin{remark} This architecture avoids the problem incurred when
-using different flags with the two loaders. Also the complexity of the
-code for users is greatly reduced as only one loader needs to be
-templated and instantiated.  \sbl_end{remark}
-
-
-
-
-
-
 
 \subsection def-loading-balls Loading 3D spheres
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -871,7 +876,273 @@ can be loaded using the loader SBL::Models::T_Points_d_file_loader .
 The class SBL::Models::T_Geometric_conformation_traits defines a conformation
 reduced to its geometric representation.
 
+\subsection def-decorating-models Decorating Models
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+When using the programs of the \SBL, one may want to decorate the
+particles of the input molecule(s) to analyze the output as a function
+of some properties. For example, to compute the ratio of buried
+residues in a protein that are hydrophobic, one may use the program
+\latex{\vorlumeEP}. The output provides the exposure of each atom,
+each atom being decorated by the residue containing it. However, the
+hydrophobicity of a residue being not available from a PDB file, one
+has to add this information.
+
+The \SBL offers the possibility to annotate <em>dynamically</em> the
+particles of a molecule with user-defined properties. The term
+<em>dynamical</em> refers to the possibility to load new properties
+when starting the program, and to decorate each particle with this new
+property. It is opposed to <em>static</em> that refers to properties
+that are already decorating the particles, but that can be modified
+(e.g, the atomic group radii). Therefore, an atom that is reported in
+an output file will be reported with all its annotations.
 
 
+In all the programs of \sbl_ref{sbl-applications-sfm}, dynamical
+properties can be loaded using the option <em>--annotations-file
+\<path/to/file\></em>. A file describing such properties has to follow
+simple rules, as shown in the following example:
+
+\verbatim
+# First line: 3 keywords i.e. (i) annotation name (ii) key composition (iii) type of annotation
+# Subsequent lines: 
+hydrophobicity RES_NAME char
+ALA H
+ARG C
+GLU P
+...
+\endverbatim
+
+For more details on annotations, see the package \sbl_ref_package{ParticleAnnotator}.
+
+
+\section def-IO-serialization Generalities: IO operations, Serialization
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The \SBL uses intensively the \BOOST_serialization for saving and
+loading the data structures of the different programs. In the
+\BOOST_serialization, 
+
+\"the term serialization means the reversible
+deconstruction of an arbitrary set of C++ data structures to a
+sequence of bytes.\"
+
+The file containing this sequence of bytes is called an
+<b>archive</b>. There are three main file formats for an archive:
+plain text, binary and XML. 
+
+<p> In the \SBL, the serialization is used for two different goals:
+
+<ul>
+<li> for saving a data structure in an archive, that will possibly
+be loaded by another program of the \SBL,</li>
+
+<li> to analyze the output of programs from the \SBL, and compute
+statistics, in particular using the package \sbl_ref_package{PALSE}
+.</li>
+</ul>
+
+Since input files for \sbl_ref_package{PALSE} are XML files, all the
+archives in the \SBL are XML files. In the following, two issues are
+discussed:
+
+<ul>
+<li> some data structures cannot be fully saved into an archive, and
+cannot be loaded again -- see section \ref def-IO-serialization-partial,</li>
+
+<li> some data structures may be too heavy to be stored within a
+single archive -- see section \ref def-IO-serialization-hierch . </li>
+</ul>
+
+
+
+\subsection def-IO-serialization-partial Partial Serialization
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+While the serialization is a powerful framework for saving and loading
+data structures, it is not always possible to do so due to the
+complexity of some data structures. In the following, we introduce the
+terminology to handle such cases.
+
+\sbl_begin{definition}
+Given an instance a of a data structure A, the <b>lifetime</b> of a is
+the interval of time between its creation and its destruction.
+\sbl_end{definition}
+
+\sbl_begin{definition} 
+Given a data structure A:
+<ul>
+<li>A is <b>flat</b> iff the lifetimes of all the attributes of an instance a of A is included in the lifetime of a;</li>
+<li>A is <b>hierarchical</b> iff A is not flat.</li>
+</ul>
+\sbl_end{definition}
+
+\sbl_begin{example}
+Consider the class SBL::Models::T_Atom_with_flat_info_traits::Particle_type
+representing an atom: an instance of this class contains only
+attributes that are initialized when the atom is constructed and
+get destroyed when the atom is destroyed : this class is flat.
+\sbl_end{example}
+
+\sbl_begin{example}
+Consider the class
+SBL::Models::T_Atom_with_hierarchical_info_traits::Particle_type 
+representing an atom: an instance of this class contains a reference to
+the residue  containing this atom. The residue is created
+before the atom, and is  destroyed after the atom is destroyed :
+this class is hierarchical.
+\sbl_end{example}
+
+<p> In order to serialize an atom as in the previous example,
+one has to serialize the residue containing it. The process may be
+recursive, unwinding the hierarchy residue > chain > model > molecular
+structure.
+
+\sbl_begin{comment}
+\sbl_begin{definition} 
+Given instances a and b of two data structures A and B:
+<ul>
+<li> A <b>owns</b> B iff A has an attribute of type B
+that is destroyed when A is destroyed; </li>
+<li> A <b>borrows</b> B iff A has an attribute of type B that is
+not destroyed when A is destroyed. </li>
+</ul>
+\sbl_end{definition}
+
+\sbl_begin{definition} 
+Let A be a data structure: 
+<ul>
+<li>A is <b> hierarchical </b> iff A has an attribute of type B such that A borrows B and B owns A.</li>
+
+<li>A is <b> hierarchical </b> iff A owns B, B borrows A, and B has  an attribute of type A.</li>
+<li>A is <b> flat </b> iff A is not hierarchical.</li>
+</ul>
+\sbl_end{definition}
+
+Hierarchical data structures occur when a part of the data structure
+references the whole data structure itself--a dependence hindering the
+serialization.
+
+<p> For example, in the previous definition, let A be a residue and B
+be an atom: the residue has a list of atoms, and each each atom
+references information on the residue. Thus, to serialize the atom,
+the whole residue must be serialized too.
+\sbl_end{comment}
+
+<p> A data structure is termed <b> partially serializable</b> when it
+cannot be serialized because it is hierarchical.  In other words, when
+the data structure in memory is saved into a file, the pieces of
+information saved are not sufficient to reconstruct the data structure
+in main memory from that file.  In our previous example, the atom will
+not be able to access the information on its residue.
+
+Partially serializable data structures use also the
+\BOOST_serialization for saving data : the only difference with
+serializable data structures is that they cannot be loaded from a
+file.
+
+\sbl_begin{comment}
+Note that if A is a hierarchical data structure because of a data
+structure B, there is no reason for B to be hierarchical. For example,
+an atom is hierarchical because it references the residue it belongs
+to, that references its polypeptidic chain, that reference its
+geoemtric model, that references its molecular structure. The
+molecular structure is flat because it makes no reference to a data
+structure that contains it. In order to serialize an atom, one has to
+fully serialize the molecular structure it contains.
+
+\sbl_begin{remark}
+The notion of hierarchical serialization should not be confused with that of 
+<em>multiple archives serialization</em>, which merely consists of
+splitting the information into multiple archives.
+\sbl_end{remark}
+\sbl_end{comment}
+
+\subsection def-IO-serialization-hierch Multiple Archives Serialization
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Another problem encountered in serializing data is the amount of
+information contained within an archive.
+
+For example, an archive listing the atoms of a molecule contains all
+the properties of the atom in order to reconstruct in memory this
+atom. However, when analyzing the output of a program of the \SBL with
+\sbl_ref_package{PALSE}, the different analysis may not require
+all the pieces of information contained in the archive.
+
+As a second example, consider an archive listing thousands of
+conformations of a molecule involving of the order of one thousand
+atoms: the corresponding archive contains millions of lines and is
+hard to navigate through.
+
+
+A solution provided by the \SBL consists in storing the information
+contained in a data structure in at least two different archives:
+
+<ul>
+<li> the <b>main archive</b> contains reduced information where the
+heavy part is replaced by a simple index,</li>
+
+<li> the <b>secondary archive</b> contain all the heavy information,
+each piece being indexed, so as to be accessed from the first archive.
+</ul>
+
+\sbl_begin{example}
+Consider the program \latex{\vorlumeEP}, which outputs a
+list of atoms, each endowed with information on its contribution to the
+surface area and volume of the molecule. 
+The main archive consists in a list of indices together with the main
+contributions of each atom to the aforementioned surface area and
+volume.
+The secondary archive consists in the list of atoms (with the pieces
+of information contained say in the input PDB file), each with an
+associated index.
+\sbl_end{example}
+
+\sbl_begin{remark}
+Usually, only the information in the main archive is used for further
+analysis, in particular with \sbl_ref_package{PALSE} : for that
+reason, the main archive is generally in XML format. Subsequently, there is no
+particular requirement for the type of the secondary archive. In fact, if the
+data structure is not to be loaded by  another program of the \SBL,
+there is no need of a secondary archive.
+\sbl_end{remark}
+
+\sbl_begin{remark} Some pieces of information stored in the secondary
+archive may be necessary to complete some analysis in conjunction with
+the information contained in the main archive.  In that case, to avoid
+loading the secondary archive, we provide mechanisms to duplicate such
+pieces on information in the main archive.
+\sbl_end{remark}
+
+<b>Saving in multiple archives.</b> The class
+SBL::IO::T_Multiple_archives_serialization_xml_oarchive provides
+functionalities to save a serializable data structure into multiple
+archives. There are two ways to store a serializable data structure:
+
+<ul>
+
+<li> by providing the paths to both the main and the
+secondary archives when constructing an instance of
+SBL::IO::T_Multiple_archives_serialization_xml_oarchive,</li>
+
+<li> by providing only the path to the main archive, in which case the
+information that is not in the main archive is lost.</li>
+
+</ul>
+
+In the last case, the data structure cannot be loaded since the
+information is lost.
+
+<b>Loading from multiple archives.</b> The class
+SBL::IO::T_Multiple_archives_serialization_xml_iarchive provides
+functionalities to load a serializable data structure from multiple
+archives. The only way to load a serializable data structure is to
+specify the path to the main and secondary archives when constructing
+an instance of SBL::IO::T_Multiple_archives_serialization_xml_iarchive .
+
+
+For more detailed information on multiple archives serialization, see
+the package \sbl_ref_package{Multiple_archives_serialization} .
 
 */

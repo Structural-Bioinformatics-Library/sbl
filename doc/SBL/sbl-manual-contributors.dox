@@ -8,451 +8,6 @@
 \tableofcontents
 
 
-\section contributor-coding Coding style
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-In the following, we provide selected recommendations for C++ coding.
-
-\subsection contributor-algo-progs-output Algorithms,  programs and their output
-
-Programs from the SBL typically dump their output into xml files,
-which is especially convenient to parse these output and compute
-statistics -- see the package \sbl_ref_package{PALSE}.
-
-On the other hand, the algorithms themselves may dump run level
-statistics and/or concise high level statistics. Note that by high
-level statistics we refer to simple / overall statistics, as opposed
-to exhaustive statistics which are dumped into xml files. The level of
-information provided to the user is controlled by a <em>verbose
-level</em>, specified as follows:
-
-\li Verbose level 0 (default) : no output gets printed.
-
-\li Verbose level 1 (run level): the program prints intermediate statistics on the tasks performed.
-
-\li Verbose level 2  (final statistics): the program prints the final statistics.
-
-\li Verbose level 3 (all, implicit behavior if -v is used): run level + final statistics.
-
-
-Summarizing, the following is recommended:
-
-\li The implementation of algorithms should use a flage verbose whose
-semantics is that just decribed.
-
-\li Algorithms are integrated within workflows using so-called Modules
--- see the package \sbl_ref_package{Module_base} , which offer a program line
-option --verbose. This option should be used to retrieve the verbose
-level passes to the algorithm at hand.
-
-
-\subsection contributor-coding-file  File organization
-
-\li First declare the list of classes implemented in the file.
-
-
-
-\subsection contributor-coding-class Class description
-
-\li Ordering: it  is recommended to comply with the following ordering:
-
-types, attributes, constructors, functors (if any), functions sorted by functionality.
-
-
-\li Blocks. To ease reading, blocks of declaration are recommended. These can in particular be
-isolated / materialized by the keywords private / public. Also, use
-doxygen tags to specify the name of the bloc namely
-
-\verbatim
-(//! @} Accessors @{).
-\endverbatim
-
-\li  Method: declaration versus implementation. Avoid implementating
-while declaring, unless the method is very concise -- and is likely to
-be inlined.
-
-\li End the class with  //end class \<nom_class\>
-
-
-
-\subsection contributor-coding-types Types defined in a class
-
-\li Only those types used in the class interface must be public; that is, all internal types must
-be private.
-
-\li Use the following conventions:
-
-<ol>
-<li>	Template parameters: single word (no blank), first letter of each word capitalized.
-</li>
-
-<li>	Template classes: prefixed with "T_", then the first word starting with a capital letter, then
-	the remaining words separated by underscores.
-</li>
-
-<li>	All other types: first letter capitalized, remaining words separated by underscores.
-</li>
-
-</ol>
-
-
-
-\subsection contributor-class-attributes  Class attributes
-
-\li Favor those which are private or protected. Define accessors modifiers to manipulate them -- instead of returning references
-or pointers.
-
-\li static attribute: s_my_attribute
-
-\li non static attribute: m_my_attribute
-
-\li constant in uppercase,  with words separated by underscores
-
-\li  variables in lowercase, with words separated by underscores
-
-\li  methods: lowercase, with words separated by underscores
-
-
-\subsection contributor-impl Class implementation
-
-\li body of method: short -- fit on a screen that is circa 50 lines. split into subroutines if needed.
-
-\li  code duplication via copy-paste is forbidden
-
-\li  variables with identical names is nested scopes: to be avoided. this bad practice is often resorted to for iterators, which
-are all called it or it_beg or it_end.
-
-
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-\section def-IO-serialization Generalities: IO operations, Serialization
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-
-The \SBL uses intensively the \BOOST_serialization for saving and
-loading the data structures of the different programs. In the
-\BOOST_serialization, 
-
-\"the term serialization means the reversible
-deconstruction of an arbitrary set of C++ data structures to a
-sequence of bytes.\"
-
-The file containing this sequence of bytes is called an
-<b>archive</b>. There are three main file formats for an archive:
-plain text, binary and XML. 
-
-<p> In the \SBL, the serialization is used for two different goals:
-
-<ul>
-<li> for saving a data structure in an archive, that will possibly
-be loaded by another program of the \SBL,</li>
-
-<li> to analyze the output of programs from the \SBL, and compute
-statistics, in particular using the package \sbl_ref_package{PALSE}
-.</li>
-</ul>
-
-Since input files for \sbl_ref_package{PALSE} are XML files, all the
-archives in the \SBL are XML files. In the following, two issues are
-discussed:
-
-<ul>
-<li> some data structures cannot be fully saved into an archive, and
-cannot be loaded again -- see section \ref def-IO-serialization-partial,</li>
-
-<li> some data structures may be too heavy to be stored within a
-single archive -- see section \ref def-IO-serialization-hierch . </li>
-</ul>
-
-
-
-\subsection def-IO-serialization-partial Partial Serialization
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-While the serialization is a powerful framework for saving and loading
-data structures, it is not always possible to do so due to the
-complexity of some data structures. In the following, we introduce the
-terminology to handle such cases.
-
-\sbl_begin{definition}
-Given an instance a of a data structure A, the <b>lifetime</b> of a is
-the interval of time between its creation and its destruction.
-\sbl_end{definition}
-
-\sbl_begin{definition} 
-Given a data structure A:
-<ul>
-<li>A is <b>flat</b> iff the lifetimes of all the attributes of an instance a of A is included in the lifetime of a;</li>
-<li>A is <b>hierarchical</b> iff A is not flat.</li>
-</ul>
-\sbl_end{definition}
-
-\sbl_begin{example}
-Consider the class SBL::Models::T_Atom_with_flat_info_traits::Particle_type
-representing an atom: an instance of this class contains only
-attributes that are initialized when the atom is constructed and
-get destroyed when the atom is destroyed : this class is flat.
-\sbl_end{example}
-
-\sbl_begin{example}
-Consider the class
-SBL::Models::T_Atom_with_hierarchical_info_traits::Particle_type 
-representing an atom: an instance of this class contains a reference to
-the residue  containing this atom. The residue is created
-before the atom, and is  destroyed after the atom is destroyed :
-this class is hierarchical.
-\sbl_end{example}
-
-<p> In order to serialize an atom as in the previous example,
-one has to serialize the residue containing it. The process may be
-recursive, unwinding the hierarchy residue > chain > model > molecular
-structure.
-
-\sbl_begin{comment}
-\sbl_begin{definition} 
-Given instances a and b of two data structures A and B:
-<ul>
-<li> A <b>owns</b> B iff A has an attribute of type B
-that is destroyed when A is destroyed; </li>
-<li> A <b>borrows</b> B iff A has an attribute of type B that is
-not destroyed when A is destroyed. </li>
-</ul>
-\sbl_end{definition}
-
-\sbl_begin{definition} 
-Let A be a data structure: 
-<ul>
-<li>A is <b> hierarchical </b> iff A has an attribute of type B such that A borrows B and B owns A.</li>
-
-<li>A is <b> hierarchical </b> iff A owns B, B borrows A, and B has  an attribute of type A.</li>
-<li>A is <b> flat </b> iff A is not hierarchical.</li>
-</ul>
-\sbl_end{definition}
-
-Hierarchical data structures occur when a part of the data structure
-references the whole data structure itself--a dependence hindering the
-serialization.
-
-<p> For example, in the previous definition, let A be a residue and B
-be an atom: the residue has a list of atoms, and each each atom
-references information on the residue. Thus, to serialize the atom,
-the whole residue must be serialized too.
-\sbl_end{comment}
-
-<p> A data structure is termed <b> partially serializable</b> when it
-cannot be serialized because it is hierarchical.  In other words, when
-the data structure in memory is saved into a file, the pieces of
-information saved are not sufficient to reconstruct the data structure
-in main memory from that file.  In our previous example, the atom will
-not be able to access the information on its residue.
-
-Partially serializable data structures use also the
-\BOOST_serialization for saving data : the only difference with
-serializable data structures is that they cannot be loaded from a
-file.
-
-\sbl_begin{comment}
-Note that if A is a hierarchical data structure because of a data
-structure B, there is no reason for B to be hierarchical. For example,
-an atom is hierarchical because it references the residue it belongs
-to, that references its polypeptidic chain, that reference its
-geoemtric model, that references its molecular structure. The
-molecular structure is flat because it makes no reference to a data
-structure that contains it. In order to serialize an atom, one has to
-fully serialize the molecular structure it contains.
-
-\sbl_begin{remark}
-The notion of hierarchical serialization should not be confused with that of 
-<em>multiple archives serialization</em>, which merely consists of
-splitting the information into multiple archives.
-\sbl_end{remark}
-\sbl_end{comment}
-
-\subsection def-IO-serialization-hierch Multiple Archives Serialization
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-Another problem encountered in serializing data is the amount of
-information contained within an archive.
-
-For example, an archive listing the atoms of a molecule contains all
-the properties of the atom in order to reconstruct in memory this
-atom. However, when analyzing the output of a program of the \SBL with
-\sbl_ref_package{PALSE}, the different analysis may not require
-all the pieces of information contained in the archive.
-
-As a second example, consider an archive listing thousands of
-conformations of a molecule involving of the order of one thousand
-atoms: the corresponding archive contains millions of lines and is
-hard to navigate through.
-
-
-A solution provided by the \SBL consists in storing the information
-contained in a data structure in at least two different archives:
-
-<ul>
-<li> the <b>main archive</b> contains reduced information where the
-heavy part is replaced by a simple index,</li>
-
-<li> the <b>secondary archive</b> contain all the heavy information,
-each piece being indexed, so as to be accessed from the first archive.
-</ul>
-
-\sbl_begin{example}
-Consider the program \latex{\vorlumeEP}, which outputs a
-list of atoms, each endowed with information on its contribution to the
-surface area and volume of the molecule. 
-The main archive consists in a list of indices together with the main
-contributions of each atom to the aforementioned surface area and
-volume.
-The secondary archive consists in the list of atoms (with the pieces
-of information contained say in the input PDB file), each with an
-associated index.
-\sbl_end{example}
-
-\sbl_begin{remark}
-Usually, only the information in the main archive is used for further
-analysis, in particular with \sbl_ref_package{PALSE} : for that
-reason, the main archive is generally in XML format. Subsequently, there is no
-particular requirement for the type of the secondary archive. In fact, if the
-data structure is not to be loaded by  another program of the \SBL,
-there is no need of a secondary archive.
-\sbl_end{remark}
-
-\sbl_begin{remark} Some pieces of information stored in the secondary
-archive may be necessary to complete some analysis in conjunction with
-the information contained in the main archive.  In that case, to avoid
-loading the secondary archive, we provide mechanisms to duplicate such
-pieces on information in the main archive.
-\sbl_end{remark}
-
-<b>Saving in multiple archives.</b> The class
-SBL::IO::T_Multiple_archives_serialization_xml_oarchive provides
-functionalities to save a serializable data structure into multiple
-archives. There are two ways to store a serializable data structure:
-
-<ul>
-
-<li> by providing the paths to both the main and the
-secondary archives when constructing an instance of
-SBL::IO::T_Multiple_archives_serialization_xml_oarchive,</li>
-
-<li> by providing only the path to the main archive, in which case the
-information that is not in the main archive is lost.</li>
-
-</ul>
-
-In the last case, the data structure cannot be loaded since the
-information is lost.
-
-<b>Loading from multiple archives.</b> The class
-SBL::IO::T_Multiple_archives_serialization_xml_iarchive provides
-functionalities to load a serializable data structure from multiple
-archives. The only way to load a serializable data structure is to
-specify the path to the main and secondary archives when constructing
-an instance of SBL::IO::T_Multiple_archives_serialization_xml_iarchive .
-
-
-For more detailed information on multiple archives serialization, see
-the package \sbl_ref_package{Multiple_archives_serialization} .
-
-\section contributor-python-utils Python utilities within packages
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-
-Consider the following architecture for an application package:
-\verbatim
-Package_name
-Package_name/src
-Package_name/python
-Package_name/python/SBL
-Package_name/prod
-Package_name/demos
-Package_name/demos/data
-\endverbatim
-
-It is recommended to used these directories as follows:
-
-\li Package_name/src: directory hosting the source code of cpp files
-compiled and to be installed at the user's convenience.
-
-\li Package_name/python/SBL: optional directory meant to host python modules
-which are specific to this package. (Nb: general python modules should
-be deposit in $SBL_DIR/python/SBL). We note in passing that the
-directory $SBL_DIR/python/SBL contains a mechanism (function
-make_modules_path()) browsing all such directories, and storing them
-in one's Python path
-
-\li Package_name/python: optional directory hosting python utilities of the
-package, possibly using modules in Package_name/python/SBL
-
-\li Package_name/prod: optional directory hosting python utilities which are
-convenient to run large scale experiments / have been used to write
-(a) publication(s) accompanying the package.
-
-\li Package_name/demos: directory containing data files, which are used to
-run tests.
-Examples from the documentation are run from this directory, assuming an access
-to the various executables and python scripts.
-
-\section contributor-demos Demos and jupyter  notebooks
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-Jupyter notebooks are used to give live demos of functionalities of applications -- and also of selected packages.
-
-\subsection contributor-struct-user-dox Structure adopted for UserManual
-
-Similar to that of an  Application package, with the specific section Applications and Notebook:
-<ol>
-<li>Applications</li>
-
-The goal is to provides a concise example illustrating (i) how to
-perform a calculation, and (ii) how to exploit the results, ideally
-using PALSE.
-
-<ol>
-<li>Programs</li>
-<li>Main specifications</li>
-<b>Main options. </b>
-<b>Input.</b>
-<b>Output. </b>
-<b>Remarks.</b>
-</ol>
-
-
-<li>Jupyter demo.</li> Provides a file jupyter.ipynb, and also embeds the corresponding html version.</li>
-</ol>
-
-\subsection contributor-python-code-nb Python code in notebooks
-
-<p> To ease the adoption of SBL functionalities, it is recommended to deliver
-python code providing two types of functionalities: (i) running the executables, (ii) performing simple analysis.
-This python code should preferably be developed in the module
-Package_name/python/SBL/Package_name.py
-
-
-<p> The general python module SBL_pytools.py provides several classes
-with useful functions:
-
-\li finding files with a prescribed suffix, etc.
-\li converting files and generating images
-\li showing images, showing the main log file, etc.
-
-<p> Such python modules can then be used directly from Jupyter -- just make
-sure  sure sbl/python/SBL is in one's PYTHONPATH environment variable:
-\verbatim
-# Using the general python tools
-from SBL import SBL_pytools
-from SBL_pytools import SBL_pytools as sblpyt
-
-# Using python code specific to a package
-from SBL import Structural_motifs
-
-help(sblpyt)
-\endverbatim
-As an example, one may consult \sbl_ref_package{Structural_motifs} and the associated notebook.
-
-
-
-
 \section contributor-git Manipulating the Git repository
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
@@ -646,6 +201,219 @@ sbl-scripts-devel. It is also the branch that contains the script that
 automates the update of the website and of the production branch. In
 order to work properly, the admin branch should be regularly
 up-to-date with the develop branch.
+
+
+\section contributor-coding Coding style
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+In the following, we provide selected recommendations for C++ coding.
+
+\subsection contributor-algo-progs-output Algorithms,  programs and their output
+
+Programs from the SBL typically dump their output into xml files,
+which is especially convenient to parse these output and compute
+statistics -- see the package \sbl_ref_package{PALSE}.
+
+On the other hand, the algorithms themselves may dump run level
+statistics and/or concise high level statistics. Note that by high
+level statistics we refer to simple / overall statistics, as opposed
+to exhaustive statistics which are dumped into xml files. The level of
+information provided to the user is controlled by a <em>verbose
+level</em>, specified as follows:
+
+\li Verbose level 0 (default) : no output gets printed.
+
+\li Verbose level 1 (run level): the program prints intermediate statistics on the tasks performed.
+
+\li Verbose level 2  (final statistics): the program prints the final statistics.
+
+\li Verbose level 3 (all, implicit behavior if -v is used): run level + final statistics.
+
+
+Summarizing, the following is recommended:
+
+\li The implementation of algorithms should use a flage verbose whose
+semantics is that just decribed.
+
+\li Algorithms are integrated within workflows using so-called Modules
+-- see the package \sbl_ref_package{Module_base} , which offer a program line
+option --verbose. This option should be used to retrieve the verbose
+level passes to the algorithm at hand.
+
+
+\subsection contributor-coding-file  File organization
+
+\li First declare the list of classes implemented in the file.
+
+
+
+\subsection contributor-coding-class Class description
+
+\li Ordering: it  is recommended to comply with the following ordering:
+
+types, attributes, constructors, functors (if any), functions sorted by functionality.
+
+
+\li Blocks. To ease reading, blocks of declaration are recommended. These can in particular be
+isolated / materialized by the keywords private / public. Also, use
+doxygen tags to specify the name of the bloc namely
+
+\verbatim
+(//! @} Accessors @{).
+\endverbatim
+
+\li  Method: declaration versus implementation. Avoid implementating
+while declaring, unless the method is very concise -- and is likely to
+be inlined.
+
+\li End the class with  //end class \<nom_class\>
+
+
+
+\subsection contributor-coding-types Types defined in a class
+
+\li Only those types used in the class interface must be public; that is, all internal types must
+be private.
+
+\li Use the following conventions:
+
+<ol>
+<li>	Template parameters: single word (no blank), first letter of each word capitalized.
+</li>
+
+<li>	Template classes: prefixed with "T_", then the first word starting with a capital letter, then
+	the remaining words separated by underscores.
+</li>
+
+<li>	All other types: first letter capitalized, remaining words separated by underscores.
+</li>
+
+</ol>
+
+
+
+\subsection contributor-class-attributes  Class attributes
+
+\li Favor those which are private or protected. Define accessors modifiers to manipulate them -- instead of returning references
+or pointers.
+
+\li static attribute: s_my_attribute
+
+\li non static attribute: m_my_attribute
+
+\li constant in uppercase,  with words separated by underscores
+
+\li  variables in lowercase, with words separated by underscores
+
+\li  methods: lowercase, with words separated by underscores
+
+
+\subsection contributor-impl Class implementation
+
+\li body of method: short -- fit on a screen that is circa 50 lines. split into subroutines if needed.
+
+\li  code duplication via copy-paste is forbidden
+
+\li  variables with identical names is nested scopes: to be avoided. this bad practice is often resorted to for iterators, which
+are all called it or it_beg or it_end.
+
+\section contributor-python-utils Python utilities within packages
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+Consider the following architecture for an application package:
+\verbatim
+Package_name
+Package_name/src
+Package_name/python
+Package_name/python/SBL
+Package_name/prod
+Package_name/demos
+Package_name/demos/data
+\endverbatim
+
+It is recommended to used these directories as follows:
+
+\li Package_name/src: directory hosting the source code of cpp files
+compiled and to be installed at the user's convenience.
+
+\li Package_name/python/SBL: optional directory meant to host python modules
+which are specific to this package. (Nb: general python modules should
+be deposit in $SBL_DIR/python/SBL). We note in passing that the
+directory $SBL_DIR/python/SBL contains a mechanism (function
+make_modules_path()) browsing all such directories, and storing them
+in one's Python path
+
+\li Package_name/python: optional directory hosting python utilities of the
+package, possibly using modules in Package_name/python/SBL
+
+\li Package_name/prod: optional directory hosting python utilities which are
+convenient to run large scale experiments / have been used to write
+(a) publication(s) accompanying the package.
+
+\li Package_name/demos: directory containing data files, which are used to
+run tests.
+Examples from the documentation are run from this directory, assuming an access
+to the various executables and python scripts.
+
+\section contributor-demos Demos and jupyter  notebooks
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+Jupyter notebooks are used to give live demos of functionalities of applications -- and also of selected packages.
+
+\subsection contributor-struct-user-dox Structure adopted for UserManual
+
+Similar to that of an  Application package, with the specific section Applications and Notebook:
+<ol>
+<li>Applications</li>
+
+The goal is to provides a concise example illustrating (i) how to
+perform a calculation, and (ii) how to exploit the results, ideally
+using PALSE.
+
+<ol>
+<li>Programs</li>
+<li>Main specifications</li>
+<b>Main options. </b>
+<b>Input.</b>
+<b>Output. </b>
+<b>Remarks.</b>
+</ol>
+
+
+<li>Jupyter demo.</li> Provides a file jupyter.ipynb, and also embeds the corresponding html version.</li>
+</ol>
+
+\subsection contributor-python-code-nb Python code in notebooks
+
+<p> To ease the adoption of SBL functionalities, it is recommended to deliver
+python code providing two types of functionalities: (i) running the executables, (ii) performing simple analysis.
+This python code should preferably be developed in the module
+Package_name/python/SBL/Package_name.py
+
+
+<p> The general python module SBL_pytools.py provides several classes
+with useful functions:
+
+\li finding files with a prescribed suffix, etc.
+\li converting files and generating images
+\li showing images, showing the main log file, etc.
+
+<p> Such python modules can then be used directly from Jupyter -- just make
+sure  sure sbl/python/SBL is in one's PYTHONPATH environment variable:
+\verbatim
+# Using the general python tools
+from SBL import SBL_pytools
+from SBL_pytools import SBL_pytools as sblpyt
+
+# Using python code specific to a package
+from SBL import Structural_motifs
+
+help(sblpyt)
+\endverbatim
+As an example, one may consult \sbl_ref_package{Structural_motifs} and the associated notebook.
+
+
 
 
 

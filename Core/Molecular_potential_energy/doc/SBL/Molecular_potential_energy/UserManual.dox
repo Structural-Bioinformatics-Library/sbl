@@ -1031,25 +1031,5 @@ A numerical estimate using finite differences is also provided with
 the class SBL::CSB::T_Molecular_potential_energy_numerical_gradient,
 allowing to verify the accuracy of the computed gradients.
 
-\section potential-energy-hessian Hessian functors
-
-For each potential energy term, this package provides also an
-associated Hessian term. Recall that the Hessian is defined as a
-square matrix where the (i,j)-th element is the partial derivative of
-a function along the coordinates \eql{x_i} and \eql{x_j}. As for the
-gradient, calculation of the Hessian term has to take account of the
-conversion from cartesian to internal coordinates. The potential
-energy term \eql{u} is the composition of two functions \eql{f} (the
-conversion from cartesian to internal coordinates) and \eql{g} (the
-actual potential energy calculation from internal coordinates). This
-package provides directly the Hessian of \eql{u}. The different
-formulae of the Hessians are computed using the Python package for
-symbolic mathematics <a HREF="http://www.sympy.org/en/index.html">
-sympy</a>, and then injected into the C++ code.
-
-A numerical estimate using finite differences is also provided with
-the class SBL::CSB::T_Molecular_potential_energy_numerical_hessian,
-allowing to verify the accuracy of the computed Hessians.
-
 \sbl_end_package_user_manual{Molecular_potential_energy}
 */

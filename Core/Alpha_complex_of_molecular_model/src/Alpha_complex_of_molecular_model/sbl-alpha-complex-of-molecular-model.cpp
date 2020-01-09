@@ -106,44 +106,6 @@ int main(int argc, char *argv[]){
       }
     edges_file.close();
   }//edges
-  // Dump Atom id and classification
-  //i===============================================================================
-  if ( vm["classification"].as<bool>()){
-      std::string ofname_classification = boost::regex_replace(ifname, re_dot_pdb, "-alpha-complex-atom-classification.txt");
-      std::cout << boost::format("Dumping atomid with alpha shape classification for file %s and alpha value=%.2f into output file %s\n") % ifname % alpha % ofname_classification;
-      std::cout << std::flush;
-
-      std::ofstream classification_file;
-      classification_file.open( ofname_classification );  //"Alpha_complex_atom_classification_pdb_"+pdb_code+".txt");
-
-      for(Alpha_complex::Finite_vertices_iterator  it = A.finite_vertices_begin() ; it != A.finite_vertices_end()   ; it++) {
-
-          typename Alpha_complex::Vertex_handle v1 = it;
-          if (v1->has_particle()){
-                typename Particle_traits::Particle_type w1 = v1->get_particle();
-              if(A.classify(v1)==Alpha_complex::EXTERIOR){
-                  classification_file << w1.atom_serial_number() << " " << "exterior" << std::endl;
-              }
-              else {
-                  if(A.classify(v1)==Alpha_complex::INTERIOR){
-                      classification_file << w1.atom_serial_number() << " " << "interior" << std::endl;
-                  }
-                  else {
-                      if(A.classify(v1)==Alpha_complex::SINGULAR){
-                          classification_file << w1.atom_serial_number() << " " << "singular" << std::endl;
-                      }
-                      else{
-                          if(A.classify(v1)==Alpha_complex::REGULAR){
-                              classification_file << w1.atom_serial_number() << " " << "regular" << std::endl;
-                          }
-                      }
-                  }
-              }
-
-          }
-      }
-      classification_file.close();
-  }//classification
 
   // Dump Atom id and classification
   //i===============================================================================

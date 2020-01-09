@@ -77,16 +77,6 @@
 #include <CGAL/Cartesian_d.h>
 #endif
 
-#ifndef _BOOST_REGEX_HPP_
-#define _BOOST_REGEX_HPP_
-#include <boost/regex.hpp>
-#endif
-
-
-#ifndef _SBL_IO_ATOMIC_FILTERS_AND_FLAGS_FOR_LOADERS_HPP_
-#include <SBL/IO/Atomic_filters_and_flags_for_loaders.hpp>
-#endif
-
 #include<SBL/Models/Conformation_traits.hpp>
 
 namespace SBL
@@ -146,7 +136,7 @@ namespace SBL
 	      class ConformationBuilder = T_Conformation_builder_cartesian_default<ConformationType>,
 	      class ESBTLMolecularSystem = ESBTL::Molecular_system<ESBTL::Default_system_items, ESBTL::CGAL::EPIC_kernel_with_atom::Point_3>, 
 	      class PDBLineFormat = ESBTL::PDB::Line_format<> >
-    class T_Conformations_file_loader : public SBL::IO::Atomic_filters_and_flags_for_loaders
+    class T_Conformations_file_loader : public SBL::IO::Loader_base
     {
 
       //Types
@@ -195,7 +185,8 @@ namespace SBL
 	  OP_MAX = 4,
 	  OP_MIN = 5,
 	  OP_LIST = 6
-        }; //enum to select the occupancy policy
+	}; //enum to select the occupancy policy
+      struct Is_loaded_atom;
 
       //! Selector checking wheter an atom has to be included in a ESBTL molecular system or not.
       typedef ESBTL::Generic_line_selector<Is_loaded_atom>            PDB_line_selector_one_system;
@@ -216,7 +207,14 @@ namespace SBL
       static std::vector<std::string>                    s_xtc_file_names;
 #endif
       
+      //! Tag checking that water molecules are loaded.
+      static  bool                                        s_load_water;
 
+      //! Tag checking that atoms not specified for any system are loaded in a supplemental system.
+      static  bool                                        s_load_hetatms;
+
+      //! Tag checking that hydrogen is loaded.
+      static bool                                        s_load_hydrogens;
 
       //! Specification of an alternate selection.
       static char                                        s_alternate_selected;
@@ -264,9 +262,8 @@ namespace SBL
       //! Return the name of the ith input file.
       inline const std::string& get_input_file_name(unsigned i)const;
 
-      //! \brief Add manually the name of an input PDB file or a text file PDB list.
+      //! \brief Add manually the name of an input PDB file.
       static inline void add_input_pdb_file_name(const std::string& file_name);
-
 
       //! \brief Add manually the name of an input Points file.
       static inline void add_input_points_file_name(const std::string& file_name);
@@ -276,13 +273,17 @@ namespace SBL
       
       static inline void set_model_number(unsigned i);
 
-      inline size_t get_number_of_models(const std::string& pdb_file_name)const;
-
-      inline size_t get_number_of_models()const;
-
+      //! Check that water molecules are loaded.
+      inline bool is_loaded_water(void)const;
 
       inline void set_occupancy_policy(unsigned policy);
 
+      inline void set_loaded_water(bool b);
+
+      //! Check that hydrogen are loaded.
+      inline bool is_loaded_hydrogen(void)const;
+
+      inline void set_loaded_hydrogen(bool b);
 
       inline void set_loaded_chains(const std::string& loaded_chains);
 
@@ -323,7 +324,6 @@ namespace SBL
 
       inline bool check_options(std::string& message)const;
 
-
       //! @}
       //! \name Internal
       //! @{
@@ -357,6 +357,41 @@ namespace SBL
 
     //Implementation
 
+    template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
+    struct T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::
+      Is_loaded_atom
+    {
+      bool m_load_water;
+
+      bool m_load_hydrogen;
+
+      bool m_load_heteroatom;
+
+      std::string m_loaded_chains;
+
+      inline Is_loaded_atom(bool load_water, bool load_hydrogen, bool load_heteroatom, const std::string& loaded_chains = "")
+	: m_load_water(load_water),
+	  m_load_hydrogen(load_hydrogen),
+	  m_load_heteroatom(load_heteroatom),
+	  m_loaded_chains(loaded_chains)
+      {
+      }
+
+      template <class Atom>
+      inline  bool operator()(const Atom& atom)const
+      {
+	if(ESBTL::is_hydrogen(atom))
+	  return this->m_load_hydrogen;
+	else if(ESBTL::is_water(atom))
+	  return this->m_load_water;
+	else if(atom.first.is_hetatm())
+	  return this->m_load_heteroatom;
+	else if(!this->m_loaded_chains.empty())
+	  return this->m_loaded_chains.find_first_of(ESBTL::get_chain_identifier(atom)) != std::string::npos;
+
+	return true;
+      }
+    };//end struct Is_loaded_atom
 
     template <class ConformationType, class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
     std::vector<std::string> T_Conformations_file_loader<ConformationType, ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::s_pdb_file_names;
@@ -368,6 +403,15 @@ namespace SBL
     template <class ConformationType, class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
     std::vector<std::string> T_Conformations_file_loader<ConformationType, ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::s_xtc_file_names;
 #endif
+    
+    template <class ConformationType, class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
+    bool T_Conformations_file_loader<ConformationType, ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::s_load_water = false;
+
+    template <class ConformationType, class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
+    bool T_Conformations_file_loader<ConformationType, ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::s_load_hetatms = false;
+
+    template <class ConformationType, class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
+    bool T_Conformations_file_loader<ConformationType, ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::s_load_hydrogens = false;
 
     template <class ConformationType, class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
     char T_Conformations_file_loader<ConformationType, ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::s_alternate_selected = ' ';
@@ -390,6 +434,7 @@ namespace SBL
     template <class ConformationType, class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
     T_Conformations_file_loader<ConformationType, ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
     T_Conformations_file_loader(void)
+      : Base()
     {
     }
 
@@ -414,15 +459,15 @@ namespace SBL
 #endif
 	
 	("water,w", 
-         boost::program_options::bool_switch(&Self::s_is_loaded_water)->implicit_value(true)->default_value(false),
+	 boost::program_options::bool_switch(&Self::s_load_water)->implicit_value(true)->default_value(false), 
 	 "Load water molecules (default is false).")
 
 	("hetatoms",
-         boost::program_options::bool_switch(&Self::s_is_loaded_hetatoms)->implicit_value(true)->default_value(false),
+	 boost::program_options::bool_switch(&Self::s_load_hetatms)->implicit_value(true)->default_value(false),
 	 "Load hetero-atoms (default is false).")
 
 	("hydrogens", 
-         boost::program_options::bool_switch(&Self::s_is_loaded_hydrogens)->implicit_value(true)->default_value(false),
+	 boost::program_options::bool_switch(&Self::s_load_hydrogens)->implicit_value(true)->default_value(false),
 	 "Load hydrogens (default is false).")
 
 	("alternate,a",
@@ -485,6 +530,13 @@ namespace SBL
       Self::s_model_number = i;
     }
 
+    template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
+    bool
+    T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::
+    is_loaded_water(void)const
+    {
+      return Self::s_load_water;
+    }
 
     template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
     void
@@ -494,6 +546,29 @@ namespace SBL
       Self::s_occupancy_mode = policy;
     }
 
+    template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
+    void
+    T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::
+    set_loaded_water(bool b)
+    {
+      Self::s_load_water = b;
+    }
+
+    template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
+    bool
+    T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::
+    is_loaded_hydrogen(void)const
+    {
+      return Self::s_load_hydrogens;
+    }
+
+    template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
+    void
+    T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::
+    set_loaded_hydrogen(bool b)
+    {
+      Self::s_load_hydrogens = b;
+    }
 
     template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
     void
@@ -581,11 +656,11 @@ namespace SBL
       for(unsigned i = 0; i < Self::s_points_file_names.size(); i++)
 	prefix_oss << this->get_output_prefix_from_points(Self::s_points_file_names[i]);
 	      
-      if(Self::s_is_loaded_water)
+      if(Self::s_load_water)
 	prefix_oss << "_w_";
-      if(Self::s_is_loaded_hetatoms)
+      if(Self::s_load_hetatms)
 	prefix_oss << "_hetatms_";
-      if(Self::s_is_loaded_hydrogens)
+      if(Self::s_load_hydrogens)
 	prefix_oss << "_hydrogens_";
       if(Self::s_alternate_selected != ' ')
 	prefix_oss << "_a_" << Self::s_alternate_selected << "_";
@@ -677,7 +752,7 @@ namespace SBL
     load_conformation_from_pdb(const std::string& pdb_file_name, ConformationBuilder& builder)const
     {
       std::vector<ESBTLMolecularSystem> systems;
-      PDB_line_selector_one_system selector(Is_loaded_atom(Self::s_is_loaded_water, Self::s_is_loaded_hydrogens, Self::s_is_loaded_hetatoms, Self::s_loaded_chains));
+      PDB_line_selector_one_system selector(Is_loaded_atom(Self::s_load_water, Self::s_load_hydrogens, Self::s_load_hetatms, Self::s_loaded_chains));
       All_atom_system_builder system_builder(systems, selector.max_nb_systems());
       ESBTL::Line_reader_with_info<PDBLineFormat, PDB_line_selector_one_system, All_atom_system_builder> reader(selector,system_builder);
       bool reading_ok = false;
@@ -731,110 +806,6 @@ namespace SBL
     }
 
     template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
-    size_t
-    T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::
-    get_number_of_models(const std::string& pdb_file_name)const
-    {
-      std::vector<ESBTLMolecularSystem> systems;
-      PDB_line_selector_one_system selector(Is_loaded_atom(Self::s_is_loaded_water, Self::s_is_loaded_hydrogens, Self::s_is_loaded_hetatoms, Self::s_loaded_chains));
-      All_atom_system_builder system_builder(systems, selector.max_nb_systems());
-      ESBTL::Line_reader_with_info<PDBLineFormat, PDB_line_selector_one_system, All_atom_system_builder> reader(selector,system_builder);
-      bool reading_ok = false;
-      switch((Occ_pol)Self::s_occupancy_mode)
-        {
-        case OP_FORBIDDEN:
-          reading_ok = reader.template read<ESBTL::ASCII>(pdb_file_name,
-                                                          No_occupancy_policy(),
-                                                          Self::s_alternate_selected);
-          break;
-        case OP_ALL:
-          reading_ok = reader.template read<ESBTL::ASCII>(pdb_file_name,
-                                                          Accept_all_occupancy_policy(),
-                                                          Self::s_alternate_selected);
-          break;
-        case OP_NONE:
-          reading_ok = reader.template read<ESBTL::ASCII>(pdb_file_name,
-                                                          Accept_none_occupancy_policy(),
-                                                          Self::s_alternate_selected);
-          break;
-        case OP_MAX:
-          reading_ok = reader.template read<ESBTL::ASCII>(pdb_file_name,
-                                                          Max_occupancy_policy(),
-                                                          Self::s_alternate_selected);
-          break;
-        case OP_MIN:
-          reading_ok = reader.template read<ESBTL::ASCII>(pdb_file_name,
-                                                          Min_occupancy_policy(),
-                                                          Self::s_alternate_selected);
-          break;
-        case OP_LIST:
-          reading_ok = false;
-          break;
-        }
-
-      if(reading_ok)
-        {
-          return systems[0].number_of_models();
-        }
-      else
-        return 0;
-    }
-
-    template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
-    size_t
-    T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::
-    get_number_of_models()const
-    {
-      assert(Self::s_pdb_file_names.size()==1);
-      boost::regex reg("(.*\\.pdb)");
-      assert(boost::regex_search(Self::s_pdb_file_names[0], reg));
-      std::string pdb_file_name=Self::s_pdb_file_names[0];
-      std::vector<ESBTLMolecularSystem> systems;
-      PDB_line_selector_one_system selector(Is_loaded_atom(Self::s_is_loaded_water, Self::s_is_loaded_hydrogens, Self::s_is_loaded_hetatoms, Self::s_loaded_chains));
-      All_atom_system_builder system_builder(systems, selector.max_nb_systems());
-      ESBTL::Line_reader_with_info<PDBLineFormat, PDB_line_selector_one_system, All_atom_system_builder> reader(selector,system_builder);
-      bool reading_ok = false;
-      switch((Occ_pol)Self::s_occupancy_mode)
-        {
-        case OP_FORBIDDEN:
-          reading_ok = reader.template read<ESBTL::ASCII>(pdb_file_name,
-                                                          No_occupancy_policy(),
-                                                          Self::s_alternate_selected);
-          break;
-        case OP_ALL:
-          reading_ok = reader.template read<ESBTL::ASCII>(pdb_file_name,
-                                                          Accept_all_occupancy_policy(),
-                                                          Self::s_alternate_selected);
-          break;
-        case OP_NONE:
-          reading_ok = reader.template read<ESBTL::ASCII>(pdb_file_name,
-                                                          Accept_none_occupancy_policy(),
-                                                          Self::s_alternate_selected);
-          break;
-        case OP_MAX:
-          reading_ok = reader.template read<ESBTL::ASCII>(pdb_file_name,
-                                                          Max_occupancy_policy(),
-                                                          Self::s_alternate_selected);
-          break;
-        case OP_MIN:
-          reading_ok = reader.template read<ESBTL::ASCII>(pdb_file_name,
-                                                          Min_occupancy_policy(),
-                                                          Self::s_alternate_selected);
-          break;
-        case OP_LIST:
-          reading_ok = false;
-          break;
-        }
-
-      if(reading_ok)
-        {
-          return systems[0].number_of_models();
-        }
-      else
-        return 0;
-    }
-
-    template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
     template <class InputIterator>
     bool
     T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::
@@ -857,15 +828,8 @@ namespace SBL
     T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::
     load_ensemble_from_pdb(const std::string& file_name)
     {
-      boost::regex reg("(.*\\.pdb)");
-      std::list<std::string> pdb_file_names;
-          if(boost::regex_search(file_name, reg))
-	{
-	  pdb_file_names.push_back(file_name);
-	}
-	  else
-	{
       bool reading_ok = true;
+      std::list<std::string> pdb_file_names;
       std::ifstream in(file_name.c_str());
       while(!in.eof() && reading_ok)
 	{
@@ -876,7 +840,6 @@ namespace SBL
 	  pdb_file_names.push_back(pdb_file_name);
 	}
       in.close();
-        }
       return this->load_ensemble_from_pdb(pdb_file_names.begin(), pdb_file_names.end());
     }
 

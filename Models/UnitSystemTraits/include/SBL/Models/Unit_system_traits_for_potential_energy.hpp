@@ -120,18 +120,6 @@ namespace SBL {
 
       typedef boost::units::quantity
       <Molar_energy_gradient_unit, FT>                  Molar_energy_gradient_quantity;
-
-        typedef typename boost::units::derived_dimension<
-          boost::units::mass_base_dimension, 1,
-          boost::units::time_base_dimension, -2,
-          boost::units::amount_base_dimension, -1>::type  Molar_energy_hessian_dimension;
-
-        typedef boost::units::unit<
-          Molar_energy_hessian_dimension,
-          typename Base::System>                          Molar_energy_hessian_unit;
-
-        typedef boost::units::quantity
-        <Molar_energy_hessian_unit, FT>                  Molar_energy_hessian_quantity;
       
     };//end class T_Unit_system_traits_for_potential_energy
 
@@ -162,9 +150,6 @@ namespace SBL {
       typedef FT                  Molar_energy_gradient_unit;
       typedef FT                  Molar_energy_gradient_quantity;
       
-      typedef FT                  Molar_energy_hessian_unit;
-      typedef FT                  Molar_energy_hessian_quantity;
-      
     };
     template <class NT>
     class T_Unit_system_traits_for_potential_energy<T_Unit_system_traits_none_MD<NT> > : public T_Unit_system_traits_none_MD<NT>
@@ -191,9 +176,6 @@ namespace SBL {
       
       typedef FT                  Molar_energy_gradient_unit;
       typedef FT                  Molar_energy_gradient_quantity;
-      
-      typedef FT                  Molar_energy_hessian_unit;
-      typedef FT                  Molar_energy_hessian_quantity;
       
     };
     

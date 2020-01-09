@@ -111,38 +111,8 @@ namespace SBL
        \sbl_add_package_main_class{Molecular_covalent_structure, T_Molecular_covalent_structure,
        Representation of the covalent structure of a molecular conformation.,
 
-       \details This class uses a boost graph for encoding that
-       covalent structure and offers the possibility to access
-       internal and cartesian coordinates of the structure.
+       \details It uses a boost graph for encoding that covalent structure and offers the possibility to access internal and cartesian coordinates of the structure.
 
-       The main DS are threefols: (DS1) the graph for the covalent
-       structure, (DS2) a map to recover the ESBTL info, (DS3) a map
-       (coded in a vector) used to manipulate coordinates from a
-       conformation.
-
-       (DS1) The covalent structure is a graph. For a protein, a
-       subgraph is added upon processing a given a.a. (typically read
-       from a PDB) file.  Note that when adding such a subgraph, all
-       atoms are added, irrespective of their presence in the PDB
-       file.  A node in this (boost) graph is identified by its vertex
-       descriptor aka particle rep (an unsigned).
-
-       All DS have the same size, namely the number of atoms in the
-       covalent strucutre graph.  Yet, when the covalent structure is
-       built say from a PDB file, some atoms may be missing, which
-       requires the mapping stored in DS2 and DS3.
-
-       (DS2) This data structures stores ParticleInfo as key and The Vertex descritpor aka Particle_rep of the particle corresponding to this ParticleInfo as value.
-
-       (DS3) Consider atom i:
-       Case 1: embedded atom: DS3[i] == j means that its coordintes are at locations (3*j, 3*j+1, 3*j+2) in the conformation
-       Case 2: non embedded atom: DS3[i] == -1 means that coordinates are unknown
-
-
-
-       
-      // Vertex identifier: unsigned used as key
-      // 
        \tparam ParticleInfo Information to attached to the particle (default is a simple string). It should be comparable (less operator) and streamable.
 
        }
@@ -154,8 +124,6 @@ namespace SBL
       //Types
 
     public:
-
-      typedef typename  ParticleInfo::Particle_Traits                                                      Particle_Traits;
 
       typedef T_Molecular_covalent_structure<ParticleInfo>                                                 Self;
 
@@ -239,10 +207,12 @@ namespace SBL
 
       Covalent_structure_graph             m_graph;
 
-      Info_map                             m_info_map; // mapping to recover the ESBTL data  
-      std::vector<int>                     m_vertex_to_conformation_pos; // mapping to recover coordinates in the conformation
-      
+      std::vector<int>                     m_vertex_to_conformation_pos;
+
       std::vector<Torsion_angle_rep>       m_improper_constraints;
+      
+      Info_map                             m_info_map;
+
       
       //! @}
       //! \name Predicates
