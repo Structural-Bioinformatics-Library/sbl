@@ -85,14 +85,14 @@ class SBL_package_doc_manager:
                     sys.exit(str)
 
         if not os.path.isdir(self.output_directory):
-            print "Creating directory %s ..." % self.output_directory
+            print("Creating directory %s ..." % self.output_directory)
             os.system("mkdir %s" % self.output_directory)
 
         os.chdir("%s" % self.output_directory)
         os.system("mkdir -p share/doc/SBL")
         os.system("cp -r %s share" % (package_dir))
         os.system("cp -r %s/doc share" % self.sbl)
-        print os.getcwd()
+        print(os.getcwd())
         os.chdir("share/doc/SBL")
 
         if self.internal_docs:
@@ -112,13 +112,13 @@ class SBL_package_doc_manager:
         if not (self.browser in "NULL"):
             os.system("%s html/index.html" % self.browser)
         else:
-            print "Main page in: %s/share/doc/SBL/html/index.html" % (self.output_directory)
+            print("Main page in: %s/share/doc/SBL/html/index.html" % (self.output_directory))
 
 #i################################################################################
     def overall_doc(self):
 
         if not os.path.isdir(self.output_directory):
-            print "Creating directory %s ..." % self.output_directory
+            print("Creating directory %s ..." % self.output_directory)
             os.system("mkdir %s" % self.output_directory)
 
         os.chdir("%s" % self.output_directory)
@@ -159,7 +159,7 @@ class SBL_package_doc_manager:
             os.system("%s html/index.html" % self.browser)
 
         else:
-            print "Main page in: %s/share/doc/SBL/html/index.html" % (self.output_directory)
+            print("Main page in: %s/share/doc/SBL/html/index.html" % (self.output_directory))
 
         #If an external search engine, create the database and move it in html directory using doxyindexer
         if self.server_based_search != None:
