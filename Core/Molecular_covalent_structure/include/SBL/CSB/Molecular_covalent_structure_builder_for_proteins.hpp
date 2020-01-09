@@ -87,6 +87,8 @@ namespace SBL
 
       typedef T_Molecular_covalent_structure_builder_for_proteins<CovalentStructure> Self;
 
+      typedef  CovalentStructure                                              Covalent_structure;
+
       typedef typename CovalentStructure::Particle_info                               Particle_info;
       
       typedef T_Particle_info_traits<Particle_info>                                   Particle_info_traits;
@@ -1631,8 +1633,15 @@ namespace SBL
 	    return c_alpha;
 	  if(residue.residue_name().compare("PRO") == 0)
 	    {
-	      std::pair<bool, Particle_rep> cd = typename Particle_info_traits::Finder()(S, residue.chain().chain_identifier(), residue.residue_sequence_number(), "CD");
-	      S.add_bond(p.second.first, cd.second);
+              char ins=residue.insertion_code();
+              std::pair<bool, Particle_rep> cd;
+              if(ins > 32){
+                cd = typename Particle_info_traits::Finder()(S, residue.chain().chain_identifier(), residue.residue_sequence_number(),residue.insertion_code(), "CD");
+              }
+              else{
+                cd = typename Particle_info_traits::Finder()(S, residue.chain().chain_identifier(), residue.residue_sequence_number(), "CD");
+              }
+              S.add_bond(p.second.first, cd.second);
 	    }
 	}
       this->check_embedded_particles(residue, n, S);
@@ -1656,10 +1665,11 @@ namespace SBL
       std::pair<bool, Particle_rep> oxygen = this->make_atom(residue, S, "O");
       n += oxygen.first ? 1 : 0;
       S.add_bond(p.second.second, oxygen.second, CovalentStructure::DOUBLE_BOND);
-            
+
+      std::string test = residue.residue_name();
       if(this->m_coarse_level < 1)
 	if(residue.residue_name().compare("PRO") != 0)
-	  {
+          {
 	    std::pair<bool, Particle_rep> h = this->make_atom(residue, S, "H");
 	    n += h.first ? 1 : 0;
 	    S.add_bond(p.second.first, h.second);
@@ -1670,9 +1680,19 @@ namespace SBL
 	  if(!b)
 	    return std::make_pair(c_alpha, c_alpha);
 	  if(residue.residue_name().compare("PRO") == 0)
-	    {
-	      std::pair<bool, Particle_rep> cd = typename Particle_info_traits::Finder()(S, residue.chain().chain_identifier(), residue.residue_sequence_number(), "CD");
-	      S.add_bond(p.second.first, cd.second);
+            {
+              //Test if insertion code is white space to use
+              //the correct Finder functor and accessing delta carbon to bond N
+              char ins=residue.insertion_code();
+              std::pair<bool, Particle_rep> cd;
+              if(ins != ' '){
+                cd = typename Particle_info_traits::Finder()(S, residue.chain().chain_identifier(), residue.residue_sequence_number(),residue.insertion_code(), "CD");
+              }
+              else{
+                cd = typename Particle_info_traits::Finder()(S, residue.chain().chain_identifier(), residue.residue_sequence_number(), "CD");
+              }
+              //if(cd.first)
+              S.add_bond(p.second.first, cd.second);
 	    }	  
 	}
       this->check_embedded_particles(residue, n, S);
@@ -1740,8 +1760,15 @@ namespace SBL
 	    return c_alpha;
 	  if(residue.residue_name().compare("PRO") == 0)
 	    {
-	      std::pair<bool, Particle_rep> cd = typename Particle_info_traits::Finder()(S, residue.chain().chain_identifier(), residue.residue_sequence_number(), "CD");
-	      S.add_bond(p.second.first, cd.second);
+              char ins=residue.insertion_code();
+              std::pair<bool, Particle_rep> cd;
+              if(ins > 32){
+                cd = typename Particle_info_traits::Finder()(S, residue.chain().chain_identifier(), residue.residue_sequence_number(),residue.insertion_code(), "CD");
+              }
+              else{
+                cd = typename Particle_info_traits::Finder()(S, residue.chain().chain_identifier(), residue.residue_sequence_number(), "CD");
+              }
+              S.add_bond(p.second.first, cd.second);
 	    } 
 	}    
       this->check_embedded_particles(residue, count, S);
@@ -1865,15 +1892,15 @@ namespace SBL
       for(typename Residue::Atoms_iterator it = residue.atoms_begin(); it != residue.atoms_end(); it++){
 	std::pair<bool, Particle_rep> p = typename Particle_info_traits::Finder()(S, residue.chain().chain_identifier(), residue.residue_sequence_number(), residue.insertion_code(), (*it).atom_name());
 	if(!p.first)
-	  {
-	    std::cerr << "Warning : atom " << (*it).atom_name() << " " << (*it).atom_serial_number() << " of residue " << residue.residue_name() << residue.residue_sequence_number() << " in chain " << residue.chain().chain_identifier() << " is not represented in the covalent structure due to erroneous name in input file" << std::endl;
-	    assert(false);
+          {
+                std::cerr << "Warning : atom " << (*it).atom_name() << " " << (*it).atom_serial_number() << " of residue " << residue.residue_name() << residue.residue_sequence_number() << " in chain " << residue.chain().chain_identifier() << " is not represented in the covalent structure due to erroneous name in input file" << std::endl;
+                //assert(false);
 	  }
 	else
 	  {
 	    if(!S.is_embedded(p.second) && (this->m_coarse_level == 0 || (*it).element().compare("H") != 0)){
 	      std::cerr << "Warning : atom " << (*it).atom_name() << " " << (*it).atom_serial_number() << " of residue " << residue.residue_name() << residue.residue_sequence_number() << " in chain " << residue.chain().chain_identifier() << " is defined in the original model but cannot embedded in the covalent structure" << std::endl;
-	      assert(false);
+              assert(false);
 	    }
 	  }
       }

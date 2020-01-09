@@ -41,9 +41,6 @@
    \li ESBTL
 */
 
-#ifndef _SBL_MODULE_LOADER_BASE_HPP_
-#include <SBL/IO/Loader_base.hpp>
-#endif
 
 #ifndef _ESBTL_DEFAULT_H_
 #define _ESBTL_DEFAULT_H_
@@ -85,6 +82,11 @@
 #include <SBL/CSB/Disulfide_bonds_finder.hpp>
 #endif
 
+
+#ifndef _SBL_IO_ATOMIC_FILTERS_AND_FLAGS_FOR_LOADERS_HPP_
+#include <SBL/IO/Atomic_filters_and_flags_for_loaders.hpp>
+#endif
+
 namespace SBL
 {
 
@@ -92,7 +94,7 @@ namespace SBL
   {
 
     //List of classes
-    template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    template <class MolecularCovalentStructureBuilder, class PDBLineFormat>
     class T_Molecular_covalent_structure_loader_from_PDB;
 
     /**
@@ -110,11 +112,9 @@ namespace SBL
        \tparam PDBLineFormat Format of a line in a PDB file\, determining wether a field of a line is mandatory or not (default is  ESBTL::Line_format<>)
        }
     */
-    template <class ParticleTraits,
-	      class MolecularCovalentStructure = SBL::CSB::T_Molecular_covalent_structure<SBL::CSB::T_Particle_info_for_proteins<ParticleTraits> >,
-	      class MolecularCovalentStructureBuilder = SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<MolecularCovalentStructure>,
-	      class PDBLineFormat = ESBTL::PDB::Line_format<> >
-    class T_Molecular_covalent_structure_loader_from_PDB : public SBL::IO::Loader_base
+    template <class MolecularCovalentStructureBuilder = SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<SBL::CSB::T_Molecular_covalent_structure<SBL::CSB::T_Particle_info_for_proteins<SBL::Models::T_Atom_with_hierarchical_info_traits<>>>>,
+              class PDBLineFormat = ESBTL::PDB::Line_format<> >
+    class T_Molecular_covalent_structure_loader_from_PDB : public SBL::IO::Atomic_filters_and_flags_for_loaders
     {
 
       //Types
@@ -122,23 +122,22 @@ namespace SBL
     public:
   
       typedef T_Molecular_covalent_structure_loader_from_PDB
-      <ParticleTraits,
-       MolecularCovalentStructure,
-       MolecularCovalentStructureBuilder,
+      <MolecularCovalentStructureBuilder,
        PDBLineFormat>                                                     Self;
 
+	  //! \copydoc SBL::IO::Loader_base
       typedef SBL::IO::Loader_base                                        Base;
-
+	  //! Representation of the number type.
       typedef typename ESBTL::CGAL::EPIC_kernel_with_atom::FT             FT;
-      
-    private:
-      
+
+        typedef typename MolecularCovalentStructureBuilder::Covalent_structure MolecularCovalentStructure;
+
+        typedef typename MolecularCovalentStructure::Particle_Traits                  ParticleTraits;
+
       typedef typename ParticleTraits::Molecular_system                  Molecular_system;
     
       //! Builder of ESBTL molecular systems including all atoms that are read.
       typedef ESBTL::All_atom_system_builder<Molecular_system>       All_atom_system_builder;
-
-      struct Is_loaded_atom;
 
       //! Selector checking wheter an atom has to be included in a ESBTL molecular system or not.
       typedef ESBTL::Generic_line_selector<Is_loaded_atom>            PDB_line_selector_one_system;
@@ -187,14 +186,10 @@ namespace SBL
       //! \name Attributes
       //! @{
 
-    private:
 
       //! File names for pdb, one per conformations ensemble.
       static std::vector<std::string>                    s_pdb_file_names;
 
-      static bool                                        s_is_loaded_water;
-
-      static bool                                        s_is_loaded_hetatoms;
 
       static bool                                        s_allow_incomplete_chains;
       
@@ -228,52 +223,57 @@ namespace SBL
       //! @}
       //! \name Parameters
       //! @{
-    
-    public:
+
 
       inline boost::program_options::options_description add_options(void)const;
 
       //! Return the name of the input file when only one is given.
-      inline const std::string& get_input_file_name(void)const;
+      //inline const std::string& get_input_file_name(void)const;
 
       //! Return the name of the ith input file.
-      inline const std::string& get_input_file_name(unsigned i)const;
+      //inline const std::string& get_input_file_name(unsigned i)const;
 
       //! \brief Add manually the name of an input PDB file.
       static inline void add_input_file_name(const std::string& file_name);
 
-      //! Set the coarse level.
+      //! \fn void set_coarse_level(unsigned coarse_level)
+      //! \brief Configure the loader to build the covalent structure at different levels
+      //! \param coarse_level Building level of the covalent structure (0 : all atoms, 1 : heavy atoms only, 2 : c-alpha only)
       static inline void set_coarse_level(unsigned coarse_level);
 
       //! Set the maximal bond distance between the C of a residue and the N of its next residue.
       static inline void set_max_bond_distance(double max_bond_distance);
       
-      //! Set the loaded water tag.
-      static inline void set_loaded_water(bool with_water);
-      
-      //! Set the loaded hetatoms tag.
-      static inline void set_loaded_hetatoms(bool with_hetatoms);
+
 
       //! Set the load incomplete residues tag.
       static inline void set_allow_incomplete_chains(bool with_incomplete_chains);
       
-      //! Set the without disulfide bonds tag.
+      //! \fn void set_without_disulfide_bonds(bool without_ss)
+      //! \brief Configure the loader not to build disulfide bonds
+      //! \param without_ss Tag to set with or without disulfide bonds
       static inline void set_without_disulfide_bonds(bool without_ss);
 
-      //! Set the occupancy factor for all input PDB
+      //! \fn void set_occupancy_factor(unsigned i)
+      //! \brief Selection policy for atoms in the input PDB files with no alternate location and occupancy not equal to 1
+      //! \param i Occupancy value. Allowed values are: 1 (all), 2 (forbbiden, default), 3 (none), 4 (max), 5 (min)
       static inline void set_occupancy_factor(unsigned i);
 
-      //! Set the loaded chains (if only one or none were given)
+      //! \fn void set_loaded_chains(const std::string& chains)
+      //! \brief Subset of chains to be loaded : do it for all input PDB files
+      //! \param chains Concatenated list of chains
       static inline void set_loaded_chains(const std::string& chains);
 
-      //! Set the loaded chains (if as many as loaded PDB files)
+      //! \fn void set_loaded_chains(unsigned i, const std::string& chains)
+      //! \brief Subset of chains to be loaded : do it for the ith input PDB file
+      //! \param i Number of the PDB file for which chains are specified
+      //! \param chains Concatenated list of chains
       static inline void set_loaded_chains(unsigned i, const std::string& chains);
 
       //! @}
       //! \name Access
       //! @{
-    
-    public:
+
 
       //! Number of loaded covalent structures.
       inline unsigned get_number_of_loaded_covalent_structures(void)const;
@@ -287,22 +287,24 @@ namespace SBL
       //! @}
       //! \name Requirements
       //! @{
-    
-    public:
 
+
+      //! \copydoc SBL::IO::Loader_base::load
       inline bool load(unsigned verbose = false, std::ostream& out = std::cout);
 
+      //! \copydoc SBL::IO::Loader_base::get_output_prefix
       inline std::string get_output_prefix(void)const;
 
+      //! \copydoc SBL::IO::Loader_base::get_name
       inline std::string get_name(void)const;
 
+      //! \copydoc SBL::IO::Loader_base::check_options
       inline bool check_options(std::string& message)const;
 
       //! @}
       //! \name Internal
       //! @{
-    
-    private:
+
 
       inline int make_covalent_structure_conformation_mapping(const typename Molecular_system::Model& model, MolecularCovalentStructure& structure);
 
@@ -325,74 +327,32 @@ namespace SBL
 
     //Implementation
 
-    template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class PDBLineFormat>
-    struct T_Molecular_covalent_structure_loader_from_PDB<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, PDBLineFormat>::
-      Is_loaded_atom
-    {
-      bool m_load_water;
 
-      bool m_load_hydrogen;
+    template <class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    std::vector<std::string> T_Molecular_covalent_structure_loader_from_PDB<MolecularCovalentStructureBuilder, PDBLineFormat>::s_pdb_file_names;
 
-      bool m_load_heteroatom;
+    template <class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    unsigned T_Molecular_covalent_structure_loader_from_PDB<MolecularCovalentStructureBuilder, PDBLineFormat>::s_coarse_level = 0;
+    
+    template <class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    double T_Molecular_covalent_structure_loader_from_PDB<MolecularCovalentStructureBuilder, PDBLineFormat>::s_max_bond_distance = 3;
 
-      std::string m_loaded_chains;
-
-      inline Is_loaded_atom(bool load_water, bool load_hydrogen, bool load_heteroatom, const std::string& loaded_chains = "")
-	: m_load_water(load_water),
-	  m_load_hydrogen(load_hydrogen),
-	  m_load_heteroatom(load_heteroatom),
-	  m_loaded_chains(loaded_chains)
-      {
-      }
-
-      template <class Atom>
-      inline  bool operator()(const Atom& atom)const
-      {
-	if(!this->m_loaded_chains.empty())
-	  if(this->m_loaded_chains.find_first_of(ESBTL::get_chain_identifier(atom)) == std::string::npos)
-	    return false;
-	
-	if(ESBTL::is_hydrogen(atom))
-	  return this->m_load_hydrogen;
-	else if(ESBTL::is_water(atom))
-	  return this->m_load_water;
-	else if(atom.first.is_hetatm())
-	  return this->m_load_heteroatom;
-
-	return true;
-      }
-    };//end struct Is_loaded_atom
-
-    template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class PDBLineFormat>
-    std::vector<std::string> T_Molecular_covalent_structure_loader_from_PDB<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, PDBLineFormat>::s_pdb_file_names;
-
-    template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class PDBLineFormat>
-    unsigned T_Molecular_covalent_structure_loader_from_PDB<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, PDBLineFormat>::s_coarse_level = 0;
     
-    template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class PDBLineFormat>
-    double T_Molecular_covalent_structure_loader_from_PDB<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, PDBLineFormat>::s_max_bond_distance = 3;
+    template <class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    bool T_Molecular_covalent_structure_loader_from_PDB<MolecularCovalentStructureBuilder, PDBLineFormat>::s_allow_incomplete_chains = false;
     
-    template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class PDBLineFormat>
-    bool T_Molecular_covalent_structure_loader_from_PDB<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, PDBLineFormat>::s_is_loaded_water = false;
+    template <class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    bool T_Molecular_covalent_structure_loader_from_PDB<MolecularCovalentStructureBuilder, PDBLineFormat>::s_without_disulfide_bonds = false;
     
-    template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class PDBLineFormat>
-    bool T_Molecular_covalent_structure_loader_from_PDB<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, PDBLineFormat>::s_is_loaded_hetatoms = false;
+    template <class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    unsigned T_Molecular_covalent_structure_loader_from_PDB<MolecularCovalentStructureBuilder, PDBLineFormat>::s_occupancy_mode = 2;
     
-    template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class PDBLineFormat>
-    bool T_Molecular_covalent_structure_loader_from_PDB<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, PDBLineFormat>::s_allow_incomplete_chains = false;
+    template <class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    std::vector<std::string> T_Molecular_covalent_structure_loader_from_PDB<MolecularCovalentStructureBuilder, PDBLineFormat>::s_loaded_chains;
     
-    template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class PDBLineFormat>
-    bool T_Molecular_covalent_structure_loader_from_PDB<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, PDBLineFormat>::s_without_disulfide_bonds = false;
-    
-    template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class PDBLineFormat>
-    unsigned T_Molecular_covalent_structure_loader_from_PDB<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, PDBLineFormat>::s_occupancy_mode = 2;
-    
-    template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class PDBLineFormat>
-    std::vector<std::string> T_Molecular_covalent_structure_loader_from_PDB<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, PDBLineFormat>::s_loaded_chains;
-    
-    template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    template <class MolecularCovalentStructureBuilder, class PDBLineFormat>
     boost::program_options::options_description
-    T_Molecular_covalent_structure_loader_from_PDB<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    T_Molecular_covalent_structure_loader_from_PDB<MolecularCovalentStructureBuilder, PDBLineFormat>::
     add_options(void)const
     {
       boost::program_options::options_description options("Covalent structures loader");
@@ -447,74 +407,57 @@ namespace SBL
     //   return this->s_pdb_file_names[i];
     // }
 
-    template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    template <class MolecularCovalentStructureBuilder, class PDBLineFormat>
     void
-    T_Molecular_covalent_structure_loader_from_PDB<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    T_Molecular_covalent_structure_loader_from_PDB<MolecularCovalentStructureBuilder, PDBLineFormat>::
     add_input_file_name(const std::string& file_name)
     {
       Self::s_pdb_file_names.push_back(file_name);
     }
 
 
-    template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    template <class MolecularCovalentStructureBuilder, class PDBLineFormat>
     void
-    T_Molecular_covalent_structure_loader_from_PDB<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    T_Molecular_covalent_structure_loader_from_PDB<MolecularCovalentStructureBuilder, PDBLineFormat>::
     set_coarse_level(unsigned coarse_level)
     {
       Self::s_coarse_level = coarse_level;
     }
 
-    template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    template <class MolecularCovalentStructureBuilder, class PDBLineFormat>
     void
-    T_Molecular_covalent_structure_loader_from_PDB<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    T_Molecular_covalent_structure_loader_from_PDB<MolecularCovalentStructureBuilder, PDBLineFormat>::
     set_max_bond_distance(double max_bond_distance)
     {
       Self::s_max_bond_distance = max_bond_distance;
     }
-      
 
-    template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    template <class MolecularCovalentStructureBuilder, class PDBLineFormat>
     void
-    T_Molecular_covalent_structure_loader_from_PDB<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, PDBLineFormat>::
-    set_loaded_water(bool with_water)
-    {
-      Self::s_is_loaded_water = with_water;
-    }
-
-    template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class PDBLineFormat>
-    void
-    T_Molecular_covalent_structure_loader_from_PDB<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, PDBLineFormat>::
-    set_loaded_hetatoms(bool with_hetatoms)
-    {
-      Self::s_is_loaded_hetatoms = with_hetatoms;
-    }
-
-    template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class PDBLineFormat>
-    void
-    T_Molecular_covalent_structure_loader_from_PDB<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    T_Molecular_covalent_structure_loader_from_PDB<MolecularCovalentStructureBuilder, PDBLineFormat>::
     set_allow_incomplete_chains(bool with_incomplete_chains)
     {
       Self::s_allow_incomplete_chains = with_incomplete_chains;
     }
 
-    template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    template <class MolecularCovalentStructureBuilder, class PDBLineFormat>
     void
-    T_Molecular_covalent_structure_loader_from_PDB<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    T_Molecular_covalent_structure_loader_from_PDB<MolecularCovalentStructureBuilder, PDBLineFormat>::
     set_without_disulfide_bonds(bool without_ss)
     {
       Self::s_without_disulfide_bonds = without_ss;
     }
-    template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    template <class MolecularCovalentStructureBuilder, class PDBLineFormat>
     void
-    T_Molecular_covalent_structure_loader_from_PDB<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    T_Molecular_covalent_structure_loader_from_PDB<MolecularCovalentStructureBuilder, PDBLineFormat>::
     set_occupancy_factor(unsigned i)
     {
       Self::s_occupancy_mode = i;
     }
 
-    template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    template <class MolecularCovalentStructureBuilder, class PDBLineFormat>
     void
-    T_Molecular_covalent_structure_loader_from_PDB<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    T_Molecular_covalent_structure_loader_from_PDB<MolecularCovalentStructureBuilder, PDBLineFormat>::
     set_loaded_chains(const std::string& chains)
     {
       if(Self::s_loaded_chains.empty())
@@ -523,9 +466,9 @@ namespace SBL
 	Self::s_loaded_chains[0] = chains;
     }
 
-    template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    template <class MolecularCovalentStructureBuilder, class PDBLineFormat>
     void
-    T_Molecular_covalent_structure_loader_from_PDB<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    T_Molecular_covalent_structure_loader_from_PDB<MolecularCovalentStructureBuilder, PDBLineFormat>::
     set_loaded_chains(unsigned i, const std::string& chains)
     {
       while(Self::s_loaded_chains.size() < i)
@@ -538,38 +481,44 @@ namespace SBL
     }
 
 
-    template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    template <class MolecularCovalentStructureBuilder, class PDBLineFormat>
     unsigned
-    T_Molecular_covalent_structure_loader_from_PDB<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    T_Molecular_covalent_structure_loader_from_PDB<MolecularCovalentStructureBuilder, PDBLineFormat>::
     get_number_of_loaded_covalent_structures(void)const
     {
       return this->m_structures.size();
     }
 
-    template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class PDBLineFormat>
-    const MolecularCovalentStructure&
-    T_Molecular_covalent_structure_loader_from_PDB<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    template <class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    const typename T_Molecular_covalent_structure_loader_from_PDB<MolecularCovalentStructureBuilder, PDBLineFormat>::MolecularCovalentStructure&
+    T_Molecular_covalent_structure_loader_from_PDB<MolecularCovalentStructureBuilder, PDBLineFormat>::
     get_covalent_structure(unsigned i)const
     {
       assert(i < this->get_number_of_loaded_covalent_structures());
       return this->m_structures[i];
     }
 
-    template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class PDBLineFormat>
-    MolecularCovalentStructure&
-    T_Molecular_covalent_structure_loader_from_PDB<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    template <class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    typename T_Molecular_covalent_structure_loader_from_PDB<MolecularCovalentStructureBuilder, PDBLineFormat>::MolecularCovalentStructure&
+    T_Molecular_covalent_structure_loader_from_PDB<MolecularCovalentStructureBuilder, PDBLineFormat>::
     get_covalent_structure(unsigned i)
     {
       assert(i < this->get_number_of_loaded_covalent_structures());
       return this->m_structures[i];
     }
 
-    template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    // Input:
+    // Molecular_system::Model: contains the ESBTL pieces of information (in particular the geometry)
+    // MolecularCovalentStructure: covalent structure, whose mapping (data member) is built
+    // mapping: key -> value
+    // NB: keys of the mapping are integers from 0 to N-1
+    template <class MolecularCovalentStructureBuilder, class PDBLineFormat>
     int
-    T_Molecular_covalent_structure_loader_from_PDB<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    T_Molecular_covalent_structure_loader_from_PDB<MolecularCovalentStructureBuilder, PDBLineFormat>::
     make_covalent_structure_conformation_mapping(const typename Molecular_system::Model& model, MolecularCovalentStructure& structure)
     {
-      //First initializes all mapping to -1:
+
+        //First initializes all mapping to -1:
       for(unsigned i = 0; i < structure.get_number_of_particles(); i++)
 	structure.set_particle_position(i, -1);
 
@@ -584,16 +533,39 @@ namespace SBL
 	}
 
       int i = 0;
-      for(typename std::map<int, const typename Molecular_system::Atom*> ::const_iterator it = index_to_atom.begin(); it != index_to_atom.end(); it++, i++)
+      // (TOD) Bug correction:  systematic incrementation i++ not correct for particles not present in the conformation
+      // See comment on DS1 and DS3 in Molecular_covalent_structure.hpp
+      // for(typename std::map<int, const typename Molecular_system::Atom*> ::const_iterator it = index_to_atom.begin(); it != index_to_atom.end(); it++, i++)
+     for(typename std::map<int, const typename Molecular_system::Atom*> ::const_iterator it = index_to_atom.begin(); it != index_to_atom.end(); it++)//, i++)
 	{
 	  //Find the atom in the structure.	  
 	  std::pair<bool, typename MolecularCovalentStructure::Particle_rep> p = this->m_info_finder(structure, it->second->residue().chain().chain_identifier(), it->second->residue().residue_sequence_number(), it->second->residue().insertion_code(), it->second->atom_name());
-	  //Set its index.
-	  if(p.first)
-	    {
-	      structure.set_particle_position(p.second, i);
-	    }
-	}
+          //Set its index only if particle found, as checked with p.first
+          if(p.first){
+              structure.set_particle_position(p.second, i);
+              i++;
+            }
+          // If particle is not found in topology check if they are loaded in the conformation using the s_is_loaded* flags
+          else if (it->second->is_hetatm()){
+              if(it->second->residue().residue_name()=="HOH" ||
+                     it->second->residue().residue_name()=="SOL" ||
+                      it->second->residue().residue_name()=="WAT"){
+                    if(s_is_loaded_hetatoms && s_is_loaded_water)
+                        i++;
+                }
+              else if(s_is_loaded_hetatoms)
+                  i++;
+          }
+          else if(it->second->residue().residue_name()=="HOH" ||
+                  it->second->residue().residue_name()=="SOL" ||
+                   it->second->residue().residue_name()=="WAT"){
+                  if( s_is_loaded_water)
+                      i++;
+          }
+          else
+              i++;
+
+        }
       if(Self::s_without_disulfide_bonds)
 	return i;
       
@@ -620,9 +592,9 @@ namespace SBL
       return i;
     }
 
-    template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    template <class MolecularCovalentStructureBuilder, class PDBLineFormat>
     void
-    T_Molecular_covalent_structure_loader_from_PDB<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    T_Molecular_covalent_structure_loader_from_PDB<MolecularCovalentStructureBuilder, PDBLineFormat>::
     add_water(typename Molecular_system::Model& model, MolecularCovalentStructure& structure, const MolecularCovalentStructureBuilder& builder, int index)
     {
       for(typename Molecular_system::Model::Residues_iterator it = model.residues_begin(); it != model.residues_end(); it++)
@@ -637,9 +609,9 @@ namespace SBL
       
     }
     
-    template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    template <class MolecularCovalentStructureBuilder, class PDBLineFormat>
     std::string
-    T_Molecular_covalent_structure_loader_from_PDB<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    T_Molecular_covalent_structure_loader_from_PDB<MolecularCovalentStructureBuilder, PDBLineFormat>::
     get_output_prefix_from_pdb(const std::string& file_name)const
     {
       boost::filesystem::path path(file_name);
@@ -648,9 +620,9 @@ namespace SBL
       return prefix_oss.str();
     }
 
-    template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    template <class MolecularCovalentStructureBuilder, class PDBLineFormat>
     std::string
-    T_Molecular_covalent_structure_loader_from_PDB<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    T_Molecular_covalent_structure_loader_from_PDB<MolecularCovalentStructureBuilder, PDBLineFormat>::
     get_output_prefix(void)const
     {
       std::ostringstream prefix_oss;
@@ -662,17 +634,17 @@ namespace SBL
       return prefix_oss.str();
     }
 
-    template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    template <class MolecularCovalentStructureBuilder, class PDBLineFormat>
     std::string
-    T_Molecular_covalent_structure_loader_from_PDB<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    T_Molecular_covalent_structure_loader_from_PDB<MolecularCovalentStructureBuilder, PDBLineFormat>::
     get_name(void)const
     {
       return "SBL::IO::T_Molecular_covalent_structure_loader_from_PDB";
     }
 
-    template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    template <class MolecularCovalentStructureBuilder, class PDBLineFormat>
     bool
-    T_Molecular_covalent_structure_loader_from_PDB<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    T_Molecular_covalent_structure_loader_from_PDB<MolecularCovalentStructureBuilder, PDBLineFormat>::
     check_options(const std::string& file_name, std::string& message)const
     {
       std::ostringstream oss;
@@ -705,9 +677,9 @@ namespace SBL
       return true;
     }
 
-    template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    template <class MolecularCovalentStructureBuilder, class PDBLineFormat>
     bool
-    T_Molecular_covalent_structure_loader_from_PDB<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    T_Molecular_covalent_structure_loader_from_PDB<MolecularCovalentStructureBuilder, PDBLineFormat>::
     check_options(std::string& message)const
     {
       for(unsigned i = 0; i < Self::s_pdb_file_names.size(); i++)
@@ -720,13 +692,13 @@ namespace SBL
       return true;
     }
 
-    template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    template <class MolecularCovalentStructureBuilder, class PDBLineFormat>
     bool
-    T_Molecular_covalent_structure_loader_from_PDB<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    T_Molecular_covalent_structure_loader_from_PDB<MolecularCovalentStructureBuilder, PDBLineFormat>::
     load_covalent_structure_from_pdb(const std::string& pdb_file_name)
     {
       this->m_systems.push_back(std::vector<Molecular_system>());
-      PDB_line_selector_one_system selector(Is_loaded_atom(Self::s_is_loaded_water, true, false, (Self::s_loaded_chains.size() >= this->m_systems.size()) ? Self::s_loaded_chains[this->m_systems.size() - 1] : ""));
+      PDB_line_selector_one_system selector(Is_loaded_atom(s_is_loaded_water, true, false, (Self::s_loaded_chains.size() >= this->m_systems.size()) ? Self::s_loaded_chains[this->m_systems.size() - 1] : ""));
       All_atom_system_builder system_builder(this->m_systems.back(), selector.max_nb_systems());
       ESBTL::Line_reader_with_info<PDBLineFormat, PDB_line_selector_one_system, All_atom_system_builder> reader(selector,system_builder);
       bool reading_ok = false;
@@ -789,9 +761,9 @@ namespace SBL
       return reading_ok;
     }
 
-    template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    template <class MolecularCovalentStructureBuilder, class PDBLineFormat>
     bool
-    T_Molecular_covalent_structure_loader_from_PDB<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    T_Molecular_covalent_structure_loader_from_PDB<MolecularCovalentStructureBuilder, PDBLineFormat>::
     load(unsigned verbose, std::ostream& out)
     {
       std::string message;
@@ -815,9 +787,9 @@ namespace SBL
       return true;
     }
 
-    template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    template <class MolecularCovalentStructureBuilder, class PDBLineFormat>
     void
-    T_Molecular_covalent_structure_loader_from_PDB<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    T_Molecular_covalent_structure_loader_from_PDB<MolecularCovalentStructureBuilder, PDBLineFormat>::
     statistics(std::ostream& out)
     {
       out << "Number of loaded covalent structures: " << this->get_number_of_loaded_covalent_structures() << std::endl;
@@ -843,10 +815,10 @@ namespace SBL
     }
 
 
-  template <class ParticleTraits, class MolecularCovalentStructure, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+  template <class MolecularCovalentStructureBuilder, class PDBLineFormat>
   template <class OutputIterator>
   OutputIterator
-  T_Molecular_covalent_structure_loader_from_PDB<ParticleTraits, MolecularCovalentStructure, MolecularCovalentStructureBuilder, PDBLineFormat>::
+  T_Molecular_covalent_structure_loader_from_PDB<MolecularCovalentStructureBuilder, PDBLineFormat>::
   gather_missing_residues(const typename Molecular_system::Model& model, OutputIterator out)const
   {
     for(typename Molecular_system::Model::Chains_const_iterator it = model.chains_begin(); it != model.chains_end(); it++)

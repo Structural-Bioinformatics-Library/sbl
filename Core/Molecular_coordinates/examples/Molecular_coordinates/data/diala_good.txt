@@ -1,0 +1,1 @@
+../data/diala_good.pdb

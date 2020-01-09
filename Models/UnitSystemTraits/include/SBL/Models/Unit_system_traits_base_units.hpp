@@ -149,7 +149,7 @@ namespace SBL {
       static std::string symbol(){return "Q";}
     };
 
-    static Q_electron_base_unit q_electron;
+    // static Q_electron_base_unit q_electron;
     
   } // namespace Models
 

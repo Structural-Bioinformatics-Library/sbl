@@ -145,7 +145,7 @@ namespace SBL {
     public:
 
       template <class Quantity>
-      static const FT& value(const Quantity& q){return q;}
+      static FT value(const Quantity& q){return q;}
       
     };//end class T_Unit_system_traits_none_AKMA
 

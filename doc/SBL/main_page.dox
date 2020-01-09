@@ -26,6 +26,20 @@ topological, and combinatorial aspects. Software development in this
 context is especially challenging due to the interactions between
 these complex models and operations.
 
+<p><b> Overview of the SBL</b></p>
+\anchor fig-intro-sbl-architecture
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/sbl-documentation-architecture.jpg" height="286"/>
+</td></tr>
+<tr><td class="caption"> 
+<b>
+Focus areas for end-users, developers, and contributors.
+</b>
+</td></tr>
+</table>
+</center>
 
 <p><b> Main software components: </b></p>
 <center>
@@ -41,44 +55,26 @@ these complex models and operations.
 </center>
 
 
-<p><b> Resources: </b></p>
-<center>
-<table align="center"  border="1">
-<tr>
-<td>Guides</td>
-<td align="center" title="A guide through the documentation">\ref sbl-documentation-guide</td>
-<td align="center" title="Installation instructions">\ref sbl-installation-guide</td>
-<td></td>
-</tr>
-<tr>
-<td>Tutos</td>
-<td align="center" title="How to use the applications from the  \SBL library, How to navigate across the documentation by means of examples">\ref sbl-end-user-tutorial</td>
-<td align="center" title="Guideline on the development of applications based upon the \SBL library. The aspects discussed span the range from the design of \ref  sbl-core-modules, to the compilation using cmake.">\ref sbl-devel-with-sbl-tutorial</td>
-<td align="center" title="Manual for the contributors of the \SBL library">\ref sbl-manual-contributors "Contributors : Manual"</td>
-</tr>
-<tr>
-<td>Others</td>
-<td align="center" title="Basic concepts and terms used throughout the library">\ref sbl-terminology "Terminology and Concepts"</td>
-<td align="center" title="References mentioned in all packages">\ref citelist "Bibliography"</td>
-<td align="center" title="Data used within the SBL">\ref sbl-data-models </td>
-</tr>
-</table> 
-</center>
+<p><b> Resources for users: </b></p>
 
-<p><b> Overview of the SBL</b></p>
-\anchor fig-intro-sbl-architecture
-<center>
-<table  border="1" class="image">
-<tr><td>
-<IMG align="MIDDLE" src="../fig/sbl-documentation-architecture.jpg" height="286"/>
-</td></tr>
-<tr><td class="caption"> 
-<b>
-Focus areas for end-users, developers, and contributors.
-</b>
-</td></tr>
-</table>
-</center>
+\li Structure of the documentation \ref sbl-documentation-guide
+\li Installation instructions         \ref sbl-installation-guide
+\li End-user applications: how to        \ref sbl-end-user-tutorial
+\li End-user applications: main concepts \ref sbl-applications-concepts
+
+\li Molecules and their representations: terminology and concepts \ref sbl-terminology
+\li Data and data models  within the SBL  \ref sbl-data-models
+
+
+<p><b> Resources for developers and contributors: </b></p>
+
+\li Developing with the \SBL (design, core modules, cmake, etc) \ref sbl-devel-with-sbl-tutorial
+\li Contributing packages to the  \SBL                          \ref sbl-manual-contributors
+
+\li Bibliography \ref citelist "Bibliography"
+
+
+
 
 \section  home-introduction-end-user The SBL for end-users
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}

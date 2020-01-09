@@ -41,8 +41,7 @@ class Potential_energy_amber
   typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info>                                                      Covalent_structure_base;
 
   typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<Covalent_structure_base>                       Covalent_structure_builder;
-  typedef SBL::IO::T_Molecular_covalent_structure_loader_from_PDB<Particle_traits,
-								  Covalent_structure_base, Covalent_structure_builder> Covalent_structure_loader;
+  typedef SBL::IO::T_Molecular_covalent_structure_loader_from_PDB<Covalent_structure_builder> Covalent_structure_loader;
 
   //Parameters definition
   typedef SBL::IO::T_Potential_energy_parameters
