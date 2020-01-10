@@ -1,0 +1,43 @@
+/**
+\sbl_new_GT_package{Frechet_mean_S1, F. Cazals and T. O'Donnell, Computing Frechet mean and p means for points on the unit circle}
+*/
+
+/**
+\sbl_start_package_user_manual{Frechet_mean_S1}
+
+\sbl_add_logo_legend{Frechet_mean_S1}
+
+
+
+\sbl_add_authors{F. Cazals and T. O'Donnell}
+
+\tableofcontents
+
+\section sec-Frechet-S1-intro Introduction
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\li define: up to Eq (4) in the paper
+
+\li illustrate with 2 images: p=2 and another value of p
+
+\li refer to the Notebook provided at the end
+
+\section sec-Frechet-S1-algos Algorithms
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\li Bullet list of 5 lines: sec 3.3 of the paper
+
+\section sec-Frechet-S1-impl Implementation
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\li List the main C++ classes provided
+
+\section sec-Molecular_distances_flexible-using-jupyter   Jupyter demo
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+See the following jupyter notebook:
+\li <a href="../demos/Frechet_mean_S1.ipynb">Jupyter notebook file</a>
+\li  \htmlinclude SBL/Frechet_mean_S1/jupyter.html
+
+\sbl_end_package_user_manual{Frechet_mean_S1}
+*/
