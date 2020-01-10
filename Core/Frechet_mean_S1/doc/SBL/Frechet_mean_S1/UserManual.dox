@@ -135,8 +135,10 @@ may yield the loss or erroneous identification of a local minimum.
 
 This package provides two executables:
 
-\li one
-\li two
+\li sbl-Frechet-mean-using-interval-NT
+\li sbl-Frechet-mean-using-real-value-NT
+
+This corresponds to the two above mentionned kernels.
 
 \section sec-Molecular_distances_flexible-using-jupyter   Jupyter demo
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
