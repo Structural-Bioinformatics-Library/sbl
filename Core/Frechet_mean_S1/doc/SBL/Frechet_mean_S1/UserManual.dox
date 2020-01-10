@@ -15,69 +15,129 @@
 
 \section sec-Frechet-S1-intro Introduction
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-The frechet mean is the point minimizing the sum of square distances. This package enables efficient computation of all local minimas of the function defined by the sum of distances to the power p on the circle of dimension one using angular distances. The minimum of this function for any exponent is referred to as p mean.
 
-Consider \f$n\f$ angles \f$\Theta_0 = \{ \theta_i\}_{i=1,\dots,n}\f$, and
-consider the embedding on an angle onto the unit circle, that is
-\f$X(\theta)=\transpose{(\cos\theta,\sin\theta)}\f$.
-The geodesic distance between two points \f$X(\theta)\f$ and \f$X(\theta_i)\f$
-on \f$S^1\f$, denoted \f$d(\cdot,\cdot)\f$, satisfies
+<p><b> Centers of mass and their generalization.</b>
+<p> 
+The celebrated center of mass of a point set  in a Euclidean space
+is the (a) point minimizing the sum of squared Euclidean to points in
+this set.
 
-\f[
+Similarly, the \latex{Fr\'echet} mean (resp. p-mean) of a point set is
+a metric space is the point minimizing the sum of squared distances
+(resp. p-th powers of distances) to a finite point set.
+
+This package provides a method to compute these quantities
+for points located on the unit circle \eql{S^1}, following
+the algorithm from  \cite cazalsyyyyfrechet .
+
+<p><b> Definitions.</b>
+Consider \eql{n} angles \eql{ \Theta_0 = \{ \theta_1,\dots, \theta_n \}}.
+Also consider the embedding on an angle onto the unit circle, that is
+\eql{X(\theta)=\transpose{(\cos\theta,\sin\theta)}}.
+
+The geodesic distance between the two points \eql{X(\theta)}  and \eql{X(\theta_i)}
+on \eql{S^1},  denoted \eql{d(\cdot,\cdot)}, satisfies
+
+\f{equation}{
 d(X(\theta), X(\theta_i))   = 2 \arcsin\frac{\vvnorm{X(\theta)-X(\theta_i}}{2}.
-\f]
+\f}
+
 
 This distance is also directly expressed using the angles:
 \f[
 d(X(\theta), X(\theta_i)) = \min( \fabs{\theta-\theta_i},  2\pi - \fabs{\theta-\theta_i}).
 \f]
 
-For an integer  \f$p\geq 1\f$, consider the function involving distances to all points, i.e.
-
+For an integer \eql{p\geq 1}, consider the function involving the p-th
+powers of distances to all points, that is
 
 \f[
 \label{eq:Fp}
-F_p(\theta) = \sum_{i=1,\dots,n} f_i(\theta), \text{ with } f_i(\theta)=d^p(X(\theta), X(\theta_i)),
+F_p(\theta) = \sum_{i=1,\dots,n} f_i(\theta), \text{ with } f_i(\theta)=d^p(X(\theta), X(\theta_i)).
 \f]
-whose minimum is denoted
+Consider the minimum of this function, that is
 \f[
 \label{eq:Fp-min}
 \theta^* = \arg\min_{\theta\in[0,2\pi)} F_p(\theta).
 \f]
 
-The value \f$\theta^*\f$ obtained for \f$p=2\f$ corresponds to the frechet
-mean.
+The value \eql{\theta^*}  obtained for \eql{p=2}, corresponds to the\latex{Fr\'echet}  mean.
+For \eql{p>2}, the minimum is the so-called p-mean.
 
+<p><b> Illustrations.</b>
 \sbl_begin_fig{segplot-n4-p2.png, Sum of square distances function, derivative, second order derivative}
-Sample points are in red, their antipodal points on the \f$[0,2\pi)\f$ circle  are in black, minimas are in blue and the larger blue dot is the global minima.
-In blue \f$F_2(\theta)\f$, In green \f$F^'_2(\theta)\f$ and in yellow \f$F^''_2(\theta)\f$.
+
+Sample points are in red, their antipodal points on the \eql{[0,2\pi)}
+circle are in black, minimas are in blue and the larger blue dot is
+the global minima.  In blue \eql{F_2(\theta)}, In green
+\eql{F^{'}_2(\theta)} and in yellow \eql{F^{''}_2(\theta)}.
 \sbl_end_fig
 
-\sbl_begin_fig{segplot-n4-p5.png, Sum of distances to the power 5 function, derivative, second order derivative}
-Sample points are in red, their antipodal points on the \f$[0,2\pi)\f$ circle  are in black, minimas are in blue and the larger blue dot is the global minima.
-In blue \f$F_5(\theta)\f$, In green \f$F^'_5(\theta)\f$ and in yellow \f$F^''_5(\theta)\f$.
+\sbl_begin_fig{segplot-n4-p5.png, Sum of distances to the power 5
+function, derivative, second order derivative} Sample points are in
+red, their antipodal points on the \eql{[0,2\pi)} circle are in black,
+minimas are in blue and the larger blue dot is the global minima.  In
+blue \eql{F_5(\theta)},  In green \eql{F^{'}_5(\theta)} and in yellow
+\eql{F^{''}_5(\theta)}. 
 \sbl_end_fig
 
 
 
-\section sec-Frechet-S1-algos Algorithms
+\section sec-Frechet-S1-algos Algorithm
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-In order to perform efficient computation the algorithm search for minimas while maintaining the constant coefficients of the function and it's derivative. It proceeds as follows
-
-\li Sorting angles in \f$\Theta\f$
-\li Maintaining the polynomials \f$F_p\f$ and \f$F'_p\f$
-\li Identifying the intervals where \f$F'_p\f$ vanishes
-\li Computing the unique root  of \f$F'_p\f$ on such intervals
-\li Evaluating \f$F_p\f$ at local minima
-
-The following property is used for this to work, There is only one minima between two successive antipodal points for p greater than 1 as the second order derivative is strictly positive on these intervals.
 
 
+In short,  the algorithm \cite cazalsyyyyfrechet subdivides the
+unit circle into interval namely circle arcs defined by data points
+and their antipodal values. This set of angles is denoted
+\eql{\Theta}.  These intervals are such that there is at most one
+local minimum of \eql{F_p} on each interval.  To spot these local
+minima efficiently, the algorithm maintains a polynomial expression of
+the function \eql{F_p} and its derivative \eql{F^{'}_p}.  In short,
+the steps are:
+
+
+
+\li Sorting angles in \eql{\Theta}
+\li Maintaining the polynomials \eql{F_p} and \eql{F'_p} at angles in  \eql{\Theta}
+\li Identifying the intervals where \eql{F'_p} vanishes
+\li Computing the unique root  of \eql{F'_p} on such intervals
+\li Evaluating \eql{F_p} at local minima, to maintain the global minimum
+
+Albeit simple, the algorithm is numerically challenging since it deals with 
+piecewise polynomials with transcendental coefficients (involving \eql{\pi}).
 
 \section sec-Frechet-S1-impl Implementation
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-The main computation is done by instanciating SBL::GT::T_Frechet_mean_S1. This class has a template parameter defining predicates and number types. Two kernels are available in the library SBL::GT::Lazy_interval_kernel_for_frechet_mean and SBL::GT::Real_value_kernel_for_frechet_mean, only the first one can guarantee finding the correct list of local minimas as some minimas may be missed
- or created using the Real value kernel. This problem becomes systematic with greater values of p and a greater number of sample angles.
+
+Following the classical design pattern in computational geometry,
+this  package provides a generic implementation, templated by 
+a kernel providing  number types and associated predicates and constructions.
+
+The main class is  SBL::GT::T_Frechet_mean_S1. 
+
+
+Two kernels are provided:
+
+\li  SBL::GT::Real_value_kernel_for_frechet_mean: naive kernel using floating point 
+representations. Therefore, no guarantee on predicates and constructions.
+
+\li SBL::GT::Lazy_interval_kernel_for_frechet_mean: kernel using a
+representation of angles and functions \eql{F_p, F^{'}_p} using
+interval arithmetic. This representations guarantee exact predicates.
+
+Note that in our case, an erroneous evaluation of predicates
+may yield the loss or erroneous identification of a local minimum.
+
+
+\section sec-Frechet-S1-exes Executables
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+This package provides two executables:
+
+\li one
+\li two
+
 \section sec-Molecular_distances_flexible-using-jupyter   Jupyter demo
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
