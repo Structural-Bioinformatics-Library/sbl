@@ -124,7 +124,7 @@ representations. Therefore, no guarantee on predicates and constructions.
 
 \li SBL::GT::Lazy_interval_kernel_for_frechet_mean: kernel using a
 representation of angles and functions \eql{F_p, F^{'}_p} using
-interval arithmetic. This representations guarantee exact predicates.
+interval arithmetic. This representation guarantees exact predicates.
 
 Note that in our case, an erroneous evaluation of predicates
 may yield the loss or erroneous identification of a local minimum.
