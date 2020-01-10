@@ -152,7 +152,7 @@ class Notebook_manager:
             cmd += "%s " % line.rstrip()
         cmd += " -o jupyter-all.html"
         os.system(cmd)
-        print cmd
+        print(cmd)
 
     def join_all_notebooks(self):
         # use ipynb files -- not a good idea since files are too large
@@ -168,7 +168,7 @@ class Notebook_manager:
             cmd += "%s " % line.rstrip()
         cmd += " -o jupyter-all.html"
         os.system(cmd)
-        print cmd
+        print(cmd)
 
     def run(self):
 
