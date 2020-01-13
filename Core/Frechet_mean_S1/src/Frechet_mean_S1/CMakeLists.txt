@@ -9,7 +9,7 @@ if(SBL_FOUND)
   include(${SBL_USE_FILE})  
   
   if(NOT SBL_MISSING_DEPENDENCIES)
-    create_sbl_application(sbl-Frechet-mean)
+    create_sbl_application(sbl-Frechet-mean-using-interval-NT)
   endif()
 endif()
 
