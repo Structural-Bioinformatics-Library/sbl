@@ -48,6 +48,8 @@ struct Parameters{
 };
 
 
+
+// Testing WL on the energy well, using a MS No_overstep only
 class Energy_Well_Simulation_No_Overstep{
 public:
 
@@ -428,7 +430,7 @@ public:
 };
 
 
-
+// todo: Compound -> Combined
 class Energy_Well_Simulation_Compound{
 public:
 
@@ -511,6 +513,7 @@ public:
         Gaussian_Move_Set_Controller<Physical_System::Conformation>::Parameters ms_controller_params_gaussian;
         std::get<1>(ms_controller_params[0].params) = ms_controller_params_gaussian;
 
+	// todo: add comments: <1> uses the tree structure
         std::get<0>(ms_params[0].params).coords_to_remove = {};
         std::get<1>(ms_params[0].params).coords_to_remove = {};
 
