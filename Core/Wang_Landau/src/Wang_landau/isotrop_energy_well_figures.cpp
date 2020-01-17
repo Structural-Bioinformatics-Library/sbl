@@ -8,10 +8,11 @@
 #include <sstream>
 
 
-#include <SBL/CSB/WL_MS.hpp>
-#include <SBL/CSB/Gradient_Move_Set.hpp>
-#include <SBL/CSB/Composition_Move_Set.hpp>
-#include <SBL/CSB/Darting_Move_Set.hpp>
+#include <SBL/CSB/Wang_Landau.hpp>
+#include <SBL/CSB/Gradient_move_set.hpp>
+#include <SBL/CSB/No_overstep_move_set.hpp>
+//#include <SBL/CSB/Composition_move_set.hpp>
+//#include <SBL/CSB/Darting_Move_Set.hpp>
 
 #include "boost/program_options.hpp"
 #include <boost/format.hpp>
@@ -42,6 +43,7 @@ struct Parameters{
     double proba_gaussian;
     double flat_hist;
     double gaussian_sigma;
+    std::string output;
 
     std::string get_filename(){
         return "isotrop_single_well_potential_dim_" + std::to_string(dim) + "_use_cone_" + std::to_string(use_cone)
@@ -64,7 +66,8 @@ public:
         gaussian_sigma(params.gaussian_sigma),
         adaptative(false),
         flat_hist(params.flat_hist),
-        filename(params.get_filename())
+        filename(params.get_filename()),
+        output_prefix(params.output)
     {}
 
 
@@ -161,7 +164,7 @@ public:
 
     using Move_Set_Traits = Gradient_Move_Set_Traits;//Composition_Move_Set_Traits_WL<Move_Set_Selector,Gradient_Move_Set_Traits,Gradient_Move_Set_Traits>;
 
-    template <class Move_Set_Controller_Data>
+    /*template <class Move_Set_Controller_Data>
     class Bin_properties_Custom : public Bin_properties_MS<Move_Set_Controller_Data>{
     public:
 
@@ -172,21 +175,21 @@ public:
     };
 
     template<class Bin_properties>
-    class DS_snapshot_custom : public DS_snapshot_default<Bin_properties>{
+    class DS_snapshot_custom : public T_DS_snapshot_default<Bin_properties>{
     public:
         uint64_t num_steps_mixing = 0;
         uint64_t num_mixing = 0;
         boost::circular_buffer<int> points_history;
         std::vector<std::pair<uint64_t,uint64_t>> climbs;
         std::vector<std::pair<uint64_t,uint64_t>> descents;
-    };
+    };*/
 
     class custom_DS: public T_WL_Data_Structure_MS<typename Physical_System::Conformation,
-            typename Move_Set_Traits::template Controller<typename Physical_System::Conformation>,Bin_properties_Custom,DS_snapshot_custom>{
+            typename Move_Set_Traits::template Controller<typename Physical_System::Conformation>>{
 
     public:
         using Base = T_WL_Data_Structure_MS<typename Physical_System::Conformation,
-        typename Move_Set_Traits::template Controller<typename Physical_System::Conformation>,Bin_properties_Custom,DS_snapshot_custom>;
+        typename Move_Set_Traits::template Controller<typename Physical_System::Conformation>>;
 
         using Base::DS_Interface;
         using Base::DS_snapshot;
@@ -274,7 +277,7 @@ public:
             Snapshot_ptr snap = Base::create_snapshot();
             snap->num_mixing = num_mixing;
             snap->num_steps_mixing = num_steps_mixing;
-            snap->points_history = points_history;
+            //snap->points_history = points_history;
             snap->climbs = climbs;
             snap->descents = descents;
             return snap;
@@ -367,23 +370,23 @@ public:
         WL_Radial WL_test_radial(params_test_adaptative,params_ds,params_phy,ms_controller_params,ms_params);
         WL_test_radial.run_WL(num_steps);
 
-        std::string err_filename = "error_" + filename;
+        std::string err_filename = output_prefix+ "error_" + filename;
         std::ofstream err_file;
         err_file.open (err_filename);
 
-        std::string hist_filename = "history_" + filename;
+        std::string hist_filename = output_prefix+"history_" + filename;
         std::ofstream hist_file;
         hist_file.open (hist_filename);
 
-        std::string climbs_filename = "climbs_" + filename;
+        std::string climbs_filename = output_prefix+"climbs_" + filename;
         std::ofstream climbs_file;
         climbs_file.open (climbs_filename);
 
-        std::string descents_filename = "descents_" + filename;
+        std::string descents_filename = output_prefix+"descents_" + filename;
         std::ofstream descents_file;
         descents_file.open (descents_filename);
 
-        std::string connectivity_filename = "connectivity_" + filename;
+        std::string connectivity_filename = output_prefix+"connectivity_" + filename;
         std::ofstream connectivity_file;
         connectivity_file.open (connectivity_filename);
 
@@ -420,10 +423,10 @@ public:
 
 
             hist_file << snap.ds_snapshot.num_steps << " ";
-            for(int i = 0; i < snap.ds_snapshot.points_history.size();i++){
+            /*for(int i = 0; i < snap.ds_snapshot.points_history.size();i++){
                 hist_file << snap.ds_snapshot.points_history[i] << " ";
                 //std::cout << snap.ds_snapshot.points_history[i] << " ";
-            }
+            }*/
             hist_file << std::endl;
 
             double e = error.convert_to<double>();
@@ -470,6 +473,7 @@ public:
 
     double flat_hist;
 
+    std::string output_prefix;
     std::string filename;
 
     std::vector<std::pair<double,uint64_t>> error_res;
@@ -506,6 +510,7 @@ int main(int argc, char* argv[]){
             ("proba_gaussian", po::value<double>(&params.proba_gaussian)->default_value(0), "probability to use a gaussian move")
             ("gaussian_sigma", po::value<double>(&params.gaussian_sigma)->default_value(0.1), "variance for gaussian move")
             ("flat_hist", po::value<double>(&params.flat_hist)->default_value(0.1), "flat histogram threshold")
+            ("output_prefix",po::value<std::string>(&params.output)->default_value(""),"output prefix")
             ;
 
     po::variables_map vm;

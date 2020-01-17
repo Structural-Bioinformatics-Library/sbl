@@ -11,6 +11,7 @@
 #include <SBL/CSB/Wang_Landau.hpp>
 #include <SBL/CSB/No_overstep_move_set.hpp>
 #include <SBL/CSB/Gaussian_move_set.hpp>
+#include <SBL/CSB/Cone_move_set.hpp>
 
 #include "boost/program_options.hpp"
 #include <boost/numeric/interval.hpp>

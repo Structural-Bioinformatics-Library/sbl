@@ -421,6 +421,7 @@ public:
 
     template<class Conformation>
     using Move_Set = No_Overstep_Move_Set<Conformation>;
+
     template<class Conformation>
     using Controller = No_Overstep_Move_Set_Controller<Conformation>;
 

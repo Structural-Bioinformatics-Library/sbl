@@ -1,5 +1,5 @@
-#ifndef WL_MS
-#define WL_MS
+#ifndef GAUSSIAN_MOVE_SET
+#define GAUSSIAN_MOVE_SET
 
 #include <iostream>
 #include <map>
@@ -17,8 +17,6 @@ struct Gaussian_Move_Stats{
 
     bool move_set_used = false;
 };
-
-//template<class Conformation>
 
 
 //========================================================================================================================================================
@@ -168,15 +166,9 @@ private:
 //========================================================================================================================================================
 //========================================================================================================================================================
 //========================================================================================================================================================
-
-//Physical conformation needs a function get_grad, compute_energy and get_energy and a member data
-//TODO: get_hess?
 template <class Conformation>
 class Gaussian_Move_Set{
 public:
-
-    //typedef typename Physical_Conformation::Data_Type Data_Type;
-    //typedef typename Physical_Conformation::Float_Type Float_Type;
     typedef std::vector<double> Data_Type;
     typedef double Float_Type;
 
@@ -250,6 +242,7 @@ public:
 
     template<class Conformation>
     using Move_Set = Gaussian_Move_Set<Conformation>;
+
     template<class Conformation>
     using Controller = Gaussian_Move_Set_Controller<Conformation>;
 
