@@ -707,6 +707,7 @@ public:
             connectivity_file << std::endl;
         }
         connectivity_file.close();
+        return true;
     }
 
     bool save_histogram(std::string fileName,const auto& snap){
@@ -740,6 +741,7 @@ public:
         }
 
         file.close();
+        return true;
     }
 };
 

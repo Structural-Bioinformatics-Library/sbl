@@ -154,6 +154,8 @@ public:
     }
 
     std::vector<int> update_parameters(auto& WL_DS_Interface){
+        std::vector<int> empty_vec;
+        return empty_vec;
     }
 
 

@@ -1,13 +1,11 @@
 #ifndef NO_OVERSTEP_MOVE_SET
 #define NO_OVERSTEP_MOVE_SET
 
-#include <SBL/CSB/No_Overstep.hpp>
-
 #include <algorithm>
 
 //#include <SBL/CSB/WL_MS.hpp>
 #include <SBL/CSB/Cone_distribution.hpp>
-#include <SBL/CSB/No_Overstep.hpp>
+#include <SBL/CSB/No_overstep.hpp>
 
 struct No_Overstep_Move_Params{
 
@@ -259,6 +257,8 @@ public:
     }
 
     std::vector<int> update_parameters(auto& WL_DS_Interface){
+        std::vector<int> empty_vec;
+        return empty_vec;
     }
 
 
