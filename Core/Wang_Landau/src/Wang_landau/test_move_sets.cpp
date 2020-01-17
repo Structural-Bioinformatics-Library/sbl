@@ -13,6 +13,8 @@
 #include <SBL/CSB/Gaussian_move_set.hpp>
 #include <SBL/CSB/No_overstep_cone_move_set.hpp>
 
+#include "isotrop_energy_well.hpp"
+
 #include "boost/program_options.hpp"
 #include <boost/numeric/interval.hpp>
 #include <boost/circular_buffer.hpp>
@@ -48,6 +50,9 @@ struct Parameters{
 class Energy_Well_Simulation_No_Overstep{
 public:
 
+
+    using Physical_System = Isotrop_Energy_Well_Physical_System;
+
     Energy_Well_Simulation_No_Overstep(Parameters params):
         dimension(params.dim),
         use_cone(params.use_cone),
@@ -62,218 +67,13 @@ public:
     {}
 
 
-    class Physical_System{
-    public:
-
-        class Conformation{
-        public:
-            typedef std::vector<double> Data_Type;
-            typedef double Float_Type;
-
-        public:
-            std::vector<double> data;
-            std::vector<double> grad;
-
-        public:
-            double energy;
-
-        public:
-            double get_energy() const {return energy;}
-            std::vector<double>& get_data(){return data;}
-            const std::vector<double>& get_data()const{return data;}
-
-            std::vector<double>& get_grad(){return grad;}
-            const std::vector<double>& get_grad()const {return grad;}
-
-            double* get_grad_as_C_array(){return grad.data();}
-
-        };
-
-        struct Initial_Parameters{
-            int dimension = 0;
-        };
-
-    public:
-
-        Physical_System(Initial_Parameters params):
-            dim(params.dimension)
-        {
-        }
-
-        void compute_energy(Conformation* conf){
-            double r2 = 0;
-            for(int i = 0 ; i < conf->data.size(); i++){
-                r2+= std::pow(conf->data[i],2);
-            }
-
-            conf->energy = r2;
-
-            for(int i = 0 ; i < conf->data.size(); i++){
-                conf->grad[i] = 2*(conf->data[i]);
-            }
-        }
-
-        virtual bool check_boundary_condition_fast(const Conformation* const pt) final{
-            //TODO non symetric space
-            //return pt->data[0] > 0 && pt->data[0] < 1;
-            return (pt->energy < 1 && pt->energy > 0);
-        }
-
-        virtual bool check_boundary_condition_slow(const Conformation* const pt) final{
-            return true;
-        }
-
-        virtual void get_starting_sample(Conformation* conf) final{
-
-            conf->get_data().resize(dim);
-            conf->get_grad().resize(dim);
-            for(int i =0;i<dim;i++){
-                conf->get_data()[i] = 0;
-            }
-            conf->get_data()[0] = 0.99;
-            compute_energy(conf);
-        }
-
-        unsigned int get_dimension(){
-            return dim;
-        }
-
-        int dim;
-    };
+    using Move_Set_Traits = No_Overstep_Move_Set_Traits;
 
 
-    class Move_Set_Selector{
-    public:
-        std::array<double,2> operator()(auto* const startingConf, auto* const newConformation,
-                        auto& move_params, auto* physical_system) const{
-            std::array<double,2> selector;
-            selector[0] = 0.5;
-            selector[1] = 0.5;
-            return selector;
-        }
-    };
 
-    using Move_Set_Traits = No_Overstep_Move_Set_Traits;//Composition_Move_Set_Traits_WL<Move_Set_Selector,Gradient_Move_Set_Traits,Gradient_Move_Set_Traits>;
-
-
-    class custom_DS: public T_WL_Data_Structure_MS<typename Physical_System::Conformation,
-            typename Move_Set_Traits::template Controller<typename Physical_System::Conformation>>{
-
-    public:
-        using Base = T_WL_Data_Structure_MS<typename Physical_System::Conformation,
-        typename Move_Set_Traits::template Controller<typename Physical_System::Conformation>>;
-
-        using Base::DS_Interface;
-        using Base::DS_snapshot;
-        //using Base::DS_snapshot_ptr;
-
-        /*class DS_snapshot : public Base::DS_snapshot{
-        public:
-            uint64_t num_steps_mixing = 0;
-            uint64_t num_mixing = 0;
-        };
-        typedef std::unique_ptr<DS_snapshot> Snapshot_ptr;*/
-
-        //use constructors from base class (thanks C++11)
-        using Base::T_WL_Data_Structure_MS;
-
-        void update_histogram(const Base::DS_conformation& newpt,const Base::DS_conformation& oldpt,const bool& accepted,const bool& boundary_check, auto& move_stats,
-                              auto& controller){
-            Base::update_histogram(newpt,oldpt,accepted,boundary_check,move_stats,controller);
-
-            /*Base::bin_properties[oldpt.bin_index].rw_trials++;
-            if(boundary_check){
-                if(Base::bin_properties[oldpt.bin_index].rw_connectivity.find(newpt.bin_index) != Base::bin_properties[oldpt.bin_index].rw_connectivity.end()){
-                    Base::bin_properties[oldpt.bin_index].rw_connectivity[newpt.bin_index].first++;
-                    Base::bin_properties[oldpt.bin_index].rw_connectivity[newpt.bin_index].second += accepted;
-                }
-                else{
-                    Base::bin_properties[oldpt.bin_index].rw_connectivity[newpt.bin_index] = {1,accepted};
-                }
-            }
-            else{
-                if(Base::bin_properties[oldpt.bin_index].rw_connectivity.find(-1) != Base::bin_properties[oldpt.bin_index].rw_connectivity.end()){
-                    Base::bin_properties[oldpt.bin_index].rw_connectivity[-1].first++;
-                    Base::bin_properties[oldpt.bin_index].rw_connectivity[-1].second += accepted;
-                }
-                else{
-                    Base::bin_properties[oldpt.bin_index].rw_connectivity[-1] = {1,accepted};
-                }
-            }*/
-
-            /*if(newpt.bin_index > oldpt.bin_index) Base::bin_properties[oldpt.bin_index].rw_trials[2]++;
-            if(newpt.bin_index == oldpt.bin_index) Base::bin_properties[oldpt.bin_index].rw_trials[1]++;
-            if(newpt.bin_index < oldpt.bin_index) Base::bin_properties[oldpt.bin_index].rw_trials[0]++;
-
-            if(newpt.bin_index > oldpt.bin_index) Base::bin_properties[oldpt.bin_index].rw_success[2]+=accepted;
-            if(newpt.bin_index == oldpt.bin_index) Base::bin_properties[oldpt.bin_index].rw_success[1]+=accepted;
-            if(newpt.bin_index < oldpt.bin_index) Base::bin_properties[oldpt.bin_index].rw_success[0]+=accepted;*/
-
-            if(is_mixing){
-                num_steps_mixing++;
-                if(oldpt.bin_index == 0){
-                    is_mixing = false;
-                    num_mixing++;
-                }
-            }
-            else{
-                if(oldpt.bin_index == Base::bin_properties.size()-1){
-                    is_mixing = true;
-                }
-            }
-            if(oldpt.bin_index == Base::bin_properties.size()-1){
-                if(is_climbing){
-                    climbs[climbs.size()-1].second = Base::num_steps;
-                    is_climbing = false;
-                }
-                if(!is_descending){
-                    descents.push_back({Base::num_steps,0});
-                    is_descending = true;
-                }
-            }
-            if(oldpt.bin_index == 0){
-                if(is_descending){
-                    descents[descents.size()-1].second = Base::num_steps;
-                    is_descending = false;
-                }
-                if(!is_climbing){
-                    climbs.push_back({Base::num_steps,0});
-                    is_climbing = true;
-                }
-            }
-            points_history.push_back(oldpt.bin_index);
-        }
-
-        virtual Snapshot_ptr create_snapshot(){
-
-            Snapshot_ptr snap = Base::create_snapshot();
-            snap->num_mixing = num_mixing;
-            snap->num_steps_mixing = num_steps_mixing;
-            //snap->points_history = points_history;
-            snap->climbs = climbs;
-            snap->descents = descents;
-            return snap;
-        }
-
-        uint64_t num_steps_mixing = 0;
-        uint64_t num_mixing = 0;
-        bool is_mixing = false;
-        boost::circular_buffer<int> points_history = boost::circular_buffer<int>(100000);
-        std::vector<std::pair<uint64_t,uint64_t>> climbs;
-        std::vector<std::pair<uint64_t,uint64_t>> descents;
-        bool is_climbing = false;
-        bool is_descending = false;
-    };
-
-
-    typedef T_Wang_Landau<Physical_System,Move_Set_Traits,custom_DS> WL_Radial;
-    //typedef T_Wang_Landau<Physical_System,Move_Set_Traits> WL_Radial;
+    typedef T_Wang_Landau<Physical_System,Move_Set_Traits> WL_Radial;
 
     void run(uint64_t num_steps){
-
-        /*Move_Set_Traits A;
-        Move_Set_Traits::Move_Set<Physical_System::Conformation> B;
-        std::get<0>(B.move_sets);*/
 
         WL_Radial::Parameters params_test_adaptative;
         WL_Radial::Physical_systems_parameters params_phy;
@@ -281,11 +81,7 @@ public:
         WL_Radial::MS_controllers_parameters ms_controller_params;
         WL_Radial::Move_Set_Parameters ms_params;
 
-        //params_phy[0].radius = 0.1;
         params_phy[0].dimension = dimension;
-        //params_phy[0].proba_exploration = proba_exploration;
-        //params_phy[0].adaptative = adaptative;
-        //params_phy[0].proba_cone = proba_cone;
 
         double a = 0;
         double step = 0.1;
@@ -460,173 +256,11 @@ public:
     {}
 
 
-    class Physical_System{
-    public:
+    using Physical_System = Isotrop_Energy_Well_Physical_System;
 
-        class Conformation{
-        public:
-            typedef std::vector<double> Data_Type;
-            typedef double Float_Type;
+    using Move_Set_Traits = No_Overstep_Cone_Move_Set_Traits;
 
-        public:
-            std::vector<double> data;
-            std::vector<double> grad;
-
-        public:
-            double energy;
-
-        public:
-            double get_energy() const {return energy;}
-            std::vector<double>& get_data(){return data;}
-            const std::vector<double>& get_data()const{return data;}
-
-            std::vector<double>& get_grad(){return grad;}
-            const std::vector<double>& get_grad()const {return grad;}
-
-            double* get_grad_as_C_array(){return grad.data();}
-
-        };
-
-        struct Initial_Parameters{
-            int dimension = 0;
-        };
-
-    public:
-
-        Physical_System(Initial_Parameters params):
-            dim(params.dimension)
-        {
-        }
-
-        void compute_energy(Conformation* conf){
-            double r2 = 0;
-            for(int i = 0 ; i < conf->data.size(); i++){
-                r2+= std::pow(conf->data[i],2);
-            }
-
-            conf->energy = r2;
-
-            for(int i = 0 ; i < conf->data.size(); i++){
-                conf->grad[i] = 2*(conf->data[i]);
-            }
-        }
-
-        virtual bool check_boundary_condition_fast(const Conformation* const pt) final{
-            //TODO non symetric space
-            //return pt->data[0] > 0 && pt->data[0] < 1;
-            return (pt->energy < 1 && pt->energy > 0);
-        }
-
-        virtual bool check_boundary_condition_slow(const Conformation* const pt) final{
-            return true;
-        }
-
-        virtual void get_starting_sample(Conformation* conf) final{
-
-            conf->get_data().resize(dim);
-            conf->get_grad().resize(dim);
-            for(int i =0;i<dim;i++){
-                conf->get_data()[i] = 0;
-            }
-            conf->get_data()[0] = 0.99;
-            compute_energy(conf);
-        }
-
-        unsigned int get_dimension(){
-            return dim;
-        }
-
-        int dim;
-    };
-
-
-    using Move_Set_Traits = No_Overstep_Cone_Move_Set_Traits;//Composition_Move_Set_Traits_WL<Move_Set_Selector,Gradient_Move_Set_Traits,Gradient_Move_Set_Traits>;
-
-
-    class custom_DS: public T_WL_Data_Structure_MS<typename Physical_System::Conformation,
-            typename Move_Set_Traits::template Controller<typename Physical_System::Conformation>>{
-
-    public:
-        using Base = T_WL_Data_Structure_MS<typename Physical_System::Conformation,
-        typename Move_Set_Traits::template Controller<typename Physical_System::Conformation>>;
-
-        using Base::DS_Interface;
-        using Base::DS_snapshot;
-        //using Base::DS_snapshot_ptr;
-
-        /*class DS_snapshot : public Base::DS_snapshot{
-        public:
-            uint64_t num_steps_mixing = 0;
-            uint64_t num_mixing = 0;
-        };
-        typedef std::unique_ptr<DS_snapshot> Snapshot_ptr;*/
-
-        //use constructors from base class (thanks C++11)
-        using Base::T_WL_Data_Structure_MS;
-
-        void update_histogram(const Base::DS_conformation& newpt,const Base::DS_conformation& oldpt,const bool& accepted,const bool& boundary_check, auto& move_stats,
-                              auto& controller){
-            Base::update_histogram(newpt,oldpt,accepted,boundary_check,move_stats,controller);
-
-            if(is_mixing){
-                num_steps_mixing++;
-                if(oldpt.bin_index == 0){
-                    is_mixing = false;
-                    num_mixing++;
-                }
-            }
-            else{
-                if(oldpt.bin_index == Base::bin_properties.size()-1){
-                    is_mixing = true;
-                }
-            }
-            if(oldpt.bin_index == Base::bin_properties.size()-1){
-                if(is_climbing){
-                    climbs[climbs.size()-1].second = Base::num_steps;
-                    is_climbing = false;
-                }
-                if(!is_descending){
-                    descents.push_back({Base::num_steps,0});
-                    is_descending = true;
-                }
-            }
-            if(oldpt.bin_index == 0){
-                if(is_descending){
-                    descents[descents.size()-1].second = Base::num_steps;
-                    is_descending = false;
-                }
-                if(!is_climbing){
-                    climbs.push_back({Base::num_steps,0});
-                    is_climbing = true;
-                }
-            }
-            points_history.push_back(oldpt.bin_index);
-        }
-
-        virtual Snapshot_ptr create_snapshot(){
-
-            Snapshot_ptr snap = Base::create_snapshot();
-            snap->num_mixing = num_mixing;
-            snap->num_steps_mixing = num_steps_mixing;
-            //snap->points_history = points_history;
-            snap->climbs = climbs;
-            snap->descents = descents;
-            return snap;
-        }
-
-        uint64_t num_steps_mixing = 0;
-        uint64_t num_mixing = 0;
-        bool is_mixing = false;
-        boost::circular_buffer<int> points_history = boost::circular_buffer<int>(100000);
-        std::vector<std::pair<uint64_t,uint64_t>> climbs;
-        std::vector<std::pair<uint64_t,uint64_t>> descents;
-        bool is_climbing = false;
-        bool is_descending = false;
-    };
-
-
-    typedef T_Wang_Landau<Physical_System,Move_Set_Traits,custom_DS> WL_Radial;
-    //typedef T_Wang_Landau<Physical_System,Move_Set_Traits> WL_Radial;
+    using WL_Radial = T_Wang_Landau<Physical_System,Move_Set_Traits>;
 
     void run(uint64_t num_steps){
 
@@ -818,238 +452,14 @@ public:
         output_prefix(params.output)
     {}
 
-
-    class Physical_System{
-    public:
-
-        class Conformation{
-        public:
-            typedef std::vector<double> Data_Type;
-            typedef double Float_Type;
-
-        public:
-            std::vector<double> data;
-            std::vector<double> grad;
-
-        public:
-            double energy;
-
-        public:
-            double get_energy() const {return energy;}
-            std::vector<double>& get_data(){return data;}
-            const std::vector<double>& get_data()const{return data;}
-
-            std::vector<double>& get_grad(){return grad;}
-            const std::vector<double>& get_grad()const {return grad;}
-
-            double* get_grad_as_C_array(){return grad.data();}
-
-        };
-
-        struct Initial_Parameters{
-            int dimension = 0;
-        };
-
-    public:
-
-        Physical_System(Initial_Parameters params):
-            dim(params.dimension)
-        {
-        }
-
-        void compute_energy(Conformation* conf){
-            double r2 = 0;
-            for(int i = 0 ; i < conf->data.size(); i++){
-                r2+= std::pow(conf->data[i],2);
-            }
-
-            conf->energy = r2;
-
-            for(int i = 0 ; i < conf->data.size(); i++){
-                conf->grad[i] = 2*(conf->data[i]);
-            }
-        }
-
-        virtual bool check_boundary_condition_fast(const Conformation* const pt) final{
-            //TODO non symetric space
-            //return pt->data[0] > 0 && pt->data[0] < 1;
-            return (pt->energy < 1 && pt->energy > 0);
-        }
-
-        virtual bool check_boundary_condition_slow(const Conformation* const pt) final{
-            return true;
-        }
-
-        virtual void get_starting_sample(Conformation* conf) final{
-
-            conf->get_data().resize(dim);
-            conf->get_grad().resize(dim);
-            for(int i =0;i<dim;i++){
-                conf->get_data()[i] = 0;
-            }
-            conf->get_data()[0] = 0.99;
-            compute_energy(conf);
-        }
-
-        unsigned int get_dimension(){
-            return dim;
-        }
-
-        int dim;
-    };
+    using Physical_System = Isotrop_Energy_Well_Physical_System;
 
 
-    class Move_Set_Selector{
-    public:
-        std::array<double,2> operator()(auto* const startingConf, auto* const newConformation,
-                        auto& move_params, auto* physical_system) const{
-            std::array<double,2> selector;
-            selector[0] = 0.5;
-            selector[1] = 0.5;
-            return selector;
-        }
-    };
+    using Move_Set_Traits = Gaussian_Move_Set_Traits;
 
-    using Move_Set_Traits = Gaussian_Move_Set_Traits;//Composition_Move_Set_Traits_WL<Move_Set_Selector,Gradient_Move_Set_Traits,Gradient_Move_Set_Traits>;
-
-    /*template <class Move_Set_Controller_Data>
-    class Bin_properties_Custom : public Bin_properties_MS<Move_Set_Controller_Data>{
-    public:
-
-        //std::unordered_map<int,std::pair<uint64_t,uint64_t>> rw_connectivity;
-        //uint64_t rw_trials;
-        //std::array<uint64_t,3> rw_trials = {0,0,0}; //down same up
-        //std::array<uint64_t,3> rw_success = {0,0,0};
-    };
-
-    template<class Bin_properties>
-    class DS_snapshot_custom : public T_DS_snapshot_default<Bin_properties>{
-    public:
-        uint64_t num_steps_mixing = 0;
-        uint64_t num_mixing = 0;
-        boost::circular_buffer<int> points_history;
-        std::vector<std::pair<uint64_t,uint64_t>> climbs;
-        std::vector<std::pair<uint64_t,uint64_t>> descents;
-    };*/
-
-    class custom_DS: public T_WL_Data_Structure_MS<typename Physical_System::Conformation,
-            typename Move_Set_Traits::template Controller<typename Physical_System::Conformation>>{
-
-    public:
-        using Base = T_WL_Data_Structure_MS<typename Physical_System::Conformation,
-        typename Move_Set_Traits::template Controller<typename Physical_System::Conformation>>;
-
-        using Base::DS_Interface;
-        using Base::DS_snapshot;
-        //using Base::DS_snapshot_ptr;
-
-        /*class DS_snapshot : public Base::DS_snapshot{
-        public:
-            uint64_t num_steps_mixing = 0;
-            uint64_t num_mixing = 0;
-        };
-        typedef std::unique_ptr<DS_snapshot> Snapshot_ptr;*/
-
-        //use constructors from base class (thanks C++11)
-        using Base::T_WL_Data_Structure_MS;
-
-        void update_histogram(const Base::DS_conformation& newpt,const Base::DS_conformation& oldpt,const bool& accepted,const bool& boundary_check, auto& move_stats,
-                              auto& controller){
-            Base::update_histogram(newpt,oldpt,accepted,boundary_check,move_stats,controller);
-
-            /*Base::bin_properties[oldpt.bin_index].rw_trials++;
-            if(boundary_check){
-                if(Base::bin_properties[oldpt.bin_index].rw_connectivity.find(newpt.bin_index) != Base::bin_properties[oldpt.bin_index].rw_connectivity.end()){
-                    Base::bin_properties[oldpt.bin_index].rw_connectivity[newpt.bin_index].first++;
-                    Base::bin_properties[oldpt.bin_index].rw_connectivity[newpt.bin_index].second += accepted;
-                }
-                else{
-                    Base::bin_properties[oldpt.bin_index].rw_connectivity[newpt.bin_index] = {1,accepted};
-                }
-            }
-            else{
-                if(Base::bin_properties[oldpt.bin_index].rw_connectivity.find(-1) != Base::bin_properties[oldpt.bin_index].rw_connectivity.end()){
-                    Base::bin_properties[oldpt.bin_index].rw_connectivity[-1].first++;
-                    Base::bin_properties[oldpt.bin_index].rw_connectivity[-1].second += accepted;
-                }
-                else{
-                    Base::bin_properties[oldpt.bin_index].rw_connectivity[-1] = {1,accepted};
-                }
-            }*/
-
-            /*if(newpt.bin_index > oldpt.bin_index) Base::bin_properties[oldpt.bin_index].rw_trials[2]++;
-            if(newpt.bin_index == oldpt.bin_index) Base::bin_properties[oldpt.bin_index].rw_trials[1]++;
-            if(newpt.bin_index < oldpt.bin_index) Base::bin_properties[oldpt.bin_index].rw_trials[0]++;
-
-            if(newpt.bin_index > oldpt.bin_index) Base::bin_properties[oldpt.bin_index].rw_success[2]+=accepted;
-            if(newpt.bin_index == oldpt.bin_index) Base::bin_properties[oldpt.bin_index].rw_success[1]+=accepted;
-            if(newpt.bin_index < oldpt.bin_index) Base::bin_properties[oldpt.bin_index].rw_success[0]+=accepted;*/
-
-            if(is_mixing){
-                num_steps_mixing++;
-                if(oldpt.bin_index == 0){
-                    is_mixing = false;
-                    num_mixing++;
-                }
-            }
-            else{
-                if(oldpt.bin_index == Base::bin_properties.size()-1){
-                    is_mixing = true;
-                }
-            }
-            if(oldpt.bin_index == Base::bin_properties.size()-1){
-                if(is_climbing){
-                    climbs[climbs.size()-1].second = Base::num_steps;
-                    is_climbing = false;
-                }
-                if(!is_descending){
-                    descents.push_back({Base::num_steps,0});
-                    is_descending = true;
-                }
-            }
-            if(oldpt.bin_index == 0){
-                if(is_descending){
-                    descents[descents.size()-1].second = Base::num_steps;
-                    is_descending = false;
-                }
-                if(!is_climbing){
-                    climbs.push_back({Base::num_steps,0});
-                    is_climbing = true;
-                }
-            }
-            points_history.push_back(oldpt.bin_index);
-        }
-
-        virtual Snapshot_ptr create_snapshot(){
-
-            Snapshot_ptr snap = Base::create_snapshot();
-            snap->num_mixing = num_mixing;
-            snap->num_steps_mixing = num_steps_mixing;
-            //snap->points_history = points_history;
-            snap->climbs = climbs;
-            snap->descents = descents;
-            return snap;
-        }
-
-        uint64_t num_steps_mixing = 0;
-        uint64_t num_mixing = 0;
-        bool is_mixing = false;
-        boost::circular_buffer<int> points_history = boost::circular_buffer<int>(100000);
-        std::vector<std::pair<uint64_t,uint64_t>> climbs;
-        std::vector<std::pair<uint64_t,uint64_t>> descents;
-        bool is_climbing = false;
-        bool is_descending = false;
-    };
-
-
-    typedef T_Wang_Landau<Physical_System,Move_Set_Traits,custom_DS> WL_Radial;
-    //typedef T_Wang_Landau<Physical_System,Move_Set_Traits> WL_Radial;
+    using WL_Radial = T_Wang_Landau<Physical_System,Move_Set_Traits>;
 
     void run(uint64_t num_steps){
-
-        /*Move_Set_Traits A;
-        Move_Set_Traits::Move_Set<Physical_System::Conformation> B;
-        std::get<0>(B.move_sets);*/
 
         WL_Radial::Parameters params_test_adaptative;
         WL_Radial::Physical_systems_parameters params_phy;
@@ -1057,11 +467,7 @@ public:
         WL_Radial::MS_controllers_parameters ms_controller_params;
         WL_Radial::Move_Set_Parameters ms_params;
 
-        //params_phy[0].radius = 0.1;
         params_phy[0].dimension = dimension;
-        //params_phy[0].proba_exploration = proba_exploration;
-        //params_phy[0].adaptative = adaptative;
-        //params_phy[0].proba_cone = proba_cone;
 
         double a = 0;
         double step = 0.1;
@@ -1084,7 +490,6 @@ public:
         params_ds.base_ds_params.energy_levels_continuous = true;
         params_ds.base_ds_params.new_bins_size = 0.1;
 
-        //using ctrl_params_grad = decltype(std::get<0>(ms_params[0].params));
 
         Gaussian_Move_Set_Controller<Physical_System::Conformation>::Parameters ms_controller_params_;
 
