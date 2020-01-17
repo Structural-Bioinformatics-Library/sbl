@@ -12,6 +12,7 @@
 #include <SBL/CSB/No_overstep_move_set.hpp>
 #include <SBL/CSB/Gaussian_move_set.hpp>
 #include <SBL/CSB/No_overstep_cone_move_set.hpp>
+#include <SBL/CSB/Composed_move_set.hpp>
 
 #include "isotrop_energy_well.hpp"
 
@@ -71,15 +72,15 @@ public:
 
 
 
-    typedef T_Wang_Landau<Physical_System,Move_Set_Traits> WL_Radial;
+    typedef T_Wang_Landau<Physical_System,Move_Set_Traits> WL;
 
     void run(uint64_t num_steps){
 
-        WL_Radial::Parameters params_test_adaptative;
-        WL_Radial::Physical_systems_parameters params_phy;
-        WL_Radial::WL_DS_Parameters params_ds;
-        WL_Radial::MS_controllers_parameters ms_controller_params;
-        WL_Radial::Move_Set_Parameters ms_params;
+        WL::Parameters params_test_adaptative;
+        WL::Physical_systems_parameters params_phy;
+        WL::WL_DS_Parameters params_ds;
+        WL::MS_controllers_parameters ms_controller_params;
+        WL::Move_Set_Parameters ms_params;
 
         params_phy[0].dimension = dimension;
 
@@ -120,7 +121,7 @@ public:
 
         params_test_adaptative.roll_back_check_frequency = 2000;
         //params_test.WL_DS_params
-        WL_Radial WL_test_radial(params_test_adaptative,params_ds,params_phy,ms_controller_params,ms_params);
+        WL WL_test_radial(params_test_adaptative,params_ds,params_phy,ms_controller_params,ms_params);
         WL_test_radial.run_WL(num_steps);
 
         std::string err_filename = output_prefix+ "error_" + filename;
@@ -260,16 +261,16 @@ public:
 
     using Move_Set_Traits = No_Overstep_Cone_Move_Set_Traits;
 
-    using WL_Radial = T_Wang_Landau<Physical_System,Move_Set_Traits>;
+    using WL = T_Wang_Landau<Physical_System,Move_Set_Traits>;
 
     void run(uint64_t num_steps){
 
 
-        WL_Radial::Parameters params_test_adaptative;
-        WL_Radial::Physical_systems_parameters params_phy;
-        WL_Radial::WL_DS_Parameters params_ds;
-        WL_Radial::MS_controllers_parameters ms_controller_params;
-        WL_Radial::Move_Set_Parameters ms_params;
+        WL::Parameters params_test_adaptative;
+        WL::Physical_systems_parameters params_phy;
+        WL::WL_DS_Parameters params_ds;
+        WL::MS_controllers_parameters ms_controller_params;
+        WL::Move_Set_Parameters ms_params;
 
         params_phy[0].dimension = dimension;
 
@@ -314,7 +315,214 @@ public:
 
         params_test_adaptative.roll_back_check_frequency = 2000;
         //params_test.WL_DS_params
-        WL_Radial WL_test_radial(params_test_adaptative,params_ds,params_phy,ms_controller_params,ms_params);
+        WL WL_test_radial(params_test_adaptative,params_ds,params_phy,ms_controller_params,ms_params);
+        WL_test_radial.run_WL(num_steps);
+
+        std::string err_filename = output_prefix+ "error_" + filename;
+        std::ofstream err_file;
+        err_file.open (err_filename);
+
+        std::string hist_filename = output_prefix+"history_" + filename;
+        std::ofstream hist_file;
+        hist_file.open (hist_filename);
+
+        std::string climbs_filename = output_prefix+"climbs_" + filename;
+        std::ofstream climbs_file;
+        climbs_file.open (climbs_filename);
+
+        std::string descents_filename = output_prefix+"descents_" + filename;
+        std::ofstream descents_file;
+        descents_file.open (descents_filename);
+
+        std::string connectivity_filename = output_prefix+"connectivity_" + filename;
+        std::ofstream connectivity_file;
+        connectivity_file.open (connectivity_filename);
+
+        for (auto &snap : WL_test_radial.get_snapshots()){
+
+            boost::multiprecision::mpfr_float max = 0;
+            std::vector<boost::multiprecision::mpfr_float> log_theta(snap.ds_snapshot.bin_properties.size());
+            for(int i = 0; i < snap.ds_snapshot.bin_properties.size(); i++){
+                log_theta[i] = boost::multiprecision::mpfr_float(snap.ds_snapshot.bin_properties[i].density);
+            }
+
+            //rescaling so that we don't get infinity
+            for (int i = 0; i < snap.ds_snapshot.bin_properties.size(); i++){
+                if(max < log_theta[i]) max = log_theta[i];
+            }
+
+            boost::multiprecision::mpfr_float tot = 0;
+            for (int i = 0; i < snap.ds_snapshot.bin_properties.size(); i++){
+                tot = tot + boost::multiprecision::exp(log_theta[i] - max);
+            }
+
+            boost::multiprecision::mpfr_float error = 0;
+            for(int i = 0; i < snap.ds_snapshot.bin_properties.size();i++){
+                double bin_up = snap.ds_snapshot.bin_ranges[i].second;
+                double bin_down = snap.ds_snapshot.bin_ranges[i].first;
+                boost::multiprecision::mpfr_float proba = std::pow(bin_up,dimension/2.) - std::pow(bin_down,dimension/2.);
+                boost::multiprecision::mpfr_float estimated = boost::multiprecision::exp(log_theta[i] - max) / tot;
+                //std::cout << estimated << " " << proba << std::endl;
+                error += boost::multiprecision::abs(estimated - proba)/proba;// + boost::multiprecision::abs(estimated - proba)/estimated;
+            }
+            error = error / snap.ds_snapshot.bin_properties.size();
+            //std::cout << "step " << snap.ds_snapshot.num_steps << " error " << error << std::endl;
+            err_file << snap.ds_snapshot.num_steps << " " << error.convert_to<double>() << std::endl;
+
+
+            hist_file << snap.ds_snapshot.num_steps << " ";
+            /*for(int i = 0; i < snap.ds_snapshot.points_history.size();i++){
+                hist_file << snap.ds_snapshot.points_history[i] << " ";
+                //std::cout << snap.ds_snapshot.points_history[i] << " ";
+            }*/
+            hist_file << std::endl;
+
+            double e = error.convert_to<double>();
+            error_res.push_back({e,snap.ds_snapshot.num_steps});
+        }
+
+        //last snapshot for climbs and stuff:
+        auto snap = WL_test_radial.get_snapshots()[WL_test_radial.get_snapshots().size()-1];
+        for(auto c: snap.ds_snapshot.climbs){
+            if(c.second > 0)
+                climbs_file << c.first << " " << c.second << std::endl;
+        }
+        for(auto c: snap.ds_snapshot.descents){
+            if(c.second > 0)
+                descents_file << c.first << " " << c.second << std::endl;
+        }
+
+        for(int i =0; i< snap.ds_snapshot.bin_properties.size();i++){
+            connectivity_file << snap.ds_snapshot.bin_ranges[i].first << " " << snap.ds_snapshot.bin_ranges[i].second
+                              << " " << snap.ds_snapshot.bin_properties[i].rw_trials << " ";
+            for(auto& c : snap.ds_snapshot.bin_properties[i].rw_connectivity){
+                connectivity_file << c.first << " " << c.second.first << " " << c.second.second << " ";
+            }
+            connectivity_file << std::endl;
+        }
+
+
+        err_file.close();
+        hist_file.close();
+        climbs_file.close();
+        descents_file.close();
+        connectivity_file.close();
+
+    }
+
+    int dimension;
+    bool use_cone;
+    bool allow_splitting;
+
+    double proba_cone;
+    double proba_exploration;
+    double gaussian_sigma;
+    bool adaptative;
+
+    double flat_hist;
+
+    std::string output_prefix;
+    std::string filename;
+
+    std::vector<std::pair<double,uint64_t>> error_res;
+};
+
+
+
+class Energy_Well_Simulation_Compound{
+public:
+
+    Energy_Well_Simulation_Compound(Parameters params):
+        dimension(params.dim),
+        use_cone(params.use_cone),
+        allow_splitting(params.allow_split),
+        proba_cone(params.proba_cone),
+        proba_exploration(params.proba_gaussian),
+        gaussian_sigma(params.gaussian_sigma),
+        adaptative(false),
+        flat_hist(params.flat_hist),
+        filename(params.get_filename()),
+        output_prefix(params.output)
+    {}
+
+
+    using Physical_System = Isotrop_Energy_Well_Physical_System;
+
+
+
+    //here, we choose to use the Gaussian move set with probability 1/2.
+    class Move_Set_Selector{
+    public:
+        std::array<double,2> operator()(auto* const startingConf, auto* const newConformation,
+                        auto& move_params, auto* physical_system,auto move_sets) const{
+            std::array<double,2> selector;
+            selector[0] = 0.5;
+            selector[1] = 0.5;
+            return selector;
+        }
+    };
+
+    //in the composition data structures, indice 0 zill be no_overstep, indice 1 for Gaussian
+    using Move_Set_Traits = Composition_Move_Set_Traits_WL<Move_Set_Selector,No_Overstep_Cone_Move_Set_Traits,Gaussian_Move_Set_Traits>;
+
+    using WL = T_Wang_Landau<Physical_System,Move_Set_Traits>;
+
+    void run(uint64_t num_steps){
+
+
+        WL::Parameters params_test_adaptative;
+        WL::Physical_systems_parameters params_phy;
+        WL::WL_DS_Parameters params_ds;
+        WL::MS_controllers_parameters ms_controller_params;
+        WL::Move_Set_Parameters ms_params;
+
+        params_phy[0].dimension = dimension;
+
+
+        double a = 0;
+        double step = 0.1;
+        double b = a + step;
+
+        double epsilon = 0.00001;
+        while(a<1 - epsilon){
+            params_ds.base_ds_params.initial_bins.push_back({a,b});
+            a = b;
+            b = a +step;
+        }
+
+
+        params_ds.base_ds_params.gamma_0 = 1;
+        params_ds.base_ds_params.learning_rate = -1;
+        params_ds.base_ds_params.histo_check_frequency = 100;
+        params_ds.base_ds_params.flat_histogram_threshold = flat_hist;
+        params_ds.base_ds_params.density_updater_type = 2;
+        params_ds.base_ds_params.accept_new_bins = true;
+        params_ds.base_ds_params.energy_levels_continuous = true;
+        params_ds.base_ds_params.new_bins_size = 0.1;
+
+        //using ctrl_params_grad = decltype(std::get<0>(ms_params[0].params));
+
+        No_Overstep_Cone_Move_Set_Controller<Physical_System::Conformation>::Parameters ms_controller_params_no_overstep;
+        ms_controller_params_no_overstep.proba_cone = 0.1;
+        ms_controller_params_no_overstep.use_cone = true;
+        ms_controller_params_no_overstep.reduced_dimension = dimension;
+        std::get<0>(ms_controller_params[0].params) = ms_controller_params_no_overstep;
+
+        Gaussian_Move_Set_Controller<Physical_System::Conformation>::Parameters ms_controller_params_gaussian;
+        std::get<1>(ms_controller_params[0].params) = ms_controller_params_gaussian;
+
+        std::get<0>(ms_params[0].params).coords_to_remove = {};
+        std::get<1>(ms_params[0].params).coords_to_remove = {};
+
+
+        params_test_adaptative.save_type = DoS_save_frequency_type::Log_scale;
+        params_ds.base_ds_params.save_events = false;
+        params_test_adaptative.save_rate = 1.005;
+        params_test_adaptative.debug_display_rate = 100000;
+
+        params_test_adaptative.roll_back_check_frequency = 2000;
+        //params_test.WL_DS_params
+        WL WL_test_radial(params_test_adaptative,params_ds,params_phy,ms_controller_params,ms_params);
         WL_test_radial.run_WL(num_steps);
 
         std::string err_filename = output_prefix+ "error_" + filename;
@@ -433,9 +641,6 @@ public:
 
 
 
-
-
-
 class Energy_Well_Simulation_Gaussian{
 public:
 
@@ -457,15 +662,15 @@ public:
 
     using Move_Set_Traits = Gaussian_Move_Set_Traits;
 
-    using WL_Radial = T_Wang_Landau<Physical_System,Move_Set_Traits>;
+    using WL = T_Wang_Landau<Physical_System,Move_Set_Traits>;
 
     void run(uint64_t num_steps){
 
-        WL_Radial::Parameters params_test_adaptative;
-        WL_Radial::Physical_systems_parameters params_phy;
-        WL_Radial::WL_DS_Parameters params_ds;
-        WL_Radial::MS_controllers_parameters ms_controller_params;
-        WL_Radial::Move_Set_Parameters ms_params;
+        WL::Parameters params_test_adaptative;
+        WL::Physical_systems_parameters params_phy;
+        WL::WL_DS_Parameters params_ds;
+        WL::MS_controllers_parameters ms_controller_params;
+        WL::Move_Set_Parameters ms_params;
 
         params_phy[0].dimension = dimension;
 
@@ -505,7 +710,7 @@ public:
 
         params_test_adaptative.roll_back_check_frequency = 2000;
         //params_test.WL_DS_params
-        WL_Radial WL_test_radial(params_test_adaptative,params_ds,params_phy,ms_controller_params,ms_params);
+        WL WL_test_radial(params_test_adaptative,params_ds,params_phy,ms_controller_params,ms_params);
         WL_test_radial.run_WL(num_steps);
 
         std::string err_filename = output_prefix+ "error_" + filename;
@@ -662,7 +867,8 @@ int main(int argc, char* argv[]){
     Energy_Well_Simulation_No_Overstep sim(params);
     Energy_Well_Simulation_Gaussian sim2(params);
     Energy_Well_Simulation_No_Overstep_Cone sim3(params);
-    sim3.run(params.num_steps);
+    Energy_Well_Simulation_Compound sim4(params);
+    sim4.run(params.num_steps);
 
     //return -1;
 

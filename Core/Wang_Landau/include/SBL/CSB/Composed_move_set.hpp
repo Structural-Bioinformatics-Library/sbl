@@ -3,8 +3,7 @@
 
 #include <algorithm>
 
-#include <SBL/CSB/WL_MS.hpp>
-
+#include <SBL/CSB/WL_data_structure.hpp>
 // metaprogramming tricks from here: https://codereview.stackexchange.com/questions/173564/implementation-of-static-for-to-iterate-over-elements-of-stdtuple-using-c17
 //TODO:license?
 
@@ -108,7 +107,7 @@ public:
         //return ds->bin_properties[index].MS_info;
     }
 
-    Bin_properties_Default& get_general_bin_info(int index){
+    Bin_properties_Internal& get_general_bin_info(int index){
         return ds.get_general_bin_info(index);
         //return ds->bin_properties[index];
     }
