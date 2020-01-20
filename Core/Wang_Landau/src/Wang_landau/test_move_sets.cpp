@@ -69,7 +69,6 @@ public:
         proba_cone(params.proba_cone),
         proba_gaussian(params.proba_gaussian),
         gaussian_sigma(params.gaussian_sigma),
-        adaptative(false),
         flat_hist(params.flat_hist),
         filename(params.get_filename()),
         output_prefix(params.output)
@@ -220,7 +219,6 @@ public:
     double proba_cone;
     double proba_gaussian;
     double gaussian_sigma;
-    bool adaptative;
 
     double flat_hist;
 
