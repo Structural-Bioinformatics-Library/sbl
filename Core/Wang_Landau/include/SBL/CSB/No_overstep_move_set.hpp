@@ -5,7 +5,7 @@
 
 //#include <SBL/CSB/WL_MS.hpp>
 #include <SBL/CSB/Cone_distribution.hpp>
-#include <SBL/CSB/No_overstep.hpp>
+#include <SBL/CSB/No_overstep_1D.hpp>
 
 struct No_Overstep_Move_Params{
 

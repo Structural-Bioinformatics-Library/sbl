@@ -743,6 +743,64 @@ public:
         file.close();
         return true;
     }
+
+    std::vector<std::pair<Bin_energy_range,boost::multiprecision::mpfr_float>> get_histogram(const auto& snap){
+
+        std::vector<std::pair<Bin_energy_range,boost::multiprecision::mpfr_float>> histogram;
+        histogram.resize(snap.ds_snapshot.bin_properties.size());
+
+        boost::multiprecision::mpfr_float max = 0;
+        std::vector<boost::multiprecision::mpfr_float> log_theta(snap.ds_snapshot.bin_properties.size());
+        for(int i = 0; i < snap.ds_snapshot.bin_properties.size(); i++){
+            log_theta[i] = boost::multiprecision::mpfr_float(snap.ds_snapshot.bin_properties[i].density);
+        }
+
+        //rescaling so that we don't get infinity
+        for (int i = 0; i < snap.ds_snapshot.bin_properties.size(); i++){
+            if(max < log_theta[i]) max = log_theta[i];
+        }
+
+        boost::multiprecision::mpfr_float tot = 0;
+        for (int i = 0; i < snap.ds_snapshot.bin_properties.size(); i++){
+            tot = tot + boost::multiprecision::exp(log_theta[i] - max);
+        }
+
+        boost::multiprecision::mpfr_float integral_res = 0;
+        //boost::multiprecision::mpfr_float error = 0;
+        for(int i = 0; i < snap.ds_snapshot.bin_properties.size();i++){
+            double bin_up = snap.ds_snapshot.bin_ranges[i].second;
+            double bin_down = snap.ds_snapshot.bin_ranges[i].first;
+            boost::multiprecision::mpfr_float estimated = boost::multiprecision::exp(log_theta[i] - max) / tot;
+            histogram[i] = {{bin_down,bin_up},estimated};
+        }
+
+        return histogram;
+    }
+
+
+    bool save_climbs(std::string fileName,const auto& snap){
+
+        std::ofstream climbs_file;
+        climbs_file.open (fileName);
+        for(auto c: snap.ds_snapshot.climbs){
+            if(c.second > 0)
+                climbs_file << c.first << " " << c.second << std::endl;
+        }
+        climbs_file.close();
+        return true;
+    }
+
+    bool save_descents(std::string fileName,const auto& snap){
+
+        std::ofstream descents_file;
+        descents_file.open (fileName);
+        for(auto c: snap.ds_snapshot.descents){
+            if(c.second > 0)
+                descents_file << c.first << " " << c.second << std::endl;
+        }
+        descents_file.close();
+        return true;
+    }
 };
 
 
