@@ -12,7 +12,7 @@
 #include <SBL/CSB/No_overstep_move_set.hpp>
 #include <SBL/CSB/Gaussian_move_set.hpp>
 #include <SBL/CSB/No_overstep_cone_move_set.hpp>
-#include <SBL/CSB/Composed_move_set.hpp>
+#include <SBL/CSB/Combined_move_set.hpp>
 
 #include "isotrop_energy_well_physical_system.hpp"
 
@@ -332,13 +332,13 @@ public:
 double Move_Set_Selector::proba_gaussian = 0.5;
 
 //in the composition data structures, indice 0 zill be no_overstep, indice 1 for Gaussian
-using Combined_Move_Set_Traits = Composition_Move_Set_Traits_WL<Move_Set_Selector,No_Overstep_Cone_Move_Set_Traits,Gaussian_Move_Set_Traits>;
+using Combined_MS_Traits = Combined_Move_Set_Traits_WL<Move_Set_Selector,No_Overstep_Cone_Move_Set_Traits,Gaussian_Move_Set_Traits>;
 
-class Isotrop_Energy_Well_Simulation_Combined: public Isotrop_Energy_Well_Simulation<Combined_Move_Set_Traits>{
+class Isotrop_Energy_Well_Simulation_Combined: public Isotrop_Energy_Well_Simulation<Combined_MS_Traits>{
 public:
 
     //first, we don't want to redeclare the constructor, so we let C++ do it for us
-    using Isotrop_Energy_Well_Simulation<Combined_Move_Set_Traits>::Isotrop_Energy_Well_Simulation;
+    using Isotrop_Energy_Well_Simulation<Combined_MS_Traits>::Isotrop_Energy_Well_Simulation;
 
     virtual typename WL::MS_controllers_parameters set_ms_controller_params(){
 
