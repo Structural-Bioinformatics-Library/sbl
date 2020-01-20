@@ -1,5 +1,5 @@
-#ifndef COMPOSITION_MOVE_SET_HPP
-#define COMPOSITION_MOVE_SET_HPP
+#ifndef COMBINED_MOVE_SET_HPP
+#define COMBINED_MOVE_SET_HPP
 
 #include <algorithm>
 
@@ -9,19 +9,19 @@
 
 
 
-template <class Conformation,class ... Move_Set_Traits> struct Composition_Move_Params;
-template <class Conformation,class ... Move_Set_Traits> struct Composition_Move_Stats;
-template <class WL_DS_Interface,int i> class Composition_WL_Move_Set_Data_Interface;
+template <class Conformation,class ... Move_Set_Traits> struct Combined_Move_Params;
+template <class Conformation,class ... Move_Set_Traits> struct Combined_Move_Stats;
+template <class WL_DS_Interface,int i> class Combined_WL_Move_Set_Data_Interface;
 
-template <template<class Base_Data_Interface,int i> class Composition_Move_Set_Data_Interface, class Conformation, class ... Move_Set_Traits> class Composition_Move_Set_Controller;
+template <template<class Base_Data_Interface,int i> class Combined_Move_Set_Data_Interface, class Conformation, class ... Move_Set_Traits> class Combined_Move_Set_Controller;
 
 template <class Conformation, class Move_Set_Selector, class ... Move_Set_Traits>
-class Composition_Move_Set;
+class Combined_Move_Set;
 
-template<template<class Base_Data_Interface,int i> class Composition_Move_Set_Data_Interface,class Move_Set_Selector, class ... Move_Set_Traits> class Composition_Move_Set_Traits;
+template<template<class Base_Data_Interface,int i> class Combined_Move_Set_Data_Interface,class Move_Set_Selector, class ... Move_Set_Traits> class Combined_Move_Set_Traits;
 
 template<class Move_Set_Selector, class ... Move_Set_Traits>
-using Composition_Move_Set_Traits_WL = Composition_Move_Set_Traits<Composition_WL_Move_Set_Data_Interface, Move_Set_Selector,Move_Set_Traits...>;
+using Combined_Move_Set_Traits_WL = Combined_Move_Set_Traits<Combined_WL_Move_Set_Data_Interface, Move_Set_Selector,Move_Set_Traits...>;
 
 
 //!
@@ -71,7 +71,7 @@ void for_each(Tuple&& tuple, F&& f) {
 //! \brief Collect into a tuple the params of all move sets
 //! 
 template <class Conformation,class ... Move_Set_Traits>
-struct Composition_Move_Params{
+struct Combined_Move_Params{
 
     std::tuple<typename Move_Set_Traits::template Move_Set<Conformation>::Move_Params...> move_params;
 };
@@ -80,7 +80,7 @@ struct Composition_Move_Params{
 //! \brief Collect into a tuple the stats of all move sets
 //! 
 template <class Conformation,class ... Move_Set_Traits>
-struct Composition_Move_Stats{
+struct Combined_Move_Stats{
 
     std::tuple<typename Move_Set_Traits::template Move_Set<Conformation>::Move_Stats...> move_stats;
 };
@@ -94,9 +94,9 @@ struct Composition_Move_Stats{
 //! class on top on the interface, to access the data of the i-th MS
 //!
 template <class WL_DS_Interface,int i>
-class Composition_WL_Move_Set_Data_Interface{
+class Combined_WL_Move_Set_Data_Interface{
 public:
-    Composition_WL_Move_Set_Data_Interface(WL_DS_Interface wl_ds):ds(wl_ds){}
+    Combined_WL_Move_Set_Data_Interface(WL_DS_Interface wl_ds):ds(wl_ds){}
 
     Bin_energy_range& get_bin_range(int index){
         return ds.get_bin_range(index);
@@ -131,8 +131,8 @@ private:
     WL_DS_Interface ds;
 };
 
-/*template <template<class Base_Data_Interface,int i> class Composition_Move_Set_Data_Interface, class ... Move_Set_Traits>
-class Composition_Move_Set_Data_Updater{
+/*template <template<class Base_Data_Interface,int i> class Combined_Move_Set_Data_Interface, class ... Move_Set_Traits>
+class Combined_Move_Set_Data_Updater{
 public:
 
     class Move_Set_Data{
@@ -142,13 +142,13 @@ public:
 
 
     void update_info(const auto& newpt,const auto& oldpt,
-                     const bool& accepted,const bool& boundary_check, Composition_Move_Stats<Move_Set_Traits...>& move_stats,
+                     const bool& accepted,const bool& boundary_check, Combined_Move_Stats<Move_Set_Traits...>& move_stats,
                      auto& data_interface){
 
 
         static_for<std::size_t, 0, std::tuple_size<my_tuple_t>::value>( [&]( auto i)
         {
-            Composition_Move_Set_Data_Interface<decltype(data_interface),i> c_data_interface(data_interface);
+            Combined_Move_Set_Data_Interface<decltype(data_interface),i> c_data_interface(data_interface);
             std::get<i>(move_sets_ds).update_info(newpt,oldpt,accepted,boundary_check, std::get<i>(move_stats.move_stats),c_data_interface);
         });
     }
@@ -176,11 +176,11 @@ public:
 //! WL calls the controller of the  combined MS, which (recursively, thanks to templates) calls 
 //! the defered controllers
 //!
-template <template<class Base_Data_Interface,int i> class Composition_Move_Set_Data_Interface, class Conformation, class ... Move_Set_Traits>
-class Composition_Move_Set_Controller{
+template <template<class Base_Data_Interface,int i> class Combined_Move_Set_Data_Interface, class Conformation, class ... Move_Set_Traits>
+class Combined_Move_Set_Controller{
 public:
 
-    typedef Composition_Move_Params<Conformation,Move_Set_Traits ...> Move_Params;
+    typedef Combined_Move_Params<Conformation,Move_Set_Traits ...> Move_Params;
 
     struct Parameters{
         std::tuple<typename Move_Set_Traits::template Controller<Conformation>::Parameters...> params;
@@ -191,9 +191,9 @@ public:
         std::tuple<typename Move_Set_Traits::template Controller<Conformation>::Move_Set_Controller_Data ...> ms_datas;
     };
 
-    Composition_Move_Set_Controller() = default;
+    Combined_Move_Set_Controller() = default;
 
-    Composition_Move_Set_Controller(Parameters params){
+    Combined_Move_Set_Controller(Parameters params){
 
         static_for<std::size_t, 0, std::tuple_size<my_tuple_t>::value>( [&]( auto i)
         {
@@ -206,7 +206,7 @@ public:
         Move_Params params;
         static_for<std::size_t, 0, std::tuple_size<my_tuple_t>::value>( [&]( auto i)
         {
-            Composition_Move_Set_Data_Interface<decltype(data_interface),i> c_data_interface(data_interface);
+            Combined_Move_Set_Data_Interface<decltype(data_interface),i> c_data_interface(data_interface);
             std::get<i>(params.move_params) = std::get<i>(move_controllers).get_move_params(x,c_data_interface);
         });
 
@@ -217,7 +217,7 @@ public:
 
         static_for<std::size_t, 0, std::tuple_size<my_tuple_t>::value>( [&]( auto i)
         {
-            Composition_Move_Set_Data_Interface<decltype(data_interface),i> c_data_interface(data_interface);
+            Combined_Move_Set_Data_Interface<decltype(data_interface),i> c_data_interface(data_interface);
             std::get<i>(move_controllers).update_parameters_before_move(current_ds_conformation,next_ds_conformation,c_data_interface,
                                                                         std::get<i>(move_set.move_sets),physical_system);
         });
@@ -230,7 +230,7 @@ public:
 
         static_for<std::size_t, 0, std::tuple_size<my_tuple_t>::value>( [&]( auto i)
         {
-            Composition_Move_Set_Data_Interface<decltype(data_interface),i> c_data_interface(data_interface);
+            Combined_Move_Set_Data_Interface<decltype(data_interface),i> c_data_interface(data_interface);
             std::vector<int> current_res = std::get<i>(move_controllers).update_parameters(c_data_interface);
             for(auto& bin : current_res){
                 if(std::find(res.begin(),res.end(),bin) == res.end())
@@ -242,13 +242,13 @@ public:
     }
 
     void update_info(const auto& newpt,const auto& oldpt,
-                     const bool& accepted,const bool& boundary_check, Composition_Move_Stats<Conformation,Move_Set_Traits...>& move_stats,
+                     const bool& accepted,const bool& boundary_check, Combined_Move_Stats<Conformation,Move_Set_Traits...>& move_stats,
                      auto& data_interface){
 
 
         static_for<std::size_t, 0, std::tuple_size<my_tuple_t>::value>( [&]( auto i)
         {
-            Composition_Move_Set_Data_Interface<decltype(data_interface),i> c_data_interface(data_interface);
+            Combined_Move_Set_Data_Interface<decltype(data_interface),i> c_data_interface(data_interface);
             std::get<i>(move_controllers).update_info(newpt,oldpt,accepted,boundary_check, std::get<i>(move_stats.move_stats),c_data_interface);
         });
     }
@@ -275,11 +275,11 @@ public:
 //! \brief As above, but for move sets rather than controllers
 //!
 template <class Conformation, class Move_Set_Selector, class ... Move_Set_Traits>
-class Composition_Move_Set{
+class Combined_Move_Set{
 public:
 
-    typedef Composition_Move_Params<Conformation,Move_Set_Traits...> Move_Params;
-    using Move_Stats = Composition_Move_Stats<Conformation,Move_Set_Traits...>;
+    typedef Combined_Move_Params<Conformation,Move_Set_Traits...> Move_Params;
+    using Move_Stats = Combined_Move_Stats<Conformation,Move_Set_Traits...>;
 
     struct Parameters{
         std::tuple<typename Move_Set_Traits::template Move_Set<Conformation>::Parameters...> params;
@@ -287,9 +287,9 @@ public:
 
 public:
 
-    Composition_Move_Set() = default;
+    Combined_Move_Set() = default;
 
-    Composition_Move_Set(auto* physical_system,Parameters params){
+    Combined_Move_Set(auto* physical_system,Parameters params){
 
         static_for<std::size_t, 0, std::tuple_size<my_tuple_t>::value>( [&]( auto i)
         {
@@ -363,24 +363,24 @@ public:
 };
 
 
-template<template<class Base_Data_Interface,int i> class Composition_Move_Set_Data_Interface,class Move_Set_Selector, class ... Move_Set_Traits>
-class Composition_Move_Set_Traits{
+template<template<class Base_Data_Interface,int i> class Combined_Move_Set_Data_Interface,class Move_Set_Selector, class ... Move_Set_Traits>
+class Combined_Move_Set_Traits{
 public:
 
-    //using Move_Params = Composition_Move_Params<Move_Set_Traits ...>;
+    //using Move_Params = Combined_Move_Params<Move_Set_Traits ...>;
 
     template <class Conformation>
-    using Move_Set = Composition_Move_Set<Conformation, Move_Set_Selector, Move_Set_Traits ...>;
+    using Move_Set = Combined_Move_Set<Conformation, Move_Set_Selector, Move_Set_Traits ...>;
 
-    //using Move_Stats = Composition_Move_Stats<Move_Set_Traits...>;
+    //using Move_Stats = Combined_Move_Stats<Move_Set_Traits...>;
     template <class Conformation>
-    using Controller = Composition_Move_Set_Controller<Composition_Move_Set_Data_Interface,Conformation,Move_Set_Traits...>;
+    using Controller = Combined_Move_Set_Controller<Combined_Move_Set_Data_Interface,Conformation,Move_Set_Traits...>;
 
-    //using Data_Updater = Composition_Move_Set_Data_Updater<Composition_Move_Set_Data_Interface,Move_Set_Traits...>;
+    //using Data_Updater = Combined_Move_Set_Data_Updater<Combined_Move_Set_Data_Interface,Move_Set_Traits...>;
 
 };
 
 template<class Move_Set_Selector, class ... Move_Set_Traits>
-using Composition_Move_Set_Traits_WL = Composition_Move_Set_Traits<Composition_WL_Move_Set_Data_Interface, Move_Set_Selector,Move_Set_Traits...>;
+using Combined_Move_Set_Traits_WL = Combined_Move_Set_Traits<Combined_WL_Move_Set_Data_Interface, Move_Set_Selector,Move_Set_Traits...>;
 
 #endif

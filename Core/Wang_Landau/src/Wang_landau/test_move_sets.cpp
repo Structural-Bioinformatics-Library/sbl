@@ -53,6 +53,9 @@ struct Parameters{
 };
 
 
+//This class set most of the Wang Landau simulation for the isotrop energy well physical system
+//However the move set is a template parameter and the functions that set the parameters for the move set are left virtual
+//Therefore this class must be specialized for each move set (see below)
 template<class Move_Set_Traits>
 class Isotrop_Energy_Well_Simulation{
 public:
@@ -315,7 +318,7 @@ public:
 };
 
 
-//here, we choose to use the Gaussian move set with probability 1/2.
+//here, we choose to use the Gaussian move set with probability proba_gaussian, which is 0.5 by default
 class Move_Set_Selector{
 public:
     std::array<double,2> operator()(auto* const startingConf, auto* const newConformation,
