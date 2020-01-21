@@ -8,11 +8,8 @@
 #include <sstream>
 
 
-#include <SBL/CSB/Wang_Landau.hpp>
-#include <SBL/CSB/No_overstep_move_set.hpp>
-#include <SBL/CSB/Gaussian_move_set.hpp>
-#include <SBL/CSB/No_overstep_cone_move_set.hpp>
-#include <SBL/CSB/Combined_move_set.hpp>
+#include "WL_simulation.hpp"
+
 
 #include "isotrop_energy_well_physical_system.hpp"
 
@@ -27,7 +24,7 @@
 
 
 
-struct Parameters{
+/*struct Parameters{
 
     uint64_t num_steps;
 
@@ -382,12 +379,128 @@ public:
         return ms_params;
     }
 
+};*/
+
+
+template <class Move_Set_Traits>
+class Isotrop_Energy_Well_Simulation: public virtual WL_Simulation<Isotrop_Energy_Well_Physical_System, Move_Set_Traits>{
+public:
+
+    using Base = WL_Simulation<Isotrop_Energy_Well_Physical_System, Move_Set_Traits>;
+    using WL = typename Base::WL;
+
+
+    Isotrop_Energy_Well_Simulation(int dim,WL_Simulation_Parameters params):Base(params),dimension(dim){}
+
+    virtual typename WL::Physical_systems_parameters set_physical_system_parameters(){
+
+        typename WL::Physical_systems_parameters params_phy;
+        params_phy[0].dimension = dimension;
+
+        return params_phy;
+    }
+
+    virtual void save_results(WL& WL_instance){
+        Base::save_results(WL_instance);
+
+        //Finaly, in this example, we know the exact result and we can compute the exact relative error for each step of the algo
+        //Here, we compute the error for each snapshot saved and save it in a file
+        std::string err_filename = Base::output_prefix+ "error_" + Base::filename;
+        std::ofstream err_file;
+        err_file.open (err_filename);
+
+        WL_stats_serializer serializer;
+
+        boost::multiprecision::mpfr_float error = 0;
+        for (auto &snap : WL_instance.get_snapshots()){
+
+            //the histogram is a vector of pair of Bin_ranges and densities
+            auto histogram = serializer.get_histogram(snap);
+
+            for(int i = 0; i < histogram.size(); i++){
+
+                //first, get the bin ranges.
+                std::pair<double,double> bin_range = histogram[i].first;
+                double bin_down = bin_range.first;
+                double bin_up = bin_range.second;
+
+                //alternative version without using the serializer helper function:
+                //double bin_up = snap.ds_snapshot.bin_ranges[i].second;
+                //double bin_down = snap.ds_snapshot.bin_ranges[i].first;
+
+                //get the probability of bin i:
+                boost::multiprecision::mpfr_float estimated_probability = histogram[i].second;
+
+                //compute the exact probability of bin i
+                boost::multiprecision::mpfr_float exact_probability = std::pow(bin_up,dimension/2.) - std::pow(bin_down,dimension/2.);
+
+                //add the relative error for bin i to the total relative error:
+                error += boost::multiprecision::abs(estimated_probability - exact_probability)/exact_probability;
+            }
+
+            //finally, we don't want the error to depend on the number of bins (this is up to the user...)
+            error = error / histogram.size();
+
+            //save the error in a file
+            err_file << snap.ds_snapshot.num_steps << " " << error.convert_to<double>() << std::endl;
+        }
+
+        err_file.close();
+    }
+
+    int dimension;
+
 };
 
+
+
+class Isotrop_Energy_Well_Simulation_Gaussian: public Isotrop_Energy_Well_Simulation<Gaussian_Move_Set_Traits>, WL_Simulation_Gaussian<Isotrop_Energy_Well_Physical_System>{
+public:
+
+    using Base = WL_Simulation<Isotrop_Energy_Well_Physical_System,Gaussian_Move_Set_Traits>;
+    using Base1 = Isotrop_Energy_Well_Simulation<Gaussian_Move_Set_Traits>;
+    using Base2 = WL_Simulation_Gaussian<Isotrop_Energy_Well_Physical_System>;
+
+    //we don't want to redeclare the constructor, so we let C++ do it for us
+    //using Isotrop_Energy_Well_Simulation<Gaussian_Move_Set_Traits>::Isotrop_Energy_Well_Simulation;
+    Isotrop_Energy_Well_Simulation_Gaussian(int dim,WL_Simulation_Parameters params):
+        Base1(dim,params),Base2(params),Base(params){
+
+    }
+
+};
+
+
+class A{
+public:
+    virtual void f() = 0;
+    virtual void g() = 0;
+};
+
+class B:public virtual A{
+public:
+    virtual void f() {
+        std::cout << "yu";
+    }
+};
+
+class C:public virtual A{
+public:
+    virtual void g(){std::cout << "dfg";}
+};
+
+class D: public B, public C{
+public:
+
+};
 
 int main(int argc, char* argv[]){
 
     namespace po = boost::program_options;
+
+    D test;
+    test.f();
+    test.g();
 
     /*uint64_t num_steps;
     int num_repeats;
@@ -398,7 +511,7 @@ int main(int argc, char* argv[]){
     double proba_gaussian = 0.1;
     double flat_hist = 0.1;
     double gaussian_sigma;*/
-    Parameters params;
+    WL_Simulation_Parameters params;
 
     std::string rw_type;
 
@@ -406,7 +519,7 @@ int main(int argc, char* argv[]){
     desc.add_options()
             ("help,h", "produce help message")
             ("num_steps,n", po::value<uint64_t>(&params.num_steps)->default_value(1000000),  "number of steps")
-            ("dim,d", po::value<int>(&params.dim)->default_value(20), "dimension of the system")
+            ("dim,d", po::value<int>(&params.reduced_dimension)->default_value(20), "dimension of the system")
             ("random_walk,rw", po::value<std::string>(&rw_type)->default_value("gaussian"), "random walk used from the following: gaussian, no_overstep, no_overstep_cone, combined")
             ("cone", po::value<int>(&params.use_cone)->default_value(1), "use cone")
             ("splitting", po::value<int>(&params.allow_split)->default_value(0), "allow splitting bins")
@@ -427,12 +540,12 @@ int main(int argc, char* argv[]){
     }
 
     if(rw_type == "gaussian"){
-        Isotrop_Energy_Well_Simulation_Gaussian sim(params);
+        Isotrop_Energy_Well_Simulation_Gaussian sim(params.reduced_dimension,params);
         sim.run(params.num_steps);
         return 1;
     }
 
-    if(rw_type == "no_overstep"){
+    /*if(rw_type == "no_overstep"){
         Isotrop_Energy_Well_Simulation_No_Overstep sim(params);
         sim.run(params.num_steps);
         return 1;
@@ -448,7 +561,7 @@ int main(int argc, char* argv[]){
         Isotrop_Energy_Well_Simulation_Combined sim(params);
         sim.run(params.num_steps);
         return 1;
-    }
+    }*/
 
     //no proper random walk type was selected...
     std::cout << "random walk " << rw_type << " does not exist." << std::endl;
