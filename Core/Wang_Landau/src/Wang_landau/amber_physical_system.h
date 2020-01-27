@@ -5,6 +5,187 @@
 #include "Force_field_atomic_amber_hess.hpp"
 
 
+#include <SBL/CSB/Molecular_primitive_internal_coordinates.hpp>
+#include <SBL/CSB/Molecular_covalent_structure_constraints_for_proteins.hpp>
+#include <SBL/CSB/Real_value_function_minimizer_LBFGS.hpp>
+
+
+//special namespace for helper function to avoid name collisions
+namespace Helper_Functions_Amber{
+
+
+void removeRow(Eigen::MatrixXd& matrix, unsigned int rowToRemove)
+{
+    unsigned int numRows = matrix.rows()-1;
+    unsigned int numCols = matrix.cols();
+
+    if( rowToRemove < numRows )
+        matrix.block(rowToRemove,0,numRows-rowToRemove,numCols) = matrix.bottomRows(numRows-rowToRemove);
+
+    matrix.conservativeResize(numRows,numCols);
+}
+
+void removeColumn(Eigen::MatrixXd& matrix, unsigned int colToRemove)
+{
+    unsigned int numRows = matrix.rows();
+    unsigned int numCols = matrix.cols()-1;
+
+    if( colToRemove < numCols )
+        matrix.block(0,colToRemove,numRows,numCols-colToRemove) = matrix.rightCols(numCols-colToRemove);
+
+    matrix.conservativeResize(numRows,numCols);
+}
+
+Eigen::Matrix3d get_matrix(Eigen::Vector3d a,Eigen::Vector3d b){
+
+    Eigen::Vector3d v = a.cross(b);//crossProd(a,b);
+    double s = v.norm();
+    double c = a.dot(b);
+
+    Eigen::Matrix3d vm;
+    //vm.row(0) = {0,-v[2],v[1]};
+    vm.row(0)[0] = 0;
+    vm.row(0)[1] = -v[2];
+    vm.row(0)[2] = v[1];
+    //vm.row(1) = {v[2],0,-v[0]};
+    vm.row(1)[0] = v[2];
+    vm.row(1)[1] = 0;
+    vm.row(1)[2] = -v[0];
+    //vm.row(2) = {-v[1],v[0],0};
+    vm.row(2)[0] = -v[1];
+    vm.row(2)[1] = v[0];
+    vm.row(2)[2] = 0;
+
+    Eigen::Matrix3d vm2 = vm*vm;
+
+    Eigen::Matrix3d Id = Eigen::Matrix3d::Identity();
+
+    Eigen::Matrix3d R = Id;
+    R = R + vm;
+    R = R + vm2*(1./(1.+c));
+
+    return R;
+}
+
+//gives a conformation a fixed rotation and translation
+void align_conformation(std::vector<double>& vec){
+
+    //first translate BLN so that the first bead is in 0
+    std::array<double,3> x0 = {vec[0],vec[1],vec[2]};
+    for(int i = 0; i < vec.size()/3; i++){
+        for(int j = 0; j < 3; j++)
+            vec[3*i + j] -= x0[j];
+    }
+
+    //then rotate BLN such that the 2nd bead is in the z axis
+    Eigen::Vector3d vec1;
+    vec1 << vec[3] , vec[3 +1] , vec[3 +2];
+    Eigen::Vector3d zAxis;
+    zAxis << 0 , 0 , 1;
+    Eigen::Matrix3d matA = get_matrix(vec1/vec1.norm(),zAxis);
+    for(int i = 0; i < vec.size()/3;i++){
+        Eigen::Vector3d veci;
+        veci << vec[3*i] , vec[3*i +1] , vec[3*i +2];
+        Eigen::Vector3d v = matA * veci;
+        vec[3*i] = v[0];
+        vec[3*i+1] = v[1];
+        vec[3*i+2] = v[2];
+    }
+
+
+    Eigen::Vector3d dirA;
+    dirA << vec[3*2] , vec[3*2 +1] , vec[3*2 +2];
+    //OpenMM::Vec3 dirA = posA[2];
+    //dirA[0] = 0;
+    dirA[2] = 0;
+    dirA = dirA / dirA.norm();
+
+    Eigen::Vector3d yAxis;
+    yAxis << 0 , 1 , 0;
+    matA = get_matrix(dirA,yAxis);
+
+    for(int i = 1; i < vec.size()/3;i++){
+        Eigen::Vector3d veci;
+        veci << vec[3*i] , vec[3*i +1] , vec[3*i +2];
+        Eigen::Vector3d v = matA * veci;
+        vec[3*i] = v[0];
+        vec[3*i+1] = v[1];
+        vec[3*i+2] = v[2];
+    }
+}
+
+
+//we do this special class to have a energy gradient evaluator without unit to interface it easily with other libraries (for minimisation)
+class Gradient_evaluator_No_Units
+{
+public:
+
+    //! Covalent structure common to all conformations for which energy is computed.
+    static Covalent_structure*          s_SG;
+
+    double operator()(const auto& C, auto& G)const
+    {
+        SBL::Bond_length_gradient_contribution bg;
+        SBL::Bond_angle_gradient_contribution ag;
+        SBL::Torsion_angle_gradient_contribution tg;
+        SBL::Lennard_Jones_gradient_contribution ljg;
+        SBL::Electrostatic_gradient_contribution eg;
+
+        std::vector<SBL::Molar_energy_gradient_quantity> g(G.size());
+        std::vector<double> coords(C.size());
+        for(std::size_t i = 0; i < G.size(); i++){
+            coords[i] = C[i];
+            g[i] = 0.*g[i];
+        }
+
+        bg(coords,*s_SG,g);
+        ag(coords,*s_SG,g);
+        tg(coords,*s_SG,g);
+        ljg(coords,*s_SG,g);
+        eg(coords,*s_SG,g);
+
+        for(std::size_t i = 0; i < G.size(); i++){
+            G[i] = Unit_system_traits::value(g[i]);
+            //G[i] = 0;
+        }
+
+        Molecular_potential_energy energy;
+        return Unit_system_traits::value(energy(coords,*s_SG));
+        //gradient(C, *s_SG, coords);
+
+    }
+};
+Covalent_structure* Gradient_evaluator_No_Units::s_SG = 0;
+
+
+class Minimizer{
+public:
+    std::vector<double> operator()(auto& C,auto& coord_vec){
+
+        Gradient_evaluator_No_Units::s_SG = &C;
+        LBFGSpp::LBFGSParam<double> param;
+        param.epsilon = 0.001;
+        param.max_iterations = 1000;
+        LBFGSpp::LBFGSSolver<double> solver(param);
+        Gradient_evaluator_No_Units eval;
+        double fx;
+        Eigen::VectorXd x(coord_vec.size());
+        for(int i = 0; i < x.size(); i++){
+            x[i] = coord_vec[i];
+        }
+        int niter = solver.minimize(eval, x, fx);
+        std::vector<double> y(x.size());
+        for(int i = 0; i < x.size(); i++)
+            y[i] = x[i];
+        align_conformation(y);
+
+        return y;
+    }
+};
+
+
+}
+
 struct Dihedrals{
     double phi;
     double psi;
@@ -123,8 +304,8 @@ public:
             //remove useless coordinates from hessian
             for(int j =0; j < parameters.coords_to_remove.size();j++){
                 //we assume coords to remove is in ascending order!
-                removeColumn(H,parameters.coords_to_remove[j]-j);
-                removeRow(H,parameters.coords_to_remove[j]-j);
+                Helper_Functions_Amber::removeColumn(H,parameters.coords_to_remove[j]-j);
+                Helper_Functions_Amber::removeRow(H,parameters.coords_to_remove[j]-j);
             }
 
             minima_hess.push_back(H);
@@ -229,28 +410,12 @@ public:
     //!
     bool check_boundary_condition_slow(const Conformation* const pt){
 
-        Gradient_evaluator::s_SG = &C;
-        LBFGSpp::LBFGSParam<double> param;
-        param.epsilon = 0.001;
-        param.max_iterations = 1000;
-        LBFGSpp::LBFGSSolver<double> solver(param);
-        Gradient_evaluator eval;
-        double fx;
-        Eigen::VectorXd x(pt->get_data().size());
-        for(int i = 0; i < x.size(); i++){
-            x[i] = pt->get_data()[i];
-        }
-        int niter = solver.minimize(eval, x, fx);
-        std::vector<double> y(x.size());
-        for(int i = 0; i < x.size(); i++)
-            y[i] = x[i];
-        align_conformation(y);
+        Helper_Functions_Amber::Minimizer minimizer;
+        std::vector<double> y = minimizer(C,pt->get_data());
         for(int i = 0; i < internal_vec.size(); i++){
             internal_vec[i] = y[coordinates_map[i]];
         }
         double dist = (internal_vec - minima[0]).norm();
-        //int closest_min = get_closest_min(internal_vec);
-        //std::cout << dist << " " << niter << " " << fx  << std::endl;
 
         return dist < 0.1;
     }
