@@ -392,6 +392,25 @@ public:
 
     Isotrop_Energy_Well_Simulation(int dim,WL_Simulation_Parameters params):Base(params),dimension(dim){}
 
+    virtual typename WL::WL_DS_Parameters set_WL_DS_parameters(){
+
+        typename WL::WL_DS_Parameters params_ds = Base::set_WL_DS_parameters();
+
+        //finally, set up bins
+        double a = 0;
+        double step = 0.1;
+        double b = a + step;
+
+        double epsilon = 0.00001;
+        while(a<1 - epsilon){
+            params_ds.base_ds_params.initial_bins.push_back({a,b});
+            a = b;
+            b = a +step;
+        }
+
+        return params_ds;
+    }
+
     virtual typename WL::Physical_systems_parameters set_physical_system_parameters(){
 
         typename WL::Physical_systems_parameters params_phy;
@@ -405,7 +424,7 @@ public:
 
         //Finaly, in this example, we know the exact result and we can compute the exact relative error for each step of the algo
         //Here, we compute the error for each snapshot saved and save it in a file
-        std::string err_filename = Base::output_prefix+ "error_" + Base::filename;
+        std::string err_filename = Base::params.output_prefix+ "error_" + Base::params.get_filename();
         std::ofstream err_file;
         err_file.open (err_filename);
 
@@ -518,17 +537,11 @@ int main(int argc, char* argv[]){
     po::options_description desc("Allowed options");
     desc.add_options()
             ("help,h", "produce help message")
-            ("num_steps,n", po::value<uint64_t>(&params.num_steps)->default_value(1000000),  "number of steps")
             ("dim,d", po::value<int>(&params.reduced_dimension)->default_value(20), "dimension of the system")
             ("random_walk,rw", po::value<std::string>(&rw_type)->default_value("gaussian"), "random walk used from the following: gaussian, no_overstep, no_overstep_cone, combined")
-            ("cone", po::value<int>(&params.use_cone)->default_value(1), "use cone")
-            ("splitting", po::value<int>(&params.allow_split)->default_value(0), "allow splitting bins")
-            ("proba_cone", po::value<double>(&params.proba_cone)->default_value(0.5), "probability of using a cone when not using guassian move")
-            ("proba_gaussian", po::value<double>(&params.proba_gaussian)->default_value(0), "probability to use a gaussian move when using combined move set")
-            ("gaussian_sigma", po::value<double>(&params.gaussian_sigma)->default_value(0.1), "variance for gaussian move")
-            ("flat_hist", po::value<double>(&params.flat_hist)->default_value(0.1), "flat histogram threshold")
-            ("output_prefix",po::value<std::string>(&params.output)->default_value(""),"output prefix")
             ;
+
+    params.add_program_options(desc);
 
     po::variables_map vm;
     po::store(po::parse_command_line(argc, argv, desc), vm);
