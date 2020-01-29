@@ -152,13 +152,13 @@ using WL_Params = WL_Python::Parameters;
 using DS_Params = WL_Python::WL_DS_Parameters;
 using DS_Base_Params = decltype(DS_Params::base_ds_params);
 
-using MS_Controller_Params = Combined_MS_Traits::Controller<typename Python_Physical_System::Conformation>::Parameters;
-using MS_Params = Combined_MS_Traits::Move_Set<typename Python_Physical_System::Conformation>::Parameters;
+using Combined_MS_Controller_Params = Combined_MS_Traits::Controller<typename Python_Physical_System::Conformation>::Parameters;
+using Combined_MS_Params = Combined_MS_Traits::Move_Set<typename Python_Physical_System::Conformation>::Parameters;
 
-using No_Overstep_Cone_Controller_Params = No_Overstep_Cone_Move_Set_Controller<typename Python_Physical_System::Conformation>::Parameters;
+using No_Overstep_Cone_MS_Controller_Params = No_Overstep_Cone_Move_Set_Controller<typename Python_Physical_System::Conformation>::Parameters;
 using No_Overstep_Cone_MS_Params = No_Overstep_Cone_Move_Set<typename Python_Physical_System::Conformation>::Parameters;
 
-using Gaussian_Controller_Params = Gaussian_Move_Set_Controller<typename Python_Physical_System::Conformation>::Parameters;
+using Gaussian_MS_Controller_Params = Gaussian_Move_Set_Controller<typename Python_Physical_System::Conformation>::Parameters;
 using Gaussian_MS_Params = Gaussian_Move_Set<typename Python_Physical_System::Conformation>::Parameters;
 
 class DS_Params_Python: public DS_Params
@@ -195,7 +195,7 @@ double test(WL_Params p){
 
 std::vector<Snapshot> run_WL(uint64_t num_steps,WL_Params wl_params,DS_Params_Python ds_params,
             Python_Physical_System_Parameters phy_params_,
-            MS_Params ms_params_,MS_Controller_Params ms_controller_params_){
+            Combined_MS_Params ms_params_,Combined_MS_Controller_Params ms_controller_params_){
 
     wl_params.roll_back_check_frequency = 10000000;
 
@@ -206,8 +206,8 @@ std::vector<Snapshot> run_WL(uint64_t num_steps,WL_Params wl_params,DS_Params_Py
 
     //we only use 1 core, so create array of size 1
     std::array<Python_Physical_System_Parameters,1> phy_params = {phy_params_};
-    std::array<MS_Params,1> ms_params = {ms_params_};
-    std::array<MS_Controller_Params,1> ms_controller_params = {ms_controller_params_};
+    std::array<Combined_MS_Params,1> ms_params = {ms_params_};
+    std::array<Combined_MS_Controller_Params,1> ms_controller_params = {ms_controller_params_};
     WL_Python WL(wl_params,ds_params,phy_params,ms_controller_params,ms_params);
     std::cout << "A" << std::endl;
     WL.run_WL(num_steps);
@@ -260,11 +260,6 @@ PYBIND11_MODULE(WLPython, m) {
             .def_readwrite("ds_snapshot",&Snapshot::ds_snapshot);
 
 
-    py::class_<No_Overstep_Cone_MS_Params>(m,"No_Overstep_Cone_MS_Params")
-            .def(py::init<>())
-            .def_readwrite("coords_to_remove", & No_Overstep_Cone_MS_Params::coords_to_remove);
-
-
     py::enum_<DS_Base_Params::One_Over_t_Policy>(m,"One_Over_t_Policy")
             .value("Original_WL",DS_Base_Params::One_Over_t_Policy::Original_WL)
             .value("One_Over_t_Switch",DS_Base_Params::One_Over_t_Policy::One_Over_t_Switch)
@@ -291,16 +286,40 @@ PYBIND11_MODULE(WLPython, m) {
             .def_readwrite("integration_function",&DS_Params_Python::f)
             .def_readwrite("integrate_function",&DS_Params_Python::integrate_function);
 
-    py::class_<No_Overstep_Cone_Controller_Params>(m,"No_Overstep_Cone_Controller_Params")
-            .def(py::init<>())
-            .def_readwrite("update_parameters_frequency", & No_Overstep_Cone_Controller_Params::update_parameters_frequency)
-            .def_readwrite("update_stopping_time", & No_Overstep_Cone_Controller_Params::update_stopping_time)
-            .def_readwrite("use_cone", & No_Overstep_Cone_Controller_Params::use_cone)
-            .def_readwrite("allow_splitting", & No_Overstep_Cone_Controller_Params::allow_splitting)
-            .def_readwrite("reduced_dimension", & No_Overstep_Cone_Controller_Params::reduced_dimension)
-            //.def_readwrite("proba_exploration", & No_Overstep_Cone_Controller_Params::proba_exploration)
-            .def_readwrite("proba_cone", & No_Overstep_Cone_Controller_Params::proba_cone);
 
+    py::class_<No_Overstep_Cone_MS_Params>(m,"No_Overstep_Cone_MS_Params")
+            .def(py::init<>())
+            .def_readwrite("coords_to_remove", & No_Overstep_Cone_MS_Params::coords_to_remove);
+
+    py::class_<No_Overstep_Cone_MS_Controller_Params>(m,"No_Overstep_Cone_MS_Controller_Params")
+            .def(py::init<>())
+            .def_readwrite("update_parameters_frequency", & No_Overstep_Cone_MS_Controller_Params::update_parameters_frequency)
+            .def_readwrite("update_stopping_time", & No_Overstep_Cone_MS_Controller_Params::update_stopping_time)
+            .def_readwrite("use_cone", & No_Overstep_Cone_MS_Controller_Params::use_cone)
+            .def_readwrite("allow_splitting", & No_Overstep_Cone_MS_Controller_Params::allow_splitting)
+            .def_readwrite("reduced_dimension", & No_Overstep_Cone_MS_Controller_Params::reduced_dimension)
+            //.def_readwrite("proba_exploration", & No_Overstep_Cone_Controller_Params::proba_exploration)
+            .def_readwrite("proba_cone", & No_Overstep_Cone_MS_Controller_Params::proba_cone);
+
+    py::class_<Gaussian_MS_Params>(m,"Gaussian_MS_Params")
+            .def(py::init<>())
+            .def_readwrite("coords_to_remove", & Gaussian_MS_Params::coords_to_remove);
+
+    py::class_<Gaussian_MS_Controller_Params>(m,"Gaussian_MS_Controller_Params")
+            .def(py::init<>())
+            .def_readwrite("sigma", & Gaussian_MS_Controller_Params::sigma);
+
+    py::class_<Combined_MS_Params>(m,"Combined_MS_Params")
+            .def(py::init<>())
+            .def_readwrite("params", & Combined_MS_Params::params);
+
+    py::class_<Combined_MS_Controller_Params>(m,"Combined_MS_Controller_Params")
+            .def(py::init<>())
+            .def_readwrite("params", & Combined_MS_Controller_Params::params);
+
+    py::class_<Move_Set_Selector>(m,"Move_Set_Selector")
+            .def(py::init<>())
+            .def_readwrite_static("params", & Move_Set_Selector::proba_gaussian);
 
 
     py::class_<Python_Physical_System_Parameters>(m,"Physical_System_Params")
