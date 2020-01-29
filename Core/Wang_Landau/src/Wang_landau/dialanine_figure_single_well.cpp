@@ -8,22 +8,17 @@
 #include <string>
 #include <sstream>
 
-//#include "WL.hpp"
-//#include "Spin_systems.hpp"
-
-//#include "NDexample.hpp"
-//#include "Darting_example.hpp"
-//#include "WL_ref.h"
 
 
-//#include <SBL/CSB/Adaptative_Move_Set.hpp>
-//#include <SBL/CSB/Hessian_Move_Set.hpp>
-//#include <SBL/CSB/Hessian_Move_Set_Local.hpp>
-//#include <SBL/CSB/surface_move_set.hpp>
-#include <SBL/CSB/Gradient_Move_Set.hpp>
-#include <SBL/CSB/Darting_Move_Set2.hpp>
-#include <SBL/CSB/Composition_Move_Set.hpp>
+#include "amber_physical_system.h"
 
+//#include <SBL/CSB/Gradient_Move_Set.hpp>
+//#include <SBL/CSB/Darting_Move_Set2.hpp>
+//#include <SBL/CSB/Composition_Move_Set.hpp>
+
+//#include <SBL/CSB/No_overstep_cone_move_set.hpp>
+//#include <SBL/CSB/Combined_move_set.hpp>
+#include "WL_simulation.hpp"
 
 #include "Force_field_atomic_amber_gradient.hpp"
 #include "Force_field_atomic_amber_hess.hpp"
@@ -32,7 +27,7 @@
 
 //#include "WL_density_of_states_updater.hpp"
 
-#include <SBL/CSB/WL_v3.hpp>
+#include <SBL/CSB/Wang_Landau.hpp>
 //#include <SBL/CSB/WL_XML_Serializer.hpp>
 
 //#include "BLN69_example.hpp"
@@ -86,7 +81,7 @@ typedef T_Wang_Landau<Spin_conformation_generator<16>, Bin_builder_default, Defa
 //typedef T_Wang_Landau_2_Adaptative_Hess<Physical_System_2D_Hess_Fast> WL_2D_2_adaptative;
 
 
-double f(double x,double delta){
+/*double f(double x,double delta){
     if(x <=0) return 0;
     else return std::exp(-delta/x);
 }
@@ -238,16 +233,6 @@ public:
 
     }
 
-    //For the minimizer, the input is a const array of double. We make a
-    //sample and compute the energy from the sample.
-    /*inline void operator()(double* const C, double* G)const
-    {
-        std::vector<FT> coords(s_SG->get_number_of_embedded_particles()*3);
-        for(unsigned i = 0; i < s_SG->get_number_of_embedded_particles()*3; i++)
-            coords[i] = C[i];
-        Gradient_evaluator::operator()(coords, G);
-    }*/
-
 };//end class Gradient_evaluator
 
 Covalent_structure* Gradient_evaluator::s_SG = 0;
@@ -270,8 +255,7 @@ void save_conformation(std::string filename,std::vector<double>& C){
 }
 
 Eigen::Matrix3d get_matrix(Eigen::Vector3d a,Eigen::Vector3d b){//const std::vector<OpenMM::Vec3>& pos){
-    /*OpenMM::Vec3 a = pos[1] / norm(pos[1]);
-     *	OpenMM::Vec3 b(1,0,0);*/
+
 
     Eigen::Vector3d v = a.cross(b);//crossProd(a,b);
     double s = v.norm();
@@ -399,9 +383,9 @@ public:
         //bool adaptative = false;
         SBL::Covalent_structure S;
         std::vector<double> initial_pos;
-        /*Eigen::MatrixXd Hessian;
-        std::vector<double> local_minimum;
-        double local_minimum_energy;*/
+        //Eigen::MatrixXd Hessian;
+        //std::vector<double> local_minimum;
+        //double local_minimum_energy;
         double emin;
         double emax;
 
@@ -474,18 +458,6 @@ public:
             minima_hess.push_back(H);
             minima_E.push_back(conf.get_energy());
 
-
-            /*std::cout << minimas_eig[i].eigenvalues() << std::endl;
-            std::cout << " minima " << i << " energy " << conf.get_energy() << std::endl;
-            if(minimas_eig[i].eigenvalues()[0] < 0){
-                std::cerr << "ERROR: negative eigen value in Hessian of a minimum for darting!" << std::endl;
-                std::cerr << "min number: " << i << std::endl;
-                std::cerr << "eigenvales: " ;
-                std::cout << minimas_eig[i].eigenvalues();
-                std::cerr << "now aborting";
-                throw std::invalid_argument( "negative eigenvalue in darting minimum list" );
-            }*/
-
         }
         get_starting_sample(&conf);
         sampled_min = get_closest_min(&conf);
@@ -518,45 +490,6 @@ public:
         //compute_hessian(conf);
 
         return;
-
-        /*for(int i = 0; i < internal_vec.size(); i++){
-            internal_vec[i] = conf->get_data()[coordinates_map[i]];
-        }
-        for(int i =0; i < conf->get_grad().size();i++){
-            conf->get_grad()[i] = 0;
-        }
-        bg(conf->get_data(), C, conf->grad);
-        ag(conf->get_data(), C, conf->grad);
-        tg(conf->get_data(), C, conf->grad);
-        ljg(conf->get_data(), C, conf->grad);
-        eg(conf->get_data(), C, conf->grad);
-
-        int closest_min = get_closest_min(conf);
-        //std::cout << " E_closest min " << closest_min << " ";
-        auto unit = ecalc(conf->get_data(), C)/Unit_system_traits::value(ecalc(conf->get_data(), C));
-        auto e0 = ecalc(conf->get_data(), C) - minima_E[closest_min] * unit;
-        auto e1 = unit * 0.5 * (internal_vec - minima[closest_min]).dot(minima_hess[closest_min] * (internal_vec - minima[closest_min]));
-
-        double p = bump_function(Unit_system_traits::value(e1));
-        if(Unit_system_traits::value(e0) < 0.05 && p < 0.0001){
-            std::cout << " p " << p << " e0 " << e0 << " e1 " << e1;
-            char a;
-            std::cout << "HERE WE GO" << std::endl;
-            std::cin >> a;
-            save_conformation("bugconf.txt",conf->get_data());
-            save_conformation("bugminconf.txt",minima_conf[closest_min]);
-        }
-
-        conf->energy = p * e1 + (1-p)*e0 + minima_E[closest_min] * unit;
-
-        Eigen::VectorXd grad = 2 * minima_hess[closest_min] * (internal_vec - minima[closest_min]);
-        auto grad_unit = conf->grad[0] / Unit_system_traits::value(conf->grad[0]);
-        double dp = dbump_function(Unit_system_traits::value(e1));
-        for(int i = 0; i < internal_vec.size(); i++){
-            auto gi = conf->grad[coordinates_map[i]];
-            conf->grad[coordinates_map[i]] = (1 - p)*gi + p*grad[i]*grad_unit
-                    -dp*grad[i]*Unit_system_traits::value(e0)*grad_unit + dp*grad[i]*Unit_system_traits::value(e1)*grad_unit;
-        }*/
 
 
         //compute_dihedrals();
@@ -614,39 +547,12 @@ public:
     bool check_boundary_condition_fast(const Conformation* const pt){
         //std::cout << pt->get_energy() << " ";
 
-        /*auto angles = compute_dihedrals(pt);
-        double phi = angles.phi;
-        double psi = angles.psi;
-        double min_phi = 57;
-        double max_phi = 62;
-        double min_psi = -50;
-        double max_psi = -20;*/
 
-        /*Gradient_evaluator::s_SG = &C;
-        LBFGSpp::LBFGSParam<double> param;
-        param.epsilon = 0.01;
-        param.max_iterations = 10;
-        LBFGSpp::LBFGSSolver<double> solver(param);
-        Gradient_evaluator eval;
-        double fx;
-        Eigen::VectorXd x(pt->get_data().size());
-        for(int i = 0; i < x.size(); i++){
-            x[i] = pt->get_data()[i];
-        }
-        int niter = solver.minimize(eval, x, fx);
-        for(int i = 0; i < internal_vec.size(); i++){
-            internal_vec[i] = x[coordinates_map[i]];
-        }*/
 
 
         //int closest_min = get_closest_min(internal_vec);
         //int closest_min = get_closest_min(pt);
-        /*Eigen::LLT<Eigen::MatrixXd> lltOfH(pt->hessian); // compute the Cholesky decomposition of A
-        bool neg_eig = false;
-        if(lltOfH.info() == Eigen::NumericalIssue)
-        {
-            neg_eig = true;
-        }*/
+
 
         //std::cout << "phi " << phi << " psi " << psi << std::endl;
         //bool in_box = true;
@@ -696,14 +602,7 @@ public:
         compute_energy_internal(conf);
     }
 
-    /*Move_Set& get_move_set(){
-        return move_set;
-    }
 
-    //used to restore intrnal states of move sets to get thparameters.radiuse same sequence of points generated
-    void set_move_set(const Move_Set& move_set_){
-        move_set = move_set_;
-    }*/
 
     unsigned int get_dimension(){return dim;}
 
@@ -745,12 +644,12 @@ private:
     std::vector<double> minima_E;
     std::vector<int> coordinates_map;
     Eigen::VectorXd internal_vec;
-};
+};*/
 
 //SBL::Covalent_structure Physical_System_Amber::Conformation::C;
 
 //darting is disabled here! (it has 0 probability)
-class Move_Set_Selector{
+/*class Move_Set_Selector{
 public:
     std::array<double,2> operator()(auto* const startingConf, auto* const newConformation,
                     auto& move_params, auto* physical_system, auto& move_sets) const{
@@ -769,13 +668,13 @@ public:
     }
 };
 
-using Move_Set_Traits = Composition_Move_Set_Traits_WL<Move_Set_Selector,Gradient_Move_Set_Traits,Darting_Move_Set_Traits>;
+using Move_Set_Traits = Combined_Move_Set_Traits_WL<Move_Set_Selector,Gradient_Move_Set_Traits,Darting_Move_Set_Traits>;
 
-typedef T_Wang_Landau<Physical_System_Amber,Move_Set_Traits> WL_Amber;
+typedef T_Wang_Landau<Physical_System_Amber,Move_Set_Traits> WL_Amber;*/
 
 
 //make copies of the arguments for paraleisation
-std::tuple<std::vector<std::pair<uint64_t,double>>,
+/*std::tuple<std::vector<std::pair<uint64_t,double>>,
 std::vector<std::tuple<double,double,double>>,
 std::vector<std::vector<double>>> run(uint64_t num_steps,double T,WL_Amber::Parameters WL_params,
                                       WL_Amber::Physical_systems_parameters params_phy,
@@ -868,35 +767,127 @@ std::vector<std::vector<double>>> run(uint64_t num_steps,double T,WL_Amber::Para
 
 
     return {results_cv,results_distribution,pos};
-}
+}*/
+
+
+
+
+class Amber_WL_Simulation: public WL_Simulation_Combined<Physical_System_Amber>{
+public:
+
+    class Amber_Simulation_Parameters{
+    public:
+        //std::string config_file = "diala_single_well_config.txt";
+        //std::string darting_file;
+        std::string constraints_file;
+        //std::string min_file;
+        std::string energy_levels_file;
+        double max_energy;
+
+        SBL::Covalent_structure S;
+        std::vector<double> initial_pos; // OLD: taken as min_pos
+
+        void add_program_options(boost::program_options::options_description& desc){
+
+            namespace po = boost::program_options;
+
+            desc.add_options()
+                    //("starting_pt_file", po::value<std::string>(&min_file)->default_value("diala_wl_starting_pt"), "file with starting point coordinates")
+                    ("constraints_file", po::value<std::string>(&constraints_file)->default_value("constraints.txt"), "constraints file")
+                    //("darting_file", po::value<std::string>(&darting_file)->default_value("darting_diala.txt"), "darting file")
+                    ("energy_levels_file", po::value<std::string>(&energy_levels_file)->default_value(""), "file containing energy starting energy levels list. Can be empty")
+                    ("max_energy", po::value<double>(&max_energy)->default_value(10), "max energy sampled")
+                    ;
+        }
+
+    };
+
+
+    Amber_WL_Simulation(Amber_Simulation_Parameters amber_params_,WL_Simulation_Parameters wl_params):
+        WL_Simulation_Combined<Physical_System_Amber>(wl_params),Base(wl_params),amber_params(amber_params_)
+    {
+
+    }
+
+    virtual typename WL::WL_DS_Parameters set_WL_DS_parameters(){
+
+        typename WL::WL_DS_Parameters params_ds = Base::set_WL_DS_parameters();
+
+        //load bin list from file if file was given
+        std::list<Bin_energy_range> bins_list;
+        if(!amber_params.energy_levels_file.empty()){
+            std::cout << "loading energy levels list...";
+            std::ifstream eFile;
+            eFile.open(amber_params.energy_levels_file);
+            double current_elevel = 0;
+            double previous_elevel = 0;
+            bool first = true;
+            while(eFile >> current_elevel){
+                if(!first){
+                    bins_list.push_back({previous_elevel,current_elevel});
+                }
+                else first = false;
+                previous_elevel = current_elevel;
+            }
+        }
+        params_ds.base_ds_params.initial_bins = bins_list;
+
+        return params_ds;
+    }
+
+    virtual typename WL::Physical_systems_parameters set_physical_system_parameters(){
+
+        typename WL::Physical_systems_parameters params_phy;
+
+        //here we remove translation and rotations
+        std::vector<int> coords_to_remove = Base::params.coords_to_remove;//{0,1,2,3,4,6};
+
+        //params_phy[0].dimension = conformation_loader.get_geometric_model_ensemble()[0].size();
+        params_phy[0].coords_to_remove = coords_to_remove;
+        //params_phy[0].local_min = darting_pos;
+
+        params_phy[0].S = amber_params.S;
+        params_phy[0].initial_pos = amber_params.initial_pos;//conformation_loader.get_geometric_model_ensemble()[0];
+        //params_phy[0].initial_pos = conformation_loader.get_geometric_model_ensemble()[0];
+
+        params_phy[0].emin = -100;
+        params_phy[0].emax = amber_params.max_energy;
+        params_phy[0].constraints_file = amber_params.constraints_file;
+
+        return params_phy;
+    }
+
+    virtual typename WL::Parameters set_WL_general_parameters(){
+
+        typename WL::Parameters params_WL;
+
+        params_WL.save_type = DoS_save_frequency_type::Log_scale;
+        params_WL.save_rate = 1.005;
+        params_WL.debug_display_rate = 10000;
+        params_WL.roll_back_check_frequency = 100;
+
+        return params_WL;
+    }
+
+    Amber_Simulation_Parameters amber_params;
+};
+
+
 
 
 int main(int argc, char* argv[]){
 
     namespace po = boost::program_options;
 
-    uint64_t num_steps;
-    double bin_size;
-    double max_energy;
-    double min_eigenvalue;
     std::string config_file = "diala_single_well_config.txt";
     std::string darting_file;
-    std::string constraints_file;
     std::string min_file;
-    std::string energy_levels_file;
-    int allow_splitting;
-    double darting_threshold;
-    double gaussian_exploration_probability;
-    double gaussian_exploration_sigma;
-    double proba_cone;
-    double flat_hist_threshold;
-    int use_cone;
-    std::string output_names;
-    int flat_hist_freq;
-    double gamma0;
 
     po::options_description desc("Allowed options");
     desc.add_options()
+            ("starting_pt_file", po::value<std::string>(&min_file)->default_value("diala_wl_starting_pt"), "file with starting point coordinates")
+            ;
+    /*desc.add_options()
             ("help,h", "produce help message")
             ("num_steps,n", po::value<uint64_t>(&num_steps)->default_value(1000000),  "number of steps")
             ("bin_size,b", po::value<double>(&bin_size)->default_value(0.5), "default bin size")
@@ -916,14 +907,21 @@ int main(int argc, char* argv[]){
             ("output_names", po::value<std::string>(&output_names)->default_value(""), "prefix to put in front of output files")
             ("flat_hist_freq", po::value<int>(&flat_hist_freq)->default_value(100000), "frequency at which flat histogram criterion is checked")
             ("gamma0", po::value<double>(&gamma0)->default_value(1.), "gamma 0")
-            ;
+            ;*/
 
+
+    Amber_WL_Simulation::Amber_Simulation_Parameters amber_params;
+    WL_Simulation_Parameters wl_simulation_params;
+    wl_simulation_params.coords_to_remove = {0,1,2,3,4,6}; //removing translation and rotations
+
+    amber_params.add_program_options(desc);
+    wl_simulation_params.add_program_options(desc);
 
     po::variables_map vm;
     po::store(po::parse_command_line(argc, argv, desc), vm);
 
     std::ifstream c_file;
-     c_file.open(config_file.c_str());
+    c_file.open(config_file.c_str());
     po::store(po::parse_config_file(c_file, desc), vm);
     po::notify(vm);
 
@@ -934,7 +932,7 @@ int main(int argc, char* argv[]){
     }
 
 
-    std::list<Bin_energy_range> bins_list;
+    /*std::list<Bin_energy_range> bins_list;
     if(!energy_levels_file.empty()){
         std::cout << "loading energy levels list...";
         std::ifstream eFile;
@@ -949,7 +947,7 @@ int main(int argc, char* argv[]){
             else first = false;
             previous_elevel = current_elevel;
         }
-    }
+    }*/
 
 
     std::string structure_file = "diala_good.pdb";
@@ -992,7 +990,7 @@ int main(int argc, char* argv[]){
         }
     }*/
 
-    align_conformation(min_pos);
+    Helper_Functions_Amber::align_conformation(min_pos);
 
     std::vector<std::vector<double>> darting_pos;
     std::ifstream dartFile;
@@ -1008,7 +1006,7 @@ int main(int argc, char* argv[]){
         }
 
 
-        align_conformation(dpos);
+        Helper_Functions_Amber::align_conformation(dpos);
         darting_pos.push_back(dpos);
     }
     dartFile.close();
@@ -1028,9 +1026,10 @@ int main(int argc, char* argv[]){
     SBL::Covalent_structure S;
     SBL::Build_structure_parameters()(structure_loader.get_covalent_structure(0), S);
 
+    amber_params.S = S;
 
     //computing hessian at local minimum
-    auto hess_ = Hessian_Calculator_Amber(min_pos,S);
+    /*auto hess_ = Hessian_Calculator_Amber(min_pos,S);
     Eigen::MatrixXd Hessian(min_pos.size(),min_pos.size());
     for(int i = 0; i < min_pos.size(); i++){
         for(int j = 0; j < min_pos.size(); j++){
@@ -1070,9 +1069,14 @@ int main(int argc, char* argv[]){
     }
     for(int i = 0; i < min_pos.size();i++){
         min_pos[i] += h[i];
-    }
-    align_conformation(min_pos);
+    }*/
+    Helper_Functions_Amber::align_conformation(min_pos);
 
+    amber_params.initial_pos = min_pos;
+
+    Amber_WL_Simulation sim(amber_params,wl_simulation_params);
+    //sim.run(100000000);
+    sim.run(wl_simulation_params.num_steps);
 
 
     //=======================================================================================================================================
@@ -1080,7 +1084,7 @@ int main(int argc, char* argv[]){
     //=====================================  set simulation parameters  =====================================================================
     //========================================================================================================================================
 
-    WL_Amber::Parameters params_test_adaptative;
+    /*WL_Amber::Parameters params_test_adaptative;
     WL_Amber::Physical_systems_parameters params_phy;
     WL_Amber::WL_DS_Parameters params_ds;
     WL_Amber::MS_controllers_parameters params_controller;
@@ -1104,13 +1108,13 @@ int main(int argc, char* argv[]){
 
     params_phy[0].emin = -100;
     params_phy[0].emax = max_energy;
-    params_phy[0].constraints_file = constraints_file;
+    params_phy[0].constraints_file = constraints_file;*/
 
     /*params_phy[0].local_minimum = min_pos;
     params_phy[0].Hessian = Hessian;
     params_phy[0].local_minimum_energy = min_energy;*/
 
-    params_ds.base_ds_params.gamma_0 = gamma0;
+    /*params_ds.base_ds_params.gamma_0 = gamma0;
     params_ds.base_ds_params.learning_rate = -1;
     params_ds.base_ds_params.histo_check_frequency = flat_hist_freq;
     params_ds.base_ds_params.flat_histogram_threshold = flat_hist_threshold;
@@ -1154,12 +1158,13 @@ int main(int argc, char* argv[]){
     double T = 300; //room temperature
 
     WL_Amber WL_test_amber(params_test_adaptative,params_ds,params_phy,params_controller,params_ms);
-    WL_test_amber.run_WL(num_steps);
+    WL_test_amber.run_WL(num_steps);*/
 
     //std::vector<Dihedrals> angles = WL_test_amber.get_data_structure().angles_list;
     //std::vector<std::vector<double>> pos = WL_test_amber.get_data_structure().pos_list;
 
-    std::vector<std::pair<uint64_t,double>> results_cv;
+    //TODO: restore saved results
+    /*std::vector<std::pair<uint64_t,double>> results_cv;
     std::vector<std::tuple<double,double,double>> results_distribution;
     std::vector<std::vector<double>> pos_list = WL_test_amber.get_data_structure().pos_list;
 
@@ -1274,7 +1279,7 @@ int main(int argc, char* argv[]){
         }
         myfile4 << std::endl;
     }
-    myfile4.close();
+    myfile4.close();*/
     /*for(int i =0; i < results[0].size(); i++){
         std::cout << results[0][i].first << ": " << results[0][i].second << std::endl;
     }*/

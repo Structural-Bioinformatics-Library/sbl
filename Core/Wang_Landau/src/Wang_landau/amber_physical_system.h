@@ -234,7 +234,7 @@ public:
 
     class Initial_Parameters{
     public:
-        unsigned int dimension;
+        //unsigned int dimension;
 
         SBL::Covalent_structure S;
         std::vector<double> initial_pos;
@@ -244,7 +244,7 @@ public:
 
         std::string constraints_file = "";
 
-        std::vector<std::vector<double>> local_mins;
+        //std::vector<double> local_min;
         std::vector<int> coords_to_remove;
     };
 
@@ -258,7 +258,7 @@ public:
     Physical_System_Amber(Initial_Parameters parameters)
     {
         initial_pos = parameters.initial_pos;
-        dim = parameters.dimension;
+        //dim = parameters.dimension;
         emin = parameters.emin;
         emax = parameters.emax;
         C = parameters.S;
@@ -282,10 +282,18 @@ public:
                 coordinates_map.push_back(i);
         }
 
-        minima_conf = parameters.local_mins;
-        internal_vec = Eigen::VectorXd(parameters.local_mins[0].size() - parameters.coords_to_remove.size());
+        //minima_conf = parameters.local_mins;
+        internal_vec = Eigen::VectorXd(initial_pos.size() - parameters.coords_to_remove.size());
 
-        for(int i = 0; i < parameters.local_mins.size();i++){
+        Helper_Functions_Amber::Minimizer minimizer;
+        std::vector<double> minima_ = minimizer(C,parameters.initial_pos);
+        minima = Eigen::VectorXd (initial_pos.size() - parameters.coords_to_remove.size());
+        for(int j = 0; j < minima.size(); j++){
+            minima[j] = minima_[coordinates_map[j]];
+        }
+
+
+        /*for(int i = 0; i < parameters.local_mins.size();i++){
             for(int j = 0; j < parameters.local_mins[i].size(); j++){
                 conf.get_data()[j] = parameters.local_mins[i][j];
             }
@@ -311,19 +319,19 @@ public:
             minima_hess.push_back(H);
             minima_E.push_back(conf.get_energy());
 
-        }
+        }*/
         get_starting_sample(&conf);
-        sampled_min = get_closest_min(&conf);
+        //sampled_min = get_closest_min(&conf);
     }
 
-    int get_closest_min(const Conformation* const conf){
+    /*int get_closest_min(const Conformation* const conf){
         for(int i = 0; i < internal_vec.size(); i++){
             internal_vec[i] = conf->get_data()[coordinates_map[i]];
         }
         return get_closest_min(internal_vec);
-    }
+    }*/
 
-    int get_closest_min(Eigen::VectorXd& x){
+    /*int get_closest_min(Eigen::VectorXd& x){
 
         double min_d = (x - minima[0]).norm();
         int index = 0;
@@ -335,7 +343,7 @@ public:
             }
         }
         return index;
-    }
+    }*/
 
     void compute_energy(Conformation* conf){
 
@@ -415,7 +423,7 @@ public:
         for(int i = 0; i < internal_vec.size(); i++){
             internal_vec[i] = y[coordinates_map[i]];
         }
-        double dist = (internal_vec - minima[0]).norm();
+        double dist = (internal_vec - minima).norm();
 
         return dist < 0.1;
     }
@@ -428,14 +436,14 @@ public:
         compute_energy_internal(conf);
     }
 
-    unsigned int get_dimension(){return dim;}
+    //unsigned int get_dimension(){return dim;}
 
 public:
     Conformation move_set_internal_conf;
 
     std::vector<double> initial_pos;
 
-    unsigned int dim;
+    //unsigned int dim;
     double emin;
     double emax;
 
@@ -461,10 +469,11 @@ private:
 
     SBL::Covalent_structure C;
 
-    std::vector<Eigen::VectorXd> minima;
-    std::vector<std::vector<double>> minima_conf;
-    std::vector<Eigen::MatrixXd> minima_hess;
-    std::vector<double> minima_E;
+    Eigen::VectorXd minima;
+    //std::vector<Eigen::VectorXd> minima;
+    //std::vector<std::vector<double>> minima_conf;
+    //std::vector<Eigen::MatrixXd> minima_hess;
+    //std::vector<double> minima_E;
     std::vector<int> coordinates_map;
     Eigen::VectorXd internal_vec;
 };

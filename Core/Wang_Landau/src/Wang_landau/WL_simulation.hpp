@@ -8,30 +8,62 @@
 #include <SBL/CSB/No_overstep_cone_move_set.hpp>
 #include <SBL/CSB/Combined_move_set.hpp>
 
+#include "boost/program_options.hpp"
+
 
 struct WL_Simulation_Parameters{
 
     uint64_t num_steps;
 
     int reduced_dimension;
-    std::vector<int> coords_to_remove;
+    std::vector<int> coords_to_remove = {};
 
-    int allow_split;
+    int use_cone = false;
+    double proba_cone = 0.5;
+    double proba_gaussian = 0.5;
+    double gaussian_sigma = 1;
 
-    int use_cone;
-    double proba_cone;
-    double proba_gaussian;
+    int continuous_energy_levels = true;
+    double new_bin_size = 0.1;
+    int allow_bin_splitting = false;
 
 
-    double flat_hist;
-    double gaussian_sigma;
-    std::string output;
+    //double flat_hist;
+
+    double gamma_0 = 1;
+    int histo_check_frequency = 100;
+    double flat_histogram_threshold = 0.2;
+
+
+    //usefull if you want to add run numbers for concurent runs
+    std::string output_prefix = "";
+
+    //add program options for boot program options
+    //Note: the dimension is model dependant, and is therefore not set in the program options
+    virtual void add_program_options(boost::program_options::options_description& desc){
+
+        namespace po = boost::program_options;
+
+        desc.add_options()
+                ("num_steps,n", po::value<uint64_t>(&num_steps)->default_value(1000000),  "number of steps")
+                ("use_cone", po::value<int>(&use_cone)->default_value(1), "use cone")
+                ("allow_splitting", po::value<int>(&allow_bin_splitting)->default_value(0), "allow splitting bins")
+                ("proba_cone", po::value<double>(&proba_cone)->default_value(0.5), "probability of using a cone when not using guassian move")
+                ("proba_gaussian", po::value<double>(&proba_gaussian)->default_value(0), "probability to use a gaussian move when using combined move set")
+                ("gaussian_sigma", po::value<double>(&gaussian_sigma)->default_value(0.1), "variance for gaussian move")
+                ("bin_size",po::value<double>(&new_bin_size)->default_value(0.1),"size of new bins")
+                ("gamma_0",po::value<double>(&gamma_0)->default_value(1),"value for gamma0")
+                ("flat_hist", po::value<double>(&flat_histogram_threshold)->default_value(0.1), "flat histogram threshold")
+                ("flat_hist_freq", po::value<int>(&histo_check_frequency)->default_value(100), "flat histogram threshold check frequency")
+                ("output_prefix",po::value<std::string>(&output_prefix)->default_value(""),"output prefix")
+                ;
+    }
 
     std::string get_filename(){
         return "isotrop_single_well_potential_dim_" + std::to_string(reduced_dimension) + "_use_cone_" + std::to_string(use_cone)
-                + "_allow_split_" + std::to_string(allow_split) + "_proba_cone_" + std::to_string(proba_cone)
+                + "_allow_split_" + std::to_string(allow_bin_splitting) + "_proba_cone_" + std::to_string(proba_cone)
                 + "_proba_gaussian_" + std::to_string(proba_gaussian) + "_sigma_" + std::to_string(gaussian_sigma)
-                + "_flat_hist_" + std::to_string(flat_hist) + ".txt";
+                + "_flat_hist_" + std::to_string(flat_histogram_threshold) + ".txt";
     }
 };
 
@@ -44,17 +76,8 @@ class WL_Simulation{
 public:
     using WL = T_Wang_Landau<Physical_System,Move_Set_Traits>;
 
-    WL_Simulation(WL_Simulation_Parameters params):
-        reduced_dimension(params.reduced_dimension),
-        coords_to_remove(params.coords_to_remove),
-        use_cone(params.use_cone),
-        allow_splitting(params.allow_split),
-        proba_cone(params.proba_cone),
-        proba_gaussian(params.proba_gaussian),
-        gaussian_sigma(params.gaussian_sigma),
-        flat_hist(params.flat_hist),
-        filename(params.get_filename()),
-        output_prefix(params.output)
+    WL_Simulation(WL_Simulation_Parameters params_):
+        params(params_)
     {}
 
     virtual typename WL::Parameters set_WL_general_parameters(){
@@ -68,33 +91,24 @@ public:
         return params_WL;
     }
 
+
+    //this should be inherited from if the bins are set up at the begining
+    //this also makes an assumption that energy levels are continuous. If you don't wont that, override this function.
     virtual typename WL::WL_DS_Parameters set_WL_DS_parameters(){
 
         typename WL::WL_DS_Parameters params_ds;
 
-        //first set up bins
-        double a = 0;
-        double step = 0.1;
-        double b = a + step;
-
-        double epsilon = 0.00001;
-        while(a<1 - epsilon){
-            params_ds.base_ds_params.initial_bins.push_back({a,b});
-            a = b;
-            b = a +step;
-        }
-
         //set other misc parameters.
         //Should these parameters not be set, sensible default values will be used
         //Therefore, these are set here for educational value mostly
-        params_ds.base_ds_params.gamma_0 = 1;
+        params_ds.base_ds_params.gamma_0 = params.gamma_0;
         params_ds.base_ds_params.learning_rate = -1;
-        params_ds.base_ds_params.histo_check_frequency = 100;
-        params_ds.base_ds_params.flat_histogram_threshold = flat_hist;
+        params_ds.base_ds_params.histo_check_frequency = params.histo_check_frequency;
+        params_ds.base_ds_params.flat_histogram_threshold = params.flat_histogram_threshold;
         params_ds.base_ds_params.density_updater_type = 2;
         params_ds.base_ds_params.accept_new_bins = true;
-        params_ds.base_ds_params.energy_levels_continuous = true;
-        params_ds.base_ds_params.new_bins_size = 0.1;
+        params_ds.base_ds_params.energy_levels_continuous = params.continuous_energy_levels;
+        params_ds.base_ds_params.new_bins_size = params.new_bin_size;
         params_ds.base_ds_params.save_events = false;
 
         return params_ds;
@@ -104,6 +118,8 @@ public:
 
     virtual void save_results(WL& WL_instance){
 
+        std::string filename = params.get_filename();
+
         //last snapshot for climbs and stuff:
         auto last_snap = WL_instance.get_snapshots()[WL_instance.get_snapshots().size()-1];
 
@@ -111,16 +127,16 @@ public:
         WL_stats_serializer serializer;
 
         //save the final histogram
-        std::string histogram_filename = output_prefix+"histogram_" + filename;
+        std::string histogram_filename = params.output_prefix+"histogram_" + filename;
         serializer.save_histogram(histogram_filename,last_snap);
 
         //save the connetivity graph
-        std::string connectivity_filename = output_prefix+"connectivity_" + filename;
+        std::string connectivity_filename = params.output_prefix+"connectivity_" + filename;
         serializer.save_connectivity(connectivity_filename,last_snap);
 
         //save climbs and descents
-        std::string climbs_filename = output_prefix+"climbs_" + filename;
-        std::string descents_filename = output_prefix+"descents_" + filename;
+        std::string climbs_filename = params.output_prefix+"climbs_" + filename;
+        std::string descents_filename = params.output_prefix+"descents_" + filename;
         serializer.save_climbs(climbs_filename,last_snap);
         serializer.save_climbs(descents_filename,last_snap);
 
@@ -145,21 +161,7 @@ public:
 
     }
 
-
-    int reduced_dimension;
-    std::vector<int> coords_to_remove;
-    bool use_cone;
-    bool allow_splitting;
-
-    double proba_cone;
-    double proba_gaussian;
-    double gaussian_sigma;
-
-    double flat_hist;
-
-    std::string output_prefix;
-    std::string filename;
-
+    WL_Simulation_Parameters params;
 };
 
 
@@ -183,7 +185,7 @@ public:
 
         //for the Gaussian Move Set, the only parameter is the variance
         typename WL::MS_controllers_parameters ms_controller_params;
-        ms_controller_params[0].sigma = Base::gaussian_sigma;
+        ms_controller_params[0].sigma = Base::params.gaussian_sigma;
 
         return ms_controller_params;
     }
@@ -192,7 +194,7 @@ public:
 
         //For the Gaussian Move set, the only parameter is whether we wish to remove some coordinates from the move set
         typename WL::Move_Set_Parameters ms_params;
-        ms_params[0].coords_to_remove = Base::coords_to_remove;
+        ms_params[0].coords_to_remove = Base::params.coords_to_remove;
 
         return ms_params;
     }
@@ -221,7 +223,7 @@ public:
 
         //For the No Overstep Move set, the only parameter is whether we wish to remove some coordinates from the move set
         typename WL::Move_Set_Parameters ms_params;
-        ms_params[0].coords_to_remove = Base::coords_to_remove;
+        ms_params[0].coords_to_remove = Base::params.coords_to_remove;
 
         return ms_params;
     }
@@ -243,9 +245,9 @@ public:
 
         //for the No Overstep Cone Move Set, more parameters are needed
         typename WL::MS_controllers_parameters ms_controller_params;
-        ms_controller_params[0].proba_cone = Base::proba_cone;
-        ms_controller_params[0].use_cone = Base::use_cone;
-        ms_controller_params[0].reduced_dimension = Base::reduced_dimension; //reduced dimension = dimension - removed coordinates
+        ms_controller_params[0].proba_cone = Base::params.proba_cone;
+        ms_controller_params[0].use_cone = Base::params.use_cone;
+        ms_controller_params[0].reduced_dimension = Base::params.reduced_dimension; //reduced dimension = dimension - removed coordinates
 
         return ms_controller_params;
     }
@@ -254,7 +256,7 @@ public:
 
         //For the No Overstep Move Cone set, the only parameter is whether we wish to remove some coordinates from the move set
         typename WL::Move_Set_Parameters ms_params;
-        ms_params[0].coords_to_remove = Base::coords_to_remove;
+        ms_params[0].coords_to_remove = Base::params.coords_to_remove;
 
         return ms_params;
     }
@@ -302,13 +304,13 @@ public:
 
         //first, define parameters for the cone move set
         typename No_Overstep_Cone_Move_Set_Controller<typename Physical_System::Conformation>::Parameters ms_controller_params_no_overstep;
-        ms_controller_params_no_overstep.proba_cone = Base::proba_cone;
-        ms_controller_params_no_overstep.use_cone = Base::use_cone;
-        ms_controller_params_no_overstep.reduced_dimension = Base::dimension;
+        ms_controller_params_no_overstep.proba_cone = Base::params.proba_cone;
+        ms_controller_params_no_overstep.use_cone = Base::params.use_cone;
+        ms_controller_params_no_overstep.reduced_dimension = Base::params.reduced_dimension;
 
         //second, for the gaussian move set
         typename Gaussian_Move_Set_Controller<typename Physical_System::Conformation>::Parameters ms_controller_params_gaussian;
-        ms_controller_params_gaussian.sigma = Base::gaussian_sigma;
+        ms_controller_params_gaussian.sigma = Base::params.gaussian_sigma;
 
         //then put them in the tuple
         std::get<0>(ms_controller_params[0].params) = ms_controller_params_no_overstep;
@@ -317,7 +319,7 @@ public:
 
         //finally, we set the probability of using the Gaussian move set.
         //Here, for simplicity this is just controlled by the static variable proba_gaussian in the move_set_selector class
-        Move_Set_Selector::proba_gaussian = Base::proba_gaussian;
+        Move_Set_Selector::proba_gaussian = Base::params.proba_gaussian;
 
         return ms_controller_params;
     }
@@ -326,8 +328,8 @@ public:
 
         //For this combined Move set, the only parameter is whether we wish to remove some coordinates from the move set
         typename WL::Move_Set_Parameters ms_params;
-        std::get<0>(ms_params[0].params).coords_to_remove = Base::coords_to_remove;
-        std::get<1>(ms_params[0].params).coords_to_remove = Base::coords_to_remove;
+        std::get<0>(ms_params[0].params).coords_to_remove = Base::params.coords_to_remove;
+        std::get<1>(ms_params[0].params).coords_to_remove = Base::params.coords_to_remove;
 
         return ms_params;
     }
