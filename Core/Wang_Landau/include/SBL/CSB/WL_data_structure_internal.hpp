@@ -12,7 +12,7 @@
 #include <memory>
 #include <utility>
 #include <functional>
-
+#include <fstream>
 
 
 //TODO:have a define which remove boost multiprecision

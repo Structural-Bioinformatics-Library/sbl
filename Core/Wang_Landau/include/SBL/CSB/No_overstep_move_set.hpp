@@ -26,7 +26,6 @@ struct No_Overstep_Move_Params{
 struct No_Overstep_Move_Stats{
 
     bool move_set_used = false;
-    //double move_probability;
 
     bool sucess;
 
@@ -41,12 +40,7 @@ struct No_Overstep_Move_Stats{
     bool sucess_down;
 
     int num_interval;
-
-    double cone_down_metropolis = 0;
-    bool cone_down = false;
 };
-
-//template<class Conformation>
 
 
 //========================================================================================================================================================
@@ -64,55 +58,6 @@ public:
     class Move_Set_Controller_Data{
     public:
 
-        uint64_t rw_up = 0;
-        uint64_t rw_same = 0;
-        uint64_t rw_down = 0;
-        uint64_t rw_out_of_domain = 0;
-
-        uint64_t rw_one_down = 0;
-
-        uint64_t half_hist_down = 0;
-        uint64_t half_hist_up = 0;
-
-        uint64_t sucess = 0;
-        uint64_t failure = 0;
-
-
-        uint64_t sucess_same = 0;
-        uint64_t failure_same = 0;
-
-        uint64_t sucess_up = 0;
-        uint64_t failure_up = 0;
-
-        uint64_t sucess_down = 0;
-        uint64_t failure_down = 0;
-
-        uint64_t num_intervals = 0;
-        uint64_t tot_stats = 0;
-
-        uint64_t accepted_same = 0;
-        uint64_t rejected_same = 0;
-
-        uint64_t accepted_up = 0;
-        uint64_t rejected_up = 0;
-
-        uint64_t accepted_down = 0;
-        uint64_t rejected_down = 0;
-
-
-        uint64_t num_interval_down = 0;
-        uint64_t num_interval_up = 0;
-
-
-        //energy average inside the bin, used for improving accuracy of integral computation,
-        //see Obviating the bin width effect of the 1/talgorithm formultidimensional numerical integration
-        double energy_average = 0;
-        double energy_average_num_pts = 0;
-
-        double metropolis_correction = 0;
-
-        uint64_t num_accepted = 0;
-
     };
 
     No_Overstep_Move_Set_Controller() = default;
@@ -123,91 +68,11 @@ public:
                      const bool& accepted,const bool& boundary_check, No_Overstep_Move_Stats& move_stats,
                      auto& data_interface){
 
-        if(move_stats.move_set_used){
-            if(boundary_check){
-
-
-                if(move_stats.interval_down){
-                    data_interface.get_ms_bin_info(oldpt.bin_index).num_interval_down++;
-                }
-                if(move_stats.interval_up){
-                    data_interface.get_ms_bin_info(oldpt.bin_index).num_interval_up++;
-                }
-
-
-                if(accepted) data_interface.get_ms_bin_info(oldpt.bin_index).num_accepted++;
-                if(accepted) data_interface.get_ms_bin_info(newpt.bin_index).tot_stats++;
-                else data_interface.get_ms_bin_info(oldpt.bin_index).tot_stats++;
-
-                if(newpt.bin_index > oldpt.bin_index) data_interface.get_ms_bin_info(oldpt.bin_index).rw_up++;
-                if(newpt.bin_index == oldpt.bin_index) data_interface.get_ms_bin_info(oldpt.bin_index).rw_same++;
-                if(newpt.bin_index < oldpt.bin_index){
-                    //DS_Interface.get_ms_bin_info(oldpt.bin_index).metropolis_correction += newpt.pt->metropolis_correction;
-                    data_interface.get_ms_bin_info(oldpt.bin_index).rw_down++;
-                }
-                if(newpt.bin_index == oldpt.bin_index -1) data_interface.get_ms_bin_info(oldpt.bin_index).rw_one_down++;
-
-                if(move_stats.sucess) data_interface.get_ms_bin_info(oldpt.bin_index).sucess++;
-                else data_interface.get_ms_bin_info(oldpt.bin_index).failure++;
-
-                if(newpt.bin_index == oldpt.bin_index){
-                    if(accepted) data_interface.get_ms_bin_info(oldpt.bin_index).accepted_same++;
-                    else data_interface.get_ms_bin_info(oldpt.bin_index).rejected_same++;
-                }
-
-                if(newpt.bin_index == oldpt.bin_index - 1){
-                    if(accepted) data_interface.get_ms_bin_info(oldpt.bin_index).accepted_down++;
-                    else data_interface.get_ms_bin_info(oldpt.bin_index).rejected_down++;
-                }
-
-                if(newpt.bin_index == oldpt.bin_index + 1){
-                    if(accepted) data_interface.get_ms_bin_info(oldpt.bin_index).accepted_up++;
-                    else data_interface.get_ms_bin_info(oldpt.bin_index).rejected_up++;
-                }
-
-
-                if(move_stats.try_up){
-                    if(move_stats.sucess_up) data_interface.get_ms_bin_info(oldpt.bin_index).sucess_up++;
-                    else data_interface.get_ms_bin_info(oldpt.bin_index).failure_up++;
-                }
-                if(move_stats.try_same){
-                    if(move_stats.sucess_same) data_interface.get_ms_bin_info(oldpt.bin_index).sucess_same++;
-                    else data_interface.get_ms_bin_info(oldpt.bin_index).failure_same++;
-                }
-                if(move_stats.try_down){
-                    if(move_stats.sucess_down) data_interface.get_ms_bin_info(oldpt.bin_index).sucess_down++;
-                    else data_interface.get_ms_bin_info(oldpt.bin_index).failure_down++;
-                }
-
-                data_interface.get_ms_bin_info(oldpt.bin_index).num_intervals += move_stats.num_interval;
-
-
-            }
-            else{
-                data_interface.get_ms_bin_info(oldpt.bin_index).rw_out_of_domain = 0;
-                data_interface.get_ms_bin_info(oldpt.bin_index).num_interval_down = 0;
-                data_interface.get_ms_bin_info(oldpt.bin_index).num_interval_up = 0;
-            }
-        }
     }
 
     void reset_bin_info(Move_Set_Controller_Data& move_set_data){
-        move_set_data.half_hist_up = 0;
-        move_set_data.half_hist_down = 0;
-        move_set_data.rw_up = 0;
-        move_set_data.rw_same = 0;
-        move_set_data.rw_down = 0;
-        move_set_data.rw_one_down = 0;
-        move_set_data.rw_out_of_domain = 0;
-
-
-        move_set_data.metropolis_correction = 0;
-        move_set_data.num_accepted = 0;
-
     }
 
-
-    //helper functions
 public:
 
     No_Overstep_Move_Params get_move_params(auto& x,auto& data_interface){
@@ -273,13 +138,10 @@ private:
 //========================================================================================================================================================
 
 //Physical conformation needs a function get_grad, compute_energy and get_energy and a member data
-//TODO: get_hess?
 template <class Conformation>
 class No_Overstep_Move_Set{
 public:
 
-    //typedef typename Physical_Conformation::Data_Type Data_Type;
-    //typedef typename Physical_Conformation::Float_Type Float_Type;
     typedef std::vector<double> Data_Type;
     typedef double Float_Type;
 

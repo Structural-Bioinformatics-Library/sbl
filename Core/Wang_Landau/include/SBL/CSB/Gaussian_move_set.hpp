@@ -35,49 +35,6 @@ public:
     class Move_Set_Controller_Data{
     public:
 
-        uint64_t rw_up = 0;
-        uint64_t rw_same = 0;
-        uint64_t rw_down = 0;
-        uint64_t rw_out_of_domain = 0;
-
-        uint64_t rw_one_down = 0;
-
-        uint64_t half_hist_down = 0;
-        uint64_t half_hist_up = 0;
-
-        uint64_t sucess = 0;
-        uint64_t failure = 0;
-
-
-        uint64_t sucess_same = 0;
-        uint64_t failure_same = 0;
-
-        uint64_t sucess_up = 0;
-        uint64_t failure_up = 0;
-
-        uint64_t sucess_down = 0;
-        uint64_t failure_down = 0;
-
-        uint64_t num_intervals = 0;
-        uint64_t tot_stats = 0;
-
-        uint64_t accepted_same = 0;
-        uint64_t rejected_same = 0;
-
-        uint64_t accepted_up = 0;
-        uint64_t rejected_up = 0;
-
-        uint64_t accepted_down = 0;
-        uint64_t rejected_down = 0;
-
-
-        //energy average inside the bin, used for improving accuracy of integral computation,
-        //see Obviating the bin width effect of the 1/talgorithm formultidimensional numerical integration
-        double energy_average = 0;
-        double energy_average_num_pts = 0;
-
-        uint64_t num_accepted = 0;
-
     };
 
     Gaussian_Move_Set_Controller() = default;
@@ -87,55 +44,9 @@ public:
     void update_info(const auto& newpt,const auto& oldpt,
                      const bool& accepted,const bool& boundary_check, Gaussian_Move_Stats& move_stats,
                      auto& data_interface){
-
-        if(move_stats.move_set_used){
-            if(boundary_check){
-
-
-                if(accepted) data_interface.get_ms_bin_info(oldpt.bin_index).num_accepted++;
-                if(accepted) data_interface.get_ms_bin_info(newpt.bin_index).tot_stats++;
-                else data_interface.get_ms_bin_info(oldpt.bin_index).tot_stats++;
-
-                if(newpt.bin_index > oldpt.bin_index) data_interface.get_ms_bin_info(oldpt.bin_index).rw_up++;
-                if(newpt.bin_index == oldpt.bin_index) data_interface.get_ms_bin_info(oldpt.bin_index).rw_same++;
-                if(newpt.bin_index < oldpt.bin_index) data_interface.get_ms_bin_info(oldpt.bin_index).rw_down++;
-
-                if(newpt.bin_index == oldpt.bin_index -1) data_interface.get_ms_bin_info(oldpt.bin_index).rw_one_down++;
-
-                if(newpt.bin_index == oldpt.bin_index){
-                    if(accepted) data_interface.get_ms_bin_info(oldpt.bin_index).accepted_same++;
-                    else data_interface.get_ms_bin_info(oldpt.bin_index).rejected_same++;
-                }
-
-                if(newpt.bin_index == oldpt.bin_index - 1){
-                    if(accepted) data_interface.get_ms_bin_info(oldpt.bin_index).accepted_down++;
-                    else data_interface.get_ms_bin_info(oldpt.bin_index).rejected_down++;
-                }
-
-                if(newpt.bin_index == oldpt.bin_index + 1){
-                    if(accepted) data_interface.get_ms_bin_info(oldpt.bin_index).accepted_up++;
-                    else data_interface.get_ms_bin_info(oldpt.bin_index).rejected_up++;
-                }
-
-            }
-            else{
-                data_interface.get_ms_bin_info(oldpt.bin_index).rw_out_of_domain = 0;
-            }
-        }
     }
 
     void reset_bin_info(Move_Set_Controller_Data& move_set_data){
-        move_set_data.half_hist_up = 0;
-        move_set_data.half_hist_down = 0;
-        move_set_data.rw_up = 0;
-        move_set_data.rw_same = 0;
-        move_set_data.rw_down = 0;
-        move_set_data.rw_one_down = 0;
-        move_set_data.rw_out_of_domain = 0;
-
-
-        move_set_data.num_accepted = 0;
-
     }
 
 
