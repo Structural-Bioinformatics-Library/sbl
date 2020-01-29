@@ -2,19 +2,21 @@
 #include <pybind11/functional.h>
 #include <pybind11/stl.h>
 
-#include <iostream>
+/*#include <iostream>
 #include <random>
 #include <vector>
 #include <list>
 #include <chrono>
 #include <fstream>
 #include <string>
-#include <sstream>
+#include <sstream>*/
 
-#include <SBL/CSB/WL_MS.hpp>
-#include <SBL/CSB/Gradient_Move_Set.hpp>
-#include <SBL/CSB/Composition_Move_Set.hpp>
-#include <SBL/CSB/Darting_Move_Set.hpp>
+#include <SBL/CSB/Wang_Landau.hpp>
+#include <SBL/CSB/No_overstep_move_set.hpp>
+#include <SBL/CSB/Gaussian_move_set.hpp>
+#include <SBL/CSB/No_overstep_cone_move_set.hpp>
+#include <SBL/CSB/Combined_move_set.hpp>
+
 
 
 struct Python_Physical_System_Parameters{
@@ -125,12 +127,39 @@ public:
     }
 };*/
 
-using Move_Set_Traits = Gradient_Move_Set_Traits;//Composition_Move_Set_Traits_WL<Move_Set_Selector,Gradient_Move_Set_Traits,Gaussian_Move_Set_Traits>;
+//here, we choose to use the Gaussian move set with probability proba_gaussian, which is 0.5 by default
+class Move_Set_Selector{
+public:
+    std::array<double,2> operator()(auto* const startingConf, auto* const newConformation,
+                    auto& move_params, auto* physical_system,auto move_sets) const{
+        std::array<double,2> selector;
+        selector[0] = 1 -  proba_gaussian;
+        selector[1] = proba_gaussian;
+        return selector;
+    }
+
+    static double proba_gaussian;
+};
+
+double Move_Set_Selector::proba_gaussian = 0.5;
+
+//in the composition data structures, indice 0 zill be no_overstep, indice 1 for Gaussian
+using Combined_MS_Traits = Combined_Move_Set_Traits_WL<Move_Set_Selector,No_Overstep_Cone_Move_Set_Traits,Gaussian_Move_Set_Traits>;
+
+using Move_Set_Traits = Combined_MS_Traits;//Composition_Move_Set_Traits_WL<Move_Set_Selector,Gradient_Move_Set_Traits,Gaussian_Move_Set_Traits>;
 using WL_Python = T_Wang_Landau<Python_Physical_System,Move_Set_Traits>;
 using WL_Params = WL_Python::Parameters;
 using DS_Params = WL_Python::WL_DS_Parameters;
 using DS_Base_Params = decltype(DS_Params::base_ds_params);
 
+using MS_Controller_Params = Combined_MS_Traits::Controller<typename Python_Physical_System::Conformation>::Parameters;
+using MS_Params = Combined_MS_Traits::Move_Set<typename Python_Physical_System::Conformation>::Parameters;
+
+using No_Overstep_Cone_Controller_Params = No_Overstep_Cone_Move_Set_Controller<typename Python_Physical_System::Conformation>::Parameters;
+using No_Overstep_Cone_MS_Params = No_Overstep_Cone_Move_Set<typename Python_Physical_System::Conformation>::Parameters;
+
+using Gaussian_Controller_Params = Gaussian_Move_Set_Controller<typename Python_Physical_System::Conformation>::Parameters;
+using Gaussian_MS_Params = Gaussian_Move_Set<typename Python_Physical_System::Conformation>::Parameters;
 
 class DS_Params_Python: public DS_Params
 {
@@ -148,10 +177,10 @@ static auto get_ms_params_type(){
     return std::get<i>(a.params);
 }*/
 
-using Gradient_MS_Params = WL_Python::Move_Set::Parameters;//decltype(get_ms_params_type<0>());
+//using Gradient_MS_Params = WL_Python::Move_Set::Parameters;//decltype(get_ms_params_type<0>());
 //using Gaussian_MS_Params = decltype(get_ms_params_type<1>());
 
-using Gradient_MS_Controller_Params = WL_Python::Move_Set_Controller::Parameters;
+//using Gradient_MS_Controller_Params = WL_Python::Move_Set_Controller::Parameters;
 
 /*class Python_Move_Set_Params{
 public:
@@ -166,7 +195,7 @@ double test(WL_Params p){
 
 std::vector<Snapshot> run_WL(uint64_t num_steps,WL_Params wl_params,DS_Params_Python ds_params,
             Python_Physical_System_Parameters phy_params_,
-            Gradient_MS_Params ms_params_,Gradient_MS_Controller_Params ms_controller_params_){
+            MS_Params ms_params_,MS_Controller_Params ms_controller_params_){
 
     wl_params.roll_back_check_frequency = 10000000;
 
@@ -177,8 +206,8 @@ std::vector<Snapshot> run_WL(uint64_t num_steps,WL_Params wl_params,DS_Params_Py
 
     //we only use 1 core, so create array of size 1
     std::array<Python_Physical_System_Parameters,1> phy_params = {phy_params_};
-    std::array<Gradient_MS_Params,1> ms_params = {ms_params_};
-    std::array<Gradient_MS_Controller_Params,1> ms_controller_params = {ms_controller_params_};
+    std::array<MS_Params,1> ms_params = {ms_params_};
+    std::array<MS_Controller_Params,1> ms_controller_params = {ms_controller_params_};
     WL_Python WL(wl_params,ds_params,phy_params,ms_controller_params,ms_params);
     std::cout << "A" << std::endl;
     WL.run_WL(num_steps);
@@ -231,9 +260,9 @@ PYBIND11_MODULE(WLPython, m) {
             .def_readwrite("ds_snapshot",&Snapshot::ds_snapshot);
 
 
-    py::class_<Gradient_MS_Params>(m,"Gradient_MS_Params")
+    py::class_<No_Overstep_Cone_MS_Params>(m,"No_Overstep_Cone_MS_Params")
             .def(py::init<>())
-            .def_readwrite("coords_to_remove", & Gradient_MS_Params::coords_to_remove);
+            .def_readwrite("coords_to_remove", & No_Overstep_Cone_MS_Params::coords_to_remove);
 
 
     py::enum_<DS_Base_Params::One_Over_t_Policy>(m,"One_Over_t_Policy")
@@ -262,16 +291,15 @@ PYBIND11_MODULE(WLPython, m) {
             .def_readwrite("integration_function",&DS_Params_Python::f)
             .def_readwrite("integrate_function",&DS_Params_Python::integrate_function);
 
-    py::class_<Gradient_MS_Controller_Params>(m,"Gradient_MS_Controller_Params")
+    py::class_<No_Overstep_Cone_Controller_Params>(m,"No_Overstep_Cone_Controller_Params")
             .def(py::init<>())
-            .def_readwrite("radius", & Gradient_MS_Controller_Params::radius)
-            .def_readwrite("update_parameters_frequency", & Gradient_MS_Controller_Params::update_parameters_frequency)
-            .def_readwrite("update_stopping_time", & Gradient_MS_Controller_Params::update_stopping_time)
-            .def_readwrite("use_cone", & Gradient_MS_Controller_Params::use_cone)
-            .def_readwrite("allow_splitting", & Gradient_MS_Controller_Params::allow_splitting)
-            .def_readwrite("reduced_dimension", & Gradient_MS_Controller_Params::reduced_dimension)
-            .def_readwrite("proba_exploration", & Gradient_MS_Controller_Params::proba_exploration)
-            .def_readwrite("proba_cone", & Gradient_MS_Controller_Params::proba_cone);
+            .def_readwrite("update_parameters_frequency", & No_Overstep_Cone_Controller_Params::update_parameters_frequency)
+            .def_readwrite("update_stopping_time", & No_Overstep_Cone_Controller_Params::update_stopping_time)
+            .def_readwrite("use_cone", & No_Overstep_Cone_Controller_Params::use_cone)
+            .def_readwrite("allow_splitting", & No_Overstep_Cone_Controller_Params::allow_splitting)
+            .def_readwrite("reduced_dimension", & No_Overstep_Cone_Controller_Params::reduced_dimension)
+            //.def_readwrite("proba_exploration", & No_Overstep_Cone_Controller_Params::proba_exploration)
+            .def_readwrite("proba_cone", & No_Overstep_Cone_Controller_Params::proba_cone);
 
 
 
