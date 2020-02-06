@@ -2,8 +2,8 @@
 #define CGAL_USE_MPFI 1
 #include <CGAL/Gmpfi.h>
 #include <CGAL/Interval_nt.h>
-#ifndef _MPFI_H_
-#define _MPFI_H_
+#ifndef _MPFI_IO_H_
+#define _MPFI_IO_H_
 #include <mpfi.h>
 #endif
 #define CORE_LEVEL 4

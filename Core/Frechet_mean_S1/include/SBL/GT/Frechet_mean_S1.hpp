@@ -40,7 +40,7 @@
 
 #ifndef FRECHET_ENUMS
 #define FRECHET_ENUMS
-enum sign{positive,negative,null};
+enum sign_type{positive,negative,null};
 enum Theta_flag {FMS1_sp, FMS1_theta_minus,FMS1_theta_plus};
 enum Elementary_interval_type {EIT_algebraic,EIT_transcendental};//Flag to determine if the stored coefficients to compute the derivative are algebraic or trancAngles_endental
 #endif
