@@ -11,7 +11,7 @@
 #include <fstream>
 #include <SBL/GT/Frechet_mean_S1.hpp>
 #include <iterator>
-#include<SBL/GT/Lazy_interval_kernel_for_frechet_mean_kernel.hpp>
+#include<SBL/GT/Lazy_interval_kernel_for_frechet_mean.hpp>
 //Conformation definition
 
 typedef SBL::GT::Lazy_interval_kernel_for_frechet_mean kernel;
@@ -59,22 +59,20 @@ int main(int argc, char *argv[]){
     if (vm.count("p exponent") ==0 ){
           std::cerr << "Provide p exponent value" << desc << std::endl; exit(EXIT_FAILURE);}
     // Loading the angular data
-    std::ifstream is(vm["filename"].as<std::string>());
-    std::istream_iterator<FT> start(is), end;
-    //std::cout<<std::distance(start,end)<<std::endl;
-    //std::cout<<std::distance(start,end)<<std::endl;
-    std::vector<Interval> numbers;
-    std::vector<Interval> weights;
-    for(unsigned i=0;start!=end;start++,i++){
-        numbers.push_back(CGAL::to_interval(*start));
-    }
+    std::ifstream is_angles(vm["filename"].as<std::string>());
     std::ifstream is_weights(vm["filename"].as<std::string>());
-    std::istream_iterator<FT> start_weights(is_weights), end;
-    for(unsigned i=0;start_weights!=end;start_weights++,i++){
+    std::istream_iterator<FT> start_angles(is_angles), end_angles;
+    std::istream_iterator<FT> start_weights(is_weights), end_weights;
+    std::vector<Interval> angles;
+    std::vector<Interval> weights;
+    for(unsigned i=0;start_angles!=end_angles;start_angles++,i++){
+        angles.push_back(CGAL::to_interval(*start_angles));
+    }
+    for(unsigned i=0;start_weights!=end_weights;start_weights++,i++){
         weights.push_back(CGAL::to_interval(*start_weights));
     }
     // Computing the frechet mean
-    Frechet F1(numbers.begin(),numbers.end(),weights.begin(),weights.end(),vm["p exponent"].as<int>());
+    Frechet F1(angles.begin(),angles.end(),weights.begin(),weights.end(),vm["p exponent"].as<int>());
 
 
 
@@ -100,8 +98,7 @@ int main(int argc, char *argv[]){
     }
     else{
         outpufile << "#(1)Angle(radii) (2)Function value" << std::endl <<
-                     F1.Get_frechet_center() << " " << F1.Get_global_minimum();
+                     F1.Get_p_mean() << " " << F1.Get_global_minimum();
     }
-    std::cout<<F1.Get_counter()<<std::endl;
   return 0;
 }
