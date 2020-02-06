@@ -2,10 +2,6 @@
 #define CGAL_USE_MPFI 1
 #include <CGAL/Gmpfi.h>
 #include <CGAL/Interval_nt.h>
-#ifndef _MPFI_IO_H_
-#define _MPFI_IO_H_
-#include <mpfi.h>
-#endif
 #define CORE_LEVEL 4
 #include <CGAL/CORE/CORE.h>
 
@@ -40,14 +36,14 @@ namespace SBL
 
       //Functors
       public:
-      bool operator ()(Lazy_interval_kernel_for_frechet_mean::FT theta_r,Lazy_interval_kernel_for_frechet_mean::FT theta_l,const Lazy_interval_kernel_for_frechet_mean::FT& theta_i_minus_1,const Lazy_interval_kernel_for_frechet_mean::FT& theta_i,const std::vector<bool>& left_turns,const Elementary_interval_type& algebraic,Lazy_interval_kernel_for_frechet_mean::FT tau){
+      bool operator ()(const Lazy_interval_kernel_for_frechet_mean::FT& theta_r,const Lazy_interval_kernel_for_frechet_mean::FT& theta_l,const Lazy_interval_kernel_for_frechet_mean::FT& theta_i_minus_1,const Lazy_interval_kernel_for_frechet_mean::FT& theta_i,const std::vector<bool>& left_turns,const Elementary_interval_type& algebraic,const Lazy_interval_kernel_for_frechet_mean::FT& tau){
           bool too_wide=false;
           double dtau=CGAL::to_double(tau);
           if(theta_r.inf()-theta_l.sup()<dtau){
                 too_wide=true;
                 return too_wide;
           }
-          else if(theta_r.sup()-theta_l.inf()<=dtau){
+          else if(theta_r.sup()-theta_l.inf()>=dtau){
                 too_wide=false;
                 return too_wide;
           }
@@ -99,7 +95,7 @@ namespace SBL
                         too_wide=true;
                         return too_wide;
                   }
-                  else if(theta_r_gmpfi.sup()-theta_l_gmpfi.inf()<=dtau){
+                  else if(theta_r_gmpfi.sup()-theta_l_gmpfi.inf()>=dtau){
                         too_wide=false;
                         return too_wide;
                   }
@@ -115,15 +111,15 @@ namespace SBL
       //Functors
       public:
 
-      sign_type operator ()(Lazy_interval_kernel_for_frechet_mean::FT& derivative,Lazy_interval_kernel_for_frechet_mean::FT& theta,const std::vector<std::pair<Lazy_interval_kernel_for_frechet_mean::FT,Theta_flag>>& THETA,const std::vector<Lazy_interval_kernel_for_frechet_mean::FT>& weights,int& p,Elementary_interval_type& algebraic){
+      sign_type operator ()(const Lazy_interval_kernel_for_frechet_mean::FT& derivative,const Lazy_interval_kernel_for_frechet_mean::FT& theta,const std::vector<std::pair<Lazy_interval_kernel_for_frechet_mean::FT,Theta_flag>>& THETA,const std::vector<Lazy_interval_kernel_for_frechet_mean::FT>& weights,const int& p,const Elementary_interval_type& algebraic){
           sign_type S;
           CGAL::Uncertain<bool> is_negative=derivative.inf()<0;
           CGAL::Uncertain<bool> is_positive=derivative.inf()>0;
-          if(is_negative.inf() && is_negative.sup()<0){
+          if(is_negative.inf() && is_negative.sup()){
                 S=negative;
                 return S;
           }
-          else if(is_positive.inf() && is_positive.sup()<0){
+          else if(is_positive.inf() && is_positive.sup()){
               S=positive;
               return S;
           }
@@ -131,8 +127,8 @@ namespace SBL
                 Expr Fpp_theta=0;
                 Expr fi=0;
                 Expr angular_dist=0;
-                unsigned j;
-                for(j=0;CGAL::to_double(std::get<0>(THETA[j]))<CGAL::to_double(theta) && j<THETA.size();j++){
+                unsigned j=0;
+                while(CGAL::to_double(std::get<0>(THETA[j]))<CGAL::to_double(theta) && j<THETA.size()){
                     if(std::get<1>(THETA[j])==FMS1_sp){
                         fi=Expr(CGAL::to_double(theta))-Expr(CGAL::to_double(std::get<0>(THETA[j])));
                         angular_dist=fi;
@@ -142,9 +138,10 @@ namespace SBL
                         fi=p*fi;
                         fi*=CGAL::to_double(weights[j]);
                         Fpp_theta+=Expr(CGAL::to_double(weights[j]))*fi;
+                        j++;
                     }
                 }
-                for(j;CGAL::to_double(std::get<0>(THETA[j]))>CGAL::to_double(theta) && j<THETA.size();j++){
+                while(CGAL::to_double(std::get<0>(THETA[j]))>CGAL::to_double(theta) && j<THETA.size()){
                     if(std::get<1>(THETA[j])==FMS1_sp){
                         fi=Expr(CGAL::to_double(std::get<0>(THETA[j])))-Expr(CGAL::to_double(theta));
                         angular_dist=fi;
@@ -154,6 +151,7 @@ namespace SBL
                         fi=-p*fi;
                         fi*=CGAL::to_double(weights[j]);
                         Fpp_theta+=Expr(CGAL::to_double(weights[j]))*fi;
+                        j++;
                     }
                 }
           }
@@ -216,7 +214,7 @@ namespace SBL
               fi=CGAL::Gmpfi::mul(fi,weights_gmpfi[j]);
               Fpp_theta+=CGAL::Gmpfi::add(Fpp_theta,fi);
           }
-          for(j;THETA_gmpfi[j]<theta_mpfi && j<THETA_gmpfi.size();j++){
+          while(THETA_gmpfi[j]<theta_mpfi && j<THETA_gmpfi.size()){
               fi=CGAL::Gmpfi::sub(theta_mpfi,THETA_gmpfi[j]);
               angular_dist=fi;
               for(unsigned exponent=p-1;exponent>1;exponent--){
@@ -225,8 +223,9 @@ namespace SBL
               fi=p*fi;
               fi=CGAL::Gmpfi::mul(fi,weights_gmpfi[j]);
               Fpp_theta+=CGAL::Gmpfi::add(Fpp_theta,fi);
+              j++;
           }
-          for(j;THETA_gmpfi[j]<theta_mpfi+Pi && j<THETA_gmpfi.size();j++){
+          while(THETA_gmpfi[j]<theta_mpfi+Pi && j<THETA_gmpfi.size()){
               fi=CGAL::Gmpfi::sub(THETA_gmpfi[j],theta_mpfi);
               angular_dist=fi;
               for(unsigned exponent=p-1;exponent>1;exponent--){
@@ -235,8 +234,9 @@ namespace SBL
               fi=-p*fi;
               fi=CGAL::Gmpfi::mul(fi,weights_gmpfi[j]);
               Fpp_theta+=CGAL::Gmpfi::add(Fpp_theta,fi);
+              j++;
           }
-          for(j;j<THETA_gmpfi.size();j++){
+          while(j<THETA_gmpfi.size()){
               fi=CGAL::Gmpfi::sub(THETA_gmpfi[j],theta_mpfi);
               fi=CGAL::Gmpfi::sub(two_Pi,fi);
               angular_dist=fi;
@@ -246,6 +246,7 @@ namespace SBL
               fi=p*fi;
               fi=CGAL::Gmpfi::mul(fi,weights_gmpfi[j]);
               Fpp_theta+=CGAL::Gmpfi::add(Fpp_theta,fi);
+              j++;
           }
       }
   };

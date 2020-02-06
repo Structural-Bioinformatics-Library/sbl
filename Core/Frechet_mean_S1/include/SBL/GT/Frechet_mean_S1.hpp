@@ -45,12 +45,37 @@ enum Theta_flag {FMS1_sp, FMS1_theta_minus,FMS1_theta_plus};
 enum Elementary_interval_type {EIT_algebraic,EIT_transcendental};//Flag to determine if the stored coefficients to compute the derivative are algebraic or trancAngles_endental
 #endif
 
+/** \file Frechet_mean.hpp
+    \brief This class computes local and global minimums of the p exponent distance function.
+    \author Timothee O'Donnell
+    \details
+    <b>Namespace</b>: None\n
+
+    <b>Dependency level</b>: 0\n
+
+    <b>Dependency list</b>: None\n
+
+    <b>External Dependency list</b> :
+
+    \li mpfi
+    \li mpfr
+    \li GMP
+    \li CGAL
+*/
+
 namespace SBL
 {
 
   namespace GT
   {
+  /**
+     \sbl_add_package_main_class{Frechet_mean_S1, T_Frechet_mean_S1,
+     This class computes local and global minimums of the p exponent distance function.,
+     \details This class computes local and global minimums of the p exponent distance function.
+     \tparam kernel specifiying predicates and number types (see SBL::GT::Lazy_interval_kernel_for_frechet_mean or SBL::GT::Real_value_kernel_for_frechet_mean)
 
+     }
+  */
 
     template <class Kernel>
     class T_Frechet_mean_S1;
@@ -62,48 +87,147 @@ namespace SBL
         typedef std::pair<FT,Theta_flag > Anotated_angle;
 
     private:
-         int m_pi_counter;//tracks the number of times pi is involved in computing function and derivative
-         typename Kernel::Multiply_by_pi by_pi;//Functor used to multiply by pi
-         typename Kernel::Interval_too_wide too_wide;//Functor used to check size in binomial search
-         typename Kernel::Sign Sign;//Functor used to determine the sign of derivatives
-         std::vector<Anotated_angle> m_THETA;//Sample angles and antipodals to be sorted and processed
-         std::vector<FT>    m_local_minimas;//Values of the p exponent distance function on roots
-         std::vector<FT>    m_roots;// Roots of the derivative of p exponent distance function
-         std::vector<FT>    m_weights;// Weigths of the individual distance functions
-         int    m_npi;//buffer value to determine if a rationnal can be root around a specific value
-         FT m_tau;//binary search cap
-         bool m_root_remains;// boolean buffer to keep track of the presence of roots in an interval(only one root between two consecutive FMS1_theta_plus or minus)
-         FT m_p_mean; //center minimizing p exponent distance function m_global_minimum on the circle
-         FT m_global_minimum; //Minimum value of p exponent distance function on the circle
-         FT m_r;//buffer for the value of F prime on the right Angles_end of intervals along the circle
-         FT m_l;//buffer for the value of F prime on the left Angles_end of intervals along the circle
-         std::vector<FT>    Constants_Fpp; //Constants used to compute the derivative of p exponent distance function
-         std::vector<FT>    Constants_Fp; //Constants used to compute the p exponent distance function
-         int index_current;//buffer index while iterating through m_THETA
-         int m_p_exponent;//Exponent used to compute fuction
-         void Updatecoefs(unsigned i);
+        //! Buffer tracking the number of times pi is involved in computing function and derivative
+         int m_pi_counter;
+
+         //! Functor used to multiply by pi
+         typename Kernel::Multiply_by_pi by_pi;
+
+         //! Functor used to check size in binomial search
+         typename Kernel::Interval_too_wide too_wide;
+
+         //! Functor used to determine the sign of derivatives
+         typename Kernel::Sign Sign;
+
+         //! Sample angles and antipodals to be sorted and processed
+         std::vector<Anotated_angle> m_THETA;
+
+         //! Values of the p exponent distance function on roots
+         std::vector<FT>    m_local_minimas;
+
+         //! Roots of the derivative of p exponent distance function
+         std::vector<FT>    m_roots;
+
+         //!  Weigths of the individual distance functions
+         std::vector<FT>    m_weights;
+
+         //! binary search cap
+         FT m_tau;
+
+         //! boolean buffer to keep track of the presence of roots in an interval(only one root between two consecutive FMS1_theta_plus or minus)
+         bool m_root_remains;
+
+         //! center minimizing p exponent distance function m_global_minimum on the circle
+         FT m_p_mean;
+
+         //! Minimum value of p exponent distance function on the circle
+         FT m_global_minimum;
+
+         //! buffer for the value of F prime on the right end of intervals along the circle
+         FT m_r;
+
+         //! buffer for the value of F prime on the left end of intervals along the circle
+         FT m_l;
+
+        //! Constants used to compute the derivative of p exponent distance function
+         std::vector<FT>    Constants_Fpp;
+
+         //! Constants used to compute the p exponent distance function
+         std::vector<FT>    Constants_Fp;
+
+
+         //!buffer index used in various methods while iterating through m_THETA
+         unsigned index_current;
+
+         //! Exponent used to compute fuction
+         int m_p_exponent;
+
+         //! \fn void Updatecoefs()
+         //! This method updates the coefficients used to compute the function and it's derivative
+         void Updatecoefs();
+
+         //! \fn void Initialize_THETA(Angular_iterator& Angles_begin,Angular_iterator& Angles_end, Weights_iterator&  Weights_begin,Weights_iterator& Weights_end)
+         //! \brief This method loads the data member m_THETA and sorts it, as well as m_weights
+         //! \param Angles_begin iterator on angular data set at the first angle
+         //! \param Angles_end iterator used to terminate the iteration
+         //! \param Weights_begin iterator on weights set at the first weight
+         //! \param Weights_end iterator used to terminate the iteration
          void Initialize_THETA(Angular_iterator Angles_begin,Angular_iterator Angles_end, Weights_iterator  Weights_begin,Weights_iterator Weights_end);
+
+         //! \fn void Initialize_tau()
+         //! \brief This method sets the binary search cap
          void Initialize_tau();
-         void Get_Fp_and_update(FT Angle);
+
+         //! \fn void Get_Fp_and_update(const FT& Angle)
+         //! \brief This method computes the p exponent distance function at a given minima and updates corresponding data members
+         //! \param Angle angular value on wich a root is computed
+         void Get_Fp_and_update(const FT& Angle);
+
+         //! \fn void Frechet_p_1()
+         //! \brief
          void Frechet_p_1();
-         void Checkroots_p2(FT Thetha_i_minus_1, FT Thetha_i);
-         void Checkroots_p3(FT Thetha_i_minus_1, FT Thetha_i, FT m_l);
-         void Checkroots_p4(FT Thetha_i_minus_1, FT Thetha_i, FT m_l);
-         void Checkroots(FT& Thetha_i_minus_1, FT& Thetha_i, Elementary_interval_type interval_type);
-         FT Compute_P_theta_c(int k_i, int epsilon_i, FT a_i, int c,int p);
+
+         //! \fn void Find_and_update_roots_p2(const FT Thetha_i_minus_1,const FT Thetha_i)
+         //! \brief
+         //! \param
+         //! \param
+         void Find_and_update_roots_p2(const FT& Thetha_i_minus_1,const  FT& Thetha_i);
+
+         //! \fn void Find_and_update_roots(FT& Thetha_i_minus_1, FT& Thetha_i, Elementary_interval_type interval_type)
+         //! \brief
+         //! \param
+         //! \param
+         //! \param
+         void Find_and_update_roots(const FT& Thetha_i_minus_1,const  FT& Thetha_i,const  Elementary_interval_type& interval_type);
+
+         //! \fn FT Compute_P_theta_c(int k_i, int epsilon_i, FT a_i, int c,int p)
+         //! \brief
+         //! \return
+         FT Compute_P_theta_c(const int &k_i, const int &epsilon_i, const FT &a_i, const int &c, const int &p);
     public:
+
+         //! \fn T_Frechet_mean_S1(Angular_iterator Angles_begin,Angular_iterator Angles_end, Weights_iterator  Weights_begin,Weights_iterator Weights_end,int p)
+         //! \brief This algorithm goes through the following steps
+         //! \brief (1)Enriching the point vector with their oposite on the circle
+         //! \brief an initializing the constants to compute the function and it's derivative.
+         //! \brief (Constants_Fpp and Constants_Fp)
+         //! \brief (2)Sorting newly enriched vector
+         //! \brief (3)Maintaining the constants stored in Constants_Fpp and Constants_Fp
+         //! \brief (4)Identifying the intervals where the derivative vanishes
+         //! \brief (5)Computing the unique root of F p 0 on such intervals
+         //! \param Angles_begin iterator on angular data set at the first angle
+         //! \param Angles_end iterator used to terminate the iteration
+         //! \param Weights_begin iterator on weights set at the first weight
+         //! \param Weights_end iterator used to terminate the iteration
+         //! \param p p exponent value
          T_Frechet_mean_S1(Angular_iterator Angles_begin,Angular_iterator Angles_end, Weights_iterator  Weights_begin,Weights_iterator Weights_end,int p);
+
+         //! \fn
+         //! \brief
+         //! \return
          FT Get_p_mean(){return this->m_p_mean;}
+
+         //! \fn
+         //! \brief
+         //! \return
          FT Get_global_minimum(){return this->m_global_minimum;}
+
+         //! \fn
+         //! \brief
+         //! \return
          const std::vector<FT>& Get_roots(){return this->m_roots;}
+
+         //! \fn
+         //! \brief
+         //! \return
          const std::vector<FT>& Get_local_minimas(){return this->m_local_minimas;}
-         std::pair<Theta_flag,Theta_flag> Get_interval_type(){return this->m_Imin;}
+
 
 
     };
     template <class Kernel>
     T_Frechet_mean_S1<Kernel>::
-    T_Frechet_mean_S1(Angular_iterator Angles_begin,Angular_iterator Angles_end, Weights_iterator  Weights_begin,Weights_iterator Weights_end,int p){
+    T_Frechet_mean_S1(Angular_iterator Angles_begin, Angular_iterator Angles_end, Weights_iterator Weights_begin, Weights_iterator Weights_end, int p){
 
         /*This algorithm goes through the following steps
          * (1)Enriching the point vector with their oposite on the circle
@@ -119,8 +243,9 @@ namespace SBL
         //FT Pi=by_pi(1);
         m_local_minimas.reserve(size);
         m_roots.reserve(size);
-        m_weights.reserve(size);
-        m_global_minimum=size*p*by_pi(1);
+        m_weights.resize(2*size);
+        m_global_minimum=CGAL::ipower(by_pi(1),p);
+        m_global_minimum*=size;
         m_THETA.resize(2*size);
         m_p_exponent=p;
         m_r=0;
@@ -158,7 +283,7 @@ namespace SBL
 
             Anotated_angle buffer_angle=std::make_pair(0,FMS1_sp);
             // Now for all points in the created vecor,
-            for(int i=0;i<m_THETA.size();i++){
+            for(unsigned i=0;i<m_THETA.size();i++){
                 index_current=i;
                 if(m_root_remains){
                     m_r=0;
@@ -179,7 +304,7 @@ namespace SBL
                         else{
                             interval_borders_interval_type=EIT_algebraic;
                         }
-                        Checkroots(std::get<0>(buffer_angle),std::get<0>(m_THETA[i]),interval_borders_interval_type);
+                        Find_and_update_roots(std::get<0>(buffer_angle),std::get<0>(m_THETA[i]),interval_borders_interval_type);
                         break;
                     case null:
                         m_root_remains=false;
@@ -188,7 +313,7 @@ namespace SBL
                     }
                     m_l=0;
                 }
-                Updatecoefs(i);
+                Updatecoefs();
                 if(std::get<1>(m_THETA[i])!=FMS1_sp){
                     m_l=0;
                     for(int c=0;c<Constants_Fpp.size();c++)
@@ -216,7 +341,7 @@ namespace SBL
                 interval_borders_interval_type=EIT_transcendental;
                 switch (Sign(m_r,two_pi,m_THETA,m_weights,m_p_exponent,Fpp_theta_interval_type)) {
                     case positive:
-                        Checkroots(std::get<0>(m_THETA[m_THETA.size()]),two_pi,interval_borders_interval_type);
+                        Find_and_update_roots(std::get<0>(m_THETA[m_THETA.size()]),two_pi,interval_borders_interval_type);
                         break;
                     case null:
                         Get_Fp_and_update(by_pi(2));
@@ -227,9 +352,10 @@ namespace SBL
     }
     template <class Kernel>
     void
-    T_Frechet_mean_S1<Kernel>::Initialize_THETA(Angular_iterator Angles_begin,Angular_iterator Angles_end, Weights_iterator  Weights_begin,Weights_iterator Weights_end){
+    T_Frechet_mean_S1<Kernel>::Initialize_THETA(Angular_iterator Angles_begin, Angular_iterator Angles_end, Weights_iterator Weights_begin, Weights_iterator Weights_end){
         for(int i=0;Angles_begin!=Angles_end;Angles_begin++,Weights_begin++,i++){
             m_THETA[i*2]=std::make_pair(*Angles_begin,FMS1_sp);
+            index_current=i;
             m_weights[i*2]=*Weights_begin;
             m_weights[i*2+1]=*Weights_begin;
             if(*Angles_begin<by_pi(1)){//In this case a point at value plus pi is stored in m_THETA to mark where the function and derivative will change
@@ -256,6 +382,7 @@ namespace SBL
 
         //Sort the vector and weights
         std::vector<std::size_t> indices(m_THETA.size());
+        std::iota(indices.begin(),indices.end(),0);
         std::stable_sort(indices.begin(), indices.end(), [&](std::size_t i, std::size_t j){ return std::get<0>(m_THETA[i]) < std::get<0>(m_THETA[j]); });
         std::stable_sort(m_THETA.begin(), m_THETA.end(),[](Anotated_angle const &a, Anotated_angle const &b) { return std::get<0>(a) < std::get<0>(b); });
         std::vector<bool> done(indices.size());
@@ -338,27 +465,21 @@ namespace SBL
     template <class Kernel>
     void
     T_Frechet_mean_S1<Kernel>::Initialize_tau(){
+        m_tau=by_pi(2);
         //Initialise Tau cap
         FT buffer_angle=0;
         FT buffercap;
-        for(unsigned i=0;buffer_angle==0;i++) {
-
+        for(unsigned i=0;i<m_THETA.size();i++){
             if(std::get<1>(m_THETA[i])==FMS1_sp){
+                buffercap=(std::get<0>(m_THETA[i])-buffer_angle)/2;
+                if(buffercap<m_tau)
+                    m_tau=buffercap;
                 buffer_angle=std::get<0>(m_THETA[i]);
-                i++;
-                for(i;i<m_THETA.size()==0;i++){
-                    if(std::get<1>(m_THETA[i])==FMS1_sp){
-                        buffercap=(std::get<0>(m_THETA[i])-buffer_angle)/10;
-                        if(buffercap<m_tau)
-                            m_tau=buffercap;
-                        buffer_angle=std::get<0>(m_THETA[i]);
-                    }
-                }
             }
         }
 
 
-        buffercap=(std::get<0>(m_THETA[0])-buffer_angle)/10;
+        buffercap=(by_pi(2)-buffer_angle)/2;
         if(buffercap<m_tau)
             m_tau=buffercap;
         if(m_tau>M_PI/180)
@@ -367,9 +488,9 @@ namespace SBL
 
     template <class Kernel>
     void
-    T_Frechet_mean_S1<Kernel>::Checkroots(FT& Thetha_i_minus_1, FT& Thetha_i, Elementary_interval_type interval_type){
+    T_Frechet_mean_S1<Kernel>::Find_and_update_roots(const FT &Thetha_i_minus_1, const FT &Thetha_i, const Elementary_interval_type &interval_type){
         if(m_p_exponent==2){
-            Checkroots_p2(Thetha_i_minus_1,Thetha_i);
+            Find_and_update_roots_p2(Thetha_i_minus_1,Thetha_i);
         }
         else{
             FT Fpp_theta;
@@ -386,11 +507,11 @@ namespace SBL
                 }
                 switch(Sign(Fpp_theta,theta_c,m_THETA,m_weights,m_p_exponent,interval_type)) {
                        case positive:
-                            theta_l=theta_c;
+                            theta_r=theta_c;
                             left_turns.push_back(true);
                             break;
                        case negative:
-                            theta_r=theta_c;
+                            theta_l=theta_c;
                             left_turns.push_back(false);
                             break;
                        case null:
@@ -407,58 +528,60 @@ namespace SBL
 
     template <class Kernel>
     void
-    T_Frechet_mean_S1<Kernel>::Updatecoefs(unsigned i){
-        switch(std::get<1>(m_THETA[i])){
+    T_Frechet_mean_S1<Kernel>::Updatecoefs(){
+        switch(std::get<1>(m_THETA[index_current])){
         case FMS1_sp:
-            m_pi_counter+=-1;
             for(int c=0;c<Constants_Fpp.size();c++){
-                Constants_Fpp[c]=Constants_Fpp[c]-this->Compute_P_theta_c(-m_p_exponent,-1,std::get<0>(m_THETA[i]),c,m_p_exponent-1);
-                Constants_Fpp[c]=Constants_Fpp[c]+this->Compute_P_theta_c(m_p_exponent,1,-std::get<0>(m_THETA[i]),c,m_p_exponent-1);
-                m_l=m_l+Constants_Fpp[c]*CGAL::ipower(std::get<0>(m_THETA[i]),c);
+                Constants_Fpp[c]=Constants_Fpp[c]-this->Compute_P_theta_c(-m_p_exponent,-1,std::get<0>(m_THETA[index_current]),c,m_p_exponent-1);
+                Constants_Fpp[c]=Constants_Fpp[c]+this->Compute_P_theta_c(m_p_exponent,1,-std::get<0>(m_THETA[index_current]),c,m_p_exponent-1);
+                m_l=m_l+Constants_Fpp[c]*CGAL::ipower(std::get<0>(m_THETA[index_current]),c);
             }
             for(int c=0;c<Constants_Fp.size();c++){
-                Constants_Fp[c]=Constants_Fp[c]-this->Compute_P_theta_c(1,-1,std::get<0>(m_THETA[i]),c,m_p_exponent);
-                Constants_Fp[c]=Constants_Fp[c]+this->Compute_P_theta_c(1,1,-std::get<0>(m_THETA[i]),c,m_p_exponent);
+                Constants_Fp[c]=Constants_Fp[c]-this->Compute_P_theta_c(1,-1,std::get<0>(m_THETA[index_current]),c,m_p_exponent);
+                Constants_Fp[c]=Constants_Fp[c]+this->Compute_P_theta_c(1,1,-std::get<0>(m_THETA[index_current]),c,m_p_exponent);
             }
             break;
-
-        default:
+        case FMS1_theta_minus:
+            m_pi_counter-=1;
+        case FMS1_theta_plus:
             m_pi_counter+=1;
+        default:
             for(int c=0;c<Constants_Fpp.size();c++){
-                Constants_Fpp[c]=Constants_Fpp[c]-this->Compute_P_theta_c(m_p_exponent,1,by_pi(1)-std::get<0>(m_THETA[i]),c,m_p_exponent-1);
-                Constants_Fpp[c]=Constants_Fpp[c]+this->Compute_P_theta_c(-m_p_exponent,-1,by_pi(1)+std::get<0>(m_THETA[i]),c,m_p_exponent-1);
-                m_l=m_l+Constants_Fpp[c]*CGAL::ipower(std::get<0>(m_THETA[i]),c);
+                Constants_Fpp[c]=Constants_Fpp[c]-this->Compute_P_theta_c(m_p_exponent,1,by_pi(1)-std::get<0>(m_THETA[index_current]),c,m_p_exponent-1);
+                Constants_Fpp[c]=Constants_Fpp[c]+this->Compute_P_theta_c(-m_p_exponent,-1,by_pi(1)+std::get<0>(m_THETA[index_current]),c,m_p_exponent-1);
+                m_l=m_l+Constants_Fpp[c]*CGAL::ipower(std::get<0>(m_THETA[index_current]),c);
             }
             for(int c=0;c<Constants_Fp.size();c++){
-                Constants_Fp[c]=Constants_Fp[c]-this->Compute_P_theta_c(1,1,by_pi(1)-std::get<0>(m_THETA[i]),c,m_p_exponent);
-                Constants_Fp[c]=Constants_Fp[c]+this->Compute_P_theta_c(1,-1,by_pi(1)+std::get<0>(m_THETA[i]),c,m_p_exponent);
+                Constants_Fp[c]=Constants_Fp[c]-this->Compute_P_theta_c(1,1,by_pi(1)-std::get<0>(m_THETA[index_current]),c,m_p_exponent);
+                Constants_Fp[c]=Constants_Fp[c]+this->Compute_P_theta_c(1,-1,by_pi(1)+std::get<0>(m_THETA[index_current]),c,m_p_exponent);
             }
                 break;
         }
     }
     template <class Kernel>
     void
-    T_Frechet_mean_S1<Kernel>::Checkroots_p2(FT Thetha_i_minus_1,FT Thetha_i){
+    T_Frechet_mean_S1<Kernel>::Find_and_update_roots_p2(const FT &Thetha_i_minus_1, const FT &Thetha_i){
 
         this->Get_Fp_and_update(Thetha_i_minus_1-m_l/(m_r-m_l)*(Thetha_i-Thetha_i_minus_1));
     }
 
     template <class Kernel>
     void
-    T_Frechet_mean_S1<Kernel>::Get_Fp_and_update(FT Angle){
+    T_Frechet_mean_S1<Kernel>::Get_Fp_and_update(const FT& Angle){
         FT global_minimum_buffer=0;
         for(int c=0;c<Constants_Fp.size();c++)
             global_minimum_buffer=global_minimum_buffer+Constants_Fp[c]*CGAL::ipower(Angle,c);
         m_local_minimas.push_back(global_minimum_buffer);
         if(global_minimum_buffer<m_global_minimum){
             m_global_minimum=global_minimum_buffer;
+            m_p_mean=Angle;
         }
         m_roots.push_back(Angle);
     }
     template <class Kernel>
     typename T_Frechet_mean_S1<Kernel>::FT
-    T_Frechet_mean_S1<Kernel>::Compute_P_theta_c(int k_i, int epsilon_i, FT a_i, int c, int p){
-        FT P_theta_c= m_weights[index_current]*CGAL::ipower(epsilon_i,c)* boost::math::binomial_coefficient<double>((unsigned)p,(unsigned)c)*k_i*CGAL::ipower(a_i,p-c);
+    T_Frechet_mean_S1<Kernel>::Compute_P_theta_c(const int &k_i,const  int &epsilon_i,const  FT &a_i,const  int &c,const  int &p){
+        FT P_theta_c= m_weights[index_current]*CGAL::ipower(epsilon_i,c)*boost::math::binomial_coefficient<double>((unsigned)p,(unsigned)c)*k_i*CGAL::ipower(a_i,p-c);
         return P_theta_c;
     }
   }
