@@ -333,15 +333,14 @@ namespace SBL
             }
             //Check last interval between last angle and 2pi
             if(m_root_remains){
-                index_current=0;
                 Fpp_theta_interval_type=EIT_transcendental;
                 for(int c=0;c<Constants_Fpp.size();c++)
-                m_r=m_r+Constants_Fpp[c]*CGAL::ipower(std::get<0>(m_THETA[0]),c);
+                m_r=f_prime_0;
                 FT two_pi=by_pi(2);
                 interval_borders_interval_type=EIT_transcendental;
                 switch (Sign(m_r,two_pi,m_THETA,m_weights,m_p_exponent,Fpp_theta_interval_type)) {
                     case positive:
-                        Find_and_update_roots(std::get<0>(m_THETA[m_THETA.size()]),two_pi,interval_borders_interval_type);
+                        Find_and_update_roots(std::get<0>(m_THETA[m_THETA.size()-1]),two_pi,interval_borders_interval_type);
                         break;
                     case null:
                         Get_Fp_and_update(by_pi(2));
