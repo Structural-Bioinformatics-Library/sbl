@@ -34,6 +34,7 @@ int main(int argc, char *argv[]){
     desc.add_options()
       ("help,h", "Produce this help message")
       ("filename,f", boost_po::value<std::string>(), "Input file with angular coordinates.")
+      ("weights,w", boost_po::value<std::string>(), "Input file with weights.")
       ("Radii angles,r", boost_po::bool_switch()->default_value(false),  "Specify input angles in radii(otherwise default is degrees)")
       ("All minmimas,a", boost_po::bool_switch()->default_value(false),  "Dump All local minimas in ouptud instead of just the global minimum")
       ("p exponent,p", boost_po::value<int>()->default_value(2),  "p exponenet value(Default=2 for square distance)")
@@ -63,11 +64,17 @@ int main(int argc, char *argv[]){
     //std::cout<<std::distance(start,end)<<std::endl;
     //std::cout<<std::distance(start,end)<<std::endl;
     std::vector<Interval> numbers;
+    std::vector<Interval> weights;
     for(unsigned i=0;start!=end;start++,i++){
         numbers.push_back(CGAL::to_interval(*start));
     }
+    std::ifstream is_weights(vm["filename"].as<std::string>());
+    std::istream_iterator<FT> start_weights(is_weights), end;
+    for(unsigned i=0;start_weights!=end;start_weights++,i++){
+        weights.push_back(CGAL::to_interval(*start_weights));
+    }
     // Computing the frechet mean
-    Frechet F1(numbers.begin(),numbers.end(),vm["p exponent"].as<int>());
+    Frechet F1(numbers.begin(),numbers.end(),weights.begin(),weights.end(),vm["p exponent"].as<int>());
 
 
 
