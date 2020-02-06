@@ -1,5 +1,5 @@
 #include <CGAL/Gmpfr.h>
-#define CGAL_USE_MPFI
+#define CGAL_USE_MPFI 1
 #include <CGAL/Gmpfi.h>
 #include <CGAL/Interval_nt.h>
 #ifndef _MPFI_H_
