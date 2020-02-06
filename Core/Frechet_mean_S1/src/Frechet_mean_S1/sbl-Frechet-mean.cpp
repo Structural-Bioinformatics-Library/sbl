@@ -11,7 +11,7 @@
 #include <fstream>
 #include <SBL/GT/Frechet_mean_S1.hpp>
 #include <iterator>
-#include<SBL/GT/Lazy_interval_kernel_for_frechet_mean_kernel.hpp>
+#include<SBL/GT/Lazy_interval_kernel_for_frechet_mean.hpp>
 //Conformation definition
 
 typedef SBL::GT::Lazy_interval_kernel_for_frechet_mean kernel;
