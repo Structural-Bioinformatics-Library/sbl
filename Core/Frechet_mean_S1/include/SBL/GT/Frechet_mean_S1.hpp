@@ -46,7 +46,7 @@ enum Elementary_interval_type {EIT_algebraic,EIT_transcendental};//Flag to deter
 #endif
 
 /** \file Frechet_mean.hpp
-    \brief This class computes local and global minimums of the p exponent distance function.
+    \brief This class computes local and global minimums of the sum of p exponent distance function.
     \author Timothee O'Donnell
     \details
     <b>Namespace</b>: None\n
@@ -70,8 +70,8 @@ namespace SBL
   {
   /**
      \sbl_add_package_main_class{Frechet_mean_S1, T_Frechet_mean_S1,
-     This class computes local and global minimums of the p exponent distance function.,
-     \details This class computes local and global minimums of the p exponent distance function.
+     This class computes local and global minimums of the sum of p exponent distance function.,
+     \details This class computes local and global minimums of the sum of p exponent distance function.
      \tparam kernel specifiying predicates and number types (see SBL::GT::Lazy_interval_kernel_for_frechet_mean or SBL::GT::Real_value_kernel_for_frechet_mean)
 
      }
@@ -102,13 +102,13 @@ namespace SBL
          //! Sample angles and antipodals to be sorted and processed
          std::vector<Anotated_angle> m_THETA;
 
-         //! Values of the p exponent distance function on roots
+         //! Values of the sum of p exponent distance on roots
          std::vector<FT>    m_local_minimas;
 
-         //! Roots of the derivative of p exponent distance function
+         //! Roots of the derivative of sum of p exponent distance
          std::vector<FT>    m_roots;
 
-         //!  Weigths of the individual distance functions
+         //!  Weigths of the individual p exponent distance in sum
          std::vector<FT>    m_weights;
 
          //! binary search cap
@@ -117,10 +117,10 @@ namespace SBL
          //! boolean buffer to keep track of the presence of roots in an interval(only one root between two consecutive FMS1_theta_plus or minus)
          bool m_root_remains;
 
-         //! center minimizing p exponent distance function m_global_minimum on the circle
+         //! center minimizing sum of p exponent distance m_global_minimum on the circle
          FT m_p_mean;
 
-         //! Minimum value of p exponent distance function on the circle
+         //! Minimum value of sum of p exponent distance on the circle
          FT m_global_minimum;
 
          //! buffer for the value of F prime on the right end of intervals along the circle
@@ -129,10 +129,10 @@ namespace SBL
          //! buffer for the value of F prime on the left end of intervals along the circle
          FT m_l;
 
-        //! Constants used to compute the derivative of p exponent distance function
+        //! Binomial constants used to compute the derivative of sum of p exponent distance
          std::vector<FT>    Constants_Fpp;
 
-         //! Constants used to compute the p exponent distance function
+         //! Binomial constants used to compute the sum of p exponent distance
          std::vector<FT>    Constants_Fp;
 
 
@@ -159,30 +159,30 @@ namespace SBL
          void Initialize_tau();
 
          //! \fn void Get_Fp_and_update(const FT& Angle)
-         //! \brief This method computes the p exponent distance function at a given minima and updates corresponding data members
+         //! \brief This method computes the sum of p exponent distance at a given minima and updates corresponding data members
          //! \param Angle angular value on wich a root is computed
          void Get_Fp_and_update(const FT& Angle);
 
          //! \fn void Frechet_p_1()
-         //! \brief
+         //! \brief If p=1 this method will compute roots and minimas
          void Frechet_p_1();
 
          //! \fn void Find_and_update_roots_p2(const FT Thetha_i_minus_1,const FT Thetha_i)
-         //! \brief
-         //! \param
-         //! \param
+         //! \brief For p=2 the derivative is a polynomial p-1 meaning that finding roots is just a cross product
+         //! \param Thetha_i_minus_1 Starting point of an interval in wich there is a root
+         //! \param Thetha_i end point of an interval in wich there is a root
          void Find_and_update_roots_p2(const FT& Thetha_i_minus_1,const  FT& Thetha_i);
 
          //! \fn void Find_and_update_roots(FT& Thetha_i_minus_1, FT& Thetha_i, Elementary_interval_type interval_type)
-         //! \brief
-         //! \param
-         //! \param
-         //! \param
+         //! \brief Finds a root on an interval in wich there is a root and updates m_roots and m_minimas
+         //! \param Thetha_i_minus_1 Starting point of an interval in wich there is a root
+         //! \param Thetha_i end point of an interval in wich there is a root
+         //! \param interval_type Specifies elemantary interval type
          void Find_and_update_roots(const FT& Thetha_i_minus_1,const  FT& Thetha_i,const  Elementary_interval_type& interval_type);
 
          //! \fn FT Compute_P_theta_c(int k_i, int epsilon_i, FT a_i, int c,int p)
-         //! \brief
-         //! \return
+         //! \brief Computes the contribution of a point to the one binomial constant used to compute the sum of p exponent distance
+         //! \return contribution of a point to the one binomial constant
          FT Compute_P_theta_c(const int &k_i, const int &epsilon_i, const FT &a_i, const int &c, const int &p);
     public:
 
@@ -202,12 +202,12 @@ namespace SBL
          //! \param p p exponent value
          T_Frechet_mean_S1(Angular_iterator Angles_begin,Angular_iterator Angles_end, Weights_iterator  Weights_begin,Weights_iterator Weights_end,int p);
 
-         //! \fn
-         //! \brief
-         //! \return
+         //! \fn FT Get_p_mean()
+         //! \brief Returns root corresponding to global minimum
+         //! \return Root corresponding to global minimum
          FT Get_p_mean(){return this->m_p_mean;}
 
-         //! \fn
+         //! \fn FT Get_global_minimum()
          //! \brief
          //! \return
          FT Get_global_minimum(){return this->m_global_minimum;}

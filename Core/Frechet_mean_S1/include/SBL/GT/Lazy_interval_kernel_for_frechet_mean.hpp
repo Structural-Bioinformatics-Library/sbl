@@ -18,9 +18,7 @@ namespace SBL
   namespace GT
   {
   class Lazy_interval_kernel_for_frechet_mean;
-  template<class K>
   class Interval_too_wide;
-  template<class K>
   class Sign;
   class Lazy_interval_kernel_for_frechet_mean
   {
@@ -39,11 +37,11 @@ namespace SBL
       bool operator ()(const Lazy_interval_kernel_for_frechet_mean::FT& theta_r,const Lazy_interval_kernel_for_frechet_mean::FT& theta_l,const Lazy_interval_kernel_for_frechet_mean::FT& theta_i_minus_1,const Lazy_interval_kernel_for_frechet_mean::FT& theta_i,const std::vector<bool>& left_turns,const Elementary_interval_type& algebraic,const Lazy_interval_kernel_for_frechet_mean::FT& tau){
           bool too_wide=false;
           double dtau=CGAL::to_double(tau);
-          if(theta_r.inf()-theta_l.sup()<dtau){
+          if(theta_r.inf()-theta_l.sup()>dtau){
                 too_wide=true;
                 return too_wide;
           }
-          else if(theta_r.sup()-theta_l.inf()>=dtau){
+          else if(theta_r.sup()-theta_l.inf()<=dtau){
                 too_wide=false;
                 return too_wide;
           }
@@ -63,7 +61,7 @@ namespace SBL
                     theta_c_gmpfi=CGAL::Gmpfi::sub(theta_r_gmpfi,theta_l_gmpfi)/2;
                     theta_c_gmpfi=CGAL::Gmpfi::add(theta_c_gmpfi,theta_l_gmpfi);
                 }
-                if(theta_r.inf()-theta_l.sup()<dtau){
+                if(theta_r.inf()-theta_l.sup()>dtau){
                       too_wide=true;
                       return too_wide;
                 }
@@ -91,11 +89,11 @@ namespace SBL
                       theta_c_gmpfi=CGAL::Gmpfi::sub(theta_r_gmpfi,theta_l_gmpfi)/2;
                       theta_c_gmpfi=CGAL::Gmpfi::add(theta_c_gmpfi,theta_l_gmpfi);
                   }
-                  if(theta_r_gmpfi.inf()-theta_l_gmpfi.sup()<dtau){
+                  if(theta_r_gmpfi.inf()-theta_l_gmpfi.sup()>dtau){
                         too_wide=true;
                         return too_wide;
                   }
-                  else if(theta_r_gmpfi.sup()-theta_l_gmpfi.inf()>=dtau){
+                  else if(theta_r_gmpfi.sup()-theta_l_gmpfi.inf()<=dtau){
                         too_wide=false;
                         return too_wide;
                   }
@@ -113,8 +111,8 @@ namespace SBL
 
       sign_type operator ()(const Lazy_interval_kernel_for_frechet_mean::FT& derivative,const Lazy_interval_kernel_for_frechet_mean::FT& theta,const std::vector<std::pair<Lazy_interval_kernel_for_frechet_mean::FT,Theta_flag>>& THETA,const std::vector<Lazy_interval_kernel_for_frechet_mean::FT>& weights,const int& p,const Elementary_interval_type& algebraic){
           sign_type S;
-          CGAL::Uncertain<bool> is_negative=derivative.inf()<0;
-          CGAL::Uncertain<bool> is_positive=derivative.inf()>0;
+          CGAL::Uncertain<bool> is_negative=derivative<0;
+          CGAL::Uncertain<bool> is_positive=derivative>0;
           if(is_negative.inf() && is_negative.sup()){
                 S=negative;
                 return S;

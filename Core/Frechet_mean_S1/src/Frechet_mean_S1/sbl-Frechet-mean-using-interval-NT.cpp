@@ -12,7 +12,6 @@
 #include <SBL/GT/Frechet_mean_S1.hpp>
 #include <iterator>
 #include<SBL/GT/Lazy_interval_kernel_for_frechet_mean.hpp>
-//Conformation definition
 
 typedef SBL::GT::Lazy_interval_kernel_for_frechet_mean kernel;
 //typedef std::vector<Interval>::iterator Angular_iterator;
@@ -40,6 +39,7 @@ int main(int argc, char *argv[]){
       ("p exponent,p", boost_po::value<int>()->default_value(2),  "p exponenet value(Default=2 for square distance)")
       ("output folder,o", boost_po::value<std::string>(),  "output folder location.")
       ;
+
     //Assigning arguments
     boost_po::variables_map vm;
     boost_po::store(boost_po::parse_command_line(argc, argv, desc), vm);
@@ -58,31 +58,52 @@ int main(int argc, char *argv[]){
     }
     if (vm.count("p exponent") ==0 ){
           std::cerr << "Provide p exponent value" << desc << std::endl; exit(EXIT_FAILURE);}
+
     // Loading the angular data
-    std::ifstream is_angles(vm["filename"].as<std::string>());
-    std::ifstream is_weights(vm["filename"].as<std::string>());
+    std::ifstream is_angles(filename);
     std::istream_iterator<FT> start_angles(is_angles), end_angles;
-    std::istream_iterator<FT> start_weights(is_weights), end_weights;
     std::vector<Interval> angles;
-    std::vector<Interval> weights;
     for(unsigned i=0;start_angles!=end_angles;start_angles++,i++){
         angles.push_back(CGAL::to_interval(*start_angles));
     }
-    for(unsigned i=0;start_weights!=end_weights;start_weights++,i++){
-        weights.push_back(CGAL::to_interval(*start_weights));
+    // Loading weights
+    std::vector<Interval> weights;
+    if ( vm.count("weights")==0){
+        weights.resize(angles.size());
+        for(unsigned i=0;i<weights.size();i++){
+            weights[i]=1;
+        }
+    }
+    else{
+        std::ifstream is_weights(vm["weights"].as<std::string>());
+        std::istream_iterator<FT> start_weights(is_weights), end_weights;
+        for(unsigned i=0;start_weights!=end_weights;start_weights++,i++){
+            weights.push_back(CGAL::to_interval(*start_weights));
+        }
     }
     // Computing the frechet mean
     Frechet F1(angles.begin(),angles.end(),weights.begin(),weights.end(),vm["p exponent"].as<int>());
 
 
 
-    // Writing output file
+    // Creating and writing in output file
     std::string::size_type p=filename.rfind('.',filename.length());
-    if (p != std::string::npos) {
-       filename.replace(p+1, 3, "_Global_minima.txt");
+    if(vm["All minmimas"].as<bool>()){
+        if (p != std::string::npos) {
+           filename.replace(p, 4, "_local_minima.txt");
+        }
+        else {
+            filename=filename+"_local_minima.txt";
+        }
     }
     else {
-        filename=filename+"_Global_minima.txt";
+        if (p != std::string::npos) {
+           filename.replace(p, 4, "_Global_minima.txt");
+        }
+        else {
+            filename=filename+"_Global_minima.txt";
+        }
+
     }
     std::string::size_type j=filename.rfind('/',filename.length());
     if (j != std::string::npos) {
@@ -91,14 +112,14 @@ int main(int argc, char *argv[]){
     std::ofstream outpufile(filename);
     if(vm["All minmimas"].as<bool>()){
         outpufile << "#(1)Angle(radii) (2)Function value" <<std::endl;
-        for(int i=0;i < F1.Get_roots().size();i++){
+        for(unsigned i=0;i < F1.Get_roots().size();i++){
             //std::cout << F1.Get_roots()[i].inf()<< " " << F1.Get_roots()[i].sup()<<std::endl;
-            outpufile << F1.Get_roots()[i] << " " << F1.Get_local_minimas()[i] <<std::endl;
+            outpufile << CGAL::to_double(F1.Get_roots()[i]) << " " << CGAL::to_double(F1.Get_local_minimas()[i]) <<std::endl;
         }
     }
     else{
         outpufile << "#(1)Angle(radii) (2)Function value" << std::endl <<
-                     F1.Get_p_mean() << " " << F1.Get_global_minimum();
+                     CGAL::to_double(F1.Get_p_mean()) << " " << CGAL::to_double(F1.Get_global_minimum());
     }
   return 0;
 }

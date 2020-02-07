@@ -11,6 +11,7 @@ if(SBL_FOUND)
   
   if(NOT SBL_MISSING_DEPENDENCIES)
     create_sbl_application(sbl-Frechet-mean-using-interval-NT)
+    create_sbl_application(sbl-Frechet-mean-using-real-value-NT)
   endif()
 endif()
 
