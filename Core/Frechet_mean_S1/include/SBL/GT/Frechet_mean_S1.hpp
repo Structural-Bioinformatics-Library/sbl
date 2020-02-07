@@ -1,5 +1,7 @@
 #ifndef SBL_GT_FRECHET_MEAN_S1_HPP
 #define SBL_GT_FRECHET_MEAN_S1_HPP
+
+// xfc useless: include guards are in these files
 #ifndef MATH_H
 #define MATH_H
 #include <math.h>
@@ -94,15 +96,19 @@ namespace SBL
          typename Kernel::Multiply_by_pi by_pi;
 
          //! Functor used to check size in binomial search
+      //xfc what is too wide?
          typename Kernel::Interval_too_wide too_wide;
 
          //! Functor used to determine the sign of derivatives
+      // xfc add prefix to Sign
          typename Kernel::Sign Sign;
 
          //! Sample angles and antipodals to be sorted and processed
+      // xfc antipode / antipodal appears only once in the code !???
          std::vector<Anotated_angle> m_THETA;
 
          //! Values of the sum of p exponent distance on roots
+      // xfc m_Fp_values_at_loc_mins
          std::vector<FT>    m_local_minimas;
 
          //! Roots of the derivative of sum of p exponent distance
@@ -121,12 +127,15 @@ namespace SBL
          FT m_p_mean;
 
          //! Minimum value of sum of p exponent distance on the circle
+      // xfc m_Fp_global_min
          FT m_global_minimum;
 
          //! buffer for the value of F prime on the right end of intervals along the circle
+      // xfc m_Fpp_r
          FT m_r;
 
          //! buffer for the value of F prime on the left end of intervals along the circle
+      // xfc m_Fpp_l
          FT m_l;
 
         //! Binomial constants used to compute the derivative of sum of p exponent distance
@@ -165,6 +174,7 @@ namespace SBL
 
          //! \fn void Frechet_p_1()
          //! \brief If p=1 this method will compute roots and minimas
+      // xfc derived class for p=1 and p>1 ???
          void Frechet_p_1();
 
          //! \fn void Find_and_update_roots_p2(const FT Thetha_i_minus_1,const FT Thetha_i)
@@ -178,6 +188,7 @@ namespace SBL
          //! \param Thetha_i_minus_1 Starting point of an interval in wich there is a root
          //! \param Thetha_i end point of an interval in wich there is a root
          //! \param interval_type Specifies elemantary interval type
+      // xfc why not use indices to avoid copying angles?
          void Find_and_update_roots(const FT& Thetha_i_minus_1,const  FT& Thetha_i,const  Elementary_interval_type& interval_type);
 
          //! \fn FT Compute_P_theta_c(int k_i, int epsilon_i, FT a_i, int c,int p)
@@ -228,7 +239,8 @@ namespace SBL
     template <class Kernel>
     T_Frechet_mean_S1<Kernel>::
     T_Frechet_mean_S1(Angular_iterator Angles_begin, Angular_iterator Angles_end, Weights_iterator Weights_begin, Weights_iterator Weights_end, int p){
-
+      // xfc does not match the 5 steps in section 3.3
+      // xfc one function per step?
         /*This algorithm goes through the following steps
          * (1)Enriching the point vector with their oposite on the circle
          *  an initializing the constants to compute the function and it's derivative.
