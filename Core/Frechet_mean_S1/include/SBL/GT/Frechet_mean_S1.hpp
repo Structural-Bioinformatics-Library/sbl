@@ -203,23 +203,23 @@ namespace SBL
          T_Frechet_mean_S1(Angular_iterator Angles_begin,Angular_iterator Angles_end, Weights_iterator  Weights_begin,Weights_iterator Weights_end,int p);
 
          //! \fn FT Get_p_mean()
-         //! \brief Returns root corresponding to global minimum
-         //! \return Root corresponding to global minimum
+         //! \brief Returns root corresponding to global minimum of sum of p exponent distance function
+         //! \return Root corresponding to global minimum of sum of p exponent distance function
          FT Get_p_mean(){return this->m_p_mean;}
 
          //! \fn FT Get_global_minimum()
-         //! \brief
-         //! \return
+         //! \brief  Returns global minimum of sum of p exponent distance function
+         //! \return Global minimum of sum of p exponent distance function
          FT Get_global_minimum(){return this->m_global_minimum;}
 
-         //! \fn
-         //! \brief
-         //! \return
+         //! \fn Get_roots()
+         //! \brief Returns all roots of derivative of sum of p exponent distance function
+         //! \return All roots of derivative of sum of p exponent distance function
          const std::vector<FT>& Get_roots(){return this->m_roots;}
 
-         //! \fn
-         //! \brief
-         //! \return
+         //! \fn Get_local_minimas()
+         //! \brief Returns all minimums of sum of p exponent distance function
+         //! \return All minimums of sum of p exponent distance function
          const std::vector<FT>& Get_local_minimas(){return this->m_local_minimas;}
 
 
