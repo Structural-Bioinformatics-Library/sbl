@@ -37,6 +37,7 @@ struct WL_Simulation_Parameters{
 
     //usefull if you want to add run numbers for concurent runs
     std::string output_prefix = "";
+    std::string simulation_name = "WL_simulation";
 
     //add program options for boot program options
     //Note: the dimension is model dependant, and is therefore not set in the program options
@@ -60,7 +61,7 @@ struct WL_Simulation_Parameters{
     }
 
     std::string get_filename(){
-        return "isotrop_single_well_potential_dim_" + std::to_string(reduced_dimension) + "_use_cone_" + std::to_string(use_cone)
+        return simulation_name + "_dim_" + std::to_string(reduced_dimension) + "_use_cone_" + std::to_string(use_cone)
                 + "_allow_split_" + std::to_string(allow_bin_splitting) + "_proba_cone_" + std::to_string(proba_cone)
                 + "_proba_gaussian_" + std::to_string(proba_gaussian) + "_sigma_" + std::to_string(gaussian_sigma)
                 + "_flat_hist_" + std::to_string(flat_histogram_threshold) + ".txt";

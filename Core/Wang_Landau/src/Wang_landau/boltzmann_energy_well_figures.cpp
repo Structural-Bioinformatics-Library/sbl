@@ -19,15 +19,16 @@
 //#include <SBL/CSB/surface_move_set.hpp>
 //#include <SBL/CSB/curvature_move_set.h>
 
-#include "2Dexample.h"
+//#include "2Dexample.h"
 
 //#include "WL_density_of_states_updater.hpp"
 
 //#include <SBL/CSB/WL_v2.hpp>
-#include <SBL/CSB/WL_MS.hpp>
-#include <SBL/CSB/Gradient_Move_Set.hpp>
-#include <SBL/CSB/Composition_Move_Set.hpp>
-#include <SBL/CSB/Darting_Move_Set.hpp>
+//#include <SBL/CSB/WL_MS.hpp>
+//#include <SBL/CSB/Gradient_Move_Set.hpp>
+//#include <SBL/CSB/Composition_Move_Set.hpp>
+//#include <SBL/CSB/Darting_Move_Set.hpp>
+#include "WL_simulation.hpp"
 //#include <SBL/CSB/WL_XML_Serializer.hpp>
 
 //#include "BLN69_example.hpp"
@@ -42,6 +43,7 @@
 
 #include <Eigen/Eigen>
 
+
 #include <omp.h>
 
 //DEBUG
@@ -53,32 +55,9 @@
 
 
 
-//TODO: ising convergence/flat_hist
-//TODO: example 2D convergence/bin splitting
-
-//TODO list: save errors every 10000000 steps
 
 
-
-/*typedef T_Wang_Landau<generator_darting, Bin_builder_default, Default_density_updater_2,1> WL_Darting;
-typedef T_Wang_Landau<generator_darting_ref, Bin_builder_default, Default_density_updater_2,1> WL_Darting_ref;// ie no darting
-
-typedef T_Wang_Landau<generator_10D, Bin_builder_default, Default_density_updater_2,1> WL_10D;
-typedef T_Wang_Landau<generator_2D_1, Bin_builder_default, Default_density_updater_2,1> WL_2D;
-
-typedef T_Wang_Landau<Spin_conformation_generator<16>, Bin_builder_default, Default_density_updater_2,1> WL_Ising;*/
-
-//typedef T_Wang_Landau_Default_2<Spin_conformation_generator<16>,Snapshot_Saver_XML_Default<Spin_conformation_generator<16> > > WL_Ising_2;
-//typedef T_Wang_Landau_2<Physical_System_2D_1> WL_2D_2;
-//typedef T_Wang_Landau_2_Adaptative<Physical_System_2D_1> WL_2D_2_adaptative;
-//typedef T_Wang_Landau_2_Adaptative_Grad<Physical_System_2D> WL_2D_2_adaptative;
-
-//typedef T_Wang_Landau_2_Adaptative_Hess<Physical_System_2D_Hess> WL_2D_2_adaptative;
-
-//typedef T_Wang_Landau_2_Adaptative_Hess<Physical_System_2D_Hess_Fast> WL_2D_2_adaptative;
-
-
-struct Parameters{
+/*struct Parameters{
     uint64_t num_steps;
     int num_repeats;
     int dim;
@@ -179,10 +158,7 @@ public:
 
         virtual bool check_boundary_condition_fast(const Conformation* const pt) final{
             return std::sqrt(pt->energy) < 1;
-            /*for(int i = 0; i < dim; i++){
-                if(pt->get_data()[i] > 10 || pt->get_data()[i] < -10)
-                    return false;
-            }*/
+
             return true;
         }
 
@@ -346,10 +322,6 @@ public:
 
     void run(uint64_t num_steps){
 
-        /*Move_Set_Traits A;
-        Move_Set_Traits::Move_Set<Physical_System::Conformation> B;
-        std::get<0>(B.move_sets);*/
-
         WL_Radial::Parameters params_test_adaptative;
         WL_Radial::Physical_systems_parameters params_phy;
         WL_Radial::WL_DS_Parameters params_ds;
@@ -359,20 +331,6 @@ public:
         //params_phy[0].radius = 0.1;
         params_phy[0].dimension = dimension;
         params_phy[0].T = T;
-        //params_phy[0].proba_exploration = proba_exploration;
-        //params_phy[0].adaptative = adaptative;
-        //params_phy[0].proba_cone = proba_cone;
-
-        /*double a = 0;
-        double step = 0.1;
-        double b = a + step;
-
-        double epsilon = 0.00001;
-        while(a<1 - epsilon){
-            params_ds.base_ds_params.initial_bins.push_back({a,b});
-            a = b;
-            b = a +step;
-        }*/
 
 
         params_ds.base_ds_params.gamma_0 = 0.1;
@@ -466,11 +424,7 @@ public:
                 if(bin_down < 0) bin_down = 0;
                 boost::multiprecision::mpfr_float proba = std::pow(bin_up,dimension/2.) - std::pow(bin_down,dimension/2.);
                 boost::multiprecision::mpfr_float estimated = boost::multiprecision::exp(log_theta[i] - max) / tot;
-                /*I_f += get_ball_volume(10,dimension) * estimated * snap.ds_snapshot.bin_properties[i].f_accumulate / snap.ds_snapshot.bin_properties[i].num_f_eval;
-                std::cout << "["<<bin_down<<","<<bin_up<<"]  "
-                          <<   get_ball_volume(10,dimension) * estimated * snap.ds_snapshot.bin_properties[i].f_accumulate / snap.ds_snapshot.bin_properties[i].num_f_eval
-                          << "   " << (get_ball_volume(std::sqrt(bin_up),dimension) -get_ball_volume(std::sqrt(bin_down),dimension)) * snap.ds_snapshot.bin_properties[i].f_accumulate / (double)snap.ds_snapshot.bin_properties[i].num_f_eval
-                          <<std::endl;*/
+
 
                 g_boltz[i] = boost::multiprecision::exp(log_theta[i] - max) / tot;
                 I_boltz[i] = snap.ds_snapshot.bin_properties[i].f_accumulate / (double)snap.ds_snapshot.bin_properties[i].num_f_eval;
@@ -561,13 +515,275 @@ public:
     std::string filename;
 
     std::vector<std::pair<double,uint64_t>> error_res;
+};*/
+
+
+class Boltzman_Energy_Well_Physical_System{
+public:
+
+    class Conformation{
+    public:
+        typedef std::vector<double> Data_Type;
+        typedef double Float_Type;
+
+    public:
+        std::vector<double> data;
+        std::vector<double> grad;
+
+    public:
+        double energy;
+        double boltz_density;
+
+    public:
+        double get_energy() const {return energy;}
+        std::vector<double>& get_data(){return data;}
+        const std::vector<double>& get_data()const{return data;}
+
+        std::vector<double>& get_grad(){return grad;}
+        const std::vector<double>& get_grad()const {return grad;}
+
+        double* get_grad_as_C_array(){return grad.data();}
+
+    };
+
+    struct Initial_Parameters{
+        int dimension = 0;
+        double sigma = std::sqrt(0.4);
+        double T = 0.1;
+    };
+
+public:
+
+    Boltzman_Energy_Well_Physical_System(Initial_Parameters params):
+        dim(params.dimension),sigma(params.sigma),T(params.T)
+    {
+    }
+
+    void compute_energy(Conformation* conf){
+        double r2 = 0;
+        for(int i = 0 ; i < conf->data.size(); i++){
+            r2+= std::pow(conf->data[i],2);
+        }
+
+        double renorm = 1;//./std::pow(2*M_PI*sigma*sigma,dim/2.);
+
+        conf->energy = r2;//renorm * std::exp(-r2/2/sigma/sigma);
+        //std::cout << conf->energy << " ";
+
+        for(int i = 0 ; i < conf->data.size(); i++){
+            conf->grad[i] = 2*conf->data[i];//renorm * std::exp(-r2/2/sigma/sigma) * (-conf->data[i]/sigma/sigma);
+        }
+
+        conf->boltz_density = std::exp(-conf->energy/kb/T);
+    }
+
+    virtual bool check_boundary_condition_fast(const Conformation* const pt) final{
+        return std::sqrt(pt->energy) < 1;
+        return true;
+    }
+
+    virtual bool check_boundary_condition_slow(const Conformation* const pt) final{
+        return true;
+    }
+
+    virtual void get_starting_sample(Conformation* conf) final{
+
+        conf->get_data().resize(dim);
+        conf->get_grad().resize(dim);
+        for(int i =0;i<dim;i++){
+            conf->get_data()[i] = 0;
+        }
+        conf->get_data()[0] = 0;
+        compute_energy(conf);
+    }
+
+    //density in A / density in B
+    double ratio_density(Conformation* A,Conformation* B){//Conformation* A,Conformation* B){
+
+        //double T = 10;
+        //double kb = 1;
+
+        //std::cout << "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD  " <<  T << std::endl;
+        return std::exp((B->energy - A->energy)/kb/T);
+    }
+
+    unsigned int get_dimension(){
+        return dim;
+
+    }
+
+    int dim;
+    double sigma;
+    double T = 100000000000;//0.1;
+    //double T = 0.1;
+    double kb = 1;
 };
 
 
+class WL_Simulation_Boltzman_Energy_Well: public WL_Simulation_Combined<Boltzman_Energy_Well_Physical_System>{
+public:
+    WL_Simulation_Boltzman_Energy_Well(WL_Simulation_Parameters wl_params,double T_,int dim, double sigma_):
+        WL_Simulation_Combined<Boltzman_Energy_Well_Physical_System>(wl_params),Base(wl_params),
+        T(T_),dimension(dim),sigma(sigma_)
+    {
+
+    }
+
+    virtual typename WL::Physical_systems_parameters set_physical_system_parameters(){
+
+        typename WL::Physical_systems_parameters params_phy;
+
+        params_phy[0].dimension = dimension;
+        params_phy[0].T = T;
+        params_phy[0].sigma = sigma;
+
+        return params_phy;
+    }
+
+    virtual typename WL::WL_DS_Parameters set_WL_DS_parameters(){
+
+        typename WL::WL_DS_Parameters params_ds = Base::set_WL_DS_parameters();
+
+        params_ds.integration_function = [](const auto& x){return 1./x.pt->boltz_density;};
+        params_ds.integrate_function = true;
+
+        return params_ds;
+    }
+
+    virtual void save_results(WL& WL_instance){
+
+        Base::save_results(WL_instance);
+
+        std::string filename = params.get_filename();
+
+        std::string res_filename = params.output_prefix + "integral_" + filename;
+        std::ofstream res_file;
+        res_file.open (res_filename);
+
+        for (auto &snap : WL_instance.get_snapshots()){
+
+            boost::multiprecision::mpfr_float max = 0;
+            std::vector<boost::multiprecision::mpfr_float> log_theta(snap.ds_snapshot.bin_properties.size());
+            for(int i = 0; i < snap.ds_snapshot.bin_properties.size(); i++){
+                log_theta[i] = boost::multiprecision::mpfr_float(snap.ds_snapshot.bin_properties[i].density);
+            }
+
+            //rescaling so that we don't get infinity
+            for (int i = 0; i < snap.ds_snapshot.bin_properties.size(); i++){
+                if(max < log_theta[i]) max = log_theta[i];
+            }
+
+            boost::multiprecision::mpfr_float tot = 0;
+            for (int i = 0; i < snap.ds_snapshot.bin_properties.size(); i++){
+                tot = tot + boost::multiprecision::exp(log_theta[i] - max);
+            }
+
+            //boost::multiprecision::mpfr_float error = 0;
+            //boost::multiprecision::mpfr_float I_f = 0;
+
+            std::vector<boost::multiprecision::mpfr_float> g_boltz( snap.ds_snapshot.bin_properties.size());
+            std::vector<boost::multiprecision::mpfr_float> I_boltz( snap.ds_snapshot.bin_properties.size());
+
+            for(int i = 0; i < snap.ds_snapshot.bin_properties.size();i++){
+                double bin_up = snap.ds_snapshot.bin_ranges[i].second;
+                double bin_down = snap.ds_snapshot.bin_ranges[i].first;
+                if(bin_down < 0) bin_down = 0;
+                boost::multiprecision::mpfr_float proba = std::pow(bin_up,dimension/2.) - std::pow(bin_down,dimension/2.);
+                boost::multiprecision::mpfr_float estimated = boost::multiprecision::exp(log_theta[i] - max) / tot;
+
+
+                g_boltz[i] = boost::multiprecision::exp(log_theta[i] - max) / tot;
+                I_boltz[i] = snap.ds_snapshot.bin_properties[i].f_accumulate / (double)snap.ds_snapshot.bin_properties[i].num_f_eval;
+                //std::cout << estimated << " " << proba << std::endl;
+                //error += boost::multiprecision::abs(estimated - proba)/proba;// + boost::multiprecision::abs(estimated - proba)/estimated;
+                std::cout << i << " I boltz " << I_boltz[i] << std::endl;
+            }
+
+            //create the system matrix to go from blotzman to lebesgue
+            Eigen::Matrix<boost::multiprecision::mpfr_float, Eigen::Dynamic, Eigen::Dynamic> A(snap.ds_snapshot.bin_properties.size(),snap.ds_snapshot.bin_properties.size());
+            //Eigen::MatrixXd A(snap.ds_snapshot.bin_properties.size(),snap.ds_snapshot.bin_properties.size());
+            //Eigen::VectorXd b(snap.ds_snapshot.bin_properties.size());
+            //Eigen::Vector
+
+            Eigen::Matrix<boost::multiprecision::mpfr_float, Eigen::Dynamic, 1> b(snap.ds_snapshot.bin_properties.size());
+            for(int i = 0; i < snap.ds_snapshot.bin_properties.size(); i++){
+                for(int j = 0; j < snap.ds_snapshot.bin_properties.size(); j++){
+                    if( i == j){
+                        //A(i,j) = (g_boltz[i] / I_boltz[j]).convert_to<double>();
+                        A(i,j) = (g_boltz[i] / I_boltz[j]);
+                    }
+                    else{
+//                        A(i,j) = (g_boltz[i] / I_boltz[j] + 1./I_boltz[i]).convert_to<double>();
+                        A(i,j) = (g_boltz[i] / I_boltz[j] + 1./I_boltz[i]);
+                    }
+                }
+                b(i) = 1./I_boltz[i].convert_to<double>();
+            }
+
+            //Eigen::VectorXd g_lambda = A.colPivHouseholderQr().solve(b);
+            Eigen::Matrix<boost::multiprecision::mpfr_float, Eigen::Dynamic, 1> g_lambda = A.colPivHouseholderQr().solve(b);
+            std::cout << g_lambda << std::endl;
+            boost::multiprecision::mpfr_float error = 0;
+            boost::multiprecision::mpfr_float sum = 0;
+            for(int i = 0; i < snap.ds_snapshot.bin_properties.size(); i++){
+                double bin_up = snap.ds_snapshot.bin_ranges[i].second;
+                double bin_down = snap.ds_snapshot.bin_ranges[i].first;
+                if(bin_down < 0) bin_down = 0;
+                if(bin_up > 1*1) bin_up = 1*1;
+                double true_val = (get_ball_volume(std::sqrt(bin_up),dimension) -get_ball_volume(std::sqrt(bin_down),dimension)) / get_ball_volume(1,dimension);
+                //std::cout << true_val << " " << bin_down << " " << bin_up << "\n";
+                error += boost::multiprecision::abs(g_lambda[i] - true_val) / true_val;
+                sum += g_lambda[i];
+                //std::cout <<  "["<<bin_down<<","<<bin_up<<"]  True " << true_val << " estimated " << g_lambda[i] << " boltz " << g_boltz[i].convert_to<double>() << "\n";
+            }
+            //std::cout << g_lambda << std::endl;
+            //std::cout << "integral " << I_f <<  std::endl;
+            error = error / snap.ds_snapshot.bin_properties.size();
+            std::cout << "step " << snap.ds_snapshot.num_steps << " error " << error << "sum " << sum << std::endl;
+            res_file << snap.ds_snapshot.num_steps << " " << error << std::endl;
+
+        }
+
+        res_file.close();
+    }
+
+    double T;
+    int dimension;
+    double sigma;
+};
 
 int main(int argc, char* argv[]){
 
     namespace po = boost::program_options;
+
+
+    WL_Simulation_Parameters params;
+
+    double T;
+    int dim;
+
+    po::options_description desc("Allowed options");
+    params.add_program_options(desc);
+    desc.add_options()
+        ("dim,d", po::value<int>(&dim)->default_value(2), "dimension of the system")
+        ("T", po::value<double>(&T)->default_value(0.1), "temperature")
+    ;
+
+    po::variables_map vm;
+    po::store(po::parse_command_line(argc, argv, desc), vm);
+    po::notify(vm);
+
+
+    params.reduced_dimension = dim;
+    params.simulation_name = "boltzmann_singe_well_T" + std::to_string(T) + "_";
+
+    if (vm.count("help")) {
+        std::cout << desc << "\n";
+        return 1;
+    }
+
+    WL_Simulation_Boltzman_Energy_Well sim(params,T,dim,std::sqrt(0.4));
+    sim.run(params.num_steps);
 
     /*uint64_t num_steps;
     int num_repeats;
@@ -578,7 +794,7 @@ int main(int argc, char* argv[]){
     double proba_gaussian = 0.1;
     double flat_hist = 0.1;
     double gaussian_sigma;*/
-    Parameters params;
+    /*Parameters params;
 
 
     po::options_description desc("Allowed options");
@@ -607,7 +823,7 @@ int main(int argc, char* argv[]){
     }
 
     Gaussian_Simulation sim(params);
-    sim.run(params.num_steps);
+    sim.run(params.num_steps);*/
 
     //return -1;
 
