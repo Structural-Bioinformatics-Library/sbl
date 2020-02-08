@@ -351,7 +351,7 @@ public:
   typedef T_Structure<ResidueType, Canonized_segment>                                              Self;
  
   typedef T_Structure_from_alignment_residue<T_Alignment_residue<ResidueType, Canonized_segment> > Base;
-
+  // added by Tom, Feb. 2020
   typedef T_Alignment_residue<ResidueType, Canonized_segment> Alignment_residue;
 
 public:
