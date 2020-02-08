@@ -83,6 +83,7 @@ template <class Conformation,class ... Move_Set_Traits>
 struct Combined_Move_Stats{
 
     std::tuple<typename Move_Set_Traits::template Move_Set<Conformation>::Move_Stats...> move_stats;
+    bool move_set_used = false;
 };
 
 
