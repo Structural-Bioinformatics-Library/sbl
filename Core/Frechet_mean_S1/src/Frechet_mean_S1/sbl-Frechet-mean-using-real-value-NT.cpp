@@ -11,9 +11,9 @@
 #include <fstream>
 #include <SBL/GT/Frechet_mean_S1.hpp>
 #include <iterator>
-#include<SBL/GT/Real_value_kernel_for_frechet_mean.hpp>
+#include<SBL/GT/Inexact_predicates_kernel_for_frechet_mean.hpp>
 
-typedef SBL::GT::Real_value_kernel_for_frechet_mean kernel;
+typedef SBL::GT::Inexact_predicates_kernel_for_frechet_mean kernel;
 typedef SBL::GT::T_Frechet_mean_S1<kernel>         Frechet;
 namespace boost_po = boost::program_options;
 typedef kernel::FT                  FT;

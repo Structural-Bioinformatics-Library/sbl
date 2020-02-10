@@ -11,9 +11,9 @@
 #include <fstream>
 #include <SBL/GT/Frechet_mean_S1.hpp>
 #include <iterator>
-#include<SBL/GT/Lazy_interval_kernel_for_frechet_mean.hpp>
+#include<SBL/GT/Lazy_exact_predicates_kernel_for_frechet_mean.hpp>
 
-typedef SBL::GT::Lazy_interval_kernel_for_frechet_mean kernel;
+typedef SBL::GT::Lazy_exact_predicates_kernel_for_frechet_mean kernel;
 //typedef std::vector<Interval>::iterator Angular_iterator;
 typedef SBL::GT::T_Frechet_mean_S1<kernel>         Frechet;
 namespace boost_po = boost::program_options;
