@@ -51,7 +51,10 @@ int main(int argc, char *argv[]){
           outputfolder="";}
     else
     {
-        outputfolder=vm["outputfolder"].as<std::string>();
+        outputfolder=vm["output folder"].as<std::string>();
+        std::string slash="/";
+        if(outputfolder.back()!='/')
+            outputfolder.append(slash);
     }
     if (vm.count("p exponent") ==0 ){
           std::cerr << "Provide p exponent value" << desc << std::endl; exit(EXIT_FAILURE);}
@@ -87,7 +90,7 @@ int main(int argc, char *argv[]){
     std::string::size_type p=filename.rfind('.',filename.length());
     if(vm["All minmimas"].as<bool>()){
         if (p != std::string::npos) {
-           filename.replace(p, 4, "_local_minima.txt");
+           filename.replace(p, filename.length()-p, "_local_minima.txt");
         }
         else {
             filename=filename+"_local_minima.txt";
@@ -95,7 +98,7 @@ int main(int argc, char *argv[]){
     }
     else {
         if (p != std::string::npos) {
-           filename.replace(p, 4, "_Global_minima.txt");
+           filename.replace(p, filename.length()-p, "_Global_minima.txt");
         }
         else {
             filename=filename+"_Global_minima.txt";
@@ -105,6 +108,9 @@ int main(int argc, char *argv[]){
     std::string::size_type j=filename.rfind('/',filename.length());
     if (j != std::string::npos) {
        filename.replace(0, j, outputfolder);
+    }
+    else {
+        filename.insert(0,outputfolder);
     }
     std::ofstream outpufile(filename);
     if(vm["All minmimas"].as<bool>()){
