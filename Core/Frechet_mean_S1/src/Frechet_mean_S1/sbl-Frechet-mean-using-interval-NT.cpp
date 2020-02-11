@@ -20,8 +20,8 @@ namespace boost_po = boost::program_options;
 //typedef CGAL::Gmpfr                 FT;
 typedef double                 FT;
 typedef kernel::FT                 Interval;
-
-
+#define EXPERIMENTS
+#ifndef EXPERIMENTS
 
 int main(int argc, char *argv[]){
     if(argc < 2)
@@ -129,3 +129,184 @@ int main(int argc, char *argv[]){
     }
   return 0;
 }
+
+#else
+
+#include <chrono>
+#include <random>
+#include <boost/progress.hpp>
+int main(int argc, char *argv[])
+{
+  if(argc < 2)
+    return -1;
+  // command line
+  //i===============================================================================
+    boost_po::options_description desc("Allowed options");
+    desc.add_options()
+      ("output folder,o", boost_po::value<std::string>(),  "output folder location.")
+      ;
+
+    //Assigning arguments
+    boost_po::variables_map vm;
+    boost_po::store(boost_po::parse_command_line(argc, argv, desc), vm);
+    boost_po::notify(vm);
+    std::string outputfolder;
+    if ( vm.count("output folder")==0){
+          outputfolder="";}
+    else
+    {
+        outputfolder=vm["output folder"].as<std::string>();
+        std::string slash="/";
+        if(outputfolder.back()!='/')
+            outputfolder.append(slash);
+    }
+
+
+  //Create output files
+
+  auto start = std::chrono::system_clock::now();
+  auto end = std::chrono::system_clock::now();
+  std::vector<kernel::FT> points;
+  double theta_bar;
+  double cossum;
+  double sinsum;
+  double theta_star;
+  double Var_star;
+  double Var_bar;
+  double average_ref_num;
+  unsigned n;
+  int p;
+  std::vector<Interval> weights;
+  boost::progress_display show_progress_time(4*50);
+  std::vector<int> P{ 2, 5, 10,15 };
+  std::mt19937 rng( std::random_device{}() ) ;
+  std::ofstream time(outputfolder+"time-p.txt");
+  for(int r=0;r<P.size();r++){
+      p=P[r];
+  for(unsigned t=1;t<51;t++){
+      n=t*2000;
+      points.resize(n);
+      for(unsigned k=0;k<4;k++){
+          for(unsigned j=0;j<n;j++){
+              points[j]=CGAL::to_interval(std::generate_canonical< double, 128 >(rng)*2*M_PI);
+          }
+          weights.resize(points.size());
+          for(unsigned i=0;i<weights.size();i++){
+              weights[i]=1;
+          }
+          start = std::chrono::system_clock::now();
+          Frechet F1(points.begin(),points.end(),weights.begin(),weights.end(),p);
+          end = std::chrono::system_clock::now();
+          std::chrono::duration<double> elapsed_seconds = end-start;
+          time << elapsed_seconds.count() <<" ";
+      }
+      for(unsigned j=0;j<i;j++){
+          points[j]=CGAL::to_interval(std::generate_canonical< double, 128 >(rng)*2*M_PI);
+      }
+      start = std::chrono::system_clock::now();
+      Frechet F1(points.begin(),points.end(),p);
+      end = std::chrono::system_clock::now();
+      std::chrono::duration<double> elapsed_seconds = end-start;
+      time << elapsed_seconds.count() <<std::endl;
+      ++show_progress_time;
+  }
+  }
+  time.close();
+  boost::progress_display show_progress_ref(4*100);
+  std::ofstream refinement_necessary(outputfolder+"ref-p.txt");
+  std::ofstream refinement_num(outputfolder+"ref-num-p.txt");
+  std::ofstream n_roots(outputfolder+"ref-p.txt");
+  for(int r=0;r<P.size();r++){
+      p=P[r];
+  for(unsigned t=1;t<101;t++){
+      n=t*10;
+      points.resize(n);
+      for(unsigned k=0;k<999;k++){
+          for(unsigned j=0;j<n;j++){
+              points[j]=CGAL::to_interval(std::generate_canonical< double, 128 >(rng)*2*M_PI);
+          }
+          weights.resize(points.size());
+          for(unsigned i=0;i<weights.size();i++){
+              weights[i]=1;
+          }
+          Frechet F1(points.begin(),points.end(),weights.begin(),weights.end(),p);
+          average_ref_num=0;
+          if(F1.Get_n_ref()>0){
+              for(unsigned i=0;i<F1.get_ref_num().size();i++)
+                  average_ref_num+=F1.get_ref_num()[i];
+              average_ref_num/=F1.get_ref_num().size();
+              refinement_num << average_ref_num <<std::endl;
+          }
+          refinement_necessary << F1.Get_n_ref() <<" ";
+          n_roots << F1.Get_local_minimas().size() << " ";
+      }
+      for(unsigned j=0;j<i;j++){
+          points[j]=CGAL::to_interval(std::generate_canonical< double, 128 >(rng)*2*M_PI);
+      }
+      Frechet F1(points.begin(),points.end(),p);
+      if(F1.Get_n_ref()>0){
+          for(unsigned i=0;i<F1.get_ref_num().size();i++)
+              average_ref_num+=F1.get_ref_num()[i];
+          average_ref_num/=F1.get_ref_num().size();
+          refinement_num << average_ref_num <<std::endl;
+      }
+      refinement_necessary << F1.Get_n_ref() <<std::endl;
+      n_roots << F1.Get_local_minimas().size() << std::endl;
+      ++show_progress_ref;
+  }
+  }
+  refinement_necessary.close();
+  refinement_num.close();
+  n_roots.close();
+  p=2;
+  n=30;
+  points.resize(n);
+  double dist;
+  boost::progress_display show_progress_var(1000);
+  std::ofstream var_star_bar(outputfolder+"ref-p.txt");
+  std::ofstream root_interval_types(outputfolder+"ref-p.txt");
+  for(unsigned k=0;k<1000;k++){
+      for(unsigned j=0;j<n;j++){
+          points[j]=CGAL::to_interval(std::generate_canonical< double, 128 >(rng)*2*M_PI);
+          cossum+=std::cos(CGAL::to_double(points[j]));
+          sinsum+=std::sin(CGAL::to_double(points[j]));
+      }
+      weights.resize(points.size());
+      for(unsigned i=0;i<weights.size();i++){
+          weights[i]=1;
+      }
+      Frechet F1(points.begin(),points.end(),weights.begin(),weights.end(),p);
+      theta_star=CGAL::to_double(F1.Get_p_mean());
+      Var_star=0;
+      for(unsigned j=0;j<points.size();j++){
+          dist=std::abs(theta_star-CGAL::to_double(points[j]));
+          if(dist>M_PI){
+            dist=2*M_PI-dist;
+          }
+          Var_star+=dist*dist;
+      }
+      Var_star/=points.size();
+      Var_bar=0;
+      theta_bar=std::atan2(sinsum/points.size(),cossum/points.size());
+      if(theta_bar<0)
+          theta_bar+=2*M_PI;
+      for(unsigned j=0;j<points.size();j++){
+          dist=std::abs(theta_bar-CGAL::to_double(points[j]));
+          if(dist>M_PI){
+            dist=2*M_PI-dist;
+          }
+          Var_bar+=dist*dist;
+      }
+      Var_bar/=points.size();
+      var_star_bar << Var_star << " " << Var_bar <<std::endl;
+      for(unsigned i=0;i<F1.Get_root_interval_types().size();i++)
+            root_interval_types << std::get<0>(F1.Get_root_interval_types()[i]) << " " << std::get<1>(F1.Get_root_interval_types()[i]) << std::endl;
+      ++show_progress_var;
+  }
+  var_star_bar.close();
+
+  return 0;
+}
+
+
+#endif
