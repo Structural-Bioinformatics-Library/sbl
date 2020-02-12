@@ -16,6 +16,17 @@
 #define FRECHET_ENUMS
 enum sign_type{positive,negative,null};
 enum Theta_flag {FMS1_sp, FMS1_theta_minus,FMS1_theta_plus};
+std::ostream& operator<<(std::ostream& out, const Theta_flag value){
+    static std::map<Theta_flag, std::string> strings;
+    if (strings.size() == 0){
+#define INSERT_ELEMENT(p) strings[p] = #p
+        INSERT_ELEMENT(FMS1_sp);
+        INSERT_ELEMENT(FMS1_theta_minus);
+        INSERT_ELEMENT(FMS1_theta_plus);
+#undef INSERT_ELEMENT
+    }
+    return out << strings[value];
+}
 enum Elementary_interval_type {EIT_algebraic,EIT_transcendental};//Flag to determine if the stored coefficients to compute the derivative are algebraic or trancAngles_endental
 #endif
 
@@ -196,6 +207,19 @@ namespace SBL
          //! \return All minimums of sum of p exponent distance function
          const std::vector<FT>& Get_local_minimas(){return this->m_loc_min_Fp;}
 
+#ifdef EXPERIMENTS
+    private:
+         std::pair<Theta_flag,Theta_flag> m_global_minima_interval_type;
+         std::vector<std::pair<Theta_flag,Theta_flag>> m_roots_interval_types;
+         unsigned m_n_ref;
+         std::vector<unsigned> m_ref_num;
+    public:
+         const std::pair<Theta_flag,Theta_flag>& Get_global_minima_interval_type(){return this->m_global_minima_interval_type;}
+         const std::vector<std::pair<Theta_flag,Theta_flag>>& Get_root_interval_types(){return this->m_roots_interval_types;}
+         unsigned& Get_n_ref(){return this->m_n_ref;}
+         const std::vector<unsigned>& Get_ref_num(){return this->m_ref_num;}
+#endif
+
 
 
     };
@@ -226,6 +250,9 @@ namespace SBL
         m_polynomial_Fpp.resize(m_p_exponent,0);
         m_polynomial_Fp.resize(m_p_exponent+1,0);
 
+#ifdef EXPERIMENTS
+              m_n_ref=0;
+#endif
 
         //(1)Initialisation of m_THETA m_polynomial_Fp and m_polynomial_Fpp and Tau cap for binary search as well as (2)sorting THETA
         Initialize_THETA(Angles_begin,Angles_end,Weights_begin,Weights_end);
@@ -239,7 +266,11 @@ namespace SBL
             m_Fpp_l=f_prime_0;
             FT zero=0;
             //Check if a root remains in the first interval
+#ifdef EXPERIMENTS
+            switch (f_Fpp_sign(f_prime_0,zero,m_THETA,m_weights,m_p_exponent,Fpp_theta_interval_type,m_n_ref,m_ref_num)) {
+#else
             switch (f_Fpp_sign(f_prime_0,zero,m_THETA,m_weights,m_p_exponent,Fpp_theta_interval_type)) {
+#endif
                 case positive:
                     m_root_remains=false;
                     break;
@@ -267,7 +298,12 @@ namespace SBL
                     else{
                         Fpp_theta_interval_type=EIT_transcendental;
                     }
+
+#ifdef EXPERIMENTS
+                    switch (f_Fpp_sign(m_Fpp_r,std::get<0>(m_THETA[i]),m_THETA,m_weights,m_p_exponent,Fpp_theta_interval_type,m_n_ref,m_ref_num)) {
+#else
                     switch (f_Fpp_sign(m_Fpp_r,std::get<0>(m_THETA[i]),m_THETA,m_weights,m_p_exponent,Fpp_theta_interval_type)) {
+#endif
                     case positive:
                         m_root_remains=false;
                         if(std::get<1>(m_THETA[i])!=FMS1_sp || m_pi_counter!=0 || std::get<1>(buffer_angle)!=FMS1_sp){
@@ -291,7 +327,11 @@ namespace SBL
                     for(int c=0;c<m_polynomial_Fpp.size();c++)
                     m_Fpp_l=m_Fpp_l+m_polynomial_Fpp[c]*CGAL::ipower(std::get<0>(m_THETA[i]),c);
                     Fpp_theta_interval_type=EIT_transcendental;
+#ifdef EXPERIMENTS
+                    switch (f_Fpp_sign(m_Fpp_l,std::get<0>(m_THETA[i]),m_THETA,m_weights,m_p_exponent,Fpp_theta_interval_type,m_n_ref,m_ref_num)) {
+#else
                     switch (f_Fpp_sign(m_Fpp_l,std::get<0>(m_THETA[i]),m_THETA,m_weights,m_p_exponent,Fpp_theta_interval_type)) {
+#endif
                         case negative:
                             m_root_remains=true;
                             break;
@@ -305,12 +345,18 @@ namespace SBL
             }
             //Check last interval between last angle and 2pi
             if(m_root_remains){
+                m_THETA_index=0;
                 Fpp_theta_interval_type=EIT_transcendental;
                 for(int c=0;c<m_polynomial_Fpp.size();c++)
                 m_Fpp_r=f_prime_0;
                 FT two_pi=f_by_pi(2);
                 interval_borders_interval_type=EIT_transcendental;
+
+#ifdef EXPERIMENTS
+            switch (f_Fpp_sign(m_Fpp_r,two_pi,m_THETA,m_weights,m_p_exponent,Fpp_theta_interval_type,m_n_ref,m_ref_num)) {
+#else
                 switch (f_Fpp_sign(m_Fpp_r,two_pi,m_THETA,m_weights,m_p_exponent,Fpp_theta_interval_type)) {
+#endif
                     case positive:
                         Find_and_update_roots(std::get<0>(m_THETA[m_THETA.size()-1]),two_pi,interval_borders_interval_type);
                         break;
@@ -326,7 +372,7 @@ namespace SBL
     T_Frechet_mean_S1<Kernel>::Initialize_THETA(Angular_iterator Angles_begin, Angular_iterator Angles_end, Weights_iterator Weights_begin, Weights_iterator Weights_end){
         for(int i=0;Angles_begin!=Angles_end;Angles_begin++,Weights_begin++,i++){
             m_THETA[i*2]=std::make_pair(*Angles_begin,FMS1_sp);
-            m_THETA_index=i;
+            m_THETA_index=2*i;
             m_weights[i*2]=*Weights_begin;
             m_weights[i*2+1]=*Weights_begin;
             if(*Angles_begin<f_by_pi(1)){//In this case a point at value plus pi is stored in m_THETA to mark where the function and derivative will change
@@ -469,13 +515,23 @@ namespace SBL
             FT theta_r=Thetha_i;
             FT theta_l=Thetha_i_minus_1;
             std::vector<bool> left_turns;
+
+#ifdef EXPERIMENTS
+            while(f_interval_too_wide(theta_r,theta_l,Thetha_i_minus_1,Thetha_i,left_turns,interval_type,m_tau,m_n_ref,m_ref_num)){
+#else
             while(f_interval_too_wide(theta_r,theta_l,Thetha_i_minus_1,Thetha_i,left_turns,interval_type,m_tau)){
+#endif
                 Fpp_theta=0;
                 theta_c=(theta_r-theta_l)/2+theta_l;
                 for(int c=0;c<m_polynomial_Fpp.size();c++){
                     Fpp_theta=Fpp_theta+m_polynomial_Fpp[c]*CGAL::ipower(theta_c,c);
                 }
+
+#ifdef EXPERIMENTS
+                switch(f_Fpp_sign(Fpp_theta,theta_c,m_THETA,m_weights,m_p_exponent,interval_type,m_n_ref,m_ref_num)) {
+#else
                 switch(f_Fpp_sign(Fpp_theta,theta_c,m_THETA,m_weights,m_p_exponent,interval_type)) {
+#endif
                        case positive:
                             theta_r=theta_c;
                             left_turns.push_back(true);
@@ -545,8 +601,21 @@ namespace SBL
         if(global_minimum_buffer<m_glob_min_Fp){
             m_glob_min_Fp=global_minimum_buffer;
             m_glob_min_angle=Angle;
+#ifdef EXPERIMENTS
+            if(m_THETA_index==0)
+                m_global_minima_interval_type=std::make_pair(std::get<1>(m_THETA[m_THETA.size()-1]),std::get<1>(m_THETA[0]));
+            else
+                m_global_minima_interval_type=std::make_pair(std::get<1>(m_THETA[m_THETA_index-1]),std::get<1>(m_THETA[m_THETA_index]));
         }
+        if(m_THETA_index==0)
+            m_roots_interval_types.push_back(std::make_pair(std::get<1>(m_THETA[m_THETA.size()-1]),std::get<1>(m_THETA[0])));
+        else
+            m_roots_interval_types.push_back(std::make_pair(std::get<1>(m_THETA[m_THETA_index-1]),std::get<1>(m_THETA[m_THETA_index])));
+#else
+        }
+#endif
         m_loc_min_angle.push_back(Angle);
+
     }
     template <class Kernel>
     typename T_Frechet_mean_S1<Kernel>::FT

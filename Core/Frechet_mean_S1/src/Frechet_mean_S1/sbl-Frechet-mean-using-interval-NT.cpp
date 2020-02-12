@@ -20,7 +20,6 @@ namespace boost_po = boost::program_options;
 //typedef CGAL::Gmpfr                 FT;
 typedef double                 FT;
 typedef kernel::FT                 Interval;
-#define EXPERIMENTS
 #ifndef EXPERIMENTS
 
 int main(int argc, char *argv[]){
@@ -144,6 +143,10 @@ int main(int argc, char *argv[])
     boost_po::options_description desc("Allowed options");
     desc.add_options()
       ("output folder,o", boost_po::value<std::string>(),  "output folder location.")
+      ("variance,v", boost_po::bool_switch()->default_value(false),  "Perform test on Variance using comuted center vs resultant for p=2 n=30")
+      ("interval types,i", boost_po::bool_switch()->default_value(false),  "Perform test on Interval types containing minimas for p=2 n=30")
+      ("refinements,r", boost_po::bool_switch()->default_value(false),  "Perform test on use of refinement use and variance depending on n and p")
+      ("time complexity,c", boost_po::bool_switch()->default_value(false),  "Perform test on computation time as fuction of n and p")
       ;
 
     //Assigning arguments
@@ -177,134 +180,158 @@ int main(int argc, char *argv[])
   unsigned n;
   int p;
   std::vector<Interval> weights;
-  boost::progress_display show_progress_time(4*50);
   std::vector<int> P{ 2, 5, 10,15 };
   std::mt19937 rng( std::random_device{}() ) ;
-  std::ofstream time(outputfolder+"time-p.txt");
-  for(int r=0;r<P.size();r++){
-      p=P[r];
-  for(unsigned t=1;t<51;t++){
-      n=t*2000;
-      points.resize(n);
-      for(unsigned k=0;k<4;k++){
+  p=2;
+  n=30;
+  points.resize(n);
+  double dist;
+  if(vm["variance"].as<bool>()){
+      boost::progress_display show_progress_var(1000);
+      std::ofstream var_star_bar(outputfolder+"vars-star-vs-bar.txt");
+      for(unsigned k=0;k<1000;k++){
+          for(unsigned j=0;j<n;j++){
+              points[j]=CGAL::to_interval(std::generate_canonical< double, 128 >(rng)*2*M_PI);
+              cossum+=std::cos(CGAL::to_double(points[j]));
+              sinsum+=std::sin(CGAL::to_double(points[j]));
+          }
+          weights.resize(points.size());
+          for(unsigned i=0;i<weights.size();i++){
+              weights[i]=1;
+          }
+          Frechet F1(points.begin(),points.end(),weights.begin(),weights.end(),p);
+          theta_star=CGAL::to_double(F1.Get_p_mean());
+          Var_star=0;
+          for(unsigned j=0;j<points.size();j++){
+              dist=std::abs(theta_star-CGAL::to_double(points[j]));
+              if(dist>M_PI){
+                dist=2*M_PI-dist;
+              }
+              Var_star+=dist*dist;
+          }
+          Var_star/=points.size();
+          Var_bar=0;
+          theta_bar=std::atan2(sinsum/points.size(),cossum/points.size());
+          if(theta_bar<0)
+              theta_bar+=2*M_PI;
+          for(unsigned j=0;j<points.size();j++){
+              dist=std::abs(theta_bar-CGAL::to_double(points[j]));
+              if(dist>M_PI){
+                dist=2*M_PI-dist;
+              }
+              Var_bar+=dist*dist;
+          }
+          Var_bar/=points.size();
+          var_star_bar << Var_star << " " << Var_bar <<std::endl;
+          ++show_progress_var;
+      }
+      var_star_bar.close();
+  }
+  if(vm["interval types"].as<bool>()){
+      boost::progress_display show_progress_interval(1000000);
+      std::ofstream root_interval_types(outputfolder+"local-root-interval-types.txt");
+      std::ofstream global_root_interval_types(outputfolder+"global-root-interval-types.txt");
+      for(unsigned k=0;k<1000000;k++){
           for(unsigned j=0;j<n;j++){
               points[j]=CGAL::to_interval(std::generate_canonical< double, 128 >(rng)*2*M_PI);
           }
           weights.resize(points.size());
           for(unsigned i=0;i<weights.size();i++){
               weights[i]=1;
+          }
+          Frechet F1(points.begin(),points.end(),weights.begin(),weights.end(),p);
+          for(unsigned i=0;i<F1.Get_root_interval_types().size();i++)
+                root_interval_types << std::get<0>(F1.Get_root_interval_types()[i]) << " " << std::get<1>(F1.Get_root_interval_types()[i]) << std::endl;
+          global_root_interval_types<< std::get<0>(F1.Get_global_minima_interval_type()) << " " << std::get<1>(F1.Get_global_minima_interval_type())<< std::endl;
+          ++show_progress_interval;
+      }
+      root_interval_types.close();
+      global_root_interval_types.close();
+  }
+  if(vm["refinements"].as<bool>()){
+      boost::progress_display show_progress_ref(4*100);
+      std::ofstream refinement_necessary(outputfolder+"number-refinments-trigerred.txt");
+      std::ofstream refinement_num(outputfolder+"average-refinments-necessary.txt");
+      std::ofstream n_roots(outputfolder+"number-of-roots-p2.txt");
+      for(int r=0;r<P.size();r++){
+          p=P[r];
+      for(unsigned t=1;t<101;t++){
+          n=t*10;
+          points.resize(n);
+          for(unsigned k=0;k<999;k++){
+              for(unsigned j=0;j<n;j++){
+                  points[j]=CGAL::to_interval(std::generate_canonical< double, 128 >(rng)*2*M_PI);
+              }
+              weights.resize(points.size());
+              for(unsigned i=0;i<weights.size();i++){
+                  weights[i]=1;
+              }
+              Frechet F1(points.begin(),points.end(),weights.begin(),weights.end(),p);
+              average_ref_num=0;
+              if(F1.Get_n_ref()>0){
+                  for(unsigned i=0;i<F1.Get_ref_num().size();i++)
+                      average_ref_num+=F1.Get_ref_num()[i];
+                  average_ref_num/=F1.Get_ref_num().size();
+                  refinement_num << average_ref_num <<" ";
+              }
+              refinement_necessary << F1.Get_n_ref() <<" ";
+              n_roots << F1.Get_local_minimas().size() << " ";
+          }
+          for(unsigned j=0;j<n;j++){
+              points[j]=CGAL::to_interval(std::generate_canonical< double, 128 >(rng)*2*M_PI);
+          }
+          Frechet F1(points.begin(),points.end(),weights.begin(),weights.end(),p);
+          if(F1.Get_n_ref()>0){
+              for(unsigned i=0;i<F1.Get_ref_num().size();i++)
+                  average_ref_num+=F1.Get_ref_num()[i];
+              average_ref_num/=F1.Get_ref_num().size();
+              refinement_num << average_ref_num <<" ";
+          }
+          refinement_num <<std::endl;
+          refinement_necessary << F1.Get_n_ref() <<std::endl;
+          n_roots << F1.Get_local_minimas().size() << std::endl;
+          ++show_progress_ref;
+      }
+      }
+      refinement_necessary.close();
+      refinement_num.close();
+      n_roots.close();
+}
+  if(vm["time complexity"].as<bool>()){
+      boost::progress_display show_progress_time(4*50);
+      std::ofstream time(outputfolder+"time-p.txt");
+      for(int r=0;r<P.size();r++){
+          p=P[r];
+      for(unsigned t=1;t<51;t++){
+          n=t*2000;
+          points.resize(n);
+          for(unsigned k=0;k<4;k++){
+              for(unsigned j=0;j<n;j++){
+                  points[j]=CGAL::to_interval(std::generate_canonical< double, 128 >(rng)*2*M_PI);
+              }
+              weights.resize(points.size());
+              for(unsigned i=0;i<weights.size();i++){
+                  weights[i]=1;
+              }
+              start = std::chrono::system_clock::now();
+              Frechet F1(points.begin(),points.end(),weights.begin(),weights.end(),p);
+              end = std::chrono::system_clock::now();
+              std::chrono::duration<double> elapsed_seconds = end-start;
+              time << elapsed_seconds.count() <<" ";
+          }
+          for(unsigned j=0;j<n;j++){
+              points[j]=CGAL::to_interval(std::generate_canonical< double, 128 >(rng)*2*M_PI);
           }
           start = std::chrono::system_clock::now();
           Frechet F1(points.begin(),points.end(),weights.begin(),weights.end(),p);
           end = std::chrono::system_clock::now();
           std::chrono::duration<double> elapsed_seconds = end-start;
-          time << elapsed_seconds.count() <<" ";
+          time << elapsed_seconds.count() <<std::endl;
+          ++show_progress_time;
       }
-      for(unsigned j=0;j<i;j++){
-          points[j]=CGAL::to_interval(std::generate_canonical< double, 128 >(rng)*2*M_PI);
       }
-      start = std::chrono::system_clock::now();
-      Frechet F1(points.begin(),points.end(),p);
-      end = std::chrono::system_clock::now();
-      std::chrono::duration<double> elapsed_seconds = end-start;
-      time << elapsed_seconds.count() <<std::endl;
-      ++show_progress_time;
+      time.close();
   }
-  }
-  time.close();
-  boost::progress_display show_progress_ref(4*100);
-  std::ofstream refinement_necessary(outputfolder+"ref-p.txt");
-  std::ofstream refinement_num(outputfolder+"ref-num-p.txt");
-  std::ofstream n_roots(outputfolder+"ref-p.txt");
-  for(int r=0;r<P.size();r++){
-      p=P[r];
-  for(unsigned t=1;t<101;t++){
-      n=t*10;
-      points.resize(n);
-      for(unsigned k=0;k<999;k++){
-          for(unsigned j=0;j<n;j++){
-              points[j]=CGAL::to_interval(std::generate_canonical< double, 128 >(rng)*2*M_PI);
-          }
-          weights.resize(points.size());
-          for(unsigned i=0;i<weights.size();i++){
-              weights[i]=1;
-          }
-          Frechet F1(points.begin(),points.end(),weights.begin(),weights.end(),p);
-          average_ref_num=0;
-          if(F1.Get_n_ref()>0){
-              for(unsigned i=0;i<F1.get_ref_num().size();i++)
-                  average_ref_num+=F1.get_ref_num()[i];
-              average_ref_num/=F1.get_ref_num().size();
-              refinement_num << average_ref_num <<std::endl;
-          }
-          refinement_necessary << F1.Get_n_ref() <<" ";
-          n_roots << F1.Get_local_minimas().size() << " ";
-      }
-      for(unsigned j=0;j<i;j++){
-          points[j]=CGAL::to_interval(std::generate_canonical< double, 128 >(rng)*2*M_PI);
-      }
-      Frechet F1(points.begin(),points.end(),p);
-      if(F1.Get_n_ref()>0){
-          for(unsigned i=0;i<F1.get_ref_num().size();i++)
-              average_ref_num+=F1.get_ref_num()[i];
-          average_ref_num/=F1.get_ref_num().size();
-          refinement_num << average_ref_num <<std::endl;
-      }
-      refinement_necessary << F1.Get_n_ref() <<std::endl;
-      n_roots << F1.Get_local_minimas().size() << std::endl;
-      ++show_progress_ref;
-  }
-  }
-  refinement_necessary.close();
-  refinement_num.close();
-  n_roots.close();
-  p=2;
-  n=30;
-  points.resize(n);
-  double dist;
-  boost::progress_display show_progress_var(1000);
-  std::ofstream var_star_bar(outputfolder+"ref-p.txt");
-  std::ofstream root_interval_types(outputfolder+"ref-p.txt");
-  for(unsigned k=0;k<1000;k++){
-      for(unsigned j=0;j<n;j++){
-          points[j]=CGAL::to_interval(std::generate_canonical< double, 128 >(rng)*2*M_PI);
-          cossum+=std::cos(CGAL::to_double(points[j]));
-          sinsum+=std::sin(CGAL::to_double(points[j]));
-      }
-      weights.resize(points.size());
-      for(unsigned i=0;i<weights.size();i++){
-          weights[i]=1;
-      }
-      Frechet F1(points.begin(),points.end(),weights.begin(),weights.end(),p);
-      theta_star=CGAL::to_double(F1.Get_p_mean());
-      Var_star=0;
-      for(unsigned j=0;j<points.size();j++){
-          dist=std::abs(theta_star-CGAL::to_double(points[j]));
-          if(dist>M_PI){
-            dist=2*M_PI-dist;
-          }
-          Var_star+=dist*dist;
-      }
-      Var_star/=points.size();
-      Var_bar=0;
-      theta_bar=std::atan2(sinsum/points.size(),cossum/points.size());
-      if(theta_bar<0)
-          theta_bar+=2*M_PI;
-      for(unsigned j=0;j<points.size();j++){
-          dist=std::abs(theta_bar-CGAL::to_double(points[j]));
-          if(dist>M_PI){
-            dist=2*M_PI-dist;
-          }
-          Var_bar+=dist*dist;
-      }
-      Var_bar/=points.size();
-      var_star_bar << Var_star << " " << Var_bar <<std::endl;
-      for(unsigned i=0;i<F1.Get_root_interval_types().size();i++)
-            root_interval_types << std::get<0>(F1.Get_root_interval_types()[i]) << " " << std::get<1>(F1.Get_root_interval_types()[i]) << std::endl;
-      ++show_progress_var;
-  }
-  var_star_bar.close();
-
   return 0;
 }
 
