@@ -338,7 +338,7 @@ namespace SBL
 	    
 	      std::pair<bool, Torsion_angle_rep> a = this->m_S.get_torsion_angle_rep(b1.second, b2.second, b3.second);
 	      if(!a.first)
-		std::cerr << "Warning : constraint skipped because no bond angle was found for " << s1 << " " << s2 << " " << s3 << " " << s4 << std::endl;
+                std::cerr << "Warning : constraint skipped because no dihedral angle was found for " << s1 << " " << s2 << " " << s3 << " " << s4 << std::endl;
 	      else
 		this->add_constraint(a.second, min, max);
 	    }
