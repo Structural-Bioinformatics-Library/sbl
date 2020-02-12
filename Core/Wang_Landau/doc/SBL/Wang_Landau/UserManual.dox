@@ -25,6 +25,20 @@
 \li Main input, output
 \li Defining phys system
 
+
+\anchor fig-anchor
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/wang-landau-algo-paper-soft.png" height="300"/>
+</td></tr>
+<tr><td class="caption"> 
+<b> The Wang-Landau algorithm </b>
+
+</td></tr>
+</table>
+</center>
+
 \section sec-WL-pb Wang-Landau: python bindings
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
