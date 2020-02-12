@@ -1819,7 +1819,9 @@ EXTRA_PACKAGES         = comment \
                          "../macros-wp-space-filling-models" \
                          "../macros-pap-connectivity-inference" \
                          "../macros-pap-affinity"\
-			 "../macros-pap-data-discrepancies"	
+			 "../macros-pap-data-discrepancies" \
+			 "../macros-pap-wang-landau.sty"
+
 #                         "../macros-probas-stats-information-theory" \
 #                         "../macros-probas-stats-information-theory-al" \
 
