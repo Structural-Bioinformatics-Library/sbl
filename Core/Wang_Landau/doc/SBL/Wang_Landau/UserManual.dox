@@ -1,11 +1,11 @@
 /**
-\sbl_new_GT_package{WL-2, A. Chevallier and F. Cazals,  A generic implementation of the Wang-Landau algorithm}
+\sbl_new_GT_package{Wang_Landau, A. Chevallier and F. Cazals,  A generic implementation of the Wang-Landau algorithm}
 */
 
 /**
-\sbl_start_package_user_manual{WL-2}
+\sbl_start_package_user_manual{Wang_Landau}
 
-\sbl_add_logo_legend{WL-2}
+\sbl_add_logo_legend{Wang_Landau}
 
 \sbl_add_authors{A. Chevallier and F. Cazals}
 
@@ -56,10 +56,10 @@ Later: notebook first
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 See the following jupyter notebook:
-\li <a href="../demos/WL-2.ipynb">Jupyter notebook file</a>
-\li  \htmlinclude SBL/WL-2/jupyter.html
+\li <a href="../demos/Wang_Landau.ipynb">Jupyter notebook file</a>
+\li  \htmlinclude SBL/Wang_Landau/jupyter.html
 
-\sbl_end_package_user_manual{WL-2}
+\sbl_end_package_user_manual{Wang_Landau}
 */
 
 
