@@ -11,52 +11,46 @@
 
 \tableofcontents
 
-toto
 
-\section sec-WL-goals  Goals: bla bla
+
+\section sec-WL-goals  The Wang-Landau algorithm
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\section sec-WL-prereqs Prerequisites
+\li Main goals and classes
+
+\section sec-WL-prereqs Algorithm and prerequisites
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-Main input, output
-Defining phys system
+\li algo
+\li Main input, output
+\li Defining phys system
 
-\section sec-WL-using Using WL: double well
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-\section sec-WL-using Using WL: num. integration
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-\section sec-WL-using Using WL: molecule
+\section sec-WL-pb Wang-Landau: python bindings
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 
-\section sec-WL-algos Algorithms and Methods
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-
-
-\section sec-WL-code Programmer's Workflow
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-\subsection sec-WL-code-prereqs Pre-requisites
+\subsection sec-WL-pb-how python bindings proposed
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\subsection sec-WL-code-workflow The Workflow Class
+\subsection sec-WL-pb-use-case-one Use case one
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\subsection sec-WL-code-traits The Traits Class
+\subsection sec-WL-pb-use-case-two Use case two
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\section sec-WL-jupyter   Jupyter demo
+
+
+\section sec-WL-cpp-design C++ code design
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\li <a href="../demos/Space_filling_model_interface_finder.ipynb">Jupyter notebook file</a>
-\li  \htmlinclude SBL/Space_filling_model_interface_finder/jupyter.html
+\section sec-WL-cpp-use-cases C++ use cases
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-See the following jupyter notebook:
+\subsection sec-WL-cpp-use-case-one Use case one
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+\subsection sec-WL-cpp-use-case-two Use case two
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
 \sbl_end_package_user_manual{Wang_Landau}
