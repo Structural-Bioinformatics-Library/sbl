@@ -1814,13 +1814,12 @@ EXTRA_PACKAGES         = comment \
 			 "../macros-math-letters-fontified" \
                          "../macros-algorithms-code" \
                          "../macros-SBL" \
-                         "../macros-connectivity-inference" \
-                         "../macros-conformational-analysis" \
-                         "../macros-delaunay-voronoi" \
-                         "../macros-affinity"\
-                         "../macros-space-filling-models" \
-			 "../macros-data-discrepancies"	
-			 
+                         "../macros-wp-conformational-analysis" \
+                         "../macros-wp-delaunay-voronoi" \
+                         "../macros-wp-space-filling-models" \
+                         "../macros-pap-connectivity-inference" \
+                         "../macros-pap-affinity"\
+			 "../macros-pap-data-discrepancies"	
 #                         "../macros-probas-stats-information-theory" \
 #                         "../macros-probas-stats-information-theory-al" \
 
