@@ -213,11 +213,11 @@ mass functions is given by \cite cazals2015beyond :
 \anchor lem-JSD
 \sbl_begin{lemma}
 One has:
-\sbl_eqlc{\JSD{\densdX}{\densdY}  = \int_{\R^d} \densdZ{z}  \divKL{\cpmf[\cdot][\rvp]}{\cpmf[\cdot]} dz}
+\sbl_eqlc{\JSD{\densdX}{\densdY}  = \int_{\Rnt^d} \densdZ{z}  \divKL{\cpmf[\cdot][\rvp]}{\cpmf[\cdot]} dz}
 \sbl_end{lemma}
 
 The previous lemma shows that the JSD can be seen as the average, over 
-\eql{z\in\R^d}, of the KLD between the conditional and
+\eql{z\in\Rnt^d}, of the KLD between the conditional and
 unconditional distribution of labels. More formally, we define:
 \anchor eq-discrepancy
 \anchor eq-KL-labels
@@ -775,7 +775,7 @@ Eq. (\ref eq-deltaz), using the framework of regression
 \eql{k_n} nearest neighbors. We define:
 \sbl_begin{definition}
 Given a random vector \eql{(Z, R)}, where \eql{Z\in\Rd} and the response
-variable \eql{R\in\R}, the \latex{\emph{regression function}} is defined as
+variable \eql{R\in\Rnt}, the \latex{\emph{regression function}} is defined as
 \sbl_eqlc{m(z)=\condexpecd{R}{Z=z}.}
 \sbl_end{definition}
 

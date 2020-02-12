@@ -27,7 +27,7 @@ class SBL_pytools:
         cmd = "find %s -name \"*%s\"" % (odir,suffix)
         files = os.popen(cmd).readlines()
         if len(files)!=1:
-            sys.exit(("Expected 1 file but got %d" % len(files)))
+            sys.exit(("Expected 1 file but got %d for suffix %s" % (len(files), suffix)))
         return files[0].rstrip()
 
 
@@ -89,6 +89,7 @@ class SBL_pytools:
             ax[i].set_xticks([]); ax[i].set_yticks([])
 
             ax[i].imshow( mplimg.imread( images[i] ) )
+        plt.show()
         print("Figs displayed")
 
 

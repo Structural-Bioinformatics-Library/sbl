@@ -1,0 +1,106 @@
+%% tmp alix
+\newcommand{\seqLS}[2]{{#1}^{({#2})}}
+\newcommand{\nbsamplesX}{n_{\labelX}}
+\newcommand{\nbsamplesXb}{{n_{\labelX}}'}
+
+\newcommand{\nbsamplesY}{n_{\labelY}}
+\newcommand{\nbsamplesYb}{{n_{\labelY}}'}
+
+\newcommand{\labelX}{0}
+\newcommand{\labelY}{1}
+
+
+% \newcommand{\densi}[2]{f_{#1}\left( {#2} \right)}                                             
+% \newcommand{\densd}[1]{f_{#1}}                                                                
+\NewDocumentCommand\densd{m+g}{                                                                 
+\IfNoValueTF{#2}                                                                                
+{f_{#1}}                                                                                        
+{f_{#1}(#2)}                                                                                    
+}      
+
+\NewDocumentCommand\dens{g}{                                                                    
+\IfNoValueTF{#1}                                                                                
+{f}                                                                                             
+{f(#1)}                                                                                         
+}   
+
+\NewDocumentCommand\densdX{g}{                                                                  
+\IfNoValueTF{#1} {\densd{X}}  {\densd{X}(#1)} }                                                 
+                                                                                                
+\NewDocumentCommand\densdY{g}{                                                                  
+\IfNoValueTF{#1} {\densd{Y}}  {\densd{Y}(#1)} }                                                 
+                                                                                                
+\NewDocumentCommand\densdZ{g}{                                                                  
+\IfNoValueTF{#1} {\densd{Z}}  {\densd{Z}(#1)} }                                                 
+
+                                                                                                
+         
+\newcommand{\divKL}[2]{D_{\mathrm{KL}}\left({#1} \Vert {#2}\right)} 
+\newcommand{\alphabet}{\mathcal{A}}                                                             
+   
+% A for attribute?                                                                              
+\newcommand{\rvL}{L} % random variable for Labels                                               
+\newcommand{\rvl}{l} % realization of random variable for Labels                                
+\newcommand{\rvLi}[1]{L_{#1}} % random variable, with index                                     
+\newcommand{\rvli}[1]{l_{#1}} % sample label, with index                                        
+                                                        
+% JENSEN-SHANNON DIVERGENCE                                                                     
+\newcommand{\JSDi}[3]{\textit{JS}_{#1}\left({#2} \Vert {#3}\right)}                             
+\newcommand{\JSD}[2]{\textit{JS}\left({#1} \Vert {#2}\right)}                                   
+\newcommand{\JSDestimi}[3]{\hat{\textit{JS}}_{#1}\left({#2} \Vert {#3}\right)}                  
+     
+\newcommand{\rvP}{Z}                       % random var for position                            
+\newcommand{\rvp}{z}                       % realization for position                           
+\newcommand{\rvPi}[1]{Z_{#1}} % random var, with index                                          
+\newcommand{\rvpi}[1]{z_{#1}} % sample position, with index                                     
+
+\NewDocumentCommand\cpmf{oo}{                                                                   
+       \IfNoValueTF {#1} { P }{                                                                 
+            \IfNoValueTF {#2} { P({#1}) }                                                       
+               { P({#1} \vert {#2}) }                                                           
+            }                                                                                   
+}     
+
+\newcommand{\pmflz}{\cpmf[\rvl][\rvp]}                                                          
+\newcommand{\pmfl}{\cpmf[\rvl]}                                                                 
+    
+\newcommand{\probaCond}[2]{\mathbb{P}\left({#1} \vert {#2}\right)}      
+
+
+\newcommand{\proba}[1]{\mathbb{P}\left({#1}\right)}                                             
+\newcommand{\probaTheta}[1]{\mathbb{P}_{\theta_0}\left({#1}\right)}                             
+\newcommand{\probaCondTheta}[2]{\mathbb{P}_{\theta_0}\left({#1} \vert                           
+{#2}\right)}                                                                                    
+\newcommand{\probaThetad}{\mathbb{P}_{\theta_0}}       
+
+\NewDocumentCommand\densdLZ{g}{                                                                 
+\IfNoValueTF{#1} {\densd{\rvL, \rvP}}  {\densd{\rvL, \rvP}(#1)} }                               
+     
+% KL                                                                                            
+\newcommand{\deltaz}{\delta(\rvp)}                                                              
+\newcommand{\deltazi}[1]{\delta(#1)}                                                            
+\newcommand{\deltazestim}[1]{\hat{\delta}_{#1}(\rvp)}                                           
+\newcommand{\deltazestimi}[2]{\hat{\delta}_{#1}^{#2}(\rvp)}                                     
+\newcommand{\deltazestimB}[1]{\bar{\delta}_{#1}(\rvp)}                                          
+       
+%% xfc:to be replaced                                                                           
+\newcommand{\estimi}[2]{   \estimP _{#1} \left( {#2}\right)}                                    
+\newcommand{\estimiu}[3]{   \estimP _{#1}^{#2} \left( {#3}\right)}                              
+\newcommand{\cestim}[2]{   \estimP \left({#1} \vert {#2}\right)}                                
+\newcommand{\cestimi}[3]{  \estimP_{#1} \left({#2} \vert {#3}\right)}                           
+\newcommand{\cestimiu}[4]{ \estimP_{#1}^{#2} \left({#3} \vert  {#4}\right)}                     
+\newcommand{\cestimu}[3]{ \estimP^{#1} \left({#2} \vert  {#3}\right)}                           
+\newcommand{\cestimud}[2]{ \estimP^{#1} \left({#2} \right) }                                    
+\newcommand{\cestimiud}[2]{ \estimP_{#1}^{#2}}                                                  
+\newcommand{\cestimid}[1]{ \estimP_{#1}}                                                        
+      
+% estimate for Proba                                                                            
+\newcommand{\estimP}{ \hat{P} }                                                                 
+  
+\newcommand{\kofnpower}{KOFN\_POWER}                                                            
+\newcommand{\deltaMax}{\delta_{max}}                                                            
+\newcommand{\deltaMaxSLS}{D_{\leq \delta_{max}}}                                                
+\newcommand{\sls}{D_{\leq -\delta_{max}}} % sub-level-set !                                     
+     
+\newcommand{\condexpecd}[2]{\mathbb{E}\left[ {#1} \vert {#2} \right]}                           
+ 

@@ -191,7 +191,7 @@ namespace SBL
       this->initialize_engine();
 
       //Align
-      this->get_alignment_engine()->align();
+      this->get_alignment_engine()->align(verbose, out);
     }
 
     template <class ModuleTraits>

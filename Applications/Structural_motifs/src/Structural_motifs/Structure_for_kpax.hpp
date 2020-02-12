@@ -339,17 +339,20 @@ public:
   }
 };//end class T_Structure_from_aligment_residue
 
-template <class Residue, class CanonizedSegment>
-class T_Structure : public T_Structure_from_alignment_residue<T_Alignment_residue<Residue, CanonizedSegment> >
+template <class ResidueType, class CanonizedSegment>
+class T_Structure : public T_Structure_from_alignment_residue<T_Alignment_residue<ResidueType, CanonizedSegment> >
 {
 
 public:
-
+  typedef ResidueType                                                                          Residue;
+  
   typedef CanonizedSegment                                                                     Canonized_segment;
 
-  typedef T_Structure<Residue, Canonized_segment>                                              Self;
+  typedef T_Structure<ResidueType, Canonized_segment>                                              Self;
  
-  typedef T_Structure_from_alignment_residue<T_Alignment_residue<Residue, Canonized_segment> > Base;
+  typedef T_Structure_from_alignment_residue<T_Alignment_residue<ResidueType, Canonized_segment> > Base;
+  // added by Tom, Feb. 2020
+  typedef T_Alignment_residue<ResidueType, Canonized_segment> Alignment_residue;
 
 public:
 
@@ -364,7 +367,7 @@ public:
     boost::serialization::serialize(ar, boost::serialization::base_object<Base>(*this), version);
   }
 
-  // void push_back(Residue& r)
+  // void push_back(ResidueType& r)
   // {
   //   Base::push_back(r);
   // }

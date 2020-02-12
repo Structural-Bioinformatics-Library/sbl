@@ -1,5 +1,5 @@
 /**
-\sbl_new_Conformational_package{Correlated_motions_by_domain, F. Cazals and T. Dreyfus, Here you should put an abstract of your package}
+\sbl_new_Conformational_package{Correlated_motions_by_domain, F. Cazals and T. Dreyfus, Correlation analsysis between rigid motions undergone by protein domains}
 */
 
 /**
@@ -11,34 +11,236 @@
 
 \tableofcontents
 
-Here, you should provide the User Manual of your package.
 
-\section sec-Correlated_motions_by_domain-goals  Goals: bla bla
+\section sec-Correlated_motions_by_domain-goals  Studying correlated motions between protein domains
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+Consider two conformations of a given molecule, denoted 1 and 2. Also
+assume that this molecule features two domains A and B. Further
+denote:
+
+\li A1: domain A in conformation 1; A2: domain A in conformation 2;
+\li B1: domain B in conformation 1; B2: domain B in conformation 2;
+
+When switching from conformation 1 to conformation 2, we wish to assess the coherence of the
+conformational changes undergone by domains A and B.
+
+Assume that the conformational change of domain A (and likewise for B)
+is modeled by a rigid motion, the is the composition of a translation
+and of a rotation.  That is, denote:
+
+\li \eql{R_{A1-A2}} : the rotation associated with the best rigid motion superimposing A1 onto A2.
+
+\li \eql{R_{B1-B2}} : the rotation associated with the best rigid motion superimposing B1 onto B2.
+
+\li \eql{T_{A1-A2}} : the rotation associated with the best rigid motion superimposing A1 onto A2.
+
+\li \eql{T_{B1-B2}} : the rotation associated with the best rigid motion superimposing B1 onto B2.
+
+In this application, we study the distances between these  rotations and translations.
+
+In the general setting, we consider a molecule with n domains, in which
+case we perform n*(n-1)/2 pairwise comparisons -- one comparison for
+each pair of domains.
 
 \section sec-Correlated_motions_by_domain-using  Using Correlated_motions_by_domain
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+In the following, we specify the input/output of the program
+\latex{sbl-comodo-domainsW-atomic.exe},
+as well as the python script
+script \latex{sbl-comodo.py}.
+
 \subsection sec-Correlated_motions_by_domain-using-prereqs Pre-requisites
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\subsection sec-Correlated_motions_by_domain-using-input Input: Specifications and File Types
+<p><b> Domains under the identity alignment.</b></p>
+The default specification of domains is as follows:
+
+\li A domain is specified using a list of ranges of a.a. -- as a
+domain is not necessarily connected along the sequence.
+
+\li It is assumed that the i-th a.a. of the first structure
+corresponds to the i-th a.a. of the second structure, and this a.a. is
+considered if and only if it is present in both structures.  In other
+words, we consider the two structures under the identity alignment,
+and consider the common a.a. as specified by the domains.
+
+\li Because of the previous design choice, a single domain
+specification file is used for both structures.
+
+We note that this design choice aims at controlling carefully the alignments used
+before comparing rigid motions. For cases where this constraint can be relaxed, one can proceed
+as follows.
+
+\sbl_begin{remark}
+As an illustration of the previous design choice, consider the following case:
+one wishes to compare chain A from pdb1 against chain D from pdb2.
+We assume that the domain specification file defines domains for chain A from pdb1.
+In fact, there is no need to specify anything for chain D. Indeed, as noticed
+above, the identity mapping between chains A and D allows transferring the 
+definition of domains from chain A to chain D.
+\sbl_end{remark}
+
+<p><b> Domains under a computed alignment.</b></p>  An alignment can
+naturally be computed on the fly, in which case this alignment
+replaces the identity alignment. If so:
+
+\li We align the two structures.  The following alignment methods are
+provides: a sequence based alignment using seqan (package
+\sbl_ref_package{Alignment_engines}) , or the structure based
+alignment using Apurva (package \sbl_ref_package{Apurva}).
+
+\li A single domain specification file is used: it directly defines
+the a.a.  of the domains on the first structure, and also on the
+second structure via the computed alignment.
+
+
+\sbl_begin{comment}
+ or Kpax (package \sbl_ref_package{Iterative_alignment}).
+\sbl_end{comment}
+
+\sbl_begin{remark}
+As noticed above, aligning domains on the fly should be done with care. As an example,
+consider the heavy chain of an antibody  (IgG) for which 3 domains have been specified,
+namely the 3 complementary determining regions (CDR).
+Upon aligning two IgG heavy chains, the alignment (sequence or structure) typically shifts
+the sequences, so that the CDR as specified on the first chain do not correspond to the a.a. 
+matched on the second structure. Therefore, a better practice consists of consistently
+numbering the a.a. of the two chains in the first place, so as to use a common spec of domains.
+\sbl_end{remark}
+
+<p><b> Metrics.</b></p>
+
+\li Several metrics to compare two rotations exist, see \cite huynh2009metrics .
+In the sequel, we use \eql{\Phi_5}. This  distance, which is a number
+in \eql{[0, 2\sqrt{2}]}. It is defined from the matrix Frobenius norm as follows:
+
+\anchor eq-phi-five
+\sbl_eqlc{
+\Phi_5(R_{A1-A2}, R_{A1-A2}) = \mid\mid I_3 - R_{A1-A2}*R_{A1-A2}^t\mid\mid_F.
+}
+
+\li For a molecule with n domain, one expects n*(n-1)/2 pairwise
+comparisons between domains. However, we omit comparisons between
+domains involving less than four a.a. -- or when the calculation of
+the optimal rigid motion faces a degeneracy.
+
+
+\sbl_begin{remark}
+As shown in  \cite huynh2009metrics, various other metrics
+\eql{\Phi_2,\dots,\Phi_4} are functions of \eql{\Phi_5}. Thus, we only report \eql{\Phi_5}.
+\sbl_end{remark}
+
+\subsection sec-Correlated_motions_by_domain-using-input Input and output: specifications
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\subsection sec-Correlated_motions_by_domain-using-output Output: Specifications and File Types
+
+
+<b>Input. </b>
+An individual calculation requires 5 pieces of information, namely:
+
+\li  pieces 1 and 2: PDB file + and associated chain for the first conformation,
+\li  pieces 3 and 4: PDB file + and associated chain for the second conformation,
+\li  piece 5: file providing the specification of domains for chains of the first PDB file -- see remark above.
+
+
+<b>Main options. </b> The main options are:
+\sbl_begin{options}
+\sbl_program_option_string{--pdb-file, PDB file passed twice ie once for each structure}
+\sbl_program_option_string{--load-chains, Chain(s) to load passed twice ie once for each structure}
+\sbl_program_option{--domain-labels, The domains spec file. Domains are defined as residue sequence number ranges. }
+\sbl_end{options}
+
+
+As an illustration, the following examples compares domains of the AcrB protein:
+\code
+sbl-comodo-domainsW-atomic.exe -f data/4dx5-AcrB.pdb --load-chains A -f data/4dx7-AcrB.pdb  --load-chains B --domain data/AcrB_rmsdw_monomer_subdomain_withCoils_ABCchains.spect --alignment seqan -v --output-prefix --log -p 4
+\endcode
+
+Similarly, the following examples compares regions of an antibody (CDR, coil regions):
+\code
+sbl-comodo-domainsW-atomic.exe -f data/IMGT-1A2Y.pdb --load-chains A -f data/IMGT-1A2Y.pdb  --load-chains B --domain data/1a2y-imgt-cdrs.txt --alignment seqan -v --output-prefix --log -p 4
+\endcode
+
+
+<p><b>Main output.</b>  The main output file is an XML file containing
+the information for all comparisons performed.  This file is best
+parsed with PALSE.
+
+In this XML file, an individual comparison for two domains provides
+the following pieces of information:
+
+\li Domain1: the first domain
+\li Domain2: the second domain
+\li lRMSD1: the lRMSD for the pair (A1, A2)
+\li lRMSD2: the lRMSD for the pair (B1, B2)
+\li The distance defined by Eq. \ref eq-phi-five
+\li The norm of the vector \eql{T_{A1-A2} - T_{B1-B2}}
+\li Distance: the distance between the aforementioned roations
+
+An example tuple generated is the following one:
+\include "../demos/results/domain-domain-rotation-distance.xml"
+
+
+
+\subsection sec-Correlated_motions_by_domain-python-script Python script
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\section sec-Correlated_motions_by_domain-plugins  Visualization, Plugins, GUIs
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+We further provide the script \latex{sbl-comodo.py}, which performs a
+set of individual calculations.  The input file is a text file such
+that each line specifies
+
+As an example:
+\code
+data/IMGT-1A2Y.pdb A data/IMGT-1A2Y.pdb B data/1a2y-imgt-cdrs.txt
+data/4dx5-AcrB.pdb A data/4dx7-AcrB.pdb B data/AcrB_rmsdw_monomer_subdomain_withCoils_ABCchains.spect
+\endcode
+
+Assuming such a file is named tuples.txt, a calculation is launched as follows:
+\code{.py}
+sbl-comodo.py -f tuples.txt
+\endcode
+
+
+
+
+
 
 \section sec-Correlated_motions_by_domain-algos   Algorithms and Methods
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+The analysis  carried out involves  the following elementary steps:
+
+\li Loading PDB files: using the package \sbl_ref_package{MolecularGeometryLoader}.
+
+\li Alignments: performed with the pacakge \sbl_ref_package{Alignment_engines}.
+
+\li Specifying the domains: using the package   \sbl_ref_package{MolecularSystemLabelsTraits}.
+
+\li Computing optimal rigid motions to superimpose two sets: using the package \sbl_ref_package{Point_cloud_rigid_registration_3}
+
+\li Computing distances between the rotations: implementation of the formulae form
+\cite huynh2009metrics.
+
+\li Retrieving the statistics for all pairwise comparisons: using
+\sbl_ref_package{PALSE}.
+
 \section sec-Correlated_motions_by_domain-code  Programmer's Workflow
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+Correlated motions workflow:
+
+\anchor fig-correlated-motions-workflow
+
+\dotfile "sbl-comodo-domainsW-atomic__workflow.dot"
+
+
 \section sec-Correlated_motions_by_domain-depend  External dependencies
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+Linear algebra is carried out using Eigen.
 
 \sbl_end_package_user_manual{Correlated_motions_by_domain}
 */

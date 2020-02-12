@@ -44,9 +44,28 @@
 #include <CGAL/Cartesian_d.h>
 #endif
 
-#include <CGAL/convex_hull_2.h>
+#include <iostream>
+#include <fstream>
 
+#include <boost/algorithm/string.hpp>
+#include <boost/format.hpp>
+
+#include <CGAL/convex_hull_2.h>
 #include <SBL/GT/Point_cloud_rigid_registration_3.hpp>
+
+/*
+template <class Point_3>
+    void dump_points(std::vector<Point_3>& points, std::string ofname){
+      std::ofstream ofs;
+      ofs.open (ofname);
+      
+      typename std::vector<Point_3>::iterator itb = points.begin(), ite = points.end();
+      for(; itb != ite; itb++){
+	ofs << *itb << "\n";
+      }
+      ofs.close();
+    }
+*/
 
 namespace SBL
 {
@@ -123,15 +142,20 @@ namespace SBL
       //! The number of iterations before reaching a fixed point per seed
       std::vector<unsigned> m_seed_iterations;
 
-      //! The alignment strings so far
+      //! The alignment strings found during the successive iterations associated with a seed
       std::vector<std::string> m_alignment_strings; 
 
       //! The alignments represented as 2D points (lRMSD, GScore) to compute the Pareto envelope
       std::vector<Point_2> m_score_points;
 
+      
+      
+      //! The successive lrmsd obtained during a run with one seed
+      std::vector<double> m_lRMSDs;
+
       //! The maximum number of iterations
       static unsigned s_num_iterations;
-
+      
     public:
 
       inline T_Iterative_aligner() {};
@@ -139,7 +163,7 @@ namespace SBL
     public:
 
       template <class OutputIterator>
-      Score_type operator()(const Structure_type& struct_1, const Structure_type& struct_2, OutputIterator out);
+      Score_type operator()(const Structure_type& struct_1, const Structure_type& struct_2, OutputIterator out, unsigned verbose = 0, std::ostream& log = std::cout);
 
       static inline void add_options(boost::program_options::options_description& options);
 
@@ -151,14 +175,16 @@ namespace SBL
 
     private:
 
-      inline void work(const Structure_type& structure_one, const Structure_type& structure_two, const Seed_type& seed);
+      inline void work(const Structure_type& structure_one, const Structure_type& structure_two, const Seed_type& seed, unsigned verbose, std::ostream& out);
 
       inline void perform_DP_step(const Structure_type& struct_1, const Structure_type& struct_2);
 
       inline bool perform_initial_3D_superposition(const Seed_type& seed);
 
       inline void perform_3D_superposition(const Alignment_type& alignment);
-
+      
+      inline void check_lRMSDS_monotony(bool& decreasing, unsigned& staircase) const;
+      
       inline double compute_current_RMSD(const Alignment_type& alignment);
 
       //Init structures necessary for later computations (SSE map and point cloud)
@@ -169,7 +195,8 @@ namespace SBL
       inline unsigned find_optimal_index();
 
       inline void write_statistics()const;
-
+      
+      // return 0 is alignment is new, or cycle_length+1 if a cycle has been found
       inline unsigned detect_fixed_point(const Alignment_type& alignment);
 
       inline std::string compute_alignment_string(const Alignment_type& alignment)const;
@@ -184,7 +211,7 @@ namespace SBL
     template <class OutputIterator>
     typename T_Iterative_aligner<StructureType, Seeder, ScoreComputer>::Score_type
     T_Iterative_aligner<StructureType, Seeder, ScoreComputer>::
-    operator()(const Structure_type& struct_1, const Structure_type& struct_2, OutputIterator out)
+    operator()(const Structure_type& struct_1, const Structure_type& struct_2, OutputIterator out, unsigned verbose, std::ostream& log)
     {
       //INIT
       this->initialize_in_built_structures_1(struct_1);
@@ -193,14 +220,17 @@ namespace SBL
       //COMPUTE THE SEEDS AND SEEDER SCORE
       this->m_seeder_score = (this->m_seeder)(struct_1, struct_2);
 
-      std::cout << "Performing iterative alignment with " << this->m_seeder.get_num_seeds() << " seeds..." << std::endl;
+      if(verbose > 0)
+        log << "\n+++Seeder score: " << this->m_seeder_score << std::endl
+            << "+++Performing iterative alignment with " << this->m_seeder.get_num_seeds() << " seeds..." << std::endl;
 
       //DO THE DP and FITTING ITERATIONS FOR EACH SEED1
-      for(typename Seeder::Seed_iterator it = this->m_seeder.seeds_begin();
-          it != this->m_seeder.seeds_end();
-          it++)
-        this->work(struct_1, struct_2, *it);
-
+      for(typename Seeder::Seed_iterator it = this->m_seeder.seeds_begin(); it != this->m_seeder.seeds_end(); it++){
+	if(verbose>0)
+	  log << boost::str(boost::format("\n(non id case)Iter %d out of %d with seed of size %d\n") % 
+			    (1+std::distance(m_seeder.seeds_begin(),it)) % m_seeder.get_num_seeds() % (*it).size());
+        this->work(struct_1, struct_2, *it, verbose, log);
+      }
       //CONVEX HULL TEST
       //XRT: THIS WAS REMOVED FOR THE MOMENT
       // std::vector<Point_2> pareto;
@@ -211,26 +241,18 @@ namespace SBL
       //     it++)
       //   std::cout << "(" << it->x() << ", " << it->y() << ")" << std::endl;
 
-      std::ofstream out_score("score_points.txt");
-      for(typename std::vector<Point_2>::iterator it = this->m_score_points.begin();
-          it != this->m_score_points.end();
-          it++)
-        out_score << it->x() << " " << it->y() << std::endl;
-      out_score.close();
 
-      Alignment_type alignment = this->m_optimal_alignment.second;
-
-      double score = this->m_optimal_alignment.first;
+      // Final output: alignment passed into the ostream
       //put in output iterator
-      for(typename Alignment_type::iterator it = alignment.begin();
-          it != alignment.end();
-          it++)
+      Alignment_type alignment = this->m_optimal_alignment.second;
+      for(typename Alignment_type::iterator it = alignment.begin();  it != alignment.end();     it++)
         *out = std::make_pair(it->first, it->second);
 
       //XRT: THIS WILL BE REPLACED BY A PROPER SERIALIZATION OR SOMETHING
       this->write_statistics();
 
       //return the score
+      double score = this->m_optimal_alignment.first;
       return score;
     };
 
@@ -270,6 +292,8 @@ namespace SBL
         this->m_point_cloud_2.push_back(Point_3(it->x(), it->y(), it->z()));
     };
 
+
+
     template <class StructureType, class Seeder, class ScoreComputer>
     bool
     T_Iterative_aligner<StructureType, Seeder, ScoreComputer>::
@@ -292,6 +316,9 @@ namespace SBL
         }
 
       //perform the first round of structural fitting (with K score as weights)
+      //dump_points(cloud_1, "cloud1.txt");
+      //dump_points(cloud_2, "cloud2.txt");
+      
       weighted_registration.set_weights(weights);
       weighted_registration(cloud_1, cloud_2, std::back_inserter(registered_points));
 
@@ -442,15 +469,19 @@ namespace SBL
       //We detect any cycle in the alignments, to do so we use the alignment string
       std::string alignment_string = this->compute_alignment_string(alignment);
 
+      //std::cerr << "<<" <<  alignment_string << ">>\n"; // xfc
+      
       //search for an identical alignment string in the previous alignments
       typename std::vector<std::string>::iterator it = std::find(this->m_alignment_strings.begin(), this->m_alignment_strings.end(), alignment_string);
 
       //record the cycle length
       unsigned cycle_length = std::distance(it, this->m_alignment_strings.end());
 
-      // if the cycle length is 0, record the current alignment
+      // string not found: distance is 0, so that the alignment is pushed
       if(!cycle_length)
         this->m_alignment_strings.push_back(alignment_string);
+      
+      // if string is found: then the length of the cycle is actually cycle_length-1
       return cycle_length;
     };
 
@@ -461,17 +492,17 @@ namespace SBL
     compute_alignment_string(const Alignment_type& alignment)const
     {
       std::stringstream ss;
-      for(typename Alignment_type::const_iterator it = alignment.begin();
-          it != alignment.end();
-          it++)
+      for(typename Alignment_type::const_iterator it = alignment.begin();  it != alignment.end();   it++)
         ss << it->first << it->second;
+	//ss << boost::str(boost::format("-%s-%s--") % it->first % it->second);//xfc: to plot alignments
+      
       return ss.str();
     };
 
     template <class StructureType, class Seeder, class ScoreComputer>
     void
     T_Iterative_aligner<StructureType, Seeder, ScoreComputer>::
-    work(const Structure_type& struct_1, const Structure_type& struct_2, const Seed_type& seed)
+    work(const Structure_type& struct_1, const Structure_type& struct_2, const Seed_type& seed, unsigned verbose, std::ostream& log)
     {
       //First compute initial 3D superposition 
       // The initial superposition can be weighted (see Dave Ritchie Kpax paper for details)
@@ -481,39 +512,72 @@ namespace SBL
       //As a fail safe, we break after a fixed number of iterations, user defined (10000 by default)
       for(unsigned i = 0; i < this->s_num_iterations; i++)
         {
+	  if((verbose == 1 || verbose == 3) &&(i==0)) log << "(i, lRMSD, size) ";
+	  
           //compute a new energy matrix
           this->perform_DP_step(struct_1, struct_2);
           //search for the best alignment (path in the energy matrix)
           unsigned opt = this->find_optimal_index();
+	  
           //if the current alignment is best, record it
           if(this->m_D[opt].first > this->m_optimal_alignment.first)
             this->m_optimal_alignment = this->m_D[opt];
 
           //detect cycles
           unsigned cycle_length = this->detect_fixed_point(this->m_D[opt].second);
-          //if a fixed point is reached (cycle length > 0)
+
+	  // recall that if cycle_length > 0: there is a cycle of length cycle_length-1
           if(cycle_length)
             {
               //output info
-              //XRT: STAY QUIET FOR THE MOMENT
-              //std::cout << "Converged to a " << cycle_length << "-cycle after " << i+1 << " iterations... " << std::endl;
-              //record number of iterations to convergence
+              if(verbose == 1 || verbose == 3){
+		log << boost::str(boost::format("\nConverged to a %s-cycle after %s iterations\n") % (cycle_length-1) % (i+1));
+		// dump info on the monotonicity of lRMSD
+		bool decreasing;
+		unsigned staircase;
+		check_lRMSDS_monotony(decreasing, staircase);
+		if (decreasing) log << "Decreasing lRMSDs true\n";
+		else log << boost::str(boost::format("Decreasing lRMSDs false: increasing at iteration index %s\n") % staircase);
+	      }
+
+              //record number of iterations to convergence: num iter = i+1
               this->m_seed_iterations.push_back(i+1);
-              //clear the recorded alignments
+              //clear the recorded alignments for this seed
               this->m_alignment_strings.clear();
-              break;
-            }
+	      // clear the recorded lrmsds for this seed
+	      m_lRMSDs.clear();
+	      
+              break;//exit for loop
+            }//cycle_length
 
           //no fixed point detected, continue the loop -> perform a new transformation
+
           this->perform_3D_superposition(this->m_D[opt].second);
           double lRMSD = this->compute_current_RMSD(this->m_D[opt].second);
+	  m_lRMSDs.push_back(lRMSD);
           this->m_score_points.push_back(Point_2(lRMSD, this->m_D[opt].first));
+	  
+	  //if(verbose == 1 || verbose == 3) log << "Current iteration " << i << " " << lRMSD << "\n";
+	  if(verbose == 1 || verbose == 3) log <<  boost::str(boost::format("(%s, %.5f, %d) ") % i % lRMSD % this->m_D[opt].second.size());
         }
     };
 
     template <class StructureType, class Seeder, class ScoreComputer>
-    double
-    T_Iterative_aligner<StructureType, Seeder, ScoreComputer>::
+    void     T_Iterative_aligner<StructureType, Seeder, ScoreComputer>::
+    check_lRMSDS_monotony(bool& decreasing, unsigned& staircase) const{
+      decreasing = true;
+      int i, n = m_lRMSDs.size();
+      for(i=1; i<n; i++){
+	double d = m_lRMSDs[i]-m_lRMSDs[i-1];
+	if (d>0){
+	  decreasing = false;
+	  staircase=i-1;
+	}
+      }
+    }
+
+    template <class StructureType, class Seeder, class ScoreComputer>
+    double     T_Iterative_aligner<StructureType, Seeder, ScoreComputer>::
     compute_current_RMSD(const Alignment_type& alignment)
     {
       double RMSD = 0;
@@ -525,7 +589,7 @@ namespace SBL
         RMSD += CGAL::squared_distance(this->m_point_cloud_1[it->first], this->m_point_cloud_2[it->second]);
 
       return CGAL::sqrt(RMSD/alignment.size());
-    };
+    }
 
     template <class StructureType, class Seeder, class ScoreComputer>
     void
@@ -545,6 +609,15 @@ namespace SBL
           out << *it << std::endl;
       out << no_convergence << " seeds did not converge" << std::endl;
       out.close();
+
+      //To perform pareto calculations
+      std::ofstream out_score("score_points.txt");
+      for(typename std::vector<Point_2>::const_iterator it = this->m_score_points.begin();
+          it != this->m_score_points.end();
+          it++)
+        out_score << it->x() << " " << it->y() << std::endl;
+      out_score.close();
+
     };
 
   }//end namespace CSB

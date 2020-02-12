@@ -45,6 +45,9 @@
 #include <CGAL/Cartesian_d.h>
 #endif
 
+#include <boost/algorithm/string.hpp>
+#include <boost/format.hpp>
+
 #include <SBL/GT/Point_cloud_rigid_registration_3.hpp>
 
 namespace SBL
@@ -117,6 +120,9 @@ namespace SBL
       //! The distance threshold for considering an alignment pair
       static double s_distance_threshold;
 
+      //! The successive lrmsd obtained during a run with one seed
+      std::vector<double> m_lRMSDs;
+
       //! The number of repeats
       static unsigned s_num_iterations;
 
@@ -127,7 +133,7 @@ namespace SBL
     public:
 
       template <class OutputIterator>
-      Score_type operator()(const Structure_type& struct_1, const Structure_type& struct_2, OutputIterator out);
+      Score_type operator()(const Structure_type& struct_1, const Structure_type& struct_2, OutputIterator out, unsigned verbose = 0, std::ostream& log = std::cout);
 
       static inline void add_options(boost::program_options::options_description& options);
 
@@ -139,19 +145,24 @@ namespace SBL
 
     private:
 
-      inline void work(const Structure_type& structure_one, const Structure_type& structure_two, const Seed_type& seed);
+      inline void work(const Structure_type& structure_one, const Structure_type& structure_two, const Seed_type& seed, unsigned verbose, std::ostream& out);
 
       inline double perform_alignment_step(const Structure_type& struct_1, const Structure_type& struct_2, Alignment_type& alignment);
 
       inline void perform_initial_3D_superposition(const Seed_type& seed);
 
       inline void perform_3D_superposition(const Alignment_type& alignment);
+      
+      inline void check_lRMSDS_monotony(bool& decreasing, unsigned& staircase) const;
+      
+      inline double compute_current_RMSD(const Alignment_type& alignment);
 
       //Init structures necessary for later computations (SSE map and point cloud)
       inline void initialize_in_built_structures_1(const Structure_type& structure);
 
       inline void initialize_in_built_structures_2(const Structure_type& structure);
 
+      // return 0 is alignment is new, or cycle_length+1 if a cycle has been found
       inline unsigned detect_fixed_point(const Alignment_type& alignment);
 
       inline std::string compute_alignment_string(const Alignment_type& alignment)const;
@@ -170,7 +181,7 @@ namespace SBL
     template <class OutputIterator>
     typename T_Iterative_aligner_identity<StructureType, Seeder, ScoreComputer>::Score_type
     T_Iterative_aligner_identity<StructureType, Seeder, ScoreComputer>::
-    operator()(const Structure_type& struct_1, const Structure_type& struct_2, OutputIterator out)
+    operator()(const Structure_type& struct_1, const Structure_type& struct_2, OutputIterator out, unsigned verbose, std::ostream& log)
     {
       //INIT
       this->initialize_in_built_structures_1(struct_1);
@@ -182,19 +193,21 @@ namespace SBL
 
       this->m_seeder_score = (this->m_seeder)(struct_1, struct_2);
 
-      std::cout << "Performing iterative alignment with " << this->m_seeder.get_num_seeds() << " seeds..." << std::endl;
+      if(verbose == 1 || verbose == 3)
+        log << "\n+++Seeder score: " << this->m_seeder_score << std::endl
+            << "+++Performing iterative alignment with " << this->m_seeder.get_num_seeds() << " seeds..." << std::endl;
 
-      for(typename Seeder::Seed_iterator it = this->m_seeder.seeds_begin();
-          it != this->m_seeder.seeds_end();
-          it++)
-        this->work(struct_1, struct_2, *it);
-
+      // Iteration on all seeds
+      for(typename Seeder::Seed_iterator it = this->m_seeder.seeds_begin();  it != this->m_seeder.seeds_end();  it++){
+	if(verbose>0)
+	  log << boost::str(boost::format("(id case)Iter %d out of %d with seed of size %d\n") % 
+			    (1+std::distance(m_seeder.seeds_begin(),it)) % m_seeder.get_num_seeds() % (*it).size());
+        this->work(struct_1, struct_2, *it, verbose, log);
+      }
       //put in output iterator
-      for(typename Alignment_type::iterator it = this->m_alignment.begin();
-          it != this->m_alignment.end();
-          it++)
+      for(typename Alignment_type::iterator it = this->m_alignment.begin();          it != this->m_alignment.end();          it++)
         *out = std::make_pair(it->first, it->second);
-
+      
       //return the score
       return this->m_alignment_score;
     };
@@ -339,9 +352,7 @@ namespace SBL
     {
       std::stringstream ss;
       //Since this is identity, the first part of the alignment is enough to characterize it
-      for(typename Alignment_type::const_iterator it = alignment.begin();
-          it != alignment.end();
-          it++)
+      for(typename Alignment_type::const_iterator it = alignment.begin();          it != alignment.end();          it++)
         ss << it->first;
       return ss.str();
     };
@@ -359,17 +370,19 @@ namespace SBL
 
       //record the cycle length
       unsigned cycle_length = std::distance(it, this->m_alignment_strings.end());
-
-      // if the cycle length is 0, record the current alignment
+      
+      // string not found: distance is 0, so that the alignment is pushed
       if(!cycle_length)
         this->m_alignment_strings.push_back(alignment_string);
+
+      // if string is found: then the length of the cycle is actually cycle_length-1
       return cycle_length;
     };
 
     template <class StructureType, class Seeder, class ScoreComputer>
     void
     T_Iterative_aligner_identity<StructureType, Seeder, ScoreComputer>::
-    work(const Structure_type& struct_1, const Structure_type& struct_2, const Seed_type& seed)
+    work(const Structure_type& struct_1, const Structure_type& struct_2, const Seed_type& seed, unsigned verbose, std::ostream& log)
     {
 
       //Then compute initial 3D superposition (see paper for details)
@@ -378,6 +391,8 @@ namespace SBL
       //As a fail safe, we break after a fixed number of iterations, user defined (10000 by default)
       for(unsigned i = 0; i < this->s_num_iterations; i++)
         {
+	  if((verbose == 1 || verbose == 3) &&(i==0)) log << "(i, lRMSD, size) ";
+	  
           Alignment_type alignment;
 
           //get the alignment
@@ -397,20 +412,67 @@ namespace SBL
             }
 
           unsigned cycle_length = this->detect_fixed_point(alignment);
+
+	  // recall that if cycle_length > 0: there is a cycle of length cycle_length-1
           if(cycle_length)
             {
               //output info
-              std::cout << "Converged to a " << cycle_length << "-cycle after " << (i+1) << " iterations... " << std::endl;
+              if(verbose == 1 || verbose == 3){
+		log << boost::str(boost::format("\nConverged to a %s-cycle after %s iterations\n") % (cycle_length-1) % (i+1));
+		// dump info on the monotonicity of lRMSD
+		bool decreasing;
+		unsigned staircase;
+		check_lRMSDS_monotony(decreasing, staircase);
+		if (decreasing) log << "Decreasing lRMSDs true\n";
+		else log << boost::str(boost::format("Decreasing lRMSDs false: increasing at iteration index %s\n") % staircase);
+
+	      }
               //record number of iterations to convergence
               this->m_seed_iterations.push_back(i+1);
               //clear the recorded alignments
               this->m_alignment_strings.clear();
-              break;
+	      // clear the recorded lrmsds
+	      m_lRMSDs.clear();
+	      
+              break;//exit for loop
             }
 
           this->perform_3D_superposition(alignment);
+	  double lRMSD = this->compute_current_RMSD(alignment);
+	  m_lRMSDs.push_back(lRMSD);
+	   
+	  //if(verbose == 1 || verbose == 3) log << "Current iteration " << i << " " << lRMSD << "\n";
+	  if(verbose == 1 || verbose == 3) log <<  boost::str(boost::format("(%s, %.5f, %d) ") % i % lRMSD % alignment.size());
         }
     };
+
+   template <class StructureType, class Seeder, class ScoreComputer>
+    void     T_Iterative_aligner_identity<StructureType, Seeder, ScoreComputer>::
+    check_lRMSDS_monotony(bool& decreasing, unsigned& staircase) const{
+      decreasing = true;
+      int i, n = m_lRMSDs.size();
+      for(i=1; i<n; i++){
+	double d = m_lRMSDs[i]-m_lRMSDs[i-1];
+	if (d>0){
+	  decreasing = false;
+	  staircase=i-1;
+	}
+      }
+    }
+
+    template <class StructureType, class Seeder, class ScoreComputer>
+    double     T_Iterative_aligner_identity<StructureType, Seeder, ScoreComputer>::
+    compute_current_RMSD(const Alignment_type& alignment)
+    {
+      double RMSD = 0;
+      //Get the points for the registration
+      for(typename Alignment_type::const_iterator it = alignment.begin();
+          it != alignment.end();
+          it++)
+        RMSD += CGAL::squared_distance(this->m_point_cloud_1[it->first], this->m_point_cloud_2[it->second]);
+
+      return CGAL::sqrt(RMSD/alignment.size());
+    }
 
   }//end namespace CSB
 }//end namespace SBL

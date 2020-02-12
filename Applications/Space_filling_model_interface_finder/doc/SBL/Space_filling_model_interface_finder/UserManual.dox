@@ -47,7 +47,7 @@ applications of \sfmintervor from
 \sbl_begin{remark} For protein - protein interfaces, the number of
 interface atoms contributed by a sub-unit strongly correlates with the
 interface area (measured by the buried surface area), each atom
-contributing on average 10 squared Angstroms \cite jbc-ppiqs-08.
+contributing on average 10 squared Angstroms \cite janin2008quaternary.
 \sbl_end{remark}
 
 

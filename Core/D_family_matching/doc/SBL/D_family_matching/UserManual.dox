@@ -123,15 +123,15 @@ S_{i} \cap S_{j} = \emptyset}
 \sbl_end{definition}
 
 
-The score \eql{\optimal(\mathcal{S})} of a \eql{D}-family-matching \eql{\mathcal{S}} is
-\eql{\optimal(\mathcal{S}) = \sum\limits_{i=1}^{k}~ \sum\limits_{e \in E(G[S_{i}])} w_{e}}.
+The score \eql{\scoreDFM{\mathcal{S}}} of a \eql{D}-family-matching \eql{\mathcal{S}} is
+\eql{\scoreDFM\mathcal{S}} = \sum\limits_{i=1}^{k}~ \sum\limits_{e \in E(G[S_{i}])} w_{e}}.
 
 \sbl_begin{definition}
 Let \eql{\mathcal{S}_{D}(G)} be the set of all
 \eql{D-\FM~} for \eql{G}.
 Let \eql{D \in \mathbb{N}^{+}}.
 Given an intersection graph \eql{G}, the \eql{D-\FM~problem} consists in
-computing \eql{\scoreOpt{D}{G} = \max_{\mathcal{S} \in \mathcal{S}_{D}(G)} \optimal(\mathcal{S})}.
+computing \eql{\scoreOpt{D}{G} = \max_{\mathcal{S} \in \mathcal{S}_{D}(G)} \scoreDFM\mathcal{S}}}.
 \sbl_end{definition}
 
 Intuitively, the D-family-matching problem involves computing disjoint subset of nodes
