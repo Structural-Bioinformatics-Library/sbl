@@ -49,6 +49,12 @@ Defining phys system
 \subsection sec-WL-code-traits The Traits Class
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+\section sec-WL-jupyter   Jupyter demo
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\li <a href="../demos/Space_filling_model_interface_finder.ipynb">Jupyter notebook file</a>
+\li  \htmlinclude SBL/Space_filling_model_interface_finder/jupyter.html
+
 See the following jupyter notebook:
 
 
