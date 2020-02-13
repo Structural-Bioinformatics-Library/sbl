@@ -1,5 +1,5 @@
 //! \sbl_add_program_to_Applications{sbl-coordinates-file-converter.exe, Convert molecular geometry files such as PDB or XTC files into point-D file format, Molecular_coordinates}
-
+#define EXPERIMENTS
 #include <iostream>
 #include <fstream>
 #include <string>
@@ -170,34 +170,34 @@ int main(int argc, char *argv[])
   auto start = std::chrono::system_clock::now();
   auto end = std::chrono::system_clock::now();
   std::vector<kernel::FT> points;
-  double theta_bar;
-  double cossum;
-  double sinsum;
-  double theta_star;
-  double Var_star;
-  double Var_bar;
+  std::vector<Interval> weights;
   double average_ref_num;
   unsigned n;
   int p;
-  std::vector<Interval> weights;
-  std::vector<int> P{ 2, 5, 10,15 };
-  std::mt19937 rng( std::random_device{}() ) ;
   p=2;
   n=30;
-  points.resize(n);
+  std::vector<int> P{ 2, 5, 10,15 };
+  std::mt19937 rng( std::random_device{}() ) ;
   double dist;
   if(vm["variance"].as<bool>()){
+      points.resize(n);
+      weights.resize(n);
+      double theta_bar;
+      double cossum;
+      double sinsum;
+      double theta_star;
+      double Var_star;
+      double Var_bar;
       boost::progress_display show_progress_var(1000);
       std::ofstream var_star_bar(outputfolder+"vars-star-vs-bar.txt");
       for(unsigned k=0;k<1000;k++){
+          cossum=0;
+          sinsum=0;
           for(unsigned j=0;j<n;j++){
               points[j]=CGAL::to_interval(std::generate_canonical< double, 128 >(rng)*2*M_PI);
               cossum+=std::cos(CGAL::to_double(points[j]));
               sinsum+=std::sin(CGAL::to_double(points[j]));
-          }
-          weights.resize(points.size());
-          for(unsigned i=0;i<weights.size();i++){
-              weights[i]=1;
+              weights[j]=CGAL::to_interval(1);
           }
           Frechet F1(points.begin(),points.end(),weights.begin(),weights.end(),p);
           theta_star=CGAL::to_double(F1.Get_p_mean());
@@ -228,6 +228,8 @@ int main(int argc, char *argv[])
       var_star_bar.close();
   }
   if(vm["interval types"].as<bool>()){
+      points.resize(n);
+      weights.resize(n);
       boost::progress_display show_progress_interval(1000000);
       std::ofstream root_interval_types(outputfolder+"local-root-interval-types.txt");
       std::ofstream global_root_interval_types(outputfolder+"global-root-interval-types.txt");
@@ -258,7 +260,7 @@ int main(int argc, char *argv[])
       for(unsigned t=1;t<101;t++){
           n=t*10;
           points.resize(n);
-          for(unsigned k=0;k<999;k++){
+          for(unsigned k=0;k<9;k++){
               for(unsigned j=0;j<n;j++){
                   points[j]=CGAL::to_interval(std::generate_canonical< double, 128 >(rng)*2*M_PI);
               }
@@ -285,7 +287,7 @@ int main(int argc, char *argv[])
               for(unsigned i=0;i<F1.Get_ref_num().size();i++)
                   average_ref_num+=F1.Get_ref_num()[i];
               average_ref_num/=F1.Get_ref_num().size();
-              refinement_num << average_ref_num <<" ";
+              refinement_num << average_ref_num;
           }
           refinement_num <<std::endl;
           refinement_necessary << F1.Get_n_ref() <<std::endl;
