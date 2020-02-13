@@ -491,10 +491,10 @@ public:
     }
 };
 
-class test_ND_Cone{
+class Dual_Well_Simulation{
 public:
 
-    test_ND_Cone(int dim,bool use_cone_,bool allow_split,double proba_cone_ = 0.5,double proba_exploration_ = 0.1,bool adaptative_ = false,double flat_hist_ = 0.1):
+    Dual_Well_Simulation(int dim,bool use_cone_,bool allow_split,double proba_cone_ = 0.5,double proba_exploration_ = 0.1,bool adaptative_ = false,double flat_hist_ = 0.1):
         dimension(dim),
         use_cone(use_cone_),
         allow_splitting(allow_split),
@@ -532,7 +532,7 @@ public:
         }
     };
 
-    class Physical_System: public Default_Physical_System<Energy_Calculator_ND>{
+    class Dual_Well_Physical_System: public Default_Physical_System<Energy_Calculator_ND>{
     public:
         typedef Default_Physical_System<Energy_Calculator_ND> Base;
         typedef Base::Move_Set Move_Set;
@@ -541,7 +541,7 @@ public:
 
     public:
 
-        Physical_System(Initial_Parameters params):
+        Dual_Well_Physical_System(Initial_Parameters params):
             Base::Default_Physical_System(params),
             dim(params.dimension)
         {
@@ -583,7 +583,7 @@ public:
         int dim;
     };
 
-    typedef T_Wang_Landau_2_Adaptative_Hess<Physical_System> WL_Radial;
+    typedef T_Wang_Landau_2_Adaptative_Hess<Dual_Well_Physical_System> WL_Radial;
 
     void run(uint64_t num_steps){
         WL_Radial::Initial_Parameters params_test_adaptative;
@@ -703,9 +703,9 @@ void create_figure_cone(){
     /*test_ND_Cone cone_split_0(dim,true,true,0.5,0.1,false);
     test_ND_Cone cone_0(dim,true,false,0.5,0.1,false);
     test_ND_Cone no_cone_0(dim,false,false,0.5,0.1,false);*/
-    test_ND_Cone cone_split_0(dim,false,false,0.5,0.1,false,0.5);
-    test_ND_Cone cone_0(dim,false,false,0.5,0.1,false,0.05);
-    test_ND_Cone no_cone_0(dim,false,false,0.5,0.1,false,0.005);
+    Dual_Well_Simulation cone_split_0(dim,false,false,0.5,0.1,false,0.5);
+    Dual_Well_Simulation cone_0(dim,false,false,0.5,0.1,false,0.05);
+    Dual_Well_Simulation no_cone_0(dim,false,false,0.5,0.1,false,0.005);
     cone_0.run(num_steps);
 
     //char a;
@@ -721,9 +721,9 @@ void create_figure_cone(){
 
     #pragma omp parallel for
     for(int i = 1; i < num_repeats; i++){
-        test_ND_Cone cone(dim,true,false,0.5,0.1,false);
-        test_ND_Cone no_cone(dim,false,false,0.5,0.1,false);
-        test_ND_Cone cone_split(dim,true,true,0.5,0.1,false);
+        Dual_Well_Simulation cone(dim,true,false,0.5,0.1,false);
+        Dual_Well_Simulation no_cone(dim,false,false,0.5,0.1,false);
+        Dual_Well_Simulation cone_split(dim,true,true,0.5,0.1,false);
         cone.run(num_steps);
         no_cone.run(num_steps);
         cone_split.run(num_steps);
@@ -1110,7 +1110,7 @@ int main(int argc, char* argv[]){
 
 
     //test_ND_Cone test;
-    test_ND_Cone test(1000,true,0.5,0.1,false);
+    Dual_Well_Simulation test(1000,true,0.5,0.1,false);
     test.run(5000000);
 
 

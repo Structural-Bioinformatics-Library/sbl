@@ -717,7 +717,7 @@ public:
                         A(i,j) = (g_boltz[i] / I_boltz[j] + 1./I_boltz[i]);
                     }
                 }
-                b(i) = 1./I_boltz[i].convert_to<double>();
+                b(i) = 1./I_boltz[i];
             }
 
             //Eigen::VectorXd g_lambda = A.colPivHouseholderQr().solve(b);
@@ -745,6 +745,88 @@ public:
         }
 
         res_file.close();
+
+        std::string I_filename = params.output_prefix + "Ieps_" + filename;
+        std::ofstream I_file;
+        I_file.open (I_filename);
+
+        std::string cond_filename = params.output_prefix + "cond_" + filename;
+        std::ofstream cond_file;
+        cond_file.open (cond_filename);
+
+        //get last snapshot
+        auto snap = WL_instance.get_snapshots()[WL_instance.get_snapshots().size()-1];
+
+        boost::multiprecision::mpfr_float max = 0;
+        std::vector<boost::multiprecision::mpfr_float> log_theta(snap.ds_snapshot.bin_properties.size());
+        for(int i = 0; i < snap.ds_snapshot.bin_properties.size(); i++){
+            log_theta[i] = boost::multiprecision::mpfr_float(snap.ds_snapshot.bin_properties[i].density);
+        }
+
+        //rescaling so that we don't get infinity
+        for (int i = 0; i < snap.ds_snapshot.bin_properties.size(); i++){
+            if(max < log_theta[i]) max = log_theta[i];
+        }
+
+        boost::multiprecision::mpfr_float tot = 0;
+        for (int i = 0; i < snap.ds_snapshot.bin_properties.size(); i++){
+            tot = tot + boost::multiprecision::exp(log_theta[i] - max);
+        }
+
+
+        std::vector<boost::multiprecision::mpfr_float> I_boltz( snap.ds_snapshot.bin_properties.size());
+        std::vector<boost::multiprecision::mpfr_float> g_boltz( snap.ds_snapshot.bin_properties.size());
+        for(int i = 0; i < snap.ds_snapshot.bin_properties.size();i++){
+
+            g_boltz[i] = boost::multiprecision::exp(log_theta[i] - max) / tot;
+            I_boltz[i] = snap.ds_snapshot.bin_properties[i].f_accumulate / (double)snap.ds_snapshot.bin_properties[i].num_f_eval;
+            std::cout << "Iboltz " << I_boltz[i] << " " << snap.ds_snapshot.bin_properties[i].f_accumulate << " " << (double)snap.ds_snapshot.bin_properties[i].num_f_eval << std::endl;
+            I_file << I_boltz[i] << std::endl;
+        }
+
+        //create the system matrix to go from blotzman to lebesgue
+        Eigen::Matrix<boost::multiprecision::mpfr_float, Eigen::Dynamic, Eigen::Dynamic> A(snap.ds_snapshot.bin_properties.size(),snap.ds_snapshot.bin_properties.size());
+        Eigen::Matrix<boost::multiprecision::mpfr_float, Eigen::Dynamic, 1> b(snap.ds_snapshot.bin_properties.size());
+        for(int i = 0; i < snap.ds_snapshot.bin_properties.size(); i++){
+            for(int j = 0; j < snap.ds_snapshot.bin_properties.size(); j++){
+                if( i == j){
+                    //A(i,j) = (g_boltz[i] / I_boltz[j]).convert_to<double>();
+                    A(i,j) = (g_boltz[i] / I_boltz[j]);
+                }
+                else{
+//                        A(i,j) = (g_boltz[i] / I_boltz[j] + 1./I_boltz[i]).convert_to<double>();
+                    A(i,j) = (g_boltz[i] / I_boltz[j] + 1./I_boltz[i]);
+                }
+            }
+            b(i) = 1./I_boltz[i].convert_to<double>();
+        }
+
+        using Matrix = Eigen::Matrix<boost::multiprecision::mpfr_float, Eigen::Dynamic, Eigen::Dynamic>;
+        Eigen::JacobiSVD<Matrix> svd(A);
+        boost::multiprecision::mpfr_float cond = svd.singularValues()(0)/ svd.singularValues()(svd.singularValues().size()-1);
+
+        std::cout << "svd " << svd.singularValues()(0) << " " << svd.singularValues()(svd.singularValues().size()-1) << std::endl;
+
+        if(std::isinf(cond.convert_to<double>())){
+            std::cout << "nan cond" << std::endl;
+            std::cout << svd.singularValues()(svd.singularValues().size()-1) << std::endl;
+            std::cout << A;
+        }
+        std::cout << "cond " << cond << " " << cond.convert_to<double>() << std::endl;
+
+        auto Ainv = A.inverse();
+
+        //std::cout << A.norm() - (Ainv*Ainv).norm();
+        //std::cout << A;
+        //std::cout << Ainv;
+
+        cond = A.norm() * (Ainv).norm();
+
+        cond_file << cond << std::endl;
+
+        I_file.close();
+        cond_file.close();
+
     }
 
     double T;
