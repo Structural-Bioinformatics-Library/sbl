@@ -13,17 +13,181 @@
 
 
 
-\section sec-WL-goals  The Wang-Landau algorithm
+\section sec-WL-goals  The Wang-Landau algorithm: goals
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\li Main goals and classes
+The Wang-Landau (WL) algorithm (\cite wang2001efficient, \cite
+landau2004new \cite fort2015convergence) is a recently develop
+stochastic adaptive algorithm targeting two primary goals
+
+\li computing densities of states (DoS) of a physical system
+\li performing numerical integration
+
+\subsection sec-WL-int-DoS Algorithm to compute Density of  States
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Intuitively, the density of states (DOS) of a physical system refers
+to the number of states (volume in phase space) of the system
+available at each energy level (whence the term density), which is
+especially useful to compute partition functions in statistical
+physics, and more generally observables--e.g. the average energy or
+the heat capacity.
+
+More formally, we consider a measure defined up to a constant --
+ finite measure rather a probability measure). In practice, we
+ consider a distribution with density \eql{\pi(x)} defined on a subset
+ \eql{\calE \subset \Rn{D}}.
+
+Also consider a partition of \eql{\calE} into so-called strata \eql{\{
+\stratum{1}, \dots, \stratum{d} \}}.  Denoting \eql{\lambda} the
+Lebesgue measure, our problem is to estimate
+
+\label eq:bindos
+\f{equation}{
+\bindospi{i} \defequ \frac{\pi(\stratum{i})}{\pi(\calE)} = \frac{1}{\pi(\calE)} \int_{\stratum{i}} \pi(x)\lambda(dx).
+\f}
+
+This problem arises in many areas of science and engineering, two of them being of
+particular interest in the sequel.
+
+At time \eql{t}, the  WL algorithm computes a sequence of estimates \eql{\ebindospi{i}(t)}.
+
+\subsection sec-WL-int-integration Algorithm for numerical integration
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Using WL, a multidimensional integral gets approximated by a discrete
+sum of function values multiplies by the measure of points achieving a
+given value \cite belardinelli2008analysis.
+
+
+In practice, the method proposed by \cite atisattapong2016obviating
+to compute an integral \eql{I = \int_\calE U(x) \pi(x) dx} relies on the
+following observation:
+
+\f{align}
+I &= \sum_i \int_{\stratum{i}} U(x) \pi(x)dx\\
+&= \pi(\calE) \sum_i \frac{\pi(\stratum{i})}{\pi(\calE)} \int_{\stratum{i}} U(x) \frac{\pi(x) dx}{\pi(\stratum{i})} \\
+&= \pi(\calE) \sum_i \bindos{i} \int_{\stratum{i}} U(x) \frac{\pi(x) dx}{\pi(\stratum{i})}.
+\f}
+
+Following the points distribution in each stratum given by
+Eq. (\ref{eq:wl-biased-density}), the average value in a bin is defined by
+the integral
+
+\label eq:ave-bin
+\f{equation}{
+\frac{1}{\pi(\stratum{i})} \int_{\stratum{i}} U(x)\pi(x)dx.
+\f}
+
+
+This integral can be computed during WL runtime by computing the
+average energy value in a given bin. Therefore if the total volume
+\eql{\pi(\calE)} is known, the integral \eql{I} can be computed with
+WL.
+
+\subsection sec-WL-int-adaptivity Adaptivity
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+As shown in \cite chevallier2018wang-landau, we assess our adaptive
+schemes using the <em>diffusivity </em> of the system across strata.  To
+this end, we recall the notions of 
+<em>
+aggregated transition matrices} </em> (ATM) and <em> climbing
+  times </em> \cite chevallier2018wang-landau.
+
+
+ATM actually come into two guises: for samples proposed by the move set, and for samples
+accepted and used by WL:
+
+
+\label def:atmq
+\sbl_begin{definition}
+Consider an execution of WL.
+The <em>aggregated transition matrix</em> (ATM) for the proposal \eql{q},
+denoted \eql{\atmq}, is the \eql{d\times (d+1)} row stochastic matrix
+providing the frequencies of transitions between strata corresponding
+to the moves proposed by \eql{q} along the execution. (Nb: column \eql{d+1}
+corresponds to moves ending outside the bounded region \eql{\calE}.)
+\sbl_end{definition}
+
+
+\label def:atmwl
+\sbl_begin{definition}
+The <em>aggregated transition matrix</em> for WL, denoted \eql{\atmwl}, is
+the \eql{d\times d} row stochastic matrix providing the frequencies of
+transitions within WL.
+\sbl_end{definition}
+
+
+Samples accepted are also used to measure  the time taken to travel across all strata:
+
+
+\label def:climb-time
+\sbl_begin{definition}
+The <em>climb </em>  across \eql{d} strata is defined by two times \eql{t_0} and \eql{t_1} such that
+\li  \eql{x_{t_0} \in \stratum{0}}  and \eql{x_{t_0-1} \notin    \stratum{0}}.
+\li  \eql{x_{t_1} \in \stratum{d-1}} and \eql{\forall t \in [t_0,t_1[$, $x_t \notin \stratum{d-1}}.
+The <em>climbing time </em> is then \eql{t_1 - t_0}. 
+\sbl_end{definition}
+
+
 
 \section sec-WL-prereqs Algorithm and prerequisites
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\li algo
-\li Main input, output
-\li Defining phys system
+
+
+
+
+\subsection sec-WL-alg Algorithm
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The WL algorithm iteratively construct a sequence \eql{\ebindospi(t) =
+(\ebindospi{1}(t),...,\ebindospi{d}(t))} of estimates for the unknown
+vector \eql{\bindospi = (\bindospi{1},...,\bindospi{d})}.
+
+
+Let \eql{J(x)} be the index of the stratum containing point \eql{x}
+Points sampled in a given stratum \eql{\stratum{i}} by WL at time
+\eql{t} follows the probability density
+
+\label eq:wl-biased-density
+\f{equation}{
+\pi_{\ebindospi(t)}(x) =
+\left(\sum_{i =1}^d \frac{\bindospi{i}}{\ebindospi{i}(t)}\right)^{-1} \frac{\pi(x) }{\ebindospi{J(x)}(t)}
+\f}
+
+
+To do so, the main steps are (see Algo \ref{algo:wl}) 
+
+\li (i) Using the current estimate \eql{\theta}, sample a point
+according to a Markov kernel \eql{P_{\theta}(x_t,.)}  whose invariant
+distribution is given by Eq. \ref eq:wl-biased-density,
+
+
+\li (ii) update \eql{\theta} using a learning rate \eql{\gamma}, and 
+
+\li (iii) evolve \eql{\gamma}} according to two possible strategies known
+as the \eql{1/t} regime and the exponential regime. (This latter option
+comes from the fact that \eql{\log \gamma \leftarrow (1/2) \log \gamma}.)
+
+We note that the exponential regime is governed by a flat histogram,
+which allows checking that all bins are visited evenly. Denoting
+\eql{\binfreq{i}} be the number of samples up to iteration \eql{t} falling
+into the i-th stratum \eql{\stratum{i}}.  The vector \eql{\{ \binfreq{i}{t}
+\}}  is said to verify the {\bf flat histogram} (FH) criterion provided
+that, given a constant \eql{c}:
+
+
+\f{equation}{
+\max_{i=1,\dots,d} \fabs{\frac{\binfreq{i}{t}}{t}- \bintfreq{i}} < 1 - c.
+\f}
+
+\subsection sec-WL-algo Main input and output 
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+This said, running WL requires the following:
+
 
 
 \anchor fig-anchor
