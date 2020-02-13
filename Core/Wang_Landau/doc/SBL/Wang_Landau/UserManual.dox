@@ -369,14 +369,513 @@ See \cite  chevallier2018wang-landau for details.
 \section sec-WL-cpp-use-cases C++ use cases
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\subsection sec-WL-cpp-use-case-one Physical System: energy well
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-\include "Wang_Landau\isotrop_energy_well_physical_system.hpp"
-
-\subsection sec-WL-cpp-use-case-two Use case two
+\subsection sec-WL-cpp-use-case-one First system: energy well
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+TODO: Make include work
+\include "..\..\..\src\Wang_Landau\isotrop_energy_well_physical_system.hpp"
 
+First we create the Physical system:
+\verbatim
+#include <vector>
+
+class Isotrop_Energy_Well_Physical_System{
+public:
+
+    class Conformation{
+    public:
+        typedef std::vector<double> Data_Type;
+        typedef double Float_Type;
+
+    public:
+        std::vector<double> data;
+        std::vector<double> grad;
+
+    public:
+        double energy;
+
+    public:
+        double get_energy() const {return energy;}
+        std::vector<double>& get_data(){return data;}
+        const std::vector<double>& get_data()const{return data;}
+
+        std::vector<double>& get_grad(){return grad;}
+        const std::vector<double>& get_grad()const {return grad;}
+
+        double* get_grad_as_C_array(){return grad.data();}
+
+    };
+
+    struct Initial_Parameters{
+        int dimension = 0;
+    };
+
+public:
+
+    Isotrop_Energy_Well_Physical_System(Initial_Parameters params):
+        dim(params.dimension)
+    {
+    }
+
+    void compute_energy(Conformation* conf){
+        double r2 = 0;
+        for(int i = 0 ; i < conf->data.size(); i++){
+            r2+= std::pow(conf->data[i],2);
+        }
+
+        conf->energy = r2;
+
+        for(int i = 0 ; i < conf->data.size(); i++){
+            conf->grad[i] = 2*(conf->data[i]);
+        }
+    }
+
+    virtual bool check_boundary_condition_fast(const Conformation* const pt) final{
+        return (pt->energy < 1 && pt->energy > 0);
+    }
+
+    virtual bool check_boundary_condition_slow(const Conformation* const pt) final{
+        return true;
+    }
+
+    virtual void get_starting_sample(Conformation* conf) final{
+
+        conf->get_data().resize(dim);
+        conf->get_grad().resize(dim);
+        for(int i =0;i<dim;i++){
+            conf->get_data()[i] = 0;
+        }
+        conf->get_data()[0] = 0.99;
+        compute_energy(conf);
+    }
+
+    int dim;
+};
+\endverbatim
+
+Then use the WL_Simulation helper class. First we specialize the Simulation class for our Physical System.
+This specialisation main role is to create initial bins of size 0.1 for energies in [0,1], and to give the dimension
+to the physical system.
+
+TODO: include?
+\verbatim
+#include <WL_Simulation.hpp>
+
+template <class Move_Set_Traits>
+class Isotrop_Energy_Well_Simulation: public virtual WL_Simulation<Isotrop_Energy_Well_Physical_System, Move_Set_Traits>{
+public:
+
+    using Base = WL_Simulation<Isotrop_Energy_Well_Physical_System, Move_Set_Traits>;
+    using WL = typename Base::WL;
+
+
+    Isotrop_Energy_Well_Simulation(int dim,WL_Simulation_Parameters params):Base(params),dimension(dim){}
+
+    virtual typename WL::WL_DS_Parameters set_WL_DS_parameters(){
+
+        typename WL::WL_DS_Parameters params_ds = Base::set_WL_DS_parameters();
+
+        //finally, set up bins
+        double a = 0;
+        double step = 0.1;
+        double b = a + step;
+
+        double epsilon = 0.00001;
+        while(a<1 - epsilon){
+            params_ds.base_ds_params.initial_bins.push_back({a,b});
+            a = b;
+            b = a +step;
+        }
+
+        return params_ds;
+    }
+
+    virtual typename WL::Physical_systems_parameters set_physical_system_parameters(){
+
+        typename WL::Physical_systems_parameters params_phy;
+        params_phy[0].dimension = dimension;
+
+        return params_phy;
+    }
+
+    int dimension;
+
+};
+\endverbatim
+
+We specialize again with on of the predefined move set:
+\verbatim
+class Isotrop_Energy_Well_Simulation_Gaussian: public Isotrop_Energy_Well_Simulation<Gaussian_Move_Set_Traits>, WL_Simulation_Gaussian<Isotrop_Energy_Well_Physical_System>{
+public:
+
+    using Base = WL_Simulation<Isotrop_Energy_Well_Physical_System,Gaussian_Move_Set_Traits>;
+    using Base1 = Isotrop_Energy_Well_Simulation<Gaussian_Move_Set_Traits>;
+    using Base2 = WL_Simulation_Gaussian<Isotrop_Energy_Well_Physical_System>;
+
+    Isotrop_Energy_Well_Simulation_Gaussian(int dim,WL_Simulation_Parameters params):
+        Base1(dim,params),Base2(params),Base(params){
+
+    }
+
+};
+\endverbatim
+
+And finally the main function:
+\verbatim
+int main(int argc, char* argv[]){
+
+    namespace po = boost::program_options;
+
+    WL_Simulation_Parameters params;
+
+    po::options_description desc("Allowed options");
+    desc.add_options()
+            ("help,h", "produce help message")
+            ("dim,d", po::value<int>(&params.reduced_dimension)->default_value(20), "dimension of the system")
+            ;
+    params.add_program_options(desc);
+
+    po::variables_map vm;
+    po::store(po::parse_command_line(argc, argv, desc), vm);
+    po::notify(vm);
+
+    if (vm.count("help")) {
+        std::cout << desc << "\n";
+        return 1;
+    }
+
+    Isotrop_Energy_Well_Simulation_Gaussian sim(params.reduced_dimension,params);
+    sim.run(params.num_steps);
+    return 1;
+}
+\endverbatim
+
+\subsection sec-WL-cpp-use-case-two 2D Ising Model
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+The Ising model is discrete therefore a custom move set has to be defined. For this example,
+the WL_Simulation class will not be used since it was designed around the predefined continuous move sets.
+Besides, it allows us to see how to set up Wang_Landau for start to finish.
+
+First we define the Ising Physical System for a 2D grid of size L:
+\verbatim
+template <int L>
+class Spin_Physical_System
+{
+public:
+    class Conformation
+    {
+    public:
+        std::array<int, L * L> spins;
+        double energy;
+        double get_energy() const { return energy; }
+        std::array<int, L * L> &get_data() { return spins; }
+        const std::array<int, L * L> &get_data() const { return spins; }
+    };
+
+public:
+    struct Initial_Parameters
+    {
+    };
+
+    Spin_Physical_System(Initial_Parameters params):
+    {
+    }
+
+    void get_starting_sample(Conformation *conf)
+    {
+        set_to_one(conf);
+        compute_energy(conf);
+    }
+
+    void flip(Conformation *c, unsigned i, unsigned j)
+    {
+
+        if (i < L - 1)
+            c->energy += c->spins[i + j * L] * c->spins[i + 1 + j * L];
+        else
+            c->energy += c->spins[i + j * L] * c->spins[j * L];
+        if (i > 0)
+            c->energy += c->spins[i + j * L] * c->spins[i - 1 + j * L];
+        else
+            c->energy += c->spins[i + j * L] * c->spins[L - 1 + j * L];
+        if (j < L - 1)
+            c->energy += c->spins[i + j * L] * c->spins[i + (j + 1) * L];
+        else
+            c->energy += c->spins[i + j * L] * c->spins[i];
+        if (j > 0)
+            c->energy += c->spins[i + j * L] * c->spins[i + (j - 1) * L];
+        else
+            c->energy += c->spins[i + j * L] * c->spins[i + (L - 1) * L];
+
+        c->spins[i + j * L] = -c->spins[i + j * L];
+
+        if (i < L - 1)
+            c->energy -= c->spins[i + j * L] * c->spins[i + 1 + j * L];
+        else
+            c->energy -= c->spins[i + j * L] * c->spins[j * L];
+        if (i > 0)
+            c->energy -= c->spins[i + j * L] * c->spins[i - 1 + j * L];
+        else
+            c->energy -= c->spins[i + j * L] * c->spins[L - 1 + j * L];
+        if (j < L - 1)
+            c->energy -= c->spins[i + j * L] * c->spins[i + (j + 1) * L];
+        else
+            c->energy -= c->spins[i + j * L] * c->spins[i];
+        if (j > 0)
+            c->energy -= c->spins[i + j * L] * c->spins[i + (j - 1) * L];
+        else
+            c->energy -= c->spins[i + j * L] * c->spins[i + (L - 1) * L];
+    }
+
+    void compute_energy(Conformation *c)
+    {
+        int energy = 0;
+        for (unsigned i = 0; i < L; i++)
+        {
+            for (unsigned j = 0; j < L; j++)
+            {
+                if (i < L - 1)
+                    energy += c->spins[i + j * L] * c->spins[i + 1 + j * L];
+                else
+                    energy += c->spins[i + j * L] * c->spins[j * L];
+                if (i > 0)
+                    energy += c->spins[i + j * L] * c->spins[i - 1 + j * L];
+                else
+                    energy += c->spins[i + j * L] * c->spins[L - 1 + j * L];
+                if (j < L - 1)
+                    energy += c->spins[i + j * L] * c->spins[i + (j + 1) * L];
+                else
+                    energy += c->spins[i + j * L] * c->spins[i];
+                if (j > 0)
+                    energy += c->spins[i + j * L] * c->spins[i + (j - 1) * L];
+                else
+                    energy += c->spins[i + j * L] * c->spins[i + (L - 1) * L];
+            }
+        }
+        c->energy = -energy / 2;
+    }
+
+    void set_to_one(Conformation *c)
+    {
+        for (unsigned i = 0; i < L * L; i++)
+        {
+            c->spins[i] = 1;
+        }
+    }
+
+    bool check_boundary_condition_fast(const Conformation *const pt)
+    {
+        return true;
+    }
+
+    bool check_boundary_condition_slow(const Conformation *const pt)
+    {
+        return true;
+    }
+
+    static constexpr int grid_size = L;
+};
+\endverbatim
+
+Then we define a Move Set that only do flips. Since this is a symetric move ( i.e. the probability of going from A to B is the same
+than going from B to A), we can define the probability of going from A to B as 1 (the normalisation does not matter here, this term will
+be simplified in the Metrpolis criterion anyway). There is no adaptivity here so the Move Set controller is doing nothing.
+
+\verbatim
+struct Spin_Move_Params{
+};
+
+struct Spin_Move_Stats{};
+
+template <class Conformation>
+class Spin_Move_Set{
+public:
+    typedef Spin_Move_Params Move_Params;
+
+    using Move_Stats = Spin_Move_Stats;
+
+    struct Parameters{};
+
+    Spin_Move_Set() = default;
+
+    Spin_Move_Set(auto* physical_system,Parameters params):rng(std::random_device{}()),uni(0,physical_system->grid_size - 1)
+    {}
+
+    std::pair<double,Move_Stats> generate_conformation(Conformation* start, Conformation* end, Move_Params& params,auto* physical_system){
+
+        int i = uni(rng);
+        int j = uni(rng);
+        end->spins = start->spins;
+        end->energy = start->energy;
+        //the Flip also computes energy, so we don't need to recompute it
+        physical_system->flip(end,i,j);
+
+        std::pair<double,Move_Stats> res;
+        res.first = 1; //probability of moving from start to end, unnormalized
+        return res;
+    }
+
+    double get_move_probability(Conformation* start, Conformation* end, Move_Params params,auto* physical_system){
+        return 1;
+    }
+
+private:
+
+    std::mt19937 rng;
+    std::uniform_int_distribution<int> uni;
+};
+
+
+template<class Conformation>
+class Spin_Move_Set_Controller{
+public:
+
+    struct Parameters{};
+    class Move_Set_Controller_Data{};
+
+    Spin_Move_Set_Controller() = default;
+
+    Spin_Move_Set_Controller(Parameters params){}
+
+    void update_info(const auto& newpt,const auto& oldpt,
+                    const bool& accepted,const bool& boundary_check, Spin_Move_Stats& move_stats,
+                    auto& data_interface){}
+
+    void reset_bin_info(Move_Set_Controller_Data& move_set_data){}
+
+    Spin_Move_Params get_move_params(auto& x,auto& WL_DS_Interface){
+        Spin_Move_Params params;
+        return params;
+    }
+
+    void update_parameters_before_move(auto& current_ds_conformation,auto& next_ds_conformation,auto& WL_DS_Interface,auto& move_set,auto* physical_system){}
+
+    std::vector<int> update_parameters(auto& WL_DS_Interface){
+        std::vector<int> a;
+        return a;
+    }
+};
+
+
+class Spin_Move_Set_Traits{
+public:
+    template<class Conformation>
+    using Move_Set = Spin_Move_Set<Conformation>;
+    template<class Conformation>
+    using Controller = Spin_Move_Set_Controller<Conformation>;
+};
+\endverbatim
+
+Finally we can define our Wang-Landau classes for L = 16:
+\verbatim
+using Move_Set_Traits = Spin_Move_Set_Traits;
+using Physical_System = Spin_Physical_System<16>;
+using WL_Ising = T_Wang_Landau<Physical_System,Move_Set_Traits>;
+\endverbatim
+
+and launch the simulation:
+
+\verbatim
+
+struct Parameters{
+    uint64_t num_steps;
+    double flat_hist;
+    std::string output_prefix;
+
+    std::string get_filename(){
+        return "Ising_flat_hist_" + std::to_string(flat_hist)
+                + ".txt";
+    }
+};
+
+void run(uint64_t num_steps,Parameters params){
+
+    WL_Ising::Parameters params_test_adaptative;
+    WL_Ising::Physical_systems_parameters params_phy;
+    WL_Ising::WL_DS_Parameters params_ds;
+    WL_Ising::MS_controllers_parameters ms_controller_params; //nothing to set here
+    WL_Ising::Move_Set_Parameters ms_params; //nothing to set here either
+
+    //bin management:
+    params_ds.base_ds_params.accept_new_bins = true;
+    params_ds.base_ds_params.energy_levels_continuous = false;
+    params_ds.base_ds_params.new_bins_size = 0.1;
+
+    //flat histogram:
+    params_ds.base_ds_params.histo_check_frequency = 100;
+    params_ds.base_ds_params.flat_histogram_threshold = params.flat_hist;
+
+    //here we show other parameters that can be set, but that can usually be left as default
+    params_ds.base_ds_params.gamma_0 = 0.1;
+    params_ds.base_ds_params.learning_rate = -1;
+    params_ds.base_ds_params.density_updater_type = 2;
+
+    //save parameters
+    params_test_adaptative.save_type = DoS_save_frequency_type::Log_scale;
+    params_ds.base_ds_params.save_events = false;
+    params_test_adaptative.save_rate = 1.01;
+    params_test_adaptative.debug_display_rate = 1000000;
+
+    params_test_adaptative.roll_back_check_frequency = 2000;
+
+
+    WL_Ising WL_instance(params_test_adaptative,params_ds,params_phy,ms_controller_params,ms_params);
+    WL_instance.run_WL(num_steps);
+
+
+    //save results
+    std::string filename = params.get_filename();
+
+    //last snapshot:
+    auto last_snap = WL_instance.get_snapshots()[WL_instance.get_snapshots().size()-1];
+
+    //utility class to serialze results
+    WL_stats_serializer serializer;
+
+    //save the final histogram
+    std::string histogram_filename = params.output_prefix+"histogram_" + filename;
+    serializer.save_histogram(histogram_filename,last_snap);
+
+    //save the connetivity graph
+    std::string connectivity_filename = params.output_prefix+"connectivity_" + filename;
+    serializer.save_connectivity(connectivity_filename,last_snap);
+
+    //save climbs and descents
+    std::string climbs_filename = params.output_prefix+"climbs_" + filename;
+    std::string descents_filename = params.output_prefix+"descents_" + filename;
+    serializer.save_climbs(climbs_filename,last_snap);
+    serializer.save_climbs(descents_filename,last_snap);
+
+}
+
+int main(int argc, char* argv[]){
+
+    namespace po = boost::program_options;
+
+    Parameters params;
+
+
+    po::options_description desc("Allowed options");
+    desc.add_options()
+            ("help,h", "produce help message")
+            ("num_steps,n", po::value<uint64_t>(&params.num_steps)->default_value(1000000),  "number of steps")
+            ("flat_hist", po::value<double>(&params.flat_hist)->default_value(0.1), "flat histogram threshold")
+            ("output_prefix", po::value<std::string>(&params.output_prefix)->default_value(""), "prefix to put in front of output files")
+            ;
+
+    po::variables_map vm;
+    po::store(po::parse_command_line(argc, argv, desc), vm);
+    po::notify(vm);
+
+    if (vm.count("help")) {
+        std::cout << desc << "\n";
+        return 1;
+    }
+
+    run(params.num_steps,params);
+}
+
+\endverbatim
 \sbl_end_package_user_manual{Wang_Landau}
 */
 
