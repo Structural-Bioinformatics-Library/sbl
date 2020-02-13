@@ -224,14 +224,67 @@ at intervals that scales exponentially with time for log plots.
 \section sec-WL-pb Wang-Landau: python bindings
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-
 \subsection sec-WL-pb-how python bindings proposed
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+This package provides a high level python binding to the underlying C++ classes. For a
+detailed explanation of thoses classes, see the C++ section.
 
-\subsection sec-WL-pb-use-case-one Use case one
+In a nutshell, the python binding:
+\li allows user defined physical systems
+\li provides a fixed move set: No Overstep With Cone combined with a Gaussian proposal for exploration.
+The parameters of the move set can be defined in Python
+\li provides a fixed WL Data structure that allows numerical integration 
+\li provides bindings to internal data structures to analyse results
+
+\subsection sec-WL-pb-use-case-one Physical system: Energy well
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\subsection sec-WL-pb-use-case-two Use case two
+A simple energy well physical system:
+\verbatim
+import WLPython
+
+def E(x):
+	e = 0
+	for xi in x:
+		e = e + xi*xi
+	return e
+
+def gradE(x):
+	g = np.copy(x)
+	for i in range(len(x)):
+		g[i] = 2*x[i]
+	return g
+
+def boundary(x):
+	return E(x) < 1
+
+def initial_conformation():
+	return np.array([0.1,0])
+
+physical_system_params = WLPython.Physical_System_Params()
+physical_system_params.energy_func = E
+physical_system_params.grad_func = gradE
+physical_system_params.boundary_func = boundary
+physical_system_params.dimension = 2
+physical_system_params.initial_conformation_func = initial_conformation    
+\endverbatim
+
+creating the other parameters (with default values) required for Wang-Landau to run:
+\verbatim
+wl_params = WLPython.WL_Params()
+ds_params = WLPython.DS_Params()
+ms_params = WLPython.Combined_MS_Params()
+ms_controller_params = WLPython.Combined_MS_Controller_Params()
+\endverbatim
+
+Launching the simulation for 100000 steps:
+\verbatim
+WLPython.run_WL(100000,wl_params,ds_params,physical_system_params,ms_params,ms_controller_params)
+\endverbatim
+
+TODO: analyse results
+
+\subsection sec-WL-pb-use-case-two Numerical integration
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
@@ -316,8 +369,9 @@ See \cite  chevallier2018wang-landau for details.
 \section sec-WL-cpp-use-cases C++ use cases
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\subsection sec-WL-cpp-use-case-one Use case one
+\subsection sec-WL-cpp-use-case-one Physical System: energy well
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\include "Wang_Landau\isotrop_energy_well_physical_system.hpp"
 
 \subsection sec-WL-cpp-use-case-two Use case two
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
