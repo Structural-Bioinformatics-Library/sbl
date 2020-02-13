@@ -556,7 +556,8 @@ The Ising model is discrete therefore a custom move set has to be defined. For t
 the WL_Simulation class will not be used since it was designed around the predefined continuous move sets.
 Besides, it allows us to see how to set up Wang_Landau for start to finish.
 
-First we define the Ising Physical System for a 2D grid of size L:
+First we define the Ising Physical System for a 2D grid of size L. Each vertex has a +1 or -1 label and
+the energy is given by the sum over every vertex of the product of labels with neighbors.
 \verbatim
 template <int L>
 class Spin_Physical_System
