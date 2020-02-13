@@ -56,7 +56,7 @@ namespace SBL
       }
 
       template <class OutputIterator>
-      inline Score_type operator()(const Particle_container& one, const Particle_container& two, OutputIterator out) const
+      inline Score_type operator()(const Particle_container& one, const Particle_container& two, OutputIterator out, unsigned verbose = 0, std::ostream& log = std::cout) const
       {
         Score_type score = 0;
         

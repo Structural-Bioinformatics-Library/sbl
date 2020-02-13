@@ -1,0 +1,588 @@
+
+%% sec:General macros for code and algos
+%% sec:Research groups, teams, projects
+%% sec:ABS research topics
+%% sec:ABS PhD thesis topics
+%% sec:ABS software
+%% sec:Names
+%% sec:Computer science
+%% sec:Graph theory
+%% sec:Computational geometry
+%% sec:Computational topology
+%% sec:Computer graphics
+%% sec:Statistics
+%% sec:Chemistry and biochemistry
+
+
+
+
+%% sec:General macros for code and algos
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+% removed \text{}
+\newcommand{\codec}[1]{{\tt \text{#1}}} %code convention: definition
+\newcommand{\codecx}[1]{{\tt \text{#1}}\xspace} %code convention
+\newcommand{\codectt}[1]{{\tt \text{#1}}} %code convention
+%%\newcommand{\codec}[1]{{\sc \text{#1}}\xspace} %code convention
+
+%% xfc: not so easy. check stackexchange !
+\newcommand{\exampleandcode}[1]{
+\begin{example}
+#1\\
+%%
+Latex code:
+\begin{lstlisting}
+#1
+\end{lstlisting}
+\end{example}
+}
+
+
+
+%% sec:Research groups, teams, projects
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% Inria - UCA names
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+\newcommand{\crisam}{Inria Sophia-Antipolis - M\'editerran\'ee\xspace}
+\newcommand{\inria}{\codecx{Inria}\xspace}
+\newcommand{\inra}{\codecx{INRA}\xspace}
+\newcommand{\inriacol}{\colorbox{cyan!30}{\textsc{Inria}}}
+\newcommand{\inracol}{\colorbox{green!20}{\textsc{INRA}\xspace}}
+
+\newcommand{\cotedazur}{C\^ote d'Azur\xspace}
+\newcommand{\uca}{Universit\'e C\^ote d'Azur\xspace}
+\newcommand{\ucainria}{Universit\'e C\^ote d'Azur, Inria, France\xspace}
+\newcommand{\ucainrialong}{Universit\'e C\^ote d'Azur, Inria. 2004 route des Lucioles, F-06902 Sophia Antipolis\xspace}
+\newcommand{\ucainriawa}{\ucainrialong}
+
+\newcommand{\inriauca}{\ucainria}
+\newcommand{\inriaucawa}{\ucainrialong}
+
+\newcommand{\threeialong}{Institut d'Intelligence Artificielle (3IA) C\^ote d'Azur\xspace}
+\newcommand{\threeiashort}{3IA C\^ote d'Azur\xspace}
+
+\newcommand{\ucajedi}{\ensuremath{\text{UCA}^{JEDI}}\xspace}
+
+%% Groups
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+\newcommand{\prisme}{\codecx{PRISME}}
+
+\newcommand{\geometrica}{\codecx{GEOMETRICA}}
+\newcommand{\datashape}{\codecx{DataShape}}
+\newcommand{\gudhi}{\codecx{Gudhi}}
+\newcommand{\athena}{\codecx{Athena}}
+
+
+\newcommand{\abs}{\codecx{ABS}}
+\newcommand{\titane}{\codecx{TITANE}}
+\newcommand{\msvision}{\codecx{MSVision}}
+
+\newcommand{\coati}{\codecx{COATI}}
+\newcommand{\genscale}{\codecx{GenScale}}
+\newcommand{\nanod}{\codecx{Nano-D}}
+\newcommand{\capsid}{\codecx{CAPSID}}
+\newcommand{\amib}{\codecx{AMIB}}
+\newcommand{\matherials}{\codecx{Matherials}}
+
+\newcommand{\inravimlong}{Unit\'e de recherche en virologie et immunologie  mol\'eculaires\xspace}
+
+\newcommand{\pasteurparis}{Unit\'e de virologie structurale - Institut Pasteur Paris, and CNRS UMR 3569, France}
+\newcommand{\pasteurpariswa}{Unit\'e de virologie structurale - Institut Pasteur Paris, and CNRS UMR 3569, 
+25-28 Rue du Docteur Roux, F-75724 Paris Cedex 15, France.}
+
+
+%% Projects
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+\newcommand{\cglFull}{Computational Geometric Learning\xspace} 
+\newcommand{\cglshort}{CGL\xspace} 
+\newcommand{\flupol}{FluPol\xspace}
+\newcommand{\ucancer}{UCancer\xspace}
+
+%% sec:ABS research topics
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% WP foundations
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+\newcommand{\WPFoundations}{Algorithmic foundations\xspace}
+\newcommand{\WPFoundationsCap}{Algorithmic Foundations\xspace}
+
+\newcommand{\topicDiffGeom}{Applied differential geometry\xspace}
+\newcommand{\topicCompTopo}{Computational topology and Morse theory\xspace}
+
+\newcommand{\topicSMDA}{Shape reconstruction and data analysis\xspace}
+\newcommand{\topicStats}{Novel statistical tools to analyze biomolecular signals\xspace}
+
+% WP  atomic resolution
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+\newcommand{\WPAtomic}{Modeling atomic resolution macromolecular complexes\xspace}
+\newcommand{\WPAtomicCap}{Modeling Atomic Resolution Macromolecular Complexes\xspace}
+
+\newcommand{\topicFlexibility}{Modeling macro-molecular flexibility\xspace}
+\newcommand{\topicComplexes}{Modeling complexes and their interfaces\xspace}
+\newcommand{\topicImmunology}{Modeling in immunology\xspace}
+\newcommand{\topicImmunoCap}{Modeling in Immunology\xspace}
+\newcommand{\topicVirology}{Modeling in virology\xspace}
+
+% WP  large assemblies
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+\newcommand{\WPLargeAssemblies}{Modeling large macromolecular assemblies\xspace}
+
+\newcommand{\topicRDI}{Reconstruction by data integration\xspace}
+\newcommand{\topicMassSpec}{Analyzing mass spectrometry data\xspace}
+
+% WP applications
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+\newcommand{\WPApplications}{Applications in structural biology\xspace}
+\newcommand{\WPApplisCSBCap}{Applications in Structural Biology\xspace}
+
+% WP Software
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+\newcommand{\WPSoftware}{Software}
+
+
+%% sec:ABS PhD thesis topics
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+%% ongoing
+\newcommand{\todThesis}{Modeling the influenza polymerase: methods and applications\xspace}
+\newcommand{\msThesis}{Structural modeling of multidrug resistance transporters in cancer\xspace}
+\newcommand{\dbThesis}{Modeling macro-molecular motions\xspace}
+%%\newcommand{\dbThesis}{Combining dimensionality reduction and feature detection, with applications to molecular data analysis\xspace}
+
+%% interrupted: andrea roth
+\newcommand{\arThesis}{Biomolecular energy landscapes: sampling and characterization\xspace}
+
+%% done
+\newcommand{\acThesis}{Random walks for estimating the volume of  convex bodies  and densities of states in high dimensional spaces\xspace}
+\newcommand{\acThesisFr}{Marches aléatoires pour l'estimation du volume de convexes et de densités d'états en grande dimension\xspace}
+
+\newcommand{\rtThesis}{Mixed sequence-structure based analysis of proteins, with applications to functional annotations\xspace}
+\newcommand{\smThesis}{Modeling the antibody response: from the   structure of immunoglobulins - antigen complexes to the clonal   complexity of heavy chain repertoires\xspace}
+\newcommand{\alThesis}{Nonparametric methods for learning and detecting multivariate statistical dissimilarity\xspace}
+\newcommand{\daThesis}{Topics in mass spectrometry based structure  determination\xspace}
+\newcommand{\mpThesis}{Geometry of surfaces: from the estimation of   local differential quantities to the robust extraction of global differential features\xspace}
+\newcommand{\tdThesis}{Assessing the Reconstruction of  Macro-molecular Assemblies: the Example of the Nuclear Pore Complex\xspace}
+\newcommand{\slThesis}{Arrangements of Circles on a   Sphere:  Algorithms and Applications to molecular models represented by union of balls\xspace}
+
+%% sec:ABS software
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\newcommand{\cecill}{\codecx{CeCILL}}
+
+%% describing classes: cf Tom's thesis
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+\newcounter{classd}%class description
+
+%% non template class, just the name
+%\newcommand{\classname}[3]
+\newcommand{\ABSclassname}[3]
+{\refstepcounter{classd}\label{#1}
+{\noindent $\triangleright$  \underline{Class description:} \arabic{classd}}\\
+\noindent $\triangleright$ {\tt #2}\\
+{$\rightarrow$ {\em Description:} #3}
+}
+
+%% 
+%% template class description, simple
+%% label / templates / class name / description
+%%\newcommand{\classshort}[4]
+\newcommand{\ABSclassshort}[4]
+{\refstepcounter{classd}\label{#1}
+{\noindent $\triangleright$  \underline{Class description:} \arabic{classd}}\\
+{\tt template $<$#2$>$} {\tt #3}\\
+{$\rightarrow$ {\em Description:} #4}
+}
+
+%% template class description, 4 arguments:
+% label / templates / class name / models for templates / class description
+\newcommand{\classlong}[5]
+{\refstepcounter{classd}\label{#1}
+{\noindent $\triangleright$  \underline{Class description:} \arabic{classd}}\\
+{\tt template $<$#2$>$} {\tt #3}\\
+{$\rightarrow$ {\em Models:} #4}\\
+{$\rightarrow$ {\em Description:} #5}
+}
+
+
+%% macros for ABS-applications
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+\newcommand{\nuagespc}{\codecx{Nuages-PointCloud}}
+
+
+%% macros for Conformational Analysis
+
+\newcommand{\greedysel}{\codecx{Greedy-SEL}}
+
+\newcommand{\statsgen}{\codecx{Stats\_gen}}
+\newcommand{\dmapsegmenter}{\codecx{Dmap-segmenter}}
+\newcommand{\dmapseg}{\codecx{Dmap-segmenter}}
+
+
+\newcommand{\tomdes}{\codecx{TOM-designer}}
+\newcommand{\tomdesigner}{\codecx{TOM-designer}}
+\newcommand{\hdengine}{\codecx{HD-engine}}
+\newcommand{\graphmat}{\codecx{Graph-matcher}}
+\newcommand{\graphmatcher}{\graphmat}
+
+\newcommand{\hdmorse}{\codecx{HD-Morse}}
+\newcommand{\hdmorsep}{\codecx{HD-Morse-persistence}}
+\newcommand{\landsketch}{\codecx{Land-sketch}}
+\newcommand{\flexit}{\codecx{FlexIt}}
+
+\newcommand{\palse}{\codecx{PALSE}}
+\newcommand{\dimovo}{\codecx{DiMoVo}}
+\newcommand{\vorscore}{\codecx{VorScore}}
+
+\newcommand{\tstfeed}{\codecx{TST-feedback}}
+\newcommand{\classific}{\codecx{ClassifIC}}
+
+\newcommand{\addict}{\codecx{addict}}
+\newcommand{\msaddict}{\codecx{MS-addict}}
+\newcommand{\msconnect}{\codecx{MS-connect}}
+
+\newcommand{\algoSamsdiag}{\codecx{SaMSDiag}}
+\newcommand{\algokmeans}{\codecx{k-means}}
+\newcommand{\algoKmeans}{\codecx{k-means}}
+\newcommand{\kmeanspp}{\codecx{k-means++}}
+
+%% Persistent LEvel Set Extraction
+\newcommand{\algoPlese}{\codecx{PLeSE}}
+\newcommand{\etpa}{\codecx{ETPA}}
+\newcommand{\tapenade}{\codecx{Tapenade}}
+\newcommand{\unidec}{\codecx{UniDec}}
+
+
+
+%% sec:Names
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\newcommand{\grobner}{Gr\"obner\xspace}
+\newcommand{\mobius}{M\"obius\xspace}
+
+\newcommand{\frederic}{Fr\'ed\'eric\xspace}
+\newcommand{\frederict}{Fr\a'ed\a'eric\xspace}
+\newcommand{\remi}{R\'emi\xspace}
+
+
+\newcommand{\joel}{Jo\"el\xspace}
+\newcommand{\noel}{No\"el\xspace}
+\newcommand{\seb}{S\'ebastien\xspace}
+\newcommand{\cortes}{Cort\'es\xspace}
+\newcommand{\bocker}{B\"ocker\xspace}
+\newcommand{\lheritier}{Lh\'eritier\xspace}
+\newcommand{\meline}{M\'elin\'e\xspace}
+\newcommand{\frechet}{Fr\'echet\xspace}
+
+\newcommand{\grunwald}{Gr\"unwald\xspace}
+\newcommand{\boruvka}{Bor\r{u}vka\xspace}
+
+%% sec:Computer science
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% languages - environments
+\newcommand{\python}{\codecx{Python}}
+
+%% algos
+\newcommand{\gmpfr}{\codecx{Gmpfr}}
+\newcommand{\mpfr}{\codecx{Mpfr}}
+
+%% cpp
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+\newcommand{\boostlong}{BOOST C++ libraries\xspace}
+\newcommand{\boostweb}{\url{http://www.boost.org}}
+
+%% math software
+\newcommand{\sage}{\codecx{SAGE}}
+
+
+
+%% sec:Graph theory
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% Project D-family matching
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+\newcommand{\Kcut}{K-way cut \xspace}
+\newcommand{\kStablePartitionMatching}{stable-family-matching}
+\newcommand{\kStablePartitionGraphMatching}{stable-family-graph-matching}
+
+
+\newcommand{\FM}{family-matching}
+\newcommand{\FGM}{family-graph-matching}
+\newcommand{\dfam}{$D$-family-matching\xspace}
+\newcommand{\dfampb}{$D$-\FM~problem\xspace}
+
+% D-family matching where the diameter constraint is put in exponent
+\newcommand{\dfmatching}[1]{ \mathcal{S}^{D=#1} }
+% D-family matchings of a graph passed as argument
+\newcommand{\dfmatchings}[1]{ \mathcal{S}_{D}(#1)}
+
+%% scores
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+%% always take one arg: the partition matching
+%% old \newcommand{\optimal}{\Phi}
+%\newcommand{\optimal}{\Phi}
+
+% score of a D family matching
+\NewDocumentCommand\scoreDFM{g}{%
+\IfNoValueTF{#1}
+{\Phi(\calS)}
+{\Phi(#1)}
+}
+
+%% opt score for a given D, defined from the maximum of the scoredfmatching
+%% always takes 2 args: D and the graph
+%%\newcommand{\optimalD}[1]{\Phi_{#1}}
+\newcommand{\scoreOpt}[2]{\Phi_{#1}(#2)}
+
+
+%% family mathing normalized score
+% \NewDocumentCommand\fmnscore{g}{%
+% \IfNoValueTF{#1}{\ensuremath{\phi_N}\xspace}{\ensuremath{\phi_{#1}}}\xspace}
+\newcommand{\scoreNorm}{\ensuremath{s_{\Phi}}}
+
+%% variation of information normalized score
+% \NewDocumentCommand\vinscore{g}{%
+% \IfNoValueTF{#1}{\ensuremath{\nu_N}\xspace}{\ensuremath{\nu_{#1}}}\xspace}
+\newcommand{\scoreVINF}{\ensuremath{s_{VI}}}
+\newcommand{\bigweight}{\ensuremath{W}}
+
+
+%% algorithms
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+%% For recursions and poly time algorithms
+\newcommand{\scoreD}[1]{\Psi_{#1}}
+\newcommand{\scoreP}{\Psi}
+
+% \newcommand{\mstGD}{\ensuremath{MST(G, D)}\xspace}
+% \newcommand{\rstGD}{\ensuremath{RST(G, D)}\xspace}
+% \newcommand{\hystGD}{\ensuremath{HyST(G, D)}\xspace}
+\newcommand{\stsGD}{\ensuremath{STS(G, D)}\xspace}
+
+
+%% Project Random walks - project PPI
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+%% default is no norm: opt-mandatory as []{}
+% O{} : opt arg passed as [], with defaul value  nothing
+% g: opt arg passed with {} ... no default since If tested
+%% graph random walk stationary distribution
+\NewDocumentCommand\grwsd{O{} g}{%
+\pi
+\IfValueTF{#1}{_{#1}}{}
+\IfValueTF{#2}{(#2)}{}
+}
+%\newcommand{\grwncoeff}[1]{N(#1)}
+
+% source hit vector
+\NewDocumentCommand\grwHitVec{O{} g}{%
+H
+\IfValueTF{#1}{_{#1}}{}
+\IfValueTF{#2}{(#2)}{}
+}
+
+% source score vector
+\NewDocumentCommand\grwScoreVec{O{} g}{%
+S
+\IfValueTF{#1}{_{#1}}{}
+\IfValueTF{#2}{(#2)}{}
+}
+
+
+%% sec:Computational geometry
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% CGAL
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+\newcommand{\cgal}{\codecx{CGAL}}
+\newcommand{\cgalshort}{\codecx{CGAL}}
+\newcommand{\cgallong}{\codecx{Computational Geometry Algorithms Library}}
+\newcommand{\cgalweb}{\url{http://www.cgal.org}}
+
+%% Nearest neighbors
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+\newcommand{\NN}[2]{\text{NN}(#1,#2)}
+
+% colinearity index used for random projection trees
+\newcommand{\collindex}[1]{\text{coll}(#1)}
+
+% sorted nearest neighbors
+\newcommand{\nnqp}[1]{\ensuremath{p_{(#1)}}}
+\newcommand{\nnqx}[1]{\ensuremath{x_{(#1)}}}
+
+
+\newcommand{\aesa}{\codec{AESA}}
+\newcommand{\laesa}{\codec{LAESA}}
+
+\newcommand{\buildkdTree}{\codec{build\_kdTree}}
+\newcommand{\RPTree}{\codec{build\_RPTree}}
+\newcommand{\buildMetricTree}{\codec{build\_MetricTree}}
+
+\newcommand{\defeatSearch}{\codec{defeatist\_search\_kdTree}}
+\newcommand{\descendSearch}{\codec{descending\_search\_kdTree}}
+\newcommand{\prioritySearch}{\codec{priority\_search\_kdTree}}
+
+\newcommand{\searchMetricTree}{\codec{search\_MetricTree}}
+
+
+% projection for generalized NN problem
+\NewDocumentCommand\pibest{g}{%
+\IfNoValueTF{#1}
+{{\pi_{best}}}
+{{\pi_{best}}(#1)}
+}
+
+\newcommand{\Dmin}{D_{min}}
+\newcommand{\Dmax}{D_{max}}
+\newcommand{\contrasta}{\text{Contrast}_a}
+\newcommand{\contrastr}{\text{Contrast}_r}
+
+%% sec:Computational topology
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% sec:Computer graphics
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% sec:Statistics
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\newcommand{\sklearn}{\codecx{Sklearn}}
+\newcommand{\algoIsomap}{\codecx{ISOMAP}}
+\newcommand{\algoTomato}{\codecx{Tomato}}
+\newcommand{\algotomato}{\codecx{Tomato}}
+
+\newcommand{\algoLASSOlong}{Least Absolute Shrinkage and Selection  Operator\xspace}
+\newcommand{\algolassolong}{\algoLASSOlong\xspace}
+\newcommand{\algoLASSO}{\text{LASSO}\xspace}
+\newcommand{\algolasso}{\text{LASSO}\xspace}
+
+
+%% sec:Chemistry and biochemistry
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+%% systems
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+\newcommand{\patched}{Patched\xspace}
+\newcommand{\acra}{AcrA\xspace}
+\newcommand{\acrb}{AcrB\xspace}
+\newcommand{\tolc}{TolC\xspace}
+\newcommand{\npco}{NPC1\xspace}
+
+\newcommand{\metenk}{Metenkephalin\xspace}
+
+\newcommand{\hemag}{hemagglutinin\xspace}
+
+
+\newcommand{\Hemog}{Hemoglobin\xspace}
+\newcommand{\hemog}{hemoglobin\xspace}
+\newcommand{\hemogchains}[2]{\alpha_{#1}\beta_{#2}}
+\newcommand{\hemogonetwo}{\ensuremath{\hemogchains{1}{2}}}
+
+% new states for hemoglobin; arg is the state of the tetramer
+% \newcommand{\hemogflp}{FL+}
+% \newcommand{\hemoghlm}{HL-}
+% \newcommand{\hemoghlp}{HL+}
+\NewDocumentCommand\hemogflp{g}{%
+\IfNoValueTF{#1}
+{FL+}{FL+[#1]}
+}
+\NewDocumentCommand\hemoghlm{g}{%
+\IfNoValueTF{#1}
+{HL-}{HL-[#1]}
+}
+\NewDocumentCommand\hemoghlp{g}{%
+\IfNoValueTF{#1}
+{HL+}{HL+[#1]}
+}
+
+\newcommand{\doxo}{Doxorubicin\xspace}
+
+
+%% sequences
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+\newcommand{\pfam}{\codecx{Pfam}}
+\newcommand{\uniprot}{\codecx{UniProtKB}}
+\newcommand{\trembl}{\codecx{TrEMBL}}
+\newcommand{\swissprot}{\codecx{Swiss-Prot}}
+\newcommand{\shogun}{\codecx{Shogun}}
+
+\newcommand{\prositeprof}{\codecx{Prosite profiles}}
+\newcommand{\muscle}{\codecx{MUSCLE}}
+\newcommand{\clustalomega}{\codecx{Clustal-Omega}}
+
+\newcommand{\hmmer}{\codecx{HMMER}}
+\newcommand{\hhsuite}{\codecx{HHsuite}}
+\newcommand{\hhpred}{\codecx{HHpred}}
+\newcommand{\phoebius}{\codecx{Phoebius}}
+
+
+%% structure
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+\newcommand{\pymol}{\codecx{PyMol}}
+\newcommand{\vmd}{\codecx{VMD}}
+
+
+\newcommand{\amber}{\codecx{AMBER}}
+\newcommand{\charmm}{\codecx{CHARMM}}
+\newcommand{\martini}{\codecx{MARTINI}}
+\newcommand{\gromacs}{\codecx{gromacs}}
+\newcommand{\opep}{\codecx{OPEP}}
+\newcommand{\rosetta}{\codecx{Rosetta}}
+\newcommand{\modeller}{\codecx{MODELLER}}
+\newcommand{\phobius}{\codecx{Phobius}}
+
+\newcommand{\deepmind}{\codecx{Deepmind}}
+\newcommand{\alphafold}{\codecx{AlphaFold}}
+
+\newcommand{\gmin}{\codecx{gmin}}
+\newcommand{\gminweb}{\codecx{http://www-wales.ch.cam.ac.uk/GMIN/}}
+
+\newcommand{\scipion}{\codecx{Scipion}}
+
+
+\newcommand{\imp}{\codecx{IMP}}
+\newcommand{\emma}{\codecx{EMMA}}
+
+\newcommand{\crubbar}{\codecx{CRUBBAR}}
+
+
+%% DB
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+%\newcommand{\imgtSdb}{IMGT/3Dstructure-DB}
+%\newcommand{\imgtdb}{IMGT/3Dstructure-DB}
+%\newcommand{\imgtStruct}{IMGT/3Dstructure-DB}
+\newcommand{\imgtsdb}{IMGT/3Dstructure-DB\xspace}
+
+\newcommand{\ncbi}{\codecx{NCBI}}
+\newcommand{\ncbitaxo}{\codecx{NCBI Taxonomy}}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

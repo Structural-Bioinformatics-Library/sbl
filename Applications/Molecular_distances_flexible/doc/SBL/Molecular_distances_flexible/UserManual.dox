@@ -479,7 +479,7 @@ There are two different modules used among the three workflows :
 \li SBL::Modules::T_Subdomain_comparator_module<\sbl_tparam{ModuleTraits}> is used in the \eql{\sblrmsdflexconf} and \eql{\sblrmsdflexprotkpax}  and \eql{\sblrmsdflexprotapurva}
 executables.
 It simply instantiates the pairwise comparisons between all the specified labels. In the former case, it uses the trivial identity alignment
-(from the ModuleTraits class), in the latter case, it uses  \sbl_ref_package{Apurva}.
+(from the ModuleTraits class), in the latter case, it uses  \sbl_ref_package{Apurva} or \latex{\kpax} from \sbl_ref_package{Iterative_alignment}.
 
 \li SBL::Modules::T_RMSD_comb_for_motifs_module<\sbl_tparam{ModuleTraits}> is used in \eql{\sblrmsdflexmot}. See \sbl_ref_package{Molecular_distances} for more details.
 
@@ -495,6 +495,16 @@ T_Local_structural_comparison_workflow:
 
 \dotfile "sbl-rmsd-flexible-proteins__workflow.dot"
 
+\subsection sec-Molecular_distances_flexible-kpax Implementation using Kpax
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+We note in passing that the implementation of
+\eql{\sblrmsdflexprotkpax} is done as follows: this package
+i.e. \sbl_ref_package{Molecular_distances_flexible} defines in the
+file Structure_for_kpax.hpp the structure which is used to
+instantiate \latex{\kpax} from package \sbl_ref_package{Iterative_alignment}; in turn, 
+ \latex{\kpax} uses  alignment data structures from
+\sbl_ref_package{Alignment_engines}.
 
 \section sec-Molecular_distances_flexible-using-jupyter   Jupyter demo
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}

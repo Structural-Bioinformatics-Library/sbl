@@ -7,8 +7,278 @@ from SBL import SBL_pytools
 from SBL_pytools import SBL_pytools as sblpyt
 
 import numpy as np
+import shutil
 
-# Class parsing the results of a structural-motifs run, and storing all the information
+# todo:  check aligner vs aligner_exe
+
+#i################################################################################
+# Utilities: options and directories
+#i################################################################################
+# smgo
+class Structural_motifs_general_options:
+
+    # Map of default options
+    def __init__(self):
+        self.options = {
+            # Input
+            "input_dir" : "",
+            "input_list" : "",
+
+            # PDB files
+            "occupancy" : 4,
+
+            # Algo used and options
+            "mode" : "proteins-kpax",
+
+            "use_sfd" : False,
+            "min_motif_size" : 10,
+            "lrmsd_ratio" : 0.8,
+            "pd_dist_threshold" : 0.8,
+            "show_diagrams" : False,
+            "odir_root" : "results",
+
+            # General
+            "verbose" : False,
+            "dry" : False
+        }
+        self.modes = {"conformations", "proteins-kpax", "proteins-apurva", "proteins-two", "proteins-three"}
+        self.update_mode(self.options["mode"])
+
+    def __str__(self):
+        return str(self.options)
+
+    # Modes: conformations,  proteins-kpax, proteins-apurva, proteins-two (ie kpax+apurva), proteins-three (ie kpax+apurva+fatcat)"
+    def update_mode(self, mode):
+        if not mode in self.modes: sys.exit( ("Unknow mode %s" % mode) )
+        self.options["mode"] = mode
+
+        if mode == "conformations":
+            self.options["aligner"] = "identity"
+            self.options["exe"] = shutil.which("sbl-structural-motifs-conformations.exe")
+
+        elif mode == "proteins-kpax":
+            self.options["aligner"] = "kpax"
+            self.options["exe"] = shutil.which("sbl-structural-motifs-chains-kpax.exe")
+
+        elif mode == "proteins-apurva":
+            self.options["aligner"] = "apurva"
+            self.options["exe"] = shutil.which("sbl-structural-motifs-chains-apurva.exe")
+
+        else:
+            print("To be implemented"); sys.exit()
+
+
+    def get(self, key):
+        if key in self.options.keys():
+            return self.options[key]
+        else:
+            print( ("Unknown key %s" % key) )
+            sys.exit()
+            return ""
+
+    def set(self, key, value):
+        if key in self.options.keys():
+            self.options[key] = value
+        else:
+            print( ("Unknown key %s" % key) )
+            sys.exit()
+
+
+    # Options passed from the command line
+    def update_options(self, options_map):
+
+        # Checking options
+        old_keys = set(self.options.keys())
+        new_keys = set(options_map.keys())
+
+        if len(list(new_keys - old_keys)):
+            print( "options introduced, exiting:", new_keys-old_keys )
+            sys.exit()
+
+        # Update values and check that no keys were introduced
+        self.options.update( options_map )
+
+        self.update_mode(self.options["mode"])
+
+
+    def prepare_directories(self, t):
+        pdb1 = os.path.split(t[0])[1]; chain1 = t[1];
+        pdb2 = os.path.split(t[2])[1]; chain2 = t[3]
+        pdbid1 = re.sub(".pdb", "", os.path.split(pdb1)[1])
+        chain1 = chain1
+
+        pdbid2 = re.sub(".pdb", "", os.path.split(pdb2)[1])
+        chain2 = chain2
+
+        pdbid1_pdbid2 = "%s-%s" % (pdbid1, pdbid2)
+
+        cd_sfd_tag = "cd"
+        if self.options.get("use_sfd"):
+             cd_sfd_tag = "sfd"
+        odir = "%s/%s-%s/%s-%s--%s-%s" % (self.options["odir_root"], self.options.get("aligner"), cd_sfd_tag, pdbid1, chain1, pdbid2, chain2)
+        if os.path.exists(odir):
+            os.system( ("rm %s" % odir) )
+        os.system( ("mkdir -p %s" % odir) )
+        return (pdbid1_pdbid2, odir)
+
+
+#i################################################################################
+# Class processe a tuple (pdb1, chain1, pdb2, chain2)
+#i################################################################################
+class Structural_motifs_res_triple:
+    def __init__(self,  aligner, pdb1_pdb2, odir):
+        self.aligner = aligner
+        self.pdb1_pdb2 =  pdb1_pdb2
+        self.odir =  odir
+
+    def __str__(self):
+        return "Res-triple:<%s|%s|%s>" % (self.aligner, self.pdb1_pdb2, self.odir)
+
+
+    def dump(self):
+        print("\nRes-triple:")
+        print("Aligner:", self.aligner)
+        print("Concatenation of pdb ids:", self.pdb1_pdb2)
+        print("Output directory:", self.odir)
+
+
+# Nb: individual calculation requires the input dir and the 4-tuple, independently
+class Structural_motifs_computer_for_pair:
+
+    def __init__(self,  sm_gen_options):
+        self.smgo = sm_gen_options
+
+       # shared directory for plots
+        self.odir_plots = "%s/plots"  % self.smgo.get("odir_root")
+        if not os.path.exists(self.odir_plots):
+            os.system( ("mkdir -p %s" % self.odir_plots) )
+
+    def process_two_structures(self, t):
+        # output directory
+        pdb1 = t[0]; chain1 = t[1]; pdb2 = t[2]; chain2 = t[3]
+
+        (pdbid1_pdbid2, odir) = self.smgo.prepare_directories(t)
+        #sys.exit( ("finally %s %s" % (pdbid1_pdbid2, odir) ) )
+
+        # run command
+        cmd = "%s  --motif-size %s --lrmsd-threshold %s" % \
+            (self.smgo.get("exe"), self.smgo.get("min_motif_size"), self.smgo.get("lrmsd_ratio"))
+
+        # PDB loader: occupancy policy
+        cmd += " --allow-incomplete-chains -p %s" % self.smgo.get("occupancy")
+
+        # chains
+        cmd += " --pdb-file %s/%s --chains %s --pdb-file %s/%s --chains %s --directory-output %s  --module-uid --log" % \
+        (self.smgo.get("input_dir"), pdb1, chain1, self.smgo.get("input_dir"), pdb2, chain2, odir)
+
+        # nb: for CD: PD are identiical, so that we compare the same points of the PD -> dist-threshold = 0
+        if self.smgo.get("use_sfd"):
+            cmd += " --use-sfd-filtration"
+
+        if self.smgo.get("show_diagrams"):
+            cmd += " --show-diagrams"
+
+        print(cmd)
+        if self.smgo.get("dry"):
+            sys.exit()
+        if self.smgo.get("verbose"):
+            print("Executing ",cmd)
+        os.system(cmd)
+
+        # list output files
+        cmd = "ls %s" % odir
+        ofnames = os.popen(cmd).readlines()
+        log_fn = sblpyt.find_file_in_output_directory("log.txt",  odir)
+        print("Log file:", log_fn)
+
+        return Structural_motifs_res_triple(self.smgo.get("aligner"), pdbid1_pdbid2, odir)
+
+    def process_two_structures_several_aligners(self, t):
+        res_triples = []
+        for aligner in self.aligners:
+            if aligner == "kpax":
+                self.smgo.set("exe",  "sbl-structural-motifs-chains-kpax.exe")
+                (pdbid1_pdbid2, odir) = self.process_two_structures(t)
+                odirs.append( Structural_motifs_res_triple("kpax", pdbid1_pdbid2, odir) )
+            elif aligner == "apurva":
+                self.smgo.set("exe", "sbl-structural-motifs-chains-apurva.exe")
+                (pdbid1_pdbid2, odir) = self.process_two_structures(t)
+                odirs.append( Structural_motifs_res_triple("apurva", pdbid1_pdbid2, odir) )
+            elif aligner == "fatcat":
+                odirs.append( Structural_motifs_res_triple("fatcat", None, None) )
+        return res_triples
+
+
+
+            # # all aligners used: prepare aggregate figure
+            # scatter_plot_title = "%s-%s" % (self.pdbid1, self.pdbid2)
+            # ofn_scatter_plot = "%s/%s-%s-p%s.pdf" % (self.odir_plots, self.pdbid1, self.pdbid2, self.smgo.occupancy)
+            # motifs_sets = Structural_motifs_sets(ofn_scatter_plot)
+           # Structural_motifs_plot_utils.plot(motifs_sets, scatter_plot_title,  ofn_scatter_plot, self.smgo.show_diagrams)
+            # self.scatter_plots[pdbid1_pdbid2] = ofn_scatter_plot
+
+
+
+
+
+#i################################################################################
+# Process a list of pairs located in the given directory
+# Preparing the latex report
+#i################################################################################
+# todo: use  idir
+class Structural_motifs_computer_for_list:
+
+
+    def __init__(self, smgo): #,  idir, ifn_list):
+        self.smgo = smgo
+
+        self.tuples = []
+        self.res_triples = []
+
+    def __str__(self):
+        tmp = ""
+        for r in self.res_triples:
+            tmp += str(r) + "\n"
+        return tmp
+
+
+    def load_tuples_list(self):
+        ifn_list = self.smgo.get("input_list")
+        if not ifn_list: sys.exit("File not provided: use option -f")
+        lines  = open(ifn_list, "r").readlines()
+        for line in lines:
+            if re.search("^#", line): continue
+            aux = re.split("\s+", line.rstrip())
+            if len(aux) != 4:
+                print(line)
+                print(aux)
+                sys.exit("Expected per line: pdb1 chain1 pdb2 chain2")
+            # add the input directory
+            #bux = ("%s/%s" % (self.smgo.get("input_dir"), aux[0]), aux[1], "%s/%s" % (self.smgo.get("input_dir"), aux[2]), aux[3])
+            self.tuples.append( aux )
+
+
+    def run(self):
+        # list of cases to process: one case <=> one comparison
+        self.load_tuples_list()
+
+        # process all cases
+        sm_for_pairs = Structural_motifs_computer_for_pair(self.smgo)
+        for i in range(0, len(self.tuples)):
+            # todo: re-insert __several_aligners
+            #self.process_two_structures_several_aligners( self.tuples[i] )
+
+            res_triple = sm_for_pairs.process_two_structures( self.tuples[i] )
+            print(str(res_triple))
+            self.res_triples.append(res_triple)
+        #print(str(self.res_triples))
+        return self.res_triples
+
+    def get_res_triples(self):
+        return self.res_triples
+
+#i################################################################################
+# Class parsing the results of one structural-motifs run, and storing all the information
 #i################################################################################
 class Structural_motifs_parser:
 
@@ -164,10 +434,12 @@ class Structural_motifs_parser:
 
 
 # Motif collector
+# Uses one Structural_motifs_parser for each directory parsed
 #i################################################################################
-class Motifs_calculation_collector:
+class Structural_motifs_sets:
 
     ## since we do not have fatact
+    ## Static attribute of the class
     #i################################################################################
     fatcat_results = {
         "1FXI" : (63, 3.01),
@@ -182,51 +454,77 @@ class Motifs_calculation_collector:
         "1TIE" : (117, 3.05)
     }
 
-    def __init__(self, ofname_plot):
+    def __init__(self, res_triples_list):
         self.motifs = []
-        self.ofname_plot = ofname_plot
+
+        # Res_triple: Res_triple(aligner, pdbid1_pdbid2, odir)
+        self.res_triples_list = res_triples_list
+
+
+        # loading results from a lit of results_triple
+        for t in res_triples_list:
+            if t.aligner == "facat":
+                aux = re.split("-", t.pdbid1_pdbid2)
+                self.process_fatcat_entry(aux[1])
+            else:
+                self.collect_motifs_computed(t.odir)
 
     def get_motifs(self):
         return self.motifs
 
-    def process_alignment(self, odir):
+    # processes the output of our program
+    # was: process_alignment
+    def collect_motifs_computed(self, odir):
         mp = Structural_motifs_parser(odir)
         mp.load_motifs()
         self.motifs.append(mp)
 
-    def process_fatcat_entry(self, pdb1):
+    # for fatcat motifs only since we do not have the executable
+    # was process_fatcat_entry
+    def collect_motifs_fatcat(self, pdb1):
         mp = Structural_motifs_parser("irrelevant")
 
-        if re.sub(".pdb", "", pdb1)  in Motifs_calculation_collector.fatcat_results:
-            t = Motifs_calculation_collector.fatcat_results[re.sub(".pdb", "", pdb1) ]
+        # if re.sub(".pdb", "", pdb1)  in Structural_motifs_sets.fatcat_results:
+        #     t = Structural_motifs_sets.fatcat_results[re.sub(".pdb", "", pdb1) ]
+        #     mp.set_size_lrmsd_values( "fatcat", t[0], t[1] )
+        #     self.motifs.append(mp)
+        # else:
+        #     sys.exit( ("Following entry unknown in fatcat table %s" % pdb1) )
+
+        if pdb1 in Structural_motifs_sets.fatcat_results:
+            t = Structural_motifs_sets.fatcat_results[re.sub(".pdb", "", pdb1) ]
             mp.set_size_lrmsd_values( "fatcat", t[0], t[1] )
             self.motifs.append(mp)
         else:
             sys.exit( ("Following entry unknown in fatcat table %s" % pdb1) )
 
 
-# Structural motifs plotter
+
+
+
 #i################################################################################
-class Structural_motifs_plotter:
+# Structural motifs plot_utils
+#i################################################################################
+class Structural_motifs_plot_utils:
 
     Aligner_color = {"apurva":"red" , "kpax":"blue" , "fatcat":"green", "identity":"orange"}
 
     @staticmethod
     def get_color(aligner):
-        if aligner in Structural_motifs_plotter.Aligner_color:
-            return Structural_motifs_plotter.Aligner_color[aligner]
+        if aligner in Structural_motifs_plot_utils.Aligner_color:
+            return Structural_motifs_plot_utils.Aligner_color[aligner]
         else: sys.exit( ("Aligner %s unknown") % aligner )
 
     # aggregated scatter plot that may contain the results for several aligners
     @staticmethod
-    def plot(motifs_collector, title, ofname_scatter_plot, show_plot=True):
+    def scatter_plot_lrmsd_size(motifs_sets, title, ofname_scatter_plot, show_plot=True):
         plt.title(title)
 
         # successively add the data for all comparisons to the plot
-        motifs = motifs_collector.get_motifs()
+        motifs = motifs_sets.get_motifs()
         for mt in motifs:
 
-            color = Structural_motifs_plotter.get_color(mt.get_aligner())
+            color = Structural_motifs_plot_utils.get_color(mt.get_aligner())
             label_motifs = "%s motifs" % mt.get_aligner()
             #pdb.set_trace()
 
@@ -248,10 +546,10 @@ class Structural_motifs_plotter:
     # self.generate_hasse_pdf(odir, "hasse_diagram_one.dot", "one")
     # self.generate_hasse_pdf(odir, "hasse_diagram_two.dot", "two")
     @staticmethod
-    def generate_hasse_pdf(pdbid12, idir, aligner_tag, dot_suffix, dot_tag, odir):
+    def generate_hasse_pdf(pdbid12, idir, aligner, dot_suffix, dot_tag, odir):
         # generate the pdf file
         dot = sblpyt.find_file_in_output_directory(dot_suffix,  idir)
-        ofn_hasse_pdf = "%s-%s-hasse-%s.pdf" % (pdbid12, aligner_tag, dot_tag)
+        ofn_hasse_pdf = "%s-%s-hasse-%s.pdf" % (pdbid12, aligner, dot_tag)
         cmd = "dot %s -Tpdf -o %s/%s" % (dot, odir, ofn_hasse_pdf)
         os.system(cmd)
 
@@ -263,7 +561,10 @@ class Structural_motifs_plotter:
     @staticmethod
     def score_plot(odir):
         print("Score plot:")
-        score = np.loadtxt( ("%s/sbl-structural-motifs-conformations__1__score.txt" % odir), unpack=True)
+
+        ifn = sblpyt.find_file_in_output_directory("__score.txt", odir)
+        score = np.loadtxt(ifn, unpack=True)
+
         plt.plot(score)
         plt.xlabel('CA rank')
         plt.ylabel('s_ij')
@@ -273,8 +574,11 @@ class Structural_motifs_plotter:
     def CA_distance_plot(odir):
         print("CA distance plots:")
 
-        CA_one = np.loadtxt( ("%s/sbl-structural-motifs-conformations__1__CA_distance_one.txt" % odir), unpack=True)
-        CA_two = np.loadtxt( ("%s/sbl-structural-motifs-conformations__1__CA_distance_two.txt" % odir), unpack=True)
+        ifn_one = sblpyt.find_file_in_output_directory("__CA_distance_one.txt", odir)
+        CA_one = np.loadtxt( ifn_one, unpack=True)
+
+        ifn_two = sblpyt.find_file_in_output_directory("__CA_distance_two.txt", odir)
+        CA_two = np.loadtxt( ifn_two,  unpack=True)
 
         plt.subplot(121)
         plt.plot(CA_one)
@@ -291,8 +595,11 @@ class Structural_motifs_plotter:
     def sequence_shift_plot(odir):
 
         print("Sequence shift plots:")
-        seqshift_one = np.loadtxt( ("%s/sbl-structural-motifs-conformations__1__resid_diff_one.txt" % odir), unpack=True)
-        seqshift_two = np.loadtxt( ("%s/sbl-structural-motifs-conformations__1__resid_diff_two.txt" % odir), unpack=True)
+        ifn_one = sblpyt.find_file_in_output_directory("resid_diff_one.txt", odir)
+        seqshift_one = np.loadtxt(ifn_one, unpack=True)
+
+        ifn_two = sblpyt.find_file_in_output_directory("resid_diff_two.txt", odir)
+        seqshift_two = np.loadtxt( ifn_two, unpack=True)
 
         plt.subplot(121)
         plt.plot(seqshift_one)
@@ -314,3 +621,72 @@ class Structural_motifs_plotter:
         plt.scatter(pd_one[1], pd_one[2], marker="+")
         plt.scatter(pd_two[1], pd_two[2], marker="+", color="red")
         plt.show()
+
+
+# Rendering a calculation
+#i################################################################################
+class Structural_motifs_renderer:
+    def __init__(self, res_triples):
+        self.res_triples = res_triples
+
+    # Function typically used in the jupyter notebook
+    # idir    results/kpax-cd/1TEN-A--3HHR-B
+    @staticmethod
+    def render_pairwise_comparison_one_aligner(res_triple):
+        # load motifs
+        motifs_sets = Structural_motifs_sets( [res_triple] )
+
+        aligner = res_triple.aligner
+        iodir = res_triple.odir
+        pdb1_pdb2 = res_triple.pdb1_pdb2
+
+        ofn_scatter_plot = "%s/scatter_plot.pdf" % iodir
+
+        init_size = motifs_sets.get_motifs()[0].get_initial_alignment_size()
+        init_lrmsd = motifs_sets.get_motifs()[0].get_initial_alignment_lrmsd()
+
+        stats_lrmsd = motifs_sets.get_motifs()[0].get_motif_lrmsds()
+        stats_size = motifs_sets.get_motifs()[0].get_motif_sizes()
+
+        # perform the scatter plot lrmsd x size
+        Structural_motifs_plot_utils.scatter_plot_lrmsd_size(motifs_sets, pdb1_pdb2,  ofn_scatter_plot)
+
+        # score plot + CA_distance plot + seq shift plot
+        Structural_motifs_plot_utils.score_plot(iodir)
+        Structural_motifs_plot_utils.CA_distance_plot(iodir)
+        Structural_motifs_plot_utils.sequence_shift_plot(iodir)
+
+        # todo
+        # hasse1 = Structural_motifs_plot_utils.generate_hasse_pdf(pdb1_pdb2, iodir, aligner, "hasse_diagram_one.dot", "one", iodir)
+        # hasse2 = Structural_motifs_plot_utils.generate_hasse_pdf(pdb1_pdb2, iodir, aligner, "hasse_diagram_two.dot", "two", iodir)
+        # print("Disconnectivity forest and Hasse diagram of motifs for both structures:")
+        # images = []
+        # images.append( sblpyt.find_and_convert("__2__disconnectivity_forest.eps", iodir, 100) )
+        # images.append( sblpyt.find_and_convert("__3__disconnectivity_forest.eps", iodir, 100) )
+        # images.append( sblpyt.find_and_convert("-hasse-one.pdf", iodir, 100) )
+        # images.append( sblpyt.find_and_convert("-hasse-two.pdf", iodir, 100) )
+        # sblpyt.show_row_n_images(images, 100)
+
+
+        # Intitial alignment: size and lrmsd
+        return (stats_size, stats_lrmsd)
+
+
+    # one cmp but
+    # pairwise_comparison_whole_analysis_multiple_aligners
+    def render_aggregate_scatter_plot(self, res_triples):
+
+        # todo: check pieces of information are coherent for all triples
+        rest = res_triple[0]
+        aligner = rest.aligner
+        iodir = rest.odir
+        pdb1_pdb2 = rest.pdb1_pdb2
+
+        motifs_sets = Structural_motifs_sets( res_triples )
+
+        # all aligners used: prepare aggregate figure
+        scatter_plot_title = "%s-%s" % (self.pdbid1, self.pdbid2)
+        ofn_scatter_plot = "%s/%s-p%s.pdf" % (iodir, pdb1_pdb2, self.smgo.get("occupancy"))
+
+        Structural_motifs_plotter.plot(motifs_sets, scatter_plot_title,  ofn_scatter_plot, self.smgo.get("show_diagrams"))
+        self.scatter_plots[pdbid1_pdbid2] = ofn_scatter_plot

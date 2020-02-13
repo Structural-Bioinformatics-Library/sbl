@@ -390,7 +390,7 @@ namespace SBL
           this->m_engine->get_score() = 0;
         }
       else
-        this->m_engine->align();
+        this->m_engine->align(verbose, out);
     }
 
     template <class ModuleTraits, class AlignmentEngineStructures>

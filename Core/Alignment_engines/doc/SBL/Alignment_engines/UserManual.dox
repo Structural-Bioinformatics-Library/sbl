@@ -56,7 +56,10 @@ aligned.  In general, a unit is an amino-acid or a nucleotide.
 each unit being characterized by a name and a position in the
 sequence. The position of a unit in the sequence is also referred as
 the <em>index</em> of the unit within the sequence. Indices follow the
-\eql{0..n-1} convention.\sbl_begin{blue} If each unit has also cartesian coordinates, it is geometrically embedded and the sequence is referred also as a <em>structure</em>.\sbl_end{blue}
+\eql{0..n-1} convention.
+If each unit is also equipped with cartesian coordinates, it is
+geometrically embedded and the sequence may also be called a 
+<em>structure</em>.
 \sbl_end{definition}
 
 \sbl_begin{definition}
@@ -234,15 +237,13 @@ should be treated.
 
 \include "Alignment_engines/example_alignment_engine_sequences.cpp"
 
-The definition of the Sequence data structure is :
+See the reference manual of SBL::CSB::T_Alignment_sequence for the definition of the Sequence data structure.
 
-\include "SBL/CSB/Alignment_sequence.hpp"
-
-\sbl_begin{blue}
 \sbl_begin{remark} The file "SBL/CSB/residue_to_one_letter_code.hpp"
-defines the method residue_to_one_letter_code() that converts the 3
-letters code of a residue to its 1 letter version.  \sbl_end{remark}
-\sbl_end{blue}
+defines the method residue_to_one_letter_code(), which converts the 3
+letters code of a residue to its 1 letter version.  
+\sbl_end{remark}
+
 
 \subsection sec-alignment-examples-apurva Structural alignments with Apurva
 
@@ -257,8 +258,9 @@ PDB file should be treated.
 
 \include "Alignment_engines/example_alignment_engine_structures.cpp"
 
-\sbl_begin{blue}The definition of the Structure data structure is the same as the
-Sequence data structure.\sbl_end{blue}
+
+\sbl_begin{remark}The definition of the Structure data structure is
+the same as the Sequence data structure.\sbl_end{remark}
 
 Note that \Apurva can filter the alignment with
 Secondary Structure Elements (SSE), if these are provided. The

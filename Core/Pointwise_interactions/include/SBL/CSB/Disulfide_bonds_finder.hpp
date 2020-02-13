@@ -145,7 +145,7 @@ namespace SBL
 
     public:
 
-      void find_disulfide_bonds(void);
+      void find_disulfide_bonds(unsigned verbose=2, std::ostream& log = std::cout);
 
       template <class InputIterator>
       void add_residues(InputIterator begin, InputIterator end);
@@ -198,7 +198,7 @@ namespace SBL
     template <class ParticleTraits>
     void
     T_Disulfide_bonds_finder<ParticleTraits>::
-    find_disulfide_bonds()
+    find_disulfide_bonds(unsigned verbose, std::ostream& log)
     {
       std::vector<const Residue*> cysteines;
       for(typename Structure::iterator it = this->m_struct.begin(); it != this->m_struct.end(); it++)
@@ -212,11 +212,13 @@ namespace SBL
 	    // The SS Bond is about 2.05 Angstroms
 	    if(distance < 2.1)
 	      {
-		std::cout << "SS BOND: " << cysteines[i]->residue_name() << " " << cysteines[i]->residue_sequence_number() << cysteines[i]->insertion_code()
-			  << " <--> " << cysteines[j]->residue_name() << " " << cysteines[j]->residue_sequence_number() << cysteines[i]->insertion_code()
-			  << " distance: " << distance
-			  << std::endl;
-		this->record_disulfide_bond(cysteines[i], cysteines[j], distance);
+          if(verbose > 2 ){
+            log << "SS BOND: " << cysteines[i]->residue_name() << " " << cysteines[i]->residue_sequence_number() << cysteines[i]->insertion_code()
+                << " <--> " << cysteines[j]->residue_name() << " " << cysteines[j]->residue_sequence_number() << cysteines[i]->insertion_code()
+                << " distance: " << distance
+                << std::endl;
+          }
+          this->record_disulfide_bond(cysteines[i], cysteines[j], distance);
 	      }
 	  }
     }

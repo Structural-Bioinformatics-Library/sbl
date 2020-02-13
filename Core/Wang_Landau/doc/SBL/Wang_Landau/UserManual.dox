@@ -13,24 +13,136 @@
 
 
 
-\section sec-WL-goals  The Wang-Landau algorithm
+\section sec-WL-goals  The Wang-Landau algorithm: goals
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\li Main goals and classes
+The Wang-Landau (WL) algorithm (\cite wang2001efficient, \cite
+landau2004new \cite fort2015convergence) is a recently develop
+stochastic adaptive algorithm targeting two primary goals
+
+\li computing densities of states (DoS) of a physical system
+\li performing numerical integration
+
+\subsection sec-WL-int-DoS Algorithm to compute Density of  States
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Intuitively, the density of states (DOS) of a physical system refers
+to the number of states (volume in phase space) of the system
+available at each energy level (whence the term density), which is
+especially useful to compute partition functions in statistical
+physics, and more generally observables--e.g. the average energy or
+the heat capacity.
+
+More formally, we consider a measure defined up to a constant --
+ finite measure rather a probability measure). In practice, we
+ consider a distribution with density \eql{\pi(x)} defined on a subset
+ \eql{\calE \subset \Rn{D}}.
+
+Also consider a partition of \eql{\calE} into so-called strata \eql{\{
+\stratum{1}, \dots, \stratum{d} \}}.  Denoting \eql{\lambda} the
+Lebesgue measure, our problem is to estimate
+
+\label eq:bindos
+\f{equation}{
+\bindospi{i} \defequ \frac{\pi(\stratum{i})}{\pi(\calE)} = \frac{1}{\pi(\calE)} \int_{\stratum{i}} \pi(x)\lambda(dx).
+\f}
+
+This problem arises in many areas of science and engineering, two of them being of
+particular interest in the sequel.
+
+At time \eql{t}, the  WL algorithm computes a sequence of estimates \eql{\ebindospi{i}(t)}.
+
+\subsection sec-WL-int-integration Algorithm for numerical integration
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Using WL, a multidimensional integral gets approximated by a discrete
+sum of function values multiplies by the measure of points achieving a
+given value \cite belardinelli2008analysis.
+
+
+In practice, the method proposed by \cite atisattapong2016obviating
+to compute an integral \eql{I = \int_\calE U(x) \pi(x) dx} relies on the
+following observation:
+
+\f{align}
+I &= \sum_i \int_{\stratum{i}} U(x) \pi(x)dx\\
+&= \pi(\calE) \sum_i \frac{\pi(\stratum{i})}{\pi(\calE)} \int_{\stratum{i}} U(x) \frac{\pi(x) dx}{\pi(\stratum{i})} \\
+&= \pi(\calE) \sum_i \bindos{i} \int_{\stratum{i}} U(x) \frac{\pi(x) dx}{\pi(\stratum{i})}.
+\f}
+
+Following the points distribution in each stratum given by
+Eq. (\ref eq:wl-biased-density), the average value in a bin is defined by
+the integral
+
+\f{equation}{
+\frac{1}{\pi(\stratum{i})} \int_{\stratum{i}} U(x)\pi(x)dx.
+\f}
+
+
+This integral can be computed during WL runtime by computing the
+average energy value in a given bin. Therefore if the total volume
+\eql{\pi(\calE)} is known, the integral \eql{I} can be computed with
+WL.
+
+
+
 
 \section sec-WL-prereqs Algorithm and prerequisites
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\li algo
-\li Main input, output
-\li Defining phys system
 
+
+
+
+\subsection sec-WL-alg Algorithm
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The WL algorithm iteratively construct a sequence \eql{\ebindospi(t) =
+(\ebindospi{1}(t),...,\ebindospi{d}(t))} of estimates for the unknown
+vector \eql{\bindospi = (\bindospi{1},...,\bindospi{d})}.
+
+
+Let \eql{J(x)} be the index of the stratum containing point \eql{x}
+Points sampled in a given stratum \eql{\stratum{i}} by WL at time
+\eql{t} follows the probability density
+
+\label eq:wl-biased-density
+\f{equation}{
+\pi_{\ebindospi(t)}(x) =
+\left(\sum_{i =1}^d \frac{\bindospi{i}}{\ebindospi{i}(t)}\right)^{-1} \frac{\pi(x) }{\ebindospi{J(x)}(t)}
+\f}
+
+
+To do so, the main steps are (see pseudo-code):
+
+\li (i) Using the current estimate \eql{\ebindospi}, sample a point
+according to a Markov kernel \eql{P_{\ebindospi}(x_t,.)}  whose invariant
+distribution is given by Eq. \ref eq:wl-biased-density,
+
+
+\li (ii) update \eql{\ebindospi} using a learning rate \eql{\gamma}, and 
+
+\li (iii) evolve \eql{\gamma}} according to two possible strategies known
+as the \eql{1/t} regime and the exponential regime. (This latter option
+comes from the fact that \eql{\log \gamma \leftarrow (1/2) \log \gamma}.)
+
+We note that the exponential regime is governed by a flat histogram,
+which allows checking that all bins are visited evenly. Denoting
+\eql{\binfreq{i}} be the number of samples up to iteration \eql{t} falling
+into the i-th stratum \eql{\stratum{i}}.  The vector \eql{\{ \binfreq{i}{t}
+\}}  is said to verify the {\bf flat histogram} (FH) criterion provided
+that, given a constant \eql{c}:
+
+
+\f{equation}{
+\max_{i=1,\dots,d} \fabs{\frac{\binfreq{i}{t}}{t}- \bintfreq{i}} < 1 - c.
+\f}
 
 \anchor fig-anchor
 <center>
 <table  border="1" class="image">
 <tr><td>
-<IMG align="MIDDLE" src="../fig/wang-landau-algo-paper-soft.png" height="300"/>
+<IMG align="MIDDLE" src="../fig/wang-landau-algo-paper-soft.png" height="500"/>
 </td></tr>
 <tr><td class="caption"> 
 <b> The Wang-Landau algorithm </b>
@@ -39,17 +151,140 @@
 </table>
 </center>
 
+\subsection sec-WL-int-adaptivity Adaptivity
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The previous algorithm uses a proposal \eql{q} to propose a novel sample/conformation
+\eql{x_{t+1}} from the current one \eql{x_t}.
+
+This proposal is key to ensure that WL will <em>diffuse </em> across all strata.
+
+Following \cite chevallier2018wang-landau, we resort to the notion
+of <em>diffusivity </em> across strata, using so-called <em>
+aggregated transition matrices} </em> (ATM) and <em> climbing
+times </em> \cite chevallier2018wang-landau.
+
+\sbl_begin{definition}
+Consider an execution of WL.
+The <em>aggregated transition matrix</em> (ATM) for the proposal \eql{q},
+denoted \eql{\atmq}, is the \eql{d\times (d+1)} row stochastic matrix
+providing the frequencies of transitions between strata corresponding
+to the moves proposed by \eql{q} along the execution. (Nb: column \eql{d+1}
+corresponds to moves ending outside the bounded region \eql{\calE}.)
+\sbl_end{definition}
+
+
+\sbl_begin{definition}
+The <em>aggregated transition matrix</em> for WL, denoted \eql{\atmwl}, is
+the \eql{d\times d} row stochastic matrix providing the frequencies of
+transitions within WL.
+\sbl_end{definition}
+
+
+Samples accepted are also used to measure  the time taken to travel across all strata:
+
+
+\sbl_begin{definition}
+The <em>climb </em>  across \eql{d} strata is defined by two times \eql{t_0} and \eql{t_1} such that
+<ul>
+<li>\eql{x_{t_0} \in \stratum{0}}  and \eql{x_{t_0-1} \notin    \stratum{0}}.</li>
+<li>\eql{x_{t_1} \in \stratum{d-1}} and \eql{\forall t \in [t_0,t_1[}, \eql{x_t \notin \stratum{d-1}}.</li>
+</ul>
+The <em>climbing time </em> is then \eql{t_1 - t_0}. 
+\sbl_end{definition}
+
+
+\subsection sec-WL-algo Main input and output 
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+This said, running WL requires the following:
+
+<p><b> Physical system and proposal/move set.</b>
+
+<p><b> Main output.</b>
+The algorithm saves datas contained in the WL Data Structure a
+given times on a class called T\_DS\_snapshot. This data structure
+contains by default:
+
+\li Bin ranges (useful if bins are added at runtime)
+\li Estimated DoS  \eql{\ebindospi}
+\li Proposal / move set data \eql{\Delta} per bin -- see below
+\li The aggregated transition matrices and  climbs/descents times
+\li The climbing and descending times
+\li The number of times the Flat Histogram criterion was reached
+\li The algorithm mode (flat Histogram regime or 1/t regime)
+\li The number of steps since the beginning of the algorithms
+
+These pieces of information can be either saved at fixed intervals or
+at intervals that scales exponentially with time for log plots.
+
+
+
+
 \section sec-WL-pb Wang-Landau: python bindings
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-
 \subsection sec-WL-pb-how python bindings proposed
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+This package provides a high level python binding to the underlying C++ classes. For a
+detailed explanation of thoses classes, see the C++ section.
 
-\subsection sec-WL-pb-use-case-one Use case one
+In a nutshell, the python binding:
+\li allows user defined physical systems
+\li provides a fixed move set: No Overstep With Cone combined with a Gaussian proposal for exploration.
+The parameters of the move set can be defined in Python
+\li provides a fixed WL Data structure that allows numerical integration 
+\li provides bindings to internal data structures to analyse results
+
+\subsection sec-WL-pb-use-case-one Physical system: Energy well
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\subsection sec-WL-pb-use-case-two Use case two
+A simple energy well physical system:
+\verbatim
+import WLPython
+
+def E(x):
+	e = 0
+	for xi in x:
+		e = e + xi*xi
+	return e
+
+def gradE(x):
+	g = np.copy(x)
+	for i in range(len(x)):
+		g[i] = 2*x[i]
+	return g
+
+def boundary(x):
+	return E(x) < 1
+
+def initial_conformation():
+	return np.array([0.1,0])
+
+physical_system_params = WLPython.Physical_System_Params()
+physical_system_params.energy_func = E
+physical_system_params.grad_func = gradE
+physical_system_params.boundary_func = boundary
+physical_system_params.dimension = 2
+physical_system_params.initial_conformation_func = initial_conformation    
+\endverbatim
+
+creating the other parameters (with default values) required for Wang-Landau to run:
+\verbatim
+wl_params = WLPython.WL_Params()
+ds_params = WLPython.DS_Params()
+ms_params = WLPython.Combined_MS_Params()
+ms_controller_params = WLPython.Combined_MS_Controller_Params()
+\endverbatim
+
+Launching the simulation for 100000 steps:
+\verbatim
+WLPython.run_WL(100000,wl_params,ds_params,physical_system_params,ms_params,ms_controller_params)
+\endverbatim
+
+TODO: analyse results
+
+\subsection sec-WL-pb-use-case-two Numerical integration
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
@@ -57,11 +292,86 @@
 \section sec-WL-cpp-design C++ code design
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+\subsection sec-WL-cpp-classes Main classes
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\tored{fc: add names of classes}
+
+The software package  is divided into 5 major components  (Fig. \ref{fig:algo-flow}).
+
+<p><b> Physical system..</b>
+The <em>physical system </em>, provided by the user, specifies the
+state space and the energy function. It may also provide the gradient
+of the energy function, if used in conjunction with move set requiring
+differential information.
+
+<p><b> Move set and its controller..</b>
+The move set/proposal provides the mechanism to generate a novel conformation
+given an existing one, and also provides transition probabilities used
+to ensure detailed balance.  The move set works in close collaboration
+with its so-called controller -- see below.
+
+<p><b> WL algorithm..</b>  The Wang Landau class is the core one,
+which glues all pieces together and delivers the DoS estimation.  It
+relies in particular on the \textit{WL data structure}, which stores
+bin ranges, additional pieces of information detailed below, and
+provides the bins management policy. To perform specific processing,
+like numerical integration, the user must defined a custom WL DS, by
+inheritance from the default (provided) one.
+
+<p><b> Helper classes for simulations..</b>
+We also provide a class <em>Simulation </em>, which encapsulates the main
+ingredients and eases the task of launching a simulation on a given
+physical system using a given proposal.
+
+\subsection sec-WL-cpp-data-flow Data and data flow upon processing samples
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+To present the data exchange between the main components (Fig. \ref
+fig:data-flow), we introduce the following parameters and statistics:
+
+
+<ul>
+<li>
+\eql{\Lambda}: move set parameters (Class \textbf{Move\_Params}). 
+</li>
+
+<li>
+\eql{\Xi}: statistics gathered during the generation of  a novel conformation $y$ by the move set, and used to tune adaptivity (Class \textbf{Move\_Stats}).
+</li>
+
+<li>
+\eql{\Delta}:  statistics, on a per bin basis,  aggregating the observed values of $\Xi$ along the simulation (Class \textbf{Controller\_Data}).
+</li>
+
+<li>
+\eql{\theta}: DoS estimates.
+</li>
+</ul>
+
+
+\anchor fig-data-flow
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/WL-data-flow--upon-point-generation-v1.png" height="500"/>
+</td></tr>
+<tr><td class="caption"> 
+<b> Data flow  and update of data structures upon generation of a point by the move set. </b>
+Arrows indicate the ordering for data exchange between the main components.
+See \cite  chevallier2018wang-landau for details.
+</td></tr>
+</table>
+</center>
+
+
 \section sec-WL-cpp-use-cases C++ use cases
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\subsection sec-WL-cpp-use-case-one Use case one
+\subsection sec-WL-cpp-use-case-one Physical System: energy well
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\include "Wang_Landau\isotrop_energy_well_physical_system.hpp"
 
 \subsection sec-WL-cpp-use-case-two Use case two
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
