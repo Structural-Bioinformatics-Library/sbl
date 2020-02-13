@@ -100,7 +100,6 @@ ATM actually come into two guises: for samples proposed by the move set, and for
 accepted and used by WL:
 
 
-\label def:atmq
 \sbl_begin{definition}
 Consider an execution of WL.
 The <em>aggregated transition matrix</em> (ATM) for the proposal \eql{q},
@@ -111,7 +110,6 @@ corresponds to moves ending outside the bounded region \eql{\calE}.)
 \sbl_end{definition}
 
 
-\label def:atmwl
 \sbl_begin{definition}
 The <em>aggregated transition matrix</em> for WL, denoted \eql{\atmwl}, is
 the \eql{d\times d} row stochastic matrix providing the frequencies of
@@ -122,11 +120,12 @@ transitions within WL.
 Samples accepted are also used to measure  the time taken to travel across all strata:
 
 
-\label def:climb-time
 \sbl_begin{definition}
 The <em>climb </em>  across \eql{d} strata is defined by two times \eql{t_0} and \eql{t_1} such that
-\li  \eql{x_{t_0} \in \stratum{0}}  and \eql{x_{t_0-1} \notin    \stratum{0}}.
-\li  \eql{x_{t_1} \in \stratum{d-1}} and \eql{\forall t \in [t_0,t_1[$, $x_t \notin \stratum{d-1}}.
+<ul>
+<li>\eql{x_{t_0} \in \stratum{0}}  and \eql{x_{t_0-1} \notin    \stratum{0}}.</li>
+<li>\eql{x_{t_1} \in \stratum{d-1}} and \eql{\forall t \in [t_0,t_1[}, \eql{x_t \notin \stratum{d-1}}.</li>
+</ul>
 The <em>climbing time </em> is then \eql{t_1 - t_0}. 
 \sbl_end{definition}
 
