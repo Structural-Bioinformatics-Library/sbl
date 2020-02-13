@@ -236,6 +236,8 @@ The parameters of the move set can be defined in Python
 \li provides a fixed WL Data structure that allows numerical integration 
 \li provides bindings to internal data structures to analyse results
 
+
+
 \subsection sec-WL-pb-use-case-one Physical system: Energy well
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
@@ -291,6 +293,12 @@ TODO: analyse results
 
 \section sec-WL-cpp-design C++ code design
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+For each case
+\li 1. describe the system in a few sentences
+\li 2. describe the adaptation of the DS needed for this case
+\li 3. make the code accessible optionnally
+\li 4. provide some examples / picts
 
 \subsection sec-WL-cpp-classes Main classes
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
