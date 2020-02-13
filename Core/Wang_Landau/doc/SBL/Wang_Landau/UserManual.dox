@@ -239,6 +239,80 @@ at intervals that scales exponentially with time for log plots.
 \section sec-WL-cpp-design C++ code design
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+\subsection sec-WL-cpp-classes Main classes
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\tored{fc: add names of classes}
+
+The software package  is divided into 5 major components  (Fig. \ref{fig:algo-flow}).
+
+<p><b> Physical system..</b>
+The <em>physical system </em>, provided by the user, specifies the
+state space and the energy function. It may also provide the gradient
+of the energy function, if used in conjunction with move set requiring
+differential information.
+
+<p><b> Move set and its controller..</b>
+The move set/proposal provides the mechanism to generate a novel conformation
+given an existing one, and also provides transition probabilities used
+to ensure detailed balance.  The move set works in close collaboration
+with its so-called controller -- see below.
+
+<p><b> WL algorithm..</b>  The Wang Landau class is the core one,
+which glues all pieces together and delivers the DoS estimation.  It
+relies in particular on the \textit{WL data structure}, which stores
+bin ranges, additional pieces of information detailed below, and
+provides the bins management policy. To perform specific processing,
+like numerical integration, the user must defined a custom WL DS, by
+inheritance from the default (provided) one.
+
+<p><b> Helper classes for simulations..</b>
+We also provide a class <em>Simulation </em>, which encapsulates the main
+ingredients and eases the task of launching a simulation on a given
+physical system using a given proposal.
+
+\subsection sec-WL-cpp-data-flow Data and data flow upon processing samples
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+To present the data exchange between the main components (Fig. \ref
+fig:data-flow), we introduce the following parameters and statistics:
+
+
+<ul>
+<li>
+\eql{\Lambda}: move set parameters (Class \textbf{Move\_Params}). 
+</li>
+
+<li>
+\eql{\Xi}: statistics gathered during the generation of  a novel conformation $y$ by the move set, and used to tune adaptivity (Class \textbf{Move\_Stats}).
+</li>
+
+<li>
+\eql{\Delta}:  statistics, on a per bin basis,  aggregating the observed values of $\Xi$ along the simulation (Class \textbf{Controller\_Data}).
+</li>
+
+<li>
+\eql{\theta}: DoS estimates.
+</li>
+</ul>
+
+
+\anchor fig-data-flow
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/WL-data-flow--upon-point-generation-v1.png" height="500"/>
+</td></tr>
+<tr><td class="caption"> 
+<b> Data flow  and update of data structures upon generation of a point by the move set. </b>
+Arrows indicate the ordering for data exchange between the main components.
+See \cite  chevallier2018wang-landau for details.
+</td></tr>
+</table>
+</center>
+
+
 \section sec-WL-cpp-use-cases C++ use cases
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
