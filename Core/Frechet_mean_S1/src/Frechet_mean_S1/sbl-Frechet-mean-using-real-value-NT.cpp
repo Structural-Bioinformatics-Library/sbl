@@ -1,4 +1,4 @@
-//! \sbl_add_program_to_Applications{sbl-coordinates-file-converter.exe, Convert molecular geometry files such as PDB or XTC files into point-D file format, Molecular_coordinates}
+//! \sbl_add_program_to_Applications{sbl-Frechet-mean-using-real-value-NT.exe, Compute p mean of set of 1D angular values, Frechet_mean_S1}
 
 #include <iostream>
 #include <fstream>
