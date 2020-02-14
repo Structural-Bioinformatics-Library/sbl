@@ -38,6 +38,7 @@ namespace SBL
     typedef CGAL::Interval_nt<true> FT;
     typedef CGAL::Uncertain<bool> Uncertain;
     class Multiply_by_pi;
+    class Compare_Fp;
     class Sign;
     class Interval_too_wide;
   };
@@ -154,7 +155,7 @@ namespace SBL
                 Expr fi=0;
                 Expr angular_dist=0;
                 unsigned j=0;
-                while(CGAL::to_double(std::get<0>(THETA[j]))<CGAL::to_double(theta) && j<THETA.size()){
+                while(j<THETA.size() && CGAL::to_double(std::get<0>(THETA[j]))<CGAL::to_double(theta)){
                     if(std::get<1>(THETA[j])==FMS1_sp){
                         fi=Expr(CGAL::to_double(theta))-Expr(CGAL::to_double(std::get<0>(THETA[j])));
                         angular_dist=fi;
@@ -167,7 +168,7 @@ namespace SBL
                         j++;
                     }
                 }
-                while(CGAL::to_double(std::get<0>(THETA[j]))>CGAL::to_double(theta) && j<THETA.size()){
+                while(j<THETA.size() && CGAL::to_double(std::get<0>(THETA[j]))>CGAL::to_double(theta)){
                     if(std::get<1>(THETA[j])==FMS1_sp){
                         fi=Expr(CGAL::to_double(std::get<0>(THETA[j])))-Expr(CGAL::to_double(theta));
                         angular_dist=fi;
@@ -179,6 +180,18 @@ namespace SBL
                         Fpp_theta+=Expr(CGAL::to_double(weights[j]))*fi;
                         j++;
                     }
+                }
+                if(Fpp_theta>0){
+                    S=positive;
+                    return S;
+                }
+                else if(Fpp_theta<0){
+                    S=negative;
+                    return S;
+                }
+                else{
+                    S=null;
+                    return S;
                 }
           }
           else{
@@ -238,7 +251,7 @@ namespace SBL
           }
           CGAL::Gmpfi fi(0,precision);
           CGAL::Gmpfi angular_dist(0,precision);
-          for(j=0;THETA_gmpfi[j]<theta_mpfi-Pi && j<THETA_gmpfi.size();j++){
+          for(j=0;j<THETA_gmpfi.size() && THETA_gmpfi[j].inf()<CGAL::Gmpfi::sub(theta_mpfi,Pi).inf();j++){
               fi=CGAL::Gmpfi::sub(theta_mpfi,THETA_gmpfi[j]);
               fi=CGAL::Gmpfi::sub(two_Pi,fi);
               angular_dist=fi;
@@ -249,7 +262,7 @@ namespace SBL
               fi=CGAL::Gmpfi::mul(fi,weights_gmpfi[j]);
               Fpp_theta+=CGAL::Gmpfi::add(Fpp_theta,fi);
           }
-          while(THETA_gmpfi[j]<theta_mpfi && j<THETA_gmpfi.size()){
+          while(j<THETA_gmpfi.size() && THETA_gmpfi[j].inf()<theta_mpfi.inf()){
               fi=CGAL::Gmpfi::sub(theta_mpfi,THETA_gmpfi[j]);
               angular_dist=fi;
               for(unsigned exponent=p-1;exponent>1;exponent--){
@@ -260,7 +273,7 @@ namespace SBL
               Fpp_theta+=CGAL::Gmpfi::add(Fpp_theta,fi);
               j++;
           }
-          while(THETA_gmpfi[j]<theta_mpfi+Pi && j<THETA_gmpfi.size()){
+          while(j<THETA_gmpfi.size() && THETA_gmpfi[j].inf()<CGAL::Gmpfi::add(theta_mpfi,Pi).inf()){
               fi=CGAL::Gmpfi::sub(THETA_gmpfi[j],theta_mpfi);
               angular_dist=fi;
               for(unsigned exponent=p-1;exponent>1;exponent--){
@@ -279,6 +292,188 @@ namespace SBL
                   fi=CGAL::Gmpfi::mul(fi,angular_dist);
               }
               fi=p*fi;
+              fi=CGAL::Gmpfi::mul(fi,weights_gmpfi[j]);
+              Fpp_theta+=CGAL::Gmpfi::add(Fpp_theta,fi);
+              j++;
+          }
+      }
+  };
+  class Lazy_exact_predicates_kernel_for_frechet_mean::Compare_Fp{
+  private:
+      typedef CORE::Expr Expr;
+
+      //Functors
+      public:
+
+#ifdef EXPERIMENTS
+      bool operator ()(const Lazy_exact_predicates_kernel_for_frechet_mean::FT& Fptheta1,const Lazy_exact_predicates_kernel_for_frechet_mean::FT& Fptheta2,const Lazy_exact_predicates_kernel_for_frechet_mean::FT& theta1,const Lazy_exact_predicates_kernel_for_frechet_mean::FT& theta2,const std::vector<std::pair<Lazy_exact_predicates_kernel_for_frechet_mean::FT,Theta_flag>>& THETA,const std::vector<Lazy_exact_predicates_kernel_for_frechet_mean::FT>& weights,const int& p,const Elementary_interval_type& algebraic,unsigned& n_ref,std::vector<unsigned>& ref_num){
+#else
+      bool operator ()(const Lazy_exact_predicates_kernel_for_frechet_mean::FT& Fptheta1,const Lazy_exact_predicates_kernel_for_frechet_mean::FT& Fptheta2,const Lazy_exact_predicates_kernel_for_frechet_mean::FT& theta1,const Lazy_exact_predicates_kernel_for_frechet_mean::FT& theta2,const std::vector<std::pair<Lazy_exact_predicates_kernel_for_frechet_mean::FT,Theta_flag>>& THETA,const std::vector<Lazy_exact_predicates_kernel_for_frechet_mean::FT>& weights,const int& p,const Elementary_interval_type& algebraic){
+#endif
+
+          if(Fptheta1.inf() > Fptheta2.sup()){
+                return true;
+          }
+          else if(Fptheta1.sup() < Fptheta2.inf()){
+              return false;
+          }
+          else if(algebraic==EIT_algebraic){
+                Expr Fp_theta1=0;
+                Expr Fp_theta2=0;
+                Expr fi=0;
+                Expr angular_dist=0;
+                unsigned j=0;
+                while(j<THETA.size() && CGAL::to_double(std::get<0>(THETA[j]))<CGAL::to_double(theta1)){
+                    if(std::get<1>(THETA[j])==FMS1_sp){
+                        fi=Expr(CGAL::to_double(theta1))-Expr(CGAL::to_double(std::get<0>(THETA[j])));
+                        angular_dist=fi;
+                        for(unsigned exponent=p;exponent>1;exponent--){
+                            fi*=angular_dist;
+                        }
+                        fi*=CGAL::to_double(weights[j]);
+                        Fp_theta1+=Expr(CGAL::to_double(weights[j]))*fi;
+                        j++;
+                    }
+                }
+                while(j<THETA.size() && CGAL::to_double(std::get<0>(THETA[j]))>CGAL::to_double(theta1)){
+                    if(std::get<1>(THETA[j])==FMS1_sp){
+                        fi=Expr(CGAL::to_double(std::get<0>(THETA[j])))-Expr(CGAL::to_double(theta1));
+                        angular_dist=fi;
+                        for(unsigned exponent=p;exponent>1;exponent--){
+                            fi*=angular_dist;
+                        }
+                        fi*=CGAL::to_double(weights[j]);
+                        Fp_theta1+=Expr(CGAL::to_double(weights[j]))*fi;
+                        j++;
+                    }
+                }
+                j=0;
+                while(j<THETA.size() && CGAL::to_double(std::get<0>(THETA[j]))<CGAL::to_double(theta2)){
+                    if(std::get<1>(THETA[j])==FMS1_sp){
+                        fi=Expr(CGAL::to_double(theta2))-Expr(CGAL::to_double(std::get<0>(THETA[j])));
+                        angular_dist=fi;
+                        for(unsigned exponent=p;exponent>1;exponent--){
+                            fi*=angular_dist;
+                        }
+                        fi*=CGAL::to_double(weights[j]);
+                        Fp_theta2+=Expr(CGAL::to_double(weights[j]))*fi;
+                        j++;
+                    }
+                }
+                while(j<THETA.size() && CGAL::to_double(std::get<0>(THETA[j]))>CGAL::to_double(theta2)){
+                    if(std::get<1>(THETA[j])==FMS1_sp){
+                        fi=Expr(CGAL::to_double(std::get<0>(THETA[j])))-Expr(CGAL::to_double(theta2));
+                        angular_dist=fi;
+                        for(unsigned exponent=p;exponent>1;exponent--){
+                            fi*=angular_dist;
+                        }
+                        fi*=CGAL::to_double(weights[j]);
+                        Fp_theta2+=Expr(CGAL::to_double(weights[j]))*fi;
+                        j++;
+                    }
+                }
+
+                if(Fp_theta1 > Fp_theta2){
+                      return true;
+                }
+                else {
+                    return false;
+                }
+          }
+          else{
+
+#ifdef EXPERIMENTS
+              n_ref+=1;
+              ref_num.push_back(0);
+#endif
+              bool undecided=true;
+              mp_prec_t precision=64;//corresponds to double precision
+              while(undecided){
+
+#ifdef EXPERIMENTS
+                  ref_num[ref_num.size()-1]+=1;
+#endif
+                    precision*=2;
+                    CGAL::Gmpfr left1(theta1.inf(),precision);
+                    CGAL::Gmpfr right1(theta1.sup(),precision);
+                    CGAL::Gmpfi theta_mpfi1(left1,right1,precision);
+                    CGAL::Gmpfr left2(theta2.inf(),precision);
+                    CGAL::Gmpfr right2(theta2.sup(),precision);
+                    CGAL::Gmpfi theta_mpfi2(left2,right2,precision);
+                    CGAL::Gmpfi Fp_theta1(0,precision);
+                    CGAL::Gmpfi Fp_theta2(0,precision);
+                    refine_function(Fp_theta1,theta_mpfi1,THETA,weights,p,precision);
+                    refine_function(Fp_theta2,theta_mpfi2,THETA,weights,p,precision);
+
+                    if(Fp_theta1.inf() > Fp_theta2.sup()){
+                          return true;
+                    }
+                    else if(Fp_theta1.sup() < Fp_theta2.inf()){
+                        return false;
+                    }
+              }
+          }
+      }
+      private:
+
+      void refine_function(CGAL::Gmpfi& Fpp_theta,CGAL::Gmpfi& theta_mpfi,const std::vector<std::pair<Lazy_exact_predicates_kernel_for_frechet_mean::FT,Theta_flag>>& THETA,const std::vector<Lazy_exact_predicates_kernel_for_frechet_mean::FT>& weights,int p,mp_prec_t precision){
+          mpfi_t pi;
+          mpfi_init2(pi, precision);
+          mpfi_const_pi(pi);
+          CGAL::Gmpfr left(&(pi->left),precision);
+          CGAL::Gmpfr right(&(pi->right),precision);
+          CGAL::Gmpfi Pi(left,right,precision);
+          CGAL::Gmpfi two_Pi=2*Pi;
+          mpfi_clear(pi);
+          std::vector<CGAL::Gmpfi> THETA_gmpfi(THETA.size()/2);
+          std::vector<CGAL::Gmpfi> weights_gmpfi(THETA.size()/2);
+          unsigned j=0;
+          for(unsigned i=0;i<THETA.size();i++){
+              if(std::get<1>(THETA[i])==FMS1_sp){
+                  THETA_gmpfi[j]=CGAL::Gmpfi(CGAL::to_double(std::get<0>(THETA[i])),precision);
+                  weights_gmpfi[j]=CGAL::Gmpfi(CGAL::to_double(weights[i]),precision);
+                  j++;
+              }
+          }
+          CGAL::Gmpfi fi(0,precision);
+          CGAL::Gmpfi angular_dist(0,precision);
+          for(j=0;j<THETA_gmpfi.size() && THETA_gmpfi[j].inf()<CGAL::Gmpfi::sub(theta_mpfi,Pi).inf();j++){
+              fi=CGAL::Gmpfi::sub(theta_mpfi,THETA_gmpfi[j]);
+              fi=CGAL::Gmpfi::sub(two_Pi,fi);
+              angular_dist=fi;
+              for(unsigned exponent=p;exponent>1;exponent--){
+                  fi=CGAL::Gmpfi::mul(fi,angular_dist);
+              }
+              fi=CGAL::Gmpfi::mul(fi,weights_gmpfi[j]);
+              Fpp_theta+=CGAL::Gmpfi::add(Fpp_theta,fi);
+          }
+          while(j<THETA_gmpfi.size() && THETA_gmpfi[j].inf()<theta_mpfi.inf()){
+              fi=CGAL::Gmpfi::sub(theta_mpfi,THETA_gmpfi[j]);
+              angular_dist=fi;
+              for(unsigned exponent=p;exponent>1;exponent--){
+                  fi=CGAL::Gmpfi::mul(fi,angular_dist);
+              }
+              fi=CGAL::Gmpfi::mul(fi,weights_gmpfi[j]);
+              Fpp_theta+=CGAL::Gmpfi::add(Fpp_theta,fi);
+              j++;
+          }
+          while(j<THETA_gmpfi.size() && THETA_gmpfi[j].inf()<CGAL::Gmpfi::add(theta_mpfi,Pi).inf()){
+              fi=CGAL::Gmpfi::sub(THETA_gmpfi[j],theta_mpfi);
+              angular_dist=fi;
+              for(unsigned exponent=p;exponent>1;exponent--){
+                  fi=CGAL::Gmpfi::mul(fi,angular_dist);
+              }
+              fi=CGAL::Gmpfi::mul(fi,weights_gmpfi[j]);
+              Fpp_theta+=CGAL::Gmpfi::add(Fpp_theta,fi);
+              j++;
+          }
+          while(j<THETA_gmpfi.size()){
+              fi=CGAL::Gmpfi::sub(THETA_gmpfi[j],theta_mpfi);
+              fi=CGAL::Gmpfi::sub(two_Pi,fi);
+              angular_dist=fi;
+              for(unsigned exponent=p;exponent>1;exponent--){
+                  fi=CGAL::Gmpfi::mul(fi,angular_dist);
+              }
               fi=CGAL::Gmpfi::mul(fi,weights_gmpfi[j]);
               Fpp_theta+=CGAL::Gmpfi::add(Fpp_theta,fi);
               j++;

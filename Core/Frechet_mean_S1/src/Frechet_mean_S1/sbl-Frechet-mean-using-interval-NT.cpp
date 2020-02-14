@@ -1,5 +1,4 @@
 //! \sbl_add_program_to_Applications{sbl-coordinates-file-converter.exe, Convert molecular geometry files such as PDB or XTC files into point-D file format, Molecular_coordinates}
-#define EXPERIMENTS
 #include <iostream>
 #include <fstream>
 #include <string>
@@ -260,7 +259,7 @@ int main(int argc, char *argv[])
       for(unsigned t=1;t<101;t++){
           n=t*10;
           points.resize(n);
-          for(unsigned k=0;k<9;k++){
+          for(unsigned k=0;k<999;k++){
               for(unsigned j=0;j<n;j++){
                   points[j]=CGAL::to_interval(std::generate_canonical< double, 128 >(rng)*2*M_PI);
               }

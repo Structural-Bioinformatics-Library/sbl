@@ -84,6 +84,10 @@ namespace SBL
          //! Functor used to determine the sign of derivatives
          typename Kernel::Sign f_Fpp_sign;
 
+
+         //! Functor used to compare two function values
+         typename Kernel::Compare_Fp f_Fp_is_larger;
+
          //! Sample angles and antipodals to be sorted and processed
          std::vector<Anotated_angle> m_THETA;
 
@@ -598,7 +602,18 @@ namespace SBL
         for(int c=0;c<m_polynomial_Fp.size();c++)
             global_minimum_buffer=global_minimum_buffer+m_polynomial_Fp[c]*CGAL::ipower(Angle,c);
         m_loc_min_Fp.push_back(global_minimum_buffer);
-        if(global_minimum_buffer<m_glob_min_Fp){
+        Elementary_interval_type interval_type;
+        if(m_pi_counter==0){
+            interval_type=EIT_algebraic;
+        }
+        else{
+            interval_type=EIT_transcendental;
+        }
+#ifdef EXPERIMENTS
+        if(f_Fp_is_larger(m_glob_min_Fp,global_minimum_buffer,m_glob_min_angle,Angle,m_THETA,m_weights,m_p_exponent,interval_type,m_n_ref,m_ref_num)) {
+#else
+        if(f_Fp_is_larger(m_glob_min_Fp,global_minimum_buffer,m_glob_min_angle,Angle,m_THETA,m_weights,m_p_exponent,interval_type)){
+#endif
             m_glob_min_Fp=global_minimum_buffer;
             m_glob_min_angle=Angle;
 #ifdef EXPERIMENTS
