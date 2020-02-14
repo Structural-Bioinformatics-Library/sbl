@@ -217,6 +217,19 @@ std::vector<Snapshot> run_WL(uint64_t num_steps,WL_Params wl_params,DS_Params_Py
 
 namespace py = pybind11;
 
+#ifdef SBL_PYBIND11_OLD
+PYBIND11_PLUGIN(WLPython) {
+    py::module m("WLPython",
+    R"pbdoc(
+        Wang-Landau binding for Python
+        -----------------------
+        .. currentmodule:: WLPython
+        .. autosummary::
+           :toctree: _generate
+           run_WL
+           Bin_Properties
+    )pbdoc");
+#else
 PYBIND11_MODULE(WLPython, m) {
     m.doc() = R"pbdoc(
         Wang-Landau binding for Python
@@ -227,7 +240,7 @@ PYBIND11_MODULE(WLPython, m) {
            run_WL
            Bin_Properties
     )pbdoc";
-
+#endif
 
     m.def("run_WL",&run_WL,R"pbdoc(
                           run a Wang-Landau simulation
