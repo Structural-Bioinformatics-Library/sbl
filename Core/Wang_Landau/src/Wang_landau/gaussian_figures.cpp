@@ -97,10 +97,10 @@ struct Parameters{
 };
 
 
-class Gaussian_Simulation{
+class Ising_Simulation{
 public:
 
-    Gaussian_Simulation(Parameters params):
+    Ising_Simulation(Parameters params):
         dimension(params.dim),
         use_cone(params.use_cone),
         allow_splitting(params.allow_split),
@@ -570,7 +570,7 @@ int main(int argc, char* argv[]){
         return 1;
     }
 
-    Gaussian_Simulation sim(params);
+    Ising_Simulation sim(params);
     sim.run(params.num_steps);
 
     //return -1;
