@@ -1,13 +1,20 @@
-project(Wang-Landau)
-
 cmake_minimum_required(VERSION 2.6)
 
 #set(SBL_USE_LIBS ESBTL CGAL MPFR GMP Boost mpfi mpfr)
 #set(SBL_USE_LIBS Boost OpenMP MPFI MPFR GMP Ipopt Eigen)
-set(SBL_USE_LIBS Boost Eigen MPFI MPFR GMP Ipopt OpenMP ESBTL LibXml2 CGAL RapidXML LBFGSpp)
+#set(SBL_USE_LIBS Boost Eigen MPFI MPFR GMP Ipopt OpenMP ESBTL CGAL pybind11)#LBFGSpp)
+set(SBL_USE_LIBS Boost Eigen MPFI MPFR pybind11)
 
-find_package(PythonInterp)
-find_package(PythonLibs)
+find_package(pybind11 REQUIRED)
+#find_package(LAPACK REQUIRED)
+#find_package(PythonInterp)
+#find_package(PythonLibs)
+
+message(${pybind11_VERSION})
+
+if(${pybind11_VERSION} VERSION_LESS 2.2)
+	add_definitions(-DSBL_PYBIND11_OLD=1)
+endif()
 
 #add_subdirectory(/home/achevall/projects/proj-soft/pybind11-master pybindbuild)
 
@@ -16,17 +23,19 @@ find_package(Boost)
 link_directories(${Boost_LIBRARY_DIRS})
 
 SET(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=gnu++17 -ffast-math")
-#set(PYBIND11_CPP_STANDARD -std=c++17)
+set(PYBIND11_CPP_STANDARD -std=c++17)
+
+add_definitions(-DSBL_PYBIND11_VERSION=5)
 
 if (SBL_FOUND)
 
   include(${SBL_USE_FILE})
   if(NOT SBL_MISSING_DEPENDENCIES)
-    #pybind11_add_module(WLPython MODULE sbl-wang-landau-math-function-python-bindings.cpp)
+    pybind11_add_module(WLPython MODULE sbl-wang-landau-math-function-python-bindings.cpp)
     #target_link_libraries(WLPython PRIVATE Boost)
     #target_link_libraries(WLPython ${SBL_COMMON_LIBS})
 
-    create_sbl_application(dialanine_figure_single_well)
+    # create_sbl_application(dialanine_figure_single_well)
 
     # create_sbl_application(energy_well_figures)
     # create_sbl_application(gaussian_figures)
@@ -55,10 +64,3 @@ if (SBL_FOUND)
   endif()
 
 endif()
-
-#find_package(SFML REQUIRED system window graphics)
-
-#if(SFML_FOUND)
-  #include_directories(${SFML_INCLUDE_DIR})
-  #target_link_libraries(test.exe ${SFML_LIBRARIES})
-#endif()

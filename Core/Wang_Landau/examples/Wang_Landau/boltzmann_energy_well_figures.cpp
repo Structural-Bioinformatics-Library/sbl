@@ -7,51 +7,19 @@
 #include <string>
 #include <sstream>
 
-//#include "WL.hpp"
-//#include "Spin_systems.hpp"
 
-//#include "NDexample.hpp"
-//#include "Darting_example.hpp"
-//#include "WL_ref.h"
-
-
-//#include <SBL/CSB/Adaptative_Move_Set.hpp>
-//#include <SBL/CSB/surface_move_set.hpp>
-//#include <SBL/CSB/curvature_move_set.h>
-
-//#include "2Dexample.h"
-
-//#include "WL_density_of_states_updater.hpp"
-
-//#include <SBL/CSB/WL_v2.hpp>
-//#include <SBL/CSB/WL_MS.hpp>
-//#include <SBL/CSB/Gradient_Move_Set.hpp>
-//#include <SBL/CSB/Composition_Move_Set.hpp>
-//#include <SBL/CSB/Darting_Move_Set.hpp>
-#include "WL_simulation.hpp"
+#include <SBL/CSB/WL_simulation.hpp>
 //#include <SBL/CSB/WL_XML_Serializer.hpp>
 
-//#include "BLN69_example.hpp"
 
 #include "boost/program_options.hpp"
 #include <boost/format.hpp>
-#include <boost/archive/xml_iarchive.hpp>
-#include <boost/archive/xml_oarchive.hpp>
-#include <boost/serialization/vector.hpp>
 #include <boost/numeric/interval.hpp>
 #include <boost/circular_buffer.hpp>
 
 #include <Eigen/Eigen>
 
 
-#include <omp.h>
-
-//DEBUG
-//#include "SFML/Graphics.hpp"
-//#include <SFML/Window.hpp>
-
-#include <iostream>
-#include <fstream>
 
 
 

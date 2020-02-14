@@ -236,6 +236,8 @@ The parameters of the move set can be defined in Python
 \li provides a fixed WL Data structure that allows numerical integration 
 \li provides bindings to internal data structures to analyse results
 
+
+
 \subsection sec-WL-pb-use-case-one Physical system: Energy well
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
@@ -291,6 +293,12 @@ TODO: analyse results
 
 \section sec-WL-cpp-design C++ code design
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+For each case
+\li 1. describe the system in a few sentences
+\li 2. describe the adaptation of the DS needed for this case
+\li 3. make the code accessible optionnally
+\li 4. provide some examples / picts
 
 \subsection sec-WL-cpp-classes Main classes
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -556,7 +564,8 @@ The Ising model is discrete therefore a custom move set has to be defined. For t
 the WL_Simulation class will not be used since it was designed around the predefined continuous move sets.
 Besides, it allows us to see how to set up Wang_Landau for start to finish.
 
-First we define the Ising Physical System for a 2D grid of size L:
+First we define the Ising Physical System for a 2D grid of size L. Each vertex has a +1 or -1 label and
+the energy is given by the sum over every vertex of the product of labels with neighbors.
 \verbatim
 template <int L>
 class Spin_Physical_System
