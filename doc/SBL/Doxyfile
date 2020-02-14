@@ -1811,16 +1811,19 @@ EXTRA_PACKAGES         = comment \
                          nicefrac \
 			 xcolor \
                          "../macros-symbols" \
-                         "../macros-code" \
+			 "../macros-math-letters-fontified" \
+                         "../macros-algorithms-code" \
                          "../macros-SBL" \
-                         "../macros-connectivity-inference" \
-                         "../macros-probas-stats-information-theory" \
-                         "../macros-probas-stats-information-theory-al" \
-                         "../macros-conformational-analysis" \
-                         "../macros-delaunay-voronoi" \
-                         "../macros-affinity"\
-                         "../macros-algorithms"\
-                         "../macros-space-filling-models"\
+                         "../macros-wp-conformational-analysis" \
+                         "../macros-wp-delaunay-voronoi" \
+                         "../macros-wp-space-filling-models" \
+                         "../macros-pap-connectivity-inference" \
+                         "../macros-pap-affinity"\
+			 "../macros-pap-data-discrepancies" \
+			 "../macros-pap-wang-landau.sty"
+
+#                         "../macros-probas-stats-information-theory" \
+#                         "../macros-probas-stats-information-theory-al" \
 
 # The LATEX_HEADER tag can be used to specify a personal LaTeX header for the
 # generated LaTeX document. The header should contain everything until the first

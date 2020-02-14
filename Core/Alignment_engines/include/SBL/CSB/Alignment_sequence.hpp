@@ -24,7 +24,7 @@
 // Contact       : sbl-contact@inria.fr
 //                
 //
-#ifndef _SBL_SCB_ALIGNMENT_SEQUENCE_HPP_
+#ifndef _SBL_CSB_ALIGNMENT_SEQUENCE_HPP_
 #define _SBL_CSB_ALIGNMENT_SEQUENCE_HPP_
 
 /**
