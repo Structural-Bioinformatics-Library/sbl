@@ -7,7 +7,18 @@
 #define FRECHET_ENUMS
 enum sign_type{positive,negative,null};
 enum Theta_flag {FMS1_sp, FMS1_theta_minus,FMS1_theta_plus};
-enum Elementary_interval_type {EIT_algebraic,EIT_transcAngles_endental};//Flag to determine if the stored coefficients to compute the derivative are algebraic or trancAngles_endental
+std::ostream& operator<<(std::ostream& out, const Theta_flag value){
+    static std::map<Theta_flag, std::string> strings;
+    if (strings.size() == 0){
+#define INSERT_ELEMENT(p) strings[p] = #p
+        INSERT_ELEMENT(FMS1_sp);
+        INSERT_ELEMENT(FMS1_theta_minus);
+        INSERT_ELEMENT(FMS1_theta_plus);
+#undef INSERT_ELEMENT
+    }
+    return out << strings[value];
+}
+enum Elementary_interval_type {EIT_algebraic,EIT_transcendental};//Flag to determine if the stored coefficients to compute the derivative are algebraic or trancAngles_endental
 #endif
 
 namespace SBL
@@ -32,9 +43,9 @@ namespace SBL
         //Functors
         public:
 #ifdef EXPERIMENTS
-      bool operator ()(const Lazy_exact_predicates_kernel_for_frechet_mean::FT& theta_r,const Lazy_exact_predicates_kernel_for_frechet_mean::FT& theta_l,const Lazy_exact_predicates_kernel_for_frechet_mean::FT& theta_i_minus_1,const Lazy_exact_predicates_kernel_for_frechet_mean::FT& theta_i,const std::vector<bool>& left_turns,const Elementary_interval_type& algebraic,const Lazy_exact_predicates_kernel_for_frechet_mean::FT& tau,unsigned & n_ref,std::vector<unsigned>& ref_num){
+      bool operator ()(const Inexact_predicates_kernel_for_frechet_mean::FT& theta_r,const Inexact_predicates_kernel_for_frechet_mean::FT& theta_l,const Inexact_predicates_kernel_for_frechet_mean::FT& theta_i_minus_1,const Inexact_predicates_kernel_for_frechet_mean::FT& theta_i,const std::vector<bool>& left_turns,const Elementary_interval_type& algebraic,const Inexact_predicates_kernel_for_frechet_mean::FT& tau,unsigned & n_ref,std::vector<unsigned>& ref_num){
 #else
-      bool operator ()(const Lazy_exact_predicates_kernel_for_frechet_mean::FT& theta_r,const Lazy_exact_predicates_kernel_for_frechet_mean::FT& theta_l,const Lazy_exact_predicates_kernel_for_frechet_mean::FT& theta_i_minus_1,const Lazy_exact_predicates_kernel_for_frechet_mean::FT& theta_i,const std::vector<bool>& left_turns,const Elementary_interval_type& algebraic,const Lazy_exact_predicates_kernel_for_frechet_mean::FT& tau){
+      bool operator ()(const Inexact_predicates_kernel_for_frechet_mean::FT& theta_r,const Inexact_predicates_kernel_for_frechet_mean::FT& theta_l,const Inexact_predicates_kernel_for_frechet_mean::FT& theta_i_minus_1,const Inexact_predicates_kernel_for_frechet_mean::FT& theta_i,const std::vector<bool>& left_turns,const Elementary_interval_type& algebraic,const Inexact_predicates_kernel_for_frechet_mean::FT& tau){
 #endif
           bool too_wide=false;
             if(theta_r-theta_l>tau){
@@ -52,9 +63,9 @@ namespace SBL
         //Functors
         public:
 #ifdef EXPERIMENTS
-      sign_type operator ()(const Lazy_exact_predicates_kernel_for_frechet_mean::FT& derivative,const Lazy_exact_predicates_kernel_for_frechet_mean::FT& theta,const std::vector<std::pair<Lazy_exact_predicates_kernel_for_frechet_mean::FT,Theta_flag>>& THETA,const std::vector<Lazy_exact_predicates_kernel_for_frechet_mean::FT>& weights,const int& p,const Elementary_interval_type& algebraic,unsigned& n_ref,std::vector<unsigned>& ref_num){
+      sign_type operator ()(const Inexact_predicates_kernel_for_frechet_mean::FT& derivative,const Inexact_predicates_kernel_for_frechet_mean::FT& theta,const std::vector<std::pair<Inexact_predicates_kernel_for_frechet_mean::FT,Theta_flag>>& THETA,const std::vector<Inexact_predicates_kernel_for_frechet_mean::FT>& weights,const int& p,const Elementary_interval_type& algebraic,unsigned& n_ref,std::vector<unsigned>& ref_num){
 #else
-      sign_type operator ()(const Lazy_exact_predicates_kernel_for_frechet_mean::FT& derivative,const Lazy_exact_predicates_kernel_for_frechet_mean::FT& theta,const std::vector<std::pair<Lazy_exact_predicates_kernel_for_frechet_mean::FT,Theta_flag>>& THETA,const std::vector<Lazy_exact_predicates_kernel_for_frechet_mean::FT>& weights,const int& p,const Elementary_interval_type& algebraic){
+      sign_type operator ()(const Inexact_predicates_kernel_for_frechet_mean::FT& derivative,const Inexact_predicates_kernel_for_frechet_mean::FT& theta,const std::vector<std::pair<Inexact_predicates_kernel_for_frechet_mean::FT,Theta_flag>>& THETA,const std::vector<Inexact_predicates_kernel_for_frechet_mean::FT>& weights,const int& p,const Elementary_interval_type& algebraic){
 #endif
           sign_type S;
             if(derivative<0){
@@ -71,17 +82,16 @@ namespace SBL
             }
         }
     };
-    class Lazy_exact_predicates_kernel_for_frechet_mean::Compare_Fp{
+    class Inexact_predicates_kernel_for_frechet_mean::Compare_Fp{
     private:
-        typedef CORE::Expr Expr;
 
         //Functors
         public:
 
   #ifdef EXPERIMENTS
-        bool operator ()(const Lazy_exact_predicates_kernel_for_frechet_mean::FT& Fptheta1,const Lazy_exact_predicates_kernel_for_frechet_mean::FT& Fptheta2,const Lazy_exact_predicates_kernel_for_frechet_mean::FT& theta1,const Lazy_exact_predicates_kernel_for_frechet_mean::FT& theta2,const std::vector<std::pair<Lazy_exact_predicates_kernel_for_frechet_mean::FT,Theta_flag>>& THETA,const std::vector<Lazy_exact_predicates_kernel_for_frechet_mean::FT>& weights,const int& p,const Elementary_interval_type& algebraic,unsigned& n_ref,std::vector<unsigned>& ref_num){
+        bool operator ()(const Inexact_predicates_kernel_for_frechet_mean::FT& Fptheta1,const Inexact_predicates_kernel_for_frechet_mean::FT& Fptheta2,const Inexact_predicates_kernel_for_frechet_mean::FT& theta1,const Inexact_predicates_kernel_for_frechet_mean::FT& theta2,const std::vector<std::pair<Inexact_predicates_kernel_for_frechet_mean::FT,Theta_flag>>& THETA,const std::vector<Inexact_predicates_kernel_for_frechet_mean::FT>& weights,const int& p,const Elementary_interval_type& algebraic,unsigned& n_ref,std::vector<unsigned>& ref_num){
   #else
-        bool operator ()(const Lazy_exact_predicates_kernel_for_frechet_mean::FT& Fptheta1,const Lazy_exact_predicates_kernel_for_frechet_mean::FT& Fptheta2,const Lazy_exact_predicates_kernel_for_frechet_mean::FT& theta1,const Lazy_exact_predicates_kernel_for_frechet_mean::FT& theta2,const std::vector<std::pair<Lazy_exact_predicates_kernel_for_frechet_mean::FT,Theta_flag>>& THETA,const std::vector<Lazy_exact_predicates_kernel_for_frechet_mean::FT>& weights,const int& p,const Elementary_interval_type& algebraic){
+        bool operator ()(const Inexact_predicates_kernel_for_frechet_mean::FT& Fptheta1,const Inexact_predicates_kernel_for_frechet_mean::FT& Fptheta2,const Inexact_predicates_kernel_for_frechet_mean::FT& theta1,const Inexact_predicates_kernel_for_frechet_mean::FT& theta2,const std::vector<std::pair<Inexact_predicates_kernel_for_frechet_mean::FT,Theta_flag>>& THETA,const std::vector<Inexact_predicates_kernel_for_frechet_mean::FT>& weights,const int& p,const Elementary_interval_type& algebraic){
   #endif
 
             if(Fptheta1 > Fptheta2){

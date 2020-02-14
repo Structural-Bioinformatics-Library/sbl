@@ -9,7 +9,6 @@
 #define FRECHET_ENUMS
 enum sign_type{positive,negative,null};
 enum Theta_flag {FMS1_sp, FMS1_theta_minus,FMS1_theta_plus};
-enum Elementary_interval_type {EIT_algebraic,EIT_transcAngles_endental};//Flag to determine if the stored coefficients to compute the derivative are algebraic or trancAngles_endental
 std::ostream& operator<<(std::ostream& out, const Theta_flag value){
     static std::map<Theta_flag, std::string> strings;
     if (strings.size() == 0){
@@ -21,6 +20,7 @@ std::ostream& operator<<(std::ostream& out, const Theta_flag value){
     }
     return out << strings[value];
 }
+enum Elementary_interval_type {EIT_algebraic,EIT_transcendental};//Flag to determine if the stored coefficients to compute the derivative are algebraic or trancAngles_endental
 #endif
 
 namespace SBL
@@ -181,6 +181,7 @@ namespace SBL
                         j++;
                     }
                 }
+
                 if(Fpp_theta>0){
                     S=positive;
                     return S;
@@ -237,6 +238,7 @@ namespace SBL
           CGAL::Gmpfr left(&(pi->left),precision);
           CGAL::Gmpfr right(&(pi->right),precision);
           CGAL::Gmpfi Pi(left,right,precision);
+          std::pair<double,double> piiiii=Pi.to_interval();
           CGAL::Gmpfi two_Pi=2*Pi;
           mpfi_clear(pi);
           std::vector<CGAL::Gmpfi> THETA_gmpfi(THETA.size()/2);
@@ -249,41 +251,57 @@ namespace SBL
                   j++;
               }
           }
+          std::pair<double,double> t=theta_mpfi.to_interval();
           CGAL::Gmpfi fi(0,precision);
           CGAL::Gmpfi angular_dist(0,precision);
           for(j=0;j<THETA_gmpfi.size() && THETA_gmpfi[j].inf()<CGAL::Gmpfi::sub(theta_mpfi,Pi).inf();j++){
+              std::pair<double,double> tg=THETA_gmpfi[j].to_interval();
               fi=CGAL::Gmpfi::sub(theta_mpfi,THETA_gmpfi[j]);
               fi=CGAL::Gmpfi::sub(two_Pi,fi);
               angular_dist=fi;
               for(unsigned exponent=p-1;exponent>1;exponent--){
                   fi=CGAL::Gmpfi::mul(fi,angular_dist);
               }
+              fi=p*fi;
+              fi=CGAL::Gmpfi::mul(fi,weights_gmpfi[j]);
+              Fpp_theta=CGAL::Gmpfi::add(Fpp_theta,fi);
+          }
+          std::pair<double,double> test=CGAL::Gmpfi::sub(theta_mpfi,Pi).to_interval();
+          std::pair<double,double> tg=THETA_gmpfi[j].to_interval();
+          std::pair<double,double> tg2;
+          if(j>0)
+              tg2=THETA_gmpfi[j-1].to_interval();
+          bool b1=test>tg;
+          bool b2=test>tg2;
+          std::pair<double,double> i2=Fpp_theta.to_interval();
+          while(j<THETA_gmpfi.size() && THETA_gmpfi[j].inf()<theta_mpfi.inf()){
+              std::pair<double,double> tg=THETA_gmpfi[j].to_interval();
+              fi=CGAL::Gmpfi::sub(theta_mpfi,THETA_gmpfi[j]);
+              angular_dist=fi;
+              for(unsigned exponent=p-1;exponent>1;exponent--){
+                  fi=CGAL::Gmpfi::mul(fi,angular_dist);
+              }
               fi=-p*fi;
               fi=CGAL::Gmpfi::mul(fi,weights_gmpfi[j]);
-              Fpp_theta+=CGAL::Gmpfi::add(Fpp_theta,fi);
+              Fpp_theta=CGAL::Gmpfi::add(Fpp_theta,fi);
+              j++;
           }
-          while(j<THETA_gmpfi.size() && THETA_gmpfi[j].inf()<theta_mpfi.inf()){
-              fi=CGAL::Gmpfi::sub(theta_mpfi,THETA_gmpfi[j]);
+          tg=THETA_gmpfi[j].to_interval();
+          std::pair<double,double> i3=Fpp_theta.to_interval();
+          while(j<THETA_gmpfi.size() && THETA_gmpfi[j].inf()<CGAL::Gmpfi::add(theta_mpfi,Pi).inf()){
+              std::pair<double,double> tg=THETA_gmpfi[j].to_interval();
+              fi=CGAL::Gmpfi::sub(THETA_gmpfi[j],theta_mpfi);
               angular_dist=fi;
               for(unsigned exponent=p-1;exponent>1;exponent--){
                   fi=CGAL::Gmpfi::mul(fi,angular_dist);
               }
               fi=p*fi;
               fi=CGAL::Gmpfi::mul(fi,weights_gmpfi[j]);
-              Fpp_theta+=CGAL::Gmpfi::add(Fpp_theta,fi);
+              Fpp_theta=CGAL::Gmpfi::add(Fpp_theta,fi);
               j++;
           }
-          while(j<THETA_gmpfi.size() && THETA_gmpfi[j].inf()<CGAL::Gmpfi::add(theta_mpfi,Pi).inf()){
-              fi=CGAL::Gmpfi::sub(THETA_gmpfi[j],theta_mpfi);
-              angular_dist=fi;
-              for(unsigned exponent=p-1;exponent>1;exponent--){
-                  fi=CGAL::Gmpfi::mul(fi,angular_dist);
-              }
-              fi=-p*fi;
-              fi=CGAL::Gmpfi::mul(fi,weights_gmpfi[j]);
-              Fpp_theta+=CGAL::Gmpfi::add(Fpp_theta,fi);
-              j++;
-          }
+          tg=THETA_gmpfi[j].to_interval();
+          std::pair<double,double> i4=Fpp_theta.to_interval();
           while(j<THETA_gmpfi.size()){
               fi=CGAL::Gmpfi::sub(THETA_gmpfi[j],theta_mpfi);
               fi=CGAL::Gmpfi::sub(two_Pi,fi);
@@ -291,11 +309,14 @@ namespace SBL
               for(unsigned exponent=p-1;exponent>1;exponent--){
                   fi=CGAL::Gmpfi::mul(fi,angular_dist);
               }
-              fi=p*fi;
+              fi=-p*fi;
               fi=CGAL::Gmpfi::mul(fi,weights_gmpfi[j]);
-              Fpp_theta+=CGAL::Gmpfi::add(Fpp_theta,fi);
+              Fpp_theta=CGAL::Gmpfi::add(Fpp_theta,fi);
               j++;
           }
+          tg=THETA_gmpfi[j].to_interval();
+          std::pair<double,double> i5=Fpp_theta.to_interval();
+          double d;
       }
   };
   class Lazy_exact_predicates_kernel_for_frechet_mean::Compare_Fp{
@@ -445,7 +466,7 @@ namespace SBL
                   fi=CGAL::Gmpfi::mul(fi,angular_dist);
               }
               fi=CGAL::Gmpfi::mul(fi,weights_gmpfi[j]);
-              Fpp_theta+=CGAL::Gmpfi::add(Fpp_theta,fi);
+              Fpp_theta=CGAL::Gmpfi::add(Fpp_theta,fi);
           }
           while(j<THETA_gmpfi.size() && THETA_gmpfi[j].inf()<theta_mpfi.inf()){
               fi=CGAL::Gmpfi::sub(theta_mpfi,THETA_gmpfi[j]);
@@ -454,7 +475,7 @@ namespace SBL
                   fi=CGAL::Gmpfi::mul(fi,angular_dist);
               }
               fi=CGAL::Gmpfi::mul(fi,weights_gmpfi[j]);
-              Fpp_theta+=CGAL::Gmpfi::add(Fpp_theta,fi);
+              Fpp_theta=CGAL::Gmpfi::add(Fpp_theta,fi);
               j++;
           }
           while(j<THETA_gmpfi.size() && THETA_gmpfi[j].inf()<CGAL::Gmpfi::add(theta_mpfi,Pi).inf()){
@@ -464,7 +485,7 @@ namespace SBL
                   fi=CGAL::Gmpfi::mul(fi,angular_dist);
               }
               fi=CGAL::Gmpfi::mul(fi,weights_gmpfi[j]);
-              Fpp_theta+=CGAL::Gmpfi::add(Fpp_theta,fi);
+              Fpp_theta=CGAL::Gmpfi::add(Fpp_theta,fi);
               j++;
           }
           while(j<THETA_gmpfi.size()){
@@ -475,7 +496,7 @@ namespace SBL
                   fi=CGAL::Gmpfi::mul(fi,angular_dist);
               }
               fi=CGAL::Gmpfi::mul(fi,weights_gmpfi[j]);
-              Fpp_theta+=CGAL::Gmpfi::add(Fpp_theta,fi);
+              Fpp_theta=CGAL::Gmpfi::add(Fpp_theta,fi);
               j++;
           }
       }
