@@ -46,12 +46,12 @@ int main(int argc, char *argv[])
     boost_po::variables_map vm;
     boost_po::store(boost_po::parse_command_line(argc, argv, desc), vm);
     boost_po::notify(vm);
-    std::string outputfolder;
     if(vm["help"].as<bool>())
       {
         std::cout << desc << std::endl;
         exit(EXIT_SUCCESS);
       }
+    std::string outputfolder;
     if ( vm.count("output folder")==0){
           outputfolder="";}
     else
@@ -78,6 +78,7 @@ int main(int argc, char *argv[])
   std::mt19937 rng( std::random_device{}() ) ;
   double dist;
   if(vm["variance"].as<bool>()){
+      std::cout << "Proceeding to test varianc obtained using Frechet mean vs resultant(arctan2(sinus sum/n,cosinus sum/n)),with P=2 and n=30"<< std::endl;
       points.resize(n);
       weights.resize(n);
       double theta_bar;
@@ -215,6 +216,7 @@ int main(int argc, char *argv[])
       n_roots.close();
 }
   if(vm["time complexity"].as<bool>()){
+      std::cout << "Proceeding to time computation tests depending on P and n"<< std::endl;
 
       typedef SBL::GT::Inexact_predicates_kernel_for_frechet_mean kernel_double;
       typedef SBL::GT::T_Frechet_mean_S1<kernel_double>         Frechet_double;
