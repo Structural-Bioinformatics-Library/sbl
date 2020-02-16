@@ -146,7 +146,7 @@ int main(int argc, char *argv[])
       std::ofstream refinement_necessary(outputfolder+"number-refinments-trigerred.txt");
       std::ofstream refinement_num(outputfolder+"average-refinments-necessary.txt");
       std::ofstream n_roots(outputfolder+"number-of-roots-p2.txt");
-      for(int r=0;r<P.size();r++){
+      for(unsigned r=0;r<P.size();r++){
           p=P[r];
       for(unsigned t=1;t<101;t++){
           n=t*10;
@@ -155,7 +155,7 @@ int main(int argc, char *argv[])
           for(unsigned i=0;i<weights.size();i++){
               weights[i]=1;
           }
-          for(unsigned k=0;k<0;k++){
+          for(unsigned k=0;k<99;k++){
               for(unsigned j=0;j<n;j++){
                   points[j]=CGAL::to_interval(std::generate_canonical< double, 128 >(rng)*2*M_PI);
               }
