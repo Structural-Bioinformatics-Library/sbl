@@ -180,7 +180,7 @@ int main(int argc, char *argv[])
               refinement_necessary << F1.Get_n_ref() <<" ";
               n_roots << F1.Get_local_minimas().size() << " ";
           }
-          for(unsigned k=0;k<989;k++){
+          for(unsigned k=0;k<990;k++){
               for(unsigned j=0;j<n;j++){
                   points[j]=CGAL::to_interval(std::generate_canonical< double, 128 >(rng)*2*M_PI);
               }
