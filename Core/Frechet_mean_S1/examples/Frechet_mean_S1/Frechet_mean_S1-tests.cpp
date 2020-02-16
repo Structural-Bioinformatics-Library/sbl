@@ -33,6 +33,8 @@ int main(int argc, char *argv[])
   //i===============================================================================
     boost_po::options_description desc("Allowed options");
     desc.add_options()
+
+      ("help,h", boost::program_options::bool_switch()->implicit_value(true)->default_value(false), "Print this help message")
       ("output folder,o", boost_po::value<std::string>(),  "output folder location.")
       ("variance,v", boost_po::bool_switch()->default_value(false),  "Perform test on Variance using comuted center vs resultant for p=2 n=30")
       ("interval types,i", boost_po::bool_switch()->default_value(false),  "Perform test on Interval types containing minimas for p=2 n=30")
@@ -45,6 +47,11 @@ int main(int argc, char *argv[])
     boost_po::store(boost_po::parse_command_line(argc, argv, desc), vm);
     boost_po::notify(vm);
     std::string outputfolder;
+    if(vm["help"].as<bool>())
+      {
+        std::cout << desc << std::endl;
+        exit(EXIT_SUCCESS);
+      }
     if ( vm.count("output folder")==0){
           outputfolder="";}
     else
@@ -119,6 +126,7 @@ int main(int argc, char *argv[])
       var_star_bar.close();
   }
   if(vm["interval types"].as<bool>()){
+      std::cout << "Proceeding to test interval types for global and local minimas with P=2 and n=30"<< std::endl;
       points.resize(n);
       weights.resize(n);
       boost::progress_display show_progress_interval(1000000);
@@ -142,10 +150,11 @@ int main(int argc, char *argv[])
       global_root_interval_types.close();
   }
   if(vm["refinements"].as<bool>()){
+      std::cout << "Proceeding to refinement tests and number of roots depending on P and n"<< std::endl;
       boost::progress_display show_progress_ref(4*100);
       std::ofstream refinement_necessary(outputfolder+"number-refinments-trigerred.txt");
       std::ofstream refinement_num(outputfolder+"average-refinments-necessary.txt");
-      std::ofstream n_roots(outputfolder+"number-of-roots-p2.txt");
+      std::ofstream n_roots(outputfolder+"number-of-roots-p.txt");
       for(unsigned r=0;r<P.size();r++){
           p=P[r];
       for(unsigned t=1;t<101;t++){
@@ -155,7 +164,7 @@ int main(int argc, char *argv[])
           for(unsigned i=0;i<weights.size();i++){
               weights[i]=1;
           }
-          for(unsigned k=0;k<99;k++){
+          for(unsigned k=0;k<9;k++){
               for(unsigned j=0;j<n;j++){
                   points[j]=CGAL::to_interval(std::generate_canonical< double, 128 >(rng)*2*M_PI);
               }
@@ -169,6 +178,20 @@ int main(int argc, char *argv[])
               }
               refinement_necessary << F1.Get_n_ref() <<" ";
               n_roots << F1.Get_local_minimas().size() << " ";
+          }
+          for(unsigned k=0;k<989;k++){
+              for(unsigned j=0;j<n;j++){
+                  points[j]=CGAL::to_interval(std::generate_canonical< double, 128 >(rng)*2*M_PI);
+              }
+              Frechet F1(points.begin(),points.end(),weights.begin(),weights.end(),p);
+              average_ref_num=0;
+              if(F1.Get_n_ref()>0){
+                  for(unsigned i=0;i<F1.Get_ref_num().size();i++)
+                      average_ref_num+=F1.Get_ref_num()[i];
+                  average_ref_num/=F1.Get_ref_num().size();
+                  refinement_num << average_ref_num <<" ";
+              }
+              refinement_necessary << F1.Get_n_ref() <<" ";
           }
           for(unsigned j=0;j<n;j++){
               points[j]=CGAL::to_interval(std::generate_canonical< double, 128 >(rng)*2*M_PI);

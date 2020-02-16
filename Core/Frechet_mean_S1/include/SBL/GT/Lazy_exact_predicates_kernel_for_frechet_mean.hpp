@@ -238,9 +238,7 @@ namespace SBL
           CGAL::Gmpfr left(&(pi->left),precision);
           CGAL::Gmpfr right(&(pi->right),precision);
           CGAL::Gmpfi Pi(left,right,precision);
-          std::pair<double,double> piiiii=Pi.to_interval();
           CGAL::Gmpfi two_Pi=2*Pi;
-          mpfi_clear(pi);
           std::vector<CGAL::Gmpfi> THETA_gmpfi(THETA.size()/2);
           std::vector<CGAL::Gmpfi> weights_gmpfi(THETA.size()/2);
           unsigned j=0;
@@ -251,11 +249,9 @@ namespace SBL
                   j++;
               }
           }
-          std::pair<double,double> t=theta_mpfi.to_interval();
           CGAL::Gmpfi fi(0,precision);
           CGAL::Gmpfi angular_dist(0,precision);
           for(j=0;j<THETA_gmpfi.size() && THETA_gmpfi[j].inf()<CGAL::Gmpfi::sub(theta_mpfi,Pi).inf();j++){
-              std::pair<double,double> tg=THETA_gmpfi[j].to_interval();
               fi=CGAL::Gmpfi::sub(theta_mpfi,THETA_gmpfi[j]);
               fi=CGAL::Gmpfi::sub(two_Pi,fi);
               angular_dist=fi;
@@ -266,16 +262,7 @@ namespace SBL
               fi=CGAL::Gmpfi::mul(fi,weights_gmpfi[j]);
               Fpp_theta=CGAL::Gmpfi::add(Fpp_theta,fi);
           }
-          std::pair<double,double> test=CGAL::Gmpfi::sub(theta_mpfi,Pi).to_interval();
-          std::pair<double,double> tg=THETA_gmpfi[j].to_interval();
-          std::pair<double,double> tg2;
-          if(j>0)
-              tg2=THETA_gmpfi[j-1].to_interval();
-          bool b1=test>tg;
-          bool b2=test>tg2;
-          std::pair<double,double> i2=Fpp_theta.to_interval();
           while(j<THETA_gmpfi.size() && THETA_gmpfi[j].inf()<theta_mpfi.inf()){
-              std::pair<double,double> tg=THETA_gmpfi[j].to_interval();
               fi=CGAL::Gmpfi::sub(theta_mpfi,THETA_gmpfi[j]);
               angular_dist=fi;
               for(unsigned exponent=p-1;exponent>1;exponent--){
@@ -286,10 +273,8 @@ namespace SBL
               Fpp_theta=CGAL::Gmpfi::add(Fpp_theta,fi);
               j++;
           }
-          tg=THETA_gmpfi[j].to_interval();
           std::pair<double,double> i3=Fpp_theta.to_interval();
           while(j<THETA_gmpfi.size() && THETA_gmpfi[j].inf()<CGAL::Gmpfi::add(theta_mpfi,Pi).inf()){
-              std::pair<double,double> tg=THETA_gmpfi[j].to_interval();
               fi=CGAL::Gmpfi::sub(THETA_gmpfi[j],theta_mpfi);
               angular_dist=fi;
               for(unsigned exponent=p-1;exponent>1;exponent--){
@@ -300,8 +285,6 @@ namespace SBL
               Fpp_theta=CGAL::Gmpfi::add(Fpp_theta,fi);
               j++;
           }
-          tg=THETA_gmpfi[j].to_interval();
-          std::pair<double,double> i4=Fpp_theta.to_interval();
           while(j<THETA_gmpfi.size()){
               fi=CGAL::Gmpfi::sub(THETA_gmpfi[j],theta_mpfi);
               fi=CGAL::Gmpfi::sub(two_Pi,fi);
@@ -314,9 +297,7 @@ namespace SBL
               Fpp_theta=CGAL::Gmpfi::add(Fpp_theta,fi);
               j++;
           }
-          tg=THETA_gmpfi[j].to_interval();
-          std::pair<double,double> i5=Fpp_theta.to_interval();
-          double d;
+          mpfi_clear(pi);
       }
   };
   class Lazy_exact_predicates_kernel_for_frechet_mean::Compare_Fp{
