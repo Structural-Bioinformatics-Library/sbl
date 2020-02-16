@@ -214,6 +214,7 @@ namespace SBL
                     CGAL::Gmpfi theta_mpfi(left,right,precision);
                     CGAL::Gmpfi Fpp_theta(0,precision);
                     refine_derivative(Fpp_theta,theta_mpfi,THETA,weights,p,precision);
+                    std::pair<double,double> t=Fpp_theta.to_interval();
                     if(Fpp_theta.inf()<0 && Fpp_theta.sup()<0){
                         S=negative;
                         return S;
@@ -258,7 +259,7 @@ namespace SBL
               for(unsigned exponent=p-1;exponent>1;exponent--){
                   fi=CGAL::Gmpfi::mul(fi,angular_dist);
               }
-              fi=p*fi;
+              fi=-p*fi;
               fi=CGAL::Gmpfi::mul(fi,weights_gmpfi[j]);
               Fpp_theta=CGAL::Gmpfi::add(Fpp_theta,fi);
           }
@@ -268,7 +269,7 @@ namespace SBL
               for(unsigned exponent=p-1;exponent>1;exponent--){
                   fi=CGAL::Gmpfi::mul(fi,angular_dist);
               }
-              fi=-p*fi;
+              fi=p*fi;
               fi=CGAL::Gmpfi::mul(fi,weights_gmpfi[j]);
               Fpp_theta=CGAL::Gmpfi::add(Fpp_theta,fi);
               j++;
@@ -280,7 +281,7 @@ namespace SBL
               for(unsigned exponent=p-1;exponent>1;exponent--){
                   fi=CGAL::Gmpfi::mul(fi,angular_dist);
               }
-              fi=p*fi;
+              fi=-p*fi;
               fi=CGAL::Gmpfi::mul(fi,weights_gmpfi[j]);
               Fpp_theta=CGAL::Gmpfi::add(Fpp_theta,fi);
               j++;
@@ -292,7 +293,7 @@ namespace SBL
               for(unsigned exponent=p-1;exponent>1;exponent--){
                   fi=CGAL::Gmpfi::mul(fi,angular_dist);
               }
-              fi=-p*fi;
+              fi=p*fi;
               fi=CGAL::Gmpfi::mul(fi,weights_gmpfi[j]);
               Fpp_theta=CGAL::Gmpfi::add(Fpp_theta,fi);
               j++;
