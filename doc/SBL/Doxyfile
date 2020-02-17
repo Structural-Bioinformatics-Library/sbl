@@ -1820,7 +1820,7 @@ EXTRA_PACKAGES         = comment \
                          "../macros-pap-connectivity-inference" \
                          "../macros-pap-affinity"\
 			 "../macros-pap-data-discrepancies" \
-			 "../macros-pap-wang-landau.sty"
+			 "../macros-pap-wang-landau"
 
 #                         "../macros-probas-stats-information-theory" \
 #                         "../macros-probas-stats-information-theory-al" \

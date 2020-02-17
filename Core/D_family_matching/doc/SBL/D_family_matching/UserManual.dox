@@ -124,7 +124,7 @@ S_{i} \cap S_{j} = \emptyset}
 
 
 The score \eql{\scoreDFM{\mathcal{S}}} of a \eql{D}-family-matching \eql{\mathcal{S}} is
-\eql{\scoreDFM\mathcal{S}} = \sum\limits_{i=1}^{k}~ \sum\limits_{e \in E(G[S_{i}])} w_{e}}.
+\eql{\scoreDFM\mathcal{S} = \sum\limits_{i=1}^{k}~ \sum\limits_{e \in E(G[S_{i}])} w_{e}}.
 
 \sbl_begin{definition}
 Let \eql{\mathcal{S}_{D}(G)} be the set of all
