@@ -1,27 +1,20 @@
 #!/usr/bin/python
 
-from optparse import OptionParser
 import sys
 import glob, os
 import matplotlib.pyplot as plt
-from scipy.stats import linregress
 import numpy as np
-import pdb
-import re
-import csv
-import pylab
-#os.chdir("/mydir")
 
 # list of dumped files
 
 
-def get_file_name(i):
-	tmp2 = str(i)+'Ising_flat_hist_0.050000.txt'
+def get_file_name():
+	tmp2 = 'Ising_flat_hist_0.050000.txt'
 	return tmp2
 
 
 num = 40
-fn = 'integral_'+get_file_name(0)
+fn = str(0)+'error_'+get_file_name()
 steps = []
 with open(fn) as f:
 	I_res = [[float(x) for x in line.split()] for line in f]
@@ -35,7 +28,7 @@ I_res = []
 I_err = np.zeros((len(steps),num))
 	
 for i in range(num):
-	fn = 'integral_'+get_file_name(i)
+	fn = str(i)+'error_'+get_file_name()
 	with open(fn) as f:
 		I_res.append([[float(x) for x in line.split()] for line in f])
 	
