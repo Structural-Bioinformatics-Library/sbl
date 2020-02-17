@@ -52,7 +52,7 @@ based upon the Voronoi bias \cite jaillet2011randomized .
 </li>
 
 <li>\sbl_latex{\algoHY}: a hybrid algorithm mixing the merits of \sbl_latex{\algoBH}
-and \sbl_latex{\algoTRRT} \cite roth2015hybridizing .
+and \sbl_latex{\algoTRRT} \cite roth2016hybridizing .
 </li>
 </ul>
 
@@ -782,7 +782,7 @@ The following important remarks are in order:
 
 <ul>
 <li> The switch parameter \eql{b} can be optimized to best exploit
-  features of a given PEL \cite roth2015hybridizing .</li>
+  features of a given PEL \cite roth2016hybridizing .</li>
 
 <li> For the extension strategy, using a move set (rather than the
 interpolation in  \sbl_latex{\algoTRRT}) provides much more

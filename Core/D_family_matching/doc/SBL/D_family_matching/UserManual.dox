@@ -39,7 +39,7 @@ define meta-clusters.
 
 
 \li Various cluster comparison measures have been proposed, and we
-refer the reader to \cite cazals2017comparing for a thorough review of
+refer the reader to \cite cazals2019comparing for a thorough review of
 these.  The main drawback of these methods are that (i) they typically
 return a number qualifying the coherence between the clusterings,
 without any mapping the clusters with one another, and (ii) they do not
@@ -160,7 +160,7 @@ maximum degree \eql{3} and with unary weights.
 
 There exist polynomial time algorithms for certain classes of graphs.
 Denoting \eql{n} and \eql{m} the number of vertices and edges of the intersection
-graph, the following is proved in \cite cazals2017comparing :
+graph, the following is proved in \cite cazals2019comparing :
 
 \li For a tree \eql{T}, the \eql{D-\FM} problem can be solved in
 \eql{O(D^2\Delta^2n)} time (where \eql{\Delta} is the maximum degree of \eql{T}).
@@ -174,7 +174,7 @@ graph, the following is proved in \cite cazals2017comparing :
 \subsection sec-DFM-algos Algorithms
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-The implemented algorithms follows the generic design presented in  \cite cazals2017comparing .
+The implemented algorithms follows the generic design presented in  \cite cazals2019comparing .
 
 \anchor alg-gen
 
@@ -202,7 +202,7 @@ Spanning Tree Solver):
 spanning tree, as well as a solution on \eql{n_i}  distinct random spanning trees (for a
 given \eql{n_i}) or if the \eql{p} first distinct solutions have a score contained in an interval
 of size \eql{\epsilon}.
-\li \eql{\mathcal{A}} is the polynomial time algorithm on trees described in  \cite cazals2017comparing
+\li \eql{\mathcal{A}} is the polynomial time algorithm on trees described in  \cite cazals2019comparing
 with an additional step: edges for which both extremities belong to the same meta-cluster (and
 previously unaccounted for) are added to the said meta-cluster.
 
@@ -318,7 +318,7 @@ See the following jupyter notebook:
 \li <a href="../demos/D_family_matching.ipynb">Jupyter notebook file</a>
 \li  \htmlinclude SBL/D_family_matching/jupyter.html
 
-The reader is referred to \cite cazals2017comparing for a detailed comparison of VI against the scores
+The reader is referred to \cite cazals2019comparing for a detailed comparison of VI against the scores
 yielded by our comparison strategy.
 
 

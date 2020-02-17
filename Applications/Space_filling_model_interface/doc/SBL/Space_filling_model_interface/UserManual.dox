@@ -30,7 +30,7 @@ the \sbl_eql{\alpha}-complex of the particles. The benefits of such a
 model, over classical ones such as the distance footprint (the sets of
 particles within a prescribed distance threshold), or the particles losing
 solvent accessibility have been discussed in detail in the literature
-(see \cite cpj-rdppi-06 , \cite pp-interf-algos:10 ) and can be summarized
+(see \cite cazals2006revisiting , \cite cazals2010revisiting ) and can be summarized
 as follows:
 
 \li The interface model is parameter free;
@@ -55,7 +55,7 @@ parameters without any third party algorithm or construction. These
 parameters proved instrumental to unveil novel insights on the
 location of conserved residues at interfaces, on the polarity of
 interface residues, or on interfacial water dynamics that were obtained in
-\cite bgnc-svipp-09 , \cite bp-matching-prib:11 , \cite cpj-rdppi-06 .
+\cite bouvier2009shelling , \cite bp-matching-prib:11 , \cite cazals2006revisiting .
 
 
 \sfmintervor is based on generic c++ code, so that new applications are easily
@@ -150,7 +150,7 @@ packages.
 \subsubsection sec-intervor-binary-prereq-interfaces Voronoi Interfaces
 
 In this section, we sketch the interface model, which is precisely
-exposed in \cite pp-interf-algos:10 , and which is illustrated on
+exposed in \cite cazals2010revisiting , and which is illustrated on
 Fig. \sbl_ref{fig-intervor-bioinfo, Voronoi interfaces}.
 
 Assume that the particles from the molecular complex studied have been
@@ -293,7 +293,7 @@ software.
 
 Bicolor and mediated interfaces come with a number of built-in
    geometric and topological statistics, <i> which are provided per
-   connected components</i> --- see \cite pp-interf-algos:10 for details:
+   connected components</i> --- see \cite cazals2010revisiting for details:
 
 \li Topology: number of patches (i.e connected components or c.c.),
    holes in the patches;
@@ -553,7 +553,7 @@ and heavy chains of IG for the VMD software
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 The algorithm used in the applications of \sfmintervor are standard ones, which we only briefly sketch in the sequel
---- see  \cite pp-interf-algos:10 for a detailed treatment.
+--- see  \cite cazals2010revisiting for a detailed treatment.
 
 \subsection sec-contacts Contacts
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -571,7 +571,7 @@ details.
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 From a topological standpoint, the bicolor and mediated interfaces are
-so-called manifold interfaces \cite mmmii-10 . In a nutshell, this
+so-called manifold interfaces \cite cazals2010modeling . In a nutshell, this
 means that a triangle from the regular triangulation contributes at
 most two edges to this interface. By the Voronoi - Delaunay duality,
 this also means that the topological neighborhood of a point located
@@ -591,7 +591,7 @@ collecting the interface Delaunay edges contributed by a triangle from
 the \sbl_eql{\alpha}-complex.
 
 In particular, bicolor and mediated interfaces are manifold
-interfaces.  See \cite mmmii-10 for the details.
+interfaces.  See \cite cazals2010modeling for the details.
 
 \li To build tricolor interfaces from bicolor ones, bicolor interfaces
 are build first, and are then merged using the Union-Find algorithm.

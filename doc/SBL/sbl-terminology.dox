@@ -344,8 +344,8 @@ easily defined \cite llc-jj-aspprs-99 : the <b> rim </b> consists of the
 particles retaining solvent accessibility in the complex, while the core
 consists of the particles which are buried in the complex.
 
-This model is related to Voronoi models of <b>interfaces</b> \cite cpj-rdppi-06 ,
-\cite bgnc-svipp-09 , and \cite pp-interf-algos:10 , which may
+This model is related to Voronoi models of <b>interfaces</b> \cite cazals2006revisiting ,
+\cite bouvier2009shelling , and \cite cazals2010revisiting , which may
 be seen as improvements in several respects, in particular:
 
 <ul>
@@ -367,7 +367,7 @@ In the \SBL, topics related to conformational analysis are studied in
 the more general setting of energy landscapes \cite wales2003energy.  
 The  \SBL provides numerous tools to
 sample EL and study the resulting sets of conformations, as detailed
-in \cite cazals2015conformational and \cite roth2015hybridizing.
+in \cite cazals2015conformational and \cite roth2016hybridizing.
 
 <p> The corresponding applications are gathered in the part
 \sbl_ref{sbl-applications-conf}. The corresponding C++ code hinges on

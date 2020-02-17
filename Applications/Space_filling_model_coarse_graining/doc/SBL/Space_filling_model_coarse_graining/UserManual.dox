@@ -122,7 +122,7 @@ This section describes how to use the program \latex{\ballcovorET}.
 
 To present the user's workflow, we specify more carefully the
  <em>geometric approximation</em> schemes introduced in 
-\cite greedy-collballs-14 to approximate a collection of balls by a smaller
+\cite cazals2014greedy to approximate a collection of balls by a smaller
  set of balls (Fig. \sbl_ref{fig-1fin-montage-v2, Geometric
  approximations}).
 
@@ -370,7 +370,7 @@ geometric approximations.
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The main ingredients of the inner approximation are as follows
-\cite greedy-collballs-14 :
+\cite cazals2014greedy :
 
 \li  the input consists of a collection of balls \sbl_eql{\calO} defining a region
 \sbl_eql{\domainO}, 
@@ -395,7 +395,7 @@ candidate balls intersecting \sbl_eql{B_i}.
 Computing the volume of a union of balls is a difficult problem, from
 a combinatorial, but also numerical standpoint---inverse
 trigonometric functions are involved. We use our algorithm
-\cite ckl-cvub-11 which returns an interval certified to contain
+\cite cazals2011computing which returns an interval certified to contain
 the exact volume -- see package \sbl_ref_package{Union_of_balls_surface_volume_3}.
 \sbl_end{remark}
 
@@ -575,7 +575,7 @@ template parameters: the number type of the output (double or
 interval), and the level of exactness used to compute the
 constructions involved in the volume computation, namely the
 coordinates of Voronoi vertices, and boundary points of the union of
-the selected balls. Following the discussion in \cite ckl-cvub-11 ,
+the selected balls. Following the discussion in \cite cazals2011computing ,
 the three options are referred to as (faster, ck\_pt\_exact and
 all\_exact).
 \sbl_comment{%%}
