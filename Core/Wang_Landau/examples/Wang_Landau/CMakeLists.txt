@@ -10,7 +10,7 @@ if(SBL_FOUND)
     # create_sbl_application(dialanine_figure_single_well)
 
     create_sbl_application(non_isotrop_energy_well_figures)
-    #create_sbl_application(gaussian_figures)
+    create_sbl_application(gaussian_figures)
     create_sbl_application(boltzmann_energy_well_figures)
     create_sbl_application(Ising_figures)
     create_sbl_application(isotrop_energy_well_figures)
