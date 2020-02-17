@@ -1,4 +1,4 @@
-//! \sbl_add_program_to_Applications{sbl-coordinates-file-converter.exe, Convert molecular geometry files such as PDB or XTC files into point-D file format, Molecular_coordinates}
+//! \sbl_add_program_to_Applications{sbl-Frechet-mean-using-interval-NT.exe, Compute p mean of set of 1D angular values, Frechet_mean_S1}
 #include <iostream>
 #include <fstream>
 #include <string>
@@ -40,9 +40,9 @@ int main(int argc, char *argv[]){
     //Assigning arguments
     boost_po::variables_map vm;
     boost_po::store(boost_po::parse_command_line(argc, argv, desc), vm);
+    if (vm.count("help")) {std::cerr << argv[0] << " [options] -f filename\n\n"<< desc << std::endl; exit(EXIT_FAILURE);}
     boost_po::notify(vm);
 
-    if (vm.count("help")) {std::cerr << desc << std::endl; exit(EXIT_FAILURE);}
     if ( vm.count("filename")==0){
           std::cerr << "Provide input file with angular coordinates" << desc << std::endl; exit(EXIT_FAILURE);}
     std::string filename=vm["filename"].as<std::string>();
@@ -63,8 +63,16 @@ int main(int argc, char *argv[]){
     std::ifstream is_angles(filename);
     std::istream_iterator<FT> start_angles(is_angles), end_angles;
     std::vector<Interval> angles;
-    for(unsigned i=0;start_angles!=end_angles;start_angles++,i++){
-        angles.push_back(CGAL::to_interval(*start_angles));
+
+    if(vm["Radii angles"].as<bool>()){
+        for(unsigned i=0;start_angles!=end_angles;start_angles++,i++){
+            angles.push_back(CGAL::to_interval(*start_angles));
+        }
+    }
+    else{
+        for(unsigned i=0;start_angles!=end_angles;start_angles++,i++){
+            angles.push_back(CGAL::to_interval((*start_angles)/180*M_PI));
+        }
     }
     // Loading weights
     std::vector<Interval> weights;
