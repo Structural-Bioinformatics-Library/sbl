@@ -1,11 +1,9 @@
 import matplotlib.pyplot as plt
 import math
 import numpy as np
-from scipy.stats.distributions import norm
-import pylab
 
 def get_filename(params):
-    return '_isotrop_single_well_potential_dim_'+str(params[0])+'_use_cone_'+str(params[1]) + '_allow_split_'+str(params[2]) + '_proba_cone_'+str(params[3]) +'_proba_gaussian_' + str(params[4])+'_sigma_'+str(params[5])+'_flat_hist_'+str(params[6])+'.txt'
+    return '_non_isotrop_single_well_potential_dim_'+str(params[0])+'_use_cone_'+str(params[1]) + '_allow_split_'+str(params[2]) + '_proba_cone_'+str(params[3]) +'_proba_gaussian_' + str(params[4])+'_sigma_'+str(params[5])+'_flat_hist_'+str(params[6])+'.txt'
 
 dim = str(25)
 num_r = 30
