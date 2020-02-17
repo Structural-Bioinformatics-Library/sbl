@@ -140,7 +140,7 @@ This package provides two executables:
 
 This corresponds to the two above mentionned kernels.
 
-\section sec-Molecular_distances_flexible-using-jupyter   Jupyter demo
+\section sec-p-mean-computation-using-jupyter   Jupyter demo
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 See the following jupyter notebook:
