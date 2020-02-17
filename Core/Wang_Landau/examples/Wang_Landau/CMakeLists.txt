@@ -15,7 +15,7 @@ if(SBL_FOUND)
     create_sbl_application(Ising_figures)
     create_sbl_application(isotrop_energy_well_figures)
     create_sbl_application(dual_energy_well_figures)
-    # create_sbl_application(integral_figures)
+    create_sbl_application(integral_figures)
     # create_sbl_application(dialanine_figure_single_well)
     # create_sbl_application(test_move_sets)
 
