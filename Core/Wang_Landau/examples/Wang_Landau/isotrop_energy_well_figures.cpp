@@ -8,32 +8,19 @@
 #include <sstream>
 
 
-#include <SBL/CSB/Wang_Landau.hpp>
-#include <SBL/CSB/Gradient_move_set.hpp>
-#include <SBL/CSB/No_overstep_move_set.hpp>
-//#include <SBL/CSB/Composition_move_set.hpp>
-//#include <SBL/CSB/Darting_Move_Set.hpp>
+#include <SBL/CSB/WL_simulation.hpp>
+
+
+#include "isotrop_energy_well_physical_system.hpp"
 
 #include "boost/program_options.hpp"
-#include <boost/format.hpp>
-#include <boost/archive/xml_iarchive.hpp>
-#include <boost/archive/xml_oarchive.hpp>
-#include <boost/serialization/vector.hpp>
 #include <boost/numeric/interval.hpp>
 #include <boost/circular_buffer.hpp>
-
-#include <omp.h>
-
-//DEBUG
-//#include "SFML/Graphics.hpp"
-//#include <SFML/Window.hpp>
 
 #include <iostream>
 #include <fstream>
 
-
-
-struct Parameters{
+/*struct Parameters{
     uint64_t num_steps;
     int num_repeats;
     int dim;
@@ -164,25 +151,6 @@ public:
 
     using Move_Set_Traits = Gradient_Move_Set_Traits;//Composition_Move_Set_Traits_WL<Move_Set_Selector,Gradient_Move_Set_Traits,Gradient_Move_Set_Traits>;
 
-    /*template <class Move_Set_Controller_Data>
-    class Bin_properties_Custom : public Bin_properties_MS<Move_Set_Controller_Data>{
-    public:
-
-        //std::unordered_map<int,std::pair<uint64_t,uint64_t>> rw_connectivity;
-        //uint64_t rw_trials;
-        //std::array<uint64_t,3> rw_trials = {0,0,0}; //down same up
-        //std::array<uint64_t,3> rw_success = {0,0,0};
-    };
-
-    template<class Bin_properties>
-    class DS_snapshot_custom : public T_DS_snapshot_default<Bin_properties>{
-    public:
-        uint64_t num_steps_mixing = 0;
-        uint64_t num_mixing = 0;
-        boost::circular_buffer<int> points_history;
-        std::vector<std::pair<uint64_t,uint64_t>> climbs;
-        std::vector<std::pair<uint64_t,uint64_t>> descents;
-    };*/
 
     class custom_DS: public T_WL_Data_Structure_MS<typename Physical_System::Conformation,
             typename Move_Set_Traits::template Controller<typename Physical_System::Conformation>>{
@@ -195,13 +163,6 @@ public:
         using Base::DS_snapshot;
         //using Base::DS_snapshot_ptr;
 
-        /*class DS_snapshot : public Base::DS_snapshot{
-        public:
-            uint64_t num_steps_mixing = 0;
-            uint64_t num_mixing = 0;
-        };
-        typedef std::unique_ptr<DS_snapshot> Snapshot_ptr;*/
-
         //use constructors from base class (thanks C++11)
         using Base::T_WL_Data_Structure_MS;
 
@@ -209,33 +170,6 @@ public:
                               auto& controller){
             Base::update_histogram(newpt,oldpt,accepted,boundary_check,move_stats,controller);
 
-            /*Base::bin_properties[oldpt.bin_index].rw_trials++;
-            if(boundary_check){
-                if(Base::bin_properties[oldpt.bin_index].rw_connectivity.find(newpt.bin_index) != Base::bin_properties[oldpt.bin_index].rw_connectivity.end()){
-                    Base::bin_properties[oldpt.bin_index].rw_connectivity[newpt.bin_index].first++;
-                    Base::bin_properties[oldpt.bin_index].rw_connectivity[newpt.bin_index].second += accepted;
-                }
-                else{
-                    Base::bin_properties[oldpt.bin_index].rw_connectivity[newpt.bin_index] = {1,accepted};
-                }
-            }
-            else{
-                if(Base::bin_properties[oldpt.bin_index].rw_connectivity.find(-1) != Base::bin_properties[oldpt.bin_index].rw_connectivity.end()){
-                    Base::bin_properties[oldpt.bin_index].rw_connectivity[-1].first++;
-                    Base::bin_properties[oldpt.bin_index].rw_connectivity[-1].second += accepted;
-                }
-                else{
-                    Base::bin_properties[oldpt.bin_index].rw_connectivity[-1] = {1,accepted};
-                }
-            }*/
-
-            /*if(newpt.bin_index > oldpt.bin_index) Base::bin_properties[oldpt.bin_index].rw_trials[2]++;
-            if(newpt.bin_index == oldpt.bin_index) Base::bin_properties[oldpt.bin_index].rw_trials[1]++;
-            if(newpt.bin_index < oldpt.bin_index) Base::bin_properties[oldpt.bin_index].rw_trials[0]++;
-
-            if(newpt.bin_index > oldpt.bin_index) Base::bin_properties[oldpt.bin_index].rw_success[2]+=accepted;
-            if(newpt.bin_index == oldpt.bin_index) Base::bin_properties[oldpt.bin_index].rw_success[1]+=accepted;
-            if(newpt.bin_index < oldpt.bin_index) Base::bin_properties[oldpt.bin_index].rw_success[0]+=accepted;*/
 
             if(is_mixing){
                 num_steps_mixing++;
@@ -299,9 +233,6 @@ public:
 
     void run(uint64_t num_steps){
 
-        /*Move_Set_Traits A;
-        Move_Set_Traits::Move_Set<Physical_System::Conformation> B;
-        std::get<0>(B.move_sets);*/
 
         WL_Radial::Parameters params_test_adaptative;
         WL_Radial::Physical_systems_parameters params_phy;
@@ -423,10 +354,7 @@ public:
 
 
             hist_file << snap.ds_snapshot.num_steps << " ";
-            /*for(int i = 0; i < snap.ds_snapshot.points_history.size();i++){
-                hist_file << snap.ds_snapshot.points_history[i] << " ";
-                //std::cout << snap.ds_snapshot.points_history[i] << " ";
-            }*/
+
             hist_file << std::endl;
 
             double e = error.convert_to<double>();
@@ -477,24 +405,115 @@ public:
     std::string filename;
 
     std::vector<std::pair<double,uint64_t>> error_res;
+};*/
+
+
+template <class Move_Set_Traits>
+class Isotrop_Energy_Well_Simulation: public virtual WL_Simulation<Isotrop_Energy_Well_Physical_System, Move_Set_Traits>{
+public:
+
+    using Base = WL_Simulation<Isotrop_Energy_Well_Physical_System, Move_Set_Traits>;
+    using WL = typename Base::WL;
+
+
+    Isotrop_Energy_Well_Simulation(int dim,WL_Simulation_Parameters params):Base(params),dimension(dim){}
+
+    virtual typename WL::WL_DS_Parameters set_WL_DS_parameters(){
+
+        typename WL::WL_DS_Parameters params_ds = Base::set_WL_DS_parameters();
+
+        //finally, set up bins
+        double a = 0;
+        double step = 0.1;
+        double b = a + step;
+
+        double epsilon = 0.00001;
+        while(a<1 - epsilon){
+            params_ds.base_ds_params.initial_bins.push_back({a,b});
+            a = b;
+            b = a +step;
+        }
+
+        return params_ds;
+    }
+
+    virtual typename WL::Physical_systems_parameters set_physical_system_parameters(){
+
+        typename WL::Physical_systems_parameters params_phy;
+        params_phy[0].dimension = dimension;
+
+        return params_phy;
+    }
+
+    virtual void save_results(WL& WL_instance){
+        Base::save_results(WL_instance);
+
+        //Finaly, in this example, we know the exact result and we can compute the exact relative error for each step of the algo
+        //Here, we compute the error for each snapshot saved and save it in a file
+        std::string err_filename = Base::params.output_prefix+ "error_" + Base::params.get_filename();
+        std::ofstream err_file;
+        err_file.open (err_filename);
+
+        WL_stats_serializer serializer;
+
+        boost::multiprecision::mpfr_float error = 0;
+        for (auto &snap : WL_instance.get_snapshots()){
+
+            //the histogram is a vector of pair of Bin_ranges and densities
+            auto histogram = serializer.get_histogram(snap);
+
+            for(int i = 0; i < histogram.size(); i++){
+
+                //first, get the bin ranges.
+                std::pair<double,double> bin_range = histogram[i].first;
+                double bin_down = bin_range.first;
+                double bin_up = bin_range.second;
+
+                //alternative version without using the serializer helper function:
+                //double bin_up = snap.ds_snapshot.bin_ranges[i].second;
+                //double bin_down = snap.ds_snapshot.bin_ranges[i].first;
+
+                //get the probability of bin i:
+                boost::multiprecision::mpfr_float estimated_probability = histogram[i].second;
+
+                //compute the exact probability of bin i
+                boost::multiprecision::mpfr_float exact_probability = std::pow(bin_up,dimension/2.) - std::pow(bin_down,dimension/2.);
+
+                //add the relative error for bin i to the total relative error:
+                error += boost::multiprecision::abs(estimated_probability - exact_probability)/exact_probability;
+            }
+
+            //finally, we don't want the error to depend on the number of bins (this is up to the user...)
+            error = error / histogram.size();
+
+            //save the error in a file
+            err_file << snap.ds_snapshot.num_steps << " " << error.convert_to<double>() << std::endl;
+        }
+
+        err_file.close();
+    }
+
+    int dimension;
+
 };
 
+class Isotrop_Energy_Well_Simulation_Combined: public Isotrop_Energy_Well_Simulation<Combined_MS_Traits>, WL_Simulation_Combined<Isotrop_Energy_Well_Physical_System>{
+public:
 
+    using Base = WL_Simulation<Isotrop_Energy_Well_Physical_System,Combined_MS_Traits>;
+    using Base1 = Isotrop_Energy_Well_Simulation<Combined_MS_Traits>;
+    using Base2 = WL_Simulation_Combined<Isotrop_Energy_Well_Physical_System>;
 
+    Isotrop_Energy_Well_Simulation_Combined(int dim,WL_Simulation_Parameters params):
+        Base1(dim,params),Base2(params),Base(params){
+
+    }
+
+};
 
 int main(int argc, char* argv[]){
 
-    namespace po = boost::program_options;
-
-    /*uint64_t num_steps;
-    int num_repeats;
-    int dim;
-    int use_cone;
-    int allow_split;
-    double proba_cone = 0.5;
-    double proba_gaussian = 0.1;
-    double flat_hist = 0.1;
-    double gaussian_sigma;*/
+    /*namespace po = boost::program_options;
     Parameters params;
 
 
@@ -523,8 +542,34 @@ int main(int argc, char* argv[]){
     }
 
     Energy_Well_Simulation sim(params);
-    sim.run(params.num_steps);
+    sim.run(params.num_steps);*/
 
-    //return -1;
+    namespace po = boost::program_options;
+
+    WL_Simulation_Parameters params;
+
+
+    po::options_description desc("Allowed options");
+    desc.add_options()
+            ("help,h", "produce help message")
+            ("dim,d", po::value<int>(&params.reduced_dimension)->default_value(20), "dimension of the system")
+            ;
+
+    params.add_program_options(desc);
+
+    po::variables_map vm;
+    po::store(po::parse_command_line(argc, argv, desc), vm);
+    po::notify(vm);
+
+    if (vm.count("help")) {
+        std::cout << desc << "\n";
+        return 1;
+    }
+
+    params.simulation_name = "isotrop_single_well_potential";
+    Isotrop_Energy_Well_Simulation_Combined sim(params.reduced_dimension,params);
+    sim.run(params.num_steps);
+    return 1;
+
 
 }

@@ -1,7 +1,6 @@
 import matplotlib.pyplot as plt
 import math
 import numpy as np
-from scipy.stats.distributions import norm
 import pylab
 import collections
 
@@ -10,6 +9,7 @@ def get_filename(params):
 
 dim = str(25)
 
+#0error_WL_simulation_dim_25_use_cone_0_allow_split_0_proba_cone_0.500000_proba_gaussian_1.000000_sigma_0.050000_flat_hist_0.100000
 #error_single_well_potential_dim_20_use_cone_0_allow_split_0_proba_cone_0.500000_
 #proba_gaussian_1.000000_sigma_1.000000_flat_hist_0.100000
 params0 = [dim,'0','0','0.500000','1.000000','1.000000','0.100000']
