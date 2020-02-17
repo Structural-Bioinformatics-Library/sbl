@@ -53,7 +53,7 @@ std::ostream& operator<<(std::ostream& out, const Theta_flag value){
 enum Elementary_interval_type {EIT_algebraic,EIT_transcendental};//Flag to determine if the stored coefficients to compute the derivative are algebraic or trancAngles_endental
 #endif
 
-/** \file Frechet_mean.hpp
+/** \file Frechet_mean_S1.hpp
     \brief This class computes local and global minimums of the sum of p exponent distance function.
     \author Timothee O'Donnell
     \details
@@ -154,11 +154,11 @@ namespace SBL
          //! Exponent used to compute fuction
          int m_p_exponent;
 
-         //! \fn void Updatecoefs()
+         //! \fn void T_Frechet_mean_S1< Kernel >::Updatecoefs()
          //! This method updates the coefficients used to compute the function and it's derivative
          void Updatecoefs();
 
-         //! \fn void Initialize_THETA(Angular_iterator& Angles_begin,Angular_iterator& Angles_end, Weights_iterator&  Weights_begin,Weights_iterator& Weights_end)
+         //! \fn void T_Frechet_mean_S1< Kernel >::Initialize_THETA(Angular_iterator Angles_begin, Angular_iterator Angles_end, Weights_iterator Weights_begin, Weights_iterator Weights_end)
          //! \brief This method loads the data member m_THETA and sorts it, as well as m_weights
          //! \param Angles_begin iterator on angular data set at the first angle
          //! \param Angles_end iterator used to terminate the iteration
@@ -166,39 +166,39 @@ namespace SBL
          //! \param Weights_end iterator used to terminate the iteration
          void Initialize_THETA(Angular_iterator Angles_begin,Angular_iterator Angles_end, Weights_iterator  Weights_begin,Weights_iterator Weights_end);
 
-         //! \fn void Initialize_tau()
+         //! \fn void T_Frechet_mean_S1< Kernel >::Initialize_tau()
          //! \brief This method sets the binary search cap
          void Initialize_tau();
 
-         //! \fn void Get_Fp_and_update(const FT& Angle)
+         //! \fn void T_Frechet_mean_S1< Kernel >::Get_Fp_and_update(const FT& Angle)
          //! \brief This method computes the sum of p exponent distance at a given minima and updates corresponding data members
          //! \param Angle angular value on wich a root is computed
          void Get_Fp_and_update(const FT& Angle);
 
-         //! \fn void Frechet_p_1()
+         //! \fn void T_Frechet_mean_S1< Kernel >::Frechet_p_1()
          //! \brief If p=1 this method will compute roots and minimas
          void Frechet_p_1();
 
-         //! \fn void Find_and_update_roots_p2(const FT Thetha_i_minus_1,const FT Thetha_i)
+         //! \fn void T_Frechet_mean_S1< Kernel >::Find_and_update_roots_p2(const FT &Thetha_i_minus_1, const FT &Thetha_i)
          //! \brief For p=2 the derivative is a polynomial p-1 meaning that finding roots is just a cross product
          //! \param Thetha_i_minus_1 Starting point of an interval in wich there is a root
          //! \param Thetha_i end point of an interval in wich there is a root
          void Find_and_update_roots_p2(const FT& Thetha_i_minus_1,const  FT& Thetha_i);
 
-         //! \fn void Find_and_update_roots(FT& Thetha_i_minus_1, FT& Thetha_i, Elementary_interval_type interval_type)
+         //! \fn void T_Frechet_mean_S1< Kernel >::Find_and_update_roots(const FT &Thetha_i_minus_1, const FT &Thetha_i, const Elementary_interval_type &interval_type)
          //! \brief Finds a root on an interval in wich there is a root and updates m_loc_min_angle and m_loc_min_Fp
          //! \param Thetha_i_minus_1 Starting point of an interval in wich there is a root
          //! \param Thetha_i end point of an interval in wich there is a root
          //! \param interval_type Specifies elemantary interval type
          void Find_and_update_roots(const FT& Thetha_i_minus_1,const  FT& Thetha_i,const  Elementary_interval_type& interval_type);
 
-         //! \fn FT Compute_P_theta_c(int k_i, int epsilon_i, FT a_i, int c,int p)
+         //! \fn FT T_Frechet_mean_S1< Kernel >::Compute_P_theta_c(const int &k_i, const int &epsilon_i, const FT &a_i, const int &c, const int &p)
          //! \brief Computes the contribution of a point to the one binomial constant used to compute the sum of p exponent distance
          //! \return contribution of a point to the one binomial constant
          FT Compute_P_theta_c(const int &k_i, const int &epsilon_i, const FT &a_i, const int &c, const int &p);
     public:
 
-         //! \fn T_Frechet_mean_S1(Angular_iterator Angles_begin,Angular_iterator Angles_end, Weights_iterator  Weights_begin,Weights_iterator Weights_end,int p)
+         //! \fn T_Frechet_mean_S1< Kernel >::T_Frechet_mean_S1(Angular_iterator Angles_begin,Angular_iterator Angles_end, Weights_iterator  Weights_begin,Weights_iterator Weights_end,int p)
          //! \brief This algorithm goes through the following steps
          //! \brief (1)Enriching the point vector with their oposite on the circle
          //! \brief an initializing the constants to compute the function and it's derivative.
@@ -214,22 +214,22 @@ namespace SBL
          //! \param p p exponent value
          T_Frechet_mean_S1(Angular_iterator Angles_begin,Angular_iterator Angles_end, Weights_iterator  Weights_begin,Weights_iterator Weights_end,int p);
 
-         //! \fn FT Get_p_mean()
+         //! \fn FT T_Frechet_mean_S1< Kernel >::Get_p_mean()
          //! \brief Returns root corresponding to global minimum of sum of p exponent distance function
          //! \return Root corresponding to global minimum of sum of p exponent distance function
          FT Get_p_mean(){return this->m_glob_min_angle;}
 
-         //! \fn FT Get_global_minimum()
+         //! \fn FT T_Frechet_mean_S1< Kernel >::Get_global_minimum()
          //! \brief  Returns global minimum of sum of p exponent distance function
          //! \return Global minimum of sum of p exponent distance function
          FT Get_global_minimum(){return this->m_glob_min_Fp;}
 
-         //! \fn Get_roots()
+         //! \fnconst std::vector<FT>& T_Frechet_mean_S1< Kernel >::Get_roots()
          //! \brief Returns all roots of derivative of sum of p exponent distance function
          //! \return All roots of derivative of sum of p exponent distance function
          const std::vector<FT>& Get_roots(){return this->m_loc_min_angle;}
 
-         //! \fn Get_local_minimas()
+         //! \fn const std::vector<FT>& T_Frechet_mean_S1<Kernel>::Get_local_minimas()
          //! \brief Returns all minimums of sum of p exponent distance function
          //! \return All minimums of sum of p exponent distance function
          const std::vector<FT>& Get_local_minimas(){return this->m_loc_min_Fp;}

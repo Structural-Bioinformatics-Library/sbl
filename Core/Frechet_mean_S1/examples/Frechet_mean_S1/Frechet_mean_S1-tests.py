@@ -35,22 +35,12 @@ def interval_type_figure(input_file_name,output_file_name,global_is_true):
     plt.tight_layout()
     plt.savefig(output_file_name)
     plt.clf()
-
-
-def number_of_refinement_p_figure(table_refinement_necessary,values_of_p,values_of_n,output_file_name):
-    for i in range(0,len(values_of_p)):
-        plt.plot(values_of_n,np.sum(table_refinement_necessary[i*10:i*10+10,:],axis=1)*100,label="p=%d"%(p[i-1]))
-    plt.xlabel('n')
-    plt.ylabel('Percentage of runs for which at least one predicate execution triggers refinement')
-    plt.legend()
-    plt.savefig(output_file_name)
-    plt.clf()
     
 
 def refinement_necessary_p_figure(table_refinement_necessary,values_of_p,values_of_n,output_file_name):
     X=values_of_n
     for i in range(0,len(values_of_p)):
-        plt.plot(X,np.sum(table_refinement_necessary[i*10:i*10+10,:],axis=1)/30/X/4*100,label="p=%d"%(p[i-1]))
+        plt.plot(X,np.sum(table_refinement_necessary[i*100:i*100+100,:],axis=1)/X/10,label="p=%d"%(values_of_p[i]))
     plt.xlabel('n')
     plt.ylabel('Percentage of runs for which at least one predicate execution triggers refinement')
     plt.legend()
@@ -62,6 +52,8 @@ def nroots_p_figure(table_nroots_p,table_n_values,output_file_name):
     X=np.zeros(meancol.shape)
     for i in range(1,meancol.shape[0]+1):
 	    X[i-1]=i*1
+    for i in range(0,len(values_of_p)):
+        plt.plot(X,np.sum(table_refinement_necessary[i*10:i*10+10,:],axis=1)/30/X/4*100,label="p=%d"%(p[i-1]))
     plt.scatter(X,meancol,marker='.')
     plt.xlabel('n')
     plt.ylabel('number of roots for'+ "$F'_p$")
@@ -84,19 +76,13 @@ parser.add_argument('-d','--results_directory', metavar='d', type=str,
 
 args = parser.parse_args()
 
-#Compare variance of resultant  with Frechet mean on random sets
-command="test.exe -o"+  args.results_directory+" -v"
-process = subprocess.Popen(command, shell=True, stdout=subprocess.PIPE)
-process.wait()
+# Make figures on variance using resultant vs with Frechet mean on random sets
 table_var=np.loadtxt('../demos/data/vars-star-vs-bar.txt')
-figures_for_frechet.theta_star_vs_bar_figure(table_var,'var-star-vs-bar.pdf')
+figures_for_frechet.theta_star_vs_bar_figure(table_var,'../demos/data/var-star-vs-bar.pdf')
 
-#launch tests on interval types
-command="test.exe -o"+  args.results_directory+" -i"
-process = subprocess.Popen(command, shell=True, stdout=subprocess.PIPE)
-process.wait()
-figures_for_frechet.interval_type_figure('local-root-interval-types.txt','local-minimas-interval-type.pdf',False)
-figures_for_frechet.interval_type_figure('global-root-interval-types.txt','local-minimas-interval-type.pdf',True)
+#Make figures on interval types
+figures_for_frechet.interval_type_figure('../demos/data/local-root-interval-types.txt','../demos/data/local-minimas-interval-type.pdf',False)
+figures_for_frechet.interval_type_figure('../demos/data/global-root-interval-types.txt','../demos/data/local-minimas-interval-type.pdf',True)
 
 
 
