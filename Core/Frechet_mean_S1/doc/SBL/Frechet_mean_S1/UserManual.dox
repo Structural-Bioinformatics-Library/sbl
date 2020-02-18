@@ -65,7 +65,7 @@ The value \eql{\theta^*}  obtained for \eql{p=2}, corresponds to the\latex{Fr\'e
 For \eql{p>2}, the minimum is the so-called p-mean.
 
 <p><b> Illustrations.</b>
-\sbl_begin_fig{segplot-n4-p2.png, Sum of square distances function, derivative, second order derivative}
+\sbl_begin_fig{segplot-n4-p2.png, Sum of square distances function, derivative-segplot-n4-p2, second order derivative}
 
 Sample points are in red, their antipodal points on the \eql{[0,2\pi)}
 circle are in black, minimas are in blue and the larger blue dot is
@@ -74,7 +74,7 @@ the global minima.  In blue \eql{F_2(\theta)}, In green
 \sbl_end_fig
 
 \sbl_begin_fig{segplot-n4-p5.png, Sum of distances to the power 5
-function, derivative, second order derivative} Sample points are in
+function, derivative-segplot-n4-p5, second order derivative} Sample points are in
 red, their antipodal points on the \eql{[0,2\pi)} circle are in black,
 minimas are in blue and the larger blue dot is the global minima.  In
 blue \eql{F_5(\theta)},  In green \eql{F^{'}_5(\theta)} and in yellow
