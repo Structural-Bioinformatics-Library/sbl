@@ -101,10 +101,10 @@ the steps are:
 \li Construct the set \eql{\Theta}
 \li Sorting angles in \eql{\Theta}
 \li For all intervals in I:
-\li \li Identifying the intervals where \eql{F'_p} vanishes
-\li \li Computing the unique root  of \eql{F'_p} on such intervals
-\li \li Evaluating \eql{F_p} at local minima, to maintain the global minimum
-\li \li Maintaining the polynomials \eql{F_p} and \eql{F'_p} at angles in  \eql{\Theta}
+\li Identifying the intervals where \eql{F'_p} vanishes
+\li Computing the unique root  of \eql{F'_p} on such intervals
+\li Evaluating \eql{F_p} at local minima, to maintain the global minimum
+\li Maintaining the polynomials \eql{F_p} and \eql{F'_p} at angles in  \eql{\Theta}
 
 Albeit simple, the algorithm is numerically challenging since it deals with 
 piecewise polynomials with transcendental coefficients (involving \eql{\pi}).
