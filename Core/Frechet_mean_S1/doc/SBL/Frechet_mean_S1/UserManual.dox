@@ -137,8 +137,8 @@ may yield the loss or erroneous identification of a local minimum.
 
 This package provides two executables:
 
-\li sbl-Frechet-mean-using-interval-NT
-\li sbl-Frechet-mean-using-real-value-NT
+\li sbl-Frechet-mean-using-exact-predicates
+\li sbl-Frechet-mean-using-inexact-predicates
 
 This corresponds to the two above mentionned kernels.
 
