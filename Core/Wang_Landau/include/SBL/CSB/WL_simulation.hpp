@@ -139,7 +139,7 @@ public:
         std::string climbs_filename = params.output_prefix+"climbs_" + filename;
         std::string descents_filename = params.output_prefix+"descents_" + filename;
         serializer.save_climbs(climbs_filename,last_snap);
-        serializer.save_climbs(descents_filename,last_snap);
+        serializer.save_descents(descents_filename,last_snap);
 
     }
 

@@ -2,17 +2,21 @@
 #define AMBER_PHYSICAL_SYSTEM_H
 
 #include "Force_field_atomic_amber_gradient.hpp"
-#include "Force_field_atomic_amber_hess.hpp"
 
+#ifdef SBL_AMBER_HESSIAN
+#include "Force_field_atomic_amber_hess.hpp"
+#endif
 
 #include <SBL/CSB/Molecular_primitive_internal_coordinates.hpp>
 #include <SBL/CSB/Molecular_covalent_structure_constraints_for_proteins.hpp>
 #include <SBL/CSB/Real_value_function_minimizer_LBFGS.hpp>
 
+#include <Eigen/Geometry>
+
+using namespace SBL;
 
 //special namespace for helper function to avoid name collisions
 namespace Helper_Functions_Amber{
-
 
 void removeRow(Eigen::MatrixXd& matrix, unsigned int rowToRemove)
 {
@@ -208,8 +212,10 @@ public:
         SBL::Unit_system_traits::Molar_energy_quantity energy;
         Dihedrals angles;
 
+#ifdef SBL_AMBER_HESSIAN
         Eigen::MatrixXd hessian;
         SBL::CSB::Matrix<double> hess_internal;
+#endif
 
     public:
         double get_energy() const {return Unit_system_traits::value(energy);}
@@ -228,7 +234,9 @@ public:
 
         Dihedrals get_dihedrals() {return angles;}
 
+#ifdef SBL_AMBER_HESSIAN
         Eigen::MatrixXd& get_hessian(){return hessian;}
+#endif
 
     };
 
@@ -370,6 +378,7 @@ public:
         conf->energy = ecalc(conf->get_data(), C);
     }
 
+#ifdef SBL_AMBER_HESSIAN
     void compute_hessian(Conformation* conf){
         //compute the hessian
         for(int i =0; i < conf->grad.size();i++){
@@ -392,6 +401,7 @@ public:
         }
 
     }
+#endif
 
     Dihedrals compute_dihedrals(const Conformation* const conf){
         Dihedrals angles;
@@ -431,8 +441,10 @@ public:
     void get_starting_sample(Conformation* conf){
         conf->get_data() = initial_pos;
         conf->get_grad().resize(initial_pos.size());
+#ifdef SBL_AMBER_HESSIAN
         conf->hess_internal = SBL::CSB::Matrix<double>(initial_pos.size(),initial_pos.size());
         conf->hessian = Eigen::MatrixXd(initial_pos.size(),initial_pos.size());
+#endif
         compute_energy_internal(conf);
     }
 
@@ -461,11 +473,13 @@ private:
     SBL::Electrostatic_gradient_contribution eg;
     SBL::Molecular_potential_energy ecalc;
 
+#ifdef SBL_AMBER_HESSIAN
     Bond_angle_hessian_contribution ah;
     Bond_length_hessian_contribution lh;
     Lennard_Jones_hessian_contribution LJh;
     Electrostatic_hessian_contribution eh;
     Torsion_angle_hessian_contribution tah;
+#endif
 
     SBL::Covalent_structure C;
 

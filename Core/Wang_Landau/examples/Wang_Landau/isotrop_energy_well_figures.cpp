@@ -127,37 +127,6 @@ public:
 
 int main(int argc, char* argv[]){
 
-    /*namespace po = boost::program_options;
-    Parameters params;
-
-
-    po::options_description desc("Allowed options");
-    desc.add_options()
-            ("help,h", "produce help message")
-            ("num_steps,n", po::value<uint64_t>(&params.num_steps)->default_value(1000000),  "number of steps")
-            ("num_repeats,r", po::value<int>(&params.num_repeats)->default_value(1), "number of repeats for the computation of the average error")
-            ("dim,d", po::value<int>(&params.dim)->default_value(2), "dimension of the system")
-            ("cone", po::value<int>(&params.use_cone)->default_value(1), "use cone")
-            ("splitting", po::value<int>(&params.allow_split)->default_value(0), "allow splitting bins")
-            ("proba_cone", po::value<double>(&params.proba_cone)->default_value(0.5), "probability of using a cone when not using guassian move")
-            ("proba_gaussian", po::value<double>(&params.proba_gaussian)->default_value(0), "probability to use a gaussian move")
-            ("gaussian_sigma", po::value<double>(&params.gaussian_sigma)->default_value(0.1), "variance for gaussian move")
-            ("flat_hist", po::value<double>(&params.flat_hist)->default_value(0.1), "flat histogram threshold")
-            ("output_prefix",po::value<std::string>(&params.output)->default_value(""),"output prefix")
-            ;
-
-    po::variables_map vm;
-    po::store(po::parse_command_line(argc, argv, desc), vm);
-    po::notify(vm);
-
-    if (vm.count("help")) {
-        std::cout << desc << "\n";
-        return 1;
-    }
-
-    Energy_Well_Simulation sim(params);
-    sim.run(params.num_steps);*/
-
     namespace po = boost::program_options;
 
     WL_Simulation_Parameters params;
@@ -184,6 +153,5 @@ int main(int argc, char* argv[]){
     Isotrop_Energy_Well_Simulation_Combined sim(params.reduced_dimension,params);
     sim.run(params.num_steps);
     return 1;
-
 
 }
