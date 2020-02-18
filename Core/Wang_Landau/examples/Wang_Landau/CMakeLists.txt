@@ -1,13 +1,13 @@
 cmake_minimum_required(VERSION 2.6)
 
 set(CMAKE_CXX_FLAGS "-std=c++17")
-set(SBL_USE_LIBS RapidXML ESBTL CGAL MPFR GMP Boost Eigen)
+set(SBL_USE_LIBS RapidXML ESBTL CGAL MPFR GMP Boost Eigen LBFGSpp)
 find_package(SBL)
 
 if(SBL_FOUND)
 
   include(${SBL_USE_FILE})  
-    # create_sbl_application(dialanine_figure_single_well)
+    create_sbl_application(dialanine_figure_single_well)
 
     create_sbl_application(non_isotrop_energy_well_figures)
     create_sbl_application(gaussian_figures)
