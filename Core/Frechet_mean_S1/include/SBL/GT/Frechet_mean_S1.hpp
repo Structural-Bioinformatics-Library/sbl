@@ -80,7 +80,7 @@ namespace SBL
      \sbl_add_package_main_class{Frechet_mean_S1, T_Frechet_mean_S1,
      This class computes local and global minimums of the sum of p exponent distance function.,
      \details This class computes local and global minimums of the sum of p exponent distance function.
-     \tparam kernel specifiying predicates and number types (see SBL::GT::Lazy_interval_kernel_for_frechet_mean or SBL::GT::Real_value_kernel_for_frechet_mean)
+     \tparam kernel specifiying predicates and number types (see SBL::GT::Inexact_predicates_kernel_for_frechet_mean or SBL::GT::Lazy_exact_predicates_kernel)
 
      }
   */
