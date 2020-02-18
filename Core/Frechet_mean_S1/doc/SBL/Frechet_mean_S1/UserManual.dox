@@ -98,11 +98,13 @@ the steps are:
 
 
 
+\li Construct the set \eql{\Theta}
 \li Sorting angles in \eql{\Theta}
-\li Maintaining the polynomials \eql{F_p} and \eql{F'_p} at angles in  \eql{\Theta}
-\li Identifying the intervals where \eql{F'_p} vanishes
-\li Computing the unique root  of \eql{F'_p} on such intervals
-\li Evaluating \eql{F_p} at local minima, to maintain the global minimum
+\li For all intervals in I:
+\li \li Identifying the intervals where \eql{F'_p} vanishes
+\li \li Computing the unique root  of \eql{F'_p} on such intervals
+\li \li Evaluating \eql{F_p} at local minima, to maintain the global minimum
+\li \li Maintaining the polynomials \eql{F_p} and \eql{F'_p} at angles in  \eql{\Theta}
 
 Albeit simple, the algorithm is numerically challenging since it deals with 
 piecewise polynomials with transcendental coefficients (involving \eql{\pi}).
@@ -119,10 +121,10 @@ The main class is  SBL::GT::T_Frechet_mean_S1.
 
 Two kernels are provided:
 
-\li  SBL::GT::Real_value_kernel_for_frechet_mean: naive kernel using floating point 
+\li  SBL::GT::Inexact_predicates_kernel_for_frechet_mean: naive kernel using floating point 
 representations. Therefore, no guarantee on predicates and constructions.
 
-\li SBL::GT::Lazy_interval_kernel_for_frechet_mean: kernel using a
+\li SBL::GT::Lazy_exact_predicates_kernel _for_frechet_mean: kernel using a
 representation of angles and functions \eql{F_p, F^{'}_p} using
 interval arithmetic. This representation guarantees exact predicates.
 
