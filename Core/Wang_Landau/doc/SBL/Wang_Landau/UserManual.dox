@@ -16,8 +16,8 @@
 \section sec-WL-goals  The Wang-Landau algorithm: goals
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-The Wang-Landau (WL) algorithm (\cite wang2001efficient, \cite
-landau2004new \cite fort2015convergence) is a recently develop
+The Wang-Landau (WL) algorithm (\cite wang2001efficient, \cite landau2004new
+\cite fort2015convergence) is a recently develop
 stochastic adaptive algorithm targeting two primary goals
 
 \li computing densities of states (DoS) of a physical system
@@ -305,7 +305,7 @@ For each case
 
 \tored{fc: add names of classes}
 
-The software package  is divided into 5 major components  (Fig. \ref{fig:algo-flow}).
+The software package  is divided into 5 major components:
 
 <p><b> Physical system..</b>
 The <em>physical system </em>, provided by the user, specifies the
@@ -321,7 +321,7 @@ with its so-called controller -- see below.
 
 <p><b> WL algorithm..</b>  The Wang Landau class is the core one,
 which glues all pieces together and delivers the DoS estimation.  It
-relies in particular on the \textit{WL data structure}, which stores
+relies in particular on the <em>WL data structure</em>, which stores
 bin ranges, additional pieces of information detailed below, and
 provides the bins management policy. To perform specific processing,
 like numerical integration, the user must defined a custom WL DS, by
@@ -342,15 +342,15 @@ fig:data-flow), we introduce the following parameters and statistics:
 
 <ul>
 <li>
-\eql{\Lambda}: move set parameters (Class \textbf{Move\_Params}). 
+\eql{\Lambda}: move set parameters (Class \sbl_tparam{Move\_Params}). 
 </li>
 
 <li>
-\eql{\Xi}: statistics gathered during the generation of  a novel conformation \eql{y} by the move set, and used to tune adaptivity (Class \textbf{Move\_Stats}).
+\eql{\Xi}: statistics gathered during the generation of  a novel conformation \eql{y} by the move set, and used to tune adaptivity (Class \sbl_tparam{Move\_Stats}).
 </li>
 
 <li>
-\eql{\Delta}:  statistics, on a per bin basis,  aggregating the observed values of \eql{\Xi} along the simulation (Class \textbf{Controller\_Data}).
+\eql{\Delta}:  statistics, on a per bin basis,  aggregating the observed values of \eql{\Xi} along the simulation (Class \sbl_tparam{Controller\_Data}).
 </li>
 
 <li>
