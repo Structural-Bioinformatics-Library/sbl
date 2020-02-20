@@ -377,13 +377,28 @@ See \cite  chevallier2018wang-landau for details.
 \section sec-WL-cpp-use-cases C++ use cases
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\subsection sec-WL-cpp-use-case-one First system: energy well
+\subsection sec-WL-cpp-use-case-one First system: energy well with Simulation helper class
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 TODO: Make include work
 \include "..\..\..\src\Wang_Landau\isotrop_energy_well_physical_system.hpp"
 
-First we create the Physical system:
+A Physical system must define the following components:
+\li a Conformation class that describes a point in state space
+\li a compute_energy member function that computes the energy of a Conformation
+\li a check_boundary_condition_fast function that checks if the conformation is still in state space (if you have constraints)
+\li a check_boundary_condition_slow function that checks if the conformation is still in state space (if you have constraints), which will not be called every step of the algorithm (See rollback in paper)
+\li a get_starting_sample that create an initial conformation
+\li a Initial_Parameters class that will be passed to the constructor
+\li OPTIONAL: if there is a non constant density/probability on your state space, define the density_ratio function that computes the density ratio between two conformation. See Boltzmann figure for an example.
+
+The conformation class must define:
+\li a get_energy_function
+\li a get_data function that returns what describes your conformation (so that the move set can move)
+\li OPTIONAL: if you are using a move set that requires gradient: get_grad and get_grad_as_C_array
+
+We create the Physical system with \eql{E(x) = \|x\|^2} for \eql{x \in \mathbb{R}^n}:
+
 \verbatim
 #include <vector>
 
@@ -563,6 +578,10 @@ int main(int argc, char* argv[]){
 The Ising model is discrete therefore a custom move set has to be defined. For this example,
 the WL_Simulation class will not be used since it was designed around the predefined continuous move sets.
 Besides, it allows us to see how to set up Wang_Landau for start to finish.
+
+The ising model for a 2D grid:
+\li periodic 2D grid of size LxL with lables + or - 1: \eql{ x \in \{-1,1\}^{L\times L}   }
+\li \eql{ E(x) = \sum_{1 \leq i,j \leq L} \sum_{(k,l) \text{neighbour of} (i,j)} x_{ij} x_{kl} }
 
 First we define the Ising Physical System for a 2D grid of size L. Each vertex has a +1 or -1 label and
 the energy is given by the sum over every vertex of the product of labels with neighbors.
