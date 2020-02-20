@@ -30,7 +30,7 @@ ideally find proteins with the same function.
 These questions are especially challenging when the sequences
 associated with the structures provided have low sequence identity --
 say < 20%.  Our solution to this problem uses the identification of
-structurally conserved motifs, see \cite cazals2018multiscale
+structurally conserved motifs, see \cite cazalsyyyymultiscale
 and  \sbl_ref_package{Structural_motifs}.
 
 <p> In a nutshell, given two proteins, a <em> structural motif</em>

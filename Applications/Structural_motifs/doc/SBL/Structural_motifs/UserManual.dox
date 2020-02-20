@@ -48,7 +48,7 @@ Markov models as done in \sbl_ref_package{FunChaT} .
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 In the sequel, we recall the main concepts and the four steps used to
-identify motifs, referring the reader to \cite cazals2018multiscale
+identify motifs, referring the reader to \cite cazalsyyyymultiscale
 for the details.
 
 For the sake of conciseness, we use structure and polypeptide chain
@@ -120,7 +120,7 @@ Upon sorting the scores \eql{\scoreij} by ascending value, define the
 index of a score involving that \eql{\Calpha}.
 Finally, let the <em>\eql{\Calpha}</em> rank of a given a.a.
 be the index of its absolute <em>\eql{\Calpha}</em> rank
-(see details in \cite cazals2018multiscale ).
+(see details in \cite cazalsyyyymultiscale ).
 
 
 
@@ -202,7 +202,7 @@ from the fact that a motif is defined upon performing a structural
 alignment on two connected components (from sublevel sets of the CD or
 SFD filtration).  In practice, though, motifs are generally connected
 on the structure, but not on the sequence. See details in the
-companion paper \cite cazals2018multiscale .
+companion paper \cite cazalsyyyymultiscale .
 \sbl_end{remark}
 
 
@@ -210,7 +210,7 @@ companion paper \cite cazals2018multiscale .
 \subsection sec-motifs-assessment Step 4: Filtering structural motifs
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-As detailed in \cite cazals2018multiscale , motifs are filtered in two ways:
+As detailed in \cite cazalsyyyymultiscale , motifs are filtered in two ways:
 
 \li <b>Motif inclusion.</b> A Hasse diagram is used to detect the
 nestedness of motifs.  The Hasse diagram is defined from the partial
@@ -225,7 +225,7 @@ Mann-Whitney), comparing the motifs obtained against random motifs.
 \subsection sec-motifs-iterative-alignment Bonus steps: combined RMSD and seeding iterative alignment
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-As detailed in \cite cazals2018multiscale, motifs can be used to
+As detailed in \cite cazalsyyyymultiscale, motifs can be used to
 compute the edge-weighted \latex{\rmsdcomb} (see
 \sbl_ref_package{Molecular_distances_flexible}).  Additionally,
 structural motifs can be used to seed an iterative aligner (see
