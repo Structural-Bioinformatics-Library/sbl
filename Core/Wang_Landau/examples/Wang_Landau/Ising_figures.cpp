@@ -50,18 +50,13 @@ public:
             const std::array<int,L*L>& get_data()const{return spins;}
         };
 
-    private:
-        std::random_device rd;     // only used once to initialise (seed) engine
-        std::mt19937 rng;    // random-number engine used (Mersenne-Twister in this case)
-        std::uniform_int_distribution<int> uni; // guaranteed unbiased
     public:
 
         struct Initial_Parameters{
-
         };
 
 
-        Spin_Physical_System(Initial_Parameters params):rng(0),uni(0,L-1){//rng(rd()),uni(0,L-1){
+        Spin_Physical_System(Initial_Parameters params){
         }
 
 
@@ -111,14 +106,6 @@ public:
                     if(j > 0) energy += c->spins[i+j*L]*c->spins[i+(j-1)*L];
                     else      energy += c->spins[i+j*L]*c->spins[i+(L-1)*L];
                 }
-                /*int n1 = i+1;
-                 *      int n2 = i-1;
-                 *      int n3 = i+L;
-                 *      int n4 = i-L;
-                 *      if(n1<L*L) energy+= spins[i]==spins[n1];
-                 *      if(n2>=0) energy+= spins[i]==spins[n2];
-                 *      if(n3<L*L) energy+= spins[i]==spins[n3];
-                 *      if(n4>=0) energy+= spins[i]==spins[n4];*/
             }
             c->energy = -energy/2;
 
@@ -139,14 +126,6 @@ public:
             return true;
         }
 
-        /*std::pair<Spin_system<L>,double> get_sample(const Spin_system<L>& system){
-            Spin_system<L> newsys = system;
-
-            int i = uni(rng);
-            int j = uni(rng);
-            newsys.flip(i,j);
-            return {newsys,1};// the markov chain is reversible, thus no need for correction in the Metropolis part
-        }*/
         static constexpr int grid_size = L;
     };
     //! [Ising Physical System]
@@ -177,11 +156,10 @@ public:
             int j = uni(rng);
             end->spins = start->spins;
             end->energy = start->energy;
-            physical_system->flip(end,i,j);
-            //physical_system->compute_energy(end);
+            physical_system->flip(end,i,j); //the flip already recompute energy, we don't need to recompute it
 
             std::pair<double,Move_Stats> res;
-            res.first = 1;
+            res.first = 1; //probability of moving from start to end, unnormalized
             return res;
         }
 
