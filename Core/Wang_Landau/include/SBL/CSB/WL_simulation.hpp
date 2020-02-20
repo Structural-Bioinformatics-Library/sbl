@@ -10,6 +10,11 @@
 
 #include "boost/program_options.hpp"
 
+namespace SBL
+{
+
+  namespace GT
+  {
 
 struct WL_Simulation_Parameters{
 
@@ -337,6 +342,9 @@ public:
 
 };
 
+  }//end namespace GT
+
+}//end namespace SBL
 
 
 #endif

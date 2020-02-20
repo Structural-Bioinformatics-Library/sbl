@@ -397,7 +397,8 @@ The Conformation class must define:
 \li OPTIONAL: if you are using a move set that requires gradient: get_grad and get_grad_as_C_array
 
 \subsubsection sec-WL-cpp-WL_Simulation WL_Simulation
-The T_WL_Simulation class:
+
+The SBL::GT::T_WL_Simulation class:
 \li takes a Physical_System and Move_Set_Traits as template parameters
 \li virtual class.
 
