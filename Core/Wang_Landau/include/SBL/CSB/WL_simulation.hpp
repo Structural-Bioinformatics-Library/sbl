@@ -13,8 +13,8 @@
 namespace SBL
 {
 
-  namespace GT
-  {
+namespace GT
+{
 
 struct WL_Simulation_Parameters{
 
@@ -78,11 +78,11 @@ struct WL_Simulation_Parameters{
 //However the move set is a template parameter and the functions that set the parameters for the move set are left virtual
 //Therefore this class must be specialized for each move set (see below)
 template<class Physical_System, class Move_Set_Traits>
-class WL_Simulation{
+class T_WL_Simulation{
 public:
     using WL = T_Wang_Landau<Physical_System,Move_Set_Traits>;
 
-    WL_Simulation(WL_Simulation_Parameters params_):
+    T_WL_Simulation(WL_Simulation_Parameters params_):
         params(params_)
     {}
 
@@ -178,14 +178,14 @@ public:
 
 
 template <class Physical_System>
-class WL_Simulation_Gaussian: public virtual WL_Simulation<Physical_System,Gaussian_Move_Set_Traits>{
+class T_WL_Simulation_Gaussian: public virtual T_WL_Simulation<Physical_System,Gaussian_Move_Set_Traits>{
 public:
 
-    using Base = WL_Simulation<Physical_System,Gaussian_Move_Set_Traits>;
+    using Base = T_WL_Simulation<Physical_System,Gaussian_Move_Set_Traits>;
     using WL = typename Base::WL;
 
     //first, we don't want to redeclare the constructor, so we let C++ do it for us
-    using WL_Simulation<Physical_System,Gaussian_Move_Set_Traits>::WL_Simulation;
+    using T_WL_Simulation<Physical_System,Gaussian_Move_Set_Traits>::T_WL_Simulation;
 
     virtual typename WL::MS_controllers_parameters set_ms_controller_params(){
 
@@ -208,14 +208,14 @@ public:
 };
 
 template <class Physical_System>
-class WL_Simulation_No_Overstep: public virtual WL_Simulation<Physical_System,No_Overstep_Move_Set_Traits>{
+class T_WL_Simulation_No_Overstep: public virtual T_WL_Simulation<Physical_System,No_Overstep_Move_Set_Traits>{
 public:
 
-    using Base = WL_Simulation<Physical_System,No_Overstep_Move_Set_Traits>;
+    using Base = T_WL_Simulation<Physical_System,No_Overstep_Move_Set_Traits>;
     using WL = typename Base::WL;
 
     //first, we don't want to redeclare the constructor, so we let C++ do it for us
-    using WL_Simulation<Physical_System,No_Overstep_Move_Set_Traits>::WL_Simulation;
+    using T_WL_Simulation<Physical_System,No_Overstep_Move_Set_Traits>::T_WL_Simulation;
 
     virtual typename WL::MS_controllers_parameters set_ms_controller_params(){
 
@@ -238,14 +238,14 @@ public:
 
 
 template <class Physical_System>
-class WL_Simulation_No_Overstep_Cone: public virtual WL_Simulation<Physical_System,No_Overstep_Cone_Move_Set_Traits>{
+class T_WL_Simulation_No_Overstep_Cone: public virtual T_WL_Simulation<Physical_System,No_Overstep_Cone_Move_Set_Traits>{
 public:
 
-    using Base = WL_Simulation<Physical_System,No_Overstep_Cone_Move_Set_Traits>;
+    using Base = T_WL_Simulation<Physical_System,No_Overstep_Cone_Move_Set_Traits>;
     using WL = typename Base::WL;
 
     //first, we don't want to redeclare the constructor, so we let C++ do it for us
-    using WL_Simulation<Physical_System,No_Overstep_Cone_Move_Set_Traits>::WL_Simulation;
+    using T_WL_Simulation<Physical_System,No_Overstep_Cone_Move_Set_Traits>::T_WL_Simulation;
 
     virtual typename WL::MS_controllers_parameters set_ms_controller_params(){
 
@@ -290,14 +290,14 @@ double Move_Set_Selector::proba_gaussian = 0.5;
 using Combined_MS_Traits = Combined_Move_Set_Traits_WL<Move_Set_Selector,No_Overstep_Cone_Move_Set_Traits,Gaussian_Move_Set_Traits>;
 
 template <class Physical_System>
-class WL_Simulation_Combined: public virtual WL_Simulation<Physical_System,Combined_MS_Traits>{
+class T_WL_Simulation_Combined: public virtual T_WL_Simulation<Physical_System,Combined_MS_Traits>{
 public:
 
-    using Base = WL_Simulation<Physical_System,Combined_MS_Traits>;
+    using Base = T_WL_Simulation<Physical_System,Combined_MS_Traits>;
     using WL = typename Base::WL;
 
     //first, we don't want to redeclare the constructor, so we let C++ do it for us
-    using WL_Simulation<Physical_System,Combined_MS_Traits>::WL_Simulation;
+    using T_WL_Simulation<Physical_System,Combined_MS_Traits>::T_WL_Simulation;
 
     virtual typename WL::MS_controllers_parameters set_ms_controller_params(){
 
@@ -342,7 +342,7 @@ public:
 
 };
 
-  }//end namespace GT
+}//end namespace GT
 
 }//end namespace SBL
 

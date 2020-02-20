@@ -6,6 +6,12 @@
 #include <random>
 #include <vector>
 
+namespace SBL
+{
+
+namespace GT
+{
+
 
 struct Gaussian_Move_Params{
 
@@ -162,6 +168,8 @@ public:
 };
 
 
+}//end namespace GT
 
+}//end namespace SBL
 
 #endif

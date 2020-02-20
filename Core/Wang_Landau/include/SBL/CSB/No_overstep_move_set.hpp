@@ -7,6 +7,13 @@
 #include <SBL/CSB/Cone_distribution.hpp>
 #include <SBL/CSB/No_overstep_1D.hpp>
 
+namespace SBL
+{
+
+namespace GT
+{
+
+
 struct No_Overstep_Move_Params{
 
 
@@ -290,5 +297,8 @@ public:
 };
 
 
+}//end namespace GT
+
+}//end namespace SBL
 
 #endif

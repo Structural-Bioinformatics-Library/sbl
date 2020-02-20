@@ -29,7 +29,7 @@
 #include <iostream>
 #include <fstream>
 
-
+using namespace SBL::GT;
 
 struct Parameters{
     uint64_t num_steps;
