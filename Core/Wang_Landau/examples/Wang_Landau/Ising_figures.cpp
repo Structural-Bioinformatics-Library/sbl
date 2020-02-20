@@ -130,7 +130,7 @@ public:
     };
 //! [Ising-Physical-System]
 
-
+//! [Ising-Move-Set]
     struct Spin_Move_Params{
     };
 
@@ -214,7 +214,7 @@ public:
         using Controller = Spin_Move_Set_Controller<Conformation>;
     };
 
-
+//! [Ising-Move-Set]
 
     using Move_Set_Traits = Spin_Move_Set_Traits;
 
