@@ -10,6 +10,20 @@
 
 #include "boost/program_options.hpp"
 
+
+/** \file WL_simulation.hpp
+    \brief Helper class to declare the main attributes equired to launch a WL simulation
+    \author A. Chevallier and F. Cazals
+    \details
+	<b>Namespace</b>: GT
+	<b>Dependency level</b>: 0
+	<b>Dependency list</b> :
+	\li None
+	<b>External Dependency list</b> :
+	\li None
+*/
+
+
 namespace SBL
 {
 
@@ -74,9 +88,19 @@ struct WL_Simulation_Parameters{
 };
 
 
-//This class set most of the Wang Landau simulation for the isotrop energy well physical system
-//However the move set is a template parameter and the functions that set the parameters for the move set are left virtual
-//Therefore this class must be specialized for each move set (see below)
+/**
+\sbl_add_package_main_class{Wang_Landau, T_WL_Simulation, Helper class to set the main attributes required to run a WL simulation,
+    \details This class set most of the Wang Landau simulation for the
+    isotrop energy well physical system However the move set is a
+    template parameter and the functions that set the parameters for
+    the move set are left virtual Therefore this class must be
+    specialized for each move set (see below)
+    \tparam Physical_System
+    \tparam Move_set_Traits
+}
+*/
+
+
 template<class Physical_System, class Move_Set_Traits>
 class T_WL_Simulation{
 public:

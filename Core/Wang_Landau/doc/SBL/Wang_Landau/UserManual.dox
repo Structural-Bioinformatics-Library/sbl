@@ -398,7 +398,7 @@ The Conformation class must define:
 
 \subsubsection sec-WL-cpp-WL_Simulation WL_Simulation
 
-The SBL::GT::T_WL_Simulation class:
+The SBL::GT::T_WL_Simulation\< \sbl_tparam{Physical_System}, \sbl_tparam{Move_Set_Traits}\> class
 \li takes a Physical_System and Move_Set_Traits as template parameters
 \li virtual class.
 
