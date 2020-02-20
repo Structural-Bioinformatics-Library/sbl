@@ -466,7 +466,7 @@ The ising model for a 2D grid:
 \li if a single vertex if fliped, the energy can be easily updated without computing the whole sum
 
 Ising Physical System:
-\snippet "Wang_Landau/Ising_Figures.cpp" Ising Physical System
+\snippet "Wang_Landau/Ising_figures.cpp" Ising-Physical-System
 \verbatim
 template <int L>
 class Spin_Physical_System
