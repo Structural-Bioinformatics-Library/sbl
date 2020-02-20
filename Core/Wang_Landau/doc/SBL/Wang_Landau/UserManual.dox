@@ -377,7 +377,9 @@ See \cite  chevallier2018wang-landau for details.
 \section sec-WL-cpp-use-cases C++ use cases
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+
 \subsection sec-WL-cpp-overview Overview of main components
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 A Physical system must define the following components:
 \li a Conformation class that describes a point in state space
@@ -400,92 +402,12 @@ The T_WL_Simulation class:
 \subsection sec-WL-cpp-use-case-one First system: energy well with Simulation helper class
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-TODO: Make include work
-\include "..\..\..\src\Wang_Landau\isotrop_energy_well_physical_system.hpp"
-
-
 
 We create the Physical system with:
 \li \eql{x \in \mathbb{R}^n}
 \li \eql{E(x) = \|x\|^2}
 
-\verbatim
-#include <vector>
-
-class Isotrop_Energy_Well_Physical_System{
-public:
-
-    class Conformation{
-    public:
-        typedef std::vector<double> Data_Type;
-        typedef double Float_Type;
-
-    public:
-        std::vector<double> data;
-        std::vector<double> grad;
-
-    public:
-        double energy;
-
-    public:
-        double get_energy() const {return energy;}
-        std::vector<double>& get_data(){return data;}
-        const std::vector<double>& get_data()const{return data;}
-
-        std::vector<double>& get_grad(){return grad;}
-        const std::vector<double>& get_grad()const {return grad;}
-
-        double* get_grad_as_C_array(){return grad.data();}
-
-    };
-
-    struct Initial_Parameters{
-        int dimension = 0;
-    };
-
-public:
-
-    Isotrop_Energy_Well_Physical_System(Initial_Parameters params):
-        dim(params.dimension)
-    {
-    }
-
-    void compute_energy(Conformation* conf){
-        double r2 = 0;
-        for(int i = 0 ; i < conf->data.size(); i++){
-            r2+= std::pow(conf->data[i],2);
-        }
-
-        conf->energy = r2;
-
-        for(int i = 0 ; i < conf->data.size(); i++){
-            conf->grad[i] = 2*(conf->data[i]);
-        }
-    }
-
-    virtual bool check_boundary_condition_fast(const Conformation* const pt) final{
-        return (pt->energy < 1 && pt->energy > 0);
-    }
-
-    virtual bool check_boundary_condition_slow(const Conformation* const pt) final{
-        return true;
-    }
-
-    virtual void get_starting_sample(Conformation* conf) final{
-
-        conf->get_data().resize(dim);
-        conf->get_grad().resize(dim);
-        for(int i =0;i<dim;i++){
-            conf->get_data()[i] = 0;
-        }
-        conf->get_data()[0] = 0.99;
-        compute_energy(conf);
-    }
-
-    int dim;
-};
-\endverbatim
-
+\include "Wang_Landau/isotrop_energy_well_physical_system.hpp"
 Then use the WL_Simulation helper class. First we specialize the Simulation class for our Physical System.
 This specialisation main role is to create initial bins of size 0.1 for energies in [0,1], and to give the dimension
 to the physical system.
