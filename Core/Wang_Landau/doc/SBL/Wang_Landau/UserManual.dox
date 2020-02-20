@@ -346,11 +346,11 @@ fig:data-flow), we introduce the following parameters and statistics:
 </li>
 
 <li>
-\eql{\Xi}: statistics gathered during the generation of  a novel conformation $y$ by the move set, and used to tune adaptivity (Class \textbf{Move\_Stats}).
+\eql{\Xi}: statistics gathered during the generation of  a novel conformation \eql{y} by the move set, and used to tune adaptivity (Class \textbf{Move\_Stats}).
 </li>
 
 <li>
-\eql{\Delta}:  statistics, on a per bin basis,  aggregating the observed values of $\Xi$ along the simulation (Class \textbf{Controller\_Data}).
+\eql{\Delta}:  statistics, on a per bin basis,  aggregating the observed values of \eql{\Xi} along the simulation (Class \textbf{Controller\_Data}).
 </li>
 
 <li>
