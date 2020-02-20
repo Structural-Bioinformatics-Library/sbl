@@ -381,7 +381,7 @@ See \cite  chevallier2018wang-landau for details.
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 TODO: Make include work
-\include "..\..\..\src\Wang_Landau\isotrop_energy_well_physical_system.hpp"
+\include "Wang_Landau/isotrop_energy_well_physical_system.hpp"
 
 A Physical system must define the following components:
 \li a Conformation class that describes a point in state space
