@@ -220,7 +220,7 @@ at intervals that scales exponentially with time for log plots.
 
 
 
-
+\sbl_comment{
 \section sec-WL-pb Wang-Landau: python bindings
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
@@ -288,7 +288,7 @@ TODO: analyse results
 
 \subsection sec-WL-pb-use-case-two Numerical integration
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
+}
 
 
 \section sec-WL-cpp-design C++ code design
@@ -381,6 +381,7 @@ See \cite  chevallier2018wang-landau for details.
 \subsection sec-WL-cpp-overview Overview of main components
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+\subsubsection sec-WL-cpp-physys Physical System
 A Physical system must define the following components:
 \li a Conformation class that describes a point in state space
 \li a compute_energy member function that computes the energy of a Conformation
@@ -395,8 +396,43 @@ The Conformation class must define:
 \li a get_data function that returns what describes your conformation (so that the move set can move)
 \li OPTIONAL: if you are using a move set that requires gradient: get_grad and get_grad_as_C_array
 
+\subsubsection sec-WL-cpp-WL_Simulation WL_Simulation
 The T_WL_Simulation class:
-\li must be specialized via inheritance
+\li takes a Physical_System and Move_Set_Traits as template parameters
+\li virtual class.
+
+Virtual functions of T_WL_Simulation:
+\li default provided: set_WL_general_parameters
+\li default provided: set_WL_DS_parameters
+\li set_physical_system_parameters
+\li set_ms_controller_params
+\li set_move_set_params
+\li default provided: save_results
+
+In addition, the library propose partial specialisation of T_WL_Simulation for the default move sets provided by the SBL that defines the set_ms_controller_params and set_move_set_params functions,
+
+
+\subsubsection sec-WL-cpp-move-set Move Set
+A Move set Traits class must define two classes templated by Conformation:
+\li a Move_Set class
+\li a Controller class
+
+The Move_Set_Class must:
+\li be templated by Conformation
+\li define a class Parameters that will be passed to its constructor
+\li define the classes Move_Params and Move_Stats
+\li define a function generate_conformation
+\li define a function get_move_probability
+
+The Controller class must:
+\li be templated by Conformation
+\li define a class Parameters that will be passed to its constructor
+\li define the class Controller_Data
+\li define the function update_info
+\li define the function reset_bin_info
+\li define the function update_parameters_before_move
+\li define the function update_parameters
+\li define the function get_move_params
 
 
 \subsection sec-WL-cpp-use-case-one First system: energy well with Simulation helper class
@@ -407,103 +443,16 @@ We create the Physical system with:
 \li \eql{x \in \mathbb{R}^n}
 \li \eql{E(x) = \|x\|^2}
 
+example/isotrop_energy_well_physical_system.hpp:
 \include "Wang_Landau/isotrop_energy_well_physical_system.hpp"
+
 Then use the WL_Simulation helper class. First we specialize the Simulation class for our Physical System.
 This specialisation main role is to create initial bins of size 0.1 for energies in [0,1], and to give the dimension
 to the physical system.
 
-TODO: include?
-\verbatim
-#include <WL_Simulation.hpp>
+example/isotrop_energy_well_figures.cpp:
+\include "Wang_Landau/isotrop_energy_well_figures.cpp"
 
-template <class Move_Set_Traits>
-class Isotrop_Energy_Well_Simulation: public virtual WL_Simulation<Isotrop_Energy_Well_Physical_System, Move_Set_Traits>{
-public:
-
-    using Base = WL_Simulation<Isotrop_Energy_Well_Physical_System, Move_Set_Traits>;
-    using WL = typename Base::WL;
-
-
-    Isotrop_Energy_Well_Simulation(int dim,WL_Simulation_Parameters params):Base(params),dimension(dim){}
-
-    virtual typename WL::WL_DS_Parameters set_WL_DS_parameters(){
-
-        typename WL::WL_DS_Parameters params_ds = Base::set_WL_DS_parameters();
-
-        //finally, set up bins
-        double a = 0;
-        double step = 0.1;
-        double b = a + step;
-
-        double epsilon = 0.00001;
-        while(a<1 - epsilon){
-            params_ds.base_ds_params.initial_bins.push_back({a,b});
-            a = b;
-            b = a +step;
-        }
-
-        return params_ds;
-    }
-
-    virtual typename WL::Physical_systems_parameters set_physical_system_parameters(){
-
-        typename WL::Physical_systems_parameters params_phy;
-        params_phy[0].dimension = dimension;
-
-        return params_phy;
-    }
-
-    int dimension;
-
-};
-\endverbatim
-
-We specialize again with on of the predefined move set:
-\verbatim
-class Isotrop_Energy_Well_Simulation_Gaussian: public Isotrop_Energy_Well_Simulation<Gaussian_Move_Set_Traits>, WL_Simulation_Gaussian<Isotrop_Energy_Well_Physical_System>{
-public:
-
-    using Base = WL_Simulation<Isotrop_Energy_Well_Physical_System,Gaussian_Move_Set_Traits>;
-    using Base1 = Isotrop_Energy_Well_Simulation<Gaussian_Move_Set_Traits>;
-    using Base2 = WL_Simulation_Gaussian<Isotrop_Energy_Well_Physical_System>;
-
-    Isotrop_Energy_Well_Simulation_Gaussian(int dim,WL_Simulation_Parameters params):
-        Base1(dim,params),Base2(params),Base(params){
-
-    }
-
-};
-\endverbatim
-
-And finally the main function:
-\verbatim
-int main(int argc, char* argv[]){
-
-    namespace po = boost::program_options;
-
-    WL_Simulation_Parameters params;
-
-    po::options_description desc("Allowed options");
-    desc.add_options()
-            ("help,h", "produce help message")
-            ("dim,d", po::value<int>(&params.reduced_dimension)->default_value(20), "dimension of the system")
-            ;
-    params.add_program_options(desc);
-
-    po::variables_map vm;
-    po::store(po::parse_command_line(argc, argv, desc), vm);
-    po::notify(vm);
-
-    if (vm.count("help")) {
-        std::cout << desc << "\n";
-        return 1;
-    }
-
-    Isotrop_Energy_Well_Simulation_Gaussian sim(params.reduced_dimension,params);
-    sim.run(params.num_steps);
-    return 1;
-}
-\endverbatim
 
 \subsection sec-WL-cpp-use-case-two 2D Ising Model
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -514,9 +463,10 @@ Besides, it allows us to see how to set up Wang_Landau for start to finish.
 The ising model for a 2D grid:
 \li periodic 2D grid of size LxL with lables + or - 1: \eql{ x \in \{-1,1\}^{L\times L}   }
 \li \eql{ E(x) = \sum_{1 \leq i,j \leq L} \sum_{(k,l) \text{neighbour of} (i,j)} x_{ij} x_{kl} }
+\li if a single vertex if fliped, the energy can be easily updated without computing the whole sum
 
-First we define the Ising Physical System for a 2D grid of size L. Each vertex has a +1 or -1 label and
-the energy is given by the sum over every vertex of the product of labels with neighbors.
+Ising Physical System:
+\snippet "Wang_Landau/Ising_Figures.cpp" Ising Physical System
 \verbatim
 template <int L>
 class Spin_Physical_System
