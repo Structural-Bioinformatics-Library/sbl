@@ -64,7 +64,7 @@ features of the interaction with the second partner. Such atoms can be
 defined in a number of ways (using a distance threshold or the loss of
 solvent accessibility in the complex), but \sfmpatchencoding, similarly to
 \sfmintervor, uses a Voronoi based characterization, as argued in 
-\cite pp-interf-algos:10 .
+\cite cazals2010revisiting .
 
 The patches contributed by the partners can be used to define the
 <em>interface</em>, as also explained in \sfmintervor. However, in
@@ -105,7 +105,7 @@ Fig. \sbl_ref{fig-shelling-tree}.
 
 
 The encoding just defined can be used for a number of structural
-studies, as detailed in  \cite cazals-bpatches-2012 and the references
+studies, as detailed in  \cite malod-dognin2012characterizing and the references
 cited therein:
 
 \li To characterize the morphology of a patch, e.g. by studying the
@@ -186,7 +186,7 @@ graph</em>, with one vertex per face, and one edge per circle
 arc. This graph can be used to visit the patch, as we shall see soon.
 
 \sbl_begin{remark}
-It has been shown in \cite cpj-rdppi-06 that it exits atoms at an
+It has been shown in \cite cazals2006revisiting that it exits atoms at an
 interface that are buried within a partner, meaning that they have no
 accessible surface: such atoms are not represented in a binding
 patch.

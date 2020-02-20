@@ -88,7 +88,7 @@ details</li>
 <li> <b>Buried surface and binding patches</b>. Upon formation of a
   complex, the BSA is the surface area of the partners which gets
   buried.  Also, the exposed surface of the atoms contributing to the
-  BSA define a <em> binding patch</em> (patch for short) \cite bgnc-svipp-09 .  The BSA and binding patches are computed using
+  BSA define a <em> binding patch</em> (patch for short) \cite bouvier2009shelling .  The BSA and binding patches are computed using
   \sbl_latex{\vorshellE}. See section \ref def-bsa-core-rim-models for
   more details.</li>
 <li> <b>Atomic packing</b>. Consider the Voronoi (power) diagram of an
