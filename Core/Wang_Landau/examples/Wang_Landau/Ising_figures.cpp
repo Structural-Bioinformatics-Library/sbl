@@ -37,7 +37,7 @@ public:
         params(params_)
     {}
 
-    //! [Ising Physical System]
+//! [Ising-Physical-System]
     template <int L>
     class Spin_Physical_System{
     public:
@@ -149,7 +149,7 @@ public:
         }*/
         static constexpr int grid_size = L;
     };
-    //! [Ising Physical System]
+//! [Ising-Physical-System]
 
 
     struct Spin_Move_Params{
