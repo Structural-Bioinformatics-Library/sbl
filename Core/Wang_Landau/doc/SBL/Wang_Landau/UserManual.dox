@@ -38,11 +38,11 @@ More formally, we consider a measure defined up to a constant --
  consider a distribution with density \eql{\pi(x)} defined on a subset
  \eql{\calE \subset \Rn{D}}.
 
-Also consider a partition of \eql{\calE} into so-called strata \eql{\{
-\stratum{1}, \dots, \stratum{d} \}}.  Denoting \eql{\lambda} the
+Also consider a partition of \eql{\calE} into so-called strata 
+\eql{\{ \stratum{1}, \dots, \stratum{d} \}}.  Denoting \eql{\lambda} the
 Lebesgue measure, our problem is to estimate
 
-\label eq:bindos
+\anchor eq-bindos
 \f{equation}{
 \bindospi{i} \defequ \frac{\pi(\stratum{i})}{\pi(\calE)} = \frac{1}{\pi(\calE)} \int_{\stratum{i}} \pi(x)\lambda(dx).
 \f}
@@ -71,7 +71,7 @@ I &= \sum_i \int_{\stratum{i}} U(x) \pi(x)dx\\
 \f}
 
 Following the points distribution in each stratum given by
-Eq. (\ref eq:wl-biased-density), the average value in a bin is defined by
+Eq. (\ref eq-wl-biased-density), the average value in a bin is defined by
 the integral
 
 \f{equation}{
@@ -106,7 +106,7 @@ Let \eql{J(x)} be the index of the stratum containing point \eql{x}
 Points sampled in a given stratum \eql{\stratum{i}} by WL at time
 \eql{t} follows the probability density
 
-\label eq:wl-biased-density
+\anchor eq-wl-biased-density
 \f{equation}{
 \pi_{\ebindospi(t)}(x) =
 \left(\sum_{i =1}^d \frac{\bindospi{i}}{\ebindospi{i}(t)}\right)^{-1} \frac{\pi(x) }{\ebindospi{J(x)}(t)}
@@ -117,7 +117,7 @@ To do so, the main steps are (see pseudo-code):
 
 \li (i) Using the current estimate \eql{\ebindospi}, sample a point
 according to a Markov kernel \eql{P_{\ebindospi}(x_t,.)}  whose invariant
-distribution is given by Eq. \ref eq:wl-biased-density,
+distribution is given by Eq. \ref eq-wl-biased-density,
 
 
 \li (ii) update \eql{\ebindospi} using a learning rate \eql{\gamma}, and 
@@ -337,7 +337,7 @@ physical system using a given proposal.
 
 
 To present the data exchange between the main components (Fig. 
-\ref fig:data-flow ), we introduce the following parameters and statistics:
+\ref fig-data-flow ), we introduce the following parameters and statistics:
 
 
 <ul>
