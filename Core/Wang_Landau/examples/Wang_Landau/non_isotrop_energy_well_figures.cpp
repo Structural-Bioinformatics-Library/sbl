@@ -21,12 +21,13 @@
 #include <fstream>
 
 
+using namespace SBL::GT;
 
 template <class Move_Set_Traits>
-class Non_Isotrop_Energy_Well_Simulation: public virtual WL_Simulation<Non_Isotrop_Energy_Well_Physical_System, Move_Set_Traits>{
+class Non_Isotrop_Energy_Well_Simulation: public virtual T_WL_Simulation<Non_Isotrop_Energy_Well_Physical_System, Move_Set_Traits>{
 public:
 
-    using Base = WL_Simulation<Non_Isotrop_Energy_Well_Physical_System, Move_Set_Traits>;
+    using Base = T_WL_Simulation<Non_Isotrop_Energy_Well_Physical_System, Move_Set_Traits>;
     using WL = typename Base::WL;
 
 
@@ -111,12 +112,12 @@ public:
 
 };
 
-class Isotrop_Energy_Well_Simulation_Combined: public Non_Isotrop_Energy_Well_Simulation<Combined_MS_Traits>, WL_Simulation_Combined<Non_Isotrop_Energy_Well_Physical_System>{
+class Isotrop_Energy_Well_Simulation_Combined: public Non_Isotrop_Energy_Well_Simulation<Combined_MS_Traits>, T_WL_Simulation_Combined<Non_Isotrop_Energy_Well_Physical_System>{
 public:
 
-    using Base = WL_Simulation<Non_Isotrop_Energy_Well_Physical_System,Combined_MS_Traits>;
+    using Base = T_WL_Simulation<Non_Isotrop_Energy_Well_Physical_System,Combined_MS_Traits>;
     using Base1 = Non_Isotrop_Energy_Well_Simulation<Combined_MS_Traits>;
-    using Base2 = WL_Simulation_Combined<Non_Isotrop_Energy_Well_Physical_System>;
+    using Base2 = T_WL_Simulation_Combined<Non_Isotrop_Energy_Well_Physical_System>;
 
     Isotrop_Energy_Well_Simulation_Combined(int dim,WL_Simulation_Parameters params):
         Base1(dim,params),Base2(params),Base(params){

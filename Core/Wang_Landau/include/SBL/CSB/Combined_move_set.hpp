@@ -7,6 +7,11 @@
 // metaprogramming tricks from here: https://codereview.stackexchange.com/questions/173564/implementation-of-static-for-to-iterate-over-elements-of-stdtuple-using-c17
 //TODO:license?
 
+namespace SBL
+{
+
+namespace GT
+{
 
 
 template <class Conformation,class ... Move_Set_Traits> struct Combined_Move_Params;
@@ -383,5 +388,9 @@ public:
 
 template<class Move_Set_Selector, class ... Move_Set_Traits>
 using Combined_Move_Set_Traits_WL = Combined_Move_Set_Traits<Combined_WL_Move_Set_Data_Interface, Move_Set_Selector,Move_Set_Traits...>;
+
+}//end namespace GT
+
+}//end namespace SBL
 
 #endif

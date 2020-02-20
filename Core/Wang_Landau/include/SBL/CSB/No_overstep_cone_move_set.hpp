@@ -7,6 +7,13 @@
 #include <SBL/CSB/Cone_distribution.hpp>
 #include <SBL/CSB/No_overstep_1D.hpp>
 
+namespace SBL
+{
+
+namespace GT
+{
+
+
 struct No_Overstep_Cone_Move_Params{
 
     double proba_cone;
@@ -664,5 +671,9 @@ public:
     using Controller = No_Overstep_Cone_Move_Set_Controller<Conformation>;
 
 };
+
+}//end namespace GT
+
+}//end namespace SBL
 
 #endif

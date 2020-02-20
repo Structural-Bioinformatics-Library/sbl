@@ -3,6 +3,8 @@
 
 #include <SBL/CSB/WL_data_structure_internal.hpp>
 
+namespace SBL{
+namespace GT{
 
 template <class Move_Set_Controller_Data> class Bin_properties_MS;
 template <class Conformation, class Move_Set_Controller,
@@ -196,5 +198,9 @@ public:
     Initial_Parameters mParams_adaptive;
 
 };
+
+}//end namespace GT
+
+}//end namespace SBL
 
 #endif

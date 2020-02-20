@@ -20,6 +20,9 @@
 #include <SBL/CSB/WL_data_structure.hpp>
 
 
+namespace SBL{
+namespace GT{
+
 enum class DoS_save_frequency_type {Log_scale, Normal_scale};
 
 
@@ -653,6 +656,9 @@ void T_Wang_Landau<Physical_System,Move_Set_Traits,WL_DS,NumCores>::conformation
 }
 
 
+}//end namespace GT
+
+}//end namespace SBL
 
 
 #endif

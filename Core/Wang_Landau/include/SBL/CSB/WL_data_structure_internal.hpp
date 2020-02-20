@@ -17,7 +17,8 @@
 #include <boost/multiprecision/mpfr.hpp>
 
 
-
+namespace SBL{
+namespace GT{
 
 
 struct Bin_properties_Internal;
@@ -800,5 +801,7 @@ public:
     }
 };
 
+}//end namespace GT
 
+}//end namespace SBL
 #endif

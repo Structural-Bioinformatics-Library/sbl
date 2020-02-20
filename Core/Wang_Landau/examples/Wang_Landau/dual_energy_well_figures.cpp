@@ -21,6 +21,7 @@
 #include <iostream>
 #include <fstream>
 
+using namespace SBL::GT;
 
 class Dual_Well_Physical_System{
 public:
