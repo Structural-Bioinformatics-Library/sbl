@@ -377,11 +377,7 @@ See \cite  chevallier2018wang-landau for details.
 \section sec-WL-cpp-use-cases C++ use cases
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\subsection sec-WL-cpp-use-case-one First system: energy well with Simulation helper class
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-TODO: Make include work
-\include "..\..\..\src\Wang_Landau\isotrop_energy_well_physical_system.hpp"
+\subsection sec-WL-cpp-overview Overview of main components
 
 A Physical system must define the following components:
 \li a Conformation class that describes a point in state space
@@ -392,12 +388,26 @@ A Physical system must define the following components:
 \li a Initial_Parameters class that will be passed to the constructor
 \li OPTIONAL: if there is a non constant density/probability on your state space, define the density_ratio function that computes the density ratio between two conformation. See Boltzmann figure for an example.
 
-The conformation class must define:
+The Conformation class must define:
 \li a get_energy_function
 \li a get_data function that returns what describes your conformation (so that the move set can move)
 \li OPTIONAL: if you are using a move set that requires gradient: get_grad and get_grad_as_C_array
 
-We create the Physical system with \eql{E(x) = \|x\|^2} for \eql{x \in \mathbb{R}^n}:
+The T_WL_Simulation class:
+\li must be specialized via inheritance
+
+
+\subsection sec-WL-cpp-use-case-one First system: energy well with Simulation helper class
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+TODO: Make include work
+\include "..\..\..\src\Wang_Landau\isotrop_energy_well_physical_system.hpp"
+
+
+
+We create the Physical system with:
+\li \eql{x \in \mathbb{R}^n}
+\li \eql{E(x) = \|x\|^2}
 
 \verbatim
 #include <vector>
