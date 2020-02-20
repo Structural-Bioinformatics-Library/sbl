@@ -130,7 +130,7 @@ We note that the exponential regime is governed by a flat histogram,
 which allows checking that all bins are visited evenly. Denoting
 \eql{\binfreq{i}} be the number of samples up to iteration \eql{t} falling
 into the i-th stratum \eql{\stratum{i}}.  The vector \eql{\{ \binfreq{i}{t}
-\}}  is said to verify the {\bf flat histogram} (FH) criterion provided
+\}}  is said to verify the <b>flat histogram </b> (FH) criterion provided
 that, given a constant \eql{c}:
 
 
@@ -336,8 +336,8 @@ physical system using a given proposal.
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
-To present the data exchange between the main components (Fig. \ref
-fig:data-flow), we introduce the following parameters and statistics:
+To present the data exchange between the main components (Fig. 
+\ref fig:data-flow ), we introduce the following parameters and statistics:
 
 
 <ul>
