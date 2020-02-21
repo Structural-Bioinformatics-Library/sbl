@@ -25,7 +25,8 @@ for T in Ts:
     for i in range(num_r):
         command = []
 	for j in range(num_core):
-            cmd_str = "./boltzmann_energy_well_figures.exe"
+#            cmd_str = "./boltzmann_energy_well_figures.exe"
+            cmd_str = ""
             cmd_str += " --output_prefix %s" % (num_start+num_core*i + j)
             cmd_str += " --dim %s -n %s" % (dim, num_steps)
             cmd_str += " --allow_splitting %s" % allow_bin_split
@@ -36,7 +37,8 @@ for T in Ts:
             cmd_str += " --T %s" % T
             print(cmd_str)
             #cmd = subprocess.Popen([cmd_str])
-            cmd = os.popen(cmd_str)
+            cmd = subprocess.Popen(['./boltzmann_energy_well_figures.exe', cmd_str])
+            #cmd = os.popen(cmd_str)
 	    command.append(cmd)
 
 	    for j in range(num_core):
