@@ -23,15 +23,10 @@ def get_file_name(dim,T):
 	tmp2 = 'boltzmann_singe_well_T'+str(T) + '__dim_'+str(dim)+'_use_cone_0_allow_split_0_proba_cone_0.500000_proba_gaussian_1.000000_sigma_0.020000_flat_hist_0.100000.txt'
 	return tmp2
 
+# Toolbox
+#i################################################################################
 
-dims = [20]
-num = 40
-Ts = ['0.010000','0.050000','0.100000','100000.000000']
-#Ts = ['0.050000','100000.000000']
-#TT = [0.01,100000]
-
-
-def files_in_directory(odir, name_tag):
+def find_files_in_directory(odir, name_tag):
         print("here")
         #pdb.set_trace()
         cmd = "find %s -name \"*%s*\"" % (odir, name_tag)
@@ -45,6 +40,28 @@ def files_in_directory(odir, name_tag):
 print(files_in_directory("odir_T0.01", "Ieps"))
 #sys.exit()
 
+def find_directories(odir, name_tag):
+        print("Directories")
+        cmd = "ls -d *%s*" % name_tag
+        for dir in os.popen(cmd).readlines():
+                print(dir.rstrip())
+
+find_directories(".", "odir")
+sys.exit()
+
+# Plots
+#i################################################################################
+
+
+dims = [20]
+num = 40
+Ts = ['0.010000','0.050000','0.100000','100000.000000']
+#Ts = ['0.050000','100000.000000']
+#TT = [0.01,100000]
+
+
+
+
 
 for dim in dims:
     #T = '0.100000'
@@ -55,7 +72,7 @@ for dim in dims:
 	for T in Ts:
 		boxnames.append('T = ' + str(float(T)))
 		Itot = []
-		for fn in files_in_directory("odir_T0.01", "Ieps"):
+		for fn in find_files_in_directory("odir_T0.01", "Ieps"):
 		#for i in range(num):
 			Ieps = []
 			#fn = str(i) + 'Ieps_'+get_file_name(dim,T)
