@@ -161,7 +161,7 @@ public:
         std::string filename = params.get_filename();
         std::string folder = params.get_folder();
 
-        std::string res_filename = params.output_prefix + "integral_" + filename;
+        std::string res_filename = folder + params.output_prefix + "integral_" + filename;
         std::ofstream res_file;
         res_file.open (res_filename);
 
