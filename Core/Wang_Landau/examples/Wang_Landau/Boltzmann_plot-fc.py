@@ -11,6 +11,7 @@ import re
 import csv
 import pylab
 import WL_ATM_plot
+import pdb
 
 #os.chdir("/mydir")
 
@@ -30,8 +31,9 @@ Ts = ['0.010000','0.050000','0.100000','100000.000000']
 
 
 def files_in_directory(odir, name_tag):
-
-        cmd = "find %s -name \"*%s\"" % (odir, name_tag)
+        print("here")
+        #pdb.set_trace()
+        cmd = "find %s -name \"*%s*\"" % (odir, name_tag)
         files = os.popen(cmd).readlines()
         for file in files:
                 print file.rstrip()
