@@ -37,14 +37,20 @@ def find_files_in_directory(odir, name_tag):
                 files_list.append(file.rstrip())
         return files_list
 
-print(files_in_directory("odir_T0.01", "Ieps"))
+print(find_files_in_directory("odir_T0.01", "Ieps"))
 #sys.exit()
 
 def find_directories(odir, name_tag):
+        T_regex = re.compile("T(-?[\d\.]+)")
+        pairs = []
         print("Directories")
         cmd = "ls -d *%s*" % name_tag
         for dir in os.popen(cmd).readlines():
-                print(dir.rstrip())
+                dir = dir.rstrip()
+                T_rem = T_regex.search(dir)
+                if T_rem:
+                        pairs.append( (dir, T_rem.group(1)) )
+        print(pairs)
 
 find_directories(".", "odir")
 sys.exit()
