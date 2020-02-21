@@ -9,7 +9,8 @@
 #include <SBL/CSB/Combined_move_set.hpp>
 
 #include "boost/program_options.hpp"
-
+//#include <filesystem>
+#include <boost/filesystem.hpp>
 
 /** \file WL_simulation.hpp
     \brief Helper class to declare the main attributes equired to launch a WL simulation
@@ -58,6 +59,8 @@ struct WL_Simulation_Parameters{
     std::string output_prefix = "";
     std::string simulation_name = "WL_simulation";
 
+    std::string output_directory;
+
     //add program options for boot program options
     //Note: the dimension is model dependant, and is therefore not set in the program options
     virtual void add_program_options(boost::program_options::options_description& desc){
@@ -77,6 +80,7 @@ struct WL_Simulation_Parameters{
                 ("flat_hist", po::value<double>(&flat_histogram_threshold)->default_value(0.1), "flat histogram threshold")
                 ("flat_hist_freq", po::value<int>(&histo_check_frequency)->default_value(100), "flat histogram threshold check frequency")
                 ("output_prefix",po::value<std::string>(&output_prefix)->default_value(""),"output prefix")
+                ("output_directory",po::value<std::string>(&output_directory)->default_value(""),"output directory")
                 ;
     }
 
@@ -85,6 +89,18 @@ struct WL_Simulation_Parameters{
                 + "_allow_split_" + std::to_string(allow_bin_splitting) + "_proba_cone_" + std::to_string(proba_cone)
                 + "_proba_gaussian_" + std::to_string(proba_gaussian) + "_sigma_" + std::to_string(gaussian_sigma)
                 + "_flat_hist_" + std::to_string(flat_histogram_threshold) + ".txt";
+    }
+
+    auto get_folder(){
+        if(output_directory == "") return output_directory;
+
+        namespace fs = boost::filesystem;
+
+
+        if (!fs::is_directory(output_directory) || !fs::exists(output_directory)) { // Check if src folder exists
+            fs::create_directory(output_directory); // create src folder
+        }
+        return output_directory + "/";
     }
 };
 
@@ -150,6 +166,7 @@ public:
     virtual void save_results(WL& WL_instance){
 
         std::string filename = params.get_filename();
+        std::string folder = params.get_folder();
 
         //last snapshot for climbs and stuff:
         auto last_snap = WL_instance.get_snapshots()[WL_instance.get_snapshots().size()-1];
@@ -158,16 +175,16 @@ public:
         WL_stats_serializer serializer;
 
         //save the final histogram
-        std::string histogram_filename = params.output_prefix+"histogram_" + filename;
+        std::string histogram_filename = folder+params.output_prefix+"histogram_" + filename;
         serializer.save_histogram(histogram_filename,last_snap);
 
         //save the connetivity graph
-        std::string connectivity_filename = params.output_prefix+"connectivity_" + filename;
+        std::string connectivity_filename = folder+params.output_prefix+"connectivity_" + filename;
         serializer.save_connectivity(connectivity_filename,last_snap);
 
         //save climbs and descents
-        std::string climbs_filename = params.output_prefix+"climbs_" + filename;
-        std::string descents_filename = params.output_prefix+"descents_" + filename;
+        std::string climbs_filename = folder+params.output_prefix+"climbs_" + filename;
+        std::string descents_filename = folder+params.output_prefix+"descents_" + filename;
         serializer.save_climbs(climbs_filename,last_snap);
         serializer.save_descents(descents_filename,last_snap);
 

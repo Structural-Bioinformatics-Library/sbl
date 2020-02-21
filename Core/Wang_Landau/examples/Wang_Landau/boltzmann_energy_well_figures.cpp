@@ -159,6 +159,7 @@ public:
         Base::save_results(WL_instance);
 
         std::string filename = params.get_filename();
+        std::string folder = params.get_folder();
 
         std::string res_filename = params.output_prefix + "integral_" + filename;
         std::ofstream res_file;
@@ -250,11 +251,11 @@ public:
 
         res_file.close();
 
-        std::string I_filename = params.output_prefix + "Ieps_" + filename;
+        std::string I_filename = folder+params.output_prefix + "Ieps_" + filename;
         std::ofstream I_file;
         I_file.open (I_filename);
 
-        std::string cond_filename = params.output_prefix + "cond_" + filename;
+        std::string cond_filename = folder+params.output_prefix + "cond_" + filename;
         std::ofstream cond_file;
         cond_file.open (cond_filename);
 
