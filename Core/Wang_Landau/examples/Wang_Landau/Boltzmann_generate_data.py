@@ -23,10 +23,12 @@ flat_hist = 0.1
 
 for T in Ts:
     for i in range(num_r):
+        odir_T = "odir-T%s" % T
         command = []
 	for j in range(num_core):
 #            cmd_str = "./boltzmann_energy_well_figures.exe"
             cmd_str = ""
+            cmd_str += " --output_directory %s" % odir_T
             cmd_str += " --output_prefix %s" % (num_start+num_core*i + j)
             cmd_str += " --dim %s -n %s" % (dim, num_steps)
             cmd_str += " --allow_splitting %s" % allow_bin_split
