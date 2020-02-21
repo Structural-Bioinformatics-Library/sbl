@@ -3,11 +3,16 @@ import subprocess
 
 dim = 20
 
-num_r = 20
+# xfc num_r = 20
+num_r = 2
+
 num_core = 2
 Ts = [0.05,100000,0.01,0.1]
 
 num_start = 0
+
+#num_step = 10000000
+num_step = 100000
 
 for T in Ts:
 	for i in range(num_r):
