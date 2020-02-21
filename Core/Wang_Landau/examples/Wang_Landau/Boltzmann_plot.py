@@ -34,7 +34,7 @@ def find_files_in_directory(odir, name_tag):
 print(find_files_in_directory("odir_T0.01", "Ieps"))
 #sys.exit()
 
-def find_directories(odir, name_tag):
+def find_directories_with_name_tag(odir, name_tag):
         T_regex = re.compile("T(-?[\d\.]+)")
         pairs = []
         print("Directories")
@@ -46,8 +46,6 @@ def find_directories(odir, name_tag):
                         pairs.append( (dir, T_rem.group(1)) )
         return pairs
 
-#find_directories(".", "odir")
-#sys.exit()
 
 # Plots
 #i################################################################################
@@ -55,17 +53,14 @@ def find_directories(odir, name_tag):
 
 dim = 20
 
-#Ts = ['0.010000','0.050000','0.100000','100000.000000']
-#num = 40
-#Ts = ['0.050000','100000.000000']
-#TT = [0.01,100000]
+
 
 # relative std dev
-def fig_rsd(odir_tag,dim):
+def fig_relative_std_dev(odir_tag,dim):
 	plt.figure()
 	y = []
 	boxnames = []
-        dir_T_pairs = find_directories(".",odir_tag)
+        dir_T_pairs = find_directories_with_name_tag(".",odir_tag)
 	for pair in dir_T_pairs:
 		dir_name = pair[0]
 		T = pair[1]
@@ -98,14 +93,14 @@ def fig_rsd(odir_tag,dim):
 	ofn = "Boltzmann_well_Ieps_rsd_dim_" + str(dim)+ ".pdf"
 	plt.savefig(ofn)
 
-fig_rsd("odir",dim)
+fig_relative_std_dev("odir",dim)
 
 
-# Error wrt Lebes measure
+# Error wrt Lebesgue measure
 #i################################################################################
-def fig_error(odir_tag,dim):
+def fig_error_wrt_Lebesgue(odir_tag,dim):
 	plt.figure()
-	for pair in find_directories(".",odir_tag):
+	for pair in find_directories_with_name_tag(".",odir_tag):
 		dir_name = pair[0]
 		T = pair[1]
 
@@ -149,14 +144,15 @@ def fig_error(odir_tag,dim):
 	plt.savefig(ofn)
 
 
-fig_error("odir",dim)
+fig_error_wrt_Lebesgue("odir",dim)
 
 # climbs
-def fig_climbs(odir_tag,dim):
+#i################################################################################
+def fig_climbing_times(odir_tag,dim):
 	plt.figure()
 	L = []
 	boxnames = []
-	for pair in find_directories(".",odir_tag):
+	for pair in find_directories_with_name_tag(".",odir_tag):
 		dir_name = pair[0]
 		T = pair[1]
 		res = []
@@ -171,7 +167,6 @@ def fig_climbs(odir_tag,dim):
 		boxnames.append('T = ' + str(T))
 	fig = plt.figure()
 	ax=fig.add_subplot(1,1,1)
-	#boxnames = ['T = 0.01','T = 100000']
 	ax.boxplot(L,showfliers = False)
 	pylab.xticks([1,2,3,4],boxnames)
 	plt.ylabel('number of steps')
@@ -180,14 +175,16 @@ def fig_climbs(odir_tag,dim):
 	ofn = "Boltzmann_well_climbs_dim_" + str(dim)+ ".pdf"
 	plt.savefig(ofn)
 
-fig_climbs("odir",dim)
+fig_climbing_times("odir",dim)
 
 
+# Condition number
+#i################################################################################
 def fig_condition_number(odir_tag,dim):
 	plt.figure()
 	L = []
 	boxnames = []
-	for pair in find_directories(".",odir_tag):
+	for pair in find_directories_with_name_tag(".",odir_tag):
 		dir_name = pair[0]
 		T = pair[1]
 
@@ -208,8 +205,11 @@ def fig_condition_number(odir_tag,dim):
 	ofn = "Boltzmann_well_condition_dim_" + str(dim)+ ".pdf"
 	plt.savefig(ofn)
 
+# Aggregated transition matrices
+#i################################################################################
+
 def fig_ATMs(odir_tag,dim):
-	for pair in find_directories(".",odir_tag):
+	for pair in find_directories_with_name_tag(".",odir_tag):
 		dir_name = pair[0]
 		T = pair[1]
 		for fn in find_files_in_directory(dir_name, "connectivity"):
