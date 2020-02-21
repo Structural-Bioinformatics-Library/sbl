@@ -54,8 +54,9 @@ def find_directories(odir, name_tag):
 
 
 dim = 20
-num = 40
-Ts = ['0.010000','0.050000','0.100000','100000.000000']
+
+#Ts = ['0.010000','0.050000','0.100000','100000.000000']
+#num = 40
 #Ts = ['0.050000','100000.000000']
 #TT = [0.01,100000]
 
@@ -64,15 +65,14 @@ def fig_rsd(odir_tag,dim):
 	plt.figure()
 	y = []
 	boxnames = []
-	#for T in Ts:
-	for pair in find_directories(".",odir_tag):
+        dir_T_pairs = find_directories(".",odir_tag)
+	for pair in dir_T_pairs:
 		dir_name = pair[0]
 		T = pair[1]
 		print(T)
 		boxnames.append('T = ' + str(T))
 		Itot = []
 		for fn in find_files_in_directory(dir_name, "Ieps"):
-		#for i in range(num):
 			Ieps = []
 			with open(fn) as f:
 				res = [[float(x) for x in line.split()] for line in f]
@@ -90,7 +90,7 @@ def fig_rsd(odir_tag,dim):
 		y.append(meanIcoef_var)
 	plt.figure()
 	#plt.plot(y,'x')
-	plt.bar(range(len(Ts)),y,tick_label = boxnames)
+	plt.bar(range(len(dir_T_pairs)),y,tick_label = boxnames)
 	plt.yscale('log')
 	plt.ylabel('mean relative standard deviation')
 	#plt.tick_label(Ts)
@@ -100,7 +100,9 @@ def fig_rsd(odir_tag,dim):
 
 fig_rsd("odir",dim)
 
-# error wrt Lebes measure
+
+# Error wrt Lebes measure
+#i################################################################################
 def fig_error(odir_tag,dim):
 	plt.figure()
 	for pair in find_directories(".",odir_tag):
