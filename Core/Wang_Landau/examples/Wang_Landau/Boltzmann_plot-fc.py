@@ -50,35 +50,34 @@ def find_directories(odir, name_tag):
                 T_rem = T_regex.search(dir)
                 if T_rem:
                         pairs.append( (dir, T_rem.group(1)) )
-        print(pairs)
+        return pairs
 
-find_directories(".", "odir")
-sys.exit()
+#find_directories(".", "odir")
+#sys.exit()
 
 # Plots
 #i################################################################################
 
 
-dims = [20]
+dim = 20
 num = 40
 Ts = ['0.010000','0.050000','0.100000','100000.000000']
 #Ts = ['0.050000','100000.000000']
 #TT = [0.01,100000]
 
 
-
-
-
-for dim in dims:
-    #T = '0.100000'
-    #T = '100000.000000'
-
+def fig_rsd():
 	y = []
 	boxnames = []
-	for T in Ts:
-		boxnames.append('T = ' + str(float(T)))
+	#for T in Ts:
+	print("A")
+	for pair in find_directories(".","odir"):
+		dir_name = pair[0]
+		T = pair[1]
+		print(T)
+		boxnames.append('T = ' + str(T))
 		Itot = []
-		for fn in find_files_in_directory("odir_T0.01", "Ieps"):
+		for fn in find_files_in_directory(dir_name, "Ieps"):
 		#for i in range(num):
 			Ieps = []
 			#fn = str(i) + 'Ieps_'+get_file_name(dim,T)
@@ -106,7 +105,8 @@ for dim in dims:
 	ofn = "Boltzmann_well_Ieps_rsd_dim_" + str(dim)+ ".pdf"
 	plt.savefig(ofn)
 
-
+print("prout")
+fig_rsd()
 
 for dim in dims:
     #T = '0.100000'
