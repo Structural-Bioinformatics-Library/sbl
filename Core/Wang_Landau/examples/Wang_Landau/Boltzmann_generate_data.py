@@ -38,7 +38,7 @@ for T in Ts:
                     cmd_opt += " --flat_hist %s" % flat_hist
                     cmd_opt += " --T %s" % T
 
-                    print(( "Running %s %s" % (exe,cmd_opt))); sys.exit()
+                    print(( "Running %s %s" % (exe,cmd_opt)))
                     cmd = subprocess.Popen(['./boltzmann_energy_well_figures.exe', cmd_opt])
 	            command.append(cmd)
             for j in range(num_cores):
