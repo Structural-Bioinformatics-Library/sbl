@@ -66,12 +66,12 @@ Ts = ['0.010000','0.050000','0.100000','100000.000000']
 #TT = [0.01,100000]
 
 
-def fig_rsd():
+def fig_rsd(odir_tag,dim):
+	plt.figure()
 	y = []
 	boxnames = []
 	#for T in Ts:
-	print("A")
-	for pair in find_directories(".","odir"):
+	for pair in find_directories(".",odir_tag):
 		dir_name = pair[0]
 		T = pair[1]
 		print(T)
@@ -105,69 +105,78 @@ def fig_rsd():
 	ofn = "Boltzmann_well_Ieps_rsd_dim_" + str(dim)+ ".pdf"
 	plt.savefig(ofn)
 
-print("prout")
-fig_rsd()
+fig_rsd("odir",dim)
 
-for dim in dims:
-    #T = '0.100000'
-    #T = '100000.000000'
+def fig_error(odir_tag,dim):
 	plt.figure()
-	for T in Ts:
-		fn = str(0) + 'integral_' +get_file_name(dim,T)
-		steps = []
-		with open(fn) as f:
-			I_res = [[float(x) for x in line.split()] for line in f]
-			for a in I_res:
-				steps.append(a[0])
+	for pair in find_directories(".",odir_tag):
+		dir_name = pair[0]
+		T = pair[1]
+		#fn = str(0) + 'integral_' +get_file_name(dim,T)
 
-		#print steps
 
-		I_data = np.zeros((len(steps),num))
 		I_res = []
-		I_err = np.zeros((len(steps),num))
-
-		for i in range(num):
-			fn = str(i) + 'integral_'+get_file_name(dim,T)
+		steps = []
+		num = len(find_files_in_directory(dir_name, "integral"))
+		print(num)
+		
+		for fn in find_files_in_directory(dir_name, "integral"):
+			with open(fn) as f:
+				steps = []
+				for a in [[float(x) for x in line.split()] for line in f]:
+					steps.append(a[0])
+					
+		for fn in find_files_in_directory(dir_name, "integral"):
+			#fn = str(i) + 'integral_'+get_file_name(dim,T)
+			print(fn)
 			with open(fn) as f:
 				I_res.append([[float(x) for x in line.split()] for line in f])
 
+
+		I_err = np.zeros((len(steps),num))
+		
 		for i in range(num):
 			for j in range(len(steps)):
 				I_err[j,i] = I_res[i][j][1]
 
-
-
-
-		up = I_err.mean(1) + I_err.std(1)#np.percentile(I_data,i*10,1)
-		down = I_err.mean(1) - I_err.std(1)#np.percentile(I_data,100-i*10,1)
-		#plt.fill_between(steps, down, up,alpha=0.2,facecolor='blue')
-		#plt.fill_between(steps, down, up,alpha = 0.5,facecolor='blue')
-		plt.plot(steps,np.median(I_err,1),label = 'T = ' + str(float(T)))
-		plt.xlabel('number of steps')
-		plt.ylabel('median relative error')
-		plt.title('errors for potential well, dimension '+str(dim))
-		#plt.ylim(0,2)
-		plt.xscale('log')
-		plt.yscale('log')
-		plt.legend()
+		print("T = ",T)
+		print(I_err)
+		#print(I_res)
+		print(steps)
+		plt.plot(steps,np.median(I_err,1),label = 'T = ' + str(T))
+	plt.xlabel('number of steps')
+	plt.ylabel('median relative error')
+	plt.title('errors for potential well, dimension '+str(dim))
+	#plt.ylim(0,2)
+	plt.xscale('log')
+	plt.yscale('log')
+	plt.legend()
 
 	ofn = "Boltzmann_well_error_dim_" + str(dim)+ ".pdf"
 	plt.savefig(ofn)
 
+
+fig_error("odir",dim)
+
+
+def fig_climbs(odir_tag,dim):
+	plt.figure()
 	L = []
 	boxnames = []
-	for T in Ts:
+	for pair in find_directories(".",odir_tag):
+		dir_name = pair[0]
+		T = pair[1]
 		res = []
 		climbs = []
-		for i in range(num):
-			fn = str(i) + 'climbs_'+get_file_name(dim,T)
+		for fn in find_files_in_directory(dir_name, "climbs"):
+			#fn = str(i) + 'climbs_'+get_file_name(dim,T)
 			with open(fn) as f:
 				res = [[float(x) for x in line.split()] for line in f]
 				for r in res:
 					if(r[1] - r[0]>30):
 						climbs.append(r[1]-r[0])
 		L.append(climbs)
-		boxnames.append('T = ' + str(float(T)))
+		boxnames.append('T = ' + str(T))
 	fig = plt.figure()
 	ax=fig.add_subplot(1,1,1)
 	#boxnames = ['T = 0.01','T = 100000']
@@ -179,25 +188,21 @@ for dim in dims:
 	ofn = "Boltzmann_well_climbs_dim_" + str(dim)+ ".pdf"
 	plt.savefig(ofn)
 
+fig_climbs("odir",dim)
 
-	#plt.yscale('log')
-	#plt.xscale('log')
-	#plt.show()
-
-
-for dim in dims:
-    #T = '0.100000'
-    #T = '100000.000000'
-
+def fig_condition_number(odir_tag,dim):
+	plt.figure()
 	L = []
 	boxnames = []
-	for T in Ts:
-		filename = str(0) + 'connectivity_' + get_file_name(dim,T)
-		mat_plot.plot_matrix(filename,'Connectivity_T'+str(T)+'.pdf',False,vmin = 10**(-9),title = 'T = ' + str(float(T)))
+	for pair in find_directories(".",odir_tag):
+		dir_name = pair[0]
+		T = pair[1]
+		#filename = str(0) + 'connectivity_' + get_file_name(dim,T)
+		#mat_plot.plot_matrix(filename,'Connectivity_T'+str(T)+'.pdf',False,vmin = 10**(-9),title = 'T = ' + str(float(T)))
 
 		conds = []
-		for i in range(num):
-			fn = str(i) + 'cond_'+get_file_name(dim,T)
+		for fn in find_files_in_directory(dir_name, "cond"):
+			#fn = str(i) + 'cond_'+get_file_name(dim,T)
 			with open(fn) as f:
 				res = [[float(x) for x in line.split()] for line in f]
 			conds.append(res[0][0])
@@ -212,3 +217,15 @@ for dim in dims:
 	plt.yscale('log')
 	ofn = "Boltzmann_well_condition_dim_" + str(dim)+ ".pdf"
 	plt.savefig(ofn)
+
+def fig_ATMs(odir_tag,dim):
+	for pair in find_directories(".",odir_tag):
+		dir_name = pair[0]
+		T = pair[1]
+		for fn in find_files_in_directory(dir_name, "connectivity"):
+			WL_ATM_plot.plot_matrix(fn,'Connectivity_T'+str(T)+'.pdf',False,vmin = 10**(-9),title = 'T = ' + str(T))
+			break #only one ATM plot per T
+			
+fig_condition_number("odir",dim)
+
+fig_ATMs("odir",dim)

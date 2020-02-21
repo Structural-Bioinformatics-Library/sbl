@@ -12,7 +12,7 @@ num_start = 0
 dim = 20
 
 #num_steps = 10000000
-num_steps = 100000
+num_steps = 1000000
 allow_bin_split = 0
 proba_gaussian = 1
 gaussian_sigma = 0.02
