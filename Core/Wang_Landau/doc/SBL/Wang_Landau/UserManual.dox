@@ -38,7 +38,7 @@ More formally, we consider a measure defined up to a constant --
  consider a distribution with density \eql{\pi(x)} defined on a subset
  \eql{\calE \subset \Rn{D}}.
 
-Also consider a partition of \eql{\calE} into so-called strata 
+Also consider a partition of \eql{\calE} into so-called strata
 \eql{\{ \stratum{1}, \dots, \stratum{d} \}}.  Denoting \eql{\lambda} the
 Lebesgue measure, our problem is to estimate
 
@@ -120,7 +120,7 @@ according to a Markov kernel \eql{P_{\ebindospi}(x_t,.)}  whose invariant
 distribution is given by Eq. \ref eq-wl-biased-density,
 
 
-\li (ii) update \eql{\ebindospi} using a learning rate \eql{\gamma}, and 
+\li (ii) update \eql{\ebindospi} using a learning rate \eql{\gamma}, and
 
 \li (iii) evolve \eql{\gamma}} according to two possible strategies known
 as the \eql{1/t} regime and the exponential regime. (This latter option
@@ -144,7 +144,7 @@ that, given a constant \eql{c}:
 <tr><td>
 <IMG align="MIDDLE" src="../fig/wang-landau-algo-paper-soft.png" height="500"/>
 </td></tr>
-<tr><td class="caption"> 
+<tr><td class="caption">
 <b> The Wang-Landau algorithm </b>
 
 </td></tr>
@@ -190,11 +190,11 @@ The <em>climb </em>  across \eql{d} strata is defined by two times \eql{t_0} and
 <li>\eql{x_{t_0} \in \stratum{0}}  and \eql{x_{t_0-1} \notin    \stratum{0}}.</li>
 <li>\eql{x_{t_1} \in \stratum{d-1}} and \eql{\forall t \in [t_0,t_1[}, \eql{x_t \notin \stratum{d-1}}.</li>
 </ul>
-The <em>climbing time </em> is then \eql{t_1 - t_0}. 
+The <em>climbing time </em> is then \eql{t_1 - t_0}.
 \sbl_end{definition}
 
 
-\subsection sec-WL-algo Main input and output 
+\subsection sec-WL-algo Main input and output
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 This said, running WL requires the following:
@@ -233,7 +233,7 @@ In a nutshell, the python binding:
 \li allows user defined physical systems
 \li provides a fixed move set: No Overstep With Cone combined with a Gaussian proposal for exploration.
 The parameters of the move set can be defined in Python
-\li provides a fixed WL Data structure that allows numerical integration 
+\li provides a fixed WL Data structure that allows numerical integration
 \li provides bindings to internal data structures to analyse results
 
 
@@ -268,7 +268,7 @@ physical_system_params.energy_func = E
 physical_system_params.grad_func = gradE
 physical_system_params.boundary_func = boundary
 physical_system_params.dimension = 2
-physical_system_params.initial_conformation_func = initial_conformation    
+physical_system_params.initial_conformation_func = initial_conformation
 \endverbatim
 
 creating the other parameters (with default values) required for Wang-Landau to run:
@@ -336,13 +336,13 @@ physical system using a given proposal.
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
-To present the data exchange between the main components (Fig. 
+To present the data exchange between the main components (Fig.
 \ref fig-data-flow ), we introduce the following parameters and statistics:
 
 
 <ul>
 <li>
-\eql{\Lambda}: move set parameters (Class \sbl_tparam{Move\_Params}). 
+\eql{\Lambda}: move set parameters (Class \sbl_tparam{Move\_Params}).
 </li>
 
 <li>
@@ -365,7 +365,7 @@ To present the data exchange between the main components (Fig.
 <tr><td>
 <IMG align="MIDDLE" src="../fig/WL-data-flow--upon-point-generation-v1.png" height="500"/>
 </td></tr>
-<tr><td class="caption"> 
+<tr><td class="caption">
 <b> Data flow  and update of data structures upon generation of a point by the move set. </b>
 Arrows indicate the ordering for data exchange between the main components.
 See \cite  chevallier2018wang-landau for details.
@@ -590,7 +590,21 @@ int main(int argc, char* argv[]){
 }
 
 \endverbatim}
+
+
+
+
+\section sec-WL-jupyter Jupyter demo
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+See the following jupyter demos:
+
+\li <a href="../demos/Wang_Landau.ipynb">Jupyter notebook file</a>
+\li  \htmlinclude SBL/Wang_Landau/jupyter.html
+
+
+
+
+
 \sbl_end_package_user_manual{Wang_Landau}
 */
-
-
