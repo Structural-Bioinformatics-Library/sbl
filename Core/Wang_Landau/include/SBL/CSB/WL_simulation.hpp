@@ -200,7 +200,11 @@ public:
 //=============================================================================================================================================================================
 //=============================================================================================================================================================================
 
-
+/**
+ * @brief specialisation of T_WL_Simulation for Gaussian move set
+ * 
+ * @tparam Physical_System 
+ */
 template <class Physical_System>
 class T_WL_Simulation_Gaussian: public virtual T_WL_Simulation<Physical_System,Gaussian_Move_Set_Traits>{
 public:
@@ -231,6 +235,11 @@ public:
 
 };
 
+/**
+ * @brief specialisation of T_WL_Simulation for No overstep move set
+ * 
+ * @tparam Physical_System 
+ */
 template <class Physical_System>
 class T_WL_Simulation_No_Overstep: public virtual T_WL_Simulation<Physical_System,No_Overstep_Move_Set_Traits>{
 public:

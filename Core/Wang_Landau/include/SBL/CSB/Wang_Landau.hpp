@@ -9,16 +9,22 @@
 #include <list>
 #include <chrono>
 #include <cstdint>
-
-//#include "WL_energy_bin_partition.hpp"
-//#include "WL_density_of_states_updater.hpp"
-
-
-
 #include <thread>
 
 #include <SBL/CSB/WL_data_structure.hpp>
 
+
+/** \file Wang_Landau.hpp
+    \brief Main class of Wang_Landau simulation
+    \author A. Chevallier and F. Cazals
+    \details
+	<b>Namespace</b>: GT
+	<b>Dependency level</b>: 0
+	<b>Dependency list</b> :
+	\li None
+	<b>External Dependency list</b> :
+	\li None
+*/
 
 namespace SBL{
 namespace GT{
@@ -26,13 +32,16 @@ namespace GT{
 enum class DoS_save_frequency_type {Log_scale, Normal_scale};
 
 
-//!
-//! \brief The  class providing the implementation of the Wang-Landau algorithm. Its  template parameters are
-//! * the physical system
-//! * the move set  aka proposal
-//! * the WL data structure, for which a default is provided
-//! Nb: the following class is a template class Move_Set_Traits::Controller
-//!
+
+/**
+\sbl_add_package_main_class{Wang_Landau, T_Wang_Landau, main class that runs a Wang-Landau simulation,
+    \details requires a Physical System and Move set Traits template parameter, but a default WL Data Structure is provided
+    \tparam Physical_System
+    \tparam Move_set_Traits
+    \tparams WL_DS
+}
+*/
+
 template<class Physical_System, class Move_Set_Traits,
          class WL_DS_ = T_WL_Data_Structure_MS<typename Physical_System::Conformation,
                                               typename Move_Set_Traits::template Controller<typename Physical_System::Conformation>>,
@@ -74,11 +83,6 @@ public:
 public:
     T_Wang_Landau(Parameters parameters,WL_DS_Parameters ds_params,Physical_systems_parameters physical_sys_params,
                   MS_controllers_parameters ms_controller_params,Move_Set_Parameters ms_params);
-
-    //T_Wang_Landau(std::shared_ptr<Parameters> parametersPtr,const Physical_systems_initial_parameters& physical_sys_params,const WL_DS_Initial_Parameters& ds_params);
-
-    //T_Wang_Landau(std::shared_ptr<Parameters> parametersPtr, std::shared_ptr<Restoration_Point> restoration_point, const Physical_systems_initial_parameters& physical_sys_params,const WL_DS_Initial_Parameters& ds_params);
-
 
     virtual ~T_Wang_Landau();
 
