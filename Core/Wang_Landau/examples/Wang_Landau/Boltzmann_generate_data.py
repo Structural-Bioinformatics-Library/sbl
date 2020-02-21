@@ -23,23 +23,33 @@ flat_hist = 0.1
 for T in Ts:
     for i in range(num_r):
             # one output directory for each T
-            odir_T = "odir-T%s" % T
+            odir_T = "odir_T%s" % T
 
             command = []
 	    for j in range(num_cores):
-                    cmd_opt = ""
-                    cmd_opt += " --output_directory %s" % odir_T
-                    cmd_opt += " --output_prefix %s" % (num_start+num_cores*i + j)
-                    cmd_opt += " --dim %s -n %s" % (dim, num_steps)
-                    cmd_opt += " --allow_splitting %s" % allow_bin_split
-                    cmd_opt += " --proba_gaussian %s" % proba_gaussian
-                    cmd_opt += " --gaussian_sigma %s" % gaussian_sigma
-                    cmd_opt += " --use_cone %s" % use_cone
-                    cmd_opt += " --flat_hist %s" % flat_hist
-                    cmd_opt += " --T %s" % T
+                    cmd_opt = ['./boltzmann_energy_well_figures.exe']
+                    cmd_opt.append(" --output_directory")
+                    cmd_opt.append(str(odir_T))
+                    cmd_opt.append(" --output_prefix")
+                    cmd_opt.append(str(num_start+num_cores*i + j))
+                    cmd_opt.append('--dim')
+                    cmd_opt.append(str(dim))
+                    cmd_opt.append('--num_steps')
+                    cmd_opt.append(str(num_steps))
+                    cmd_opt.append('--allow_splitting')
+                    cmd_opt.append(str(allow_bin_split))
+                    cmd_opt.append('--proba_gaussian')
+                    cmd_opt.append(str(proba_gaussian))
+                    cmd_opt.append('--gaussian_sigma')
+                    cmd_opt.append(str(gaussian_sigma))
+                    cmd_opt.append('--use_cone')
+                    cmd_opt.append(str(use_cone))
+                    cmd_opt.append('--flat_hist')
+                    cmd_opt.append(str(flat_hist))
+                    cmd_opt.append('--T')
+                    cmd_opt.append(str(T))
 
-                    print(( "Running %s %s" % (exe,cmd_opt)))
-                    cmd = subprocess.Popen(['./boltzmann_energy_well_figures.exe', cmd_opt])
+                    cmd = subprocess.Popen(cmd_opt)
 	            command.append(cmd)
             for j in range(num_cores):
                     command[j].wait()
