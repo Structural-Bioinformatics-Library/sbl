@@ -11,8 +11,10 @@ Ts = [0.05,100000,0.01,0.1]
 
 num_start = 0
 
-#num_step = 10000000
+
 dim = 20
+
+#num_steps = 10000000
 num_steps = 10000
 allow_bin_split = 0
 proba_gaussian = 1
@@ -23,24 +25,24 @@ flat_hist = 0.1
 
 for T in Ts:
     for i in range(num_r):
+        # one output directory for each T
         odir_T = "odir-T%s" % T
+
         command = []
 	for j in range(num_core):
-#            cmd_str = "./boltzmann_energy_well_figures.exe"
-            cmd_str = ""
-            cmd_str += " --output_directory %s" % odir_T
-            cmd_str += " --output_prefix %s" % (num_start+num_core*i + j)
-            cmd_str += " --dim %s -n %s" % (dim, num_steps)
-            cmd_str += " --allow_splitting %s" % allow_bin_split
-            cmd_str += " --proba_gaussian %s" % proba_gaussian
-            cmd_str += " --gaussian_sigma %s" % gaussian_sigma
-            cmd_str += " --use_cone %s" % use_cone
-            cmd_str += " --flat_hist %s" % flat_hist
-            cmd_str += " --T %s" % T
-            print(cmd_str)
-            #cmd = subprocess.Popen([cmd_str])
-            cmd = subprocess.Popen(['./boltzmann_energy_well_figures.exe', cmd_str])
-            #cmd = os.popen(cmd_str)
+
+            cmd_opt = ""
+            cmd_opt += " --output_directory %s" % odir_T
+            cmd_opt += " --output_prefix %s" % (num_start+num_core*i + j)
+            cmd_opt += " --dim %s -n %s" % (dim, num_steps)
+            cmd_opt += " --allow_splitting %s" % allow_bin_split
+            cmd_opt += " --proba_gaussian %s" % proba_gaussian
+            cmd_opt += " --gaussian_sigma %s" % gaussian_sigma
+            cmd_opt += " --use_cone %s" % use_cone
+            cmd_opt += " --flat_hist %s" % flat_hist
+            cmd_opt += " --T %s" % T
+            # print(cmd_opt)
+            cmd = subprocess.Popen(['./boltzmann_energy_well_figures.exe', cmd_opt])
 	    command.append(cmd)
 
 	    for j in range(num_core):
