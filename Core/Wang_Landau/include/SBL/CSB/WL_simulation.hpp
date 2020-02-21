@@ -51,6 +51,7 @@ struct WL_Simulation_Parameters{
         namespace po = boost::program_options;
 
         desc.add_options()
+                ("help,h", "produce help message")
                 ("num_steps,n", po::value<uint64_t>(&num_steps)->default_value(1000000),  "number of steps")
                 ("use_cone", po::value<int>(&use_cone)->default_value(1), "use cone")
                 ("allow_splitting", po::value<int>(&allow_bin_splitting)->default_value(0), "allow splitting bins")
