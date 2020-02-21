@@ -12,12 +12,13 @@ num_start = 0
 dim = 20
 
 #num_steps = 10000000
-num_steps = 10000
+num_steps = 1000
 allow_bin_split = 0
 proba_gaussian = 1
 gaussian_sigma = 0.02
 use_cone = 1
 flat_hist = 0.1
+
 
 
 for T in Ts:
