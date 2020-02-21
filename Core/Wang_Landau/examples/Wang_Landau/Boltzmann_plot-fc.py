@@ -10,7 +10,8 @@ import pdb
 import re
 import csv
 import pylab
-import mat_plot
+import WL_ATM_plot
+
 #os.chdir("/mydir")
 
 # list of dumped files
@@ -35,8 +36,8 @@ def files_in_directory(odir, name_tag):
         for file in files:
                 print file.rstrip()
 
-files_in_directory("odir-pipp", "WL_simul")
-
+files_in_directory("odir_T0.01", "Ieps")
+sys.exit()
 
 
 for dim in dims:
