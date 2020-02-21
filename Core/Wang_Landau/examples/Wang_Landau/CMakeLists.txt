@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 2.6)
 
-set(CMAKE_CXX_FLAGS "-std=c++17")
+set(CMAKE_CXX_FLAGS "-std=c++17 -lstdc++fs")
 set(SBL_USE_LIBS RapidXML ESBTL CGAL MPFR GMP Boost Eigen LBFGSpp)
 find_package(SBL)
 
