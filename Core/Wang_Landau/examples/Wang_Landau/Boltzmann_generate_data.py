@@ -12,7 +12,7 @@ num_start = 0
 dim = 20
 
 #num_steps = 10000000
-num_steps = 1000
+num_steps = 100000
 allow_bin_split = 0
 proba_gaussian = 1
 gaussian_sigma = 0.02
@@ -29,9 +29,9 @@ for T in Ts:
             command = []
 	    for j in range(num_cores):
                     cmd_opt = ['./boltzmann_energy_well_figures.exe']
-                    cmd_opt.append(" --output_directory")
+                    cmd_opt.append('--output_directory')
                     cmd_opt.append(str(odir_T))
-                    cmd_opt.append(" --output_prefix")
+                    cmd_opt.append('--output_prefix')
                     cmd_opt.append(str(num_start+num_cores*i + j))
                     cmd_opt.append('--dim')
                     cmd_opt.append(str(dim))

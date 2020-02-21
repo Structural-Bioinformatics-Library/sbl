@@ -35,11 +35,14 @@ def files_in_directory(odir, name_tag):
         #pdb.set_trace()
         cmd = "find %s -name \"*%s*\"" % (odir, name_tag)
         files = os.popen(cmd).readlines()
+        files_list = []
         for file in files:
-                print file.rstrip()
+                #print file.rstrip()
+                files_list.append(file.rstrip())
+        return files_list
 
-files_in_directory("odir_T0.01", "Ieps")
-sys.exit()
+print(files_in_directory("odir_T0.01", "Ieps"))
+#sys.exit()
 
 
 for dim in dims:
@@ -51,14 +54,17 @@ for dim in dims:
 	for T in Ts:
 		boxnames.append('T = ' + str(float(T)))
 		Itot = []
-		for i in range(num):
+		for fn in files_in_directory("odir_T0.01", "Ieps"):
+		#for i in range(num):
 			Ieps = []
-			fn = str(i) + 'Ieps_'+get_file_name(dim,T)
+			#fn = str(i) + 'Ieps_'+get_file_name(dim,T)
 			with open(fn) as f:
 				res = [[float(x) for x in line.split()] for line in f]
+			print(res)
 			Ieps = np.array(res)[1:len(res),0]
 			Itot.append(Ieps)
 		Itot = np.array(Itot)
+		print(Itot)
 		Imean = np.mean(Itot,0)
 		Ivar = np.var(Itot,0)
 		Isd = np.sqrt(Ivar)
