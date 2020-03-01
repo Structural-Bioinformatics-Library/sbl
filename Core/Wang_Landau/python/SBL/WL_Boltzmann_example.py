@@ -28,7 +28,7 @@ def find_files_in_directory(odir, name_tag):
                 files_list.append(file.rstrip())
         return files_list
 
-print(find_files_in_directory("odir_T0.01", "Ieps"))
+#print(find_files_in_directory("odir_T0.01", "Ieps"))
 #sys.exit()
 
 def find_directories_with_name_tag(odir, name_tag):
