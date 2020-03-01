@@ -34,7 +34,7 @@ print(find_files_in_directory("odir_T0.01", "Ieps"))
 def find_directories_with_name_tag(odir, name_tag):
         T_regex = re.compile("T(-?[\d\.]+)")
         pairs = []
-        print("Directories")
+        #print("Directories")
         cmd = "ls -d *%s*" % name_tag
         for dir in os.popen(cmd).readlines():
                 dir = dir.rstrip()
@@ -120,23 +120,23 @@ class WL_Boltzmann_plotter:
                 for pair in dir_T_pairs:
                         dir_name = pair[0]
                         T = pair[1]
-                        print(T)
+                        #print(T)
                         boxnames.append('T = ' + str(T))
                         Itot = []
                         for fn in find_files_in_directory(dir_name, "Ieps"):
                                 Ieps = []
                                 with open(fn) as f:
                                         res = [[float(x) for x in line.split()] for line in f]
-                                print(res)
+                                #print(res)
                                 Ieps = np.array(res)[1:len(res),0]
                                 Itot.append(Ieps)
                         Itot = np.array(Itot)
-                        print(Itot)
+                        #print(Itot)
                         Imean = np.mean(Itot,0)
                         Ivar = np.var(Itot,0)
                         Isd = np.sqrt(Ivar)
                         Icoef_var = Isd / Imean
-                        print(Icoef_var)
+                        #print(Icoef_var)
                         meanIcoef_var = np.mean(Icoef_var)
                         y.append(meanIcoef_var)
                 plt.figure()
@@ -162,7 +162,7 @@ class WL_Boltzmann_plotter:
                         I_res = []
                         steps = []
                         num = len(find_files_in_directory(dir_name, "integral"))
-                        print(num)
+                        p#rint(num)
 
                         for fn in find_files_in_directory(dir_name, "integral"):
                                 with open(fn) as f:
@@ -182,10 +182,10 @@ class WL_Boltzmann_plotter:
                                 for j in range(len(steps)):
                                         I_err[j,i] = I_res[i][j][1]
 
-                        print("T = ",T)
-                        print(I_err)
+                        #print("T = ",T)
+                        #print(I_err)
                         #print(I_res)
-                        print(steps)
+                        #print(steps)
                         plt.plot(steps,np.median(I_err,1),label = 'T = ' + str(T))
                 plt.xlabel('number of steps')
                 plt.ylabel('median relative error')
@@ -253,7 +253,7 @@ class WL_Boltzmann_plotter:
                         L.append(conds)
                         boxnames.append('T = ' + str(float(T)))
                 fig = plt.figure()
-                print(L)
+                #print(L)
                 ax=fig.add_subplot(1,1,1)
                 ax.boxplot(L,showfliers = False)
                 pylab.xticks([1,2,3,4],boxnames)
