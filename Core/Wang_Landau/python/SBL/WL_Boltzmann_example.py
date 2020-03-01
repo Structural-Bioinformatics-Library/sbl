@@ -54,7 +54,8 @@ class WL_Boltzmann_data_generator:
 
 
         def run(self):
-
+                print(os.getcwd())
+                print('prout')
                 exe = shutil.which("boltzmann_energy_well_figures.exe")
                 print( ("Found %s" % exe) )
                 if not exe:
@@ -162,7 +163,7 @@ class WL_Boltzmann_plotter:
                         I_res = []
                         steps = []
                         num = len(find_files_in_directory(dir_name, "integral"))
-                        p#rint(num)
+                        #print(num)
 
                         for fn in find_files_in_directory(dir_name, "integral"):
                                 with open(fn) as f:
@@ -171,7 +172,7 @@ class WL_Boltzmann_plotter:
                                                 steps.append(a[0])
 
                         for fn in find_files_in_directory(dir_name, "integral"):
-                                print(fn)
+                                #print(fn)
                                 with open(fn) as f:
                                         I_res.append([[float(x) for x in line.split()] for line in f])
 
