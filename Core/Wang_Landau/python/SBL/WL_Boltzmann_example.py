@@ -56,7 +56,7 @@ class WL_Boltzmann_data_generator:
         def run(self):
                 print(os.getcwd())
                 exe = shutil.which("boltzmann_energy_well_figures.exe")
-                print( ("Found %s" % exe) )
+                print( ("Using executable  %s" % exe) )
                 if not exe:
                         sys.exit("Exe not found; exiting")
 
