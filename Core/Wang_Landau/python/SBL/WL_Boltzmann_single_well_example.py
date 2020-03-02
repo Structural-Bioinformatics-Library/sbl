@@ -70,10 +70,12 @@ class WL_Boltzmann_data_generator:
                 use_cone = 1
                 flat_hist = 0.1
 
+                msg = "Computing at the following temperatures: %s" % str(self.Ts)
+                print(msg)
                 for T in self.Ts:
                     for i in range(num_repeats):
-                            str = "Repeat num %s out of %s" % (i+1, num_repeats)
-                            print(str)
+                            msg = "T = %s; repeat num %s out of %s" % (T, i+1, num_repeats)
+                            print(msg)
                             # one output directory for each T
                             odir_T = "odir_T%s" % T
 
@@ -105,7 +107,7 @@ class WL_Boltzmann_data_generator:
                                     command.append(cmd)
                             for j in range(num_cores):
                                     command[j].wait()
-
+                print("Data generation over")
 
 # Plots
 #i################################################################################
