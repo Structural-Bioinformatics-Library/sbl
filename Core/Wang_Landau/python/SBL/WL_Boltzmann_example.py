@@ -55,7 +55,6 @@ class WL_Boltzmann_data_generator:
 
         def run(self):
                 print(os.getcwd())
-                print('prout')
                 exe = shutil.which("boltzmann_energy_well_figures.exe")
                 print( ("Found %s" % exe) )
                 if not exe:
@@ -73,6 +72,8 @@ class WL_Boltzmann_data_generator:
 
                 for T in self.Ts:
                     for i in range(num_repeats):
+                            str = "Repeat num %s out of %s" % (i+1, num_repeats)
+                            print(str)
                             # one output directory for each T
                             odir_T = "odir_T%s" % T
 
