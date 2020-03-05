@@ -106,7 +106,8 @@ struct WL_Simulation_Parameters{
 
 
 /**
-\sbl_add_package_main_class{Wang_Landau, T_WL_Simulation, Helper class to set the main attributes required to run a WL simulation,
+\sbl_add_package_internal_class{Wang_Landau, 
+    \class T_WL_Simulation
     \details This class set most of the Wang Landau simulation for the
     isotrop energy well physical system However the move set is a
     template parameter and the functions that set the parameters for

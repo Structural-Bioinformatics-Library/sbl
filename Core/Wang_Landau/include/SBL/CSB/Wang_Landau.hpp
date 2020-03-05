@@ -1,5 +1,5 @@
-#ifndef Wang_Landau
-#define Wang_Landau
+#ifndef Wang_Landau_HPP
+#define Wang_Landau_HPP
 
 #include <iostream>
 #include <map>
@@ -31,16 +31,16 @@ namespace GT{
 
 enum class DoS_save_frequency_type {Log_scale, Normal_scale};
 
+  /**
+   \sbl_add_package_main_class{Wang_Landau, T_Wang_Landau, 
+   This is the main  class that runs a Wang-Landau simulation.,
 
-
-/**
-\sbl_add_package_main_class{Wang_Landau, T_Wang_Landau, main class that runs a Wang-Landau simulation,
-    \details requires a Physical System and Move set Traits template parameter, but a default WL Data Structure is provided
-    \tparam Physical_System
-    \tparam Move_set_Traits
-    \tparams WL_DS
-}
-*/
+   \details    Requires a Physical System and Move set Traits template parameter--but a default WL Data Structure is provided.
+   \tparam Physical_System.
+   \tparam Move_set_Traits.
+   \tparam WL_DS.
+   }
+  */
 
 template<class Physical_System, class Move_Set_Traits,
          class WL_DS_ = T_WL_Data_Structure_MS<typename Physical_System::Conformation,
