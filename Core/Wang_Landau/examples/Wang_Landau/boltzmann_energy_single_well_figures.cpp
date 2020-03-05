@@ -9,6 +9,7 @@
 
 
 #include <SBL/CSB/WL_simulation.hpp>
+#include <SBL/CSB/Change_of_measure.hpp>
 //#include <SBL/CSB/WL_XML_Serializer.hpp>
 
 
@@ -226,7 +227,8 @@ public:
             }
 
             //Eigen::VectorXd g_lambda = A.colPivHouseholderQr().solve(b);
-            Eigen::Matrix<boost::multiprecision::mpfr_float, Eigen::Dynamic, 1> g_lambda = A.colPivHouseholderQr().solve(b);
+            //Eigen::Matrix<boost::multiprecision::mpfr_float, Eigen::Dynamic, 1> g_lambda = A.colPivHouseholderQr().solve(b);
+            Eigen::Matrix<boost::multiprecision::mpfr_float, Eigen::Dynamic, 1> g_lambda = histo_change_measure(I_boltz,g_boltz).first;
             std::cout << g_lambda << std::endl;
             boost::multiprecision::mpfr_float error = 0;
             boost::multiprecision::mpfr_float sum = 0;
