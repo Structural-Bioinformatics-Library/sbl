@@ -63,7 +63,7 @@ def plot_matrix(filename,outFileName,displayNumbers = False,vmin = -1,title = ''
 				ax.text(j, i, str(c), va='center', ha='center')
 		
 	plt.colorbar(cax)
-	plt.legend()
+	#plt.legend()
 	if(title != ''):
 		plt.title(title, y=-0.1)
 	ax.set_yticks(range(len(bins_L)))
@@ -91,7 +91,7 @@ def plot_matrix(filename,outFileName,displayNumbers = False,vmin = -1,title = ''
 				ax.text(j, i, str(c), va='center', ha='center')
 		
 	plt.colorbar(cax)
-	plt.legend()
+	#plt.legend()
 	if(title != ''):
 		plt.title(title, y=-0.1)
 	ax.set_yticks(range(len(bins_L)))
