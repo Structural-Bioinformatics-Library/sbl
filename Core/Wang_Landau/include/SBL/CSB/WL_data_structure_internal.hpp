@@ -257,7 +257,7 @@ public:
 
     //!
     //! \brief update_densities updates the density vector when a new point is sampled by the WL algorithm.
-    //! \param newPt
+    //! \param index
     //!
     void update_densities(const Bin_index& index){
         update_density(get_density(index));
@@ -292,9 +292,9 @@ public:
 
 
     //!
-    //! \brief point_not_in_bin point_not_in_bin is called when a point is sampled in a not already existing bin. It should handle
+    //! \brief energy_out_of_range is called when a point is sampled in a not already existing bin. It should handle
     //! the creation of a new bin if supported. This should be modified to initialize Custom_per_bin_stats at propers values if needed.
-    //! \param energy
+    //! \param conf
     //! \return false is returned if this case is not supported. WL algorithm should then quit gracefully.
     //!
     std::pair<bool,Snapshot_ptr> energy_out_of_range(const DS_conformation& conf){
@@ -323,6 +323,7 @@ public:
     //! \param oldpt previous point in the algorithm
     //! \param newpt point sampled by the Point_generator
     //! \param accepted is the new point accepted after the metropolis test
+    //! \param boundary_check is the result of the boundary check
     //!
     void update_histogram(const DS_conformation& newpt,const DS_conformation& oldpt,const bool& accepted,const bool& boundary_check){
         if(accepted){
@@ -378,7 +379,7 @@ public:
 
     //!
     //! \brief get_density returns the density of a point
-    //! \param pt
+    //! \param index
     //! \return
     //!
     double& get_density(const Bin_index& index){
@@ -443,8 +444,8 @@ public:
     }
 
     //!
-    //! \brief is_bin_index_valid checks if a Bin_index is valid.
-    //! \param index
+    //! \brief is_energy_in_range checks if a Bin_index is valid.
+    //! \param conf
     //! \return
     //!
     bool is_energy_in_range(const DS_conformation& conf){
