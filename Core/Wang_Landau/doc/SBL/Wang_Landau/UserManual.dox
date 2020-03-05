@@ -399,7 +399,7 @@ The Conformation class must define:
 
 \subsubsection sec-WL-cpp-wl-and-ds Wang-Landau and its data structure
 
-\tored{todo ac : document also}
+\tored{todo ac : document}
 
 SBL::GT::T_Wang_Landau
 SBL::GT::T_WL_Data_Structure
@@ -431,7 +431,7 @@ The Controller class must:
 \li define the function update_parameters
 \li define the function get_move_params
 
-The following move sets classes are provided:
+The following move sets classes are provided: \tored{todo ac : document}
 
 \li SBL::GT::Combined_Move_Set ; controller: SBL::GT::Combined_Move_Set_Controller
 \li SBL::GT::Cone_Move_Set ; controller: SBL::GT::Cone_Move_Set_Controller
