@@ -18,6 +18,7 @@
 #include <SBL/CSB/Combined_move_set.hpp>
 
 
+using namespace SBL::GT;
 
 struct Python_Physical_System_Parameters{
     int dimension = 0;
