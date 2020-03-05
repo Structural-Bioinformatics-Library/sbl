@@ -284,7 +284,7 @@ Launching the simulation for 100000 steps:
 WLPython.run_WL(100000,wl_params,ds_params,physical_system_params,ms_params,ms_controller_params)
 \endverbatim
 
-TODO: analyse results
+\todo{analyse results}
 
 \subsection sec-WL-pb-use-case-two Numerical integration
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -303,8 +303,6 @@ For each case
 \subsection sec-WL-cpp-classes Main classes
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\tored{fc: add names of classes}
-
 The software package  is divided into 5 major components:
 
 <p><b> Physical system..</b>
@@ -319,7 +317,8 @@ given an existing one, and also provides transition probabilities used
 to ensure detailed balance.  The move set works in close collaboration
 with its so-called controller -- see below.
 
-<p><b> WL algorithm..</b>  The Wang Landau class is the core one,
+<p><b> WL algorithm.</b>  The Wang Landau class
+SBL::GT::T_Wang_Landau  is the core one,
 which glues all pieces together and delivers the DoS estimation.  It
 relies in particular on the <em>WL data structure</em>, which stores
 bin ranges, additional pieces of information detailed below, and
@@ -328,7 +327,7 @@ like numerical integration, the user must defined a custom WL DS, by
 inheritance from the default (provided) one.
 
 <p><b> Helper classes for simulations..</b>
-We also provide a class <em>Simulation </em>, which encapsulates the main
+We also provide the class SBL::GT::T_WL_Simulation , which encapsulates the main
 ingredients and eases the task of launching a simulation on a given
 physical system using a given proposal.
 
@@ -382,6 +381,7 @@ See \cite  chevallier2018wang-landau for details.
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \subsubsection sec-WL-cpp-physys Physical System
+
 A Physical system must define the following components:
 \li a Conformation class that describes a point in state space
 \li a compute_energy member function that computes the energy of a Conformation
@@ -396,24 +396,20 @@ The Conformation class must define:
 \li a get_data function that returns what describes your conformation (so that the move set can move)
 \li OPTIONAL: if you are using a move set that requires gradient: get_grad and get_grad_as_C_array
 
-\subsubsection sec-WL-cpp-WL_Simulation WL_Simulation
 
-The SBL::GT::T_WL_Simulation\< \sbl_tparam{Physical_System}, \sbl_tparam{Move_Set_Traits}\> class
-\li takes a Physical_System and Move_Set_Traits as template parameters
-\li virtual class.
+\subsubsection sec-WL-cpp-wl-and-ds Wang-Landau and its data structure
 
-Virtual functions of T_WL_Simulation:
-\li default provided: set_WL_general_parameters
-\li default provided: set_WL_DS_parameters
-\li set_physical_system_parameters
-\li set_ms_controller_params
-\li set_move_set_params
-\li default provided: save_results
+\tored{todo ac : document also}
 
-In addition, the library propose partial specialisation of T_WL_Simulation for the default move sets provided by the SBL that defines the set_ms_controller_params and set_move_set_params functions,
+SBL::GT::T_Wang_Landau
+SBL::GT::T_WL_Data_Structure
+SBL::GT::T_WL_Data_Structure_MS
 
 
-\subsubsection sec-WL-cpp-move-set Move Set
+\subsubsection sec-WL-cpp-move-set Move Sets and controllers
+
+\tored{todo ac : add T_ to class names}
+
 A Move set Traits class must define two classes templated by Conformation:
 \li a Move_Set class
 \li a Controller class
@@ -434,6 +430,32 @@ The Controller class must:
 \li define the function update_parameters_before_move
 \li define the function update_parameters
 \li define the function get_move_params
+
+The following move sets classes are provided:
+
+\li SBL::GT::Combined_Move_Set ; controller: SBL::GT::Combined_Move_Set_Controller
+\li SBL::GT::Cone_Move_Set ; controller: SBL::GT::Cone_Move_Set_Controller
+\li SBL::GT::Darting_Move_Set ; controller: SBL::GT::Darting_Move_Set_Controller
+\li SBL::GT::Gaussian_Move_Set ; controller: SBL::GT::Gaussian_Move_Set_Controller
+\li SBL::GT::No_Overstep_Cone_Move_Set ; controller: SBL::GT::No_Overstep_Cone_Move_Set_Controller
+\li SBL::GT::No_Overstep_Move_Set ; controller:  SBL::GT::No_Overstep_Move_Set_Controller
+
+\subsubsection sec-WL-cpp-WL_Simulation WL_Simulation
+
+The SBL::GT::T_WL_Simulation\< \sbl_tparam{Physical_System}, \sbl_tparam{Move_Set_Traits}\> class
+\li takes a Physical_System and Move_Set_Traits as template parameters
+\li virtual class.
+
+Virtual functions of T_WL_Simulation:
+\li default provided: set_WL_general_parameters
+\li default provided: set_WL_DS_parameters
+\li set_physical_system_parameters
+\li set_ms_controller_params
+\li set_move_set_params
+\li default provided: save_results
+
+In addition, the library propose partial specialisation of T_WL_Simulation for the default move sets provided by the SBL that defines the set_ms_controller_params and set_move_set_params functions,
+
 
 
 \subsection sec-WL-cpp-use-case-one First system: energy well with Simulation helper class

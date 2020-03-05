@@ -125,7 +125,7 @@ Two kernels are provided:
 representations. Therefore, no guarantee on predicates and constructions.
 
 \li SBL::GT::Lazy_exact_predicates_kernel _for_frechet_mean: kernel using a
-representation of angles and functions \eql{F_p, F^{'}_p} using
+representation of angles and functions \eql{F_p, F_p^{'}} using
 interval arithmetic. This representation guarantees exact predicates.
 
 Note that in our case, an erroneous evaluation of predicates
