@@ -228,7 +228,7 @@ public:
 
             //Eigen::VectorXd g_lambda = A.colPivHouseholderQr().solve(b);
             //Eigen::Matrix<boost::multiprecision::mpfr_float, Eigen::Dynamic, 1> g_lambda = A.colPivHouseholderQr().solve(b);
-            Eigen::Matrix<boost::multiprecision::mpfr_float, Eigen::Dynamic, 1> g_lambda = WL_histo_change_measure(I_boltz,g_boltz).first;
+            Eigen::Matrix<boost::multiprecision::mpfr_float, Eigen::Dynamic, 1> g_lambda = WL_histo_change_measure()(I_boltz,g_boltz).first;
             std::cout << g_lambda << std::endl;
             boost::multiprecision::mpfr_float error = 0;
             boost::multiprecision::mpfr_float sum = 0;
