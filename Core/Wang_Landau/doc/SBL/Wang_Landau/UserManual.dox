@@ -399,16 +399,13 @@ The Conformation class must define:
 
 \subsubsection sec-WL-cpp-wl-and-ds Wang-Landau and its data structure
 
-\tored{todo ac : document}
-
-SBL::GT::T_Wang_Landau
-SBL::GT::T_WL_Data_Structure
-SBL::GT::T_WL_Data_Structure_MS
+The main classses are
+\li SBL::GT::T_Wang_Landau
+\li SBL::GT::T_WL_Data_Structure
+\li SBL::GT::T_WL_Data_Structure_MS
 
 
 \subsubsection sec-WL-cpp-move-set Move Sets and controllers
-
-\tored{todo ac : add T_ to class names}
 
 A Move set Traits class must define two classes templated by Conformation:
 \li a Move_Set class
@@ -431,7 +428,7 @@ The Controller class must:
 \li define the function update_parameters
 \li define the function get_move_params
 
-The following move sets classes are provided: \tored{todo ac : document}
+The following move sets classes are provided:
 
 \li SBL::GT::T_Combined_Move_Set ; controller: SBL::GT::T_Combined_Move_Set_Controller
 \li SBL::GT::T_Darting_Move_Set ; controller: SBL::GT::T_Darting_Move_Set_Controller
@@ -457,7 +454,8 @@ In addition, the library propose partial specialisation of T_WL_Simulation for t
 
 \subsubsection sec-WL-cpp-WL_change_measure WL_histo_change_measure
 
-The function SBL::GT::WL_histo_change_measure bla
+The functor SBL::GT::WL_histo_change_measure provides the mechanism to use WL by
+changing the measure.
 
 
 \subsection sec-WL-cpp-use-case-one First system: energy well with Simulation helper class
