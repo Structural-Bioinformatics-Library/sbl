@@ -47,11 +47,11 @@ def find_directories_with_name_tag(odir, name_tag):
 #i################################################################################
 class WL_Boltzmann_data_generator:
 
-        def __init__(self, dim, Ts, num_steps):
+        def __init__(self, dim, Ts, num_steps, num_repeats):
                 self.dim = dim
                 self.Ts = Ts
                 self.num_steps = num_steps
-
+                self.num_repeats = num_repeats
 
         def run(self):
                 print(os.getcwd())
@@ -61,7 +61,6 @@ class WL_Boltzmann_data_generator:
                         sys.exit("Exe not found; exiting")
 
                 num_cores = 2
-                num_repeats = 2 # num repeats
                 num_start = 0
 
                 allow_bin_split = 0
@@ -73,7 +72,7 @@ class WL_Boltzmann_data_generator:
                 msg = "Computing at the following temperatures: %s" % str(self.Ts)
                 print(msg)
                 for T in self.Ts:
-                    for i in range(num_repeats):
+                    for i in range(self.num_repeats):
                             msg = "T = %s; repeat num %s out of %s" % (T, i+1, num_repeats)
                             print(msg)
                             # one output directory for each T

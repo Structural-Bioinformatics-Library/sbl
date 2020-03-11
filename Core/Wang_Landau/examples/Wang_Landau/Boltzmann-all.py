@@ -8,9 +8,9 @@ dim = 20
 Ts = [0.05,100000,0.01,0.1]
 #num_steps = 1000000
 num_steps = 100000
+num_repeats = 2
 
-
-wlb_dg =  wlbe.WL_Boltzmann_data_generator(dim, Ts, num_steps)
+wlb_dg =  wlbe.WL_Boltzmann_data_generator(dim, Ts, num_steps, num_repeats)
 wlb_dg.run()
 
 # Prepare the plots
