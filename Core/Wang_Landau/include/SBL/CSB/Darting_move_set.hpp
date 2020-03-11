@@ -15,12 +15,16 @@
 
 
 
-
+//!
+//! \brief Darting Move set Params
+//! 
 struct Darting_Move_Params{
 
 };
 
-
+//!
+//! \brief Darting Move set Stats
+//! 
 struct Darting_Move_Stats{
 
     bool move_set_used = false;
@@ -36,7 +40,9 @@ struct Darting_Move_Stats{
 //========================================================================================================================================================
 //========================================================================================================================================================
 //========================================================================================================================================================
-
+//!
+//! \brief Darting Move set Controller
+//! 
 class Darting_Move_Set_Controller{
 public:
 
@@ -161,6 +167,9 @@ void removeColumn(Eigen::MatrixXd& matrix, unsigned int colToRemove)
 
 //Physical conformation needs a function get_grad, compute_energy and get_energy and a member data
 //TODO: get_hess?
+//!
+//! \brief Darting Move set
+//! 
 template <class Conformation>
 class Darting_Move_Set{
 public:

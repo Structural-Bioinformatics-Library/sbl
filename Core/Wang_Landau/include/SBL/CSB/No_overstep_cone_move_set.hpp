@@ -13,7 +13,9 @@ namespace SBL
 namespace GT
 {
 
-
+//!
+//! \brief No overstep cone move set params.
+//! 
 struct No_Overstep_Cone_Move_Params{
 
     double proba_cone;
@@ -36,6 +38,9 @@ struct No_Overstep_Cone_Move_Params{
 };
 
 
+//!
+//! \brief No overstep cone move set stats.
+//! 
 struct No_Overstep_Cone_Move_Stats{
 
     bool move_set_used = false;
@@ -64,6 +69,9 @@ struct No_Overstep_Cone_Move_Stats{
 //========================================================================================================================================================
 //========================================================================================================================================================
 
+//!
+//! \brief No overstep cone move set controller.
+//! 
 template <class Conformation>
 class No_Overstep_Cone_Move_Set_Controller{
 public:
@@ -443,7 +451,9 @@ private:
 //========================================================================================================================================================
 //========================================================================================================================================================
 
-//Physical conformation needs a function get_grad, compute_energy and get_energy and a member data
+//!
+//! \brief No overstep cone move set.
+//! 
 template <class Conformation>
 class No_Overstep_Cone_Move_Set{
 public:

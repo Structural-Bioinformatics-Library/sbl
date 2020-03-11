@@ -14,6 +14,9 @@ namespace GT
 {
 
 
+//!
+//! \brief No overstep move set params.
+//! 
 struct No_Overstep_Move_Params{
 
 
@@ -29,7 +32,9 @@ struct No_Overstep_Move_Params{
     double down_bin_density;
 };
 
-
+//!
+//! \brief No overstep move set stats.
+//! 
 struct No_Overstep_Move_Stats{
 
     bool move_set_used = false;
@@ -55,6 +60,9 @@ struct No_Overstep_Move_Stats{
 //========================================================================================================================================================
 //========================================================================================================================================================
 
+//!
+//! \brief No overstep move set controller.
+//! 
 template <class Conformation>
 class No_Overstep_Move_Set_Controller{
 public:
@@ -144,7 +152,9 @@ private:
 //========================================================================================================================================================
 //========================================================================================================================================================
 
-//Physical conformation needs a function get_grad, compute_energy and get_energy and a member data
+//!
+//! \brief No overstep move set.
+//! 
 template <class Conformation>
 class No_Overstep_Move_Set{
 public:
