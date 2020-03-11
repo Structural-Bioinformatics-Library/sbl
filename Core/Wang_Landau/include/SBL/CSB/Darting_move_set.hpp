@@ -165,10 +165,8 @@ void removeColumn(Eigen::MatrixXd& matrix, unsigned int colToRemove)
     matrix.conservativeResize(numRows,numCols);
 }
 
-//Physical conformation needs a function get_grad, compute_energy and get_energy and a member data
-//TODO: get_hess?
 //!
-//! \brief Darting Move set
+//! \brief Darting Move set. Physical conformation needs a function get_grad, compute_energy and get_energy and a member data
 //! 
 template <class Conformation>
 class Darting_Move_Set{
