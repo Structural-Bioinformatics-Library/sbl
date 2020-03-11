@@ -171,7 +171,7 @@ public:
     };
 
     //in the composition data structures, indice 0 zill be no_overstep, indice 1 for Gaussian
-    using Move_Set_Traits = Combined_Move_Set_Traits_WL<Move_Set_Selector_Local,No_Overstep_Cone_Move_Set_Traits,Gaussian_Move_Set_Traits>;
+    using Move_Set_Traits = T_Combined_Move_Set_Traits_WL<Move_Set_Selector_Local,No_Overstep_Cone_Move_Set_Traits,Gaussian_Move_Set_Traits>;
 
 
 
@@ -226,7 +226,7 @@ public:
         params_ds.integrate_function = true;
 
 
-        No_Overstep_Cone_Move_Set_Controller<Physical_System::Conformation>::Parameters ms_controller_params_;
+        T_No_Overstep_Cone_Move_Set_Controller<Physical_System::Conformation>::Parameters ms_controller_params_;
 
         //ms_controller_params_.proba_exploration = proba_exploration;
         //ms_controller_params_.adaptative = adaptative;

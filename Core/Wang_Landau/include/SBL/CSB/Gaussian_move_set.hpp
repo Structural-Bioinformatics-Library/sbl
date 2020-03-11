@@ -38,7 +38,7 @@ struct Gaussian_Move_Stats{
 //! \brief Gaussian Move Set controller
 //! 
 template <class Conformation>
-class Gaussian_Move_Set_Controller{
+class T_Gaussian_Move_Set_Controller{
 public:
 
     struct Parameters{
@@ -50,9 +50,9 @@ public:
 
     };
 
-    Gaussian_Move_Set_Controller() = default;
+    T_Gaussian_Move_Set_Controller() = default;
 
-    Gaussian_Move_Set_Controller(Parameters params):controller_params(params){}
+    T_Gaussian_Move_Set_Controller(Parameters params):controller_params(params){}
 
     void update_info(const auto& newpt,const auto& oldpt,
                      const bool& accepted,const bool& boundary_check, Gaussian_Move_Stats& move_stats,
@@ -96,7 +96,7 @@ private:
 //! \brief Gaussian Move Set
 //! 
 template <class Conformation>
-class Gaussian_Move_Set{
+class T_Gaussian_Move_Set{
 public:
     typedef std::vector<double> Data_Type;
     typedef double Float_Type;
@@ -110,9 +110,9 @@ public:
 
 public:
 
-    Gaussian_Move_Set() = default;
+    T_Gaussian_Move_Set() = default;
 
-    Gaussian_Move_Set(auto* physical_system,Parameters params):
+    T_Gaussian_Move_Set(auto* physical_system,Parameters params):
     coords_to_remove(params.coords_to_remove),
       rng(std::random_device{}())
     {
@@ -173,10 +173,10 @@ class Gaussian_Move_Set_Traits{
 public:
 
     template<class Conformation>
-    using Move_Set = Gaussian_Move_Set<Conformation>;
+    using Move_Set = T_Gaussian_Move_Set<Conformation>;
 
     template<class Conformation>
-    using Controller = Gaussian_Move_Set_Controller<Conformation>;
+    using Controller = T_Gaussian_Move_Set_Controller<Conformation>;
 
 };
 

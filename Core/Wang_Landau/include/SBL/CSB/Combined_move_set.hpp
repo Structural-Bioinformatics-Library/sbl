@@ -14,19 +14,19 @@ namespace GT
 {
 
 
-template <class Conformation,class ... Move_Set_Traits> struct Combined_Move_Params;
-template <class Conformation,class ... Move_Set_Traits> struct Combined_Move_Stats;
+template <class Conformation,class ... Move_Set_Traits> struct T_Combined_Move_Params;
+template <class Conformation,class ... Move_Set_Traits> struct T_Combined_Move_Stats;
 template <class WL_DS_Interface,int i> class Combined_WL_Move_Set_Data_Interface;
 
-template <template<class Base_Data_Interface,int i> class Combined_Move_Set_Data_Interface, class Conformation, class ... Move_Set_Traits> class Combined_Move_Set_Controller;
+template <template<class Base_Data_Interface,int i> class Combined_Move_Set_Data_Interface, class Conformation, class ... Move_Set_Traits> class T_Combined_Move_Set_Controller;
 
 template <class Conformation, class Move_Set_Selector, class ... Move_Set_Traits>
-class Combined_Move_Set;
+class T_Combined_Move_Set;
 
-template<template<class Base_Data_Interface,int i> class Combined_Move_Set_Data_Interface,class Move_Set_Selector, class ... Move_Set_Traits> class Combined_Move_Set_Traits;
+template<template<class Base_Data_Interface,int i> class Combined_Move_Set_Data_Interface,class Move_Set_Selector, class ... Move_Set_Traits> class T_Combined_Move_Set_Traits;
 
 template<class Move_Set_Selector, class ... Move_Set_Traits>
-using Combined_Move_Set_Traits_WL = Combined_Move_Set_Traits<Combined_WL_Move_Set_Data_Interface, Move_Set_Selector,Move_Set_Traits...>;
+using T_Combined_Move_Set_Traits_WL = T_Combined_Move_Set_Traits<Combined_WL_Move_Set_Data_Interface, Move_Set_Selector,Move_Set_Traits...>;
 
 
 //!
@@ -76,7 +76,7 @@ void for_each(Tuple&& tuple, F&& f) {
 //! \brief Collect into a tuple the params of all move sets
 //! 
 template <class Conformation,class ... Move_Set_Traits>
-struct Combined_Move_Params{
+struct T_Combined_Move_Params{
 
     std::tuple<typename Move_Set_Traits::template Move_Set<Conformation>::Move_Params...> move_params;
 };
@@ -85,7 +85,7 @@ struct Combined_Move_Params{
 //! \brief Collect into a tuple the stats of all move sets
 //! 
 template <class Conformation,class ... Move_Set_Traits>
-struct Combined_Move_Stats{
+struct T_Combined_Move_Stats{
 
     std::tuple<typename Move_Set_Traits::template Move_Set<Conformation>::Move_Stats...> move_stats;
     bool move_set_used = false;
@@ -150,10 +150,10 @@ private:
 //! the defered controllers
 //!
 template <template<class Base_Data_Interface,int i> class Combined_Move_Set_Data_Interface, class Conformation, class ... Move_Set_Traits>
-class Combined_Move_Set_Controller{
+class T_Combined_Move_Set_Controller{
 public:
 
-    typedef Combined_Move_Params<Conformation,Move_Set_Traits ...> Move_Params;
+    typedef T_Combined_Move_Params<Conformation,Move_Set_Traits ...> Move_Params;
 
     struct Parameters{
         std::tuple<typename Move_Set_Traits::template Controller<Conformation>::Parameters...> params;
@@ -164,9 +164,9 @@ public:
         std::tuple<typename Move_Set_Traits::template Controller<Conformation>::Move_Set_Controller_Data ...> ms_datas;
     };
 
-    Combined_Move_Set_Controller() = default;
+    T_Combined_Move_Set_Controller() = default;
 
-    Combined_Move_Set_Controller(Parameters params){
+    T_Combined_Move_Set_Controller(Parameters params){
 
         static_for<std::size_t, 0, std::tuple_size<my_tuple_t>::value>( [&]( auto i)
         {
@@ -215,7 +215,7 @@ public:
     }
 
     void update_info(const auto& newpt,const auto& oldpt,
-                     const bool& accepted,const bool& boundary_check, Combined_Move_Stats<Conformation,Move_Set_Traits...>& move_stats,
+                     const bool& accepted,const bool& boundary_check, T_Combined_Move_Stats<Conformation,Move_Set_Traits...>& move_stats,
                      auto& data_interface){
 
 
@@ -248,11 +248,11 @@ public:
 //! \brief As above, but for move sets rather than controllers
 //!
 template <class Conformation, class Move_Set_Selector, class ... Move_Set_Traits>
-class Combined_Move_Set{
+class T_Combined_Move_Set{
 public:
 
-    typedef Combined_Move_Params<Conformation,Move_Set_Traits...> Move_Params;
-    using Move_Stats = Combined_Move_Stats<Conformation,Move_Set_Traits...>;
+    typedef T_Combined_Move_Params<Conformation,Move_Set_Traits...> Move_Params;
+    using Move_Stats = T_Combined_Move_Stats<Conformation,Move_Set_Traits...>;
 
     struct Parameters{
         std::tuple<typename Move_Set_Traits::template Move_Set<Conformation>::Parameters...> params;
@@ -260,9 +260,9 @@ public:
 
 public:
 
-    Combined_Move_Set() = default;
+    T_Combined_Move_Set() = default;
 
-    Combined_Move_Set(auto* physical_system,Parameters params){
+    T_Combined_Move_Set(auto* physical_system,Parameters params){
 
         static_for<std::size_t, 0, std::tuple_size<my_tuple_t>::value>( [&]( auto i)
         {
@@ -337,17 +337,17 @@ public:
 
 
 template<template<class Base_Data_Interface,int i> class Combined_Move_Set_Data_Interface,class Move_Set_Selector, class ... Move_Set_Traits>
-class Combined_Move_Set_Traits{
+class T_Combined_Move_Set_Traits{
 public:
 
     //using Move_Params = Combined_Move_Params<Move_Set_Traits ...>;
 
     template <class Conformation>
-    using Move_Set = Combined_Move_Set<Conformation, Move_Set_Selector, Move_Set_Traits ...>;
+    using Move_Set = T_Combined_Move_Set<Conformation, Move_Set_Selector, Move_Set_Traits ...>;
 
     //using Move_Stats = Combined_Move_Stats<Move_Set_Traits...>;
     template <class Conformation>
-    using Controller = Combined_Move_Set_Controller<Combined_Move_Set_Data_Interface,Conformation,Move_Set_Traits...>;
+    using Controller = T_Combined_Move_Set_Controller<Combined_Move_Set_Data_Interface,Conformation,Move_Set_Traits...>;
 
     //using Data_Updater = Combined_Move_Set_Data_Updater<Combined_Move_Set_Data_Interface,Move_Set_Traits...>;
 
@@ -357,7 +357,7 @@ public:
 //! \brief Combined Move Set WL provides an easy way to combine move sets for Wang Landau. The Move_Set_Selector should be a functor that returns an array containing the probability of using each move set, in the same order than the definition of the template parameters.
 //! 
 template<class Move_Set_Selector, class ... Move_Set_Traits>
-using Combined_Move_Set_Traits_WL = Combined_Move_Set_Traits<Combined_WL_Move_Set_Data_Interface, Move_Set_Selector,Move_Set_Traits...>;
+using T_Combined_Move_Set_Traits_WL = T_Combined_Move_Set_Traits<Combined_WL_Move_Set_Data_Interface, Move_Set_Selector,Move_Set_Traits...>;
 
 }//end namespace GT
 

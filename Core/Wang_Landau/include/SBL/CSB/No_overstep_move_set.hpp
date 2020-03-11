@@ -64,7 +64,7 @@ struct No_Overstep_Move_Stats{
 //! \brief No overstep move set controller.
 //! 
 template <class Conformation>
-class No_Overstep_Move_Set_Controller{
+class T_No_Overstep_Move_Set_Controller{
 public:
 
     struct Parameters{
@@ -75,9 +75,9 @@ public:
 
     };
 
-    No_Overstep_Move_Set_Controller() = default;
+    T_No_Overstep_Move_Set_Controller() = default;
 
-    No_Overstep_Move_Set_Controller(Parameters params):controller_params(params){}
+    T_No_Overstep_Move_Set_Controller(Parameters params):controller_params(params){}
 
     void update_info(const auto& newpt,const auto& oldpt,
                      const bool& accepted,const bool& boundary_check, No_Overstep_Move_Stats& move_stats,
@@ -156,7 +156,7 @@ private:
 //! \brief No overstep move set.
 //! 
 template <class Conformation>
-class No_Overstep_Move_Set{
+class T_No_Overstep_Move_Set{
 public:
 
     typedef std::vector<double> Data_Type;
@@ -171,9 +171,9 @@ public:
 
 public:
 
-    No_Overstep_Move_Set() = default;
+    T_No_Overstep_Move_Set() = default;
 
-    No_Overstep_Move_Set(auto* physical_system,Parameters params):
+    T_No_Overstep_Move_Set(auto* physical_system,Parameters params):
     coords_to_remove(params.coords_to_remove),
       rng(std::random_device{}())
     {
@@ -301,10 +301,10 @@ class No_Overstep_Move_Set_Traits{
 public:
 
     template<class Conformation>
-    using Move_Set = No_Overstep_Move_Set<Conformation>;
+    using Move_Set = T_No_Overstep_Move_Set<Conformation>;
 
     template<class Conformation>
-    using Controller = No_Overstep_Move_Set_Controller<Conformation>;
+    using Controller = T_No_Overstep_Move_Set_Controller<Conformation>;
 
 };
 

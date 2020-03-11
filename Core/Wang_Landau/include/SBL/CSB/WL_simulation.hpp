@@ -339,7 +339,7 @@ public:
 double Move_Set_Selector::proba_gaussian = 0.5;
 
 //in the composition data structures, indice 0 zill be no_overstep, indice 1 for Gaussian
-using Combined_MS_Traits = Combined_Move_Set_Traits_WL<Move_Set_Selector,No_Overstep_Cone_Move_Set_Traits,Gaussian_Move_Set_Traits>;
+using Combined_MS_Traits = T_Combined_Move_Set_Traits_WL<Move_Set_Selector,No_Overstep_Cone_Move_Set_Traits,Gaussian_Move_Set_Traits>;
 
 template <class Physical_System>
 class T_WL_Simulation_Combined: public virtual T_WL_Simulation<Physical_System,Combined_MS_Traits>{
@@ -361,13 +361,13 @@ public:
         typename WL::MS_controllers_parameters ms_controller_params;
 
         //first, define parameters for the cone move set
-        typename No_Overstep_Cone_Move_Set_Controller<typename Physical_System::Conformation>::Parameters ms_controller_params_no_overstep;
+        typename T_No_Overstep_Cone_Move_Set_Controller<typename Physical_System::Conformation>::Parameters ms_controller_params_no_overstep;
         ms_controller_params_no_overstep.proba_cone = Base::params.proba_cone;
         ms_controller_params_no_overstep.use_cone = Base::params.use_cone;
         ms_controller_params_no_overstep.reduced_dimension = Base::params.reduced_dimension;
 
         //second, for the gaussian move set
-        typename Gaussian_Move_Set_Controller<typename Physical_System::Conformation>::Parameters ms_controller_params_gaussian;
+        typename T_Gaussian_Move_Set_Controller<typename Physical_System::Conformation>::Parameters ms_controller_params_gaussian;
         ms_controller_params_gaussian.sigma = Base::params.gaussian_sigma;
 
         //then put them in the tuple

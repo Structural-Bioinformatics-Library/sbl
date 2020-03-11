@@ -144,7 +144,7 @@ public:
 double Move_Set_Selector_Local::proba_gaussian = 0.5;
 
 //in the composition data structures, indice 0 zill be no_overstep, indice 1 for Gaussian
-using Local_MS_Traits = Combined_Move_Set_Traits_WL<Move_Set_Selector_Local,No_Overstep_Cone_Move_Set_Traits,Gaussian_Move_Set_Traits>;
+using Local_MS_Traits = T_Combined_Move_Set_Traits_WL<Move_Set_Selector_Local,No_Overstep_Cone_Move_Set_Traits,Gaussian_Move_Set_Traits>;
 
 
 //Finally, we combine the previous move set with the darting move set, with a tree structure
@@ -163,7 +163,7 @@ public:
 
 double Move_Set_Selector_Darting::proba_darting = 0.5;
 
-using Move_Set_Traits = Combined_Move_Set_Traits_WL<Move_Set_Selector_Darting,Local_MS_Traits,Darting_Move_Set_Traits>;
+using Move_Set_Traits = T_Combined_Move_Set_Traits_WL<Move_Set_Selector_Darting,Local_MS_Traits,Darting_Move_Set_Traits>;
 
 
 //=============================================================================================================================
@@ -282,7 +282,7 @@ public:
         Move_Set_Selector_Darting::proba_darting = params.proba_darting;
 
         //No_Overstep_Cone_Move_Set
-        No_Overstep_Cone_Move_Set_Controller<Dual_Well_Physical_System::Conformation>::Parameters ms_controller_params_;
+        T_No_Overstep_Cone_Move_Set_Controller<Dual_Well_Physical_System::Conformation>::Parameters ms_controller_params_;
 
         ms_controller_params_.proba_cone = params.proba_cone;
         ms_controller_params_.allow_splitting = false;//params.allow_splitting;
@@ -305,7 +305,7 @@ public:
         Move_Set_Selector_Local::proba_gaussian = params.proba_exploration;
 
         //Darting move set
-        Darting_Move_Set<Dual_Well_Physical_System::Conformation>::Parameters ms_darting_params;
+        T_Darting_Move_Set<Dual_Well_Physical_System::Conformation>::Parameters ms_darting_params;
         ms_darting_params.coord_to_remove = {};
         ms_darting_params.threshold = 1;
 

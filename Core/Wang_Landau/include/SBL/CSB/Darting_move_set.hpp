@@ -43,7 +43,8 @@ struct Darting_Move_Stats{
 //!
 //! \brief Darting Move set Controller
 //! 
-class Darting_Move_Set_Controller{
+template<class Conformation>
+class T_Darting_Move_Set_Controller{
 public:
 
     struct Parameters{
@@ -62,9 +63,9 @@ public:
     };
 
 
-    Darting_Move_Set_Controller() = default;
+    T_Darting_Move_Set_Controller() = default;
 
-    Darting_Move_Set_Controller(Parameters params):controller_params(params){}
+    T_Darting_Move_Set_Controller(Parameters params):controller_params(params){}
 
     Darting_Move_Params get_move_params(auto& x,auto& data_interface){
 
@@ -169,7 +170,7 @@ void removeColumn(Eigen::MatrixXd& matrix, unsigned int colToRemove)
 //! \brief Darting Move set. Physical conformation needs a function get_grad, compute_energy and get_energy and a member data
 //! 
 template <class Conformation>
-class Darting_Move_Set{
+class T_Darting_Move_Set{
 public:
 
     typedef std::vector<double> Data_Type;
@@ -187,9 +188,9 @@ public:
 
 public:
 
-    Darting_Move_Set() = default;
+    T_Darting_Move_Set() = default;
 
-    Darting_Move_Set(auto* physical_system,Parameters params):
+    T_Darting_Move_Set(auto* physical_system,Parameters params):
     coord_to_remove(params.coord_to_remove),threshold(params.threshold),rng(std::random_device{}()),min_eigenvalue(params.min_eigenvalue),minimas(params.minimas){
         Conformation conf;
         physical_system->get_starting_sample(&conf);
@@ -611,10 +612,10 @@ class Darting_Move_Set_Traits{
 public:
 
     template<class Conformation>
-    using Move_Set = Darting_Move_Set<Conformation>;
+    using Move_Set = T_Darting_Move_Set<Conformation>;
 
     template<class Conformation>
-    using Controller = Darting_Move_Set_Controller;
+    using Controller = T_Darting_Move_Set_Controller<Conformation>;
 };
 
 #endif

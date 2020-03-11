@@ -145,7 +145,7 @@ public:
 double Move_Set_Selector::proba_gaussian = 0.5;
 
 //in the composition data structures, indice 0 zill be no_overstep, indice 1 for Gaussian
-using Combined_MS_Traits = Combined_Move_Set_Traits_WL<Move_Set_Selector,No_Overstep_Cone_Move_Set_Traits,Gaussian_Move_Set_Traits>;
+using Combined_MS_Traits = T_Combined_Move_Set_Traits_WL<Move_Set_Selector,No_Overstep_Cone_Move_Set_Traits,Gaussian_Move_Set_Traits>;
 
 using Move_Set_Traits = Combined_MS_Traits;//Composition_Move_Set_Traits_WL<Move_Set_Selector,Gradient_Move_Set_Traits,Gaussian_Move_Set_Traits>;
 using WL_Python = T_Wang_Landau<Python_Physical_System,Move_Set_Traits>;
@@ -156,11 +156,11 @@ using DS_Base_Params = decltype(DS_Params::base_ds_params);
 using Combined_MS_Controller_Params = Combined_MS_Traits::Controller<typename Python_Physical_System::Conformation>::Parameters;
 using Combined_MS_Params = Combined_MS_Traits::Move_Set<typename Python_Physical_System::Conformation>::Parameters;
 
-using No_Overstep_Cone_MS_Controller_Params = No_Overstep_Cone_Move_Set_Controller<typename Python_Physical_System::Conformation>::Parameters;
-using No_Overstep_Cone_MS_Params = No_Overstep_Cone_Move_Set<typename Python_Physical_System::Conformation>::Parameters;
+using No_Overstep_Cone_MS_Controller_Params = T_No_Overstep_Cone_Move_Set_Controller<typename Python_Physical_System::Conformation>::Parameters;
+using No_Overstep_Cone_MS_Params = T_No_Overstep_Cone_Move_Set<typename Python_Physical_System::Conformation>::Parameters;
 
-using Gaussian_MS_Controller_Params = Gaussian_Move_Set_Controller<typename Python_Physical_System::Conformation>::Parameters;
-using Gaussian_MS_Params = Gaussian_Move_Set<typename Python_Physical_System::Conformation>::Parameters;
+using Gaussian_MS_Controller_Params = T_Gaussian_Move_Set_Controller<typename Python_Physical_System::Conformation>::Parameters;
+using Gaussian_MS_Params = T_Gaussian_Move_Set<typename Python_Physical_System::Conformation>::Parameters;
 
 class DS_Params_Python: public DS_Params
 {
