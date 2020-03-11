@@ -11,7 +11,9 @@
 
 
 
+namespace SBL{
 
+namespace GT{
 
 
 
@@ -617,5 +619,9 @@ public:
     template<class Conformation>
     using Controller = T_Darting_Move_Set_Controller<Conformation>;
 };
+
+}
+
+}
 
 #endif
