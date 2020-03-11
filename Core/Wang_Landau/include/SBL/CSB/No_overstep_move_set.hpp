@@ -284,7 +284,9 @@ private:
 
 };
 
-
+//!
+//! \brief No overstep move set traits: a move set that aims to sample neighbourings energy strata. See paper for details.
+//! 
 class No_Overstep_Move_Set_Traits{
 public:
 

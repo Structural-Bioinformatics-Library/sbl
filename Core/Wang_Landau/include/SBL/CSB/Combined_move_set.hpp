@@ -137,39 +137,6 @@ private:
     WL_DS_Interface ds;
 };
 
-/*template <template<class Base_Data_Interface,int i> class Combined_Move_Set_Data_Interface, class ... Move_Set_Traits>
-class Combined_Move_Set_Data_Updater{
-public:
-
-    class Move_Set_Data{
-    public:
-        std::tuple<typename Move_Set_Traits::Data_Updater::Move_Set_Data ...> ms_datas;
-    };
-
-
-    void update_info(const auto& newpt,const auto& oldpt,
-                     const bool& accepted,const bool& boundary_check, Combined_Move_Stats<Move_Set_Traits...>& move_stats,
-                     auto& data_interface){
-
-
-        static_for<std::size_t, 0, std::tuple_size<my_tuple_t>::value>( [&]( auto i)
-        {
-            Combined_Move_Set_Data_Interface<decltype(data_interface),i> c_data_interface(data_interface);
-            std::get<i>(move_sets_ds).update_info(newpt,oldpt,accepted,boundary_check, std::get<i>(move_stats.move_stats),c_data_interface);
-        });
-    }
-
-    void reset_bin_info(Move_Set_Data& ms_data){
-        static_for<std::size_t, 0, std::tuple_size<my_tuple_t>::value>( [&]( auto i)
-        {
-            std::get<i>(move_sets_ds).reset_bin_info(std::get<i>(ms_data.ms_datas));
-        });
-    }
-
-    typedef std::tuple<typename Move_Set_Traits::Data_Updater ...> my_tuple_t;
-    std::tuple<typename Move_Set_Traits::Data_Updater...> move_sets_ds;
-};*/
-
 
 //========================================================================================================================================================
 //========================================================================================================================================================
@@ -386,6 +353,9 @@ public:
 
 };
 
+//!
+//! \brief Combined Move Set WL provides an easy way to combine move sets for Wang Landau. The Move_Set_Selector should be a functor that returns an array containing the probability of using each move set, in the same order than the definition of the template parameters.
+//! 
 template<class Move_Set_Selector, class ... Move_Set_Traits>
 using Combined_Move_Set_Traits_WL = Combined_Move_Set_Traits<Combined_WL_Move_Set_Data_Interface, Move_Set_Selector,Move_Set_Traits...>;
 

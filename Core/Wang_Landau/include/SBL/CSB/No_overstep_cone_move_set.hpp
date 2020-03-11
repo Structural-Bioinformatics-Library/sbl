@@ -661,7 +661,9 @@ private:
 
 };
 
-
+//!
+//! \brief No overstep cone move set traits: a move set that aims to sample neighbourings energy strata, and uses the cone strategy for better mixing. See paper for details.
+//! 
 class No_Overstep_Cone_Move_Set_Traits{
 public:
 

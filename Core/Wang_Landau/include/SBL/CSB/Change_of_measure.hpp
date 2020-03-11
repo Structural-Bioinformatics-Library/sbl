@@ -7,7 +7,7 @@
 
 //!
 //! \brief change from measure pi to measure mu, see paper
-//! //!
+//!
 std::pair<Eigen::Matrix<boost::multiprecision::mpfr_float, Eigen::Dynamic, 1>,boost::multiprecision::mpfr_float>
     histo_change_measure(std::vector<boost::multiprecision::mpfr_float> I_eps,std::vector<boost::multiprecision::mpfr_float> theta_pi){
 

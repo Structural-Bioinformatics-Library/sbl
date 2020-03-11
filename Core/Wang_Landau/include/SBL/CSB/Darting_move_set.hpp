@@ -597,7 +597,9 @@ public:
 };
 
 
-//template <class Conformation>
+//!
+//! \brief Darting Move set traits (see paper for details of internal working)
+//! 
 class Darting_Move_Set_Traits{
 public:
 

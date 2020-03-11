@@ -156,6 +156,9 @@ public:
 };
 
 
+//!
+//! \brief Gaussian Move Set, simplest move set provided. Propose a move sampled from a normal distribution centered on the starting point.
+//! 
 class Gaussian_Move_Set_Traits{
 public:
 
