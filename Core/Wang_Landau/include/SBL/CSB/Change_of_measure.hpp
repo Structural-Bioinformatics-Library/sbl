@@ -11,8 +11,11 @@ namespace GT{
 //!
 //! \brief change from measure pi to measure mu, see paper
 //!
-std::pair<Eigen::Matrix<boost::multiprecision::mpfr_float, Eigen::Dynamic, 1>,boost::multiprecision::mpfr_float>
-    WL_histo_change_measure(std::vector<boost::multiprecision::mpfr_float> I_eps,std::vector<boost::multiprecision::mpfr_float> theta_pi){
+
+class WL_histo_change_measure
+{
+  std::pair<Eigen::Matrix<boost::multiprecision::mpfr_float, Eigen::Dynamic, 1>,boost::multiprecision::mpfr_float>
+  operator()(std::vector<boost::multiprecision::mpfr_float> I_eps,std::vector<boost::multiprecision::mpfr_float> theta_pi){
 
     //create the system matrix to go from blotzman to lebesgue
     Eigen::Matrix<boost::multiprecision::mpfr_float, Eigen::Dynamic, Eigen::Dynamic> A(theta_pi.size(),theta_pi.size());
@@ -37,7 +40,8 @@ std::pair<Eigen::Matrix<boost::multiprecision::mpfr_float, Eigen::Dynamic, 1>,bo
     return {theta_mu,cond};
 }
 
-}
-}
+};// class
 
+} // GT
+} // SBL
 #endif

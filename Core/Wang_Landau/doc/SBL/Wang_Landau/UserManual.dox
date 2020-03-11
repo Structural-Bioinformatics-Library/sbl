@@ -433,12 +433,11 @@ The Controller class must:
 
 The following move sets classes are provided: \tored{todo ac : document}
 
-\li SBL::GT::Combined_Move_Set ; controller: SBL::GT::Combined_Move_Set_Controller
-\li SBL::GT::Cone_Move_Set ; controller: SBL::GT::Cone_Move_Set_Controller
-\li SBL::GT::Darting_Move_Set ; controller: SBL::GT::Darting_Move_Set_Controller
-\li SBL::GT::Gaussian_Move_Set ; controller: SBL::GT::Gaussian_Move_Set_Controller
-\li SBL::GT::No_Overstep_Cone_Move_Set ; controller: SBL::GT::No_Overstep_Cone_Move_Set_Controller
-\li SBL::GT::No_Overstep_Move_Set ; controller:  SBL::GT::No_Overstep_Move_Set_Controller
+\li SBL::GT::T_Combined_Move_Set ; controller: SBL::GT::T_Combined_Move_Set_Controller
+\li SBL::GT::T_Darting_Move_Set ; controller: SBL::GT::T_Darting_Move_Set_Controller
+\li SBL::GT::T_Gaussian_Move_Set ; controller: SBL::GT::T_Gaussian_Move_Set_Controller
+\li SBL::GT::T_No_Overstep_Cone_Move_Set ; controller: SBL::GT::T_No_Overstep_Cone_Move_Set_Controller
+\li SBL::GT::T_No_Overstep_Move_Set ; controller:  SBL::GT::T_No_Overstep_Move_Set_Controller
 
 \subsubsection sec-WL-cpp-WL_Simulation WL_Simulation
 
@@ -456,6 +455,9 @@ Virtual functions of T_WL_Simulation:
 
 In addition, the library propose partial specialisation of T_WL_Simulation for the default move sets provided by the SBL that defines the set_ms_controller_params and set_move_set_params functions,
 
+\subsubsection sec-WL-cpp-WL_change_measure WL_histo_change_measure
+
+The function SBL::GT::WL_histo_change_measure bla
 
 
 \subsection sec-WL-cpp-use-case-one First system: energy well with Simulation helper class
