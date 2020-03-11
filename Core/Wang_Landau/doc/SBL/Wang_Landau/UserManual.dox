@@ -401,7 +401,7 @@ The Conformation class must define:
 
 The main classses are
 \li SBL::GT::T_Wang_Landau
-\li SBL::GT::T_WL_Data_Structure_internal
+\li SBL::GT::T_WL_Data_Structure_Internal
 \li SBL::GT::T_WL_Data_Structure_MS
 
 
