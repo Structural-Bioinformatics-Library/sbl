@@ -342,7 +342,8 @@ which are specific to this package. (Nb: general python modules should
 be deposit in $SBL_DIR/python/SBL). We note in passing that the
 directory $SBL_DIR/python/SBL contains a mechanism (function
 make_modules_path()) browsing all such directories, and storing them
-in one's Python path
+in one's Python path. (Nb: use the command <em>from SBL import xxx </em> to import
+the module xxx.)
 
 \li Package_name/python: optional directory hosting python utilities of the
 package, possibly using modules in Package_name/python/SBL
