@@ -2,7 +2,7 @@ message(STATUS "Looking for CGAL library...")
 
 find_package(CGAL COMPONENTS Core)
 
-
+set(CGAL_HEADER_ONLY ON)
 if(CGAL_FOUND)
   
   if(CGAL_HEADER_ONLY)
