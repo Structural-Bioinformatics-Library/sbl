@@ -284,7 +284,6 @@ Launching the simulation for 100000 steps:
 WLPython.run_WL(100000,wl_params,ds_params,physical_system_params,ms_params,ms_controller_params)
 \endverbatim
 
-\todo{analyse results}
 
 \subsection sec-WL-pb-use-case-two Numerical integration
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
