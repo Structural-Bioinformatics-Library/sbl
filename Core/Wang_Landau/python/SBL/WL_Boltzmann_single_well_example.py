@@ -73,7 +73,7 @@ class WL_Boltzmann_data_generator:
                 print(msg)
                 for T in self.Ts:
                     for i in range(self.num_repeats):
-                            msg = "T = %s; repeat num %s out of %s" % (T, i+1, num_repeats)
+                            msg = "T = %s; repeat num %s out of %s" % (T, i+1, self.num_repeats)
                             print(msg)
                             # one output directory for each T
                             odir_T = "odir_T%s" % T
