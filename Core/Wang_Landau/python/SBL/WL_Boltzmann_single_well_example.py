@@ -80,7 +80,7 @@ class WL_Boltzmann_data_generator:
 
                             command = []
                             for j in range(num_cores):
-                                    cmd_opt = ['boltzmann_energy_well_figures.exe']
+                                    cmd_opt = ['boltzmann_energy_single_well_figures.exe']
                                     cmd_opt.append('--output_directory')
                                     cmd_opt.append(str(odir_T))
                                     cmd_opt.append('--output_prefix')

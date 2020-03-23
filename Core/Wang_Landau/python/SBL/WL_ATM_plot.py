@@ -14,7 +14,7 @@ def plot_matrix(filename,outFileName,displayNumbers = False,vmin = -1,title = ''
 	for A in array:
 		bins.append([A[0],A[1]])
 		bins_L.append('['+str(A[0])+','+str(A[1])+']')
-		
+
 	n = len(bins)
 	M1 = np.zeros((n,n+1))
 	M2 = np.zeros((n,n+1))
@@ -45,7 +45,7 @@ def plot_matrix(filename,outFileName,displayNumbers = False,vmin = -1,title = ''
 				if M2[i,j] > 0 and M2[i,j] < vmin:
 					vmin = M2[i,j]
 	vmax = 1#max(np.max(M1),np.max(M2))
-	print('vmin',vmin)
+	#print('vmin',vmin)
 
 	LNorm = LogNorm(vmin=vmin, vmax=vmax)
 
@@ -55,13 +55,13 @@ def plot_matrix(filename,outFileName,displayNumbers = False,vmin = -1,title = ''
 	else:
 		fig, ax = plt.subplots()
 	cax = ax.matshow(M1,norm=LNorm)
-	
+
 	if displayNumbers:
 		for i in range(n):
 			for j in range(n+1):
 				c = '%.2E' %M1[i,j]
 				ax.text(j, i, str(c), va='center', ha='center')
-		
+
 	plt.colorbar(cax)
 	#plt.legend()
 	if(title != ''):
@@ -83,13 +83,13 @@ def plot_matrix(filename,outFileName,displayNumbers = False,vmin = -1,title = ''
 	else:
 		fig, ax = plt.subplots()
 	cax = ax.matshow(M2,norm=LNorm)
-	
+
 	if displayNumbers:
 		for i in range(n):
 			for j in range(n+1):
 				c = '%.2E' %M2[i,j]
 				ax.text(j, i, str(c), va='center', ha='center')
-		
+
 	plt.colorbar(cax)
 	#plt.legend()
 	if(title != ''):
@@ -100,7 +100,7 @@ def plot_matrix(filename,outFileName,displayNumbers = False,vmin = -1,title = ''
 	ax.set_xticklabels(ybins_L)#,rotation = 90)
 	for tick in ax.get_xticklabels():
 		tick.set_rotation(90)
-	plt.tight_layout()	
+	plt.tight_layout()
 	plt.savefig('rw_tot_'+outFileName)
 
 #filename = 'no-cone0connectivity_isotrop_single_well_potential_dim_10924_use_cone_0_allow_split_1_proba_cone_0.600000_proba_gaussian_0.000000_sigma_0.200000_flat_hist_0.050000.txt'
