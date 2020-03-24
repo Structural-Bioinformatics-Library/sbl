@@ -20,8 +20,13 @@ The Wang-Landau (WL) algorithm (\cite wang2001efficient, \cite landau2004new
 \cite fort2015convergence) is a recently develop
 stochastic adaptive algorithm targeting two primary goals
 
-\li computing densities of states (DoS) of a physical system
+\li computing densities of states (DoS) of a physical system,
 \li performing numerical integration
+
+Recent improvements target in particular the random walk used by Wang-Landau.
+This package presents these improvements
+\cite  chevallier2020wang-landau , as
+described in the twin paper \cite chevallieryyygeneric .
 
 \subsection sec-WL-int-DoS Algorithm to compute Density of  States
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -159,10 +164,10 @@ The previous algorithm uses a proposal \eql{q} to propose a novel sample/conform
 
 This proposal is key to ensure that WL will <em>diffuse </em> across all strata.
 
-Following \cite chevallier2018wang-landau, we resort to the notion
+Following \cite chevallier2020wang-landau, we resort to the notion
 of <em>diffusivity </em> across strata, using so-called <em>
 aggregated transition matrices} </em> (ATM) and <em> climbing
-times </em> \cite chevallier2018wang-landau.
+times </em> \cite chevallier2020wang-landau.
 
 \sbl_begin{definition}
 Consider an execution of WL.
@@ -366,7 +371,7 @@ To present the data exchange between the main components (Fig.
 <tr><td class="caption">
 <b> Data flow  and update of data structures upon generation of a point by the move set. </b>
 Arrows indicate the ordering for data exchange between the main components.
-See \cite  chevallier2018wang-landau for details.
+See \cite  chevallier2020wang-landau for details.
 </td></tr>
 </table>
 </center>
