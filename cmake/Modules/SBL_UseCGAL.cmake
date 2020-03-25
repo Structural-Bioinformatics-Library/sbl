@@ -72,7 +72,7 @@ if(CGAL_FOUND)
     endif()
 
     #From CGAL 4.10, a number of classes are deprecated
-    if(CGAL_MAJOR_VERSION GREATER "3" AND CGAL_MINOR_VERSION GREATER "9")
+    if((CGAL_MAJOR_VERSION EQUAL "4" AND CGAL_MINOR_VERSION GREATER "9") OR CGAL_MAJOR_VERSION GREATER "4")
       add_definitions(-DCGAL_VERSION_GEQ_4_10)
     endif()
   else()
