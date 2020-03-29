@@ -2,7 +2,7 @@ message(STATUS "Looking for CGAL library...")
 
 find_package(CGAL COMPONENTS Core)
 
-set(CGAL_HEADER_ONLY ON)
+#set(CGAL_HEADER_ONLY ON)
 if(CGAL_FOUND)
   
   if(CGAL_HEADER_ONLY)
@@ -71,6 +71,12 @@ if(CGAL_FOUND)
       
     endif()
 
+    cgal_parse_version_h( "${CGAL_INSTALLATION_PACKAGE_DIR}/include/CGAL/version.h"
+  "CGAL_VERSION_NAME"
+  "CGAL_MAJOR_VERSION"
+  "CGAL_MINOR_VERSION"
+  "CGAL_BUGFIX_VERSION"
+  "CGAL_BUILD_VERSION")
     #From CGAL 4.10, a number of classes are deprecated
     if((CGAL_MAJOR_VERSION EQUAL "4" AND CGAL_MINOR_VERSION GREATER "9") OR CGAL_MAJOR_VERSION GREATER "4")
       add_definitions(-DCGAL_VERSION_GEQ_4_10)
