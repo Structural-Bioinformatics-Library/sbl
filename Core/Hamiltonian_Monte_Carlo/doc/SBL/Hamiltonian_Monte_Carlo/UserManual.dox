@@ -1,0 +1,17 @@
+/**
+\sbl_new_GT_package{Hamiltonian_Monte_Carlo, F. Cazals and A. Chevallier, Here you should put an abstract of your package}
+*/
+
+/**
+\sbl_start_package_user_manual{Hamiltonian_Monte_Carlo}
+
+\sbl_add_logo_legend{Hamiltonian_Monte_Carlo}
+
+\sbl_add_authors{F. Cazals and A. Chevallier}
+
+\tableofcontents
+
+Here, you should provide the User Manual of your package.
+
+\sbl_end_package_user_manual{Hamiltonian_Monte_Carlo}
+*/
