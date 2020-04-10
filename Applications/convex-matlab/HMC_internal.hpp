@@ -169,6 +169,8 @@ std::pair<double,std::vector<double>> intersectionHMCPlanes(double *x,double *u,
 
 // main function -- written in a recursive fashion
 // See algorithm 3 in draft
+// todo rename HMC_real_RAM
+// todo introduce dist_to_K_threshold 0.0000001
 int HMC_internal(double *x,double *u,double* A,double* b, int dim, int nhp,double a,double dist,int max_reflections){
     
     int nsteps = 0;
