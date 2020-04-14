@@ -1064,7 +1064,7 @@ namespace SBL
 				(edge.first->vertex(edge.third)->point()),
 				CGAL::NT_converter<typename Geom_traits::FT, typename GeomTraits::FT>()
 				(ubb.get_alpha_complex().get_alpha()));
-      std::cout << sign.is_certain() << " " << sign.make_certain() << std::endl;
+      //std::cout << sign.is_certain() << " " << sign.make_certain() << std::endl;
       return sign == CGAL::ZERO;
     }
 
