@@ -72,7 +72,6 @@ public:
         double nsteps = HMC_internal(x_proposed.data(),u_proposed.data(),A,b, dim, nbr_hyperplanes,a,dist,max_reflections);
 
         if(!is_in_convexe(x_proposed.data(),A,b,dim,nbr_hyperplanes)){
-            std::cout << "iRRAM" << std::endl;
 
             for(int i = 0; i < dim; i++){
                 x_proposed[i] = x_current[i];
@@ -88,31 +87,23 @@ public:
             data.travel_time = dist;
             data.u = u_proposed.data();
             data.x = x_proposed.data();
+            data.a = a;
+            std::cout << data.travel_time << std::endl;
 
             //std::cout << "A"  << std::endl;
+
+            char *argv[] = {"", NULL};
+            int argc = sizeof(argv) / sizeof(char*) - 1;
+            iRRAM_initialize(argc,argv);
             nsteps = iRRAM::iRRAM_exec(HMC_MP::HMC_internal,data);
-            /*if(nsteps >= max_reflections){
-                for(int i = 0 ; i < dim; i++){
-                    x_[i] = x[i];
-                    u_[i] = u[i];
-                    //iRRAM::cout << x[i] << " ";
-                }
-            }*/
         }
 
         if(nsteps <= max_reflections){
             for(int i = 0 ; i < dim; i++){
                 x_current[i] = x_proposed[i];
                 u_current[i] = u_proposed[i];
-                //iRRAM::cout << x[i] << " ";
-                std::cout << x_current[i] << " ";
             }
         }
-
-        for(int i = 0; i < dim; i++){
-            std::cout << x_proposed[i] << " ";
-        }
-        std::cout << std::endl;
         return nsteps;
     }
 
@@ -129,10 +120,6 @@ public:
         std::random_device dev;
         rng = std::default_random_engine(dev());
 
-        char *argv[] = {"", NULL};
-        int argc = sizeof(argv) / sizeof(char*) - 1;
-        iRRAM_initialize(argc,argv);
-
         std::vector<std::vector<double> > A_ = read_CSV_Matrix(file_A);
         std::vector<std::vector<double> > b_ = read_CSV_Matrix(file_b);
 
@@ -144,7 +131,7 @@ public:
 
         for(int i = 0; i < dim; i++){
             for(int j = 0; j < nbr_hyperplanes; j++){
-                A[i*dim + j] = A_[j][i];
+                A[i*nbr_hyperplanes + j] = A_[j][i];
             }
         }
         for(int j = 0; j < nbr_hyperplanes; j++){
@@ -157,6 +144,10 @@ public:
         x_current = std::vector<double>(dim,0);
         u_current = std::vector<double>(dim,0);
         sample_u_current();
+
+        for(int i = 0; i < dim; i++){
+            x_current[i] = 0.99999999999;
+        }
 
         x_proposed = x_current;
         u_proposed = u_current;
@@ -184,7 +175,6 @@ public:
 int main(int argc, char *argv[]){
 
     boost::program_options::options_description description("Options");
-
     std::string A;
     std::string b;
     uint64_t num_steps;
@@ -211,7 +201,7 @@ int main(int argc, char *argv[]){
 
     Sampler s(A,b,sigma,max_reflections,travel_time);
     //Sampler s("10cube_A.csv","10cube_b.csv",1,100,1);
-    for(int i = 0; i < 100; i++){
+    for(int i = 0; i < num_steps; i++){
         s.step();
     }
 

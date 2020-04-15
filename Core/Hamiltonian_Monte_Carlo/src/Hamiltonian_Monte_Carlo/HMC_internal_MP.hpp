@@ -124,6 +124,7 @@ iRRAM::REAL intersectionHMCPlane(std::vector<iRRAM::REAL>& x,std::vector<iRRAM::
         n[i] = A[index + nhp*i];
     }
     iRRAM::REAL n_ = norm(n,dim);
+    //iRRAM::cout << "nom " << n_ << std::endl;
     for(int i = 0; i < dim; i++){
         n[i] = n[i]/n_;
     }
@@ -253,7 +254,6 @@ int HMC_internal(std::vector<iRRAM::REAL>& x,std::vector<iRRAM::REAL>& u,double*
     return nsteps;
 }
 
-
 struct Data_MP{
     double* x;
     double* u;
@@ -284,21 +284,11 @@ int HMC_internal(const Data_MP& data){
     iRRAM::REAL dist = data.travel_time;
     int max_reflections = data.max_reflections;
 
-    return HMC_internal(x,u,A,b,dim,nhp,a,dist,max_reflections);
-}
-
-int HMC_MP(std::vector<iRRAM::REAL>& x,std::vector<iRRAM::REAL>& u,double* A,double* b, int dim, int nhp,iRRAM::REAL a,iRRAM::REAL dist,int max_reflections){
-
-    std::vector<iRRAM::REAL> x_ = x;//first copy data so that we can move back if needed;
-    std::vector<iRRAM::REAL> u_ = u;
-
     int nsteps = HMC_internal(x,u,A,b,dim,nhp,a,dist,max_reflections);
 
-    if(nsteps >= max_reflections){
-        for(int i = 0 ; i < dim; i++){
-                x[i] = x_[i];
-                u[i] = u_[i];
-        }
+    for(int i = 0; i < dim; i++){
+        data.x[i] = x[i].as_double();
+        data.u[i] = u[i].as_double();
     }
 
     return nsteps;
