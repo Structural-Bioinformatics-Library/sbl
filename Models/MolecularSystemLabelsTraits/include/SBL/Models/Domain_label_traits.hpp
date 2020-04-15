@@ -131,14 +131,16 @@ namespace SBL
       //! Total number of system's labels.
       inline static unsigned get_number_of_labels(void)
       {
-	assert(Self::s_current_set_of_labels_index >= 0 && Self::s_current_set_of_labels_index < Self::s_strings.size());
+	int ss = Self::s_strings.size();
+	assert(Self::s_current_set_of_labels_index >= 0 && Self::s_current_set_of_labels_index < ss);
 	return Self::s_strings[Self::s_current_set_of_labels_index].size();
       }
 
       //! Number of primitive system's labels.
       inline static unsigned get_number_of_primitive_labels(void)
       {
-	assert(Self::s_current_set_of_labels_index >= 0 && Self::s_current_set_of_labels_index < Self::s_number_of_primitive_labels.size());
+	int ss = Self::s_number_of_primitive_labels.size();
+	assert(Self::s_current_set_of_labels_index >= 0 && Self::s_current_set_of_labels_index < ss);
 	return Self::s_number_of_primitive_labels[Self::s_current_set_of_labels_index];
       }
   
@@ -169,6 +171,11 @@ namespace SBL
 	Self::s_current_set_of_labels_index = i;
       }
 
+      inline static std::size_t get_number_of_sets_of_labels(void)
+      {
+	return Self::s_number_of_primitive_labels.size();
+      }
+      
       //! \brief Functor returning a pair classifying a particle.
       //! \details The first member is a boolean checking that the input particle is a partner.
       //! The second member is the corresponding primitive label.
@@ -190,6 +197,11 @@ namespace SBL
 	static std::vector<std::string> s_labels_file_name;
 
       private:
+
+	inline bool starts_with(const std::string& s1, const std::string& s2)
+	{
+	  return s2.size() <= s1.size() && s1.compare(0, s2.size(), s2) == 0;
+	}
 
 	//get the next line that is not a comment
 	inline bool get_line(std::ifstream& in, std::string& line)
@@ -278,7 +290,7 @@ namespace SBL
 	    {
 	      if(!this->get_line(in, line))
 		continue;
-	      if(line.compare("end") == 0)
+	      if(starts_with(line, "end"))
 		continue;
 
 	      std::istringstream iss_line(line);
@@ -292,7 +304,7 @@ namespace SBL
 	      else
 		template_to_domains.insert(std::make_pair(template_name, std::make_pair(domain_name, residue_ids)));
 	    }
-	  while(!in.eof() && line.compare("end") != 0);
+	  while(!in.eof() && !starts_with(line, "end"));
 
 	  //We found **, meaning that we have to take all the residue ids, and build one label per cc
 	  if(one_complementary_per_cc.compare("") != 0)
@@ -300,9 +312,12 @@ namespace SBL
 	      std::set<int> residue_ids;
 	      for(typename std::multimap<std::string, std::pair<std::string, std::vector<int> > >::const_iterator
 		    it = template_to_domains.lower_bound(template_name); it != template_to_domains.upper_bound(template_name); it++)
-		for(int i = 0; i < it->second.second.size(); i++)
-		  residue_ids.insert(it->second.second[i]);
-		
+		{
+		  int ss = it->second.second.size();
+		  for(int i = 0; i < ss; i++)
+		    residue_ids.insert(it->second.second[i]);
+		}
+	      
 	      int nb_cc = 0;
 	      std::set<int>::const_iterator it = residue_ids.begin();
 	      std::set<int>::const_iterator last = it;
@@ -348,7 +363,7 @@ namespace SBL
 	    {
 	      if(!this->get_line(in, line))
 		continue;
-	      if(line.compare("end") == 0)
+	      if(starts_with(line, "end"))
 		continue;
 	    
 	      std::istringstream iss_line(line);
@@ -371,7 +386,7 @@ namespace SBL
 	      for(unsigned i = 0; i < chains.size(); i++)
 		chain_to_template.insert(std::make_pair(chains.substr(i,1), template_name));
 	    }
-	  while(!in.eof() && line.compare("end") != 0);
+	  while(!in.eof() && !starts_with(line, "end"));
     
 	}
 
@@ -398,14 +413,14 @@ namespace SBL
 	    {
 	      if(!this->get_line(in, line))
 		continue;
-	      if(line.compare("end") == 0)
+	      if(starts_with(line, "end"))
 		continue;
 	      std::istringstream iss_line(line);
 	      std::string parent_label;
 	      iss_line >> parent_label;
 	      this->load_hierarchy_of_chains(iss_line, parent_label, parent_to_child_labels);
 	    }
-	  while(!in.eof() && line.compare("end") != 0);
+	  while(!in.eof() && !starts_with(line, "end"));
     
 	}
 
@@ -621,7 +636,8 @@ namespace SBL
 	template <class Particle>
 	inline std::pair<bool, Label> operator()(const Particle& p)const
 	{
-	  assert(Self::s_current_set_of_labels_index >= 0 && s_current_set_of_labels_index < Self::s_number_of_primitive_labels.size());
+	  int ss = Self::s_number_of_primitive_labels.size();
+	  assert(Self::s_current_set_of_labels_index >= 0 && Self::s_current_set_of_labels_index < ss);
 	  	
 	  int res_id = p.residue_sequence_number();
 	  if(res_id < 0)
@@ -645,10 +661,11 @@ namespace SBL
 		return std::make_pair(true, it->second.second);
 	    }
       
-	  //if residue id not found at all, look for the chain
-	  if(Self::s_chain_id_to_label[Self::s_current_set_of_labels_index].find(chain_id) != Self::s_chain_id_to_label[Self::s_current_set_of_labels_index].end())
-	    return std::make_pair(true, Self::s_chain_id_to_label[Self::s_current_set_of_labels_index].find(chain_id)->second);
-
+	  //if residue id not found at all, look for the chain iff the chain is a primitive label
+	  if(Self::s_chain_id_to_label[Self::s_current_set_of_labels_index].find(chain_id) != Self::s_chain_id_to_label[Self::s_current_set_of_labels_index].end()) {
+	    Label label = Self::s_chain_id_to_label[Self::s_current_set_of_labels_index].find(chain_id)->second;
+	    return std::make_pair(label < Self::get_number_of_primitive_labels(), label);
+	  }
 	  //if not found at all, return false
 	  return std::make_pair(false, 0);
 	}

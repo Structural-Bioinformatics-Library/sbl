@@ -1,6 +1,6 @@
 #!/usr/bin/python
 
-import re  #regular expressions 
+import re  #regular expressions
 import sys #misc system
 import os
 from optparse import OptionParser
@@ -67,8 +67,8 @@ class SBL_package_doc_manager:
                     else:
                         new_line = line
                     new_html_group_file.write(new_line)
-                html_group_file.close() 
-                new_html_group_file.close() 
+                html_group_file.close()
+                new_html_group_file.close()
                 os.system("mv html/new_%s html/%s" % (filename, filename))
 
 #i################################################################################
@@ -79,19 +79,20 @@ class SBL_package_doc_manager:
             package_dir = "%s/Models/%s/doc" % (self.sbl, self.package_doc)
             if not os.path.isdir(package_dir):
                 package_dir = "%s/Applications/%s/doc" % (self.sbl, self.package_doc)
+
                 if not os.path.isdir(package_dir):
                     str  = "%s is not a valid package name! Lauch the command from the root" % self.package_doc
                     sys.exit(str)
 
         if not os.path.isdir(self.output_directory):
-            print "Creating directory %s ..." % self.output_directory
+            print("Creating directory %s ..." % self.output_directory)
             os.system("mkdir %s" % self.output_directory)
-            
-        os.chdir("%s" % self.output_directory)             
-        os.system("mkdir -p share/doc/SBL")            
-        os.system("cp -r %s share" % (package_dir))   
+
+        os.chdir("%s" % self.output_directory)
+        os.system("mkdir -p share/doc/SBL")
+        os.system("cp -r %s share" % (package_dir))
         os.system("cp -r %s/doc share" % self.sbl)
-        print os.getcwd()
+        print(os.getcwd())
         os.chdir("share/doc/SBL")
 
         if self.internal_docs:
@@ -109,17 +110,17 @@ class SBL_package_doc_manager:
         self.add_css()
 
         if not (self.browser in "NULL"):
-            os.system("%s html/index.html" % self.browser)        
+            os.system("%s html/index.html" % self.browser)
         else:
-            print "Main page in: %s/share/doc/SBL/html/index.html" % (self.output_directory)
+            print("Main page in: %s/share/doc/SBL/html/index.html" % (self.output_directory))
 
 #i################################################################################
     def overall_doc(self):
 
         if not os.path.isdir(self.output_directory):
-            print "Creating directory %s ..." % self.output_directory
+            print("Creating directory %s ..." % self.output_directory)
             os.system("mkdir %s" % self.output_directory)
-            
+
         os.chdir("%s" % self.output_directory)
 
         os.system("cmake %s -DCMAKE_INSTALL_PREFIX=%s > /dev/null; make install > /dev/null;" % (self.sbl, self.output_directory))
@@ -144,7 +145,7 @@ class SBL_package_doc_manager:
             doxyfile.write("EXTERNAL_SEARCH         = NO\n")
         doxyfile.close()
 
-            
+
         os.system("doxygen Doxyfile > doxy.log 2> doxy.err")
         fp = open("doxy.err", 'r')
         for line in fp:
@@ -153,19 +154,19 @@ class SBL_package_doc_manager:
 
         self.add_packages_logo()
         self.add_css()
-        
+
         if not (self.browser in "NULL"):
             os.system("%s html/index.html" % self.browser)
-        
+
         else:
-            print "Main page in: %s/share/doc/SBL/html/index.html" % (self.output_directory)
+            print("Main page in: %s/share/doc/SBL/html/index.html" % (self.output_directory))
 
         #If an external search engine, create the database and move it in html directory using doxyindexer
         if self.server_based_search != None:
             os.system("rm -rf html/doxysearch.db")
             os.system("doxyindexer searchdata.xml")
             os.system("mv doxysearch.db html")
-        
+
 #i################################################################################
     def __create_ackrc_sbl_file__(self):
 
@@ -177,7 +178,7 @@ class SBL_package_doc_manager:
 
 #i################################################################################
     def check_doc(self):
-        
+
         self.__create_ackrc_sbl_file__()
         os.system("ack -i --color --ackrc %s/ackrc_sbl.txt --type=dox todo %s/share/doc > %s/sbl_check_doc.txt" % (self.output_directory,self.output_directory, self.output_directory))
         os.system("ack -i --color --ackrc %s/ackrc_sbl.txt --type=dox '\\\\toblue' %s/share/doc >> %s/sbl_check_doc.txt" % (self.output_directory,self.output_directory, self.output_directory))
@@ -190,22 +191,22 @@ class SBL_package_doc_manager:
         for line in fp:
             print(line)
         fp.close()
-                    
+
 #i################################################################################
-                
+
     def run(self):
-        
+
         if self.options.Check:
             self.check_doc()
         else:
             if self.cleaning:
                 os.system("rm -rf %s" % (self.output_directory))
-        
+
             if self.options.package_doc:
                 self.one_package_doc()
             else:
                 self.overall_doc()
-            
+
 
 # main
 #i################################################################################

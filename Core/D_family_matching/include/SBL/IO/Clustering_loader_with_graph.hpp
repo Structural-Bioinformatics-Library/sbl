@@ -273,7 +273,7 @@ namespace SBL
     T_Clustering_loader<Graph, Clustering>::
     build()
     {
-      assert(s_filenames.size() > 0 & s_filenames.size() < 3);
+      assert((s_filenames.size() > 0) & (s_filenames.size() < 3));
       if(s_filenames.size() == 1)
         return this->read_two_clusterings_one_file();
       return this->read_one_clustering_per_file();

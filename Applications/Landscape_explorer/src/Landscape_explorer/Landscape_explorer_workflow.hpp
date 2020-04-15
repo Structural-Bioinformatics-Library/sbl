@@ -377,7 +377,7 @@ set_update_input_from_recorder(Record_new_sample_module* module_in, Exploration_
 {
   module_out->get_selected_sample() = module_in->get_selected_sample();
   module_out->get_extended_sample() = module_in->get_extended_sample();
-  module_out->get_is_accepted() = true;
+  module_out->get_is_accepted() = module_in->has_been_recorded();
 }
 
 template <class Traits>

@@ -1,0 +1,636 @@
+/**
+\sbl_new_GT_package{Wang_Landau, A. Chevallier and F. Cazals,  A generic implementation of the Wang-Landau algorithm}
+*/
+
+/**
+\sbl_start_package_user_manual{Wang_Landau}
+
+\sbl_add_logo_legend{Wang_Landau}
+
+\sbl_add_authors{A. Chevallier and F. Cazals}
+
+\tableofcontents
+
+
+
+\section sec-WL-goals  The Wang-Landau algorithm: goals
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The Wang-Landau (WL) algorithm (\cite wang2001efficient, \cite landau2004new
+\cite fort2015convergence) is a recently develop
+stochastic adaptive algorithm targeting two primary goals
+
+\li computing densities of states (DoS) of a physical system,
+\li performing numerical integration
+
+Recent improvements target in particular the random walk used by Wang-Landau.
+This package presents these improvements
+\cite  chevallier2020wang-landau , as
+described in the twin paper \cite chevallieryyygeneric .
+
+\subsection sec-WL-int-DoS Algorithm to compute Density of  States
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Intuitively, the density of states (DOS) of a physical system refers
+to the number of states (volume in phase space) of the system
+available at each energy level (whence the term density), which is
+especially useful to compute partition functions in statistical
+physics, and more generally observables--e.g. the average energy or
+the heat capacity.
+
+More formally, we consider a measure defined up to a constant --
+ finite measure rather a probability measure). In practice, we
+ consider a distribution with density \eql{\pi(x)} defined on a subset
+ \eql{\calE \subset \Rn{D}}.
+
+Also consider a partition of \eql{\calE} into so-called strata
+\eql{\{ \stratum{1}, \dots, \stratum{d} \}}.  Denoting \eql{\lambda} the
+Lebesgue measure, our problem is to estimate
+
+\anchor eq-bindos
+\f{equation}{
+\bindospi{i} \defequ \frac{\pi(\stratum{i})}{\pi(\calE)} = \frac{1}{\pi(\calE)} \int_{\stratum{i}} \pi(x)\lambda(dx).
+\f}
+
+This problem arises in many areas of science and engineering, two of them being of
+particular interest in the sequel.
+
+At time \eql{t}, the  WL algorithm computes a sequence of estimates \eql{\ebindospi{i}(t)}.
+
+\subsection sec-WL-int-integration Algorithm for numerical integration
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Using WL, a multidimensional integral gets approximated by a discrete
+sum of function values multiplies by the measure of points achieving a
+given value \cite belardinelli2008analysis.
+
+
+In practice, the method proposed by \cite atisattapong2016obviating
+to compute an integral \eql{I = \int_\calE U(x) \pi(x) dx} relies on the
+following observation:
+
+\f{align}
+I &= \sum_i \int_{\stratum{i}} U(x) \pi(x)dx\\
+&= \pi(\calE) \sum_i \frac{\pi(\stratum{i})}{\pi(\calE)} \int_{\stratum{i}} U(x) \frac{\pi(x) dx}{\pi(\stratum{i})} \\
+&= \pi(\calE) \sum_i \bindos{i} \int_{\stratum{i}} U(x) \frac{\pi(x) dx}{\pi(\stratum{i})}.
+\f}
+
+Following the points distribution in each stratum given by
+Eq. (\ref eq-wl-biased-density), the average value in a bin is defined by
+the integral
+
+\f{equation}{
+\frac{1}{\pi(\stratum{i})} \int_{\stratum{i}} U(x)\pi(x)dx.
+\f}
+
+
+This integral can be computed during WL runtime by computing the
+average energy value in a given bin. Therefore if the total volume
+\eql{\pi(\calE)} is known, the integral \eql{I} can be computed with
+WL.
+
+
+
+
+\section sec-WL-prereqs Algorithm and prerequisites
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+
+
+
+\subsection sec-WL-alg Algorithm
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The WL algorithm iteratively construct a sequence \eql{\ebindospi(t) =
+(\ebindospi{1}(t),...,\ebindospi{d}(t))} of estimates for the unknown
+vector \eql{\bindospi = (\bindospi{1},...,\bindospi{d})}.
+
+
+Let \eql{J(x)} be the index of the stratum containing point \eql{x}
+Points sampled in a given stratum \eql{\stratum{i}} by WL at time
+\eql{t} follows the probability density
+
+\anchor eq-wl-biased-density
+\f{equation}{
+\pi_{\ebindospi(t)}(x) =
+\left(\sum_{i =1}^d \frac{\bindospi{i}}{\ebindospi{i}(t)}\right)^{-1} \frac{\pi(x) }{\ebindospi{J(x)}(t)}
+\f}
+
+
+To do so, the main steps are (see pseudo-code):
+
+\li (i) Using the current estimate \eql{\ebindospi}, sample a point
+according to a Markov kernel \eql{P_{\ebindospi}(x_t,.)}  whose invariant
+distribution is given by Eq. \ref eq-wl-biased-density,
+
+
+\li (ii) update \eql{\ebindospi} using a learning rate \eql{\gamma}, and
+
+\li (iii) evolve \eql{\gamma}} according to two possible strategies known
+as the \eql{1/t} regime and the exponential regime. (This latter option
+comes from the fact that \eql{\log \gamma \leftarrow (1/2) \log \gamma}.)
+
+We note that the exponential regime is governed by a flat histogram,
+which allows checking that all bins are visited evenly. Denoting
+\eql{\binfreq{i}} be the number of samples up to iteration \eql{t} falling
+into the i-th stratum \eql{\stratum{i}}.  The vector \eql{\{ \binfreq{i}{t}
+\}}  is said to verify the <b>flat histogram </b> (FH) criterion provided
+that, given a constant \eql{c}:
+
+
+\f{equation}{
+\max_{i=1,\dots,d} \fabs{\frac{\binfreq{i}{t}}{t}- \bintfreq{i}} < 1 - c.
+\f}
+
+\anchor fig-anchor
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/wang-landau-algo-paper-soft.png" height="500"/>
+</td></tr>
+<tr><td class="caption">
+<b> The Wang-Landau algorithm </b>
+
+</td></tr>
+</table>
+</center>
+
+\subsection sec-WL-int-adaptivity Adaptivity
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The previous algorithm uses a proposal \eql{q} to propose a novel sample/conformation
+\eql{x_{t+1}} from the current one \eql{x_t}.
+
+This proposal is key to ensure that WL will <em>diffuse </em> across all strata.
+
+Following \cite chevallier2020wang-landau, we resort to the notion
+of <em>diffusivity </em> across strata, using so-called <em>
+aggregated transition matrices} </em> (ATM) and <em> climbing
+times </em> \cite chevallier2020wang-landau.
+
+\sbl_begin{definition}
+Consider an execution of WL.
+The <em>aggregated transition matrix</em> (ATM) for the proposal \eql{q},
+denoted \eql{\atmq}, is the \eql{d\times (d+1)} row stochastic matrix
+providing the frequencies of transitions between strata corresponding
+to the moves proposed by \eql{q} along the execution. (Nb: column \eql{d+1}
+corresponds to moves ending outside the bounded region \eql{\calE}.)
+\sbl_end{definition}
+
+
+\sbl_begin{definition}
+The <em>aggregated transition matrix</em> for WL, denoted \eql{\atmwl}, is
+the \eql{d\times d} row stochastic matrix providing the frequencies of
+transitions within WL.
+\sbl_end{definition}
+
+
+Samples accepted are also used to measure  the time taken to travel across all strata:
+
+
+\sbl_begin{definition}
+The <em>climb </em>  across \eql{d} strata is defined by two times \eql{t_0} and \eql{t_1} such that
+<ul>
+<li>\eql{x_{t_0} \in \stratum{0}}  and \eql{x_{t_0-1} \notin    \stratum{0}}.</li>
+<li>\eql{x_{t_1} \in \stratum{d-1}} and \eql{\forall t \in [t_0,t_1[}, \eql{x_t \notin \stratum{d-1}}.</li>
+</ul>
+The <em>climbing time </em> is then \eql{t_1 - t_0}.
+\sbl_end{definition}
+
+
+\subsection sec-WL-algo Main input and output
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+This said, running WL requires the following:
+
+<p><b> Physical system and proposal/move set.</b>
+
+<p><b> Main output.</b>
+The algorithm saves datas contained in the WL Data Structure a
+given times on a class called T\_DS\_snapshot. This data structure
+contains by default:
+
+\li Bin ranges (useful if bins are added at runtime)
+\li Estimated DoS  \eql{\ebindospi}
+\li Proposal / move set data \eql{\Delta} per bin -- see below
+\li The aggregated transition matrices and  climbs/descents times
+\li The climbing and descending times
+\li The number of times the Flat Histogram criterion was reached
+\li The algorithm mode (flat Histogram regime or 1/t regime)
+\li The number of steps since the beginning of the algorithms
+
+These pieces of information can be either saved at fixed intervals or
+at intervals that scales exponentially with time for log plots.
+
+
+
+\sbl_comment{
+\section sec-WL-pb Wang-Landau: python bindings
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-WL-pb-how python bindings proposed
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+This package provides a high level python binding to the underlying C++ classes. For a
+detailed explanation of thoses classes, see the C++ section.
+
+In a nutshell, the python binding:
+\li allows user defined physical systems
+\li provides a fixed move set: No Overstep With Cone combined with a Gaussian proposal for exploration.
+The parameters of the move set can be defined in Python
+\li provides a fixed WL Data structure that allows numerical integration
+\li provides bindings to internal data structures to analyse results
+
+
+
+\subsection sec-WL-pb-use-case-one Physical system: Energy well
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+A simple energy well physical system:
+\verbatim
+import WLPython
+
+def E(x):
+	e = 0
+	for xi in x:
+		e = e + xi*xi
+	return e
+
+def gradE(x):
+	g = np.copy(x)
+	for i in range(len(x)):
+		g[i] = 2*x[i]
+	return g
+
+def boundary(x):
+	return E(x) < 1
+
+def initial_conformation():
+	return np.array([0.1,0])
+
+physical_system_params = WLPython.Physical_System_Params()
+physical_system_params.energy_func = E
+physical_system_params.grad_func = gradE
+physical_system_params.boundary_func = boundary
+physical_system_params.dimension = 2
+physical_system_params.initial_conformation_func = initial_conformation
+\endverbatim
+
+creating the other parameters (with default values) required for Wang-Landau to run:
+\verbatim
+wl_params = WLPython.WL_Params()
+ds_params = WLPython.DS_Params()
+ms_params = WLPython.Combined_MS_Params()
+ms_controller_params = WLPython.Combined_MS_Controller_Params()
+\endverbatim
+
+Launching the simulation for 100000 steps:
+\verbatim
+WLPython.run_WL(100000,wl_params,ds_params,physical_system_params,ms_params,ms_controller_params)
+\endverbatim
+
+
+\subsection sec-WL-pb-use-case-two Numerical integration
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+}
+
+
+\section sec-WL-cpp-design C++ code design
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+For each case
+\li 1. describe the system in a few sentences
+\li 2. describe the adaptation of the DS needed for this case
+\li 3. make the code accessible optionnally
+\li 4. provide some examples / picts
+
+\subsection sec-WL-cpp-classes Main classes
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The software package  is divided into 5 major components:
+
+<p><b> Physical system..</b>
+The <em>physical system </em>, provided by the user, specifies the
+state space and the energy function. It may also provide the gradient
+of the energy function, if used in conjunction with move set requiring
+differential information.
+
+<p><b> Move set and its controller..</b>
+The move set/proposal provides the mechanism to generate a novel conformation
+given an existing one, and also provides transition probabilities used
+to ensure detailed balance.  The move set works in close collaboration
+with its so-called controller -- see below.
+
+<p><b> WL algorithm.</b>  The Wang Landau class
+SBL::GT::T_Wang_Landau  is the core one,
+which glues all pieces together and delivers the DoS estimation.  It
+relies in particular on the <em>WL data structure</em>, which stores
+bin ranges, additional pieces of information detailed below, and
+provides the bins management policy. To perform specific processing,
+like numerical integration, the user must defined a custom WL DS, by
+inheritance from the default (provided) one.
+
+<p><b> Helper classes for simulations..</b>
+We also provide the class SBL::GT::T_WL_Simulation , which encapsulates the main
+ingredients and eases the task of launching a simulation on a given
+physical system using a given proposal.
+
+\subsection sec-WL-cpp-data-flow Data and data flow upon processing samples
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+To present the data exchange between the main components (Fig.
+\ref fig-data-flow ), we introduce the following parameters and statistics:
+
+
+<ul>
+<li>
+\eql{\Lambda}: move set parameters (Class \sbl_tparam{Move\_Params}).
+</li>
+
+<li>
+\eql{\Xi}: statistics gathered during the generation of  a novel conformation \eql{y} by the move set, and used to tune adaptivity (Class \sbl_tparam{Move\_Stats}).
+</li>
+
+<li>
+\eql{\Delta}:  statistics, on a per bin basis,  aggregating the observed values of \eql{\Xi} along the simulation (Class \sbl_tparam{Controller\_Data}).
+</li>
+
+<li>
+\eql{\theta}: DoS estimates.
+</li>
+</ul>
+
+
+\anchor fig-data-flow
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/WL-data-flow--upon-point-generation-v1.png" height="500"/>
+</td></tr>
+<tr><td class="caption">
+<b> Data flow  and update of data structures upon generation of a point by the move set. </b>
+Arrows indicate the ordering for data exchange between the main components.
+See \cite  chevallier2020wang-landau for details.
+</td></tr>
+</table>
+</center>
+
+
+\section sec-WL-cpp-use-cases C++ use cases
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+\subsection sec-WL-cpp-overview Overview of main components
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\subsubsection sec-WL-cpp-physys Physical System
+
+A Physical system must define the following components:
+\li a Conformation class that describes a point in state space
+\li a compute_energy member function that computes the energy of a Conformation
+\li a check_boundary_condition_fast function that checks if the conformation is still in state space (if you have constraints)
+\li a check_boundary_condition_slow function that checks if the conformation is still in state space (if you have constraints), which will not be called every step of the algorithm (See rollback in paper)
+\li a get_starting_sample that create an initial conformation
+\li a Initial_Parameters class that will be passed to the constructor
+\li OPTIONAL: if there is a non constant density/probability on your state space, define the density_ratio function that computes the density ratio between two conformation. See Boltzmann figure for an example.
+
+The Conformation class must define:
+\li a get_energy_function
+\li a get_data function that returns what describes your conformation (so that the move set can move)
+\li OPTIONAL: if you are using a move set that requires gradient: get_grad and get_grad_as_C_array
+
+
+\subsubsection sec-WL-cpp-wl-and-ds Wang-Landau and its data structure
+
+The main classses are
+\li SBL::GT::T_Wang_Landau
+\li SBL::GT::T_WL_Data_Structure_Internal
+\li SBL::GT::T_WL_Data_Structure_MS
+
+
+\subsubsection sec-WL-cpp-move-set Move Sets and controllers
+
+A Move set Traits class must define two classes templated by Conformation:
+\li a Move_Set class
+\li a Controller class
+
+The Move_Set_Class must:
+\li be templated by Conformation
+\li define a class Parameters that will be passed to its constructor
+\li define the classes Move_Params and Move_Stats
+\li define a function generate_conformation
+\li define a function get_move_probability
+
+The Controller class must:
+\li be templated by Conformation
+\li define a class Parameters that will be passed to its constructor
+\li define the class Controller_Data
+\li define the function update_info
+\li define the function reset_bin_info
+\li define the function update_parameters_before_move
+\li define the function update_parameters
+\li define the function get_move_params
+
+The following move sets classes are provided:
+
+\li SBL::GT::T_Combined_Move_Set ; controller: SBL::GT::T_Combined_Move_Set_Controller
+\li SBL::GT::T_Darting_Move_Set ; controller: SBL::GT::T_Darting_Move_Set_Controller
+\li SBL::GT::T_Gaussian_Move_Set ; controller: SBL::GT::T_Gaussian_Move_Set_Controller
+\li SBL::GT::T_No_Overstep_Cone_Move_Set ; controller: SBL::GT::T_No_Overstep_Cone_Move_Set_Controller
+\li SBL::GT::T_No_Overstep_Move_Set ; controller:  SBL::GT::T_No_Overstep_Move_Set_Controller
+
+\subsubsection sec-WL-cpp-WL_Simulation WL_Simulation
+
+The SBL::GT::T_WL_Simulation\< \sbl_tparam{Physical_System}, \sbl_tparam{Move_Set_Traits}\> class
+\li takes a Physical_System and Move_Set_Traits as template parameters
+\li virtual class.
+
+Virtual functions of T_WL_Simulation:
+\li default provided: set_WL_general_parameters
+\li default provided: set_WL_DS_parameters
+\li set_physical_system_parameters
+\li set_ms_controller_params
+\li set_move_set_params
+\li default provided: save_results
+
+In addition, the library propose partial specialisation of T_WL_Simulation for the default move sets provided by the SBL that defines the set_ms_controller_params and set_move_set_params functions,
+
+\subsubsection sec-WL-cpp-WL_change_measure WL_histo_change_measure
+
+The functor SBL::GT::WL_histo_change_measure provides the mechanism to use WL by
+changing the measure.
+
+
+\subsection sec-WL-cpp-use-case-one First system: energy well with Simulation helper class
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+We create the Physical system with:
+\li \eql{x \in \mathbb{R}^n}
+\li \eql{E(x) = \|x\|^2}
+
+example/isotrop_energy_well_physical_system.hpp:
+\include "Wang_Landau/isotrop_energy_well_physical_system.hpp"
+
+Then use the WL_Simulation helper class. First we specialize the Simulation class for our Physical System.
+This specialisation main role is to create initial bins of size 0.1 for energies in [0,1], and to give the dimension
+to the physical system.
+
+example/isotrop_energy_well_figures.cpp:
+\include "Wang_Landau/isotrop_energy_well_figures.cpp"
+
+
+\subsection sec-WL-cpp-use-case-two 2D Ising Model
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+The Ising model is discrete therefore a custom move set has to be defined. For this example,
+the WL_Simulation class will not be used since it was designed around the predefined continuous move sets.
+Besides, it allows us to see how to set up Wang_Landau for start to finish.
+
+The ising model for a 2D grid:
+\li periodic 2D grid of size LxL with lables + or - 1: \eql{ x \in \{-1,1\}^{L\times L}   }
+\li \eql{ E(x) = \sum_{1 \leq i,j \leq L} \sum_{(k,l) \text{neighbour of} (i,j)} x_{ij} x_{kl} }
+\li if a single vertex if fliped, the energy can be easily updated without computing the whole sum
+
+Ising Physical System:
+\snippet "Wang_Landau/Ising_figures.cpp" Ising-Physical-System
+
+Then we define a Move Set that only do flips. Since this is a symetric move ( i.e. the probability of going from A to B is the same
+than going from B to A), we can define the probability of going from A to B as 1 (the normalisation does not matter here, this term will
+be simplified in the Metrpolis criterion anyway). There is no adaptivity here so the Move Set controller is doing nothing.
+
+\snippet "Wang_Landau/Ising_figures.cpp" Ising-Move-Set
+
+Finally, here is the overall file defining the Physical System and Move Set in a simulation class/ launching the simulation
+File: example/Wang_Landau/Ising_figures.cpp
+\include "Wang_Landau/Ising_figures.cpp"
+
+
+\sbl_comment{Finally we can define our Wang-Landau classes for L = 16:
+\verbatim
+using Move_Set_Traits = Spin_Move_Set_Traits;
+using Physical_System = Spin_Physical_System<16>;
+using WL_Ising = T_Wang_Landau<Physical_System,Move_Set_Traits>;
+\endverbatim
+
+and launch the simulation:
+
+\verbatim
+
+struct Parameters{
+    uint64_t num_steps;
+    double flat_hist;
+    std::string output_prefix;
+
+    std::string get_filename(){
+        return "Ising_flat_hist_" + std::to_string(flat_hist)
+                + ".txt";
+    }
+};
+
+void run(uint64_t num_steps,Parameters params){
+
+    WL_Ising::Parameters params_test_adaptative;
+    WL_Ising::Physical_systems_parameters params_phy;
+    WL_Ising::WL_DS_Parameters params_ds;
+    WL_Ising::MS_controllers_parameters ms_controller_params; //nothing to set here
+    WL_Ising::Move_Set_Parameters ms_params; //nothing to set here either
+
+    //bin management:
+    params_ds.base_ds_params.accept_new_bins = true;
+    params_ds.base_ds_params.energy_levels_continuous = false;
+    params_ds.base_ds_params.new_bins_size = 0.1;
+
+    //flat histogram:
+    params_ds.base_ds_params.histo_check_frequency = 100;
+    params_ds.base_ds_params.flat_histogram_threshold = params.flat_hist;
+
+    //here we show other parameters that can be set, but that can usually be left as default
+    params_ds.base_ds_params.gamma_0 = 0.1;
+    params_ds.base_ds_params.learning_rate = -1;
+    params_ds.base_ds_params.density_updater_type = 2;
+
+    //save parameters
+    params_test_adaptative.save_type = DoS_save_frequency_type::Log_scale;
+    params_ds.base_ds_params.save_events = false;
+    params_test_adaptative.save_rate = 1.01;
+    params_test_adaptative.debug_display_rate = 1000000;
+
+    params_test_adaptative.roll_back_check_frequency = 2000;
+
+
+    WL_Ising WL_instance(params_test_adaptative,params_ds,params_phy,ms_controller_params,ms_params);
+    WL_instance.run_WL(num_steps);
+
+
+    //save results
+    std::string filename = params.get_filename();
+
+    //last snapshot:
+    auto last_snap = WL_instance.get_snapshots()[WL_instance.get_snapshots().size()-1];
+
+    //utility class to serialze results
+    WL_stats_serializer serializer;
+
+    //save the final histogram
+    std::string histogram_filename = params.output_prefix+"histogram_" + filename;
+    serializer.save_histogram(histogram_filename,last_snap);
+
+    //save the connetivity graph
+    std::string connectivity_filename = params.output_prefix+"connectivity_" + filename;
+    serializer.save_connectivity(connectivity_filename,last_snap);
+
+    //save climbs and descents
+    std::string climbs_filename = params.output_prefix+"climbs_" + filename;
+    std::string descents_filename = params.output_prefix+"descents_" + filename;
+    serializer.save_climbs(climbs_filename,last_snap);
+    serializer.save_climbs(descents_filename,last_snap);
+
+}
+
+int main(int argc, char* argv[]){
+
+    namespace po = boost::program_options;
+
+    Parameters params;
+
+
+    po::options_description desc("Allowed options");
+    desc.add_options()
+            ("help,h", "produce help message")
+            ("num_steps,n", po::value<uint64_t>(&params.num_steps)->default_value(1000000),  "number of steps")
+            ("flat_hist", po::value<double>(&params.flat_hist)->default_value(0.1), "flat histogram threshold")
+            ("output_prefix", po::value<std::string>(&params.output_prefix)->default_value(""), "prefix to put in front of output files")
+            ;
+
+    po::variables_map vm;
+    po::store(po::parse_command_line(argc, argv, desc), vm);
+    po::notify(vm);
+
+    if (vm.count("help")) {
+        std::cout << desc << "\n";
+        return 1;
+    }
+
+    run(params.num_steps,params);
+}
+
+\endverbatim}
+
+
+
+
+\section sec-WL-jupyter Jupyter demo
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+See the following jupyter demos:
+
+\li <a href="../demos/Wang_Landau.ipynb">Jupyter notebook file</a>
+\li  \htmlinclude SBL/Wang_Landau/jupyter.html
+
+
+
+
+
+\sbl_end_package_user_manual{Wang_Landau}
+*/

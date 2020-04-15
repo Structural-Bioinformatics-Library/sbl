@@ -1,0 +1,134 @@
+/**
+\sbl_new_CSB_package{Iterative_alignment, F. Cazals and T. Dreyfus and R. Tetley, A generic algorithm performing rounds of dynamic programming  alignment and rigid superposition until a final structural alignment is reached. }
+*/
+
+/**
+\sbl_start_package_user_manual{Iterative_alignment}
+
+\sbl_add_logo_legend{Iterative_alignment}
+
+\sbl_add_authors{F. Cazals and T. Dreyfus and R. Tetley}
+
+\tableofcontents
+
+
+\section sec-Iterative_alignment-intro Introduction
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+
+
+<p><b>Structural alignments.</b>
+
+Given two structures, a structural alignment is a matching between
+structural motifs within these structures.  The problem has many
+variants, depending on (i) the representation used, (ii) the score
+optimized, and (iii) the optimization algorithm used.
+
+As typical examples, one may cite:
+
+\li \latex{\apurva} is a structural aligner based on contact maps,
+favoring long and <em>flexible</em> alignments \cite andonov2011maximum -- see \sbl_ref_package{Apurva}.
+
+\li  \latex{\kpax} is a structural aligner based on a geometric representation of
+the backbone, favoring a geometric measure known as the
+G-score \cite ritchie2012fast .
+
+
+<p><b> Iterative alignments.</b>
+Iterative alignments \cite blankenbecler2003matching , \cite ritchie2012fast
+consists in iteratively finding the alignment for
+fixed positions of the conformations--via dynamic programming, and
+finding optimal superimposition given the alignment--the classical
+rigid superimposition problem.  The process is typically iterated
+until a fixed point or a cycle is reached.  Such alignments are
+especially interesting when seeded with our motifs, for two reasons.
+
+
+Performing a structural alignment  has two components:
+
+\li  Pairing amino-acids,
+\li  Performing a rigid superimposition given a pairing.
+
+Each step is easy given the result of the other one:
+\li Paring amino-acids given fixed positions for the molecules
+can be solved via dynamic programming.
+
+\li Performing a rigid superimposition given a pairing can be solved
+  by computing the rigid motion minimizing the RMD deviation -- using
+  say a SVD calculation.
+
+The complexity actually comes from solving these two steps at once.
+To do so, a classical strategy consists in interleaving the
+DP two operations just discussed.
+
+This is used in the fuzzy alignment from
+ \cite blankenbecler2003matching , and also for \latex{\kpax}
+ \cite ritchie2012fast .
+
+<p><b> Alignments and statistics.</b>
+The companion package \sbl_ref_package{Alignment_engines}  provides tools to compute
+statistics on various alignments.
+
+
+\section sec-Iterative_alignment-algos Algorithms
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+For \latex{\kpax}, which is currently made available, the 
+ reader is referred  to \cite ritchie2012fast .
+
+\section sec-Iterative_alignment-exples Implementation and functionalities
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The Iterative_alignment package provides a number of novel classes which, in
+addition to instantiating the Kpax algorithm, are a framework enabling the user
+to easily design new iterative alignment methods:
+
+\li SBL::CSB::T_Iterative_aligner\<class \sbl_tparam{StructureType}, class \sbl_tparam{SeederType}, class \sbl_tparam{ScoreComputer}\> 
+This class provides the aligner itself. The user must provide an alignment
+structure type through the parameter \sbl_tparam{StructureType} (also see the
+package \sbl_ref_package{Alignment_engines}), as well as a seeder
+(\sbl_tparam{SeederType}) and a score computer (\sbl_tparam{ScoreComputer}).
+Note that this package provides a default instantiation of the aligner in the
+Kpax algorithm. 
+
+\li SBL::CSB::T_Seeder_DP_score\<class \sbl_tparam{StructureType},
+\sbl_tparam{ScoreComputer}\>
+The Kpax algorithm \cite ritchie2012fast also uses a DP approach to compute the
+alignment seed. This class provides a generic implementation of this approach,
+allowing users to build their own seeder by providing a
+\sbl_tparam{StructureType} and \sbl_tparam{ScoreComputer} which will use a
+different score than Kpax. 
+
+\li SBL::CSB::T_Canonize_conformation\<class \sbl_tparam{CovalentStructure},  \sbl_tparam{ConformationType}\> 
+This class provides a functor allowing to compute canonized conformations (as
+explained in \cite ritchie2012fast . The parameter
+\sbl_tparam{CovalentStructure} is the representation of the polypeptide chain
+covalent structure, and \sbl_tparam{ConformationType} is the representation of
+its 3-dimensionnal conformation. 
+
+\section sec-Iterative_alignment-advanced Examples
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The executable sbl-iterative-alignment-kpax.cpp implements the \latex{\kpax}
+algorithm using the previous classes.
+
+\sbl_begin{remark} An important implementation detail for Kpax is the
+following.  The aforementioned iterative process starts from an
+initial alignment computed from scores encoding so-called canonized
+fragments.  If this alignment is too small (current threshold: 4
+a.a.), seeds to start the iterative process cannot be found. In that
+case, a predefined number of random seeds is computed. A random seed
+is a crossing free random alignment between the two sequences, whose
+length is set to the size of the smallest protein.  
+\sbl_end{remark}
+
+\sbl_begin{remark}
+Kpax selects its best solution based on  a score  mixing
+the spatial score, the local score, and the sequence score, not
+on the lRMSD. Thus, it may happen that the solution returned does not
+minimize the lRMSD for a given alignment length.
+\sbl_end{remark}
+
+\sbl_end_package_user_manual{Iterative_alignment}
+*/

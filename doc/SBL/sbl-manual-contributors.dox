@@ -51,10 +51,10 @@ branch. The develop branch is used for three purposes :
 
 <ul>
 <li>to update the production.</li>
-  
+
 <li>to share between all contributors all the code which is in
   production, and is about to migrate to the master branch.</li>
-  
+
 <li>to receive new experimental features which have been thoroughly
   tested,  and which are schedule to move into production.</li>
 </ul>
@@ -201,6 +201,234 @@ sbl-scripts-devel. It is also the branch that contains the script that
 automates the update of the website and of the production branch. In
 order to work properly, the admin branch should be regularly
 up-to-date with the develop branch.
+
+
+\section contributor-coding Coding style
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+In the following, we provide selected recommendations for C++ coding.
+
+\subsection contributor-algo-progs-output Algorithms,  programs and their output
+
+Programs from the SBL typically dump their output into xml files,
+which is especially convenient to parse these output and compute
+statistics -- see the package \sbl_ref_package{PALSE}.
+
+On the other hand, the algorithms themselves may dump run level
+statistics and/or concise high level statistics. Note that by high
+level statistics we refer to simple / overall statistics, as opposed
+to exhaustive statistics which are dumped into xml files. The level of
+information provided to the user is controlled by a <em>verbose
+level</em>, specified as follows:
+
+\li Verbose level 0 (default) : no output gets printed.
+
+\li Verbose level 1 (run level): the program prints intermediate statistics on the tasks performed.
+
+\li Verbose level 2  (final statistics): the program prints the final statistics.
+
+\li Verbose level 3 (all, implicit behavior if -v is used): run level + final statistics.
+
+
+Summarizing, the following is recommended:
+
+\li The implementation of algorithms should use a flage verbose whose
+semantics is that just decribed.
+
+\li Algorithms are integrated within workflows using so-called Modules
+-- see the package \sbl_ref_package{Module_base} , which offer a program line
+option --verbose. This option should be used to retrieve the verbose
+level passes to the algorithm at hand.
+
+
+\subsection contributor-coding-file  File organization
+
+\li First declare the list of classes implemented in the file.
+
+
+
+\subsection contributor-coding-class Class description
+
+\li Ordering: it  is recommended to comply with the following ordering:
+
+types, attributes, constructors, functors (if any), functions sorted by functionality.
+
+
+\li Blocks. To ease reading, blocks of declaration are recommended. These can in particular be
+isolated / materialized by the keywords private / public. Also, use
+doxygen tags to specify the name of the bloc namely
+
+\verbatim
+(//! @} Accessors @{).
+\endverbatim
+
+\li  Method: declaration versus implementation. Avoid implementating
+while declaring, unless the method is very concise -- and is likely to
+be inlined.
+
+\li End the class with  //end class \<nom_class\>
+
+
+
+\subsection contributor-coding-types Types defined in a class
+
+\li Only those types used in the class interface must be public; that is, all internal types must
+be private.
+
+\li Use the following conventions:
+
+<ol>
+<li>	Template parameters: single word (no blank), first letter of each word capitalized.
+</li>
+
+<li>	Template classes: prefixed with "T_", then the first word starting with a capital letter, then
+	the remaining words separated by underscores.
+</li>
+
+<li>	All other types: first letter capitalized, remaining words separated by underscores.
+</li>
+
+</ol>
+
+
+
+\subsection contributor-class-attributes  Class attributes
+
+\li Favor those which are private or protected. Define accessors modifiers to manipulate them -- instead of returning references
+or pointers.
+
+\li static attribute: s_my_attribute
+
+\li non static attribute: m_my_attribute
+
+\li constant in uppercase,  with words separated by underscores
+
+\li  variables in lowercase, with words separated by underscores
+
+\li  methods: lowercase, with words separated by underscores
+
+
+\subsection contributor-impl Class implementation
+
+\li body of method: short -- fit on a screen that is circa 50 lines. split into subroutines if needed.
+
+\li  code duplication via copy-paste is forbidden
+
+\li  variables with identical names is nested scopes: to be avoided. this bad practice is often resorted to for iterators, which
+are all called it or it_beg or it_end.
+
+
+\subsection contributor-cpp-std C++ standard
+
+As of early 2020, unless otherwise stated, 
+all packages are C++ compiled with  the directives
+
+\verbatim
+set(CMAKE_CXX_STANDARD 14)
+set(CMAKE_CXX_STANDARD_REQUIRED ON) 
+\endverbatim
+
+Those packages using more advanced features of C++ must adapt their CMakeLists
+accordingly.
+
+
+\section contributor-python-utils Python utilities within packages
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+Consider the following architecture for an application package:
+\verbatim
+Package_name
+Package_name/src
+Package_name/python
+Package_name/python/SBL
+Package_name/prod
+Package_name/demos
+Package_name/demos/data
+\endverbatim
+
+It is recommended to used these directories as follows:
+
+\li Package_name/src: directory hosting the source code of cpp files
+compiled and to be installed at the user's convenience.
+
+\li Package_name/python/SBL: optional directory meant to host python modules
+which are specific to this package. (Nb: general python modules should
+be deposit in $SBL_DIR/python/SBL). We note in passing that the
+directory $SBL_DIR/python/SBL contains a mechanism (function
+make_modules_path()) browsing all such directories, and storing them
+in one's Python path. (Nb: use the command <em>from SBL import xxx </em> to import
+the module xxx.)
+
+\li Package_name/python: optional directory hosting python utilities of the
+package, possibly using modules in Package_name/python/SBL
+
+\li Package_name/prod: optional directory hosting python utilities which are
+convenient to run large scale experiments / have been used to write
+(a) publication(s) accompanying the package.
+
+\li Package_name/demos: directory containing data files, which are used to
+run tests.
+Examples from the documentation are run from this directory, assuming an access
+to the various executables and python scripts.
+
+\section contributor-demos Demos and jupyter  notebooks
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+Jupyter notebooks are used to give live demos of functionalities of applications -- and also of selected packages.
+
+\subsection contributor-struct-user-dox Structure adopted for UserManual
+
+Similar to that of an  Application package, with the specific section Applications and Notebook:
+<ol>
+<li>Applications</li>
+
+The goal is to provides a concise example illustrating (i) how to
+perform a calculation, and (ii) how to exploit the results, ideally
+using PALSE.
+
+<ol>
+<li>Programs</li>
+<li>Main specifications</li>
+<b>Main options. </b>
+<b>Input.</b>
+<b>Output. </b>
+<b>Remarks.</b>
+</ol>
+
+
+<li>Jupyter demo.</li> Provides a file jupyter.ipynb, and also embeds the corresponding html version.</li>
+</ol>
+
+\subsection contributor-python-code-nb Python code in notebooks
+
+<p> To ease the adoption of SBL functionalities, it is recommended to deliver
+python code providing two types of functionalities: (i) running the executables, (ii) performing simple analysis.
+This python code should preferably be developed in the module
+Package_name/python/SBL/Package_name.py
+
+
+<p> The general python module SBL_pytools.py provides several classes
+with useful functions:
+
+\li finding files with a prescribed suffix, etc.
+\li converting files and generating images
+\li showing images, showing the main log file, etc.
+
+<p> Such python modules can then be used directly from Jupyter -- just make
+sure  sure sbl/python/SBL is in one's PYTHONPATH environment variable:
+\verbatim
+# Using the general python tools
+from SBL import SBL_pytools
+from SBL_pytools import SBL_pytools as sblpyt
+
+# Using python code specific to a package
+from SBL import Structural_motifs
+
+help(sblpyt)
+\endverbatim
+As an example, one may consult \sbl_ref_package{Structural_motifs} and the associated notebook.
+
 
 
 

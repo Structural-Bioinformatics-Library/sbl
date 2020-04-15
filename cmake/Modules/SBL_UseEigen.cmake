@@ -1,6 +1,10 @@
 message(STATUS "Looking for Eigen library...")
 
-#find_package(Eigen3)
+find_package(Eigen3)
+
+if(Eigen3_FOUND)
+ set(Eigen_FOUND ON)
+endif()
 
 if(NOT Eigen_FOUND)
   if(NOT WIN32 AND NOT WIN34)
@@ -9,11 +13,6 @@ if(NOT Eigen_FOUND)
   endif()
 endif()
 
-
-
-#if(Eigen3_FOUND)
-#     set(Eigen_FOUND ON)
-#endif()
 
 if(NOT Eigen_FOUND)
 
@@ -28,8 +27,7 @@ if(NOT Eigen_FOUND)
   endif()
 
 else()
-  #set(EIGEN_INCLUDE_DIRS ${EIGEN3_INCLUDE_DIR})
-  set(EIGEN_INCLUDE_DIRS ${Eigen_INCLUDE_DIRS})
+  set(EIGEN_INCLUDE_DIRS  ${EIGEN3_INCLUDE_DIR})
 endif()
 
 

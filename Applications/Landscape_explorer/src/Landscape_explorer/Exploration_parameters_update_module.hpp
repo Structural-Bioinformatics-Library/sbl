@@ -539,7 +539,7 @@ namespace SBL
     update_parameters_default(void)
     {	
       FT factor = this->get_multiplicative_factor();
-      	
+
       //If accepted, we decrease the temperature:
       if(this->m_is_accepted)
 	{

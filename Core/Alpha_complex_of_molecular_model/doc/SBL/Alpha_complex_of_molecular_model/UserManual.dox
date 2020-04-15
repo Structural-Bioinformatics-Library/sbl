@@ -28,6 +28,20 @@
   \sbl_eql{\alpha}-complex data structures over a collection of
   particles.
 
+
+\sbl_begin{remark}(Advanced) The \eql{\alpha}-complex requires
+initial atomic radii for the input atoms.  The choice of radii may
+impact the status of simplices, namely exterior, singular, regular, or
+interior.  The case of 0-simplices i.e. vertices is of special
+interest.  Indeed, depending on the atomic radii used, vertices
+corresponding to hydrogen atoms may be hidden or exterior. The first
+case corresponds to a hydrogen atom which does not have a Voronoi cell
+in the power diagram.  The second one corresponds to a hydrogen atom
+which has a cell, yet, such that the restriction of this ball is
+empty. Such cases are rarely found and should trigger a careful
+inspection of the atomic coordinates.  
+\sbl_end{remark}
+
 \section sec-alpha-complex-molecular-model-implementation Implementation
 
   This package was designed with a two-fold aim:
@@ -242,6 +256,17 @@ created and initialized with the input atoms.
 Third, the module is run and statistics are printed.
 
 \include example_alpha_complex_of_molecular_model_module.cpp
+
+\section  sec-alpha-complex-molecular-model-applications Applications
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+This package also offers the following application(s):
+
+\li <b> sbl-alpha-complex-of-molecular-model.exe</b>: a program
+computing the alpha complex of a molecular model from a PDB file, and
+dumping information on vertices (atom id and their status in the
+alpha-complex) and edges (pairs of atom ids) found in the
+alpha-complex for the given alpha.
 
 \sbl_end_package_user_manual{Alpha_complex_of_molecular_model}
 */

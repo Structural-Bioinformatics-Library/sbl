@@ -48,6 +48,7 @@
 
 #include <SBL/CSB/Molecular_covalent_structure_optimal.hpp>
 #include <SBL/IO/Potential_energy_parameters_optimal.hpp>
+#include <SBL/CSB/Particle_info_traits.hpp>
 
 namespace SBL
 {
@@ -59,8 +60,7 @@ namespace SBL
     {
     public:
 
-      typedef typename CovalentStructureBase::Particle_info 
- Particle_info;
+      typedef typename CovalentStructureBase::Particle_info Particle_info;
       
       typedef SBL::CSB::T_Molecular_covalent_structure_optimal<Particle_info> Covalent_structure;
 
@@ -83,7 +83,7 @@ namespace SBL
 	  //particles
 	  std::map<unsigned,unsigned> particle_parameters_map;
 
-	  C_opti.get_particles().resize(C.get_number_of_modeled_particles());
+	  C_opti.get_particles().resize(C.get_number_of_embedded_particles());
 
 	  for(auto it = C.particles_begin(); it != C.particles_end(); it++){
 
@@ -91,7 +91,7 @@ namespace SBL
 	    //auto LJ6 = PotentialEnergyParametersBase::get_Lennard_Jones_attractive_constant(C,*it);
 
 	    std::ostringstream oss;
-	    oss << C.get_graph()[*it];
+	    typename SBL::CSB::T_Particle_info_traits<Particle_info>::Printer()(oss, C.get_graph()[*it]);
 	    std::string name_p = oss.str();
 	    unsigned i1 = PotentialEnergyParametersBase::s_name_to_index[name_p];
 	    int index = -1;
@@ -117,7 +117,8 @@ namespace SBL
 	      particle_parameters_map[i1] = index;
 	    }
 	    C_opti.set_non_bonded_parameters_index(C.get_model_position(*it), particle_parameters_map[i1]);	      
-	    C_opti.get_particles()[C.get_model_position(*it)] = C.get_graph()[*it];
+            C_opti.get_particles()[C.get_model_position(*it)] = C.get_graph()[*it];
+            C_opti.get_info_map().insert(std::make_pair(C.get_graph()[*it],C.get_model_position(*it)));
 	  }
 
 	  //fill 1_4,1_3 and 1_2 arrays
@@ -125,17 +126,18 @@ namespace SBL
 	  C_opti.get_are_13().resize(C_opti.get_particles().size()*C_opti.get_particles().size());
 	  C_opti.get_are_14().resize(C_opti.get_particles().size()*C_opti.get_particles().size());
 	  for(auto it = C.particles_begin(); it != C.particles_end(); it++){
-	    for(auto it2 = C.particles_begin(); it2 != C.particles_end(); it2++)
-	      {
-		int i1 = C.get_model_position(*it);
-		int i2 = C.get_model_position(*it2);
-		if(i2 < i1)
-		  std::swap(i1, i2);
-		int pos = i2 * C_opti.get_particles().size() + i1;
-		C_opti.get_are_12()[pos] = C.are_1_2(*it,*it2);
-		C_opti.get_are_13()[pos] = C.are_1_3(*it,*it2);
-		C_opti.get_are_14()[pos] = C.are_1_4(*it,*it2);
-	      }
+	    for(auto it2 = it; it2 != C.particles_end(); it2++)
+	      if(it != it2)
+		{
+		  int i1 = C.get_model_position(*it);
+		  int i2 = C.get_model_position(*it2);
+		  if(i2 < i1)
+		    std::swap(i1, i2);
+		  int pos = i1 * C_opti.get_particles().size() + i2;
+		  C_opti.get_are_12()[pos] = C.are_1_2(*it,*it2);
+		  C_opti.get_are_13()[pos] = C.are_1_3(*it,*it2);
+		  C_opti.get_are_14()[pos] = C.are_1_4(*it,*it2);
+		}
 	  }
 
 
@@ -155,12 +157,12 @@ namespace SBL
 	    std::swap(bond_mirror_rep.atom_1, bond_mirror_rep.atom_2);
 	      
 	    std::ostringstream oss1;
-	    oss1 << C.get_graph()[C.get_particle_rep(b,0)];
+	    typename SBL::CSB::T_Particle_info_traits<Particle_info>::Printer()(oss1, C.get_graph()[C.get_particle_rep(b,0)]);
 	    std::string name_p1 = oss1.str();
 	    unsigned i1 = PotentialEnergyParametersBase::s_name_to_index[name_p1];
 
 	    std::ostringstream oss2;
-	    oss2 << C.get_graph()[C.get_particle_rep(b,1)];
+	    typename SBL::CSB::T_Particle_info_traits<Particle_info>::Printer()(oss2, C.get_graph()[C.get_particle_rep(b,1)]);
 	    std::string name_p2 = oss2.str();
 	    unsigned i2 = PotentialEnergyParametersBase::s_name_to_index[name_p2];
 
@@ -180,13 +182,13 @@ namespace SBL
 	    bond_mirror_rep.parameter_index = bond_parameters_map[b_rep_];
 
 	    C_opti.get_bonds().push_back(bond_rep);
-	    C_opti.get_particles_to_bond_map().insert(std::make_pair(bond_rep.atom_1*C.get_number_of_modeled_particles() +  bond_rep.atom_2, bond_rep));
-	    C_opti.get_particles_to_bond_map().insert(std::make_pair(bond_rep.atom_2*C.get_number_of_modeled_particles() + bond_rep.atom_1, bond_mirror_rep));
+	    C_opti.get_particles_to_bond_map().insert(std::make_pair(bond_rep.atom_1*C.get_number_of_embedded_particles() +  bond_rep.atom_2, bond_rep));
+	    C_opti.get_particles_to_bond_map().insert(std::make_pair(bond_rep.atom_2*C.get_number_of_embedded_particles() + bond_rep.atom_1, bond_mirror_rep));
 	  }
 
 	  //incident bonds:
-	  C_opti.get_incident_bonds().reserve(C.get_number_of_modeled_particles());
-	  C_opti.get_incident_bonds().resize(C.get_number_of_modeled_particles());
+	  C_opti.get_incident_bonds().reserve(C.get_number_of_embedded_particles());
+	  C_opti.get_incident_bonds().resize(C.get_number_of_embedded_particles());
 	  for(auto it_b = C_opti.bonds_begin(); it_b != C_opti.bonds_end(); it_b++){
 	    auto b = *it_b;
 	    C_opti.get_incident_bonds()[b.atom_1].push_back(b);
@@ -210,17 +212,17 @@ namespace SBL
 	    bond_mirror_rep.atom_2 = C.get_model_position(C.get_particle_rep(b,1));
 	    bond_mirror_rep.atom_3 = C.get_model_position(C.get_particle_rep(b,0));
 	    std::ostringstream oss1;
-	    oss1 << C.get_graph()[C.get_particle_rep(b,0)];
+	    typename SBL::CSB::T_Particle_info_traits<Particle_info>::Printer()(oss1, C.get_graph()[C.get_particle_rep(b,0)]);
 	    std::string name_p1 = oss1.str();
 	    unsigned i1 = PotentialEnergyParametersBase::s_name_to_index[name_p1];
 
 	    std::ostringstream oss2;
-	    oss2 << C.get_graph()[C.get_particle_rep(b,1)];
+	    typename SBL::CSB::T_Particle_info_traits<Particle_info>::Printer()(oss2, C.get_graph()[C.get_particle_rep(b,1)]);
 	    std::string name_p2 = oss2.str();
 	    unsigned i2 = PotentialEnergyParametersBase::s_name_to_index[name_p2];
 
 	    std::ostringstream oss3;
-	    oss3 << C.get_graph()[C.get_particle_rep(b,2)];
+	    typename SBL::CSB::T_Particle_info_traits<Particle_info>::Printer()(oss3, C.get_graph()[C.get_particle_rep(b,2)]);
 	    std::string name_p3 = oss3.str();
 	    unsigned i3 = PotentialEnergyParametersBase::s_name_to_index[name_p3];
 
@@ -245,8 +247,8 @@ namespace SBL
 	    bond_mirror_rep.parameter_index = bond_angle_parameters_map[b_rep_];
 
 	    C_opti.get_bond_angles().push_back(bond_rep);
-	    C_opti.get_bonds_to_bond_angle_map().insert(std::make_pair(bond_rep.atom_1*C.get_number_of_modeled_particles()*C.get_number_of_modeled_particles() + bond_rep.atom_2*C.get_number_of_modeled_particles() + bond_rep.atom_3, bond_rep));
-	    C_opti.get_bonds_to_bond_angle_map().insert(std::make_pair(bond_mirror_rep.atom_1*C.get_number_of_modeled_particles()*C.get_number_of_modeled_particles() + bond_mirror_rep.atom_2*C.get_number_of_modeled_particles() + bond_mirror_rep.atom_3, bond_mirror_rep));
+	    C_opti.get_bonds_to_bond_angle_map().insert(std::make_pair(bond_rep.atom_1*C.get_number_of_embedded_particles()*C.get_number_of_embedded_particles() + bond_rep.atom_2*C.get_number_of_embedded_particles() + bond_rep.atom_3, bond_rep));
+	    C_opti.get_bonds_to_bond_angle_map().insert(std::make_pair(bond_mirror_rep.atom_1*C.get_number_of_embedded_particles()*C.get_number_of_embedded_particles() + bond_mirror_rep.atom_2*C.get_number_of_embedded_particles() + bond_mirror_rep.atom_3, bond_mirror_rep));
 	  }
 
 	  //torsion angles
@@ -261,22 +263,22 @@ namespace SBL
 	    torsion_rep.atom_4 = C.get_model_position(C.get_particle_rep(b,3));
 
 	    std::ostringstream oss1;
-	    oss1 << C.get_graph()[C.get_particle_rep(b,0)];
+	    typename SBL::CSB::T_Particle_info_traits<Particle_info>::Printer()(oss1, C.get_graph()[C.get_particle_rep(b,0)]);
 	    std::string name_p1 = oss1.str();
 	    unsigned i1 = PotentialEnergyParametersBase::s_name_to_index[name_p1];
 
 	    std::ostringstream oss2;
-	    oss2 << C.get_graph()[C.get_particle_rep(b,1)];
+	    typename SBL::CSB::T_Particle_info_traits<Particle_info>::Printer()(oss2, C.get_graph()[C.get_particle_rep(b,1)]);
 	    std::string name_p2 = oss2.str();
 	    unsigned i2 = PotentialEnergyParametersBase::s_name_to_index[name_p2];
 
 	    std::ostringstream oss3;
-	    oss3 << C.get_graph()[C.get_particle_rep(b,2)];
+	    typename SBL::CSB::T_Particle_info_traits<Particle_info>::Printer()(oss3, C.get_graph()[C.get_particle_rep(b,2)]);
 	    std::string name_p3 = oss3.str();
 	    unsigned i3 = PotentialEnergyParametersBase::s_name_to_index[name_p3];
 
 	    std::ostringstream oss4;
-	    oss4 << C.get_graph()[C.get_particle_rep(b,3)];
+	    typename SBL::CSB::T_Particle_info_traits<Particle_info>::Printer()(oss4, C.get_graph()[C.get_particle_rep(b,3)]);
 	    std::string name_p4 = oss4.str();
 	    unsigned i4 = PotentialEnergyParametersBase::s_name_to_index[name_p4];
 
@@ -303,7 +305,13 @@ namespace SBL
 	    torsion_rep.number_of_periods = PotentialEnergyParametersBase::get_torsion_angle_number_of_periods(C,b);
 
 	    C_opti.get_proper_angles().push_back(torsion_rep);
-	    
+            std::size_t map_index_1 = torsion_rep.atom_1*C.get_number_of_embedded_particles()*C.get_number_of_embedded_particles()*C.get_number_of_embedded_particles()
+                    + torsion_rep.atom_2*C.get_number_of_embedded_particles()*C.get_number_of_embedded_particles()
+                    + torsion_rep.atom_3*C.get_number_of_embedded_particles()
+                    + torsion_rep.atom_4;
+            C_opti.get_bonds_to_proper_angle_map().insert(std::make_pair(map_index_1, torsion_rep));
+            //No miror for torsion angle: signs depends on order?
+
 	  }
 
 	  //improper angles
@@ -318,22 +326,22 @@ namespace SBL
 	    torsion_rep.atom_4 = C.get_model_position(C.get_particle_rep(b,3));
 
 	    std::ostringstream oss1;
-	    oss1 << C.get_graph()[C.get_particle_rep(b,0)];
+	    typename SBL::CSB::T_Particle_info_traits<Particle_info>::Printer()(oss1, C.get_graph()[C.get_particle_rep(b,0)]);
 	    std::string name_p1 = oss1.str();
 	    unsigned i1 = PotentialEnergyParametersBase::s_name_to_index[name_p1];
 
 	    std::ostringstream oss2;
-	    oss2 << C.get_graph()[C.get_particle_rep(b,1)];
+	    typename SBL::CSB::T_Particle_info_traits<Particle_info>::Printer()(oss2, C.get_graph()[C.get_particle_rep(b,1)]);
 	    std::string name_p2 = oss2.str();
 	    unsigned i2 = PotentialEnergyParametersBase::s_name_to_index[name_p2];
 
 	    std::ostringstream oss3;
-	    oss3 << C.get_graph()[C.get_particle_rep(b,2)];
+	    typename SBL::CSB::T_Particle_info_traits<Particle_info>::Printer()(oss3, C.get_graph()[C.get_particle_rep(b,2)]);
 	    std::string name_p3 = oss3.str();
 	    unsigned i3 = PotentialEnergyParametersBase::s_name_to_index[name_p3];
 
 	    std::ostringstream oss4;
-	    oss4 << C.get_graph()[C.get_particle_rep(b,3)];
+	    typename SBL::CSB::T_Particle_info_traits<Particle_info>::Printer()(oss4, C.get_graph()[C.get_particle_rep(b,3)]);
 	    std::string name_p4 = oss4.str();
 	    unsigned i4 = PotentialEnergyParametersBase::s_name_to_index[name_p4];
 
@@ -350,6 +358,11 @@ namespace SBL
 	    torsion_rep.number_of_periods = 1;
 
 	    C_opti.get_improper_angles().push_back(torsion_rep);
+            std::size_t map_index_1 = torsion_rep.atom_1*C.get_number_of_embedded_particles()*C.get_number_of_embedded_particles()*C.get_number_of_embedded_particles()
+                    + torsion_rep.atom_2*C.get_number_of_embedded_particles()*C.get_number_of_embedded_particles()
+                    + torsion_rep.atom_3*C.get_number_of_embedded_particles()
+                    + torsion_rep.atom_4;
+            C_opti.get_bonds_to_improper_angle_map().insert(std::make_pair(map_index_1, torsion_rep));
 	  }
 
 
@@ -364,8 +377,8 @@ namespace SBL
 	  //Get connected components, i.e molecules.
 	  std::vector<typename CovalentStructureBase::Particle_rep> mols;
 	  C.get_molecules(std::back_inserter(mols));
-	  C_opti.get_molecule_vec().resize(C.get_number_of_modeled_particles(), 0);
-	  C_opti.get_molecule_vec().reserve(C.get_number_of_modeled_particles());
+	  C_opti.get_molecule_vec().resize(C.get_number_of_embedded_particles(), 0);
+	  C_opti.get_molecule_vec().reserve(C.get_number_of_embedded_particles());
 	  for(std::size_t i = 0; i < mols.size(); i++)
 	    {
 	      C_opti.get_molecules_vec().push_back(C.get_model_position(mols[i]));
@@ -382,7 +395,7 @@ namespace SBL
 	  if(PotentialEnergyParametersBase::s_Lennard_Jones_attractive_constants.size() != 0 ||
 	     PotentialEnergyParametersBase::s_Lennard_Jones_repulsive_constants.size() != 0)
 	    {
-	      std::size_t n = C.get_number_of_modeled_particles();
+	      std::size_t n = C.get_number_of_embedded_particles();
 	      Potential_energy_parameters::s_Lennard_Jones_attractive_constants.reserve(n*n);
 	      Potential_energy_parameters::s_Lennard_Jones_attractive_constants.resize(n*n, 0);
 	      Potential_energy_parameters::s_Lennard_Jones_repulsive_constants.reserve(n*n);

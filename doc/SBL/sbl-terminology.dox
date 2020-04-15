@@ -81,7 +81,7 @@ between <b>primitive labels</b> and <b>hierarchical labels</b>. The
 set of all primitive labels is denoted \sbl_eql{P}, and given a label
 \sbl_eql{l}, the set of primitive labels in the sub-tree rooted at
 \sbl_eql{l} is denoted \sbl_eql{P(l)}. Note that if \sbl_eql{l} is a
-primitive label, then \sbl_eql{P(l)=\{l\}}.
+primitive label, then \sbl_eql{P(l)=\\{l \\}}.
 
 Given a list of particles \sbl_eql{ \cal A }, \sbl_eql{L} induces a unique
 partition of \sbl_eql{ \cal A }, so that the <b>particle classifier</b>
@@ -223,7 +223,7 @@ in the Applications page \ref sbl-applications-sfm .
 
 <p> In the sequel, we review some basic facts about these models.  For
 a discussion of such models from the biophysical standpoint, the
-reader may consult \cite mg-fmr-pgvad-02 as well as 
+reader may consult \cite gerstein2002protein as well as 
 \cite gavezzoti2007molecular and the references therein. For a treatment of
 selected aspects of such models, \eql{\alpha}-shapes in particular,
 the reader may consult \cite he-gtmg-01.
@@ -243,6 +243,14 @@ The boundary operator is denoted
 \sbl_eql{\boundary{}}. For example, \sbl_eql{\boundary{\balli}} is exactly the
 sphere \sbl_eql{\spherei}. Also, the boundary of the space filling model
 of \sbl_eql{\balls} is denoted \sbl_eql{\boundary{\sfmballs}}.
+
+
+We note that in the \SBL, space filling models are key in the following two packages:
+
+\li \sbl_ref_package{Alpha_complex_of_molecular_model} 
+
+\li \sbl_ref_package{Union_of_balls_boundary_3} 
+
 
 
 \subsection def-atomic-radii Atomic Radii and Group Radii
@@ -282,9 +290,22 @@ and from Tsai et al in 1999 \cite gerstein-packing-99 (avalaible <a
 href="../../../../include/SBL/Models/Tsai_1999_atomic_group_radii.txt">here</a>). When
 using pseudo-atoms representing the residues, there is one radius per
 residue type. The radius of an amino acid is computed as the radius of
-a 3D sphere from the average volume of the residue \cite richards-77
+a 3D sphere from the average volume of the residue \cite richards1977areas
 (available <a
 href="../../../../include/SBL/Models/Richards_1977_amino_acids_group_radii.txt">here</a>).
+
+\sbl_begin{remark}(Advanced) Space filling models are best studied
+using the \eql{\alpha}}-complex.  In the \eql{\alpha}-complex, the
+simplices are tagged exterior, singular, regular, or interior.  The
+case of 0-simplices i.e. vertices is of special interest.  Indeed,
+depending on the atomic radii used, vertices corresponding to hydrogen
+atoms may be hidden or exterior. The first case corresponds to a
+hydrogen atom which does not have a Voronoi cell in the power diagram.
+The second one corresponds to a hydrogen atom which has a cell, yet,
+such that the restriction of this ball is empty. Such cases are rarely
+found and should trigger a careful inspection of the atomic
+coordinates.  
+\sbl_end{remark}
 
 \subsection def-SAS-model Solvent Accessible Model
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -323,8 +344,8 @@ easily defined \cite llc-jj-aspprs-99 : the <b> rim </b> consists of the
 particles retaining solvent accessibility in the complex, while the core
 consists of the particles which are buried in the complex.
 
-This model is related to Voronoi models of <b>interfaces</b> \cite cpj-rdppi-06 ,
-\cite bgnc-svipp-09 , and \cite pp-interf-algos:10 , which may
+This model is related to Voronoi models of <b>interfaces</b> \cite cazals2006revisiting ,
+\cite bouvier2009shelling , and \cite cazals2010revisiting , which may
 be seen as improvements in several respects, in particular:
 
 <ul>
@@ -346,7 +367,7 @@ In the \SBL, topics related to conformational analysis are studied in
 the more general setting of energy landscapes \cite wales2003energy.  
 The  \SBL provides numerous tools to
 sample EL and study the resulting sets of conformations, as detailed
-in \cite cazals2015conformational and \cite roth2015hybridizing.
+in \cite cazals2015conformational and \cite roth2016hybridizing.
 
 <p> The corresponding applications are gathered in the part
 \sbl_ref{sbl-applications-conf}. The corresponding C++ code hinges on
@@ -435,10 +456,10 @@ defining a path connecting consecutive \eql{C_{\alpha}} carbons.
 
 <p><b>Comparing conformations.</b> In general the distance between two
 conformations is denoted \eql{\dCalC{\cdot}{\cdot}}. A default choice
-is the least root mean square deviation (\eql{\lRMSD}),
+is the least root mean square deviation (\eql{\lrmsd}),
 namely the square root of the average squared distance deviation in
 atom positions, minimized over rigid motions of the system. The
-\eql{\lRMSD} with chirality may also be used.
+\eql{\lrmsd} with chirality may also be used.
 
 \anchor def-rmsd
 \sbl_begin{definition}
@@ -470,11 +491,11 @@ conformational ensemble </em>, even though it does not carry any
 statistical property.
 
 A <em>conformational ensemble </em>, also called <em>sampling</em> \eql{C}
-is a set of \eql{n} conformations, that is \eql{C=\{ c_1, \dots, c_n\}}.  
+is a set of \eql{n} conformations, that is \eql{C=\\{ c_1, \dots, c_n\\}}.  
 Whenever a local energy minimizer is available, that is, when the
 conformations can be <em>quenched</em>, the associated set of quenched
-conformations is denoted \eql{C_q}, that is \eql{C_q = \{ q(c_1), \dots,
-q(c_n)\}}.
+conformations is denoted \eql{C_q}, that is 
+\eql{C_q = \\{ q(c_1), \dots, q(c_n)\\}}.
 
 If Cartesian coordinates are used, the conformations in \eql{C} can also
 be aligned on a reference conformation, say \eql{c_1}. Aligning the i-th
@@ -835,14 +856,15 @@ annotate these geometric particles using the annotators provided by
 the package \sbl_ref_package{ParticleAnnotator}, as explained in
 section \ref def-decorating-models .
 
-\subsection def-loading-d-points Loading D-dimensional points
+\subsection def-loading-d-points Loading D-dimensional points using the Point_d format
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 When dealing with conformations, the same problem as section \ref
 def-loading-balls occurs. The simplest format for representing a
-conformation is a D-dimensional point, that is a concatenation of all
-the coordinates of the particles of a molecule. A file listing
-D-dimensional points as follows:
+conformation is a D-dimensional point,
+also known as the Point_d format, which
+ concatenation all coordinates of the particles of a line. 
+As an example, in dimension say 6, one line reads as : 
 
 \verbatim
 6 x_1 y_1 z_1 x_2 y_2 z_2

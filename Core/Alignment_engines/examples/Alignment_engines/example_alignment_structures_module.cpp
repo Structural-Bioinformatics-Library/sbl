@@ -10,7 +10,7 @@
 
 #include <SBL/Modules/Alignment_structures_module.hpp>
 
-#include "Structure.hpp"
+#include <SBL/CSB/Alignment_sequence.hpp>
 
 typedef SBL::Models::T_Atom_with_flat_info_and_annotations_traits<>            Particle_traits;
 
@@ -24,7 +24,7 @@ public:
 
   typedef double FT;
 
-  typedef T_Structure<Particle_traits::Molecular_system::Residue>          Structure;
+  typedef SBL::CSB::T_Alignment_sequence<Particle_traits::Molecular_system::Residue>          Structure;
 
   typedef SBL::CSB::T_Least_RMSD_cartesian<CGAL::Cartesian_d<FT>::Point_d> Molecular_distance;
 

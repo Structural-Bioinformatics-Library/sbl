@@ -427,10 +427,12 @@ namespace SBL
       		  {
       		    if(kt->chain_identifier() == jt->chain_id_1 &&
       		       kt->residue_sequence_number() == jt->res_id_1 && 
+      		       kt->insertion_code() == jt->ins_code_1 && 
       		       kt->element().compare("S") == 0)
       		      p1 = &*kt;
       		    if(kt->chain_identifier() == jt->chain_id_2 &&
       		       kt->residue_sequence_number() == jt->res_id_2 && 
+      		       kt->insertion_code() == jt->ins_code_2 && 
       		       kt->element().compare("S") == 0)
       		      p2 = &*kt;
       		    if(p1 != NULL && p2 != NULL)
@@ -460,11 +462,13 @@ namespace SBL
       		  {
       		    if(kt->chain_identifier() == jt->chain_id_1 &&
       		       kt->residue_sequence_number() == jt->res_id_1 && 
+      		       kt->insertion_code() == jt->ins_code_1 && 
       		       (kt->atom_name().compare("OD2") == 0 ||
       			kt->atom_name().compare("OE2") == 0))
       		      p1 = &*kt;
       		    if(kt->chain_identifier() == jt->chain_id_2 &&
       		       kt->residue_sequence_number() == jt->res_id_2 &&  
+      		       kt->insertion_code() == jt->ins_code_2 && 
       		       (kt->atom_name().compare("NH1") == 0 ||
       			kt->atom_name().compare("NZ") == 0 ||
       			kt->atom_name().compare("ND1") == 0))

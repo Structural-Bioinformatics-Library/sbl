@@ -10,7 +10,7 @@ sys.stdout.close()
 sys.stdout = unbuffered_std_out
 
 
-## \sbl_add_package_main_class{Binding_affinity_prediction, PDB_complex_to_unbound_partners_matcher,
+## \sbl_add_package_main_class{Binding_affinity_prediction, SBL::PDB_complex_to_unbound_partners_matchings::PDB_complex_to_unbound_partners_matcher,
 ## Given two PDB files and their respective selected chains\, infers
 ## the matchings at the chain\, residue and atom level. ,
 ##

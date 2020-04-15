@@ -1,10 +1,14 @@
 cmake_minimum_required(VERSION 2.6)
+#set(CMAKE_CXX_FLAGS "-std=c++1y")
+set(CMAKE_CXX_STANDARD 14)
+set(CMAKE_CXX_STANDARD_REQUIRED ON) 
 
-set(CMAKE_CXX_FLAGS "-std=c++1y")
+
 find_package(SBL)
 #set(SBL_USE_LIBS RapidXML Ipopt LBFGSpp ESBTL CGAL Boost Eigen MPFR GMP)
 set(SBL_USE_LIBS RapidXML LBFGSpp ESBTL CGAL Boost Eigen MPFR GMP)
-set(SBL_USE_OPT_LIBS Gromacs OpenMP)
+#set(SBL_USE_OPT_LIBS Gromacs OpenMP)
+set(SBL_USE_OPT_LIBS OpenMP)
 
 if (SBL_FOUND)
 
@@ -16,6 +20,8 @@ if (SBL_FOUND)
     create_sbl_application(sbl-landexp-hybrid-BH-TRRT-BLN)
     create_sbl_application(sbl-landexp-hybrid-BH-energy-filter-TRRT-BLN)
     #create_sbl_application(sbl-landexp-stratified-TRRT-BLN)
+    create_sbl_application(sbl-landexp-BH-atomic)
+    create_sbl_application(sbl-landexp-TRRT-atomic)
     create_sbl_application(sbl-landexp-hybrid-BH-TRRT-atomic)
     create_sbl_application(sbl-landexp-BH-Rastrigin)
     create_sbl_application(sbl-landexp-BH-trigo-terrain)

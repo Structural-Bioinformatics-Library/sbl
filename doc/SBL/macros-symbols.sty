@@ -1,132 +1,124 @@
+%% sec:Misc symbols
+%% sec:Number types and sets
+%% sec:Algorithms
+%% sec:Misc math functions
+%% sec:Combinatorics, special functions
+%% sec:Analysis: norms distances, calculus
+%% sec:Linear algebra - matrices
+%% sec:Topology, classical / differential
+%% sec:Topology, combinatorial
+%% sec:Geometry
+%% sec:Graphs
+%% sec:Probability theory
+%% sec:Information theory
+%% sec:Statistics
+%% sec:Chemistry and biochemistry
+%% sec:Indexed letters
+
+
+%% sec:Misc symbols
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%\newcommand{\eurox}{\euro\xspace}
+
+\newcommand{\defequ}{\stackrel{Def}{=}}
+
+\newcommand{\calRsubS}{\mathcal R_S} % ???
+
 \newcommand{\eg}{{\em i.e.}\xspace}
 \newcommand{\ie}{{\em i.e.}\xspace}
 \newcommand{\et}{{\em e.g.}\xspace}
 \newcommand{\sota}{{\em s.o.t.a.}\xspace}
 
+\newcommand{\eps}{\varepsilon}
+\newcommand{\lmin}{l_\text{min}}
+\newcommand{\lmax}{l_\text{max}}
+
+\newcommand{\hot}{h.o.t}
+
 \newcommand{\oom}{{\em OOM}\xspace}
 
+\newcommand{\atilde}{\tilde{a}}
+\newcommand{\ptilde}{\tilde{p}}
+\newcommand{\qtilde}{\tilde{q}}
 
-%% pij wij and stuff
-%% suffixes as follows: s:squared dim: dimension as exponent
+\newcommand{\ovlt}[1]{\overline{\text{#1}}}
+%\newcommand{\ovl}[1]{\overline{\text{#1}}}
+
+\newcommand{\degree}{\ensuremath{^{\circ}}\xspace}
+
+\newcommand{\Emax}{E_{\text{max}}}
+
+%% sec:Number types and sets
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\NewDocumentCommand\pointj{g}{%
+\newcommand{\Rnt}{\mathbb{R}}
+\newcommand{\Nnt}{\mathbb{N}}
+\newcommand{\Znt}{\mathbb{Z}}
+\newcommand{\Qnt}{\mathbb{Q}}
+\newcommand{\Cn}{\mathbb{C}}
+
+\NewDocumentCommand\Rn{g}{%
 \IfNoValueTF{#1}
-{p^{(j)}}{p^{(#1)}}
+{\mathbb{R}^n}
+{\mathbb{R}^{#1}}
+}
+%% \newcommand{\Rd}{\Rn{d}} % \mathbb{R}^d}
+\NewDocumentCommand\Rd{g}{%
+\IfNoValueTF{#1}
+{\mathbb{R}^d}
+{\mathbb{R}^{#1}}
 }
 
-\newcommand{\wpq}[1]{w_{#1}} % weight
-
-\NewDocumentCommand\aij{g}{%
-\IfNoValueTF{#1}{a_{ij}}{a_{#1}}}
-
-\NewDocumentCommand\alphaij{g}{%
-\IfNoValueTF{#1}{{\alpha}_{ij}}{{\alpha}_{#1}}}
-\NewDocumentCommand\betaij{g}{%
-\IfNoValueTF{#1}{{\beta}_{ij}}{{\beta}_{#1}}}
-\NewDocumentCommand\sigmaij{g}{%
-\IfNoValueTF{#1}{{\sigma}_{ij}}{{\sigma}_{#1}}}
-
-\NewDocumentCommand\bij{g}{%
-\IfNoValueTF{#1}{b_{ij}}{b_{#1}}}
-
-\NewDocumentCommand\cij{g}{%
-\IfNoValueTF{#1}{c_{ij}}{c_{#1}}}
-
-% dij and dij squared
-\NewDocumentCommand\dij{g}{%
-\IfNoValueTF{#1}{d_{ij}}{d_{#1}}}
-\NewDocumentCommand\dijs{g}{%
-\IfNoValueTF{#1}{d_{ij}^2}{d_{#1}^2}}
-
-\NewDocumentCommand\fij{g}{%
-\IfNoValueTF{#1}{f_{ij}}{f_{#1}}}
-
-\NewDocumentCommand\gij{g}{%
-\IfNoValueTF{#1}{g_{ij}}{g_{#1}}}
-
-\NewDocumentCommand\sij{g}{%
-\IfNoValueTF{#1}{s_{ij}}{s_{#1}}}
+\newcommand{\Rdn}{\mathbb{R}^{d\cdot n}}
 
 
-
-\newcommand{\gijdim}[2]{ {g_{#1}^{(#2)}} }
-
-
-
-\NewDocumentCommand\hij{g}{%
-\IfNoValueTF{#1}{h_{ij}}{h_{#1}}}
-
-
-
-\NewDocumentCommand\oij{g}{%
-\IfNoValueTF{#1}{o_{ij}}{o_{#1}}}
-
-\NewDocumentCommand\pij{g}{%
-\IfNoValueTF{#1}{p_{ij}}{p_{#1}}}
-
-\NewDocumentCommand\qij{g}{%
-\IfNoValueTF{#1}{q_{ij}}{q_{#1}}}
-
-\NewDocumentCommand\xij{g}{%
-\IfNoValueTF{#1}{x_{ij}}{x_{#1}}}
-
-
-\NewDocumentCommand\uij{g}{%
-\IfNoValueTF{#1}{u_{ij}}{u_{#1}}}
-\NewDocumentCommand\vij{g}{%
-\IfNoValueTF{#1}{v_{ij}}{v_{#1}}}
-
-\NewDocumentCommand\wij{g}{%
-\IfNoValueTF{#1}{w_{ij}}{w_{#1}}}
-
-
-
-
-
-
-
+%% sec:Algorithms
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %% complexity classes
 \newcommand{\NP}{\mathbf{NP}}
 \newcommand{\NPcc}{\mathbf{NP}}
 \newcommand{\Pcc}{\mathbf{P}}
 
+\newcommand{\ostar}[1]{\ensuremath{O^{\star}(#1)}}
 
-%%Topology
-%%open set, bullet on top; closed set overlined
-\newcommand{\openset}[1]{\overset{\circ}{#1}}
-\newcommand{\closedset}[1]{\overline{#1}}
-\newcommand{\relint}[1]{\text{RelInt}(#1)}
+\newcommand{\getsv}{\leftarrow}
+%\newcommand{\val}{\leftarrow}
+\newcommand{\puts}{\rightarrow}
+\newcommand{\tends}{\rightarrow}
+\newcommand{\follows}{\sim}
 
 
-%% indicator should be: \mathds{1} ... fix at some point!
+
+
+%% sec:Misc math functions
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\newcommand{\sign}[1]{\text{sign}({#1})}
+\newcommand{\size}[1]{\lvert #1 \rvert}
+\newcommand{\fabs}[1]{\mid #1 \mid}
+\newcommand{\lfabs}[1]{\arrowvert #1 \arrowvert}
+
+
+% cardinal and size
+\newcommand{\card}[1]{{\mid\! #1 \!\mid}}
+
+%Kronecker delta
+\newcommand{\kro}[2]{\delta_{#1,#2}}
 
 %% Operations on sets
 \newcommand{\charFunc}[1]{{\bf 1}_{#1}}  % characteristic function
 \newcommand{\indic}[1]{{\bf 1}_{#1}}  % characteristic function
+\newcommand{\indicfunc}[1]{{\bf 1}_{#1}}  % characteristic function
 \newcommand{\indicFunc}[1]{{\bf 1}_{#1}}  % characteristic function
 \newcommand{\indicFuncBool}[1]{{\bf 1}_{#1}}  % indicator function of a boolean
 %\newcommand{\indicfuncTwo}[2]{{\bf 1}_{#1,#2}}
 
 \newcommand{\indicfuncAx}[2]{{\bf 1}_{#1}(#2)}  % indicator function of x wrt A
+\newcommand{\indicfuncax}[2]{{\bf 1}_{#1}(#2)}  % indicator function of x wrt A
 
 \newcommand{\symd}[2]{ {#1} \Delta {#2}} % symmetric difference
 \newcommand{\symDiffTripleSizes}[2]{{#1} \Delta_s {#2}}
 
-%Power Series and combinatorics
-%\Coeff[z][n][f(z)]
-\newcommand{\Coeff}[3]{[{#1}^{#2}]#3}
-
-
-\newcommand{\stirlingnumfk}[2]{} % Stirling number of the first kind
-
-% Stirling number of the second kind: symbol and expansion
-\newcommand{\stirlingnumsk}[2]{S(#1, #2)} 
-\newcommand{\stirlingnumsktext}[2]{\text{Stirling}_2(#1,#2)}
-\newcommand{\stirlingnumske}[2]{\begin{Bmatrix} #1 \\ #2\end{Bmatrix}}
-
-
-\newcommand{\bellnum}[1]{B(#1)}       % Bell number
 
 %integer functions: floor / ceiling
 \newcommand{\ffloor}[1]{\lfloor #1 \rfloor}
@@ -134,127 +126,78 @@
 \newcommand{\floor}[1]{\lfloor #1 \rfloor}
 \newcommand{\ceil}[1]{\lceil #1 \rceil}
 
-%numbers
-\newcommand{\Rnt}{\mathbb{R}}
-\newcommand{\Nnt}{\mathbb{N}}
-\newcommand{\Znt}{\mathbb{Z}}
-\newcommand{\Qnt}{\mathbb{Q}}
+\newcommand{\expo}[1]{e^{#1}}
+\newcommand{\expE}[1]{e^{#1}}
+%%\newcommand{\expE}[1]{\mathrm{e}^{#1}}
 
-\NewDocumentCommand\dist{g}{%
-\IfNoValueTF{#1}
-{\text{dist}}
-{\text{dist}(#1)}
-}
-
-\newcommand{\Rd}{\mathbb{R}^d}
-%\newcommand{\Rn}{\mathbb{R}^n}
-% \NewDocumentCommand\Rnt{g}{%
-% \IfNoValueTF{#1}
-% {\mathbb{R}}
-% {\mathbb{R}^{#1}}
-% }
-
-
-\NewDocumentCommand\Rn{g}{%
-\IfNoValueTF{#1}
-{\mathbb{R}^n}
-{\mathbb{R}^{#1}}
-}
-\newcommand{\Rdn}{\mathbb{R}^{d\cdot n}}
-
-
-
-\newcommand{\Cn}{\mathbb{C}}
-
-%cal. letters
-\newcommand{\calA}{\mathcal A} \newcommand{\calB}{\mathcal B}
-\newcommand{\calC}{\mathcal C} \newcommand{\calD}{\mathcal D}
-\newcommand{\calE}{\mathcal E} \newcommand{\calF}{\mathcal F}
-\newcommand{\calG}{\mathcal G} \newcommand{\calH}{\mathcal H}
-\newcommand{\calI}{\mathcal I} \newcommand{\calJ}{\mathcal J}
-\newcommand{\calK}{\mathcal K} \newcommand{\calL}{\mathcal L}
-\newcommand{\calM}{\mathcal M} \newcommand{\calN}{\mathcal N}
-\newcommand{\calO}{\mathcal O} \newcommand{\calP}{\mathcal P}
-\newcommand{\calQ}{\mathcal Q} \newcommand{\calR}{\mathcal R}
-\newcommand{\calS}{\mathcal S} \newcommand{\calT}{\mathcal T}
-\newcommand{\calU}{\mathcal U} \newcommand{\calV}{\mathcal V}
-\newcommand{\calW}{\mathcal W} \newcommand{\calX}{\mathcal X}
-\newcommand{\calY}{\mathcal Y} \newcommand{\calZ}{\mathcal Z}
-
-%morpho math: G open sets
-%morpho math: H compact sets
-\newcommand{\calGp}{{\mathcal G}^{'}}%open sets non empry
-\newcommand{\calHp}{{\mathcal H}^{'}}%compact and non empty
-
-
-%%usual shortcuts
-\newcommand{\eps}{\varepsilon}
-
-%% diameter
-\newcommand{\diam}[1]{\text{diam}(#1)}
-
-
-%vectors
-\newcommand{\twoPtsVec}[2]{{\bf #1#2}}
-%\newcommand{\bvm}[1]{{\bf #1}} %vector with bold font
-%\newcommand{\bfvec}[1]{{\bf #1}} %bold font vector
-\newcommand{\vect}[1]{{\mathbf{#1}}} %bold font vector
-\newcommand{\bfvec}[1]{{\mathbf{#1}}} %bold font vector
-\newcommand{\hatvec}[1]{\overrightarrow{\mathbf{#1}}}
-
-
-%scalar product
-\newcommand{\dotp}[2]{<#1, #2>}
-% \NewDocumentCommand\dotp{m+m+g}{%
-% \IfNoValueTF{#2}
-% {<#1, #2>}
-% {<#1, #2>_{#3}}
-% }
+%% \usepackage{amsmath}
+\DeclareMathOperator{\atantwo}{atan2}
 
 
 
 
+%% sec:Combinatorics, special functions
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-%angle
-%\newcommand{\hatangle}[2]{{#1,#2}}
-\newcommand{\hatangle}[2]{\widehat{#1,#2}}
-
-%vector space / affine space
-\newcommand{\vectspace}[1]{\overrightarrow{#1}}
-\newcommand{\aff}[1]{\text{Aff(#1)}}
-
-%sign
-\newcommand{\sign}[1]{\text{sign}({#1})}
+%% special functions
+\newcommand{\gammaFunc}[1]{\Gamma \left( #1 \right)}
 
 
-%\newcommand{\vvnorms}[1]{\left\lVert {#1} \right\rVert^2}
-% \newcommand{\vvnormTwo}[1]{\left\lVert {#1}\right\rVert_{2}}
-% \newcommand{\vvnormInf}[1]{\left\lVert {#1}\right\rVert_{\infty}}
+\newcommand{\stirlingtwo}[2]{\genfrac{\{}{\}}{0pt}{}{#1}{#2}}
 
-% %norms and distances
-% \newcommand{\vnorm}[1]{\mid~{#1}~\mid}
+%Power Series and combinatorics
+%\Coeff[z][n][f(z)]
+\newcommand{\Coeff}[3]{[{#1}^{#2}]#3}
 
-% % % p norm ie ||_p
-% \NewDocumentCommand\vvnormp{g}{
-% \IfNoValueTF{#1}
-% {\left\lVert \cdot \right\rVert_p}
-% {\left\lVert {#1} \right\rVert_p}
-% }
-% % % euclid norm ie ||_2
-% \NewDocumentCommand\vvnormt{g}{
-% \IfNoValueTF{#1}
-% {\left\lVert \cdot \right\rVert_2}{\left\lVert {#1} \right\rVert_2}
-% }
+\newcommand{\stirlingnumfk}[2]{} % Stirling number of the first kind
 
-% \NewDocumentCommand\vvnormi{g}{
-% \IfNoValueTF{#1}
-% {\left\lVert \cdot \right\rVert_{\infth}}{\left\lVert {#1} \right\rVert_{\infty}}
-% }
+% Stirling number of the second kind: symbol and expansion
+\newcommand{\stirlingnumsk}[2]{S(#1, #2)}
+\newcommand{\stirlingnumsktext}[2]{\text{Stirling}_2(#1,#2)}
+\newcommand{\stirlingnumske}[2]{\begin{Bmatrix} #1 \\ #2\end{Bmatrix}}
 
+\newcommand{\bellnum}[1]{B(#1)}       % Bell number
+
+\newcommand{\descfact}[2]{ (#1)_{{#2}}} % descending factorial
+\newcommand{\hyperfunc}[4]{\tensor*[_2]{F}{_{1}}(#1, #2; #3; #4)}
+
+\newcommand{\IBetaFunc}[3]{I_{#1}(#2, #3)} % incomplete Beta function
+
+%% sec:Analysis: norms distances, calculus
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\newcommand{\diverg}[1]{\text{div}\ #1}
+
+%% Differential calculus
+\newcommand{\deriv}[2]{\frac{d{#1}}{d{#2}}}
+\newcommand{\partialDiffEi}[2]{{#1}_{#2}}
+\newcommand{\partialD}[2]{\frac{\partial #1}{\partial #2}}
+\newcommand{\partialDk}[3]{\frac{\partial^{#3} {#1}}{\partial {#2}^{#3}}}
+\newcommand{\partialDuv}[3]{\frac{\partial^{2} #1}{\partial #2 \partial #3}}
+\newcommand{\prdik}[2]{{#1}_{#2}}%index orderk
+
+%%exotica
+\newcommand{\partialDAt}[3]{{\frac{\partial #1}{\partial #2}}#3}
+\newcommand{\partialDL}[2]{\partial #1 / \partial #2}
+\newcommand{\partialDLAt}[3]{{\partial #1 / \partial #2}{#3}}
+\newcommand{\partialDLk}[3]{\partial^{#3} #1 / {\partial #2}^{#3}}
+\newcommand{\DirD}[2]{D_{#2} #1}            %directional derivative
+\newcommand{\partialDiff}[2]{\frac{\partial{#1}}{\partial{#2}}}
+
+\newcommand{\TaylorOne}[3]{\partialD{#1}{#2}#2 + \partialD{#1}{#3}#3}
+\newcommand{\TaylorTwo}[3]
+ {\frac{1}{2}(\partialDk{#1}{#2}{2} {#2}^2 + 2\partialDuv{#1}{#2}{#3}{#2#3} + \partialDk{#1}{#3}{2} {#3}^2)}
+\newcommand{\TaylorOneTwo}[3]{\TaylorOne{#1}{#2}{#3} + \TaylorTwo{#1}{#2}{#3}}
+
+
+
+
+%% Norms and distances
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
 %% default is no norm: opt-mandatory as []{}
 \NewDocumentCommand\vvnorm{o m}{%
-\left\lVert 
+\left\lVert
 {#2}
 \right\rVert
 \IfNoValueTF{#1}
@@ -278,21 +221,17 @@
 
 
 
-
-
-
-
-
-
 \newcommand{\distTwo}[2]{ d_2(#1,#2) }
 \newcommand{\distInf}[2]{ d_{\infty}(#1,#2) }
 
-\newcommand{\size}[1]{\lvert #1 \rvert}
-\newcommand{\fabs}[1]{\mid #1 \mid}
-\newcommand{\lfabs}[1]{\arrowvert #1 \arrowvert}
+\NewDocumentCommand\dist{g}{%
+\IfNoValueTF{#1}
+{\text{dist}}
+{\text{dist}(#1)}
+}
 
+%% Distances opt transport / EMD
 \newcommand{\costemd}{\ensuremath{C_{\text{EMD}}}}
-
 
 \NewDocumentCommand\demd{g+g}{%
 \IfNoValueTF{#1}{d_{\text{EMD}}}
@@ -300,37 +239,115 @@
 
 
 
-% statistics
 
-\newcommand{\average}[1]{\overline{#1}}
-
-\NewDocumentCommand\median{g}{%
+%% sec:Linear algebra - matrices
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% \mathbb{1}
+\NewDocumentCommand\idmatrix{g}{%
 \IfNoValueTF{#1}
-{\text{median}}
-{\text{median}(#1)}
+{{\bf I}}
+{{\bf I}_{#1}}
+}
+%\newcommand{\idmatrix}[1]{{\bf I}_{#1}} %%#1: dimension
+%\newcommand{\Idmatrix}[1]{{\bf I}_{#1}}
+
+%\newcommand{\onematrix}[1]{{\bf 1}_{#1}} %%#1: dimension
+\NewDocumentCommand\onevector{g}{%was: onematrix
+\IfNoValueTF{#1}
+{{\bf 1}}
+{{\bf 1}_{#1}}
 }
 
+%\newcommand{\onematrix}[1]{{\bf 1}_{#1}} %%#1: dimension
+\NewDocumentCommand\identitymatrix{g}{%
+\IfNoValueTF{#1}
+{{\bf I}}
+{{\bf I}_{#1}}
+}
+\NewDocumentCommand\Imatrix{g}{%
+\IfNoValueTF{#1}
+{{\bf I}}
+{{\bf I}_{#1}}
+}
 
-%\newcommand{\rocsens}{\text{ROC}_{sens.}}
-%\newcommand{\rocspec}{\text{ROC}_{spec.}}
-\newcommand{\rocsens}{\ensuremath{\text{ROC}_{sens.}}}
-\newcommand{\rocspec}{\ensuremath{\text{ROC}_{spec.}}}
-
-
-% cardinal and size
-\newcommand{\card}[1]{{\mid\! #1 \!\mid}}
-
-%Kronecker delta
-\newcommand{\kro}[2]{\delta_{#1,#2}}
-
-%dot product
-%%\newcommand{\dotpLG}[2]{< #1, #2>}%dot product
-
-\newcommand{\stirlingtwo}[2]{\genfrac{\{}{\}}{0pt}{}{#1}{#2}}
+% a diagonal matrix
+\newcommand{\diagmatrix}[1]{\text{Diag}(#1)}
 
 
-%% todo: move into delaunay - voronoi or union of balls
+%%^\intercal A^\mathsf{T}
+%\newcommand{\mattrans}[1]{{#1}^{\mathsf{T}}}
+\newcommand{\mattrans}[1]{{#1}^{\mathsf{T}}}
+\newcommand{\transpose}[1]{{#1}^{\mathsf{T}}}
+%\newcommand{\transp}   [1]{{#1}^{\mathsf{T}}}
+\newcommand{\determinant}[1]{ \mathsf{|} #1  \mathsf{|} }
 
+\newcommand{\latrace}[1]{\text{Trace}(#1)} % linear algebra, trace
+
+
+
+%% sec:Topology, classical / differential
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%morpho math: G open sets
+%morpho math: H compact sets
+\newcommand{\calGp}{{\mathcal G}^{'}}%open sets non empry
+\newcommand{\calHp}{{\mathcal H}^{'}}%compact and non empty
+
+
+%%Topology
+%%open set, bullet on top; closed set overlined
+\newcommand{\openset}[1]{\overset{\circ}{#1}}
+\newcommand{\closedset}[1]{\overline{#1}}
+\newcommand{\relint}[1]{\text{RelInt}(#1)}
+\newcommand{\interior}[1]{ {\kern0pt#1}^{\mathrm{o}}}
+
+
+% Morse theory, differential calculus, critical points
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+% stable and unstable manifolds
+%\newcommand{\uman}[1]{W^{(u)}(#1)}
+%\newcommand{\sman}[1]{W^{(s)}(#1)}
+\newcommand{\critpi}[1]{\sigma^{(#1)}}
+\newcommand{\critpij}[2]{\sigma^{(#1)}_{#2}}
+\newcommand{\cpindex}[1]{\lambda_{#1}} % index of crit point
+\newcommand{\sman}[1]{W^s(#1)}
+\newcommand{\uman}[1]{W^u(#1)}
+\newcommand{\usman}[2]{W(#1, #2)}             % intersection of U(a) \cap S(b)
+\newcommand{\usmanC}[2]{\overline{W({#1, #2)}}} % the latter, compactified
+
+\newcommand{\usmanQ}[2]{{\calM}_{#1, #2}}            % associated quotient space
+\newcommand{\usmanQC}[2]{\overline{{\calM}_{#1, #2}}} % the latter, compactified
+
+\newcommand{\cpsucc}[2]{ {#1} \succ {#2}} % succ for critical points
+
+%% Calculus, Vector fields
+\newcommand{\flowtp}[2]{\phi_{#1}(#2)}
+\newcommand{\als}[1]{\alpha(#1)}
+\newcommand{\ols}[1]{\omega(#1)}
+\newcommand{\stablem}[1]{W^{s}(#1)}
+\newcommand{\ustablem}[1]{W^{u}(#1)}
+
+\newcommand{\handle}[1]{D_{#1} \times D_{n-{#1}}}
+%x: var i: index n: dim of the manifold
+\newcommand{\mfxin}[3]
+ { -{#1}_1^2-\dots-{#1}_{#2}^2 + {#1}_{#2+1}^2 + \dots + {#1}_{#3}^2 }
+
+%% sec:Topology, combinatorial
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\newcommand{\splx}[1]{\Delta(#1)} %simplex on its argument
+\newcommand{\link}[1]{\text{Lnk}(#1)}
+\newcommand{\linka}[1]{\text{Lnk}_{\alpha}(#1)}
+\newcommand{\linkK}[1]{\text{Lnk}_{K}(#1)}
+
+\newcommand{\bettizero}{\beta_{0}}
+\newcommand{\bettione}{\beta_{1}}
+\newcommand{\bettitwo}{\beta_{2}}
+
+%% sec:Geometry
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% Todo: move into delaunay - voronoi or union of balls
 %%eq of a sphere. (center,radius,variable)
 \newcommand{\sphereeq}[3]
  {{#3}^2 -2\dotp{#3}{#1}+{#1}^2-{#2}^2}
@@ -343,74 +360,53 @@
 \newcommand{\radaxiseq}[5]
  {2\dotp{{#3}-{#1}}{#5}   -{#3}^2+{#1}^2   +{#4}^2-{#2}^2}
 
-
-%partial derivative: Einstein notation...
-%partial derivatives written with frac and /
-
-\newcommand{\hot}{h.o.t}
-
-\newcommand{\deriv}[2]{\frac{d{#1}}{d{#2}}}
-
-\newcommand{\partialDiffEi}[2]{{#1}_{#2}}
-\newcommand{\partialD}[2]{\frac{\partial #1}{\partial #2}}
-\newcommand{\partialDk}[3]{\frac{\partial^{#3} {#1}}{\partial {#2}^{#3}}}
-\newcommand{\partialDuv}[3]{\frac{\partial^{2} #1}{\partial #2 \partial #3}}
-\newcommand{\prdik}[2]{{#1}_{#2}}%index orderk
-
-%%exotica
-\newcommand{\partialDAt}[3]{{\frac{\partial #1}{\partial #2}}#3}
-\newcommand{\partialDL}[2]{\partial #1 / \partial #2}
-\newcommand{\partialDLAt}[3]{{\partial #1 / \partial #2}{#3}}
-\newcommand{\partialDLk}[3]{\partial^{#3} #1 / {\partial #2}^{#3}}
-\newcommand{\DirD}[2]{D_{#2} #1}            %directional derivative
-\newcommand{\partialDiff}[2]{\frac{\partial{#1}}{\partial{#2}}}
-
-\newcommand{\TaylorOne}[3]{\partialD{#1}{#2}#2 + \partialD{#1}{#3}#3}
-\newcommand{\TaylorTwo}[3]
- {\frac{1}{2}(\partialDk{#1}{#2}{2} {#2}^2 + 2\partialDuv{#1}{#2}{#3}{#2#3} + \partialDk{#1}{#3}{2} {#3}^2)}
-\newcommand{\TaylorOneTwo}[3]{\TaylorOne{#1}{#2}{#3} + \TaylorTwo{#1}{#2}{#3}}
-
-%% matrices
-%% \mathbb{1} 
-\NewDocumentCommand\idmatrix{g}{%
+%% flat torus  of dimension n
+\NewDocumentCommand\Tn{g}{%
 \IfNoValueTF{#1}
-{{\bf I}}
-{{\bf I}_{#1}}
+{T^n}
+{T^{#1}}
 }
-%\newcommand{\idmatrix}[1]{{\bf I}_{#1}} %%#1: dimension
-%\newcommand{\Idmatrix}[1]{{\bf I}_{#1}}
-
-\newcommand{\onematrix}[1]{{\bf 1}_{#1}} %%#1: dimension
-
-%%^\intercal A^\mathsf{T}
-%\newcommand{\mattrans}[1]{{#1}^{\mathsf{T}}}
-\newcommand{\mattrans}[1]{{#1}^{\mathsf{T}}}
-\newcommand{\transpose}[1]{{#1}^{\mathsf{T}}}
-\newcommand{\transp}[1]{{#1}^{\mathsf{T}}}
-
-%% vector fields
-
-\newcommand{\flowtp}[2]{\phi_{#1}(#2)}
-\newcommand{\als}[1]{\alpha(#1)}
-\newcommand{\ols}[1]{\omega(#1)}
-\newcommand{\stablem}[1]{W^{s}(#1)}
-\newcommand{\ustablem}[1]{W^{u}(#1)}
-
-\newcommand{\handle}[1]{D_{#1} \times D_{n-{#1}}}
-%x: var i: index n: dim of the manifold
-\newcommand{\mfxin}[3]
- { -{#1}_1^2-\dots-{#1}_{#2}^2 + {#1}_{#2+1}^2 + \dots + {#1}_{#3}^2 }
 
 
-\newcommand{\ovlt}[1]{\overline{\text{#1}}}
-%\newcommand{\ovl}[1]{\overline{\text{#1}}}
+%% diameter
+%\newcommand{\diam}[1]{\text{diam}(#1)}
+\NewDocumentCommand\diam{g}{%
+\IfNoValueTF{#1}
+{\text{diam}}
+{\text{diam}(#1)}
+}
 
 
-\newcommand{\splx}[1]{\Delta(#1)} %simplex on its argument
-\newcommand{\link}[1]{\text{Lnk}(#1)}
-\newcommand{\linka}[1]{\text{Lnk}_{\alpha}(#1)}
-\newcommand{\linkK}[1]{\text{Lnk}_{K}(#1)}
+%vectors
+\newcommand{\twoPtsVec}[2]{{\bf #1#2}}
+\newcommand{\vect}[1]{{\mathbf{#1}}} %bold font vector
+\newcommand{\bfvec}[1]{{\mathbf{#1}}} %bold font vector
+\newcommand{\hatvec}[1]{\overrightarrow{\mathbf{#1}}}
 
+
+%scalar product
+\newcommand{\dotp}[2]{<#1, #2>}
+
+%\newcommand{\innerpI}[3]{ <{#1}, {#2}>_{#3}}  %% \dotpn[#3]{#1}{#2}
+%\newcommand{\innerpH}[2]{ <{#1}, {#2}>_{\calH}}   %% \dotpn[\calH]{#1}{#2}
+
+%% default is no norm: opt-mandatory as []{}{}
+\NewDocumentCommand\dotpn{o m m}{%
+\left<
+#2, #3
+\right>
+\IfNoValueTF{#1}
+{}
+{_{#1}}
+}
+
+%angle
+%\newcommand{\hatangle}[2]{{#1,#2}}
+\newcommand{\hatangle}[2]{\widehat{#1,#2}}
+
+%vector space / affine space
+\newcommand{\vectspace}[1]{\overrightarrow{#1}}
+\newcommand{\aff}[1]{\text{Aff(#1)}}
 
 
 % unit sphere of dimension d
@@ -436,7 +432,345 @@
 }
 
 
-%% molecules
+
+
+% d-dim sphere and ball: mandatory arg: dim; opt arg: radius
+\NewDocumentCommand\spheredr{m+g}{\IfNoValueTF{#2}{S^{#1}}{S^{#1}(#2)}}
+\NewDocumentCommand\balldr{m+g}{\IfNoValueTF{#2}{B^{#1}}{B^{#1}(#2)}}
+
+% their surface and volume
+\NewDocumentCommand\spheredrarea{m+g}{\IfNoValueTF{#2}{\text{Area}_{#1}}{\text{Area}_{#1}(#2)}}
+\NewDocumentCommand\balldrvol{m+g}{\IfNoValueTF{#2}{\text{Vol}_{#1}}{\text{Vol}_{#1}(#2)}}
+
+% spherical caps; args are dim+angle+radius(opt) whence DAR
+\NewDocumentCommand\coneDARvol{m+m+g}{
+\IfNoValueTF{#3}
+{V^{\text{Cone}}_{#1, #2}}
+{V^{\text{Cone}}_{#1, #2}(#3)}
+}
+
+\NewDocumentCommand\ballcapDARvol{m+m+g}{
+\IfNoValueTF{#3}
+{V^{\text{Cap}}_{#1, #2}}
+{V^{\text{Cap}}_{#1, #2}(#3)}
+}
+\NewDocumentCommand\sphericalcapDARarea{m+m+g}{
+\IfNoValueTF{#3}
+{A^{\text{Cap}}_{#1, #2}}
+{A^{\text{Cap}}_{#1, #2}(#3)}
+}
+% \NewDocumentCommand\sphericalcapDARarea{m+m+g}{
+% \IfNoValueTF{#3}
+% {V_{\text{Cap}_{#1, #2}}}
+% {V_{\text{Cap}_{#1, #2}}(#3)}
+% }
+
+% \NewDocumentCommand\sphericalcapDARarea{m+m+g}{
+% \IfNoValueTF{#3}
+% {\ensuremath{A_{\text{Cap}}_{#1, #2}}}
+% {\ensuremath{A_{\text{Cap}}_{#1, #2}}(#3)}
+% }
+
+
+
+
+%% sec:Graphs
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand{\indgraph}[2]{{#1}[{#2}]} % induced graph: G[V_i] or V_i[E]
+
+%% special notation for graphs: we may choose from several options,
+%% see Latex companion p. 176; for now, bold font
+%\newcommand{\ggfont}[1]{\mathbf{#1}}
+%%\newcommand{\graphf}[1]{\mathsf{#1}}   % graph font: sans serif
+\newcommand{\graphf}[1]{ #1}   % graph font: sans serif
+
+% graph: vertices and edges
+\newcommand{\VG}[1]{V[\graphf{#1}]}
+\newcommand{\EG}[1]{E[\graphf{#1}]}
+\newcommand{\VSet}[1]{V[\graphf{#1}]}
+\newcommand{\ESet}[1]{E[\graphf{#1}]}
+
+\newcommand{\volgraph}[1]{\text{Vol}(#1)}
+
+
+% incident vertices and edges
+%% 2 opts args passed with [] and {}; default value for the first
+\NewDocumentCommand\giv{O{} g}{%
+\text{name}
+\IfNoValueTF{#1}{V_{G}(#2)}V_{#1}(#2){}
+%\IfNoValueTF{#2}{V_{G}(#2)}{V_{G}(#2)}
+}
+
+
+
+%\newcommand{\nng}[1]{\text{NNG(#1)}}
+\newcommand{\NNG}[1]{\text{NNG(#1)}}
+
+%Minimum spanning tree
+\NewDocumentCommand\MST{g}{%
+\IfNoValueTF{#1}
+{\text{MST}}
+{\text{MST}(#1)}
+}
+
+
+% equal sign with Def above it
+\newcommand{\equaldef}{\overset{\mbox{def}}{=}}
+
+
+%% sec:Probability theory
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+
+%% specific distributions
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+\newcommand{\BernoulliD}[1]{\calB(#1)}
+\newcommand{\BinomialD}[2]{\calB(#1, #2)}
+
+\newcommand{\UniformD}[2]{\calU(#1, #2)}
+\newcommand{\uniformD}[2]{\calU(#1, #2)}
+
+\newcommand{\NormalD}[2]{\calN(#1, #2)}
+\newcommand{\normalD}[2]{\calN(#1, #2)}
+
+ 
+%% probas and expectations
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+%% obsolete???
+\newcommand{\probaL}[1]{\text{Pr}(#1)} % L for local
+
+\NewDocumentCommand\probX{g}{%
+\IfNoValueTF{#1}
+{\ensuremath{ {\mathbb{P}}}}
+{\ensuremath{ {\mathbb{P}}\left[ {#1} \right]}}
+}
+%% with param as subscript
+\NewDocumentCommand\probXP{m+g}{%
+\IfNoValueTF{#2}
+{\ensuremath{ {\mathbb{P}_{#1}}}}
+{\ensuremath{ {\mathbb{P}_{#1}}\left[ {#2} \right]}}
+}
+
+% opt as {}
+\NewDocumentCommand\expX{g}{%
+\IfNoValueTF{#1}
+{\ensuremath{ {\mathbb{E}}}}
+{\ensuremath{ {\mathbb{E}}\left[ {#1} \right]}}
+}
+
+%% todo: rewrite as \mmd macro
+%% opt-mandatory as []{}
+% \NewDocumentCommand\expXu{o m}{%
+% \mathbb{E}
+% \IfNoValueTF{#1}
+% {}
+% {_{#1}} 
+% \left[ {#2} \right]
+% }
+
+\NewDocumentCommand\expXu{O{} g}{%
+\mathbb{E}
+\IfNoValueTF{#1}
+{}
+{_{#1}}
+\IfNoValueTF{#2}
+{}
+{[#2]}
+}
+%\newcommand{\expect}[1]{ \expXu[#1]{f(#1)}}
+%\newcommand{\expXuf}[1]{ \expXu[#1]{f(#1)}}
+
+
+%\CEX
+% \DeclareRobustCommand{\cEX}[3][{\mathbb{E}}]{\ensuremath {#1}\left[ {#2} \big| {#3} \right]}
+
+\NewDocumentCommand\varX{g}{%
+\IfNoValueTF{#1}
+{\ensuremath{\mathrm{Var} }}
+{\ensuremath{\mathrm{Var}\left[ {#1} \right]}}
+}
+\NewDocumentCommand\sigX{g}{%
+\IfNoValueTF{#1}
+{\ensuremath{ {\mathbb{\sigma}}}}
+{\ensuremath{ {\mathbb{\sigma}}\left[ {#1} \right]}}
+}
+%\tolaw
+% \DeclareRobustCommand{\tolaw}[0]{\mathop{\stackrel{(d)}{\longrightarrow}}}
+\newcommand{\covarX}[2]{\mathrm{Cov}(#1, #2)}
+
+
+
+
+%% sec:Information theory
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\newcommand{\JSDe}{Jensen-Shannon\xspace}
+\newcommand{\KLDe}{Kullbak-Leibler\xspace}
+
+
+
+%% sec:Statistics
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% Data and their generation
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+\newcommand{\Xrvvector}{\ensuremath{X^{(n)}}\xspace}
+\newcommand{\Yrvvector}{\ensuremath{Y^{(n)}}\xspace}
+
+
+\NewDocumentCommand\Xsample{g}{\IfNoValueTF{#1}{\ensuremath{x^{(n)}}\xspace}{\ensuremath{x^{(#1)}}\xspace}}
+\NewDocumentCommand\Ysample{g}{\IfNoValueTF{#1}{\ensuremath{y^{(n)}}\xspace}{\ensuremath{y^{(#1)}}\xspace}}
+
+% general statistics
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+\newcommand{\average}[1]{\overline{#1}}
+
+\NewDocumentCommand\median{g}{%
+\IfNoValueTF{#1}
+{\text{median}}
+{\text{median}(#1)}
+}
+
+
+%% ROC curves
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+%\newcommand{\rocsens}{\text{ROC}_{sens.}}
+%\newcommand{\rocspec}{\text{ROC}_{spec.}}
+\newcommand{\rocsens}{\ensuremath{\text{ROC}_{sens.}}}
+\newcommand{\rocspec}{\ensuremath{\text{ROC}_{spec.}}}
+
+
+
+%% Hypothesis testing: general
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+\newcommand{\Hnotparams}{\ensuremath{\Theta_0}\xspace}
+\newcommand{\Hnotparamsc}{\ensuremath{\Theta_0^c}\xspace}
+\newcommand{\Haltparams}{\ensuremath{\Theta_1}\xspace}
+
+\newcommand{\Xmu}{\mu_X} % measure of X
+\newcommand{\Ymu}{\mu_Y} % measure of Y
+
+
+
+\newcommand{\likeh}[2]{L(#1 |mid #2)}  % likelihood
+\newcommand{\lrt}[1]{\lambda(#1)}      % likelihood ratio test
+
+\newcommand{\Hnot}{\ensuremath{H_0}\xspace}
+\newcommand{\Hnotprime}{\ensuremath{H_0^{'}}\xspace}
+\newcommand{\Halt}{\ensuremath{H_1}\xspace}
+\newcommand{\talpha}{\ensuremath{t_{\alpha}}\xspace}
+\newcommand{\phat}{\hat{p}}
+\newcommand{\hatp}{\hat{p}}
+
+\newcommand{\Hnotalt}[2]{
+\begin{itemize}
+\item \Hnot: {#1}
+\item \Halt: {#2}
+\end{itemize}
+}
+
+\newcommand{\Hnotaltm}[2]{
+\begin{itemize}
+\item \Hnot: {$#1$}
+\item \Halt: {$#2$}
+\end{itemize}
+}
+
+
+%% TST: MMD
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+% %\newcommand{\mmd}[1]{\text{MMD}_{#1}}
+% \NewDocumentCommand\mmd{g}{%
+% \IfNoValueTF{#1}
+% {\text{MMD}}
+% {\text{MMD}_{#1}}
+% }
+
+%% default is no norm: opt-mandatory as []{}
+% O{} : arg passed as [], with defaul value  nothing
+% g: opt arg passed with {} ... no default since If tested
+\NewDocumentCommand\mmd{O{} g}{%
+\text{MMD}
+\IfNoValueTF{#1}
+{}
+{_{#1}}
+\IfNoValueTF{#2}
+{}
+{[#2]}
+}
+
+\NewDocumentCommand\mmds{O{} g}{%
+\text{MMD}^2
+\IfNoValueTF{#1}
+{}
+{_{#1}}
+\IfNoValueTF{#2}
+{}
+{[#2]}
+}
+
+%\newcommand{\mmdb}{\text{MMD}_\text{b}[\calF,\Xsample{m},\Ysample{n}]}
+%\newcommand{\mmdu}{\text{MMD}_\text{u}[\calF,\Xsample{m},\Ysample{n}]}
+\newcommand{\mmdb}{\mmd[b]{\calF,\Xsample{m},\Ysample{n}}}
+\newcommand{\mmdu}{\mmd[u]{\calF,\Xsample{m},\Ysample{n}}}
+%\newcommand{\mmds}[1]{\text{MMD}_{#1}^2}
+%\newcommand{\mmds}[1]{\mmd[#1}^2}
+
+% \NewDocumentCommand\MMD{m+m+g}{%
+% \IfNoValueTF{#2}
+% {\text{MMD}(#1, #2; #3)}
+% {\text{MMD}(#1, #2)}
+% }
+% \NewDocumentCommand\MMDD{m+m+g}{%
+% \IfNoValueTF{#2}
+% {\text{D}(#1, #2; #3)}
+% {\text{D}(#1, #2)}
+% }
+
+%% specific tests
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+% \valrank{x, L}
+\newcommand{\valrank}[1]{\text{rank}(#1)}
+
+
+
+
+
+%% sec:Chemistry and biochemistry
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand{\Keq}{\ensuremath{K_{eq}}\xspace}            % equilibrium constant
+\newcommand{\Kd}{\ensuremath{K_d}\xspace}            % dissociation constant
+\newcommand{\Koff}{\ensuremath{K_{\text{off}}}\xspace}   % dissociation
+\newcommand{\Kon}{\ensuremath{K_{\text{on}}}\xspace}     % association
+
+\newcommand{\DeltaGd}{\ensuremath{\Delta G_d}\xspace}
+\newcommand{\deltagd}{\ensuremath{\Delta G_d}\xspace}
+
+\newcommand{\deltaG}{\ensuremath{\Delta G}\xspace}
+\newcommand{\deltag}{\ensuremath{\Delta G_d}\xspace}
+\newcommand{\deltagexp}{\ensuremath{\Delta G^{exp_i}_d}\xspace}
+
+\NewDocumentCommand\deltaGexp{g}{%
+  \IfNoValueTF{#1}
+  {\ensuremath{\Delta G}\xspace}
+  {\ensuremath{\Delta G_{#1}}\xspace}
+}
+
+\newcommand{\ddg}{\ensuremath{\Delta \Delta G}\xspace}
+
+\newcommand{\ICfifty}{\ensuremath{IC_{50}}\xspace}
+\newcommand{\Ki}{\ensuremath{K_i}\xspace}
+
+
+%% Molecules
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \NewDocumentCommand\bsa{g}{%
 \IfNoValueTF{#1}
@@ -474,106 +808,78 @@
 \newcommand{\ESApol}{\text{ESA}_{\text{pol}}}
 \newcommand{\ESAcharged}{\text{ESA}_{\text{char}}}
 
+\newcommand{\pdbekb}{PDBe-KB\xspace}
 
 
-
-
-
-%% graphs
+%% sec:Indexed letters
+%% pij wij and stuff
+%% suffixes as follows: s:squared dim: dimension as exponent
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\newcommand{\indgraph}[2]{{#1}[{#2}]} % induced graph: G[V_i] or V_i[E]
 
-%% special notation for graphs: we may choose from several options,
-%% see Latex companion p. 176; for now, bold font
-%\newcommand{\ggfont}[1]{\mathbf{#1}}
-%%\newcommand{\graphf}[1]{\mathsf{#1}}   % graph font: sans serif
-\newcommand{\graphf}[1]{ #1}   % graph font: sans serif
-
-% graph: vertices and edges
-\newcommand{\VG}[1]{V[\graphf{#1}]}
-\newcommand{\EG}[1]{E[\graphf{#1}]}
-\newcommand{\VSet}[1]{V[\graphf{#1}]}
-\newcommand{\ESet}[1]{E[\graphf{#1}]}
-
-%\newcommand{\nng}[1]{\text{NNG(#1)}}
-\newcommand{\NNG}[1]{\text{NNG(#1)}}
-
-
-\NewDocumentCommand\MST{g}{%
+\NewDocumentCommand\pointj{g}{%
 \IfNoValueTF{#1}
-{\text{MST}}
-{\text{MST}(#1)}
+{p^{(j)}}{p^{(#1)}}
 }
 
+\newcommand{\wpq}[1]{w_{#1}} % weight
 
-% equal sign with Def above it
-\newcommand{\equaldef}{\overset{\mbox{def}}{=}}
+\NewDocumentCommand\aij{g}{%
+\IfNoValueTF{#1}{\ensuremath{a_{ij}}}{\ensuremath{a_{#1}}}}
 
-%% (bio-)chemistry
-%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\newcommand{\Keq}{\ensuremath{K_{eq}}\xspace}            % equilibrium constant
-\newcommand{\Kd}{\ensuremath{K_d}\xspace}            % dissociation constant 
-\newcommand{\Koff}{\ensuremath{K_{\text{off}}}\xspace}   % dissociation
-\newcommand{\Kon}{\ensuremath{K_{\text{on}}}\xspace}     % association
-
-\newcommand{\DeltaGd}{\ensuremath{\Delta G_d}\xspace}
-\newcommand{\deltaG}{\ensuremath{\Delta G}\xspace}
-\newcommand{\deltag}{\ensuremath{\Delta G_d}\xspace}
-\newcommand{\deltagexp}{\ensuremath{\Delta G^{exp_i}_d}\xspace}
-
-\NewDocumentCommand\deltaGexp{g}{%
-  \IfNoValueTF{#1}
-  {\ensuremath{\Delta G}\xspace}
-  {\ensuremath{\Delta G_{#1}}\xspace}
-}
-
-\newcommand{\ddg}{\ensuremath{\Delta \Delta G}\xspace}
-
-\newcommand{\ICfifty}{\ensuremath{IC_{50}}\xspace}
-\newcommand{\Ki}{\ensuremath{K_i}\xspace}
-
-%% differential topology / Morse theory
-%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
-% Critical points: smooth setting
-%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
-
-% stable and unstable manifolds
-%\newcommand{\uman}[1]{W^{(u)}(#1)}
-%\newcommand{\sman}[1]{W^{(s)}(#1)}
-\newcommand{\critpi}[1]{\sigma^{(#1)}}
-\newcommand{\critpij}[2]{\sigma^{(#1)}_{#2}}
-\newcommand{\cpindex}[1]{\lambda_{#1}} % index of crit point
-\newcommand{\sman}[1]{W^s(#1)}
-\newcommand{\uman}[1]{W^u(#1)}
-\newcommand{\usman}[2]{W(#1, #2)}             % intersection of U(a) \cap S(b)
-\newcommand{\usmanC}[2]{\overline{W({#1, #2)}}} % the latter, compactified
-
-\newcommand{\usmanQ}[2]{{\calM}_{#1, #2}}            % associated quotient space
-\newcommand{\usmanQC}[2]{\overline{{\calM}_{#1, #2}}} % the latter, compactified
-
-\newcommand{\cpsucc}[2]{ {#1} \succ {#2}} % succ for critical points
+\NewDocumentCommand\alphaij{g}{\IfNoValueTF{#1}{\ensuremath{{\alpha}_{ij}}}{\ensuremath{{\alpha}_{#1}}}}
+\NewDocumentCommand\betaij{g}{\IfNoValueTF{#1}{{\ensuremath{\beta}_{ij}}}{\ensuremath{{\beta}_{#1}}}}
+\NewDocumentCommand\sigmaij{g}{\IfNoValueTF{#1}{{\ensuremath{\sigma}_{ij}}}{\ensuremath{{\sigma}_{#1}}}}
+\NewDocumentCommand\tauij{g}{\IfNoValueTF{#1}{\ensuremath{{\tau}_{ij}}}{\ensuremath{{\tau}_{#1}}}}
 
 
-%% misc algorithms
-%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\newcommand{\getsv}{\leftarrow}
-%\newcommand{\val}{\leftarrow}
-\newcommand{\puts}{\rightarrow}
-\newcommand{\tends}{\rightarrow}
-\newcommand{\follows}{\sim}
+
+\NewDocumentCommand\bij{g}{%
+\IfNoValueTF{#1}{b_{ij}}{b_{#1}}}
+
+\NewDocumentCommand\cij{g}{%
+\IfNoValueTF{#1}{c_{ij}}{c_{#1}}}
+
+% dij and dij squared
+\NewDocumentCommand\dij{g}{%
+\IfNoValueTF{#1}{\ensuremath{d_{ij}}}{\ensuremath{d_{#1}}}}
+\NewDocumentCommand\dijs{g}{%
+\IfNoValueTF{#1}{\ensuremath{d_{ij}^2}}{\ensuremath{d_{#1}^2}}}
+
+\NewDocumentCommand\fij{g}{\IfNoValueTF{#1}{\ensuremath{f_{ij}}}{\ensuremath{f_{#1}}}}
+\NewDocumentCommand\gij{g}{\IfNoValueTF{#1}{\ensuremath{g_{ij}}}{\ensuremath{g_{#1}}}}
+\NewDocumentCommand\sij{g}{\IfNoValueTF{#1}{\ensuremath{s_{ij}}}{\ensuremath{s_{#1}}}}
 
 
-\newcommand{\algoLASSOlong}{Least Absolute Shrinkage and Selection  Operator\xspace}
-\newcommand{\algolassolong}{\algoLASSOlong\xspace}
-\newcommand{\algoLASSO}{\text{LASSO}\xspace}
-\newcommand{\algolasso}{\text{LASSO}\xspace}
+\newcommand{\gijdim}[2]{ {g_{#1}^{(#2)}} }
+
+\NewDocumentCommand\hij{g}{%
+\IfNoValueTF{#1}{\ensuremath{h_{ij}}}{\ensuremath{h_{#1}}}}
 
 
-%% misc
-%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\newcommand{\Emax}{E_{\text{max}}}
+
+\NewDocumentCommand\oij{g}{%
+\IfNoValueTF{#1}{\ensuremath{o_{ij}}}{\ensuremath{o_{#1}}}}
+
+\NewDocumentCommand\pij{g}{%
+\IfNoValueTF{#1}{\ensuremath{p_{ij}}}{\ensuremath{p_{#1}}}}
+
+\NewDocumentCommand\qij{g}{%
+\IfNoValueTF{#1}{\ensuremath{q_{ij}}}{\ensuremath{q_{#1}}}}
+
+\NewDocumentCommand\rij{g}{\IfNoValueTF{#1}{\ensuremath{r_{ij}}}{\ensuremath{r_{#1}}}}
+\NewDocumentCommand\Rij{g}{\IfNoValueTF{#1}{\ensuremath{R_{ij}}}{\ensuremath{R_{#1}}}}
 
 
-%% special functions
-\newcommand{\gammaFunc}[1]{\Gamma \left( #1 \right)}
+
+
+\NewDocumentCommand\xij{g}{%
+\IfNoValueTF{#1}{\ensuremath{x_{ij}}}{\ensuremath{x_{#1}}}}
+
+
+\NewDocumentCommand\uij{g}{%
+\IfNoValueTF{#1}{\ensuremath{u_{ij}}}{\ensuremath{u_{#1}}}}
+\NewDocumentCommand\vij{g}{%
+\IfNoValueTF{#1}{\ensuremath{v_{ij}}}{\ensuremath{v_{#1}}}}
+
+\NewDocumentCommand\wij{g}{%
+\IfNoValueTF{#1}{\ensuremath{w_{ij}}}{\ensuremath{w_{#1}}}}

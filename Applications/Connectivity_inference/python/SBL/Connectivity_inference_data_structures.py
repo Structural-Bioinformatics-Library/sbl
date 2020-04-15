@@ -65,7 +65,7 @@ def clean_string(st):
     return ch
 
     
-##\sbl_add_package_internal_class{Connectivity_inference, MCI_regex,
+##\sbl_add_package_internal_class{Connectivity_inference, SBL::Connectivity_inference_data_structures::MCI_regex,
 ##                            A set of static regular expression to parse specification files and results files,
 ##                            \details 
 ## Following are examples to be parsed for proteins\, oligomers\, contacts\, solutions \, cost and runtime 
@@ -98,7 +98,7 @@ class MCI_regex:
     re_file = re.compile("yeast-exosome_max-oligo-size-(\d+)_(\w+)_instance_(\d+)")
 
         
-##\sbl_add_package_main_class{Connectivity_inference, MCI_Oligomers,
+##\sbl_add_package_main_class{Connectivity_inference, SBL::Connectivity_inference_data_structures::MCI_Oligomers,
 ## A class to store a set of oligomers of an assembly.,
 ## \details A class to store a set of oligomers of an assembly\, using a dictionary.
 ## }
@@ -164,7 +164,7 @@ class MCI_oligomers:
         return oligomers_upto_k
 """
 
-##\sbl_add_package_main_class{Connectivity_inference, MCI_Contact,
+##\sbl_add_package_main_class{Connectivity_inference, SBL::Connectivity_inference_data_structures::MCI_Contact,
 ## A class to store a contact between two subunits of an assembly.,
 ## A class to store a contact between two protein subunits using a canonical (lexico) ordering.
 ## A contact does not have any label or edge until at least it is set
@@ -269,7 +269,7 @@ class MCI_contact:
     
     ## @}
 
-##\sbl_add_package_main_class{Connectivity_inference, MCI_specification,
+##\sbl_add_package_main_class{Connectivity_inference, SBL::Connectivity_inference_data_structures::MCI_specification,
 ##  A class to specify the input of a connectivity inference problem.,
 ## 
 ## This class specifies the input of a connectivity inference problem\, as a set of vertices and oligomers.
@@ -562,7 +562,7 @@ class MCI_specification:
     ## @}
     
    
-##\sbl_add_package_main_class{Connectivity_inference, MCI_set_of_contacts,
+##\sbl_add_package_main_class{Connectivity_inference, SBL::Connectivity_inference_data_structures::MCI_set_of_contacts,
 ##  A class to specify a set of contacts.,
 ##
 ##  A class to specify a set of contacts\, either from a solution of a Connectivity inference problem\, 
@@ -786,7 +786,7 @@ class MCI_set_of_contacts:
     ## @}
 
 
-##\sbl_add_package_main_class{Connectivity_inference, MCI_solutions,
+##\sbl_add_package_main_class{Connectivity_inference, SBL::Connectivity_inference_data_structures::MCI_solutions,
 ##  A class to store solutions\, each as a triple (cost\, set of contacts\, running time per solution),
 ## 
 ##  A class to store solutions\, each as a triple (cost\, set of contacts\, running time per solution).\n

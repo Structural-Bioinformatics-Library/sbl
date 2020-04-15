@@ -21,7 +21,7 @@ int main(int argc, char *argv[]){
   Molecular_geometry_loader loader;
   loader.add_input_file_name(argv[1]);
   loader.load(true, std::cout);
-
+  
   //Annotates the loaded atoms (default radii + 1.4 A from SAS model).
   Particle_annotator annotator;
   annotator.load(true, std::cout);

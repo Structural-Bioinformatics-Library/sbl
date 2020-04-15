@@ -282,6 +282,7 @@ namespace SBL
     T_Acceptance_test_module<ModuleTraits>::
     run(unsigned verbose, std::ostream& out)
     {
+      this->m_is_accepted = false;
       //Special case : If not a number, it is disqualified
       if(Conformation_traits::get_height(*this->m_extended_sample) != Conformation_traits::get_height(*this->m_extended_sample))
 	this->m_is_accepted = false;

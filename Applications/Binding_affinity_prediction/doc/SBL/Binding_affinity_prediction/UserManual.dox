@@ -1,10 +1,6 @@
 /**
-\sbl_new_Integrated_package{Binding_affinity_prediction, S. Marillet and P. Boudinot and F. Cazals,
-Binding_affinity_prediction is package implementing a complete
-workflow to predict affinities from geometrical and biophysical
-parameters using bound and unbound crystallographic structures. It
-generates and evaluates linear models using various combinations of
-these parameters and selects the most accurate ones. } */
+\sbl_new_Integrated_package{Binding_affinity_prediction, S. Marillet and P. Boudinot and F. Cazals, Binding_affinity_prediction is package implementing a complete workflow to predict affinities from geometrical and biophysical parameters using bound and unbound crystallographic structures. It generates and evaluates linear models using various combinations of these parameters and selects the most accurate ones. } 
+*/
 
 /**
 \sbl_start_package_user_manual{Binding_affinity_prediction}
@@ -92,7 +88,7 @@ details</li>
 <li> <b>Buried surface and binding patches</b>. Upon formation of a
   complex, the BSA is the surface area of the partners which gets
   buried.  Also, the exposed surface of the atoms contributing to the
-  BSA define a <em> binding patch</em> (patch for short) \cite bgnc-svipp-09 .  The BSA and binding patches are computed using
+  BSA define a <em> binding patch</em> (patch for short) \cite bouvier2009shelling .  The BSA and binding patches are computed using
   \sbl_latex{\vorshellE}. See section \ref def-bsa-core-rim-models for
   more details.</li>
 <li> <b>Atomic packing</b>. Consider the Voronoi (power) diagram of an
@@ -109,7 +105,7 @@ details</li>
   the nearest atom from the non-interacting surface (NIS, atoms which
   are not located at the interface). That is, the atoms on the border
   of the patch have a SO of 1 and the remaining ones have a \eql{SO>1}
-  Thus, the SO generalizes core-rim models \cite jbc-ppiqs-08 , since
+  Thus, the SO generalizes core-rim models \cite janin2008quaternary , since
   the rim corresponds to \eql{SO=1}, and the core to \eql{SO>1}.  The
   shelling order of interface atoms is computed using
   \sbl_latex{\vorshellE}. See section \ref def-bsa-core-rim-models for
@@ -137,7 +133,7 @@ underlying their design:
 <ul>
 <li> <b>Generalizing the BSA.</b>  The BSA is known to exhibit
   remarkable correlations with various biophysical quantities of
-  protein complexes \cite jbc-ppiqs-08 .  However, it does not account
+  protein complexes \cite janin2008quaternary .  However, it does not account
   for the interface geometry, as the same surface area may be observed
   for morphologies as diverse as a perfectly isotropic patch, or a
   long and skinny patch, letting alone curvature. The obliviousness to

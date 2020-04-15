@@ -11,7 +11,7 @@ set(SBL_WITH_Gromacs ON)
 # Is it already configured?
 if (GROMACS_in_cache)
 
-  set(GROMACS_FOUND TRUE)
+  set(Gromacs_FOUND TRUE)
   get_filename_component(GROMACS_LIBRARIES_DIR ${GROMACS_LIBRARIES} PATH CACHE )
 
 else()
@@ -24,14 +24,15 @@ else()
   	        DOC "The directory containing the Gromacs header files"
            )
 
-  find_library(GROMACS_LIBRARIES NAMES gmx libgmx
+#  find_library(GROMACS_LIBRARIES NAMES gmx libgmx
+  find_library(GROMACS_LIBRARIES NAMES gromacs libgromacs
                HINTS ENV GROMACS_LIB_DIR
                ENV GROMACS_DIR
 	       PATH_SUFFIXES lib lib64
 	       DOC "Path to the Gromacs library")
 	     
-  if ( GROMACS_LIBRARIES )
-    set(GROMACS_FOUND TRUE)
+   if ( GROMACS_LIBRARIES )
+    set(Gromacs_FOUND TRUE)
     get_filename_component(GROMACS_LIBRARIES_DIR ${GROMACS_LIBRARIES} PATH CACHE )
   endif()
 

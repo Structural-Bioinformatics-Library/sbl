@@ -565,7 +565,7 @@ namespace SBL
     T_Stop_criterion_module<ModuleTraits>::
     is_stoping_by_nb_samples(void)
     {
-      return this->m_explorer->get_number_of_samples() >= Self::s_nb_samples;
+      return this->m_explorer->get_number_of_samples() > Self::s_nb_samples;
     }
 
     template <class ModuleTraits>

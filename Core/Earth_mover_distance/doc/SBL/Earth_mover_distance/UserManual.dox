@@ -146,7 +146,7 @@ The following remarks are in order:
 <li>It is actually easy to respect all connectivity constraints, by
   using an arbitrary number of edges which may carry an arbitrarily
   small amount of flow, and guarantee that connectivity constraints
-  are respected \cite cazals2015mass . This motivates
+  are respected \cite cazals2016optimal . This motivates
 the definition of a new problem denoted \sbl_latex{\pbemdccc}.</li>
 </ul>
 
@@ -227,7 +227,7 @@ Eq. (\ref emd-eq-emd-lp) is called \sbl_latex{\algoEMDLP}.
 
 Finding transport plans respecting
 connectivity constraints are hard combinatorial problems.  The
-following results are proved in \cite cazals2015mass :
+following results are proved in \cite cazals2016optimal :
 
 <ul>
 <li> the decision version of \sbl_latex{\pbemdccc} is NP-complete,</li>
@@ -281,7 +281,7 @@ provided that  \eql{\dCalC} is itself a metric, and that the sum of
 weights for the source and the demand graphs are equal
 \cite rubner2000earth .
 On the other hand, earth mover distances with connectivity constraints
-are not symmetric in general \cite cazals2015mass , but can easily be
+are not symmetric in general \cite cazals2016optimal , but can easily be
 made so by taking a symmetric function of the one sided quantities.
 To assess this lack of symmetry, we introduce the following ratios,
 respectively geared towards the flow and the cost:
@@ -441,53 +441,133 @@ within  a workflow.
 
 \include example_earth_mover_distance_module.cpp
 
-\subsection emd-examples-emd-src Applications
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\section emd-examples-emd-src Applications
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-Practically, the sources of the examples above are provided in the
-examples section.
 
+\subsection sec-Earth_mover_distance_programs Programs
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<p> Executables in this package are named  sbl-emd-OBJ-COST.exe, with
+\li OJB :  weighted point, graph: graph, tg: transition graph.
+\li COST : the cost function used between points or vertices  of the graphs compared.
+
+
+<p> <b>Objects.</b> The  rationale for handling these three types of objects is as follows:
+
+\li <b>Weighted points</b>: a weighted point is a pair (point in a metric
+space, weight).  See the example below. Note that several
+metrics/costs may be used for the same point type.
+
+\li <b>Graph</b> : a simple graph specified in text format. 
+That is, assuming vertices are indexed in the range 0..n-1, 
+edges are pairs of integers listed in a text file.
+
+\li <b>Transition graph</b>: a particular graph type whose edges correspond to saddle points
+on (potential) energy landscapes, see the pacakge
+\sbl_ref_package{Transition_graph_traits}
+
+<p> <b>Costs.</b>
+A function assigning a positive value to two points/graph vertices.
+Recall that is this function is a metric (satisfies the triangle inequality), then EMD
+is also a metric.
+
+<p> <b>Examples.</b>
+
+<p> Example 1: 
+Consider d-dimensional points in the Euclidean space,
+for which one uses the Euclidean distance. We provide the three programs, detailed below:
+\li 
+sbl-emd-wp-euclid.exe, sbl-emd-graph-euclid.exe, sbl-emd-tg-euclid.exe 
+
+<p> Example 2: Assume now that the d-dimensional points represent molecular conformations,
+for which one uses the least Root Mean Square Deviation as a distance. 
+This package provides 
+
+<p> Example 3: Assume now that the objects compared are sequences of
+nucleotides (nucleic acids) or amino-acids (polypeptide chains).
+
+
+
+\sbl_begin{remark}
 In the context of biophysics the package
 \sbl_ref_package{Energy_landscape_comparison} uses the
 \sbl_ref_package{Earth_mover_distance} algorithms to compare
 transition graphs (see \sbl_ref_package{Transition_graph_traits})
 derived from sampled energy landscapes.
+\sbl_end{remark}
 
-In addition, this package defines four programs for using EMD and EMD
-CC in different contexts:
-
-\li <b>sbl-emd-wp-euclid.exe</b> : a program  comparing two ensembles of weighted
-D-dimensional points, using the Euclidean metric; the input consists of
-two text files listing the points (dimension followed by coordinates,
-one point per line), and two text files listing the weights of the
-points. (NB: the ordering of points and weight must be the same.)
-
-\li <b>sbl-emd-graph-euclid.exe</b> : a program comparing
-vertex-weighted graphs where vertices are D-dimensional points, using
-the Euclidean metric; the input consists on two text files listing the
-points (dimension followed by coordinates, one point per line), two
-text files listing the weights of the points in the order they are
-listed, and two text files listing the edges of the graph (positions
-of points in their file, starting at 0, one edge per line). For
-example, this program can be used to compare the critical points of
+\sbl_begin{remark}
+The program sbl-emd-graph-euclid.exe
+can be used to compare the critical points of
 two elevated surfaces as defined in the package
 \sbl_ref_package{Morse_theory_based_analyzer} : the program
 <b>sbl-Morse-theory-based-analyzer-nng-euclid.exe</b> used with the
 option <em>--report-MSW-as-txt</em> reports exactly the input of
 <b>sbl-emd-graph-euclid.exe</b>.
+\sbl_end{remark}
 
-\li <b>sbl-emd-tg-euclid.exe</b> : a program comparing two transition graphs,
+
+
+\sbl_begin{remark}
+The program sbl-emd-tg-euclid.exe  compares  two transition graphs,
 using the Euclidean metric, as defined in the package
 \sbl_ref_package{Energy_landscape_comparison}. For example, the
 application
 \sbl_ref_package{Transition_graph_of_energy_landscape_builders}
 creates such transition graphs from samples of the energy landscape of
 target molecule.
+\sbl_end{remark}
 
-\li <b>sbl-emd-tg-lrmsd.exe</b> : a program  comparing two transition graphs using
+\sbl_begin{remark}
+The program sbl-emd-tg-lrmsd.exe compares  two transition graphs using
 the lRMSD metric, as defined in the package
 \sbl_ref_package{Energy_landscape_comparison}.
+\sbl_end{remark}
 
+
+
+
+\subsection sec-Earth_mover_distance-using-main-spec Main specifications
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+<b>Main options -- comparing weighted points. </b>
+
+points1: Text file listing the first D-dimensional points
+weights1: Text file listing the first weights
+
+The main options are:
+\sbl_begin{options}
+\sbl_program_option_string{--points-file, Input points as D-dimensional points -- passed twice} 
+\sbl_program_option_string{--weights-file, Input weights -- passed twice}
+\sbl_end{options}
+
+
+<b>Main options -- comparing graphs or transition graphs. </b>
+The following  options, each called twice i.e. once for each graph, are used to passe the input:
+\sbl_begin{options}
+\sbl_program_option_string{--points-file, Description of points in point d format -- one point per line}
+\sbl_program_option_string{--weights-file, Description of positive weights -- the ordering as points}
+\sbl_program_option_string{--edges-file, File listing edges of the graph -- two integers in 0..n-1}
+\sbl_end{options}
+
+<b>Main options for EMD with connectivity constraints.</b> The main options are:
+
+\sbl_begin{options}
+\sbl_program_option_string{--constraints,  use EMD-CC}
+\sbl_program_option_string{--algorithm,  with EMD-CC --select the algorithm (reg or star)}
+\sbl_program_option_string{--edgeSelection,  with EMD-CC -- selection scheme (min-cost or first-found)}
+\sbl_program_option_string{--recursion,  with EMD-CC -- recursion mode (norec / refined / coarse)}
+\sbl_end{options}
+
+
+\section sec-Earth_mover_distance-using-jupyter   Jupyter demo
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+See the following jupyter notebook:
+\li <a href="../demos/Earth_mover_distance.ipynb">Jupyter notebook file</a>
+\li  \htmlinclude SBL/Earth_mover_distance/jupyter.html
 
 
 \sbl_end_package_user_manual{Earth_mover_distance}

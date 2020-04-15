@@ -54,7 +54,7 @@ import matplotlib.pyplot as plt
 #from sage.interfaces.gnuplot import Gnuplot
 
 
-##\sbl_add_package_main_class{Connectivity_inference, MCI_output_preprocessing,
+##\sbl_add_package_main_class{Connectivity_inference, SBL::Connectivity_inference_analysis::MCI_output_preprocessing,
 ##  A class to preprocess the output of a connectivity inference problem.,
 ##  
 ##  This class generates required dictionaries\, lists from the MCI_solutions object instance required for statistics and plotting.
@@ -149,7 +149,7 @@ class MCI_output_preprocessing:
 # -- http://maxima.sourceforge.net/docs/manual/en/maxima_12.html#SEC66}
 # }
 
-##\sbl_add_package_main_class{Connectivity_inference, MCI_analysis,
+##\sbl_add_package_main_class{Connectivity_inference, SBL::Connectivity_inference_analysis::MCI_analysis,
 ##  A class to analyze the solutions of a connectivity inference problem.,
 ##
 ## This class performs analysis and plots statistics.  Gnuplot is used for

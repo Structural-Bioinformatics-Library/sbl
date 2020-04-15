@@ -1,0 +1,591 @@
+
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%  Thermodynamics
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\newcommand{\boltz}{Boltzmann\xspace}
+\newcommand{\kboltz}{k_B}
+
+
+\newcommand{\qtot}{\ensuremath{Q}}
+\newcommand{\qint}{\ensuremath{Q_{\text{in.}}}}
+\newcommand{\qic}{\ensuremath{\qint}}
+
+\newcommand{\qtrsl}{\ensuremath{Q_{\text{tr.}}}}
+\newcommand{\qrot}{\ensuremath{Q_{\text{rot.}}}}
+\newcommand{\qvib}{\ensuremath{Q_{\text{vib.}}}}
+
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Structural alignments 
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand{\algopaul}{\codecx{PAUL}}
+\newcommand{\algocmo}{\codecx{CMO}}
+\newcommand{\algokpax}{\codecx{Kpax}}
+\newcommand{\kpax}{\codecx{Kpax}}
+\newcommand{\apurva}{\codecx{Apurva}}
+
+\newcommand{\algoLGA}{\codecx{LGA}}
+\newcommand{\algoGDT}{\codecx{GDT}}
+\newcommand{\algoLCS}{\codecx{LCS}}
+
+\newcommand{\algodali}{\codecx{DALI}}
+\newcommand{\dali}{\codecx{DALI}}
+
+\newcommand{\algotmalign}{\codecx{TM-align}}
+\newcommand{\tmalign}{\codecx{TM-align}}
+
+\newcommand{\scop}{\codec{SCOP}\xspace}
+\newcommand{\cath}{\codec{CATH}\xspace}
+\newcommand{\scopcath}{\codec{SCOPCATH}\xspace}
+
+\newcommand{\flexsnap}{\codec{FlexSnap}\xspace}
+\newcommand{\mican}{\codec{MICAN}\xspace}
+\newcommand{\probis}{\codec{Probis}\xspace}
+\newcommand{\scoretm}{TM-score\xspace}
+
+\newcommand{\Apurva}{\codecx{Apurva}}
+\newcommand{\sblApurva}{\codecx{sbl-apurva.exe}}
+
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% distances, lRMSD and stuff
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%\newcommand{\angstrom}{\ensuremath{\overset{\circ}{\text{A}}}ngstr\"om}
+\newcommand{\angstrom}{\ensuremath{\mathring{\text{A}}}ngstr\"om}
+
+
+% RMSD: without and with weights
+\NewDocumentCommand\rmsd{gg}{%
+\IfNoValueTF{#2}
+{\ensuremath{\text{RMSD}}\xspace }
+{\ensuremath{\text{RMSD}(#1,#2)}\xspace}
+}
+\NewDocumentCommand\rmsdw{gg}{%
+\IfNoValueTF{#2}
+{\ensuremath{\text{RMSD}_\text{w}}\xspace }
+{\ensuremath{\text{RMSD}_\text{w}(#1,#2)}\xspace}
+}
+
+% opt rigid motion: without indes
+\NewDocumentCommand\gopt{g+g}{%
+\IfNoValueTF{#2}
+{\ensuremath{g^{\text{OPT}}}\xspace}
+{\ensuremath{g^{\text{OPT}}(#1, #2)}\xspace}
+}
+
+% OPT rigid motion: with an index
+\NewDocumentCommand\lrmsdoptrm{gg}{%
+\IfNoValueTF{#2}
+{\ensuremath{g_{#1}^{\text{OPT}}}}
+{\ensuremath{g_{#1}^{\text{OPT}}}(#2)}
+}
+
+% least RMSD
+\NewDocumentCommand\lrmsd{gg}{%
+\IfNoValueTF{#2}
+{\ensuremath{\text{lRMSD}}\xspace}
+{\ensuremath{\text{lRMSD}(#1,#2)}\xspace}
+}
+\NewDocumentCommand\lrmsds{gg}{%
+\IfNoValueTF{#2}
+{\ensuremath{\text{lRMSD}^2}\xspace}
+{\ensuremath{\text{lRMSD}^2(#1,#2)}\xspace}
+}
+% least RMSD vertex weighted
+\NewDocumentCommand\lrmsdvw{gg}{%
+\IfNoValueTF{#2}
+{\ensuremath{\text{lRMSD}_{\text{vw}}}\xspace}
+{\ensuremath{\text{lRMSD}_{\text{vw}}(#1,#2)}\xspace}
+}
+
+\NewDocumentCommand\lrmsdvws{gg}{%
+\IfNoValueTF{#2}
+{\ensuremath{\text{lRMSD}^2_{\text{vw}}}\xspace}
+{\ensuremath{\text{lRMSD}^2_{\text{vw}}(#1,#2)}\xspace}
+}
+
+% least RMSD edge weighted
+\NewDocumentCommand\lrmsdew{gg}{%
+\IfNoValueTF{#2}
+{\ensuremath{\text{lRMSD}_{\text{ew}}}\xspace}
+{\ensuremath{\text{lRMSD}_{\text{ew}}(#1,#2)}\xspace}
+}
+
+\NewDocumentCommand\lrmsdews{gg}{%
+\IfNoValueTF{#2}
+{\ensuremath{\text{lRMSD}^2_{\text{ew}}}\xspace}
+{\ensuremath{\text{lRMSD}^2_{\text{ew}}(#1,#2)}\xspace}
+}
+
+% least RMSD final ... cf paper method
+\NewDocumentCommand\lrmsdfinal{gg}{%
+\IfNoValueTF{#2}
+{\ensuremath{\text{lRMSD}_{\text{final}}}\xspace}
+{\ensuremath{\text{lRMSD}_{\text{final}}(#1,#2)}\xspace}
+}
+
+% least RMSD edge flexible 
+\NewDocumentCommand\rmsdcomb{gg}{%
+\IfNoValueTF{#2}
+{\ensuremath{\text{RMSD}_{\text{Comb.}}}\xspace}
+{\ensuremath{\text{RMSD}_{\text{Comb.}}(#1,#2)}\xspace}
+}
+\NewDocumentCommand\rmsdcombs{gg}{%
+\IfNoValueTF{#2}
+{\ensuremath{\text{RMSD}^2_{\text{Comb.}}}\xspace}
+{\ensuremath{\text{RMSD}^2_{\text{Comb.}}(#1,#2)}\xspace}
+}
+
+% weight
+\newcommand{\rmsdW}[3]{W_{\text{#1}}(#2, #3)}
+
+
+%% Rigid blocks with romain
+\newcommand{\lrmsdRM}[2]{r_{\lrmsd}(#1,#2)}
+\newcommand{\lRMSDRatio}{\frac{lRMSD(\text{motif})}{lRMSD(\text{global alignment})}}
+\newcommand{\persDiagA}{\text{PD}_A} % persistence diagram for A
+\newcommand{\persDiagB}{\text{PD}_B} % persistence diagram for B
+
+\NewDocumentCommand\dCalC{gg}{%
+\IfNoValueTF{#2}
+{d_{\calC}}
+{d_{\calC}(#1,#2)}
+}
+
+
+% sbl-executables computing rmsdcombs - combined rmsd
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+%% \newcommand{\sblFLEXconformations}{sbl-lrmsd-flexible-conformations.exe}
+%% \newcommand{\sblFLEXproteins}{sbl-lrmsd-flexible-proteins.exe}
+%% \newcommand{\sblFLEXmotifs}{sbl-lrmsd-flexible-motifs.exe}
+
+
+\newcommand{\sblrmsdflexconf}{\codecx{sbl-rmsd-flexible-conformations.exe}}
+
+\newcommand{\sblrmsdflexprotkpax}{\codecx{sbl-rmsd-flexible-proteins-kpax.exe}}
+\newcommand{\sblrmsdflexprotapurva}{\codecx{sbl-rmsd-flexible-proteins-apurva.exe}}
+
+\newcommand{\sblrmsdflexmot}{\codecx{sbl-rmsd-flexible-motifs.exe}}
+
+
+
+% methods and sbl-executables for structural motifs
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+\newcommand{\alignerkpaxsfd}{\codecx{Align-Kpax-SFD}}
+\newcommand{\alignerapurvasfd}{\codecx{Align-Apurva-SFD}}
+
+\newcommand{\alignerkpaxcd}{\codecx{Align-Kpax-CD}}
+\newcommand{\alignerapurvacd}{\codecx{Align-Apurva-CD}}
+
+\newcommand{\aligneridcd}{\codecx{Align-Identity-CD}}
+\newcommand{\aligneridsfd}{\codecx{Align-Identity-SFD}}
+
+\newcommand{\sblsmotifsapurva}{\codecx{sbl-structural-motifs-chains-apurva.exe}}
+\newcommand{\sblsmotifskpax}{\codecx{sbl-structural-motifs-chains-kpax.exe}}
+\newcommand{\sblsmotifsconf}{\codecx{sbl-structural-motifs-conformations.exe}}
+
+% methods and executables for Funchat
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+\newcommand{\funchat}{\codecx{FunChaT}}
+
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Analysis: Energy landscape and conformational ensembles
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand{\sblpackCEA}{Conformational ensemble analysis\xspace}
+\newcommand{\sblConfEnsAnalysis}{\codecx{sbl-conf-ensemble-analysis.exe}}
+\newcommand{\sblCEA}{\sblConfEnsAnalysis}
+\newcommand{\sblCEAL}{\codecx{sbl-conf-ensemble-analysis-lrmsd.exe}}
+
+\newcommand{\sblpackCEC}{Conformational ensemble comparison\xspace}
+\newcommand{\sblConfEnsComparison}{\codecx{sbl-conf-ensemble-comparison.exe}}
+\newcommand{\sblCEC}{\sblConfEnsComparison}
+\newcommand{\sblCECL}{\codecx{sbl-conf-ensemble-comparison-lrmsd.exe}}
+
+\newcommand{\sblpackELA}{Energy landscape analysis\xspace}
+\newcommand{\sblELandAnalysis}{\codecx{sbl-energy-landscape-analysis.exe}}
+\newcommand{\sblELA}{\sblELandAnalysis}
+\newcommand{\sblELAL}{\codecx{sbl-energy-landscape-analysis-lrmsd.exe}}
+\newcommand{\sblELAE}{\codecx{sbl-energy-landscape-analysis-euclid.exe}}
+
+\newcommand{\sblpackELC}{Energy landscape comparison\xspace}
+\newcommand{\sblELandComparison}{\codecx{sbl-energy-landscape-comparison.exe}}
+\newcommand{\sblELC}{\sblELandComparison}
+\newcommand{\sblELCL}{\codecx{sbl-energy-landscape-comparison-lrmsd.exe}}
+\newcommand{\sblELCE}{\codecx{sbl-energy-landscape-comparison-euclid.exe}}
+
+\newcommand{\sblpackTGB}{Transition graph builders\xspace}
+\newcommand{\sblTGT}{\codecx{sbl-transition-graph-builder-from-DB-of-critical-points.exe}}
+\newcommand{\sblTGB}{\codecx{sbl-tg-builder.exe}}
+\newcommand{\sblTGBL}{\codecx{sbl-tg-builder-lrmsd.exe}}
+
+\newcommand{\sblMTBAMSW}{\codecx{sbl-Morse-theory-based-analyzer-MSW.exe}}
+
+\newcommand{\sblMTBAnngeuclid}{\codecx{sbl-Morse-theory-based-analyzer-nng-euclid.exe}}
+
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Macros for generalization of T-RRT / samplers
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\NewDocumentCommand\extendConf{g}{
+\IfNoValueTF{#1}
+{\codec{ExtendConformation}}
+{\codec{ExtendConformation}(#1)}
+}
+\NewDocumentCommand\selectConf{g}{
+\IfNoValueTF{#1}
+{\codec{SelectConformationToExtend}}
+{\codec{SelectConformationToExtend}(#1)}
+}
+\NewDocumentCommand\acceptConf{g}{
+\IfNoValueTF{#1}
+{\codec{AcceptConformation}}
+{\codec{AcceptConformation}(#1)}
+}
+\NewDocumentCommand\recordConf{g}{
+\IfNoValueTF{#1}
+{\codec{RecordNewConformation}}
+{\codec{RecordNewConformation}(#1)}
+}
+%\newcommand{\updateParams}{\codec{UpdateParams}}
+\newcommand{\updateMoveSetParams}{\codec{UpdateMoveSetParams}}
+\newcommand{\updateAcceptParams}{\codec{UpdateAcceptanceTestParams}}
+
+
+\newcommand{\gensampler}{\codec{GenericPELSampler}}
+
+\NewDocumentCommand\energyP{gg}{
+\IfNoValueTF{#1}
+{\codec{E}}
+{\codec{E}(#1)}
+}
+
+\newcommand{\stopCond}{\codec{StopCondition}}
+
+\NewDocumentCommand\sampleConfUnif{gg}{
+\IfNoValueTF{#1}
+{\codec{SampleConformationUniformly}}
+{\codec{SampleConformationUniformly}(#1)} }
+
+\NewDocumentCommand\sampleConfMoveSet{gg}{
+\IfNoValueTF{#1}
+{\codec{SampleConformationWithMoveSet}}
+{\codec{SampleConformationWithMoveSet}(#1,#2)}}
+
+% exploration parameters
+\newcommand{\tuningDelta}{\ensuremath{\lambda_{\delta}}}
+\newcommand{\tuningTemp}{\ensuremath{\lambda_T}}
+
+\newcommand{\boundDist}{\tau_d}
+\newcommand{\boundEner}{\tau_E}
+
+
+% fc: used to be \lrmsd: conflict with the one from sty-abs
+\newcommand{\lrmsdBP}[2]{{\text{l-rmsd}}(#1,#2)}
+\newcommand{\rmsdd}{\ensuremath{RMSD_d}\xspace}
+\newcommand{\rmsdcoord}{\ensuremath{RMSD_c}\xspace}
+
+
+% aligned conformations
+\newcommand{\alignedConf}[1]{\tilde{#1}}
+\newcommand{\alignedconf}[1]{\tilde{#1}}
+
+% Minimum Spanning Forests analysis
+\newcommand{\msfavewatoc}{\overline{w}^{MSF}_{A\rightarrow C}}
+\newcommand{\msfavewctoa}{\overline{w}^{MSF}_{C\rightarrow A}}
+%\newcommand{\msfavewatoc}{\overline{w}^{MSF}_{1\rightarrow 2}}
+%\newcommand{\msfavewctoa}{\overline{w}^{MSF}_{2\rightarrow 1}}
+\newcommand{\msfavewa}{\overline{w}^{MSF}_{1\rightarrow 2}}
+\newcommand{\msfavew}{\overline{w}^{MSF}_{2\rightarrow 1}}
+
+
+
+%% various samplers
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% the Metropolis Hastings family
+\newcommand{\algoMH}{\codecx{MH}}
+\newcommand{\algoMetro}{\codecx{Metropolis}}
+
+%% the BH family
+\newcommand{\algoBH}{\codecx{BH}}
+\newcommand{\algobh}{\codecx{BH}}
+
+%% the RRT family
+\newcommand{\RRT}{\codecx{RRT}}   
+\newcommand{\rrt}{\codecx{RRT}}   
+\newcommand{\algorrt}{\codecx{RRT}}   
+
+\newcommand{\algoRRT}{\codecx{RRT}}      % RRT
+\newcommand{\algoRRTS}{\codecx{RRT}$^{*}$}  % RRT for optimal path planning
+
+
+%\newcommand{\algoHY}{
+\NewDocumentCommand\algoHY{g}{%
+\IfNoValueTF{#1}
+{\codecx{Hybrid}}
+{\codecx{Hybrid-switch}-{#1}}
+}
+\NewDocumentCommand\algohybrid{g}{%
+\IfNoValueTF{#1}
+{\codecx{Hybrid}}
+{\codecx{Hybrid-switch}-{#1}}
+}
+
+
+
+%\newcommand{\algoARRTS}{\codecx{RRT}^{*}} 
+\newcommand{\algoARRT}{\codecx{AT-RRT}} % anytime RRT
+
+%% the TRRT family
+\newcommand{\algoTRRT}{\codecx{T-RRT}}
+\newcommand{\algoTRRTS}{\codecx{T-RRT}$^{*}$}
+\newcommand{\algoMTRRT}{\codecx{Multi-T-RRT}}
+
+\newcommand{\algoMdanalysis}{\codecx{mdanalysis}}
+
+\newcommand{\algoCMAES}{\codecx{CMA-ES}}
+
+
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%  EMD and landscape-analysis
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+\newcommand{\epl}{\text{EPL}}
+\newcommand{\eplPath}{\text{EPL}_{path}}
+\newcommand{\eplRand}{\text{EPL}_{rand.}}
+
+%% masses in transport plans
+\newcommand{\wpp}[1]{w_{p_{#1}}}
+\newcommand{\wqq}[1]{w_{q_{#1}}}
+\newcommand{\wrr}[1]{w_{r_{#1}}}
+
+%%\newcommand{\distij}{d_{ij}}
+\NewDocumentCommand\distij{g}{%
+\IfNoValueTF{#1}
+{d_{ij}}
+{d_{#1}}
+}
+\newcommand{\distjk}{\distij{jk}}
+\newcommand{\distik}{\distik{ik}}
+
+
+%\newcommand{\flowij}{f_{ij}}
+\NewDocumentCommand\flowij{g}{%
+\IfNoValueTF{#1}
+{f_{ij}}
+{f_{#1}}
+}
+\newcommand{\flowjk}{g_{jk}}
+\newcommand{\flowik}{h_{jk}}
+\newcommand{\flowijk}{b_{ijk}}
+
+
+
+\newcommand{\PELsource}{\text{PEL}_{s}}
+\newcommand{\PELdemand}{\text{PEL}_{d}}
+
+% \newcommand{\PELsourcemin}[1]{m^{(s)}_{#1}}
+% \newcommand{\PELdemandmin}[1]{m^{(d)}_{#1}}
+\newcommand{\PELsourcemin}[1]{s_{#1}}
+\newcommand{\PELdemandmin}[1]{d_{#1}}
+
+\newcommand{\basinof}[1]{B(#1)}
+
+\newcommand{\flowSD}[2]{\text{Flow}(#1, #2)}
+% source and demand basins weights
+\newcommand{\sbasinw}{w^{(s)}_i}
+\newcommand{\dbasinw}{w^{(d)}_j}
+
+% EMD: with and without connectivity constraints
+\newcommand{\algoEMDLP}{\codecx{Alg-EMD-LP}}
+\newcommand{\algoemdlp}{\codecx{Alg-EMD-LP}}
+
+\newcommand{\algoEMDCCCG}{\codecx{Alg-EMD-CCC-G}}
+\newcommand{\algoemdcccg}{\codecx{Alg-EMD-CCC-G}}
+
+\newcommand{\algoEMDCCCGI}{\codecx{Alg-EMD-CCC-G-I}}
+\newcommand{\algoemdcccgi}{\codecx{Alg-EMD-CCC-G-I}}
+
+\newcommand{\algoEMDCCCGS}{\codecx{Alg-EMD-CCC-GS}}
+\newcommand{\algoemdcccgs}{\codecx{Alg-EMD-CCC-GS}}
+
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+% \begin{comment}
+% \newcommand{\totflow}{F^{\text{Tot.}}}
+% \newcommand{\totflowemdlp}{F^{\text{Tot.}}_{\text{EMD-LP}}}
+
+% % costs for problems .. not algorithms
+% \newcommand{\totcostemdlp}{d_{\text{EMD-LP}}}
+% \newcommand{\totcostemdcc}{d_{\text{EMD-CC}}} 
+
+% % total flow computed by greedy
+% \newcommand{\totflowemdcccg}{F^{\text{Tot.}}_{\algoemdcccg}}
+% \newcommand{\totcostemdcccg}{d_{\text{\algoEMDCCCG}}}
+
+% % total flow associated to solutions of problems
+% \newcommand{\totflowp}{F^{\text{Tot.}}}
+% \newcommand{\totflowpemdlp}{F^{\text{Tot.}}_{\text{EMD-LP}}}
+% \newcommand{\totflowpemdcc}{F^{\text{Tot.}}_{\text{EMD-CC}}}
+
+% % costs for problems .. not algorithms
+% \newcommand{\totcostpemdcc}{C^{\text{Tot.}}_{\text{EMD-CC}}} 
+% \end{comment}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+%% pb or algo: ^ ;;; Tot: _
+%% _{\text{Tot.}}
+
+%% generic: flow, cost, dist
+% \newcommand{\totflowG}{F_{\text{Tot.}}}
+% \newcommand{\totcostG}{C_{\text{Tot.}}}
+
+%% problems
+\newcommand{\pbEMD}{\codecx{EMD}}
+\newcommand{\pbemd}{\codecx{EMD}}
+
+\newcommand{\pbEMDCC}{\codecx{EMD-CC}}
+\newcommand{\pbemdcc}{\codecx{EMD-CC}}
+
+\newcommand{\pbEMDCCC}{\codecx{EMD-CCC}}
+\newcommand{\pbemdccc}{\codecx{EMD-CCC}}
+
+\newcommand{\pbEMDFCC}{\codecx{EMD-FCC}}
+\newcommand{\pbemdfcc}{\codecx{EMD-FCC}}
+
+
+%% EMD LP: problem
+\newcommand{\numedgesPemd}{M_{\text{EMD}}}
+\newcommand{\flowPemd}{F_{\text{EMD}}}
+\newcommand{\costPemd}{C_{\text{EMD}}}
+\newcommand{\distPemd}{d_{\text{EMD}}}
+
+% below I keep -LP to stress the LP nature of the pb
+\newcommand{\flowemdlp}{F_{\text{EMD-LP}}}
+\newcommand{\costemdlp}{C_{\text{EMD-LP}}}
+\newcommand{\distemdlp}{d_{\text{EMD-LP}}}
+
+%% EMD CC: problem
+\newcommand{\numedgesPemdcc}{M_{\text{EMD-CC}}}
+\newcommand{\flowPemdcc}{F_{\text{EMD-CC}}}
+\newcommand{\costPemdcc}{C_{\text{EMD-CC}}}
+\newcommand{\distPemdcc}{d_{\text{EMD-CC}}}
+
+%% EMD FCC: problem
+\newcommand{\numedgesPemdfcc}{M_{\text{EMD-FCC}}}
+\newcommand{\flowPemdfcc}{F_{\text{EMD-FCC}}}
+\newcommand{\costPemdfcc}{C_{\text{EMD-FCC}}}
+\newcommand{\distPemdfcc}{d_{\text{EMD-FCC}}}
+\newcommand{\maximumdegreePemdfcc}{D_{\text{EMD-FCC}}}
+
+%% EMD CCC: problem
+\newcommand{\numedgesPemdccc}{M_{\text{EMD-CCC}}}
+\newcommand{\flowPemdccc}{F_{\text{EMD-CCC}}}
+\newcommand{\costPemdccc}{C_{\text{EMD-CCC}}}
+\newcommand{\distPemdccc}{d_{\text{EMD-CCC}}}
+\newcommand{\maximumdegreePemdccc}{D_{\text{EMD-CCC}}}
+
+%% EMD CCC: algo
+\newcommand{\numedgesAemdccc}{M_{\algoemdcccg}}
+\newcommand{\flowAemdccc}{F_{\algoemdcccg}}
+\newcommand{\costAemdccc}{C_{\algoemdcccg}}
+\newcommand{\distAemdccc}{d_{\algoemdcccg}}
+
+\newcommand{\ratiosymFlow}{\ensuremath{r_{sym}^{F}}}
+\newcommand{\ratiosymCost}{\ensuremath{r_{sym}^{C}}}
+
+
+% \newcommand{\ratioVCC}{V^{\text{c.c.}}}
+% \newcommand{\ratioECC}{E^{\text{c.c.}}}
+\newcommand{\ratioVCC}{\ensuremath{r_V^{\text{c.c.}}}}
+\newcommand{\ratioECC}{\ensuremath{r_E^{\text{c.c.}}}}
+
+% run time in seconds
+\newcommand{\runTimeS}{t_s}
+
+%\newcommand{\ratiocost}{r^{\text{sym.}}_{\text{Cost}}}
+%\newcommand{\ratioflow}{r^{\text{sym.}}_{\text{Flow}}}
+% % percentage of flow
+% \newcommand{\percFlow}{\%_{\text{flow}}}
+
+% % percentage of vertices for which the connectivity constraint is true
+% \newcommand{\percVCCTrue}{\%_{\text{edges}_{\text{V}}}}
+
+% % percentage of edges for which the connectivity constraint is true
+% \newcommand{\percECCTrue}{\%_{\text{edges}_{\text{E}}}}
+
+\newcommand{\relSize}{RS}
+
+%% Persistence paper with David Wales
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand{\ebarrier}{\ensuremath{\Delta E_{\,\rm KS}}\xspace}
+
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%  Rigid blocks (Romain)
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% motif spec modes
+\newcommand{\rmsdmodeseq}{RMSD\_MODE\_SEQ\xspace}
+\newcommand{\rmsdmodemotif}{RMSD\_MODE\_MOTIF\xspace}
+
+% \newcommand{\motifa}[1]{M^{(A)}_{#1}} % motif on A
+% \newcommand{\motifb}[1]{M^{(B)}_{#1}} % motif on B
+\NewDocumentCommand\motifAB{g}{\IfNoValueTF{#1}{M^{(AB)}}{M^{(AB)}_{#1}}}
+\NewDocumentCommand\motifab{g}{\IfNoValueTF{#1}{M^{(AB)}}{M^{(AB)}_{#1}}}
+
+\NewDocumentCommand\motifa{g}{\IfNoValueTF{#1}{M^{(A)}}{M^{(A)}_{#1}}}
+\NewDocumentCommand\motifb{g}{\IfNoValueTF{#1}{M^{(B)}}{M^{(B)}_{#1}}}
+
+
+\newcommand{\motifacc}[1]{C^{(A)}_{#1}} % motif c.c. on A
+\newcommand{\motifbcc}[1]{C^{(B)}_{#1}} % motif c.c. on B
+
+
+\NewDocumentCommand\pconsSeq{gg}{%
+  \IfNoValueTF{#1}
+  {PCS}
+  {PCS_{\leq #2}^{#1}}
+}
+
+\NewDocumentCommand\consSeq{g}{%
+\IfNoValueTF{#1}{CS}
+{CS^{(#1; D)}}
+}
+
+\NewDocumentCommand\consSS{g}{%
+\IfNoValueTF{#1}
+{CSS}
+{CSS^{(#1, D)}}
+}
+
+\NewDocumentCommand\pconsSS{ggg}{%
+\IfNoValueTF{#1}
+{PCSS}
+{PCSS_{\leq #2, \geq #3}^{(#1; D)}
+}}
+
+
+
+\newcommand{\msaSeq}{\ensuremath{\text{MSA}^\text{Seq.}}\xspace}
+\newcommand{\msaMot}{\ensuremath{\text{MSA}^\text{Mot.}}\xspace}
+\newcommand{\msaHyb}{\ensuremath{\text{MSA}^\text{Hyb.}}\xspace}
+
+\newcommand{\hmmSeq}{\ensuremath{\text{HMM}^\text{Seq.}}\xspace}
+\newcommand{\hmmMot}{\ensuremath{\text{HMM}^\text{Mot.}}\xspace}
+\newcommand{\hmmHyb}{\ensuremath{\text{HMM}^\text{Hyb.}}\xspace}
+
+%\newcommand{\scoreij}{s_{i,j}}
+\NewDocumentCommand\scoreij{g+g}{%
+\IfNoValueTF{#2}
+{s_{ij}}
+{s_{#1, #2}}
+}
+
+
+\newcommand{\distABij}[3]{d^{#1}_{#2,#3}}
+\newcommand{\distaij}{\distABij{A}{i}{j}}
+\newcommand{\distbij}{\distABij{B}{i}{j}}
+\newcommand{\aaAi}[1]{A_{(#1)}}
+\newcommand{\aaBi}[1]{B_{(#1)}}
+
+%\newcommand{\SAMAi}[1]{\text{SAM}^{(A)}_{#1}}
+%\newcommand{\SAMBi}[1]{\text{SAM}^{(B)}_{#1}}
+\newcommand{\SFDAi}[1]{\text{SFD}^{(A)}_{#1}}
+\newcommand{\SFDBi}[1]{\text{SFD}^{(B)}_{#1}}

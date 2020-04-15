@@ -1,27 +1,36 @@
-#include <SBL/Models/Conformation_traits_vector.hpp>
-#include <SBL/Models/Conformation_traits_with_covalent_structure.hpp>
-#include <SBL/Models/Conformation_traits_with_implicit_height.hpp>
-#include <SBL/Models/Conformations_file_loader.hpp>
-#include <SBL/Models/Unit_system_traits_for_potential_energy.hpp>
-#include <SBL/Models/Unit_system_traits_none_AKMA.hpp>
-
-#include <SBL/CSB/Particle_info_for_force_field.hpp>
-#include <SBL/CSB/Molecular_covalent_structure.hpp>
-#include <SBL/IO/Molecular_covalent_structure_loader_from_PDB.hpp>
-
-#include <SBL/IO/Potential_energy_parameters.hpp>
+#ifndef _FORCE_FIELD_ATOMIC_TRAITS_HPP_
+#define _FORCE_FIELD_ATOMIC_TRAITS_HPP_
 
 #include <CGAL/Cartesian_d.h>
 #include <CGAL/Cartesian.h>
 
+#include <SBL/Models/Conformation_traits_vector.hpp>
+#include <SBL/Models/Conformation_traits_with_covalent_structure.hpp>
+#include <SBL/Models/Conformation_traits_with_implicit_height.hpp>
+#include <SBL/Models/Conformations_file_loader.hpp>
+
+#include <SBL/Models/Atom_with_hierarchical_info_traits.hpp>
+
+#include <SBL/Models/Unit_system_traits_for_potential_energy.hpp>
+#include <SBL/Models/Unit_system_traits_none_AKMA.hpp>
+
+#include <SBL/IO/Potential_energy_parameters.hpp>
+
 #include <boost/random.hpp>
 #include <boost/generator_iterator.hpp>
 
+#include <SBL/CSB/Molecular_covalent_structure.hpp>
+#include <SBL/CSB/Molecular_covalent_structure_builder_for_proteins.hpp>
+#include <SBL/IO/Molecular_covalent_structure_loader_from_PDB.hpp>
+
+#include <SBL/CSB/Particle_info_for_proteins.hpp>
+
 #include <SBL/CSB/Molecular_potential_energy_structure_parameters_traits_default.hpp>
 #include <SBL/CSB/Molecular_potential_energy_structure_parameters_traits_optimal.hpp>
+
 #include "Conformation_to_PDB.hpp"
 
-template < template <typename CS, typename C, typename PEP, typename PEPL> typename TForceFieldFunctionTraits>
+template < template <typename CS, typename C, typename PEP, typename PEPL> class TForceFieldFunctionTraits>
 class T_Force_field_atomic_traits
 {
 
@@ -31,21 +40,21 @@ public:
   typedef CGAL::Cartesian_d<FT>                                         K;
 
   //Covalent Structure definition
-  typedef SBL::CSB::Particle_info_for_force_field                       Particle_info;
+  typedef SBL::Models::T_Atom_with_hierarchical_info_traits<>           Particle_traits;
+  typedef SBL::CSB::T_Particle_info_for_proteins<Particle_traits>       Particle_info;
   typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info>       Covalent_structure_base;
   typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins
   <Covalent_structure_base>                                             Covalent_structure_builder;
   typedef SBL::IO::T_Molecular_covalent_structure_loader_from_PDB
-  <Covalent_structure_base, Covalent_structure_builder>                 Covalent_structure_loader;
+  <Particle_traits, Covalent_structure_base, Covalent_structure_builder>Covalent_structure_loader;
 
   //Potential Energy Parameters definition
-  typedef SBL::Models::T_Unit_system_traits_none_AKMA<FT>               UST_base;
+  typedef SBL::Models::T_Unit_system_traits_none_AKMA<FT>             UST_base;
   typedef SBL::Models::T_Unit_system_traits_for_potential_energy
-  <UST_base>                                                            Unit_system_traits;
+  <UST_base>                                                          Unit_system_traits;
   
   typedef SBL::IO::T_Potential_energy_parameters
-  <Covalent_structure_base, Unit_system_traits,
-   SBL::IO::T_Get_particle_name_default<Covalent_structure_base>, FT>   Potential_energy_parameters_loader_base;
+  <Covalent_structure_base, Unit_system_traits, FT> Potential_energy_parameters_loader_base;
 
   class Potential_energy_parameters_loader : public Potential_energy_parameters_loader_base
   {
@@ -165,7 +174,7 @@ public:
     inline FT operator()(double* const C)const
     {
       std::vector<FT> coords;
-      for(unsigned i = 0; i < s_SE->get_number_of_modeled_particles()*3; i++)
+      for(unsigned i = 0; i < s_SE->get_number_of_embedded_particles()*3; i++)
 	coords.push_back(C[i]);
       Conformation s;
       Conformation_traits::build(coords.size(), coords.begin(), coords.end(), s);
@@ -219,7 +228,7 @@ public:
     inline void operator()(FT* const C, FT* G)const
     {
       std::vector<FT> coords;
-      for(unsigned i = 0; i < s_SG->get_number_of_modeled_particles()*3; i++)
+      for(unsigned i = 0; i < s_SG->get_number_of_embedded_particles()*3; i++)
 	coords.push_back(C[i]);
       Conformation s;
       Conformation_traits::build(coords.size(), coords.begin(), coords.end(), s);
@@ -248,7 +257,7 @@ public:
   public:
     inline ELSampleType operator()(void)
     {
-      std::vector<typename K::FT> cc(s_S->get_number_of_modeled_particles()*3, 0);
+      std::vector<typename K::FT> cc(s_S->get_number_of_embedded_particles()*3, 0);
       std::vector<typename Covalent_structure::Particle_rep> molecules;
       s_S->get_molecules(std::back_inserter(molecules));
       for(std::size_t i = 0; i < molecules.size(); i++)
@@ -282,10 +291,11 @@ public:
 	    typename Covalent_structure::Particle_rep p = particles[i];
 	    int pp = s_S->get_model_position(p);
 	    
-	    //if the first iteration takes only N, C and CA to go through the backbone as a linear path
+	    //if the first iteration, takes only N, C and CA to go through the backbone as a linear path
 	    if(first && !(s_S->get_particle_info(p).atom_name.compare("N") == 0 ||
 			  s_S->get_particle_info(p).atom_name.compare("C") == 0 ||
-			  s_S->get_particle_info(p).atom_name.compare("CA") == 0))
+			  s_S->get_particle_info(p).atom_name.compare("CA") == 0 ||
+			  s_S->get_particle_info(p).atom_name.compare("CH3") == 0))
 	      {
 		unvisited.push_back(p);
 		continue;
@@ -299,7 +309,7 @@ public:
 	      }
 
 	    //Find a second particle that is ensured to be already
-	    //modeled. Assert that one is found.
+	    //embedded. Assert that one is found.
 	    typename Covalent_structure::Incident_bonds_iterator jt = s_S->incident_bonds_begin(p);
 	    while(jt != s_S->incident_bonds_end(p) &&
 		  (visited.find(s_S->get_particle_rep(*jt, 1)) == visited.end()))
@@ -328,7 +338,7 @@ public:
 	      }
 
 	    //Find a third particle that is ensured to be already
-	    //modeled. Assert that one is found.
+	    //embedded. Assert that one is found.
 	    jt = s_S->incident_bonds_begin(q);
 	    while(jt != s_S->incident_bonds_end(q) &&
 		  (visited.find(s_S->get_particle_rep(*jt, 1)) == visited.end() ||
@@ -366,7 +376,7 @@ public:
 
 
 	    //Find a fourth particle that is ensured to be already
-	    //modeled. Assert that one is found.
+	    //embedded. Assert that one is found.
 	    jt = s_S->incident_bonds_begin(r);
 	    while(jt != s_S->incident_bonds_end(r) &&
 		  (visited.find(s_S->get_particle_rep(*jt, 1)) == visited.end() ||
@@ -429,8 +439,10 @@ public:
 	  }
 
 	first = false;
-	if(nb_unvisited == unvisited.size())
+	if(nb_unvisited == unvisited.size()){
+	  std::cerr << std::endl << "Error in random generator : unable to build " << nb_unvisited << " atoms " << std::endl;
 	  exit(EXIT_FAILURE);
+	}
       }
 
     }
@@ -439,17 +451,17 @@ public:
 
 };
 
-template < template <typename CS, typename C, typename PEP, typename PEPL> typename TForceFieldFunctionTraits>
+template < template <typename CS, typename C, typename PEP, typename PEPL> class TForceFieldFunctionTraits>
 template<class ELSampleType>
 typename T_Force_field_atomic_traits<TForceFieldFunctionTraits>::Covalent_structure*
 T_Force_field_atomic_traits<TForceFieldFunctionTraits>::T_Conformation_random_generator<ELSampleType>::s_S = NULL;
-template < template <typename CS, typename C, typename PEP, typename PEPL> typename TForceFieldFunctionTraits>
+template < template <typename CS, typename C, typename PEP, typename PEPL> class TForceFieldFunctionTraits>
 typename T_Force_field_atomic_traits<TForceFieldFunctionTraits>::Covalent_structure*
 T_Force_field_atomic_traits<TForceFieldFunctionTraits>::Energy_evaluator::s_SE = NULL;
-template < template <typename CS, typename C, typename PEP, typename PEPL> typename TForceFieldFunctionTraits>
+template < template <typename CS, typename C, typename PEP, typename PEPL> class TForceFieldFunctionTraits>
 typename T_Force_field_atomic_traits<TForceFieldFunctionTraits>::Covalent_structure*
 T_Force_field_atomic_traits<TForceFieldFunctionTraits>::Gradient_evaluator::s_SG = NULL;
-template < template <typename CS, typename C, typename PEP, typename PEPL> typename TForceFieldFunctionTraits>
+template < template <typename CS, typename C, typename PEP, typename PEPL> class TForceFieldFunctionTraits>
 std::string
 T_Force_field_atomic_traits<TForceFieldFunctionTraits>::Potential_energy_parameters_loader::s_force_field = "amber";
 
@@ -466,21 +478,28 @@ namespace SBL
     {
       for(std::size_t n = 1; n <= Conformation_traits::dimension(C)/3; n++)
 	{
-	  int N = s_S->get_particles()[n-1].res_id;
-	  if(N < 10)
+	  if(n < 10)
 	    out << "ATOM      ";
-	  else if(N < 100)
+	  else if(n < 100)
 	    out << "ATOM     ";
-	  else if(N < 1000)
+	  else if(n < 1000)
 	    out << "ATOM    ";
-	  else if(N < 10000)
+	  else if(n < 10000)
 	    out << "ATOM   ";
-	  out << N << "  " << s_S->get_particles()[n-1].atom_name[0] << "   ";
+	  out << n << "  " << s_S->get_particles()[n-1].atom_name[0]<< "   ";
 	  //Some amino acids are written with a four letter code
 	  //(starting with N or C for temrinals), so we put only the
 	  //three last caracters
 	  out << s_S->get_particles()[n-1].res_name.substr(s_S->get_particles()[n-1].res_name.length()-3, 3);
-	  out << " " << s_S->get_particles()[n-1].chain_id << "        ";
+	  out << " " << s_S->get_particles()[n-1].chain_id;
+	  int N = s_S->get_particles()[n-1].res_id;
+	  if(N < 10)
+	    out << "   ";
+	  else if(N < 100)
+	    out << "  ";
+	  else if(N < 1000)
+	    out << " ";
+	  out << N << "   ";
 	  out<< std::fixed << std::setprecision(3);
 	  if(Conformation_traits::at(C, (n-1)*3) > 0)
 	    out << " ";
@@ -503,12 +522,15 @@ namespace SBL
 	  else if(CGAL::abs(Conformation_traits::at(C, (n-1)*3+2)) < 100)
 	    out << " ";
 	  out << Conformation_traits::at(C, (n-1)*3+2) << "  1.00  0.00";
+	  out << "           " << s_S->get_particles()[n-1].atom_name[0];
 	  out << std::endl;
 	}
       out << "END" << std::endl;
       return out;
-    }      
+    }
   };
   template <class CS, class Conf, class E>
   CS* T_Conformation_to_PDB<SBL::Models::T_Conformation_with_implicit_height<SBL::Models::T_Conformation_with_covalent_structure<Conf, CS>, E> >::s_S = NULL;
 }//end namespace SBL
+
+#endif

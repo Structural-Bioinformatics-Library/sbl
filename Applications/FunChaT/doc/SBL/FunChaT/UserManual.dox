@@ -1,0 +1,350 @@
+/**
+\sbl_new_Integrated_package{FunChaT, R. Tetley and F. Cazals, A package to build biased HMMs by exploiting the results of Structural motifs.}
+*/
+
+/**
+\sbl_start_package_user_manual{FunChaT}
+
+\sbl_add_logo_legend{FunChaT}
+
+\sbl_add_authors{R. Tetley and F. Cazals}
+
+\tableofcontents
+
+
+\section sec-FunChaT-goals  Goals
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+<p><b> Goals.</b>
+In this package, we consider the problem of protein function
+annotation and prediction from structural and sequence information. In
+short: given a set of polypeptide chains involved in the same
+function, we wish to:
+
+\li extract sub-sequences accounting for this function,
+
+\li use these sequences to query a database of sequences, to
+ideally find proteins with the same function.
+
+These questions are especially challenging when the sequences
+associated with the structures provided have low sequence identity --
+say < 20%.  Our solution to this problem uses the identification of
+structurally conserved motifs, see \cite cazalsyyyymultiscale
+and  \sbl_ref_package{Structural_motifs}.
+
+<p> In a nutshell, given two proteins, a <em> structural motif</em>
+consists in two sets of a.a., one on each structure, such that the
+\eql{\lrmsd} of the motif is significantly smaller than that
+associated with a global alignment between the two structures.
+
+
+<p><b> Overview of the method.</b>
+Given a (small) set of structures, our method consists of three main steps:
+
+\li (Step 1) The first step collects  structural motifs
+for all pairs of structures. See the package \sbl_ref_package{Structural_motifs}.
+
+\li (Step 2) Second, the sequences of the proteins and the
+sub-sequences of the motifs are used to compute multiple sequence
+alignments (MSA), from which profile hidden Markov models (HMM) are built.  See also the
+package \sbl_ref_package{HMMER_Wrapper}.
+
+Note that combining sub-sequences and whole sequences is meant to bias
+the MSA towards the important regions, while yet retaining information
+on linkers connecting these regions.  
+
+\li (Step 3) The HMM are used to query the database of protein
+sequences and functional annotations <a HREF="http://www.uniprot.org/">
+UniProt</a>.  The obtained hits are filtered, so as to retain the
+sequences with properties related to the function studied. See also
+the pacakge \sbl_ref_package{DB_manipulator} .
+
+
+\section sec-FunChaT-prereqs Pre-requisites
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+In the following, we detail the three steps just sketched.
+
+\subsection sec-FunChaT-structural-motifs Step 1: Structural motifs
+
+Given two proteins, a <em> structural motif</em> consists in two sets of
+a.a., one on each structure, such that the \eql{\lrmsd} of the motif is
+significantly smaller than that associated with a global alignment
+between the two structures. 
+
+Note that two proteins typically generate several motifs, which can be
+filtered using motif inclusion and statistical significance.
+See the package \sbl_ref_package{Structural_motifs} for the details.
+
+
+
+\subsection sec-FunChaT-step2 Step 2: Multiple sequence alignments, profile HMM
+
+\subsubsection sec-FunChaT-pcs Parameterized Consensus sequences
+
+Suppose the previous step yields a set \eql{\calM} of \eql{n} motifs. 
+To each structural motif \eql{m}, we asspociate its \sbl_eql{\lrmsd} ratio \eql{r}.
+We build \eql{\calR}, the set of all \sbl_eql{\lrmsd} ratios.
+
+
+\sbl_begin{definition}
+Consider a structure \eql{i \in S} together with a \eql{\lrmsd} ratio \eql{r \in
+\calR}. The parameterized consensus sequence \eql{\pconsSeq{i}{r}} is defined as the sequence
+of this structure, into which every amino-acid position not involved
+in any motif with \sbl_eql{\lrmsd} ratio less then \eql{r} is replaced by a gap.
+The set of all parameterized consensus sequences is denoted \eql{\pconsSeq}.
+\sbl_end{definition}
+
+\sbl_begin_fig{pcs_explained.png, Motifs and PCS for the Rift Valley Fever virus class II fusion protein, fig-pcs, 600}
+
+<b>a)</b>
+The structure of the Rift Valley Fever virus class II fusion protein. Residues that belong to a motif which have a \eql{\lrmsd}} ratio \eql{r \leq 0.8} are displayed as red spheres.
+
+<b>b)</b>
+The sequence associated to the structure on the left. Residues that belong to a motif which have a \eql{\lrmsd} ratio \eql{r \leq 0.8} are highlighted in red.
+
+<b>c)</b>
+The previously defined \eql{\pconsSeq{i}{r}} with \eql{i} being the class II fusion protein of RVFV and \eql{r = 0.8}.
+
+
+\sbl_end_fig
+
+
+\subsubsection sec-FunChaT-hybrid-msa Hybrid Multiple Sequence alignments and hidden Markov models
+
+From the previously defined \eql{PCS}, we compute hybrid multiple sequence
+alignments.
+To do so, for a given ratio \eql{r} and \eql{\forall i \in \calS}, we
+build \eql{PCS_{\leq r}^i}. We then instantiate the multiple sequence alignment
+with the previously built \eql{PCS} as well as the full sequence of each structure. 
+
+The multiple sequence alignment is performed using the Clustal Omega algorithm (\cite sievers2011multiple), or alternatively, the Muscle algorithm (\cite edgar2004muscle).
+
+From the hybrid multiple sequence alignment, we build 
+<a HREF="https://en.wikipedia.org/wiki/Hidden_Markov_model"> hidden Markov models</a>.
+These models are used
+to query databases (notably the \latex{\uniprot} DB). We use 
+<a HREF="http://hmmer.org/"> HMMER</a> -- see also
+<a HREF="https://en.wikipedia.org/wiki/HMMER"> HMMER </a>.
+
+
+This step is performed by using the \sbl_ref_package{HMMER_Wrapper} package.
+
+\subsection sec-FunChaT-postprocessing Step 3: Database queries and filtering
+
+Querying \latex{\uniprot} with a HMM yields a list of <em>hits</em> identified by their <em>accession codes</em> (as defined in \sbl_ref_package{DB_manipulator}). 
+
+For a given hit, we use the \sbl_ref_package{DB_manipulator} package and its DB_hits_manager.py
+module to recover the taxonomic information from the NCBI Taxonomy <a HREF="https://www.ncbi.nlm.nih.gov/taxonomy"> database </a> and its fasta sequence.
+Each hit can be filtered by an e-value which assesses its significance.
+
+To filter results, we  annotate the sequence through the
+\sbl_ref_package{Protein_sequence_annotator} package.
+
+We are now able to filter the results through a selection of taxonomic or
+sequence criterions (see \sbl_ref_package{Protein_sequence_annotator} and \sbl_ref_package{DB_manipulator} for more details).
+
+\subsection sec-FunChaT-bootstrap Bootstrapping
+
+After performing Step 3, and filtering the hits, we obtain a set of protein sequences.
+This set can be used to bootstrap the process:
+we add these new sequences to the initial set and build a new HMM.
+We use this new HMM to perform a new query.
+
+
+\section sec-FunChaT-using  Using FunChaT
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+We provide two executables: 
+
+\li The first one corresponds to the first step (described above)
+\li The second one packages both steps two and three.
+
+\subsection sec-FunChaT-using-input-step-one Step One Input: Specifications and File Types
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The main input of sbl-FunChaT-step-one.py is a folder containing the pdb files
+for each of the scrutinized structures.
+
+Note that the executable makes use of the \sbl_ref_package{Batch_manager}
+package. Default options are instantiated for \sbl_ref_package{Structural_motifs} in
+the FunChaT-default.spec file.
+The user should take the time to fine tune these options. 
+
+A computation  is launched as follows:
+
+\verbatim
+> sbl-FunChaT-step-one.py -p data/pdb -s data/FunChaT-default.spec -o results --parallel 4 
+\endverbatim
+
+
+\sbl_begin{remark}
+Regardless of the size of the input molecules,
+due to the \Apurva computation time, see  \sbl_ref_package{Apurva} ,
+the example run takes of the order of two hours on a laptop computer.
+\sbl_end{remark}
+
+
+\sbl_begin{options}
+\sbl_program_options_header{sbl-FunChaT-step-one.py}
+\sbl_program_option_string{-p, PDB files directory}
+\sbl_program_option_string{-s, Specification file for \sbl_ref_package{Structural_motifs} options}
+\sbl_program_option_string{-o, Output directory}
+\sbl_program_option_string{--parallel (Optional), Create specified number of parallel batches}
+\sbl_end{options}
+
+\anchor table-funchat-one-input-files
+
+<center>
+<table  border="1" class="image">
+
+<tr><td>File Name </td> <td> Description </td> </tr>
+
+<tr><td><a
+HREF="../demos/data/pdb/TBEV-1URZ.pdb">
+PDB File </a></td> <td> A .pdb file containing one of the processed structures. The script should be directed to a folder containing all PDB files of analyzed structures. </td></tr>
+
+<tr><td><a
+HREF="../demos/data/FunChaT-default.spec">
+Spec File </a></td> <td> A .spec file containing the specification of the run. </td></tr>
+
+</table>
+<b> Input files for the run described in section \ref sec-FunChaT-using-input-step-one .</b>
+</center>
+
+
+\subsection sec-FunChaT-using-output-step-one Step One Output: Specifications and File Types
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The output consists of a list of folders each containing the output files of the \sbl_ref_package{Structural_motifs} package. 
+
+\subsection sec-FunChaT-using-input-step-two-and-three Step Two and Three Input: Specifications and File Types
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The main input of sbl-FunChaT-step-two-and-three.py is a folder containing the results of
+\sbl_ref_package{Structural_motifs}. The results of each pairwise comparison are
+bundled in a .xml file. The file for each of these comparisons should be
+contained in an independent folder with the standard name
+sbl-structural-motifs-*-pdb-fileStructure1-pdb-fileStructure2 (as per the
+\sbl_ref_package{Batch_manager} default nomenclature).
+
+Additionally, the user should provide a file containing, for each
+structure: its full fasta sequence, its name, a residue sequence
+number range corresponding to the residues contained in the sequence.
+(See example provided in the second line of the table below.)
+
+A computation involving steps 2 and 3 is launched as follows:
+
+\verbatim
+> sbl-FunChaT-step-two-and-three.py -r results -f data/sequences.fasta -d ALL -t 0.8 -o results/hmm_results -a $UNIPROT_FASTA_DIR -u $UNIPROT_DIR -n $NCBI_DIR  
+\endverbatim
+
+Or if a user would prefer to only perform step two:
+
+\verbatim
+> sbl-FunChaT-step-two-and-three.py -r results -f data/sequences.fasta -d ALL -t 0.8 -o results/hmm_results -a $UNIPROT_FASTA_DIR -u $UNIPROT_DIR -n $NCBI_DIR --no-step-3
+\endverbatim
+
+And later step three: 
+
+\verbatim
+> sbl-FunChaT-step-two-and-three.py --hmm_res_file data/sequences.hmm  -a $UNIPROT_FASTA_DIR -u $UNIPROT_DIR -n $NCBI_DIR
+\endverbatim
+
+Note that the process can be bootstrapped: 
+
+\verbatim
+> sbl-FunChaT-step-two-and-three.py -r results -f data/sequences.fasta -d D2 -t 0.7 -o results/hmm_results -a $UNIPROT_FASTA_DIR -u $UNIPROT_DIR -n $NCBI_DIR --bootstrap 1 -m  
+\endverbatim
+
+\sbl_begin{options}
+\sbl_program_options_header{sbl-FunChaT-step-two.py}
+\sbl_program_option_string{-r, Structural motifs results directory}
+\sbl_program_option_string{-f, Fasta file containing the full sequence of all partners}
+\sbl_program_option_string{-d, (Optional) The user can further decompose the sequence
+per domain (note that the previous step must have been run using domain specification files\, see \sbl_ref_package{Structural_motifs})}
+\sbl_program_option_float{-t, The lRMSD threshold for the PCS}
+\sbl_program_option_string{-o, The directory in which the output should be dumped}
+\sbl_program_option_string{-a, The directory containing the fasta dump of the Uniprot DB}
+\sbl_program_option_string{-u, The directory containing the Sqlite Uniprot DB}
+\sbl_program_option_string{-n, The directory containing the Sqlite NCBI Taxonomy DB}
+\sbl_program_option{--no-step-3, (Optionnal) Do not perform step three of FunChaT}
+\sbl_program_option_string{--hmm_res_file, (Optionnal) Parse a previously computed HMM and perform step three of FunChaT}
+\sbl_program_option_int{--bootstrap, Perform the specified number of bootstrap steps}
+\sbl_program_option_int{-c, Use the specified number of cores for a parallel computation}
+\sbl_program_option{-m, Use the MUSCLE aligner instead of Clustal Omega}
+\sbl_end{options}
+
+\anchor table-funchat-two-input-files
+
+<center>
+<table  border="1" class="image">
+
+<tr><td>File Name </td> <td> Description </td> </tr>
+
+<tr><td><a
+HREF="../demos/results/sbl-structural-motifs-chains-kpax-pdb-pdb-fileDFV-1OK8-pdb-fileSFV-1RER/sbl-structural-motifs-chains-kpax__persistent_motifs.xml">
+XML file </a></td> <td> An .xml file containing the results of a rigid blocks run between two structures (PDB accession codes: 1OK8 and 1RER). The script should be directed to a folder containing all such comparisons. </td></tr>
+
+<tr><td><a HREF="../demos/data/sequences.fasta"> FASTA file </a></td> <td> A
+fasta file containing all the sequences in fasta format </td></tr>
+
+<tr><td><a HREF="../demos/data/sequences.hmm"> HMM file </a></td> <td> A
+previously computed HMM </td></tr>
+
+</table>
+<b> Input files for the run described in section \ref sec-FunChaT-using-input-step-two-and-three.</b>
+</center>
+
+\subsection sec-FunChaT-using-output Step Two and Three Output: Specifications and File Types
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\anchor table-funchat-output-files
+
+<center>
+<table  border="1" class="image">
+
+<tr><td>File Name </td> <td> Description </td> </tr>
+<tr><td><a
+HREF="../demos/results/hmm_results/sbl-FunChaT-all_hits.txt">
+Plain text file </a></td> <td> An .txt dump containing the list of accession codes
+obtained upon querying UniprotKB with the HMM. </td></tr>
+
+<tr><td><a HREF="../demos/results/hmm_results/sbl-FunChaT-filtered_hits_cII.txt"> Plain text file </a></td> <td> A
+.txt dump containing the list of FILTERED accession codes upon querying
+UniprotKB with the HMM. </td></tr>
+
+<tr><td><a HREF="../demos/results/hmm_results/SFV-1RER_DFV-1OK8_TBEV-1URZ.fasta"> Fasta file </a></td> <td> A .fasta file containing the sequences used to perform the MSA. </td></tr>
+
+<tr><td><a HREF="../demos/results/hmm_results/SFV-1RER_DFV-1OK8_TBEV-1URZ.aln"> Alignment </a></td> <td> A .aln file containing the Clustal alignment used to build the HMM. </td></tr>
+
+<tr><td><a HREF="../demos/results/hmm_results/SFV-1RER_DFV-1OK8_TBEV-1URZ.hmm"> HMM </a></td> <td> A file containing the built HMM. </td></tr>
+
+</table>
+<b> Output files for the run described in section \ref sec-FunChaT-using-input-step-one .</b>
+</center>
+
+\sbl_comment{\section sec-FunChaT-plugins  Visualization\, Plugins\, GUIs}
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+\section sec-FunChaT-code  Programmer's Workflow
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\sbl_begin_fig{method-pipeline.png, FunChaT: programmer's workflow, fig-workflow, 1200}
+\sbl_end_fig
+
+\section sec-FunChaT-depend  External dependencies
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+This package uses binaries from the following packages:
+
+\li \muscle : a  multiple sequence alignment program
+\li \clustalomega:   a  multiple sequence alignment program
+\li \hmmer: a biosequence analysis tool using profile hidden Markov models
+\li \phobius: a combined transmembrane topology and signal peptide
+
+
+\sbl_end_package_user_manual{FunChaT}
+*/

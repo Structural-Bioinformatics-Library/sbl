@@ -9,7 +9,7 @@ else()
   add_definitions(-DBOOST_ALL_DYN_LINK)
 endif()
 
-find_package(Boost COMPONENTS regex program_options filesystem serialization system date_time thread REQUIRED)
+find_package(Boost COMPONENTS regex program_options filesystem serialization system date_time iostreams random thread REQUIRED)
 find_package(Threads) 
 
 if(Boost_FOUND AND Threads_FOUND)
@@ -19,7 +19,7 @@ if(Boost_FOUND AND Threads_FOUND)
   link_directories(${Boost_LIBRARY_DIRS})
 
   if(SBL_COMMON_LIBS)
-    #set(SBL_COMMON_LIBS "${SBL_COMMON_LIBS} ${Boost_REGEX_LIBRARY} ${Boost_PROGRAM_OPTIONS_LIBRARY} ${Boost_FILESYSTEM_LIBRARY} ${Boost_SERIALIZATION_LIBRARY} ${Boost_SYSTEM_LIBRARY} ${Boost_DATE_TIME_LIBRARY} ${Boost_THREAD_LIBRARY}")
+    #set(SBL_COMMON_LIBS "${SBL_COMMON_LIBS} ${Boost_REGEX_LIBRARY} ${Boost_PROGRAM_OPTIONS_LIBRARY} ${Boost_FILESYSTEM_LIBRARY} ${Boost_SERIALIZATION_LIBRARY} ${Boost_SYSTEM_LIBRARY} ${Boost_DATE_TIME_LIBRARY} ${Boost_IOSTREAMS_LIBRARY} ${Boost_RANDOM_LIBRARY} ${Boost_THREAD_LIBRARY}")
     set(SBL_COMMON_LIBS "${SBL_COMMON_LIBS};${Boost_LIBRARIES}")
     #set(SBL_COMMON_LIBS "${SBL_COMMON_LIBS};${CMAKE_THREAD_LIBS_INIT};${Boost_LIBRARIES}")
   else()

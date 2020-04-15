@@ -427,9 +427,9 @@ private:
     int row;
 		for(size_t col(0); col<res_alignment.size(); ++col){
 			row = res_alignment[col];
-			if(row != -1){
+			if(row != -1)
 				align.push_back(make_pair(row, col));
-			}}
+    }
 	};
 
 	int alignment_length(){
@@ -621,9 +621,9 @@ private:
 public:
 
 	//work returns now the score in addition of the status, and has a verbose mode.
-	int work(const Particle_container& one, const Particle_container& two, std::vector< std::pair<unsigned, unsigned> >& align, double& score, bool verbose = true){
+	int work(const Particle_container& one, const Particle_container& two, std::vector< std::pair<unsigned, unsigned> >& align, double& score, unsigned verbose = 0, std::ostream& out = std::cout){
 		int status(0);
-
+		
 		//Start time counter
 		long tic_per_sec = sysconf(_SC_CLK_TCK);
 		struct tms start, end;
@@ -633,8 +633,8 @@ public:
 		status = CM1.load_particles(one, s_dthr);
 		if(status){	return 1;}
 		if(CM1.get_nb_aa() == 0 || CM1.get_nb_aa_contact() == 0){
-		  if(verbose)
-		    cout << "No residue or contact in the first protein\n";
+		  if(verbose > 1)
+		    out << "No residue or contact in the first protein\n";
 			return 1;
 		}
 
@@ -642,8 +642,8 @@ public:
 		status = CM2.load_particles(two, s_dthr);
 		if(status){	return 1;}
 		if(CM2.get_nb_aa() == 0 || CM2.get_nb_aa_contact() == 0){
-		  if(verbose)
-		    cout << "No residue or contact in the second protein\n";
+		  if(verbose > 1)
+		    out << "No residue or contact in the second protein\n";
 		        return 1;
 		}
 
@@ -679,18 +679,18 @@ public:
 		double total_time = ((double)tic2 - (double)tic1) / (double)tic_per_sec;
 
 		score = -2* UB/(nb_edge1 + nb_edge2);
-		/* if(verbose) */
+		if(verbose == 1 || verbose == 3) 
 		  {
-		    cout << "RES : score = " << score << "\n";
+		    out << "RES : score = " << score << "\n";
 		    if(disp_level >= 1){
-		      cout << "      |E1| = " << nb_edge1 <<"\n";
-		      cout << "      |E2| = " << nb_edge2 <<"\n";
-		      cout << "      UB = " << max(-LB, -UB) <<"\n";
-		      cout << "      LB = " << -UB <<"\n";
-		      cout << "      |V1| = " << nb_node1 <<"\n";
-		      cout << "      |V2| = " << nb_node2 <<"\n";
-		      cout << "      #aligned node = " << alignment_length() << "\n";
-		      cout << "      T(sec) = " << total_time <<"\n\n";
+		      out << "      |E1| = " << nb_edge1 <<"\n";
+		      out << "      |E2| = " << nb_edge2 <<"\n";
+		      out << "      UB = " << max(-LB, -UB) <<"\n";
+		      out << "      LB = " << -UB <<"\n";
+		      out << "      |V1| = " << nb_node1 <<"\n";
+		      out << "      |V2| = " << nb_node2 <<"\n";
+		      out << "      #aligned node = " << alignment_length() << "\n";
+		      out << "      T(sec) = " << total_time <<"\n\n";
 		    }
 		  }
 		//WARNING: do not fill anymore related to the res id,
@@ -804,7 +804,7 @@ public:
 		int tic2 = times(&end);
 		double total_time = ((double)tic2 - (double)tic1) / (double)tic_per_sec;
 
-		cout << "RES : score = " << -2* UB/(nb_edge1 + nb_edge2) << "\n";
+    cout << "RES : score = " << -2* UB/(nb_edge1 + nb_edge2) << "\n";
 		if(disp_level >= 1){
 			cout << "      |E1| = " << nb_edge1 <<"\n";
 			cout << "      |E2| = " << nb_edge2 <<"\n";
@@ -847,3 +847,5 @@ int T_Apurva<ParticleContainer>::s_n_limit_param = 10000000;
 
 template<class ParticleContainer>
 float T_Apurva<ParticleContainer>::s_t_limit = 3600.;
+
+//XRT NB: IN PREVIOUS CODE, N LIMIT PARAM AND ITER LIMIT WERE SWITCHED!!!

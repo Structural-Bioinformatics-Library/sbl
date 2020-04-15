@@ -30,6 +30,7 @@
 #include <CGAL/centroid.h>
 #include <boost/program_options/options_description.hpp>
 #include <boost/serialization/vector.hpp>
+#include <boost/iterator/filter_iterator.hpp>
 #include <string>
 
 /**
@@ -73,7 +74,6 @@ namespace SBL
 
       typedef typename Molecular_system::Residue                     Residue;
 
-
       typedef typename Residue::Atom                                 Atom;
 
       typedef typename Residue::Atoms_iterator                       Atoms_iterator;
@@ -89,6 +89,7 @@ namespace SBL
         char chain;
         std::string resname;
         unsigned resid;
+        char inscode;
 
         Residue_info() {};
 
@@ -97,6 +98,7 @@ namespace SBL
           chain = res->chain_identifier();
           resname = res->residue_name();
           resid = res->residue_sequence_number();
+          inscode = res->insertion_code();
         }
 
         template <class Archive>
@@ -105,6 +107,7 @@ namespace SBL
           ar & boost::serialization::make_nvp("Chain", chain);
           ar & boost::serialization::make_nvp("Residue_name", resname);
           ar & boost::serialization::make_nvp("Residue_sequence_number", resid);
+          ar & boost::serialization::make_nvp("Insertion_code", inscode);
         }
       };
 
@@ -142,7 +145,7 @@ namespace SBL
 
     public:
 
-      void find_disulfide_bonds(void);
+      void find_disulfide_bonds(unsigned verbose=2, std::ostream& log = std::cout);
 
       template <class InputIterator>
       void add_residues(InputIterator begin, InputIterator end);
@@ -195,33 +198,29 @@ namespace SBL
     template <class ParticleTraits>
     void
     T_Disulfide_bonds_finder<ParticleTraits>::
-    find_disulfide_bonds()
+    find_disulfide_bonds(unsigned verbose, std::ostream& log)
     {
-      for(typename Structure::iterator it_one = this->m_struct.begin();
-          it_one != this->m_struct.end();
-          it_one++)
-        {
-          if(this->is_cystein(**it_one))
-            {
-              for(typename Structure::iterator it_two = it_one;
-                  it_two != this->m_struct.end();
-                  it_two++)
-                {
-                  if(it_two != it_one && this->is_cystein(**it_two))
-                    {
-                      double distance = this->compute_distance(**it_one, **it_two);
-                      // The SS Bond is about 2.05 Angstroms
-                      if(distance < 2.1)
-                        {
-                          // std::cout << "SS BOND: " << (*it_one)->residue_name() << " " << (*it_one)->residue_sequence_number()
-                          //           << " <--> " << (*it_two)->residue_name() << " " << (*it_two)->residue_sequence_number()
-                          //           << std::endl;
-                          this->record_disulfide_bond(*it_one, *it_two, distance);
-                        }
-                    }
-                }
-            }
-        }
+      std::vector<const Residue*> cysteines;
+      for(typename Structure::iterator it = this->m_struct.begin(); it != this->m_struct.end(); it++)
+	if(this->is_cystein(**it))
+	  cysteines.push_back(*it);
+
+      for(std::size_t i = 0; i < cysteines.size(); i++)
+	for(std::size_t j = i+1; j < cysteines.size(); j++)
+	  {
+	    double distance = this->compute_distance(*cysteines[i], *cysteines[j]);
+	    // The SS Bond is about 2.05 Angstroms
+	    if(distance < 2.1)
+	      {
+          if(verbose > 2 ){
+            log << "SS BOND: " << cysteines[i]->residue_name() << " " << cysteines[i]->residue_sequence_number() << cysteines[i]->insertion_code()
+                << " <--> " << cysteines[j]->residue_name() << " " << cysteines[j]->residue_sequence_number() << cysteines[i]->insertion_code()
+                << " distance: " << distance
+                << std::endl;
+          }
+          this->record_disulfide_bond(cysteines[i], cysteines[j], distance);
+	      }
+	  }
     }
 
     template <class ParticleTraits>
@@ -238,7 +237,19 @@ namespace SBL
     T_Disulfide_bonds_finder<ParticleTraits>::
     is_cystein(const Residue& res) const
     {
-      return  res.residue_name() == "CYS";
+      if(res.residue_name().compare("CYS") != 0)
+	return false;
+      //We have to check that the sulfure atom in the CYS has a model
+      //(in particular because of occupancy policies, sulfure can be
+      //discarded)
+      Atoms_const_iterator begin = res.atoms_begin();
+      Atoms_const_iterator end = res.atoms_end();
+      for(; begin != end; begin++)
+	if(begin->atom_name().compare("SG") == 0)
+	  return true;
+
+      std::cerr << "Warning : SG atom of CYS " << res.residue_sequence_number() << res.insertion_code() << " in chain " << res.chain().chain_identifier() << " has no model, the CYS will not be used in disulfide bonds calculations. Hints : check that SG is defined in the input file and that the occupancy factor is coherent with the occupancy policy." << std::endl;
+      return false;
     }
 
     template <class ParticleTraits>
@@ -266,8 +277,7 @@ namespace SBL
         {
           if(begin->atom_name().compare("SG") == 0)
             return Point_3(begin->x(), begin->y(), begin->z());
-        }
-
+        } 
       assert(false);
       return Point_3(0, 0, 0);
     }

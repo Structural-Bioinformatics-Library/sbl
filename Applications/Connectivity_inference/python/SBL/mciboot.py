@@ -55,7 +55,7 @@ from table import *
 
 
 
-##\sbl_add_package_main_class{Connectivity_inference, Minimum_connectivity_inference,
+##\sbl_add_package_main_class{Connectivity_inference, SBL::mciboot::Minimum_connectivity_inference,
 ##  A class to perform compute the solutions of a connectivity inference problem
 ##  and the analysis of the solutions returned.,
 ##  A class to perform compute the solutions of a connectivity inference problem

@@ -86,7 +86,7 @@ class SBL_package_creator:
                 rem_dir = re.search(r'(.+)\.dir$', directory)
                 if rem_dir:
                     if self.dependencies:
-                        print "\nDependencies (from %s):\n" % rem_dir.group(1)
+                        print("\nDependencies (from %s):\n" % rem_dir.group(1))
 
                     fp = open("output.txt","w")
                     proc = subprocess.Popen(['make', rem_dir.group(1)], stdout = fp, stderr = fp, preexec_fn=os.setsid)
@@ -139,52 +139,52 @@ class SBL_package_creator:
                     if self.dependencies: 
 
                         if(len(dependencies_list_core) == 0 and len(dependencies_list_models) == 0 and len(dependencies_list_external) == 0):
-                            print "No dependency"
+                            print("No dependency")
 
                         if(len(dependencies_list_core) > 0):
-                            print "-- in Core: "
+                            print("-- in Core: ")
                             for dep in dependencies_list_core:
-                                print "      Core/%s" % dep
+                                print("      Core/%s" % dep)
 
                         if(len(dependencies_list_models) > 0):
-                            print "-- in Models: "
+                            print("-- in Models: ")
                             for dep in dependencies_list_models:
-                                print "      Models/%s" % dep
+                                print("      Models/%s" % dep)
 
                         if(len(dependencies_list_external) > 0):
-                            print "-- external: "
+                            print("-- external: ")
                             for dep in dependencies_list_external:
-                                print "      %s" % dep
+                                print("      %s" % dep)
 
         if self.Dependencies:
-            print "\nDependencies (from %s):\n" % self.package_name
+            print("\nDependencies (from %s):\n" % self.package_name)
             total_dependencies_list_core = sorted(set(total_dependencies_list_core))
             total_dependencies_list_models = sorted(set(total_dependencies_list_models))
             total_dependencies_list_external = sorted(set(total_dependencies_list_external))
 
             if(len(total_dependencies_list_core) == 0 and len(total_dependencies_list_models) == 0 and len(total_dependencies_list_external) == 0):
-                print "No dependency"
+                print("No dependency")
 
             if(len(total_dependencies_list_core) > 0):
-                print "-- in Core: "
+                print("-- in Core: ")
                 for dep in total_dependencies_list_core:
-                    print "      Core/%s" % dep
+                    print("      Core/%s" % dep)
 
             if(len(total_dependencies_list_models) > 0):
-                print "-- in Models: "
+                print("-- in Models: ")
                 for dep in total_dependencies_list_models:
-                    print "      Models/%s" % dep
+                    print("      Models/%s" % dep)
 
             if(len(total_dependencies_list_external) > 0):
-                print "-- external: "
+                print("-- external: ")
                 for dep in total_dependencies_list_external:
-                    print "      %s" % dep
+                    print("      %s" % dep)
 
             module_list = sorted(set(module_list))
             if(len(module_list) > 0):
-                print "\nList of Modules:\n"
+                print("\nList of Modules:\n")
                 for module in module_list:
-                    print "      %s" % module
+                    print("      %s" % module)
 
 #i################################################################################
     def list_part_packages(self, part_name):
@@ -194,12 +194,12 @@ class SBL_package_creator:
             path = path.replace("\n", "")
             rem_package_name = re.search(r'%s/(.+)' % part_name, path)
             if rem_package_name:
-                print rem_package_name.group(1)
+                print(rem_package_name.group(1))
             find_src_cmd = "find %s -mindepth 1 -maxdepth 2 -name \"*cpp\"" % path
             for src_path in os.popen(find_src_cmd).readlines():
                 rem_src_name = re.search(r'%s/src/(.+)\.cpp' % path, src_path)
                 if rem_src_name:
-                    print "-- " + rem_src_name.group(1) + ".exe"
+                    print("-- " + rem_src_name.group(1) + ".exe")
                 
             
 
@@ -207,27 +207,27 @@ class SBL_package_creator:
 #i################################################################################
     def list_core_packages(self):
 
-        print "\n###################"
-        print "#Core packages#"
-        print "###################\n"
+        print("\n###################")
+        print("#Core packages#")
+        print("###################\n")
         self.list_part_packages("Core")
 
 
 #i################################################################################
     def list_models_packages(self):
 
-        print "\n#####################"
-        print "#Models packages#"
-        print "#####################\n"
+        print("\n#####################")
+        print("#Models packages#")
+        print("#####################\n")
         self.list_part_packages("Models")
 
 
 #i################################################################################
     def list_applications_packages(self):
 
-        print "\n###########################"
-        print "#Applications packages#"
-        print "###########################\n"
+        print("\n###########################")
+        print("#Applications packages#")
+        print("###########################\n")
         self.list_part_packages("Applications")
 
 
@@ -492,7 +492,7 @@ class SBL_package_creator:
             elif self.application_group in "Integrated Analysis":
                 f.write("\\sbl_new_Integrated_package{%s, %s, Here you should put an abstract of your package}\n" % (self.package_name, self.authors))
             else:
-                print "Not an existing group ! Possible groups are \"Data Management\" \"Data Analysis\" \"Space Filling Model\" \"Conformational Analysis\" \"Assemblies\" \"Integrated Analysis\""
+                print("Not an existing group ! Possible groups are \"Data Management\" \"Data Analysis\" \"Space Filling Model\" \"Conformational Analysis\" \"Assemblies\" \"Integrated Analysis\"")
                 exit(1)
         else:
             f.write("\\sbl_new_%s_package{%s, %s, Here you should put an abstract of your package}\n" % (typeP, self.package_name, self.authors))

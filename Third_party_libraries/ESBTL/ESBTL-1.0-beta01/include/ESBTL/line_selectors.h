@@ -176,17 +176,17 @@ class PDB_line_selector_chain{
   //return the system pattern that matches the line: 0 remark, 1...n coordinates, -1 to discard
   template <class Line_format,class Occupancy_handler>
   int keep(const Line_format& line_format,const std::string& line,Occupancy_handler& occupancy){
-    if (line_format.record_type()==PDB::HELIX || line_format.record_type()==PDB::SHEET)
-      {
-	assert(line_format.get_helix_initial_chain_identifier(line) == line_format.get_helix_terminal_chain_identifier(line));
-	System_indices::iterator it = system_index_map_.find(line_format.get_helix_initial_chain_identifier(line));
-	if ( it==system_index_map_.end() ){
-	  if (keep_remaining_chains_)
-	    return max_chain_index+(keep_water_?2:1);
-	  return DISCARD;
-	}
-	return it->second;
-      }
+    /* if (line_format.record_type()==PDB::HELIX || line_format.record_type()==PDB::SHEET) */
+    /*   { */
+    /* 	assert(line_format.get_helix_initial_chain_identifier(line) == line_format.get_helix_terminal_chain_identifier(line)); */
+    /* 	System_indices::iterator it = system_index_map_.find(line_format.get_helix_initial_chain_identifier(line)); */
+    /* 	if ( it==system_index_map_.end() ){ */
+    /* 	  if (keep_remaining_chains_) */
+    /* 	    return max_chain_index+(keep_water_?2:1); */
+    /* 	  return DISCARD; */
+    /* 	} */
+    /* 	return it->second; */
+    /*   } */
     if (line_format.record_type()==PDB::ATOM || line_format.record_type()==PDB::HETATM){
       
       System_indices::iterator it=system_index_map_.find(line_format.get_chain_identifier(line));

@@ -52,7 +52,7 @@ are supposed linearly ordered, <em>crossings</em> are not allowed (see Fig. \ref
 protein structures represented by two contact maps, \Apurva computes
 the amino-acid alignment that maximizes the number of common contacts.
 More information about the solver can be found in the
-articles \cite malod2008apurva and \cite cmo-revisited-11 .
+articles \cite malod2008apurva and \cite andonov2011maximum .
 
 \subsection sec-Apurva-intro-format Format for contact maps
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -132,7 +132,7 @@ the two SSE.
 
 CMO is an NP-hard problem \cite goldman1999algorithmic .
 The algorithms used here to solve CMO provided here are presented in
-\cite malod2008apurva and \cite cmo-revisited-11 .  These algorithms
+\cite malod2008apurva and \cite andonov2011maximum .  These algorithms
 use an an integer programming model for CMO, and solve it with an an
 exact branch-and-bound algorithm with bounds obtained by a novel
 Lagrangian relaxation.

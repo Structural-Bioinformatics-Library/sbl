@@ -50,8 +50,25 @@
 #endif
 
 #ifdef SBL_WITH_GROMACS
+
+#ifndef YY
+#define SBL_UNDEFINED_YY_MACRO
+#endif
+
 #ifndef _GROMACS_XTCIO_H_
-#include <gromacs/xtcio.h>
+//#include <gromacs/xtcio.h>
+#include <gromacs/fileio/xtcio.h>
+
+//In new versions of gromacs, a YY macro is defined to be 1, messing
+//with boost/quantity using a YY template parameter. We unset it if it
+//exists and did not exist before
+#ifdef SBL_UNDEFINED_YY_MACRO
+#ifdef YY
+#undef SBL_UNDEFINED_YY_MACRO
+#undef YY
+#endif
+#endif
+
 #endif
 #endif
 
@@ -253,11 +270,13 @@ namespace SBL
       
       //! Return the number of the model used in the PDB files.
       inline unsigned get_model_number(void)const;
+      
+      static inline void set_model_number(unsigned i);
 
       //! Check that water molecules are loaded.
       inline bool is_loaded_water(void)const;
 
-      inline void set_occupancy_policy(Occ_pol policy);
+      inline void set_occupancy_policy(unsigned policy);
 
       inline void set_loaded_water(bool b);
 
@@ -504,6 +523,14 @@ namespace SBL
     }
 
     template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
+    void
+    T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::
+    set_model_number(unsigned i)
+    {
+      Self::s_model_number = i;
+    }
+
+    template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
     bool
     T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::
     is_loaded_water(void)const
@@ -514,9 +541,9 @@ namespace SBL
     template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
     void
     T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::
-    set_occupancy_policy(Occ_pol policy)
+    set_occupancy_policy(unsigned policy)
     {
-      Self::s_occupancy_policy = policy;
+      Self::s_occupancy_mode = policy;
     }
 
     template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
@@ -859,7 +886,7 @@ namespace SBL
       this->m_ensembles.push_back(Molecular_geometric_model_ensemble());
       t_fileio * in = open_xtc(file_name.c_str(), "r");
       int natoms;
-      int step;
+      int64_t step;
       float time;
       matrix box;
       rvec* x;
@@ -877,10 +904,9 @@ namespace SBL
 		  coordinates.push_back(x[i][1]);
 		  coordinates.push_back(x[i][2]);
 		}
-	      Molecular_geometric_model p(coordinates.size(), coordinates.begin(), coordinates.end());
-	      this->m_ensembles.back().push_back(this->m_builders.back()(SBL::Models::T_Conformation_traits<ConformationType>::dimension(p),
-									 SBL::Models::T_Conformation_traits<ConformationType>::begin(p),
-									 SBL::Models::T_Conformation_traits<ConformationType>::end(p)));
+	      this->m_ensembles.back().push_back(this->m_builders.back()(coordinates.size(),
+									 coordinates.begin(),
+									 coordinates.end()));
 	    }
 	  catch(std::exception e)
 	    {

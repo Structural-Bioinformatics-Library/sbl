@@ -1,7 +1,6 @@
-/** \sbl_new_SFM_package{Space_filling_model_surface_volume, F. Cazals and T. Dreyfus and S. Loriot, Space_filling_model_surface_volume is a package of applications providing
-numerically certified estimates of the surface area and of the volume
-of a model defined by a collection of balls\, e.g. a van der Waals or
-solvent accessible model.} */
+/**
+\sbl_new_SFM_package{Space_filling_model_surface_volume, F. Cazals and T. Dreyfus and S. Loriot, Space_filling_model_surface_volume is a package of applications providing numerically certified estimates of the surface area and of the volume of a model defined by a collection of balls\, e.g. a van der Waals or solvent accessible model.}
+*/
 
 /**
 \sbl_start_package_user_manual{Space_filling_model_surface_volume}
@@ -22,7 +21,7 @@ accessible models}.  The programs of \vorlumepack compute the surface
 area and the volume of a model defined by a union of balls, following
 the two aforementioned models. The underlying algorithm partitions the
 volume into the restrictions of the balls to their respective Voronoi
-cells \cite ckl-cvub-11 , exploiting properties of the
+cells \cite cazals2011computing , exploiting properties of the
 \sbl_eql{\alpha}-complex of the balls. Two points need to be stressed.
 
 Surface area and volume computations are numerically challenging,
@@ -80,13 +79,9 @@ stand-alone program.  It now embedded in the
 the \SBL .
 \sbl_end{remark}
 
-\section sec-using-vorlume Using Vorlume: Computing Surface Area and Volume of a Family of 3D Balls
+
+\section sec-vorlume-using-prereq Pre-requisites
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-This section presents the program \latex{\vorlumeET}.
-
-\subsection sec-vorlume-using-prereq Pre-requisites
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 We consider a collection of \sbl_eql{n} balls, namely \sbl_eql{
 \{B_i\}_{i=1,\dots,n}}. We assume that the coordinates of the center,
@@ -100,7 +95,7 @@ restriction \sbl_eql{R_i} of the ball as its intersection with its Voronoi
 region, that is \sbl_eql{R_i = V_i \cap B_i}. A restriction is termed \em
 exposed if it contributes to the boundary of the union.
 
-As proved in \cite ckl-cvub-11 and illustrated on Fig.
+As proved in \cite cazals2011computing and illustrated on Fig.
 \sbl_ref{fig-vorlume-restrictions, Restrictions}, it is sufficient to compute
 restrictions to report surfaces and volumes:
 
@@ -114,7 +109,7 @@ volumes, from a numerical standpoint. To understand why, it should be
 observed that two types of points are found on the boundary of a
 restriction:
 
-\li points found at the intersection of three Voronoi facets. Such points 
+\li points found at the intersection of three Voronoi facets. Such points
 are weighted circumcenters of the Delaunay triangulation of the input balls.
 These points have rational coordinates if one assumes that the input balls
 have a rational specification.
@@ -142,90 +137,51 @@ weighted circumcenters using interval arithmetic;
 \li 3: approximating boundary points and weighted circumcenters from
 their exact counterparts.
 
-In any case, a surface area or a volume is returned as an interval certified to 
-contain the exact unknown value. See \cite ckl-cvub-11 for the typical width of these
+In any case, a surface area or a volume is returned as an interval certified to
+contain the exact unknown value. See \cite cazals2011computing for the typical width of these
 intervals.
 
-\subsection sec-vorlume-using-txt-input Input : Specifications and File Types
+\section sec-using-vorlume-pdb Using Vorlume: Computing Surface Area and Volume of a Molecule
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-vorlume-using-pdb-input Main specifications
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-The main input of \latex{\vorlumeET} is a collection of balls from which the
-(power) Voronoi diagram will be computed. The file format used is a
-text file listing the balls. A basic calculation is launched as
-follows:
 
-\verbatim
-> sbl-vorlume-txt.exe -f data/spheres.txt --directory results --verbose --output-prefix --log --boundary-viewer vmd
-\endverbatim
+<b>Input.</b>
+The main input of \latex{\vorlumeEP} is a molecular structure loaded from
+a PDB file. In this case, the ESBTL library is used for deducing the
+set of balls corresponding to the molecule. Various options are
+available for tunning the set of balls representing the molecule (see
+the class SBL::Models::T_PDB_file_loader). Note that a default radius
+of \sbl_eql{1.4 \AA} is added to all atoms to define the
+\sbl_ref{def-SAS-model} of the input molecule.
 
+<b>Main options. </b>
 \sbl_begin{options}
-\sbl_program_options_header{\latex{\vorlumeET}}
-\sbl_program_option_string{-f,file listing the input family of 3D balls}
+\sbl_program_options_header{\latex{\vorlumeEP}}
+\sbl_program_option_string{-f,PDB file of the molecule to coarse grain}
 \sbl_program_option_string{--boundary-viewer,none,create a file for visualizing the boundary arcs with vmd or pymol}
 \sbl_program_option{-E,switch to more exact but longer calculations}
 \sbl_end{options}
 
-\sbl_begin{remark}
+<b>Main output. </b>
 
-The option <em>-E</em> switches to a computation
-mode using an exact representation for the intersection points on the
-boundary of the union of balls -- instead of using a representation
-based on interval arithmetic. This results in more precise surface
-areas and volumes, but a more time consuming computation--see package
-\sbl_ref_package{Union_of_balls_surface_volume_3} for more details.
+The files generated are:
 
-\sbl_end{remark}
+\li Main log file: suffix log.txt
 
-\anchor table-vorlume-txt-input-files
-<center>
-<table  border="1" class="image">
+\li VMD file displaying the boundary of the union of balls (points, circle arcs): suffix boundary.vmd
 
-<tr><td>File Name </td> <td> Description </td> </tr>
+\li Surface areas and volumes on a per ball restriction basis: suffix  surface_volumes.xml
 
-<tr><td><a HREF="../demos/data/spheres.txt"> 3D Spheres text file </a></td> <td> A list of 3D spheres (a line contains the coordinates and the radius of one sphere) </td></tr>
-</table>
-<b> Input files for the run described in section \ref sec-vorlume-using-txt-input .</b>
-</center>
+\li  Surface areas and volumes added up on a per residue basis: suffix  residues_volume.xml
 
-\subsection sec-vorlume-using-txt-output Output : Volume and Surface Areas
+\li Statistics on the alpha complex (Euler characteristic, Betti numbers): suffix  alpha_complex.xml
+
+
+\subsection sec-vorlume-using-pdb-output-visu Visualization
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-The main output is the list of volumes and surface areas per
-restriction of ball. When a ball is associated to an atom, information
-on the corresponding atom are also attached. The output volumes and
-surface areas are by default represented as floating numbers with ten
-digits, (one can switch to the interval representation with the option
-<em>-I</em>, and change the number of digits using <em>-D \<value\>
-</em>). All these data are stored in a XML file for an easy parsing
-using \sbl_ref_package{PALSE}. An example of serialization is available in the
- user manual of \sbl_ref_package{Multiple_archives_serialization}.
-
-The sum of all volumes and areas are also recorded into the log,
-together with a number of statistics (the number of simplices in the
-underlying triangulation, the number of faces on the boundary of the
-union of balls, the Betti numbers, etc..).
-
-\anchor table-vorlume-txt-output-files
-<center>
-<table  border="1" class="image">
-
-<tr><td>Preview></td><td>File Name </td> <td> Description </td></tr>
-
-<tr><td align="left" colspan="3"><b>General: log file</b></td></tr>
-
-<tr><td>\sbl_embedded_txt{../demos/results/sbl-vorlume-txt__f_spheres__alpha_0__log.txt, 150}</td> <td> <a HREF="../demos/results/sbl-vorlume-txt__f_spheres__alpha_0__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \latex{\vorlumeET} </td></tr>General
-
-<tr><td align="left" colspan="3"><b>Module boundary</b></td></tr>
-
-<tr><td>\sbl_embedded_png{../fig/sbl-vorlume-txt__f_spheres__alpha_0__boundary_vmd.png, 150}</td> <td> <a HREF="../demos/results/sbl-vorlume-txt__f_spheres__alpha_0__boundary.vmd"> Boundary vmd file </a></td> <td> Visualization state file of VMD for halfedges of the boundary of the input 3D balls </td></tr>
-
-<tr><td align="left" colspan="3"><b>Moduel surface / volume</b></td></tr>
-
-<tr><td>\sbl_embedded_xml{../demos/results/sbl-vorlume-txt__f_spheres__alpha_0__surface_volumes.xml, 150}</td> <td> <a HREF="../demos/results/sbl-vorlume-txt__f_spheres__alpha_0__surface_volumes.xml"> Surfaces-Volumes XML file </a></td> <td> Description of volumes and surface areas of the input txt file </td></tr>
-
-</table>
-<b> Output files for the runs described in section \ref sec-vorlume-using-txt-input, classified by modules -- see Fig. fig-vorlume-workflow .</b>
-</center>
 
 For visualizing the halfedges of the boundary, we recommend you to install
 VMD (see the <a HREF="http://www.ks.uiuc.edu/Research/vmd"> VMD web
@@ -235,83 +191,44 @@ may be long, but is a lot faster using the fastload VMD script
 delivered with the library (in the scripts/vmd directory).
 
 
-\section sec-using-vorlume-pdb Using Vorlume: Computing Surface Area and Volume of a Molecule
+
+\section sec-using-vorlume Using Vorlume: Computing Surface Area and Volume of a Family of 3D Balls
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-This section presents the program \latex{\vorlumeEP} . The
-pre-requisites being identical to those of \latex{\vorlumeET}, the reader
-is referred to section \ref sec-vorlume-using-prereq.
-
-
-We just note that for the particular case of an atomic model of a
-protein or protein complex, surface areas and volumes are reported on
-a per atom basis, but also for individual residues--in two different
-files.
-
-
-\subsection sec-vorlume-using-pdb-input Input : Specifications and File Types
+\subsection sec-vorlume-using-txt-input Input : Specifications and main options
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-The main input of \latex{\vorlumeEP} is a molecular structure loaded from
-a PDB file. In this case, the ESBTL library is used for deducing the
-set of balls corresponding to the molecule. Various options are
-available for tunning the set of balls representing the molecule (see
-the class SBL::Models::T_PDB_file_loader). Note that a default radius
-of \sbl_eql{1.4 \AA} is added to all atoms to define the
-\sbl_ref{def-SAS-model} of the input molecule. A basic calculation is
-launched as follows:
 
-\verbatim
-> sbl-vorlume-pdb.exe -f data/1vfb.pdb --directory results --verbose --output-prefix --log --boundary-viewer vmd
-\endverbatim
+<b>Input.</b>
+The main input of \latex{\vorlumeET} is a collection of balls from which the
+(power) Voronoi diagram will be computed. The file format used is a
+text file listing the balls (x y z radius).
 
+
+<b>Main options. </b>
 \sbl_begin{options}
-\sbl_program_options_header{\latex{\vorlumeEP}}
-\sbl_program_option_string{-f,PDB file of the molecule to coarse grain}
+\sbl_program_options_header{\latex{\vorlumeET}}
+\sbl_program_option_string{-f,file listing the input family of 3D balls}
 \sbl_program_option_string{--boundary-viewer,none,create a file for visualizing the boundary arcs with vmd or pymol}
 \sbl_program_option{-E,switch to more exact but longer calculations}
 \sbl_end{options}
 
-\anchor table-pdb-txt-input-files
-<center>
-<table  border="1" class="image">
+<b>Main output. </b>
+Identical to the PDB mode -- except that the file on a per residue basis is not reported.
 
-<tr><td>File Name </td> <td> Description </td> </tr>
+<b>Remarks.</b>
 
-<tr><td><a HREF="../demos/data/1vfb.pdb"> 1vfb PDB file </a></td> <td> PDB file of an Immunoglobuline-Antibody complex </td></tr>
-</table>
-<b> Input files for the run described in section \ref sec-vorlume-using-pdb-input .</b>
-</center>
+\sbl_begin{remark}
+The option <em>-E</em> switches to a computation
+mode using an exact representation for the intersection points on the
+boundary of the union of balls -- instead of using a representation
+based on interval arithmetic. This results in more precise surface
+areas and volumes, but a more time consuming computation--see package
+\sbl_ref_package{Union_of_balls_surface_volume_3} for more details.
+\sbl_end{remark}
 
-\subsection sec-vorlume-using-pdb-output Output : Volume and Surface Areas per Particle
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-The output is identical to \latex{\vorlumeET}, except that the volumes are
-classified by particle.
 
-\anchor table-vorlume-pdb-output-files
-<center>
-<table  border="1" class="image">
-
-<tr><td>Preview></td><td>File Name </td> <td> Description </td></tr>
-
-<tr><td align="left" colspan="3"><b>General: log file</b></td></tr>
-
-<tr><td>\sbl_embedded_txt{../demos/results/sbl-vorlume-pdb__annotated_names___atomic_group_radii___f_1vfb__alpha_0__log.txt, 150}</td> <td> <a HREF="../demos/results/sbl-vorlume-pdb__annotated_names___atomic_group_radii___f_1vfb__alpha_0__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \latex{\vorlumeEP} </td></tr>
-
-<tr><td align="left" colspan="3"><b>Module boundary</b></td></tr>
-
-<tr><td>\sbl_embedded_png{../fig/sbl-vorlume-pdb__annotated_names___atomic_group_radii___f_1vfb__alpha_0__boundary_vmd.png, 150}</td> <td> <a HREF="../demos/results/sbl-vorlume-pdb__annotated_names___atomic_group_radii___f_1vfb__alpha_0__boundary.vmd">  Boundary vmd file </a></td> <td> Visualization state file of VMD for halfedges of the boundary of the input 3D particles </td></tr>
-
-<tr><td align="left" colspan="3"><b>Module surface / volume</b></td></tr>
-
-<tr><td>\sbl_embedded_xml{../demos/results/sbl-vorlume-pdb__annotated_names___atomic_group_radii___f_1vfb__alpha_0__surface_volumes.xml, 150}</td> <td> <a HREF="../demos/results/sbl-vorlume-pdb__annotated_names___atomic_group_radii___f_1vfb__alpha_0__surface_volumes.xml"> Surface-Volumes XML file </a></td> <td> Description of volumes and surface areas of the input PDB file </td></tr>
-
-<tr><td>\sbl_embedded_xml{../demos/results/sbl-vorlume-pdb__annotated_names___atomic_group_radii___f_1vfb__alpha_0__residues_volume.xml, 150}</td> <td> <a HREF="../demos/results/sbl-vorlume-pdb__annotated_names___atomic_group_radii___f_1vfb__alpha_0__residues_volume.xml"> Surface-Volumes per Residue XML file </a></td> <td> Description of volumes and surface areas per residue in the input PDB file </td></tr>
-
-</table>
-<b> Output files for the runs described in section \ref sec-vorlume-using-pdb-input .</b>
-</center>
 
 \section sec-volume-plugins Visualization, Plugins, GUIs
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -356,9 +273,18 @@ T_Space_filling_model_surface_volume_traits:
 
 T_Space_filling_model_surface_volume_workflow:
 
-\anchor fig-vorlume-workflow 
+\anchor fig-vorlume-workflow
 
-\dotfile "sbl-vorlume-pdb__workflow.dot" 
+\dotfile "sbl-vorlume-pdb__workflow.dot"
+
+
+\section sec-vorlume-using-jupyter   Jupyter demo
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+See the following jupyter demos:
+
+\li <a href="../demos/Space_filling_model_surface_volume.ipynb">Jupyter notebook file</a>
+\li  \htmlinclude SBL/Space_filling_model_surface_volume/jupyter.html
 
 
 \sbl_end_package_user_manual{Space_filling_model_surface_volume}

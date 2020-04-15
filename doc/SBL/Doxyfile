@@ -228,34 +228,34 @@ TAB_SIZE               = 8
 # "Side Effects:". You can put \n's in the value part of an alias to insert
 # newlines.
 
-ALIASES                = "sbl_def_package{3}=\defgroup \1-package \1 \n @{ \brief \2 <br /> \sbl_ref_reference_manual{\1} -- \sbl_ref_user_manual{\1} . \sbl_add_authors{\3} <br /> \sbl_add_logo{\1} \n  Main classes:  \n  @}" \
-                         "sbl_new_CADS_package{3} =\sbl_def_reference_manual{\1} \n \addtogroup sbl-core-cads \n @{\n \sbl_def_package{\1, \3, \2} \n @}" \
-                         "sbl_new_GT_package{3}   =\sbl_def_reference_manual{\1} \n \addtogroup sbl-core-gt   \n @{\n \sbl_def_package{\1, \3, \2} \n @}" \
-                         "sbl_new_CSB_package{3}  =\sbl_def_reference_manual{\1} \n \addtogroup sbl-core-csb  \n @{\n \sbl_def_package{\1, \3, \2} \n @}" \
-                         "sbl_new_STATS_package{3}=\sbl_def_reference_manual{\1} \n \addtogroup sbl-core-stats\n @{\n \sbl_def_package{\1, \3, \2} \n @}" \
-                         "sbl_new_IO_package{3}   =\sbl_def_reference_manual{\1} \n \addtogroup sbl-core-io   \n @{\n \sbl_def_package{\1, \3, \2} \n @}" \
-                         "sbl_new_Models_package{3}=\sbl_def_reference_manual{\1} \n \addtogroup sbl-models\n @{ \n \sbl_def_package{\1, \3, \2} \n @}" \
-                         "sbl_new_Modules_package{3}=\sbl_def_reference_manual{\1} \n \addtogroup sbl-core-modules\n @{\n \sbl_def_package{\1, \3, \2} \n @}" \
-                         "sbl_new_SFM_package{3}=\sbl_def_reference_manual{\1} \n \addtogroup sbl-applications-sfm \n @{ \n \sbl_def_package{\1, \3, \2} \n @}" \
-                         "sbl_new_Conformational_package{3}=\sbl_def_reference_manual{\1} \n \addtogroup sbl-applications-conf \n @{ \n \sbl_def_package{\1, \3, \2} \n @}" \
-                         "sbl_new_DataM_package{3}=\sbl_def_reference_manual{\1} \n \addtogroup sbl-applications-dataM \n @{ \n \sbl_def_package{\1, \3, \2} \n @}" \
-                         "sbl_new_DataA_package{3}=\sbl_def_reference_manual{\1} \n \addtogroup sbl-applications-dataA \n @{ \n \sbl_def_package{\1, \3, \2} \n @}" \
-                         "sbl_new_Assemblies_package{3}=\sbl_def_reference_manual{\1} \n \addtogroup sbl-applications-assemblies \n @{ \n \sbl_def_package{\1, \3, \2} \n @}" \
-                         "sbl_new_Integrated_package{3}=\sbl_def_reference_manual{\1} \n \addtogroup sbl-applications-integrated \n @{ \n \sbl_def_package{\1, \3, \2} \n @}" \
-                         "sbl_start_package_user_manual{1}=\page \1-user-manual User Manual" \
-                         "sbl_end_package_user_manual{1}=" \
+ALIASES                = sbl_def_package{3}="\defgroup \1-package \1 ^^ @{ \brief \2 ^^ \sbl_ref_reference_manual{\1} -- \sbl_ref_user_manual{\1} . \sbl_add_authors{\3} ^^ \sbl_add_logo{\1} ^^  Main classes:  ^^  @}" \
+                         sbl_new_CADS_package{3}="\sbl_def_reference_manual{\1} ^^ \addtogroup sbl-core-cads ^^ @{^^ \sbl_def_package{\1, \3, \2} ^^ @}" \
+                         sbl_new_GT_package{3}="\sbl_def_reference_manual{\1} ^^ \addtogroup sbl-core-gt   ^^ @{^^ \sbl_def_package{\1, \3, \2} ^^ @}" \
+                         sbl_new_CSB_package{3}="\sbl_def_reference_manual{\1} ^^ \addtogroup sbl-core-csb  ^^ @{^^ \sbl_def_package{\1, \3, \2} ^^ @}" \
+                         sbl_new_STATS_package{3}="\sbl_def_reference_manual{\1} ^^ \addtogroup sbl-core-stats ^^ @{^^ \sbl_def_package{\1, \3, \2} ^^ @}" \
+                         sbl_new_IO_package{3}="\sbl_def_reference_manual{\1} ^^ \addtogroup sbl-core-io   ^^ @{^^ \sbl_def_package{\1, \3, \2} ^^ @}" \
+                         sbl_new_Models_package{3}="\sbl_def_reference_manual{\1} ^^ \addtogroup sbl-models ^^ @{ ^^ \sbl_def_package{\1, \3, \2} ^^ @}" \
+                         sbl_new_Modules_package{3}="\sbl_def_reference_manual{\1} ^^ \addtogroup sbl-core-modules ^^ @{^^ \sbl_def_package{\1, \3, \2} ^^ @}" \
+                         sbl_new_SFM_package{3}="\sbl_def_reference_manual{\1} ^^ \addtogroup sbl-applications-sfm ^^ @{ ^^ \sbl_def_package{\1, \3, \2} ^^ @}" \
+                         sbl_new_Conformational_package{3}="\sbl_def_reference_manual{\1} ^^ \addtogroup sbl-applications-conf ^^ @{ ^^ \sbl_def_package{\1, \3, \2} ^^ @}" \
+                         sbl_new_DataM_package{3}="\sbl_def_reference_manual{\1} ^^ \addtogroup sbl-applications-dataM ^^ @{ ^^ \sbl_def_package{\1, \3, \2} ^^ @}" \
+                         sbl_new_DataA_package{3}="\sbl_def_reference_manual{\1} ^^ \addtogroup sbl-applications-dataA ^^ @{ ^^ \sbl_def_package{\1, \3, \2} ^^ @}" \
+                         sbl_new_Assemblies_package{3}="\sbl_def_reference_manual{\1} ^^ \addtogroup sbl-applications-assemblies ^^ @{ ^^ \sbl_def_package{\1, \3, \2} ^^ @}" \
+                         sbl_new_Integrated_package{3}="\sbl_def_reference_manual{\1} ^^ \addtogroup sbl-applications-integrated ^^ @{ ^^ \sbl_def_package{\1, \3, \2} ^^ @}" \
+                         sbl_start_package_user_manual{1}="\page \1-user-manual User Manual" \
+                          sbl_end_package_user_manual{1}="" \
                          "sbl_add_authors{1}=<b>Authors:</b> <em>\1</em>" \
                          "sbl_add_logo{1}=<img src=\"../fig/\1_logo.png\" title=\"\1\" height=300 weight=300/>" \
                          "sbl_add_logo_legend{1}=<img src=\"../fig/\1_logo.png\" title=\"\1\" height=300 weight=300/><center><H1>\1</H1></center>" \
-                         "sbl_def_reference_manual{1}=\addtogroup sbl-ref-manuals \n @{ \n \defgroup \1-ref-manual \1 \n @{ \n \anchor \1-ref-manual-anchor \n @} \n @}" \
-                         "sbl_add_main_class{3}=\addtogroup \1-package \n @{ \n \li \2 : \3 \n  @}" \
-                         "sbl_add_package_main_class{4}=\addtogroup \1-ref-manual \n @{ \n \class \2 \"\" \"\" \brief \3 \n \4 \n @} \n \sbl_add_main_class{\1,\2,\3} \n \nosubgrouping" \
-                         "sbl_add_package_internal_class{2}=\addtogroup \1-ref-manual \n @{ \n \2 \n @} \n \nosubgrouping" \
-                         "sbl_add_package_internal_class{4}=\addtogroup \1-ref-manual \n @{ \n \class \2 \"\" \"\" \brief \3 \n \4 \n @} \n \nosubgrouping" \
-                         "sbl_add_module{4}=\ingroup sbl-core-modules \1-ref-manual \n @{ \n \class \2 \"\" \"\" \brief \3 \n \4 \n @} \n \sbl_add_main_class{\1,\2,\3} \n \nosubgrouping" \
-                         "sbl_add_loader{4}=\ingroup sbl-core-modules \1-ref-manual \n @{ \n \class \2 \"\" \"\" \brief \3 \n \4 \n @} \n \sbl_add_main_class{\1,\2,\3} \n \nosubgrouping" \
-                         "sbl_add_program_to_Applications{3}=\addtogroup sbl-applications \n @{ \n -- <b>\1</b> : \2 (\ref \3-package) \n @}\n" \
-                         "sbl_add_program_to_Core{3}=\addtogroup sbl-applications \n @{ \n -- <b>\1</b> : \2 (\ref \3-package) \n @}\n" \
+                          sbl_def_reference_manual{1}="\addtogroup sbl-ref-manuals ^^ @{ ^^ \defgroup \1-ref-manual \1 ^^ @{ ^^ \anchor \1-ref-manual-anchor ^^ @} ^^ @}" \
+                          sbl_add_main_class{3}="\addtogroup \1-package ^^ @{ ^^ \li \2 : \3 ^^  @}" \
+          		  sbl_add_package_main_class{4}="\addtogroup \1-ref-manual ^^ @{ ^^ \class \2 ^^ \brief \3 ^^ \4 ^^ @} ^^ \sbl_add_main_class{\1,\2,\3} ^^ \nosubgrouping" \
+                         "sbl_add_package_internal_class{2}=\addtogroup \1-ref-manual ^^ @{ ^^ \2 ^^ @} ^^ \nosubgrouping" \
+                         "sbl_add_package_internal_class{4}=\addtogroup \1-ref-manual ^^ @{ ^^ \class \2 \"\" \"\" \brief \3 ^^ \4 ^^ @} ^^ \nosubgrouping" \
+                         "sbl_add_module{4}=\ingroup sbl-core-modules \1-ref-manual ^^ @{ ^^ \class \2 \"\" \"\" \brief \3 ^^ \4 ^^ @} ^^ \sbl_add_main_class{\1,\2,\3} ^^ \nosubgrouping" \
+                         "sbl_add_loader{4}=\ingroup sbl-core-modules \1-ref-manual ^^ @{ ^^ \class \2 \"\" \"\" \brief \3 ^^ \4 ^^ @} ^^ \sbl_add_main_class{\1,\2,\3} ^^ \nosubgrouping" \
+                         sbl_add_program_to_Applications{3}="\addtogroup sbl-applications ^^ @{ ^^ -- <b>\1</b> : \2 (\ref \3-package) ^^ @}^^" \
+                         sbl_add_program_to_Core{3}="\addtogroup sbl-applications ^^ @{ ^^ -- <b>\1</b> : \2 (\ref \3-package) ^^ @}^^" \
                          "SBL=SBL" \
                          "SBLC=\ref sbl-core" \
                          "SBLM=\ref sbl-models" \
@@ -263,7 +263,7 @@ ALIASES                = "sbl_def_package{3}=\defgroup \1-package \1 \n @{ \brie
                          "sbl_ref_package{1}=\ref \1-package" \
                          "sbl_ref_package{2}=<a href=\"\2\"> \1 </a>" \
                          "sbl_ref_user_manual{1}=\ref \1-user-manual" \
-                         "sbl_ref_reference_manual{1}= \ref \1-ref-manual-anchor \"Reference Manual\" " \
+                         "sbl_ref_reference_manual{1}=\ref \1-ref-manual-anchor \"Reference Manual\" " \
                          "sfmintervor=\sbl_ref_package{Space_filling_model_interface}" \
                          "sfmbif=\sbl_ref_package{Space_filling_model_interface_finder}" \
                          "vorlumepack=\sbl_ref_package{Space_filling_model_surface_volume}" \
@@ -271,10 +271,10 @@ ALIASES                = "sbl_def_package{3}=\defgroup \1-package \1 \n @{ \brie
                          "sfmpatchcomparison=\sbl_ref_package{Space_filling_model_shelling_diagram_comparison}" \
                          "sfmballcovor=\sbl_ref_package{Space_filling_model_coarse_graining}" \
                          "palse=\sbl_ref_package{PALSE}" \
-                         "sbl_program_options_header{1}= The main options of the program \1 are:<br/>" \
-                         "sbl_program_option_header{1}= The main option of the program \1 is:<br/>" \
-                         "sbl_module_options_header{1}= The main options of the module \1 are:<br/>" \
-                         "sbl_module_option_header{1}= The main option of the module \1 is:<br/>" \
+                         sbl_program_options_header{1}=" The main options of the program \1 are:<br/>" \
+                         sbl_program_option_header{1}=" The main option of the program \1 is:<br/>" \
+                         sbl_module_options_header{1}=" The main options of the module \1 are:<br/>" \
+                         sbl_module_option_header{1}=" The main option of the module \1 is:<br/>" \
                          "sbl_program_option{2}=<b><tt>\1</tt></b>: \2<br/>" \
                          "sbl_program_option_int{2}=<b><tt>\1</tt> <em>int</em></b>: \2<br/>" \
                          "sbl_program_option_int{3}=<b><tt>\1</tt> <em>int(=\2)</em></b>: \3<br/>" \
@@ -285,7 +285,7 @@ ALIASES                = "sbl_def_package{3}=\defgroup \1-package \1 \n @{ \brie
                          "sbl_program_option_bool{2}=<b><tt>\1</tt> <em>bool</em></b>: \2<br/>" \
                          "sbl_program_option_bool{3}=<b><tt>\1</tt> <em>bool(=\2)</em></b>: \3<br/>" \
                          "sbl_applications_traits_doc_header{1}=This class defines the main types used in the modules of the workflow. It is templated by the classes of the concepts required by these modules. This design makes it possible to use the same workflow within different(biophysical) contexts to make new programs. To use the workflow \1 \, one needs to define:" \
-                         "sbl_applications_plugins_section_header{1}= The \SBL provides \VMD and \PyMOL plugins to use the programs of \1 . The plugins are accessible in the Extensions menu of \VMD or in the Plugin menu of \PyMOL . Upon termination of a calculation launched by the plugin\, the following visualizations are available:<br/>" \
+                         sbl_applications_plugins_section_header{1}=" The \SBL provides \VMD and \PyMOL plugins to use the programs of \1 . The plugins are accessible in the Extensions menu of \VMD or in the Plugin menu of \PyMOL . Upon termination of a calculation launched by the plugin\, the following visualizations are available:<br/>" \
                          "CGAL{1}=<a href=\"http://www.cgal.org\">\1</a>" \
                          "CGAL=\CGAL{CGAL}" \
                          "ESBTL{1}=<a href=\"http://esbtl.sourceforge.net\">\1</a>" \
@@ -314,7 +314,7 @@ ALIASES                = "sbl_def_package{3}=\defgroup \1-package \1 \n @{ \brie
                          "MPFR=\MPFR{MPFR}" \
                          "MPFI{1}=<a href= http://perso.ens-lyon.fr/nathalie.revol/software.html>\1</a>" \
                          "MPFI=\MPFI{MPFI}" \
-                         "Eigen{1}= <a href= http://eigen.tuxfamily.org/index.php?title=Main_Page>\1</a>" \
+                         "Eigen{1}=<a href= http://eigen.tuxfamily.org/index.php?title=Main_Page>\1</a>" \
                          "Eigen=\Eigen{Eigen}" \
                          "git{1}=<a href= https://git-scm.com/>\1</a>" \
                          "git=\git{Git}" \
@@ -348,6 +348,14 @@ ALIASES                = "sbl_def_package{3}=\defgroup \1-package \1 \n @{ \brie
                          "cplex=\cplex{CPLEX}" \
                          "seqan{1}=<a HREF=\"http://www.seqan.de\">\1</a>" \
                          "seqan=\seqan{Seqan}" \
+                         "muscle{1}=<a HREF=\"https://www.drive5.com/muscle/\">\1</a>" \
+                         "muscle=\muscle{Muscle}" \
+                         "clustalomega{1}=<a HREF=\"http://www.clustal.org/omega\">\1</a>" \
+                         "clustalomega=\clustalomega{Clustal-Omega}" \
+                         "hmmer{1}=<a HREF=\"http://www.hmmer.org\">\1</a>" \
+                         "hmmer=\hmmer{HMMER}" \
+                        "phobius{1}=<a HREF=\"http://phobius.sbc.su.se\">\1</a>" \
+                         "phobius=\phobius{Phobius}" \
                          "sage{1}=<a HREF=\"http://www.sagemath.org\">\1</a>" \
                          "sage=\sage{SAGE}" \
                          "Apurva=\sbl_ref_package{Apurva}"\
@@ -365,12 +373,12 @@ ALIASES                = "sbl_def_package{3}=\defgroup \1-package \1 \n @{ \brie
 			 "sbl_begin{1}=<div class=\"\1\">" \
                          "sbl_end{1}=</div><br/>" \
                          "sbl_comment{1}=" \
-                         "tored{1}= <b class= tored>\1</b>" \
-                         "toblue{1}= <b class= toblue>\1</b>" \
-                         "togray{1}= <b class= togray>\1</b>" \
-                         "fc{1}= \sbl_begin{red}FC says: \1\sbl_end{red}" \
-                         "td{1}= \sbl_begin{blue}TD says: \1\sbl_end{blue}" \
-                         "old{1}= <b class= strike>\1</b>" \
+                         "tored{1}=<b class= tored>\1</b>" \
+                         "toblue{1}=<b class= toblue>\1</b>" \
+                         "togray{1}=<b class= togray>\1</b>" \
+                         "fc{1}=\sbl_begin{red}FC says: \1\sbl_end{red}" \
+                         "td{1}=\sbl_begin{blue}TD says: \1\sbl_end{blue}" \
+                         "old{1}=<b class= strike>\1</b>" \
                          "sbl_label{1}=\anchor \1" \
                          "sbl_ref{1}=\ref \1" \
                          "sbl_ref{2}=\ref \1 \"\2\"" \
@@ -387,8 +395,8 @@ ALIASES                = "sbl_def_package{3}=\defgroup \1-package \1 \n @{ \brie
                          "sbl_embedded_txt{2}=<img align=\"MIDDLE\" src= ../fig/txt-file-icons.png height=\"\2\" width=\"\2\"/>" \
                          "sbl_embedded_vmd{2}=\htmlonly<iframe src= \1 height=\"\2\" width=\"\2\"></iframe>\endhtmlonly" \
                          "sbl_embedded_dot{2}=\sbl_comment{\dotfile \"\1.dot\"} \sbl_embedded_png{dot_\1.png, \2}" \
-                         "sbl_eql{1}=\f$ \1 \f$" \
-                         "eql{1}=\sbl_eql{\1}" \
+                         sbl_eql{1}="\f$\1\f$" \
+                         eql{1}="\sbl_eql{\1}" \
                          "sbl_latex{1}=\sbl_eql{\text{\1}}" \
                          "latex{1}=\sbl_latex{\1}" \
                          "sbl_eqlc{1}=<center> \f$ \1 \f$ </center>" \
@@ -1005,6 +1013,7 @@ EXCLUDE_SYMBOLS        = boost::serialization::*
 EXAMPLE_PATH           = "examples" \
                          "demos" \
                          "src" \
+                         ".." \
                          "../../../include/SBL/Models" \
                          "../../cmake/Modules"
 
@@ -1791,6 +1800,7 @@ PAPER_TYPE             = a4
 # If left blank no extra packages will be included.
 # This tag requires that the tag GENERATE_LATEX is set to YES.
 
+
 EXTRA_PACKAGES         = comment \
                          algorithm \
                          algorithmic \
@@ -1799,16 +1809,21 @@ EXTRA_PACKAGES         = comment \
                          xspace \
                          xparse \
                          nicefrac \
+			 xcolor \
                          "../macros-symbols" \
-                         "../macros-code" \
+			 "../macros-math-letters-fontified" \
+                         "../macros-algorithms-code" \
                          "../macros-SBL" \
-                         "../macros-connectivity-inference" \
-                         "../macros-probas-stats-information-theory" \
-                         "../macros-data-analysis" \
-                         "../macros-conformational-analysis" \
-                         "../macros-probas-stats-information-theory-al" \
-                         "../macros-delaunay-voronoi" \
-                         "../macros-affinity"
+                         "../macros-wp-conformational-analysis" \
+                         "../macros-wp-delaunay-voronoi" \
+                         "../macros-wp-space-filling-models" \
+                         "../macros-pap-connectivity-inference" \
+                         "../macros-pap-affinity"\
+			 "../macros-pap-data-discrepancies" \
+			 "../macros-pap-wang-landau"
+
+#                         "../macros-probas-stats-information-theory" \
+#                         "../macros-probas-stats-information-theory-al" \
 
 # The LATEX_HEADER tag can be used to specify a personal LaTeX header for the
 # generated LaTeX document. The header should contain everything until the first

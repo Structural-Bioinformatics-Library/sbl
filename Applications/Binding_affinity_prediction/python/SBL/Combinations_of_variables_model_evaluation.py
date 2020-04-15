@@ -75,7 +75,7 @@ class Permutation_pvalue(object):
         return (sum(self._comparison_operator(original_performance, null_distrib)) + 1) / (self._nb_pval_permutations + 1)
 
 
-## \sbl_add_package_main_class{Binding_affinity_prediction, Combinations_of_variables_model_evaluation,
+## \sbl_add_package_main_class{Binding_affinity_prediction, SBL::Combinations_of_variables_model_evaluation::Combinations_of_variables_model_evaluation,
 ## Builds\, evaluates and ranks statistical models from a set of variables. ,
 ##
 ## \details Given an estimator (linear regression\, knn classifier\, ...) and a
@@ -190,7 +190,7 @@ class Combinations_of_variables_model_evaluation(object):
 
 ## \sbl_add_package_internal_class{Binding_affinity_prediction, 
 ##
-## \class Overall_default_anaysis
+## \class SBL::Combinations_of_variables_model_evaluation::Overall_default_anaysis
 ##
 ## \brief Overall analysis provided in our paper. 
 ##
@@ -322,7 +322,7 @@ class Overall_default_anaysis(object):
         
 ## \sbl_add_package_internal_class{Binding_affinity_prediction, 
 ##
-## \class Per_model_default_analysis
+## \class SBL::Combinations_of_variables_model_evaluation::Per_model_default_analysis
 ##
 ## \brief Analysis for each model provided in our paper.
 ##
@@ -498,7 +498,7 @@ class Per_model_default_analysis(object):
  
 ## \sbl_add_package_internal_class{Binding_affinity_prediction, 
 ##
-## \class Per_model_binding_affinity_analysis
+## \class SBL::Combinations_of_variables_model_evaluation::Per_model_binding_affinity_analysis
 ##
 ## \brief Analysis for each model provided in our paper.
 ##

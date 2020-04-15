@@ -424,8 +424,6 @@ Later: rep is using matrices
 <b><p>And their derivatives.</b></p>
 \sbl_end{comment}
 
-\sbl_begin{blue}
-
 \section mol-coords-apps Applications
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
@@ -435,8 +433,6 @@ files (if \Gromacs is installed) into the Point-d file format. This is
 usefull for executables of the \SBL that require the Point-d file
 format as input, such as the initialization of the explorer
 application in the package \sbl_ref_package{Landscape_explorer} .
-
-\sbl_end{blue}
 
 \sbl_end_package_user_manual{Molecular_coordinates}
 */

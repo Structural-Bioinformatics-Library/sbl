@@ -102,7 +102,7 @@ class Project:
         points = open(idn + "/" + ifn_pts).readlines()
         print "Num pts read:",len(points)
 
-        cmd = "./clust.exe --points-file %s/%s -o%s --num-neighbors %s --persistence-threshold %s --split-basins --report-MSW-as-txt --no-popup" % (idn,idn,ifn_pts,self.options.k,self.options.p)
+        cmd = "./clust.exe --points-file %s/%s -o%s --num-neighbors %s --persistence-threshold %s --split-basins --report-MSW-as-txt" % (idn,idn,ifn_pts,self.options.k,self.options.p)
         print "Executing...",cmd
         #pdb.set_trace()
         os.system(cmd)

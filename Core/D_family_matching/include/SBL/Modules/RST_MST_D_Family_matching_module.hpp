@@ -79,6 +79,11 @@
 #include <boost/graph/connected_components.hpp>
 #endif
 
+// #include <boost/graph/undirected_graph.hpp>
+// #include <boost/graph/exterior_property.hpp>
+// #include <boost/graph/floyd_warshall_shortest.hpp>
+// #include <boost/graph/eccentricity.hpp>
+
 #ifndef _SBL_CADS_SOLUTION_COMPUTERS_HPP_
 #include <SBL/CADS/Solution_computers.hpp>
 #endif
@@ -115,6 +120,8 @@ namespace SBL
       typedef SBL::CADS::T_RST_Solution_computer<Intersection_graph>                       RST_Solution_computer;
 
       typedef typename boost::graph_traits<Intersection_graph>::vertex_descriptor          Intersection_graph_vertex;
+
+      typedef typename boost::graph_traits<Intersection_graph>::edge_descriptor          Intersection_graph_edge;
 
       typedef typename ModuleTraits::Cluster_writer                                        Cluster_writer;
 
@@ -176,7 +183,9 @@ namespace SBL
       inline bool check_options(std::string& message)const;
 
       //! \copydoc SBL::Modules::Module_base::statistics
-      inline void statistics(std::ostream& out){std::cout << "Found " << this->get_num_meta_clusters() << " meta-clusters" << std::endl; };
+      inline void statistics(std::ostream& out){ out << "Best solution: " << std::endl
+                                                     << "\t" << this->get_num_meta_clusters() << " meta-clusters" << std::endl
+                                                     << "\t Score: " << this->m_solution_score << std::endl; };
 
       inline std::string get_name(void) const {return "RST_MST_D_Family_matching"; };
 
@@ -245,10 +254,16 @@ namespace SBL
     void
     T_RST_MST_D_Family_matching_module<ModuleTraits>::
     run(unsigned verbose, std::ostream& out)
-    {  
+    {
       this->compute_graph_statistics();
 
-      std::cout << "Starting search" << std::endl;
+      if(verbose == 1 || verbose == 3) {
+        out << "Computed graph statistics: " << std::endl
+            << "\t Diameter: " << this->m_graph_diameter << std::endl
+            << "\t Num. components: " << this->m_num_connected_components << std::endl << std::endl
+            << "Starting search..." << std::endl;;
+      }
+
       this->find_D_family_matching();
     }
 
@@ -261,15 +276,61 @@ namespace SBL
     };
 
 
+    // template <class ModuleTraits>
+    // void
+    // T_RST_MST_D_Family_matching_module<ModuleTraits>::
+    // compute_graph_statistics()
+    // { 
+    //   //FROM BOOST
+    //   // Declare a matrix type and its corresponding property map that
+    //   // will contain the distances between each pair of vertices.
+    //   typedef typename boost::exterior_vertex_property<Intersection_graph, int> DistanceProperty;
+    //   typedef typename DistanceProperty::matrix_type DistanceMatrix;
+    //   typedef typename DistanceProperty::matrix_map_type DistanceMatrixMap;
+
+    //   // Declare the weight map so that each edge returns the same value.
+    //   typedef typename boost::constant_property_map<Intersection_graph_edge, int> WeightMap;
+
+    //   // Declare a container and its corresponding property map that
+    //   // will contain the resulting eccentricities of each vertex in
+    //   // the graph.
+    //   typedef typename boost::exterior_vertex_property<Intersection_graph, int> EccentricityProperty;
+    //   typedef typename EccentricityProperty::container_type EccentricityContainer;
+    //   typedef typename EccentricityProperty::map_type EccentricityMap;
+
+    //   // Compute the distances between all pairs of vertices using
+    //   // the Floyd-Warshall algorithm. Note that the weight map is
+    //   // created so that every edge has a weight of 1.
+    //   DistanceMatrix distances(num_vertices(*this->m_graph));
+    //   DistanceMatrixMap dm(distances, *this->m_graph);
+    //   WeightMap wm(1);
+    //   boost::floyd_warshall_all_pairs_shortest_paths(*this->m_graph, dm, weight_map(wm));
+
+    //   // Compute the eccentricities for graph - this computation returns
+    //   // both the radius and diameter as well.
+    //   int r, d;
+    //   EccentricityContainer eccs(num_vertices(*this->m_graph));
+    //   EccentricityMap em(eccs, *this->m_graph);
+    //   boost::tie(r, d) = all_eccentricities(*this->m_graph, dm, em);
+
+    //   std::cout << "radius: " << r << std::endl;
+    //   std::cout << "diamter: " << d << std::endl;
+
+    //   this->m_graph_diameter = d;
+
+    //   //std::exit(0);
+
+    // };
+
     template <class ModuleTraits>
     void
     T_RST_MST_D_Family_matching_module<ModuleTraits>::
     compute_graph_statistics()
-    {
+    { 
       std::vector<Intersection_graph_vertex> p(boost::num_vertices(*this->m_graph));
       std::vector<unsigned> w(boost::num_edges(*this->m_graph), 1);
       typename boost::graph_traits <Intersection_graph>::vertex_iterator vi, vend;
-      unsigned diameter = 0;     
+      unsigned diameter = 0;
     
       for (boost::tie(vi, vend) = boost::vertices(*this->m_graph); vi != vend; ++vi) {
         typename boost::graph_traits<Intersection_graph>::vertices_size_type d[boost::num_vertices(*this->m_graph)];
@@ -288,7 +349,7 @@ namespace SBL
           {
             if (d[i] > diameter) diameter = d[i];
           }
-    
+
       }
   
       this->m_graph_diameter = diameter;
@@ -346,8 +407,7 @@ namespace SBL
       this->m_d_solutions.update_solution(sol);
 
       //Compute the solutions for the RST
-      unsigned score = (*this->m_rst_computer)(this->s_D, this->m_d_solutions);
-      std::cout << "Score: " << score << std::endl;
+      m_solution_score = (*this->m_rst_computer)(this->s_D, this->m_d_solutions);
     };
 
     template <class ModuleTraits>

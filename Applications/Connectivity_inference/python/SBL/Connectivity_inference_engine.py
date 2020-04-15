@@ -87,7 +87,7 @@ from Connectivity_inference_data_structures import *
 
 
 
-##\sbl_add_package_main_class{Connectivity_inference, MCI_MILP_engine,
+##\sbl_add_package_main_class{Connectivity_inference, SBL::Connectivity_inference_engine::MCI_MILP_engine,
 ##  A class implementing the  Mixed Integer Linear Program (MILP) to solve
 ##  Connectivity inference problems.,
 ##  A class implementing the  Mixed Integer Linear Program (MILP) to solve

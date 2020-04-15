@@ -618,7 +618,7 @@ namespace SBL
 
 		    //std::cout << boost::format("Flow along edge %d %d: %.2f\n") % index_source % index_demand % \cumulative_flow;
 		    float distance = this->m_dist(Vertices_accessor::get_value(source, Vertices_accessor::get_rep(source, index_source)),
-						  Vertices_accessor::get_value(demand, Vertices_accessor::get_rep(source, index_demand)));
+						  Vertices_accessor::get_value(demand, Vertices_accessor::get_rep(demand, index_demand)));
 		
 		    nb_edges++;
 		    tplan.record_for_edge(index_source, index_demand, flow, distance);

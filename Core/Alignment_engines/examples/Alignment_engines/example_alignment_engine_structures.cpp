@@ -10,13 +10,13 @@
 
 #include <SBL/CSB/Alignment_engine_structures_apurva.hpp>
 
-#include "Structure.hpp"
+#include <SBL/CSB/Alignment_sequence.hpp>
 
 typedef SBL::Models::T_Atom_with_flat_info_and_annotations_traits<>            Particle_traits;
 
 typedef SBL::Models::T_PDB_file_loader<Particle_traits::Molecular_system>      Molecular_geometry_loader;
 
-typedef T_Structure<Particle_traits::Molecular_system::Residue> Structure;
+typedef SBL::CSB::T_Alignment_sequence<Particle_traits::Molecular_system::Residue> Structure;
 
 
 typedef SBL::CSB::T_Alignment_engine_structures_apurva<Structure>  Alignment_engine;

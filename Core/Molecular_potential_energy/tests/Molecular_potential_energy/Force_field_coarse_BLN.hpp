@@ -5,6 +5,7 @@
 #include <SBL/Models/Unit_system_traits_none_AKMA.hpp>
 
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
+#include <SBL/CSB/Particle_info_string.hpp>
 #include <SBL/CSB/Molecular_potential_energy_linear_structure.hpp>
 
 #include <SBL/CSB/Molecular_potential_energy.hpp>
@@ -16,7 +17,7 @@ typedef double                                                 FT;
 //typedef CGAL::Interval_nt<>                                    FT;
 
 //Covalent Structure definition
-typedef SBL::CSB::T_Molecular_covalent_structure<>                 Covalent_structure;
+typedef SBL::CSB::T_Molecular_covalent_structure<std::string>                 Covalent_structure;
 typedef T_Covalent_structure_builder_for_BLN69<Covalent_structure> Covalent_structure_builder;
 
 //Conformation definition
