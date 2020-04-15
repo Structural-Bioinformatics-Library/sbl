@@ -2,7 +2,6 @@
 #include <algorithm>
 #include <vector>
 #include <iostream>
-#include "iRRAM/lib.h"
 
 // params for 1D harmonic oscillator
 template<class K>
