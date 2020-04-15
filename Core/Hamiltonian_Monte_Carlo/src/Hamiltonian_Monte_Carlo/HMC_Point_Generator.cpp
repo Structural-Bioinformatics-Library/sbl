@@ -71,7 +71,7 @@ public:
 
         double nsteps = HMC_internal(x_proposed.data(),u_proposed.data(),A,b, dim, nbr_hyperplanes,a,dist,max_reflections);
 
-        if(!is_in_convexe(x_proposed.data(),A,b,dim,nbr_hyperplanes)){
+        if(!is_in_convexe<Kernel_DP>(x_proposed.data(),A,b,dim,nbr_hyperplanes)){
 
             for(int i = 0; i < dim; i++){
                 x_proposed[i] = x_current[i];
@@ -164,7 +164,7 @@ public:
     int a = 1;
 
     std::vector<double> x_current;
-    std::vector<double> u_current;
+    std::vector<double> u_current;static FT atan(const FT& x){return std::atan(x);}
 
     std::vector<double> x_proposed;
     std::vector<double> u_proposed;
@@ -203,6 +203,10 @@ int main(int argc, char *argv[]){
     //Sampler s("10cube_A.csv","10cube_b.csv",1,100,1);
     for(int i = 0; i < num_steps; i++){
         s.step();
+        for(int i = 0; i < s.dim; i++){
+            std::cout << s.x_current[i] << " " ;
+        }
+        std::cout << std::endl;
     }
 
     return 1;

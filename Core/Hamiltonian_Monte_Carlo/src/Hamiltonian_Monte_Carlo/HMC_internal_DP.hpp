@@ -3,8 +3,10 @@
 #include <vector>
 #include <iostream> 
 
+#include "HMC_internal.hpp"
+
 // params for 1D harmonic oscillator
-struct Params{
+/*struct Params{
     double C; // amplitude of 1D oscillation
     double w; // inverser of frequence
     double phi; // phase
@@ -47,6 +49,8 @@ bool is_in_convexe(double* pt,double* A,double* b,int dim,int nhp){
 }
 
 // input: xi: i-th coordinate of position; ui: velocity; a: spring constant
+
+
 // Out: Return a Params struct
 Params getHMCTrajParams(double xi,double ui,double a){
     Params p;
@@ -87,11 +91,7 @@ void reflect(double* u,double* n,int dim){
         u[i] = u[i] / normu;
         //std::cout << n[i] << " ";
     }
-    /*std::cout << std::endl << "u ";
-    for(int i = 0; i < dim; i++){
-        std::cout << u[i] << " ";
-    }
-    std::cout << std::endl << std::endl;*/
+
     double dotun = dot(u,n,dim);
     for(int i = 0; i < dim; i++){
         u[i] = -2*dotun*n[i] + u[i];
@@ -151,6 +151,10 @@ std::pair<double,std::vector<double>> intersectionHMCPlanes(double *x,double *u,
                     index = i;
                     t = ti;
                 }
+
+                ADD_EXECUTABLE( anyExecutable myMain.cpp )
+
+                TARGET_LINK_LIBRARIES( anyExecutable LINK_PUBLIC ${Boost_LIBRARIES}
             }
         }
         //std::cout << "index" << index << std::endl;
@@ -165,13 +169,17 @@ std::pair<double,std::vector<double>> intersectionHMCPlanes(double *x,double *u,
         
         return {t,n};
     }
+}*/
+
+int HMC_internal(double *x,double *u,double* A,double* b, int dim, int nhp,double a,double dist,int max_reflections){
+    return T_HMC_internal<Kernel_DP>(x,u, A,b,dim,nhp,a,dist,max_reflections);
 }
 
 // main function -- written in a recursive fashion
 // See algorithm 3 in draft
 // todo rename HMC_real_RAM
 // todo introduce dist_to_K_threshold 0.0000001
-int HMC_internal(double *x,double *u,double* A,double* b, int dim, int nhp,double a,double dist,int max_reflections){
+/*int HMC_internal(double *x,double *u,double* A,double* b, int dim, int nhp,double a,double dist,int max_reflections){
 
     int nsteps = 0;
     //updateTrajNoReflection(x,u,a,dist,dim);
@@ -222,3 +230,4 @@ int HMC_DP(std::vector<double>& x,std::vector<double>& u,double* A,double* b, in
 
     return nsteps;
 }
+*/

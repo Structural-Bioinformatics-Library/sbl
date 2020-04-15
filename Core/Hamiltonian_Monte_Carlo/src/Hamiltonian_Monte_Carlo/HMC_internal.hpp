@@ -17,7 +17,7 @@ class Kernel_DP{
 public:
     using FT = double;
 
-    static FT sqrt(FT& x){
+    static FT sqrt(const FT& x){
         return std::sqrt(x);
     }
 
@@ -43,11 +43,16 @@ public:
         return d;
     }
 
-    static FT sin(FT& x){return std::sin(x);}
-    static FT cos(FT& x){return std::cos(x);}
-    static FT atan(FT& x){return std::atan(x);}
+    static FT sin(const FT& x){return std::sin(x);}
+    static FT cos(const FT& x){return std::cos(x);}
+    static FT atan(const FT& x){return std::atan(x);}
+    static FT acos(const FT& x){return std::acos(x);}
 
     static FT eps_zero(){return 0.0000001;}
+
+    static double get_closest_inferior_double(FT& x){return x;}
+
+    static constexpr bool force_convexe_predicate = false;
 };
 
 
@@ -199,7 +204,7 @@ std::pair<typename K::FT,std::vector<typename K::FT>> intersectionHMCPlanes(type
 // todo rename HMC_real_RAM
 // todo introduce dist_to_K_threshold 0.0000001
 template<class K>
-int HMC_internal(typename K::FT *x,typename K::FT *u,double* A,double* b, int dim, int nhp,typename K::FT a,typename K::FT dist,int max_reflections){
+int T_HMC_internal(typename K::FT *x,typename K::FT *u,double* A,double* b, int dim, int nhp,typename K::FT a,typename K::FT dist,int max_reflections){
 
     int nsteps = 0;
     while(dist > 0.0000001){
@@ -210,14 +215,25 @@ int HMC_internal(typename K::FT *x,typename K::FT *u,double* A,double* b, int di
         std::vector<typename K::FT> n = res.second;
         if(t < 0 || dist < t){
             updateTrajNoReflection<K>(x,u,a,dist,dim);
+            if constexpr(K::force_convexe_predicate){
+                if(!is_in_convexe<K>(x,A,b,dim,nhp)){
+                    std::cout << "Error: point not in convex!" << std::endl;
+                }
+            }
             dist = 0;
         }
         else{
             dist = dist - t;
             typename K::FT eps = K::eps_zero();//0.000001;
-            if(t > eps){
+            double t_ = K::get_closest_inferior_double(t);
+            if(t_ > eps){
                 t = t - eps;
                 updateTrajNoReflection<K>(x,u,a,t,dim);
+                if constexpr(K::force_convexe_predicate){
+                    if(!is_in_convexe<K>(x,A,b,dim,nhp)){
+                        std::cout << "Error: point not in convex!" << std::endl;
+                    }
+                }
                 reflect<K>(u,&n[0],dim);
             }
             else{
