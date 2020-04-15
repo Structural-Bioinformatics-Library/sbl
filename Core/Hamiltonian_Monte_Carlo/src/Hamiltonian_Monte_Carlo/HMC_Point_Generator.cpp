@@ -69,7 +69,7 @@ public:
             u_proposed[i] = u_current[i];
         }
 
-        double nsteps = HMC_internal(x_proposed.data(),u_proposed.data(),A,b, dim, nbr_hyperplanes,a,dist,max_reflections);
+        double nsteps = HMC_internal_DP(x_proposed.data(),u_proposed.data(),A,b, dim, nbr_hyperplanes,a,dist,max_reflections);
 
         if(!is_in_convexe<Kernel_DP>(x_proposed.data(),A,b,dim,nbr_hyperplanes)){
 
@@ -88,14 +88,10 @@ public:
             data.u = u_proposed.data();
             data.x = x_proposed.data();
             data.a = a;
-            std::cout << data.travel_time << std::endl;
+            std::cout << "iramm" << std::endl;
 
             //std::cout << "A"  << std::endl;
-
-            char *argv[] = {"", NULL};
-            int argc = sizeof(argv) / sizeof(char*) - 1;
-            iRRAM_initialize(argc,argv);
-            nsteps = iRRAM::iRRAM_exec(HMC_MP::HMC_internal,data);
+            nsteps = iRRAM::iRRAM_exec(HMC_MP::HMC_internal_MP,data);
         }
 
         if(nsteps <= max_reflections){
@@ -116,6 +112,10 @@ public:
 
     Sampler(std::string file_A,std::string file_b,int a_,int max_reflections_,double dist_):
         a(a_),max_reflections(max_reflections_),dist(dist_){
+
+        char *argv[] = {"", NULL};
+        int argc = sizeof(argv) / sizeof(char*) - 1;
+        iRRAM_initialize(argc,argv);
 
         std::random_device dev;
         rng = std::default_random_engine(dev());
@@ -146,7 +146,7 @@ public:
         sample_u_current();
 
         for(int i = 0; i < dim; i++){
-            x_current[i] = 0.99999999999;
+            x_current[i] = 0.9999999999999;
         }
 
         x_proposed = x_current;
@@ -164,7 +164,7 @@ public:
     int a = 1;
 
     std::vector<double> x_current;
-    std::vector<double> u_current;static FT atan(const FT& x){return std::atan(x);}
+    std::vector<double> u_current;
 
     std::vector<double> x_proposed;
     std::vector<double> u_proposed;
@@ -203,10 +203,10 @@ int main(int argc, char *argv[]){
     //Sampler s("10cube_A.csv","10cube_b.csv",1,100,1);
     for(int i = 0; i < num_steps; i++){
         s.step();
-        for(int i = 0; i < s.dim; i++){
-            std::cout << s.x_current[i] << " " ;
+        for(int i = 0; i < 1; i++){
+            //std::cout << s.x_current[i] << " " ;
         }
-        std::cout << std::endl;
+        //std::cout << std::endl;
     }
 
     return 1;

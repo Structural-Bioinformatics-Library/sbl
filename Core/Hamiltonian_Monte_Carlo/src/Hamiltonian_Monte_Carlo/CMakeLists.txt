@@ -3,7 +3,7 @@ project (HMC)
 
 set(IRRAM_INSTALL_PATH "/user/achevall/home/projects/proj-soft/IRRAM/iRRAM-master/installed")
 FIND_PACKAGE( Boost COMPONENTS program_options REQUIRED )
-
+set(CMAKE_CXX_STANDARD 17)
 include_directories (${IRRAM_INSTALL_PATH}/include)
 INCLUDE_DIRECTORIES( ${Boost_INCLUDE_DIR} )
 link_directories(${IRRAM_INSTALL_PATH}/lib)

@@ -2,7 +2,7 @@
 #include <algorithm>
 #include <vector>
 #include <iostream>
-
+#include "iRRAM/lib.h"
 
 // params for 1D harmonic oscillator
 template<class K>
@@ -10,49 +10,6 @@ struct Params{
     typename K::FT C; // amplitude of 1D oscillation
     typename K::FT w; // inverser of frequence
     typename K::FT phi; // phase
-};
-
-
-class Kernel_DP{
-public:
-    using FT = double;
-
-    static FT sqrt(const FT& x){
-        return std::sqrt(x);
-    }
-
-    static FT pi(){
-        return M_PI;
-    }
-
-    // norm of vector
-    static FT norm(FT *x, int dim){
-        FT n = 0;
-        for(int i = 0; i < dim; i++){
-            n += x[i]*x[i];
-        }
-        return std::sqrt(n);
-    }
-
-    // dot product
-    static FT dot(FT* a,FT* b, int dim){
-        FT d = 0;
-        for(int i = 0; i < dim; i++){
-            d += a[i]*b[i];
-        }
-        return d;
-    }
-
-    static FT sin(const FT& x){return std::sin(x);}
-    static FT cos(const FT& x){return std::cos(x);}
-    static FT atan(const FT& x){return std::atan(x);}
-    static FT acos(const FT& x){return std::acos(x);}
-
-    static FT eps_zero(){return 0.0000001;}
-
-    static double get_closest_inferior_double(FT& x){return x;}
-
-    static constexpr bool force_convexe_predicate = false;
 };
 
 
@@ -84,10 +41,10 @@ Params<K> getHMCTrajParams(typename K::FT xi,typename K::FT ui,typename K::FT a)
     p.C = K::sqrt(xi*xi + ui*ui/p.w/p.w);
     p.phi = K::atan(-ui/xi/p.w);
     if(ui < 0 && p.phi < 0){
-        p.phi = p.phi + M_PI;
+        p.phi = p.phi + K::pi();
     }
     if(ui > 0 && p.phi > 0){
-        p.phi = p.phi - M_PI;
+        p.phi = p.phi - K::pi();
     }
 
     return p;
@@ -128,7 +85,7 @@ void reflect(typename K::FT* u,typename K::FT* n,int dim){
 // compute the intersection time t between the trajectory and the  hplane identified by index
 // NB: time t is in the coord system defined by the normal to the hplane
 template<class K>
-double intersectionHMCPlane(typename K::FT *x,typename K::FT* u,double* A,double* b,typename K::FT a,int dim, int nhp, int index){
+typename K::FT intersectionHMCPlane(typename K::FT *x,typename K::FT* u,double* A,double* b,typename K::FT a,int dim, int nhp, int index){
     std::vector<typename K::FT> n(dim);
     for(int i = 0; i < dim; i++){
         n[i] = A[index + nhp*i];
@@ -140,7 +97,7 @@ double intersectionHMCPlane(typename K::FT *x,typename K::FT* u,double* A,double
     typename K::FT xi = K::dot(x,&n[0],dim);
     typename K::FT ui = K::dot(u,&n[0],dim);
     Params<K> p = getHMCTrajParams<K>(xi,ui,a);
-    typename K::FT epsilon = K::eps_zero();// 0.0000001;
+    double epsilon = K::eps_zero();// 0.0000001;
     typename K::FT current_b= b[index] / n_;
     typename K::FT t = -1;
     if (p.C < current_b){
@@ -162,7 +119,6 @@ double intersectionHMCPlane(typename K::FT *x,typename K::FT* u,double* A,double
         u_n = -p.w*p.C * K::sin(p.w*t2 + p.phi);
         if(u_n > 0) t = t2;
     }
-
     return t;
 }
 
@@ -190,7 +146,7 @@ std::pair<typename K::FT,std::vector<typename K::FT>> intersectionHMCPlanes(type
         for(int i = 0; i < dim; i++){
             n[i] = A[index + nhp*i];
         }
-        typename K::FT n_ = K::norm(&n[0],dim);
+        typename K::FT n_ = K::norm(n.data(),dim);
         for(int i = 0; i < dim; i++){
             n[i] = n[i]/n_;
         }
@@ -224,22 +180,21 @@ int T_HMC_internal(typename K::FT *x,typename K::FT *u,double* A,double* b, int 
         }
         else{
             dist = dist - t;
-            typename K::FT eps = K::eps_zero();//0.000001;
+            double eps = K::eps_zero();//0.000001;
             double t_ = K::get_closest_inferior_double(t);
             if(t_ > eps){
                 t = t - eps;
-                updateTrajNoReflection<K>(x,u,a,t,dim);
+                updateTrajNoReflection<K>(x,u,a,t_,dim);
                 if constexpr(K::force_convexe_predicate){
                     if(!is_in_convexe<K>(x,A,b,dim,nhp)){
                         std::cout << "Error: point not in convex!" << std::endl;
                     }
                 }
-                reflect<K>(u,&n[0],dim);
+                reflect<K>(u,n.data(),dim);
             }
             else{
-                reflect<K>(u,&n[0],dim);
+                reflect<K>(u,n.data(),dim);
             }
-            //HMC_internal(x,u,A,b,dim,nhp,a,dist - t);
         }
     }
 

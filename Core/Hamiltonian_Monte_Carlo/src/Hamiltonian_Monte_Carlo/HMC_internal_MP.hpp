@@ -4,6 +4,8 @@
 #include <iostream> 
 
 #include "iRRAM/lib.h"
+
+#include "iRRAM_Kernel.hpp"
 //#define double iRRAM::REAL
 //#define std::sqrt iRRAM::sqrt
 
@@ -11,7 +13,7 @@
 namespace HMC_MP{
 
 // params for 1D harmonic oscillator
-struct Params{
+/*struct Params{
     iRRAM::REAL C; // amplitude of 1D oscillation
     iRRAM::REAL w; // inverser of frequence
     iRRAM::REAL phi; // phase
@@ -81,14 +83,14 @@ Params getHMCTrajParams(iRRAM::REAL xi,iRRAM::REAL ui,iRRAM::REAL a){
 // Out: 
 void updateTrajNoReflection(std::vector<iRRAM::REAL>& x,std::vector<iRRAM::REAL>& u, iRRAM::REAL a, iRRAM::REAL t, int dim){
     for(int i = 0; i < dim; i++){
-        /*if( a == 0){
-            x[i] = x[i] + t * u[i];
-        }*/
+        //if( a == 0){
+        //    x[i] = x[i] + t * u[i];
+        //}
         //else{
         Params p = getHMCTrajParams(x[i],u[i],a);
         x[i] = p.C * iRRAM::cos(p.w*t + p.phi);
         u[i] = -p.w*p.C * iRRAM::sin(p.w*t + p.phi);
-	  //iRRAM::cout << x[i] << " ";
+        //iRRAM::cout << x[i] << " ";
         //}
     }
     //std::cout << std::endl;
@@ -104,11 +106,7 @@ void reflect(std::vector<iRRAM::REAL>& u,std::vector<iRRAM::REAL>& n,int dim){
         u[i] = u[i] / normu;
         //std::cout << n[i] << " ";
     }
-    /*std::cout << std::endl << "u ";
-    for(int i = 0; i < dim; i++){
-        std::cout << u[i] << " ";
-    }
-    std::cout << std::endl << std::endl;*/
+
     iRRAM::REAL dotun = dot(u,n,dim);
     for(int i = 0; i < dim; i++){
         u[i] = -2*dotun*n[i] + u[i];
@@ -123,15 +121,15 @@ iRRAM::REAL intersectionHMCPlane(std::vector<iRRAM::REAL>& x,std::vector<iRRAM::
     for(int i = 0; i < dim; i++){
         n[i] = A[index + nhp*i];
     }
-    iRRAM::REAL n_ = norm(n,dim);
-    //iRRAM::cout << "nom " << n_ << std::endl;
+    iRRAM::REAL n_ = Kernel_iRRAM::norm(n.data(),dim);
+    //iRRAM::cout << "nom " << n_ << std::endl;return x;
     for(int i = 0; i < dim; i++){
         n[i] = n[i]/n_;
     }
-    iRRAM::REAL xi = dot(x,n,dim);
-    iRRAM::REAL ui = dot(u,n,dim);
+    iRRAM::REAL xi = Kernel_iRRAM::dot(x.data(),n.data(),dim);
+    iRRAM::REAL ui = Kernel_iRRAM::dot(u.data(),n.data(),dim);
     //std::cout << "B"<<std::endl;
-    Params p = getHMCTrajParams(xi,ui,a);
+    Params<Kernel_iRRAM> p = getHMCTrajParams<Kernel_iRRAM>(xi,ui,a);
     //std::cout << "C" << std::endl;
     //double epsilon = 0.0000001;
     iRRAM::REAL current_b= b[index] / n_;
@@ -142,7 +140,7 @@ iRRAM::REAL intersectionHMCPlane(std::vector<iRRAM::REAL>& x,std::vector<iRRAM::
     }
     else{
         iRRAM::REAL t1 = (iRRAM::acos(current_b/p.C) - p.phi)/p.w;
-	  //iRRAM::cout << "t1 " << t1 <<std::endl;
+        //iRRAM::cout << "t1 " << t1 <<std::endl;
         if(t1 < 0){
             t1 = t1 + 2*iRRAM::pi()/p.w;
         }
@@ -171,11 +169,11 @@ std::pair<iRRAM::REAL,std::vector<iRRAM::REAL>> intersectionHMCPlanes(std::vecto
         //[t,n] = get_boundary_dist_and_normal(K,x,u);
     }
     else{
-        iRRAM::REAL t = intersectionHMCPlane(x,u,A,b,a,dim,nhp,0);
-	  //iRRAM::cout << "t " << t << std::endl;
+        iRRAM::REAL t = intersectionHMCPlane<Kernel_iRRAM>(x.data(),u.data(),A,b,a,dim,nhp,0);
+        //iRRAM::cout << "t " << t << std::endl;
         int index = 0;
         for (int i = 1; i < nhp; i++){
-            iRRAM::REAL ti = intersectionHMCPlane(x,u,A,b,a,dim,nhp,i);
+            iRRAM::REAL ti = intersectionHMCPlane<Kernel_iRRAM>(x.data(),u.data(),A,b,a,dim,nhp,i);
             if (ti > 0){
                 if (ti < t || t < 0){
                     index = i;
@@ -188,67 +186,57 @@ std::pair<iRRAM::REAL,std::vector<iRRAM::REAL>> intersectionHMCPlanes(std::vecto
         for(int i = 0; i < dim; i++){
             n[i] = A[index + nhp*i];
         }
-        iRRAM::REAL n_ = norm(n,dim);
+        iRRAM::REAL n_ = Kernel_iRRAM::norm(n.data(),dim);
         for(int i = 0; i < dim; i++){
             n[i] = n[i]/n_;
         }
         return {t,n};
     }
-}
+}*/
 
 double get_closest_inferior_double(iRRAM::REAL& t){
 
-	double t_ = t.as_double();
-	while(t_ > t){
-		t_ = std::nextafter(t_,0);
-	}
-	return t_;
+    double t_ = t.as_double();
+    while(t_ > t){
+        t_ = std::nextafter(t_,0);
+    }
+    return t_;
 }
 
 // main function
 // See algorithm 3 in draft
-int HMC_internal(std::vector<iRRAM::REAL>& x,std::vector<iRRAM::REAL>& u,double* A,double* b, int dim, int nhp,iRRAM::REAL a,iRRAM::REAL dist,int max_reflections){
+int HMC_internal(iRRAM::REAL* x,iRRAM::REAL* u,double* A,double* b, int dim, int nhp,iRRAM::REAL a,iRRAM::REAL dist,int max_reflections){
     int nsteps = 0;
-    //updateTrajNoReflection(x,u,a,dist,dim);
-    //int numReflection = 0;
     while(dist > 0.0000001){
-		//iRRAM::cout << "dist" << dist << std::endl;
         //not in while loop because of iRRAM
         if(nsteps >= max_reflections) break;
         nsteps = nsteps + 1;
-        std::pair<iRRAM::REAL,std::vector<iRRAM::REAL>> res = intersectionHMCPlanes(x,u,a,dim,A,b,nhp);
+        std::pair<iRRAM::REAL,std::vector<iRRAM::REAL>> res = intersectionHMCPlanes<Kernel_iRRAM>(x,u,a,dim,A,b,nhp);
         iRRAM::REAL t = res.first;
-	  //iRRAM::cout << "inters time " << t << std::endl;
         std::vector<iRRAM::REAL> n = res.second;
+
         if(t < 0 || dist < t){
-            updateTrajNoReflection(x,u,a,dist,dim);
-		if(!is_in_convexe(x,A,b,dim,nhp)){
-			std::cout << "Error: point not in convex!" << std::endl;
-		}
+            updateTrajNoReflection<Kernel_iRRAM>(x,u,a,dist,dim);
+            if(!is_in_convexe<Kernel_iRRAM>(x,A,b,dim,nhp)){
+                std::cout << "Error: point not in convex!" << std::endl;
+            }
             dist = 0;
         }
         else{
             dist = dist - t;
-		
-		//TODO: remove epsilon, by taking t_inf = borne inf as double de t
-		//use as_double puis check < puis std::nextafter
-            //iRRAM::REAL eps = 0.000001;
-		
-		double t_ = get_closest_inferior_double(t);
-		//if(t > eps){
+
+            double t_ = Kernel_iRRAM::get_closest_inferior_double(t);
             if(t_ > 0){
-                //t = t - eps;//10^-6;//%avoid numerical errors
-                updateTrajNoReflection(x,u,a,t_,dim);
+                updateTrajNoReflection<Kernel_iRRAM>(x,u,a,t_,dim);
                 //updateTrajNoReflection(x,u,a,t,dim);
-		    if(!is_in_convexe(x,A,b,dim,nhp)){
-			    std::cout << "Error: point not in convex!" << std::endl;
-		    }
-                reflect(u,n,dim);
+                if(!is_in_convexe<Kernel_iRRAM>(x,A,b,dim,nhp)){
+                    std::cout << "Error: point not in convex!" << std::endl;
+                }
+                reflect<Kernel_iRRAM>(u,n.data(),dim);
             }
             else{
-                reflect(u,n,dim);
+                reflect<Kernel_iRRAM>(u,n.data(),dim);
             }
-            //HMC_internal(x,u,A,b,dim,nhp,a,dist - t);
         }
     }
     return nsteps;
@@ -267,7 +255,7 @@ struct Data_MP{
 };
 
 //iRRAM is rather specific on the call convention and all arguments must be const. We therefore make a nicer function to call
-int HMC_internal(const Data_MP& data){
+int HMC_internal_MP(const Data_MP& data){
 
     std::vector<iRRAM::REAL> x(data.dim);
     std::vector<iRRAM::REAL> u(data.dim);
@@ -284,7 +272,8 @@ int HMC_internal(const Data_MP& data){
     iRRAM::REAL dist = data.travel_time;
     int max_reflections = data.max_reflections;
 
-    int nsteps = HMC_internal(x,u,A,b,dim,nhp,a,dist,max_reflections);
+    int nsteps = T_HMC_internal<Kernel_iRRAM>(x.data(),u.data(),A,b,dim,nhp,a,dist,max_reflections);
+    //int nsteps = HMC_internal(x.data(),u.data(),A,b,dim,nhp,a,dist,max_reflections);
 
     for(int i = 0; i < dim; i++){
         data.x[i] = x[i].as_double();

@@ -4,6 +4,7 @@
 #include <iostream> 
 
 #include "HMC_internal.hpp"
+#include "DP_Kernel.hpp"
 
 // params for 1D harmonic oscillator
 /*struct Params{
@@ -171,7 +172,7 @@ std::pair<double,std::vector<double>> intersectionHMCPlanes(double *x,double *u,
     }
 }*/
 
-int HMC_internal(double *x,double *u,double* A,double* b, int dim, int nhp,double a,double dist,int max_reflections){
+int HMC_internal_DP(double *x,double *u,double* A,double* b, int dim, int nhp,double a,double dist,int max_reflections){
     return T_HMC_internal<Kernel_DP>(x,u, A,b,dim,nhp,a,dist,max_reflections);
 }
 
