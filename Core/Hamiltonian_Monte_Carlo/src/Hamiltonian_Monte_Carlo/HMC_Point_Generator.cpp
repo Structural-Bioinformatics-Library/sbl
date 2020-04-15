@@ -3,7 +3,7 @@
 #include <string>
 #include <fstream>
 #include <random>
-
+#include <boost/program_options.hpp>
 
 std::vector<std::vector<double> > read_CSV_Matrix(std::string filename){
     //std::cout << filename;
@@ -181,9 +181,36 @@ public:
     std::default_random_engine rng;
 };
 
-int main(){
+int main(int argc, char *argv[]){
 
-    Sampler s("10cube_A.csv","10cube_b.csv",1,100,1);
+    boost::program_options::options_description description("Options");
+
+    std::string A;
+    std::string b;
+    uint64_t num_steps;
+    double travel_time;
+    int max_reflections;
+    std::string output_file;
+    double sigma;
+
+
+    description.add_options()
+      ("help,h", "produce help message")
+      ("A,A", boost::program_options::value<std::string>(&A), "File containnig the A part of the hyperplane equation Ax = b")
+      ("b,b", boost::program_options::value<std::string>(&b), "File containnig theb part of the hyperplane equation Ax = b")
+      ("travel_time,t", boost::program_options::value<double>(&travel_time)->default_value(1.), "travel time per step")
+      ("max_reflections,M", boost::program_options::value<int>(&max_reflections)->default_value(100), "maximum number of reflections per step")
+      ("sigma", boost::program_options::value<double>(&sigma)->default_value(1), "variance of the Gaussian (centered in 0)")
+      ("num_steps,n", boost::program_options::value<uint64_t>(&num_steps), "number of steps")
+      ("output,o", boost::program_options::value<std::string>(&output_file), "output file")
+    ;
+
+    boost::program_options::variables_map vm;
+    boost::program_options::store(boost::program_options::parse_command_line(argc, argv, description), vm);
+    boost::program_options::notify(vm);
+
+    Sampler s(A,b,sigma,max_reflections,travel_time);
+    //Sampler s("10cube_A.csv","10cube_b.csv",1,100,1);
     for(int i = 0; i < 100; i++){
         s.step();
     }
