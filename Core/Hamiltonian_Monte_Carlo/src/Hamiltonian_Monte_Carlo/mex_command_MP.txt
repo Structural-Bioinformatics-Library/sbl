@@ -1,0 +1,4 @@
+mex HMC_Matlab.cpp -I/home/achevall/projects/proj-soft/IRRAM/iRRAM-master/installed/include -L/home/achevall/projects/proj-soft/IRRAM/iRRAM-master/installed/lib -liRRAM -lmpfr -lgmp
+
+mex HMC_Matlab.cpp -I${IRRAM_DIR}/include -L${IRRAM_DIR}/lib -liRRAM -lmpfr -lgmp
+
