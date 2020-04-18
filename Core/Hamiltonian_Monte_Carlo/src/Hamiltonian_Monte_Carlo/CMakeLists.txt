@@ -5,12 +5,11 @@ set(CMAKE_CXX_STANDARD 17)
 FIND_PACKAGE( Boost COMPONENTS program_options REQUIRED )
 
 if(DEFINED ENV{IRRAM_DIR})
-  MESSAGE(STATUS "iRRAM found")
-  if( EXISTS ${IRRAM_DIR}/lib )
-    # and  (EXISTS ${IRRAM_DIR}/include))
-   #set(IRRAM_INSTALL_PATH "/user/achevall/home/projects/proj-soft/IRRAM/iRRAM-master/installed")
+  message(STATUS "iRRAM found")
+  if(EXISTS ${IRRAM_DIR}/lib)
+
    include_directories($ENV{IRRAM_DIR}/include)
-    MESSAGE(STATUS "include for irram is $ENV{IRRAM_DIR}/include")
+   message(STATUS "include for iRRAM is $ENV{IRRAM_DIR}/include")
    include_directories(${Boost_INCLUDE_DIR} )
 
    link_directories($ENV{IRRAM_DIR}/lib)
