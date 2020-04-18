@@ -3,7 +3,9 @@
 #include <vector>
 #include <iostream> 
 
-#include "iRRAM/lib.h"
+//#include "iRRAM/lib.h"
+#include <iRRAM/lib.h>
+
 
 #include "iRRAM_Kernel.hpp"
 //#define double iRRAM::REAL
