@@ -155,6 +155,18 @@ public:
         }
     }
 
+void save_samples(std::string ofname) const{
+  std::cout << "Dumping samples into " << ofname << "\n";
+  std::ofstream out(ofname);
+  for(unsigned i=0; i < samples.size(); i++){
+    for(int j = 0; j < this->get_dimension(); j++){
+      out << samples[i][j] << " ";
+    }
+  out << "\n";
+  }
+  out.close();
+}
+
 };
 
 

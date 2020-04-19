@@ -1,4 +1,6 @@
-// ./sbl-HMC-polytope-sampler.exe -A ../../../demos/data/cube_dim10_A.csv -b ../../../demos/data/cube_dim10_b.csv -n 10
+// ./sbl-HMC-polytope-sampler.exe -A ../../../demos/data/cube_dim10_A.csv -b ../../../demos/data/cube_dim10_b.csv -n 10 -o cube-dim10-10samples.txt
+
+
 
 #include "HMC_internal_DP.hpp"
 #include "HMC_internal_MP.hpp"
@@ -91,7 +93,9 @@ int main(int argc, char *argv[]){
       s.step();
       s.record_current();
     }
-    
+
+    if (vm.count("output"))
+      s.save_samples(output_file);
     return 1;
 }
 
