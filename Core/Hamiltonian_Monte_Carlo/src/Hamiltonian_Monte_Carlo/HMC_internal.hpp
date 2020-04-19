@@ -127,6 +127,7 @@ template<class K>
 std::pair<typename K::FT,std::vector<typename K::FT>> intersectionHMCPlanes(typename K::FT *x,typename K::FT *u,typename K::FT a,int dim,double* A, double* b, int nhp){
     if (a == 0){
         //[t,n] = get_boundary_dist_and_normal(K,x,u);
+      // xfc no returned value here
     }
     else{
         typename K::FT t = intersectionHMCPlane<K>(x,u,A,b,a,dim,nhp,0);
