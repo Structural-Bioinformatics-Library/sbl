@@ -189,26 +189,41 @@ int main(int argc, char *argv[]){
       ("A,A", boost::program_options::value<std::string>(&A), "File containnig the A part of the hyperplane equation Ax = b")
       ("b,b", boost::program_options::value<std::string>(&b), "File containnig theb part of the hyperplane equation Ax = b")
       ("travel_time,t", boost::program_options::value<double>(&travel_time)->default_value(1.), "travel time per step")
-      ("max_reflections,M", boost::program_options::value<int>(&max_reflections)->default_value(100), "maximum number of reflections per step")
-      ("sigma", boost::program_options::value<double>(&sigma)->default_value(1), "variance of the Gaussian (centered in 0)")
-      ("num_steps,n", boost::program_options::value<uint64_t>(&num_steps), "number of steps")
-      ("output,o", boost::program_options::value<std::string>(&output_file), "output file")
+      ("max_reflections,M", boost::program_options::value<int>(&max_reflections)->default_value(100), "Maximum number of reflections per step")
+      ("sigma", boost::program_options::value<double>(&sigma)->default_value(1), "Variance of the Gaussian (centered in 0)")
+      ("num_steps,n", boost::program_options::value<uint64_t>(&num_steps), "Number of steps")
+      // xfc at aug.: -o does not work here
+      ("output,o", boost::program_options::value<std::string>(&output_file), "Output file")
     ;
 
     boost::program_options::variables_map vm;
     boost::program_options::store(boost::program_options::parse_command_line(argc, argv, description), vm);
     boost::program_options::notify(vm);
 
-    Sampler s(A,b,sigma,max_reflections,travel_time);
-    //Sampler s("10cube_A.csv","10cube_b.csv",1,100,1);
-    for(int i = 0; i < num_steps; i++){
-        s.step();
-        for(int i = 0; i < 1; i++){
-            //std::cout << s.x_current[i] << " " ;
-        }
-        //std::cout << std::endl;
+    // print help
+    if (vm.count("help")) {
+      std::cout << description << "\n";
+      return 1;
     }
-
+    // 
+    if (!vm.count("A")){
+      std::cout << "Matrix A for Ax=b must be passed. Exiting.\n";
+      return 1;
+    }
+    if (!vm.count("b")){
+      std::cout << "Vector b for Ax=b must be passed. Exiting.\n";
+      return 1;
+    }
+    
+    Sampler s(A,b,sigma,max_reflections,travel_time);
+    for(int i = 0; i < num_steps; i++){
+      s.step();
+      // xfc at aug.: < 1  should be < dimension  ??? but where is dim sotred???
+      for(int i = 0; i < 10; i++){
+	std::cout << s.x_current[i] << " " ;
+      }
+      std::cout << "\n";
+    }
     return 1;
 }
 

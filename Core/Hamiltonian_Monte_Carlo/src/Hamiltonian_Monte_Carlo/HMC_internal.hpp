@@ -162,6 +162,7 @@ template<class K>
 int T_HMC_internal(typename K::FT *x,typename K::FT *u,double* A,double* b, int dim, int nhp,typename K::FT a,typename K::FT dist,int max_reflections){
 
     int nsteps = 0;
+    // xfc at aug.: 0.0000001 should be  K::eps_zero() ???
     while(dist > 0.0000001){
         if(nsteps >= max_reflections) break;
         nsteps = nsteps + 1;
