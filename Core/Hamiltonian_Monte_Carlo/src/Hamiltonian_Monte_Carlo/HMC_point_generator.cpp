@@ -1,4 +1,4 @@
-// ./HMC_point_generator.exe -A ../10cube_A.csv -b ../10cube_b.csv -n 10
+// ./HMC_point_generator.exe -A ../../../demos/data/10cube_A.csv -b ../../../demos/data/10cube_b.csv -n 10
 
 #include "HMC_internal_DP.hpp"
 #include "HMC_internal_MP.hpp"
