@@ -43,7 +43,10 @@ protected:
     std::vector<double> x_proposed;
     std::vector<double> u_proposed;
 
-    std::default_random_engine rng;
+  std::default_random_engine rng;
+
+  // to record all samples
+  std::vector < std::vector<double> > samples;
 
 public:
   unsigned int get_dimension() const {return dim;}
@@ -133,7 +136,17 @@ public:
             }
         }
         return nsteps;
-    }
+    }//step()
+
+  void record_current() {
+
+    std::vector<double> current_sample;
+      // xfc at aug.: < 1  replated by get_dimension()
+      for(int i = 0; i < this->get_dimension(); i++){
+	current_sample.push_back (this->get_current_ith_coord(i));
+      }
+      samples.push_back(current_sample);
+  }
 
     void sample_u_current(){
         std::normal_distribution<double> normal(0,1);

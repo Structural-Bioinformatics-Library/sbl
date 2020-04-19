@@ -1,4 +1,4 @@
-// ./HMC_point_generator.exe -A ../../../demos/data/10cube_A.csv -b ../../../demos/data/10cube_b.csv -n 10
+// ./sbl-HMC-polytope-sampler.exe -A ../../../demos/data/cube_dim10_A.csv -b ../../../demos/data/cube_dim10_b.csv -n 10
 
 #include "HMC_internal_DP.hpp"
 #include "HMC_internal_MP.hpp"
@@ -89,12 +89,9 @@ int main(int argc, char *argv[]){
     Sampler s(A,b,sigma,max_reflections,travel_time);
     for(int i = 0; i < num_steps; i++){
       s.step();
-      // xfc at aug.: < 1  replated by get_dimension()
-      for(int i = 0; i < s.get_dimension(); i++){
-	std::cout << s.get_current_ith_coord(i) << " " ;
-      }
-      std::cout << "\n";
+      s.record_current();
     }
+    
     return 1;
 }
 
