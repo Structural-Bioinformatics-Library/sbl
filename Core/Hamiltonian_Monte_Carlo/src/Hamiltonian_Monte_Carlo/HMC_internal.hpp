@@ -172,6 +172,7 @@ int T_HMC_internal(typename K::FT *x,typename K::FT *u,double* A,double* b, int 
         std::vector<typename K::FT> n = res.second;
         if(t < 0 || dist < t){
             updateTrajNoReflection<K>(x,u,a,dist,dim);
+	    // nb: constexpr() predicate evaluated at compile time
             if constexpr(K::force_convexe_predicate){
                 if(!is_in_convexe<K>(x,A,b,dim,nhp)){
                     std::cout << "Error: point not in convex!" << std::endl;
@@ -186,6 +187,7 @@ int T_HMC_internal(typename K::FT *x,typename K::FT *u,double* A,double* b, int 
             if(t_ > eps){
                 t = t - eps;
                 updateTrajNoReflection<K>(x,u,a,t_,dim);
+		// nb: constexpr() predicate evaluated at compile time
                 if constexpr(K::force_convexe_predicate){
                     if(!is_in_convexe<K>(x,A,b,dim,nhp)){
                         std::cout << "Error: point not in convex!" << std::endl;
