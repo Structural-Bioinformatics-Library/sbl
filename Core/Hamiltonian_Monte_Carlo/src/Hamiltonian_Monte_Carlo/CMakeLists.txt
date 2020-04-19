@@ -13,11 +13,9 @@ if(DEFINED ENV{IRRAM_DIR})
    include_directories(${Boost_INCLUDE_DIR} )
 
    link_directories($ENV{IRRAM_DIR}/lib)
-   add_executable(HMC_point_generator.exe HMC_point_generator.cpp)
+   add_executable(sbl-HMC-polytope-sampler.exe sbl-HMC-polytope-sampler.cpp)
    
-   #   target_link_libraries(HMC_Point_Generator iRRAM mpfr gmp)
-   #   TARGET_LINK_LIBRARIES(HMC_Point_Generator LINK_PUBLIC ${Boost_LIBRARIES} )
-   target_link_libraries(HMC_point_generator.exe iRRAM mpfr gmp  ${Boost_LIBRARIES} )
+   target_link_libraries(sbl-HMC-polytope-sampler.exe iRRAM mpfr gmp  ${Boost_LIBRARIES} )
  else()
    MESSAGE(STATUS "iRRAM installed but /lib and/or /include not found")
  endif()
