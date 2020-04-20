@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <vector>
 #include <iostream>
+#include <cassert>
 
 // params for 1D harmonic oscillator
 template<class K>
@@ -125,34 +126,30 @@ typename K::FT intersectionHMCPlane(typename K::FT *x,typename K::FT* u,double* 
 // if an intersectin is found:  returns (time,  normal to the nearest hplane)
 template<class K>
 std::pair<typename K::FT,std::vector<typename K::FT>> intersectionHMCPlanes(typename K::FT *x,typename K::FT *u,typename K::FT a,int dim,double* A, double* b, int nhp){
-    if (a == 0){
-        //[t,n] = get_boundary_dist_and_normal(K,x,u);
-      // xfc no returned value here
-    }
-    else{
-        typename K::FT t = intersectionHMCPlane<K>(x,u,A,b,a,dim,nhp,0);
-        int index = 0;
-        for (int i = 1; i < nhp; i++){
-            typename K::FT ti = intersectionHMCPlane<K>(x,u,A,b,a,dim,nhp,i);
-            if (ti > 0){
-                if (ti < t || t < 0){
-                    index = i;
-                    t = ti;
-                }
+
+    typename K::FT t = intersectionHMCPlane<K>(x,u,A,b,a,dim,nhp,0);
+    int index = 0;
+    for (int i = 1; i < nhp; i++){
+        typename K::FT ti = intersectionHMCPlane<K>(x,u,A,b,a,dim,nhp,i);
+        if (ti > 0){
+            if (ti < t || t < 0){
+                index = i;
+                t = ti;
             }
         }
-
-        std::vector<typename K::FT> n(dim);
-        for(int i = 0; i < dim; i++){
-            n[i] = A[index + nhp*i];
-        }
-        typename K::FT n_ = K::norm(n.data(),dim);
-        for(int i = 0; i < dim; i++){
-            n[i] = n[i]/n_;
-        }
-
-        return {t,n};
     }
+
+    std::vector<typename K::FT> n(dim);
+    for(int i = 0; i < dim; i++){
+        n[i] = A[index + nhp*i];
+    }
+    typename K::FT n_ = K::norm(n.data(),dim);
+    for(int i = 0; i < dim; i++){
+        n[i] = n[i]/n_;
+    }
+
+    return {t,n};
+
 }
 
 // main function -- written in a recursive fashion
@@ -162,24 +159,34 @@ std::pair<typename K::FT,std::vector<typename K::FT>> intersectionHMCPlanes(type
 template<class K>
 int T_HMC_internal(typename K::FT *x,typename K::FT *u,double* A,double* b, int dim, int nhp,typename K::FT a,typename K::FT dist,int max_reflections){
 
+    if constexpr(K::force_convexe_predicate){
+        if(!is_in_convexe<K>(x,A,b,dim,nhp)){
+            std::cout << "DTART Error: point not in convex!" << std::endl;
+        }
+    }
+
+    assert(a>0);
     int nsteps = 0;
-    // xfc at aug.: 0.0000001 should be  K::eps_zero() ???
-    while(dist > 0.0000001){
+    while(dist > 0){
         if(nsteps >= max_reflections) break;
         nsteps = nsteps + 1;
         std::pair<typename K::FT,std::vector<typename K::FT>> res = intersectionHMCPlanes<K>(x,u,a,dim,A,b,nhp);
         typename K::FT t = res.first;
         std::vector<typename K::FT> n = res.second;
+        //no intersection: final move
         if(t < 0 || dist < t){
             updateTrajNoReflection<K>(x,u,a,dist,dim);
-	    // nb: constexpr() predicate evaluated at compile time
+            // nb: constexpr() predicate evaluated at compile time
+            // when using iRRAM: it forces to increase the precision of the computation to be sure that the point is in the convex
             if constexpr(K::force_convexe_predicate){
                 if(!is_in_convexe<K>(x,A,b,dim,nhp)){
                     std::cout << "Error: point not in convex!" << std::endl;
                 }
             }
             dist = 0;
+            break; //we break here to avoid  numerical problems when using iRRAM with the condition of the while look dist > 0.
         }
+        //intersection with an hyperplane: go there + reflection
         else{
             dist = dist - t;
             double eps = K::eps_zero();//0.000001;
@@ -187,7 +194,8 @@ int T_HMC_internal(typename K::FT *x,typename K::FT *u,double* A,double* b, int 
             if(t_ > eps){
                 t = t - eps;
                 updateTrajNoReflection<K>(x,u,a,t_,dim);
-		// nb: constexpr() predicate evaluated at compile time
+                // nb: constexpr() predicate evaluated at compile time
+                // when using iRRAM: it forces to increase the precision of the computation to be sure that the point is in the convex
                 if constexpr(K::force_convexe_predicate){
                     if(!is_in_convexe<K>(x,A,b,dim,nhp)){
                         std::cout << "Error: point not in convex!" << std::endl;

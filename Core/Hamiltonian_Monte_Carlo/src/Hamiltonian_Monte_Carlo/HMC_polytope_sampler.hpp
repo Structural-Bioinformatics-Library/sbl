@@ -35,7 +35,7 @@ protected:
     double dist = 100;
     double max_reflections = 100;
 
-    int a = 1; // xfc at aug.: ???
+    double a = 1; //a is the recall force of the "spring" in HMC steps. It's deduced from the variance of the gaussian by a = 1/(2*sigma^2)
 
     std::vector<double> x_current;
     std::vector<double> u_current;
@@ -43,19 +43,19 @@ protected:
     std::vector<double> x_proposed;
     std::vector<double> u_proposed;
 
-  std::default_random_engine rng;
+    std::default_random_engine rng;
 
-  // to record all samples
-  std::vector < std::vector<double> > samples;
+    // to record all samples
+    std::vector < std::vector<double> > samples;
 
 public:
-  unsigned int get_dimension() const {return dim;}
-  double get_current_ith_coord(unsigned i) {return x_current[i];}
+    unsigned int get_dimension() const {return dim;}
+    double get_current_ith_coord(unsigned i) {return x_current[i];}
 
-    T_HMC_polytope_sampler(std::string file_A,std::string file_b,int a_,int max_reflections_,double dist_):
-        a(a_),max_reflections(max_reflections_),dist(dist_){
+    T_HMC_polytope_sampler(std::string file_A,std::string file_b,double sigma,int max_reflections_,double dist_,std::string starting_pt_file):
+        a(1./(2*sigma*sigma)),max_reflections(max_reflections_),dist(dist_){
 
-      char null_str[] = "";
+        char null_str[] = "";
         char *argv[] = {null_str, NULL};
         int argc = sizeof(argv) / sizeof(char*) - 1;
         iRRAM_initialize(argc,argv);
@@ -85,12 +85,15 @@ public:
         std::cout << "dimension : " << dim << std::endl;
 
         x_current = std::vector<double>(dim,0);
+        if(starting_pt_file != ""){
+            std::vector<std::vector<double>> vec = read_CSV_Matrix(starting_pt_file);
+            for(int i = 0; i < dim; i++){
+                x_current[i] = vec[i][0];
+            }
+        }
+
         u_current = std::vector<double>(dim,0);
         sample_u_current();
-
-        for(int i = 0; i < dim; i++){
-            x_current[i] = 0.9999999999999;
-        }
 
         x_proposed = x_current;
         u_proposed = u_current;
@@ -125,7 +128,6 @@ public:
             data.a = a;
             std::cout << "iramm" << std::endl;
 
-            //std::cout << "A"  << std::endl;
             nsteps = iRRAM::iRRAM_exec(HMC_MP::HMC_internal_MP,data);
         }
 
@@ -138,15 +140,14 @@ public:
         return nsteps;
     }//step()
 
-  void record_current() {
+    void record_current() {
 
-    std::vector<double> current_sample;
-      // xfc at aug.: < 1  replated by get_dimension()
-      for(int i = 0; i < this->get_dimension(); i++){
-	current_sample.push_back (this->get_current_ith_coord(i));
-      }
-      samples.push_back(current_sample);
-  }
+        std::vector<double> current_sample;
+        for(int i = 0; i < this->get_dimension(); i++){
+            current_sample.push_back (this->get_current_ith_coord(i));
+        }
+        samples.push_back(current_sample);
+    }
 
     void sample_u_current(){
         std::normal_distribution<double> normal(0,1);
@@ -155,17 +156,17 @@ public:
         }
     }
 
-void save_samples(std::string ofname) const{
-  std::cout << "Dumping samples into " << ofname << "\n";
-  std::ofstream out(ofname);
-  for(unsigned i=0; i < samples.size(); i++){
-    for(int j = 0; j < this->get_dimension(); j++){
-      out << samples[i][j] << " ";
+    void save_samples(std::string ofname) const{
+        std::cout << "Dumping samples into " << ofname << "\n";
+        std::ofstream out(ofname);
+        for(unsigned i=0; i < samples.size(); i++){
+            for(int j = 0; j < this->get_dimension(); j++){
+                out << samples[i][j] << " ";
+            }
+            out << "\n";
+        }
+        out.close();
     }
-  out << "\n";
-  }
-  out.close();
-}
 
 };
 
