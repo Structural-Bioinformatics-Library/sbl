@@ -17,10 +17,10 @@ if(DEFINED ENV{IRRAM_DIR})
    
    target_link_libraries(sbl-HMC-polytope-sampler.exe iRRAM mpfr gmp  ${Boost_LIBRARIES} )
  else()
-   MESSAGE(STATUS "iRRAM installed but /lib and/or /include not found")
+   MESSAGE(STATUS "iRRAM installed but /lib and/or /include not found. please check")
  endif()
 
 else()
-  MESSAGE(STATUS "iRRAM not found: install and define IRRAM_DIR")
+  message(STATUS "iRRAM not found: install and define the environment variable IRRAM_DIR")
 endif()
 
