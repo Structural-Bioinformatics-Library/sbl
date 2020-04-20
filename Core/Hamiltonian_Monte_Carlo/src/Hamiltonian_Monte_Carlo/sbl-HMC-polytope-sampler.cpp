@@ -12,36 +12,6 @@
 
 #include "HMC_polytope_sampler.hpp"
 
-    /*int irram_step(int fake_data){
-        int dim = init_val.dim;
-        int nbr_hyperplanes = init_val.nbr_hyperplanes;
-
-        std::vector<iRRAM::REAL> x(dim);
-        std::vector<iRRAM::REAL> u(dim);
-
-        for(int i = 0; i < dim; i++){
-            x[i] = x_current[i];
-            u[i] = u_current[i];
-        }
-
-        iRRAM::REAL a = init_val.a;
-
-        int nsteps;
-
-        iRRAM::REAL dist = init_val.travel_time;
-
-        nsteps = HMC_MP::HMC_internal(x,u,A,b, dim, nbr_hyperplanes,a,dist,init_val.max_reflections);
-
-        //std::cout << std::endl << "final pos" << std::endl;
-        for(int i = 0 ; i < dim; i++){
-            init_val.x_[i] = x[i].as_double();
-            init_val.u_[i] = u[i].as_double();
-            //iRRAM::cout << x[i] << " ";
-        }
-        std::cout << std::endl;
-
-        return nsteps;
-    }*/
 
 typedef T_HMC_polytope_sampler<void> Sampler;
 
@@ -55,6 +25,7 @@ int main(int argc, char *argv[]){
     int max_reflections;
     std::string output_file;
     double sigma;
+    std::string starting_pt_file = "";
 
 
     description.add_options()
@@ -65,6 +36,7 @@ int main(int argc, char *argv[]){
       ("max_reflections,M", boost::program_options::value<int>(&max_reflections)->default_value(100), "Maximum number of reflections per step")
       ("sigma", boost::program_options::value<double>(&sigma)->default_value(1), "Variance of the Gaussian (centered in 0)")
       ("num_steps,n", boost::program_options::value<uint64_t>(&num_steps), "Number of steps")
+      ("starting_pt_file", boost::program_options::value<std::string>(&starting_pt_file)->default_value(""), "file describing starting point (CSV)")
       // xfc at aug.: -o does not work here
       ("output,o", boost::program_options::value<std::string>(&output_file), "Output file")
     ;
@@ -88,7 +60,7 @@ int main(int argc, char *argv[]){
       return 1;
     }
     
-    Sampler s(A,b,sigma,max_reflections,travel_time);
+    Sampler s(A,b,sigma,max_reflections,travel_time,starting_pt_file);
     for(int i = 0; i < num_steps; i++){
       s.step();
       s.record_current();
