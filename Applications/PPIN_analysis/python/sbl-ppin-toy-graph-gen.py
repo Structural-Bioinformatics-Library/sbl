@@ -1,23 +1,27 @@
-from optparse import OptionParser
+import argparse
+from argparse import ArgumentParser
 
 
-parser = OptionParser()
+parser = ArgumentParser(
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        description='Create a toy graph as described in [add reference to the definition here] parametrized by n, m, and p.\nThe output are three files that are added to the given directory:\n\t1. toy_graph.in contains the graph as a list of edges\n\t\t(each line is of the form `node_name\\tnode_name\\n`).\n\t2. toy_sources.in contains the names of the sources, one per line.\n\t3. toy_targets.in contains the names of the targets, also one per line.'
+        )
 
-parser.add_option("-d", "--dir", dest="dir", metavar="FILE", help="Output directory")
-parser.add_option("-n", dest="n", metavar="INT", default=35, help="Number of sources and targets")
-parser.add_option("-m", dest="m", metavar="INT", default=35, help="Number of rows in the intermediary grid (should be >= n)")
-parser.add_option("-p", dest="p", metavar="INT", default=1, help="Number of columns in the intermediary grid (should be >= 1)")
+parser.add_argument("-d", "--dir", dest="dir", metavar="FILE", help="Output directory")
+parser.add_argument("-n", dest="n", metavar="INT", type=int, default=35, help="Number of sources and targets")
+parser.add_argument("-m", dest="m", metavar="INT", type=int, default=35, help="Number of rows in the intermediary grid (should be >= n)")
+parser.add_argument("-p", dest="p", metavar="INT", type=int, default=1, help="Number of columns in the intermediary grid (should be >= 1)")
 
 
-(options, args) = parser.parse_args()
+args = parser.parse_args()
 
-n = options.n
-m = options.m
-p = options.p
+n = args.n
+m = args.m
+p = args.p
 
-toy_graph_path = options.dir + '/toy_graph.in'
-toy_sources_path = options.dir + '/toy_sources.in'
-toy_targets_path = options.dir + '/toy_targets.in'
+toy_graph_path = args.dir + '/toy_graph.in'
+toy_sources_path = args.dir + '/toy_sources.in'
+toy_targets_path = args.dir + '/toy_targets.in'
 
 sources = ['s_' + str(i) for i in range(n)]
 targets = ['t_' + str(i) for i in range(n)]
