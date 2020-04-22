@@ -2,15 +2,15 @@
 
 
 
-#include "HMC_internal_DP.hpp"
-#include "HMC_internal_MP.hpp"
+//#include "HMC_internal_DP.hpp"
+//#include "HMC_internal_MP.hpp"
 #include <string>
 #include <fstream>
 #include <random>
 #include <boost/program_options.hpp>
 
 
-#include "HMC_polytope_sampler.hpp"
+#include "../../include/SBL/GT/HMC_polytope_sampler.hpp"
 
 
 typedef T_HMC_polytope_sampler<void> Sampler;

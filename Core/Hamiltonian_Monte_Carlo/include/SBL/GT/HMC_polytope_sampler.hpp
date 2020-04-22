@@ -1,6 +1,9 @@
 #ifndef _HMC_POLYTOPE_SAMPLER_HPP
 #define _HMC_POLYTOPE_SAMPLER_HPP
 
+#include "HMC_internal_DP.hpp"
+#include "HMC_internal_MP.hpp"
+
 
 std::vector<std::vector<double> > read_CSV_Matrix(std::string filename){
     //std::cout << filename;
