@@ -1,5 +1,11 @@
+#ifndef IRRAM_KERNEL_H
+#define IRRAM_KERNEL_H
+
 #include <cmath>
 #include "iRRAM/lib.h"
+
+namespace SBL{
+namespace GT{
 
 class Kernel_iRRAM{
 public:
@@ -48,3 +54,7 @@ public:
 
     static constexpr bool force_convexe_predicate = true;
 };
+
+}
+}
+#endif

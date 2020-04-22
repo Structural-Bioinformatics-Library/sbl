@@ -1,4 +1,11 @@
+#ifndef DP_KERNEL_HPP
+#define DP_KERNEL_HPP
+
 #include <cmath>
+
+
+namespace SBL{
+namespace GT{
 
 class Kernel_DP{
 public:
@@ -41,3 +48,7 @@ public:
 
     static constexpr bool force_convexe_predicate = false;
 };
+
+}
+}
+#endif
