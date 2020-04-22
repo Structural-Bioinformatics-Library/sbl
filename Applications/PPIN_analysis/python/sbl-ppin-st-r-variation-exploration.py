@@ -24,7 +24,7 @@ for root, dirs, _ in os.walk(options.idir, topdown=False):
     for dir in dirs:
         results.append(PPIN_st_statistics(root+'/'+dir, root+'/'+dir, options.logscale, options.show))
 
-results.reverse()
+results.sort(key=lambda result: result.idir[-5:])
 
 different_indexes = 0
 for i in range(len(results)-1):
@@ -40,10 +40,12 @@ print(len(sources))
 
 S = []
 D = []
+Delta = []
 
 for source in sources:
     S_s = []
     D_s = []
+
     for result in results:
         source_indexes = np.where(result.m_d_src == source)[0]
 
@@ -56,8 +58,12 @@ for source in sources:
 
     S.append(S_s)
     D.append(D_s)
+    
+    Delta_s = [max(S_r) - min(S_r) for S_r in np.array(S_s).transpose()]
+    Delta.append(Delta_s)
 
 D = np.array(D)
+Delta = np.array(Delta)
 
 #print(D.transpose())
 
@@ -73,4 +79,20 @@ for result, D_r in zip(results, D.transpose()):
 
 plt.legend()
 
-plt.show()
+if options.show: plt.show()
+plt.savefig(options.odir + '/stability_per_score_considering_r.pdf')
+
+plt.clf()
+
+plt.title('Distribution of stability for pairs')
+print(max(Delta.flatten()))
+plt.hist([x if x <= 5 else 5 for x in Delta.flatten()], bins=int())
+if options.show: plt.show()
+plt.savefig(options.odir + '/stability_for_pairs.pdf')
+
+plt.clf()
+
+plt.boxplot([Delta.flatten()])
+plt.title('Distribution of stability for pairs (delta_R(s, t))')
+plt.savefig(options.idir + '/stability_for_pairs_box.pdf')
+if options.show: plt.show()
