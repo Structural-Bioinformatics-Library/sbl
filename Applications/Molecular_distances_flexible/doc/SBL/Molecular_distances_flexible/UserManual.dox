@@ -65,33 +65,43 @@ In the \SBL, alignments are defined in the package
 \sbl_ref_package{Alignment_engines}.  Following the previous remark,
 we consider structural alignments in two settings:
 
-\li For two chains  with identical  sequence, the alignment is trivial as common residues are
-retained and aligned.
+\li For <b> two chains with identical sequence </b>, the alignment is
+trivial as common residues are retained and aligned.
 
-\li If this is not the case, a structural alignment is computed
-using \latex{\kpax} or \latex{\apurva} -- see above.
+
+\li For <b> two chains whose sequences differ </b>, a structural
+alignment is computed using \latex{\kpax} or \latex{\apurva} -- see
+above.
 
 \sbl_begin{remark}
-The rationale for performing a structural alignment is that motifs are primarily defined
-based on structural elements. For long motifs, a sequence alignment could be envisioned too.
-\sbl_end{remark}
-
-\sbl_begin{remark} In the sequel, it is assumed that any local
+The following ones are three important remarks:
+<ul>
+<li> Two chains with identical sequences.  For  PDB file containing structures of the same
+polypeptide chain -- same SEQRES section, the numberings of amino
+acids in the ATOMS section are expected to be aligned.
+See <a HREF="https://pdb101.rcsb.org/learn/guide-to-understanding-pdb-data/primary-sequences-and-the-pdb-format"> primary-sequences-and-the-pdb-format</a> for details. </li>
+<li> The rationale for performing a structural alignment is that motifs are primarily defined
+based on structural elements -- whence the use of \latex{\kpax}. For long motifs, a sequence alignment could be envisioned too.</li>
+<li>
+In the sequel, it is assumed that any local
 alignment involves 4 or more residues; if not, a warning is issued,
 and the \latex{\lrmsd} output for the corresponding comparisons is set
-to -1.  
+to -1.  </li>
+</ul>
 \sbl_end{remark}
+
+
 
 <p><b>Modes.</b> As in the package
 \sbl_ref_package{Molecular_distances}, four modes are provided:
 
-\li Calpha atoms: distances are computed on Calpha.
+\li <b> >Calpha atoms</b: distances are computed on Calpha.
 
-\li Backbone atoms: only Calpha, C and N atoms.
+\li  <b> Backbone atoms</b> : only Calpha, C and N atoms.
 
-\li Heavy atoms: distances are computed on all atoms but hydrogen atoms.
+\li  <b> Heavy atoms</b> : distances are computed on all atoms but hydrogen atoms.
 
-\li All atoms: distances are computed on all atoms, including hydrogen atoms.
+\li  <b>  All atoms</b>: distances are computed on all atoms, including hydrogen atoms.
 
 
 
