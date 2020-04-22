@@ -1,8 +1,14 @@
+#ifndef HMC_INTERNAL_HPP
+#define HMC_INTERNAL_HPP
+
 #include <cmath>
 #include <algorithm>
 #include <vector>
 #include <iostream>
 #include <cassert>
+
+namespace SBL{
+namespace GT{
 
 // params for 1D harmonic oscillator
 template<class K>
@@ -211,4 +217,10 @@ int T_HMC_internal(typename K::FT *x,typename K::FT *u,double* A,double* b, int 
 
     return nsteps;
 }
+
+
+}
+}
+
+#endif
 

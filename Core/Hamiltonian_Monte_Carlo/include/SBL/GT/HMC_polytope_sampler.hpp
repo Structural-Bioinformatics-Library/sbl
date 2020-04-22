@@ -5,6 +5,10 @@
 #include "HMC_internal_MP.hpp"
 
 
+namespace SBL{
+namespace GT{
+
+
 std::vector<std::vector<double> > read_CSV_Matrix(std::string filename){
     //std::cout << filename;
     std::ifstream  data(filename);
@@ -119,7 +123,7 @@ public:
                 u_proposed[i] = u_current[i];
             }
 
-            HMC_MP::Data_MP data;
+            Data_MP data;
             data.A = A;
             data.b = b;
             data.dim = dim;
@@ -131,7 +135,7 @@ public:
             data.a = a;
             std::cout << "iramm" << std::endl;
 
-            nsteps = iRRAM::iRRAM_exec(HMC_MP::HMC_internal_MP,data);
+            nsteps = iRRAM::iRRAM_exec(HMC_internal_MP,data);
         }
 
         if(nsteps <= max_reflections){
@@ -172,6 +176,9 @@ public:
     }
 
 };
+
+}
+}
 
 
 #endif

@@ -13,7 +13,7 @@
 #include "../../include/SBL/GT/HMC_polytope_sampler.hpp"
 
 
-typedef T_HMC_polytope_sampler<void> Sampler;
+typedef SBL::GT::T_HMC_polytope_sampler<void> Sampler;
 
 int main(int argc, char *argv[]){
 
