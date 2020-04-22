@@ -119,22 +119,23 @@ todo ac except starting point
 This package provides the following program <b> sbl-HMC-polytope-sampler.exe</b>,
 whose main inputs are as follows:
 
-\li target distribution, variance of the isotropic Gaussian:
+\li target distribution: variance of the isotropic Gaussian. The mean of the Gaussian is always 0.
 
-\li linear system:
+\li linear system: CSV files for \eql{A} and \eql{b} to define a polytope \eql{A x \leq b}
 
 \li starting point:
 
-* no starting point : 0 0 etc : origin
+* if no starting point provided, uses \eql{(0,...,0)} as a default. Otherwise, uses a starting point defined in a CSV file.
 
-* if pt on boundary: pb
-
-starting point : in interior strict
-
-borne de separation dans iRRAM if pt is on boundary?
+* Note: if the starting point is on the boundary, this might trigger an infinite loop 
+because of the multiprecision. The program is only garanteed to work if it is 
+strictly in the interior of the convex. 
 
 
-\li number of samples:
+QUESTION SYLVAIN: borne de separation dans iRRAM if pt is on boundary?
+
+
+\li number of samples
 
 
 
@@ -167,8 +168,12 @@ If no file is provided for the starting point, the point \eql{(0,...,0)} is used
 \section sec-HMC-matlab Matlab integration
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+The sampler can also be used from MATLAB. To do that, the program must be compiled
+using a MEX file.
+
 todo: mex_command_MP.txt
 
+todo: describe usage in MATLAB
 
 \section sec-HMC-advanced Examples
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
