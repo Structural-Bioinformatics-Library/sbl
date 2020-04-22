@@ -2,9 +2,9 @@
 
 from optparse import OptionParser
 
-from SBL import SBL_PPIN_st_statistics
+from SBL import SBL_PPIN_analysis
 # from SBL_PPIN_st_statistics import SBL_PPIN_st_statistics sblppinstats
-from SBL_PPIN_st_statistics import *
+from SBL_PPIN_analysis import *
 
 #options
 #i################################################################################
@@ -20,5 +20,5 @@ parser.add_option("-s", "--show", action="store_true", dest="show", default=Fals
 
 # pass the options to the main class
 #proj = PPIN_st_statistics(options)
-proj = SBL_PPIN_st_statistics(options.idir, options.odir, options.logscale, options.show)
+proj = PPIN_st_statistics(options.idir, options.odir, options.logscale, options.show)
 proj.run_stats_plots()
