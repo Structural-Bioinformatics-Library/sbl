@@ -25,14 +25,14 @@ One efficient solution to deal with such cases is Hamiltonian
 Monte Carlo (HMC) 
 \cite betancourt2017conceptual and \cite radford2012mcmc .
 
-Based on a generic algorithm able to sample a distribution
+Based on a generic algorithm able to sample an isotropic Gaussian distribution
 \eql{\pi} defined on a bounded open set \cite chevallieryyyhamiltonian,
 this  package proposes an implementation 
 for the particular case of a polytope \eql{K \subset \Rd{n}}.
 
 In a nutshell, the proposed method goes as follows:
 
-\li Input: target distribution, polytope, starting point.
+\li Input: variance of the Gaussian distribution, polytope, starting point.
 
 \li Output: sequence of n points complying with the 
 target density, inside the polytope.
@@ -51,12 +51,15 @@ and \eql{n} coordinates for the velocity \eql{p}.
 As the name suggests, HMC is governed by an ODE system defined by
 Hamilton’s equations. In a nutshell, a HMC step involves three steps
 which are (i) picking a random velocity p, (ii) traveling
-deterministically the level set surface of the Hamiltonian, and (iii)
+deterministically following Hamiltonian dynamic, and (iii)
 projecting down in configuration space.
 
 A variant/extension of this algorithm was proposed in 
 \cite chevallieryyyhamiltonian , where reflexion on the boundary 
 of the domain are used.
+
+In our case, the distribution \eql{\pi} is a Gaussian centered in 0
+of variance \eql{\sigma}, and exact trajectories are known for HMC.
 
 In the sequel, we consider a polytope \eql{K} defined by linear
 inequalities, that is 
@@ -139,15 +142,27 @@ borne de separation dans iRRAM if pt is on boundary?
 \section sec-HMC-cpp-design C++ code design
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-todo ac
 
-The software package  is divided into 5 major components:
+The software package  is divided into 3 major components:
 
 <p><b> HMC internal.</b>
+The function SBL::GT::T_HMC_internal is a core function of this package: it computes
+the flow \eql{\tilde{\Phi}_L} (see the algorithm). However, it simply stops if the maximum
+number of reflection is reached, and it is up to the caller of the function to
+discard the result (this is done by the Polytope sampler class). Furthermore, this function
+takes a template parameter which describe the number type used and the associated 
+functions required by SBL::GT::T_HMC_internal.
 
 <p><b> Kernels: double precision and multi-precision.</b>
+These Kernels (SBL::GT:Kernel_DP and SBL::GT::Kernel_iRRAM) define all the necessary components
+required by HMC internal (such as function as cos, sin, etc) for different number types.
 
 <p><b> Polytope sampler.</b>
+SBL::GT::T_HMC_polytope_sampler is the class that should be used by users that still
+wishes to use C++ directly. It's constructor takes a CSV file for \eql{A} and \eql{b},
+the variance \eql{\sigma} of the Gaussian, and an optional CSV file for the starting point.
+If no file is provided for the starting point, the point \eql{(0,...,0)} is used instead.
+
 
 \section sec-HMC-matlab Matlab integration
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
