@@ -12,6 +12,8 @@
 \tableofcontents
 
 
+
+
 \section sec-HMC-intro Introduction
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
@@ -28,6 +30,12 @@ Based on a generic algorithm able to sample a distribution
 this  package proposes an implementation 
 for the particular case of a polytope \eql{K \subset \Rd{n}}.
 
+In a nutshell, the proposed method goes as follows:
+
+\li Input: target distribution, polytope, starting point.
+
+\li Output: sequence of n points complying with the 
+target density, inside the polytope.
 
 \section sec-HMC-algos Algorithm and prerequisites
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -103,23 +111,37 @@ is ensured using multi-precision calculations, based on the
 \section sec-HMC-exples Implementation and functionalities
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+todo ac except starting point
+
 This package provides the following program <b> sbl-HMC-polytope-sampler.exe</b>,
 whose main inputs are as follows:
+
+\li target distribution, variance of the isotropic Gaussian:
 
 \li linear system:
 
 \li starting point:
 
+* no starting point : 0 0 etc : origin
+
+* if pt on boundary: pb
+
+starting point : in interior strict
+
+borne de separation dans iRRAM if pt is on boundary?
+
+
 \li number of samples:
 
-\li variance of the isotropic Gaussian:
 
 
-\section sec-WL-cpp-design C++ code design
+
+\section sec-HMC-cpp-design C++ code design
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-The software package  is divided into 5 major components:
+todo ac
 
+The software package  is divided into 5 major components:
 
 <p><b> HMC internal.</b>
 
@@ -127,13 +149,16 @@ The software package  is divided into 5 major components:
 
 <p><b> Polytope sampler.</b>
 
+\section sec-HMC-matlab Matlab integration
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+todo: mex_command_MP.txt
 
 
 \section sec-HMC-advanced Examples
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-
+todo fc include the 3 specs files for the cube and the simplex snipet
 
 \section sec-HMC-jupyter Jupyter demo
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
