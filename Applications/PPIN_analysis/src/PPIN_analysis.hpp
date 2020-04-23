@@ -201,31 +201,36 @@ void T_PPIN_analysis<GraphType>::load_source()
   std::ifstream f_src(m_sources_filename);
   std::string protein;
   int prot_idx, sum=0;
-
+  std::ofstream f_out_names(m_odir + "/source_names.txt");
+  
   while (f_src >> protein) {
     sum++;
 
     // Checking if protein is in PPI
-    if (m_proteins.find(protein) == m_proteins.end())
+    if (m_proteins.find(protein) == m_proteins.end()) {
+      // std::cerr << "Source " << protein << " not in list. Discarded." << std::endl;
       continue;
+    }
 
     prot_idx = m_protein_index_by_name[protein];
 
     // Looking for protein in target set
     if (m_target.find(prot_idx) != m_target.end()) {
+      // std::cerr << "Source " << protein << " is a target. Discarded." << std::endl;
       sum--;
       continue;
     }
 
     m_source.insert(prot_idx);
+    f_out_names << protein << std::endl;
   }
+  f_out_names.close();
 
   // Write to file
   std::ofstream f_out(m_odir + "/source_idx.txt");
-
-  for (std::set<int>::iterator i = m_source.begin(); i != m_source.end(); i++)
+  for (std::set<int>::iterator i = m_source.begin(); i != m_source.end(); i++) {
     f_out << *i << "\n";
-
+  }
   f_out.close();
 
   // Statistics
