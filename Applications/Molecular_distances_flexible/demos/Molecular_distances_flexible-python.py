@@ -45,7 +45,6 @@ def test_23():
 
     aligner_apurva = "sbl-rmsd-flexible-proteins-apurva.exe" # apurva
     cmp_proteins_with_aligner_n_pc_one_protein(odir, aligner_apurva, "apurva")
-#test_23()
 
 
 # cmp proteins using aligner
@@ -68,7 +67,6 @@ def test_24():
 
     aligner_apurva = "sbl-rmsd-flexible-proteins-apurva.exe" # apurva
     cmp_proteins_with_aligner_two_pc(odir, aligner_apurva, "apurva")
-# test_24()
 
 #i################################################################################
 ## 2.5 Comparing n polypeptide chains of two proteins
@@ -89,7 +87,6 @@ def test_25():
 
     aligner_apurva = "sbl-rmsd-flexible-proteins-apurva.exe" # apurva
     cmp_proteins_with_aligner_n_pc_two_proteins(odir, aligner_apurva, "apurva")
-# test_25()
 
 #i################################################################################
 ## 2.6 Comparing n polypeptide chains
@@ -109,8 +106,6 @@ def test_26():
 
     aligner_apurva = "sbl-rmsd-flexible-proteins-apurva.exe" # apurva
     cmp_proteins_with_aligner_n_pc(odir,aligner_apurva, "apurva")
-
-# test_26()
 
 
 ## 2.7 Comparing m polypeptide chains of n proteins
@@ -140,7 +135,7 @@ def test_27():
     aligner_apurva = "sbl-rmsd-flexible-proteins-apurva.exe" # apurva
     cmp_proteins_with_aligner_m_pc_n_chains(odir,aligner_apurva, "apurva")
 
-test_27()
+
 
 
 
@@ -152,3 +147,9 @@ def cmp_proteins_with_motifs():
     aligner = "sbl-rmsd-flexible-motifs.exe"
     cmd = "%s --pdb-file data/pdb_files/SFV-1RER.pdb --chains A --pdb-file data/pdb-files/RVFV.pdf --motif-file data/motifs.txt --allow-incomplete-chains -p 3 -d %s/%s -v -l" % (aligner,odir,osdir)
     os.system(cmd)
+
+#test_23()
+test_24()
+#test_25()
+#test_26()
+#test_27()
