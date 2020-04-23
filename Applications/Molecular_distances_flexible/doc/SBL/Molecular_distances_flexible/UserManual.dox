@@ -52,7 +52,7 @@ following three executables are provided:
 
 <p><b> Labels and local alignments.</b>
 As noticed above, regions are defined using the labels, as indicated in the
-package \sbl_ref_package{MolecularSystemLabelsTraits}. 
+package \sbl_ref_package{MolecularSystemLabelsTraits}.
 
 Two regions with the same label specification may not contain the same
 number of amino-acids -- this typically occurs for homologous proteins
@@ -95,14 +95,10 @@ to -1.  </li>
 <p><b>Modes.</b> As in the package
 \sbl_ref_package{Molecular_distances}, four modes are provided:
 
-\li <b> >Calpha atoms</b: distances are computed on Calpha.
-
+\li <b> Calpha atoms</b>: distances are computed on Calpha.
 \li  <b> Backbone atoms</b> : only Calpha, C and N atoms.
-
 \li  <b> Heavy atoms</b> : distances are computed on all atoms but hydrogen atoms.
-
 \li  <b>  All atoms</b>: distances are computed on all atoms, including hydrogen atoms.
-
 
 
 \section sec-Molecular_distances_flexible-using-prot  Combined RMSD for proteins
@@ -225,7 +221,7 @@ The reader is referred to the jupyter notebook -- section
 \ref sec-Molecular_distances_flexible-using-jupyter for illustrations.
 
 
-\subsection sec-Molecular_distances_flexible-input-ONEPNC Comparing n chains of one protein
+\subsection sec-Molecular_distances_flexible-input-ONEPNC Comparing n polypeptide chains of one protein
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 This case is that of a protein with quaternary structure, in which
@@ -265,7 +261,7 @@ $SBL_DIR/Applications/Molecular_distances_flexible/src/Molecular_distances_flexi
 \sbl_end{comment}
 
 
-\subsection sec-Molecular_distances_flexible-input-TWOPNC Comparing n chains of two proteins
+\subsection sec-Molecular_distances_flexible-input-TWOPNC Comparing n polypeptide chains of two proteins
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 <p><b>Input.</b> Consider two proteins, each of which with n chains, specified as follows:
@@ -304,7 +300,7 @@ $SBL_DIR/Applications/Molecular_distances_flexible/src/Molecular_distances_flexi
 
 
 
-\subsection sec-Molecular_distances_flexible-input-NPNC Comparing m chains of n proteins
+\subsection sec-Molecular_distances_flexible-input-NPNC Comparing m polypeptide chains of n proteins
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 <p><b>Input.</b>
@@ -512,7 +508,7 @@ We note in passing that the implementation of
 \eql{\sblrmsdflexprotkpax} is done as follows: this package
 i.e. \sbl_ref_package{Molecular_distances_flexible} defines in the
 file Structure_for_kpax.hpp the structure which is used to
-instantiate \latex{\kpax} from package \sbl_ref_package{Iterative_alignment}; in turn, 
+instantiate \latex{\kpax} from package \sbl_ref_package{Iterative_alignment}; in turn,
  \latex{\kpax} uses  alignment data structures from
 \sbl_ref_package{Alignment_engines}.
 
@@ -526,6 +522,3 @@ See the following jupyter notebook:
 
 \sbl_end_package_user_manual{Molecular_distances_flexible}
 */
-
-\subsection sec-Molecular_distances_flexible-XX XX
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
