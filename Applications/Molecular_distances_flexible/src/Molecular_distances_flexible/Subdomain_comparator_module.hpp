@@ -100,7 +100,7 @@ namespace SBL
       typedef typename Molecular_aligner::Alignment_type                                 Alignment_type;
 
       //! A multimap which associates to a sub domain label all the residues it contains
-      typedef std::map<std::string, Structure>                                           Subdomains_map;
+      typedef std::map<std::string, Structure>                                                     Subdomains_map;
 
       //! A multimap which associates to a sub domain label all the residues it contains
       typedef std::map<char, Subdomains_map>                                             Chain_map;
@@ -119,14 +119,20 @@ namespace SBL
       //! The weighted lRMSD value for each pair of chains and structures
       std::vector<double>                        m_chain_scores;
 
+      //! The number of a.a. involved in each weighted lRMSD calculation
+      std::vector<double>                        m_chain_sizes;
+
       //! The lRMSD value for each pair of chains, structures and for each label
       std::vector<double>                        m_label_scores;
 
+      //! The size of alignment for each individual lRMSD
+      std::vector<double>                        m_label_sizes;
+
       //! A map to get the score from a unique identifier associated to each comparison (build dynamically)
-      std::map<std::string, unsigned>            m_score_index_map;
+      std::map<std::string, unsigned>                      m_score_index_map;
 
       //! The loaded labels
-      std::set<std::string>                      m_loaded_labels;
+      std::set<std::string>                                m_loaded_labels;
 
       //! The label classifier (described above)
       Label_classifier                           m_label_classifier;
@@ -141,7 +147,7 @@ namespace SBL
       Run_type                                   m_run_type;
 
       //! The mapping for chains accross proteins (all chains are stored in correct order)
-      std::map<std::string, std::vector<char> >  m_chain_mapping;
+      std::map<std::string, std::vector<char> >            m_chain_mapping;
 
       //! Used to keep track of the index of chain scores in the chain score vector
       static unsigned                            s_num_chain_scores;
@@ -624,7 +630,8 @@ namespace SBL
       else if(this->m_run_type == Run_type::TWOPONEC)
         {
           std::cout << "Compared two chains returned weighted lRMSD: "
-                    << this->m_chain_scores[0] << std::endl;
+                    << this->m_chain_scores[0] << std::endl
+                    << "Involving " << this->m_chain_sizes[0] << " a.a." << std::endl;
           std::ofstream out((prefix + "_labels_lrmsd.txt").c_str());
           this->report_label_scores(out);
           out.close();
@@ -923,7 +930,8 @@ namespace SBL
           if((chain_two->second).find(it->first) == (chain_two->second).end()) continue;
           std::string signature = this->get_label_comparison_signature(it->first, 0, 1, chain_one->first, chain_two->first);
           double score = this->m_label_scores[this->m_score_index_map.at(signature)];
-          out << it->first << " " << std::setprecision(3) << std::fixed << score << std::endl;
+          double size = this->m_label_sizes[this->m_score_index_map.at(signature)];
+          out << it->first << " " << std::setprecision(3) << std::fixed << score << "\t" << size << std::endl;
         }
     };
 
@@ -964,11 +972,13 @@ namespace SBL
                     {
                       //in that case we show a result of -1
                       this->m_label_scores.push_back(-1);
+                      this->m_label_sizes.push_back(0);
                       this->m_score_index_map[label_signature] = this->s_num_label_scores++;
                       continue;
                     }
                   //record the result
                   this->m_label_scores.push_back(results.second);
+                  this->m_label_sizes.push_back(results.first);
                   this->m_score_index_map[label_signature] = this->s_num_label_scores++;
 
 
@@ -984,6 +994,7 @@ namespace SBL
 
               std::string signature = this->get_chain_comparison_signature(0, 0, c_it_one->first, c_it_two->first);
               this->m_chain_scores.push_back(weighted_lrmsd);
+              this->m_chain_sizes.push_back(total_aligned);
               this->m_score_index_map[signature] = this->s_num_chain_scores++;
             }
         }
@@ -1040,6 +1051,7 @@ namespace SBL
 
             std::string signature = this->get_chain_comparison_signature(i, j, c_it_one->first, c_it_two->first);
             this->m_chain_scores.push_back(weighted_lrmsd);
+            this->m_chain_sizes.push_back(total_aligned);
             this->m_score_index_map[signature] = this->s_num_chain_scores++;
           }
     };
@@ -1091,6 +1103,7 @@ namespace SBL
 
           std::string signature = this->get_chain_comparison_signature(i, j, this->m_chain_mapping[protein_1][c], this->m_chain_mapping[protein_2][c]);
           this->m_chain_scores.push_back(weighted_lrmsd);
+          this->m_chain_sizes.push_back(total_aligned);
           this->m_score_index_map[signature] = this->s_num_chain_scores++;
         }
 
@@ -1134,11 +1147,13 @@ namespace SBL
                     {
                       //in that case we show a result of -1
                       this->m_label_scores.push_back(-1);
+                      this->m_label_sizes.push_back(0);
                       this->m_score_index_map[label_signature] = this->s_num_label_scores++;
                       continue;
                     }
                   //record the result
                   this->m_label_scores.push_back(results.second);
+                  this->m_label_sizes.push_back(results.first);
                   this->m_score_index_map[label_signature] = this->s_num_label_scores++;
 
 
@@ -1154,6 +1169,7 @@ namespace SBL
 
               std::string signature = this->get_chain_comparison_signature(i, j, c_it_one->first, c_it_two->first);
               this->m_chain_scores.push_back(weighted_lrmsd);
+              this->m_chain_sizes.push_back(total_aligned);
               this->m_score_index_map[signature] = this->s_num_chain_scores++;
             }
         }
