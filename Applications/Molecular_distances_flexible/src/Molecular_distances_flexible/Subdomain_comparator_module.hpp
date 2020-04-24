@@ -629,11 +629,13 @@ namespace SBL
         }
       else if(this->m_run_type == Run_type::TWOPONEC)
         {
-          std::cout << "Compared two chains returned weighted lRMSD: "
-                    << this->m_chain_scores[0] << std::endl
-                    << "Involving " << this->m_chain_sizes[0] << " a.a." << std::endl;
+	  // cmp for each label/region/domain
           std::ofstream out((prefix + "_labels_lrmsd.txt").c_str());
           this->report_label_scores(out);
+
+	  // xfc: also dump the global result,  in the output file rather than  the terminal
+	  out << "Weighted lRMSD " << this->m_chain_scores[0] << " involving a total of " << this->m_chain_sizes[0] << " a.a." << std::endl;
+          //std::cout << msg;
           out.close();
         }
       else if(this->m_run_type == Run_type::TWOPNC)
@@ -921,16 +923,13 @@ namespace SBL
       typename Chain_map::const_iterator chain_one = (this->m_protein_maps[0]).begin();
       typename Chain_map::const_iterator chain_two = (this->m_protein_maps[1]).begin();
       out << "Label comparison between chain " << chain_one->first << " of " << this->m_proteins[0]->get_name()
-          << " and chain " << chain_two->first << " of " << this->m_proteins[1]->get_name() << std::endl; 
+          << " and chain " << chain_two->first << " of " << this->m_proteins[1]->get_name() << " -- one line: label lRMSD #a.a." << std::endl; 
 
-      for(typename Subdomains_map::const_iterator it = (chain_one->second).begin();
-          it != (chain_one->second).end();
-          it++)
-        {
+      for(typename Subdomains_map::const_iterator it = (chain_one->second).begin();          it != (chain_one->second).end();          it++){
           if((chain_two->second).find(it->first) == (chain_two->second).end()) continue;
           std::string signature = this->get_label_comparison_signature(it->first, 0, 1, chain_one->first, chain_two->first);
           double score = this->m_label_scores[this->m_score_index_map.at(signature)];
-          double size = this->m_label_sizes[this->m_score_index_map.at(signature)];
+          unsigned size = this->m_label_sizes[this->m_score_index_map.at(signature)];
           out << it->first << " " << std::setprecision(3) << std::fixed << score << "\t" << size << std::endl;
         }
     };
