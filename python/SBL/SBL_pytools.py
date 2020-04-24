@@ -102,6 +102,16 @@ class SBL_pytools:
         SBL_pytools.show_row_n_images(images, osize)
 
     @staticmethod
+    def show_this_text_file(txt_file):
+        try:
+            lines = open(txt_file).readlines()
+            print( ("\n++Showing file %s" % txt_file) )
+            for line in lines:         print(line.rstrip())
+            print( "--Done\n\n")
+        except ValueError:
+            print( ("File %s not found" % (txt_file)) )
+
+    @staticmethod
     def show_text_file(file_suffix, odir):
         try:
             dfn = SBL_pytools.find_file_in_output_directory(file_suffix, odir)
