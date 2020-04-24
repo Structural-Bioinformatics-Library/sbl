@@ -634,7 +634,7 @@ namespace SBL
           this->report_label_scores(out);
 
 	  // xfc: also dump the global result,  in the output file rather than  the terminal
-	  out << "Weighted lRMSD " << this->m_chain_scores[0] << " involving a total of " << this->m_chain_sizes[0] << " a.a." << std::endl;
+	  out << "Weighted lRMSD " << this->m_chain_scores[0] << " involving a total of " << unsigned(this->m_chain_sizes[0]) << " amino acids" << std::endl;
           //std::cout << msg;
           out.close();
         }
@@ -923,7 +923,7 @@ namespace SBL
       typename Chain_map::const_iterator chain_one = (this->m_protein_maps[0]).begin();
       typename Chain_map::const_iterator chain_two = (this->m_protein_maps[1]).begin();
       out << "Label comparison between chain " << chain_one->first << " of " << this->m_proteins[0]->get_name()
-          << " and chain " << chain_two->first << " of " << this->m_proteins[1]->get_name() << " -- one line: label lRMSD #a.a." << std::endl; 
+          << " and chain " << chain_two->first << " of " << this->m_proteins[1]->get_name() << " -- one line: label lRMSD #amino acids" << std::endl; 
 
       for(typename Subdomains_map::const_iterator it = (chain_one->second).begin();          it != (chain_one->second).end();          it++){
           if((chain_two->second).find(it->first) == (chain_two->second).end()) continue;
