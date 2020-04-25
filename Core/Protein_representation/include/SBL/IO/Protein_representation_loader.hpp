@@ -816,16 +816,14 @@ namespace SBL
     get_output_prefix(void)const
     {
       std::ostringstream prefix_oss;
-      for(unsigned i = 0; i < Self::s_pdb_file_names.size(); i++)
-	prefix_oss << this->get_output_prefix_from_pdb(Self::s_pdb_file_names[i]);
-      if(Self::s_occupancy_mode != 2)
-	prefix_oss << "_p_" << Self::s_occupancy_mode << "_";
-      if(Self::s_is_loaded_water)
-	prefix_oss << "_w_";
-      if(Self::s_is_loaded_hetatoms)
-	prefix_oss << "_hetatms_";
-      if(Self::s_water_B_factor_limit != 80)
-	prefix_oss << "_B_" << Self::s_water_B_factor_limit << "_";
+      for(unsigned i = 0; i < Self::s_pdb_file_names.size(); i++) prefix_oss << this->get_output_prefix_from_pdb(Self::s_pdb_file_names[i]);
+      // xfc: adding chains spec in output prefix
+      for(unsigned i = 0; i < Self::s_loaded_chains.size(); i++)  prefix_oss << "_chains_" << Self::s_loaded_chains[i];
+      
+      if(Self::s_occupancy_mode != 2)	prefix_oss << "_p_" << Self::s_occupancy_mode << "_";
+      if(Self::s_is_loaded_water)	prefix_oss << "_w_";
+      if(Self::s_is_loaded_hetatoms)	prefix_oss << "_hetatms_";
+      if(Self::s_water_B_factor_limit != 80)	prefix_oss << "_B_" << Self::s_water_B_factor_limit << "_";
 
       return prefix_oss.str();
     }
