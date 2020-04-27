@@ -635,7 +635,7 @@ namespace SBL
 
 	  // xfc: also dump the global result,  in the output file rather than  the terminal
 	  out << "Weighted lRMSD " << this->m_chain_scores[0] << " involving a total of " << unsigned(this->m_chain_sizes[0]) << " amino acids" << std::endl;
-          //std::cout << msg;
+          // std::cout << msg;
           out.close();
         }
       else if(this->m_run_type == Run_type::TWOPNC)
