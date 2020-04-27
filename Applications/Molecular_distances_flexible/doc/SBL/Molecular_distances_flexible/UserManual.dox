@@ -15,6 +15,8 @@
 \section sec-Molecular_distances_flexible-goals  Goals
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+\subsection sec-Molecular_distances_flexible-goals-general General goals
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 <p><b>Goals.</b>
 The root mean square deviation (RMSD) and the least RMSD
@@ -39,47 +41,68 @@ compare structures based on structural motifs yielded by local
 structural alignment methods. To handle these situations, the
 following three executables are provided:
 
-\li  \latex{\sblrmsdflexconf} to compare conformations of a molecule--which can be done without computing a non-trivial alignment,
+\li  \latex{\sblrmsdflexconf} to compare conformations of a molecule--which can be done without computing a non-trivial alignment.
 
 \li  \latex{\sblrmsdflexprotkpax} to compare  homologous proteins, using the structural aligner
-\latex{\kpax} provided in the package \sbl_ref_package{Apurva},
+\latex{\kpax} provided in the package \sbl_ref_package{Iterative_alignment}.
 
 \li  \latex{\sblrmsdflexprotapurva} to compare  homologous proteins, using the structural aligner
-\latex{\apurva} provided in the package  \sbl_ref_package{Iterative_alignment},
+\latex{\apurva} provided in the package  \sbl_ref_package{Apurva}.
 
 \li  \latex{\sblrmsdflexmot} to  compare structural motifs -- see also the companion package \sbl_ref_package{Structural_motifs} .
 
+<p><b>Modes.</b> For the previous programs and as for  the package
+\sbl_ref_package{Molecular_distances}, four modes are provided:
 
-<p><b> Labels and local alignments.</b>
+\li <b> Calpha atoms</b>: distances are computed on Calpha.
+\li  <b> Backbone atoms</b> : only Calpha, C and N atoms.
+\li  <b> Heavy atoms</b> : distances are computed on all atoms but hydrogen atoms.
+\li  <b>  All atoms</b>: distances are computed on all atoms, including hydrogen atoms.
+
+
+\subsection sec-Molecular_distances_flexible-goals-general-proteins The case of polypeptide chains: sequences, labels and local alignments
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
 As noticed above, regions are defined using the labels, as indicated in the
 package \sbl_ref_package{MolecularSystemLabelsTraits}.
 
 Two regions with the same label specification may not contain the same
-number of amino-acids -- this typically occurs for homologous proteins
-or when the crystallographer could not resolve some amino acids.
-Therefore, for each label, a local alignment is run to ensure a 1-1
-correspondence between a.a.
+number of amino-acids, which typically happens in two cases: 
 
+\li for
+proteins corresponding to the same sequence, when selected regions
+could not be crystallized.
 
-In the \SBL, alignments are defined in the package
-\sbl_ref_package{Alignment_engines}.  Following the previous remark,
-we consider structural alignments in two settings:
+\li  for (homologous) proteins whose sequences differ.  
 
-\li For <b> two chains with identical sequence </b>, the alignment is
-trivial as common residues are retained and aligned.
+In any case, for each label, a local alignment is run to ensure a 1-1
+correspondence between a.a. In the \SBL, alignments are defined in the
+package \sbl_ref_package{Alignment_engines}.
 
+<p> We  actually consider structural alignments in two settings:
 
-\li For <b> two chains whose sequences differ </b>, a structural
-alignment is computed using \latex{\kpax} or \latex{\apurva} -- see
-above.
+\li <b> Two chains with identical sequence </b>, the alignment is
+trivial as common residues are retained and aligned. That is, ensuring
+the 1-1 correspondence amounts to taking the intersection of lists of
+resids.
 
-\sbl_begin{remark}
-The following ones are three important remarks:
-<ul>
-<li> Two chains with identical sequences.  For  PDB file containing structures of the same
+We note that for PDB file containing structures of the same
 polypeptide chain -- same SEQRES section, the numberings of amino
 acids in the ATOMS section are expected to be aligned.
-See <a HREF="https://pdb101.rcsb.org/learn/guide-to-understanding-pdb-data/primary-sequences-and-the-pdb-format"> primary-sequences-and-the-pdb-format</a> for details. </li>
+See <a HREF="https://pdb101.rcsb.org/learn/guide-to-understanding-pdb-data/primary-sequences-and-the-pdb-format">
+primary-sequences-and-the-pdb-format</a> for details.
+
+The executable corresponding to this case is  \latex{\sblrmsdflexconf}.
+
+\li <b> Two chains whose sequences differ </b>, a structural
+alignment is computed using \latex{\kpax} or \latex{\apurva} -- see
+above. The corresponding executables are \latex{\sblrmsdflexprotkpax}
+and \latex{\sblrmsdflexprotapurva} .
+
+
+\sbl_begin{remark}
+The following ones are important remarks:
+<ul>
 <li> The rationale for performing a structural alignment is that motifs are primarily defined
 based on structural elements -- whence the use of \latex{\kpax}. For long motifs, a sequence alignment could be envisioned too.</li>
 <li>
@@ -92,13 +115,6 @@ to -1.  </li>
 
 
 
-<p><b>Modes.</b> As in the package
-\sbl_ref_package{Molecular_distances}, four modes are provided:
-
-\li <b> Calpha atoms</b>: distances are computed on Calpha.
-\li  <b> Backbone atoms</b> : only Calpha, C and N atoms.
-\li  <b> Heavy atoms</b> : distances are computed on all atoms but hydrogen atoms.
-\li  <b>  All atoms</b>: distances are computed on all atoms, including hydrogen atoms.
 
 
 \section sec-Molecular_distances_flexible-using-prot  Combined RMSD for proteins
