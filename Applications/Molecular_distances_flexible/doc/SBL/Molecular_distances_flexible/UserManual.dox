@@ -59,6 +59,18 @@ following three executables are provided:
 \li  <b> Heavy atoms</b> : distances are computed on all atoms but hydrogen atoms.
 \li  <b>  All atoms</b>: distances are computed on all atoms, including hydrogen atoms.
 
+\sbl_begin{remark}
+Two related packages are the following ones:
+<ul>
+<li>\sbl_ref_package{Molecular_distances} provides implementations of the standard methods
+to compute distances on whole molecules.</li>
+<li> \sbl_ref_package{Point_cloud_rigid_registration_3} provides the
+elementary geometric operations used in the current package as well as
+\sbl_ref_package{Molecular_distances}.  The package also provides tools to align
+collections of 3D points -- without any semantic related to
+atoms.</li>
+</ul>
+\sbl_end{remark}
 
 \subsection sec-Molecular_distances_flexible-goals-general-proteins The case of polypeptide chains: sequences, labels and local alignments
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}

@@ -11,6 +11,7 @@
 \tableofcontents
 
 \section sec-mol-dist-intro Introduction
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 <p><b>Goal.</b>
 Molecular distances aim to compare different conformations of the same
@@ -34,37 +35,49 @@ coherent way.
 For distances based on Cartesian coordinates, this account for the
 following four modes used in distance calculations:
 
-\li Calpha atoms: distances are computed on Calpha.
+\li <b>Calpha atoms</b>: distances are computed on Calpha.
+\li <b>Backbone atoms</b>: only Calpha, C and N atoms.
+\li <b>Heavy atoms</b>: distances are computed on all atoms but hydrogen atoms.
+\li <b>All atoms</b>: distances are computed on all atoms, including hydrogen atoms.
 
-\li Backbone atoms: only Calpha, C and N atoms.
-
-\li Heavy atoms: distances are computed on all atoms but hydrogen atoms.
-
-\li All atoms: distances are computed on all atoms, including hydrogen atoms.
-
-For proteins which do not have the same sequence, distance calculations
-require an alignment. Such calculations are  available shortly
-in the  package \sbl_ref_package{Molecular_distances_flexible} .
+\sbl_begin{remark}
+Two related packages are the following ones:
+<ul>
+<li> \sbl_ref_package{Molecular_distances_flexible} provides
+distances calculations with two refinements, as it handles (i) the
+so-called combined RMSD, and (ii) provides tools to process 
+proteins whose sequences may differ -- an alignment step is involved.</li>
+<li> \sbl_ref_package{Point_cloud_rigid_registration_3} provides the
+elementary geometric operations used in the current package as well as
+\sbl_ref_package{Molecular_distances}.  The package also provides tools to align
+collections of 3D points -- without any semantic related to
+atoms.</li>
+</ul>
+\sbl_end{remark}
 
 \section sec-mol-dist-implementation-cartesian Implementation: distances based on Cartesian coordinates
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection sec-mol-dist-mappings Mapping between atoms
 
-As noticed in Introduction, a mapping between atoms is required to compute distances based on 
-Cartesian coordinates. The trivial identity mapping is computed as follows:
+As noticed in Introduction, a mapping between atoms is required to
+compute distances based on Cartesian coordinates. The trivial identity
+mapping is computed as follows:
 
-\li <b>Chains.</b> It is assumed that the two files compared contain
+<ul>
+<li> <b>Chains.</b> It is assumed that the two files compared contain
 the same number of chains -- if applicable. The trivial mapping
 between chains is used -- i-th chain of the first file compared with
-the i-th chain of the second file.
+the i-th chain of the second file.</li>
 
-\li <b> Amino-acids.</b> When comparing two chains, a.a. acids are
+<li> <b> Amino-acids.</b> When comparing two chains, a.a. acids are
 sorted by residue sequence number, and common a.a. are selected. (NB:
 this allow handling the case where one chain misses selected a.a.,
-e.g. located in a flexible loop.)
+e.g. located in a flexible loop.)</li>
 
-\li <b> Atoms.</b> Common atoms of two a.a. are selected, using the
-atom names.
+<li> <b> Atoms.</b> Common atoms of two a.a. are selected, using the
+atom names.</li>
+</ul>
 
 \subsection sec-mol-dist-implementation-lRMSD Least-RMSD
 \anchor def-mol-dist-rmsd
@@ -116,6 +129,7 @@ conformations with internal coordinates.
 \sbl_end{comment}
 
 \section sec-mol-dist-implementation-other Implementation: other distances
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection sec-mol-dist-implementation-other-internal RMSD internal distance
 
@@ -143,6 +157,7 @@ The coordinate system to use with the conformations depends on the definition of
 
 
 \section sec-mol-dist-design Design
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection sec-mol-dist-implementation-design-align Alignment
 
@@ -228,6 +243,7 @@ D dimensional point
 single value.
 
 \section sec-mol-dist-examples Examples
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection sec-mol-dist-examples-lrmsd Least-RMSD
 
