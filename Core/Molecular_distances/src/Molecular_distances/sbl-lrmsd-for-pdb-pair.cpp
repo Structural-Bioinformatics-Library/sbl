@@ -65,7 +65,7 @@ int main(int argc, char *argv[])
     {
       switch(grain_mode)
 	{
-  case 0 : if(it->atom_name().compare("CA") == 0) atoms_1.insert(&*it); break;
+	case 0 : if(it->atom_name().compare("CA") == 0) atoms_1.insert(&*it); break;
 	case 1 : if ((it->atom_name().compare("CA") == 0) ||
                (it->atom_name().compare("N") == 0) ||
                (it->atom_name().compare("C") == 0) ) atoms_1.insert(&*it); break;
@@ -101,13 +101,11 @@ int main(int argc, char *argv[])
       C2.push_back((*find)->y());
       C2.push_back((*find)->z());      
     }
-  if(C1.size()/3 != atoms_1.size())
-    {
-      std::cerr << "Warning : " << (atoms_1.size() - C1.size()/3) << " atoms have been discarded from the first PDB entry because no matching atoms have been found in the second PDB entry" << std::endl;
+  if(C1.size()/3 != atoms_1.size()){
+      std::cerr << "Warning : " << (atoms_1.size() - C1.size()/3) << " atoms out of " << atoms_1.size() << " have been discarded from the first PDB entry because no matching atoms have been found in the second PDB entry" << std::endl;
     }
-  if(C2.size()/3 != atoms_2.size())
-    {
-      std::cerr << "Warning : " << (atoms_2.size() - C2.size()/3) << " atoms have been discarded from the second PDB entry because no matching atoms have been found in the first PDB entry" << std::endl;
+  if(C2.size()/3 != atoms_2.size()){
+      std::cerr << "Warning : " << (atoms_2.size() - C2.size()/3) << " atoms out of " << atoms_2.size() << " have been discarded from the second PDB entry because no matching atoms have been found in the first PDB entry" << std::endl;
     }
   
   SBL::CSB::T_Least_RMSD_cartesian<std::vector<double> > lrmsd;
