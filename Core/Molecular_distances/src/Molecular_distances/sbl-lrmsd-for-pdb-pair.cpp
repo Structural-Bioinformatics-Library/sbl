@@ -111,7 +111,8 @@ int main(int argc, char *argv[])
     }
   
   SBL::CSB::T_Least_RMSD_cartesian<std::vector<double> > lrmsd;
-  std::cout << lrmsd(C1, C2) << std::endl;
-
+  //std::cout << lrmsd(C1, C2) << " " << C1.size()/3  << std::endl;
+  std::cout << "lRMSD:" << lrmsd(C1, C2) << " #atoms:" << C1.size()/3  << std::endl;
+  
   return 0;
 }
