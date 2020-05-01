@@ -324,6 +324,12 @@ Given a list of proteins (as PDB files) and a sub-domain label classification
 least-RMSD between all sub-domains which have equal labels accross partners. 
 
 
+\section sec-mol-dist-jupyter   Jupyter demo
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+See the following jupyter notebook:
+\li <a href="../demos/Molecular_distances.ipynb">Jupyter notebook file</a>
+\li  \htmlinclude SBL/Molecular_distances/jupyter.html
 
 
 \sbl_end_package_user_manual{Molecular_distances}
