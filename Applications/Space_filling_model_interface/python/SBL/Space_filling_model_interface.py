@@ -1,0 +1,190 @@
+import subprocess
+import pdb
+
+import os
+import numpy as np
+from PALSE import *
+
+from Bio.PDB import *
+#from Bio.PDB.PDBParser import PDBParser
+#from Bio.PDB.Polypeptide import PPBuilder
+import textwrap
+
+
+
+
+#i################################################################################
+# Class reconstructing the signature of an ABW interface
+# todo: partner with > 1 chains
+# todo: pass range of interest, instead of the whole sequence
+"""
+Example 1: Consider the following two calls:
+sbl-intervor-ABW-atomic.exe -f 2ajf.pdb -P A -P E
+sbl-intervor-ABW-atomic-interface-string.py -f 2ajf.pdb -p A -q E
+
+The first call generated the interface, stored within sbl-intervor-ABW-atomic__AB__interfaces.xml
+The second one generates
+list of interface a.a.: 2ajf_A_interface_resids.txt  2ajf_E_interface_resids.txt
+interface code:       : 2ajf_A_interface_code.txt    2ajf_E_interface_code.txt
+vmd-1vfb.vmd
+
+Example 2:  same two calls for an antibody - antigen complex
+sbl-intervor-ABW-atomic.exe -f 1vfb.pdb -P AB -P C
+sbl-intervor-ABW-atomic-interface-string.py -f 1vfb.pdb -p AB -q C
+
+1vfb_A_interface_code.txt    1vfb_B_interface_code.txt    1vfb_C_interface_code.txt
+1vfb_A_interface_resids.txt  1vfb_B_interface_resids.txt  1vfb_C_interface_resids.txt
+vmd-1vfb.vmd
+
+The class constructor runs in three main steps:
+Step 1. collect chains and resids for chains of the partners from the PDB file
+Step 2. collect the resids of aa at the ABS interface
+Step 3. dump the string
+Step 4. also dump a vmd-pdbid.vmd file containing one selection for each chain contributing to the interface
+
+"""
+#i################################################################################
+class Intervor_interface_signature_dumper:
+
+    def __init__(self, ifname_pdb, dir_xml, partner_A_chains, partner_B_chains, abw_mode):
+
+        self.ifname_pdb = ifname_pdb
+        self.dir_xml = dir_xml
+
+        re_chains = re.compile("([A-Z]+)")
+        remA = re_chains.search(partner_A_chains)
+        if remA:
+            self.partner_A_chains = list(remA.group(1))
+
+        remB = re_chains.search(partner_B_chains)
+        if remB:
+            self.partner_B_chains = list(remB.group(1))
+
+        if len(self.partner_A_chains)==0  or len(self.partner_B_chains)==0:
+            sys.exit( ("Problems with chains spec for partners: %s %s" % (partner_A_chains, partner_B_chains)) )
+
+        self.abw_mode = abw_mode
+        aux = os.path.split(self.ifname_pdb)
+        self.pdbid = re.sub(".pdb", "", aux[1])
+
+        self.chainid_to_chain = {}
+        self.chainid_min_max_resids = {}
+        self.chainid_to_interf_resids_set = {}
+
+    # Step 1: resid ranges
+    def collect_aa_ranges(self, chain_spec):
+        # https://github.com/biopython/biopython/tree/master/Bio/PDB
+        p=PDBParser()
+        structure=p.get_structure('my-name', self.ifname_pdb)
+        # toto:check there is a single model
+        model = structure[0]
+        chain = model[ chain_spec ]
+        # save that chain
+        self.chainid_to_chain[chain_spec] = chain
+
+        # collect all a.a. ... discarding HOH HETATOMS etc that may be ascribed to that chain
+        resids = []
+        for residue in chain:
+            if Polypeptide.is_aa(residue):
+                #print(residue)
+                resids.append( residue.get_full_id()[3][1] )
+        min_resid = min(resids)
+        max_resid = max(resids)
+        self.chainid_min_max_resids[chain_spec] = (min_resid, max_resid)
+
+
+    # Step 2: collect all interface particles
+    def get_resids_at_interface(self, chain_spec):
+        # Record the res_id from the RBD interface
+        database = PALSE_xml_DB()
+        database.load_from_directory(self.dir_xml, ".*interfaces.xml")
+
+        # particles/atoms involved at the AB interface
+        particles_ab = database.get_all_elements_from_database("AB_interface_output/AB_interface_details/connected_component/particles/particle")[0]
+        #print("AB", len(particles_ab))
+
+        # particles/atoms involved at the ABW interface
+        particles_aw_bw = database.get_all_elements_from_database("AW-BW_interface_output/AW-BW_interface_details/connected_component/particles/particle")[0]
+        #print("AW-BW", len(particles_aw_bw))
+
+        # we may proceed with the AB, or the AW-BW, or the ABW=AB+AW-BW interface
+        if self.abw_mode == "AB":
+            particles = particles_ab
+        elif self.abw_mode == "AW-BW":
+            particles = particles_aw_bw
+        else:
+            particles = list( set(particles_ab + particles_aw_bw) )
+
+        # grab all resids
+        filtered = database.filter_elements_by_data_values_equal_to(particles, "chain_identifier", chain_spec)
+        res_ids = database.get_all_data_values_from_elements(filtered,"residue_sequence_number",int)
+        res_ids = PALSE_DS_manipulator.convert_listoflists_to_list(res_ids)
+        res_ids_set = set(res_ids)
+        res_ids_list = sorted(list(set(res_ids)))
+        msg = "Interface %s for chain(s) %s contains %s residues:" % (self.abw_mode, chain_spec,len(res_ids_list))
+        self.chainid_to_interf_resids_set[ chain_spec ] = res_ids_set
+
+        ofn = "%s_%s_interface_resids.txt" % (self.pdbid, chain_spec)
+        ofp = open(ofn, "w")
+        out = ' '.join(str(e) for e in res_ids_list)
+        ofp.write(out)
+        ofp.close()
+
+    # Step 3: dump interface string
+    def interface_string_for_chain(self, chain_spec):
+        sequence = self.chainid_to_chain[chain_spec]
+        resids_min_max = self.chainid_min_max_resids[chain_spec]
+        resids_interf = self.chainid_to_interf_resids_set[chain_spec]
+
+        print("\n+++Dumping interface string for chain ",chain_spec)
+        print("--Min-max resids for string ",chain_spec, resids_min_max)
+        print("--Chain ",chain_spec," has ",len(list(resids_interf))," interface a.a.:", sorted(resids_interf))
+        print("--Interface code:")
+        code = ""
+        for i in range(resids_min_max[0], resids_min_max[1]+1):
+            #pdb.set_trace()
+            if i in resids_interf:
+                aa3 = sequence[i].get_resname()
+                aa1 = Polypeptide.index_to_one(Polypeptide.three_to_index(aa3))
+                code += aa1 # "*"
+            else:
+                code += "-"
+        wrapped = textwrap.wrap(code,width=80)
+        for line in wrapped:
+            print(line)
+
+        ofn = "%s_%s_interface_code.txt" % (self.pdbid, chain_spec)
+        ofp = open(ofn, "w")
+        for line in wrapped: ofp.write(line)
+        ofp.close()
+
+    # Finally, also dump into a file the VMD selection for interface residues
+    def vmd(self):
+        ofn = "vmd-%s.vmd" % self.pdbid
+        ofp = open(ofn, "w")
+        for chain in iter(self.chainid_to_interf_resids_set.keys()):
+            resids = sorted(list(self.chainid_to_interf_resids_set[chain]))
+            sel = "chain %s and (resid = %s" % (chain, resids[0])
+            for i in range(1,len(resids)):
+                sel += " or resid = %s" % resids[i]
+            sel += ")\n\n"
+            ofp.write(sel)
+        ofp.close()
+
+    def run(self):
+
+        # Step 1: sequences and a.a. randes
+        for chain in self.partner_A_chains: self.collect_aa_ranges(chain)
+        for chain in self.partner_B_chains: self.collect_aa_ranges(chain)
+        print("Ranges of aa for chains of partners:", self.chainid_min_max_resids)
+
+        # Step 2: interface residues
+        for chain in self.partner_A_chains: self.get_resids_at_interface(chain)
+        for chain in self.partner_B_chains: self.get_resids_at_interface(chain)
+
+        # Step 3: interface string
+        for chain in self.partner_A_chains: self.interface_string_for_chain(chain)
+        for chain in self.partner_B_chains: self.interface_string_for_chain(chain)
+
+        # For the sake of visu: also dump vmd selections
+        self.vmd()

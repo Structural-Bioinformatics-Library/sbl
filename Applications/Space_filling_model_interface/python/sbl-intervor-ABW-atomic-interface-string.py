@@ -1,0 +1,21 @@
+#!/usr/bin/python3
+
+from optparse import OptionParser
+
+import Space_filling_model_interface as sfmi
+
+
+#options
+#i################################################################################
+parser = OptionParser()
+parser.add_option("-f", "--pdb-file", dest="ifname_pdb", metavar="FILE", help="PDB for complex")
+parser.add_option("-p", "--partner-A", dest="partner_A_chains", help="Intervor: chain spec for partner A")
+parser.add_option("-q", "--partner-B", dest="partner_B_chains", help="Intervor: chain spec for partner B")
+
+parser.add_option("-d", "--dir-xml", dest="dir_xml", default=".", help="Directory containing the xml interface file")
+parser.add_option("-m", "--mode", dest="abw_mode", default="ABW",  help="Spec of interface to process: AB, AW-BW, ABW")
+
+(options, args) = parser.parse_args()
+
+proj = sfmi.Intervor_interface_signature_dumper(options.ifname_pdb, options.dir_xml, options.partner_A_chains, options.partner_B_chains, options.abw_mode)
+proj.run()
