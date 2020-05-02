@@ -149,13 +149,15 @@ class Intervor_interface_signature_dumper:
                 code += aa1 # "*"
             else:
                 code += "-"
-        wrapped = textwrap.wrap(code,width=80)
-        for line in wrapped:
-            print(line)
-
+        code += "\n"
+        wrapped = textwrap.wrap(code)
+        #for line in wrapped:
+        #    print(line)
+        print(code)
         ofn = "%s_%s_interface_code.txt" % (self.pdbid, chain_spec)
         ofp = open(ofn, "w")
-        for line in wrapped: ofp.write(line)
+        #for line in wrapped: ofp.write(line)
+        ofp.write(code)
         ofp.close()
 
     # Finally, also dump into a file the VMD selection for interface residues
