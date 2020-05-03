@@ -1,5 +1,11 @@
 #!/usr/bin/python
 
+# 2.3 Comparing n polypeptide chains of one protein
+# 2.4 Comparing two polypeptide chains of two proteins
+# 2.5 Comparing n polypeptide chains of two proteins
+# 2.6 Comparing n polypeptide chains
+# 2.7 Comparing m polypeptide chains of n proteins
+
 # Prepare directories
 #i################################################################################
 import os
@@ -20,99 +26,116 @@ for sdir in sdirs:
 
 # cmp proteins using aligner
 #i################################################################################
-## 2.4 Comparing n chains of one protein: "n-pc-one-protein"
-def cmp_proteins_with_aligner_n_pc_one_protein(aligner, aligner_tag):
+## 2.3 Comparing n polypeptide chains of one protein
+def cmp_proteins_with_aligner_n_pc_one_protein(odir, aligner, aligner_tag):
 
     osdir = "n-pc-one-protein"
     cmd = "%s --pdb-file data/pdb_files/SFV-1RER.pdb --domain-labels data/spec_files/SFV.spec --chains ABC -d %s/%s -v -l" % (aligner,odir,osdir)
+    print(("Running %s" % cmd))
     os.system(cmd)
 
     ofn = "%s/%s/sbl-rmsd-flexible-proteins-%s__weighted_lrmsd.txt" % (odir,osdir,aligner_tag)
-    sblpyt.show_text_file(ofn)
+    odir_osdir = "%s/%s" % (odir,osdir)
+    file_suffix = "%s__weighted_lrmsd.txt" % aligner_tag
+    sblpyt.show_text_file(file_suffix, odir_osdir)
 
-aligner_kpax = "sbl-rmsd-flexible-proteins-kpax.exe"   # kpax
-cmp_proteins_with_aligner_n_pc_one_protein(aligner_kpax, "kpax")
+def test_23():
+    aligner_kpax = "sbl-rmsd-flexible-proteins-kpax.exe"   # kpax
+    cmp_proteins_with_aligner_n_pc_one_protein(odir, aligner_kpax, "kpax")
 
-aligner_apurva = "sbl-rmsd-flexible-proteins-apurva.exe" # apurva
-cmp_proteins_with_aligner_n_pc_one_protein(aligner_apurva, "apurva")
-
+    aligner_apurva = "sbl-rmsd-flexible-proteins-apurva.exe" # apurva
+    cmp_proteins_with_aligner_n_pc_one_protein(odir, aligner_apurva, "apurva")
 
 
 # cmp proteins using aligner
 #i################################################################################
-## 2.4 Comparing two polypeptide chains: two-pc
-def cmp_proteins_with_aligner_two_pc(aligner, aligner_tag):
+# 2.4 Comparing two polypeptide chains of two proteins
+def cmp_proteins_with_aligner_two_pc(odir, aligner, aligner_tag):
 
     osdir = "two-pc"
     cmd = "%s --pdb-file data/pdb_files/SFV-1RER.pdb --domain-labels data/spec_files/SFV.spec --chains A --pdb-file data/pdb_files/TBEV.pdb --domain-labels data/spec_files/TBEV.spec --chains A -d %s/%s -v -l --allow-incomplete-chains -p 3" % (aligner,odir,osdir)
+    print(("Running %s" % cmd))
     os.system(cmd)
 
-    ofn = "%s/%s/sbl-rmsd-flexible-proteins-%s__labels_lrmsd.txt" % (odir,osdir,aligner_tag)
-    sblpyt.show_text_file(ofn)
+    odir_osdir = "%s/%s" % (odir,osdir)
+    file_suffix = "%s__labels_lrmsd.txt" % aligner_tag
+    sblpyt.show_text_file(file_suffix, odir_osdir)
 
-aligner_kpax = "sbl-rmsd-flexible-proteins-kpax.exe"   # kpax
-cmp_proteins_with_aligner_two_pc(aligner_kpax, "kpax")
+def test_24():
+    aligner_kpax = "sbl-rmsd-flexible-proteins-kpax.exe"   # kpax
+    cmp_proteins_with_aligner_two_pc(odir, aligner_kpax, "kpax")
 
-aligner_apurva = "sbl-rmsd-flexible-proteins-apurva.exe" # apurva
-cmp_proteins_with_aligner_two_pc(aligner_apurva, "apurva")
-
+    aligner_apurva = "sbl-rmsd-flexible-proteins-apurva.exe" # apurva
+    cmp_proteins_with_aligner_two_pc(odir, aligner_apurva, "apurva")
 
 #i################################################################################
-## 2.5 Comparing n polypeptide chains of two proteins: n-pc-two-proteins
-def cmp_proteins_with_aligner_n_pc_two_proteins(aligner, aligner_tag):
+## 2.5 Comparing n polypeptide chains of two proteins
+def cmp_proteins_with_aligner_n_pc_two_proteins(odir, aligner, aligner_tag):
 
     osdir = "n-pc-two-proteins"
     cmd = "%s --pdb-file data/pdb_files/SFV-1RER.pdb --domain-labels data/spec_files/SFV.spec --chains ABC --pdb-file data/pdb_files/TBEV.pdb --domain-labels data/spec_files/TBEV.spec --chains ABC -d %s/%s -v -l --allow-incomplete-chains -p 3" % (aligner,odir,osdir)
+    print(("Running %s" % cmd))
     os.system(cmd)
 
-    ofn = "%s/%s/sbl-rmsd-flexible-proteins-%s__weighted_lrmsd.txt" % (odir,osdir,aligner_tag)
-    sblpyt.show_text_file(ofn)
+    odir_osdir = "%s/%s" % (odir,osdir)
+    file_suffix = "%s__weighted_lrmsd.txt" % aligner_tag
+    sblpyt.show_text_file(file_suffix, odir_osdir)
 
+def test_25():
+    aligner_kpax = "sbl-rmsd-flexible-proteins-kpax.exe"   # kpax
+    cmp_proteins_with_aligner_n_pc_two_proteins(odir, aligner_kpax, "kpax")
 
-aligner_kpax = "sbl-rmsd-flexible-proteins-kpax.exe"   # kpax
-cmp_proteins_with_aligner_n_pc_two_proteins(aligner_kpax, "kpax")
-
-aligner_apurva = "sbl-rmsd-flexible-proteins-apurva.exe" # apurva
-cmp_proteins_with_aligner_n_pc_two_proteins(aligner_apurva, "apurva")
-
+    aligner_apurva = "sbl-rmsd-flexible-proteins-apurva.exe" # apurva
+    cmp_proteins_with_aligner_n_pc_two_proteins(odir, aligner_apurva, "apurva")
 
 #i################################################################################
-## 2.6 Comparing n polypeptide chains: n-pc
-def cmp_proteins_with_aligner_n_pc(aligner, aligner_tag):
+## 2.6 Comparing n polypeptide chains
+def cmp_proteins_with_aligner_n_pc(odir,aligner, aligner_tag):
     osdir = "n-pc"
     cmd = "%s --pdb-file data/pdb_files/SFV-1RER.pdb --domain-labels data/spec_files/SFV.spec --chains A --pdb-file data/pdb_files/TBEV.pdb --domain-labels data/spec_files/TBEV.spec --chains A --pdb-file data/pdb_files/EFF1.pdb --domain-labels data/spec_files/EFF1.spec --chains A -d %s/%s -v -l --allow-incomplete-chains -p 3" % (aligner,odir,osdir)
+    print(("Running %s" % cmd))
     os.system(cmd)
 
-    ofn = "%s/%s/sbl-rmsd-flexible-proteins-%s__weighted_lrmsd.txt" % (odir,osdir,aligner_tag)
-    sblpyt.show_text_file(ofn)
+    odir_osdir = "%s/%s" % (odir,osdir)
+    file_suffix = "%s__weighted_lrmsd.txt" % aligner_tag
+    sblpyt.show_text_file(file_suffix, odir_osdir)
+
+def test_26():
+    aligner_kpax = "sbl-rmsd-flexible-proteins-kpax.exe"   # kpax
+    cmp_proteins_with_aligner_n_pc(odir,aligner_kpax, "kpax")
+
+    aligner_apurva = "sbl-rmsd-flexible-proteins-apurva.exe" # apurva
+    cmp_proteins_with_aligner_n_pc(odir,aligner_apurva, "apurva")
 
 
-aligner_kpax = "sbl-rmsd-flexible-proteins-kpax.exe"   # kpax
-cmp_proteins_with_aligner_n_pc(aligner_kpax, "kpax")
-
-aligner_apurva = "sbl-rmsd-flexible-proteins-apurva.exe" # apurva
-cmp_proteins_with_aligner_n_pc(aligner_apurva, "apurva")
-
-
+## 2.7 Comparing m polypeptide chains of n proteins
 ## 2.7 Comparing m polypeptide chains of n proteins: m-pc-n-proteins
-def cmp_proteins_with_aligner_m_pc_n_chains(aligner, aligner_tag):
+def cmp_proteins_with_aligner_m_pc_n_chains(odir,aligner, aligner_tag):
     osdir = "m-pc-n-proteins"
     cmd = "%s --pdb-file data/pdb_files/SFV-1RER.pdb --domain-labels data/spec_files/SFV.spec --chains ABC --pdb-file data/pdb_files/TBEV.pdb --domain-labels data/spec_files/TBEV.spec --chains ABC --pdb-file data/pdb_files/EFF1.pdb --domain-labels data/spec_files/EFF1.spec --chains ABC --chain-mapping data/mapping.txt -d %s/%s -v -l --allow-incomplete-chains -p 3" % (aligner,odir,osdir)
+    print(("Running %s" % cmd))
     os.system(cmd)
 
-    ofn0 = "%s/%s/sbl-rmsd-flexible-proteins-%s__weighted_lrmsd_chain_0.txt" % (odir,osdir, aligner_tag)
-    ofn1 = "%s/%s/sbl-rmsd-flexible-proteins-%s__weighted_lrmsd_chain_1.txt" % (odir,osdir, aligner_tag)
-    ofn2 = "%s/%s/sbl-rmsd-flexible-proteins-%s__weighted_lrmsd_chain_2.txt" % (odir,osdir, aligner_tag)
+    odir_osdir = "%s/%s" % (odir,osdir)
 
-    sblpyt.show_text_file(ofn0)
-    sblpyt.show_text_file(ofn1)
-    sblpyt.show_text_file(ofn2)
+    file_suffix = "%s__weighted_lrmsd_chain_0.txt" % aligner_tag
+    sblpyt.show_text_file(file_suffix, odir_osdir)
 
-aligner_kpax = "sbl-rmsd-flexible-proteins-kpax.exe"   # kpax
-cmp_proteins_with_aligner_m_pc_n_chains(aligner_kpax, "kpax")
+    file_suffix = "%s__weighted_lrmsd_chain_1.txt" % aligner_tag
+    sblpyt.show_text_file(file_suffix, odir_osdir)
 
-aligner_apurva = "sbl-rmsd-flexible-proteins-apurva.exe" # apurva
-cmp_proteins_with_aligner_m_pc_n_chains(aligner_apurva, "apurva")
+    file_suffix = "%s__weighted_lrmsd_chain_2.txt" % aligner_tag
+    sblpyt.show_text_file(file_suffix, odir_osdir)
+
+
+def test_27():
+    aligner_kpax = "sbl-rmsd-flexible-proteins-kpax.exe"   # kpax
+    cmp_proteins_with_aligner_m_pc_n_chains(odir,aligner_kpax, "kpax")
+
+    aligner_apurva = "sbl-rmsd-flexible-proteins-apurva.exe" # apurva
+    cmp_proteins_with_aligner_m_pc_n_chains(odir,aligner_apurva, "apurva")
+
+
 
 
 
@@ -124,3 +147,9 @@ def cmp_proteins_with_motifs():
     aligner = "sbl-rmsd-flexible-motifs.exe"
     cmd = "%s --pdb-file data/pdb_files/SFV-1RER.pdb --chains A --pdb-file data/pdb-files/RVFV.pdf --motif-file data/motifs.txt --allow-incomplete-chains -p 3 -d %s/%s -v -l" % (aligner,odir,osdir)
     os.system(cmd)
+
+#test_23()
+test_24()
+#test_25()
+#test_26()
+#test_27()

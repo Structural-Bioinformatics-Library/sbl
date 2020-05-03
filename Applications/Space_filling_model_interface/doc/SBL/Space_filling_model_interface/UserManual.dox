@@ -324,6 +324,23 @@ the interface surface area across the complexes. The following python
 script uses \palse over the generated xml files to get these
 statistics:
 
+\subsection sec-intervor-stats-non-hierarchical-interf-code  Interface string codes
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+In a manner analogous to multiple sequence alignments, it is often useful to inspect on
+the sequence which a.a. are at the interface. This functionality
+is provided by the script sbl-intervor-ABW-atomic-interface-string.py, which
+can be called right after intervor itself:
+
+\verbatim
+sbl-intervor-ABW-atomic.exe -f data/1vfb.pdb -P AB -P C -d results
+sbl-intervor-ABW-atomic-interface-string.py -f 1vfb.pdb -p AB -q C -d results
+\endverbatim
+
+For example, one obtains the following for chain A -- note the three stretches corresponding to the 3 CDRs:
+\verbatim
+---------------------------N-HNY----------------YY-TT--D----------------------------------FWST-R-----------
+\endverbatim
 
 \section sec-intervor-H Using Intervor: dissecting  hierarchical interfaces
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}

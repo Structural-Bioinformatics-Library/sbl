@@ -1101,12 +1101,10 @@ namespace SBL
 
       for(unsigned i = 0; i < this->get_number_of_loaded_geometric_models(); i++)
 	{
-	  out << "-- file " << (i+1) << ":" << std::endl;
+	  out << "-- file " << (i+1) << " " << Self::s_file_names[i] << ":" << std::endl;
       	  out << "-- -- Number of models: " << (*this->m_systems[i])[0].number_of_models() << std::endl;
       	  out << "-- -- Number of loaded atoms: "
-	      << std::distance
-	    (this->get_geometric_model(i).atoms_begin(),
-	     this->get_geometric_model(i).atoms_end())
+	      << std::distance(this->get_geometric_model(i).atoms_begin(),  this->get_geometric_model(i).atoms_end())
 	      << std::endl;
       	  out << "-- -- Number of loaded SS bonds: " << (*this->m_systems[i])[0].number_of_ss_bonds() << std::endl;
 

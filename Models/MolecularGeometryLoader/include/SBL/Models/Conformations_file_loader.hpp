@@ -651,10 +651,11 @@ namespace SBL
     get_output_prefix(void)const
     {
       std::ostringstream prefix_oss;
-      for(unsigned i = 0; i < Self::s_pdb_file_names.size(); i++)
-	prefix_oss << this->get_output_prefix_from_pdb(Self::s_pdb_file_names[i]);
-      for(unsigned i = 0; i < Self::s_points_file_names.size(); i++)
-	prefix_oss << this->get_output_prefix_from_points(Self::s_points_file_names[i]);
+      for(unsigned i = 0; i < Self::s_pdb_file_names.size(); i++)	prefix_oss << this->get_output_prefix_from_pdb(Self::s_pdb_file_names[i]);
+      // xfc: adding chains spec in output prefix
+      for(unsigned i = 0; i < Self::s_loaded_chains.size(); i++)  prefix_oss << "_chains_" << Self::s_loaded_chains[i];
+       
+      for(unsigned i = 0; i < Self::s_points_file_names.size(); i++)	prefix_oss << this->get_output_prefix_from_points(Self::s_points_file_names[i]);
 	      
       if(Self::s_load_water)
 	prefix_oss << "_w_";
