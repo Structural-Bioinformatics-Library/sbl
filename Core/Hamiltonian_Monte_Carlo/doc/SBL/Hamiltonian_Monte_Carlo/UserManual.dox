@@ -115,28 +115,36 @@ is ensured using multi-precision calculations, based on the
 \section sec-HMC-exples Implementation and functionalities
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-todo ac except starting point
-
 This package provides the following program <b> sbl-HMC-polytope-sampler.exe</b>,
 whose main inputs are as follows:
 
-\li target distribution: variance of the isotropic Gaussian. The mean of the Gaussian is always 0.
+<ul>
+<li>  Target Gaussian distribution \eql{\pi}: variance of the isotropic Gaussian.  Note that we always assume that the Gaussian is centered at the origin.</li>
 
-\li linear system: CSV files for \eql{A} and \eql{b} to define a polytope \eql{A x \leq b}
+<li> Polytope \eql{K} specification as a linear system: CSV files for \eql{A} and \eql{b} to define the polytope \eql{A x \leq b}</li>. (Nb: it is assumed that previous systems defines a bounded domain.)
 
-\li starting point:
+<li> Starting point:
+<ul>
+<li> if no starting point provided, uses the origin \eql{\transpose{(0,...,0)}} as a default. 
+</li>
 
-* if no starting point provided, uses \eql{(0,...,0)} as a default. Otherwise, uses a starting point defined in a CSV file.
+<li> Otherwise, uses a starting point defined in a CSV file.</li>
+</ul>
+</li>
 
-* Note: if the starting point is on the boundary, this might trigger an infinite loop 
+<li> The number of samples.</li>
+</ul>
+
+\sbl_begin{remark}
+If the starting point is on the boundary, this might trigger an infinite loop 
 because of the multiprecision. The program is only garanteed to work if it is 
 strictly in the interior of the convex. 
-
+\sbl_end{remark}
 
 \tored{QUESTION SYLVAIN: borne de separation dans iRRAM if pt is on boundary?}
 
 
-\li number of samples
+
 
 
 
@@ -163,11 +171,13 @@ required by HMC internal (such as function as cos, sin, etc) for different numbe
 SBL::GT::T_HMC_polytope_sampler is the class that should be used by users that still
 wishes to use C++ directly. It's constructor takes a CSV file for \eql{A} and \eql{b},
 the variance \eql{\sigma} of the Gaussian, and an optional CSV file for the starting point.
-If no file is provided for the starting point, the point \eql{(0,...,0)} is used instead.
+If no file is provided for the starting point, the point \eql{\transpose{(0,...,0)}} is used instead.
 
 
 \section sec-HMC-matlab Matlab integration
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\tored{todo ac}
 
 The sampler can also be used from MATLAB. To do that, the program must be compiled
 using a MEX file.
@@ -176,10 +186,63 @@ todo: mex_command_MP.txt
 
 todo: describe usage in MATLAB
 
-\section sec-HMC-advanced Examples
+\section sec-HMC-examples Examples
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-todo fc include the 3 specs files for the cube and the simplex snipet
+\subsection sec-HMC-examples-cube3 Cube in dimension 3
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The linear systems involves one equation per face, whence the following:
+
+\li Cube in dimension 3, matrix \eql{A} -- see file  demos/data/cube_dim3_A.csv:
+\verbatim
+1,0,0
+0,1,0
+0,0,1
+-1,0,0
+0,-1,0
+0,0,-1
+\endverbatim
+
+\li Cube in dimension 3, vector \eql{b} -- see file  demos/data/cube_dim3_b.csv:
+\verbatim
+1
+1
+1
+1
+1
+1
+\endverbatim
+
+\subsection sec-HMC-examples-stdsimplex3 Standard simplex in dimension 3
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+In this case, we need four equation:
+
+\li Standard simplex in dimension 3, matrix \eql{A} -- see file demos/data/stdsimplex_dim3_A.csv:
+\verbatim
+-1,0,0
+0,-1,0
+0,0,-1
+1,1,1
+\endverbatim
+
+\li Standard simplex in dimension 3, vector \eql{b} -- see file demos/data/stdsimplex_dim3_b.csv:
+
+\verbatim
+0
+0
+0
+1
+\endverbatim
+
+\li Additionally, we may specify a starting point -- see file demos/data/stdsimplex_dim3_p.csv:
+
+\verbatim
+0.001
+0.001
+0.001
+\endverbatim
 
 \section sec-HMC-jupyter Jupyter demo
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
