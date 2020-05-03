@@ -103,7 +103,9 @@ typename K::FT intersectionHMCPlane(typename K::FT *x,typename K::FT* u,double* 
     typename K::FT xi = K::dot(x,&n[0],dim);
     typename K::FT ui = K::dot(u,&n[0],dim);
     Params<K> p = getHMCTrajParams<K>(xi,ui,a);
+    //double epsilon = 0.0000001;
     double epsilon = K::eps_zero();// 0.0000001;
+
     typename K::FT current_b= b[index] / n_;
     typename K::FT t = -1;
     if (p.C < current_b){
@@ -162,6 +164,15 @@ std::pair<typename K::FT,std::vector<typename K::FT>> intersectionHMCPlanes(type
 // See algorithm 3 in draft
 // todo rename HMC_real_RAM
 // todo introduce dist_to_K_threshold 0.0000001
+
+/**
+\sbl_add_package_main_class{Hamiltonian_Monte_Carlo, T_HMC_internal,HMC templated by a kernel.,
+    \details paragraph
+    \tparam param-one
+    \tparam param-two
+}
+*/
+
 template<class K>
 int T_HMC_internal(typename K::FT *x,typename K::FT *u,double* A,double* b, int dim, int nhp,typename K::FT a,typename K::FT dist,int max_reflections){
 
@@ -219,8 +230,8 @@ int T_HMC_internal(typename K::FT *x,typename K::FT *u,double* A,double* b, int 
 }
 
 
-}
-}
+}//namespace GT
+}//namespace SBL
 
 #endif
 

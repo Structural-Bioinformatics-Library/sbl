@@ -25,6 +25,12 @@ struct Data_MP{
     double travel_time;
 };
 
+/*! \fn int HMC_internal_MP(const Data_MP& data)
+\brief HMC internal using multiprecision.
+
+\param Data_MP bla bla
+*/
+
 //iRRAM is rather specific on the call convention and all arguments must be const. We therefore make a nicer function to call
 int HMC_internal_MP(const Data_MP& data){
 
@@ -54,8 +60,8 @@ int HMC_internal_MP(const Data_MP& data){
     return nsteps;
 }
 
-}
-}
+}//namespace GT
+}//namespace SBL
 
 
 #endif

@@ -36,7 +36,7 @@ int main(int argc, char *argv[]){
       ("max_reflections,M", boost::program_options::value<int>(&max_reflections)->default_value(100), "Maximum number of reflections per step")
       ("sigma", boost::program_options::value<double>(&sigma)->default_value(1), "Variance of the Gaussian (centered in 0)")
       ("num_steps,n", boost::program_options::value<uint64_t>(&num_steps), "Number of steps")
-      ("starting_pt_file", boost::program_options::value<std::string>(&starting_pt_file)->default_value(""), "file describing starting point (CSV)")
+      ("starting_pt_file,q", boost::program_options::value<std::string>(&starting_pt_file)->default_value(""), "file describing starting point (CSV)")
       // xfc at aug.: -o does not work here
       ("output,o", boost::program_options::value<std::string>(&output_file), "Output file")
     ;
