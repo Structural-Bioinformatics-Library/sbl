@@ -337,6 +337,11 @@ sbl-intervor-ABW-atomic.exe -f data/1vfb.pdb -P AB -P C -d results
 sbl-intervor-ABW-atomic-interface-string.py -f 1vfb.pdb -p AB -q C -d results
 \endverbatim
 
+For example, one obtains the following for chain A -- note the three stretches corresponding to the 3 CDRs:
+\verbatim
+---------------------------N-HNY----------------YY-TT--D----------------------------------FWST-R-----------
+\endverbatim
+
 \section sec-intervor-H Using Intervor: dissecting  hierarchical interfaces
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
