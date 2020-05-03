@@ -333,8 +333,8 @@ is provided by the script sbl-intervor-ABW-atomic-interface-string.py, which
 can be called right after intervor itself:
 
 \verbatim
-sbl-intervor-ABW-atomic.exe -f 1vfb.pdb -P AB -P C
-sbl-intervor-ABW-atomic-interface-string.py -f 1vfb.pdb -p AB -q C
+sbl-intervor-ABW-atomic.exe -f data/1vfb.pdb -P AB -P C -d results
+sbl-intervor-ABW-atomic-interface-string.py -f 1vfb.pdb -p AB -q C -d results
 \endverbatim
 
 \section sec-intervor-H Using Intervor: dissecting  hierarchical interfaces
