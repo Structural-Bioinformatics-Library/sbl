@@ -168,13 +168,13 @@ std::pair<typename K::FT,std::vector<typename K::FT>> intersectionHMCPlanes(type
 // todo rename HMC_real_RAM
 // todo introduce dist_to_K_threshold 0.0000001
 
-/**
-\sbl_add_package_main_class{Hamiltonian_Monte_Carlo, T_HMC_internal,HMC templated by a kernel.,
-    \details paragraph
-    \tparam param-one
-    \tparam param-two
-}
+/*! \fn int open(const char *pathname,int flags)
+\brief Opens a file descriptor.
+
+\param pathname The name of the descriptor.
+\param flags Opening flags.
 */
+
 
 template<class K>
 int T_HMC_internal(typename K::FT *x,typename K::FT *u,double* A,double* b, int dim, int nhp,typename K::FT a,typename K::FT dist,int max_reflections){
