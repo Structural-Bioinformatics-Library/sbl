@@ -141,7 +141,9 @@ because of the multiprecision. The program is only garanteed to work if it is
 strictly in the interior of the convex.
 \sbl_end{remark}
 
-\tored{QUESTION SYLVAIN: borne de separation dans iRRAM if pt is on boundary?}
+\tored{QUESTION SYLVAIN: borne de separation dans iRRAM if pt is on boundary? once this
+will be sorted out: add a note in the paper on the choice of the starting point}
+
 
 
 
@@ -152,6 +154,8 @@ strictly in the interior of the convex.
 \section sec-HMC-cpp-design C++ code design
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+\subsection sec-HMC-cpp-design-main-components Main components
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The software package  is divided into 3 major components:
 
@@ -173,6 +177,25 @@ wishes to use C++ directly. It's constructor takes a CSV file for \eql{A} and \e
 the variance \eql{\sigma} of the Gaussian, and an optional CSV file for the starting point.
 If no file is provided for the starting point, the point \eql{\transpose{(0,...,0)}} is used instead.
 
+\subsection sec-HMC-cpp-design-dependency Dependency and compilation
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+As noted above, numerical robustness
+is ensured using multi-precision calculations, based on the
+<a HREF="http://irram.uni-trier.de/"> iRRAM library.</a>
+
+The src directory of the package contains a CMakeList.txt file, which
+assume that iRRAM is installed in a directory referenced by the
+environment variable IRRAM_DIR. The pointed directory must
+contain sub-directories lib and include.
+
+To generate the executable sbl-HMC-polytope-sampler.exe, one proceeds as follows:
+\verbatim
+cd sbl/Core/Hamiltonian_Monte_Carlo/src/Hamiltonian_Monte_Carlo
+mkdir build
+cmake ..
+make
+\endverbatim
 
 \section sec-HMC-matlab Matlab integration
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
