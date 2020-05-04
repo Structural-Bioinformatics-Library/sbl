@@ -103,9 +103,12 @@ typename K::FT intersectionHMCPlane(typename K::FT *x,typename K::FT* u,double* 
     typename K::FT xi = K::dot(x,&n[0],dim);
     typename K::FT ui = K::dot(u,&n[0],dim);
     Params<K> p = getHMCTrajParams<K>(xi,ui,a);
-    //double epsilon = 0.0000001;
-    double epsilon = K::eps_zero();// 0.0000001;
-
+    
+    // Note that a double is used here, since even for the iRRAM kernel
+    // the funcion eps_zero() returns a double
+    //double epsilon = 0.0000001;// formerly
+    double epsilon = K::eps_zero();
+    
     typename K::FT current_b= b[index] / n_;
     typename K::FT t = -1;
     if (p.C < current_b){
