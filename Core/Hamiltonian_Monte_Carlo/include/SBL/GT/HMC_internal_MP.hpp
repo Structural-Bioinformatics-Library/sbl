@@ -9,6 +9,22 @@
 
 #include "iRRAM_Kernel.hpp"
 
+
+/** \file HMC_internal_MP.hpp
+    \brief instanciation of the templated function for HMC for multi precision
+    \author A.Chevallier S.Pion F.Cazals
+    \details
+        <b>Namespace</b>: GT
+
+        <b>Dependency level</b>: 3
+
+        <b>Dependency list</b> :
+        \li None
+        <b>External Dependency list</b> :
+        \li None
+*/
+
+
 namespace SBL{
 namespace GT{
 
@@ -26,9 +42,9 @@ struct Data_MP{
 };
 
 /*! \fn int HMC_internal_MP(const Data_MP& data)
-\brief HMC internal using multiprecision.
+\brief Take a step for HMC in multi-precision in a convex for a gaussian of variance sigma = 1/sqrt(2a). Returns the internal number of steps (aka the number of reflections).
 
-\param Data_MP bla bla
+\param Data_MP encapsulate all required parameters (for iRRAM). For details about these params, see T_HMC_internal ot HMC_internal_DP documentation
 */
 
 //iRRAM is rather specific on the call convention and all arguments must be const. We therefore make a nicer function to call
