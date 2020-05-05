@@ -98,14 +98,18 @@ class Intervor_interface_signature_dumper:
         # Record the res_id from the RBD interface
         database = PALSE_xml_DB()
         database.load_from_directory(self.dir_xml, ".*interfaces.xml")
-
+        
         # particles/atoms involved at the AB interface
         particles_ab = database.get_all_elements_from_database("AB_interface_output/AB_interface_details/connected_component/particles/particle")[0]
         #print("AB", len(particles_ab))
-
-        # particles/atoms involved at the ABW interface
-        particles_aw_bw = database.get_all_elements_from_database("AW-BW_interface_output/AW-BW_interface_details/connected_component/particles/particle")[0]
-        #print("AW-BW", len(particles_aw_bw))
+        
+        try:
+            # particles/atoms involved at the ABW interface
+            particles_aw_bw = database.get_all_elements_from_database("AW-BW_interface_output/AW-BW_interface_details/connected_component/particles/particle")[0]
+            print("AW-BW", len(particles_aw_bw))
+        except:
+            print("AW-BW is empty")
+            particles_aw_bw = []
 
         # we may proceed with the AB, or the AW-BW, or the ABW=AB+AW-BW interface
         if self.abw_mode == "AB":
@@ -151,6 +155,7 @@ class Intervor_interface_signature_dumper:
                 code += "-"
         code += "\n"
         wrapped = textwrap.wrap(code)
+        
         #for line in wrapped:
         #    print(line)
         print(code)
@@ -158,6 +163,7 @@ class Intervor_interface_signature_dumper:
         ofp = open(ofn, "w")
         #for line in wrapped: ofp.write(line)
         ofp.write(code)
+        ofp.write(str(resids_min_max))
         ofp.close()
 
     # Finally, also dump into a file the VMD selection for interface residues
