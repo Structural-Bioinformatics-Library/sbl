@@ -7,9 +7,9 @@
 #include <iostream>
 #include <cassert>
 
-/** \file
-    \brief
-    \author
+/** \file HMC_internal.hpp
+    \brief templated function for HMC on a convex far Normal distributions to work with both double and multi precision
+    \author A.Chevallier S.Pion F.Cazals
     \details
 	<b>Namespace</b>: GT
 
@@ -183,11 +183,18 @@ std::pair<typename K::FT,std::vector<typename K::FT>> intersectionHMCPlanes(type
 // todo rename HMC_real_RAM
 // todo introduce dist_to_K_threshold 0.0000001
 
-/*! \fn int open(const char *pathname,int flags)
-\brief Opens a file descriptor.
+/*! \fn int T_HMC_internal(typename K::FT *x,typename K::FT *u,double* A,double* b, int dim, int nhp,typename K::FT a,typename K::FT dist,int max_reflections){
+\brief Take a step for HMC in a convex for a gaussian of variance sigma = 1/sqrt(2a). Returns the internal number of steps (aka the number of reflections).
 
-\param pathname The name of the descriptor.
-\param flags Opening flags.
+\param x initial position
+\param u initial velocity
+\param A matrix defining Hyperplane normals
+\param b vector defining Hyperplanes
+\param dim dimension of the convex
+\param nhp number of hyperplanes
+\param a equivalent to the std sigma with a = 1/(2*sigma^2)
+\param dist travel time
+\param max_reflections maximum numbe of reflections allowed
 */
 
 
