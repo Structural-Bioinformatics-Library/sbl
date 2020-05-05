@@ -4,6 +4,22 @@
 #include <cmath>
 #include "iRRAM/lib.h"
 
+/** \file  iRRAM_Kernel.hpp
+    \brief  Definition of the kernel based on the iRRAM::REAL number type
+    \author A.Chevallier S.Pion F.Cazals
+    \details
+	<b>Namespace</b>: GT
+
+	<b>Dependency level</b>: 3
+
+	<b>Dependency list</b> :
+	\li None
+	<b>External Dependency list</b> :
+	\li iRRAM library. See user manual of the package.
+*/
+
+
+
 namespace SBL{
 namespace GT{
 

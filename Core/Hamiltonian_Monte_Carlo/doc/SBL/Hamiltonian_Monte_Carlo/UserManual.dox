@@ -167,9 +167,15 @@ discard the result (this is done by the Polytope sampler class). Furthermore, th
 takes a template parameter which describe the number type used and the associated
 functions required by SBL::GT::T_HMC_internal.
 
-<p><b> Kernels: double precision and multi-precision.</b>
-These Kernels (SBL::GT:Kernel_DP and SBL::GT::Kernel_iRRAM) define all the necessary components
-required by HMC internal (such as function as cos, sin, etc) for different number types.
+<p><b> Kernels: double precision and multi-precision.</b>  Two kernels
+define all the necessary components required by HMC internal (such as
+function as cos, sin, etc) for different number types. These kernels
+are:
+
+\li (File DP_Kernel.hpp) SBL::GT:Kernel_DP : kernel using a double as number type.
+
+\li (File iRRAM_Kernel.hpp) SBL::GT::Kernel_iRRAM : kernel using
+iRRAM::REAL as number type.
 
 <p><b> Polytope sampler.</b>
 SBL::GT::T_HMC_polytope_sampler is the class that should be used by users that still
