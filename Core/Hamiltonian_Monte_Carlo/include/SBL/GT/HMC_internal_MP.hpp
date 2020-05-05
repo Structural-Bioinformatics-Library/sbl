@@ -21,7 +21,7 @@
         <b>Dependency list</b> :
         \li None
         <b>External Dependency list</b> :
-        \li None
+        \li iRRAM. See user manual of the package
 */
 
 
