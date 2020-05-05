@@ -40,7 +40,7 @@ double& get(double* A,int i, int j, int n, int m){
 }
 
 template<class K>
-bool is_in_convexe(typename K::FT* pt,double* A,double* b,int dim,int nhp){
+bool is_in_convex(typename K::FT* pt,double* A,double* b,int dim,int nhp){
     typename K::FT tot = 0;
     for(int i = 0; i < nhp;i++){
         //check we are on the correct side of hyperplane i
@@ -178,10 +178,8 @@ std::pair<typename K::FT,std::vector<typename K::FT>> intersectionHMCPlanes(type
 
 }
 
-// main function -- written in a recursive fashion
+// Main function -- written in a recursive fashion
 // See algorithm 3 in draft
-// todo rename HMC_real_RAM
-// todo introduce dist_to_K_threshold 0.0000001
 
 /*! \fn int T_HMC_internal(typename K::FT *x,typename K::FT *u,double* A,double* b, int dim, int nhp,typename K::FT a,typename K::FT dist,int max_reflections){
 \brief Take a step for HMC in a convex for a gaussian of variance sigma = 1/sqrt(2a). Returns the internal number of steps (aka the number of reflections).
@@ -202,7 +200,7 @@ template<class K>
 int T_HMC_internal(typename K::FT *x,typename K::FT *u,double* A,double* b, int dim, int nhp,typename K::FT a,typename K::FT dist,int max_reflections){
 
     if constexpr(K::force_convexe_predicate){
-        if(!is_in_convexe<K>(x,A,b,dim,nhp)){
+        if(!is_in_convex<K>(x,A,b,dim,nhp)){
             std::cout << "DTART Error: point not in convex!" << std::endl;
         }
     }
@@ -221,7 +219,7 @@ int T_HMC_internal(typename K::FT *x,typename K::FT *u,double* A,double* b, int 
             // nb: constexpr() predicate evaluated at compile time
             // when using iRRAM: it forces to increase the precision of the computation to be sure that the point is in the convex
             if constexpr(K::force_convexe_predicate){
-                if(!is_in_convexe<K>(x,A,b,dim,nhp)){
+                if(!is_in_convex<K>(x,A,b,dim,nhp)){
                     std::cout << "Error: point not in convex!" << std::endl;
                 }
             }
@@ -239,7 +237,7 @@ int T_HMC_internal(typename K::FT *x,typename K::FT *u,double* A,double* b, int 
                 // nb: constexpr() predicate evaluated at compile time
                 // when using iRRAM: it forces to increase the precision of the computation to be sure that the point is in the convex
                 if constexpr(K::force_convexe_predicate){
-                    if(!is_in_convexe<K>(x,A,b,dim,nhp)){
+                    if(!is_in_convex<K>(x,A,b,dim,nhp)){
                         std::cout << "Error: point not in convex!" << std::endl;
                     }
                 }

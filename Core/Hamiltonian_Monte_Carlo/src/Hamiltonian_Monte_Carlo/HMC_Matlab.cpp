@@ -84,7 +84,7 @@ void mexFunction(int nlhs, mxArray *plhs[],int nrhs, const mxArray* prhs[]){
 	
 	//double dist = 0.5;
     
-    if(!is_in_convexe(x_,A,b,dim,nbr_hyperplanes)){
+    if(!is_in_convex(x_,A,b,dim,nbr_hyperplanes)){
         std::cout << "START: not in convex!";
     }
 	
@@ -92,7 +92,7 @@ void mexFunction(int nlhs, mxArray *plhs[],int nrhs, const mxArray* prhs[]){
 	nsteps[0] = HMC_internal(x_,&u_[0],A,b, dim, nbr_hyperplanes,a,dist,max_reflections);
 	
 	//check if we are in convex, and if not start again with multiprecision calculation
-	if(!is_in_convexe(x_,A,b,dim,nbr_hyperplanes)){
+	if(!is_in_convex(x_,A,b,dim,nbr_hyperplanes)){
 		Data_MP data;
 		data.A = A;
 		data.b = b;
