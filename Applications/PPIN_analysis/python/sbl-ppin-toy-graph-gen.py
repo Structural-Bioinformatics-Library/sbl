@@ -40,7 +40,6 @@ with open(toy_graph_path, 'w') as toy_graph_file:
     for i, source in enumerate(sources):
         for middle_row in middle[:i + 1]:
             toy_graph_file.write(source + '\t' + middle_row[0] + '\n')
-            print(source, middle_row[0])
 
     # Connect middle
     for i, middle_row in enumerate(middle[:-1]):
@@ -58,4 +57,3 @@ with open(toy_graph_path, 'w') as toy_graph_file:
     for i, target in enumerate(targets):
         for middle_row in middle[:i + 1]:
             toy_graph_file.write(target + '\t' + middle_row[-1] + '\n')
-            print(target, middle_row[-1])
