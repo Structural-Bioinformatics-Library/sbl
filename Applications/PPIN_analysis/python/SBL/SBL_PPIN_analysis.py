@@ -1,130 +1,247 @@
-# Load as follows
-#from SBL import SBL_PPIN_st_statistics
-# from SBL_PPIN_st_statistics import SBL_PPIN_st_statistics sblppinstats
-# help(sblpyt)
-#
-# Use as follows
-# sblppinstats.function(args)
-
-import matplotlib.pyplot as plt
-import matplotlib.cm as cm
-import numpy as np
-
-import pdb
-import re  # regular expressions
-import sys  # misc system
 import os
-import time
-
-import subprocess
-import shutil
-from pathlib import Path
-
-from SBL import SBL_pytools
-from SBL_pytools import SBL_pytools as sblpyt
-from SBL_pytools import SBL_pytools_latex as sblpytlat
-
-
-##\sbl_add_package_main_class{SBL_PPIN_analysis, SBL::PPIN_general_options  ,
-##  PPIN_general_options:
-##  PPIN_st_statistics:
-##  PPIN_analysis:
-## }
-
-
-
-
-
-#i################################################################################
-##\sbl_add_package_main_class{SBL_PPIN_analysis, SBL::PPIN_general_options  ,
-##  PPIN_general_options: general options to run calculations and perform analysis.
-## }
-#i################################################################################
-class PPIN_general_options:
-
-    ## \name Options to run the PPIN analysis by source-target interpotation
-    ## @{
-
-    ## Map of default options: names of attribues should match those of the command line
-    def __init__(self):
-        self.options_map = {
-            "ifn_ppi_graph" : None,
-            "ifn_sources": None,
-            "ifn_targets": None,
-            "odir_main": None,
-            "restart_proba": None,
-            "sym_mode": "ST",
-            "mode": "ST",
-            "time_to_hit": False,
-            "logscale": False,
-            "step_one": False,
-            "step_two": False,
-            "step_three": False,
-            "dry": False,
-            "verbose": False
-        }
-
-    def get(self, key):
-        if key in self.options_map.keys():
-            return self.options_map[key]
-        else:
-            print( ("Unknown key %s" % key) )
-            sys.exit()
-
-    def set(self, key, value):
-        if key in self.options_map.keys():
-            self.options_map[key] = value
-        else:
-            print( ("Unknown key %s" % key) )
-            sys.exit()
-
-    # Options passed from the command line; make sure no new options are provided
-    def update_options_map(self, options_map):
-
-        # Checking options
-        old_keys = set(self.options_map.keys())
-        new_keys = set(options_map.keys())
-
-        if len(list(new_keys - old_keys)):
-            print( "New options introduced, exiting:", new_keys-old_keys )
-            sys.exit()
-
-        # Update values and check that no keys were introduced
-        self.options_map.update( options_map )
-
-        # Verifying obligatory input
-        if self.get("ifn_ppi_graph") is  None: sys.exit("\n\n\nMust specify the PPIN graph.\n Use [-h] for help\n\n")
-        if self.get("ifn_sources")  is None: sys.exit("\n\n\nMust specify the source proteins file.\n Use [-h] for help\n\n")
-        if self.get("ifn_targets") is None: sys.exit("\n\n\nMust specify the target proteins file.\n Use [-h] for help\n\n")
-
-        # if the steps are not specified run all steps
-        if not (self.options_map.get("step_one") or self.options_map.get("step_two")  or self.options_map.get("step_three")):
-            self.options_map.set("step_one", True)
-            self.options_map.set("step_two", True)
-            self.options_map.set("step_three", True)
-
-    def prepare_input_output_directories(self):
-        return
-
-    ## @}
+import math
+import numpy as np
+import matplotlib.cm as cm
+import matplotlib.pyplot as plt
 
 #i########################################################################
 ##\sbl_add_package_main_class{SBL_PPIN_analysis, SBL::PPIN_st_statistics ,
 ##  Class to compute stats and perform plots from the output of a claculation
 ## }
 #i########################################################################
-def sortTuple(val):
-    return val[0]
+class PPIN_experiment_statistics:
+    def __init__(self, rootdir, graph_name, sources_name, targets_name, logscale, show, figure_format='pdf'):
+        self.rootdir = rootdir
+        self.logscale = logscale
+        self.show = show
+
+        self.figure_format = figure_format
+
+        # Load all the results
+        self.st_results = []
+        self.ts_results = []
+        for dir in os.listdir(self.rootdir):
+            if dir[0] != 'r': continue
+            self.st_results.append(PPIN_st_statistics('%s/%s/%s_%s_%s_%s' % (self.rootdir, dir, graph_name, sources_name, targets_name, dir), '.', False, False))
+            self.ts_results.append(PPIN_st_statistics('%s/%s/%s_%s_%s_%s' % (self.rootdir, dir, graph_name, targets_name, sources_name, dir), '.', False, False))
+        # Order results by r
+        self.st_results.sort(key=lambda result: result.idir[-5:])
+        self.ts_results.sort(key=lambda result: result.idir[-5:])
+
+    def r_variation_exploration(self, mode):
+        results = []
+        if mode == 'ST':
+            results = self.st_results
+        else:
+            results = self.ts_results
+
+        sources = list(set(results[0].m_d_src))
+
+        # S, D, and Delta are as defined in the accompanying paper
+        S = []      # S is the scores vector per source and per restart rate
+        D = []      # D is the difference of the score vector for each step in restart rate
+        Delta = []  # Delta is the vector of differences between the best score of a pair across values of ar, and the worst
+
+        for source in sources:
+            S_s = []
+            D_s = []
+
+            for result in results:
+                source_indexes = np.where(result.m_d_src == source)[0]
+
+                score_vector = result.m_d_val_norm[int(source_indexes[0]):int(source_indexes[-1])+1]
+                S_s.append(score_vector)
+
+                if len(S_s) > 1:
+                    D_s.append(np.sum(np.absolute(np.subtract(score_vector, S_s[-2]))))
+
+            S.append(S_s)
+            D.append(D_s)
+
+            Delta_s = [max(S_r) - min(S_r) for S_r in np.array(S_s).transpose()]
+            # By transposing S_s we have a matrix where each row represents the score of the current source towards a specific target accross the different values of r
+            # That is, if R = {0.01, 0.2, 0.3} then S_r = [S_0.01(s, t), S_0.2(s, t), S_0.3(s, t)]
+            Delta.append(Delta_s)
+
+        D = np.array(D)
+        Delta = np.array(Delta)
+        
+        ind = np.arange(len(sources))
+        width = 0.8
+
+        plt.title('Stability of scores on a pers source basis as a function of the restart rate')
+        plt.xticks(ind, list(map(lambda x: results[0].m_dico_index_to_name[x], sources)), rotation=270, fontsize=5)
+
+        for result, D_r in zip(results, D.transpose()):
+            plt.bar(ind, D_r, width, label=result.idir[-5:])
+        plt.legend()
+
+        # Make the plot widerso all labels can be read
+        plt.gca().margins(x=0)
+        plt.gcf().canvas.draw()
+        tl = plt.gca().get_xticklabels()
+        maxsize = max([t.get_window_extent(renderer=plt.gcf().canvas.get_renderer()).width for t in tl])
+        m = 0.1
+        s = maxsize/plt.gcf().dpi * len(sources) + 2*m
+        margin = m/plt.gcf().get_size_inches()[0]
+        plt.gcf().subplots_adjust(left=margin, right=1.-margin)
+        plt.gcf().set_size_inches(s, plt.gcf().get_size_inches()[1])
+
+        if self.show:
+            plt.show()
+        else:
+            plt.savefig(self.rootdir + '/figures/stability_per_score_considering_r_' + mode + '.' + self.figure_format)
+        plt.clf()
+
+        plt.title('Distribution of stability for pairs')
+        plt.hist([x if x <= 5 else 5 for x in Delta.flatten()])
+        if self.show:
+            plt.show()
+        else:
+            plt.savefig(self.rootdir + '/figures/stability_for_pairs_considering_r_' + mode + '.' + self.figure_format)
+
+        plt.clf()
+
+    def st_ts_output_directory(self, restart_proba):
+        return '%s/figures/%s' % (self.rootdir, restart_proba)
+
+    def st_ts_rank_diffs(self, rankings, restart_proba):
+        rank_diffs = []
+
+        for pair in rankings[0]:
+            if pair in rankings[1]:
+                rank_diffs.append(rankings[0][pair][0] - rankings[1][pair][0])
+
+        plt.title('Difference of pairs (s, t) in ST v TS')
+        plt.hist(rank_diffs, bins=20)
+        if self.show:
+            plt.show()
+        else:
+            plt.savefig(self.st_ts_output_directory(restart_proba) + '/rank_diffs.' + self.figure_format)
+        plt.clf()
 
 
+    def st_ts_rank_diffs_by_groups(self, rankings, group_size, restart_proba):
+        rank_diffs = [[] for _ in range(len(rankings[0]) // group_size + 1)]
+
+        for pair in rankings[0]:
+            if pair in rankings[1]:
+                rank_diffs[rankings[0][pair][0] // group_size].append(rankings[0][pair][0] - rankings[1][pair][0])
+        plt.title('Rank differences through rank groups (groups of %d)' % group_size)
+        plt.xlabel('Rank Slices')
+        if len(rank_diffs) > 20:
+            rank_diffs_to_plot = [rank_diffs for i, rank_diffs in enumerate(rank_diffs) if i % (len(rank_diffs) // 20) == 0]
+            plt.boxplot(rank_diffs_to_plot)
+            plt.xticks(np.arange(len(rank_diffs_to_plot) + 1), ['']  + [str(i*(len(rank_diffs) // 20)*100) + '-' + str(i*(len(rank_diffs) // 20)*100 + 100) for i in range(len(rank_diffs_to_plot))], rotation=270)
+        else:
+            plt.boxplot(rank_diffs)
+            plt.xticks(np.arange(len(rank_diffs) + 1), [''] + [str(i*100) + '-' + str(i*100 + 100) for i in range(len(rank_diffs))], rotation=270)
+        if self.show:
+            plt.show()
+        else:
+            plt.savefig(self.st_ts_output_directory(restart_proba) + '/rank_diffs_box_and_whiskers_%d.' % group_size + self.figure_format)
+        plt.clf()
+
+
+    def st_ts_score_diffs(self, rankings, restart_proba):
+        score_diffs = []
+
+        for pair in rankings[0]:
+            if pair in rankings[1]:
+                score_diffs.append(rankings[0][pair][1] - rankings[1][pair][1])
+
+        plt.title('Difference of Scores of pairs (s, t) in ST v TS')
+        plt.hist(score_diffs, bins=[float(x)/10.0 for x in range(math.floor(min(score_diffs))*10, math.ceil(max(score_diffs))*10, 1)])
+        if self.show:
+            plt.show()
+        else:
+            plt.savefig(self.st_ts_output_directory(restart_proba) + '/score_diffs.' + self.figure_format)
+        plt.clf()
+
+    def st_ts_rank_scatter(self, rankings, restart_proba):
+        st_ranks = [rankings[0][pair][0] for pair in rankings[0]]
+        ts_ranks = [rankings[1][pair][0] for pair in rankings[0]]
+
+        colors = cm.rainbow(np.linspace(0, 1, len(st_ranks)))
+
+        # pairs ordered by their rank in st
+        st_ranks, ts_ranks = zip(*sorted(zip(st_ranks, ts_ranks), key=lambda x: x[0]))
+        plt.title('Ranks in ST and TS (colors go from violet to red following pair rankings in ST)')
+        plt.xlabel('Rank of pair in ST')
+        plt.ylabel('Rank of pair in TS')
+        plt.scatter(st_ranks, ts_ranks, c=colors)
+        if self.show:
+            plt.show()
+        else:
+            plt.savefig(self.st_ts_output_directory(restart_proba) + '/st_ts_rank_scatter_by_st.' + self.figure_format)
+        plt.clf()
+
+        # pairs ordered by their rank in ts
+        st_ranks, ts_ranks = zip(*sorted(zip(st_ranks, ts_ranks), key=lambda x: x[1]))
+        plt.title('Ranks in ST and TS (colors go from violet to red following pair rankings in TS)')
+        plt.xlabel('Rank of pair in ST')
+        plt.ylabel('Rank of pair in TS')
+        plt.scatter(st_ranks, ts_ranks, c=colors)
+        if self.show:
+            plt.show()
+        else:
+            plt.savefig(self.st_ts_output_directory(restart_proba) + '/st_ts_rank_scatter_by_ts.' + self.figure_format)
+        plt.clf()
+
+        # pairs ordered by their difference in rank from st to ts
+        st_ranks, ts_ranks = zip(*sorted(zip(st_ranks, ts_ranks), key=lambda x: x[0] - x[1]))
+        plt.title('Ranks in ST and TS (colors go from violet to red following pair ranking difference between ST and TS)')
+        plt.xlabel('Rank of pair in ST')
+        plt.ylabel('Rank of pair in TS')
+        plt.scatter(st_ranks, ts_ranks, c=colors)
+        if self.show:
+            plt.show()
+        else:
+            plt.savefig(self.st_ts_output_directory(restart_proba) + '/st_ts_rank_scatter_by_diff.' + self.figure_format)
+        plt.clf()
+
+    def st_ts_rank_score_scatter(self, rankings, restart_proba):
+        rank_diffs = [rankings[0][pair][0] - rankings[1][pair][0] for pair in rankings[0]]
+        score_diffs = [rankings[0][pair][1] - rankings[1][pair][1] for pair in rankings[0]]
+
+        plt.title('Rank Difference x Score Difference')
+        plt.xlabel('Difference of Rank')
+        plt.ylabel('Difference of Score')
+        plt.scatter(rank_diffs, score_diffs, c=colors)
+        if self.show:
+            plt.show()
+        else:
+            plt.savefig(self.st_ts_output_directory(restart_proba) + '/rank_diff_score_diff_scatter.' + self.figure_format)
+        plt.clf()
+
+    def st_ts_comparison(self):
+        for results in zip(self.st_results, self.ts_results):
+            rankings = []
+            for result in results:
+                ranking = {}
+                with open(result.idir + '/hit-scores-all-sorted.txt') as ranking_file:
+                    for rank, line in enumerate(ranking_file):
+                        line = line.split('\t')
+                        ranking[frozenset([line[0], line[1]])] = (rank, float(line[2]))
+
+                rankings.append(ranking)
+            
+            self.st_ts_rank_diffs(rankings, results[0].idir[-5:])
+            self.st_ts_score_diffs(rankings, results[0].idir[-5:])
+            self.st_ts_rank_diffs_by_groups(rankings, 100, results[0].idir[-5:])
+            self.st_ts_rank_diffs_by_groups(rankings, 1000, results[0].idir[-5:])
+            self.st_ts_rank_scatter(rankings, results[0].idir[-5:])
+        
 class PPIN_st_statistics:
 
-    def __init__(self, idir, odir, logscale, show):
-
+    def __init__(self, idir, odir, logscale, show, figure_format='pdf', mode=''):
         self.idir = idir
         self.odir = odir
         self.logscale = logscale
         self.show = show
+        self.figure_format = figure_format
+
+        self.mode = mode
 
         self.scatter = False
 
@@ -158,6 +275,8 @@ class PPIN_st_statistics:
             np.loadtxt(hit_vectors_filename, delimiter='\t', unpack=True)
 
         self.num_src = int(len(self.m_d_src) / self.num_tar)  # number of sources
+
+
         ## @}
 
         # Input:    FILE map_protein_name_protin_index generated by sbl-ppin-gen-Markov-transition-matrix.exe
@@ -179,6 +298,9 @@ class PPIN_st_statistics:
             self.m_d_val_norm.append(
                 self.m_d_val[i] / self.m_n_map[self.m_d_tar[i]])
 
+        # The list of sources ordered by their best score
+        _, self.sorted_srcs = zip(*sorted(zip(self.m_d_val_norm, self.m_d_src), reverse=True))
+        self.sorted_srcs = list(dict.fromkeys(self.sorted_srcs)) # Remove the duplicates without changing order
         # Extracting vectors size i.e. num targets
         # python2 ok, python 3 ko
         # assert self.num_tar == len(filter(lambda x: x == self.m_d_src[0], self.m_d_src))
@@ -214,8 +336,8 @@ class PPIN_st_statistics:
         if self.show:
             plt.show()
         else:
-            filename = self.odir + '/hit-vectors-cumulated.png'
-            plt.savefig(filename)
+            filename = self.odir + '/hit-vectors-cumulated' + self.mode + '.' + self.figure_format
+            plt.savefig(filename, format=self.figure_format)
             plt.close(fig)
 
     # Input:    FILE containing the hit vectors
@@ -225,8 +347,7 @@ class PPIN_st_statistics:
     # 700     440     0.01581263
     # 700     576     0.00858305
     # 700     720     0.00908938
-    def hit_probability_curves(self):
-
+    def hit_probability_curves(self, n_sources_to_display=None):
         # Getting the target protein names to label the point in the x-axis
         tar_labels = np.array(
             list(map(lambda x: self.m_dico_index_to_name[x], self.m_d_tar[0:self.num_tar])))
@@ -240,14 +361,14 @@ class PPIN_st_statistics:
             0, 1, len(self.m_d_src) / self.num_tar))
 
         # for i, c in zip(range(len(self.m_d_src)/self.num_tar), colors) :
-        for i, c in zip(range(self.num_src), colors):
-            x = self.m_d_val[self.num_tar * i:self.num_tar * (i + 1)]
+        if n_sources_to_display is None: n_sources_to_display = self.num_src
+        for src, c in zip(self.sorted_srcs[:n_sources_to_display], colors):
+            src_indexes = np.where(self.m_d_src == src)[0]
+            x = self.m_d_val[src_indexes[0]:src_indexes[-1]+1]
             if self.scatter:
-                ax.scatter(tar_labels, x, color=c, label=self.m_dico_index_to_name[
-                           self.m_d_src[self.num_tar * i]])
+                ax.scatter(tar_labels, x, color=c, label=self.m_dico_index_to_name[src])
             else:
-                ax.plot(tar_labels, x, color=c, label=self.m_dico_index_to_name[
-                        self.m_d_src[self.num_tar * i]])
+                ax.plot(tar_labels, x, color=c, label=self.m_dico_index_to_name[src])
 
         plt.title('Hit probability')
         plt.legend()
@@ -264,16 +385,15 @@ class PPIN_st_statistics:
         if self.show:
             plt.show()
         else:
-            filename = self.odir + '/hit-probability-vectors.png'
-            plt.savefig(filename)
+            filename = self.odir + '/hit-probability-vectors_' + self.mode + '.' + self.figure_format
+            plt.savefig(filename, format=self.figure_format)
             plt.close(fig)
 
    # Input:    FILE containing the hit vectors, FILE containing the normalization data
     # Output:   PNG FILE of the normalized hit curves
     # Desc.:    Plot the hit curves from the hit vectors and the rel.
     # centrality data
-    def hit_score_curves(self, output_filename=None):
-
+    def hit_score_curves(self, output_filename=None, n_sources_to_display=None):
         # Getting the target protein names to label the point in the x-axis
         tar_labels = np.array(
             list(map(lambda x: self.m_dico_index_to_name[x], self.m_d_tar[0:self.num_tar])))
@@ -287,15 +407,14 @@ class PPIN_st_statistics:
             0, 1, len(self.m_d_src) / self.num_tar))
 
         # for i, c in zip(range(len(self.m_d_src)/self.num_tar), colors) :
-        for i, c in zip(range(self.num_src), colors):
-            x = self.m_d_val_norm[self.num_tar * i:self.num_tar * (i + 1)]
-
+        if n_sources_to_display is None: n_sources_to_display = self.num_src
+        for src, c in zip(self.sorted_srcs[:n_sources_to_display], colors):
+            src_indexes = np.where(self.m_d_src == src)[0]
+            x = self.m_d_val_norm[src_indexes[0]:src_indexes[-1]+1]
             if self.scatter:
-                ax.scatter(tar_labels, x, color=c, label=self.m_dico_index_to_name[
-                           src[self.num_tar * i]])
+                ax.scatter(tar_labels, x, color=c, label=self.m_dico_index_to_name[src])
             else:
-                ax.plot(tar_labels, x, color=c, label=self.m_dico_index_to_name[
-                        self.m_d_src[self.num_tar * i]])
+                ax.plot(tar_labels, x, color=c, label=self.m_dico_index_to_name[src])
 
         plt.title('Hit score')
         plt.grid()
@@ -310,12 +429,12 @@ class PPIN_st_statistics:
             plt.yscale('log')
 
         if output_filename is None:
-            output_filename = self.odir + '/hit-score-vectors.png'
+            output_filename = self.odir + '/hit-score-vectors_' + self.mode + '.' + self.figure_format
 
         if self.show:
             plt.show()
         else:
-            plt.savefig(output_filename)
+            plt.savefig(output_filename, format=self.figure_format)
             plt.close(fig)
 
     # Input:    FILE containing the hit vectors, FILE containing the normalization data, MAP protein index to protein name
@@ -323,38 +442,25 @@ class PPIN_st_statistics:
     # Desc.:    Rank the pairs of proteins (source, target) from the hit
     # vectors and the rel. centrality data
     def hit_probabilities_and_scores_all_sorted(self, output_filename=None):
-
-            # Ranking results
-        triple_val_src_tar = []
-        triple_norm_val_src_tar = []
-
-        for i in range(len(self.m_d_src)):
-            triple_val_src_tar.append(
-                [self.m_d_val[i], self.m_d_src[i], self.m_d_tar[i]])
-            triple_norm_val_src_tar.append(
-                [self.m_d_val_norm[i], self.m_d_src[i], self.m_d_tar[i]])
-
-        triple_norm_val_src_tar.sort(key=sortTuple, reverse=True)
-        triple_val_src_tar.sort(key=sortTuple, reverse=True)
+        # Make sure the pairs are sorted by score decreasing
+        sorted_scores, sorted_probs, sorted_sources, sorted_targets = zip(*sorted(zip(self.m_d_val_norm, self.m_d_val, self.m_d_src, self.m_d_tar), reverse=True))
 
         # Writing results to file
-        rank_output_filename = self.odir + '/hit-probabilities-all-sorted.txt'
+        rank_output_filename = self.idir + '/hit-probabilities-all-sorted.txt'
         outf = open(rank_output_filename, 'w')
 
-        for i in triple_val_src_tar:
-            outf.write('%s\t%s\t%.5f\n' % (self.m_dico_index_to_name[
-                       i[1]], self.m_dico_index_to_name[i[2]], i[0]))
+        for src, tar, prob in zip(sorted_sources, sorted_targets, sorted_probs):
+            outf.write('%s\t%s\t%.5f\n' % (self.m_dico_index_to_name[src], self.m_dico_index_to_name[tar], prob))
         outf.close()
 
         # Writing normalized results to file
-        rank_output_filename = self.odir + '/hit-scores-all-sorted.txt'
+        rank_output_filename = self.idir + '/hit-scores-all-sorted.txt'
         outf = open(rank_output_filename, 'w')
 
         y = []
-        for i in triple_norm_val_src_tar:
-            outf.write('%s\t%s\t%.5f\n' % (self.m_dico_index_to_name[
-                       i[1]], self.m_dico_index_to_name[i[2]], i[0]))
-            y.append(i[0])  # Extracting ranked values
+        for src, tar, score in zip(sorted_sources, sorted_targets, sorted_scores):
+            outf.write('%s\t%s\t%.5f\n' % (self.m_dico_index_to_name[src], self.m_dico_index_to_name[tar], score))
+            y.append(score)  # Extracting ranked values
         outf.close()
 
         # Plot normalized ranked scores curve
@@ -366,237 +472,25 @@ class PPIN_st_statistics:
         if self.logscale:
             plt.yscale('log')
 
-        rank_output_filename = self.odir + '/hit-scores-all-sorted.png'
+        rank_output_filename = self.odir + '/hit-scores-all-sorted.' + self.figure_format
 
-        plt.savefig(rank_output_filename)
+        plt.savefig(rank_output_filename, format=self.figure_format)
         plt.close(fig)
 
-    def run_stats_plots(self):
-        self.hit_vectors_cumulated_normalization_curve()
-        self.hit_probability_curves()
-        self.hit_score_curves()
-        self.hit_probabilities_and_scores_all_sorted()
-
-
-
-#i################################################################################
-##\sbl_add_package_main_class{SBL_PPIN_analysis, SBL::PPIN_analysis  ,
-## A calculation is done in 3 steps:
-## 1. Generation of matrices for the random walks
-## 2. Calculation of stationary distributions
-## 3. Stats
-## }
-#i################################################################################
-class PPIN_analysis:
-
-    def __init__(self, options_map):
-        self.options_map = options_map
-
-        # Finding path to executables
-        self.exe1 = shutil.which("sbl-ppin-st-Markov-transition-matrix.exe")
-        assert self.exe1 is not None, "\n\nsbl-ppin-st-Markov-transition-matrix.exe not found"
-
-        self.exe2 = shutil.which("sbl-ppin-st-hit-vectors.exe")
-        assert self.exe2 is not None, "\n\nsbl-ppin-st-hit-vectors.exe not found"
-
-        self.exe3 = shutil.which("sbl-ppin-st-interpolation-visu.py")
-        assert self.exe3 is not None, "\n\nsbl-ppin-st-interpolation-visu.py  not found"
-
-        # Set as a function of the tag ST, TS, or ST-TS passed
-        self.ifn_sources = None
-        self.ifn_targets = None
-
-        # output directories: two of them  for mode ST-TS; set if 2 or 3 steps done at once
-        self.odirs_by_mode = set()
-        self.pdfs_by_mode = []
-
-        # stat results:  two of them  for mode ST-TS
-        self.stats_by_mode = []
-
-        # For step 3
-        self.logscale = False; self.show = False
-
-
-    ## \name Block for functions handling  directories
-    ## The output directory is created from the input files for sources and targets
-    ## Thus, two different dirs created for the ST and TS modes
-    ## @{
-
-    ## Func: sets attributes from symmetry tag, to later build the output directory
-    def set_sources_targets(self, sym_tag):
-        if sym_tag == "ST":
-                self.ifn_sources = self.options_map.get("ifn_sources")
-                self.ifn_targets = self.options_map.get("ifn_targets")
-        elif sym_tag == "TS":
-                self.ifn_sources = self.options_map.get("ifn_targets")
-                self.ifn_targets = self.options_map.get("ifn_sources")
+    def hit_scores_histogram(self):
+        plt.hist(self.m_d_val_norm)
+        plt.title('Distribution of Scores')
+        if self.show:
+            plt.show()
         else:
-                sys.exit( ("Mode must be ST for SourceTarget or TS; got instead %s" % sym_tag) )
+            plt.savefig(self.odir + '/distribution_of_scores_' + self.mode + '.' + self.figure_format)
+        
+        plt.clf()
 
-    ## Func: assemble the output directory name as a function of the input files
-    # Nb1: must match that from Application_manager_Markov_transition_matrix_blind.cpp
-    # Nb2: we do not use the sym_tag, since the ordering of files (sources, targets) give the info
-    def assemble_iodir(self):
-        iodir = "%s/%s_%s_%s_r%.2f" % \
-                (self.options_map.get("odir_main"),
-                 Path(self.options_map.get("ifn_ppi_graph")).resolve().stem,
-                 Path(self.ifn_sources).resolve().stem,
-                 Path(self.ifn_targets).resolve().stem,
-                 float(self.options_map.get("restart_proba")))
-        return iodir
-    ## @}
+    def run_stats_plots(self, n_sources_to_display=None, figure_file_suffix=''):
+        self.hit_vectors_cumulated_normalization_curve()
+        self.hit_probability_curves(n_sources_to_display=n_sources_to_display)
+        self.hit_score_curves(n_sources_to_display=n_sources_to_display)
+        self.hit_probabilities_and_scores_all_sorted()
+        self.hit_scores_histogram()
 
-
-    ## \name Block for steps 1 2 and 3
-    ## @{
-
-    ## Function for step 1: calls exe1 to buld the transition matrices
-    def run_step1_generate_matrix(self, sym_tag):
-
-        # Assemble command
-        cmd = "%s -g %s -s %s -t %s -r %s -o %s" %\
-            (self.exe1,
-             self.options_map.get("ifn_ppi_graph"),
-             self.ifn_sources,
-             self.ifn_targets,
-             self.options_map.get("restart_proba"),
-             self.options_map.get("odir_main"))
-
-
-
-        # Print beginning time
-        print("\nExecuting step 1...")
-        print(time.strftime("%m/%d/%Y, %H:%M:%S\n", time.localtime()))
-        if self.options_map.get("verbose") :
-            print("cmd: $ %s\n" % cmd)
-
-        # Run step 1 -- if not in dry mode
-        if not self.options_map.get("dry"):
-            os.system(cmd)
-
-        # todo check
-        iodir = self.assemble_iodir()
-        self.odirs_by_mode.add(iodir)
-
-        # Print finish time
-        print(time.strftime("%m/%d/%Y, %H:%M:%S", time.localtime()))
-        print("Step 1, done!\n")
-
-    ## Function for step two.
-    ## Files are generated in the same directory as that contaning output of step one
-    def run_step2_generate_hitting_vectors(self, sym_tag):
-
-        # Assemble iodir; check existence -- cannot continue w/o the directory
-        iodir = self.assemble_iodir()
-        #pdb.set_trace()
-        assert os.path.exists(iodir), "\n\n\nCouldn't find directory:\n%s\n\n" % iodir
-        self.odirs_by_mode.add(iodir)
-
-        # Assemble command
-        # Use grep to avoid verbose when calculating the distributions with MARMOTE
-        cmd = "%s -i %s -o %s -T %s| grep Status" % \
-            (self.exe2, iodir, iodir,
-             self.options_map.get("time_to_hit")
-            )
-        #sys.exit(cmd)
-        # Print beginning time
-        print("\nExecuting step 2...")
-        print(time.strftime("%m/%d/%Y, %H:%M:%S\n", time.localtime()))
-        if self.options_map.get("verbose") :
-            print("cmd: $ %s\n" % cmd)
-
-        # Run step 2 -- if not in dry mode
-        if self.options_map.get("dry"): return
-        os.system(cmd)
-
-        # Print finish time
-        print(time.strftime("\n%m/%d/%Y, %H:%M:%S", time.localtime()))
-        print("Step 2, done!\n")
-
-
-    ## Function for step 3:
-    ## -- stat analysis is done using  the class PPIN_st_statistics
-    ## -- latex report assembled using the class SBL_pytools_latex:
-    def run_step3_parse_results(self):
-
-        # Assemble iodir; check existence -- cannot continue w/o the directory
-        iodir = self.assemble_iodir()
-        assert os.path.exists(iodir), "\n\n\nCouldn't find directory:\n%s\n\n" % iodir
-        self.odirs_by_mode.add(iodir)
-
-        stats = PPIN_st_statistics(iodir, iodir, self.logscale, self.show)
-        stats.run_stats_plots()
-        self.stats_by_mode.append( (iodir, stats) )
-
-        # Display results
-        hit_scores_file = "%s/hit-scores-all-sorted.txt" % iodir
-        print("Top 10 rank (normalized) from hit-scores-all-sorted.txt:")
-        os.system( ("head -n 10 %s" % hit_scores_file) )
-
-        picts_line1 = ["hit-vectors-cumulated.png",  "hit-scores-all-sorted.png"]
-        picts_line2 = ["hit-probability-vectors.png", "hit-score-vectors.png"]
-        picts_tabular_pattern = [picts_line1, picts_line2]
-
-
-        pdf_file = sblpytlat.tex_report_pictures("report-ppin", iodir, picts_tabular_pattern)
-        self.pdfs_by_mode.append(pdf_file)
-
-        print("Step 3, done!\n")
-    ## @}
-
-
-    ## \name Block for main functions
-    ## @{
-
-    ## Run one calculation for the mode  ST or TS
-    def run_one_mode(self, sym_tag):
-        self.set_sources_targets(sym_tag)
-
-        if not (self.options_map.get("ifn_ppi_graph") or self.options_map.get("ifn_sources") or self.options_map.get("ifn_targets")):
-             sys.exit("Make sure to specify ppi_graph, sources, targets. exiting")
-
-        # Markov chains
-        if self.options_map.get("step_one") :
-            if not os.path.exists(self.options_map.get("odir_main")):
-                cmd = "mkdir -p %s" % self.options_map.get("odir_main")
-                print("Creating directory ",cmd)
-                os.system( cmd )
-
-            self.run_step1_generate_matrix(sym_tag)
-
-        # Calculation
-        if self.options_map.get("step_two") :
-                self.run_step2_generate_hitting_vectors(sym_tag)
-
-        # Stats and tex report, generated in the main output directory
-        if self.options_map.get("step_three") :
-                self.run_step3_parse_results()
-
-
-    ## Run one or two calculations, depending on the mode passed
-    def run(self):
-
-        if self.options_map.get("sym_mode") == "ST":
-            self.run_one_mode("ST")
-        elif self.options_map.get("sym_mode") == "TS":
-            self.run_one_mode("TS")
-        elif self.options_map.get("sym_mode") == "ST-TS":
-            self.run_one_mode("ST")
-            self.run_one_mode("TS")
-
-            # If the reports have been generated: merge them
-            if self.options_map.get("step_three") :
-                print(self.pdfs_by_mode)
-
-                file1 = self.pdfs_by_mode[0]
-                file2 = self.pdfs_by_mode[1]
-                # recall that os.path.split splits into (head,tail), with tail of size 1
-                # so, the following takes the prefix of the prefix:  common dir for modes st and ts
-                final_dir = os.path.split(os.path.split(file1)[0])[0]
-                opdf = "%s/report-ppin-st-ts.pdf" % (final_dir)
-                cmd = "pdfunite %s %s %s" % (file1,file2,opdf)
-                print(cmd)
-                os.system(cmd)
-                print(("okular %s" % opdf))
-
-    ## @}
