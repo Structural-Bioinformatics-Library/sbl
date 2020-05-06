@@ -98,8 +98,10 @@ class Intervor_interface_signature_dumper:
     def get_resids_at_interface(self, chain_spec):
         # Record the res_id from the RBD interface
         database = PALSE_xml_DB()
-        database.load_from_directory(self.dir_xml, ".*interfaces.xml")
-
+        regex_string_for_interface_file = ".*interfaces.xml"
+        regex_string_for_interface_file = "%s.*interfaces.xml" % self.pdbid
+        #print("Regex for interface file:", regex_string_for_interface_file)
+        database.load_from_directory(self.dir_xml, regex_string_for_interface_file)
         # particles/atoms involved at the AB interface
         particles_ab = database.get_all_elements_from_database("AB_interface_output/AB_interface_details/connected_component/particles/particle")[0]
         #print("AB", len(particles_ab))
@@ -150,7 +152,6 @@ class Intervor_interface_signature_dumper:
         print("--Interface code:")
         code = ""
         for i in range(resids_min_max[0], resids_min_max[1]+1):
-            #pdb.set_trace()
             if i in resids_interf:
                 aa3 = sequence[i].get_resname()
                 aa1 = Polypeptide.index_to_one(Polypeptide.three_to_index(aa3))
