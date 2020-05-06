@@ -2,3 +2,4 @@ mex HMC_Matlab.cpp -I/home/achevall/projects/proj-soft/IRRAM/iRRAM-master/instal
 
 mex HMC_Matlab.cpp -I${IRRAM_DIR}/include -L${IRRAM_DIR}/lib -liRRAM -lmpfr -lgmp
 
+mex HMC_Matlab.cpp CXXFLAGS="\$CXXFLAGS -std=c++17" -I${IRRAM_DIR}/include -L${IRRAM_DIR}/lib -liRRAM -lmpfr -lgmp

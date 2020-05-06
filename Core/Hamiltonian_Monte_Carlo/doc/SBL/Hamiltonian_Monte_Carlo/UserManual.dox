@@ -209,11 +209,56 @@ make
 \tored{todo ac}
 
 The sampler can also be used from MATLAB. To do that, the program must be compiled
-using a MEX file.
+using a MEX file. Open MATLAB in the Core/Hamiltonian_Monte_Carlo/src/Hamiltonian_Monte_Carlo
+directory and execute the following command to compile the MEX file:
 
-todo: mex_command_MP.txt
+\verbatim
+mex HMC_Matlab.cpp CXXFLAGS="\$CXXFLAGS -std=c++17" -I${IRRAM_DIR}/include -L${IRRAM_DIR}/lib -liRRAM -lmpfr -lgmp
+\endverbatim
 
-todo: describe usage in MATLAB
+To use the MEX function, copy HMC_Matlab.mex* and libiRRAM.so to your working directory.
+The MEX function takes the following arguments (in this order)
+\li starting position
+\li starting velocity
+\li matrix A describing hyperplanes
+\li vector b describing hyperplanes
+\li a parameter a that is determined by the variance of the Gaussian with \eql{a = 1/(2*sigm^2)}
+\li travel time
+\li max number of reflection
+
+The following example shows how to sample a Cube in dimension 2.
+
+\verbatim
+%general parameters
+dim=2;
+a = 1;
+travel_time = 1.5;
+num_steps = 1000;
+
+%starting point in a corner
+x0 = zeros(dim,1);
+for i = 1:dim
+    x0(i) = 0.99;
+end
+
+%hyperplanes defining a cube
+A = [1 0; -1 0 ; 0 1; 0 -1];
+b = [1;1;1;1];
+
+%saving results here
+x_HMC = zeros(num_steps,dim);
+
+%main loop
+x_ = x0;
+for i =1:num_steps
+    u_ = randn(dim,1);
+    [x_,u_] = HMC_Matlab(x_,u_,A,b,a,travel_time,100);
+    x_HMC(i,:) = x_;
+end
+
+%plot result
+scatter(x_HMC(:,1),x_HMC(:,2));
+\endverbatim
 
 \section sec-HMC-examples Examples
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
