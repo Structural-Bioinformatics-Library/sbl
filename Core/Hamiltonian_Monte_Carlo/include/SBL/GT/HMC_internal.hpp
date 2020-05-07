@@ -48,7 +48,7 @@ bool is_in_convex_interior(typename K::FT* pt,double* A,double* b,int dim,int nh
         for(int j = 0; j < dim; j++){
             tot = tot + A[i + nhp*j] * pt[j];
         }
-        if (tot > b[i]) return false;
+        if (tot >= b[i]) return false;
     }
     return true;
 }

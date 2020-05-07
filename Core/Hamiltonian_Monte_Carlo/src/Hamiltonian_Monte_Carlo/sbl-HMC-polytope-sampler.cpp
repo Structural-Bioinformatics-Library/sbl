@@ -50,7 +50,7 @@ int main(int argc, char *argv[]){
       std::cout << description << "\n";
       return 1;
     }
-    // 
+    //
     if (!vm.count("A")){
       std::cout << "Matrix A for Ax=b must be passed. Exiting.\n";
       return 1;
@@ -59,7 +59,7 @@ int main(int argc, char *argv[]){
       std::cout << "Vector b for Ax=b must be passed. Exiting.\n";
       return 1;
     }
-    
+
     Sampler s(A,b,sigma,max_reflections,travel_time,starting_pt_file);
     for(int i = 0; i < num_steps; i++){
       s.step();
