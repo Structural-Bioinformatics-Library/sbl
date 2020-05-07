@@ -98,7 +98,7 @@ class Intervor_interface_signature_dumper:
     def get_resids_at_interface(self, chain_spec):
         # Record the res_id from the RBD interface
         database = PALSE_xml_DB()
-        regex_string_for_interface_file = ".*interfaces.xml"
+        # regex_string_for_interface_file = ".*interfaces.xml"
         regex_string_for_interface_file = "%s.*interfaces.xml" % self.pdbid
         #print("Regex for interface file:", regex_string_for_interface_file)
         database.load_from_directory(self.dir_xml, regex_string_for_interface_file)
