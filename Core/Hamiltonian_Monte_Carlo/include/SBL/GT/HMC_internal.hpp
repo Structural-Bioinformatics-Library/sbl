@@ -40,7 +40,7 @@ double& get(double* A,int i, int j, int n, int m){
 }
 
 template<class K>
-bool is_in_convex(typename K::FT* pt,double* A,double* b,int dim,int nhp){
+bool is_in_convex_interior(typename K::FT* pt,double* A,double* b,int dim,int nhp){
     typename K::FT tot = 0;
     for(int i = 0; i < nhp;i++){
         //check we are on the correct side of hyperplane i
@@ -200,7 +200,7 @@ template<class K>
 int T_HMC_internal(typename K::FT *x,typename K::FT *u,double* A,double* b, int dim, int nhp,typename K::FT a,typename K::FT dist,int max_reflections){
 
     if constexpr(K::force_convexe_predicate){
-        if(!is_in_convex<K>(x,A,b,dim,nhp)){
+        if(!is_in_convex_interior<K>(x,A,b,dim,nhp)){
             std::cout << "DTART Error: point not in convex!" << std::endl;
         }
     }
@@ -219,7 +219,7 @@ int T_HMC_internal(typename K::FT *x,typename K::FT *u,double* A,double* b, int 
             // nb: constexpr() predicate evaluated at compile time
             // when using iRRAM: it forces to increase the precision of the computation to be sure that the point is in the convex
             if constexpr(K::force_convexe_predicate){
-                if(!is_in_convex<K>(x,A,b,dim,nhp)){
+                if(!is_in_convex_interior<K>(x,A,b,dim,nhp)){
                     std::cout << "Error: point not in convex!" << std::endl;
                 }
             }
@@ -237,7 +237,7 @@ int T_HMC_internal(typename K::FT *x,typename K::FT *u,double* A,double* b, int 
                 // nb: constexpr() predicate evaluated at compile time
                 // when using iRRAM: it forces to increase the precision of the computation to be sure that the point is in the convex
                 if constexpr(K::force_convexe_predicate){
-                    if(!is_in_convex<K>(x,A,b,dim,nhp)){
+                    if(!is_in_convex_interior<K>(x,A,b,dim,nhp)){
                         std::cout << "Error: point not in convex!" << std::endl;
                     }
                 }

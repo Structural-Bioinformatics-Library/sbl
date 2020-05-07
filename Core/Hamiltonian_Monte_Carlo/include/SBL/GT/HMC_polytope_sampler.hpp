@@ -121,7 +121,7 @@ public:
         for(int i = 0; i < dim; i++){
             x_cgal[i] = x_proposed[i];
         }
-        if(!is_in_convex<CGAL_Kernel>(x_cgal.data(),A,b,dim,nbr_hyperplanes)){
+        if(!is_in_convex_interior<CGAL_Kernel>(x_cgal.data(),A,b,dim,nbr_hyperplanes)){
             std::cout << "not in convex" << std::endl;
             throw "Initial point is not in convex!";
         }
@@ -137,7 +137,7 @@ public:
 
         double nsteps = HMC_internal_DP(x_proposed.data(),u_proposed.data(),A,b, dim, nbr_hyperplanes,a,dist,max_reflections);
 
-        if(!is_in_convex<Kernel_DP>(x_proposed.data(),A,b,dim,nbr_hyperplanes)){
+        if(!is_in_convex_interior<Kernel_DP>(x_proposed.data(),A,b,dim,nbr_hyperplanes)){
 
             for(int i = 0; i < dim; i++){
                 x_proposed[i] = x_current[i];
