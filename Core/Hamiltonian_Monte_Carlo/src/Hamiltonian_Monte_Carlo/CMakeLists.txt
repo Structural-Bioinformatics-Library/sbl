@@ -2,6 +2,7 @@ cmake_minimum_required (VERSION 2.6)
 project (HMC)
 set(CMAKE_CXX_STANDARD 17)
 
+set(SBL_USE_LIBS CGAL)
 FIND_PACKAGE( Boost COMPONENTS program_options REQUIRED )
 
 if(DEFINED ENV{IRRAM_DIR})
