@@ -55,10 +55,12 @@ class Intervor_interface_signature_dumper:
         re_chains = re.compile("([A-Z]+)")
         remA = re_chains.search(partner_A_chains)
         if remA:
-            self.partner_A_chains = list(remA.group(1))
+            self.partner_A_chains_str = partner_A_chains # "AB"
+            self.partner_A_chains = list(remA.group(1))  # ['A', 'B']
 
         remB = re_chains.search(partner_B_chains)
         if remB:
+            self.partner_B_chains_str = partner_B_chains
             self.partner_B_chains = list(remB.group(1))
 
         if len(self.partner_A_chains)==0  or len(self.partner_B_chains)==0:
@@ -98,9 +100,13 @@ class Intervor_interface_signature_dumper:
     def get_resids_at_interface(self, chain_spec):
         # Record the res_id from the RBD interface
         database = PALSE_xml_DB()
+
+        # sbl-intervor-ABW-atomic__radius_water_1dot4__f_6lzg__P_B__P_A___alpha_0__AB__interfaces.xml
         # regex_string_for_interface_file = ".*interfaces.xml"
-        regex_string_for_interface_file = "%s.*interfaces.xml" % self.pdbid
         #print("Regex for interface file:", regex_string_for_interface_file)
+        #regex_string_for_interface_file = "%s.*interfaces.xml" % self.pdbid
+        regex_string_for_interface_file = "%s.*__P_%s.*__P_%s.*interfaces.xml" % (self.pdbid,self.partner_A_chains_str, self.partner_B_chains_str)
+        print(regex_string_for_interface_file)
         database.load_from_directory(self.dir_xml, regex_string_for_interface_file)
         # particles/atoms involved at the AB interface
         particles_ab = database.get_all_elements_from_database("AB_interface_output/AB_interface_details/connected_component/particles/particle")[0]
