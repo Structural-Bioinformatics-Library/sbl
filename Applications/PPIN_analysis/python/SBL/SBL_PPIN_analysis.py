@@ -69,30 +69,6 @@ class PPIN_experiment_statistics:
         ind = np.arange(len(sources))
         width = 0.8
 
-        plt.title('Stability of scores on a pers source basis as a function of the restart rate')
-        plt.xticks(ind, list(map(lambda x: results[0].m_dico_index_to_name[x], sources)), rotation=270, fontsize=5)
-
-        for result, D_r in zip(results, D.transpose()):
-            plt.bar(ind, D_r, width, label=result.idir[-5:])
-        plt.legend()
-
-        # Make the plot widerso all labels can be read
-        plt.gca().margins(x=0)
-        plt.gcf().canvas.draw()
-        tl = plt.gca().get_xticklabels()
-        maxsize = max([t.get_window_extent(renderer=plt.gcf().canvas.get_renderer()).width for t in tl])
-        m = 0.1
-        s = maxsize/plt.gcf().dpi * len(sources) + 2*m
-        margin = m/plt.gcf().get_size_inches()[0]
-        plt.gcf().subplots_adjust(left=margin, right=1.-margin)
-        plt.gcf().set_size_inches(s, plt.gcf().get_size_inches()[1])
-
-        if self.show:
-            plt.show()
-        else:
-            plt.savefig(self.rootdir + '/figures/stability_per_score_considering_r_' + mode + '.' + self.figure_format)
-        plt.clf()
-
         plt.title('Distribution of stability for pairs')
         plt.hist([x if x <= 5 else 5 for x in Delta.flatten()])
         if self.show:
@@ -100,6 +76,31 @@ class PPIN_experiment_statistics:
         else:
             plt.savefig(self.rootdir + '/figures/stability_for_pairs_considering_r_' + mode + '.' + self.figure_format)
 
+        plt.clf()
+
+        plt.title('Stability of scores on a pers source basis as a function of the restart rate')
+        plt.xticks(ind, list(map(lambda x: results[0].m_dico_index_to_name[x], sources)), rotation=270, fontsize=5)
+
+        for result, D_r in zip(results, D.transpose()):
+            plt.bar(ind, D_r, width, label=result.idir[-5:])
+        plt.legend()
+
+        if len(D) > 100:
+            # Make the plot widerso all labels can be read
+            plt.gca().margins(x=0)
+            plt.gcf().canvas.draw()
+            tl = plt.gca().get_xticklabels()
+            maxsize = max([t.get_window_extent(renderer=plt.gcf().canvas.get_renderer()).width for t in tl])
+            m = 0.1
+            s = maxsize/plt.gcf().dpi * len(sources) + 2*m
+            margin = m/plt.gcf().get_size_inches()[0]
+            plt.gcf().subplots_adjust(left=margin, right=1.-margin)
+            plt.gcf().set_size_inches(s, plt.gcf().get_size_inches()[1])
+
+        if self.show:
+            plt.show()
+        else:
+            plt.savefig(self.rootdir + '/figures/stability_per_score_considering_r_' + mode + '.' + self.figure_format)
         plt.clf()
 
     def st_ts_output_directory(self, restart_proba):
@@ -159,13 +160,15 @@ class PPIN_experiment_statistics:
         plt.clf()
 
     def st_ts_rank_scatter(self, rankings, restart_proba):
-        st_ranks = [rankings[0][pair][0] for pair in rankings[0]]
-        ts_ranks = [rankings[1][pair][0] for pair in rankings[0]]
+        st_ranks = [rankings[0][pair][0] for pair in rankings[0] if pair in rankings[1]]
+        st_scores = [rankings[0][pair][1] for pair in rankings[0] if pair in rankings[1]]
+        ts_ranks = [rankings[1][pair][0] for pair in rankings[0] if pair in rankings[1]]
+        ts_scores = [rankings[1][pair][1] for pair in rankings[0] if pair in rankings[1]]
 
         colors = cm.rainbow(np.linspace(0, 1, len(st_ranks)))
 
         # pairs ordered by their rank in st
-        st_ranks, ts_ranks = zip(*sorted(zip(st_ranks, ts_ranks), key=lambda x: x[0]))
+        st_scores, st_ranks, ts_ranks, ts_scores = zip(*sorted(zip(st_scores, st_ranks, ts_ranks, ts_scores)))
         plt.title('Ranks in ST and TS (colors go from violet to red following pair rankings in ST)')
         plt.xlabel('Rank of pair in ST')
         plt.ylabel('Rank of pair in TS')
@@ -177,7 +180,7 @@ class PPIN_experiment_statistics:
         plt.clf()
 
         # pairs ordered by their rank in ts
-        st_ranks, ts_ranks = zip(*sorted(zip(st_ranks, ts_ranks), key=lambda x: x[1]))
+        ts_scores, ts_ranks, st_ranks, st_scores = zip(*sorted(zip(ts_scores, ts_ranks, st_ranks, st_scores)))
         plt.title('Ranks in ST and TS (colors go from violet to red following pair rankings in TS)')
         plt.xlabel('Rank of pair in ST')
         plt.ylabel('Rank of pair in TS')
@@ -189,7 +192,7 @@ class PPIN_experiment_statistics:
         plt.clf()
 
         # pairs ordered by their difference in rank from st to ts
-        st_ranks, ts_ranks = zip(*sorted(zip(st_ranks, ts_ranks), key=lambda x: x[0] - x[1]))
+        st_scores, ts_scores, st_ranks, ts_ranks = zip(*sorted(zip(st_scores, ts_scores, st_ranks, ts_ranks), key=lambda x: abs(x[0] - x[1])))
         plt.title('Ranks in ST and TS (colors go from violet to red following pair ranking difference between ST and TS)')
         plt.xlabel('Rank of pair in ST')
         plt.ylabel('Rank of pair in TS')
@@ -201,8 +204,10 @@ class PPIN_experiment_statistics:
         plt.clf()
 
     def st_ts_rank_score_scatter(self, rankings, restart_proba):
-        rank_diffs = [rankings[0][pair][0] - rankings[1][pair][0] for pair in rankings[0]]
-        score_diffs = [rankings[0][pair][1] - rankings[1][pair][1] for pair in rankings[0]]
+        rank_diffs = [rankings[0][pair][0] - rankings[1][pair][0] for pair in rankings[0] if pair in rankings[1]]
+        score_diffs = [rankings[0][pair][1] - rankings[1][pair][1] for pair in rankings[0] if pair in rankings[1]]
+
+        colors = cm.rainbow(np.linspace(0, 1, len(rank_diffs)))
 
         plt.title('Rank Difference x Score Difference')
         plt.xlabel('Difference of Rank')
@@ -231,6 +236,7 @@ class PPIN_experiment_statistics:
             self.st_ts_rank_diffs_by_groups(rankings, 100, results[0].idir[-5:])
             self.st_ts_rank_diffs_by_groups(rankings, 1000, results[0].idir[-5:])
             self.st_ts_rank_scatter(rankings, results[0].idir[-5:])
+            self.st_ts_rank_score_scatter(rankings, results[0].idir[-5:])
         
 class PPIN_st_statistics:
 
@@ -336,7 +342,7 @@ class PPIN_st_statistics:
         if self.show:
             plt.show()
         else:
-            filename = self.odir + '/hit-vectors-cumulated' + self.mode + '.' + self.figure_format
+            filename = self.odir + '/hit-vectors-cumulated_' + self.mode + '.' + self.figure_format
             plt.savefig(filename, format=self.figure_format)
             plt.close(fig)
 
@@ -472,7 +478,7 @@ class PPIN_st_statistics:
         if self.logscale:
             plt.yscale('log')
 
-        rank_output_filename = self.odir + '/hit-scores-all-sorted.' + self.figure_format
+        rank_output_filename = self.odir + '/hit-scores-all-sorted_' + self.mode + '.' + self.figure_format
 
         plt.savefig(rank_output_filename, format=self.figure_format)
         plt.close(fig)

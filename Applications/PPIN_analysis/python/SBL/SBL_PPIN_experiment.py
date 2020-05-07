@@ -277,7 +277,7 @@ class PPIN_analysis:
     ## Function for step 3:
     ## -- stat analysis is done using  the class PPIN_st_statistics
     ## -- latex report assembled using the class SBL_pytools_latex:
-    def run_step3_parse_results(self, restart_proba, figure_format='pdf'):
+    def run_step3_parse_results(self, restart_proba, mode, figure_format='pdf'):
 
         # Assemble idir; check existence -- cannot continue w/o the directory
         idir = self.assemble_iodir(restart_proba)
@@ -287,7 +287,7 @@ class PPIN_analysis:
         self.odirs_by_mode.add(idir)
         self.odirs_by_mode.add(odir)
 
-        stats = PPIN_st_statistics(idir, odir, self.logscale, self.show, figure_format)
+        stats = PPIN_st_statistics(idir, odir, self.logscale, self.show, figure_format, mode=mode)
         stats.run_stats_plots()
         self.stats_by_mode.append( (odir, stats) )
 
@@ -296,8 +296,8 @@ class PPIN_analysis:
         print("Top 10 rank (normalized) from hit-scores-all-sorted.txt:")
         os.system( ("head -n 10 %s" % hit_scores_file) )
 
-        picts_line1 = ["hit-vectors-cumulated." + figure_format,  "hit-scores-all-sorted." + figure_format]
-        picts_line2 = ["hit-probability-vectors." + figure_format, "hit-score-vectors." + figure_format]
+        picts_line1 = ["hit-vectors-cumulated\_"+mode+"." + figure_format,  "hit-scores-all-sorted\_"+mode+"." + figure_format]
+        picts_line2 = ["hit-probability-vectors\_"+mode+"." + figure_format, "hit-score-vectors\_"+mode+"." + figure_format]
         picts_tabular_pattern = [picts_line1, picts_line2]
 
 
@@ -333,7 +333,7 @@ class PPIN_analysis:
 
         # Stats and tex report, generated in the main output directory
         if self.options_map.get("step_three") :
-                self.run_step3_parse_results(restart_proba)
+                self.run_step3_parse_results(restart_proba, sym_tag)
 
 
     ## Run one or two calculations, depending on the mode passed
@@ -359,9 +359,9 @@ class PPIN_analysis:
             elif self.options_map.get("sym_mode") == "TS":
                 experiments.r_variation_exploration('TS')
             elif self.options_map.get("sym_mode") == "ST-TS":
+                experiments.st_ts_comparison()
                 experiments.r_variation_exploration('ST')
                 experiments.r_variation_exploration('TS')
-                experiments.st_ts_comparison()
 
 
 
