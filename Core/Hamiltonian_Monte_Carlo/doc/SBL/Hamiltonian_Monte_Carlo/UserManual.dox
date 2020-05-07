@@ -136,18 +136,10 @@ whose main inputs are as follows:
 </ul>
 
 \sbl_begin{remark}
-If the starting point is on the boundary, this might trigger an infinite loop
-because of the multiprecision. The program is only garanteed to work if it is
-strictly in the interior of the convex.
+The starting point must be in the interior of the convex; if not, the program exits.
+(Nb: for a point on the boundary, one would have to check that the initial velocity
+is such that the trajectory enters the interior of the convex.)
 \sbl_end{remark}
-
-\tored{QUESTION SYLVAIN: borne de separation dans iRRAM if pt is on boundary? once this
-will be sorted out: add a note in the paper on the choice of the starting point}
-
-
-
-
-
 
 
 
@@ -177,6 +169,13 @@ are:
 \li (File iRRAM_Kernel.hpp) SBL::GT::Kernel_iRRAM : kernel using
 iRRAM::REAL as number type.
 
+\sbl_begin{remark}
+The predicates and constructions used to ensure robustness are detailed in 
+\cite chevallieryyyhamiltonian .
+\sbl_end{remark}
+
+
+
 <p><b> Polytope sampler.</b>
 SBL::GT::T_HMC_polytope_sampler is the class that should be used by users that still
 wishes to use C++ directly. It's constructor takes a CSV file for \eql{A} and \eql{b},
@@ -205,8 +204,6 @@ make
 
 \section sec-HMC-matlab Matlab integration
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-\tored{todo ac}
 
 The sampler can also be used from MATLAB. To do that, the program must be compiled
 using a MEX file. Open MATLAB in the Core/Hamiltonian_Monte_Carlo/src/Hamiltonian_Monte_Carlo
@@ -266,7 +263,6 @@ scatter(x_HMC(:,1),x_HMC(:,2));
 \subsection sec-HMC-examples-cube3 Cube in dimension 3
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\tored{fc try the fix the snippet}
 The linear systems involves one equation per face, whence the following:
 
 \li Cube in dimension 3, matrix \eql{A} -- see file  demos/data/cube_dim3_A.csv:
