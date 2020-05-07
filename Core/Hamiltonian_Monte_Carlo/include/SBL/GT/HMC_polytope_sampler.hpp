@@ -4,6 +4,10 @@
 #include "HMC_internal_DP.hpp"
 #include "HMC_internal_MP.hpp"
 
+#include <CGAL/Cartesian.h>
+#include <CGAL/MP_Float.h>
+#include <CGAL/Lazy_exact_nt.h>
+#include <CGAL/Quotient.h>
 
 namespace SBL{
 namespace GT{
@@ -33,6 +37,13 @@ std::vector<std::vector<double> > read_CSV_Matrix(std::string filename){
 
 template <class T=void>
 class T_HMC_polytope_sampler{
+private:
+
+    class CGAL_Kernel{
+    public:
+        using FT = typename CGAL::Lazy_exact_nt<CGAL::Quotient<CGAL::MP_Float>>;
+    };
+
 protected:
     double* A = 0;
     double* b = 0;
@@ -104,6 +115,14 @@ public:
 
         x_proposed = x_current;
         u_proposed = u_current;
+
+        std::vector<typename CGAL_Kernel::FT> x_cgal(dim);
+        for(int i = 0; i < dim; i++){
+            x_cgal[i] = x_proposed[i];
+        }
+        if(!is_in_convex<CGAL_Kernel>(x_cgal.data(),A,b,dim,nbr_hyperplanes)){
+            throw "Initial point is not in convex!";
+        }
     }
 
 
