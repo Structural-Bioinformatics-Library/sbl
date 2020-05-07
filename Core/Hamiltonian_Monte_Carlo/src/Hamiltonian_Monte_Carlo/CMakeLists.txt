@@ -16,7 +16,7 @@ if(DEFINED ENV{IRRAM_DIR})
    link_directories($ENV{IRRAM_DIR}/lib)
    add_executable(sbl-HMC-polytope-sampler.exe sbl-HMC-polytope-sampler.cpp)
    
-   target_link_libraries(sbl-HMC-polytope-sampler.exe iRRAM mpfr gmp  ${Boost_LIBRARIES} )
+   target_link_libraries(sbl-HMC-polytope-sampler.exe iRRAM mpfr gmp  CGAL CGAL_Core ${Boost_LIBRARIES} )
  else()
    MESSAGE(STATUS "iRRAM installed but /lib and/or /include not found. please check")
  endif()

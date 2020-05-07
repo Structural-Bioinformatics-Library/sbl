@@ -116,6 +116,7 @@ public:
         x_proposed = x_current;
         u_proposed = u_current;
 
+        std::cout << "checking if point in convex" << std::endl;
         std::vector<typename CGAL_Kernel::FT> x_cgal(dim);
         for(int i = 0; i < dim; i++){
             x_cgal[i] = x_proposed[i];
