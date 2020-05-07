@@ -25,13 +25,14 @@ One efficient solution to deal with such cases is Hamiltonian
 Monte Carlo (HMC)
 \cite betancourt2017conceptual and \cite radford2012mcmc .
 
-Based on a generic algorithm able to sample an isotropic Gaussian distribution
-\eql{\pi} defined on a bounded open set \cite chevallieryyyhamiltonian,
+<p> Based on a generic algorithm able to sample an isotropic Gaussian distribution
+\eql{\pi(x) = \exp(- \|x\|^2 / (2\sigma_i^2))}
+defined on a bounded open set \cite chevallieryyyhamiltonian,
 this  package proposes an implementation
 for the particular case of a polytope \eql{K \subset \Rd{n}}
 and a  Gaussian distribution target distribution \eql{\pi}.
 
-In a nutshell, the proposed method goes as follows:
+<p> In a nutshell, the proposed method goes as follows:
 
 \li Input: variance of the target Gaussian distribution \eql{\pi}, polytope, starting point.
 
