@@ -122,6 +122,7 @@ public:
             x_cgal[i] = x_proposed[i];
         }
         if(!is_in_convex<CGAL_Kernel>(x_cgal.data(),A,b,dim,nbr_hyperplanes)){
+            std::cout << "not in convex" << std::endl;
             throw "Initial point is not in convex!";
         }
     }
