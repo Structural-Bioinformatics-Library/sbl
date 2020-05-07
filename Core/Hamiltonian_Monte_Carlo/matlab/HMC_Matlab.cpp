@@ -1,6 +1,6 @@
 #include "mex.h"
-#include "../../include/SBL/GT/HMC_internal_DP.hpp"
-#include "../../include/SBL/GT/HMC_internal_MP.hpp"
+#include "../include/SBL/GT/HMC_internal_DP.hpp"
+#include "../include/SBL/GT/HMC_internal_MP.hpp"
 
 
 /*int main_internal(const Data_MP& init_val){

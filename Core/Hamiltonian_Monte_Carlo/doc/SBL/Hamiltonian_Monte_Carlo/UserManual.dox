@@ -214,8 +214,8 @@ make
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 The sampler can also be used from MATLAB. To do that, the program must be compiled
-using a MEX file. Open MATLAB in the Core/Hamiltonian_Monte_Carlo/src/Hamiltonian_Monte_Carlo
-directory and execute the following command to compile the MEX file:
+using a MEX file. Open MATLAB in the directory
+Hamiltonian_Monte_Carlo/matlab and execute the following command to compile the MEX file:
 
 \verbatim
 mex HMC_Matlab.cpp CXXFLAGS="\$CXXFLAGS -std=c++17" -I${IRRAM_DIR}/include -L${IRRAM_DIR}/lib -liRRAM -lmpfr -lgmp
