@@ -15,8 +15,7 @@ from Bio.PDB.DSSP import dssp_dict_from_pdb_file
 from weasyprint import HTML, CSS
 from weasyprint.fonts import FontConfiguration
 
-import iRMSD as irmsd
-import SBL as sbl
+from SBL import iRMSD as irmsd
 
 '''
 INPUT :

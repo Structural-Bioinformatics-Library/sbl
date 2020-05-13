@@ -1,6 +1,6 @@
 #!/usr/bin/python3
 from argparse import ArgumentParser
-import Multiple_interface_string_alignment as MISA
+from SBL import Multiple_interface_string_alignment as MISA
 
 parser = ArgumentParser()
 parser.add_argument('-odir', default='.', help="Where to create the new alignement file. ")
