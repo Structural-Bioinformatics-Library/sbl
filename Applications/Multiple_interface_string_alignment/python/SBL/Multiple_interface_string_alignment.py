@@ -398,24 +398,25 @@ class Project:
         with open(self.ifile, 'r') as ifile:
             lines = ifile.readlines()
             for line in lines:
-                pdbfile = re.findall("^[\w\/\.\-]+", line)[0]
-                pdbid = pdbfile.split('/')[-1].split('.pdb')[0]
-                list_tuples = re.findall("\(\s*([\w\s,\-]+)\s*\)", line)
-                new_pdb_complex = defaultdict(list)
-                for i,tple_str in enumerate(list_tuples):
-                    splitted_tuple = tple_str.split(', ') # [partner_id, chain_name, chain_id, tag]
-                    new_pdb_complex[splitted_tuple[0]].append(splitted_tuple[1])
-                bound_status = 'u' # Default is unbound
-                if len(new_pdb_complex.keys()) >= 2: # bound
-                    bound_status = 'b'
-                for i,tple_str in enumerate(list_tuples):
-                    splitted_tuple = tple_str.split(', ') # [partner_id, chain_name, chain_id, tag]
-                    file_specs[(pdbid,bound_status)].append(tuple(splitted_tuple))
-                pdb_id2path[pdbid] = pdbfile
-                for key,val in new_pdb_complex.items():
-                    new_pdb_complex[key] = "".join(val)
-                if bound_status == 'b':
-                    pdb_complexes[pdbid].append(new_pdb_complex)
+                if line[0] != '\n':
+                    pdbfile = re.findall("^[\w\/\.\-]+", line)[0]
+                    pdbid = pdbfile.split('/')[-1].split('.pdb')[0]
+                    list_tuples = re.findall("\(\s*([\w\s,\-]+)\s*\)", line)
+                    new_pdb_complex = defaultdict(list)
+                    for i,tple_str in enumerate(list_tuples):
+                        splitted_tuple = tple_str.split(', ') # [partner_id, chain_name, chain_id, tag]
+                        new_pdb_complex[splitted_tuple[0]].append(splitted_tuple[1])
+                    bound_status = 'u' # Default is unbound
+                    if len(new_pdb_complex.keys()) >= 2: # bound
+                        bound_status = 'b'
+                    for i,tple_str in enumerate(list_tuples):
+                        splitted_tuple = tple_str.split(', ') # [partner_id, chain_name, chain_id, tag]
+                        file_specs[(pdbid,bound_status)].append(tuple(splitted_tuple))
+                    pdb_id2path[pdbid] = pdbfile
+                    for key,val in new_pdb_complex.items():
+                        new_pdb_complex[key] = "".join(val)
+                    if bound_status == 'b':
+                        pdb_complexes[pdbid].append(new_pdb_complex)
         self.pdb_id2path = pdb_id2path
         return file_specs, pdb_complexes
     
@@ -464,7 +465,7 @@ class Project:
         # Parse the intervor output in the self.idir directory
         intrvr_parser = shutil.which('sbl-intervor-ABW-atomic-interface-string.py')
         for pdb_complex in pdb_complexes[irp.pdbid]: # {'A':'CD','B':'D'}
-            cmd = "python %s -f %s -p %s -q %s -d %s -m %s -o %s" % (intrvr_parser, self.pdb_id2path[irp.pdbid], pdb_complex['A'], pdb_complex['B'], self.idir, 'ABW', self.pdir)
+            cmd = "python %s -f %s -p %s -q %s -d %s -m %s -o %s" % (intrvr_parser, self.pdb_id2path[irp.pdbid], pdb_complex[list(pdb_complex.keys())[0]], pdb_complex[list(pdb_complex.keys())[1]], self.idir, 'ABW', self.pdir)
             print(cmd)
             os.system(cmd)
         for chain in irp.chain2tag.keys():

@@ -214,10 +214,11 @@ class Create_And_Compute_iRMSD:
         self.rdir = rdir # output directory
         self.prefix = prefix # Prefix for output filenames
     def run(self):
-        interface_extracter = extract_PDB_interface(self.gci, self.rdir)
-        interface_extracter.create_pdb_files()
-        len_interface = len(self.gci.dic_consensus.keys())
-        rmsd_computer = Compute_RMSD_Interface(len_interface, self.rdir, self.gci.all_records, self.prefix)
-        rmsd_computer.compute_rmsd()
+        if len(self.gci.all_records) > 1: # More than 1 Record are necessary to compute a distance matrix
+            interface_extracter = extract_PDB_interface(self.gci, self.rdir)
+            interface_extracter.create_pdb_files()
+            len_interface = len(self.gci.dic_consensus.keys())
+            rmsd_computer = Compute_RMSD_Interface(len_interface, self.rdir, self.gci.all_records, self.prefix)
+            rmsd_computer.compute_rmsd()
         
 #################################################################################
