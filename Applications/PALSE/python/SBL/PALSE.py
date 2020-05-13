@@ -7,27 +7,27 @@
 # This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
 # Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
 # to use this file for non-commercial research purposes only.
-# This file remains at your institution and is not published, distributed, 
+# This file remains at your institution and is not published, distributed,
 # or otherwise transferred or made available to other than institution employees
 # and students involved in research under your supervision.
 #
-# NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+# NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE.
 # PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
 #
-# This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
-# Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+# This file is provided "as is" and user undertakes to use the file on its own and entire liability.
+# Any express or implied warranties, including, but not limited to, the implied warranties of merchantability
 # and fitness for a particular purpose are disclaimed.
 #
-# You should have received a copy of the license along with SBL (see LICENSE.txt). 
+# You should have received a copy of the license along with SBL (see LICENSE.txt).
 # If not, see <http://sbl.inria.fr/license>
 #
 # Author(s)     : Frederic Cazals
 #                 Tom Dreyfus
-#                 Noel Malod-Dognin 
+#                 Noel Malod-Dognin
 #                 Alix Lheritier
-# Contact       : sbl-contact@inria.fr               
+# Contact       : sbl-contact@inria.fr
 
-
+import pdb
 #from xml.dom import minidom
 from lxml import etree
 import xml.etree.ElementTree as ET
@@ -37,7 +37,7 @@ import re
 
 import copy
 
-#system dependent 
+#system dependent
 import sys
 
 #os depedent
@@ -67,7 +67,7 @@ class Python_dico_vs_XML_Etree:
         ##Recursive function that converts an etree node tree into a dict. Should not be called directly !
         @staticmethod
         def elem_to_dict(node):
-                
+
                 d = {}
                 key = node.tag
                 if node.text.strip()!='':
@@ -79,7 +79,7 @@ class Python_dico_vs_XML_Etree:
                 d[key] = value
                 return d
 
-        
+
         ##Recursive function that convert a dict of dict into an element tree. Should not be called directly !
         @staticmethod
         def dict_to_elem(dic):
@@ -104,14 +104,14 @@ class Python_dico_vs_XML_Etree:
         ## @}
         ## \name Dictionnary vs ETree
         ## @{
-        
+
         ##Function that convert< a dict of dict into an element tree
         @staticmethod
         def convert_python_dictionary_to_XML_Etree(dic):
                 my_forest = Python_dico_vs_XML_Etree.dict_to_elem(dic)
                 if len(my_forest)==1:
                         return(etree.ElementTree(my_forest[0]))
-                
+
         ##Function that converts an etree element tree into a dict.
         @staticmethod
         def convert_XML_Etree_to_python_dictionary(my_tree):
@@ -136,7 +136,7 @@ class BioPDB_vs_XML_Etree:
         def convert_PDB_atom_to_XML_ElementTree(atom):
 
                 e_atom = etree.Element('atom')
-                
+
                 e_atom.set('sigatm', str(atom.get_sigatm()))
                 e_atom.set('siguij', str(atom.get_siguij()))
                 e_atom.set('anisou', str(atom.get_anisou()))
@@ -180,7 +180,7 @@ class BioPDB_vs_XML_Etree:
                 e_chain.set('level', str(chain.get_level()))
                 for residue in chain:
                         e_chain.append(BioPDB_vs_XML_Etree.convert_PDB_residue_to_XML_ElementTree(residue))
-                        
+
                 return e_chain
 
         ##Convert a PDB model to an XML ETree. Should not be  called directly !
@@ -214,7 +214,7 @@ class BioPDB_vs_XML_Etree:
         ##Convert a PDB file to an XML ETree. Should not be  called directly !
         @staticmethod
         def convert_PDB_to_XML_Etree(filename):
-                
+
                 e_pdb = etree.Element("PDB")
 
                 header = parse_pdb_header(filename)
@@ -253,10 +253,10 @@ class BioPDB_vs_XML_Etree:
                 list_of_files = sorted(os.listdir(input_dir))
                 pdb_counter = 0
                 for fname in list_of_files:
-                        dir_fname = input_dir+"/"+fname                        
+                        dir_fname = input_dir+"/"+fname
                         splitted_name = fname.split('.')
                         ext = splitted_name[ len(splitted_name)-1 ]
-                        
+
                         if ext=="pdb" or ext=="PDB":
                                 pdb_counter+=1
                                 if regex != "":
@@ -272,7 +272,7 @@ class BioPDB_vs_XML_Etree:
 
                 print("XML: "+str(len(database))+" / "+str(pdb_counter)+" PDB files were loaded\n")
                 return database
-                
+
         ## @}
 
 ##\sbl_add_package_main_class{PALSE, SBL::PALSE::PALSE_xml_DB ,
@@ -284,13 +284,13 @@ class BioPDB_vs_XML_Etree:
 ##                               Furthermore\, the class allows selecting
 ##                               specific elements common to all trees thanks to
 ##                               so-called XPath queries.
-##         
+##
 ## }
 class PALSE_xml_DB:
 
         ## \name Constructions
         ## @{
-        
+
         ##Default constructor.
         def __init__(self):
                 self.database = []
@@ -310,7 +310,7 @@ class PALSE_xml_DB:
         ##Add a etree to the database.
         def append(self, et):
                 self.database.append(et)
-                        
+
         ##Add the given Element tree into the database (at the last position).
         def add_XML_etree(self, my_tree, tree_name):
                 self.database.append(my_tree)
@@ -319,16 +319,16 @@ class PALSE_xml_DB:
         ## @}
         ## \name Load Files
         ## @{
-        
+
         def _load_from_directory_recursive(self, directory, file_name_re, recursive, filenames):
 
                 for item in os.listdir(directory):
                         if os.path.isfile(os.path.join(directory, item)):
                                 if re.search(file_name_re, item):
-                                        filenames.append(os.path.join(directory, item))  
+                                        filenames.append(os.path.join(directory, item))
                         elif recursive and os.path.isdir(os.path.join(directory, item)):
                                 self._load_from_directory_recursive(os.path.join(directory, item), file_name_re, recursive, filenames)
-                
+
         ##Parse the input directory, possibly filter the filenames, and build one ETree for each file retained.
         def load_from_directory(self, input_dir, regex="", subdirs=False):
                 self.input_dir = input_dir
@@ -350,10 +350,10 @@ class PALSE_xml_DB:
                         #fname = os.path.split(dir_fname)[1]
                         dir_fname = fname
                         #only consider .xml or .XML files
-                        
+
                         splitted_name = fname.split('.')
                         ext = splitted_name[ len(splitted_name)-1 ]
-                        
+
                         if ext=="xml" or ext=="XML":
                                 xml_counter+=1
                                 # if a filter has been passed, make sure that the file name matches the constraint
@@ -371,7 +371,7 @@ class PALSE_xml_DB:
                                         raise
 
                 print("XML: "+str(len(self.database))+" / "+str(xml_counter)+" files were loaded\n")
-                
+
         ##Sorts input databases by looking for each of them its
         ##corresponding options.xml file, and sorting following the
         ##value of the described option
@@ -389,7 +389,7 @@ class PALSE_xml_DB:
                                 if rem_opt:
                                         if type(rem_opt.group(1)) in options.keys():
                                                 exit("This option is not uniquely defined and the same value is found in different option files ! (%s, %s)" % (varname, rem_opt.group(1)))
-                                                
+
                                         options[type(rem_opt.group(1))] = i
                                         break
                         fp.close()
@@ -403,11 +403,11 @@ class PALSE_xml_DB:
                 self.database = new_database
                 self.filenames = new_filenames
                 return sorted(set(options.keys()))
-        
+
         ##Add all namespaces specific to xml files from PDB.
         def add_pdb_namespaces(self):
                 self.add_namespace("PDBx", "http://pdbml.pdb.org/schema/pdbx-v40.xsd")
-                
+
         ##Add a namespace represented by a URI and its prefix.
         def add_namespace(self, prefix, uri):
                 ET._namespace_map[uri] = prefix
@@ -415,10 +415,10 @@ class PALSE_xml_DB:
         ## @}
         ## \name Boost Archive Identifiers
         ## @{
-                
+
         ##Collect the ids recursively in a tree, exploring all the subtrees
         def __collect_boost_ids_recursive__(self, tree, id_dict):
-                
+
                 if type(tree) == etree._ElementTree:
                         tree = tree.getroot()
                 object_id = tree.get("object_id")
@@ -428,13 +428,13 @@ class PALSE_xml_DB:
 
                 for element in tree.iterchildren():
                         self.__collect_boost_ids_recursive__(element, id_dict)
-                
+
         ##In a tree, replace the boost id references for which the id exists in the dictionary
         def __duplicate_boost_id_reference_recursive__(self, tree, id_dict):
-                
+
                 if type(tree) == etree._ElementTree:
                         tree = tree.getroot()
-                        
+
                 object_id = tree.get("object_id_reference")
                 if object_id != None:
                         if object_id in id_dict.keys():
@@ -447,7 +447,7 @@ class PALSE_xml_DB:
                                 if element != tree:
                                         self.__duplicate_boost_id_reference_recursive__(element, id_dict)
 
-        ##If any references in a boost archive, replace them by copy of initial objects. 
+        ##If any references in a boost archive, replace them by copy of initial objects.
         def duplicate_boost_archive_references(self):
 
                 #Look for all object_id in each file, and make a map
@@ -465,11 +465,11 @@ class PALSE_xml_DB:
                         self.__duplicate_boost_id_reference_recursive__(tree, id_dict)
                         #for element in tree.iter():
                         #        self.__duplicate_boost_id_reference_recursive__(element, id_dict)
-                                
+
         ## @}
         ## \name Hierarchy of Dataset
         ## @{
-        
+
 
         def __get_path_recursive__(self, tree, path, paths):
 
@@ -492,24 +492,24 @@ class PALSE_xml_DB:
                 for p in intersection:
                         paths_intersection[p] = self.__get_intersection_of_paths__(paths_1[p], paths_2[p])
 
-                return paths_intersection        
+                return paths_intersection
 
         def __make_path_strings_as_list_recursive__(self, path, paths):
 
                 str_paths = ""
-                
+
                 for tag in paths.keys():
                         elongated_path = "%s/%s" % (path, tag)
                         str_paths += "%s\n" % elongated_path
                         str_paths += self.__make_path_strings_as_list_recursive__(elongated_path, paths[tag])
 
                 return str_paths
-        
+
 
         def __make_path_strings_as_xml_recursive__(self, deepness, paths):
 
                 str_paths = ""
-                
+
                 for tag in paths.keys():
                         if deepness > 0:
                                 str_paths += "\n"
@@ -527,7 +527,7 @@ class PALSE_xml_DB:
                                 str_paths += "</%s>" % tag
 
                 return str_paths
-        
+
         ##Return the different paths that are common to all XML files in the dataset as a dictionnary. Note that only paths that are identical from the root of each XML file are stored.
         def get_common_hierarchy(self):
 
@@ -546,24 +546,24 @@ class PALSE_xml_DB:
                                 all_paths = self.__get_intersection_of_paths__(all_paths, paths)
 
                 return all_paths
-        
+
         ##Return the different paths that are common to all XML files in the dataset as a list of paths. Note that only paths that are identical from the root of each XML file are stored.
         def get_common_hierarchy_as_xml(self):
 
                 #Print them as a XML file
                 return self.__make_path_strings_as_xml_recursive__(0, self.get_common_hierarchy())
-        
+
         ##Return the different paths that are common to all XML files in the dataset as a XML file. Note that only paths that are identical from the root of each XML file are stored.
         def get_common_hierarchy_as_list(self):
 
                 #Print them as a list
                 return self.__make_path_strings_as_list_recursive__("", self.get_common_hierarchy())
 
-                
+
         ## @}
         ## \name Queries
         ## @{
-        
+
         ##Convert all registered prefixes in the query to their associated URI.
         def convert_prefix_to_uri(self, xpath_query):
                 new_query = xpath_query
@@ -578,7 +578,7 @@ class PALSE_xml_DB:
                         return [True, rem_attrib.group(1)]
                 else:
                         return [False, ""]
-        
+
         ##Retrieves the list of all the elements matching the XPath query from the given root.
         def get_all_elements_from_root(self, xpath_query, root):
                 L = []
@@ -590,12 +590,12 @@ class PALSE_xml_DB:
                 if len(L) == 0:
                         raise ET.ParseError("No element found with XPath query: " + new_query)
                 return L
-        
+
         ##Retrieves the list of all the elements matching the XPath query in the given ETree.
         def get_all_elements_from_tree(self, xpath_query, my_tree):
-                
+
                 return self.get_all_elements_from_root(xpath_query, my_tree.getroot())
-        
+
         ##Retrieves the list of all the elements matching the XPath query in each ETree, and returns them as a list of lists (one list per ETree).
         def get_all_elements_from_database(self, xpath_query):
 
@@ -604,7 +604,7 @@ class PALSE_xml_DB:
                 for i in range(len(self.database)):
                         LL.append(self.get_all_elements_from_tree(xpath_query, self.database[i]))
                 return LL
-        
+
         ##Is the given data_value pointed by the given Xpath query.
         def is_data_value_in_tree(self, xpath_query, my_tree, data_value, type = str):
 
@@ -619,7 +619,7 @@ class PALSE_xml_DB:
                         elif type(element.text) == type(data_value):
                                 return True
                 return False
-        
+
         ##Retrieves the list of all the data_values matching the XPath query from the given root.
         def get_all_data_values_from_root(self, xpath_query, root, type = str):
 
@@ -632,12 +632,12 @@ class PALSE_xml_DB:
                         else:
                                 L.append(type(element.text))
                 return L
-        
+
         ##Retrieves the list of all the data_values matching the XPath query in the given ETree.
         def get_all_data_values_from_tree(self, xpath_query, my_tree, type = str):
 
                 return self.get_all_data_values_from_root(xpath_query, my_tree.getroot(), type)
-        
+
         ##Retrieves the list of all the data_values matching the XPath query in each ETree, and        returns them as a list of lists (one list per ETree)
         def get_all_data_values_from_database(self, xpath_query, type = str):
 
@@ -646,7 +646,7 @@ class PALSE_xml_DB:
                 for i in range(len(self.database)):
                         LL.append(self.get_all_data_values_from_tree(xpath_query, self.database[i], type))
                 return LL
-        
+
         ##Retrieves the list of all the data_values matching the XPath query in the given list of elements.
         def get_all_data_values_from_elements(self, elements, xpath_query, type = str):
                 LL = []
@@ -662,7 +662,7 @@ class PALSE_xml_DB:
                         return L[0]
                 else:
                         return None
-        
+
         ##Retrieves list of leftmost data_values matching the XPath query over all the ETrees of the database (one leftmost data_value per ETree).
         def get_leftmost_data_values_from_database(self, xpath_query, type = str):
 
@@ -680,7 +680,7 @@ class PALSE_xml_DB:
                         return L[-1]
                 else:
                         return None
-        
+
         ##Retrieves list of rightmost data_values matching the XPath query over all the ETrees of the database (one lrightmost data_value per ETree).
         def get_rightmost_data_values_from_database(self, xpath_query, type = str):
 
@@ -688,8 +688,8 @@ class PALSE_xml_DB:
 
                 for i in range(len(self.database)):
                         L.append(self.get_rightmost_data_value_from_tree(xpath_query, self.database[i], type))
-                return L        
-        
+                return L
+
         ##Retrieves the filename list of all XML documents having the given data_value pointed by the given XPath query
         def get_data_source_file(self, xpath_query, data_value, type = str):
 
@@ -699,7 +699,7 @@ class PALSE_xml_DB:
                         if self.is_data_value_in_tree(xpath_query, self.database[i], data_value, type):
                                 L.append( self.filenames[i] )
                 return L
-        
+
         ##Returns the list of filenames
         def get_filenames(self):
                 return self.filenames
@@ -707,7 +707,7 @@ class PALSE_xml_DB:
         ## @}
         ## \name Filtering Elements
         ## @{
-        
+
         def get_all_data_values_from_database_compare_to(self, xpath_query, type, data_value, comp):
                 filtered_values = []
                 LL = self.get_all_data_values_from_database(xpath_query, type)
@@ -718,20 +718,20 @@ class PALSE_xml_DB:
                                         filtered_values[-1].append(l)
 
                 return filtered_values
-        
+
         def get_all_data_values_from_database_equal_to(self, xpath_query, type, data_value):
                 def comp(x, y): return x == y
                 return self.get_all_data_values_from_database_compare_to(xpath_query, type, data_value, comp)
-        
+
         def get_all_data_values_from_database_lower_than(self, xpath_query, type, data_value):
                 def comp(x, y): return x < y
                 return self.get_all_data_values_from_database_compare_to(xpath_query, type, data_value, comp)
-        
+
         def get_all_data_values_from_database_greater_than(self, xpath_query, type, data_value):
                 def comp(x, y): return x > y
                 return self.get_all_data_values_from_database_compare_to(xpath_query, type, data_value, comp)
-        
-        ## \brief Filter the input elements and create a list of filtered elements. 
+
+        ## \brief Filter the input elements and create a list of filtered elements.
         ## \details For each element in the input list, if
         ##there exists a child pointed by the xpath query having as
         ##text a number positively compared to the input data_value
@@ -760,12 +760,12 @@ class PALSE_xml_DB:
         def filter_elements_by_data_values_equal_to(self, elements, xpath_query, data_value):
                 def comp(x, y): return x == y
                 return self.filter_elements_by_data_values_compare_to(elements, xpath_query, data_value, comp)
-        
+
         ##Same as previous but with the less comparator.
         def filter_elements_by_data_values_lower_than(self, elements, xpath_query, data_value):
                 def comp(x, y): return x < y
                 return self.filter_elements_by_data_values_compare_to(elements, xpath_query, data_value, comp)
-        
+
         ##Same as previous but with the less or equal comparator.
         def filter_elements_by_data_values_leq_than(self, elements, xpath_query, data_value):
                 def comp(x, y): return x <= y
@@ -775,7 +775,7 @@ class PALSE_xml_DB:
         def filter_elements_by_data_values_greater_than(self, elements, xpath_query, data_value):
                 def comp(x, y): return x > y
                 return self.filter_elements_by_data_values_compare_to(elements, xpath_query, data_value, comp)
-                
+
         ##Same as previous but with the more or equal comparator.
         def filter_elements_by_data_values_geq_than(self, elements, xpath_query, data_value):
                 def comp(x, y): return x >= y
@@ -793,7 +793,7 @@ class PALSE_DS_manipulator:
         ## \name List Manipulations
         ## @{
 
-        ##Return the transpose of a list of lists. The lists have to share the same length.        
+        ##Return the transpose of a list of lists. The lists have to share the same length.
         @staticmethod
         def transpose_listoflists(ll):
                 if len(ll) == 0:
@@ -804,15 +804,15 @@ class PALSE_DS_manipulator:
                         if size != len(ll[i]):
                                 print("List of lists is not a matrix !")
                                 exit(1)
-                                
+
                 ll_t = []
                 for i in range(len(ll[0])):
                         ll_t.append([])
                         for j in range(len(ll)):
                                 ll_t[-1].append(ll[j][i])
                 return ll_t
-        
-        
+
+
         ##Converts a list of lists to a unique list containing all the elements.
         @staticmethod
         def convert_listoflists_to_list(ll):
@@ -821,7 +821,7 @@ class PALSE_DS_manipulator:
                         for j in range(len(ll[i])):
                                 l.append( ll[i][j] )
                 return l
-                
+
         ##Writes the contents of the given two lists into a .csv file.
         @staticmethod
         def print_two_lists(l1, l2, name1, name2, filename):
@@ -844,7 +844,7 @@ class PALSE_DS_manipulator:
                 for i in range(len(key_list)):
                         dic[ key_list[i] ] = data_list[i]
                 return dic
-        
+
         ##Creates a dictionnary from the pairs <key,data> in dic such that key is in allowed_keys.
         @staticmethod
         def filter_dictionnary_by_keyvalues(dic, allowed_keys):
@@ -853,7 +853,7 @@ class PALSE_DS_manipulator:
                         if akey in dic:
                                 filtered_dic[akey] = dic[akey]
                 return filtered_dic
-        
+
         ##Creates a dictionnary from the pairs <key,data> in dic such that key satisfies the regular expression regexp_str.
         @staticmethod
         def filter_dictionnary_by_keyregexp(dic, regexp_str):
@@ -863,7 +863,7 @@ class PALSE_DS_manipulator:
                         if regexp_filter.match(key):
                                 filtered_dic[key] = val
                 return filtered_dic
-        
+
         ##Creates a dictionnary from the pairs <key,data> in dic such that data is in allowed_data.
         @staticmethod
         def filter_dictionnary_by_datavalues(dic, allowed_data):
@@ -872,7 +872,7 @@ class PALSE_DS_manipulator:
                         if data in allowed_data:
                                 filtered_dic[key] = data
                 return filtered_dic
-        
+
         ##Creates a dictionnary from the pairs <key,data> in dic such that data is less than UB.
         @staticmethod
         def filter_dictionnary_by_data_less(dic, UB):
@@ -881,7 +881,7 @@ class PALSE_DS_manipulator:
                         if data < UB:
                                 filtered_dic[key] = data
                 return filtered_dic
-        
+
         ##Creates a dictionnary from the pairs <key,data> in dic such that data is greater or equal to LB.
         @staticmethod
         def filter_dictionnary_by_data_geq(dic, LB):
@@ -890,7 +890,7 @@ class PALSE_DS_manipulator:
                         if data >= LB:
                                 filtered_dic[key] = data
                 return filtered_dic
-                
+
         ## @}
         ## \name CSV vs XML Manipulations
         ## @{
@@ -906,10 +906,10 @@ class PALSE_DS_manipulator:
                         outxml = open(xmlfilename, "w")
                 except IOError:
                         print("Fatal error, as I Could not open ",xmlfilename)
-                
+
                 outxml.write( "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n" )
                 outxml.write( "<Document>\n" )
-                
+
                 # we suppose that the first line contains the tag names
                 nb_line=0
                 tag_name=[]
@@ -930,14 +930,14 @@ class PALSE_DS_manipulator:
                 outxml.write( "</Document>\n" )
                 outxml.close()
                 incsv.close()
-                
+
         ## @}
-        
+
 
 ##\sbl_add_package_main_class{PALSE,  SBL::PALSE::PALSE_statistic_handle ,
 ##                     A class providing elementary statistics and plotting facilities.,
 ##                     All its functions are static members\, and resort to low level operations borrowed to R and scientific python.
-##                       }                
+##                       }
 class PALSE_statistic_handle:
 
         ## \name 2D Plots
@@ -954,7 +954,7 @@ class PALSE_statistic_handle:
                 plt.xlabel(name1)
                 plt.ylabel('Counts')
                 plt.savefig(ofilename)
-                
+
         ##Plots the data of list L1 against the ones of L2 using matplotlib.
         @staticmethod
         def plot2d(l1, l2, ofilename, name1='l1', name2='l2', fontsize = 16):
@@ -964,7 +964,7 @@ class PALSE_statistic_handle:
                 plt.xlabel(name1)
                 plt.ylabel(name2)
                 plt.savefig(ofilename)
-                
+
         ## @}
         ## \name Basic Statistics
         ## @{
@@ -980,7 +980,7 @@ class PALSE_statistic_handle:
                 print("Median of input list: " + str(my_median))
                 return(my_median)
 
-                
+
         ## @}
         ## \name Advanced Statistics
         ## @{
@@ -991,7 +991,7 @@ class PALSE_statistic_handle:
                 my_stats = stats.spearmanr(l1,l2)
                 print("Spearman correlation between "+name1+" and "+name2+"; coef = ",my_stats[0],", p-value = ",my_stats[1])
                 return(my_stats)
-                
+
         ##Computes the Mann-Whitney's U-test between the data of list L1 and the ones of L2 using Scipy.
         @staticmethod
         def mann_whitney(l1, l2, name1='l1', name2='l2'):
@@ -1000,12 +1000,12 @@ class PALSE_statistic_handle:
                 return mann_whitney_u
 
         ##Computes the Wilcoxon's Rank-Sum-test between the data of list L1 and the ones of L2 using R.
-        @staticmethod        
+        @staticmethod
         def Rwilcoxon(l1, l2, name1='l1', name2='l2'):
                 wilcoxon_r = stats.wilcoxon(l1,l2)
                 print("Wilcoxon rank-sum-test between "+name1+" and "+name2+": ",wilcoxon_r)
                 return wilcoxon_r
-        
+
         ##Computes Kendall's tau correlation between the data of list L1 and the ones of L2 using Scipy.
         @staticmethod
         def kendalltau(l1, l2, name1='l1', name2='l2'):
@@ -1021,5 +1021,3 @@ class PALSE_statistic_handle:
                 return mypearson
 
         ## @}
-
-

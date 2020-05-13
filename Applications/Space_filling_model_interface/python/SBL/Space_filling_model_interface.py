@@ -19,8 +19,8 @@ import textwrap
 # todo: pass range of interest, instead of the whole sequence
 """
 Example 1: Consider the following two calls:
-sbl-intervor-ABW-atomic.exe -f 2ajf.pdb -P A -P E
-sbl-intervor-ABW-atomic-interface-string.py -f 2ajf.pdb -p A -q E
+sbl-intervor-ABW-atomic.exe -f data/2ajf.pdb -P A -P E
+sbl-intervor-ABW-atomic-interface-string.py -f data/2ajf.pdb -p A -q E
 
 The first call generated the interface, stored within sbl-intervor-ABW-atomic__AB__interfaces.xml
 The second one generates
@@ -29,8 +29,8 @@ interface code:       : 2ajf_A_interface_code.txt    2ajf_E_interface_code.txt
 vmd-1vfb.vmd
 
 Example 2:  same two calls for an antibody - antigen complex
-sbl-intervor-ABW-atomic.exe -f 1vfb.pdb -P AB -P C
-sbl-intervor-ABW-atomic-interface-string.py -f 1vfb.pdb -p AB -q C
+sbl-intervor-ABW-atomic.exe -f data/1vfb.pdb -P AB -P C
+sbl-intervor-ABW-atomic-interface-string.py -f data/1vfb.pdb -p AB -q C
 
 1vfb_A_interface_code.txt    1vfb_B_interface_code.txt    1vfb_C_interface_code.txt
 1vfb_A_interface_resids.txt  1vfb_B_interface_resids.txt  1vfb_C_interface_resids.txt
@@ -46,18 +46,21 @@ Step 4. also dump a vmd-pdbid.vmd file containing one selection for each chain c
 #i################################################################################
 class Intervor_interface_signature_dumper:
 
-    def __init__(self, ifname_pdb, dir_xml, partner_A_chains, partner_B_chains, abw_mode):
+    def __init__(self, ifname_pdb, dir_xml, partner_A_chains, partner_B_chains, abw_mode, odir=None):
 
         self.ifname_pdb = ifname_pdb
         self.dir_xml = dir_xml
+        self.odir = odir
 
         re_chains = re.compile("([A-Z]+)")
         remA = re_chains.search(partner_A_chains)
         if remA:
-            self.partner_A_chains = list(remA.group(1))
+            self.partner_A_chains_str = partner_A_chains # "AB"
+            self.partner_A_chains = list(remA.group(1))  # ['A', 'B']
 
         remB = re_chains.search(partner_B_chains)
         if remB:
+            self.partner_B_chains_str = partner_B_chains
             self.partner_B_chains = list(remB.group(1))
 
         if len(self.partner_A_chains)==0  or len(self.partner_B_chains)==0:
@@ -97,15 +100,25 @@ class Intervor_interface_signature_dumper:
     def get_resids_at_interface(self, chain_spec):
         # Record the res_id from the RBD interface
         database = PALSE_xml_DB()
-        database.load_from_directory(self.dir_xml, ".*interfaces.xml")
 
+        # sbl-intervor-ABW-atomic__radius_water_1dot4__f_6lzg__P_B__P_A___alpha_0__AB__interfaces.xml
+        # regex_string_for_interface_file = ".*interfaces.xml"
+        #print("Regex for interface file:", regex_string_for_interface_file)
+        #regex_string_for_interface_file = "%s.*interfaces.xml" % self.pdbid
+        regex_string_for_interface_file = "%s.*__P_%s.*__P_%s.*interfaces.xml" % (self.pdbid,self.partner_A_chains_str, self.partner_B_chains_str)
+        print(regex_string_for_interface_file)
+        database.load_from_directory(self.dir_xml, regex_string_for_interface_file)
         # particles/atoms involved at the AB interface
         particles_ab = database.get_all_elements_from_database("AB_interface_output/AB_interface_details/connected_component/particles/particle")[0]
         #print("AB", len(particles_ab))
 
-        # particles/atoms involved at the ABW interface
-        particles_aw_bw = database.get_all_elements_from_database("AW-BW_interface_output/AW-BW_interface_details/connected_component/particles/particle")[0]
-        #print("AW-BW", len(particles_aw_bw))
+        try:
+            # particles/atoms involved at the ABW interface
+            particles_aw_bw = database.get_all_elements_from_database("AW-BW_interface_output/AW-BW_interface_details/connected_component/particles/particle")[0]
+            print("AW-BW", len(particles_aw_bw))
+        except:
+            print("AW-BW is empty")
+            particles_aw_bw = []
 
         # we may proceed with the AB, or the AW-BW, or the ABW=AB+AW-BW interface
         if self.abw_mode == "AB":
@@ -124,7 +137,10 @@ class Intervor_interface_signature_dumper:
         msg = "Interface %s for chain(s) %s contains %s residues:" % (self.abw_mode, chain_spec,len(res_ids_list))
         self.chainid_to_interf_resids_set[ chain_spec ] = res_ids_set
 
-        ofn = "%s_%s_interface_resids.txt" % (self.pdbid, chain_spec)
+        if self.odir:
+            ofn = "%s/%s_%s_interface_resids.txt" % (self.odir,self.pdbid, chain_spec)
+        else:
+            ofn = "%s_%s_interface_resids.txt" % (self.pdbid, chain_spec)
         ofp = open(ofn, "w")
         out = ' '.join(str(e) for e in res_ids_list)
         ofp.write(out)
@@ -142,7 +158,6 @@ class Intervor_interface_signature_dumper:
         print("--Interface code:")
         code = ""
         for i in range(resids_min_max[0], resids_min_max[1]+1):
-            #pdb.set_trace()
             if i in resids_interf:
                 aa3 = sequence[i].get_resname()
                 aa1 = Polypeptide.index_to_one(Polypeptide.three_to_index(aa3))
@@ -151,18 +166,28 @@ class Intervor_interface_signature_dumper:
                 code += "-"
         code += "\n"
         wrapped = textwrap.wrap(code)
+
         #for line in wrapped:
         #    print(line)
         print(code)
-        ofn = "%s_%s_interface_code.txt" % (self.pdbid, chain_spec)
+
+        if self.odir:
+            ofn = "%s/%s_%s_interface_code.txt" % (self.odir,self.pdbid, chain_spec)
+        else:
+            ofn = "%s_%s_interface_code.txt" % (self.pdbid, chain_spec)
+
         ofp = open(ofn, "w")
         #for line in wrapped: ofp.write(line)
         ofp.write(code)
+        ofp.write(str(resids_min_max))
         ofp.close()
 
     # Finally, also dump into a file the VMD selection for interface residues
     def vmd(self):
-        ofn = "vmd-%s.vmd" % self.pdbid
+        if self.odir:
+            ofn = "%s/vmd-%s.vmd" % (self.odir,self.pdbid)
+        else:
+            ofn = "vmd-%s.vmd" % self.pdbid
         ofp = open(ofn, "w")
         for chain in iter(self.chainid_to_interf_resids_set.keys()):
             resids = sorted(list(self.chainid_to_interf_resids_set[chain]))
