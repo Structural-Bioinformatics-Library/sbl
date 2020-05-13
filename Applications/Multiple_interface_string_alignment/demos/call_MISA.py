@@ -2,7 +2,6 @@ import os
 import re
 import shutil
 from collections import defaultdict
-import pdb
 
 
 def parse_txt(ifile):
@@ -50,8 +49,8 @@ def call_intervor(pdbfile, chain_partner_A, chain_partner_B, idir):
 
     
 def create_string_representation(ifile, idir, pdir, odir, rdir, prefix):
-    #exe   = 'python ../python/sbl-multiple-interface-string-alignment.py'
-    exe   = 'python %s' % (shutil.which('sbl-multiple-interface-string-alignment.py')) 
+    exe   = 'python ../python/sbl-multiple-interface-string-alignment.py'
+    #exe   = 'python %s' % (shutil.which('sbl-multiple-interface-string-alignment.py')) 
     cmd   = '%s -odir %s -ifile %s -idir %s -pdir %s -rdir %s -prefix %s' % (exe, odir, ifile, idir, pdir, rdir, prefix)
     print(cmd)
     os.system(cmd)
