@@ -214,9 +214,12 @@ make
 \section sec-HMC-matlab Matlab integration
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-The sampler can also be used from MATLAB. To do that, the program must be compiled
-using a MEX file. Open MATLAB in the directory
-Hamiltonian_Monte_Carlo/matlab and execute the following command to compile the MEX file:
+The sampler can also be used from MATLAB. The corresponding code is provided
+in the directory Hamiltonian_Monte_Carlo/matlab .
+
+To begin with, the program must be compiled using a MEX file. Open
+MATLAB in the directory Hamiltonian_Monte_Carlo/matlab and execute the
+following command to compile the MEX file:
 
 \verbatim
 mex HMC_Matlab.cpp CXXFLAGS="\$CXXFLAGS -std=c++17" -I${IRRAM_DIR}/include -L${IRRAM_DIR}/lib -liRRAM -lmpfr -lgmp
@@ -228,7 +231,7 @@ The MEX function takes the following arguments (in this order)
 \li starting velocity
 \li matrix A describing hyperplanes
 \li vector b describing hyperplanes
-\li a parameter a that is determined by the variance of the Gaussian with \eql{a = 1/(2*sigm^2)}
+\li a parameter a that is determined by the variance of the Gaussian with \eql{a = 1/(2*\sigma^2)}
 \li travel time
 \li max number of reflection
 
