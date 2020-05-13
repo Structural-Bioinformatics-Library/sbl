@@ -15,7 +15,7 @@ from Bio.PDB.DSSP import dssp_dict_from_pdb_file
 from weasyprint import HTML, CSS
 from weasyprint.fonts import FontConfiguration
 
-import irmsd as irmsd
+import iRMSD as irmsd
 import SBL as sbl
 
 '''
@@ -179,7 +179,6 @@ class Record:
                 
 
 ########################################################################################
-# Maybe to simplify
 class Intervor_Run_Parser:
     def __init__(self, pdbid, list_specs):
         self.bound = False # A flag to record if the structure is bound : default = No
@@ -190,17 +189,18 @@ class Intervor_Run_Parser:
         self.chain2partner = {} # chain2partner['C'] = (A, A1)
         self.chain2tag = {} # chain2tag['C'] = 'bound'
         self.chain2record = {} # chain2record['C'] = Record(...)
-        for spec in list_specs: # spec = (partner_id, chain_id, chain_name, tag)
-            self.partner2chain[spec[0]].append(spec[2])
-            self.chainid2chain[spec[1]].append(spec[2])
-            self.chain2tag[spec[2]] = spec[3]
-            self.chain2partner[spec[2]] = (spec[0], spec[1])
+        for spec in list_specs: # spec = (partner_id, chain_name, chain_id, tag)
+            self.partner2chain[spec[0]].append(spec[1])
+            self.chainid2chain[spec[2]].append(spec[1])
+            self.chain2tag[spec[1]] = spec[3]
+            self.chain2partner[spec[1]] = (spec[0], spec[2])
         
 ########################################################################################
 
 class Group_Chain_ID:
-    def __init__(self, chain_id):
+    def __init__(self, chain_id, prefix):
         self.chain_id = chain_id # A1
+        self.prefix = prefix # Prefix for the output filenames
         self.extreme_indexes = (0,0) # min_id and max_id among all the Records from all_records
         self.all_records = [] # [Record(...), Record(...),..]
         self.dic_consensus = {} # {417 : ARG, 420 : LYS,...} <=> at position 417, ARG is the most frequent residue, at position 420 it's LYS ...
@@ -276,7 +276,11 @@ class Group_Chain_ID:
         
         # Then create the new pdf and html files
         self.generate_html_pdf(dic_between_space, len_align, odir)
-        
+    
+    @staticmethod
+    def roundupperten(x): # Helper function to round up an interger to the nearest upper ten
+        return x if x % 10 == 0 else x + 10 - x % 10
+    
     def create_block_sequences(self, html_string, dic_between_space, begin_idx, end_idx):
         # Display a block of i-string alignment from begin_idx up to end_idx
         
@@ -285,18 +289,33 @@ class Group_Chain_ID:
         if end_idx < begin_idx + len(str(begin_idx)):
             sequence_str, marquer_str = "",""
         else:
-            for i in range(math.ceil((end_idx - begin_idx)/10)):
-                index_i = begin_idx + i*10
-                n_dash  = min(index_i + 10,end_idx) - index_i - len(str(index_i))
-                index_partial_seq = "".join([str(index_i)] + ['-' for i in range(n_dash)])
-                marquer_partial_seq = "".join(['|'] + [' ' for i in range(n_dash + len(str(index_i)) - 1)])
-                index_list.append('<span id="M">%s</span>' %(index_partial_seq))
-                marquer_list.append('<span id="M">%s</span>' %(marquer_partial_seq))
+            # From begin_idx to first ten
+            ten_idx = self.roundupperten(begin_idx)
+            if ten_idx - begin_idx >= len(str(begin_idx)): # From begin_idx to first ten
+                n_dash = ten_idx - begin_idx - len(str(begin_idx))
+                index_partial_seq = "".join([str(begin_idx)] + ['-' for i in range(n_dash)])
+                marquer_partial_seq = "".join(['|'] + [' ' for i in range(n_dash + len(str(begin_idx)) - 1)])
+            else:
+                n_dash = ten_idx - begin_idx
+                index_partial_seq = "".join(['-' for i in range(n_dash)])
+                marquer_partial_seq = "".join([' ' for i in range(n_dash)])
+            index_list.append('<span id="M">%s</span>' %(index_partial_seq))
+            marquer_list.append('<span id="M">%s</span>' %(marquer_partial_seq))
+            
+            # Then from ten to ten
+            if ten_idx < end_idx:
+                for i in range(math.ceil((end_idx - ten_idx)/10)):
+                    index_i = ten_idx + i*10
+                    n_dash  = min(index_i + 10,end_idx) - index_i - len(str(index_i))
+                    index_partial_seq = "".join([str(index_i)] + ['-' for i in range(n_dash)])
+                    marquer_partial_seq = "".join(['|'] + [' ' for i in range(n_dash + len(str(index_i)) - 1)])
+                    index_list.append('<span id="M">%s</span>' %(index_partial_seq))
+                    marquer_list.append('<span id="M">%s</span>' %(marquer_partial_seq))
             index_list.append('\n'), marquer_list.append('\n')
             sequence_str, marquer_str = "".join(index_list), "".join(marquer_list)
-        html_string.append('<span id="resid">%s%s</span>' %('Residue Index', dic_between_space["Residue Index"]))
+        html_string.append('<span id="resid">%s%s  </span>' %('Residue Index', dic_between_space["Residue Index"]))
         html_string.append(sequence_str)
-        html_string.append('<span id="resid">%s%s</span>' %('             ', dic_between_space["Residue Index"])) # For correct alignment
+        html_string.append('<span id="resid">%s%s</span>' %('               ', dic_between_space["Residue Index"])) # For correct alignment
         html_string.append(marquer_str)
         
         # Display of the record sequences
@@ -320,7 +339,7 @@ class Group_Chain_ID:
         html_string = [header]
         html_string = self.create_block_sequences(html_string, dic_between_space, self.extreme_indexes[0], self.extreme_indexes[1])
         html_string.append(ender)
-        with open("%s/%s_string_alignment_interface.html" % (odir, self.chain_id), 'w') as html_file:
+        with open("%s/%s-%s_string_alignment_interface.html" % (odir, self.prefix, self.chain_id), 'w') as html_file:
             html_file.write("".join(html_string))
 
         # Splitted sequence, for printing reasons
@@ -340,13 +359,14 @@ class Group_Chain_ID:
         }
         pre { font-family: Gentium }''', font_config=font_config)
         html.write_pdf(
-        "%s/%s_string_alignment_interface.pdf" % (odir, self.chain_id), stylesheets=[css],
+        "%s/%s-%s_string_alignment_interface.pdf" % (odir, self.prefix, self.chain_id), stylesheets=[css],
         font_config=font_config)
 ########################################################################################
 
 class Project:
     def __init__(self, args):
         self.pdir, self.odir, self.ifile, self.idir, self.rdir = args.pdir, args.odir, args.ifile, args.idir, args.rdir
+        self.prefix = args.prefix # A prefix to put on outputfiles, default is ""
         self.all_irp = [] # To record all the Intervor_Run_Parser -> intermediary step before converting them to Group_Chain_ID
         self.all_gci = {} # all_gci['A1'] = Group_Chain_ID('A1') To record all the Group_Chain_ID : allow to pdb_complex structure by same chain_ID
         self.pdb_id2path = {} # pdb_id2path['6lzg'] = '../data/pdb-data/6lzg.pdb'      
@@ -372,7 +392,7 @@ class Project:
 
 #### Parse the input data    
     def parse_txt(self):
-        file_specs = defaultdict(list) # A dictionnary : file_specs[(pdbid_k, bound_status)] = [(partner_id1, chain_id1, chain_name1, tag1), (partner_id2, chain_id2, chain_name2, tag2)... ], with bound_status in {'b','u'} according to the number of different partners
+        file_specs = defaultdict(list) # A dictionnary : file_specs[(pdbid_k, bound_status)] = [(partner_id1, chain_name1, chain_id1, tag1), (partner_id2, chain_name2, chain_id2, tag2)... ], with bound_status in {'b','u'} according to the number of different partners
         pdb_complexes = defaultdict(list) # pdb_complexes[pdbid] = [{A: 'CD', 'B' : 'E'},{A: 'FG', 'B' : 'H'}...] (to handle cases when the same pdbid.pdb contains several complexes)
         pdb_id2path = {} # A dictionnary : pdb_id2path['6lzg'] = '../data/pdb-data/6lzg.pdb' 
         # Parse the .txt ifile as described if the header
@@ -384,13 +404,13 @@ class Project:
                 list_tuples = re.findall("\(\s*([\w\s,\-]+)\s*\)", line)
                 new_pdb_complex = defaultdict(list)
                 for i,tple_str in enumerate(list_tuples):
-                    splitted_tuple = tple_str.split(', ') # [partner_id, chain_id, chain_name, tag]
-                    new_pdb_complex[splitted_tuple[0]].append(splitted_tuple[2])
+                    splitted_tuple = tple_str.split(', ') # [partner_id, chain_name, chain_id, tag]
+                    new_pdb_complex[splitted_tuple[0]].append(splitted_tuple[1])
                 bound_status = 'u' # Default is unbound
                 if len(new_pdb_complex.keys()) >= 2: # bound
                     bound_status = 'b'
                 for i,tple_str in enumerate(list_tuples):
-                    splitted_tuple = tple_str.split(', ') # [partner_id, chain_id, chain_name, tag]
+                    splitted_tuple = tple_str.split(', ') # [partner_id, chain_name, chain_id, tag]
                     file_specs[(pdbid,bound_status)].append(tuple(splitted_tuple))
                 pdb_id2path[pdbid] = pdbfile
                 for key,val in new_pdb_complex.items():
@@ -461,7 +481,7 @@ class Project:
         partner_chain_ids = set([irp.chain2partner[key][1] for irp in self.all_irp for key in irp.chain2partner.keys()])
         self.all_chain_ids = list(partner_chain_ids)
         for chain_id in self.all_chain_ids:
-            gci = Group_Chain_ID(chain_id)
+            gci = Group_Chain_ID(chain_id, self.prefix)
             for irp in self.all_irp:
                 for record in [ irp.chain2record[chain] for chain in irp.chainid2chain[chain_id]]:
                     if record.chain_id == chain_id:
@@ -516,7 +536,8 @@ class Project:
 
     def compute_irmsd(self):
         for chain_id in self.all_chain_ids:
-            irmsd.Create_And_Compute_iRMSD(self.all_gci[chain_id], self.rdir).run()
+            print(self.prefix)
+            irmsd.Create_And_Compute_iRMSD(self.all_gci[chain_id], self.rdir, self.prefix).run()
 
 ############### Global run
     def run(self):
@@ -528,16 +549,3 @@ class Project:
         self.harmonize_records()
         self.create_output_files()
         self.compute_irmsd()
-        
-#args
-########################################################################################
-parser = ArgumentParser()
-parser.add_argument('-odir', default='.', help="Where to create the new alignement file. ")
-parser.add_argument('-pdir', default='.', help='Where to store the files created by the parsing of intervor.')
-parser.add_argument('-rdir', default='.', help='RMSD directory : where to create the files associated to the computing from the i-RMSD')
-parser.add_argument('-ifile', help="Input .csv file with neither header nor index, containing three columns : \n path_to_pdb_file, chain_of_interest, tag_for_this_chain \n (for example a line could be './toto.pdb,A,bound_conformation")
-parser.add_argument('-idir', default='.')
-
-args = parser.parse_args()
-proj = Project(args)
-proj.run()
