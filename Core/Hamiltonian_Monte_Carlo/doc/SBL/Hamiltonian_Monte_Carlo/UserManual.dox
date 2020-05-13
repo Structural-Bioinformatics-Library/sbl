@@ -1,0 +1,341 @@
+/**
+\sbl_new_GT_package{Hamiltonian_Monte_Carlo, F. Cazals and A. Chevallier and S. Pion, Here you should put an abstract of your package}
+*/
+
+/**
+\sbl_start_package_user_manual{Hamiltonian_Monte_Carlo}
+
+\sbl_add_logo_legend{Hamiltonian_Monte_Carlo}
+
+\sbl_add_authors{F. Cazals and A. Chevallier and S. Pion}
+
+\tableofcontents
+
+
+
+
+\section sec-HMC-intro Introduction
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+Sampling a high dimensional distribution \eql{\pi} is a very
+challenging problem, in particular when the target distribution
+allocates its mass on a typical set of small dimension.
+
+One efficient solution to deal with such cases is Hamiltonian
+Monte Carlo (HMC)
+\cite betancourt2017conceptual and \cite radford2012mcmc .
+
+<p> Based on a generic algorithm able to sample an isotropic Gaussian distribution
+\eql{\pi(x) = \exp(- \|x\|^2 / (2\sigma_i^2))}
+defined on a bounded open set \cite chevallieryyyhamiltonian,
+this  package proposes an implementation
+for the particular case of a polytope \eql{K \subset \Rd{n}}
+and a  Gaussian distribution target distribution \eql{\pi}.
+
+<p> In a nutshell, the proposed method goes as follows:
+
+\li Input: variance of the target Gaussian distribution \eql{\pi}, polytope, starting point.
+
+\li Output: sequence of n points complying with the
+target density, in the <b>interior </b> of the polytope.
+
+\section sec-HMC-algos Algorithm and prerequisites
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-HMC-algos-alg Algorithm
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+To sample  a distribution \eql{\pi} in a high dimensional
+space, HMC defines a  Markov chain in phase space \eql{\Rd{2n}},
+with \eql{n} coordinates for the position \eql{q},
+and \eql{n} coordinates for the velocity \eql{p}.
+
+As the name suggests, HMC is governed by an ODE system defined by
+Hamilton’s equations. In a nutshell, a HMC step involves three steps
+which are (i) picking a random velocity p, (ii) traveling
+deterministically following Hamiltonian dynamic, and (iii)
+projecting down in configuration space.
+
+A variant/extension of this algorithm was proposed in
+\cite chevallieryyyhamiltonian , where reflexion on the boundary
+of the domain are used.
+
+In our case, the distribution \eql{\pi} is a Gaussian centered at the origin
+of variance \eql{\sigma}, and exact trajectories are known for HMC.
+
+In the sequel, we consider a polytope \eql{K} defined by linear
+inequalities, that is
+\f{equation}{
+A x \leq b.
+\f}
+
+For the particular case of a polytope \eql{K}, reflexions are easily obtained from
+the intersection points with the hyper-planes bounding \eql{K}.
+This  flow, illustrated on Fig.  \ref fig-hmc-step, is denoted as follow:
+\f{equation}{
+\begin{cases}
+\flowopr{t}:\overline K\times \mathbb R^n\rightarrow K\times \mathbb R^n\\
+(q,p) \mapsto \flowopr{t}{q,p} \equiv ( \flowoprpos{t}{q,p} ,  \flowoprvel{t}{q,p} ).
+\end{cases}
+\f}
+
+The overall algorithm is sketched on Fig. \ref fig-algo.
+
+\anchor fig-hmc-step
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/HMC-trajectory-flow.png" width="650"/>
+</td></tr>
+<tr><td class="caption">
+<b> The HMC algorithm: example trajectory staring at \eql{q^{(0)}} and ending at \eql{q^{(1)}}</b>
+</td></tr>
+</table>
+</center>
+
+\anchor fig-algo
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/hmc-with-reflexions-algo.png" width="650"/>
+</td></tr>
+<tr><td class="caption">
+<b> The HMC algorithm with reflexions on the boundary of the domain
+\eql{Q}, taken to be a polytope \eql{K} in this package. </b>
+</td></tr>
+</table>
+</center>
+
+\subsection sec-HMC-algos-num Numerics
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+In key issue in implementing geometric algorithms is robustness,
+as rounding operations may trigger erroneous evaluations and branching decisions.
+
+As detailed in \cite chevallieryyyhamiltonian , numerical robustness
+is ensured using multi-precision calculations, based on 
+
+\li The
+<a HREF="https://doc.cgal.org/latest/Number_types/classCGAL_1_1Lazy__exact__nt.html"> Lazy_exact_nt</a> number type from <a HREF="http://cgal.org"> CGAL</a>.
+
+\li the <a HREF="http://irram.uni-trier.de/"> iRRAM library.</a>
+
+
+\section sec-HMC-exples Implementation and functionalities
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+This package provides the following program <b> sbl-HMC-polytope-sampler.exe</b>,
+whose main inputs are as follows:
+
+<ul>
+<li>  Target Gaussian distribution \eql{\pi}: variance of the isotropic Gaussian.  Note that we always assume that the Gaussian is centered at the origin.</li>
+
+<li> Polytope \eql{K} specification as a linear system: CSV files for \eql{A} and \eql{b} to define the polytope \eql{A x \leq b}</li>. (Nb: it is assumed that previous systems defines a bounded domain.)
+
+<li> Starting point:
+<ul>
+<li> Ff no starting point provided, uses the origin \eql{\transpose{(0,...,0)}} as a default. Recall, though, that this point is expected to be in the interior of the convex.
+</li>
+
+<li> Otherwise, uses a starting point defined in a CSV file.</li>
+</ul>
+</li>
+
+<li> The number of samples to be generated in the interior of \eql{K}.</li>
+</ul>
+
+\sbl_begin{remark}
+The starting point must be in the interior of the convex; if not, the program exits.
+(Nb: for a point on the boundary, one would have to check that the initial velocity
+is such that the trajectory enters the interior of the convex.)
+\sbl_end{remark}
+
+
+
+\section sec-HMC-cpp-design C++ code design
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-HMC-cpp-design-main-components Main components
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The software package  is divided into 3 major components:
+
+<p><b> HMC internal.</b>
+The function SBL::GT::T_HMC_internal is a core function of this package: it computes
+the flow \eql{\tilde{\Phi}_L} (see the algorithm). However, it simply stops if the maximum
+number of reflection is reached, and it is up to the caller of the function to
+discard the result (this is done by the Polytope sampler class). Furthermore, this function
+takes a template parameter which describe the number type used and the associated
+functions required by SBL::GT::T_HMC_internal.
+
+<p><b> Kernels: double precision and multi-precision.</b>  Two kernels
+define all the necessary components required by HMC internal (such as
+function as cos, sin, etc) for different number types. These kernels
+are:
+
+\li (File DP_Kernel.hpp) SBL::GT:Kernel_DP : kernel using a double as number type.
+
+\li (File iRRAM_Kernel.hpp) SBL::GT::Kernel_iRRAM : kernel using
+iRRAM::REAL as number type.
+
+\sbl_begin{remark}
+The predicates and constructions used to ensure robustness are detailed in 
+\cite chevallieryyyhamiltonian .
+\sbl_end{remark}
+
+
+
+<p><b> Polytope sampler.</b>
+SBL::GT::T_HMC_polytope_sampler is the class that should be used by users that still
+wishes to use C++ directly. It's constructor takes a CSV file for \eql{A} and \eql{b},
+the variance \eql{\sigma} of the Gaussian, and an optional CSV file for the starting point.
+If no file is provided for the starting point, the point \eql{\transpose{(0,...,0)}} is used instead.
+
+\subsection sec-HMC-cpp-design-dependency Dependency and compilation
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+As noted above, numerical robustness
+is ensured using multi-precision calculations, based on the
+<a HREF="http://irram.uni-trier.de/"> iRRAM library.</a>
+
+The src directory of the package contains a CMakeList.txt file, which
+assume that iRRAM is installed in a directory referenced by the
+environment variable IRRAM_DIR. The pointed directory must
+contain sub-directories lib and include.
+
+To generate the executable sbl-HMC-polytope-sampler.exe, one proceeds as follows:
+\verbatim
+cd sbl/Core/Hamiltonian_Monte_Carlo/src/Hamiltonian_Monte_Carlo
+mkdir build
+cmake ..
+make
+\endverbatim
+
+\section sec-HMC-matlab Matlab integration
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The sampler can also be used from MATLAB. The corresponding code is provided
+in the directory Hamiltonian_Monte_Carlo/matlab .
+
+To begin with, the program must be compiled using a MEX file. Open
+MATLAB in the directory Hamiltonian_Monte_Carlo/matlab and execute the
+following command to compile the MEX file:
+
+\verbatim
+mex HMC_Matlab.cpp CXXFLAGS="\$CXXFLAGS -std=c++17" -I${IRRAM_DIR}/include -L${IRRAM_DIR}/lib -liRRAM -lmpfr -lgmp
+\endverbatim
+
+To use the MEX function, copy HMC_Matlab.mex* and libiRRAM.so to your working directory.
+The MEX function takes the following arguments (in this order)
+\li starting position
+\li starting velocity
+\li matrix A describing hyperplanes
+\li vector b describing hyperplanes
+\li a parameter a that is determined by the variance of the Gaussian with \eql{a = 1/(2*\sigma^2)}
+\li travel time
+\li max number of reflection
+
+The following example shows how to sample a Cube in dimension 2.
+
+\verbatim
+%general parameters
+dim=2;
+a = 1;
+travel_time = 1.5;
+num_steps = 1000;
+
+%starting point in a corner
+x0 = zeros(dim,1);
+for i = 1:dim
+    x0(i) = 0.99;
+end
+
+%hyperplanes defining a cube
+A = [1 0; -1 0 ; 0 1; 0 -1];
+b = [1;1;1;1];
+
+%saving results here
+x_HMC = zeros(num_steps,dim);
+
+%main loop
+x_ = x0;
+for i =1:num_steps
+    u_ = randn(dim,1);
+    [x_,u_] = HMC_Matlab(x_,u_,A,b,a,travel_time,100);
+    x_HMC(i,:) = x_;
+end
+
+%plot result
+scatter(x_HMC(:,1),x_HMC(:,2));
+\endverbatim
+
+\section sec-HMC-examples Examples
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-HMC-examples-cube3 Cube in dimension 3
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The linear systems involves one equation per face, whence the following:
+
+\li Cube in dimension 3, matrix \eql{A} -- see file  demos/data/cube_dim3_A.csv:
+\verbatim
+1,0,0
+0,1,0
+0,0,1
+-1,0,0
+0,-1,0
+0,0,-1
+\endverbatim
+
+\li Cube in dimension 3, vector \eql{b} -- see file  demos/data/cube_dim3_b.csv:
+\verbatim
+1
+1
+1
+1
+1
+1
+\endverbatim
+
+\subsection sec-HMC-examples-stdsimplex3 Standard simplex in dimension 3
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+In this case, we need four equation:
+
+\li Standard simplex in dimension 3, matrix \eql{A} -- see file demos/data/stdsimplex_dim3_A.csv:
+\verbatim
+-1,0,0
+0,-1,0
+0,0,-1
+1,1,1
+\endverbatim
+
+\li Standard simplex in dimension 3, vector \eql{b} -- see file demos/data/stdsimplex_dim3_b.csv:
+
+\verbatim
+0
+0
+0
+1
+\endverbatim
+
+\li Additionally, we may specify a starting point -- see file demos/data/stdsimplex_dim3_p.csv:
+
+\verbatim
+0.001
+0.001
+0.001
+\endverbatim
+
+\section sec-HMC-jupyter Jupyter demo
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+See the following jupyter demos:
+
+\li <a href="../demos/Hamiltonian_Monte_Carlo.ipynb">Jupyter notebook file</a>
+\li  \htmlinclude SBL/Hamiltonian_Monte_Carlo/jupyter.html
+
+
+
+\sbl_end_package_user_manual{Hamiltonian_Monte_Carlo}
+*/
