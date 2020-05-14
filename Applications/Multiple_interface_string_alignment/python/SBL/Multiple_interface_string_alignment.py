@@ -9,7 +9,9 @@ import itertools
 import pdb
 import shutil
 
-from Bio import PDB, AlignIO
+# xfc
+#from Bio import PDB, AlignIO
+import Bio
 from Bio.PDB import Polypeptide, PDBParser, Selection
 from Bio.PDB.DSSP import dssp_dict_from_pdb_file
 from weasyprint import HTML, CSS
@@ -91,7 +93,7 @@ class Input_specification_parser:
         self.ifile = ifile
         self.idir  = idir # where to store/ look for intervor output files
         self.run_intervor = run_intervor # bool
-    
+
 
     def parse_txt(self):
         file_specs = defaultdict(list) # A dictionnary : file_specs[(pdbid_k, bound_status)] = [(partner_id1, chain_name1, chain_id1, tag1), (partner_id2, chain_name2, chain_id2, tag2)... ], with bound_status in {'b','u'} according to the number of different partners
@@ -121,8 +123,8 @@ class Input_specification_parser:
                     if bound_status == 'b':
                         pdb_complexes[pdbid].append(new_pdb_complex)
         return file_specs, pdb_complexes, pdb_id2path
-    
-    
+
+
     def compute_intervor(self, file_specs, pdb_complexes, pdb_id2path):
         bound_files   = [pdbid for (pdbid,bound_status) in file_specs.keys() if bound_status == 'b']
         for pdbid in bound_files:
@@ -130,7 +132,7 @@ class Input_specification_parser:
                 partners = list(pdb_complex.keys())
                 self.call_intervor(pdb_id2path[pdbid], pdb_complex[partners[0]], pdb_complex[partners[1]])
 
-    
+
     def call_intervor(self, pdbfile, chain_partner_A, chain_partner_B):
         exe = shutil.which('sbl-intervor-ABW-atomic.exe')
         cmd = "%s -f %s -P %s -P %s --output-prefix --directory %s" % (exe, pdbfile, chain_partner_A, chain_partner_B, self.idir)
@@ -151,7 +153,7 @@ class Input_specification_parser:
                         intrvr_files[pdbid] = (chains_partnerA, chains_partnerB)
         return intrvr_files
 
-    
+
     def run(self):
         file_specs, pdb_complexes, pdb_id2path = self.parse_txt()
         if self.run_intervor:
@@ -199,7 +201,7 @@ class Record:
         for residue in Selection.unfold_entities(structure[0][self.chain], 'R'):
             if residue.id[0] == ' ' and residue.id[1] >= self.min_id and residue.id[1] <= self.max_id: # res.id[0] == ' ' <=> not an heteroresidue
                 present_res_names[residue.id[1]] = Polypeptide.index_to_one(Polypeptide.three_to_index(residue.get_resname())) # present_res_names[111] = A
-        
+
         for residue in structure.header['missing_residues']:
             if residue['chain'] == self.chain and residue['ssseq'] >= self.min_id and residue['ssseq'] <= self.max_id: # If the residue is part of the right chain, and is part of the portion of sequence of interest
                 if residue['insertion'] == None: # If it wasn't replaced, it's a missing residue
@@ -208,8 +210,8 @@ class Record:
                     present_res_names[residue['ssseq']] = Polypeptide.index_to_one(Polypeptide.three_to_index(residue.get_resname()))
         self.present_res_names, self.missing_res = present_res_names, missing_res
         self.resolution = structure.header['resolution']
-       
-       
+
+
     def create_string_sequence(self, dic_consensus, global_min_id, global_max_id):
         self.min_id, self.max_id = global_min_id, global_max_id
         len_sequence = self.max_id - self.min_id
@@ -233,7 +235,7 @@ class Record:
         for pres_res_int in present_res_in_ref_interface: # There might be present residues in the reference interface which aren't present in the interface from this chain. We display them anyway, but in italic.
             if self.present_res_names[pres_res_int] == dic_consensus[pres_res_int]: # If this residue is the consensus residue : uppercase
                 sequence_as_list[pres_res_int - self.min_id] = dic_consensus[pres_res_int]
-            else: # If this residue isn't the consensus residue : lowercase
+            else: # If this residue isn't the consensus residue : _lowercase
                 sequence_as_list[pres_res_int - self.min_id] = self.present_res_names[pres_res_int].lower()
 
         # For the files of bound structures only : to display in italic the residues that are part from the consensus interface but not part from the file interface
@@ -291,7 +293,7 @@ class Group_Chain_ID:
         self.prefix = prefix # Prefix for the output filenames
         self.extreme_indexes = (0,0) # min_id and max_id among all the Records from all_records
         self.all_records = [] # [Record(...), Record(...),..]
-        self.dic_consensus = {} # {417 : ARG, 420 : LYS,...} <=> at position 417, ARG is the most frequent residue, at position 420 it's LYS ...
+        self.dic_consensus = {} # _{417 : ARG, 420 : LYS,...} <=> at position 417, ARG is the most frequent residue, at position 420 it's LYS ...
         self.equal_records = defaultdict(list) # {'record_name_A':['record_name_B',...]} <=> these records have the same output
 
     def get_extreme_indexes(self):
@@ -510,7 +512,8 @@ class Project:
         # Parse the intervor output in the self.idir directory
         intrvr_parser = shutil.which('sbl-intervor-ABW-atomic-interface-string.py')
         for pdb_complex in pdb_complexes[irp.pdbid]: # {'A':'CD','B':'D'}
-            cmd = "python %s -f %s -p %s -q %s -d %s -m %s -o %s" % (intrvr_parser, self.pdb_id2path[irp.pdbid], pdb_complex[list(pdb_complex.keys())[0]], pdb_complex[list(pdb_complex.keys())[1]], self.idir, 'ABW', self.pdir)
+            # xfc removed python
+            cmd = "%s -f %s -p %s -q %s -d %s -m %s -o %s" % (intrvr_parser, self.pdb_id2path[irp.pdbid], pdb_complex[list(pdb_complex.keys())[0]], pdb_complex[list(pdb_complex.keys())[1]], self.idir, 'ABW', self.pdir)
             print(cmd)
             os.system(cmd)
         for chain in irp.chain2tag.keys():
