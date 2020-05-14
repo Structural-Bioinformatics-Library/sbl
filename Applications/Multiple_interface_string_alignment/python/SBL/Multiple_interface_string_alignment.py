@@ -427,18 +427,18 @@ class Group_Chain_ID:
 
         # Full length sequence in one time
         html_string = [header]
-        html_string = self.create_block_sequences(html_string, dic_between_space, self.extreme_indexes[0], self.extreme_indexes[1])
+        html_string = self.create_block_sequences(html_string, dic_between_space, self.extreme_indexes[0], self.extreme_indexes[1] + 1)
         html_string.append(ender)
         with open("%s/%s-%s_string_alignment_interface.html" % (odir, self.prefix, self.chain_id), 'w') as html_file:
             html_file.write("".join(html_string))
 
         # Splitted sequence, for printing reasons
         html_string = [header]
-        begin_idx, end_idx = self.extreme_indexes[0],min(self.extreme_indexes[0] + len_align, self.extreme_indexes[1]) # Portion of sequence currently translated
-        for portion in range( math.ceil((self.extreme_indexes[1]-self.extreme_indexes[0]) / len_align) ):
+        begin_idx, end_idx = self.extreme_indexes[0],min(self.extreme_indexes[0] + len_align, self.extreme_indexes[1]+1) # Portion of sequence currently translated
+        for portion in range( math.ceil(((self.extreme_indexes[1]+1)-self.extreme_indexes[0]) / len_align) ):
             html_string = self.create_block_sequences(html_string, dic_between_space, begin_idx, end_idx)
             begin_idx += len_align
-            end_idx    = min(end_idx + len_align, self.extreme_indexes[1])
+            end_idx    = min(end_idx + len_align, self.extreme_indexes[1] + 1)
         html_string.append(ender)
 
         font_config = FontConfiguration()
