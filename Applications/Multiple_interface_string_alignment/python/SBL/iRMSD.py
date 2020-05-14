@@ -13,6 +13,7 @@ import seaborn as sn
 from scipy.spatial.distance import squareform
 from scipy.cluster import hierarchy
 from collections import defaultdict
+import subprocess
 
 
 from subprocess import Popen, PIPE
@@ -164,17 +165,43 @@ class Compute_RMSD_Interface:
         self.files = files
 
 
-    def run_for_files(self, pdbfile1,pdbfile2,grainmode):
-        # xfc pdb.set_trace()
+    def run_for_files(self, pdbfile1, pdbfile2, grainmode):
+
         cmd = ["sbl-lrmsd-for-pdb-pair.exe", "-f", pdbfile1,"-f", pdbfile2 , "--grain-mode" , str(grainmode), "-p", "1"]
         cmd2 = "sbl-lrmsd-for-pdb-pair.exe -f %s -f %s --grain-mode %s -p 1" % (pdbfile1, pdbfile2, grainmode)
         print(("Running %s" % cmd2))
-        p=Popen(cmd, stdout=PIPE, stdin=PIPE, stderr=PIPE)
-        output = p.stdout.read()
-        print(output.decode('UTF-8'))
-        numeric_const_pattern = '[-+]? (?: (?: \d* \. \d+ ) | (?: \d+ \.? ) )(?: [Ee] [+-]? \d+ ) ?'
-        rx = re.compile(numeric_const_pattern,re.VERBOSE)
-        return rx.findall(output.decode('UTF-8'))
+
+        #p=Popen(cmd, stdout=PIPE, stdin=PIPE, stderr=PIPE)
+        #result = p.stdout.read().decode('UTF-8')
+        #print(result)
+
+
+        result = subprocess.run(cmd, stdout=subprocess.PIPE).stdout.decode('utf-8')
+        # result = re.sub("\n","__",result)
+
+        # https://stackoverflow.com/questions/4703390/how-to-extract-a-floating-number-from-a-string
+        # https://www.regular-expressions.info/refcapture.html
+
+        # note that we are using non capturing groups (?: to define the hierarchy
+        numeric_const_string = "(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+?)?"
+
+        # first attempt: worked...but fooled when the output contained > 2 floating pointnumbers
+        #rx = re.compile(numeric_const_string, re.VERBOSE)
+        #tmp = rx.findall(result)
+
+        # second attempt: build regex with explicit prefixes lRMSD: and #atoms:
+        # note that the string uses two capturing groupes now
+        re_str = "lRMSD:(%s)\s+\\#atoms:(%s)" % (numeric_const_string,"\d+")
+        res_re = re.compile(re_str, re.VERBOSE)
+        res_rem = res_re.search(result)
+        if res_rem:
+            tmp = res_rem.groups()
+            if len(tmp) != 2:
+                sys.exit("Tuple of length 2 ie lRMSD and size expected")
+            return list(tmp)
+        else:
+            sys.exit("Could not infer lRMSD")
+
 
 
     def plot_dendrogram(self, domain, matrix, labels, method='average'):
