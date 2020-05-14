@@ -17,7 +17,7 @@
 \section sec-HMC-intro Introduction
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-Sampling a high dimensional distribution \eql{\pi} is a very
+Sampling a high dimensional distribution \eql{\pi(x)} is a very
 challenging problem, in particular when the target distribution
 allocates its mass on a typical set of small dimension.
 
