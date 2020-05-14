@@ -166,8 +166,8 @@ class Compute_RMSD_Interface:
 
     def run_for_files(self, pdbfile1,pdbfile2,grainmode):
         # xfc pdb.set_trace()
-        cmd = ["sbl-lrmsd-for-pdb-pair.exe", "-f", pdbfile1,"-f", pdbfile2 , "--grain-mode" , str(grainmode)]
-        cmd2 = "sbl-lrmsd-for-pdb-pair.exe -f %s -f %s --grain-mode %s" % (pdbfile1, pdbfile2, grainmode)
+        cmd = ["sbl-lrmsd-for-pdb-pair.exe", "-f", pdbfile1,"-f", pdbfile2 , "--grain-mode" , str(grainmode), "-p", "1"]
+        cmd2 = "sbl-lrmsd-for-pdb-pair.exe -f %s -f %s --grain-mode %s -p 1" % (pdbfile1, pdbfile2, grainmode)
         print(("Running %s" % cmd2))
         p=Popen(cmd, stdout=PIPE, stdin=PIPE, stderr=PIPE)
         output = p.stdout.read()

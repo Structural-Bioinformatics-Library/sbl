@@ -135,7 +135,7 @@ class MISA_input_specification_parser:
 
     def _run_intervor_calculation(self, pdbfile, chain_partner_A, chain_partner_B):
         exe = shutil.which('sbl-intervor-ABW-atomic.exe')
-        cmd = "%s -f %s -P %s -P %s --output-prefix --directory %s" % (exe, pdbfile, chain_partner_A, chain_partner_B, self.idir)
+        cmd = "%s -f %s -P %s -P %s --output-prefix -p 1 --directory %s" % (exe, pdbfile, chain_partner_A, chain_partner_B, self.idir)
         print(cmd)
         os.system(cmd)
 
