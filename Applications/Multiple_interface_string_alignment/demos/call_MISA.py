@@ -6,11 +6,9 @@ from collections import defaultdict
 import pdb
 
 def create_string_representation(ifile, idir, pdir, odir, rdir, prefix):
-    # xfc
-    exe   = '../python/sbl-multiple-interface-string-alignment.py'
-    exe   = 'python %s' % (shutil.which('sbl-multiple-interface-string-alignment.py'))
+   # exe   = 'python ../python/sbl-multiple-interface-string-alignment.py'
+   # exe   = 'python %s' % (shutil.which('sbl-multiple-interface-string-alignment.py'))
     exe = shutil.which('sbl-multiple-interface-string-alignment.py')
-    pdb.set_trace()
     cmd   = '%s -odir %s -ifile %s -idir %s -pdir %s -rdir %s -prefix %s --run_intervor' % (exe, odir, ifile, idir, pdir, rdir, prefix)
     print(cmd)
     os.system(cmd)

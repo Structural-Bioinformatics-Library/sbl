@@ -37,8 +37,24 @@ Here, you should provide the User Manual of your package.
 \section sec-Multiple_interface_string_alignment-code  Programmer's Workflow
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\section sec-Multiple_interface_string_alignment-depend  External dependencies
+\section sec-Multiple_interface_string_alignment-depend  Dependencies -- internal and external
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\li The core SBL package used in \sbl_ref_package{Space_filling_model_interface}:
+
+
+sbl-intervor-ABW-atomic.exe: executable used to compute the Voronoi interface
+sbl-intervor-ABW-atomic-interface-string.py: python script used to collect the interface amino-acids
+
+\li \sbl_ref_package{PALSE} : used to parse the XML output files produced by sbl-intervor-ABW-atomic.exe
+
+
+\li The package DSSP is used to infer the type of secondary structure element a given aa belong to.
+The program mkdssp used is described
+<a HREF="https://swift.cmbi.umcn.nl/gv/dssp/DSSP_3.html"> here</a>; one may also consult directly the
+<a HREF="https://github.com/cmbi/hssp/releases"> source code.</a>
+
+
 
 \sbl_end_package_user_manual{Multiple_interface_string_alignment}
 */
