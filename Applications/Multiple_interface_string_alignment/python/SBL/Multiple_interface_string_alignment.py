@@ -83,11 +83,17 @@ dic_legend = {'H' : '4-turn helix', 'B' : 'Isolated beta-bridge residue', 'E' : 
 '''
 
 
-#### Parse the input data
-# xfc
+########################################################################################
+#Parse the input data
+
 class Input_specification_parser:
-    @staticmethod
-    def parse_txt():
+    def __init__(self, ifile, idir, run_intervor):
+        self.ifile = ifile
+        self.idir  = idir # where to store/ look for intervor output files
+        self.run_intervor = run_intervor # bool
+    
+
+    def parse_txt(self):
         file_specs = defaultdict(list) # A dictionnary : file_specs[(pdbid_k, bound_status)] = [(partner_id1, chain_name1, chain_id1, tag1), (partner_id2, chain_name2, chain_id2, tag2)... ], with bound_status in {'b','u'} according to the number of different partners
         pdb_complexes = defaultdict(list) # pdb_complexes[pdbid] = [{A: 'CD', 'B' : 'E'},{A: 'FG', 'B' : 'H'}...] (to handle cases when the same pdbid.pdb contains several complexes)
         pdb_id2path = {} # A dictionnary : pdb_id2path['6lzg'] = '../data/pdb-data/6lzg.pdb'
@@ -114,11 +120,45 @@ class Input_specification_parser:
                         new_pdb_complex[key] = "".join(val)
                     if bound_status == 'b':
                         pdb_complexes[pdbid].append(new_pdb_complex)
-        self.pdb_id2path = pdb_id2path
-        return file_specs, pdb_complexes
+        return file_specs, pdb_complexes, pdb_id2path
+    
+    
+    def compute_intervor(self, file_specs, pdb_complexes, pdb_id2path):
+        bound_files   = [pdbid for (pdbid,bound_status) in file_specs.keys() if bound_status == 'b']
+        for pdbid in bound_files:
+            for pdb_complex in pdb_complexes[pdbid]:
+                partners = list(pdb_complex.keys())
+                self.call_intervor(pdb_id2path[pdbid], pdb_complex[partners[0]], pdb_complex[partners[1]])
+
+    
+    def call_intervor(self, pdbfile, chain_partner_A, chain_partner_B):
+        exe = shutil.which('sbl-intervor-ABW-atomic.exe')
+        cmd = "%s -f %s -P %s -P %s --output-prefix --directory %s" % (exe, pdbfile, chain_partner_A, chain_partner_B, self.idir)
+        print(cmd)
+        os.system(cmd)
 
 
+    def parse_intervor_filenames(self):
+        intrvr_files = {} # {pdbid : (chains_partnerA,chains_partnerB),...}
+        # to parse : sbl-intervor-ABW-atomic__radius_water_1dot4__f_6m17__P_E__P_B___alpha_0__AB__interfaces.xml
+        re_filename = re.compile("__f_([\w]+)__P_([A-Z]+)__P_([A-Z]+)")
+        for r, d, f in os.walk(self.idir):
+            for ifn in f:
+                if 'interfaces.xml' in ifn:
+                    rem = re_filename.search(ifn)
+                    if rem:
+                        pdbid, chains_partnerA, chains_partnerB = rem.group(1), rem.group(2), rem.group(3)
+                        intrvr_files[pdbid] = (chains_partnerA, chains_partnerB)
+        return intrvr_files
 
+    
+    def run(self):
+        file_specs, pdb_complexes, pdb_id2path = self.parse_txt()
+        if self.run_intervor:
+            print('running intervor')
+            self.compute_intervor(file_specs, pdb_complexes, pdb_id2path)
+        intrvr_files = self.parse_intervor_filenames()
+        return file_specs, pdb_complexes, pdb_id2path, intrvr_files
 ########################################################################################
 
 class Record:
@@ -144,20 +184,32 @@ class Record:
         to_append_before, to_append_after = self.min_id - global_min_id, global_max_id - self.max_id
         self.sequence = to_append_before * "-" + self.sequence + to_append_after * "-"
 
+
     def is_equal(self, record2):
         # A partial equality, necessary and sufficient for the output of both records to have an identical display
         if (self.chain_id == record2.chain_id) and (self.bound == record2.bound) and (set(self.missing_res) == set(record2.missing_res)) and (self.diff_interface_res == record2.diff_interface_res) and (self.diff_interface_resnames == record2.diff_interface_resnames) and (self.res_interface_seq == record2.res_interface_seq) and (self.res_interface_index == record2.res_interface_index) and (self.secondary_structure == record2.secondary_structure):
             return True
         return False
 
+
     def get_present_and_missing_res(self):
         p = PDBParser(QUIET=True)
         structure = p.get_structure('structure', self.pdbfile)
-        self.missing_res = [residue['ssseq'] for residue in structure.header['missing_residues'] if (residue['insertion'] == None and residue['chain'] == self.chain and residue['ssseq'] >= self.min_id and residue['ssseq'] <= self.max_id)]
-        self.present_res_names = {**{res.id[1]:Polypeptide.index_to_one(Polypeptide.three_to_index(res.get_resname())) for res in Selection.unfold_entities(structure[0][self.chain], 'R') if res.id[0] == ' ' and res.id[1] >= self.min_id and res.id[1] <= self.max_id}, **{res['ssseq']:Polypeptide.index_to_one(Polypeptide.three_to_index(res.get_resname())) for res in structure.header['missing_residues'] if (res['insertion'] != None and res['chain'] == self.chain and res['ssseq'] >= self.min_id and res['ssseq'] <= self.max_id)}}
+        present_res_names, missing_res = {}, []
+        for residue in Selection.unfold_entities(structure[0][self.chain], 'R'):
+            if residue.id[0] == ' ' and residue.id[1] >= self.min_id and residue.id[1] <= self.max_id: # res.id[0] == ' ' <=> not an heteroresidue
+                present_res_names[residue.id[1]] = Polypeptide.index_to_one(Polypeptide.three_to_index(residue.get_resname())) # present_res_names[111] = A
+        
+        for residue in structure.header['missing_residues']:
+            if residue['chain'] == self.chain and residue['ssseq'] >= self.min_id and residue['ssseq'] <= self.max_id: # If the residue is part of the right chain, and is part of the portion of sequence of interest
+                if residue['insertion'] == None: # If it wasn't replaced, it's a missing residue
+                    missing_res.append(residue['ssseq'])
+                else: # Else it's part of the present residues
+                    present_res_names[residue['ssseq']] = Polypeptide.index_to_one(Polypeptide.three_to_index(residue.get_resname()))
+        self.present_res_names, self.missing_res = present_res_names, missing_res
         self.resolution = structure.header['resolution']
-        # First list corresponds to the present residues, and second list to the replaced residues. Some or all of the replaced residues might be included in the first list, that's why we use a set.
-
+       
+       
     def create_string_sequence(self, dic_consensus, global_min_id, global_max_id):
         self.min_id, self.max_id = global_min_id, global_max_id
         len_sequence = self.max_id - self.min_id
@@ -402,6 +454,7 @@ class Group_Chain_ID:
 class Project:
     def __init__(self, args):
         self.pdir, self.odir, self.ifile, self.idir, self.rdir = args.pdir, args.odir, args.ifile, args.idir, args.rdir
+        self.run_intervor = args.run_intervor # A boolean to decide if intervor must be recomputed
         self.prefix = args.prefix # A prefix to put on outputfiles, default is ""
         self.all_irp = [] # To record all the Intervor_Run_Parser -> intermediary step before converting them to Group_Chain_ID
         self.all_gci = {} # all_gci['A1'] = Group_Chain_ID('A1') To record all the Group_Chain_ID : allow to pdb_complex structure by same chain_ID
@@ -425,51 +478,6 @@ class Project:
             irp = Intervor_Run_Parser(pdbid, file_specs[(pdbid,'u')])
             self.create_unbound_gci(irp)
 
-
-#### Parse the input data
-    def parse_txt(self):
-        file_specs = defaultdict(list) # A dictionnary : file_specs[(pdbid_k, bound_status)] = [(partner_id1, chain_name1, chain_id1, tag1), (partner_id2, chain_name2, chain_id2, tag2)... ], with bound_status in {'b','u'} according to the number of different partners
-        pdb_complexes = defaultdict(list) # pdb_complexes[pdbid] = [{A: 'CD', 'B' : 'E'},{A: 'FG', 'B' : 'H'}...] (to handle cases when the same pdbid.pdb contains several complexes)
-        pdb_id2path = {} # A dictionnary : pdb_id2path['6lzg'] = '../data/pdb-data/6lzg.pdb'
-        # Parse the .txt ifile as described if the header
-        with open(self.ifile, 'r') as ifile:
-            lines = ifile.readlines()
-            for line in lines:
-                if line[0] != '\n':
-                    pdbfile = re.findall("^[\w\/\.\-]+", line)[0]
-                    pdbid = pdbfile.split('/')[-1].split('.pdb')[0]
-                    list_tuples = re.findall("\(\s*([\w\s,\-]+)\s*\)", line)
-                    new_pdb_complex = defaultdict(list)
-                    for i,tple_str in enumerate(list_tuples):
-                        splitted_tuple = tple_str.split(', ') # [partner_id, chain_name, chain_id, tag]
-                        new_pdb_complex[splitted_tuple[0]].append(splitted_tuple[1])
-                    bound_status = 'u' # Default is unbound
-                    if len(new_pdb_complex.keys()) >= 2: # bound
-                        bound_status = 'b'
-                    for i,tple_str in enumerate(list_tuples):
-                        splitted_tuple = tple_str.split(', ') # [partner_id, chain_name, chain_id, tag]
-                        file_specs[(pdbid,bound_status)].append(tuple(splitted_tuple))
-                    pdb_id2path[pdbid] = pdbfile
-                    for key,val in new_pdb_complex.items():
-                        new_pdb_complex[key] = "".join(val)
-                    if bound_status == 'b':
-                        pdb_complexes[pdbid].append(new_pdb_complex)
-        self.pdb_id2path = pdb_id2path
-        return file_specs, pdb_complexes
-
-
-    def parse_intervor_filenames(self):
-        intrvr_files = {} # {pdbid : (chains_partnerA,chains_partnerB),...}
-        # to parse : sbl-intervor-ABW-atomic__radius_water_1dot4__f_6m17__P_E__P_B___alpha_0__AB__interfaces.xml
-        re_filename = re.compile("__f_([\w]+)__P_([A-Z]+)__P_([A-Z]+)")
-        for r, d, f in os.walk(self.idir):
-            for ifn in f:
-                if 'interfaces.xml' in ifn:
-                    rem = re_filename.search(ifn)
-                    if rem:
-                        pdbid, chains_partnerA, chains_partnerB = rem.group(1), rem.group(2), rem.group(3)
-                        intrvr_files[pdbid] = (chains_partnerA, chains_partnerB)
-        return intrvr_files
 
 #### Following function are used to create records from Intervor_Run_Parser
 
@@ -579,10 +587,8 @@ class Project:
 ############### Global run
     def run(self):
         # Parse input data
-        # xfc
-        file_specs, pdb_complexes = self.parse_txt(self.ifile)
-
-        intrvr_files = self.parse_intervor_filenames()
+        isp = Input_specification_parser(self.ifile, self.idir, self.run_intervor)
+        file_specs, pdb_complexes, self.pdb_id2path, intrvr_files = isp.run()
 
         self.compute_interface(file_specs, pdb_complexes, intrvr_files)
         self.harmonize_records()
