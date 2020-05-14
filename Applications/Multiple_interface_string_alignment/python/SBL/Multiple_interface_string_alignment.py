@@ -88,7 +88,7 @@ dic_legend = {'H' : '4-turn helix', 'B' : 'Isolated beta-bridge residue', 'E' : 
 ########################################################################################
 #Parse the input data
 
-class Input_specification_parser:
+class MISA_input_specification_parser:
     def __init__(self, ifile, idir, run_intervor):
         self.ifile = ifile
         self.idir  = idir # where to store/ look for intervor output files
@@ -125,15 +125,15 @@ class Input_specification_parser:
         return file_specs, pdb_complexes, pdb_id2path
 
 
-    def compute_intervor(self, file_specs, pdb_complexes, pdb_id2path):
+    def run_intervor_calculation(self, file_specs, pdb_complexes, pdb_id2path):
         bound_files   = [pdbid for (pdbid,bound_status) in file_specs.keys() if bound_status == 'b']
         for pdbid in bound_files:
             for pdb_complex in pdb_complexes[pdbid]:
                 partners = list(pdb_complex.keys())
-                self.call_intervor(pdb_id2path[pdbid], pdb_complex[partners[0]], pdb_complex[partners[1]])
+                self._run_intervor_calculation(pdb_id2path[pdbid], pdb_complex[partners[0]], pdb_complex[partners[1]])
 
 
-    def call_intervor(self, pdbfile, chain_partner_A, chain_partner_B):
+    def _run_intervor_calculation(self, pdbfile, chain_partner_A, chain_partner_B):
         exe = shutil.which('sbl-intervor-ABW-atomic.exe')
         cmd = "%s -f %s -P %s -P %s --output-prefix --directory %s" % (exe, pdbfile, chain_partner_A, chain_partner_B, self.idir)
         print(cmd)
@@ -158,7 +158,7 @@ class Input_specification_parser:
         file_specs, pdb_complexes, pdb_id2path = self.parse_txt()
         if self.run_intervor:
             print('running intervor')
-            self.compute_intervor(file_specs, pdb_complexes, pdb_id2path)
+            self.run_intervor_calculation(file_specs, pdb_complexes, pdb_id2path)
         intrvr_files = self.parse_intervor_filenames()
         return file_specs, pdb_complexes, pdb_id2path, intrvr_files
 ########################################################################################
@@ -269,7 +269,7 @@ class Record:
 
 
 ########################################################################################
-class Intervor_Run_Parser:
+class Intervor_output_parser:
     def __init__(self, pdbid, list_specs):
         self.bound = False # A flag to record if the structure is bound : default = No
         self.pdbid = pdbid # 'toto'
@@ -458,18 +458,18 @@ class Project:
         self.pdir, self.odir, self.ifile, self.idir, self.rdir = args.pdir, args.odir, args.ifile, args.idir, args.rdir
         self.run_intervor = args.run_intervor # A boolean to decide if intervor must be recomputed
         self.prefix = args.prefix # A prefix to put on outputfiles, default is ""
-        self.all_irp = [] # To record all the Intervor_Run_Parser -> intermediary step before converting them to Group_Chain_ID
+        self.all_irp = [] # To record all the Intervor_output_parser -> intermediary step before converting them to Group_Chain_ID
         self.all_gci = {} # all_gci['A1'] = Group_Chain_ID('A1') To record all the Group_Chain_ID : allow to pdb_complex structure by same chain_ID
         self.pdb_id2path = {} # pdb_id2path['6lzg'] = '../data/pdb-data/6lzg.pdb'
         self.all_chain_ids = [] # ['A1', 'A2', 'B1']
 
 ############### First step : Extract the sequence at the interface for each chain of each file
 
-    def compute_interface(self, file_specs, pdb_complexes, intrvr_files):
+    def extract_interfacial_amino_acids(self, file_specs, pdb_complexes, intrvr_files):
         bound_files   = [pdbid for (pdbid,bound_status) in file_specs.keys() if bound_status == 'b']
         unbound_files = [pdbid for (pdbid,bound_status) in file_specs.keys() if bound_status == 'u']
         for pdbid in bound_files:
-            irp = Intervor_Run_Parser(pdbid, file_specs[(pdbid,'b')])
+            irp = Intervor_output_parser(pdbid, file_specs[(pdbid,'b')])
             self.all_irp.append( self.parse_intervor_output(irp, pdb_complexes) )
 
 
@@ -477,11 +477,11 @@ class Project:
         self.create_dic_consensus()
 
         for pdbid in unbound_files:
-            irp = Intervor_Run_Parser(pdbid, file_specs[(pdbid,'u')])
+            irp = Intervor_output_parser(pdbid, file_specs[(pdbid,'u')])
             self.create_unbound_gci(irp)
 
 
-#### Following function are used to create records from Intervor_Run_Parser
+#### Following function are used to create records from Intervor_output_parser
 
     def create_record_from_res_index(self, irp, chain, res_index):
         # Select all the present residues among the residues listed in res_index
@@ -589,11 +589,12 @@ class Project:
 
 ############### Global run
     def run(self):
+        # pdb.set_trace()
         # Parse input data
-        isp = Input_specification_parser(self.ifile, self.idir, self.run_intervor)
+        isp = MISA_input_specification_parser(self.ifile, self.idir, self.run_intervor)
         file_specs, pdb_complexes, self.pdb_id2path, intrvr_files = isp.run()
 
-        self.compute_interface(file_specs, pdb_complexes, intrvr_files)
+        self.extract_interfacial_amino_acids(file_specs, pdb_complexes, intrvr_files)
         self.harmonize_records()
         self.create_output_files()
         self.compute_irmsd()

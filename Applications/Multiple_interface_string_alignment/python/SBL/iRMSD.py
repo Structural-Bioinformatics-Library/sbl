@@ -27,38 +27,38 @@ class ResSelector:
     """
     Allow to select only the wanted residues from the wanted chains
     """
-   
-    def __init__(self, chain_id, res_ids_interface): 
+
+    def __init__(self, chain_id, res_ids_interface):
         self.chain_id = chain_id # 'A'
         self.res_ids_interface = res_ids_interface # [417, 455, ... ]
-   
-    def accept_model(self, model): 
-        """No constraint on the model""" 
+
+    def accept_model(self, model):
+        """No constraint on the model"""
         return 1
-   
-    def accept_chain(self, chain): 
-        """Verify if chain match one of the chain identifiers.""" 
+
+    def accept_chain(self, chain):
+        """Verify if chain match one of the chain identifiers."""
         if chain.get_id() == self.chain_id:
-            return 1 
+            return 1
         else:
             return 0
-   
-    def accept_residue(self, residue): 
-        """Verify if a residue sequence is in the interface""" 
+
+    def accept_residue(self, residue):
+        """Verify if a residue sequence is in the interface"""
         hetatm_flag, resseq, icode = residue.get_id()
         if resseq in self.res_ids_interface:
             return 1
         else:
             return 0
-   
-    def accept_atom(self, atom): 
+
+    def accept_atom(self, atom):
         """ No constraint on the atoms"""
-        return 1 
+        return 1
 ###################################$$$$$$$$$$$$$$$$$$$$$$$$$$$$$####
 class Tools:
     def __init__(self):
         return
-    
+
     # "Default" method to plot a dendrogram from a distance matrix
     @staticmethod
     def plot_dendrogram(self, title, full_matrix, labels, odir, method='average', xlabel='x', ylabel='y'):
@@ -69,7 +69,7 @@ class Tools:
         plt.clf()
         dn = hierarchy.dendrogram(clustered_rmsd,labels = list(labels), above_threshold_color = 'k')
         ax = plt.gca()
-        ax.set_xticklabels(ax.get_xticklabels(),rotation='60')            
+        ax.set_xticklabels(ax.get_xticklabels(),rotation='60')
         # Print the distance for each merging
         for i, d in zip(dn['icoord'], dn['dcoord']):
                 x = 0.5 * sum(i[1:3])
@@ -80,11 +80,11 @@ class Tools:
         plt.title('Hierarchical clustering for %s with the %s method' % (title, method))
         plt.xlabel(xlabel)
         plt.ylabel(ylabel)
-        filename_pdf = '%s/hierarchical-clustering-%s-method-%s.pdf' % (odir, title, method) 
+        filename_pdf = '%s/hierarchical-clustering-%s-method-%s.pdf' % (odir, title, method)
         plt.savefig(filename_pdf, format='pdf', bbox_inches='tight')
         plt.close()
-        
-    
+
+
     # Default method to plot a distance matrix
     @staticmethod
     def record_distance_matrix(title, full_matrix, labels, odir, fmt='.2f'):
@@ -95,8 +95,8 @@ class Tools:
         filename_pdf = '%s/%s.pdf' % (odir, title)
         plt.savefig(filename_pdf, bbox_inches='tight')
         plt.close()
-        
-    # Return the pdb id from the path of a pdb_file 
+
+    # Return the pdb id from the path of a pdb_file
     # 'toto/tata/6vsb.pdb' -> '6vsb'
     @staticmethod
     def path2id(filename):
@@ -112,8 +112,8 @@ class extract_PDB_interface:
         self.rfdir = "%s/pdb-files" % rdir
         for dirs in [self.rdir, self.rfdir]:
             if not os.path.exists(dirs): os.system("mkdir %s" % dirs)
-        
-        
+
+
         self.p = PDBParser(PERMISSIVE=1,QUIET=True)
 
 
@@ -121,20 +121,20 @@ class extract_PDB_interface:
         parser = PDBParser()
         structure = parser.get_structure('struct', record.pdbfile )
         sel = ResSelector(record.chain, self.res_ids_interface)
-        io = PDBIO() 
-        io.set_structure(structure) 
+        io = PDBIO()
+        io.set_structure(structure)
         print('rdir', self.rdir)
         ofile = "%s/%s-%s.pdb" % (self.rfdir, record.chain, record.pdbid)
         io.save(ofile, sel)
         wfile.write("%s/%s-%s.pdb\n" % (self.rfdir, record.chain, record.pdbid))
 
-    
+
     def create_pdb_files(self):
         with open("%s/files.txt" % self.rfdir, 'w') as wfile:
             for record in self.all_records:
                 self.only_rbd_interface(record, wfile)
-        return 
-    
+        return
+
 ####################################################################
 
 class Compute_RMSD_Interface:
@@ -165,6 +165,7 @@ class Compute_RMSD_Interface:
 
 
     def run_for_files(self, pdbfile1,pdbfile2,grainmode):
+        # xfc pdb.set_trace()
         cmd = ["sbl-lrmsd-for-pdb-pair.exe", "-f", pdbfile1,"-f", pdbfile2 , "--grain-mode" , str(grainmode)]
         cmd2 = "sbl-lrmsd-for-pdb-pair.exe -f %s -f %s --grain-mode %s" % (pdbfile1, pdbfile2, grainmode)
         print(("Running %s" % cmd2))
@@ -174,7 +175,7 @@ class Compute_RMSD_Interface:
         numeric_const_pattern = '[-+]? (?: (?: \d* \. \d+ ) | (?: \d+ \.? ) )(?: [Ee] [+-]? \d+ ) ?'
         rx = re.compile(numeric_const_pattern,re.VERBOSE)
         return rx.findall(output.decode('UTF-8'))
-        
+
 
     def plot_dendrogram(self, domain, matrix, labels, method='average'):
         # Drop the null values from the matrix
@@ -193,7 +194,6 @@ class Compute_RMSD_Interface:
             alignment_matrix = np.zeros((len(labels), len(labels)))
             for file_1 in self.files:
                 for file_2 in self.files:
-
                     lrmsd, alignment_size = self.run_for_files(file_1, file_2, grainmode)
                     i,j = self.files.index(file_1), self.files.index(file_2)
                     distance_matrix[i][j], distance_matrix[j][i] = lrmsd, lrmsd
@@ -213,6 +213,7 @@ class Create_And_Compute_iRMSD:
         self.gci  = gci  # Group Chain Id cf sbl-intervor...-comparator
         self.rdir = rdir # output directory
         self.prefix = prefix # Prefix for output filenames
+
     def run(self):
         if len(self.gci.all_records) > 1: # More than 1 Record are necessary to compute a distance matrix
             interface_extracter = extract_PDB_interface(self.gci, self.rdir)
@@ -220,5 +221,5 @@ class Create_And_Compute_iRMSD:
             len_interface = len(self.gci.dic_consensus.keys())
             rmsd_computer = Compute_RMSD_Interface(len_interface, self.rdir, self.gci.all_records, self.prefix)
             rmsd_computer.compute_rmsd()
-        
+
 #################################################################################
