@@ -27,6 +27,9 @@ from Bio.PDB import *
 class ResSelector:
     """
     Allow to select only the wanted residues from the wanted chains
+    xfc comment on args of __init__
+    Input:
+    Output:
     """
 
     def __init__(self, chain_id, res_ids_interface):
@@ -57,6 +60,12 @@ class ResSelector:
         return 1
 ###################################$$$$$$$$$$$$$$$$$$$$$$$$$$$$$####
 class Tools:
+    """
+    # xfc rename as Plot_tools
+    Input:
+    Output:
+    """
+
     def __init__(self):
         return
 
@@ -104,7 +113,11 @@ class Tools:
         return filename.split("/")[-1].split('.')[0]
 
 ####################################################################
-
+#xfc Extract_PDB_interface
+"""
+Creates a new PDB file containing the interface atoms extracted/found in a Chain_record_for_interface_string (see Multiple_interface_string_alignment.py)
+xfc rename as  Extract_PDB_interface
+"""
 class extract_PDB_interface:
     def __init__(self, gci, rdir):
         self.all_records = gci.all_records
@@ -117,7 +130,7 @@ class extract_PDB_interface:
 
         self.p = PDBParser(PERMISSIVE=1,QUIET=True)
 
-
+# xfc: remove _rbd_
     def only_rbd_interface(self, record, wfile):
         parser = PDBParser()
         structure = parser.get_structure('struct', record.pdbfile )
@@ -136,8 +149,10 @@ class extract_PDB_interface:
                 self.only_rbd_interface(record, wfile)
         return
 
-####################################################################
-
+"""
+Given a list of  Chain_record_for_interface_string, computes the interface lRMSD for each pair.
+# xfc rename Compute_RMSD_Interface as Compute_interface_lRMSD_for_pairs
+"""
 class Compute_RMSD_Interface:
     def __init__(self, len_ref, rdir, all_records, prefix):
 

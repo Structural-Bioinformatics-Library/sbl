@@ -2,6 +2,12 @@
 from argparse import ArgumentParser
 from SBL import Multiple_interface_string_alignment as MISA
 
+"""
+xfc
+comment on the input/output
+recall briefly the format of the ifile
+"""
+
 parser = ArgumentParser()
 parser.add_argument('-odir', default='.', help="Where to create the new alignement file. ")
 parser.add_argument('-pdir', default='.', help='Where to store the files created by the parsing of intervor.')

@@ -19,71 +19,6 @@ from weasyprint.fonts import FontConfiguration
 
 from SBL import iRMSD as irmsd
 
-'''
-INPUT :
-
-1. directory containing the output of intervor run with --output-prefix (allow recovering the arguments passed to intervor)
-2. the list of pdbfiles in a .txt file (denoted as 'ifile').
-Each row from 'ifile' symbollicaly corresponds to one call to 'intervor' (especially for the 'partner_id'):
-
-pdbfile (partner_id1, chain_id1, chain_name1, tag1) ... (partner_idK, chain_idK, chain_nameK, tagK)
-
-Let's clarify it with two examples :
-
-i) Antibody-Antigen Complex
-
-./data/toto.pdb and ./data/tata.pdb contain two different versions from the same antibody-antigen complex, that we wish to compare.
-- in ./data/toto.pdb we have: heavy_chain = C, light_chain = D, antigen = E
-- in ./data/tata.pdb we have: heavy_chain = D, light_chain = E, antigen = A
-
-One would call 'intervor' as follow :
-- sbl-intervor-ABW-atomic.exe -f ./data/toto.pdb -P CD -P E
-- sbl-intervor-ABW-atomic.exe -f ./data/tata.pdb -P DE -P A
-
-Thus the corresponding lines in 'ifile' are :
-./data/toto.pdb (A, A1, C, bound) (A, A2, D, bound) (B, B1, E, bound)
-./data/tata.pdb (A, A1, D, bound) (A, A2, E, bound) (B, B1, A, bound)
-
-WARNING :
-The difference in the original naming from the homologous chains among the .pdb files is corrected by the coherence in the naming from :
-- the partners (here, A corresponds always to the antibody)
-- the different chains from each partner (here, A1 (resp. A2) denotes always the heavy (resp. light) chain)
-- To avoid a bug, please pay attention to avoid :
-    -> empty line ( = '\n')
-    -> special characters (_,-,...)
-    -> chain_id longer than 2 characters
-
-ii) Bound vs. Unbound
-
-Suppose we wish to compare the look of an interface between prot1 and prot2 in both cases : 'prot1 bound' vs 'prot1 unbound'.
-- in ./data/tutu.pdb we have: chain_prot1 = A, chain_prot2 = B
-- in ./data/titi.pdb we have: chain_prot1 = C
-
-The corresponding lines in 'ifile' are :
-./data/tutu.pdb (A, A1, A, bound) (B, B1, B, bound)
-./data/titi.pdb (A, A1, C, unbound)
-
-The fact that a chain is (un)bound is implicitly handled by the presence/absence of a corresponding intervor file :
-'bound' or 'unbound' will be prefix-tag on the name from each produced alignment, so you can put whatever you want in this field.
-
-########################################################################################
-
-OUTPUT:
-
-Returns a consensus plot in HTML format :
-
--> - if present aa not at the interface
--> _ if missing aa not at the interface
--> * if missing residue at the interface
--> capital letter if aa most frequent at the interface. In case of tie: use the lexico ordering
--> otherwise at the interface: lowercase letter
-
-(Please note that the consensus aa at the interface are computed using the bound structures only)
-
-with a color correspondence for the secondary structure :
-dic_legend = {'H' : '4-turn helix', 'B' : 'Isolated beta-bridge residue', 'E' : 'Extended strand', 'G' : '3-turn helix', 'I' : '5-turn helix', 'T' : 'Hydrogen bonded turn', 'S' : 'Bend', 'N' : 'Other', 'M' : 'Missing Residue'}
-'''
-
 
 ########################################################################################
 #Parse the input data
@@ -163,6 +98,10 @@ class MISA_input_specification_parser:
         return file_specs, pdb_complexes, pdb_id2path, intrvr_files
 ########################################################################################
 
+# xfc rename as Chain_record_for_interface_string
+"""
+Chain_record_for_interface_string : record for a chain in a PDB file (bound or unbound). Also contains a map from residue to SSE type.
+"""
 class Record:
     def __init__(self, pdbid, pdbfile, chain, chain_id, tag, res_interface_index, res_interface_seq, bound):
         self.pdbid = pdbid # 6lzg
@@ -286,6 +225,17 @@ class Intervor_output_parser:
             self.chain2partner[spec[1]] = (spec[0], spec[2])
 
 ########################################################################################
+
+gather all
+
+misa_chainid
+"""
+
+xfc rename as MISA_chainid_group_processor
+Groups all chains sharing the same MISA chainid -- see paper, and process them as a batch.
+todo: make sure to define MISA chainid in the paper
+"""
+
 
 class Group_Chain_ID:
     def __init__(self, chain_id, prefix):
@@ -451,7 +401,12 @@ class Group_Chain_ID:
         html.write_pdf(
         "%s/%s-%s_string_alignment_interface.pdf" % (odir, self.prefix, self.chain_id), stylesheets=[css],
         font_config=font_config)
-########################################################################################
+
+
+"""
+xfc rename as MISA_project
+todo: make sure steps are coherent with those in the latex
+"""
 
 class Project:
     def __init__(self, args):
