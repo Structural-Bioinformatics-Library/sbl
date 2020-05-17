@@ -798,7 +798,7 @@ namespace SBL
     bool T_Molecular_interfaces_module<ModuleTraits>::s_interface_shelling = false;
 
     template <class ModuleTraits>
-    bool T_Molecular_interfaces_module<ModuleTraits>::s_residues_viewer = false;
+    bool T_Molecular_interfaces_module<ModuleTraits>::s_residues_viewer = true;
 
     template <class ModuleTraits>
     std::string T_Molecular_interfaces_module<ModuleTraits>::s_molecular_viewer_name = "none";
@@ -1070,7 +1070,7 @@ namespace SBL
 	("interface-viewer",
 	 boost::program_options::value<std::string>(&Self::s_molecular_viewer_name)->default_value("none"), "Viewer for the interfaces (vmd or pymol or none)")
 	("interface-residues-viewer",
-	 boost::program_options::bool_switch(&Self::s_residues_viewer)->default_value(false)->implicit_value(true), "Select interface residues per chain rather than atoms for the viewer");
+	 boost::program_options::bool_switch(&Self::s_residues_viewer)->default_value(true)->implicit_value(true), "Select interface residues per chain rather than atoms for the viewer");
       return options;
     }
 
@@ -1643,7 +1643,7 @@ namespace SBL
 	      viewer << std::make_pair(oss.str().c_str(),
 				       std::make_pair((*jt).second.begin(), (*jt).second.end()));
 	      viewer.finalize_molecule();
-	      viewer.set_representation("vdw");
+	      viewer.set_representation("vdw"); // "NewCartoon"
 	      viewer.set_color("blue");
 	    }
 	}
@@ -1689,7 +1689,7 @@ namespace SBL
 	      viewer << std::make_pair(oss.str().c_str(),
 				       std::make_pair((*jt).second.begin(), (*jt).second.end()));
 	      viewer.finalize_molecule();
-	      viewer.set_representation("vdw");
+	      viewer.set_representation("vdw"); // "NewCartoon"
 	      viewer.set_color("red");
 	    }	  
 	}
