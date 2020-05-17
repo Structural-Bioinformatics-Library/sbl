@@ -75,13 +75,64 @@
 namespace SBL
 {
 
+  namespace IO
+  {
+
+    struct Residue_for_viewer {
+      int  res_id;
+      char chain_id;
+
+      friend bool operator==(const Residue_for_viewer& r1, const Residue_for_viewer& r2) {
+	return r1.res_id == r2.res_id && r1.chain_id == r2.chain_id;
+      }
+    };
+    
+    class Residue_hash {
+    public:
+      size_t operator()(const Residue_for_viewer &res) const 
+      {
+	return std::hash<char>()(res.chain_id) ^ std::hash<int>()(res.res_id);
+      }
+    };
+
+    template <class Dummy> 
+    class Molecular_view<T_VMD_viewer<Dummy>, Residue_for_viewer>
+    {
+    public:
+      inline Molecular_view(T_VMD_viewer<Dummy>& viewer, const Residue_for_viewer& res)
+      {
+	std::ostringstream selection;
+	selection << "(chain " << res.chain_id << " and resid " << res.res_id << ")";
+	viewer << "set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect \" or " << selection.str() << "\"} else {set sblatomselect \"" << selection.str() << "\"}\n";
+      }
+    };
+
+    template <class Dummy> 
+    class Molecular_view<T_PyMOL_viewer<Dummy>, Residue_for_viewer>
+    {
+    public:
+      inline Molecular_view(T_PyMOL_viewer<Dummy>& viewer, const Residue_for_viewer& res)
+      {
+	viewer << "if ('selection' in locals() or 'selection' in globals()) and selection != None:\n";
+	viewer << "   selection = selection + \" or (chain " << res.chain_id << " and resid " << res.res_id;	
+	viewer << ")\"\n";
+
+	viewer << "else:\n";
+	viewer << "   selection = \"(chain " << res.chain_id << " and resid " << res.res_id << ")\"\n";
+	viewer << "pymol.cmd.rebuild()\n";
+	viewer << "pymol.cmd.delete('sele')\n";
+      }
+    };
+
+  }// end namespace IO
+
   namespace Modules
   {
 
     //List of classes
     template <class ModuleTraits> 
     class T_Molecular_interfaces_module;
-
+    
     /**
        \sbl_add_module{Molecular_interfaces, T_Molecular_interfaces_module,
        Module building the bicolor\, mediated and tricolor interfaces of a molecular structure.,
@@ -272,6 +323,9 @@ namespace SBL
 
       //! Parameter checking that the shelling of the interfaces will be computed.
       static bool                  s_interface_shelling;
+      
+      //! Select residues per chain instead of atoms for the viewer.
+      static bool                  s_residues_viewer;
 
       static std::string           s_molecular_viewer_name;
 
@@ -744,6 +798,9 @@ namespace SBL
     bool T_Molecular_interfaces_module<ModuleTraits>::s_interface_shelling = false;
 
     template <class ModuleTraits>
+    bool T_Molecular_interfaces_module<ModuleTraits>::s_residues_viewer = false;
+
+    template <class ModuleTraits>
     std::string T_Molecular_interfaces_module<ModuleTraits>::s_molecular_viewer_name = "none";
 
     template <class ModuleTraits>
@@ -1011,7 +1068,9 @@ namespace SBL
 	("interface-shelling",
 	 boost::program_options::bool_switch(&Self::s_interface_shelling)->default_value(false)->implicit_value(true), "Do the shelling of each non empty tricolor interface")
 	("interface-viewer",
-	 boost::program_options::value<std::string>(&Self::s_molecular_viewer_name)->default_value("none"), "Viewer for the interfaces (vmd or pymol or none)");
+	 boost::program_options::value<std::string>(&Self::s_molecular_viewer_name)->default_value("none"), "Viewer for the interfaces (vmd or pymol or none)")
+	("interface-residues-viewer",
+	 boost::program_options::bool_switch(&Self::s_residues_viewer)->default_value(false)->implicit_value(true), "Select interface residues per chain rather than atoms for the viewer");
       return options;
     }
 
@@ -1565,18 +1624,43 @@ namespace SBL
     T_Molecular_interfaces_module<ModuleTraits>::
     report_molecular_interface_partner_1(const std::string& label, Viewer& viewer, Interface& interface)
     {
-      std::list<typename Particle_traits::Particle_type*> particles_1;
-      typename Interface::Particles_of_label_iterator
-	it = interface.particles_begin(interface.get_first_partner());
-      for(; it != interface.particles_end(interface.get_first_partner()); it++)
-	particles_1.push_back(&(*it)->get_particle());
-      viewer.set_graphics_color("blue");
-      viewer << std::make_pair((label + "_Partner_" + Partner_labels_traits::to_string(interface.get_first_partner())).c_str(),
-			       std::make_pair(particles_1.begin(), particles_1.end()));
-      viewer.finalize_molecule();
-      viewer.set_representation("vdw");
-      viewer.set_color("blue");
-
+      if(Self::s_residues_viewer)
+	{
+	  std::unordered_map<char, std::unordered_set<IO::Residue_for_viewer, IO::Residue_hash>> residues;
+	  typename Interface::Particles_of_label_iterator
+	    it = interface.particles_begin(interface.get_first_partner());
+	  for(; it != interface.particles_end(interface.get_first_partner()); it++) {
+	    IO::Residue_for_viewer res;
+	    res.chain_id = (*it)->get_particle().chain_identifier();
+	    res.res_id = (*it)->get_particle().residue_sequence_number();
+	    residues[res.chain_id].insert(res);
+	  }
+	  for(auto jt = residues.begin(); jt != residues.end(); jt++)
+	    {
+	      viewer.set_graphics_color("blue");
+	      std::ostringstream oss;
+	      oss << label << "_Partner_" << Partner_labels_traits::to_string(interface.get_first_partner()) << "_Residues_" << jt->first;
+	      viewer << std::make_pair(oss.str().c_str(),
+				       std::make_pair((*jt).second.begin(), (*jt).second.end()));
+	      viewer.finalize_molecule();
+	      viewer.set_representation("vdw"); // "NewCartoon"
+	      viewer.set_color("blue");
+	    }
+	}
+      else
+	{
+	  viewer.set_graphics_color("blue");
+	  std::list<typename Particle_traits::Particle_type*> particles_1;
+	  typename Interface::Particles_of_label_iterator
+	    it = interface.particles_begin(interface.get_first_partner());
+	  for(; it != interface.particles_end(interface.get_first_partner()); it++)
+	    particles_1.push_back(&(*it)->get_particle());
+	  viewer << std::make_pair((label + "_Partner_" + Partner_labels_traits::to_string(interface.get_first_partner())).c_str(),
+				   std::make_pair(particles_1.begin(), particles_1.end()));
+	  viewer.finalize_molecule();
+	  viewer.set_representation("vdw");
+	  viewer.set_color("blue");
+	}
     }
       
     template <class ModuleTraits>
@@ -1585,17 +1669,44 @@ namespace SBL
     T_Molecular_interfaces_module<ModuleTraits>::
     report_molecular_interface_partner_2(const std::string& label, Viewer& viewer, Interface& interface)
     {
-      std::list<typename Particle_traits::Particle_type*> particles_2;
-      typename Interface::Particles_of_label_iterator
-	it = interface.particles_begin(interface.get_second_partner());
-      for(; it != interface.particles_end(interface.get_second_partner()); it++)
-	particles_2.push_back(&(*it)->get_particle());
-      viewer.set_graphics_color("red");
-      viewer << std::make_pair((label + "_Partner_" + Partner_labels_traits::to_string(interface.get_second_partner())).c_str(), 
-			       std::make_pair(particles_2.begin(), particles_2.end()));
-      viewer.finalize_molecule();
-      viewer.set_representation("vdw");
-      viewer.set_color("red");
+
+      if(Self::s_residues_viewer)
+	{
+	  std::unordered_map<char, std::unordered_set<IO::Residue_for_viewer, IO::Residue_hash>> residues;
+	  typename Interface::Particles_of_label_iterator
+	    it = interface.particles_begin(interface.get_second_partner());
+	  for(; it != interface.particles_end(interface.get_second_partner()); it++) {
+	    IO::Residue_for_viewer res;
+	    res.chain_id = (*it)->get_particle().chain_identifier();
+	    res.res_id = (*it)->get_particle().residue_sequence_number();
+	    residues[res.chain_id].insert(res);
+	  }
+	  for(auto jt = residues.begin(); jt != residues.end(); jt++)
+	    {
+	      viewer.set_graphics_color("red");
+	      std::ostringstream oss;
+	      oss << label << "_Partner_" << Partner_labels_traits::to_string(interface.get_second_partner()) << "_Residues_" << jt->first;
+	      viewer << std::make_pair(oss.str().c_str(),
+				       std::make_pair((*jt).second.begin(), (*jt).second.end()));
+	      viewer.finalize_molecule();
+	      viewer.set_representation("vdw"); // "NewCartoon"
+	      viewer.set_color("red");
+	    }	  
+	}
+      else
+	{
+	  viewer.set_graphics_color("red");
+	  std::list<typename Particle_traits::Particle_type*> particles_2;
+	  typename Interface::Particles_of_label_iterator
+	    it = interface.particles_begin(interface.get_second_partner());
+	  for(; it != interface.particles_end(interface.get_second_partner()); it++)
+	    particles_2.push_back(&(*it)->get_particle());
+	  viewer << std::make_pair((label + "_Partner_" + Partner_labels_traits::to_string(interface.get_second_partner())).c_str(),
+				   std::make_pair(particles_2.begin(), particles_2.end()));
+	  viewer.finalize_molecule();
+	  viewer.set_representation("vdw");
+	  viewer.set_color("red");
+	}
 
     }
       
