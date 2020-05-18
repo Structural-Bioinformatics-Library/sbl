@@ -66,7 +66,7 @@ class ResSelector:
 
     ## No constraint on the atom
     def accept_atom(self, atom):
-        return 
+        return 1
     
     ## @}   
     
