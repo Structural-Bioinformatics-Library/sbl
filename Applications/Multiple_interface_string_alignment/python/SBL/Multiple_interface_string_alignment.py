@@ -188,6 +188,14 @@ class Chain_record_for_interface_string:
                     missing_res.append(residue['ssseq'])
                 else: # Else it's part of the present residues
                     present_res_names[residue['ssseq']] = Polypeptide.index_to_one(Polypeptide.three_to_index(residue.get_resname()))
+                    
+        # The explicit information for the missing residues doesn't include the residues outside the pdbfile_min_res and the pdbfile_max_res from the .pdb file. 
+        # Thus, we append to the missing res all the residues between pdbfile_min_res and self.min_id, and the residues between pdbfile_max_res and self.max_id
+        try :
+            pdbfile_min_res, pdbfile_max_res = min(list(present_res_names.keys())), max(list(present_res_names.keys()))
+            missing_res += [i for i in range(self.min_id, pdbfile_min_res) if self.min_id < pdbfile_min_res] + [i for i in range(pdbfile_max_res + 1, self.max_id) if pdbfile_max_res < self.max_id]
+        except: # No present residue
+            print('Error for %s' % str(self.name))
         self.present_res_names, self.missing_res = present_res_names, missing_res
         self.resolution = structure.header['resolution']
 
@@ -198,9 +206,9 @@ class Chain_record_for_interface_string:
         len_sequence = self.max_id - self.min_id
         sequence_as_list = ['-' for i in range(len_sequence + 1)]
         for i,res_id_idx in enumerate(self.res_interface_index):
-            sequence_as_list[res_id_idx - self.min_id] = self.res_interface_seq[i]
-
-        # Write down every missing res with '_'
+            if res_id_idx >= global_min_id and res_id_idx <= global_max_id : # The window might exclude some residues
+                sequence_as_list[res_id_idx - self.min_id] = self.res_interface_seq[i]
+            # Write down every missing res with '_'
         self.get_present_and_missing_res()
         for miss_res in self.missing_res:
             sequence_as_list[miss_res - self.min_id] = '_'
@@ -322,13 +330,16 @@ class MISA_chainid_group_processor:
     ## Compute the extreme indexes, which are the minimum from the min_idx of each chain, and the maximum of the max_dix of each chain
     def get_extreme_indexes(self):
         mins_id, maxs_id = [], [] # To record min_id and max_id from each record
-        for record in self.all_records:
-            if len(record.res_interface_index) > 0: # Filter some degenerate cases where the whole interface is missing
-                mins_id.append(record.min_id)
-                maxs_id.append(record.max_id)
-        self.extreme_indexes = (min(mins_id), max(maxs_id))
-        if self.window == None: # If no restriction on the display of the residue, we print from the min index up to the max index
-            self.window = self.extreme_indexes
+        if self.window != None:
+            self.extreme_indexes = self.window
+        else:
+            for record in self.all_records:
+                if len(record.res_interface_index) > 0: # Filter some degenerate cases where the whole interface is missing
+                    mins_id.append(record.min_id)
+                    maxs_id.append(record.max_id)
+            self.extreme_indexes = (min(mins_id), max(maxs_id))
+            self.window = self.extreme_indexes # If no restriction on the display of the residue, we print from the min index up to the max index
+            
         
     ## Create a string representation for the sequence of each chain of the MCGP
     def create_string_sequences(self):
