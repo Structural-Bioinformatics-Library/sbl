@@ -55,15 +55,15 @@ class MISA_input_specification_parser:
         with open(self.ifile, 'r') as ifile:
             lines = ifile.readlines()
             for line in lines:
-                if line[0] != '\n':
-                    re_window = re.compile("\[([\w, -._]+)\]") 
-                    rem = re_window.search(line)
-                    if rem:
-                        window_tuple = rem.group(1) # 'MISA_chain_id, begin_idx, end_idx'
-                        windows[window_tuple.split(', ')[0]] = (int(window_tuple.split(', ')[1]), int(window_tuple.split(', ')[2]))
-                    else: # Either a window spec, or an intervor spec on a line
-                        
-                        pdbfile = re.findall("^[\w\/\.\-]+", line)[0]
+                re_window = re.compile("\[([\w, -._]+)\]") 
+                rem = re_window.search(line)
+                if rem:
+                    window_tuple = rem.group(1) # 'MISA_chain_id, begin_idx, end_idx'
+                    windows[window_tuple.split(', ')[0]] = (int(window_tuple.split(', ')[1]), int(window_tuple.split(', ')[2]))
+                else: # Either a window spec, or an intervor spec on a line
+                    pdbfile_match = re.findall("^[\w\/\.\-]+", line) # Handle blank lines
+                    if len(pdbfile_match) > 0:
+                        pdbfile = pdbfile_match[0]
                         pdbid = pdbfile.split('/')[-1].split('.pdb')[0]
                         list_tuples = re.findall("\(\s*([\w\s,\-]+)\s*\)", line)
                         new_pdb_complex = defaultdict(list)
@@ -81,7 +81,6 @@ class MISA_input_specification_parser:
                             new_pdb_complex[key] = "".join(val)
                         if bound_status == 'b':
                             pdb_complexes[pdbid].append(new_pdb_complex)
-        print(windows)
         return file_specs, pdb_complexes, pdb_id2path, windows
 
     ## @}
