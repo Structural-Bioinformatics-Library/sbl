@@ -1070,7 +1070,7 @@ namespace SBL
 	("interface-viewer",
 	 boost::program_options::value<std::string>(&Self::s_molecular_viewer_name)->default_value("none"), "Viewer for the interfaces (vmd or pymol or none)")
 	("view-residues",
-	 boost::program_options::bool_switch(&Self::s_residues_viewer)->default_value(false)->implicit_value(true), "View residues contributing interface atoms--per chain--rather than the atoms themselves");
+	 boost::program_options::bool_switch(&Self::s_residues_viewer)->default_value(false)->implicit_value(true), "View the residues contributing interface atoms--per chain--rather than the atoms themselves");
       return options;
     }
 
