@@ -16,7 +16,7 @@ def create_string_representation(ifile, idir, pdir, odir, rdir, prefix,run_inter
 
 
 def main():
-    run_intervor=False
+    run_intervor=True
     results_directory = './results'
     ifile             = './data/ifile.txt'
     idir              = './intervor'

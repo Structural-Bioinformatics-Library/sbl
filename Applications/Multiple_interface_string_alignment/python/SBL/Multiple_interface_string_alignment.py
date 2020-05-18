@@ -293,7 +293,7 @@ class Intervor_output_parser:
             self.chain2tag[spec[1]] = spec[3]
             self.chain2partner[spec[1]] = (spec[0], spec[2])
     ## @}
-    ¨
+    
 ########################################################################################
 
 
