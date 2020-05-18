@@ -566,6 +566,16 @@ and heavy chains of IG for the VMD software
 <li> (optionally) the Voronoi tricolor interface colored by shelling order.</li>
 </ul>
 
+\sbl_begin{remark} 
+The programs dealing with atoms
+(\latex{\intervorEABW} and \latex{\intervorEIGAGW}) provide one more
+option for visualization under VMD: the option
+--view-residues indeed displays the residues contributing
+interface atoms rather than the Solvent Accessible balls of these
+atoms.  (Nb: mode set in Molecular_interfaces_module.hpp.)
+\sbl_end{remark}
+
+
 \section sec-intervor-algos Algorithms and Methods
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 

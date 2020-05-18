@@ -1069,8 +1069,8 @@ namespace SBL
 	 boost::program_options::bool_switch(&Self::s_interface_shelling)->default_value(false)->implicit_value(true), "Do the shelling of each non empty tricolor interface")
 	("interface-viewer",
 	 boost::program_options::value<std::string>(&Self::s_molecular_viewer_name)->default_value("none"), "Viewer for the interfaces (vmd or pymol or none)")
-	("interface-residues-viewer",
-	 boost::program_options::bool_switch(&Self::s_residues_viewer)->default_value(false)->implicit_value(true), "Select interface residues per chain rather than atoms for the viewer");
+	("view-residues",
+	 boost::program_options::bool_switch(&Self::s_residues_viewer)->default_value(false)->implicit_value(true), "View the residues contributing interface atoms--per chain--rather than the atoms themselves");
       return options;
     }
 
@@ -1643,7 +1643,7 @@ namespace SBL
 	      viewer << std::make_pair(oss.str().c_str(),
 				       std::make_pair((*jt).second.begin(), (*jt).second.end()));
 	      viewer.finalize_molecule();
-	      viewer.set_representation("vdw"); // "NewCartoon"
+	      viewer.set_representation("NewCartoon"); // "vdw"
 	      viewer.set_color("blue");
 	    }
 	}
@@ -1689,7 +1689,7 @@ namespace SBL
 	      viewer << std::make_pair(oss.str().c_str(),
 				       std::make_pair((*jt).second.begin(), (*jt).second.end()));
 	      viewer.finalize_molecule();
-	      viewer.set_representation("vdw"); // "NewCartoon"
+	      viewer.set_representation("NewCartoon"); // "vdw"
 	      viewer.set_color("red");
 	    }	  
 	}
