@@ -119,9 +119,9 @@ Creates a new PDB file containing the interface atoms extracted/found in a Chain
 xfc rename as  Extract_PDB_interface
 """
 class extract_PDB_interface:
-    def __init__(self, gci, rdir):
-        self.all_records = gci.all_records
-        self.res_ids_interface, self.sequence = list(gci.dic_consensus.keys()), list(gci.dic_consensus.values())
+    def __init__(self, mcgp, rdir):
+        self.all_records = mcgp.all_records
+        self.res_ids_interface, self.sequence = list(mcgp.dic_consensus.keys()), list(mcgp.dic_consensus.values())
         self.rdir = rdir
         self.rfdir = "%s/pdb-files" % rdir
         for dirs in [self.rdir, self.rfdir]:
@@ -251,17 +251,17 @@ class Compute_RMSD_Interface:
 
 ##################################################################################
 class Create_And_Compute_iRMSD:
-    def __init__(self,gci,rdir, prefix):
-        self.gci  = gci  # Group Chain Id cf sbl-intervor...-comparator
+    def __init__(self,mcgp,rdir, prefix):
+        self.mcgp  = mcgp  # Group Chain Id cf sbl-intervor...-comparator
         self.rdir = rdir # output directory
         self.prefix = prefix # Prefix for output filenames
 
     def run(self):
-        if len(self.gci.all_records) > 1: # More than 1 Chain_record_for_interface_string are necessary to compute a distance matrix
-            interface_extracter = extract_PDB_interface(self.gci, self.rdir)
+        if len(self.mcgp.all_records) > 1: # More than 1 Chain_record_for_interface_string are necessary to compute a distance matrix
+            interface_extracter = extract_PDB_interface(self.mcgp, self.rdir)
             interface_extracter.create_pdb_files()
-            len_interface = len(self.gci.dic_consensus.keys())
-            rmsd_computer = Compute_RMSD_Interface(len_interface, self.rdir, self.gci.all_records, self.prefix)
+            len_interface = len(self.mcgp.dic_consensus.keys())
+            rmsd_computer = Compute_RMSD_Interface(len_interface, self.rdir, self.mcgp.all_records, self.prefix)
             rmsd_computer.compute_rmsd()
 
 #################################################################################

@@ -22,5 +22,5 @@ parser.set_defaults(run_intervor=True)
 parser.add_argument('-idir', default='.',help="If --no_intervor, where the intervor output files should be located. Otherwise, where to create the intervor ouput files. ")
 
 args = parser.parse_args()
-proj = MISA.Project(args)
+proj = MISA.MISA_project(args)
 proj.run()

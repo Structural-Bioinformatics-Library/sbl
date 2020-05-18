@@ -169,7 +169,7 @@ class Chain_record_for_interface_string:
     ## \name Create the string representation of the sequence at the interface, including the secondary structure
     ## @{
     
-    ## Extend the sequence with "-", from the min of the min_id up to the max of the max_id of the Group_Chain_ID, so all sequences from the same Group_Chain_id have the same length
+    ## Extend the sequence with "-", from the min of the min_id up to the max of the max_id of the MISA_chainid_group_processor, so all sequences from the same Group_Chain_id have the same length
     def complete_sequence(self, global_min_id, global_max_id): # So all the sequences have the same length
         to_append_before, to_append_after = self.min_id - global_min_id, global_max_id - self.max_id
         self.sequence = to_append_before * "-" + self.sequence + to_append_after * "-"
@@ -267,43 +267,52 @@ class Chain_record_for_interface_string:
 ########################################################################################
 
 ##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::Multiple_interface_string_alignment::Intervor_output_parser ,
-##                            An intermediary class to record the output of intervor on a file (so possibly on several complexes)
-##                              file_specs[('6yla', 'b')] = [('antibody', 'H', 'heavy', 'heavychain'), ('antibody', 'L', 'light', 'lightchain') ('spike', 'E', 'rbd', 'rbm')... ], with bound_status = 'b' (for 'bound') if there is more than one different partner (here 'spike' and 'antibody' on the corresponding line of ifile, and bound_status = 'u' otherwise.
-    ## pdb_complexes['6yla'] = [{'antibody': 'HL', 'rbd' : 'E'},{'antibody': 'BC', 'rbd' : 'A'}...] (to handle cases when the same .pdb file contains several complexes)
-    ## A dictionnary : pdb_id2path['6lzg'] = '../data/pdb-data/6lzg.pdb'
+##                            An intermediary class to record the output(s) of intervor on a file (so possibly on several complexes)
+##                            Input parameters:
+##                              - pdbid (str) (example : '6lzg')
+##                              - list_specs (list of four-tuples) : [('A', 'H', 'heavy', 'heavychain'), ('A', 'L', 'light', 'lightchain') ('B', 'E', 'rbd', 'rbm')... ]
 ##                       }
+
+# Intervor_output_parser will be denoted as IOP
 class Intervor_output_parser:
+    
+    ## \name Init method
+    ## @{
     def __init__(self, pdbid, list_specs):
         self.bound = False # A flag to record if the structure is bound : default = No
         self.pdbid = pdbid # '6yla'
-        self.pdb_complexes = [] # [{A: 'CD', 'B' : 'E'},{A: 'FG', 'B' : 'H'}...] where A1 = C, A2 = D and B1 = E, (and so on if toto.pdb contains several homologous complexes)
-        self.partner2chain = defaultdict(list) # partner2chain['A'] = ['C','D']
-        self.chainid2chain = defaultdict(list) # chainid2chain['A1'] = ['C','D']
-        self.chain2partner = {} # chain2partner['C'] = (A, A1)
-        self.chain2tag = {} # chain2tag['C'] = 'bound'
-        self.chain2record = {} # chain2record['C'] = Chain_record_for_interface_string(...)
-        for spec in list_specs: # spec = (partner_id, chain_name, MISA_chain_id, tag)
+        self.pdb_complexes = [] # [{A: 'HL', 'B' : 'E'}, {A: 'BC', 'B' : 'A'}] (6yla.pdb contains two homologous complexes)
+        self.partner2chain = defaultdict(list) # partner2chain['A'] = ['H','L']
+        self.chainid2chain = defaultdict(list) # chainid2chain['heavy'] = ['H','B']
+        self.chain2partner = {} # chain2partner['H'] = (A, heavy)
+        self.chain2tag = {} # chain2tag['H'] = 'heavychain'
+        self.chain2record = {} # chain2record['H'] = Chain_record_for_interface_string(...)
+        for spec in list_specs: # spec = (intervor_partner_id, chain_name, MISA_chain_id, tag)
             self.partner2chain[spec[0]].append(spec[1])
             self.chainid2chain[spec[2]].append(spec[1])
             self.chain2tag[spec[1]] = spec[3]
             self.chain2partner[spec[1]] = (spec[0], spec[2])
-
+    ## @}
+    ¨
 ########################################################################################
 
-#gather all
 
-#misa_chainid
-"""
+##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::Multiple_interface_string_alignment::MISA_chainid_group_processor ,
+##                            Groups all chains sharing the same MISA chainid (= homologous chains) -- see paper, and process them as a batch.
+##                            Input parameters:
+##                              - MISA_chain_id (str) the MISA_chain_identifier, used (cf. the paper). Example 'rbd'
+##                              - prefix (str) Prefix for the output filenames 
+##                              - window (2-tuple of int) : the range of aa to which the display of the aa from the chains of the MISA_chainid_group_processor index is restricted. Example (410, 503)
+##                          }    
 
-xfc rename as MISA_chainid_group_processor
-Groups all chains sharing the same MISA chainid -- see paper, and process them as a batch.
-todo: make sure to define MISA chainid in the paper
-"""
-
-
-class Group_Chain_ID:
+# MISA_chainid_group_processor will be denoted as MCGP 
+class MISA_chainid_group_processor:
+    
+    ## \name Initialization of the different fields
+    ## @{
+    
     def __init__(self, MISA_chain_id, prefix, window=None):
-        self.MISA_chain_id = MISA_chain_id # A1
+        self.MISA_chain_id = MISA_chain_id # 'rbd'
         self.prefix = prefix # Prefix for the output filenames
         self.window = window # None or (min_idx, max_idx)
         self.extreme_indexes = (0,0) # min_id and max_id among all the Chain_record_for_interface_strings from all_records
@@ -311,6 +320,7 @@ class Group_Chain_ID:
         self.dic_consensus = {} # _{417 : ARG, 420 : LYS,...} <=> at position 417, ARG is the most frequent residue, at position 420 it's LYS ...
         self.equal_records = defaultdict(list) # {'record_name_A':['record_name_B',...]} <=> these records have the same output
 
+    ## Compute the extreme indexes, which are the minimum from the min_idx of each chain, and the maximum of the max_dix of each chain
     def get_extreme_indexes(self):
         mins_id, maxs_id = [], [] # To record min_id and max_id from each record
         for record in self.all_records:
@@ -321,12 +331,13 @@ class Group_Chain_ID:
         if self.window == None: # If no restriction on the display of the residue, we print from the min index up to the max index
             self.window = self.extreme_indexes
         
-        
+    ## Create a string representation for the sequence of each chain of the MCGP
     def create_string_sequences(self):
         for record in self.all_records:
             record.create_string_sequence(self.dic_consensus, self.extreme_indexes[0], self.extreme_indexes[1])
 
 
+    ## Identify Chain_record_for_interface_string with identical display, and record them in self.equal_records as follow : {representant_record.name : [names, from, all, identical, records]}
     def gather_equal_records(self):
         # We wish to identify identical records, and record them as follow in equal_records: {representant_record.name : [names, from, all, identical, records]}
         all_pair_names = []
@@ -337,14 +348,16 @@ class Group_Chain_ID:
                 self.equal_records[pair[0].name].append(pair[1].name)
 
 
+    ## Create the field self.secondary_structure for each of the Chain_record_for_interface_string
     def add_secondary_structure(self):
         for record in self.all_records:
             record.extract_secondary_structure()
 
+## @}
+## \name Create output files
+## @{
 
-#### Create output files
-
-
+    ## Create the header of the html, containing the legend and the color encoding
     def header_html(self):
         # Create the header from the HTML file, including color correspondence with the secondary structure, and the associated legend
         dic_legend = {'H' : '4-turn helix', 'B' : 'Isolated beta-bridge residue', 'E' : 'Extended strand', 'G' : '3-turn helix', 'I' : '5-turn helix', 'T' : 'Hydrogen bonded turn', 'S' : 'Bend', 'N' : 'Other', 'M' : 'Missing Residue'}
@@ -366,7 +379,7 @@ class Group_Chain_ID:
         ender  = '\n</pre>\n </body>\n</html>'
         return "".join(header), ender
 
-
+    ## Adjust the spacing for the different Chain_record_for_interface_string.name , and call the different funtions necessary to create the output files 
     def create_output_files(self, odir):
         self.gather_equal_records()
         # First compute some formating parameters (like spacing and record names)
@@ -384,13 +397,16 @@ class Group_Chain_ID:
         # Then create the new pdf and html files
         self.generate_html_pdf(dic_between_space, len_align, odir)
 
+    
+    ## Round up an integer to the nearest upper ten
     @staticmethod
-    def roundupperten(x): # Helper function to round up an interger to the nearest upper ten
+    def roundupperten(x): 
         return x if x % 10 == 0 else x + 10 - x % 10
 
-    def create_block_sequences(self, html_string, dic_between_space, begin_idx, end_idx):
-        # Display a block of i-string alignment from begin_idx up to end_idx
 
+    ## Display a block of i-string alignment from a beginning index (begin_idx) up to an end index (end_idx)
+    def create_block_sequences(self, html_string, dic_between_space, begin_idx, end_idx):
+       
         # Display of the index
         index_list, marquer_list = [], [] # To indicate the index from 1 residue out of ten, and point him with a '|'
         if end_idx < begin_idx + len(str(begin_idx)):
@@ -438,7 +454,7 @@ class Group_Chain_ID:
 
         return html_string
 
-
+    ## Create both html and pdf files
     def generate_html_pdf(self, dic_between_space, len_align, odir):
         header, ender = self.header_html()
 
@@ -474,24 +490,31 @@ class Group_Chain_ID:
         html.write_pdf(
         "%s/%s-%s_string_alignment_interface.pdf" % (odir, self.prefix, self.MISA_chain_id), stylesheets=[css],
         font_config=font_config)
+    ## @}
+    
+    
+##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::Multiple_interface_string_alignment::MISA_project ,
+##                            Main class, handle the calls to the different steps of the script.
+##                            Input parameters:
+##                              - args : cf --sbl-multiple_interface_string_alignment for the details of args
+##                          }   
 
-
-"""
-xfc rename as MISA_project
-todo: make sure steps are coherent with those in the latex
-"""
-
-class Project:
+class MISA_project:
+    
+    ## \name Init 
+    ## @{
     def __init__(self, args):
         self.pdir, self.odir, self.ifile, self.idir, self.rdir = args.pdir, args.odir, args.ifile, args.idir, args.rdir
         self.run_intervor = args.run_intervor # A boolean to decide if intervor must be recomputed
         self.prefix = args.prefix # A prefix to put on outputfiles, default is ""
-        self.all_irp = [] # To record all the Intervor_output_parser -> intermediary step before converting them to Group_Chain_ID
-        self.all_gci = {} # all_gci['A1'] = Group_Chain_ID('A1') To record all the Group_Chain_ID : allow to pdb_complex structure by same chain_ID
+        self.all_irp = [] # To record all the Intervor_output_parser -> intermediary step before converting them to MISA_chainid_group_processor
+        self.all_mcgp = {} # all_mcgp['A1'] = MISA_chainid_group_processor('A1') To record all the MISA_chainid_group_processor : allow to pdb_complex structure by same chain_ID
         self.pdb_id2path = {} # pdb_id2path['6lzg'] = '../data/pdb-data/6lzg.pdb'
         self.windows = {} # windows['rbd'] = (410, 503)
-        self.all_MISA_chain_ids = [] # ['A1', 'A2', 'B1']
-
+        self.all_MISA_chain_ids = [] # ['rbd', 'ace2']
+        
+    ## @}
+    ## \name Extract the sequence
 ############### First step : Extract the sequence at the interface for each chain of each file
 
     def extract_interfacial_amino_acids(self, file_specs, pdb_complexes, intrvr_files):
@@ -507,7 +530,7 @@ class Project:
 
         for pdbid in unbound_files:
             irp = Intervor_output_parser(pdbid, file_specs[(pdbid,'u')])
-            self.create_unbound_gci(irp)
+            self.create_unbound_mcgp(irp)
 
 
 #### Following function are used to create records from Intervor_output_parser
@@ -551,28 +574,28 @@ class Project:
         return irp
 
 
-#### It's more practical to gather Chain_record_for_interface_strings by Chain ID rather than by original file : we translate IRP into GCI
-#xfc: explain somewhere the acronyms IRP and GCI
+#### It's more practical to gather Chain_record_for_interface_strings by Chain ID rather than by original file : we translate IRP into MCGP
+#xfc: explain somewhere the acronyms IRP and MCGP
     def gather_by_MISA_chain_ids(self):
         # First we recall all the different possible chain ids (A1, A2,..)
         partner_MISA_chain_ids = set([irp.chain2partner[key][1] for irp in self.all_irp for key in irp.chain2partner.keys()])
         self.all_MISA_chain_ids = list(partner_MISA_chain_ids)
         for MISA_chain_id in self.all_MISA_chain_ids:
             if MISA_chain_id in self.windows.keys(): # If the user has specified a special window for the display of the residues
-                gci = Group_Chain_ID(MISA_chain_id, self.prefix, self.windows[MISA_chain_id])
+                mcgp = MISA_chainid_group_processor(MISA_chain_id, self.prefix, self.windows[MISA_chain_id])
             else:
-                gci = Group_Chain_ID(MISA_chain_id, self.prefix)
+                mcgp = MISA_chainid_group_processor(MISA_chain_id, self.prefix)
             for irp in self.all_irp:
                 for record in [ irp.chain2record[chain] for chain in irp.chainid2chain[MISA_chain_id]]:
                     if record.MISA_chain_id == MISA_chain_id:
-                        gci.all_records.append(record)
-            self.all_gci[MISA_chain_id] = gci
+                        mcgp.all_records.append(record)
+            self.all_mcgp[MISA_chain_id] = mcgp
 
 
-#### We extract consensus sequence for each GCI
+#### We extract consensus sequence for each MCGP
 
     def create_dic_consensus(self):
-        # We initialize the dic for each of the GCI = each of the chain ids
+        # We initialize the dic for each of the MCGP = each of the chain ids
         dic_occurence, dic_consensus = {}, {}
         for MISA_chain_id in self.all_MISA_chain_ids:
             dic_occurence[MISA_chain_id] = defaultdict(list)
@@ -586,38 +609,38 @@ class Project:
         for MISA_chain_id in self.all_MISA_chain_ids:
             for res_id in dic_occurence[MISA_chain_id].keys(): # We record only the most frequent aa
                 aminoacids = sorted(list(set(dic_occurence[MISA_chain_id][res_id])))
-                self.all_gci[MISA_chain_id].dic_consensus[res_id] = max(aminoacids, key=dic_occurence[MISA_chain_id][res_id].count) # The most common aa at this position, converted in 1-letter code
+                self.all_mcgp[MISA_chain_id].dic_consensus[res_id] = max(aminoacids, key=dic_occurence[MISA_chain_id][res_id].count) # The most common aa at this position, converted in 1-letter code
 
 
-#### For unbound files, we compare their sequence with the consensus sequence at interface, and directly create appropriate GCIs
+#### For unbound files, we compare their sequence with the consensus sequence at interface, and directly create appropriate MCGPs
 
-    def create_unbound_gci(self, irp):
+    def create_unbound_mcgp(self, irp):
         for chain in irp.chain2tag.keys():
             MISA_chain_id = irp.chain2partner[chain][1]
-            ref_index = list(self.all_gci[MISA_chain_id].dic_consensus.keys()) # [417, ... ]
-            self.all_gci[MISA_chain_id].all_records.append(self.create_record_from_res_index(irp, chain, ref_index))
+            ref_index = list(self.all_mcgp[MISA_chain_id].dic_consensus.keys()) # [417, ... ]
+            self.all_mcgp[MISA_chain_id].all_records.append(self.create_record_from_res_index(irp, chain, ref_index))
 
 
 ############### Second step : Harmonize the different records (by MISA_chain_id), and add the information about the missing residues and the secondary structure
 
     def harmonize_records(self):
         for MISA_chain_id in self.all_MISA_chain_ids:
-            self.all_gci[MISA_chain_id].get_extreme_indexes()
-            self.all_gci[MISA_chain_id].create_string_sequences()
-            self.all_gci[MISA_chain_id].add_secondary_structure()
+            self.all_mcgp[MISA_chain_id].get_extreme_indexes()
+            self.all_mcgp[MISA_chain_id].create_string_sequences()
+            self.all_mcgp[MISA_chain_id].add_secondary_structure()
 
 ############### Third step : Create one HTML and one PDF colored file for each MISA_chain_id
 
     def create_output_files(self):
         for MISA_chain_id in self.all_MISA_chain_ids:
-            self.all_gci[MISA_chain_id].create_output_files(self.odir)
+            self.all_mcgp[MISA_chain_id].create_output_files(self.odir)
 
 ############### Fourth step : Compute the i-rmsd for each MISA_chain_id
 
     def compute_irmsd(self):
         for MISA_chain_id in self.all_MISA_chain_ids:
             print(self.prefix)
-            irmsd.Create_And_Compute_iRMSD(self.all_gci[MISA_chain_id], self.rdir, self.prefix).run()
+            irmsd.Create_And_Compute_iRMSD(self.all_mcgp[MISA_chain_id], self.rdir, self.prefix).run()
 
 ############### Global run
     def run(self):
