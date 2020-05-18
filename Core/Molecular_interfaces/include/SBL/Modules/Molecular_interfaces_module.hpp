@@ -1643,7 +1643,7 @@ namespace SBL
 	      viewer << std::make_pair(oss.str().c_str(),
 				       std::make_pair((*jt).second.begin(), (*jt).second.end()));
 	      viewer.finalize_molecule();
-	      viewer.set_representation("vdw"); // "NewCartoon"
+	      viewer.set_representation("NewCartoon"); // "vdw"
 	      viewer.set_color("blue");
 	    }
 	}
@@ -1689,7 +1689,7 @@ namespace SBL
 	      viewer << std::make_pair(oss.str().c_str(),
 				       std::make_pair((*jt).second.begin(), (*jt).second.end()));
 	      viewer.finalize_molecule();
-	      viewer.set_representation("vdw"); // "NewCartoon"
+	      viewer.set_representation("NewCartoon"); // "vdw"
 	      viewer.set_color("red");
 	    }	  
 	}
