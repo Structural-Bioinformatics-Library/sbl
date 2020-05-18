@@ -41,38 +41,48 @@ class MISA_input_specification_parser:
         self.run_intervor = run_intervor # bool
 
     
-    ## Parse the ifile and return three python dictionaries file_specs, pdb_complexes and pdb_id2path
+    ## Parse the ifile and return four python dictionaries file_specs, pdb_complexes and pdb_id2path
     ## file_specs[('6yla', 'b')] = [('antibody', 'H', 'heavy', 'heavychain'), ('antibody', 'L', 'light', 'lightchain') ('spike', 'E', 'rbd', 'rbm')... ], with bound_status = 'b' (for 'bound') if there is more than one different partner (here 'spike' and 'antibody' on the corresponding line of ifile, and bound_status = 'u' otherwise.
     ## pdb_complexes['6yla'] = [{'antibody': 'HL', 'rbd' : 'E'},{'antibody': 'BC', 'rbd' : 'A'}...] (to handle cases when the same .pdb file contains several complexes)
-    ## A dictionnary : pdb_id2path['6lzg'] = '../data/pdb-data/6lzg.pdb'
+    ## pdb_id2path['6lzg'] = '../data/pdb-data/6lzg.pdb'
+    ## windows['rbd'] = (410, 523)
     def parse_txt(self):
         file_specs = defaultdict(list) 
         pdb_complexes = defaultdict(list) 
-        pdb_id2path = {} 
+        pdb_id2path = {}
+        windows = {} #
         # Parse the .txt ifile as described if the header
         with open(self.ifile, 'r') as ifile:
             lines = ifile.readlines()
             for line in lines:
                 if line[0] != '\n':
-                    pdbfile = re.findall("^[\w\/\.\-]+", line)[0]
-                    pdbid = pdbfile.split('/')[-1].split('.pdb')[0]
-                    list_tuples = re.findall("\(\s*([\w\s,\-]+)\s*\)", line)
-                    new_pdb_complex = defaultdict(list)
-                    for i,tple_str in enumerate(list_tuples):
-                        splitted_tuple = tple_str.split(', ') # [partner_id, chain_name, MISA_chain_id, tag]
-                        new_pdb_complex[splitted_tuple[0]].append(splitted_tuple[1])
-                    bound_status = 'u' # Default is unbound
-                    if len(new_pdb_complex.keys()) >= 2: # bound
-                        bound_status = 'b'
-                    for i,tple_str in enumerate(list_tuples):
-                        splitted_tuple = tple_str.split(', ') # [partner_id, chain_name, MISA_chain_id, tag]
-                        file_specs[(pdbid,bound_status)].append(tuple(splitted_tuple))
-                    pdb_id2path[pdbid] = pdbfile
-                    for key,val in new_pdb_complex.items():
-                        new_pdb_complex[key] = "".join(val)
-                    if bound_status == 'b':
-                        pdb_complexes[pdbid].append(new_pdb_complex)
-        return file_specs, pdb_complexes, pdb_id2path
+                    re_window = re.compile("\[([\w, -._]+)\]") 
+                    rem = re_window.search(line)
+                    if rem:
+                        window_tuple = rem.group(1) # 'MISA_chain_id, begin_idx, end_idx'
+                        windows[window_tuple.split(', ')[0]] = (int(window_tuple.split(', ')[1]), int(window_tuple.split(', ')[2]))
+                    else: # Either a window spec, or an intervor spec on a line
+                        
+                        pdbfile = re.findall("^[\w\/\.\-]+", line)[0]
+                        pdbid = pdbfile.split('/')[-1].split('.pdb')[0]
+                        list_tuples = re.findall("\(\s*([\w\s,\-]+)\s*\)", line)
+                        new_pdb_complex = defaultdict(list)
+                        for i,tple_str in enumerate(list_tuples):
+                            splitted_tuple = tple_str.split(', ') # [partner_id, chain_name, MISA_chain_id, tag]
+                            new_pdb_complex[splitted_tuple[0]].append(splitted_tuple[1])
+                        bound_status = 'u' # Default is unbound
+                        if len(new_pdb_complex.keys()) >= 2: # bound
+                            bound_status = 'b'
+                        for i,tple_str in enumerate(list_tuples):
+                            splitted_tuple = tple_str.split(', ') # [partner_id, chain_name, MISA_chain_id, tag]
+                            file_specs[(pdbid,bound_status)].append(tuple(splitted_tuple))
+                        pdb_id2path[pdbid] = pdbfile
+                        for key,val in new_pdb_complex.items():
+                            new_pdb_complex[key] = "".join(val)
+                        if bound_status == 'b':
+                            pdb_complexes[pdbid].append(new_pdb_complex)
+        print(windows)
+        return file_specs, pdb_complexes, pdb_id2path, windows
 
     ## @}
     ## \name Run Intervor
@@ -110,14 +120,14 @@ class MISA_input_specification_parser:
     ## \name Run the parsing from all the input data
     ## @{
 
-    ## Parse ifile, parse intervor output data (if requested (--run_intervor == True), intervor ouput data are (re)computed)
+    ## Parse ifile, parse intervor output data if --no_intervor, otherwise intervor ouput data are (re)computed)
     def run(self):
-        file_specs, pdb_complexes, pdb_id2path = self.parse_txt()
+        file_specs, pdb_complexes, pdb_id2path, windows = self.parse_txt()
         if self.run_intervor:
             print('running intervor')
             self.run_intervor_calculation(file_specs, pdb_complexes, pdb_id2path)
         intrvr_files = self.parse_intervor_filenames()
-        return file_specs, pdb_complexes, pdb_id2path, intrvr_files
+        return file_specs, pdb_complexes, pdb_id2path, windows, intrvr_files
     
     ## @}
 ########################################################################################
@@ -257,8 +267,8 @@ class Chain_record_for_interface_string:
 ########################################################################################
 
 ##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::Multiple_interface_string_alignment::Intervor_output_parser ,
-##                            An intermediary
-    ## file_specs[('6yla', 'b')] = [('antibody', 'H', 'heavy', 'heavychain'), ('antibody', 'L', 'light', 'lightchain') ('spike', 'E', 'rbd', 'rbm')... ], with bound_status = 'b' (for 'bound') if there is more than one different partner (here 'spike' and 'antibody' on the corresponding line of ifile, and bound_status = 'u' otherwise.
+##                            An intermediary class to record the output of intervor on a file (so possibly on several complexes)
+##                              file_specs[('6yla', 'b')] = [('antibody', 'H', 'heavy', 'heavychain'), ('antibody', 'L', 'light', 'lightchain') ('spike', 'E', 'rbd', 'rbm')... ], with bound_status = 'b' (for 'bound') if there is more than one different partner (here 'spike' and 'antibody' on the corresponding line of ifile, and bound_status = 'u' otherwise.
     ## pdb_complexes['6yla'] = [{'antibody': 'HL', 'rbd' : 'E'},{'antibody': 'BC', 'rbd' : 'A'}...] (to handle cases when the same .pdb file contains several complexes)
     ## A dictionnary : pdb_id2path['6lzg'] = '../data/pdb-data/6lzg.pdb'
 ##                       }
@@ -292,9 +302,10 @@ todo: make sure to define MISA chainid in the paper
 
 
 class Group_Chain_ID:
-    def __init__(self, MISA_chain_id, prefix):
+    def __init__(self, MISA_chain_id, prefix, window=None):
         self.MISA_chain_id = MISA_chain_id # A1
         self.prefix = prefix # Prefix for the output filenames
+        self.window = window # None or (min_idx, max_idx)
         self.extreme_indexes = (0,0) # min_id and max_id among all the Chain_record_for_interface_strings from all_records
         self.all_records = [] # [Chain_record_for_interface_string(...), Chain_record_for_interface_string(...),..]
         self.dic_consensus = {} # _{417 : ARG, 420 : LYS,...} <=> at position 417, ARG is the most frequent residue, at position 420 it's LYS ...
@@ -307,8 +318,10 @@ class Group_Chain_ID:
                 mins_id.append(record.min_id)
                 maxs_id.append(record.max_id)
         self.extreme_indexes = (min(mins_id), max(maxs_id))
-
-
+        if self.window == None: # If no restriction on the display of the residue, we print from the min index up to the max index
+            self.window = self.extreme_indexes
+        
+        
     def create_string_sequences(self):
         for record in self.all_records:
             record.create_string_sequence(self.dic_consensus, self.extreme_indexes[0], self.extreme_indexes[1])
@@ -431,23 +444,25 @@ class Group_Chain_ID:
 
         # Full length sequence in one time
         html_string = [header]
-        html_string = self.create_block_sequences(html_string, dic_between_space, self.extreme_indexes[0], self.extreme_indexes[1] + 1)
+        html_string = self.create_block_sequences(html_string, dic_between_space, self.window[0], self.window[1]+1)
         html_string.append(ender)
         with open("%s/%s-%s_string_alignment_interface.html" % (odir, self.prefix, self.MISA_chain_id), 'w') as html_file:
             html_file.write("".join(html_string))
 
-        # Splitted sequence, for printing reasons
+        # Splitted sequence, for printing purpose
         html_string = [header]
-        begin_idx, end_idx = self.extreme_indexes[0],min(self.extreme_indexes[0] + len_align, self.extreme_indexes[1]+1) # Portion of sequence currently translated
-        for portion in range( math.ceil(((self.extreme_indexes[1]+1)-self.extreme_indexes[0]) / len_align) ):
+        begin_idx, end_idx = self.extreme_indexes[0],min(self.window[0] + len_align, self.window[1]+1) # Portion of sequence currently translated
+        for portion in range( math.ceil(((self.window[1]+1)-self.window[0]) / len_align) ):
             html_string = self.create_block_sequences(html_string, dic_between_space, begin_idx, end_idx)
             begin_idx += len_align
             end_idx    = min(end_idx + len_align, self.extreme_indexes[1] + 1)
         html_string.append(ender)
 
-        # Provisory
+        """
+        # To get the same splitted display as the .pdf file, but in .html format
         with open("%s/%s-%s_splitted_string_alignment_interface.html" % (odir, self.prefix, self.MISA_chain_id), 'w') as html_file:
             html_file.write("".join(html_string))
+        """
 
         font_config = FontConfiguration()
         html = HTML(string="".join(html_string))
@@ -474,6 +489,7 @@ class Project:
         self.all_irp = [] # To record all the Intervor_output_parser -> intermediary step before converting them to Group_Chain_ID
         self.all_gci = {} # all_gci['A1'] = Group_Chain_ID('A1') To record all the Group_Chain_ID : allow to pdb_complex structure by same chain_ID
         self.pdb_id2path = {} # pdb_id2path['6lzg'] = '../data/pdb-data/6lzg.pdb'
+        self.windows = {} # windows['rbd'] = (410, 503)
         self.all_MISA_chain_ids = [] # ['A1', 'A2', 'B1']
 
 ############### First step : Extract the sequence at the interface for each chain of each file
@@ -542,7 +558,10 @@ class Project:
         partner_MISA_chain_ids = set([irp.chain2partner[key][1] for irp in self.all_irp for key in irp.chain2partner.keys()])
         self.all_MISA_chain_ids = list(partner_MISA_chain_ids)
         for MISA_chain_id in self.all_MISA_chain_ids:
-            gci = Group_Chain_ID(MISA_chain_id, self.prefix)
+            if MISA_chain_id in self.windows.keys(): # If the user has specified a special window for the display of the residues
+                gci = Group_Chain_ID(MISA_chain_id, self.prefix, self.windows[MISA_chain_id])
+            else:
+                gci = Group_Chain_ID(MISA_chain_id, self.prefix)
             for irp in self.all_irp:
                 for record in [ irp.chain2record[chain] for chain in irp.chainid2chain[MISA_chain_id]]:
                     if record.MISA_chain_id == MISA_chain_id:
@@ -605,7 +624,7 @@ class Project:
         # pdb.set_trace()
         # Parse input data
         isp = MISA_input_specification_parser(self.ifile, self.idir, self.run_intervor)
-        file_specs, pdb_complexes, self.pdb_id2path, intrvr_files = isp.run()
+        file_specs, pdb_complexes, self.pdb_id2path, self.windows, intrvr_files = isp.run()
 
         self.extract_interfacial_amino_acids(file_specs, pdb_complexes, intrvr_files)
         self.harmonize_records()

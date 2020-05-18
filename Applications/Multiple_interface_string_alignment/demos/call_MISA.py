@@ -12,7 +12,6 @@ def create_string_representation(ifile, idir, pdir, odir, rdir, prefix,run_inter
     if not run_intervor:
         cmd += " --no_intervor"
     print(cmd)
-    sys.exit()
     os.system(cmd)
 
 

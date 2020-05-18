@@ -32,8 +32,8 @@ class ResSelector:
     Output:
     """
 
-    def __init__(self, chain_id, res_ids_interface):
-        self.chain_id = chain_id # 'A'
+    def __init__(self, MISA_chain_id, res_ids_interface):
+        self.MISA_chain_id = MISA_chain_id # 'A'
         self.res_ids_interface = res_ids_interface # [417, 455, ... ]
 
     def accept_model(self, model):
@@ -42,7 +42,7 @@ class ResSelector:
 
     def accept_chain(self, chain):
         """Verify if chain match one of the chain identifiers."""
-        if chain.get_id() == self.chain_id:
+        if chain.get_id() == self.MISA_chain_id:
             return 1
         else:
             return 0
@@ -169,7 +169,7 @@ class Compute_RMSD_Interface:
         self.get_files() # One file per chain : ['./pdb-files/A-6vsb.pdb', ... ]
         self.len_ref = len_ref
         self.dic_state = {"%s-%s" %(record.chain, record.pdbid):record.tag for record in all_records}
-        self.chain_id = all_records[0].chain_id # A1 for example
+        self.MISA_chain_id = all_records[0].MISA_chain_id # A1 for example
         self.pairwise_results = []
 
 
@@ -243,7 +243,7 @@ class Compute_RMSD_Interface:
                     if i== j:
                         distance_matrix[i][i] = 0 # Sometimes, it's 10e-15, which is a problem for the dendrogram...
 
-            title = "%s-%s_interface_with_grainmode_%s_with_%s_residues_ref" % (self.prefix, self.chain_id, str(grainmode), str(self.len_ref))
+            title = "%s-%s_interface_with_grainmode_%s_with_%s_residues_ref" % (self.prefix, self.MISA_chain_id, str(grainmode), str(self.len_ref))
             Tools.record_distance_matrix(title, distance_matrix, labels, "%s/%s" %(self.rdir,self.rmdir))
             Tools.record_distance_matrix(title, alignment_matrix, labels, "%s/%s" % (self.rdir,self.radir), fmt='g')
             self.plot_dendrogram(title, distance_matrix, labels.copy(),method='average')
@@ -257,7 +257,7 @@ class Create_And_Compute_iRMSD:
         self.prefix = prefix # Prefix for output filenames
 
     def run(self):
-        if len(self.gci.all_records) > 1: # More than 1 Record are necessary to compute a distance matrix
+        if len(self.gci.all_records) > 1: # More than 1 Chain_record_for_interface_string are necessary to compute a distance matrix
             interface_extracter = extract_PDB_interface(self.gci, self.rdir)
             interface_extracter.create_pdb_files()
             len_interface = len(self.gci.dic_consensus.keys())

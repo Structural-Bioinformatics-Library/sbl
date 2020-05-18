@@ -19,7 +19,7 @@ feature_parser = parser.add_mutually_exclusive_group(required=False)
 feature_parser.add_argument('--no_intervor', dest='run_intervor', default=True, action='store_false',help= 'Do not run intervor -- default is true')
 
 parser.set_defaults(run_intervor=True)
-parser.add_argument('-idir', default='.',help="If --run_intervor is True, where to create the intervor ouput files. Otherwise, where the intervor output files should be located.")
+parser.add_argument('-idir', default='.',help="If --no_intervor, where the intervor output files should be located. Otherwise, where to create the intervor ouput files. ")
 
 args = parser.parse_args()
 proj = MISA.Project(args)

@@ -1,3 +1,5 @@
+[rbd, 410, 460]
+[ace2, 21, 90]
 ./data/6m17.pdb (A, E, rbd, bound) (B, B, ace2, bound)
 ./data/6m17.pdb (A, F, rbd, bound) (B, D, ace2, bound)
 ./data/6vyb.pdb (A, A, rbd, unbound) (A, B, rbd, unbound) (A, C, rbd, unbound)
