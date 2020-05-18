@@ -507,38 +507,42 @@ class MISA_project:
         self.pdir, self.odir, self.ifile, self.idir, self.rdir = args.pdir, args.odir, args.ifile, args.idir, args.rdir
         self.run_intervor = args.run_intervor # A boolean to decide if intervor must be recomputed
         self.prefix = args.prefix # A prefix to put on outputfiles, default is ""
-        self.all_irp = [] # To record all the Intervor_output_parser -> intermediary step before converting them to MISA_chainid_group_processor
+        self.all_iop = [] # To record all the Intervor_output_parser -> intermediary step before converting them to MISA_chainid_group_processor
         self.all_mcgp = {} # all_mcgp['A1'] = MISA_chainid_group_processor('A1') To record all the MISA_chainid_group_processor : allow to pdb_complex structure by same chain_ID
         self.pdb_id2path = {} # pdb_id2path['6lzg'] = '../data/pdb-data/6lzg.pdb'
         self.windows = {} # windows['rbd'] = (410, 503)
         self.all_MISA_chain_ids = [] # ['rbd', 'ace2']
         
     ## @}
-    ## \name Extract the sequence
-############### First step : Extract the sequence at the interface for each chain of each file
+    ## \name Preprocessing of the data
+    ## @{
 
+# First step : After reading the input data, create one Chain_record_for_interface_string for each chain, and gather them by MISA_chain_id, into MCGP
+
+    ## Extract the sequence at the interface for each chain of each file
     def extract_interfacial_amino_acids(self, file_specs, pdb_complexes, intrvr_files):
         bound_files   = [pdbid for (pdbid,bound_status) in file_specs.keys() if bound_status == 'b']
         unbound_files = [pdbid for (pdbid,bound_status) in file_specs.keys() if bound_status == 'u']
         for pdbid in bound_files:
-            irp = Intervor_output_parser(pdbid, file_specs[(pdbid,'b')])
-            self.all_irp.append( self.parse_intervor_output(irp, pdb_complexes) )
+            iop = Intervor_output_parser(pdbid, file_specs[(pdbid,'b')])
+            self.all_iop.append( self.parse_intervor_output(iop, pdb_complexes) )
 
 
         self.gather_by_MISA_chain_ids()
         self.create_dic_consensus()
 
         for pdbid in unbound_files:
-            irp = Intervor_output_parser(pdbid, file_specs[(pdbid,'u')])
-            self.create_unbound_mcgp(irp)
+            iop = Intervor_output_parser(pdbid, file_specs[(pdbid,'u')])
+            self.create_unbound_mcgp(iop)
 
 
-#### Following function are used to create records from Intervor_output_parser
+# Following functions are used to create Chain_record_for_interface_strings from Intervor_output_parser
 
-    def create_record_from_res_index(self, irp, chain, res_index):
+    ## Create a Chain_record_for_interface_string from one chain of an Intervor_output_parser
+    def create_record_from_res_index(self, iop, chain, res_index):
         # Select all the present residues among the residues listed in res_index
         p = PDBParser(QUIET=True)
-        structure = p.get_structure('structure', self.pdb_id2path[irp.pdbid])
+        structure = p.get_structure('structure', self.pdb_id2path[iop.pdbid])
         res_interface_index, res_interface_seq = [], []
         for resid in res_index:
             try: # if resid does exist
@@ -547,53 +551,56 @@ class MISA_project:
                 res_interface_index.append(resid)
             except:
                 pass
-        return Chain_record_for_interface_string(irp.pdbid, self.pdb_id2path[irp.pdbid], chain, irp.chain2partner[chain][1], irp.chain2tag[chain], res_interface_index, res_interface_seq, irp.bound)
+        return Chain_record_for_interface_string(iop.pdbid, self.pdb_id2path[iop.pdbid], chain, iop.chain2partner[chain][1], iop.chain2tag[chain], res_interface_index, res_interface_seq, iop.bound)
 
 
-#### For bound files, we use sbl-intervor-ABW-atomic-interface-string.py to extract interface
-
-    def extract_interface(self, irp, chain):
-        with open("%s/%s_%s_interface_resids.txt" %(self.pdir, irp.pdbid, chain), 'r') as file:
+# For bound files, we use sbl-intervor-ABW-atomic-interface-string.py to extract interface
+    
+    ## Parse the output of sbl-intervor-ABW-atomic-interface-string.py to create a new Chain_record_for_interface_string
+    def extract_interface(self, iop, chain):
+        with open("%s/%s_%s_interface_resids.txt" %(self.pdir, iop.pdbid, chain), 'r') as file:
                 res_index = file.readline().split(" ")
         res_index = [int(res_id) for res_id in res_index]
-        irp.bound = True
-        return self.create_record_from_res_index(irp, chain, res_index)
+        iop.bound = True
+        return self.create_record_from_res_index(iop, chain, res_index)
 
-
-    def parse_intervor_output(self, irp, pdb_complexes):
+    ## Parse the output of intervor using sbl-intervor-ABW-atomic-interface-string.py, and return an Intervor_output_parser (iop) 
+    def parse_intervor_output(self, iop, pdb_complexes):
         # Parse the intervor output in the self.idir directory
         intrvr_parser = shutil.which('sbl-intervor-ABW-atomic-interface-string.py')
-        for pdb_complex in pdb_complexes[irp.pdbid]: # {'A':'CD','B':'D'}
+        for pdb_complex in pdb_complexes[iop.pdbid]: # {'A':'CD','B':'D'}
             # xfc removed python
-            cmd = "%s -f %s -p %s -q %s -d %s -m %s -o %s" % (intrvr_parser, self.pdb_id2path[irp.pdbid], pdb_complex[list(pdb_complex.keys())[0]], pdb_complex[list(pdb_complex.keys())[1]], self.idir, 'ABW', self.pdir)
+            cmd = "%s -f %s -p %s -q %s -d %s -m %s -o %s" % (intrvr_parser, self.pdb_id2path[iop.pdbid], pdb_complex[list(pdb_complex.keys())[0]], pdb_complex[list(pdb_complex.keys())[1]], self.idir, 'ABW', self.pdir)
             print(cmd)
             os.system(cmd)
-        for chain in irp.chain2tag.keys():
-            irp.chain2record[chain] = self.extract_interface(irp, chain)
-            irp.bound = True
-        return irp
+        for chain in iop.chain2tag.keys():
+            iop.chain2record[chain] = self.extract_interface(iop, chain)
+            iop.bound = True
+        return iop
 
 
-#### It's more practical to gather Chain_record_for_interface_strings by Chain ID rather than by original file : we translate IRP into MCGP
-#xfc: explain somewhere the acronyms IRP and MCGP
+# It's more practical to gather Chain_record_for_interface_strings by MISA chain ID rather than by original file : we translate IOP into MCGP
+    
+    ## Rather than gathering the Chain_record_for_interface_string by complexe (with the IOP), we gather them by MISA_chain_id with the MCGP
     def gather_by_MISA_chain_ids(self):
         # First we recall all the different possible chain ids (A1, A2,..)
-        partner_MISA_chain_ids = set([irp.chain2partner[key][1] for irp in self.all_irp for key in irp.chain2partner.keys()])
+        partner_MISA_chain_ids = set([iop.chain2partner[key][1] for iop in self.all_iop for key in iop.chain2partner.keys()])
         self.all_MISA_chain_ids = list(partner_MISA_chain_ids)
         for MISA_chain_id in self.all_MISA_chain_ids:
             if MISA_chain_id in self.windows.keys(): # If the user has specified a special window for the display of the residues
                 mcgp = MISA_chainid_group_processor(MISA_chain_id, self.prefix, self.windows[MISA_chain_id])
             else:
                 mcgp = MISA_chainid_group_processor(MISA_chain_id, self.prefix)
-            for irp in self.all_irp:
-                for record in [ irp.chain2record[chain] for chain in irp.chainid2chain[MISA_chain_id]]:
+            for iop in self.all_iop:
+                for record in [ iop.chain2record[chain] for chain in iop.chainid2chain[MISA_chain_id]]:
                     if record.MISA_chain_id == MISA_chain_id:
                         mcgp.all_records.append(record)
             self.all_mcgp[MISA_chain_id] = mcgp
 
 
-#### We extract consensus sequence for each MCGP
-
+# We extract consensus sequence for each MCGP
+    
+    ## Create a dictonary containing the consensus aa at the interface for each MISA_chain_id (the consensus aa are defined in the paper)
     def create_dic_consensus(self):
         # We initialize the dic for each of the MCGP = each of the chain ids
         dic_occurence, dic_consensus = {}, {}
@@ -601,8 +608,8 @@ class MISA_project:
             dic_occurence[MISA_chain_id] = defaultdict(list)
 
         # We fill dic_occurence
-        for irp in self.all_irp:
-            for record in irp.chain2record.values():
+        for iop in self.all_iop:
+            for record in iop.chain2record.values():
                 for i,res_id in enumerate(record.res_interface_index):
                     dic_occurence[record.MISA_chain_id][res_id].append(record.res_interface_seq[i])
         # Then we fill dic_consensus from dic_occurence
@@ -612,39 +619,52 @@ class MISA_project:
                 self.all_mcgp[MISA_chain_id].dic_consensus[res_id] = max(aminoacids, key=dic_occurence[MISA_chain_id][res_id].count) # The most common aa at this position, converted in 1-letter code
 
 
-#### For unbound files, we compare their sequence with the consensus sequence at interface, and directly create appropriate MCGPs
-
-    def create_unbound_mcgp(self, irp):
-        for chain in irp.chain2tag.keys():
-            MISA_chain_id = irp.chain2partner[chain][1]
+    ## For unbound files, we compare their sequence with the consensus sequence at interface, and directly add the newly created Chain_record_for_interface_string(s) to the appropriate MCGP(s)
+    def create_unbound_mcgp(self, iop):
+        for chain in iop.chain2tag.keys():
+            MISA_chain_id = iop.chain2partner[chain][1]
             ref_index = list(self.all_mcgp[MISA_chain_id].dic_consensus.keys()) # [417, ... ]
-            self.all_mcgp[MISA_chain_id].all_records.append(self.create_record_from_res_index(irp, chain, ref_index))
+            self.all_mcgp[MISA_chain_id].all_records.append(self.create_record_from_res_index(iop, chain, ref_index))
 
 
-############### Second step : Harmonize the different records (by MISA_chain_id), and add the information about the missing residues and the secondary structure
-
+# Second step : Harmonize the different Chain_record_for_interface_string (by MISA_chain_id, which means by MCGP), and add supplementary information about each chain.
+    
+    ## Harmonize for each MCGP the sequence of each of the Chain_record_for_interface_string it contains, and add the information about missing residues and the secondary structure
     def harmonize_records(self):
         for MISA_chain_id in self.all_MISA_chain_ids:
             self.all_mcgp[MISA_chain_id].get_extreme_indexes()
             self.all_mcgp[MISA_chain_id].create_string_sequences()
             self.all_mcgp[MISA_chain_id].add_secondary_structure()
 
-############### Third step : Create one HTML and one PDF colored file for each MISA_chain_id
+# Third step : Create one HTML and one PDF colored file for each MISA_chain_id
 
+    ## @}
+    ## \name Output 
+    ## {@
+    
+    ## Generate one html and one pdf file with the i-string 
     def create_output_files(self):
         for MISA_chain_id in self.all_MISA_chain_ids:
             self.all_mcgp[MISA_chain_id].create_output_files(self.odir)
+    ## @}
 
-############### Fourth step : Compute the i-rmsd for each MISA_chain_id
-
+ 
+# Fourth step : Compute the i-rmsd for each MISA_chain_id
+    ## \name Compute iRMSD 
+    ## @{
+    ## Call the iRMSD module for each MCGP
     def compute_irmsd(self):
         for MISA_chain_id in self.all_MISA_chain_ids:
             print(self.prefix)
             irmsd.Create_And_Compute_iRMSD(self.all_mcgp[MISA_chain_id], self.rdir, self.prefix).run()
+    ## @}
 
 ############### Global run
+    
+    ## \name Global run
+    ## @{
+    ## handle the call to each function
     def run(self):
-        # pdb.set_trace()
         # Parse input data
         isp = MISA_input_specification_parser(self.ifile, self.idir, self.run_intervor)
         file_specs, pdb_complexes, self.pdb_id2path, self.windows, intrvr_files = isp.run()
@@ -653,3 +673,4 @@ class MISA_project:
         self.harmonize_records()
         self.create_output_files()
         self.compute_irmsd()
+    ## }
