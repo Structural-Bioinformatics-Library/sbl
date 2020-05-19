@@ -25,7 +25,7 @@ from SBL import iRMSD as irmsd
 
 ##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::Multiple_interface_string_alignment::MISA_input_specification_parser ,
 ##                            Parse the input file, containing all the chains to compare, and, if the option --run_intervor is specified, run sb-intervor-ABW-atomic.exe
-##                            Input parameters : - ifile (str : path to a .txt file) : each line is organized as follows : path/to/pdbfile (partnerid, chain, MISA_chain_id, tag) (...) (cf. User Manual for more details)
+##                            Input parameters : - ifile (str : path to a .txt file) : each line is organized as follows : path/to/pdbfile (intervor_partnerid, chain, MISA_chain_id, tag) (...) (cf. User Manual for more details)
 ##                                               - idir (str : path to a directory)  : directory where to store intervor output files (or to look for them if they're already provided)
 ##                                               - run_intervor (bool) : if True, intervor is recalculated on each pair of chain of interest, according to ifile
 ##                       }
@@ -42,7 +42,7 @@ class MISA_input_specification_parser:
 
     
     ## Parse the ifile and return four python dictionaries file_specs, pdb_complexes and pdb_id2path
-    ## file_specs[('6yla', 'b')] = [('antibody', 'H', 'heavy', 'heavychain'), ('antibody', 'L', 'light', 'lightchain') ('spike', 'E', 'rbd', 'rbm')... ], with bound_status = 'b' (for 'bound') if there is more than one different partner (here 'spike' and 'antibody' on the corresponding line of ifile, and bound_status = 'u' otherwise.
+    ## file_specs[('6yla', 'b')] = [('antibody', 'H', 'heavy', 'heavychain'), ('antibody', 'L', 'light', 'lightchain') ('spike', 'E', 'rbd', 'rbm')... ], with bound_status = 'b' (for 'bound') if there is more than one different intervor_partner (here 'spike' and 'antibody' on the corresponding line of ifile, and bound_status = 'u' otherwise.
     ## pdb_complexes['6yla'] = [{'antibody': 'HL', 'rbd' : 'E'},{'antibody': 'BC', 'rbd' : 'A'}...] (to handle cases when the same .pdb file contains several complexes)
     ## pdb_id2path['6lzg'] = '../data/pdb-data/6lzg.pdb'
     ## windows['rbd'] = (410, 523)
@@ -68,13 +68,13 @@ class MISA_input_specification_parser:
                         list_tuples = re.findall("\(\s*([\w\s,\-]+)\s*\)", line)
                         new_pdb_complex = defaultdict(list)
                         for i,tple_str in enumerate(list_tuples):
-                            splitted_tuple = tple_str.split(', ') # [partner_id, chain_name, MISA_chain_id, tag]
+                            splitted_tuple = tple_str.split(', ') # [intervor_partner_id, chain_name, MISA_chain_id, tag]
                             new_pdb_complex[splitted_tuple[0]].append(splitted_tuple[1])
                         bound_status = 'u' # Default is unbound
                         if len(new_pdb_complex.keys()) >= 2: # bound
                             bound_status = 'b'
                         for i,tple_str in enumerate(list_tuples):
-                            splitted_tuple = tple_str.split(', ') # [partner_id, chain_name, MISA_chain_id, tag]
+                            splitted_tuple = tple_str.split(', ') # [intervor_partner_id, chain_name, MISA_chain_id, tag]
                             file_specs[(pdbid,bound_status)].append(tuple(splitted_tuple))
                         pdb_id2path[pdbid] = pdbfile
                         for key,val in new_pdb_complex.items():
@@ -92,19 +92,19 @@ class MISA_input_specification_parser:
         bound_files   = [pdbid for (pdbid,bound_status) in file_specs.keys() if bound_status == 'b']
         for pdbid in bound_files:
             for pdb_complex in pdb_complexes[pdbid]:
-                partners = list(pdb_complex.keys())
-                self._run_intervor_calculation(pdb_id2path[pdbid], pdb_complex[partners[0]], pdb_complex[partners[1]])
+                intervor_partners = list(pdb_complex.keys())
+                self._run_intervor_calculation(pdb_id2path[pdbid], pdb_complex[intervor_partners[0]], pdb_complex[intervor_partners[1]])
 
     ## Call to sbl-intervor-ABW-atomic.exe
-    def _run_intervor_calculation(self, pdbfile, chain_partner_A, chain_partner_B):
+    def _run_intervor_calculation(self, pdbfile, chain_intervor_partner_A, chain_intervor_partner_B):
         exe = shutil.which('sbl-intervor-ABW-atomic.exe')
-        cmd = "%s -f %s -P %s -P %s --output-prefix -p 1 --directory %s" % (exe, pdbfile, chain_partner_A, chain_partner_B, self.idir)
+        cmd = "%s -f %s -P %s -P %s --output-prefix -p 1 --directory %s" % (exe, pdbfile, chain_intervor_partner_A, chain_intervor_partner_B, self.idir)
         print(cmd)
         os.system(cmd)
 
     ## Parse the filename from the output files produced by intervor, located in self.idir
     def parse_intervor_filenames(self):
-        intrvr_files = {} # {pdbid : (chains_partnerA,chains_partnerB),...}
+        intrvr_files = {} # {pdbid : (chains_intervor_partnerA,chains_intervor_partnerB),...}
         # to parse : sbl-intervor-ABW-atomic__radius_water_1dot4__f_6m17__P_E__P_B___alpha_0__AB__interfaces.xml
         re_filename = re.compile("__f_([\w]+)__P_([A-Z]+)__P_([A-Z]+)")
         for r, d, f in os.walk(self.idir):
@@ -112,8 +112,8 @@ class MISA_input_specification_parser:
                 if 'interfaces.xml' in ifn:
                     rem = re_filename.search(ifn)
                     if rem:
-                        pdbid, chains_partnerA, chains_partnerB = rem.group(1), rem.group(2), rem.group(3)
-                        intrvr_files[pdbid] = (chains_partnerA, chains_partnerB)
+                        pdbid, chains_intervor_partnerA, chains_intervor_partnerB = rem.group(1), rem.group(2), rem.group(3)
+                        intrvr_files[pdbid] = (chains_intervor_partnerA, chains_intervor_partnerB)
         return intrvr_files
     ## @}
     ## \name Run the parsing from all the input data
@@ -289,16 +289,16 @@ class Intervor_output_parser:
         self.bound = False # A flag to record if the structure is bound : default = No
         self.pdbid = pdbid # '6yla'
         self.pdb_complexes = [] # [{A: 'HL', 'B' : 'E'}, {A: 'BC', 'B' : 'A'}] (6yla.pdb contains two homologous complexes)
-        self.partner2chain = defaultdict(list) # partner2chain['A'] = ['H','L']
+        self.intervor_partner2chain = defaultdict(list) # intervor_partner2chain['A'] = ['H','L']
         self.chainid2chain = defaultdict(list) # chainid2chain['heavy'] = ['H','B']
-        self.chain2partner = {} # chain2partner['H'] = (A, heavy)
+        self.chain2intervor_partner = {} # chain2intervor_partner['H'] = (A, heavy)
         self.chain2tag = {} # chain2tag['H'] = 'heavychain'
         self.chain2record = {} # chain2record['H'] = Chain_record_for_interface_string(...)
         for spec in list_specs: # spec = (intervor_partner_id, chain_name, MISA_chain_id, tag)
-            self.partner2chain[spec[0]].append(spec[1])
+            self.intervor_partner2chain[spec[0]].append(spec[1])
             self.chainid2chain[spec[2]].append(spec[1])
             self.chain2tag[spec[1]] = spec[3]
-            self.chain2partner[spec[1]] = (spec[0], spec[2])
+            self.chain2intervor_partner[spec[1]] = (spec[0], spec[2])
     ## @}
     
 ########################################################################################
@@ -561,7 +561,7 @@ class MISA_project:
                 res_interface_index.append(resid)
             except:
                 pass
-        return Chain_record_for_interface_string(iop.pdbid, self.pdb_id2path[iop.pdbid], chain, iop.chain2partner[chain][1], iop.chain2tag[chain], res_interface_index, res_interface_seq, iop.bound)
+        return Chain_record_for_interface_string(iop.pdbid, self.pdb_id2path[iop.pdbid], chain, iop.chain2intervor_partner[chain][1], iop.chain2tag[chain], res_interface_index, res_interface_seq, iop.bound)
 
 
 # For bound files, we use sbl-intervor-ABW-atomic-interface-string.py to extract interface
@@ -594,8 +594,8 @@ class MISA_project:
     ## Rather than gathering the Chain_record_for_interface_string by complexe (with the IOP), we gather them by MISA_chain_id with the MCGP
     def gather_by_MISA_chain_ids(self):
         # First we recall all the different possible chain ids (A1, A2,..)
-        partner_MISA_chain_ids = set([iop.chain2partner[key][1] for iop in self.all_iop for key in iop.chain2partner.keys()])
-        self.all_MISA_chain_ids = list(partner_MISA_chain_ids)
+        intervor_partner_MISA_chain_ids = set([iop.chain2intervor_partner[key][1] for iop in self.all_iop for key in iop.chain2intervor_partner.keys()])
+        self.all_MISA_chain_ids = list(intervor_partner_MISA_chain_ids)
         for MISA_chain_id in self.all_MISA_chain_ids:
             if MISA_chain_id in self.windows.keys(): # If the user has specified a special window for the display of the residues
                 mcgp = MISA_chainid_group_processor(MISA_chain_id, self.prefix, self.windows[MISA_chain_id])
@@ -632,7 +632,7 @@ class MISA_project:
     ## For unbound files, we compare their sequence with the consensus sequence at interface, and directly add the newly created Chain_record_for_interface_string(s) to the appropriate MCGP(s)
     def create_unbound_mcgp(self, iop):
         for chain in iop.chain2tag.keys():
-            MISA_chain_id = iop.chain2partner[chain][1]
+            MISA_chain_id = iop.chain2intervor_partner[chain][1]
             ref_index = list(self.all_mcgp[MISA_chain_id].dic_consensus.keys()) # [417, ... ]
             self.all_mcgp[MISA_chain_id].all_records.append(self.create_record_from_res_index(iop, chain, ref_index))
 
