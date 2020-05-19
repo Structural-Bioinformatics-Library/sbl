@@ -27,7 +27,8 @@ from SBL import iRMSD as irmsd
 ##                            Parse the input file, containing all the chains to compare, and, if the option --run_intervor is specified, run sb-intervor-ABW-atomic.exe
 ##                            Input parameters : - ifile (str : path to a .txt file) : each line is organized as follows : path/to/pdbfile (intervor_partnerid, chain, MISA_chain_id, tag) (...) (cf. User Manual for more details)
 ##                                               - idir (str : path to a directory)  : directory where to store intervor output files (or to look for them if they're already provided)
-##                                               - run_intervor (bool) : if True, intervor is recalculated on each pair of chain of interest, according to ifile
+##                                               - run_intervor (bool) : if True, intervor is recomputed on each pair of chain of interest, according to ifile
+##                                               - verbose (int) : int between 0 (no verbosity) and 3 (max verbosity).
 ##                       }
 class MISA_input_specification_parser:
     
@@ -36,9 +37,10 @@ class MISA_input_specification_parser:
     
     ## Default constructor
     def __init__(self, ifile, idir, run_intervor):
-        self.ifile = ifile
-        self.idir  = idir # where to store/ look for intervor output files
+        self.ifile        = ifile
+        self.idir         = idir # where to store/ look for intervor output files
         self.run_intervor = run_intervor # bool
+        #self.verbose      = verbose # int between 0 and 3 
 
     
     ## Parse the ifile and return four python dictionaries file_specs, pdb_complexes and pdb_id2path
@@ -50,7 +52,7 @@ class MISA_input_specification_parser:
         file_specs = defaultdict(list) 
         pdb_complexes = defaultdict(list) 
         pdb_id2path = {}
-        windows = {} #
+        windows = defaultdict(list) #
         # Parse the .txt ifile as described if the header
         with open(self.ifile, 'r') as ifile:
             lines = ifile.readlines()
@@ -58,8 +60,13 @@ class MISA_input_specification_parser:
                 re_window = re.compile("\[([\w, -._]+)\]") 
                 rem = re_window.search(line)
                 if rem:
-                    window_tuple = rem.group(1) # 'MISA_chain_id, begin_idx, end_idx'
-                    windows[window_tuple.split(', ')[0]] = (int(window_tuple.split(', ')[1]), int(window_tuple.split(', ')[2]))
+                    window_spec     = rem.group(1) # 'MISA_chain_id (begin_idx_1, end_idx_1) (begin_idx_2, end_idx_2)...'
+                    MISA_id_window = re.findall("^[\w\.\-\_\/]+", window_spec)[0] # MISA_chain_id associated to the window
+                    list_subwindows = re.findall("\((\s*[\d]+[\s,-]+[\d]+\s*)\)", window_spec) # [ 'begin_idx_1, end_idx_1', 'begin_idx_2, end_idx_2', ...] 
+                    re_subwindow    = re.compile("(\d+)[\s\-\,]+(\d+)")
+                    for subwindows in list_subwindows: # 'begin_idx_1, end_idx_1'
+                        (begin_idx, end_idx)    = (int(re_subwindow.search(subwindows).group(1)), int(re_subwindow.search(subwindows).group(2)))
+                        windows[MISA_id_window].append((begin_idx, end_idx))
                 else: # Either a window spec, or an intervor spec on a line
                     pdbfile_match = re.findall("^[\w\/\.\-]+", line) # Handle blank lines
                     if len(pdbfile_match) > 0:
@@ -81,6 +88,7 @@ class MISA_input_specification_parser:
                             new_pdb_complex[key] = "".join(val)
                         if bound_status == 'b':
                             pdb_complexes[pdbid].append(new_pdb_complex)
+        print(windows)
         return file_specs, pdb_complexes, pdb_id2path, windows
 
     ## @}
@@ -321,7 +329,7 @@ class MISA_chainid_group_processor:
     def __init__(self, MISA_chain_id, prefix, window=None):
         self.MISA_chain_id = MISA_chain_id # 'rbd'
         self.prefix = prefix # Prefix for the output filenames
-        self.window = window # None or (min_idx, max_idx)
+        self.window = window # [] or [(min_idx, max_idx), ...]
         self.extreme_indexes = (0,0) # min_id and max_id among all the Chain_record_for_interface_strings from all_records
         self.all_records = [] # [Chain_record_for_interface_string(...), Chain_record_for_interface_string(...),..]
         self.dic_consensus = {} # _{417 : ARG, 420 : LYS,...} <=> at position 417, ARG is the most frequent residue, at position 420 it's LYS ...
@@ -331,14 +339,17 @@ class MISA_chainid_group_processor:
     def get_extreme_indexes(self):
         mins_id, maxs_id = [], [] # To record min_id and max_id from each record
         if self.window != None:
-            self.extreme_indexes = self.window
+            print('self.window != None because ', self.window)
+            all_min_indexes, all_max_indexes = list(zip(*self.window)) # Zip allow to gather all the min (resp. max) indexes from self.window in a single tuple
+            self.extreme_indexes = (min(all_min_indexes), max(all_max_indexes))
         else:
+            print('self.window = ', self.window)
             for record in self.all_records:
                 if len(record.res_interface_index) > 0: # Filter some degenerate cases where the whole interface is missing
                     mins_id.append(record.min_id)
                     maxs_id.append(record.max_id)
             self.extreme_indexes = (min(mins_id), max(maxs_id))
-            self.window = self.extreme_indexes # If no restriction on the display of the residue, we print from the min index up to the max index
+            self.window = [self.extreme_indexes] # If no restriction on the display of the residue, we print from the min index up to the max index
             
         
     ## Create a string representation for the sequence of each chain of the MCGP
@@ -415,8 +426,10 @@ class MISA_chainid_group_processor:
 
 
     ## Display a block of i-string alignment from a beginning index (begin_idx) up to an end index (end_idx)
-    def create_block_sequences(self, html_string, dic_between_space, begin_idx, end_idx):
-       
+    def create_block_sequences(self, dic_between_space, begin_idx, end_idx, display_names=True):
+        # display_names (bool) : if True (default), the first column of each row, containing the name, is displayed.
+        html_string = []
+        
         # Display of the index
         index_list, marquer_list = [], [] # To indicate the index from 1 residue out of ten, and point him with a '|'
         if end_idx < begin_idx + len(str(begin_idx)):
@@ -446,44 +459,64 @@ class MISA_chainid_group_processor:
                     marquer_list.append('<span id="M">%s</span>' %(marquer_partial_seq))
             index_list.append('\n'), marquer_list.append('\n')
             sequence_str, marquer_str = "".join(index_list), "".join(marquer_list)
-        html_string.append('<span id="resid">%s%s  </span>' %('Residue Index', dic_between_space["Residue Index"]))
+        if display_names:
+            html_string.append('<span id="resid">%s%s  </span>' %('Residue Index', dic_between_space["Residue Index"]))
         html_string.append(sequence_str)
-        html_string.append('<span id="resid">%s%s</span>' %('               ', dic_between_space["Residue Index"])) # For correct alignment
+        if display_names:
+            html_string.append('<span id="resid">%s%s</span>' %('               ', dic_between_space["Residue Index"])) # For correct alignment
         html_string.append(marquer_str)
 
         # Display of the record sequences
         to_print_record_names = set(record_i.name for record_i in self.all_records) - set([record_i for list_record in self.equal_records.values() for record_i in list_record])
         for record in self.all_records:
             if record.name in to_print_record_names:
-                record_print = "%s with res :%s" %(record.name, str(record.resolution))
-                html_string.append('<span id="resid">%s A%s</span>' %(record_print, dic_between_space[record_print]))
+                if display_names:
+                    record_print = "%s with res :%s" %(record.name, str(record.resolution))
+                    html_string.append('<span id="resid">%s A%s</span>' %(record_print, dic_between_space[record_print]))
                 html_string.append("<b>%s</b>\n" % record.translated_sequence(begin_idx, end_idx))
                 if record.name in self.equal_records.keys():
-                    html_string.append('<span id="resid">identical to : %s</span>\n' %(" - ".join(self.equal_records[record.name])))
+                    if display_names:
+                        html_string.append('<span id="resid">identical to : %s</span>\n' %(" - ".join(self.equal_records[record.name])))
+                    else:
+                        html_string.append(' \n')
         html_string.append("\n")
 
-        return html_string
+        return "".join(html_string)
 
     ## Create both html and pdf files
     def generate_html_pdf(self, dic_between_space, len_align, odir):
         header, ender = self.header_html()
 
         # Full length sequence in one time
+        
+        spacing_between_subwindow = "  " # The space between two concatenated subwindows
         html_string = [header]
-        html_string = self.create_block_sequences(html_string, dic_between_space, self.window[0], self.window[1]+1)
+        html_blocks = [] # ['line1', 'line2', ..., 'lineN'] To concatenate the corresponding lines together, before gluing all of them together
+        for i,subwindow in enumerate(self.window):
+            
+            if i == 0:
+                new_html_string = self.create_block_sequences(dic_between_space, subwindow[0], subwindow[1]+1)
+                # First iteration : we initialize html_blocks
+                html_blocks = new_html_string.split('\n')
+            else:
+                display_names = False # As the different rows are concatenated, we don't want to have the name of each row for each subwindow. Thus, display_names = False.
+                new_html_string = self.create_block_sequences(dic_between_space, subwindow[0], subwindow[1]+1, display_names)
+                # We concatenate the corresponding lines together
+                html_blocks = [html_blocks[i] + spacing_between_subwindow + new_html_string.split('\n')[i] for i in range(len(html_blocks))]
+        html_string.append("\n".join(html_blocks)) # Each line from html_blocks is separated by '\n'
         html_string.append(ender)
         with open("%s/%s-%s_string_alignment_interface.html" % (odir, self.prefix, self.MISA_chain_id), 'w') as html_file:
             html_file.write("".join(html_string))
 
         # Splitted sequence, for printing purpose
         html_string = [header]
-        begin_idx, end_idx = self.extreme_indexes[0],min(self.window[0] + len_align, self.window[1]+1) # Portion of sequence currently translated
-        for portion in range( math.ceil(((self.window[1]+1)-self.window[0]) / len_align) ):
-            html_string = self.create_block_sequences(html_string, dic_between_space, begin_idx, end_idx)
-            begin_idx += len_align
-            end_idx    = min(end_idx + len_align, self.extreme_indexes[1] + 1)
+        for subwindow in self.window:
+            begin_idx, end_idx = self.extreme_indexes[0],min(subwindow[0] + len_align, subwindow[1]+1) # Portion of sequence currently translated
+            for portion in range( math.ceil(((subwindow[1]+1)-subwindow[0]) / len_align) ):
+                html_string.append(self.create_block_sequences(dic_between_space, begin_idx, end_idx))
+                begin_idx += len_align
+                end_idx    = min(end_idx + len_align, self.extreme_indexes[1] + 1)
         html_string.append(ender)
-
         """
         # To get the same splitted display as the .pdf file, but in .html format
         with open("%s/%s-%s_splitted_string_alignment_interface.html" % (odir, self.prefix, self.MISA_chain_id), 'w') as html_file:
@@ -491,7 +524,10 @@ class MISA_chainid_group_processor:
         """
 
         font_config = FontConfiguration()
-        html = HTML(string="".join(html_string))
+        try:
+            html = HTML(string="".join(html_string))
+        except:
+            pdb.set_trace()
         css = CSS(string='''
         @font-face {
             font-family: DejaVu Sans Mono;

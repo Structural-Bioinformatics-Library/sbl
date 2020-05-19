@@ -1,6 +1,7 @@
 #!/usr/bin/python3
 from argparse import ArgumentParser
 from SBL import Multiple_interface_string_alignment as MISA
+import sys
 
 """
 xfc
@@ -9,18 +10,19 @@ recall briefly the format of the ifile
 """
 
 parser = ArgumentParser()
-parser.add_argument('-odir', default='.', help="Where to create the new alignement file. ")
-parser.add_argument('-pdir', default='.', help='Where to store the files created by the parsing of intervor.')
-parser.add_argument('-rdir', default='.', help='RMSD directory : where to create the files associated to the computing from the i-RMSD')
-parser.add_argument('-ifile', help="Input .txt file which each line organized as follows : \n path_to_pdb_file (partner_id, chain_of_interest, chain_id, tag_for_this_chain) (...) ... etc \n (for example a line could be './data/6m17.pdb (A, E, rbd, bound) (B, B, ace2, bound)")
-parser.add_argument('-prefix', default='""', help="(str) prefix for the output filenames")
-feature_parser = parser.add_mutually_exclusive_group(required=False)
-
-feature_parser.add_argument('--no_intervor', dest='run_intervor', default=True, action='store_false',help= 'Do not run intervor -- default is true')
-
-parser.set_defaults(run_intervor=True)
-parser.add_argument('-idir', default='.',help="If --no_intervor, where the intervor output files should be located. Otherwise, where to create the intervor ouput files. ")
+parser.add_argument('-odir', default='.', help="Where to create the new alignement file. Default is . ")
+parser.add_argument('-pdir', default='.', help='Where to store the files created by the parsing of intervor. Default is .')
+parser.add_argument('-rdir', default='.', help='RMSD directory : where to create the files associated to the computing from the i-RMSD. Default is .')
+parser.add_argument('-ifile', required=True, help="Input .txt file which each line organized as follows : \n path_to_pdb_file (intervor_partner_id, chain_of_interest, MISA_chain_id, tag_for_this_chain) (...) ... etc \n (for example a line could be './data/6m17.pdb (A, E, rbd, bound) (B, B, ace2, bound). See the paper for more details.")
+parser.add_argument('-prefix', default='""', help="(str) prefix for the output filenames. Default is empty string")
+parser.add_argument('--no_intervor', dest='run_intervor', default=True, action='store_false',help= 'Do not run intervor. Default is run intrevor.')
+#parser.set_defaults(run_intervor=True)
+parser.add_argument('-idir', default='.',help="If --no_intervor, where the intervor output files should be located. Otherwise, where to create the intervor ouput files. Default is .")
+parser.add_argument('--verbose', dest='verbose', nargs='?', metavar='0..3', type=int, choices=range(0, 3), default=0, help='Dump high level statistics : \n 0 (default) : no output get printed \n 1 (run level) : the program prints intermediate statistics on the task performed. \n 2 (final statistics) : the program prints the final statistics. \n 3 (all, implicit behavior if -v is used) : run level + final statistics.')
+parser.add_argument('-v', dest='max_verbose', default=False, action='store_true')
 
 args = parser.parse_args()
+if args.max_verbose:
+    args.verbose = 3
 proj = MISA.MISA_project(args)
 proj.run()
