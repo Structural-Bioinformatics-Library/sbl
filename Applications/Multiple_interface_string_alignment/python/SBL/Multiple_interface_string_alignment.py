@@ -511,7 +511,7 @@ class MISA_chainid_group_processor:
         # Splitted sequence, for printing purpose
         html_string = [header]
         for subwindow in self.window:
-            begin_idx, end_idx = self.extreme_indexes[0],min(subwindow[0] + len_align, subwindow[1]+1) # Portion of sequence currently translated
+            begin_idx, end_idx = subwindow[0],min(subwindow[0] + len_align, subwindow[1]+1) # Portion of sequence currently translated
             for portion in range( math.ceil(((subwindow[1]+1)-subwindow[0]) / len_align) ):
                 html_string.append(self.create_block_sequences(dic_between_space, begin_idx, end_idx))
                 begin_idx += len_align
