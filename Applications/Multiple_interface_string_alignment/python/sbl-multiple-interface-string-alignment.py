@@ -18,7 +18,7 @@ parser.add_argument('-prefix', default='""', help="(str) prefix for the output f
 parser.add_argument('--no_intervor', dest='run_intervor', default=True, action='store_false',help= 'Do not run intervor. Default is run intrevor.')
 #parser.set_defaults(run_intervor=True)
 parser.add_argument('-idir', default='.',help="If --no_intervor, where the intervor output files should be located. Otherwise, where to create the intervor ouput files. Default is .")
-parser.add_argument('--verbose', dest='verbose', nargs='?', metavar='0..3', type=int, choices=range(0, 3), default=0, help='Dump high level statistics : \n 0 (default) : no output get printed \n 1 (run level) : the program prints intermediate statistics on the task performed. \n 2 (final statistics) : the program prints the final statistics. \n 3 (all, implicit behavior if -v is used) : run level + final statistics.')
+parser.add_argument('--verbose', dest='verbose', nargs='?', metavar='0..3', type=int, choices=range(0, 4), default=0, help='Dump high level statistics : \n 0 (default) : no output get printed \n 1 (run level) : the program prints intermediate statistics on the task performed. \n 2 (final statistics) : the program prints the final statistics. \n 3 (all, implicit behavior if -v is used) : run level + final statistics.')
 parser.add_argument('-v', dest='max_verbose', default=False, action='store_true')
 
 args = parser.parse_args()

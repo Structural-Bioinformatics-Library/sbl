@@ -8,7 +8,7 @@ import sys
 
 def create_string_representation(ifile, idir, pdir, odir, rdir, prefix,run_intervor):
     exe = shutil.which('sbl-multiple-interface-string-alignment.py')
-    cmd   = '%s -odir %s -ifile %s -idir %s -pdir %s -rdir %s -prefix %s' % (exe, odir, ifile, idir, pdir, rdir, prefix)
+    cmd   = '%s -odir %s -ifile %s -idir %s -pdir %s -rdir %s -prefix %s -v' % (exe, odir, ifile, idir, pdir, rdir, prefix )
     if not run_intervor:
         cmd += " --no_intervor"
     print(cmd)

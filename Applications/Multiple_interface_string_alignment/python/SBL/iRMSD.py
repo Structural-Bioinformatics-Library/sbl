@@ -7,6 +7,7 @@ import argparse as ap
 import os
 import itertools
 import math
+import shutil
 import numpy as np
 import matplotlib.pyplot as plt
 import seaborn as sn
@@ -74,6 +75,7 @@ class ResSelector:
 ##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::iRMSD::Plot_tools,
 ##                            Helper methods to create and record the different figures (dendrograms or heatmaps).
 ##                            Main input parameters:
+##                              - verbose (int) verbosity parameter
 ##                              - full_matrix denotes a n x n matrix. For the plot_dendrogram method, it has to be positive, with zeros on the diagonal.
 ##                              - odir (str) : output directory, where to record the figures.
 ##                              - method : any of scipy hierarchical clustering method, default is 'average'
@@ -83,12 +85,12 @@ class Plot_tools:
     ## \name Helper methods 
     ## @{
     
-    def __init__(self):
-        return
-
+    def __init__(self):        
+        return 
+    
     ## "Default" method to plot a dendrogram from a distance matrix
     @staticmethod
-    def plot_dendrogram(self, title, full_matrix, labels, odir, method='average', xlabel='x', ylabel='y'):
+    def plot_dendrogram(self, title, full_matrix, labels, odir, verbose, method='average', xlabel='x', ylabel='y'):
         title = title.split(" ")[0] # Only keep the first word from title
         # Plot the dendrogram
         reduced_distance_matrix = squareform(full_matrix)
@@ -110,11 +112,13 @@ class Plot_tools:
         filename_pdf = '%s/hierarchical-clustering-%s-method-%s.pdf' % (odir, title, method)
         plt.savefig(filename_pdf, format='pdf', bbox_inches='tight')
         plt.close()
+        if verbose in [2,3]:
+            print('Created %s/hierarchical-clustering-%s-method-%s.pdf' % (odir, title, method))
 
 
     ## Default method to plot a heatmap from a matrix
     @staticmethod
-    def record_matrix_as_heatmap(title, full_matrix, labels, odir, fmt='.2f'):
+    def record_matrix_as_heatmap(title, full_matrix, labels, odir, verbose, fmt='.2f'):
         title = title.split(" ")[0]
         plt.figure(figsize = (len(full_matrix),math.ceil(len(full_matrix)/4)))
         plt.title(title)
@@ -122,6 +126,8 @@ class Plot_tools:
         filename_pdf = '%s/%s.pdf' % (odir, title)
         plt.savefig(filename_pdf, bbox_inches='tight')
         plt.close()
+        if verbose in [2,3]:
+            print('Created %s/%s.pdf' % (odir, title))
 
     ## Return the pdb id associated to the path to a pdb_file
     # 'toto/tata/6vsb.pdb' -> '6vsb'
@@ -138,6 +144,7 @@ class Plot_tools:
 ##                            Input parameters:
 ##                              - mcgp (Multiple_interface_string_alignment.MISA_chainid_group_processor) Gathering of all the homologous chains, corresponding to one MISA_chain_id
 ##                              - rdir (str) : directory where to create the new pdb files
+##                              - verbose (int) : verbosity parameter
 ##                            Output:
 ##                              - PDB files in the repository rdir
 ##                       }
@@ -147,7 +154,7 @@ class Extract_PDB_interface:
     ## @{
     
     ## Initialize the parser and create the output directory
-    def __init__(self, mcgp, rdir):
+    def __init__(self, mcgp, rdir, verbose):
         self.all_records = mcgp.all_records
         self.res_ids_interface, self.sequence = list(mcgp.dic_consensus.keys()), list(mcgp.dic_consensus.values())
         self.rdir = rdir
@@ -155,6 +162,7 @@ class Extract_PDB_interface:
         for dirs in [self.rdir, self.rfdir]:
             if not os.path.exists(dirs): os.system("mkdir %s" % dirs)
         self.p = PDBParser(PERMISSIVE=1,QUIET=True)
+        self.verbose = verbose
 
     ## Create one pdb file
     def only_interface(self, record, wfile):
@@ -163,8 +171,9 @@ class Extract_PDB_interface:
         sel = ResSelector(record.chain, self.res_ids_interface)
         io = PDBIO()
         io.set_structure(structure)
-        print('rdir', self.rdir)
         ofile = "%s/%s-%s.pdb" % (self.rfdir, record.chain, record.pdbid)
+        if self.verbose in [2,3]:
+            print('Created %s' %ofile)
         io.save(ofile, sel)
         wfile.write("%s/%s-%s.pdb\n" % (self.rfdir, record.chain, record.pdbid))
 
@@ -172,6 +181,8 @@ class Extract_PDB_interface:
 
     ## Create all the pdb files
     def create_pdb_files(self):
+        if self.verbose in [1,3]:
+            print('Creating new pdb files for the computing of the iRMSD')
         with open("%s/files.txt" % self.rfdir, 'w') as wfile:
             for record in self.all_records:
                 self.only_interface(record, wfile)
@@ -187,6 +198,7 @@ class Extract_PDB_interface:
 ##                              - rdir (str) Input directory, where to read the .pdb files
 ##                              - all_records (list of Multiple_interface_string_alignment.Chain_record_for_interface_string) Contains all the records corresponding to the same MISA_chain_id (= from homologous chains)
 ##                              - prefix (str) : prefix to append to the output filenames
+##                              - verbose (int) : verbosity parameter (between 0 and 3)
 ##                            Output (x3 in reality : one for each of the following mode in the computing of the lRMSD : C-alpha, backbone, all atoms)
 ##                              - Alignment_matrix : each case (i,j) corresponds to the number of commom particles between chain i and chain j
 ##                              - Distance_matrix : each case (i,j) correspond to the lRMSD between chain i and chain j
@@ -199,16 +211,18 @@ class Compute_interface_lRMSD_for_pairs:
     ## @{
     
     ## Initialization and creation of mandatory output repositories
-    def __init__(self, len_ref, rdir, all_records, prefix):
+    def __init__(self, len_ref, rdir, all_records, prefix, verbose):
 
         self.rdir = rdir
         self.prefix = prefix # Prefix for the output filenames
-
+        self.verbose = verbose
         # Create mandatory directories
         self.rddir, self.rmdir, self.radir = "dendrograms", "matrices", "alignment_matrices"
         for to_create_dir in (self.rddir, self.rmdir, self.radir):
             if not os.path.exists(to_create_dir):
                 cmd = "mkdir %s/%s" % (self.rdir, to_create_dir)
+                if self.verbose in [1,3]:
+                    print(cmd)
                 os.system(cmd)
 
         self.get_files() # One file per chain : ['./pdb-files/A-6vsb.pdb', ... ]
@@ -223,6 +237,8 @@ class Compute_interface_lRMSD_for_pairs:
         with open('%s/pdb-files/files.txt' % self.rdir, 'r') as file:
             files = [line.split('\n')[0] for line in file.readlines()]
         self.files = files
+        if self.verbose in [1,3]:
+            print('The .pdb files are ', self.files)
 
     ## @}
     ## \name Compute and display lRMSD for pair of files 
@@ -233,7 +249,13 @@ class Compute_interface_lRMSD_for_pairs:
 
         cmd = ["sbl-lrmsd-for-pdb-pair.exe", "-f", pdbfile1,"-f", pdbfile2 , "--grain-mode" , str(grainmode), "-p", "1"]
         cmd2 = "sbl-lrmsd-for-pdb-pair.exe -f %s -f %s --grain-mode %s -p 1" % (pdbfile1, pdbfile2, grainmode)
-        print(("Running %s" % cmd2))
+        try:
+            assert shutil.which("sbl-lrmsd-for-pdb-pair.exe") != None
+        except:
+            print("sbl-lrmsd-for-pdb-pair.exe not in your PATH")
+            sys.exit()
+        if self.verbose in [1,3]:
+            print(("Running %s" % cmd2))
 
         #p=Popen(cmd, stdout=PIPE, stdin=PIPE, stderr=PIPE)
         #result = p.stdout.read().decode('UTF-8')
@@ -241,6 +263,8 @@ class Compute_interface_lRMSD_for_pairs:
 
 
         result = subprocess.run(cmd, stdout=subprocess.PIPE).stdout.decode('utf-8')
+        if self.verbose in [1, 3]:
+            print(result)
         # result = re.sub("\n","__",result)
 
         # https://stackoverflow.com/questions/4703390/how-to-extract-a-floating-number-from-a-string
@@ -275,13 +299,16 @@ class Compute_interface_lRMSD_for_pairs:
                 matrix = np.delete(matrix,i,1)
                 matrix = np.delete(matrix,i,0)
                 del labels[i]
-        Plot_tools.plot_dendrogram(self, domain, matrix, labels, "%s/%s" %(self.rdir,self.rddir), method=method, xlabel='PDB structures', ylabel='lRMSB values')
+        if self.verbose in [1, 3]:
+            print('Constructing dendrogram')
+        Plot_tools.plot_dendrogram(self, domain, matrix, labels, "%s/%s" %(self.rdir,self.rddir), self.verbose, method=method, xlabel='PDB structures', ylabel='lRMSB values')
     
     ## Iterate over the pair of files, construct the distance matrix by calling run_for_files, and record the dendrogram by calling plot_dendrogram 
     def compute_rmsd(self):
         labels = ["%s-%s" %(self.dic_state[Plot_tools.path2id(file)],Plot_tools.path2id(file)) for file in self.files]
         for grainmode in [0,1,2]:
-            print('grain mode', grainmode)
+            if self.verbose in [1, 3]:
+                print('Computing distance matrix for grain mode', grainmode)
             distance_matrix = np.zeros((len(labels), len(labels)))
             alignment_matrix = np.zeros((len(labels), len(labels)))
             for file_1 in self.files:
@@ -294,8 +321,8 @@ class Compute_interface_lRMSD_for_pairs:
                         distance_matrix[i][i] = 0 # Sometimes, it's 10e-15, which is a problem for the dendrogram...
 
             title = "%s-%s_interface_with_grainmode_%s_with_%s_residues_ref" % (self.prefix, self.MISA_chain_id, str(grainmode), str(self.len_ref))
-            Plot_tools.record_matrix_as_heatmap(title, distance_matrix, labels, "%s/%s" %(self.rdir,self.rmdir))
-            Plot_tools.record_matrix_as_heatmap(title, alignment_matrix, labels, "%s/%s" % (self.rdir,self.radir), fmt='g')
+            Plot_tools.record_matrix_as_heatmap(title, distance_matrix, labels, "%s/%s" %(self.rdir,self.rmdir), self.verbose)
+            Plot_tools.record_matrix_as_heatmap(title, alignment_matrix, labels, "%s/%s" % (self.rdir,self.radir), self.verbose, fmt='g')
             self.plot_dendrogram(title, distance_matrix, labels.copy(),method='average')
     ## @}
 
@@ -307,25 +334,30 @@ class Compute_interface_lRMSD_for_pairs:
 ##                              - mcgp (Multiple_interface_string_alignment.MISA_chainid_group_processor) Gathering of all the homologous chains, corresponding to one MISA_chain_id
 ##                              - rdir (str) : directory where to create the new pdb files
 ##                              - prefix (str) : Prefix to append to the output filenames
+##                              - verbose (int) : verbosity (int) between 0 and 3
 ##                       }
 class Create_And_Compute_iRMSD:
     ## \name Global run
     ## @{
     
     ## Initialize the class
-    def __init__(self,mcgp,rdir, prefix):
-        self.mcgp  = mcgp  # Group Chain Id cf sbl-intervor...-comparator
+    def __init__(self,mcgp,rdir, prefix, verbose):
+        self.mcgp  = mcgp  # MISA_chainid_group_processor cf sbl-intervor...-comparator
         self.rdir = rdir # output directory
         self.prefix = prefix # Prefix for output filenames
+        self.verbose = verbose # (int) between 0 and 3
 
     ## Global run for the calculation of the iRMSD
     def run(self):
         if len(self.mcgp.all_records) > 1: # More than 1 Chain_record_for_interface_string are necessary to compute a distance matrix
-            interface_extracter = Extract_PDB_interface(self.mcgp, self.rdir)
+            interface_extracter = Extract_PDB_interface(self.mcgp, self.rdir, self.verbose)
             interface_extracter.create_pdb_files()
             len_interface = len(self.mcgp.dic_consensus.keys())
-            rmsd_computer = Compute_interface_lRMSD_for_pairs(len_interface, self.rdir, self.mcgp.all_records, self.prefix)
+            rmsd_computer = Compute_interface_lRMSD_for_pairs(len_interface, self.rdir, self.mcgp.all_records, self.prefix, self.verbose)
             rmsd_computer.compute_rmsd()
+        else:
+            if self.verbose in [1,2,3]:
+                print('No i-RMSD computed for %s, because more than 1 Chain_record_for_interface_string is necessary to compute a distance' % self.mcgp.MISA_chain_id) 
     ## @}
 
 #################################################################################

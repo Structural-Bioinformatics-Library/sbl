@@ -36,11 +36,11 @@ class MISA_input_specification_parser:
     ## @{
     
     ## Default constructor
-    def __init__(self, ifile, idir, run_intervor):
+    def __init__(self, ifile, idir, run_intervor, verbose):
         self.ifile        = ifile
         self.idir         = idir # where to store/ look for intervor output files
         self.run_intervor = run_intervor # bool
-        #self.verbose      = verbose # int between 0 and 3 
+        self.verbose      = verbose # int between 0 and 3 
 
     
     ## Parse the ifile and return four python dictionaries file_specs, pdb_complexes and pdb_id2path
@@ -49,6 +49,8 @@ class MISA_input_specification_parser:
     ## pdb_id2path['6lzg'] = '../data/pdb-data/6lzg.pdb'
     ## windows['rbd'] = (410, 523)
     def parse_txt(self):
+        if self.verbose in [1,3]:
+            print("Parsing ifile")
         file_specs = defaultdict(list) 
         pdb_complexes = defaultdict(list) 
         pdb_id2path = {}
@@ -56,10 +58,17 @@ class MISA_input_specification_parser:
         # Parse the .txt ifile as described if the header
         with open(self.ifile, 'r') as ifile:
             lines = ifile.readlines()
+            try:
+                assert len(lines) > 0   
+            except:
+                print('Problem in the reading of the ifile')
+                sys.exit()
             for line in lines:
                 re_window = re.compile("\[([\w, -._]+)\]") 
                 rem = re_window.search(line)
                 if rem:
+                    if self.verbose in [1,3]:
+                        print('window found ', rem.group(1))
                     window_spec     = rem.group(1) # 'MISA_chain_id (begin_idx_1, end_idx_1) (begin_idx_2, end_idx_2)...'
                     MISA_id_window = re.findall("^[\w\.\-\_\/]+", window_spec)[0] # MISA_chain_id associated to the window
                     list_subwindows = re.findall("\((\s*[\d]+[\s,-]+[\d]+\s*)\)", window_spec) # [ 'begin_idx_1, end_idx_1', 'begin_idx_2, end_idx_2', ...] 
@@ -70,6 +79,8 @@ class MISA_input_specification_parser:
                 else: # Either a window spec, or an intervor spec on a line
                     pdbfile_match = re.findall("^[\w\/\.\-]+", line) # Handle blank lines
                     if len(pdbfile_match) > 0:
+                        if self.verbose in [1,3]:
+                            print('file spec found in ',line)
                         pdbfile = pdbfile_match[0]
                         pdbid = pdbfile.split('/')[-1].split('.pdb')[0]
                         list_tuples = re.findall("\(\s*([\w\s,\-]+)\s*\)", line)
@@ -88,7 +99,11 @@ class MISA_input_specification_parser:
                             new_pdb_complex[key] = "".join(val)
                         if bound_status == 'b':
                             pdb_complexes[pdbid].append(new_pdb_complex)
-        print(windows)
+        if self.verbose in [1,3]:
+            print('Results of the parsing of the ifile')
+            print('The windows found are :', windows)
+            print('The file specifications found are :', file_specs)
+            print('The correspondence between pdbid and path to the corresponding files are', pdb_id2path)
         return file_specs, pdb_complexes, pdb_id2path, windows
 
     ## @}
@@ -98,6 +113,8 @@ class MISA_input_specification_parser:
     ## Run sbl-intervor-ABW-atomic.exe on all bound files
     def run_intervor_calculation(self, file_specs, pdb_complexes, pdb_id2path):
         bound_files   = [pdbid for (pdbid,bound_status) in file_specs.keys() if bound_status == 'b']
+        if self.verbose in [1,3]:
+            print('files containing bound structures are', bound_files)
         for pdbid in bound_files:
             for pdb_complex in pdb_complexes[pdbid]:
                 intervor_partners = list(pdb_complex.keys())
@@ -107,7 +124,8 @@ class MISA_input_specification_parser:
     def _run_intervor_calculation(self, pdbfile, chain_intervor_partner_A, chain_intervor_partner_B):
         exe = shutil.which('sbl-intervor-ABW-atomic.exe')
         cmd = "%s -f %s -P %s -P %s --output-prefix -p 1 --directory %s" % (exe, pdbfile, chain_intervor_partner_A, chain_intervor_partner_B, self.idir)
-        print(cmd)
+        if self.verbose in [1,3]:
+            print(cmd)
         os.system(cmd)
 
     ## Parse the filename from the output files produced by intervor, located in self.idir
@@ -131,7 +149,8 @@ class MISA_input_specification_parser:
     def run(self):
         file_specs, pdb_complexes, pdb_id2path, windows = self.parse_txt()
         if self.run_intervor:
-            print('running intervor')
+            if self.verbose in [1,3]:
+                print('running intervor')
             self.run_intervor_calculation(file_specs, pdb_complexes, pdb_id2path)
         intrvr_files = self.parse_intervor_filenames()
         return file_specs, pdb_complexes, pdb_id2path, windows, intrvr_files
@@ -148,13 +167,14 @@ class MISA_input_specification_parser:
 ##                                               - res_interface_index (list of int) : id (= index) from the consensus present residues at the interface
 ##                                               - res_interface_seq (list of str) : the corresponding names of each of these residues, in one-letter code
 ##                                               - bound (bool) : if it corresponds to a bound structure (Default is False)
+##                                               - verbose (int) : verbosity level (between 0 and 3)
 ##                           Other fields will be then created, including a map from the resid to the SSE (in the DSSP convention)
 ##                       }
 class Chain_record_for_interface_string:
     
     ## \name Init method
     ## @{
-    def __init__(self, pdbid, pdbfile, chain, MISA_chain_id, tag, res_interface_index, res_interface_seq, bound):
+    def __init__(self, pdbid, pdbfile, chain, MISA_chain_id, tag, res_interface_index, res_interface_seq, bound, verbose):
         self.pdbid = pdbid # 6lzg
         self.bound = bound # Default is False
         self.pdbfile = pdbfile # ../data/pdb-data/6lzg.pdb
@@ -171,6 +191,7 @@ class Chain_record_for_interface_string:
         self.secondary_structure = {} # secondary_structure[resid] = H
         # Correspondence : {'H' : 'Alpha helix (4-12)', 'B' : 'Isolated beta-bridge residue', 'E' : 'Strand', 'G' : '3-10 helix', 'I' : 'Pi helix', 'T' : 'Turn', 'S' : 'Bend', '-' : None}
         self.diff_interface_res, self.diff_interface_resnames = set([]), set([]) # If self.bound : record the residues that are not at the interface in this file, but that are part of the interface in other files. They'll be displayed in italic.
+        self.verbose = verbose
     
     ## @}
     ## \name Create the string representation of the sequence at the interface, including the secondary structure
@@ -183,6 +204,8 @@ class Chain_record_for_interface_string:
 
     ## Extract the present and the missing residues (in the range of interest) from the .pdb file
     def get_present_and_missing_res(self):
+        if self.verbose in [1,3]:
+            print('get_present_and_missing_res for %s' % self.name)
         p = PDBParser(QUIET=True)
         structure = p.get_structure('structure', self.pdbfile)
         present_res_names, missing_res = {}, []
@@ -203,18 +226,26 @@ class Chain_record_for_interface_string:
             pdbfile_min_res, pdbfile_max_res = min(list(present_res_names.keys())), max(list(present_res_names.keys()))
             missing_res += [i for i in range(self.min_id, pdbfile_min_res) if self.min_id < pdbfile_min_res] + [i for i in range(pdbfile_max_res + 1, self.max_id) if pdbfile_max_res < self.max_id]
         except: # No present residue
-            print('Error for %s' % str(self.name))
+            print('Error for %s' % str(self.name), 'it will create error in the following calculations, please remove it from the ifile')
         self.present_res_names, self.missing_res = present_res_names, missing_res
         self.resolution = structure.header['resolution']
-
+        if self.verbose in [1,3]:
+            print('The present residues in %s are ' % self.name, self.present_res_names)
+            print('The missing residues in %s are ' % self.name, self.missing_res)
 
     ## Create the i-string representation, without the secondary structure
     def create_string_sequence(self, dic_consensus, global_min_id, global_max_id):
+        if self.verbose in [1,3]:
+            print('create i-string representation for %s' % self.name)
         self.min_id, self.max_id = global_min_id, global_max_id
         len_sequence = self.max_id - self.min_id
         sequence_as_list = ['-' for i in range(len_sequence + 1)]
         for i,res_id_idx in enumerate(self.res_interface_index):
             if res_id_idx >= global_min_id and res_id_idx <= global_max_id : # The window might exclude some residues
+                try:
+                    assert res_id_idx >= self.min_id
+                except:
+                    print('global_min_id (= %s) should be lower or equal to self.min_id (= %s)' % (str(global_min_id),str(self.min_id)))
                 sequence_as_list[res_id_idx - self.min_id] = self.res_interface_seq[i]
             # Write down every missing res with '_'
         self.get_present_and_missing_res()
@@ -222,7 +253,10 @@ class Chain_record_for_interface_string:
             sequence_as_list[miss_res - self.min_id] = '_'
 
         # Update this notation with "*" for the missing residues at the interface
-        assert len(set(self.missing_res).intersection(set(list(self.present_res_names.keys())))) == 0
+        try:
+            assert len(set(self.missing_res).intersection(set(list(self.present_res_names.keys())))) == 0
+        except:
+            print('some residues are both in the missing residues and in the present residues :', set(self.missing_res).intersection(set(list(self.present_res_names.keys()))))
         missing_res_interface = set(list(dic_consensus.keys())).intersection(set(self.missing_res))
         present_res_in_ref_interface = set(list(dic_consensus.keys())).intersection(set(list(self.present_res_names.keys())))
         for miss_res_int in missing_res_interface:
@@ -244,6 +278,8 @@ class Chain_record_for_interface_string:
 
     ## Extract and store in a python dictonary the secondary structure from the .pdb file, in the DSSP convention
     def extract_secondary_structure(self):
+        if self.verbose in [1,3]:
+            print('extract secondary structure for %s' % self.name)
         p = PDBParser()
         dssp_tuple = dssp_dict_from_pdb_file(self.pdbfile)
         dssp_dict = dssp_tuple[0] # dssp_dict[('A',(' ', 1, ' '))] = ('F', '-', 86, -121.2, 127.9, 1546, -2, -0.3, -84, -0.1, -119, -0.2, -2, -0.0)
@@ -260,6 +296,8 @@ class Chain_record_for_interface_string:
     
     ## Translate the i-string in an html string
     def translated_sequence(self, begin_idx, end_idx):
+        if self.verbose in [1,3]:
+            print('translate sequence from %s to html string' % self.name)
         # Translate a portion of the sequence (defined by begin_idx and end_idx) to CSS format, with the appropriate color code.
         color_correspondence = {'H' : '#FF0000', 'B' : '#00B5FF', 'E' : '#0500FF', 'G' : '#FF6E00', 'I' : '#B30000', 'T' : '#CF8C01', 'S' : '#07C700', 'N' : '#000000', 'M' : '#636563'}
         new_sequence = []
@@ -275,7 +313,27 @@ class Chain_record_for_interface_string:
     def is_equal(self, record2):
         # A partial equality, necessary and sufficient for the output of both records to have an identical display
         if (self.MISA_chain_id == record2.MISA_chain_id) and (self.bound == record2.bound) and (set(self.missing_res) == set(record2.missing_res)) and (self.diff_interface_res == record2.diff_interface_res) and (self.diff_interface_resnames == record2.diff_interface_resnames) and (self.res_interface_seq == record2.res_interface_seq) and (self.res_interface_index == record2.res_interface_index) and (self.secondary_structure == record2.secondary_structure):
+            if self.verbose in [1,3]:
+                print('%s and %s have the same display' %(self.name, record2.name))
             return True
+        if self.verbose in [1,3]:
+            print('%s and %s have the different displays because :' %(self.name, record2.name))
+            if self.MISA_chain_id != record2.MISA_chain_id:
+                print('%s MISA_chain_id = %s while %s MISA_chain_id = %s' %(self.name, self.MISA_chain_id, record2.name, record2.MISA_chain_id))
+            if self.bound != record2.bound:
+                print('%s bound_status = %s while %s bound_status = %s' %(self.name, self.bound, record2.name, record2.bound))
+            if set(self.missing_res) != set(record2.missing_res):
+                print('%s missing residues are :' % self.name, self.missing_res, 'while %s missing residues are :' % record2.name, record2.missing_res)
+            if self.diff_interface_res != record2.diff_interface_res:
+                print('%s present residues, recorded as interface residues in the consensus interface, but not in this file :' % self.name, self.diff_interface_res, 'while %s present residues, recorded as interface residues in the consensus interface, but not in this file :' % record2.name, record2.diff_interface_res)
+            if self.diff_interface_resnames != record2.diff_interface_resnames:
+                print('names of the %s present residues, recorded as interface residues in the consensus interface, but not in this file :' % self.name, self.diff_interface_resnames, 'while names of the %s present residues, recorded as interface residues in the consensus interface, but not in this file :' % record2.name, record2.diff_interface_resnames)
+            if self.res_interface_seq != record2.res_interface_seq:
+                print('names of the %s residues at the interface :' % self.name, self.res_interface_seq, 'while name of the %s residues at the interface :' % record2.name, record2.res_interface_seq)
+            if self.res_interface_index != record2.res_interface_index:
+                print('%s residues index at the interface :' % self.name, self.res_interface_index, 'while %s residues index at the interface :' % record2.name, record2.res_interface_index)
+            if self.secondary_structure != record2.secondary_structure:
+                print('%s secondary_structure :' %self.name, self.secondary_structure, 'while %s secondary structure :' %record2.name, record2.secondary_structure)
         return False
     ## @}
 
@@ -317,6 +375,7 @@ class Intervor_output_parser:
 ##                            Input parameters:
 ##                              - MISA_chain_id (str) the MISA_chain_identifier, used (cf. the paper). Example 'rbd'
 ##                              - prefix (str) Prefix for the output filenames 
+##                              - verbose (int) verbosity, between 0 and 3
 ##                              - window (2-tuple of int) : the range of aa to which the display of the aa from the chains of the MISA_chainid_group_processor index is restricted. Example (410, 503)
 ##                          }    
 
@@ -326,9 +385,10 @@ class MISA_chainid_group_processor:
     ## \name Initialization of the different fields
     ## @{
     
-    def __init__(self, MISA_chain_id, prefix, window=None):
+    def __init__(self, MISA_chain_id, prefix, verbose, window=None):
         self.MISA_chain_id = MISA_chain_id # 'rbd'
         self.prefix = prefix # Prefix for the output filenames
+        self.verbose = verbose # Verbosity (int) between 0 and 3
         self.window = window # [] or [(min_idx, max_idx), ...]
         self.extreme_indexes = (0,0) # min_id and max_id among all the Chain_record_for_interface_strings from all_records
         self.all_records = [] # [Chain_record_for_interface_string(...), Chain_record_for_interface_string(...),..]
@@ -339,11 +399,13 @@ class MISA_chainid_group_processor:
     def get_extreme_indexes(self):
         mins_id, maxs_id = [], [] # To record min_id and max_id from each record
         if self.window != None:
-            print('self.window != None because ', self.window)
+            if self.verbose in [1,3]:
+                print('window found for %s' % self.MISA_chain_id, self.window)
             all_min_indexes, all_max_indexes = list(zip(*self.window)) # Zip allow to gather all the min (resp. max) indexes from self.window in a single tuple
             self.extreme_indexes = (min(all_min_indexes), max(all_max_indexes))
         else:
-            print('self.window = ', self.window)
+            if self.verbose in [1,3]:
+                print('no window found for %s' % self.MISA_chain_id, self.window)
             for record in self.all_records:
                 if len(record.res_interface_index) > 0: # Filter some degenerate cases where the whole interface is missing
                     mins_id.append(record.min_id)
@@ -380,6 +442,8 @@ class MISA_chainid_group_processor:
 
     ## Create the header of the html, containing the legend and the color encoding
     def header_html(self):
+        if self.verbose in [1,3]:
+            print('create header html for %s' %self.MISA_chain_id)
         # Create the header from the HTML file, including color correspondence with the secondary structure, and the associated legend
         dic_legend = {'H' : '4-turn helix', 'B' : 'Isolated beta-bridge residue', 'E' : 'Extended strand', 'G' : '3-turn helix', 'I' : '5-turn helix', 'T' : 'Hydrogen bonded turn', 'S' : 'Bend', 'N' : 'Other', 'M' : 'Missing Residue'}
         dic_correspondence = {'G' : '#E88E04', 'H' : '#E84904', 'I' : '#E80704', 'B' : '#0476E8', 'E' : '#0E04E8', 'S' : '#8CD102','T' : '#029335',  'N' : '#633604',  'M' : '#636563'}
@@ -427,6 +491,9 @@ class MISA_chainid_group_processor:
 
     ## Display a block of i-string alignment from a beginning index (begin_idx) up to an end index (end_idx)
     def create_block_sequences(self, dic_between_space, begin_idx, end_idx, display_names=True):
+        if self.verbose in [1,3]:
+            print('Create one block of sequences for %s between %s and %s' %(self.MISA_chain_id, str(begin_idx), str(end_idx)))
+        
         # display_names (bool) : if True (default), the first column of each row, containing the name, is displayed.
         html_string = []
         
@@ -507,6 +574,8 @@ class MISA_chainid_group_processor:
         html_string.append(ender)
         with open("%s/%s-%s_string_alignment_interface.html" % (odir, self.prefix, self.MISA_chain_id), 'w') as html_file:
             html_file.write("".join(html_string))
+        if self.verbose in [2, 3]:
+            print("created %s/%s-%s_string_alignment_interface.html" % (odir, self.prefix, self.MISA_chain_id))
 
         # Splitted sequence, for printing purpose
         html_string = [header]
@@ -536,6 +605,8 @@ class MISA_chainid_group_processor:
         html.write_pdf(
         "%s/%s-%s_string_alignment_interface.pdf" % (odir, self.prefix, self.MISA_chain_id), stylesheets=[css],
         font_config=font_config)
+        if self.verbose in [2, 3]:
+            print("created %s/%s-%s_string_alignment_interface.pdf" % (odir, self.prefix, self.MISA_chain_id))
     ## @}
     
     
@@ -551,12 +622,13 @@ class MISA_project:
     ## @{
     def __init__(self, args):
         self.pdir, self.odir, self.ifile, self.idir, self.rdir = args.pdir, args.odir, args.ifile, args.idir, args.rdir
-        self.run_intervor = args.run_intervor # A boolean to decide if intervor must be recomputed
-        self.prefix = args.prefix # A prefix to put on outputfiles, default is ""
-        self.all_iop = [] # To record all the Intervor_output_parser -> intermediary step before converting them to MISA_chainid_group_processor
-        self.all_mcgp = {} # all_mcgp['A1'] = MISA_chainid_group_processor('A1') To record all the MISA_chainid_group_processor : allow to pdb_complex structure by same chain_ID
-        self.pdb_id2path = {} # pdb_id2path['6lzg'] = '../data/pdb-data/6lzg.pdb'
-        self.windows = {} # windows['rbd'] = (410, 503)
+        self.run_intervor       = args.run_intervor # A boolean to decide if intervor must be recomputed
+        self.verbose            = args.verbose # An int between 0 (= no output) and 3 (=maximal output) 
+        self.prefix             = args.prefix # A prefix to put on outputfiles, default is ""
+        self.all_iop            = [] # To record all the Intervor_output_parser -> intermediary step before converting them to MISA_chainid_group_processor
+        self.all_mcgp           = {} # all_mcgp['A1'] = MISA_chainid_group_processor('A1') To record all the MISA_chainid_group_processor : allow to pdb_complex structure by same chain_ID
+        self.pdb_id2path        = {} # pdb_id2path['6lzg'] = '../data/pdb-data/6lzg.pdb'
+        self.windows            = {} # windows['rbd'] = (410, 503)
         self.all_MISA_chain_ids = [] # ['rbd', 'ace2']
         
     ## @}
@@ -567,6 +639,8 @@ class MISA_project:
 
     ## Extract the sequence at the interface for each chain of each file
     def extract_interfacial_amino_acids(self, file_specs, pdb_complexes, intrvr_files):
+        if self.verbose in [1,3]:
+            print('Extraction of the sequence at the interface for each chain')
         bound_files   = [pdbid for (pdbid,bound_status) in file_specs.keys() if bound_status == 'b']
         unbound_files = [pdbid for (pdbid,bound_status) in file_specs.keys() if bound_status == 'u']
         for pdbid in bound_files:
@@ -587,6 +661,8 @@ class MISA_project:
     ## Create a Chain_record_for_interface_string from one chain of an Intervor_output_parser
     def create_record_from_res_index(self, iop, chain, res_index):
         # Select all the present residues among the residues listed in res_index
+        if self.verbose in [1,3]:
+            print('Create Chain_record for chain %s for pbdid %s' %(chain, iop.pdbid))
         p = PDBParser(QUIET=True)
         structure = p.get_structure('structure', self.pdb_id2path[iop.pdbid])
         res_interface_index, res_interface_seq = [], []
@@ -597,7 +673,7 @@ class MISA_project:
                 res_interface_index.append(resid)
             except:
                 pass
-        return Chain_record_for_interface_string(iop.pdbid, self.pdb_id2path[iop.pdbid], chain, iop.chain2intervor_partner[chain][1], iop.chain2tag[chain], res_interface_index, res_interface_seq, iop.bound)
+        return Chain_record_for_interface_string(iop.pdbid, self.pdb_id2path[iop.pdbid], chain, iop.chain2intervor_partner[chain][1], iop.chain2tag[chain], res_interface_index, res_interface_seq, iop.bound, self.verbose)
 
 
 # For bound files, we use sbl-intervor-ABW-atomic-interface-string.py to extract interface
@@ -614,10 +690,15 @@ class MISA_project:
     def parse_intervor_output(self, iop, pdb_complexes):
         # Parse the intervor output in the self.idir directory
         intrvr_parser = shutil.which('sbl-intervor-ABW-atomic-interface-string.py')
+        try:
+            assert intrvr_parser != None
+        except:
+            print('sbl-intervor-ABW-atomic-interface-string.py not found in your PATH')
+            sys.exit()
         for pdb_complex in pdb_complexes[iop.pdbid]: # {'A':'CD','B':'D'}
-            # xfc removed python
             cmd = "%s -f %s -p %s -q %s -d %s -m %s -o %s" % (intrvr_parser, self.pdb_id2path[iop.pdbid], pdb_complex[list(pdb_complex.keys())[0]], pdb_complex[list(pdb_complex.keys())[1]], self.idir, 'ABW', self.pdir)
-            print(cmd)
+            if self.verbose in [1,3]:
+                print(cmd)
             os.system(cmd)
         for chain in iop.chain2tag.keys():
             iop.chain2record[chain] = self.extract_interface(iop, chain)
@@ -634,9 +715,9 @@ class MISA_project:
         self.all_MISA_chain_ids = list(intervor_partner_MISA_chain_ids)
         for MISA_chain_id in self.all_MISA_chain_ids:
             if MISA_chain_id in self.windows.keys(): # If the user has specified a special window for the display of the residues
-                mcgp = MISA_chainid_group_processor(MISA_chain_id, self.prefix, self.windows[MISA_chain_id])
+                mcgp = MISA_chainid_group_processor(MISA_chain_id, self.prefix, self.verbose, self.windows[MISA_chain_id])
             else:
-                mcgp = MISA_chainid_group_processor(MISA_chain_id, self.prefix)
+                mcgp = MISA_chainid_group_processor(MISA_chain_id, self.prefix, self.verbose, None)
             for iop in self.all_iop:
                 for record in [ iop.chain2record[chain] for chain in iop.chainid2chain[MISA_chain_id]]:
                     if record.MISA_chain_id == MISA_chain_id:
@@ -677,6 +758,8 @@ class MISA_project:
     
     ## Harmonize for each MCGP the sequence of each of the Chain_record_for_interface_string it contains, and add the information about missing residues and the secondary structure
     def harmonize_records(self):
+        if self.verbose in [1,3]:
+            print('Harmonization of the Chain_records')
         for MISA_chain_id in self.all_MISA_chain_ids:
             self.all_mcgp[MISA_chain_id].get_extreme_indexes()
             self.all_mcgp[MISA_chain_id].create_string_sequences()
@@ -690,6 +773,8 @@ class MISA_project:
     
     ## Generate one html and one pdf file with the i-string 
     def create_output_files(self):
+        if self.verbose in [1,3]:
+            print('Creating output files')
         for MISA_chain_id in self.all_MISA_chain_ids:
             self.all_mcgp[MISA_chain_id].create_output_files(self.odir)
     ## @}
@@ -700,9 +785,10 @@ class MISA_project:
     ## @{
     ## Call the iRMSD module for each MCGP
     def compute_irmsd(self):
+        if self.verbose in [1,3]:
+            print('Computing i-RMSD')
         for MISA_chain_id in self.all_MISA_chain_ids:
-            print(self.prefix)
-            irmsd.Create_And_Compute_iRMSD(self.all_mcgp[MISA_chain_id], self.rdir, self.prefix).run()
+            irmsd.Create_And_Compute_iRMSD(self.all_mcgp[MISA_chain_id], self.rdir, self.prefix, self.verbose).run()
     ## @}
 
 ############### Global run
@@ -712,7 +798,7 @@ class MISA_project:
     ## handle the call to each function
     def run(self):
         # Parse input data
-        isp = MISA_input_specification_parser(self.ifile, self.idir, self.run_intervor)
+        isp = MISA_input_specification_parser(self.ifile, self.idir, self.run_intervor, self.verbose)
         file_specs, pdb_complexes, self.pdb_id2path, self.windows, intrvr_files = isp.run()
 
         self.extract_interfacial_amino_acids(file_specs, pdb_complexes, intrvr_files)
