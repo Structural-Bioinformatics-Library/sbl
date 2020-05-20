@@ -4,9 +4,15 @@ from SBL import Multiple_interface_string_alignment as MISA
 import sys
 
 """
-xfc
-comment on the input/output
-recall briefly the format of the ifile
+## This script constructs the Multiple_interface_string_alignment from an ifile.txt constructed as follows (cf. User Manual for more detailed explanations) :
+## Each line either corresponds to :
+##  - one window  in the format    : [MISA_chain_id (begin_index1, end_index1) (begin_index2, end_index2) ...]
+##  - or one complex in the format : path_to_pdbfile interface_string_specification1 interface_string_specification2...
+## where interface_string_specification denotes the four-tuple : (intervor_partner_id, chain_name, misa_chain_identifier, tag).
+## Example of a line associated to a complex : ./data/6m17.pdb (A, E, rbd, bound) (B, B, ace2, bound)
+## The other main input parameter is -idir, the directory where the intervor output files should be located (if the option --no_intervor is activated). Otherwise, where to create the intervor ouput files. 
+## 
+## It creates one i-string alignment per misa_chain_identifier, and compute the iRMSD between all the structures having the same misa_chain_identifier (as well as the associated hierarchical clustering).
 """
 
 parser = ArgumentParser()
