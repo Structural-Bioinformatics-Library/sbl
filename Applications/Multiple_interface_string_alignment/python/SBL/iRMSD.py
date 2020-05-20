@@ -199,6 +199,7 @@ class Extract_PDB_interface:
 ##                              - all_records (list of Multiple_interface_string_alignment.Chain_record_for_interface_string) Contains all the records corresponding to the same MISA_chain_id (= from homologous chains)
 ##                              - prefix (str) : prefix to append to the output filenames
 ##                              - verbose (int) : verbosity parameter (between 0 and 3)
+##                              - p (str) : occupancy-policy parameter
 ##                            Output (x3 in reality : one for each of the following mode in the computing of the lRMSD : C-alpha, backbone, all atoms)
 ##                              - Alignment_matrix : each case (i,j) corresponds to the number of commom particles between chain i and chain j
 ##                              - Distance_matrix : each case (i,j) correspond to the lRMSD between chain i and chain j
@@ -211,11 +212,12 @@ class Compute_interface_lRMSD_for_pairs:
     ## @{
     
     ## Initialization and creation of mandatory output repositories
-    def __init__(self, len_ref, rdir, all_records, prefix, verbose):
+    def __init__(self, len_ref, rdir, all_records, prefix, verbose, p):
 
         self.rdir = rdir
         self.prefix = prefix # Prefix for the output filenames
         self.verbose = verbose
+        self.p = p # str between '1' and '5'
         # Create mandatory directories
         self.rddir, self.rmdir, self.radir = "dendrograms", "matrices", "alignment_matrices"
         for to_create_dir in (self.rddir, self.rmdir, self.radir):
@@ -248,7 +250,7 @@ class Compute_interface_lRMSD_for_pairs:
     def run_for_files(self, pdbfile1, pdbfile2, grainmode):
 
         cmd = ["sbl-lrmsd-for-pdb-pair.exe", "-f", pdbfile1,"-f", pdbfile2 , "--grain-mode" , str(grainmode), "-p", "1"]
-        cmd2 = "sbl-lrmsd-for-pdb-pair.exe -f %s -f %s --grain-mode %s -p 1" % (pdbfile1, pdbfile2, grainmode)
+        cmd2 = "sbl-lrmsd-for-pdb-pair.exe -f %s -f %s --grain-mode %s -p %s" % (pdbfile1, pdbfile2, grainmode, self.p)
         try:
             assert shutil.which("sbl-lrmsd-for-pdb-pair.exe") != None
         except:
@@ -341,11 +343,12 @@ class Create_And_Compute_iRMSD:
     ## @{
     
     ## Initialize the class
-    def __init__(self,mcgp,rdir, prefix, verbose):
+    def __init__(self,mcgp,rdir, prefix, verbose, p):
         self.mcgp  = mcgp  # MISA_chainid_group_processor cf sbl-intervor...-comparator
         self.rdir = rdir # output directory
         self.prefix = prefix # Prefix for output filenames
         self.verbose = verbose # (int) between 0 and 3
+        self.p = p # (str) between '1' and '5'
 
     ## Global run for the calculation of the iRMSD
     def run(self):
@@ -353,7 +356,7 @@ class Create_And_Compute_iRMSD:
             interface_extracter = Extract_PDB_interface(self.mcgp, self.rdir, self.verbose)
             interface_extracter.create_pdb_files()
             len_interface = len(self.mcgp.dic_consensus.keys())
-            rmsd_computer = Compute_interface_lRMSD_for_pairs(len_interface, self.rdir, self.mcgp.all_records, self.prefix, self.verbose)
+            rmsd_computer = Compute_interface_lRMSD_for_pairs(len_interface, self.rdir, self.mcgp.all_records, self.prefix, self.verbose, self.p)
             rmsd_computer.compute_rmsd()
         else:
             if self.verbose in [1,2,3]:

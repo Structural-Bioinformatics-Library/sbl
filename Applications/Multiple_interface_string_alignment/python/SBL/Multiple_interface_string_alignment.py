@@ -29,6 +29,7 @@ from SBL import iRMSD as irmsd
 ##                                               - idir (str : path to a directory)  : directory where to store intervor output files (or to look for them if they're already provided)
 ##                                               - run_intervor (bool) : if True, intervor is recomputed on each pair of chain of interest, according to ifile
 ##                                               - verbose (int) : int between 0 (no verbosity) and 3 (max verbosity).
+##                                               - p (str) : srt between 1 and 5 for the occupancy-policy
 ##                       }
 class MISA_input_specification_parser:
     
@@ -36,11 +37,12 @@ class MISA_input_specification_parser:
     ## @{
     
     ## Default constructor
-    def __init__(self, ifile, idir, run_intervor, verbose):
+    def __init__(self, ifile, idir, run_intervor, verbose, p):
         self.ifile        = ifile
         self.idir         = idir # where to store/ look for intervor output files
         self.run_intervor = run_intervor # bool
         self.verbose      = verbose # int between 0 and 3 
+        self.p            = p # occupancy policy, str between '1' and '5'
 
     
     ## Parse the ifile and return four python dictionaries file_specs, pdb_complexes and pdb_id2path
@@ -123,7 +125,7 @@ class MISA_input_specification_parser:
     ## Call to sbl-intervor-ABW-atomic.exe
     def _run_intervor_calculation(self, pdbfile, chain_intervor_partner_A, chain_intervor_partner_B):
         exe = shutil.which('sbl-intervor-ABW-atomic.exe')
-        cmd = "%s -f %s -P %s -P %s --output-prefix -p 1 --directory %s" % (exe, pdbfile, chain_intervor_partner_A, chain_intervor_partner_B, self.idir)
+        cmd = "%s -f %s -P %s -P %s --output-prefix -p %s --directory %s" % (exe, pdbfile, chain_intervor_partner_A, chain_intervor_partner_B, self.p, self.idir)
         if self.verbose in [1,3]:
             print(cmd)
         os.system(cmd)
@@ -630,6 +632,7 @@ class MISA_project:
         self.pdb_id2path        = {} # pdb_id2path['6lzg'] = '../data/pdb-data/6lzg.pdb'
         self.windows            = {} # windows['rbd'] = (410, 503)
         self.all_MISA_chain_ids = [] # ['rbd', 'ace2']
+        self.p                  = str(args.p) # occupancy-policy (int between 1 and 5 -> string )
         
     ## @}
     ## \name Preprocessing of the data
@@ -788,7 +791,7 @@ class MISA_project:
         if self.verbose in [1,3]:
             print('Computing i-RMSD')
         for MISA_chain_id in self.all_MISA_chain_ids:
-            irmsd.Create_And_Compute_iRMSD(self.all_mcgp[MISA_chain_id], self.rdir, self.prefix, self.verbose).run()
+            irmsd.Create_And_Compute_iRMSD(self.all_mcgp[MISA_chain_id], self.rdir, self.prefix, self.verbose, self.p).run()
     ## @}
 
 ############### Global run
@@ -798,7 +801,7 @@ class MISA_project:
     ## handle the call to each function
     def run(self):
         # Parse input data
-        isp = MISA_input_specification_parser(self.ifile, self.idir, self.run_intervor, self.verbose)
+        isp = MISA_input_specification_parser(self.ifile, self.idir, self.run_intervor, self.verbose, self.p)
         file_specs, pdb_complexes, self.pdb_id2path, self.windows, intrvr_files = isp.run()
 
         self.extract_interfacial_amino_acids(file_specs, pdb_complexes, intrvr_files)
