@@ -68,6 +68,11 @@
 #endif
 
 #include <list>
+#include <string>       // std::string
+#include <iostream>     // std::cout
+#include <sstream>      // std::ostringstream
+
+
 #include <boost/serialization/list.hpp>
 #include <boost/serialization/nvp.hpp>
 #include <boost/serialization/string.hpp>
@@ -111,23 +116,31 @@ namespace SBL
     
   public:
     
-    Partner_label m_label;
+    Partner_label m_intervor_partner_label;
     unsigned m_atom_serial_number;
     unsigned m_resid;
     char m_chain_identifier;
     double m_area;
     
     T_BSA_record_per_particle(Partner_label l, unsigned pid, unsigned rid, char chainid, double a){
-      m_label = l; m_atom_serial_number = pid; m_resid  = rid; m_area = a;
+      m_intervor_partner_label = l; 
+      m_atom_serial_number = pid; m_resid  = rid;  m_chain_identifier = chainid;
+      m_area = a;
       }
 
     template <class Archive>
     void  serialize(Archive& ar, const unsigned BOOST_PFTO int version)
     {
-      std::string intervor_label_AorB = Partner_labels_traits::to_string(m_label);
+      std::string intervor_label_AorB = Partner_labels_traits::to_string(m_intervor_partner_label);
       ar & boost::serialization::make_nvp("intervor_AB", intervor_label_AorB);
       ar & boost::serialization::make_nvp("atom_serial_number", this->m_atom_serial_number);
       ar & boost::serialization::make_nvp("residue_sequence_number", this->m_resid);
+      
+      //xfc todo
+      std::ostringstream oss; oss << this->m_chain_identifier;
+      std::string chain_id_str = oss.str();
+      ar & boost::serialization::make_nvp("chain_identifier", chain_id_str);
+
       ar & boost::serialization::make_nvp("bsa", this->m_area);
     }
   };
@@ -196,7 +209,7 @@ namespace SBL
       Partner_surfaces_map       m_partner_surfaces;
 
       // xfc
-      std::list<BSA_record_per_particle> m_area_per_particle;
+      std::list<BSA_record_per_particle> m_bsa_per_particle;
 
       //! @}
       //! \name Constructors / Destructors
@@ -218,7 +231,7 @@ namespace SBL
       inline FT operator()(Partner_label partner)const;
       
       //! Returns the list containg BSA by particle, for serialization
-      std::list<BSA_record_per_particle>& get_by_particle_list() {return m_area_per_particle;}
+      std::list<BSA_record_per_particle>& get_by_particle_list() {return m_bsa_per_particle;}
       
       //! @}
       //! \name Internal Methods
@@ -378,7 +391,7 @@ namespace SBL
 	    
 	    double area = CGAL::to_double( volume_partner.area(v) - this->m_volume->area(v_all) );
 	    if (area>0.)//xfc todo use correct predicate
-	      m_area_per_particle.push_back( BSA_record_per_particle(partner, atom_serial_number, resid, chainid, area) );
+	      m_bsa_per_particle.push_back( BSA_record_per_particle(partner, atom_serial_number, resid, chainid, area) );
 	  }
       
       CGAL::Uncertain<bool> b(area >= 0);
