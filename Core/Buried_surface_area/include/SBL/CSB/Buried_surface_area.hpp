@@ -70,6 +70,7 @@
 #include <list>
 #include <boost/serialization/list.hpp>
 #include <boost/serialization/nvp.hpp>
+#include <boost/serialization/string.hpp>
 
 namespace SBL
 {
@@ -96,37 +97,39 @@ namespace SBL
        }
     */
 
-  // xfc
+  // Small record embarking a subset of the particule used, typically Atom_with_flat_info_traits.hpp
+  // Stored in a alist, and serialized in Buried_surface_area_with_labels_module.hpp
   template <class ParticleWithSystemLabelTraits>
-  class T_Area_record_per_particle{
+  class T_BSA_record_per_particle{
     protected:
     //! \copydoc SBL::CSB::T_Molecular_structure_traits
     typedef T_Molecular_structure_traits<ParticleWithSystemLabelTraits>          Molecular_structure_traits;
     typedef typename Molecular_structure_traits::Partner_labels_traits           Partner_labels_traits;
     typedef typename Partner_labels_traits::Label                                Partner_label;
     
-    typedef T_Area_record_per_particle<ParticleWithSystemLabelTraits> Record_by_particle;    
+    typedef T_BSA_record_per_particle<ParticleWithSystemLabelTraits> Record_by_particle;    
     
   public:
     
     Partner_label m_label;
-    unsigned m_particleid;
+    unsigned m_atom_serial_number;
     unsigned m_resid;
+    char m_chain_identifier;
     double m_area;
     
-    T_Area_record_per_particle(Partner_label l, unsigned pid, unsigned rid, double a){
-      m_label = l; m_particleid = pid; m_resid  = rid; m_area = a;
+    T_BSA_record_per_particle(Partner_label l, unsigned pid, unsigned rid, char chainid, double a){
+      m_label = l; m_atom_serial_number = pid; m_resid  = rid; m_area = a;
       }
 
     template <class Archive>
     void  serialize(Archive& ar, const unsigned BOOST_PFTO int version)
     {
-      ar & boost::serialization::make_nvp("atomid", this->m_label);
-      ar & boost::serialization::make_nvp("atomid", this->m_particleid);
-      ar & boost::serialization::make_nvp("resid", this->m_resid);
-      ar & boost::serialization::make_nvp("area", this->m_area);
+      std::string intervor_label_AorB = Partner_labels_traits::to_string(m_label);
+      ar & boost::serialization::make_nvp("intervor_AB", intervor_label_AorB);
+      ar & boost::serialization::make_nvp("atom_serial_number", this->m_atom_serial_number);
+      ar & boost::serialization::make_nvp("residue_sequence_number", this->m_resid);
+      ar & boost::serialization::make_nvp("bsa", this->m_area);
     }
-
   };
 
 
@@ -152,7 +155,7 @@ namespace SBL
       typedef typename Molecular_structure_traits::Molecular_structure             Alpha_complex;
 
       // xfc
-      typedef T_Area_record_per_particle<ParticleWithSystemLabelTraits> Area_record_per_particle;
+      typedef T_BSA_record_per_particle<ParticleWithSystemLabelTraits> BSA_record_per_particle;
 
     private:
 
@@ -193,7 +196,7 @@ namespace SBL
       Partner_surfaces_map       m_partner_surfaces;
 
       // xfc
-      std::list<Area_record_per_particle> m_area_per_particle;
+      std::list<BSA_record_per_particle> m_area_per_particle;
 
       //! @}
       //! \name Constructors / Destructors
@@ -215,7 +218,7 @@ namespace SBL
       inline FT operator()(Partner_label partner)const;
       
       //! Returns the list containg BSA by particle, for serialization
-      std::list<Area_record_per_particle>& get_by_particle_list() {return m_area_per_particle;}
+      std::list<BSA_record_per_particle>& get_by_particle_list() {return m_area_per_particle;}
       
       //! @}
       //! \name Internal Methods
@@ -252,7 +255,7 @@ namespace SBL
     {
 
     public:
-    
+
       typedef T_Buried_surface_area_without_label<ParticleTraits, FT>          Self;
 
       //! \copydoc SBL::CSB::T_Alpha_complex_of_molecular_model
@@ -364,12 +367,20 @@ namespace SBL
 	    Particle_vertex_handle v_all = particles_map_partner.find(v)->second;
 	    area += volume_partner.area(v) - this->m_volume->area(v_all);
 
-	    unsigned particleid = 33, resid = 66;
+	    // xfc
+	    // Alpha_complex_of_molecullar_model
+	    // Models/ParticleTraits/include/SBL/Models/Atom_with_flat_info_traits.hpp
+	    // nb: Atom_with_flat_info is also serialized, see eg "ack residue_name --type=cpp |ack make_nvp
+	    typename Alpha_complex::Alpha_complex_of_molecular_model_traits::Particle_type pt = v->get_particle();
+	    unsigned atom_serial_number = atom_serial_number = pt.atom_serial_number();
+	    unsigned resid              = pt.residue_sequence_number();
+	    char chainid = pt.chain_identifier();
+	    
 	    double area = CGAL::to_double( volume_partner.area(v) - this->m_volume->area(v_all) );
 	    if (area>0.)//xfc todo use correct predicate
-	      m_area_per_particle.push_back( Area_record_per_particle(partner, particleid, resid, area) );
+	      m_area_per_particle.push_back( BSA_record_per_particle(partner, atom_serial_number, resid, chainid, area) );
 	  }
-    
+      
       CGAL::Uncertain<bool> b(area >= 0);
       if(!b.is_certain() || !b)
 	area = 0;

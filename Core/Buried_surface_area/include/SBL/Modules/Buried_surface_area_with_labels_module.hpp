@@ -382,7 +382,7 @@ namespace SBL
 	    }
 	}
       // xfc 
-      *xml & boost::serialization::make_nvp( "area_by_particle", this->m_buried_surface_area->get_by_particle_list() );
+      *xml & boost::serialization::make_nvp( "bsa_per_particle", this->m_buried_surface_area->get_by_particle_list() );
       
       delete xml;
       out.close();
