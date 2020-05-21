@@ -67,6 +67,10 @@
 #include <CGAL/Spherical_kernel_3.h>
 #endif
 
+#include <list>
+#include <boost/serialization/list.hpp>
+#include <boost/serialization/nvp.hpp>
+
 namespace SBL
 {
 
@@ -91,6 +95,41 @@ namespace SBL
 
        }
     */
+
+  // xfc
+  template <class ParticleWithSystemLabelTraits>
+  class T_Area_record_per_particle{
+    protected:
+    //! \copydoc SBL::CSB::T_Molecular_structure_traits
+    typedef T_Molecular_structure_traits<ParticleWithSystemLabelTraits>          Molecular_structure_traits;
+    typedef typename Molecular_structure_traits::Partner_labels_traits           Partner_labels_traits;
+    typedef typename Partner_labels_traits::Label                                Partner_label;
+    
+    typedef T_Area_record_per_particle<ParticleWithSystemLabelTraits> Record_by_particle;    
+    
+  public:
+    
+    Partner_label m_label;
+    unsigned m_particleid;
+    unsigned m_resid;
+    double m_area;
+    
+    T_Area_record_per_particle(Partner_label l, unsigned pid, unsigned rid, double a){
+      m_label = l; m_particleid = pid; m_resid  = rid; m_area = a;
+      }
+
+    template <class Archive>
+    void  serialize(Archive& ar, const unsigned BOOST_PFTO int version)
+    {
+      ar & boost::serialization::make_nvp("atomid", this->m_label);
+      ar & boost::serialization::make_nvp("atomid", this->m_particleid);
+      ar & boost::serialization::make_nvp("resid", this->m_resid);
+      ar & boost::serialization::make_nvp("area", this->m_area);
+    }
+
+  };
+
+
     template <class ParticleWithSystemLabelTraits, class FT = CGAL::Interval_nt<false> >
     class T_Buried_surface_area_with_labels
     {
@@ -111,6 +150,9 @@ namespace SBL
 
       //! \copydoc SBL::CSB::T_Molecular_structure_traits::Molecular_structure
       typedef typename Molecular_structure_traits::Molecular_structure             Alpha_complex;
+
+      // xfc
+      typedef T_Area_record_per_particle<ParticleWithSystemLabelTraits> Area_record_per_particle;
 
     private:
 
@@ -150,6 +192,9 @@ namespace SBL
 
       Partner_surfaces_map       m_partner_surfaces;
 
+      // xfc
+      std::list<Area_record_per_particle> m_area_per_particle;
+
       //! @}
       //! \name Constructors / Destructors
       //! @{
@@ -168,7 +213,10 @@ namespace SBL
 
       //! Returns the buried surface area of the partner with the input label.
       inline FT operator()(Partner_label partner)const;
-
+      
+      //! Returns the list containg BSA by particle, for serialization
+      std::list<Area_record_per_particle>& get_by_particle_list() {return m_area_per_particle;}
+      
       //! @}
       //! \name Internal Methods
       //! @{
@@ -177,7 +225,7 @@ namespace SBL
 
       inline FT compute_buried_surface_area(Partner_label partner,
 					    Union_of_balls_surface_volume_3& volume_partner, 
-					    const Particles_map& particles_map_partner)const;
+					    const Particles_map& particles_map_partner); // xfc const;
 
       inline void build_for_partner(Partner_label partner);
 
@@ -303,7 +351,7 @@ namespace SBL
     T_Buried_surface_area_with_labels<ParticleWithSystemLabelTraits, FT>::
     compute_buried_surface_area(Partner_label partner, 
 				Union_of_balls_surface_volume_3& volume_partner, 
-				const Particles_map& particles_map_partner)const
+				const Particles_map& particles_map_partner) // xfc const
     {
       FT area = 0;
       for(typename Alpha_complex::Finite_vertices_iterator 
@@ -315,6 +363,11 @@ namespace SBL
 	    assert(particles_map_partner.find(v) != particles_map_partner.end());
 	    Particle_vertex_handle v_all = particles_map_partner.find(v)->second;
 	    area += volume_partner.area(v) - this->m_volume->area(v_all);
+
+	    unsigned particleid = 33, resid = 66;
+	    double area = CGAL::to_double( volume_partner.area(v) - this->m_volume->area(v_all) );
+	    if (area>0.)//xfc todo use correct predicate
+	      m_area_per_particle.push_back( Area_record_per_particle(partner, particleid, resid, area) );
 	  }
     
       CGAL::Uncertain<bool> b(area >= 0);

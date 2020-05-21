@@ -49,6 +49,9 @@
 #include <SBL/Modules/Module_base.hpp>
 #endif
 
+#include <boost/serialization/list.hpp>
+#include <boost/serialization/nvp.hpp>
+
 namespace SBL
 {
 
@@ -378,7 +381,9 @@ namespace SBL
 	      *xml & boost::serialization::make_nvp(Partner_labels_traits::to_string(*it).c_str(), d);
 	    }
 	}
-
+      // xfc 
+      *xml & boost::serialization::make_nvp( "area_by_particle", this->m_buried_surface_area->get_by_particle_list() );
+      
       delete xml;
       out.close();
     }
