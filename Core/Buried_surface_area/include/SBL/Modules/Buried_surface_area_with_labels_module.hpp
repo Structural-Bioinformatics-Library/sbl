@@ -106,7 +106,10 @@ namespace SBL
 
       //! \copydoc SBL::CSB::T_Alpha_complex_of_molecular_model
       typedef typename ModuleTraits::Alpha_complex                   Alpha_complex;
-
+      
+      // xfc todo: pass to Buried_Surface_Area_with_labels
+      typedef typename ModuleTraits::Particle_BSA_record Particle_BSA_record;
+      
       //! @}
       //! \name Other Types
       //! @{
@@ -114,8 +117,7 @@ namespace SBL
     public:
 
       //! \copydoc SBL::CSB::T_Buried_surface_area_with_labels 
-      typedef SBL::CSB::T_Buried_surface_area_with_labels
-      <typename Alpha_complex::Alpha_complex_of_molecular_model_traits::Particle_traits>                   Buried_surface_area;
+      typedef SBL::CSB::T_Buried_surface_area_with_labels<typename Alpha_complex::Alpha_complex_of_molecular_model_traits::Particle_traits, Particle_BSA_record>                   Buried_surface_area;
 
     private:
 
