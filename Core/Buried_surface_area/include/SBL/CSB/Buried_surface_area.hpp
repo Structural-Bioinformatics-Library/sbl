@@ -84,10 +84,8 @@ namespace SBL
   {
 
     //List of classes 
-    template <class ParticleWithSystemLabelTraits, class FT>
-    class T_Buried_surface_area_with_labels;
-    template <class ParticleTraits, class FT>
-    class T_Buried_surface_area_without_label;
+    template <class ParticleWithSystemLabelTraits, class FT>   class T_Buried_surface_area_with_labels;
+    template <class ParticleTraits, class FT>                  class T_Buried_surface_area_without_label;
 
     /**
        \sbl_add_package_main_class{Buried_surface_area, T_Buried_surface_area_with_labels, 
