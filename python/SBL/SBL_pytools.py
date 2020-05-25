@@ -84,7 +84,6 @@ class SBL_pytools:
     def show_row_n_images(images, size):
         n = len(images)# num figs in the table
         fig, ax = plt.subplots(1, n, figsize=(size,size))
-
         for i in range(0,n):
             ax[i].set_xticks([]); ax[i].set_yticks([])
 
