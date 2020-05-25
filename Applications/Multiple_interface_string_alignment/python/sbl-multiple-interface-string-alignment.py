@@ -27,6 +27,11 @@ parser.add_argument('-idir', default='.',help="If --no_intervor, where the inter
 parser.add_argument('--verbose', dest='verbose', nargs='?', metavar='0..3', type=int, choices=range(0, 4), default=0, help='Dump high level statistics : \n 0 (default) : no output get printed \n 1 (run level) : the program prints intermediate statistics on the task performed. \n 2 (final statistics) : the program prints the final statistics. \n 3 (all, implicit behavior if -v is used) : run level + final statistics.')
 parser.add_argument('-v', dest='max_verbose', default=False, action='store_true')
 parser.add_argument('-p', type=int, choices=range(1,6), default=2, help=' Selection policy in intervor and lRMSD for atoms with no alternate location and occupancy not equal to 1. Allowed values are: \n -p 1 (all) \n -p 2 (forbbiden, default) \n -p 3 (none) \n -p 4 (max) \n -p 5 (min)')
+parser.add_argument('-to_renumber', nargs='*', help="Misa_chain_identifier that require a renumbering of the residues (based on an alignment with the homologous chains), as some homologous chains do not share the same numbering of the residues.")
+parser.add_argument('-provided_alignment', nargs='*', help= 'The misa_chain_identifier(s) for which you already provide an Multiple Sequence Alignment (MSA) in adir, in the .aln format with the chain identifier in the format pdbid-chain_name (ex: 6lzg-B). (WARNING : the provided MSA has match exactly the chains sharing the same misa_chain_identifier (one line for each chain)). For the other misa_chain_identifier in -to_renumber, a MSA will be computed thanks to ClustalO.')
+parser.add_argument('-adir',default='.', help="Where to store / read the MSA files, either created or provided")
+parser.add_argument('-coloring',default='sse', help="Coloring method : \n - sse : according to the secondary structure \n - bsa : according to the buried surface area from the atoms at the interface")
+parser.add_argument('-max_sa', type=float, help="A numerical value for the maximal value of surface area per residue in the color scale for ASA and BSA") 
 
 args = parser.parse_args()
 if args.max_verbose:
