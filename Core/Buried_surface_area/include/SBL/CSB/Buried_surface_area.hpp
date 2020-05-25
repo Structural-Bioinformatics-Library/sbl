@@ -123,10 +123,11 @@ namespace SBL
 
       //! \copydoc SBL::CSB::T_Molecular_structure_traits::Molecular_structure
       typedef typename Molecular_structure_traits::Molecular_structure             Alpha_complex;
-      //! \copydoc Particle type in alpha complex xfc toto
+
+      //! \copydoc 
       typedef typename Alpha_complex::Alpha_complex_of_molecular_model_traits::Particle_type Particle_type;
       
-      // xfc todo
+      //!  \copydoc SBL::CSB::T_BSA_record_atomic or SBL::CSB::T_BSA_record_pseudoatom
       typedef     ParticleBSARecord Particle_BSA_record;
       
     private:
@@ -167,8 +168,7 @@ namespace SBL
 
       Partner_surfaces_map       m_partner_surfaces;
 
-      // xfc
-      std::list<Particle_BSA_record> m_bsa_per_particle;
+      std::list<Particle_BSA_record> m_bsa_per_particle;//BSA per particle
 
       //! @}
       //! \name Constructors / Destructors
@@ -197,10 +197,10 @@ namespace SBL
       //! @{
 
     private:
-
+      // xfc: const removed since we store a list of BSA_record
       inline FT compute_buried_surface_area(Partner_label partner,
 					    Union_of_balls_surface_volume_3& volume_partner, 
-					    const Particles_map& particles_map_partner); // xfc const;
+					    const Particles_map& particles_map_partner); 
 
       inline void build_for_partner(Partner_label partner);
 
@@ -325,7 +325,7 @@ namespace SBL
     FT     T_Buried_surface_area_with_labels<ParticleWithSystemLabelTraits, ParticleBSARecord, FT>::
     compute_buried_surface_area(Partner_label partner, 
 				Union_of_balls_surface_volume_3& volume_partner, 
-				const Particles_map& particles_map_partner) // xfc const
+				const Particles_map& particles_map_partner)
     {
       FT area = 0;
       for(typename Alpha_complex::Finite_vertices_iterator 
@@ -337,10 +337,8 @@ namespace SBL
 	    assert(particles_map_partner.find(v) != particles_map_partner.end());
 	    Particle_vertex_handle v_all = particles_map_partner.find(v)->second;
 	    area += volume_partner.area(v) - this->m_volume->area(v_all);
-
-	    // xfc; nb: Atom_with_flat_info is also serialized, see eg "ack residue_name --type=cpp |ack make_nvp
-	    typename Alpha_complex::Alpha_complex_of_molecular_model_traits::Particle_type pt = v->get_particle();
 	    
+	    typename Alpha_complex::Alpha_complex_of_molecular_model_traits::Particle_type pt = v->get_particle();
 	    double area = CGAL::to_double( volume_partner.area(v) - this->m_volume->area(v_all) );
 	    if (area>0.)//xfc todo use correct predicate
 	      m_bsa_per_particle.push_back( Particle_BSA_record(partner, pt, area) );

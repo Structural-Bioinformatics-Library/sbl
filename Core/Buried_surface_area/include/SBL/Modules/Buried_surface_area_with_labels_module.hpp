@@ -107,7 +107,7 @@ namespace SBL
       //! \copydoc SBL::CSB::T_Alpha_complex_of_molecular_model
       typedef typename ModuleTraits::Alpha_complex                   Alpha_complex;
       
-      // xfc todo: pass to Buried_Surface_Area_with_labels
+      //!  \copydoc SBL::CSB::T_BSA_record_atomic or SBL::CSB::T_BSA_record_pseudoatom
       typedef typename ModuleTraits::Particle_BSA_record Particle_BSA_record;
       
       //! @}
@@ -383,7 +383,7 @@ namespace SBL
 	      *xml & boost::serialization::make_nvp(Partner_labels_traits::to_string(*it).c_str(), d);
 	    }
 	}
-      // xfc 
+      // Serialization per particle
       *xml & boost::serialization::make_nvp( "bsa_per_particle", this->m_buried_surface_area->get_by_particle_list() );
       
       delete xml;
