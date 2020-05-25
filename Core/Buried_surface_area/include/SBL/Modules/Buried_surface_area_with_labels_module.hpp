@@ -106,7 +106,10 @@ namespace SBL
 
       //! \copydoc SBL::CSB::T_Alpha_complex_of_molecular_model
       typedef typename ModuleTraits::Alpha_complex                   Alpha_complex;
-
+      
+      //!  \copydoc SBL::CSB::T_BSA_record_atomic or SBL::CSB::T_BSA_record_pseudoatom
+      typedef typename ModuleTraits::Particle_BSA_record Particle_BSA_record;
+      
       //! @}
       //! \name Other Types
       //! @{
@@ -114,8 +117,7 @@ namespace SBL
     public:
 
       //! \copydoc SBL::CSB::T_Buried_surface_area_with_labels 
-      typedef SBL::CSB::T_Buried_surface_area_with_labels
-      <typename Alpha_complex::Alpha_complex_of_molecular_model_traits::Particle_traits>                   Buried_surface_area;
+      typedef SBL::CSB::T_Buried_surface_area_with_labels<typename Alpha_complex::Alpha_complex_of_molecular_model_traits::Particle_traits, Particle_BSA_record>                   Buried_surface_area;
 
     private:
 
@@ -381,7 +383,7 @@ namespace SBL
 	      *xml & boost::serialization::make_nvp(Partner_labels_traits::to_string(*it).c_str(), d);
 	    }
 	}
-      // xfc 
+      // Serialization per particle
       *xml & boost::serialization::make_nvp( "bsa_per_particle", this->m_buried_surface_area->get_by_particle_list() );
       
       delete xml;
