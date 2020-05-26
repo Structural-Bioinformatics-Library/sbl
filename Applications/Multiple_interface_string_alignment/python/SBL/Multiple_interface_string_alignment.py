@@ -457,8 +457,8 @@ class Chain_record_for_interface_string:
             for idx in range(begin_idx, end_idx):
                 if self.sa[idx] == 'N': # If the surface area is unknown, we display it in light blue
                     color = mpl.colors.to_hex('olivedrab')
-                elif self.sa[idx] == 'B': # In the delta_asa coloring mode, if we had no reference value for the accessible surface area of the residue, we display it in chartreuse
-                    color = mpl.colors.to_hex('chartreuse')
+                elif self.sa[idx] == 'B': # In the delta_asa coloring mode, if we had no reference value for the accessible surface area of the residue, we display it in limegreen
+                    color = mpl.colors.to_hex('limegreen')
                 else:
                     if max_sa > 0:
                         color = mpl.colors.to_hex(cmap((self.sa[idx] - min_sa) / (max_sa - min_sa)))
@@ -714,7 +714,7 @@ class MISA_chainid_group_processor:
             legend.append('<img src=\'data:image/png;base64,{}\'>'.format(encoded))
             legend.append('\n %s \n <span style="color: %s">%s</span> ' % (legend_colorbar[self.coloring],  mpl.colors.to_hex('olivedrab'), 'Residue with missing data on the surface area'))
             if self.coloring == 'delta_asa':
-                legend.append('\n <span style="color: %s">%s</span>' % (mpl.colors.to_hex('chartreuse'), 'Residues in bound structure for which we have no ASA reference for in the unbound structures'))
+                legend.append('\n <span style="color: %s">%s</span>' % (mpl.colors.to_hex('limegreen'), 'Residues in bound structure for which we have no ASA reference for in the unbound structures'))
         else :
             print('coloring %s not recognized' % self.coloring)
         legend.append('\n\n')
