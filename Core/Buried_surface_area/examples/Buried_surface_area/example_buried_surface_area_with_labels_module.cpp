@@ -8,6 +8,7 @@
 //Module
 #include <SBL/Modules/Buried_surface_area_with_labels_module.hpp>
 
+#include <SBL/CSB/Buried_surface_area_particle_visitor.hpp>
 
 
 typedef SBL::Models::T_Atom_with_flat_info_and_annotations_traits<>                       Particle_traits_base;
@@ -18,11 +19,14 @@ typedef SBL::Models::T_Particle_with_system_label_traits<Particle_traits_base,
 typedef SBL::Models::T_PDB_file_loader<Particle_traits::Molecular_system>                 Molecular_geometry_loader;
 typedef Particle_traits::Annotator_default                                                Particle_annotator;
 
+
 //Module Traits
 class Module_traits
 {
 public: 
   typedef SBL::CSB::T_Alpha_complex_of_molecular_model<Particle_traits>                     Alpha_complex;
+  
+  typedef SBL::CSB::T_BSA_record_atomic<SBL::Models::Chain_label_traits,Particle_traits_base::Particle_type> Particle_BSA_record;
 };
 
 //Module

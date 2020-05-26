@@ -67,6 +67,16 @@
 #include <CGAL/Spherical_kernel_3.h>
 #endif
 
+#include <list>
+#include <string>       // std::string
+#include <iostream>     // std::cout
+#include <sstream>      // std::ostringstream
+
+
+#include <boost/serialization/list.hpp>
+#include <boost/serialization/nvp.hpp>
+#include <boost/serialization/string.hpp>
+
 namespace SBL
 {
 
@@ -74,10 +84,8 @@ namespace SBL
   {
 
     //List of classes 
-    template <class ParticleWithSystemLabelTraits, class FT>
-    class T_Buried_surface_area_with_labels;
-    template <class ParticleTraits, class FT>
-    class T_Buried_surface_area_without_label;
+    template <class ParticleWithSystemLabelTraits,  class ParticleBSARecord, class FT>   class T_Buried_surface_area_with_labels;
+    template <class ParticleTraits, class FT>                  class T_Buried_surface_area_without_label;
 
     /**
        \sbl_add_package_main_class{Buried_surface_area, T_Buried_surface_area_with_labels, 
@@ -91,15 +99,19 @@ namespace SBL
 
        }
     */
-    template <class ParticleWithSystemLabelTraits, class FT = CGAL::Interval_nt<false> >
+
+
+
+    template <class ParticleWithSystemLabelTraits, class ParticleBSARecord, class FT = CGAL::Interval_nt<false> >
     class T_Buried_surface_area_with_labels
     {
 
       //Types
 
     public:
-    
-      typedef T_Buried_surface_area_with_labels<ParticleWithSystemLabelTraits, FT> Self;
+
+
+      typedef T_Buried_surface_area_with_labels<ParticleWithSystemLabelTraits, ParticleBSARecord, FT> Self;
 
       //! \copydoc SBL::CSB::T_Molecular_structure_traits
       typedef T_Molecular_structure_traits<ParticleWithSystemLabelTraits>          Molecular_structure_traits;
@@ -112,6 +124,12 @@ namespace SBL
       //! \copydoc SBL::CSB::T_Molecular_structure_traits::Molecular_structure
       typedef typename Molecular_structure_traits::Molecular_structure             Alpha_complex;
 
+      //! \copydoc 
+      typedef typename Alpha_complex::Alpha_complex_of_molecular_model_traits::Particle_type Particle_type;
+      
+      //!  \copydoc SBL::CSB::T_BSA_record_atomic or SBL::CSB::T_BSA_record_pseudoatom
+      typedef     ParticleBSARecord Particle_BSA_record;
+      
     private:
 
       typedef typename Molecular_structure_traits::Partner_labels_forest           Partner_labels_forest;
@@ -150,6 +168,8 @@ namespace SBL
 
       Partner_surfaces_map       m_partner_surfaces;
 
+      std::list<Particle_BSA_record> m_bsa_per_particle;//BSA per particle
+
       //! @}
       //! \name Constructors / Destructors
       //! @{
@@ -168,16 +188,19 @@ namespace SBL
 
       //! Returns the buried surface area of the partner with the input label.
       inline FT operator()(Partner_label partner)const;
-
+      
+      //! Returns the list containg BSA by particle, for serialization
+      std::list<Particle_BSA_record>& get_by_particle_list() {return m_bsa_per_particle;}
+      
       //! @}
       //! \name Internal Methods
       //! @{
 
     private:
-
+      // xfc: const removed since we store a list of BSA_record
       inline FT compute_buried_surface_area(Partner_label partner,
 					    Union_of_balls_surface_volume_3& volume_partner, 
-					    const Particles_map& particles_map_partner)const;
+					    const Particles_map& particles_map_partner); 
 
       inline void build_for_partner(Partner_label partner);
 
@@ -204,7 +227,7 @@ namespace SBL
     {
 
     public:
-    
+
       typedef T_Buried_surface_area_without_label<ParticleTraits, FT>          Self;
 
       //! \copydoc SBL::CSB::T_Alpha_complex_of_molecular_model
@@ -263,8 +286,8 @@ namespace SBL
 
     //Implementation
 
-    template <class ParticleWithSystemLabelTraits, class FT>
-    T_Buried_surface_area_with_labels<ParticleWithSystemLabelTraits, FT>::
+    template <class ParticleWithSystemLabelTraits, class ParticleBSARecord, class FT>
+    T_Buried_surface_area_with_labels<ParticleWithSystemLabelTraits, ParticleBSARecord, FT>::
     T_Buried_surface_area_with_labels(Alpha_complex& alpha_complex)
       : m_alpha_complex(&alpha_complex),
 	m_volume(new Union_of_balls_surface_volume_3(alpha_complex))
@@ -272,17 +295,17 @@ namespace SBL
       this->build();
     }
 
-    template <class ParticleWithSystemLabelTraits, class FT>
-    T_Buried_surface_area_with_labels<ParticleWithSystemLabelTraits, FT>::
+    template <class ParticleWithSystemLabelTraits, class  ParticleBSARecord, class FT>
+    T_Buried_surface_area_with_labels<ParticleWithSystemLabelTraits, ParticleBSARecord, FT>::
     ~T_Buried_surface_area_with_labels(void)
     {
       delete this->m_volume;
       this->m_volume = NULL;
     }  
   
-    template <class ParticleWithSystemLabelTraits, class FT>
+    template <class ParticleWithSystemLabelTraits,  class ParticleBSARecord, class FT>
     FT
-    T_Buried_surface_area_with_labels<ParticleWithSystemLabelTraits, FT>::
+    T_Buried_surface_area_with_labels<ParticleWithSystemLabelTraits, ParticleBSARecord, FT>::
     operator()(Partner_label partner)const
     {
       if(this->m_partner_forest.is_primitive_label(partner))
@@ -298,12 +321,11 @@ namespace SBL
 	}
     }
   
-    template <class ParticleWithSystemLabelTraits, class FT>
-    FT
-    T_Buried_surface_area_with_labels<ParticleWithSystemLabelTraits, FT>::
+    template <class ParticleWithSystemLabelTraits,  class ParticleBSARecord, class FT>
+    FT     T_Buried_surface_area_with_labels<ParticleWithSystemLabelTraits, ParticleBSARecord, FT>::
     compute_buried_surface_area(Partner_label partner, 
 				Union_of_balls_surface_volume_3& volume_partner, 
-				const Particles_map& particles_map_partner)const
+				const Particles_map& particles_map_partner)
     {
       FT area = 0;
       for(typename Alpha_complex::Finite_vertices_iterator 
@@ -315,17 +337,21 @@ namespace SBL
 	    assert(particles_map_partner.find(v) != particles_map_partner.end());
 	    Particle_vertex_handle v_all = particles_map_partner.find(v)->second;
 	    area += volume_partner.area(v) - this->m_volume->area(v_all);
+	    
+	    typename Alpha_complex::Alpha_complex_of_molecular_model_traits::Particle_type pt = v->get_particle();
+	    double area = CGAL::to_double( volume_partner.area(v) - this->m_volume->area(v_all) );
+	    if (area>0.)//xfc todo use correct predicate
+	      m_bsa_per_particle.push_back( Particle_BSA_record(partner, pt, area) );
 	  }
-    
+      
       CGAL::Uncertain<bool> b(area >= 0);
       if(!b.is_certain() || !b)
 	area = 0;
       return area;
     }
   
-    template <class ParticleWithSystemLabelTraits, class FT>
-    void
-    T_Buried_surface_area_with_labels<ParticleWithSystemLabelTraits, FT>::
+    template <class ParticleWithSystemLabelTraits,  class ParticleBSARecord, class FT>
+    void     T_Buried_surface_area_with_labels<ParticleWithSystemLabelTraits, ParticleBSARecord, FT>::
     build_for_partner(Partner_label partner)
     {
 
@@ -388,9 +414,8 @@ namespace SBL
 	this->m_partner_surfaces.insert(std::make_pair(*it, this->compute_buried_surface_area(*it, volume_partner, particles_map_partner)));
     }
 
-    template <class ParticleWithSystemLabelTraits, class FT>
-    void
-    T_Buried_surface_area_with_labels<ParticleWithSystemLabelTraits, FT>::
+    template <class ParticleWithSystemLabelTraits,  class ParticleBSARecord, class FT>
+    void     T_Buried_surface_area_with_labels<ParticleWithSystemLabelTraits, ParticleBSARecord, FT>::
     build(void)
     {
       //For any partner's label that is root of its tree, compute the bsa of all its descendant primitive labels.

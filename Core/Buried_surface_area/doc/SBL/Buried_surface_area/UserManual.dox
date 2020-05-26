@@ -12,6 +12,7 @@
 
 \section sec-bsa-intro Introduction
 
+<p><b>BSA.</b>
 Consider a complex involving two species, \sbl_eql{a_i} and \sbl_eql{a_j},
 called partner's labels --- see the package
 \sbl_ref_package{MolecularSystemLabelsTraits} for a description of such
@@ -54,10 +55,13 @@ so that one has
 \sbl_eql{BSA({\cal B}) = BSA({\cal B}[a_i]) + BSA({\cal B}[b_i])}.
 </center>
 
-This package provides tools for computing the BSA of one partner in a
-molecular structure, possibly at different scales (the label of the
-partner may be primitive or hierarchical)
+<p> <b>This package.</b> Provides tools to 
 
+\li compute the BSA of one partner in a molecular structure, possibly
+at different scales (the label of the partner may be primitive or
+hierarchical);
+
+\li possibly serialize the BSA on a per particle basis.
 
 \anchor fig-bsa-example-binary
 <center>
@@ -167,18 +171,42 @@ main class leads to a module shown in section \ref sec-bsa-implementation-module
 The package \sbl_ref_package{Buried_surface_area} provides two ways
 for computing the BSA:
 
-\li when the partners can be specified using labels, one should use
+<b>With labels. </b> When the partners can be specified using labels, one should use
 the class
 SBL::CSB::T_Buried_surface_area_with_labels<\sbl_tparam{ParticleWithSystemLabelTraits},
-\sbl_tparam{FT}> : it is a functor computing the BSA associated to a
+\sbl_tparam{ParticleBSARecord}, \sbl_tparam{FT}> : it is a functor 
+(1) computing the BSA associated to a
 partner's label using the algorithm described in section \ref
-sec-bsa-algo . The first template parameter is a traits class defining
+sec-bsa-algo , and (2) 
+storing the BSA on a per particle basis, using a type Particle_BSA_record -- see below.
+
+The three template parameters read as follows:
+
+\li The first template parameter is a traits class defining
 a particle with an attached system's label, as defined in the package
-\sbl_ref_package{ParticleTraits}. The second template parameter is the type
+\sbl_ref_package{ParticleTraits}. 
+
+\li The second template parameter is a class used to record BSA
+information on a per particle basis. In addition to the BSA, 
+when  the particle is an atom, one record the 
+atomid, the resid, the chain id, etc; when the particle is a pseudo-atom,
+one may want to record the coordinates, radius, etc.
+Default implementations of these behaviors are provided 
+with the classes 
+SBL::CSB::T_BSA_record_atomic and
+and SBL::CSB::T_BSA_record_pseudoatom .
+Nb: the type corresponding to this second template parameter is passed
+to the BSA algorithm as a type of the traits calss passed to the class
+SBL::Modules::T_Buried_surface_area_with_labels_module<\sbl_tparam{ModuleTraits}>
+, see below.
+
+
+\li The third  template parameter is the type
 of the returned BSA (it is set by default to an interval certified to
 contain the true surface area). See \ref sec-bsa-example-with-labels
 for an example.
 
+<b>Without labels. </b> 
 \li when the partners cannot be specified using labels (e.g there is
 no label), one should use the class
 SBL::CSB::T_Buried_surface_area_without_label<\sbl_tparam{ParticleTraits},
@@ -228,6 +256,11 @@ SBL::Modules::T_Buried_surface_area_with_labels_module<\sbl_tparam{ModuleTraits}
 type Alpha_complex that is used for computing the surface area of the
 partners. See an example in section \ref sec-bsa-example-with-labels-module .
 
+
+\sbl_begin{remark}
+The ModuleTraits class must defined the type Particle_BSA_record which is used
+to store information on a per particle basis.
+\sbl_end{remark}      
 
 \li
 SBL::Modules::T_Buried_surface_area_without_label_module<\sbl_tparam{ModuleTraits}>
