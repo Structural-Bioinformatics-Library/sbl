@@ -244,6 +244,41 @@ class PPIN_experiment_statistics:
             plt.savefig(self.st_ts_output_directory(restart_proba) + '/rank_diff_score_diff_scatter_by_ts.' + self.figure_format)
         plt.clf()
 
+    def write_quadrant_list_to_file(self, filename, st_pairs, ts_pairs, rankings, sort_by, restart_proba):
+        pairs_in_quadrant = st_pairs & ts_pairs 
+        quadrant_list = []
+        for pair in pairs_in_quadrant:
+            quadrant_list.append((list(pair)[0], list(pair)[1], rankings[0][pair][1], rankings[1][pair][1]))
+
+        if sort_by == 'ST':
+            sort_func = lambda x: (x[2], x[3]) # Sort by ST score first, TS score second
+        elif sort_by == 'TS':
+            sort_func = lambda x: (x[3], x[2]) # Sort by TS score first, ST score second
+        else:
+            # Exception or something
+            pass
+
+        quadrant_list.sort(key=sort_func, reverse=True)
+
+        with open(self.st_ts_output_directory(restart_proba) + '/' + filename, 'w') as output_file:
+            for line in quadrant_list:
+                output_file.write('%s\t%s\t%f\t%.5f\n'%line)
+
+    def make_lists_for_quadrants(self, rankings, restart_proba, cutoff=500):
+        all_st = set(rankings[0].keys())
+        all_ts = set(rankings[1].keys())
+
+        small_st = set([pair for pair in rankings[0] if rankings[0][pair][0] < cutoff])
+        large_st = all_st - small_st
+
+        small_ts = set([pair for pair in rankings[1] if rankings[1][pair][0] < cutoff])
+        large_ts = all_ts - small_ts
+
+        self.write_quadrant_list_to_file('R1_rankings.txt', small_st, small_ts, rankings, 'ST', restart_proba)
+        self.write_quadrant_list_to_file('R2_rankings.txt', large_st, small_ts, rankings, 'TS', restart_proba)
+        self.write_quadrant_list_to_file('R3_rankings.txt', small_st, large_ts, rankings, 'ST', restart_proba)
+        self.write_quadrant_list_to_file('R4_rankings.txt', large_st, large_ts, rankings, 'ST', restart_proba)
+
     def st_ts_comparison(self):
         for results in zip(self.st_results, self.ts_results):
             rankings = []
@@ -262,6 +297,8 @@ class PPIN_experiment_statistics:
             self.st_ts_rank_diffs_by_groups(rankings, 1000, results[0].idir[-5:])
             self.st_ts_rank_scatter(rankings, results[0].idir[-5:])
             self.st_ts_rank_score_scatter(rankings, results[0].idir[-5:])
+
+            self.make_lists_for_quadrants(rankings, results[0].idir[-5:])
         
 class PPIN_st_statistics:
 
