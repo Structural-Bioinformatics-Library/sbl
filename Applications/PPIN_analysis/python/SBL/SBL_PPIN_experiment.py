@@ -20,7 +20,7 @@ import subprocess
 import shutil
 from pathlib import Path
 
-from SBL_PPIN_analysis import *
+from SBL_PPIN_experiment_analysis import *
 
 from SBL import SBL_pytools
 from SBL_pytools import SBL_pytools as sblpyt
