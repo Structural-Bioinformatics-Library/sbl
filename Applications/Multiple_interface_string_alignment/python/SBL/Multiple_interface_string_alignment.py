@@ -35,10 +35,12 @@ from PALSE import *
 #Parse the input data
 
 ##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::Multiple_interface_string_alignment::MISA_input_specification_parser ,
-##                            Parse the input file, containing all the chains to compare, and, if the option --run_intervor is specified, run sb-intervor-ABW-atomic.exe
+##                            Parse the input file, containing all the chains to compare. If no option --no_intervor is specified, run sbl-intervor-ABW-atomic.exe, and if no option --no_vorlume run sbl-vorlume-pdb.exe
 ##                            Input parameters : - ifile (str : path to a .txt file) : each line is organized as follows : path/to/pdbfile (intervor_partnerid, chain, MISA_chain_id, tag) (...) (cf. User Manual for more details)
 ##                                               - idir (str : path to a directory)  : directory where to store intervor output files (or to look for them if they're already provided)
 ##                                               - run_intervor (bool) : if True, intervor is recomputed on each pair of chain of interest, according to ifile
+##                                               - vdir (str : path to a directory) : directory where to store vorlume output files (or to look for them if they're already provided)
+##                                               - run_vorlume (bool) : if True, vorlume is recomputed for each pdbfile.
 ##                                               - verbose (int) : int between 0 (no verbosity) and 3 (max verbosity).
 ##                                               - p (str) : str between 1 and 5 for the occupancy-policy
 ##                                               - coloring (str) : what is represented by the coloring : either the secondary structure (sse) or the buried surface area
@@ -49,15 +51,17 @@ class MISA_input_specification_parser:
     ## @{
     
     ## Default constructor
-    def __init__(self, ifile, idir, run_intervor, verbose, p, coloring):
+    def __init__(self, ifile, idir, run_intervor, vdir, run_vorlume, verbose, p, coloring):
         self.ifile        = ifile
         self.idir         = idir # where to store/ look for intervor output files
         self.run_intervor = run_intervor # bool
+        self.vdir         = vdir # where to store/ look for vorlume output files
+        self.run_vorlume  = run_vorlume # bool
         self.verbose      = verbose # int between 0 and 3 
         self.p            = p # occupancy policy, str between '1' and '5'
         self.coloring     = coloring # (str) if 'sse' : coloring is the secondary structure, if 'bsa' it's the buried surface area 
-        self.bsa          = {} # A dictonary to record the buried surface area (if self.coloring == 'bsa') {pdbid : {chain_name : {resid:bsa},...} ,...}
-
+        self.sa          = {} # A dictionary to record the surface area ('buried' if self.coloring == 'bsa', 'accessible' if self.coloring == 'asa' or 'delta_asa') {pdbid : {chain_name : {resid:bsa},...} ,...}
+        
     
     ## Parse the ifile and return four python dictionaries file_specs, pdb_complexes and pdb_id2path
     ## file_specs[('6yla', 'b')] = [('antibody', 'H', 'heavy', 'heavychain'), ('antibody', 'L', 'light', 'lightchain') ('spike', 'E', 'rbd', 'rbm')... ], with bound_status = 'b' (for 'bound') if there is more than one different intervor_partner (here 'spike' and 'antibody' on the corresponding line of ifile, and bound_status = 'u' otherwise.
@@ -123,7 +127,7 @@ class MISA_input_specification_parser:
         return file_specs, pdb_complexes, pdb_id2path, windows
 
     ## @}
-    ## \name Run Intervor
+    ## \name Run and parse Intervor
     ## @{
 
     ## Run sbl-intervor-ABW-atomic.exe on all bound files
@@ -139,6 +143,10 @@ class MISA_input_specification_parser:
     ## Call to sbl-intervor-ABW-atomic.exe
     def _run_intervor_calculation(self, pdbfile, chain_intervor_partner_A, chain_intervor_partner_B):
         exe = shutil.which('sbl-intervor-ABW-atomic.exe')
+        try:
+            assert exe != None
+        except:
+            print('sbl-intervor-ABW-atomic.exe not in PATH')
         cmd = "%s -f %s -P %s -P %s --output-prefix -p %s --directory %s --verbose %s" % (exe, pdbfile, chain_intervor_partner_A, chain_intervor_partner_B, self.p, self.idir, str(self.verbose))
         if self.coloring == 'bsa':
             cmd += " --bsa"
@@ -147,7 +155,7 @@ class MISA_input_specification_parser:
         os.system(cmd)
 
     ## Parse the filename from the output files produced by intervor for the buried surface area (bsa), located in self.idir
-    def extract_bsa_from_intervor(self):
+    def extract_bsa_from_xml(self):
         if self.verbose in [1, 3]:
             print('Extracting buried surface area (bsa) from the intervor files')
         bsa_from_intervor = defaultdict(dict) # {pdbid : {chain_name : {resid:bsa},...} ,...}
@@ -184,7 +192,64 @@ class MISA_input_specification_parser:
                                 total_bsa += bsa_resid
                             if self.verbose in [1, 3]:
                                 print("Total buried surface area for chain %s from file %s is %s " %(chain, pdbid, str(complete_bsa)))
-        self.bsa = bsa_from_intervor
+        self.sa = bsa_from_intervor
+
+    ## @}
+    ## \name Run and parse Vorlume
+    ## @{
+
+    ## Run sbl-vorlume-pdb.exe on all files
+    def run_vorlume_calculation(self, pdb_id2path):
+        exe = shutil.which('sbl-vorlume-pdb.exe')
+        try:
+            assert exe != None
+        except:
+            print('sbl-intervor-ABW-atomic.exe not in PATH')
+        for pdbfile in pdb_id2path.values():
+            cmd = "%s -f %s --output-prefix -p %s --directory %s --verbose %s" %(exe, pdbfile, self.p, self.vdir, str(self.verbose))
+            if self.verbose in [1,3]:
+                print(cmd)
+            os.system(cmd)
+
+        
+    ## Parse the filename from the output files produced by sbl-vorlume for the accessible surface area (asa), located in self.vdir
+    def extract_asa_from_xml(self):
+        if self.verbose in [1, 3]:
+            print('Extracting accessible surface area (asa) from the xml files')
+        asa_from_xml = defaultdict(dict) # {pdbid : {chain_name : {resid:asa},...} ,...}
+        # to parse : sbl-vorlume-pdb__radius_water_1dot4__f_6crw__alpha_0__sample_eps_1__residues_volume.xml
+        re_filename = re.compile("__f_([\w]+)__alpha")
+        for r, d, f in os.walk(self.vdir):
+            for ifn in f:
+                if 'residues_volume.xml' in ifn:
+                    rem = re_filename.search(ifn)
+                    if rem:
+                        pdbid = rem.group(1)
+                        try:
+                            assert len(pdbid) > 0 
+                        except :
+                            print("Problem for reading the intervor output file containing the buried surface area for %s")
+                        database = PALSE_xml_DB()
+                        database.load_from_directory(self.vdir, ifn)
+                        # particles/atoms with a non-zero buried surface area
+                        particles_asa = database.get_all_elements_from_database("residues/item")[0]
+                        chains = database.get_all_data_values_from_elements(particles_asa,"chain_identifier", str)
+                        chains = list(set(PALSE_DS_manipulator.convert_listoflists_to_list(chains)))
+                        for chain in chains :
+                            asa_from_xml[pdbid][chain] = {}
+                            # grab all resids with a non-zero asa from the chain
+                            filtered_by_chain = database.filter_elements_by_data_values_equal_to(particles_asa, "chain_identifier", chain)
+                            res_ids = database.get_all_data_values_from_elements(filtered_by_chain,"residue_sequence_number", int)
+                            res_ids_list = sorted(list(set(PALSE_DS_manipulator.convert_listoflists_to_list(res_ids)))) 
+                            for res_id in res_ids_list:
+                                # For each of these resids, get its asa
+                                res_id_element = database.filter_elements_by_data_values_equal_to(filtered_by_chain, "residue_sequence_number", str(res_id))
+                                asa_res_id = PALSE_DS_manipulator.convert_listoflists_to_list(database.get_all_data_values_from_elements(res_id_element, "area", float))[0]
+                                asa_from_xml[pdbid][chain][res_id] = asa_res_id
+                        if self.verbose in [1, 3]:
+                            print("Accessible surface area for chain %s from file %s is %s " %(chain, pdbid, asa_from_xml[pdbid][chain]))
+        self.sa = asa_from_xml
+        
     ## @}
     ## \name Run the parsing from all the input data
     ## @{
@@ -197,8 +262,12 @@ class MISA_input_specification_parser:
                 print('running intervor')
             self.run_intervor_calculation(file_specs, pdb_complexes, pdb_id2path)
         if self.coloring == 'bsa':
-            self.extract_bsa_from_intervor()
-        return file_specs, pdb_complexes, pdb_id2path, windows, self.bsa
+            self.extract_bsa_from_xml()
+        elif self.coloring == 'asa' or 'delta_asa':
+            if self.run_vorlume:
+                self.run_vorlume_calculation(pdb_id2path)
+            self.extract_asa_from_xml()
+        return file_specs, pdb_complexes, pdb_id2path, windows, self.sa
     
     ## @}
 #######################################################################################
@@ -227,7 +296,7 @@ class Alignment_tools:
 ##                                               - res_interface_seq (list of str) : the corresponding names of each of these residues, in one-letter code
 ##                                               - bound (bool) : if it corresponds to a bound structure (Default is False)
 ##                                               - verbose (int) : verbosity level (between 0 and 3)
-##                           Other fields will be then created, including a map from the resid to the SSE (in the DSSP convention) or to the BSA 
+##                           Other fields will be then created, including a map from the resid to the SSE (in the DSSP convention) or to the BSA / ASA
 ##                       }
 class Chain_record_for_interface_string:
     
@@ -249,7 +318,7 @@ class Chain_record_for_interface_string:
         self.missing_res, self.present_res_names = [], {} # [112, 118,...],  {'111':'S',...}
         self.secondary_structure = {} # secondary_structure[resid] = H
         # Correspondence : {'H' : 'Alpha helix (4-12)', 'B' : 'Isolated beta-bridge residue', 'E' : 'Strand', 'G' : '3-10 helix', 'I' : 'Pi helix', 'T' : 'Turn', 'S' : 'Bend', '-' : None}
-        self.bsa = {} # buried_surface_area[resid] = 2
+        self.sa = {} # (surface_area : might be 'accessible' or 'buried' according to the coloring mode chosen) sa[resid] = 2
         self.diff_interface_res, self.diff_interface_resnames = set([]), set([]) # If self.bound : record the residues that are not at the interface in this file, but that are part of the interface in other files. They'll be displayed in italic.
         self.verbose = verbose
     
@@ -349,33 +418,30 @@ class Chain_record_for_interface_string:
         for resid in self.missing_res:
             self.secondary_structure[resid] = 'M'
     
-    ## Extract and store the buried surface area for each residue. If the residue isn't implied in an interface (or if the structure is unbound), the associated bsa is 0.
-    def add_bsa_to_record(self, global_bsa):
-        # global_bsa = {pdbid : {chain_name : {resid:bsa},...} ,...}
+    ## Extract and store the surface area (in Angstrom) for each residue. It might be the buried surface area or the accessible surface area according to the type of surface recorded in 'global_surface_area'.
+    ## If the residue isn't recorded in global_surface_area, the associated surface area is 0.
+    def add_surface_area_to_record(self, global_surface_area):
+        # global_surface_area = {pdbid : {chain_name : {resid:sa},...} ,...}
         if self.verbose in [1,3]:
-            print('extract buried surface area for %s' % self.name)
-        
-        if self.bound:
-            for resid in self.present_res_names.keys():
+            print('extract surface area for %s' % self.name)
+        max_sa = 0
+        for resid in self.present_res_names.keys():
                 try: # If the residue has a non-zero buried surface area
-                    self.bsa[resid] = global_bsa[self.pdbid][self.chain][resid]
+                    self.sa[resid] = global_surface_area[self.pdbid][self.chain][resid]
+                    if self.sa[resid] > max_sa:
+                        max_sa = self.sa[resid]
                 except:
-                    self.bsa[resid] = 0
-        else: # No buried surface area in an unbound structure
-            for resid in self.present_res_names.keys():
-                self.bsa[resid] = 0
-        
+                    self.sa[resid] = 'N' # For None
         for resid in self.missing_res:
-                self.bsa[resid] = 0
-        
-        return max(self.bsa.values())
+            self.sa[resid] = 'N'
+        return max_sa
 
     ## @}
     ## \name Conversion to html
     ## @{
     
     ## Translate the i-string in an html string
-    def translated_sequence(self, begin_idx, end_idx, coloring, cmap, max_bsa):
+    def translated_sequence(self, begin_idx, end_idx, coloring, cmap, max_sa):
         if self.verbose in [1,3]:
             print('translate sequence from %s to html string' % self.name)
         # Translate a portion of the sequence (defined by begin_idx and end_idx) to CSS format, with the appropriate color code.
@@ -389,10 +455,15 @@ class Chain_record_for_interface_string:
                     new_sequence.append('<span id="%s">%s</span>' % (self.secondary_structure[idx],self.sequence[idx - self.min_id]))
         else:
             for idx in range(begin_idx, end_idx):
-                if max_bsa > 0:
-                    color = mpl.colors.to_hex(cmap(self.bsa[idx] / max_bsa))
+                if self.sa[idx] == 'N': # If the surface area is unknown, we display it in light blue
+                    color = mpl.colors.to_hex('cornflowerblue')
+                elif self.sa[idx] == 'B': # In the delta_asa coloring mode, if we had no reference value for the accessible surface area of the residue, we display it in chartreuse
+                    color = mpl.colors.to_hex('chartreuse')
                 else:
-                    color = mpl.colors.to_hex(cmap(0))
+                    if max_sa > 0:
+                        color = mpl.colors.to_hex(cmap(self.sa[idx] / max_sa))
+                    else:
+                        color = mpl.colors.to_hex(cmap(0))
                 if idx in self.diff_interface_res : 
                     new_sequence.append('<i><span style="color: %s">%s</span></i>' % (color,self.sequence[idx - self.min_id]))
                 else:
@@ -403,7 +474,7 @@ class Chain_record_for_interface_string:
     ## Test a partial equality between two Chain_record_for_interface_string, in order to test if their display is the same
     def is_equal(self, record2):
         # A partial equality, necessary and sufficient for the output of both records to have an identical display
-        if (self.MISA_chain_id == record2.MISA_chain_id) and (self.bound == record2.bound) and (set(self.missing_res) == set(record2.missing_res)) and (self.diff_interface_res == record2.diff_interface_res) and (self.diff_interface_resnames == record2.diff_interface_resnames) and (self.res_interface_seq == record2.res_interface_seq) and (self.res_interface_index == record2.res_interface_index) and (self.secondary_structure == record2.secondary_structure) and (self.bsa == record2.bsa):
+        if (self.MISA_chain_id == record2.MISA_chain_id) and (self.bound == record2.bound) and (set(self.missing_res) == set(record2.missing_res)) and (self.diff_interface_res == record2.diff_interface_res) and (self.diff_interface_resnames == record2.diff_interface_resnames) and (self.res_interface_seq == record2.res_interface_seq) and (self.res_interface_index == record2.res_interface_index) and (self.secondary_structure == record2.secondary_structure) and (self.sa == record2.sa):
             if self.verbose in [1,3]:
                 print('%s and %s have the same display' %(self.name, record2.name))
             return True
@@ -426,7 +497,7 @@ class Chain_record_for_interface_string:
             if self.secondary_structure != record2.secondary_structure:
                 print('%s secondary_structure :' %self.name, self.secondary_structure, 'while %s secondary structure :' %record2.name, record2.secondary_structure)
             if self.bsa != record2.bsa:
-                print('%s bsa :' %self.name, self.bsa, 'while %s bsa:'  %record2.name, record2.bsa)
+                print('%s surface_area :' %self.name, self.sa, 'while %s surface_area:'  %record2.name, record2.sa)
         return False
     ## @}
 
@@ -487,8 +558,9 @@ class MISA_chainid_group_processor:
         self.all_records = [] # [Chain_record_for_interface_string(...), Chain_record_for_interface_string(...),..]
         self.dic_consensus = {} # _{417 : ARG, 420 : LYS,...} <=> at position 417, ARG is the most frequent residue, at position 420 it's LYS ...
         self.equal_records = defaultdict(list) # {'record_name_A':['record_name_B',...]} <=> these records have the same output
-        self.coloring = "" # (str) 'sse' or 'bsa', updated later
-        self.max_bsa = 0.0 # The default value for the maximal buried surface area per residue. It's updated later.
+        self.coloring = "" # (str) 'sse', 'bsa', 'asa' or 'delta_asa'. updated later
+        self.min_sa, self.max_sa = 0.0, 0.0 # The default values for the minimal and maximal surface area per residue. They're updated later.
+        self.mean_sa = {} # {resid:mean_asa} A dictionary recording the mean value for the accessible surface area for each residue in the unbound structures.
 
     ## Compute the extreme indexes, which are the minimum from the min_idx of each chain, and the maximum of the max_dix of each chain
     def get_extreme_indexes(self):
@@ -527,21 +599,69 @@ class MISA_chainid_group_processor:
 
 
     ## Gather the necessary information for the coloring for each of the Chain_record_for_interface_string
-    def extract_coloring_information(self, coloring, global_bsa, global_max_surface_area):
+    def extract_coloring_information(self, coloring, global_sa, global_max_surface_area):
         self.coloring = coloring
         for record in self.all_records:
-            if coloring == 'sse':
+            if coloring == 'sse': # Add the secondary structure
                 record.add_secondary_structure_to_record()
-            elif coloring == 'bsa':
-                max_bsa = record.add_bsa_to_record(global_bsa)
-                # For the display, we need to know the highest value of buried surface area per residue. (The lowest is 0).
-                if max_bsa > self.max_bsa:
-                    self.max_bsa = max_bsa 
-        if coloring == 'bsa':
-            if self.max_bsa < global_max_surface_area:
-                self.max_bsa = global_max_surface_area
-            else:
-                print('The provided value for the maximal surface area %s is lower than the maximum value encountered %s. The global maximal value will be used instead of the provided one' % (str(global_max_surface_area), str(self.max_bsa)))
+            elif coloring in ['bsa', 'asa', 'delta_asa']:
+                max_sa = record.add_surface_area_to_record(global_sa) # Or add the surface area data
+                # For the display, we need to know the highest value of surface area per residue. (The lowest is 0).
+                if max_sa > self.max_sa:
+                    self.max_sa = max_sa 
+        if global_max_surface_area: # If the user has provided a global_max_surface_area
+            if coloring in ['bsa', 'asa', 'delta_asa']:
+                if self.max_sa < global_max_surface_area:
+                    self.max_sa = global_max_surface_area
+                else:
+                    print('The provided value for the maximal surface area %s is lower than the maximum value encountered %s. The global maximal value will be used instead of the provided one' % (str(global_max_surface_area), str(self.max_sa)))
+        if self.coloring == 'delta_asa':
+            valid_mean = self.compute_mean_asa() # valid_mean is a bool that record if a mean accessible surface area has been computed
+            if valid_mean:
+                self.compute_delta_asa()
+
+
+    ## Compute the mean accessible surface area among the different unbound structures, if they do exist, and returns a boolenan indicating if the computation succeeded
+    def compute_mean_asa(self):
+        dic_all_asa = defaultdict(list) # {resid:[asa1,...]}
+        dic_mean_asa = {}
+        for record in self.all_records:
+            if not record.bound: # If the structure is unbound
+                for resid, asa in record.sa.items():
+                    if asa != 'N': # If asa different from None
+                        dic_all_asa[resid].append(asa)
+        if len(list(dic_all_asa.keys())) < 1:
+                self.coloring == 'asa'
+                print('You asked for a coloring delta_asa, but you did not provide unbound files, necessary to compute the difference between the accessible surface area in bound structures vs. in unbound structures. The coloring will thus be asa')
+                return False
+        #pdb.set_trace()
+        for resid in dic_all_asa.keys():
+            dic_mean_asa[resid] = sum(dic_all_asa[resid])/len(dic_all_asa[resid])
+        self.mean_asa = dic_mean_asa
+        return True
+        
+    ## Compute the difference between the mean accessible surface area for each resid of each record and the actual value
+    def compute_delta_asa(self):
+        # Record the extreme values
+        self.min_sa, self.max_sa = 0.0, 0.0 # Reset them to 0
+        for record in self.all_records:
+            print('name',record.name)
+            print('before',record.sa.items())
+            for resid, asa in record.sa.items():
+                if asa != 'N': # If asa different from None
+                    try: # if self.mean_asa[resid] exists
+                        record.sa[resid] = asa - self.mean_asa[resid]
+                        if record.sa[resid] < self.min_sa:
+                            self.min_sa = record.sa[resid]
+                        elif record.sa[resid] > self.max_sa:
+                            self.max_sa = record.sa[resid]
+                    except: # The residue didn't existed in among the unbound structures
+                        record.sa[resid] = 'B'
+            print('after',record.sa.items())
+            print('mean',self.mean_sa.items())
+            
+
+            
 ## @}
 ## \name Create output files
 ## @{
@@ -568,18 +688,27 @@ class MISA_chainid_group_processor:
                     legend.append('\n')
                 legend.append('<span id="%s">%s</span>  -  ' % (key,dic_legend[key]))
         # If the coloring corresponds to the buried surface area
-        elif self.coloring == 'bsa':
+        elif self.coloring in ['bsa', 'asa', 'delta_asa']:
             fig, ax = plt.subplots(figsize=(6, 1))
             fig.subplots_adjust(bottom=0.5)
-            # Create a colormap
-            cmap = mpl.cm.autumn.reversed()
-            darkness_parameter = 0.8 # Between 0.0 and 1.0
+            
+            # Create a colormap            
+            if self.coloring in ['bsa', 'asa']:
+                cmap = mpl.cm.autumn.reversed()
+                darkness_parameter = 0.8 # Between 0.0 and 1.0
+
+            else: # self.coloring == 'delta_asa'
+                cmap = mpl.cm.RdGy.reversed()
+                darkness_parameter = 0.9 # Between 0.0 and 1.0
+                
+            norm = mpl.colors.Normalize(vmin=self.min_sa, vmax=self.max_sa)
             cmap = cmap(np.arange(cmap.N))
             cmap[:,0:3] *= darkness_parameter 
             self.cmap = ListedColormap(cmap)
-            norm = mpl.colors.Normalize(vmin=0, vmax=self.max_bsa)
+            
             cb1 = mpl.colorbar.ColorbarBase(ax, cmap=self.cmap,norm=norm,orientation='horizontal')
-            cb1.set_label('Buried Surface Area values')
+            legend_colorbar = {'bsa':'Buried Surface Area values (in A)', 'asa':'Accessible Surface Area values (in A)', 'delta_asa':'Difference between Accessible Sruface Area values \n in bound conformation and in unbound conformation (in A)'}
+            cb1.set_label(legend_colorbar[self.coloring])
             # Record it as a temporary figure, to convert it to html
             tmpfile = BytesIO()
             fig.savefig(tmpfile, format='png')
@@ -670,7 +799,7 @@ class MISA_chainid_group_processor:
                 if display_names:
                     record_print = "%s with res :%s" %(record.name, str(record.resolution))
                     html_string.append('<span id="resid">%s A%s</span>' %(record_print, dic_between_space[record_print]))
-                html_string.append("<b>%s</b>\n" % record.translated_sequence(begin_idx, end_idx, self.coloring, self.cmap, self.max_bsa))
+                html_string.append("<b>%s</b>\n" % record.translated_sequence(begin_idx, end_idx, self.coloring, self.cmap, self.max_sa))
                 if record.name in self.equal_records.keys():
                     if display_names:
                         html_string.append('<span id="resid">identical to : %s</span>\n' %(" - ".join(self.equal_records[record.name])))
@@ -751,8 +880,9 @@ class MISA_project:
     ## \name Init 
     ## @{
     def __init__(self, args):
-        self.pdir, self.odir, self.ifile, self.idir, self.rdir, self.adir = args.pdir, args.odir, args.ifile, args.idir, args.rdir, args.adir
+        self.pdir, self.odir, self.ifile, self.idir, self.rdir, self.adir, self.vdir = args.pdir, args.odir, args.ifile, args.idir, args.rdir, args.adir, args.vdir
         self.run_intervor       = args.run_intervor # A boolean to decide if intervor must be recomputed
+        self.run_vorlume        = args.run_vorlume # A boolean to decide if vorlume must be recomputed
         self.verbose            = args.verbose # An int between 0 (= no output) and 3 (=maximal output) 
         self.coloring           = args.coloring # (str) if 'sse' : coloring is the secondary structure, if 'bsa' it's the buried surface area 
         self.prefix             = args.prefix # A prefix to put on outputfiles, default is ""
@@ -764,7 +894,7 @@ class MISA_project:
         self.p                  = str(args.p) # occupancy-policy (int between 1 and 5 -> string )
         self.to_renumber        = args.to_renumber if args.to_renumber else [] # ['rbd', 'ace2'...] list with the MISA_chain_id requiring an alignment because for each of them, the chains composing it don't share the same numbering. If it's empty, we replace it by an empty list.
         self.provided_alignment = args.provided_alignment if args.provided_alignment else [] # ['rbd', ...] list with the MISA_chain_id for which a MSA is provided. If it's empty, we replace it by an empty list.
-        self.bsa                = {} # {pdbid : {chain_name : {resid:bsa},...} ,...} Record the buried surface area
+        self.sa                = {} # {pdbid : {chain_name : {resid:sa},...} ,...} Record the surface area ('accessible' or 'buried' according to the coloring method)
         self.max_sa             = args.max_sa # (float) numerical value for the maximal surface area per residue 
         
     ## @}
@@ -779,6 +909,7 @@ class MISA_project:
             print('Extraction of the sequence at the interface for each chain')
         bound_files   = [pdbid for (pdbid,bound_status) in file_specs.keys() if bound_status == 'b']
         unbound_files = [pdbid for (pdbid,bound_status) in file_specs.keys() if bound_status == 'u']
+
         for pdbid in bound_files:
             iop = Intervor_output_parser(pdbid, file_specs[(pdbid,'b')])
             self.all_iop.append( self.parse_intervor_output(iop, pdb_complexes) )
@@ -909,7 +1040,7 @@ class MISA_project:
         for MISA_chain_id in self.all_MISA_chain_ids:
             self.all_mcgp[MISA_chain_id].get_extreme_indexes()
             self.all_mcgp[MISA_chain_id].create_string_sequences()
-            self.all_mcgp[MISA_chain_id].extract_coloring_information(self.coloring, self.bsa, self.max_sa)
+            self.all_mcgp[MISA_chain_id].extract_coloring_information(self.coloring, self.sa, self.max_sa)
 
 # Third step : Create one HTML and one PDF colored file for each MISA_chain_id
 
@@ -944,8 +1075,8 @@ class MISA_project:
     ## handle the call to each function
     def run(self):
         # Parse input data
-        isp = MISA_input_specification_parser(self.ifile, self.idir, self.run_intervor, self.verbose, self.p, self.coloring)
-        file_specs, pdb_complexes, self.pdb_id2path, self.windows, self.bsa = isp.run()
+        isp = MISA_input_specification_parser(self.ifile, self.idir, self.run_intervor, self.vdir, self.run_vorlume, self.verbose, self.p, self.coloring)
+        file_specs, pdb_complexes, self.pdb_id2path, self.windows, self.sa = isp.run()
 
         self.extract_interfacial_amino_acids(file_specs, pdb_complexes)
         self.harmonize_records()
