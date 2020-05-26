@@ -441,7 +441,7 @@ class Chain_record_for_interface_string:
     ## @{
     
     ## Translate the i-string in an html string
-    def translated_sequence(self, begin_idx, end_idx, coloring, cmap, max_sa):
+    def translated_sequence(self, begin_idx, end_idx, coloring, cmap, min_sa, max_sa):
         if self.verbose in [1,3]:
             print('translate sequence from %s to html string' % self.name)
         # Translate a portion of the sequence (defined by begin_idx and end_idx) to CSS format, with the appropriate color code.
@@ -461,7 +461,7 @@ class Chain_record_for_interface_string:
                     color = mpl.colors.to_hex('chartreuse')
                 else:
                     if max_sa > 0:
-                        color = mpl.colors.to_hex(cmap(self.sa[idx] / max_sa))
+                        color = mpl.colors.to_hex(cmap((self.sa[idx] - min_sa) / (max_sa - min_sa)))
                     else:
                         color = mpl.colors.to_hex(cmap(0))
                 if idx in self.diff_interface_res : 
@@ -496,7 +496,7 @@ class Chain_record_for_interface_string:
                 print('%s residues index at the interface :' % self.name, self.res_interface_index, 'while %s residues index at the interface :' % record2.name, record2.res_interface_index)
             if self.secondary_structure != record2.secondary_structure:
                 print('%s secondary_structure :' %self.name, self.secondary_structure, 'while %s secondary structure :' %record2.name, record2.secondary_structure)
-            if self.bsa != record2.bsa:
+            if self.sa != record2.sa:
                 print('%s surface_area :' %self.name, self.sa, 'while %s surface_area:'  %record2.name, record2.sa)
         return False
     ## @}
@@ -561,6 +561,8 @@ class MISA_chainid_group_processor:
         self.coloring = "" # (str) 'sse', 'bsa', 'asa' or 'delta_asa'. updated later
         self.min_sa, self.max_sa = 0.0, 0.0 # The default values for the minimal and maximal surface area per residue. They're updated later.
         self.mean_sa = {} # {resid:mean_asa} A dictionary recording the mean value for the accessible surface area for each residue in the unbound structures.
+        self.cmap = mpl.cm.autumn.reversed() # Default cmap to be used for representing the surface areas
+
 
     ## Compute the extreme indexes, which are the minimum from the min_idx of each chain, and the maximum of the max_dix of each chain
     def get_extreme_indexes(self):
@@ -619,6 +621,8 @@ class MISA_chainid_group_processor:
             valid_mean = self.compute_mean_asa() # valid_mean is a bool that record if a mean accessible surface area has been computed
             if valid_mean:
                 self.compute_delta_asa()
+            else:
+                self.coloring = 'asa'
 
 
     ## Compute the mean accessible surface area among the different unbound structures, if they do exist, and returns a boolenan indicating if the computation succeeded
@@ -634,7 +638,6 @@ class MISA_chainid_group_processor:
                 self.coloring == 'asa'
                 print('You asked for a coloring delta_asa, but you did not provide unbound files, necessary to compute the difference between the accessible surface area in bound structures vs. in unbound structures. The coloring will thus be asa')
                 return False
-        #pdb.set_trace()
         for resid in dic_all_asa.keys():
             dic_mean_asa[resid] = sum(dic_all_asa[resid])/len(dic_all_asa[resid])
         self.mean_asa = dic_mean_asa
@@ -645,21 +648,17 @@ class MISA_chainid_group_processor:
         # Record the extreme values
         self.min_sa, self.max_sa = 0.0, 0.0 # Reset them to 0
         for record in self.all_records:
-            print('name',record.name)
-            print('before',record.sa.items())
             for resid, asa in record.sa.items():
                 if asa != 'N': # If asa different from None
                     try: # if self.mean_asa[resid] exists
                         record.sa[resid] = asa - self.mean_asa[resid]
+                        
                         if record.sa[resid] < self.min_sa:
                             self.min_sa = record.sa[resid]
                         elif record.sa[resid] > self.max_sa:
                             self.max_sa = record.sa[resid]
-                    except: # The residue didn't existed in among the unbound structures
+                    except: # The residue didn't exist among the unbound structures
                         record.sa[resid] = 'B'
-            print('after',record.sa.items())
-            print('mean',self.mean_sa.items())
-            
 
             
 ## @}
@@ -676,7 +675,7 @@ class MISA_chainid_group_processor:
 
         dic_legend = {'H' : '4-turn helix', 'B' : 'Isolated beta-bridge residue', 'E' : 'Extended strand', 'G' : '3-turn helix', 'I' : '5-turn helix', 'T' : 'Hydrogen bonded turn', 'S' : 'Bend', 'N' : 'Other', 'M' : 'Missing Residue'}
         dic_correspondence = {'G' : '#E88E04', 'H' : '#E84904', 'I' : '#E80704', 'B' : '#0476E8', 'E' : '#0E04E8', 'S' : '#8CD102','T' : '#029335',  'N' : '#633604',  'M' : '#636563'}
-        legend = ['<i>Legend for the amino acids (aa) encoding :</i>\n \n For aa not at the interface :\n   <b>_</b>  if aa is missing\n   <b>-</b> if aa is present\n \n For aa at the interface :\n   <b>*</b>  if aa is missing\n   <b>X</b> if consensus aa (= most frequent among the bound structures, and in case of tie the first by alphabetical order)\n   <b>x</b>  otherwise \n   <i>(For bound structure files only) : </i>\n   <b><i>x</i></b> or <b><i>X</i></b>  if the aa is part of the consensus interface but not part of the interface of this file \n \n' ]
+        legend = ['<i>Legend for the amino acids (aa) encoding :</i>\n \n For aa not at the interface :\n   <b>_</b>  if aa is missing\n   <b>-</b> if aa is present\n \n For aa at the interface :\n   <b>*</b>  if aa is missing\n   <b>X</b> if consensus aa (= most frequent among the bound structures, and in case of tie the first by alphabetical order)\n   <b>x</b>  otherwise \n   <i>(For bound structure files only) : </i>\n   <b><i>x</i></b> or <b><i>X</i></b>  if the aa is part of the consensus interface but not part of the interface of this file \n \n' ]        
         
         # If the coloring corresponds to the secondary structure
         if self.coloring == 'sse':
@@ -687,34 +686,35 @@ class MISA_chainid_group_processor:
                 if i % n_items_by_row == 0:
                     legend.append('\n')
                 legend.append('<span id="%s">%s</span>  -  ' % (key,dic_legend[key]))
+        
         # If the coloring corresponds to the buried surface area
         elif self.coloring in ['bsa', 'asa', 'delta_asa']:
-            fig, ax = plt.subplots(figsize=(6, 1))
+            fig, ax = plt.subplots(figsize=(3, 0.5))
             fig.subplots_adjust(bottom=0.5)
-            
-            # Create a colormap            
             if self.coloring in ['bsa', 'asa']:
-                cmap = mpl.cm.autumn.reversed()
                 darkness_parameter = 0.8 # Between 0.0 and 1.0
-
-            else: # self.coloring == 'delta_asa'
-                cmap = mpl.cm.RdGy.reversed()
+                
+            else: # Special colormap if self.coloring == 'delta_asa'
+                self.cmap = mpl.cm.gnuplot
                 darkness_parameter = 0.9 # Between 0.0 and 1.0
                 
             norm = mpl.colors.Normalize(vmin=self.min_sa, vmax=self.max_sa)
-            cmap = cmap(np.arange(cmap.N))
-            cmap[:,0:3] *= darkness_parameter 
-            self.cmap = ListedColormap(cmap)
+            self.cmap = self.cmap(np.arange(self.cmap.N))
+            self.cmap[:,0:3] *= darkness_parameter 
+            self.cmap = ListedColormap(self.cmap)
             
             cb1 = mpl.colorbar.ColorbarBase(ax, cmap=self.cmap,norm=norm,orientation='horizontal')
-            legend_colorbar = {'bsa':'Buried Surface Area values (in A)', 'asa':'Accessible Surface Area values (in A)', 'delta_asa':'Difference between Accessible Sruface Area values \n in bound conformation and in unbound conformation (in A)'}
-            cb1.set_label(legend_colorbar[self.coloring])
+            legend_colorbar = {'bsa':'Buried Surface Area values (in A)', 'asa':'Accessible Surface Area values (in A)', 'delta_asa':'Accessible Surface Area (= ASA) in bound conformation - mean-ASA in the unbound conformations (Angstroms)'}
+            #cb1.set_label(legend_colorbar[self.coloring])
             # Record it as a temporary figure, to convert it to html
             tmpfile = BytesIO()
             fig.savefig(tmpfile, format='png')
             encoded = base64.b64encode(tmpfile.getvalue()).decode('utf-8')
             # Add it to the legend
             legend.append('<img src=\'data:image/png;base64,{}\'>'.format(encoded))
+            legend.append('\n %s \n <span style="color: %s">%s</span> ' % (legend_colorbar[self.coloring],  mpl.colors.to_hex('cornflowerblue'), 'Residue with missing data on the surface area'))
+            if self.coloring == 'delta_asa':
+                legend.append('\n <span style="color: %s">%s</span>' % (mpl.colors.to_hex('chartreuse'), 'Residues in bound structure for which we have no ASA reference for in the unbound structures'))
         else :
             print('coloring %s not recognized' % self.coloring)
         legend.append('\n\n')
@@ -799,7 +799,7 @@ class MISA_chainid_group_processor:
                 if display_names:
                     record_print = "%s with res :%s" %(record.name, str(record.resolution))
                     html_string.append('<span id="resid">%s A%s</span>' %(record_print, dic_between_space[record_print]))
-                html_string.append("<b>%s</b>\n" % record.translated_sequence(begin_idx, end_idx, self.coloring, self.cmap, self.max_sa))
+                html_string.append("<b>%s</b>\n" % record.translated_sequence(begin_idx, end_idx, self.coloring, self.cmap, self.min_sa, self.max_sa))
                 if record.name in self.equal_records.keys():
                     if display_names:
                         html_string.append('<span id="resid">identical to : %s</span>\n' %(" - ".join(self.equal_records[record.name])))

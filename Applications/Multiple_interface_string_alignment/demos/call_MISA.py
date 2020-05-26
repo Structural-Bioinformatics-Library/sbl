@@ -6,28 +6,33 @@ from collections import defaultdict
 import pdb
 import sys
 
-def create_string_representation(ifile, idir, pdir, odir, rdir, prefix,run_intervor):
+def create_string_representation(ifile, idir, pdir, odir, rdir, vdir, coloring, prefix, run_intervor, run_vorlume):
     exe = shutil.which('sbl-multiple-interface-string-alignment.py')
-    cmd   = '%s -odir %s -ifile %s -idir %s -pdir %s -rdir %s -prefix %s -v' % (exe, odir, ifile, idir, pdir, rdir, prefix )
+    cmd   = '%s -odir %s -ifile %s -idir %s -pdir %s -rdir %s -vdir %s -coloring %s -prefix %s' % (exe, odir, ifile, idir, pdir, rdir, vdir, coloring, prefix )
     if not run_intervor:
         cmd += " --no_intervor"
+    if not run_vorlume:
+        cmd += " --no_vorlume"
     print(cmd)
     os.system(cmd)
 
 
 def main():
-    run_intervor=True
+    run_intervor= False
+    run_vorlume = False
     results_directory = './results'
     ifile             = './data/ifile.txt'
     idir              = './intervor'
     pdir              = './results/parsing-intervor'
     odir              = './results/string-alignment'
     rdir              = './results/iRMSD'
+    vdir              = './vorlume'
     prefix            = 'demo'
-    for directory in [results_directory, idir, pdir, odir, rdir]:
+    coloring          = 'delta_asa'
+    for directory in [results_directory, idir, pdir, odir, rdir, vdir]:
         if not os.path.exists(directory):
             cmd = "mkdir %s" % directory
             os.system(cmd)
-    create_string_representation(ifile, idir, pdir, odir, rdir, prefix,run_intervor)
+    create_string_representation(ifile, idir, pdir, odir, rdir, vdir, coloring, prefix, run_intervor, run_vorlume)
 
 main()
