@@ -12,6 +12,7 @@
 
 \section sec-bsa-intro Introduction
 
+<p><b>BSA.</b>
 Consider a complex involving two species, \sbl_eql{a_i} and \sbl_eql{a_j},
 called partner's labels --- see the package
 \sbl_ref_package{MolecularSystemLabelsTraits} for a description of such
@@ -54,10 +55,13 @@ so that one has
 \sbl_eql{BSA({\cal B}) = BSA({\cal B}[a_i]) + BSA({\cal B}[b_i])}.
 </center>
 
-This package provides tools for computing the BSA of one partner in a
-molecular structure, possibly at different scales (the label of the
-partner may be primitive or hierarchical)
+<p> <b>This package.</b> Provides tools to 
 
+\li compute the BSA of one partner in a molecular structure, possibly
+at different scales (the label of the partner may be primitive or
+hierarchical);
+
+\li possibly serialize the BSA on a per particle basis.
 
 \anchor fig-bsa-example-binary
 <center>
