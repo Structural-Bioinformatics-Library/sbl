@@ -654,6 +654,23 @@ curvature of the interface. Note that an unsigned version of the
 curvature is also computed (when summing the curvatures of interior
 Voronoi edges, the absolute value of the curvature is considered).
 
+\subsection sec-intervor-algos-bsa Buried Surface Area
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+It is also possible, using the option --bsa, to compute the BSA of
+each partner at the interface, a task taken care of by the package
+\sbl_ref_package{Buried_surface_area} . For versions of intervor using atoms,
+an XML file is dumped, containing the ids of the atoms (atom id, resid, chain id),
+as well as the BSA. For versions of intervor using pseudo-atoms, only the BSA is dumped.
+
+\sbl_begin{remark}
+The type of information recorded on a per particle basis is defined
+by the template parameter \sbl_tparam{ParticleBSARecord} of
+the class T_Space_filling_model_interface_traits. See also the
+documentation  \sbl_ref_package{Buried_surface_area} .
+\sbl_end{remark}
+
+
 
 
 \section sec-intervor-code-workflow Programmer's Workflow
