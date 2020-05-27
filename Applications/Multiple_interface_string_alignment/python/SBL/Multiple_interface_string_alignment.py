@@ -293,17 +293,17 @@ class Coloring_tools:
         self.max_delta_asa  = max_delta_asa # (float)
         self.dic_legend_sse = {'H' : '4-turn helix', 'B' : 'Isolated beta-bridge residue', 'E' : 'Extended strand', 'G' : '3-turn helix', 'I' : '5-turn helix', 'T' : 'Hydrogen bonded turn', 'S' : 'Bend', 'N' : 'Other', 'M' : 'Missing Residue'}
         self.dic_correspondence_sse = {'G' : '#E88E04', 'H' : '#E84904', 'I' : '#E80704', 'B' : '#0476E8', 'E' : '#0E04E8', 'S' : '#8CD102','T' : '#029335',  'N' : '#633604',  'M' : '#636563'}
-        self.legend_colorbar = {'bsa':'Buried Surface Area values (in A)', 'asa':'Accessible Surface Area values (in A)', 'delta_asa':'Accessible Surface Area (= ASA) - mean-ASA in the unbound conformations (in A)'}
+        self.legend_default_colorbar = {'bsa':'Buried Surface Area (in A)', 'asa':'Accessible Surface Area (in A)', 'delta_asa':'For unbound structures only : \n   Accessible Surface Area (in A)'}
     ## @}
 
     
     ## \name Create the legend for the coloring of the i-string in the output files
     ## @{
-    def create_coloring_legend(self):
+    def create_coloring_legend(self, MISA_chain_id):
         coloring_legend = []
         # If the coloring corresponds to the secondary structure
         if self.coloring == 'sse':
-            coloring_legend.append('<i>Color scheme for secondary structures :</i>')
+            coloring_legend.append('\n<i>Color scheme for secondary structures :</i>')
             n_items_by_row = 5 # Number of legend items by row
             for i,(key,val) in enumerate(self.dic_correspondence_sse.items()):
                 header.append('#%s { \ncolor: %s;\n font-family: DejaVu Sans Mono; \n;font-size: 10px\n; line-height: small\n   } \n' % (key,val))
@@ -313,24 +313,21 @@ class Coloring_tools:
         
         # If the coloring corresponds to a surface area
         else :
+            coloring_legend.append('<i>Color scheme for residues from %s:</i>' % MISA_chain_id)
+            coloring_legend.append('\n <span style="color: %s">%s</span> ' % (mpl.colors.to_hex('dimgrey'), '\nIn dark grey, residue with missing data on the surface area\n\n'))
             self.cmap = mpl.cm.autumn.reversed() # Default cmap to be used for representing the surface areas (bsa or asa)
             darkness_parameter = 0.8 # Between 0.0 and 1.0, slightly darker to be more readable
             img, self.cmap = self.add_colorbar_to_legend(self.cmap, darkness_parameter, self.min_sa, self.max_sa)
-            coloring_legend.append(img)
+            coloring_legend.append("%s \n %s \n" % (self.legend_default_colorbar[self.coloring], img))            
                 
             if self.coloring == 'delta_asa': # Special colormap for delta_asa
-                
                 cmap_neg = mpl.cm.winter # cmap for negative values in delta_asa
                 cmap_pos = mpl.cm.spring # cmap for positive values in delta_asa
                 darkness_parameter = 1.0 
-                img, self.cmap_neg = self.add_colorbar_to_legend(cmap_neg, darkness_parameter, self.min_delta_asa, 0)
-                coloring_legend.append(img)
-                img, self.cmap_pos = self.add_colorbar_to_legend(cmap_pos, darkness_parameter, 0, self.max_delta_asa)
-                coloring_legend.append(img)
-            
-            coloring_legend.append('\n %s \n <span style="color: %s">%s</span> ' % (self.legend_colorbar[self.coloring],  mpl.colors.to_hex('black'), 'Residue with missing data on the surface area'))
-            if self.coloring == 'delta_asa':
-                coloring_legend.append('\n <span style="color: %s">%s</span>' % (mpl.colors.to_hex('darkgrey'), 'Residues in bound structure for which we have no ASA reference for the unbound structures'))
+                img_neg, self.cmap_neg = self.add_colorbar_to_legend(cmap_neg, darkness_parameter, self.min_delta_asa, 0)
+                img_pos, self.cmap_pos = self.add_colorbar_to_legend(cmap_pos, darkness_parameter, 0, self.max_delta_asa)
+                coloring_legend.append("For bound structures only : \n   For each residue, difference between Accessible Surface Area (ASA) and mean ASA (computed using the unbound structures) (in A)\n %s %s \n" % (img_neg, img_pos))
+                coloring_legend.append('\n   <span style="color: %s">%s</span>' % (mpl.colors.to_hex('darkgrey'), 'In light grey residues in bound structure for which we have do not have ASA values in the unbound structure (and thus we cannot compute the delta ASA)'))              
 
         return "".join(coloring_legend)
         
@@ -364,8 +361,8 @@ class Coloring_tools:
             return self.dic_correspondence_sse[color_value]
         
         # Else if we're interested if the surface area
-        elif color_value == 'N': # If the surface area is unknown, we display it in black
-            color = mpl.colors.to_hex('black')
+        elif color_value == 'N': # If the surface area is unknown, we display it in dimgrey
+            color = mpl.colors.to_hex('dimgrey')
         elif color_value == 'B': # In the delta_asa coloring mode, if we had no reference value for the accessible surface area of the residue, we display it in darkgrey
             color = mpl.colors.to_hex('darkgrey')
         elif self.coloring in ['bsa', 'asa'] or not bound: # If we're interested in buried surface area, accessible surface area (asa), or for the delta_asa coloring, we display the unbound structure in the asa mode
@@ -784,7 +781,7 @@ class MISA_chainid_group_processor:
         header.append('#resid {\n font-family: DejaVu Sans Mono;\n font-size: 10px\n; line-height: small\n}')
         legend = ['<i>Legend for the amino acids (aa) encoding :</i>\n \n For aa not at the interface :\n   <b>_</b>  if aa is missing\n   <b>-</b> if aa is present\n \n For aa at the interface :\n   <b>*</b>  if aa is missing\n   <b>X</b> if consensus aa (= most frequent among the bound structures, and in case of tie the first by alphabetical order)\n   <b>x</b>  otherwise \n   <i>(For bound structure files only) : </i>\n   <b><i>x</i></b> or <b><i>X</i></b>  if the aa is part of the consensus interface but not part of the interface of this file \n \n' ]        
         
-        legend.append(self.color_tool.create_coloring_legend())
+        legend.append(self.color_tool.create_coloring_legend(self.MISA_chain_id))
         legend.append('\n\n')
         header.append(' </style>\n </head>\n <body>\n <pre contenteditable="true" style="font-size: 11px; ">\n')
         header.append("".join(legend))
