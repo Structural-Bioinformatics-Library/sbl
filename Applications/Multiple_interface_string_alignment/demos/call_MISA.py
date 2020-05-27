@@ -18,8 +18,8 @@ def create_string_representation(ifile, idir, pdir, odir, rdir, vdir, coloring, 
 
 
 def main():
-    run_intervor= True
-    run_vorlume = True
+    run_intervor= False
+    run_vorlume = False
     results_directory = './results'
     ifile             = './data/ifile.txt'
     idir              = './intervor'
