@@ -315,26 +315,32 @@ class Coloring_tools:
         else :
             coloring_legend.append('<i>Color scheme for residues from %s:</i>' % MISA_chain_id)
             coloring_legend.append('\n <span style="color: %s">%s</span> ' % (mpl.colors.to_hex('dimgrey'), '\nIn dark grey, residue with missing data on the surface area\n\n'))
-            self.cmap = mpl.cm.autumn.reversed() # Default cmap to be used for representing the surface areas (bsa or asa)
-            darkness_parameter = 0.8 # Between 0.0 and 1.0, slightly darker to be more readable
-            img, self.cmap = self.add_colorbar_to_legend(self.cmap, darkness_parameter, self.min_sa, self.max_sa)
-            coloring_legend.append("%s \n %s \n" % (self.legend_default_colorbar[self.coloring], img))            
-                
             if self.coloring == 'delta_asa': # Special colormap for delta_asa
                 cmap_neg = mpl.cm.winter # cmap for negative values in delta_asa
                 cmap_pos = mpl.cm.spring # cmap for positive values in delta_asa
                 darkness_parameter = 1.0 
-                img_neg, self.cmap_neg = self.add_colorbar_to_legend(cmap_neg, darkness_parameter, self.min_delta_asa, 0)
-                img_pos, self.cmap_pos = self.add_colorbar_to_legend(cmap_pos, darkness_parameter, 0, self.max_delta_asa)
-                coloring_legend.append("For bound structures only : \n   For each residue, difference between Accessible Surface Area (ASA) and mean ASA (computed using the unbound structures) (in A)\n %s %s \n" % (img_neg, img_pos))
-                coloring_legend.append('\n   <span style="color: %s">%s</span>' % (mpl.colors.to_hex('darkgrey'), 'In light grey residues in bound structure for which we have do not have ASA values in the unbound structure (and thus we cannot compute the delta ASA)'))              
-
+                img, self.cmap_delta_asa = self.add_colorbar_to_legend(cmap_neg, darkness_parameter, self.min_delta_asa, self.max_delta_asa, cmap_pos)
+                coloring_legend.append("For bound structures only : \n   For each residue, difference between Accessible Surface Area (ASA) and mean ASA (computed using the unbound structures) (in A)\n %s \n" % img)
+                coloring_legend.append('\n   <span style="color: %s">%s</span>' % (mpl.colors.to_hex('darkgrey'), 'In light grey residues in bound structure for which we do not have ASA values in the unbound structure (and thus we cannot compute the delta ASA)\n'))     
+            self.cmap = mpl.cm.autumn.reversed() # Default cmap to be used for representing the surface areas (bsa or asa)
+            darkness_parameter = 0.8 # Between 0.0 and 1.0, slightly darker to be more readable
+            img, self.cmap = self.add_colorbar_to_legend(self.cmap, darkness_parameter, self.min_sa, self.max_sa)
+            coloring_legend.append("%s \n %s \n" % (self.legend_default_colorbar[self.coloring], img))            
         return "".join(coloring_legend)
         
     ## Convert a matplotlib colorbar into an HTML fig
-    def add_colorbar_to_legend(self, cmap, darkness_parameter, min_idx, max_idx):
+    def add_colorbar_to_legend(self, cmap, darkness_parameter, min_idx, max_idx, cmap2=None):
         fig, ax = plt.subplots(figsize=(3, 0.5))
         fig.subplots_adjust(bottom=0.5)
+        if cmap2: # If 2 cmap are provided, we fusion them proportionnaly to min_idx and max_idx
+            # We compute the proportionnal length (= nb of colors, with a total number of colors = 10000 colors) from the two colorbars : the first one goes from min_idx to 0, and the second from 0 to max_idx
+            proportion_length_1 = int(((0 - min_idx) / (max_idx - min_idx))*10000)
+            proportion_length_2 = 10000 - proportion_length_1
+            colors1 = cmap( np.linspace(0., 1, proportion_length_1))
+            colors2 = cmap2(np.linspace(0., 1, proportion_length_2))
+            colors  = np.vstack((colors1, colors2))
+            cmap    = mpl.colors.LinearSegmentedColormap.from_list('colormap', colors)
+            
         # Return an HTML fig corresponding to the colorbar
         norm = mpl.colors.Normalize(vmin=min_idx, vmax=max_idx)
         cmap = cmap(np.arange(cmap.N))
@@ -370,17 +376,11 @@ class Coloring_tools:
                 color = mpl.colors.to_hex(self.cmap((color_value - self.min_sa) / (self.max_sa - self.min_sa)))
             else:
                 color = mpl.colors.to_hex(self.cmap(self.min_sa))
-        else :
-            if color_value >= 0:
-                if self.max_delta_asa > 0:
-                    color = mpl.colors.to_hex(self.cmap_pos(color_value / self.max_delta_asa))
-                else:
-                    color = mpl.colors.to_hex(0)
+        else : # self.coloring == delta_asa
+            if self.max_delta_asa > self.min_delta_asa:
+                color = mpl.colors.to_hex(self.cmap_delta_asa((color_value - self.min_delta_asa) / (self.max_delta_asa - self.min_delta_asa)))
             else:
-                if self.min_delta_asa < 0:
-                    color = mpl.colors.to_hex(self.cmap_neg((self.min_delta_asa - color_value) / self.min_delta_asa))
-                else:
-                    color = mpl.colors.to_hex(self.cmap_neg((self.min_delta_asa - color_value) / self.min_delta_asa))
+                color = mpl.colors.to_hex(self.cmap_delta_asa(0))
         return color
     ## @}
     
