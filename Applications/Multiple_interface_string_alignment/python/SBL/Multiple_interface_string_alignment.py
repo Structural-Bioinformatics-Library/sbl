@@ -45,7 +45,7 @@ from PALSE import *
 ##                                               - verbose (int) : int between 0 (no verbosity) and 3 (max verbosity).
 ##                                               - p (str) : str between 1 and 5 for the occupancy-policy
 ##                                               - coloring (str) : what is represented by the coloring : secondary structure, buried surface area, accessible surface area, delta of accessible surface area between bound and unbound, B factor...
-##                                               - normalize_b_factor (bool) : if True, the B factor will be normalized
+##                                               - normalize_b_factor (int) : int between 0 (no normalization) and 2 (normalization with respect to all the residues from the chain)
 ##                       }
 class MISA_input_specification_parser:
     
@@ -63,7 +63,7 @@ class MISA_input_specification_parser:
         self.p              = p # occupancy policy, str between '1' and '5'
         self.coloring       = coloring # (str) : which coloring mode ('sse','bsa','asa','delta_asa','b_factor')
         self.coloring_value = {} # A dictionary to record the coloring value associated to each residue {pdbid : {chain_name : {resid:coloring value},...} ,...}
-        self.normalize_b_factor = normalize_b_factor # A boolean to decide if the b_factor has to be normalized
+        self.normalize_b_factor = normalize_b_factor # (int) Normalization of the b-factor
         
     
     ## Parse the ifile and return four python dictionaries file_specs, pdb_complexes and pdb_id2path
@@ -235,7 +235,7 @@ class MISA_input_specification_parser:
                             all_b_factor_chain.append(b_factor_res)
                     elif self.coloring == 'sse':
                         self.extract_secondary_structure_residue(dssp, chain_name,residue)
-                if self.normalize_b_factor and self.coloring == 'b_factor' and len(all_b_factor_chain) > 0: # standardization
+                if self.normalize_b_factor == 2 and self.coloring == 'b_factor' and len(all_b_factor_chain) > 0: # standardization
                     b_factor_mean, b_factor_std = np.mean(all_b_factor_chain), np.std(all_b_factor_chain)
                     for residue in chain.get_residues():
                         self.coloring_value[pdbid][chain_name][residue.get_id()[1]] = (self.coloring_value[pdbid][chain_name][residue.get_id()[1]] - b_factor_mean) / b_factor_std
@@ -1017,7 +1017,7 @@ class MISA_project:
         self.provided_alignment = args.provided_alignment if args.provided_alignment else [] # ['rbd', ...] list with the MISA_chain_id for which a MSA is provided. If it's empty, we replace it by an empty list.
         self.coloring_value                = {} # {pdbid : {chain_name : {resid:coloring_value},...} ,...} Record the coloring value for each residue
         self.max_col_val             = args.max_col_val # (float) numerical value for the maximal coloring value per residue 
-        self.normalize_b_factor = args.normalize_b_factor # (bool) if True, the b_factor will be normalized
+        self.normalize_b_factor = args.normalize_b_factor # (int) Normalization of the b-factor 
         
     ## @}
     ## \name Preprocessing of the data
