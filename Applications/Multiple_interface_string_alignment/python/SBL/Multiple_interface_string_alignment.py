@@ -389,7 +389,6 @@ class Coloring_tools:
             self.cmap = mpl.cm.autumn.reversed() # Default cmap to be used for coloring
             darkness_parameter = 0.8 # Between 0.0 and 1.0, slightly darker to be more readable
             img, self.cmap = self.add_colorbar_to_legend(self.cmap, darkness_parameter, self.min_col_val, self.max_col_val)
-            pdb.set_trace()
             coloring_legend.append("%s \n %s \n" % (self.legend_default_colorbar[self.coloring], img))            
         return "".join(coloring_legend)
         
@@ -822,7 +821,6 @@ class MISA_chainid_group_processor:
                             record.coloring_value[resid] = 'B'
                         
 
-        #pdb.set_trace()
         return min_delta_asa, max_delta_asa
 
             
