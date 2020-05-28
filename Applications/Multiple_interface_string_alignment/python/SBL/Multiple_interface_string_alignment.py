@@ -349,7 +349,7 @@ class Coloring_tools:
         try:
             assert coloring in ['sse', 'bsa', 'asa', 'delta_asa', 'b_factor']
         except:
-            print('Error for the coloring : %s is not part of the recognized colorings : sse, bsa, asa, delta_asa' % coloring)
+            print('Error for the coloring : %s is not part of the recognized colorings : sse, bsa, asa, delta_asa, b_factor' % coloring)
         self.coloring       = coloring # (str) example : 'bsa'
         self.min_col_val    = min_col_val # (float) example : -45.7
         self.max_col_val    = max_col_val # (float) example : 150.9
@@ -357,7 +357,7 @@ class Coloring_tools:
         self.max_delta_asa  = max_delta_asa # (float)
         self.dic_legend_sse = {'H' : '4-turn helix', 'B' : 'Isolated beta-bridge residue', 'E' : 'Extended strand', 'G' : '3-turn helix', 'I' : '5-turn helix', 'T' : 'Hydrogen bonded turn', 'S' : 'Bend', 'O' : 'Other', 'N' : 'Missing Residue'}
         self.dic_correspondence_sse = {'G' : '#E88E04', 'H' : '#E84904', 'I' : '#E80704', 'B' : '#0476E8', 'E' : '#0E04E8', 'S' : '#8CD102','T' : '#029335',  'O' : '#633604',  'N' : '#636563'}
-        self.legend_default_colorbar = {'bsa':'Buried Surface Area (in A)', 'asa':'Accessible Surface Area (in A)', 'delta_asa':'For unbound structures only : \n   Accessible Surface Area (in A)','b_factor':'B Factor (in A^2)'}
+        self.legend_default_colorbar = {'bsa':'Buried Surface Area (in A)', 'asa':'Accessible Surface Area (in A)', 'delta_asa':'Unbound structures : per residue i, ASA[i] (in A) ','b_factor':'B Factor (in A^2)'}
     ## @}
 
     
@@ -378,14 +378,14 @@ class Coloring_tools:
         # If the coloring corresponds to a continuous quantity, such as a surface area or the b factor
         else :
             coloring_legend.append('<i>Color scheme for residues from %s:</i> \n' % MISA_chain_id)
-            coloring_legend.append('<span style="color: %s; -webkit-print-color-adjust: exact;">%s</span> ' % (mpl.colors.to_hex('dimgrey'), '\nIn dark grey, residue with missing data for coloring\n\n'))
+            coloring_legend.append('<span style="color: %s; -webkit-print-color-adjust: exact;">%s</span> ' % (mpl.colors.to_hex('dimgrey'), '\nIn dark grey, residues with missing data for coloring\n\n'))
             if self.coloring == 'delta_asa': # Special colormap for delta_asa
                 cmap_neg = mpl.cm.winter # cmap for negative values in delta_asa
                 cmap_pos = mpl.cm.spring # cmap for positive values in delta_asa
                 darkness_parameter = 1.0 
                 img, self.cmap_delta_asa = self.add_colorbar_to_legend(cmap_neg, darkness_parameter, self.min_delta_asa, self.max_delta_asa, cmap_pos)
-                coloring_legend.append("For bound structures only : \n   For each residue, difference between Accessible Surface Area (ASA) and mean ASA (computed using the unbound structures) (in A)\n %s \n" % img)
-                coloring_legend.append('\n   <span style="color: %s; -webkit-print-color-adjust: exact;">%s</span>' % (mpl.colors.to_hex('darkgrey'), 'In light grey residues in bound structure for which we do not have ASA values in the unbound structure (and thus we cannot compute the delta ASA)\n')) 
+                coloring_legend.append("Bound structures : per residue i, delta_ASA = ASA[i] - mean(ASA[i]) (computed using the unbound structures) (in A)\n %s \n" % img)
+                coloring_legend.append('\n   <span style="color: %s; -webkit-print-color-adjust: exact;">%s</span>' % (mpl.colors.to_hex('darkgrey'), '  In light grey residues in bound structure for which miss corresponding ASA values in the unbound structures\n')) 
             self.cmap = mpl.cm.autumn.reversed() # Default cmap to be used for coloring
             darkness_parameter = 0.8 # Between 0.0 and 1.0, slightly darker to be more readable
             img, self.cmap = self.add_colorbar_to_legend(self.cmap, darkness_parameter, self.min_col_val, self.max_col_val)
