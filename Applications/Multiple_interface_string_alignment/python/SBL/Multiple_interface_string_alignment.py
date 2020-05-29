@@ -234,7 +234,7 @@ class MISA_input_specification_parser:
                         if isinstance(b_factor_res, numbers.Number):
                             all_b_factor_chain.append(b_factor_res)
                     elif self.coloring == 'sse':
-                        self.extract_secondary_structure_residue(dssp, chain_name,residue)
+                        self.extract_secondary_structure_residue(dssp_dict, pdbid, chain_name,residue)
                 if self.normalize_b_factor == 1 and self.coloring == 'b_factor' and len(all_b_factor_chain) > 0: # standardization
                     b_factor_mean, b_factor_std = np.mean(all_b_factor_chain), np.std(all_b_factor_chain)
                     for residue in chain.get_residues():
@@ -269,7 +269,7 @@ class MISA_input_specification_parser:
     ## Extract the secondary structure for each residue from the PDB file, in the DSSP convention and record it in the dictionary containing the coloring values for each residue
     def extract_secondary_structure_residue(self, dssp_dict, pdbid, chain_name, residue):
         try : # If the residue is present 
-            self.coloring_value[pdbid][chain_name][residue.get_id()[1]] = dssp_dict[(self.chain, (' ',resid,' '))][1] if dssp_dict[(self.chain, (' ',resid,' '))][1] != '-' else 'O' # In case of '-' character for Other, we replace it by 'O'
+            self.coloring_value[pdbid][chain_name][residue.get_id()[1]] = dssp_dict[(chain_name, (' ',residue.get_id()[1],' '))][1] if dssp_dict[(chain_name, (' ',residue.get_id()[1],' '))][1] != '-' else 'O' # In case of '-' character for Other, we replace it by 'O'
         except: # If the residue is missing
             self.coloring_value[pdbid][chain_name][residue.get_id()[1]] = 'N' # residue.get_id() = (' ',resid,' ')        
 
@@ -363,7 +363,7 @@ class Coloring_tools:
     
     ## \name Create the legend for the coloring of the i-string in the output files
     ## @{
-    def create_coloring_legend(self, MISA_chain_id):
+    def create_coloring_legend(self, header, MISA_chain_id):
         coloring_legend = []
         # If the coloring corresponds to the secondary structure
         if self.coloring == 'sse':
@@ -390,7 +390,7 @@ class Coloring_tools:
             darkness_parameter = 0.8 # Between 0.0 and 1.0, slightly darker to be more readable
             img, self.cmap = self.add_colorbar_to_legend(self.cmap, darkness_parameter, self.min_col_val, self.max_col_val)
             coloring_legend.append("%s \n %s \n" % (self.legend_default_colorbar[self.coloring], img))            
-        return "".join(coloring_legend)
+        return "".join(coloring_legend), header
         
     ## Convert a matplotlib colorbar into an HTML fig
     def add_colorbar_to_legend(self, cmap, darkness_parameter, min_val, max_val, cmap2=None):
@@ -855,7 +855,8 @@ class MISA_chainid_group_processor:
         header.append('#resid {\n font-family: DejaVu Sans Mono;\n font-size: 10px\n; line-height: small\n}')
         legend = ['<i>Legend for the amino acids (aa) encoding :</i>\n \n For aa not at the interface :\n   <b>_</b>  if aa is missing\n   <b>-</b> if aa is present\n \n For aa at the interface :\n   <b>*</b>  if aa is missing\n   <b>X</b> if consensus aa (= most frequent among the bound structures, and in case of tie the first by alphabetical order)\n   <b>x</b>  otherwise \n   <i>(For bound structure files only) : </i>\n   <b><i>x</i></b> or <b><i>X</i></b>  if the aa is part of the consensus interface but not part of the interface of this file \n \n' ]        
         
-        legend.append(self.color_tool.create_coloring_legend(self.MISA_chain_id))
+        coloring_legend, header = self.color_tool.create_coloring_legend(header, self.MISA_chain_id)
+        legend.append(coloring_legend)
         legend.append('\n\n')
         header.append(' </style>\n </head>\n <body>\n <pre contenteditable="true" style="font-size: 11px; ">\n')
         header.append("".join(legend))

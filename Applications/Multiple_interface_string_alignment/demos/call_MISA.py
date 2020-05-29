@@ -20,8 +20,8 @@ def create_string_representation(ifile, idir, pdir, odir, rdir, vdir, coloring, 
 
 
 def main():
-    run_intervor= True
-    run_vorlume = True
+    run_intervor= False
+    run_vorlume = False
     normalize_b_factor = True
     results_directory = './results'
     ifile             = './data/ifile.txt'
@@ -31,7 +31,7 @@ def main():
     rdir              = './results/iRMSD'
     vdir              = './vorlume'
     prefix            = 'demo'
-    coloring          = 'b_factor'
+    coloring          = 'sse'
     for directory in [results_directory, idir, pdir, odir, rdir, vdir]:
         if not os.path.exists(directory):
             cmd = "mkdir %s" % directory
