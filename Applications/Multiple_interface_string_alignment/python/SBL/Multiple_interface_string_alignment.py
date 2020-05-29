@@ -363,7 +363,7 @@ class Coloring_tools:
     
     ## \name Create the legend for the coloring of the i-string in the output files
     ## @{
-    def create_coloring_legend(self, header, MISA_chain_id):
+    def create_coloring_legend(self, header):
         coloring_legend = []
         # If the coloring corresponds to the secondary structure
         if self.coloring == 'sse':
@@ -377,7 +377,7 @@ class Coloring_tools:
         
         # If the coloring corresponds to a continuous quantity, such as a surface area or the b factor
         else :
-            coloring_legend.append('<i>Color scheme for residues from %s:</i> \n' % MISA_chain_id)
+            coloring_legend.append('<i>Color scheme for the residues :</i> \n')
             coloring_legend.append('<span style="color: %s; -webkit-print-color-adjust: exact;">%s</span> ' % (mpl.colors.to_hex('dimgrey'), '\nIn dark grey, residues with missing data for coloring\n\n'))
             if self.coloring == 'delta_asa': # Special colormap for delta_asa
                 cmap_neg = mpl.cm.winter # cmap for negative values in delta_asa
@@ -389,7 +389,8 @@ class Coloring_tools:
             self.cmap = mpl.cm.autumn.reversed() # Default cmap to be used for coloring
             darkness_parameter = 0.8 # Between 0.0 and 1.0, slightly darker to be more readable
             img, self.cmap = self.add_colorbar_to_legend(self.cmap, darkness_parameter, self.min_col_val, self.max_col_val)
-            coloring_legend.append("%s \n %s \n" % (self.legend_default_colorbar[self.coloring], img))            
+            coloring_legend.append("%s \n %s \n" % (self.legend_default_colorbar[self.coloring], img))      
+        coloring_legend.append('\n\n')
         return "".join(coloring_legend), header
         
     ## Convert a matplotlib colorbar into an HTML fig
@@ -847,24 +848,26 @@ class MISA_chainid_group_processor:
 ## @{
 
     ## Create the header of the html, containing the legend and the color encoding
-    def header_html(self):
+    def header_html(self, bool_legend):
+        # legend : (bool) if True, display the legend
         if self.verbose in [1,3]:
             print('create header html for %s' %self.MISA_chain_id)
         # Create the header from the HTML file
         header = ['<!DOCTYPE html>\n<html lang = "en-US"> \n <head>\n <meta charset = "UTF-8">\n <style> \n']
         header.append('#resid {\n font-family: DejaVu Sans Mono;\n font-size: 10px\n; line-height: small\n}')
-        legend = ['<i>Legend for the amino acids (aa) encoding :</i>\n \n For aa not at the interface :\n   <b>_</b>  if aa is missing\n   <b>-</b> if aa is present\n \n For aa at the interface :\n   <b>*</b>  if aa is missing\n   <b>X</b> if consensus aa (= most frequent among the bound structures, and in case of tie the first by alphabetical order)\n   <b>x</b>  otherwise \n   <i>(For bound structure files only) : </i>\n   <b><i>x</i></b> or <b><i>X</i></b>  if the aa is part of the consensus interface but not part of the interface of this file \n \n' ]        
-        
-        coloring_legend, header = self.color_tool.create_coloring_legend(header, self.MISA_chain_id)
-        legend.append(coloring_legend)
-        legend.append('\n\n')
+        header.append('<div style="width: 100px;  padding-top:10px; padding-bottom:10px;border: 1px solid #A0A0A0; text-align: center;background: #C0C0C0;">%s</div>' % self.MISA_chain_id)
+        legend = []
+        coloring_legend, header = self.color_tool.create_coloring_legend(header)
+        if bool_legend:
+            legend.append('<i>Legend for the amino acids (aa) encoding :</i>\n \n For aa not at the interface :\n   <b>_</b>  if aa is missing\n   <b>-</b> if aa is present\n \n For aa at the interface :\n   <b>*</b>  if aa is missing\n   <b>X</b> if consensus aa (= most frequent among the bound structures, and in case of tie the first by alphabetical order)\n   <b>x</b>  otherwise \n   <i>(For bound structure files only) : </i>\n   <b><i>x</i></b> or <b><i>X</i></b>  if the aa is part of the consensus interface but not part of the interface of this file \n \n')     
+            legend.append(coloring_legend)
         header.append(' </style>\n </head>\n <body>\n <pre contenteditable="true" style="font-size: 11px; ">\n')
         header.append("".join(legend))
         ender  = '\n</pre>\n </body>\n</html>'
         return "".join(header), ender
 
     ## Adjust the spacing for the different Chain_record_for_interface_string.name , and call the different funtions necessary to create the output files 
-    def create_output_files(self, odir):
+    def create_output_files(self, odir, legend):
         self.gather_equal_records()
         # First compute some formating parameters (like spacing and record names)
         default_spacing = 15
@@ -879,7 +882,7 @@ class MISA_chainid_group_processor:
         len_align = 60
 
         # Then create the new pdf and html files
-        self.generate_html_pdf(dic_between_space, len_align, odir)
+        self.generate_html_pdf(dic_between_space, len_align, odir, legend)
 
     
     ## Round up an integer to the nearest upper ten
@@ -950,8 +953,8 @@ class MISA_chainid_group_processor:
         return "".join(html_string)
 
     ## Create both html and pdf files
-    def generate_html_pdf(self, dic_between_space, len_align, odir):
-        header, ender = self.header_html()
+    def generate_html_pdf(self, dic_between_space, len_align, odir, legend):
+        header, ender = self.header_html(legend)
 
         # Full length sequence in one time
         
@@ -1024,6 +1027,7 @@ class MISA_project:
         self.run_intervor       = args.run_intervor # A boolean to decide if intervor must be recomputed
         self.run_vorlume        = args.run_vorlume # A boolean to decide if vorlume must be recomputed
         self.verbose            = args.verbose # An int between 0 (= no output) and 3 (=maximal output) 
+        self.legend             = args.legend # (bool) if True (default), the legend will be displayed
         self.coloring           = args.coloring # (str) if 'sse' : coloring is the secondary structure, if 'bsa' it's the buried surface area 
         self.prefix             = args.prefix # A prefix to put on outputfiles, default is ""
         self.all_iop            = [] # To record all the Intervor_output_parser -> intermediary step before converting them to MISA_chainid_group_processor
@@ -1196,7 +1200,7 @@ class MISA_project:
         if self.verbose in [1,3]:
             print('Creating output files')
         for MISA_chain_id in self.all_MISA_chain_ids:
-            self.all_mcgp[MISA_chain_id].create_output_files(self.odir)
+            self.all_mcgp[MISA_chain_id].create_output_files(self.odir, self.legend)
     ## @}
 
  
