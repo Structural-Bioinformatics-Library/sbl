@@ -36,7 +36,7 @@ from PALSE import *
 #Parse the input data
 
 ##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::Multiple_interface_string_alignment::MISA_input_specification_parser ,
-##                            Parse the input file, containing all the chains to compare. If no option --no_intervor is specified, run sbl-intervor-ABW-atomic.exe, and if no option --no_vorlume run sbl-vorlume-pdb.exe
+##                            Parse the input file, containing all the chains to compare. If no option --no_intervor is specified, run sbl-intervor-ABW-atomic.exe, and if no option --no_vorlume run sbl-vorlume-pdb.exe. It also extracts the coloring information, either from the PDB file or from the vorlume output file (depending on the chosen coloring mode).
 ##                            Input parameters : - ifile (str : path to a .txt file) : each line is organized as follows : path/to/pdbfile (intervor_partnerid, chain, MISA_chain_id, tag) (...) (cf. User Manual for more details)
 ##                                               - idir (str : path to a directory)  : directory where to store intervor output files (or to look for them if they're already provided)
 ##                                               - run_intervor (bool) : if True, intervor is recomputed on each pair of chain of interest, according to ifile
@@ -214,7 +214,7 @@ class MISA_input_specification_parser:
                             if self.verbose in [1, 3]:
                                 print("Total buried surface area for chain %s from file %s is %s " %(chain, pdbid, str(complete_bsa)))
     
-    ## If coloring = 'b_factor' : extract mean B-Factor per residue from PDB files, and convert it to isotropic B-factor in case of ANISOU (By taking the average of the eigenvalues). Otherwise, if coloring = 'sse', extracte the secondary structure for each residue.
+    ## If coloring = 'b_factor' : extract mean B-Factor per residue from PDB files, and convert it to isotropic B-factor in case of ANISOU (By taking the average of the eigenvalues). Eventually normalize it (if normalization_b_factor == 1). Otherwise, if coloring = 'sse', extract the secondary structure for each residue.
     def extract_coloring_from_pdb(self, pdb_id2path):
         if self.verbose in [1, 3]:
             print('extracting %' % self.coloring)
@@ -235,7 +235,7 @@ class MISA_input_specification_parser:
                             all_b_factor_chain.append(b_factor_res)
                     elif self.coloring == 'sse':
                         self.extract_secondary_structure_residue(dssp, chain_name,residue)
-                if self.normalize_b_factor == 2 and self.coloring == 'b_factor' and len(all_b_factor_chain) > 0: # standardization
+                if self.normalize_b_factor == 1 and self.coloring == 'b_factor' and len(all_b_factor_chain) > 0: # standardization
                     b_factor_mean, b_factor_std = np.mean(all_b_factor_chain), np.std(all_b_factor_chain)
                     for residue in chain.get_residues():
                         self.coloring_value[pdbid][chain_name][residue.get_id()[1]] = (self.coloring_value[pdbid][chain_name][residue.get_id()[1]] - b_factor_mean) / b_factor_std
@@ -581,28 +581,46 @@ class Chain_record_for_interface_string:
         self.sequence = "".join(sequence_as_list)
 
     
-    ## Extract and store the coloring value for each residue. The residue without coloring information receive the 'N' tag, for None.
-    def add_coloring_to_record(self, global_coloring):
+    ## Extract and store the coloring value for each residue. The residue without coloring information receive the 'N' tag, for None. Returns the extreme (numerical) values for the coloring information.
+    def add_coloring_to_record(self, global_coloring, normalize_b_factor):
         # global_coloring = {pdbid : {chain_name : {resid:coloring_value},...} ,...}
         if self.verbose in [1,3]:
             print('extract coloring for %s' % self.name)
-        min_col_val, max_col_val = 0.0, 0.0
+        min_col_val, max_col_val = 0.0, 0.0 # The extreme values among the coloring values of the Chain_record
         for resid in self.present_res_names.keys():
             total_b_factor = [] # A list to record all the b factors
             try: # If the residue has a coloring value
                 self.coloring_value[resid] = global_coloring[self.pdbid][self.chain][resid]
-                total_b_factor
                 # If the coloring value is numerical (for example not the sse coloring)
                 if isinstance(self.coloring_value[resid], numbers.Number):
                     if self.coloring_value[resid] > max_col_val:
                         max_col_val = self.coloring_value[resid]
                     if self.coloring_value[resid] < min_col_val:
-                        min_col_val = self.coloring_value[resid] 
-
+                        min_col_val = self.coloring_value[resid]
             except: # If there is a missing coloring value
                 self.coloring_value[resid] = 'N' # For None
         for resid in self.missing_res:
             self.coloring_value[resid] = 'N'
+        if normalize_b_factor == 2:
+            min_col_val, max_col_val = self.normalize_b_factor_according_to_displayed_residues(min_col_val, max_col_val)
+        return min_col_val, max_col_val
+    
+    ## Normalize b_factor according to the displayed residues (if normalize_b_factor == 2) and update the extreme numerical values for the b_factor coloring value
+    def normalize_b_factor_according_to_displayed_residues(self, min_col_val, max_col_val):
+        min_col_val, max_col_val = 0.0, 0.0 # The extreme values among the coloring values of the Chain_record
+        if self.verbose in [1, 3]:
+            print('Normalizing B-factor with respect to the displayed residues')
+        all_b_factor = [self.coloring_value[resid] for resid in self.present_res_names.keys() if isinstance(self.coloring_value[resid], numbers.Number)]
+        if len(all_b_factor) > 1:
+            b_factor_mean, b_factor_std = np.mean(all_b_factor), np.std(all_b_factor)
+            for resid in self.present_res_names.keys():
+                if isinstance(self.coloring_value[resid], numbers.Number):
+                    if b_factor_std > 0:
+                        self.coloring_value[resid] = ( self.coloring_value[resid] - b_factor_mean ) / b_factor_std
+                        if self.coloring_value[resid] > max_col_val:
+                            max_col_val = self.coloring_value[resid]
+                        if self.coloring_value[resid] < min_col_val:
+                            min_col_val = self.coloring_value[resid]
         return min_col_val, max_col_val
 
     ## @}
@@ -754,10 +772,10 @@ class MISA_chainid_group_processor:
 
 
     ## Gather the necessary information for the coloring of each Chain_record_for_interface_string
-    def extract_coloring_information(self, coloring, global_sa, global_max_col=None):
+    def extract_coloring_information(self, coloring, global_coloring, normalize_b_factor, global_max_col_val=None):
         self.coloring = coloring
         for record in self.all_records:
-            min_col_val, max_col_val = record.add_coloring_to_record(global_sa) # Or add the surface area data
+            min_col_val, max_col_val = record.add_coloring_to_record(global_coloring, normalize_b_factor) # Or add the surface area data
             # For the display, we need to know the highest value of surface area per residue. (The lowest is 0).
             if max_col_val > self.max_col_val:
                 self.max_col_val = max_col_val 
@@ -765,12 +783,12 @@ class MISA_chainid_group_processor:
                 self.min_col_val = min_col_val
                 
         """        
-        if global_max_col: # If the user has provided a global_max_col
+        if global_max_col_val: # If the user has provided a global_max_col_val
             if coloring in ['bsa', 'asa', 'delta_asa', 'b_factor']:
-                if self.max_col_val < global_max_col:
-                    self.max_col_val = global_max_col
+                if self.max_col_val < global_max_col_val:
+                    self.max_col_val = global_max_col_val
                 else:
-                    print('The provided value for the maximal surface area %s is lower than the maximum value encountered %s. The global maximal value will be used instead of the provided one' % (str(global_max_col), str(self.max_col_val)))
+                    print('The provided value for the maximal surface area %s is lower than the maximum value encountered %s. The global maximal value will be used instead of the provided one' % (str(global_max_col_val), str(self.max_col_val)))
         """
         min_delta_asa, max_delta_asa = 0.0, 0.0 # Extreme values for delta_asa : will only be used if coloring == delta_asa
         if self.coloring == 'delta_asa':
@@ -1017,8 +1035,10 @@ class MISA_project:
         self.provided_alignment = args.provided_alignment if args.provided_alignment else [] # ['rbd', ...] list with the MISA_chain_id for which a MSA is provided. If it's empty, we replace it by an empty list.
         self.coloring_value                = {} # {pdbid : {chain_name : {resid:coloring_value},...} ,...} Record the coloring value for each residue
         self.max_col_val             = args.max_col_val # (float) numerical value for the maximal coloring value per residue 
-        self.normalize_b_factor = args.normalize_b_factor # (int) Normalization of the b-factor 
-        
+        if self.coloring == 'b_factor': # This parameter makes sense only if the coloring is 'b_factor'
+            self.normalize_b_factor = args.normalize_b_factor # (int) Normalization of the b-factor 
+        else:
+            self.normalize_b_factor = 0
     ## @}
     ## \name Preprocessing of the data
     ## @{
@@ -1162,7 +1182,7 @@ class MISA_project:
         for MISA_chain_id in self.all_MISA_chain_ids:
             self.all_mcgp[MISA_chain_id].get_extreme_indexes()
             self.all_mcgp[MISA_chain_id].create_string_sequences()
-            self.all_mcgp[MISA_chain_id].extract_coloring_information(self.coloring, self.coloring_value, self.max_col_val)
+            self.all_mcgp[MISA_chain_id].extract_coloring_information(self.coloring, self.coloring_value, self.normalize_b_factor, self.max_col_val)
 
 # Third step : Create one HTML and one PDF colored file for each MISA_chain_id
 
