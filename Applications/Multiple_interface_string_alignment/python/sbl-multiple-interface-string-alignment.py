@@ -1,7 +1,77 @@
 #!/usr/bin/python3
 from argparse import ArgumentParser
 from SBL import Multiple_interface_string_alignment as MISA
+from SBL import Colored_MISA as cMISA
+from SBL import iRMSD as irmsd
 import sys
+
+####################################################################
+##\sbl_add_package_main_class{Multiple_interface_string_alignment, python::sbl-multiple_interface_string_alignment::MISA_project ,
+##                            Main class, handle the calls to the different steps of the script.
+##                            Input parameters:
+##                              - args : cf. list of args at the end of the file
+##                          }   
+
+class MISA_project:
+    
+    ## \name Init 
+    ## @{
+    def __init__(self, args):
+        self.pdir, self.odir, self.ifile, self.idir, self.rdir, self.adir, self.vdir = args.pdir, args.odir, args.ifile, args.idir, args.rdir, args.adir, args.vdir
+        self.run_intervor       = args.run_intervor # A boolean to decide if intervor must be recomputed
+        self.run_vorlume        = args.run_vorlume # A boolean to decide if vorlume must be recomputed
+        self.verbose            = args.verbose # An int between 0 (= no output) and 3 (=maximal output) 
+        self.bool_legend        = args.legend # (bool) if True (default), the legend will be displayed
+        self.prefix             = args.prefix # A prefix to put on outputfiles, default is ""
+        self.all_iop            = [] # To record all the Intervor_output_parser -> intermediary step before converting them to MISA_chainid_group_processor
+        self.all_MCGP           = {} # all_MCGP['A1'] = MISA_chainid_group_processor('A1') To record all the MISA_chainid_group_processor : allow to pdb_complex structure by same chain_ID
+        self.pdb_id2path        = {} # pdb_id2path['6lzg'] = '../data/pdb-data/6lzg.pdb'
+        self.windows            = {} # windows['rbd'] = (410, 503)
+        self.all_MISA_chain_ids = [] # ['rbd', 'ace2']
+        self.p                  = str(args.p) # occupancy-policy (int between 1 and 5 -> string )
+        self.to_renumber        = args.to_renumber if args.to_renumber else [] # ['rbd', 'ace2'...] list with the MISA_chain_id requiring an alignment because for each of them, the chains composing it don't share the same numbering. If it's empty, we replace it by an empty list.
+        self.provided_alignment = args.provided_alignment if args.provided_alignment else [] # ['rbd', ...] list with the MISA_chain_id for which a MSA is provided. If it's empty, we replace it by an empty list.
+        self.normalize_b_factor = args.normalize_b_factor # (int) Normalization of the b-factor 
+
+
+ 
+# Fourth step : Compute the i-rmsd for each MISA_chain_id
+    ## \name Compute iRMSD 
+    ## @{
+    ## Call the iRMSD module for each MCGP
+    def compute_irmsd(self):
+        if self.verbose in [1,3]:
+            print('Computing i-RMSD')
+        for MCGP in self.all_MCGP.values():
+            irmsd.Create_And_Compute_iRMSD(MCGP, self.rdir, self.prefix, self.verbose, self.p).run()
+    ## @}
+
+############### Global run
+    
+    ## \name Global run
+    ## @{
+    ## handle the call to each function
+    def run(self):
+        # Parse input data
+        isp = MISA.MISA_input_specification_parser(self.ifile, self.idir, self.run_intervor, self.vdir, self.run_vorlume, self.verbose, self.p)
+        file_specs, pdb_complexes, self.pdb_id2path, self.windows = isp.run()
+        
+        # Construct the MISA_chainid_group_processor
+        MCGP_constructor  = MISA.MCGP_constructor(self.pdir, self.idir, self.verbose, self.prefix, self.to_renumber, file_specs, pdb_complexes, self.pdb_id2path, self.windows)
+        self.all_MCGP     = MCGP_constructor.run()
+        
+        # Add the color, by creating colored MISA_chainid_group_processor (cMCGP)
+        cMCGP_constructor = cMISA.cMCGP_constructor(self.verbose, self.all_MCGP, self.idir, self.vdir, self.pdb_id2path, self.normalize_b_factor)
+        self.all_cMCGP    = cMCGP_constructor.run()
+        
+        # Record the colored MISA_chainid_group_processor in both .pdf and .html formats
+        cMCGP_recorder    = cMISA.cMCGP_recorder(self.verbose, self.all_cMCGP, self.odir, self.bool_legend)
+        cMCGP_recorder.run()
+        
+        # Compute the iRMSD from the MISA_chainid_group_processor
+        self.compute_irmsd()
+    ## }
+####################################################################
 
 """
 ## This script constructs the Multiple_interface_string_alignment from an ifile.txt constructed as follows (cf. User Manual for more detailed explanations) :
@@ -25,7 +95,7 @@ parser.add_argument('--no_intervor', dest='run_intervor', default=True, action='
 #parser.set_defaults(run_intervor=True)
 parser.add_argument('--no_vorlume', dest='run_vorlume', default=True, action='store_false', help='Do not run vorlume. Default is run vorlume.')
 parser.add_argument('-idir', default='.',help="If --no_intervor, where the intervor output files (run with --output-prefix) should be located. Otherwise, where to create the intervor ouput files. Default is .")
-parser.add_argument('-vdir', default='.',help="(only useful if you use the coloring method 'asa' or 'delta_asa'). If --no_vorlume, where the vorlume output files (run with --output-prefix) should be located. Otherwise, where to create the vorlume ouput files. Default is .")
+parser.add_argument('-vdir', default='.',help="If --no_vorlume, where the vorlume output files (run with --output-prefix) should be located. Otherwise, where to create the vorlume ouput files. Default is .")
 parser.add_argument('--verbose', dest='verbose', nargs='?', metavar='0..3', type=int, choices=range(0, 4), default=0, help='Dump high level statistics : \n 0 (default) : no output get printed \n 1 (run level) : the program prints intermediate statistics on the task performed. \n 2 (final statistics) : the program prints the final statistics. \n 3 (all, implicit behavior if -v is used) : run level + final statistics.')
 parser.add_argument('-v', dest='max_verbose', default=False, action='store_true')
 parser.add_argument('--no_legend', dest='legend', default='True', action='store_false',help='If --no_legend, the legend will not be displayed. By default, the legend is displayed at the beginning')
@@ -33,12 +103,12 @@ parser.add_argument('-p', type=int, choices=range(1,6), default=2, help=' Select
 parser.add_argument('-to_renumber', nargs='*', help="Misa_chain_identifier that require a renumbering of the residues (based on an alignment with the homologous chains), as some homologous chains do not share the same numbering of the residues.")
 parser.add_argument('-provided_alignment', nargs='*', help= 'The misa_chain_identifier(s) for which you already provide an Multiple Sequence Alignment (MSA) in adir, in the .aln format with the chain identifier in the format pdbid-chain_name (ex: 6lzg-B). (WARNING : the provided MSA has match exactly the chains sharing the same misa_chain_identifier (one line for each chain)). For the other misa_chain_identifier in -to_renumber, a MSA will be computed thanks to ClustalO.')
 parser.add_argument('-adir',default='.', help="Where to store / read the MSA files, either created or provided")
-parser.add_argument('-coloring',default='sse', help="Coloring method : \n - sse : according to the secondary structure \n - bsa : according to the buried surface area of the residues at the interface (computed with 'intervor' using option --bsa) \n - asa : according to the accessible surface area of the residues (computed with 'vorlume') \n - delta_asa : according to the variation of accessible surface area between the bound form and the unbound form (computed with 'vorlume') \n - b_factor : according to the B-factor of each residue")
+#parser.add_argument('-coloring',default='sse', help="Coloring method : \n - sse : according to the secondary structure \n - bsa : according to the buried surface area of the residues at the interface (computed with 'intervor' using option --bsa) \n - asa : according to the accessible surface area of the residues (computed with 'vorlume') \n - delta_asa : according to the variation of accessible surface area between the bound form and the unbound form (computed with 'vorlume') \n - b_factor : according to the B-factor of each residue")
 parser.add_argument('-normalize_b_factor', nargs='?', metavar='0..2', dest='normalize_b_factor', type=int, choices=range(0,3), default=0, help='Normalization (centering + standardization of the variance) of the B-factor : \n 0 (default) No normalization \n 1 Normalization with respect to the displayed residues \n 2 Normalization with respect to all the residues of the chain')
-parser.add_argument('-max_col_val', type=float, help="A numerical value for the maximal value of surface area per residue in the color scale for ASA and BSA coloring modes") 
+#parser.add_argument('-max_col_val', type=float, help="A numerical value for the maximal value of surface area per residue in the color scale for ASA and BSA coloring modes") 
 
 args = parser.parse_args()
 if args.max_verbose:
     args.verbose = 3
-proj = MISA.MISA_project(args)
+proj = MISA_project(args)
 proj.run()

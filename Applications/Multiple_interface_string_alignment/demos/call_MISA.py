@@ -6,9 +6,9 @@ from collections import defaultdict
 import pdb
 import sys
 
-def create_string_representation(ifile, idir, pdir, odir, rdir, vdir, coloring, prefix, run_intervor, run_vorlume, normalize_b_factor):
+def create_string_representation(ifile, idir, pdir, odir, rdir, vdir, prefix, run_intervor, run_vorlume, normalize_b_factor):
     exe = shutil.which('sbl-multiple-interface-string-alignment.py')
-    cmd   = '%s -odir %s -ifile %s -idir %s -pdir %s -rdir %s -vdir %s -coloring %s -prefix %s' % (exe, odir, ifile, idir, pdir, rdir, vdir, coloring, prefix )
+    cmd   = '%s -odir %s -ifile %s -idir %s -pdir %s -rdir %s -vdir %s -prefix %s --verbose 3' % (exe, odir, ifile, idir, pdir, rdir, vdir, prefix )
     if not run_intervor:
         cmd += " --no_intervor"
     if not run_vorlume:
@@ -20,7 +20,7 @@ def create_string_representation(ifile, idir, pdir, odir, rdir, vdir, coloring, 
 
 
 def main():
-    run_intervor= False
+    run_intervor= True
     run_vorlume = False
     normalize_b_factor = True
     results_directory = './results'
@@ -31,11 +31,10 @@ def main():
     rdir              = './results/iRMSD'
     vdir              = './vorlume'
     prefix            = 'demo'
-    coloring          = 'sse'
     for directory in [results_directory, idir, pdir, odir, rdir, vdir]:
         if not os.path.exists(directory):
             cmd = "mkdir %s" % directory
             os.system(cmd)
-    create_string_representation(ifile, idir, pdir, odir, rdir, vdir, coloring, prefix, run_intervor, run_vorlume, normalize_b_factor)
+    create_string_representation(ifile, idir, pdir, odir, rdir, vdir, prefix, run_intervor, run_vorlume, normalize_b_factor)
 
 main()

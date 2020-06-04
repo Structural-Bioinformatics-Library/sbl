@@ -19,7 +19,6 @@ import numbers
 #from Bio import PDB, AlignIO
 import Bio
 from Bio.PDB import Polypeptide, PDBParser, Selection
-from Bio.PDB.DSSP import dssp_dict_from_pdb_file
 from weasyprint import HTML, CSS
 from weasyprint.fonts import FontConfiguration
 
@@ -44,8 +43,6 @@ from PALSE import *
 ##                                               - run_vorlume (bool) : if True, vorlume is recomputed for each pdbfile.
 ##                                               - verbose (int) : int between 0 (no verbosity) and 3 (max verbosity).
 ##                                               - p (str) : str between 1 and 5 for the occupancy-policy
-##                                               - coloring (str) : what is represented by the coloring : secondary structure, buried surface area, accessible surface area, delta of accessible surface area between bound and unbound, B factor...
-##                                               - normalize_b_factor (int) : int between 0 (no normalization) and 2 (normalization with respect to all the residues from the chain)
 ##                       }
 class MISA_input_specification_parser:
     
@@ -53,7 +50,7 @@ class MISA_input_specification_parser:
     ## @{
     
     ## Default constructor
-    def __init__(self, ifile, idir, run_intervor, vdir, run_vorlume, verbose, p, coloring, normalize_b_factor):
+    def __init__(self, ifile, idir, run_intervor, vdir, run_vorlume, verbose, p):
         self.ifile          = ifile
         self.idir           = idir # where to store/ look for intervor output files
         self.run_intervor   = run_intervor # bool
@@ -61,9 +58,8 @@ class MISA_input_specification_parser:
         self.run_vorlume    = run_vorlume # bool
         self.verbose        = verbose # int between 0 and 3 
         self.p              = p # occupancy policy, str between '1' and '5'
-        self.coloring       = coloring # (str) : which coloring mode ('sse','bsa','asa','delta_asa','b_factor')
-        self.coloring_value = {} # A dictionary to record the coloring value associated to each residue {pdbid : {chain_name : {resid:coloring value},...} ,...}
-        self.normalize_b_factor = normalize_b_factor # (int) Normalization of the b-factor
+        #self.coloring       = coloring # (str) : which coloring mode ('sse','bsa','asa','delta_asa','b_factor')
+        #self.coloring_value = {} # A dictionary to record the coloring value associated to each residue {pdbid : {chain_name : {resid:coloring value},...} ,...}
         
     
     ## Parse the ifile and return four python dictionaries file_specs, pdb_complexes and pdb_id2path
@@ -150,9 +146,7 @@ class MISA_input_specification_parser:
             assert exe != None
         except:
             print('sbl-intervor-ABW-atomic.exe not in PATH')
-        cmd = "%s -f %s -P %s -P %s --output-prefix -p %s --directory %s --verbose %s" % (exe, pdbfile, chain_intervor_partner_A, chain_intervor_partner_B, self.p, self.idir, str(self.verbose))
-        if self.coloring == 'bsa':
-            cmd += " --bsa"
+        cmd = "%s -f %s -P %s -P %s --output-prefix -p %s --directory %s --verbose %s --bsa" % (exe, pdbfile, chain_intervor_partner_A, chain_intervor_partner_B, self.p, self.idir, str(self.verbose))
         if self.verbose in [1,3]:
             print(cmd)
         os.system(cmd)
@@ -170,146 +164,6 @@ class MISA_input_specification_parser:
             if self.verbose in [1,3]:
                 print(cmd)
             os.system(cmd)
-        
-    ## @}
-    ## \name Extract coloring value per residue
-    ## @{
-
-    ## Parse the filename from the output files produced by intervor, located in self.idir, and extract the buried surface area (bsa)
-    def extract_bsa_from_xml(self):
-        if self.verbose in [1, 3]:
-            print('Extracting buried surface area (bsa) from the intervor files')
-        self.coloring_value = defaultdict(dict) # {pdbid : {chain_name : {resid:bsa},...} ,...}
-        # to parse : sbl-intervor-ABW-atomic__radius_water_1dot4__f_6m17__P_E__P_B___alpha_0__AB__buried_surface_area.xml
-        re_filename = re.compile("__f_([\w]+)__P_([A-Z]+)__P_([A-Z]+)")
-        for r, d, f in os.walk(self.idir):
-            for ifn in f:
-                if 'buried_surface_area.xml' in ifn:
-                    rem = re_filename.search(ifn)
-                    if rem:
-                        pdbid, chains_intervor_partnerA, chains_intervor_partnerB = rem.group(1), list(rem.group(2)), list(rem.group(3))
-                        try:
-                            assert len(pdbid) > 0 and len(chains_intervor_partnerA) > 0 and len(chains_intervor_partnerB) > 0
-                        except :
-                            print("Problem for reading the intervor output file containing the buried surface area for %s")
-                        all_chains = chains_intervor_partnerA + chains_intervor_partnerB
-                        database = PALSE_xml_DB()
-                        database.load_from_directory(self.idir, ifn)
-                        # particles/atoms with a non-zero buried surface area
-                        particles_bsa = database.get_all_elements_from_database("bsa_per_particle/item")[0]
-                        for chain in all_chains :
-                            self.coloring_value[pdbid][chain] = {}
-                            # grab all resids with a non-zero bsa from the chain
-                            filtered_by_chain = database.filter_elements_by_data_values_equal_to(particles_bsa, "chain_identifier", chain)
-                            res_ids = database.get_all_data_values_from_elements(filtered_by_chain,"residue_sequence_number", int)
-                            res_ids_list = sorted(list(set(PALSE_DS_manipulator.convert_listoflists_to_list(res_ids)))) 
-                            total_bsa = 0
-                            for res_id in res_ids_list:
-                                # For each of these resids, get the bsa of each of its atoms, and sum them
-                                res_id_atoms = database.filter_elements_by_data_values_equal_to(filtered_by_chain, "residue_sequence_number", str(res_id))
-                                bsa_per_atom = PALSE_DS_manipulator.convert_listoflists_to_list(database.get_all_data_values_from_elements(res_id_atoms, "bsa", float))
-                                bsa_resid = sum(bsa_per_atom)
-                                self.coloring_value[pdbid][chain][res_id] = bsa_resid
-                                total_bsa += bsa_resid
-                            if self.verbose in [1, 3]:
-                                print("Total buried surface area for chain %s from file %s is %s " %(chain, pdbid, str(complete_bsa)))
-    
-    ## If coloring = 'b_factor' : extract mean B-Factor per residue from PDB files, and convert it to isotropic B-factor in case of ANISOU (By taking the average of the eigenvalues). Eventually normalize it (if normalization_b_factor == 1). Otherwise, if coloring = 'sse', extract the secondary structure for each residue.
-    def extract_coloring_from_pdb(self, pdb_id2path):
-        if self.verbose in [1, 3]:
-            print('extracting %' % self.coloring)
-        self.coloring_value = defaultdict(dict) # {pdbid : {chain_name : {resid:coloring_value},...} ,...}
-        p = PDBParser()
-        for pdbid, pdbfile in pdb_id2path.items():
-            dssp_dict = dssp_dict_from_pdb_file(pdbfile)[0] # dssp_dict[('A',(' ', 1, ' '))] = ('F', '-', 86, -121.2, 127.9, 1546, -2, -0.3, -84, -0.1, -119, -0.2, -2, -0.0)
-            structure = p.get_structure('X', pdbfile)
-            model = structure[0]
-            for chain in model:
-                chain_name = chain.get_id() # 'A'
-                self.coloring_value[pdbid][chain_name] = {}
-                all_b_factor_chain = [] # Record all the b_factor from a chain, to then standardize it (in term of mean and variance)
-                for residue in chain.get_residues():
-                    if self.coloring == 'b_factor':
-                        b_factor_res = self.extract_b_factor_residue(pdbid, chain_name, residue)
-                        if isinstance(b_factor_res, numbers.Number):
-                            all_b_factor_chain.append(b_factor_res)
-                    elif self.coloring == 'sse':
-                        self.extract_secondary_structure_residue(dssp_dict, pdbid, chain_name,residue)
-                if self.normalize_b_factor == 1 and self.coloring == 'b_factor' and len(all_b_factor_chain) > 0: # standardization
-                    b_factor_mean, b_factor_std = np.mean(all_b_factor_chain), np.std(all_b_factor_chain)
-                    for residue in chain.get_residues():
-                        self.coloring_value[pdbid][chain_name][residue.get_id()[1]] = (self.coloring_value[pdbid][chain_name][residue.get_id()[1]] - b_factor_mean) / b_factor_std
-
- 
-    
-    ## Extract the b_factor for one residue and record it in the dictionary containing the coloring values for each residue
-    def extract_b_factor_residue(self, pdbid, chain_name, residue):
-        res_b_factor = [] # b-factor of the atoms from the residue
-        for atom in Selection.unfold_entities(residue, 'A'): # Extract all the atoms from the residue
-            if atom.element != 'H': # We don't select the hydrogens, as they aren't here most of the time
-                try: # In old pdb files, direct access to b_factor
-                    res_b_factor.append(float(atom.get_bfactor()))
-                except:
-                    try : # In new pdb files, access to the ANISOU 
-                        anisou = atom.get_anisou()
-                        anisou = [float(anisou[i]) for i in anisou]
-                        res_b_factor.append(sum(anisou[:3])/3) # Arithmetic mean of the diagonal values
-                    except:
-                        if self.verbose in [1, 3]:
-                            print('Error in the extraction of the b_factor of %s - chain %s - residue %s' %(pdbid, chain_name, residue.get_id()[1])) 
-        if len(res_b_factor) == 0: # No B factor for any of the atoms of the residue
-            self.coloring_value[pdbid][chain_name][residue.get_id()[1]] = 'N'
-        else:
-            if self.verbose in [1, 3]:
-                print('No B factor for residue %s from chain %s from pdb file %s' %(residue.get_id()[1], chain_name, pdbid))
-            self.coloring_value[pdbid][chain_name][residue.get_id()[1]] = sum(res_b_factor)/len(res_b_factor)
-        return self.coloring_value[pdbid][chain_name][residue.get_id()[1]]  
-    
-    
-    ## Extract the secondary structure for each residue from the PDB file, in the DSSP convention and record it in the dictionary containing the coloring values for each residue
-    def extract_secondary_structure_residue(self, dssp_dict, pdbid, chain_name, residue):
-        try : # If the residue is present 
-            self.coloring_value[pdbid][chain_name][residue.get_id()[1]] = dssp_dict[(chain_name, (' ',residue.get_id()[1],' '))][1] if dssp_dict[(chain_name, (' ',residue.get_id()[1],' '))][1] != '-' else 'O' # In case of '-' character for Other, we replace it by 'O'
-        except: # If the residue is missing
-            self.coloring_value[pdbid][chain_name][residue.get_id()[1]] = 'N' # residue.get_id() = (' ',resid,' ')        
-
-        
-    ## Parse the filename from the output files produced by sbl-vorlume, located in self.vdir, to extract the accessible surface area (asa)
-    def extract_asa_from_xml(self):
-        if self.verbose in [1, 3]:
-            print('Extracting accessible surface area (asa) from the xml files')
-        self.coloring_value = defaultdict(dict) # {pdbid : {chain_name : {resid:asa},...} ,...}
-        # to parse : sbl-vorlume-pdb__radius_water_1dot4__f_6crw__alpha_0__sample_eps_1__residues_volume.xml
-        re_filename = re.compile("__f_([\w]+)__alpha")
-        for r, d, f in os.walk(self.vdir):
-            for ifn in f:
-                if 'residues_volume.xml' in ifn:
-                    rem = re_filename.search(ifn)
-                    if rem:
-                        pdbid = rem.group(1)
-                        try:
-                            assert len(pdbid) > 0 
-                        except :
-                            print("Problem for reading the intervor output file containing the buried surface area for %s")
-                        database = PALSE_xml_DB()
-                        database.load_from_directory(self.vdir, ifn)
-                        # particles/atoms with a non-zero buried surface area
-                        particles_asa = database.get_all_elements_from_database("residues/item")[0]
-                        chains = database.get_all_data_values_from_elements(particles_asa,"chain_identifier", str)
-                        chains = list(set(PALSE_DS_manipulator.convert_listoflists_to_list(chains)))
-                        for chain in chains :
-                            self.coloring_value[pdbid][chain] = {}
-                            # grab all resids with a non-zero asa from the chain
-                            filtered_by_chain = database.filter_elements_by_data_values_equal_to(particles_asa, "chain_identifier", chain)
-                            res_ids = database.get_all_data_values_from_elements(filtered_by_chain,"residue_sequence_number", int)
-                            res_ids_list = sorted(list(set(PALSE_DS_manipulator.convert_listoflists_to_list(res_ids)))) 
-                            for res_id in res_ids_list:
-                                # For each of these resids, get its asa
-                                res_id_element = database.filter_elements_by_data_values_equal_to(filtered_by_chain, "residue_sequence_number", str(res_id))
-                                asa_res_id = PALSE_DS_manipulator.convert_listoflists_to_list(database.get_all_data_values_from_elements(res_id_element, "area", float))[0]
-                                self.coloring_value[pdbid][chain][res_id] = asa_res_id
-                        if self.verbose in [1, 3]:
-                            print("Accessible surface area for chain %s from file %s is %s " %(chain, pdbid, self.coloring_value[pdbid][chain]))
                             
         
     ## @}
@@ -323,17 +177,20 @@ class MISA_input_specification_parser:
             if self.verbose in [1,3]:
                 print('running intervor')
             self.run_intervor_calculation(file_specs, pdb_complexes, pdb_id2path)
+        if self.run_vorlume:
+                self.run_vorlume_calculation(pdb_id2path)
+        """
         if self.coloring == 'bsa':
             self.extract_bsa_from_xml()
         elif self.coloring in ['asa', 'delta_asa']:
-            if self.run_vorlume:
-                self.run_vorlume_calculation(pdb_id2path)
             self.extract_asa_from_xml()
         elif self.coloring in ['sse','b_factor']:
             self.extract_coloring_from_pdb(pdb_id2path)
-        return file_specs, pdb_complexes, pdb_id2path, windows, self.coloring_value
+        """
+        return file_specs, pdb_complexes, pdb_id2path, windows
     
     ## @}
+"""
 #######################################################################################
 ##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::Multiple_interface_string_alignment::Coloring_tools;
 ##                            Some methods to handle the coloring of the i-strings
@@ -355,22 +212,19 @@ class Coloring_tools:
         self.max_col_val    = max_col_val # (float) example : 150.9
         self.min_delta_asa  = min_delta_asa # (float)
         self.max_delta_asa  = max_delta_asa # (float)
-        self.dic_legend_sse = {'H' : '4-turn helix', 'B' : 'Isolated beta-bridge residue', 'E' : 'Extended strand', 'G' : '3-turn helix', 'I' : '5-turn helix', 'T' : 'Hydrogen bonded turn', 'S' : 'Bend', 'O' : 'Other', 'N' : 'Missing Residue'}
-        self.dic_correspondence_sse = {'G' : '#E88E04', 'H' : '#E84904', 'I' : '#E80704', 'B' : '#0476E8', 'E' : '#0E04E8', 'S' : '#8CD102','T' : '#029335',  'O' : '#633604',  'N' : '#636563'}
         self.legend_default_colorbar = {'bsa':'Buried Surface Area (in A)', 'asa':'Accessible Surface Area (in A)', 'delta_asa':'Unbound structures : per residue i, ASA[i] (in A) ','b_factor':'B Factor (in A^2)'}
     ## @}
 
     
     ## \name Create the legend for the coloring of the i-string in the output files
     ## @{
-    def create_coloring_legend(self, header):
+    def create_coloring_legend(self):
         coloring_legend = []
         # If the coloring corresponds to the secondary structure
         if self.coloring == 'sse':
             coloring_legend.append('\n<i>Color scheme for secondary structures :</i>')
             n_items_by_row = 5 # Number of legend items by row
             for i,(key,val) in enumerate(self.dic_correspondence_sse.items()):
-                header.append('#%s { \ncolor: %s;\n font-family: DejaVu Sans Mono; \n;font-size: 10px\n; line-height: small\n   } \n' % (key,val))
                 if i % n_items_by_row == 0:
                     coloring_legend.append('\n')
                 coloring_legend.append('<span id="%s">%s</span>  -  ' % (key,self.dic_legend_sse[key]))
@@ -449,7 +303,7 @@ class Coloring_tools:
         return color
     ## @}
     
-    
+"""
 #######################################################################################
 ##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::Multiple_interface_string_alignment::Alignment_tools;
 ##                            To realign the homologous chains with a different numbering, and to reindex them
@@ -495,7 +349,7 @@ class Chain_record_for_interface_string:
         self.res_interface_index = res_interface_index # [417, 425...]
         self.res_interface_seq = res_interface_seq # [A, L,..]
         self.missing_res, self.present_res_names = [], {} # [112, 118,...],  {'111':'S',...}
-        self.coloring_value = {} # coloring_value[resid] = character or float according to the coloring scheme chosen
+        #self.coloring_value = {} # coloring_value[resid] = character or float according to the coloring scheme chosen
         self.diff_interface_res, self.diff_interface_resnames = set([]), set([]) # If self.bound : record the residues that are not at the interface in this file, but that are part of the interface in other files. They'll be displayed in italic.
         self.verbose = verbose
     
@@ -581,7 +435,7 @@ class Chain_record_for_interface_string:
             self.diff_interface_resnames = set([self.present_res_names[resid] for resid in self.diff_interface_res])
         self.sequence = "".join(sequence_as_list)
 
-    
+    """
     ## Extract and store the coloring value for each residue. The residue without coloring information receive the 'N' tag, for None. Returns the extreme (numerical) values for the coloring information.
     def add_coloring_to_record(self, global_coloring, normalize_b_factor):
         # global_coloring = {pdbid : {chain_name : {resid:coloring_value},...} ,...}
@@ -643,11 +497,12 @@ class Chain_record_for_interface_string:
                 new_sequence.append('<span style="color: %s; -webkit-print-color-adjust: exact;">%s</span>' % (color,self.sequence[idx - self.min_id]))
         new_sequence.append('\n')
         return "".join(new_sequence)
+    """
 
     ## Test a partial equality between two Chain_record_for_interface_string, in order to test if their display is the same
     def is_equal(self, record2):
         # A partial equality, necessary and sufficient for the output of both records to have an identical display
-        if (self.MISA_chain_id == record2.MISA_chain_id) and (self.bound == record2.bound) and (set(self.missing_res) == set(record2.missing_res)) and (self.diff_interface_res == record2.diff_interface_res) and (self.diff_interface_resnames == record2.diff_interface_resnames) and (self.res_interface_seq == record2.res_interface_seq) and (self.res_interface_index == record2.res_interface_index) and (self.coloring_value == record2.coloring_value) and (self.coloring_value == record2.coloring_value):
+        if (self.MISA_chain_id == record2.MISA_chain_id) and (self.bound == record2.bound) and (set(self.missing_res) == set(record2.missing_res)) and (self.diff_interface_res == record2.diff_interface_res) and (self.diff_interface_resnames == record2.diff_interface_resnames) and (self.res_interface_seq == record2.res_interface_seq) and (self.res_interface_index == record2.res_interface_index) and (self.coloring_value == record2.coloring_value):
             if self.verbose in [1,3]:
                 print('%s and %s have the same display' %(self.name, record2.name))
             return True
@@ -668,9 +523,7 @@ class Chain_record_for_interface_string:
             if self.res_interface_index != record2.res_interface_index:
                 print('%s residues index at the interface :' % self.name, self.res_interface_index, 'while %s residues index at the interface :' % record2.name, record2.res_interface_index)
             if self.coloring_value != record2.coloring_value:
-                print('%s secondary_structure :' %self.name, self.coloring_value, 'while %s secondary structure :' %record2.name, record2.coloring_value)
-            if self.coloring_value != record2.coloring_value:
-                print('%s surface_area :' %self.name, self.coloring_value, 'while %s surface_area:'  %record2.name, record2.coloring_value)
+                print('%s coloring_value :' %self.name, self.coloring_value, 'while %s coloring_value :' %record2.name, record2.coloring_value)
         return False
     ## @}
 
@@ -705,8 +558,164 @@ class Intervor_output_parser:
     ## @}
     
 ########################################################################################
+class MCGP_constructor:
+    
+    def __init__(self, pdir, idir, verbose, prefix,to_renumber, file_specs, pdb_complexes, pdb_id2path, windows):
+        self.pdir, self.idir    = pdir, idir
+        self.verbose            = verbose
+        self.prefix             = prefix
+        self.to_renumber        = to_renumber  # ['rbd', 'ace2'...] list with the MISA_chain_id requiring an alignment because for each of them, the chains composing it don't share the same numbering. If it's empty, we replace it by an empty list.
+        self.file_specs         = file_specs
+        self.pdb_complexes      = pdb_complexes
+        self.pdb_id2path        = pdb_id2path # pdb_id2path['6lzg'] = '../data/pdb-data/6lzg.pdb'
+        self.windows            = windows # windows['rbd'] = (410, 503)
+        self.all_iop            = [] # To record all the Intervor_output_parser -> intermediary step before converting them to MISA_chainid_group_processor
+        self.all_MCGP           = {} # all_MCGP['A1'] = MISA_chainid_group_processor('A1') To record all the MISA_chainid_group_processor : allow to pdb_complex structure by same chain_ID
+        self.all_MISA_chain_ids = [] # ['rbd', 'ace2']
+
+        
+    ## Extract the sequence at the interface for each chain of each file
+    def extract_interfacial_amino_acids(self):
+        if self.verbose in [1,3]:
+            print('Extraction of the sequence at the interface for each chain')
+        bound_files   = [pdbid for (pdbid,bound_status) in self.file_specs.keys() if bound_status == 'b']
+        unbound_files = [pdbid for (pdbid,bound_status) in self.file_specs.keys() if bound_status == 'u']
+
+        for pdbid in bound_files:
+            iop = Intervor_output_parser(pdbid, self.file_specs[(pdbid,'b')])
+            self.all_iop.append( self.parse_intervor_output(iop, self.pdb_complexes) )
 
 
+        self.gather_by_MISA_chain_ids()
+        
+        self.create_dic_consensus()
+
+        for pdbid in unbound_files:
+            iop = Intervor_output_parser(pdbid, self.file_specs[(pdbid,'u')])
+            self.create_unbound_MCGP(iop)
+
+
+# Following functions are used to create Chain_record_for_interface_strings from Intervor_output_parser
+
+    ## Create a Chain_record_for_interface_string from one chain of an Intervor_output_parser
+    def create_record_from_res_index(self, iop, chain, res_index):
+        # Select all the present residues among the residues listed in res_index
+        if self.verbose in [1,3]:
+            print('Create Chain_record for chain %s for pbdid %s' %(chain, iop.pdbid))
+        MISA_chain_id = iop.chain2intervor_partner[chain][1]
+        if MISA_chain_id not in self.to_renumber:
+            p = PDBParser(QUIET=True)
+            structure = p.get_structure('structure', self.pdb_id2path[iop.pdbid])
+            res_interface_index, res_interface_seq = [], []
+            for resid in res_index:
+                try: # if resid does exist
+                    res = structure[0][chain][resid].get_resname()
+                    res_interface_seq.append(Polypeptide.index_to_one(Polypeptide.three_to_index(res)))
+                    res_interface_index.append(resid)
+                except:
+                    pass
+            return Chain_record_for_interface_string(iop.pdbid, self.pdb_id2path[iop.pdbid], chain, MISA_chain_id, iop.chain2tag[chain], res_interface_index, res_interface_seq, iop.bound, self.verbose)
+        else: # TODO : Alignment
+            return 
+
+# For bound files, we use sbl-intervor-ABW-atomic-interface-string.py to extract interface
+    
+    ## Parse the output of sbl-intervor-ABW-atomic-interface-string.py to create a new Chain_record_for_interface_string
+    def extract_interface(self, iop, chain):
+        with open("%s/%s_%s_interface_resids.txt" %(self.pdir, iop.pdbid, chain), 'r') as file:
+                res_index = file.readline().split(" ")
+        res_index = [int(res_id) for res_id in res_index]
+        iop.bound = True
+        return self.create_record_from_res_index(iop, chain, res_index)
+
+    ## Parse the output of intervor using sbl-intervor-ABW-atomic-interface-string.py, and return an Intervor_output_parser (iop) 
+    def parse_intervor_output(self, iop, pdb_complexes):
+        # Parse the intervor output in the self.idir directory
+        intrvr_parser = shutil.which('sbl-intervor-ABW-atomic-interface-string.py')
+        try:
+            assert intrvr_parser != None
+        except:
+            print('sbl-intervor-ABW-atomic-interface-string.py not found in your PATH')
+            sys.exit()
+        for pdb_complex in pdb_complexes[iop.pdbid]: # {'A':'CD','B':'D'}
+            cmd = "%s -f %s -p %s -q %s -d %s -m %s -o %s" % (intrvr_parser, self.pdb_id2path[iop.pdbid], pdb_complex[list(pdb_complex.keys())[0]], pdb_complex[list(pdb_complex.keys())[1]], self.idir, 'ABW', self.pdir)
+            if self.verbose in [1,3]:
+                print(cmd)
+            os.system(cmd)
+        for chain in iop.chain2tag.keys():
+            iop.chain2record[chain] = self.extract_interface(iop, chain)
+            iop.bound = True
+        return iop
+
+
+# It's more practical to gather Chain_record_for_interface_strings by MISA chain ID rather than by original file : we translate IOP into MCGP
+    
+    ## Rather than gathering the Chain_record_for_interface_string by complexe (with the IOP), we gather them by MISA_chain_id with the MCGP
+    def gather_by_MISA_chain_ids(self):
+        # First we recall all the different possible chain ids (A1, A2,..)
+        intervor_partner_MISA_chain_ids = set([iop.chain2intervor_partner[key][1] for iop in self.all_iop for key in iop.chain2intervor_partner.keys()])
+        self.all_MISA_chain_ids = list(intervor_partner_MISA_chain_ids)
+        for MISA_chain_id in self.all_MISA_chain_ids:
+            if MISA_chain_id in self.windows.keys(): # If the user has specified a special window for the display of the residues
+                MCGP = MISA_chainid_group_processor(MISA_chain_id, self.prefix, self.verbose, self.windows[MISA_chain_id])
+            else:
+                MCGP = MISA_chainid_group_processor(MISA_chain_id, self.prefix, self.verbose, None)
+            for iop in self.all_iop:
+                for chain in iop.chainid2chain[MISA_chain_id]:
+                    for record in [iop.chain2record[chain]]: # MAYBE TO SIMPLIFY
+                        if record.MISA_chain_id == MISA_chain_id:
+                            MCGP.all_records.append(record)
+            self.all_MCGP[MISA_chain_id] = MCGP
+
+
+# We extract consensus sequence for each MCGP that doesn't require a renumbering
+    
+    ## Create a dictonary containing the consensus aa at the interface for each MISA_chain_id that has a coherent numbering of the residues(the consensus aa are defined in the paper)
+    def create_dic_consensus(self):
+        # We initialize the dic for each of the MCGP = each of the chain ids
+        dic_occurence, dic_consensus = {}, {}
+        for MISA_chain_id in self.all_MISA_chain_ids:
+            if MISA_chain_id not in self.to_renumber:
+                dic_occurence[MISA_chain_id] = defaultdict(list)
+
+        # We fill dic_occurence
+        for iop in self.all_iop:
+            for record in iop.chain2record.values():
+                if record.MISA_chain_id not in self.to_renumber:
+                    for i,res_id in enumerate(record.res_interface_index):
+                        dic_occurence[record.MISA_chain_id][res_id].append(record.res_interface_seq[i])
+        # Then we fill dic_consensus from dic_occurence
+        for MISA_chain_id in self.all_MISA_chain_ids:
+            if MISA_chain_id not in self.to_renumber:
+                for res_id in dic_occurence[MISA_chain_id].keys(): # We record only the most frequent aa
+                    aminoacids = sorted(list(set(dic_occurence[MISA_chain_id][res_id])))
+                    self.all_MCGP[MISA_chain_id].dic_consensus[res_id] = max(aminoacids, key=dic_occurence[MISA_chain_id][res_id].count) # The most common aa at this position, converted in 1-letter code
+
+
+    ## For unbound files, we compare their sequence with the consensus sequence at interface if they are already correctly numbered, and add the newly created Chain_record_for_interface_string(s) to the appropriate MCGP(s)
+    def create_unbound_MCGP(self, iop):
+        for chain in iop.chain2tag.keys():
+            MISA_chain_id = iop.chain2intervor_partner[chain][1]
+            if MISA_chain_id not in self.to_renumber:
+                ref_index = list(self.all_MCGP[MISA_chain_id].dic_consensus.keys()) # [417, ... ]
+            else:
+                ref_index = None # Will be computed later
+            self.all_MCGP[MISA_chain_id].all_records.append(self.create_record_from_res_index(iop, chain, ref_index))
+            
+   ## Harmonize for each MCGP the sequence of each of the Chain_record_for_interface_string it contains, and add the information about missing residues and the secondary structure
+    def harmonize_records(self):
+        if self.verbose in [1,3]:
+            print('Harmonization of the Chain_records')
+        for MCGP in self.all_MCGP.values():
+            MCGP.get_extreme_indexes()
+            MCGP.create_string_sequences()
+            
+    def run(self):
+        self.extract_interfacial_amino_acids()
+        self.harmonize_records()
+        return self.all_MCGP
+
+########################################################################################
 ##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::Multiple_interface_string_alignment::MISA_chainid_group_processor ,
 ##                            Groups all chains sharing the same MISA chainid (= homologous chains) -- see paper, and process them as a batch.
 ##                            Input parameters:
@@ -730,10 +739,10 @@ class MISA_chainid_group_processor:
         self.extreme_indexes = (0,0) # min_id and max_id among all the Chain_record_for_interface_strings from all_records
         self.all_records = [] # [Chain_record_for_interface_string(...), Chain_record_for_interface_string(...),..]
         self.dic_consensus = {} # _{417 : ARG, 420 : LYS,...} <=> at position 417, ARG is the most frequent residue, at position 420 it's LYS ...
-        self.equal_records = defaultdict(list) # {'record_name_A':['record_name_B',...]} <=> these records have the same output
-        self.coloring = "" # (str) 'sse', 'bsa', 'asa' or 'delta_asa'. updated later
-        self.min_col_val, self.max_col_val = 0.0, 0.0 # The default values for the minimal and maximal surface area per residue. They're updated later.
-        self.mean_sa = {} # {resid:mean_asa} A dictionary recording the mean value for the accessible surface area for each residue in the unbound structures.
+        #self.equal_records = defaultdict(list) # {'record_name_A':['record_name_B',...]} <=> these records have the same output
+        #self.coloring = "" # (str) 'sse', 'bsa', 'asa' or 'delta_asa'. updated later
+        #self.min_col_val, self.max_col_val = 0.0, 0.0 # The default values for the minimal and maximal coloring value per residue. They're updated later.
+        #self.mean_sa = {} # {resid:mean_asa} A dictionary recording the mean value for the accessible surface area for each residue in the unbound structures.
         
 
     ## Compute the extreme indexes, which are the minimum from the min_val of each chain, and the maximum of the max_dix of each chain
@@ -760,11 +769,10 @@ class MISA_chainid_group_processor:
         for record in self.all_records:
             record.create_string_sequence(self.dic_consensus, self.extreme_indexes[0], self.extreme_indexes[1])
 
-
+"""
     ## Identify Chain_record_for_interface_string with identical display, and record them in self.equal_records as follow : {representant_record.name : [names, from, all, identical, records]}
     def gather_equal_records(self):
         # We wish to identify identical records, and record them as follow in equal_records: {representant_record.name : [names, from, all, identical, records]}
-        all_pair_names = []
         for pair in itertools.combinations(self.all_records,2):
             # As self.all_records is ordered, and as itertools.combinations preserves the order
             # we don't need to construct an union-find structure, but just to take as representant_record the record pair[0]
@@ -783,14 +791,14 @@ class MISA_chainid_group_processor:
             if min_col_val < self.min_col_val:
                 self.min_col_val = min_col_val
                 
-        """        
+            
         if global_max_col_val: # If the user has provided a global_max_col_val
             if coloring in ['bsa', 'asa', 'delta_asa', 'b_factor']:
                 if self.max_col_val < global_max_col_val:
                     self.max_col_val = global_max_col_val
                 else:
                     print('The provided value for the maximal surface area %s is lower than the maximum value encountered %s. The global maximal value will be used instead of the provided one' % (str(global_max_col_val), str(self.max_col_val)))
-        """
+        
         min_delta_asa, max_delta_asa = 0.0, 0.0 # Extreme values for delta_asa : will only be used if coloring == delta_asa
         if self.coloring == 'delta_asa':
             valid_mean = self.compute_mean_asa() # valid_mean is a bool that record if a mean accessible surface area has been computed
@@ -842,7 +850,7 @@ class MISA_chainid_group_processor:
 
         return min_delta_asa, max_delta_asa
 
-            
+           
 ## @}
 ## \name Create output files
 ## @{
@@ -857,10 +865,10 @@ class MISA_chainid_group_processor:
         header.append('#resid {\n font-family: DejaVu Sans Mono;\n font-size: 10px\n; line-height: small\n}')
         header.append('<div style="width: 100px;  padding-top:10px; padding-bottom:10px;border: 1px solid #A0A0A0; text-align: center;background: #C0C0C0;">%s</div>' % self.MISA_chain_id)
         legend = []
-        coloring_legend, header = self.color_tool.create_coloring_legend(header)
+
         if bool_legend:
             legend.append('<i>Legend for the amino acids (aa) encoding :</i>\n \n For aa not at the interface :\n   <b>_</b>  if aa is missing\n   <b>-</b> if aa is present\n \n For aa at the interface :\n   <b>*</b>  if aa is missing\n   <b>X</b> if consensus aa (= most frequent among the bound structures, and in case of tie the first by alphabetical order)\n   <b>x</b>  otherwise \n   <i>(For bound structure files only) : </i>\n   <b><i>x</i></b> or <b><i>X</i></b>  if the aa is part of the consensus interface but not part of the interface of this file \n \n')     
-            legend.append(coloring_legend)
+            legend.append(self.color_tool.create_coloring_legend())
         header.append(' </style>\n </head>\n <body>\n <pre contenteditable="true" style="font-size: 11px; ">\n')
         header.append("".join(legend))
         ender  = '\n</pre>\n </body>\n</html>'
@@ -988,11 +996,11 @@ class MISA_chainid_group_processor:
                 begin_idx += len_align
                 end_idx    = min(end_idx + len_align, self.extreme_indexes[1] + 1)
         html_string.append(ender)
-        """
+        
         # To get the same splitted display as the .pdf file, but in .html format
         with open("%s/%s-%s_splitted_string_alignment_interface.html" % (odir, self.prefix, self.MISA_chain_id), 'w') as html_file:
             html_file.write("".join(html_string))
-        """
+        
 
         font_config = FontConfiguration()
         try:
@@ -1030,8 +1038,7 @@ class MISA_project:
         self.legend             = args.legend # (bool) if True (default), the legend will be displayed
         self.coloring           = args.coloring # (str) if 'sse' : coloring is the secondary structure, if 'bsa' it's the buried surface area 
         self.prefix             = args.prefix # A prefix to put on outputfiles, default is ""
-        self.all_iop            = [] # To record all the Intervor_output_parser -> intermediary step before converting them to MISA_chainid_group_processor
-        self.all_mcgp           = {} # all_mcgp['A1'] = MISA_chainid_group_processor('A1') To record all the MISA_chainid_group_processor : allow to pdb_complex structure by same chain_ID
+        self.all_MCGP           = {} # all_MCGP['A1'] = MISA_chainid_group_processor('A1') To record all the MISA_chainid_group_processor : allow to pdb_complex structure by same chain_ID
         self.pdb_id2path        = {} # pdb_id2path['6lzg'] = '../data/pdb-data/6lzg.pdb'
         self.windows            = {} # windows['rbd'] = (410, 503)
         self.all_MISA_chain_ids = [] # ['rbd', 'ace2']
@@ -1050,132 +1057,6 @@ class MISA_project:
 
 # First step : After reading the input data, create one Chain_record_for_interface_string for each chain, and gather them by MISA_chain_id, into MCGP
 
-    ## Extract the sequence at the interface for each chain of each file
-    def extract_interfacial_amino_acids(self, file_specs, pdb_complexes):
-        if self.verbose in [1,3]:
-            print('Extraction of the sequence at the interface for each chain')
-        bound_files   = [pdbid for (pdbid,bound_status) in file_specs.keys() if bound_status == 'b']
-        unbound_files = [pdbid for (pdbid,bound_status) in file_specs.keys() if bound_status == 'u']
-
-        for pdbid in bound_files:
-            iop = Intervor_output_parser(pdbid, file_specs[(pdbid,'b')])
-            self.all_iop.append( self.parse_intervor_output(iop, pdb_complexes) )
-
-
-        self.gather_by_MISA_chain_ids()
-        
-        self.create_dic_consensus()
-
-        for pdbid in unbound_files:
-            iop = Intervor_output_parser(pdbid, file_specs[(pdbid,'u')])
-            self.create_unbound_mcgp(iop)
-
-
-# Following functions are used to create Chain_record_for_interface_strings from Intervor_output_parser
-
-    ## Create a Chain_record_for_interface_string from one chain of an Intervor_output_parser
-    def create_record_from_res_index(self, iop, chain, res_index):
-        # Select all the present residues among the residues listed in res_index
-        if self.verbose in [1,3]:
-            print('Create Chain_record for chain %s for pbdid %s' %(chain, iop.pdbid))
-        MISA_chain_id = iop.chain2intervor_partner[chain][1]
-        if MISA_chain_id not in self.to_renumber:
-            p = PDBParser(QUIET=True)
-            structure = p.get_structure('structure', self.pdb_id2path[iop.pdbid])
-            res_interface_index, res_interface_seq = [], []
-            for resid in res_index:
-                try: # if resid does exist
-                    res = structure[0][chain][resid].get_resname()
-                    res_interface_seq.append(Polypeptide.index_to_one(Polypeptide.three_to_index(res)))
-                    res_interface_index.append(resid)
-                except:
-                    pass
-            return Chain_record_for_interface_string(iop.pdbid, self.pdb_id2path[iop.pdbid], chain, MISA_chain_id, iop.chain2tag[chain], res_interface_index, res_interface_seq, iop.bound, self.verbose)
-        else:
-            return 
-
-# For bound files, we use sbl-intervor-ABW-atomic-interface-string.py to extract interface
-    
-    ## Parse the output of sbl-intervor-ABW-atomic-interface-string.py to create a new Chain_record_for_interface_string
-    def extract_interface(self, iop, chain):
-        with open("%s/%s_%s_interface_resids.txt" %(self.pdir, iop.pdbid, chain), 'r') as file:
-                res_index = file.readline().split(" ")
-        res_index = [int(res_id) for res_id in res_index]
-        iop.bound = True
-        return self.create_record_from_res_index(iop, chain, res_index)
-
-    ## Parse the output of intervor using sbl-intervor-ABW-atomic-interface-string.py, and return an Intervor_output_parser (iop) 
-    def parse_intervor_output(self, iop, pdb_complexes):
-        # Parse the intervor output in the self.idir directory
-        intrvr_parser = shutil.which('sbl-intervor-ABW-atomic-interface-string.py')
-        try:
-            assert intrvr_parser != None
-        except:
-            print('sbl-intervor-ABW-atomic-interface-string.py not found in your PATH')
-            sys.exit()
-        for pdb_complex in pdb_complexes[iop.pdbid]: # {'A':'CD','B':'D'}
-            cmd = "%s -f %s -p %s -q %s -d %s -m %s -o %s" % (intrvr_parser, self.pdb_id2path[iop.pdbid], pdb_complex[list(pdb_complex.keys())[0]], pdb_complex[list(pdb_complex.keys())[1]], self.idir, 'ABW', self.pdir)
-            if self.verbose in [1,3]:
-                print(cmd)
-            os.system(cmd)
-        for chain in iop.chain2tag.keys():
-            iop.chain2record[chain] = self.extract_interface(iop, chain)
-            iop.bound = True
-        return iop
-
-
-# It's more practical to gather Chain_record_for_interface_strings by MISA chain ID rather than by original file : we translate IOP into MCGP
-    
-    ## Rather than gathering the Chain_record_for_interface_string by complexe (with the IOP), we gather them by MISA_chain_id with the MCGP
-    def gather_by_MISA_chain_ids(self):
-        # First we recall all the different possible chain ids (A1, A2,..)
-        intervor_partner_MISA_chain_ids = set([iop.chain2intervor_partner[key][1] for iop in self.all_iop for key in iop.chain2intervor_partner.keys()])
-        self.all_MISA_chain_ids = list(intervor_partner_MISA_chain_ids)
-        for MISA_chain_id in self.all_MISA_chain_ids:
-            if MISA_chain_id in self.windows.keys(): # If the user has specified a special window for the display of the residues
-                mcgp = MISA_chainid_group_processor(MISA_chain_id, self.prefix, self.verbose, self.windows[MISA_chain_id])
-            else:
-                mcgp = MISA_chainid_group_processor(MISA_chain_id, self.prefix, self.verbose, None)
-            for iop in self.all_iop:
-                for record in [ iop.chain2record[chain] for chain in iop.chainid2chain[MISA_chain_id]]:
-                    if record.MISA_chain_id == MISA_chain_id:
-                        mcgp.all_records.append(record)
-            self.all_mcgp[MISA_chain_id] = mcgp
-
-
-# We extract consensus sequence for each MCGP that doesn't require a renumbering
-    
-    ## Create a dictonary containing the consensus aa at the interface for each MISA_chain_id that has a coherent numbering of the residues(the consensus aa are defined in the paper)
-    def create_dic_consensus(self):
-        # We initialize the dic for each of the MCGP = each of the chain ids
-        dic_occurence, dic_consensus = {}, {}
-        for MISA_chain_id in self.all_MISA_chain_ids:
-            if MISA_chain_id not in self.to_renumber:
-                dic_occurence[MISA_chain_id] = defaultdict(list)
-
-        # We fill dic_occurence
-        for iop in self.all_iop:
-            for record in iop.chain2record.values():
-                if record.MISA_chain_id not in self.to_renumber:
-                    for i,res_id in enumerate(record.res_interface_index):
-                        dic_occurence[record.MISA_chain_id][res_id].append(record.res_interface_seq[i])
-        # Then we fill dic_consensus from dic_occurence
-        for MISA_chain_id in self.all_MISA_chain_ids:
-            if MISA_chain_id not in self.to_renumber:
-                for res_id in dic_occurence[MISA_chain_id].keys(): # We record only the most frequent aa
-                    aminoacids = sorted(list(set(dic_occurence[MISA_chain_id][res_id])))
-                    self.all_mcgp[MISA_chain_id].dic_consensus[res_id] = max(aminoacids, key=dic_occurence[MISA_chain_id][res_id].count) # The most common aa at this position, converted in 1-letter code
-
-
-    ## For unbound files, we compare their sequence with the consensus sequence at interface if they are already correctly numbered, and add the newly created Chain_record_for_interface_string(s) to the appropriate MCGP(s)
-    def create_unbound_mcgp(self, iop):
-        for chain in iop.chain2tag.keys():
-            MISA_chain_id = iop.chain2intervor_partner[chain][1]
-            if MISA_chain_id not in self.to_renumber:
-                ref_index = list(self.all_mcgp[MISA_chain_id].dic_consensus.keys()) # [417, ... ]
-            else:
-                ref_index = None # Will be computed later
-            self.all_mcgp[MISA_chain_id].all_records.append(self.create_record_from_res_index(iop, chain, ref_index))
 
 
 # Second step : Harmonize the different Chain_record_for_interface_string (by MISA_chain_id, which means by MCGP), and add supplementary information about each chain.
@@ -1185,9 +1066,9 @@ class MISA_project:
         if self.verbose in [1,3]:
             print('Harmonization of the Chain_records')
         for MISA_chain_id in self.all_MISA_chain_ids:
-            self.all_mcgp[MISA_chain_id].get_extreme_indexes()
-            self.all_mcgp[MISA_chain_id].create_string_sequences()
-            self.all_mcgp[MISA_chain_id].extract_coloring_information(self.coloring, self.coloring_value, self.normalize_b_factor, self.max_col_val)
+            self.all_MCGP[MISA_chain_id].get_extreme_indexes()
+            self.all_MCGP[MISA_chain_id].create_string_sequences()
+            self.all_MCGP[MISA_chain_id].extract_coloring_information(self.coloring, self.coloring_value, self.normalize_b_factor, self.max_col_val)
 
 # Third step : Create one HTML and one PDF colored file for each MISA_chain_id
 
@@ -1200,7 +1081,7 @@ class MISA_project:
         if self.verbose in [1,3]:
             print('Creating output files')
         for MISA_chain_id in self.all_MISA_chain_ids:
-            self.all_mcgp[MISA_chain_id].create_output_files(self.odir, self.legend)
+            self.all_MCGP[MISA_chain_id].create_output_files(self.odir, self.legend)
     ## @}
 
  
@@ -1212,7 +1093,7 @@ class MISA_project:
         if self.verbose in [1,3]:
             print('Computing i-RMSD')
         for MISA_chain_id in self.all_MISA_chain_ids:
-            irmsd.Create_And_Compute_iRMSD(self.all_mcgp[MISA_chain_id], self.rdir, self.prefix, self.verbose, self.p).run()
+            irmsd.Create_And_Compute_iRMSD(self.all_MCGP[MISA_chain_id], self.rdir, self.prefix, self.verbose, self.p).run()
     ## @}
 
 ############### Global run
@@ -1230,3 +1111,4 @@ class MISA_project:
         self.create_output_files()
         self.compute_irmsd()
     ## }
+"""
