@@ -48,6 +48,7 @@ namespace SBL
       
       std::ostringstream oss; oss << this->m_chain_identifier;
       std::string chain_id_str = oss.str();
+      ar & boost::serialization::make_nvp("chain_identifier", chain_id_str);
       
       ar & boost::serialization::make_nvp("bsa", this->m_area);
     }
