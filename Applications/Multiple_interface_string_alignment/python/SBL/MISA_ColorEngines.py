@@ -354,15 +354,6 @@ class Delta_ASA_coloring:
             self.add_coloring_to_record(record) 
         self.compute_mean_asa(MCGP) 
         self.compute_delta_asa(MCGP)
-                
-        #valid_mean = self.compute_mean_asa(MCGP) # valid_mean is a bool that record if a mean accessible surface area has been computed
-        #if valid_mean:
-            #min_delta_asa, max_delta_asa = self.compute_delta_asa()
-        #else: # If the computing of the mean accessible surface area was impossible, we use ASA instead of Delta ASA
-            #self.coloring = 'asa'
-
-        #Initialization of the coloring tool for the MISA chain group processor
-        #self.color_tool = Coloring_tools(self.coloring, self.min_col_val, self.max_col_val, min_delta_asa, max_delta_asa)  
 
 
     ## Extract and store the asa value for each residue. The residue without asa information receive the 'N' tag, for None.
@@ -373,8 +364,9 @@ class Delta_ASA_coloring:
         for resid in record.present_res_names.keys():
             try: # If the residue has a ASA value
                 record.coloring_value[resid] = self.coloring_value[record.pdbid][record.chain][resid]
-                # If the coloring value is numerical (for example not the sse coloring)
-                if isinstance(self.coloring_value[resid], numbers.Number):
+                print(record.coloring_value[resid])
+                # Assert the coloring value is numerical 
+                if isinstance(record.coloring_value[resid], numbers.Number):
                     if record.coloring_value[resid] > self.max_asa:
                         self.max_asa = record.coloring_value[resid]
                     if record.coloring_value[resid] < self.min_asa:
@@ -427,20 +419,6 @@ class Delta_ASA_coloring:
                 record.color[resid] = self.color_letter(record.coloring_value[resid], record.bound)
             for resid in record.missing_res:
                 record.color[resid] = self.color_letter(record.coloring_value[resid], record.bound)
-        
-    #def get_extreme_values(min_asa, max_asa, min_delta_asa, max_delta_asa):
-        #Extreme ASA (Accessible Surface Area) values
-        #self.min_asa = min_asa
-        #self.max_asa = max_asa
-        #Extreme Delta ASA values
-        #self.min_delta_asa = min_delta_asa
-        #self.max_delta_asa = max_delta_asa
-        #min_delta_asa, max_delta_asa = 0.0, 0.0 # Extreme values for delta_asa : will only be used if coloring == delta_asa
-        #valid_mean = self.compute_mean_asa() # valid_mean is a bool that record if a mean accessible surface area has been computed
-        #if valid_mean:
-            #min_delta_asa, max_delta_asa = self.compute_delta_asa()
-        #else: # If the computing of the mean accessible surface area was impossible, we use ASA instead of DELTA ASA
-            #self.coloring = 'asa'
 
     
     def bi_cmap_for_delta_asa(self):
