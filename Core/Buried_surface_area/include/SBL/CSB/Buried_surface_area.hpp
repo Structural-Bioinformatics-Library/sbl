@@ -124,10 +124,9 @@ namespace SBL
       //! \copydoc SBL::CSB::T_Molecular_structure_traits::Molecular_structure
       typedef typename Molecular_structure_traits::Molecular_structure             Alpha_complex;
 
-      //! \copydoc 
       typedef typename Alpha_complex::Alpha_complex_of_molecular_model_traits::Particle_type Particle_type;
       
-      //!  \copydoc SBL::CSB::T_BSA_record_atomic or SBL::CSB::T_BSA_record_pseudoatom
+      //!  \copydoc SBL::CSB::T_BSA_record_atomic
       typedef     ParticleBSARecord Particle_BSA_record;
       
     private:

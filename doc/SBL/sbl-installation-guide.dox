@@ -591,6 +591,11 @@ environment variables as follows:
 > export PATH=$PATH:\</path/to/local/install/directory\>/bin
 > export PYTHONPATH=$PYTHONPATH:\</path/to/local/install/directory\>/python
 \endverbatim
+With zsh for example
+\verbatim
+export PYTHONPATH=${PYTHONPATH}:${SBL_DIR}/python/SBL
+export PYTHONPATH=${PYTHONPATH}:${SBL_DIR}/python
+\endverbatim
 \sbl_end{remark}
 
 \subsection install-advanced-examples-tests Examples and test compilation
