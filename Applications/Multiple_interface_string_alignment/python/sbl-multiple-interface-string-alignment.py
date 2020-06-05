@@ -3,7 +3,7 @@ from argparse import ArgumentParser
 from SBL import Multiple_interface_string_alignment as MISA
 from SBL import Colored_MISA as cMISA
 from SBL import iRMSD as irmsd
-import sys
+
 
 ####################################################################
 ##\sbl_add_package_main_class{Multiple_interface_string_alignment, python::sbl-multiple_interface_string_alignment::MISA_project ,

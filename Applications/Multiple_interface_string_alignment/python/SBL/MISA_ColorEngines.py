@@ -1,6 +1,3 @@
-from Bio.PDB.DSSP import dssp_dict_from_pdb_file
-import Bio
-from Bio.PDB import Polypeptide, PDBParser, Selection
 import numbers
 from collections import defaultdict
 import matplotlib.pyplot as plt
@@ -9,6 +6,10 @@ from matplotlib.colors import ListedColormap
 import base64
 from io import BytesIO
 import numpy as np
+
+from Bio.PDB.DSSP import dssp_dict_from_pdb_file
+from Bio.PDB import Polypeptide, PDBParser, Selection
+
 from PALSE import *
 
 ####################################################################
@@ -16,11 +17,11 @@ from PALSE import *
 This program contains the Color Engines. Each coloring X (for X in : SSE, BSA, Delta_ASA, B_factor) is composed from 2 classes :
 - X_coloring_parser, which computes the value of the quantity X in every residue from every chain from every MCGP, and record it in self.coloring_value.
 self.coloring_value is a dictionnary organized as follows : {pdbid : {chain_name : {resid:X_value},...} ,...}
-- X_coloring , which is the color engine of a single MCGP, initizalized with coloring_value. It will ensure the translation of a value from X to a color, as well as the legend.
+- X_coloring , which is the color engine of a single MCGP, specializing the class Default Coloring. It will ensure the translation of a value from X to a color, as well as the legend. Any color engine should implement at least one method "apply_coloring(self, MCGP)", which associates to each record from a MCGP a python dictionary : {resid: html_color}, and one method "create_coloring_legend(self)", which returns a string corresponding to a legend.
 """
 ####################################################################
 
-# Helper class, for the coloring with continuous value (as BSA, B-Factor or Delta_ASA), for the display of a colorbar
+# Helper class, for the coloring with continuous numercial values (as BSA, B-Factor or Delta_ASA), for the display of a colorbar
 class ColorbarTools:
     
     ## Darken the colormap so it's more readable
@@ -67,6 +68,87 @@ class ColorbarTools:
         return "".join(coloring_legend)
     
 ####################################################################
+class Default_color_engine:
+    def __init__(self, coloring_parser):
+        # coloring_parser gathers the coloring data for all the residues from all the chains in one single dictionary : coloring_value
+        # coloring_parser.coloring_value = {pdbid : {chain_name : {resid:coloring_value},...} ,...}
+        self.verbose        = coloring_parser.verbose
+        self.coloring_value = coloring_parser.coloring_value
+        self.coloring       = 'Default' 
+        self.legend         = 'Default coloring' # For the legend of the figure
+        # For coloring with numerical values (BSA, Delta_ASA, B_factor but not SSE), the extreme values
+        self.coloring_value_min = 0.0
+        self.coloring_value_max = 0.0
+    
+    
+    def apply_coloring(self, MCGP):
+        self.extract_coloring_value_MCGP(MCGP) # Create a map coloring_value for each record, contains the restriction of self.coloring_value to the residues of this record
+        self.initialize_cmap()
+        self.convert_coloring_value_to_color(MCGP) # Create a map color, converting the coloring value into a color
+        
+        
+    def extract_coloring_value_MCGP(self, MCGP):
+        for record in MCGP.all_records:
+            self.add_coloring_to_record(record) 
+        
+        
+    ## Extract and store the coloring value for each residue. The residue without coloring information receive the 'N' tag, for None. Returns the extreme (numerical) values for the coloring information.
+    def add_coloring_to_record(self, record):
+        # self.coloring_value = {pdbid : {chain_name : {resid:coloring_value},...} ,...}
+        if self.verbose in [1,3]:
+            print('extract %s coloring for %s' % (self.coloring, record.name))
+        record.coloring_value = {} # coloring[resid] = coloring_value
+        for resid in record.present_res:
+            try: # If the residue has a coloring value
+                record.coloring_value[resid] = self.coloring_value[record.pdbid][record.chain][resid]
+                if isinstance(record.coloring_value[resid], numbers.Number): # If the coloring_values is numerical, we update the extreme coloring values
+                    if record.coloring_value[resid] > self.coloring_value_max:
+                        self.coloring_value_max = record.coloring_value[resid]
+                    if record.coloring_value[resid] < self.coloring_value_min:
+                        self.coloring_value_min = record.coloring_value[resid]
+            except: # If there is a missing coloring value
+                record.coloring_value[resid] = 'N' # For None
+        for resid in record.missing_res:
+            record.coloring_value[resid] = 'N'
+            
+            
+    def convert_coloring_value_to_color(self, MCGP):
+        for record in MCGP.all_records:
+            record.color = {}
+            for resid in record.present_res:
+                record.color[resid] = self.color_letter(record.coloring_value[resid])
+            for resid in record.missing_res:
+                record.color[resid] = self.color_letter(record.coloring_value[resid])
+    
+    def initialize_cmap(self):
+        darkness_parameter = 0.8
+        self.cmap          = ColorbarTools.darken_colorbar(mpl.cm.autumn.reversed(), darkness_parameter)
+    
+    
+    ## Return a string containing the coloring associated to the BSA
+    def create_coloring_legend(self):
+        # Then create a tuple containing the data for the coloring legend : (cmap, colorbar_min_extremity, colorbar_max_extremity, associated_legend)
+        colorbar_min_extremity    = self.coloring_value_min
+        colorbar_max_extremity    = self.coloring_value_max
+        cmap_legend               = self.legend
+        colorbar_parameters_tuple = (self.cmap, colorbar_min_extremity, colorbar_max_extremity, cmap_legend)
+        coloring_legend           = ColorbarTools.colorbar_legend(self.coloring, [colorbar_parameters_tuple]) # Argument is a list of tuples
+        return coloring_legend
+    
+    
+    ## Return the hexadecimal color of a letter according to it's coloring value
+    def color_letter(self, coloring_value):
+        if coloring_value == 'N': # If the coloring value is unknown, we display it in dimgrey
+            color = mpl.colors.to_hex('dimgrey')
+        else: 
+            if self.coloring_value_max > self.coloring_value_min: # Regular case
+                color = mpl.colors.to_hex(self.cmap((coloring_value - self.coloring_value_min) / (self.coloring_value_max - self.coloring_value_min)))
+            else: # Degenerate case : avoid the division by zero
+                color = mpl.colors.to_hex(self.cmap(self.coloring_value_min))
+        return color
+        
+
+####################################################################
 class SSE_coloring_parser:
     def __init__(self, verbose, pdb_id2path):
         self.verbose     = verbose
@@ -98,48 +180,23 @@ class SSE_coloring_parser:
             self.coloring_value[pdbid][chain_name][residue.get_id()[1]] = 'N' # residue.get_id() = (' ',resid,' ')
             
 ####################################################################
-class SSE_coloring:
+class SSE_color_engine(Default_color_engine):
     
     ## Default constructor
     def __init__(self, coloring_parser):
-        self.verbose     = coloring_parser.verbose
+        Default_color_engine.__init__(self, coloring_parser)
         self.coloring    = 'SSE'
+        self.legend      = 'SSE coloring'
         # The SSE are recorded with letters : these two dictionaries record the correspondence with the meaning, and with the associated color.
         self.sse2meaning = {'H' : '4-turn helix', 'B' : 'Isolated beta-bridge residue', 'E' : 'Extended strand', 'G' : '3-turn helix', 'I' : '5-turn helix', 'T' : 'Hydrogen bonded turn', 'S' : 'Bend', 'O' : 'Other', 'N' : 'Missing Residue'}
         self.sse2color      = {'G' : '#E88E04', 'H' : '#E84904', 'I' : '#E80704', 'B' : '#0476E8', 'E' : '#0E04E8', 'S' : '#8CD102','T' : '#029335',  'O' : '#633604',  'N' : '#636563'}
-        self.coloring_value = coloring_parser.coloring_value # A dictionary
     
-    
+
     def apply_coloring(self, MCGP):
         self.extract_coloring_value_MCGP(MCGP) # Create a map coloring_value for each record, contains the restriction of self.coloring_value to the residues of this record
         self.convert_coloring_value_to_color(MCGP) # Create a map color, converting the coloring value into a color
-    
-    def extract_coloring_value_MCGP(self, MCGP):
-        for record in MCGP.all_records:
-            self.add_coloring_to_record(record) 
- 
-    ## Extract and store the SSE value for each residue. The residue without coloring information receive the 'N' tag, for None
-    def add_coloring_to_record(self, record):
-        if self.verbose in [1,3]:
-            print('extract %s coloring for %s' % (self.coloring, record.name))
-        record.coloring_value = {} # coloring[resid] = coloring_value
-        for resid in record.present_res_names.keys():
-            try: # If the residue has a sse value
-                record.coloring_value[resid] = self.coloring_value[record.pdbid][record.chain][resid]
-            except: # If there is a missing sse value
-                record.coloring_value[resid] = 'N' # For None
-        for resid in record.missing_res:
-            record.coloring_value[resid] = 'N'
-    
-    def convert_coloring_value_to_color(self, MCGP):
-        for record in MCGP.all_records:
-            record.color = {}
-            for resid in record.present_res_names.keys():
-                record.color[resid] = self.color_letter(record.coloring_value[resid])
-            for resid in record.missing_res:
-                record.color[resid] = self.color_letter(record.coloring_value[resid])
+        
 
-    
     ## Return a string containing the legend corresponding to SSE coloring
     def create_coloring_legend(self):
         coloring_legend = []
@@ -206,84 +263,15 @@ class BSA_coloring_parser:
                                 print("Total buried surface area for chain %s from file %s is %s " %(chain, pdbid, str(total_bsa)))
                                 
 ####################################################################    
-class BSA_coloring:
+class BSA_color_engine(Default_color_engine):
 
     ## Default constructor
     def __init__(self, coloring_parser):
-        self.verbose        = coloring_parser.verbose
+        Default_color_engine.__init__(self, coloring_parser)
         self.coloring       = 'BSA'
-        self.coloring_value = coloring_parser.coloring_value
-        self.max_bsa        = 0.0
-        self.min_bsa        = 0.0
+        self.legend         = 'Buried Surface Area (BSA) (in A^2)'
         
         
-    def apply_coloring(self, MCGP):
-        self.extract_coloring_value_MCGP(MCGP) # Create a map coloring_value for each record, contains the restriction of self.coloring_value to the residues of this record
-        self.initialize_cmap()
-        self.convert_coloring_value_to_color(MCGP) # Create a map color, converting the coloring value into a color
-        
-        
-   ## Gather the necessary information for the coloring of each Chain_record_for_interface_string
-    def extract_coloring_value_MCGP(self, MCGP):
-        for record in MCGP.all_records:
-            self.add_coloring_to_record(record)
-                
-    
-    ## Extract and store the coloring value for each residue. The residue without coloring information receive the 'N' tag, for None. Returns the extreme (numerical) values for the coloring information.
-    def add_coloring_to_record(self, record):
-        # self.coloring_value = {pdbid : {chain_name : {resid:coloring_value},...} ,...}
-        if self.verbose in [1,3]:
-            print('extract %s coloring for %s' % (self.coloring, record.name))
-        record.coloring_value = {} # coloring[resid] = coloring_value
-        for resid in record.present_res_names.keys():
-            try: # If the residue has a coloring value
-                record.coloring_value[resid] = self.coloring_value[record.pdbid][record.chain][resid]
-                print('BSA',record.coloring_value[resid])
-                if isinstance(record.coloring_value[resid], numbers.Number): # Assert the bsa is numerical, to avoid exception
-                    if record.coloring_value[resid] > self.max_bsa:
-                        self.max_bsa = record.coloring_value[resid]
-                    if record.coloring_value[resid] < self.min_bsa:
-                        self.min_bsa = record.coloring_value[resid]
-            except: # If there is a missing coloring value
-                record.coloring_value[resid] = 'N' # For None
-        for resid in record.missing_res:
-            record.coloring_value[resid] = 'N'
-            
-            
-    def convert_coloring_value_to_color(self, MCGP):
-        for record in MCGP.all_records:
-            record.color = {}
-            for resid in record.present_res_names.keys():
-                record.color[resid] = self.color_letter(record.coloring_value[resid])
-            for resid in record.missing_res:
-                record.color[resid] = self.color_letter(record.coloring_value[resid])
-    
-    def initialize_cmap(self):
-        darkness_parameter = 0.8
-        self.cmap          = ColorbarTools.darken_colorbar(mpl.cm.autumn.reversed(), darkness_parameter)
-    
-    ## Return a string containing the coloring associated to the BSA
-    def create_coloring_legend(self):
-        # Then create a tuple containing the data for the coloring legend : (cmap, colorbar_min_extremity, colorbar_max_extremity, associated_legend)
-        colorbar_min_extremity    = self.min_bsa
-        colorbar_max_extremity    = self.max_bsa
-        cmap_legend               = 'Buried Surface Area (BSA) (in A^2)'
-        colorbar_parameters_tuple = (self.cmap, colorbar_min_extremity, colorbar_max_extremity, cmap_legend)
-        coloring_legend           = ColorbarTools.colorbar_legend(self.coloring, [colorbar_parameters_tuple]) # Argument is a list of tuples
-        return coloring_legend
-    
-    
-    ## Return the hexadecimal color of a letter according to it's bsa value
-    def color_letter(self, bsa_value):
-        if bsa_value == 'N': # If the coloring value is unknown, we display it in dimgrey
-            color = mpl.colors.to_hex('dimgrey')
-        else: 
-            if self.max_bsa > self.min_bsa: # Regular case
-                color = mpl.colors.to_hex(self.cmap((bsa_value - self.min_bsa) / (self.max_bsa - self.min_bsa)))
-            else: # Degenerate case
-                color = mpl.colors.to_hex(self.cmap(self.min_bsa))
-        return color
-
 ####################################################################
 class Delta_ASA_coloring_parser:
     
@@ -330,23 +318,19 @@ class Delta_ASA_coloring_parser:
                             print("Accessible surface area for chain %s from file %s is %s " %(chain, pdbid, self.coloring_value[pdbid][chain]))
                             
 ####################################################################
-class Delta_ASA_coloring:
+class Delta_ASA_color_engine(Default_color_engine):
     
     ## Default constructor
     def __init__(self, coloring_parser):
-        self.verbose        = coloring_parser.verbose
+        Default_color_engine.__init__(self, coloring_parser)
         self.coloring       = 'Delta_ASA'
-        self.coloring_value = coloring_parser.coloring_value
+        self.legend         = 'Delta_ASA coloring (A^2)'
         self.min_asa        = 0.0
         self.max_asa        = 0.0
         self.min_delta_asa  = 0.0
         self.max_delta_asa  = 0.0
         self.mean_asa       = {} 
         
-    def apply_coloring(self, MCGP):
-        self.extract_coloring_value_MCGP(MCGP) # Create a map coloring_value for each record, contains the restriction of self.coloring_value to the residues of this record
-        self.initialize_cmap()
-        self.convert_coloring_value_to_color(MCGP) # Create a map color, converting the coloring value into a color
     
     ## Gather the necessary data for the coloring of each Chain_record_for_interface_string
     def extract_coloring_value_MCGP(self, MCGP):
@@ -354,27 +338,6 @@ class Delta_ASA_coloring:
             self.add_coloring_to_record(record) 
         self.compute_mean_asa(MCGP) 
         self.compute_delta_asa(MCGP)
-
-
-    ## Extract and store the asa value for each residue. The residue without asa information receive the 'N' tag, for None.
-    def add_coloring_to_record(self, record):
-        if self.verbose in [1,3]:
-            print('extract %s coloring for %s' % (self.coloring, record.name))
-        record.coloring_value = {} # coloring[resid] = coloring_value
-        for resid in record.present_res_names.keys():
-            try: # If the residue has a ASA value
-                record.coloring_value[resid] = self.coloring_value[record.pdbid][record.chain][resid]
-                print(record.coloring_value[resid])
-                # Assert the coloring value is numerical 
-                if isinstance(record.coloring_value[resid], numbers.Number):
-                    if record.coloring_value[resid] > self.max_asa:
-                        self.max_asa = record.coloring_value[resid]
-                    if record.coloring_value[resid] < self.min_asa:
-                        self.min_asa = record.coloring_value[resid]
-            except: # If there is a missing coloring value
-                record.coloring_value[resid] = 'N' # For None
-        for resid in record.missing_res:
-            record.coloring_value[resid] = 'N'
     
     ## Compute the mean accessible surface area among the different unbound structures, if they do exist
     def compute_mean_asa(self, MCGP):
@@ -385,10 +348,10 @@ class Delta_ASA_coloring:
                 for resid, asa in record.coloring_value.items():
                     if asa != 'N': # If asa different from None
                         dic_all_asa[resid].append(asa)
-        #if len(list(dic_all_asa.keys())) < 1:
-                #self.coloring == 'asa'
-                #print('You asked for a coloring delta_asa for %s, but you did not provide unbound files, necessary to compute the difference between the accessible surface area in bound structures vs. in unbound structures. The coloring will thus be ASA, and not Delta_ASA' % record.MISA_chain_id)
-                #return False
+                        if   asa < self.min_asa:
+                            self.min_asa = asa
+                        elif asa > self.max_asa:
+                            self.max_asa = asa
         for resid in dic_all_asa.keys():
             dic_mean_asa[resid] = sum(dic_all_asa[resid])/len(dic_all_asa[resid])
         self.mean_asa = dic_mean_asa
@@ -415,7 +378,7 @@ class Delta_ASA_coloring:
     def convert_coloring_value_to_color(self, MCGP):
         for record in MCGP.all_records:
             record.color = {}
-            for resid in record.present_res_names.keys():
+            for resid in record.present_res:
                 record.color[resid] = self.color_letter(record.coloring_value[resid], record.bound)
             for resid in record.missing_res:
                 record.color[resid] = self.color_letter(record.coloring_value[resid], record.bound)
@@ -548,106 +511,38 @@ class B_factor_coloring_parser:
         return self.coloring_value[pdbid][chain_name][residue.get_id()[1]]
     
 ####################################################################
-class B_factor_coloring:
+class B_factor_color_engine(Default_color_engine):
     
     ## Default constructor
     def __init__(self, coloring_parser):
-        self.verbose            = coloring_parser.verbose
+        Default_color_engine.__init__(self, coloring_parser)
         self.coloring           = 'B_factor'
-        self.coloring_value     = coloring_parser.coloring_value
+        self.legend             = 'B-Factor (in A^2)'
         self.normalize_b_factor = coloring_parser.normalize_b_factor
-        self.min_bfactor        = 0.0
-        self.max_bfactor        = 0.0
-        
-        
-    def apply_coloring(self, MCGP):
-        self.extract_coloring_value_MCGP(MCGP) # Create a map coloring_value for each record, contains the restriction of self.coloring_value to the residues of this record
-        self.initialize_cmap()
-        self.convert_coloring_value_to_color(MCGP) # Create a map color, converting the coloring value into a color
         
         
    ## Gather the necessary information for the coloring of each Chain_record_for_interface_string
     def extract_coloring_value_MCGP(self,MCGP):
         for record in MCGP.all_records:
             self.add_coloring_to_record(record) 
-
-
-    ## Extract and store the coloring value for each residue. The residue without coloring information receive the 'N' tag, for None. Returns the extreme (numerical) values for the coloring information.
-    def add_coloring_to_record(self, record):
-        # self.coloring_value = {pdbid : {chain_name : {resid:coloring_value},...} ,...}
-        if self.verbose in [1,3]:
-            print('extract %s coloring for %s' % (self.coloring, record.name))
-        record.coloring_value = {} # record.coloring_value[resid] = coloring_value
-        for resid in record.present_res_names.keys():
-            total_b_factor = [] # A list to record all the b factors
-            try: # If the residue has a coloring value
-                record.coloring_value[resid] = self.coloring_value[record.pdbid][record.chain][resid]
-                if isinstance(record.coloring_value[resid], numbers.Number): # It should always be the case
-                    if record.coloring_value[resid] > self.max_bfactor:
-                        self.max_bfactor = record.coloring_value[resid]
-                    if record.coloring_value[resid] < self.min_bfactor:
-                        self.min_bfactor = record.coloring_value[resid]
-            except: # If there is a missing coloring value
-                record.coloring_value[resid] = 'N' # For None
-        for resid in record.missing_res:
-            record.coloring_value[resid] = 'N'
-        if self.normalize_b_factor == 2:
-            self.normalize_b_factor_according_to_displayed_residues(record)
-    
+            if self.normalize_b_factor == 2:
+                self.coloring_value_max, self.coloring_value_min = 0.0, 0.0 # We compute new extreme values, after normalization
+                self.normalize_b_factor_according_to_displayed_residues(record)
+ 
     
     ## Normalize b_factor according to the displayed residues (if normalize_b_factor == 2) and update the extreme numerical values for the b_factor coloring value
     def normalize_b_factor_according_to_displayed_residues(self, record):
         if self.verbose in [1, 3]:
             print('Normalizing B-factor with respect to the displayed residues')
-        all_b_factor = [record.coloring_value[resid] for resid in record.present_res_names.keys() if isinstance(record.coloring_value[resid], numbers.Number)] # All the b_factor values (with control that the value is numerical, to avoid exception)
+        all_b_factor = [record.coloring_value[resid] for resid in record.present_res if isinstance(record.coloring_value[resid], numbers.Number)] # All the b_factor values (with control that the value is numerical, to avoid exception)
         if len(all_b_factor) > 1:
-            self.max_bfactor, self.min_bfactor = 0.0, 0.0 # We compute new extreme values
             b_factor_mean, b_factor_std = np.mean(all_b_factor), np.std(all_b_factor)
-            for resid in record.present_res_names.keys():
+            for resid in record.present_res:
                 if isinstance(record.coloring_value[resid], numbers.Number):
                     if b_factor_std > 0:
                         record.coloring_value[resid] = ( record.coloring_value[resid] - b_factor_mean ) / b_factor_std
-                        if record.coloring_value[resid] > self.max_bfactor:
-                            self.max_bfactor = record.coloring_value[resid]
-                        if record.coloring_value[resid] < self.min_bfactor:
-                            self.min_bfactor = record.coloring_value[resid]
-    
-    
-    def convert_coloring_value_to_color(self, MCGP):
-        for record in MCGP.all_records:
-            record.color = {}
-            for resid in record.present_res_names.keys():
-                record.color[resid] = self.color_letter(record.coloring_value[resid])
-            for resid in record.missing_res:
-                record.color[resid] = self.color_letter(record.coloring_value[resid])
-    
-    def initialize_cmap(self):
-        darkness_parameter = 0.8
-        self.cmap          = ColorbarTools.darken_colorbar(mpl.cm.autumn.reversed(), darkness_parameter)
-
-    ## Return a string containing the coloring associated to the B-factor
-    def create_coloring_legend(self):
-        # create a tuple containing the data for the coloring legend : (cmap, colorbar_min_extremity, colorbar_max_extremity, associated_legend)
-        colorbar_min_extremity    = self.min_bfactor
-        colorbar_max_extremity    = self.max_bfactor
-        cmap_legend               = 'B-Factor (in A^2)'
-        colorbar_parameters_tuple = (self.cmap, colorbar_min_extremity, colorbar_max_extremity, cmap_legend)
-        coloring_legend           = ColorbarTools.colorbar_legend(self.coloring, [colorbar_parameters_tuple]) # Argument is a list of tuples
-        return coloring_legend
-    
-    
-    ## Return the hexadecimal color of a letter according to it's b-factor value
-    def color_letter(self, color_value):       
-        if color_value == 'N': # If the coloring value is unknown, we display it in dimgrey
-            color = mpl.colors.to_hex('dimgrey')
-        else:            
-            if self.max_bfactor > self.min_bfactor:
-                color = mpl.colors.to_hex(self.cmap((color_value - self.min_bfactor) / (self.max_bfactor - self.min_bfactor)))
-            else:
-                color = mpl.colors.to_hex(self.cmap(self.min_bfactor))
-        return color
-
-    
-
-        
+                        if record.coloring_value[resid] > self.coloring_value_max:
+                            self.coloring_value_max = record.coloring_value[resid]
+                        if record.coloring_value[resid] < self.coloring_value_min:
+                            self.coloring_value_min = record.coloring_value[resid]
  

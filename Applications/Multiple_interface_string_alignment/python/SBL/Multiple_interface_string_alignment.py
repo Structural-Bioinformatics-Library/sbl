@@ -3,27 +3,12 @@ import re
 import numpy as np
 import pandas as pd
 import math as math
-from argparse import ArgumentParser
 from collections import defaultdict
-import itertools
-import pdb
 import shutil
-import matplotlib.pyplot as plt
-import matplotlib as mpl
-from matplotlib.colors import ListedColormap
-import base64
-from io import BytesIO
-import numbers
 
-# xfc
-#from Bio import PDB, AlignIO
-import Bio
+
 from Bio.PDB import Polypeptide, PDBParser, Selection
-from weasyprint import HTML, CSS
-from weasyprint.fonts import FontConfiguration
 
-from SBL import iRMSD as irmsd
-from PALSE import *
 
 #######################################################################################
 # Known problematic cases :
@@ -255,7 +240,7 @@ class Chain_record_for_interface_string:
         self.resolution = 0.0 # in Angstrom : initialized later
         (self.min_id, self.max_id) = (min(res_interface_index), max(res_interface_index)) if len(res_interface_index)>0 else (1,1) # 333, 520
         self.res_interface_index = res_interface_index # [417, 425...]
-        self.res_interface_seq = res_interface_seq # [A, L,..]
+        self.res_interface_seq = res_interface_seq # [A, L,..] (corresponding to res_interface_index
         self.missing_res, self.present_res_names = [], {} # [112, 118,...],  {'111':'S',...}
         #self.coloring_value = {} # coloring_value[resid] = character or float according to the coloring scheme chosen
         self.diff_interface_res, self.diff_interface_resnames = set([]), set([]) # If self.bound : record the residues that are not at the interface in this file, but that are part of the interface in other files. They'll be displayed in italic.
@@ -276,26 +261,28 @@ class Chain_record_for_interface_string:
             print('get_present_and_missing_res for %s' % self.name)
         p = PDBParser(QUIET=True)
         structure = p.get_structure('structure', self.pdbfile)
-        present_res_names, missing_res = {}, []
+        present_res, missing_res = [], []
+        present_res_names = {}
         for residue in Selection.unfold_entities(structure[0][self.chain], 'R'):
             if residue.id[0] == ' ' and residue.id[1] >= self.min_id and residue.id[1] <= self.max_id: # res.id[0] == ' ' <=> not an heteroresidue
                 present_res_names[residue.id[1]] = Polypeptide.index_to_one(Polypeptide.three_to_index(residue.get_resname())) # present_res_names[111] = A
-
+                present_res.append(residue.id[1])
         for residue in structure.header['missing_residues']:
             if residue['chain'] == self.chain and residue['ssseq'] >= self.min_id and residue['ssseq'] <= self.max_id: # If the residue is part of the right chain, and is part of the portion of sequence of interest
                 if residue['insertion'] == None: # If it wasn't replaced, it's a missing residue
                     missing_res.append(residue['ssseq'])
                 else: # Else it's part of the present residues
                     present_res_names[residue['ssseq']] = Polypeptide.index_to_one(Polypeptide.three_to_index(residue.get_resname()))
+                    present_res.append(residue['ssseq'])
                     
         # The explicit information for the missing residues doesn't include the residues outside the pdbfile_min_res and the pdbfile_max_res from the .pdb file. 
         # Thus, we append to the missing res all the residues between pdbfile_min_res and self.min_id, and the residues between pdbfile_max_res and self.max_id
         try :
-            pdbfile_min_res, pdbfile_max_res = min(list(present_res_names.keys())), max(list(present_res_names.keys()))
+            pdbfile_min_res, pdbfile_max_res = min(list(present_res)), max(list(present_res))
             missing_res += [i for i in range(self.min_id, pdbfile_min_res) if self.min_id < pdbfile_min_res] + [i for i in range(pdbfile_max_res + 1, self.max_id) if pdbfile_max_res < self.max_id]
         except: # No present residue
             print('Error for %s' % str(self.name), 'it will create error in the following calculations, please remove it from the ifile')
-        self.present_res_names, self.missing_res = present_res_names, missing_res
+        self.present_res_names, self.present_res, self.missing_res = present_res_names, present_res, missing_res
         self.resolution = structure.header['resolution']
         if self.verbose in [1,3]:
             print('The present residues in %s are ' % self.name, self.present_res_names)
@@ -322,11 +309,11 @@ class Chain_record_for_interface_string:
 
         # Update this notation with "*" for the missing residues at the interface
         try:
-            assert len(set(self.missing_res).intersection(set(list(self.present_res_names.keys())))) == 0
+            assert len(set(self.missing_res).intersection(set(list(self.present_res)))) == 0
         except:
-            print('some residues are both in the missing residues and in the present residues :', set(self.missing_res).intersection(set(list(self.present_res_names.keys()))))
+            print('some residues are both in the missing residues and in the present residues :', set(self.missing_res).intersection(set(list(self.present_res))))
         missing_res_interface = set(list(dic_consensus.keys())).intersection(set(self.missing_res))
-        present_res_in_ref_interface = set(list(dic_consensus.keys())).intersection(set(list(self.present_res_names.keys())))
+        present_res_in_ref_interface = set(list(dic_consensus.keys())).intersection(set(list(self.present_res)))
         for miss_res_int in missing_res_interface:
             sequence_as_list[miss_res_int - self.min_id] = '*'
 
@@ -395,10 +382,6 @@ class MISA_chainid_group_processor:
         self.extreme_indexes = (0,0) # min_id and max_id among all the Chain_record_for_interface_strings from all_records
         self.all_records = [] # [Chain_record_for_interface_string(...), Chain_record_for_interface_string(...),..]
         self.dic_consensus = {} # _{417 : ARG, 420 : LYS,...} <=> at position 417, ARG is the most frequent residue, at position 420 it's LYS ...
-        #self.equal_records = defaultdict(list) # {'record_name_A':['record_name_B',...]} <=> these records have the same output
-        #self.coloring = "" # (str) 'sse', 'bsa', 'asa' or 'delta_asa'. updated later
-        #self.min_col_val, self.max_col_val = 0.0, 0.0 # The default values for the minimal and maximal coloring value per residue. They're updated later.
-        #self.mean_sa = {} # {resid:mean_asa} A dictionary recording the mean value for the accessible surface area for each residue in the unbound structures.
         
 
     ## Compute the extreme indexes, which are the minimum from the min_val of each chain, and the maximum of the max_dix of each chain
@@ -530,7 +513,7 @@ class MCGP_constructor:
                 MCGP = MISA_chainid_group_processor(MISA_chain_id, self.prefix, self.verbose, None)
             for iop in self.all_iop:
                 for chain in iop.chainid2chain[MISA_chain_id]:
-                    for record in [iop.chain2record[chain]]: # MAYBE TO SIMPLIFY
+                    for record in [iop.chain2record[chain]]:
                         if record.MISA_chain_id == MISA_chain_id:
                             MCGP.all_records.append(record)
             self.all_MCGP[MISA_chain_id] = MCGP

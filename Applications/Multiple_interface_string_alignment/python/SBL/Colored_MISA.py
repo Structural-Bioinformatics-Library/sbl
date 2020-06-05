@@ -1,22 +1,19 @@
 from SBL import Multiple_interface_string_alignment as MISA 
 from SBL import MISA_ColorEngines as mce
-import base64
-from io import BytesIO
 from weasyprint import HTML, CSS
 from weasyprint.fonts import FontConfiguration
-import itertools
-import pdb
 from collections import defaultdict
 import math
 import copy
+import itertools
 
 
 ######################################################################
 
 class Colored_MCGP: # Store a MISA.MCGP and its associated color_engine and coloring  
     def __init__(self, MCGP, color_engine): # cMCGP = colored MCGP
-        self.MCGP           = MCGP
-        self.color_engine   = color_engine
+        self.MCGP         = MCGP
+        self.color_engine = color_engine
         
 
 #######################################################################
@@ -42,16 +39,14 @@ class cMCGP_constructor: # Construct from each MCGP one colored MCGP (cMCGP)
             print('Adding coloring')
         for MCGP in self.all_MCGP.values():
             # Initialize the cMCGP with each color_engine
-            SSE_MCGP       = Colored_MCGP(copy.deepcopy(MCGP), mce.SSE_coloring(copy.deepcopy(self.SSE_parser)))
-            BSA_MCGP       = Colored_MCGP(copy.deepcopy(MCGP), mce.BSA_coloring(copy.deepcopy(self.BSA_parser)))
-            Delta_ASA_MCGP = Colored_MCGP(copy.deepcopy(MCGP), mce.Delta_ASA_coloring(copy.deepcopy(self.Delta_ASA_parser)))
-            B_factor_MCGP  = Colored_MCGP(copy.deepcopy(MCGP), mce.B_factor_coloring(copy.deepcopy(self.B_factor_parser)))
+            SSE_MCGP       = Colored_MCGP(copy.deepcopy(MCGP), mce.SSE_color_engine(self.SSE_parser))
+            BSA_MCGP       = Colored_MCGP(copy.deepcopy(MCGP), mce.BSA_color_engine(self.BSA_parser))
+            Delta_ASA_MCGP = Colored_MCGP(copy.deepcopy(MCGP), mce.Delta_ASA_color_engine(self.Delta_ASA_parser))
+            B_factor_MCGP  = Colored_MCGP(copy.deepcopy(MCGP), mce.B_factor_color_engine(self.B_factor_parser))
             # Apply the coloring to the cMCGP
             for cMCGP in [SSE_MCGP, BSA_MCGP, Delta_ASA_MCGP, B_factor_MCGP]:
                 cMCGP.color_engine.apply_coloring(cMCGP.MCGP) # add to each record a dictionary in the field record.color, which maps each resid to a color
-                #pdb.set_trace()
                 self.all_cMCGP.append(cMCGP) # Store it
-        #pdb.set_trace() 
         return self.all_cMCGP
                 
         
@@ -238,10 +233,7 @@ class cMCGP_recorder: # Create the output files to record all the cMCGP
         """
 
         font_config = FontConfiguration()
-        try:
-            html = HTML(string="".join(html_string))
-        except:
-            pdb.set_trace()
+        html = HTML(string="".join(html_string))
         css = CSS(string='''
         @font-face {
             font-family: DejaVu Sans Mono;
@@ -256,12 +248,9 @@ class cMCGP_recorder: # Create the output files to record all the cMCGP
      
     def run(self):
         for cMCGP in self.all_cMCGP:
-            color = cMCGP.MCGP.all_records[0].color
             self.gather_equal_records(cMCGP)
             self.create_output_files(cMCGP)
-            print(cMCGP.MCGP.all_records[0].color)
-            if color != cMCGP.MCGP.all_records[0].color:
-                pdb.set_trace()
+
              
         
     

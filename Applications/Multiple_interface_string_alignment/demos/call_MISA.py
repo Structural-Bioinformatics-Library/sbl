@@ -2,9 +2,7 @@ import os
 import re
 import shutil
 from collections import defaultdict
-#from SBL import Multiple_interface_string_alignment as MISA
-import pdb
-import sys
+
 
 def create_string_representation(ifile, idir, pdir, odir, rdir, vdir, prefix, run_intervor, run_vorlume, normalize_b_factor):
     exe = shutil.which('sbl-multiple-interface-string-alignment.py')
@@ -20,8 +18,8 @@ def create_string_representation(ifile, idir, pdir, odir, rdir, vdir, prefix, ru
 
 
 def main():
-    run_intervor= True
-    run_vorlume = True
+    run_intervor= False
+    run_vorlume = False
     normalize_b_factor = True
     results_directory = './results'
     ifile             = './data/ifile.txt'
