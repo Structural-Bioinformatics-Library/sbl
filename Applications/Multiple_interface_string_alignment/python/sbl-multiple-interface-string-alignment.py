@@ -27,7 +27,6 @@ class MISA_project:
         self.all_MCGP           = {} # all_MCGP['A1'] = MISA_chainid_group_processor('A1') To record all the MISA_chainid_group_processor : allow to pdb_complex structure by same chain_ID
         self.pdb_id2path        = {} # pdb_id2path['6lzg'] = '../data/pdb-data/6lzg.pdb'
         self.windows            = {} # windows['rbd'] = (410, 503)
-        self.all_MISA_chain_ids = [] # ['rbd', 'ace2']
         self.p                  = str(args.p) # occupancy-policy (int between 1 and 5 -> string )
         self.to_renumber        = args.to_renumber if args.to_renumber else [] # ['rbd', 'ace2'...] list with the MISA_chain_id requiring an alignment because for each of them, the chains composing it don't share the same numbering. If it's empty, we replace it by an empty list.
         self.provided_alignment = args.provided_alignment if args.provided_alignment else [] # ['rbd', ...] list with the MISA_chain_id for which a MSA is provided. If it's empty, we replace it by an empty list.

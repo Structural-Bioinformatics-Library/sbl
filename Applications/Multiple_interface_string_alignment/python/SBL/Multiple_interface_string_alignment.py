@@ -42,10 +42,7 @@ class MISA_input_specification_parser:
         self.vdir           = vdir # where to store/ look for vorlume output files
         self.run_vorlume    = run_vorlume # bool
         self.verbose        = verbose # int between 0 and 3 
-        self.p              = p # occupancy policy, str between '1' and '5'
-        #self.coloring       = coloring # (str) : which coloring mode ('sse','bsa','asa','delta_asa','b_factor')
-        #self.coloring_value = {} # A dictionary to record the coloring value associated to each residue {pdbid : {chain_name : {resid:coloring value},...} ,...}
-        
+        self.p              = p # occupancy policy, str between '1' and '5'        
     
     ## Parse the ifile and return four python dictionaries file_specs, pdb_complexes and pdb_id2path
     ## file_specs[('6yla', 'b')] = [('antibody', 'H', 'heavy', 'heavychain'), ('antibody', 'L', 'light', 'lightchain') ('spike', 'E', 'rbd', 'rbm')... ], with bound_status = 'b' (for 'bound') if there is more than one different intervor_partner (here 'spike' and 'antibody' on the corresponding line of ifile, and bound_status = 'u' otherwise.
@@ -198,13 +195,11 @@ class Intervor_output_parser:
         self.bound = False # A flag to record if the structure is bound : default = No
         self.pdbid = pdbid # '6yla'
         self.pdb_complexes = [] # [{A: 'HL', 'B' : 'E'}, {A: 'BC', 'B' : 'A'}] (6yla.pdb contains two homologous complexes)
-        self.intervor_partner2chain = defaultdict(list) # intervor_partner2chain['A'] = ['H','L']
         self.chainid2chain = defaultdict(list) # chainid2chain['heavy'] = ['H','B']
         self.chain2intervor_partner = {} # chain2intervor_partner['H'] = (A, heavy)
         self.chain2tag = {} # chain2tag['H'] = 'heavychain'
         self.chain2record = {} # chain2record['H'] = Chain_record_for_interface_string(...)
         for spec in list_specs: # spec = (intervor_partner_id, chain_name, MISA_chain_id, tag)
-            self.intervor_partner2chain[spec[0]].append(spec[1])
             self.chainid2chain[spec[2]].append(spec[1])
             self.chain2tag[spec[1]] = spec[3]
             self.chain2intervor_partner[spec[1]] = (spec[0], spec[2])
@@ -245,6 +240,9 @@ class Chain_record_for_interface_string:
         #self.coloring_value = {} # coloring_value[resid] = character or float according to the coloring scheme chosen
         self.diff_interface_res, self.diff_interface_resnames = set([]), set([]) # If self.bound : record the residues that are not at the interface in this file, but that are part of the interface in other files. They'll be displayed in italic.
         self.verbose = verbose
+        # Other fields will be initialized later :
+        #self.coloring_value = {} # Associates to each resid its coloring value (depending from the coloring, it might be the BSA, the SSE ...
+        #self.color = {} # Associates to each resid its color, in html format
     
     ## @}
     ## \name Create the string representation of the sequence at the interface, including the secondary structure

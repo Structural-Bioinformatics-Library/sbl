@@ -12,7 +12,7 @@ def create_string_representation(ifile, idir, pdir, odir, rdir, vdir, prefix, ru
     if not run_vorlume:
         cmd += " --no_vorlume"
     if normalize_b_factor:
-        cmd += " -normalize_b_factor 2"
+        cmd += " -normalize_b_factor 1"
     print(cmd)
     os.system(cmd)
 

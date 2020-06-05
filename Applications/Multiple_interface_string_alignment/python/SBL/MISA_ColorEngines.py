@@ -15,9 +15,9 @@ from PALSE import *
 ####################################################################
 """
 This program contains the Color Engines. Each coloring X (for X in : SSE, BSA, Delta_ASA, B_factor) is composed from 2 classes :
-- X_coloring_parser, which computes the value of the quantity X in every residue from every chain from every MCGP, and record it in self.coloring_value.
-self.coloring_value is a dictionnary organized as follows : {pdbid : {chain_name : {resid:X_value},...} ,...}
-- X_coloring , which is the color engine of a single MCGP, specializing the class Default Coloring. It will ensure the translation of a value from X to a color, as well as the legend. Any color engine should implement at least one method "apply_coloring(self, MCGP)", which associates to each record from a MCGP a python dictionary : {resid: html_color}, and one method "create_coloring_legend(self)", which returns a string corresponding to a legend.
+- X_coloring_parser, which computes the value of the quantity X in every residue from every chain from every MCGP, and record it in self.all_coloring_values.
+self.all_coloring_values is a dictionnary organized as follows : {pdbid : {chain_name : {resid:X_value},...} ,...}
+- X_color_engine , which is the color engine of a single MCGP, specializing the class Default_color_engine. It will ensure the translation of a value from X to a color, as well as the legend. Any color engine should implement at least one method "apply_coloring(self, MCGP)", which associates to each record from a MCGP a python dictionary : {resid: html_color}, and one method "create_coloring_legend(self)", which returns a string corresponding to a legend.
 """
 ####################################################################
 
@@ -45,6 +45,7 @@ class ColorbarTools:
         # Record it as a temporary figure, to convert it to html
         tmpfile = BytesIO()
         fig.savefig(tmpfile, format='png')
+        plt.close()
         encoded = base64.b64encode(tmpfile.getvalue()).decode('utf-8')
         return '<img src=\'data:image/png;base64,{}\'>'.format(encoded)
     
@@ -72,17 +73,17 @@ class Default_color_engine:
     def __init__(self, coloring_parser):
         # coloring_parser gathers the coloring data for all the residues from all the chains in one single dictionary : coloring_value
         # coloring_parser.coloring_value = {pdbid : {chain_name : {resid:coloring_value},...} ,...}
-        self.verbose        = coloring_parser.verbose
-        self.coloring_value = coloring_parser.coloring_value
-        self.coloring       = 'Default' 
-        self.legend         = 'Default coloring' # For the legend of the figure
+        self.verbose                 = coloring_parser.verbose
+        self.all_coloring_values     = coloring_parser.all_coloring_values
+        self.coloring                = 'Default' 
+        self.legend                  = 'Default coloring' # For the legend of the figure
         # For coloring with numerical values (BSA, Delta_ASA, B_factor but not SSE), the extreme values
-        self.coloring_value_min = 0.0
-        self.coloring_value_max = 0.0
+        self.all_coloring_values_min = 0.0
+        self.all_coloring_values_max = 0.0
     
     
     def apply_coloring(self, MCGP):
-        self.extract_coloring_value_MCGP(MCGP) # Create a map coloring_value for each record, contains the restriction of self.coloring_value to the residues of this record
+        self.extract_coloring_value_MCGP(MCGP) # Create a map coloring_value for each record, contains the restriction of self.all_coloring_values to the residues of this record
         self.initialize_cmap()
         self.convert_coloring_value_to_color(MCGP) # Create a map color, converting the coloring value into a color
         
@@ -94,18 +95,18 @@ class Default_color_engine:
         
     ## Extract and store the coloring value for each residue. The residue without coloring information receive the 'N' tag, for None. Returns the extreme (numerical) values for the coloring information.
     def add_coloring_to_record(self, record):
-        # self.coloring_value = {pdbid : {chain_name : {resid:coloring_value},...} ,...}
+        # self.all_coloring_values = {pdbid : {chain_name : {resid:coloring_value},...} ,...}
         if self.verbose in [1,3]:
             print('extract %s coloring for %s' % (self.coloring, record.name))
         record.coloring_value = {} # coloring[resid] = coloring_value
         for resid in record.present_res:
             try: # If the residue has a coloring value
-                record.coloring_value[resid] = self.coloring_value[record.pdbid][record.chain][resid]
+                record.coloring_value[resid] = self.all_coloring_values[record.pdbid][record.chain][resid]
                 if isinstance(record.coloring_value[resid], numbers.Number): # If the coloring_values is numerical, we update the extreme coloring values
-                    if record.coloring_value[resid] > self.coloring_value_max:
-                        self.coloring_value_max = record.coloring_value[resid]
-                    if record.coloring_value[resid] < self.coloring_value_min:
-                        self.coloring_value_min = record.coloring_value[resid]
+                    if record.coloring_value[resid] > self.all_coloring_values_max:
+                        self.all_coloring_values_max = record.coloring_value[resid]
+                    if record.coloring_value[resid] < self.all_coloring_values_min:
+                        self.all_coloring_values_min = record.coloring_value[resid]
             except: # If there is a missing coloring value
                 record.coloring_value[resid] = 'N' # For None
         for resid in record.missing_res:
@@ -128,8 +129,8 @@ class Default_color_engine:
     ## Return a string containing the coloring associated to the BSA
     def create_coloring_legend(self):
         # Then create a tuple containing the data for the coloring legend : (cmap, colorbar_min_extremity, colorbar_max_extremity, associated_legend)
-        colorbar_min_extremity    = self.coloring_value_min
-        colorbar_max_extremity    = self.coloring_value_max
+        colorbar_min_extremity    = self.all_coloring_values_min
+        colorbar_max_extremity    = self.all_coloring_values_max
         cmap_legend               = self.legend
         colorbar_parameters_tuple = (self.cmap, colorbar_min_extremity, colorbar_max_extremity, cmap_legend)
         coloring_legend           = ColorbarTools.colorbar_legend(self.coloring, [colorbar_parameters_tuple]) # Argument is a list of tuples
@@ -141,25 +142,26 @@ class Default_color_engine:
         if coloring_value == 'N': # If the coloring value is unknown, we display it in dimgrey
             color = mpl.colors.to_hex('dimgrey')
         else: 
-            if self.coloring_value_max > self.coloring_value_min: # Regular case
-                color = mpl.colors.to_hex(self.cmap((coloring_value - self.coloring_value_min) / (self.coloring_value_max - self.coloring_value_min)))
+            if self.all_coloring_values_max > self.all_coloring_values_min: # Regular case
+                color = mpl.colors.to_hex(self.cmap((coloring_value - self.all_coloring_values_min) / (self.all_coloring_values_max - self.all_coloring_values_min)))
             else: # Degenerate case : avoid the division by zero
-                color = mpl.colors.to_hex(self.cmap(self.coloring_value_min))
+                color = mpl.colors.to_hex(self.cmap(self.all_coloring_values_min))
         return color
         
 
+####################################################################
 ####################################################################
 class SSE_coloring_parser:
     def __init__(self, verbose, pdb_id2path):
         self.verbose     = verbose
         self.pdb_id2path = pdb_id2path # Dic : pdb_id2path['6lzg'] = '../data/pdb-data/6lzg.pdb'
-        self.extract_coloring_data_for_all_residues() # Create the dic self.coloring_value
+        self.extract_coloring_data_for_all_residues() # Create the dic self.all_coloring_values
         
     ## Extract the secondary structure for each residue and return a Python dictionary.
     def extract_coloring_data_for_all_residues(self):
         if self.verbose in [1, 3]:
             print('extracting SSE coloring')
-        self.coloring_value = defaultdict(dict) # {pdbid : {chain_name : {resid:sse_value},...} ,...}
+        self.all_coloring_values = defaultdict(dict) # {pdbid : {chain_name : {resid:sse_value},...} ,...}
         p = PDBParser()
         for pdbid, pdbfile in self.pdb_id2path.items():
             dssp_dict = dssp_dict_from_pdb_file(pdbfile)[0] # dssp_dict[('A',(' ', 1, ' '))] = ('F', '-', 86, -121.2, 127.9, 1546, -2, -0.3, -84, -0.1, -119, -0.2, -2, -0.0) : contains all the information on the sse in DSSP format
@@ -167,7 +169,7 @@ class SSE_coloring_parser:
             model = structure[0]
             for chain in model:
                 chain_name = chain.get_id() # 'A'
-                self.coloring_value[pdbid][chain_name] = {}
+                self.all_coloring_values[pdbid][chain_name] = {}
                 for residue in chain.get_residues():
                     self.extract_secondary_structure_residue(dssp_dict, pdbid, chain_name,residue)
     
@@ -175,9 +177,9 @@ class SSE_coloring_parser:
     ## Extract the secondary structure for each residue from the PDB file, in the DSSP convention and record it in the dictionary containing the SSE values for each residue
     def extract_secondary_structure_residue(self, dssp_dict, pdbid, chain_name, residue):
         try : # If the residue is present 
-            self.coloring_value[pdbid][chain_name][residue.get_id()[1]] = dssp_dict[(chain_name, (' ',residue.get_id()[1],' '))][1] if dssp_dict[(chain_name, (' ',residue.get_id()[1],' '))][1] != '-' else 'O' # In case of '-' character for Other, we replace it by 'O'
+            self.all_coloring_values[pdbid][chain_name][residue.get_id()[1]] = dssp_dict[(chain_name, (' ',residue.get_id()[1],' '))][1] if dssp_dict[(chain_name, (' ',residue.get_id()[1],' '))][1] != '-' else 'O' # In case of '-' character for Other, we replace it by 'O'
         except: # If the residue is missing
-            self.coloring_value[pdbid][chain_name][residue.get_id()[1]] = 'N' # residue.get_id() = (' ',resid,' ')
+            self.all_coloring_values[pdbid][chain_name][residue.get_id()[1]] = 'N' # residue.get_id() = (' ',resid,' ')
             
 ####################################################################
 class SSE_color_engine(Default_color_engine):
@@ -189,11 +191,11 @@ class SSE_color_engine(Default_color_engine):
         self.legend      = 'SSE coloring'
         # The SSE are recorded with letters : these two dictionaries record the correspondence with the meaning, and with the associated color.
         self.sse2meaning = {'H' : '4-turn helix', 'B' : 'Isolated beta-bridge residue', 'E' : 'Extended strand', 'G' : '3-turn helix', 'I' : '5-turn helix', 'T' : 'Hydrogen bonded turn', 'S' : 'Bend', 'O' : 'Other', 'N' : 'Missing Residue'}
-        self.sse2color      = {'G' : '#E88E04', 'H' : '#E84904', 'I' : '#E80704', 'B' : '#0476E8', 'E' : '#0E04E8', 'S' : '#8CD102','T' : '#029335',  'O' : '#633604',  'N' : '#636563'}
+        self.sse2color   = {'G' : '#E88E04', 'H' : '#E84904', 'I' : '#E80704', 'B' : '#0476E8', 'E' : '#0E04E8', 'S' : '#8CD102','T' : '#029335',  'O' : '#633604',  'N' : '#636563'}
     
 
     def apply_coloring(self, MCGP):
-        self.extract_coloring_value_MCGP(MCGP) # Create a map coloring_value for each record, contains the restriction of self.coloring_value to the residues of this record
+        self.extract_coloring_value_MCGP(MCGP) # Create a map coloring_value for each record, contains the restriction of self.all_coloring_values to the residues of this record
         self.convert_coloring_value_to_color(MCGP) # Create a map color, converting the coloring value into a color
         
 
@@ -215,19 +217,20 @@ class SSE_color_engine(Default_color_engine):
     def color_letter(self, sse_value):
         return self.sse2color[sse_value]
 
+####################################################################
 ####################################################################    
 class BSA_coloring_parser:
 
     def __init__(self, verbose, idir):
         self.verbose = verbose
         self.idir    = idir # Directory containing the intervor files
-        self.extract_coloring_data_for_all_residues() # Create the dic self.coloring_value
+        self.extract_coloring_data_for_all_residues() # Create the dic self.all_coloring_values
         
     ## Parse the filename from the output files produced by intervor, located in self.idir, and extract the buried surface area (bsa)
     def extract_coloring_data_for_all_residues(self):
         if self.verbose in [1, 3]:
             print('Extracting buried surface area (bsa) from the intervor files')
-        self.coloring_value = defaultdict(dict) # {pdbid : {chain_name : {resid:bsa},...} ,...}
+        self.all_coloring_values = defaultdict(dict) # {pdbid : {chain_name : {resid:bsa},...} ,...}
         # to parse : sbl-intervor-ABW-atomic__radius_water_1dot4__f_6m17__P_E__P_B___alpha_0__AB__buried_surface_area.xml
         re_filename = re.compile("__f_([\w]+)__P_([A-Z]+)__P_([A-Z]+)")
         for r, d, f in os.walk(self.idir):
@@ -246,7 +249,7 @@ class BSA_coloring_parser:
                         # particles/atoms with a non-zero buried surface area
                         particles_bsa = database.get_all_elements_from_database("bsa_per_particle/item")[0]
                         for chain in all_chains :
-                            self.coloring_value[pdbid][chain] = {}
+                            self.all_coloring_values[pdbid][chain] = {}
                             # grab all resids with a non-zero bsa from the chain
                             filtered_by_chain = database.filter_elements_by_data_values_equal_to(particles_bsa, "chain_identifier", chain)
                             res_ids = database.get_all_data_values_from_elements(filtered_by_chain,"residue_sequence_number", int)
@@ -257,7 +260,7 @@ class BSA_coloring_parser:
                                 res_id_atoms = database.filter_elements_by_data_values_equal_to(filtered_by_chain, "residue_sequence_number", str(res_id))
                                 bsa_per_atom = PALSE_DS_manipulator.convert_listoflists_to_list(database.get_all_data_values_from_elements(res_id_atoms, "bsa", float))
                                 bsa_resid = sum(bsa_per_atom)
-                                self.coloring_value[pdbid][chain][res_id] = bsa_resid
+                                self.all_coloring_values[pdbid][chain][res_id] = bsa_resid
                                 total_bsa += bsa_resid
                             if self.verbose in [1, 3]:
                                 print("Total buried surface area for chain %s from file %s is %s " %(chain, pdbid, str(total_bsa)))
@@ -271,20 +274,20 @@ class BSA_color_engine(Default_color_engine):
         self.coloring       = 'BSA'
         self.legend         = 'Buried Surface Area (BSA) (in A^2)'
         
-        
+####################################################################
 ####################################################################
 class Delta_ASA_coloring_parser:
     
     def __init__(self, verbose, vdir):
         self.verbose = verbose
         self.vdir    = vdir # Directory containing vorlume output files
-        self.extract_coloring_data_for_all_residues() # Create the dictionnary self.coloring_value
+        self.extract_coloring_data_for_all_residues() # Create the dictionnary self.all_coloring_values
         
     ## Parse the filename from the output files produced by sbl-vorlume, located in self.vdir, to extract the accessible surface area (asa)
     def extract_coloring_data_for_all_residues(self):
         if self.verbose in [1, 3]:
             print('Extracting accessible surface area (asa) from the xml files')
-        self.coloring_value = defaultdict(dict) # {pdbid : {chain_name : {resid:asa},...} ,...}
+        self.all_coloring_values = defaultdict(dict) # {pdbid : {chain_name : {resid:asa},...} ,...}
         # to parse : sbl-vorlume-pdb__radius_water_1dot4__f_6crw__alpha_0__sample_eps_1__residues_volume.xml
         re_filename = re.compile("__f_([\w]+)__alpha")
         for r, d, f in os.walk(self.vdir):
@@ -304,7 +307,7 @@ class Delta_ASA_coloring_parser:
                         chains = database.get_all_data_values_from_elements(particles_asa,"chain_identifier", str)
                         chains = list(set(PALSE_DS_manipulator.convert_listoflists_to_list(chains)))
                         for chain in chains :
-                            self.coloring_value[pdbid][chain] = {}
+                            self.all_coloring_values[pdbid][chain] = {}
                             # grab all resids with a non-zero asa from the chain
                             filtered_by_chain = database.filter_elements_by_data_values_equal_to(particles_asa, "chain_identifier", chain)
                             res_ids = database.get_all_data_values_from_elements(filtered_by_chain,"residue_sequence_number", int)
@@ -313,9 +316,9 @@ class Delta_ASA_coloring_parser:
                                 # For each of these resids, get its asa
                                 res_id_element = database.filter_elements_by_data_values_equal_to(filtered_by_chain, "residue_sequence_number", str(res_id))
                                 asa_res_id = PALSE_DS_manipulator.convert_listoflists_to_list(database.get_all_data_values_from_elements(res_id_element, "area", float))[0]
-                                self.coloring_value[pdbid][chain][res_id] = asa_res_id
+                                self.all_coloring_values[pdbid][chain][res_id] = asa_res_id
                         if self.verbose in [1, 3]:
-                            print("Accessible surface area for chain %s from file %s is %s " %(chain, pdbid, self.coloring_value[pdbid][chain]))
+                            print("Accessible surface area for chain %s from file %s is %s " %(chain, pdbid, self.all_coloring_values[pdbid][chain]))
                             
 ####################################################################
 class Delta_ASA_color_engine(Default_color_engine):
@@ -453,7 +456,8 @@ class Delta_ASA_color_engine(Default_color_engine):
             else: # Degenerate case
                 color = mpl.colors.to_hex(self.cmap_d_asa(0))
         return color
-    
+
+####################################################################
 ####################################################################
 class B_factor_coloring_parser:
     
@@ -467,14 +471,14 @@ class B_factor_coloring_parser:
     def extract_coloring_data_for_all_residues(self):
         if self.verbose in [1, 3]:
             print('extracting B-factor coloring')
-        self.coloring_value = defaultdict(dict) # {pdbid : {chain_name : {resid:b_factor},...} ,...}
+        self.all_coloring_values = defaultdict(dict) # {pdbid : {chain_name : {resid:b_factor},...} ,...}
         p = PDBParser()
         for pdbid, pdbfile in self.pdb_id2path.items():
             structure = p.get_structure('X', pdbfile)
             model = structure[0]
             for chain in model:
                 chain_name = chain.get_id() # 'A'
-                self.coloring_value[pdbid][chain_name] = {}
+                self.all_coloring_values[pdbid][chain_name] = {}
                 all_b_factor_chain = [] # Record all the b_factor from a chain, to then standardize it (in term of mean and variance)
                 for residue in chain.get_residues():
                     b_factor_res = self.extract_b_factor_residue(pdbid, chain_name, residue)
@@ -484,7 +488,7 @@ class B_factor_coloring_parser:
                 if self.normalize_b_factor == 1 and len(all_b_factor_chain) > 0: # standardization
                     b_factor_mean, b_factor_std = np.mean(all_b_factor_chain), np.std(all_b_factor_chain)
                     for residue in chain.get_residues():
-                        self.coloring_value[pdbid][chain_name][residue.get_id()[1]] = (self.coloring_value[pdbid][chain_name][residue.get_id()[1]] - b_factor_mean) / b_factor_std
+                        self.all_coloring_values[pdbid][chain_name][residue.get_id()[1]] = (self.all_coloring_values[pdbid][chain_name][residue.get_id()[1]] - b_factor_mean) / b_factor_std
                         
     
     ## Extract the b_factor for one residue and record it in the dictionary containing the b_factor values for each residue
@@ -503,12 +507,12 @@ class B_factor_coloring_parser:
                         if self.verbose in [1, 3]:
                             print('Error in the extraction of the b_factor of %s - chain %s - residue %s' %(pdbid, chain_name, residue.get_id()[1])) 
         if len(res_b_factor) == 0: # No B factor for any of the atoms of the residue
-            self.coloring_value[pdbid][chain_name][residue.get_id()[1]] = 'N'
+            self.all_coloring_values[pdbid][chain_name][residue.get_id()[1]] = 'N'
         else:
             if self.verbose in [1, 3]:
                 print('No B factor for residue %s from chain %s from pdb file %s' %(residue.get_id()[1], chain_name, pdbid))
-            self.coloring_value[pdbid][chain_name][residue.get_id()[1]] = sum(res_b_factor)/len(res_b_factor)
-        return self.coloring_value[pdbid][chain_name][residue.get_id()[1]]
+            self.all_coloring_values[pdbid][chain_name][residue.get_id()[1]] = sum(res_b_factor)/len(res_b_factor)
+        return self.all_coloring_values[pdbid][chain_name][residue.get_id()[1]]
     
 ####################################################################
 class B_factor_color_engine(Default_color_engine):
@@ -526,7 +530,7 @@ class B_factor_color_engine(Default_color_engine):
         for record in MCGP.all_records:
             self.add_coloring_to_record(record) 
             if self.normalize_b_factor == 2:
-                self.coloring_value_max, self.coloring_value_min = 0.0, 0.0 # We compute new extreme values, after normalization
+                self.all_coloring_values_max, self.all_coloring_values_min = 0.0, 0.0 # We compute new extreme values, after normalization
                 self.normalize_b_factor_according_to_displayed_residues(record)
  
     
@@ -541,8 +545,9 @@ class B_factor_color_engine(Default_color_engine):
                 if isinstance(record.coloring_value[resid], numbers.Number):
                     if b_factor_std > 0:
                         record.coloring_value[resid] = ( record.coloring_value[resid] - b_factor_mean ) / b_factor_std
-                        if record.coloring_value[resid] > self.coloring_value_max:
-                            self.coloring_value_max = record.coloring_value[resid]
-                        if record.coloring_value[resid] < self.coloring_value_min:
-                            self.coloring_value_min = record.coloring_value[resid]
+                        if record.coloring_value[resid] > self.all_coloring_values_max:
+                            self.all_coloring_values_max = record.coloring_value[resid]
+                        if record.coloring_value[resid] < self.all_coloring_values_min:
+                            self.all_coloring_values_min = record.coloring_value[resid]
+####################################################################
  
