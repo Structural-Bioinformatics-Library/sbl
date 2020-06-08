@@ -91,13 +91,12 @@ class cMCGP_recorder: # Create the output files to record all the cMCGP
         # Create the header from the HTML file
         header = ['<!DOCTYPE html>\n<html lang = "en-US"> \n <head>\n <meta charset = "UTF-8">\n <style> \n']
         header.append('#resid {\n font-family: DejaVu Sans Mono;\n font-size: 10px\n; line-height: small\n}')
-        header.append('<div style="width: 100px;  padding-top:10px; padding-bottom:10px;border: 1px solid #A0A0A0; text-align: center;background: #C0C0C0;">%s</div>' % cMCGP.MCGP.MISA_chain_id)
-        legend = [] # list of strings
-
+        header.append(' </style>\n </head>\n <body>\n <pre contenteditable="true" style="font-size: 11px; ">\n')
+        header.append('<div style="width: 200px;  padding-top:10px; padding-bottom:10px;border: 1px solid #A0A0A0; text-align: center;background: #C0C0C0;">%s</div>' % cMCGP.MCGP.MISA_chain_id)
+        legend = [] # Legend is a list of strings. 
         if self.bool_legend:
             legend.append('<i>Legend for the amino acids (aa) encoding :</i>\n \n For aa not at the interface :\n   <b>_</b>  if aa is missing\n   <b>-</b> if aa is present\n \n For aa at the interface :\n   <b>*</b>  if aa is missing\n   <b>X</b> if consensus aa (= most frequent among the bound structures, and in case of tie the first by alphabetical order)\n   <b>x</b>  otherwise \n   <i>(For bound structure files only) : </i>\n   <b><i>x</i></b> or <b><i>X</i></b>  if the aa is part of the consensus interface but not part of the interface of this file \n \n')     
             legend.append(cMCGP.color_engine.create_coloring_legend())
-        header.append(' </style>\n </head>\n <body>\n <pre contenteditable="true" style="font-size: 11px; ">\n')
         header.append("".join(legend))
         ender  = '\n</pre>\n </body>\n</html>'
         return "".join(header), ender
