@@ -9,16 +9,37 @@ import itertools
 
 
 ######################################################################
-
-class Colored_MCGP: # Store a MISA.MCGP and its associated color_engine and coloring  
+##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::Colored_MISA::Colored_MCGP ,
+##                            Store a MISA.MCGP and its associated color_engine to color it.
+##                            Input parameters:
+##                              - MCGP : instance of MISA.MISA_chainid_group_processor
+##                              - color_engine : instance of mce.X_color_engine (with X one of the coloring methods : SSE, B_factor, BSA, Delta_ASA)
+##                          }   
+class Colored_MCGP: #   
+    
+    ## \name Initialize
+    ## @{
     def __init__(self, MCGP, color_engine): # cMCGP = colored MCGP
-        self.MCGP         = MCGP
-        self.color_engine = color_engine
+        self.MCGP         = MCGP # MISA.MISA_chainid_group_processor
+        self.color_engine = color_engine # mce.X_color_engine
+    ## @}
         
 
 #######################################################################
-
+##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::Colored_MISA::cMCGP_constructor ,
+##                            Construct from each MISA.MISA_chainid_group_processor (MCGP) one colored MCGP (cMCGP) per color_engine (SSE, BSA, Delta_ASA, B_factor)
+##                            Input parameters:
+##                              - verbose : (int) verbosity level
+##                              - all_MCGP : (list) all the MISA.MISA_chainid_group_processor
+##                              - idir : (str) directory, containing intervor output files
+##                              - vdir : (str) directory, containing vorlume output files
+##                              - pdb_id2path : (dict) maps the pdbid to the corresponding file path (for example pdb_id2path['6lzg'] = '../data/6lzg.pdb')
+##                              - normalize_b_factor : (int) the normalization to apply for the B-factor coloring
+##                          }   
 class cMCGP_constructor: # Construct from each MCGP one colored MCGP (cMCGP)
+    
+    ## \name Initialize the constructor, including the different color_engine_parsers
+    ## @{
     def __init__(self, verbose, all_MCGP, idir, vdir, pdb_id2path, normalize_b_factor):
         self.verbose              = verbose
         self.all_MCGP             = all_MCGP #{MISA_chain_id : MCGP}
@@ -31,9 +52,12 @@ class cMCGP_constructor: # Construct from each MCGP one colored MCGP (cMCGP)
         self.Delta_ASA_parser          = mce.Delta_ASA_coloring_parser(verbose, vdir)
         self.B_factor_parser           = mce.B_factor_coloring_parser(verbose, pdb_id2path, normalize_b_factor)
         #self.color_engine_parsers = [SSE_parser, BSA_parser, Delta_ASA_parser, B_factor_parser]
-        
         self.all_cMCGP            = [] # To record the newly created colored MCGP
         
+    ## @}
+    ## \name Create the cMCGP and store them in the list all_cMCGP
+    ## @{
+    
     def run(self):
         if self.verbose in [1, 3]:
             print('Adding coloring')
@@ -49,8 +73,17 @@ class cMCGP_constructor: # Construct from each MCGP one colored MCGP (cMCGP)
                 self.all_cMCGP.append(cMCGP) # Store it
         return self.all_cMCGP
                 
+        ## @}
         
 #####################################################################
+##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::Colored_MISA::cMCGP_recorder ,
+##                            Create the output files to record all the cMCGP.
+##                            Input parameters:
+##                              - verbose : (int) verbosity level
+##                              - all_cMCGP : (list)
+##                              - odir :(str) where to store the output files.
+##                              - color_engine : instance of mce.X_color_engine (with X one of the coloring methods : SSE, B_factor, BSA, Delta_ASA)
+##                          }  
 class cMCGP_recorder: # Create the output files to record all the cMCGP
     def __init__(self, verbose, all_cMCGP, odir, bool_legend):
         self.verbose     = verbose

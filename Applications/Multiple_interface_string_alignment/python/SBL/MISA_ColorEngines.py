@@ -21,7 +21,7 @@ self.all_coloring_values is a dictionnary organized as follows : {pdbid : {chain
 """
 ####################################################################
 
-# Helper class, for the coloring with continuous numercial values (as BSA, B-Factor or Delta_ASA), for the display of a colorbar
+# Helper class, for the coloring with continuous numerical values (as BSA, B-Factor or Delta_ASA), for the display of a colorbar
 class ColorbarTools:
     
     ## Darken the colormap so it's more readable
