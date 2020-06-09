@@ -65,41 +65,42 @@ class MISA_input_specification_parser:
                 print('Problem in the reading of the ifile')
                 sys.exit()
             for line in lines:
-                re_window = re.compile("\[([\w, -._]+)\]") 
-                rem = re_window.search(line)
-                if rem:
-                    if self.verbose in [1,3]:
-                        print('window found ', rem.group(1))
-                    window_spec     = rem.group(1) # 'MISA_chain_id (begin_idx_1, end_idx_1) (begin_idx_2, end_idx_2)...'
-                    MISA_id_window = re.findall("^[\w\.\-\_\/]+", window_spec)[0] # MISA_chain_id associated to the window
-                    list_subwindows = re.findall("\((\s*[\d]+[\s,-]+[\d]+\s*)\)", window_spec) # [ 'begin_idx_1, end_idx_1', 'begin_idx_2, end_idx_2', ...] 
-                    re_subwindow    = re.compile("(\d+)[\s\-\,]+(\d+)")
-                    for subwindows in list_subwindows: # 'begin_idx_1, end_idx_1'
-                        (begin_idx, end_idx)    = (int(re_subwindow.search(subwindows).group(1)), int(re_subwindow.search(subwindows).group(2)))
-                        windows[MISA_id_window].append((begin_idx, end_idx))
-                else: # Either a window spec, or an intervor spec on a line
-                    pdbfile_match = re.findall("^[\w\/\.\-]+", line) # Handle blank lines
-                    if len(pdbfile_match) > 0:
+                if not re.search("^#", line): # Comment
+                    re_window = re.compile("\[([\w, -._]+)\]") 
+                    rem = re_window.search(line)
+                    if rem:
                         if self.verbose in [1,3]:
-                            print('file spec found in ',line)
-                        pdbfile = pdbfile_match[0]
-                        pdbid = pdbfile.split('/')[-1].split('.pdb')[0]
-                        list_tuples = re.findall("\(\s*([\w\s,\-]+)\s*\)", line)
-                        new_pdb_complex = defaultdict(list)
-                        for i,tple_str in enumerate(list_tuples):
-                            splitted_tuple = tple_str.split(', ') # [intervor_partner_id, chain_name, MISA_chain_id, tag]
-                            new_pdb_complex[splitted_tuple[0]].append(splitted_tuple[1])
-                        bound_status = 'u' # Default is unbound
-                        if len(new_pdb_complex.keys()) >= 2: # bound
-                            bound_status = 'b'
-                        for i,tple_str in enumerate(list_tuples):
-                            splitted_tuple = tple_str.split(', ') # [intervor_partner_id, chain_name, MISA_chain_id, tag]
-                            file_specs[(pdbid,bound_status)].append(tuple(splitted_tuple))
-                        pdb_id2path[pdbid] = pdbfile
-                        for key,val in new_pdb_complex.items():
-                            new_pdb_complex[key] = "".join(val)
-                        if bound_status == 'b':
-                            pdb_complexes[pdbid].append(new_pdb_complex)
+                            print('window found ', rem.group(1))
+                        window_spec     = rem.group(1) # 'MISA_chain_id (begin_idx_1, end_idx_1) (begin_idx_2, end_idx_2)...'
+                        MISA_id_window = re.findall("^[\w\.\-\_\/]+", window_spec)[0] # MISA_chain_id associated to the window
+                        list_subwindows = re.findall("\((\s*[\d]+[\s,-]+[\d]+\s*)\)", window_spec) # [ 'begin_idx_1, end_idx_1', 'begin_idx_2, end_idx_2', ...] 
+                        re_subwindow    = re.compile("(\d+)[\s\-\,]+(\d+)")
+                        for subwindows in list_subwindows: # 'begin_idx_1, end_idx_1'
+                            (begin_idx, end_idx)    = (int(re_subwindow.search(subwindows).group(1)), int(re_subwindow.search(subwindows).group(2)))
+                            windows[MISA_id_window].append((begin_idx, end_idx))
+                    else: # Either a window spec, or an intervor spec on a line
+                        pdbfile_match = re.findall("^[\w\/\.\-]+", line) # Handle blank lines
+                        if len(pdbfile_match) > 0:
+                            if self.verbose in [1,3]:
+                                print('file spec found in ',line)
+                            pdbfile = pdbfile_match[0]
+                            pdbid = pdbfile.split('/')[-1].split('.pdb')[0]
+                            list_tuples = re.findall("\(\s*([\w\s,\-]+)\s*\)", line)
+                            new_pdb_complex = defaultdict(list)
+                            for i,tple_str in enumerate(list_tuples):
+                                splitted_tuple = tple_str.split(', ') # [intervor_partner_id, chain_name, MISA_chain_id, tag]
+                                new_pdb_complex[splitted_tuple[0]].append(splitted_tuple[1])
+                            bound_status = 'u' # Default is unbound
+                            if len(new_pdb_complex.keys()) >= 2: # bound
+                                bound_status = 'b'
+                            for i,tple_str in enumerate(list_tuples):
+                                splitted_tuple = tple_str.split(', ') # [intervor_partner_id, chain_name, MISA_chain_id, tag]
+                                file_specs[(pdbid,bound_status)].append(tuple(splitted_tuple))
+                            pdb_id2path[pdbid] = pdbfile
+                            for key,val in new_pdb_complex.items():
+                                new_pdb_complex[key] = "".join(val)
+                            if bound_status == 'b':
+                                pdb_complexes[pdbid].append(new_pdb_complex)
         if self.verbose in [1,3]:
             print('Results of the parsing of the ifile')
             print('The windows found are :', windows)

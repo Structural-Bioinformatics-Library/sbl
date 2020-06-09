@@ -85,7 +85,7 @@ class MISA_project:
 """
 
 parser = ArgumentParser()
-parser.add_argument('-odir', default='.', help="Where to create the new alignement file. Default is . ")
+parser.add_argument('-odir', default='.', help="Where to create the new MISA file. Default is . ")
 parser.add_argument('-pdir', default='.', help='Where to store the files created by the parsing of intervor. Default is .')
 parser.add_argument('-rdir', default='.', help='RMSD directory : where to create the files associated to the computing from the i-RMSD. Default is .')
 parser.add_argument('-ifile', required=True, help="Input .txt file which each line organized as follows : \n path_to_pdb_file (intervor_partner_id, chain_of_interest, MISA_chain_id, tag_for_this_chain) (...) ... etc \n (for example a line could be './data/6m17.pdb (A, E, rbd, bound) (B, B, ace2, bound). See the paper for more details.")

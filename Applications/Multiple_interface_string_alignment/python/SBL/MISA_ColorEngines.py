@@ -20,9 +20,12 @@ self.all_coloring_values is a dictionnary organized as follows : {pdbid : {chain
 - X_color_engine , which is the color engine of a single MCGP, specializing the class Default_color_engine. It will ensure the translation of a value from X to a color, as well as the legend. Any color engine should implement at least one method "apply_coloring(self, MCGP)", which associates to each record from a MCGP a python dictionary : {resid: html_color}, and one method "create_coloring_legend(self)", which returns a string corresponding to a legend.
 """
 ####################################################################
-
-# Helper class, for the coloring with continuous numerical values (as BSA, B-Factor or Delta_ASA), for the display of a colorbar
+##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::MISA_ColorEngines::ColorbarTools,
+##                            Helper class, for the coloring with continuous numerical values (as BSA, B-Factor or Delta_ASA), for the display of a colorbar
+##                          } 
 class ColorbarTools:
+    ## \name Edit the luminosity of the colorbar
+    ## @{
     
     ## Darken the colormap so it's more readable
     @staticmethod
@@ -32,15 +35,18 @@ class ColorbarTools:
         cmap = ListedColormap(cmap)
         return cmap
     
+    ## @}
+    ## \name Create colorbar legend
+    ## @{
     
-    ## Convert a Matplotlib colorbar into an HTML fig
+    ## Convert a Matplotlib colorbar cmap, according to its extreme values, into an HTML fig
     @staticmethod
     def create_colorbar_img(cmap, colorbar_min_extremity, colorbar_max_extremity):
         # Create a Matplotlib fig
         fig, ax = plt.subplots(figsize=(3, 0.5))
         fig.subplots_adjust(bottom=0.5)            
-        norm = mpl.colors.Normalize(vmin=colorbar_min_extremity, vmax=colorbar_max_extremity)
-        cb1 = mpl.colorbar.ColorbarBase(ax, cmap=cmap,norm=norm,orientation='horizontal')
+        norm    = mpl.colors.Normalize(vmin=colorbar_min_extremity, vmax=colorbar_max_extremity)
+        cb1     = mpl.colorbar.ColorbarBase(ax, cmap=cmap,norm=norm,orientation='horizontal')
         
         # Record it as a temporary figure, to convert it to html
         tmpfile = BytesIO()
@@ -68,7 +74,12 @@ class ColorbarTools:
         coloring_legend.append('\n\n')
         return "".join(coloring_legend)
     
+    ## @}
+    
 ####################################################################
+##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::MISA_ColorEngines::ColorbarTools,
+##                            Helper class, for the coloring with continuous numerical values (as BSA, B-Factor or Delta_ASA), for the display of a colorbar
+##                          } 
 class Default_color_engine:
     def __init__(self, coloring_parser):
         # coloring_parser gathers the coloring data for all the residues from all the chains in one single dictionary : coloring_value
