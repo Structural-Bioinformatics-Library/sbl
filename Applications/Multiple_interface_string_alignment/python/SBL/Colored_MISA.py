@@ -6,6 +6,7 @@ from collections import defaultdict
 import math
 import copy
 import itertools
+import os
 
 
 ######################################################################
@@ -91,7 +92,9 @@ class cMCGP_recorder: # Create the output files to record all the cMCGP
     def __init__(self, verbose, all_cMCGP, odir, bool_legend):
         self.verbose         = verbose
         self.all_cMCGP       = all_cMCGP # All the colored Misa Chain Id Group Processor
-        self.odir            = odir # Output directory
+        self.odir            = odir # Output directory for the all_coloring files
+        self.subodir         = self.odir + "/single-coloring-figures"
+        if not os.path.exists(self.subodir): os.system("mkdir %s" % self.subodir)
         self.bool_legend     = bool_legend # A boolean to decide if the legend is displayed
         self.all_coloring_displays = defaultdict(dict) # A dict, indexed by the MISA_chain_id and containing a dict for each coloring, which is used to create the global .html file containing all the colorings for each MISA_chain_id : self.all_coloring_displays['SARS-CoV-1-RBD'] = {'header' = 'header, 'ender' = ender, 'SSE_coloring' = SSE_coloring, ...} Each value of this sub-dictionary is a string.
     
@@ -120,11 +123,11 @@ class cMCGP_recorder: # Create the output files to record all the cMCGP
                 cMCGP.equal_records[pair[0].name].append(pair[1].name)
                 
     ## Create a html file in self.odir from a title and a list of html strings
-    def create_html(self, title, html_list): 
-        with open("%s/%s.html" % (self.odir, title), 'w') as html_file:
+    def create_html(self, output_directory, title, html_list): 
+        with open("%s/%s.html" % (output_directory, title), 'w') as html_file:
             html_file.write("".join(html_list))
         if self.verbose in [2, 3]:
-            print("created %s/%s.html" % (self.odir, title))
+            print("created %s/%s.html" % (output_directory, title))
                 
     ## @}
     ## \name Create the output files
@@ -152,15 +155,16 @@ class cMCGP_recorder: # Create the output files to record all the cMCGP
             print('create header html for %s' % cMCGP.MCGP.MISA_chain_id)
             
         # Create the header from the HTML file
-        header = ['<!DOCTYPE html>\n<html lang = "en-US"> \n <head>\n <meta charset = "UTF-8">\n <style> \n']
+        header = ['<!-- header -->\n']
+        header.append('<!DOCTYPE html>\n<html lang = "en-US"> \n <head>\n <meta charset = "UTF-8">\n <style> \n')
         header.append('#resid {\n font-family: DejaVu Sans Mono;\n font-size: 10px\n; line-height: small\n}')
         header.append(' </style>\n </head>\n <body>\n <pre contenteditable="true" style="font-size: 11px; ">\n')
         
         # Create the ender from the HTML file
-        ender  = '\n</pre>\n </body>\n</html>'
+        ender  = '\n<!-- ender -->\n</pre>\n </body>\n</html>'
         
         # Create the generic legend
-        legend = [] # Legend is a list of strings. 
+        legend = ['<!-- legend -->\n'] # Legend is a list of strings. 
         legend.append('<div style="width: 200px;  padding-top:10px; padding-bottom:10px;border: 1px solid #A0A0A0; text-align: center;background: #C0C0C0;">%s</div>\n' % cMCGP.MCGP.MISA_chain_id) # Display the MISA Chain ID in a grey frame
         legend.append('<i>Legend for the amino acids (aa) encoding :</i>\n \n For aa not at the interface :\n   <b>_</b>  if aa is missing\n   <b>-</b> if aa is present\n \n For aa at the interface :\n   <b>*</b>  if aa is missing\n   <b>X</b> if consensus aa (= most frequent among the bound structures, and in case of tie the first by alphabetical order)\n   <b>x</b>  otherwise \n   <i>(For bound structure files only) : </i>\n   <b><i>x</i></b> or <b><i>X</i></b>  if the aa is part of the consensus interface but not part of the interface of this file \n \n')   
         
@@ -174,7 +178,7 @@ class cMCGP_recorder: # Create the output files to record all the cMCGP
             header.append("".join(legend))
 
         # Create the coloring legend for the single coloring display
-        color_legend = cMCGP.color_engine.create_coloring_legend() 
+        color_legend = '<!-- color_legend -->\n' + cMCGP.color_engine.create_coloring_legend() 
         
         # Record the coloring legend for the all_coloring_displays
         MISA_chain_id = cMCGP.MCGP.MISA_chain_id
@@ -282,13 +286,14 @@ class cMCGP_recorder: # Create the output files to record all the cMCGP
                 new_html_string = self.create_block_sequences(cMCGP, dic_between_space, subwindow[0], subwindow[1]+1, display_names)
                 # We concatenate the corresponding lines together
                 html_body = [html_body[i] + spacing_between_subwindow + new_html_string.split('\n')[i] for i in range(len(html_body))]
-        html_body_string = "\n".join(html_body) # Each line from html_body is separated by '\n'
+        html_body_string = '<!-- body -->\n' + "\n".join(html_body) # Each line from html_body is separated by '\n'
         
         # Record the colored MCGP as a single coloring .html file
+        
         title = '%s-%s_string_alignment_interface_coloring_%s' % (cMCGP.MCGP.prefix, cMCGP.MCGP.MISA_chain_id, cMCGP.color_engine.coloring)
         header, ender = self.header_html(cMCGP)
         html_one_coloring = [header] + [html_body_string] + [ender]
-        self.create_html(title, html_one_coloring)
+        self.create_html(self.subodir, title, html_one_coloring)
             
         # Record the html_body_string for the all_coloring display in self.all_coloring_displays
         MISA_chain_id = cMCGP.MCGP.MISA_chain_id
@@ -318,7 +323,7 @@ class cMCGP_recorder: # Create the output files to record all the cMCGP
         }
         pre { font-family: Gentium }''', font_config=font_config)
         html.write_pdf(
-        "%s/%s.pdf" % (self.odir, title), stylesheets=[css],
+        "%s/%s.pdf" % (self.subodir, title), stylesheets=[css],
         font_config=font_config)
         if self.verbose in [2, 3]:
             print("created %s/%s.pdf" % (self.odir, title))
@@ -335,7 +340,7 @@ class cMCGP_recorder: # Create the output files to record all the cMCGP
                 html_all_coloring.append("\n".join(self.all_coloring_displays[MISA_chain_id][coloring])) # self.all_coloring_displays[MISA_chain_id][coloring] = [color_legend, html_body_string]
             html_all_coloring.append(self.all_coloring_displays['ender'])
             title = '%s-%s' % (self.all_coloring_displays['prefix'], MISA_chain_id)
-            self.create_html(title, html_all_coloring)
+            self.create_html(self.odir, title, html_all_coloring)
 
              
         
