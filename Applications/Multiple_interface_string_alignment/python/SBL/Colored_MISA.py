@@ -286,7 +286,7 @@ class cMCGP_recorder: # Create the output files to record all the cMCGP
                 new_html_string = self.create_block_sequences(cMCGP, dic_between_space, subwindow[0], subwindow[1]+1, display_names)
                 # We concatenate the corresponding lines together
                 html_body = [html_body[i] + spacing_between_subwindow + new_html_string.split('\n')[i] for i in range(len(html_body))]
-        html_body_string = '<!-- body -->\n' + "\n".join(html_body) # Each line from html_body is separated by '\n'
+        html_body_string = '<!-- %s-%s -->\n' % (cMCGP.color_engine.coloring, cMCGP.MCGP.MISA_chain_id) + "\n".join(html_body) # Each line from html_body is separated by '\n'
         
         # Record the colored MCGP as a single coloring .html file
         
