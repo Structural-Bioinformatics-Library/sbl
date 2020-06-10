@@ -78,9 +78,11 @@ class ColorbarTools:
     
 ####################################################################
 ##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::MISA_ColorEngines::ColorbarTools,
-##                            Helper class, for the coloring with continuous numerical values (as BSA, B-Factor or Delta_ASA), for the display of a colorbar
+##                            Helper class, for the coloring with continuous numerical values (as BSA, B-Factor or Delta_ASA), for the display of a colorbar. Each class will eventually reimplement one, or several, of these methods, but they share a common architecture.
 ##                          } 
 class Default_color_engine:
+    
+    
     def __init__(self, coloring_parser):
         # coloring_parser gathers the coloring data for all the residues from all the chains in one single dictionary : coloring_value
         # coloring_parser.coloring_value = {pdbid : {chain_name : {resid:coloring_value},...} ,...}
@@ -101,7 +103,7 @@ class Default_color_engine:
         
     def extract_coloring_value_MCGP(self, MCGP):
         for record in MCGP.all_records:
-            self.add_coloring_to_record(record) 
+            self.add_coloring_to_record(record)
         
         
     ## Extract and store the coloring value for each residue. The residue without coloring information receive the 'N' tag, for None. Returns the extreme (numerical) values for the coloring information.
@@ -126,7 +128,10 @@ class Default_color_engine:
             
     def convert_coloring_value_to_color(self, MCGP):
         for record in MCGP.all_records:
-            record.color = {}
+            try:
+                record.color = {}
+            except:
+                pdb.set_trace()
             for resid in record.present_res:
                 record.color[resid] = self.color_letter(record.coloring_value[resid])
             for resid in record.missing_res:
@@ -284,6 +289,23 @@ class BSA_color_engine(Default_color_engine):
         Default_color_engine.__init__(self, coloring_parser)
         self.coloring       = 'BSA'
         self.legend         = 'Buried Surface Area (BSA) (in A^2)'
+    
+    
+    def extract_coloring_value_MCGP(self, MCGP):
+        # We use list comprehension to apply self.add_coloring_to_record to all the bound records (no BSA in the unbound structures)
+        MCGP.all_records = [record for record in MCGP.all_records if record.bound]
+        for record in MCGP.all_records:
+            self.add_coloring_to_record(record)
+
+    
+    #def convert_coloring_value_to_color(self, MCGP):
+        #for record in MCGP.all_records:
+            #record.color = {}
+            #for resid in record.present_res:
+                #record.color[resid] = self.color_letter(record.coloring_value[resid])
+            #for resid in record.missing_res:
+                #record.color[resid] = self.color_letter(record.coloring_value[resid])
+                
         
 ####################################################################
 ####################################################################
