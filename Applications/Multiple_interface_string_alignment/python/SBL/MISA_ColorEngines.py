@@ -62,7 +62,7 @@ class ColorbarTools:
         # colorbar_parameters contains a list of tuples. Each of them correspond to one color bar, and is organized as follows :
         # (cmap, colorbar_min_extremity, colorbar_max_extremity, associated_legend)
         coloring_legend = []        
-        coloring_legend.append('<i>Color scheme for the %s coloring:</i> \n' % coloring)
+        coloring_legend.append('<i><b><u>Color scheme for the %s coloring:</u></b></i> \n' % coloring)
         coloring_legend.append('<span style="color: %s; -webkit-print-color-adjust: exact;">%s</span> ' % (mpl.colors.to_hex('dimgrey'), '\nIn dark grey, residues with missing data for coloring\n\n'))
         for colorbar_parameters_tuple in colorbar_parameters:
             cmap                   = colorbar_parameters_tuple[0]
@@ -213,7 +213,7 @@ class SSE_color_engine(Default_color_engine):
     ## Return a string containing the legend corresponding to SSE coloring
     def create_coloring_legend(self):
         coloring_legend = []
-        coloring_legend.append('\n<i>Color scheme for %s coloring:</i>' % self.coloring)
+        coloring_legend.append('\n<i><b><u>Color scheme for %s coloring:</u></b></i>' % self.coloring)
         n_items_by_row = 5 # Number of legend items by row
         for i,(key,val) in enumerate(self.sse2color.items()):
             #header.append('#%s { \ncolor: %s;\n font-family: DejaVu Sans Mono; \n;font-size: 10px\n; line-height: small\n   } \n' % (key,val))
