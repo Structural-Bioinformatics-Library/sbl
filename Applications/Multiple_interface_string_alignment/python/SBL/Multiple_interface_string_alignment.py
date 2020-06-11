@@ -5,6 +5,7 @@ import pandas as pd
 import math as math
 from collections import defaultdict
 import shutil
+import pdb
 
 
 from Bio.PDB import Polypeptide, PDBParser, Selection
@@ -44,18 +45,20 @@ class MISA_input_specification_parser:
         self.verbose        = verbose # int between 0 and 3 
         self.p              = p # occupancy policy, str between '1' and '5'        
     
-    ## Parse the ifile and return four python dictionaries file_specs, pdb_complexes and pdb_id2path
+    ## Parse the ifile and return four python dictionaries file_specs, bound_pdb_complexes and pdb_id2path
     ## file_specs[('6yla', 'b')] = [('antibody', 'H', 'heavy', 'heavychain'), ('antibody', 'L', 'light', 'lightchain') ('spike', 'E', 'rbd', 'rbm')... ], with bound_status = 'b' (for 'bound') if there is more than one different intervor_partner (here 'spike' and 'antibody' on the corresponding line of ifile, and bound_status = 'u' otherwise.
-    ## pdb_complexes['6yla'] = [{'antibody': 'HL', 'rbd' : 'E'},{'antibody': 'BC', 'rbd' : 'A'}...] (to handle cases when the same .pdb file contains several complexes)
+    ## bound_pdb_complexes['6yla'] = [{'antibody': 'HL', 'rbd' : 'E'},{'antibody': 'BC', 'rbd' : 'A'}...] (to handle cases when the same .pdb file contains several complexes)
+    ## unbound_pdb_complexes['xxxx'] = [{'antibody': EF},{'antibody': LM}...]
     ## pdb_id2path['6lzg'] = '../data/pdb-data/6lzg.pdb'
     ## windows['rbd'] = (410, 523)
     def parse_txt(self):
         if self.verbose in [1,3]:
             print("Parsing ifile")
-        file_specs = defaultdict(list) 
-        pdb_complexes = defaultdict(list) 
-        pdb_id2path = {}
-        windows = defaultdict(list) 
+        file_specs            = defaultdict(list) 
+        bound_pdb_complexes   = defaultdict(list)
+        unbound_pdb_complexes = defaultdict(list)
+        pdb_id2path           = {}
+        windows               = defaultdict(list) 
         # Parse the .txt ifile as described if the header
         with open(self.ifile, 'r') as ifile:
             lines = ifile.readlines()
@@ -79,13 +82,13 @@ class MISA_input_specification_parser:
                             (begin_idx, end_idx)    = (int(re_subwindow.search(subwindows).group(1)), int(re_subwindow.search(subwindows).group(2)))
                             windows[MISA_id_window].append((begin_idx, end_idx))
                     else: # Either a window spec, or an intervor spec on a line
-                        pdbfile_match = re.findall("^[\w\/\.\-]+", line) # Handle blank lines
+                        pdbfile_match = re.findall("^[\w\/\.\-\_]+", line) # Handle blank lines
                         if len(pdbfile_match) > 0:
                             if self.verbose in [1,3]:
                                 print('file spec found in ',line)
                             pdbfile = pdbfile_match[0]
                             pdbid = pdbfile.split('/')[-1].split('.pdb')[0]
-                            list_tuples = re.findall("\(\s*([\w\s,\-]+)\s*\)", line)
+                            list_tuples = re.findall("\(\s*([\w\s,\-\_]+)\s*\)", line)
                             new_pdb_complex = defaultdict(list)
                             for i,tple_str in enumerate(list_tuples):
                                 splitted_tuple = tple_str.split(', ') # [intervor_partner_id, chain_name, MISA_chain_id, tag]
@@ -100,25 +103,28 @@ class MISA_input_specification_parser:
                             for key,val in new_pdb_complex.items():
                                 new_pdb_complex[key] = "".join(val)
                             if bound_status == 'b':
-                                pdb_complexes[pdbid].append(new_pdb_complex)
+                                bound_pdb_complexes[pdbid].append(new_pdb_complex)
+                            else:
+                                unbound_pdb_complexes[pdbid].append(new_pdb_complex)
         if self.verbose in [1,3]:
             print('Results of the parsing of the ifile')
             print('The windows found are :', windows)
             print('The file specifications found are :', file_specs)
             print('The correspondence between pdbid and path to the corresponding files are', pdb_id2path)
-        return file_specs, pdb_complexes, pdb_id2path, windows
+        return file_specs, bound_pdb_complexes, unbound_pdb_complexes, pdb_id2path, windows
 
     ## @}
     ## \name Run Intervor and Vorlume
     ## @{
 
     ## Run sbl-intervor-ABW-atomic.exe on all bound files
-    def run_intervor_calculation(self, file_specs, pdb_complexes, pdb_id2path):
+    def run_intervor_calculation(self, file_specs, bound_pdb_complexes, pdb_id2path):
         bound_files   = [pdbid for (pdbid,bound_status) in file_specs.keys() if bound_status == 'b']
         if self.verbose in [1,3]:
             print('files containing bound structures are', bound_files)
+        assert set(list(bound_pdb_complexes.keys())) == set(bound_files)
         for pdbid in bound_files:
-            for pdb_complex in pdb_complexes[pdbid]:
+            for pdb_complex in bound_pdb_complexes[pdbid]:
                 intervor_partners = list(pdb_complex.keys())
                 self._run_intervor_calculation(pdb_id2path[pdbid], pdb_complex[intervor_partners[0]], pdb_complex[intervor_partners[1]])
 
@@ -136,18 +142,70 @@ class MISA_input_specification_parser:
     
     
     ## Run sbl-vorlume-pdb.exe on all files
-    def run_vorlume_calculation(self, pdb_id2path):
+    def run_vorlume_calculation(self, intervor_partner2individual_partner, pdb_id2path):
         exe = shutil.which('sbl-vorlume-pdb.exe')
         try:
             assert exe != None
         except:
-            print('sbl-intervor-ABW-atomic.exe not in PATH')
-        for pdbfile in pdb_id2path.values():
-            cmd = "%s -f %s --output-prefix -p %s --directory %s --verbose %s" %(exe, pdbfile, self.p, self.vdir, str(self.verbose))
-            if self.verbose in [1,3]:
-                print(cmd)
-            os.system(cmd)
-                            
+            print('sbl-vorlume-pdb.exe not in PATH')
+        for list_indiv_partners in intervor_partner2individual_partner.values():
+            for pdbid, chains in list_indiv_partners:
+                output_prefix = 'pdbid_%s_chains_%s' % (pdbid, chains)
+                cmd = "%s -f %s --load-chains %s -o %s -p %s --directory %s --verbose %s" %(exe, pdb_id2path[pdbid], chains, output_prefix, self.p, self.vdir, str(self.verbose))
+                if self.verbose in [1,3]:
+                    print(cmd)
+                os.system(cmd)
+        #pdb.set_trace()
+        
+    
+    ## Select only the complete complexes for the vorlume computation
+    #TODO AMÉLIORER EN PRENANT LE MISA CHAIN ID EN COMPTE POUR PLUS DE SPÉCIFICITÉ
+    def valid_vorlume_complexes(self, file_specs, bound_pdb_complexes, unbound_pdb_complexes):
+        if self.verbose in [1, 3]:
+            print('Extracting valid complexes for the vorlume computation')
+        # First get all the different intervor partners
+        all_intervor_partners = set([]) # set containing all the different intervor partners
+        for value in file_specs.values(): # value = [('antibody', 'H', 'heavy', 'heavychain'), ('antibody', 'L', 'light', 'lightchain') ('spike', 'E', 'rbd', 'rbm')... ]
+            for chain_spec in value: # ('antibody', 'H', 'heavy', 'heavychain')
+                all_intervor_partners.add(chain_spec[0])
+                
+        # Then, for each intervor partner, gather all the "individual complexes" corresponding to him. 
+        # For example, if the intervor partner is 'antibody', it will be all the couple of heavy-light chains
+        intervor_partner2individual_partner = defaultdict(list)
+        for intervor_partner in all_intervor_partners:
+            print('intervor_partner',intervor_partner)
+            for pdbid, list_pdb_complex in bound_pdb_complexes.items():
+                print('pdbid', pdbid)
+                print('list_pdb_complex', list_pdb_complex)
+                for pdb_complex in list_pdb_complex:
+                    print('pdb_complex',pdb_complex)
+                    # pdb_complex = {'antibody': 'HL', 'rbd' : 'E'}
+                    for intervor_partner_complex, chains in pdb_complex.items():
+                        print('intervor_partner_complex', intervor_partner_complex)
+                        print('chains', chains)
+                        if intervor_partner_complex == intervor_partner:
+                            print('equal',pdbid,chains)
+                            intervor_partner2individual_partner[intervor_partner].append((pdbid, chains))
+            for pdbid, list_pdb_complex in unbound_pdb_complexes.items():
+                for pdb_complex in list_pdb_complex:
+                    # pdb_complex = {'antibody': 'HL', 'rbd' : 'E'}
+                    for intervor_partner_complex, chains in pdb_complex.items():
+                        if intervor_partner_complex == intervor_partner:
+                            intervor_partner2individual_partner[intervor_partner].append((pdbid, chains))
+
+        
+        # For each intervor_partner, we keep only the complete individual complexes (we filter thus by the maximal number of chains among the different individual complexes
+        # For the intervor partner, if there was a file containing only the heavy chain, we wouldn't keep it for the vorlume calculation
+        for intervor_partner in all_intervor_partners:
+            max_number_of_chain = 0
+            for indiv_partner in intervor_partner2individual_partner[intervor_partner]:
+                if len(indiv_partner[1]) > max_number_of_chain:
+                    max_number_of_chain = len(indiv_partner[1])
+            intervor_partner2individual_partner[intervor_partner] = [indiv_partner for indiv_partner in intervor_partner2individual_partner[intervor_partner] if len(indiv_partner[1]) == max_number_of_chain]
+        with open('%s/intervor_partner2individual_partner.txt' % self.vdir, 'w') as f:
+            print(intervor_partner2individual_partner, file=f)
+        return intervor_partner2individual_partner
+        
         
     ## @}
     ## \name Run the parsing from all the input data
@@ -155,14 +213,17 @@ class MISA_input_specification_parser:
 
     ## Parse ifile, parse intervor output data if --no_intervor, otherwise intervor ouput data are (re)computed)
     def run(self):
-        file_specs, pdb_complexes, pdb_id2path, windows = self.parse_txt()
+        file_specs, bound_pdb_complexes, unbound_pdb_complexes, pdb_id2path, windows = self.parse_txt()
         if self.run_intervor:
             if self.verbose in [1,3]:
                 print('running intervor')
-            self.run_intervor_calculation(file_specs, pdb_complexes, pdb_id2path)
+            self.run_intervor_calculation(file_specs, bound_pdb_complexes, pdb_id2path)
         if self.run_vorlume:
-                self.run_vorlume_calculation(pdb_id2path)
-        return file_specs, pdb_complexes, pdb_id2path, windows
+            if self.verbose in [1,3]:
+                print('running vorlume')
+            intervor_partner2individual_partner = self.valid_vorlume_complexes(file_specs, bound_pdb_complexes, unbound_pdb_complexes)
+            self.run_vorlume_calculation(intervor_partner2individual_partner, pdb_id2path)
+        return file_specs, bound_pdb_complexes, pdb_id2path, windows
     
     ## @}
 #######################################################################################
@@ -195,7 +256,7 @@ class Intervor_output_parser:
     def __init__(self, pdbid, list_specs):
         self.bound = False # A flag to record if the structure is bound : default = No
         self.pdbid = pdbid # '6yla'
-        self.pdb_complexes = [] # [{A: 'HL', 'B' : 'E'}, {A: 'BC', 'B' : 'A'}] (6yla.pdb contains two homologous complexes)
+        self.bound_pdb_complexes = [] # [{A: 'HL', 'B' : 'E'}, {A: 'BC', 'B' : 'A'}] (6yla.pdb contains two homologous complexes)
         self.chainid2chain = defaultdict(list) # chainid2chain['heavy'] = ['H','B']
         self.chain2intervor_partner = {} # chain2intervor_partner['H'] = (A, heavy)
         self.chain2tag = {} # chain2tag['H'] = 'heavychain'
@@ -410,13 +471,13 @@ class MISA_chainid_group_processor:
 ########################################################################################
 class MCGP_constructor:
     
-    def __init__(self, pdir, idir, verbose, prefix,to_renumber, file_specs, pdb_complexes, pdb_id2path, windows):
+    def __init__(self, pdir, idir, verbose, prefix,to_renumber, file_specs, bound_pdb_complexes, pdb_id2path, windows):
         self.pdir, self.idir    = pdir, idir
         self.verbose            = verbose
         self.prefix             = prefix
         self.to_renumber        = to_renumber  # ['rbd', 'ace2'...] list with the MISA_chain_id requiring an alignment because for each of them, the chains composing it don't share the same numbering. If it's empty, we replace it by an empty list.
         self.file_specs         = file_specs
-        self.pdb_complexes      = pdb_complexes
+        self.bound_pdb_complexes      = bound_pdb_complexes
         self.pdb_id2path        = pdb_id2path # pdb_id2path['6lzg'] = '../data/pdb-data/6lzg.pdb'
         self.windows            = windows # windows['rbd'] = (410, 503)
         self.all_iop            = [] # To record all the Intervor_output_parser -> intermediary step before converting them to MISA_chainid_group_processor
@@ -433,7 +494,7 @@ class MCGP_constructor:
 
         for pdbid in bound_files:
             iop = Intervor_output_parser(pdbid, self.file_specs[(pdbid,'b')])
-            self.all_iop.append( self.parse_intervor_output(iop, self.pdb_complexes) )
+            self.all_iop.append( self.parse_intervor_output(iop, self.bound_pdb_complexes) )
 
 
         self.gather_by_MISA_chain_ids()
@@ -479,7 +540,7 @@ class MCGP_constructor:
         return self.create_record_from_res_index(iop, chain, res_index)
 
     ## Parse the output of intervor using sbl-intervor-ABW-atomic-interface-string.py, and return an Intervor_output_parser (iop) 
-    def parse_intervor_output(self, iop, pdb_complexes):
+    def parse_intervor_output(self, iop, bound_pdb_complexes):
         # Parse the intervor output in the self.idir directory
         intrvr_parser = shutil.which('sbl-intervor-ABW-atomic-interface-string.py')
         try:
@@ -487,7 +548,7 @@ class MCGP_constructor:
         except:
             print('sbl-intervor-ABW-atomic-interface-string.py not found in your PATH')
             sys.exit()
-        for pdb_complex in pdb_complexes[iop.pdbid]: # {'A':'CD','B':'D'}
+        for pdb_complex in bound_pdb_complexes[iop.pdbid]: # {'A':'CD','B':'D'}
             cmd = "%s -f %s -p %s -q %s -d %s -m %s -o %s" % (intrvr_parser, self.pdb_id2path[iop.pdbid], pdb_complex[list(pdb_complex.keys())[0]], pdb_complex[list(pdb_complex.keys())[1]], self.idir, 'ABW', self.pdir)
             if self.verbose in [1,3]:
                 print(cmd)

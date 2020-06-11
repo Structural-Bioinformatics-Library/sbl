@@ -82,6 +82,8 @@ class ColorbarTools:
 ##                          } 
 class Default_color_engine:
     
+    ## \name default Init method
+    ## @{
     
     def __init__(self, coloring_parser):
         # coloring_parser gathers the coloring data for all the residues from all the chains in one single dictionary : coloring_value
@@ -94,7 +96,10 @@ class Default_color_engine:
         self.all_coloring_values_min = 0.0
         self.all_coloring_values_max = 0.0
     
+    ## @}
+    ## \name Restricts the coloring data gathered by the coloring_parser (containing the coloring data for every residue from every record) to the residues of interest
     
+    ## Handle the call to the different subfunctions
     def apply_coloring(self, MCGP):
         self.extract_coloring_value_MCGP(MCGP) # Create a map coloring_value for each record, contains the restriction of self.all_coloring_values to the residues of this record
         self.initialize_cmap()
@@ -322,7 +327,8 @@ class Delta_ASA_coloring_parser:
             print('Extracting accessible surface area (asa) from the xml files')
         self.all_coloring_values = defaultdict(dict) # {pdbid : {chain_name : {resid:asa},...} ,...}
         # to parse : sbl-vorlume-pdb__radius_water_1dot4__f_6crw__alpha_0__sample_eps_1__residues_volume.xml
-        re_filename = re.compile("__f_([\w]+)__alpha")
+        #re_filename = re.compile("__f_([\w]+)__alpha")
+        re_filename = re.compile("pdbid_([\w]+)_chains_[\w]+__")
         for r, d, f in os.walk(self.vdir):
             for ifn in f:
                 if 'residues_volume.xml' in ifn:
@@ -352,6 +358,7 @@ class Delta_ASA_coloring_parser:
                                 self.all_coloring_values[pdbid][chain][res_id] = asa_res_id
                         if self.verbose in [1, 3]:
                             print("Accessible surface area for chain %s from file %s is %s " %(chain, pdbid, self.all_coloring_values[pdbid][chain]))
+                            
                             
 ####################################################################
 class Delta_ASA_color_engine(Default_color_engine):
