@@ -327,13 +327,15 @@ class Delta_ASA_coloring_parser:
             print('Extracting accessible surface area (asa) from the xml files')
         self.all_coloring_values = defaultdict(dict) # {pdbid : {chain_name : {resid:asa},...} ,...}
         # to parse : sbl-vorlume-pdb__radius_water_1dot4__f_6crw__alpha_0__sample_eps_1__residues_volume.xml
-        #re_filename = re.compile("__f_([\w]+)__alpha")
+        #re_filename = re.compile("__f_([\w]+)__alpha") # old
+        #re_filename = re.compile("__f_([\w]+)__chains_([\w]+)__alpha") # future
         re_filename = re.compile("pdbid_([\w]+)_chains_[\w]+__")
         for r, d, f in os.walk(self.vdir):
             for ifn in f:
                 if 'residues_volume.xml' in ifn:
                     rem = re_filename.search(ifn)
                     if rem:
+                        #pdbid, chains = rem.group(1), rem.group(2)
                         pdbid = rem.group(1)
                         try:
                             assert len(pdbid) > 0 
