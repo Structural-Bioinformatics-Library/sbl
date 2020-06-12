@@ -150,8 +150,9 @@ class MISA_input_specification_parser:
             print('sbl-vorlume-pdb.exe not in PATH')
         for list_indiv_partners in intervor_partner2individual_partner.values():
             for pdbid, chains in list_indiv_partners:
-                output_prefix = 'pdbid_%s_chains_%s' % (pdbid, chains)
-                cmd = "%s -f %s --load-chains %s -o %s -p %s --directory %s --verbose %s" %(exe, pdb_id2path[pdbid], chains, output_prefix, self.p, self.vdir, str(self.verbose))
+                #output_prefix = 'pdbid_%s_chains_%s' % (pdbid, chains)
+                #cmd = "%s -f %s --load-chains %s -o %s -p %s --directory %s --verbose %s" %(exe, pdb_id2path[pdbid], chains, output_prefix, self.p, self.vdir, str(self.verbose))
+                cmd = "%s -f %s --load-chains %s --output-prefix -p %s --directory %s --verbose %s" %(exe, pdb_id2path[pdbid], chains, self.p, self.vdir, str(self.verbose))
                 if self.verbose in [1,3]:
                     print(cmd)
                 os.system(cmd)

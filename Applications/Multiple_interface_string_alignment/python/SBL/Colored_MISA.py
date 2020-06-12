@@ -81,6 +81,7 @@ class cMCGP_constructor: # Construct from each MCGP one colored MCGP (cMCGP)
 ##                            Create the output files to record all the cMCGP.
 ##                            Input parameters:
 ##                              - verbose : (int) verbosity level
+##                              - prefix : (str) prefix to append at the beginnig of the output files
 ##                              - all_cMCGP : (list)
 ##                              - odir :(str) where to store the output files.
 ##                              - bool_legend : (bool) if True (default), the legend will be displayed.
@@ -89,8 +90,9 @@ class cMCGP_recorder: # Create the output files to record all the cMCGP
     
     ## \name Initialization and run
     ## @{
-    def __init__(self, verbose, all_cMCGP, odir, bool_legend):
+    def __init__(self, verbose, prefix, all_cMCGP, odir, bool_legend):
         self.verbose         = verbose
+        self.prefix          = prefix
         self.all_cMCGP       = all_cMCGP # All the colored Misa Chain Id Group Processor
         self.odir            = odir # Output directory for the all_coloring files
         self.subodir         = self.odir + "/single-coloring-figures"
@@ -169,7 +171,7 @@ class cMCGP_recorder: # Create the output files to record all the cMCGP
         legend.append('<i>Legend for the amino acids (aa) encoding :</i>\n \n For aa not at the interface :\n   <b>_</b>  if aa is missing\n   <b>-</b> if aa is present\n \n For aa at the interface :\n   <b>*</b>  if aa is missing\n   <b>X</b> if consensus aa (= most frequent among the bound structures, and in case of tie the first by alphabetical order)\n   <b>x</b>  otherwise \n   <i>(For bound structure files only) : </i>\n   <b><i>x</i></b> or <b><i>X</i></b>  if the aa is part of the consensus interface but not part of the interface of this file \n \n')   
         
         # Record the generic legend, as well as the header, the ender and the prefix (for the filename) for the all_coloring display. (They are in common for all the MISA_chain_id)
-        self.all_coloring_displays['prefix'] = cMCGP.MCGP.prefix
+        self.all_coloring_displays['prefix'] = self.prefix
         self.all_coloring_displays['header'] = "".join(header)
         self.all_coloring_displays['legend'] = "".join(legend)
         self.all_coloring_displays['ender']  = ender
@@ -290,7 +292,7 @@ class cMCGP_recorder: # Create the output files to record all the cMCGP
         
         # Record the colored MCGP as a single coloring .html file
         
-        title = '%s-%s_string_alignment_interface_coloring_%s' % (cMCGP.MCGP.prefix, cMCGP.MCGP.MISA_chain_id, cMCGP.color_engine.coloring)
+        title = '%s-%s_string_alignment_interface_coloring_%s' % (self.prefix, cMCGP.MCGP.MISA_chain_id, cMCGP.color_engine.coloring)
         header, ender = self.header_html(cMCGP)
         html_one_coloring = [header] + [html_body_string] + [ender]
         self.create_html(self.subodir, title, html_one_coloring)
@@ -311,7 +313,7 @@ class cMCGP_recorder: # Create the output files to record all the cMCGP
         
         """
         # To get the same splitted display as the .pdf file, but in .html format
-        with open("%s/%s-%s_splitted_string_alignment_interface.html" % (self.odir, cMCGP.MCGP.prefix, cMCGP.MCGP.MISA_chain_id), 'w') as html_file:
+        with open("%s/%s-%s_splitted_string_alignment_interface.html" % (self.odir, self.prefix, cMCGP.MCGP.MISA_chain_id), 'w') as html_file:
             html_file.write("".join(html_one_coloring))
         """
 
@@ -339,7 +341,7 @@ class cMCGP_recorder: # Create the output files to record all the cMCGP
             for coloring in colorings:
                 html_all_coloring.append("\n".join(self.all_coloring_displays[MISA_chain_id][coloring])) # self.all_coloring_displays[MISA_chain_id][coloring] = [color_legend, html_body_string]
             html_all_coloring.append(self.all_coloring_displays['ender'])
-            title = '%s-%s' % (self.all_coloring_displays['prefix'], MISA_chain_id)
+            title = '%s-%s' % (MISA_chain_id, self.all_coloring_displays['prefix'])
             self.create_html(self.odir, title, html_all_coloring)
 
              

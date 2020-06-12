@@ -64,7 +64,7 @@ class MISA_project:
         self.all_cMCGP    = cMCGP_constructor.run()
         
         # Record the colored MISA_chainid_group_processor in both .pdf and .html formats
-        cMCGP_recorder    = cMISA.cMCGP_recorder(self.verbose, self.all_cMCGP, self.odir, self.bool_legend)
+        cMCGP_recorder    = cMISA.cMCGP_recorder(self.verbose, self.prefix, self.all_cMCGP, self.odir, self.bool_legend)
         cMCGP_recorder.run()
         
         # Compute the iRMSD from the MISA_chainid_group_processor

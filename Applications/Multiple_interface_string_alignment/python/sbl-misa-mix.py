@@ -18,6 +18,8 @@ class MISA_mix:
     ## @{
     def __init__(self, args):
         self.verbose = args.verbose # (int)
+        #self.ifile   = args.mix_ifile # path to the mix-ifile
+        #self.prefix  = args.prefix # (str) prefix to append at the beginning of the filename
         self.d       = args.d # directory where the files are located '../data/results'
         self.odir    = args.odir # directory to store the output figure '../data/results'
         self.m       = args.m # MISA_chain_id to mix ['RBD-1', 'RBD-2', ...]
@@ -34,7 +36,34 @@ class MISA_mix:
                         for subdir_root, subdirs, subfilenames in os.walk(os.path.join(dir_root, "single-coloring-figures")):
                             self.parse_html_files_from_directory(subdir_root, subfilenames)
         self.create_mixed_fig()
-                              
+    
+    
+    ## Parse the input file containing the specs of the figure
+    def parse_mix_ifile(self):
+        with open(self.mix_ifile, 'r') as mix_ifile:
+            lines = mix_ifile.readlines()
+            try:
+                assert len(lines) > 0   
+            except:
+                print('Problem in the reading of the mix-ifile')
+                sys.exit()
+            for line in lines:
+                if line[0] != '\n':
+                    if not re.search("^#", line): # Comment
+                        if re.search("^localisation", line):
+                            re_localisation = re.compile("\([\w, -._]+\)")
+                            rem_loc = re_localisation.search(line)
+                            if rem_loc:
+                                if self.verbose in [1,3]:
+                                    print('localisation found ', rem.group(1))
+                                re_ = re.compile("([\w\-\.\/]+)[\s\,]+")
+                                list_localisations = re.findall("\(\s*([\w\-\.\/]+[\s\,]+)\s*\)", line)
+                                for localisation in list_localisations:
+                                    localisation = localisation.split(",")
+                                print(localisation)
+                    #re_misa_chain_id = re.compile("^misa_chain_id")
+                    #re_coloring = re.compile("^coloring")
+                    #TODO 
                               
     ## Extract all the data from the directory dir_root matching one of the MISA_chain_id of interest and one of the coloring of interest 
     def parse_html_files_from_directory(self, dir_root, filenames):

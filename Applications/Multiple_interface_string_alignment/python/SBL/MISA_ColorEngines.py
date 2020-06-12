@@ -147,7 +147,7 @@ class Default_color_engine:
         self.cmap          = ColorbarTools.darken_colorbar(mpl.cm.autumn.reversed(), darkness_parameter)
     
     
-    ## Return a string containing the coloring associated to the BSA
+    ## Return a string containing the coloring associated to the colorbar
     def create_coloring_legend(self):
         # Then create a tuple containing the data for the coloring legend : (cmap, colorbar_min_extremity, colorbar_max_extremity, associated_legend)
         colorbar_min_extremity    = self.all_coloring_values_min
@@ -301,15 +301,40 @@ class BSA_color_engine(Default_color_engine):
         MCGP.all_records = [record for record in MCGP.all_records if record.bound]
         for record in MCGP.all_records:
             self.add_coloring_to_record(record)
+        self.compute_total_bsa(MCGP)
+            
+    ## For each residue sum the BSA over all the residues at the interface
+    def compute_total_bsa(self, MCGP):
+        total_bsa_per_record = [] # ["record_name : bsa = X", ".."]
+        for record in MCGP.all_records:
+            total_bsa = 0
+            for resid in record.res_interface_index:
+                try : # If it's a numerical value
+                    total_bsa += record.coloring_value[resid]
+                except: # Unkown value
+                    pass
+            total_bsa_per_record.append("%s : total bsa = %s A^2" % (record.name, str(total_bsa)))
+        nb_displayed_bsa_per_line = 2
+        total_bsa_legend = []
+        for i, record_bsa_legend in enumerate(total_bsa_per_record):
+            if i % nb_displayed_bsa_per_line == 0 and i > 0:
+                total_bsa_legend.append("\n")
+            total_bsa_legend.append(" | ")
+            total_bsa_legend.append(record_bsa_legend)
+        self.total_bsa_legend = "".join(total_bsa_legend)
+            
 
     
-    #def convert_coloring_value_to_color(self, MCGP):
-        #for record in MCGP.all_records:
-            #record.color = {}
-            #for resid in record.present_res:
-                #record.color[resid] = self.color_letter(record.coloring_value[resid])
-            #for resid in record.missing_res:
-                #record.color[resid] = self.color_letter(record.coloring_value[resid])
+    ## Return a string containing the coloring associated to the BSA
+    def create_coloring_legend(self):
+        # Then create a tuple containing the data for the coloring legend : (cmap, colorbar_min_extremity, colorbar_max_extremity, associated_legend)
+        colorbar_min_extremity    = self.all_coloring_values_min
+        colorbar_max_extremity    = self.all_coloring_values_max
+        cmap_legend               = self.legend
+        colorbar_parameters_tuple = (self.cmap, colorbar_min_extremity, colorbar_max_extremity, cmap_legend)
+        colorbar_legend           = ColorbarTools.colorbar_legend(self.coloring, [colorbar_parameters_tuple]) # Argument is a list of tuples
+        coloring_legend           = "\n".join([colorbar_legend, self.total_bsa_legend])
+        return coloring_legend
                 
         
 ####################################################################
@@ -328,8 +353,8 @@ class Delta_ASA_coloring_parser:
         self.all_coloring_values = defaultdict(dict) # {pdbid : {chain_name : {resid:asa},...} ,...}
         # to parse : sbl-vorlume-pdb__radius_water_1dot4__f_6crw__alpha_0__sample_eps_1__residues_volume.xml
         #re_filename = re.compile("__f_([\w]+)__alpha") # old
-        #re_filename = re.compile("__f_([\w]+)__chains_([\w]+)__alpha") # future
-        re_filename = re.compile("pdbid_([\w]+)_chains_[\w]+__")
+        re_filename = re.compile("__f_([\w]+)__loaded_chains_([\w]+)__alpha") # future
+        #re_filename = re.compile("pdbid_([\w]+)_chains_[\w]+__")
         for r, d, f in os.walk(self.vdir):
             for ifn in f:
                 if 'residues_volume.xml' in ifn:
