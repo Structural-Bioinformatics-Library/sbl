@@ -943,9 +943,13 @@ namespace SBL
       if(Self::s_file_name_list.compare("") != 0)
 	prefix_oss << this->get_output_prefix(Self::s_file_name_list);
       else
-	for(unsigned i = 0; i < Self::s_file_names.size(); i++)
+	for(unsigned i = 0; i < Self::s_file_names.size(); i++){
 	  prefix_oss << this->get_output_prefix(Self::s_file_names[i]);
-	      
+	  // xfc: added for for project on Multiple Interface String  Alignment MISA
+	  if  (get_loaded_chains(i) != "")
+	    prefix_oss << "_loaded_chains_" + get_loaded_chains(i) + "_";
+	  }
+
       if(Self::s_no_load_water)
 	prefix_oss << "_no_water_";
       if(Self::s_load_hetatms)
