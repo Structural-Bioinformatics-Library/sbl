@@ -118,7 +118,7 @@ class Default_color_engine:
             print('extract %s coloring for %s' % (self.coloring, record.name))
         record.coloring_value = {} # coloring[resid] = coloring_value
         for resid in record.present_res:
-            if (resid in record.res_interface_index) or (resid in record.diff_interface_res) or if self.coloring == 'SSE': # We color only the residue at the interface for more readibility
+            if (resid in record.res_interface_index) or (resid in record.diff_interface_res) or (self.coloring == 'SSE'): # We color only the residue at the interface for more readibility
                 try: # If the residue has a coloring value
                     record.coloring_value[resid] = self.all_coloring_values[record.pdbid][record.chain][resid]
                     if isinstance(record.coloring_value[resid], numbers.Number): # If the coloring_values is numerical, we update the extreme coloring values
