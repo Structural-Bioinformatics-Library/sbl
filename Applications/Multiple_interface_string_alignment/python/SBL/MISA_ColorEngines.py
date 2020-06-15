@@ -313,14 +313,19 @@ class BSA_color_engine(Default_color_engine):
                     total_bsa += record.coloring_value[resid]
                 except: # Unkown value
                     pass
-            total_bsa_per_record.append("%s : total bsa = %s A^2" % (record.name, str(total_bsa)))
+            total_bsa_per_record.append("%s : total bsa = %.2f A^2 " % (record.name, total_bsa))
         nb_displayed_bsa_per_line = 2
         total_bsa_legend = []
         for i, record_bsa_legend in enumerate(total_bsa_per_record):
             if i % nb_displayed_bsa_per_line == 0 and i > 0:
                 total_bsa_legend.append("\n")
-            total_bsa_legend.append(" | ")
+            total_bsa_legend.append("| ")
             total_bsa_legend.append(record_bsa_legend)
+            
+        # Carriage return after the display of the total_bsa
+        if total_bsa_legend[-1] != "\n":
+            total_bsa_legend.append("\n")
+        
         self.total_bsa_legend = "".join(total_bsa_legend)
             
 

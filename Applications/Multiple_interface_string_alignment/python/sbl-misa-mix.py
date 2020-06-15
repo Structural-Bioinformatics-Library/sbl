@@ -18,15 +18,16 @@ class MISA_mix:
     ## @{
     def __init__(self, args):
         self.verbose = args.verbose # (int)
-        #self.ifile   = args.mix_ifile # path to the mix-ifile
+        self.mix_ifile   = args.mix_ifile # path to the mix-ifile
         #self.prefix  = args.prefix # (str) prefix to append at the beginning of the filename
-        self.d       = args.d # directory where the files are located '../data/results'
+        self.d       = [] # directory where the files are located '../data/results'
         self.odir    = args.odir # directory to store the output figure '../data/results'
-        self.m       = args.m # MISA_chain_id to mix ['RBD-1', 'RBD-2', ...]
-        self.c       = args.c # coloring to display ['BSA',...]
+        self.m       = [] # MISA_chain_id to mix ['RBD-1', 'RBD-2', ...]
+        self.c       = [] # coloring to display ['BSA',...]
     
     
     def run(self):
+        self.parse_mix_ifile()
         self.mixed_html = defaultdict(list) # self.mixed_html = {'header':header,'legend':legend,'MISA_chain_id1':body_MISA_chain_id1,...,'ender':ender}
         for directory in self.d:
             for dir_root, dirs, filenames in os.walk(directory):
@@ -42,28 +43,37 @@ class MISA_mix:
     def parse_mix_ifile(self):
         with open(self.mix_ifile, 'r') as mix_ifile:
             lines = mix_ifile.readlines()
-            try:
-                assert len(lines) > 0   
-            except:
-                print('Problem in the reading of the mix-ifile')
-                sys.exit()
             for line in lines:
                 if line[0] != '\n':
-                    if not re.search("^#", line): # Comment
+                    if not re.search("^#", line): # Otherwise it's a comment
+                        
+                        # Extract the localisation
                         if re.search("^localisation", line):
-                            re_localisation = re.compile("\([\w, -._]+\)")
-                            rem_loc = re_localisation.search(line)
-                            if rem_loc:
+                            re_all_localisations = re.findall("\(([\w,\-\.\_\/\s\,]+)\)", line) # localisation (../data/pre-figures-MISA/fig1/MISA, ../data/MISA2 )
+                            if len(re_all_localisations) > 0:
+                                list_localisations = re.findall("\s*([\w\-\.\/]+)[\s\,]*", re_all_localisations[0]) # ./data/MISA1, ./data/MISA2
                                 if self.verbose in [1,3]:
-                                    print('localisation found ', rem.group(1))
-                                re_ = re.compile("([\w\-\.\/]+)[\s\,]+")
-                                list_localisations = re.findall("\(\s*([\w\-\.\/]+[\s\,]+)\s*\)", line)
-                                for localisation in list_localisations:
-                                    localisation = localisation.split(",")
-                                print(localisation)
-                    #re_misa_chain_id = re.compile("^misa_chain_id")
-                    #re_coloring = re.compile("^coloring")
-                    #TODO 
+                                    print('Directory where to find the individual figures : ', list_localisations)
+                                self.d = list_localisations
+
+                        # Extract the MISA_chain_ids
+                        if re.search("^misa_chain_id", line):
+                            re_all_misa_chain_ids = re.findall("\(([\w,\-\.\_\/\s\,]+)\)", line) # misa_chain_id (SARS-CoV-1-RBD, SARS-CoV-2-RBD)
+                            if len(re_all_misa_chain_ids) > 0:
+                                list_misa_chain_ids = re.findall("\s*([\w\-\.\/]+)[\s\,]*", re_all_misa_chain_ids[0]) # SARS-CoV-1-RBD, SARS-CoV-2-RBD
+                                if self.verbose in [1,3]:
+                                    print('MISA chain ids of interest : ', list_misa_chain_ids)
+                                self.m = list_misa_chain_ids
+                                    
+                        # Extract the coloring of interest
+                        if re.search("^coloring", line):
+                            re_all_colorings = re.findall("\(([\w,\-\.\_\/\s\,]+)\)", line) # coloring (SSE, BSA, Delta_ASA)
+                            if len(re_all_colorings) > 0:
+                                list_colorings = re.findall("\s*([\w\-\.\/]+)[\s\,]*", re_all_colorings[0]) # SSE, BSA, Delta_ASA
+                                if self.verbose in [1,3]:
+                                    print('Colorings of interest : ', list_colorings)
+                                self.c = list_colorings
+
                               
     ## Extract all the data from the directory dir_root matching one of the MISA_chain_id of interest and one of the coloring of interest 
     def parse_html_files_from_directory(self, dir_root, filenames):
@@ -127,10 +137,11 @@ class MISA_mix:
 parser = ArgumentParser()
 parser.add_argument('--verbose', dest='verbose', nargs='?', metavar='0..3', type=int, choices=range(0, 4), default=0, help='Dump high level statistics : \n 0 (default) : no output get printed \n 1 (run level) : the program prints intermediate statistics on the task performed. \n 2 (final statistics) : the program prints the final statistics. \n 3 (all, implicit behavior if -v is used) : run level + final statistics.')
 parser.add_argument('-v', dest='max_verbose', default=False, action='store_true')
-parser.add_argument('-d', action='append', help="Directory containing the MISA files to mix. Might be passed several times (Example : -d ../data1 -d ../data2). WARNING : the MISA_chain_id from the files located in any of these directories should be mutually exclusive (if one is 'RBD' and another one is 'SARS-CoV-1-RBD', which contains 'RBD', it will create problems).")
+#parser.add_argument('-d', action='append', help="Directory containing the MISA files to mix. Might be passed several times (Example : -d ../data1 -d ../data2). WARNING : the MISA_chain_id from the files located in any of these directories should be mutually exclusive (if one is 'RBD' and another one is 'SARS-CoV-1-RBD', which contains 'RBD', it will create problems).")
 parser.add_argument('-odir', default='.', help="Directory where to create the new figure.")
-parser.add_argument('-m', action='append', help="MISA_chain_id to display. Example : -m SARS-CoV-1-RBD -m SARS-CoV-2-RBD. The data will come from the single coloring files (thus, the directory containing the single coloring files should be passed as argument).")
-parser.add_argument('-c', nargs='+', help="Coloring to display, among SSE, BSA, Delta_ASA and B_factor. Example : -c SSE B_factor")
+#parser.add_argument('-m', action='append', help="MISA_chain_id to display. Example : -m SARS-CoV-1-RBD -m SARS-CoV-2-RBD. The data will come from the single coloring files (thus, the directory containing the single coloring files should be passed as argument).")
+#parser.add_argument('-c', nargs='+', help="Coloring to display, among SSE, BSA, Delta_ASA and B_factor. Example : -c SSE B_factor")
+parser.add_argument('-mix_ifile', default='""', help="Path to the spec file for the mixed figure")
 
 args = parser.parse_args()
 if args.max_verbose:
