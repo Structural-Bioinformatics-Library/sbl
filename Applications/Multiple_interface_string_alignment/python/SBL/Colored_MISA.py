@@ -259,7 +259,7 @@ class cMCGP_recorder: # Create the output files to record all the cMCGP
             if record.name in to_print_record_names:
                 if display_names:
                     record_print = "%s with res :%s" %(record.name, str(record.resolution))
-                    html_one_coloring.append('<span id="resid">%s A%s</span>' %(record_print, dic_between_space[record_print]))
+                    html_one_coloring.append('<span id="resid">%s Å%s</span>' %(record_print, dic_between_space[record_print]))
                 html_one_coloring.append("<b>%s</b>\n" % self.translated_sequence(record, begin_idx, end_idx))
                 if record.name in cMCGP.equal_records.keys():
                     if display_names:

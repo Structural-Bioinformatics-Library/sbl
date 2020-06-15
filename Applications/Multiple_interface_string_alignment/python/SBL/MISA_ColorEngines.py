@@ -293,7 +293,7 @@ class BSA_color_engine(Default_color_engine):
     def __init__(self, coloring_parser):
         Default_color_engine.__init__(self, coloring_parser)
         self.coloring       = 'BSA'
-        self.legend         = 'Buried Surface Area (BSA) (in A^2)'
+        self.legend         = 'Buried Surface Area (BSA) (in Å<sup>2</sup>)'
     
     
     def extract_coloring_value_MCGP(self, MCGP):
@@ -313,7 +313,7 @@ class BSA_color_engine(Default_color_engine):
                     total_bsa += record.coloring_value[resid]
                 except: # Unkown value
                     pass
-            total_bsa_per_record.append("%s : total bsa = %.2f A^2 " % (record.name, total_bsa))
+            total_bsa_per_record.append("%s : total bsa = %.2f Å<sup>2</sup> " % (record.name, total_bsa))
         nb_displayed_bsa_per_line = 2
         total_bsa_legend = []
         for i, record_bsa_legend in enumerate(total_bsa_per_record):
@@ -338,6 +338,7 @@ class BSA_color_engine(Default_color_engine):
         cmap_legend               = self.legend
         colorbar_parameters_tuple = (self.cmap, colorbar_min_extremity, colorbar_max_extremity, cmap_legend)
         colorbar_legend           = ColorbarTools.colorbar_legend(self.coloring, [colorbar_parameters_tuple]) # Argument is a list of tuples
+        colorbar_legend           = colorbar_legend[:-2] # To suppress the '\n\n'
         coloring_legend           = "\n".join([colorbar_legend, self.total_bsa_legend])
         return coloring_legend
                 
@@ -399,7 +400,7 @@ class Delta_ASA_color_engine(Default_color_engine):
     def __init__(self, coloring_parser):
         Default_color_engine.__init__(self, coloring_parser)
         self.coloring       = 'Delta_ASA'
-        self.legend         = 'Delta_ASA coloring (A^2)'
+        self.legend         = 'Delta_ASA coloring (Å<sup>2</sup>)'
         self.min_asa        = 0.0
         self.max_asa        = 0.0
         self.min_delta_asa  = 0.0
@@ -493,14 +494,14 @@ class Delta_ASA_color_engine(Default_color_engine):
         # Create the associated tuple for displaying the legend: (cmap, colorbar_min_extremity, colorbar_max_extremity, associated_legend)
         colorbar_d_asa_min_extremity    = self.min_delta_asa
         colorbar_d_asa_max_extremity    = self.max_delta_asa
-        cmap_d_asa_legend               = 'Bound structures : <span style="color: %s; -webkit-print-color-adjust: exact;">In light grey residues in bound structure for which miss corresponding ASA values in the unbound structures</span>\n Per residue i, delta_ASA = ASA[i] - mean(ASA[i]) (mean is computed using the unbound structures) (in A^2)\n' % mpl.colors.to_hex('darkgrey')
+        cmap_d_asa_legend               = 'Bound structures : <span style="color: %s; -webkit-print-color-adjust: exact;">In light grey residues in bound structure for which miss corresponding ASA values in the unbound structures</span>\n Per residue i, delta_ASA = ASA[i] - mean(ASA[i]) (mean is computed using the unbound structures) (in Å<sup>2</sup>)\n' % mpl.colors.to_hex('darkgrey')
         colorbar_d_asa_parameters_tuple = (self.cmap_d_asa, colorbar_d_asa_min_extremity, colorbar_d_asa_max_extremity, cmap_d_asa_legend)
         
         # Second the coloring associated to ASA (unbound structures)
         # Create the associated tuple for displaying the legend: (cmap, colorbar_min_extremity, colorbar_max_extremity, associated_legend)
         colorbar_asa_min_extremity      = self.min_asa
         colorbar_asa_max_extremity      = self.max_asa
-        cmap_asa_legend                 = 'Unbound structures : Accessible Surface Area (ASA) (in A^2)'
+        cmap_asa_legend                 = 'Unbound structures : Accessible Surface Area (ASA) (in Å<sup>2</sup>)'
         colorbar_asa_parameters_tuple   = (self.cmap_asa, colorbar_asa_min_extremity, colorbar_asa_max_extremity, cmap_asa_legend)
         
         # Third, create the legend
@@ -593,7 +594,7 @@ class B_factor_color_engine(Default_color_engine):
     def __init__(self, coloring_parser):
         Default_color_engine.__init__(self, coloring_parser)
         self.coloring           = 'B_factor'
-        self.legend             = 'B-Factor (in A^2)'
+        self.legend             = 'B-Factor (in Å<sup>2</sup>)'
         self.normalize_b_factor = coloring_parser.normalize_b_factor
         
         

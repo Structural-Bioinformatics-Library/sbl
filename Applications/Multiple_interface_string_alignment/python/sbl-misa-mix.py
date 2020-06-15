@@ -19,7 +19,7 @@ class MISA_mix:
     def __init__(self, args):
         self.verbose = args.verbose # (int)
         self.mix_ifile   = args.mix_ifile # path to the mix-ifile
-        #self.prefix  = args.prefix # (str) prefix to append at the beginning of the filename
+        self.prefix  = args.prefix # (str) prefix to append at the beginning of the filename
         self.d       = [] # directory where the files are located '../data/results'
         self.odir    = args.odir # directory to store the output figure '../data/results'
         self.m       = [] # MISA_chain_id to mix ['RBD-1', 'RBD-2', ...]
@@ -123,7 +123,7 @@ class MISA_mix:
                 mixed_fig.append('\n<div style="width: 200px;  padding-top:10px; padding-bottom:10px;border: 1px solid #A0A0A0; text-align: center;background: #C0C0C0;">%s</div>' % MISA_chain_id) # Put the MISA chain id in a frame
                 mixed_fig.append("".join(self.mixed_html[all_tags_one_coloring[MISA_chain_id]]))
         mixed_fig.append(self.mixed_html['ender']) 
-        title = "_".join(self.c) + "_" + "_".join(self.m) + "_" + "mixed_figure"
+        title = self.prefix + "_" + "_".join(self.c) + "_" + "_".join(self.m) + "_" + "mixed_figure"
         try:
             with open("%s/%s.html" % (self.odir, title), 'w') as html_file:
                 html_file.write("".join(mixed_fig))
@@ -142,6 +142,7 @@ parser.add_argument('-odir', default='.', help="Directory where to create the ne
 #parser.add_argument('-m', action='append', help="MISA_chain_id to display. Example : -m SARS-CoV-1-RBD -m SARS-CoV-2-RBD. The data will come from the single coloring files (thus, the directory containing the single coloring files should be passed as argument).")
 #parser.add_argument('-c', nargs='+', help="Coloring to display, among SSE, BSA, Delta_ASA and B_factor. Example : -c SSE B_factor")
 parser.add_argument('-mix_ifile', default='""', help="Path to the spec file for the mixed figure")
+parser.add_argument('-prefix', default='""', help="Prefix to append at the beginning of the figure filename")
 
 args = parser.parse_args()
 if args.max_verbose:
