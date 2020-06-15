@@ -46,9 +46,9 @@ class MISA_input_specification_parser:
         self.p              = p # occupancy policy, str between '1' and '5'        
     
     ## Parse the ifile and return four python dictionaries file_specs, bound_pdb_complexes and pdb_id2path
-    ## file_specs[('6yla', 'b')] = [('antibody', 'H', 'heavy', 'heavychain'), ('antibody', 'L', 'light', 'lightchain') ('spike', 'E', 'rbd', 'rbm')... ], with bound_status = 'b' (for 'bound') if there is more than one different intervor_partner (here 'spike' and 'antibody' on the corresponding line of ifile, and bound_status = 'u' otherwise.
-    ## bound_pdb_complexes['6yla'] = [{'antibody': 'HL', 'rbd' : 'E'},{'antibody': 'BC', 'rbd' : 'A'}...] (to handle cases when the same .pdb file contains several complexes)
-    ## unbound_pdb_complexes['xxxx'] = [{'antibody': EF},{'antibody': LM}...]
+    ## file_specs[('6yla', 'b')] = [('A', 'H', 'heavy', 'heavychain'), ('A', 'L', 'light', 'lightchain') ('spike', 'E', 'rbd', 'rbm')... ], with bound_status = 'b' (for 'bound') if there is more than one different intervor_partner (here 'spike' and 'A' on the corresponding line of ifile, and bound_status = 'u' otherwise.
+    ## bound_pdb_complexes['6yla'] = [{'A': 'HL', 'rbd' : 'E'},{'A': 'BC', 'rbd' : 'A'}...] (to handle cases when the same .pdb file contains several complexes)
+    ## unbound_pdb_complexes['xxxx'] = [{'A': EF},{'A': LM}...]
     ## pdb_id2path['6lzg'] = '../data/pdb-data/6lzg.pdb'
     ## windows['rbd'] = (410, 523)
     def parse_txt(self):
@@ -166,12 +166,19 @@ class MISA_input_specification_parser:
             print('Extracting valid complexes for the vorlume computation')
         # First get all the different intervor partners
         all_intervor_partners = set([]) # set containing all the different intervor partners
-        for value in file_specs.values(): # value = [('antibody', 'H', 'heavy', 'heavychain'), ('antibody', 'L', 'light', 'lightchain') ('spike', 'E', 'rbd', 'rbm')... ]
-            for chain_spec in value: # ('antibody', 'H', 'heavy', 'heavychain')
-                all_intervor_partners.add(chain_spec[0])
+        #all_intervor_partners = defaultdict(list) # all_intervor_partners['heavy'] = [('A', 'A-heavy-light']
+        for value in file_specs.values(): # value = [('A', 'H', 'heavy', 'heavychain'), ('A', 'L', 'light', 'lightchain') ('B', 'E', 'rbd', 'rbm')... ]
+            # First we gather all the MISA_chain_id associated to each intervor partner
+            #intervor_partners_from_line = defaultdict(list)
+            for chain_spec in value: # ('A', 'H', 'heavy', 'heavychain')
+                all_intervor_partners.add(chain_spec[0]) # Common identifier for homologous intervor partners : A-heavy-light ; the intervor partner and the associated misa chain id in alphabetical order
+                #intervor_partners_from_line[chain_spec[0]].append(chain_spec[2])
+            #for intervor_partner, misa_chain_id in intervor_partners_from_line.items():
+                #all_intervor_partners.add("%s-%s" % (chain_spec[0], "-".join(sorted(misa_chain_id)))) # 
+                #all_intervor_partners.add("%s-%s" % (chain_spec[0], chain_spec[2])) # Common identifier for homologous intervor partners : A-heavy-light ; the intervor partner and the associated misa chain id in alphabetical order
                 
         # Then, for each intervor partner, gather all the "individual complexes" corresponding to him. 
-        # For example, if the intervor partner is 'antibody', it will be all the couple of heavy-light chains
+        # For example, if the intervor partner is 'A-he', it will be all the couple of heavy-light chains
         intervor_partner2individual_partner = defaultdict(list)
         for intervor_partner in all_intervor_partners:
             print('intervor_partner',intervor_partner)
@@ -180,7 +187,7 @@ class MISA_input_specification_parser:
                 print('list_pdb_complex', list_pdb_complex)
                 for pdb_complex in list_pdb_complex:
                     print('pdb_complex',pdb_complex)
-                    # pdb_complex = {'antibody': 'HL', 'rbd' : 'E'}
+                    # pdb_complex = {'A': 'HL', 'rbd' : 'E'}
                     for intervor_partner_complex, chains in pdb_complex.items():
                         print('intervor_partner_complex', intervor_partner_complex)
                         print('chains', chains)
@@ -189,7 +196,7 @@ class MISA_input_specification_parser:
                             intervor_partner2individual_partner[intervor_partner].append((pdbid, chains))
             for pdbid, list_pdb_complex in unbound_pdb_complexes.items():
                 for pdb_complex in list_pdb_complex:
-                    # pdb_complex = {'antibody': 'HL', 'rbd' : 'E'}
+                    # pdb_complex = {'A': 'HL', 'rbd' : 'E'}
                     for intervor_partner_complex, chains in pdb_complex.items():
                         if intervor_partner_complex == intervor_partner:
                             intervor_partner2individual_partner[intervor_partner].append((pdbid, chains))
@@ -259,13 +266,15 @@ class Intervor_output_parser:
         self.pdbid = pdbid # '6yla'
         self.bound_pdb_complexes = [] # [{A: 'HL', 'B' : 'E'}, {A: 'BC', 'B' : 'A'}] (6yla.pdb contains two homologous complexes)
         self.chainid2chain = defaultdict(list) # chainid2chain['heavy'] = ['H','B']
-        self.chain2intervor_partner = {} # chain2intervor_partner['H'] = (A, heavy)
+        self.chain2chainid = defaultdict(list) # chain2chainid['H'] = heavy
+        #self.chain2intervor_partner = {} # chain2intervor_partner['H'] = (A, heavy)
         self.chain2tag = {} # chain2tag['H'] = 'heavychain'
         self.chain2record = {} # chain2record['H'] = Chain_record_for_interface_string(...)
         for spec in list_specs: # spec = (intervor_partner_id, chain_name, MISA_chain_id, tag)
             self.chainid2chain[spec[2]].append(spec[1])
             self.chain2tag[spec[1]] = spec[3]
-            self.chain2intervor_partner[spec[1]] = (spec[0], spec[2])
+            self.chain2chainid[spec[1]] = spec[2] 
+            #self.chain2intervor_partner[spec[1]] = (spec[0], spec[2])
     ## @}
 
 ########################################################################################
@@ -514,7 +523,8 @@ class MCGP_constructor:
         # Select all the present residues among the residues listed in res_index
         if self.verbose in [1,3]:
             print('Create Chain_record for chain %s for pbdid %s' %(chain, iop.pdbid))
-        MISA_chain_id = iop.chain2intervor_partner[chain][1]
+        #MISA_chain_id = iop.chain2intervor_partner[chain][1]
+        MISA_chain_id  = iop.chain2chainid[chain]
         if MISA_chain_id not in self.to_renumber:
             p = PDBParser(QUIET=True)
             structure = p.get_structure('structure', self.pdb_id2path[iop.pdbid])
@@ -565,9 +575,11 @@ class MCGP_constructor:
     ## Rather than gathering the Chain_record_for_interface_string by complexe (with the IOP), we gather them by MISA_chain_id with the MCGP
     def gather_by_MISA_chain_ids(self):
         # First we recall all the different possible chain ids (A1, A2,..)
-        intervor_partner_MISA_chain_ids = set([iop.chain2intervor_partner[key][1] for iop in self.all_iop for key in iop.chain2intervor_partner.keys()])
-        self.all_MISA_chain_ids = list(intervor_partner_MISA_chain_ids)
+        self.all_MISA_chain_ids = list(set([misa_chain_id for iop in self.all_iop for misa_chain_id in iop.chainid2chain.keys()]))
+        #intervor_partner_MISA_chain_ids = set([iop.chain2intervor_partner[key][1] for iop in self.all_iop for key in iop.chain2intervor_partner.keys()])
+        #self.all_MISA_chain_ids = list(intervor_partner_MISA_chain_ids)
         for MISA_chain_id in self.all_MISA_chain_ids:
+            print('MISA_chain_id', MISA_chain_id)
             if MISA_chain_id in self.windows.keys(): # If the user has specified a special window for the display of the residues
                 MCGP = MISA_chainid_group_processor(MISA_chain_id, self.prefix, self.verbose, self.windows[MISA_chain_id])
             else:
@@ -578,6 +590,7 @@ class MCGP_constructor:
                         if record.MISA_chain_id == MISA_chain_id:
                             MCGP.all_records.append(record)
             self.all_MCGP[MISA_chain_id] = MCGP
+            print(self.all_MCGP)
 
 
 # We extract consensus sequence for each MCGP that doesn't require a renumbering
@@ -595,7 +608,10 @@ class MCGP_constructor:
             for record in iop.chain2record.values():
                 if record.MISA_chain_id not in self.to_renumber:
                     for i,res_id in enumerate(record.res_interface_index):
-                        dic_occurence[record.MISA_chain_id][res_id].append(record.res_interface_seq[i])
+                        try:
+                            dic_occurence[record.MISA_chain_id][res_id].append(record.res_interface_seq[i])
+                        except:
+                            pdb.set_trace()
         # Then we fill dic_consensus from dic_occurence
         for MISA_chain_id in self.all_MISA_chain_ids:
             if MISA_chain_id not in self.to_renumber:
@@ -607,7 +623,8 @@ class MCGP_constructor:
     ## For unbound files, we compare their sequence with the consensus sequence at interface if they are already correctly numbered, and add the newly created Chain_record_for_interface_string(s) to the appropriate MCGP(s)
     def create_unbound_MCGP(self, iop):
         for chain in iop.chain2tag.keys():
-            MISA_chain_id = iop.chain2intervor_partner[chain][1]
+            #MISA_chain_id = iop.chain2intervor_partner[chain][1]
+            MISA_chain_id  = iop.chain2chainid[chain]
             if MISA_chain_id not in self.to_renumber:
                 ref_index = list(self.all_MCGP[MISA_chain_id].dic_consensus.keys()) # [417, ... ]
             else:

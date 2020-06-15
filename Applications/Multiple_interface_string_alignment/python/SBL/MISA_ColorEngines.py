@@ -118,15 +118,18 @@ class Default_color_engine:
             print('extract %s coloring for %s' % (self.coloring, record.name))
         record.coloring_value = {} # coloring[resid] = coloring_value
         for resid in record.present_res:
-            try: # If the residue has a coloring value
-                record.coloring_value[resid] = self.all_coloring_values[record.pdbid][record.chain][resid]
-                if isinstance(record.coloring_value[resid], numbers.Number): # If the coloring_values is numerical, we update the extreme coloring values
-                    if record.coloring_value[resid] > self.all_coloring_values_max:
-                        self.all_coloring_values_max = record.coloring_value[resid]
-                    if record.coloring_value[resid] < self.all_coloring_values_min:
-                        self.all_coloring_values_min = record.coloring_value[resid]
-            except: # If there is a missing coloring value
-                record.coloring_value[resid] = 'N' # For None
+            if resid in record.res_interface_index or in record.diff_interface_res: # We color only the residue at the interface for more readibility
+                try: # If the residue has a coloring value
+                    record.coloring_value[resid] = self.all_coloring_values[record.pdbid][record.chain][resid]
+                    if isinstance(record.coloring_value[resid], numbers.Number): # If the coloring_values is numerical, we update the extreme coloring values
+                        if record.coloring_value[resid] > self.all_coloring_values_max:
+                            self.all_coloring_values_max = record.coloring_value[resid]
+                        if record.coloring_value[resid] < self.all_coloring_values_min:
+                            self.all_coloring_values_min = record.coloring_value[resid]
+                except: # If there is a missing coloring value
+                    record.coloring_value[resid] = 'N' # For None
+            else:
+                record.coloring_value[resid] = 'N' 
         for resid in record.missing_res:
             record.coloring_value[resid] = 'N'
             
@@ -326,8 +329,7 @@ class BSA_color_engine(Default_color_engine):
         if total_bsa_legend[-1] != "\n":
             total_bsa_legend.append("\n")
         
-        self.total_bsa_legend = "".join(total_bsa_legend)
-            
+        self.total_bsa_legend = "".join(total_bsa_legend)            
 
     
     ## Return a string containing the coloring associated to the BSA
@@ -414,6 +416,7 @@ class Delta_ASA_color_engine(Default_color_engine):
             self.add_coloring_to_record(record) 
         self.compute_mean_asa(MCGP) 
         self.compute_delta_asa(MCGP)
+
     
     ## Compute the mean accessible surface area among the different unbound structures, if they do exist
     def compute_mean_asa(self, MCGP):
