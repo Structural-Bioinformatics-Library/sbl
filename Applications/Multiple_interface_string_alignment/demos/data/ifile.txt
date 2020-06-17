@@ -1,4 +1,6 @@
 [rbd, (190,226), (330,427)]
 ./data/6m17.pdb (A, E, rbd, bound) (B, B, ace2, bound)
 ./data/6m17.pdb (A, F, rbd, bound) (B, D, ace2, bound)
-./data/6vyb.pdb (A, A, rbd, unbound) (A, B, rbd, unbound) (A, C, rbd, unbound)
+./data/6vyb.pdb (A, A, rbd, unbound) 
+./data/6vyb.pdb (A, B, rbd, unbound)
+./data/6vyb.pdb (A, C, rbd, unbound)

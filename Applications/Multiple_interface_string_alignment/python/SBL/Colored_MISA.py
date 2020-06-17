@@ -143,7 +143,7 @@ class cMCGP_recorder: # Create the output files to record all the cMCGP
         new_sequence = []
         for idx in range(begin_idx, end_idx):
             color = record.color[idx]
-            if idx in record.diff_interface_res : 
+            if idx in record.diff_interface_res or not record.bound: 
                 new_sequence.append('<i><span style="color: %s; -webkit-print-color-adjust: exact;">%s</span></i>' % (color,record.sequence[idx - record.min_id]))
             else:
                 new_sequence.append('<span style="color: %s; -webkit-print-color-adjust: exact;">%s</span>' % (color,record.sequence[idx - record.min_id]))

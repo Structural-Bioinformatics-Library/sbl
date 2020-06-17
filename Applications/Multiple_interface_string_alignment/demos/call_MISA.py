@@ -5,7 +5,7 @@ from collections import defaultdict
 
 
 def create_string_representation(ifile, idir, pdir, odir, rdir, vdir, prefix, run_intervor, run_vorlume, normalize_b_factor):
-    exe = shutil.which('sbl-multiple-interface-string-alignment.py')
+    exe = shutil.which('sbl-misa.py')
     cmd   = '%s -odir %s -ifile %s -idir %s -pdir %s -rdir %s -vdir %s -prefix %s --verbose 3' % (exe, odir, ifile, idir, pdir, rdir, vdir, prefix )
     if not run_intervor:
         cmd += " --no_intervor"
