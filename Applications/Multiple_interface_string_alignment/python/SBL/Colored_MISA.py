@@ -173,7 +173,7 @@ class cMCGP_recorder: # Create the output files to record all the cMCGP
         # Record the generic legend, as well as the header, the ender and the prefix (for the filename) for the all_coloring display. (They are in common for all the MISA_chain_id)
         self.all_coloring_displays['prefix'] = self.prefix
         self.all_coloring_displays['header'] = "".join(header)
-        self.all_coloring_displays['legend'] = "".join(legend)
+        self.all_coloring_displays['legend'][cMCGP.MCGP.MISA_chain_id] = "".join(legend)
         self.all_coloring_displays['ender']  = ender
         # Record the generic legend for the single coloring display, if bool_legend is True
         if self.bool_legend:
@@ -336,7 +336,7 @@ class cMCGP_recorder: # Create the output files to record all the cMCGP
         # The different MISA_chain_id are all the keys of the dictionary self.all_coloring_displays apart from 'prefix', 'header', 'legend' and 'ender'
         all_MISA_chain_ids = [key for key in list(self.all_coloring_displays.keys()) if key not in ['prefix', 'header', 'legend', 'ender']]
         for MISA_chain_id in all_MISA_chain_ids:
-            html_all_coloring = [self.all_coloring_displays['header'],self.all_coloring_displays['legend']] # A list to record in the right order the different substrings from the all_coloring file.
+            html_all_coloring = [self.all_coloring_displays['header'],self.all_coloring_displays['legend'][MISA_chain_id]] # A list to record in the right order the different substrings from the all_coloring file.
             colorings = list(self.all_coloring_displays[MISA_chain_id].keys()) # Every different coloring method
             for coloring in colorings:
                 html_all_coloring.append("\n".join(self.all_coloring_displays[MISA_chain_id][coloring])) # self.all_coloring_displays[MISA_chain_id][coloring] = [color_legend, html_body_string]

@@ -133,7 +133,10 @@ class MISA_input_specification_parser:
         bound_files   = [pdbid for (pdbid,bound_status) in file_specs.keys() if bound_status == 'b']
         if self.verbose in [1,3]:
             print('files containing bound structures are', bound_files)
-        assert set(list(bound_pdb_complexes.keys())) == set(bound_files)
+        try:
+            assert set(list(bound_pdb_complexes.keys())) == set(bound_files)
+        except:
+            pdb.set_trace()
         for pdbid in bound_files:
             for pdb_complex in bound_pdb_complexes[pdbid]:
                 intervor_partners = list(pdb_complex.keys())
@@ -451,7 +454,7 @@ class MISA_chainid_group_processor:
     ## @{
     
     def __init__(self, MISA_chain_id, prefix, verbose, window=None):
-        self.MISA_chain_id = MISA_chain_id # 'rbd'
+        self.MISA_chain_id = MISA_chain_id # 'rbd_0'
         self.prefix = prefix # Prefix for the output filenames
         self.verbose = verbose # Verbosity (int) between 0 and 3
         self.window = window # [] or [(min_idx, max_idx), ...]
@@ -555,6 +558,7 @@ class MCGP_constructor:
         res_index = [int(res_id) for res_id in res_index]
         iop.bound = True
         return self.create_record_from_res_index(iop, chain, res_index)
+
 
     ## Parse the output of intervor using sbl-intervor-ABW-atomic-interface-string.py, and return an Intervor_output_parser (iop) 
     def parse_intervor_output(self, iop, bound_pdb_complexes):
