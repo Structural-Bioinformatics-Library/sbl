@@ -47,10 +47,10 @@ class MISA_input_specification_parser:
     
     ## Parse the ifile and return four python dictionaries file_specs, bound_pdb_complexes and pdb_id2path
     ## file_specs[('6yla', 'b')] = [('A', 'H', 'heavy', 'heavychain'), ('A', 'L', 'light', 'lightchain') ('spike', 'E', 'rbd', 'rbm')... ], with bound_status = 'b' (for 'bound') if there is more than one different intervor_partner (here 'spike' and 'A' on the corresponding line of ifile, and bound_status = 'u' otherwise.
-    ## bound_pdb_complexes['6yla'] = [{'A': 'HL', 'rbd' : 'E'},{'A': 'BC', 'rbd' : 'A'}...] (to handle cases when the same .pdb file contains several complexes)
-    ## unbound_pdb_complexes['xxxx'] = [{'A': EF},{'A': LM}...]
+    ## bound_pdb_complexes['6yla'] = [{'antibody': 'HL', 'rbd' : 'E'},{'antibody': 'BC', 'rbd' : 'A'}...] (to handle cases when the same .pdb file contains several complexes)
+    ## unbound_pdb_complexes['xxxx'] = [{'antibody': EF},{'antibody': LM}...]
     ## pdb_id2path['6lzg'] = '../data/pdb-data/6lzg.pdb'
-    ## windows['rbd'] = (410, 523)
+    ## windows['rbd_0'] = (410, 523)
     def parse_txt(self):
         if self.verbose in [1,3]:
             print("Parsing ifile")
@@ -170,32 +170,38 @@ class MISA_input_specification_parser:
                 if self.verbose in [1,3]:
                     print(cmd)
                 os.system(cmd)
-        #pdb.set_trace()
-        
-    
-    ## Select only the complete complexes for the vorlume computation
-    #TODO AMÉLIORER EN PRENANT LE MISA CHAIN ID EN COMPTE POUR PLUS DE SPÉCIFICITÉ
-    def valid_vorlume_complexes(self, file_specs, bound_pdb_complexes, unbound_pdb_complexes):
-        if self.verbose in [1, 3]:
-            print('Extracting valid complexes for the vorlume computation')
-        # First get all the different intervor partners
-        all_misa_id = defaultdict(set) # all_misa_id['antibody'] = ['antibody-A0','antibody-A1']
+
+
+    ## Create a map between the misa_ids and the associated misa_chain_ids
+    def extract_misa_chain_ids(self, file_specs):
+        self.misa_id2misa_chain_ids = defaultdict(set) # misa_id2misa_chain_ids['antibody'] = ['antibody-A0','antibody-A1']
         for value in file_specs.values(): # value = [('A', 'H', 'antibody', 'heavychain', 'antibody_0'), ('A', 'L', 'antibody', 'lightchain', 'antibody_1') ('B', 'E', 'rbd', 'rbm', 'rbd_0')... ]
             # First we gather all the MISA_chain_id associated to each intervor partner
             for chain_spec in value: # ('A', 'H', 'antibody', 'heavychain', 'antibody-A0')
-                all_misa_id[chain_spec[2]].add(chain_spec[4])
-
+                self.misa_id2misa_chain_ids[chain_spec[2]].add(chain_spec[4])
                 
+    ## If the provided windows are provided with the MISA id instead of the MISA chain id, the window is attributed to every chain composing the MISA id
+    def adapt_windows(self, windows):
+        original_window_ids = list(windows.keys())
+        for window_id in original_window_ids:
+            for misa_id, misa_chain_ids in self.misa_id2misa_chain_ids.items():
+                if window_id == misa_id: # If the window id is one of the MISA id (and thus not a MISA chain id, as it should be)
+                    for misa_chain_id in misa_chain_ids:
+                        windows[misa_chain_id] = windows[misa_id] # We attribute the window to every misa_chain_id associated to this misa_id
+        return windows
+                
+                
+    ## Select only the complete complexes for the vorlume computation
+    def valid_vorlume_complexes(self, file_specs, bound_pdb_complexes, unbound_pdb_complexes):
+        if self.verbose in [1, 3]:
+            print('Extracting valid complexes for the vorlume computation')
+        
         # Then, for each intervor partner, gather all the "individual complexes" corresponding to him. 
         # For example, if the intervor partner is 'A', it will be all the couple of heavy-light chains
         misa_id2intervor_partners = defaultdict(list)
-        for misa_id in all_misa_id: 
-            #print('misa_id',misa_id)
+        for misa_id in self.misa_id2misa_chain_ids: 
             for pdbid, list_pdb_complex in bound_pdb_complexes.items():
-                #print('pdb_id', MISA_id)
-                #print('list_pdb_complex', list_pdb_complex)
                 for pdb_complex in list_pdb_complex:
-                    # print('pdb_complex',pdb_complex)
                     # pdb_complex = {'antibody': 'HL', 'rbd' : 'E'}
                     for misa_id_complex, chains in pdb_complex.items():
                         print('misa_id_complex', misa_id_complex)
@@ -213,7 +219,7 @@ class MISA_input_specification_parser:
         
         # For each misa_id, we keep only the complete individual complexes (we filter thus by the maximal number of chains among the different individual complexes
         # For the intervor partner, if there was a file containing only the heavy chain, we wouldn't keep it for the vorlume calculation
-        for misa_id in all_misa_id:
+        for misa_id in self.misa_id2misa_chain_ids:
             max_number_of_chain = 0
             for indiv_partner in misa_id2intervor_partners[misa_id]:
                 if len(indiv_partner[1]) > max_number_of_chain:
@@ -231,6 +237,8 @@ class MISA_input_specification_parser:
     ## Parse ifile, parse intervor output data if --no_intervor, otherwise intervor ouput data are (re)computed)
     def run(self):
         file_specs, bound_pdb_complexes, unbound_pdb_complexes, pdb_id2path, windows = self.parse_txt()
+        self.extract_misa_chain_ids(file_specs)
+        windows = self.adapt_windows(windows)
         if self.run_intervor:
             if self.verbose in [1,3]:
                 print('running intervor')
