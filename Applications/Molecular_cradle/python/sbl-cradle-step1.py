@@ -18,8 +18,9 @@ parser.add_option("-f", "--file", dest="ifname", metavar="FILE", help="Process o
 
 (options, args) = parser.parse_args()
 
-
+# Build the options for step1
 options1 = MC1.Molecular_cradle_step1_options(options)
 
+# Launch step1 using these options
 step1 = MC1.Molecular_cradle_step1(options1)
 step1.run()
