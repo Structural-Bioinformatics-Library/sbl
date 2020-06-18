@@ -128,6 +128,11 @@ class Default_color_engine:
                             self.all_coloring_values_min = record.coloring_value[resid]
                 except: # If there is a missing coloring value
                     record.coloring_value[resid] = 'N' # For None
+                    #if self.coloring == 'BSA':
+                        #try:
+                            #print(self.all_coloring_values[record.pdbid][record.chain][resid])
+                        #except:
+                            #pdb.set_trace()
             else:
                 record.coloring_value[resid] = 'N' 
         for resid in record.missing_res:
@@ -256,7 +261,7 @@ class BSA_coloring_parser:
             print('Extracting buried surface area (bsa) from the intervor files')
         self.all_coloring_values = defaultdict(dict) # {pdbid : {chain_name : {resid:bsa},...} ,...}
         # to parse : sbl-intervor-ABW-atomic__radius_water_1dot4__f_6m17__P_E__P_B___alpha_0__AB__buried_surface_area.xml
-        re_filename = re.compile("__f_([\w]+)__P_([A-Z]+)__P_([A-Z]+)")
+        re_filename = re.compile("__f_([\w]+)__p_[\w]+__P_([A-Z]+)__P_([A-Z]+)")
         for r, d, f in os.walk(self.idir):
             for ifn in f:
                 if 'buried_surface_area.xml' in ifn:
@@ -361,7 +366,7 @@ class Delta_ASA_coloring_parser:
         self.all_coloring_values = defaultdict(dict) # {pdbid : {chain_name : {resid:asa},...} ,...}
         # to parse : sbl-vorlume-pdb__radius_water_1dot4__f_6crw__alpha_0__sample_eps_1__residues_volume.xml
         #re_filename = re.compile("__f_([\w]+)__alpha") # old
-        re_filename = re.compile("__f_([\w]+)__loaded_chains_([\w]+)__alpha") # future
+        re_filename = re.compile("__f_([\w]+)__loaded_chains_([\w]+)__p_[\w]+__alpha") 
         #re_filename = re.compile("pdbid_([\w]+)_chains_[\w]+__")
         for r, d, f in os.walk(self.vdir):
             for ifn in f:

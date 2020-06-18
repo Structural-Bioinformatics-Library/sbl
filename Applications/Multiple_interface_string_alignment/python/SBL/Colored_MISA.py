@@ -7,6 +7,7 @@ import math
 import copy
 import itertools
 import os
+import pdb
 
 
 ######################################################################
@@ -66,6 +67,7 @@ class cMCGP_constructor: # Construct from each MCGP one colored MCGP (cMCGP)
             # Initialize the cMCGP with each color_engine
             SSE_MCGP       = Colored_MCGP(copy.deepcopy(MCGP), mce.SSE_color_engine(self.SSE_parser))
             BSA_MCGP       = Colored_MCGP(copy.deepcopy(MCGP), mce.BSA_color_engine(self.BSA_parser))
+            #pdb.set_trace()
             Delta_ASA_MCGP = Colored_MCGP(copy.deepcopy(MCGP), mce.Delta_ASA_color_engine(self.Delta_ASA_parser))
             B_factor_MCGP  = Colored_MCGP(copy.deepcopy(MCGP), mce.B_factor_color_engine(self.B_factor_parser))
             # Apply the coloring to the cMCGP
