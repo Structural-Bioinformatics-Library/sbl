@@ -7,44 +7,43 @@ import math
 import copy
 import itertools
 import os
-import pdb
 
 
 ######################################################################
-##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::Colored_MISA::Colored_MCGP ,
-##                            Store a MISA.MCGP and its associated color_engine to color it.
+##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::Colored_MISA::Colored_MIGP ,
+##                            Store a MISA.MIGP and its associated color_engine to color it.
 ##                            Input parameters:
-##                              - MCGP : instance of MISA.MISA_chainid_group_processor
+##                              - MIGP : instance of MISA.MISA_id_group_processor
 ##                              - color_engine : instance of mce.X_color_engine (with X one of the coloring methods : SSE, B_factor, BSA, Delta_ASA)
 ##                          }   
-class Colored_MCGP: #   
+class Colored_MIGP: #   
     
     ## \name Initialization
     ## @{
-    def __init__(self, MCGP, color_engine): # cMCGP = colored MCGP
-        self.MCGP         = MCGP # MISA.MISA_chainid_group_processor
+    def __init__(self, MIGP, color_engine): # cMIGP = colored MIGP
+        self.MIGP         = MIGP # MISA.MISA_id_group_processor
         self.color_engine = color_engine # mce.X_color_engine
     ## @}
         
 
 #######################################################################
-##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::Colored_MISA::cMCGP_constructor ,
-##                            Construct from each MISA.MISA_chainid_group_processor (MCGP) one colored MCGP (cMCGP) per color_engine (SSE, BSA, Delta_ASA, B_factor)
+##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::Colored_MISA::cMIGP_constructor ,
+##                            Construct from each MISA.MISA_id_group_processor (MIGP) one colored MIGP (cMIGP) per color_engine (SSE, BSA, Delta_ASA, B_factor)
 ##                            Input parameters:
 ##                              - verbose : (int) verbosity level
-##                              - all_MCGP : (list) all the MISA.MISA_chainid_group_processor
+##                              - all_MIGP : (list) all the MISA.MISA_id_group_processor
 ##                              - idir : (str) directory, containing intervor output files
 ##                              - vdir : (str) directory, containing vorlume output files
 ##                              - pdb_id2path : (dict) maps the pdbid to the corresponding file path (for example pdb_id2path['6lzg'] = '../data/6lzg.pdb')
 ##                              - normalize_b_factor : (int) the normalization to apply for the B-factor coloring
 ##                          }   
-class cMCGP_constructor: # Construct from each MCGP one colored MCGP (cMCGP)
+class cMIGP_constructor: # Construct from each MIGP one colored MIGP (cMIGP)
     
     ## \name Initialize the constructor, including the different color_engine_parsers
     ## @{
-    def __init__(self, verbose, all_MCGP, idir, vdir, pdb_id2path, normalize_b_factor):
+    def __init__(self, verbose, all_MIGP, idir, vdir, pdb_id2path, normalize_b_factor):
         self.verbose              = verbose
-        self.all_MCGP             = all_MCGP #{MISA_chain_id : MCGP}
+        self.all_MIGP             = all_MIGP #{MISA_id : MIGP}
         
         if self.verbose in [1, 3]:
             print('Initializing Color Engine Parsers')
@@ -54,58 +53,57 @@ class cMCGP_constructor: # Construct from each MCGP one colored MCGP (cMCGP)
         self.Delta_ASA_parser          = mce.Delta_ASA_coloring_parser(verbose, vdir)
         self.B_factor_parser           = mce.B_factor_coloring_parser(verbose, pdb_id2path, normalize_b_factor)
         #self.color_engine_parsers = [SSE_parser, BSA_parser, Delta_ASA_parser, B_factor_parser]
-        self.all_cMCGP            = [] # To record the newly created colored MCGP
+        self.all_cMIGP            = [] # To record the newly created colored MIGP
         
     ## @}
-    ## \name Create the cMCGP and store them in the list all_cMCGP
+    ## \name Create the cMIGP and store them in the list all_cMIGP
     ## @{
     
     def run(self):
         if self.verbose in [1, 3]:
             print('Adding coloring')
-        for MCGP in self.all_MCGP.values():
-            # Initialize the cMCGP with each color_engine
-            SSE_MCGP       = Colored_MCGP(copy.deepcopy(MCGP), mce.SSE_color_engine(self.SSE_parser))
-            BSA_MCGP       = Colored_MCGP(copy.deepcopy(MCGP), mce.BSA_color_engine(self.BSA_parser))
-            #pdb.set_trace()
-            Delta_ASA_MCGP = Colored_MCGP(copy.deepcopy(MCGP), mce.Delta_ASA_color_engine(self.Delta_ASA_parser))
-            B_factor_MCGP  = Colored_MCGP(copy.deepcopy(MCGP), mce.B_factor_color_engine(self.B_factor_parser))
-            # Apply the coloring to the cMCGP
-            for cMCGP in [SSE_MCGP, BSA_MCGP, Delta_ASA_MCGP, B_factor_MCGP]:
-                cMCGP.color_engine.apply_coloring(cMCGP.MCGP) # add to each record a dictionary in the field record.color, which maps each resid to a color
-                self.all_cMCGP.append(cMCGP) # Store it
-        return self.all_cMCGP
+        for MIGP in self.all_MIGP.values():
+            # Initialize the cMIGP with each color_engine
+            SSE_MIGP       = Colored_MIGP(copy.deepcopy(MIGP), mce.SSE_color_engine(self.SSE_parser))
+            BSA_MIGP       = Colored_MIGP(copy.deepcopy(MIGP), mce.BSA_color_engine(self.BSA_parser))
+            Delta_ASA_MIGP = Colored_MIGP(copy.deepcopy(MIGP), mce.Delta_ASA_color_engine(self.Delta_ASA_parser))
+            B_factor_MIGP  = Colored_MIGP(copy.deepcopy(MIGP), mce.B_factor_color_engine(self.B_factor_parser))
+            # Apply the coloring to the cMIGP
+            for cMIGP in [SSE_MIGP, BSA_MIGP, Delta_ASA_MIGP, B_factor_MIGP]:
+                cMIGP.color_engine.apply_coloring(cMIGP.MIGP) # add to each record a dictionary in the field record.color, which maps each resid to a color
+                self.all_cMIGP.append(cMIGP) # Store it
+        return self.all_cMIGP
                 
         ## @}
         
 #####################################################################
-##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::Colored_MISA::cMCGP_recorder ,
-##                            Create the output files to record all the cMCGP.
+##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::Colored_MISA::cMIGP_recorder ,
+##                            Create the output files to record all the cMIGP.
 ##                            Input parameters:
 ##                              - verbose : (int) verbosity level
 ##                              - prefix : (str) prefix to append at the beginnig of the output files
-##                              - all_cMCGP : (list)
+##                              - all_cMIGP : (list)
 ##                              - odir :(str) where to store the output files.
 ##                              - bool_legend : (bool) if True (default), the legend will be displayed.
 ##                          }  
-class cMCGP_recorder: # Create the output files to record all the cMCGP
+class cMIGP_recorder: # Create the output files to record all the cMIGP
     
     ## \name Initialization and run
     ## @{
-    def __init__(self, verbose, prefix, all_cMCGP, odir, bool_legend):
+    def __init__(self, verbose, prefix, all_cMIGP, odir, bool_legend):
         self.verbose         = verbose
         self.prefix          = prefix
-        self.all_cMCGP       = all_cMCGP # All the colored Misa Chain Id Group Processor
+        self.all_cMIGP       = all_cMIGP # All the colored Misa Chain Id Group Processor
         self.odir            = odir # Output directory for the all_coloring files
         self.subodir         = self.odir + "/single-coloring-figures"
         if not os.path.exists(self.subodir): os.system("mkdir %s" % self.subodir)
         self.bool_legend     = bool_legend # A boolean to decide if the legend is displayed
-        self.all_coloring_displays = defaultdict(dict) # A dict, indexed by the MISA_chain_id and containing a dict for each coloring, which is used to create the global .html file containing all the colorings for each MISA_chain_id : self.all_coloring_displays['SARS-CoV-1-RBD'] = {'header' = 'header, 'ender' = ender, 'SSE_coloring' = SSE_coloring, ...} Each value of this sub-dictionary is a string.
+        self.all_coloring_displays = defaultdict(dict) # A dict, indexed by the MISA_id and containing a dict for each coloring, which is used to create the global .html file containing all the colorings for each MISA_id : self.all_coloring_displays['SARS-CoV-1-RBD'] = {'header' = 'header, 'ender' = ender, 'SSE_coloring' = SSE_coloring, ...} Each value of this sub-dictionary is a string.
     
     def run(self):
-        for cMCGP in self.all_cMCGP:
-            self.gather_equal_records(cMCGP)
-            self.create_single_coloring_output_files(cMCGP)
+        for cMIGP in self.all_cMIGP:
+            self.gather_equal_records(cMIGP)
+            self.create_single_coloring_output_files(cMIGP)
         self.create_all_coloring_output_files()
 
     ## @}
@@ -117,14 +115,14 @@ class cMCGP_recorder: # Create the output files to record all the cMCGP
     def roundupperten(x): 
         return x if x % 10 == 0 else x + 10 - x % 10
         
-    ## Identify Chain_record_for_interface_string with identical display, and record them in cMCGP.equal_records as follows : {representant_record.name : [names, from, all, identical, records]}
-    def gather_equal_records(self, cMCGP):
-        cMCGP.equal_records = defaultdict(list) # if record1 == record2 == record3 : equal_records[record1_name] = [record2_name, record3_name]
-        for pair in itertools.combinations(cMCGP.MCGP.all_records,2):
+    ## Identify Chain_record_for_interface_string with identical display, and record them in cMIGP.equal_records as follows : {representant_record.name : [names, from, all, identical, records]}
+    def gather_equal_records(self, cMIGP):
+        cMIGP.equal_records = defaultdict(list) # if record1 == record2 == record3 : equal_records[record1_name] = [record2_name, record3_name]
+        for pair in itertools.combinations(cMIGP.MIGP.all_records,2):
             # As self.all_records is ordered, and as itertools.combinations preserves the order
             # we don't need to construct an union-find structure, but just to take as representant_record the record pair[0]
             if pair[0].is_equal(pair[1]):
-                cMCGP.equal_records[pair[0].name].append(pair[1].name)
+                cMIGP.equal_records[pair[0].name].append(pair[1].name)
                 
     ## Create a html file in self.odir from a title and a list of html strings
     def create_html(self, output_directory, title, html_list): 
@@ -153,10 +151,10 @@ class cMCGP_recorder: # Create the output files to record all the cMCGP
         return "".join(new_sequence)
     
     ## Create the header of the html, containing the legend and the color encoding, if bool_legend
-    def header_html(self, cMCGP):
+    def header_html(self, cMIGP):
         # bool_legend : (bool) if True, display the generic legend
         if self.verbose in [1,3]:
-            print('create header html for %s' % cMCGP.MCGP.MISA_chain_id)
+            print('create header html for %s' % cMIGP.MIGP.MISA_id)
             
         # Create the header from the HTML file
         header = ['<!-- header -->\n']
@@ -169,24 +167,24 @@ class cMCGP_recorder: # Create the output files to record all the cMCGP
         
         # Create the generic legend
         legend = ['<!-- legend -->\n'] # Legend is a list of strings. 
-        legend.append('<div style="width: 200px;  padding-top:10px; padding-bottom:10px;border: 1px solid #A0A0A0; text-align: center;background: #C0C0C0;">%s</div>\n' % cMCGP.MCGP.MISA_chain_id) # Display the MISA Chain ID in a grey frame
+        legend.append('<div style="width: 200px;  padding-top:10px; padding-bottom:10px;border: 1px solid #A0A0A0; text-align: center;background: #C0C0C0; -webkit-print-color-adjust: exact;">%s</div>\n' % cMIGP.MIGP.MISA_id) # Display the MISA Chain ID in a grey frame
         legend.append('<i>Legend for the amino acids (aa) encoding :</i>\n \n For aa not at the interface :\n   <b>_</b>  if aa is missing\n   <b>-</b> if aa is present\n \n For aa at the interface :\n   <b>*</b>  if aa is missing\n   <b>X</b> if consensus aa (= most frequent among the bound structures, and in case of tie the first by alphabetical order)\n   <b>x</b>  otherwise \n   <i>(For bound structure files only) : </i>\n   <b><i>x</i></b> or <b><i>X</i></b>  if the aa is part of the consensus interface but not part of the interface of this file \n \n')   
         
-        # Record the generic legend, as well as the header, the ender and the prefix (for the filename) for the all_coloring display. (They are in common for all the MISA_chain_id)
+        # Record the generic legend, as well as the header, the ender and the prefix (for the filename) for the all_coloring display. (They are in common for all the MISA_id)
         self.all_coloring_displays['prefix'] = self.prefix
         self.all_coloring_displays['header'] = "".join(header)
-        self.all_coloring_displays['legend'][cMCGP.MCGP.MISA_chain_id] = "".join(legend)
+        self.all_coloring_displays['legend'][cMIGP.MIGP.MISA_id] = "".join(legend)
         self.all_coloring_displays['ender']  = ender
         # Record the generic legend for the single coloring display, if bool_legend is True
         if self.bool_legend:
             header.append("".join(legend))
 
         # Create the coloring legend for the single coloring display
-        color_legend = '<!-- %s-%s -->\n' % (cMCGP.color_engine.coloring, cMCGP.MCGP.MISA_chain_id) + cMCGP.color_engine.create_coloring_legend() 
+        color_legend = '<!-- %s-%s -->\n' % (cMIGP.color_engine.coloring, cMIGP.MIGP.MISA_id) + cMIGP.color_engine.create_coloring_legend() 
         
         # Record the coloring legend for the all_coloring_displays
-        MISA_chain_id = cMCGP.MCGP.MISA_chain_id
-        self.all_coloring_displays[MISA_chain_id][cMCGP.color_engine.coloring] = [color_legend] 
+        MISA_id = cMIGP.MIGP.MISA_id
+        self.all_coloring_displays[MISA_id][cMIGP.color_engine.coloring] = [color_legend] 
         # Record the coloring legend for the single_coloring display (even if bool_legend == False)
         header.append(color_legend)
     
@@ -194,10 +192,10 @@ class cMCGP_recorder: # Create the output files to record all the cMCGP
         return header, ender
 
     ## Adjust the spacing for the different Chain_record_for_interface_string.name, and call the different functions necessary to create the output files 
-    def create_single_coloring_output_files(self, cMCGP):
+    def create_single_coloring_output_files(self, cMIGP):
         # First compute some formating parameters (like spacing and record names)
         default_spacing = 15
-        names = ["%s with res :%s" %(record.name, str(record.resolution)) for record in cMCGP.MCGP.all_records] + ['Residue Index']
+        names = ["%s with res :%s" %(record.name, str(record.resolution)) for record in cMIGP.MIGP.all_records] + ['Residue Index']
         # Compute the spacing between chain name and sequence, in order to align all the sequences
         max_len_name = max([len(name) for name in names])
         dic_between_space = {}
@@ -208,13 +206,13 @@ class cMCGP_recorder: # Create the output files to record all the cMCGP
         len_align = 60
 
         # Then create the new pdf and html files
-        self.generate_html_pdf(cMCGP, dic_between_space, len_align)
+        self.generate_html_pdf(cMIGP, dic_between_space, len_align)
 
 
     ## Display a block of i-string alignment from a beginning index (begin_idx) up to an end index (end_idx)
-    def create_block_sequences(self, cMCGP, dic_between_space, begin_idx, end_idx, display_names=True):
+    def create_block_sequences(self, cMIGP, dic_between_space, begin_idx, end_idx, display_names=True):
         if self.verbose in [1,3]:
-            print('Create one block of sequences for %s between %s and %s' %(cMCGP.MCGP.MISA_chain_id, str(begin_idx), str(end_idx)))
+            print('Create one block of sequences for %s between %s and %s' %(cMIGP.MIGP.MISA_id, str(begin_idx), str(end_idx)))
         
         # display_names (bool) : if True (default), the first column of each row, containing the name, is displayed.
         html_one_coloring = []
@@ -256,16 +254,16 @@ class cMCGP_recorder: # Create the output files to record all the cMCGP
         html_one_coloring.append(marquer_str)
 
         # Display of the record sequences
-        to_print_record_names = set(record_i.name for record_i in cMCGP.MCGP.all_records) - set([record_i for list_record in cMCGP.equal_records.values() for record_i in list_record])
-        for record in cMCGP.MCGP.all_records:
+        to_print_record_names = set(record_i.name for record_i in cMIGP.MIGP.all_records) - set([record_i for list_record in cMIGP.equal_records.values() for record_i in list_record])
+        for record in cMIGP.MIGP.all_records:
             if record.name in to_print_record_names:
                 if display_names:
                     record_print = "%s with res :%s" %(record.name, str(record.resolution))
                     html_one_coloring.append('<span id="resid">%s Å%s</span>' %(record_print, dic_between_space[record_print]))
                 html_one_coloring.append("<b>%s</b>\n" % self.translated_sequence(record, begin_idx, end_idx))
-                if record.name in cMCGP.equal_records.keys():
+                if record.name in cMIGP.equal_records.keys():
                     if display_names:
-                        html_one_coloring.append('<span id="resid">identical to : %s</span>\n' %(" - ".join(cMCGP.equal_records[record.name])))
+                        html_one_coloring.append('<span id="resid">identical to : %s</span>\n' %(" - ".join(cMIGP.equal_records[record.name])))
                     else:
                         html_one_coloring.append(' \n')
             
@@ -274,48 +272,48 @@ class cMCGP_recorder: # Create the output files to record all the cMCGP
         return "".join(html_one_coloring)
 
     ## Create both html and pdf files : 
-    def generate_html_pdf(self, cMCGP, dic_between_space, len_align):
+    def generate_html_pdf(self, cMIGP, dic_between_space, len_align):
 
         # Full length sequence in one time
         spacing_between_subwindow = "  " # The space between two concatenated subwindows
         html_body = [] # ['line1', 'line2', ..., 'lineN'] To concatenate the corresponding lines together, before gluing all of them together
-        for i,subwindow in enumerate(cMCGP.MCGP.window):
+        for i,subwindow in enumerate(cMIGP.MIGP.window):
             
             if i == 0:
-                new_html_string = self.create_block_sequences(cMCGP, dic_between_space, subwindow[0], subwindow[1]+1)
+                new_html_string = self.create_block_sequences(cMIGP, dic_between_space, subwindow[0], subwindow[1]+1)
                 # First iteration : we initialize html_body
                 html_body = new_html_string.split('\n')
             else:
                 display_names = False # As the different rows are concatenated, we don't want to have the name of each row for each subwindow. Thus, display_names = False.
-                new_html_string = self.create_block_sequences(cMCGP, dic_between_space, subwindow[0], subwindow[1]+1, display_names)
+                new_html_string = self.create_block_sequences(cMIGP, dic_between_space, subwindow[0], subwindow[1]+1, display_names)
                 # We concatenate the corresponding lines together
                 html_body = [html_body[i] + spacing_between_subwindow + new_html_string.split('\n')[i] for i in range(len(html_body))]
         html_body_string = "\n".join(html_body) # Each line from html_body is separated by '\n'
         
-        # Record the colored MCGP as a single coloring .html file
+        # Record the colored MIGP as a single coloring .html file
         
-        title = '%s-%s_string_alignment_interface_coloring_%s' % (self.prefix, cMCGP.MCGP.MISA_chain_id, cMCGP.color_engine.coloring)
-        header, ender = self.header_html(cMCGP)
+        title = '%s-%s_string_alignment_interface_coloring_%s' % (self.prefix, cMIGP.MIGP.MISA_id, cMIGP.color_engine.coloring)
+        header, ender = self.header_html(cMIGP)
         html_one_coloring = [header] + [html_body_string] + [ender]
         self.create_html(self.subodir, title, html_one_coloring)
             
         # Record the html_body_string for the all_coloring display in self.all_coloring_displays
-        MISA_chain_id = cMCGP.MCGP.MISA_chain_id
-        self.all_coloring_displays[MISA_chain_id][cMCGP.color_engine.coloring].append(html_body_string) # self.all_coloring_displays[MISA_chain_id][cMCGP.color_engine.coloring] = [color_legend, html_body_string] 
+        MISA_id = cMIGP.MIGP.MISA_id
+        self.all_coloring_displays[MISA_id][cMIGP.color_engine.coloring].append(html_body_string) # self.all_coloring_displays[MISA_id][cMIGP.color_engine.coloring] = [color_legend, html_body_string] 
 
         # Splitted sequence display, for printing purpose
         html_one_coloring = [header]
-        for subwindow in cMCGP.MCGP.window:
+        for subwindow in cMIGP.MIGP.window:
             begin_idx, end_idx = subwindow[0],min(subwindow[0] + len_align, subwindow[1]+1) # Portion of sequence currently translated
             for portion in range( math.ceil(((subwindow[1]+1)-subwindow[0]) / len_align) ):
-                html_one_coloring.append(self.create_block_sequences(cMCGP, dic_between_space, begin_idx, end_idx))
+                html_one_coloring.append(self.create_block_sequences(cMIGP, dic_between_space, begin_idx, end_idx))
                 begin_idx += len_align
-                end_idx    = min(end_idx + len_align, cMCGP.MCGP.extreme_indexes[1] + 1)
+                end_idx    = min(end_idx + len_align, cMIGP.MIGP.extreme_indexes[1] + 1)
         html_one_coloring.append(ender)
         
         """
         # To get the same splitted display as the .pdf file, but in .html format
-        with open("%s/%s-%s_splitted_string_alignment_interface.html" % (self.odir, self.prefix, cMCGP.MCGP.MISA_chain_id), 'w') as html_file:
+        with open("%s/%s-%s_splitted_string_alignment_interface.html" % (self.odir, self.prefix, cMIGP.MIGP.MISA_id), 'w') as html_file:
             html_file.write("".join(html_one_coloring))
         """
 
@@ -333,17 +331,17 @@ class cMCGP_recorder: # Create the output files to record all the cMCGP
             print("created %s/%s.pdf" % (self.odir, title))
     ## @}
     
-    ## Create one big file per MISA_chain_id containing all the different colorings for this MISA_chain_id
+    ## Create one big file per MISA_id containing all the different colorings for this MISA_id
     def create_all_coloring_output_files(self):
-        # The different MISA_chain_id are all the keys of the dictionary self.all_coloring_displays apart from 'prefix', 'header', 'legend' and 'ender'
-        all_MISA_chain_ids = [key for key in list(self.all_coloring_displays.keys()) if key not in ['prefix', 'header', 'legend', 'ender']]
-        for MISA_chain_id in all_MISA_chain_ids:
-            html_all_coloring = [self.all_coloring_displays['header'],self.all_coloring_displays['legend'][MISA_chain_id]] # A list to record in the right order the different substrings from the all_coloring file.
-            colorings = list(self.all_coloring_displays[MISA_chain_id].keys()) # Every different coloring method
+        # The different MISA_id are all the keys of the dictionary self.all_coloring_displays apart from 'prefix', 'header', 'legend' and 'ender'
+        all_MISA_ids = [key for key in list(self.all_coloring_displays.keys()) if key not in ['prefix', 'header', 'legend', 'ender']]
+        for MISA_id in all_MISA_ids:
+            html_all_coloring = [self.all_coloring_displays['header'],self.all_coloring_displays['legend'][MISA_id]] # A list to record in the right order the different substrings from the all_coloring file.
+            colorings = list(self.all_coloring_displays[MISA_id].keys()) # Every different coloring method
             for coloring in colorings:
-                html_all_coloring.append("\n".join(self.all_coloring_displays[MISA_chain_id][coloring])) # self.all_coloring_displays[MISA_chain_id][coloring] = [color_legend, html_body_string]
+                html_all_coloring.append("\n".join(self.all_coloring_displays[MISA_id][coloring])) # self.all_coloring_displays[MISA_id][coloring] = [color_legend, html_body_string]
             html_all_coloring.append(self.all_coloring_displays['ender'])
-            title = '%s-%s' % (MISA_chain_id, self.all_coloring_displays['prefix'])
+            title = '%s-%s' % (MISA_id, self.all_coloring_displays['prefix'])
             self.create_html(self.odir, title, html_all_coloring)
 
              

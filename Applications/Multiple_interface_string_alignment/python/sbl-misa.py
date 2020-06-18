@@ -23,26 +23,26 @@ class MISA_project:
         self.verbose            = args.verbose # An int between 0 (= no output) and 3 (=maximal output) 
         self.bool_legend        = args.legend # (bool) if True (default), the legend will be displayed
         self.prefix             = args.prefix # A prefix to put on outputfiles, default is ""
-        self.all_iop            = [] # To record all the Intervor_output_parser -> intermediary step before converting them to MISA_chainid_group_processor
-        self.all_MCGP           = {} # all_MCGP['A1'] = MISA_chainid_group_processor('A1') To record all the MISA_chainid_group_processor : allow to pdb_complex structure by same chain_ID
+        self.all_iop            = [] # To record all the Intervor_output_parser -> intermediary step before converting them to MISA_id_group_processor
+        self.all_MIGP           = {} # all_MIGP['A1'] = MISA_id_group_processor('A1') To record all the MISA_id_group_processor : allow to pdb_complex structure by same chain_ID
         self.pdb_id2path        = {} # pdb_id2path['6lzg'] = '../data/pdb-data/6lzg.pdb'
         self.windows            = {} # windows['rbd'] = (410, 503)
         self.p                  = str(args.p) # occupancy-policy (int between 1 and 5 -> string )
-        self.to_renumber        = args.to_renumber if args.to_renumber else [] # ['rbd', 'ace2'...] list with the MISA_chain_id requiring an alignment because for each of them, the chains composing it don't share the same numbering. If it's empty, we replace it by an empty list.
-        self.provided_alignment = args.provided_alignment if args.provided_alignment else [] # ['rbd', ...] list with the MISA_chain_id for which a MSA is provided. If it's empty, we replace it by an empty list.
+        self.to_renumber        = args.to_renumber if args.to_renumber else [] # ['rbd', 'ace2'...] list with the MISA_id requiring an alignment because for each of them, the chains composing it don't share the same numbering. If it's empty, we replace it by an empty list.
+        self.provided_alignment = args.provided_alignment if args.provided_alignment else [] # ['rbd', ...] list with the MISA_id for which a MSA is provided. If it's empty, we replace it by an empty list.
         self.normalize_b_factor = args.normalize_b_factor # (int) Normalization of the b-factor 
 
 
  
-# Compute the i-rmsd for each MISA_chain_id = each MCGP
+# Compute the i-rmsd for each MISA_id = each MIGP
     ## \name Compute iRMSD 
     ## @{
-    ## Call the iRMSD module for each MCGP
+    ## Call the iRMSD module for each MIGP
     def compute_irmsd(self):
         if self.verbose in [1,3]:
             print('Computing i-RMSD')
-        for MCGP in self.all_MCGP.values():
-            irmsd.Create_And_Compute_iRMSD(MCGP, self.rdir, self.prefix, self.verbose, self.p).run()
+        for MIGP in self.all_MIGP.values():
+            irmsd.Create_And_Compute_iRMSD(MIGP, self.rdir, self.prefix, self.verbose, self.p).run()
     ## @}
 
 ############### Global run
@@ -55,19 +55,19 @@ class MISA_project:
         isp = MISA.MISA_input_specification_parser(self.ifile, self.idir, self.run_intervor, self.vdir, self.run_vorlume, self.verbose, self.p)
         file_specs, pdb_complexes, self.pdb_id2path, self.windows = isp.run()
         
-        # Construct the MISA_chainid_group_processor
-        MCGP_constructor  = MISA.MCGP_constructor(self.pdir, self.idir, self.verbose, self.prefix, self.to_renumber, file_specs, pdb_complexes, self.pdb_id2path, self.windows)
-        self.all_MCGP     = MCGP_constructor.run()
+        # Construct the MISA_id_group_processor
+        MIGP_constructor  = MISA.MIGP_constructor(self.pdir, self.idir, self.verbose, self.prefix, self.to_renumber, file_specs, pdb_complexes, self.pdb_id2path, self.windows)
+        self.all_MIGP     = MIGP_constructor.run()
         
-        # Add the color, by creating colored MISA_chainid_group_processor (cMCGP)
-        cMCGP_constructor = cMISA.cMCGP_constructor(self.verbose, self.all_MCGP, self.idir, self.vdir, self.pdb_id2path, self.normalize_b_factor)
-        self.all_cMCGP    = cMCGP_constructor.run()
+        # Add the color, by creating colored MISA_id_group_processor (cMIGP)
+        cMIGP_constructor = cMISA.cMIGP_constructor(self.verbose, self.all_MIGP, self.idir, self.vdir, self.pdb_id2path, self.normalize_b_factor)
+        self.all_cMIGP    = cMIGP_constructor.run()
         
-        # Record the colored MISA_chainid_group_processor in both .pdf and .html formats
-        cMCGP_recorder    = cMISA.cMCGP_recorder(self.verbose, self.prefix, self.all_cMCGP, self.odir, self.bool_legend)
-        cMCGP_recorder.run()
+        # Record the colored MISA_id_group_processor in both .pdf and .html formats
+        cMIGP_recorder    = cMISA.cMIGP_recorder(self.verbose, self.prefix, self.all_cMIGP, self.odir, self.bool_legend)
+        cMIGP_recorder.run()
         
-        # Compute the iRMSD from the MISA_chainid_group_processor
+        # Compute the iRMSD from the MISA_id_group_processor
         self.compute_irmsd()
     ## }
 ####################################################################
@@ -75,7 +75,7 @@ class MISA_project:
 """
 ## This script constructs the Multiple_interface_string_alignment from an ifile.txt constructed as follows (cf. User Manual for more detailed explanations) :
 ## Each line either corresponds to :
-##  - one window  in the format    : [MISA_chain_id (begin_index1, end_index1) (begin_index2, end_index2) ...]
+##  - one window  in the format    : [MISA_id (begin_index1, end_index1) (begin_index2, end_index2) ...]
 ##  - or one complex in the format : path_to_pdbfile interface_string_specification1 interface_string_specification2...
 ## where interface_string_specification denotes the four-tuple : (intervor_partner_id, chain_name, misa_chain_identifier, tag).
 ## Example of a line associated to a complex : ./data/6m17.pdb (A, E, rbd, bound) (B, B, ace2, bound)
@@ -88,7 +88,7 @@ parser = ArgumentParser()
 parser.add_argument('-odir', default='.', help="Where to create the new MISA file. Default is . ")
 parser.add_argument('-pdir', default='.', help='Where to store the files created by the parsing of intervor. Default is .')
 parser.add_argument('-rdir', default='.', help='RMSD directory : where to create the files associated to the computing from the i-RMSD. Default is .')
-parser.add_argument('-ifile', required=True, help="Input .txt file which each line organized as follows : \n path_to_pdb_file (intervor_partner_id, chain_of_interest, MISA_chain_id, tag_for_this_chain) (...) ... etc \n (for example a line could be './data/6m17.pdb (A, E, rbd, bound) (B, B, ace2, bound). See the paper for more details.")
+parser.add_argument('-ifile', required=True, help="Input .txt file which each line organized as follows : \n path_to_pdb_file (intervor_partner_id, chain_of_interest, MISA_id, tag_for_this_chain) (...) ... etc \n (for example a line could be './data/6m17.pdb (A, E, rbd, bound) (B, B, ace2, bound). See the paper for more details.")
 parser.add_argument('-prefix', default='""', help="(str) prefix for the output filenames. Default is empty string")
 parser.add_argument('--no_intervor', dest='run_intervor', default=True, action='store_false',help= 'Do not run intervor. Default is run intervor.')
 #parser.set_defaults(run_intervor=True)

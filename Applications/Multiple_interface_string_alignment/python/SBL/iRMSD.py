@@ -27,9 +27,9 @@ from Bio.PDB import *
 # To filter the atoms from the new .pdb file
 
 ##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::iRMSD::ResSelector,
-##                            Allow to select only the wanted residues (those in res_ids_interface) from the wanted chain (MISA_chain_id)
+##                            Allow to select only the wanted residues (those in res_ids_interface) from the wanted chain (MISA_id)
 ##                            Input parameters:
-##                              - MISA_chain_id (str) (example : 'rbd')
+##                              - MISA_id (str) (example : 'rbd')
 ##                              - res_ids_interface (list of int) List of the indexes from the residues at the interface (example : [417, 420 ...]
 ##                            Output :
 ##                              - 1 if the residue is accepted, 0 otherwise
@@ -39,8 +39,8 @@ class ResSelector:
     ## @{
     
     ## Initialize the constraints 
-    def __init__(self, MISA_chain_id, res_ids_interface):
-        self.MISA_chain_id = MISA_chain_id # 'A'
+    def __init__(self, MISA_id, res_ids_interface):
+        self.MISA_id = MISA_id # 'A'
         self.res_ids_interface = res_ids_interface # [417, 455, ... ]
     
     ## Constraint on the model
@@ -48,10 +48,10 @@ class ResSelector:
         """No constraint on the model"""
         return 1
 
-    ## Constraint on the chain : chain has to match MISA_chain_id
+    ## Constraint on the chain : chain has to match MISA_id
     def accept_chain(self, chain):
-        """Verify if chain match the MISA_chain_id"""
-        if chain.get_id() == self.MISA_chain_id:
+        """Verify if chain match the MISA_id"""
+        if chain.get_id() == self.MISA_id:
             return 1
         else:
             return 0
@@ -140,9 +140,9 @@ class Plot_tools:
 ####################################################################
 
 ##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::iRMSD::Extract_PDB_interface,
-##                            Creates, for each Chain_record_for_interface_string of a MISA_chainid_group_processor (MCGP), a new PDB file containing the interface atoms extracted/found in the Chain_record_for_interface_string (see Multiple_interface_string_alignment.py)
+##                            Creates, for each Chain_record_for_interface_string of a MISA_id_group_processor (MIGP), a new PDB file containing the interface atoms extracted/found in the Chain_record_for_interface_string (see Multiple_interface_string_alignment.py)
 ##                            Input parameters:
-##                              - mcgp (Multiple_interface_string_alignment.MISA_chainid_group_processor) Gathering of all the homologous chains, corresponding to one MISA_chain_id
+##                              - mcgp (Multiple_interface_string_alignment.MISA_id_group_processor) Gathering of all the homologous chains, corresponding to one MISA_id
 ##                              - rdir (str) : directory where to create the new pdb files
 ##                              - verbose (int) : verbosity parameter
 ##                            Output:
@@ -196,7 +196,7 @@ class Extract_PDB_interface:
 ##                            Input parameters:
 ##                              - len_ref (int) Number of residues implicated in the interface in the consensus sequence
 ##                              - rdir (str) Input directory, where to read the .pdb files
-##                              - all_records (list of Multiple_interface_string_alignment.Chain_record_for_interface_string) Contains all the records corresponding to the same MISA_chain_id (= from homologous chains)
+##                              - all_records (list of Multiple_interface_string_alignment.Chain_record_for_interface_string) Contains all the records corresponding to the same MISA_id (= from homologous chains)
 ##                              - prefix (str) : prefix to append to the output filenames
 ##                              - verbose (int) : verbosity parameter (between 0 and 3)
 ##                              - p (str) : occupancy-policy parameter
@@ -230,7 +230,7 @@ class Compute_interface_lRMSD_for_pairs:
         self.get_files() # One file per chain : ['./pdb-files/A-6vsb.pdb', ... ]
         self.len_ref = len_ref
         self.dic_state = {"%s-%s" %(record.chain, record.pdbid):record.tag for record in all_records}
-        self.MISA_chain_id = all_records[0].MISA_chain_id # A1 for example
+        self.MISA_id = all_records[0].MISA_id # A1 for example
         self.pairwise_results = []
 
     ## Reading the input .pdb filenames, and recording them in self.files (a list of paths to file)
@@ -322,7 +322,7 @@ class Compute_interface_lRMSD_for_pairs:
                     if i== j:
                         distance_matrix[i][i] = 0 # Sometimes, it's 10e-15, which is a problem for the dendrogram...
 
-            title = "%s-%s_interface_with_grainmode_%s_with_%s_residues_ref" % (self.prefix, self.MISA_chain_id, str(grainmode), str(self.len_ref))
+            title = "%s-%s_interface_with_grainmode_%s_with_%s_residues_ref" % (self.prefix, self.MISA_id, str(grainmode), str(self.len_ref))
             Plot_tools.record_matrix_as_heatmap(title, distance_matrix, labels, "%s/%s" %(self.rdir,self.rmdir), self.verbose)
             Plot_tools.record_matrix_as_heatmap(title, alignment_matrix, labels, "%s/%s" % (self.rdir,self.radir), self.verbose, fmt='g')
             self.plot_dendrogram(title, distance_matrix, labels.copy(),method='average')
@@ -333,7 +333,7 @@ class Compute_interface_lRMSD_for_pairs:
 ##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::iRMSD::Create_And_Compute_iRMSD,
 ##                            Main class, handle the call to the different sub classes.
 ##                            Input parameters:
-##                              - mcgp (Multiple_interface_string_alignment.MISA_chainid_group_processor) Gathering of all the homologous chains, corresponding to one MISA_chain_id
+##                              - mcgp (Multiple_interface_string_alignment.MISA_id_group_processor) Gathering of all the homologous chains, corresponding to one MISA_id
 ##                              - rdir (str) : directory where to create the new pdb files
 ##                              - prefix (str) : Prefix to append to the output filenames
 ##                              - verbose (int) : verbosity (int) between 0 and 3
@@ -344,7 +344,7 @@ class Create_And_Compute_iRMSD:
     
     ## Initialize the class
     def __init__(self,mcgp,rdir, prefix, verbose, p):
-        self.mcgp  = mcgp  # MISA_chainid_group_processor cf sbl-intervor...-comparator
+        self.mcgp  = mcgp  # MISA_id_group_processor cf sbl-intervor...-comparator
         self.rdir = rdir # output directory
         self.prefix = prefix # Prefix for output filenames
         self.verbose = verbose # (int) between 0 and 3
@@ -360,7 +360,7 @@ class Create_And_Compute_iRMSD:
             rmsd_computer.compute_rmsd()
         else:
             if self.verbose in [1,2,3]:
-                print('No i-RMSD computed for %s, because more than 1 Chain_record_for_interface_string is necessary to compute a distance' % self.mcgp.MISA_chain_id) 
+                print('No i-RMSD computed for %s, because more than 1 Chain_record_for_interface_string is necessary to compute a distance' % self.mcgp.MISA_id) 
     ## @}
 
 #################################################################################

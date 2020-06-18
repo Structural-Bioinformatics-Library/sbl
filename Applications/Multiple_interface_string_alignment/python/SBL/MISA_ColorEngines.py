@@ -15,9 +15,9 @@ from PALSE import *
 ####################################################################
 """
 This program contains the Color Engines. Each coloring X (for X in : SSE, BSA, Delta_ASA, B_factor) is composed from 2 classes :
-- X_coloring_parser, which computes the value of the quantity X in every residue from every chain from every MCGP, and record it in self.all_coloring_values.
+- X_coloring_parser, which computes the value of the quantity X in every residue from every chain from every MIGP, and record it in self.all_coloring_values.
 self.all_coloring_values is a dictionnary organized as follows : {pdbid : {chain_name : {resid:X_value},...} ,...}
-- X_color_engine , which is the color engine of a single MCGP, specializing the class Default_color_engine. It will ensure the translation of a value from X to a color, as well as the legend. Any color engine should implement at least one method "apply_coloring(self, MCGP)", which associates to each record from a MCGP a python dictionary : {resid: html_color}, and one method "create_coloring_legend(self)", which returns a string corresponding to a legend.
+- X_color_engine , which is the color engine of a single MIGP, specializing the class Default_color_engine. It will ensure the translation of a value from X to a color, as well as the legend. Any color engine should implement at least one method "apply_coloring(self, MIGP)", which associates to each record from a MIGP a python dictionary : {resid: html_color}, and one method "create_coloring_legend(self)", which returns a string corresponding to a legend.
 """
 ####################################################################
 ##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::MISA_ColorEngines::ColorbarTools,
@@ -100,14 +100,14 @@ class Default_color_engine:
     ## \name Restricts the coloring data gathered by the coloring_parser (containing the coloring data for every residue from every record) to the residues of interest
     
     ## Handle the call to the different subfunctions
-    def apply_coloring(self, MCGP):
-        self.extract_coloring_value_MCGP(MCGP) # Create a map coloring_value for each record, contains the restriction of self.all_coloring_values to the residues of this record
+    def apply_coloring(self, MIGP):
+        self.extract_coloring_value_MIGP(MIGP) # Create a map coloring_value for each record, contains the restriction of self.all_coloring_values to the residues of this record
         self.initialize_cmap()
-        self.convert_coloring_value_to_color(MCGP) # Create a map color, converting the coloring value into a color
+        self.convert_coloring_value_to_color(MIGP) # Create a map color, converting the coloring value into a color
         
         
-    def extract_coloring_value_MCGP(self, MCGP):
-        for record in MCGP.all_records:
+    def extract_coloring_value_MIGP(self, MIGP):
+        for record in MIGP.all_records:
             self.add_coloring_to_record(record)
         
         
@@ -128,19 +128,14 @@ class Default_color_engine:
                             self.all_coloring_values_min = record.coloring_value[resid]
                 except: # If there is a missing coloring value
                     record.coloring_value[resid] = 'N' # For None
-                    #if self.coloring == 'BSA':
-                        #try:
-                            #print(self.all_coloring_values[record.pdbid][record.chain][resid])
-                        #except:
-                            #pdb.set_trace()
             else:
                 record.coloring_value[resid] = 'N' 
         for resid in record.missing_res:
             record.coloring_value[resid] = 'N'
             
             
-    def convert_coloring_value_to_color(self, MCGP):
-        for record in MCGP.all_records:
+    def convert_coloring_value_to_color(self, MIGP):
+        for record in MIGP.all_records:
             try:
                 record.color = {}
             except:
@@ -223,9 +218,9 @@ class SSE_color_engine(Default_color_engine):
         self.sse2color   = {'G' : '#E88E04', 'H' : '#E84904', 'I' : '#E80704', 'B' : '#0476E8', 'E' : '#0E04E8', 'S' : '#8CD102','T' : '#029335',  'O' : '#633604',  'N' : '#636563'}
     
 
-    def apply_coloring(self, MCGP):
-        self.extract_coloring_value_MCGP(MCGP) # Create a map coloring_value for each record, contains the restriction of self.all_coloring_values to the residues of this record
-        self.convert_coloring_value_to_color(MCGP) # Create a map color, converting the coloring value into a color
+    def apply_coloring(self, MIGP):
+        self.extract_coloring_value_MIGP(MIGP) # Create a map coloring_value for each record, contains the restriction of self.all_coloring_values to the residues of this record
+        self.convert_coloring_value_to_color(MIGP) # Create a map color, converting the coloring value into a color
         
 
     ## Return a string containing the legend corresponding to SSE coloring
@@ -304,17 +299,17 @@ class BSA_color_engine(Default_color_engine):
         self.legend         = 'Buried Surface Area (BSA) (in Å<sup>2</sup>)'
     
     
-    def extract_coloring_value_MCGP(self, MCGP):
+    def extract_coloring_value_MIGP(self, MIGP):
         # We use list comprehension to apply self.add_coloring_to_record to all the bound records (no BSA in the unbound structures)
-        MCGP.all_records = [record for record in MCGP.all_records if record.bound]
-        for record in MCGP.all_records:
+        MIGP.all_records = [record for record in MIGP.all_records if record.bound]
+        for record in MIGP.all_records:
             self.add_coloring_to_record(record)
-        self.compute_total_bsa(MCGP)
+        self.compute_total_bsa(MIGP)
             
     ## For each residue sum the BSA over all the residues at the interface
-    def compute_total_bsa(self, MCGP):
+    def compute_total_bsa(self, MIGP):
         total_bsa_per_record = [] # ["record_name : bsa = X", ".."]
-        for record in MCGP.all_records:
+        for record in MIGP.all_records:
             total_bsa = 0
             for resid in record.res_interface_index:
                 try : # If it's a numerical value
@@ -366,7 +361,7 @@ class Delta_ASA_coloring_parser:
         self.all_coloring_values = defaultdict(dict) # {pdbid : {chain_name : {resid:asa},...} ,...}
         # to parse : sbl-vorlume-pdb__radius_water_1dot4__f_6crw__alpha_0__sample_eps_1__residues_volume.xml
         #re_filename = re.compile("__f_([\w]+)__alpha") # old
-        re_filename = re.compile("__f_([\w]+)__loaded_chains_([\w]+)__p_[\w]+__alpha") 
+        re_filename = re.compile("__f_([\w]+)__loaded_chains_([\w]+)__p_[\w]+__alpha") # future
         #re_filename = re.compile("pdbid_([\w]+)_chains_[\w]+__")
         for r, d, f in os.walk(self.vdir):
             for ifn in f:
@@ -416,18 +411,18 @@ class Delta_ASA_color_engine(Default_color_engine):
         
     
     ## Gather the necessary data for the coloring of each Chain_record_for_interface_string
-    def extract_coloring_value_MCGP(self, MCGP):
-        for record in MCGP.all_records:
+    def extract_coloring_value_MIGP(self, MIGP):
+        for record in MIGP.all_records:
             self.add_coloring_to_record(record) 
-        self.compute_mean_asa(MCGP) 
-        self.compute_delta_asa(MCGP)
+        self.compute_mean_asa(MIGP) 
+        self.compute_delta_asa(MIGP)
 
     
     ## Compute the mean accessible surface area among the different unbound structures, if they do exist
-    def compute_mean_asa(self, MCGP):
+    def compute_mean_asa(self, MIGP):
         dic_all_asa = defaultdict(list) # {resid:[asa1,...]}
         dic_mean_asa = {}
-        for record in MCGP.all_records:
+        for record in MIGP.all_records:
             if not record.bound: # If the structure is unbound
                 for resid, asa in record.coloring_value.items():
                     if asa != 'N': # If asa different from None
@@ -442,9 +437,9 @@ class Delta_ASA_color_engine(Default_color_engine):
 
 
     ## Compute the difference between the mean accessible surface area for each resid of each record and the actual accessible surface area value
-    def compute_delta_asa(self, MCGP):
+    def compute_delta_asa(self, MIGP):
         # Record the extreme values for delta_asa
-        for record in MCGP.all_records:
+        for record in MIGP.all_records:
             if record.bound: # We compute delta_asa only for the bound structures
                 for resid, asa in record.coloring_value.items():
                     if asa != 'N': # If asa different from None
@@ -459,8 +454,8 @@ class Delta_ASA_color_engine(Default_color_engine):
                             record.coloring_value[resid] = 'B'
     
         
-    def convert_coloring_value_to_color(self, MCGP):
-        for record in MCGP.all_records:
+    def convert_coloring_value_to_color(self, MIGP):
+        for record in MIGP.all_records:
             record.color = {}
             for resid in record.present_res:
                 record.color[resid] = self.color_letter(record.coloring_value[resid], record.bound)
@@ -607,8 +602,8 @@ class B_factor_color_engine(Default_color_engine):
         
         
    ## Gather the necessary information for the coloring of each Chain_record_for_interface_string
-    def extract_coloring_value_MCGP(self,MCGP):
-        for record in MCGP.all_records:
+    def extract_coloring_value_MIGP(self,MIGP):
+        for record in MIGP.all_records:
             self.add_coloring_to_record(record) 
             if self.normalize_b_factor == 2:
                 self.all_coloring_values_max, self.all_coloring_values_min = 0.0, 0.0 # We compute new extreme values, after normalization
