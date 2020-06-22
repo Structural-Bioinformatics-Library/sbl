@@ -415,6 +415,8 @@ class Chain_record_for_interface_string:
         if self.bound:
             self.diff_interface_res = set(present_res_in_ref_interface) - set(self.res_interface_index)
             self.diff_interface_resnames = set([self.present_res_names[resid] for resid in self.diff_interface_res])
+        #if self.pdbid == '6m0j' and self.chain == 'E':
+            #pdb.set_trace()
         self.sequence = "".join(sequence_as_list)
 
     ## Test a partial equality between two Chain_record_for_interface_string, in order to test if their display is the same

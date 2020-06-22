@@ -195,7 +195,7 @@ class cMIGP_recorder: # Create the output files to record all the cMIGP
     def create_single_coloring_output_files(self, cMIGP):
         # First compute some formating parameters (like spacing and record names)
         default_spacing = 15
-        names = ["%s with res :%s" %(record.name, str(record.resolution)) for record in cMIGP.MIGP.all_records] + ['Residue Index']
+        names = ["%s, res :%s Å, %s interf res" %(record.name, str(record.resolution), str(len(record.res_interface_index))) for record in cMIGP.MIGP.all_records] + ['Residue Index']
         # Compute the spacing between chain name and sequence, in order to align all the sequences
         max_len_name = max([len(name) for name in names])
         dic_between_space = {}
@@ -258,8 +258,8 @@ class cMIGP_recorder: # Create the output files to record all the cMIGP
         for record in cMIGP.MIGP.all_records:
             if record.name in to_print_record_names:
                 if display_names:
-                    record_print = "%s with res :%s" %(record.name, str(record.resolution))
-                    html_one_coloring.append('<span id="resid">%s Å%s</span>' %(record_print, dic_between_space[record_print]))
+                    record_print = "%s, res :%s Å, %s interf res" %(record.name, str(record.resolution), str(len(record.res_interface_index)))
+                    html_one_coloring.append('<span id="resid">%s%s</span>' %(record_print, dic_between_space[record_print]))
                 html_one_coloring.append("<b>%s</b>\n" % self.translated_sequence(record, begin_idx, end_idx))
                 if record.name in cMIGP.equal_records.keys():
                     if display_names:
@@ -341,7 +341,7 @@ class cMIGP_recorder: # Create the output files to record all the cMIGP
             for coloring in colorings:
                 html_all_coloring.append("\n".join(self.all_coloring_displays[MISA_id][coloring])) # self.all_coloring_displays[MISA_id][coloring] = [color_legend, html_body_string]
             html_all_coloring.append(self.all_coloring_displays['ender'])
-            title = '%s-%s' % (MISA_id, self.all_coloring_displays['prefix'])
+            title = self.all_coloring_displays['prefix']
             self.create_html(self.odir, title, html_all_coloring)
 
              

@@ -77,11 +77,11 @@ class MISA_project:
 ## Each line either corresponds to :
 ##  - one window  in the format    : [MISA_id (begin_index1, end_index1) (begin_index2, end_index2) ...]
 ##  - or one complex in the format : path_to_pdbfile interface_string_specification1 interface_string_specification2...
-## where interface_string_specification denotes the four-tuple : (intervor_partner_id, chain_name, misa_chain_identifier, tag).
+## where interface_string_specification denotes the four-tuple : (intervor_partner_id, chain_name, MISA_id, tag).
 ## Example of a line associated to a complex : ./data/6m17.pdb (A, E, rbd, bound) (B, B, ace2, bound)
 ## The other main input parameter is -idir, the directory where the intervor output files should be located (if the option --no_intervor is activated). Otherwise, where to create the intervor ouput files. 
 ## 
-## It creates one i-string alignment per misa_chain_identifier, and compute the iRMSD between all the structures having the same misa_chain_identifier (as well as the associated hierarchical clustering).
+## It creates one i-string alignment per MISA_id, and compute the iRMSD between all the structures having the same MISA_id (as well as the associated hierarchical clustering).
 """
 
 parser = ArgumentParser()
@@ -99,8 +99,8 @@ parser.add_argument('--verbose', dest='verbose', nargs='?', metavar='0..3', type
 parser.add_argument('-v', dest='max_verbose', default=False, action='store_true')
 parser.add_argument('--no_legend', dest='legend', default='True', action='store_false',help='If --no_legend, the legend will not be displayed. By default, the legend is displayed at the beginning')
 parser.add_argument('-p', type=int, choices=range(1,6), default=4, help=' Selection policy in intervor and lRMSD for atoms with no alternate location and occupancy not equal to 1. Allowed values are: \n -p 1 (all) \n -p 2 (forbbiden, default) \n -p 3 (none) \n -p 4 (max) \n -p 5 (min)')
-parser.add_argument('-to_renumber', nargs='*', help="Misa_chain_identifier that require a renumbering of the residues (based on an alignment with the homologous chains), as some homologous chains do not share the same numbering of the residues.")
-parser.add_argument('-provided_alignment', nargs='*', help= 'The misa_chain_identifier(s) for which you already provide an Multiple Sequence Alignment (MSA) in adir, in the .aln format with the chain identifier in the format pdbid-chain_name (ex: 6lzg-B). (WARNING : the provided MSA has to match exactly the chains sharing the same misa_chain_identifier (one line for each chain)). For the other misa_chain_identifier in -to_renumber, a MSA will be computed thanks to ClustalO.')
+parser.add_argument('-to_renumber', nargs='*', help="MISA_id that require a renumbering of the residues (based on an alignment with the homologous chains), as some homologous chains do not share the same numbering of the residues.")
+parser.add_argument('-provided_alignment', nargs='*', help= 'The MISA_id(s) for which you already provide an Multiple Sequence Alignment (MSA) in adir, in the .aln format with the chain identifier in the format pdbid-chain_name (ex: 6lzg-B). (WARNING : the provided MSA has to match exactly the chains sharing the same MISA_id (one line for each chain)). For the other MISA_id in -to_renumber, a MSA will be computed thanks to ClustalO.')
 parser.add_argument('-adir',default='.', help="Where to store / read the MSA (Multiple Sequence Alignment) files, either created or provided")
 parser.add_argument('-normalize_b_factor', nargs='?', metavar='0..2', dest='normalize_b_factor', type=int, choices=range(0,3), default=1, help='Normalization (centering + standardization of the variance) of the B-factor : \n 0 (default) No normalization \n 1 Normalization with respect to the displayed residues \n 2 Normalization with respect to all the residues of the chain')
 
