@@ -120,7 +120,7 @@ class MISA_mix:
                     all_tags_one_coloring[MISA_id] = tag # We record the associate tag
             sorted_MISA_id = sorted(list(all_tags_one_coloring.keys())) # We sort the keys = the MISA chain id by alphabetical order
             for MISA_id in sorted_MISA_id: # We add the corresponding html string to the new figure
-                mixed_fig.append('\n<div style="width: 200px;  padding-top:10px; padding-bottom:10px;border: 1px solid #A0A0A0; text-align: center;background: #C0C0C0;">%s</div>' % MISA_id) # Put the MISA chain id in a frame
+                #mixed_fig.append('\n<div style="width: 200px;  padding-top:10px; padding-bottom:10px;border: 1px solid #A0A0A0; text-align: center;background: #C0C0C0;">%s-%s</div>' % (coloring, MISA_id)) # Put the coloring and the MISA chain id in a frame
                 mixed_fig.append("".join(self.mixed_html[all_tags_one_coloring[MISA_id]]))
         mixed_fig.append(self.mixed_html['ender']) 
         title = self.prefix + "_" + "_".join(self.c) + "_" + "_".join(self.m) + "_" + "mixed_figure"

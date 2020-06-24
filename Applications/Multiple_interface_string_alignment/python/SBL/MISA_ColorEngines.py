@@ -62,7 +62,7 @@ class ColorbarTools:
         # colorbar_parameters contains a list of tuples. Each of them correspond to one color bar, and is organized as follows :
         # (cmap, colorbar_min_extremity, colorbar_max_extremity, associated_legend)
         coloring_legend = []        
-        coloring_legend.append('<i><b><u>Color scheme for the %s coloring:</u></b></i> \n' % coloring)
+        #coloring_legend.append('<i><b><u>Color scheme for the %s coloring:</u></b></i> \n' % coloring)
         coloring_legend.append('<span style="color: %s; -webkit-print-color-adjust: exact;">%s</span> ' % (mpl.colors.to_hex('dimgrey'), '\nIn dark grey, residues with missing data for coloring\n\n'))
         for colorbar_parameters_tuple in colorbar_parameters:
             cmap                   = colorbar_parameters_tuple[0]
@@ -117,6 +117,7 @@ class Default_color_engine:
         if self.verbose in [1,3]:
             print('extract %s coloring for %s' % (self.coloring, record.name))
         record.coloring_value = {} # coloring[resid] = coloring_value
+        total_bsa_all = 0
         for resid in record.present_res:
             if (resid in record.res_interface_index) or (resid in record.diff_interface_res) or (self.coloring == 'SSE'): # We color only the residue at the interface for more readibility
                 try: # If the residue has a coloring value
@@ -130,6 +131,7 @@ class Default_color_engine:
                     record.coloring_value[resid] = 'N' # For None
             else:
                 record.coloring_value[resid] = 'N' 
+        print('for %s global_bsa =' % record.name, total_bsa_all)
         for resid in record.missing_res:
             record.coloring_value[resid] = 'N'
             
@@ -226,7 +228,7 @@ class SSE_color_engine(Default_color_engine):
     ## Return a string containing the legend corresponding to SSE coloring
     def create_coloring_legend(self):
         coloring_legend = []
-        coloring_legend.append('\n<i><b><u>Color scheme for %s coloring:</u></b></i>' % self.coloring)
+        #coloring_legend.append('\n<i><b><u>Color scheme for %s coloring:</u></b></i>' % self.coloring)
         n_items_by_row = 5 # Number of legend items by row
         for i,(key,val) in enumerate(self.sse2color.items()):
             #header.append('#%s { \ncolor: %s;\n font-family: DejaVu Sans Mono; \n;font-size: 10px\n; line-height: small\n   } \n' % (key,val))
@@ -316,7 +318,20 @@ class BSA_color_engine(Default_color_engine):
                     total_bsa += record.coloring_value[resid]
                 except: # Unkown value
                     pass
+            for resid in record.diff_interface_res:
+                try :
+                    total_bsa += record.coloring_value[resid]
+                except:
+                    pass
             total_bsa_per_record.append("%s : total bsa = %.2f Å<sup>2</sup> " % (record.name, total_bsa))
+            absent_bsa = 0
+            for resid in record.present_res:
+                if resid not in record.res_interface_index:
+                    try : # If it's a numerical value
+                        absent_bsa += record.coloring_value[resid]
+                    except : # Unknow value
+                        pass
+            #total_bsa_per_record.append("\n%s : absent bsa = %.2f Å<sup>2</sup> " % (record.name, absent_bsa))
         nb_displayed_bsa_per_line = 2
         total_bsa_legend = []
         for i, record_bsa_legend in enumerate(total_bsa_per_record):

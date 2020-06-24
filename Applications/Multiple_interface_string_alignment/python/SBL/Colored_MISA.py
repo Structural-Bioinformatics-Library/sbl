@@ -7,6 +7,7 @@ import math
 import copy
 import itertools
 import os
+import pdb
 
 
 ######################################################################
@@ -63,6 +64,7 @@ class cMIGP_constructor: # Construct from each MIGP one colored MIGP (cMIGP)
         if self.verbose in [1, 3]:
             print('Adding coloring')
         for MIGP in self.all_MIGP.values():
+                    
             # Initialize the cMIGP with each color_engine
             SSE_MIGP       = Colored_MIGP(copy.deepcopy(MIGP), mce.SSE_color_engine(self.SSE_parser))
             BSA_MIGP       = Colored_MIGP(copy.deepcopy(MIGP), mce.BSA_color_engine(self.BSA_parser))
@@ -167,7 +169,6 @@ class cMIGP_recorder: # Create the output files to record all the cMIGP
         
         # Create the generic legend
         legend = ['<!-- legend -->\n'] # Legend is a list of strings. 
-        legend.append('<div style="width: 200px;  padding-top:10px; padding-bottom:10px;border: 1px solid #A0A0A0; text-align: center;background: #C0C0C0; -webkit-print-color-adjust: exact;">%s</div>\n' % cMIGP.MIGP.MISA_id) # Display the MISA Chain ID in a grey frame
         legend.append('<i>Legend for the amino acids (aa) encoding :</i>\n \n For aa not at the interface :\n   <b>_</b>  if aa is missing\n   <b>-</b> if aa is present\n \n For aa at the interface :\n   <b>*</b>  if aa is missing\n   <b>X</b> if consensus aa (= most frequent among the bound structures, and in case of tie the first by alphabetical order)\n   <b>x</b>  otherwise \n   <i>(For bound structure files only) : </i>\n   <b><i>x</i></b> or <b><i>X</i></b>  if the aa is part of the consensus interface but not part of the interface of this file \n \n')   
         
         # Record the generic legend, as well as the header, the ender and the prefix (for the filename) for the all_coloring display. (They are in common for all the MISA_id)
@@ -180,7 +181,8 @@ class cMIGP_recorder: # Create the output files to record all the cMIGP
             header.append("".join(legend))
 
         # Create the coloring legend for the single coloring display
-        color_legend = '<!-- %s-%s -->\n' % (cMIGP.color_engine.coloring, cMIGP.MIGP.MISA_id) + cMIGP.color_engine.create_coloring_legend() 
+        color_legend_title = '<div style="width: 350px;  padding-top:10px; padding-bottom:10px;border: 1px solid #A0A0A0; text-align: center;background: #C0C0C0; -webkit-print-color-adjust: exact;">%s : %s </div>' % (cMIGP.color_engine.coloring, cMIGP.MIGP.MISA_id) # Display the coloring and the MISA Chain ID in a grey frame
+        color_legend = '<!-- %s-%s -->\n' % (cMIGP.color_engine.coloring, cMIGP.MIGP.MISA_id) + color_legend_title + cMIGP.color_engine.create_coloring_legend() 
         
         # Record the coloring legend for the all_coloring_displays
         MISA_id = cMIGP.MIGP.MISA_id
@@ -259,7 +261,7 @@ class cMIGP_recorder: # Create the output files to record all the cMIGP
             if record.name in to_print_record_names:
                 if display_names:
                     record_print = "%s, res :%s Å, %s interf res" %(record.name, str(record.resolution), str(len(record.res_interface_index)))
-                    html_one_coloring.append('<span id="resid">%s%s</span>' %(record_print, dic_between_space[record_print]))
+                    html_one_coloring.append('<span id="resid">%s%s  </span>' %(record_print, dic_between_space[record_print]))
                 html_one_coloring.append("<b>%s</b>\n" % self.translated_sequence(record, begin_idx, end_idx))
                 if record.name in cMIGP.equal_records.keys():
                     if display_names:
@@ -341,7 +343,7 @@ class cMIGP_recorder: # Create the output files to record all the cMIGP
             for coloring in colorings:
                 html_all_coloring.append("\n".join(self.all_coloring_displays[MISA_id][coloring])) # self.all_coloring_displays[MISA_id][coloring] = [color_legend, html_body_string]
             html_all_coloring.append(self.all_coloring_displays['ender'])
-            title = self.all_coloring_displays['prefix']
+            title = "%s-%s" % (MISA_id, self.all_coloring_displays['prefix'])
             self.create_html(self.odir, title, html_all_coloring)
 
              
