@@ -117,7 +117,6 @@ class Default_color_engine:
         if self.verbose in [1,3]:
             print('extract %s coloring for %s' % (self.coloring, record.name))
         record.coloring_value = {} # coloring[resid] = coloring_value
-        total_bsa_all = 0
         for resid in record.present_res:
             if (resid in record.res_interface_index) or (resid in record.diff_interface_res) or (self.coloring == 'SSE'): # We color only the residue at the interface for more readibility
                 try: # If the residue has a coloring value
@@ -131,7 +130,6 @@ class Default_color_engine:
                     record.coloring_value[resid] = 'N' # For None
             else:
                 record.coloring_value[resid] = 'N' 
-        print('for %s global_bsa =' % record.name, total_bsa_all)
         for resid in record.missing_res:
             record.coloring_value[resid] = 'N'
             
@@ -268,7 +266,7 @@ class BSA_coloring_parser:
                         try:
                             assert len(pdbid) > 0 and len(chains_intervor_partnerA) > 0 and len(chains_intervor_partnerB) > 0
                         except :
-                            print("Problem for reading the intervor output file containing the buried surface area for %s")
+                            print("Problem for reading the intervor output file containing the buried surface area for %s" % ifn)
                         all_chains = chains_intervor_partnerA + chains_intervor_partnerB
                         database = PALSE_xml_DB()
                         database.load_from_directory(self.idir, ifn)
