@@ -9,17 +9,17 @@ from PALSE import *
 
 class BSA_analyzer():
     def __init__(self, args):
-        self.spec_file_bsa = args.sfile
-        self.xml_bsa_file  = args.ifile
-        self.idir          = args.idir
+        self.spec_file_bsa = args.specfile
+        self.xml_bsa_file  = os.path.split(args.xmlfile)[1]
+        self.idir          = os.path.split(args.xmlfile)[0]
         self.odir          = args.odir
 
 
     def read_spec_file(self):
         self.bsa_resids = defaultdict(dict)
-        # Parse the .txt sfile as described if the header
-        with open(self.spec_file_bsa, 'r') as sfile:
-            lines = sfile.readlines()
+        # Parse the .txt specfile as described if the header
+        with open(self.spec_file_bsa, 'r') as specfile:
+            lines = specfile.readlines()
             try:
                 assert len(lines) > 0
             except:
@@ -101,11 +101,8 @@ class BSA_analyzer():
 parser = ArgumentParser()
 #parser.add_argument('-idir', default='.', help="Where to look for the buried_surface_area.xml file. Default is . ")
 parser.add_argument('-odir', default='.', help="Path to the output directory. Default is . ")
-parser.add_argument('-ifile', default='', help='Name of the buried_surface_area.xml file.')
-parser.add_argument('-sfile', default='', help='Specification file listing triple [(A/B, chainid, resid),...].')
-
-os.path.split()[0] # prefix: directory
-os.path.split()[0] # suffix: file
+parser.add_argument('-xmlfile', default='', help='Name of the buried_surface_area.xml file.')
+parser.add_argument('-specfile', default='', help='Specification file listing triple [(A/B, chainid, resid),...].')
 
 args = parser.parse_args()
 analyzer = BSA_analyzer(args)
