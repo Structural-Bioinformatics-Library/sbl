@@ -1,5 +1,6 @@
 #!/usr/bin/python3
 from argparse import ArgumentParser
+import os
 from SBL import Multiple_interface_string_alignment as MISA
 from SBL import Colored_MISA as cMISA
 from SBL import iRMSD as irmsd
@@ -56,11 +57,11 @@ class MISA_project:
         file_specs, pdb_complexes, self.pdb_id2path, self.windows = isp.run()
         
         # Construct the MISA_id_group_processor
-        MIGP_constructor  = MISA.MIGP_constructor(self.pdir, self.idir, self.verbose, self.prefix, self.to_renumber, file_specs, pdb_complexes, self.pdb_id2path, self.windows)
+        MIGP_constructor  = MISA.MIGP_constructor(self.pdir, self.idir, self.odir, self.verbose, self.prefix, self.to_renumber, file_specs, pdb_complexes, self.pdb_id2path, self.windows)
         self.all_MIGP     = MIGP_constructor.run()
         
         # Add the color, by creating colored MISA_id_group_processor (cMIGP)
-        cMIGP_constructor = cMISA.cMIGP_constructor(self.verbose, self.all_MIGP, self.idir, self.vdir, self.pdb_id2path, self.normalize_b_factor)
+        cMIGP_constructor = cMISA.cMIGP_constructor(self.verbose, self.all_MIGP, self.idir, self.vdir, self.odir, self.pdb_id2path, self.normalize_b_factor)
         self.all_cMIGP    = cMIGP_constructor.run()
         
         # Record the colored MISA_id_group_processor in both .pdf and .html formats
@@ -85,16 +86,17 @@ class MISA_project:
 """
 
 parser = ArgumentParser()
-parser.add_argument('-odir', default='.', help="Where to create the new MISA file. Default is . ")
-parser.add_argument('-pdir', default='.', help='Where to store the files created by the parsing of intervor. Default is .')
-parser.add_argument('-rdir', default='.', help='RMSD directory : where to create the files associated to the computing from the i-RMSD. Default is .')
+parser.add_argument('-odir', default='/MISA', help="Where to create the new MISA file. Default is ./MISA ")
+parser.add_argument('-pdir', default='/input-data/intervor/parsing-intervor', help='Where to store the files created by the parsing of intervor. Default is ./input-data/intervor/parsing-intervor')
+parser.add_argument('-rdir', default='/iRMSD', help='RMSD directory : where to create the files associated to the computing from the i-RMSD. Default is ./iRMSD')
 parser.add_argument('-ifile', required=True, help="Input .txt file which each line organized as follows : \n path_to_pdb_file (intervor_partner_id, chain_of_interest, MISA_id, tag_for_this_chain) (...) ... etc \n (for example a line could be './data/6m17.pdb (A, E, rbd, bound) (B, B, ace2, bound). See the paper for more details.")
 parser.add_argument('-prefix', default='""', help="(str) prefix for the output filenames. Default is empty string")
 parser.add_argument('--no_intervor', dest='run_intervor', default=True, action='store_false',help= 'Do not run intervor. Default is run intervor.')
 #parser.set_defaults(run_intervor=True)
+parser.add_argument('-prefix_dir', default='.', help='Prefix path to append to every output directory (-odir, -pdir, -rdir, -idir, -vdir. Default is . ')
 parser.add_argument('--no_vorlume', dest='run_vorlume', default=True, action='store_false', help='Do not run vorlume. Default is run vorlume.')
-parser.add_argument('-idir', default='.',help="If --no_intervor, where the intervor output files (run with --output-prefix) should be located. Otherwise, where to create the intervor ouput files. Default is .")
-parser.add_argument('-vdir', default='.',help="If --no_vorlume, where the vorlume output files (run with --output-prefix) should be located. Otherwise, where to create the vorlume ouput files. Default is .")
+parser.add_argument('-idir', default='/input-data/intervor',help="If --no_intervor, where the intervor output files (run with --output-prefix) should be located. Otherwise, where to create the intervor ouput files. Default is ./input-data/intervor")
+parser.add_argument('-vdir', default='/input-data/vorlume',help="If --no_vorlume, where the vorlume output files (run with --output-prefix) should be located. Otherwise, where to create the vorlume ouput files. Default is ./input-data/vorlume")
 parser.add_argument('--verbose', dest='verbose', nargs='?', metavar='0..3', type=int, choices=range(0, 4), default=0, help='Dump high level statistics : \n 0 (default) : no output get printed \n 1 (run level) : the program prints intermediate statistics on the task performed. \n 2 (final statistics) : the program prints the final statistics. \n 3 (all, implicit behavior if -v is used) : run level + final statistics.')
 parser.add_argument('-v', dest='max_verbose', default=False, action='store_true')
 parser.add_argument('--no_legend', dest='legend', default='True', action='store_false',help='If --no_legend, the legend will not be displayed. By default, the legend is displayed at the beginning')
@@ -108,5 +110,19 @@ parser.add_argument('-normalize_b_factor', nargs='?', metavar='0..2', dest='norm
 args = parser.parse_args()
 if args.max_verbose:
     args.verbose = 3
+# Creation of the default directories
+input_dir = '/input-data'
+raw_dir   = '/raw-data'
+if args.prefix_dir:
+    input_dir = args.prefix_dir + input_dir
+    args.idir = args.prefix_dir + args.idir
+    args.pdir = args.prefix_dir + args.pdir
+    args.odir = args.prefix_dir + args.odir
+    args.rdir = args.prefix_dir + args.rdir
+    args.vdir = args.prefix_dir + args.vdir
+for directory in [input_dir, args.idir, args.pdir, args.odir, args.rdir, args.vdir, args.odir + raw_dir]:
+    if not os.path.exists(directory):
+        cmd = "mkdir %s" % directory
+        os.system(cmd)
 proj = MISA_project(args)
 proj.run()

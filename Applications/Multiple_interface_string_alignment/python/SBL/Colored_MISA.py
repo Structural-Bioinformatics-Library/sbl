@@ -8,6 +8,7 @@ import copy
 import itertools
 import os
 import pdb
+import pickle
 
 
 ######################################################################
@@ -35,6 +36,7 @@ class Colored_MIGP: #
 ##                              - all_MIGP : (list) all the MISA.MISA_id_group_processor
 ##                              - idir : (str) directory, containing intervor output files
 ##                              - vdir : (str) directory, containing vorlume output files
+##                              - odir : (str) directory, containing the MISA output
 ##                              - pdb_id2path : (dict) maps the pdbid to the corresponding file path (for example pdb_id2path['6lzg'] = '../data/6lzg.pdb')
 ##                              - normalize_b_factor : (int) the normalization to apply for the B-factor coloring
 ##                          }   
@@ -42,9 +44,10 @@ class cMIGP_constructor: # Construct from each MIGP one colored MIGP (cMIGP)
     
     ## \name Initialize the constructor, including the different color_engine_parsers
     ## @{
-    def __init__(self, verbose, all_MIGP, idir, vdir, pdb_id2path, normalize_b_factor):
+    def __init__(self, verbose, all_MIGP, idir, vdir, odir, pdb_id2path, normalize_b_factor):
         self.verbose              = verbose
         self.all_MIGP             = all_MIGP #{MISA_id : MIGP}
+        self.odir                 = odir
         
         if self.verbose in [1, 3]:
             print('Initializing Color Engine Parsers')
@@ -57,8 +60,14 @@ class cMIGP_constructor: # Construct from each MIGP one colored MIGP (cMIGP)
         self.all_cMIGP            = [] # To record the newly created colored MIGP
         
     ## @}
-    ## \name Create the cMIGP and store them in the list all_cMIGP
+    ## \name Create the cMIGP and store them in the list all_cMIGP. Store the BSA for sbl-misa-diff.py
     ## @{
+    
+    ## Record the BSA of each record in the MISA directory
+    def record_BSA(self, BSA_MIGP):
+        for record in BSA_MIGP.MIGP.all_records:
+            with open(os.path.join("%s/raw-data" % self.odir, "%s-%s-%s-bsa.txt" %(record.MISA_id, record.pdbid, record.chain)), 'wb') as bsa_file:
+                pickle.dump(record.coloring_value, bsa_file)
     
     def run(self):
         if self.verbose in [1, 3]:
@@ -74,6 +83,7 @@ class cMIGP_constructor: # Construct from each MIGP one colored MIGP (cMIGP)
             for cMIGP in [SSE_MIGP, BSA_MIGP, Delta_ASA_MIGP, B_factor_MIGP]:
                 cMIGP.color_engine.apply_coloring(cMIGP.MIGP) # add to each record a dictionary in the field record.color, which maps each resid to a color
                 self.all_cMIGP.append(cMIGP) # Store it
+            self.record_BSA(BSA_MIGP) # For sbl-misa-diff.py purpose
         return self.all_cMIGP
                 
         ## @}

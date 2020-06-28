@@ -6,6 +6,7 @@ import math as math
 from collections import defaultdict
 import shutil
 import pdb
+import pickle
 
 
 from Bio.PDB import Polypeptide, PDBParser, Selection
@@ -463,10 +464,11 @@ class MISA_id_group_processor:
     ## \name Initialization of the different fields
     ## @{
     
-    def __init__(self, MISA_id, prefix, verbose, window=None):
+    def __init__(self, MISA_id, prefix, verbose, odir, window=None):
         self.MISA_id = MISA_id # 'rbd_0'
         self.prefix = prefix # Prefix for the output filenames
         self.verbose = verbose # Verbosity (int) between 0 and 3
+        self.odir    = odir
         self.window = window # [] or [(min_idx, max_idx), ...]
         self.extreme_indexes = (0,0) # min_id and max_id among all the Chain_record_for_interface_strings from all_records
         self.all_records = [] # [Chain_record_for_interface_string(...), Chain_record_for_interface_string(...),..]
@@ -496,12 +498,18 @@ class MISA_id_group_processor:
     def create_string_sequences(self):
         for record in self.all_records:
             record.create_string_sequence(self.dic_consensus, self.extreme_indexes[0], self.extreme_indexes[1])
+            
+    ## Record the interface of every record
+    def record_interfaces(self, odir):
+        for record in self.all_records:
+            with open(os.path.join("%s/raw-data" % self.odir, "%s-%s-%s-interface.txt" %(record.MISA_id, record.pdbid, record.chain)), 'wb') as interface_file:
+                pickle.dump(record.res_interface_index, interface_file)
     
 ########################################################################################
 class MIGP_constructor:
     
-    def __init__(self, pdir, idir, verbose, prefix,to_renumber, file_specs, bound_pdb_complexes, pdb_id2path, windows):
-        self.pdir, self.idir     = pdir, idir
+    def __init__(self, pdir, idir, odir, verbose, prefix,to_renumber, file_specs, bound_pdb_complexes, pdb_id2path, windows):
+        self.pdir, self.idir, self.odir = pdir, idir, odir
         self.verbose             = verbose
         self.prefix              = prefix
         self.to_renumber         = to_renumber  # ['rbd', 'ace2'...] list with the MISA_id requiring an alignment because for each of them, the chains composing it don't share the same numbering. If it's empty, we replace it by an empty list.
@@ -529,6 +537,7 @@ class MIGP_constructor:
         self.gather_by_MISA_ids()
         
         self.create_dic_consensus()
+        #self.record_dic_consensus()
 
         for pdbid in unbound_files:
             iop = Intervor_output_parser(pdbid, self.file_specs[(pdbid,'u')])
@@ -601,9 +610,9 @@ class MIGP_constructor:
         for MISA_id in self.all_MISA_ids:
             print('MISA_id', MISA_id)
             if MISA_id in self.windows.keys(): # If the user has specified a special window for the display of the residues
-                MIGP = MISA_id_group_processor(MISA_id, self.prefix, self.verbose, self.windows[MISA_id])
+                MIGP = MISA_id_group_processor(MISA_id, self.prefix, self.verbose, self.odir, self.windows[MISA_id])
             else:
-                MIGP = MISA_id_group_processor(MISA_id, self.prefix, self.verbose, None)
+                MIGP = MISA_id_group_processor(MISA_id, self.prefix, self.verbose, self.odir, None)
             for iop in self.all_iop:
                 for chain in iop.chainid2chain[MISA_id]:
                     for record in [iop.chain2record[chain]]:
@@ -638,8 +647,15 @@ class MIGP_constructor:
                 for res_id in dic_occurence[MISA_id].keys(): # We record only the most frequent aa
                     aminoacids = sorted(list(set(dic_occurence[MISA_id][res_id])))
                     self.all_MIGP[MISA_id].dic_consensus[res_id] = max(aminoacids, key=dic_occurence[MISA_id][res_id].count) # The most common aa at this position, converted in 1-letter code
-
-
+    """                
+    ## Record the consensus interface of the MISA id into a .txt file, located in args.odir
+    def record_dic_consensus(self):
+        for MISA_id in self.all_MISA_ids:
+            file_dic_consensus = os.path.join(self.odir,'raw-data/%s-consensus_interface.txt' % MISA_id)
+            with open(file_dic_consensus, 'wb') as dic_file:
+                pickle.dump(self.all_MIGP[MISA_id].dic_consensus, dic_file)
+    """
+    
     ## For unbound files, we compare their sequence with the consensus sequence at interface if they are already correctly numbered, and add the newly created Chain_record_for_interface_string(s) to the appropriate MIGP(s)
     def create_unbound_MIGP(self, iop):
         for chain in iop.chain2tag.keys():
@@ -656,6 +672,7 @@ class MIGP_constructor:
         if self.verbose in [1,3]:
             print('Harmonization of the Chain_records')
         for MIGP in self.all_MIGP.values():
+            MIGP.record_interfaces(self.odir)
             MIGP.get_extreme_indexes()
             MIGP.create_string_sequences()
             
