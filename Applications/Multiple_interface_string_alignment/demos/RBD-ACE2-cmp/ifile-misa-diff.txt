@@ -1,2 +1,3 @@
-#(./RBD-ACE2-cmp/MISA/raw-data, SARS-CoV-2-RBD_0, 6m0j, E) (../data/pre-figures-MISA/fig2_cr3022/MISA/raw-data, SARS-CoV-2-RBD-bound-to-CR3022_0, 6yla, E)
-(./RBD-ACE2-cmp/MISA/raw-data, SARS-CoV-2-RBD_0, 6m0j, E) (./RBD-ACE2-cmp/MISA/raw-data, SARS-CoV-2-RBD_0, 6lzg, B) 
+#(./RBD-ACE2-cmp/MISA/raw-data, SARS-CoV-2-RBD_0, 6m0j, E) (./RBD-ACE2-cmp/MISA/raw-data, SARS-CoV-2-RBD_0, 6lzg, B) 
+(./RBD-ACE2-cmp/MISA/raw-data, 2ajf, E)
+(./RBD-ACE2-cmp/SARS-CoV-1-RBD--Harisson-2005.txt)

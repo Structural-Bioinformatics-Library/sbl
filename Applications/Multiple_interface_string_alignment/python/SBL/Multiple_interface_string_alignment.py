@@ -502,8 +502,11 @@ class MISA_id_group_processor:
     ## Record the interface of every record
     def record_interfaces(self, odir):
         for record in self.all_records:
-            with open(os.path.join("%s/raw-data" % self.odir, "%s-%s-%s-interface.txt" %(record.MISA_id, record.pdbid, record.chain)), 'wb') as interface_file:
+            with open(os.path.join("%s/raw-data" % self.odir, "%s-%s-interface.txt" %(record.pdbid, record.chain)), 'wb') as interface_file:
                 pickle.dump(record.res_interface_index, interface_file)
+            
+            with open(os.path.join("%s/raw-data" % self.odir, "%s-%s-residues-names.txt" %(record.pdbid, record.chain)), 'wb') as residues_names_file:
+                pickle.dump(record.present_res_names, residues_names_file)
     
 ########################################################################################
 class MIGP_constructor:
@@ -672,9 +675,10 @@ class MIGP_constructor:
         if self.verbose in [1,3]:
             print('Harmonization of the Chain_records')
         for MIGP in self.all_MIGP.values():
-            MIGP.record_interfaces(self.odir)
             MIGP.get_extreme_indexes()
             MIGP.create_string_sequences()
+            MIGP.record_interfaces(self.odir)
+
             
     def run(self):
         self.extract_interfacial_amino_acids()

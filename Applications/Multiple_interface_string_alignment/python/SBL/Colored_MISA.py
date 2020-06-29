@@ -66,7 +66,7 @@ class cMIGP_constructor: # Construct from each MIGP one colored MIGP (cMIGP)
     ## Record the BSA of each record in the MISA directory
     def record_BSA(self, BSA_MIGP):
         for record in BSA_MIGP.MIGP.all_records:
-            with open(os.path.join("%s/raw-data" % self.odir, "%s-%s-%s-bsa.txt" %(record.MISA_id, record.pdbid, record.chain)), 'wb') as bsa_file:
+            with open(os.path.join("%s/raw-data" % self.odir, "%s-%s-bsa.txt" %(record.pdbid, record.chain)), 'wb') as bsa_file:
                 pickle.dump(record.coloring_value, bsa_file)
     
     def run(self):
