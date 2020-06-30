@@ -191,7 +191,7 @@ class cMIGP_recorder: # Create the output files to record all the cMIGP
             header.append("".join(legend))
 
         # Create the coloring legend for the single coloring display
-        color_legend_title = '<div style="width: 350px;  padding-top:10px; padding-bottom:10px;border: 1px solid #A0A0A0; text-align: center;background: #C0C0C0; -webkit-print-color-adjust: exact;">MISA/%s : %s </div>' % (cMIGP.color_engine.coloring, cMIGP.MIGP.MISA_id) # Display the coloring and the MISA Chain ID in a grey frame
+        color_legend_title = '<div style="width: 350px;  padding-top:10px; padding-bottom:10px;border: 1px solid #A0A0A0; text-align: center;background: #C0C0C0; -webkit-print-color-adjust: exact;">MISA %s for MISA ID %s </div>' % (cMIGP.color_engine.coloring, cMIGP.MIGP.MISA_id) # Display the coloring and the MISA Chain ID in a grey frame
         color_legend = '<!-- %s-%s -->\n' % (cMIGP.color_engine.coloring, cMIGP.MIGP.MISA_id) + color_legend_title + cMIGP.color_engine.create_coloring_legend() 
         
         # Record the coloring legend for the all_coloring_displays

@@ -159,9 +159,11 @@ class Interface_comparator():
 # Pick the different consensus interface
 # Pick the BSA
 
+print('Running sbl-misa-diff.py')
 parser = ArgumentParser()
 parser.add_argument('-specfile', help='Specification file containing two four-tuples : (path_to_MISA_dir1, pdbid1, chainid1)')
 parser.add_argument('-odir', default='.', help='Where to create the output file')
 args = parser.parse_args()
 comparator = Interface_comparator(args)
 comparator.run()
+print('Done')

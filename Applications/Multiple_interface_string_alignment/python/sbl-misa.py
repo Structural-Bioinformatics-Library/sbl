@@ -84,7 +84,7 @@ class MISA_project:
 ## 
 ## It creates one i-string alignment per MISA_id, and compute the iRMSD between all the structures having the same MISA_id (as well as the associated hierarchical clustering).
 """
-
+print('Running sbl-misa.py')
 parser = ArgumentParser()
 parser.add_argument('-odir', default='/MISA', help="Where to create the new MISA file. Default is ./MISA ")
 parser.add_argument('-pdir', default='/input-data/intervor/parsing-intervor', help='Where to store the files created by the parsing of intervor. Default is ./input-data/intervor/parsing-intervor')
@@ -126,3 +126,4 @@ for directory in [input_dir, args.idir, args.pdir, args.odir, args.rdir, args.vd
         os.system(cmd)
 proj = MISA_project(args)
 proj.run()
+print('Done')

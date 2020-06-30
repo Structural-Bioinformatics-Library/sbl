@@ -77,33 +77,45 @@ class BSA_analyzer():
 
 
     def compute_stats(self):
-        with open("%s/%s-analysis.txt" %(self.odir, self.xml_bsa_file.split('.xml')[0]),'w') as ofile:
-            print('The following values only take into account the provided residue ids \n\n', file=ofile)
-            for intervor_partner in self.bsa_resids.keys():
-                bsa_per_intervor_partner = 0
-                for chain in self.bsa_resids[intervor_partner].keys():
-                    bsa_per_chain = 0
-                    for resid in self.bsa_resids[intervor_partner][chain].keys():
-                        try:
-                            bsa_per_chain += self.bsa_resids[intervor_partner][chain][resid]
-                        except: # If the value isn't numerical
-                            pass
-                        print('Chain %s Residue %s : bsa = %s' %(chain, str(resid), str(self.bsa_resids[intervor_partner][chain][resid])), file=ofile)
-                    print('\n The bsa for intervor_partner %s - chain %s is %s' %(intervor_partner, chain, str(bsa_per_chain)), file=ofile)
-                    bsa_per_intervor_partner += bsa_per_chain
-                print('\n The bsa for intervor_partner %s is %s' %(intervor_partner, str(bsa_per_intervor_partner)), file=ofile)
+
+        output = []
+        for intervor_partner in self.bsa_resids.keys():
+            bsa_per_intervor_partner = 0
+            for chain in self.bsa_resids[intervor_partner].keys():
+                bsa_per_chain = 0
+                for resid in self.bsa_resids[intervor_partner][chain].keys():
+                    try:
+                        bsa_per_chain += self.bsa_resids[intervor_partner][chain][resid]
+                    except: # If the value isn't numerical
+                        pass
+                    reformated_bsa_residue = f'{self.bsa_resids[intervor_partner][chain][resid]:.2f}'
+                    output.append("Chain %s Residue %s : bsa = %s\n"  %(chain, str(resid), reformated_bsa_residue))
+                reformated_bsa_per_chain = f'{bsa_per_chain:.2f}'
+                output.append('\nThe bsa for intervor_partner %s - chain %s is %s (with respect to the provided residue ids)' %(intervor_partner, chain, reformated_bsa_per_chain))
+                bsa_per_intervor_partner += bsa_per_chain
+            reformated_bsa_per_intervor_partner = f'{bsa_per_intervor_partner:.2f}'
+            output.append('\nThe bsa for intervor_partner %s is %s (with respect to the provided residue ids)' %(intervor_partner, reformated_bsa_per_intervor_partner))
+        output = "".join(output)
+        if self.odir:
+            with open("%s/%s-analysis.txt" %(self.odir, self.xml_bsa_file.split('.xml')[0]),'w') as ofile:
+                print(output, file=ofile)
+        else:
+            print(output)
+                #print('\n The bsa for intervor_partner %s is %s' %(intervor_partner, str(bsa_per_intervor_partner)), file=ofile)
 
     def run(self):
         self.read_spec_file()
         self.read_xml()
         self.compute_stats()
 
+print('Running sbl-misa-bsa.py')
 parser = ArgumentParser()
 #parser.add_argument('-idir', default='.', help="Where to look for the buried_surface_area.xml file. Default is . ")
-parser.add_argument('-odir', default='.', help="Path to the output directory. Default is . ")
+parser.add_argument('-odir', help="Path to the output directory. If not provided, the output will be displayed in the command line")
 parser.add_argument('-xmlfile', default='', help='Name of the buried_surface_area.xml file.')
 parser.add_argument('-specfile', default='', help='Specification file listing triple [(A/B, chainid, resid),...].')
 
 args = parser.parse_args()
 analyzer = BSA_analyzer(args)
 analyzer.run()
+print('\nDone')

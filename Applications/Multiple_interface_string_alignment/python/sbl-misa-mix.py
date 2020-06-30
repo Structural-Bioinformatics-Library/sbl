@@ -133,7 +133,7 @@ class MISA_mix:
             #pdb.set_trace()
             pass
         
-        
+print('Running sbl-misa-mix.py')
 parser = ArgumentParser()
 parser.add_argument('--verbose', dest='verbose', nargs='?', metavar='0..3', type=int, choices=range(0, 4), default=0, help='Dump high level statistics : \n 0 (default) : no output get printed \n 1 (run level) : the program prints intermediate statistics on the task performed. \n 2 (final statistics) : the program prints the final statistics. \n 3 (all, implicit behavior if -v is used) : run level + final statistics.')
 parser.add_argument('-v', dest='max_verbose', default=False, action='store_true')
@@ -149,3 +149,4 @@ if args.max_verbose:
     args.verbose = 3
 mixer = MISA_mix(args)
 mixer.run()
+print('Done')
