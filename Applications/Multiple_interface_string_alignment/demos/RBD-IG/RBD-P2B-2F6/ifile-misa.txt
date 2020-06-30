@@ -1,0 +1,4 @@
+[SARS-CoV-2-RBD-bound-to-P2B-2F6 (346, 528)]
+./pdb/7bwj.pdb (A, E, SARS-CoV-2-RBD-bound-to-P2B-2F6, bound) (B, H, P2B-2F6-antibody, bound) (B, L, P2B-2F6-antibody, bound)
+./pdb/6vxx.pdb (A, A, SARS-CoV-2-RBD-bound-to-P2B-2F6, unbound-closed)
+./pdb/6vyb.pdb (A, A, SARS-CoV-2-RBD-bound-to-P2B-2F6, unbound-closed)

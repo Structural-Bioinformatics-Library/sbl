@@ -1,0 +1,2 @@
+(./RBD-IG/RBD-CR3022/MISA/raw-data, 6yla, E)
+(./RBD-IG/RBD-ACE2/MISA/raw-data, 6lzg, B) 
