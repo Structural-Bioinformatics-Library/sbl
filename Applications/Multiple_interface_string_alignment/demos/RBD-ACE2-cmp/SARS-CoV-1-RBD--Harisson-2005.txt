@@ -1,4 +1,4 @@
-harisson-interface
+Harisson-interface-RBD-CoV1-ACE2-Science-2005
 T402 
 R426 
 Y436 
