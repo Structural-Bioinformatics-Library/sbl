@@ -343,25 +343,27 @@ For example, one obtains the following for chain A -- note the three stretches c
 \endverbatim
 
 
-\sbl_begin{remark} The previous  sbl-intervor-ABW-atomic-interface-string.py computes the string code in
-two steps. First, all particles at the interface are
+\sbl_begin{remark} The previous script
+sbl-intervor-ABW-atomic-interface-string.py computes the string code
+in two steps. First, all particles at the interface are
 collected. Second, the a.a. contributing these particles are
 identified.  The first step itself deserves a comment. Recall that
 serialized xml files use ids to avoid the serialization of the same
 object twice.  Consider the following situation: a particle first
-contributes to the boundary of a connected component of say the
+contributes to the boundary of a connected component (cc) of say the
 interface AB -- it is then serialized when dumping this boundary;
 then, the same particle is defines a contact in another connected
 component of the same interface. When this other cc is serialized, the
-particle in question is referred to with its id -- it is not
-serialized again.
-For this reason, the collection of interface particles is carried out in three steps:
+particle in question is referred to with its id, that is, it is not
+serialized again.  For this reason, the collection of interface
+particles is carried out in three steps:
 <ol>
-<li>    collect particles defined in the 3 sections of the xml file ie particles / contacts / frontier
-of the xml file. </li>
-<li>    filter particles by chain id -- focus on a given chain. </li>
-<li>    keep those particles involved in contacts only. (nb: this discards particles involved
-in the definition of the boundaries only.)</li>
+<li> collect particles defined in the 3 sections of the xml file ie in
+the particles / contacts / frontier sections of the xml file. </li>
+<li>    filter particles by chain id -- since the focus on a given chain. </li>
+<li> keep those particles involved in contacts only. This last step
+discards particles involved in the definition of the boundaries
+of cc only.</li>
 </ol>
 \sbl_end{remark}
 
