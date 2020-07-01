@@ -342,6 +342,30 @@ For example, one obtains the following for chain A -- note the three stretches c
 ---------------------------N-HNY----------------YY-TT--D----------------------------------FWST-R-----------
 \endverbatim
 
+
+\sbl_begin{remark} The previous  sbl-intervor-ABW-atomic-interface-string.py computes the string code in
+two steps. First, all particles at the interface are
+collected. Second, the a.a. contributing these particles are
+identified.  The first step itself deserves a comment. Recall that
+serialized xml files use ids to avoid the serialization of the same
+object twice.  Consider the following situation: a particle first
+contributes to the boundary of a connected component of say the
+interface AB -- it is then serialized when dumping this boundary;
+then, the same particle is defines a contact in another connected
+component of the same interface. When this other cc is serialized, the
+particle in question is referred to with its id -- it is not
+serialized again.
+For this reason, the collection of interface particles is carried out in three steps:
+<ol>
+<li>    collect particles defined in the 3 sections of the xml file ie particles / contacts / frontier
+of the xml file. </li>
+<li>    filter particles by chain id -- focus on a given chain. </li>
+<li>    keep those particles involved in contacts only. (nb: this discards particles involved
+in the definition of the boundaries only.)</li>
+</ol>
+\sbl_end{remark}
+
+
 \section sec-intervor-H Using Intervor: dissecting  hierarchical interfaces
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
@@ -566,7 +590,7 @@ and heavy chains of IG for the VMD software
 <li> (optionally) the Voronoi tricolor interface colored by shelling order.</li>
 </ul>
 
-\sbl_begin{remark} 
+\sbl_begin{remark}
 The programs dealing with atoms
 (\latex{\intervorEABW} and \latex{\intervorEIGAGW}) provide one more
 option for visualization under VMD: the option
