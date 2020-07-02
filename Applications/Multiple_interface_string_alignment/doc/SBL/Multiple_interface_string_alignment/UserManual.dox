@@ -11,36 +11,61 @@
 
 \tableofcontents
 
-Here, you should provide the User Manual of your package.
+
 
 \section sec-Multiple_interface_string_alignment-goals  Goals: bla bla
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+This pacakage provides  {\em Multiple Interface String Alignment} (MISA), a
+visualization tool to display coherently various sequence and
+structure based statistics at protein-protein interfaces, such as
 
+\li Secondary structure elements (SSE)
+\li Buried surface area (BSA),
+\li Variation  of the exposed surface area -- \eql{\dasa},
+\li  B factor values,
+\li ...
+
+The amino-acids supporting these annotations are obtained from Voronoi
+interface models.  The benefit of MISA is to collate annotated
+sequences of (homologous) chains found in different biological
+contexts i.e. bound with different partners or unbound.  
+
+ The
+aggregated views MISA/SSE, MISA/BSA, MISA/\eql{\dasa} etc make it trivial to
+identify commonalities and differences between chains, to infer key
+interface residues, and to understand where conformational changes
+occur upon binding.  
+
+\section sec-Multiple_interface_string_alignment-prereqs Pre-requisites
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-prereqs-misa MISA
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\subsection sec-prereqs-colored-misa Colored MISA
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
 \section sec-Multiple_interface_string_alignment-using  Using Multiple_interface_string_alignment
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\subsection sec-Multiple_interface_string_alignment-using-prereqs Pre-requisites
+In the following, we briefly specify the entry of the scripts provided by this package.
+
+\subsection sec-sblmisapy Main script
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\subsection sec-Multiple_interface_string_alignment-using-input Input: Specifications and File Types
+\subsection sec-sblmisamixpy Mixing colored MISA
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\subsection sec-Multiple_interface_string_alignment-using-output Output: Specifications and File Types
+\subsection sec-sblmisabsapy BSA
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+\subsection sec-sblmisadiff Diff
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-
-
-\section sec-Multiple_interface_string_alignment-plugins  Visualization, Plugins, GUIs
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \section sec-Multiple_interface_string_alignment-algos   Algorithms and Methods
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-\section sec-Multiple_interface_string_alignment-code  Programmer's Workflow
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \section sec-Multiple_interface_string_alignment-depend  Dependencies -- internal and external
