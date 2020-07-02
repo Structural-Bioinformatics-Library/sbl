@@ -24,24 +24,23 @@ of protein interactions.  Combining MSA and interface models yields
 <em> Multiple Interface String Alignment</em> (MISA), namely alignments of
 strings coding interface properties.
 
-<p> Assume the interface of a complex has been found -- we do so using the package
-\sbl_ref_package{Space_filling_model_interface} .
+<p> Assume the interface of a complex has been found -- we do so using
+the package \sbl_ref_package{Space_filling_model_interface} .  MISA
+are a visualization tool to display coherently various sequence and
+structure based statistics for the residues found at this
+interface, on a <em> chain instance</em> basis.
+That a  MISA  primarily consists of annotations
+for chain instances. Currently supported annotations for are:
 
-More precisely, MISA are a visualization tool to display coherently
-various sequence and structure based statistics for
-the residues found at this interface. Currently supported properties are:
-
-\li \latex{\misasse} Secondary structure elements (SSE)
-\li \latex{\misabsa} Buried surface area (BSA),
-\li \latex{\misadasa} Variation  of the solvent accessible area,
-\li \latex{\misabfactor} B factor values,
-\li ...
+\li \latex{\misasse} : secondary structure elements (SSE)
+\li \latex{\misabsa} : buried surface area (BSA),
+\li \latex{\misadasa} : variation  of the solvent accessible area,
+\li \latex{\misabfactor} : B factor values.
 
 The benefit of MISA is to collate annotated sequences of (homologous)
 chains found in different biological contexts i.e. bound with
-different partners or unbound.
-
-The aggregated views \latex{\misasse}, \latex{\misabsa}, \latex{\misadasa} etc make it
+different partners or unbound.  In particular, the aggregated views
+\latex{\misasse}, \latex{\misabsa}, \latex{\misadasa} etc make it
 trivial to identify commonalities and differences between chains, to
 infer key interface residues, and to understand where conformational
 changes occur upon binding.
@@ -55,10 +54,10 @@ changes occur upon binding.
 
 <p><b>MISA id.</b>
 A complex \eql{C_i} is specified by two sorted lists of chains ids \ie
-\eql{C_i = (\{ A_j\}, \{ B_j\})} for the two partners.  Likewise, an unbound
-structure is specified by a sorted list of chain ids \eql{U_i = \{ A_j \}}.
-We consider a collection of complexes \eql{\calC = \{ C_i\}}, and
-optionally a collection of unbound structures \eql{\calU = \{ U_i \}}.
+\eql{C_i = ( \\{ A_j\\}, \\{ B_j\\})} for the two partners.  Likewise, an unbound
+structure is specified by a sorted list of chain ids \eql{U_i = \\{ A_j \\}}.
+We consider a collection of complexes \eql{\calC = \\{ C_i\\}}, and
+optionally a collection of unbound structures \eql{\calU = \\{ U_i \\}}.
 The minimal setup is naturally that of a single complex without any
 unbound structure.
 
@@ -68,7 +67,7 @@ we formally define as:
 \sbl_begin{definition}
 The <em>MISA id</em> of a chain involved in the specification of a
 complex is the string defined by the structure name followed by the
-index of the chain in its sorted list \eql{\{A_j\}$ or $\{B_j\}}.
+index of the chain in its sorted list \eql{\{A_j\}} or \eql{\{B_j\}}.
 \sbl_end{definition}
 
 Note that because of th sortedness, a given chain gets the same MISA
@@ -141,7 +140,7 @@ no interface.)
 </ol>
 \sbl_end{definition}
 
-Finally:
+Finally, assembling i-strings yields MISA:
 \sbl_begin{definition}
 The MISA of all chain instances with the same MISA id is 
 the multiple alignment of their interface strings.
@@ -241,25 +240,24 @@ cases.
 \section sec-Multiple_interface_string_alignment-algos   Algorithms and Methods
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\section sec-Multiple_interface_string_alignment-depend  Dependencies -- internal and external
+
+\section sec-Multiple_interface_string_alignment-depend  Dependencies
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-
-<p><b> Packages from the SBL</b>
-
+<p><b> Packages from the SBL.</b>
 
 \li  Computing Voronoi interfaces: package \sbl_ref_package{Space_filling_model_interface}; executable: sbl-intervor-ABW-atomic.exe .
 
 \li  Computing Buried Surface Areas: package \sbl_ref_package{Buried_surface_area} ; executable:  sbl-intervor-ABW-atomic.exe, option --bsa .
 
-\li Computing $\Delta ASA$: package \sbl_ref_package{Space_filling_model_surface_volume}; executable: sbl-vorlume-pdb.exe .
+\li Computing \eql{\Delta} ASA: package \sbl_ref_package{Space_filling_model_surface_volume}; executable: sbl-vorlume-pdb.exe .
 
 \li  Computing lRMSD: package \sbl_ref_package{Molecular_distances}; executable: sbl-lrmsd-for-pdb-pair.exe .
 
 \li  Parsing XML files to collect interface atoms: package \sbl_ref_package{PALSE}
 
 
-<p><b> Other ackages.</b>
+<p><b> Other packages.</b>
 
 \li Dictionary of secondary structures, DSSP \cite kabsch1983dictionary:
 <a HREF="https://swift.cmbi.umcn.nl/gv/dssp"> DSSP</a>
