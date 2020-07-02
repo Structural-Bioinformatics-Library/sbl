@@ -13,56 +13,94 @@
 
 
 
-\section sec-Multiple_interface_string_alignment-goals  Goals: bla bla
+\section sec-Multiple_interface_string_alignment-goals  Goals: combining MSA and interface models
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-This pacakage provides  {\em Multiple Interface String Alignment} (MISA), a
-visualization tool to display coherently various sequence and
-structure based statistics at protein-protein interfaces, such as
 
-\li Secondary structure elements (SSE)
-\li Buried surface area (BSA),
-\li Variation  of the exposed surface area -- \eql{\dasa},
-\li  B factor values,
+<p> Multiple Sequence Alignments are pivotal to understand
+commonalities and differences between protein sequences.  Likewise,
+interface models are pivotal to mine to stability and the specificity
+of protein interactions.  Combining MSA and interface models yields
+<em> Multiple Interface String Alignment</em> (MISA), namely alignments of
+strings coding interface properties.
+
+<p> Assume the interface of a complex has been found -- we do so using the package
+\sbl_ref_package{Space_filling_model_interface} .
+
+More precisely, MISA are a visualization tool to display coherently
+various sequence and structure based statistics for
+the residues found at this interface. Currently supported properties are:
+
+\li \latex{\misasse} Secondary structure elements (SSE)
+\li \latex{\misabsa} Buried surface area (BSA),
+\li \latex{\misadasa} Variation  of the solvent accessible area,
+\li \latex{\misabfactor} B factor values,
 \li ...
 
-The amino-acids supporting these annotations are obtained from Voronoi
-interface models.  The benefit of MISA is to collate annotated
-sequences of (homologous) chains found in different biological
-contexts i.e. bound with different partners or unbound.  
+The benefit of MISA is to collate annotated sequences of (homologous)
+chains found in different biological contexts i.e. bound with
+different partners or unbound.
 
- The
-aggregated views MISA/SSE, MISA/BSA, MISA/\eql{\dasa} etc make it trivial to
-identify commonalities and differences between chains, to infer key
-interface residues, and to understand where conformational changes
-occur upon binding.  
+The aggregated views \latex{\misasse}, \latex{\misabsa}, \latex{\misadasa} etc make it
+trivial to identify commonalities and differences between chains, to
+infer key interface residues, and to understand where conformational
+changes occur upon binding.
+
+The package actually provides four complementary scripts:
+
+\li \latex{\sblmisapy}:  building MISA from a description of structures. 
+
+\li  \latex{\sblmisamixpy}: mixing selected colored MISA into a single (html) file.
+
+\li  \latex{\sblmisabsapy}: post-processing the output of interface model and perform 
+statistics on the BSA of selected specified residues.
+
+\li  \latex{\sblmisadiffpy}: comparing i-strings and associated properties
+  (in particular BSA).  Has two modes: comparing two i-strings;
+  comparing one i-string and a list of interface residues typically
+  coming from a publication.
+
 
 \section sec-Multiple_interface_string_alignment-prereqs Pre-requisites
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\subsection sec-prereqs-misa MISA
+\subsection sec-misa-prereqs-terminology Terminology
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\subsection sec-prereqs-colored-misa Colored MISA
+\subsection sec-misa-prereqs-misa MISA
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\subsection sec-misa-prereqs-colored-misa Colored MISA
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
 \section sec-Multiple_interface_string_alignment-using  Using Multiple_interface_string_alignment
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-In the following, we briefly specify the entry of the scripts provided by this package.
+In the following, we briefly specify the entry of the scripts provided
+by this package, and refer the reader to the jupyter notebook of use
+cases.
+
 
 \subsection sec-sblmisapy Main script
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+\latex{\sblmisapy}
+
 \subsection sec-sblmisamixpy Mixing colored MISA
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\latex{\sblmisamixpy}
 
 \subsection sec-sblmisabsapy BSA
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+\latex{\sblmisabsapy}
+
 \subsection sec-sblmisadiff Diff
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\latex{\sblmisadiffpy}
 
 
 \section sec-Multiple_interface_string_alignment-algos   Algorithms and Methods
