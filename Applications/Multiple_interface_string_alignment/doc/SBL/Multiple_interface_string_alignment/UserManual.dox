@@ -46,20 +46,6 @@ trivial to identify commonalities and differences between chains, to
 infer key interface residues, and to understand where conformational
 changes occur upon binding.
 
-The package actually provides four complementary scripts:
-
-\li \latex{\sblmisapy}:  building MISA from a description of structures. 
-
-\li  \latex{\sblmisamixpy}: mixing selected colored MISA into a single (html) file.
-
-\li  \latex{\sblmisabsapy}: post-processing the output of interface model and perform 
-statistics on the BSA of selected specified residues.
-
-\li  \latex{\sblmisadiffpy}: comparing i-strings and associated properties
-  (in particular BSA).  Has two modes: comparing two i-strings;
-  comparing one i-string and a list of interface residues typically
-  coming from a publication.
-
 
 \section sec-Multiple_interface_string_alignment-prereqs Pre-requisites
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -209,6 +195,22 @@ Optionally, one can choose to normalize the B-factor with respect to
 
 \section sec-Multiple_interface_string_alignment-using  Using Multiple_interface_string_alignment
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+The package actually provides four complementary scripts:
+
+\li \latex{\sblmisapy}:  building MISA from a description of structures. 
+
+\li  \latex{\sblmisamixpy}: mixing selected colored MISA into a single (html) file.
+
+\li  \latex{\sblmisabsapy}: post-processing the output of interface model and perform 
+statistics on the BSA of selected specified residues.
+
+\li  \latex{\sblmisadiffpy}: comparing i-strings and associated properties
+  (in particular BSA).  Has two modes: comparing two i-strings;
+  comparing one i-string and a list of interface residues typically
+  coming from a publication.
+
 
 In the following, we briefly specify the entry of the scripts provided
 by this package, and refer the reader to the jupyter notebook of use
