@@ -16,30 +16,31 @@ class BSA_analyzer():
 
 
     def read_spec_file(self):
-        self.bsa_listed_resids = defaultdict(dict) # To record the BSA of the residues in the provided list in the specfile        
-        # Parse the .txt specfile as described if the header
-        with open(self.spec_file_bsa, 'r') as specfile:
-            lines = specfile.readlines()
-            try:
-                assert len(lines) > 0
-            except:
-                print('Problem in the reading of the spec file')
-                sys.exit()
-            for line in lines:
-                if not re.search("^#", line): # Comment
-                    re_resids = re.compile("\[([\w, -._\(\)]+)\]")
-                    rem = re_resids.search(line)
-                    if rem:
-                        resids_spec         = rem.group(1)
-                        list_spec_residue   = re.findall("\((\s*\w+[\s\,\- ]+\w[\s\,\- ]+[\d]+\s*)\)", resids_spec) # [ 'intervor-partner-1, chain-id, resid', ...]
-                        re_spec_one_residue = re.compile("\s*(\w+)[\s\,\- ]+(\w)[\s\,\- ]+([\d]+)\s*")
-                        for spec_one_residue in list_spec_residue: # 'intervor-partner-1, chain-id, resid'
-                            (intervor_partner, chain, resid)           = (re_spec_one_residue.search(spec_one_residue).group(1), re_spec_one_residue.search(spec_one_residue).group(2), int(re_spec_one_residue.search(spec_one_residue).group(3)))
-                            try:
-                                self.bsa_listed_resids[intervor_partner][chain][resid] = 'NA' 
-                            except:
-                                self.bsa_listed_resids[intervor_partner][chain] = {}
-                                self.bsa_listed_resids[intervor_partner][chain][resid] = 'NA' 
+        self.bsa_listed_resids = defaultdict(dict) # To record the BSA of the residues in the provided list in the specfile 
+        if self.spec_file_bsa:
+            # Parse the .txt specfile as described if the header
+            with open(self.spec_file_bsa, 'r') as specfile:
+                lines = specfile.readlines()
+                try:
+                    assert len(lines) > 0
+                except:
+                    print('Problem in the reading of the spec file')
+                    sys.exit()
+                for line in lines:
+                    if not re.search("^#", line): # Comment
+                        re_resids = re.compile("\[([\w, -._\(\)]+)\]")
+                        rem = re_resids.search(line)
+                        if rem:
+                            resids_spec         = rem.group(1)
+                            list_spec_residue   = re.findall("\((\s*\w+[\s\,\- ]+\w[\s\,\- ]+[\d]+\s*)\)", resids_spec) # [ 'intervor-partner-1, chain-id, resid', ...]
+                            re_spec_one_residue = re.compile("\s*(\w+)[\s\,\- ]+(\w)[\s\,\- ]+([\d]+)\s*")
+                            for spec_one_residue in list_spec_residue: # 'intervor-partner-1, chain-id, resid'
+                                (intervor_partner, chain, resid)           = (re_spec_one_residue.search(spec_one_residue).group(1), re_spec_one_residue.search(spec_one_residue).group(2), int(re_spec_one_residue.search(spec_one_residue).group(3)))
+                                try:
+                                    self.bsa_listed_resids[intervor_partner][chain][resid] = 'NA' 
+                                except:
+                                    self.bsa_listed_resids[intervor_partner][chain] = {}
+                                    self.bsa_listed_resids[intervor_partner][chain][resid] = 'NA' 
 
 
     def read_xml(self):
@@ -98,7 +99,7 @@ class BSA_analyzer():
             for i, bsa_dic in enumerate([self.bsa_listed_resids, self.bsa_other_resids]):
                 output.append(header_legend[i])
                 for chain in bsa_dic[intervor_partner].keys():
-                    to_order_bsa = [] # A list containing the different bsa values associated to their resid value [(resid, bsa), (), ...]
+                    to_order_bsa = [] # A list containing the different bsa values associated to their resid value [(resid, bsa), (), ...]. It will be ordered by decreasing BSA, after having been filled with the numerical bsa values
                     bsa_per_chain = 0
                     for resid in bsa_dic[intervor_partner][chain].keys():
                         try: # If the value is numerical
@@ -117,28 +118,6 @@ class BSA_analyzer():
                 reformated_bsa_per_intervor_partner = f'{bsa_per_intervor_partner:.3f}'
                 output.append('\nCumulated bsa for intervor_partner %s is %s Å^2 \n\n' %(intervor_partner, reformated_bsa_per_intervor_partner))
                 
-                #output.append()
-                
-                #for chain in self.bsa_other_resids[intervor_partner].keys():
-                    #to_order_bsa = [] # A list containing the different bsa values associated to their resid value [(resid, bsa), (), ...]
-                    #bsa_per_chain = 0
-                    #for resid in self.bsa_other_resids[intervor_partner][chain].keys():
-                        #try:
-                            #bsa_per_chain += self.bsa_other_resids[intervor_partner][chain][resid]
-                            #to_order_bsa.append((resid, self.bsa_other_resids[intervor_partner][chain][resid]))
-                        #except: # If the value isn't numerical
-                            #reformated_bsa_residue = self.bsa_listed_resids[intervor_partner][chain][resid]
-                            #output.append("Chain %s Residue %s : bsa = %s\n"  %(chain, str(resid), reformated_bsa_residue))
-                    #to_order_bsa.sort(key=lambda x:-x[1]) # Sort by decreasing bsa
-                    #for resid, bsa in to_order_bsa:
-                        #reformated_bsa_residue = f'{bsa:.3f}'
-                        #output.append("Chain %s Residue %s : bsa = %s\n"  %(chain, str(resid), reformated_bsa_residue))
-                        #reformated_bsa_residue = f'{self.bsa_other_resids[intervor_partner][chain][resid]:.3f}'
-                        #output.append("Chain %s Residue %s : bsa = %s Å^2 \n"  %(chain, str(resid), reformated_bsa_residue))
-                    #reformated_bsa_per_chain = f'{bsa_per_chain:.3f}'
-                    #output.append('\nThe bsa for intervor_partner %s - chain %s is %s Å^2 (with respect to the provided residue ids)' %(intervor_partner, chain, reformated_bsa_per_chain))
-                    #bsa_per_intervor_partner += bsa_per_chain
-                
             reformated_bsa_per_intervor_partner = f'{bsa_per_intervor_partner:.3f}'
             output.append('\nThe bsa for intervor_partner %s is %s Å^2 (with respect to the provided residue ids)\n\n' %(intervor_partner, reformated_bsa_per_intervor_partner))
         output = "".join(output)
@@ -147,7 +126,6 @@ class BSA_analyzer():
                 print(output, file=ofile)
         else:
             print(output)
-                #print('\n The bsa for intervor_partner %s is %s' %(intervor_partner, str(bsa_per_intervor_partner)), file=ofile)
 
     def run(self):
         self.read_spec_file()
@@ -159,7 +137,7 @@ parser = ArgumentParser()
 #parser.add_argument('-idir', default='.', help="Where to look for the buried_surface_area.xml file. Default is . ")
 parser.add_argument('-odir', help="Path to the output directory. If not provided, the output will be displayed in the command line")
 parser.add_argument('-xmlfile', default='', help='Name of the buried_surface_area.xml file.')
-parser.add_argument('-specfile', default='', help='Specification file listing triple [(A/B, chainid, resid),...].')
+parser.add_argument('-specfile', help='Specification file listing triple [(A/B, chainid, resid),...]. If not provided, the BSA of every residue will be displayed')
 
 args = parser.parse_args()
 analyzer = BSA_analyzer(args)
