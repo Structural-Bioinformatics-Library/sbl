@@ -1821,7 +1821,8 @@ EXTRA_PACKAGES         = comment \
                          "../macros-pap-affinity"\
 			 "../macros-pap-data-discrepancies" \
 			 "../macros-pap-wang-landau"\
-			 "../macros-pap-HMC"
+			 "../macros-pap-HMC"\
+			 "../macros-pap-MISA"\
 
 #                         "../macros-probas-stats-information-theory" \
 #                         "../macros-probas-stats-information-theory-al" \

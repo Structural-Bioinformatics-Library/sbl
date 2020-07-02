@@ -16,6 +16,9 @@ Here, you should provide the User Manual of your package.
 \section sec-Multiple_interface_string_alignment-goals  Goals: bla bla
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+
+
+
 \section sec-Multiple_interface_string_alignment-using  Using Multiple_interface_string_alignment
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
@@ -27,6 +30,9 @@ Here, you should provide the User Manual of your package.
 
 \subsection sec-Multiple_interface_string_alignment-using-output Output: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+
 
 \section sec-Multiple_interface_string_alignment-plugins  Visualization, Plugins, GUIs
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
