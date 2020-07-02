@@ -124,6 +124,8 @@ residue--with ties broken using the alphabetical order.
 Using this consensus interface, the residues of a given chain instance
 (bound or unbound) are displayed as follows:
 
+\sbl_begin{definition}
+The interface string (i-string) of a chain instance is the string with one character per amino acid, defined as follows:
 <ol>
 <li>Residue  not part of the consensus interface :
 <ol>
@@ -131,19 +133,16 @@ Using this consensus interface, the residues of a given chain instance
 </li>
 </ol>
 </li>
-
 <li> Residue part of the consensus interface:
 <ol>
 <li>
 Residue not found in the crystal structure: displayed with the star  '*'.
 </li>
-
 <li>
 Residue found at the interface for this particular chain:
   displayed with the uppercase one letter code if the a.a.
   matches the consensus a.a., or with the lowercase letter otherwise.
 </li>
-
 <li>
 Residue not found at the interface for this particular chain,
   even though the corresponding position contributes to the consensus
@@ -154,6 +153,7 @@ no interface.)
 </ol>
 </li>
 </ol>
+\sbl_end{definition}
 
 Finally:
 \sbl_begin{definition}
