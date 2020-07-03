@@ -113,14 +113,19 @@ template <class GraphType>
 void T_PPIN_analysis<GraphType>::map_proteins()
 {
 
-  std::string protein;
+  std::string protein1;
+  std::string protein2;
+  double weight;
 
   std::ifstream f_graph(m_graph_filename);
   std::ofstream f_protein_map(m_odir + "/map_protein_name_idx.txt");
 
   int idx=0;
 
-  while(f_graph >> protein) m_proteins.insert(protein);
+  while(f_graph >> protein1 >> protein2 >> weight) {
+	  m_proteins.insert(protein1);
+	  m_proteins.insert(protein2);
+  }
 
   for (std::set<std::string>::iterator i = m_proteins.begin(); i != m_proteins.end(); ++i) {
     m_protein_index_by_name.insert(std::pair<std::string, int>(*i, idx));
@@ -144,14 +149,15 @@ void T_PPIN_analysis<GraphType>::load_ppi()
 
   std::ifstream f_graph(m_graph_filename);
   std::string prot1, prot2;
+  double weight;
   int i, j;
 
-  while (f_graph >> prot1 >> prot2) {
+  while (f_graph >> prot1 >> prot2 >> weight) {
     i = m_protein_index_by_name[prot1];
     j = m_protein_index_by_name[prot2];
 
-    m_ppi[i][j] = 1;
-    m_ppi[j][i] = 1;
+    m_ppi[i][j] = weight;
+    m_ppi[j][i] = weight;
   }
 
   // Statistics
@@ -161,6 +167,27 @@ void T_PPIN_analysis<GraphType>::load_ppi()
       sum+=m_ppi[i][j];
 
   std::cout << "Edges:\t" << sum << "\n";
+}
+
+template <class GraphType>
+void T_PPIN_analysis<GraphType>::load_augmentations()
+{
+	std::ifstream f_aug(m_augmentations_filename);
+	std::string protein1, protein2;
+	int prot1_idx, prot2_idx, sum=0;
+
+	while (f_aug >> protein1 >> protein2) {
+		sum++;
+
+		if (m_proteins.find(protein1) == m_proteins.end() || m_proteins.find(protein2) == m_proteins.end())
+			continue;
+
+		prot1_idx = m_protein_index_by_name[protein1];
+		prot2_idx = m_protein_index_by_name[protein2];
+
+		m_ppi[prot1_idx][prot2_idx] = 1;
+		m_ppi[prot2_idx][prot1_idx] = 1;
+	}
 }
 
 
