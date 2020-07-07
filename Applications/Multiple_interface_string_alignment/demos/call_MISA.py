@@ -1,38 +1,19 @@
+#!/usr/bin/python3
 import os
+import subprocess
 import re
 import shutil
 from collections import defaultdict
 
-
-def create_string_representation(ifile, idir, pdir, odir, rdir, vdir, prefix, run_intervor, run_vorlume, normalize_b_factor):
-    exe = shutil.which('sbl-misa.py')
-    cmd   = '%s -odir %s -ifile %s -idir %s -pdir %s -rdir %s -vdir %s -prefix %s --verbose 3' % (exe, odir, ifile, idir, pdir, rdir, vdir, prefix )
-    if not run_intervor:
-        cmd += " --no_intervor"
-    if not run_vorlume:
-        cmd += " --no_vorlume"
-    if normalize_b_factor:
-        cmd += " -normalize_b_factor 1"
-    print(cmd)
-    os.system(cmd)
-
-
-def main():
-    run_intervor= True
-    run_vorlume = True
-    normalize_b_factor = True
-    results_directory = './results'
-    ifile             = './data/ifile.txt'
-    idir              = './intervor'
-    pdir              = './results/parsing-intervor'
-    odir              = './results/string-alignment'
-    rdir              = './results/iRMSD'
-    vdir              = './vorlume'
-    prefix            = 'demo'
-    for directory in [results_directory, idir, pdir, odir, rdir, vdir]:
-        if not os.path.exists(directory):
-            cmd = "mkdir %s" % directory
-            os.system(cmd)
-    create_string_representation(ifile, idir, pdir, odir, rdir, vdir, prefix, run_intervor, run_vorlume, normalize_b_factor)
-
-main()
+exe        = shutil.which('sbl-misa-v1.py')
+print(exe)
+if not exe: # if exe == None
+    print('sbl-misa.py not in your PATH')
+ifile              = './RBD-ACE2-cmp/ifile-misa.txt'
+prefix_dir         = './RBD-ACE2-cmp' # To append at the beginning
+prefix             = 'demo-misa-1' # To append at the beginning of the output files
+verbose            = '0'
+normalize_b_factor = '2' # Normalization with only respect to the displayed residues
+cmd                = '%s -ifile %s -prefix_dir %s -prefix %s --verbose %s -normalize_b_factor %s --no_vorlume --no_intervor' % (exe, ifile, prefix_dir, prefix, verbose, normalize_b_factor)
+print(cmd)
+os.system(cmd)

@@ -1,5 +1,5 @@
 # Windows for SARS-CoV-1-ACE2
-#[SARS-CoV-1-ACE2 (19, 83) (321,393)]
+[SARS-CoV-1-ACE2 (19, 83) (321,393)]
 
 ./pdb/2ajf.pdb (A, E, SARS-CoV-1-RBD, bound) (B, A, SARS-CoV-1-ACE2, bound)
 ./pdb/2ajf.pdb (A, F, SARS-CoV-1-RBD, bound) (B, B, SARS-CoV-1-ACE2, bound)
