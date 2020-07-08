@@ -5,7 +5,7 @@ import re
 import shutil
 from collections import defaultdict
 
-exe        = shutil.which('sbl-misa-v1.py')
+exe        = shutil.which('sbl-misa.py')
 print(exe)
 if not exe: # if exe == None
     print('sbl-misa.py not in your PATH')

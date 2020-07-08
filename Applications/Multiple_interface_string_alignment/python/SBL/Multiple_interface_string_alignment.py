@@ -5,6 +5,7 @@ import pandas as pd
 import math as math
 from collections import defaultdict
 import shutil
+import pickle
 import pdb
 
 from Bio.PDB import Polypeptide, PDBParser, Selection
@@ -336,7 +337,7 @@ class Interface_instances_sided:
     ## @{
     def __init__(self, pdir, verbose):
         self.pdir    = pdir # Directory containing the output of the parsing of intervor
-        self.I       = [] # List of dict I[chain_index][k] = One-letter code for the amino acid if the k-th amino acids from the i-th chain is part of the interface, None otherwise
+        self.I       = [] # List of dict I[chain_index][k] = One-letter code for the k-th amino acid from the i-th chain, if it is part of the interface, None otherwise
         self.verbose = verbose
     
     # Return the extreme indexes of the interface for display purpose
@@ -404,7 +405,7 @@ class Interface_pool:
     
     def compute_consensus_interface(self, interface_instances_sided):
         aa_occurence = defaultdict(list) # record the occurence of the different resnames at each position of the interface
-        for I_i in interface_instances_sided.I: # I_i is the interface_instance_side of one chain : it's a dict, indexed by the resid and containing the corresponding resname
+        for I_i in interface_instances_sided.I: # I_i is the interface_instances_side of one chain : it's a dict, indexed by the resid and containing the corresponding resname
             for resid, resname in I_i.items():
                 aa_occurence[resid].append(resname)
         for resid in aa_occurence.keys(): # We record only the most frequent aa
@@ -423,17 +424,18 @@ class MISA:
     
     ## \name Init method
     ## @{
-    def __init__(self, MISA_id, prefix, verbose, pdir, windows=None):
+    def __init__(self, MISA_id, prefix, verbose, pdir, odir, windows=None):
+        
         self.initialize_header(MISA_id, prefix, windows) # self.header = dict containing global informations, such as the MISA_id
         self.chain_instances           = Chain_instances(verbose)
         self.interface_instances_sided = Interface_instances_sided(pdir, verbose)
         self.interface_string          = Interface_strings(verbose)
         self.interface_pool            = Interface_pool(verbose)
+        
+        self.odir                      = odir # Output directory
         self.verbose                   = verbose # Verbosity (int) between 0 and 3
         
-        ## Following fields are completed during the coloring :
-        
-        self.coloring_value            = [] # A list of dict, one for each chain, containing the coloring value (numerical)
+        self.coloring_value            = [] # A list of dict, one for each chain, containing the coloring value (numerical). Completed during the coloring.
 
    
     def initialize_header(self, MISA_id, prefix, windows):
@@ -521,11 +523,11 @@ class MISA:
 
                     # If it corresponds to the consensus residue, we display it in uppercase
                     if cristal_resname == consensus_resname:
-                        chain_istring[resid] = cristal_resname
+                        chain_istring[resid] = cristal_resname.upper()
                     
                     # Otherwise we display it in lowercase
                     else :
-                        chain_istring[resid] = cristal_resname.lowercase()
+                        chain_istring[resid] = cristal_resname.lower()
                     
                     # If the residue is not part of the cristal interface, we display it italicized
                     # Since the <i> tag must surround the color tag, added later, we simply store the list of residues to italicize 
@@ -554,6 +556,15 @@ class MISA:
         list_to_display_resids = sorted(list(set_to_display_resids))
         for i, chain_name in enumerate(self.header['chain']):
             self.create_one_istring(i, list_to_display_resids)
+            
+    ## Record the interface of every chain
+    def record_interfaces(self):
+        for chain_index in range(len(self.header['chain'])):
+            with open(os.path.join("%s/raw-data" % self.odir, "%s-%s-interface.txt" %(self.header['pdbid'][chain_index], self.header['chain'][chain_index])), 'wb') as interface_file:
+                pickle.dump(list(self.interface_instances_sided.I[chain_index].keys()), interface_file)
+            
+            with open(os.path.join("%s/raw-data" % self.odir, "%s-%s-residues-names.txt" %(self.header['pdbid'][chain_index], self.header['chain'][chain_index])), 'wb') as residues_names_file:
+                pickle.dump(self.interface_instances_sided.I[chain_index], residues_names_file)
     
     
     def process(self):
@@ -561,36 +572,8 @@ class MISA:
         self.interface_pool.compute_consensus_interface(self.interface_instances_sided) # Extract the consensus interface
         header = self.chain_instances.fill_sequences(self.header['extreme_indexes'], self.header) # The header is filled with the resolution
         self.create_all_istring()   
+        self.record_interfaces()
     
-    
-     ## Test a partial equality between two chains from the same MISA, in order to test if their display is the same. Two chains have the same display if they have the same i-string values
-    def is_equal(self, record2):
-        """
-        # A partial equality, necessary and sufficient for the output of both records to have an identical display
-        if (self.bound == record2.bound) and (set(self.missing_res) == set(record2.missing_res)) and (self.diff_interface_res == record2.diff_interface_res) and (self.diff_interface_resnames == record2.diff_interface_resnames) and (self.res_interface_seq == record2.res_interface_seq) and (self.res_interface_index == record2.res_interface_index) and (self.coloring_value == record2.coloring_value):
-            if self.verbose in [1,3]:
-                print('%s and %s have the same display' %(self.name, record2.name))
-            return True
-        if self.verbose in [1,3]:
-            print('%s and %s have the different displays because :' %(self.name, record2.name))
-            if self.MISA_id != record2.MISA_id:
-                print('%s MISA_id = %s while %s MISA_id = %s' %(self.name, self.MISA_id, record2.name, record2.MISA_id))
-            if self.bound != record2.bound:
-                print('%s bound_status = %s while %s bound_status = %s' %(self.name, self.bound, record2.name, record2.bound))
-            if set(self.missing_res) != set(record2.missing_res):
-                print('%s missing residues are :' % self.name, self.missing_res, 'while %s missing residues are :' % record2.name, record2.missing_res)
-            if self.diff_interface_res != record2.diff_interface_res:
-                print('%s present residues, recorded as interface residues in the consensus interface, but not in this file :' % self.name, self.diff_interface_res, 'while %s present residues, recorded as interface residues in the consensus interface, but not in this file :' % record2.name, record2.diff_interface_res)
-            if self.diff_interface_resnames != record2.diff_interface_resnames:
-                print('names of the %s present residues, recorded as interface residues in the consensus interface, but not in this file :' % self.name, self.diff_interface_resnames, 'while names of the %s present residues, recorded as interface residues in the consensus interface, but not in this file :' % record2.name, record2.diff_interface_resnames)
-            if self.res_interface_seq != record2.res_interface_seq:
-                print('names of the %s residues at the interface :' % self.name, self.res_interface_seq, 'while name of the %s residues at the interface :' % record2.name, record2.res_interface_seq)
-            if self.res_interface_index != record2.res_interface_index:
-                print('%s residues index at the interface :' % self.name, self.res_interface_index, 'while %s residues index at the interface :' % record2.name, record2.res_interface_index)
-            if self.coloring_value != record2.coloring_value:
-                print('%s coloring_value :' %self.name, self.coloring_value, 'while %s coloring_value :' %record2.name, record2.coloring_value)
-        return False
-        """
         
     ## @}
 
@@ -598,17 +581,17 @@ class MISA:
 
 class MISA_constructor:
     
-    def __init__(self, pdir, idir, verbose, prefix,to_renumber, file_specs, bound_pdb_complexes, pdb_id2path, windows):
-        self.pdir, self.idir     = pdir, idir
-        self.verbose             = verbose
-        self.prefix              = prefix
-        self.to_renumber         = to_renumber  # ['rbd', 'ace2'...] list with the MISA_id requiring an alignment because for each of them, the chains composing it don't share the same numbering. If it's empty, we replace it by an empty list.
-        self.file_specs          = file_specs
-        self.bound_pdb_complexes = bound_pdb_complexes
-        self.pdb_id2path         = pdb_id2path # pdb_id2path['6lzg'] = '../data/pdb-data/6lzg.pdb'
-        self.windows             = windows # windows['rbd'] = (410, 503)
-        self.all_MISA            = {} # all_MISA['A1'] = MISA_id_group_processor('A1') To record all the MISA_id_group_processor : allow to gather pdb_complex structure by same chain_ID
-        self.all_MISA_ids  = [] # ['rbd', 'ace2']
+    def __init__(self, pdir, idir, odir, verbose, prefix,to_renumber, file_specs, bound_pdb_complexes, pdb_id2path, windows):
+        self.pdir, self.idir, self.odir = pdir, idir, odir
+        self.verbose                    = verbose
+        self.prefix                     = prefix
+        self.to_renumber                = to_renumber  # ['rbd', 'ace2'...] list with the MISA_id requiring an alignment because for each of them, the chains composing it don't share the same numbering. If it's empty, we replace it by an empty list.
+        self.file_specs                 = file_specs
+        self.bound_pdb_complexes        = bound_pdb_complexes
+        self.pdb_id2path                = pdb_id2path # pdb_id2path['6lzg'] = '../data/pdb-data/6lzg.pdb'
+        self.windows                    = windows # windows['rbd'] = (410, 503)
+        self.all_MISA                   = {} # all_MISA['A1'] = MISA_id_group_processor('A1') To record all the MISA_id_group_processor : allow to gather pdb_complex structure by same chain_ID
+        self.all_MISA_ids               = [] # ['rbd', 'ace2']
 
     
     ## Gather all the chain by the relevant MISA_id 
@@ -622,9 +605,9 @@ class MISA_constructor:
                 MISA_id = spec[4] # To check
                 if MISA_id not in self.all_MISA.keys(): # First time this MISA_id is encountered
                     if MISA_id in self.windows.keys(): # If a windows was provided for the MISA_id
-                        self.all_MISA[MISA_id] = MISA(MISA_id, self.prefix, self.verbose, self.pdir, self.windows[MISA_id])
+                        self.all_MISA[MISA_id] = MISA(MISA_id, self.prefix, self.verbose, self.pdir, self.odir, self.windows[MISA_id])
                     else:
-                        self.all_MISA[MISA_id] = MISA(MISA_id, self.prefix, self.verbose, self.pdir, None)                
+                        self.all_MISA[MISA_id] = MISA(MISA_id, self.prefix, self.verbose, self.pdir, self.odir, None)                
                 self.all_MISA[MISA_id].add_chain(spec, bound_status, pdbid, self.pdb_id2path[pdbid])
                 
                 

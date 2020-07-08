@@ -93,11 +93,11 @@ class BSA_analyzer():
         for intervor_partner in self.bsa_listed_resids.keys():
             output.append('####################################################\n')
             output.append('BSA for the intervor_partner %s\n\n' % intervor_partner)
-            bsa_per_intervor_partner = 0
             
             header_legend = ['First according to the provided list of residues :\n\n', 'Then for the other residues (we only display the residues with a BSA greater than 0.001 Å^2) :\n\n']
             for i, bsa_dic in enumerate([self.bsa_listed_resids, self.bsa_other_resids]):
                 output.append(header_legend[i])
+                bsa_per_intervor_partner = 0
                 for chain in bsa_dic[intervor_partner].keys():
                     to_order_bsa = [] # A list containing the different bsa values associated to their resid value [(resid, bsa), (), ...]. It will be ordered by decreasing BSA, after having been filled with the numerical bsa values
                     bsa_per_chain = 0
@@ -115,6 +115,7 @@ class BSA_analyzer():
                     reformated_bsa_per_chain = f'{bsa_per_chain:.3f}'
                     output.append('\nCumulated bsa for intervor_partner %s - chain %s is %s Å^2' %(intervor_partner, chain, reformated_bsa_per_chain))
                     bsa_per_intervor_partner += bsa_per_chain
+                    
                 reformated_bsa_per_intervor_partner = f'{bsa_per_intervor_partner:.3f}'
                 output.append('\nCumulated bsa for intervor_partner %s is %s Å^2 \n\n' %(intervor_partner, reformated_bsa_per_intervor_partner))
                 

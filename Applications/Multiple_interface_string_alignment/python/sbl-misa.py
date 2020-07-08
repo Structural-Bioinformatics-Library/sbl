@@ -1,9 +1,9 @@
 #!/usr/bin/python3
 from argparse import ArgumentParser
 import os
-from SBL import Multiple_interface_string_alignment_v1 as MISA
-from SBL import Colored_MISA_v1 as cMISA
-from SBL import iRMSD_v1 as irmsd
+from SBL import Multiple_interface_string_alignment as MISA
+from SBL import Colored_MISA as cMISA
+from SBL import iRMSD as irmsd
 
 
 ####################################################################
@@ -57,7 +57,7 @@ class MISA_project:
         file_specs, pdb_complexes, self.pdb_id2path, self.windows = isp.run()
         
         # Construct the MISA_id_group_processor
-        MISA_constructor  = MISA.MISA_constructor(self.pdir, self.idir, self.verbose, self.prefix, self.to_renumber, file_specs, pdb_complexes, self.pdb_id2path, self.windows)
+        MISA_constructor  = MISA.MISA_constructor(self.pdir, self.idir, self.odir, self.verbose, self.prefix, self.to_renumber, file_specs, pdb_complexes, self.pdb_id2path, self.windows)
         self.all_MISA     = MISA_constructor.run()
         
         # Add the color, by creating colored MISA_id_group_processor (cMISA)

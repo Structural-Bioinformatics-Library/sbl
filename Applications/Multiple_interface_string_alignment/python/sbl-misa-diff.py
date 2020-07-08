@@ -43,7 +43,7 @@ class Interface_comparator():
                         if re_path_to_file.search(line):
                             interface_file = re_path_to_file.search(line).group(1)
                             self.chain_data[chain_index]['data_type']           = 'resids'
-                            chain_name, interface, residues_names              = self.read_interface_file(interface_file)
+                            chain_name, interface, residues_names               = self.read_interface_file(interface_file)
                             self.chain_data[chain_index]['chain_name']          = chain_name
                             self.chain_data[chain_index]['interface']           = interface
                             self.chain_data[chain_index]['residues_names']     = residues_names
@@ -98,6 +98,7 @@ class Interface_comparator():
                     bsa = pickle.loads(bsa_file.read()) # a dic : {resid: bsa_value}
                     #print('bsa for chain %s' % str(i), bsa)
                     self.chain_data[i]['bsa'] = bsa
+                
             
 
     def compute_stats(self):

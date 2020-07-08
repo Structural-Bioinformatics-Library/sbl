@@ -1,5 +1,5 @@
-from SBL import Multiple_interface_string_alignment_v1 as MISA 
-from SBL import MISA_ColorEngines_v1 as mce
+from SBL import Multiple_interface_string_alignment as MISA 
+from SBL import MISA_ColorEngines as mce
 from weasyprint import HTML, CSS
 from weasyprint.fonts import FontConfiguration
 from collections import defaultdict
