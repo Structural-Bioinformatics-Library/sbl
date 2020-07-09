@@ -23,8 +23,16 @@ class PPIN_experiment_statistics:
         self.ts_results = []
         for dir in os.listdir(self.rootdir):
             if dir[0] != 'r': continue
-            self.st_results.append(PPIN_st_statistics('%s/%s/%s_%s_%s_%s' % (self.rootdir, dir, graph_name, sources_name, targets_name, dir), '.', False, False))
-            self.ts_results.append(PPIN_st_statistics('%s/%s/%s_%s_%s_%s' % (self.rootdir, dir, graph_name, targets_name, sources_name, dir), '.', False, False))
+            try:
+                self.st_results.append(PPIN_st_statistics('%s/%s/%s_%s_%s_%s' % (self.rootdir, dir, graph_name, sources_name, targets_name, dir), '.', False, False))
+            except OSError:
+                pass
+
+            try:
+                self.ts_results.append(PPIN_st_statistics('%s/%s/%s_%s_%s_%s' % (self.rootdir, dir, graph_name, targets_name, sources_name, dir), '.', False, False))
+            except OSError:
+                pass
+
         # Order results by r
         self.st_results.sort(key=lambda result: result.idir[-5:])
         self.ts_results.sort(key=lambda result: result.idir[-5:])
@@ -245,10 +253,14 @@ class PPIN_experiment_statistics:
         plt.clf()
 
     def write_quadrant_list_to_file(self, filename, st_pairs, ts_pairs, rankings, sort_by, restart_proba):
+        sources = set([self.st_results[0].m_dico_index_to_name[index] for index in self.st_results[0].m_d_src])
+
         pairs_in_quadrant = st_pairs & ts_pairs 
         quadrant_list = []
         for pair in pairs_in_quadrant:
-            quadrant_list.append((list(pair)[0], list(pair)[1], rankings[0][pair][1], rankings[1][pair][1]))
+            source = list(pair & sources)[0]
+            target = list(pair - sources)[0]
+            quadrant_list.append((source, target, rankings[0][pair][1], rankings[1][pair][1]))
 
         if sort_by == 'ST':
             sort_func = lambda x: (x[2], x[3]) # Sort by ST score first, TS score second
@@ -424,12 +436,13 @@ class PPIN_st_statistics:
         fig = plt.figure()
         ax = plt.subplot2grid((1, 1), (0, 0))
 
+        if n_sources_to_display is None: n_sources_to_display = self.num_src
+
         # Get different colors for each line and put on a list
         colors = cm.rainbow(np.linspace(
-            0, 1, len(self.m_d_src) / self.num_tar))
+            0, 1, n_sources_to_display))
 
         # for i, c in zip(range(len(self.m_d_src)/self.num_tar), colors) :
-        if n_sources_to_display is None: n_sources_to_display = self.num_src
         for src, c in zip(self.sorted_srcs[:n_sources_to_display], colors):
             src_indexes = np.where(self.m_d_src == src)[0]
             x = self.m_d_val[src_indexes[0]:src_indexes[-1]+1]
@@ -470,12 +483,13 @@ class PPIN_st_statistics:
         fig = plt.figure()
         ax = plt.subplot2grid((1, 1), (0, 0))
 
+        if n_sources_to_display is None: n_sources_to_display = self.num_src
+
         # Get different colors for each curve
         colors = cm.rainbow(np.linspace(
-            0, 1, len(self.m_d_src) / self.num_tar))
+            0, 1, n_sources_to_display))
 
         # for i, c in zip(range(len(self.m_d_src)/self.num_tar), colors) :
-        if n_sources_to_display is None: n_sources_to_display = self.num_src
         for src, c in zip(self.sorted_srcs[:n_sources_to_display], colors):
             src_indexes = np.where(self.m_d_src == src)[0]
             x = self.m_d_val_norm[src_indexes[0]:src_indexes[-1]+1]
