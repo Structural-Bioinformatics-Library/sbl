@@ -169,6 +169,7 @@ void T_PPIN_analysis<GraphType>::load_ppi()
   std::cout << "Edges:\t" << sum << "\n";
 }
 
+/*
 template <class GraphType>
 void T_PPIN_analysis<GraphType>::load_augmentations()
 {
@@ -189,6 +190,7 @@ void T_PPIN_analysis<GraphType>::load_augmentations()
 		m_ppi[prot2_idx][prot1_idx] = 1;
 	}
 }
+*/
 
 
 template <class GraphType>
@@ -319,8 +321,21 @@ void T_PPIN_analysis<GraphType>::gen_mc_restart()
     n_iter++;
     progress_bar((double)n_iter/(double)m_source.size());
 
-    // Configure restart keeping the absorbing states
+	// Start with the base markov chain
     mc_tmp = m_mc_base;
+
+	// Remove all interactions with all other sources
+	/*for (auto src2=m_source.begin(); src2 != m_source.end(); src2++) {
+		if (src2 == src)
+			continue;
+
+		for (int i = 0; i < len; i++) {
+			mc_tmp[i][*src2] = 0;
+			mc_tmp[*src2][i] = 0;
+		}
+	}*/
+
+    // Configure restart keeping the absorbing states
     for (int i=0; i<len; i++) {
       if (m_target.find(i) != m_target.end()) continue;
       for (int j=0; j<len; j++) mc_tmp[i][j] *= (1 - m_restart_rate);
