@@ -2,9 +2,9 @@
 
 from optparse import OptionParser
 
-from SBL import SBL_PPIN_analysis
+from SBL import SBL_PPIN_experiment_analysis
 # from SBL_PPIN_st_statistics import SBL_PPIN_st_statistics sblppinstats
-from SBL_PPIN_analysis import *
+from SBL_PPIN_experiment_analysis import *
 
 #options
 #i################################################################################

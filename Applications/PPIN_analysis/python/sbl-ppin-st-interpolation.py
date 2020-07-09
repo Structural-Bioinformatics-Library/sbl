@@ -8,9 +8,9 @@ import os
 from argparse import ArgumentParser
 import subprocess
 
-from SBL import SBL_PPIN_experiment, SBL_PPIN_analysis
+from SBL import SBL_PPIN_experiment, SBL_PPIN_experiment_analysis
 from SBL_PPIN_experiment import *
-from SBL_PPIN_analysis import *
+from SBL_PPIN_experiment_analysis import *
 
 
 
