@@ -41,6 +41,7 @@ void Application_manager_Markov_transition_matrix_blind::parse_command_line(int 
       ("help,h", "Produce this help message")
       ("restart_param,r", boost_po::value<double>(), "Rate of restart for the random walk with restart chain generator")
       ("graph,g", boost_po::value<std::string>(), "File for the graph")
+	  ("pathways,p", boost_po::value<std::string>(), "Directory for the pathways")
       ("sources,s", boost_po::value<std::string>(), "File for the sources")
       ("targets,t", boost_po::value<std::string>(), "File for the targets")
       ("odir,o", boost_po::value<std::string>(), "Output directory")
@@ -58,6 +59,7 @@ void Application_manager_Markov_transition_matrix_blind::parse_command_line(int 
     if (vm.count("sources")) {m_sources_filename = vm["sources"].as<std::string>();}
     if (vm.count("targets")) {m_targets_filename = vm["targets"].as<std::string>();}
     if (vm.count("graph")) {m_graph_filename = vm["graph"].as<std::string>();}
+	if (vm.count("pathways")) {m_pathways_dir = vm["pathways"].as<std::string>();}
     if (vm.count("odir")) {m_odir = vm["odir"].as<std::string>();}
     
 
@@ -78,14 +80,17 @@ void Application_manager_Markov_transition_matrix_blind::run_application()
   PPIN_analysis ppin;
 
   assert( m_graph_filename != "");
+  assert( m_pathways_dir != "");
   assert( m_sources_filename != "");
   assert( m_targets_filename != "" );
 
   boost_fs::path path_g = boost_fs::path(m_graph_filename);
+  boost_fs::path path_p = boost_fs::path(m_pathways_dir);
   boost_fs::path path_s = boost_fs::path(m_sources_filename);
   boost_fs::path path_t = boost_fs::path(m_targets_filename);
   
   if (!boost::filesystem::exists( m_graph_filename)) {std::cerr << "Exiting since file does not exits:" << m_graph_filename<<"\n"; exit(0);}
+  if (!boost::filesystem::exists( m_pathways_dir )) {std::cerr << "Exiting since directory does not exits:" << m_pathways_dir <<"\n"; exit(0);}
   if (!boost::filesystem::exists( m_sources_filename))  {std::cerr << "Exiting since file does not exits:" << m_sources_filename<<"\n"; exit(0);}
   if (!boost::filesystem::exists( m_targets_filename)) {std::cerr << "Exiting since file does not exits:" << m_targets_filename<<"\n"; exit(0);}
   
@@ -97,6 +102,6 @@ void Application_manager_Markov_transition_matrix_blind::run_application()
   std::cout << "Creating output directory\n" << m_odir << "\n\n";
   filesystem::create_directory(m_odir);
 
-  ppin.run(m_restart_rate, m_odir, m_sources_filename, m_targets_filename, m_graph_filename);
+  ppin.run(m_restart_rate, m_odir, m_sources_filename, m_targets_filename, m_graph_filename, m_pathways_dir);
 
 }

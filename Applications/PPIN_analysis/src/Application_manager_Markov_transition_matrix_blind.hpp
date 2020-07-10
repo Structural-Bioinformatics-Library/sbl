@@ -25,6 +25,7 @@ protected:
 protected:
   double m_restart_rate = 0.3;
   std::string m_graph_filename = "";
+  std::string m_pathways_dir = "";
   std::string m_sources_filename = "";
   std::string m_targets_filename = "";
   

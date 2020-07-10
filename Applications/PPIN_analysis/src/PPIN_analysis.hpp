@@ -14,6 +14,8 @@
 
 #include <boost/tokenizer.hpp>
 
+#include <boost/filesystem.hpp>
+
 #include<cstdlib>
 //#include<cmath>
 #include<limits>
@@ -26,12 +28,13 @@
 #include <boost/config.hpp>
 #include <iostream>
 #include <fstream>
+#include <filesystem>
 
 #include <boost/graph/graph_traits.hpp>
 #include <boost/graph/adjacency_list.hpp>
 #include <boost/graph/dijkstra_shortest_paths.hpp>
 
-
+namespace boost_fs = boost::filesystem;
 
 // template definition
 //i===============================================================================
@@ -70,15 +73,17 @@ private:
 
   double m_restart_rate;
   std::string m_odir;
+  std::string m_pathways_dir;
   std::string m_sources_filename;
   std::string m_targets_filename;
   std::string m_graph_filename;
 
 public:
 
-  void run(double restart_rate, std::string odir, std::string sources_filename, std::string targets_filename, std::string graph_filename);
+  void run(double restart_rate, std::string odir, std::string sources_filename, std::string targets_filename, std::string graph_filename, std::string pathways_dir);
   void map_proteins();
   void load_ppi();
+  void load_augmentations();
   void load_target();
   void load_source();
   void gen_markov_chain();
@@ -92,7 +97,7 @@ public:
 
 // The order to call the methods is important
 template <class GraphType>
-void T_PPIN_analysis<GraphType>::run(double restart_rate, std::string odir, std::string sources_filename, std::string targets_filename, std::string graph_filename)
+void T_PPIN_analysis<GraphType>::run(double restart_rate, std::string odir, std::string sources_filename, std::string targets_filename, std::string graph_filename, std::string pathways_dir)
 {
 
   m_restart_rate = restart_rate;
@@ -100,9 +105,11 @@ void T_PPIN_analysis<GraphType>::run(double restart_rate, std::string odir, std:
   m_sources_filename = sources_filename;
   m_targets_filename = targets_filename;
   m_graph_filename = graph_filename;
+  m_pathways_dir = pathways_dir;
 
   map_proteins();
   load_ppi();
+  load_augmentations();
   load_target();
   load_source();
   gen_markov_chain();
@@ -169,28 +176,38 @@ void T_PPIN_analysis<GraphType>::load_ppi()
   std::cout << "Edges:\t" << sum << "\n";
 }
 
-/*
+
 template <class GraphType>
 void T_PPIN_analysis<GraphType>::load_augmentations()
 {
-	std::ifstream f_aug(m_augmentations_filename);
-	std::string protein1, protein2;
+	std::vector<std::string> directed_types = {"activation", "inhibition", "phosphorylation", "dephosphorylation", "ubiquination"};
+
+	std::string protein1, protein2, type;
 	int prot1_idx, prot2_idx, sum=0;
 
-	while (f_aug >> protein1 >> protein2) {
-		sum++;
+	for (const auto& pathway_file_name : boost_fs::directory_iterator(m_pathways_dir)) {
+		std::ifstream f_aug(pathway_file_name.path().string());
 
-		if (m_proteins.find(protein1) == m_proteins.end() || m_proteins.find(protein2) == m_proteins.end())
-			continue;
+		while (f_aug >> protein1 >> protein2 >> type) {
 
-		prot1_idx = m_protein_index_by_name[protein1];
-		prot2_idx = m_protein_index_by_name[protein2];
+			if (m_proteins.find(protein1) == m_proteins.end() || m_proteins.find(protein2) == m_proteins.end())
+				continue;
 
-		m_ppi[prot1_idx][prot2_idx] = 1;
-		m_ppi[prot2_idx][prot1_idx] = 1;
+			prot1_idx = m_protein_index_by_name[protein1];
+			prot2_idx = m_protein_index_by_name[protein2];
+
+			if (m_ppi[prot1_idx][prot2_idx] == 0)
+				sum++;
+
+			m_ppi[prot1_idx][prot2_idx] = 1;
+			// If the type of the relation is undirected, add it in both directions
+			if (std::find(directed_types.begin(), directed_types.end(), type) == directed_types.end())
+				m_ppi[prot2_idx][prot1_idx] = 1;
+		}
 	}
+
+	std::cout << "Edges from Pathways:\t" << sum << "\n";
 }
-*/
 
 
 template <class GraphType>
