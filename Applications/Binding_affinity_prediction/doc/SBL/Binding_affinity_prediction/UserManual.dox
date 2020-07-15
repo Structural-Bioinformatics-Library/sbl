@@ -83,13 +83,13 @@ atoms.  Upon complex formation, the <em> buried surface area </em>
 (BSA) is the surface area of the partners buried at the interface,
 namely the \sbl_latex{\SASA} lost by the individual atoms.  The
 solvent accessible surface areas are computed using
-\sbl_latex{\vorlumeEP}. See section \ref def-SAS-model for more
+\sbl_latex{\sblvorlumepdb}. See section \ref def-SAS-model for more
 details</li>
 <li> <b>Buried surface and binding patches</b>. Upon formation of a
   complex, the BSA is the surface area of the partners which gets
   buried.  Also, the exposed surface of the atoms contributing to the
   BSA define a <em> binding patch</em> (patch for short) \cite bouvier2009shelling .  The BSA and binding patches are computed using
-  \sbl_latex{\vorshellE}. See section \ref def-bsa-core-rim-models for
+  \sbl_latex{\sblvorshellE}. See section \ref def-bsa-core-rim-models for
   more details.</li>
 <li> <b>Atomic packing</b>. Consider the Voronoi (power) diagram of an
   atomic model, using its solvent accessible representation.
@@ -99,7 +99,7 @@ details</li>
   We denote  \eql{\volumeb{a}} (resp. \eql{\volumeu{a}}) the volume of
   the Voronoi restriction of an atom \eql{a} in the bound form
   (resp. unbound form).
-  The volumes are computed using \sbl_latex{\vorlumeEP}.</li> 
+  The volumes are computed using \sbl_latex{\sblvorlumepdb}.</li> 
 <li> <b>Shelling order (SO).</b> The shelling order of an atom from a
   binding patch is its least distance, counted in integer steps, to
   the nearest atom from the non-interacting surface (NIS, atoms which
@@ -108,7 +108,7 @@ details</li>
   Thus, the SO generalizes core-rim models \cite janin2008quaternary , since
   the rim corresponds to \eql{SO=1}, and the core to \eql{SO>1}.  The
   shelling order of interface atoms is computed using
-  \sbl_latex{\vorshellE}. See section \ref def-bsa-core-rim-models for
+  \sbl_latex{\sblvorshellE}. See section \ref def-bsa-core-rim-models for
   more details.</li>
 </ul>
 
@@ -374,7 +374,7 @@ sbl-bap-step-1-run-applications.py -i data/example_data.xml -s data/eisenberg_so
 \sbl_program_option_string{(-p\, --pdb-dir-path),sdirectory containing the PDB files to be analyzed (required)}
 \sbl_program_option_int{(-n\, --nb-process),number of processes on which to dispatch the execution}
 \sbl_program_option_bool{(-b\, --bound-only),False, toggle computations on the bound structures (complexes) only i.e. not on the unbound partners}
-\sbl_program_option_bool{(-c\, --contacts-area),False, toggle the computation of the area of the Voronoi facets between atoms and residues (uses \eql{\vorlumeEP})}
+\sbl_program_option_bool{(-c\, --contacts-area),False, toggle the computation of the area of the Voronoi facets between atoms and residues (uses \eql{\sblvorlumepdb})}
 \sbl_program_option_string{(-x\, --executables-path),$SBL_BIN_DIR, path to the directory containing the executables.}
 \sbl_program_option_bool{(-v\, --verbose), False, toggle verbose output}
 \sbl_end{options}
@@ -420,8 +420,8 @@ sbl-bap-step-2-compile-molecular-data.py -f data/example_data.xml -d results -o 
 
 Practically, this first step consists in running
 \sbl_latex{\alignPDBRA} (through
-SBL::PDB_complex_to_unbound_partners_matchings::PDB_complex_to_unbound_partners_matcher ), \sbl_latex{\vorlumeEP}
-and \sbl_latex{\vorshellE} on various entries of the dataset. For each
+SBL::PDB_complex_to_unbound_partners_matchings::PDB_complex_to_unbound_partners_matcher ), \sbl_latex{\sblvorlumepdb}
+and \sbl_latex{\sblvorshellE} on various entries of the dataset. For each
 entry, a directory named after the following scheme is created in the
 current working directory:
 <em>\<PDB_ID\>_\<chains_A\>_\<chains_B\></em>
@@ -857,8 +857,8 @@ alignment, and subsequently match residue and atoms based on the
 alignment found.
 
 In order to compute shelling orders and packing properties, the
-executables \sbl_latex{\vorlumeEP} and \sbl_latex{\vorshellE} are also
-run on the complex, and \sbl_latex{\vorlumeEP} is run on the unbound
+executables \sbl_latex{\sblvorlumepdb} and \sbl_latex{\sblvorshellE} are also
+run on the complex, and \sbl_latex{\sblvorlumepdb} is run on the unbound
 partners.
 
 <p><b>Step 2.</b></p>
