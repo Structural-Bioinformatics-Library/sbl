@@ -4,10 +4,10 @@
 from argparse import ArgumentParser
 import os
 from SBL import Molecular_cradle_step1 as Cradle_step1
+from Molecular_cradle_step1 import *
 
 # Options
 ##================================================================================
-
 parser = ArgumentParser()
 
 # Specfile containing directory
