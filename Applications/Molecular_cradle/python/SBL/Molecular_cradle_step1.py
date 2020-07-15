@@ -15,7 +15,7 @@ from os.path import expanduser # Accessing environment variable
 class Cradle_step1_options(object):
 
     #def __init__(self, idir, edir, csv_file_info, exe_type):
-    def __init__(self, idir, csv_file_info, exe_type):        
+    def __init__(self, idir, csv_file_info, exe_type):
         self.m_idir = idir
         #self.m_edir = edir
         self.m_csv_file_info = csv_file_info
@@ -135,6 +135,7 @@ class Cradle_step1:
         #else:
             #exe_sbl = "%s/sbl-rmsd-flexible-proteins-%s.exe" % (self.m_options.m_edir, self._m_options.m_exe_type)
 #            exe_sbl = distutils.spawn.find_executable("sbl-structural-motifs-chains-conformations.exe") #python2
+
             exe_sbl = shutil.which("sbl-structural-motifs-chains-conformations.exe") #python3
             if not exe_sbl:
                 sys.exit("Exe not found")
