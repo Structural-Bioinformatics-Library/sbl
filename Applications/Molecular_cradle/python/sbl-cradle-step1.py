@@ -1,26 +1,28 @@
-#! /usr/bin/python3
+#!/usr/bin/python
 
-import pdb
-import re  #regular expressions
-import sys #misc system
-import os
-from optparse import OptionParser
-import subprocess
 
-from SBL import Molecular_cradle_step1 as MC1
+# Options
+##================================================================================
 
-#options
-#i################################################################################
+
 parser = OptionParser()
-parser.add_option("-f", "--file", dest="ifname", metavar="FILE", help="Process one file")
-#parser.add_option("-a", action="store_true", dest="action", default=False, help="Performa action")
+# Specfile containing directory
+#parser.add_option("-s", "--sdir", dest="sdir", metavar="FILE", help="Directory containing specfiles") #TODO put default as sdir == idir
 
+# Input directory
+parser.add_option("-d", "--idir", dest="idir", metavar="FILE", help="Directory containing pdbs")
+
+# Executable directory
+parser.add_option("-e", "--edir", dest="edir", metavar="FILE", help="Directory containing Molecular_distances_flexible executables")
+
+# Executable algorithme
+parser.add_option("-x", "--exe", dest="exe", metavar="FILE", help="Choice between kpax or apurva") #TODO default value
+
+# Input info file
+parser.add_option("-i", "--inf", dest="inf", metavar="FILE", help="CSV file containing information about input pdb files (pdb;Protein;chains)")
 
 (options, args) = parser.parse_args()
 
-# Build the options for step1
-options1 = MC1.Molecular_cradle_step1_options(options)
-
-# Launch step1 using these options
-step1 = MC1.Molecular_cradle_step1(options1)
+step1_options = Cradle_step1_options(options.idir, options.edir, options.csv_file_info)
+step1 = Cradle_step1(step1_options)
 step1.run()
