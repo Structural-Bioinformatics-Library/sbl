@@ -30,3 +30,6 @@ args = parser.parse_args()
 step1_options = Cradle_step1_options(args.idir, args.edir, args.csv_file_info)
 step1 = Cradle_step1(step1_options)
 step1.run()
+
+#setenv PYTHONPATH  ${PYTHONPATH}:${SBL_DIR}/python/SBL
+#setenv PYTHONPATH  ${PYTHONPATH}:${SBL_DIR}/python
