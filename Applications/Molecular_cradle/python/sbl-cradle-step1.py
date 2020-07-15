@@ -3,7 +3,7 @@
 
 from argparse import ArgumentParser
 import os
-from SBL import Molecular_cradle_step1 as Cradle_step1
+from SBL import Molecular_cradle_step1
 from Molecular_cradle_step1 import *
 
 # Options
@@ -23,7 +23,7 @@ parser.add_argument("-e", "--edir", dest="edir", metavar="FILE", help="Directory
 parser.add_argument("-x", "--exe", dest="exe", metavar="FILE", help="Choice between kpax or apurva") #TODO default value
 
 # Input info file
-parser.add_argument("-i", "--inf", dest="inf", metavar="FILE", help="CSV file containing information about input pdb files (pdb;Protein;chains)")
+parser.add_argument("-i", "--inf", dest="csv_file_info", metavar="FILE", help="CSV file containing information about input pdb files (pdb;Protein;chains)")
 
 args = parser.parse_args()
 
