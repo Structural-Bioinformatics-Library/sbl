@@ -115,7 +115,7 @@ class Cradle_step1:
         file_chain_f = pdbname_f + '_' + chain_f
         file_chain_g = pdbname_g + '_' + chain_g
         output = ['\t%s\n' % file_chain_f, '%s\t%s\n'%(file_chain_g, rmsd_value)] #prepare file content as should be written
-        #remove temporary output (test.log) and correct original output
+        #remove temporary output (test.log)   and correct original output
         for filename_folder in os.listdir(os.getcwd()):
             if output_name in filename_folder:
                 filout = open(filename, 'w')
@@ -135,7 +135,8 @@ class Cradle_step1:
         #else:
             #exe_sbl = "%s/sbl-rmsd-flexible-proteins-%s.exe" % (self.m_options.m_edir, self._m_options.m_exe_type)
 #            exe_sbl = distutils.spawn.find_executable("sbl-structural-motifs-chains-conformations.exe") #python2
-            exe_sbl = shutil.which("sbl-structural-motifs-chains-conformations.exe") #python3
+#toto
+            exe_sbl = shutil.which("sbl-rmsd-flexible-conformations.exe") #python3
             if not exe_sbl:
                 sys.exit("Exe not found")
 #            #exe_sbl = "%s/sbl-rmsd-flexible-conformations.exe" % self.options.edir
