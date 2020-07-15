@@ -1,18 +1,29 @@
+#!/usr/bin/python
+
+#####################################MODULES####################################
+import re  #regular expressions
+import sys #misc system
+import os
+import pandas as pd
+import shutil #python 3
+#import distutils.spawn #python 2
+from os.path import expanduser # Accessing environment variable
 
 # Parameters for step 1
 #i################################################################################
 
 class Cradle_step1_options(object):
 
-    def __init__(self, idir, edir, csv_file_info):
+    #def __init__(self, idir, edir, csv_file_info, exe_type):
+    def __init__(self, idir, csv_file_info, exe_type):        
         self.m_idir = idir
-        self.m_edir = edir
+        #self.m_edir = edir
         self.m_csv_file_info = csv_file_info
+        #self.m_exe = shutil.which("sbl-structural-motifs-chains-apurva.exe")
+        self.m_exe_type = exe_type
 
-        self.m_exe = shutil.which("sbl-structural-motifs-chains-apurva.exe")
 
-
-        (options, args) = self.parser.parse_args()
+        #(options, args) = self.parser.parse_args()
 
 
 # Step 1
@@ -44,7 +55,7 @@ class Cradle_step1:
         #print(dir(c))
         #print(c.parser.idir)
         #sys.exit()
-        ls_cmd = 'find %s -type f -name "*.spec"' % self.options.idir
+        ls_cmd = 'find %s -type f -name "*.spec"' % self.m_options.m_idir # self.m_idir #self.options.idir
         spec_files = os.popen(ls_cmd).readlines()
         for spec_file in spec_files:
             rem = self.re_domains.search(spec_file)
@@ -76,7 +87,7 @@ class Cradle_step1:
     def get_pdbid(self, pdb):
         re_name = self.re_pdb_info.search(pdb)
         pdbname = re_name.group(2)
-        df = pd.read_csv(self.options.inf, sep =';') # /!\ doesn't work if wrong seperator or if there are ' '
+        df = pd.read_csv(self.m_options.m_csv_file_info, sep =';') # /!\ doesn't work if wrong seperator or if there are ' '
         index = df.loc[df['pdb'] == pdbname].index.item() #TODO ajouter un check pour au cas ou le pdb n'est pas dans le tableau
         RNDname = df.loc[df['pdb'] == pdbname, 'protein'].iloc[0].upper()
         chains = df.loc[df['pdb'] == pdbname, 'chains'].iloc[0]
@@ -84,9 +95,11 @@ class Cradle_step1:
 
 
     def load_pdb_files(self, idir):
-        if not os.path.exists(self.options.idir):
+        #print(self.m_options.m_idir)
+        #sys.exit()
+        if not os.path.exists(self.m_options.m_idir):
             sys.exit ( "Directory does not exist" )
-        ls_cmd = 'find %s -type f -name "*.pdb"' % self.options.idir
+        ls_cmd = 'find %s -type f -name "*.pdb"' % self.m_options.m_idir
         files = os.popen(ls_cmd).readlines()
         return files
 
@@ -118,19 +131,19 @@ class Cradle_step1:
         output_name = "-o%s_%s_vs_%s_%s" % (pdbname_f, chain_f, pdbname_g, chain_g,)
         # executable
         if RND_type == 'same':
-            exe_sbl = "%s/sbl-rmsd-flexible-conformations.exe" % self.options.edir
-        else:
-            exe_sbl = "%s/sbl-rmsd-flexible-proteins-%s.exe" % (self.options.edir, self.options.exe)
+            #exe_sbl = "%s/sbl-rmsd-flexible-conformations.exe" % self.m_options.m_edir
+        #else:
+            #exe_sbl = "%s/sbl-rmsd-flexible-proteins-%s.exe" % (self.m_options.m_edir, self._m_options.m_exe_type)
 #            exe_sbl = distutils.spawn.find_executable("sbl-structural-motifs-chains-conformations.exe") #python2
-#            #exe_sbl = shutil.which("sbl-structural-motifs-chains-conformations.exe") #python3
-#            if not exe_sbl:
-#                sys.exit("Exe not found")
+            exe_sbl = shutil.which("sbl-structural-motifs-chains-conformations.exe") #python3
+            if not exe_sbl:
+                sys.exit("Exe not found")
 #            #exe_sbl = "%s/sbl-rmsd-flexible-conformations.exe" % self.options.edir
-#        else:
+        else:
 #            exe_sbl = distutils.spawn.find_executable("sbl-rmsd-flexible-proteins-%s.exe" % (self.options.edir, self.options.exe)) #python2
-#            #exe_sbl = shutil.which("sbl-rmsd-flexible-proteins-%s.exe" % (self.options.edir, self.options.exe)) #python3
-#            if not exe_sbl:
-#                sys.exit("Exe not found")
+            exe_sbl = shutil.which("sbl-rmsd-flexible-proteins-%s.exe" % self.m_options.m_exe_type) #python3
+            if not exe_sbl:
+                sys.exit("Exe not found")
         if len(chain_f) == 1 and len(chain_g) == 1: #output generated from comparing one chain to one chain is different, we want to avoid that
             cmd_arg = [exe_sbl, '--pdb-file', f, '--domain-labels', spec_f, '--chains', chain_f, '--pdb-file', g, '--domain-labels', spec_g, '--chains', chain_g, '--allow-incomplete-chains', '-p', '3', output_name, '> test.log']
             cmd = ' '.join(cmd_arg)
@@ -146,7 +159,7 @@ class Cradle_step1:
 
     def process(self):
         initial_path = os.getcwd()
-        files = self.load_pdb_files(self.options.idir)
+        files = self.load_pdb_files(self.m_options.m_idir)
         files.sort()
         z = 0
         # Iteration over specfile/domain
@@ -187,3 +200,5 @@ class Cradle_step1:
         self.get_spect_files()
         print('Specfile identification complete.')
         self.process()
+
+# python3 ./sbl-cradle-step1.py  -d ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data -x kpax -c ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/input.csv

@@ -17,17 +17,18 @@ parser = ArgumentParser()
 parser.add_argument("-d", "--idir", dest="idir", metavar="FILE", help="Directory containing pdbs")
 
 # Executable directory
-parser.add_argument("-e", "--edir", dest="edir", metavar="FILE", help="Directory containing Molecular_distances_flexible executables")
+#parser.add_argument("-e", "--edir", dest="edir", metavar="FILE", help="Directory containing Molecular_distances_flexible executables")
 
 # Executable algorithme
-parser.add_argument("-x", "--exe", dest="exe", metavar="FILE", help="Choice between kpax or apurva") #TODO default value
+parser.add_argument("-x", "--exe_type", dest="exe", metavar="FILE", help="Choice between kpax or apurva") #TODO default value
 
 # Input info file
-parser.add_argument("-i", "--inf", dest="csv_file_info", metavar="FILE", help="CSV file containing information about input pdb files (pdb;Protein;chains)")
+parser.add_argument("-c", "--csv_file_info", dest="csv_file_info", metavar="FILE", help="CSV file containing information about input pdb files (pdb;Protein;chains)")
 
 args = parser.parse_args()
 
-step1_options = Cradle_step1_options(args.idir, args.edir, args.csv_file_info)
+#step1_options = Cradle_step1_options(args.idir, args.edir, args.csv_file_info, args.exe)
+step1_options = Cradle_step1_options(args.idir, args.csv_file_info, args.exe)
 step1 = Cradle_step1(step1_options)
 step1.run()
 
