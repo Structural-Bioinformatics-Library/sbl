@@ -6,6 +6,9 @@
 \newcommand{\boltz}{Boltzmann\xspace}
 \newcommand{\kboltz}{k_B}
 
+%% Boltz. equilibrium proba
+\newcommand{\peqboltz}[1]{P^{\text{eq}}(#1)}
+
 
 \newcommand{\qtot}{\ensuremath{Q}}
 \newcommand{\qint}{\ensuremath{Q_{\text{in.}}}}
@@ -23,6 +26,8 @@
 \newcommand{\algokpax}{\codecx{Kpax}}
 \newcommand{\kpax}{\codecx{Kpax}}
 \newcommand{\apurva}{\codecx{Apurva}}
+\newcommand{\fatcat}{\codecx{FATCAT}}
+\newcommand{\dyndom}{\codecx{DynDom}}
 
 \newcommand{\algoLGA}{\codecx{LGA}}
 \newcommand{\algoGDT}{\codecx{GDT}}
@@ -51,6 +56,9 @@
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %\newcommand{\angstrom}{\ensuremath{\overset{\circ}{\text{A}}}ngstr\"om}
 \newcommand{\angstrom}{\ensuremath{\mathring{\text{A}}}ngstr\"om}
+\newcommand{\angstroms}{\textup{\AA}} % angstrom short ie A^\circ
+\newcommand{\ANG}{\textup{\AA}} % angstrom short ie A^\circ
+\newcommand{\ANGS}{\textup{\AA}\ensuremath{^2}} % angstrom short ie A^\circ
 
 
 % RMSD: without and with weights
@@ -151,26 +159,36 @@
 {d_{\calC}(#1,#2)}
 }
 
+% classical lrmsd
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+%% \newcommand{\sblFLEXproteins}{sbl-lrmsd-flexible-proteins.exe}
+%% \newcommand{\sbllrmsdproteins}{sbl-lrmsd-flexible-proteins.exe}???
+
 
 % sbl-executables computing rmsdcombs - combined rmsd
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
-%% \newcommand{\sblFLEXconformations}{sbl-lrmsd-flexible-conformations.exe}
-%% \newcommand{\sblFLEXproteins}{sbl-lrmsd-flexible-proteins.exe}
-%% \newcommand{\sblFLEXmotifs}{sbl-lrmsd-flexible-motifs.exe}
+%% \newcommand{\sblrmsdflexprotkpax}{\codecx{sbl-rmsd-flexible-proteins-kpax.exe}}
+%% \newcommand{\sblrmsdflexprotapurva}{\codecx{sbl-rmsd-flexible-proteins-apurva.exe}}
+%% \newcommand{\sblrmsdflexconf}{\codecx{sbl-rmsd-flexible-conformations.exe}}
+%% \newcommand{\sblrmsdflexmot}{\codecx{sbl-rmsd-flexible-motifs.exe}}
+
+\newcommand{\sblrmsdcombprotkpax}{\codecx{sbl-rmsd-flexible-proteins-kpax.exe}}
+\newcommand{\sblrmsdcombprotapurva}{\codecx{sbl-rmsd-flexible-proteins-apurva.exe}}
+\newcommand{\sblrmsdcombconf}{\codecx{sbl-rmsd-flexible-conformations.exe}}
+\newcommand{\sblrmsdcombmot}{\codecx{sbl-rmsd-flexible-motifs.exe}}
 
 
-\newcommand{\sblrmsdflexconf}{\codecx{sbl-rmsd-flexible-conformations.exe}}
 
-\newcommand{\sblrmsdflexprotkpax}{\codecx{sbl-rmsd-flexible-proteins-kpax.exe}}
-\newcommand{\sblrmsdflexprotapurva}{\codecx{sbl-rmsd-flexible-proteins-apurva.exe}}
-
-\newcommand{\sblrmsdflexmot}{\codecx{sbl-rmsd-flexible-motifs.exe}}
-
-
+%% \newcommand{\sblrmsdflexprot}{\codecx{sbl-rmsd-flexible-proteins.exe}}
 
 % methods and sbl-executables for structural motifs
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+%% motifs???
+%\newcommand{\sblFLEXconformations}{\codecx{sbl-lrmsd-flexible-conformations.exe}}
+%\newcommand{\sblFLEXmotifs}{\codecx{sbl-lrmsd-flexible-motifs.exe}}
+
+
 \newcommand{\alignerkpaxsfd}{\codecx{Align-Kpax-SFD}}
 \newcommand{\alignerapurvasfd}{\codecx{Align-Apurva-SFD}}
 

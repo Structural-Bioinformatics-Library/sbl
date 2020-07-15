@@ -93,13 +93,13 @@ the application context.
 different models of \sbl_ref_package{MolecularGeometryLoader} will
 contain in their name a keyword specifying which model is used. Consider for example the application computing molecular surfaces and volumes:
 
-\li  the program \latex{\vorlumeEP} of the application
+\li  the program \latex{\sblvorlumepdb} of the application
 \sbl_ref_package{Space_filling_model_surface_volume} contains the
 keyword \"pdb\", specifying the file format used to load the
 molecular geometric model;
 
 \li the program using plain text files for loading the molecular
-geometric model is named \latex{\vorlumeET} .
+geometric model is named \latex{\sblvorlumetxt} .
 
 \sbl_begin{remark} Molecular geometric models stored in text files
 (collections of balls, dD points) contains a minimal amount of
