@@ -1,0 +1,47 @@
+/**
+\sbl_new_Integrated_package{Molecular_cradle, F. Cazals and M. Simsir, Here you should put an abstract of your package}
+*/
+
+/**
+\sbl_start_package_user_manual{Molecular_cradle}
+
+\sbl_add_logo_legend{Molecular_cradle}
+
+\sbl_add_authors{F. Cazals and M. Simsir}
+
+\tableofcontents
+
+Here, you should provide the User Manual of your package.
+
+\section sec-Molecular_cradle-goals  Goals: bla bla
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+
+\section sec-Molecular_cradle-using  Using Molecular_cradle: step 1
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-Molecular_cradle-using-prereqs Pre-requisites
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\subsection sec-Molecular_cradle-using-input Input
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\subsection sec-Molecular_cradle-using-output Output
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+
+
+
+\section sec-Molecular_cradle-algos   Algorithms and Methods
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\section sec-Molecular_cradle-code  Programmer's Workflow
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\section sec-Molecular_cradle-depend  External dependencies
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\sbl_end_package_user_manual{Molecular_cradle}
+*/
