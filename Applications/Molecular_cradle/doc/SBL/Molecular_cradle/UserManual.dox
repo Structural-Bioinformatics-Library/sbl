@@ -183,17 +183,22 @@ sbl-cradle-step1.py  -d data -x kpax -c data/input.csv -cf data/clusters.csv
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 Main output generated per (sub)domain:
-\li Pairwise comparisons of all chains (2dr6_A_vs_2dr6_B__labels_lrmsd.txt)
-\verbatim
-Label comparison between chain A of 2dr6 and chain B of 2dr6 -- one line: label lRMSD #amino acids
-Coil2 1.206	6
-Weighted lRMSD 1.206 involving a total of 6 amino acids
-\endverbatim
 
-\li Matrix with all Pairwise comparisons (full_matrix_lrmsd_Coil2.csv)
-\li Matrix with size of the alignement (alignment_lrmsd_Coil2.csv)
-\li Dendogram built from rmsd matrix (full_matrix_lrmsd_Coil2_average.png)
+\li Pairwise comparisons of all chains, for the specified distance.
 
+ (2dr6_A_vs_2dr6_B__labels_lrmsd.txt)
+
+\li Aggregated matrix with all pairwise distances (full_matrix_lrmsd_Coil2.csv).
+
+
+\li Aggregated matrix with size of the alignments which
+accompany the distance calculation. (alignment_lrmsd_Coil2.csv)
+(Nb: this is  of special interest if the distance calculation requires an alignment
+with Kpax or Apurva, see above.)
+
+
+\li Dendogram built from the overall distance matrix 
+(full_matrix_lrmsd_Coil2_average.png)
 
 
 
