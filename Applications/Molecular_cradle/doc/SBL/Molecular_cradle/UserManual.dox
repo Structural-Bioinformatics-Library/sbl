@@ -23,6 +23,10 @@ Here, you should provide the User Manual of your package.
 
 \subsection sec-Molecular_cradle-using-prereqs Pre-requisites
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+First, you must to know the containt of your dataset. You need to be able to link every pdb-id to the studied protein, to the associated chain-id in the pdb file. You have to store this information in a csv file.
+
+If you already know of different state of the protein, or you wish to compared multiple proteins, it can be helpful to store this information in another csv file in which you associate a pdb-id with its chain to a color, so the color can be used in the output dendogram.
+
 Spec file has to be named protein-name_rmsd-type_domain_chain-id.spec (e.g. acrb_lrmsd_Coil2_A.spec). rmsd-type can be either "lrmsd" or "rmsdc".
 
 Example spec file for step 1:
@@ -55,16 +59,21 @@ M1 A
 end
 \endverbatim
 
+Before launching the step, you need to write every spec file for all proteins compared, and any kind of chain present in the compared pdbs.
+
 You also need to have sbl-rmsd-flexible-conformations.exe installed if you compare only one protein, and sbl-rmsd-flexible-proteins-apurva.exe or sbl-rmsd-flexible-proteins-kpax.exe if you compare multiple proteins.
+
 
 
 \subsection sec-Molecular_cradle-using-input Input
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+
 Main input:
-\li pdb file to compare
-\li spec file of (sub)domain to analyze
-\li (--csv_file_info) table with information about input file (pdb-id, protein name, chain id of the protein the pdb file)such as:
+\li A path to the directory containing all the input data.
+\li pdb files to compare
+\li spec files of (sub)domain to analyze for each protein and each chain
+\li A csv table with information about input file (pdb-id, protein name, chain id of the protein the pdb file)such as:
 \verbatim
 pdb;protein;chains
 2dr6;AcrB;ABC
@@ -73,7 +82,7 @@ pdb;protein;chains
 4dx5;AcrB;ABC
 4zit;AcrB;ABCDEF
 \endverbatim
-\li (--clusterfile) (Optional) color table for cluster so the label can be colored in dendogram (pdb-id_chain (e.g. 2dr6_A), color), the color name needs to follow mathplotlib code such as:
+\li (Optional) A color table for cluster so the label can be colored in dendogram (pdb-id_chain (e.g. 2dr6_A), color), the color name needs to follow mathplotlib code such as:
 \verbatim
 PDB;cluster
 3w9h_A;red
@@ -83,8 +92,19 @@ PDB;cluster
 4zit_A;red
 2dr6_B;green
 \endverbatim
-\li (--exe) (Default: kpax) The type of alignement used in case different protein will be compared. Can be either apurva or kpax.
-\li (--idir) Input file directory : path to the directory containing all input files
+
+This step can be performed by the script ??? which is called as follows:
+\verbatim
+sbl-cradle-step1.py  -d data -x kpax -c data/input.csv -cf data/clusters.csv
+\endverbatim
+
+\sbl_begin{options}
+\sbl_program_options_header{???}
+\sbl_program_option_string{(-d\, --idir),directory containing all input files (required)}
+\sbl_program_option_string{(-x\, --exe_type), type of alignement used in case of multiple protein comparisons (default: kpax)}
+\sbl_program_option_int{(-c\, --csv_file_info),CSV file containing information about input pdb files (pdb;Protein;chains) (required)}
+\sbl_program_option_bool{(-cf\, --clusterfile),CSV file conataining color code for clusters (pdb_chain;cluster)}
+\sbl_end{options}
 
 \subsection sec-Molecular_cradle-using-output Output
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
