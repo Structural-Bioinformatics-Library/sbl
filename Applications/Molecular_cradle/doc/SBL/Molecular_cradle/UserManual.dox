@@ -33,23 +33,45 @@ Here, you should provide the User Manual of your package.
 or the combined RMSD \cite cazals2019characterizing .
 (below: lrmsd or rmsdc)
 
+Distances are computed by the following executables
+from the SBL, depending on the context:
+
+
+\li sbl-rmsd-flexible-conformations.exe: comparing instances of one
+polypeptide chain, so that amino acids are numbered identically for
+all chains.
+
+\li sbl-rmsd-flexible-proteins-apurva.exe or
+sbl-rmsd-flexible-proteins-kpax.exe:  comparing  proteins
+whose sequences vary, which imposes an alignment step concomitantly
+to the distance calculation.
+
+\sbl_begin{remark}
+The three aforementioned executables must be accessible from one's PATH 
+environment variable.
+\sbl_end{remark}
+
 
 <p><b>The individual protein level.</b>
 
 <ul>
 <li> polypeptide chain and its hierarchical decomposition specified by a triple:
 <ul>
-<li>* protein name (below: protein-name)</li>
-<li>* domain name (below: domain). nb: use eg whole if the whole protein is considered</li>
-<li>* subdomains, each specified by a list of contiguous amino acids. See example below.</li>
+<li> protein name (below: protein-name)</li>
+<li> domain name (below: domain). nb: use eg whole if the whole protein is considered</li>
+<li> subdomains, each specified by a list of integer intervals. See example below.</li>
 </ul>
 </li>
 
 
-<li>The template is defined in a spec file whose name follows the following convention: protein-name_rmsd-type_domain_chain-id.spec 
+<li>The template is defined in a spec file whose name follows the following convention: 
+<ul>
+<li>protein-name_rmsd-type_domain_chain-id.spec </li>
+</ul>
 </li>
+See example bewlow.
 
-<li>Example:  acrb_lrmsd_Coil2_A.spec</li>
+
 </ul>
 
 
@@ -87,43 +109,31 @@ M1 A
 end
 \endverbatim
 </center>
-<b> Title </b>  Bla bla caption \eql{x_q} 
+<b> acrb_lrmsd_Coil2_A.spec: example spec file for the template of AcrB, domain Coil2, chain A.
+</b>
+
+
+
+<p><b> Database level.</b>
+
+\li A dataset consisting of triples (PDB id, protein name, chains id(s)). (Nb: stored in a csv file).
+Note that the previous template is applied to each chain.
+
+\li Optional: a list of states, and a mapping (chain instance, state, color)
+for selected chains. Note that the color is used to represent coherently 
+with the same color all chains with the same state.   (Nb: stored in a csv file.)
 
 
 
 
 
 
-<p><b>The individual protein level.</b>
 
-\li a list of structures (PDB files), each containing  instances of that chain.
-(instances to which the template is applied.)
-
-\li a dataset consisting of triples (PDB id, chain name, chains ids). (Nb: stored in a csv file).
-
-\li optional: a list of states, and a mapping (chain instance, state)
-for selected chains.  (Nb: stored in a csv file.)
-
-
-First, you must to know the containt of your dataset. You need to be
-able to link every pdb-id to the studied protein, to the associated
-chain-id in the pdb file. You have to store this information in a csv
-file.
-
-If you already know of different state of the protein, or you wish to
-compared multiple proteins, it can be helpful to store this
-information in another csv file in which you associate a pdb-id with
-its chain to a color, so the color can be used in the output
-dendogram.
+Before launching the step, you need to write every spec file for all
+proteins compared, and any kind of chain present in the compared pdbs.
 
 
 
-
-
-
-Before launching the step, you need to write every spec file for all proteins compared, and any kind of chain present in the compared pdbs.
-
-You also need to have sbl-rmsd-flexible-conformations.exe installed if you compare only one protein, and sbl-rmsd-flexible-proteins-apurva.exe or sbl-rmsd-flexible-proteins-kpax.exe if you compare multiple proteins.
 
 
 
