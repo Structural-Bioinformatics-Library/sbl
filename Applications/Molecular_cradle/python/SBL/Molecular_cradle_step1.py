@@ -167,5 +167,3 @@ class Cradle_step1:
         self.get_spect_files()
         print('Specfile identification complete.')
         self.process()
-
-# python3 ./sbl-cradle-step1.py  -d ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data -x kpax -c ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/input.csv -cf ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/clusters.csv
