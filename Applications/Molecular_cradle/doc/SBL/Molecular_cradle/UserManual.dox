@@ -57,6 +57,7 @@ environment variable.
 
 <p><b>The individual protein level.</b>
 
+One defines a so-called protein template spec file as follows:
 <ul>
 <li> polypeptide chain and its hierarchical decomposition specified by a triple:
 <ul>
@@ -72,9 +73,7 @@ environment variable.
 <li>protein-name_rmsd-type_domain_chain-id.spec </li>
 </ul>
 </li>
-See example bewlow.
-
-
+See example below.
 </ul>
 
 
@@ -122,12 +121,29 @@ end
 \li A dataset consisting of triples (PDB id, protein name, chains id(s)). (Nb: stored in a csv file).
 Note that the previous template is applied to each chain.
 
+\verbatim
+pdb;protein;chains
+2dr6;AcrB;ABC
+3aoa;AcrB;ABC
+3w9h;AcrB;ABC
+4dx5;AcrB;ABC
+4zit;AcrB;ABCDEF
+\endverbatim
+
 \li Optional: a list of states, and a mapping (chain instance, state, color)
 for selected chains. Note that the color is used to represent coherently 
 with the same color all chains with the same state.   (Nb: stored in a csv file.)
 
 
-
+\verbatim
+PDB;cluster
+3w9h_A;red
+2dr6_A;cyan
+3aoa_A;cyan
+4dx5_A;red
+4zit_A;red
+2dr6_B;green
+\endverbatim
 
 
 
@@ -144,34 +160,10 @@ proteins compared, and any kind of chain present in the compared pdbs.
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
-Main input:
-\li A path to the directory containing all the input data.
-\li pdb files to compare
-\li spec files of (sub)domain to analyze for each protein and each chain
-\li A csv table with information about input file (pdb-id, protein name, chain id of the protein the pdb file)such as:
-\verbatim
-pdb;protein;chains
-2dr6;AcrB;ABC
-3aoa;AcrB;ABC
-3w9h;AcrB;ABC
-4dx5;AcrB;ABC
-4zit;AcrB;ABCDEF
-\endverbatim
-\li (Optional) A color table for cluster so the label can be colored in dendogram (pdb-id_chain (e.g. 2dr6_A), color), the color name needs to follow mathplotlib code such as:
-\verbatim
-PDB;cluster
-3w9h_A;red
-2dr6_A;cyan
-3aoa_A;cyan
-4dx5_A;red
-4zit_A;red
-2dr6_B;green
-\endverbatim
-
-This step can be performed by the script ??? which is called as follows:
-\verbatim
-sbl-cradle-step1.py  -d data -x kpax -c data/input.csv -cf data/clusters.csv
-\endverbatim
+Main input:  path to a  directory containing all the input data
+\li directory with the PDB files
+\li template spec files (one per chain)
+\li  csv files
 
 \sbl_begin{options}
 \sbl_program_options_header{???}
@@ -180,6 +172,12 @@ sbl-cradle-step1.py  -d data -x kpax -c data/input.csv -cf data/clusters.csv
 \sbl_program_option_int{(-c\, --csv_file_info),CSV file containing information about input pdb files (pdb;Protein;chains) (required)}
 \sbl_program_option_bool{(-cf\, --clusterfile),CSV file conataining color code for clusters (pdb_chain;cluster)}
 \sbl_end{options}
+
+The script is called as follows:
+\verbatim
+sbl-cradle-step1.py  -d data -x kpax -c data/input.csv -cf data/clusters.csv
+\endverbatim
+
 
 \subsection sec-Molecular_cradle-using-output Output of the script
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
