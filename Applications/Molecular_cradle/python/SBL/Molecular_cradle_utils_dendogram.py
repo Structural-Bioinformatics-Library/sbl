@@ -19,8 +19,9 @@ import re
 #i################################################################################
 
 class Cradle_utils_dendogram_options(object):
-        def __init__(self, path):
+        def __init__(self, path, cluster_file):
             self.m_path = path
+            self.m_cluster_file = cluster_file
 
 #i################################################################################
 # Matrix loader:
@@ -30,13 +31,9 @@ class Cradle_utils_dendogram_options(object):
 class Matrix_loader:
    # This is the constructor of the class
     def __init__(self, cradle_utils_dendogram_options):
-    #def __init__(self, options):
-        #self.options = options
-        #self.directory_path = newpath
         self.m_options = cradle_utils_dendogram_options
-        self.re_directory = re.compile("(/)(l?)rmsd(w?)(_)(\w+)")
         
-        # Get the name of the compared pdbs in the rmsd output file such as 2dr6_vs_3aoa_monomers__weighted_lrmsd.txt
+        # Get the name of the compared pdbs in the rmsd output file such as 2dr6_A_vs_3aoa_A_monomers__weighted_lrmsd.txt
         self.re_compared_pdbs = re.compile("(\w\w\w\w)(_)(\w+)(_vs_)(\w\w\w\w)(_)(\w+)(_)(_\w+)(.txt)")
         self.re_info_align = re.compile("(Weighted lRMSD )(\w+.\w+)( involving a total of )(\w+)( amino acids)")
 
@@ -54,57 +51,52 @@ class Matrix_loader:
         df_align = pd.DataFrame(columns=['test'])
         for matrix in all_matrices:
             filename = path + '/' + matrix
+            #grab wanted info in file name
             rem = self.re_compared_pdbs.search(matrix)
             if rem:
-                chains_f = rem.group(3)
-                chains_g = rem.group(7)
-                for chain_f in chains_f:
-                    chain_f_name = rem.group(1) + rem.group(2) + chain_f                
-                    if chain_f_name not in df:
-                        df.loc[chain_f_name] = np.nan
-                    if chain_f_name not in df.columns.values:
-                        df[chain_f_name] = np.nan
-                    if chain_f_name not in df_align:
-                        df_align.loc[chain_f_name] = np.nan
-                    if chain_f_name not in df_align.columns.values:
-                        df_align[chain_f_name] = np.nan
-                    for chain_g in chains_g:
-                        chain_g_name = rem.group(5) + rem.group(6) + chain_g
-                        if chain_g_name not in df:
-                            df.loc[chain_g_name] = np.nan
-                        if chain_g_name not in df.columns.values:
-                            df[chain_g_name] = np.nan                        
-                        if chain_g_name not in df_align:
-                            df_align.loc[chain_g_name] = np.nan
-                        if chain_g_name not in df_align.columns.values:
-                            df_align[chain_g_name] = np.nan
-                        if len(rem.group(3)) == 1 and len(rem.group(7)) == 1:
-                            filin = open(filename, 'r')
-                            f = filin.readlines()
-                            for line in f:
-                                rem_2 = self.re_info_align.search(line)
-                                if rem_2:
-                                    rmsd = rem_2.group(2)
-                                    align = int(rem_2.group(4))
-                                    df.loc[chain_f_name, chain_g_name] = rmsd
-                                    df.loc[chain_g_name, chain_f_name] = rmsd
-                                    df_align.loc[chain_f_name, chain_g_name] = align
-                                    df_align.loc[chain_g_name, chain_f_name] = align
-                        else:
-                            df2 = pd.read_csv(filename, delimiter='\t', index_col = 0)
-                            rmsd = df2.loc[chain_g_name, chain_f_name]    
-                            df.loc[chain_f_name, chain_g_name] = rmsd
-                            df.loc[chain_g_name, chain_f_name] = rmsd
+                chains_f = rem.group(1) + rem.group(2) + rem.group(3) #pdb-id_chain-id such as 2dr6_A
+                chains_g = rem.group(5) + rem.group(6) +  rem.group(7)
+
+                #Creats missinf rows and columns
+                if chains_f not in df:
+                    df.loc[chains_f] = np.nan
+                if chains_f not in df.columns.values:
+                    df[chains_f] = np.nan
+                if chains_f not in df_align:
+                    df_align.loc[chains_f] = np.nan
+                if chains_f not in df_align.columns.values:
+                    df_align[chains_f] = np.nan
+                if chains_g not in df:
+                    df.loc[chains_g] = np.nan
+                if chains_g not in df.columns.values:
+                    df[chains_g] = np.nan                        
+                if chains_g not in df_align:
+                    df_align.loc[chains_g] = np.nan
+                if chains_g not in df_align.columns.values:
+                    df_align[chains_g] = np.nan
+                    
+                # fill tables    
+                filin = open(filename, 'r')
+                f = filin.readlines() #read the previously computed rmsd value
+                for line in f:
+                    rem_2 = self.re_info_align.search(line)
+                    if rem_2:
+                        rmsd = rem_2.group(2)
+                        align = int(rem_2.group(4)) # in order to have the size of the aligned domains
+                        df.loc[chains_f, chains_g] = rmsd
+                        df.loc[chains_g, chains_f] = rmsd
+                        df_align.loc[chains_f, chains_g] = align
+                        df_align.loc[chains_g, chains_f] = align
            
             else:           
                 print('Filename eroneous: %s' % filename)
-
-        #print df
-        df = df.drop(['test'], axis = 1)
         
+        #Write Dataframes in files
+        df = df.drop(['test'], axis = 1)        
         df = df.sort_index(axis=1)
         df.to_csv(self.ofname, sep='\t')
-        align_name = 'alignment_%s.csv' % directory #TODO do alignment file only when one chain is compared to one chain
+        df_align = df_align.drop(['test'], axis = 1) 
+        align_name = 'alignment_%s.csv' % directory 
         df_align.to_csv(align_name, sep='\t')
 
     
@@ -118,10 +110,12 @@ class Dendogram_loader:
     def __init__(self, cradle_utils_dendogram_options):
         #self.options = options
         self.m_options = cradle_utils_dendogram_options
+        
+        self.re_rmsd_type = re.compile("(full_matrix_)(l?)(rmsd)(w?)(_)(\w+)(.csv)")
 
     def map_defined_cluster(self):
         #df = pd.read_csv('cluster.csv', sep= ';', header = 0, index_col=False)
-        df = pd.read_csv(self.options.clusterfile, sep= ';', header = 0, index_col=False)
+        df = pd.read_csv(self.m_options.m_cluster_file, sep= ';', header = 0, index_col=False)
         clusters = {}
         i = 0
         while i < len(df['cluster']):
@@ -133,34 +127,35 @@ class Dendogram_loader:
         return clusters
 
     # build and plot the dendogram
-#    def run_analysis(self, new_labels, row_dendr, ltype, name):
     def run_analysis(self, ltype, name):
-        #self.ofname = 'full_matrix_%s.csv' % name
-        #self.df = pd.read_csv(self.ofname, delimiter='\t', index_col = 0)
         self.df = pd.read_csv(name, delimiter='\t', index_col = 0)
-        #print self.df
         self.distArray = ssd.squareform(self.df)
         labels = list(self.df.columns.values)
         
+        #Launch clustering and tree
         row_clusters = linkage(self.distArray, method=ltype)
-        
-
         rootnode, nodelist = hierarchy.to_tree(row_clusters, rd= True)
 
+        #Generate dendrogram
         self.row_dendr = dendrogram(row_clusters, labels = labels, leaf_font_size = 4, color_threshold=0, above_threshold_color="grey")  # color_threshold = 0 to avoid coloring
-        dico = {"lrmsd",  "rmsdc"}
-        print('name: %s' % name)
-        if not name[-15:-10] in dico:
-            print(name[-15:-10] in dico)
-            print(name[-15:-10])
-            sys.exit("RMSD type unknown")
+        
+        #Prepare title
+        dico = {"lrmsd",  "rmsdc"} # specfile name dependant ....
+        rem = self.re_rmsd_type.search(name)
+        if rem:
+            rmsd_type = rem.group(2) + rem.group(3) + rem.group(4)
+            axis_name = ''
+            if rmsd_type == 'lrmsd':
+                axis_name = 'lRMSD'
+            elif rmsd_type == 'rmsdc':
+                axis_name = 'RMSDc'
+            else:
+                print('RMSD type badly specified. Has to be either "lrmsd" or "rmsdc". (here: %s)' % rmsd_type)
+                sys.exit()
+        else:
+            ('Error in file name. (%s)' % name)
 
-        axis_name = ''
-        if name[-15:-10] == 'lrmsd':
-            axis_name = 'lRMSD'
-        elif name[-15:-10] == 'rmsdc':
-            axis_name = 'RMSDc'
-
+        #Change titles
         dendro_title = axis_name + " of distance matrix with " + ltype + " linkage"
         plt.title(dendro_title)
         plt.ylabel(axis_name)
@@ -186,48 +181,18 @@ class Dendogram_loader:
                     break
             lbl.set_color(color)    
 
-
         # prepare output filename
-        self.ofname = 'full_matrix_%s.csv' % name
         ofn = self.ofname[:-4] + '_' + ltype + '.png'
         plt.savefig(ofn,  dpi=300, bbox_inches='tight')
-
         plt.close()
 
 
     def run(self):
+        self.ofname = 'full_matrix_%s.csv' % self.m_options.m_path
         loader = Matrix_loader(self.m_options.m_path)
-        loader.load_from_directory(self.m_options.m_path)
-        sys.exit()
+        loader.load_from_directory(self.m_options.m_path)        
         
-        dirs = next(os.walk(self.options.idir))[1] #list all the directories containing pairwise comparisons
-        #print dirs
-        #sys.exit()
-        for filename in os.listdir('.'):
-            if '-4.csv' in filename:            
-                #print('yes')
-                linkages = ['average']
-            #linkages = ['single', 'average', 'complete', 'ward'] #TODO make the user choose? or always generate all?
-                for linkage in linkages:
-                    self.run_analysis(linkage, filename)
-            else:
-                print(filename)
-
-#  python dendro_generator.py -d /run/media/msimsir/Team_311/vacances/post-review/v2/results/
-##================================================================================
-#parser = OptionParser()
-
-#TODO add default value to arguments
-
-#parser.add_option("-c", "--clusterfile", dest="clusterfile", metavar="FILE", help="Output file name, type .csv") #TODO optional
-
-#TODO option linkage to choose the linkage method
-
-# Input directory
-#parser.add_option("-d", "--idir", dest="idir", metavar="FILE", help="Directory containing pairwise comparisons")
-
-#(options, args) = parser.parse_args()
-
-#proj = Dendogram_loader(options)
-
-#proj.run()
+        linkages = ['average']
+        #linkages = ['single', 'average', 'complete', 'ward'] TODO make the user choose? or always generate all?
+        for linkage in linkages:
+            self.run_analysis(linkage, self.ofname)

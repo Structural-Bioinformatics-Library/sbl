@@ -18,10 +18,11 @@ from Molecular_cradle_utils_dendogram import *
 class Cradle_step1_options(object):
 
     #def __init__(self, idir, edir, csv_file_info, exe_type):
-    def __init__(self, idir, csv_file_info, exe_type):
+    def __init__(self, idir, csv_file_info, exe_type, cluster_file):
         self.m_idir = idir
         self.m_csv_file_info = csv_file_info
         self.m_exe_type = exe_type
+        self.m_cluster_file = cluster_file
 
 
 # Step 1
@@ -132,26 +133,28 @@ class Cradle_step1:
             os.chdir(newpath)
 
             for i in range(0, len(files)): #TODO paralleliser
+            #for i in range(0, 2):#len(files)): #TODO paralleliser
                 f = files[i][:-1] # [:-1] in order to remove '\n'
                 pdbname_f = self.get_pdbid(f)[0]
                 RNDname_f = self.get_pdbid(f)[1]
                 chains_f = self.get_pdbid(f)[2]
-                spec_f = self.get_labels_spec_for_chain(RNDname_f, chains_f, self.domains[z])
-                for j in range(i, len(files)):
-                    g = files[j][:-1] # [:-1] in order to remove '\n'
-                    pdbname_g = self.get_pdbid(g)[0]
-                    RNDname_g = self.get_pdbid(g)[1]
-                    chains_g = self.get_pdbid(g)[2]
-                    if RNDname_f == RNDname_g:
-                        RND_type = 'same'
-                    else:
-                        RND_type = 'different'
-                    spec_g = self.get_labels_spec_for_chain(RNDname_g, chains_g, self.domains[z])
-                    cmd_cc = self.prep_run_cmd_for_two_chains(f, g, spec_f, spec_g, chains_f, chains_g, pdbname_f, pdbname_g, RND_type)
-                    
-            #step1_analysis_matrix_builder = Matrix_loader(newpath)
-            #step1_analysis_matrix_builder.run()
-            step1_analysis_dendogram_builder_options = Cradle_utils_dendogram_options(newpath)
+                for chain_f in chains_f:
+                    spec_f = self.get_labels_spec_for_chain(RNDname_f, chain_f, self.domains[z])
+                    for j in range(i, len(files)):
+                    #for j in range(i, 2):
+                        g = files[j][:-1] # [:-1] in order to remove '\n'
+                        pdbname_g = self.get_pdbid(g)[0]
+                        RNDname_g = self.get_pdbid(g)[1]
+                        chains_g = self.get_pdbid(g)[2]
+                        if RNDname_f == RNDname_g:
+                            RND_type = 'same'
+                        else:
+                            RND_type = 'different'
+                        for chain_g in chains_g:
+                            spec_g = self.get_labels_spec_for_chain(RNDname_g, chain_g, self.domains[z])
+                            cmd_cc = self.prep_run_cmd_for_two_chains(f, g, spec_f, spec_g, chain_f, chain_g, pdbname_f, pdbname_g, RND_type)
+
+            step1_analysis_dendogram_builder_options = Cradle_utils_dendogram_options(newpath, self.m_options.m_cluster_file)
             step1_analysis_dendogram_builder = Dendogram_loader(step1_analysis_dendogram_builder_options)
             step1_analysis_dendogram_builder.run()
 
@@ -165,4 +168,4 @@ class Cradle_step1:
         print('Specfile identification complete.')
         self.process()
 
-# python3 ./sbl-cradle-step1.py  -d ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data -x kpax -c ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/input.csv
+# python3 ./sbl-cradle-step1.py  -d ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data -x kpax -c ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/input.csv -cf ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/clusters.csv
