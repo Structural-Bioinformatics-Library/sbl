@@ -24,12 +24,25 @@ Here, you should provide the User Manual of your package.
 \subsection sec-Molecular_cradle-using-prereqs Pre-requisites
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+Example spec file for step 1:
+\verbatim
+bla bla
+\endverbatim
+
+
 \subsection sec-Molecular_cradle-using-input Input
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Main input:
+\li one
+\li two
 
 \subsection sec-Molecular_cradle-using-output Output
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+Main output:
+\li one
+\li two
 
 
 
