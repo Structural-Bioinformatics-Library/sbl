@@ -17,12 +17,15 @@ Here, you should provide the User Manual of your package.
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 
-\li Step 1: Classifying states of unlabeled monomers
+\li Step 1: Classifying states of unlabeled monomers 
 \li Step 2: Identifying subdomains compatible with states
 \li Step 3: Characterizing the evolution of interfaces between subdomains within  states
 
+These steps are implemented by three scripts, 
+called sbl-cradle-step1.py, sbl-cradle-step2.py and sbl-cradle-step3.py respectively.
 
-\section sec-Molecular_cradle-using  Using Molecular_cradle: step 1
+
+\section sec-Molecular_cradle-using  Using Molecular_cradle: script  sbl-cradle-step1.py
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection sec-Molecular_cradle-using-prereqs Pre-requisites
@@ -137,7 +140,7 @@ proteins compared, and any kind of chain present in the compared pdbs.
 
 
 
-\subsection sec-Molecular_cradle-using-input Input
+\subsection sec-Molecular_cradle-using-input Input of the script
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
@@ -178,7 +181,7 @@ sbl-cradle-step1.py  -d data -x kpax -c data/input.csv -cf data/clusters.csv
 \sbl_program_option_bool{(-cf\, --clusterfile),CSV file conataining color code for clusters (pdb_chain;cluster)}
 \sbl_end{options}
 
-\subsection sec-Molecular_cradle-using-output Output
+\subsection sec-Molecular_cradle-using-output Output of the script
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 Main output generated per (sub)domain:
