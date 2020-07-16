@@ -33,6 +33,7 @@ parser = ArgumentParser()
 
 parser.add_argument("-g", "--ppi-graph", dest="ifn_ppi_graph", metavar="FILE", help="PPIN graph -- pairs of vertx ids???")
 parser.add_argument("-s", "--sources", dest="ifn_sources", metavar="FILE", help="File listing the sources")
+parser.add_argument("-p", "--pathways", dest="idn_pathways", metavar="DIR", help="Directory containing the pathway files")
 parser.add_argument("-t", "--targets", dest="ifn_targets", metavar="FILE", help="File listing the sources")
 parser.add_argument("-o", "--odir", dest="odir_main", metavar="DIR", default=".", help="Output directory for step one")
 parser.add_argument("-r", "--restart-proba", dest="restart_proba", metavar="N", nargs="+", type=float,  default=[0.3], help="Restart proba for the markov chain")
