@@ -17,12 +17,10 @@ end
 
 #enumerates the chains and possibly associates template to them
 chains-enumeration-begin
-ABC like AcrB
+F like AcrB
 end
 
 #groups hierarchically the chains 
 chains-hierarchy-begin
-M1 A
-M2 B
-M3 C
+M1 F
 end

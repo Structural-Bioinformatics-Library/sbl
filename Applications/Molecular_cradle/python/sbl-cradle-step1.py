@@ -4,7 +4,9 @@
 from argparse import ArgumentParser
 import os
 from SBL import Molecular_cradle_step1
+#from SBL import Molecular_cradle_utils_dendogram
 from Molecular_cradle_step1 import *
+#from Molecular_cradle_utils_dendogram import *
 
 # Options
 ##================================================================================
@@ -24,6 +26,11 @@ parser.add_argument("-x", "--exe_type", dest="exe", metavar="FILE", help="Choice
 
 # Input info file
 parser.add_argument("-c", "--csv_file_info", dest="csv_file_info", metavar="FILE", help="CSV file containing information about input pdb files (pdb;Protein;chains)")
+
+## Input cluster info if known (Molecular_cradle_utils_dendo)
+#parser.add_option("-cf", "--clusterfile", dest="clusterfile", metavar="FILE", help="Output file name, type .csv") #TODO optional
+
+#TODO option linkage to choose the linkage method (Molecular_cradle_utils_dendo)
 
 args = parser.parse_args()
 
