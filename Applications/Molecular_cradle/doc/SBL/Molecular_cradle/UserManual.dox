@@ -23,10 +23,36 @@ Here, you should provide the User Manual of your package.
 
 \subsection sec-Molecular_cradle-using-prereqs Pre-requisites
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+Spec file has to be named protein-name_rmsd-type_domain_chain-id.spec (e.g. acrb_lrmsd_Coil2_A.spec). rmsd-type can be either "lrmsd" or "rmsdc".
 
 Example spec file for step 1:
 \verbatim
-bla bla
+#the first line starts the template and give it a name
+domains-template-begin AcrB
+
+#the following lines contain: the name of the label, then the ranges
+#of residues corresponding to this label (including the bounds)
+#for the 3rd portion of the TM domain, initially, it started at 874, but since TM8 elongate itself at E state, i decided to start it at 866 (after looking at the structure, thanks to Sennhauser article comment about this helix)
+#The new labels have -1aa if the coil was big enough to not generate an lrmsd of -1.000 and -2aa if lrmsd = -1.000
+Coil2 132-137
+
+#the star denotes the complementary, i.e all residues not
+#mentionned before in the template
+# Coil is not taken into account here to maximize interest of flexible RMSD
+#COIL    **
+
+#terminates the template
+end
+
+#enumerates the chains and possibly associates template to them
+chains-enumeration-begin
+A like AcrB
+end
+
+#groups hierarchically the chains 
+chains-hierarchy-begin
+M1 A
+end
 \endverbatim
 
 
@@ -34,15 +60,44 @@ bla bla
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 Main input:
-\li one
-\li two
+\li pdb file to compare
+\li spec file of (sub)domain to analyze
+\li (--csv_file_info) table with information about input file (pdb-id, protein name, chain id of the protein the pdb file)such as:
+\verbatim
+pdb;protein;chains
+2dr6;AcrB;ABC
+3aoa;AcrB;ABC
+3w9h;AcrB;ABC
+4dx5;AcrB;ABC
+4zit;AcrB;ABCDEF
+\endverbatim
+\li (--clusterfile) (Optional) color table for cluster so the label can be colored in dendogram (pdb-id_chain (e.g. 2dr6_A), color), the color name needs to follow mathplotlib code such as:
+\verbatim
+PDB;cluster
+3w9h_A;red
+2dr6_A;cyan
+3aoa_A;cyan
+4dx5_A;red
+4zit_A;red
+2dr6_B;green
+\endverbatim
+\li (--exe) (Default: kpax) The type of alignement used in case different protein will be compared. Can be either apurva or kpax.
+\li (--idir) Input file directory : path to the directory containing all input files
 
 \subsection sec-Molecular_cradle-using-output Output
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-Main output:
-\li one
-\li two
+Main output generated per (sub)domain:
+\li Pairwise comparisons of all chains (2dr6_A_vs_2dr6_B__labels_lrmsd.txt)
+\verbatime
+Label comparison between chain A of 2dr6 and chain B of 2dr6 -- one line: label lRMSD #amino acids
+Coil2 1.206	6
+Weighted lRMSD 1.206 involving a total of 6 amino acids
+\endverbatim
+
+\li Matrix with all Pairwise comparisons (full_matrix_lrmsd_Coil2.csv)
+\li Matrix with size of the alignement (alignment_lrmsd_Coil2.csv)
+\li Dendogram built from rmsd matrix (full_matrix_lrmsd_Coil2_average.png)
 
 
 
