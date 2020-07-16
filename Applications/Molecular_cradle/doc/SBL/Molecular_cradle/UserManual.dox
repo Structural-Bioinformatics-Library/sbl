@@ -55,6 +55,8 @@ M1 A
 end
 \endverbatim
 
+You also need to have sbl-rmsd-flexible-conformations.exe installed if you compare only one protein, and sbl-rmsd-flexible-proteins-apurva.exe or sbl-rmsd-flexible-proteins-kpax.exe if you compare multiple proteins.
+
 
 \subsection sec-Molecular_cradle-using-input Input
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -89,7 +91,7 @@ PDB;cluster
 
 Main output generated per (sub)domain:
 \li Pairwise comparisons of all chains (2dr6_A_vs_2dr6_B__labels_lrmsd.txt)
-\verbatime
+\verbatim
 Label comparison between chain A of 2dr6 and chain B of 2dr6 -- one line: label lRMSD #amino acids
 Coil2 1.206	6
 Weighted lRMSD 1.206 involving a total of 6 amino acids
