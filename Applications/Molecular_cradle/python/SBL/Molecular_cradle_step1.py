@@ -120,6 +120,7 @@ class Cradle_step1:
         initial_path = os.getcwd()
         files = self.load_pdb_files(self.m_options.m_idir)
         files.sort()
+        for filename in files:
         z = 0
         # Iteration over specfile/domain
         while z < len(self.domains):
