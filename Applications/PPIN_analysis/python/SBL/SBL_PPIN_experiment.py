@@ -53,6 +53,7 @@ class PPIN_general_options:
             "ifn_ppi_graph" : None,
             "ifn_sources": None,
             "ifn_targets": None,
+            "idn_pathways": None,
             "odir_main": None,
             "restart_proba": None,
             "sym_mode": "ST",
@@ -213,9 +214,10 @@ class PPIN_analysis:
     def run_step1_generate_matrix(self, sym_tag, restart_proba):
 
         # Assemble command
-        cmd = "%s -g %s -s %s -t %s -r %.2f -o %s/r%.2f" %\
+        cmd = "%s -g %s -p %s -s %s -t %s -r %.2f -o %s/r%.2f" %\
             (self.exe1,
              self.options_map.get("ifn_ppi_graph"),
+             self.options_map.get("idn_pathways"),
              self.ifn_sources,
              self.ifn_targets,
              restart_proba,
