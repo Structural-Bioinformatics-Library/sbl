@@ -36,17 +36,21 @@ or the combined RMSD \cite cazals2019characterizing .
 
 <p><b>The individual protein level.</b>
 
-\li polypeptide chain and its hierarchical decomposition specified by a triple:
+<ul>
+<li> polypeptide chain and its hierarchical decomposition specified by a triple:
+<ul>
+<li>* protein name (below: protein-name)</li>
+<li>* domain name (below: domain). nb: use eg whole if the whole protein is considered</li>
+<li>* subdomains, each specified by a list of contiguous amino acids. See example below.</li>
+</ul>
+</li>
 
-* protein name (below: protein-name)
-* domain name (below: domain). nb: use eg whole if the whole protein is considered
-* subdomains, each specified by a list of contiguous amino acids. See example below.
 
-The template is defined in a spec file whose name follows the following convention:
+<li>The template is defined in a spec file whose name follows the following convention: protein-name_rmsd-type_domain_chain-id.spec 
+</li>
 
-protein-name_rmsd-type_domain_chain-id.spec 
-Example:  acrb_lrmsd_Coil2_A.spec
-
+<li>Example:  acrb_lrmsd_Coil2_A.spec</li>
+</ul>
 
 
 
