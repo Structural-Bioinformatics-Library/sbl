@@ -883,7 +883,7 @@ When using the programs of the \SBL, one may want to decorate the
 particles of the input molecule(s) to analyze the output as a function
 of some properties. For example, to compute the ratio of buried
 residues in a protein that are hydrophobic, one may use the program
-\latex{\vorlumeEP}. The output provides the exposure of each atom,
+\latex{\sblvorlumepdb}. The output provides the exposure of each atom,
 each atom being decorated by the residue containing it. However, the
 hydrophobicity of a residue being not available from a PDB file, one
 has to add this information.
@@ -1088,7 +1088,7 @@ each piece being indexed, so as to be accessed from the first archive.
 </ul>
 
 \sbl_begin{example}
-Consider the program \latex{\vorlumeEP}, which outputs a
+Consider the program \latex{\sblvorlumepdb}, which outputs a
 list of atoms, each endowed with information on its contribution to the
 surface area and volume of the molecule. 
 The main archive consists in a list of indices together with the main
