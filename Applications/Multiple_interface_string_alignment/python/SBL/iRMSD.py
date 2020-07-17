@@ -165,17 +165,17 @@ class Extract_PDB_interface:
         self.verbose = verbose
 
     ## Create one pdb file
-    def only_interface(self, chain_index, wfile):
+    def only_interface(self, chain_name, wfile):
         parser = PDBParser()
-        structure = parser.get_structure('struct', self.MISA.header['pdbfile'][chain_index] )
-        sel = ResSelector(self.MISA.header['chain'][chain_index], self.res_ids_interface)
+        structure = parser.get_structure('struct', self.MISA.header['pdbfile'][chain_name] )
+        sel = ResSelector(self.MISA.header['chain'][chain_name], self.res_ids_interface)
         io = PDBIO()
         io.set_structure(structure)
-        ofile = "%s/%s-%s.pdb" % (self.rfdir, self.MISA.header['chain'][chain_index], self.MISA.header['pdbid'][chain_index] )
+        ofile = "%s/%s-%s.pdb" % (self.rfdir, self.MISA.header['chain'][chain_name], self.MISA.header['pdbid'][chain_name] )
         if self.verbose in [2,3]:
             print('Created %s' %ofile)
         io.save(ofile, sel)
-        wfile.write("%s/%s-%s.pdb\n" % (self.rfdir, self.MISA.header['chain'][chain_index], self.MISA.header['pdbid'][chain_index] ))
+        wfile.write("%s/%s-%s.pdb\n" % (self.rfdir, self.MISA.header['chain'][chain_name], self.MISA.header['pdbid'][chain_name] ))
 
 
 
@@ -184,8 +184,8 @@ class Extract_PDB_interface:
         if self.verbose in [1,3]:
             print('Creating new pdb files for the computing of the iRMSD')
         with open("%s/files.txt" % self.rfdir, 'w') as wfile:
-            for chain_index in range(len(self.MISA.header['chain'])):
-                self.only_interface(chain_index, wfile)
+            for chain_name in self.MISA.header['name']:
+                self.only_interface(chain_name, wfile)
         return
 
     ## @}
@@ -229,7 +229,7 @@ class Compute_interface_lRMSD_for_pairs:
 
         self.get_files() # One file per chain : ['./pdb-files/A-6vsb.pdb', ... ]
         self.len_ref = len_ref
-        self.dic_state = {"%s-%s" %(self.MISA.header['chain'][chain_index], self.MISA.header['pdbid'][chain_index]):self.MISA.header['tag'][chain_index] for chain_index in range(len(self.MISA.header['chain']))}
+        self.dic_state = {"%s-%s" %(self.MISA.header['chain'][chain_name], self.MISA.header['pdbid'][chain_name]):self.MISA.header['tag'][chain_name] for chain_name in self.MISA.header['name']}
         self.MISA_id = self.MISA.header['MISA_id'] # A1 for example
         self.pairwise_results = []
 

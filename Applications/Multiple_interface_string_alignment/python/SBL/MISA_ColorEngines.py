@@ -300,7 +300,7 @@ class BSA_color_engine(Default_color_engine):
         # We use list comprehension to apply self.add_coloring_to_chain to all the bound records (no BSA in the unbound structures)
         unbound_chains = sorted([chain_name for chain_name, bound_status in MISA.header['bound'].items() if not bound_status] , reverse=True)
         for unbound_chain in unbound_chains :
-            MISA.remove_chain_by_name(unbound_chain)
+            MISA.remove_chain_from_MISA(unbound_chain)
         for chain_name in MISA.header['name']:
             self.add_coloring_to_chain(MISA, chain_name)
         self.compute_total_bsa(MISA)
@@ -613,11 +613,11 @@ class B_factor_color_engine(Default_color_engine):
         if self.verbose in [1, 3]:
             print('Normalizing B-factor with respect to the displayed residues')
         all_b_factor = [MISA.coloring_value[chain_name][new_res_index] for new_res_index in MISA.residue_mapping.old2new[chain_name].values() if isinstance(MISA.coloring_value[chain_name][new_res_index], numbers.Number)] # All the b_factor values (with control that the value is numerical, to avoid exception)
-        if len(all_b_factor) > 1:
+        if len(all_b_factor) > 1 :
             b_factor_mean, b_factor_std = np.mean(all_b_factor), np.std(all_b_factor)
-            for new_res_index in MISA.interface_string.i_string[chain_index].keys():
-                if isinstance(MISA.coloring_value[chain_name][new_res_index], numbers.Number):
-                    if b_factor_std > 0:
+            if b_factor_std > 0:
+                for new_res_index in MISA.interface_string.i_string[chain_name].keys():
+                    if new_res_index != 'italic' and isinstance(MISA.coloring_value[chain_name][new_res_index], numbers.Number):
                         MISA.coloring_value[chain_name][new_res_index] = ( MISA.coloring_value[chain_name][new_res_index] - b_factor_mean ) / b_factor_std
                         if MISA.coloring_value[chain_name][new_res_index] > self.all_coloring_values_max:
                             self.all_coloring_values_max = MISA.coloring_value[chain_name][new_res_index]

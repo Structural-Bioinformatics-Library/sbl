@@ -57,17 +57,17 @@ class cMISA_constructor: # Construct from each MISA one colored MISA (cMISA)
         self.Delta_ASA_parser          = mce.Delta_ASA_coloring_parser(verbose, vdir)
         self.B_factor_parser           = mce.B_factor_coloring_parser(verbose, pdb_id2path, normalize_b_factor)
         #self.color_engine_parsers = [SSE_parser, BSA_parser, Delta_ASA_parser, B_factor_parser]
-        self.all_cMISA                 = [] # To cMISA.MISA.header[chain_index] the newly created colored MISA
+        self.all_cMISA                 = [] # To record the newly created colored MISA
         
     ## @}
     ## \name Create the cMISA and store them in the list all_cMISA. Store the BSA for sbl-misa-diff.py
     ## @{
     
-    ## Record the BSA of each cMISA.MISA.header[chain_index] in the MISA directory
+    ## Record the BSA of each cMISA.MISA.header[chain_name] in the MISA directory
     def record_BSA(self, BSA_MISA):
-        for chain_index, chain_pdbid in enumerate(BSA_MISA.MISA.header['pdbid']):
-            with open(os.path.join("%s/raw-data" % self.odir, "%s-%s-bsa.txt" %(chain_pdbid, BSA_MISA.MISA.header['chain'][chain_index])), 'wb') as bsa_file:
-                pickle.dump(BSA_MISA.MISA.coloring_value[chain_index], bsa_file)
+        for chain_name, chain_pdbid in BSA_MISA.MISA.header['pdbid'].items():
+            with open(os.path.join("%s/raw-data" % self.odir, "%s-%s-bsa.txt" %(chain_pdbid, BSA_MISA.MISA.header['chain'][chain_name])), 'wb') as bsa_file:
+                pickle.dump(BSA_MISA.MISA.coloring_value[chain_name], bsa_file)
     
     def run(self):
         if self.verbose in [1, 3]:
@@ -81,7 +81,7 @@ class cMISA_constructor: # Construct from each MISA one colored MISA (cMISA)
             B_factor_MISA  = Colored_MISA(copy.deepcopy(MISA), mce.B_factor_color_engine(self.B_factor_parser))
             # Apply the coloring to the cMISA
             for cMISA in [SSE_MISA, BSA_MISA, Delta_ASA_MISA, B_factor_MISA]:
-                cMISA.color_engine.apply_coloring(cMISA.MISA) # add to each cMISA.MISA.header[chain_index] a dictionary in the field cMISA.MISA.header[chain_index].color, which maps each resid to a color
+                cMISA.color_engine.apply_coloring(cMISA.MISA) # add to each cMISA.MISA.header[chain_name] a dictionary in the field cMISA.MISA.header[chain_name].color, which maps each new_res_index to a color
                 self.all_cMISA.append(cMISA) # Store it
             self.record_BSA(BSA_MISA) # For sbl-misa-diff.py purpose
         return self.all_cMISA
@@ -89,7 +89,7 @@ class cMISA_constructor: # Construct from each MISA one colored MISA (cMISA)
         ## @}
         
 #####################################################################
-##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::Colored_MISA::cMISA_cMISA.MISA.header[chain_index]er ,
+##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::Colored_MISA::cMISA_cMISA.MISA.header[chain_name]er ,
 ##                            Create the output files to record all the cMISA.
 ##                            Input parameters:
 ##                              - verbose : (int) verbosity level
@@ -127,13 +127,13 @@ class cMISA_recorder: # Create the output files to record all the cMISA
     def roundupperten(x): 
         return x if x % 10 == 0 else x + 10 - x % 10
         
-    ## Identify Chain_cMISA.MISA.header[chain_index]_for_interface_string with identical display, and cMISA.MISA.header[chain_index] them in cMISA.equal_chains as follows : {representant_cMISA.MISA.header[chain_index].name : [names, from, all, identical, cMISA.MISA.header[chain_index]s]}
+    ## Identify Chain_cMISA.MISA.header[chain_name]_for_interface_string with identical display, and cMISA.MISA.header[chain_name] them in cMISA.equal_chains as follows : {representant_cMISA.MISA.header[chain_name].name : [names, from, all, identical, cMISA.MISA.header[chain_name]s]}
     def gather_equal_chain_by_cMISA(self, cMISA):
-        cMISA.equal_chains = defaultdict(list) # if cMISA.MISA.header[chain_index]1 == cMISA.MISA.header[chain_index]2 == cMISA.MISA.header[chain_index]3 : equal_chains[cMISA.MISA.header[chain_index]1_name] = [cMISA.MISA.header[chain_index]2_name, cMISA.MISA.header[chain_index]3_name]
+        cMISA.equal_chains = defaultdict(list) 
         all_chains = [i for i in range(len((cMISA.MISA.header['name'])))]
         for pair in itertools.combinations(all_chains,2):
             # As all chains is ordered, and as itertools.combinations preserves the order
-            # we don't need to construct an union-find structure, but just to take as representant_chain the chain whose chain_index = pair[0]
+            # we don't need to construct an union-find structure, but just to take as representant_chain the chain whose chain_name = pair[0]
             if cMISA.MISA.interface_string.is_equal(pair[0], pair[1]): # If they have the same representation
                 cMISA.equal_chains[cMISA.MISA.header['name'][pair[0]]].append(cMISA.MISA.header['name'][pair[1]])
                 
@@ -148,14 +148,14 @@ class cMISA_recorder: # Create the output files to record all the cMISA
     ## \name Create the output files
     ## @{
                 
-    ## Translate the portion of the i-string of the Chain_cMISA.MISA.header[chain_index] 'cMISA.MISA.header[chain_index]' between indexes 'begin_resid' and 'end_resid' into an html string
-    def translated_sequence(self, cMISA, chain_index, begin_resid, end_resid):
+    ## Translate the portion of the i-string between indexes 'begin_resid' and 'end_resid' into an html string
+    def translated_sequence(self, cMISA, chain_name, begin_resid, end_resid):
         if self.verbose in [1,3]:
-            print('translate sequence from %s to html string' % cMISA.MISA.header['name'][chain_index])
+            print('translate sequence from %s to html string' % chain_name)
         new_sequence = []
-        for resid in range(begin_resid, end_resid):
+        for new_res_index in range(begin_resid, end_resid):
             try:
-                new_sequence.append(cMISA.MISA.interface_string.i_string[chain_index][resid])
+                new_sequence.append(cMISA.MISA.interface_string.i_string[chain_name][new_res_index])
             except:
                 pdb.set_trace()
         new_sequence.append('\n')
@@ -202,11 +202,11 @@ class cMISA_recorder: # Create the output files to record all the cMISA
         header = "".join(header) # Convert the header into a single string
         return header, ender
 
-    ## Adjust the spacing for the different Chain_cMISA.MISA.header[chain_index]_for_interface_string.name, and call the different functions necessary to create the output files 
+    ## Adjust the spacing for the different Chain_cMISA.MISA.header[chain_name]_for_interface_string.name, and call the different functions necessary to create the output files 
     def create_single_coloring_output_files(self, cMISA):
-        # First compute some formating parameters (like spacing and cMISA.MISA.header[chain_index] names)
+        # First compute some formating parameters (like spacing and cMISA.MISA.header[chain_name] names)
         default_spacing = 15
-        names = ["%s, res :%s Å, %s interf res" %(cMISA.MISA.header['name'][chain_index], str(cMISA.MISA.header['resolution'][chain_index]), str(len(cMISA.MISA.interface_instances_sided.I[chain_index].keys()))) for chain_index in range(len(cMISA.MISA.header['chain']))] + ['Residue Index']
+        names = ["%s, res :%s Å, %s interf res" %(chain_name, str(cMISA.MISA.header['resolution'][chain_name]), str(len(cMISA.MISA.interface_oneside.I[chain_name].keys()))) for chain_name in cMISA.MISA.header['name']] + ['Residue Index']
         # Compute the spacing between chain name and sequence, in order to align all the sequences
         max_len_name = max([len(name) for name in names])
         dic_between_space = {}
@@ -220,28 +220,61 @@ class cMISA_recorder: # Create the output files to record all the cMISA
         self.generate_html_pdf(cMISA, dic_between_space, len_align)
 
 
+    # Return the old index (str), eventually containing the insertion code, of the residue
+    def get_old_index_str(self, cMISA, new_res_index):
+        chain_name    = cMISA.MISA.header['name'][0] # This function is only used for the chains that don't need a MSA : they have all the same renumbering
+        try:
+            old_res_index = cMISA.MISA.residue_mapping.new2old[chain_name][new_res_index]
+        except:
+            pdb.set_trace()
+        if old_res_index[2] != ' ':
+            return str(old_res_index[1])
+        else:
+            return str(old_res_index[1]) + old_res_index[2]
+        
     ## Display a block of i-string alignment from a beginning index (begin_resid) up to an end index (end_resid)
     def create_block_sequences(self, cMISA, dic_between_space, begin_resid, end_resid, display_names=True):
+        
+        html_sequence = []
+        # Display of the record sequences
+        to_print_record_names = set(chain_name for chain_name in cMISA.MISA.header['name']) - set([chain_name for list_equal_chains in cMISA.equal_chains.values() for chain_name in list_equal_chains])
+        for chain_name in cMISA.MISA.header['name']:
+            if chain_name in to_print_record_names:
+                if display_names:
+                    record_print = "%s, res :%s Å, %s interf res" %(chain_name, str(cMISA.MISA.header['resolution'][chain_name]), str(len(cMISA.MISA.interface_oneside.I[chain_name])))
+                    html_sequence.append('<span id="resid">%s%s  </span>' %(record_print, dic_between_space[record_print]))
+                html_sequence.append("<b>%s</b>\n" % self.translated_sequence(cMISA, chain_name, begin_resid, end_resid))
+                if chain_name in cMISA.equal_chains.keys():
+                    if display_names:
+                        html_sequence.append('<span id="resid">identical to : %s</span>\n' %(" - ".join(cMISA.equal_chains[chain_name])))
+                    else:
+                        html_sequence.append(' \n')            
+        html_sequence.append("\n")
+
+        html_index = []
+        if cMISA.MISA.need_MSA:
+            begin_resid_str = str(begin_resid)
+            
+        if not cMISA.MISA.need_MSA: # We display the original numbering
+            begin_resid_str = self.get_old_index_str(cMISA, begin_resid)
+
         if self.verbose in [1,3]:
-            print('Create one block of sequences for %s between %s and %s' %(cMISA.MISA.header['MISA_id'], str(begin_resid), str(end_resid)))
-        
-        # display_names (bool) : if True (default), the first column of each row, containing the name, is displayed.
-        html_one_coloring = []
-        
+            print('Create one block of sequences for %s' % cMISA.MISA.header['MISA_id'])        
+ 
         # Display of the index
         index_list, marquer_list = [], [] # To indicate the index from 1 residue out of ten, and point him with a '|'
-        if end_resid < begin_resid + len(str(begin_resid)):
+        if end_resid < begin_resid + len(begin_resid_str):
             sequence_str, marquer_str = "",""
         else:
-            # From begin_resid to first ten
             ten_resid = self.roundupperten(begin_resid)
-            if ten_resid - begin_resid >= len(str(begin_resid)): # From begin_resid to first ten
-                n_dash = ten_resid - begin_resid - len(str(begin_resid))
-                index_partial_seq = "".join([str(begin_resid)] + ['-' for i in range(n_dash)])
-                marquer_partial_seq = "".join(['|'] + [' ' for i in range(n_dash + len(str(begin_resid)) - 1)])
+            # From begin_resid to first ten
+            if ten_resid - begin_resid >= len(begin_resid_str):
+                n_dash              = ten_resid - begin_resid - len(begin_resid_str)
+                index_partial_seq   = "".join([begin_resid_str] + ['-' for i in range(n_dash)])
+                marquer_partial_seq = "".join(['|'] + [' ' for i in range(n_dash + len(begin_resid_str) - 1)])
             else:
-                n_dash = ten_resid - begin_resid
-                index_partial_seq = "".join(['-' for i in range(n_dash)])
+                n_dash              = ten_resid - begin_resid
+                index_partial_seq   = "".join(['-' for i in range(n_dash)])
                 marquer_partial_seq = "".join([' ' for i in range(n_dash)])
             index_list.append('<span style="color: black; -webkit-print-color-adjust: exact;">%s</span>' %(index_partial_seq))
             marquer_list.append('<span style="color: black; -webkit-print-color-adjust: exact;">%s</span>' %(marquer_partial_seq))
@@ -249,36 +282,23 @@ class cMISA_recorder: # Create the output files to record all the cMISA
             # Then from ten to ten
             if ten_resid < end_resid:
                 for i in range(math.ceil((end_resid - ten_resid)/10)):
-                    index_i = ten_resid + i*10
-                    n_dash  = min(index_i + 10,end_resid) - index_i - len(str(index_i))
-                    index_partial_seq = "".join([str(index_i)] + ['-' for i in range(n_dash)])
-                    marquer_partial_seq = "".join(['|'] + [' ' for i in range(n_dash + len(str(index_i)) - 1)])
+                    index_i             = ten_resid + i*10
+                    index_i_str         = self.get_old_index_str(cMISA, index_i)
+                    n_dash              = min(index_i + 10, end_resid) - index_i - len(index_i_str)
+                    index_partial_seq   = "".join([index_i_str] + ['-' for i in range(n_dash)])
+                    marquer_partial_seq = "".join(['|'] + [' ' for i in range(n_dash + len(index_i_str) - 1)])
                     index_list.append('<span style="color: black; -webkit-print-color-adjust: exact;">%s</span>' %(index_partial_seq))
                     marquer_list.append('<span style="color: black; -webkit-print-color-adjust: exact;">%s</span>' %(marquer_partial_seq))
             index_list.append('\n'), marquer_list.append('\n')
             sequence_str, marquer_str = "".join(index_list), "".join(marquer_list)
         if display_names:
-            html_one_coloring.append('<span id="resid">%s%s  </span>' %('Residue Index', dic_between_space["Residue Index"]))
-        html_one_coloring.append(sequence_str)
+            html_index.append('<span id="resid">%s%s  </span>' %('Residue Index', dic_between_space["Residue Index"]))
+        html_index.append(sequence_str)
         if display_names:
-            html_one_coloring.append('<span id="resid">%s%s</span>' %('               ', dic_between_space["Residue Index"])) # For correct alignment
-        html_one_coloring.append(marquer_str)
-
-        # Display of the record sequences
-        to_print_record_names = set(cMISA.MISA.header['name'][chain_index] for chain_index in range(len(cMISA.MISA.header['chain']))) - set([chain_name for list_equal_chains in cMISA.equal_chains.values() for chain_name in list_equal_chains])
-        for chain_index in range(len(cMISA.MISA.header['chain'])):
-            if cMISA.MISA.header['name'][chain_index] in to_print_record_names:
-                if display_names:
-                    record_print = "%s, res :%s Å, %s interf res" %(cMISA.MISA.header['name'][chain_index], str(cMISA.MISA.header['resolution'][chain_index]), str(len(cMISA.MISA.interface_instances_sided.I[chain_index])))
-                    html_one_coloring.append('<span id="resid">%s%s  </span>' %(record_print, dic_between_space[record_print]))
-                html_one_coloring.append("<b>%s</b>\n" % self.translated_sequence(cMISA, chain_index, begin_resid, end_resid))
-                if cMISA.MISA.header['name'][chain_index] in cMISA.equal_chains.keys():
-                    if display_names:
-                        html_one_coloring.append('<span id="resid">identical to : %s</span>\n' %(" - ".join(cMISA.equal_chains[cMISA.MISA.header['name'][chain_index]])))
-                    else:
-                        html_one_coloring.append(' \n')            
-        html_one_coloring.append("\n")
-
+            html_index.append('<span id="resid">%s%s</span>' %('               ', dic_between_space["Residue Index"])) # For correct alignment
+        html_index.append(marquer_str)
+        
+        html_one_coloring = html_index + html_sequence
         return "".join(html_one_coloring)
 
     ## Create both html and pdf files : 
@@ -288,7 +308,6 @@ class cMISA_recorder: # Create the output files to record all the cMISA
         spacing_between_subwindow = "  " # The space between two concatenated subwindows
         html_body = [] # ['line1', 'line2', ..., 'lineN'] To concatenate the corresponding lines together, before gluing all of them together
         for i,subwindow in enumerate(cMISA.MISA.header['windows']):
-            
             if i == 0:
                 new_html_string = self.create_block_sequences(cMISA, dic_between_space, subwindow[0], subwindow[1]+1)
                 # First iteration : we initialize html_body
@@ -345,7 +364,7 @@ class cMISA_recorder: # Create the output files to record all the cMISA
         # The different MISA_id are all the keys of the dictionary self.all_coloring_displays apart from 'prefix', 'header', 'legend' and 'ender'
         all_MISA_ids = [key for key in list(self.all_coloring_displays.keys()) if key not in ['prefix', 'header', 'legend', 'ender']]
         for MISA_id in all_MISA_ids:
-            html_all_coloring = [self.all_coloring_displays['header'],self.all_coloring_displays['legend'][MISA_id]] # A list to cMISA.MISA.header[chain_index] in the right order the different substrings from the all_coloring file.
+            html_all_coloring = [self.all_coloring_displays['header'],self.all_coloring_displays['legend'][MISA_id]] # A list to cMISA.MISA.header[chain_name] in the right order the different substrings from the all_coloring file.
             colorings = list(self.all_coloring_displays[MISA_id].keys()) # Every different coloring method
             for coloring in colorings:
                 html_all_coloring.append("\n".join(self.all_coloring_displays[MISA_id][coloring])) # self.all_coloring_displays[MISA_id][coloring] = [color_legend, html_body_string]
