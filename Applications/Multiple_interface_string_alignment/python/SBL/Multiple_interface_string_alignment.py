@@ -180,7 +180,8 @@ class MISA_preprocessor:
             # First we gather all the MISA_id associated to each intervor partner
             for chain_spec in value: # ('A', 'H', 'antibody', 'heavychain', 'antibody-A0')
                 self.misa_id2misa_chain_ids[chain_spec[2]].add(chain_spec[4])
-                
+    
+    """
     ## If the provided windows are provided with the MISA id instead of the MISA chain id, the window is attributed to every chain composing the MISA id
     def adapt_windows(self, windows):
         original_window_ids = list(windows.keys())
@@ -190,7 +191,7 @@ class MISA_preprocessor:
                     for misa_chain_id in misa_chain_ids:
                         windows[misa_chain_id] = windows[misa_id] # We attribute the window to every misa_chain_id associated to this misa_id
         return windows
-                
+    """
                 
     ## Select only the complete complexes for the vorlume computation
     def valid_vorlume_complexes(self, file_specs, bound_pdb_complexes, unbound_pdb_complexes):
@@ -254,7 +255,7 @@ class MISA_preprocessor:
     def run(self):
         file_specs, bound_pdb_complexes, unbound_pdb_complexes, pdb_id2path, windows = self.parse_txt()
         self.extract_misa_chain_ids(file_specs)
-        windows = self.adapt_windows(windows)
+        #windows = self.adapt_windows(windows)
         if self.run_intervor:
             if self.verbose in [1,3]:
                 print('running intervor')
@@ -269,16 +270,19 @@ class MISA_preprocessor:
     
     ## @}
 #######################################################################################
-##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::Multiple_interface_string_alignment::Alignment_tools;
+##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::Multiple_interface_string_alignment::Residue_mapping;
 ##                            To realign the homologous chains with a different numbering, and to reindex them
 ##                            Input parameters : 
 ##                      }
-class Alignment_tools:
+class Residue_mapping:
     
     ## \name Init method
     ## @{
-    def __init__(self):
-        return
+    def __init__(self, verbose):
+        self.verbose = verbose
+        self.old2new = defaultdict(dict) # old2new[chain_name]{old_res_index:new_index}
+        self.new2old = defaultdict(dict) # new2old[chain_name]{new_index:old_res_index}
+        
     ## @}
 
 #######################################################################################
@@ -291,36 +295,29 @@ class Chain_instances:
     ## \name Init method
     ## @{
     def __init__(self, verbose):
-        self.S = [] # a list of dict, S[chain_index][k] = k-th residues from the i-th chain       
+        self.S = defaultdict(dict) # a dict of dict, S[chain_name][k] = k-th residues from the i-th chain       
         self.verbose = verbose
         
         
     def fill_sequences(self, extreme_indexes, header):
-        min_id, max_id = extreme_indexes
-        for chain_index, pdbfile in enumerate(header['pdbfile']):
-            chain_residues = {} # A dic {resid:resname} containing only the resids included in extreme_indexes
+        min_id, max_id = extreme_indexes # extreme_indexes = ( (' ', X, ' '), (' ', Y, ' '))
+        for chain_name, pdbfile in header['pdbfile'].items():
             if self.verbose in [1,3]:
-                print('get_present_and_missing_res for %s' % header['name'][chain_index])
+                print('get_present_and_missing_res for %s' % chain_name)
+            chain_residues = {} # A dic {old_res_index:resname} containing only the old_res_indexes included in extreme_indexes
             p = PDBParser(QUIET=True)
             structure = p.get_structure('structure', pdbfile)
-            for residue in Selection.unfold_entities(structure[0][header['chain'][chain_index]], 'R'):
-                if residue.id[0] == ' ' and residue.id[1] >= min_id and residue.id[1] <= max_id: # res.id[0] == ' ' <=> not an heteroresidue
-                    chain_residues[residue.id[1]] = Polypeptide.index_to_one(Polypeptide.three_to_index(residue.get_resname())) # present_res_names[111] = A
-            for residue in structure.header['missing_residues']:
-                if residue['chain'] == header['chain'][chain_index] and residue['ssseq'] >= min_id and residue['ssseq'] <= max_id: # If the residue is part of the right chain, and is part of the portion of sequence of interest
-                    if residue['insertion'] != None: # If it was replaced, it's a present residue
-                        chain_residues[residue['ssseq']] = Polypeptide.index_to_one(Polypeptide.three_to_index(residue.get_resname()))
+            for residue in Selection.unfold_entities(structure[0][header['chain'][chain_name]], 'R'):
+                if residue.id >= min_id and residue.id <= max_id :
+                    chain_residues[residue.id] = Polypeptide.index_to_one(Polypeptide.three_to_index(residue.get_resname())) # present_res_names[(' ', 111, ' ')] = A
                         
-            # The explicit information for the missing residues doesn't include the residues outside the pdbfile_min_res and the pdbfile_max_res from the .pdb file. 
-            # Thus, we append to the missing res all the residues between pdbfile_min_res and min_id, and the residues between pdbfile_max_res and max_id
-            try:
-                pdbfile_min_res, pdbfile_max_res = min(list(chain_residues.keys())), max(list(chain_residues.keys()))
-            except: # No present residue
-                print('Error for %s' % str(header['name'][chain_index]), 'it will create error in the following calculations, please remove it from the ifile')
+            if len(chain_residues.keys()) == 0:
+                print('Error for %s' % str(header['name'][chain_name]), 'it will create error in the following calculations, please remove it from the ifile')
+                sys.exit()
             
-            header['resolution'][chain_index] = structure.header['resolution']
+            header['resolution'][chain_name] = structure.header['resolution']
             if self.verbose in [1,3]:
-                print('The present residues in %s are ' % header['chain'][chain_index], chain_residues)
+                print('The present residues in %s are ' % header['chain'][chain_name], chain_residues)
             self.S.append(chain_residues)
 
         return header
@@ -337,18 +334,18 @@ class Interface_instances_sided:
     ## @{
     def __init__(self, pdir, verbose):
         self.pdir    = pdir # Directory containing the output of the parsing of intervor
-        self.I       = [] # List of dict I[chain_index][k] = One-letter code for the k-th amino acid from the i-th chain, if it is part of the interface, None otherwise
+        self.I       = defaultdict(dict) # List of dict I[chain_name][k] = One-letter code for the k-th amino acid from the i-th chain, if it is part of the interface, None otherwise
         self.verbose = verbose
     
     # Return the extreme indexes of the interface for display purpose
-    def compute_interface(self, pdbid, chain, bound_status):
+    def compute_interface(self, pdbid, chain, chain_name, bound_status):
         self.I.append({}) # A new dictionary for the chain
         if bound_status: # If bound == True
             res_index, res_names = self.extract_interface(pdbid, chain)
-            for chain_index,resid in enumerate(res_index) :
-                self.I[-1][resid] = res_names[chain_index] # The value will be updated later
-            return( min(res_index), max(res_index) )
-        return (0, 0)
+            for index, old_res_index in enumerate(res_index) :
+                self.I[chain_name][old_res_index] = res_names[index] # The value will be updated later
+            return min(res_index), max(res_index) 
+        return (' ', 0, ' ') , (' ', 0, ' ')
         
     def extract_interface(self, pdbid, chain):
         with open("%s/%s_%s_interface_code.txt" %(self.pdir, pdbid, chain), 'r') as icfile:
@@ -359,11 +356,12 @@ class Interface_instances_sided:
                 
         with open("%s/%s_%s_interface_resids.txt" %(self.pdir, pdbid, chain), 'r') as irfile:
                 res_index = irfile.readline().split(" ")
-        res_index = [int(res_id) for res_id in res_index]
+        res_index = [(' ', int(res_id), ' ') for res_id in res_index]
         try:
             assert len(res_index) == len(res_names)
         except:
-            pdb.set_trace()
+            print('The parsing of the intervor output has failed : len(res_index) = %i, len(res_names) = %i' % (len(res_index), len(res_names)))
+            sys.exit()
         return res_index, res_names
         
     ## @}
@@ -378,13 +376,13 @@ class Interface_strings:
     ## \name Init method
     ## @{
     def __init__(self, verbose):
-        self.i_string = [] # List of dict i_string[chain_index][k] = One-letter code for the amino acid if the k-th amino acids from the i-th chain is part of the interface, dash otherwise
+        self.i_string = defaultdict(dict) # List of dict i_string[chain_name][k] = One-letter code for the amino acid if the k-th amino acids from the i-th chain is part of the interface, dash otherwise
         self.verbose  = verbose
         
     ## Test the identity in the display of two chains
-    def is_equal(self, chain_index_1, chain_index_2):
-        for resid in self.i_string[chain_index_1].keys():
-            if self.i_string[chain_index_1][resid] != self.i_string[chain_index_2][resid]:
+    def is_equal(self, chain_name_1, chain_name_2):
+        for old_res_index in self.i_string[chain_name_1].keys():
+            if self.i_string[chain_name_1][old_res_index] != self.i_string[chain_name_2][old_res_index]:
                 return False
         return True
         
@@ -405,12 +403,12 @@ class Interface_pool:
     
     def compute_consensus_interface(self, interface_instances_sided):
         aa_occurence = defaultdict(list) # record the occurence of the different resnames at each position of the interface
-        for I_i in interface_instances_sided.I: # I_i is the interface_instances_side of one chain : it's a dict, indexed by the resid and containing the corresponding resname
-            for resid, resname in I_i.items():
-                aa_occurence[resid].append(resname)
-        for resid in aa_occurence.keys(): # We record only the most frequent aa
-            aminoacids = sorted(list(set(aa_occurence[resid])))
-            self.P[resid] = max(aminoacids, key=aa_occurence[resid].count) # The most common aa at this position
+        for I_i in interface_instances_sided.I: # I_i is the interface_instances_side of one chain : it's a dict, indexed by the old_res_index and containing the corresponding resname
+            for old_res_index, resname in I_i.items():
+                aa_occurence[old_res_index].append(resname)
+        for old_res_index in aa_occurence.keys(): # We record only the most frequent aa
+            aminoacids = sorted(list(set(aa_occurence[old_res_index]))) # Sorted by alphabetical order
+            self.P[old_res_index] = max(aminoacids, key=aa_occurence[old_res_index].count) # The most common aa at this position (and the first one by alphabetical order in case of tie)
                 
         
     ## @}
@@ -424,7 +422,7 @@ class MISA:
     
     ## \name Init method
     ## @{
-    def __init__(self, MISA_id, prefix, verbose, pdir, odir, windows=None):
+    def __init__(self, MISA_id, prefix, verbose, pdir, odir, need_MSA, windows=None):
         
         self.initialize_header(MISA_id, prefix, windows) # self.header = dict containing global informations, such as the MISA_id
         self.chain_instances           = Chain_instances(verbose)
@@ -432,6 +430,8 @@ class MISA:
         self.interface_string          = Interface_strings(verbose)
         self.interface_pool            = Interface_pool(verbose)
         
+        self.need_MSA                  = need_MSA # (bool) if we have to compute a MSA on the chains
+        self.residue_mapping           = Residue_mapping(verbose)
         self.odir                      = odir # Output directory
         self.verbose                   = verbose # Verbosity (int) between 0 and 3
         
@@ -440,35 +440,37 @@ class MISA:
    
     def initialize_header(self, MISA_id, prefix, windows):
        # Global information concerning all the chains
-        self.header                    = defaultdict(list)
+        self.header                    = defaultdict(dict)
+        self.header['name']            = []
         self.header['MISA_id']         = MISA_id # 'rbd_0'
         self.header['prefix']          = prefix # Prefix for the output filenames
         self.header['windows']         = windows # [] or [(min_idx, max_idx), ...]
-        self.header['extreme_indexes'] = [float('inf'),float('-inf')] # min_id and max_id among all the chains from the MISA. Computed later.
+        self.header['extreme_indexes'] = [(' ', float('inf'), ' ') , (' ', float('-inf'), ' ')] # min_id and max_id among all the chains from the MISA. Computed later.
    
    
     def update_header(self, bound_status, pdbid, spec, pdbfile):
-       # Values specific to each chain
-       # self.header['bound'][chain_index] = bound_status of the i-th chain
-       
-        self.header['bound'].append(bound_status) # A flag to record if the structure is bound : default = No
-        self.header['pdbid'].append(pdbid) # '6yla'
-        #self.intervor_partner_id = spec[0]
-        self.header['pdbfile'].append(pdbfile)  
-        self.header['chain'].append(spec[1])
-        self.header['tag'].append(spec[3]) 
-        #self.header['MISA_id'].append(spec[4])     
-        self.header['name'].append("%s-%s-%s" %(self.header['tag'][-1], self.header['pdbid'][-1], self.header['chain'][-1]))
-        self.header['resolution'].append(0.0) # in Angstrom : initialized later
-    
+        # Specific values for each chain
+        chain_name = "%s-%s-%s" %(spec[3], pdbid, spec[1])
+        self.header['name'].append(chain_name)
+
+        self.header['bound'][chain_name] = bound_status # A flag to record if the structure is bound : default = No
+        self.header['pdbid'][chain_name] = pdbid # '6yla'
+        self.header['pdbfile'][chain_name] = pdbfile  
+        self.header['chain'][chain_name] = spec[1]
+        self.header['tag'][chain_name] = spec[3]
+        self.header['resolution'][chain_name] = 0.0 # in Angstrom : initialized later
+
     
     ## Record the extreme resids at the interface, among all the chains of the MISA
     def update_extreme_indexes(self, min_id, max_id):
         if self.header['extreme_indexes'][0] > min_id:
             self.header['extreme_indexes'][0] = min_id
+            if self.verbose in [1, 3]:
+                print('new min index for %s' % self.header['name'][-1], min_id)
         if self.header['extreme_indexes'][1] < max_id:
             self.header['extreme_indexes'][1] = max_id
-        print('new_indexes for %s' % self.header['name'][-1], self.header['extreme_indexes'])
+            if self.verbose in [1, 3]:
+                print('new max index for %s' % self.header['name'][-1], max_id)
                 
     
     ## Compute the extreme indexes, which are the minimum from the min_val of each chain, and the maximum of the max_dix of each chain
@@ -478,7 +480,7 @@ class MISA:
             if self.verbose in [1,3]:
                 print('windows found for %s' % self.header['MISA_id'], self.header['windows'])
             all_min_indexes, all_max_indexes = list(zip(*self.header['windows'])) # Zip allow to gather all the min (resp. max) indexes from self.window in a single tuple
-            self.header['extreme_indexes'] = [min(all_min_indexes), max(all_max_indexes)]
+            self.header['extreme_indexes'] = [(' ', min(all_min_indexes), ' ') , (' ', max(all_max_indexes), ' ')] # The extreme indexes don't have insertion code : thus, if you want to display residues higher than (' ', max_index, ' '), you should provide a windows (min_index, max_index + 1)
         else:
             if self.verbose in [1,3]:
                 print('no windows found for %s' % self.header['MISA_id'])
@@ -487,84 +489,114 @@ class MISA:
         
     def add_chain(self, spec, bound_status, pdbid, pdbfile):
         self.update_header(bound_status, pdbid, spec, pdbfile)
-        min_id, max_id = self.interface_instances_sided.compute_interface(pdbid, spec[1], bound_status) # spec[1] = chain name ('E')
+        chain_name = self.header['name'][-1]
+        min_id, max_id = self.interface_instances_sided.compute_interface(pdbid, spec[1], chain_name, bound_status) # spec[1] = chain name ('E')
         # The extreme indexes are used to display the interface : it doesn't make any sense to consider unbound structures to define it
         if bound_status:
             self.update_extreme_indexes(min_id, max_id)
         
     
-    def remove_chain_by_index(self, chain_index):
-        assert chain_index < len(self.header['name'])
-        for list_of_chains in [self.chain_instances.S, self.interface_instances_sided.I, self.interface_string.i_string]:
-            print('removing chain_index %s' % str(chain_index))
-            try:
-                list_of_chains.pop(chain_index)
-            except:
-                pdb.set_trace()
+    # Remove one chain by its name from the MISA
+    def remove_chain_from_MISA(self, chain_name):
+        if self.verbose in [1, 3]:
+            print('removing chain_name %s' % str(chain_name))
+        
+        # Check that the chain does exists
+        try:
+            assert chain_name in self.header['name']
+        except:
+            print("%s not in MISA %s" % (chain_name, self.header['MISA_id']))
+            pdb.set_trace()
+            return
+        
+        # Gather all the dictionnaries containing the chain to be removed
+        all_dic_of_chains = [self.chain_instances.S, self.interface_instances_sided.I, self.interface_string.i_string]
         for key in self.header.keys():
             if key not in ['MISA_id', 'windows', 'extreme_indexes', 'prefix']:
-                try:    
-                    self.header[key].pop(chain_index)
-                except:
-                    pdb.set_trace()
+                all_dic_of_chains.append(self.header[key])
+        
+        # Remove the chain
+        for dic_of_chains in all_dic_of_chains:
+            try:
+                dic_of_chains.pop(chain_name)
+            except:
+                pdb.set_trace()
+       
     
-    def create_one_istring(self, chain_index, list_to_display_resids):
+    def create_one_istring(self, chain_name):
         chain_istring = {'italic':[]} # A dictionnary containing on one hand the list of the italicized residues (at the index 'italic'), and the html_string associated to each residue, indexed by their residue-index in the cristal
         if self.verbose in [1,3]:
-            print('create i-string representation for %s' % self.header['name'][chain_index])
-        for resid in list_to_display_resids:
+            print('create i-string representation for %s' % self.header['name'][chain_name])
+        for new_res_index, old_res_index in self.residue_mapping.new2old[chain_name].items():
             # If the residue is part of the consensus interface :
-            if resid in self.interface_pool.P.keys():
-                consensus_resname = self.interface_pool.P[resid]
+            if old_res_index in self.interface_pool.P.keys():
+                consensus_resname = self.interface_pool.P[old_res_index]
                 
-                # If the resid is present in the cristal
-                if resid in self.chain_instances.S[chain_index].keys():
-                    cristal_resname  = self.chain_instances.S[chain_index][resid]
+                # If the residue is present in the cristal
+                if ord_res_index in self.chain_instances.S[chain_name].keys():
+                    cristal_resname  = self.chain_instances.S[chain_name][ord_res_index]
 
                     # If it corresponds to the consensus residue, we display it in uppercase
                     if cristal_resname == consensus_resname:
-                        chain_istring[resid] = cristal_resname.upper()
+                        chain_istring[new_res_index] = cristal_resname.upper()
                     
                     # Otherwise we display it in lowercase
                     else :
-                        chain_istring[resid] = cristal_resname.lower()
+                        chain_istring[new_res_index] = cristal_resname.lower()
                     
                     # If the residue is not part of the cristal interface, we display it italicized
                     # Since the <i> tag must surround the color tag, added later, we simply store the list of residues to italicize 
-                    if resid not in self.interface_instances_sided.I[chain_index].keys(): 
-                        chain_istring['italic'].append(resid)
+                    if ord_res_index not in self.interface_instances_sided.I[chain_name].keys(): 
+                        chain_istring['italic'].append(new_res_index)
                 else:
-                    chain_istring[resid] = '*'
+                    chain_istring[new_res_index] = '*'
                         
             # If the residue is not part of the consensus interface :
             else:
                 # If the residue does exist, we use a '-' dash
-                if resid in self.chain_instances.S[chain_index].keys():
-                    chain_istring[resid] = '-'
+                if old_res_index in self.chain_instances.S[chain_name].keys():
+                    chain_istring[new_res_index] = '-'
                 # Otherwise, we use a '_' for a missing residue
                 else:
-                    chain_istring[resid] = '_'  
+                    chain_istring[new_res_index] = '_'  
                         
         self.interface_string.i_string.append(chain_istring)    
             
     
+    def renumber_chains_for_insertion_codes(self):
+        set_present_resids = set([]) # All the present residues
+        for chain_name in self.header['name']:
+            for old_res_index in self.chain_instances.S[chain_name].keys():
+                for windows_tuple in self.header['windows']:
+                    if old_res_index >= windows_tuple[0] or old_res_index <= windows_tuple[1]:
+                        set_present_resids.add(old_res_index)
+        old_resids = sorted(list(set_to_display_resids))
+        new_resids = [i for i in range(len(old_resids))]
+        for chain_name in self.header['name']:
+            self.residue_mapping.old2new[chain_name] = dict(zip(old_resids, new_resids))
+            self.residue_mapping.new2old[chain_name] = dict(zip(new_resids, old_resids))
+    
+    
+    def renumber_chains_for_MSA(self):
+        return
+    
     def create_all_istring(self):        
-        set_to_display_resids = set([]) # All the residue indexes that will be displayed
-        for windows_tuple in self.header['windows']:
-            for resid in range(windows_tuple[0], windows_tuple[1] + 1):
-                set_to_display_resids.add(resid)
-        list_to_display_resids = sorted(list(set_to_display_resids))
-        for i, chain_name in enumerate(self.header['chain']):
-            self.create_one_istring(i, list_to_display_resids)
+        if self.need_MSA:
+            self.renumber_chains_for_MSA()
+        else:
+            self.renumber_chains_for_insertion_codes()
+        
+        for chain_name in self.header['name']:
+            self.create_one_istring(chain_name)
             
     ## Record the interface of every chain
     def record_interfaces(self):
-        for chain_index in range(len(self.header['chain'])):
-            with open(os.path.join("%s/raw-data" % self.odir, "%s-%s-interface.txt" %(self.header['pdbid'][chain_index], self.header['chain'][chain_index])), 'wb') as interface_file:
-                pickle.dump(list(self.interface_instances_sided.I[chain_index].keys()), interface_file)
+        for chain_name in self.header['name']:
+            with open(os.path.join("%s/raw-data" % self.odir, "%s-%s-interface.txt" %(self.header['pdbid'][chain_name], self.header['chain'][chain_name])), 'wb') as interface_file:
+                pickle.dump(list(self.interface_instances_sided.I[chain_name].keys()), interface_file)
             
-            with open(os.path.join("%s/raw-data" % self.odir, "%s-%s-residues-names.txt" %(self.header['pdbid'][chain_index], self.header['chain'][chain_index])), 'wb') as residues_names_file:
-                pickle.dump(self.interface_instances_sided.I[chain_index], residues_names_file)
+            with open(os.path.join("%s/raw-data" % self.odir, "%s-%s-residues-names.txt" %(self.header['pdbid'][chain_name], self.header['chain'][chain_name])), 'wb') as residues_names_file:
+                pickle.dump(self.interface_instances_sided.I[chain_name], residues_names_file)
     
     
     def process(self):
@@ -581,11 +613,11 @@ class MISA:
 
 class MISA_constructor:
     
-    def __init__(self, pdir, idir, odir, verbose, prefix,to_renumber, file_specs, bound_pdb_complexes, pdb_id2path, windows):
+    def __init__(self, pdir, idir, odir, verbose, prefix,to_align, file_specs, bound_pdb_complexes, pdb_id2path, windows):
         self.pdir, self.idir, self.odir = pdir, idir, odir
         self.verbose                    = verbose
         self.prefix                     = prefix
-        self.to_renumber                = to_renumber  # ['rbd', 'ace2'...] list with the MISA_id requiring an alignment because for each of them, the chains composing it don't share the same numbering. If it's empty, we replace it by an empty list.
+        self.to_align                = to_align  # ['rbd', 'ace2'...] list with the MISA_id requiring an alignment because for each of them, the chains composing it don't share the same numbering. If it's empty, we replace it by an empty list.
         self.file_specs                 = file_specs
         self.bound_pdb_complexes        = bound_pdb_complexes
         self.pdb_id2path                = pdb_id2path # pdb_id2path['6lzg'] = '../data/pdb-data/6lzg.pdb'
@@ -604,10 +636,15 @@ class MISA_constructor:
             for spec in list_spec:
                 MISA_id = spec[4] # To check
                 if MISA_id not in self.all_MISA.keys(): # First time this MISA_id is encountered
+                    
+                    # If the chains of this MISA need a MSA
+                    need_MSA = False
+                    if MISA_id in self.to_align:
+                        need_MSA = True
                     if MISA_id in self.windows.keys(): # If a windows was provided for the MISA_id
-                        self.all_MISA[MISA_id] = MISA(MISA_id, self.prefix, self.verbose, self.pdir, self.odir, self.windows[MISA_id])
+                        self.all_MISA[MISA_id] = MISA(MISA_id, self.prefix, self.verbose, self.pdir, self.odir, need_MSA, self.windows[MISA_id])
                     else:
-                        self.all_MISA[MISA_id] = MISA(MISA_id, self.prefix, self.verbose, self.pdir, self.odir, None)                
+                        self.all_MISA[MISA_id] = MISA(MISA_id, self.prefix, self.verbose, self.pdir, self.odir, need_MSA, None)                
                 self.all_MISA[MISA_id].add_chain(spec, bound_status, pdbid, self.pdb_id2path[pdbid])
                 
                 

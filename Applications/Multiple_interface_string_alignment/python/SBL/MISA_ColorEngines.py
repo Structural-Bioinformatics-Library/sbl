@@ -16,8 +16,8 @@ from PALSE import *
 """
 This program contains the Color Engines. Each coloring X (for X in : SSE, BSA, Delta_ASA, B_factor) is composed from 2 classes :
 - X_coloring_parser, which computes the value of the quantity X in every residue from every chain from every MISA, and record it in self.all_coloring_values.
-self.all_coloring_values is a dictionnary organized as follows : {pdbid : {chain_name : {resid:X_value},...} ,...}
-- X_color_engine , which is the color engine of a single MISA, specializing the class Default_color_engine. It will ensure the translation of a value from X to a color, as well as the legend. Any color engine should implement at least one method "apply_coloring(self, MISA)", which associates to each record from a MISA a python dictionary : {resid: html_color}, and one method "create_coloring_legend(self)", which returns a string corresponding to a legend.
+self.all_coloring_values is a dictionnary organized as follows : {pdbid : {chain_name : {old_res_index:X_value},...} ,...}
+- X_color_engine , which is the color engine of a single MISA, specializing the class Default_color_engine. It will ensure the translation of a value from X to a color, as well as the legend. Any color engine should implement at least one method "apply_coloring(self, MISA)", which associates to each record from a MISA a python dictionary : {old_res_index: html_color}, and one method "create_coloring_legend(self)", which returns a string corresponding to a legend.
 """
 ####################################################################
 ##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::MISA_ColorEngines::ColorbarTools,
@@ -87,7 +87,7 @@ class Default_color_engine:
     
     def __init__(self, coloring_parser):
         # coloring_parser gathers the coloring data for all the residues from all the chains in one single dictionary : coloring_value
-        # coloring_parser.coloring_value = {pdbid : {chain_name : {resid:coloring_value},...} ,...}
+        # coloring_parser.coloring_value = {pdbid : {chain_name : {old_res_index:coloring_value},...} ,...}
         self.verbose                 = coloring_parser.verbose
         self.all_coloring_values     = coloring_parser.all_coloring_values
         self.coloring                = 'Default' 
@@ -107,40 +107,38 @@ class Default_color_engine:
         
         
     def extract_coloring_value_MISA(self, MISA):
-        for i, chain_name in enumerate(MISA.header['name']):
-            self.add_coloring_to_chain(MISA, i)
+        for chain_name in MISA.header['name']:
+            self.add_coloring_to_chain(MISA, chain_name)
         
         
     ## Extract and store the coloring value for each residue. The residue without coloring information receive the 'N' tag, for None. Returns the extreme (numerical) values for the coloring information.
-    def add_coloring_to_chain(self, MISA, chain_index):
-        # self.all_coloring_values = {pdbid : {chain_name : {resid:coloring_value},...} ,...}
+    def add_coloring_to_chain(self, MISA, chain_name):
+        # self.all_coloring_values = {pdbid : {chain_name : {old_res_index:coloring_value},...} ,...}
         if self.verbose in [1,3]:
-            print('extract %s coloring for %s' % (self.coloring, MISA.header['name'][chain_index]))
-        MISA.coloring_value.append({}) # MISA.coloring_value[chain_index][resid] = coloring_value
-        for resid in MISA.interface_string.i_string[chain_index].keys(): # List of all the residues to display
-            if (resid in MISA.interface_instances_sided.I[chain_index].keys()) or (resid in MISA.interface_pool.P.keys()) or (self.coloring == 'SSE'): # We color only the residue at the interface for more readibility
+            print('extract %s coloring for %s' % (self.coloring, chain_name))
+        for old_res_index, new_res_index in MISA.residue_mapping.old2new[chain_name].items(): # List of all the residues to display
+            if (old_res_index in MISA.interface_oneside.I[chain_name].keys()) or (old_res_index in MISA.interface_pool.P.keys()) or (self.coloring == 'SSE'): # We color only the residue at the interface for more readibility
                 try: # If the residue has a coloring value
-                    MISA.coloring_value[chain_index][resid] = self.all_coloring_values[MISA.header['pdbid'][chain_index]][MISA.header['chain'][chain_index]][resid]
-                    if isinstance(MISA.coloring_value[chain_index][resid], numbers.Number): # If the coloring_values is numerical, we update the extreme coloring values
-                        if MISA.coloring_value[chain_index][resid] > self.all_coloring_values_max:
-                            self.all_coloring_values_max = MISA.coloring_value[chain_index][resid]
-                        if MISA.coloring_value[chain_index][resid] < self.all_coloring_values_min:
-                            self.all_coloring_values_min = MISA.coloring_value[chain_index][resid]
+                    MISA.coloring_value[chain_name][new_res_index] = self.all_coloring_values[MISA.header['pdbid'][chain_name]][MISA.header['chain'][chain_name]][old_res_index]
+                    if isinstance(MISA.coloring_value[chain_name][new_res_index], numbers.Number): # If the coloring_values is numerical, we update the extreme coloring values
+                        if MISA.coloring_value[chain_name][new_res_index] > self.all_coloring_values_max:
+                            self.all_coloring_values_max = MISA.coloring_value[chain_name][new_res_index]
+                        if MISA.coloring_value[chain_name][new_res_index] < self.all_coloring_values_min:
+                            self.all_coloring_values_min = MISA.coloring_value[chain_name][new_res_index]
                 except: # If there is a missing coloring value
-                    MISA.coloring_value[chain_index][resid] = 'N' # For None
+                    MISA.coloring_value[chain_name][new_res_index] = 'N' # For None
             else:
-                MISA.coloring_value[chain_index][resid] = 'N' 
+                MISA.coloring_value[chain_name][new_res_index] = 'N' 
 
             
             
     def apply_coloring_to_letter(self, MISA):
-        for chain_index, chain_name in enumerate(MISA.header['name']):
-            for resid in MISA.interface_string.i_string[chain_index].keys():
-                if isinstance(resid, numbers.Number): # 'italic' is also a key from i_string
-                    color = self.color_letter(MISA.coloring_value[chain_index][resid])
-                    MISA.interface_string.i_string[chain_index][resid] = '<span style="color: %s; -webkit-print-color-adjust: exact;">%s</span>' % (color,MISA.interface_string.i_string[chain_index][resid])
-                    if resid in MISA.interface_string.i_string[chain_index]['italic'] :
-                        MISA.interface_string.i_string[chain_index][resid] = '<i>%s</i>' % MISA.interface_string.i_string[chain_index][resid]
+        for chain_name in MISA.header['name']:
+            for old_res_index, new_res_index in MISA.residue_mapping.old2new[chain_name].items():
+                color = self.color_letter(MISA.coloring_value[chain_name][new_res_index])
+                MISA.interface_string.i_string[chain_name][new_res_index] = '<span style="color: %s; -webkit-print-color-adjust: exact;">%s</span>' % (color,MISA.interface_string.i_string[chain_name][new_res_index])
+                if new_res_index in MISA.interface_string.i_string[chain_name]['italic'] :
+                    MISA.interface_string.i_string[chain_name][new_res_index] = '<i>%s</i>' % MISA.interface_string.i_string[chain_name][new_res_index]
 
     
     def initialize_cmap(self):
@@ -183,8 +181,8 @@ class SSE_coloring_parser:
     def extract_coloring_data_for_all_residues(self):
         if self.verbose in [1, 3]:
             print('extracting SSE coloring')
-        self.all_coloring_values = defaultdict(dict) # {pdbid : {chain_name : {resid:sse_value},...} ,...}
-        p = PDBParser()
+        self.all_coloring_values = defaultdict(dict) # {pdbid : {chain_name : {old_res_index:sse_value},...} ,...}
+        p = PDBParser(QUIET=True)
         for pdbid, pdbfile in self.pdb_id2path.items():
             dssp_dict = dssp_dict_from_pdb_file(pdbfile)[0] # dssp_dict[('A',(' ', 1, ' '))] = ('F', '-', 86, -121.2, 127.9, 1546, -2, -0.3, -84, -0.1, -119, -0.2, -2, -0.0) : contains all the information on the sse in DSSP format
             structure = p.get_structure('X', pdbfile)
@@ -199,9 +197,9 @@ class SSE_coloring_parser:
     ## Extract the secondary structure for each residue from the PDB file, in the DSSP convention and record it in the dictionary containing the SSE values for each residue
     def extract_secondary_structure_residue(self, dssp_dict, pdbid, chain_name, residue):
         try : # If the residue is present 
-            self.all_coloring_values[pdbid][chain_name][residue.get_id()[1]] = dssp_dict[(chain_name, (' ',residue.get_id()[1],' '))][1] if dssp_dict[(chain_name, (' ',residue.get_id()[1],' '))][1] != '-' else 'O' # In case of '-' character for Other, we replace it by 'O'
+            self.all_coloring_values[pdbid][chain_name][residue.id] = dssp_dict[(chain_name, residue.id)][1] if dssp_dict[(chain_name, residue.id)][1] != '-' else 'O' # In case of '-' character for Other, we replace it by 'O'
         except: # If the residue is missing
-            self.all_coloring_values[pdbid][chain_name][residue.get_id()[1]] = 'N' # residue.get_id() = (' ',resid,' ')
+            self.all_coloring_values[pdbid][chain_name][residue.id] = 'N' 
             
 ####################################################################
 class SSE_color_engine(Default_color_engine):
@@ -252,7 +250,7 @@ class BSA_coloring_parser:
     def extract_coloring_data_for_all_residues(self):
         if self.verbose in [1, 3]:
             print('Extracting buried surface area (bsa) from the intervor files')
-        self.all_coloring_values = defaultdict(dict) # {pdbid : {chain_name : {resid:bsa},...} ,...}
+        self.all_coloring_values = defaultdict(dict) # {pdbid : {chain_name : {old_res_index:bsa},...} ,...}
         # to parse : sbl-intervor-ABW-atomic__radius_water_1dot4__f_6m17__P_E__P_B___alpha_0__AB__buried_surface_area.xml
         re_filename = re.compile("__f_([\w]+)__p_[\w]+__P_([A-Z]+)__P_([A-Z]+)")
         for r, d, f in os.walk(self.idir):
@@ -282,7 +280,8 @@ class BSA_coloring_parser:
                                 res_id_atoms = database.filter_elements_by_data_values_equal_to(filtered_by_chain, "residue_sequence_number", str(res_id))
                                 bsa_per_atom = PALSE_DS_manipulator.convert_listoflists_to_list(database.get_all_data_values_from_elements(res_id_atoms, "bsa", float))
                                 bsa_resid = sum(bsa_per_atom)
-                                self.all_coloring_values[pdbid][chain][res_id] = bsa_resid
+                                residue   = (' ', res_id, ' ') # We assume that there is no insertion 
+                                self.all_coloring_values[pdbid][chain][residue] = bsa_resid
                                 total_bsa += bsa_resid
                             if self.verbose in [1, 3]:
                                 print("Total buried surface area for chain %s from file %s is %s " %(chain, pdbid, str(total_bsa)))
@@ -299,22 +298,21 @@ class BSA_color_engine(Default_color_engine):
     
     def extract_coloring_value_MISA(self, MISA):
         # We use list comprehension to apply self.add_coloring_to_chain to all the bound records (no BSA in the unbound structures)
-        unbound_chains = sorted([chain_index for chain_index, bound_status in enumerate(MISA.header['bound']) if not bound_status] , reverse=True)
-        print('unbound_chains', unbound_chains)
+        unbound_chains = sorted([chain_name for chain_name, bound_status in MISA.header['bound'].items() if not bound_status] , reverse=True)
         for unbound_chain in unbound_chains :
-            MISA.remove_chain_by_index(unbound_chain)
-        for chain_index, chain_name in enumerate(MISA.header['name']):
-            self.add_coloring_to_chain(MISA, chain_index)
+            MISA.remove_chain_by_name(unbound_chain)
+        for chain_name in MISA.header['name']:
+            self.add_coloring_to_chain(MISA, chain_name)
         self.compute_total_bsa(MISA)
             
     ## For each residue sum the BSA over all the residues at the interface
     def compute_total_bsa(self, MISA):
         total_bsa_per_chain = [] # ["record_name : bsa = X", ".."]
-        for chain_index, chain_name in enumerate(MISA.header['name']):  
+        for chain_name in MISA.header['name']:  
             total_bsa = 0
-            for resid in MISA.interface_string.i_string[chain_index].keys():
+            for old_res_index, new_res_index in MISA.residue_mapping.old2new[chain_name].items():
                 try : # If the BSA exists and/or is a numerical value
-                    total_bsa += MISA.coloring_value[chain_index][resid]
+                    total_bsa += MISA.coloring_value[chain_name][new_res_index]
                 except: # Unkown value
                     pass    
             total_bsa_per_chain.append("%s : total bsa = %.2f Å<sup>2</sup> " % (chain_name, total_bsa))
@@ -359,11 +357,9 @@ class Delta_ASA_coloring_parser:
     def extract_coloring_data_for_all_residues(self):
         if self.verbose in [1, 3]:
             print('Extracting accessible surface area (asa) from the xml files')
-        self.all_coloring_values = defaultdict(dict) # {pdbid : {chain_name : {resid:asa},...} ,...}
+        self.all_coloring_values = defaultdict(dict) # {pdbid : {chain_name : {old_res_index:asa},...} ,...}
         # to parse : sbl-vorlume-pdb__radius_water_1dot4__f_6crw__alpha_0__sample_eps_1__residues_volume.xml
-        #re_filename = re.compile("__f_([\w]+)__alpha") # old
-        re_filename = re.compile("__f_([\w]+)__loaded_chains_([\w]+)__p_[\w]+__alpha") # future
-        #re_filename = re.compile("pdbid_([\w]+)_chains_[\w]+__")
+        re_filename = re.compile("__f_([\w]+)__loaded_chains_([\w]+)__p_[\w]+__alpha")
         for r, d, f in os.walk(self.vdir):
             for ifn in f:
                 if 'residues_volume.xml' in ifn:
@@ -390,8 +386,9 @@ class Delta_ASA_coloring_parser:
                             for res_id in res_ids_list:
                                 # For each of these resids, get its asa
                                 res_id_element = database.filter_elements_by_data_values_equal_to(filtered_by_chain, "residue_sequence_number", str(res_id))
-                                asa_res_id = PALSE_DS_manipulator.convert_listoflists_to_list(database.get_all_data_values_from_elements(res_id_element, "area", float))[0]
-                                self.all_coloring_values[pdbid][chain][res_id] = asa_res_id
+                                asa_res_id     = PALSE_DS_manipulator.convert_listoflists_to_list(database.get_all_data_values_from_elements(res_id_element, "area", float))[0]
+                                residue        = (' ', res_id, ' ') # We assume that there is no insertion
+                                self.all_coloring_values[pdbid][chain][residue] = asa_res_id
                         if self.verbose in [1, 3]:
                             print("Accessible surface area for chain %s from file %s is %s " %(chain, pdbid, self.all_coloring_values[pdbid][chain]))
                             
@@ -413,56 +410,55 @@ class Delta_ASA_color_engine(Default_color_engine):
     
     ## Gather the necessary data for the coloring of each Chain_record_for_interface_string
     def extract_coloring_value_MISA(self, MISA):
-        for chain_index, chain_name in enumerate(MISA.header['name']):
-            self.add_coloring_to_chain(MISA, chain_index) 
+        for chain_name in MISA.header['name']:
+            self.add_coloring_to_chain(MISA, chain_name) 
         self.compute_mean_asa(MISA) 
         self.compute_delta_asa(MISA)
 
     
     ## Compute the mean accessible surface area among the different unbound structures, if they do exist
     def compute_mean_asa(self, MISA):
-        dic_all_asa = defaultdict(list) # {resid:[asa1,...]}
+        dic_all_asa = defaultdict(list) # {old_res_index:[new_index1,...]}
         dic_mean_asa = {}
-        for chain_index, chain_name in enumerate(MISA.header['name']):
-            if not MISA.header['bound'][chain_index]: # If the structure is unbound
-                for resid, asa in MISA.coloring_value[chain_index].items():
+        for chain_name in MISA.header['name']:
+            if not MISA.header['bound'][chain_name]: # If the structure is unbound
+                for new_res_index, asa in MISA.coloring_value[chain_name].items():
                     if asa != 'N': # If asa different from None
-                        dic_all_asa[resid].append(asa)
+                        dic_all_asa[new_res_index].append(asa)
                         if   asa < self.min_asa:
                             self.min_asa = asa
                         elif asa > self.max_asa:
                             self.max_asa = asa
-        for resid in dic_all_asa.keys():
-            dic_mean_asa[resid] = sum(dic_all_asa[resid])/len(dic_all_asa[resid])
+        for new_res_index in dic_all_asa.keys():
+            dic_mean_asa[new_res_index] = sum(dic_all_asa[new_res_index])/len(dic_all_asa[new_res_index])
         self.mean_asa = dic_mean_asa
 
 
-    ## Compute the difference between the mean accessible surface area for each resid of each record and the actual accessible surface area value
+    ## Compute the difference between the mean accessible surface area for each new_res_index of each record and the actual accessible surface area value
     def compute_delta_asa(self, MISA):
         # Record the extreme values for delta_asa
-        for chain_index, chain_name in enumerate(MISA.header['name']):
-            if MISA.header['bound'][chain_index]: # We compute delta_asa only for the bound structures
-                for resid, asa in MISA.coloring_value[chain_index].items():
+        for chain_name in MISA.header['name']:
+            if MISA.header['bound'][chain_name]: # We compute delta_asa only for the bound structures
+                for new_res_index, asa in MISA.coloring_value[chain_name].items():
                     if asa != 'N': # If asa different from None
-                        try: # if self.mean_asa[resid] exists
-                            MISA.coloring_value[chain_index][resid] = asa - self.mean_asa[resid]
+                        try: # if self.mean_asa[new_res_index] exists
+                            MISA.coloring_value[chain_name][new_res_index] = asa - self.mean_asa[new_res_index]
                             
-                            if MISA.coloring_value[chain_index][resid] < self.min_delta_asa:
-                                self.min_delta_asa = MISA.coloring_value[chain_index][resid]
-                            elif MISA.coloring_value[chain_index][resid] > self.max_delta_asa:
-                                self.max_delta_asa = MISA.coloring_value[chain_index][resid]
-                        except: # The residue didn't exist among the unbound structures <=> self.mean_asa[resid] did not exist
-                            MISA.coloring_value[chain_index][resid] = 'B'
+                            if MISA.coloring_value[chain_name][new_res_index] < self.min_delta_asa:
+                                self.min_delta_asa = MISA.coloring_value[chain_name][new_res_index]
+                            elif MISA.coloring_value[chain_name][new_res_index] > self.max_delta_asa:
+                                self.max_delta_asa = MISA.coloring_value[chain_name][new_res_index]
+                        except: # The residue didn't exist among the unbound structures <=> self.mean_asa[new_res_index] did not exist
+                            MISA.coloring_value[chain_name][new_res_index] = 'B'
     
         
     def apply_coloring_to_letter(self, MISA):
-        for chain_index, chain_name in enumerate(MISA.header['name']):
-            for resid in MISA.interface_string.i_string[chain_index].keys():
-                if isinstance(resid, numbers.Number):
-                    color = self.color_letter(MISA.coloring_value[chain_index][resid], MISA.header['bound'][chain_index])
-                    MISA.interface_string.i_string[chain_index][resid] = '<span style="color: %s; -webkit-print-color-adjust: exact;">%s</span>' % (color,MISA.interface_string.i_string[chain_index][resid])
-                    if resid in MISA.interface_string.i_string[chain_index]['italic'] :
-                        MISA.interface_string.i_string[chain_index][resid] = '<i>%s</i>' % MISA.interface_string.i_string[chain_index][resid]
+        for chain_name in MISA.header['name']:
+            for new_res_index in MISA.residue_mapping.old2new[chain_name].values():
+                color = self.color_letter(MISA.coloring_value[chain_name][new_res_index], MISA.header['bound'][chain_name])
+                MISA.interface_string.i_string[chain_name][new_res_index] = '<span style="color: %s; -webkit-print-color-adjust: exact;">%s</span>' % (color,MISA.interface_string.i_string[chain_name][new_res_index])
+                if new_res_index in MISA.interface_string.i_string[chain_name]['italic'] :
+                    MISA.interface_string.i_string[chain_name][new_res_index] = '<i>%s</i>' % MISA.interface_string.i_string[chain_name][new_res_index]
                     
                     
     def bi_cmap_for_delta_asa(self):
@@ -549,8 +545,8 @@ class B_factor_coloring_parser:
     def extract_coloring_data_for_all_residues(self):
         if self.verbose in [1, 3]:
             print('extracting B-factor coloring')
-        self.all_coloring_values = defaultdict(dict) # {pdbid : {chain_name : {resid:b_factor},...} ,...}
-        p = PDBParser()
+        self.all_coloring_values = defaultdict(dict) # {pdbid : {chain_name : {old_res_index:b_factor},...} ,...}
+        p = PDBParser(QUIET=True)
         for pdbid, pdbfile in self.pdb_id2path.items():
             structure = p.get_structure('X', pdbfile)
             model = structure[0]
@@ -566,12 +562,12 @@ class B_factor_coloring_parser:
                 if self.normalize_b_factor == 1 and len(all_b_factor_chain) > 0: # standardization
                     b_factor_mean, b_factor_std = np.mean(all_b_factor_chain), np.std(all_b_factor_chain)
                     for residue in chain.get_residues():
-                        self.all_coloring_values[pdbid][chain_name][residue.get_id()[1]] = (self.all_coloring_values[pdbid][chain_name][residue.get_id()[1]] - b_factor_mean) / b_factor_std
+                        self.all_coloring_values[pdbid][chain_name][residue.id] = (self.all_coloring_values[pdbid][chain_name][residue.id] - b_factor_mean) / b_factor_std
                         
     
     ## Extract the b_factor for one residue and record it in the dictionary containing the b_factor values for each residue
     def extract_b_factor_residue(self, pdbid, chain_name, residue):
-        res_b_factor = [] # b-factor of the atoms from the residue
+        res_b_factor          = [] # b-factor of the atoms from the residue
         for atom in Selection.unfold_entities(residue, 'A'): # Extract all the atoms from the residue
             if atom.element != 'H': # We don't select the hydrogens, as they aren't here most of the time
                 try: # In old pdb files, direct access to b_factor
@@ -583,14 +579,14 @@ class B_factor_coloring_parser:
                         res_b_factor.append(sum(anisou[:3])/3) # Arithmetic mean of the diagonal values
                     except:
                         if self.verbose in [1, 3]:
-                            print('Error in the extraction of the b_factor of %s - chain %s - residue %s' %(pdbid, chain_name, residue.get_id()[1])) 
+                            print('Error in the extraction of the b_factor of %s - chain %s - residue %s%s' %(pdbid, chain_name, index, insertion_code)) 
         if len(res_b_factor) == 0: # No B factor for any of the atoms of the residue
-            self.all_coloring_values[pdbid][chain_name][residue.get_id()[1]] = 'N'
+            self.all_coloring_values[pdbid][chain_name][residue.id] = 'N'
         else:
             if self.verbose in [1, 3]:
-                print('No B factor for residue %s from chain %s from pdb file %s' %(residue.get_id()[1], chain_name, pdbid))
-            self.all_coloring_values[pdbid][chain_name][residue.get_id()[1]] = sum(res_b_factor)/len(res_b_factor)
-        return self.all_coloring_values[pdbid][chain_name][residue.get_id()[1]]
+                print('No B factor for residue %s from chain %s from pdb file %s' %(str(residue.id), chain_name, pdbid))
+            self.all_coloring_values[pdbid][chain_name][residue.id] = sum(res_b_factor)/len(res_b_factor)
+        return self.all_coloring_values[pdbid][chain_name][residue.id]
     
 ####################################################################
 class B_factor_color_engine(Default_color_engine):
@@ -605,27 +601,27 @@ class B_factor_color_engine(Default_color_engine):
         
    ## Gather the necessary information for the coloring of each Chain_record_for_interface_string
     def extract_coloring_value_MISA(self,MISA):
-        for chain_index, chain_name in enumerate(MISA.header['name']):
-            self.add_coloring_to_chain(MISA, chain_index) 
+        for chain_name in MISA.header['name']:
+            self.add_coloring_to_chain(MISA, chain_name) 
             if self.normalize_b_factor == 2:
                 self.all_coloring_values_max, self.all_coloring_values_min = 0.0, 0.0 # We compute new extreme values, after normalization
-                self.normalize_b_factor_according_to_displayed_residues(MISA, chain_index)
+                self.normalize_b_factor_according_to_displayed_residues(MISA, chain_name)
  
     
     ## Normalize b_factor according to the displayed residues (if normalize_b_factor == 2) and update the extreme numerical values for the b_factor coloring value
-    def normalize_b_factor_according_to_displayed_residues(self, MISA, chain_index):
+    def normalize_b_factor_according_to_displayed_residues(self, MISA, chain_name):
         if self.verbose in [1, 3]:
             print('Normalizing B-factor with respect to the displayed residues')
-        all_b_factor = [MISA.coloring_value[chain_index][resid] for resid in MISA.interface_string.i_string[chain_index].keys() if isinstance(MISA.coloring_value[chain_index][resid], numbers.Number)] # All the b_factor values (with control that the value is numerical, to avoid exception)
+        all_b_factor = [MISA.coloring_value[chain_name][new_res_index] for new_res_index in MISA.residue_mapping.old2new[chain_name].values() if isinstance(MISA.coloring_value[chain_name][new_res_index], numbers.Number)] # All the b_factor values (with control that the value is numerical, to avoid exception)
         if len(all_b_factor) > 1:
             b_factor_mean, b_factor_std = np.mean(all_b_factor), np.std(all_b_factor)
-            for resid in MISA.interface_string.i_string[chain_index].keys():
-                if isinstance(MISA.coloring_value[chain_index][resid], numbers.Number):
+            for new_res_index in MISA.interface_string.i_string[chain_index].keys():
+                if isinstance(MISA.coloring_value[chain_name][new_res_index], numbers.Number):
                     if b_factor_std > 0:
-                        MISA.coloring_value[chain_index][resid] = ( MISA.coloring_value[chain_index][resid] - b_factor_mean ) / b_factor_std
-                        if MISA.coloring_value[chain_index][resid] > self.all_coloring_values_max:
-                            self.all_coloring_values_max = MISA.coloring_value[chain_index][resid]
-                        if MISA.coloring_value[chain_index][resid] < self.all_coloring_values_min:
-                            self.all_coloring_values_min = MISA.coloring_value[chain_index][resid]
+                        MISA.coloring_value[chain_name][new_res_index] = ( MISA.coloring_value[chain_name][new_res_index] - b_factor_mean ) / b_factor_std
+                        if MISA.coloring_value[chain_name][new_res_index] > self.all_coloring_values_max:
+                            self.all_coloring_values_max = MISA.coloring_value[chain_name][new_res_index]
+                        if MISA.coloring_value[chain_name][new_res_index] < self.all_coloring_values_min:
+                            self.all_coloring_values_min = MISA.coloring_value[chain_name][new_res_index]
 ####################################################################
  

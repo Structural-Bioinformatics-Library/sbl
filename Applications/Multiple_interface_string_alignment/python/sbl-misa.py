@@ -29,7 +29,7 @@ class MISA_project:
         self.pdb_id2path        = {} # pdb_id2path['6lzg'] = '../data/pdb-data/6lzg.pdb'
         self.windows            = {} # windows['rbd'] = (410, 503)
         self.p                  = str(args.p) # occupancy-policy (int between 1 and 5 -> string )
-        self.to_renumber        = args.to_renumber if args.to_renumber else [] # ['rbd', 'ace2'...] list with the MISA_id requiring an alignment because for each of them, the chains composing it don't share the same numbering. If it's empty, we replace it by an empty list.
+        self.to_align           = args.to_align if args.to_align else [] # ['rbd', 'ace2'...] list with the MISA_id requiring an alignment because for each of them, the chains composing it don't share the same numbering. If it's empty, we replace it by an empty list.
         self.provided_alignment = args.provided_alignment if args.provided_alignment else [] # ['rbd', ...] list with the MISA_id for which a MSA is provided. If it's empty, we replace it by an empty list.
         self.normalize_b_factor = args.normalize_b_factor # (int) Normalization of the b-factor 
 
@@ -57,7 +57,7 @@ class MISA_project:
         file_specs, pdb_complexes, self.pdb_id2path, self.windows = isp.run()
         
         # Construct the MISA_id_group_processor
-        MISA_constructor  = MISA.MISA_constructor(self.pdir, self.idir, self.odir, self.verbose, self.prefix, self.to_renumber, file_specs, pdb_complexes, self.pdb_id2path, self.windows)
+        MISA_constructor  = MISA.MISA_constructor(self.pdir, self.idir, self.odir, self.verbose, self.prefix, self.to_align, file_specs, pdb_complexes, self.pdb_id2path, self.windows)
         self.all_MISA     = MISA_constructor.run()
         
         # Add the color, by creating colored MISA_id_group_processor (cMISA)
@@ -101,8 +101,8 @@ parser.add_argument('--verbose', dest='verbose', nargs='?', metavar='0..3', type
 parser.add_argument('-v', dest='max_verbose', default=False, action='store_true')
 parser.add_argument('--no_legend', dest='legend', default='True', action='store_false',help='If --no_legend, the legend will not be displayed. By default, the legend is displayed at the beginning')
 parser.add_argument('-p', type=int, choices=range(1,6), default=4, help=' Selection policy in intervor and lRMSD for atoms with no alternate location and occupancy not equal to 1. Allowed values are: \n -p 1 (all) \n -p 2 (forbbiden, default) \n -p 3 (none) \n -p 4 (max) \n -p 5 (min)')
-parser.add_argument('-to_renumber', nargs='*', help="MISA_id that require a renumbering of the residues (based on an alignment with the homologous chains), as some homologous chains do not share the same numbering of the residues.")
-parser.add_argument('-provided_alignment', nargs='*', help= 'The MISA_id(s) for which you already provide an Multiple Sequence Alignment (MSA) in adir, in the .aln format with the chain identifier in the format pdbid-chain_name (ex: 6lzg-B). (WARNING : the provided MSA has to match exactly the chains sharing the same MISA_id (one line for each chain)). For the other MISA_id in -to_renumber, a MSA will be computed thanks to ClustalO.')
+parser.add_argument('-to_align', nargs='*', help="MISA_id that require a renumbering of the residues (based on an alignment with the homologous chains), as some homologous chains do not share the same numbering of the residues.")
+parser.add_argument('-provided_alignment', nargs='*', help= 'The MISA_id(s) for which you already provide an Multiple Sequence Alignment (MSA) in adir, in the .aln format with the chain identifier in the format pdbid-chain_name (ex: 6lzg-B). (WARNING : the provided MSA has to match exactly the chains sharing the same MISA_id (one line for each chain)). For the other MISA_id in -to_align, a MSA will be computed thanks to ClustalO.')
 parser.add_argument('-adir',default='.', help="Where to store / read the MSA (Multiple Sequence Alignment) files, either created or provided")
 parser.add_argument('-normalize_b_factor', nargs='?', metavar='0..2', dest='normalize_b_factor', type=int, choices=range(0,3), default=1, help='Normalization (centering + standardization of the variance) of the B-factor : \n 0 (default) No normalization \n 1 Normalization with respect to the displayed residues \n 2 Normalization with respect to all the residues of the chain')
 
