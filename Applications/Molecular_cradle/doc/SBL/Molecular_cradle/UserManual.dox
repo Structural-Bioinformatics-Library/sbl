@@ -136,13 +136,13 @@ with the same color all chains with the same state.   (Nb: stored in a csv file.
 
 
 \verbatim
-PDB;cluster
-3w9h_A;red
-2dr6_A;cyan
-3aoa_A;cyan
-4dx5_A;red
-4zit_A;red
-2dr6_B;green
+PDB;state;color
+3w9h_A;A;red
+2dr6_A;B;cyan
+3aoa_A;B;cyan
+4dx5_A;A;red
+4zit_A;A;red
+2dr6_B;E;green
 \endverbatim
 
 

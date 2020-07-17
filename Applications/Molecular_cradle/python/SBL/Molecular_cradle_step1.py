@@ -18,11 +18,14 @@ from Molecular_cradle_utils_dendogram import *
 class Cradle_step1_options(object):
 
     #def __init__(self, idir, edir, csv_file_info, exe_type):
-    def __init__(self, idir, csv_file_info, exe_type, cluster_file):
+    #def __init__(self, idir, csv_file_info, exe_type, cluster_file):
+    def __init__(self, idir, csv_file_info, exe_type, cluster_file, workflow, linkage):
         self.m_idir = idir
         self.m_csv_file_info = csv_file_info
         self.m_exe_type = exe_type
         self.m_cluster_file = cluster_file
+        self.m_worflow = workflow
+        self.m_linkage = linkage
 
 
 # Step 1
@@ -78,13 +81,20 @@ class Cradle_step1:
                     break
         return spec_to_use
 
+    def get_pdb_info(self):
+        df = pd.read_csv(self.m_options.m_csv_file_info, sep =';') # /!\ doesn't work if wrong seperator or if there are ' '
+        return df
+
     def get_pdbid(self, pdb):
         re_name = self.re_pdb_info.search(pdb)
         pdbname = re_name.group(2)
-        df = pd.read_csv(self.m_options.m_csv_file_info, sep =';') # /!\ doesn't work if wrong seperator or if there are ' '
-        index = df.loc[df['pdb'] == pdbname].index.item() #TODO ajouter un check pour au cas ou le pdb n'est pas dans le tableau
-        RNDname = df.loc[df['pdb'] == pdbname, 'protein'].iloc[0].upper()
-        chains = df.loc[df['pdb'] == pdbname, 'chains'].iloc[0]
+#        df = pd.read_csv(self.m_options.m_csv_file_info, sep =';') # /!\ doesn't work if wrong seperator or if there are ' '
+#        index = df.loc[df['pdb'] == pdbname].index.item() #TODO ajouter un check pour au cas ou le pdb n'est pas dans le tableau
+#        RNDname = df.loc[df['pdb'] == pdbname, 'protein'].iloc[0].upper()
+#        chains = df.loc[df['pdb'] == pdbname, 'chains'].iloc[0]
+        index = self.info_pdb.loc[self.info_pdb['pdb'] == pdbname].index.item() #TODO ajouter un check pour au cas ou le pdb n'est pas dans le tableau
+        RNDname = self.info_pdb.loc[self.info_pdb['pdb'] == pdbname, 'protein'].iloc[0].upper()
+        chains = self.info_pdb.loc[self.info_pdb['pdb'] == pdbname, 'chains'].iloc[0]
         return pdbname, RNDname, chains
 
 
@@ -116,48 +126,63 @@ class Cradle_step1:
         os.system(cmd)
         print(cmd)
 
+
+    def analysis(self, path, cluster, linkage):
+        step1_analysis_dendogram_builder_options = Cradle_utils_dendogram_options(path, cluster, linkage)
+        step1_analysis_dendogram_builder = Dendogram_loader(step1_analysis_dendogram_builder_options)
+        step1_analysis_dendogram_builder.run()
+        
+
+
     def process(self):
         initial_path = os.getcwd()
         files = self.load_pdb_files(self.m_options.m_idir)
         files.sort()
-        for filename in files:
+        #for filename in files:
         z = 0
         # Iteration over specfile/domain
         while z < len(self.domains):
             print(self.domains[z])
             newpath = '%s' % self.domains[z]
-            if not os.path.exists(newpath):
-                os.makedirs(newpath)
-            else:
-                print('This folder already exist.')
-                sys.exit()
-            os.chdir(newpath)
+            if self.m_options.m_worflow in ['both', 'computation']: 
+                if not os.path.exists(newpath):
+                    os.makedirs(newpath)
+                else:
+                    print('This folder already exist.')
+                    sys.exit()
+                os.chdir(newpath)
 
-            for i in range(0, len(files)): #TODO paralleliser
-            #for i in range(0, 2):#len(files)): #TODO paralleliser
-                f = files[i][:-1] # [:-1] in order to remove '\n'
-                pdbname_f = self.get_pdbid(f)[0]
-                RNDname_f = self.get_pdbid(f)[1]
-                chains_f = self.get_pdbid(f)[2]
-                for chain_f in chains_f:
-                    spec_f = self.get_labels_spec_for_chain(RNDname_f, chain_f, self.domains[z])
-                    for j in range(i, len(files)):
-                    #for j in range(i, 2):
-                        g = files[j][:-1] # [:-1] in order to remove '\n'
-                        pdbname_g = self.get_pdbid(g)[0]
-                        RNDname_g = self.get_pdbid(g)[1]
-                        chains_g = self.get_pdbid(g)[2]
-                        if RNDname_f == RNDname_g:
-                            RND_type = 'same'
-                        else:
-                            RND_type = 'different'
-                        for chain_g in chains_g:
-                            spec_g = self.get_labels_spec_for_chain(RNDname_g, chain_g, self.domains[z])
-                            cmd_cc = self.prep_run_cmd_for_two_chains(f, g, spec_f, spec_g, chain_f, chain_g, pdbname_f, pdbname_g, RND_type)
-
-            step1_analysis_dendogram_builder_options = Cradle_utils_dendogram_options(newpath, self.m_options.m_cluster_file)
-            step1_analysis_dendogram_builder = Dendogram_loader(step1_analysis_dendogram_builder_options)
-            step1_analysis_dendogram_builder.run()
+                print('Start pairwise distance computation for %s' % self.domains[z])
+                for i in range(0, len(files)): #TODO paralleliser
+                #for i in range(0, 2):#len(files)): #TODO paralleliser
+                    f = files[i][:-1] # [:-1] in order to remove '\n'
+                    pdbname_f = self.get_pdbid(f)[0]
+                    RNDname_f = self.get_pdbid(f)[1]
+                    chains_f = self.get_pdbid(f)[2]
+                    for chain_f in chains_f:
+                        spec_f = self.get_labels_spec_for_chain(RNDname_f, chain_f, self.domains[z])
+                        for j in range(i, len(files)):
+                        #for j in range(i, 2):
+                            g = files[j][:-1] # [:-1] in order to remove '\n'
+                            pdbname_g = self.get_pdbid(g)[0]
+                            RNDname_g = self.get_pdbid(g)[1]
+                            chains_g = self.get_pdbid(g)[2]
+                            if RNDname_f == RNDname_g:
+                                RND_type = 'same'
+                            else:
+                                RND_type = 'different'
+                            for chain_g in chains_g:
+                                spec_g = self.get_labels_spec_for_chain(RNDname_g, chain_g, self.domains[z])
+                                cmd_cc = self.prep_run_cmd_for_two_chains(f, g, spec_f, spec_g, chain_f, chain_g, pdbname_f, pdbname_g, RND_type)
+                                
+                if self.m_options.m_worflow == 'both':
+                    self.analysis(newpath, self.m_options.m_cluster_file, self.m_options.m_linkage)
+            #step1_analysis_dendogram_builder_options = Cradle_utils_dendogram_options(newpath, self.m_options.m_cluster_file)
+            #step1_analysis_dendogram_builder = Dendogram_loader(step1_analysis_dendogram_builder_options)
+            #step1_analysis_dendogram_builder.run()
+            elif self.m_options.m_worflow == "analysis":
+                os.chdir(newpath)
+                self.analysis(newpath, self.m_options.m_cluster_file, self.m_options.m_linkage)                
 
             os.chdir(initial_path)
             z = z + 1
@@ -167,4 +192,6 @@ class Cradle_step1:
         print('Identifying specfile...')
         self.get_spect_files()
         print('Specfile identification complete.')
+        print('Read database information...')
+        self.info_pdb = self.get_pdb_info()
         self.process()

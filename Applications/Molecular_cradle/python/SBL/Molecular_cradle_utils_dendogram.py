@@ -19,9 +19,10 @@ import re
 #i################################################################################
 
 class Cradle_utils_dendogram_options(object):
-        def __init__(self, path, cluster_file):
+        def __init__(self, path, cluster_file, linkage):
             self.m_path = path
             self.m_cluster_file = cluster_file
+            self.m_linkage = linkage
 
 #i################################################################################
 # Matrix loader:
@@ -42,6 +43,7 @@ class Matrix_loader:
         #return np.allclose(a, np.transpose(a), rtol=rtol, atol=atol)
 
     def load_from_directory(self, directory):
+        #TODO check if ofname already exist, if yes, uses the existing file and skip this step, if not creat new file
         self.ofname = 'full_matrix_%s.csv' % directory
         path = os.getcwd()
         all_matrices = os.listdir(path)
@@ -98,6 +100,7 @@ class Matrix_loader:
         df_align = df_align.drop(['test'], axis = 1) 
         align_name = 'alignment_%s.csv' % directory 
         df_align.to_csv(align_name, sep='\t')
+        print('Matrices %s and alignment_%s.csv dumped.' % (self.ofname, directory))
 
     
 
@@ -118,11 +121,11 @@ class Dendogram_loader:
         df = pd.read_csv(self.m_options.m_cluster_file, sep= ';', header = 0, index_col=False)
         clusters = {}
         i = 0
-        while i < len(df['cluster']):
-            if df['cluster'][i] not in clusters:
-                clusters[df['cluster'][i]] = [df['PDB'][i]]
+        while i < len(df['color']):
+            if df['color'][i] not in clusters:
+                clusters[df['color'][i]] = [df['PDB'][i]]
             else:
-                clusters[df['cluster'][i]].append(df['PDB'][i])
+                clusters[df['color'][i]].append(df['PDB'][i])
             i+=1
         return clusters
 
@@ -140,7 +143,6 @@ class Dendogram_loader:
         self.row_dendr = dendrogram(row_clusters, labels = labels, leaf_font_size = 4, color_threshold=0, above_threshold_color="grey")  # color_threshold = 0 to avoid coloring
         
         #Prepare title
-        dico = {"lrmsd",  "rmsdc"} # specfile name dependant ....
         rem = self.re_rmsd_type.search(name)
         if rem:
             rmsd_type = rem.group(2) + rem.group(3) + rem.group(4)
@@ -160,39 +162,43 @@ class Dendogram_loader:
         plt.title(dendro_title)
         plt.ylabel(axis_name)
         
-        # Color label for each
-        cmap = cm.rainbow(np.linspace(0, 1, 10))
-        hierarchy.set_link_color_palette([mpl.colors.rgb2hex(rgb[:3]) for rgb in cmap])
-        self.defined_clusters = self.map_defined_cluster()
-        ax = plt.gca()
-        xlbls = ax.get_xmajorticklabels()
-        for lbl in xlbls:
-            label = lbl.get_text()
-            found = False
-            for key, values in self.defined_clusters.items():
-                for value in values:
-                    if value in label:
-                        color = key
-                        found = True
+        if self.m_options.m_cluster_file != None:
+            # Color label for each
+            cmap = cm.rainbow(np.linspace(0, 1, 10))
+            hierarchy.set_link_color_palette([mpl.colors.rgb2hex(rgb[:3]) for rgb in cmap])
+            self.defined_clusters = self.map_defined_cluster()
+            ax = plt.gca()
+            xlbls = ax.get_xmajorticklabels()
+            for lbl in xlbls:
+                label = lbl.get_text()
+                found = False
+                for key, values in self.defined_clusters.items():
+                    for value in values:
+                        if value in label:
+                            color = key
+                            found = True
+                            break
+                        else:
+                            color = 'black'
+                    if found == True:
                         break
-                    else:
-                        color = 'black'
-                if found == True:
-                    break
-            lbl.set_color(color)    
+                lbl.set_color(color)    
 
         # prepare output filename
         ofn = self.ofname[:-4] + '_' + ltype + '.png'
         plt.savefig(ofn,  dpi=300, bbox_inches='tight')
         plt.close()
+        print('Dendogram %s dumped.' % ofn)
 
 
     def run(self):
         self.ofname = 'full_matrix_%s.csv' % self.m_options.m_path
-        loader = Matrix_loader(self.m_options.m_path)
-        loader.load_from_directory(self.m_options.m_path)        
+        if os.path.exists(self.ofname) == False:
+            print('Build aggregated matrices...')
+            loader = Matrix_loader(self.m_options.m_path)
+            loader.load_from_directory(self.m_options.m_path)  
+        else:
+            print('Found a pre-existing %s. The existing file will be used.' % self.ofname)
         
-        linkages = ['average']
-        #linkages = ['single', 'average', 'complete', 'ward'] TODO make the user choose? or always generate all?
-        for linkage in linkages:
-            self.run_analysis(linkage, self.ofname)
+        print('Compute %s linkage and build dendogram...' % self.m_options.m_linkage)
+        self.run_analysis(self.m_options.m_linkage, self.ofname)
