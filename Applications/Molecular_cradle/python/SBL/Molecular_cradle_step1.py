@@ -107,9 +107,10 @@ class Cradle_step1:
         return files
 
     # prepare the command line to compare the chains of f and g in chain configs  ccABE_f and ccABE_g
-    def prep_run_cmd_for_two_chains(self, f, g, spec_f, spec_g, chain_f, chain_g, pdbname_f, pdbname_g, protein_type):
+    def prep_run_cmd_for_two_chains(self, path, f, g, spec_f, spec_g, chain_f, chain_g, pdbname_f, pdbname_g, protein_type):
         # we create the command line for sbl-lrmsd-flexible-proteins.exe
-        output_name = "-o%s_%s_vs_%s_%s" % (pdbname_f, chain_f, pdbname_g, chain_g,)
+        output_name = "-o%s_%s_vs_%s_%s" % (pdbname_f, chain_f, pdbname_g, chain_g)
+        output_name = "-o%s/%s_%s_vs_%s_%s" % (path, pdbname_f, chain_f, pdbname_g, chain_g)
         # executable
         if protein_type == 'same':
 #            exe_sbl = distutils.spawn.find_executable("sbl-structural-motifs-chains-conformations.exe") #python2
@@ -150,9 +151,8 @@ class Cradle_step1:
                 else:
                     print('This folder already exist.')
                     sys.exit()
-                os.chdir(newpath)
+                #os.chdir(newpath)
                 
-                print(os.getcwd())
                 print('Start pairwise distance computation for %s' % self.domains[z])
                 for i in range(0, len(files)): #TODO paralleliser
                 #for i in range(0, 2):#len(files)): #TODO paralleliser
@@ -174,7 +174,7 @@ class Cradle_step1:
                                 protein_type = 'different'
                             for chain_g in chains_g:
                                 spec_g = self.get_labels_spec_for_chain(protein_name_g, chain_g, self.domains[z])
-                                cmd_cc = self.prep_run_cmd_for_two_chains(f, g, spec_f, spec_g, chain_f, chain_g, pdbname_f, pdbname_g, protein_type)
+                                cmd_cc = self.prep_run_cmd_for_two_chains(newpath, f, g, spec_f, spec_g, chain_f, chain_g, pdbname_f, pdbname_g, protein_type)
                                 
                 if self.m_options.m_worflow == 'both':
                     self.analysis(newpath, self.m_options.m_cluster_file, self.m_options.m_linkage)
@@ -184,9 +184,6 @@ class Cradle_step1:
             elif self.m_options.m_worflow == "analysis":
                 os.chdir(newpath)
                 self.analysis(newpath, self.m_options.m_cluster_file, self.m_options.m_linkage)                
-
-            print(os.getcwd())
-            sys.exit()
             
             os.chdir(initial_path)
             z = z + 1
