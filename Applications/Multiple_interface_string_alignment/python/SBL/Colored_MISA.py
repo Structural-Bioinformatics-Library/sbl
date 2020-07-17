@@ -135,7 +135,7 @@ class cMISA_recorder: # Create the output files to record all the cMISA
             # As all chains is ordered, and as itertools.combinations preserves the order
             # we don't need to construct an union-find structure, but just to take as representant_chain the chain whose chain_name = pair[0]
             if cMISA.MISA.interface_string.is_equal(pair[0], pair[1]): # If they have the same representation
-                cMISA.equal_chains[[pair[0]].append([pair[1])
+                cMISA.equal_chains[pair[0]].append(pair[1])
                 
     ## Create a html file in self.odir from a title and a list of html strings
     def create_html(self, output_directory, title, html_list): 
@@ -224,7 +224,7 @@ class cMISA_recorder: # Create the output files to record all the cMISA
     def get_old_index_str(self, cMISA, new_res_index):
         chain_name    = cMISA.MISA.header['name'][0] # This function is only used for the chains that don't need a MSA : they have all the same renumbering
         old_res_index = cMISA.MISA.residue_mapping.new2old[chain_name][new_res_index]
-        if old_res_index[2] != ' ':
+        if old_res_index[2] == ' ':
             return str(old_res_index[1])
         else:
             return str(old_res_index[1]) + old_res_index[2]

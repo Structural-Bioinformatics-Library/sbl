@@ -181,7 +181,7 @@ class MISA_preprocessor:
             for chain_spec in value: # ('A', 'H', 'antibody', 'heavychain', 'antibody-A0')
                 self.misa_id2misa_chain_ids[chain_spec[2]].add(chain_spec[4])
     
-    """
+    
     ## If the provided windows are provided with the MISA id instead of the MISA chain id, the window is attributed to every chain composing the MISA id
     def adapt_windows(self, windows):
         original_window_ids = list(windows.keys())
@@ -191,7 +191,7 @@ class MISA_preprocessor:
                     for misa_chain_id in misa_chain_ids:
                         windows[misa_chain_id] = windows[misa_id] # We attribute the window to every misa_chain_id associated to this misa_id
         return windows
-    """
+    
                 
     ## Select only the complete complexes for the vorlume computation
     def valid_vorlume_complexes(self, file_specs, bound_pdb_complexes, unbound_pdb_complexes):
@@ -255,7 +255,7 @@ class MISA_preprocessor:
     def run(self):
         file_specs, bound_pdb_complexes, unbound_pdb_complexes, pdb_id2path, windows = self.parse_txt()
         self.extract_misa_chain_ids(file_specs)
-        #windows = self.adapt_windows(windows)
+        windows = self.adapt_windows(windows)
         if self.run_intervor:
             if self.verbose in [1,3]:
                 print('running intervor')
@@ -655,6 +655,7 @@ class MISA_constructor:
                     need_MSA = False
                     if MISA_id in self.to_align:
                         need_MSA = True
+
                     if MISA_id in self.windows.keys(): # If a windows was provided for the MISA_id
                         self.all_MISA[MISA_id] = MISA(MISA_id, self.prefix, self.verbose, self.pdir, self.odir, need_MSA, self.windows[MISA_id])
                     else:
