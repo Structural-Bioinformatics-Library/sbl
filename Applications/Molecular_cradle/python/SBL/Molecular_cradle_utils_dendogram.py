@@ -42,10 +42,11 @@ class Matrix_loader:
         return not False in (np.abs(a-np.transpose(a)) < tol)
         #return np.allclose(a, np.transpose(a), rtol=rtol, atol=atol)
 
+    # Load all pairwise distance matrices in order to aggrgate them in another matrix
     def load_from_directory(self, directory):
-        #TODO check if ofname already exist, if yes, uses the existing file and skip this step, if not creat new file
-        self.ofname = 'full_matrix_%s.csv' % directory
-        path = os.getcwd()
+        path = os.path.join(os.getcwd(), directory)
+        self.ofname = '%s/full_matrix_%s.csv' % (path, directory)
+      
         all_matrices = os.listdir(path)
         all_matrices.sort() # Not mendatory, but it is more esthetic to have the matrix in alphabetic order
         
@@ -98,7 +99,7 @@ class Matrix_loader:
         df = df.sort_index(axis=1)
         df.to_csv(self.ofname, sep='\t')
         df_align = df_align.drop(['test'], axis = 1) 
-        align_name = 'alignment_%s.csv' % directory 
+        align_name = '%s/alignment_%s.csv' % (path, directory)
         df_align.to_csv(align_name, sep='\t')
         print('Matrices %s and alignment_%s.csv dumped.' % (self.ofname, directory))
 
@@ -115,7 +116,8 @@ class Dendogram_loader:
         self.m_options = cradle_utils_dendogram_options
         
         self.re_rmsd_type = re.compile("(full_matrix_)(l?)(rmsd)(w?)(_)(\w+)(.csv)")
-
+    
+    # Build a color map: for every protein chain a color name is associated. This is an optional argument which latter will be used to color labels in a dendogram
     def map_defined_cluster(self):
         #df = pd.read_csv('cluster.csv', sep= ';', header = 0, index_col=False)
         df = pd.read_csv(self.m_options.m_cluster_file, sep= ';', header = 0, index_col=False)
@@ -192,7 +194,8 @@ class Dendogram_loader:
 
 
     def run(self):
-        self.ofname = 'full_matrix_%s.csv' % self.m_options.m_path
+        path = os.path.join(os.getcwd(), self.m_options.m_path)
+        self.ofname = '%s/full_matrix_%s.csv' % (path, self.m_options.m_path)
         if os.path.exists(self.ofname) == False:
             print('Build aggregated matrices...')
             loader = Matrix_loader(self.m_options.m_path)

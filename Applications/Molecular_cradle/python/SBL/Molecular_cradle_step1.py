@@ -182,7 +182,7 @@ class Cradle_step1:
             #step1_analysis_dendogram_builder = Dendogram_loader(step1_analysis_dendogram_builder_options)
             #step1_analysis_dendogram_builder.run()
             elif self.m_options.m_worflow == "analysis":
-                os.chdir(newpath)
+                #os.chdir(newpath)
                 self.analysis(newpath, self.m_options.m_cluster_file, self.m_options.m_linkage)                
             
             os.chdir(initial_path)
