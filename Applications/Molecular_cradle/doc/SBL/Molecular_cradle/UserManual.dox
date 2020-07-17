@@ -16,12 +16,13 @@ Here, you should provide the User Manual of your package.
 \section sec-Molecular_cradle-goals  Goals: bla bla
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+TODO: INCLUDE CSV FILES DIRECTLY
 
-\li Step 1: Classifying states of unlabeled monomers 
+\li Step 1: Classifying states of unlabeled monomers
 \li Step 2: Identifying subdomains compatible with states
 \li Step 3: Characterizing the evolution of interfaces between subdomains within  states
 
-These steps are implemented by three scripts, 
+These steps are implemented by three scripts,
 called sbl-cradle-step1.py, sbl-cradle-step2.py and sbl-cradle-step3.py respectively.
 
 
@@ -50,7 +51,7 @@ whose sequences vary, which imposes an alignment step concomitantly
 to the distance calculation.
 
 \sbl_begin{remark}
-The three aforementioned executables must be accessible from one's PATH 
+The three aforementioned executables must be accessible from one's PATH
 environment variable.
 \sbl_end{remark}
 
@@ -68,7 +69,7 @@ One defines a so-called protein template spec file as follows:
 </li>
 
 
-<li>The template is defined in a spec file whose name follows the following convention: 
+<li>The template is defined in a spec file whose name follows the following convention:
 <ul>
 <li>protein-name_rmsd-type_domain_chain-id.spec </li>
 </ul>
@@ -105,7 +106,7 @@ chains-enumeration-begin
 A like AcrB
 end
 
-#groups hierarchically the chains 
+#groups hierarchically the chains
 chains-hierarchy-begin
 M1 A
 end
@@ -118,7 +119,7 @@ end
 
 <p><b> Database level.</b>
 
-\li (Database csv file) A dataset consisting of triples (PDB id,
+\li (Database file, csv format) A dataset consisting of triples (PDB id,
 protein name, chains id(s)). (Nb: stored in a csv file).  Note that
 the previous template is applied to each chain.
 
@@ -131,9 +132,9 @@ pdb;protein;chains
 4zit;AcrB;ABCDEF
 \endverbatim
 
-\li (Optional: state-color map file.)
+\li (Optional: state-color map file, csv format)
 A a list of states, and a mapping (chain instance, state, color)
-for selected chains. Note that the color is used to represent coherently 
+for selected chains. Note that the color is used to represent coherently
 with the same color all chains with the same state.
 
 The number of entries in this file is at most the number of structures in the database.
@@ -182,7 +183,7 @@ Main input:  path to a  directory containing all the input data
 
 The script is called as follows:
 \verbatim
-sbl-cradle-step1.py  -d data -x kpax -c data/input.csv -cf data/clusters.csv
+sbl-cradle-step1.py  -d data -x kpax -c data/input_structures.csv -cf data/state_color_map_file.csv
 \endverbatim
 
 
@@ -204,7 +205,7 @@ accompany the distance calculation. (alignment_lrmsd_Coil2.csv)
 with Kpax or Apurva, see above.)
 
 
-\li Dendogram built from the overall distance matrix 
+\li Dendogram built from the overall distance matrix
 (full_matrix_lrmsd_Coil2_average.png)
 
 
