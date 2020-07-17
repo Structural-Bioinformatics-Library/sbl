@@ -57,7 +57,7 @@ class MISA_project:
         file_specs, pdb_complexes, self.pdb_id2path, self.windows = isp.run()
         
         # Construct the MISA_id_group_processor
-        MISA_constructor  = MISA.MISA_constructor(self.pdir, self.idir, self.odir, self.verbose, self.prefix, self.to_align, file_specs, pdb_complexes, self.pdb_id2path, self.windows)
+        MISA_constructor  = MISA.MISA_constructor(self.pdir, self.idir, self.odir, self.adir, self.verbose, self.prefix, self.to_align, file_specs, pdb_complexes, self.pdb_id2path, self.windows)
         self.all_MISA     = MISA_constructor.run()
         
         # Add the color, by creating colored MISA_id_group_processor (cMISA)
