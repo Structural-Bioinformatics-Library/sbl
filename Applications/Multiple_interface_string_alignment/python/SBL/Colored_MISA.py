@@ -130,12 +130,12 @@ class cMISA_recorder: # Create the output files to record all the cMISA
     ## Identify Chain_cMISA.MISA.header[chain_name]_for_interface_string with identical display, and cMISA.MISA.header[chain_name] them in cMISA.equal_chains as follows : {representant_cMISA.MISA.header[chain_name].name : [names, from, all, identical, cMISA.MISA.header[chain_name]s]}
     def gather_equal_chain_by_cMISA(self, cMISA):
         cMISA.equal_chains = defaultdict(list) 
-        all_chains = [i for i in range(len((cMISA.MISA.header['name'])))]
-        for pair in itertools.combinations(all_chains,2):
+        all_chain_names = [chain_name for chain_name in cMISA.MISA.header['name']]
+        for pair in itertools.combinations(all_chain_names,2):
             # As all chains is ordered, and as itertools.combinations preserves the order
             # we don't need to construct an union-find structure, but just to take as representant_chain the chain whose chain_name = pair[0]
             if cMISA.MISA.interface_string.is_equal(pair[0], pair[1]): # If they have the same representation
-                cMISA.equal_chains[cMISA.MISA.header['name'][pair[0]]].append(cMISA.MISA.header['name'][pair[1]])
+                cMISA.equal_chains[[pair[0]].append([pair[1])
                 
     ## Create a html file in self.odir from a title and a list of html strings
     def create_html(self, output_directory, title, html_list): 
@@ -223,10 +223,7 @@ class cMISA_recorder: # Create the output files to record all the cMISA
     # Return the old index (str), eventually containing the insertion code, of the residue
     def get_old_index_str(self, cMISA, new_res_index):
         chain_name    = cMISA.MISA.header['name'][0] # This function is only used for the chains that don't need a MSA : they have all the same renumbering
-        try:
-            old_res_index = cMISA.MISA.residue_mapping.new2old[chain_name][new_res_index]
-        except:
-            pdb.set_trace()
+        old_res_index = cMISA.MISA.residue_mapping.new2old[chain_name][new_res_index]
         if old_res_index[2] != ' ':
             return str(old_res_index[1])
         else:
