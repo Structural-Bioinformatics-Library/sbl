@@ -122,11 +122,26 @@ class cMISA_recorder: # Create the output files to record all the cMISA
     ## \name Helper methods
     ## @{
     
-    ## Round up an integer to the nearest upper ten
+    ## Round up an index to the nearest upper ten index
     @staticmethod
-    def roundupperten(x): 
+    def roundupperten(x):
         return x if x % 10 == 0 else x + 10 - x % 10
-        
+    
+    def get_ten_resid(self, cMISA, resid):
+        pbd.s
+        if cMISA.MISA.need_MSA: # We display the indexing from the MSA
+            new_ten_resid = self.roundupperten(x)
+        else: # We display the new indexing
+            chain_name       = cMISA.MISA.header['name'][0] # All the chains have the same mapping
+            old_index_resid = cMISA.MISA.residue_mapping.new2old[chain_name][resid]
+            old_ten_resid   = (' ', self.roundupperten(old_index_resid[1]), ' ')
+            try:
+                ten_resid = cMISA.MISA.residue_mapping.old2new[chain_name][old_index_resid]
+            except:
+                ten_resid = max(cMISA.MISA.residue_mapping.old2new[chain_name].values()) + 1 # If the upper ten resid doesn't exist, we return a upper bound for the resid value
+        return ten_resid
+
+            
     ## Identify Chain_cMISA.MISA.header[chain_name]_for_interface_string with identical display, and cMISA.MISA.header[chain_name] them in cMISA.equal_chains as follows : {representant_cMISA.MISA.header[chain_name].name : [names, from, all, identical, cMISA.MISA.header[chain_name]s]}
     def gather_equal_chain_by_cMISA(self, cMISA):
         cMISA.equal_chains = defaultdict(list) 
@@ -263,7 +278,8 @@ class cMISA_recorder: # Create the output files to record all the cMISA
         if end_resid < begin_resid + len(begin_resid_str):
             sequence_str, marquer_str = "",""
         else:
-            ten_resid = self.roundupperten(begin_resid)
+            #ten_resid = self.roundupperten(begin_resid)
+            ten_resid = self.get_ten_resid(cMISA, begin_resid)
             # From begin_resid to first ten
             if ten_resid - begin_resid >= len(begin_resid_str):
                 n_dash              = ten_resid - begin_resid - len(begin_resid_str)

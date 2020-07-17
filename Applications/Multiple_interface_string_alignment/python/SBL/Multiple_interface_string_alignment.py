@@ -8,7 +8,10 @@ import shutil
 import pickle
 import pdb
 
-from Bio.PDB import Polypeptide, PDBParser, Selection
+from Bio.PDB import *
+from Bio import AlignIO, SeqIO
+from Bio.Seq import Seq
+from Bio.SeqRecord import SeqRecord
 
 
 #######################################################################################
@@ -282,7 +285,128 @@ class Residue_mapping:
         self.verbose = verbose
         self.old2new = defaultdict(dict) # old2new[chain_name]{old_res_index:new_index}
         self.new2old = defaultdict(dict) # new2old[chain_name]{new_index:old_res_index}
+            
+    def get_dic_sequence(pdbfile, chain_name):
+        p = PDBParser(QUIET=True)
+        structure = p.get_structure('X', pdbfile)
+        try:
+            chain = structure[0][chain_name]
+        except:
+            print('Chain %s from %s not found : exiting' % (chain_name, pdbfile) )
+            sys.exit()
+        res_list = Selection.unfold_entities(chain, 'R')
+        old_numbering = {}
+        for res in res_list:
+            if res.id[0] == ' ': # not an hetero residue:
+                resname = Polypeptide.index_to_one(Polypeptide.three_to_index(res.get_resname()))
+                # res.id[1] is the index, res.id[2] is the insertion code
+                old_numbering[(res.id[1],res.id[2])] = resname 
         
+        if structure.header['has_missing_residues']:
+            for replacement in structure.header['missing_residues']:
+                if replacement['chain'] == chain_name:
+                    old_numbering[(replacement['ssseq'],replacement['insertion'])] = Polypeptide.index_to_one(Polypeptide.three_to_index(replacement['res_name']))
+        # We sort the residue indexes according to their index first, and second to the insertion code
+        sorted_res_indexes = sorted(old_numbering.keys(), key=lambda k: (k[0],k[1]))
+        old_numbering = {res_index : old_numbering[res_index] for res_index in sorted_res_indexes}
+        return old_numbering
+
+
+    def process_id(chain_name):
+        tag, pdbid, chain = "-".join(chain_name.split('-')[:-2]), chain_name.split('-')[-2], chain_name.split('-')[-1]
+        return tag, pdbid, chain
+        
+        
+    def compute_renumbering(afile, pdbdir):
+        alignment                                 = AlignIO.read(open(afile), "clustal")
+        renumberer_old2new, renumberer_new2old    = {}, {} # renumberer_old2new['pdbid-chain'] = {old_numbering : new_numbering}
+        len_alignment                             = alignment.get_alignment_length()
+        for record in alignment :
+            tag, pdbid, chain = process_id(record.id)
+            
+            # Initialize the renumberers for the chain
+            renumberer_old2new[record.id] = {}
+            renumberer_new2old[record.id] = {}
+            
+            # Recover the old numbering
+            pdbfile           = "%s/%s.pdb" % (pdbdir, pdbid.lower())
+            old_numbering     = get_dic_sequence(pdbfile, chain) 
+            old_index          = list(old_numbering.keys())
+            
+            # Compute the correspondence
+            non_zero_resid    = 0 # Count the number of non-zero residue seen in the MSA
+            new_seq1, new_seq2= [], []
+            print(pdbfile)
+            for i, resid in enumerate(record.seq):
+                if resid not in ['.','-','_']:
+                    try:
+                        assert resid == old_numbering[old_index[non_zero_resid]]
+                    except: # Maybe the problem might come from an insertion
+                        #pdb.set_trace()
+                        print(old_index[non_zero_resid])
+                        pass
+                    renumberer_new2old[record.id][i] = old_index[non_zero_resid]
+                    renumberer_old2new[record.id][old_index[non_zero_resid]] = i 
+                    new_seq1.append(resid)
+                    try:
+                        new_seq2.append(old_numbering[old_index[non_zero_resid]])
+                    except:
+                        pdb.set_trace()
+                    non_zero_resid += 1
+        return renumberer_old2new, renumberer_new2old
+
+
+    def compute_MSA(adir, MISA_id, chains_to_renumber, pdbdir):
+        # Requires clustalo to be installed
+        # Can be download at http://www.clustal.org/omega/
+        
+        # Gather all the sequences to be aligned in a common FASTA file
+        create_FASTA(adir, MISA_id, chains_to_renumber, pdbdir)
+        
+        # Align them with clustalo
+        call_to_clustalo(adir, MISA_id)
+
+        
+    def create_FASTA(adir, MISA_id, chains_to_renumber, pdbdir): # chains_to_renumber = [chain_name1, chain_name2,...]    
+        seq_records = [] # gather the SeqRecord from each chain to align
+        for chain_name in chains_to_renumber: # chain_name = tag-pdbid-chain
+            tag, pdbid, chain = process_id(chain_name)
+            pdbfile           = "%s/%s.pdb" % (pdbdir, pdbid.lower())
+            sequence          = "".join(get_dic_sequence(pdbfile, chain).values()) # sequence = "EPPPDEA"
+            seq   = Seq(sequence) # Create a Seq object
+            seq_r = SeqRecord(seq, id=chain_name, description = '') # Create a SeqRecord object 
+            seq_records.append(seq_r)
+        fasta_file = "%s/%s.fasta" % (adir, MISA_id)
+        if os.path.exists(fasta_file):
+            os.remove(fasta_file)
+        SeqIO.write(seq_records, fasta_file , "fasta")
+        
+        
+    def call_to_clustalo(adir, MISA_id):
+        # Can be downloaded at http://www.clustal.org/omega/
+        clustalo = shutil.which('clustalo')
+        if clustalo == None:
+            print('Clustalo was not found in your PATH')
+        fasta_input_file    = "%s/%s.fasta" % (adir, MISA_id)
+        clustal_output_file = "%s/%s.aln" % (adir, MISA_id)
+        if os.path.exists(clustal_output_file):
+            os.remove(clustal_output_file)
+        cmd                 = "%s -i %s -o %s --auto --outfmt=clu" % (clustalo, fasta_input_file, clustal_output_file)
+        os.system(cmd)
+
+
+    def main():
+        afile   = "SARS-CoV-2.aln"
+        pdbdir  = "."
+        chains_to_renumber = ["test-1igy-B", "test-1ucy-L"]
+        #pdbdir = '../../../../../../pdb-data' 
+        #chains_to_renumber = ['bound-2ajf-E', 'unbound-closed-5x58-A', 'bound-6m0j-E', 'unbound-closed-6vxx-A', 'bound-2ajf-A']
+        #chains_to_renumber = ['bound-2ajf-A', 'bound-2-ajf-E']
+        MISA_id = 'RBD'
+        adir    = '.'
+        compute_MSA(adir, MISA_id, chains_to_renumber, pdbdir)
+        afile = '%s/%s.aln' % (adir, MISA_id)
+        renumberer_old2new, renumberer_new2old = compute_renumbering(afile, pdbdir)
     ## @}
 
 #######################################################################################
