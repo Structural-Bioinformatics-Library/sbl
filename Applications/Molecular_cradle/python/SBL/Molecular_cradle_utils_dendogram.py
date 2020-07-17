@@ -101,6 +101,10 @@ class Matrix_loader:
         #Write Dataframes in files
         df = df.drop(['test'], axis = 1)
         df = df.sort_index(axis=1)
+        test = self.check_symmetry(df)
+        print(test)
+        sys.exit()
+        
         df.to_csv(self.ofname, sep='\t')
         df_align = df_align.drop(['test'], axis = 1)
         align_name = '%s/alignment-size_%s.csv' % (path, directory)
@@ -199,12 +203,15 @@ class Dendogram_loader:
     def run(self):
         path = os.path.join(os.getcwd(), self.m_options.m_path)
         self.ofname = '%s/full_matrix_%s.csv' % (path, self.m_options.m_path)
-        if os.path.exists(self.ofname) == False:
-            print('Build aggregated matrices...')
-            loader = Matrix_loader(self.m_options.m_path)
-            loader.load_from_directory(self.m_options.m_path)
-        else:
-            print('Found a pre-existing %s. The existing file will be used.' % self.ofname)
+#        if os.path.exists(self.ofname) == False:
+#            print('Build aggregated matrices...')
+#            loader = Matrix_loader(self.m_options.m_path)
+#            loader.load_from_directory(self.m_options.m_path)
+#        else:
+#            print('Found a pre-existing %s. The existing file will be used.' % self.ofname)
 
+
+        loader = Matrix_loader(self.m_options.m_path)
+        loader.load_from_directory(self.m_options.m_path)
         print('Compute %s linkage and build dendogram...' % self.m_options.m_linkage)
         self.run_analysis(self.m_options.m_linkage, self.ofname)
