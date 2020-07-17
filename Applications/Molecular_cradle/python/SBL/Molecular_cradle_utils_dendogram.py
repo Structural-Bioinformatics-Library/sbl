@@ -33,23 +33,27 @@ class Matrix_loader:
    # This is the constructor of the class
     def __init__(self, cradle_utils_dendogram_options):
         self.m_options = cradle_utils_dendogram_options
-        
+
         # Get the name of the compared pdbs in the rmsd output file such as 2dr6_A_vs_3aoa_A_monomers__weighted_lrmsd.txt
         self.re_compared_pdbs = re.compile("(\w\w\w\w)(_)(\w+)(_vs_)(\w\w\w\w)(_)(\w+)(_)(_\w+)(.txt)")
         self.re_info_align = re.compile("(Weighted lRMSD )(\w+.\w+)( involving a total of )(\w+)( amino acids)")
 
-    def check_symmetric(a, rtol=1e-05, atol=1e-08): #TODO does not work. We need to do this check, because if the matrix is not symmetric, an error will occur when we will try to do en dendogram
-        return not False in (np.abs(a-np.transpose(a)) < tol)
+    def check_symmetry(a, rtol=1e-05, atol=1e-08): #TODO does not work. We need to do this check, because if the matrix is not symmetric, an error will occur when we will try to do en dendogram
+        tmp = (np.abs(a-np.transpose(a)) < tol)
+        if False in tmp:
+                print(a)
+                print(tmp)
+        return not False in tmp
         #return np.allclose(a, np.transpose(a), rtol=rtol, atol=atol)
 
     # Load all pairwise distance matrices in order to aggrgate them in another matrix
     def load_from_directory(self, directory):
         path = os.path.join(os.getcwd(), directory)
         self.ofname = '%s/full_matrix_%s.csv' % (path, directory)
-      
+
         all_matrices = os.listdir(path)
         all_matrices.sort() # Not mendatory, but it is more esthetic to have the matrix in alphabetic order
-        
+
         df = pd.DataFrame(columns=['test']) # Column 'test' created because cannot creat an empty dataframe without column (removed later)
         df_align = pd.DataFrame(columns=['test'])
         for matrix in all_matrices:
@@ -72,13 +76,13 @@ class Matrix_loader:
                 if chains_g not in df:
                     df.loc[chains_g] = np.nan
                 if chains_g not in df.columns.values:
-                    df[chains_g] = np.nan                        
+                    df[chains_g] = np.nan
                 if chains_g not in df_align:
                     df_align.loc[chains_g] = np.nan
                 if chains_g not in df_align.columns.values:
                     df_align[chains_g] = np.nan
-                    
-                # fill tables    
+
+                # fill tables
                 filin = open(filename, 'r')
                 f = filin.readlines() #read the previously computed rmsd value
                 for line in f:
@@ -90,20 +94,20 @@ class Matrix_loader:
                         df.loc[chains_g, chains_f] = rmsd
                         df_align.loc[chains_f, chains_g] = align
                         df_align.loc[chains_g, chains_f] = align
-           
-            else:           
+
+            else:
                 print('Filename eroneous: %s' % filename)
-        
+
         #Write Dataframes in files
-        df = df.drop(['test'], axis = 1)        
+        df = df.drop(['test'], axis = 1)
         df = df.sort_index(axis=1)
         df.to_csv(self.ofname, sep='\t')
-        df_align = df_align.drop(['test'], axis = 1) 
+        df_align = df_align.drop(['test'], axis = 1)
         align_name = '%s/alignment_%s.csv' % (path, directory)
         df_align.to_csv(align_name, sep='\t')
         print('Matrices %s and alignment_%s.csv dumped.' % (self.ofname, directory))
 
-    
+
 
 
 # Project
@@ -114,9 +118,9 @@ class Dendogram_loader:
     def __init__(self, cradle_utils_dendogram_options):
         #self.options = options
         self.m_options = cradle_utils_dendogram_options
-        
+
         self.re_rmsd_type = re.compile("(full_matrix_)(l?)(rmsd)(w?)(_)(\w+)(.csv)")
-    
+
     # Build a color map: for every protein chain a color name is associated. This is an optional argument which latter will be used to color labels in a dendogram
     def map_defined_cluster(self):
         #df = pd.read_csv('cluster.csv', sep= ';', header = 0, index_col=False)
@@ -136,14 +140,14 @@ class Dendogram_loader:
         self.df = pd.read_csv(name, delimiter='\t', index_col = 0)
         self.distArray = ssd.squareform(self.df)
         labels = list(self.df.columns.values)
-        
+
         #Launch clustering and tree
         row_clusters = linkage(self.distArray, method=ltype)
         rootnode, nodelist = hierarchy.to_tree(row_clusters, rd= True)
 
         #Generate dendrogram
         self.row_dendr = dendrogram(row_clusters, labels = labels, leaf_font_size = 4, color_threshold=0, above_threshold_color="grey")  # color_threshold = 0 to avoid coloring
-        
+
         #Prepare title
         rem = self.re_rmsd_type.search(name)
         if rem:
@@ -163,7 +167,7 @@ class Dendogram_loader:
         dendro_title = axis_name + " of distance matrix with " + ltype + " linkage"
         plt.title(dendro_title)
         plt.ylabel(axis_name)
-        
+
         if self.m_options.m_cluster_file != None:
             # Color label for each
             cmap = cm.rainbow(np.linspace(0, 1, 10))
@@ -184,7 +188,7 @@ class Dendogram_loader:
                             color = 'black'
                     if found == True:
                         break
-                lbl.set_color(color)    
+                lbl.set_color(color)
 
         # prepare output filename
         ofn = self.ofname[:-4] + '_' + ltype + '.png'
@@ -199,9 +203,9 @@ class Dendogram_loader:
         if os.path.exists(self.ofname) == False:
             print('Build aggregated matrices...')
             loader = Matrix_loader(self.m_options.m_path)
-            loader.load_from_directory(self.m_options.m_path)  
+            loader.load_from_directory(self.m_options.m_path)
         else:
             print('Found a pre-existing %s. The existing file will be used.' % self.ofname)
-        
+
         print('Compute %s linkage and build dendogram...' % self.m_options.m_linkage)
         self.run_analysis(self.m_options.m_linkage, self.ofname)
