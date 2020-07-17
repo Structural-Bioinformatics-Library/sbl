@@ -309,7 +309,6 @@ class Residue_mapping:
                     old_numbering[(' ', replacement['ssseq'], replacement['insertion'])] = Polypeptide.index_to_one(Polypeptide.three_to_index(replacement['res_name']))
         # We sort the residue indexes according to their index first, and second to the insertion code
         sorted_res_indexes = sorted(old_numbering.keys())
-        pdb.set_trace() # test the sorting of the keys
         old_numbering = {res_index : old_numbering[res_index] for res_index in sorted_res_indexes}
         return old_numbering
 
@@ -323,11 +322,11 @@ class Residue_mapping:
         afile = '%s/%s.aln' % (self.adir, MISA_id)
         alignment = AlignIO.read(open(afile), "clustal")
         for record in alignment :
-            tag, pdbid, chain = process_id(record.id)
+            tag, pdbid, chain = self.process_id(record.id)
             
             # Recover the old numbering
             pdbfile           = self.pdb_id2path[pdbid.lower()]
-            old_numbering     = get_dic_sequence(pdbfile, chain) 
+            old_numbering     = self.get_dic_sequence(pdbfile, chain) 
             old_index          = list(old_numbering.keys())
             
             # Compute the correspondence
@@ -349,18 +348,18 @@ class Residue_mapping:
         # Can be download at http://www.clustal.org/omega/
         
         # Gather all the sequences to be aligned in a common FASTA file
-        create_FASTA(MISA_id, chains_to_renumber)
+        self.create_FASTA(MISA_id, chains_to_renumber)
         
         # Align them with clustalo
-        call_to_clustalo(MISA_id)
+        self.call_to_clustalo(MISA_id)
 
         
     def create_FASTA(self, MISA_id, chains_to_renumber): # chains_to_renumber = [chain_name1, chain_name2,...]    
         seq_records = [] # gather the SeqRecord from each chain to align
         for chain_name in chains_to_renumber: # chain_name = tag-pdbid-chain
-            tag, pdbid, chain = process_id(chain_name)
+            tag, pdbid, chain = self.process_id(chain_name)
             pdbfile           = self.pdb_id2path[pdbid.lower()]
-            sequence          = "".join(get_dic_sequence(pdbfile, chain).values()) # sequence = "EPPPDEA"
+            sequence          = "".join(self.get_dic_sequence(pdbfile, chain).values()) # sequence = "EPPPDEA"
             seq   = Seq(sequence) # Create a Seq object
             seq_r = SeqRecord(seq, id=chain_name, description = '') # Create a SeqRecord object 
             seq_records.append(seq_r)
