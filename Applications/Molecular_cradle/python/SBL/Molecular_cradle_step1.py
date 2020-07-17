@@ -51,7 +51,7 @@ class Cradle_step1:
         self.re_pdb_info = re.compile("(/)(\w\w\w\w)(.pdb)")
 
     # recupere les noms des fichiers spec par protein, les stock dans un dictionnaire (self.spec_per_protein) et recupere les noms des domaines etudies dans le nom des fichiers spec.
-    def get_spect_files(self): #TODO maybe add something to controle case of protein name? such as upper()/lower() every time protein name is needed
+    def get_spect_files(self): 
         ls_cmd = 'find %s -type f -name "*.spec"' % self.m_options.m_idir # self.m_idir #self.options.idir
         spec_files = os.popen(ls_cmd).readlines()
         for spec_file in spec_files:
@@ -88,10 +88,6 @@ class Cradle_step1:
     def get_pdbid(self, pdb):
         re_name = self.re_pdb_info.search(pdb)
         pdbname = re_name.group(2)
-#        df = pd.read_csv(self.m_options.m_csv_file_info, sep =';') # /!\ doesn't work if wrong seperator or if there are ' '
-#        index = df.loc[df['pdb'] == pdbname].index.item() #TODO ajouter un check pour au cas ou le pdb n'est pas dans le tableau
-#        protein_name = df.loc[df['pdb'] == pdbname, 'protein'].iloc[0].upper()
-#        chains = df.loc[df['pdb'] == pdbname, 'chains'].iloc[0]
         index = self.info_pdb.loc[self.info_pdb['pdb'] == pdbname].index.item() #TODO ajouter un check pour au cas ou le pdb n'est pas dans le tableau
         protein_name = self.info_pdb.loc[self.info_pdb['pdb'] == pdbname, 'protein'].iloc[0].upper()
         chains = self.info_pdb.loc[self.info_pdb['pdb'] == pdbname, 'chains'].iloc[0]
