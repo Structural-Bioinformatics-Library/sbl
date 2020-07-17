@@ -17,8 +17,6 @@ from Molecular_cradle_utils_dendogram import *
 
 class Cradle_step1_options(object):
 
-    #def __init__(self, idir, edir, csv_file_info, exe_type):
-    #def __init__(self, idir, csv_file_info, exe_type, cluster_file):
     def __init__(self, idir, csv_file_info, exe_type, cluster_file, workflow, linkage):
         self.m_idir = idir
         self.m_csv_file_info = csv_file_info
@@ -44,21 +42,22 @@ class Cradle_step1:
         # list domains
         self.domains = []
 
-        # regular expression domains
+        # regular expression domains (folder-name)(/)(protein-name)(_)(rmsd-type)(_)((sub)domain)(_)(chain-id)(.spec)
         self.re_domains = re.compile('(\w+)(/)(\w+)(_)(\w+)(_)(\w+)(_)(\w+)(.spec)')
 
         # we want to retreive just the pdb id from the path
         self.re_pdb_info = re.compile("(/)(\w\w\w\w)(.pdb)")
 
-    # recupere les noms des fichiers spec par protein, les stock dans un dictionnaire (self.spec_per_protein) et recupere les noms des domaines etudies dans le nom des fichiers spec.
+    # retrieve specfile name per protein, store it in a dictionary (self.spec_per_protein) and get studied (sub)domain name in specfile name
     def get_spect_files(self): 
-        ls_cmd = 'find %s -type f -name "*.spec"' % self.m_options.m_idir # self.m_idir #self.options.idir
+        ls_cmd = 'find %s -type f -name "*.spec"' % self.m_options.m_idir 
         spec_files = os.popen(ls_cmd).readlines()
         for spec_file in spec_files:
             rem = self.re_domains.search(spec_file)
             if rem:
-                domain = rem.group(5) + rem.group(6) + rem.group(7)
+                domain = rem.group(5) + rem.group(6) + rem.group(7) # group together rmsd-type and (sub)domain name
                 protein_name = rem.group(3).upper()
+                # add information in list and dictionary if missing
                 if domain not in self.domains:
                     self.domains.append(domain)
                 if protein_name not in self.spec_per_protein:
@@ -71,6 +70,7 @@ class Cradle_step1:
             else:
                 sys.exit('Specification file name not correct (%s)' % spec_file)
 
+    # find which specfile must be used for the used pdb file in the command.
     def get_labels_spec_for_chain(self, protein, chain, domain):
         for spec_filename in self.spec_per_protein[protein.upper()][chain]:
             rem =  self.re_domains.search(spec_filename)
@@ -81,10 +81,12 @@ class Cradle_step1:
                     break
         return spec_to_use
 
+    # Build a dataframe from the info file
     def get_pdb_info(self):
         df = pd.read_csv(self.m_options.m_csv_file_info, sep =';') # /!\ doesn't work if wrong seperator or if there are ' '
         return df
-
+    
+    # Get information in the dataframe built in get_pdb_info()
     def get_pdbid(self, pdb):
         re_name = self.re_pdb_info.search(pdb)
         pdbname = re_name.group(2)
@@ -93,7 +95,7 @@ class Cradle_step1:
         chains = self.info_pdb.loc[self.info_pdb['pdb'] == pdbname, 'chains'].iloc[0]
         return pdbname, protein_name, chains
 
-
+    # Find all pdb fils in the input folder and list it
     def load_pdb_files(self, idir):
         if not os.path.exists(self.m_options.m_idir):
             sys.exit ( "Directory does not exist" )
@@ -102,10 +104,9 @@ class Cradle_step1:
         files.sort() #needed so the Matrix_loader build a symmetric matrix
         return files
 
-    # prepare the command line to compare the chains of f and g in chain configs  ccABE_f and ccABE_g
+    # prepare the command line to compare the chain of f and g in chain configs ccA_f and ccA_g
     def prep_run_cmd_for_two_chains(self, path, f, g, spec_f, spec_g, chain_f, chain_g, pdbname_f, pdbname_g, protein_type):
         # we create the command line for sbl-lrmsd-flexible-proteins.exe
-        output_name = "-o%s_%s_vs_%s_%s" % (pdbname_f, chain_f, pdbname_g, chain_g)
         output_name = "-o%s/%s_%s_vs_%s_%s" % (path, pdbname_f, chain_f, pdbname_g, chain_g)
         # executable
         if protein_type == 'same':
@@ -123,7 +124,7 @@ class Cradle_step1:
         os.system(cmd)
         print(cmd)
 
-
+    # launch Molecular_cradle_utils_dendogram
     def analysis(self, path, cluster, linkage):
         step1_analysis_dendogram_builder_options = Cradle_utils_dendogram_options(path, cluster, linkage)
         step1_analysis_dendogram_builder = Dendogram_loader(step1_analysis_dendogram_builder_options)
