@@ -1,3 +1,11 @@
+import sys
+if sys.version_info[0] < 3:
+    from StringIO import StringIO
+else:
+    from io import StringIO
+
+from os.path import splitext
+
 import json
 import requests
 import pandas as pd
@@ -25,17 +33,15 @@ class BioGRIDLoader:
 
         self.df = pd.DataFrame(columns=response_text[0].split('\t'))
 
-    def get_page(self, params):
+    def get_page(self, params, page_no):
         params['max'] = self.max_result_count
         response = requests.get(self.base_url + 'interactions/', params=params)
         #print(response.text)
 
-        for line in response.text.split('\n'):
-            row = {}
-            for column, value in zip(self.df.columns, line.split('\t')):
-                row[column] = value
-            self.df = self.df.append(row, ignore_index=True)
-        
+        page_df = pd.read_csv(StringIO(response.text), sep='\t', names=self.df.columns)
+        page_df.to_csv(splitext(self.output_file_path)[0] + '_page' + str(page_no) + splitext(self.output_file_path)[1], sep='\t', index=False)
+
+        self.df = self.df.append(page_df)
 
     def get(self, inter_species_excluded=None, self_interactions_excluded=None, evidence_list=None, include_evidence=None, gene_list=None, search_ids=None, search_names=None, search_synonyms=None, search_biogrid_ids=None, additional_identifier_types=None, exclude_genes=None, include_interactors=None, include_interactor_interactions=None, pubmed_list=None, exclude_pubmeds=None, htp_threshold=None, throughput_tag=None, tax_id=None, include_header=None, response_format=None, translate=None):
         params = {
@@ -90,6 +96,7 @@ class BioGRIDLoader:
         params['format'] = 'count'
         response = requests.get(self.base_url + 'interactions/', params=params)
         interaction_count = int(response.text)
+        print(interaction_count)
         params['format'] = 'tab2'
 
         self.get_columns('interactions', params)
@@ -98,7 +105,7 @@ class BioGRIDLoader:
         for i in range(0, interaction_count, self.max_result_count):
             print('Getting page %d of %d' % (i//self.max_result_count, interaction_count//self.max_result_count))
             params['start'] = i
-            self.get_page(params)
+            self.get_page(params, page_no=(i//self.max_result_count))
 
     def load_from_file(self, file_path):
         self.df = pd.read_csv(file_path, sep='\t')
