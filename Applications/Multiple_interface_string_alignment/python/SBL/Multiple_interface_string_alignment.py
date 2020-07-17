@@ -299,13 +299,12 @@ class Residue_mapping:
         for res in res_list:
             if res.id[0] == ' ': # not an hetero residue:
                 resname = Polypeptide.index_to_one(Polypeptide.three_to_index(res.get_resname()))
-                # res.id[1] is the index, res.id[2] is the insertion code
-                old_numbering[(res.id[1],res.id[2])] = resname 
+                old_numbering[res.id] = resname 
         
         if structure.header['has_missing_residues']:
             for replacement in structure.header['missing_residues']:
                 if replacement['chain'] == chain_name:
-                    old_numbering[(replacement['ssseq'],replacement['insertion'])] = Polypeptide.index_to_one(Polypeptide.three_to_index(replacement['res_name']))
+                    old_numbering[(' ', replacement['ssseq'], replacement['insertion'])] = Polypeptide.index_to_one(Polypeptide.three_to_index(replacement['res_name']))
         # We sort the residue indexes according to their index first, and second to the insertion code
         sorted_res_indexes = sorted(old_numbering.keys(), key=lambda k: (k[0],k[1]))
         old_numbering = {res_index : old_numbering[res_index] for res_index in sorted_res_indexes}

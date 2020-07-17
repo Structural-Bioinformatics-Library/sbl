@@ -128,7 +128,6 @@ class cMISA_recorder: # Create the output files to record all the cMISA
         return x if x % 10 == 0 else x + 10 - x % 10
     
     def get_ten_resid(self, cMISA, resid):
-        pbd.s
         if cMISA.MISA.need_MSA: # We display the indexing from the MSA
             new_ten_resid = self.roundupperten(x)
         else: # We display the new indexing
@@ -136,7 +135,7 @@ class cMISA_recorder: # Create the output files to record all the cMISA
             old_index_resid = cMISA.MISA.residue_mapping.new2old[chain_name][resid]
             old_ten_resid   = (' ', self.roundupperten(old_index_resid[1]), ' ')
             try:
-                ten_resid = cMISA.MISA.residue_mapping.old2new[chain_name][old_index_resid]
+                ten_resid = cMISA.MISA.residue_mapping.old2new[chain_name][old_ten_resid]
             except:
                 ten_resid = max(cMISA.MISA.residue_mapping.old2new[chain_name].values()) + 1 # If the upper ten resid doesn't exist, we return a upper bound for the resid value
         return ten_resid
