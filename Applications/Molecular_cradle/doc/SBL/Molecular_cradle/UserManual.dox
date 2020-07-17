@@ -170,11 +170,9 @@ Main input:  path to a  directory containing all the input data
 \sbl_program_option_string{(-d\, --idir),directory containing all input files (required)}
 \sbl_program_option_string{(-x\, --exe_type), type of alignement used in case of multiple protein comparisons (default: kpax)}
 \sbl_program_option_string{(-c\, --csv_file_info),CSV file containing information about input pdb files (pdb;Protein;chains) (required)}
-\sbl_program_option_string{(-cf\, --clusterfile),CSV file conataining color code for clusters (pdb_chain;cluster) (optional)}
-\tored 
-\sbl_program_option_string{(-l\, --linkage),Used linkage for the clustering. Can be "average" (default), "single", "complete", "ward".}
+\sbl_program_option_string{(-cf\, --clusterfile),CSV file conataining color code for clusters (pdb_chain;cluster)}
+\sbl_program_option_string{(-a\, --linkage),Used linkage for the clustering. Can be "average" (default), "single", "complete", "ward".}
 \sbl_program_option_string{(-w\, --workflow),Type of Workflow: just rmsd computation (computation), just analysis (analysis), both (both, default)}
-\toblack
 \sbl_end{options}
 
 The script is called as follows:

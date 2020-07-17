@@ -32,6 +32,9 @@ parser.add_argument("-l", "--linkage", dest="linkage", metavar="STRING", nargs='
 # Type of Workflow: just rmsd computation (computation), just analysis (analysis), both (both)
 parser.add_argument("-w", "--workflow", dest="workflow", metavar="STRING", nargs='?', default="both", help="Type of Workflow: just rmsd computation (computation), just analysis (analysis), both (both)") 
 
+# Verbose
+parser.add_argument("-v", "--verbosity", nargs='?', default=2, type=int, help="increase output verbosity")
+
 args = parser.parse_args()
 
 #step1_options = Cradle_step1_options(args.idir, args.edir, args.csv_file_info, args.exe)

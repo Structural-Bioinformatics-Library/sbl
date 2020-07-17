@@ -39,7 +39,7 @@ class Cradle_step1:
         self.homedir = os.path.expanduser('~')
 
         # map for spec files
-        self.spec_per_RND = {}
+        self.spec_per_protein = {}
 
         # list domains
         self.domains = []
@@ -50,7 +50,7 @@ class Cradle_step1:
         # we want to retreive just the pdb id from the path
         self.re_pdb_info = re.compile("(/)(\w\w\w\w)(.pdb)")
 
-    # recupere les noms des fichiers spec par RND, les stock dans un dictionnaire (self.spec_per_RND) et recupere les noms des domaines etudies dans le nom des fichiers spec.
+    # recupere les noms des fichiers spec par protein, les stock dans un dictionnaire (self.spec_per_protein) et recupere les noms des domaines etudies dans le nom des fichiers spec.
     def get_spect_files(self): #TODO maybe add something to controle case of protein name? such as upper()/lower() every time protein name is needed
         ls_cmd = 'find %s -type f -name "*.spec"' % self.m_options.m_idir # self.m_idir #self.options.idir
         spec_files = os.popen(ls_cmd).readlines()
@@ -61,18 +61,18 @@ class Cradle_step1:
                 protein_name = rem.group(3).upper()
                 if domain not in self.domains:
                     self.domains.append(domain)
-                if protein_name not in self.spec_per_RND:
+                if protein_name not in self.spec_per_protein:
                     chains_in_spec = {rem.group(9): [spec_file[:-1]]}
-                    self.spec_per_RND[protein_name]= chains_in_spec
-                elif rem.group(9) not in self.spec_per_RND[protein_name]:
-                    self.spec_per_RND[protein_name][rem.group(9)] = [spec_file[:-1]]
+                    self.spec_per_protein[protein_name]= chains_in_spec
+                elif rem.group(9) not in self.spec_per_protein[protein_name]:
+                    self.spec_per_protein[protein_name][rem.group(9)] = [spec_file[:-1]]
                 else:
-                    self.spec_per_RND[protein_name][rem.group(9)].append(spec_file[:-1])
+                    self.spec_per_protein[protein_name][rem.group(9)].append(spec_file[:-1])
             else:
                 sys.exit('Specification file name not correct (%s)' % spec_file)
 
-    def get_labels_spec_for_chain(self, RND, chain, domain):
-        for spec_filename in self.spec_per_RND[RND.upper()][chain]:
+    def get_labels_spec_for_chain(self, protein, chain, domain):
+        for spec_filename in self.spec_per_protein[protein.upper()][chain]:
             rem =  self.re_domains.search(spec_filename)
             if rem:
                 domain_value = rem.group(5) + rem.group(6) + rem.group(7)
@@ -90,12 +90,12 @@ class Cradle_step1:
         pdbname = re_name.group(2)
 #        df = pd.read_csv(self.m_options.m_csv_file_info, sep =';') # /!\ doesn't work if wrong seperator or if there are ' '
 #        index = df.loc[df['pdb'] == pdbname].index.item() #TODO ajouter un check pour au cas ou le pdb n'est pas dans le tableau
-#        RNDname = df.loc[df['pdb'] == pdbname, 'protein'].iloc[0].upper()
+#        protein_name = df.loc[df['pdb'] == pdbname, 'protein'].iloc[0].upper()
 #        chains = df.loc[df['pdb'] == pdbname, 'chains'].iloc[0]
         index = self.info_pdb.loc[self.info_pdb['pdb'] == pdbname].index.item() #TODO ajouter un check pour au cas ou le pdb n'est pas dans le tableau
-        RNDname = self.info_pdb.loc[self.info_pdb['pdb'] == pdbname, 'protein'].iloc[0].upper()
+        protein_name = self.info_pdb.loc[self.info_pdb['pdb'] == pdbname, 'protein'].iloc[0].upper()
         chains = self.info_pdb.loc[self.info_pdb['pdb'] == pdbname, 'chains'].iloc[0]
-        return pdbname, RNDname, chains
+        return pdbname, protein_name, chains
 
 
     def load_pdb_files(self, idir):
@@ -107,11 +107,11 @@ class Cradle_step1:
         return files
 
     # prepare the command line to compare the chains of f and g in chain configs  ccABE_f and ccABE_g
-    def prep_run_cmd_for_two_chains(self, f, g, spec_f, spec_g, chain_f, chain_g, pdbname_f, pdbname_g, RND_type):
+    def prep_run_cmd_for_two_chains(self, f, g, spec_f, spec_g, chain_f, chain_g, pdbname_f, pdbname_g, protein_type):
         # we create the command line for sbl-lrmsd-flexible-proteins.exe
         output_name = "-o%s_%s_vs_%s_%s" % (pdbname_f, chain_f, pdbname_g, chain_g,)
         # executable
-        if RND_type == 'same':
+        if protein_type == 'same':
 #            exe_sbl = distutils.spawn.find_executable("sbl-structural-motifs-chains-conformations.exe") #python2
             exe_sbl = shutil.which("sbl-rmsd-flexible-conformations.exe") #python3
             if not exe_sbl:
@@ -151,29 +151,30 @@ class Cradle_step1:
                     print('This folder already exist.')
                     sys.exit()
                 os.chdir(newpath)
-
+                
+                print(os.getcwd())
                 print('Start pairwise distance computation for %s' % self.domains[z])
                 for i in range(0, len(files)): #TODO paralleliser
                 #for i in range(0, 2):#len(files)): #TODO paralleliser
                     f = files[i][:-1] # [:-1] in order to remove '\n'
                     pdbname_f = self.get_pdbid(f)[0]
-                    RNDname_f = self.get_pdbid(f)[1]
+                    protein_name_f = self.get_pdbid(f)[1]
                     chains_f = self.get_pdbid(f)[2]
                     for chain_f in chains_f:
-                        spec_f = self.get_labels_spec_for_chain(RNDname_f, chain_f, self.domains[z])
+                        spec_f = self.get_labels_spec_for_chain(protein_name_f, chain_f, self.domains[z])
                         for j in range(i, len(files)):
                         #for j in range(i, 2):
                             g = files[j][:-1] # [:-1] in order to remove '\n'
                             pdbname_g = self.get_pdbid(g)[0]
-                            RNDname_g = self.get_pdbid(g)[1]
+                            protein_name_g = self.get_pdbid(g)[1]
                             chains_g = self.get_pdbid(g)[2]
-                            if RNDname_f == RNDname_g:
-                                RND_type = 'same'
+                            if protein_name_f == protein_name_g:
+                                protein_type = 'same'
                             else:
-                                RND_type = 'different'
+                                protein_type = 'different'
                             for chain_g in chains_g:
-                                spec_g = self.get_labels_spec_for_chain(RNDname_g, chain_g, self.domains[z])
-                                cmd_cc = self.prep_run_cmd_for_two_chains(f, g, spec_f, spec_g, chain_f, chain_g, pdbname_f, pdbname_g, RND_type)
+                                spec_g = self.get_labels_spec_for_chain(protein_name_g, chain_g, self.domains[z])
+                                cmd_cc = self.prep_run_cmd_for_two_chains(f, g, spec_f, spec_g, chain_f, chain_g, pdbname_f, pdbname_g, protein_type)
                                 
                 if self.m_options.m_worflow == 'both':
                     self.analysis(newpath, self.m_options.m_cluster_file, self.m_options.m_linkage)
@@ -184,6 +185,9 @@ class Cradle_step1:
                 os.chdir(newpath)
                 self.analysis(newpath, self.m_options.m_cluster_file, self.m_options.m_linkage)                
 
+            print(os.getcwd())
+            sys.exit()
+            
             os.chdir(initial_path)
             z = z + 1
 
