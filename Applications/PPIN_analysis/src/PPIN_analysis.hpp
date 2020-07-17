@@ -163,6 +163,14 @@ void T_PPIN_analysis<GraphType>::load_ppi()
     i = m_protein_index_by_name[prot1];
     j = m_protein_index_by_name[prot2];
 
+	// In case there are self-relations in the input file,
+	// we don't want to use those
+	if (i == j)
+		continue;
+
+	// It is important to define the format of the file very clearly, because
+	// if a relation appears more than once with different weights the only weight
+	// used will be the last one that appeared.
     m_ppi[i][j] = weight;
     m_ppi[j][i] = weight;
   }
