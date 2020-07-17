@@ -118,8 +118,9 @@ end
 
 <p><b> Database level.</b>
 
-\li A dataset consisting of triples (PDB id, protein name, chains id(s)). (Nb: stored in a csv file).
-Note that the previous template is applied to each chain.
+\li (Database csv file) A dataset consisting of triples (PDB id,
+protein name, chains id(s)). (Nb: stored in a csv file).  Note that
+the previous template is applied to each chain.
 
 \verbatim
 pdb;protein;chains
@@ -130,9 +131,13 @@ pdb;protein;chains
 4zit;AcrB;ABCDEF
 \endverbatim
 
-\li Optional: a list of states, and a mapping (chain instance, state, color)
+\li (Optional: state-color map file.)
+A a list of states, and a mapping (chain instance, state, color)
 for selected chains. Note that the color is used to represent coherently 
-with the same color all chains with the same state.   (Nb: stored in a csv file.)
+with the same color all chains with the same state.
+
+The number of entries in this file is at most the number of structures in the database.
+A  state whose chain/color is not specified is display in black in the clustering.
 
 
 \verbatim
