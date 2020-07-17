@@ -99,7 +99,7 @@ class Matrix_loader:
         df = df.sort_index(axis=1)
         df.to_csv(self.ofname, sep='\t')
         df_align = df_align.drop(['test'], axis = 1) 
-        align_name = '%s/alignment_%s.csv' % (path, directory)
+        align_name = '%s/alignment-size_%s.csv' % (path, directory)
         df_align.to_csv(align_name, sep='\t')
         print('Matrices %s and alignment_%s.csv dumped.' % (self.ofname, directory))
 
@@ -118,8 +118,7 @@ class Dendogram_loader:
         self.re_rmsd_type = re.compile("(full_matrix_)(l?)(rmsd)(w?)(_)(\w+)(.csv)")
     
     # Build a color map: for every protein chain a color name is associated. This is an optional argument which latter will be used to color labels in a dendogram
-    def map_defined_cluster(self):
-        #df = pd.read_csv('cluster.csv', sep= ';', header = 0, index_col=False)
+    def map_defined_cluster(self): #TODO if chain not in table, color in black et verifier que noir n'est pas une couleur utilisee dans le fichier par les utilisateurs
         df = pd.read_csv(self.m_options.m_cluster_file, sep= ';', header = 0, index_col=False)
         clusters = {}
         i = 0
