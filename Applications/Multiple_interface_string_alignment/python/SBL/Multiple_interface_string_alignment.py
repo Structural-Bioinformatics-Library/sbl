@@ -282,13 +282,13 @@ class Residue_mapping:
     ## \name Init method
     ## @{
     def __init__(self, verbose, pdb_id2path, adir):
-        self.verbose     = verbose
-        self.pdb_id2path = pdb_id2path 
-        self.adir        = adir
-        self.old2new     = defaultdict(dict) # old2new[chain_name]{old_res_index:new_index}
-        self.new2old     = defaultdict(dict) # new2old[chain_name]{new_index:old_res_index}
-        set.all_resids # TODO for the computation of the istring
-            
+        self.verbose       = verbose
+        self.pdb_id2path   = pdb_id2path 
+        self.adir          = adir
+        self.old2new       = defaultdict(dict) # old2new[chain_name]{old_res_index:new_index}
+        self.new2old       = defaultdict(dict) # new2old[chain_name]{new_index:old_res_index}
+        self.new_resids = set([])
+        
     def get_dic_sequence(self, pdbfile, chain_name):
         p = PDBParser(QUIET=True)
         structure = p.get_structure('X', pdbfile)
@@ -342,6 +342,7 @@ class Residue_mapping:
                     self.new2old[record.id][i] = old_index[non_zero_resid]
                     self.old2new[record.id][old_index[non_zero_resid]] = i 
                     non_zero_resid += 1
+                self.new_resids.add(i)
 
 
     def compute_MSA(self, MISA_id, chains_to_renumber):
@@ -361,8 +362,8 @@ class Residue_mapping:
             tag, pdbid, chain = self.process_id(chain_name)
             pdbfile           = self.pdb_id2path[pdbid.lower()]
             sequence          = "".join(self.get_dic_sequence(pdbfile, chain).values()) # sequence = "EPPPDEA"
-            seq   = Seq(sequence) # Create a Seq object
-            seq_r = SeqRecord(seq, id=chain_name, description = '') # Create a SeqRecord object 
+            seq               = Seq(sequence) # Create a Seq object
+            seq_r             = SeqRecord(seq, id=chain_name, description = '') # Create a SeqRecord object 
             seq_records.append(seq_r)
         fasta_file = "%s/%s.fasta" % (self.adir, MISA_id)
         if os.path.exists(fasta_file): # Erase the precedent version
@@ -501,14 +502,14 @@ class Interface_pool:
         self.P       = {} # dictionary containing the consensus interface : for each k part of the interface index, P[k] returns the one letter code of the most frequent residue at this position (and in case of tie, the first in alphabetical ordering)
         self.verbose = verbose
     
-    def compute_consensus_interface(self, interface_oneside):
+    def compute_consensus_interface(self, interface_oneside, residue_mapping):
         aa_occurence = defaultdict(list) # record the occurence of the different resnames at each position of the interface
-        for I_chain in interface_oneside.I.values():
+        for chain_name, I_chain in interface_oneside.I.items():
             for old_res_index, resname in I_chain.items():
-                aa_occurence[old_res_index].append(resname)
-        for old_res_index in aa_occurence.keys(): # We record only the most frequent aa
-            aminoacids = sorted(list(set(aa_occurence[old_res_index]))) # Sorted by alphabetical order
-            self.P[old_res_index] = max(aminoacids, key=aa_occurence[old_res_index].count) # The most common aa at this position (and the first one by alphabetical order in case of tie)
+                aa_occurence[residue_mapping[chain_name][old_res_index]].append(resname)
+        for new_res_index in aa_occurence.keys(): # We record only the most frequent aa
+            aminoacids = sorted(list(set(aa_occurence[new_res_index]))) # Sorted by alphabetical order
+            self.P[new_res_index] = max(aminoacids, key=aa_occurence[new_res_index].count) # The most common aa at this position (and the first one by alphabetical order in case of tie)
                 
         
     ## @}
@@ -628,38 +629,43 @@ class MISA:
         chain_istring = {'italic':[]} # A dictionnary containing on one hand the list of the italicized residues (at the index 'italic'), and the html_string associated to each residue, indexed by their residue-index in the cristal
         if self.verbose in [1,3]:
             print('create i-string representation for %s' % chain_name)
-        for new_res_index, old_res_index in self.residue_mapping.new2old[chain_name].items():
-            #TODO un set de tous les résidus présents pour le cas de l'alignement
-            # If the residue is part of the consensus interface :
-            if old_res_index in self.interface_pool.P.keys():
-                consensus_resname = self.interface_pool.P[old_res_index]
+        for new_res_index in self.residue_mapping.new_resids:
+            try:
+                # <=> If the residue does exist for a realigned chain
+                old_res_index = self.residue_mapping.old2new[chain_name][new_res_index]
                 
-                # If the residue is present in the cristal
-                if old_res_index in self.chain_instances.S[chain_name].keys():
-                    cristal_resname  = self.chain_instances.S[chain_name][old_res_index]
+                # If the residue is part of the consensus interface :
+                if old_res_index in self.interface_pool.P.keys():
+                    consensus_resname = self.interface_pool.P[old_res_index]
+                    
+                    # If the residue is present in the cristal
+                    if old_res_index in self.chain_instances.S[chain_name].keys():
+                        cristal_resname  = self.chain_instances.S[chain_name][old_res_index]
 
-                    # If it corresponds to the consensus residue, we display it in uppercase
-                    if cristal_resname == consensus_resname:
-                        chain_istring[new_res_index] = cristal_resname.upper()
-                    
-                    # Otherwise we display it in lowercase
-                    else :
-                        chain_istring[new_res_index] = cristal_resname.lower()
-                    
-                    # If the residue is not part of the cristal interface, we display it italicized
-                    # Since the <i> tag must surround the color tag, added later, we simply store the list of residues to italicize 
-                    if old_res_index not in self.interface_oneside.I[chain_name].keys(): 
-                        chain_istring['italic'].append(new_res_index)
+                        # If it corresponds to the consensus residue, we display it in uppercase
+                        if cristal_resname == consensus_resname:
+                            chain_istring[new_res_index] = cristal_resname.upper()
+                        
+                        # Otherwise we display it in lowercase
+                        else :
+                            chain_istring[new_res_index] = cristal_resname.lower()
+                        
+                        # If the residue is not part of the cristal interface, we display it italicized
+                        # Since the <i> tag must surround the color tag, added later, we simply store the list of residues to italicize 
+                        if old_res_index not in self.interface_oneside.I[chain_name].keys(): 
+                            chain_istring['italic'].append(new_res_index)
+                    else:
+                        chain_istring[new_res_index] = '*'          
+                # If the residue is not part of the consensus interface :
                 else:
-                    chain_istring[new_res_index] = '*'          
-            # If the residue is not part of the consensus interface :
-            else:
-                # If the residue does exist, we use a '-' dash
-                if old_res_index in self.chain_instances.S[chain_name].keys():
-                    chain_istring[new_res_index] = '-'
-                # Otherwise, we use a '_' for a missing residue
-                else:
-                    chain_istring[new_res_index] = '_'  
+                    # If the residue does exist, we use a '-' dash
+                    if old_res_index in self.chain_instances.S[chain_name].keys():
+                        chain_istring[new_res_index] = '-'
+                    # Otherwise, we use a '_' for a missing residue
+                    else:
+                        chain_istring[new_res_index] = '_'  
+            except:
+                
             if new_res_index == 483 and self.header['MISA_id'] == 'SARS-CoV-RBD-aligned_0' and chain_name == 'bound-2ajf-E':
                 pdb.set_trace()
             
@@ -675,7 +681,7 @@ class MISA:
                     if old_res_index >= (' ', windows_tuple[0], ' ') and old_res_index <= (' ', windows_tuple[1], ' '):
                         set_present_resids.add(old_res_index)
         old_resids = sorted(list(set_present_resids))
-        new_resids = [i for i in range(len(old_resids))]
+        self.residue_mapping.new_resids = [i for i in range(len(old_resids))]
         for chain_name in self.header['name']:
             self.residue_mapping.old2new[chain_name] = dict(zip(old_resids, new_resids))
             self.residue_mapping.new2old[chain_name] = dict(zip(new_resids, old_resids))
@@ -686,12 +692,7 @@ class MISA:
         self.residue_mapping.compute_renumbering(self.header['MISA_id'])
         
     
-    def create_all_istring(self):        
-        if self.need_MSA:
-            self.renumber_chains_for_MSA()
-        else:
-            self.renumber_chains_for_insertion_codes()
-        
+    def create_all_istring(self):                
         for chain_name in self.header['name']:
             self.create_one_istring(chain_name)
             
@@ -719,7 +720,17 @@ class MISA:
         
     def process(self):
         self.apply_windows()
-        self.interface_pool.compute_consensus_interface(self.interface_oneside) # Extract the consensus interface
+        if self.need_MSA:
+            self.renumber_chains_for_MSA() # Pay attention to renumber the extreme indexes
+            
+        else:
+            # Compute the chain_instances in the old_index
+            self.renumber_chains_for_insertion_codes()
+            # Renumber the chain_instances
+        # Include the mapping in the interface_oneside and in interface_pool, to work only in the new_index
+        # Create the Interface_strings
+        # Propagate in the rest of the code
+        self.interface_pool.compute_consensus_interface(self.interface_oneside, self.residue_mapping) # Extract the consensus interface
         header = self.chain_instances.fill_sequences(self.header['extreme_indexes'], self.header) # The header is filled with the resolution
         self.create_all_istring()
         if not self.need_MSA:
