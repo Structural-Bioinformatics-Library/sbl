@@ -287,6 +287,7 @@ class Residue_mapping:
         self.adir        = adir
         self.old2new     = defaultdict(dict) # old2new[chain_name]{old_res_index:new_index}
         self.new2old     = defaultdict(dict) # new2old[chain_name]{new_index:old_res_index}
+        set.all_resids # TODO for the computation of the istring
             
     def get_dic_sequence(self, pdbfile, chain_name):
         p = PDBParser(QUIET=True)
@@ -628,6 +629,7 @@ class MISA:
         if self.verbose in [1,3]:
             print('create i-string representation for %s' % chain_name)
         for new_res_index, old_res_index in self.residue_mapping.new2old[chain_name].items():
+            #TODO un set de tous les résidus présents pour le cas de l'alignement
             # If the residue is part of the consensus interface :
             if old_res_index in self.interface_pool.P.keys():
                 consensus_resname = self.interface_pool.P[old_res_index]
@@ -649,8 +651,7 @@ class MISA:
                     if old_res_index not in self.interface_oneside.I[chain_name].keys(): 
                         chain_istring['italic'].append(new_res_index)
                 else:
-                    chain_istring[new_res_index] = '*'
-                        
+                    chain_istring[new_res_index] = '*'          
             # If the residue is not part of the consensus interface :
             else:
                 # If the residue does exist, we use a '-' dash
@@ -659,6 +660,9 @@ class MISA:
                 # Otherwise, we use a '_' for a missing residue
                 else:
                     chain_istring[new_res_index] = '_'  
+            if new_res_index == 483 and self.header['MISA_id'] == 'SARS-CoV-RBD-aligned_0' and chain_name == 'bound-2ajf-E':
+                pdb.set_trace()
+            
                         
         self.interface_string.i_string[chain_name] = chain_istring    
             
@@ -769,6 +773,7 @@ class MISA_constructor:
         self.gather_chains_by_MISA_id()
         for MISA in self.all_MISA.values():
             MISA.process()
+        pdb.set_trace()
         return self.all_MISA
 
 
