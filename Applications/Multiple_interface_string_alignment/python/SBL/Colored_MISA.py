@@ -290,12 +290,16 @@ class cMISA_recorder: # Create the output files to record all the cMISA
                 marquer_partial_seq = "".join([' ' for i in range(n_dash)])
             index_list.append('<span style="color: black; -webkit-print-color-adjust: exact;">%s</span>' %(index_partial_seq))
             marquer_list.append('<span style="color: black; -webkit-print-color-adjust: exact;">%s</span>' %(marquer_partial_seq))
-
+            
+            
             # Then from ten to ten
             if ten_resid < end_resid:
                 for i in range(math.ceil((end_resid - ten_resid)/10)):
                     index_i             = ten_resid + i*10
-                    index_i_str         = self.get_old_index_str(cMISA, index_i)
+                    if cMISA.MISA.need_MSA:
+                        index_i_str     = str(index_i)
+                    else:
+                        index_i_str         = self.get_old_index_str(cMISA, index_i)
                     n_dash              = min(index_i + 10, end_resid) - index_i - len(index_i_str)
                     index_partial_seq   = "".join([index_i_str] + ['-' for i in range(n_dash)])
                     marquer_partial_seq = "".join(['|'] + [' ' for i in range(n_dash + len(index_i_str) - 1)])
