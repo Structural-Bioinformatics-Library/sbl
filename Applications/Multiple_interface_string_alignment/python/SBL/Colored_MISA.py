@@ -129,7 +129,7 @@ class cMISA_recorder: # Create the output files to record all the cMISA
     
     def get_ten_resid(self, cMISA, resid):
         if cMISA.MISA.need_MSA: # We display the indexing from the MSA
-            new_ten_resid = self.roundupperten(x)
+            ten_resid = self.roundupperten(resid)
         else: # We display the new indexing
             chain_name       = cMISA.MISA.header['name'][0] # All the chains have the same mapping
             old_index_resid = cMISA.MISA.residue_mapping.new2old[chain_name][resid]

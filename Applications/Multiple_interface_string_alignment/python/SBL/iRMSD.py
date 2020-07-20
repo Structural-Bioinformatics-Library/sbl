@@ -59,8 +59,7 @@ class ResSelector:
     ## Constraint on the residue : residue index has to be in the res_ids_interface
     def accept_residue(self, residue):
         """Verify if a residue sequence is in the interface"""
-        hetatm_flag, resseq, icode = residue.get_id()
-        if resseq in self.res_ids_interface:
+        if residue.get_id() in self.res_ids_interface:
             return 1
         else:
             return 0
@@ -156,7 +155,6 @@ class Extract_PDB_interface:
     ## Initialize the parser and create the output directory
     def __init__(self, MISA, rdir, verbose):
         self.MISA = MISA
-        self.res_ids_interface, self.sequence = list(MISA.interface_pool.P.keys()), list(MISA.interface_pool.P.values())
         self.rdir = rdir
         self.rfdir = "%s/pdb-files" % rdir
         for dirs in [self.rdir, self.rfdir]:
@@ -168,7 +166,8 @@ class Extract_PDB_interface:
     def only_interface(self, chain_name, wfile):
         parser = PDBParser()
         structure = parser.get_structure('struct', self.MISA.header['pdbfile'][chain_name] )
-        sel = ResSelector(self.MISA.header['chain'][chain_name], self.res_ids_interface)
+        res_ids_interface = [self.MISA.residue_mapping.new2old[chain_name][new_resid] for new_resid in self.MISA.interface_pool.P.keys()] 
+        sel = ResSelector(self.MISA.header['chain'][chain_name], res_ids_interface)
         io = PDBIO()
         io.set_structure(structure)
         ofile = "%s/%s-%s.pdb" % (self.rfdir, self.MISA.header['chain'][chain_name], self.MISA.header['pdbid'][chain_name] )
