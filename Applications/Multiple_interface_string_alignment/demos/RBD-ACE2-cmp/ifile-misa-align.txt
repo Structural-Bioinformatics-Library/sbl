@@ -1,0 +1,12 @@
+# Windows for SARS-CoV-1-ACE2
+[SARS-CoV-1-ACE2 (19, 83) (321,393)]
+
+./pdb/2ajf.pdb (A, E, SARS-CoV-RBD-aligned, bound-CoV-1) (B, A, SARS-CoV-1-ACE2, bound)
+./pdb/2ajf.pdb (A, F, SARS-CoV-RBD-aligned, bound-CoV-1) (B, B, SARS-CoV-1-ACE2, bound)
+./pdb/5x58.pdb (A, A, SARS-CoV-RBD-aligned, unbound-CoV-1) 
+./pdb/6crz.pdb (A, C, SARS-CoV-RBD-aligned, unbound-CoV-1)
+./pdb/6vxx.pdb (A, A, SARS-CoV-RBD-aligned, unbound-CoV-2)
+./pdb/6vyb.pdb (A, A, SARS-CoV-RBD-aligned, unbound-CoV-2) 
+./pdb/6m0j.pdb (A, E, SARS-CoV-RBD-aligned, bound-CoV-2) (D, A, SARS-CoV-2-ACE2, bound)
+./pdb/6lzg.pdb (A, B, SARS-CoV-RBD-aligned, bound-CoV-2) (D, A, SARS-CoV-2-ACE2, bound)
+
