@@ -418,9 +418,11 @@ class Chain_instances:
                     index = residue.id
                     if need_MSA:
                         index = residue_mapping.old2new[chain_name][index]
-                    if index >= min_id and index <= max_id :
-                        chain_residues[index] = Polypeptide.index_to_one(Polypeptide.three_to_index(residue.get_resname())) # present_res_names[(' ', 111, ' ')] = A
-                        
+                    try:
+                        if index >= min_id and index <= max_id :
+                            chain_residues[index] = Polypeptide.index_to_one(Polypeptide.three_to_index(residue.get_resname())) # present_res_names[(' ', 111, ' ')] = A
+                    except:
+                        pdb.set_trace()
             if len(chain_residues.keys()) == 0:
                 print('Error for %s' % str(header['name'][chain_name]), 'it will create error in the following calculations, please remove it from the ifile')
                 sys.exit()
@@ -749,7 +751,7 @@ class MISA:
             if self.need_MSA:
                 self.header['extreme_indexes'] = [min(all_min_indexes) , max(all_max_indexes)] # Correspond to the indexes after mapping
             else:
-                self.header['extreme_indexes'] = [(' ', min(all_min_indexes), ' ') , (' ', max(all_max_indexes), ' ')] # Correspond to the indexes before mapping
+                self.header['extreme_indexes'] = [min(all_min_indexes) , max(all_max_indexes)] # Correspond to the indexes before mapping
                     
         else:
             if self.verbose in [1,3]:

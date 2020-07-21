@@ -164,9 +164,12 @@ class Extract_PDB_interface:
 
     ## Create one pdb file
     def only_interface(self, chain_name, wfile):
-        parser = PDBParser()
-        structure = parser.get_structure('struct', self.MISA.header['pdbfile'][chain_name] )
-        res_ids_interface = [self.MISA.residue_mapping.new2old[chain_name][new_resid] for new_resid in self.MISA.interface_pool.P.keys()] 
+        parser            = PDBParser()
+        structure         = parser.get_structure('struct', self.MISA.header['pdbfile'][chain_name])
+        res_ids_interface = []
+        for new_resid in self.MISA.interface_pool.P.keys():
+            if new_resid in self.MISA.residue_mapping.new2old[chain_name].keys(): # If the residue is part of the chain:
+                res_ids_interface.append(new_resid)
         sel = ResSelector(self.MISA.header['chain'][chain_name], res_ids_interface)
         io = PDBIO()
         io.set_structure(structure)

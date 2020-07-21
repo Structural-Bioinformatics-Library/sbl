@@ -453,7 +453,7 @@ class Delta_ASA_color_engine(Default_color_engine):
         
     def apply_coloring_to_letter(self, MISA):
         for chain_name in MISA.header['name']:
-            for new_res_index in MISA.residue_mapping.old2new[chain_name].values():
+            for new_res_index in MISA.residue_mapping.new_resids:
                 color = self.color_letter(MISA.coloring_value[chain_name][new_res_index], MISA.header['bound'][chain_name])
                 MISA.interface_string.i_string[chain_name][new_res_index] = '<span style="color: %s; -webkit-print-color-adjust: exact;">%s</span>' % (color,MISA.interface_string.i_string[chain_name][new_res_index])
                 if new_res_index in MISA.interface_string.i_string[chain_name]['italic'] :
