@@ -84,7 +84,7 @@ class MISA_preprocessor:
                         re_subwindow    = re.compile("(\d+)[\s\-\,]+(\d+)")
                         for subwindows in list_subwindows: # 'begin_idx_1, end_idx_1'
                             (begin_idx, end_idx) = (int(re_subwindow.search(subwindows).group(1)), int(re_subwindow.search(subwindows).group(2)))
-                            windows[MISA_id_window].append(((begin_idx) , (end_idx)))
+                            windows[MISA_id_window].append(((' ', begin_idx, ' ') , (' ', end_idx, ' ')))
                     else: # Either a window spec, or an intervor spec on a line
                         pdbfile_match = re.findall("^[\w\/\.\-\_]+", line) # Handle blank lines
                         if len(pdbfile_match) > 0:
@@ -341,14 +341,14 @@ class Residue_mapping:
                     except: # Maybe the problem might come from an insertion
                         print("Problem for chain %s at position %i : the residue %s doesn't match its counterpart in the alignment file %s at the index %i " % (record.id, old_index[non_zero_resid], afile, i))
                         pass
-                    self.new2old[record.id][i] = old_index[non_zero_resid]
-                    self.old2new[record.id][old_index[non_zero_resid]] = i 
+                    self.new2old[record.id][(' ', i, ' ')] = old_index[non_zero_resid]
+                    self.old2new[record.id][old_index[non_zero_resid]] = (' ',i, ' ') 
                     non_zero_resid += 1
                 #else:
                     #self.new2old[record.id][i] = -1
                     #self.old2new[record.id][-1].append(i)
-                self.new_resids.add(i)
-        self.new_resids = list(self.new_resids)
+                self.new_resids.add((' ', i, ' '))
+        self.new_resids = sorted(list(self.new_resids))
 
 
     def compute_MSA(self, MISA_id, chains_to_map):
@@ -405,7 +405,7 @@ class Chain_instances:
         self.verbose = verbose
         
         
-    def fill_sequences(self, header, need_MSA, residue_mapping=None):
+    def fill_sequences(self, header, need_MSA, residue_mapping):
         min_id, max_id = header['extreme_indexes'] # extreme_indexes = ( (' ', X, ' '), (' ', Y, ' '))
         for chain_name, pdbfile in header['pdbfile'].items():
             if self.verbose in [1,3]:
@@ -415,10 +415,9 @@ class Chain_instances:
             structure = p.get_structure('structure', pdbfile)
             for residue in Selection.unfold_entities(structure[0][header['chain'][chain_name]], 'R'):
                 if residue.id[0] == ' ': # Not an hetero residue
-                    if need_MSA: # new index
-                        index = residue_mapping.old2new[chain_name][residue.id]
-                    else: # old index
-                        index = residue.id
+                    index = residue.id
+                    if need_MSA:
+                        index = residue_mapping.old2new[chain_name][index]
                     if index >= min_id and index <= max_id :
                         chain_residues[index] = Polypeptide.index_to_one(Polypeptide.three_to_index(residue.get_resname())) # present_res_names[(' ', 111, ' ')] = A
                         
@@ -720,26 +719,28 @@ class MISA:
         self.interface_string.i_string[chain_name] = chain_istring    
             
     
+    ## In the absence of an MSA, trivial alignment is applied so that the same operating pipeline can be applied in both cases (with and without MSA).
     def compute_mapping_no_MSA(self):
-        set_present_resids = set([]) # All the present residues
         for chain_name in self.header['name']:
-            for old_res_index in self.chain_instances.S[chain_name].keys():
+            present_resids = []
+            for res_index in self.chain_instances.S[chain_name].keys():
                 for windows_tuple in self.header['windows']:
-                    if old_res_index >= windows_tuple[0] and old_res_index <= windows_tuple[1]:
-                        set_present_resids.add(old_res_index)
-        old_resids = sorted(list(set_present_resids))
-        self.residue_mapping.new_resids = [i for i in range(len(old_resids))]
-        for chain_name in self.header['name']:
-            self.residue_mapping.old2new[chain_name] = dict(zip(old_resids, self.residue_mapping.new_resids))
-            self.residue_mapping.new2old[chain_name] = dict(zip(self.residue_mapping.new_resids, old_resids))
+                    if res_index >= windows_tuple[0] and res_index <= windows_tuple[1]:
+                        present_resids.append(res_index)
+                        self.residue_mapping.new_resids.add(res_index)
+            self.residue_mapping.old2new[chain_name] = dict(zip(present_resids, present_resids))
+            self.residue_mapping.new2old[chain_name] = dict(zip(present_resids, present_resids))
+        self.residue_mapping.new_resids = sorted(list(self.residue_mapping.new_resids))
+                
     
-    
+    ## Computes the mapping for each chain between the index of its residues in the MSA and the index in the PDB file
     def compute_mapping_MSA(self):
         self.residue_mapping.compute_MSA(self.header['MISA_id'], self.header['name'])
         self.residue_mapping.compute_maping(self.header['MISA_id'])
-
         
         
+    
+    ##
     def apply_windows(self):
         if self.header['windows'] != None:
             if self.verbose in [1,3]:
@@ -749,13 +750,6 @@ class MISA:
                 self.header['extreme_indexes'] = [min(all_min_indexes) , max(all_max_indexes)] # Correspond to the indexes after mapping
             else:
                 self.header['extreme_indexes'] = [(' ', min(all_min_indexes), ' ') , (' ', max(all_max_indexes), ' ')] # Correspond to the indexes before mapping
-                
-                # The windows are reformated in the formalism of a residue id : (het, index, insertion_code) : (' ', index, ' ')
-                reformated_windows = []
-                for subwindows in self.header['windows']:
-                    new_subwindows = ((' ', subwindows[0], ' '), (' ', subwindows[1], ' '))
-                    reformated_windows.append(new_subwindows)
-                self.header['windows'] = reformated_windows
                     
         else:
             if self.verbose in [1,3]:
@@ -800,20 +794,16 @@ class MISA:
         # Control that there is at least one bound chain
         # Problem with the insertion codes if they don't exist in other structures
         if self.need_MSA:
-            self.compute_mapping_MSA() # Pay attention to map the extreme indexes
-            self.apply_windows()
-            self.chain_instances.fill_sequences(self.header, self.need_MSA, self.residue_mapping)
-        else :
-            self.apply_windows()
-            self.chain_instances.fill_sequences(self.header, self.need_MSA)
+            self.compute_mapping_MSA() 
+        self.apply_windows()
+        self.chain_instances.fill_sequences(self.header, self.need_MSA, self.residue_mapping)
+        if not self.need_MSA:
             self.compute_mapping_no_MSA()
-            self.chain_instances.apply_mapping(self.residue_mapping)
-            self.map_windows_no_MSA()
-        
+
+        self.record_interfaces()        
         self.interface_oneside.apply_mapping(self.residue_mapping)
         self.interface_pool.compute_consensus_interface(self.interface_oneside, self.residue_mapping) # Extract the consensus interface
         self.create_all_istring()
-        self.record_interfaces()
     
         
     ## @}

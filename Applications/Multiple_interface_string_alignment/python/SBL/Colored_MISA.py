@@ -128,16 +128,7 @@ class cMISA_recorder: # Create the output files to record all the cMISA
         return x if x % 10 == 0 else x + 10 - x % 10
     
     def get_ten_resid(self, cMISA, resid):
-        if cMISA.MISA.need_MSA: # We display the indexing from the MSA
-            ten_resid = self.roundupperten(resid)
-        else: # We display the new indexing
-            chain_name       = cMISA.MISA.header['name'][0] # All the chains have the same mapping
-            old_index_resid = cMISA.MISA.residue_mapping.new2old[chain_name][resid]
-            old_ten_resid   = (' ', self.roundupperten(old_index_resid[1]), ' ')
-            try:
-                ten_resid = cMISA.MISA.residue_mapping.old2new[chain_name][old_ten_resid]
-            except:
-                ten_resid = max(cMISA.MISA.residue_mapping.old2new[chain_name].values()) + 1 # If the upper ten resid doesn't exist, we return a upper bound for the resid value
+        ten_resid = (' ', self.roundupperten(resid[1]), ' ')
         return ten_resid
 
             
@@ -167,11 +158,12 @@ class cMISA_recorder: # Create the output files to record all the cMISA
         if self.verbose in [1,3]:
             print('translate sequence from %s to html string' % chain_name)
         new_sequence = []
-        for new_res_index in range(begin_resid, end_resid):
-            try:
-                new_sequence.append(cMISA.MISA.interface_string.i_string[chain_name][new_res_index])
-            except:
-                pdb.set_trace()
+        for resid in cMISA.MISA.residue_mapping.new_resids:
+            if resid >= begin_resid and resid < end_resid:
+                try:
+                    new_sequence.append(cMISA.MISA.interface_string.i_string[chain_name][resid])
+                except:
+                    pdb.set_trace()
         new_sequence.append('\n')
         return "".join(new_sequence)
     
@@ -234,18 +226,16 @@ class cMISA_recorder: # Create the output files to record all the cMISA
         self.generate_html_pdf(cMISA, dic_between_space, len_align)
 
 
-    # Return the old index (str), eventually containing the insertion code, of the residue
-    def get_old_index_str(self, cMISA, new_res_index):
-        chain_name    = cMISA.MISA.header['name'][0] # This function is only used for the chains that don't need a MSA : they have all the same renumbering
-        old_res_index = cMISA.MISA.residue_mapping.new2old[chain_name][new_res_index]
-        if old_res_index[2] == ' ':
-            return str(old_res_index[1])
+    # Return the index in string mode
+    def get_index_str(self, cMISA, res_index):
+        if res_index[2] == ' ':
+            return str(res_index[1])
         else:
-            return str(old_res_index[1]) + old_res_index[2]
+            return str(res_index[1]) + res_index[2]
         
     ## Display a block of i-string alignment from a beginning index (begin_resid) up to an end index (end_resid)
     def create_block_sequences(self, cMISA, dic_between_space, begin_resid, end_resid, display_names=True):
-        
+        end_resid = (' ', end_resid[1] + 1, ' ')
         html_sequence = []
         # Display of the record sequences
         to_print_record_names = set(chain_name for chain_name in cMISA.MISA.header['name']) - set([chain_name for list_equal_chains in cMISA.equal_chains.values() for chain_name in list_equal_chains])
@@ -263,29 +253,24 @@ class cMISA_recorder: # Create the output files to record all the cMISA
         html_sequence.append("\n")
 
         html_index = []
-        if cMISA.MISA.need_MSA:
-            begin_resid_str = str(begin_resid)
-            
-        if not cMISA.MISA.need_MSA: # We display the original numbering
-            begin_resid_str = self.get_old_index_str(cMISA, begin_resid)
+        begin_resid_str = self.get_index_str(cMISA, begin_resid)
 
         if self.verbose in [1,3]:
             print('Create one block of sequences for %s' % cMISA.MISA.header['MISA_id'])        
- 
         # Display of the index
         index_list, marquer_list = [], [] # To indicate the index from 1 residue out of ten, and point him with a '|'
-        if end_resid < begin_resid + len(begin_resid_str):
+        if end_resid[1] < begin_resid[1] + len(begin_resid_str):
             sequence_str, marquer_str = "",""
         else:
             #ten_resid = self.roundupperten(begin_resid)
             ten_resid = self.get_ten_resid(cMISA, begin_resid)
             # From begin_resid to first ten
-            if ten_resid - begin_resid >= len(begin_resid_str):
-                n_dash              = ten_resid - begin_resid - len(begin_resid_str)
+            if ten_resid[1] - begin_resid[1] >= len(begin_resid_str):
+                n_dash              = ten_resid[1] - begin_resid[1] - len(begin_resid_str)
                 index_partial_seq   = "".join([begin_resid_str] + ['-' for i in range(n_dash)])
                 marquer_partial_seq = "".join(['|'] + [' ' for i in range(n_dash + len(begin_resid_str) - 1)])
             else:
-                n_dash              = ten_resid - begin_resid
+                n_dash              = ten_resid[1] - begin_resid[1]
                 index_partial_seq   = "".join(['-' for i in range(n_dash)])
                 marquer_partial_seq = "".join([' ' for i in range(n_dash)])
             index_list.append('<span style="color: black; -webkit-print-color-adjust: exact;">%s</span>' %(index_partial_seq))
@@ -294,13 +279,10 @@ class cMISA_recorder: # Create the output files to record all the cMISA
             
             # Then from ten to ten
             if ten_resid < end_resid:
-                for i in range(math.ceil((end_resid - ten_resid)/10)):
-                    index_i             = ten_resid + i*10
-                    if cMISA.MISA.need_MSA:
-                        index_i_str     = str(index_i)
-                    else:
-                        index_i_str         = self.get_old_index_str(cMISA, index_i)
-                    n_dash              = min(index_i + 10, end_resid) - index_i - len(index_i_str)
+                for i in range(math.ceil((end_resid[1] - ten_resid[1])/10)):
+                    index_i             = (' ', ten_resid[1] + i*10, ' ')
+                    index_i_str         = self.get_index_str(cMISA, index_i)
+                    n_dash              = min(index_i[1] + 10, end_resid[1]) - index_i[1] - len(index_i_str)
                     index_partial_seq   = "".join([index_i_str] + ['-' for i in range(n_dash)])
                     marquer_partial_seq = "".join(['|'] + [' ' for i in range(n_dash + len(index_i_str) - 1)])
                     index_list.append('<span style="color: black; -webkit-print-color-adjust: exact;">%s</span>' %(index_partial_seq))
@@ -325,12 +307,12 @@ class cMISA_recorder: # Create the output files to record all the cMISA
         html_body = [] # ['line1', 'line2', ..., 'lineN'] To concatenate the corresponding lines together, before gluing all of them together
         for i,subwindow in enumerate(cMISA.MISA.header['windows']):
             if i == 0:
-                new_html_string = self.create_block_sequences(cMISA, dic_between_space, subwindow[0], subwindow[1]+1)
+                new_html_string = self.create_block_sequences(cMISA, dic_between_space, subwindow[0], subwindow[1])
                 # First iteration : we initialize html_body
                 html_body = new_html_string.split('\n')
             else:
                 display_names = False # As the different rows are concatenated, we don't want to have the name of each row for each subwindow. Thus, display_names = False.
-                new_html_string = self.create_block_sequences(cMISA, dic_between_space, subwindow[0], subwindow[1]+1, display_names)
+                new_html_string = self.create_block_sequences(cMISA, dic_between_space, subwindow[0], subwindow[1], display_names)
                 # We concatenate the corresponding lines together
                 html_body = [html_body[i] + spacing_between_subwindow + new_html_string.split('\n')[i] for i in range(len(html_body))]
         html_body_string = "\n".join(html_body) # Each line from html_body is separated by '\n'
@@ -348,11 +330,11 @@ class cMISA_recorder: # Create the output files to record all the cMISA
         # Splitted sequence display, for printing purpose
         html_one_coloring = [header]
         for subwindow in cMISA.MISA.header['windows']:
-            begin_resid, end_resid = subwindow[0],min(subwindow[0] + len_align, subwindow[1]+1) # Portion of sequence currently translated
-            for portion in range( math.ceil(((subwindow[1]+1)-subwindow[0]) / len_align) ):
+            begin_resid, end_resid = subwindow[0],min((' ', subwindow[0][1] + len_align, ' '), subwindow[1]) # Portion of sequence currently translated
+            for portion in range( math.ceil((subwindow[1][1] + 1 -subwindow[0][1]) / len_align) ):
                 html_one_coloring.append(self.create_block_sequences(cMISA, dic_between_space, begin_resid, end_resid))
-                begin_resid += len_align
-                end_resid    = min(end_resid + len_align, subwindow[1]+1)
+                begin_resid  = (' ', begin_resid[1] + len_align, ' ')
+                end_resid    = min((' ', end_resid[1] + len_align, ' '), (' ', subwindow[1][1], ' '))
         html_one_coloring.append(ender)
         
         """
