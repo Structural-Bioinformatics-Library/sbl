@@ -27,10 +27,10 @@ from Bio.PDB import *
 # To filter the atoms from the new .pdb file
 
 ##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::iRMSD::ResSelector,
-##                            Allow to select only the wanted residues (those in res_ids_interface) from the wanted chain (MISA_id)
+##                            Allow to select only the wanted residues (those in shared_interface_resids) from the wanted chain (MISA_id)
 ##                            Input parameters:
 ##                              - MISA_id (str) (example : 'rbd')
-##                              - res_ids_interface (list of int) List of the indexes from the residues at the interface (example : [417, 420 ...]
+##                              - shared_interface_resids (list of int) List of the indexes from the residues at the interface (example : [417, 420 ...]
 ##                            Output :
 ##                              - 1 if the residue is accepted, 0 otherwise
 ##                       }
@@ -39,9 +39,9 @@ class ResSelector:
     ## @{
     
     ## Initialize the constraints 
-    def __init__(self, MISA_id, res_ids_interface):
+    def __init__(self, MISA_id, shared_interface_resids):
         self.MISA_id = MISA_id # 'A'
-        self.res_ids_interface = res_ids_interface # [417, 455, ... ]
+        self.shared_interface_resids = shared_interface_resids # [417, 455, ... ]
     
     ## Constraint on the model
     def accept_model(self, model):
@@ -56,10 +56,10 @@ class ResSelector:
         else:
             return 0
 
-    ## Constraint on the residue : residue index has to be in the res_ids_interface
+    ## Constraint on the residue : residue index has to be in the shared_interface_resids
     def accept_residue(self, residue):
         """Verify if a residue sequence is in the interface"""
-        if residue.get_id() in self.res_ids_interface:
+        if residue.get_id() in self.shared_interface_resids:
             return 1
         else:
             return 0
@@ -138,7 +138,7 @@ class Plot_tools:
 
 ####################################################################
 
-##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::iRMSD::Extract_PDB_interface,
+##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::iRMSD::Extract_shared_PDB_interface,
 ##                            Creates, for each Chain_record_for_interface_string of a MISA_id_group_processor (MIGP), a new PDB file containing the interface atoms extracted/found in the Chain_record_for_interface_string (see Multiple_interface_string_alignment.py)
 ##                            Input parameters:
 ##                              - MISA (Multiple_interface_string_alignment.MISA_id_group_processor) Gathering of all the homologous chains, corresponding to one MISA_id
@@ -147,30 +147,39 @@ class Plot_tools:
 ##                            Output:
 ##                              - PDB files in the repository rdir
 ##                       }
-class Extract_PDB_interface:
+class Extract_shared_PDB_interface:
     
     ## \name
     ## @{
     
     ## Initialize the parser and create the output directory
-    def __init__(self, MISA, rdir, verbose):
-        self.MISA = MISA
-        self.rdir = rdir
-        self.rfdir = "%s/pdb-files" % rdir
+    def __init__(self, MISA, rdir, pair_chain_name, verbose):
+        self.MISA            = MISA
+        self.rdir            = rdir
+        self.rfdir           = "%s/pdb-files" % rdir
+        self.pair_chain_name = pair_chain_name # [chain_name_1, chain_name_2] for which we will compute the lRMSD
         for dirs in [self.rdir, self.rfdir]:
             if not os.path.exists(dirs): os.system("mkdir %s" % dirs)
-        self.p = PDBParser(PERMISSIVE=1,QUIET=True)
-        self.verbose = verbose
+        self.p               = PDBParser(PERMISSIVE=1,QUIET=True)
+        self.verbose         = verbose
+
+
+    ## Filter the shared residues at the interface:
+    def filter_shared_interface(self):
+        shared_interface_resids = {self.pair_chain_name[0]:[], self.pair_chain_name[1]:[]} # A dictionnary containing for each chain the old_index of the residues at the shared interface
+        for new_resid in self.MISA.interface_pool.P.keys():
+            if (new_resid in self.MISA.residue_mapping.new2old[self.pair_chain_name[0]].keys()) and (new_resid in self.MISA.residue_mapping.new2old[self.pair_chain_name[1]].keys()): # If the residue is part of both chain interfaces:
+                shared_interface_resids[self.pair_chain_name[0]] = self.MISA.residue_mapping.new2old[pair_chain_name[0]][new_resid]
+                shared_interface_resids[self.pair_chain_name[1]] = self.MISA.residue_mapping.new2old[pair_chain_name[1]][new_resid]
+        return shared_interface_resids
+    
 
     ## Create one pdb file
     def only_interface(self, chain_name, wfile):
         parser            = PDBParser()
         structure         = parser.get_structure('struct', self.MISA.header['pdbfile'][chain_name])
-        res_ids_interface = []
-        for new_resid in self.MISA.interface_pool.P.keys():
-            if new_resid in self.MISA.residue_mapping.new2old[chain_name].keys(): # If the residue is part of the chain:
-                res_ids_interface.append(new_resid)
-        sel = ResSelector(self.MISA.header['chain'][chain_name], res_ids_interface)
+        
+        sel = ResSelector(self.MISA.header['chain'][chain_name], shared_interface_resids)
         io = PDBIO()
         io.set_structure(structure)
         ofile = "%s/%s-%s.pdb" % (self.rfdir, self.MISA.header['chain'][chain_name], self.MISA.header['pdbid'][chain_name] )
@@ -193,7 +202,7 @@ class Extract_PDB_interface:
     ## @}
     
 
-##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::iRMSD::Compute_interface_lRMSD_for_pairs,
+##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::iRMSD::Compute_interface_lRMSD_one_pair,
 ##                            Given a list of Chain_record_for_interface_string, computes the interface lRMSD for each pair.
 ##                            Input parameters:
 ##                              - len_ref (int) Number of residues implicated in the interface in the consensus sequence
@@ -208,7 +217,7 @@ class Extract_PDB_interface:
 ##                              - Dendrogram on the lRMSD, showing the hierarchical clustering between the structures
 ##                       }
 
-class Compute_interface_lRMSD_for_pairs:
+class Compute_interface_lRMSD_one_pair:
     
     ## \name Initialize, create mandatory output repositories and read the .PDB files
     ## @{
@@ -351,15 +360,20 @@ class Create_And_Compute_iRMSD:
         self.prefix = prefix # Prefix for output filenames
         self.verbose = verbose # (int) between 0 and 3
         self.p = p # (str) between '1' and '5'
+        
+    
+    def extract_interface_and_compute_lRMSD_all_pairs(self):
+        for pair_chain_name in itertools.combinations(self.MISA.header['name'] , 2):
+            interface_extracter = Extract_shared_PDB_interface(self.MISA, self.rdir, pair_chain_name, self.verbose)
+            interface_extracter.create_pdb_files()
+            rmsd_computer = Compute_interface_lRMSD_one_pair(self.rdir, self.MISA, self.prefix, self.verbose, self.p)
+            rmsd_computer.compute_rmsd()
 
     ## Global run for the calculation of the iRMSD
     def run(self):
         if len(self.MISA.header['chain']) > 1: # More than 1 Chain_record_for_interface_string are necessary to compute a distance matrix
-            interface_extracter = Extract_PDB_interface(self.MISA, self.rdir, self.verbose)
-            interface_extracter.create_pdb_files()
-            len_interface = len(self.MISA.interface_pool.P.keys())
-            rmsd_computer = Compute_interface_lRMSD_for_pairs(len_interface, self.rdir, self.MISA, self.prefix, self.verbose, self.p)
-            rmsd_computer.compute_rmsd()
+            self.extract_interface_and_compute_lRMSD_all_pairs()
+            
         else:
             if self.verbose in [1,2,3]:
                 print('No i-RMSD computed for %s, because more than 1 Chain_record_for_interface_string is necessary to compute a distance' % self.MISA.header['MISA_id']) 
