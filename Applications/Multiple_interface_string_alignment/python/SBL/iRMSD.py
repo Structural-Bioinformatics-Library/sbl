@@ -204,8 +204,7 @@ class Extract_shared_PDB_interface:
                 except:
                     pdb.set_trace()
         with open(ofile, 'w') as new_pdbfile:
-            ofile.write("".join(new_lines))
-        pdb.set_trace()
+            new_pdbfile.write("".join(new_lines))
         
                 
     ## Create all the pdb files
@@ -213,10 +212,12 @@ class Extract_shared_PDB_interface:
         if self.verbose in [1,3]:
             print('Creating new pdb files for the computing of the iRMSD')
         shared_interface_resids = self.filter_shared_interface()
-        print(shared_interface_resids)
+        pair_of_files           = []
         for chain_name in self.pair_of_chains:
             ofile = self.write_interface_PDB_file(chain_name, shared_interface_resids)
             self.renumber_interface_PDB_file(chain_name, ofile)
+            pair_of_files.append(ofile)
+        return pair_of_files
         
 
     ## @}
@@ -259,8 +260,8 @@ class Compute_interface_lRMSD:
         self.distance_matrices  = {} # self.distance_matrices[grainmode] = np.array(N,N)
         self.alignment_matrices = {}
         for grainmode in [0,1,2]:
-            self.distance_matrices[grainmode] = np.zeros((len(labels), len(labels)))
-            self.distance_matrices[grainmode] = np.zeros((len(labels), len(labels)))
+            self.distance_matrices[grainmode]  = np.zeros((len(labels), len(labels)))
+            self.alignment_matrices[grainmode] = np.zeros((len(labels), len(labels)))
 
 
     ## @}
@@ -332,17 +333,18 @@ class Compute_interface_lRMSD:
 
         lrmsd, alignment_size = self.run_for_files(pair_of_files[0], pair_of_files[1], grainmode)
         i,j = self.MISA.header['name'].index(pair_of_chains[0]), self.MISA.header['name'].index(pair_of_chains[1])
-        self.distance_matrices[grainmode][i][j], self.distance_matrices[grainmode][i][j]   = lrmsd, lrmsd
-        self.alignment_matrices[grainmode][i][j], self.alignment_matrices[grainmode][i][j] = alignment_size, alignment_size
+        self.distance_matrices[grainmode][i][j], self.distance_matrices[grainmode][j][i]   = lrmsd, lrmsd
+        self.alignment_matrices[grainmode][i][j], self.alignment_matrices[grainmode][j][i] = alignment_size, alignment_size
         if i== j:
             self.distance_matrices[i][i] = 0 # Sometimes, it's 10e-15, which is a problem for the dendrogram...
 
     def record_output_matrices(self):
+        labels = self.MISA.header['name']
         for grainmode in [0, 1, 2]:
             title = "%s-%s_interface_with_grainmode_%s_with_%s_residues_ref" % (self.prefix, self.MISA.header['MISA_id'], str(grainmode), str(len(self.MISA.interface_pool.P.keys())))
-            Plot_tools.record_matrix_as_heatmap(title, distance_matrix, labels, "%s/%s" %(self.rdir,self.rmdir), self.verbose)
-            Plot_tools.record_matrix_as_heatmap(title, alignment_matrix, labels, "%s/%s" % (self.rdir,self.radir), self.verbose, fmt='g')
-            self.plot_dendrogram(title, distance_matrix, labels.copy(),method='average')
+            Plot_tools.record_matrix_as_heatmap(title, self.distance_matrices[grainmode], labels, "%s/%s" %(self.rdir,self.rmdir), self.verbose)
+            Plot_tools.record_matrix_as_heatmap(title, self.alignment_matrices[grainmode], labels, "%s/%s" % (self.rdir,self.radir), self.verbose, fmt='g')
+            self.plot_dendrogram(title, self.distance_matrices[grainmode], labels.copy(),method='average')
     ## @}
 
 ##################################################################################
