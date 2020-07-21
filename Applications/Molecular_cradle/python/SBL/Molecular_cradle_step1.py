@@ -8,6 +8,7 @@ import pandas as pd
 import shutil #python 3
 #import distutils.spawn #python 2
 from os.path import expanduser # Accessing environment variable
+from multiprocessing import Pool
 
 from SBL import Molecular_cradle_utils_dendogram
 from Molecular_cradle_utils_dendogram import *
@@ -90,10 +91,15 @@ class Cradle_step1:
     def get_pdbid(self, pdb):
         re_name = self.re_pdb_info.search(pdb)
         pdbname = re_name.group(2)
-        index = self.info_pdb.loc[self.info_pdb['pdb'] == pdbname].index.item() #TODO ajouter un check pour au cas ou le pdb n'est pas dans le tableau
-        protein_name = self.info_pdb.loc[self.info_pdb['pdb'] == pdbname, 'protein'].iloc[0].upper()
-        chains = self.info_pdb.loc[self.info_pdb['pdb'] == pdbname, 'chains'].iloc[0]
-        return pdbname, protein_name, chains
+        if pdbname in list(self.info_pdb['pdb']):
+            index = self.info_pdb.loc[self.info_pdb['pdb'] == pdbname].index.item() 
+            protein_name = self.info_pdb.loc[self.info_pdb['pdb'] == pdbname, 'protein'].iloc[0].upper()
+            chains = self.info_pdb.loc[self.info_pdb['pdb'] == pdbname, 'chains'].iloc[0]
+            return pdbname, protein_name, chains
+        else:
+            print('Input Error: PDB %s was not specified in input file "%s". Please, add the missing pdb, and start over again.' % (pdbname, self.m_options.m_csv_file_info))
+            sys.exit()
+            
 
     # Find all pdb fils in the input folder and list it
     def load_pdb_files(self, idir):
@@ -105,17 +111,17 @@ class Cradle_step1:
         return files
 
     # prepare the command line to compare the chain of f and g in chain configs ccA_f and ccA_g
-    def prep_run_cmd_for_two_chains(self, path, f, g, spec_f, spec_g, chain_f, chain_g, pdbname_f, pdbname_g, protein_type):
+    def prep_run_cmd_for_two_chains(self, infos):
+        #unpack all needed informations from tuple infos.
+        path, f, pdbname_f, chain_f, spec_f, g, pdbname_g, chain_g, spec_g, protein_type = infos
         # we create the command line for sbl-lrmsd-flexible-proteins.exe
         output_name = "-o%s/%s_%s_vs_%s_%s" % (path, pdbname_f, chain_f, pdbname_g, chain_g)
         # executable
         if protein_type == 'same':
-#            exe_sbl = distutils.spawn.find_executable("sbl-structural-motifs-chains-conformations.exe") #python2
             exe_sbl = shutil.which("sbl-rmsd-flexible-conformations.exe") #python3
             if not exe_sbl:
                 sys.exit("Exe not found")
         else:
-#            exe_sbl = distutils.spawn.find_executable("sbl-rmsd-flexible-proteins-%s.exe" % (self.options.edir, self.options.exe)) #python2
             exe_sbl = shutil.which("sbl-rmsd-flexible-proteins-%s.exe" % self.m_options.m_exe_type) #python3
             if not exe_sbl:
                 sys.exit("Exe not found")
@@ -129,57 +135,59 @@ class Cradle_step1:
         step1_analysis_dendogram_builder_options = Cradle_utils_dendogram_options(path, cluster, linkage)
         step1_analysis_dendogram_builder = Dendogram_loader(step1_analysis_dendogram_builder_options)
         step1_analysis_dendogram_builder.run()
-        
 
+    # get information needed for a run from filename and get_pdbid(). Returns a tuple with (path in which the data will be stored, first filename, first pdbname, first chain_id, first specfile, second filename, second pdbname, second chain_id, second specfile and protein type)
+    def prep_run_info(self, path, filename_f, filename_g, domain):
+        input_info_protein_f = self.get_pdbid(filename_f)
+        input_info_protein_g = self.get_pdbid(filename_g)
+        if input_info_protein_f[1] == input_info_protein_g[1]:
+            protein_type = 'same'
+        else:
+            protein_type = 'different'        
+        for chain_id_f in input_info_protein_f[2]:
+            specfile_f = self.get_labels_spec_for_chain(input_info_protein_f[1], chain_id_f, domain)
+            for chain_id_g in input_info_protein_g[2]:
+                specfile_g = self.get_labels_spec_for_chain(input_info_protein_g[1], chain_id_g, domain)
+
+                self.all_needed_info.append((path, filename_f, input_info_protein_f[0],chain_id_f, specfile_f, filename_g, input_info_protein_g[0], chain_id_g, specfile_g, protein_type))
+        
 
     def process(self):
         initial_path = os.getcwd()
         files = self.load_pdb_files(self.m_options.m_idir)
         files.sort()
-        #for filename in files:
         z = 0
         # Iteration over specfile/domain
         while z < len(self.domains):
             print(self.domains[z])
             newpath = '%s' % self.domains[z]
+            
             if self.m_options.m_worflow in ['both', 'computation']: 
+            # Start distance computation
+            # Check if folder exist in order to avoid overwriting existing data
                 if not os.path.exists(newpath):
                     os.makedirs(newpath)
                 else:
                     print('This folder already exist.')
-                    sys.exit()
-                #os.chdir(newpath)
+                    sys.exit()                
+                
+                # get needed information for every file before running exe
+                self.all_needed_info = []
+                for i in range(0, len(files)):
+                    f = files[i][:-1] # [:-1] in order to remove '\n'
+                    for j in range(i, len(files)):
+                        g = files[j][:-1] # [:-1] in order to remove '\n'
+                        info_proteins = self.prep_run_info(newpath, f, g, self.domains[z])
                 
                 print('Start pairwise distance computation for %s' % self.domains[z])
-                for i in range(0, len(files)): #TODO paralleliser
-                #for i in range(0, 2):#len(files)): #TODO paralleliser
-                    f = files[i][:-1] # [:-1] in order to remove '\n'
-                    pdbname_f = self.get_pdbid(f)[0]
-                    protein_name_f = self.get_pdbid(f)[1]
-                    chains_f = self.get_pdbid(f)[2]
-                    for chain_f in chains_f:
-                        spec_f = self.get_labels_spec_for_chain(protein_name_f, chain_f, self.domains[z])
-                        for j in range(i, len(files)):
-                        #for j in range(i, 2):
-                            g = files[j][:-1] # [:-1] in order to remove '\n'
-                            pdbname_g = self.get_pdbid(g)[0]
-                            protein_name_g = self.get_pdbid(g)[1]
-                            chains_g = self.get_pdbid(g)[2]
-                            if protein_name_f == protein_name_g:
-                                protein_type = 'same'
-                            else:
-                                protein_type = 'different'
-                            for chain_g in chains_g:
-                                spec_g = self.get_labels_spec_for_chain(protein_name_g, chain_g, self.domains[z])
-                                cmd_cc = self.prep_run_cmd_for_two_chains(newpath, f, g, spec_f, spec_g, chain_f, chain_g, pdbname_f, pdbname_g, protein_type)
+                pool = Pool()
+                cmd_cc = pool.map(self.prep_run_cmd_for_two_chains, self.all_needed_info) # launch exe in parallel
+                print('Computation for %s done.' % self.domains[z])
                                 
                 if self.m_options.m_worflow == 'both':
                     self.analysis(newpath, self.m_options.m_cluster_file, self.m_options.m_linkage)
-            #step1_analysis_dendogram_builder_options = Cradle_utils_dendogram_options(newpath, self.m_options.m_cluster_file)
-            #step1_analysis_dendogram_builder = Dendogram_loader(step1_analysis_dendogram_builder_options)
-            #step1_analysis_dendogram_builder.run()
+
             elif self.m_options.m_worflow == "analysis":
-                #os.chdir(newpath)
                 self.analysis(newpath, self.m_options.m_cluster_file, self.m_options.m_linkage)                
             
             os.chdir(initial_path)

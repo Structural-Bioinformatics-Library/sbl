@@ -125,16 +125,22 @@ class Dendogram_loader:
 
         self.re_rmsd_type = re.compile("(full_matrix_)(l?)(rmsd)(w?)(_)(\w+)(.csv)")
 
+    def read_chack_color_map(self):
+        df = pd.read_csv(self.m_options.m_cluster_file, sep= ';', header = 0, index_col=False)
+        if 'black' in list(df['color']): # check whether default color "black" was used by user
+            print('Color setting error : You set "black" as a color for one of your cluster in the color map file (%s). As it is the default color for "no assigned cluster", choose an other color and start over again.')
+            sys.exit()
+        else:
+            return df
     # Build a color map: for every protein chain a color name is associated. This is an optional argument which latter will be used to color labels in a dendogram
     def map_defined_cluster(self): #TODO if chain not in table, color in black et verifier que noir n'est pas une couleur utilisee dans le fichier par les utilisateurs
-        df = pd.read_csv(self.m_options.m_cluster_file, sep= ';', header = 0, index_col=False)
         clusters = {}
         i = 0
-        while i < len(df['color']):
-            if df['color'][i] not in clusters:
-                clusters[df['color'][i]] = [df['PDB'][i]]
+        while i < len(self.color_map['color']):
+            if self.color_map['color'][i] not in clusters:
+                clusters[self.color_map['color'][i]] = [self.color_map['PDB'][i]]
             else:
-                clusters[df['color'][i]].append(df['PDB'][i])
+                clusters[self.color_map['color'][i]].append(self.color_map['PDB'][i])
             i+=1
         return clusters
 
@@ -172,6 +178,9 @@ class Dendogram_loader:
         plt.ylabel(axis_name)
 
         if self.m_options.m_cluster_file != None:
+            # Read color_map file
+            self.color_map = read_chack_color_map()
+            
             # Color label for each
             cmap = cm.rainbow(np.linspace(0, 1, 10))
             hierarchy.set_link_color_palette([mpl.colors.rgb2hex(rgb[:3]) for rgb in cmap])
