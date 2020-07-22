@@ -208,6 +208,7 @@ class Extract_shared_PDB_interface:
             print('Created %s' % new_ofile)
         with open(new_ofile, 'w') as new_pdbfile:
             new_pdbfile.write("".join(new_lines))
+        return new_ofile
         
                 
     ## Create all the pdb files
@@ -217,9 +218,9 @@ class Extract_shared_PDB_interface:
         shared_interface_resids = self.filter_shared_interface()
         pair_of_files           = []
         for chain_name in self.pair_of_chains:
-            ofile = self.write_interface_PDB_file(chain_name, shared_interface_resids)
-            self.renumber_interface_PDB_file(chain_name, ofile)
-            pair_of_files.append(ofile)
+            ofile     = self.write_interface_PDB_file(chain_name, shared_interface_resids)
+            new_ofile = self.renumber_interface_PDB_file(chain_name, ofile)
+            pair_of_files.append(new_ofile)
         return pair_of_files
         
 
@@ -288,34 +289,36 @@ class Compute_interface_lRMSD:
         #result = p.stdout.read().decode('UTF-8')
         #print(result)
 
+        try :
+            result = subprocess.run(cmd, stdout=subprocess.PIPE).stdout.decode('utf-8')
+            if self.verbose in [1, 3]:
+                print(result)
+            # result = re.sub("\n","__",result)
 
-        result = subprocess.run(cmd, stdout=subprocess.PIPE).stdout.decode('utf-8')
-        if self.verbose in [1, 3]:
-            print(result)
-        # result = re.sub("\n","__",result)
+            # https://stackoverflow.com/questions/4703390/how-to-extract-a-floating-number-from-a-string
+            # https://www.regular-expressions.info/refcapture.html
 
-        # https://stackoverflow.com/questions/4703390/how-to-extract-a-floating-number-from-a-string
-        # https://www.regular-expressions.info/refcapture.html
+            # note that we are using non capturing groups (?: to define the hierarchy
+            numeric_const_string = "(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+?)?"
 
-        # note that we are using non capturing groups (?: to define the hierarchy
-        numeric_const_string = "(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+?)?"
+            # first attempt: worked...but fooled when the output contained > 2 floating pointnumbers
+            #rx = re.compile(numeric_const_string, re.VERBOSE)
+            #tmp = rx.findall(result)
 
-        # first attempt: worked...but fooled when the output contained > 2 floating pointnumbers
-        #rx = re.compile(numeric_const_string, re.VERBOSE)
-        #tmp = rx.findall(result)
-
-        # second attempt: build regex with explicit prefixes lRMSD: and #atoms:
-        # note that the string uses two capturing groupes now
-        re_str = "lRMSD:(%s)\s+\\#atoms:(%s)" % (numeric_const_string,"\d+")
-        res_re = re.compile(re_str, re.VERBOSE)
-        res_rem = res_re.search(result)
-        if res_rem:
-            tmp = res_rem.groups()
-            if len(tmp) != 2:
-                sys.exit("Tuple of length 2 ie lRMSD and size expected")
-            return list(tmp)
-        else:
-            sys.exit("Could not infer lRMSD")
+            # second attempt: build regex with explicit prefixes lRMSD: and #atoms:
+            # note that the string uses two capturing groupes now
+            re_str = "lRMSD:(%s)\s+\\#atoms:(%s)" % (numeric_const_string,"\d+")
+            res_re = re.compile(re_str, re.VERBOSE)
+            res_rem = res_re.search(result)
+            if res_rem:
+                tmp = res_rem.groups()
+                if len(tmp) != 2:
+                    sys.exit("Tuple of length 2 ie lRMSD and size expected")
+                return list(tmp)
+        except:
+            pdb.set_trace()
+            print("Could not infer lRMSD")
+            #sys.exit("Could not infer lRMSD")
 
 
     ## Record the dendrogram figure associated to the hierarchical clustering of the lRMSD for each pair of files
@@ -333,8 +336,11 @@ class Compute_interface_lRMSD:
     
     ## For each pair of files, construct the distance matrix by calling run_for_files, and record the dendrogram by calling plot_dendrogram 
     def compute_rmsd(self, pair_of_chains, pair_of_files, grainmode):
-
-        lrmsd, alignment_size = self.run_for_files(pair_of_files[0], pair_of_files[1], grainmode)
+        
+        try:
+            lrmsd, alignment_size = self.run_for_files(pair_of_files[0], pair_of_files[1], grainmode)
+        except:
+            pdb.set_trace()
         i,j = self.MISA.header['name'].index(pair_of_chains[0]), self.MISA.header['name'].index(pair_of_chains[1])
         self.distance_matrices[grainmode][i][j], self.distance_matrices[grainmode][j][i]   = lrmsd, lrmsd
         self.alignment_matrices[grainmode][i][j], self.alignment_matrices[grainmode][j][i] = alignment_size, alignment_size
