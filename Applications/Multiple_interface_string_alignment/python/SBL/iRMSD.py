@@ -179,7 +179,7 @@ class Extract_shared_PDB_interface:
         parser    = PDBParser(QUIET=True)
         structure = parser.get_structure('struct', self.MISA.header['pdbfile'][chain_name])
         sel       = ResSelector(self.MISA.header['chain'][chain_name], shared_interface_resids[chain_name])
-        ofile     = "%s/%s-%s.pdb.old" % (self.rfdir, self.MISA.header['chain'][chain_name], self.MISA.header['pdbid'][chain_name] )
+        ofile     = "%s/old-%s-%s.pdb" % (self.rfdir, self.MISA.header['chain'][chain_name], self.MISA.header['pdbid'][chain_name] )
         io        = PDBIO()
         io.set_structure(structure)
         io.save(ofile, sel)
@@ -203,7 +203,10 @@ class Extract_shared_PDB_interface:
                         new_lines.append(new_line)
                 except:
                     pdb.set_trace()
-        with open(ofile.split(".old")[0], 'w') as new_pdbfile:
+        new_ofile = "/".join(ofile.split("/")[:-1]) + "/" + ofile.split("/")[-1].split("old-")[1]
+        if self.verbose in [1, 3]:
+            print('Created %s' % new_ofile)
+        with open(new_ofile, 'w') as new_pdbfile:
             new_pdbfile.write("".join(new_lines))
         
                 
