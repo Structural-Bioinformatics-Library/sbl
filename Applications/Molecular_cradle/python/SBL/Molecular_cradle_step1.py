@@ -18,13 +18,14 @@ from Molecular_cradle_utils_dendogram import *
 
 class Cradle_step1_options(object):
 
-    def __init__(self, idir, csv_file_info, exe_type, cluster_file, workflow, linkage):
+    def __init__(self, idir, csv_file_info, exe_type, cluster_file, workflow, linkage, verbose):
         self.m_idir = idir
         self.m_csv_file_info = csv_file_info
         self.m_exe_type = exe_type
         self.m_cluster_file = cluster_file
         self.m_worflow = workflow
         self.m_linkage = linkage
+        self.m_verbose = verbose
 
 
 # Step 1
@@ -128,11 +129,12 @@ class Cradle_step1:
         cmd_arg = [exe_sbl, '--pdb-file', f, '--domain-labels', spec_f, '--chains', chain_f, '--pdb-file', g, '--domain-labels', spec_g, '--chains', chain_g, '--allow-incomplete-chains', '-p', '3', output_name]
         cmd = ' '.join(cmd_arg)
         os.system(cmd)
-        print(cmd)
+        if self.m_options.m_verbose == 2:
+            print(cmd)
 
     # launch Molecular_cradle_utils_dendogram
-    def analysis(self, path, cluster, linkage):
-        step1_analysis_dendogram_builder_options = Cradle_utils_dendogram_options(path, cluster, linkage)
+    def analysis(self, path, cluster, linkage, verbose):
+        step1_analysis_dendogram_builder_options = Cradle_utils_dendogram_options(path, cluster, linkage, verbose)
         step1_analysis_dendogram_builder = Dendogram_loader(step1_analysis_dendogram_builder_options)
         step1_analysis_dendogram_builder.run()
 
@@ -179,25 +181,29 @@ class Cradle_step1:
                         g = files[j][:-1] # [:-1] in order to remove '\n'
                         info_proteins = self.prep_run_info(newpath, f, g, self.domains[z])
                 
-                print('Start pairwise distance computation for %s' % self.domains[z])
+                if self.m_options.m_verbose >= 1:
+                    print('Start pairwise distance computation for %s' % self.domains[z])
                 pool = Pool()
                 cmd_cc = pool.map(self.prep_run_cmd_for_two_chains, self.all_needed_info) # launch exe in parallel
-                print('Computation for %s done.' % self.domains[z])
+                if self.m_options.m_verbose >= 1:
+                    print('Computation for %s done.' % self.domains[z])
                                 
                 if self.m_options.m_worflow == 'both':
-                    self.analysis(newpath, self.m_options.m_cluster_file, self.m_options.m_linkage)
+                    self.analysis(newpath, self.m_options.m_cluster_file, self.m_options.m_linkage, self.m_options.m_verbose)
 
             elif self.m_options.m_worflow == "analysis":
-                self.analysis(newpath, self.m_options.m_cluster_file, self.m_options.m_linkage)                
+                self.analysis(newpath, self.m_options.m_cluster_file, self.m_options.m_linkage, self.m_options.m_verbose)                
             
             os.chdir(initial_path)
             z = z + 1
 
 
     def run(self):
-        print('Identifying specfile...')
+        if self.m_options.m_verbose >= 1:
+            print('Identifying specfile...')
         self.get_spect_files()
-        print('Specfile identification complete.')
-        print('Read database information...')
+        if self.m_options.m_verbose >= 1:
+            print('Specfile identification complete.')
+            print('Read database information...')
         self.info_pdb = self.get_pdb_info()
         self.process()
