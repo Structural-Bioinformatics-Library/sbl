@@ -82,9 +82,9 @@ class Cradle_step2_1:
         spec_files = os.popen(ls_cmd).readlines()
         
         # Compute distances for every subdomain
-#        step_distance_1_options = Cradle_utils_distance_options(initial_path, self.m_options.m_domain, self.m_options.m_pdbdir, files, spec_files, self.m_options.m_specdir, self.m_options.m_info_pdb, self.m_options.m_exe_type, self.m_options.m_verbose)
-#        step_distance_1 = Distance_calculator(step_distance_1_options)
-#        step_distance_1.run()
+        step_distance_1_options = Cradle_utils_distance_options(initial_path, self.m_options.m_domain, self.m_options.m_pdbdir, files, spec_files, self.m_options.m_specdir, self.m_options.m_info_pdb, self.m_options.m_exe_type, self.m_options.m_verbose)
+        step_distance_1 = Distance_calculator(step_distance_1_options)
+        step_distance_1.run()
 #TODO add dendogram
         
         newpath = os.path.join(initial_path, self.m_options.m_domain)
@@ -95,4 +95,5 @@ class Cradle_step2_1:
         step_selection_1 = Label_selector(step_selection_1_options)
         step_selection_1.run()
         
+
         

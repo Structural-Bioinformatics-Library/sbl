@@ -155,7 +155,7 @@ class Distance_calculator:
         if self.m_options.m_verbose >= 1:
             print('Computation for %s done.' % self.m_options.m_domain)          
             
-
+#TODO add correctness calculation if argument
 
 
     def run(self):
