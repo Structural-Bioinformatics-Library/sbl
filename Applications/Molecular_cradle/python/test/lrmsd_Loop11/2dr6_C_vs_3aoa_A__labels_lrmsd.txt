@@ -1,0 +1,4 @@
+Label comparison between chain C of 2dr6 and chain A of 3aoa -- one line: label lRMSD #amino acids
+DC 0.636	86
+Loop11 2.356	16
+Weighted lRMSD 1.101 involving a total of 102 amino acids

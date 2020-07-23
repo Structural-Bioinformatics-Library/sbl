@@ -1,0 +1,4 @@
+Label comparison between chain C of 2dr6 and chain A of 4dx5 -- one line: label lRMSD #amino acids
+DC 0.598	86
+Loop11 2.495	16
+Weighted lRMSD 1.130 involving a total of 102 amino acids

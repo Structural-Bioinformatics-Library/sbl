@@ -1,0 +1,4 @@
+Label comparison between chain B of 3aoa and chain B of 3w9h -- one line: label lRMSD #amino acids
+DC 0.728	86
+Loop11 1.882	16
+Weighted lRMSD 1.001 involving a total of 102 amino acids

@@ -1,0 +1,4 @@
+Label comparison between chain F of 4zit and chain B of 4zit -- one line: label lRMSD #amino acids
+DC 0.257	86
+Loop11 1.651	16
+Weighted lRMSD 0.695 involving a total of 102 amino acids
