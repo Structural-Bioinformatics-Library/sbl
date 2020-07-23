@@ -215,8 +215,12 @@ class Dendogram_loader:
             else: #elif len(side_set) == 2: # == the subtree is heterogeneous
 
                 if len(l_set)==1:
+                        msg = "adding %s  into %s" % ( l_list[0], l_list)
+                        print(msg)
                         BHST[ l_list[0] ] .append( l_list )
                 if len(r_set)==1:
+                        msg = "adding %s  into %s" % ( r_list[0], r_list)
+                        print(msg)
                         BHST[ r_list[0] ] .append( r_list )
 
                 # return a list of >1 label, which signs a heterogeneous subtree
