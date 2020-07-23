@@ -185,6 +185,7 @@ class Dendogram_loader:
 #            i+=1
 #        return state_of_monomers
 
+    # semantic of labels: A,B,E: user defined;  X: used to notify an heterogeneous subtree
 
     def get_sub_fc(self, node, state_of_monomers, BHST):
         if node.is_leaf() == True:
@@ -201,7 +202,8 @@ class Dendogram_loader:
             l_list = self.get_sub_fc(hierarchy.ClusterNode.get_left(node), state_of_monomers, BHST)
             r_list = self.get_sub_fc(hierarchy.ClusterNode.get_right(node), state_of_monomers, BHST)
 
-            l_set = set(l_list); r_set = set(r_list)
+            l_set = set(l_list)
+            r_set = set(r_list)
 
             # is the tree anchored at node homogeneous ?
             # return the concatenation of the lists of the 2 subtress
@@ -211,20 +213,25 @@ class Dendogram_loader:
             if len(lr_set) == 1 and lr_list[0] != 'X':  # == the subtree is homogeneous
                 return lr_list
 
+            # union if heterogeneous; let us record the homogeneous subtree if any
             else: #elif len(side_set) == 2: # == the subtree is heterogeneous
-                print('here')
+
+                if len(l_set)==1:
+                        BHST[ l_list[0] ] .append( l_list )
+               if len(r_set)==1:
+                        BHST[ r_list[0] ] .append( r_list )
+
+
                 if l_set != {'X'}:
-                    print('left')
                     print(BHST[list(l_set)[0]])
-                    #print(list(l_set)[0])
-                    BHST[list(l_set)[0]].append(l_list)
+                    BHST[ list(l_set)[0] ].append(l_list)
+
                 if r_set != {'X'}:
-                    print('right')
                     print(BHST[list(r_set)[0]])
-                    BHST[list(r_set)[0]].append(r_list)
-                n_set = {'X'} # in order to catch mixed nodes
+                    BHST[ list(r_set)[0] ].append(r_list)
+
                 n_list = ['X']
-                return n_set, n_list
+                return n_list
 
 
     # build and plot the dendogram
