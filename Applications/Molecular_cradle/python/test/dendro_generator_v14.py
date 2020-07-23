@@ -237,52 +237,43 @@ class Project:
     def get_sub_fc(self, node, state_of_monomers, BHST):
         if node.is_leaf() == True:
             node_id = hierarchy.ClusterNode.get_id(node)
-            #  a set containing a singleton: the label of the leaf
-            #print(state_of_monomers.items())
-            #sys.exit()
-            label_set = {k for k, v in state_of_monomers.items() if node_id in v}
-            label_list = [k for k, v in state_of_monomers.items() if node_id in v]
-            #print(node_id)
-            #print(node_id)
-            #print(label_set, label_list)
-            #sys.exit()
-            return label_set, label_list
+            # retain the label whose list of ids contains the id of node
+            label_list = [k for k,v in state_of_monomers.items() if node_id in v]
+            return label_list
+
         else:
-            # labels in the left subtree
+            # labels in left and right subtrees
             #pdb.set_trace()
-            l_set, l_list = self.get_sub_fc(hierarchy.ClusterNode.get_left(node), state_of_monomers, BHST)
+            l_list = self.get_sub_fc(hierarchy.ClusterNode.get_left(node), state_of_monomers, BHST)
+            r_list = self.get_sub_fc(hierarchy.ClusterNode.get_right(node), state_of_monomers, BHST)
 
-            # labels in the right subtree
-            r_set, r_list = self.get_sub_fc(hierarchy.ClusterNode.get_right(node), state_of_monomers, BHST)
+            l_set = set(l_list)
+            r_set = set(r_list)
 
-            # union of the 2 sets
-            side_set = l_set | r_set
-            print('l_list, r_list')
-            print(l_list, r_list)
+            # is the tree anchored at node homogeneous ?
+            # return the concatenation of the lists of the 2 subtress
+            lr_list = l_list+r_list
+            lr_set = set(lr_list)
 
-            node_id = hierarchy.ClusterNode.get_id(node)
-            print(node_id)
+            if len(lr_set) == 1 and lr_list[0] != 'X':  # == the subtree is homogeneous
+                return lr_list
 
-            if len(side_set) == 1 and side_set != 'X':  # == the subtree is homogeneous
-                side_list = l_list + r_list
-                print('side')
-                print(side_set, side_list)
-                return side_set, side_list
-
+            # union if heterogeneous; let us record the homogeneous subtree if any
             else: #elif len(side_set) == 2: # == the subtree is heterogeneous
-                print('here')
-                if l_set != {'X'}:
-                    print('left')
-                    print(BHST[list(l_set)[0]])
-                    #print(list(l_set)[0])
-                    BHST[list(l_set)[0]].append(l_list)
-                if r_set != {'X'}:
-                    print('right')
-                    print(BHST[list(r_set)[0]])
-                    BHST[list(r_set)[0]].append(r_list)
-                n_set = {'X'} # in order to catch mixed nodes
-                n_list = ['X']
-                return n_set, n_list
+
+                if len(l_set)==1:
+                        msg = "adding %s  into %s" % ( l_list[0], l_list)
+                        print(msg)
+                        BHST[ l_list[0] ] .append( l_list )
+                        print('Left BHST:' BHST[ l_list[0] ])
+                if len(r_set)==1:
+                        msg = "adding %s  into %s" % ( r_list[0], r_list)
+                        print(msg)
+                        BHST[ r_list[0] ] .append( r_list )
+                        print('Left BHST:' BHST[ l_list[0] ])
+
+                # return a list of >1 label, which signs a heterogeneous subtree
+                return list(lr_set)
 
 
 
@@ -298,20 +289,15 @@ class Project:
 
 
         # call the following on the root
-        last_set, last_list = self.get_sub_fc(rootnode, state_of_monomers, BHST)
+        last_list = self.get_sub_fc(rootnode, self.state_of_monomers, BHST)
+        #print(last_list)
 
-        #print('toto')
-        print(last_set, last_list)
-
-        sys.exit()
-
-        if last_set != {'X'}:
+        #sys.exit()
+        last_set = set(last_list)
+        if len(last_set) == 1:
             BHST[list(last_set)[0]].append(last_list)
         #pdb.set_trace()
-
-        #print('toto')
         print(BHST)
-        #print(type(BHST))
         sys.exit()
 
         # Assign correctness per state: clustering is correct for a given state if: the number of BHST per state is <= 2, and if BHST/state ==2: if min(len(BHST)) <= 2
