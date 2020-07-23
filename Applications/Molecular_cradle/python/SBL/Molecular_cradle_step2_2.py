@@ -178,14 +178,22 @@ class Cradle_step2_2:
 #        
 #        # Write new spec file for selected subdomains
 #        new_specfiles = self.prepare_new_spec()
+
+
 #        
-        self.get_domains_from_spec(new_specfiles)
-        #print(self.domains)
+        #new_specfiles= ['/user/msimsir/home/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/step2/spec_files/acrb_rmsdc_subdomains_E.spec\n', '/user/msimsir/home/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/step2/spec_files/acrb_rmsdc_subdomains_F.spec\n', '/user/msimsir/home/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/step2/spec_files/acrb_rmsdc_subdomains_C.spec\n', '/user/msimsir/home/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/step2/spec_files/acrb_rmsdc_subdomains_D.spec\n', '/user/msimsir/home/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/step2/spec_files/acrb_rmsdc_subdomains_A.spec\n', '/user/msimsir/home/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/step2/spec_files/acrb_rmsdc_subdomains_B.spec\n']
+        
+        #self.get_domains_from_spec(new_specfiles)
+
+        
+        self.domains = ['lrmsd_Loop11']
+
+        print(self.domains)
         
         correctness_all = []
         
         # Compute distances for every subdomain
-        for domain in self.domains[3:]:
+        for domain in self.domains:
             correctness_summary_of_one = [domain]
             print(domain)
 #            step_distance_1_options = Cradle_utils_distance_options(initial_path, domain, self.m_options.m_pdbdir, files, new_specfiles, self.m_options.m_specdir, self.m_options.m_info_pdb, self.m_options.m_exe_type, self.m_options.m_verbose)
