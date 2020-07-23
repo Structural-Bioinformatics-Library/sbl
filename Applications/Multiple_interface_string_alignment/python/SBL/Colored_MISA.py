@@ -232,6 +232,19 @@ class cMISA_recorder: # Create the output files to record all the cMISA
             return str(res_index[1])
         else:
             return str(res_index[1]) + res_index[2]
+    
+    
+    def get_number_of_resids_between(self, cMISA, begin_resid, end_resid):
+        # Include begin_resid, exclude end_resid
+        nb_resids_inbetween = 0
+        print('getting_nb_of_resids')
+        for resid in cMISA.MISA.residue_mapping.new_resids:
+            if resid >= begin_resid and resid < end_resid:
+                nb_resids_inbetween += 1
+                print(nb_resids_inbetween)
+        if nb_resids_inbetween != 10 :
+            print('nb_resids', nb_resids_inbetween)
+        return nb_resids_inbetween
         
     ## Display a block of i-string alignment from a beginning index (begin_resid) up to an end index (end_resid)
     def create_block_sequences(self, cMISA, dic_between_space, begin_resid, end_resid, display_names=True):
@@ -266,11 +279,15 @@ class cMISA_recorder: # Create the output files to record all the cMISA
             ten_resid = self.get_ten_resid(cMISA, begin_resid)
             # From begin_resid to first ten
             if ten_resid[1] - begin_resid[1] >= len(begin_resid_str):
-                n_dash              = ten_resid[1] - begin_resid[1] - len(begin_resid_str)
+                #n_dash              = ten_resid[1] - begin_resid[1] - len(begin_resid_str)
+                try:
+                    n_dash              = self.get_number_of_resids_between(cMISA, begin_resid, ten_resid) - len(begin_resid_str)
+                except:
+                    pdb.set_trace()
                 index_partial_seq   = "".join([begin_resid_str] + ['-' for i in range(n_dash)])
                 marquer_partial_seq = "".join(['|'] + [' ' for i in range(n_dash + len(begin_resid_str) - 1)])
             else:
-                n_dash              = ten_resid[1] - begin_resid[1]
+                n_dash              = self.get_number_of_resids_between(cMISA, begin_resid, ten_resid)
                 index_partial_seq   = "".join(['-' for i in range(n_dash)])
                 marquer_partial_seq = "".join([' ' for i in range(n_dash)])
             index_list.append('<span style="color: black; -webkit-print-color-adjust: exact;">%s</span>' %(index_partial_seq))
@@ -282,7 +299,7 @@ class cMISA_recorder: # Create the output files to record all the cMISA
                 for i in range(math.ceil((end_resid[1] - ten_resid[1])/10)):
                     index_i             = (' ', ten_resid[1] + i*10, ' ')
                     index_i_str         = self.get_index_str(cMISA, index_i)
-                    n_dash              = min(index_i[1] + 10, end_resid[1]) - index_i[1] - len(index_i_str)
+                    n_dash              = self.get_number_of_resids_between(cMISA, index_i, min((' ', index_i[1] + 10, ' '), end_resid)) - len(index_i_str)
                     index_partial_seq   = "".join([index_i_str] + ['-' for i in range(n_dash)])
                     marquer_partial_seq = "".join(['|'] + [' ' for i in range(n_dash + len(index_i_str) - 1)])
                     index_list.append('<span style="color: black; -webkit-print-color-adjust: exact;">%s</span>' %(index_partial_seq))
