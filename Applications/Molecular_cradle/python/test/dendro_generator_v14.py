@@ -34,10 +34,10 @@ class Matrix_loader:
         self.A_state = []
         self.B_state = []
         self.E_state = []
-        
+
         # List all pdbs with symmetric structure
         self.symmetric = ['1iwg', '1oy8', '1oyd', '2i6w', '3d9b', '4cdi', '1oy6', '1oy9', '1oye', '2rdd', '4c48', '4k7q']
-        
+
         # Get the name of the compared pdbs in the rmsd output file such as 2dr6_vs_3aoa_monomers__weighted_lrmsd.txt
         self.re_compared_pdbs = re.compile("(\w\w\w\w)(_vs_)(\w\w\w\w)(_\w*)(.txt)")
 
@@ -60,7 +60,7 @@ class Matrix_loader:
         self.ofname = 'full_matrix_%s.csv' % directory[2:-1]
         all_matrices = os.listdir(directory)
         all_matrices.sort() # Not mendatory, but it is more esthetic to have the matrix in alphabetic order
-        
+
         df = pd.DataFrame(columns=['test']) # Column 'test' created because cannot creat an empty dataframe without column (removed later)
         for matrix in all_matrices:
             filename = directory + matrix
@@ -71,13 +71,13 @@ class Matrix_loader:
                 if rowname not in df:
                     if rowname not in self.A_state and rowname not in self.B_state and rowname not in self.E_state:
                         if rowname[-1:] == 'A': # sans quoi il y a des indexes qui seront crees pour les monomeres B avec des cases vides
-                            df.loc[rowname] = np.nan 
+                            df.loc[rowname] = np.nan
                             break
                         else:
                             break
                     else:
                         df.loc[rowname] = np.nan
-                        
+
             # Add missing columns if any
             if df2.columns.values[0] not in df.columns.values:
                 for colname in df2.columns.values:
@@ -85,7 +85,7 @@ class Matrix_loader:
                         df[colname] = np.nan
                         break
                     else:
-                        df[colname] = np.nan     
+                        df[colname] = np.nan
 
             # Fill data
             for rowname in df2.index:
@@ -94,12 +94,12 @@ class Matrix_loader:
                         df.loc[rowname, colname] = df2.loc[rowname, colname]
                     else:
                         continue
-            
+
         df = df.drop(['test'], axis = 1)
 
         # Keep only upper triangle of the matrix (necessary for dendogram algorithm)
         df = df.where(np.triu(np.ones(df.shape)).astype(np.bool))
-        
+
         # Get symmetric matrix
         i = 0
         while i < len(df.columns.values):
@@ -202,7 +202,7 @@ class Project:
         labels = list(self.df.columns.values)
         # convert the redundant n*n square matrix form into a condensed nC2 array
         # distArray[{n choose 2}-{n-i choose 2} + (j-i-1)] is the distance between points i and j
-        
+
         self.distArray = ssd.squareform(self.df) # not necessary anymore, because written matrix already square form
         #TODO add error check, if error matrix not square try other delimiter
         nrows,ncols = self.df.shape
@@ -245,7 +245,7 @@ class Project:
             #print(node_id)
             #print(node_id)
             #print(label_set, label_list)
-            #sys.exit()            
+            #sys.exit()
             return label_set, label_list
         else:
             # labels in the left subtree
@@ -299,21 +299,21 @@ class Project:
 
         # call the following on the root
         last_set, last_list = self.get_sub_fc(rootnode, state_of_monomers, BHST)
-        
+
         #print('toto')
         print(last_set, last_list)
-        
+
         sys.exit()
-        
+
         if last_set != {'X'}:
             BHST[list(last_set)[0]].append(last_list)
         #pdb.set_trace()
-        
+
         #print('toto')
         print(BHST)
         #print(type(BHST))
         sys.exit()
-        
+
         # Assign correctness per state: clustering is correct for a given state if: the number of BHST per state is <= 2, and if BHST/state ==2: if min(len(BHST)) <= 2
         all_correctness = []
         for key, value in BHST.iteritems():
@@ -341,7 +341,7 @@ class Project:
 
         dico = {"lrmsd",  "rmsdc"}
         if not directory[2:7] in dico:
-            print directory[2:7] in dico
+            print(directory[2:7] in dico)
             print(directory[2:7])
             sys.exit("RMSD type unknown")
 
@@ -417,7 +417,7 @@ class Project:
             new_labels = []
             row_dendr = {}
             self.correctness = [name]
-            
+
 
             #linkages = ['single', 'average', 'complete', 'ward']
             linkages = ['average']

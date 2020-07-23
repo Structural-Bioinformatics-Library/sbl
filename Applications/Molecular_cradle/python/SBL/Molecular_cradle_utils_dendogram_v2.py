@@ -40,7 +40,7 @@ class Matrix_loader:
     # We need to do this check, because if the matrix is not symmetric, an error will occur when we will try to do en dendogram
     # Input numpy array, output boolean
     def check_symmetry(self, a, tol=1e-8):
-        return np.all(np.abs(a-np.transpose(a)) < tol)    
+        return np.all(np.abs(a-np.transpose(a)) < tol)
 
 
     # Load all pairwise distance matrices in order to aggregate them and store the result into the file self.ofname
@@ -106,7 +106,7 @@ class Matrix_loader:
         df_align.to_csv(align_name, sep='\t')
         if verbosity >= 1:
             print('Matrices %s and alignment_%s.csv dumped.' % (self.ofname, directory))
-        
+
         # Make sure the dataframe is symmetric before going further
         test = df.to_numpy(dtype='float')
         test_symmetry = self.check_symmetry(test)
@@ -127,7 +127,7 @@ class Dendogram_loader:
         self.m_options = cradle_utils_dendogram_options
 
         self.re_rmsd_type = re.compile("(full_matrix_)(l?)(rmsd)(w?)(_)(\w+)(.csv)")
-        
+
         self.re_correctness = re.compile("(\[')(.*)('\])")
 
     def read_check_color_map(self):
@@ -137,7 +137,7 @@ class Dendogram_loader:
             sys.exit()
         else:
             return df
-        
+
     # Build a color map: for every protein chain a color name is associated. This is an optional argument which latter will be used to color labels in a dendogram
     def map_defined_cluster(self): #TODO fuze this and the next function
         clusters = {}
@@ -189,36 +189,26 @@ class Dendogram_loader:
     def get_sub_fc(self, node, state_of_monomers, BHST):
         if node.is_leaf() == True:
             node_id = hierarchy.ClusterNode.get_id(node)
-            #  a set containing a singleton: the label of the leaf
-            #label_set = {k for k, v in state_of_monomers.items() if node_id in v}
-            label_set = set(k for k, v in state_of_monomers.items() if node_id in v)
-            label_list = [k for k, v in state_of_monomers.items() if node_id in v]
-            return label_set, label_list
+            # retain the label whose list of ids contains the id of node
+            label_list = [k for k,v in state_of_monomers.items() if node_id in v]
+            return label_list
+
         else:
-            # labels in the left subtree
-            #pdb.set_trace()
-            l_set, l_list = self.get_sub_fc(hierarchy.ClusterNode.get_left(node), state_of_monomers, BHST)
-
-            # labels in the right subtree
-            r_set, r_list = self.get_sub_fc(hierarchy.ClusterNode.get_right(node), state_of_monomers, BHST)
-
-            # union of the 2 sets
-            side_set = l_set | r_set
-            print('l_list, r_list')
-            print(l_list, r_list)
-
             node_id = hierarchy.ClusterNode.get_id(node)
-            print(node_id)
 
-            if len(side_set) == 1 and side_set != 'X':  # == the subtree is homogeneous
-                side_list = l_list + r_list
-                print('side')
-                print(side_set, side_list)                
-                return side_set, side_list
+            # labels in left and right subtrees
+            #pdb.set_trace()
+            l_list = self.get_sub_fc(hierarchy.ClusterNode.get_left(node), state_of_monomers, BHST)
+            r_list = self.get_sub_fc(hierarchy.ClusterNode.get_right(node), state_of_monomers, BHST)
 
-           
-            
-            
+            l_set = set(l_list); r_set = set(r_list)
+
+            # is the tree anchored at node homogeneous ?
+            # return the concatenation of the lists of the 2 subtress
+            lr_set = set(l_list) | set(r_list)
+            if len(lr_set) == 1 and next(iter(c)) != 'X':  # == the subtree is homogeneous
+                return l_list+r_list
+
             else: #elif len(side_set) == 2: # == the subtree is heterogeneous
                 print('here')
                 if l_set != {'X'}:
@@ -245,7 +235,7 @@ class Dendogram_loader:
         #Launch clustering and tree
         row_clusters = linkage(self.distArray, method=ltype)
         rootnode, nodelist = hierarchy.to_tree(row_clusters, rd= True)
-        
+
         # Finding the biggest homogeneous subtrees (BHST)
         self.state_of_monomers = self.get_state_of_all_monomers(labels) # dict with states as keys, list of monomer in that state as values
 
@@ -254,9 +244,9 @@ class Dendogram_loader:
         # call the following on the root
         last_set, last_list = self.get_sub_fc(rootnode, self.state_of_monomers, BHST)
         print(last_set, last_list)
-        
+
         sys.exit()
-        
+
         if last_set != {'X'}:
             BHST[list(last_set)[0]].append(last_list)
         #pdb.set_trace()
@@ -279,7 +269,7 @@ class Dendogram_loader:
         if len(all_correctness) == 0:
             all_correctness = ['E']
         elif len(all_correctness) == 3:
-            all_correctness = ['C']        
+            all_correctness = ['C']
 
         #Generate dendrogram
         self.row_dendr = dendrogram(row_clusters, labels = labels, leaf_font_size = 4, color_threshold=0, above_threshold_color="grey")  # color_threshold = 0 to avoid coloring
@@ -308,7 +298,7 @@ class Dendogram_loader:
         if self.m_options.m_state_color_map_file != None:
             # Read color_map file
             self.color_map = self.read_check_color_map()
-            
+
             # Color label for each
             cmap = cm.rainbow(np.linspace(0, 1, 10))
             hierarchy.set_link_color_palette([mpl.colors.rgb2hex(rgb[:3]) for rgb in cmap])
@@ -336,14 +326,14 @@ class Dendogram_loader:
         plt.close()
         if self.m_options.m_verbose >= 1:
             print('Dendogram %s dumped.' % ofn)
-        
+
         return all_correctness
-    
+
 
 
 
     def run(self):
-        path = os.path.join(os.getcwd(), self.m_options.m_path) 
+        path = os.path.join(os.getcwd(), self.m_options.m_path)
         self.ofname = '%s/full_matrix_%s.csv' % (path, self.m_options.m_path)
         if os.path.exists(self.ofname) == False:
             if self.m_options.m_verbose >= 1:
@@ -356,7 +346,7 @@ class Dendogram_loader:
             loader.load_from_directory(self.m_options.m_path, self.m_options.m_verbose)
 
         correctness_summary_of_one = [self.m_options.m_path]
-        
+
         #correctness_per_folder = []
         #correctness_all = []
 
