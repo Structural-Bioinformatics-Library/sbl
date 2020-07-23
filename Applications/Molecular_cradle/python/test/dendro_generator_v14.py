@@ -442,7 +442,7 @@ class Project:
 
 
 # Main
-# python dendro_generator_v14.py -c ~/general_python_script/result/chains_conformation.csv
+# python dendro_generator_v14.py -c ~/projects/proj-soft/sbl/Applications/Molecular_cradle/python/test/chains_conformation.csv
 ##================================================================================
 parser = OptionParser()
 
