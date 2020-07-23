@@ -78,7 +78,7 @@ class Distance_calculator:
 
     
     # Get information in the dataframe built in get_pdb_info()
-    def get_pdbid(self, pdb): #TODO rename
+    def get_pdbid(self, pdb):
         re_name = self.re_pdb_info.search(pdb)
         pdbname = re_name.group(2)
         if pdbname in list(self.m_options.m_info_pdb['pdb']):
@@ -155,7 +155,7 @@ class Distance_calculator:
         if self.m_options.m_verbose >= 1:
             print('Computation for %s done.' % self.m_options.m_domain)          
             
-#TODO add correctness calculation if argument
+
 
 
     def run(self):

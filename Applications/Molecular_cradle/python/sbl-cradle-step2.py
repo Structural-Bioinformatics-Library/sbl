@@ -1,8 +1,7 @@
 #!/usr/bin/python3
 
-#python3 ./sbl-cradle-step2.py  -d ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/PDB/ -s ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/step2/spec_files/ -c ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/input_structures.csv -cf ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/state_color_map_file.csv
 
-#python3 ./sbl-cradle-step2.py  -d ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/PDB/ -s ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/step2/spec_files/ -c ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/input_structures.csv -cf ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/state_color_map_file.csv
+#python3 ./sbl-cradle-step2.py  -d ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/PDB/ -s ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/step2/spec_files/ -c ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/input_structures.csv -cf ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/state_color_map_file.csv -lc ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/step2/label_coordinates.csv
 
 from argparse import ArgumentParser
 import os
