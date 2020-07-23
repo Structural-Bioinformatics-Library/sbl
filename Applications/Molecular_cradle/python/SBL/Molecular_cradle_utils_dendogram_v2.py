@@ -221,17 +221,8 @@ class Dendogram_loader:
                 if len(r_set)==1:
                         BHST[ r_list[0] ] .append( r_list )
 
-
-                if l_set != {'X'}:
-                    print(BHST[list(l_set)[0]])
-                    BHST[ list(l_set)[0] ].append(l_list)
-
-                if r_set != {'X'}:
-                    print(BHST[list(r_set)[0]])
-                    BHST[ list(r_set)[0] ].append(r_list)
-
-                n_list = ['X']
-                return n_list
+                # return a list of >1 label, which signs a heterogeneous subtree
+                return list(lr_set)
 
 
     # build and plot the dendogram
