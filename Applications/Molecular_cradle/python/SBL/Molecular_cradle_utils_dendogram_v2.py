@@ -251,8 +251,7 @@ class Dendogram_loader:
         if len(last_set) == 1:
             BHST[list(last_set)[0]].append(last_list)
         #pdb.set_trace()
-        print(BHST)
-        sys.exit()
+
         # Assign correctness per state: clustering is correct for a given state if: the number of BHST per state is <= 2, and if BHST/state ==2: if min(len(BHST)) <= 2
         all_correctness = []
         for key, value in BHST.items():
