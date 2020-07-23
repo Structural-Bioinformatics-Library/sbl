@@ -244,6 +244,7 @@ class Dendogram_loader:
 
         #BHST = dict.fromkeys(self.state_of_monomers.keys(), []) # dict with states from self.state_of_monomers as keys, empty list as value
         BHST = {}
+
         for k in iter(self.state_of_monomers.keys()):
                BHST[k] = []
 
