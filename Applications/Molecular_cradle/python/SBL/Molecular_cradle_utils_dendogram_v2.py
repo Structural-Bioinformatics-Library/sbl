@@ -216,6 +216,7 @@ class Dendogram_loader:
             else: #elif len(side_set) == 2: # == the subtree is heterogeneous
 
                 if len(l_set)==1:
+
                         #msg = "adding %s  into %s" % ( l_list[0], l_list)
                         BHST[ l_list[0] ] =  BHST[ l_list[0] ] + l_list
                 if len(r_set)==1:
