@@ -237,13 +237,9 @@ class cMISA_recorder: # Create the output files to record all the cMISA
     def get_number_of_resids_between(self, cMISA, begin_resid, end_resid):
         # Include begin_resid, exclude end_resid
         nb_resids_inbetween = 0
-        print('getting_nb_of_resids')
         for resid in cMISA.MISA.residue_mapping.new_resids:
             if resid >= begin_resid and resid < end_resid:
                 nb_resids_inbetween += 1
-                print(nb_resids_inbetween)
-        if nb_resids_inbetween != 10 :
-            print('nb_resids', nb_resids_inbetween)
         return nb_resids_inbetween
         
     ## Display a block of i-string alignment from a beginning index (begin_resid) up to an end index (end_resid)
