@@ -241,11 +241,11 @@ class Dendogram_loader:
 
         # call the following on the root
         last_list = self.get_sub_fc(rootnode, self.state_of_monomers, BHST)
-        print(last_list)
+        #print(last_list)
 
-        sys.exit()
-
-        if last_set != {'X'}:
+        #sys.exit()
+        last_set = set(last_list)
+        if len(last_set) == 1:
             BHST[list(last_set)[0]].append(last_list)
         #pdb.set_trace()
         print(BHST)
