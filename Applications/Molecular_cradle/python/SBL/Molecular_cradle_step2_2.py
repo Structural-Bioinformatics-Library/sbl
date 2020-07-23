@@ -165,21 +165,21 @@ class Cradle_step2_2:
 
 
     def run(self):
-        initial_path = os.getcwd()
-        files = self.m_options.m_files
-        
-        ls_cmd = 'find %s -type f -name "*.spec"' % self.m_options.m_specdir
-        spec_files = os.popen(ls_cmd).readlines()
-        
-        ls_selected_cmd = 'find . -type f -name "subdomains_lrmsd_u.csv"'
-        selected_subdomain_file = os.popen(ls_selected_cmd).readlines()
-        #print(selected_subdomain_file)
-        #sys.exit()
-        
-        # Write new spec file for selected subdomains
-        new_specfiles = self.prepare_new_spec()
-        
-        self.get_domains_from_spec(new_specfiles)
+#        initial_path = os.getcwd()
+#        files = self.m_options.m_files
+#        
+#        ls_cmd = 'find %s -type f -name "*.spec"' % self.m_options.m_specdir
+#        spec_files = os.popen(ls_cmd).readlines()
+#        
+#        ls_selected_cmd = 'find . -type f -name "subdomains_lrmsd_u.csv"'
+#        selected_subdomain_file = os.popen(ls_selected_cmd).readlines()
+#        #print(selected_subdomain_file)
+#        #sys.exit()
+#        
+#        # Write new spec file for selected subdomains
+#        new_specfiles = self.prepare_new_spec()
+#        
+#        self.get_domains_from_spec(new_specfiles)
         #print(self.domains)
         
         correctness_all = []
