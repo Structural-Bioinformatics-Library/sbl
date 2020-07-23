@@ -280,10 +280,7 @@ class cMISA_recorder: # Create the output files to record all the cMISA
             # From begin_resid to first ten
             if ten_resid[1] - begin_resid[1] >= len(begin_resid_str):
                 #n_dash              = ten_resid[1] - begin_resid[1] - len(begin_resid_str)
-                try:
-                    n_dash              = self.get_number_of_resids_between(cMISA, begin_resid, ten_resid) - len(begin_resid_str)
-                except:
-                    pdb.set_trace()
+                n_dash              = self.get_number_of_resids_between(cMISA, begin_resid, ten_resid) - len(begin_resid_str)
                 index_partial_seq   = "".join([begin_resid_str] + ['-' for i in range(n_dash)])
                 marquer_partial_seq = "".join(['|'] + [' ' for i in range(n_dash + len(begin_resid_str) - 1)])
             else:
