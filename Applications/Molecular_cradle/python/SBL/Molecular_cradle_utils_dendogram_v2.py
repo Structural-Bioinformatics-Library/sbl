@@ -218,7 +218,7 @@ class Dendogram_loader:
 
                 if len(l_set)==1:
                         BHST[ l_list[0] ] .append( l_list )
-               if len(r_set)==1:
+                if len(r_set)==1:
                         BHST[ r_list[0] ] .append( r_list )
 
 
