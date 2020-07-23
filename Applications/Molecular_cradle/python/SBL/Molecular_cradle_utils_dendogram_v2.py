@@ -195,8 +195,6 @@ class Dendogram_loader:
             return label_list
 
         else:
-            node_id = hierarchy.ClusterNode.get_id(node)
-
             # labels in left and right subtrees
             #pdb.set_trace()
             l_list = self.get_sub_fc(hierarchy.ClusterNode.get_left(node), state_of_monomers, BHST)
@@ -242,8 +240,8 @@ class Dendogram_loader:
         BHST = dict.fromkeys(self.state_of_monomers.keys(), []) # dict with states from self.state_of_monomers as keys, empty list as value
 
         # call the following on the root
-        last_set, last_list = self.get_sub_fc(rootnode, self.state_of_monomers, BHST)
-        print(last_set, last_list)
+        last_list = self.get_sub_fc(rootnode, self.state_of_monomers, BHST)
+        print(last_list)
 
         sys.exit()
 
