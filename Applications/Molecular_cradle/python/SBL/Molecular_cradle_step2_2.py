@@ -179,7 +179,7 @@ class Cradle_step2_2:
 #        # Write new spec file for selected subdomains
 #        new_specfiles = self.prepare_new_spec()
 #        
-#        self.get_domains_from_spec(new_specfiles)
+        self.get_domains_from_spec(new_specfiles)
         #print(self.domains)
         
         correctness_all = []
