@@ -205,9 +205,11 @@ class Dendogram_loader:
 
             # is the tree anchored at node homogeneous ?
             # return the concatenation of the lists of the 2 subtress
-            lr_set = set(l_list) | set(r_list)
-            if len(lr_set) == 1 and next(iter(c)) != 'X':  # == the subtree is homogeneous
-                return l_list+r_list
+            lr_list = l_list+r_list
+            lr_set = set(lr_list)
+
+            if len(lr_set) == 1 and lr_list[0] != 'X':  # == the subtree is homogeneous
+                return lr_list
 
             else: #elif len(side_set) == 2: # == the subtree is heterogeneous
                 print('here')
