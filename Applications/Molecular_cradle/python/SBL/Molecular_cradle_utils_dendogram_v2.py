@@ -12,7 +12,7 @@ from scipy.cluster import hierarchy
 import matplotlib.cm as cm
 import matplotlib as mpl
 import re
-
+import pdb
 
 # Parameters for Dendogram and Matrix Loader
 #i################################################################################
@@ -208,20 +208,18 @@ class Dendogram_loader:
             lr_list = l_list+r_list
             lr_set = set(lr_list)
 
-            if len(lr_set) == 1 and lr_list[0] != 'X':  # == the subtree is homogeneous
+            # homogeneous subtree
+            if len(lr_set) == 1:
                 return lr_list
 
             # union if heterogeneous; let us record the homogeneous subtree if any
             else: #elif len(side_set) == 2: # == the subtree is heterogeneous
 
                 if len(l_set)==1:
-                        msg = "adding %s  into %s" % ( l_list[0], l_list)
-                        print(msg)
-                        BHST[ l_list[0] ] .append( l_list )
+                        #msg = "adding %s  into %s" % ( l_list[0], l_list)
+                        BHST[ l_list[0] ] =  BHST[ l_list[0] ] + l_list
                 if len(r_set)==1:
-                        msg = "adding %s  into %s" % ( r_list[0], r_list)
-                        print(msg)
-                        BHST[ r_list[0] ] .append( r_list )
+                        BHST[ r_list[0] ] = BHST[ r_list[0] ] + r_list
 
                 # return a list of >1 label, which signs a heterogeneous subtree
                 return list(lr_set)
