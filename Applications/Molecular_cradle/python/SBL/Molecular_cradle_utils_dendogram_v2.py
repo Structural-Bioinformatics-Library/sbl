@@ -218,9 +218,11 @@ class Dendogram_loader:
                 if len(l_set)==1:
 
                         #msg = "adding %s  into %s" % ( l_list[0], l_list)
-                        BHST[ l_list[0] ] =  BHST[ l_list[0] ] + l_list
+                        BHST[ l_list[0] ].append( l_list )
+                        #BHST[ l_list[0] ] =  BHST[ l_list[0] ] + l_list
                 if len(r_set)==1:
-                        BHST[ r_list[0] ] = BHST[ r_list[0] ] + r_list
+                        #BHST[ r_list[0] ] = BHST[ r_list[0] ] + r_list
+                        BHST[ r_list[0] ].append( r_list )
 
                 # return a list of >1 label, which signs a heterogeneous subtree
                 return list(lr_set)
@@ -240,7 +242,10 @@ class Dendogram_loader:
         # Finding the biggest homogeneous subtrees (BHST)
         self.state_of_monomers = self.get_state_of_all_monomers(labels) # dict with states as keys, list of monomer in that state as values
 
-        BHST = dict.fromkeys(self.state_of_monomers.keys(), []) # dict with states from self.state_of_monomers as keys, empty list as value
+        #BHST = dict.fromkeys(self.state_of_monomers.keys(), []) # dict with states from self.state_of_monomers as keys, empty list as value
+        BHST = {}
+        for k in iter(self.state_of_monomers.keys()):
+               BHST[k] = []
 
         # call the following on the root
         last_list = self.get_sub_fc(rootnode, self.state_of_monomers, BHST)
