@@ -255,26 +255,22 @@ class Project:
             lr_list = l_list+r_list
             lr_set = set(lr_list)
 
-            if len(lr_set) == 1 and lr_list[0] != 'X':  # == the subtree is homogeneous
+            # homogeneous subtree
+            if len(lr_set) == 1:
                 return lr_list
 
             # union if heterogeneous; let us record the homogeneous subtree if any
             else: #elif len(side_set) == 2: # == the subtree is heterogeneous
 
                 if len(l_set)==1:
-                        msg = "adding %s  into %s" % ( l_list[0], l_list)
-                        print(msg)
-                        BHST[ l_list[0] ] .append( l_list )
-                        print('Left BHST:' BHST[ l_list[0] ])
+
+                        #msg = "adding %s  into %s" % ( l_list[0], l_list)
+                        BHST[ l_list[0] ] =  BHST[ l_list[0] ] + [l_list]
                 if len(r_set)==1:
-                        msg = "adding %s  into %s" % ( r_list[0], r_list)
-                        print(msg)
-                        BHST[ r_list[0] ] .append( r_list )
-                        print('Left BHST:' BHST[ l_list[0] ])
+                        BHST[ r_list[0] ] = BHST[ r_list[0] ] + [r_list]
 
                 # return a list of >1 label, which signs a heterogeneous subtree
                 return list(lr_set)
-
 
 
     # build and plot the dendogram
@@ -289,7 +285,7 @@ class Project:
 
 
         # call the following on the root
-        last_list = self.get_sub_fc(rootnode, self.state_of_monomers, BHST)
+        last_list = self.get_sub_fc(rootnode, state_of_monomers, BHST)
         #print(last_list)
 
         #sys.exit()
@@ -297,12 +293,12 @@ class Project:
         if len(last_set) == 1:
             BHST[list(last_set)[0]].append(last_list)
         #pdb.set_trace()
-        print(BHST)
-        sys.exit()
+        #print(BHST)
+        #sys.exit()
 
         # Assign correctness per state: clustering is correct for a given state if: the number of BHST per state is <= 2, and if BHST/state ==2: if min(len(BHST)) <= 2
         all_correctness = []
-        for key, value in BHST.iteritems():
+        for key, value in BHST.items():
             if len(value) == 1:
                 #print('C(%s)' % key)
                 all_correctness.append('C(%s)' % key)
@@ -316,6 +312,9 @@ class Project:
             all_correctness = ['E']
         elif len(all_correctness) == 3:
             all_correctness = ['C']
+            
+        print(all_correctness)
+        sys.exit()
 
 
         # Make the dendro
