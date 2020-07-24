@@ -148,9 +148,6 @@ class Distance_calculator:
                 g = self.m_options.m_pdbfiles[j][:-1] # [:-1] in order to remove '\n'
                 info_proteins = self.prep_run_info(newpath, f, g, self.m_options.m_domain)
         
-        print(self.all_needed_info)
-        sys.exit()
-        
         if self.m_options.m_verbose >= 1:
             print('Start pairwise distance computation for %s' % self.m_options.m_domain)
         pool = Pool()

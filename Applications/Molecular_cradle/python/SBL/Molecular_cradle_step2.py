@@ -119,10 +119,7 @@ class Cradle_step2:
                     f = files[i][:-1] # [:-1] in order to remove '\n'
                     for j in range(i, len(files)):
                         g = files[j][:-1] # [:-1] in order to remove '\n'
-                        prep_run_info = prep_run_info(newpath, f, g, self.domains[z])
-                        print(prep_run_info)
-                        sys.exit()
-                        #info_proteins = self.prep_run_info(newpath, f, g, self.domains[z])
+                        info_proteins = self.prep_run_info(newpath, f, g, self.domains[z])
                 
                 if self.m_options.m_verbose >= 1:
                     print('Start pairwise distance computation for %s' % self.domains[z])
@@ -174,16 +171,16 @@ class Cradle_step2:
 #        ################
 #
 #        # lrmsd of dynamic subdomains, selection of correct clusters
-#        step2_2_options = Cradle_step2_2_options(self.files, self.domains[0], self.m_options.m_pdbdir, self.m_options.m_specdir, self.info_pdb, self.m_options.m_exe_type, self.m_options.m_linkage, self.m_options.m_verbose, self.m_options.m_cluster_file, self.m_options.m_label_coord, self.specfiles)
-#        step2_2 = Cradle_step2_2(step2_2_options)
-#        step2_2.run()
+        step2_2_options = Cradle_step2_2_options(self.files, self.domains[0], self.m_options.m_pdbdir, self.m_options.m_specdir, self.info_pdb, self.m_options.m_exe_type, self.m_options.m_linkage, self.m_options.m_verbose, self.m_options.m_cluster_file, self.m_options.m_label_coord, self.specfiles)
+        step2_2 = Cradle_step2_2(step2_2_options)
+        step2_2.run()
 #        
 #        ################
 #        
 #        #rmsdcomb of all combination of selected as "correct" subdomains
 #        
-#        step2_3_options = Cradle_step2_3_options(self.files, self.domains[0], self.m_options.m_pdbdir, self.m_options.m_specdir, self.info_pdb, self.m_options.m_exe_type, self.m_options.m_linkage, self.m_options.m_verbose, self.m_options.m_cluster_file, self.m_options.m_label_coord, self.specfiles)
-#        step2_3 = Cradle_step2_3(step2_3_options)
-#        step2_3.run()          
+        step2_3_options = Cradle_step2_3_options(self.files, self.domains[0], self.m_options.m_pdbdir, self.m_options.m_specdir, self.info_pdb, self.m_options.m_exe_type, self.m_options.m_linkage, self.m_options.m_verbose, self.m_options.m_cluster_file, self.m_options.m_label_coord, self.specfiles)
+        step2_3 = Cradle_step2_3(step2_3_options)
+        step2_3.run()          
 
 
