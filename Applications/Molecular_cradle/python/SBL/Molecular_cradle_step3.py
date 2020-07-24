@@ -279,7 +279,7 @@ class Cradle_step3:
         for k in states:
             interfaces_per_states[k] = {}
             
-            
+        print('step 1')
         # Step 1: Get all the values and interactions for each state
         for state in states:
             filin1 = open('interaction_and_median_nb_of_atoms_state_%s.csv' % state, 'r')
@@ -291,6 +291,7 @@ class Cradle_step3:
                 interfaces_per_states[state][subdomains[0], subdomains[1]] = float(aux[1])
                 interfaces_per_states[state][subdomains[1], subdomains[0]] = float(aux[1])
 
+        print('step 2')
         #Step 2: get all interactions
         i = 0
         interactions = {}
@@ -320,7 +321,8 @@ class Cradle_step3:
         for key, value in interactions.items():
             df.loc[[key[0]],[key[1]]] = value
    
-        #Step 4: write .csv output file
+        print('step 3')
+        #Step 3: write .csv output file
         df.to_csv('median_result_matrix.csv', sep = ';', na_rep = "")
         
 
@@ -344,21 +346,22 @@ class Cradle_step3:
 
 
         # Calcul bif
-        self.bif_calculator()
+        #TODO check if folder exist and do not overwrite
+#        self.bif_calculator()
       
-        
         # Analyze bif output
         # give you the immediate child directories
-        all_directories = next(os.walk('.'))[1]
+#        all_directories = next(os.walk('.'))[1]
+
        
         # select the working directories for the bif abalysis
 
-        for folder in all_directories:
-            if 'intra_interfaces' in folder:
-                working_dir = './%s/' % folder
-                self.bif_analysis(working_dir) #run analysis
+#        for folder in all_directories:
+#            if 'intra_interfaces' in folder:
+#                working_dir = './%s/' % folder
+#                self.bif_analysis(working_dir) #run analysis
         
-        sys.exit()
         
 #        # write csv matrix
+        print('table writer')
         self.bif_result_writer()
