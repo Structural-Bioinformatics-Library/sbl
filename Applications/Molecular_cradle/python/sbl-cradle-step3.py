@@ -1,0 +1,57 @@
+#!/usr/bin/python3
+
+
+#python3 ./sbl-cradle-step3.py  -d ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/step1/PDB/ -s ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/step3/spec_files/ -c ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/input_structures.csv -cf ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/state_color_map_file.csv -lc ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/step2/label_coordinates.csv
+
+from argparse import ArgumentParser
+import os
+import sys
+from SBL import Molecular_cradle_step3
+from Molecular_cradle_step3 import *
+
+# Options
+##================================================================================
+parser = ArgumentParser()
+
+# Input pdb directory
+parser.add_argument("-d", "--pdbdir", dest="pdbdir", metavar="DIRECTORY", help="Directory containing all pdb files")
+
+# Input spec directory
+parser.add_argument("-s", "--specdir", dest="specdir", metavar="DIRECTORY", help="Directory containing all spec files")
+
+# Input info file
+parser.add_argument("-c", "--csv_file_info", dest="csv_file_info", metavar="FILE", help="CSV file containing information about input pdb files (pdb;Protein;chains)")
+
+# Input cluster info if known (Molecular_cradle_utils_dendo)
+parser.add_argument("-cf", "--clusterfile", dest="clusterfile", metavar="FILE", help="CSV file conataining color code for clusters (pdb_chain;cluster)")
+
+# Input label_coordinates (Molecular_cradle_utils_label_selection)
+parser.add_argument("-lc", "--label_coord", dest="label_coord", metavar="FILE", help="CSV file conataining coordinates for every subdomain")
+
+
+# Verbose
+parser.add_argument("-v", "--verbosity", nargs='?', default=2, type=int, help="increase output verbosity")
+
+args = parser.parse_args()
+
+# Check if there is an issue with any of the argument
+if args.pdbdir == None:
+    print('Missing argument "pdbdir"')
+    sys.exit()
+if args.specdir == None:
+    print('Missing argument "specdir"')
+    sys.exit()
+if args.csv_file_info == None:
+    print('Missing argument "csv_file_info"')
+    sys.exit()
+if args.clusterfile == None:
+    print('Missing argument "clusterfile"')
+    sys.exit()
+if args.label_coord == None:
+    print('Missing argument "label_coord"')
+    sys.exit()
+    
+# Launch the script
+step3_options = Cradle_step3_options(args.pdbdir, args.specdir, args.csv_file_info, args.clusterfile, args.label_coord, args.verbosity)
+step3 = Cradle_step3(step3_options)
+step3.run()

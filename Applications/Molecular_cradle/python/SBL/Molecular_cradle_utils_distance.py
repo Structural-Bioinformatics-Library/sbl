@@ -136,9 +136,9 @@ class Distance_calculator:
         # Check if folder exist in order to avoid overwriting existing data
         if not os.path.exists(newpath):
             os.makedirs(newpath)
-        else:
-            print('This folder already exist.')
-            sys.exit()                
+#        else:
+#            print('This folder already exist.')
+#            sys.exit()                
             
         # get needed information for every file before running exe
         self.all_needed_info = []
@@ -147,6 +147,9 @@ class Distance_calculator:
             for j in range(i, len(self.m_options.m_pdbfiles)):
                 g = self.m_options.m_pdbfiles[j][:-1] # [:-1] in order to remove '\n'
                 info_proteins = self.prep_run_info(newpath, f, g, self.m_options.m_domain)
+        
+        print(self.all_needed_info)
+        sys.exit()
         
         if self.m_options.m_verbose >= 1:
             print('Start pairwise distance computation for %s' % self.m_options.m_domain)
