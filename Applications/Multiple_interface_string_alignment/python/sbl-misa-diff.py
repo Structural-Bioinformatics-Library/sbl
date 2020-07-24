@@ -73,7 +73,7 @@ class Interface_comparator():
                         re_interface = re.compile('([a-zA-Z])(\d+)')
                         re_interface_match = re_interface.search(line)
                         if re_interface_match:
-                            interface.append(int(re_interface_match.group(2)))
+                            interface.append((' ', int(re_interface_match.group(2)), ' '))
                             residues_names[int(re_interface_match.group(2))] = re_interface_match.group(1)
             
         return chain_name, set(interface), residues_names
