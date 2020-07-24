@@ -126,7 +126,7 @@ class Dendogram_loader:
         #self.options = options
         self.m_options = cradle_utils_dendogram_options
 
-        self.re_rmsd_type = re.compile("(full_matrix_)(l?)(rmsd)(w?)(_)(\w+)(.csv)")
+        self.re_rmsd_type = re.compile("(full_matrix_)(l?)(rmsd)(c?)(_)(\w+)(.csv)")
 
         self.re_correctness = re.compile("(\[')(.*)('\])")
 
@@ -262,7 +262,7 @@ class Dendogram_loader:
         all_correctness = []
         for key, value in BHST.items():
             if len(value) == 1:
-                print('C(%s)' % key)
+                #print('C(%s)' % key)
                 all_correctness.append('C(%s)' % key)
             elif len(value) == 2:
                 value.sort()

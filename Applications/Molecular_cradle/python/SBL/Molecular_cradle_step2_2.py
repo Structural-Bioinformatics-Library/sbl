@@ -139,56 +139,33 @@ class Cradle_step2_2:
 
 
     def summarize_correctness_result_in_csv(self, correctness_all_data):
-        filout = open('table_rmsd_summary.csv', 'w')
-        header = ';single;average;complete;ward\n'
-        filout.write(header)
-        print(correctness_all_data)
-        sys.exit()
-        for line in correctness_all_data:
-            i = 0
-            while i < len(line):
-                if (i+1)%2==0:
-                    j = 0
-                    while j < len(line[i]):
-                        rem_correctness = self.re_correctness.search(str(line[i][j]))
-                        result = rem_correctness.group(2)
-                        if j == (len(line[i])-1):
-                            filout.write('%s\n' % result)
-                        else:
-                            filout.write('%s;' % result)
-                        j+=1
-                else:
-                    filout.write('%s;' %line[i])
-                i = i + 1
-
-        filout.close()    
+        output_name = 'table_rmsd_%s_summary.csv' % self.m_options.m_linkage 
+        header = ['domain', '%s linkage' % self.m_options.m_linkage] #'%s linkage' %self.m_options.m_linkage]
+        df_correctness = pd.DataFrame(correctness_all_data, columns=header)
+        df_correctness.to_csv(output_name, sep=';' , index = False)
 
 
     def run(self):
-#        initial_path = os.getcwd()
-#        files = self.m_options.m_files
-#        
-#        ls_cmd = 'find %s -type f -name "*.spec"' % self.m_options.m_specdir
-#        spec_files = os.popen(ls_cmd).readlines()
-#        
-#        ls_selected_cmd = 'find . -type f -name "subdomains_lrmsd_u.csv"'
-#        selected_subdomain_file = os.popen(ls_selected_cmd).readlines()
-#        #print(selected_subdomain_file)
-#        #sys.exit()
-#        
-#        # Write new spec file for selected subdomains
-#        new_specfiles = self.prepare_new_spec()
-
-
-#        
-        #new_specfiles= ['/user/msimsir/home/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/step2/spec_files/acrb_rmsdc_subdomains_E.spec\n', '/user/msimsir/home/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/step2/spec_files/acrb_rmsdc_subdomains_F.spec\n', '/user/msimsir/home/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/step2/spec_files/acrb_rmsdc_subdomains_C.spec\n', '/user/msimsir/home/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/step2/spec_files/acrb_rmsdc_subdomains_D.spec\n', '/user/msimsir/home/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/step2/spec_files/acrb_rmsdc_subdomains_A.spec\n', '/user/msimsir/home/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/step2/spec_files/acrb_rmsdc_subdomains_B.spec\n']
+        initial_path = os.getcwd()
+        files = self.m_options.m_files
         
-        #self.get_domains_from_spec(new_specfiles)
-
+        ls_cmd = 'find %s -type f -name "*.spec"' % self.m_options.m_specdir
+        spec_files = os.popen(ls_cmd).readlines()
         
-        self.domains = ['lrmsd_Loop11']
+        ls_selected_cmd = 'find . -type f -name "subdomains_lrmsd_u.csv"'
+        selected_subdomain_file = os.popen(ls_selected_cmd).readlines()
+        #print(selected_subdomain_file)
+        #sys.exit()
+        
+        # Write new spec file for selected subdomains
+        new_specfiles = self.prepare_new_spec()
 
-        print(self.domains)
+
+       
+        
+        self.get_domains_from_spec(new_specfiles)
+
+        #print(self.domains)
         
         correctness_all = []
         
@@ -196,18 +173,23 @@ class Cradle_step2_2:
         for domain in self.domains:
             correctness_summary_of_one = [domain]
             print(domain)
-#            step_distance_1_options = Cradle_utils_distance_options(initial_path, domain, self.m_options.m_pdbdir, files, new_specfiles, self.m_options.m_specdir, self.m_options.m_info_pdb, self.m_options.m_exe_type, self.m_options.m_verbose)
-#            step_distance_1 = Distance_calculator(step_distance_1_options)
-#            step_distance_1.run()
+            step_distance_1_options = Cradle_utils_distance_options(initial_path, domain, self.m_options.m_pdbdir, files, new_specfiles, self.m_options.m_specdir, self.m_options.m_info_pdb, self.m_options.m_exe_type, self.m_options.m_verbose)
+            step_distance_1 = Distance_calculator(step_distance_1_options)
+            step_distance_1.run()
             #path = os.path.join(initial_path, domain)
             step1_analysis_dendogram_builder_options = Cradle_utils_dendogram_options(domain,self.m_options.m_cluster_file, self.m_options.m_linkage, self.m_options.m_verbose) #TODO rename
             step1_analysis_dendogram_builder = Dendogram_loader(step1_analysis_dendogram_builder_options) #TODO rename
             correctness_domain = step1_analysis_dendogram_builder.run()#TODO rename
 
+            correctness_domain = ' '.join(correctness_domain) # to convert the list in a str
+
+            
+            
+            
             correctness_summary_of_one.append(correctness_domain)
             correctness_all.append(correctness_summary_of_one)
             
-            
+               
         self.summarize_correctness_result_in_csv(correctness_all)
 
         
