@@ -156,7 +156,7 @@ structure. Different strategies to define these partners yield
 different programs using different models of
 \sbl_ref_package{MolecularSystemLabelsTraits} :
 
-\li \latex{\intervorEABW} : a program studying interfaces between two
+\li \latex{\sblintervorabw} : a program studying interfaces between two
 partners, called A and B for convenience, in the molecular
 structure. Defining which chains of the molecular structure define A
 or B is done using the command-line option <em>--partners </em> twice:
@@ -165,7 +165,7 @@ lists the chains in B. The program produces an XML archive
 containing information and statistics on the different interfaces
 between A and B, including the mediated interfaces.
 
-\li \latex{\intervorEIGAGW} : a program studying interfaces in an
+\li \latex{\sblintervorigagw} : a program studying interfaces in an
  antibody - antigen complex, the antibody consisting of two heavy and
  light chains. Defining which are the chains of the antigen, and the
  light and heavy chains of the antibody, is done using the

@@ -134,7 +134,7 @@ background, respectively consist of one and two atoms.</td></tr>
 \section sec-vorshell-using Using Vorshell: Shelling Binding Patches at a Binary Interface
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-This section presents the program \latex{\vorshellE}.
+This section presents the program \latex{\sblvorshellE}.
 
 \subsection sec-vorshell-using-prereq Pre-requisites
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -282,17 +282,17 @@ of the atoms within the shells encode the geometry.
 
 
 Given the 3D structure of a complex (a .pdb file), and the two sets of
-chain IDs of the considered partners, \latex{\vorshellE} generates the atom
+chain IDs of the considered partners, \latex{\sblvorshellE} generates the atom
 shelling trees of the two patches.  The workflow is presented on
 Fig. \sbl_ref{fig-vorshell-workflow, User's workflow}. An example run
-of \latex{\vorshellE} is given as follows:
+of \latex{\sblvorshellE} is given as follows:
 
 \verbatim
 > sbl-vorshell-bp-ABW-atomic.exe -f data/1vfb.pdb -P AB -P C --directory results --verbose --output-prefix --log --is-tree --patch-viewer vmd
 \endverbatim
 
 \sbl_begin{options}
-\sbl_program_options_header{\latex{\vorshellE}}
+\sbl_program_options_header{\latex{\sblvorshellE}}
 \sbl_program_option_string{-f,PDB file of the input molecule}
 \sbl_program_option_string{-P,specifiation of the chains of one partner (use it twice for both partners)}
 \sbl_program_option_string{--patch-viewer,none,create a file for visualizing the binding patches and their shelling with vmd or pymol}
@@ -345,7 +345,7 @@ with the option <em> -l </em>.
 
 <tr><td align="left" colspan="3"><b>General: log file</b></td></tr>
 
-<tr><td>\sbl_embedded_txt{../demos/results/sbl-vorshell-bp-ABW-atomic__annotated_names___atomic_group_radii___f_1vfb__P_AB__P_C___alpha_0__is_tree__log.txt, 150}</td> <td> <a HREF="../demos/results/sbl-vorshell-bp-ABW-atomic__annotated_names___atomic_group_radii___f_1vfb__P_AB__P_C___alpha_0__is_tree__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \latex{\vorshellE} </td></tr>
+<tr><td>\sbl_embedded_txt{../demos/results/sbl-vorshell-bp-ABW-atomic__annotated_names___atomic_group_radii___f_1vfb__P_AB__P_C___alpha_0__is_tree__log.txt, 150}</td> <td> <a HREF="../demos/results/sbl-vorshell-bp-ABW-atomic__annotated_names___atomic_group_radii___f_1vfb__P_AB__P_C___alpha_0__is_tree__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \latex{\sblvorshellE} </td></tr>
 
 <tr><td align="left" colspan="3"><b>Module shelling of patch at interface: patches, face shelling trees and atom shelling trees</b></td></tr>
 

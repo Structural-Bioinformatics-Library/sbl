@@ -41,15 +41,15 @@ compare structures based on structural motifs yielded by local
 structural alignment methods. To handle these situations, the
 following three executables are provided:
 
-\li  \latex{\sblrmsdflexconf} to compare conformations of a molecule--which can be done without computing a non-trivial alignment.
+\li  \latex{\sblrmsdcombconf} to compare conformations of a molecule--which can be done without computing a non-trivial alignment.
 
-\li  \latex{\sblrmsdflexprotkpax} to compare  homologous proteins, using the structural aligner
+\li  \latex{\sblrmsdcombprotkpax} to compare  homologous proteins, using the structural aligner
 \latex{\kpax} provided in the package \sbl_ref_package{Iterative_alignment}.
 
-\li  \latex{\sblrmsdflexprotapurva} to compare  homologous proteins, using the structural aligner
+\li  \latex{\sblrmsdcombprotapurva} to compare  homologous proteins, using the structural aligner
 \latex{\apurva} provided in the package  \sbl_ref_package{Apurva}.
 
-\li  \latex{\sblrmsdflexmot} to  compare structural motifs -- see also the companion package \sbl_ref_package{Structural_motifs} .
+\li  \latex{\sblrmsdcombmot} to  compare structural motifs -- see also the companion package \sbl_ref_package{Structural_motifs} .
 
 <p><b>Modes.</b> For the previous programs and as for  the package
 \sbl_ref_package{Molecular_distances}, four modes are provided:
@@ -104,12 +104,12 @@ acids in the ATOMS section are expected to be aligned.
 See <a HREF="https://pdb101.rcsb.org/learn/guide-to-understanding-pdb-data/primary-sequences-and-the-pdb-format">
 primary-sequences-and-the-pdb-format</a> for details.
 
-The executable corresponding to this case is  \latex{\sblrmsdflexconf}.
+The executable corresponding to this case is  \latex{\sblrmsdcombconf}.
 
 \li <b> Two chains whose sequences differ </b>, a structural
 alignment is computed using \latex{\kpax} or \latex{\apurva} -- see
-above. The corresponding executables are \latex{\sblrmsdflexprotkpax}
-and \latex{\sblrmsdflexprotapurva} .
+above. The corresponding executables are \latex{\sblrmsdcombprotkpax}
+and \latex{\sblrmsdcombprotapurva} .
 
 
 \sbl_begin{remark}
@@ -206,7 +206,7 @@ two lines define a matching between the \eql{m} chains of these two proteins.</l
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 <p><b> Functionalities.</b>  The executables
-\latex{\sblrmsdflexprotkpax} and \latex{\sblrmsdflexprotapurva}
+\latex{\sblrmsdcombprotkpax} and \latex{\sblrmsdcombprotapurva}
 computes a vertex weighted \eql{\rmsd} for homologous proteins. A
 pairwise comparison therefore requires an alignment, as discussed
 below.
@@ -219,11 +219,11 @@ The scenarii discussed below depend on
 
 
 <p> <b> Options to compare polypeptide chains.</b>
-The programs \latex{\sblrmsdflexprotkpax} and
-\latex{\sblrmsdflexprotapurva} enjoy the same options, the main ones being:
+The programs \latex{\sblrmsdcombprotkpax} and
+\latex{\sblrmsdcombprotapurva} enjoy the same options, the main ones being:
 
 \sbl_begin{options}
-\sbl_program_options_header{\eql{\sblrmsdflexprotkpax}}
+\sbl_program_options_header{\eql{\sblrmsdcombprotkpax}}
 \sbl_program_option_string{--pdb-file, PDB file}
 \sbl_program_option{--domain-labels, Spec. file defining the subdomain labels}
 \sbl_program_option{--chains, Which chains to load}
@@ -237,7 +237,7 @@ if they are incomplete}
 As noticed above, the identity alignment  between residues can be used. The options are:
 \sbl_begin{options}
 
-\sbl_program_options_header{\eql{\sblrmsdflexconf}}
+\sbl_program_options_header{\eql{\sblrmsdcombconf}}
 \sbl_program_option_string{--pdb-file, PDB file}
 \sbl_program_option{--domain-labels, Spec. file defining the subdomain labels}
 \sbl_program_option{--chains, Which chains to load}
@@ -339,13 +339,13 @@ We assume a  a mapping between chains is provided -- see Def. \ref def-chain-map
 The corresponding options are the following ones:
 
 \sbl_begin{options}
-\sbl_program_options_header{\eql{\sblrmsdflexprotkpax}}
+\sbl_program_options_header{\eql{\sblrmsdcombprotkpax}}
 \sbl_program_option{--chain-mapping, The mapping between the chains which should
 be compared}
 \sbl_end{options}
 
 \sbl_begin{options}
-\sbl_program_options_header{\eql{\sblrmsdflexprotapurva}}
+\sbl_program_options_header{\eql{\sblrmsdcombprotapurva}}
 \sbl_program_option{--chain-mapping, The mapping between the chains which should
 be compared}
 \sbl_end{options}
@@ -389,7 +389,7 @@ matrix for the N proteins and a given chain.
 \subsection sec-Molecular_distances_flexible-prereqs-conf Pre-requisites
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-<p><b> Functionalities.</b> The executable \latex{\sblrmsdflexconf}
+<p><b> Functionalities.</b> The executable \latex{\sblrmsdcombconf}
 computes the \latex{\rmsdcomb} (vertex weighted) for conformations of
 a given protein.  Note that a structural alignment is no longer
 necessary, instead the trivial identity alignment is computed.  It
@@ -485,7 +485,7 @@ sbl-rmsd-flexible-motifs.exe --pdb-file data/pdb_files/SFV-1RER.pdb --chains A -
 \sbl_end{comment}
 
 \sbl_begin{options}
-\sbl_program_options_header{\eql{\sblrmsdflexmot}}
+\sbl_program_options_header{\eql{\sblrmsdcombmot}}
 \sbl_program_option_string{--pdb-file, PDB file}
 \sbl_program_option{--motif-file, Spec. file defining the motifs}
 \sbl_program_option{--chains, Which chains to load}
@@ -510,12 +510,12 @@ consisiting of one loader (SBL::IO::T_Protein_representation_loader, see \sbl_re
 and one module.
 There are two different modules used among the three workflows :
 
-\li SBL::Modules::T_Subdomain_comparator_module<\sbl_tparam{ModuleTraits}> is used in the \eql{\sblrmsdflexconf} and \eql{\sblrmsdflexprotkpax}  and \eql{\sblrmsdflexprotapurva}
+\li SBL::Modules::T_Subdomain_comparator_module<\sbl_tparam{ModuleTraits}> is used in the \eql{\sblrmsdcombconf} and \eql{\sblrmsdcombprotkpax}  and \eql{\sblrmsdcombprotapurva}
 executables.
 It simply instantiates the pairwise comparisons between all the specified labels. In the former case, it uses the trivial identity alignment
 (from the ModuleTraits class), in the latter case, it uses  \sbl_ref_package{Apurva} or \latex{\kpax} from \sbl_ref_package{Iterative_alignment}.
 
-\li SBL::Modules::T_RMSD_comb_for_motifs_module<\sbl_tparam{ModuleTraits}> is used in \eql{\sblrmsdflexmot}. See \sbl_ref_package{Molecular_distances} for more details.
+\li SBL::Modules::T_RMSD_comb_for_motifs_module<\sbl_tparam{ModuleTraits}> is used in \eql{\sblrmsdcombmot}. See \sbl_ref_package{Molecular_distances} for more details.
 
 \subsection sec-Molecular_distances_flexible-code-workflow Workflow example
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -533,7 +533,7 @@ T_Local_structural_comparison_workflow:
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 We note in passing that the implementation of
-\eql{\sblrmsdflexprotkpax} is done as follows: this package
+\eql{\sblrmsdcombprotkpax} is done as follows: this package
 i.e. \sbl_ref_package{Molecular_distances_flexible} defines in the
 file Structure_for_kpax.hpp the structure which is used to
 instantiate \latex{\kpax} from package \sbl_ref_package{Iterative_alignment}; in turn,

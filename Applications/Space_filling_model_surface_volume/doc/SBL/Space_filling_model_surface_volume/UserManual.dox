@@ -149,7 +149,7 @@ intervals.
 
 
 <b>Input.</b>
-The main input of \latex{\vorlumeEP} is a molecular structure loaded from
+The main input of \latex{\sblvorlumepdb} is a molecular structure loaded from
 a PDB file. In this case, the ESBTL library is used for deducing the
 set of balls corresponding to the molecule. Various options are
 available for tunning the set of balls representing the molecule (see
@@ -159,7 +159,7 @@ of \sbl_eql{1.4 \AA} is added to all atoms to define the
 
 <b>Main options. </b>
 \sbl_begin{options}
-\sbl_program_options_header{\latex{\vorlumeEP}}
+\sbl_program_options_header{\latex{\sblvorlumepdb}}
 \sbl_program_option_string{-f,PDB file of the molecule to coarse grain}
 \sbl_program_option_string{--boundary-viewer,none,create a file for visualizing the boundary arcs with vmd or pymol}
 \sbl_program_option{-E,switch to more exact but longer calculations}
@@ -200,14 +200,14 @@ delivered with the library (in the scripts/vmd directory).
 
 
 <b>Input.</b>
-The main input of \latex{\vorlumeET} is a collection of balls from which the
+The main input of \latex{\sblvorlumetxt} is a collection of balls from which the
 (power) Voronoi diagram will be computed. The file format used is a
 text file listing the balls (x y z radius).
 
 
 <b>Main options. </b>
 \sbl_begin{options}
-\sbl_program_options_header{\latex{\vorlumeET}}
+\sbl_program_options_header{\latex{\sblvorlumetxt}}
 \sbl_program_option_string{-f,file listing the input family of 3D balls}
 \sbl_program_option_string{--boundary-viewer,none,create a file for visualizing the boundary arcs with vmd or pymol}
 \sbl_program_option{-E,switch to more exact but longer calculations}

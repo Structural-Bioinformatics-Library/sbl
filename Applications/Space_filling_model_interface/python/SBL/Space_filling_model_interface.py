@@ -96,7 +96,10 @@ class Intervor_interface_signature_dumper:
         self.chainid_min_max_resids[chain_spec] = (min_resid, max_resid)
 
 
-    # Step 2: collect all interface particles
+    # Step 2: collect all interface particles, in 3 steps
+    # a. collect particles defined in the 3 sections of the xml file ie particles / contacts / frontier
+    # b. filter by chain id -- focus on a given chain
+    # c. keep those particles involved in contacts only
     def get_resids_at_interface(self, chain_spec):
         # Record the res_id from the RBD interface
         database = PALSE_xml_DB()
@@ -108,10 +111,16 @@ class Intervor_interface_signature_dumper:
         regex_string_for_interface_file = "%s.*__P_%s.*__P_%s.*interfaces.xml" % (self.pdbid,self.partner_A_chains_str, self.partner_B_chains_str)
         print(regex_string_for_interface_file)
         database.load_from_directory(self.dir_xml, regex_string_for_interface_file)
-        # particles/atoms involved at the AB interface
-        particles_ab = database.get_all_elements_from_database("AB_interface_output/AB_interface_details/connected_component/particles/particle")[0]
-        #print("AB", len(particles_ab))
 
+
+        # Particles defined in the "particles" section
+        # particles/atoms involved at the AB interface
+        try :
+            particles_ab = database.get_all_elements_from_database("AB_interface_output/AB_interface_details/connected_component/particles/particle")[0]
+            print("AB", len(particles_ab))
+        except:
+            print('AB is empty')
+            particles_ab = []
         try:
             # particles/atoms involved at the ABW interface
             particles_aw_bw = database.get_all_elements_from_database("AW-BW_interface_output/AW-BW_interface_details/connected_component/particles/particle")[0]
@@ -120,17 +129,62 @@ class Intervor_interface_signature_dumper:
             print("AW-BW is empty")
             particles_aw_bw = []
 
+        # Particles defined in the "contacts" section
+        particles_contact_ab, particles_contact_aw_bw = [], []
+        for particle_type in ['particle_1', 'particle_2']:
+            try :
+                particles_contact_ab += database.get_all_elements_from_database("AB_interface_output/AB_interface_details/connected_component/contacts/contact/%s" % particle_type)[0]
+            except :
+                pass
+
+            try :
+                particles_contact_aw_bw += database.get_all_elements_from_database("AW-BW_interface_output/AW-BW_interface_details/connected_component/contacts/contact/%s" % particle_type)[0]
+            except :
+                pass
+
+        particles_ab = particles_ab + particles_contact_ab
+        particles_aw_bw = particles_aw_bw + particles_contact_aw_bw
+
+        # Particles defined in the "frontier" section
+
+        for particle_type in ['particle_1', 'particle_2', 'particle_3']:
+            try:
+                particles_ab = particles_ab + database.get_all_elements_from_database("AB_interface_output/AB_interface_details/connected_component/frontier/contact_order_3/%s" % particle_type)[0]
+            except :
+                pass
+            try :
+                particles_aw_bw = particles_aw_bw + database.get_all_elements_from_database("AW-BW_interface_output/AW-BW_interface_details/connected_component/frontier/contact_order_3/%s" % particle_type)[0]
+            except :
+                pass
+
+
         # we may proceed with the AB, or the AW-BW, or the ABW=AB+AW-BW interface
+        # particles_contact records all the particles involved in a contact, to filter those who aren't
         if self.abw_mode == "AB":
-            particles = particles_ab
+            particles         = particles_ab
+            particles_contact = particles_contact_ab
         elif self.abw_mode == "AW-BW":
-            particles = particles_aw_bw
+            particles         = particles_aw_bw
+            particles_contact = particles_contact_aw_bw
         else:
-            particles = list( set(particles_ab + particles_aw_bw) )
+            particles         = list( set(particles_ab + particles_aw_bw) )
+            particles_contact = list( set(particles_contact_ab + particles_contact_aw_bw) )
+
+
+        # filter the particles that are part of the chain
+        filtered_by_chain = database.filter_elements_by_data_values_equal_to(particles, "chain_identifier", chain_spec)
+
+        # filter the particles, to keep only those involved in a contact
+        list_particles_id_contact = set([particle.get("object_id_reference") for particle in particles_contact]) # list containing the object_id of each particle involved in a contact
+        filtered_by_contact       = []
+        for particle in filtered_by_chain:
+            if particle.get("object_id") in list_particles_id_contact:
+                if database.get_all_data_values_from_elements([particle], "is_atom", int)[0][0] : # A boolean to check if it's an atom
+                    if database.get_all_data_values_from_elements([particle], "residue_name")[0][0] != 'HOH' : # Check if it's not water
+                        filtered_by_contact.append(particle)
 
         # grab all resids
-        filtered = database.filter_elements_by_data_values_equal_to(particles, "chain_identifier", chain_spec)
-        res_ids = database.get_all_data_values_from_elements(filtered,"residue_sequence_number",int)
+        res_ids = database.get_all_data_values_from_elements(filtered_by_contact,"residue_sequence_number",int)
         res_ids = PALSE_DS_manipulator.convert_listoflists_to_list(res_ids)
         res_ids_set = set(res_ids)
         res_ids_list = sorted(list(set(res_ids)))
