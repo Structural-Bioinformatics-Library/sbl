@@ -154,7 +154,7 @@ specific biological / biophysical properties:
 Elements</b> The type of SSE a given a.a. belongs to is especially
 useful when comparing bound and unbound structures, to assess
 perturbations in the hydrogen bonding network.  Practically, we use
-the dictionary of SSE from ~\cite kabsch1983dictionary.
+the dictionary of SSE from ~\cite kabsch1983dictionary .
 
 <b> \latex{\misabsa}: coloring based on Buried Surface Area.</b>
 Consider a chain instance in a complex. The BSA of this chain is defined as the
