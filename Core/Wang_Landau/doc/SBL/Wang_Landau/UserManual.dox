@@ -143,7 +143,7 @@ that, given a constant \eql{c}:
 \max_{i=1,\dots,d} \fabs{\frac{\binfreq{i}{t}}{t}- \bintfreq{i}} < 1 - c.
 \f}
 
-\anchor fig-anchor
+\anchor fig-anchor-wang-landau-algo-paper-soft
 <center>
 <table  border="1" class="image">
 <tr><td>
