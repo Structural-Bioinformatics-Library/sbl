@@ -14,15 +14,6 @@ from Bio.Seq import Seq
 from Bio.SeqRecord import SeqRecord
 
 
-#######################################################################################
-# Known problematic cases :
-# If a same chain is implied in several interfaces that you wish to study (for the bsa in particular)
-# Could be handled by adding a field to Chain_record which specifies who is the partner
-
-
-########################################################################################
-#Parse the input data
-
 ##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::Multiple_interface_string_alignment::MISA_input_specification_parser ,
 ##                            Parse the input file, containing all the chains to compare. If no option --no_intervor is specified, run sbl-intervor-ABW-atomic.exe, and if no option --no_vorlume run sbl-vorlume-pdb.exe. It also extracts the coloring information, either from the PDB file or from the vorlume output file (depending on the chosen coloring mode).
 ##                            Input parameters : - ifile (str : path to a .txt file) : each line is organized as follows : path/to/pdbfile (intervor_partnerid, chain, MISA_id, tag) (...) (cf. User Manual for more details)

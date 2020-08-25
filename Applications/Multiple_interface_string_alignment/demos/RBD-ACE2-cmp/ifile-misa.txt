@@ -1,13 +1,13 @@
-# Windows for SARS-CoV-1-ACE2
-[SARS-CoV-1-ACE2 (19, 83) (321,393)]
+# Windows for ACE2-bound-to-SARS-CoV-1
+[ACE2-bound-to-SARS-CoV-1_0 (19, 83) (321,393)]
 
-./pdb/2ajf.pdb (A, E, SARS-CoV-1-RBD, bound) (B, A, SARS-CoV-1-ACE2, bound)
-./pdb/2ajf.pdb (A, F, SARS-CoV-1-RBD, bound) (B, B, SARS-CoV-1-ACE2, bound)
+./pdb/2ajf.pdb (A, E, SARS-CoV-1-RBD, bound) (B, A, ACE2-bound-to-SARS-CoV-1, bound)
+./pdb/2ajf.pdb (A, F, SARS-CoV-1-RBD, bound) (B, B, ACE2-bound-to-SARS-CoV-1, bound)
 ./pdb/5x58.pdb (A, A, SARS-CoV-1-RBD, unbound-closed) 
 ./pdb/6crz.pdb (A, C, SARS-CoV-1-RBD, unbound-closed)
 
 # Specification for SARS-CoV-2
-./pdb/6m0j.pdb (C, E, SARS-CoV-2-RBD, bound) (D, A, SARS-CoV-2-ACE2, bound)
-./pdb/6lzg.pdb (C, B, SARS-CoV-2-RBD, bound) (D, A, SARS-CoV-2-ACE2, bound)
+./pdb/6m0j.pdb (C, E, SARS-CoV-2-RBD, bound) (D, A, ACE2-bound-to-SARS-CoV-2, bound)
+./pdb/6lzg.pdb (C, B, SARS-CoV-2-RBD, bound) (D, A, ACE2-bound-to-SARS-CoV-2, bound)
 ./pdb/6vxx.pdb (C, A, SARS-CoV-2-RBD, unbound-closed)
 ./pdb/6vyb.pdb (C, A, SARS-CoV-2-RBD, unbound-closed) 
