@@ -32,10 +32,10 @@ interface, on a <em> chain instance</em> basis.
 That a  MISA  primarily consists of annotations
 for chain instances. Currently supported annotations for are:
 
-\li \latex{\misasse} : secondary structure elements (SSE)
-\li \latex{\misabsa} : buried surface area (BSA),
-\li \latex{\misadasa} : variation  of the solvent accessible area,
-\li \latex{\misabfactor} : B factor values.
+\li \eql{\misasse} : secondary structure elements (SSE)
+\li \eql{\misabsa} : buried surface area (BSA),
+\li \eql{\misadasa} : variation  of the solvent accessible area,
+\li \eql{\misabfactor} : B factor values.
 
 The benefit of MISA is to collate annotated sequences of (homologous)
 chains found in different biological contexts i.e. bound with
@@ -99,10 +99,11 @@ instances with the same MISA id.
 To build this character string, we first build a
 
 
-\sbl_begin{definition}
-The  <em>consensus</em> is the set of aa defined from all Voronoi interfaces of all complexes.  At
-each position of the consensus interface, the most frequent residue observed in all the bound structures is chosen as the consensus
-residue, with ties broken using the alphabetical order.
+\sbl_begin{definition} The <em>consensus</em> is the set of aa defined
+from all Voronoi interfaces of all complexes.  At each position of the
+consensus interface, the most frequent residue observed in all the
+bound structures is chosen as the consensus residue, with ties broken
+using the alphabetical order.  
 \sbl_end{definition}
 
 Using this consensus interface, the residues of a given chain instance
