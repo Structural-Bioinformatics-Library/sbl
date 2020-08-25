@@ -53,7 +53,7 @@ changes occur upon binding.
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 <p><b>MISA id.</b>
-A complex \eql{C_i} is specified by two sorted lists of chains ids \ie
+A complex \eql{C_i} is specified by two sorted lists of chains ids i.e.
 \eql{C_i = ( \\{ A_j\\}, \\{ B_j\\})} for the two partners.  Likewise, an unbound
 structure is specified by a sorted list of chain ids \eql{U_i = \\{ A_j \\}}.
 We consider a collection of complexes \eql{\calC = \\{ C_i\\}}, and
@@ -101,9 +101,8 @@ To build this character string, we first build a
 
 \sbl_begin{definition}
 The  <em>consensus</em> is the set of aa defined from all Voronoi interfaces of all complexes.  At
-each position of the consensus interface, the most frequent residue
-observed in all the bound structures is chosen as the consensus
-residue--with ties broken using the alphabetical order.
+each position of the consensus interface, the most frequent residue observed in all the bound structures is chosen as the consensus
+residue, with ties broken using the alphabetical order.
 \sbl_end{definition}
 
 Using this consensus interface, the residues of a given chain instance
