@@ -169,7 +169,7 @@ A limitation of the BSA is that its calculation uses the geometry of
 the bound structure only. The calculation is thus oblivious to
 conformational changes which may be at play in case of induced fit or
 conformer selection. To mitigate the previous plot, we also provide a
-the so-called \dasa coloring scheme.
+the so-called \latex{\Dasa} coloring scheme.
 
 Consider an interface partner \eql{P (=A \text{ or } B)}, in the complex,
 and consider the i-th residue of one of its chains.
