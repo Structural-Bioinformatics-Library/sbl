@@ -1,0 +1,17 @@
+/**
+\sbl_new_CSB_package{Loop_closure, F. Cazals and T. O'Donnell, Here you should put an abstract of your package}
+*/
+
+/**
+\sbl_start_package_user_manual{Loop_closure}
+
+\sbl_add_logo_legend{Loop_closure}
+
+\sbl_add_authors{F. Cazals and T. O'Donnell}
+
+\tableofcontents
+
+Here, you should provide the User Manual of your package.
+
+\sbl_end_package_user_manual{Loop_closure}
+*/
