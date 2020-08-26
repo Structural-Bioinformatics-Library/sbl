@@ -12,21 +12,21 @@ import pickle
 
 
 ######################################################################
-### sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::Colored_MISA::Colored_MISA ,
-###                            Store a MISA.MISA and its associated color_engine to color it.,
-###                            Input parameters:
-###                              - MISA : instance of MISA.MISA
-###                              - color_engine : instance of mce.X_color_engine (with X one of the coloring  methods : SSE\, B_factor\, BSA\, Delta_ASA)
-##                          }
 ##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::Colored_MISA::Colored_MISA,
-##                            Short desc.,
-##                            Long desc.
+##                            Store a MISA and its associated ColorEngine.,
+##                            Only a container.
 ##                       }
 
 class Colored_MISA:
+#                            Store a MISA.MISA and its associated color_engine to color it.,
+#                            Input parameters:
+#                              - MISA : instance of MISA.MISA
+#                              - color_engine : instance of mce.X_color_engine (with X one of the coloring  methods : SSE\, B_factor\, BSA\, Delta_ASA)
 
     ## \name Initialization
     ## @{
+    
+    ## Default constructor
     def __init__(self, MISA, color_engine): # cMISA = colored MISA
         self.MISA         = MISA # MISA.MISA
         self.color_engine = color_engine # mce.X_color_engine
@@ -34,27 +34,27 @@ class Colored_MISA:
 
 
 #######################################################################
-### sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::Colored_MISA::cMISA_constructor ,
-##                            Construct from each MISA.MISA (MISA) one colored MISA (cMISA) per color_engine (SSE, BSA, Delta_ASA, B_factor)
-##                            Input parameters:
-##                              - verbose : (int) verbosity level
-##                              - all_MISA : (list) all the MISA.MISA
-##                              - idir : (str) directory, containing intervor output files
-##                              - vdir : (str) directory, containing vorlume output files
-##                              - odir : (str) directory, containing the MISA output
-##                              - pdb_id2path : (dict) maps the pdbid to the corresponding file path (for example pdb_id2path['6lzg'] = '../data/6lzg.pdb')
-##                              - normalize_b_factor : (int) the normalization to apply for the B-factor coloring
-##                          }
+# Construct from each MISA.MISA (MISA) one colored MISA (cMISA) per color_engine (SSE, BSA, Delta_ASA, B_factor)
+# Input parameters:
+#                              - verbose : (int) verbosity level
+#                              - all_MISA : (list) all the MISA.MISA
+#                              - idir : (str) directory, containing intervor output files
+#                              - vdir : (str) directory, containing vorlume output files
+#                              - odir : (str) directory, containing the MISA output
+#                              - pdb_id2path : (dict) maps the pdbid to the corresponding file path (for example pdb_id2path['6lzg'] = '../data/6lzg.pdb')
+#                              - normalize_b_factor : (int) the normalization to apply for the B-factor coloring
 
 ##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::Colored_MISA::cMISA_constructor ,
-##                            Short desc.,
-##                            Long desc.
+##                            Construct all the colored MISA (cMISA),
+##                            Construct from each MISA one colored MISA (cMISA) per ColorEngine (SSE\, BSA\, Delta ASA\, B factor).
 ##                       }
 
 class cMISA_constructor: # Construct from each MISA one colored MISA (cMISA)
 
-    ## \name Initialize the constructor, including the different color_engine_parsers
+    ## \name Initialize the constructor\, including the different color_engine_parsers
     ## @{
+    
+    ## Initialize with the MISA and the several ColorEngine Parser
     def __init__(self, verbose, all_MISA, idir, vdir, odir, pdb_id2path, normalize_b_factor):
         self.verbose              = verbose
         self.all_MISA             = all_MISA #{MISA_id : MISA}
@@ -71,15 +71,17 @@ class cMISA_constructor: # Construct from each MISA one colored MISA (cMISA)
         self.all_cMISA                 = [] # To record the newly created colored MISA
 
     ## @}
-    ## \name Create the cMISA and store them in the list all_cMISA. Store the BSA for sbl-misa-diff.py
+    ## \name Create the cMISA\, store them and record the BSA
     ## @{
 
-    ## Record the BSA of each cMISA.MISA.header[chain_name] in the MISA directory
+    ## Record the BSA of each chain in the odir directory
     def record_BSA(self, BSA_MISA):
         for chain_name, chain_pdbid in BSA_MISA.MISA.header['pdbid'].items():
             with open(os.path.join("%s/raw-data" % self.odir, "%s-%s-bsa.txt" %(chain_pdbid, BSA_MISA.MISA.header['chain'][chain_name])), 'wb') as bsa_file:
                 pickle.dump(BSA_MISA.MISA.coloring_value[chain_name], bsa_file)
-
+    
+    
+    ## Create the colored MISA and apply the coloring to each of them 
     def run(self):
         if self.verbose in [1, 3]:
             print('Adding coloring')
@@ -100,19 +102,18 @@ class cMISA_constructor: # Construct from each MISA one colored MISA (cMISA)
         ## @}
 
 #####################################################################
-##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::Colored_MISA::cMISA_cMISA.MISA.header[chain_name]er ,
-##                            Create the output files to record all the cMISA.
-##                            Input parameters:
-##                              - verbose : (int) verbosity level
-##                              - prefix : (str) prefix to append at the beginnig of the output files
-##                              - all_cMISA : (list)
-##                              - odir :(str) where to store the output files.
-##                              - bool_legend : (bool) if True (default), the legend will be displayed.
-##                          }
+#                            Create the output files to record all the cMISA.
+#                            Input parameters:
+#                              - verbose : (int) verbosity level
+#                              - prefix : (str) prefix to append at the beginnig of the output files
+#                              - all_cMISA : (list)
+#                              - odir :(str) where to store the output files.
+#                              - bool_legend : (bool) if True (default), the legend will be displayed.
+
 
 ##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::Colored_MISA::cMISA_recorder ,
-##                            Short desc.,
-##                            Long desc.
+##                            Record all the colored MISA.,
+##                            Create the different output files and associated figures to record the MISA.
 ##                       }
 
 
@@ -120,6 +121,8 @@ class cMISA_recorder: # Create the output files to record all the cMISA
 
     ## \name Initialization and run
     ## @{
+    
+    ## Default constructor
     def __init__(self, verbose, prefix, all_cMISA, odir, bool_legend):
         self.verbose         = verbose
         self.prefix          = prefix
@@ -129,7 +132,9 @@ class cMISA_recorder: # Create the output files to record all the cMISA
         if not os.path.exists(self.subodir): os.system("mkdir %s" % self.subodir)
         self.bool_legend     = bool_legend # A boolean to decide if the legend is displayed
         self.all_coloring_displays = defaultdict(dict) # A dict, indexed by the MISA_id and containing a dict for each coloring, which is used to create the global .html file containing all the colorings for each MISA_id : self.all_coloring_displays['SARS-CoV-1-RBD'] = {'header' = 'header, 'ender' = ender, 'SSE_coloring' = SSE_coloring, ...} Each value of this sub-dictionary is a string.
-
+    
+    
+    ## Gather the chains with the same representation to lighten the display and create all the output files
     def run(self):
         for cMISA in self.all_cMISA:
             self.gather_equal_chain_by_cMISA(cMISA)
@@ -145,12 +150,15 @@ class cMISA_recorder: # Create the output files to record all the cMISA
     def roundupperten(x):
         return x if x % 10 == 0 else x + 10 - x % 10
 
+    
+    ## Return the residue index rounded to the nearest upper ten index
     def get_ten_resid(self, cMISA, resid):
         ten_resid = (' ', self.roundupperten(resid[1]), ' ')
         return ten_resid
 
 
-    ## Identify Chain_cMISA.MISA.header[chain_name]_for_interface_string with identical display, and cMISA.MISA.header[chain_name] them in cMISA.equal_chains as follows : {representant_cMISA.MISA.header[chain_name].name : [names, from, all, identical, cMISA.MISA.header[chain_name]s]}
+    ## Identify the chains with identical display and associate to each group thus constituted a representant chain
+    # They are recorded in cMISA.equal_chains as follows : {representant_chain_name : [names, from, all, identical, chains]}
     def gather_equal_chain_by_cMISA(self, cMISA):
         cMISA.equal_chains = defaultdict(list)
         all_chain_names = [chain_name for chain_name in cMISA.MISA.header['name']]
@@ -160,18 +168,27 @@ class cMISA_recorder: # Create the output files to record all the cMISA
             if cMISA.MISA.interface_string.is_equal(pair[0], pair[1]): # If they have the same representation
                 cMISA.equal_chains[pair[0]].append(pair[1])
 
-    ## Create a html file in self.odir from a title and a list of html strings
+
+    ## Return the index in string mode
+    def get_index_str(self, cMISA, res_index):
+        if res_index[2] == ' ':
+            return str(res_index[1])
+        else:
+            return str(res_index[1]) + res_index[2]
+        
+    ## @}
+    ## \name Create the output files
+    ## @{
+
+    ## Create a html file in the odir directory from a title and a list of html Istrings
     def create_html(self, output_directory, title, html_list):
         with open("%s/%s.html" % (output_directory, title), 'w') as html_file:
             html_file.write("".join(html_list))
         if self.verbose in [2, 3]:
             print("created %s/%s.html" % (output_directory, title))
 
-    ## @}
-    ## \name Create the output files
-    ## @{
 
-    ## Translate the portion of the i-string between indexes 'begin_resid' and 'end_resid' into an html string
+    ## Translate the portion of the I string between indexes beginresid and endresid into an html string
     def translated_sequence(self, cMISA, chain_name, begin_resid, end_resid):
         if self.verbose in [1,3]:
             print('translate sequence from %s to html string' % chain_name)
@@ -185,7 +202,8 @@ class cMISA_recorder: # Create the output files to record all the cMISA
         new_sequence.append('\n')
         return "".join(new_sequence)
 
-    ## Create the header of the html, containing the legend and the color encoding, if bool_legend
+
+    ## Create the header of the html containing the legend and the color encoding 
     def header_html(self, cMISA):
         # bool_legend : (bool) if True, display the generic legend
         if self.verbose in [1,3]:
@@ -226,7 +244,8 @@ class cMISA_recorder: # Create the output files to record all the cMISA
         header = "".join(header) # Convert the header into a single string
         return header, ender
 
-    ## Adjust the spacing for the different Chain_cMISA.MISA.header[chain_name]_for_interface_string.name, and call the different functions necessary to create the output files
+
+    ## Adjust the spacing for the different chain names and call the different functions necessary to create the output files
     def create_single_coloring_output_files(self, cMISA):
         # First compute some formating parameters (like spacing and cMISA.MISA.header[chain_name] names)
         default_spacing = 15
@@ -244,14 +263,7 @@ class cMISA_recorder: # Create the output files to record all the cMISA
         self.generate_html_pdf(cMISA, dic_between_space, len_align)
 
 
-    # Return the index in string mode
-    def get_index_str(self, cMISA, res_index):
-        if res_index[2] == ' ':
-            return str(res_index[1])
-        else:
-            return str(res_index[1]) + res_index[2]
-
-
+    ## Return the number of resids included between a pair of indexes
     def get_number_of_resids_between(self, cMISA, begin_resid, end_resid):
         # Include begin_resid, exclude end_resid
         nb_resids_inbetween = 0
@@ -260,7 +272,8 @@ class cMISA_recorder: # Create the output files to record all the cMISA
                 nb_resids_inbetween += 1
         return nb_resids_inbetween
 
-    ## Display a block of i-string alignment from a beginning index (begin_resid) up to an end index (end_resid)
+
+    ## Display a block of Istring alignment from a beginning index up to an end index
     def create_block_sequences(self, cMISA, dic_between_space, begin_resid, end_resid, display_names=True):
         end_resid = (' ', end_resid[1] + 1, ' ')
         html_sequence = []
@@ -327,7 +340,7 @@ class cMISA_recorder: # Create the output files to record all the cMISA
         html_one_coloring = html_index + html_sequence
         return "".join(html_one_coloring)
 
-    ## Create both html and pdf files :
+    ## Create both html and pdf files
     def generate_html_pdf(self, cMISA, dic_between_space, len_align):
 
         # Full length sequence in one time
@@ -383,7 +396,6 @@ class cMISA_recorder: # Create the output files to record all the cMISA
         font_config=font_config)
         if self.verbose in [2, 3]:
             print("created %s/%s.pdf" % (self.odir, title))
-    ## @}
 
     ## Create one big file per MISA_id containing all the different colorings for this MISA_id
     def create_all_coloring_output_files(self):
@@ -397,3 +409,6 @@ class cMISA_recorder: # Create the output files to record all the cMISA
             html_all_coloring.append(self.all_coloring_displays['ender'])
             title = "%s-%s" % (MISA_id, self.all_coloring_displays['prefix'])
             self.create_html(self.odir, title, html_all_coloring)
+
+    ## @}
+

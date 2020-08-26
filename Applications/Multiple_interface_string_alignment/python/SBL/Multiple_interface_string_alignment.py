@@ -405,6 +405,7 @@ class Chain_instances:
     
     ## \name Gather the sequences
     ## @{
+    
     ## Default constructor
     def __init__(self, verbose):
         self.S = defaultdict(dict) # a dict of dict, S[chain_name][k] = k-th residues from the i-th chain. k is a residue.id as in Biopython : (' ', X, ' ')     
@@ -541,7 +542,7 @@ class Interface_oneside:
     
 #######################################################################################
 ##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::Multiple_interface_string_alignment::Interface_strings ,
-##                            Contains the character string of each chain of one MISA.,
+##                            Contain the character string of each chain of one MISA.,
 ##                            Stored in a dictionnary (indexed by chain name) of dictionnaries (indexed by residue id)\, which contains the characters to be displayed at each position
 ##                       }
 class Interface_strings:

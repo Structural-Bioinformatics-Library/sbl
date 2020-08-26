@@ -21,13 +21,15 @@ self.all_coloring_values is a dictionnary organized as follows : {pdbid : {chain
 """
 ####################################################################
 ##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::MISA_ColorEngines::ColorbarTools,
-##                            Helper class, for the coloring with continuous numerical values (as BSA, B-Factor or Delta_ASA), for the display of a colorbar
-##                          } 
+##                            Helper class for the display of the colorbar.,
+##                            Compute the colorbar associated to the coloring of a continuous numerical values (as BSA\, B Factor or Delta ASA).                              
+##                       }
+
 class ColorbarTools:
     ## \name Edit the luminosity of the colorbar
     ## @{
     
-    ## Darken the colormap so it's more readable
+    ## Darken the colormap so it is more readable
     @staticmethod
     def darken_colorbar(cmap, darkness_parameter):
         cmap = cmap(np.arange(cmap.N))
@@ -39,7 +41,7 @@ class ColorbarTools:
     ## \name Create colorbar legend
     ## @{
     
-    ## Convert a Matplotlib colorbar cmap, according to its extreme values, into an HTML fig
+    ## Convert a Matplotlib colorbar cmap according to its extreme values into an HTML fig
     @staticmethod
     def create_colorbar_img(cmap, colorbar_min_extremity, colorbar_max_extremity):
         # Create a Matplotlib fig
@@ -56,7 +58,7 @@ class ColorbarTools:
         return '<img src=\'data:image/png;base64,{}\'>'.format(encoded)
     
     
-    ## Return a string containing the coloring legend (colorbar + associated legend)
+    ## Return a string containing the the colorbar and its associated legend
     @staticmethod
     def colorbar_legend(coloring, colorbar_parameters):
         # colorbar_parameters contains a list of tuples. Each of them correspond to one color bar, and is organized as follows :
@@ -77,14 +79,16 @@ class ColorbarTools:
     ## @}
     
 ####################################################################
-##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::MISA_ColorEngines::ColorbarTools,
-##                            Helper class, for the coloring with continuous numerical values (as BSA, B-Factor or Delta_ASA), for the display of a colorbar. Each class will eventually reimplement one, or several, of these methods, but they share a common architecture.
-##                          } 
+##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::MISA_ColorEngines::Default_color_engine,
+##                            Common skeleton of every color engine.,
+##                            Any color engine share this common architecture. Any new color engine should also (re)implement those methods.
+##                       } 
 class Default_color_engine:
     
     ## \name default Init method
     ## @{
     
+    ## Default constructor
     def __init__(self, coloring_parser):
         # coloring_parser gathers the coloring data for all the residues from all the chains in one single dictionary : coloring_value
         # coloring_parser.coloring_value = {pdbid : {chain_name : {new_res_index:coloring_value},...} ,...}
@@ -97,7 +101,10 @@ class Default_color_engine:
         self.all_coloring_values_max = 0.0
     
     ## @}
-    ## \name Restricts the coloring data gathered by the coloring_parser (containing the coloring data for every residue from every record) to the residues of interest
+    ## \name Apply the coloring only to the residues of interest
+    ## @{
+    
+    # It restricts the coloring data gathered by the coloring_parser (containing the coloring data for every residue from every record) to the residues of interest
     
     ## Handle the call to the different subfunctions
     def apply_coloring(self, MISA):
@@ -105,13 +112,14 @@ class Default_color_engine:
         self.initialize_cmap()
         self.apply_coloring_to_letter(MISA) # Create a map color, converting the coloring value into a color
         
-        
+    ## Add the coloring to each chain of the MISA
     def extract_coloring_value_MISA(self, MISA):
         for chain_name in MISA.header['name']:
             self.add_coloring_to_chain(MISA, chain_name)
         
         
-    ## Extract and store the coloring value for each residue. The residue without coloring information receive the 'N' tag, for None. Returns the extreme (numerical) values for the coloring information.
+    ## Extract and store the coloring value for each residue
+    # The residue without coloring information receive the N tag for None. Store the extreme (numerical) values for the coloring information.
     def add_coloring_to_chain(self, MISA, chain_name):
         # self.all_coloring_values = {pdbid : {chain_name : {new_res_index:coloring_value},...} ,...}
         if self.verbose in [1,3]:
@@ -130,7 +138,8 @@ class Default_color_engine:
             else:
                 MISA.coloring_value[chain_name][new_res_index] = 'N'
             
-            
+    
+    ## Color each letter accordingly to its coloring value
     def apply_coloring_to_letter(self, MISA):
         for chain_name in MISA.header['name']:
             for new_res_index in MISA.residue_mapping.new_resids:
@@ -139,7 +148,23 @@ class Default_color_engine:
                 if new_res_index in MISA.interface_string.i_string[chain_name]['italic'] :
                     MISA.interface_string.i_string[chain_name][new_res_index] = '<i>%s</i>' % MISA.interface_string.i_string[chain_name][new_res_index]
 
+
+    ## Return the hexadecimal color of a letter according to its coloring value
+    def color_letter(self, coloring_value):
+        if coloring_value == 'N': # If the coloring value is unknown, we display it in dimgrey
+            color = mpl.colors.to_hex('dimgrey')
+        else: 
+            if self.all_coloring_values_max > self.all_coloring_values_min: # Regular case
+                color = mpl.colors.to_hex(self.cmap((coloring_value - self.all_coloring_values_min) / (self.all_coloring_values_max - self.all_coloring_values_min)))
+            else: # Degenerate case : avoid the division by zero
+                color = mpl.colors.to_hex(self.cmap(self.all_coloring_values_min))
+        return color
     
+    ## @}
+    ## \name Create the legend
+    ## @{
+
+    ## Initialize the cmap
     def initialize_cmap(self):
         darkness_parameter = 0.8
         self.cmap          = ColorbarTools.darken_colorbar(mpl.cm.autumn.reversed(), darkness_parameter)
@@ -155,28 +180,29 @@ class Default_color_engine:
         coloring_legend           = ColorbarTools.colorbar_legend(self.coloring, [colorbar_parameters_tuple]) # Argument is a list of tuples
         return coloring_legend
     
-    
-    ## Return the hexadecimal color of a letter according to it's coloring value
-    def color_letter(self, coloring_value):
-        if coloring_value == 'N': # If the coloring value is unknown, we display it in dimgrey
-            color = mpl.colors.to_hex('dimgrey')
-        else: 
-            if self.all_coloring_values_max > self.all_coloring_values_min: # Regular case
-                color = mpl.colors.to_hex(self.cmap((coloring_value - self.all_coloring_values_min) / (self.all_coloring_values_max - self.all_coloring_values_min)))
-            else: # Degenerate case : avoid the division by zero
-                color = mpl.colors.to_hex(self.cmap(self.all_coloring_values_min))
-        return color
-        
+    ## @}
 
 ####################################################################
-####################################################################
+##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::MISA_ColorEngines::SSE_coloring_parser,
+##                            Gather the SSE value for every MISA.,
+##                            Extract the information on the secondary structure as computed by DSSP.
+##                       } 
 class SSE_coloring_parser:
+    
+    ## \name Init method
+    ## @{
+    
+    ## Default constructor
     def __init__(self, verbose, pdb_id2path):
         self.verbose     = verbose
         self.pdb_id2path = pdb_id2path # Dic : pdb_id2path['6lzg'] = '../data/pdb-data/6lzg.pdb'
         self.extract_coloring_data_for_all_residues() # Create the dic self.all_coloring_values
         
-    ## Extract the secondary structure for each residue and return a Python dictionary.
+    ## @}
+    ## \name Gather the DSSP data
+    ## @{
+    
+    ## Extract the secondary structure for each residue and return a Python dictionary
     def extract_coloring_data_for_all_residues(self):
         if self.verbose in [1, 3]:
             print('extracting SSE coloring')
@@ -193,17 +219,25 @@ class SSE_coloring_parser:
                     self.extract_secondary_structure_residue(dssp_dict, pdbid, chain_name,residue)
     
     
-    ## Extract the secondary structure for each residue from the PDB file, in the DSSP convention and record it in the dictionary containing the SSE values for each residue
+    ## Extract the secondary structure for each residue from the PDB file in the DSSP convention and record it in the dictionary containing the SSE values for each residue
     def extract_secondary_structure_residue(self, dssp_dict, pdbid, chain_name, residue):
         try : # If the residue is present 
             self.all_coloring_values[pdbid][chain_name][residue.id] = dssp_dict[(chain_name, residue.id)][1] if dssp_dict[(chain_name, residue.id)][1] != '-' else 'O' # In case of '-' character for Other, we replace it by 'O'
         except: # If the residue is missing
             self.all_coloring_values[pdbid][chain_name][residue.id] = 'N' 
+    
+    ## @}
             
 ####################################################################
+##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::MISA_ColorEngines::SSE_color_engine,
+##                            Apply the SSE coloring to every residue,
+##                            SSE can take 8 different values\, each of them being associated to a different color.
+##                       } 
 class SSE_color_engine(Default_color_engine):
+    ## \name Init method
+    ## @{
     
-    ## Default constructor
+    ## Default constructor containing the correspondence between DSSP value and coloring
     def __init__(self, coloring_parser):
         Default_color_engine.__init__(self, coloring_parser)
         self.coloring    = 'SSE'
@@ -212,11 +246,17 @@ class SSE_color_engine(Default_color_engine):
         self.sse2meaning = {'H' : '4-turn helix', 'B' : 'Isolated beta-bridge residue', 'E' : 'Extended strand', 'G' : '3-turn helix', 'I' : '5-turn helix', 'T' : 'Hydrogen bonded turn', 'S' : 'Bend', 'O' : 'Other', 'N' : 'Missing Residue'}
         self.sse2color   = {'G' : '#E88E04', 'H' : '#E84904', 'I' : '#E80704', 'B' : '#0476E8', 'E' : '#0E04E8', 'S' : '#8CD102','T' : '#029335',  'O' : '#633604',  'N' : '#636563'}
     
-
+    ## @}
+    ## \name Apply the coloring only to the residues of interest
+    ## @{
+    
     def apply_coloring(self, MISA):
         self.extract_coloring_value_MISA(MISA) # Create a map coloring_value for each record, contains the restriction of self.all_coloring_values to the residues of this record
         self.apply_coloring_to_letter(MISA) # Create a map color, converting the coloring value into a color
-        
+    
+    ## @}
+    ## \name Create the legend from the dictionnary with the correspondence between DSSP value and associated color
+    ## @{
 
     ## Return a string containing the legend corresponding to SSE coloring
     def create_coloring_legend(self):
@@ -235,11 +275,19 @@ class SSE_color_engine(Default_color_engine):
     ## Return the hexadecimal color of a letter according to it's secondary structure value
     def color_letter(self, sse_value):
         return self.sse2color[sse_value]
+    
+    ## @}
 
-####################################################################
 ####################################################################    
+##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::MISA_ColorEngines::BSA_coloring_parser,
+##                            Gather the BSA value for every MISA.,
+##                            Extract the information on the Buried Surface Area as computed by intervor.
+##                       } 
 class BSA_coloring_parser:
-
+    ## \name default Init method
+    ## @{
+    
+    ## Default constructor
     def __init__(self, verbose, idir):
         self.verbose = verbose
         self.idir    = idir # Directory containing the intervor files
@@ -284,9 +332,16 @@ class BSA_coloring_parser:
                                 total_bsa += bsa_resid
                             if self.verbose in [1, 3]:
                                 print("Total buried surface area for chain %s from file %s is %s " %(chain, pdbid, str(total_bsa)))
+    ## @}
                                 
-####################################################################    
+####################################################################  
+##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::MISA_ColorEngines::Default_color_engine,
+##                            Common skeleton of every color engine.,
+##                            Any color engine share this common architecture. Any new color engine should also (re)implement those methods.
+##                       } 
 class BSA_color_engine(Default_color_engine):
+    ## \name default Init method
+    ## @{
 
     ## Default constructor
     def __init__(self, coloring_parser):
@@ -294,6 +349,9 @@ class BSA_color_engine(Default_color_engine):
         self.coloring       = 'BSA'
         self.legend         = 'Buried Surface Area (BSA) (in Å<sup>2</sup>)'
     
+    ## @}
+    ## \name Apply the coloring only to the residues of interest
+    ## @{
     
     def extract_coloring_value_MISA(self, MISA):
         # We use list comprehension to apply self.add_coloring_to_chain to all the bound records (no BSA in the unbound structures)
@@ -304,6 +362,10 @@ class BSA_color_engine(Default_color_engine):
             self.add_coloring_to_chain(MISA, chain_name)
         self.compute_total_bsa(MISA)
             
+    ## @}
+    ## \name Create the legend
+    ## @{
+    
     ## For each residue sum the BSA over all the residues at the interface
     def compute_total_bsa(self, MISA):
         total_bsa_per_chain = [] # ["record_name : bsa = X", ".."]
@@ -341,11 +403,17 @@ class BSA_color_engine(Default_color_engine):
         colorbar_legend           = colorbar_legend[:-2] # To suppress the '\n\n'
         coloring_legend           = "\n".join([colorbar_legend, self.total_bsa_legend])
         return coloring_legend
-                
+    
+    ## @}                
         
 ####################################################################
-####################################################################
+##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::MISA_ColorEngines::SSE_coloring_parser,
+##                            Gather the SSE value for every MISA.,
+##                            Extract the information on the secondary structure as computed by DSSP.
+##                       } 
 class Delta_ASA_coloring_parser:
+    ## \name default Init method
+    ## @{
     
     def __init__(self, verbose, vdir):
         self.verbose = verbose
@@ -390,10 +458,17 @@ class Delta_ASA_coloring_parser:
                                 self.all_coloring_values[pdbid][chain][residue] = asa_res_id
                         if self.verbose in [1, 3]:
                             print("Accessible surface area for chain %s from file %s is %s " %(chain, pdbid, self.all_coloring_values[pdbid][chain]))
-                            
+    
+    ## @}                            
                             
 ####################################################################
+##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::MISA_ColorEngines::Default_color_engine,
+##                            Common skeleton of every color engine.,
+##                            Any color engine share this common architecture. Any new color engine should also (re)implement those methods.
+##                       } 
 class Delta_ASA_color_engine(Default_color_engine):
+    ## \name default Init method
+    ## @{
     
     ## Default constructor
     def __init__(self, coloring_parser):
@@ -406,6 +481,9 @@ class Delta_ASA_color_engine(Default_color_engine):
         self.max_delta_asa  = 0.0
         self.mean_asa       = {} 
         
+    ## @}
+    ## \name Apply the coloring only to the residues of interest
+    ## @{
     
     ## Gather the necessary data for the coloring of each Chain_record_for_interface_string
     def extract_coloring_value_MISA(self, MISA):
@@ -458,8 +536,31 @@ class Delta_ASA_color_engine(Default_color_engine):
                 MISA.interface_string.i_string[chain_name][new_res_index] = '<span style="color: %s; -webkit-print-color-adjust: exact;">%s</span>' % (color,MISA.interface_string.i_string[chain_name][new_res_index])
                 if new_res_index in MISA.interface_string.i_string[chain_name]['italic'] :
                     MISA.interface_string.i_string[chain_name][new_res_index] = '<i>%s</i>' % MISA.interface_string.i_string[chain_name][new_res_index]
-                    
-                    
+   
+    ## Return the hexadecimal color of a letter according to it's coloring value
+    def color_letter(self, color_value, bound):
+        # bound is a boolean indicating if the chain_record is bound
+        # It allows to decide if the letter will be colored according to its Delta_ASA (if bound) or according to its ASA (if unbound)
+        if color_value == 'N': # If the coloring value is unknown, we display it in dimgrey
+            color = mpl.colors.to_hex('dimgrey')
+        elif color_value == 'B': # If we had no reference value for the accessible surface area of the residue, we display it in darkgrey
+            color = mpl.colors.to_hex('darkgrey')
+        elif not bound: # We display the ASA for unbound structures
+            if self.max_asa > self.min_asa: # Regular case  
+                color = mpl.colors.to_hex(self.cmap_asa((color_value - self.min_asa) / (self.max_asa - self.min_asa)))
+            else: # Degenerate case
+                color = mpl.colors.to_hex(self.cmap_asa(self.min_asa))
+        else : # We display delta ASA for bound structures
+            if self.max_delta_asa > self.min_delta_asa: # Regular case
+                color = mpl.colors.to_hex(self.cmap_d_asa((color_value - self.min_delta_asa) / (self.max_delta_asa - self.min_delta_asa)))
+            else: # Degenerate case
+                color = mpl.colors.to_hex(self.cmap_d_asa(0))
+        return color
+    
+    ## @}
+    ## \name Create the legend
+    ## @{
+    
     def bi_cmap_for_delta_asa(self):
         # It corresponds to the fusion of two cmaps (one for the negative values, one for the positive values)
         cmap_neg = mpl.cm.winter # cmap for negative values in delta_asa
@@ -508,31 +609,17 @@ class Delta_ASA_color_engine(Default_color_engine):
         colorbar_parameters_tuple_list  = [colorbar_d_asa_parameters_tuple, colorbar_asa_parameters_tuple]
         coloring_legend                 = ColorbarTools.colorbar_legend(self.coloring, colorbar_parameters_tuple_list) 
         return coloring_legend
-
     
-    ## Return the hexadecimal color of a letter according to it's coloring value
-    def color_letter(self, color_value, bound):
-        # bound is a boolean indicating if the chain_record is bound
-        # It allows to decide if the letter will be colored according to its Delta_ASA (if bound) or according to its ASA (if unbound)
-        if color_value == 'N': # If the coloring value is unknown, we display it in dimgrey
-            color = mpl.colors.to_hex('dimgrey')
-        elif color_value == 'B': # If we had no reference value for the accessible surface area of the residue, we display it in darkgrey
-            color = mpl.colors.to_hex('darkgrey')
-        elif not bound: # We display the ASA for unbound structures
-            if self.max_asa > self.min_asa: # Regular case  
-                color = mpl.colors.to_hex(self.cmap_asa((color_value - self.min_asa) / (self.max_asa - self.min_asa)))
-            else: # Degenerate case
-                color = mpl.colors.to_hex(self.cmap_asa(self.min_asa))
-        else : # We display delta ASA for bound structures
-            if self.max_delta_asa > self.min_delta_asa: # Regular case
-                color = mpl.colors.to_hex(self.cmap_d_asa((color_value - self.min_delta_asa) / (self.max_delta_asa - self.min_delta_asa)))
-            else: # Degenerate case
-                color = mpl.colors.to_hex(self.cmap_d_asa(0))
-        return color
+    ## @}
 
 ####################################################################
-####################################################################
+##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::MISA_ColorEngines::SSE_coloring_parser,
+##                            Gather the SSE value for every MISA.,
+##                            Extract the information on the secondary structure as computed by DSSP.
+##                       } 
 class B_factor_coloring_parser:
+    ## \name default Init method
+    ## @{
     
     def __init__(self, verbose, pdb_id2path, normalize_b_factor):
         self.verbose            = verbose
@@ -587,8 +674,16 @@ class B_factor_coloring_parser:
             self.all_coloring_values[pdbid][chain_name][residue.id] = sum(res_b_factor)/len(res_b_factor)
         return self.all_coloring_values[pdbid][chain_name][residue.id]
     
+    ## @}
+    
 ####################################################################
+##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::MISA_ColorEngines::Default_color_engine,
+##                            Common skeleton of every color engine.,
+##                            Any color engine share this common architecture. Any new color engine should also (re)implement those methods.
+##                       } 
 class B_factor_color_engine(Default_color_engine):
+    ## \name default Init method
+    ## @{
     
     ## Default constructor
     def __init__(self, coloring_parser):
@@ -597,8 +692,12 @@ class B_factor_color_engine(Default_color_engine):
         self.legend             = 'B-Factor (in Å<sup>2</sup>)'
         self.normalize_b_factor = coloring_parser.normalize_b_factor
         
-        
-   ## Gather the necessary information for the coloring of each Chain_record_for_interface_string
+    
+    ## @}
+    ## \name Apply the coloring only to the residues of interest
+    ## @{    
+
+    ## Gather the necessary information for the coloring of each Chain_record_for_interface_string
     def extract_coloring_value_MISA(self,MISA):
         for chain_name in MISA.header['name']:
             self.add_coloring_to_chain(MISA, chain_name) 
@@ -622,5 +721,8 @@ class B_factor_color_engine(Default_color_engine):
                             self.all_coloring_values_max = MISA.coloring_value[chain_name][new_res_index]
                         if MISA.coloring_value[chain_name][new_res_index] < self.all_coloring_values_min:
                             self.all_coloring_values_min = MISA.coloring_value[chain_name][new_res_index]
+    
+    ## @}
+
 ####################################################################
  
