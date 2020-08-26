@@ -47,8 +47,10 @@ changes occur upon binding.
 
 
 
+
 \section sec-Multiple_interface_string_alignment-prereqs Pre-requisites
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
 
 \subsection sec-misa-prereqs-terminology Terminology
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -74,6 +76,7 @@ index of the chain in its sorted list \eql{\{A_j\}} or \eql{\{B_j\}}.
 Note that because of th sortedness, a given chain gets the same MISA
 id in a complex or unbound structure.
 
+
 \sbl_begin{example}
 Consider two  antibody-antigen complexes.
 \eql{C_1 = ( \{H, L\}, \{A\} ), C_2 = ( \{M, N\}, \{B\} )},
@@ -89,8 +92,7 @@ of the light chain IG\_1, and that of the antigen Ag\_0.
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 <p><b>Interface strings (i-strings).</b>
-In the sequel, we present MISA informally, referring the reader to
-Section \ref{sec:formal} for the formal specification.
+In the sequel, we present MISA informally.
 We represent each instance with a so-called <em> interface string</em>
 encoding properties of amino acids found interfaces involving that
 chain. The interface string of a chain instance is a character string
@@ -99,16 +101,18 @@ instances with the same MISA id.
 
 To build this character string, we first build a
 
-
-\sbl_begin{ definition} The <em>consensus</em> is the set of aa defined
+\sbl_begin{definition}
+The <em>consensus</em> is the set of aa defined
 from all Voronoi interfaces of all complexes.  At each position of the
 consensus interface, the most frequent residue observed in all the
 bound structures is chosen as the consensus residue, with ties broken
 using the alphabetical order.
 \sbl_end{definition}
 
+
 Using this consensus interface, the residues of a given chain instance
 (bound or unbound) are displayed as follows:
+
 
 \sbl_begin{definition}
 The interface string (i-string) of a chain instance is the string with one character per amino acid, defined as follows:
@@ -141,11 +145,15 @@ no interface.)
 </ol>
 \sbl_end{definition}
 
+
 Finally, assembling i-strings yields MISA:
+Definition
 \sbl_begin{definition}
 The MISA of all chain instances with the same MISA id is
 the multiple alignment of their interface strings.
 \sbl_end{definition}
+
+
 
 \subsection sec-misa-prereqs-colored-misa Colored MISA
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -160,7 +168,7 @@ the dictionary of SSE from ~\cite kabsch1983dictionary .
 
 <b> \latex{\misabsa}: coloring based on Buried Surface Area.</b>
 Consider a chain instance in a complex. The BSA of this chain is defined as the
-accessible surface area (ASA) \cite richards1974interpretation}of
+accessible surface area (ASA) \cite richards1974interpretation of
 this chain in the partner alone minus the ASA of the chain in the
 complex. We report the BSA on a per residue basis, computed using the
 algorithm from \cite cazals2011computing.
@@ -188,10 +196,142 @@ crystal structures report this information as a 3x3 ANISOU matrix (the
 anisotropic B-factor). In order to have a single quantity for all the
 crystals, the ANISOU matrix \eql{B_{anisou}} is converted into
 B-factor thanks to the formula
-\eql{B_{factor} = \text{trace}(B_{anisou})/3} \cite yang2009comparisons.
+\eql{B_{factor} = \text{trace}(B_{anisou})/3} \cite yang2009comparisons .
 
 Optionally, one can choose to normalize the B-factor with respect to
 (i) all the residues in the chain, or (ii) all the displayed residues.
+
+
+
+\section sec-Multiple_interface_string_alignment-using  Using Multiple_interface_string_alignment
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+The package actually provides four complementary scripts:
+
+\li \latex{\sblmisapy}:  building MISA from a description of structures.
+
+\li  \latex{\sblmisamixpy}: mixing selected colored MISA into a single (html) file.
+
+\li  \latex{\sblmisabsapy}: post-processing the output of interface model and perform
+statistics on the BSA of selected specified residues.
+
+\li  \latex{\sblmisadiffpy}: comparing i-strings and associated properties
+  (in particular BSA).  Has two modes: comparing two i-strings;
+  comparing one i-string and a list of interface residues typically
+  coming from a publication.
+
+
+In the following, we briefly specify the entry of the scripts provided
+by this package, and refer the reader to the jupyter notebook of use
+cases.
+
+
+\subsection sec-sblmisapy Main script
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\latex{\sblmisapy}
+
+This is the main script computing (colored) MISA.
+
+<p><b> Specification file.</b>  The link between Voronoi interfaces
+and interface strings is done by providing a list of so-called
+Interface string specification:
+
+\sbl_begin{definition}
+Given a PDB file, the <em>interface string specification</em> of a chain is the four-tuple:
+<ul>
+<li>intervor-partner-id: A or B</li>
+<li>chain-name: the character specifying the chain instance in the PDB file.</li>
+<li>structure-name: a string used to identify homologous structures.</li>
+<li>tag: a string providing extra information - annotations.</li>
+</ul>
+\sbl_end{definition}
+
+We note that the tag ie string providing extra information is a
+placeholder to accommodate any relevant information. It should contain
+only alphanumerical characters, without blank spaces or special
+characters. For example, the tag may specify a feature (eg
+<em>open</em> or <em>close</em>) qualifying the crystallized conformation of
+the chain X.
+
+Such interface string specifications, and possibly the definition of
+windows complete the description of the
+specification file used by the script. Here is an illustration for the
+first example provided in the jupyter notebook:
+
+\tored{fc. put all spec files into examples}
+
+\include "Multiple_interface_string_alignment/to-be-renamed.txt"
+
+\verbatim
+# Windows for SARS-CoV-1-ACE2
+[SARS-CoV-1-ACE2 (19, 83) (321,393)]
+
+# Specification for SARS-CoV-1
+./pdb/2ajf.pdb (A, E, SARS-CoV-1-RBD, bound) (B, A, SARS-CoV-1-ACE2, bound)
+./pdb/2ajf.pdb (A, F, SARS-CoV-1-RBD, bound) (B, B, SARS-CoV-1-ACE2, bound)
+./pdb/5x58.pdb (A, A, SARS-CoV-1-RBD, unbound-closed)
+./pdb/6crz.pdb (A, C, SARS-CoV-1-RBD, unbound-closed)
+
+# Specification for SARS-CoV-2
+./pdb/6m0j.pdb (C, E, SARS-CoV-2-RBD, bound) (D, A, SARS-CoV-2-ACE2, bound)
+./pdb/6lzg.pdb (C, B, SARS-CoV-2-RBD, bound) (D, A, SARS-CoV-2-ACE2, bound)
+./pdb/6vxx.pdb (C, A, SARS-CoV-2-RBD, unbound-closed)
+./pdb/6vyb.pdb (C, A, SARS-CoV-2-RBD, unbound-closed)
+\endverbatim
+
+
+\subsection sec-sblmisamixpy Mixing colored MISA
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\latex{\sblmisamixpy}
+
+\subsection sec-sblmisabsapy BSA
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\latex{\sblmisabsapy}
+
+\subsection sec-sblmisadiff Diff
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\latex{\sblmisadiffpy}
+
+
+
+\section sec-Multiple_interface_string_alignment-algos   Algorithms and Methods
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+\section sec-Multiple_interface_string_alignment-depend  Dependencies
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+<p><b> Packages from the SBL.</b>
+
+\li  Computing Voronoi interfaces: package \sbl_ref_package{Space_filling_model_interface}; executable: sbl-intervor-ABW-atomic.exe .
+
+\li  Computing Buried Surface Areas: package \sbl_ref_package{Buried_surface_area} ; executable:  sbl-intervor-ABW-atomic.exe, option --bsa .
+
+\li Computing \eql{\Delta} ASA: package \sbl_ref_package{Space_filling_model_surface_volume}; executable: sbl-vorlume-pdb.exe .
+
+\li  Computing lRMSD: package \sbl_ref_package{Molecular_distances}; executable: sbl-lrmsd-for-pdb-pair.exe .
+
+\li  Parsing XML files to collect interface atoms: package \sbl_ref_package{PALSE}
+
+
+<p><b> Other packages.</b>
+
+\li Dictionary of secondary structures, DSSP \cite kabsch1983dictionary :
+<a HREF="https://swift.cmbi.umcn.nl/gv/dssp"> DSSP</a>
+
+\li The package DSSP is used to infer the type of secondary structure element a given aa belong to.
+The program mkdssp used is described
+<a HREF="https://swift.cmbi.umcn.nl/gv/dssp/DSSP_3.html"> here</a>; one may also consult directly the
+<a HREF="https://github.com/cmbi/hssp/releases"> source code.</a>
+
+
+\li Parsing PDB files, recovering SSE information: Biopython Structural Bioinformatics
+<a HREF="https://biopython.org/wiki/The_Biopython_Structural_Bioinformatics_FAQ"> Biophython</a>
 
 
 \sbl_end_package_user_manual{Multiple_interface_string_alignment}
