@@ -260,9 +260,9 @@ windows complete the description of the
 specification file used by the script. Here is an illustration for the
 first example provided in the jupyter notebook:
 
-\tored{fc. put all spec files into examples}
+\tored{fc. put all spec files into examples. will include them with include or example}
 
-\include "Multiple_interface_string_alignment/to-be-renamed.txt"
+
 
 \verbatim
 # Windows for SARS-CoV-1-ACE2
