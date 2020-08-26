@@ -15,18 +15,21 @@ from Bio.SeqRecord import SeqRecord
 
 
 ##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::Multiple_interface_string_alignment::MISA_input_specification_parser ,
-##                            Parse the input file, containing all the chains to compare. If no option --no_intervor is specified, run sbl-intervor-ABW-atomic.exe, and if no option --no_vorlume run sbl-vorlume-pdb.exe. It also extracts the coloring information, either from the PDB file or from the vorlume output file (depending on the chosen coloring mode).
-##                            Input parameters : - ifile (str : path to a .txt file) : each line is organized as follows : path/to/pdbfile (intervor_partnerid, chain, MISA_id, tag) (...) (cf. User Manual for more details)
-##                                               - idir (str : path to a directory)  : directory where to store intervor output files (or to look for them if they're already provided)
-##                                               - run_intervor (bool) : if True, intervor is recomputed on each pair of chain of interest, according to ifile
-##                                               - vdir (str : path to a directory) : directory where to store vorlume output files (or to look for them if they're already provided)
-##                                               - run_vorlume (bool) : if True, vorlume is recomputed for each pdbfile.
-##                                               - verbose (int) : int between 0 (no verbosity) and 3 (max verbosity).
-##                                               - p (str) : str between 1 and 5 for the occupancy-policy
+##                            Read the specification file and input data.,
+##                            Parse the input file\, extract the coloring information and run\, if necessary\, vorlume and intervor.
 ##                       }
+
+#                            Parse the input file, containing all the chains to compare. If no option --no_intervor is specified, run sbl-intervor-ABW-atomic.exe, and if no option --no_vorlume run sbl-vorlume-pdb.exe. It also extracts the coloring information, either from the PDB file or from the vorlume output file (depending on the chosen coloring mode).
+#                            Input parameters : - ifile (str : path to a .txt file) : each line is organized as follows : path/to/pdbfile (intervor_partnerid, chain, MISA_id, tag) (...) (cf. User Manual for more details)
+#                                               - idir (str : path to a directory)  : directory where to store intervor output files (or to look for them if they're already provided)
+#                                               - run_intervor (bool) : if True, intervor is recomputed on each pair of chain of interest, according to ifile
+#                                               - vdir (str : path to a directory) : directory where to store vorlume output files (or to look for them if they're already provided)
+#                                               - run_vorlume (bool) : if True, vorlume is recomputed for each pdbfile.
+#                                               - verbose (int) : int between 0 (no verbosity) and 3 (max verbosity).
+#                                               - p (str) : str between 1 and 5 for the occupancy-policy
 class MISA_preprocessor:
     
-    ## \name Parse .txt ifile
+    ## \name Parse the ifile
     ## @{
     
     ## Default constructor
@@ -39,13 +42,13 @@ class MISA_preprocessor:
         self.run_vorlume    = run_vorlume # bool
         self.verbose        = verbose # int between 0 and 3 
         self.p              = p # occupancy policy, str between '1' and '5'        
-    
-    ## Parse the ifile and return four python dictionaries file_specs, bound_pdb_complexes and pdb_id2path
-    ## file_specs[('6yla', 'b')] = [('A', 'H', 'heavy', 'heavychain'), ('A', 'L', 'light', 'lightchain') ('spike', 'E', 'rbd', 'rbm')... ], with bound_status = 'b' (for 'bound') if there is more than one different intervor_partner (here 'spike' and 'A' on the corresponding line of ifile, and bound_status = 'u' otherwise.
-    ## bound_pdb_complexes['6yla'] = [{'antibody': 'HL', 'rbd' : 'E'},{'antibody': 'BC', 'rbd' : 'A'}...] (to handle cases when the same .pdb file contains several complexes)
-    ## unbound_pdb_complexes['xxxx'] = [{'antibody': EF},{'antibody': LM}...]
-    ## pdb_id2path['6lzg'] = '../data/pdb-data/6lzg.pdb'
-    ## windows['rbd_0'] = (410, 523)
+
+    ## Parse the ifile 
+    # file_specs[('6yla', 'b')] = [('A', 'H', 'heavy', 'heavychain'), ('A', 'L', 'light', 'lightchain') ('spike', 'E', 'rbd', 'rbm')... ], with bound_status = 'b' (for 'bound') if there is more than one different intervor_partner (here 'spike' and 'A' on the corresponding line of ifile, and bound_status = 'u' otherwise.
+    # bound_pdb_complexes['6yla'] = [{'antibody': 'HL', 'rbd' : 'E'},{'antibody': 'BC', 'rbd' : 'A'}...] (to handle cases when the same .pdb file contains several complexes)
+    # unbound_pdb_complexes['xxxx'] = [{'antibody': EF},{'antibody': LM}...]
+    # pdb_id2path['6lzg'] = '../data/pdb-data/6lzg.pdb'
+    # windows['rbd_0'] = (410, 523)
     def parse_txt(self):
         if self.verbose in [1,3]:
             print("Parsing ifile")
@@ -123,7 +126,7 @@ class MISA_preprocessor:
     ## \name Run Intervor and Vorlume
     ## @{
 
-    ## Run sbl-intervor-ABW-atomic.exe on all bound files
+    ## Run intervor on all bound PDB files
     def run_intervor_calculation(self, file_specs, bound_pdb_complexes, pdb_id2path):
         bound_files   = [pdbid for (pdbid,bound_status) in file_specs.keys() if bound_status == 'b']
         if self.verbose in [1,3]:
@@ -137,7 +140,7 @@ class MISA_preprocessor:
                 intervor_partners = list(pdb_complex.keys())
                 self._run_intervor_calculation(pdb_id2path[pdbid], pdb_complex[intervor_partners[0]], pdb_complex[intervor_partners[1]])
 
-    ## Call to sbl-intervor-ABW-atomic.exe
+    ## Call to intervor
     def _run_intervor_calculation(self, pdbfile, chain_intervor_partner_A, chain_intervor_partner_B):
         exe = shutil.which('sbl-intervor-ABW-atomic.exe')
         try:
@@ -150,7 +153,7 @@ class MISA_preprocessor:
         os.system(cmd)
     
     
-    ## Run sbl-vorlume-pdb.exe on all files
+    ## Run vorlume on all PDB files
     def run_vorlume_calculation(self, misa_id2intervor_partners, pdb_id2path):
         exe = shutil.which('sbl-vorlume-pdb.exe')
         try:
@@ -167,7 +170,7 @@ class MISA_preprocessor:
                 os.system(cmd)
 
 
-    ## Create a map between the misa_ids and the associated misa_chain_ids
+    ## Create a map between the MISA ids and the associated MISA Chain ids
     def extract_misa_chain_ids(self, file_specs):
         self.misa_id2misa_chain_ids = defaultdict(set) # misa_id2misa_chain_ids['antibody'] = ['antibody-A0','antibody-A1']
         for value in file_specs.values(): # value = [('A', 'H', 'antibody', 'heavychain', 'antibody_0'), ('A', 'L', 'antibody', 'lightchain', 'antibody_1') ('B', 'E', 'rbd', 'rbm', 'rbd_0')... ]
@@ -176,7 +179,7 @@ class MISA_preprocessor:
                 self.misa_id2misa_chain_ids[chain_spec[2]].add(chain_spec[4])
     
     
-    ## If the provided windows are provided with the MISA id instead of the MISA chain id, the window is attributed to every chain composing the MISA id
+    ## If the provided windows are provided with the MISA id instead of the MISA chain id\, attribute the window to every chain composing the MISA id
     def adapt_windows(self, windows):
         original_window_ids = list(windows.keys())
         for window_id in original_window_ids:
@@ -224,10 +227,10 @@ class MISA_preprocessor:
         with open('%s/misa_id2intervor_partners.txt' % self.vdir, 'w') as f:
             print(misa_id2intervor_partners, file=f)
         return misa_id2intervor_partners
-        
-          
+      
+      
+    ## Parse intervor output in the idir directory
     def parse_intervor_output(self, bound_pdb_complexes, pdb_id2path):
-        # Parse the intervor output in the self.idir directory
         intrvr_parser = shutil.which('sbl-intervor-ABW-atomic-interface-string.py')
         try:
             assert intrvr_parser != None
@@ -245,7 +248,8 @@ class MISA_preprocessor:
     ## \name Run the parsing from all the input data
     ## @{
 
-    ## Parse ifile, parse intervor output data if --no_intervor, otherwise intervor ouput data are (re)computed
+    ## Handle the parsing from the ifile\, from the vorlume and from the intervor data
+    # Parse intervor output data if --no_intervor, otherwise intervor ouput data are (re)computed
     def run(self):
         file_specs, bound_pdb_complexes, unbound_pdb_complexes, pdb_id2path, windows = self.parse_txt()
         self.extract_misa_chain_ids(file_specs)
@@ -264,14 +268,16 @@ class MISA_preprocessor:
     
     ## @}
 #######################################################################################
-##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::Multiple_interface_string_alignment::Residue_mapping;
-##                            To realign the homologous chains with a different numbering, and to reindex them
-##                            Input parameters : 
-##                      }
+##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::Multiple_interface_string_alignment::Residue_mapping ,
+##                            Realign homologous chains with a different numbering.,
+##                            Compute or read the MSA and compute reindexing of the chains after realignment.
+##                       }
 class Residue_mapping:
     
     ## \name Init method
     ## @{
+    
+    ## Default constructor
     def __init__(self, verbose, pdb_id2path, adir):
         self.verbose       = verbose
         self.pdb_id2path   = pdb_id2path 
@@ -279,8 +285,12 @@ class Residue_mapping:
         self.old2new       = defaultdict(dict) # old2new[chain_name]{old_res_index:new_index}
         self.new2old       = defaultdict(dict) # new2old[chain_name]{new_index:old_res_index}
         self.new_resids    = set([])
-        #self.old_resids    = set([])
+    
+    ## @}
+    ## \name Compute mapping from the old index to the new index
+    ## @{
         
+    ## Return the original numbering of a chain according to the PDB file
     def get_dic_sequence(self, pdbfile, chain_name):
         p = PDBParser(QUIET=True)
         structure = p.get_structure('X', pdbfile)
@@ -306,12 +316,14 @@ class Residue_mapping:
         return old_numbering
 
 
+    ## Extract the tag\, the pdbid and the chain from the complete chain name
     def process_id(self, chain_name):
         tag, pdbid, chain = "-".join(chain_name.split('-')[:-2]), chain_name.split('-')[-2], chain_name.split('-')[-1]
         return tag, pdbid, chain
-        
-        
-    def compute_maping(self, MISA_id):
+       
+       
+    ## Compute the mapping between the original index of each chain and its new index according to the MSA
+    def compute_mapping(self, MISA_id):
         afile = '%s/%s.aln' % (self.adir, MISA_id)
         alignment = AlignIO.read(open(afile), "clustal")
         for record in alignment :
@@ -324,7 +336,6 @@ class Residue_mapping:
             
             # Compute the correspondence
             non_zero_resid              = 0 # Count the number of non-zero residue seen in the MSA
-            #self.old2new[record.id][-1] = [] # Record all the missing residues
             for i, resid in enumerate(record.seq):
                 if resid not in ['.','-','_']:
                     try:
@@ -335,13 +346,15 @@ class Residue_mapping:
                     self.new2old[record.id][(' ', i, ' ')] = old_index[non_zero_resid]
                     self.old2new[record.id][old_index[non_zero_resid]] = (' ',i, ' ') 
                     non_zero_resid += 1
-                #else:
-                    #self.new2old[record.id][i] = -1
-                    #self.old2new[record.id][-1].append(i)
                 self.new_resids.add((' ', i, ' '))
         self.new_resids = sorted(list(self.new_resids))
 
-
+    ## @}
+    ## \name Compute MSA using Clustal Omega
+    ## @{
+    
+    
+    ## Compute the MSA using Clustal Omega
     def compute_MSA(self, MISA_id, chains_to_map):
         # Requires clustalo to be installed
         # Can be download at http://www.clustal.org/omega/
@@ -352,7 +365,8 @@ class Residue_mapping:
         # Align them with clustalo
         self.call_to_clustalo(MISA_id)
 
-        
+    
+    ## Create a FASTA file from the sequence of each chain to align
     def create_FASTA(self, MISA_id, chains_to_map): # chains_to_map = [chain_name1, chain_name2,...]    
         seq_records = [] # gather the SeqRecord from each chain to align
         for chain_name in chains_to_map: # chain_name = tag-pdbid-chain
@@ -368,6 +382,7 @@ class Residue_mapping:
         SeqIO.write(seq_records, fasta_file , "fasta")
         
         
+    ## Call Clustal Omega on the FASTA files from all the chains from the MISA id
     def call_to_clustalo(self, MISA_id):
         # Can be downloaded at http://www.clustal.org/omega/
         clustalo = shutil.which('clustalo')
@@ -381,21 +396,22 @@ class Residue_mapping:
         os.system(cmd)
 
     ## @}
-
 #######################################################################################
-##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::Multiple_interface_string_alignment::Chain_instances;
-##                            To realign the homologous chains with a different numbering, and to reindex them
-##                            Input parameters : 
-##                      }
+##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::Multiple_interface_string_alignment::Chain_instances,
+##                            Contain the chain sequence from every chain of the MISA id.,
+##                            Stored in a dictionnary (indexed by chain name) of dictionnaries (indexed by residue id).
+##                       }
 class Chain_instances:
     
-    ## \name Init method
+    ## \name Gather the sequences
     ## @{
+    ## Default constructor
     def __init__(self, verbose):
-        self.S = defaultdict(dict) # a dict of dict, S[chain_name][k] = k-th residues from the i-th chain       
+        self.S = defaultdict(dict) # a dict of dict, S[chain_name][k] = k-th residues from the i-th chain. k is a residue.id as in Biopython : (' ', X, ' ')     
         self.verbose = verbose
         
-        
+    
+    ## Gather the present residues for each chain
     def fill_sequences(self, header, need_MSA, residue_mapping):
         min_id, max_id = header['extreme_indexes'] # extreme_indexes = ( (' ', X, ' '), (' ', Y, ' '))
         for chain_name, pdbfile in header['pdbfile'].items():
@@ -415,7 +431,7 @@ class Chain_instances:
                     except:
                         pdb.set_trace()
             if len(chain_residues.keys()) == 0:
-                print('Error for %s' % str(header['name'][chain_name]), 'it will create error in the following calculations, please remove it from the ifile')
+                print('Error for %s' % str(header['name'][chain_name]), ' which is empty, it will create error in the following calculations, please remove it from the ifile')
                 sys.exit()
             
             header['resolution'][chain_name] = structure.header['resolution']
@@ -425,8 +441,11 @@ class Chain_instances:
 
         return header
     
+    ## @}
+    ## \name Apply the reindexing of the chain to the chain instance
+    ## @{
     
-    # Convert the indexing from the chain instances, from the original numbering to the new numbering
+    ## Convert the indexing from the chain instances from the original numbering to the new numbering
     def apply_mapping(self, residue_mapping):
         for chain_name in self.S.keys():
             new_chain_residues = {} # {new_index:res_name}
@@ -442,54 +461,36 @@ class Chain_instances:
     ## @}
     
 #######################################################################################
-##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::Multiple_interface_string_alignment::Interface_oneside;
-##                            Contains the interface on the side of each chain of one MISA
-##                            Input parameters : 
-##                      }
+##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::Multiple_interface_string_alignment::Interface_oneside ,
+##                            Contain the portion of each chain of the MISA which is at the interface.,
+##                            Stored in a dictionnary (indexed by chain name) of dictionnaries (indexed by residue id)\, which takes the value None if the residue is not part of the interface.
+##                       }
 class Interface_oneside:
     
     ## \name Init method
     ## @{
+    
+    ## Default constructor
     def __init__(self, pdir, verbose):
         self.pdir                      = pdir # Directory containing the output of the parsing of intervor
-        self.I                         = defaultdict(dict) # List of dict I[chain_name][k] = One-letter code for the k-th amino acid from the i-th chain, if it is part of the interface, None otherwise
+        self.I                         = defaultdict(dict) # Dict of dict I[chain_name][k] = One-letter code for the k-th amino acid from chain, if it is part of the interface, None otherwise
         self.extreme_indexes_per_chain = {} # extreme_indexes_per_chain[chain_name] = (min_idx, max_idx) : extreme indexes of the interface, in original numbering
         self.verbose                   = verbose
     
-    # Record the extreme indexes of the interface for display purpose
+    ## @}
+    ## \name Extract interface and extreme indexes
+    ## @{
+    
+    
+    ## Extract the interface of one chain and record the extreme indexes of its interface for display purpose
     def compute_interface(self, pdbid, chain, chain_name):
         res_index, res_names = self.extract_interface(pdbid, chain)
         for index, old_res_index in enumerate(res_index) :
             self.I[chain_name][old_res_index] = res_names[index] # The index will be updated later
         self.extreme_indexes_per_chain[chain_name] = (min(res_index), max(res_index))
         
-            
-    # Return the min and max index according to the old numbering
-    def get_raw_extreme_indexes(self):
-        all_min_indexes, all_max_indexes = list(zip(*self.extreme_indexes_per_chain.values()))
-        return min(all_min_indexes), max(all_max_indexes)
-    
-    
-    # Return the min and max index according to the new numbering
-    def get_mapped_extreme_indexes(self, residue_mapping):
-        all_min_indexes, all_max_indexes = [], [] # List containing all the min (resp. max) indexes in the maped form
-        for chain_name, extreme_indexes in self.extreme_indexes_per_chain.items():
-            all_min_indexes.append(residue_mapping.old2new[chain_name][extreme_indexes[0]])
-            all_max_indexes.append(residue_mapping.old2new[chain_name][extreme_indexes[1]])
-        return min(all_min_indexes), max(all_max_indexes)
-            
-    
-    # Convert the indexing from the chain instances, from the original numbering to the new numbering
-    def apply_mapping(self, residue_mapping):
-        for chain_name in self.I.keys():
-            new_interface = {} # {new_index:res_name}
-            if self.verbose in [1,3]:
-                print('map interface index for %s' % chain_name)
-            for old_res_index in self.I[chain_name].keys():
-                new_interface[residue_mapping.old2new[chain_name][old_res_index]] = self.I[chain_name][old_res_index]
-            self.I[chain_name] = new_interface
-    
-    
+        
+    ## Extract the interface of one chain
     def extract_interface(self, pdbid, chain):
         with open("%s/%s_%s_interface_code.txt" %(self.pdir, pdbid, chain), 'r') as icfile:
             sequence           = icfile.readline()
@@ -507,19 +508,50 @@ class Interface_oneside:
             sys.exit()
         return res_index, res_names
         
+            
+    ## Return the min and max index according to the old numbering
+    def get_raw_extreme_indexes(self):
+        all_min_indexes, all_max_indexes = list(zip(*self.extreme_indexes_per_chain.values()))
+        return min(all_min_indexes), max(all_max_indexes)
+    
+    ## @{
+    ## \name Apply the reindexing of the chain to the Interface oneside
+    ## @{
+    
+    ## Return the min and max index according to the new numbering
+    def get_mapped_extreme_indexes(self, residue_mapping):
+        all_min_indexes, all_max_indexes = [], [] # List containing all the min (resp. max) indexes in the maped form
+        for chain_name, extreme_indexes in self.extreme_indexes_per_chain.items():
+            all_min_indexes.append(residue_mapping.old2new[chain_name][extreme_indexes[0]])
+            all_max_indexes.append(residue_mapping.old2new[chain_name][extreme_indexes[1]])
+        return min(all_min_indexes), max(all_max_indexes)
+            
+    
+    ## Convert the indexing from the Interface Oneside from the original numbering to the new numbering
+    def apply_mapping(self, residue_mapping):
+        for chain_name in self.I.keys():
+            new_interface = {} # {new_index:res_name}
+            if self.verbose in [1,3]:
+                print('map interface index for %s' % chain_name)
+            for old_res_index in self.I[chain_name].keys():
+                new_interface[residue_mapping.old2new[chain_name][old_res_index]] = self.I[chain_name][old_res_index]
+            self.I[chain_name] = new_interface
+    
     ## @}
     
 #######################################################################################
-##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::Multiple_interface_string_alignment::Interface_strings;
-##                            Contains the character string of each chain of one MISA
-##                            Input parameters : 
-##                      }
+##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::Multiple_interface_string_alignment::Interface_strings ,
+##                            Contains the character string of each chain of one MISA.,
+##                            Stored in a dictionnary (indexed by chain name) of dictionnaries (indexed by residue id)\, which contains the characters to be displayed at each position
+##                       }
 class Interface_strings:
     
-    ## \name Init method
+    ## \name Internal methods
     ## @{
+    
+    ## Default constructor
     def __init__(self, verbose):
-        self.i_string = defaultdict(dict) # List of dict i_string[chain_name][k] = One-letter code for the amino acid if the k-th amino acids from the i-th chain is part of the interface, dash otherwise
+        self.i_string = defaultdict(dict) # Dict of dict i_string[chain_name][k] = One-letter code for the amino acid if the k-th amino acids from the chain i is part of the interface, dash otherwise
         self.verbose  = verbose
         
     ## Test the identity in the display of two chains
@@ -532,19 +564,21 @@ class Interface_strings:
     ## @}
     
 #######################################################################################
-##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::Multiple_interface_string_alignment::Interface_pool;
-##                            Contains the consensus interface
-##                            Input parameters : 
-##                      }
+##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::Multiple_interface_string_alignment::Interface_pool ,
+##                            Contain the consensus interface.,
+##                            Gather all the amino acids at the interface and retains the most frequent.
+##                       }
 class Interface_pool:
     
     ## \name Init method
     ## @{
+    
+    ## Default constructor
     def __init__(self, verbose):
         self.P       = {} # dictionary containing the consensus interface : for each k part of the interface index, P[k] returns the one letter code of the most frequent residue at this position (and in case of tie, the first in alphabetical ordering)
         self.verbose = verbose
     
-    
+    ## Record the occurence of the different resnames at each position of the interface and retains only the most frequent to get a consensus interface
     def compute_consensus_interface(self, interface_oneside, residue_mapping):
         aa_occurence = defaultdict(list) # record the occurence of the different resnames at each position of the interface
         for chain_name, I_chain in interface_oneside.I.items():
@@ -558,14 +592,16 @@ class Interface_pool:
     ## @}
     
 #######################################################################################
-##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::Multiple_interface_string_alignment::MISA;
-##                            Collection of Chain_instances, Interface_strings and Interface_oneside
-##                            Input parameters : 
-##                      }
+##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::Multiple_interface_string_alignment::MISA ,
+##                            Main class which compute and store the MISA.,
+##                            Collection of Chain Instances\, Interface Strings\, Interface Pool and Interface Oneside.
+##                       }
 class MISA:
     
-    ## \name Init method
+    ## \name Initialization of the MISA which updates the different fields whenever a new chain is added
     ## @{
+    
+    ## Default constructor
     def __init__(self, MISA_id, prefix, verbose, pdir, odir, adir, need_MSA, pdb_id2path, windows=None):
         
         self.initialize_header(MISA_id, prefix, windows) # self.header = dict containing global informations, such as the MISA_id
@@ -581,7 +617,8 @@ class MISA:
         
         self.coloring_value            = defaultdict(dict) # A list of dict, one for each chain, containing the coloring value (numerical). Completed during the coloring.
 
-   
+
+    ## The header contains all the metadata of the chains
     def initialize_header(self, MISA_id, prefix, windows):
        # Global information concerning all the chains
         self.header                    = defaultdict(dict)
@@ -590,8 +627,17 @@ class MISA:
         self.header['prefix']          = prefix # Prefix for the output filenames
         self.header['windows']         = windows # [] or [(min_idx, max_idx), ...]
         self.header['extreme_indexes'] = [(' ', float('inf'), ' ') , (' ', float('-inf'), ' ')] # min_id and max_id among all the chains from the MISA. Computed later.
+        
+        
+    ## Update the header and the Interface Oneside
+    def add_chain(self, spec, bound_status, pdbid, pdbfile):
+        self.update_header(bound_status, pdbid, spec, pdbfile)
+        chain_name = self.header['name'][-1]
+        if bound_status: # If the chain is bound, it has an interface
+            self.interface_oneside.compute_interface(pdbid, spec[1], chain_name) # spec[1] = chain name ('E')
    
    
+    ## Add the metadata of the chain to the header
     def update_header(self, bound_status, pdbid, spec, pdbfile):
         # Specific values for each chain
         chain_name = "%s-%s-%s" %(spec[3], pdbid, spec[1])
@@ -605,7 +651,7 @@ class MISA:
         self.header['resolution'][chain_name] = 0.0 # in Angstrom : initialized later
 
     
-    ## Record the extreme resids at the interface, among all the chains of the MISA
+    ## Record the extreme resids at the interface among all the chains of the MISA
     def update_extreme_indexes(self, min_id, max_id):
         if self.header['extreme_indexes'][0] > min_id:
             self.header['extreme_indexes'][0] = min_id
@@ -615,9 +661,12 @@ class MISA:
             self.header['extreme_indexes'][1] = max_id
             if self.verbose in [1, 3]:
                 print('new max index for %s' % self.header['name'][-1], max_id)
-                
     
-    ## Compute the extreme indexes, which are the minimum from the min_val of each chain, and the maximum of the max_idx of each chain
+    ## @}
+    ## \name Process the MISA
+    ## @{
+    
+    ## Compute the extreme indexes which are the minimum from the minimum index of each chain and the maximum of the maximum index of each chain
     def apply_windows(self):
         if self.header['windows'] != None:
         #if len(self.header['windows']) == 0:
@@ -634,15 +683,8 @@ class MISA:
                 self.header['extreme_indexes'][0], self.header['extreme_indexes'][1] = self.interface_oneside.get_extreme_indexes()
             self.header['windows'] = [(self.header['extreme_indexes'][0], self.header['extreme_indexes'][1])] # If no restriction on the display of the residues, we print from the min index up to the max index
         
-        
-    def add_chain(self, spec, bound_status, pdbid, pdbfile):
-        self.update_header(bound_status, pdbid, spec, pdbfile)
-        chain_name = self.header['name'][-1]
-        if bound_status: # If the chain is bound, it has an interface
-            self.interface_oneside.compute_interface(pdbid, spec[1], chain_name) # spec[1] = chain name ('E')
-        
     
-    # Remove one chain by its name from the MISA
+    ## Remove one chain by its name from the MISA
     def remove_chain_from_MISA(self, chain_name):
         if self.verbose in [1, 3]:
             print('removing chain_name %s' % str(chain_name))
@@ -669,14 +711,14 @@ class MISA:
             except:
                 pdb.set_trace()
        
-    
+       
+    ## Compute what character to display at each position of each Istring
     def create_one_istring(self, chain_name):
         chain_istring = {'italic':[]} # A dictionnary containing on one hand the list of the italicized residues (at the index 'italic'), and the html_string associated to each residue, indexed by their residue-index in the cristal
         if self.verbose in [1,3]:
             print('create i-string representation for %s' % chain_name)
         for new_res_index in self.residue_mapping.new_resids:
             # <=> If the residue does exist for a realigned chain
-            #old_res_index = self.residue_mapping.old2new[chain_name][new_res_index]
             
             # If the residue is part of the consensus interface :
             if new_res_index in self.interface_pool.P.keys():
@@ -711,8 +753,8 @@ class MISA:
                         
         self.interface_string.i_string[chain_name] = chain_istring    
             
-    
-    ## In the absence of an MSA, trivial alignment is applied so that the same operating pipeline can be applied in both cases (with and without MSA).
+
+    ## In the absence of an MSA\, trivial alignment is applied so that the same operating pipeline can be applied in both cases (with and without MSA)
     def compute_mapping_no_MSA(self):
         for chain_name in self.header['name']:
             present_resids = []
@@ -729,11 +771,23 @@ class MISA:
     ## Computes the mapping for each chain between the index of its residues in the MSA and the index in the PDB file
     def compute_mapping_MSA(self):
         self.residue_mapping.compute_MSA(self.header['MISA_id'], self.header['name'])
-        self.residue_mapping.compute_maping(self.header['MISA_id'])
+        self.residue_mapping.compute_mapping(self.header['MISA_id'])
         
         
-    
-    ##
+    ## For sequences that do not require a MSA\, we map the windows to the new numbering and thus taking into account the insertion codes
+    def map_windows_no_MSA(self):
+        chain_name  = self.header['name'][0] # All the chains have the same numbering 
+        new_windows = []
+        for windows_tuple in self.header['windows']:
+            try:
+                new_windows_tuple = (self.residue_mapping.old2new[chain_name][windows_tuple[0]], self.residue_mapping.old2new[chain_name][windows_tuple[1]]) 
+            except:
+                pdb.set_trace()
+            new_windows.append(new_windows_tuple)
+        self.header['windows'] = new_windows
+        
+        
+    ## Filter the residues to be displayed\, to only keep the residues included in a windows or if no windows was provided\, those included in the extreme indexes of the interface
     def apply_windows(self):
         if self.header['windows'] != None:
             if self.verbose in [1,3]:
@@ -754,14 +808,15 @@ class MISA:
                 self.header['extreme_indexes'][0], self.header['extreme_indexes'][1] = self.interface_oneside.get_raw_extreme_indexes()
 
             self.header['windows'] = [(self.header['extreme_indexes'][0], self.header['extreme_indexes'][1])] # If no restriction on the display of the residues, we print from the min index up to the max index
-        # Find the extreme indexes per chain
         
     
+    ## Handle the call to the Istring constructor for each chain
     def create_all_istring(self):                
         for chain_name in self.header['name']:
             self.create_one_istring(chain_name)
             
-    ## Record the interface of every chain
+            
+    ## Record the interface of every chain in a text file
     def record_interfaces(self):
         for chain_name in self.header['name']:
             with open(os.path.join("%s/raw-data" % self.odir, "%s-%s-interface.txt" %(self.header['pdbid'][chain_name], self.header['chain'][chain_name])), 'wb') as interface_file:
@@ -769,23 +824,11 @@ class MISA:
             
             with open(os.path.join("%s/raw-data" % self.odir, "%s-%s-residues-names.txt" %(self.header['pdbid'][chain_name], self.header['chain'][chain_name])), 'wb') as residues_names_file:
                 pickle.dump(self.interface_oneside.I[chain_name], residues_names_file)
-    
-    # Only when the sequences don't need a MSA : we map the windows to the new numbering, taking into account the insertion codes
-    def map_windows_no_MSA(self):
-        chain_name  = self.header['name'][0] # All the chains have the same numbering 
-        new_windows = []
-        for windows_tuple in self.header['windows']:
-            try:
-                new_windows_tuple = (self.residue_mapping.old2new[chain_name][windows_tuple[0]], self.residue_mapping.old2new[chain_name][windows_tuple[1]]) 
-            except:
-                pdb.set_trace()
-            new_windows.append(new_windows_tuple)
-        self.header['windows'] = new_windows
-        
-        
+                
+                
+    ## Main function which processes the MISA 
     def process(self):
         # Control that there is at least one bound chain
-        # Problem with the insertion codes if they don't exist in other structures
         if self.need_MSA:
             self.compute_mapping_MSA() 
         self.apply_windows()
@@ -802,9 +845,15 @@ class MISA:
     ## @}
 
 ########################################################################################
-
+##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::Multiple_interface_string_alignment::MISA_constructor ,
+##                            Construct and process all the MISAs.,
+##                            Gather the different chains by MISA id and run the processing of each of them.
+##                       }
 class MISA_constructor:
+    ## \name Init method
+    ## @{
     
+    ## Default constructor
     def __init__(self, pdir, idir, odir, adir, verbose, prefix,to_align, file_specs, bound_pdb_complexes, pdb_id2path, windows):
         self.pdir, self.idir, self.odir, self.adir = pdir, idir, odir, adir
         self.verbose                    = verbose
@@ -817,8 +866,11 @@ class MISA_constructor:
         self.all_MISA                   = {} # all_MISA['A1'] = MISA_id_group_processor('A1') To record all the MISA_id_group_processor : allow to gather pdb_complex structure by same chain_ID
         self.all_MISA_ids               = [] # ['rbd', 'ace2']
 
+    ## @}
+    ## \name Processing methods
+    ## @{
     
-    ## Gather all the chain by the relevant MISA_id 
+    ## Gather all the chain by the relevant MISA id 
     def gather_chains_by_MISA_id(self):
         for (pdbid, bound_status), list_spec in self.file_specs.items():
             if bound_status == 'b':
@@ -841,11 +893,12 @@ class MISA_constructor:
                 self.all_MISA[MISA_id].add_chain(spec, bound_status, pdbid, self.pdb_id2path[pdbid])
                 
                 
+    ## Iterate over the MISA to run the processing            
     def run(self):
         self.gather_chains_by_MISA_id()
         for MISA in self.all_MISA.values():
             MISA.process()
         return self.all_MISA
 
-
+    ## @}
 
