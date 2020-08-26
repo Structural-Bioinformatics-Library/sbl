@@ -230,7 +230,7 @@ class SSE_coloring_parser:
             
 ####################################################################
 ##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::MISA_ColorEngines::SSE_color_engine,
-##                            Apply the SSE coloring to every residue,
+##                            Apply the SSE coloring to each residue,
 ##                            SSE can take 8 different values\, each of them being associated to a different color.
 ##                       } 
 class SSE_color_engine(Default_color_engine):
@@ -293,7 +293,12 @@ class BSA_coloring_parser:
         self.idir    = idir # Directory containing the intervor files
         self.extract_coloring_data_for_all_residues() # Create the dic self.all_coloring_values
         
-    ## Parse the filename from the output files produced by intervor, located in self.idir, and extract the buried surface area (bsa)
+    ## @}
+    ## \name Gather the BSA data
+    ## @{
+    
+    ## Parse the filename from the output files produced by intervor and extract the buried surface area 
+    # Those files are located in self.idir
     def extract_coloring_data_for_all_residues(self):
         if self.verbose in [1, 3]:
             print('Extracting buried surface area (bsa) from the intervor files')
@@ -335,9 +340,9 @@ class BSA_coloring_parser:
     ## @}
                                 
 ####################################################################  
-##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::MISA_ColorEngines::Default_color_engine,
-##                            Common skeleton of every color engine.,
-##                            Any color engine share this common architecture. Any new color engine should also (re)implement those methods.
+##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::MISA_ColorEngines::BSA_color_engine,
+##                            Apply the BSA coloring to each residue.,
+##                            As the BSA only makes sense for the bound structure\, it is only displayed for them.
 ##                       } 
 class BSA_color_engine(Default_color_engine):
     ## \name default Init method
@@ -350,9 +355,10 @@ class BSA_color_engine(Default_color_engine):
         self.legend         = 'Buried Surface Area (BSA) (in Å<sup>2</sup>)'
     
     ## @}
-    ## \name Apply the coloring only to the residues of interest
+    ## \name Apply the coloring only to the residues of interest and only to the bound chains
     ## @{
     
+    ## First filter the unbound chains to keep only the bound chains and then apply the BSA coloring
     def extract_coloring_value_MISA(self, MISA):
         # We use list comprehension to apply self.add_coloring_to_chain to all the bound records (no BSA in the unbound structures)
         unbound_chains = sorted([chain_name for chain_name, bound_status in MISA.header['bound'].items() if not bound_status] , reverse=True)
@@ -407,20 +413,25 @@ class BSA_color_engine(Default_color_engine):
     ## @}                
         
 ####################################################################
-##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::MISA_ColorEngines::SSE_coloring_parser,
-##                            Gather the SSE value for every MISA.,
-##                            Extract the information on the secondary structure as computed by DSSP.
+##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::MISA_ColorEngines::Delta_ASA_coloring_parser,
+##                            Apply the Delta ASA coloring to each residue.,
+##                            The Delta ASA value will be computed with the MISA as it implies to compute the mean ASA over the unbound structure.
 ##                       } 
 class Delta_ASA_coloring_parser:
-    ## \name default Init method
+    ## \name Init method
     ## @{
     
+    ## Default constructor
     def __init__(self, verbose, vdir):
         self.verbose = verbose
         self.vdir    = vdir # Directory containing vorlume output files
         self.extract_coloring_data_for_all_residues() # Create the dictionnary self.all_coloring_values
         
-    ## Parse the filename from the output files produced by sbl-vorlume, located in self.vdir, to extract the accessible surface area (asa)
+    ## @}
+    ## \name Gather ASA data
+    ## @{
+        
+    ## Parse the filename from the output files produced by vorlume to extract the accessible surface area 
     def extract_coloring_data_for_all_residues(self):
         if self.verbose in [1, 3]:
             print('Extracting accessible surface area (asa) from the xml files')
@@ -462,7 +473,7 @@ class Delta_ASA_coloring_parser:
     ## @}                            
                             
 ####################################################################
-##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::MISA_ColorEngines::Default_color_engine,
+##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::MISA_ColorEngines::Delta_ASA_color_engine,
 ##                            Common skeleton of every color engine.,
 ##                            Any color engine share this common architecture. Any new color engine should also (re)implement those methods.
 ##                       } 
@@ -613,9 +624,9 @@ class Delta_ASA_color_engine(Default_color_engine):
     ## @}
 
 ####################################################################
-##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::MISA_ColorEngines::SSE_coloring_parser,
-##                            Gather the SSE value for every MISA.,
-##                            Extract the information on the secondary structure as computed by DSSP.
+##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::MISA_ColorEngines::B_factor_coloring_parser,
+##                            Gather the B factor value for every MISA.,
+##                            Extract the information from the PDB file.
 ##                       } 
 class B_factor_coloring_parser:
     ## \name default Init method
@@ -677,9 +688,9 @@ class B_factor_coloring_parser:
     ## @}
     
 ####################################################################
-##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::MISA_ColorEngines::Default_color_engine,
-##                            Common skeleton of every color engine.,
-##                            Any color engine share this common architecture. Any new color engine should also (re)implement those methods.
+##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::MISA_ColorEngines::B_factor_color_engine,
+##                            Apply the B factor coloring to each residue,
+##                            TODO.
 ##                       } 
 class B_factor_color_engine(Default_color_engine):
     ## \name default Init method
