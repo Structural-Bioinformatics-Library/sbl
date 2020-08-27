@@ -203,10 +203,7 @@ class MISA_preprocessor:
                 for pdb_complex in list_pdb_complex:
                     # pdb_complex = {'antibody': 'HL', 'rbd' : 'E'}
                     for misa_id_complex, chains in pdb_complex.items():
-                        print('misa_id_complex', misa_id_complex)
-                        print('chains', chains)
                         if misa_id_complex == misa_id:
-                            print('equal',misa_id,chains)
                             misa_id2intervor_partners[misa_id].append((pdbid, chains))
             for pdbid, list_pdb_complex in unbound_pdb_complexes.items():
                 for pdb_complex in list_pdb_complex:
