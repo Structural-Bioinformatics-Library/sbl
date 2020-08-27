@@ -15,6 +15,9 @@
 \section sec-Multiple_interface_string_alignment-goals  Goals: combining MSA and interface models
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+one: \eql{x/y}
+
+two : \f$ x/y \f$
 
 <p> Multiple Sequence Alignments are pivotal to understand
 commonalities and differences between protein sequences.  Likewise,
@@ -31,12 +34,12 @@ interface, on a <em> chain instance</em> basis.
 That a  MISA  primarily consists of annotations
 for chain instances. Currently supported annotations for are:
 
-\eql{\frac{x}{y}}
+toto: \eql{\frac{x}{y}}
 
-\li \eql{\misasse} : secondary structure elements (SSE)
-\li \eql{\misabsa} : buried surface area (BSA),
-\li \eql{\misadasa} : variation  of the solvent accessible area,
-\li \eql{\misabfactor} : B factor values.
+\li \latex{\misasse} : secondary structure elements (SSE)
+\li \latex{\misabsa} : buried surface area (BSA),
+\li \latex{\misadasa} : variation  of the solvent accessible area,
+\li \latex{\misabfactor} : B factor values.
 
 The benefit of MISA is to collate annotated sequences of (homologous)
 chains found in different biological contexts i.e. bound with
@@ -264,6 +267,7 @@ first example provided in the jupyter notebook:
 
 \tored{fc. put all spec files into examples. will include them with include or example}
 
+\include  RBD-ACE2-cmp/ifile-misa.txt
 
 
 \verbatim
@@ -334,6 +338,17 @@ The program mkdssp used is described
 
 \li Parsing PDB files, recovering SSE information: Biopython Structural Bioinformatics
 <a HREF="https://biopython.org/wiki/The_Biopython_Structural_Bioinformatics_FAQ"> Biophython</a>
+
+
+
+\section sec-misa-using-jupyter   Jupyter demo
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+See the following jupyter notebook:
+
+\li <a href="../demos/Multiple_interface_string_alignment.ipynb">Jupyter notebook file</a>
+\li  \htmlinclude SBL/Multiple_interface_string_alignment/jupyter.html
 
 
 \sbl_end_package_user_manual{Multiple_interface_string_alignment}
