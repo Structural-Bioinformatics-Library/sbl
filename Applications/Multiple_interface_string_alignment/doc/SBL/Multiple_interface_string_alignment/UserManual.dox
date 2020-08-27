@@ -31,6 +31,8 @@ interface, on a <em> chain instance</em> basis.
 That a  MISA  primarily consists of annotations
 for chain instances. Currently supported annotations for are:
 
+\eql{\frac{x}{y}}
+
 \li \eql{\misasse} : secondary structure elements (SSE)
 \li \eql{\misabsa} : buried surface area (BSA),
 \li \eql{\misadasa} : variation  of the solvent accessible area,
