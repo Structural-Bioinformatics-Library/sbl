@@ -27,13 +27,15 @@ from Bio.PDB import *
 # To filter the atoms from the new .pdb file
 
 ##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::iRMSD::ResSelector,
-##                            Allow to select only the wanted residues (those in shared_interface_resids) from the wanted chain (MISA_id)
-##                            Input parameters:
-##                              - MISA_id (str) (example : 'rbd')
-##                              - shared_interface_resids (list of int) List of the indexes from the residues at the interface (example : [417, 420 ...]
-##                            Output :
-##                              - 1 if the residue is accepted, 0 otherwise
+##                            Filter only the residues at the interface.,
+##                            Returns 1 if the residue is accepted and 0 otherwise.
 ##                       }
+
+#                            Allow to select only the wanted residues (those in shared_interface_resids) from the wanted chain (MISA_id)
+#                            Input parameters:
+#                              - MISA_id (str) (example : 'rbd')
+#                              - shared_interface_resids (list of int) List of the indexes from the residues at the interface (example : [417, 420 ...]
+
 class ResSelector:
     ## \name Selectors
     ## @{
@@ -48,7 +50,7 @@ class ResSelector:
         """No constraint on the model"""
         return 1
 
-    ## Constraint on the chain : chain has to match MISA_id
+    ## Constraint on the chain \: MISA of the chain has to match the MISA id
     def accept_chain(self, chain):
         """Verify if chain match the MISA_id"""
         if chain.get_id() == self.MISA_id:
@@ -56,7 +58,7 @@ class ResSelector:
         else:
             return 0
 
-    ## Constraint on the residue : residue index has to be in the shared_interface_resids
+    ## Constraint on the residue \: residue index has to be part of the shared residues at the interface
     def accept_residue(self, residue):
         """Verify if a residue sequence is in the interface"""
         if residue.get_id() in self.shared_interface_resids:

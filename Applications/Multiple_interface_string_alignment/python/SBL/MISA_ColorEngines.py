@@ -414,8 +414,8 @@ class BSA_color_engine(Default_color_engine):
         
 ####################################################################
 ##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::MISA_ColorEngines::Delta_ASA_coloring_parser,
-##                            Apply the Delta ASA coloring to each residue.,
-##                            The Delta ASA value will be computed with the MISA as it implies to compute the mean ASA over the unbound structure.
+##                            Gather the Accessible Surface Area for each MISA.,
+##                            Extract the information on the ASA as computed by vorlume.
 ##                       } 
 class Delta_ASA_coloring_parser:
     ## \name Init method
@@ -474,8 +474,8 @@ class Delta_ASA_coloring_parser:
                             
 ####################################################################
 ##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::MISA_ColorEngines::Delta_ASA_color_engine,
-##                            Common skeleton of every color engine.,
-##                            Any color engine share this common architecture. Any new color engine should also (re)implement those methods.
+##                            Apply the Delta ASA coloring to each residue.,
+##                            The Delta ASA value is computed using the mean ASA over the unbound structure of the MISA.
 ##                       } 
 class Delta_ASA_color_engine(Default_color_engine):
     ## \name default Init method
@@ -496,7 +496,7 @@ class Delta_ASA_color_engine(Default_color_engine):
     ## \name Apply the coloring only to the residues of interest
     ## @{
     
-    ## Gather the necessary data for the coloring of each Chain_record_for_interface_string
+    ## Extract ASA from each chain and compute Delta ASA
     def extract_coloring_value_MISA(self, MISA):
         for chain_name in MISA.header['name']:
             self.add_coloring_to_chain(MISA, chain_name) 
@@ -504,7 +504,7 @@ class Delta_ASA_color_engine(Default_color_engine):
         self.compute_delta_asa(MISA)
 
     
-    ## Compute the mean accessible surface area among the different unbound structures, if they do exist
+    ## Compute the mean accessible surface area among the different unbound structures if they do exist
     def compute_mean_asa(self, MISA):
         dic_all_asa = defaultdict(list) # {new_res_index:[new_index1,...]}
         dic_mean_asa = {}
@@ -522,7 +522,7 @@ class Delta_ASA_color_engine(Default_color_engine):
         self.mean_asa = dic_mean_asa
 
 
-    ## Compute the difference between the mean accessible surface area for each new_res_index of each record and the actual accessible surface area value
+    ## Compute the difference between the mean accessible surface area for each position of each record and the actual accessible surface area value
     def compute_delta_asa(self, MISA):
         # Record the extreme values for delta_asa
         for chain_name in MISA.header['name']:
@@ -539,7 +539,8 @@ class Delta_ASA_color_engine(Default_color_engine):
                         except: # The residue didn't exist among the unbound structures <=> self.mean_asa[new_res_index] did not exist
                             MISA.coloring_value[chain_name][new_res_index] = 'B'
     
-        
+    
+    ## Apply either ASA or Delta ASA coloring to each chain\, depending of its bound status
     def apply_coloring_to_letter(self, MISA):
         for chain_name in MISA.header['name']:
             for new_res_index in MISA.residue_mapping.new_resids:
@@ -548,7 +549,8 @@ class Delta_ASA_color_engine(Default_color_engine):
                 if new_res_index in MISA.interface_string.i_string[chain_name]['italic'] :
                     MISA.interface_string.i_string[chain_name][new_res_index] = '<i>%s</i>' % MISA.interface_string.i_string[chain_name][new_res_index]
    
-    ## Return the hexadecimal color of a letter according to it's coloring value
+   
+    ## Return the hexadecimal color of a letter according to its coloring value
     def color_letter(self, color_value, bound):
         # bound is a boolean indicating if the chain_record is bound
         # It allows to decide if the letter will be colored according to its Delta_ASA (if bound) or according to its ASA (if unbound)
@@ -572,6 +574,7 @@ class Delta_ASA_color_engine(Default_color_engine):
     ## \name Create the legend
     ## @{
     
+    ## Create a bi colormap for the negative and the positive values of Delta ASA
     def bi_cmap_for_delta_asa(self):
         # It corresponds to the fusion of two cmaps (one for the negative values, one for the positive values)
         cmap_neg = mpl.cm.winter # cmap for negative values in delta_asa
@@ -590,6 +593,8 @@ class Delta_ASA_color_engine(Default_color_engine):
             cmap_d_asa          = mpl.cm.winter.reversed()
         return cmap_d_asa
     
+    
+    ## Initialize the colormaps for the Delta ASA and for the ASA
     def initialize_cmap(self):
         # First the coloring associated to Delta_ASA (bound structures)
         cmap_d_asa         = self.bi_cmap_for_delta_asa() # A fusion of one cmap for the positive values, and another one for the negative values
@@ -626,19 +631,20 @@ class Delta_ASA_color_engine(Default_color_engine):
 ####################################################################
 ##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::MISA_ColorEngines::B_factor_coloring_parser,
 ##                            Gather the B factor value for every MISA.,
-##                            Extract the information from the PDB file.
+##                            Extract the information from the PDB file and eventually normalize the B factor if the option was specified by the user.
 ##                       } 
 class B_factor_coloring_parser:
     ## \name default Init method
     ## @{
     
+    ## Default constructor
     def __init__(self, verbose, pdb_id2path, normalize_b_factor):
         self.verbose            = verbose
         self.pdb_id2path        = pdb_id2path
         self.normalize_b_factor = normalize_b_factor
         self.extract_coloring_data_for_all_residues()
         
-    ## Extract the mean B-Factor per residue from PDB files, and convert it to isotropic B-factor in case of ANISOU (By taking the average of the eigenvalues). Eventually normalize it (if normalization_b_factor == 1). 
+    ## Extract the mean B Factor per residue from PDB files and eventually normalize it  
     def extract_coloring_data_for_all_residues(self):
         if self.verbose in [1, 3]:
             print('extracting B-factor coloring')
@@ -662,7 +668,7 @@ class B_factor_coloring_parser:
                         self.all_coloring_values[pdbid][chain_name][residue.id] = (self.all_coloring_values[pdbid][chain_name][residue.id] - b_factor_mean) / b_factor_std
                         
     
-    ## Extract the b_factor for one residue and record it in the dictionary containing the b_factor values for each residue
+    ## Extract the B factor for one residue and record it in the dictionary containing the B factor values for each residue
     def extract_b_factor_residue(self, pdbid, chain_name, residue):
         res_b_factor          = [] # b-factor of the atoms from the residue
         for atom in Selection.unfold_entities(residue, 'A'): # Extract all the atoms from the residue
@@ -670,7 +676,7 @@ class B_factor_coloring_parser:
                 try: # In old pdb files, direct access to b_factor
                     res_b_factor.append(float(atom.get_bfactor()))
                 except:
-                    try : # In new pdb files, access to the ANISOU 
+                    try : # In new pdb files, access to the ANISOU matrix and convert it to isotropic B-factor by taking the average of the eigenvalues
                         anisou = atom.get_anisou()
                         anisou = [float(anisou[i]) for i in anisou]
                         res_b_factor.append(sum(anisou[:3])/3) # Arithmetic mean of the diagonal values
@@ -689,8 +695,8 @@ class B_factor_coloring_parser:
     
 ####################################################################
 ##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::MISA_ColorEngines::B_factor_color_engine,
-##                            Apply the B factor coloring to each residue,
-##                            TODO.
+##                            Apply the B factor coloring to each residue.,
+##                            Eventually normalize it according to the option specified by the user.
 ##                       } 
 class B_factor_color_engine(Default_color_engine):
     ## \name default Init method
@@ -708,7 +714,7 @@ class B_factor_color_engine(Default_color_engine):
     ## \name Apply the coloring only to the residues of interest
     ## @{    
 
-    ## Gather the necessary information for the coloring of each Chain_record_for_interface_string
+    ## Gather the necessary B factor for the coloring of each chain and normalize it if specified
     def extract_coloring_value_MISA(self,MISA):
         for chain_name in MISA.header['name']:
             self.add_coloring_to_chain(MISA, chain_name) 
@@ -717,7 +723,7 @@ class B_factor_color_engine(Default_color_engine):
                 self.normalize_b_factor_according_to_displayed_residues(MISA, chain_name)
  
     
-    ## Normalize b_factor according to the displayed residues (if normalize_b_factor == 2) and update the extreme numerical values for the b_factor coloring value
+    ## Normalize b_factor according to the displayed residues and update the extreme numerical values for the B factor coloring value
     def normalize_b_factor_according_to_displayed_residues(self, MISA, chain_name):
         if self.verbose in [1, 3]:
             print('Normalizing B-factor with respect to the displayed residues')
