@@ -50,7 +50,7 @@ class ResSelector:
         """No constraint on the model"""
         return 1
 
-    ## Constraint on the chain \: MISA of the chain has to match the MISA id
+    ## MISA of the chain has to match the MISA id
     def accept_chain(self, chain):
         """Verify if chain match the MISA_id"""
         if chain.get_id() == self.MISA_id:
@@ -58,7 +58,7 @@ class ResSelector:
         else:
             return 0
 
-    ## Constraint on the residue \: residue index has to be part of the shared residues at the interface
+    ## Residue index has to be part of the shared residues at the interface
     def accept_residue(self, residue):
         """Verify if a residue sequence is in the interface"""
         if residue.get_id() in self.shared_interface_resids:
