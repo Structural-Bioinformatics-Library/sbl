@@ -87,9 +87,7 @@ class Plot_tools:
 
     ## \name Helper methods 
     ## @{
-    
-    #def __init__(self):        
-        #return 
+
     
     ## Default method to plot a dendrogram from a distance matrix
     @staticmethod
