@@ -9,12 +9,21 @@ pd.options.display.float_format = '{:,.2f}'.format
 import pdb
 import sys
 
+##\sbl_add_package_main_class{Multiple_interface_string_alignment, sbl-misa-diff::Interface_comparator,
+##                            Compare the interfaces of two chains.,
+##                            The interfaces might be either computing using the Voronoi Model or directly specified by the user.
+##                       } 
 class Interface_comparator():
+    
+    ## \name Initialization and reading of the specification file
+    ## @{
+    
+    ## Default constructor
     def __init__(self, args):
         self.spec_file = args.specfile
         self.odir      = args.odir
         
-        
+    ## Read the spec file and infer if the interface was specified by the user or computed using the Voronoi Model
     def read_spec_file(self):
         self.chain_data = defaultdict(dict) # self.chain_data[i] = {'pdbid':..., 'chain':..., 'path_to_MISA_dir':..., 'bsa':{interface_resid : bsa}, 'interface':set([47, ...])} with i in {1,2}
         print('Reading spec file')
@@ -53,7 +62,7 @@ class Interface_comparator():
             #print('Specifications found :', self.chain_data)
     
     
-    ## Extract the data if the user provides a list of residues, according to the formatting described in the User Manual
+    ## Extract the data if the user provides a list of residues according to the formatting described in the User Manual
     def read_interface_file(self, interface_file):
         print('Reading interface file')
         residues_names = {} 
@@ -100,7 +109,7 @@ class Interface_comparator():
                     self.chain_data[i]['bsa'] = bsa
                 
             
-
+    ## Compare the number of shared versus exclusive residues as well as the corresponding BSA
     def compute_stats(self):
         print('Comparing interfaces')
         resid_exclusive_chain0 = self.chain_data[0]['interface'] - self.chain_data[1]['interface']
@@ -152,10 +161,14 @@ class Interface_comparator():
         
         print('created %s' % os.path.join(self.odir,"comparison-interface-%s-with-%s.txt" %(self.chain_data[0]['chain_name'], self.chain_data[1]['chain_name'])))
     
+    
+    ## Handle the call to the other sub functions
     def run(self):
         self.read_spec_file()
         self.extract_chain_data()
         self.compute_stats()
+        
+    ## @}
         
 # Pick the different consensus interface
 # Pick the BSA

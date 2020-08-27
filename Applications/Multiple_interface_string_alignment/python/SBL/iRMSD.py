@@ -74,22 +74,24 @@ class ResSelector:
     
 ###################################$$$$$$$$$$$$$$$$$$$$$$$$$$$$$####
 ##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::iRMSD::Plot_tools,
-##                            Helper methods to create and record the different figures (dendrograms or heatmaps).
-##                            Main input parameters:
-##                              - verbose (int) verbosity parameter
-##                              - full_matrix denotes a n x n matrix. For the plot_dendrogram method, it has to be positive, with zeros on the diagonal.
-##                              - odir (str) : output directory, where to record the figures.
-##                              - method : any of scipy hierarchical clustering method, default is 'average'
+##                            Plotting tools for the iRMSD.,
+##                            Helper methods to create and record the dendrograms and the heatmaps.
 ##                       }
+
+#                            Main input parameters:
+#                              - verbose (int) verbosity parameter
+#                              - full_matrix denotes a n x n matrix. For the plot_dendrogram method, it has to be positive, with zeros on the diagonal.
+#                              - odir (str) : output directory, where to record the figures.
+#                              - method : any of scipy hierarchical clustering method, default is 'average'
 class Plot_tools:
 
     ## \name Helper methods 
     ## @{
     
-    def __init__(self):        
-        return 
+    #def __init__(self):        
+        #return 
     
-    ## "Default" method to plot a dendrogram from a distance matrix
+    ## Default method to plot a dendrogram from a distance matrix
     @staticmethod
     def plot_dendrogram(self, title, full_matrix, labels, odir, verbose, method='average', xlabel='x', ylabel='y'):
         title = title.split(" ")[0] # Only keep the first word from title
@@ -130,7 +132,7 @@ class Plot_tools:
         if verbose in [2,3]:
             print('Created %s/%s.pdf' % (odir, title))
 
-    ## Return the pdb id associated to the path to a pdb_file
+    ## Return the pdb id associated to the path to a PDB file
     # 'toto/tata/6vsb.pdb' -> '6vsb'
     @staticmethod
     def path2id(filename):
@@ -141,17 +143,19 @@ class Plot_tools:
 ####################################################################
 
 ##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::iRMSD::Extract_shared_PDB_interface,
-##                            Creates, for each Chain_record_for_interface_string of a MISA_id_group_processor (MIGP), a new PDB file containing the interface atoms extracted/found in the Chain_record_for_interface_string (see Multiple_interface_string_alignment.py)
-##                            Input parameters:
-##                              - MISA (Multiple_interface_string_alignment.MISA_id_group_processor) Gathering of all the homologous chains, corresponding to one MISA_id
-##                              - rdir (str) : directory where to create the new pdb files
-##                              - verbose (int) : verbosity parameter
-##                            Output:
-##                              - PDB files in the repository rdir
+##                            Creates a PDB file with the interface atoms shared by each chain of the pair.,
+##                            It allows to define a one to one mapping between the atoms of the two chains in order to compute their iRMSD.
 ##                       }
+
+#                            Input parameters:
+#                              - MISA (Multiple_interface_string_alignment.MISA_id_group_processor) Gathering of all the homologous chains, corresponding to one MISA_id
+#                              - rdir (str) : directory where to create the new pdb files
+#                              - verbose (int) : verbosity parameter
+#                            Output:
+#                              - PDB files in the repository rdir
 class Extract_shared_PDB_interface:
     
-    ## \name
+    ## \name Init method
     ## @{
     
     ## Initialize the parser and create the output directory
@@ -164,7 +168,10 @@ class Extract_shared_PDB_interface:
             if not os.path.exists(dirs): os.system("mkdir %s" % dirs)
         self.p               = PDBParser(PERMISSIVE=1,QUIET=True)
         self.verbose         = verbose
-
+    
+    ## @}
+    ## \name Filter the residues to keep
+    ## @{
 
     ## Filter the shared residues at the interface:
     def filter_shared_interface(self):
@@ -175,8 +182,11 @@ class Extract_shared_PDB_interface:
                 shared_interface_resids[self.pair_of_chains[1]].append(self.MISA.residue_mapping.new2old[self.pair_of_chains[1]][new_resid])
         return shared_interface_resids
     
+    ## @}
+    ## \name Create the PDB files 
+    ## @{
 
-    ## Create one pdb file
+    ## Create one pdb file with the old numbering
     def write_interface_PDB_file(self, chain_name, shared_interface_resids):
         parser    = PDBParser(QUIET=True)
         structure = parser.get_structure('struct', self.MISA.header['pdbfile'][chain_name])
@@ -190,7 +200,7 @@ class Extract_shared_PDB_interface:
         return ofile
         
         
-    ## Renumber the residues from a PDB file by associating to each resid its value in the residue_mapping
+    ## Renumber the residues from a PDB file by associating to each resid its new index according to the mapping
     def renumber_interface_PDB_file(self, chain_name, ofile):
         new_lines = []
         with open(ofile, 'r') as old_pdbfile:
@@ -213,7 +223,7 @@ class Extract_shared_PDB_interface:
         return new_ofile
         
                 
-    ## Create all the pdb files
+    ## Create all the PDB files
     def create_pdb_files(self):
         if self.verbose in [1,3]:
             print('Creating new pdb files for the computing of the iRMSD')
@@ -230,23 +240,26 @@ class Extract_shared_PDB_interface:
     
 
 ##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::iRMSD::Compute_interface_lRMSD,
-##                            Given a list of Chain_record_for_interface_string, computes the interface lRMSD for each pair.
-##                            Input parameters:
-##                              - len_ref (int) Number of residues implicated in the interface in the consensus sequence
-##                              - rdir (str) Input directory, where to read the .pdb files
-##                              - MISA (MISA) Contains all the chains corresponding to the same MISA_id (= from homologous chains)
-##                              - prefix (str) : prefix to append to the output filenames
-##                              - verbose (int) : verbosity parameter (between 0 and 3)
-##                              - p (str) : occupancy-policy parameter
-##                            Output (x3 in reality : one for each of the following mode in the computing of the lRMSD : C-alpha, backbone, all atoms)
-##                              - Alignment_matrix : each case (i,j) corresponds to the number of commom particles between chain i and chain j
-##                              - Distance_matrix : each case (i,j) correspond to the lRMSD between chain i and chain j
-##                              - Dendrogram on the lRMSD, showing the hierarchical clustering between the structures
+##                            Compute the interface lRMSD for each pair of chain of a MISA.,
+##                            Create an alignment matrix\, a distance matrix and the associated dendrogram showing the hierarchical clustering of the structure according to the lRMSD.
 ##                       }
+
+#                            Input parameters:
+#                              - len_ref (int) Number of residues implicated in the interface in the consensus sequence
+#                              - rdir (str) Input directory, where to read the .pdb files
+#                              - MISA (MISA) Contains all the chains corresponding to the same MISA_id (= from homologous chains)
+#                              - prefix (str) : prefix to append to the output filenames
+#                              - verbose (int) : verbosity parameter (between 0 and 3)
+#                              - p (str) : occupancy-policy parameter
+#                            Output (x3 in reality : one for each of the following mode in the computing of the lRMSD : C-alpha, backbone, all atoms)
+#                              - Alignment_matrix : each case (i,j) corresponds to the number of commom particles between chain i and chain j
+#                              - Distance_matrix : each case (i,j) correspond to the lRMSD between chain i and chain j
+#                              - Dendrogram on the lRMSD, showing the hierarchical clustering between the structures
+
 
 class Compute_interface_lRMSD:
     
-    ## \name Initialize, create mandatory output repositories and read the .PDB files
+    ## \name Initialization and reading of the .PDB files
     ## @{
     
     ## Initialization and creation of mandatory output repositories
@@ -274,7 +287,7 @@ class Compute_interface_lRMSD:
     ## \name Compute and display lRMSD for pair of files 
     ## @{
     
-    ## Call sbl-lrmsd-for-pdb-pair.exe for a pair of files
+    ## Compute lRMSD for a pair of files
     def run_for_files(self, pdbfile1, pdbfile2, grainmode):
 
         cmd = ["sbl-lrmsd-for-pdb-pair.exe", "-f", pdbfile1,"-f", pdbfile2 , "--grain-mode" , str(grainmode), "-p", "1"]
@@ -336,7 +349,7 @@ class Compute_interface_lRMSD:
         Plot_tools.plot_dendrogram(self, domain, matrix, labels, "%s/%s" %(self.rdir,self.rddir), self.verbose, method=method, xlabel='PDB structures', ylabel='lRMSB values')
     
     
-    ## For each pair of files, construct the distance matrix by calling run_for_files, and record the dendrogram by calling plot_dendrogram 
+    ## Construct the distance matrix For each pair of files and record the associated dendrogram 
     def compute_rmsd(self, pair_of_chains, pair_of_files, grainmode):
         
         try:
@@ -361,13 +374,17 @@ class Compute_interface_lRMSD:
 ##################################################################################
 
 ##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::iRMSD::Create_And_Compute_iRMSD,
-##                            Main class, handle the call to the different sub classes.
-##                            Input parameters:
-##                              - MISA (Multiple_interface_string_alignment.MISA_id_group_processor) Gathering of all the homologous chains, corresponding to one MISA_id
-##                              - rdir (str) : directory where to create the new pdb files
-##                              - prefix (str) : Prefix to append to the output filenames
-##                              - verbose (int) : verbosity (int) between 0 and 3
+##                            Main class to compute the iRMSD for one MISA.,
+##                            Handle the call to the different sub classes.
 ##                       }
+
+
+#                            Input parameters:
+#                              - MISA (Multiple_interface_string_alignment.MISA_id_group_processor) Gathering of all the homologous chains, corresponding to one MISA_id
+#                              - rdir (str) : directory where to create the new pdb files
+#                              - prefix (str) : Prefix to append to the output filenames
+#                              - verbose (int) : verbosity (int) between 0 and 3
+
 class Create_And_Compute_iRMSD:
     ## \name Global run
     ## @{
@@ -381,7 +398,8 @@ class Create_And_Compute_iRMSD:
         self.p       = p # (str) between '1' and '5'
         self.initialize_output_directories()
 
-
+    
+    ## Initialize the output directories
     def initialize_output_directories(self):
         self.rddir, self.rmdir, self.radir = "dendrograms", "matrices", "alignment_matrices"
         for to_create_dir in (self.rddir, self.rmdir, self.radir):
@@ -392,6 +410,7 @@ class Create_And_Compute_iRMSD:
                 os.system(cmd)
         
     
+    ## Compute the lRMSD for each pair of chain of the MISA
     def extract_interface_and_compute_lRMSD_all_pairs(self):
         rmsd_computer = Compute_interface_lRMSD(self.rdir, self.rddir, self.rmdir, self.radir, self.MISA, self.prefix, self.verbose, self.p)
         for pair_of_chains in itertools.combinations(self.MISA.header['name'] , 2):

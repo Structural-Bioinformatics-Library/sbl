@@ -7,16 +7,17 @@ from SBL import iRMSD as irmsd
 
 
 ####################################################################
-##\sbl_add_package_main_class{Multiple_interface_string_alignment, python::sbl-multiple_interface_string_alignment::MISA_project ,
-##                            Main class, handle the calls to the different steps of the script.
-##                            Input parameters:
-##                              - args : cf. list of args at the end of the file
-##                          }   
+##\sbl_add_package_main_class{Multiple_interface_string_alignment, sbl-misa::MISA_project,
+##                            Main class which handle the calls to the different steps of the script.,
+##                            It contains all the arguments for the whole program.
+##                       }   
 
 class MISA_project:
     
-    ## \name Init 
+    ## \name Init method
     ## @{
+    
+    ## Default constructor
     def __init__(self, args):
         self.pdir, self.odir, self.ifile, self.idir, self.rdir, self.adir, self.vdir = args.pdir, args.odir, args.ifile, args.idir, args.rdir, args.adir, args.vdir
         self.run_intervor       = args.run_intervor # A boolean to decide if intervor must be recomputed
@@ -50,7 +51,8 @@ class MISA_project:
     
     ## \name Global run
     ## @{
-    ## handle the call to each function
+    
+    ## Handle the call to each function
     def run(self):
         # Parse input data
         isp = MISA.MISA_preprocessor(self.ifile, self.idir, self.pdir, self.run_intervor, self.vdir, self.run_vorlume, self.verbose, self.p)
@@ -70,19 +72,19 @@ class MISA_project:
         
         # Compute the iRMSD from the MISA_id_group_processor
         self.compute_irmsd()
-    ## }
+    ## @}
 ####################################################################
 
 """
-## This script constructs the Multiple_interface_string_alignment from an ifile.txt constructed as follows (cf. User Manual for more detailed explanations) :
-## Each line either corresponds to :
-##  - one window  in the format    : [MISA_id (begin_index1, end_index1) (begin_index2, end_index2) ...]
-##  - or one complex in the format : path_to_pdbfile interface_string_specification1 interface_string_specification2...
-## where interface_string_specification denotes the four-tuple : (intervor_partner_id, chain_name, MISA_id, tag).
-## Example of a line associated to a complex : ./data/6m17.pdb (A, E, rbd, bound) (B, B, ace2, bound)
-## The other main input parameter is -idir, the directory where the intervor output files should be located (if the option --no_intervor is activated). Otherwise, where to create the intervor ouput files. 
-## 
-## It creates one i-string alignment per MISA_id, and compute the iRMSD between all the structures having the same MISA_id (as well as the associated hierarchical clustering).
+# This script constructs the Multiple_interface_string_alignment from an ifile.txt constructed as follows (cf. User Manual for more detailed explanations) :
+# Each line either corresponds to :
+#  - one window  in the format    : [MISA_id (begin_index1, end_index1) (begin_index2, end_index2) ...]
+#  - or one complex in the format : path_to_pdbfile interface_string_specification1 interface_string_specification2...
+# where interface_string_specification denotes the four-tuple : (intervor_partner_id, chain_name, MISA_id, tag).
+# Example of a line associated to a complex : ./data/6m17.pdb (A, E, rbd, bound) (B, B, ace2, bound)
+# The other main input parameter is -idir, the directory where the intervor output files should be located (if the option --no_intervor is activated). Otherwise, where to create the intervor ouput files. 
+# 
+# It creates one i-string alignment per MISA_id, and compute the iRMSD between all the structures having the same MISA_id (as well as the associated hierarchical clustering).
 """
 print('Running sbl-misa.py')
 parser = ArgumentParser()

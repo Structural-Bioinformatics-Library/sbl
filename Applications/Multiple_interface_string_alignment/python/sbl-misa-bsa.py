@@ -7,14 +7,22 @@ import pdb
 from SBL import PALSE
 from PALSE import *
 
+##\sbl_add_package_main_class{Multiple_interface_string_alignment, sbl-misa-bsa::BSA_analyzer,
+##                            Extract the BSA data of each residue for more readability.,
+##                            Possibility of dividing the BSA analysis between a list of specified residues and the remaining residues.
+##                       } 
 class BSA_analyzer():
+    ## \name Initialization and reading of the specification file
+    ## @{
+    
+    ## Default constructor
     def __init__(self, args):
         self.spec_file_bsa = args.specfile
         self.xml_bsa_file  = os.path.split(args.xmlfile)[1]
         self.idir          = os.path.split(args.xmlfile)[0]
         self.odir          = args.odir
 
-
+    ## Read the specification file if one was provided
     def read_spec_file(self):
         self.bsa_listed_resids = defaultdict(dict) # To record the BSA of the residues in the provided list in the specfile 
         if self.spec_file_bsa:
@@ -42,7 +50,8 @@ class BSA_analyzer():
                                     self.bsa_listed_resids[intervor_partner][chain] = {}
                                     self.bsa_listed_resids[intervor_partner][chain][resid] = 'NA' 
 
-
+    
+    ## Read the intervor output file containing the Buried Surface Area
     def read_xml(self):
         self.bsa_other_resids = defaultdict(dict) # To record the BSA of the other residues
         re_filename = re.compile("__f_[\w]+__p_[\w]+__P_([A-Z]+)__P_([A-Z]+)")
@@ -86,7 +95,7 @@ class BSA_analyzer():
                             self.bsa_other_resids[intrvr_part][chain][res_id] = bsa_resid
                         
 
-
+    ## Compute different statistics on the BSA such as the BSA for each residue or for each chain
     def compute_stats(self):
 
         output = []
@@ -128,10 +137,14 @@ class BSA_analyzer():
         else:
             print(output)
 
+
+    ## Handle the call to the different subfunctions
     def run(self):
         self.read_spec_file()
         self.read_xml()
         self.compute_stats()
+        
+    ## @}
 
 print('Running sbl-misa-bsa.py')
 parser = ArgumentParser()

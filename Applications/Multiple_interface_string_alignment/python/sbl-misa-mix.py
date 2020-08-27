@@ -6,16 +6,19 @@ from collections import defaultdict
 import pdb
 
 ####################################################################
-##\sbl_add_package_main_class{Multiple_interface_string_alignment, python::sbl-misa-mix::MISA_mix ,
-##                            
-##                            Input parameters:
-##                              - args : cf. list of args at the end of the file
-##                          }   
+##\sbl_add_package_main_class{Multiple_interface_string_alignment, sbl-misa-mix::MISA_mix ,
+##                            Create a combined figure from several MISA.,
+##                            Extract the colored MISA of interest from the individual html files precedently created.
+##                       }
+#                            Input parameters:
+#                              - args : cf. list of args at the end of the file
 
 class MISA_mix:
     
-    ## \name Init 
+    ## \name Init method
     ## @{
+    
+    ## Default constructor
     def __init__(self, args):
         self.verbose = args.verbose # (int)
         self.mix_ifile   = args.mix_ifile # path to the mix-ifile
@@ -26,6 +29,7 @@ class MISA_mix:
         self.c       = [] # coloring to display ['BSA',...]
     
     
+    ## Parse the input file and create the corresponding combined figure
     def run(self):
         self.parse_mix_ifile()
         self.mixed_html = defaultdict(list) # self.mixed_html = {'header':header,'legend':legend,'MISA_id1':body_MISA_id1,...,'ender':ender}
@@ -75,7 +79,7 @@ class MISA_mix:
                                 self.c = list_colorings
 
                               
-    ## Extract all the data from the directory dir_root matching one of the MISA_id of interest and one of the coloring of interest 
+    # Extract all the data from the specified directory matching one of the MISA id of interest and one of the coloring of interest 
     def parse_html_files_from_directory(self, dir_root, filenames):
         html_filenames = [filename for filename in filenames if '.html' in filename] # filter only the html files
         for coloring in self.c:
@@ -87,6 +91,7 @@ class MISA_mix:
                             self.extract_html_data(filepath)
             
     
+    ## Extract the relevant part of an HTML file containing one colored MISA
     def extract_html_data(self, filepath):
         # The different parts of the .html file are separated by tags, indicated by the .html comments (such as '<!-- body -->) (The spacing, at the center of the comment, is important)
         html_data_from_file = defaultdict(list) # To record one file
@@ -105,7 +110,8 @@ class MISA_mix:
         for tag in html_data_from_file.keys():
             self.mixed_html[tag] = "".join(html_data_from_file[tag]) # Record the unified strings
             
-                
+    
+    ## Create the mixed fig by combining the different colored MISA and adding the legend
     def create_mixed_fig(self):
         mixed_fig = []
         mixed_fig.append(self.mixed_html['header'])
@@ -132,6 +138,8 @@ class MISA_mix:
         except:
             #pdb.set_trace()
             pass
+        
+    ## @}
         
 print('Running sbl-misa-mix.py')
 parser = ArgumentParser()
