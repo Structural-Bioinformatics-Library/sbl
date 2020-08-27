@@ -360,6 +360,8 @@ class Compute_interface_lRMSD:
         if i== j:
             self.distance_matrices[i][i] = 0 # Sometimes, it's 10e-15, which is a problem for the dendrogram...
 
+
+    ## Create the figures associated to the distance and alignment matrix
     def record_output_matrices(self):
         labels = self.MISA.header['name']
         for grainmode in [0, 1, 2]:
