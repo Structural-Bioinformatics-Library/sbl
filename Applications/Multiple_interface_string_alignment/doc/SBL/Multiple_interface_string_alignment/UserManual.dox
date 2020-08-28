@@ -312,7 +312,7 @@ the figures to be gathered : \latex{\texttt{location (path\_to\_MISA\_directory\
 
 Here is an illustration for the first example provided in the jupyter notebook: 
 
-\tored{include file. exple: include  misa-RBD-ACE2-cmp/ifile-misa.txt}
+\include misa-RBD-ACE2-cmp/ifile-misa-mix.txt
 
 <p><b> Main options.</b>
 Summarizing, here are the main input arguments of the script \latex{\sblmisamixpy}:
@@ -352,7 +352,7 @@ residues (with a BSA greater than or equal to 0.01) is displayed.
 Here is an illustration for the
 first example provided in the jupyter notebook:
 
-\tored{include file exple: include  misa-RBD-ACE2-cmp/ifile-misa.txt}
+\include misa-RBD-ACE2-cmp/ifile-misa-bsa.txt
 
 <p><b> Main options.</b> The main options are:
 
@@ -384,7 +384,7 @@ specify an interface in this \latex{\texttt{specfile}}.
 Here is an illustration for the first example provided in the jupyter
 notebook, which uses both specifications:
 
-\tored{add include. exple: include  misa-RBD-ACE2-cmp/ifile-misa.txt}
+\include misa-RBD-ACE2-cmp/ifile-misa-diff.txt
 
 <p><b> Manual interface specification.</b> The second consists of
  enumerating the interface in a \latex{\texttt{interface-file}} (def
@@ -416,7 +416,7 @@ An <em>interface-file</em> is a \latex{\texttt{.txt}} file, organized as follows
 Here is an illustration for the \latex{\texttt{interface-file}}
 corresponding to the first example in the jupyter-notebook:
 
-\tored{include file}
+\include misa-RBD-ACE2-cmp/SARS-CoV-1-RBD--Harisson-2005.txt
 
 <p><b> Main options.</b>
 Summarizing, here are the main input arguments of the script \latex{\sblmisadiffpy}:
