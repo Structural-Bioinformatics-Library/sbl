@@ -408,13 +408,15 @@ interface in an \latex{\texttt{interface-file}}:
 \sbl_begin{definition} (interface-file)
 An <em>interface-file</em> is a \latex{\texttt{.txt}} file, organized as follows:
 <ul>
-<li>\item First line: Name of the chain</li>
-<li>Each of the following lines: one <em>short-residue-spec</em> (def \ref def-short-res-spec) per line</li>
+<li> First line: Name of the chain</li>
+<li> Each of the following lines: one <em>short-residue-spec</em> (def \ref def-short-res-spec) per line</li>
 </ul>
 \sbl_end{definition}
 
 Here is an illustration for the \latex{\texttt{interface-file}}
 corresponding to the first example in the jupyter-notebook:
+
+\tored{include file}
 
 <p><b> Main options.</b>
 Summarizing, here are the main input arguments of the script \latex{\sblmisadiffpy}:
