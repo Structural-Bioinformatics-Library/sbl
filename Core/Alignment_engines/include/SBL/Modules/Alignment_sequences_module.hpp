@@ -120,7 +120,7 @@ namespace SBL
       //! \copydoc SBL::CSB::T_Alignment_engine::Sequence_length_type
       typedef typename Alignment_engine::Sequence_length_type                      Sequence_length_type;
       
-      //! @}
+
       //! \name Attributes
       //! @{
   

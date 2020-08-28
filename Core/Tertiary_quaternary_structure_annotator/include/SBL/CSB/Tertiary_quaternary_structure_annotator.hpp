@@ -281,7 +281,7 @@ namespace SBL
   
       //! \cond INTERNAL_PUBLIC_METHODS
 
-      //! @}
+
       //! \name Constructors
       //! @{
     
@@ -290,9 +290,12 @@ namespace SBL
       //! Default construction of the functor.
       inline T_Tertiary_quaternary_structure_annotator(void);
 
-      //! \endcond
+
 
       //! @}
+
+      //! \endcond
+
       //! \name Functor
       //! @{
     

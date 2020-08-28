@@ -299,7 +299,6 @@ namespace SBL
       }
       
       
-      //! @}
       //! \name Attributes
       //! @{
 

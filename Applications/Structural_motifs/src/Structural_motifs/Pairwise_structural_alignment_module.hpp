@@ -144,7 +144,8 @@ namespace SBL
       enum run_type {SCORE, LRMSD, RANDOM};
 
     private:
-
+      //! \name Attributes
+      //! @{
       //! The score ordering computer
       Score_ordering_computer                                           m_score_ordering_computer;
 

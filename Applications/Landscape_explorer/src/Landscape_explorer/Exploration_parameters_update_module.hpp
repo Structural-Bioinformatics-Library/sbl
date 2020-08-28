@@ -158,6 +158,8 @@ namespace SBL
       typedef typename Exploration_algorithm::EL_sample_rep            EL_sample_rep;
       
       //Attributes
+      //! \name Attributes
+      //! @{
 
     private:
 

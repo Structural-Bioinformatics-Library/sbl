@@ -137,7 +137,7 @@ namespace SBL
       template <class MolecularInterfaceConnectedComponent> 
       friend class T_Molecular_interface_data_structure_base;
 
-      //! \internal
+
       //! \name Internal Public Types
       //! @{
       
@@ -524,7 +524,7 @@ namespace SBL
 
       typedef typename Connected_component::Particle_vertex_handle                         Particle_vertex_handle;
 
-      //! @}
+
       //! \name Labels Types
       //! @{
       
