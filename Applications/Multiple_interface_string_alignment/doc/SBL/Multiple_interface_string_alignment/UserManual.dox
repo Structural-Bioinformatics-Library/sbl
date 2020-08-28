@@ -437,11 +437,18 @@ Summarizing, here are the main input arguments of the script \latex{\sblmisadiff
 <IMG align="MIDDLE" src="../fig/sbl-misa.png" height="300"/>
 </td></tr>
 <tr><td class="caption"> 
-<b> Title </b>
- Overview of sbl-misa.py 
+<b> Overview of sbl-misa.py </b>
 </td></tr>
 </table>
 </center>
+
+\li <b>Step 1 : Parsing the input </b> - \latex{class \texttt{MISA\_preprocessor}} - <em> Parse the specification file and gather the structural data</em> 
+\li <b>Step 2 : Constructing the MISA </b> - \latex{classes \texttt{MISA\_constructor}, \texttt{MISA}} - <em> Initialize the MISA by gathering the chains with the same MISA id and aligning them</em> 
+\li <b>Step 3 : Coloring the MISA </b> - \latex{classes \texttt{cMISA\_constructor}, \texttt{coloring\_parser}, \texttt{color\_engine}} - <em> Collect the coloring values and attribute the coloring to each chain of the MISA</em> 
+\li <b>Step 4 : Recording the cMISA </b> - \latex{class \texttt{cMISA\_recorder}} - <em> Record the colored MISA into an HTML file presenting simultaneously the four colorings</em> 
+\li <b>Step 5 : Construction of the PDB interface files </b> - \latex{class \texttt{Extract\_PDB\_interface}} - <em> Store the interface residues shared by each pair of chain into PDB files</em> 
+\li <b>Step 6 : Computation of the i-RMSD for each pair of chain </b> - \latex{class \texttt{Compute\_interface\_iRMSD\_for\_pairs}} - <em> Compute the iRMSD for each pair of PDB interface files</em> 
+\li <b>Step 7 : Analysis of the i-RMSD </b> - \latex{class \texttt{Plot\_tools}} - <em> Cluster the chains according to the iRMSD and record statistics on the iRMSD</em> 
 
 \section sec-Multiple_interface_string_alignment-depend  Dependencies
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
