@@ -406,7 +406,8 @@ class Create_And_Compute_iRMSD:
             if not os.path.exists("%s/%s" %(self.rdir, to_create_dir)):
                 cmd = "mkdir %s/%s" % (self.rdir, to_create_dir)
                 if self.verbose in [1,3]:
-                    os.system(cmd)
+                    print(cmd)
+                os.system(cmd)
 
     
     ## Compute the lRMSD for each pair of chain of the MISA
