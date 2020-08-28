@@ -398,14 +398,12 @@ namespace SBL
 
       //! @}
       //! \name Internal methods
-      //! @}
+      //! @{
 
     private:
 
       inline void print_statistics_during_run(std::ostream& out);
-
       //! @}
-
     };//end struct T_Space_filling_model_inner_approximation_module
 
     //Implementation

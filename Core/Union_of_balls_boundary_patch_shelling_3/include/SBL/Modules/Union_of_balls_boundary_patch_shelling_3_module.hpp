@@ -148,7 +148,7 @@ namespace SBL
 
       typedef SBL::Modules::Module_base                                                      Base;
 
-      //! @}
+
       //! \name Traits Requirements
       //! @{
 

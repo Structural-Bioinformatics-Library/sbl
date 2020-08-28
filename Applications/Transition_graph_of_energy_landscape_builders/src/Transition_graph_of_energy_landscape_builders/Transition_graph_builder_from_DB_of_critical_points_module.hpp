@@ -85,7 +85,8 @@ namespace SBL
       typedef SBL::CADS::Union_find_default                                              Union_find;
       
       //Attributes
-
+      //! \name Attributes
+      //! @{
     private:
 
       //Input minima

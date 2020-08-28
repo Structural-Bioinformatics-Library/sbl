@@ -201,7 +201,7 @@ namespace SBL
       std::vector<unsigned> m_molecules;
       std::vector<unsigned> m_molecule;
 
-      //! @}
+
       //! \name Accessors
       //! @{
 

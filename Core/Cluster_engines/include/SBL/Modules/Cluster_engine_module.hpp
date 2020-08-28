@@ -92,7 +92,7 @@ namespace SBL
       
       typedef typename ModuleTraits::Point                      Point;
 
-      //! @}
+
       //! \name Attributes
       //! @{
   

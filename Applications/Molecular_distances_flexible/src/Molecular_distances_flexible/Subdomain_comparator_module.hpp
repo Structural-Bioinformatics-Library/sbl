@@ -109,7 +109,8 @@ namespace SBL
       enum Run_type {ONEPNC, TWOPONEC, TWOPNC, NPONEC, NPNC};
 
     private:
-
+      //! \name Attributes
+      //! @{
       //! The loaded partners (which we will compare) 
       std::vector<const Protein_representation*> m_proteins;
 
