@@ -61,7 +61,6 @@ class T_Conformational_ensemble_analysis_traits;
 /**
    \sbl_add_package_main_class{Conformational_ensemble_analysis, T_Conformational_ensemble_analysis_traits,
    Traits class for instantiating the workflow T_Conformational_ensemble_analysis_workflow.,
-
    \details \sbl_applications_traits_doc_header{T_Conformational_ensemble_analysis_workflow}
 
    \li what is the representation of a conformation (e.g number type of coordinates)\,
