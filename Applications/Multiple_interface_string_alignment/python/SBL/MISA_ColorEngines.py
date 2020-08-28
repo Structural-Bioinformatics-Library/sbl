@@ -9,6 +9,12 @@ import numpy as np
 
 from Bio.PDB.DSSP import dssp_dict_from_pdb_file
 from Bio.PDB import Polypeptide, PDBParser, Selection
+import warnings
+#from Bio.PDB.StructureBuilder import PDBConstructionWarning 
+#warnings.simplefilter('ignore', PDBConstructionWarning)
+
+#with warnings.catch_warnings():
+    #warnings.simplefilter("ignore")
 
 from PALSE import *
 
@@ -207,7 +213,7 @@ class SSE_coloring_parser:
         if self.verbose in [1, 3]:
             print('extracting SSE coloring')
         self.all_coloring_values = defaultdict(dict) # {pdbid : {chain_name : {new_res_index:sse_value},...} ,...}
-        p = PDBParser(QUIET=True)
+        p = PDBParser(QUIET=True,PERMISSIVE=True)
         for pdbid, pdbfile in self.pdb_id2path.items():
             dssp_dict = dssp_dict_from_pdb_file(pdbfile)[0] # dssp_dict[('A',(' ', 1, ' '))] = ('F', '-', 86, -121.2, 127.9, 1546, -2, -0.3, -84, -0.1, -119, -0.2, -2, -0.0) : contains all the information on the sse in DSSP format
             structure = p.get_structure('X', pdbfile)

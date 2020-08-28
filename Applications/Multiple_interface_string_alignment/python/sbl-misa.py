@@ -5,6 +5,9 @@ from SBL import Multiple_interface_string_alignment as MISA
 from SBL import Colored_MISA as cMISA
 from SBL import iRMSD as irmsd
 
+import warnings
+warnings.simplefilter('ignore')
+
 
 ####################################################################
 ##\sbl_add_package_main_class{Multiple_interface_string_alignment, sbl-misa::MISA_project,
@@ -122,7 +125,8 @@ if args.prefix_dir:
     args.odir = args.prefix_dir + args.odir
     args.rdir = args.prefix_dir + args.rdir
     args.vdir = args.prefix_dir + args.vdir
-for directory in [input_dir, args.idir, args.pdir, args.odir, args.rdir, args.vdir, args.odir + raw_dir]:
+    args.adir = args.prefix_dir + args.adir
+for directory in [input_dir, args.idir, args.pdir, args.odir, args.rdir, args.vdir, args.odir + raw_dir, args.adir]:
     if not os.path.exists(directory):
         cmd = "mkdir %s" % directory
         os.system(cmd)

@@ -54,6 +54,7 @@ import matplotlib.pyplot as plt
 #PDB files
 from Bio.PDB import PDBParser
 from Bio.PDB import parse_pdb_header
+import pdb
 
 ##\sbl_add_package_main_class{PALSE, SBL::PALSE::Python_dico_vs_XML_Etree ,
 ##                            Manipulations between python dictionaries and XML Etrees.,
@@ -371,6 +372,7 @@ class PALSE_xml_DB:
                                         raise
 
                 print("XML: "+str(len(self.database))+" / "+str(xml_counter)+" files were loaded\n")
+
 
         ##Sorts input databases by looking for each of them its
         ##corresponding options.xml file, and sorting following the

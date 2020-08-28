@@ -186,7 +186,7 @@ class Extract_shared_PDB_interface:
 
     ## Create one pdb file with the old numbering
     def write_interface_PDB_file(self, chain_name, shared_interface_resids):
-        parser    = PDBParser(QUIET=True)
+        parser    = PDBParser(QUIET=True,PERMISSIVE=True)
         structure = parser.get_structure('struct', self.MISA.header['pdbfile'][chain_name])
         sel       = ResSelector(self.MISA.header['chain'][chain_name], shared_interface_resids[chain_name])
         ofile     = "%s/old-%s-%s.pdb" % (self.rfdir, self.MISA.header['chain'][chain_name], self.MISA.header['pdbid'][chain_name] )
@@ -390,7 +390,7 @@ class Create_And_Compute_iRMSD:
     ## @{
     
     ## Initialize the class
-    def __init__(self,MISA,rdir, prefix, verbose, p):
+    def __init__(self, MISA, rdir, prefix, verbose, p):
         self.MISA    = MISA  # MISA_id_group_processor cf sbl-intervor...-comparator
         self.rdir    = rdir # output directory
         self.prefix  = prefix # Prefix for output filenames
@@ -403,12 +403,11 @@ class Create_And_Compute_iRMSD:
     def initialize_output_directories(self):
         self.rddir, self.rmdir, self.radir = "dendrograms", "matrices", "alignment_matrices"
         for to_create_dir in (self.rddir, self.rmdir, self.radir):
-            if not os.path.exists(to_create_dir):
+            if not os.path.exists("%s/%s" %(self.rdir, to_create_dir)):
                 cmd = "mkdir %s/%s" % (self.rdir, to_create_dir)
                 if self.verbose in [1,3]:
-                    print(cmd)
-                os.system(cmd)
-        
+                    os.system(cmd)
+
     
     ## Compute the lRMSD for each pair of chain of the MISA
     def extract_interface_and_compute_lRMSD_all_pairs(self):
