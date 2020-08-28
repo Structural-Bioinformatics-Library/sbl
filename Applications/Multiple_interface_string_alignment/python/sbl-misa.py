@@ -5,7 +5,6 @@ from SBL import Multiple_interface_string_alignment as MISA
 from SBL import Colored_MISA as cMISA
 from SBL import iRMSD as irmsd
 
-import pdb
 
 ####################################################################
 ##\sbl_add_package_main_class{Multiple_interface_string_alignment, sbl-misa::MISA_project,
@@ -117,7 +116,7 @@ if args.max_verbose:
 # Creation of the default directories
 input_dir = '/input-data'
 raw_dir   = '/raw-data'
-pdb.set_trace()
+
 input_dir = args.prefix_dir + input_dir
 args.idir = args.prefix_dir + args.idir
 args.pdir = args.prefix_dir + args.pdir

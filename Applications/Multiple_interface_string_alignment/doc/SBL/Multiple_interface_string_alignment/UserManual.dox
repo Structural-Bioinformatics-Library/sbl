@@ -434,11 +434,11 @@ Summarizing, here are the main input arguments of the script \latex{\sblmisadiff
 <center>
 <table  border="1" class="image">
 <tr><td>
-<IMG align="MIDDLE" src="../fig/Multiple_interface_string_alignment_logo.png" height="300"/>
+<IMG align="MIDDLE" src="../fig/sbl-misa.png" height="300"/>
 </td></tr>
 <tr><td class="caption"> 
 <b> Title </b>
- Bla bla caption \eql{x_q} 
+ Overview of sbl-misa.py 
 </td></tr>
 </table>
 </center>
