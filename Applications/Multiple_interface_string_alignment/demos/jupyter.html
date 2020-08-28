@@ -13189,6 +13189,8 @@ For each complex, we provided one or two examples of bound complexes, as well as
 
 <div class="output_subarea output_stream output_stdout output_text">
 <pre>Running /home/stephane/StageM1/dev2/sbl/Applications/Multiple_interface_string_alignment/python/sbl-misa.py -ifile ./misa-RBD-ACE2-cmp/ifile-misa.txt -prefix_dir ./misa-RBD-ACE2-cmp -prefix demo-misa-1 --verbose 0 -normalize_b_factor 2
+
+Done
 </pre>
 </div>
 </div>
@@ -13758,7 +13760,8 @@ Comparison of the Buried Surface Area (BSA) and of the nature of the residues fo
     <span class="n">normalize_b_factor</span> <span class="o">=</span> <span class="s1">&#39;2&#39;</span> <span class="c1"># Normalization with only respect to the displayed residues</span>
     <span class="n">cmd</span>                <span class="o">=</span> <span class="p">[</span><span class="n">exe</span><span class="p">,</span> <span class="s2">&quot;-ifile&quot;</span><span class="p">,</span> <span class="n">ifile</span><span class="p">,</span> <span class="s2">&quot;-prefix_dir&quot;</span><span class="p">,</span> <span class="n">prefix_dir</span><span class="p">,</span> <span class="s1">&#39;-prefix&#39;</span><span class="p">,</span> <span class="n">prefix</span><span class="p">,</span> <span class="s1">&#39;--verbose&#39;</span><span class="p">,</span> <span class="n">verbose</span><span class="p">,</span> <span class="s1">&#39;-normalize_b_factor&#39;</span><span class="p">,</span> <span class="n">normalize_b_factor</span><span class="p">]</span>
     <span class="n">s</span>                  <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">check_output</span><span class="p">(</span><span class="n">cmd</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s1">&#39;UTF-8&#39;</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="n">s</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;Done for complex </span><span class="si">%s</span><span class="s1">&#39;</span> <span class="o">%</span> <span class="n">dir_complex</span><span class="p">)</span>
+    <span class="c1">#print(s)</span>
 </pre></div>
 
     </div>
@@ -13775,124 +13778,10 @@ Comparison of the Buried Surface Area (BSA) and of the nature of the residues fo
 
 
 <div class="output_subarea output_stream output_stdout output_text">
-<pre>XML: 1 / 1 files were loaded
-
-XML: 1 / 1 files were loaded
-
-Running sbl-misa.py
-XML: 1 / 1 files were loaded
-
-XML: 1 / 1 files were loaded
-
-XML: 1 / 1 files were loaded
-
-XML: 1 / 1 files were loaded
-
-XML: 1 / 1 files were loaded
-
-Done
-
-XML: 1 / 1 files were loaded
-
-XML: 1 / 1 files were loaded
-
-XML: 1 / 1 files were loaded
-
-XML: 1 / 1 files were loaded
-
-XML: 1 / 1 files were loaded
-
-XML: 1 / 1 files were loaded
-
-XML: 1 / 1 files were loaded
-
-XML: 1 / 1 files were loaded
-
-Running sbl-misa.py
-XML: 1 / 1 files were loaded
-
-XML: 1 / 1 files were loaded
-
-XML: 1 / 1 files were loaded
-
-XML: 1 / 1 files were loaded
-
-XML: 1 / 1 files were loaded
-
-XML: 1 / 1 files were loaded
-
-XML: 1 / 1 files were loaded
-
-XML: 1 / 1 files were loaded
-
-XML: 1 / 1 files were loaded
-
-XML: 1 / 1 files were loaded
-
-XML: 1 / 1 files were loaded
-
-XML: 1 / 1 files were loaded
-
-XML: 1 / 1 files were loaded
-
-XML: 1 / 1 files were loaded
-
-XML: 1 / 1 files were loaded
-
-XML: 1 / 1 files were loaded
-
-Done
-
-XML: 1 / 1 files were loaded
-
-XML: 1 / 1 files were loaded
-
-XML: 1 / 1 files were loaded
-
-XML: 1 / 1 files were loaded
-
-XML: 1 / 1 files were loaded
-
-XML: 1 / 1 files were loaded
-
-Running sbl-misa.py
-XML: 1 / 1 files were loaded
-
-XML: 1 / 1 files were loaded
-
-XML: 1 / 1 files were loaded
-
-XML: 1 / 1 files were loaded
-
-XML: 1 / 1 files were loaded
-
-XML: 1 / 1 files were loaded
-
-XML: 1 / 1 files were loaded
-
-XML: 1 / 1 files were loaded
-
-Done
-
-XML: 1 / 1 files were loaded
-
-XML: 1 / 1 files were loaded
-
-XML: 1 / 1 files were loaded
-
-Running sbl-misa.py
-XML: 1 / 1 files were loaded
-
-XML: 1 / 1 files were loaded
-
-XML: 1 / 1 files were loaded
-
-XML: 1 / 1 files were loaded
-
-XML: 1 / 1 files were loaded
-
-Done
-
+<pre>Done for complex RBD-VHH72
+Done for complex RBD-ACE2
+Done for complex RBD-CR3022
+Done for complex RBD-P2B-2F6
 </pre>
 </div>
 </div>
@@ -14530,6 +14419,8 @@ Index: []
 
 <div class="output_subarea output_stream output_stdout output_text">
 <pre>Running /home/stephane/StageM1/dev2/sbl/Applications/Multiple_interface_string_alignment/python/sbl-misa.py -ifile ./misa-RBD-ACE2-cmp/ifile-misa-align.txt -prefix_dir ./misa-RBD-ACE2-cmp -prefix demo-misa-1-align --verbose 0 -normalize_b_factor 2 -to_align SARS-CoV-RBD-aligned_0 -adir /input-data/MSA
+
+Done
 </pre>
 </div>
 </div>
