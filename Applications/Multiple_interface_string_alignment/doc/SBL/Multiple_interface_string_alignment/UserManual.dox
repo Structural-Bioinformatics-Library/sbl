@@ -15,10 +15,6 @@
 \section sec-Multiple_interface_string_alignment-goals  Goals: combining MSA and interface models
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-one: \eql{x/y}
-
-two : \f$ x/y \f$
-
 <p> Multiple Sequence Alignments are pivotal to understand
 commonalities and differences between protein sequences.  Likewise,
 interface models are pivotal to mine to stability and the specificity
@@ -33,8 +29,6 @@ structure based statistics for the residues found at this
 interface, on a <em> chain instance</em> basis.
 That a  MISA  primarily consists of annotations
 for chain instances. Currently supported annotations for are:
-
-toto: \eql{\frac{x}{y}}
 
 \li \latex{\misasse} : secondary structure elements (SSE)
 \li \latex{\misabsa} : buried surface area (BSA),
@@ -265,27 +259,10 @@ windows complete the description of the
 specification file used by the script. Here is an illustration for the
 first example provided in the jupyter notebook:
 
-\tored{fc. put all spec files into examples. will include them with include or example}
 
-\include  RBD-ACE2-cmp/ifile-misa.txt
+\include  misa-RBD-ACE2-cmp/ifile-misa.txt
 
 
-\verbatim
-# Windows for SARS-CoV-1-ACE2
-[SARS-CoV-1-ACE2 (19, 83) (321,393)]
-
-# Specification for SARS-CoV-1
-./pdb/2ajf.pdb (A, E, SARS-CoV-1-RBD, bound) (B, A, SARS-CoV-1-ACE2, bound)
-./pdb/2ajf.pdb (A, F, SARS-CoV-1-RBD, bound) (B, B, SARS-CoV-1-ACE2, bound)
-./pdb/5x58.pdb (A, A, SARS-CoV-1-RBD, unbound-closed)
-./pdb/6crz.pdb (A, C, SARS-CoV-1-RBD, unbound-closed)
-
-# Specification for SARS-CoV-2
-./pdb/6m0j.pdb (C, E, SARS-CoV-2-RBD, bound) (D, A, SARS-CoV-2-ACE2, bound)
-./pdb/6lzg.pdb (C, B, SARS-CoV-2-RBD, bound) (D, A, SARS-CoV-2-ACE2, bound)
-./pdb/6vxx.pdb (C, A, SARS-CoV-2-RBD, unbound-closed)
-./pdb/6vyb.pdb (C, A, SARS-CoV-2-RBD, unbound-closed)
-\endverbatim
 
 
 \subsection sec-sblmisamixpy Mixing colored MISA
