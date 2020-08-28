@@ -754,8 +754,10 @@ namespace SBL
     };//end class T_Union_find_base
 
     /**
-       \sbl_add_package_main_class{Union_find,Union_find_default
-       ,Default Union-Find data structure with no data attached to the vertices., \details Default Union-Find data structure with no data attached to the vertices.}
+       \sbl_add_package_main_class{Union_find,Union_find_default,
+       Default Union-Find data structure with no data attached to the vertices., 
+       \details Default Union-Find data structure with no data attached to the vertices.
+       }
     */
     class Union_find_default : 
       public T_Union_find_base<bool, Union_find_vertex_data_structure_base, true>
@@ -797,8 +799,10 @@ namespace SBL
     };//end class Union_find_default
 
     /**
-       \sbl_add_package_main_class{Union_find,T_Union_find_contains
-       ,Union-Find data structure where the vertices contains a data., \details Union-Find data structure where the vertices contains a data.}
+       \sbl_add_package_main_class{Union_find,T_Union_find_contains,
+       Union-Find data structure where the vertices contains a data., 
+       \details Union-Find data structure where the vertices contains a data.
+       }
     */
     template <class T>
     class T_Union_find_contains : 
@@ -844,10 +848,8 @@ namespace SBL
     };//end class T_Union_find_contains
 
     /**
-       \sbl_add_package_main_class{Union_find, T_Union_find_contains_with_map
-       ,
+       \sbl_add_package_main_class{Union_find, T_Union_find_contains_with_map,
        Union-Find data structure where the vertices contains a data.,
-
        \details The data has to be comparable with the less operator
        }
     */
@@ -1038,8 +1040,10 @@ namespace SBL
 
 
     /**
-       \sbl_add_package_main_class{Union_find, T_Union_find_specializes
-       , Union-Find data structure where the vertices inherit from a data type., \details Union-Find data structure where the vertices inherit from a data type.}
+       \sbl_add_package_main_class{Union_find, T_Union_find_specializes, 
+       Union-Find data structure where the vertices inherit from a data type., 
+       \details Union-Find data structure where the vertices inherit from a data type.
+       }
     */
     template <class T>
     class T_Union_find_specializes : 
@@ -1251,7 +1255,7 @@ namespace SBL
 	assert(this->m_begin != this->m_end);
 	this->m_begin++;
 	
-	//! \internal if there is a child pointed by m_begin, i.e another child of m_vh
+	//! if there is a child pointed by m_begin, i.e another child of m_vh
 	if(this->m_begin != this->m_end)
 	  {
 	    while(!this->m_engine->m_children[(*this->m_begin)->get_union_find_index()]->empty())
@@ -1261,7 +1265,7 @@ namespace SBL
 		this->m_end = this->m_engine->m_children[this->m_v->get_union_find_index()]->end();
 	      }
 	  }
-	//! \internal if m_begin is at the end of children of m_vh, we
+	//! if m_begin is at the end of children of m_vh, we
 	//! return the father. If there is no more father, it is finished.
 	else
 	  {
@@ -1303,7 +1307,6 @@ namespace SBL
 
     };//end class Descendants_iterator
 
-    //! \internal
     //! \brief Iterator over a set containing a given vertex.
     //! \details Recursive iterator over all the vertices of a
     //! set. It inherits from the stl iterator base
