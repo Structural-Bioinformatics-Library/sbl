@@ -157,7 +157,7 @@ namespace SBL
 
 
     /**
-       \sbl_add_package_main_class{Multiple_archives_serialization_xml_oarchive,T_Multiple_archives_serialization_xml_oarchive,
+       \sbl_add_package_main_class{Multiple_archives_serialization,SBL::IO::T_Multiple_archives_serialization_xml_oarchive,
        XML output archive decoupling the data to put in the archive and data to possibly put in a secondary file ,
        \details It attributes to each data an index that will be used
        for referencing in the xml archive the data possibly serialized
