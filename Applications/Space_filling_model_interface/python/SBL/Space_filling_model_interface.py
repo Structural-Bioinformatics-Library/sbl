@@ -46,10 +46,11 @@ Step 4. also dump a vmd-pdbid.vmd file containing one selection for each chain c
 #i################################################################################
 class Intervor_interface_signature_dumper:
 
-    def __init__(self, ifname_pdb, dir_xml, partner_A_chains, partner_B_chains, abw_mode, odir=None):
+    def __init__(self, ifname_pdb, dir_xml, partner_A_chains, partner_B_chains, abw_mode, verbose=0, odir=None):
 
         self.ifname_pdb = ifname_pdb
         self.dir_xml = dir_xml
+        self.verbose = verbose
         self.odir = odir
 
         re_chains = re.compile("([A-Z]+)")
@@ -109,7 +110,8 @@ class Intervor_interface_signature_dumper:
         #print("Regex for interface file:", regex_string_for_interface_file)
         #regex_string_for_interface_file = "%s.*interfaces.xml" % self.pdbid
         regex_string_for_interface_file = "%s.*__P_%s.*__P_%s.*interfaces.xml" % (self.pdbid,self.partner_A_chains_str, self.partner_B_chains_str)
-        print(regex_string_for_interface_file)
+        if self.verbose in [1, 3]:
+            print(regex_string_for_interface_file)
         database.load_from_directory(self.dir_xml, regex_string_for_interface_file)
 
 
@@ -117,16 +119,20 @@ class Intervor_interface_signature_dumper:
         # particles/atoms involved at the AB interface
         try :
             particles_ab = database.get_all_elements_from_database("AB_interface_output/AB_interface_details/connected_component/particles/particle")[0]
-            print("AB", len(particles_ab))
+            if self.verbose in [1, 3]:
+                print("AB", len(particles_ab))
         except:
-            print('AB is empty')
+            if self.verbose in [1, 3]:
+                print('AB is empty')
             particles_ab = []
         try:
             # particles/atoms involved at the ABW interface
             particles_aw_bw = database.get_all_elements_from_database("AW-BW_interface_output/AW-BW_interface_details/connected_component/particles/particle")[0]
-            print("AW-BW", len(particles_aw_bw))
+            if self.verbose in [1, 3]:
+                print("AW-BW", len(particles_aw_bw))
         except:
-            print("AW-BW is empty")
+            if self.verbose in [1, 3]:
+                print("AW-BW is empty")
             particles_aw_bw = []
 
         # Particles defined in the "contacts" section
@@ -205,11 +211,11 @@ class Intervor_interface_signature_dumper:
         sequence = self.chainid_to_chain[chain_spec]
         resids_min_max = self.chainid_min_max_resids[chain_spec]
         resids_interf = self.chainid_to_interf_resids_set[chain_spec]
-
-        print("\n+++Dumping interface string for chain ",chain_spec)
-        print("--Min-max resids for string ",chain_spec, resids_min_max)
-        print("--Chain ",chain_spec," has ",len(list(resids_interf))," interface a.a.:", sorted(resids_interf))
-        print("--Interface code:")
+        if self.verbose in [2, 3]:
+            print("\n+++Dumping interface string for chain ",chain_spec)
+            print("--Min-max resids for string ",chain_spec, resids_min_max)
+            print("--Chain ",chain_spec," has ",len(list(resids_interf))," interface a.a.:", sorted(resids_interf))
+            print("--Interface code:")
         code = ""
         for i in range(resids_min_max[0], resids_min_max[1]+1):
             if i in resids_interf:
@@ -223,7 +229,8 @@ class Intervor_interface_signature_dumper:
 
         #for line in wrapped:
         #    print(line)
-        print(code)
+        if self.verbose in [2, 3]:
+            print(code)
 
         if self.odir:
             ofn = "%s/%s_%s_interface_code.txt" % (self.odir,self.pdbid, chain_spec)
@@ -257,7 +264,8 @@ class Intervor_interface_signature_dumper:
         # Step 1: sequences and a.a. randes
         for chain in self.partner_A_chains: self.collect_aa_ranges(chain)
         for chain in self.partner_B_chains: self.collect_aa_ranges(chain)
-        print("Ranges of aa for chains of partners:", self.chainid_min_max_resids)
+        if self.verbose in [1, 3]:
+            print("Ranges of aa for chains of partners:", self.chainid_min_max_resids)
 
         # Step 2: interface residues
         for chain in self.partner_A_chains: self.get_resids_at_interface(chain)

@@ -1,4 +1,4 @@
-localisation (./RBD-IG/RBD-VHH72/MISA, ./RBD-IG/RBD-ACE2/MISA, ./RBD-IG/RBD-CR3022/MISA, ./RBD-IG/RBD-P2B-2F6/MISA)
+localisation (./misa-RBD-IG/RBD-VHH72/MISA, ./misa-RBD-IG/RBD-ACE2/MISA, ./misa-RBD-IG/RBD-CR3022/MISA, ./misa-RBD-IG/RBD-P2B-2F6/MISA)
 
 # List of MISA_chain_ids
 misa_chain_id (SARS-CoV-2-RBD-bound-to-P2B-2F6_0, SARS-CoV-2-RBD-bound-to-CR3022_0, SARS-CoV-1-RBD-bound-to-VHH72_0, SARS-CoV-2-RBD-bound-to-ACE2_0)

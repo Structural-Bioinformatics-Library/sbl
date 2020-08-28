@@ -1,2 +1,2 @@
-(./RBD-ACE2-cmp/MISA/raw-data, 2ajf, E)
-(./RBD-ACE2-cmp/SARS-CoV-1-RBD--Harisson-2005.txt)
+(./misa-RBD-ACE2-cmp/MISA/raw-data, 2ajf, E)
+(./misa-RBD-ACE2-cmp/SARS-CoV-1-RBD--Harisson-2005.txt)
