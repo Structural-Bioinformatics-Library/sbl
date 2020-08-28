@@ -236,7 +236,7 @@ class MISA_preprocessor:
             sys.exit()
         for pdbid, pdb_complexes in bound_pdb_complexes.items(): # '6yla', [{'A':'CD','B':'D'},{...},...]
             for pdb_complex in pdb_complexes:
-                cmd = "%s -f %s -p %s -q %s -d %s -m %s -o %s" % (intrvr_parser, pdb_id2path[pdbid], pdb_complex[list(pdb_complex.keys())[0]], pdb_complex[list(pdb_complex.keys())[1]], self.idir, 'ABW', self.pdir)
+                cmd = "%s -f %s -p %s -q %s -d %s -m %s -o %s -v %s" % (intrvr_parser, pdb_id2path[pdbid], pdb_complex[list(pdb_complex.keys())[0]], pdb_complex[list(pdb_complex.keys())[1]], self.idir, 'ABW', self.pdir, self.verbose)
                 if self.verbose in [1,3]:
                     print(cmd)
                 os.system(cmd)
