@@ -160,8 +160,6 @@ struct T_Space_filling_model_shelling_diagram_surface_encoding_traits
   typedef SBL::GT::T_Union_of_balls_boundary_3_data_structure<Alpha_complex>      Union_of_balls_boundary_3;
 
   struct Is_in_patch;
-
-  //! @}
   
 };//end struct T_Space_filling_model_shelling_diagram_surface_encoding_traits
 

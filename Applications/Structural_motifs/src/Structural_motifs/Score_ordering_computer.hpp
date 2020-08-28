@@ -110,7 +110,6 @@ namespace SBL
 
       typedef typename Residue::Atoms_iterator                                      Atoms_iterator;
 
-      //! @}
       //! \name Attributes
       //! @{
 

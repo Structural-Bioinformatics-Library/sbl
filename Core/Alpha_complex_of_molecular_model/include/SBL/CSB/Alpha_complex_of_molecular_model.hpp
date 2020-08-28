@@ -328,7 +328,7 @@ namespace SBL
 
       typedef CGAL::Fixed_alpha_shape_3<Dt>                       Base;
 
-      //! @}
+
       //! \name Constructors
       //! @{
 
