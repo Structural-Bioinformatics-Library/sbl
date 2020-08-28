@@ -3,6 +3,7 @@ message(STATUS "Looking for CGAL library...")
 find_package(CGAL COMPONENTS Core)
 
 #set(CGAL_HEADER_ONLY ON)
+
 if(CGAL_FOUND)
   
   if(CGAL_HEADER_ONLY)
@@ -71,7 +72,9 @@ if(CGAL_FOUND)
       
     endif()
 
-    if (NOT CGAL_MAJOR_VERSION OR NOT CGAL_MINOR_VERSION)
+    #if (NOT CGAL_MAJOR_VERSION OR NOT CGAL_MINOR_VERSION) # bug for cases with CGAL_MINOR_VERSION==0
+    if (DEFINED CGAL_MAJOR_VERSION AND DEFINED CGAL_MINOR_VERSION)
+    else()
       file(READ "${CGAL_DIR}/include/CGAL/version.h" version_file_content)
       string(REGEX MATCH "define CGAL_VERSION ([0-9]+)\\.([0-9]+)" CGAL_VERSION_FOUND "${version_file_content}")
       if (NOT CGAL_VERSION_FOUND)
