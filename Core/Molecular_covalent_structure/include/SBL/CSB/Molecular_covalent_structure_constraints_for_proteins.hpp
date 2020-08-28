@@ -126,7 +126,7 @@ namespace SBL
       typedef CSB::T_Molecular_primitive_internal_coordinates
       <Conformation, CovalentStructure>                            Internal_coordinates;
 
-      //! @}
+
       //! \name Attributes
       //! @{
     

@@ -101,7 +101,7 @@ namespace SBL
       typedef T_Molecular_interfaces_traits<ParticleWithSystemLabelTraits, 
 					   MolecularModel>                Self;
 
-      //! \internal
+
       //! \name Internal Public Types
       //! @{
 

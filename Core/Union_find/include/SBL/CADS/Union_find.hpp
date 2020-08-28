@@ -113,7 +113,6 @@ namespace SBL
       template <class T, class Vertex, bool InternalVertexTag> 
       friend class T_Union_find_base;
     
-      //! @}
       //! \name Attributes
       //! @{
 
@@ -269,7 +268,6 @@ namespace SBL
 
       typedef Union_find_vertex_data_structure_base             Base_2;
 
-      //! @}
       //! \name Constructors
       //! @{
 
@@ -1172,7 +1170,7 @@ namespace SBL
 
       typedef std::iterator<std::input_iterator_tag, Vertex*> Base;
 
-      //! @}
+
       //! \name Attributes
       //! @{
 
@@ -1323,7 +1321,7 @@ namespace SBL
 
       typedef std::iterator<std::input_iterator_tag, Vertex*> Base;
 
-      //! @}
+
       //! \name Attributes
       //! @{
 
