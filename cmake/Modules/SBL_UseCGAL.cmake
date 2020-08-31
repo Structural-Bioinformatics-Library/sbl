@@ -73,7 +73,7 @@ if(CGAL_FOUND)
     endif()
 
     #if (NOT CGAL_MAJOR_VERSION OR NOT CGAL_MINOR_VERSION) # bug for cases with CGAL_MINOR_VERSION==0
-    if (DEFINED CGAL_MAJOR_VERSION AND DEFINED CGAL_MINOR_VERSION)
+    if (DEFINED CGAL_VERSION OR (DEFINED CGAL_MAJOR_VERSION AND DEFINED CGAL_MINOR_VERSION))
     else()
       file(READ "${CGAL_DIR}/include/CGAL/version.h" version_file_content)
       string(REGEX MATCH "define CGAL_VERSION ([0-9]+)\\.([0-9]+)" CGAL_VERSION_FOUND "${version_file_content}")
