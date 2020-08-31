@@ -1,0 +1,2 @@
+(./misa-RBD-IG/RBD-P2B-2F6/MISA/raw-data, 7bwj, E)
+(./misa-RBD-IG/SARS-CoV-2-RBD--Ju2020.txt)
