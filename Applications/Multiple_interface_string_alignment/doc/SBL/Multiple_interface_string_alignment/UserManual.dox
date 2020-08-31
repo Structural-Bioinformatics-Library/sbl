@@ -435,25 +435,32 @@ The analysis provided by the previous scripts involve the following seven steps:
 
 <ul>
 <li><b>Step 1 : Parsing the input </b>: Parse the specification file and gather the structural data processed</li>
-<li><ul><li>Main classe(s): SBL::Multiple_interface_string_alignment::MISA_preprocessor</li></ul></li>
+
+<ul><li>Main classe(s): SBL::Multiple_interface_string_alignment::MISA_preprocessor</li></ul>
 
 <li><b>Step 2 : Constructing the MISA:</b>  iInitializing the MISA by gathering the chains with the same MISA id and aligning them</li>
-<li><ul><li>Main classe(s): SBL::Multiple_interface_string_alignment::MISA_constructor,  SBL::Multiple_interface_string_alignment::MISA</li></ul></li>
+
+<ul><li>Main classe(s): SBL::Multiple_interface_string_alignment::MISA_constructor,  SBL::Multiple_interface_string_alignment::MISA</li></ul><
 
 <li><b>Step 3 : Coloring the MISA:</b> collecting the coloring values and attribute the coloring to each chain of the MISA</li>
-<li><ul><li>Main classe(s): SBL::Multiple_interface_string_alignment::cMISA_constructor, SBL::Multiple_interface_string_alignment::coloring_parser, SBL::Multiple_interface_string_alignment::color_engine</li></ul></li>
+
+<ul><li>Main classe(s): SBL::Multiple_interface_string_alignment::cMISA_constructor, SBL::Multiple_interface_string_alignment::coloring_parser, SBL::Multiple_interface_string_alignment::color_engine</li></ul>
 
 <li><b>Step 4 : Recording the cMISA:</b> recording the colored MISA into an HTML file presenting simultaneously the four colorings</li>
-<li><ul><li>Main classe(s): SBL::Multiple_interface_string_alignment::cMISA_recorder</li></ul></li>
+
+<ul><li>Main classe(s): SBL::Multiple_interface_string_alignment::cMISA_recorder</li></ul>
 
 <li><b>Step 5 : Construction of the PDB interface files: </b> storing the interface residues shared by each pair of chain into PDB files</li>
-<li><ul><li>Main classe(s): SBL::Multiple_interface_string_alignment::Extract_PDB_interface</li></ul></li>
+
+<ul><li>Main classe(s): SBL::Multiple_interface_string_alignment::Extract_PDB_interface</li></ul>
 
 <li><b>Step 6 : Computation of the i-RMSD for each pair of chain: </b> computing  the iRMSD for each pair of PDB interface files</em></li>
-<li><ul><li>Main classe(s): SBL::Multiple_interface_string_alignment::Compute_interface_iRMSD_for_pairs</li></ul></li>
+
+<ul><li>Main classe(s): SBL::Multiple_interface_string_alignment::Compute_interface_iRMSD_for_pairs</li></ul>
 
 <li><b>Step 7 : Analysis of the interface RMSD (i-RMSD):</b> clustering the chains according to the iRMSD and record statistics on the iRMSD</em></li>
-<li><ul><li>Main classe(s): SBL::Multiple_interface_string_alignment::Plot_tools  </li></ul></li>
+
+<ul><li>Main classe(s): SBL::Multiple_interface_string_alignment::Plot_tools  </li></ul>
 </ul>
 
 
@@ -526,7 +533,7 @@ To use the aforementioned four scripts:
 
 See the following jupyter notebook:
 
-\li <a href="demos/Multiple_interface_string_alignment.ipynb">Jupyter notebook file</a>
+\li <a href="../demos/Multiple_interface_string_alignment.ipynb">Jupyter notebook file</a>
 \li  \htmlinclude SBL/Multiple_interface_string_alignment/jupyter.html
 
 
