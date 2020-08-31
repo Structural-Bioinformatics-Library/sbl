@@ -418,7 +418,7 @@ An <em>interface-file</em> is a \latex{\texttt{.txt}} file, organized as follows
 Here is an illustration for the \latex{\texttt{interface-file}}
 corresponding to the first example in the jupyter-notebook:
 
-\include misa-RBD-ACE2-cmp/SARS-CoV-1-RBD--Harisson-2005.txt
+\include misa-RBD-ACE2-cmp/SARS-CoV-1-RBD-Harisson-2005.txt
 
 <p><b> Main options.</b>
 Summarizing, here are the main input arguments of the script \latex{\sblmisadiffpy}:
@@ -435,12 +435,10 @@ The analysis provided by the previous scripts involve the following seven steps:
 
 <ul>
 <li><b>Step 1 : Parsing the input </b>: Parse the specification file and gather the structural data processed</li>
-
 <ul><li>Main classe(s): SBL::Multiple_interface_string_alignment::MISA_preprocessor</li></ul>
 
 <li><b>Step 2 : Constructing the MISA:</b>  iInitializing the MISA by gathering the chains with the same MISA id and aligning them</li>
-
-<ul><li>Main classe(s): SBL::Multiple_interface_string_alignment::MISA_constructor,  SBL::Multiple_interface_string_alignment::MISA</li></ul><
+<ul><li>Main classe(s): SBL::Multiple_interface_string_alignment::MISA_constructor,  SBL::Multiple_interface_string_alignment::MISA</li></ul>
 
 <li><b>Step 3 : Coloring the MISA:</b> collecting the coloring values and attribute the coloring to each chain of the MISA</li>
 
@@ -524,7 +522,7 @@ To use the aforementioned four scripts:
 
 \li Also make sure that the following script, from the package
  \sbl_ref_package{Molecular_interfaces}, is visible from one's PATH :
- sbl-intervor-ABW-atomic-interface-string.py
+ \latex{\texttt{sbl-intervor-ABW-atomic-interface-string.py}}
 
 
 \section sec-misa-using-jupyter   Jupyter demo
