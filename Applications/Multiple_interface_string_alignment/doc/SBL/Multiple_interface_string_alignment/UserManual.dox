@@ -1,5 +1,5 @@
 /**
-\sbl_new_Integrated_package{Multiple_interface_string_alignment, S. Bereux and F. Cazals, Here you should put an abstract of your package}
+\sbl_new_Integrated_package{Multiple_interface_string_alignment, S. Bereux and F. Cazals, MISA provide a coloring of interface strings ie amino acids found at interfaces with various biological and biophysical quantities.}
 */
 
 /**
@@ -222,8 +222,11 @@ statistics on the BSA of selected specified residues.
   comparing one i-string and a list of interface residues typically
   coming from a publication.
 
+<p> The reader is referred to section \ref
+sec-Multiple_interface_string_alignment-depend for installation
+related issues.
 
-In the following, we briefly specify the entry of the scripts provided
+<p> In the following, we briefly specify the entry of the scripts provided
 by this package, and refer the reader to the jupyter notebook of use
 cases.
 
@@ -498,12 +501,23 @@ executable: \latex{\codecx{sbl-lrmsd-for-pdb-pair.exe}} .
 The program mkdssp used is described
 <a HREF="https://swift.cmbi.umcn.nl/gv/dssp/DSSP_3.html"> here</a>; one may also consult directly the
 <a HREF="https://github.com/cmbi/hssp/releases"> source code.</a>
-
+executable: \latex{\codecx{mkdssp}}
 
 \li Parsing PDB files, recovering SSE information: Biopython Structural Bioinformatics
 <a HREF="https://biopython.org/wiki/The_Biopython_Structural_Bioinformatics_FAQ"> Biophython</a>
 
 \li Computing  Multi Sequence Alignment:  <a HREF="http://www.clustal.org/omega"> ClustalOmega </a> \cite sievers2011fast
+
+
+<p><b> Installation.</b>
+To use the aforementioned four scripts:
+
+\li Make sure all executables used are visible from one's PATH environment variable. The executables are
+ \latex{\sblintervorabw}, \latex{\sblvorlumepdb}, \latex{\codecx{sbl-lrmsd-for-pdb-pair.exe}}, \latex{\codecx{clustalo}},  \latex{\codecx{mkdssp}}.
+
+\li Also make sure that the following script, from the package
+ \sbl_ref_package{Molecular_interfaces}, is visible from one's PATH :
+ sbl-intervor-ABW-atomic-interface-string.py
 
 
 \section sec-misa-using-jupyter   Jupyter demo
