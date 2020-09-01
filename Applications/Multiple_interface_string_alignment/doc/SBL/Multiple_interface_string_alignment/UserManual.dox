@@ -20,14 +20,14 @@ commonalities and differences between protein sequences.  Likewise,
 interface models are pivotal to mine to stability and the specificity
 of protein interactions.  Combining MSA and interface models yields
 <em> Multiple Interface String Alignment</em> (MISA), namely alignments of
-strings coding interface properties.
+strings coding  properties of a.a. found at protein-protein interfaces.
 
 <p> Assume the interface of a complex has been found -- we do so using
 the package \sbl_ref_package{Space_filling_model_interface} .  MISA
 are a visualization tool to display coherently various sequence and
 structure based statistics for the residues found at this
 interface, on a <em> chain instance</em> basis.
-That a  MISA  primarily consists of annotations
+That is, a  MISA  primarily consists of annotations
 for chain instances. Currently supported annotations for are:
 
 \li \latex{\misasse} : secondary structure elements (SSE)
@@ -35,16 +35,24 @@ for chain instances. Currently supported annotations for are:
 \li \latex{\misadasa} : variation  of the solvent accessible area,
 \li \latex{\misabfactor} : B factor values.
 
-The benefit of MISA is to collate annotated sequences of (homologous)
-chains found in different biological contexts i.e. bound with
-different partners or unbound.  In particular, the aggregated views
-\latex{\misasse}, \latex{\misabsa}, \latex{\misadasa} etc make it
-trivial to identify commonalities and differences between chains, to
-infer key interface residues, and to understand where conformational
-changes occur upon binding.
+The benefit of MISA are:
+
+\li  to collate annotated sequences of (homologous) chains
+
+\li to allow for a comparison of properties of chains found in
+different biological contexts i.e. bound with different partners, but
+also unbound.  In particular, the aggregated views \latex{\misasse},
+\latex{\misabsa}, \latex{\misadasa} etc make it trivial to identify
+commonalities and differences between chains, to infer key interface
+residues, and to understand where conformational changes occur upon
+binding.
 
 
-
+\sbl_begin{remark} The logo of the package illustrates the two central
+objects used thereafter: (Top) the Voronoi interface (green
+polygons) shared by two proteins, and (Bottom) the multiple sequence
+alignment of selected amino-acids -- those found at the interface,
+colored with biological / biophysical properties.  \sbl_end{remark}
 
 
 \section sec-Multiple_interface_string_alignment-prereqs Pre-requisites
@@ -54,14 +62,18 @@ changes occur upon binding.
 \subsection sec-misa-prereqs-terminology Terminology
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-<p><b>MISA id.</b>
-A complex \eql{C_i} is specified by two sorted lists of chains ids i.e.
-\eql{C_i = ( \\{ A_j\\}, \\{ B_j\\})} for the two partners.  Likewise, an unbound
-structure is specified by a sorted list of chain ids \eql{U_i = \\{ A_j \\}}.
-We consider a collection of complexes \eql{\calC = \\{ C_i\\}}, and
-optionally a collection of unbound structures \eql{\calU = \\{ U_i \\}}.
-The minimal setup is naturally that of a single complex without any
-unbound structure.
+<p><b>MISA id.</b>  A complex \eql{C_i} is specified by two sorted
+lists of chains ids i.e.  \eql{C_i = ( \\{ A_j\\}, \\{ B_j\\})} for
+the two partners \eql{A} and \eql{B} defining the complex. For the
+sake of exposure, we also assume each partner is given a structure
+name (e.g. antibody or antigen or ...).
+
+Likewise,
+an unbound structure is specified by a sorted list of chain ids
+\eql{U_i = \\{ A_j \\}}.  We consider a collection of complexes
+\eql{\calC = \\{ C_i\\}}, and optionally a collection of unbound
+structures \eql{\calU = \\{ U_i \\}}.  The minimal setup is naturally
+that of a single complex without any unbound structure.
 
 Our goal is two build one MISA for each so-called MISA id, which
 we formally define as:
@@ -97,17 +109,15 @@ We represent each instance with a so-called <em> interface string</em>
 encoding properties of amino acids found interfaces involving that
 chain. The interface string of a chain instance is a character string
 with one character per residue, and is actually defined from all
-instances with the same MISA id.
-
-To build this character string, we first build a
+instances with the same MISA id. To build this character string, we first define:
 
 \anchor def-misa-consensus
 \sbl_begin{definition}
 The <em>consensus</em> is the set of aa defined
-from all Voronoi interfaces of all complexes.  At each position of the
+from all Voronoi interfaces of all complexes in the set \eql{\calC}.  At each position of the
 consensus interface, the most frequent residue observed in all the
 bound structures is chosen as the consensus residue, with ties broken
-using the alphabetical order.
+using the alphabetical order (of the 1-letter code of a.a.)
 \sbl_end{definition}
 
 
@@ -138,7 +148,7 @@ Residue found at the interface for this particular chain:
 Residue not found at the interface for this particular chain,
   even though the corresponding position contributes to the consensus
   interface: displayed in an italicized font.  (Note that this is the
-  case for all residues of unbound structures--as no partner implies
+  case for all residues of unbound structures, as no partner implies
 no interface.)
 </li>
 </ol>
@@ -159,8 +169,9 @@ The MISA of all chain instances with the same MISA id is the multiple alignment 
 \subsection sec-misa-prereqs-colored-misa Colored MISA
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-A colored MISA is a plain MISA whose 1 letter code of a.a. are colored using
+A colored MISA is a plain MISA whose 1-letter code of a.a. are colored using
 specific biological / biophysical properties:
+
 <b> \latex{\misasse:} coloring based on Secondary Structure
 Elements</b> The type of SSE a given a.a. belongs to is especially
 useful when comparing bound and unbound structures, to assess
@@ -189,6 +200,9 @@ i-th residue in the structure involving only those chains of partner \eql{P}.
 Also denote \eql{\overline{ASA}^u_i} the average ASA of the i-th residue
 in unbound structures containing chains identical to those of partner
 \eql{P}.
+We compute for the i-th residue of a bound structure the quantity
+\eql{ASA^b_i-\overline{ASA}^u_i} and display it with a color map.
+
 
 <b> \latex{\misabfactor}: coloring based on B-factors.</b>
 
@@ -218,7 +232,7 @@ The package actually provides four complementary scripts:
 statistics on the BSA of selected specified residues.
 
 \li  \latex{\sblmisadiffpy}: comparing i-strings and associated properties
-  (in particular BSA).  Has two modes: comparing two i-strings;
+  (in particular BSA) of two interfaces.  Has two modes: comparing two i-strings;
   comparing one i-string and a list of interface residues typically
   coming from a publication.
 
@@ -240,7 +254,7 @@ This is the main script computing (colored) MISA.
 
 <p><b> Specification file.</b>  The link between Voronoi interfaces
 and interface strings is done by providing a list of so-called
-Interface string specification:
+Interface string specifications:
 
 \sbl_begin{definition}
 Given a PDB file, the <em>interface string specification</em> of a chain is the four-tuple:
@@ -259,10 +273,12 @@ characters. For example, the tag may specify a feature (eg
 <em>open</em> or <em>close</em>) qualifying the crystallized conformation of
 the chain X.
 
-Such interface string specifications, and possibly the definition of
-windows complete the description of the
-specification file used by the script. Here is an illustration for the
-first example provided in the jupyter notebook:
+Such interface string specifications are possibly enriched by
+specifying <em>windows</em>, ie a list of ranges of amino acids of
+interest -- to be use to restrict the display.
+
+Here is an illustration for the first example provided in the jupyter
+notebook:
 
 
 \include  misa-RBD-ACE2-cmp/ifile-misa.txt
@@ -333,7 +349,7 @@ Summarizing, here are the main input arguments of the script \latex{\sblmisamixp
 The script \latex{\sblmisabsapy} displays the BSA of all (or selected user defined) residues.
 
 <p><b> Specification file.</b> By default, all residues are processed.
-A specfile can also be provided to \latex{\sblmisabsapy} to specify selected
+A specification file can also be provided to \latex{\sblmisabsapy} to specify selected
 residues.
 
 \sbl_begin{definition}(residue identifier)
@@ -346,11 +362,11 @@ Given an \latex{\texttt{.xml}} file containing the buried surface area from inte
 </ul>
 \sbl_end{definition}
 
-The specfile then consists of a list of residue identifiers:
+The specification file then consists of a list of residue identifiers:
 \latex{\texttt{[ residue identifier 1, residue identifier 2...]}}
 
-By default, in the absence of such a specfile, the BSA of every
-residues (with a BSA greater than or equal to 0.01) is displayed.
+By default, in the absence of such a specification file, the BSA of every
+residue (with a BSA greater than or equal to 0.01) is displayed.
 
 Here is an illustration for the
 first example provided in the jupyter notebook:
@@ -437,10 +453,10 @@ The analysis provided by the previous scripts involve the following seven steps:
 <li><b>Step 1 : Parsing the input </b>: Parse the specification file and gather the structural data processed</li>
 <ul><li>Main classe(s): SBL::Multiple_interface_string_alignment::MISA_preprocessor</li></ul>
 
-<li><b>Step 2 : Constructing the MISA:</b>  iInitializing the MISA by gathering the chains with the same MISA id and aligning them</li>
+<li><b>Step 2 : Constructing the MISA:</b>  Initializing the MISA by gathering the chains with the same MISA id and aligning them</li>
 <ul><li>Main classe(s): SBL::Multiple_interface_string_alignment::MISA_constructor,  SBL::Multiple_interface_string_alignment::MISA</li></ul>
 
-<li><b>Step 3 : Coloring the MISA:</b> collecting the coloring values and attribute the coloring to each chain of the MISA</li>
+<li><b>Step 3 : Coloring the MISA:</b> Collecting the coloring values and attributing the coloring to each chain of the MISA</li>
 
 <ul><li>Main classe(s): SBL::Multiple_interface_string_alignment::cMISA_constructor, SBL::Multiple_interface_string_alignment::coloring_parser, SBL::Multiple_interface_string_alignment::color_engine</li></ul>
 
@@ -456,7 +472,7 @@ The analysis provided by the previous scripts involve the following seven steps:
 
 <ul><li>Main classe(s): SBL::Multiple_interface_string_alignment::Compute_interface_iRMSD_for_pairs</li></ul>
 
-<li><b>Step 7 : Analysis of the interface RMSD (i-RMSD):</b> clustering the chains according to the iRMSD and record statistics on the iRMSD</em></li>
+<li><b>Step 7 : Analysis of the interface RMSD (i-RMSD):</b> clustering the chains according to the iRMSD and recording statistics on the iRMSD</em></li>
 
 <ul><li>Main classe(s): SBL::Multiple_interface_string_alignment::Plot_tools  </li></ul>
 </ul>
@@ -479,6 +495,8 @@ The analysis provided by the previous scripts involve the following seven steps:
 
 \section sec-Multiple_interface_string_alignment-depend  Dependencies
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+This packages has the following dependencies:
 
 <p><b> Packages from the SBL.</b>
 
