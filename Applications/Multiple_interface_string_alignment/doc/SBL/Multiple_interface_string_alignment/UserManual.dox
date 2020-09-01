@@ -468,11 +468,11 @@ The analysis provided by the previous scripts involve the following seven steps:
 
 <ul><li>Main classe(s): SBL::Multiple_interface_string_alignment::Extract_PDB_interface</li></ul>
 
-<li><b>Step 6 : Computation of the i-RMSD for each pair of chain: </b> computing  the iRMSD for each pair of PDB interface files</em></li>
+<li><b>Step 6 : Computation of the i-RMSD for each pair of chain: </b> computing  the iRMSD for each pair of PDB interface files</li>
 
 <ul><li>Main classe(s): SBL::Multiple_interface_string_alignment::Compute_interface_iRMSD_for_pairs</li></ul>
 
-<li><b>Step 7 : Analysis of the interface RMSD (i-RMSD):</b> clustering the chains according to the iRMSD and recording statistics on the iRMSD</em></li>
+<li><b>Step 7 : Analysis of the interface RMSD (i-RMSD):</b> clustering the chains according to the iRMSD and recording statistics on the iRMSD</li>
 
 <ul><li>Main classe(s): SBL::Multiple_interface_string_alignment::Plot_tools  </li></ul>
 </ul>
