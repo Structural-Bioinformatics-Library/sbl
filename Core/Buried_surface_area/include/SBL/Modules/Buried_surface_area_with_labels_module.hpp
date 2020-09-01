@@ -65,7 +65,7 @@ namespace SBL
     /**
        \sbl_add_module{Buried_surface_area, T_Buried_surface_area_with_labels_module,
        Module building the buried surface areas from the alpha-complex of a molecular model.,
-
+       Module building the buried surface areas from the alpha-complex of a molecular model.
        \details It builds from an input \sbl_eql{\alpha}-complex of type
        SBL::Modules::T_Buried_surface_area_with_labels_module::Alpha_complex\,
        an object of type

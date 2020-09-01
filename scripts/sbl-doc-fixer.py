@@ -1,0 +1,134 @@
+#! /usr/bin/python
+
+import pdb
+import re  #regular expressions
+import sys #misc system
+import os
+from optparse import OptionParser
+import subprocess
+
+## Accessing environment variable
+#i################################################################################
+def getenv_or_die(name):
+    if not(name in os.environ.keys()):
+        sys.exit(("The env. %s must be defined. exiting." % name))
+    else:
+        return os.environ.get(name)
+
+# Project
+#i################################################################################
+class Project:
+
+    def __init__(self, options):
+        self.options = options
+
+    def run(self):
+
+        if not self.options.ifname:
+            self.options.ifname = "%s/share/doc/SBL/doxy.err" % getenv_or_die("SBL_DIR_DOC")
+
+        self.run_count_or_fix()
+
+    def run_count_or_fix(self):
+        sbl = getenv_or_die("SBL_DIR")
+
+        # typical error
+        # /home/fcazals/projects/proj-soft/sbl-doc/share/doc/SBL/src/Conformational_ensemble_analysis/Conformational_ensemble_analysis_traits.hpp:63: warning: the name '\ilinebr' supplied as the argument of the \class, \struct, \union, or \include command is not an input file
+
+        # 1:pdir 2:line (3)warning tag (4) warning
+        warning_re = re.compile("([\w\d\.-_]+):(\d+):\s+(warning:)\ +(.*)")
+        lines = open(self.options.ifname, "r")
+
+        nfound = 0
+        nfixed = 0
+        wmap = {}
+        for line in lines:
+
+
+            # if suffix specified: focus on certain file types, eg .py of .hpp or .cpp
+            if self.options.suffix:
+                if not re.search(self.options.suffix, line.rstrip()):
+                    # print("Skipping" + line)
+                    continue
+
+            #print(line)
+            warning_rem = warning_re.search(line.rstrip())
+            if warning_rem:
+                aux = os.path.split(warning_rem.group(1))
+                warning = warning_rem.group(4)
+
+                # todo: count all warnings ... only if tag not provided
+                # 2 settings to count: all warning, or only those with specified string
+                #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
+                if not self.options.tag:
+                    if warning in wmap:
+                        wmap[warning] += 1
+                    else:
+                        wmap[warning] = 0
+                # for warning containing the tag only: we count with the tag
+                elif re.search(self.options.tag, warning):
+                    if self.options.tag in wmap:
+                        wmap[self.options.tag] += 1
+                    else:
+                        wmap[self.options.tag] = 0
+
+                # exit if we do not fix
+                if int(self.options.fix_level)==0:
+                    continue
+
+                # we intend to fix the first nmax files
+                #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
+                # to fix: the particular tag targetted must be defined
+                if not self.options.tag:
+                    sys.exit("To fix: define a warning tag to target")
+
+                # warning tag not found
+                if not re.search(self.options.tag, warning):
+                    continue
+
+                if nfound>=int(self.options.nmax):
+                    sys.exit()
+
+                # finally: let us work on the files in which the warning is present
+                find_cmd = "find %s -name %s" % (sbl,aux[1])
+                files_found = os.popen(find_cmd).readlines()
+                nfound += 1
+
+                # just print those files to fixe
+                if int(self.options.fix_level)==1:
+                    print(line.rstrip())
+                    continue
+
+                # open them with emacs
+                if len(files_found)==1:
+                    nfixed += 1
+                    cmd = "emacs %s" % files_found[0].rstrip()
+                    line = warning_rem.group(2)
+                    print(line)
+                    os.system(cmd)
+                else:
+                    print("MULTIPLE FILES")
+                    print(files_found)
+        print("Found and fixed: %d %d\n" % (nfound,nfixed))
+        print(wmap)
+
+#options
+#i################################################################################
+
+# Examples:
+
+# List/process with emacs to fix all the hpp files that yield a "End of list marker warning"
+#./skeleton3.py -t "End of list marker" -s hpp -x 1
+#./skeleton3.py -t "End of list marker" -s hpp -x 2
+
+parser = OptionParser()
+parser.add_option("-f", "--file", dest="ifname", metavar="FILE", help="Process one doxy.err file; default is $SBL_DIR_DOC/share/doc/SBL/doxy.err")
+
+parser.add_option("-t", dest="tag", help="Tag characterizing a warning to focus on a specific problem")
+parser.add_option("-x", dest="fix_level", default="0", help="Fix level for input files. 0: no fix: 1;print files to fix; 2:open them; generally used with option -s and -t")
+parser.add_option("-s", dest="suffix", help="File suffix to focus on certain files; not set by default")
+parser.add_option("-n", dest="nmax", default="2", help="Num max of files to process")
+
+(options, args) = parser.parse_args()
+proj = Project(options)
+proj.run()

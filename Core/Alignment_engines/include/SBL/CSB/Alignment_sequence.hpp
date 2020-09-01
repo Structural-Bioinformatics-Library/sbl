@@ -189,9 +189,8 @@ namespace SBL
     /**
        \sbl_add_package_internal_class{Alignment_engines,T_Alignment_sequence,
        Representation of a sequence of residues in the alignement engines,
-
+       Representation of a sequence of residues in the alignement engines
        \details Representation of a sequence of residues in the alignement engines.
-
        \tparam ResidueBase Base representation of a residue\, e.g from ESBTL
        }
     */

@@ -71,7 +71,7 @@ namespace SBL
     /**
        \sbl_add_module{Cluster_engines, T_Cluster_engine_module,
        Module which computes clusters from a cloud of points,
-     
+       Module which computes clusters from a cloud of points.
        }
     */
 
