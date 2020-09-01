@@ -118,8 +118,9 @@ class Project:
 # Examples:
 
 # List/process with emacs to fix all the hpp files that yield a "End of list marker warning"
-#./skeleton3.py -t "End of list marker" -s hpp -x 1
-#./skeleton3.py -t "End of list marker" -s hpp -x 2
+# sbl-doc-fixer.py -t "End of list marker" -s hpp      # counting the num of warnings
+# sbl-doc-fixer.py -t "End of list marker" -s hpp -n 5 -x 1 # listing the first n=5 files
+# sbl-doc-fixer.py -t "End of list marker" -s hpp -n 5 -x 2 # opening the first n=5 files
 
 parser = OptionParser()
 parser.add_option("-f", "--file", dest="ifname", metavar="FILE", help="Process one doxy.err file; default is $SBL_DIR_DOC/share/doc/SBL/doxy.err")
