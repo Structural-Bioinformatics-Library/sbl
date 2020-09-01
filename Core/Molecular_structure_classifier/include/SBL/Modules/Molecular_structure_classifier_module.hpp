@@ -73,9 +73,9 @@ namespace SBL
     class T_Molecular_structure_classifier_module;
 
     /**
-       \sbl_add_module{Molecular_structure_classifier, T_Molecular_structure_classifier_module,
+       \sbl_add_module{Molecular_structure_classifier,T_Molecular_structure_classifier_module,
        Module classifying the particles of a molecular structure following their system's labels.,
-
+       Module classifying the particles of a molecular structure following their system's labels
        \details Classifying atoms and contacts between atoms has two aspects:       
 
        \li the geometric models level: one wishes to find all the

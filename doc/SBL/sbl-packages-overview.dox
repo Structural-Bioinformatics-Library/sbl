@@ -91,7 +91,7 @@ elementary topological operations.
 
 @}
 
- \defgroup sbl-core-csb CSB
+\defgroup sbl-core-csb CSB
 @{
 
 \brief Computational Structural Biology.
@@ -151,7 +151,6 @@ elementary topological operations.
 \li the loop specifiers, that are C++ classes for creating loops in a workflow.
 
 @}
-
 */
 
 /**
@@ -183,5 +182,4 @@ elementary topological operations.
 \brief Applications combining several ingredients from the previous groups.
 
 @}
-
 */

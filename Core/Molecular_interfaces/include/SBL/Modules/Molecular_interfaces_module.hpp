@@ -134,9 +134,9 @@ namespace SBL
     class T_Molecular_interfaces_module;
     
     /**
-       \sbl_add_module{Molecular_interfaces, T_Molecular_interfaces_module,
+       \sbl_add_module{Molecular_interfaces,T_Molecular_interfaces_module,
        Module building the bicolor\, mediated and tricolor interfaces of a molecular structure.,
-
+       Module building the bicolor\, mediated and tricolor interfaces of a molecular structure
        \details It builds from a given structure classifier an object
        SBL::Modules::T_Molecular_interfaces_module::Molecular_interfaces_builder
        that groups into data structures the contacts between two given

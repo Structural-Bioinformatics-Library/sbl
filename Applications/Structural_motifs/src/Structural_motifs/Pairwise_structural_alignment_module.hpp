@@ -85,9 +85,9 @@ namespace SBL
     template <class ModuleTraits, class AlignmentEngine> class T_Pairwise_structural_alignment_module;
 
     /**
-       \sbl_add_module{Structural_motifs, T_Pairwise_structural_alignment_module,
+       \sbl_add_module{Structural_motifs,T_Pairwise_structural_alignment_module,
        Module which computes a pairwise structural alignment of two protein structures,
-
+       Module which computes a pairwise structural alignment of two protein structures
        \details It is designed such that the input can be either a
        collection of 3D spheres representing the particles\, or a
        collection of particles with the type derived from

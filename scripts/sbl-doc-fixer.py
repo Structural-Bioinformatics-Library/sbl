@@ -36,7 +36,7 @@ class Project:
         # /home/fcazals/projects/proj-soft/sbl-doc/share/doc/SBL/src/Conformational_ensemble_analysis/Conformational_ensemble_analysis_traits.hpp:63: warning: the name '\ilinebr' supplied as the argument of the \class, \struct, \union, or \include command is not an input file
 
         # 1:pdir 2:line (3)warning tag (4) warning
-        warning_re = re.compile("([\w\d\.-_]+):(\d+):\s+(warning:)\ +(.*)")
+        warning_re = re.compile("([\w\d\._-]+):(\d+):\s+(warning:)\ +(.*)")
         lines = open(self.options.ifname, "r")
 
         nfound = 0
@@ -86,7 +86,7 @@ class Project:
                 if not re.search(self.options.tag, warning):
                     continue
 
-                if nfound>=int(self.options.nmax):
+                if self.options.nmax and (nfound>=int(self.options.nmax)):
                     sys.exit()
 
                 # finally: let us work on the files in which the warning is present
@@ -107,6 +107,7 @@ class Project:
                     print(line)
                     os.system(cmd)
                 else:
+                    pdb.set_trace()
                     print("MULTIPLE FILES")
                     print(files_found)
         print("Found and fixed: %d %d\n" % (nfound,nfixed))
@@ -117,10 +118,12 @@ class Project:
 
 # Examples:
 
-# List/process with emacs to fix all the hpp files that yield a "End of list marker warning"
+# List/process warnings "End of list marker warning" in hpp files:
 # sbl-doc-fixer.py -t "End of list marker" -s hpp      # counting the num of warnings
 # sbl-doc-fixer.py -t "End of list marker" -s hpp -n 5 -x 1 # listing the first n=5 files
 # sbl-doc-fixer.py -t "End of list marker" -s hpp -n 5 -x 2 # opening the first n=5 files
+
+# idem for dox files
 
 parser = OptionParser()
 parser.add_option("-f", "--file", dest="ifname", metavar="FILE", help="Process one doxy.err file; default is $SBL_DIR_DOC/share/doc/SBL/doxy.err")
@@ -128,7 +131,7 @@ parser.add_option("-f", "--file", dest="ifname", metavar="FILE", help="Process o
 parser.add_option("-t", dest="tag", help="Tag characterizing a warning to focus on a specific problem")
 parser.add_option("-x", dest="fix_level", default="0", help="Fix level for input files. 0: no fix: 1;print files to fix; 2:open them; generally used with option -s and -t")
 parser.add_option("-s", dest="suffix", help="File suffix to focus on certain files; not set by default")
-parser.add_option("-n", dest="nmax", default="2", help="Num max of files to process")
+parser.add_option("-n", dest="nmax", help="Num max of files to process")
 
 (options, args) = parser.parse_args()
 proj = Project(options)
