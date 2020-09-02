@@ -99,7 +99,7 @@ OUTPUT_LANGUAGE        = English
 # Possible values are: None, LTR, RTL and Context.
 # The default value is: None.
 
-OUTPUT_TEXT_DIRECTION  = None
+#OUTPUT_TEXT_DIRECTION  = None
 
 # If the BRIEF_MEMBER_DESC tag is set to YES, doxygen will include brief member
 # descriptions after the members that are listed in the file and class
@@ -270,9 +270,9 @@ ALIASES                = "sbl_def_package{3}=\defgroup \1-package \1 ^^ @{ \brie
                          "sbl_add_authors{1}=<b>Authors:</b> <em>\1</em>" \
                          "sbl_add_logo{1}=<img src=\"../fig/\1_logo.png\" title=\"\1\" height=300 weight=300/>" \
                          "sbl_add_logo_legend{1}=<img src=\"../fig/\1_logo.png\" title=\"\1\" height=300 weight=300/><center><H1>\1</H1></center>" \
-                          sbl_def_reference_manual{1}="\addtogroup sbl-ref-manuals ^^ @{ ^^ \defgroup \1-ref-manual \1 ^^ @{ ^^ \anchor \1-ref-manual-anchor ^^ @} ^^ @}" \
-                          sbl_add_main_class{3}="\addtogroup \1-package ^^ @{ ^^ \li \2 : \3 ^^  @}" \
-          		  sbl_add_package_main_class{4}="\addtogroup \1-ref-manual ^^ @{ ^^ \class \2 ^^ \brief \3 ^^ \4 ^^ @} ^^ \sbl_add_main_class{\1,\2,\3} ^^ \nosubgrouping" \
+                         "sbl_def_reference_manual{1}=\addtogroup sbl-ref-manuals ^^ @{ ^^ \defgroup \1-ref-manual \1 ^^ @{ ^^ \anchor \1-ref-manual-anchor ^^ @} ^^ @}" \
+                         "sbl_add_main_class{3}=\addtogroup \1-package ^^ @{ ^^ \li \2 : \3 ^^  @}" \
+          		 "sbl_add_package_main_class{4}=\addtogroup \1-ref-manual ^^ @{ ^^ \class \2 ^^ \brief \3 ^^ \4 ^^ @} ^^ \sbl_add_main_class{\1,\2,\3} ^^ \nosubgrouping" \
                          "sbl_add_package_internal_class{2}=\addtogroup \1-ref-manual ^^ @{ ^^ \2 ^^ @} ^^ \nosubgrouping" \
                          "sbl_add_package_internal_class{4}=\addtogroup \1-ref-manual ^^ @{ ^^ \class \2 \"\" \"\" \brief \3 ^^ \4 ^^ @} ^^ \nosubgrouping" \
                          "sbl_add_module{4}=\ingroup sbl-core-modules \1-ref-manual ^^ @{ ^^ \class \2 \"\" \"\" \brief \3 ^^ \4 ^^ @} ^^ \sbl_add_main_class{\1,\2,\3} ^^ \nosubgrouping" \
@@ -462,7 +462,7 @@ OPTIMIZE_OUTPUT_VHDL   = NO
 # separated into more groups, etc.
 # The default value is: NO.
 
-OPTIMIZE_OUTPUT_SLICE  = NO
+#OPTIMIZE_OUTPUT_SLICE  = NO
 
 # Doxygen selects the parser to use depending on the extension of the files it
 # parses. With this tag you can assign which parser to use for a given
@@ -626,7 +626,8 @@ LOOKUP_CACHE_SIZE      = 0
 # normally produced when WARNINGS is set to YES.
 # The default value is: NO.
 
-EXTRACT_ALL            = NO
+#xfc was NO
+EXTRACT_ALL            = YES 
 
 # If the EXTRACT_PRIVATE tag is set to YES, all private members of a class will
 # be included in the documentation.
@@ -944,7 +945,8 @@ WARNINGS               = YES
 # will automatically be disabled.
 # The default value is: YES.
 
-WARN_IF_UNDOCUMENTED   = YES
+# xfc was YES
+WARN_IF_UNDOCUMENTED   = NO
 
 # If the WARN_IF_DOC_ERROR tag is set to YES, doxygen will generate warnings for
 # potential errors in the documentation, such as not documenting some parameters
@@ -1916,7 +1918,7 @@ MAKEINDEX_CMD_NAME     = makeindex
 # The default value is: makeindex.
 # This tag requires that the tag GENERATE_LATEX is set to YES.
 
-LATEX_MAKEINDEX_CMD    = makeindex
+#LATEX_MAKEINDEX_CMD    = makeindex
 
 # If the COMPACT_LATEX tag is set to YES, doxygen generates more compact LaTeX
 # documents. This may be useful for small projects and may help to save some
@@ -2079,7 +2081,7 @@ LATEX_TIMESTAMP        = NO
 # LATEX_OUTPUT directory will be used.
 # This tag requires that the tag GENERATE_LATEX is set to YES.
 
-LATEX_EMOJI_DIRECTORY  =
+#LATEX_EMOJI_DIRECTORY  =
 
 #---------------------------------------------------------------------------
 # Configuration options related to the RTF output
@@ -2223,7 +2225,7 @@ XML_PROGRAMLISTING     = YES
 # The default value is: NO.
 # This tag requires that the tag GENERATE_XML is set to YES.
 
-XML_NS_MEMB_FILE_SCOPE = NO
+#XML_NS_MEMB_FILE_SCOPE = NO
 
 #---------------------------------------------------------------------------
 # Configuration options related to the DOCBOOK output
