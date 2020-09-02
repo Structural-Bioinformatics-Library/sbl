@@ -122,9 +122,9 @@ namespace SBL
 
 
     /**
-       \sbl_add_package_internal_class{Space_filling_model_coarse_graining, T_Space_filling_model_interpolated_approximation_module,
+       \sbl_add_package_internal_class{Space_filling_model_coarse_graining,T_Space_filling_model_interpolated_approximation_module,
        Module building the interpolated approximation of an input set of particles from their inner and outer approximations,
-       
+       Module building the interpolated approximation of an input set of particles from their inner and outer approximations
        \details It uses the algorithm described in
        T_Space_filling_model_coarse_graining_interpolated_cover
        for building the interpolated approximation. 

@@ -54,6 +54,7 @@ import matplotlib.pyplot as plt
 #PDB files
 from Bio.PDB import PDBParser
 from Bio.PDB import parse_pdb_header
+import pdb
 
 ##\sbl_add_package_main_class{PALSE, SBL::PALSE::Python_dico_vs_XML_Etree ,
 ##                            Manipulations between python dictionaries and XML Etrees.,
@@ -372,6 +373,7 @@ class PALSE_xml_DB:
 
                 print("XML: "+str(len(self.database))+" / "+str(xml_counter)+" files were loaded\n")
 
+
         ##Sorts input databases by looking for each of them its
         ##corresponding options.xml file, and sorting following the
         ##value of the described option
@@ -470,7 +472,7 @@ class PALSE_xml_DB:
         ## \name Hierarchy of Dataset
         ## @{
 
-
+        ## __get_path_recursive__
         def __get_path_recursive__(self, tree, path, paths):
 
                 is_existing_path = False
@@ -484,6 +486,7 @@ class PALSE_xml_DB:
                                 self.__get_path_recursive__(element, path, paths)
                         path.pop()
 
+        ## __get_intersection_of_paths__
         def __get_intersection_of_paths__(self, paths_1, paths_2):
 
                 intersection = set(paths_1.keys()).intersection(set(paths_2.keys()))
@@ -494,6 +497,7 @@ class PALSE_xml_DB:
 
                 return paths_intersection
 
+        ## __make_path_strings_as_list_recursive__
         def __make_path_strings_as_list_recursive__(self, path, paths):
 
                 str_paths = ""
@@ -505,7 +509,7 @@ class PALSE_xml_DB:
 
                 return str_paths
 
-
+        ## __make_path_strings_as_xml_recursive__
         def __make_path_strings_as_xml_recursive__(self, deepness, paths):
 
                 str_paths = ""
@@ -708,6 +712,7 @@ class PALSE_xml_DB:
         ## \name Filtering Elements
         ## @{
 
+        ## get_all_data_values_from_database_compare_to
         def get_all_data_values_from_database_compare_to(self, xpath_query, type, data_value, comp):
                 filtered_values = []
                 LL = self.get_all_data_values_from_database(xpath_query, type)
@@ -719,14 +724,17 @@ class PALSE_xml_DB:
 
                 return filtered_values
 
+        ## get_all_data_values_from_database_equal_to
         def get_all_data_values_from_database_equal_to(self, xpath_query, type, data_value):
                 def comp(x, y): return x == y
                 return self.get_all_data_values_from_database_compare_to(xpath_query, type, data_value, comp)
 
+        ## get_all_data_values_from_database_lower_than
         def get_all_data_values_from_database_lower_than(self, xpath_query, type, data_value):
                 def comp(x, y): return x < y
                 return self.get_all_data_values_from_database_compare_to(xpath_query, type, data_value, comp)
 
+        ## get_all_data_values_from_database_greater_than
         def get_all_data_values_from_database_greater_than(self, xpath_query, type, data_value):
                 def comp(x, y): return x > y
                 return self.get_all_data_values_from_database_compare_to(xpath_query, type, data_value, comp)

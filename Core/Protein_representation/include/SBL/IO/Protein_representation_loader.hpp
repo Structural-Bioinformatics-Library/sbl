@@ -31,13 +31,9 @@
    \author Frederic Cazals and Tom Dreyfus and Romain Tetley 
    \details 
    <b>Namespace</b>: IO\n
-
    <b>Dependency level</b>: 0\n
-
    <b>Dependency list</b>: None\n
- 
    <b>External Dependency list</b> :
-
    \li ESBTL
 */
 
@@ -124,15 +120,11 @@ namespace SBL
     class My_PDB_line_selector_chain;
     
     /**
-       \sbl_add_package_main_class{Protein_representation, T_Protein_representation_loader,
+       \sbl_add_package_main_class{Protein_representation,T_Protein_representation_loader,
        Loader for proteins from PDB files using ESBTL,
-
-       Loader for proteins from PDB files using ESBTL.
-
+       Loader for proteins from PDB files using ESBTL
        \tparam ProteinRepresentation A model of SBL::CSB::T_Protein_representation
-
        \tparam MolecularCovalentStructureBuilder Builder of the covalent structure.
-
        \tparam PDBLineFormat Format of a line in a PDB file\, determining wether a field of a line is mandatory or not (default is  ESBTL::Line_format<>)
        }
     */
@@ -155,10 +147,10 @@ namespace SBL
       //! \copydoc SBL::IO::Loader_base
       typedef SBL::IO::Loader_base                                        Base;
 
-      //! Representation of the number type.
+      //! Representation of the number type
       typedef typename ESBTL::CGAL::EPIC_kernel_with_atom::FT             FT;
 
-      //! \copydoc SBL::CSB::T_Protein_representation .
+      //! \copydoc SBL::CSB::T_Protein_representation
       typedef ProteinRepresentation                                       Protein_representation;
 
       //! \copydoc SBL::CSB::T_Polypeptide_chain_representation

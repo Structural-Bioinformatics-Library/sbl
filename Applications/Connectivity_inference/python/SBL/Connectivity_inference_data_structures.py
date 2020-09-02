@@ -7,28 +7,28 @@ All rights reserved.
 This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
 Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
 to use this file for non-commercial research purposes only.
-This file remains at your institution and is not published, distributed, 
+This file remains at your institution and is not published, distributed,
 or otherwise transferred or made available to other than institution employees
 and students involved in research under your supervision.
 
-NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE.
 PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
 
-This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
-Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+This file is provided "as is" and user undertakes to use the file on its own and entire liability.
+Any express or implied warranties, including, but not limited to, the implied warranties of merchantability
 and fitness for a particular purpose are disclaimed.
 
-You should have received a copy of the license along with SBL (see LICENSE.txt). 
+You should have received a copy of the license along with SBL (see LICENSE.txt).
 If not, see <http://sbl.inria.fr/license>
 
-Author(s)     : Deepesh Agarwal <ag.deepesh@gmail.com> 
+Author(s)     : Deepesh Agarwal <ag.deepesh@gmail.com>
                 Coudert David <David.Coudert@inria.fr>
                 Molle-caillouet Christelle <Christelle.Molle-Caillouet@inria.fr>
                 Frederic Cazals <Frederic.Cazals@inria.fr>
-              
+
 """
 import os
-import re  #regular expressions 
+import re  #regular expressions
 from copy import copy
 import itertools as it
 
@@ -64,11 +64,11 @@ def clean_string(st):
         ch = ch[1:]
     return ch
 
-    
+
 ##\sbl_add_package_internal_class{Connectivity_inference, SBL::Connectivity_inference_data_structures::MCI_regex,
 ##                            A set of static regular expression to parse specification files and results files,
-##                            \details 
-## Following are examples to be parsed for proteins\, oligomers\, contacts\, solutions \, cost and runtime 
+##                            \details
+## Following are examples to be parsed for proteins\, oligomers\, contacts\, solutions \, cost and runtime
 ## PROTEIN  --- Rpn7
 ## OLIGOMER --- Rpn3 Rpn5 Rpn7 Rpn8 Rpn9 Rpn11 Rpn12 Sem1
 ## CONTACT  --- Rpn7 Sem1
@@ -79,7 +79,7 @@ def clean_string(st):
 ## RUNTIME  -- Running time in seconds: 0.091
 ## }
 class MCI_regex:
-    
+
     # regex for the input specification file
     re_oligomer = re.compile("((\w+)\s*)+")
     re_pair     = re.compile("\([\w,\s]*\)")
@@ -94,25 +94,25 @@ class MCI_regex:
     re_runtime  = re.compile("Running time in seconds: (\d+)")
     re_cost     = re.compile("Contacts per optimal solution: (\d+)")
     re_solution = re.compile("Optimal solution \d+\:\s(\(\w+,\w+\)\s*)+")
-    
+
     re_file = re.compile("yeast-exosome_max-oligo-size-(\d+)_(\w+)_instance_(\d+)")
 
-        
+
 ##\sbl_add_package_main_class{Connectivity_inference, SBL::Connectivity_inference_data_structures::MCI_Oligomers,
 ## A class to store a set of oligomers of an assembly.,
 ## \details A class to store a set of oligomers of an assembly\, using a dictionary.
 ## }
 class MCI_oligomers:
-    
+
     ## \name Constructor
     ## @{
     def __init__(self):
         self.m_oligomers = dict() # Hash table of (index : oligomer)
-                
+
     ## @}
     ## \name Emulating a Container
     ## @{
-    
+
     def __len__(self):
         return len(self.m_oligomers)
 
@@ -124,34 +124,34 @@ class MCI_oligomers:
 
     def __iter__(self):
         return iter(self.m_oligomers)
-    
+
     def __contains__(self, item):
         return item in self.m_oligomers
-    
+
     def __copy__(self):
         other = MCI_oligomers()
-        for i in self: # to get true copy 
+        for i in self: # to get true copy
             other[i] = self[i].copy()
         return other
-    
-    ## @}             
+
+    ## @}
     ## \name Accessors
     ## @{
-    
+
     def get_vertices_from_oligomers(self):
-       
+
         V = set()
         for Oligomer in self.m_oligomers:
             V.update(self.m_oligomers[Oligomer])
         return V
-    
-    ## @}          
+
+    ## @}
 
 #Old Code unused
-"""    
+"""
     def get_dict_of_oligomers(self):
         return self.m_oligomers
-        
+
     ## Returns the set of vertices involved in all the oligomers
 
     ## Returns set of oligomers upto a size
@@ -194,7 +194,7 @@ class MCI_contact:
             self.set_weight(MCI_contact.default_weight)
         else:
             self.set_weight(weight)
-                
+
     ## @}
     ## \name Comparing Contacts
     ## @{
@@ -206,21 +206,21 @@ class MCI_contact:
         elif(self.__pair[0] == other.__pair[0]):
             return self.__pair[1] < other.__pair[1]
         else: return False
-        
+
     ## The following Equal comparator uses the canonical form
     def __eq__(self, other):
         return self.__pair==other
-     
+
     def __ne__(self, other):
         return not (self.__pair==other)
-                
+
     ## @}
     ## \name Print
     ## @{
-   
+
     def __repr__(self):
         return "(%s, %s)" % (self.__pair[0], self.__pair[1])
-        
+
     def __str__(self):
         return "(%s, %s)" % (self.__pair[0], self.__pair[1])
 
@@ -228,20 +228,20 @@ class MCI_contact:
     def pretty_print(self):
         str = "[%s %s; %s; %s]" % (self.__pair[0], self.__pair[1], self.__label, self.__weight)
         print("Contact: %s" % str)
-                
+
     ## @}
     ## \name Other Builtin Methods
     ## @{
-    
+
     def __getitem__(self,index):
         return self.__pair[index]
 
     def __len__(self):
         return len(self.__pair)
-    
+
     def __hash__(self):
         return hash(self.get_pair())
-                
+
     ## @}
     ## \name Accessors / Modifiers
     ## @{
@@ -257,33 +257,34 @@ class MCI_contact:
             self.__weight = w
         else:
             raise ValueError("Weights must be in [0..1]: %.2f" % w)
-    
+
     def get_pair(self):
         return self.__pair
-    
+
     def get_weight(self):
         return self.__weight
-    
+
     def get_FEP_label(self):
         return self.__label
-    
+
     ## @}
 
 ##\sbl_add_package_main_class{Connectivity_inference, SBL::Connectivity_inference_data_structures::MCI_specification,
 ##  A class to specify the input of a connectivity inference problem.,
-## 
+##
 ## This class specifies the input of a connectivity inference problem\, as a set of vertices and oligomers.
-## The oligomers are object instance of the class MCI_oligomers. 
+## The oligomers are object instance of the class MCI_oligomers.
 ## xfc: make the labels and weights available from this class
 ##  }
 class MCI_specification:
-    
+
 
     ## \name Constructor
     ## @{
-    
+
+    ##__init__
     def __init__(self,fname):
-        
+
         self.filename = fname
 
         # names for individual subunits represented as vertices of the graph
@@ -293,9 +294,9 @@ class MCI_specification:
         self.__oligomers = MCI_oligomers()
 
         # Annotated contacts: if any each contact has a label (F.E.P)
-        # or weight in the interval [0,1] 
+        # or weight in the interval [0,1]
         self.__annotated_contacts = MCI_set_of_contacts([])
-        
+
     ## @}
     ## \name Loading MCI Specification
     ## @{
@@ -307,14 +308,14 @@ class MCI_specification:
     ##  Csn1 Csn2 Csn3 Csn4 Csn5 Csn6 Csn7 Csn8
     ##  END-TYPES
     def __read_vertextypes_from_file__(self, fhandle):
-        
+
         for ch in fhandle:
             if ch.startswith('BEGIN-TYPES'):
                 break
         else:
             fhandle.close()
             raise ValueError('No BEGIN-TYPES tag found in file '+self.filename)
-        
+
         for ch in fhandle:
             ch = clean_string(ch) # a line with a oligomer set
             if ch.startswith('END-TYPES'):
@@ -326,7 +327,7 @@ class MCI_specification:
             rem_vertices = MCI_regex.re_oligomer.match(ch)
             if rem_vertices:
                 self.__vertices = set(ch.split())
-            
+
         else:
             fhandle.close()
             raise ValueError('No END-TYPES tag found in file '+self.filename)
@@ -341,15 +342,15 @@ class MCI_specification:
     ## Csn4 Csn6 Csn7
     ## Csn3 Csn8
     ## END-OLIGOMERS
-    def __read_oligomers_from_file__(self, fhandle):    
-        
+    def __read_oligomers_from_file__(self, fhandle):
+
         for ch in fhandle:
             if ch.startswith('BEGIN-OLIGOMERS'):
                 break
         else:
             fhandle.close()
             raise ValueError('No BEGIN-OLIGOMERS tag found in file '+self.filename)
-        
+
         #ch = fhandle.next() # because first line contains the number of oligomer sets
         cindex = 0
         for ch in fhandle:
@@ -364,11 +365,11 @@ class MCI_specification:
             if rem_oligomer:
                 self.__oligomers[cindex] = set(ch.split())
                 cindex += 1
-                
+
         else:
             fhandle.close()
             raise ValueError('No END-OLIGOMERS tag found in file '+self.filename)
-    
+
     ## Read annotated contacts given in the input spec file
     ## Labels: F (Forbidden), E (Enforced), P (Possible, default)
     ## Weights: a floating point number in the interval [0,1], default: 1
@@ -376,13 +377,13 @@ class MCI_specification:
     def __read_annotated_contacts_from_file__(self, fhandle, unweighted):
         for line in fhandle:
             line = line.strip()
-            
+
             rem_contact_labeled = MCI_regex.re_contact_labeled.match(line)
             if rem_contact_labeled:
                 protein1 = rem_contact_labeled.group(1)
                 protein2 = rem_contact_labeled.group(2)
                 label    = rem_contact_labeled.group(3)
-                
+
                 contact_present=False
                 for contact in self.__annotated_contacts:
                     if contact[0]==protein1 and contact[1]==protein2:
@@ -392,7 +393,7 @@ class MCI_specification:
                 if contact_present==False:
                     labeled_contact  = MCI_contact(protein1, protein2, label=label)
                     self.__annotated_contacts.__add__(labeled_contact)
-            
+
             rem_contact_weighted = MCI_regex.re_contact_weighted.match(line)
             if rem_contact_weighted and not unweighted:
                 protein1 = rem_contact_weighted.group(1)
@@ -407,17 +408,17 @@ class MCI_specification:
                 if contact_present==False:
                     weighted_contact  = MCI_contact(protein1, protein2, weight=weight)
                     self.__annotated_contacts.__add__(weighted_contact)
-                
+
         '''
         if annotation_type.lower()=="labels":
             self.__read_annotated_contacts_labels_from_file__(fhandle)
         elif  annotation_type.lower()=="weights":
             self.__read_annotated_contacts_weights_from_file__(fhandle)
-        
+
     def __read_annotated_contacts_labels_from_file__(self, fhandle):
         assert(len(self.__annotated_contacts)==0)
         labels_read = False
-        
+
         for line in fhandle:
             line = line.strip()
             if line.startswith("BEGIN-CONTACTS-LABELS"):
@@ -426,14 +427,14 @@ class MCI_specification:
         else:
             fhandle.close()
             raise ValueError("No BEGIN-CONTACTS-LABELS tag found in spec file")
-        
+
         for line in fhandle:
             line = line.strip()
             if line.startswith("END-CONTACTS-LABELS"):
                 break
             elif line=='': # if we have an emptyline, we continue
-                continue   
-                
+                continue
+
             rem_contact_labeled = MCI_regex.re_contact_labeled.match(line)
             if rem_contact_labeled:
                 protein1 = rem_contact_labeled.group(1)
@@ -446,10 +447,10 @@ class MCI_specification:
             raise ValueError("No END-CONTACTS-LABELS tag found in spec file")
 
 
-    
+
     def __read_annotated_contacts_weights_from_file__(self, fhandle):
         assert(len(self.__annotated_contacts)==0)
-        
+
         weights_read = False
         for line in fhandle:
             line= line.strip()
@@ -459,14 +460,14 @@ class MCI_specification:
         else:
             fhandle.close()
             raise ValueError("No BEGIN-CONTACTS-WEIGHTS tag found in spec file")
-            
+
         for line in fhandle:
             line = line.strip()
             if line.startswith("END-CONTACTS-WEIGHTS"):
                 break
             elif line=='':
                 continue
-                                        
+
             rem_contact_weighted = MCI_regex.re_contact_weighted.match(line)
             if rem_contact_weighted:
                 protein1 = rem_contact_weighted.group(1)
@@ -477,7 +478,7 @@ class MCI_specification:
         else:
             fhandle.close()
             raise ValueError("No END-CONTACTS-WEIGHTS tag found in spec file")
-        
+
     def set_vertices(self, set_of_vertices):
         self.__vertices = set(set_of_vertices)
 
@@ -485,7 +486,7 @@ class MCI_specification:
     ## Returns a dictionary keyed by vertices associating to each vertex the set of
     ## oligomers it belongs to.
     def get_dict_of_oligomers_per_vertex(self,oligomers):
-        
+
         set_of_oligomers = dict()
         for O in oligomers:
             for u in oligomers[O]:
@@ -493,21 +494,22 @@ class MCI_specification:
                     set_of_oligomers[u] = set()
                 set_of_oligomers[u].add(O)
         return set_of_oligomers
-        '''    
-    
+        '''
+
+    ## read_MCI_spec_from_input_file
     def read_MCI_spec_from_input_file(self, unweighted):
         try:
             net_file = open(self.filename, 'r')
         except:
             raise ValueError('Unable to open file '+self.filename)
-               
+
         self.__read_vertextypes_from_file__(net_file)
         self.__read_oligomers_from_file__(net_file)
-        
+
         # Reads annotated contacts if given in the spec file and store
         # FEP labels or weights
         self.__read_annotated_contacts_from_file__(net_file,unweighted)
-        
+
         # Sanity test -- Vertices from oligomers are same as those given in the file
         symm_diff_set = self.__vertices.symmetric_difference(self.__oligomers.get_vertices_from_oligomers())
         #assert(len(symm_diff_set)==0)
@@ -517,28 +519,29 @@ class MCI_specification:
     ## @}
     ## \name Accessors / Modifiers
     ## @{
-    
+
+    ## get_vertices
     def get_vertices(self):
         return self.__vertices
 
     ##Returns oligomers, which is object of the class MCI_oligomers
     def get_oligomers(self):
         return self.__oligomers
-    
+
     ##Returns the set of pool of contacts from which algorithm chooses the contacts
     def get_pool_of_contacts_explored(self):
         pool_of_contacts = set()
-        
+
         for oligo in self.__oligomers:
             for e in list(it.combinations(self.__oligomers[oligo],2)):
                 pool_of_contacts.add(MCI_contact(e[0], e[1]))
-                
+
         return pool_of_contacts
-        
+
     ##Returns annotated contacts, which is object of the class MCI_set_of_contacts
     def get_annotated_contacts(self):
         return self.__annotated_contacts
-        
+
     ## Set contact label or weight if contact is already present then update weight and/or label else add the contact
     def set_annotated_contact(self, contact):
         contact_present=False
@@ -552,20 +555,22 @@ class MCI_specification:
                 break
         if contact_present==False:
             self.__annotated_contacts.__add__(contact)
-        
+
+    ## update_vertices
     def update_vertices(self, vertices):
         self.__vertices.update(vertices)
-        
+
+    ## update_oligomers
     def update_oligomers(self, key, oligomer):
         self.__oligomers[key] = set(oligomer)
 
     ## @}
-    
-   
+
+
 ##\sbl_add_package_main_class{Connectivity_inference, SBL::Connectivity_inference_data_structures::MCI_set_of_contacts,
 ##  A class to specify a set of contacts.,
 ##
-##  A class to specify a set of contacts\, either from a solution of a Connectivity inference problem\, 
+##  A class to specify a set of contacts\, either from a solution of a Connectivity inference problem\,
 ##  or from a reference set of contacts.\n
 ##  A set of contacts has a canonical representation which is merely the lexico ordering of
 ##  its contacts.\n
@@ -577,79 +582,83 @@ class MCI_set_of_contacts:
 
     ## \name Constructor
     ## @{
-    
+
+    ##__init__
     def __init__(self, list_contacts):
-        
+
         self.__list     = list_contacts
         self.__contacts = self.__list_to_set_of_MCIcontact_instances__(list_contacts) #set(list_contacts)
-        
+
         # score associated with a particular solution
         # score of solution is sum of counts for each contact in the solution
-        self.__score   = 0     
-        
+        self.__score   = 0
+
         # false positive count
-        # Nb of contacts not matching with the reference set of contacts 
+        # Nb of contacts not matching with the reference set of contacts
         self.__false_positive_count = 0
-        
+
         # two components of cost of a solution
         self.__cost_edge_size = 0
         self.__cost_due_to_weights = 0
-        
+
         # Neighbourhood of each protein in the set of contacts
         self.__protein_to_neighbors_map = defaultdict(list)
-        
+
+    ##__tuple_to_instance__
     def __tuple_to_instance__(self, ctuple):
         return MCI_contact(ctuple[0],ctuple[1])
-        
+    ##__list_to_set_of_MCIcontact_instances__
     def __list_to_set_of_MCIcontact_instances__(self, clist):
         cset = set()
         for c in clist:
             cset.add(self.__tuple_to_instance__(c))
-        
+
         return cset
-                
+
     ## @}
     ## \name Emulating a Container
     ## @{
 
+    ##__iter__
     def __iter__(self):
         return iter(self.__contacts)
-        
+    ##__len__
     def __len__(self):
         return len(self.__contacts)
-    
+    ##__contains__
     def __contains__(self, item):
         return item in self.__contacts
-
+    ##__add__
     def __add__(self, contact):
         self.__contacts.add(contact)
 
     ## This function enables the object instance to be used as a key
     def __hash__(self):
         return hash(str(self.__contacts))
-                
+
     ## @}
     ## \name Comparing Solutions
     ## @{
-        
+
+    ##__eq__
     def __eq__(self, other):
         return self.__contacts == other.__contacts
-                
+
     ## @}
     ## \name Printing
     ## @{
 
-    # functions for printing the object instance
+    ##functions for printing the object instance
     def __repr__(self):
         return str(MCI_set_of_contacts(self.__list))
-
+    ##__str__
     def __str__(self):
         st = ''
         for c in sorted(self.__contacts):
             st += ' ('+str(c[0])+','+str(c[1])+')'
         return st
 
-    # xfc: fix this one
+    ##xfc: fix this one
     def pretty_print_one_sol(self, cost, sol_number=None, trees=True):
         st = ''
         if sol_number is not None:
@@ -658,11 +667,12 @@ class MCI_set_of_contacts:
         st += 'Cost of optimal solution : %s' %cost
         return st
 
+    ##pretty_print
     def pretty_print(self, msg):
         print msg
         for c in self.__contacts:
             c.pretty_print()
-        
+
     ## @}
     ## \name Loading Reference Contacts
     ## @{
@@ -670,16 +680,16 @@ class MCI_set_of_contacts:
     ## This function could, for instance,  read reference contacts.
     ## Note that reference contacts are not always at disposal.
     def get_contacts_from_file(self,afile):
-        
+
         if not os.path.isfile(afile):
             sys.exit( "file containing contacts not found")
-         
+
         # Verifying Empty set
         assert(len(self.__contacts)==0)
-   
+
         fe = open(afile)
         parse_line = False
-        
+
         for line in fe:
             line = line.strip()
             if line.startswith("BEGIN-CONTACTS"):
@@ -693,39 +703,43 @@ class MCI_set_of_contacts:
                     protein2 = rem_contact.group(2)
                     contact  = MCI_contact(protein1, protein2)
                     self.__contacts.add(contact)
-                    
+
         return self.__contacts
-        
+
     ## @}
     ## \name Accessors / Modifiers
     ## @{
-    
+
+    ##get_contacts
     def get_contacts(self):
         return sorted(self.__contacts)
-    
+
+    ##get_solution_score
     def get_solution_score(self):
         return self.__score
 
-    # Score of a solution
+    ##Score of a solution
     def store_solution_score(self, score):
         self.__score = score
-        
+
     ## @}
     ## \name False Positive Count
     ## @{
-            
-    # computing false positive count for a solution
+
+    ##computing false positive count for a solution
     def __compute_false_positive_count__(self, ref_set):
-        
+
         set_diff = self.__contacts.difference(ref_set)
         self.__false_positive_count = len(set_diff)
-        
+
+    ##__store_false_positive_count__
     def __store_false_positive_count__(self, fpc):
         self.__false_positive_count = fpc
 
+    ##get_false_positive_count
     def get_false_positive_count(self):
         return self.__false_positive_count
-        
+
     ## @}
     ## \name Queries
     ## @{
@@ -736,7 +750,7 @@ class MCI_set_of_contacts:
     ##  each oligomer, the subgraph induced by that oligomer over the
     ##  list of contacts is connected.
     def is_valid_solution(self,oligomers, V=None):
-        
+
         G = Graph()
         if V is None:
             V = oligomers.get_vertices_from_oligomers()
@@ -749,46 +763,50 @@ class MCI_set_of_contacts:
             if not H.is_connected():
                 return False
         return True
-        
+
     ## @}
     ## \name Cost Management
     ## @{
 
+    ##__get_cost_edge_size__
     def __get_cost_edge_size__(self):
         cost_edge_size =  self.__cost_edge_size(self.__list)
         return cost_edge_size
 
+    ##__get_cost_due_to_weights__
     def __get_cost_due_to_weights__(self):
         cost_due_to_weights = self.__cost_due_to_weights(self.__list)
         return cost_due_to_weights
 
+    ##store_cost_components
     def store_cost_components(self, nb_edges_cost, sum_weights_cost):
         self.__cost_edge_size      = nb_edges_cost
         self.__cost_due_to_weights = sum_weights_cost
-        
+
     ## @}
     ## \name Protein Neighborhood
     ## @{
 
-
+    ##__fill_up_protein_to_neighbors_map__
     def __fill_up_protein_to_neighbors_map__(self):
         for contact in self.__contacts:
             protein1 = contact[0]
             protein2 = contact[1]
-            
+
             self.__protein_to_neighbors_map[protein1].append(protein2)
             self.__protein_to_neighbors_map[protein2].append(protein1)
-        #for loop ends  
+        #for loop ends
 
+    ##get_protein_to_neighbors_map
     def get_protein_to_neighbors_map(self):
-        return self.__protein_to_neighbors_map 
-        
+        return self.__protein_to_neighbors_map
+
     ## @}
 
 
 ##\sbl_add_package_main_class{Connectivity_inference, SBL::Connectivity_inference_data_structures::MCI_solutions,
 ##  A class to store solutions\, each as a triple (cost\, set of contacts\, running time per solution),
-## 
+##
 ##  A class to store solutions\, each as a triple (cost\, set of contacts\, running time per solution).\n
 ##  In addition this class stores a dictionary attribute which is then used to compute solution score in the class MCI_set_of_contacts. \n
 ## The value of the dictionary attribute is the contact count which is number of times a contact appears in the whole solution set -- {key=contact\, value=counts}
@@ -797,7 +815,8 @@ class MCI_solutions:
 
     ## \name Constructor
     ## @{
-    
+
+    ##__init__
     def __init__(self):
         self.__m_solutions = list() # list of triplets --(cost, Set_of_contacts, time to compute that solution)
 
@@ -811,19 +830,20 @@ class MCI_solutions:
         # Count of each contact in the whole solution set
         # A map that is known once solutions are known
         self.__contacts_to_counts_map  = dict()
-        
+
         # a map storing protein being mapped to its neighbors across all solutions
         self.__protein_to_neighbors_in_union_of_solutions_map  = defaultdict(set)
-                
+
     ## @}
     ## \name Emulating a Container
     ## @{
-        
+
+    ##__len__
     def __len__(self):
         return len(self.__m_solutions)
-        
-    # A solution is 'known' if it has the same contacts. The solution cost and
-    # the computation time are omitted in the test.
+
+    ## A solution is 'known' if it has the same contacts. The solution cost and
+    ## the computation time are omitted in the test.
     def __contains__(self, tuple):
         if not self.__map_vertices_for_sparse6:
             return False
@@ -831,31 +851,33 @@ class MCI_solutions:
         st = self.__get_sparse6_string(tuple)
         return st in self.__set_of_sparse6_string_contacts
 
+    ##__getitem__
     def __getitem__(self, index):
         assert(self.__m_solutions)
         return self.__m_solutions[index]
 
+    ##__copy__
     def __copy__(self):
         other = MCI_solutions()
         assert(self.__m_solutions)
         for solution in self.__m_solutions:
             other.append_solution_tuple(copy(solution))
         return other
-                
+
     ## @}
     ## \name Printing
     ## @{
-  
-    
+
+
     ## Print the results either in the standard output (default) or in the
     ## specified file (out_filename).
     def pretty_print_solutions(self,in_filename='Unnamed instance', out_filename=None, G=None, algorithm=None, verbose=0):
-        
+
         try:
             f = sys.stdout if out_filename is None else open(out_filename, 'w')
         except:
             raise ValueError('Unexpected error when opening file '+out_filename)
-        
+
         nbsol_string = 'Total number of solutions: %s' %len(self.__m_solutions)
         f.write(nbsol_string)
         for i, sol in enumerate(self.__m_solutions):
@@ -868,8 +890,8 @@ class MCI_solutions:
             print "**** file generated: %s"%out_filename
         if out_filename is not None:
             f.close()
-    
-    # Compute sparse6_string
+
+    ## Compute sparse6_string
     def __get_sparse6_string(self, tuple):
         G = Graph(tuple[1].get_contacts())
         if not self.__map_vertices_for_sparse6:
@@ -877,16 +899,16 @@ class MCI_solutions:
             self.__map_vertices_for_sparse6 = dict( (u,i) for i,u in enumerate(sorted(G.vertices())) )
         G.relabel(perm=self.__map_vertices_for_sparse6, inplace=True)
         return G.sparse6_string()
-                
+
     ## @}
     ## \name Serializaing Solutions
     ## @{
 
-    # Append a tuple to the list of known solution unless it is already
-    # known. When 'magic' is True, we check if the input tuple is already known,
-    # in which case we don't add it, or if it is a subset of a known
-    # solution. In such case, we discard the known solution before adding the
-    # new one.
+    ## Append a tuple to the list of known solution unless it is already
+    ## known. When 'magic' is True, we check if the input tuple is already known,
+    ## in which case we don't add it, or if it is a subset of a known
+    ## solution. In such case, we discard the known solution before adding the
+    ## new one.
     def append_solution_tuple(self, tuple, magic=True):
         if magic:
             edges = set(tuple[1])
@@ -907,7 +929,7 @@ class MCI_solutions:
             self.__m_solutions.append(tuple)
             self.__set_of_sparse6_string_contacts.add( self.__get_sparse6_string(tuple) )
 
-    # A setter function to add the known solutions in empty attribute
+    ## A setter function to add the known solutions in empty attribute
     def add_known_solutions(self, solutions):
         for solution in solutions:
             if not solution in self:
@@ -919,61 +941,65 @@ class MCI_solutions:
         for solution in self.__m_solutions:
             solutions.add(solution[1])
         return solutions
-    
+
     ## Return union of contacts in all solutions
     def get_union_of_contacts(self):
         all_contacts = set()
         for solution in self.get_set_of_solutions():
             all_contacts.update(solution.get_contacts())
-                
+
         return all_contacts
 
-        
+    ## fill_contacts_to_counts_map
     def fill_contacts_to_counts_map(self):
-        
+
         for solution in self.get_set_of_solutions():
-            
+
             for contact in solution:
-                
+
                 if self.__contacts_to_counts_map.has_key(contact):
                     initial_count = self.__contacts_to_counts_map[contact]
                     updated_count = initial_count + 1
                     self.__contacts_to_counts_map[contact] = updated_count
-                    
-                else: 
+
+                else:
                     self.__contacts_to_counts_map[contact] = 1
             # inner for loop ends
         # outer for loop ends
-                
+
+    ## get_contacts_to_counts_map
     def get_contacts_to_counts_map(self):
         return self.__contacts_to_counts_map
-    
+
+    ## get_count_for_the_contact_from_the_map
     def get_count_for_the_contact_from_the_map(self, contact):
         return self.__contacts_to_counts_map[contact]
 
+    ## get_length_of_contacts_to_counts_map
     def get_length_of_contacts_to_counts_map(self):
         return len(self.__contacts_to_counts_map)
 
+    ## does_contacts_to_counts_map_has_the_contact
     def does_contacts_to_counts_map_has_the_contact(self, contact):
         return self.__contacts_to_counts_map.has_key(contact)
-    
+
     ## solution scores are computed and stored
     ## score of a solution is sum of counts for each contact in the solution
     def compute_and_store_solution_scores(self):
-        
+
         # verifying that contacts to counts map is computed
-        assert(len(self.__contacts_to_counts_map) > 0)        
-        
+        assert(len(self.__contacts_to_counts_map) > 0)
+
         for solution in self.get_set_of_solutions():
             solution_score = 0
             for contact in solution:
                 solution_score += self.__contacts_to_counts_map[contact]
-                
+
             solution.store_solution_score(solution_score)
 
-
+    ## compute_and_store_false_positive_counts
     def compute_and_store_false_positive_counts(self, afile):
-        
+
         set_of_contacts  = MCI_set_of_contacts([])
         ref_contacts_set = set_of_contacts.get_contacts_from_file(afile)
 
@@ -985,16 +1011,16 @@ class MCI_solutions:
                 solution.__compute_false_positive_count__(ref_contacts_set)
 
 
-    
+
     ## Given two lists of pairs (cost, list of contacts) or triples (cost, list of
     ## contacts, time), returns True if the two lists contains the same solutions.
     ## xfc: exploit the fact that a Set_of_contacts has a canonical representation
     def compare_against_solution_set(self,other):
-        
+
         symm_diff_set = self.get_set_of_solutions.symmetric_difference(other.get_set_of_solutions)
         return len(symm_diff_set)
 
-
+    ## __to_dict
     def __to_dict(self):
         data = {}
         for i, sol in enumerate(self.__m_solutions):
@@ -1026,7 +1052,7 @@ class MCI_solutions:
                 self.append_solution_tuple( (data[i]['cost'], MCI_set_of_contacts( data[i]['contacts'] ), data[i]['time']) )
         except:
             raise ValueError('Unexpected error when opening file '+str(in_filename))
-    
+
     ## dagarwal: temporary function
     ## return a tuple of average of components of cost over a solution set
     def get_cost_components_average(self):
@@ -1039,39 +1065,39 @@ class MCI_solutions:
             sum_cost_edge_size      +=  sol.__get_cost_edge_size__()
             sum_cost_due_to_weights += sol.__get_cost_due_to_weights__()
         #end of for loop
-        
+
         avg_cost_edge_size = sum_cost_edge_size/(1.0*nb_sols)
         avg_cost_due_to_weights = sum_cost_due_to_weights/(1.0*nb_sols)
         avg_total_cost = sum_total_cost/(1.0*nb_sols)
         return (avg_cost_edge_size, avg_cost_due_to_weights, avg_total_cost)
-            
-    
+
+    ## fill_up_protein_to_neighbors_in_union_of_solutions_map
     def fill_up_protein_to_neighbors_in_union_of_solutions_map(self):
-         
+
         assert(len(self.__protein_to_neighbors_in_union_of_solutions_map) == 0)
         for solution in self.__m_solutions:
             solution[1].__fill_up_protein_to_neighbors_map__()
-             
+
             for protein in (solution[1].get_protein_to_neighbors_map()).keys():
                 L_protein_neighbors = solution[1].get_protein_to_neighbors_map()[protein]
-                 
+
                 # creating a map for proteins to its neighbors in all solutions
                 if self.__protein_to_neighbors_in_union_of_solutions_map.has_key(protein):
-                    self.__protein_to_neighbors_in_union_of_solutions_map[protein].update(set(L_protein_neighbors))                
+                    self.__protein_to_neighbors_in_union_of_solutions_map[protein].update(set(L_protein_neighbors))
                 else:
                     self.__protein_to_neighbors_in_union_of_solutions_map[protein] = set(L_protein_neighbors)
-                
-            
+
+    ## get_protein_to_neighbors_in_union_of_solutions_map
     def get_protein_to_neighbors_in_union_of_solutions_map(self):
         return self.__protein_to_neighbors_in_union_of_solutions_map
-    
- 
+
+    ## get_cost_and_runtime_pair_for_a_solution
     def get_cost_and_runtime_pair_for_a_solution(self, soln):
-        
+
         for solution_tuple in self.__m_solutions:
             if solution_tuple[1]==soln:
                 return (solution_tuple[0],solution_tuple[2])
-                
+
 
     #######################################################
     #Accessing Scores and Interesting Contacts / Solutions#
@@ -1084,7 +1110,7 @@ class MCI_solutions:
         for solution in self.get_set_of_solutions():
             if MCI_contact(p1, p2) in solution:
                 n += 1
-                
+
         return n
 
     ##Return the score of a solution, that is the sum of the scores of its contacts.
@@ -1093,7 +1119,7 @@ class MCI_solutions:
         n = 0
         for contact in solution:
             n += self.get_contact_score(contact[0], contact[1])
-                
+
         return n
 
     ##Return the consensus solutions, i.e the top scoring solutions.
@@ -1109,7 +1135,7 @@ class MCI_solutions:
 
         max_score = sorted(solutions_by_score.keys())[-1]
         consensus_solutions = solutions_by_score[max_score]
-        
+
         return consensus_solutions
 
     ##Return all the contacts of the consensus solutions.
@@ -1124,7 +1150,7 @@ class MCI_solutions:
 
     ##Return all the top scoring contacts of the solutions.
     def get_top_scoring_contacts(self):
-        
+
         visited_contacts = []
         contacts_by_score = {}
         for solution in self.get_set_of_solutions():
@@ -1139,13 +1165,13 @@ class MCI_solutions:
 
         max_score = sorted(contacts_by_score.keys())[-1]
         top_scoring_contacts = contacts_by_score[max_score]
-        
+
         return set(top_scoring_contacts)
 
 
     ##Return all the top scoring contacts of the consensus solutions.
     def get_top_scoring_consensus_contacts(self):
-        
+
         contacts_by_score = {}
         for contact in self.get_consensus_contacts():
             score = self.get_contact_score(contact[0], contact[1])
@@ -1156,5 +1182,5 @@ class MCI_solutions:
 
         max_score = sorted(contacts_by_score.keys())[-1]
         top_scoring_contacts = contacts_by_score[max_score]
-        
+
         return set(top_scoring_contacts)

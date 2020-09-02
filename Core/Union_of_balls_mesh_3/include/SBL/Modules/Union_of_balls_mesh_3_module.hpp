@@ -79,9 +79,9 @@ namespace SBL
     class T_Union_of_balls_mesh_3_module;
 
     /**
-       \sbl_add_module{Union_of_balls_mesh_3, T_Union_of_balls_mesh_3_module,
+       \sbl_add_module{Union_of_balls_mesh_3,T_Union_of_balls_mesh_3_module,
        Module computing a sampling of an input boundary of the union of 3D balls.,
-       
+       Module computing a sampling of an input boundary of the union of 3D balls
        \details
 
        It computes the sampling such that the nearest neighbor of each point of the sampling is under a user defined epsilon distance. 

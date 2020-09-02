@@ -1,6 +1,7 @@
 /**
 \sbl_new_CADS_package{D_family_matching, R. Tetley and F. Cazals and D. Mazauric, Computing  matchings between clusters of clusters with diameter constraints.}
 */
+
 /**
 \sbl_start_package_user_manual{D_family_matching}
 
@@ -47,9 +48,9 @@ accommodate  any scale parameter.
 
 <p> In the sequel, we formalize the clustering comparison problem in a
 manner answering the two needs just discussed, and document the
-classes provided. For comparison purposes, 
-this package  also  provides an implementation of the 
-variation of information (VI) 
+classes provided. For comparison purposes,
+this package  also  provides an implementation of the
+variation of information (VI)
  \cite meila2002comparing , a metric based on information theoretical concepts.
 
 
@@ -96,7 +97,7 @@ Let \eql{F_i \in F} and \eql{F'_j \in F'}, define \eql{\mathcal{P}(i, j) = \frac
 The <em> mutual information </em> between \eql{F} and \eql{F'} is defined as
 \eql{\mathcal{I}(F, F') = \sum\limits_{i=1}^r\sum\limits_{j=1}^{r'}\mathcal{P}(i, j)\log{\frac{\mathcal{P}(i, j)}{\mathcal{P}(i)\mathcal{P}(j)}}}.
 From this, we define the <em> variation of information </em> between \eql{F} and \eql{F'} as
-\eql{\mathcal{VI}(F, F') = \mathcal{H}(F) + \mathcal{H}(F') - 2\mathcal{I}(F, F')}. 
+\eql{\mathcal{VI}(F, F') = \mathcal{H}(F) + \mathcal{H}(F') - 2\mathcal{I}(F, F')}.
 \sbl_end{definition}
 
 \sbl_comment{
@@ -136,12 +137,12 @@ computing \eql{\scoreOpt{D}{G} = \max_{\mathcal{S} \in \mathcal{S}_{D}(G)} \scor
 
 Intuitively, the D-family-matching problem involves computing disjoint subset of nodes
 (clusters of clusters, or meta-clusters) such that the inconsitencies are minimized
-(clusters which are in the same meta-cluster have a minimum number of divergent points). 
+(clusters which are in the same meta-cluster have a minimum number of divergent points).
 
 \sbl_comment{
 The D-family-matching problem consists in computing disjoint
-subsets of nodes (clusters of clusters, or meta-clusters) such that 
-\li  every such subset induces a sub-graph of G of diameter at most a given constant \eql{D\geq 1}, 
+subsets of nodes (clusters of clusters, or meta-clusters) such that
+\li  every such subset induces a sub-graph of G of diameter at most a given constant \eql{D\geq 1},
 \li (ii) the number of items, for which the two clusters that contain
 it (in F and in F 0) are in a same meta-cluster, is maximum. This
 parameter corresponds to the score of a solution.
@@ -166,7 +167,7 @@ graph, the following is proved in \cite cazals2019comparing :
 \eql{O(D^2\Delta^2n)} time (where \eql{\Delta} is the maximum degree of \eql{T}).
 
 \li For a path \eql{P},  the \eql{D-\FM} problem can be solved in
-\eql{O(Dn)} time.  
+\eql{O(Dn)} time.
 
 \li For a cycle \eql{C} (or any graph of maximum degree 2), the
 \eql{D-\FM} problem can be solved in \eql{O(D^2n)} time.
@@ -225,7 +226,7 @@ SBL::CADS::T_Maximum_spanning_tree_generator\<\sbl_tparam{Graph}\> and
 SBL::CADS::T_Random_spanning_tree_generator\<\sbl_tparam{Graph}\> allow the
 generation of spanning trees (maximum or random) on an input graph.
 \li The class SBL::CADS::T_Tree_solver\<\sbl_tparam{Graph}\> contains the
-polynomial time algorithm to compute a solution on a tree. 
+polynomial time algorithm to compute a solution on a tree.
 \li Two pre-instantiated versions of the SBL::CADS::T_Spanning_tree_solver are
 provided: SBL::CADS::T_MST_Solution_computer\<\sbl_tparam{Graph}\> computes a
 unique solution on a maximum spanning tree,
@@ -237,10 +238,10 @@ SBL::Modules::T_RST_MST_D_Family_matching_module\<\sbl_tparam{ModuleTraits}\> is
 the \eql{\stsGD} algorithm packaged in a module,
 SBL::Modules::T_D_Family_matching_module\<\sbl_tparam{Graph},
 \sbl_tparam{TSolutionComputer}\> lets the user decide which solution computer to
-use (can be a custom one or any of the ones provided). 
+use (can be a custom one or any of the ones provided).
 
 \li The class SBL::CADS::T_VI_computer<\sbl_tparam{Clustering}> provides a functor
-for computing the so called variation of information. 
+for computing the so called variation of information.
 
 
 \subsection sec-DFM-functionalities Functionalities
@@ -257,7 +258,7 @@ etc...)
 
 \sbl_begin{remark}
 Visualization: we also provide scripts for displaying the meta-clusters on the
-original point clouds. 
+original point clouds.
 \sbl_end{remark}
 
 \section sec-DFM-examples Examples
@@ -297,7 +298,7 @@ The main options are:
 \sbl_program_option_string{--num-iterations , Num of iterations for random spanning trees}
 \sbl_end{options}
 
-<b>Input.</b> The two input clusterings. Format specified in the package 
+<b>Input.</b> The two input clusterings. Format specified in the package
 \sbl_ref_package{Cluster_engines} .
 
 <b>Main output. </b>

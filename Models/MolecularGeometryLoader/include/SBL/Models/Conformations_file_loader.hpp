@@ -91,9 +91,9 @@ namespace SBL
     class T_Conformations_file_loader;
 
     /**
-       \sbl_add_package_internal_class{MolecularGeometryLoader, T_Conformation_builder_cartesian_default,
+       \sbl_add_package_internal_class{MolecularGeometryLoader,T_Conformation_builder_cartesian_default,
        Default builder for conformations with cartesian coordinates,
-
+       Default builder for conformations with cartesian coordinates
        \details Default builder for conformations with cartesian coordinates.
 
        \tparam ConformationType Output conformation type.

@@ -92,9 +92,9 @@ namespace SBL
     class T_Union_of_balls_surface_volume_3_module;
 
     /**
-       \sbl_add_module{Union_of_balls_surface_volume_3, T_Union_of_balls_surface_volume_3_module,
+       \sbl_add_module{Union_of_balls_surface_volume_3,T_Union_of_balls_surface_volume_3_module,
        Module computing the surface area and the volume of the union of an input set of 3D balls.,
-       
+       Module computing the surface area and the volume of the union of an input set of 3D balls
        \details
 
        It computes the volumes and surface areas from the boundary

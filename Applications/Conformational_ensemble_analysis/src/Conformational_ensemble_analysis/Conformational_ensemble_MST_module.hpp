@@ -103,6 +103,7 @@ namespace SBL
       //Attributes
       //! \name Attributes
       //! @{
+
     private:
   
       //Output type: the spanning tree of the nng

@@ -96,7 +96,7 @@ namespace SBL
     /**
        \sbl_add_loader{MolecularGeometryLoader, T_PDB_file_loader,
        Loader for one or more PDB files\, even listed in a file.,
-
+       Loader for one or more PDB files\, even listed in a file.
        \details The different options are:
 
        \li Load of one\, n or a list of PDB files\,
