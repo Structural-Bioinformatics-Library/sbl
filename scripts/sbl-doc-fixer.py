@@ -108,7 +108,7 @@ class Project:
                     print(line)
                     os.system(cmd)
                 else:
-                    pdb.set_trace()
+                    #pdb.set_trace()
                     print("MULTIPLE FILES")
                     print(files_found)
         print("Found and fixed: %d %d\n" % (nfound,nfixed))
