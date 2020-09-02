@@ -55,10 +55,11 @@ class Project:
             warning_rem = warning_re.search(line.rstrip())
             if warning_rem:
                 aux = os.path.split(warning_rem.group(1))
+                fname = aux[1]
                 warning = warning_rem.group(4)
 
-                # todo: count all warnings ... only if tag not provided
-                # 2 settings to count: all warning, or only those with specified string
+                # todo: count all warnings ... only if tag not provided.
+                # two settings to count: all warning, or only those with specified string
                 #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
                 if not self.options.tag:
                     if warning in wmap:
@@ -66,7 +67,7 @@ class Project:
                     else:
                         wmap[warning] = 0
                 # for warning containing the tag only: we count with the tag
-                elif re.search(self.options.tag, warning):
+                elif re.search(self.options.tag, warning) or re.search(self.options.tag, fname):
                     if self.options.tag in wmap:
                         wmap[self.options.tag] += 1
                     else:
@@ -83,14 +84,14 @@ class Project:
                     sys.exit("To fix: define a warning tag to target")
 
                 # warning tag not found
-                if not re.search(self.options.tag, warning):
+                if not (re.search(self.options.tag, warning) or re.search(self.options.tag, fname)):
                     continue
 
                 if self.options.nmax and (nfound>=int(self.options.nmax)):
                     sys.exit()
 
                 # finally: let us work on the files in which the warning is present
-                find_cmd = "find %s -name %s" % (sbl,aux[1])
+                find_cmd = "find %s -name %s" % (sbl, fname)
                 files_found = os.popen(find_cmd).readlines()
                 nfound += 1
 
@@ -123,7 +124,9 @@ class Project:
 # sbl-doc-fixer.py -t "End of list marker" -s hpp -n 5 -x 1 # listing the first n=5 files
 # sbl-doc-fixer.py -t "End of list marker" -s hpp -n 5 -x 2 # opening the first n=5 files
 
-# idem for dox files
+# To extract all warnings with Molecular_potential_energy and then work on the "no uniquely matching warning"
+# sbl-doc-fixer.py -s hpp -t Molecular_potential_energy.hpp -x 1 > poten.txt
+# sbl-doc-fixer.py -s hpp -f poten.txt -t "no uniquely matching" -x 1
 
 parser = OptionParser()
 parser.add_option("-f", "--file", dest="ifname", metavar="FILE", help="Process one doxy.err file; default is $SBL_DIR_DOC/share/doc/SBL/doxy.err")
