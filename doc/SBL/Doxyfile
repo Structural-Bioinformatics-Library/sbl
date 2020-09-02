@@ -270,9 +270,9 @@ ALIASES                = "sbl_def_package{3}=\defgroup \1-package \1 ^^ @{ \brie
                          "sbl_add_authors{1}=<b>Authors:</b> <em>\1</em>" \
                          "sbl_add_logo{1}=<img src=\"../fig/\1_logo.png\" title=\"\1\" height=300 weight=300/>" \
                          "sbl_add_logo_legend{1}=<img src=\"../fig/\1_logo.png\" title=\"\1\" height=300 weight=300/><center><H1>\1</H1></center>" \
-                          sbl_def_reference_manual{1}="\addtogroup sbl-ref-manuals ^^ @{ ^^ \defgroup \1-ref-manual \1 ^^ @{ ^^ \anchor \1-ref-manual-anchor ^^ @} ^^ @}" \
-                          sbl_add_main_class{3}="\addtogroup \1-package ^^ @{ ^^ \li \2 : \3 ^^  @}" \
-          		  sbl_add_package_main_class{4}="\addtogroup \1-ref-manual ^^ @{ ^^ \class \2 ^^ \brief \3 ^^ \4 ^^ @} ^^ \sbl_add_main_class{\1,\2,\3} ^^ \nosubgrouping" \
+                         "sbl_def_reference_manual{1}=\addtogroup sbl-ref-manuals ^^ @{ ^^ \defgroup \1-ref-manual \1 ^^ @{ ^^ \anchor \1-ref-manual-anchor ^^ @} ^^ @}" \
+                         "sbl_add_main_class{3}=\addtogroup \1-package ^^ @{ ^^ \li \2 : \3 ^^  @}" \
+          		 "sbl_add_package_main_class{4}=\addtogroup \1-ref-manual ^^ @{ ^^ \class \2 ^^ \brief \3 ^^ \4 ^^ @} ^^ \sbl_add_main_class{\1,\2,\3} ^^ \nosubgrouping" \
                          "sbl_add_package_internal_class{2}=\addtogroup \1-ref-manual ^^ @{ ^^ \2 ^^ @} ^^ \nosubgrouping" \
                          "sbl_add_package_internal_class{4}=\addtogroup \1-ref-manual ^^ @{ ^^ \class \2 \"\" \"\" \brief \3 ^^ \4 ^^ @} ^^ \nosubgrouping" \
                          "sbl_add_module{4}=\ingroup sbl-core-modules \1-ref-manual ^^ @{ ^^ \class \2 \"\" \"\" \brief \3 ^^ \4 ^^ @} ^^ \sbl_add_main_class{\1,\2,\3} ^^ \nosubgrouping" \
