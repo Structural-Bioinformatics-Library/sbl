@@ -1,6 +1,7 @@
 message(STATUS "Looking for CGAL library...")
 
 find_package(CGAL COMPONENTS Core)
+message(STATUS "CGAL include dirs ${CGAL_INCLUDE_DIRS}")
 
 #set(CGAL_HEADER_ONLY ON)
 
