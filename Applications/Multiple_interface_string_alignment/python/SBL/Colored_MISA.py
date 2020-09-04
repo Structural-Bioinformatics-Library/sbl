@@ -25,7 +25,7 @@ class Colored_MISA:
 
     ## \name Initialization
     ## @{
-    
+
     ## Default constructor
     def __init__(self, MISA, color_engine): # cMISA = colored MISA
         self.MISA         = MISA # MISA.MISA
@@ -51,9 +51,10 @@ class Colored_MISA:
 
 class cMISA_constructor: # Construct from each MISA one colored MISA (cMISA)
 
-    ## \name Initialize the constructor\, including the different color_engine_parsers
+    ## \name Initialization
     ## @{
-    
+
+    # Initialize the constructor\, including the different color_engine_parsers
     ## Initialize with the MISA and the several ColorEngine Parser
     def __init__(self, verbose, all_MISA, idir, vdir, odir, pdb_id2path, normalize_b_factor):
         self.verbose              = verbose
@@ -71,7 +72,7 @@ class cMISA_constructor: # Construct from each MISA one colored MISA (cMISA)
         self.all_cMISA                 = [] # To record the newly created colored MISA
 
     ## @}
-    ## \name Create the cMISA\, store them and record the BSA
+    ## \name Construction
     ## @{
 
     ## Record the BSA of each chain in the odir directory
@@ -79,9 +80,9 @@ class cMISA_constructor: # Construct from each MISA one colored MISA (cMISA)
         for chain_name, chain_pdbid in BSA_MISA.MISA.header['pdbid'].items():
             with open(os.path.join("%s/raw-data" % self.odir, "%s-%s-bsa.txt" %(chain_pdbid, BSA_MISA.MISA.header['chain'][chain_name])), 'wb') as bsa_file:
                 pickle.dump(BSA_MISA.MISA.coloring_value[chain_name], bsa_file)
-    
-    
-    ## Create the colored MISA and apply the coloring to each of them 
+
+
+    ## Create the colored MISA and apply the coloring to each of them
     def run(self):
         if self.verbose in [1, 3]:
             print('Adding coloring')
@@ -119,9 +120,9 @@ class cMISA_constructor: # Construct from each MISA one colored MISA (cMISA)
 
 class cMISA_recorder: # Create the output files to record all the cMISA
 
-    ## \name Initialization and run
+    ## \name Initialization
     ## @{
-    
+
     ## Default constructor
     def __init__(self, verbose, prefix, all_cMISA, odir, bool_legend):
         self.verbose         = verbose
@@ -132,8 +133,8 @@ class cMISA_recorder: # Create the output files to record all the cMISA
         if not os.path.exists(self.subodir): os.system("mkdir %s" % self.subodir)
         self.bool_legend     = bool_legend # A boolean to decide if the legend is displayed
         self.all_coloring_displays = defaultdict(dict) # A dict, indexed by the MISA_id and containing a dict for each coloring, which is used to create the global .html file containing all the colorings for each MISA_id : self.all_coloring_displays['SARS-CoV-1-RBD'] = {'header' = 'header, 'ender' = ender, 'SSE_coloring' = SSE_coloring, ...} Each value of this sub-dictionary is a string.
-    
-    
+
+
     ## Gather the chains with the same representation to lighten the display and create all the output files
     def run(self):
         for cMISA in self.all_cMISA:
@@ -142,7 +143,7 @@ class cMISA_recorder: # Create the output files to record all the cMISA
         self.create_all_coloring_output_files()
 
     ## @}
-    ## \name Helper methods
+    ## \name Helpers
     ## @{
 
     ## Round up an index to the nearest upper ten index
@@ -150,7 +151,7 @@ class cMISA_recorder: # Create the output files to record all the cMISA
     def roundupperten(x):
         return x if x % 10 == 0 else x + 10 - x % 10
 
-    
+
     ## Return the residue index rounded to the nearest upper ten index
     def get_ten_resid(self, cMISA, resid):
         ten_resid = (' ', self.roundupperten(resid[1]), ' ')
@@ -175,9 +176,9 @@ class cMISA_recorder: # Create the output files to record all the cMISA
             return str(res_index[1])
         else:
             return str(res_index[1]) + res_index[2]
-        
+
     ## @}
-    ## \name Create the output files
+    ## \name Construction
     ## @{
 
     ## Create a html file in the odir directory from a title and a list of html Istrings
@@ -203,7 +204,7 @@ class cMISA_recorder: # Create the output files to record all the cMISA
         return "".join(new_sequence)
 
 
-    ## Create the header of the html containing the legend and the color encoding 
+    ## Create the header of the html containing the legend and the color encoding
     def header_html(self, cMISA):
         # bool_legend : (bool) if True, display the generic legend
         if self.verbose in [1,3]:
@@ -411,4 +412,3 @@ class cMISA_recorder: # Create the output files to record all the cMISA
             self.create_html(self.odir, title, html_all_coloring)
 
     ## @}
-

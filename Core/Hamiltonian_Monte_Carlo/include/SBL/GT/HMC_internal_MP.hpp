@@ -44,7 +44,7 @@ struct Data_MP{
 /*! \fn int HMC_internal_MP(const Data_MP& data)
 \brief Take a step for HMC in multi-precision in a convex for a gaussian of variance sigma = 1/sqrt(2a). Returns the internal number of steps (aka the number of reflections).
 
-\param Data_MP encapsulate all required parameters (for iRRAM). For details about these params, see T_HMC_internal ot HMC_internal_DP documentation
+\param data encapsulate all required parameters (for iRRAM). For details about these params, see T_HMC_internal ot HMC_internal_DP documentation
 */
 
 //iRRAM is rather specific on the call convention and all arguments must be const. We therefore make a nicer function to call
