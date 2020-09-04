@@ -67,7 +67,7 @@ class Distance_calculator:
                     self.spec_per_protein[protein_name][rem.group(9)].append(spec_file)
             else:
                 sys.exit('Specification file name not correct (%s)' % spec_file)
-
+                
     # find which specfile must be used for the used pdb file in the command.
     def get_labels_spec_for_chain(self, protein, chain, domain): #this version better 
         for files in self.spec_per_protein[protein.upper()][chain]:
@@ -77,7 +77,6 @@ class Distance_calculator:
                 if domain_value == domain: # to find the right file
                     spec_to_use = files #self.spec_per_protein[protein.upper()][chain]
         return spec_to_use
-
     
     # Get information in the dataframe built in get_pdb_info()
     def get_pdbid(self, pdb): #TODO rename
@@ -91,7 +90,6 @@ class Distance_calculator:
         else:
             print('Input Error: PDB %s was not specified in input file "%s". Please, add the missing pdb, and start over again.' % (pdbname, self.m_options.m_csv_file_info))
             sys.exit()
-            
 
     # prepare the command line to compare the chain of f and g in chain configs ccA_f and ccA_g
     def prep_run_cmd_for_two_chains(self, infos):

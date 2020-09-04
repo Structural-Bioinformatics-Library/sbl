@@ -1,8 +1,6 @@
 #!/usr/bin/python3
 
-# python3 ./sbl-cradle-step1.py  -d ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data -x kpax -c ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/input.csv -cf ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/clusters.csv
-
-# python3 ./sbl-cradle-step1.py  -d ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data -c ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/input.csv 
+# python3 ./sbl-cradle-step1.py  -d ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/step1/ -c ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/input_structures.csv
 
 from argparse import ArgumentParser
 import os
@@ -24,7 +22,7 @@ parser.add_argument("-x", "--exe", dest="exe", metavar="NAME", nargs='?', defaul
 parser.add_argument("-c", "--csv_file_info", dest="csv_file_info", metavar="FILE", help="CSV file containing information about input pdb files (pdb;Protein;chains)")
 
 # Input cluster info if known (Molecular_cradle_utils_dendo)
-parser.add_argument("-cf", "--clusterfile", dest="clusterfile", metavar="FILE", help="CSV file conataining color code for clusters (pdb_chain;cluster)")
+parser.add_argument("-cf", "--clusterfile", dest="clusterfile", nargs='?', default=None, metavar="FILE", help="CSV file conataining color code for clusters (pdb_chain;cluster)")
 
 # Used linkage for the clustering. Can be "average" (default), "single", "complete", "ward"
 parser.add_argument("-l", "--linkage", dest="linkage", metavar="STRING", nargs='?', default="average", help='Used linkage for the clustering. Can be "average" (default), "single", "complete", "ward"')

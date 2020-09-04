@@ -164,7 +164,7 @@ class Cradle_step3:
             sys.exit("Exe not found")
         cmd = "%s %s" % (exe_sbl, cmd_f)
         os.system(cmd)
-        print(cmd)
+        #print(cmd)
 
     def bif_calculator(self):
         states, monomers, monomers_per_states = self.get_info_prot_states()
@@ -173,15 +173,15 @@ class Cradle_step3:
             newpath = 'intra_interfaces_%s' % state
             if not os.path.exists(newpath):
                 os.makedirs(newpath)      
-        files = self.load_pdb_files(self.m_options.m_pdbdir)
-        files.sort()
+        #files = self.load_pdb_files(self.m_options.m_pdbdir)
+        #files.sort()
 
         # prepare all needed information before launch interface calcul
         self.all_needed_info = []
         i = 0
         # loop over all the pdb files
-        for i in range(0, len(files)):
-            f = files[i][:-1] # [:-1] in order to remove '\n'
+        for i in range(0, len(self.files)):
+            f = self.files[i][:-1] # [:-1] in order to remove '\n'
             self.prep_run_info(f, monomers_per_states)
 
         pool = Pool()
@@ -335,6 +335,7 @@ class Cradle_step3:
         if self.m_options.m_verbose >= 1:
             print('Identifying pdbfile...')
         self.files = self.load_pdb_files(self.m_options.m_pdbdir)
+        self.files.sort()
         if self.m_options.m_verbose >= 1:
             print('PDB identification complete.')
             print('Read database information...')

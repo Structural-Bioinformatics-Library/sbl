@@ -11,8 +11,8 @@ from os.path import expanduser # Accessing environment variable
 from multiprocessing import Pool
 import itertools
 
-from SBL import Molecular_cradle_utils_distance_v2
-from Molecular_cradle_utils_distance_v2 import *
+from SBL import Molecular_cradle_utils_distance
+from Molecular_cradle_utils_distance import *
 from SBL import Molecular_cradle_utils_label_selection
 from Molecular_cradle_utils_label_selection import *
 from SBL import Molecular_cradle_utils_dendogram_v2
@@ -46,12 +46,6 @@ class Cradle_step2_3:
 
     def __init__(self, cradle_step2_2_options):
         self.m_options = cradle_step2_2_options
-
-        # my home dir
-        self.homedir = os.path.expanduser('~')
-
-        # map for spec files
-        self.spec_per_protein = {}
 
         # list domains
         self.domains = []
@@ -188,8 +182,7 @@ class Cradle_step2_3:
         df_correctness.to_csv(output_name, sep=';' , index = False)
 
 
-    def run(self):
-        
+    def run(self):        
         initial_path = os.getcwd()
         files = self.m_options.m_files
         
@@ -198,35 +191,29 @@ class Cradle_step2_3:
         
         ls_selected_cmd = 'find . -type f -name "subdomains_lrmsd_u.csv"'
         selected_subdomain_file = os.popen(ls_selected_cmd).readlines()
-        #print(selected_subdomain_file)
-        #sys.exit()
         
         # Write new spec file for selected subdomains
         new_specfiles = self.prepare_new_spec()
         
         self.get_domains_from_spec(new_specfiles)
 
-        #print(self.domains)
         
         correctness_all = []
         
-        # Compute distances for every subdomain
+        # For every subdomain
         for domain in self.domains:
             correctness_summary_of_one = [domain]
-            print(domain)
-            step_distance_1_options = Cradle_utils_distance_options(initial_path, domain, self.m_options.m_pdbdir, files, new_specfiles, self.m_options.m_specdir, self.m_options.m_info_pdb, self.m_options.m_exe_type, self.m_options.m_verbose)
-            step_distance_1 = Distance_calculator(step_distance_1_options)
-            step_distance_1.run()
-            #path = os.path.join(initial_path, domain)
+            # Compute distance
+            step_distance_3_options = Cradle_utils_distance_options(initial_path, domain, self.m_options.m_pdbdir, files, new_specfiles, self.m_options.m_specdir, self.m_options.m_info_pdb, self.m_options.m_exe_type, self.m_options.m_verbose)
+            step_distance_3 = Distance_calculator(step_distance_3_options)
+            step_distance_3.run()
+            
+            # Draw dendogram and measure correctness
             step1_analysis_dendogram_builder_options = Cradle_utils_dendogram_options(domain,self.m_options.m_cluster_file, self.m_options.m_linkage, self.m_options.m_verbose) #TODO rename
             step1_analysis_dendogram_builder = Dendogram_loader(step1_analysis_dendogram_builder_options) #TODO rename
             correctness_domain = step1_analysis_dendogram_builder.run()#TODO rename
 
             correctness_domain = ' '.join(correctness_domain) # to convert the list in a str
-
-            
-            
-            
             correctness_summary_of_one.append(correctness_domain)
             correctness_all.append(correctness_summary_of_one)
             

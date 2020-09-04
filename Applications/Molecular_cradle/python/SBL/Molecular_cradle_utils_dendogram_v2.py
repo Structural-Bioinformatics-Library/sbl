@@ -18,11 +18,12 @@ import pdb
 #i################################################################################
 
 class Cradle_utils_dendogram_options(object):
-        def __init__(self, path, cluster_file, linkage, verbose):
+        def __init__(self, path, cluster_file, linkage, verbose, corr_check):
             self.m_path = path           # directory containing PDB and csv files
             self.m_state_color_map_file = cluster_file
             self.m_linkage_type = linkage # for hier. clustering:  average, single, complete, ward
             self.m_verbose = verbose
+            self.m_corr_check = corr_check
 
 #i################################################################################
 # Class Matrix loader
@@ -152,11 +153,7 @@ class Dendogram_loader:
 
 
     def get_state_of_all_monomers(self, labels): #different version
-        #print(labels)
-        #sys.exit()
         self.state_map = self.read_check_color_map()
-        #print(self.state_map['PDB'])
-        #sys.exit()
         i = 0
         state_of_monomers_id = {}
         while i < len(labels):
@@ -165,28 +162,11 @@ class Dendogram_loader:
                 state_of_monomers_id[state] = [i]
             else:
                 state_of_monomers_id[state].append(i)
-            #if self.state_map['state'][i] not in state_of_monomers_id:
-                #state_of_monomers_id[self.state_map['state'][i]] = [i]
-            #else:
-                #state_of_monomers_id[self.state_map['state'][i]].append(i)
             i+=1
         return state_of_monomers_id
 
 
-#    def get_state_of_all_monomers(self): #different version
-#        self.state_map = self.read_check_color_map()
-#        state_of_monomers = {}
-#        i = 0
-#        while i < len(self.state_map['state']):
-#            if self.state_map['state'][i] not in state_of_monomers:
-#                state_of_monomers[self.state_map['state'][i]] = [self.state_map['PDB'][i]]
-#            else:
-#                state_of_monomers[self.state_map['state'][i]].append(self.state_map['PDB'][i])
-#            i+=1
-#        return state_of_monomers
-
     # semantic of labels: A,B,E: user defined;  X: used to notify an heterogeneous subtree
-
     def get_sub_fc(self, node, state_of_monomers, BHST):
         if node.is_leaf() == True:
             node_id = hierarchy.ClusterNode.get_id(node)
@@ -214,9 +194,7 @@ class Dendogram_loader:
 
             # union if heterogeneous; let us record the homogeneous subtree if any
             else: #elif len(side_set) == 2: # == the subtree is heterogeneous
-
                 if len(l_set)==1:
-
                         #msg = "adding %s  into %s" % ( l_list[0], l_list)
                         BHST[ l_list[0] ].append( l_list )
                         #BHST[ l_list[0] ] =  BHST[ l_list[0] ] + l_list
@@ -227,18 +205,8 @@ class Dendogram_loader:
                 # return a list of >1 label, which signs a heterogeneous subtree
                 return list(lr_set)
 
-
-    # build and plot the dendogram
-    def run_analysis(self, ltype, name):
-        self.df = pd.read_csv(name, delimiter='\t', index_col = 0)
-        self.distArray = ssd.squareform(self.df)
-        labels = list(self.df.columns.values)
-
-
-        #Launch clustering and tree
-        row_clusters = linkage(self.distArray, method=ltype)
-        rootnode, nodelist = hierarchy.to_tree(row_clusters, rd= True)
-
+    # check correctness of a clustering
+    def correctness_checker(self, labels, rootnode):
         # Finding the biggest homogeneous subtrees (BHST)
         self.state_of_monomers = self.get_state_of_all_monomers(labels) # dict with states as keys, list of monomer in that state as values
 
@@ -246,13 +214,11 @@ class Dendogram_loader:
         BHST = {}
 
         for k in iter(self.state_of_monomers.keys()):
-               BHST[k] = []
+            BHST[k] = []
 
         # call the following on the root
         last_list = self.get_sub_fc(rootnode, self.state_of_monomers, BHST)
-        #print(last_list)
 
-        #sys.exit()
         last_set = set(last_list)
         if len(last_set) == 1:
             BHST[list(last_set)[0]].append(last_list)
@@ -269,13 +235,26 @@ class Dendogram_loader:
                 if len(value[0]) <= 2:
                     all_correctness.append('C(%s)' % key)
 
-
-
         # Assigning cluster correctness:
         if len(all_correctness) == 0:
             all_correctness = ['E']
         elif len(all_correctness) == 3:
-            all_correctness = ['C']
+            all_correctness = ['C']      
+        return all_correctness
+
+
+    # build and plot the dendogram
+    def run_analysis(self, ltype, name):
+        self.df = pd.read_csv(name, delimiter='\t', index_col = 0)
+        self.distArray = ssd.squareform(self.df)
+        labels = list(self.df.columns.values)
+
+        #Launch clustering and tree
+        row_clusters = linkage(self.distArray, method=ltype)
+        rootnode, nodelist = hierarchy.to_tree(row_clusters, rd= True)
+
+        if self.m_options.m_corr_check == 'yes':
+            correctness = self.correctness_checker(labels, rootnode)
 
         #Generate dendrogram
         self.row_dendr = dendrogram(row_clusters, labels = labels, leaf_font_size = 4, color_threshold=0, above_threshold_color="grey")  # color_threshold = 0 to avoid coloring
@@ -333,9 +312,8 @@ class Dendogram_loader:
         if self.m_options.m_verbose >= 1:
             print('Dendogram %s dumped.' % ofn)
 
-        return all_correctness
-
-
+        if self.m_options.m_corr_check == 'yes':
+            return correctness
 
 
     def run(self):
@@ -351,17 +329,10 @@ class Dendogram_loader:
             loader = Matrix_loader(self.m_options.m_path, self.m_options.m_verbose)
             loader.load_from_directory(self.m_options.m_path, self.m_options.m_verbose)
 
-        correctness_summary_of_one = [self.m_options.m_path]
-
-        #correctness_per_folder = []
-        #correctness_all = []
-
         if self.m_options.m_verbose >= 1:
             print('Compute %s linkage and build dendogram...' % self.m_options.m_linkage_type)
-        correctness = self.run_analysis(self.m_options.m_linkage_type, self.ofname)
-
-        #correctness_summary_of_one.append(correctness_per_folder)
-        #correctness_all.append(correctness_summary_of_one)
-
-        return correctness
-        #self.summarize_correctness_result_in_csv(correctness_all)
+        analysis = self.run_analysis(self.m_options.m_linkage_type, self.ofname)
+        
+        if self.m_options.m_corr_check == 'yes':
+            return analysis
+        
