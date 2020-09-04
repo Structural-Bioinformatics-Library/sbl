@@ -71,7 +71,7 @@ class Project:
                     if self.options.tag in wmap:
                         wmap[self.options.tag] += 1
                     else:
-                        wmap[self.options.tag] = 0
+                        wmap[self.options.tag] = 1
 
                 # exit if we do not fix
                 if int(self.options.fix_level)==0:
