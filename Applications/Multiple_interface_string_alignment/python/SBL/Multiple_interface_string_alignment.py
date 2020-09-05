@@ -29,7 +29,7 @@ from Bio.SeqRecord import SeqRecord
 #                                               - p (str) : str between 1 and 5 for the occupancy-policy
 class MISA_preprocessor:
     
-    ## \name Parse the ifile
+    ## \name Constructions
     ## @{
     
     ## Default constructor
@@ -41,8 +41,30 @@ class MISA_preprocessor:
         self.vdir           = vdir # where to store/ look for vorlume output files
         self.run_vorlume    = run_vorlume # bool
         self.verbose        = verbose # int between 0 and 3 
-        self.p              = p # occupancy policy, str between '1' and '5'        
+        self.p              = p # occupancy policy, str between '1' and '5'    
+    
+    ## Handle the parsing from the ifile\, from the vorlume and from the intervor data
+    # Parse intervor output data if --no_intervor, otherwise intervor ouput data are (re)computed
+    def run(self):
+        file_specs, bound_pdb_complexes, unbound_pdb_complexes, pdb_id2path, windows = self.parse_txt()
+        self.extract_misa_chain_ids(file_specs)
+        windows = self.adapt_windows(windows)
+        if self.run_intervor:
+            if self.verbose in [1,3]:
+                print('running intervor')
+            self.run_intervor_calculation(file_specs, bound_pdb_complexes, pdb_id2path)
+        if self.run_vorlume:
+            if self.verbose in [1,3]:
+                print('running vorlume')
+            misa_id2intervor_partners = self.valid_vorlume_complexes(file_specs, bound_pdb_complexes, unbound_pdb_complexes)
+            self.run_vorlume_calculation(misa_id2intervor_partners, pdb_id2path)
+        self.parse_intervor_output(bound_pdb_complexes, pdb_id2path)
+        return file_specs, bound_pdb_complexes, pdb_id2path, windows
 
+    ## @}
+    ## \name Load Files
+    ## @{
+    
     ## Parse the ifile 
     # file_specs[('6yla', 'b')] = [('A', 'H', 'heavy', 'heavychain'), ('A', 'L', 'light', 'lightchain') ('spike', 'E', 'rbd', 'rbm')... ], with bound_status = 'b' (for 'bound') if there is more than one different intervor_partner (here 'spike' and 'A' on the corresponding line of ifile, and bound_status = 'u' otherwise.
     # bound_pdb_complexes['6yla'] = [{'antibody': 'HL', 'rbd' : 'E'},{'antibody': 'BC', 'rbd' : 'A'}...] (to handle cases when the same .pdb file contains several complexes)
@@ -123,7 +145,7 @@ class MISA_preprocessor:
             unbound_pdb_complexes[pdbid].append(new_pdb_complex)
         return file_specs, pdb_id2path, bound_pdb_complexes, unbound_pdb_complexes
     ## @}
-    ## \name Run Intervor and Vorlume
+    ## \name Internal Methods
     ## @{
 
     ## Run intervor on all bound PDB files
@@ -240,28 +262,7 @@ class MISA_preprocessor:
                 if self.verbose in [1,3]:
                     print(cmd)
                 os.system(cmd)
-            
-    ## @}
-    ## \name Run the parsing from all the input data
-    ## @{
 
-    ## Handle the parsing from the ifile\, from the vorlume and from the intervor data
-    # Parse intervor output data if --no_intervor, otherwise intervor ouput data are (re)computed
-    def run(self):
-        file_specs, bound_pdb_complexes, unbound_pdb_complexes, pdb_id2path, windows = self.parse_txt()
-        self.extract_misa_chain_ids(file_specs)
-        windows = self.adapt_windows(windows)
-        if self.run_intervor:
-            if self.verbose in [1,3]:
-                print('running intervor')
-            self.run_intervor_calculation(file_specs, bound_pdb_complexes, pdb_id2path)
-        if self.run_vorlume:
-            if self.verbose in [1,3]:
-                print('running vorlume')
-            misa_id2intervor_partners = self.valid_vorlume_complexes(file_specs, bound_pdb_complexes, unbound_pdb_complexes)
-            self.run_vorlume_calculation(misa_id2intervor_partners, pdb_id2path)
-        self.parse_intervor_output(bound_pdb_complexes, pdb_id2path)
-        return file_specs, bound_pdb_complexes, pdb_id2path, windows
     
     ## @}
 #######################################################################################

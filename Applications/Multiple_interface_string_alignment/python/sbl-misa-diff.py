@@ -15,7 +15,8 @@ import sys
 ##                       } 
 class Interface_comparator():
     
-    ## \name Initialization and reading of the specification file
+    # Initialization and reading of the specification file
+    ## \name Constructions
     ## @{
     
     ## Default constructor
@@ -23,6 +24,10 @@ class Interface_comparator():
         self.spec_file = args.specfile
         self.odir      = args.odir
         
+    ## @}
+    ## \name Load Files
+    ## @{
+    
     ## Read the spec file and infer if the interface was specified by the user or computed using the Voronoi Model
     def read_spec_file(self):
         self.chain_data = defaultdict(dict) # self.chain_data[i] = {'pdbid':..., 'chain':..., 'path_to_MISA_dir':..., 'bsa':{interface_resid : bsa}, 'interface':set([47, ...])} with i in {1,2}
@@ -87,7 +92,10 @@ class Interface_comparator():
             
         return chain_name, set(interface), residues_names
         
-        
+    ## @}
+    ## \name Basic Statistics
+    ## @{
+    
     ## Extract the data if the user provided the specification of a chain for which the MISA has been computed
     def extract_chain_data(self):
         for i in [0, 1]:
