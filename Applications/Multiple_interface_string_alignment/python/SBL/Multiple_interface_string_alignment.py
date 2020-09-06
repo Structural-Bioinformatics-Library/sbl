@@ -272,7 +272,7 @@ class MISA_preprocessor:
 ##                       }
 class Residue_mapping:
     
-    ## \name Init method
+    ## \name Constructions
     ## @{
     
     ## Default constructor
@@ -284,9 +284,11 @@ class Residue_mapping:
         self.new2old       = defaultdict(dict) # new2old[chain_name]{new_index:old_res_index}
         self.new_resids    = set([])
     
+    
     ## @}
-    ## \name Compute mapping from the old index to the new index
+    ## \name Basic Statistics
     ## @{
+    # Compute mapping from the old index to the new index
         
     ## Return the original numbering of a chain according to the PDB file
     def get_dic_sequence(self, pdbfile, chain_name):
@@ -347,10 +349,7 @@ class Residue_mapping:
                 self.new_resids.add((' ', i, ' '))
         self.new_resids = sorted(list(self.new_resids))
 
-    ## @}
-    ## \name Compute MSA using Clustal Omega
-    ## @{
-    
+    # Compute MSA using Clustal Omega
     
     ## Compute the MSA using Clustal Omega
     def compute_MSA(self, MISA_id, chains_to_map):
@@ -401,7 +400,7 @@ class Residue_mapping:
 ##                       }
 class Chain_instances:
     
-    ## \name Gather the sequences
+    ## \name Constructions
     ## @{
     
     ## Default constructor
@@ -441,7 +440,7 @@ class Chain_instances:
         return header
     
     ## @}
-    ## \name Apply the reindexing of the chain to the chain instance
+    ## \name Basic Statistics
     ## @{
     
     ## Convert the indexing from the chain instances from the original numbering to the new numbering
@@ -466,7 +465,7 @@ class Chain_instances:
 ##                       }
 class Interface_oneside:
     
-    ## \name Init method
+    ## \name Constructions
     ## @{
     
     ## Default constructor
@@ -476,11 +475,8 @@ class Interface_oneside:
         self.extreme_indexes_per_chain = {} # extreme_indexes_per_chain[chain_name] = (min_idx, max_idx) : extreme indexes of the interface, in original numbering
         self.verbose                   = verbose
     
-    ## @}
-    ## \name Extract interface and extreme indexes
-    ## @{
-    
-    
+    #  Extract interface and extreme indexes
+
     ## Extract the interface of one chain and record the extreme indexes of its interface for display purpose
     def compute_interface(self, pdbid, chain, chain_name):
         res_index, res_names = self.extract_interface(pdbid, chain)
@@ -507,15 +503,17 @@ class Interface_oneside:
             sys.exit()
         return res_index, res_names
         
+    
+    ## @}
+    ## \name Basic Statistics
+    ## @{
             
     ## Return the min and max index according to the old numbering
     def get_raw_extreme_indexes(self):
         all_min_indexes, all_max_indexes = list(zip(*self.extreme_indexes_per_chain.values()))
         return min(all_min_indexes), max(all_max_indexes)
     
-    ## @{
-    ## \name Apply the reindexing of the chain to the Interface oneside
-    ## @{
+    # Apply the reindexing of the chain to the Interface oneside
     
     ## Return the min and max index according to the new numbering
     def get_mapped_extreme_indexes(self, residue_mapping):
@@ -545,14 +543,18 @@ class Interface_oneside:
 ##                       }
 class Interface_strings:
     
-    ## \name Internal methods
+    ## \name Constructions
     ## @{
     
     ## Default constructor
     def __init__(self, verbose):
         self.i_string = defaultdict(dict) # Dict of dict i_string[chain_name][k] = One-letter code for the amino acid if the k-th amino acids from the chain i is part of the interface, dash otherwise
         self.verbose  = verbose
-        
+    
+    ## @}
+    ## \name Internal Methods
+    ## @{
+    
     ## Test the identity in the display of two chains
     def is_equal(self, chain_name_1, chain_name_2):
         for old_res_index in self.i_string[chain_name_1].keys():
@@ -569,7 +571,7 @@ class Interface_strings:
 ##                       }
 class Interface_pool:
     
-    ## \name Init method
+    ## \name Constructions
     ## @{
     
     ## Default constructor
@@ -597,7 +599,9 @@ class Interface_pool:
 ##                       }
 class MISA:
     
-    ## \name Initialization of the MISA which updates the different fields whenever a new chain is added
+    # Initialization of the MISA which updates the different fields whenever a new chain is added
+    
+    ## \name Constructions
     ## @{
     
     ## Default constructor
@@ -662,7 +666,7 @@ class MISA:
                 print('new max index for %s' % self.header['name'][-1], max_id)
     
     ## @}
-    ## \name Process the MISA
+    ## \name Internal Methods
     ## @{
     
     ## Compute the extreme indexes which are the minimum from the minimum index of each chain and the maximum of the maximum index of each chain
@@ -849,7 +853,7 @@ class MISA:
 ##                            Gather the different chains by MISA id and run the processing of each of them.
 ##                       }
 class MISA_constructor:
-    ## \name Init method
+    ## \name Constructions
     ## @{
     
     ## Default constructor
@@ -866,7 +870,7 @@ class MISA_constructor:
         self.all_MISA_ids               = [] # ['rbd', 'ace2']
 
     ## @}
-    ## \name Processing methods
+    ## \name Internal methods
     ## @{
     
     ## Gather all the chain by the relevant MISA id 
