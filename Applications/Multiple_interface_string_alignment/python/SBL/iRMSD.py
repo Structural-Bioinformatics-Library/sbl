@@ -26,7 +26,7 @@ from Bio.PDB import *
 # inspired from https://biopython.org/DIST/docs/api/Bio.PDB.Dice-pysrc.html#ChainSelector
 # To filter the atoms from the new .pdb file
 
-##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::iRMSD::ResSelector,
+##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL:: Multiple_interface_string_alignment::ResSelector,
 ##                            Filter only the residues at the interface.,
 ##                            Returns 1 if the residue is accepted and 0 otherwise.
 ##                       }
@@ -37,7 +37,7 @@ from Bio.PDB import *
 #                              - shared_interface_resids (list of int) List of the indexes from the residues at the interface (example : [417, 420 ...]
 
 class ResSelector:
-    ## \name Selectors
+    ## \name Constructions
     ## @{
     
     ## Initialize the constraints 
@@ -73,7 +73,7 @@ class ResSelector:
     ## @}   
     
 ###################################$$$$$$$$$$$$$$$$$$$$$$$$$$$$$####
-##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::iRMSD::Plot_tools,
+##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL:: Multiple_interface_string_alignment::Plot_tools,
 ##                            Plotting tools for the iRMSD.,
 ##                            Helper methods to create and record the dendrograms and the heatmaps.
 ##                       }
@@ -85,7 +85,7 @@ class ResSelector:
 #                              - method : any of scipy hierarchical clustering method, default is 'average'
 class Plot_tools:
 
-    ## \name Helper methods 
+    ## \name Internal Methods 
     ## @{
 
     
@@ -140,7 +140,7 @@ class Plot_tools:
 
 ####################################################################
 
-##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::iRMSD::Extract_shared_PDB_interface,
+##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL:: Multiple_interface_string_alignment::Extract_shared_PDB_interface,
 ##                            Creates a PDB file with the interface atoms shared by each chain of the pair.,
 ##                            It allows to define a one to one mapping between the atoms of the two chains in order to compute their iRMSD.
 ##                       }
@@ -153,7 +153,7 @@ class Plot_tools:
 #                              - PDB files in the repository rdir
 class Extract_shared_PDB_interface:
     
-    ## \name Init method
+    ## \name Constructions
     ## @{
     
     ## Initialize the parser and create the output directory
@@ -166,24 +166,8 @@ class Extract_shared_PDB_interface:
             if not os.path.exists(dirs): os.system("mkdir %s" % dirs)
         self.p               = PDBParser(PERMISSIVE=1,QUIET=True)
         self.verbose         = verbose
-    
-    ## @}
-    ## \name Filter the residues to keep
-    ## @{
-
-    ## Filter the shared residues at the interface:
-    def filter_shared_interface(self):
-        shared_interface_resids = {self.pair_of_chains[0]:[], self.pair_of_chains[1]:[]} # A dictionnary containing for each chain the old_index of the residues at the shared interface
-        for new_resid in self.MISA.interface_pool.P.keys():
-            if (new_resid in self.MISA.residue_mapping.new2old[self.pair_of_chains[0]].keys()) and (new_resid in self.MISA.residue_mapping.new2old[self.pair_of_chains[1]].keys()): # If the residue is part of both chain interfaces:
-                shared_interface_resids[self.pair_of_chains[0]].append(self.MISA.residue_mapping.new2old[self.pair_of_chains[0]][new_resid])
-                shared_interface_resids[self.pair_of_chains[1]].append(self.MISA.residue_mapping.new2old[self.pair_of_chains[1]][new_resid])
-        return shared_interface_resids
-    
-    ## @}
-    ## \name Create the PDB files 
-    ## @{
-
+        
+        
     ## Create one pdb file with the old numbering
     def write_interface_PDB_file(self, chain_name, shared_interface_resids):
         parser    = PDBParser(QUIET=True,PERMISSIVE=True)
@@ -232,12 +216,26 @@ class Extract_shared_PDB_interface:
             new_ofile = self.renumber_interface_PDB_file(chain_name, ofile)
             pair_of_files.append(new_ofile)
         return pair_of_files
-        
+    
+    
+    ## @}
+    ## \name Basic Statistics
+    ## @{
+
+    ## Filter the shared residues at the interface:
+    def filter_shared_interface(self):
+        shared_interface_resids = {self.pair_of_chains[0]:[], self.pair_of_chains[1]:[]} # A dictionnary containing for each chain the old_index of the residues at the shared interface
+        for new_resid in self.MISA.interface_pool.P.keys():
+            if (new_resid in self.MISA.residue_mapping.new2old[self.pair_of_chains[0]].keys()) and (new_resid in self.MISA.residue_mapping.new2old[self.pair_of_chains[1]].keys()): # If the residue is part of both chain interfaces:
+                shared_interface_resids[self.pair_of_chains[0]].append(self.MISA.residue_mapping.new2old[self.pair_of_chains[0]][new_resid])
+                shared_interface_resids[self.pair_of_chains[1]].append(self.MISA.residue_mapping.new2old[self.pair_of_chains[1]][new_resid])
+        return shared_interface_resids
+    
 
     ## @}
     
 
-##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::iRMSD::Compute_interface_lRMSD,
+##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL:: Multiple_interface_string_alignment::Compute_interface_lRMSD,
 ##                            Compute the interface lRMSD for each pair of chain of a MISA.,
 ##                            Create an alignment matrix\, a distance matrix and the associated dendrogram showing the hierarchical clustering of the structure according to the lRMSD.
 ##                       }
@@ -257,7 +255,7 @@ class Extract_shared_PDB_interface:
 
 class Compute_interface_lRMSD:
     
-    ## \name Initialization and reading of the .PDB files
+    ## \name Constructions
     ## @{
     
     ## Initialization and creation of mandatory output repositories
@@ -282,7 +280,7 @@ class Compute_interface_lRMSD:
 
 
     ## @}
-    ## \name Compute and display lRMSD for pair of files 
+    ## \name Basic Statistics
     ## @{
     
     ## Compute lRMSD for a pair of files
@@ -373,7 +371,7 @@ class Compute_interface_lRMSD:
 
 ##################################################################################
 
-##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::iRMSD::Create_And_Compute_iRMSD,
+##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL:: Multiple_interface_string_alignment::Create_And_Compute_iRMSD,
 ##                            Main class to compute the iRMSD for one MISA.,
 ##                            Handle the call to the different sub classes.
 ##                       }
@@ -386,7 +384,7 @@ class Compute_interface_lRMSD:
 #                              - verbose (int) : verbosity (int) between 0 and 3
 
 class Create_And_Compute_iRMSD:
-    ## \name Global run
+    ## \name Constructions
     ## @{
     
     ## Initialize the class
@@ -409,6 +407,9 @@ class Create_And_Compute_iRMSD:
                     print(cmd)
                 os.system(cmd)
 
+    ## @}
+    ## \name Internal Methods
+    ## @{
     
     ## Compute the lRMSD for each pair of chain of the MISA
     def extract_interface_and_compute_lRMSD_all_pairs(self):
