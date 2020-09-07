@@ -12,7 +12,8 @@ from PALSE import *
 ##                            Possibility of dividing the BSA analysis between a list of specified residues and the remaining residues.
 ##                       } 
 class BSA_analyzer():
-    ## \name Initialization and reading of the specification file
+    # Initialization and reading of the specification file
+    ## \name Constructions
     ## @{
     
     ## Default constructor
@@ -21,7 +22,11 @@ class BSA_analyzer():
         self.xml_bsa_file  = os.path.split(args.xmlfile)[1]
         self.idir          = os.path.split(args.xmlfile)[0]
         self.odir          = args.odir
-
+    
+    ## @}
+    ## \name Load Files
+    ## @{
+    
     ## Read the specification file if one was provided
     def read_spec_file(self):
         self.bsa_listed_resids = defaultdict(dict) # To record the BSA of the residues in the provided list in the specfile 
@@ -93,7 +98,11 @@ class BSA_analyzer():
                     except:
                         if bsa_resid >= 0.001:
                             self.bsa_other_resids[intrvr_part][chain][res_id] = bsa_resid
-                        
+        
+        
+    ## @}
+    ## \name Basic Statistics
+    ## @{
 
     ## Compute different statistics on the BSA such as the BSA for each residue or for each chain
     def compute_stats(self):
