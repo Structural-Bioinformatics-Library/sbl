@@ -228,8 +228,7 @@ The programs \latex{\sblrmsdcombprotkpax} and
 \sbl_program_option{--domain-labels, Spec. file defining the subdomain labels}
 \sbl_program_option{--chains, Which chains to load}
 \sbl_program_option{-d, Output directory}
-\sbl_program_option{--allow-incomplete-chains, Load the polypeptide chains even
-if they are incomplete}
+\sbl_program_option{--allow-incomplete-chains, Load the polypeptide chains even if they are incomplete}
 \sbl_program_option{-p, Set oocupancy policy}
 \sbl_end{options}
 
@@ -340,14 +339,12 @@ The corresponding options are the following ones:
 
 \sbl_begin{options}
 \sbl_program_options_header{\eql{\sblrmsdcombprotkpax}}
-\sbl_program_option{--chain-mapping, The mapping between the chains which should
-be compared}
+\sbl_program_option{--chain-mapping, The mapping between the chains which should be compared}
 \sbl_end{options}
 
 \sbl_begin{options}
 \sbl_program_options_header{\eql{\sblrmsdcombprotapurva}}
-\sbl_program_option{--chain-mapping, The mapping between the chains which should
-be compared}
+\sbl_program_option{--chain-mapping, The mapping between the chains which should be compared}
 \sbl_end{options}
 
 
@@ -457,7 +454,7 @@ atom \eql{b_j} from \eql{\motifbcc{i}} matched with atom \eql{a_j} from
 \sbl_begin{definition}
 The  <em> edge weighted </em> \eql{\lrmsdew} of the i-th c.c.  of the motif graph is defined by
 \anchor eq-lrmsded
-\f{align}
+\f{align}{
 \lrmsdew{\motifacc{i}}{\motifbcc{i}}
 &= \min_{g\in SE(3)}  \sqrt{\frac{1}{e_i} \sum_{j=1}^{e_i}  \vvnorm{a_j - g(b_j)}^2 }
 \f}

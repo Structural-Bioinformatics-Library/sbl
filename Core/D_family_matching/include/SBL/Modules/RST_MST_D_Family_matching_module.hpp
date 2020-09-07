@@ -176,10 +176,10 @@ namespace SBL
       //! \copydoc SBL::Modules::Module_base::is_runnable
       inline bool is_runnable() const;
 
-      //! \copydoc SBL::Module_base::Module_base::add_options
+      //! \copydoc SBL::Modules::Module_base::add_options
       inline boost::program_options::options_description add_options(void)const;
 
-      //! \copydoc SBL::Module_base::Module_base::check_options
+      //! \copydoc SBL::Modules::Module_base::check_options
       inline bool check_options(std::string& message)const;
 
       //! \copydoc SBL::Modules::Module_base::statistics

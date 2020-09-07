@@ -15,7 +15,7 @@ import pdb
 
 class MISA_mix:
     
-    ## \name Init method
+    ## \name Constructions
     ## @{
     
     ## Default constructor
@@ -28,6 +28,9 @@ class MISA_mix:
         self.m       = [] # MISA_id to mix ['RBD-1', 'RBD-2', ...]
         self.c       = [] # coloring to display ['BSA',...]
     
+    ## @}
+    ## \name Load Files
+    ## @{
     
     ## Parse the input file and create the corresponding combined figure
     def run(self):
@@ -110,6 +113,9 @@ class MISA_mix:
         for tag in html_data_from_file.keys():
             self.mixed_html[tag] = "".join(html_data_from_file[tag]) # Record the unified strings
             
+    ## @}
+    ## \name Basic Statistics
+    ## @{
     
     ## Create the mixed fig by combining the different colored MISA and adding the legend
     def create_mixed_fig(self):

@@ -12,7 +12,7 @@ import pickle
 
 
 ######################################################################
-##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::Colored_MISA::Colored_MISA,
+##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::Multiple_interface_string_alignment::Colored_MISA,
 ##                            Store a MISA and its associated ColorEngine.,
 ##                            Only a container.
 ##                       }
@@ -23,7 +23,7 @@ class Colored_MISA:
 #                              - MISA : instance of MISA.MISA
 #                              - color_engine : instance of mce.X_color_engine (with X one of the coloring  methods : SSE\, B_factor\, BSA\, Delta_ASA)
 
-    ## \name Initialization
+    ## \name Constructions
     ## @{
     
     ## Default constructor
@@ -44,14 +44,14 @@ class Colored_MISA:
 #                              - pdb_id2path : (dict) maps the pdbid to the corresponding file path (for example pdb_id2path['6lzg'] = '../data/6lzg.pdb')
 #                              - normalize_b_factor : (int) the normalization to apply for the B-factor coloring
 
-##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::Colored_MISA::cMISA_constructor ,
-##                            Construct all the colored MISA (cMISA),
+##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::Multiple_interface_string_alignment::cMISA_constructor ,
+##                            Construct all the colored MISA (cMISA).,
 ##                            Construct from each MISA one colored MISA (cMISA) per ColorEngine (SSE\, BSA\, Delta ASA\, B factor).
 ##                       }
 
 class cMISA_constructor: # Construct from each MISA one colored MISA (cMISA)
 
-    ## \name Initialize the constructor\, including the different color_engine_parsers
+    ## \name Constructions
     ## @{
     
     ## Initialize with the MISA and the several ColorEngine Parser
@@ -70,9 +70,7 @@ class cMISA_constructor: # Construct from each MISA one colored MISA (cMISA)
         #self.color_engine_parsers = [SSE_parser, BSA_parser, Delta_ASA_parser, B_factor_parser]
         self.all_cMISA                 = [] # To record the newly created colored MISA
 
-    ## @}
-    ## \name Create the cMISA\, store them and record the BSA
-    ## @{
+    # Create the cMISA store them and record the BSA
 
     ## Record the BSA of each chain in the odir directory
     def record_BSA(self, BSA_MISA):
@@ -111,7 +109,7 @@ class cMISA_constructor: # Construct from each MISA one colored MISA (cMISA)
 #                              - bool_legend : (bool) if True (default), the legend will be displayed.
 
 
-##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::Colored_MISA::cMISA_recorder ,
+##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::Multiple_interface_string_alignment::cMISA_recorder ,
 ##                            Record all the colored MISA.,
 ##                            Create the different output files and associated figures to record the MISA.
 ##                       }
@@ -119,7 +117,7 @@ class cMISA_constructor: # Construct from each MISA one colored MISA (cMISA)
 
 class cMISA_recorder: # Create the output files to record all the cMISA
 
-    ## \name Initialization and run
+    ## \name Constructions
     ## @{
     
     ## Default constructor
@@ -134,52 +132,6 @@ class cMISA_recorder: # Create the output files to record all the cMISA
         self.all_coloring_displays = defaultdict(dict) # A dict, indexed by the MISA_id and containing a dict for each coloring, which is used to create the global .html file containing all the colorings for each MISA_id : self.all_coloring_displays['SARS-CoV-1-RBD'] = {'header' = 'header, 'ender' = ender, 'SSE_coloring' = SSE_coloring, ...} Each value of this sub-dictionary is a string.
     
     
-    ## Gather the chains with the same representation to lighten the display and create all the output files
-    def run(self):
-        for cMISA in self.all_cMISA:
-            self.gather_equal_chain_by_cMISA(cMISA)
-            self.create_single_coloring_output_files(cMISA)
-        self.create_all_coloring_output_files()
-
-    ## @}
-    ## \name Helper methods
-    ## @{
-
-    ## Round up an index to the nearest upper ten index
-    @staticmethod
-    def roundupperten(x):
-        return x if x % 10 == 0 else x + 10 - x % 10
-
-    
-    ## Return the residue index rounded to the nearest upper ten index
-    def get_ten_resid(self, cMISA, resid):
-        ten_resid = (' ', self.roundupperten(resid[1]), ' ')
-        return ten_resid
-
-
-    ## Identify the chains with identical display and associate to each group thus constituted a representant chain
-    # They are recorded in cMISA.equal_chains as follows : {representant_chain_name : [names, from, all, identical, chains]}
-    def gather_equal_chain_by_cMISA(self, cMISA):
-        cMISA.equal_chains = defaultdict(list)
-        all_chain_names = [chain_name for chain_name in cMISA.MISA.header['name']]
-        for pair in itertools.combinations(all_chain_names,2):
-            # As all chains is ordered, and as itertools.combinations preserves the order
-            # we don't need to construct an union-find structure, but just to take as representant_chain the chain whose chain_name = pair[0]
-            if cMISA.MISA.interface_string.is_equal(pair[0], pair[1]): # If they have the same representation
-                cMISA.equal_chains[pair[0]].append(pair[1])
-
-
-    ## Return the index in string mode
-    def get_index_str(self, cMISA, res_index):
-        if res_index[2] == ' ':
-            return str(res_index[1])
-        else:
-            return str(res_index[1]) + res_index[2]
-        
-    ## @}
-    ## \name Create the output files
-    ## @{
-
     ## Create a html file in the odir directory from a title and a list of html Istrings
     def create_html(self, output_directory, title, html_list):
         with open("%s/%s.html" % (output_directory, title), 'w') as html_file:
@@ -261,16 +213,6 @@ class cMISA_recorder: # Create the output files to record all the cMISA
 
         # Then create the new pdf and html files
         self.generate_html_pdf(cMISA, dic_between_space, len_align)
-
-
-    ## Return the number of resids included between a pair of indexes
-    def get_number_of_resids_between(self, cMISA, begin_resid, end_resid):
-        # Include begin_resid, exclude end_resid
-        nb_resids_inbetween = 0
-        for resid in cMISA.MISA.residue_mapping.new_resids:
-            if resid >= begin_resid and resid < end_resid:
-                nb_resids_inbetween += 1
-        return nb_resids_inbetween
 
 
     ## Display a block of Istring alignment from a beginning index up to an end index
@@ -409,6 +351,58 @@ class cMISA_recorder: # Create the output files to record all the cMISA
             html_all_coloring.append(self.all_coloring_displays['ender'])
             title = "%s-%s" % (MISA_id, self.all_coloring_displays['prefix'])
             self.create_html(self.odir, title, html_all_coloring)
+    
+    ## Gather the chains with the same representation to lighten the display and create all the output files
+    def run(self):
+        for cMISA in self.all_cMISA:
+            self.gather_equal_chain_by_cMISA(cMISA)
+            self.create_single_coloring_output_files(cMISA)
+        self.create_all_coloring_output_files()
+
+    ## @}
+    ## \name Internal Methods
+    ## @{
+
+    ## Round up an index to the nearest upper ten index
+    @staticmethod
+    def roundupperten(x):
+        return x if x % 10 == 0 else x + 10 - x % 10
+
+    
+    ## Return the residue index rounded to the nearest upper ten index
+    def get_ten_resid(self, cMISA, resid):
+        ten_resid = (' ', self.roundupperten(resid[1]), ' ')
+        return ten_resid
+
+
+    ## Identify the chains with identical display and associate to each group thus constituted a representant chain
+    # They are recorded in cMISA.equal_chains as follows : {representant_chain_name : [names, from, all, identical, chains]}
+    def gather_equal_chain_by_cMISA(self, cMISA):
+        cMISA.equal_chains = defaultdict(list)
+        all_chain_names = [chain_name for chain_name in cMISA.MISA.header['name']]
+        for pair in itertools.combinations(all_chain_names,2):
+            # As all chains is ordered, and as itertools.combinations preserves the order
+            # we don't need to construct an union-find structure, but just to take as representant_chain the chain whose chain_name = pair[0]
+            if cMISA.MISA.interface_string.is_equal(pair[0], pair[1]): # If they have the same representation
+                cMISA.equal_chains[pair[0]].append(pair[1])
+
+
+    ## Return the index in string mode
+    def get_index_str(self, cMISA, res_index):
+        if res_index[2] == ' ':
+            return str(res_index[1])
+        else:
+            return str(res_index[1]) + res_index[2]
+    
+
+    ## Return the number of resids included between a pair of indexes
+    def get_number_of_resids_between(self, cMISA, begin_resid, end_resid):
+        # Include begin_resid, exclude end_resid
+        nb_resids_inbetween = 0
+        for resid in cMISA.MISA.residue_mapping.new_resids:
+            if resid >= begin_resid and resid < end_resid:
+                nb_resids_inbetween += 1
+        return nb_resids_inbetween
 
     ## @}
 

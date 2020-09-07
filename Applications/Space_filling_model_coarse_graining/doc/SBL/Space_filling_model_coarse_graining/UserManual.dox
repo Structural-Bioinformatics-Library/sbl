@@ -58,8 +58,8 @@ atoms.
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 Our algorithms are of special interest to coarse grain a molecular
-geometric model \sbl_eql{S} represented by its \sbl_ref{def-SAS-model,
-solvent accessible model}.  In this context, we actually provide
+geometric model \sbl_eql{S} represented by its \sbl_ref{def-SAS-model, solvent accessible model}.  
+In this context, we actually provide
 several alternatives:
 
 
@@ -120,11 +120,10 @@ This section describes how to use the program \latex{\ballcovorET}.
 \subsection sec-ballcovor-using-balls-prereqs Pre-requisites: Volumetric Approximation Schemes
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-To present the user's workflow, we specify more carefully the
+To present the workflow, we specify more carefully the
  <em>geometric approximation</em> schemes introduced in 
 \cite cazals2014greedy to approximate a collection of balls by a smaller
- set of balls (Fig. \sbl_ref{fig-1fin-montage-v2, Geometric
- approximations}).
+ set of balls (Fig. \sbl_ref{fig-1fin-montage-v2, Geometric approximations}).
 
 The following pieces of notation are used in the sequel: if
  \sbl_eql{\calX} refers to a collection of balls, \sbl_eql{\domain{\calX}}
@@ -379,10 +378,9 @@ The main ingredients of the inner approximation are as follows
 \sbl_eql{\calC} associated with the medial axis transform of the
 domain \sbl_eql{\domainO} -- see package
 \sbl_ref_package{Union_of_balls_medial_axis_3}, and defining a
-covering of \sbl_eql{\domainO}, that is, one has \sbl_eql{\domainO =
-\domainC}. It is important to note that in general, the set
-\sbl_eql{\calC} is different from the set of input balls
-\sbl_eql{\calO}.
+covering of \sbl_eql{\domainO}, that is, one has \sbl_eql{\domainO = \domainC}. 
+It is important to note that in general, the set
+\sbl_eql{\calC} is different from the set of input balls \sbl_eql{\calO}.
 
 \li The algorithm consists of iteratively selecting from
 \sbl_eql{\calC} the ball providing the best volume increment --- a
@@ -471,7 +469,8 @@ cover of the input domain.
 \sbl_comment{
 The computation of the expansion radii without computing the partition
 of the boundary of the input object induced by the Apollonius Voronoi
-diagram is presented in section \ref sec-ballcovor-algos-expansion-radii.}
+diagram is presented in section \ref sec-ballcovor-algos-expansion-radii.
+}
 
 The class T_Space_filling_model_coarse_graining_outer_cover
 implements this computation without computing the partition of the
@@ -541,7 +540,7 @@ connectivity of \sbl_eql{\domainS}, as explained in section ???
 // Outer approximation
 
 -- Mesh the domains \sbl_eql{\domainOB} and \sbl_eql{\domainSB} with precision 
-\sbl_eql{\eps_M}, using the \sbl_eql{\codec{Mesher\_3}} mesher from the CGAL library}
+\sbl_eql{\eps_M}, using the \sbl_eql{\codec{Mesher\_3}} mesher from the CGAL library.
 
 -- Compute the expansion radii of the balls in the selection
 \sbl_eql{\calS}, as specified in section \ref sec-ballcovor-algos-outer
