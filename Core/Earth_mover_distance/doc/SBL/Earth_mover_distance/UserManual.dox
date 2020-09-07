@@ -290,9 +290,7 @@ respectively geared towards the flow and the cost:
 \f{equation}{
 \begin{cases}
 \ratiosymFlow =
-\frac{ \min(\flowAemdccc(A, B), \flowAemdccc(B, A)) }
-{
-\max(\flowAemdccc(A, B), \flowAemdccc(B, A))}
+\frac{ \min(\flowAemdccc(A, B), \flowAemdccc(B, A)) }{\max(\flowAemdccc(A, B), \flowAemdccc(B, A))}
 ,\\ \\
 \ratiosymCost =
 \frac{ \min(\costAemdccc(A, B), \costAemdccc(B, A)) }
