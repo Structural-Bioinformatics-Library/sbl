@@ -157,6 +157,9 @@ class SBL_package_doc_manager:
             # the name '\_linebr' supplied as the argument of the \class, \struct, \union, or \include command is not an input file
             if re.search("linebr", line):
                 continue
+            if re.search("DEBUG: FC_WEIGHT", line):
+                continue
+
             lines_filtered += line
         fp_filtered.write(lines_filtered)
         fp.close()
