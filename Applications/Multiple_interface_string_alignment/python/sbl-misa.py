@@ -14,7 +14,7 @@ from SBL import iRMSD as irmsd
 
 class MISA_project:
     
-    ## \name Init method
+    ## \name Constructions
     ## @{
     
     ## Default constructor
@@ -50,7 +50,7 @@ class MISA_project:
 
 ############### Global run
     
-    ## \name Global run
+    ## \name Internal Methods
     ## @{
     
     ## Handle the call to each function
