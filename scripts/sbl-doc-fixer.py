@@ -21,16 +21,67 @@ class Project:
 
     def __init__(self, options):
         self.options = options
+        self.sbl = getenv_or_die("SBL_DIR")
 
     def run(self):
 
         if not self.options.ifname:
             self.options.ifname = "%s/share/doc/SBL/doxy.err" % getenv_or_die("SBL_DIR_DOC")
 
-        self.run_count_or_fix()
+        if self.options.braces:
+            self.count_braces()
+        else:
+            self.run_count_or_fix()
+
+    def count_chars_in_file(self, ifname, achar):
+
+        n = 0
+        with open(ifname)  as fp:
+            for line in fp:
+                for word in line.split():
+                    for letter in list(word):
+                        if letter == achar:
+                            n+= 1
+        return n
+
+    def count_braces(self):
+        find_cmd = "find %s -name \"*.dox\"" % self.sbl
+        dox_files = os.popen(find_cmd).readlines()
+
+        print( ("Num dox files found:%d") % len(dox_files))
+        nfound = 0
+        num_errors = 0
+
+        for ifile in dox_files:
+            cmd_left = "grep \"{\" %s | wc -l" % ifile.rstrip()
+            left = os.popen(cmd_left).readlines()[0]; a = int(left)
+
+            cmd_right = "grep \"}\" %s | wc -l" % ifile.rstrip()
+            right = os.popen(cmd_right).readlines()[0]; b = int(right)
+
+            doxfile = os.path.split(ifile)[1]
+
+            a = self.count_chars_in_file(ifile.rstrip(), '{')
+            b = self.count_chars_in_file(ifile.rstrip(), '}')
+
+            if a != b:
+                num_errors += 1
+                print(ifile.rstrip(), a,b)
+
+                # no editing of files
+                if int(self.options.fix_level)==0:
+                    continue
+
+                if self.options.nmax and (nfound>=int(self.options.nmax)):
+                     print( ("Files with errors: %d") % num_errors)
+                     sys.exit()
+
+                nfound += 1
+                cmd = "emacs %s" % ifile.rstrip()
+                os.system(cmd)
+        print( ("Files with errors: %d") % num_errors)
 
     def run_count_or_fix(self):
-        sbl = getenv_or_die("SBL_DIR")
 
         # typical error
         # /home/fcazals/projects/proj-soft/sbl-doc/share/doc/SBL/src/Conformational_ensemble_analysis/Conformational_ensemble_analysis_traits.hpp:63: warning: the name '\ilinebr' supplied as the argument of the \class, \struct, \union, or \include command is not an input file
@@ -91,7 +142,7 @@ class Project:
                     sys.exit()
 
                 # finally: let us work on the files in which the warning is present
-                find_cmd = "find %s -name %s" % (sbl, fname)
+                find_cmd = "find %s -name %s" % (self.sbl, fname)
                 files_found = os.popen(find_cmd).readlines()
                 nfound += 1
 
@@ -135,6 +186,9 @@ parser.add_option("-t", dest="tag", help="Tag characterizing a warning to focus 
 parser.add_option("-x", dest="fix_level", default="0", help="Fix level for input files. 0: no fix: 1;print files to fix; 2:open them; generally used with option -s and -t")
 parser.add_option("-s", dest="suffix", help="File suffix to focus on certain files; not set by default")
 parser.add_option("-n", dest="nmax", help="Num max of files to process")
+
+parser.add_option("-b", action="store_true", dest="braces", default=False, help="Count braces")
+
 
 (options, args) = parser.parse_args()
 proj = Project(options)
