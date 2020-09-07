@@ -33,16 +33,34 @@ class Project:
         else:
             self.run_count_or_fix()
 
-    def count_chars_in_file(self, ifname, achar):
+    def count_braces_in_file(self, ifname):
 
-        n = 0
-        with open(ifname)  as fp:
-            for line in fp:
-                for word in line.split():
-                    for letter in list(word):
-                        if letter == achar:
-                            n+= 1
-        return n
+        # record lines for which #{ !=  #}
+        buffer = []
+
+        n_total = 0
+        num_lines_with_mismatch = 0
+        if os.path.exists(ifname):
+            with open(ifname)  as fp:
+                for line in fp:
+                    n_line = 0
+                    for word in line.split():
+                        for letter in list(word):
+                            if letter == '{':
+                                n_line += 1; n_total += 1
+                            if letter == '}':
+                                n_line -= 1; n_total -= 1
+                    # found a line with mismatch
+                    if n_line != 0:
+                        buffer.append(line)
+
+        # dump buffer of lines iff there is a mismatch for the total number of { and }
+        if n_total != 0:
+            print(("\n\n========== File %s has a mismatch number %s" % (ifname,n_total)))
+            for line in buffer:
+                print(line.rstrip())
+            print("done\n")
+        return n_total
 
     def count_braces(self):
         find_cmd = "find %s -name \"*.dox\"" % self.sbl
@@ -53,20 +71,13 @@ class Project:
         num_errors = 0
 
         for ifile in dox_files:
-            cmd_left = "grep \"{\" %s | wc -l" % ifile.rstrip()
-            left = os.popen(cmd_left).readlines()[0]; a = int(left)
+            #doxfile = os.path.split(ifile)[1]
 
-            cmd_right = "grep \"}\" %s | wc -l" % ifile.rstrip()
-            right = os.popen(cmd_right).readlines()[0]; b = int(right)
+            num_lines_with_mismatch = self.count_braces_in_file(ifile.rstrip())
 
-            doxfile = os.path.split(ifile)[1]
-
-            a = self.count_chars_in_file(ifile.rstrip(), '{')
-            b = self.count_chars_in_file(ifile.rstrip(), '}')
-
-            if a != b:
+            if num_lines_with_mismatch:
                 num_errors += 1
-                print(ifile.rstrip(), a,b)
+                print(ifile.rstrip())
 
                 # no editing of files
                 if int(self.options.fix_level)==0:
@@ -159,7 +170,6 @@ class Project:
                     print(line)
                     os.system(cmd)
                 else:
-                    #pdb.set_trace()
                     print("MULTIPLE FILES")
                     print(files_found)
         print("Found and fixed: %d %d\n" % (nfound,nfixed))
