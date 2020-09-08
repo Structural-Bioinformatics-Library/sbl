@@ -5,27 +5,20 @@
 
 \defgroup sbl-applications Applications
 
-\brief This page lists all program programs of the SBL library. These programs are either applications, or short programs associated with packages from the Core.
-
-
 \defgroup sbl-ref-manuals Reference Manuals
 
 \defgroup sbl-core-modules Modules
-
-\brief Modules framework for defining a workflow for the applications.
-
 */
 
 /**
 \addtogroup sbl-models
 @{
-
+\brief Models are instantiations of concepts.
 \details Development in the SBL follows the usual C++ pattern
    consisting of C++ concepts and C++ models. In a nutshell, C++ concepts define
    specifications, while C++ models implement such specifications in
    various contexts. The Models set of packages provide various C++ models
    to represent molecular systems, but also to perform IO operations.
-
 @}
 */
 
@@ -34,17 +27,14 @@
 @{
 
 \brief Generic algorithms of the SBL library.
-
 \details The \ref sbl-core contains the packages defining the generic
 algorithms and data structures used in the SBL library. The packages
 are distributed on three parts:
-
 \li \ref sbl-core-cads (Combinatorial Algorithms and Data Structures),
 
 \li \ref sbl-core-gt (Geometry and Topology),
 
 \li \ref sbl-core-csb (Computational Structural Biology).
-
 Each part in the \ref sbl-core leads to a name-space endowed in the
 SBL name-space. In addition, there are two more name-spaces:
 
@@ -64,7 +54,6 @@ sbl-core-modules.
 \defgroup sbl-core-cads CADS
 @{
 \brief Combinatorial Algorithms and Data Structures.
-
 \details Various operations on the molecular geometric models manipulated in the
  SBL require combinatorial data structures and operations on them. The
  CADS set of packages provides such data structures and
@@ -72,14 +61,11 @@ sbl-core-modules.
  and forests, directed acyclic graphs, Union Find data structures, and
  shelling diagrams.  The latter category provides algorithms on these
  data structures.
-
 @}
 
 \defgroup sbl-core-gt GT
 @{
-
 \brief Geometry and Topology.  
-
 \details The molecular geometric models manipulated in the SBL have a geometric
 representation, either as a collection of balls (van der Waals models
 or solvent accessible models), or based upon internal coordinates. The
@@ -88,46 +74,33 @@ these representations, with in particular extensions of Delaunay
 triangulations and relatives (spherical kernel, alpha-shapes),
 operations on union of balls (medial axis, boundary of the union), and
 elementary topological operations.
-
 @}
 
 \defgroup sbl-core-csb CSB
 @{
-
 \brief Computational Structural Biology.
-
 \details This set of packages present specific algorithms used in
    Computational Structural Biology, such as the classification of
    molecular structures, the definition of molecular interfaces, and
    the computation of buried surface areas.
-
-
 @}
 
 \defgroup sbl-core-stats STATS
 @{
-
 \brief Statistics.
-
-
+\details No class yet
 @}
 
 \defgroup sbl-core-io IO
-
 @{
-
 \brief Input / Output.
-
 \details To ease IO operations and the parsing of results, the SBL
    makes an extensive use of the XML file format. The IO set of
    packages provides classes implementing IO operators. Of particular
    interest are the serialization mechanisms borrowed from the BOOST
    libraries, and the output for visualization systems (VMD, PyMol,
    etc..).
-
-
 @}
-
 @}
 
 */
@@ -135,7 +108,7 @@ elementary topological operations.
 /**
 \addtogroup sbl-core-modules
 @{
-
+\brief Modules framework for defining a workflow for the applications.
 \details Modules are C++ classes instantiating C++ from the SBL core,
   so as to transform an input into an output. In other words, a module
   gives access to high level processing without having to resort to
@@ -149,7 +122,6 @@ elementary topological operations.
 \li the loaders, that are C++ classes for loading files or parameters,
 
 \li the loop specifiers, that are C++ classes for creating loops in a workflow.
-
 @}
 */
 
@@ -157,29 +129,31 @@ elementary topological operations.
 \addtogroup sbl-applications
 @{
 
-\defgroup sbl-applications-sfm Space Filling Model
+\brief This page lists all program programs of the SBL library. These programs are either applications, or short programs associated with packages from the Core.
+\details Applications are targeting specific biophysical - structural bioinformatics problems.
 
+\defgroup sbl-applications-sfm Space Filling Model
 \brief Applications dealing with molecular geometric models defined by union of balls.
+\details None.
 
 \defgroup sbl-applications-conf Conformational Analysis
-
 \brief Applications dealing with molecular flexibility.
+\details None.
 
 \defgroup sbl-applications-dataM Data Management
-
 \brief Applications used to handle input data and results.
+\details None.
 
 \defgroup sbl-applications-dataA Data Analysis
-
 \brief Applications used to perform analysis on various data.
+\details None.
 
 \defgroup sbl-applications-assemblies Assemblies
-
 \brief Applications dealing with macro-molecular assemblies.
+\details None.
 
 \defgroup sbl-applications-integrated Integrated Analysis
-
 \brief Applications combining several ingredients from the previous groups.
-
+\details None.
 @}
 */
