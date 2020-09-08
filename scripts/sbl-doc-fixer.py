@@ -33,6 +33,8 @@ class Project:
         else:
             self.run_count_or_fix()
 
+    # Spot a file of #{ != #}
+    # If so, dump each line with  #{ != #}, since such lines are candidates to account for the global mismatch
     def count_braces_in_file(self, ifname):
 
         # record lines for which #{ !=  #}
@@ -62,6 +64,8 @@ class Project:
             print("done\n")
         return n_total
 
+
+    # Apply the above to all dox files
     def count_braces(self):
         find_cmd = "find %s -name \"*.dox\"" % self.sbl
         dox_files = os.popen(find_cmd).readlines()
@@ -92,10 +96,11 @@ class Project:
                 os.system(cmd)
         print( ("Files with errors: %d") % num_errors)
 
+    # typical error
+    # /home/fcazals/projects/proj-soft/sbl-doc/share/doc/SBL/src/Conformational_ensemble_analysis/Conformational_ensemble_analysis_traits.hpp:63: warning: the name '\ilinebr' supplied as the argument of the \class, \struct, \union, or \include command is not an input file
+    # Thus: one file file in question Conformational_ensemble_analysis_traits.hpp and display the line to inspect
     def run_count_or_fix(self):
 
-        # typical error
-        # /home/fcazals/projects/proj-soft/sbl-doc/share/doc/SBL/src/Conformational_ensemble_analysis/Conformational_ensemble_analysis_traits.hpp:63: warning: the name '\ilinebr' supplied as the argument of the \class, \struct, \union, or \include command is not an input file
 
         # 1:pdir 2:line (3)warning tag (4) warning
         warning_re = re.compile("([\w\d\._-]+):(\d+):\s+(warning:)\ +(.*)")
@@ -188,6 +193,9 @@ class Project:
 # To extract all warnings with Molecular_potential_energy and then work on the "no uniquely matching warning"
 # sbl-doc-fixer.py -s hpp -t Molecular_potential_energy.hpp -x 1 > poten.txt
 # sbl-doc-fixer.py -s hpp -f poten.txt -t "no uniquely matching" -x 1
+
+# To inspect the "End of list marker" pb
+# sbl-doc-fixer.py -t "End of list marker" -n 2 -x 2
 
 parser = OptionParser()
 parser.add_option("-f", "--file", dest="ifname", metavar="FILE", help="Process one doxy.err file; default is $SBL_DIR_DOC/share/doc/SBL/doxy.err")
