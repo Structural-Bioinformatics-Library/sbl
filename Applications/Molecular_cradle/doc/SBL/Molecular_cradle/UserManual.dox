@@ -56,14 +56,13 @@ called
 As an illustration, we provide illustrative calculations on AcrB, a trimeric
 membrane protein involved in the active transport of a variety of molecules \cite simsiryyyystudying .
 
-\section sec-Molecular_cradle-using-step1  Using Molecular_cradle: script  sbl-cradle-step1.py
+
+\section sec-Molecular_cradle-general-prereqs-gen General pre-requisites
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\subsection sec-Molecular_cradle-using-prereqs-step1 Pre-requisites
+\subsection sec-Molecular_cradle-general-prereqs-gen-distances Molecular distances
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-
-<p><b> Molecular distances.</b>
 This package is suitable in two settings, for which different molecular distances are used:
 
 <p> Case 1: all chain instances share the same primary sequence: the molecular distance used
@@ -85,6 +84,45 @@ package \sbl_ref_package{Iterative_alignment};
 
 \li  \latex{\sblrmsdcombprotapurva}, which uses the \latex{\apurva} combinatorial alignment method
 from the package \sbl_ref_package{Apurva} .
+
+\subsection sec-Molecular_cradle-general-prereqs-gen-mean-displacements Mean displacement and its significance
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+ Mean displacement for each subdomain \tored{fc: introduce}.
+
+ For each subdomain: table comparing the mean displacement against the inter-states and intra-states lRMSD.
+ \tored{fc: introduce}
+
+
+
+\subsection sec-Molecular_cradle-general-prereqs-gen-interfaces Voronoi interfaces
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<p> A molecular space filling  model (SFM) is a representation with one ball per atom.
+The SFM can be partitioned by a so-called Voronoi diagram, which assigns one Voronoi cell to each atom.
+Furthermore, one can compute the restriction of each atomic ball, as the intersection between the ball
+and its Voronoi region.
+
+<p> Consider now two domains or subdomains in a molecule. An
+interfacial pair for these two (sub)domains is a pair of atoms, one on
+each (sub)domain, such that their Voronoi restriction are in contact
+-- their share a so-called Voronoi facet.  The <em> interface
+size </em> is then defined as the number of interfacial atoms.
+
+<p> In this package, we focus in particular  on interfaces between pairs of subdomains, which gives
+an indication on their spatial proximity as a function of the state considered.
+
+<p> In practice, Voronoi interfaces are computed using the package
+\sbl_ref_package{Space_filling_model_interface} .
+
+
+
+\section sec-Molecular_cradle-using-step1  Using Molecular_cradle: script  sbl-cradle-step1.py
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-Molecular_cradle-using-prereqs-step1 Pre-requisites
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
 
 
 <p><b> Reference clustering and chain-to-state-mapping.</b>  We compute a hierarchical clustering
@@ -245,10 +283,9 @@ subdomains.
 
 Main output generated are:
 
-\li (Main output step2-1) Mean displacement for each subdomain \tored{fc: introduce}.
+\li (Main output step2-1) Mean displacement for each subdomain.
 
 \li (Main output step2-2) For each subdomain: table comparing the mean displacement against the inter-states and intra-states lRMSD.
- \tored{fc: introduce}
 
 \li (Main output step2-3) Table listing the dynamic subdomains.
 
@@ -283,7 +320,7 @@ interfaces between subdomains.
 Main output generated are:
 
 
-\tored{todo fc: recall interf size}
+
 
 \li (Main output step3-1) Matrix of interface sizes between subdomains
 -- the median value is reported.
