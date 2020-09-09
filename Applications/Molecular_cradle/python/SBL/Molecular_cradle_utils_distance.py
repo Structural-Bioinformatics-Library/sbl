@@ -30,6 +30,9 @@ class Cradle_utils_distance_options(object):
 # * Input: a directory containing the result of all N(N-1)/2 pairwise comparisons
 # * Output: a matrix N x N of all distances between monomers
 #i################################################################################
+##\sbl_add_package_main_class{Molecular_cradle, SBL::Molecular_cradle_utils_distance::Distance_calculator,
+##                            Can compute distance (lRMSD or RMSDcom) for given pdb files following given spec files.
+##                       }
 class Distance_calculator:
 
     def __init__(self, cradle_utils_distance_options):

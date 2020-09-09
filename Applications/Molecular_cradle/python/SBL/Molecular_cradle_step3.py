@@ -28,6 +28,9 @@ class Cradle_step3_options(object):
 
 # Step 3
 #i################################################################################
+##\sbl_add_package_main_class{Molecular_cradle, SBL::Molecular_cradle_step3::Cradle_step3,
+##                            Compute interfaces for given pdb files for every specified subdomains.
+##                       }
 class Cradle_step3:
 
     def __init__(self, cradle_step1_options):
@@ -119,9 +122,6 @@ class Cradle_step3:
             i+=1
         return state_of_monomers, monomers
 
-    # 
-    # Input : 
-    # Output :
     def get_info_prot_states(self):
         monomers_per_states, monomers = self.get_state_of_all_monomers()
         monomers.sort()
@@ -130,8 +130,8 @@ class Cradle_step3:
 
 
     # Get information in the dataframe built in get_pdb_info()
-    # Input : 
-    # Output :
+    # Input : pdb file name
+    # Output : pdbname, protein name, chains id for that specifique file
     def get_pdbid(self, pdb, info_pdb):
         re_name = self.re_pdb_info.search(pdb)
         pdbname = re_name.group(2)
@@ -173,11 +173,10 @@ class Cradle_step3:
             sys.exit("Exe not found")
         cmd = "%s %s" % (exe_sbl, cmd_f)
         os.system(cmd)
-        #print(cmd)
+        if self.m_options.m_verbose >= 1:
+            print(cmd)
 
-    #
-    # Input : 
-    # Output :
+
     def bif_calculator(self):
         states, monomers, monomers_per_states = self.get_info_prot_states()
         #TODO recuperer le nom de la protein et le mettre dans le nom de dossier

@@ -30,6 +30,9 @@ class Cradle_step1_options(object):
 
 # Step 1
 #i################################################################################
+##\sbl_add_package_main_class{Molecular_cradle, SBL::Molecular_cradle_step1::Cradle_step1,
+##                            Can compute distance (lRMSD or RMSDcomb) for given pdb files and perform a hierarchical clustering.
+##                       }
 class Cradle_step1:
 
     def __init__(self, cradle_step1_options):

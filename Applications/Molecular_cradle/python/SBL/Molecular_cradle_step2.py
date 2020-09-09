@@ -33,6 +33,9 @@ class Cradle_step2_options(object):
 
 # Step 2
 #i################################################################################
+##\sbl_add_package_main_class{Molecular_cradle, SBL::Molecular_cradle_step2::Cradle_step2,
+##                            Get subdomain average Mean displacement, Compute distance (lRMSD or RMSDcomb) for given pdb files with different spec files and perform a hierarchical clustering.
+##                       }
 class Cradle_step2:
 
     def __init__(self, cradle_step1_options):
