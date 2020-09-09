@@ -1,6 +1,6 @@
 #!/usr/bin/python3
 
-#python3 ./sbl-cradle-step2.py  -d ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/step1/PDB/ -s ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/step2/spec_files/ -c ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/input_structures.csv -cf ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/state_color_map_file.csv -lc ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/step2/label_coordinates.csv
+#python3 ./sbl-cradle-step2.py  -d ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/step1/PDB/ -s ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/step2/spec_files/ -c ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/cradle-input-structures.csv -cf ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/cradle-state-color-map-file.csv -lc ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/step2/label_coordinates.csv
 
 from argparse import ArgumentParser
 import os
@@ -65,6 +65,8 @@ if args.label_coord == None:
     sys.exit()
     
 # Launch the script
+print('Molecular cradle step 2 on going...')
 step2_options = Cradle_step2_options(args.pdbdir, args.specdir, args.csv_file_info, args.exe, args.clusterfile, args.label_coord, args.workflow, args.linkage, args.verbosity)
 step2 = Cradle_step2(step2_options)
 step2.run()
+print('Molecular cradle step 2 done.')

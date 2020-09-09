@@ -106,7 +106,8 @@ class Cradle_step2_selected:
     # Write new specfile to use
     # Input : list of labels from mean_displacement.csv, original specfile from self.m_options.m_original_specfiles (in order to have a model for every chain id)
     # Output : list of prepared specfilename (prepared spec), and prepared spec
-    def prepare_new_spec(self):   
+    def prepare_new_spec(self): 
+        newpath = 'spec_out/'
         prepared_spec = []
         # get all labels
         df_labels = pd.read_csv('mean_displacement.csv', sep=' ')
@@ -120,6 +121,8 @@ class Cradle_step2_selected:
             
         # if we are in the second step of Molecular_cradle_step2
         elif self.m_options.m_step == 2:
+            if not os.path.exists(newpath):
+                os.makedirs(newpath)
             selected_labels = self.list_selected_labels()
             
         for specfile in self.m_options.m_original_specfiles:
@@ -147,7 +150,9 @@ class Cradle_step2_selected:
                 # if we are in the third step of Molecular_cradle_step2
                 elif self.m_options.m_step == 3:
                     rmsd_type = 'rmsdc'
-                out_spec_name_beginning = specfile[:-len(rem.group(0))] + rem.group(2) + rem.group(3) + rmsd_type + rem.group(5)
+                #out_spec_name_beginning = specfile[:-len(rem.group(0))] + rem.group(2) + rem.group(3) + rmsd_type + rem.group(5)
+                out_spec_name_beginning = newpath + rem.group(2) + rem.group(3) + rmsd_type + rem.group(5)
+                
 
                 out_spec_name_end = rem.group(7) + rem.group(8) + rem.group(9)
                 

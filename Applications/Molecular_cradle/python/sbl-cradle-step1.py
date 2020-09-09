@@ -1,6 +1,6 @@
 #!/usr/bin/python3
 
-# python3 ./sbl-cradle-step1.py  -d ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/step1/ -c ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/input_structures.csv
+# python3 ./sbl-cradle-step1.py  -d ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/step1/ -c ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/cradle-input-structures.csv
 
 from argparse import ArgumentParser
 import os
@@ -50,6 +50,8 @@ if args.workflow not in ['both', 'computation', 'analysis']:
     sys.exit()
     
 # Launch the script
+print('Molecular cradle step 1 on going...')
 step1_options = Cradle_step1_options(args.idir, args.csv_file_info, args.exe, args.clusterfile, args.workflow, args.linkage, args.verbosity)
 step1 = Cradle_step1(step1_options)
 step1.run()
+print('Molecular cradle step 1 done.')
