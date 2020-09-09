@@ -31,12 +31,10 @@ not have a label are termed unlabeled.
 the decompositions used in the package  \sbl_ref_package{Molecular_distances_flexible} .
 
 
-The three analysis provides are:
+The three analysis provided are:
 
-<p><b>  1. Classifying <em>states</em> of unlabeled monomers.</b>
-By state, we refer to a a well separated cluster of instances.
-\tored{what if no well separated clustering?}
-
+<p><b> 1. Classifying <em>states</em> of unlabeled monomers.</b>
+By state, we refer to a a well separated cluster of chain instances.
 
 <p><b> 2. Identifying subdomains compatible with the states of the reference clustering.</b>
 The goal is to identify those subdomains characteristic of (selected) states.
@@ -83,6 +81,14 @@ package \sbl_ref_package{Iterative_alignment} .
 The three aforementioned executables must be accessible from one's PATH
 environment variable.
 \sbl_end{remark}
+
+<p><b> Reference clustering.</b>
+
+output = dendogram
+
+from which the user may decide there exist well separated clusters
+
+from this clustering: definition of the mapping chain instance to state (input step 2)
 
 
 <p><b>The individual protein level.</b>
@@ -193,6 +199,18 @@ with Kpax or Apurva, see above.)
 \li Dendogram built from the overall distance matrix
 (full_matrix_lrmsd_Coil2_average.png)
 
+
+\section sec-Molecular_cradle-using  Using Molecular_cradle: script  sbl-cradle-step2.py
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+
+
+    PDB structures and the associated pieces of information (see step 1)
+    the spec files, one per chain
+    mapping chain instance to state  (see step 1)
+    the linkage type (see step 1)
+    alignment method (see step 1, optional)
 
 
 \section sec-Molecular_cradle-algos   Algorithms and Methods
