@@ -5,18 +5,12 @@ import re  #regular expressions
 import sys #misc system
 import os
 import pandas as pd
+import numpy as np
 import shutil #python 3
 #import distutils.spawn #python 2
 from os.path import expanduser # Accessing environment variable
 from multiprocessing import Pool
-from Bio.PDB import *
-
-from SBL import Molecular_cradle_step2_1
-from Molecular_cradle_step2_1 import *
-from SBL import Molecular_cradle_step2_2
-from Molecular_cradle_step2_2 import *
-from SBL import Molecular_cradle_step2_3
-from Molecular_cradle_step2_3 import *
+#from Bio.PDB import *
 
 # Parameters for step 3
 #i################################################################################
@@ -27,11 +21,8 @@ class Cradle_step3_options(object):
         self.m_pdbdir = pdbdir
         self.m_specdir = specdir
         self.m_csv_file_info = csv_file_info
-        #self.m_exe_type = exe_type
         self.m_state_color_map_file = cluster_file
         self.m_label_coord = label_coord
-        #self.m_worflow = workflow
-        #self.m_linkage = linkage
         self.m_verbose = verbose
 
 
@@ -58,6 +49,8 @@ class Cradle_step3:
 
 
     # retrieve specfile name per protein, store it in a dictionary (self.spec_per_protein) and get studied (sub)domain name in specfile name
+    # Input : None, find needed files from ls command (which is all the spec file in self.m_options.m_idir)
+    # Output : self.spec_per_protein = {'Protein name': {'chain': [specfile]}}
     def get_spect_files(self): 
         ls_cmd = 'find %s -type f -name "*.spec"' % self.m_options.m_specdir
         spec_files = os.popen(ls_cmd).readlines()
@@ -82,11 +75,15 @@ class Cradle_step3:
            
 
     # Build a dataframe from the info file
+    # Input : self.m_options.m_csv_file_info
+    # Output : self.m_options.m_csv_file_info as pandas dataframe
     def get_pdb_info(self):
         df = pd.read_csv(self.m_options.m_csv_file_info, sep =';') # /!\ doesn't work if wrong seperator or if there are ' '
         return df                
 
-    # return list with all the pdb files in the given folder
+    # Find all pdb files in the input folder and list it
+    # Input : self.m_options.m_idir input data folder
+    # Output : list containing all the pdb files in the data input folder
     def load_pdb_files(self, directory):
         if not os.path.exists(directory):
             sys.exit ( "Directory does not exist" )
@@ -94,7 +91,9 @@ class Cradle_step3:
         files = os.popen(ls_cmd).readlines()
         return files
 
-
+    # Load colormap of states from options to df
+    # Input : self.m_options.m_state_color_map_file
+    # Output : datafram containing the color coded per state per pdb such as  => pdbid_chains;state;color
     def read_check_color_map(self):
         df = pd.read_csv(self.m_options.m_state_color_map_file, sep= ';', header = 0, index_col=False)
         if 'black' in list(df['color']): # check whether default color "black" was used by user
@@ -103,7 +102,9 @@ class Cradle_step3:
         else:
             return df
 
-
+    # Sort monomers ids per state
+    # Input : labels, state color map 
+    # Output : state_of_monomers_id = {'state':[monomer id within list of monomers]}
     def get_state_of_all_monomers(self): #different version
         self.state_map = self.read_check_color_map()
         state_of_monomers = {}
@@ -118,8 +119,10 @@ class Cradle_step3:
             i+=1
         return state_of_monomers, monomers
 
-
-    def get_info_prot_states(self): # different than previous version
+    # 
+    # Input : 
+    # Output :
+    def get_info_prot_states(self):
         monomers_per_states, monomers = self.get_state_of_all_monomers()
         monomers.sort()
         states = list(monomers_per_states.keys())        
@@ -127,6 +130,8 @@ class Cradle_step3:
 
 
     # Get information in the dataframe built in get_pdb_info()
+    # Input : 
+    # Output :
     def get_pdbid(self, pdb, info_pdb):
         re_name = self.re_pdb_info.search(pdb)
         pdbname = re_name.group(2)
@@ -140,6 +145,8 @@ class Cradle_step3:
             sys.exit()
 
     # get information needed for a run from filename and get_pdbid(). Returns a tuple with (path in which the data will be stored, first filename, first pdbname, first chain_id, first specfile, second filename, second pdbname, second chain_id, second specfile and protein type)
+    # Input : 
+    # Output :
     def prep_run_info(self, filename_f, monomers_per_states):
         input_info_protein_f = self.get_pdbid(filename_f, self.info_pdb) #TODO add un check pour verifier qu'il n'y a les interfaces que d'une proteine #output (pdbid, protein name, chains)
         for chain_id_f in input_info_protein_f[2]:
@@ -154,7 +161,9 @@ class Cradle_step3:
             output_name = input_info_protein_f[1] + '_' + input_info_protein_f[0] + '_' + chain_id_f + '_' + state #outputname = nom du dossier + nom de la protein + nom du pdb + chain + etat
             self.all_needed_info.append((filename_f, specfile_f[0], chain_id_f, state, input_info_protein_f[0], folder_name, output_name)) #TODO check there is only one spec per chain in folder
 
-
+    #
+    # Input : 
+    # Output :
     def prep_run_cmd_for_two_chains(self, infos):
         f, spec_f, chain_f, confo_f, pdbname_f, directory_f, output_name_f = infos
         cmd_f = "-f %s --domain-labels %s --directory %s --verbose --output-prefix %s --log --load-chains %s -p3" % (f, spec_f, directory_f,output_name_f, chain_f)
@@ -166,13 +175,18 @@ class Cradle_step3:
         os.system(cmd)
         #print(cmd)
 
+    #
+    # Input : 
+    # Output :
     def bif_calculator(self):
         states, monomers, monomers_per_states = self.get_info_prot_states()
         #TODO recuperer le nom de la protein et le mettre dans le nom de dossier
         for state in states:
             newpath = 'intra_interfaces_%s' % state
             if not os.path.exists(newpath):
-                os.makedirs(newpath)      
+                os.makedirs(newpath)     
+            else:
+                sys.exit()
         #files = self.load_pdb_files(self.m_options.m_pdbdir)
         #files.sort()
 
@@ -192,6 +206,9 @@ class Cradle_step3:
 
 
     # return list with all the pdb files in the given folder
+    #
+    # Input : 
+    # Output :
     def load_result_files(self, folder):
         if not os.path.exists(folder):
             sys.exit ( "Directory does not exist" )
@@ -199,7 +216,9 @@ class Cradle_step3:
         files = os.popen(ls_cmd).readlines()
         return files
 
-                
+    #
+    # Input : 
+    # Output :                
     def bif_analysis(self, folder):
         files = self.load_result_files(folder)
         df = pd.DataFrame(columns=['Interactions', 'Occurrence'])
@@ -268,7 +287,9 @@ class Cradle_step3:
 ############################################################
 
 
-                
+    #
+    # Input : 
+    # Output :                
     def bif_result_writer(self):
         monomers_per_states, monomers = self.get_state_of_all_monomers()
         monomers.sort()
@@ -339,26 +360,20 @@ class Cradle_step3:
         if self.m_options.m_verbose >= 1:
             print('PDB identification complete.')
             print('Read database information...')
-        self.info_pdb = self.get_pdb_info()
-        
-
-
+        self.info_pdb = self.get_pdb_info()        
 
         # Calcul bif
-        #TODO check if folder exist and do not overwrite
         self.bif_calculator()
       
         # Analyze bif output
         # give you the immediate child directories
         all_directories = next(os.walk('.'))[1]
        
-        # select the working directories for the bif abalysis
-
+        # select the working directories for the bif analysis
         for folder in all_directories:
             if 'intra_interfaces' in folder:
                 working_dir = './%s/' % folder
                 self.bif_analysis(working_dir) #run analysis
-        
-        
-#        # write csv matrix
+                
+        # write csv matrix
         self.bif_result_writer()

@@ -96,7 +96,6 @@ class Cradle_step1:
         z = 0
         # Iteration over specfile/domain
         while z < len(self.domains):
-            print(self.domains[z])
             if self.m_options.m_worflow in ['both', 'computation']: 
                 # Compute distances for every subdomain
                 step_distance_1_options = Cradle_utils_distance_options(initial_path, self.domains[z], files, self.spec_files, self.info_pdb, self.m_options.m_exe_type, self.m_options.m_verbose)
