@@ -1,6 +1,6 @@
 #!/usr/bin/python3
 
-#python3 ./sbl-cradle-step2.py  -d ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/step1/PDB/ -s ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/step2/spec_files/ -c ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/cradle-input-structures.csv -cf ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/cradle-state-color-map-file.csv -lc ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/step2/label_coordinates.csv
+#python3 ./sbl-cradle-step2.py  -d ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/step1/PDB/ -s ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/step2/spec_files/ -c ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/cradle-input-structures.csv -cf ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/cradle-chain-instance-to-state-map.csv -lc ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/step2/label_coordinates.csv
 
 from argparse import ArgumentParser
 import os
@@ -13,28 +13,28 @@ from Molecular_cradle_step2 import *
 parser = ArgumentParser()
 
 # Input pdb directory
-parser.add_argument("-d", "--pdbdir", dest="pdbdir", metavar="DIRECTORY", help="Directory containing all pdb files")
+parser.add_argument("-d", "--pdbdir", dest="pdbdir", metavar="DIRECTORY", help="directory containing input pdb files (required)")
 
 # Input spec directory
-parser.add_argument("-s", "--specdir", dest="specdir", metavar="DIRECTORY", help="Directory containing all spec files")
+parser.add_argument("-s", "--specdir", dest="specdir", metavar="DIRECTORY", help="directory containing input spec files (required)")
 
 # Executable algorithme
-parser.add_argument("-x", "--exe", dest="exe", metavar="NAME", nargs='?', default="kpax", help="Choice between kpax or apurva")
+parser.add_argument("-x", "--exe", dest="exe", metavar="NAME", nargs='?', default="kpax", help="alignment type used in case of multiple protein comparisons (default: kpax)")
 
 # Input info file
-parser.add_argument("-c", "--csv_file_info", dest="csv_file_info", metavar="FILE", help="CSV file containing information about input pdb files (pdb;Protein;chains)")
+parser.add_argument("-c", "--csv_file_info", dest="csv_file_info", metavar="FILE", help="CSV file containing the database specification (pdb;Protein;chains) (required)")
 
 # Input cluster info if known (Molecular_cradle_utils_dendo)
-parser.add_argument("-cf", "--clusterfile", dest="clusterfile", metavar="FILE", help="CSV file conataining color code for clusters (pdb_chain;cluster)")
+parser.add_argument("-cf", "--clusterfile", dest="clusterfile", metavar="FILE", help="CSV file providing the chain-to-state mapping (pdb_chain;cluster) (optional)")
 
 # Input label_coordinates (Molecular_cradle_utils_label_selection)
-parser.add_argument("-lc", "--label_coord", dest="label_coord", metavar="FILE", help="CSV file conataining coordinates for every subdomain")
+parser.add_argument("-lc", "--label_coord", dest="label_coord", metavar="FILE", help="CSV file conataining coordinates for every subdomain (required)")
 
 # Used linkage for the clustering. Can be "average" (default), "single", "complete", "ward"
-parser.add_argument("-l", "--linkage", dest="linkage", metavar="STRING", nargs='?', default="average", help='Used linkage for the clustering. Can be "average" (default), "single", "complete", "ward"')
+parser.add_argument("-l", "--linkage", dest="linkage", metavar="STRING", nargs='?', default="average", help='Linkage type for the hierarchical clustering:  "average" (default), "single", "complete", "ward"')
 
 # Type of Workflow: just rmsd computation (computation), just analysis (analysis), both (both)
-parser.add_argument("-w", "--workflow", dest="workflow", metavar="STRING", nargs='?', default="both", help="Type of Workflow: just rmsd computation (computation), just analysis (analysis), both (both)") 
+parser.add_argument("-w", "--workflow", dest="workflow", metavar="STRING", nargs='?', default="both", help=" Workflow type: lRMSD  computation (computation), clustering  (analysis), both (both, default)") 
 
 # Verbose
 parser.add_argument("-v", "--verbosity", nargs='?', default=2, type=int, help="increase output verbosity")
