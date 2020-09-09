@@ -378,7 +378,7 @@ The analysis provided by the previous scripts involve the following three steps:
 <ul><li>Main classe(s): SBL::Molecular_cradle_step1::Cradle_step1, SBL::Molecular_cradle_utils_distance::Distance_calculator, SBL::Molecular_cradle_utils_dendogram::Matrix_loader, SBL::Molecular_cradle_utils_dendogram::Dendogram_loader</li></ul>
 
 <li><b>Step 2 : Identifying subdomains compatible with the states of the reference clustering.:</b>  </li>
-<ul><li>Main classe(s): SBL::Molecular_cradle_step2::Cradle_step2, SBL::Molecular_cradle_step2_selected::Cradle_step2_selected, SBL::Molecular_cradle_utils_distance::Distance_calculator, SBL::Molecular_cradle_utils_dendogram::Matrix_loader, SBL::Molecular_cradle_utils_dendogram::Dendogram_loader, SBL::Molecular_utils_label_selection::Label_selector</li></ul>
+<ul><li>Main classe(s): SBL::Molecular_cradle_step2::Cradle_step2, SBL::Molecular_cradle_step2_selected::Cradle_step2_selected, SBL::Molecular_cradle_utils_distance::Distance_calculator, SBL::Molecular_cradle_utils_dendogram::Matrix_loader, SBL::Molecular_cradle_utils_dendogram::Dendogram_loader, SBL::Molecular_cradle_utils_label_selection::Label_selector</li></ul>
 
 <li><b>Step 3 : Characterizing the evolution of Voronoi interfaces between subdomains.:</b> </li>
 

@@ -496,7 +496,7 @@ class Subdomain_Selector_1:
 
 # Project
 #i################################################################################
-##\sbl_add_package_main_class{Molecular_cradle, SBL::Molecular_utils_label_selection::Label_selector,
+##\sbl_add_package_main_class{Molecular_cradle, SBL::Molecular_cradle_utils_label_selection::Label_selector,
 ##                            1) Compute RMSDcomb for specifed subdomains, 2) write statistics of RMSDcomb per subdomain intra- and inter-states, 3) compute mean displacement per subdomain, 4) Write table comparing mean displacement to lrmsd per subdomain intra- and inter-states.
 ##                       }
 class Label_selector:
