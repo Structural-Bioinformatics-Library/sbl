@@ -14,19 +14,19 @@ from Molecular_cradle_step3 import *
 parser = ArgumentParser()
 
 # Input pdb directory
-parser.add_argument("-d", "--pdbdir", dest="pdbdir", metavar="DIRECTORY", help="Directory containing all pdb files")
+parser.add_argument("-d", "--pdbdir", dest="pdbdir", metavar="DIRECTORY", help="directory containing input pdb files (required)")
 
 # Input spec directory
-parser.add_argument("-s", "--specdir", dest="specdir", metavar="DIRECTORY", help="Directory containing all spec files")
+parser.add_argument("-s", "--specdir", dest="specdir", metavar="DIRECTORY", help="directory containing input spec files (required)")
 
 # Input info file
-parser.add_argument("-c", "--csv_file_info", dest="csv_file_info", metavar="FILE", help="CSV file containing information about input pdb files (pdb;Protein;chains)")
+parser.add_argument("-c", "--csv_file_info", dest="csv_file_info", metavar="FILE", help="CSV file containing the database specification (pdb;Protein;chains) (required)")
 
 # Input cluster info if known (Molecular_cradle_utils_dendo)
-parser.add_argument("-cf", "--clusterfile", dest="clusterfile", metavar="FILE", help="CSV file conataining color code for clusters (pdb_chain;cluster)")
+parser.add_argument("-cf", "--clusterfile", dest="clusterfile", metavar="FILE", help="CSV file providing the chain-to-state mapping (pdb_chain;cluster) (optional)")
 
 # Input label_coordinates (Molecular_cradle_utils_label_selection)
-parser.add_argument("-lc", "--label_coord", dest="label_coord", metavar="FILE", help="CSV file conataining coordinates for every subdomain")
+parser.add_argument("-lc", "--label_coord", dest="label_coord", metavar="FILE", help="CSV file conataining coordinates for every subdomain (required)")
 
 
 # Verbose
