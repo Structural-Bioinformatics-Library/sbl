@@ -229,6 +229,15 @@ To use the aforementioned three scripts:
 environment variable. The executables are \latex{\sblrmsdcombconf},
 \latex{\sblrmsdcombprotkpax}, \latex{\sblintervorabw} .
 
+\section sec-cradle-using-jupyter   Jupyter demo
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+See the following jupyter notebook:
+
+\li <a href="../demos/Molecular_cradle.ipynb">Jupyter notebook file</a>
+\li  \htmlinclude SBL/Molecular_cradle/jupyter.html
+
 
 \sbl_end_package_user_manual{Molecular_cradle}
 */
