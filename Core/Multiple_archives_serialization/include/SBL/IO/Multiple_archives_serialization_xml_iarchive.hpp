@@ -151,18 +151,15 @@ namespace SBL
 
 
     /**
-       \sbl_add_package_main_class{Multiple_archives_serialization,T_Multiple_archives_serialization_xml_iarchive
-       ,XML input archive coupling the data from a secondary archive to the main xml archive.,
-       
+       \sbl_add_package_main_class{Multiple_archives_serialization,SBL::IO::T_Multiple_archives_serialization_xml_iarchive,
+       XML input archive coupling the data from a secondary archive to the main xml archive.,
        \details It reads from an archive all the data of type DataType
        and store them in a vector\, their position corresopnding to
        their index. Then\, when deserializing the main xml input
        archive\, each time that the data is encountered and represetned
        by its index\, it is taken from the data stored in the vector\,
-       avoiding duplication..
-       
+       avoiding duplication.
        \tparam DataType Data to partially serialize.
-
        \tparam InputArchive Secondary archive type (default is text).
        }
     */

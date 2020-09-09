@@ -44,8 +44,8 @@ In this context, this package provides two algorithms:
 \subsection emd-intro-emd Earth Mover Distance
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-We consider two sets of nodes, namely the <em>source nodes</em> \eql{\nodesS
-= \\{ \nodesource{i} \\}_{i=1,\dots, n_s}}, and the <em>demand nodes</em>
+We consider two sets of nodes, namely the <em>source nodes</em> 
+\eql{\nodesS = \\{ \nodesource{i} \\}_{i=1,\dots, n_s}}, and the <em>demand nodes</em>
 \eql{\nodesD = \\{ \nodedemand{j} \\}_{j=1,\dots, n_d}} respectively. We
 assume that these nodes are embedded in some metric space \eql{\calC}, and
 denote \eql{\dCalC(\cdot, \cdot)} a metric in this space.
@@ -166,8 +166,8 @@ maximum total cost of any admissible flow as
 C_{max} = \sum_{j=1,\dots,n_d} \dbasinw \max_{i=1,\dots,n_s} \cij.
 \f}
 
-Consider an upper bound \eql{C \leq C_{max}}, and an upper bound \eql{0 \leq M
-\leq n_s\times n_d} on the number of edges which carry non null flow.
+Consider an upper bound \eql{C \leq C_{max}}, and an upper bound 
+\eql{0 \leq M \leq n_s\times n_d} on the number of edges which carry non null flow.
 Denote \eql{\mathcal{H}} and \eql{\mathcal{H'}} the set of all connected
 subgraphs of \eql{G_S} and \eql{G_D}, respectively.
 Problem \sbl_latex{\pbemdccc} is defined as follows:
@@ -290,9 +290,7 @@ respectively geared towards the flow and the cost:
 \f{equation}{
 \begin{cases}
 \ratiosymFlow =
-\frac{ \min(\flowAemdccc(A, B), \flowAemdccc(B, A)) }
-{
-\max(\flowAemdccc(A, B), \flowAemdccc(B, A))}
+\frac{ \min(\flowAemdccc(A, B), \flowAemdccc(B, A)) }{\max(\flowAemdccc(A, B), \flowAemdccc(B, A))}
 ,\\ \\
 \ratiosymCost =
 \frac{ \min(\costAemdccc(A, B), \costAemdccc(B, A)) }

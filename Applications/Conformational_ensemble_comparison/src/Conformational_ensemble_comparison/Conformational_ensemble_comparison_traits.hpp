@@ -52,17 +52,13 @@ class T_Conformational_ensemble_comparison_traits;
 
 
 /**
-   \sbl_add_package_main_class{Conformational_ensemble_comparison, T_Conformational_ensemble_comparison_traits,
+   \sbl_add_package_main_class{Conformational_ensemble_comparison,T_Conformational_ensemble_comparison_traits,
    Traits class for instantiating the workflow T_Conformational_ensemble_comparison_workflow.,
 
    \details \sbl_applications_traits_doc_header{T_Conformational_ensemble_comparison_workflow}
-
    \li what is the representation of a conformation (e.g number type of coordinates)
-
    \li what is the distance between two conformations (e.g Euclidean or lRMSD)
-
    \tparam GeometricKernel Traits class defining various geometric objects\, in particular the number type used for representing the coordinates of a conformation\, and the base representation of a point in dimension D -- see class CGAL::Cartesian_d from the \CGAL library
-
    \tparam DistanceFunctor Functor computing the distance between two conformations. It has to define the type Point representing the geometric representation of a conformation and the type FT representing the number type of the distance.
  }
 */

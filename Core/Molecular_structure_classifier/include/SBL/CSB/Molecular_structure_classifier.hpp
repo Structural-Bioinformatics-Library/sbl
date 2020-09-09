@@ -102,7 +102,7 @@ namespace SBL
       typedef T_Molecular_structure_classifier
       <ParticleWithSystemLabelTraits, MolecularModelClassifier>  Self;
 
-      //! \internal
+
       //! \name Internal Public Types
       //! @{
       
@@ -349,7 +349,6 @@ namespace SBL
       inline OutputIterator get_neighborhood(Particle_vertex_handle particle, OutputIterator out)const;
 
       //! @}
-      //! \internal
       //! \name Queries
       //! @{
 

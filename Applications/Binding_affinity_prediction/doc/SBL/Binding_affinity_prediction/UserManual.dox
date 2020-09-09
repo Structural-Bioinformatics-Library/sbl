@@ -296,7 +296,7 @@ The acronyms read as follows (see text for details):
 \sbl_eqlc{\irmsd = \text{Interface RMSD}}
 
 
-\subsection sec-Binding_affinity_prediction-pre-reqs-matching Atoms' matching
+\subsection sec-Binding_affinity_prediction-pre-reqs-matching Matchings for atoms
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 For variables describing a change between the bound and unbound forms
@@ -357,7 +357,8 @@ The input of the pre-processing step consists in:
 </li>
 
 <li>A path to the directory containing the corresponding PDB files.</li>
-<li>A file containing atomic solvation parameters (see \sbl_ref_package{ParticleAnnotator} for details on annotations}).</li>
+<li>A file containing atomic solvation parameters 
+(see \sbl_ref_package{ParticleAnnotator} for details on annotations).</li>
 </ul>
 
 <p><b>Step 1.</b></p>

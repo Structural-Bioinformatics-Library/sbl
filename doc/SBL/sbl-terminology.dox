@@ -90,8 +90,8 @@ of all primitive labels \sbl_eql{P}: \sbl_eql{f_L: {\cal A} \mapsto P}.
 
 In this respect, the molecular system associated with a label \sbl_eql{l},
 system(\sbl_eql{l}) for short, is the pre-image of \sbl_eql{P(l)} under the particle
-classifier \sbl_eql{f_L}, i.e \sbl_eql{f_L^{(-1)}(P(l)) = \cup_{x\in P(l)}
-f_L^{(-1)}(x)}.
+classifier 
+\sbl_eql{f_L}, i.e \sbl_eql{f_L^{(-1)}(P(l)) = \cup_{x\in P(l)} f_L^{(-1)}(x)}.
 
 
   
@@ -295,7 +295,7 @@ a 3D sphere from the average volume of the residue \cite richards1977areas
 href="../../../../include/SBL/Models/Richards_1977_amino_acids_group_radii.txt">here</a>).
 
 \sbl_begin{remark}(Advanced) Space filling models are best studied
-using the \eql{\alpha}}-complex.  In the \eql{\alpha}-complex, the
+using the \eql{\alpha}-complex.  In the \eql{\alpha}-complex, the
 simplices are tagged exterior, singular, regular, or interior.  The
 case of 0-simplices i.e. vertices is of special interest.  Indeed,
 depending on the atomic radii used, vertices corresponding to hydrogen

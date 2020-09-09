@@ -157,9 +157,8 @@ namespace SBL
 
 
     /**
-       \sbl_add_package_main_class{Multiple_archives_serialization,T_Multiple_archives_serialization_xml_oarchive
-       ,XML output archive decoupling the data to put in the archive and data to possibly put in a secondary file,
-       
+       \sbl_add_package_main_class{Multiple_archives_serialization,SBL::IO::T_Multiple_archives_serialization_xml_oarchive,
+       XML output archive decoupling the data to put in the archive and data to possibly put in a secondary file ,
        \details It attributes to each data an index that will be used
        for referencing in the xml archive the data possibly serialized
        in a secondary archive. The method store_data allows to
@@ -167,11 +166,8 @@ namespace SBL
        archive. Then\, the XML archive can be used as usual for
        serializing other data structures containing the partially
        serialized data structure.
-       
        \tparam DataType Data to partially serialize (it has to be comparable).
-
        \tparam OutputArchive Secondary archive type (default is text).
-
        \tparam IsLessData Less comparator for DataType used for storing the data in the map (default is natural less operator).
        }
     */

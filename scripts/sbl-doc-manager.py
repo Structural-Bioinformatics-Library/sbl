@@ -148,9 +148,26 @@ class SBL_package_doc_manager:
 
         os.system("doxygen Doxyfile > doxy.log 2> doxy.err")
         fp = open("doxy.err", 'r')
+
+        fp_filtered = open("doxy-filtered.err", 'w')
+        lines_filtered = ""
         for line in fp:
-            print(line)
+            #print(line)
+
+            # the name '\_linebr' supplied as the argument of the \class, \struct, \union, or \include command is not an input file
+            if re.search("linebr", line):
+                continue
+            if re.search("DEBUG: FC_WEIGHT", line):
+                continue
+
+            lines_filtered += line
+        fp_filtered.write(lines_filtered)
         fp.close()
+        fp_filtered.close()
+
+        print("Check the error files:")
+        print("Native: doxy.err")
+        print("Filtered: doxy-filtered.err")
 
         self.add_packages_logo()
         self.add_css()

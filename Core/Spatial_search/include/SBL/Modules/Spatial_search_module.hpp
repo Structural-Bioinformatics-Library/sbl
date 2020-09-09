@@ -80,9 +80,9 @@ namespace SBL
     template <class ModuleTraits, class ApproximatedSpatialSearchEngine> class T_Spatial_search_module;
 
     /**
-       \sbl_add_module{Spatial_search, T_Spatial_search_module,
+       \sbl_add_module{Spatial_search,T_Spatial_search_module,
        Module building a data base for spatial-search from an input set of points.,
-
+       Module building a data base for spatial-search from an input set of points
        \details It is designed such that a user has the choice between
        an exact and an approximated spatial search engine.      
 

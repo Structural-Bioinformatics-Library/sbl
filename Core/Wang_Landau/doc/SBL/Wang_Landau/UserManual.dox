@@ -49,7 +49,8 @@ Lebesgue measure, our problem is to estimate
 
 \anchor eq-bindos
 \f{equation}{
-\bindospi{i} \defequ \frac{\pi(\stratum{i})}{\pi(\calE)} = \frac{1}{\pi(\calE)} \int_{\stratum{i}} \pi(x)\lambda(dx).
+\bindospi{i} \defequ \frac{\pi(\stratum{i})}{\pi(\calE)} = 
+\frac{1}{\pi(\calE)} \int_{\stratum{i}} \pi(x)\lambda(dx).
 \f}
 
 This problem arises in many areas of science and engineering, two of them being of
@@ -69,7 +70,7 @@ In practice, the method proposed by \cite atisattapong2016obviating
 to compute an integral \eql{I = \int_\calE U(x) \pi(x) dx} relies on the
 following observation:
 
-\f{align}
+\f{align}{
 I &= \sum_i \int_{\stratum{i}} U(x) \pi(x)dx\\
 &= \pi(\calE) \sum_i \frac{\pi(\stratum{i})}{\pi(\calE)} \int_{\stratum{i}} U(x) \frac{\pi(x) dx}{\pi(\stratum{i})} \\
 &= \pi(\calE) \sum_i \bindos{i} \int_{\stratum{i}} U(x) \frac{\pi(x) dx}{\pi(\stratum{i})}.
@@ -95,15 +96,11 @@ WL.
 \section sec-WL-prereqs Algorithm and prerequisites
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-
-
-
-
 \subsection sec-WL-alg Algorithm
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-The WL algorithm iteratively construct a sequence \eql{\ebindospi(t) =
-(\ebindospi{1}(t),...,\ebindospi{d}(t))} of estimates for the unknown
+The WL algorithm iteratively construct a sequence 
+\eql{\ebindospi(t) = (\ebindospi{1}(t),...,\ebindospi{d}(t))} of estimates for the unknown
 vector \eql{\bindospi = (\bindospi{1},...,\bindospi{d})}.
 
 
@@ -127,23 +124,23 @@ distribution is given by Eq. \ref eq-wl-biased-density,
 
 \li (ii) update \eql{\ebindospi} using a learning rate \eql{\gamma}, and
 
-\li (iii) evolve \eql{\gamma}} according to two possible strategies known
+\li (iii) evolve \eql{\gamma} according to two possible strategies known
 as the \eql{1/t} regime and the exponential regime. (This latter option
 comes from the fact that \eql{\log \gamma \leftarrow (1/2) \log \gamma}.)
 
 We note that the exponential regime is governed by a flat histogram,
 which allows checking that all bins are visited evenly. Denoting
 \eql{\binfreq{i}} be the number of samples up to iteration \eql{t} falling
-into the i-th stratum \eql{\stratum{i}}.  The vector \eql{\{ \binfreq{i}{t}
-\}}  is said to verify the <b>flat histogram </b> (FH) criterion provided
+into the i-th stratum \eql{\stratum{i}}.  The vector 
+\eql{\{ \binfreq{i}{t} \}}  is said to verify the <b>flat histogram </b> (FH) criterion provided
 that, given a constant \eql{c}:
 
 
 \f{equation}{
-\max_{i=1,\dots,d} \fabs{\frac{\binfreq{i}{t}}{t}- \bintfreq{i}} < 1 - c.
+\max_{i=1,\dots,d} \fabs{ \frac{\binfreq{i}{t}}{t}- \bintfreq{i} } < 1 - c.
 \f}
 
-\anchor fig-anchor
+\anchor fig-anchor-wang-landau-algo-paper-soft
 <center>
 <table  border="1" class="image">
 <tr><td>
@@ -165,9 +162,9 @@ The previous algorithm uses a proposal \eql{q} to propose a novel sample/conform
 This proposal is key to ensure that WL will <em>diffuse </em> across all strata.
 
 Following \cite chevallier2020wang-landau, we resort to the notion
-of <em>diffusivity </em> across strata, using so-called <em>
-aggregated transition matrices} </em> (ATM) and <em> climbing
-times </em> \cite chevallier2020wang-landau.
+of <em>diffusivity </em> across strata, using so-called 
+<em> aggregated transition matrices </em> (ATM) and <em> climbing times </em> 
+\cite chevallier2020wang-landau.
 
 \sbl_begin{definition}
 Consider an execution of WL.
@@ -224,75 +221,6 @@ These pieces of information can be either saved at fixed intervals or
 at intervals that scales exponentially with time for log plots.
 
 
-
-\sbl_comment{
-\section sec-WL-pb Wang-Landau: python bindings
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-\subsection sec-WL-pb-how python bindings proposed
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-This package provides a high level python binding to the underlying C++ classes. For a
-detailed explanation of thoses classes, see the C++ section.
-
-In a nutshell, the python binding:
-\li allows user defined physical systems
-\li provides a fixed move set: No Overstep With Cone combined with a Gaussian proposal for exploration.
-The parameters of the move set can be defined in Python
-\li provides a fixed WL Data structure that allows numerical integration
-\li provides bindings to internal data structures to analyse results
-
-
-
-\subsection sec-WL-pb-use-case-one Physical system: Energy well
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-A simple energy well physical system:
-\verbatim
-import WLPython
-
-def E(x):
-	e = 0
-	for xi in x:
-		e = e + xi*xi
-	return e
-
-def gradE(x):
-	g = np.copy(x)
-	for i in range(len(x)):
-		g[i] = 2*x[i]
-	return g
-
-def boundary(x):
-	return E(x) < 1
-
-def initial_conformation():
-	return np.array([0.1,0])
-
-physical_system_params = WLPython.Physical_System_Params()
-physical_system_params.energy_func = E
-physical_system_params.grad_func = gradE
-physical_system_params.boundary_func = boundary
-physical_system_params.dimension = 2
-physical_system_params.initial_conformation_func = initial_conformation
-\endverbatim
-
-creating the other parameters (with default values) required for Wang-Landau to run:
-\verbatim
-wl_params = WLPython.WL_Params()
-ds_params = WLPython.DS_Params()
-ms_params = WLPython.Combined_MS_Params()
-ms_controller_params = WLPython.Combined_MS_Controller_Params()
-\endverbatim
-
-Launching the simulation for 100000 steps:
-\verbatim
-WLPython.run_WL(100000,wl_params,ds_params,physical_system_params,ms_params,ms_controller_params)
-\endverbatim
-
-
-\subsection sec-WL-pb-use-case-two Numerical integration
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-}
 
 
 \section sec-WL-cpp-design C++ code design
@@ -506,7 +434,7 @@ File: example/Wang_Landau/Ising_figures.cpp
 \include "Wang_Landau/Ising_figures.cpp"
 
 
-\sbl_comment{Finally we can define our Wang-Landau classes for L = 16:
+Finally we can define our Wang-Landau classes for L = 16:
 \verbatim
 using Move_Set_Traits = Spin_Move_Set_Traits;
 using Physical_System = Spin_Physical_System<16>;
@@ -516,7 +444,6 @@ using WL_Ising = T_Wang_Landau<Physical_System,Move_Set_Traits>;
 and launch the simulation:
 
 \verbatim
-
 struct Parameters{
     uint64_t num_steps;
     double flat_hist;
@@ -615,7 +542,7 @@ int main(int argc, char* argv[]){
     run(params.num_steps,params);
 }
 
-\endverbatim}
+\endverbatim
 
 
 
