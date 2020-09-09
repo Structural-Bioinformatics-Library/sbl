@@ -80,7 +80,7 @@ Example spec file for step 1:
 
 acrb_lrmsd_Coil2_A.spec: example spec file for the template of AcrB, domain Coil2, chain A.
 
-\include data/spec_files/acrb_lrmsd_Coil2_A.spec
+\include data/cradle-spec-files/acrb_lrmsd_Coil2_A.spec
 
 
 
@@ -90,14 +90,9 @@ acrb_lrmsd_Coil2_A.spec: example spec file for the template of AcrB, domain Coil
 protein name, chains id(s)). (Nb: stored in a csv file).  Note that
 the previous template is applied to each chain.
 
-\verbatim
-pdb;protein;chains
-2dr6;AcrB;ABC
-3aoa;AcrB;ABC
-3w9h;AcrB;ABC
-4dx5;AcrB;ABC
-4zit;AcrB;ABCDEF
-\endverbatim
+\include data/cradle-input-structures.csv
+
+
 
 \li (Optional: state-color map file, csv format)
 A a list of states, and a mapping (chain instance, state, color)
@@ -107,16 +102,9 @@ with the same color all chains with the same state.
 The number of entries in this file is at most the number of structures in the database.
 A  state whose chain/color is not specified is display in black in the clustering.
 
+\include data/cradle-state-color-map-file.csv
 
-\verbatim
-PDB;state;color
-3w9h_A;A;red
-2dr6_A;B;cyan
-3aoa_A;B;cyan
-4dx5_A;A;red
-4zit_A;A;red
-2dr6_B;E;green
-\endverbatim
+
 
 
 
