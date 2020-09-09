@@ -15,10 +15,13 @@
 \section sec-Molecular_cradle-goals  Molecular cradle: a combined analysis based on conformations, states, and rigid blocks
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-A suitable framework  to describe certain biomolecules is that of
-almost rigid blocks whose relative position changes over time. This
-packages provides three types of analysis to deal with such
-systems. To describe them, we take for granted:
+A suitable framework to describe certain biomolecules is that of
+almost rigid blocks whose relative position changes over time.  The
+systematic identification of such blocks has recently been formalized
+in \cite simsiryyyystudying , and this package provides three types of
+analysis to deal with such systems.
+
+To describe them, we take the following for granted:
 
 \li A list of conformations of sequence identical or homologous
 polypeptide chains.  A conformation is also called a <em>chain
@@ -67,7 +70,9 @@ This package is suitable in two settings, for which different molecular distance
 
 <p> Case 1: all chain instances share the same primary sequence: the molecular distance used
 is the classical least RMSD (lRMSD), or possibly the 
-or the combined RMSD \cite cazals2019characterizing (\latex{\rmsdcomb}).
+or the combined RMSD \cite cazals2019characterizing (\latex{\rmsdcomb}), which 
+mixes lRMSD of individual domains or subdomains.
+
 In that case, the executable is:
 
 \li  \latex{\sblrmsdcombconf} :  comparing two conformations
@@ -85,29 +90,53 @@ package \sbl_ref_package{Iterative_alignment};
 \li  \latex{\sblrmsdcombprotapurva}, which uses the \latex{\apurva} combinatorial alignment method
 from the package \sbl_ref_package{Apurva} .
 
-\subsection sec-Molecular_cradle-general-prereqs-gen-mean-displacements Mean displacement and its significance
+\subsection sec-Molecular_cradle-general-prereqs-gen-mean-displacements Mean displacement and  the significance of lRMSDs
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
- Mean displacement for each subdomain \tored{fc: introduce}.
 
- For each subdomain: table comparing the mean displacement against the inter-states and intra-states lRMSD.
- \tored{fc: introduce}
+Consider a (sub)domain of a chain which is known to adopt several states in a mechanism. Given a set 
+of instances of this (sub)domain, for different states of the containing monomer, several lRMSD comparison can be 
+undertaken, as introduced in  \cite simsiryyyystudying :
+
+\li Intra state comparison: distribution of the lRMSD observed for all
+pairs of instances of  (sub)domains within a state.
+
+\li Inter state comparison: distribution of the lRMSD observed for all
+pairs of (sub)domains in the Cartesian product of the two states.
+
+On the other hand, in a crystal structure, atomic oscillation
+amplitudes \eql{\overline{u}} are related to B-factors by the formula
+\eql{B = 8\pi^2 \overline{u}^2} .
+
+Comparing mean displacements against lRMSD of (intra, inter) state comparisons
+then allows to single out those comparisons which are positive -- lRMSD larger
+than the mean displacement.
+
+Based on these quantities, a classification of subdomains as <b>
+static, dynamic</b> or <b> unstable</b> is proposed in \cite simsiryyyystudying .
+
+In particular, a dynamic subdomain does not exhibit any positive intra
+state comparison, but has at least one positive inter state
+comparison. Such subdomains are used in the sequel.
+\tored{is this true?}
 
 
 
 \subsection sec-Molecular_cradle-general-prereqs-gen-interfaces Voronoi interfaces
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-<p> A molecular space filling  model (SFM) is a representation with one ball per atom.
-The SFM can be partitioned by a so-called Voronoi diagram, which assigns one Voronoi cell to each atom.
-Furthermore, one can compute the restriction of each atomic ball, as the intersection between the ball
-and its Voronoi region.
+<p> A molecular space filling model (SFM) is a molecular
+representation with one ball per atom.  The SFM can be partitioned by
+a so-called Voronoi diagram, which assigns one Voronoi cell to each
+atom.  Furthermore, one can compute the restriction of each atomic
+ball, as the intersection between the ball and its Voronoi region.
 
 <p> Consider now two domains or subdomains in a molecule. An
 interfacial pair for these two (sub)domains is a pair of atoms, one on
 each (sub)domain, such that their Voronoi restriction are in contact
 -- their share a so-called Voronoi facet.  The <em> interface
-size </em> is then defined as the number of interfacial atoms.
+size </em> between these two (sub)domains is then defined as the
+number of interfacial atoms.
 
 <p> In this package, we focus in particular  on interfaces between pairs of subdomains, which gives
 an indication on their spatial proximity as a function of the state considered.
@@ -219,7 +248,7 @@ proteins compared, and any kind of chain present in the compared pdbs.
 \sbl_program_option_string{(-x\, --exe_type), type of alignement used in case of multiple protein comparisons (default: kpax)}
 \sbl_program_option_string{(-c\, --csv_file_info),CSV file containing information about input pdb files (pdb;Protein;chains) (required)}
 \sbl_program_option_string{(-cf\, --clusterfile),CSV file conataining color code for clusters (pdb_chain;cluster)}
-\sbl_program_option_string{(-a\, --linkage),Used linkage for the clustering. Can be "average" (default), "single", "complete", "ward".}
+\sbl_program_option_string{(-a\, --linkage),Used linkage for the clustering. Can be \"average\" (default), \"single\", \"complete\", \"ward\".}
 \sbl_program_option_string{(-w\, --workflow),Type of Workflow: just rmsd computation (computation), just analysis (analysis), both (both, default)}
 \sbl_end{options}
 
@@ -352,8 +381,8 @@ executable: \latex{\sblintervorabw} .
 <p><b> Other packages.</b>
 
 \li  Handling PDB files was done using Biopython PDB:
-\url{https://biopython.org/wiki/The_Biopython_Structural_Bioinformatics_FAQ}
-and \cite biopython.
+
+<a HREF="https://biopython.org/wiki/The_Biopython_Structural_Bioinformatics_FAQ"> Biopython Structural Bioinformatics</a> and \cite biopython.
 
 \li Scipy packages:  
 <a HREF="https://docs.scipy.org/doc/scipy/reference/cluster.hierarchy.html"> hierarchical clustering</a> ; <a HREF="https://docs.scipy.org/doc/scipy/reference/spatial.distance.html"> spatial distance</a> .
