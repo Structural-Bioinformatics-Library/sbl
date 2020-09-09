@@ -247,8 +247,8 @@ proteins compared, and any kind of chain present in the compared pdbs.
 \sbl_program_option_string{(-x\, --exe_type),  alignment type used in case of multiple protein comparisons (default: kpax)}
 \sbl_program_option_string{(-c\, --csv_file_info), CSV file containing the database specification (pdb;Protein;chains) (required)}
 \sbl_program_option_string{(-cf\, --clusterfile), CSV file providing the chain-to-state mapping (pdb_chain;cluster) (optional)}
-\sbl_program_option_string{(-l\, --linkage), Linkage type for the hierarchical clustering:  \"average\" (default), \"single\", \"complete\", \"ward\"}
-\sbl_program_option_string{(-w\, --workflow),  Workflow type: lRMSD  computation (computation), clustering  (analysis), both (both, default)}
+\sbl_program_option_string{(-l\, --linkage), Linkage type for the hierarchical clustering:  \"average\" (default)\, \"single\"\, \"complete\"\, \"ward\"}
+\sbl_program_option_string{(-w\, --workflow),  Workflow type: lRMSD  computation (computation)\, clustering  (analysis)\, both (both\, default)}
 \sbl_end{options}
 
 The script is called as follows:
@@ -302,8 +302,8 @@ subdomains.
 \sbl_program_option_string{(-c\, --csv_file_info), CSV file containing the database specification (pdb;Protein;chains) (required)}
 \sbl_program_option_string{(-cf\, --clusterfile), CSV file providing the chain-to-state mapping (pdb_chain;cluster) (optional)}
 \sbl_program_option_string{(-lc\, --label_coord), CSV file conataining coordinates for every subdomain (required)}
-\sbl_program_option_string{(-l\, --linkage), Linkage type for the hierarchical clustering:  "average" (default), "single", "complete", "ward"}
-\sbl_program_option_string{(-w\, --workflow),  Workflow type: lRMSD  computation (computation), clustering  (analysis), both (both, default)}
+\sbl_program_option_string{(-l\, --linkage), Linkage type for the hierarchical clustering:  "average" (default)\, "single"\, "complete"\, "ward"}
+\sbl_program_option_string{(-w\, --workflow),  Workflow type: lRMSD  computation (computation)\, clustering  (analysis)\, both (both, default)}
 \sbl_end{options}
 
 
