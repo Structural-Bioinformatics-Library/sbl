@@ -15,7 +15,7 @@
 \section sec-Molecular_cradle-goals  Molecular cradle: a combined analysis based on conformations, states, and rigid blocks
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-A framework suitable to describe certain biomolecules is that of
+A suitable framework  to describe certain biomolecules is that of
 almost rigid blocks whose relative position changes over time. This
 packages provides three types of analysis to deal with such
 systems. To describe them, we take for granted:
@@ -27,14 +27,17 @@ of chain instances have a <em>label</em> corresponding to a
 particular <em>state</em> in the mechanism studied. Instances which do
 not have a label are termed unlabeled.
 
-\li A decomposition of the template common to these chains into subdomains. See e.g.
-the decompositions used in the package  \sbl_ref_package{Molecular_distances_flexible} .
+\li A <b>template</b> decomposing the polypeptide chain of interest
+into subdomains. See e.g.  the decompositions used in the package
+\sbl_ref_package{Molecular_distances_flexible} .
 
 
-The three analysis provided are:
+The three analysis are provided in this package:
 
-<p><b> 1. Classifying <em>states</em> of unlabeled monomers.</b>
-By state, we refer to a a well separated cluster of chain instances.
+<p><b> 1. Classifying <em>states</em> of unlabeled monomers.</b>  This
+step is a clustering step aiming at identifying group of coherent
+structures, yielding one state per cluster. The clustering defining
+these states is called the <em>reference clustering</em>.
 
 <p><b> 2. Identifying subdomains compatible with the states of the reference clustering.</b>
 The goal is to identify those subdomains characteristic of (selected) states.
@@ -44,56 +47,56 @@ Voronoi interfaces characterize non covalent interactions between molecules or d
 The goal is to identify interfaces characteristic of (selected) states.
 
 These steps are implemented by three scripts,
-called sbl-cradle-step1.py, sbl-cradle-step2.py and sbl-cradle-step3.py respectively.
+called 
+\latex{\codecx{sbl-cradle-step1.py}}, 
+\latex{\codecx{sbl-cradle-step2.py}} and 
+\latex{\codecx{sbl-cradle-step3.py}} respectively.
 
 
 As an illustration, we provide illustrative calculations on AcrB, a trimeric
 membrane protein involved in the active transport of a variety of molecules \cite simsiryyyystudying .
 
-\section sec-Molecular_cradle-using  Using Molecular_cradle: script  sbl-cradle-step1.py
+\section sec-Molecular_cradle-using-step1  Using Molecular_cradle: script  sbl-cradle-step1.py
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\subsection sec-Molecular_cradle-using-prereqs Pre-requisites
+\subsection sec-Molecular_cradle-using-prereqs-step1 Pre-requisites
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
 <p><b> Molecular distances.</b>
 This package is suitable in two settings, for which different molecular distances are used:
 
-<p> All instances share the same primary sequence: the molecular distance used
+<p> Case 1: all chain instances share the same primary sequence: the molecular distance used
 is the classical least RMSD (lRMSD), or possibly the 
-or the combined RMSD \cite cazals2019characterizing (\latex{\rmsdcomb})
+or the combined RMSD \cite cazals2019characterizing (\latex{\rmsdcomb}).
+In that case, the executable is:
 
-\li  \latex{\sblrmsdcombconf} :  comparing instances of one
-polypeptide chain, so that amino acids are numbered identically for
-all chains.
+\li  \latex{\sblrmsdcombconf} :  comparing two conformations
+of the same polypeptide chain, so that amino acids are numbered identically for
+all chains. (Nb: if selected a.a. are unresolved in one structure or the other, only
+those a.a. present in both structures are used.)
 
-<p> Instances are homologous: computing a molecular distance requires
-performing an alignment.  We use \latex{\sblrmsdcombprotkpax}, which
-internally computes the arrangement with the \kpax aligner from the
-package \sbl_ref_package{Iterative_alignment} .
+<p> Case 2: chain instances are homologous: computing a molecular distance requires
+performing an alignment. Two options are proposed:
 
+\li \latex{\sblrmsdcombprotkpax}, which
+internally computes the arrangement with the \latex{\kpax} aligner from the
+package \sbl_ref_package{Iterative_alignment};
 
-\tored{de we use \latex{\sblrmsdcombprotapurva}?}
-
-
-\sbl_begin{remark}
-The three aforementioned executables must be accessible from one's PATH
-environment variable.
-\sbl_end{remark}
-
-<p><b> Reference clustering.</b>
-
-output = dendogram
-
-from which the user may decide there exist well separated clusters
-
-from this clustering: definition of the mapping chain instance to state (input step 2)
+\li  \latex{\sblrmsdcombprotapurva}, which uses the \latex{\apurva} combinatorial alignment method
+from the package \sbl_ref_package{Apurva} .
 
 
-<p><b>The individual protein level.</b>
+<p><b> Reference clustering and chain-to-state-mapping.</b>  We compute a hierarchical clustering
+of the chain instances using one of the aforementioned molecular
+distances. The output is a dendogram, for which several linkage
+options can be used (see options below).
 
-One defines a so-called protein template spec file as follows:
+It is up to the user to decide whether this clustering yields <em>well separated</em> clusters.
+If so, a <b> chain-to-state mapping </b> can be defined, as illustrated below.
+
+<p><b>Protein decomposition template specification.</b> This template decomposes a chain into subdomains, using
+the following format:
 <ul>
 <li> polypeptide chain and its hierarchical decomposition specified by a triple:
 <ul>
@@ -112,32 +115,49 @@ One defines a so-called protein template spec file as follows:
 See example below.
 </ul>
 
-Example spec file for step 1:
 
-acrb_lrmsd_Coil2_A.spec: example spec file for the template of AcrB, domain Coil2, chain A.
+Here the spec file for the whole chain of AcrB:
+
+\include data/cradle-spec-files/acrb_lrmsd_whole_A.spec
+
+\sbl_begin{remark}
+The decomposition  template is optional for step 1 since the clustering is carried out on whole molecules
+by default. If provided, the global lRMSD will in general be replaced by \latex{\rmsdcomb} of the the specified subdomains,
+which reduces to the lRMSD of a single subdomain if only one subdomain is given.
+The file below provides such a specification, for the so-called Coil2 subdomain of AcrB.
+\sbl_end{remark}
+
+\tored{clean up a bit}
+
 
 \include data/cradle-spec-files/acrb_lrmsd_Coil2_A.spec
 
 
+<p><b> Protein database specification.</b> The database of structures
+processed specifies in a file (csv) format the chain instances
+processed.  The database specification is based on (PDB id, protein
+name, chains id(s)). (Nb: stored in a csv file).  Note that the
+previous template is applied to each chain.
 
-<p><b> Database level.</b>
+Example: 
 
-\li (Database file, csv format) A dataset consisting of triples (PDB id,
-protein name, chains id(s)). (Nb: stored in a csv file).  Note that
-the previous template is applied to each chain.
 
 \include data/cradle-input-structures.csv
 
 
+<p><b> Optional: chain-to-state map file. </b>
+In may happen that the state of selected (but not all) chains is known.
+If so, the mapping chain-to-state is specified in a text file (csv format).
+For the sake of presentation, it is also requested to specify one color per state, to be used
+to display the leaves of the dendogram produced by the hierarchical clustering.
 
-\li (Optional: state-color map file, csv format)
-A a list of states, and a mapping (chain instance, state, color)
-for selected chains. Note that the color is used to represent coherently
-with the same color all chains with the same state.
+The number of entries in this file is at most the number of structures
+in the database.  A state whose chain/color is not specified is
+display in black in the clustering.
 
-The number of entries in this file is at most the number of structures in the database.
-A  state whose chain/color is not specified is display in black in the clustering.
+Example: 
 
+<b> chain-to-state mapping</b>
 \include data/cradle-state-color-map-file.csv
 
 
@@ -150,26 +170,29 @@ proteins compared, and any kind of chain present in the compared pdbs.
 
 
 
-
-
-
-\subsection sec-Molecular_cradle-using-input Input of the script
+\subsection sec-Molecular_cradle-using-input-step1 Input of the script
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-
-Main input:  path to a  directory containing all the input data
-\li directory with the PDB files
-\li template spec files (one per chain)
-\li  csv files
+\tored{todo meline: revise options in the .py}
 
 \sbl_begin{options}
 \sbl_program_options_header{???}
-\sbl_program_option_string{(-d\, --idir),directory containing all input files (required)}
+\sbl_program_option_string{(-d\, --idir), directory containing all input files (required)}
 \sbl_program_option_string{(-x\, --exe_type), type of alignement used in case of multiple protein comparisons (default: kpax)}
 \sbl_program_option_string{(-c\, --csv_file_info),CSV file containing information about input pdb files (pdb;Protein;chains) (required)}
 \sbl_program_option_string{(-cf\, --clusterfile),CSV file conataining color code for clusters (pdb_chain;cluster)}
 \sbl_program_option_string{(-a\, --linkage),Used linkage for the clustering. Can be "average" (default), "single", "complete", "ward".}
 \sbl_program_option_string{(-w\, --workflow),Type of Workflow: just rmsd computation (computation), just analysis (analysis), both (both, default)}
+\sbl_end{options}
+
+\sbl_begin{options}
+\sbl_program_options_header{???}
+\sbl_program_option_string{(-d\, --idir), directory containing all input files (required)}
+\sbl_program_option_string{(-x\, --exe_type),  alignment type used in case of multiple protein comparisons (default: kpax)}
+\sbl_program_option_string{(-c\, --csv_file_info), CSV file containing the database specification (pdb;Protein;chains) (required)}
+\sbl_program_option_string{(-cf\, --clusterfile), CSV file providing the chain-to-state mapping (pdb_chain;cluster) (optional)}
+\sbl_program_option_string{(-a\, --linkage), Linkage type for the hierarchical clustering:  "average" (default), "single", "complete", "ward"}
+\sbl_program_option_string{(-w\, --workflow),  Workflow type: lRMSD  computation (computation), clustering  (analysis), both (both, default)}
 \sbl_end{options}
 
 The script is called as follows:
@@ -178,46 +201,104 @@ sbl-cradle-step1.py  -d data -x kpax -c data/input_structures.csv -cf data/state
 \endverbatim
 
 
-\subsection sec-Molecular_cradle-using-output Output of the script
+\subsection sec-Molecular_cradle-using-output-step1 Output of the script
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-Main output generated per (sub)domain:
+Main output generated are:
 
-\li Pairwise comparisons of all chains, for the specified distance.
+\li (Main output step1-1)  Dendogram generated by the hierarchical clustering. 
+As noted above, leaves are colored by states of the chain-to-sate mapping is provided.
 
- (2dr6_A_vs_2dr6_B__labels_lrmsd.txt)
+\li (Main output step1-2) Aggregated matrix with all pairwise distances.
 
-\li Aggregated matrix with all pairwise distances (full_matrix_lrmsd_Coil2.csv).
-
-
-\li Aggregated matrix with size of the alignments which
-accompany the distance calculation. (alignment_lrmsd_Coil2.csv)
-(Nb: this is  of special interest if the distance calculation requires an alignment
-with Kpax or Apurva, see above.)
+\li (Main output step1-3)  Aggregated matrix with size of the alignments which
+accompany the distance calculation. This file is of special interest
+if homologous chains are compared, to make sure that
+comparable numbers of a.a. are used in all distances calculations.
 
 
-\li Dendogram built from the overall distance matrix
-(full_matrix_lrmsd_Coil2_average.png)
-
-
-\section sec-Molecular_cradle-using  Using Molecular_cradle: script  sbl-cradle-step2.py
+\section sec-Molecular_cradle-using-step2  Using Molecular_cradle: script  sbl-cradle-step2.py
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+\subsection sec-Molecular_cradle-using-prereqs-step2 Pre-requisites
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Two pieces of information are required for step 2:
+
+\li decomposition template for each chain,
+
+\li chain-to-state mapping for all chains.
+
+\sbl_begin{remark}
+For complex molecules, it is advised to carry out this step for conformations
+of the same chain only. Indeed, homologous proteins may not have the same dynamic
+subdomains.
+\sbl_end{remark}
+
+\subsection sec-Molecular_cradle-using-input-step2 Input of the script
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\tored{todo meline: put options as for step 1}
+
+\subsection sec-Molecular_cradle-using-output-step2 Output of the script
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Main output generated are:
+
+\li (Main output step2-1) Mean displacement for each subdomain \tored{fc: introduce}.
+
+\li (Main output step2-2) For each subdomain: table comparing the mean displacement against the inter-states and intra-states lRMSD.
+ \tored{fc: introduce}
+
+\li (Main output step2-3) Table listing the dynamic subdomains.
+
+\li (Main output step2-4) Table summarizing the correctness of the clusterings obtained for each subdomain under the  \latex{\lrmsd}.
+
+\li (Main output step2-5) Table summarizing the correctness of clusterings obtained for subsets of dynamics  subdomains under \latex{\rmsdcomb}.
+
+
+\section sec-Molecular_cradle-using-step3  Using Molecular_cradle: script  sbl-cradle-step3.py
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-Molecular_cradle-using-prereqs-step3 Pre-requisites
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Pre-requisites are identical to those of step 2.
+
+\sbl_begin{remark}
+For complex molecules, it is advised to carry out this step for conformations
+of the same chain only. Indeed, homologous proteins may not have identical
+interfaces between subdomains.
+\sbl_end{remark}
+
+
+\subsection sec-Molecular_cradle-using-input-step3 Input of the script
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\tored{todo meline: put options as for step 1}
+
+\subsection sec-Molecular_cradle-using-output-step3 Output of the script
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Main output generated are:
+
+
+\tored{todo fc: recall interf size}
+
+\li (Main output step3-1) Matrix of interface sizes between subdomains
+-- the median value is reported.
 
 
 
-    PDB structures and the associated pieces of information (see step 1)
-    the spec files, one per chain
-    mapping chain instance to state  (see step 1)
-    the linkage type (see step 1)
-    alignment method (see step 1, optional)
+
+\section sec-Molecular_cradle-using  Using Molecular_cradle: script  sbl-cradle-step3.py
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
 
 
 \section sec-Molecular_cradle-algos   Algorithms and Methods
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\section sec-Molecular_cradle-code  Programmer's Workflow
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \section sec-Molecular_cradle-dependencies Dependencies
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -225,7 +306,7 @@ with Kpax or Apurva, see above.)
 <p><b> Packages from the SBL.</b>
 
 \li Computing molecular distances: package  \sbl_ref_package{Molecular_distances_flexible};
-executables: \latex{\sblrmsdcombconf}, \latex{\sblrmsdcombprotkpax} .
+executables: \latex{\sblrmsdcombconf}, \latex{\sblrmsdcombprotkpax}, and \latex{\sblrmsdcombprotapurva} .
 
 \li  Computing Voronoi interfaces: package \sbl_ref_package{Space_filling_model_interface};
 executable: \latex{\sblintervorabw} .
