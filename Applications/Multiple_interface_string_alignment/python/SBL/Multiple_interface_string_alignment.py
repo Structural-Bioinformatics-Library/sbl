@@ -303,13 +303,20 @@ class Residue_mapping:
         old_numbering = {}
         for res in res_list:
             if res.id[0] == ' ': # not an hetero residue:
-                resname = Polypeptide.index_to_one(Polypeptide.three_to_index(res.get_resname()))
+                try: # If it is a residue of amino acid
+                    resname = Polypeptide.index_to_one(Polypeptide.three_to_index(res.get_resname()))
+                except: # Otherwise is a nucleic acid
+                    resname = res.get_resname()[-1] # '  U' for the uracile, ' DA' for the Deoxyadenosine
+                #resname = Polypeptide.index_to_one(Polypeptide.three_to_index(res.get_resname()))
                 old_numbering[res.id] = resname 
         
         if structure.header['has_missing_residues']:
             for replacement in structure.header['missing_residues']:
                 if replacement['chain'] == chain_name:
-                    old_numbering[(' ', replacement['ssseq'], replacement['insertion'])] = Polypeptide.index_to_one(Polypeptide.three_to_index(replacement['res_name']))
+                    try: # If it is a residue of amino acid
+                        old_numbering[(' ', replacement['ssseq'], replacement['insertion'])] = Polypeptide.index_to_one(Polypeptide.three_to_index(replacement['res_name']))
+                    except: # Otherwise is a nucleic acid
+                        old_numbering[(' ', replacement['ssseq'], replacement['insertion'])] = replacement['res_name'][-1] # '  U' for the uracile, ' DA' for the Deoxyadenosine
         # We sort the residue indexes according to their index first, and second to the insertion code
         sorted_res_indexes = sorted(old_numbering.keys())
         old_numbering = {res_index : old_numbering[res_index] for res_index in sorted_res_indexes}
@@ -425,7 +432,11 @@ class Chain_instances:
                         index = residue_mapping.old2new[chain_name][index]
                     try:
                         if index >= min_id and index <= max_id :
-                            chain_residues[index] = Polypeptide.index_to_one(Polypeptide.three_to_index(residue.get_resname())) # present_res_names[(' ', 111, ' ')] = A
+                            #chain_residues[index] = Polypeptide.index_to_one(Polypeptide.three_to_index(residue.get_resname())) # present_res_names[(' ', 111, ' ')] = A
+                            try: # If it is a residue of amino acid
+                                chain_residues[index] = Polypeptide.index_to_one(Polypeptide.three_to_index(residue.get_resname()))
+                            except: # Otherwise is a nucleic acid
+                                chain_residues[index] = residue.get_resname()[-1] # '  U' for the uracile, ' DA' for the Deoxyadenosine
                     except:
                         pdb.set_trace()
             if len(chain_residues.keys()) == 0:
