@@ -22,13 +22,13 @@ parser.add_argument("-x", "--exe", dest="exe", metavar="NAME", nargs='?', defaul
 parser.add_argument("-c", "--csv_file_info", dest="csv_file_info", metavar="FILE", help="CSV file containing the database specification (pdb;Protein;chains) (required)")
 
 # Input cluster info if known (Molecular_cradle_utils_dendo)
-parser.add_argument("-cf", "--clusterfile", dest="clusterfile", nargs='?', default=None, metavar="FILE", help="CSV file providing the chain-to-state mapping (pdb_chain;cluster) (optional)")
+parser.add_argument("-sf", "--statefile", dest="statefile", nargs='?', default=None, metavar="FILE", help="CSV file providing the chain-to-state mapping (pdb_chain;state id) (optional)")
 
 # Used linkage for the clustering. Can be "average" (default), "single", "complete", "ward"
 parser.add_argument("-l", "--linkage", dest="linkage", metavar="STRING", nargs='?', default="average", help='Linkage type for the hierarchical clustering:  "average" (default), "single", "complete", "ward"')
 
 # Type of Workflow: just rmsd computation (computation), just analysis (analysis), both (both)
-parser.add_argument("-w", "--workflow", dest="workflow", metavar="STRING", nargs='?', default="both", help="Workflow type: lRMSD  computation (computation), clustering  (analysis), both (both, default)") 
+parser.add_argument("-w", "--workflow", dest="workflow", metavar="STRING", nargs='?', default="both", help="Workflow type: lRMSD  computation (computation), clustering  (analysis), both (both, default)")
 
 # Verbose
 parser.add_argument("-v", "--verbosity", nargs='?', default=2, type=int, help="increase output verbosity")
@@ -48,10 +48,10 @@ if args.exe not in ['kpax', 'apurva']:
 if args.workflow not in ['both', 'computation', 'analysis']:
     print('Wrong argument. Workflow type has to be either "both", "computation" or "analysis" (%s given)' % args.workflow)
     sys.exit()
-    
+
 # Launch the script
 print('Molecular cradle step 1 on going...')
-step1_options = Cradle_step1_options(args.idir, args.csv_file_info, args.exe, args.clusterfile, args.workflow, args.linkage, args.verbosity)
+step1_options = Cradle_step1_options(args.idir, args.csv_file_info, args.exe, args.statefile, args.workflow, args.linkage, args.verbosity)
 step1 = Cradle_step1(step1_options)
 step1.run()
 print('Molecular cradle step 1 done.')

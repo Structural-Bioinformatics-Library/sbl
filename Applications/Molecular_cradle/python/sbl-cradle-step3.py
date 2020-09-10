@@ -23,7 +23,7 @@ parser.add_argument("-s", "--specdir", dest="specdir", metavar="DIRECTORY", help
 parser.add_argument("-c", "--csv_file_info", dest="csv_file_info", metavar="FILE", help="CSV file containing the database specification (pdb;Protein;chains) (required)")
 
 # Input cluster info if known (Molecular_cradle_utils_dendo)
-parser.add_argument("-cf", "--clusterfile", dest="clusterfile", metavar="FILE", help="CSV file providing the chain-to-state mapping (pdb_chain;cluster) (optional)")
+parser.add_argument("-sf", "--statefile", dest="statefile", nargs='?', default=None, metavar="FILE", help="CSV file providing the chain-to-state mapping (pdb_chain;state id) (optional)")
 
 # Input label_coordinates (Molecular_cradle_utils_label_selection)
 parser.add_argument("-lc", "--label_coord", dest="label_coord", metavar="FILE", help="CSV file conataining coordinates for every subdomain (required)")
@@ -44,16 +44,16 @@ if args.specdir == None:
 if args.csv_file_info == None:
     print('Missing argument "csv_file_info"')
     sys.exit()
-if args.clusterfile == None:
-    print('Missing argument "clusterfile"')
+if args.statefile == None:
+    print('Missing argument "statefile"')
     sys.exit()
 if args.label_coord == None:
     print('Missing argument "label_coord"')
     sys.exit()
-    
+
 # Launch the script
 print('Molecular cradle step 3 on going...')
-step3_options = Cradle_step3_options(args.pdbdir, args.specdir, args.csv_file_info, args.clusterfile, args.label_coord, args.verbosity)
+step3_options = Cradle_step3_options(args.pdbdir, args.specdir, args.csv_file_info, args.statefile, args.label_coord, args.verbosity)
 step3 = Cradle_step3(step3_options)
 step3.run()
 print('Molecular cradle step 3 done.')

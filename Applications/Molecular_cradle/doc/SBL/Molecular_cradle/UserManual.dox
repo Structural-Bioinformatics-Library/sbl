@@ -211,11 +211,11 @@ the global lRMSD is replaced by the \latex{\rmsdcomb} of these  subdomains.
 The file below provides such a specification, for the so-called Coil2 subdomain of AcrB.
 \sbl_end{remark}
 
-\toblue{
+
 \sbl_begin{remark}
-domain specification in spec file must have the exact same name even for two different proteins.
+The (sub)domain specification in these spec files  must use the  exact same name,  even for two different proteins.
 \sbl_end{remark}
-}
+
 
 \include data/cradle-spec-files/acrb_lrmsd_Coil2_A.spec
 
@@ -259,14 +259,14 @@ display in black in the clustering.
 \sbl_program_option_string{(-d\, --idir), directory containing all input files (required)}
 \sbl_program_option_string{(-x\, --exe_type),  alignment type used in case of multiple protein comparisons (default: kpax)}
 \sbl_program_option_string{(-c\, --csv_file_info), CSV file containing the database specification (pdb;Protein;chains) (required)}
-\sbl_program_option_string{(-cf\, --clusterfile), CSV file providing the chain-to-state mapping (pdb_chain;cluster) (optional)}
+\sbl_program_option_string{(-sf\, --statefile), CSV file providing the chain-to-state mapping (pdb_chain;state id) (optional)}
 \sbl_program_option_string{(-l\, --linkage), Linkage type for the hierarchical clustering:  \"average\" (default)\, \"single\"\, \"complete\"\, \"ward\"}
 \sbl_program_option_string{(-w\, --workflow),  Workflow type: lRMSD  computation (computation)\, clustering  (analysis)\, both (both, default)}
 \sbl_end{options}
 
 The script is called as follows:
 \verbatim
-sbl-cradle-step1.py  -d data/cradle_step1 -x kpax -c data/cradle-input-structures.csv -cf data/cradle-chain-instance-to-state-map.csv
+sbl-cradle-step1.py  -d data/cradle_step1 -x kpax -c data/cradle-input-structures.csv -sf data/cradle-chain-instance-to-state-map.csv
 \endverbatim
 
 
@@ -319,7 +319,7 @@ subdomains.
 \sbl_program_option_string{(-s\, --specdir), directory containing input spec files (required)}
 \sbl_program_option_string{(-x\, --exe_type),  alignment type used in case of multiple protein comparisons (default: kpax)}
 \sbl_program_option_string{(-c\, --csv_file_info), CSV file containing the database specification (pdb;Protein;chains) (required)}
-\sbl_program_option_string{(-cf\, --clusterfile), CSV file providing the chain-to-state mapping (pdb_chain;cluster) (optional)}
+\sbl_program_option_string{(-sf\, --statefile), CSV file providing the chain-to-state mapping (pdb_chain;state id) (optional)}
 \sbl_program_option_string{(-lc\, --label_coord), CSV file conataining coordinates for every subdomain (required)}
 \sbl_program_option_string{(-l\, --linkage), Linkage type for the hierarchical clustering:  "average" (default)\, "single"\, "complete"\, "ward"}
 \sbl_program_option_string{(-w\, --workflow),  Workflow type: lRMSD  computation (computation)\, clustering  (analysis)\, both (both\, default)}
@@ -366,7 +366,7 @@ interfaces between subdomains.
 \sbl_program_option_string{(-d\, --pdbdir), directory containing input pdb files (required)}
 \sbl_program_option_string{(-s\, --specdir), directory containing input spec files (required)}
 \sbl_program_option_string{(-c\, --csv_file_info), CSV file containing the database specification (pdb;Protein;chains) (required)}
-\sbl_program_option_string{(-cf\, --clusterfile), CSV file providing the chain-to-state mapping (pdb_chain;cluster) (optional)}
+\sbl_program_option_string{(-sf\, --statefile), CSV file providing the chain-to-state mapping (pdb_chain;state id) (optional)}
 \sbl_program_option_string{(-lc\, --label_coord), CSV file conataining coordinates for every subdomain (required)}
 \sbl_end{options}
 
