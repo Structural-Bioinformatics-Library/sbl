@@ -13134,9 +13134,9 @@ costly operation. The notebook runs within &lt;10' on a laptop computer.</p>
 <p>The main input consists of:</p>
 <ul>
 <li>data: the directory containing PDB and spec files</li>
-<li>input_structures.csv: database of structures</li>
+<li>cradle-input-structures.csv: database of structures</li>
 <li>kpax: name of the method used to perform structural alignemnts</li>
-<li>state_color_map.csv: the mapping assigning a state to selected chains</li>
+<li>cradle-chain-instance-to-state-map.csv: the chain-to-state mapping</li>
 <li>average: average linkage used to perform the hierarchical clustering</li>
 </ul>
 <p>The output consists of:</p>
@@ -13153,7 +13153,7 @@ costly operation. The notebook runs within &lt;10' on a laptop computer.</p>
 <div class="prompt input_prompt">In&nbsp;[2]:</div>
 <div class="inner_cell">
     <div class="input_area">
-<div class=" highlight hl-ipython3"><pre><span></span><span class="c1"># python3 ./sbl-cradle-step1.py  -d data/cradle_step1 -c data/cradle-input-structures.csv -x kpax -cf data/cradle-chain-instance-to-state-map.csv -w both -l average -v 1</span>
+<div class=" highlight hl-ipython3"><pre><span></span><span class="c1"># python3 ./sbl-cradle-step1.py  -d data/cradle_step1 -c data/cradle-input-structures.csv -x kpax -sf data/cradle-chain-instance-to-state-map.csv -w both -l average -v 1</span>
 
 
 <span class="n">step1_options</span> <span class="o">=</span> <span class="n">Cradle_step1_options</span><span class="p">(</span><span class="s2">&quot;./data/cradle_step1&quot;</span><span class="p">,</span> <span class="s2">&quot;./data/cradle-input-structures.csv&quot;</span><span class="p">,</span> <span class="s2">&quot;kpax&quot;</span><span class="p">,</span> <span class="s2">&quot;./data/cradle-chain-instance-to-state-map.csv&quot;</span><span class="p">,</span> <span class="s2">&quot;both&quot;</span><span class="p">,</span> <span class="s2">&quot;average&quot;</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
@@ -13337,7 +13337,7 @@ costly operation. The notebook runs within &lt;10' on a laptop computer.</p>
 <ul>
 <li>PDB structures and the associated pieces of information (see step 1)</li>
 <li>the spec files</li>
-<li>state color map (see step 1)</li>
+<li>chain instance to state map (see step 1)</li>
 <li>the linkage type (see step 1)</li>
 <li>alignment method (see step 1)</li>
 </ul>
@@ -13358,7 +13358,7 @@ costly operation. The notebook runs within &lt;10' on a laptop computer.</p>
 <div class="prompt input_prompt">In&nbsp;[6]:</div>
 <div class="inner_cell">
     <div class="input_area">
-<div class=" highlight hl-ipython3"><pre><span></span><span class="c1"># python3 ./sbl-cradle-step2.py  -d data/cradle_step1/PDB -s data/cradle_step2/spec_files -c data/cradle-input-structures.csv -x kpax -cf data/cradle-chain-instance-to-state-map.csv -lc data/cradle_step2/label_coordinates.csv -w both -l average -v 1</span>
+<div class=" highlight hl-ipython3"><pre><span></span><span class="c1"># python3 ./sbl-cradle-step2.py  -d data/cradle_step1/PDB -s data/cradle_step2/spec_files -c data/cradle-input-structures.csv -x kpax -sf data/cradle-chain-instance-to-state-map.csv -lc data/cradle_step2/label_coordinates.csv -w both -l average -v 1</span>
 
 
 <span class="n">step2_options</span> <span class="o">=</span> <span class="n">Cradle_step2_options</span><span class="p">(</span><span class="s2">&quot;./data/cradle_step1/PDB&quot;</span><span class="p">,</span> <span class="s2">&quot;./data/cradle_step2/spec_files&quot;</span><span class="p">,</span> <span class="s2">&quot;./data/cradle-input-structures.csv&quot;</span><span class="p">,</span> <span class="s2">&quot;kpax&quot;</span><span class="p">,</span> <span class="s2">&quot;./data/cradle-chain-instance-to-state-map.csv&quot;</span><span class="p">,</span> <span class="s2">&quot;./data/cradle_step2/label_coordinates.csv&quot;</span><span class="p">,</span> <span class="s2">&quot;both&quot;</span><span class="p">,</span> <span class="s2">&quot;average&quot;</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
@@ -13691,7 +13691,7 @@ rmsdc_TMLoop8Loop11;C
 <div class="prompt input_prompt">In&nbsp;[13]:</div>
 <div class="inner_cell">
     <div class="input_area">
-<div class=" highlight hl-ipython3"><pre><span></span><span class="c1"># python3 ./sbl-cradle-step3.py  -d data/cradle_step1/PDB -s data/cradle_step2/spec_files -c data/cradle-input-structures.csv -cf data/cradle-chain-instance-to-state-map.csv -lc data/cradle_step2/label_coordinates.csv -v 1</span>
+<div class=" highlight hl-ipython3"><pre><span></span><span class="c1"># python3 ./sbl-cradle-step3.py  -d data/cradle_step1/PDB -s data/cradle_step2/spec_files -c data/cradle-input-structures.csv -sf data/cradle-chain-instance-to-state-map.csv -lc data/cradle_step2/label_coordinates.csv -v 1</span>
 
 
 <span class="n">step3_options</span> <span class="o">=</span> <span class="n">Cradle_step3_options</span><span class="p">(</span><span class="s2">&quot;./data/cradle_step1/PDB&quot;</span><span class="p">,</span> <span class="s2">&quot;./data/cradle_step2/spec_files&quot;</span><span class="p">,</span> <span class="s2">&quot;./data/cradle-input-structures.csv&quot;</span><span class="p">,</span> <span class="s2">&quot;./data/cradle-chain-instance-to-state-map.csv&quot;</span><span class="p">,</span> <span class="s2">&quot;./data/cradle_step2/label_coordinates.csv&quot;</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
