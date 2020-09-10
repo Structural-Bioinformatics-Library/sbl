@@ -190,7 +190,7 @@ See example below.
 
 Here the spec file for the whole chain of AcrB:
 
-\include data/cradle-step1/spec-files/acrb_lrmsd_whole_A.spec
+\include data/cradle-step1/spec_files/acrb_lrmsd_whole_A.spec
 
 \sbl_begin{remark}
 The decomposition  template is optional for step 1 since the clustering is carried out on whole molecules
