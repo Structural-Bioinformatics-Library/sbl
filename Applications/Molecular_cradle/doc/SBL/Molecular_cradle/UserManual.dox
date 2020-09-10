@@ -176,9 +176,14 @@ an indication on their spatial proximity as a function of the state considered.
 one of the aforementioned molecular distances. The output is a
 dendogram, for which several linkage options can be used (see options
 below). It is up to the user to decide whether this clustering
-yields <em>well separated</em> clusters.  If so, a <b> chain-to-state
+yields <em>well separated</em> clusters.  If so, a <b> chain-to-state id
 mapping </b> can be defined, providing a state id for each chain instance.
 See the illustration below.
+
+\sbl_begin{definition}
+The <em>state id</em> of a chain is the character string providing the corresponding state for that chain.
+(Nb: the number of different strings must equal the number of clusters in the reference clustering.)
+\sbl_end{definition}
 
 <p><b>Protein decomposition template specification.</b> This template decomposes a chain into subdomains, using
 the following format:
