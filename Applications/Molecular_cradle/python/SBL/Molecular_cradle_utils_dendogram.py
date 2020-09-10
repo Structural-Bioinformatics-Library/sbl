@@ -95,8 +95,8 @@ class Matrix_processor:
                         align = int(rem_2.group(4)) # in order to have the size of the aligned domains
                         df.loc[chains_f, chains_g] = rmsd
                         df.loc[chains_g, chains_f] = rmsd
-                        df_align.loc[chains_f, chains_g] = int(align)
-                        df_align.loc[chains_g, chains_f] = int(align)
+                        df_align.loc[chains_f, chains_g] = str(align)
+                        df_align.loc[chains_g, chains_f] = str(align)
 
             else:
                 if verbosity >= 1:
@@ -109,7 +109,7 @@ class Matrix_processor:
         df.to_csv(self.ofname, sep='\t')
         df_align = df_align.drop(['test'], axis = 1)
         align_name = '%s/alignment-size_%s.csv' % (path, directory)
-        df_align = df_align.convert_dtypes()
+        #df_align = df_align.convert_dtypes()
         df_align.to_csv(align_name, sep='\t')
         if verbosity >= 1:
             print('Matrices %s and alignment_%s.csv dumped.' % (self.ofname, directory))

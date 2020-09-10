@@ -211,6 +211,12 @@ the global lRMSD is replaced by the \latex{\rmsdcomb} of these  subdomains.
 The file below provides such a specification, for the so-called Coil2 subdomain of AcrB.
 \sbl_end{remark}
 
+\toblue{
+\sbl_begin{remark}
+domain specification in spec file must have the exact same name even for two different proteins.
+\sbl_end{remark}
+}
+
 \tored{clean up a bit}
 
 
@@ -288,6 +294,11 @@ accompany the distance calculation. This file is of special interest
 if homologous chains are compared, to make sure that
 comparable numbers of a.a. are used in all distances calculations.
 
+\toblue{
+\sbl_begin{remark}
+For every step, it is advised to check the size of the alignment to make sure it is consistent for every pairwise distance in order to analyze/compare the same type of distance.
+\sbl_end{remark}
+}
 
 \section sec-Molecular_cradle-using-step2  Using Molecular_cradle: script  sbl-cradle-step2.py
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
