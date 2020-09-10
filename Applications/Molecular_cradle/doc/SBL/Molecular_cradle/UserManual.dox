@@ -202,7 +202,7 @@ See example below.
 
 Here the spec file for the whole chain of AcrB:
 
-\include data/cradle-step1/spec-files/acrb_lrmsd_whole_A.spec
+\include data/cradle-step1/spec_files/acrb_lrmsd_whole_A.spec
 
 \sbl_begin{remark}
 The decomposition  template is optional for step 1 since the clustering is carried out by default on whole molecules
@@ -269,7 +269,7 @@ display in black in the clustering.
 
 The script is called as follows:
 \verbatim
-sbl-cradle-step1.py  -d data -x kpax -c data/cradle-input-structures.csv -cf data/cradle-chain-instance-to-state-map.csv
+sbl-cradle-step1.py  -d data/cradle_step1 -x kpax -c data/cradle-input-structures.csv -cf data/cradle-chain-instance-to-state-map.csv
 \endverbatim
 
 
@@ -402,14 +402,13 @@ The analysis provided by the previous scripts involve the following three steps:
 distance calculations, with the choice of the proper distance to be used, as discussed in section
 \ref sec-Molecular_cradle-general-prereqs-gen . </li>
 
-<li> SBL::Molecular_cradle_utils_dendogram::Matrix_loader : a utility class to collect the distance
+<li> SBL::Molecular_cradle_utils_dendogram::Matrix_processor : a utility class to collect the distance
 values of pairwise calculations and aggregate them into the final matrix.
-todo meline : rename as Matrix_processor</li>
+</li>
 
-<li> SBL::Molecular_cradle_utils_dendogram::Dendogram_loader : 
+<li> SBL::Molecular_cradle_utils_dendogram::Dendogram_processor : 
 computes the hierarchical clustering and the associated dendogram, and possibly checks
 the coherence with the reference clustering.
-todo meline: rename as Dendogram_processor
 </li>
 </ul>
 
@@ -432,8 +431,8 @@ and finally checks their coherence with the reference clustering.
 These three steps uses the classes
  SBL::Molecular_cradle_utils_distance::Distance_calculator,
 as well as 
-SBL::Molecular_cradle_utils_dendogram::Matrix_loader (see above)
-and SBL::Molecular_cradle_utils_dendogram::Dendogram_loader (see above).
+SBL::Molecular_cradle_utils_dendogram::Matrix_processor (see above)
+and SBL::Molecular_cradle_utils_dendogram::Dendogram_processor (see above).
 </li>
 </ul>
 

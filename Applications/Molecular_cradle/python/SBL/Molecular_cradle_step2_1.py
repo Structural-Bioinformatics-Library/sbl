@@ -70,7 +70,7 @@ class Cradle_step2_1:
         step_distance_1.run()
         # and draw associated dendogram
         step2_analysis_dendogram_builder_options = Cradle_utils_dendogram_options(self.m_options.m_domain, self.m_options.m_cluster_file , self.m_options.m_linkage, self.m_options.m_verbose, 'no')
-        step2_analysis_dendogram_builder = Dendogram_loader(step2_analysis_dendogram_builder_options)
+        step2_analysis_dendogram_builder = Dendogram_processor(step2_analysis_dendogram_builder_options)
         step2_analysis_dendogram_builder.run()
         
 

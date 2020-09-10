@@ -241,7 +241,7 @@ class Cradle_step2_selected:
             
             # Draw dendogram and measure correctness
             step_analysis_dendogram_builder_options = Cradle_utils_dendogram_options(domain,self.m_options.m_cluster_file, self.m_options.m_linkage, self.m_options.m_verbose, 'yes')
-            step_analysis_dendogram_builder = Dendogram_loader(step_analysis_dendogram_builder_options)
+            step_analysis_dendogram_builder = Dendogram_processor(step_analysis_dendogram_builder_options)
             correctness_domain = step_analysis_dendogram_builder.run()
 
             correctness_domain = ' '.join(correctness_domain) # to convert the list in a str
