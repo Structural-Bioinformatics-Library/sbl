@@ -87,7 +87,7 @@ class Cradle_step2:
             sys.exit ( "Directory does not exist" )
         ls_cmd = 'find %s -type f -name "*.pdb"' % path
         files = os.popen(ls_cmd).readlines()
-        files.sort() #needed so the Matrix_loader build a symmetric matrix
+        files.sort() #needed so the Matrix_processor build a symmetric matrix
         return files
 
     # Build a dataframe from the info file

@@ -80,7 +80,7 @@ class Cradle_step1:
             sys.exit ( "Directory does not exist" )
         ls_cmd = 'find %s -type f -name "*.pdb"' % self.m_options.m_idir
         files = os.popen(ls_cmd).readlines()
-        files.sort() #needed so the Matrix_loader build a symmetric matrix
+        files.sort() #needed so the Matrix_processor build a symmetric matrix
         return files
 
 
@@ -107,12 +107,12 @@ class Cradle_step1:
                 if self.m_options.m_worflow == 'both': 
                 # and draw associated dendogram
                     step2_analysis_dendogram_builder_options = Cradle_utils_dendogram_options(self.domains[z], self.m_options.m_cluster_file, self.m_options.m_linkage, self.m_options.m_verbose, 'no')
-                    step2_analysis_dendogram_builder = Dendogram_loader(step2_analysis_dendogram_builder_options)
+                    step2_analysis_dendogram_builder = Dendogram_processor(step2_analysis_dendogram_builder_options)
                     step2_analysis_dendogram_builder.run()
             elif self.m_options.m_worflow == "analysis":
                 # and draw associated dendogram
                 step2_analysis_dendogram_builder_options = Cradle_utils_dendogram_options(self.domains[z], self.m_options.m_cluster_file, self.m_options.m_linkage, self.m_options.m_verbose, 'no')
-                step2_analysis_dendogram_builder = Dendogram_loader(step2_analysis_dendogram_builder_options)
+                step2_analysis_dendogram_builder = Dendogram_processor(step2_analysis_dendogram_builder_options)
                 step2_analysis_dendogram_builder.run()
             z = z + 1
 
