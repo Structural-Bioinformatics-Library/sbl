@@ -192,7 +192,7 @@ the following format:
 </li>
 
 
-<li>The template, \tored{one per chain,}  is defined in a spec file whose name follows the following convention:
+<li>The template, one per chain,  is defined in a spec file whose name follows the following convention:
 <ul>
 <li>protein-name_rmsd-type_domain_chain-id.spec </li>
 </ul>
@@ -216,9 +216,6 @@ The file below provides such a specification, for the so-called Coil2 subdomain 
 domain specification in spec file must have the exact same name even for two different proteins.
 \sbl_end{remark}
 }
-
-\tored{clean up a bit}
-
 
 \include data/cradle-spec-files/acrb_lrmsd_Coil2_A.spec
 
