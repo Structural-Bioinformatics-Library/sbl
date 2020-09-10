@@ -258,7 +258,7 @@ proteins compared, and any kind of chain present in the compared pdbs.
 
 The script is called as follows:
 \verbatim
-sbl-cradle-step1.py  -d data -x kpax -c data/cradle-input-structures.csv -cf data/cradle-chain-instance-to-state-map.csv
+sbl-cradle-step1.py  -d data/cradle_step1 -x kpax -c data/cradle-input-structures.csv -cf data/cradle-chain-instance-to-state-map.csv
 \endverbatim
 
 
