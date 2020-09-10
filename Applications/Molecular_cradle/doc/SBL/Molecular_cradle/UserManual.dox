@@ -202,7 +202,7 @@ See example below.
 
 Here the spec file for the whole chain of AcrB:
 
-\include data/cradle-step1/spec_files/acrb_lrmsd_whole_A.spec
+\include data/cradle_step1/spec_files/acrb_lrmsd_whole_A.spec
 
 \sbl_begin{remark}
 The decomposition  template is optional for step 1 since the clustering is carried out by default on whole molecules
@@ -242,7 +242,7 @@ display in black in the clustering.
 <p> The following file illustrate this mapping for AcrB, using the three states A, B, and E:
 
 <b> chain-to-state mapping</b>
-\include data/cradle-state-color-map-file.csv
+\include data/cradle-state-color-map.csv
 
 
 
