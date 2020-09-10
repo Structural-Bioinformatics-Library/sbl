@@ -28,6 +28,9 @@ class Cradle_step3_options(object):
 
 # Step 3
 #i################################################################################
+##\sbl_add_package_main_class{Molecular_cradle, SBL::Molecular_cradle_step3::Cradle_step3,
+##                            Compute interfaces for given pdb files for every specified subdomains.
+##                       }
 class Cradle_step3:
 
     def __init__(self, cradle_step1_options):
@@ -119,9 +122,6 @@ class Cradle_step3:
             i+=1
         return state_of_monomers, monomers
 
-    # 
-    # Input : 
-    # Output :
     def get_info_prot_states(self):
         monomers_per_states, monomers = self.get_state_of_all_monomers()
         monomers.sort()
@@ -130,8 +130,8 @@ class Cradle_step3:
 
 
     # Get information in the dataframe built in get_pdb_info()
-    # Input : 
-    # Output :
+    # Input : pdb file name
+    # Output : pdbname, protein name, chains id for that specifique file
     def get_pdbid(self, pdb, info_pdb):
         re_name = self.re_pdb_info.search(pdb)
         pdbname = re_name.group(2)
@@ -145,8 +145,8 @@ class Cradle_step3:
             sys.exit()
 
     # get information needed for a run from filename and get_pdbid(). Returns a tuple with (path in which the data will be stored, first filename, first pdbname, first chain_id, first specfile, second filename, second pdbname, second chain_id, second specfile and protein type)
-    # Input : 
-    # Output :
+    # Input : filename of the compared pdbfiles and compared domain
+    # Output : all needed information for the exe per file (filename, pdbname, chain id, specfile)
     def prep_run_info(self, filename_f, monomers_per_states):
         input_info_protein_f = self.get_pdbid(filename_f, self.info_pdb) #TODO add un check pour verifier qu'il n'y a les interfaces que d'une proteine #output (pdbid, protein name, chains)
         for chain_id_f in input_info_protein_f[2]:
@@ -161,9 +161,9 @@ class Cradle_step3:
             output_name = input_info_protein_f[1] + '_' + input_info_protein_f[0] + '_' + chain_id_f + '_' + state #outputname = nom du dossier + nom de la protein + nom du pdb + chain + etat
             self.all_needed_info.append((filename_f, specfile_f[0], chain_id_f, state, input_info_protein_f[0], folder_name, output_name)) #TODO check there is only one spec per chain in folder
 
-    #
-    # Input : 
-    # Output :
+    # prepare the command line to compare the chain of f and g in chain configs ccA_f and ccA_g
+    # Input : all informations related to the compared files (file, pdbname, chain id, specfile)
+    # Output :  command to launch   
     def prep_run_cmd_for_two_chains(self, infos):
         f, spec_f, chain_f, confo_f, pdbname_f, directory_f, output_name_f = infos
         cmd_f = "-f %s --domain-labels %s --directory %s --verbose --output-prefix %s --log --load-chains %s -p3" % (f, spec_f, directory_f,output_name_f, chain_f)
@@ -173,11 +173,10 @@ class Cradle_step3:
             sys.exit("Exe not found")
         cmd = "%s %s" % (exe_sbl, cmd_f)
         os.system(cmd)
-        #print(cmd)
+        if self.m_options.m_verbose >= 1:
+            print(cmd)
 
-    #
-    # Input : 
-    # Output :
+
     def bif_calculator(self):
         states, monomers, monomers_per_states = self.get_info_prot_states()
         #TODO recuperer le nom de la protein et le mettre dans le nom de dossier
@@ -187,8 +186,6 @@ class Cradle_step3:
                 os.makedirs(newpath)     
             else:
                 sys.exit()
-        #files = self.load_pdb_files(self.m_options.m_pdbdir)
-        #files.sort()
 
         # prepare all needed information before launch interface calcul
         self.all_needed_info = []
@@ -205,10 +202,9 @@ class Cradle_step3:
 ############################################################
 
 
-    # return list with all the pdb files in the given folder
-    #
-    # Input : 
-    # Output :
+    # return list with all the log files in the given folder
+    # Input : log file output of bif_calculator
+    # Output : list of all log files produced by bif_calculator
     def load_result_files(self, folder):
         if not os.path.exists(folder):
             sys.exit ( "Directory does not exist" )
@@ -216,9 +212,9 @@ class Cradle_step3:
         files = os.popen(ls_cmd).readlines()
         return files
 
-    #
-    # Input : 
-    # Output :                
+    # Compute the occurence of an interface, and list the size of every interfaces between all pairs of subdomain
+    # Input : list of all log files produced by bif_calculator
+    # Output : for each state matrice of interfaces median size and std, and table with occurence and size of every interface
     def bif_analysis(self, folder):
         files = self.load_result_files(folder)
         df = pd.DataFrame(columns=['Interactions', 'Occurrence'])
@@ -287,9 +283,9 @@ class Cradle_step3:
 ############################################################
 
 
-    #
-    # Input : 
-    # Output :                
+    # Write a table matrix summing up the median size of every interface for each state
+    # Input : interaction_and_median_nb_of_atoms_state of each state
+    # Output : median_result_matrix.csv (matrix summing up the median size of every interface for each state)    
     def bif_result_writer(self):
         monomers_per_states, monomers = self.get_state_of_all_monomers()
         monomers.sort()

@@ -36,6 +36,9 @@ class Cradle_step2_selected_options(object):
 
 # Step 2_selected
 #i################################################################################
+##\sbl_add_package_main_class{Molecular_cradle, SBL::Molecular_cradle_step2_selected::Cradle_step2_selected,
+##                            Compute distances (lRMSD or RMSDcomb) for given pdb files and perform a hierarchical clustering.
+##                       }
 class Cradle_step2_selected:
 
     def __init__(self, cradle_step2_2_options):
