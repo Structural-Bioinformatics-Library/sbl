@@ -419,7 +419,7 @@ reference clustering.</b> The main classes are:
 <li>SBL::Molecular_cradle_step2::Cradle_step2:  step 2 implementation, based on the  classes below.</li>
 
 <li>SBL::Molecular_cradle_utils_label_selection::Label_selector: 
-computation of mean displacements, of \latex{\rmsdcomp}, and
+computation of mean displacements, of \latex{\rmsdcomb}, and
 comparison of the two.  Perform inter and intra comparisons, to
 finally label subdomains as stable, dynamic, or unstable.</li>
 
