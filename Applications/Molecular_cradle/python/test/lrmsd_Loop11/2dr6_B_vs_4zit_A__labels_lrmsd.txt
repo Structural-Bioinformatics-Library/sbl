@@ -1,4 +1,0 @@
-Label comparison between chain B of 2dr6 and chain A of 4zit -- one line: label lRMSD #amino acids
-DC 0.684	86
-Loop11 2.307	16
-Weighted lRMSD 1.109 involving a total of 102 amino acids
