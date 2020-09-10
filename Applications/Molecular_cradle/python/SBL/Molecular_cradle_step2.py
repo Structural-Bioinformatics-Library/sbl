@@ -34,7 +34,8 @@ class Cradle_step2_options(object):
 # Step 2
 #i################################################################################
 ##\sbl_add_package_main_class{Molecular_cradle, SBL::Molecular_cradle_step2::Cradle_step2,
-##                            Get subdomain average Mean displacement, Compute distance (lRMSD or RMSDcomb) for given pdb files with different spec files and perform a hierarchical clustering.
+##                            Get subdomain average Mean displacement\, compute distances (lRMSD or RMSDcomb) for given pdb files with different spec files\, and perform a hierarchical clustering.,
+##                            Get subdomain average Mean displacement\, compute distances (lRMSD or RMSDcomb) for given pdb files with different spec files\, and perform a hierarchical clustering.
 ##                       }
 class Cradle_step2:
 
@@ -56,7 +57,7 @@ class Cradle_step2:
     # retrieve specfile name per protein, store it in a dictionary (self.spec_per_protein) and get studied (sub)domain name in specfile name
     # Input : self.m_options.m_specdir
     # Output : self.spec_per_protein = {'Protein name': {'chain': [specfile]}}
-    def get_spect_files(self): 
+    def get_spect_files(self):
         ls_cmd = 'find %s -type f -name "*.spec"' % self.m_options.m_specdir
         spec_files = os.popen(ls_cmd).readlines()
         for spec_file in spec_files:
@@ -77,7 +78,7 @@ class Cradle_step2:
             else:
                 sys.exit('Specification file name not correct (%s)' % spec_file)
         return spec_files
-            
+
 
     # Find all pdb fils in the input folder and list it
     # Input : find all the input pdb files (self.m_options.m_pdbdir)
@@ -95,7 +96,7 @@ class Cradle_step2:
     # Output : self.m_options.m_csv_file_info as pandas dataframe
     def get_pdb_info(self):
         df = pd.read_csv(self.m_options.m_csv_file_info, sep =';') # /!\ doesn't work if wrong seperator or if there are ' '
-        return df                
+        return df
 
     def run(self):
         # Initialize input files
@@ -112,11 +113,11 @@ class Cradle_step2:
             print('Read database information...')
         self.info_pdb = self.get_pdb_info()
 
-            
+
         # First RMSDc computation
-        if len(self.domains) > 1: 
+        if len(self.domains) > 1:
             sys.exit('Too many type of specfile were specified (%s). Only 1 is expected for this step.' % (self.domains))
-       
+
        # lrmsd all subdomains, and then selection of dynamic subdomains
         step2_1_options = Cradle_step2_1_options(self.files, self.domains[0], self.m_options.m_specdir, self.info_pdb, self.m_options.m_exe_type, self.m_options.m_verbose, self.m_options.m_cluster_file, self.m_options.m_label_coord, self.m_options.m_linkage)
         step2_1 = Cradle_step2_1(step2_1_options)
@@ -129,12 +130,11 @@ class Cradle_step2:
         step2_2 = Cradle_step2_selected(step2_2_options)
         step2_2.run()
 
-        
+
         ################
-        
+
         #rmsdcomb of all combination of selected as "correct" subdomains
-        
+
         step2_3_options = Cradle_step2_selected_options(self.files, self.domains[0], self.info_pdb, self.m_options.m_exe_type, self.m_options.m_linkage, self.m_options.m_verbose, self.m_options.m_cluster_file, self.m_options.m_label_coord, self.specfiles, 3)
         step2_3 = Cradle_step2_selected(step2_3_options)
-        step2_3.run()          
-
+        step2_3.run()

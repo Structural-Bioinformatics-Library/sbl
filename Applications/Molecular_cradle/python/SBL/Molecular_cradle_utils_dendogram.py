@@ -31,7 +31,8 @@ class Cradle_utils_dendogram_options(object):
 # * Output: a matrix N x N of all distances between monomers
 #i################################################################################
 ##\sbl_add_package_main_class{Molecular_cradle, SBL::Molecular_cradle_utils_dendogram::Matrix_processor,
-##                            Write matrix N x N of all distances between monomers from pairewise comparisons.
+##                            Write matrix N x N of all distances between monomers from pairewise comparisons.,
+##                            Write matrix N x N of all distances between monomers from pairewise comparisons
 ##                       }
 class Matrix_processor:
    # This is the constructor of the class
@@ -152,7 +153,7 @@ class Dendogram_processor:
     # Build a color map: for every protein chain a color name is associated. This is an optional argument which latter will be used to color labels in a dendogram
     # Input : self.color_map from self.m_options.m_state_color_map_file
     # Output : clusters {'color':[monomer index]}
-    def map_defined_cluster(self): 
+    def map_defined_cluster(self):
         clusters = {}
         i = 0
         while i < len(self.color_map['color']):
@@ -165,7 +166,7 @@ class Dendogram_processor:
 
 
     # Sort monomers ids per state
-    # Input : labels, state color map 
+    # Input : labels, state color map
     # Output : state_of_monomers_id = {'state':[monomer id within list of monomers]}
     def get_state_of_all_monomers(self, labels): #different version
         self.state_map = self.read_check_color_map()
@@ -223,7 +224,7 @@ class Dendogram_processor:
                 return list(lr_set)
 
     # check correctness of a clustering
-    # Input : labels and hierarchical tree 
+    # Input : labels and hierarchical tree
     # Output : list (all_correctness) containing correctness of the clustering
     def correctness_checker(self, labels, rootnode):
         # Finding the biggest homogeneous subtrees (BHST)
@@ -258,7 +259,7 @@ class Dendogram_processor:
         if len(all_correctness) == 0:
             all_correctness = ['E']
         elif len(all_correctness) == 3:
-            all_correctness = ['C']      
+            all_correctness = ['C']
         return all_correctness
 
 
@@ -353,7 +354,6 @@ class Dendogram_processor:
         if self.m_options.m_verbose >= 1:
             print('Compute %s linkage and build dendogram...' % self.m_options.m_linkage_type)
         analysis = self.run_analysis(self.m_options.m_linkage_type, self.ofname)
-        
+
         if self.m_options.m_corr_check == 'yes':
             return analysis
-        

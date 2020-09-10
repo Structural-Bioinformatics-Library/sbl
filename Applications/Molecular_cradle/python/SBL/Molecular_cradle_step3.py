@@ -29,6 +29,7 @@ class Cradle_step3_options(object):
 # Step 3
 #i################################################################################
 ##\sbl_add_package_main_class{Molecular_cradle, SBL::Molecular_cradle_step3::Cradle_step3,
+##                            Compute interfaces for given pdb files for every specified subdomains.,
 ##                            Compute interfaces for given pdb files for every specified subdomains.
 ##                       }
 class Cradle_step3:
@@ -47,14 +48,14 @@ class Cradle_step3:
 
         # we want to retreive just the pdb id from the path
         self.re_pdb_info = re.compile("(/)(\w\w\w\w)(.pdb)")
-        
+
         self.re_inter_subdomains = re.compile("(\w)(_)(\w+)(\w)(_)(\w+)(: )(\w+)( atoms)")
 
 
     # retrieve specfile name per protein, store it in a dictionary (self.spec_per_protein) and get studied (sub)domain name in specfile name
     # Input : None, find needed files from ls command (which is all the spec file in self.m_options.m_idir)
     # Output : self.spec_per_protein = {'Protein name': {'chain': [specfile]}}
-    def get_spect_files(self): 
+    def get_spect_files(self):
         ls_cmd = 'find %s -type f -name "*.spec"' % self.m_options.m_specdir
         spec_files = os.popen(ls_cmd).readlines()
         for spec_file in spec_files:
@@ -75,14 +76,14 @@ class Cradle_step3:
             else:
                 sys.exit('Specification file name not correct (%s)' % spec_file)
         return spec_files
-           
+
 
     # Build a dataframe from the info file
     # Input : self.m_options.m_csv_file_info
     # Output : self.m_options.m_csv_file_info as pandas dataframe
     def get_pdb_info(self):
         df = pd.read_csv(self.m_options.m_csv_file_info, sep =';') # /!\ doesn't work if wrong seperator or if there are ' '
-        return df                
+        return df
 
     # Find all pdb files in the input folder and list it
     # Input : self.m_options.m_idir input data folder
@@ -106,7 +107,7 @@ class Cradle_step3:
             return df
 
     # Sort monomers ids per state
-    # Input : labels, state color map 
+    # Input : labels, state color map
     # Output : state_of_monomers_id = {'state':[monomer id within list of monomers]}
     def get_state_of_all_monomers(self): #different version
         self.state_map = self.read_check_color_map()
@@ -125,7 +126,7 @@ class Cradle_step3:
     def get_info_prot_states(self):
         monomers_per_states, monomers = self.get_state_of_all_monomers()
         monomers.sort()
-        states = list(monomers_per_states.keys())        
+        states = list(monomers_per_states.keys())
         return states, monomers, monomers_per_states
 
 
@@ -136,7 +137,7 @@ class Cradle_step3:
         re_name = self.re_pdb_info.search(pdb)
         pdbname = re_name.group(2)
         if pdbname in list(info_pdb['pdb']):
-            index = info_pdb.loc[info_pdb['pdb'] == pdbname].index.item() 
+            index = info_pdb.loc[info_pdb['pdb'] == pdbname].index.item()
             protein_name = info_pdb.loc[info_pdb['pdb'] == pdbname, 'protein'].iloc[0].upper()
             chains = info_pdb.loc[info_pdb['pdb'] == pdbname, 'chains'].iloc[0]
             return pdbname, protein_name, chains
@@ -155,15 +156,15 @@ class Cradle_step3:
                 if pdb_id_with_chain in values:
                     state = key
                     break #to avoid going through all the values if already found
-                
-            specfile_f = self.spec_per_protein[input_info_protein_f[1]][chain_id_f] 
-            folder_name = './intra_interfaces_%s' % state 
+
+            specfile_f = self.spec_per_protein[input_info_protein_f[1]][chain_id_f]
+            folder_name = './intra_interfaces_%s' % state
             output_name = input_info_protein_f[1] + '_' + input_info_protein_f[0] + '_' + chain_id_f + '_' + state #outputname = nom du dossier + nom de la protein + nom du pdb + chain + etat
             self.all_needed_info.append((filename_f, specfile_f[0], chain_id_f, state, input_info_protein_f[0], folder_name, output_name)) #TODO check there is only one spec per chain in folder
 
     # prepare the command line to compare the chain of f and g in chain configs ccA_f and ccA_g
     # Input : all informations related to the compared files (file, pdbname, chain id, specfile)
-    # Output :  command to launch   
+    # Output :  command to launch
     def prep_run_cmd_for_two_chains(self, infos):
         f, spec_f, chain_f, confo_f, pdbname_f, directory_f, output_name_f = infos
         cmd_f = "-f %s --domain-labels %s --directory %s --verbose --output-prefix %s --log --load-chains %s -p3" % (f, spec_f, directory_f,output_name_f, chain_f)
@@ -183,7 +184,7 @@ class Cradle_step3:
         for state in states:
             newpath = 'intra_interfaces_%s' % state
             if not os.path.exists(newpath):
-                os.makedirs(newpath)     
+                os.makedirs(newpath)
             else:
                 sys.exit()
 
@@ -196,7 +197,7 @@ class Cradle_step3:
             self.prep_run_info(f, monomers_per_states)
 
         pool = Pool()
-        cmd_cc = pool.map(self.prep_run_cmd_for_two_chains, self.all_needed_info) # launch exe in parallel                
+        cmd_cc = pool.map(self.prep_run_cmd_for_two_chains, self.all_needed_info) # launch exe in parallel
 
 
 ############################################################
@@ -218,7 +219,7 @@ class Cradle_step3:
     def bif_analysis(self, folder):
         files = self.load_result_files(folder)
         df = pd.DataFrame(columns=['Interactions', 'Occurrence'])
-        
+
         df['Occurrence']= df['Occurrence'].astype(int)
 
         all_number_of_atoms = {}
@@ -240,7 +241,7 @@ class Cradle_step3:
                                 break
                             else:
                                 k = k + 1
-                        if j == 0:              
+                        if j == 0:
                             df.loc[k, 'Interactions'] = interaction
                             df.loc[k, 'Occurrence'] = 1
                             all_number_of_atoms[df.loc[k, 'Interactions']] = [int(rem.group(8))]
@@ -276,7 +277,7 @@ class Cradle_step3:
 
         filout.close()
         filout2.close()
-        df.to_csv('bif_result_state_%s.csv' % state, sep=';')    
+        df.to_csv('bif_result_state_%s.csv' % state, sep=';')
 
 
 
@@ -285,18 +286,18 @@ class Cradle_step3:
 
     # Write a table matrix summing up the median size of every interface for each state
     # Input : interaction_and_median_nb_of_atoms_state of each state
-    # Output : median_result_matrix.csv (matrix summing up the median size of every interface for each state)    
+    # Output : median_result_matrix.csv (matrix summing up the median size of every interface for each state)
     def bif_result_writer(self):
         monomers_per_states, monomers = self.get_state_of_all_monomers()
         monomers.sort()
-        states = list(monomers_per_states.keys())   
+        states = list(monomers_per_states.keys())
         interfaces_per_states = {}
-        
+
         # Build dict where for each state you will have a dict which map for each pair of subdomain the median value of the interface
         for k in states:
             interfaces_per_states[k] = {}
-            
-            
+
+
         # Step 1: Get all the values and interactions for each state
         for state in states:
             filin1 = open('interaction_and_median_nb_of_atoms_state_%s.csv' % state, 'r')
@@ -323,7 +324,7 @@ class Cradle_step3:
                             interface_values.append(int(interfaces_per_states[state][(header[i], header[j])]))
                         else:
                             interface_values.append(0)
-                    
+
                     if set(interface_values) == {0}:
                         interactions[(header[i], header[j])] = 'o'
                     else:
@@ -333,13 +334,13 @@ class Cradle_step3:
             i+=1
 
 
-        df = pd.DataFrame(columns= header, index= header)        
+        df = pd.DataFrame(columns= header, index= header)
         for key, value in interactions.items():
             df.loc[[key[0]],[key[1]]] = value
-   
+
         #Step 4: write .csv output file
         df.to_csv('median_result_matrix.csv', sep = ';', na_rep = "")
-        
+
 
 
     def run(self):
@@ -356,20 +357,20 @@ class Cradle_step3:
         if self.m_options.m_verbose >= 1:
             print('PDB identification complete.')
             print('Read database information...')
-        self.info_pdb = self.get_pdb_info()        
+        self.info_pdb = self.get_pdb_info()
 
         # Calcul bif
         self.bif_calculator()
-      
+
         # Analyze bif output
         # give you the immediate child directories
         all_directories = next(os.walk('.'))[1]
-       
+
         # select the working directories for the bif analysis
         for folder in all_directories:
             if 'intra_interfaces' in folder:
                 working_dir = './%s/' % folder
                 self.bif_analysis(working_dir) #run analysis
-                
+
         # write csv matrix
         self.bif_result_writer()

@@ -31,12 +31,13 @@ class Cradle_utils_distance_options(object):
 # * Output: a matrix N x N of all distances between monomers
 #i################################################################################
 ##\sbl_add_package_main_class{Molecular_cradle, SBL::Molecular_cradle_utils_distance::Distance_calculator,
-##                            Can compute distance (lRMSD or RMSDcom) for given pdb files following given spec files.
+##                            Compute distances (lRMSD or RMSDcom) for given pdb files following given spec files.,
+##                            Compute distances (lRMSD or RMSDcom) for given pdb files following given spec files.
 ##                       }
 class Distance_calculator:
 
     def __init__(self, cradle_utils_distance_options):
-        self.m_options = cradle_utils_distance_options 
+        self.m_options = cradle_utils_distance_options
 
         # map for spec files
         self.spec_per_protein = {}
@@ -50,7 +51,7 @@ class Distance_calculator:
     # retrieve specfile name per protein, store it in a dictionary (self.spec_per_protein) and get studied (sub)domain name in specfile name.
     # Input: list of specfiles
     # Output: spec_per_protein (dict {'Protein-name':{'Chain': [specfile]}})
-    def get_spect_files(self): 
+    def get_spect_files(self):
         for spec_file in self.m_options.m_specfiles:
             rem = self.re_domains.search(spec_file)
             if rem:
@@ -63,8 +64,8 @@ class Distance_calculator:
                 elif spec_file not in self.spec_per_protein[protein_name][rem.group(9)]:
                     self.spec_per_protein[protein_name][rem.group(9)].append(spec_file)
             else:
-                sys.exit('Specification file name not correct (%s)' % spec_file)                
-                
+                sys.exit('Specification file name not correct (%s)' % spec_file)
+
     # find which specfile must be used for the used pdb file in the command.
     # Input : protein name, chain id, domain
     # Output : specfilename to use
@@ -74,9 +75,9 @@ class Distance_calculator:
             if rem:
                 domain_value = rem.group(5) + rem.group(6) + rem.group(7)
                 if domain_value == domain: # to find the right file
-                    spec_to_use = files 
+                    spec_to_use = files
         return spec_to_use
-    
+
     # Get information in the dataframe built in get_pdb_info()
     # Input : pdb file name
     # Output : pdbname, protein name, chains id for that specifique file
@@ -84,17 +85,17 @@ class Distance_calculator:
         re_name = self.re_pdb_info.search(pdb)
         pdbname = re_name.group(2)
         if pdbname in list(self.m_options.m_info_pdb['pdb']):
-            index = self.m_options.m_info_pdb.loc[self.m_options.m_info_pdb['pdb'] == pdbname].index.item() 
+            index = self.m_options.m_info_pdb.loc[self.m_options.m_info_pdb['pdb'] == pdbname].index.item()
             protein_name = self.m_options.m_info_pdb.loc[self.m_options.m_info_pdb['pdb'] == pdbname, 'protein'].iloc[0].upper()
             chains = self.m_options.m_info_pdb.loc[self.m_options.m_info_pdb['pdb'] == pdbname, 'chains'].iloc[0]
             return pdbname, protein_name, chains
         else:
             print('Input Error: PDB %s was not specified in input file "%s". Please, add the missing pdb, and start over again.' % (pdbname, self.m_options.m_csv_file_info))
-            sys.exit()            
+            sys.exit()
 
     # prepare the command line to compare the chain of f and g in chain configs ccA_f and ccA_g
     # Input : all informations related to the compared files (file, pdbname, chain id, specfile)
-    # Output :  command to launch    
+    # Output :  command to launch
     def prep_run_cmd_for_two_chains(self, infos):
         #unpack all needed informations from tuple infos.
         path, f, pdbname_f, chain_f, spec_f, g, pdbname_g, chain_g, spec_g, protein_type = infos
@@ -124,26 +125,26 @@ class Distance_calculator:
         if input_info_protein_f[1] == input_info_protein_g[1]:
             protein_type = 'same'
         else:
-            protein_type = 'different'        
+            protein_type = 'different'
         for chain_id_f in input_info_protein_f[2]:
             specfile_f = self.get_labels_spec_for_chain(input_info_protein_f[1], chain_id_f, domain)
             for chain_id_g in input_info_protein_g[2]:
                 specfile_g = self.get_labels_spec_for_chain(input_info_protein_g[1], chain_id_g, domain)
 
                 self.all_needed_info.append((path, filename_f, input_info_protein_f[0],chain_id_f, specfile_f, filename_g, input_info_protein_g[0], chain_id_g, specfile_g, protein_type))
-        
+
     def process(self):
         print(self.m_options.m_domain)
         newpath = '%s' % self.m_options.m_domain
-            
+
         # Start distance computation
         # Check if folder exist in order to avoid overwriting existing data
         if not os.path.exists(newpath):
             os.makedirs(newpath)
         else:
             print('This folder already exist.')
-            sys.exit()                
-            
+            sys.exit()
+
         # get needed information for every file before running exe
         self.all_needed_info = []
         for i in range(0, len(self.m_options.m_pdbfiles)):
@@ -151,13 +152,13 @@ class Distance_calculator:
             for j in range(i, len(self.m_options.m_pdbfiles)):
                 g = self.m_options.m_pdbfiles[j][:-1] # [:-1] in order to remove '\n'
                 info_proteins = self.prep_run_info(newpath, f, g, self.m_options.m_domain)
-        
+
         if self.m_options.m_verbose >= 1:
             print('Start pairwise distance computation for %s' % self.m_options.m_domain)
         pool = Pool()
         cmd_cc = pool.map(self.prep_run_cmd_for_two_chains, self.all_needed_info) # launch exe in parallel
         if self.m_options.m_verbose >= 1:
-            print('Computation for %s done.' % self.m_options.m_domain)                      
+            print('Computation for %s done.' % self.m_options.m_domain)
 
     def run(self):
         if self.m_options.m_verbose >= 1:

@@ -52,9 +52,9 @@ class Write_Matrix_per_label:
 
         # we want to graph 'A_vs_E' in a long string file such as
         # # /user/fcazals/home/projects/proj-research/melsim-papers/python/lrmsd_domain_test/2dhh_A_vs_2dr6_A__labels_lrmsd.txt
-        # the regex is meant to catch state id 
+        # the regex is meant to catch state id
         #self.re_pdb_lrmsd_state = re.compile('(\w)(_vs_)\w\w\w\w_\w_(\w)')
-        
+
         # regex capturing pdbname_chain_state such as 2dr6_A_B => pdbname: 2dr6, chain: A, state: B
         self.re_get_monomer_state = re.compile('(\w\w\w\w)(_)(\w)(_)(\w+)')
 
@@ -73,7 +73,7 @@ class Write_Matrix_per_label:
     # store all computed labels in a list
     # Input : first rmsdc file comtainting lrmsds
     # Output : subdomains for which a lrmsd has been computed
-    def load_domains_subdomains_labels(self, files): 
+    def load_domains_subdomains_labels(self, files):
         self.sdomain_labels = []
         filin = open(self.files[0][:-1], 'r')
         lines = filin.readlines()
@@ -89,13 +89,13 @@ class Write_Matrix_per_label:
         if a<b: return (a,b)
         else:
             return (b,a)
-    
+
     # map which monomer is in which state in a dataframe
     # Input : csv file self.m_options.m_state_map_file
     # Output : dataframe of self.m_options.m_state_map_file
     def build_state_map(self):
         df = pd.read_csv(self.m_options.m_state_map_file, sep= ';', header = 0, index_col=False)
-        return df        
+        return df
 
     # load chain comparison mapping (ex: <label1> { ['pdb_1_A' , 'pdb_2_E'] = <lRMSD>})
     # Input : list of all input txt files (rmsdc) and label name
@@ -151,7 +151,7 @@ class Write_Matrix_per_label:
                 continue
         # lexicographic sort
         monomers.sort()
-        
+
         for monomer in monomers:
             rem_state = self.re_get_monomer_state.search(monomer)
             if rem_state:
@@ -161,7 +161,7 @@ class Write_Matrix_per_label:
                     monomers_per_states[rem_state.group(5)].append(monomer)
 
         states = list(monomers_per_states.keys())
-        
+
         for k in range(0, len(states)):
             for l in range(k, len(states)):
                 df_states = pd.DataFrame(index=monomers_per_states[states[k]], columns=monomers_per_states[states[l]])
@@ -184,7 +184,7 @@ class Write_Matrix_per_label:
         # loop in order to get a matrix per lrmsd label
         for label in self.sdomain_labels:
             self.build_table_for_label(label, self.newpath)
-            
+
 
 #i################################################################################
 # Class Stat_per_label
@@ -198,16 +198,16 @@ class Stat_per_label:
 
         # directory of lrmsd per pair per label
         self.lrmsd_dir = '%s' % (directory)
-        
+
         # find file wih values comparing two states such as PC2_EvsA.csv were rmsd distance matrix is built for subdomain "PC2" between state E and A
         self.re_per_label_files = re.compile('(\w)(vs)(\w)(.csv)')
-        
+
         # extract label name from a filename (basically allows us to remove path and extention from the filename)
         self.re_get_label_name = re.compile('(\w*)(.csv)')
-        
+
         # list containing all tested label in the previous step
         self.all_tested_labels = []
-        
+
     # get labels from output files of Write_Matrix_per_label.build_table_for_label() function
     # Input : self.lrmsd_dir (a directory containing N x N matrix of all distances between monomers per subdomain intra- and inter-state in csv files)
     # Output : a list (self.all_tested_labels) of all tested labels
@@ -235,7 +235,7 @@ class Stat_per_label:
         min_value = np.min(values)
         max_value = np.max(values)
         return std_value, mean_value, median_value, min_value, max_value
-        
+
 
     def run(self):
         #get files from function
@@ -264,15 +264,15 @@ class Stat_per_label:
                 for value in row:
                     if value != 66.6 and value >0:
                         clean_values.append(round(value, 4))
-                        
+
             # Compute and append to respective list stat values
             value_stats = self.get_stat_values(clean_values)
             stds.append(value_stats[0])
-            means.append(value_stats[1])            
-            medians.append(value_stats[2])            
-            mins.append(value_stats[3])            
+            means.append(value_stats[1])
+            medians.append(value_stats[2])
+            mins.append(value_stats[3])
             maxs.append(value_stats[4])
-            
+
             #results per label
             filoutname = self.path_to_write2 + labelname + '.txt'
             filout = open(filoutname, 'w')
@@ -289,36 +289,36 @@ class Get_Mean_Displacement:
     def __init__(self, cradle_utils_label_selection_options, directory): #, label_coord):
         self.m_options = cradle_utils_label_selection_options
         self.path = os.path.join(os.getcwd(), directory)
-        
+
         # get subdomains label from stat file written in step 2 such as Loop5_EvsA.txt => label: Loop5, comparison: state E against state A
         self.re_label = re.compile("(\w+)(_\wvs\w)(.txt)")
-        
+
         # we want to graph "2dhh" and "2dr6" in a long filename string such as
         # ~/projects/proj-research/melsim-papers/structures/acrb/asymmetric/wild-type/ABC/pdb/2dhh.pdb\n
-        self.re_pdb_name = re.compile("\w\w\w\w.pdb")        
-        
+        self.re_pdb_name = re.compile("\w\w\w\w.pdb")
+
         # map for one pdb the str used for acrb chains: '5o66' -> ['J', 'K', 'L'], '2dr6' -> ['A', 'B', 'C']
-        self.pdbid_to_chainids = {}        
+        self.pdbid_to_chainids = {}
 
 
     # reads a pdb and get the list corresponding to the chains you have in it {'5o66' = ('J', 'K', 'L') , '2dr6' = ('A', 'B', 'C'), '2hrt' = ('A', 'B', 'C', 'D', 'E', 'F')}
     # Input : self.m_options.m_pdb_info, pdbname and
     # Output : dict self.pdbid_to_chainids[ pdbname ] = (chains)
-    def load_map_pdbid_to_chainids(self, pdbname, pdb, pdbinfo): 
+    def load_map_pdbid_to_chainids(self, pdbname, pdb, pdbinfo):
         if pdbname in list(pdbinfo['pdb']):
             index = pdbinfo.loc[pdbinfo['pdb'] == pdbname].index.item()
             chains = pdbinfo.loc[pdbinfo['pdb'] == pdbname, 'chains'].iloc[0]
             chains = tuple(list(chains))
-            
+
         ## '2dr6' = ('A', 'B', 'C')
-        self.pdbid_to_chainids[ pdbname ] = chains 
-        
+        self.pdbid_to_chainids[ pdbname ] = chains
+
         # prepare structure for run()
         parser = PDBParser()
         self.structure = parser.get_structure('PHA-L', pdb) #PHA-L is a user defined name for the structure, can't not write one
 
     # extract pdbname from filename (containing filename and path)
-    # Input : pdbfile name 
+    # Input : pdbfile name
     # Output : pdbname (id)
     def get_pdbid(self, pdb):
         re_name = self.re_pdb_name.search(pdb)
@@ -326,7 +326,7 @@ class Get_Mean_Displacement:
         pdbname = re.sub('.pdb', '', filename)
         return pdbname
 
-    # fetch coordinate of subdomain from subdomain label list and m_label_coord file and return dictionary such as coords{'TM': [(1, 28), (331, 494), (540, 558), (876, 1044)], 'Loop1': [(29, 42)], ...} Coordinates are contained in list of tuple 
+    # fetch coordinate of subdomain from subdomain label list and m_label_coord file and return dictionary such as coords{'TM': [(1, 28), (331, 494), (540, 558), (876, 1044)], 'Loop1': [(29, 42)], ...} Coordinates are contained in list of tuple
     # Input : labels and self.m_options.m_label_coord
     # Output : coordinates for every labels : coords{'<label1>': [(1,28), (40, 60)], '<label2>': [(29-39)],}
     def get_coord_per_label(self, labels):
@@ -343,7 +343,7 @@ class Get_Mean_Displacement:
                 coord_value = []
                 i = 1
                 while i < len(aux):
-                    # get first and last amino acid of subdomain insertion 
+                    # get first and last amino acid of subdomain insertion
                     coord_value.append((int(aux[i]),int(aux[i+1])))
                     i+=2
                 coords[aux[0]] = coord_value
@@ -366,21 +366,21 @@ class Get_Mean_Displacement:
                     labels.append(rem.group(1))
         labels.sort()
         return labels
-        
+
     #gives minimum and maximnum value of CA's bfactor and then calculate the value of the mean square displacement from it
-    def run(self): 
+    def run(self):
         labels = self.list_labels(self.path)
         bfactor_per_labels = {label:[] for label in labels}
         u_per_labels = dict.fromkeys(labels) # mean displacement
-        
+
         coord_per_label = self.get_coord_per_label(labels)
-        
+
         # retrieve bfactor values of residues per label
         for pdbfile in self.m_options.m_pdbfiles:
             pdbname_f = self.get_pdbid(pdbfile[:-1])
             self.load_map_pdbid_to_chainids(pdbname_f, pdbfile[:-1], self.m_options.m_pdb_info)
             chain_ids = self.pdbid_to_chainids[pdbname_f]
-            
+
             for model in self.structure.get_list(): #TODO size checker, in case one subdomain is very small (or not resolved in structure)
                 for chain in model.get_list():
                     for chain_id in chain_ids:
@@ -392,7 +392,7 @@ class Get_Mean_Displacement:
                                     for label in coord_per_label:
                                         if any(lower <= res_id[1] <= upper for (lower, upper) in coord_per_label[label]):
                                             bfactor_per_labels[label].append(ca.get_bfactor())
-        
+
         # Get mean displacement from bfactor for each label
         for label in bfactor_per_labels:
             av_bfactor = np.mean(bfactor_per_labels[label])
@@ -413,10 +413,10 @@ class Subdomain_Selector_1:
 
     def __init__(self, directory):
         self.statdir = directory
-        
+
         # get subdomain and compared state lrmsd stats such as Loop9_BvsA.txt => subdomain: Loop9, state 1: B, state 2: A
         self.re_per_label_files = re.compile('(\w*)(_)(\w)(vs)(\w)(.txt)')
-        
+
         # list containing all the test labels (subdomains)
         self.all_tested_labels = []
 
@@ -434,7 +434,7 @@ class Subdomain_Selector_1:
             if rem_label:
                 self.all_tested_labels.append(filename[:-1])
         return self.all_tested_labels
-    
+
     # get mean displacement and subdomain label from mean_displacement.csv file and store them in list (self.u and self.labels)
     # Input : mean_displacement.csv
     # Output : self.labels = [<label1>, <label2>,] self.u = [<u-label1>, <u-label2>,]
@@ -446,8 +446,8 @@ class Subdomain_Selector_1:
         for line in f:
             aux = re.split(" ", line.rstrip())
             self.labels.append(aux[0])
-            self.u.append(aux[1][:4]) # -1 to remove \n        
-                
+            self.u.append(aux[1][:4]) # -1 to remove \n
+
     # Turn data into a Dataframe and write it in a file
     def run(self):
         files = self.get_stat_containing_files()
@@ -472,32 +472,37 @@ class Subdomain_Selector_1:
             line = line + [medians[i] for i in label_corresponding_index] # add to line all the medians values for the index in label_corresponding_index
             i = i + 1
             data.append(line)
-            line = []            
-        
+            line = []
+
         headers = ['Subdomain', 'u', 'AvsA', 'AvsB', 'AvsE', 'BvsB', 'BvsE', 'EvsE'] #, 'x']
         df=pd.DataFrame(data, columns=headers)
         df.set_index('Subdomain', inplace=True)
-        
+
         df = df.apply(pd.to_numeric)
         df.to_csv('subdomains_lrmsd_u.csv', sep='\t')
-        
+
         newdf = pd.DataFrame(df) #copy df
-        for ind in df.index: 
+        for ind in df.index:
             counter = 0
             for column in df:
                 if df[column][ind] > df['u'][ind]:
-                    counter = counter + 1 
+                    counter = counter + 1
                     break
             if counter == 0:    # if there is not even one lrmsd above mean_displacement
                 newdf=newdf.drop(ind) # remove the row
-        
+
         newdf.to_csv('selected_subdomains_lrmsd_u.csv', sep='\t')
 
 
 # Project
 #i################################################################################
 ##\sbl_add_package_main_class{Molecular_cradle, SBL::Molecular_cradle_utils_label_selection::Label_selector,
-##                            1) Compute RMSDcomb for specifed subdomains, 2) write statistics of RMSDcomb per subdomain intra- and inter-states, 3) compute mean displacement per subdomain, 4) Write table comparing mean displacement to lrmsd per subdomain intra- and inter-states.
+##                            Selection of subdomains which are dynamic\, see paper,
+##                            The selection of dynamic subdomains hinges on 4 steps
+##                            1) Compute RMSDcomb for specifed subdomains
+##                            2) write statistics of RMSDcomb per subdomain intra- and inter-states
+##                            3) compute mean displacement per subdomain
+##                            4) Write table comparing mean displacement to lrmsd per subdomain intra- and inter-states.
 ##                       }
 class Label_selector:
 
@@ -510,21 +515,21 @@ class Label_selector:
         df = pd.read_csv(self.m_options.m_state_map_file, sep= ';', header = 0, index_col=False)
         return df
 
-    def run(self):      
+    def run(self):
 ####### Step 1 : write rmsd distance matrix per subdomain per state in a folder
-        path1 = './lrmsd_matrices/' 
+        path1 = './lrmsd_matrices/'
         if not os.path.exists(path1):
             os.makedirs(path1)
-        else: 
-            sys.exit('This folder already exist.')        
-        
+        else:
+            sys.exit('This folder already exist.')
+
         self.state_map = self.build_state_map()
         writer_1_options = Cradle_utils_label_selection_options(self.m_options.m_idir, self.m_options.m_pdbfiles, self.m_options.m_pdb_info, self.m_options.m_state_map_file, self.m_options.m_label_coord)
         writer_1 = Write_Matrix_per_label(writer_1_options, self.state_map, path1)
         writer_1.run()
 
 ####### Step 2 : write lrmsd statistics (lrmsd average, median, std, min and max) intra- and inter-state
-        path2 = './lrmsd_stat/'       
+        path2 = './lrmsd_stat/'
         if not os.path.exists(path2):
             os.makedirs(path2)
         else:
@@ -535,11 +540,9 @@ class Label_selector:
 
 ####### Step 3 : compute mean displacement per subdomain from bfactor
         writer_3_options = Cradle_utils_label_selection_options(self.m_options.m_idir, self.m_options.m_pdbfiles, self.m_options.m_pdb_info, self.m_options.m_state_map_file, self.m_options.m_label_coord)
-        writer_3 = Get_Mean_Displacement(writer_3_options, path2)        
+        writer_3 = Get_Mean_Displacement(writer_3_options, path2)
         writer_3.run()
 
 ####### Step 4 : write summary table comparing mean displacement to lrmsd per subdomain intra and inter-state
         selector_1 = Subdomain_Selector_1(path2)
         selector_1.run()
-
-

@@ -248,13 +248,7 @@ display in black in the clustering.
 <p> The following file illustrate this mapping for AcrB, using the three states A, B, and E:
 
 <b> chain-to-state mapping</b>
-\include data/cradle-state-color-map.csv
-
-
-
-
-
-
+\include data/cradle-chain-instance-to-state-map.csv
 
 
 

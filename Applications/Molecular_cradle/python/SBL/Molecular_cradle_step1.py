@@ -31,7 +31,8 @@ class Cradle_step1_options(object):
 # Step 1
 #i################################################################################
 ##\sbl_add_package_main_class{Molecular_cradle, SBL::Molecular_cradle_step1::Cradle_step1,
-##                            Can compute distance (lRMSD or RMSDcomb) for given pdb files and perform a hierarchical clustering.
+##                            Compute distances (lRMSD or RMSDcomb) for given pdb files and perform a hierarchical clustering.,
+##                            Compute distances (lRMSD or RMSDcomb) for given pdb files and perform a hierarchical clustering.
 ##                       }
 class Cradle_step1:
 
@@ -50,8 +51,8 @@ class Cradle_step1:
     # retrieve specfile name per protein, store it in a dictionary (self.spec_per_protein) and get studied (sub)domain name in specfile name
     # Input : None, find needed files from ls command (which is all the spec file in self.m_options.m_idir)
     # Output : self.spec_per_protein = {'Protein name': {'chain': [specfile]}}
-    def get_spect_files(self): 
-        ls_cmd = 'find %s -type f -name "*.spec"' % self.m_options.m_idir 
+    def get_spect_files(self):
+        ls_cmd = 'find %s -type f -name "*.spec"' % self.m_options.m_idir
         spec_files = os.popen(ls_cmd).readlines()
         for spec_file in spec_files:
             rem = self.re_domains.search(spec_file)
@@ -70,7 +71,7 @@ class Cradle_step1:
                     self.spec_per_protein[protein_name][rem.group(9)].append(spec_file[:-1])
             else:
                 sys.exit('Specification file name not correct (%s)' % spec_file)
-            
+
 
     # Find all pdb files in the input folder and list it
     # Input : self.m_options.m_idir input data folder
@@ -89,8 +90,8 @@ class Cradle_step1:
     # Output : self.m_options.m_csv_file_info as pandas dataframe
     def get_pdb_info(self):
         df = pd.read_csv(self.m_options.m_csv_file_info, sep =';') # /!\ doesn't work if wrong seperator or if there are ' '
-        return df  
-        
+        return df
+
 
     def process(self):
         initial_path = os.getcwd()
@@ -99,12 +100,12 @@ class Cradle_step1:
         z = 0
         # Iteration over specfile/domain
         while z < len(self.domains):
-            if self.m_options.m_worflow in ['both', 'computation']: 
+            if self.m_options.m_worflow in ['both', 'computation']:
                 # Compute distances for every subdomain
                 step_distance_1_options = Cradle_utils_distance_options(initial_path, self.domains[z], files, self.spec_files, self.info_pdb, self.m_options.m_exe_type, self.m_options.m_verbose)
                 step_distance_1 = Distance_calculator(step_distance_1_options)
                 step_distance_1.run()
-                if self.m_options.m_worflow == 'both': 
+                if self.m_options.m_worflow == 'both':
                 # and draw associated dendogram
                     step2_analysis_dendogram_builder_options = Cradle_utils_dendogram_options(self.domains[z], self.m_options.m_cluster_file, self.m_options.m_linkage, self.m_options.m_verbose, 'no')
                     step2_analysis_dendogram_builder = Dendogram_processor(step2_analysis_dendogram_builder_options)
