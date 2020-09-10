@@ -221,6 +221,10 @@ class Intervor_interface_signature_dumper:
             if i in resids_interf:
                 aa3 = sequence[i].get_resname()
                 aa1 = Polypeptide.index_to_one(Polypeptide.three_to_index(aa3))
+                #try: # If it is a residue of amino acid
+                    #aa1 = Polypeptide.index_to_one(Polypeptide.three_to_index(aa3))
+                #except: # Otherwise is a nucleic acid
+                    #aa1 = aa3[-1] # '  U' for the uracile, ' DA' for the Deoxyadenosine
                 code += aa1 # "*"
             else:
                 code += "-"
