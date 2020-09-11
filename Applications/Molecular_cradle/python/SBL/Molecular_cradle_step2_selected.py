@@ -21,7 +21,7 @@ from Molecular_cradle_utils_dendogram import *
 #i################################################################################
 class Cradle_step2_selected_options(object):
 
-    def __init__(self, files, domain, info_pdb, exe_type, linkage, verbose, cluster_file, label_coord, original_specfiles, step):
+    def __init__(self, files, domain, info_pdb, exe_type, linkage, verbose, cluster_file, original_specfiles, step):
         self.m_files = files
         self.m_domain = domain
         self.m_info_pdb = info_pdb
@@ -29,7 +29,6 @@ class Cradle_step2_selected_options(object):
         self.m_linkage = linkage
         self.m_verbose = verbose
         self.m_cluster_file = cluster_file
-        self.m_label_coord = label_coord
         self.m_original_specfiles = original_specfiles
         self.m_step = step
 

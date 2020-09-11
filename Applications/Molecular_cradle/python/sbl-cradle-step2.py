@@ -1,6 +1,6 @@
 #!/usr/bin/python3
 
-#python3 ./sbl-cradle-step2.py  -d ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/cradle_step1/PDB/ -s ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/cradle_step2/spec_files/ -c ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/cradle-input-structures.csv -sf ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/cradle-chain-instance-to-state-map.csv -lc ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/cradle_step2/label_coordinates.csv
+#python3 ./sbl-cradle-step2.py  -d ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/cradle_step1/PDB/ -s ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/cradle_step2/spec_files/ -c ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/cradle-input-structures.csv -sf ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/cradle-chain-instance-to-state-map.csv 
 
 from argparse import ArgumentParser
 import os
@@ -26,9 +26,6 @@ parser.add_argument("-c", "--csv_file_info", dest="csv_file_info", metavar="FILE
 
 # Input cluster info if known (Molecular_cradle_utils_dendo)
 parser.add_argument("-sf", "--statefile", dest="statefile", nargs='?', default=None, metavar="FILE", help="CSV file providing the chain-to-state mapping (pdb_chain;state id) (optional)")
-
-# Input label_coordinates (Molecular_cradle_utils_label_selection)
-parser.add_argument("-lc", "--label_coord", dest="label_coord", metavar="FILE", help="CSV file conataining coordinates for every subdomain (required)")
 
 # Used linkage for the clustering. Can be "average" (default), "single", "complete", "ward"
 parser.add_argument("-l", "--linkage", dest="linkage", metavar="STRING", nargs='?', default="average", help='Linkage type for the hierarchical clustering:  "average" (default), "single", "complete", "ward"')
@@ -60,13 +57,11 @@ if args.workflow not in ['both', 'computation', 'analysis']:
 if args.statefile == None:
     print('Missing argument "statefile"')
     sys.exit()
-if args.label_coord == None:
-    print('Missing argument "label_coord"')
-    sys.exit()
+
 
 # Launch the script
 print('Molecular cradle step 2 on going...')
-step2_options = Cradle_step2_options(args.pdbdir, args.specdir, args.csv_file_info, args.exe, args.statefile, args.label_coord, args.workflow, args.linkage, args.verbosity)
+step2_options = Cradle_step2_options(args.pdbdir, args.specdir, args.csv_file_info, args.exe, args.statefile, args.workflow, args.linkage, args.verbosity)
 step2 = Cradle_step2(step2_options)
 step2.run()
 print('Molecular cradle step 2 done.')

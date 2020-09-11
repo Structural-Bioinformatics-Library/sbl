@@ -22,9 +22,8 @@ from Molecular_cradle_utils_label_selection import *
 #i################################################################################
 
 class Cradle_step2_1_options(object):
-
-    #def __init__(self, files, domain, pdbdir, specdir, info_pdb, exe_type, verbose, cluster_file, label_coord, linkage):
-    def __init__(self, files, domain, specdir, info_pdb, exe_type, verbose, cluster_file, label_coord, linkage):
+    
+    def __init__(self, files, domain, specdir, info_pdb, exe_type, verbose, cluster_file, linkage):
         self.m_files = files
         self.m_domain = domain
         self.m_specdir = specdir
@@ -33,7 +32,6 @@ class Cradle_step2_1_options(object):
         self.m_linkage = linkage
         self.m_verbose = verbose
         self.m_cluster_file = cluster_file
-        self.m_label_coord = label_coord
 
 
 # Step 2_1
@@ -73,11 +71,10 @@ class Cradle_step2_1:
         step2_analysis_dendogram_builder = Dendogram_processor(step2_analysis_dendogram_builder_options)
         step2_analysis_dendogram_builder.run()
         
-
         newpath = os.path.join(initial_path, self.m_options.m_domain)
         
         # Select dynamic subdomains
-        step_selection_1_options = Cradle_utils_label_selection_options(newpath, self.m_options.m_files, self.m_options.m_info_pdb, self.m_options.m_cluster_file, self.m_options.m_label_coord)
+        step_selection_1_options = Cradle_utils_label_selection_options(newpath, self.m_options.m_files, self.m_options.m_info_pdb, self.m_options.m_cluster_file, spec_files)
         step_selection_1 = Label_selector(step_selection_1_options)
         step_selection_1.run()
         
