@@ -97,6 +97,8 @@ In that case, the executable used is:
 of the same polypeptide chain, so that amino acids are numbered identically for
 all chains. (Nb: if selected a.a. are unresolved in one structure or the other, only
 those a.a. present in both structures are used.)
+<p> The executable is provided by the package 
+\sbl_ref_package{Molecular_distances_flexible} .
 
 <p><b> Case 2:</b> chain instances are homologous: computing a molecular distance requires
 performing an alignment. Two options are proposed:
@@ -107,6 +109,14 @@ package \sbl_ref_package{Iterative_alignment};
 
 \li  \latex{\sblrmsdcombprotapurva}: uses the \latex{\apurva} combinatorial alignment method
 from the package \sbl_ref_package{Apurva} .
+
+
+\sbl_begin{remark} In the Structural Bioinformatics Library, all
+molecular distance calculations for proteins can be carried out at
+four levels: Calpha atoms, backbone atoms, heavy atoms, all atoms --
+see \sbl_ref_package{Molecular_distances_flexible} .  Since the cradle
+package makes it possible to handle homologous proteins, the Calpha
+option is retained.  \sbl_end{remark}
 
 \subsection sec-Molecular_cradle-general-prereqs-gen-mean-displacements Mean displacement and  the significance of lRMSDs
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -257,8 +267,6 @@ display in black in the clustering.
 \subsection sec-Molecular_cradle-using-input-step1 Input of the script
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\tored{pdb_chain;cluster should be pdb_chain;state-id}
-
 \sbl_begin{options}
 \sbl_program_options_header{sbl-cradle-step1.py}
 \sbl_program_option_string{(-d\, --idir), directory containing all input files (required)}
@@ -290,11 +298,13 @@ accompany the distance calculation. This file is of special interest
 if homologous chains are compared, to make sure that
 comparable numbers of a.a. are used in all distances calculations.
 
-\toblue{
-\sbl_begin{remark}
-For every step, it is advised to check the size of the alignment to make sure it is consistent for every pairwise distance in order to analyze/compare the same type of distance.
+\sbl_begin{remark} 
+The comparison of molecular distances should be
+accompanied by a check of the number of residues involved, as a small
+alignment size typically results in a smaller distance. This is
+particularly critical when comparing homologous proteins.
 \sbl_end{remark}
-}
+
 
 \section sec-Molecular_cradle-using-step2  Using Molecular_cradle: script  sbl-cradle-step2.py
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
