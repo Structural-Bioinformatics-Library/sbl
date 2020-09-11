@@ -89,7 +89,8 @@ class Intervor_interface_signature_dumper:
         # collect all a.a. ... discarding HOH HETATOMS etc that may be ascribed to that chain
         resids = []
         for residue in chain:
-            if Polypeptide.is_aa(residue):
+            #if Polypeptide.is_aa(residue) :
+            if residue.id[0] == ' ': # Not an heteroatom
                 #print(residue)
                 resids.append( residue.get_full_id()[3][1] )
         min_resid = min(resids)
@@ -220,7 +221,11 @@ class Intervor_interface_signature_dumper:
         for i in range(resids_min_max[0], resids_min_max[1]+1):
             if i in resids_interf:
                 aa3 = sequence[i].get_resname()
-                aa1 = Polypeptide.index_to_one(Polypeptide.three_to_index(aa3))
+                #aa1 = Polypeptide.index_to_one(Polypeptide.three_to_index(aa3))
+                try: # If it is a residue of amino acid
+                    aa1 = Polypeptide.index_to_one(Polypeptide.three_to_index(aa3))
+                except: # Otherwise is a nucleic acid
+                    aa1 = aa3[-1] # '  U' for the uracile, ' DA' for the Deoxyadenosine
                 code += aa1 # "*"
             else:
                 code += "-"
