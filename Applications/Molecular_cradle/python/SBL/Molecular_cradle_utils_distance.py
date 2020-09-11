@@ -1,5 +1,3 @@
-#!/usr/bin/python
-
 #####################################MODULES####################################
 import re  #regular expressions
 import sys #misc system
@@ -70,6 +68,8 @@ class Distance_calculator:
     # Input : protein name, chain id, domain
     # Output : specfilename to use
     def get_labels_spec_for_chain(self, protein, chain, domain):
+        if protein.upper() not in self.spec_per_protein:
+            sys.exit('The name of your protein in the spec filename (%s) is not in your csv input data file. Make sure to correctly name your spec file or check the content of your input data csv file.' % protein)
         for files in self.spec_per_protein[protein.upper()][chain]:
             rem =  self.re_domains.search(files)
             if rem:
@@ -90,7 +90,7 @@ class Distance_calculator:
             chains = self.m_options.m_info_pdb.loc[self.m_options.m_info_pdb['pdb'] == pdbname, 'chains'].iloc[0]
             return pdbname, protein_name, chains
         else:
-            print('Input Error: PDB %s was not specified in input file "%s". Please, add the missing pdb, and start over again.' % (pdbname, self.m_options.m_csv_file_info))
+            print('Input Error: PDB %s was not specified in input file: \n%s\n Please, add the missing pdb or correct your input file, and start over again.' % (pdbname, self.m_options.m_info_pdb))
             sys.exit()
 
     # prepare the command line to compare the chain of f and g in chain configs ccA_f and ccA_g

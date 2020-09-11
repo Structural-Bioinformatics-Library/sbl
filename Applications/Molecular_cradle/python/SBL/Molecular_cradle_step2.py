@@ -1,5 +1,3 @@
-#!/usr/bin/python
-
 #####################################MODULES####################################
 import re  #regular expressions
 import sys #misc system
@@ -19,14 +17,12 @@ from Molecular_cradle_step2_selected import *
 
 class Cradle_step2_options(object):
 
-    def __init__(self, pdbdir, specdir, csv_file_info, exe_type, cluster_file, label_coord, workflow, linkage, verbose):
+    def __init__(self, pdbdir, specdir, csv_file_info, exe_type, cluster_file, linkage, verbose):
         self.m_pdbdir = pdbdir
         self.m_specdir = specdir
         self.m_csv_file_info = csv_file_info
         self.m_exe_type = exe_type
         self.m_cluster_file = cluster_file
-        self.m_label_coord = label_coord
-        self.m_worflow = workflow
         self.m_linkage = linkage
         self.m_verbose = verbose
 
@@ -119,14 +115,14 @@ class Cradle_step2:
             sys.exit('Too many type of specfile were specified (%s). Only 1 is expected for this step.' % (self.domains))
 
        # lrmsd all subdomains, and then selection of dynamic subdomains
-        step2_1_options = Cradle_step2_1_options(self.files, self.domains[0], self.m_options.m_specdir, self.info_pdb, self.m_options.m_exe_type, self.m_options.m_verbose, self.m_options.m_cluster_file, self.m_options.m_label_coord, self.m_options.m_linkage)
+        step2_1_options = Cradle_step2_1_options(self.files, self.domains[0], self.m_options.m_specdir, self.info_pdb, self.m_options.m_exe_type, self.m_options.m_verbose, self.m_options.m_cluster_file, self.m_options.m_linkage)
         step2_1 = Cradle_step2_1(step2_1_options)
         step2_1.run()
 
         ################
 
         # lrmsd of dynamic subdomains, selection of correct clusters
-        step2_2_options = Cradle_step2_selected_options(self.files, self.domains[0], self.info_pdb, self.m_options.m_exe_type, self.m_options.m_linkage, self.m_options.m_verbose, self.m_options.m_cluster_file, self.m_options.m_label_coord, self.specfiles, 2)
+        step2_2_options = Cradle_step2_selected_options(self.files, self.domains[0], self.info_pdb, self.m_options.m_exe_type, self.m_options.m_linkage, self.m_options.m_verbose, self.m_options.m_cluster_file, self.specfiles, 2)
         step2_2 = Cradle_step2_selected(step2_2_options)
         step2_2.run()
 
@@ -135,6 +131,6 @@ class Cradle_step2:
 
         #rmsdcomb of all combination of selected as "correct" subdomains
 
-        step2_3_options = Cradle_step2_selected_options(self.files, self.domains[0], self.info_pdb, self.m_options.m_exe_type, self.m_options.m_linkage, self.m_options.m_verbose, self.m_options.m_cluster_file, self.m_options.m_label_coord, self.specfiles, 3)
+        step2_3_options = Cradle_step2_selected_options(self.files, self.domains[0], self.info_pdb, self.m_options.m_exe_type, self.m_options.m_linkage, self.m_options.m_verbose, self.m_options.m_cluster_file, self.specfiles, 3)
         step2_3 = Cradle_step2_selected(step2_3_options)
         step2_3.run()

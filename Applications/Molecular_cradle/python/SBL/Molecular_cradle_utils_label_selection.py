@@ -1,5 +1,3 @@
-#! /usr/bin/python
-
 import re  #regular expressions
 import sys #misc system
 import os
@@ -19,12 +17,12 @@ warnings.simplefilter('ignore', BiopythonWarning)
 #i################################################################################
 class Cradle_utils_label_selection_options(object):
 
-    def __init__(self, idir, pdbfiles, pdb_info, cluster_file, label_coord):
+    def __init__(self, idir, pdbfiles, pdb_info, cluster_file, spec_files):
         self.m_idir = idir
         self.m_pdbfiles = pdbfiles
         self.m_pdb_info = pdb_info
         self.m_state_map_file = cluster_file
-        self.m_label_coord = label_coord
+        self.m_spec_files = spec_files
 
 # Write_Matrix_per_label
 #i################################################################################
@@ -286,7 +284,7 @@ class Stat_per_label:
 #i################################################################################
 class Get_Mean_Displacement:
 
-    def __init__(self, cradle_utils_label_selection_options, directory): #, label_coord):
+    def __init__(self, cradle_utils_label_selection_options, directory):
         self.m_options = cradle_utils_label_selection_options
         self.path = os.path.join(os.getcwd(), directory)
 
@@ -326,27 +324,32 @@ class Get_Mean_Displacement:
         pdbname = re.sub('.pdb', '', filename)
         return pdbname
 
-    # fetch coordinate of subdomain from subdomain label list and m_label_coord file and return dictionary such as coords{'TM': [(1, 28), (331, 494), (540, 558), (876, 1044)], 'Loop1': [(29, 42)], ...} Coordinates are contained in list of tuple
-    # Input : labels and self.m_options.m_label_coord
+    # fetch coordinate of subdomain from subdomain label list and spec file and return dictionary such as coords{'TM': [(1, 28), (331, 494), (540, 558), (876, 1044)], 'Loop1': [(29, 42)], ...} Coordinates are contained in list of tuple
+    # Input : labels and self.m_options.m_spec_files
     # Output : coordinates for every labels : coords{'<label1>': [(1,28), (40, 60)], '<label2>': [(29-39)],}
     def get_coord_per_label(self, labels):
         coords = {}
-        filin = open(self.m_options.m_label_coord, 'r')
+        filin = open(self.m_options.m_spec_files[0], 'r') # takes the first spec file only because this step is not supposed to use homologous/different proteins TODO
         f = filin.readlines()
-        for line in f[1:]: # '[1:]' to avoid header
-            aux = re.split(",", line.rstrip())
-            if aux[0] in coords:
-                print('Input error: Subdomain (%s) coordinates specified more than onces. Change subdomain name or write all intervals in one line.' % aux[0])
-                sys.exit()
-            else:
-                # intialize list of tuple containing subdomain coordinates
-                coord_value = []
-                i = 1
-                while i < len(aux):
-                    # get first and last amino acid of subdomain insertion
-                    coord_value.append((int(aux[i]),int(aux[i+1])))
-                    i+=2
-                coords[aux[0]] = coord_value
+        for line in f:
+            res = list(filter(line.startswith, labels)) != []
+            if res == True:
+                aux = re.split(" ", line.rstrip())
+                if aux[0] in coords: #if label coordinate are already in coords
+                    print('Input error: Subdomain (%s) coordinates specified more than onces. Change subdomain name or write all intervals in one line.' % aux[0])
+                    sys.exit()
+                else:
+                    # intialize list of tuple containing subdomain coordinates
+                    coord_value = []
+                    i = 1
+                    while i < len(aux):
+                        intervale = re.split("-", aux[i].rstrip())
+                        if len(intervale) > 2:
+                            sys.exit('Input error: Subdomain specification contain an interval with more than 2 integer. \n %s' % line)
+                        # get first and last amino acid of subdomain insertion
+                        coord_value.append((int(intervale[0]),int(intervale[1])))
+                        i+=1
+                    coords[aux[0]] = coord_value
         return coords
 
 
@@ -524,7 +527,7 @@ class Label_selector:
             sys.exit('This folder already exist.')
 
         self.state_map = self.build_state_map()
-        writer_1_options = Cradle_utils_label_selection_options(self.m_options.m_idir, self.m_options.m_pdbfiles, self.m_options.m_pdb_info, self.m_options.m_state_map_file, self.m_options.m_label_coord)
+        writer_1_options = Cradle_utils_label_selection_options(self.m_options.m_idir, self.m_options.m_pdbfiles, self.m_options.m_pdb_info, self.m_options.m_state_map_file,  self.m_options.m_spec_files)
         writer_1 = Write_Matrix_per_label(writer_1_options, self.state_map, path1)
         writer_1.run()
 
@@ -539,7 +542,7 @@ class Label_selector:
         writer_2.run()
 
 ####### Step 3 : compute mean displacement per subdomain from bfactor
-        writer_3_options = Cradle_utils_label_selection_options(self.m_options.m_idir, self.m_options.m_pdbfiles, self.m_options.m_pdb_info, self.m_options.m_state_map_file, self.m_options.m_label_coord)
+        writer_3_options = Cradle_utils_label_selection_options(self.m_options.m_idir, self.m_options.m_pdbfiles, self.m_options.m_pdb_info, self.m_options.m_state_map_file, self.m_options.m_spec_files)
         writer_3 = Get_Mean_Displacement(writer_3_options, path2)
         writer_3.run()
 
