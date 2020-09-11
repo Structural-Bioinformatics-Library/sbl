@@ -307,7 +307,6 @@ class Residue_mapping:
                     resname = Polypeptide.index_to_one(Polypeptide.three_to_index(res.get_resname()))
                 except: # Otherwise is a nucleic acid
                     resname = res.get_resname()[-1] # '  U' for the uracile, ' DA' for the Deoxyadenosine
-                #resname = Polypeptide.index_to_one(Polypeptide.three_to_index(res.get_resname()))
                 old_numbering[res.id] = resname 
         
         if structure.header['has_missing_residues']:
@@ -432,9 +431,8 @@ class Chain_instances:
                         index = residue_mapping.old2new[chain_name][index]
                     try:
                         if index >= min_id and index <= max_id :
-                            #chain_residues[index] = Polypeptide.index_to_one(Polypeptide.three_to_index(residue.get_resname())) # present_res_names[(' ', 111, ' ')] = A
                             try: # If it is a residue of amino acid
-                                chain_residues[index] = Polypeptide.index_to_one(Polypeptide.three_to_index(residue.get_resname()))
+                                chain_residues[index] = Polypeptide.index_to_one(Polypeptide.three_to_index(residue.get_resname())) # present_res_names[(' ', 111, ' ')] = A
                             except: # Otherwise is a nucleic acid
                                 chain_residues[index] = residue.get_resname()[-1] # '  U' for the uracile, ' DA' for the Deoxyadenosine
                     except:
