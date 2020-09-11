@@ -330,29 +330,37 @@ class Residue_mapping:
        
     ## Compute the mapping between the original index of each chain and its new index according to the MSA
     def compute_mapping(self, MISA_id):
+        
+        # afile is the MSA file in the clustal omega format (other alignment format are possible with BioPython, just change the parameter "clustal" of AlignIO)
         afile = '%s/%s.aln' % (self.adir, MISA_id)
         alignment = AlignIO.read(open(afile), "clustal")
+        
+        # Process the record name
         for record in alignment :
             tag, pdbid, chain = self.process_id(record.id)
             
-            # Recover the old numbering
-            pdbfile           = self.pdb_id2path[pdbid.lower()]
-            old_numbering     = self.get_dic_sequence(pdbfile, chain) 
+            # Recover the old numbering = the reference numbering in the PDB file
+            pdbfile           = self.pdb_id2path[pdbid.lower()] # Get the path to the PDB file from the PDBID
+            old_numbering     = self.get_dic_sequence(pdbfile, chain) # A dic : { reference_index : corresponding AA }
             old_index         = list(old_numbering.keys())
             
             # Compute the correspondence
             non_zero_resid              = 0 # Count the number of non-zero residue seen in the MSA
             for i, resid in enumerate(record.seq):
                 if resid not in ['.','-','_']:
-                    try:
+                    
+                    # Check the coherence of the sequence in the MSA and in the PDB file
+                    try: 
                         assert resid == old_numbering[old_index[non_zero_resid]]
-                    except: # Maybe the problem might come from an insertion
+                    except: 
                         print("Problem for chain %s at position %i : the residue %s doesn't match its counterpart in the alignment file %s at the index %i " % (record.id, old_index[non_zero_resid], afile, i))
                         pass
+                    
+                    # Record the mapping in both directions
                     self.new2old[record.id][(' ', i, ' ')] = old_index[non_zero_resid]
                     self.old2new[record.id][old_index[non_zero_resid]] = (' ',i, ' ') 
                     non_zero_resid += 1
-                self.new_resids.add((' ', i, ' '))
+                    self.new_resids.add((' ', i, ' ')) # Maybe unindent
         self.new_resids = sorted(list(self.new_resids))
 
     # Compute MSA using Clustal Omega
