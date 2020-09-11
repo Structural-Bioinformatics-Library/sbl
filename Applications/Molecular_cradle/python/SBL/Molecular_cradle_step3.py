@@ -1,5 +1,3 @@
-#!/usr/bin/python
-
 #####################################MODULES####################################
 import re  #regular expressions
 import sys #misc system
@@ -11,6 +9,7 @@ import shutil #python 3
 from os.path import expanduser # Accessing environment variable
 from multiprocessing import Pool
 #from Bio.PDB import *
+import pdb
 
 # Parameters for step 3
 #i################################################################################
@@ -185,12 +184,13 @@ class Cradle_step3:
             if not os.path.exists(newpath):
                 os.makedirs(newpath)
             else:
-                sys.exit()
+                sys.exit(("Exiting since folder %s already exists" % newpath))
 
         # prepare all needed information before launch interface calcul
         self.all_needed_info = []
         i = 0
         # loop over all the pdb files
+
         for i in range(0, len(self.files)):
             f = self.files[i][:-1] # [:-1] in order to remove '\n'
             self.prep_run_info(f, monomers_per_states)

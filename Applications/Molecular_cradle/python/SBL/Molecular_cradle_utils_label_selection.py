@@ -1,5 +1,3 @@
-#! /usr/bin/python
-
 import re  #regular expressions
 import sys #misc system
 import os
@@ -286,7 +284,7 @@ class Stat_per_label:
 #i################################################################################
 class Get_Mean_Displacement:
 
-    def __init__(self, cradle_utils_label_selection_options, directory): 
+    def __init__(self, cradle_utils_label_selection_options, directory):
         self.m_options = cradle_utils_label_selection_options
         self.path = os.path.join(os.getcwd(), directory)
 
@@ -334,7 +332,7 @@ class Get_Mean_Displacement:
         filin = open(self.m_options.m_spec_files[0], 'r') # takes the first spec file only because this step is not supposed to use homologous/different proteins TODO
         f = filin.readlines()
         for line in f:
-            res = list(filter(line.startswith, labels)) != [] 
+            res = list(filter(line.startswith, labels)) != []
             if res == True:
                 aux = re.split(" ", line.rstrip())
                 if aux[0] in coords: #if label coordinate are already in coords
