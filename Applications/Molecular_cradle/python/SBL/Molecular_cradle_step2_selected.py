@@ -114,7 +114,7 @@ class Cradle_step2_selected:
         newpath = 'spec_out/'
         prepared_spec = []
         # get all labels
-        df_labels = pd.read_csv('mean_displacement.csv', sep=' ')
+        df_labels = pd.read_csv('mean_displacement.csv', sep=' ', header = None)
         labels_in_df = df_labels.iloc[:,:1].values.tolist()  #returns nested list with all labels
         labels = list(itertools.chain(*labels_in_df)) # returns flatten list with all labels
 
