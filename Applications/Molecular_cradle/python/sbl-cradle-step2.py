@@ -30,9 +30,6 @@ parser.add_argument("-sf", "--statefile", dest="statefile", nargs='?', default=N
 # Used linkage for the clustering. Can be "average" (default), "single", "complete", "ward"
 parser.add_argument("-l", "--linkage", dest="linkage", metavar="STRING", nargs='?', default="average", help='Linkage type for the hierarchical clustering:  "average" (default), "single", "complete", "ward"')
 
-# Type of Workflow: just rmsd computation (computation), just analysis (analysis), both (both)
-parser.add_argument("-w", "--workflow", dest="workflow", metavar="STRING", nargs='?', default="both", help=" Workflow type: lRMSD  computation (computation), clustering  (analysis), both (both, default)")
-
 # Verbose
 parser.add_argument("-v", "--verbosity", nargs='?', default=2, type=int, help="increase output verbosity")
 
@@ -51,9 +48,6 @@ if args.csv_file_info == None:
 if args.exe not in ['kpax', 'apurva']:
     print('Wrong argument. Exe type has to be either "kpax" or "apurva" (%s given)' % args.exe)
     sys.exit()
-if args.workflow not in ['both', 'computation', 'analysis']:
-    print('Wrong argument. Workflow type has to be either "both", "computation" or "analysis" (%s given)' % args.workflow)
-    sys.exit()
 if args.statefile == None:
     print('Missing argument "statefile"')
     sys.exit()
@@ -61,7 +55,7 @@ if args.statefile == None:
 
 # Launch the script
 print('Molecular cradle step 2 on going...')
-step2_options = Cradle_step2_options(args.pdbdir, args.specdir, args.csv_file_info, args.exe, args.statefile, args.workflow, args.linkage, args.verbosity)
+step2_options = Cradle_step2_options(args.pdbdir, args.specdir, args.csv_file_info, args.exe, args.statefile, args.linkage, args.verbosity)
 step2 = Cradle_step2(step2_options)
 step2.run()
 print('Molecular cradle step 2 done.')

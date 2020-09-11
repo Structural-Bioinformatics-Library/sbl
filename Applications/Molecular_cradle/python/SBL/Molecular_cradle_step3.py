@@ -17,12 +17,11 @@ from multiprocessing import Pool
 
 class Cradle_step3_options(object):
 
-    def __init__(self, pdbdir, specdir, csv_file_info, cluster_file, label_coord, verbose):
+    def __init__(self, pdbdir, specdir, csv_file_info, cluster_file, verbose):
         self.m_pdbdir = pdbdir
         self.m_specdir = specdir
         self.m_csv_file_info = csv_file_info
         self.m_state_color_map_file = cluster_file
-        self.m_label_coord = label_coord
         self.m_verbose = verbose
 
 

@@ -70,6 +70,8 @@ class Distance_calculator:
     # Input : protein name, chain id, domain
     # Output : specfilename to use
     def get_labels_spec_for_chain(self, protein, chain, domain):
+        if protein.upper() not in self.spec_per_protein:
+            sys.exit('The name of your protein in the spec filename (%s) is not in your csv input data file. Make sure to correctly name your spec file or check the content of your input data csv file.' % protein)
         for files in self.spec_per_protein[protein.upper()][chain]:
             rem =  self.re_domains.search(files)
             if rem:

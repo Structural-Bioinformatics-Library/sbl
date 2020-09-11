@@ -19,13 +19,12 @@ from Molecular_cradle_step2_selected import *
 
 class Cradle_step2_options(object):
 
-    def __init__(self, pdbdir, specdir, csv_file_info, exe_type, cluster_file, workflow, linkage, verbose):
+    def __init__(self, pdbdir, specdir, csv_file_info, exe_type, cluster_file, linkage, verbose):
         self.m_pdbdir = pdbdir
         self.m_specdir = specdir
         self.m_csv_file_info = csv_file_info
         self.m_exe_type = exe_type
         self.m_cluster_file = cluster_file
-        self.m_worflow = workflow
         self.m_linkage = linkage
         self.m_verbose = verbose
 
