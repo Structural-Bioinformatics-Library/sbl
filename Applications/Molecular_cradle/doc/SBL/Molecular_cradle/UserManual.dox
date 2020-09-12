@@ -19,16 +19,19 @@
 biomolecules is that of almost rigid blocks whose relative position
 changes over time.  Stable relative positions are often characteristic
 of certain <em>states</em> of the mechanism studied.  More
-specifically, the notion of state  refers to meta-stable
-state, that is a coherent ensemble of conformations which may be
-observed experimentally.  Understanding the connexion between such
-states and groups of (sub)domains which characterize them
-is the goal of this package. This endeavor is in particular tractable when 
-an ensemble of (high-resolution) structures is available.
+specifically, the notion of state refers to meta-stable state, that is
+a coherent ensemble of conformations which may be observed
+experimentally.  Understanding the connexion between such states and
+groups of (sub)domains which characterize them is the goal of this
+package.  In short, in a manner akin to the analysis of Newton's cradle, we
+wish to study complex dynamics of a biomolecular system by identifying
+which regions account for specific states, using static structures only.
 
-<p> This goal has recently been formalized in \cite simsiryyyystudying , 
-and this package provides three types of analysis to deal with such
-systems.  To describe them, we take the following for granted:
+<p> This endeavor is in particular tractable when an ensemble of
+(high-resolution) structures is available, as  recently 
+formalized in \cite simsiryyyystudying .  This package provides three
+types of analysis to deal with such systems.  To describe them, we
+take the following for granted:
 
 \li A list of conformations of sequence identical or homologous
 polypeptide chains.  A conformation is also called a <em>chain
