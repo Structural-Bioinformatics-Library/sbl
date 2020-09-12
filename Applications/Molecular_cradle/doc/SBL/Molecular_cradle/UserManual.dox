@@ -1,5 +1,5 @@
 /**
-\sbl_new_Integrated_package{Molecular_cradle, F. Cazals and M. Simsir, A package to identify almost rigid regions in complex biomolecules}
+\sbl_new_Integrated_package{Molecular_cradle, M. Simsir and F. Cazals, A package to identify almost rigid regions in complex biomolecules}
 */
 
 /**
@@ -15,11 +15,12 @@
 \section sec-Molecular_cradle-goals  Molecular cradle: a combined analysis based on conformations, states, and rigid blocks
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-<p><b> Main goals.</b> A suitable framework to describe certain biomolecules is that of
-almost rigid blocks whose relative position changes over time.  Stable
-relative position are often characteristic of certain <em>states</em>
-of the mechanism studied, whence the interest to jointly identify
-states and conformations of blocks which characterize them.
+<p><b> Main goals.</b> A suitable framework to describe certain
+biomolecules is that of almost rigid blocks whose relative position
+changes over time.  Stable relative positions are often characteristic
+of certain <em>states</em> of the mechanism studied, whence the
+interest to jointly identify on the one hand states, and on the other
+hand conformations of blocks which characterize them.
 
 <p> The systematic identification of such blocks has recently been
 formalized in \cite simsiryyyystudying , and this package provides
@@ -83,7 +84,7 @@ comprehensive bibliography.
 \subsection sec-Molecular_cradle-general-prereqs-gen-distances Molecular distances
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-The methods provided in this package is suitable in two settings, for
+The methods provided in this package are suitable in two settings, for
 which different molecular distances are used:
 
 <p> <b>Case 1:</b> all chain instances share the same primary sequence: the molecular distance used
