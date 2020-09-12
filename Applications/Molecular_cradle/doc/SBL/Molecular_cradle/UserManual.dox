@@ -7,7 +7,7 @@
 
 \sbl_add_logo_legend{Molecular_cradle}
 
-\sbl_add_authors{F. Cazals and M. Simsir}
+\sbl_add_authors{M. Simsir and F. Cazals}
 
 \tableofcontents
 
@@ -18,15 +18,20 @@
 <p><b> Main goals.</b> A suitable framework to describe certain
 biomolecules is that of almost rigid blocks whose relative position
 changes over time.  Stable relative positions are often characteristic
-of certain <em>states</em> of the mechanism studied, whence the
-interest to jointly identify on the one hand states, and on the other
-hand conformations of blocks which characterize them.
+of certain <em>states</em> of the mechanism studied.  More
+specifically, the notion of state refers to meta-stable state, that is
+a coherent ensemble of conformations which may be observed
+experimentally.  Understanding the connexion between such states and
+groups of (sub)domains which characterize them is the goal of this
+package.  In short, in a manner akin to the analysis of Newton's cradle, we
+wish to study complex dynamics of a biomolecular system by identifying
+which regions account for specific states, using static structures only.
 
-<p> The systematic identification of such blocks has recently been
-formalized in \cite simsiryyyystudying , and this package provides
-three types of analysis to deal with such systems.
-
-To describe them, we take the following for granted:
+<p> This endeavor is in particular tractable when an ensemble of
+(high-resolution) structures is available, as  recently 
+formalized in \cite simsiryyyystudying .  This package provides three
+types of analysis to deal with such systems.  To describe them, we
+take the following for granted:
 
 \li A list of conformations of sequence identical or homologous
 polypeptide chains.  A conformation is also called a <em>chain
@@ -57,14 +62,14 @@ covalent interactions between molecules or domains.  The goal is to
 identify interfaces characteristic of (selected) states. We therefore
 compare interface sizes between subdomains across states.
 
-These steps are implemented by three scripts,
+<p> These steps are implemented by three scripts,
 called 
 \latex{\codecx{sbl-cradle-step1.py}}, 
 \latex{\codecx{sbl-cradle-step2.py}} and 
 \latex{\codecx{sbl-cradle-step3.py}} respectively.
 
 
-<p><b> Case study: AcrB.</b> As an illustration, we process AcrB, a trimeric membrane protein
+<p><b> Case study: AcrB.</b> As an illustration, we study  AcrB, a trimeric membrane protein
 member of the
 <a HREF="https://en.wikipedia.org/wiki/Resistance-nodulation-cell_division_superfamily">
 resistance-nodulation-cell-division</a> superfamily, involved in the
@@ -74,8 +79,8 @@ complex mechanism akin to a peristaltic pump has been inferred. Along
 this mechanism, which uses the protomotive force, monomers cycle
 across three states denoted Access (A), Binding (B), and Extrusion
 (E).  See The reader is referred to \cite simsiryyyystudying for a
-comprehensive bibliography.
-
+comprehensive bibliography and results obtained with all crystal
+structures known to date.
 
 
 \section sec-Molecular_cradle-general-prereqs-gen General pre-requisites
@@ -149,7 +154,7 @@ For example,
 a subdomain which  not exhibit any positive intra
 state comparison, but has at least one positive inter state
 comparison, is termed dynamic. (Nb: a sufficient but not necessary condition, 
-see \cite simsiryyyystudying .) Such subdomains are used in the sequel.
+see \cite simsiryyyystudying .) Such subdomains are used in the second step.
 
 
 
