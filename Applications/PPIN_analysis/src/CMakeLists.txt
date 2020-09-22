@@ -3,7 +3,9 @@ project( application_skeleton )
 CMAKE_MINIMUM_REQUIRED(VERSION 2.6)
 #SET(CMAKE_CXX_COMPILER /usr/bin/clang)
 #SET(CMAKE_CXX_COMPILER /usr/bin/gcc)
-#SET ( CMAKE_CXX_FLAGS "-H" )
+#SET ( CMAKE_CXX_STANDARD 17 )
+#SET ( CMAKE_CXX_STANDARD_REQUIRED ON )
+#SET ( CMAKE_CXX_FLAGS "-ltbb" )
 
 
 set(SBL_USE_LIBS Boost Marmote)

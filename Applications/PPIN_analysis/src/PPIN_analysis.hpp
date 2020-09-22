@@ -165,8 +165,8 @@ void T_PPIN_analysis<GraphType>::load_ppi()
 
 	// In case there are self-relations in the input file,
 	// we don't want to use those
-	if (i == j)
-		continue;
+	//if (i == j)
+		//continue;
 
 	// It is important to define the format of the file very clearly, because
 	// if a relation appears more than once with different weights the only weight
@@ -303,6 +303,7 @@ void T_PPIN_analysis<GraphType>::gen_markov_chain()
   m_mc_base = m_ppi;
 
   // Create absorbing states
+  // TODO - This can be made parallel easily with execution::par_unseq + foreach
   for (std::set<int>::iterator i=m_target.begin(); i!=m_target.end(); i++) {
     for (int j=0; j<len; j++) {
       m_mc_base[*i][j] = 0;
@@ -311,6 +312,7 @@ void T_PPIN_analysis<GraphType>::gen_markov_chain()
   }
 
   // Normalize matrix
+  // TODO - This can be made parallel easily with execution::par_unseq + foreach
   for (int i=0; i<len; i++) {
     sum=0;
     for (int j=0; j<len; j++) sum += m_mc_base[i][j];
@@ -340,6 +342,7 @@ void T_PPIN_analysis<GraphType>::gen_mc_restart()
   std::cout << "\nGenerating Markov chains...\n";
 
   // Iterate through all the sources
+  // TODO - This can be made parallel easily with execution::par_unseq + foreach
   for (std::set<int>::iterator src=m_source.begin(); src!=m_source.end(); src++) {
 
     // Show progress
@@ -361,6 +364,7 @@ void T_PPIN_analysis<GraphType>::gen_mc_restart()
 	}*/
 
     // Configure restart keeping the absorbing states
+	// TODO - This can be made parallel easily with execution::par_unseq + foreach
     for (int i=0; i<len; i++) {
       if (m_target.find(i) != m_target.end()) continue;
       for (int j=0; j<len; j++) mc_tmp[i][j] *= (1 - m_restart_rate);
