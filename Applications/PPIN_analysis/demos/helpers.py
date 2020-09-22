@@ -100,3 +100,15 @@ def proportions_histograms(r, base_dir=['./'], bins=10, show=False, output_file_
         plt.show()
     if output_file_name is not None:
         plt.savefig(output_file_name)
+
+unify_st_ts_scores('MINT-ppin-human-july-2019-weighted-acyclic', 'proteins-targets-apoptosis-103-entries', [0.01, 0.3])
+proportions_01 = get_proportions_st_dominates(0.01)
+proportions_30 = get_proportions_st_dominates(0.3)
+
+with open("proportions_01.txt", "w") as proportions_01_file:
+    for p in proportions_01:
+        proportions_01_file.write("%f\n"%p)
+
+with open("proportions_30.txt", "w") as proportions_30_file:
+    for p in proportions_30:
+        proportions_30_file.write("%f\n"%p)
