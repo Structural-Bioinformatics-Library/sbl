@@ -526,7 +526,7 @@ namespace SBL
 		  Transition_graph_traits::add_transition_state(mtv_map[edges[i].first], mtv_map[edges[i].second], sample, G);
 		else
 		  {
-		    std::cerr << "Warning: found transition lower than incident minima !" << std::endl;
+		    std::cerr << "Warning: ignoring transition lower than incident minima !" << std::endl;
 		    std::cerr << "min " << edges[i].first  << ": " << SBL::Models::T_Conformation_traits<EL_sample_rep>::get_height(G[mtv_map[edges[i].first]]) << std::endl;
 		    std::cerr << "min " << edges[i].second << ": " << SBL::Models::T_Conformation_traits<EL_sample_rep>::get_height(G[mtv_map[edges[i].second]]) << std::endl;
 		    std::cerr << "ts :" << SBL::Models::T_Conformation_traits<EL_sample_rep>::get_height(sample) << std::endl;
