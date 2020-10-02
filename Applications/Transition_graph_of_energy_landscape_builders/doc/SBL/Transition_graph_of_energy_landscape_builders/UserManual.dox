@@ -138,10 +138,11 @@ the memory footprint.
 \sbl_program_option_string{--samples-to-mins, plain text file listing transitions as pairs of indices of minima}
 \sbl_end{options}
 
-\sbl_begin{remark}
-Note that points and energies are specified using
-the same option for both transitions and minima: the minima correspond
-always to the first specified file.
+\sbl_begin{remark} Two remarks are in order:
+<ul>
+<li>Points and energies are specified using the same option for both transitions and minima: the minima correspond always to the first specified file.</li>
+<li>The samples-to-mins may appear as confusing since we do not map a sample to a min via quenching. Instead, when building a TG from a DB of stationary points, this option is used to provide  the two indices of local minima connected via a saddle.</li>
+</ul>
 \sbl_end{remark}
 
 
