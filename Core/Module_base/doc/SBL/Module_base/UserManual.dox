@@ -192,6 +192,17 @@ the output of a process. The case study is as follows:
 </table>
 </center>
 
+\sbl_begin{remark}
+Often wise, running the same program with different arguments should results in filenames
+containing selected argument values to avoid overwriting.
+This is the <em>raison d'etre </em> of the output prefix.
+If the output prefix does not contain selected options, proceed as follows to add them
+<ul>
+<li> Run the program with --help to see which module declares the option of interest.</li>
+<li> locate the get_output_prefix(void)const function, and enrich it.</li>
+</ul>
+\sbl_end{remark}
+
 
 \sbl_begin{remark} A module developed for a particular application
 typically inherit from Module_base.  Inheritance allows in particular
@@ -286,6 +297,9 @@ could be a matter of replacing one line in the corresponding source
 file.
 
 \dotfile "sbl-bif-domains-atomic__workflow.dot" 
+
+
+
 
 \section sec-application-module-base-workflow Developing Workflows with Existing Modules
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}

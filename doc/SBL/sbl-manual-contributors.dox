@@ -317,6 +317,21 @@ or pointers.
 \li  variables with identical names is nested scopes: to be avoided. this bad practice is often resorted to for iterators, which
 are all called it or it_beg or it_end.
 
+
+\subsection contributor-cpp-std C++ standard
+
+As of early 2020, unless otherwise stated, 
+all packages are C++ compiled with  the directives
+
+\verbatim
+set(CMAKE_CXX_STANDARD 14)
+set(CMAKE_CXX_STANDARD_REQUIRED ON) 
+\endverbatim
+
+Those packages using more advanced features of C++ must adapt their CMakeLists
+accordingly.
+
+
 \section contributor-python-utils Python utilities within packages
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 

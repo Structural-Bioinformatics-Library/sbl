@@ -478,7 +478,7 @@ namespace SBL
 
       typedef T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module<ModuleTraits, Graph, Get_weight> Self;
 
-      //! @}
+
       //! \name Other Types
       //! @{
 

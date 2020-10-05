@@ -78,7 +78,7 @@
 #endif
 
 //List of classes
-template <class ParticleTraitsBase, class PartnerLabelsTraits, class MediatorLabelsTraits, class ParticleAnnotator, class ParticlesBuilder, bool IsSerializedLabel>
+template <class ParticleTraitsBase, class PartnerLabelsTraits, class MediatorLabelsTraits, class ParticleAnnotator, class ParticlesBuilder, class ParticleBSARecord, bool IsSerializedLabel>
 struct T_Space_filling_model_interface_traits;
 
 /**
@@ -110,7 +110,7 @@ struct T_Space_filling_model_interface_traits;
    \tparam IsSerializedLabel Tag for serializing the system labels with the particles.
  }
 */
-template <class ParticleTraitsBase, class PartnerLabelsTraits, class MediatorLabelsTraits, class ParticleAnnotator, class ParticlesBuilder, bool IsSerializedLabel = false>
+template <class ParticleTraitsBase, class PartnerLabelsTraits, class MediatorLabelsTraits, class ParticleAnnotator, class ParticlesBuilder, class ParticleBSARecord, bool IsSerializedLabel = false>
 struct T_Space_filling_model_interface_traits
 {
      
@@ -151,6 +151,9 @@ struct T_Space_filling_model_interface_traits
   //! \copydoc SBL::CSB::T_Molecular_interfaces_builder
   typedef SBL::CSB::T_Molecular_interfaces_builder<Particle_traits, 
 						   Molecular_geometric_model_classifier>     Molecular_interfaces_builder;
+
+  //! \copydoc SBL::CSB::Particle_BSA_record
+  typedef ParticleBSARecord Particle_BSA_record;
 
 };//end struct T_Space_filling_model_interface_traits
 

@@ -243,6 +243,12 @@ Note that if the \CGAL library is installed in a non standard
 location, the CGAL_DIR environment variable must point to the root
 directory of \CGAL.
 
+\sbl_begin{remark}
+Starting with version 4.10, CGAL needs specific tags. Parsing
+the cgal version and setting these tags is taken care of by
+cmake/Modules/SBL_UseCGAL.cmake.
+\sbl_end{remark}
+
 \subsubsection install-dependencies-prerequisites-mandatory-ESBTL ESBTL
 
 The \ESBTL{Easy Structural Biology Template Library (ESBTL)}
@@ -584,6 +590,11 @@ environment variables as follows:
 \verbatim
 > export PATH=$PATH:\</path/to/local/install/directory\>/bin
 > export PYTHONPATH=$PYTHONPATH:\</path/to/local/install/directory\>/python
+\endverbatim
+With zsh for example
+\verbatim
+export PYTHONPATH=${PYTHONPATH}:${SBL_DIR}/python/SBL
+export PYTHONPATH=${PYTHONPATH}:${SBL_DIR}/python
 \endverbatim
 \sbl_end{remark}
 

@@ -83,7 +83,7 @@ namespace SBL
     /**
        \sbl_add_module{Alignment_engines, T_Alignment_sequences_module,
        Module which computes a pairwise alignment of two sequences,
-     
+       Module which computes a pairwise alignment of two sequences.
        }
     */
 
@@ -120,7 +120,7 @@ namespace SBL
       //! \copydoc SBL::CSB::T_Alignment_engine::Sequence_length_type
       typedef typename Alignment_engine::Sequence_length_type                      Sequence_length_type;
       
-      //! @}
+
       //! \name Attributes
       //! @{
   

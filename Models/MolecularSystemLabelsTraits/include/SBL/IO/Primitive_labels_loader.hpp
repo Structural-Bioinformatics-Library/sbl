@@ -64,9 +64,9 @@ namespace SBL
     class T_Primitive_labels_loader;
 
     /**
-       \sbl_add_loader{MolecularSystemLabelsTraits, T_Primitive_labels_loader,
+       \sbl_add_loader{MolecularSystemLabelsTraits,T_Primitive_labels_loader,
        Loader for systems' labels specification.,
-       
+       Loader for systems' labels specification
        \details 
 
        The molecular systems's labels are defined by the concept

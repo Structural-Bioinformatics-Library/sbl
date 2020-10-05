@@ -677,6 +677,13 @@ setting the name of an output file from the name of an input file,
 make sure to remove the directory prefix, so as to keep the filename
 only.
 
+\section sec-batch-manager-jupyter   Jupyter demo
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+See the following jupyter demos:
+
+\li <a href="../demos/Batch_manager.ipynb">Jupyter notebook file</a>
+\li  \htmlinclude SBL/Batch_manager/jupyter.html
 
 \sbl_end_package_user_manual{Batch_manager}
 */

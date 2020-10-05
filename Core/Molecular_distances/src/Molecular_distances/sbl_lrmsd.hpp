@@ -123,7 +123,7 @@ void parse_command_line(int argc, char*argv[], MolecularGeometryLoader& loader, 
 }
 
 template <class MolecularGeometryLoader>
-void parse_command_line_pdb_pair(int argc, char*argv[], MolecularGeometryLoader& loader, int& grain_mode)
+void parse_command_line_pdb_pair(int argc, char*argv[], MolecularGeometryLoader& loader, int& grain_mode, bool& verbose, bool& dump_xyz)
 {
   try
     {
@@ -132,7 +132,10 @@ void parse_command_line_pdb_pair(int argc, char*argv[], MolecularGeometryLoader&
 	("help,h","Print this help message.")
 	("grain-mode", 
 	 boost::program_options::value(&grain_mode)->default_value(0),
-   "Grain mode :\n\t-- 0 for c-alpha (default)\n\t-- 1 for back-bone atoms\n\t-- 2 for heavy atoms\n\t-- 3 for all atoms (hydrogens should be in the same order)");
+   "Grain mode :\n\t-- 0 for c-alpha (default)\n\t-- 1 for back-bone atoms\n\t-- 2 for heavy atoms\n\t-- 3 for all atoms (hydrogens should be in the same order)")
+	("xyz",  boost::program_options::bool_switch(&dump_xyz)->implicit_value(true)->default_value(false), "Dump xyz coords of points involved in the lRMSD calculation into file1.yz and file2.xyz")
+	("verbose,v",  boost::program_options::bool_switch(&verbose)->implicit_value(true)->default_value(false), "Dump stats for PDB files loaded")
+	;
 
       desc.add(loader.add_options());
       boost::program_options::variables_map vm;        

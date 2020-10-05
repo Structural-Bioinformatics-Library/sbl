@@ -1,6 +1,6 @@
 #!/usr/bin/python
 
-import re  #regular expressions 
+import re  #regular expressions
 import sys #misc system
 import os
 from optparse import OptionParser
@@ -35,9 +35,9 @@ class SBL_labels_doc_manager:
     def __get_ack_command__(self, file_type, query, is_colored):
 
         if is_colored:
-            return "ack -i --color --ackrc %s/ackrc_sbl.txt --type=%s %s %s" % (self.output_dir, file_type, query, self.root_dir) 
+            return "ack -i --color --ackrc %s/ackrc_sbl.txt --type=%s %s %s" % (self.output_dir, file_type, query, self.root_dir)
         else:
-            return "ack -i --nocolor --ackrc %s/ackrc_sbl.txt --type=%s %s %s" % (self.output_dir, file_type, query, self.root_dir) 
+            return "ack -i --nocolor --ackrc %s/ackrc_sbl.txt --type=%s %s %s" % (self.output_dir, file_type, query, self.root_dir)
 
 #i################################################################################
     def __getenv__(self, name):
@@ -49,21 +49,21 @@ class SBL_labels_doc_manager:
 #i################################################################################
 
     def __query__(self, file_type, query):
-            
+
         # query: simple query to locate a label
-        print self.__get_ack_command__(file_type, query, True)
-            
+        print(self.__get_ack_command__(file_type, query, True))
+
         for line in os.popen(self.__get_ack_command__(file_type, query, True)).readlines():
             line = line[:-1]
-            print line
-            
+            print(line)
+
 
 #i################################################################################
     def __replace__(self, file_type, query, replace):
-            
+
         find_exec_cmd = "find %s -name \"*.%s\" -exec perl -pi -e 's/%s/%s/' '{}' +"\
                     % (self.root_dir,  file_type, query, replace)
-        print "Executing ",find_exec_cmd
+        print("Executing ",find_exec_cmd)
         os.system(find_exec_cmd)
 
 #i################################################################################
@@ -77,7 +77,7 @@ class SBL_labels_doc_manager:
 #i################################################################################
     def __make_labels_dictionary_name__(self, name, fp):
 
-        title = "### Labels: " + name + " ###" 
+        title = "### Labels: " + name + " ###"
         fill_sharp = ""
         for i in range(len(title)):
             fill_sharp += "#"
@@ -88,7 +88,7 @@ class SBL_labels_doc_manager:
 #i################################################################################
     def __make_dictionary_for_terminology__(self, fp):
 
-        
+
         in_fp = open("%s/doc/SBL/sbl-terminology.dox" % self.root_dir, "r")
 
         self.__make_labels_dictionary_name__("terminology", fp)
@@ -109,7 +109,7 @@ class SBL_labels_doc_manager:
 #i################################################################################
     def __make_dictionary_for_programs__(self, fp):
 
-        
+
         in_fp = open("%s/doc/SBL/Doxyfile" % self.root_dir, "r")
 
         self.__make_labels_dictionary_name__("programs", fp)
@@ -131,8 +131,8 @@ class SBL_labels_doc_manager:
     def __make_dictionary_for_groups__(self, fp):
 
         self.__make_labels_dictionary_name__("groups", fp)
-        
-        print self.__get_ack_command__("dox", "\"defgroup\"", False)
+
+        print(self.__get_ack_command__("dox", "\"defgroup\"", False))
 
         #For each doxygen file defining a group, get the label of the group and its title, then write it on the file
         for line in os.popen( self.__get_ack_command__("dox", "\"defgroup\"", False)).readlines():
@@ -147,7 +147,7 @@ class SBL_labels_doc_manager:
 
         self.__make_labels_dictionary_name__("pages", fp)
 
-        print self.__get_ack_command__("dox", "\"page\"", False)
+        print(self.__get_ack_command__("dox", "\"page\"", False))
 
         #For each doxygen file containing a page, get the label of the page and its title, then write it on the file
         for line in os.popen(self.__get_ack_command__("dox", "\"page\"", False)).readlines():
@@ -162,7 +162,7 @@ class SBL_labels_doc_manager:
 #i################################################################################
     def __make_dictionary_for_packages__(self, fp):
 
-        print self.__get_ack_command__("dox", "sbl_start_package_user_manual", False)
+        print(self.__get_ack_command__("dox", "sbl_start_package_user_manual", False))
 
         classified_packages = {}
 
@@ -187,7 +187,7 @@ class SBL_labels_doc_manager:
     def __make_dictionary__(self):
 
         fp = open("%s/sbl-dico-labels.txt" % self.output_dir, "w")
-       
+
         self.__make_dictionary_for_pages__(fp)
         self.__make_dictionary_for_groups__(fp)
         self.__make_dictionary_for_terminology__(fp)
@@ -196,7 +196,7 @@ class SBL_labels_doc_manager:
 
         fp.close()
 
-        print "Output labels in %s/sbl-dico-labels.txt" % self.output_dir
+        print("Output labels in %s/sbl-dico-labels.txt" % self.output_dir)
 
 #i################################################################################
 #i################################################################################
@@ -215,7 +215,7 @@ class SBL_labels_doc_manager:
 
         if options.package_labels:
             self.__make_dictionary__()
-        
+
 
 # main
 #i################################################################################

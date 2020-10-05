@@ -133,6 +133,8 @@ namespace SBL
       typedef std::vector<Score_type>                       Score_matrix;
 
     private:
+      //! \name Attributes
+      //! @{
 
       //! The matrix containing the K scores
       std::vector<double> m_scores;

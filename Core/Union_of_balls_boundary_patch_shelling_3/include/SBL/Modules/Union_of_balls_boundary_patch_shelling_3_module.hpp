@@ -78,9 +78,9 @@ namespace SBL
     class T_Union_of_balls_boundary_patch_shelling_3_module;
 
     /**
-       \sbl_add_module{Union_of_balls_boundary_patch_shelling_3, T_Union_of_balls_boundary_patch_shelling_3_module,
+       \sbl_add_module{Union_of_balls_boundary_patch_shelling_3,T_Union_of_balls_boundary_patch_shelling_3_module,
        Module computing the shelling order forests of particles in a binding patch.,
-
+       Module computing the shelling order forests of particles in a binding patch
        \details Remind that the the shelling order forest of the input
        balls in a patch requires to compute the boundary of the union
        of all the input balls. This boundary is represented using the
@@ -148,7 +148,7 @@ namespace SBL
 
       typedef SBL::Modules::Module_base                                                      Base;
 
-      //! @}
+
       //! \name Traits Requirements
       //! @{
 

@@ -116,7 +116,7 @@ namespace SBL
 
       typedef typename Covalent_structure::Incident_bonds_iterator                                         Incident_bonds_iterator;
 
-      //! @}
+
       //! \name Constructors
       //! @{
 

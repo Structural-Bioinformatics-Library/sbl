@@ -78,7 +78,7 @@ namespace SBL
     /**
        \sbl_add_loader{MolecularGeometryLoader, T_Points_d_file_loader,
        Loader for one or more txt files listing dD points,
-
+       Loader for one or more txt files listing dD points
        \tparam PointD  Representation of a points in dimension D.
        }
     */

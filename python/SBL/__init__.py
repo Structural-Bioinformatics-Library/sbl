@@ -7,10 +7,10 @@ import re
 ##################################################################################
 def get_env(name):
     if not(name in os.environ.keys()):
-        return None 
+        return None
     else:
         return os.environ.get(name)
-    
+
 def get_env_or_die(name):
     env = get_env(name)
     if env is None:
@@ -31,7 +31,7 @@ def make_modules_path(directory):
         error_in_import_subdir = False
         if os.path.isdir(modules_path):
             __path__.append(modules_path)
-    
+
 SBL_DIR = get_env("SBL_DIR")
 __all__ = []
 if SBL_DIR is not None:

@@ -1,0 +1,15 @@
+harisson-interface
+T402 
+R426 
+Y436 
+Y440 
+Y442 
+L472 
+N473 
+Y475 
+N479
+Y484
+T486 
+T487 
+G488 
+Y491

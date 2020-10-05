@@ -113,7 +113,8 @@ namespace SBL
   typedef SBL::Models::T_Conformation_traits<EL_sample_type>                                     Conformation_traits;
       
       //Attributes
-
+      //! \name Attributes
+      //! @{
     private:
 
       //Parameters

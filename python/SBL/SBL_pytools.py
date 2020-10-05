@@ -84,7 +84,6 @@ class SBL_pytools:
     def show_row_n_images(images, size):
         n = len(images)# num figs in the table
         fig, ax = plt.subplots(1, n, figsize=(size,size))
-
         for i in range(0,n):
             ax[i].set_xticks([]); ax[i].set_yticks([])
 
@@ -100,6 +99,16 @@ class SBL_pytools:
         images = [line.rstrip() for line in lines]
         print("Images:",images)
         SBL_pytools.show_row_n_images(images, osize)
+
+    @staticmethod
+    def show_this_text_file(txt_file):
+        try:
+            lines = open(txt_file).readlines()
+            print( ("\n++Showing file %s" % txt_file) )
+            for line in lines:         print(line.rstrip())
+            print( "--Done\n\n")
+        except ValueError:
+            print( ("File %s not found" % (txt_file)) )
 
     @staticmethod
     def show_text_file(file_suffix, odir):
