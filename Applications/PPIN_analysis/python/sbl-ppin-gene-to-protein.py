@@ -1,3 +1,5 @@
+#!/usr/bin/python
+
 import argparse
 
 from SBL import SBL_PPIN_gene_to_protein
