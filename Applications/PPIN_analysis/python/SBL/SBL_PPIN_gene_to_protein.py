@@ -25,7 +25,8 @@ class PPIN_GeneProteinTranslator:
                 )
         results = response.json()['result']
 
-
+        # xfc todo: this must be clarified since cases such as the following are unclear
+        # Protein Q9NR28 resulted in different possible translations: DIABLO
         for result in results:
             try:
                 if self.translations[result['incoming']] != result['name']:
