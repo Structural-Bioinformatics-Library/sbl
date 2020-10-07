@@ -24,5 +24,5 @@ with open(args.input_file) as input_file:
 
 translator = PPIN_GeneProteinTranslator(args.organism, args.direction)
 translations = translator.translate(identifiers, ignore_variant=args.ignore_variant)
-translator.print_translations(translations)
-translator.print_translations_summary(translations)
+print(translations)
+translations.summary()

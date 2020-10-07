@@ -2,6 +2,53 @@ import re
 import argparse
 import requests
 
+class PPIN_Translations:
+    def __init__(self, translations_dict):
+        self.successful, self.ambiguous, self.failed = self.successful_ambiguous_failed_split(translations_dict)
+
+    def successful_ambiguous_failed_split(self, translations_dict):
+        successful_translations_dict = {}
+        ambiguous_translations_dict = {}
+        failed_translations_dict = []
+        for source in translations_dict:
+            if len(translations_dict[source]) > 1:
+                ambiguous_translations_dict[source] = translations_dict[source]
+            elif translations_dict[source][0] == 'None':
+                failed_translations_dict.append(source)
+            else:
+                successful_translations_dict[source] = translations_dict[source][0]
+
+        return (successful_translations_dict, ambiguous_translations_dict, failed_translations_dict)
+
+    def summary(self):
+        total_successful = len(self.successful)
+        total_ambiguous = len(self.ambiguous)
+        total_failed = len(self.failed)
+        total_identifiers = total_successful + total_ambiguous + total_failed
+
+        print('Of %s identifiers:' % total_identifiers)
+        print('\t%s successfully translated' % total_successful)
+        print('\t%s ambiguously translated' % total_ambiguous)
+        print('\t%s unable to be translated' % total_failed)
+
+    def __str__(self):
+        str_representation = 'Succesful Translations:\n'
+        for source in self.successful:
+            str_representation += '\t' + source + ':\t' + self.successful[source] + '\n'
+
+        str_representation += 'Ambiguous Translations:\n'
+        for source in self.ambiguous:
+            str_representation += '\t' + source + ':' '\n'
+            for translation in self.ambiguous[source]:
+                str_representation += '\t\t' + translation + '\n'
+
+        str_representation += 'Unable to Translate:\n'
+        for source in self.failed:
+            str_representation += '\t' + source + '\n'
+
+        return str_representation
+
+
 class PPIN_GeneProteinTranslator:
     def __init__(self, organism, direction):
         self.gProfiler_url = 'https://biit.cs.ut.ee/gprofiler/api/convert/convert/'
@@ -42,50 +89,4 @@ class PPIN_GeneProteinTranslator:
             except KeyError:
                 translations[result['incoming']] = [result['name']]
 
-        return translations
-
-    def succesful_ambiguous_failed_split(self, translations):
-        succesful_translations = {}
-        ambiguous_translations = {}
-        failed_translations = []
-        for source in translations:
-            if len(translations[source]) > 1:
-                ambiguous_translations[source] = translations[source]
-            elif translations[source][0] == 'None':
-                failed_translations.append(source)
-            else:
-                succesful_translations[source] = translations[source][0]
-
-        return (succesful_translations, ambiguous_translations, failed_translations)
-
-    def print_translations_summary(self, translations):
-        succesful_translations, ambiguous_translations, failed_translations = self.succesful_ambiguous_failed_split(translations)
-
-        print('Of %s identifiers:' % len(translations.keys()))
-        print('\t%s succesfully translated' % len(succesful_translations.keys()))
-        print('\t%s ambiguously translated' % len(ambiguous_translations.keys()))
-        print('\t%s unable to be translated' % len(failed_translations))
-
-    def print_translations(self, translations):
-        succesful_translations, ambiguous_translations, failed_translations = self.succesful_ambiguous_failed_split(translations)
-
-        print('Succesful Translations:')
-        for source in succesful_translations:
-            print('\t', source, ':\t', succesful_translations[source])
-
-        print('Ambiguous Translations:')
-        for source in ambiguous_translations:
-            print('\t', source, ':')
-            for translation in ambiguous_translations[source]:
-                print('\t\t\t', translation)
-
-        print('Unable to Translate:')
-        for source in failed_translations:
-            print('\t', source)
-
-    def count_failed_translations(self, translations):
-        failed_translations = 0
-        for source in translations:
-            if translations[source][0] == 'None':
-                failed_translations += 1
-        return failed_translations
+        return PPIN_Translations(translations)
