@@ -6,7 +6,7 @@ from SBL import SBL_PPIN_gene_to_protein
 from SBL_PPIN_gene_to_protein import PPIN_GeneProteinTranslator
 
 parser = argparse.ArgumentParser(description='Script for translating between Gene names and Protein names making use of the gProfiles:convert API. Requires an internet connection.')
-parser.add_argument('--input_file', '-f', dest='input_file', metavar='<FILE>', required=True, help='File from which to get the list of identifiers to be translated.')
+parser.add_argument('--input_file', '-f', dest='input_file', metavar='<FILE>', required=True, help='File containing the list of identifiers to be translated: for genes, format is XXX; for proteins, format is YYY')
 parser.add_argument('--protein_to_gene', '-p2g', dest='protein_to_gene', action='store_true', help='Translate from protein names to gene names.')
 
 parser.add_argument('--output_file', '-o', dest='output_file', metavar='<FILE>', help='File into which to write the translated list. If none is provided the results will be printed to the terminal.')
