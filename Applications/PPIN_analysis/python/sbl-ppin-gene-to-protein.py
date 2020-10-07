@@ -10,7 +10,7 @@ parser.add_argument('--input_file', '-f', dest='input_file', metavar='<FILE>', r
 parser.add_argument('--protein_to_gene', '-p2g', dest='protein_to_gene', action='store_true', help='Translate from protein names to gene names.')
 
 parser.add_argument('--output_file', '-o', dest='output_file', metavar='<FILE>', help='File into which to write the translated list. If none is provided the results will be printed to the terminal.')
-parser.add_argument('--organism', '-s', dest='organism', required=True, help='Organism for which genes/proteins should be translated.')
+parser.add_argument('--organism', '-s', dest='organism', required=True, help='Organism for which genes/proteins should be translated. A list of options for organism id can be found at https://biit.cs.ut.ee/gprofiler/page/organism-list')
 
 
 args = parser.parse_args()
