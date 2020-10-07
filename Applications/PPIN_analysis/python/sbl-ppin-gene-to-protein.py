@@ -7,6 +7,7 @@ from SBL_PPIN_gene_to_protein import PPIN_GeneProteinTranslator
 
 parser = argparse.ArgumentParser(description='Script for translating between Gene names and Protein names making use of the gProfiles:convert API. Requires an internet connection.')
 parser.add_argument('--input_file', '-f', dest='input_file', metavar='<FILE>', required=True, help='File containing the list of identifiers to be translated: for genes, format is UNIPROT_GN; for proteins, format is UNIPROTSWISSPROT')
+parser.add_argument('--strip_variant', '-v', dest='ignore_variant', action='store_true', help='In case of protein names containing variant information (<PROTEIN_ID>-<VARIANT>) ignores the variant for translation purposes (variant may cause failure to translate or mistranslation).')
 
 parser.add_argument('--direction', dest='direction', default='gene2protein', help='Translate direction: gene2protein (default), or protein2gene')
 
@@ -22,6 +23,6 @@ with open(args.input_file) as input_file:
         identifiers.append(identifier.strip('\n'))
 
 translator = PPIN_GeneProteinTranslator(args.organism, args.direction)
-translations = translator.translate(identifiers)
+translations = translator.translate(identifiers, ignore_variant=args.ignore_variant)
 translator.print_translations(translations)
 translator.print_translations_summary(translations)

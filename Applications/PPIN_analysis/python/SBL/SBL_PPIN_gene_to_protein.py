@@ -1,3 +1,4 @@
+import re
 import argparse
 import requests
 
@@ -13,7 +14,14 @@ class PPIN_GeneProteinTranslator:
         else:
             raise Exception('Invalid direction %s: Direction must either be "gene2protein" (default) or "protein2gene"' % direction)
 
-    def translate(self, identifiers):
+    def strip_variant(self, identifier):
+        stripped_identifier = re.compile('(^[^-]*)').match(identifier).group(0)
+        return stripped_identifier
+
+    def translate(self, identifiers, ignore_variant=False):
+        if ignore_variant:
+            identifiers = list(map(self.strip_variant, identifiers))
+
         # Make API call
         response = requests.post(
                 url=self.gProfiler_url,
