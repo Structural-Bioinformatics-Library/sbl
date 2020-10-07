@@ -21,6 +21,7 @@ with open(args.input_file) as input_file:
     for identifier in input_file:
         identifiers.append(identifier.strip('\n'))
 
-translator = PPIN_GeneProteinTranslator(identifiers, args.organism, args.protein_to_gene)
-translations = translator.translate()
-translator.count_failed_translations()
+translator = PPIN_GeneProteinTranslator(args.organism, args.direction)
+translations = translator.translate(identifiers)
+translator.print_translations(translations)
+translator.print_translations_summary(translations)
