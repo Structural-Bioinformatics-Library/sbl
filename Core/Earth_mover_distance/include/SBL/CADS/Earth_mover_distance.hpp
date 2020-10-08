@@ -56,6 +56,8 @@
 #include <CGAL/QP_models.h>
 #include <CGAL/QP_functions.h>
 
+// Using the MPS file format for LP
+#include <SBL/CADS/Earth_mover_distance_LP_MPS_format_writer.hpp>
 
 // boost machinery to handle the result by lp_solve
 // http://www.boost.org/doc/libs/1_33_1/libs/regex/doc/regex_split.html
@@ -159,29 +161,26 @@ namespace SBL
       
       // Description of vertices
       typedef VerticesAccessor                                     Vertices_accessor;
-  
       typedef typename VerticesAccessor::Vertices_container        Vertices_container;
-      
-      typedef  DistanceFunctor                                     Distance;
-  
+      typedef  DistanceFunctor                                     Distance_functor;
       typedef typename VerticesAccessor::Vertex_rep                Vertex_rep;
-  
-      typedef typename Distance::FT                                FT_flow_cost;
+      typedef typename Distance_functor::FT                                FT_flow_cost;
 
-      typedef T_Earth_mover_distance_transportation_plan
-      <Vertex_rep, FT_flow_cost>                                   Transportation_plan;
+      typedef typename VerticesAccessor::FT                        FT_mass;
+      typedef typename VerticesAccessor::Index_type                Index_type;
+      typedef typename VerticesAccessor::Vertex_value              Vertex_value;
+      typedef typename VerticesAccessor::Vertices_iterator         Vertices_iterator;
+      
+      typedef std::map<Vertex_rep, FT_mass>                        Vertex_to_corrected_mass_map;
+
+      // Transportation plan
+      typedef T_Earth_mover_distance_transportation_plan<Vertex_rep, FT_flow_cost>                                   Transportation_plan;
+
+      typedef typename Transportation_plan::EMD_CC_stat_triple     EMD_CC_stat_triple;
 
     private:
   
-      typedef typename VerticesAccessor::FT                        FT_mass;
-  
-      typedef typename VerticesAccessor::Index_type                Index_type;
-  
-      typedef typename VerticesAccessor::Vertex_value              Vertex_value;
-  
-      typedef typename VerticesAccessor::Vertices_iterator         Vertices_iterator;
-  
-      typedef typename Transportation_plan::EMD_CC_stat_triple     EMD_CC_stat_triple;
+
 
 // choose exact integral type
 #ifdef CGAL_USE_GMP
@@ -192,26 +191,20 @@ namespace SBL
   
       // program and solution types
       typedef CGAL::Quadratic_program_from_mps<int>                Program;
-
       typedef CGAL::Quadratic_program_solution<ET>                 Solution;
-  
       typedef CGAL::Quotient<ET>                                   Iterator_Solution;
 
-      typedef std::map<Vertex_rep, FT_mass>                        Vertex_to_corrected_mass_map;
-
-      //Attributes
+      
+      typedef T_EMD_LP_MPS_format_writer<Vertices_accessor, Distance> EMD_LP_MPS_format_writer;
       
     private:
 
       //Parameters
-
       static bool           s_verbose;
-
       static std::ostream*  s_log;
 
       //Internal
-
-      Distance              m_dist;
+      Distance_functor              m_dist;
 
       //Constructor
   
@@ -237,11 +230,9 @@ namespace SBL
 
     private:
       
-      // http://en.wikipedia.org/wiki/MPS_%28format%29  : MPS file format for LP
-      //void set_LP(std::list<Vertices_info>& source, std::list<Vertices_info>& demand);
-      // void compute_flow_unit_costs();
-      // void dump_LP_into_MPS_file(std::string ofname, FT_flow_cost reference_flow, std::ostream& out_stats, unsigned verbose);
-      inline void dump_LP_into_MPS_file(Vertices_container& source, Vertices_container& demand, Transportation_plan& tplan, const std::string& ofname, std::ostream& out_stats, unsigned verbose)const;
+
+
+
       
       inline void solve_LP(Vertices_container& source, Vertices_container& demand, const std::string& mps_fname, std::ostream& out_stats, unsigned verbose)const;
       
@@ -252,12 +243,10 @@ namespace SBL
     //Implementation
 
     template<class VerticesAccessor, class DistanceFunctor>
-    bool
-    T_Earth_mover_distance<VerticesAccessor, DistanceFunctor>::s_verbose = false;
+    bool T_Earth_mover_distance<VerticesAccessor, DistanceFunctor>::s_verbose = false;
     
     template<class VerticesAccessor, class DistanceFunctor>
-    std::ostream*
-    T_Earth_mover_distance<VerticesAccessor, DistanceFunctor>::s_log = &std::cout;
+    std::ostream* T_Earth_mover_distance<VerticesAccessor, DistanceFunctor>::s_log = &std::cout;
 
     template<class VerticesAccessor, class DistanceFunctor>
     T_Earth_mover_distance<VerticesAccessor, DistanceFunctor>::
@@ -271,10 +260,8 @@ namespace SBL
     T_Earth_mover_distance<VerticesAccessor, DistanceFunctor>::
     set_verbose_mode(unsigned verbose)
     {
-      if(verbose > 3)
-	Self::s_verbose = 3;
-      else
-	Self::s_verbose = verbose;
+      if(verbose > 3) 	Self::s_verbose = 3;
+      else      	Self::s_verbose = verbose;
     }
     
     template<class VerticesAccessor, class DistanceFunctor>
@@ -291,242 +278,18 @@ namespace SBL
     operator()(Vertices_container& source, Vertices_container& demand, const std::string& filename_prefix)const
     {
       Transportation_plan tplan;
-      this->dump_LP_into_MPS_file(source, demand, tplan, filename_prefix + "_input.mps", *Self::s_log, Self::s_verbose);
+      // todo xfc:  removed tplan
+      // this->dump_LP_into_MPS_file(source, demand, tplan, filename_prefix + "_input.mps", *Self::s_log, Self::s_verbose);
+      EMD_LP_MPS_format_writer::dump_LP_into_MPS_file(source, demand, this->m_dist, filename_prefix + "_input.mps", *Self::s_log, Self::s_verbose);
+      
+      // todo xfc
+      tplan.set_total_source_flow(cumulative_mass_source);
+      tplan.set_total_demand_flow(cumulative_mass_demand);
+      
       this->process_with_lp_solve(source, demand, tplan, filename_prefix + "_input.mps", *Self::s_log, Self::s_verbose);
       return tplan;
     }
     
-    //i===============================================================================
-    // NB: the source and demand nodes are identified by their indices
-    template<class VerticesAccessor, class DistanceFunctor>
-    void T_Earth_mover_distance<VerticesAccessor,DistanceFunctor>::
-    // dump_LP_into_MPS_file(std::string ofname, FT_flow_cost reference_flow, std::ostream& out_stats = std::cout, unsigned verbose = 0)
-    dump_LP_into_MPS_file(Vertices_container& source, Vertices_container& demand, Transportation_plan& tplan,
-			  const std::string& ofname, std::ostream& out_stats, unsigned verbose)const
-    {
-      Vertex_to_corrected_mass_map v2mass;
-      Vertices_iterator   sib, sie, dib, die; // iterator on the vertices of the source and demand
-      double cumulative_mass_source = 0;
-      double cumulative_mass_demand = 0;
-
-      sib =  Vertices_accessor::vertices_begin(source),
-	sie = Vertices_accessor::vertices_end(source);
-  
-      for( ; sib != sie; sib++)
-	cumulative_mass_source += Vertices_accessor::get_mass(source, *sib);
-  
-      dib =  Vertices_accessor::vertices_begin(demand),
-	die = Vertices_accessor::vertices_end(demand);
-  
-      for( ; dib != die; dib++)
-	cumulative_mass_demand+= Vertices_accessor::get_mass(demand, *dib);
-
-      tplan.set_total_source_flow(cumulative_mass_source);
-      tplan.set_total_demand_flow(cumulative_mass_demand);
-      //TODO:
-
-      //This epsilon correction is not anymore used since source can be
-      //lower than demand However, do we keep the epsilon correction in
-      //cases of precision errors ? (e.g, demand should be equal to
-      //source, but errors give source < demand)
-
-      double epsilon = 0;
-      if(cumulative_mass_source < cumulative_mass_demand)
-	epsilon = 2*(cumulative_mass_demand - cumulative_mass_source) / Vertices_accessor::get_number_of_vertices(source);
-      
-      sib =  Vertices_accessor::vertices_begin(source),
-	sie = Vertices_accessor::vertices_end(source);
-      for( ; sib != sie; sib++)
-	v2mass[*sib] =  Vertices_accessor::get_mass(source, *sib) + epsilon;
-	
-      if(verbose % 2 == 1)
-	{
-	  out_stats << std::setprecision(20);
-	  out_stats << "cumulative mass source: " << cumulative_mass_source << std::endl;
-	  out_stats << "cumulative mass demand: " << cumulative_mass_demand<< std::endl;
-	}
-
-      //compute the volume of sources and demands: if sources is greater
-      //or equal to demands, use simplest version; otherwise use general
-      //LP.
-      bool is_source_geq_demand = !(cumulative_mass_source < cumulative_mass_demand);
-      // if(reference_flow > 0) {
-      //   is_source_geq_demand = false;
-      // }
-      FT_flow_cost lower_bound_parameter = std::min(cumulative_mass_source, cumulative_mass_demand);
-      // FT_flow_cost upper_bound_parameter = reference_flow + 1.0;
-
-      if(verbose % 2 == 1)
-	out_stats << "STEP: dumping the mps file for the LP i.e. " << ofname << "\n\n";
-  
-      Vertex_rep v_s, v_d; // source and demand
-      std::ofstream out(ofname.c_str());
-
-      out << "NAME TESTPROB" << "\n";
-
-      // MPS section: objective and types for constraints
-      //ii-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-      out << "ROWS" << "\n";
-      out << " N COST" << "\n";
-  
-      // source nodes: inequality for each vertex
-      sib =  Vertices_accessor::vertices_begin(source),
-	sie = Vertices_accessor::vertices_end(source);
-      for(; sib != sie; sib++)
-	{
-	  v_s = *sib;
-	  int i = Vertices_accessor::get_index(source, v_s);
-	  std::string def_bound_production_constraints = boost::str(boost::format(" L LIM%d") % i);
-	  out << def_bound_production_constraints << "\n";
-	}
-  
-      dib =  Vertices_accessor::vertices_begin(demand),
-	die = Vertices_accessor::vertices_end(demand);
-      for( ; dib != die; dib++)
-	{
-	  v_d = *dib;
-	  int j = Vertices_accessor::get_index(demand, v_d);
-	  if(is_source_geq_demand)
-	    {
-	      // demand nodes: equality for each vertex
-	      std::string def_bound_demand_constraints = boost::str(boost::format(" E EQN%d") % j);
-	      out << def_bound_demand_constraints << "\n";
-	    }
-	  else
-	    {
-	      // demand nodes: inequality for each vertex
-	      std::string def_bound_demand_constraints = boost::str(boost::format(" L LIMB%d") % j);
-	      out << def_bound_demand_constraints << "\n";
-	    }
-	}
-
-      if(!is_source_geq_demand)
-	{
-	  std::string def_global_lower_bound = boost::str(boost::format(" G LIMC1"));
-	  out << def_global_lower_bound << "\n";
-	  // std::string def_global_upper_bound = boost::str(boost::format(" L LIMD1"));
-	  // out << def_global_upper_bound << "\n";
-	}
-
-      // MPS section: linear terms (objective, constraints)
-      //ii-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-      out << "COLUMNS" << "\n";
-
-      // flow: compute the unit cost for each edge of the bipartite graph;  plug these values
-      //  in the functional and the constraints
-      sib = Vertices_accessor::vertices_begin(source),
-	sie = Vertices_accessor::vertices_end(source);
-  
-      for(; sib != sie; sib++)
-	{
-	  v_s = *sib;
-	  int i = Vertices_accessor::get_index(source, v_s);
-
-	  dib =  Vertices_accessor::vertices_begin(demand),
-	    die = Vertices_accessor::vertices_end(demand);
-	  for(; dib != die; dib++)
-	    {
-	      v_d = *dib;
-	      int j = Vertices_accessor::get_index(demand, v_d);
-
-	      // FT_flow_cost c = Distance() ( g_source[*sib], g_demand[*dib] );
-	      FT_flow_cost c = this->m_dist(Vertices_accessor::get_value(source, *sib),
-					    Vertices_accessor::get_value(demand, *dib));
-      
-	      // functional
-	      std::string var_cost = boost::str(boost::format(" source_%d_demand_%d COST %.20f") % i % j % c);
-	      out << var_cost << "\n";
-      
-	      // constraint on this variable wrt source node
-	      std::string var_production = boost::str(boost::format(" source_%d_demand_%d LIM%d 1") % i % j % i);
-	      out << var_production << "\n";
-	  
-	      if(is_source_geq_demand)
-		{
-		  // constraint on this variable wrt demand node
-		  std::string var_demand = boost::str(boost::format(" source_%d_demand_%d EQN%d 1") % i % j % j);
-		  out << var_demand << "\n";
-		}
-	      else
-		{
-		  std::string var_demand = boost::str(boost::format(" source_%d_demand_%d LIMB%d 1") % i % j % j);
-		  out << var_demand << "\n";
-		  std::string var_general_lower_bound = boost::str(boost::format(" source_%d_demand_%d LIMC1 1") % i % j);
-		  out << var_general_lower_bound << "\n";
-		  // std::string var_general_upper_bound = boost::str(boost::format(" source_%d_demand_%d LIMD1 1") % i % j);
-		  // out << var_general_upper_bound << "\n";
-		}
-	    }
-	}
-  
-      // MPS section: right hand side b (Ax \leq b) and c0 (=0 here)
-      //ii-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-
-      out << "RHS" << "\n";
-  
-      // source nodes: update mass in the constraints
-      sib =  Vertices_accessor::vertices_begin(source),
-	sie = Vertices_accessor::vertices_end(source);
-      for( ; sib != sie; sib++)
-	{
-	  v_s = *sib;
-	  int i = Vertices_accessor::get_index(source, v_s);
-	  double sou = v2mass[v_s];
-	  std::string bound_production_constraints = boost::str(boost::format(" RHS1 LIM%d %.20f") % i % sou);
-	  out << bound_production_constraints << "\n";
-	}
-
-      // demand nodes: : update mass in the constraints
-      dib =  Vertices_accessor::vertices_begin(demand),
-	die = Vertices_accessor::vertices_end(demand);
-      for(; dib != die; dib++)
-	{
-	  v_d = *dib;
-	  int j = Vertices_accessor::get_index(demand, v_d);
-	  double dem = Vertices_accessor::get_mass(demand, v_d);
-	  if(is_source_geq_demand)
-	    {
-	      std::string bound_demand_constraints = boost::str(boost::format(" RHS1 EQN%d %.20f") % j % dem);
-	      out << bound_demand_constraints << "\n";
-	    }
-	  else
-	    {
-	      std::string bound_demand_constraints = boost::str(boost::format(" RHS1 LIMB%d %.20f") % j % dem);
-	      out << bound_demand_constraints << "\n";
-	      std::string lower_bound = boost::str(boost::format(" RHS1 LIMC1 %.20f") % lower_bound_parameter);
-	      out << lower_bound << "\n";
-	      // std::string upper_bound = boost::str(boost::format(" RHS1 LIMD1 %.20f") % upper_bound_parameter);
-	      // out << upper_bound << "\n";
-	    }
-	}
-  
-      // MPS section: upper and lower bounds
-      //ii-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-      out << "BOUNDS" << "\n";
-  
-      // bipartite graph: the flow must be positive
-      sib =  Vertices_accessor::vertices_begin(source),
-	sie = Vertices_accessor::vertices_end(source);
-      for(; sib != sie; sib++)
-	{ 
-	  v_s = *sib;
-	  int i = Vertices_accessor::get_index(source, v_s);
-      
-	  dib =  Vertices_accessor::vertices_begin(demand),
-	    die = Vertices_accessor::vertices_end(demand);
-	  for(; dib != die; dib++)
-	    {
-	      v_d = *dib;
-	      int j = Vertices_accessor::get_index(demand, v_d);
-	      std::string var_lower_bounds = boost::str(boost::format(" LO BND1 source_%d_demand_%d 0") % i % j);
-	      out << var_lower_bounds << "\n";
-	    }
-	}
-  
-      out << "ENDATA" << "\n";
-      out.close();
-    }
-
 
 
 
