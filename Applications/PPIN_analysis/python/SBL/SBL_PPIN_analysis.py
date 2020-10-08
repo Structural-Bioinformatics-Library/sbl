@@ -1,30 +1,29 @@
+import os
 import math
 import numpy as np
 import matplotlib.pyplot as plt
 
 class PPIN_analysis:
     def __init__(self, ppi_graph_file_name):
-        self.ppi_protein_labels, self.ppi_graph = self.load_ppi(ppi_graph_file_name)
-
-    def load_ppi(self, ppi_graph_file_name):
-        proteins = set()
-        edges = set()
+        self.ppi_graph_file_name = ppi_graph_file_name
 
         # Get proteins and edges
+        self.proteins = set()
+        self.edges = set()
         with open(ppi_graph_file_name) as ppi_graph_file:
             for line in ppi_graph_file:
                 line = line.split()
-                proteins.update(line)
-                edges.add((line[0], line[1]))
+                self.proteins.update(line[:2])
+                edge = (line[0], line[1], line[2].strip('\n'))
+                if (edge[1], edge[0], edge[2]) not in self.edges:
+                    self.edges.add(edge)
 
-        # Transform edges in adjacenty graph
-        proteins = list(proteins)
-        graph = [[0 for _ in proteins] for _ in proteins]
-        for edge in edges:
-            graph[proteins.index(edge[0])][proteins.index(edge[1])] = 1
-            graph[proteins.index(edge[1])][proteins.index(edge[0])] = 1
-
-        return np.array(proteins), np.array(graph)
+        # Create adjacency matrix
+        self.proteins = list(self.proteins)
+        self.adjacency_matrix = np.zeros((len(self.proteins), len(self.proteins))) #[[0 for _ in self.proteins] for _ in self.proteins]
+        for edge in self.edges:
+            self.adjacency_matrix[self.proteins.index(edge[0])][self.proteins.index(edge[1])] = 1
+            self.adjacency_matrix[self.proteins.index(edge[1])][self.proteins.index(edge[0])] = 1
 
     def get_node_degrees(self):
         return [sum(protein_row) for protein_row in self.ppi_graph]
@@ -42,3 +41,15 @@ class PPIN_analysis:
             plt.savefig('degree_distribution_for_ppin.' + figure_format)
         plt.clf()
 
+    def summary(self):
+        print('# Nodes:', len(self.proteins))
+        print('# Edges:', len(self.edges)*2, '(%d Arcs)' % len(self.edges))
+        print('\tOf which %d Self-Interactions' % len([edge for edge in self.edges if edge[0] == edge[1]]))
+
+    def remove_self_interactions(self):
+        self.edges = {edge for edge in self.edges if edge[0] != edge[1]}
+
+    def save(self, output_file_path):
+        with open(output_file_path, 'w') as acyclic_graph_file:
+            for edge in self.edges:
+                acyclic_graph_file.write('%s\t%s\t%s\n' % edge)
