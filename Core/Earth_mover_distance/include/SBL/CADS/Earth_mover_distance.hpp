@@ -148,16 +148,15 @@ namespace SBL
 
        }
     */
+
+    enum EMD_LP_solver_enum {EMD_LP_solver_LP_SOLVE, EMD_LP_solver_COIN_OR_CLP};
+    enum EMD_LP_format_enum {EMD_LP_format_MPS, EMD_LP_format_LP};
+
     template<class VerticesAccessor, class DistanceFunctor = T_EMD_distance_default<VerticesAccessor> >
     class T_Earth_mover_distance
     {
-
-      //Types
-      
     public:
-  
-      typedef T_Earth_mover_distance
-      <VerticesAccessor, DistanceFunctor>                          Self;
+      typedef T_Earth_mover_distance<VerticesAccessor, DistanceFunctor>                          Self;
       
       // Description of vertices
       typedef VerticesAccessor                                     Vertices_accessor;
@@ -180,8 +179,6 @@ namespace SBL
 
     private:
   
-
-
 // choose exact integral type
 #ifdef CGAL_USE_GMP
       typedef CGAL::Gmpz                                           ET;
@@ -193,8 +190,8 @@ namespace SBL
       typedef CGAL::Quadratic_program_from_mps<int>                Program;
       typedef CGAL::Quadratic_program_solution<ET>                 Solution;
       typedef CGAL::Quotient<ET>                                   Iterator_Solution;
-
       
+      // Using the MPS format
       typedef T_EMD_LP_MPS_format_writer<Vertices_accessor, Distance_functor> EMD_LP_MPS_format_writer;
       
     private:
@@ -202,6 +199,8 @@ namespace SBL
       //Parameters
       static bool           s_verbose;
       static std::ostream*  s_log;
+      static EMD_LP_solver_enum s_solver;
+      static EMD_LP_format_enum s_lp_format;
 
       //Internal
       Distance_functor              m_dist;
@@ -215,62 +214,52 @@ namespace SBL
       //Parameters
       
     public:
-
-      static inline void set_verbose_mode(unsigned verbose);
-
-      static inline void set_log(std::ostream& out);
-
-      //Functor
+      static void set_verbose_mode(unsigned verbose){
+	if(verbose > 3) Self::s_verbose = 3; else Self::s_verbose = verbose;}
+      
+      static void set_log(std::ostream& out) {Self::s_log = &out;}
+      static void set_solver(EMD_LP_solver_enum solver) {Self::s_solver = solver; }
       
     public:
-
+      // Functor
       inline Transportation_plan operator()(Vertices_container& source, Vertices_container& demand, const std::string& filename_prefix = "linear_program_solver")const;
 
-      //Internal
-
     private:
+
+      void solve_LP_cgal(Vertices_container& source, Vertices_container& demand, const std::string& mps_fname, std::ostream& out_stats, unsigned verbose)const;
+      
+      void process_with_lp_solve(Vertices_container& source, Vertices_container& demand, Transportation_plan& tplan, const std::string& ifname, std::ostream& out_stats, unsigned verbose)const;
+      
+      void process_with_coin_or_clp(Vertices_container& source, Vertices_container& demand, Transportation_plan& tplan, const std::string& ifname, std::ostream& out_stats, unsigned verbose)const;
       
 
 
-
-      
-      inline void solve_LP(Vertices_container& source, Vertices_container& demand, const std::string& mps_fname, std::ostream& out_stats, unsigned verbose)const;
-      
-      inline void process_with_lp_solve(Vertices_container& source, Vertices_container& demand, Transportation_plan& tplan, const std::string& ifname, std::ostream& out_stats, unsigned verbose)const;
-      
     };//end class T_Earth_mover_distance
 
-    //Implementation
 
-    template<class VerticesAccessor, class DistanceFunctor>
-    bool T_Earth_mover_distance<VerticesAccessor, DistanceFunctor>::s_verbose = false;
+
+ //i===============================================================================
+ //Implementation
+ //i===============================================================================
     
-    template<class VerticesAccessor, class DistanceFunctor>
-    std::ostream* T_Earth_mover_distance<VerticesAccessor, DistanceFunctor>::s_log = &std::cout;
+template<class VerticesAccessor, class DistanceFunctor>
+bool T_Earth_mover_distance<VerticesAccessor, DistanceFunctor>::s_verbose = false;
+    
+template<class VerticesAccessor, class DistanceFunctor>
+std::ostream* T_Earth_mover_distance<VerticesAccessor, DistanceFunctor>::s_log = &std::cout;
+
+template<class VerticesAccessor, class DistanceFunctor>
+EMD_LP_solver_enum T_Earth_mover_distance<VerticesAccessor, DistanceFunctor>::s_solver = EMD_LP_solver_LP_SOLVE;
+
+template<class VerticesAccessor, class DistanceFunctor>
+EMD_LP_format_enum T_Earth_mover_distance<VerticesAccessor, DistanceFunctor>::s_lp_format = EMD_LP_format_MPS;
+
 
     template<class VerticesAccessor, class DistanceFunctor>
     T_Earth_mover_distance<VerticesAccessor, DistanceFunctor>::
     T_Earth_mover_distance(const Distance_functor& dist)
       : m_dist(dist)
-    {
-    }
-    
-    template<class VerticesAccessor, class DistanceFunctor>
-    void
-    T_Earth_mover_distance<VerticesAccessor, DistanceFunctor>::
-    set_verbose_mode(unsigned verbose)
-    {
-      if(verbose > 3) 	Self::s_verbose = 3;
-      else      	Self::s_verbose = verbose;
-    }
-    
-    template<class VerticesAccessor, class DistanceFunctor>
-    void
-    T_Earth_mover_distance<VerticesAccessor, DistanceFunctor>::
-    set_log(std::ostream& out)
-    {
-      Self::s_log = &out;
-    }
+    {}
 
     template<class VerticesAccessor, class DistanceFunctor>
     typename T_Earth_mover_distance<VerticesAccessor, DistanceFunctor>::Transportation_plan
@@ -286,8 +275,16 @@ namespace SBL
       tplan.set_total_source_flow(std::get<0>(cumulative_mass_source_demand));
       tplan.set_total_demand_flow(std::get<1>(cumulative_mass_source_demand));
       
-      this->process_with_lp_solve(source, demand, tplan, filename_prefix + "_input.mps", *Self::s_log, Self::s_verbose);
-      return tplan;
+
+      if (Self::s_solver == EMD_LP_solver_LP_SOLVE){
+	this->process_with_lp_solve(source, demand, tplan, filename_prefix + "_input.mps", *Self::s_log, Self::s_verbose);
+	return tplan;
+	}
+      if (Self::s_solver == EMD_LP_solver_COIN_OR_CLP){
+	this->process_with_coin_or_clp(source, demand, tplan, filename_prefix + "_input.mps", *Self::s_log, Self::s_verbose);
+	return tplan;
+	}
+      else {assert(0); return tplan;}
     }
     
 
@@ -297,7 +294,7 @@ namespace SBL
     //i===============================================================================
     template<class VerticesAccessor, class DistanceFunctor>
     void T_Earth_mover_distance<VerticesAccessor,DistanceFunctor>::
-    solve_LP(Vertices_container& source, Vertices_container& demand, const std::string& mps_fname, std::ostream& out_stats, unsigned verbose)const
+    solve_LP_cgal(Vertices_container& source, Vertices_container& demand, const std::string& mps_fname, std::ostream& out_stats, unsigned verbose)const
     {  
       std::ifstream in(mps_fname.c_str());
       Program qp(in); // read program from file
@@ -333,6 +330,7 @@ namespace SBL
     void T_Earth_mover_distance<VerticesAccessor,DistanceFunctor>::
     process_with_lp_solve(Vertices_container& source, Vertices_container& demand, Transportation_plan& tplan, const std::string& ifname, std::ostream& out_stats, unsigned verbose)const
     {
+      // todo xfc: why regex?
       boost::regex mps_suffix_re("\\.mps");
       std::string repl = ".res";
       std::string ofname = boost::regex_replace(ifname, mps_suffix_re, repl);
@@ -397,10 +395,16 @@ namespace SBL
 	  //tplan.dump();
 	  myfile.close();
 	  //tplan.dump();
-
 	}
     }
   
+    template<class VerticesAccessor, class DistanceFunctor>
+    void T_Earth_mover_distance<VerticesAccessor,DistanceFunctor>::
+    process_with_coin_or_clp(Vertices_container& source, Vertices_container& demand, Transportation_plan& tplan, const std::string& ifname, std::ostream& out_stats, unsigned verbose)const
+    {
+    }
+
+
   }//end namespace CADS
 
 }//end namespace SBL
