@@ -41,7 +41,7 @@ namespace SBL
    
       typedef std::map<Vertex_rep, FT_mass>                        Vertex_to_corrected_mass_map;
       
-      static void
+      static std::pair<double,double>
       dump_LP_into_MPS_file(Vertices_container& source, Vertices_container& demand,
 			    Distance_functor dist,
 			    const std::string& ofname, std::ostream& out_stats, unsigned verbose);
@@ -50,9 +50,9 @@ namespace SBL
     //i===============================================================================
     // NB: the source and demand nodes are identified by their indices
     template<class VerticesAccessor, class DistanceFunctor>
-    void T_EMD_LP_MPS_format_writer<VerticesAccessor,DistanceFunctor>::
+    std::pair<double,double> T_EMD_LP_MPS_format_writer<VerticesAccessor,DistanceFunctor>::
     dump_LP_into_MPS_file(Vertices_container& source, Vertices_container& demand, 
-			  
+			  Distance_functor dist,
 			  const std::string& ofname, std::ostream& out_stats, unsigned verbose)
     {
       Vertex_to_corrected_mass_map v2mass;
@@ -275,6 +275,8 @@ namespace SBL
   
       out << "ENDATA" << "\n";
       out.close();
+      
+      return std::make_pair(cumulative_mass_source, cumulative_mass_demand);
     }
 
 

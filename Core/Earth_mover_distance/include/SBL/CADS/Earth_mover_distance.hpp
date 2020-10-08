@@ -195,7 +195,7 @@ namespace SBL
       typedef CGAL::Quotient<ET>                                   Iterator_Solution;
 
       
-      typedef T_EMD_LP_MPS_format_writer<Vertices_accessor, Distance> EMD_LP_MPS_format_writer;
+      typedef T_EMD_LP_MPS_format_writer<Vertices_accessor, Distance_functor> EMD_LP_MPS_format_writer;
       
     private:
 
@@ -210,7 +210,7 @@ namespace SBL
   
     public:
       
-      inline T_Earth_mover_distance(const Distance& dist = Distance());
+      inline T_Earth_mover_distance(const Distance_functor& dist = Distance_functor());
 
       //Parameters
       
@@ -250,7 +250,7 @@ namespace SBL
 
     template<class VerticesAccessor, class DistanceFunctor>
     T_Earth_mover_distance<VerticesAccessor, DistanceFunctor>::
-    T_Earth_mover_distance(const Distance& dist)
+    T_Earth_mover_distance(const Distance_functor& dist)
       : m_dist(dist)
     {
     }
@@ -280,11 +280,11 @@ namespace SBL
       Transportation_plan tplan;
       // todo xfc:  removed tplan
       // this->dump_LP_into_MPS_file(source, demand, tplan, filename_prefix + "_input.mps", *Self::s_log, Self::s_verbose);
-      EMD_LP_MPS_format_writer::dump_LP_into_MPS_file(source, demand, this->m_dist, filename_prefix + "_input.mps", *Self::s_log, Self::s_verbose);
+      std::pair<double,double> cumulative_mass_source_demand = 
+	EMD_LP_MPS_format_writer::dump_LP_into_MPS_file(source, demand, this->m_dist, filename_prefix + "_input.mps", *Self::s_log, Self::s_verbose);
       
-      // todo xfc
-      tplan.set_total_source_flow(cumulative_mass_source);
-      tplan.set_total_demand_flow(cumulative_mass_demand);
+      tplan.set_total_source_flow(std::get<0>(cumulative_mass_source_demand));
+      tplan.set_total_demand_flow(std::get<1>(cumulative_mass_source_demand));
       
       this->process_with_lp_solve(source, demand, tplan, filename_prefix + "_input.mps", *Self::s_log, Self::s_verbose);
       return tplan;
