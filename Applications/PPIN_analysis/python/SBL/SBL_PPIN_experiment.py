@@ -134,6 +134,10 @@ class PPIN_analysis:
         assert self.exe2 is not None, "\n\nsbl-ppin-st-hit-vectors.exe not found"
 
         self.exe3 = shutil.which("sbl-ppin-st-interpolation-visu.py")
+        if self.exe3 is None and "SBL_DIR" in os.environ.keys():
+            sbl_dir = os.environ.get("SBL_DIR") # eg "/home/fcazals/projects/proj-soft/sbl/"
+            package_dir = "%s/Applications/PPIN_analysis/python" % sbl_dir
+            self.exe3 = shutil.which("sbl-ppin-st-interpolation-visu.py", path=package_dir)
         assert self.exe3 is not None, "\n\nsbl-ppin-st-interpolation-visu.py  not found"
 
         # Set as a function of the tag ST, TS, or ST-TS passed
@@ -234,6 +238,7 @@ class PPIN_analysis:
 
         # Run step 1 -- if not in dry mode
         if not self.options_map.get("dry"):
+            print("Executing",cmd)
             os.system(cmd)
 
         # todo check
@@ -269,6 +274,7 @@ class PPIN_analysis:
 
         # Run step 2 -- if not in dry mode
         if self.options_map.get("dry"): return
+        print("Executing",cmd)
         os.system(cmd)
 
         # Print finish time
