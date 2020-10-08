@@ -1,4 +1,6 @@
-
+import sys, numpy
+import os
+import re
 
 class TG_weights_from_normalized_boltzmann:
     @staticmethod
@@ -11,6 +13,9 @@ class TG_weights_from_normalized_boltzmann:
         aux = os.path.split(ifname)
         ofname = aux[1]
         ofname = re.sub("\.[\w]+", "-weights.txt", ofname)
+
+        if odir:
+            ofname = "%s/%s" % (odir, ofname)
 
         ofp = open(ofname, "w")
         for v in vals: ofp.write( ("%s\n" % v) )

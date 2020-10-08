@@ -1,0 +1,94 @@
+import re  #regular expressions
+import sys #misc system
+import os
+import pdb
+import shutil # python 3 only
+
+import matplotlib.pyplot as plt
+import matplotlib.image as mplimg
+
+from SBL import SBL_pytools
+from SBL_pytools import SBL_pytools as sblpyt
+
+from SBL import PALSE
+
+
+class EMD_comparators:
+
+    @staticmethod
+    def compare_weighted_points(points1, weights1, points2, weights2, odir):
+
+
+        if os.path.exists(odir):
+            os.system("rm -rf %s" % odir)
+        os.system( ("mkdir %s" % odir) )
+
+        # check executable exists and is visible
+        exe = shutil.which("sbl-emd-wp-euclid.exe")
+        if exe:
+            print(("Using executable %s\n" % exe))
+            cmd = "sbl-emd-wp-lrmsd.exe --points-file %s --points-file %s -v -l -d %s" %\
+                  (points1, points2, odir)
+            if weights1 != None and weights2 != None:
+                cmd += " --weights-file %s  --weights-file %s" % (weights1, weights2)
+            print("Executing",cmd)
+            os.system(cmd)
+
+            cmd = "ls %s" % odir
+            ofnames = os.popen(cmd).readlines()
+            print("All output files:",ofnames)
+            sblpyt.show_log_file(odir)
+        else:
+            print("Executable not found")
+
+    @staticmethod
+    def scatter_plot_cost_flow(odir, if_suffix):
+        database = PALSE.PALSE_xml_DB()
+        database.load_from_directory(odir, (".*%s" % if_suffix))
+        costs = database.get_all_data_values_from_database("transportation_plan/edge-to-cost/item/second", float)
+        flows = database.get_all_data_values_from_database("transportation_plan/edge-to-flow/item/second", float)
+        print("Nb:",len(costs))
+        for i in range(len(costs)):
+            plt.scatter(costs[i], flows[i])
+            plt.xlabel("Cost")
+            plt.ylabel("Flow")
+            plt.savefig( ("%s/scatter.png" % odir) )
+            plt.show()
+
+    @staticmethod
+    def compare_graphs(points1, weights1, edges1, points2, weights2, edges2,\
+                      algorithm = "reg", constraints = False,  edgeSelection = "min-cost",\
+                      recursion = "refined"):
+
+        odir = "results-graph-%s-%s-%s-%s" % (constraints, algorithm, edgeSelection, recursion)
+        if os.path.exists(odir):
+            os.system("rm -rf %s" % odir)
+        os.system( ("mkdir %s" % odir) )
+
+        # check executable exists and is visible
+        exe = shutil.which("sbl-emd-graph-euclid.exe")
+        if exe:
+            print(("Using executable %s\n" % exe))
+            cmd = "sbl-emd-graph-euclid.exe --vertex-points-file %s --vertex-points-file %s -v -l -d %s -o" %\
+                  (points1, points2, odir)
+            if weights1 != None and weights2 != None:
+                cmd += " --vertex-weights-file %s  --vertex-weights-file %s" % (weights1, weights2)
+            if edges1 != None and edges2 != None:
+                cmd += " --edges-file %s  --edges-file %s" % (edges1, edges2)
+            if constraints:
+                cmd += " --algorithm \"%s\" --edge-selection \"%s\" --recursion-mode \"%s\"" %\
+                (algorithm, edgeSelection, recursion)
+            print("Executing",cmd)
+            pdb.set_trace()
+            os.system(cmd)
+
+            cmd = "ls %s" % odir
+            ofnames = os.popen(cmd).readlines()
+            print("All output files:",ofnames)
+
+            #find the log file and display log file
+            sblpyt.show_log_file(odir)
+            return odir
+
+        else:
+            print("Executable not found")
