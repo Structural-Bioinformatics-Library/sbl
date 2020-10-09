@@ -57,7 +57,7 @@ class EMD_comparators:
 
     @staticmethod
     def compare_graphs(points1, weights1, edges1, points2, weights2, edges2,\
-                      algorithm = "reg", constraints = False,  edgeSelection = "min-cost",\
+                      constraints = False, algorithm = "reg",   edgeSelection = "min-cost",\
                       recursion = "refined"):
 
         odir = "results-graph-%s-%s-%s-%s" % (constraints, algorithm, edgeSelection, recursion)
@@ -69,24 +69,25 @@ class EMD_comparators:
         exe = shutil.which("sbl-emd-graph-euclid.exe")
         if exe:
             print(("Using executable %s\n" % exe))
-            cmd = "sbl-emd-graph-euclid.exe --vertex-points-file %s --vertex-points-file %s -v -l -d %s -o" %\
+            # nb: -o: beware of too long names
+            cmd = "sbl-emd-graph-euclid.exe --vertex-points-file %s --vertex-points-file %s -v -l -d %s" %\
                   (points1, points2, odir)
             if weights1 != None and weights2 != None:
                 cmd += " --vertex-weights-file %s  --vertex-weights-file %s" % (weights1, weights2)
             if edges1 != None and edges2 != None:
                 cmd += " --edges-file %s  --edges-file %s" % (edges1, edges2)
             if constraints:
-                cmd += " --algorithm \"%s\" --edge-selection \"%s\" --recursion-mode \"%s\"" %\
+                cmd += " --with-connectivity-constraints --algorithm \"%s\" --edge-selection \"%s\" --recursion-mode \"%s\"" %\
                 (algorithm, edgeSelection, recursion)
+
             print("Executing",cmd)
-            pdb.set_trace()
+
             os.system(cmd)
+            #cmd = "ls %s" % odir
+            #ofnames = os.popen(cmd).readlines()
+            #print("All output files:",ofnames)
 
-            cmd = "ls %s" % odir
-            ofnames = os.popen(cmd).readlines()
-            print("All output files:",ofnames)
-
-            #find the log file and display log file
+            # #find the log file and display log file
             sblpyt.show_log_file(odir)
             return odir
 
