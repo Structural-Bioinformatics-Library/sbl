@@ -13,7 +13,7 @@ namespace SBL
       /**
        \sbl_add_package_internal_class{Earth_mover_distance,
 
-       \class T_EMD_MPS_writer
+       \class T_EMD_LP_MPS_format_writer
 
        \brief Writing a LP problem using the MPS format.
 
@@ -72,10 +72,6 @@ namespace SBL
       for( ; dib != die; dib++)
 	cumulative_mass_demand+= Vertices_accessor::get_mass(demand, *dib);
       
-      // todo xfc: move this
-      // tplan.set_total_source_flow(cumulative_mass_source);
-      // tplan.set_total_demand_flow(cumulative_mass_demand);
-
       //This epsilon correction is not anymore used since source can be
       //lower than demand However, do we keep the epsilon correction in
       //cases of precision errors ? (e.g, demand should be equal to
