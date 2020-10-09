@@ -13,7 +13,7 @@ from SBL_pytools import SBL_pytools as sblpyt
 
 from SBL import PALSE
 
-class EMD_comparators:
+class EL_comparators:
 
     @staticmethod
     def scatter_plot_cost_flow(odir, if_suffix):
