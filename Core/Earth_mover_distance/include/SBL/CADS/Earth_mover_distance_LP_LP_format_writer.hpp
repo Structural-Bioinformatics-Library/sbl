@@ -6,6 +6,10 @@ http://en.wikipedia.org/wiki/MPS_%28format%29  : MPS file format for LP
 http://www-eio.upc.edu/lceio/manuals/cplex-11/html/reffileformatscplex/reffileformatscplex5.html#162381
 https://www.ibm.com/support/knowledgecenter/SSSA5P_12.9.0/ilog.odms.cplex.help/CPLEX/FileFormats/topics/LP.html
 
+https://www.firstpr.com.au/linear-programming/ : doc CLP 
+
+Example .lp file:
+
 Maximize
  obj: x1 + 2 x2 + 3 x3 + x4
 Subject To
