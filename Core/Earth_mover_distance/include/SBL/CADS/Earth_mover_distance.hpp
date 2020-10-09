@@ -279,16 +279,18 @@ EMD_LP_format_enum T_Earth_mover_distance<VerticesAccessor, DistanceFunctor>::s_
       // this->dump_LP_into_MPS_file(source, demand, tplan, filename_prefix + "_input.mps", *Self::s_log, Self::s_verbose);
       std::string ofname_mps = filename_prefix + "_input.mps";
       std::string ofname_lp = filename_prefix + "_input.lp";
-      std::pair<double,double> cumulative_mass_source_demand_mps = 
-	EMD_LP_MPS_format_writer::dump_LP_into_MPS_file(source, demand, this->m_dist, ofname_mps, *Self::s_log, Self::s_verbose);
 
-      std::pair<double,double> cumulative_mass_source_demand_lp = 
+      //  cumulative_mass_source_demand_mps
+      std::pair<double,double> Ws_Wd_mps = 
+	EMD_LP_MPS_format_writer::dump_LP_into_MPS_file(source, demand, this->m_dist, ofname_mps, *Self::s_log, Self::s_verbose);
+      //  cumulative_mass_source_demand_lp
+      std::pair<double,double>  Ws_Wd_lp = 
 	EMD_LP_LP_format_writer::dump_LP_into_LP_file(source, demand, this->m_dist, ofname_lp, *Self::s_log, Self::s_verbose);
     
-      
-      tplan.set_total_source_flow(std::get<0>(cumulative_mass_source_demand_mps));
-      tplan.set_total_demand_flow(std::get<1>(cumulative_mass_source_demand_mps));
-      
+      std::cerr << "check source " << get<0>(Ws_Wd_mps) << " " << get<0>(Ws_Wd_lp) << "\n";
+      std::cerr << "check demand " << get<1>(Ws_Wd_mps) << " " << get<1>(Ws_Wd_lp) << "\n";
+      tplan.set_total_source_flow(std::get<0>(Ws_Wd_mps));
+      tplan.set_total_demand_flow(std::get<1>(Ws_Wd_mps));
 
       if (Self::s_lp_solver == EMD_LP_solver_LP_SOLVE){
 	this->process_with_lp_solve(source, demand, tplan, filename_prefix + "_input.mps", *Self::s_log, Self::s_verbose);
