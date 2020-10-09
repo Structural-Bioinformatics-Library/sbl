@@ -80,6 +80,9 @@ namespace SBL
       double cumulative_mass_source = 0;
       double cumulative_mass_demand = 0;
       double sum_flows_value; // min of the previous
+      unsigned int num_constraints = 0;
+      std::string constraint_str;
+
       
       std::map<unsigned, std::string> terms_for_source; // all terms/variables for a source vertex
       std::map<unsigned, std::string> terms_for_demand; // all terms/variables for a demand vertex
@@ -106,7 +109,8 @@ namespace SBL
       //ii-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
       std::string functional;
       std::string sum_flows_fij;
-
+      std::string constraints_positivity_fij;
+      
       // todo n -> ni and nj
       sib =  Vertices_accessor::vertices_begin(source); sie = Vertices_accessor::vertices_end(source);
       for( ; sib != sie; sib++){
@@ -121,15 +125,17 @@ namespace SBL
 				  Vertices_accessor::get_value(demand, vd));
 	  
 	  // an individual term
-	  std::string fij = boost::str(boost::format("s_%s_d_%s") % vsi % vdi);
-	  std::string term_ij = boost::str(boost::format("%.5f %s") % cij % fij);
+	  std::string variable_fij = boost::str(boost::format("s_%s_d_%s") % vsi % vdi);
+	  std::string term_ij = boost::str(boost::format("%.5f %s") % cij % variable_fij);
 	  functional    += ( (functional.length()==0) ? "" : " + ") + term_ij;
-	  sum_flows_fij += ( (sum_flows_fij.length()==0) ? "" : " + ") + fij;
+	  sum_flows_fij += ( (sum_flows_fij.length()==0) ? "" : " + ") + variable_fij;
+	  
+	  constraints_positivity_fij += boost::str(boost::format("%s >= 0\n") % variable_fij);
 	  
 	  // todo : +
-	  terms_for_source[vsi] = (terms_for_source[vsi].length() ==0) ? fij : terms_for_source[vsi] + " + " + fij;
-	  terms_for_demand[vdi] = (terms_for_demand[vdi].length() ==0) ? fij : terms_for_demand[vdi] + " + " + fij;
-	    //boost::str(boost::format("%s + %s") % terms_for_demand[vdi] % fij);
+	  terms_for_source[vsi] = (terms_for_source[vsi].length() ==0) ? variable_fij : terms_for_source[vsi] + " + " + variable_fij;
+	  terms_for_demand[vdi] = (terms_for_demand[vdi].length() ==0) ? variable_fij : terms_for_demand[vdi] + " + " + variable_fij;
+	    //boost::str(boost::format("%s + %s") % terms_for_demand[vdi] % variable_fij);
 	}// end for demands
       }// end for sources
 
@@ -138,10 +144,11 @@ namespace SBL
       sum_flows_fij += boost::str(boost::format(" = %.5f") % sum_flows_value);
       
       out << "\\ Functional optimized\n";
-      out << functional << "\n\n";
-
+      out << functional << "\nSubject To\n";
+      
+      constraint_str = boost::str(boost::format("c%d: ") % ++num_constraints);
       out << "\\ Constraint on the total flow\n";
-      out << sum_flows_fij << "\n\n";
+      out << constraint_str << sum_flows_fij << "\n\n";
       
       // Bounds on sources
       //ii-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -150,7 +157,10 @@ namespace SBL
 	vs = *sib; unsigned vsi = Vertices_accessor::get_index(source, vs);
 	double max_for_source = Vertices_accessor::get_mass(source, vs);
 	std::string ctr_source = boost::str(boost::format("%s <= %.5f\n") % terms_for_source[vsi] % max_for_source);
-	out << "\\ Constraint for source of index " << vsi << "\n";
+	
+	constraint_str = boost::str(boost::format("c%d: ") % ++num_constraints);	
+	out << "\\ Constraint for source of index " << vsi << "\n";	
+	out << constraint_str << ctr_source;
       }
       
       // Bounds on targets
@@ -160,16 +170,20 @@ namespace SBL
 	  vd = *dib;  unsigned vdi = Vertices_accessor::get_index(demand, vd);
 	  double max_for_demand = Vertices_accessor::get_mass(demand, vd);
 	  std::string ctr_demand = boost::str(boost::format("%s <= %.5f\n") % terms_for_demand[vdi] % max_for_demand);
+	  
+	  constraint_str = boost::str(boost::format("c%d: ") % ++num_constraints);	  
 	  out << "\\ Constraint for target of index " << vdi << "\n";
-	  out << ctr_demand;
+	  out << constraint_str << ctr_demand;
       }
 
       // Positivity of variables
       //ii-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-      assert(0);
+      out << "\nBounds\n";
+      out << constraints_positivity_fij;
 
       // The end
       //ii-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+      out << "End\n";
       out.close();
       return std::make_pair(cumulative_mass_source, cumulative_mass_demand);
 
