@@ -5,39 +5,94 @@
 #include <CGAL/Kernel/global_functions_3.h>
 #ifndef _SBL_GT_TRIGONOMETRIC_INTERVAL_KERNEL_HPP_
 #include <SBL/GT/Trigonometric_interval_kernel.hpp>
+#endif
 #include <CGAL/Cartesian.h>
 #include <CGAL/Sqrt_extension.h>
-#endif
+#include <cmath>
 
-#define  pi 3.141592653589793238462643383279502884197e0
-#define min(a,b) ((a) < (b))? (a) : (b)
-#define max(a,b) ((a) > (b))? (a) : (b)
+#define  pi_local 3.141592653589793238462643383279502884197e0
+#define min_local(a,b) ((a) < (b))? (a) : (b)
+#define max_local(a,b) ((a) > (b))? (a) : (b)
 
 template<class Vector,class NT>
-void quaternion(Vector axis[], NT quarter_ang, NT p[]);
+void quaternion(Vector axis, NT quarter_ang, NT (&p)[4]);
 
 
 template<class NT>
-void rotation_matrix(NT q[], NT U[3][3]);
+void rotation_matrix(NT q[], NT (&U)[3][3]);
 template<class NT,class Vector>
-void matmul(NT ma[3][3], Vector mb, Vector mc);
+void matmul(NT ma[3][3], Vector mb, Vector &mc);
 template<class NT>
-void poly_mul1(NT u1[17], NT u2[17], int p1, int p2, NT u3[17], int *p3);
+void poly_mul1(NT u1[17], NT u2[17], int p1, int p2, NT (&u3)[17], int &p3);
 template<class NT>
-void poly_sub1(NT u1[17], NT u2[17], int p1, int p2, NT u3[17], int *p3);
+void poly_sub1(NT u1[17], NT u2[17], int p1, int p2, NT (&u3)[17], int &p3);
 template<class NT>
-void poly_mul_sub1(NT u1[17], NT u2[17], NT u3[17], NT u4[17], int p1, int p2, int p3, int p4, NT u5[17], int *p5);
+void poly_mul_sub1(NT u1[17], NT u2[17], NT u3[17], NT u4[17], int p1, int p2, int p3, int p4, NT (&u5)[17], int &p5);
 template<class NT>
-void poly_mul_sub2(NT u1[5][5], NT u2[5][5], NT u3[5][5], NT u4[5][5], int p1[2], int p2[2], int p3[2], int p4[2], NT u5[5][5], int p5[2]);
+void poly_mul_sub2(NT u1[5][5], NT u2[5][5], NT u3[5][5], NT u4[5][5], int p1[2], int p2[2], int p3[2], int p4[2], NT (&u5)[5][5], int (&p5)[2]);
 template<class NT>
-void poly_mul2(NT u1[5][5], NT u2[5][5], int p1[2], int p2[2], NT u3[5][5], int p3[2]);
+void poly_mul2(NT u1[5][5], NT u2[5][5], int p1[2], int p2[2], NT (&u3)[5][5], int (&p3)[2]);
 template<class NT>
-void poly_sub2(NT u1[5][5], NT u2[5][5], int p1[2], int p2[2], NT u3[5][5], int p3[2]);
+void poly_sub2(NT u1[5][5], NT u2[5][5], int p1[2], int p2[2], NT (&u3)[5][5], int (&p3)[2]);
 
 template<class NT>
-void poly_mul_sub2(NT u1[5][5], NT u2[5][5], NT u3[5][5], NT u4[5][5], int p1[2], int p2[2], int p3[2], int p4[2], NT u5[5][5], int p5[2])
+NT calc_t1(NT t0, NT t2,NT C0[3][3],NT C1[3][3],NT C2[3][3])
  {
-  double d1[5][5], d2[5][5];
+  NT tmp_value;
+  NT U11, U12, U13, U31, U32, U33;
+  NT t0_2, t2_2;
+
+  t0_2 = t0*t0;
+  t2_2 = t2*t2;
+
+  U11 = C0[0][0] + C0[0][1]*t0 + C0[0][2]*t0_2;
+  U12 = C1[0][0] + C1[0][1]*t0 + C1[0][2]*t0_2;
+  U13 = C2[0][0] + C2[0][1]*t0 + C2[0][2]*t0_2;
+  U31 = C0[1][0] + C0[1][1]*t2 + C0[1][2]*t2_2;
+  U32 = C1[1][0] + C1[1][1]*t2 + C1[1][2]*t2_2;
+  U33 = C2[1][0] + C2[1][1]*t2 + C2[1][2]*t2_2;
+  tmp_value = (U31*U13-U11*U33)/(U12*U33-U13*U32);
+
+  return tmp_value;
+ }
+template<class NT>
+NT calc_t2(NT t0,NT Q[5][17],NT R[3][17]);
+template<class NT>
+NT calc_t2(NT t0,NT Q[5][17],NT R[3][17])
+ {
+  NT tmp_value;
+  NT B0, B1, B2, A0, A1, A2, A3, A4, B2_2, B2_3;
+  NT K0, K1, K2, K3, t0_2, t0_3, t0_4;
+
+  t0_2 = t0*t0;
+  t0_3 = t0_2*t0;
+  t0_4 = t0_3*t0;
+
+  A0 = Q[0][0] + Q[0][1]*t0 + Q[0][2]*t0_2 + Q[0][3]*t0_3 + Q[0][4]*t0_4;
+  A1 = Q[1][0] + Q[1][1]*t0 + Q[1][2]*t0_2 + Q[1][3]*t0_3 + Q[1][4]*t0_4;
+  A2 = Q[2][0] + Q[2][1]*t0 + Q[2][2]*t0_2 + Q[2][3]*t0_3 + Q[2][4]*t0_4;
+  A3 = Q[3][0] + Q[3][1]*t0 + Q[3][2]*t0_2 + Q[3][3]*t0_3 + Q[3][4]*t0_4;
+  A4 = Q[4][0] + Q[4][1]*t0 + Q[4][2]*t0_2 + Q[4][3]*t0_3 + Q[4][4]*t0_4;
+
+  B0 = R[0][0] + R[0][1]*t0 + R[0][2]*t0_2;
+  B1 = R[1][0] + R[1][1]*t0 + R[1][2]*t0_2;
+  B2 = R[2][0] + R[2][1]*t0 + R[2][2]*t0_2;
+
+  B2_2 = B2*B2;
+  B2_3 = B2_2*B2;
+
+  K0 = A2*B2 - A4*B0;
+  K1 = A3*B2 - A4*B1;
+  K2 = A1*B2_2 - K1*B0;
+  K3 = K0*B2 - K1*B1;
+  tmp_value = (K3*B0 - A0*B2_3)/(K2*B2 - K3*B1);
+
+  return tmp_value;
+ }
+template<class NT>
+void poly_mul_sub2(NT u1[5][5], NT u2[5][5], NT u3[5][5], NT u4[5][5], int p1[2], int p2[2], int p3[2], int p4[2], NT (&u5)[5][5], int (&p5)[2])
+ {
+  NT d1[5][5], d2[5][5];
   int pd1[2], pd2[2];
   poly_mul2(u1, u2, p1, p2, d1, pd1);
   poly_mul2(u3, u4, p3, p4, d2, pd2);
@@ -45,11 +100,11 @@ void poly_mul_sub2(NT u1[5][5], NT u2[5][5], NT u3[5][5], NT u4[5][5], int p1[2]
  }
 
 template<class NT>
-void poly_mul2(NT u1[5][5], NT u2[5][5], int p1[2], int p2[2], NT u3[5][5], int p3[2])
+void poly_mul2(NT u1[5][5], NT u2[5][5], int p1[2], int p2[2], NT (&u3)[5][5], int (&p3)[2])
  {
   int i1, j1, i2, j2, i3, j3, p11, p12, p21, p22;
   int i, j;
-  double u1ij;
+  NT u1ij;
 
   for(i=0;i<2;i++)
     p3[i] = p1[i] + p2[i];
@@ -82,7 +137,7 @@ void poly_mul2(NT u1[5][5], NT u2[5][5], int p1[2], int p2[2], NT u3[5][5], int 
  }
 
 template<class NT>
-void poly_sub2(NT u1[5][5], NT u2[5][5], int p1[2], int p2[2], NT u3[5][5], int p3[2])
+void poly_sub2(NT u1[5][5], NT u2[5][5], int p1[2], int p2[2], NT (&u3)[5][5], int (&p3)[2])
  {
   int i, j, p11, p12, p21, p22;
   int i1_ok, i2_ok;
@@ -91,8 +146,8 @@ void poly_sub2(NT u1[5][5], NT u2[5][5], int p1[2], int p2[2], NT u3[5][5], int 
   p12 = p1[1];
   p21 = p2[0];
   p22 = p2[1];
-  p3[0] = max(p11,p21);
-  p3[1] = max(p12,p22);
+  p3[0] = max_local(p11,p21);
+  p3[1] = max_local(p12,p22);
 
   for(i=0;i<=p3[1];i++)
    {
@@ -112,25 +167,25 @@ void poly_sub2(NT u1[5][5], NT u2[5][5], int p1[2], int p2[2], NT u3[5][5], int 
  }
 
 template<class NT>
-void poly_mul_sub1(NT u1[17], NT u2[17], NT u3[17], NT u4[17], int p1, int p2, int p3, int p4, NT u5[17], int *p5)
+void poly_mul_sub1(NT u1[17], NT u2[17], NT u3[17], NT u4[17], int p1, int p2, int p3, int p4, NT (&u5)[17], int &p5)
  {
   NT d1[17], d2[17];
   int pd1, pd2;
 
-  poly_mul1(u1, u2, p1, p2, d1, &pd1);
-  poly_mul1(u3, u4, p3, p4, d2, &pd2);
+  poly_mul1(u1, u2, p1, p2, d1, pd1);
+  poly_mul1(u3, u4, p3, p4, d2, pd2);
   poly_sub1(d1, d2, pd1, pd2, u5, p5);
 
  }
 
 template<class NT>
-void poly_sub1(NT u1[17], NT u2[17], int p1, int p2, NT u3[17], int *p3)
+void poly_sub1(NT u1[17], NT u2[17], int p1, int p2, NT (&u3)[17], int &p3)
  {
   int i;
 
-  *p3 = max(p1, p2);
+  p3 = max_local(p1, p2);
 
-  for(i=0;i<=*p3;i++)
+  for(i=0;i<=p3;i++)
    {
     if (i > p2)
       u3[i] = u1[i];
@@ -142,12 +197,12 @@ void poly_sub1(NT u1[17], NT u2[17], int p1, int p2, NT u3[17], int *p3)
 
  }
 template<class NT>
-void poly_mul1(NT u1[17], NT u2[17], int p1, int p2, NT u3[17], int *p3)
+void poly_mul1(NT u1[17], NT u2[17], int p1, int p2, NT (&u3)[17], int &p3)
  {
   int i, i1, i2, i3;
-  double u1i;
+  NT u1i;
 
-  *p3 = p1 + p2;
+  p3 = p1 + p2;
   for(i=0;i<17;i++)
     u3[i] = 0.;
 
@@ -165,7 +220,7 @@ void poly_mul1(NT u1[17], NT u2[17], int p1, int p2, NT u3[17], int *p3)
 
 
 template<class NT>
-void rotation_matrix(NT q[4], NT U[3][3])
+void rotation_matrix(NT q[4], NT (&U)[3][3])
  {
   NT q0,q1,q2,q3,b0,b1,b2,b3,q00,q01,q02,q03,q11,q12,q13,q22,q23,q33;
 
@@ -198,10 +253,10 @@ void rotation_matrix(NT q[4], NT U[3][3])
   U[2][2] = q00+q33;
  }
 template<class Vector,class NT>
-void quaternion(Vector axis, NT quarter_ang, NT p[])
+void quaternion(Vector axis, NT quarter_ang, NT (&p)[4])
  {
   double tan_w, tan_sqr, tan1, cosine, sine;
-  tan_w = std::tan(quarter_ang);
+  tan_w = std::tan((quarter_ang));
   tan_sqr = tan_w * tan_w;
   tan1 = 1.0e0 + tan_sqr;
   cosine = (1.0e0 - tan_sqr)/tan1;
@@ -213,16 +268,17 @@ void quaternion(Vector axis, NT quarter_ang, NT p[])
  }
 
 template<class NT,class Vector>
-void matmul(NT ma[3][3], Vector mb, Vector mc)
+void matmul(NT ma[3][3], Vector mb, Vector &mc)
  {
-  int i, j;
-
-  for(i=0;i<3;i++)
-   {
-    mc[i] = 0.;
+  int j;
+    double x=0.,y=0.,z=0.;
     for(j=0;j<3;j++)
-      mc[i] += ma[i][j]*mb[j];
-   }
+      x = x+ma[0][j]*mb[j];
+    for(j=0;j<3;j++)
+      y = y+ma[1][j]*mb[j];
+    for(j=0;j<3;j++)
+      z = z+ma[2][j]*mb[j];
+    mc=Vector(x,y,z);
  }
 template<class NT>
 NT sign(NT a, NT b)
@@ -246,12 +302,12 @@ template<class Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_tripepti
       typedef T_tripeptide_loop_to_polynomial<K> self;
       typedef typename K::Polynomial_1 Polynomial;
       typedef typename K::Algebraic_real_1 Real;
-      typedef typename K::Polynomial_1::NT NT;
-      typedef CGAL::Point_3<CGAL::Cartesian<Real>> Point;
-      typedef CGAL::Vector_3<CGAL::Cartesian<Real>> Vector;
-      Real get_bond_angle(Vector b1,Vector b2);
-      Real get_torsion_angle(Vector b1,Vector b2,Vector b3);
-      Polynomial& operator()(Point N1,Point CA1,Point CA3,Point C3,Real b_len[6], Real b_ang[7], Real t_ang[2]);
+      typedef  double NT;
+      typedef CGAL::Point_3<CGAL::Cartesian<NT>> Point;
+      typedef CGAL::Vector_3<CGAL::Cartesian<NT>> Vector;
+      NT get_bond_angle(Vector b1,Vector b2);
+      NT get_torsion_angle(Vector b1,Vector b2,Vector b3);
+      std::vector<std::vector<NT>>& operator()(Point N1,Point CA1,Point CA3,Point C3,NT b_len[6], NT b_ang[7], NT t_ang[2],Polynomial& p_Output);
   };
   template<class Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_Polynomial_solver;
     template<class Kernel>
@@ -263,106 +319,95 @@ template<class Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_tripepti
         typedef typename K::Polynomial_1 Polynomial;
         typedef typename K::Algebraic_real_1 Real;
         typedef typename K::Polynomial_1::NT NT;
-        typedef CGAL::Point_3<CGAL::Cartesian<Real>> Point;
-        typedef CGAL::Vector_3<CGAL::Cartesian<Real>> Vector;
+        typedef CGAL::Point_3<CGAL::Cartesian<NT>> Point;
+        typedef CGAL::Vector_3<CGAL::Cartesian<NT>> Vector;
         typedef std::vector<Real> Roots;
-        Roots& operator()(Polynomial p);
+        void operator()(Polynomial p,Roots &roots);
     };
     template<class Kernel>
-    typename T_Polynomial_solver<Kernel>::Roots&
-    T_Polynomial_solver<Kernel>::operator()(Polynomial p)
+    void
+    T_Polynomial_solver<Kernel>::operator()(Polynomial p,Roots &roots)
     {
         K ak; // an object of
         typename K::Solve_1 solve = ak.solve_1_object();
-        Roots roots;
+        bool b=CGAL::is_zero(p);
+        typedef CGAL::Polynomial_traits_d<Polynomial> PT_1;
+        typename PT_1::Principal_sturm_habicht_sequence stha;
+        typedef CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>::Coefficient cof;
         solve(p,true, std::back_inserter(roots));
-        return roots;
     }
     template<class Kernel>
-    typename T_tripeptide_loop_to_polynomial<Kernel>::Real
+    typename T_tripeptide_loop_to_polynomial<Kernel>::NT
     T_tripeptide_loop_to_polynomial<Kernel>::get_bond_angle(Vector b1,Vector b2)
     {
-        Real arg;
+        NT arg;
         arg=b1*b2;
-        arg=sign(min(CGAL::abs(arg),1.0),arg);
-        Real angle=
-        SBL::GT::Trigonometric_interval_kernel::Get_arc_cosinus()(arg);
+        arg=sign(min_local(CGAL::abs(arg),1.0),arg);
+        NT angle=SBL::GT::Trigonometric_interval_kernel::Get_arc_cosinus()((arg));
         return angle;
     }
     template<class Kernel>
-    typename T_tripeptide_loop_to_polynomial<Kernel>::Real
+    typename T_tripeptide_loop_to_polynomial<Kernel>::NT
     T_tripeptide_loop_to_polynomial<Kernel>::get_torsion_angle(Vector b1,Vector b2,Vector b3)
     {
         Vector u,v,s;
-        Real arg;
+        NT arg;
         u=CGAL::cross_product(b1,b2);
         v=CGAL::cross_product(b2,b3);
         s=CGAL::cross_product(b3,b1);
-        arg=u*v/CGAL::Sqrt_extension<Real,Real>((u*u)*(v*v)).root();
-        arg=sign(min(CGAL::abs(arg),1.0),arg);
-        Real angle=(
-        SBL::GT::Trigonometric_interval_kernel::Get_arc_cosinus()(arg),s*b2);
+        arg=u*v/std::sqrt((u*u)*(v*v));
+        arg=sign(min_local(CGAL::abs(arg),1.0),arg);
+        NT angle=sign((NT)SBL::GT::Trigonometric_interval_kernel::Get_arc_cosinus()((arg)),s*b2);
         return angle;
     }
     template<class Kernel>
-    typename T_tripeptide_loop_to_polynomial<Kernel>::Polynomial&
-    T_tripeptide_loop_to_polynomial<Kernel>::operator()(Point N1,Point CA1,Point CA3,Point C3,Real b_len[6], Real b_ang[7], Real t_ang[2])
+    std::vector<std::vector<typename T_tripeptide_loop_to_polynomial<Kernel>::NT>>&
+    T_tripeptide_loop_to_polynomial<Kernel>::operator()(Point N1,Point CA1,Point CA3,Point C3,NT b_len[6], NT b_ang[7], NT t_ang[2],Polynomial& p_Output)
     {
         Polynomial p16;
-        Real len0[6], b_ang0[7], t_ang0[2];
-        Real aa13_min_sqr, aa13_max_sqr;
-        Real delta[4], xi[3], eta[3], alpha[3], theta[3];
-        Real cos_alpha[3], sin_alpha[3], cos_theta[3], sin_theta[3];
-        Real cos_delta[4], sin_delta[4];
-        Real cos_xi[3], cos_eta[3], sin_xi[3], sin_eta[3];
-        Real len_na[3], len_ac[3], len_aa[3];
-        Real C0[3][3], C1[3][3], C2[3][3];
-        Real Q[5][17], R[3][17];
-        Real dr_sqr;
-        CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>::Polynomial_1 t;
-        Real len1, len2, a_min, a_max;
+        NT len0[6], b_ang0[7], t_ang0[2];
+        NT aa13_min_sqr, aa13_max_sqr;
+        NT delta[4], xi[3], eta[3], alpha[3], theta[3];
+        NT cos_alpha[3], sin_alpha[3], cos_theta[3], sin_theta[3];
+        NT cos_delta[4], sin_delta[4];
+        NT cos_xi[3], cos_eta[3], sin_xi[3], sin_eta[3];
+        NT len_na[3], len_ac[3], len_aa[3];
+        NT C0[3][3], C1[3][3], C2[3][3];
+        NT Q[5][17], R[3][17];
+        NT dr_sqr;
+        NT len1, len2, a_min, a_max;
         Vector axis, rr_a1, rr_c1, rr_n2, rr_a2, rr_n2a2_ref, rr_c1a1;
         Vector rr_a1a2, dr, bb_c1a1, bb_a1a2, bb_a2n2;
-        Real p[4], Us[3][3];
+        NT p[4], Us[3][3];
         Vector mulpro;
         Vector tmp_val;
         unsigned i, j;
         K ak;
-        typename K::Construct_algebraic_real_1 construct_algreal_1 = ak.construct_algebraic_real_1_object();
         for(i=0;i<6;i++)
           len0[i] = b_len[i];
         for(i=0;i<7;i++)
           b_ang0[i] = b_ang[i];
         for(i=0;i<2;i++)
           t_ang0[i] = t_ang[i];
-        rr_c1.x() <- 0.;
-        rr_c1.y() <- 0.;
-        rr_c1.z() <- 0.;
-        axis.x() <- 1.;
-        axis.y() <- 0.;
-        axis.z() <- 0.;
+        rr_c1=Vector(0.,0.,0.);
+        axis=Vector(1.,0.,0.);
 
         for(i=0;i<2;i++)
          {
-           rr_a1.x() <- SBL::GT::Trigonometric_interval_kernel::Get_cosine()(CGAL::to_double(b_ang0[3*i+1]))*CGAL::to_double(len0[3*i]);
-           rr_a1.y() <- SBL::GT::Trigonometric_interval_kernel::Get_sinus()(CGAL::to_double(b_ang0[3*i+1]))*CGAL::to_double(len0[3*i]);
-           rr_a1.z() <- 0.0e0;
-           rr_n2.x() <- len0[3*i+1];
-           rr_n2.y() <- 0.0e0;
-           rr_n2.z() <- 0.0e0;
+           rr_a1=Vector(std::cos(b_ang0[3*i+1])*(len0[3*i]),std::sin(b_ang0[3*i+1])*(len0[3*i]),0.0e0);
+           rr_n2=Vector(len0[3*i+1],0.0e0,0.0e0);
            rr_c1a1= rr_a1 - rr_c1;
-           rr_n2a2_ref.x() <- -SBL::GT::Trigonometric_interval_kernel::Get_cosine()(CGAL::to_double(b_ang0[3*i+2]))*CGAL::to_double(len0[3*i+2]);
-           rr_n2a2_ref.y() <- SBL::GT::Trigonometric_interval_kernel::Get_sinus()(CGAL::to_double(b_ang0[3*i+2]))*CGAL::to_double(len0[3*i+2]);
-           rr_n2a2_ref.z() <- 0.0e0;
-           Real tmp=CGAL::to_double(t_ang0[i])*0.25e0;
-           quaternion(axis,tmp , p);
+           rr_n2a2_ref=Vector(-SBL::GT::Trigonometric_interval_kernel::Get_cosine()((b_ang0[3*i+2]))*(len0[3*i+2]),
+                   SBL::GT::Trigonometric_interval_kernel::Get_sinus()((b_ang0[3*i+2]))*(len0[3*i+2]),
+                   0.0e0);
+           quaternion(axis,t_ang0[i]*0.25e0 , p);
            rotation_matrix(p, Us);
            matmul(Us, rr_n2a2_ref, mulpro);
            rr_a2 =  mulpro + rr_n2;
            rr_a1a2 = rr_a2 - rr_a1;
            dr = rr_a1a2;
            len2 = dr*dr;
-           len1 = CGAL::Sqrt_extension<Real,Real>(len2).root();
+           len1 = std::sqrt(len2);
            len_aa[i+1] = len1;
 
              bb_c1a1 = rr_c1a1/len0[3*i];
@@ -375,27 +420,27 @@ template<class Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_tripepti
              tmp_val = -bb_c1a1;
            eta[i]=get_bond_angle(bb_a1a2, tmp_val);
            delta[i+1]=get_torsion_angle(bb_c1a1, bb_a1a2, bb_a2n2);
-           delta[i+1] = pi - delta[i+1];
+           delta[i+1] = pi_local - delta[i+1];
          }
 
         a_min = b_ang[3] - (xi[1] + eta[1]);
-        a_max = min((b_ang[3] + (xi[1] + eta[1])), pi);
+        a_max = min_local((b_ang[3] + (xi[1] + eta[1])), pi_local);
 
-        aa13_min_sqr = len_aa[1]*len_aa[1] + len_aa[2]*len_aa[2] - 2.0e0*len_aa[1]*len_aa[2]*SBL::GT::Trigonometric_interval_kernel::Get_cosine()(a_min);
-        aa13_max_sqr = len_aa[1]*len_aa[1] + len_aa[2]*len_aa[2] - 2.0e0*len_aa[1]*len_aa[2]*SBL::GT::Trigonometric_interval_kernel::Get_cosine()(a_max);
+        aa13_min_sqr = len_aa[1]*len_aa[1] + len_aa[2]*len_aa[2] - 2.0e0*len_aa[1]*len_aa[2]*SBL::GT::Trigonometric_interval_kernel::Get_cosine()((a_min));
+        aa13_max_sqr = len_aa[1]*len_aa[1] + len_aa[2]*len_aa[2] - 2.0e0*len_aa[1]*len_aa[2]*SBL::GT::Trigonometric_interval_kernel::Get_cosine()((a_max));
 
         Vector ca1ca3(CA1,CA3);
         dr_sqr=ca1ca3*ca1ca3;
-        len_aa[0]=CGAL::Sqrt_extension<Real,Real>(dr_sqr).root();
+        len_aa[0]=std::sqrt(dr_sqr);
 
         Vector ca1n1(CA1,N1);
-        len_na[0] = CGAL::Sqrt_extension<Real,Real>(ca1n1*ca1n1).root();
+        len_na[0] = std::sqrt(ca1n1*ca1n1);
         len_na[1] = len0[2];
         len_na[2] = len0[5];
         Vector ca3c3(CA3,C3);
         len_ac[0] = len0[0];
         len_ac[1] = len0[3];
-        len_ac[2] = CGAL::Sqrt_extension<Real,Real>(ca3c3*ca3c3).root();
+        len_ac[2] = std::sqrt(ca3c3*ca3c3);
 
         Vector unit_ca1n1=ca1n1/len_na[0];
         Vector unit_ca3c3=ca3c3/len_na[2];
@@ -406,20 +451,21 @@ template<class Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_tripepti
         delta[0] = delta[3];
 
 
+        tmp_val = -unit_ca1ca3;
         xi[0]=get_bond_angle(tmp_val,unit_ca1n1);
         eta[2]=get_bond_angle(unit_ca1ca3,unit_ca3c3);
 
         for(i=0;i<3;i++)
          {
-           cos_delta[i+1] = SBL::GT::Trigonometric_interval_kernel::Get_cosine()(CGAL::to_double(delta[i+1]));
-           sin_delta[i+1] = SBL::GT::Trigonometric_interval_kernel::Get_sinus()(CGAL::to_double(delta[i+1]));
-           cos_xi[i] = SBL::GT::Trigonometric_interval_kernel::Get_cosine()(CGAL::to_double(xi[i]));
-           sin_xi[i] = SBL::GT::Trigonometric_interval_kernel::Get_sinus()(CGAL::to_double(xi[i]));
-           sin_xi[i] = SBL::GT::Trigonometric_interval_kernel::Get_sinus()(CGAL::to_double(xi[i]));
-           cos_eta[i] = SBL::GT::Trigonometric_interval_kernel::Get_cosine()(CGAL::to_double(eta[i]));
-           cos_eta[i] = SBL::GT::Trigonometric_interval_kernel::Get_cosine()(CGAL::to_double(eta[i]));
-           sin_eta[i] = SBL::GT::Trigonometric_interval_kernel::Get_sinus()(CGAL::to_double(eta[i]));
-           sin_eta[i] = SBL::GT::Trigonometric_interval_kernel::Get_sinus()(CGAL::to_double(eta[i]));
+           cos_delta[i+1] = SBL::GT::Trigonometric_interval_kernel::Get_cosine()((delta[i+1]));
+           sin_delta[i+1] = SBL::GT::Trigonometric_interval_kernel::Get_sinus()((delta[i+1]));
+           cos_xi[i] = SBL::GT::Trigonometric_interval_kernel::Get_cosine()((xi[i]));
+           sin_xi[i] = SBL::GT::Trigonometric_interval_kernel::Get_sinus()((xi[i]));
+           sin_xi[i] = SBL::GT::Trigonometric_interval_kernel::Get_sinus()((xi[i]));
+           cos_eta[i] = SBL::GT::Trigonometric_interval_kernel::Get_cosine()((eta[i]));
+           cos_eta[i] = SBL::GT::Trigonometric_interval_kernel::Get_cosine()((eta[i]));
+           sin_eta[i] = SBL::GT::Trigonometric_interval_kernel::Get_sinus()((eta[i]));
+           sin_eta[i] = SBL::GT::Trigonometric_interval_kernel::Get_sinus()((eta[i]));
          }
         cos_delta[0] = cos_delta[3];
         sin_delta[0] = sin_delta[3];
@@ -427,31 +473,31 @@ template<class Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_tripepti
         theta[1] = b_ang0[3];
         theta[2] = b_ang0[6];
         for(i=0;i<3;i++)
-          cos_theta[i] = SBL::GT::Trigonometric_interval_kernel::Get_cosine()(CGAL::to_double(theta[i]));
+          cos_theta[i] = SBL::GT::Trigonometric_interval_kernel::Get_cosine()((theta[i]));
 
-        cos_alpha[0] = -(CGAL::to_double(CGAL::ipower(len_aa[0],2)) + CGAL::to_double(CGAL::ipower(len_aa[1],2)) - CGAL::to_double(CGAL::ipower(len_aa[2],2)))/CGAL::to_double((2.0e0*len_aa[0]*len_aa[1]));
-        alpha[0] = SBL::GT::Trigonometric_interval_kernel::Get_arc_cosinus()(cos_alpha[0]);
-        sin_alpha[0] = SBL::GT::Trigonometric_interval_kernel::Get_sinus()(alpha[0]);
-        cos_alpha[1] = (CGAL::ipower(len_aa[1],2) + CGAL::ipower(len_aa[2],2) - CGAL::ipower(len_aa[0],2))/(2.0e0*len_aa[1]*len_aa[2]);
-        alpha[1] = SBL::GT::Trigonometric_interval_kernel::Get_arc_cosinus()(cos_alpha[1]);
-        sin_alpha[1] = SBL::GT::Trigonometric_interval_kernel::Get_sinus()(alpha[1]);
-        alpha[2] = pi - alpha[0] + alpha[1];
-        cos_alpha[2] = SBL::GT::Trigonometric_interval_kernel::Get_cosine()(alpha[2]);
-        sin_alpha[2] = SBL::GT::Trigonometric_interval_kernel::Get_sinus()(alpha[2]);
+        cos_alpha[0] = -((std::pow(len_aa[0],2)) + (std::pow(len_aa[1],2)) - (std::pow(len_aa[2],2)))/((2.0e0*len_aa[0]*len_aa[1]));
+        alpha[0] = SBL::GT::Trigonometric_interval_kernel::Get_arc_cosinus()((cos_alpha[0]));
+        sin_alpha[0] = SBL::GT::Trigonometric_interval_kernel::Get_sinus()((alpha[0]));
+        cos_alpha[1] = (std::pow(len_aa[1],2) + std::pow(len_aa[2],2) - std::pow(len_aa[0],2))/(2.0e0*len_aa[1]*len_aa[2]);
+        alpha[1] = SBL::GT::Trigonometric_interval_kernel::Get_arc_cosinus()((cos_alpha[1]));
+        sin_alpha[1] = SBL::GT::Trigonometric_interval_kernel::Get_sinus()((alpha[1]));
+        alpha[2] = pi_local - alpha[0] + alpha[1];
+        cos_alpha[2] = SBL::GT::Trigonometric_interval_kernel::Get_cosine()((alpha[2]));
+        sin_alpha[2] = SBL::GT::Trigonometric_interval_kernel::Get_sinus()((alpha[2]));
 
 
-        Real A0, A1, A2, A3, A4, A21, A22, A31, A32, A41, A42;
-        Real B0[3], B1[3], B2[3], B3[3], B4[3], B5[3], B6[3], B7[3], B8[3];
-        Real u11[5][5], u12[5][5], u13[5][5], u31[5][5], u32[5][5], u33[5][5];
-        Real um1[5][5], um2[5][5], um3[5][5], um4[5][5], um5[5][5], um6[5][5], q_tmp[5][5];
-        Real p1 [2], p3[2], p_um1[2], p_um2[2], p_um3[2], p_um4[2], p_um5[2], p_um6[2], p_Q[2];
+        NT A0, A1, A2, A3, A4, A21, A22, A31, A32, A41, A42;
+        NT B0[3], B1[3], B2[3], B3[3], B4[3], B5[3], B6[3], B7[3], B8[3];
+        NT u11[5][5], u12[5][5], u13[5][5], u31[5][5], u32[5][5], u33[5][5];
+        NT um1[5][5], um2[5][5], um3[5][5], um4[5][5], um5[5][5], um6[5][5], q_tmp[5][5];
+        int p1 [2], p3[2], p_um1[2], p_um2[2], p_um3[2], p_um4[2], p_um5[2], p_um6[2], p_Q[2];
         int p2, p4, p_f1, p_f2, p_f3, p_f4, p_f5, p_f6, p_f7, p_f8, p_f9;
         int p_f10, p_f11, p_f12, p_f13, p_f14, p_f15, p_f16, p_f17, p_f18;
         int p_f19, p_f20, p_f21, p_f22, p_f23, p_f24, p_f25, p_f26;
         int p_final;
-        Real f1[17], f2[17], f3[17], f4[17], f5[17], f6[17], f7[17], f8[17], f9[17];
-        Real f10[17], f11[17], f12[17], f13[17], f14[17], f15[17], f16[17], f17[17], f18[17];
-        Real f19[17], f20[17], f21[17], f22[17], f23[17], f24[17], f25[17], f26[17];
+        NT f1[17], f2[17], f3[17], f4[17], f5[17], f6[17], f7[17], f8[17], f9[17];
+        NT f10[17], f11[17], f12[17], f13[17], f14[17], f15[17], f16[17], f17[17], f18[17];
+        NT f19[17], f20[17], f21[17], f22[17], f23[17], f24[17], f25[17], f26[17];
 
 
         for(i=0;i<3;i++)
@@ -540,38 +586,38 @@ template<class Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_tripepti
         p2 = 2;
         p4 = 4;
 
-        poly_mul_sub1(R[1], R[1], R[0], R[2], p2, p2, p2, p2, f1, &p_f1);
-        poly_mul1(R[1], R[2], p2, p2, f2, &p_f2);
-        poly_mul_sub1(R[1], f1, R[0], f2, p2, p_f1, p2, p_f2, f3, &p_f3);
-        poly_mul1(R[2], f1, p2, p_f1, f4, &p_f4);
-        poly_mul_sub1(R[1], f3, R[0], f4, p2, p_f3, p2, p_f4, f5, &p_f5);
+        poly_mul_sub1(R[1], R[1], R[0], R[2], p2, p2, p2, p2, f1, p_f1);
+        poly_mul1(R[1], R[2], p2, p2, f2, p_f2);
+        poly_mul_sub1(R[1], f1, R[0], f2, p2, p_f1, p2, p_f2, f3, p_f3);
+        poly_mul1(R[2], f1, p2, p_f1, f4, p_f4);
+        poly_mul_sub1(R[1], f3, R[0], f4, p2, p_f3, p2, p_f4, f5, p_f5);
 
-        poly_mul_sub1(Q[1], R[1], Q[0], R[2], p4, p2, p4, p2, f6, &p_f6);
-        poly_mul_sub1(Q[2], f1, R[2], f6, p4, p_f1, p2, p_f6, f7, &p_f7);
-        poly_mul_sub1(Q[3], f3, R[2], f7, p4, p_f3, p2, p_f7, f8, &p_f8);
-        poly_mul_sub1(Q[4], f5, R[2], f8, p4, p_f5, p2, p_f8, f9, &p_f9);
+        poly_mul_sub1(Q[1], R[1], Q[0], R[2], p4, p2, p4, p2, f6, p_f6);
+        poly_mul_sub1(Q[2], f1, R[2], f6, p4, p_f1, p2, p_f6, f7, p_f7);
+        poly_mul_sub1(Q[3], f3, R[2], f7, p4, p_f3, p2, p_f7, f8, p_f8);
+        poly_mul_sub1(Q[4], f5, R[2], f8, p4, p_f5, p2, p_f8, f9, p_f9);
 
-        poly_mul_sub1(Q[3], R[1], Q[4], R[0], p4, p2, p4, p2, f10, &p_f10);
-        poly_mul_sub1(Q[2], f1, R[0], f10, p4, p_f1, p2, p_f10, f11, &p_f11);
-        poly_mul_sub1(Q[1], f3, R[0], f11, p4, p_f3, p2, p_f11, f12, &p_f12);
+        poly_mul_sub1(Q[3], R[1], Q[4], R[0], p4, p2, p4, p2, f10, p_f10);
+        poly_mul_sub1(Q[2], f1, R[0], f10, p4, p_f1, p2, p_f10, f11, p_f11);
+        poly_mul_sub1(Q[1], f3, R[0], f11, p4, p_f3, p2, p_f11, f12, p_f12);
 
-        poly_mul_sub1(Q[2], R[1], Q[1], R[2], p4, p2, p4, p2, f13, &p_f13);
-        poly_mul_sub1(Q[3], f1, R[2], f13, p4, p_f1, p2, p_f13, f14, &p_f14);
-        poly_mul_sub1(Q[3], R[1], Q[2], R[2], p4, p2, p4, p2, f15, &p_f15);
-        poly_mul_sub1(Q[4], f1, R[2], f15, p4, p_f1, p2, p_f15, f16, &p_f16);
-        poly_mul_sub1(Q[1], f14, Q[0], f16, p4, p_f14, p4, p_f16, f17, &p_f17);
+        poly_mul_sub1(Q[2], R[1], Q[1], R[2], p4, p2, p4, p2, f13, p_f13);
+        poly_mul_sub1(Q[3], f1, R[2], f13, p4, p_f1, p2, p_f13, f14, p_f14);
+        poly_mul_sub1(Q[3], R[1], Q[2], R[2], p4, p2, p4, p2, f15, p_f15);
+        poly_mul_sub1(Q[4], f1, R[2], f15, p4, p_f1, p2, p_f15, f16, p_f16);
+        poly_mul_sub1(Q[1], f14, Q[0], f16, p4, p_f14, p4, p_f16, f17, p_f17);
 
-        poly_mul_sub1(Q[2], R[2], Q[3], R[1], p4, p2, p4, p2, f18, &p_f18);
-        poly_mul_sub1(Q[1], R[2], Q[3], R[0], p4, p2, p4, p2, f19, &p_f19);
-        poly_mul_sub1(Q[3], f19, Q[2], f18, p4, p_f19, p4, p_f18, f20, &p_f20);
-        poly_mul_sub1(Q[1], R[1], Q[2], R[0], p4, p2, p4, p2, f21, &p_f21);
-        poly_mul1(Q[4], f21, p4, p_f21, f22, &p_f22);
-        poly_sub1(f20, f22, p_f20, p_f22, f23, &p_f23);
-        poly_mul1(R[0], f23, p2, p_f23, f24, &p_f24);
-        poly_sub1(f17, f24, p_f17, p_f24, f25, &p_f25);
-        poly_mul_sub1(Q[4], f12, R[2], f25, p4, p_f12, p2, p_f25, f26, &p_f26);
-        Real poly_coeff[17];
-        poly_mul_sub1(Q[0], f9, R[0], f26, p4, p_f9, p2, p_f26, poly_coeff, &p_final);
+        poly_mul_sub1(Q[2], R[2], Q[3], R[1], p4, p2, p4, p2, f18, p_f18);
+        poly_mul_sub1(Q[1], R[2], Q[3], R[0], p4, p2, p4, p2, f19, p_f19);
+        poly_mul_sub1(Q[3], f19, Q[2], f18, p4, p_f19, p4, p_f18, f20, p_f20);
+        poly_mul_sub1(Q[1], R[1], Q[2], R[0], p4, p2, p4, p2, f21, p_f21);
+        poly_mul1(Q[4], f21, p4, p_f21, f22, p_f22);
+        poly_sub1(f20, f22, p_f20, p_f22, f23, p_f23);
+        poly_mul1(R[0], f23, p2, p_f23, f24, p_f24);
+        poly_sub1(f17, f24, p_f17, p_f24, f25, p_f25);
+        poly_mul_sub1(Q[4], f12, R[2], f25, p4, p_f12, p2, p_f25, f26, p_f26);
+        NT poly_coeff[17];
+        poly_mul_sub1(Q[0], f9, R[0], f26, p4, p_f9, p2, p_f26, poly_coeff, p_final);
 
         if (p_final != 16)
          {
@@ -584,20 +630,180 @@ template<class Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_tripepti
              poly_coeff[i] *= -1.0;
         }
 
-          Polynomial x = CGAL::shift(Polynomial(1),1);
-          Polynomial buffer;
-          Polynomial Output = CGAL::shift(Polynomial(1),1)*poly_coeff[1]+poly_coeff[0];
-          for(i=16;i>1;i--)
-          {
-              buffer=x;
-              for(j=i+1;j<17;j++)
-              {
-                buffer*=x;
-              }
-              buffer*=poly_coeff[i];
-              Output+=buffer;
-          }
-          return Output;
+        typedef typename K::Coefficient Coeff;
+        std::list<Coeff> Rationnal_coefs;
+        for(unsigned index=0;index<17;index++)
+            Rationnal_coefs.push_back(Coeff(poly_coeff[index]));
+        p_Output=Polynomial(Rationnal_coefs.begin(),Rationnal_coefs.end());
+        T_Polynomial_solver<K> s;
+        std::vector<Real> Roots(0);
+        for(i =0;i<Roots.size();i++)
+        {
+            Roots[i]=0;
+        }
+        s(p_Output,Roots);
+
+            Vector ex, ey, ez, unit_ca1ca2, unit_ca3ca2, r_tmp;
+              NT p_s[3][3], s1[3][3], s2[3][3], p_t[3][3], t1[3][3], t2[3][3];
+              NT p_s_c[3][3], s1_s[3][3], s2_s[3][3], p_t_c[3][3], t1_s[3][3], t2_s[3][3];
+              NT angle, sig1_init, half_tan[3];
+              NT cos_tau[4], sin_tau[4], cos_sig[3], sin_sig[3], ht, tmp, sig1;
+              NT r_s[3], r_t[3], r0[3], r_n[3][3], r_a[3][3], r_c[3][3];
+              unsigned i_soln;
+              NT a1c1, c1n2, n2a2, a2c2, c2n3, n3a3, a1a2, a2a3;
+              Vector rr_a1c1, rr_c1n2, rr_n2a2, rr_a2c2, rr_c2n3, rr_n3a3, rr_a2a3;
+              NT a3a1a2, a2a3a1, n1a1c1, n2a2c2, n3a3c3, a1c1n2a2, a2c2n3a3;
+              NT tmp_value, ex_tmp[3];
+              NT tmp_array[3], tmp_array1[3], tmp_array2[3], tmp_array3[3];
+              Vector mat1, mat2, mat3, mat4, mat5;
+              Vector mat11, mat22, mat33, mat44, mat55;
+
+              std::vector<std::vector<NT>> Coordinates(Roots.size());
+              if (Roots.size() == 0)
+                return Coordinates;
+
+              ex = unit_ca1ca3;
+              ez=CGAL::cross_product(ca1n1,ex);
+              tmp_value = std::sqrt(ez*ez);
+              ez = ez/tmp_value;
+              ey=CGAL::cross_product(ez, ex);
+              unit_ca1ca2 = -cos_alpha[0]*ex + sin_alpha[0]*ey;
+              unit_ca3ca2 = cos_alpha[2]*ex + sin_alpha[2]*ey;
+              for(i=0;i<3;i++)
+               {
+                p_s[0][i] = -ex[i];
+                s1[0][i]  = ez[i];
+                s2[0][i]  = ey[i];
+                p_t[0][i] = unit_ca1ca2[i];
+                t1[0][i]  = ez[i];
+                t2[0][i]  = sin_alpha[0]*ex[i] + cos_alpha[0]*ey[i];
+               }
+              for(i=0;i<3;i++)
+               {
+                p_s[1][i] = -unit_ca1ca2[i];
+                s1[1][i]  = -ez[i];
+                s2[1][i]  = t2[0][i];
+                p_t[1][i] = -unit_ca3ca2[i];
+                t1[1][i]  = -ez[i];
+                t2[1][i]  = sin_alpha[2]*ex[i] - cos_alpha[2]*ey[i];
+               }
+              for(i=0;i<3;i++)
+               {
+                p_s[2][i] = unit_ca3ca2[i];
+                s2[2][i]  = t2[1][i];
+                s1[2][i]  = ez[i];
+                p_t[2][i] = ex[i];
+                t1[2][i] =  ez[i];
+                t2[2][i] = -ey[i];
+               }
+              for(i=0;i<3;i++)
+                for(j=0;j<3;j++)
+                 {
+                  p_s_c[i][j] = p_s[i][j]*cos_xi[i];
+                  s1_s[i][j]  = s1[i][j]*sin_xi[i];
+                  s2_s[i][j]  = s2[i][j]*sin_xi[i];
+                  p_t_c[i][j] = p_t[i][j]*cos_eta[i];
+                  t1_s[i][j]  = t1[i][j]*sin_eta[i];
+                  t2_s[i][j]  = t2[i][j]*sin_eta[i];
+                 }
+
+              for(i=0;i<3;i++)
+                r_s[i] = (ca1n1[i]/len_na[0] - p_s_c[0][i])/sin_xi[0];
+              r_tmp=Vector(r_s[0],r_s[1],r_s[2]);
+              tmp_val=Vector(s1[0][0],s1[0][1],s1[0][2]);
+              angle=get_bond_angle(tmp_val, r_tmp);
+              tmp_val=Vector(s2[0][0],s2[0][1],s2[0][2]);
+              sig1_init = sign(angle, r_tmp*tmp_val);
+              for(i=0;i<3;i++)
+               {
+                r_a[0][i] = CA1[i];
+                r_a[1][i] = CA1[i] + len_aa[1]*unit_ca1ca2[i];
+                r_a[2][i] = CA3[i];
+                r0[i] = CA1[i];
+               }
+              for(i_soln=0;i_soln<Roots.size();i_soln++)
+               {
+                 half_tan[2] = Roots[i_soln].to_double();
+                 half_tan[1] = calc_t2(half_tan[2],Q,R);
+                 half_tan[0] = calc_t1(half_tan[2], half_tan[1],C0,C1,C2);
+                 for(i=1;i<=3;i++)
+                  {
+                   ht = half_tan[i-1];
+                   tmp = 1.0e0 + ht*ht;
+                   cos_tau[i] = (1.0e0 - ht*ht)/tmp;
+                   sin_tau[i] = 2.0e0*ht/tmp;
+                  }
+                 cos_tau[0] = cos_tau[3];
+                 sin_tau[0] = sin_tau[3];
+                 for(i=0;i<3;i++)
+                  {
+                   cos_sig[i] = cos_delta[i]*cos_tau[i] + sin_delta[i]*sin_tau[i];
+                   sin_sig[i] = sin_delta[i]*cos_tau[i] - cos_delta[i]*sin_tau[i];
+                  }
+                for(i=0;i<3;i++)
+                  for(j=0;j<3;j++)
+                   {
+                    r_s[j] = p_s_c[i][j] + cos_sig[i]*s1_s[i][j] + sin_sig[i]*s2_s[i][j];
+                    r_t[j] = p_t_c[i][j] + cos_tau[i+1]*t1_s[i][j] + sin_tau[i+1]*t2_s[i][j];
+                    r_n[i][j] = r_s[j]*len_na[i] + r_a[i][j];
+                    r_c[i][j] = r_t[j]*len_ac[i] + r_a[i][j];
+                   }
+
+                 sig1 = atan2(sin_sig[0], cos_sig[0]);
+                 ex_tmp[0] = -ex[0];
+                 ex_tmp[1] = -ex[1];
+                 ex_tmp[2] = -ex[2];
+                 tmp_value = -(sig1-sig1_init)*0.25;
+                 tmp_val=Vector(ex_tmp[0],ex_tmp[1],ex_tmp[2]);
+                 quaternion(tmp_val, tmp_value, p);
+                 rotation_matrix(p, Us);
+                 NT v1[3],v2[3],v3[3],v4[3],v5[3];
+                 for(i=0;i<3;i++)
+                  {
+                   v1[i] = r_c[0][i]-r0[i];
+                   v2[i] = r_n[1][i]-r0[i];
+                   v3[i] = r_a[1][i]-r0[i];
+                   v4[i] = r_c[1][i]-r0[i];
+                   v5[i] = r_n[2][i]-r0[i];
+                  }
+                 mat11=Vector(v1[0],v1[1],v1[2]);
+                 mat22=Vector(v2[0],v2[1],v2[2]);
+                 mat33=Vector(v3[0],v3[1],v3[2]);
+                 mat44=Vector(v4[0],v4[1],v4[2]);
+                 mat55=Vector(v5[0],v5[1],v5[2]);
+                 matmul(Us,mat11,mat1);
+                 matmul(Us,mat22,mat2);
+                 matmul(Us,mat33,mat3);
+                 matmul(Us,mat44,mat4);
+                 matmul(Us,mat55,mat5);
+                 Coordinates[i_soln].resize(24);
+                 for(i=0;i<3;i++)
+                   Coordinates[i_soln][i] = N1[i];
+                 for(j=i,i=0;i<3;i++,j++)
+                   Coordinates[i_soln][i] = CA1[i];
+                 for(i=0;i<3;i++,j++)
+                   Coordinates[i_soln][i] = mat1[i] + r0[i];
+                 for(i=0;i<3;i++,j++)
+                   Coordinates[i_soln][i] = mat2[i] + r0[i];
+                 for(i=0;i<3;i++,j++)
+                   Coordinates[i_soln][i] = mat3[i] + r0[i];
+                 for(i=0;i<3;i++,j++)
+                   Coordinates[i_soln][i] = mat4[i] + r0[i];
+                 for(i=0;i<3;i++,j++)
+                   Coordinates[i_soln][i] = mat5[i] + r0[i];
+                 for(i=0;i<3;i++,j++)
+                   Coordinates[i_soln][i] = CA3[i];
+                 for(i=0;i<3;i++,j++)
+                   Coordinates[i_soln][i] = C3[i];
+
+               }
+              return Coordinates;
+
+        /*double gruc[17];
+        i=0;
+        for(auto test_buffer=Output.begin();test_buffer!=Output.end();test_buffer++,i++)
+            gruc[i]=CGAL::to_double(*test_buffer);*/
+
     }
 
 
