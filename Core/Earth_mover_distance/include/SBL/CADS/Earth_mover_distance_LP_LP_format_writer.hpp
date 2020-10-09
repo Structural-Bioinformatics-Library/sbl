@@ -139,7 +139,7 @@ namespace SBL
       }// end for sources
 
       // the sum of flows must equal the min over sources and targets
-      functional = boost::str(boost::format("Minimize\n obj: %s") % functional);
+      functional = boost::str(boost::format("Minimize\nobj: %s") % functional);
       sum_flows_fij += boost::str(boost::format(" = %.5f") % sum_flows_value);
       
       out << "\\ Functional optimized\n";
