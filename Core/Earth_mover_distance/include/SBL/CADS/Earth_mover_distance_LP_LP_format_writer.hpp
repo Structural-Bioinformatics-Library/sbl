@@ -79,7 +79,7 @@ namespace SBL
       Vertices_iterator   sib, sie, dib, die; // iterator on the vertices of the source and demand
       double cumulative_mass_source = 0;
       double cumulative_mass_demand = 0;
-      double total_flow; // min of the previous
+      double sum_flows_value; // min of the previous
       
       std::map<unsigned, std::string> terms_for_source; // all terms/variables for a source vertex
       std::map<unsigned, std::string> terms_for_demand; // all terms/variables for a demand vertex
@@ -99,64 +99,70 @@ namespace SBL
 	cumulative_mass_demand+= Vertices_accessor::get_mass(demand, vd);
 	terms_for_demand[vdi] = ""; // prepare the map for that demand vertex
       }
-      
-      total_flow = std::min(cumulative_mass_source, cumulative_mass_demand);
+      std::cerr << cumulative_mass_source << " " << cumulative_mass_demand << "\n";
+      sum_flows_value = std::min(cumulative_mass_source, cumulative_mass_demand);
       
       // Functional and constraint on sum of all flows
       //ii-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
       std::string functional;
-      std::string total_flow_constraint;
-      
+      std::string sum_flows_fij;
+
+      unsigned n = 0;      
       sib =  Vertices_accessor::vertices_begin(source); sie = Vertices_accessor::vertices_end(source);
-      dib =  Vertices_accessor::vertices_begin(demand); die = Vertices_accessor::vertices_end(demand);
       for( ; sib != sie; sib++){
 	vs = *sib; unsigned vsi = Vertices_accessor::get_index(source, vs);
+
+	dib =  Vertices_accessor::vertices_begin(demand); die = Vertices_accessor::vertices_end(demand);
 	for( ; dib != die; dib++){
 	  vd = *dib; unsigned vdi = Vertices_accessor::get_index(demand, vd);
 	  
 	  // unit cost for that pair, using the distance functor
 	  FT_flow_cost cij = dist(Vertices_accessor::get_value(source, vs),
-				Vertices_accessor::get_value(demand, vd));
+				  Vertices_accessor::get_value(demand, vd));
 	  
 	  // an individual term
-	  std::string f_ij = boost::str(boost::format("source_%s_demand_%s") % vsi % vdi);
-	  std::string term_ij = boost::str(boost::format("%.5f source_%s_demand_%s") % cij % f_ij);
-	  functional += term_ij;
-	  total_flow_constraint += boost::str(boost::format("source_%s_demand_%s ") % vsi % vdi);
-
+	  std::string fij = boost::str(boost::format("s_%s_d_%s") % vsi % vdi);
+	  std::string term_ij = boost::str(boost::format("%.5f %s") % cij % fij);
+	  functional    += ( (n==0) ? "" : " + ") + term_ij;
+	  sum_flows_fij += ( (n==0) ? "" : " + ") + fij;
+	  
 	  // todo : +
-	  terms_for_source[vsi] =  boost::str(boost::format("%s + %s") % terms_for_source[vsi] % f_ij);
-	  terms_for_demand[vdi] =  boost::str(boost::format("%s + %s") % terms_for_source[vdi] % f_ij);
+	  terms_for_source[vsi] = (n==0) ? fij : terms_for_source[vsi] + " + " + fij;
+	  terms_for_demand[vdi] = (n==0) ? fij : terms_for_demand[vdi] + " + " + fij;
+	  n++;
+	    //boost::str(boost::format("%s + %s") % terms_for_demand[vdi] % fij);
 	}// end for demands
       }// end for sources
 
       // the sum of flows must equal the min over sources and targets
       functional = boost::str(boost::format("Minimize\n obj: %s") % functional);
-      total_flow_constraint += boost::str(boost::format(" = %.5f") % total_flow);
-	
-      std::cerr << "Functional:\n" << functional;
-      std::cerr << "Total flow constraint:\n" << total_flow_constraint;
+      sum_flows_fij += boost::str(boost::format(" = %.5f") % sum_flows_value);
+      
+      out << "\\ Functional optimized\n";
+      out << functional << "\n\n";
 
-      out << functional;
-      out << total_flow_constraint;
+      out << "\\ Constraint on the total flow\n";
+      out << sum_flows_fij << "\n\n";
       
       // Bounds on sources
       //ii-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
       sib =  Vertices_accessor::vertices_begin(source); sie = Vertices_accessor::vertices_end(source);
-      dib =  Vertices_accessor::vertices_begin(demand); die = Vertices_accessor::vertices_end(demand);
       for( ; sib != sie; sib++){
 	vs = *sib; unsigned vsi = Vertices_accessor::get_index(source, vs);
 	double max_for_source = Vertices_accessor::get_mass(source, vs);
 	std::string ctr_source = boost::str(boost::format("%s <= %.5f\n") % terms_for_source[vsi] % max_for_source);
-	out << ctr_source;
+	out << "\\ Constraint for source of index " << vsi << "\n";
+	out << ctr_source << "\n\n";
       }
-
+      
       // Bounds on targets
       //ii-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+      dib =  Vertices_accessor::vertices_begin(demand); die = Vertices_accessor::vertices_end(demand);
       for( ; dib != die; dib++){
 	  vd = *dib;  unsigned vdi = Vertices_accessor::get_index(demand, vd);
 	  double max_for_demand = Vertices_accessor::get_mass(demand, vd);
 	  std::string ctr_demand = boost::str(boost::format("%s <= %.5f\n") % terms_for_demand[vdi] % max_for_demand);
+	  out << "\\ Constraint for target of index " << vdi << "\n";
 	  out << ctr_demand;
       }
 
