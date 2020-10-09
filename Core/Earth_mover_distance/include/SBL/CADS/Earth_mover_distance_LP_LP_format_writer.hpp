@@ -107,6 +107,7 @@ namespace SBL
       std::string functional;
       std::string sum_flows_fij;
 
+      // todo n -> ni and nj
       unsigned n = 0;      
       sib =  Vertices_accessor::vertices_begin(source); sie = Vertices_accessor::vertices_end(source);
       for( ; sib != sie; sib++){
