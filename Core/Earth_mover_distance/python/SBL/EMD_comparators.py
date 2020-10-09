@@ -16,9 +16,36 @@ from SBL import PALSE
 class EMD_comparators:
 
     @staticmethod
+    def scatter_plot_cost_flow(odir, if_suffix):
+        database = PALSE.PALSE_xml_DB()
+        database.load_from_directory(odir, (".*%s" % if_suffix))
+        costs = database.get_all_data_values_from_database("transportation_plan/edge-to-cost/item/second", float)
+        flows = database.get_all_data_values_from_database("transportation_plan/edge-to-flow/item/second", float)
+        print("Nb:",len(costs))
+        for i in range(len(costs)):
+            plt.scatter(costs[i], flows[i])
+            plt.xlabel("Cost")
+            plt.ylabel("Flow")
+            plt.savefig( ("%s/scatter.png" % odir) )
+            plt.show()
+    ## nb: from ELC
+    def scatter_plot_cost_flow(odir, if_suffix):
+        database = PALSE.PALSE_xml_DB()
+        database.load_from_directory(odir, (".*%s" % if_suffix))
+        costs = database.get_all_data_values_from_database("transportation_plan/edge-to-cost/item/second", float)[0]
+        flows = database.get_all_data_values_from_database("transportation_plan/edge-to-flow/item/second", float)[0]
+
+        print("Total cost:", sum(costs))
+        print("Total flow:", sum(flows))
+        print("\nNormalized cost:", sum(costs)/sum(flows))
+
+        plt.scatter(costs, flows)
+        plt.xlabel("Cost")
+        plt.ylabel("Flow")
+        plt.show()
+
+    @staticmethod
     def compare_weighted_points(points1, weights1, points2, weights2, odir):
-
-
         if os.path.exists(odir):
             os.system("rm -rf %s" % odir)
         os.system( ("mkdir %s" % odir) )
@@ -41,19 +68,8 @@ class EMD_comparators:
         else:
             print("Executable not found")
 
-    @staticmethod
-    def scatter_plot_cost_flow(odir, if_suffix):
-        database = PALSE.PALSE_xml_DB()
-        database.load_from_directory(odir, (".*%s" % if_suffix))
-        costs = database.get_all_data_values_from_database("transportation_plan/edge-to-cost/item/second", float)
-        flows = database.get_all_data_values_from_database("transportation_plan/edge-to-flow/item/second", float)
-        print("Nb:",len(costs))
-        for i in range(len(costs)):
-            plt.scatter(costs[i], flows[i])
-            plt.xlabel("Cost")
-            plt.ylabel("Flow")
-            plt.savefig( ("%s/scatter.png" % odir) )
-            plt.show()
+
+
 
     @staticmethod
     def compare_graphs(points1, weights1, edges1, points2, weights2, edges2,\
