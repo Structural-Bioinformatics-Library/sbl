@@ -49,65 +49,12 @@ class EL_comparators:
         print("Images", images)
         sblpyt.show_row_n_images(images, 100)
 
-    @staticmethod
-    def buildTransitionGraphFromDB(metric, minimaPoints, minimaEnergies, transitionPoints, transitionEnergies, samples2Mins, odir = "tmp-results-tg-db", weights = None, discardLoop = True):
-
-        if os.path.exists(odir):
-            os.system("rm -rf %s" % odir)
-        os.system( ("mkdir %s" % odir) )
-
-        # check executable exists and is visible
-        exe = shutil.which("sbl-tg-builder-%s.exe" % metric)
-        if not exe:
-            print("Executable not found")
-            return
-
-        cmd = "sbl-tg-builder-%s.exe --from-DB --samples-to-mins %s \
-                --points-file %s --energies %s --points-file %s --energies %s \
-                --directory %s --verbose --log" \
-                % (metric, samples2Mins, minimaPoints, minimaEnergies, transitionPoints, transitionEnergies, odir)
-        if discardLoop:
-            cmd += " --discard-loops"
-        if weights:
-            cmd += " --weights %s" % weights
-        print(("Executing %s\n" % cmd))
-        os.system(cmd)
-        if os.path.isfile("%s/sbl-tg-builder-%s__tg.xml" % (odir, metric)):
-            return "%s/sbl-tg-builder-%s__tg.xml" % (odir, metric)
-        else:
-            print("Something went wrong during TG build and there is no output TG")
-            return None
-
-    @staticmethod
-    def buildTransitionGraphFromMinima(metric, confPoints, confEnergies, quenchedPoints, quenchedEnergies, samples2Mins, odir = "tmp-results-tg-minima"):
-
-        if os.path.exists(odir):
-            os.system("rm -rf %s" % odir)
-        os.system( ("mkdir %s" % odir) )
-
-        # check executable exists and is visible
-        exe = shutil.which("sbl-tg-builder-%s.exe" % metric)
-        if not exe:
-            print("Executable not found")
-            return
-
-        cmd = "sbl-tg-builder-%s.exe --from-sampling \
-                  --points-file %s --energies %s --points-file %s --energies %s --samples-to-mins %s \
-                  --directory %s" \
-                  % (metric, confPoints, confEnergies, quenchedPoints, quenchedEnergies, samples2Mins, odir)
-        print(("Executing %s\n" % cmd))
-        os.system(cmd)
-        if os.path.isfile("%s/sbl-tg-builder-%s__weighted_transition_graph.xml" % (odir, metric)):
-            return "%s/sbl-tg-builder-%s__weighted_transition_graph.xml" % (odir, metric)
-        else:
-            print("Something went wrong during TG build and there is no output TG")
-            return None
 
     # A function to run the calculation
     @staticmethod
     def compare(metric, transGraph1, transGraph2, symmetric = True, connectivityConstraints = True):
 
-        odir = "tmp-results-%s" % metric
+        odir = "tmp-results-%s-sym-%s-cc-%s" % (metric, symmetric, connectivityConstraints)
         if os.path.exists(odir):
             os.system("rm -rf %s" % odir)
         os.system( ("mkdir %s" % odir) )
@@ -121,7 +68,7 @@ class EL_comparators:
 
         print(("Using executable %s\n" % exe))
         cmd = "sbl-energy-landscape-comparison-%s.exe --transition-graph %s --transition-graph %s \
-                  --directory %s  --log " \
+                  --directory %s  -o --log " \
                   % (metric, transGraph1, transGraph2, odir)
         if symmetric:
             cmd += " --symmetric-mode "

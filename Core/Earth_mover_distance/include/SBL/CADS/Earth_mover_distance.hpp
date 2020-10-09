@@ -195,13 +195,14 @@ namespace SBL
       typedef T_EMD_LP_MPS_format_writer<Vertices_accessor, Distance_functor> EMD_LP_MPS_format_writer;
       
     private:
-
       //Parameters
       static bool           s_verbose;
       static std::ostream*  s_log;
-      static EMD_LP_solver_enum s_solver;
+    public:
+      static std::string s_lp_solver_string;
+      static EMD_LP_solver_enum s_lp_solver;
       static EMD_LP_format_enum s_lp_format;
-
+    private:
       //Internal
       Distance_functor              m_dist;
 
@@ -218,7 +219,7 @@ namespace SBL
 	if(verbose > 3) Self::s_verbose = 3; else Self::s_verbose = verbose;}
       
       static void set_log(std::ostream& out) {Self::s_log = &out;}
-      static void set_solver(EMD_LP_solver_enum solver) {Self::s_solver = solver; }
+      static void set_solver(EMD_LP_solver_enum solver) {Self::s_lp_solver = solver; }
       
     public:
       // Functor
@@ -249,7 +250,10 @@ template<class VerticesAccessor, class DistanceFunctor>
 std::ostream* T_Earth_mover_distance<VerticesAccessor, DistanceFunctor>::s_log = &std::cout;
 
 template<class VerticesAccessor, class DistanceFunctor>
-EMD_LP_solver_enum T_Earth_mover_distance<VerticesAccessor, DistanceFunctor>::s_solver = EMD_LP_solver_LP_SOLVE;
+std::string T_Earth_mover_distance<VerticesAccessor, DistanceFunctor>::s_lp_solver_string = "lp_solve";
+
+template<class VerticesAccessor, class DistanceFunctor>
+EMD_LP_solver_enum T_Earth_mover_distance<VerticesAccessor, DistanceFunctor>::s_lp_solver = EMD_LP_solver_LP_SOLVE;
 
 template<class VerticesAccessor, class DistanceFunctor>
 EMD_LP_format_enum T_Earth_mover_distance<VerticesAccessor, DistanceFunctor>::s_lp_format = EMD_LP_format_MPS;
@@ -266,8 +270,10 @@ EMD_LP_format_enum T_Earth_mover_distance<VerticesAccessor, DistanceFunctor>::s_
     T_Earth_mover_distance<VerticesAccessor, DistanceFunctor>::
     operator()(Vertices_container& source, Vertices_container& demand, const std::string& filename_prefix)const
     {
+      if (Self::s_lp_solver_string == "coin_or_clp")
+	Self::s_lp_solver = EMD_LP_solver_COIN_OR_CLP;
+
       Transportation_plan tplan;
-      // todo xfc:  removed tplan
       // this->dump_LP_into_MPS_file(source, demand, tplan, filename_prefix + "_input.mps", *Self::s_log, Self::s_verbose);
       std::pair<double,double> cumulative_mass_source_demand = 
 	EMD_LP_MPS_format_writer::dump_LP_into_MPS_file(source, demand, this->m_dist, filename_prefix + "_input.mps", *Self::s_log, Self::s_verbose);
@@ -276,11 +282,11 @@ EMD_LP_format_enum T_Earth_mover_distance<VerticesAccessor, DistanceFunctor>::s_
       tplan.set_total_demand_flow(std::get<1>(cumulative_mass_source_demand));
       
 
-      if (Self::s_solver == EMD_LP_solver_LP_SOLVE){
+      if (Self::s_lp_solver == EMD_LP_solver_LP_SOLVE){
 	this->process_with_lp_solve(source, demand, tplan, filename_prefix + "_input.mps", *Self::s_log, Self::s_verbose);
 	return tplan;
 	}
-      if (Self::s_solver == EMD_LP_solver_COIN_OR_CLP){
+      if (Self::s_lp_solver == EMD_LP_solver_COIN_OR_CLP){
 	this->process_with_coin_or_clp(source, demand, tplan, filename_prefix + "_input.mps", *Self::s_log, Self::s_verbose);
 	return tplan;
 	}

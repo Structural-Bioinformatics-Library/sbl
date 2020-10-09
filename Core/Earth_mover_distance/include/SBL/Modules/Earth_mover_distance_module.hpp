@@ -135,14 +135,10 @@ namespace SBL
 
     public:
 
-      typedef SBL::CADS::T_Earth_mover_distance
-      <EMD_vertices_accessor, EMD_distance>                          EMD_WCC_engine;
-
-      typedef SBL::CADS::T_Earth_mover_distance_with_connectivity_constraints
-      <EMD_vertices_accessor, EMD_distance>                          EMD_CC_engine;
+      typedef SBL::CADS::T_Earth_mover_distance<EMD_vertices_accessor, EMD_distance>                                 EMD_WCC_engine;
+      typedef SBL::CADS::T_Earth_mover_distance_with_connectivity_constraints<EMD_vertices_accessor, EMD_distance>   EMD_CC_engine;
 
       typedef typename EMD_WCC_engine::Transportation_plan           Transportation_plan;
-
       typedef typename EMD_CC_engine::Transportation_plan            Transportation_plan_with_cc;
       
       struct Transportation_plans
@@ -162,9 +158,7 @@ namespace SBL
     private:
 
       //Input
-
       Vertices_container*                          m_source;
-
       Vertices_container*                          m_demand;
 
       //Output
@@ -173,13 +167,9 @@ namespace SBL
       //Parameters
 
       static bool                                  s_with_cc_constraints;
-
       static bool                                  s_with_cc_checker;
-      
       static bool                                  s_symmetric_mode;
-      
       static typename EMD_distance::FT             s_flow_threshold_dot;
-      
       static typename EMD_distance::FT             s_max_cost;
 
       //! @}
@@ -322,6 +312,7 @@ namespace SBL
     {
       boost::program_options::options_description options("Earth Mover Distance (EMD)");
       options.add_options()
+	("lp-solver",  boost::program_options::value<std::string>(&EMD_WCC_engine::s_lp_solver_string)->default_value("lp_solve")->implicit_value("coin_or_clp"),"Solver: lp_solve or coin_or_clp.")
 	("with-connectivity-constraints",  boost::program_options::value<bool>(&Self::s_with_cc_constraints)->default_value(false)->implicit_value(true),"Run EMD-CC instead of EMD.")
 	("with-cc-checker", boost::program_options::bool_switch(&Self::s_with_cc_checker)->default_value(false),"Run the connectivity constraints checker in addition.")
 	("algorithm", boost::program_options::value<SBL::CADS::EMD_algorithm_type>(&EMD_CC_engine::get_algorithm_type())->default_value(SBL::CADS::EMD_regular), "Algorithm when constrained:\n\t-- reg (default)\n\t-- star")
