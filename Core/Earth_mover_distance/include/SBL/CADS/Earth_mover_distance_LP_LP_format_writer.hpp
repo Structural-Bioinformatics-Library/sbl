@@ -108,7 +108,6 @@ namespace SBL
       std::string sum_flows_fij;
 
       // todo n -> ni and nj
-      unsigned n = 0;      
       sib =  Vertices_accessor::vertices_begin(source); sie = Vertices_accessor::vertices_end(source);
       for( ; sib != sie; sib++){
 	vs = *sib; unsigned vsi = Vertices_accessor::get_index(source, vs);
@@ -124,13 +123,12 @@ namespace SBL
 	  // an individual term
 	  std::string fij = boost::str(boost::format("s_%s_d_%s") % vsi % vdi);
 	  std::string term_ij = boost::str(boost::format("%.5f %s") % cij % fij);
-	  functional    += ( (n==0) ? "" : " + ") + term_ij;
-	  sum_flows_fij += ( (n==0) ? "" : " + ") + fij;
+	  functional    += ( (functional.length()==0) ? "" : " + ") + term_ij;
+	  sum_flows_fij += ( (sum_flows_fij.length()==0) ? "" : " + ") + fij;
 	  
 	  // todo : +
-	  terms_for_source[vsi] = (n==0) ? fij : terms_for_source[vsi] + " + " + fij;
-	  terms_for_demand[vdi] = (n==0) ? fij : terms_for_demand[vdi] + " + " + fij;
-	  n++;
+	  terms_for_source[vsi] = (terms_for_source[vsi].length() ==0) ? fij : terms_for_source[vsi] + " + " + fij;
+	  terms_for_demand[vdi] = (terms_for_demand[vdi].length() ==0) ? fij : terms_for_demand[vdi] + " + " + fij;
 	    //boost::str(boost::format("%s + %s") % terms_for_demand[vdi] % fij);
 	}// end for demands
       }// end for sources
@@ -153,7 +151,6 @@ namespace SBL
 	double max_for_source = Vertices_accessor::get_mass(source, vs);
 	std::string ctr_source = boost::str(boost::format("%s <= %.5f\n") % terms_for_source[vsi] % max_for_source);
 	out << "\\ Constraint for source of index " << vsi << "\n";
-	out << ctr_source << "\n\n";
       }
       
       // Bounds on targets
