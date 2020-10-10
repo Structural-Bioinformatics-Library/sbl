@@ -128,7 +128,7 @@ namespace SBL
 				  Vertices_accessor::get_value(demand, vd));
 	  
 	  // an individual term
-	  std::string variable_fij = boost::str(boost::format("s%s_d%s") % vsi % vdi);
+	  std::string variable_fij = boost::str(boost::format("source_%s_demand_%s") % vsi % vdi);
 	  std::string term_ij = boost::str(boost::format("%.5f %s") % cij % variable_fij);
 	  functional    += ( (functional.length()==0) ? "" : " + ") + term_ij;
 	  sum_flows_fij += ( (sum_flows_fij.length()==0) ? "" : " + ") + variable_fij;
