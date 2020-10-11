@@ -16,55 +16,51 @@ from SBL import PALSE
 
 class EMD_comparators:
 
+#    def scatter_plot_unit_cost_flow(odir, if_suffix):
+        # database = PALSE.PALSE_xml_DB()
+        # database.load_from_directory(odir, (".*%s" % if_suffix))
+        # unit_costs = database.get_all_data_values_from_database("transportation_plan/edge-to-unit-cost/item/second", float)[0]
+        # flows = database.get_all_data_values_from_database("transportation_plan/edge-to-flow/item/second", float)[0]
     @staticmethod
-    def scatter_plot_cost_flow(odir, if_suffix):
+    def scatter_plot_unit_cost_flow(unit_costs, flows, odir):
+        total_cost = 0
+        for i in range(0, len(unit_costs)):
+            total_cost += unit_costs[i]*flows[i]
+
+        print("EMD_comparators: summary")
+        print("Total cost:", total_cost)
+        print("Total flow:", sum(flows))
+        print("Normalized cost:", total_cost/sum(flows))
+
+        plt.scatter(unit_costs, flows)
+        plt.xlabel("Unit cost")
+        plt.ylabel("Flow")
+        plt.savefig( ("%s/scatter.png" % odir) )
+        plt.show()
+
+    # In general, a DB contains several files: do one plot per file
+    @staticmethod
+    def scatter_plot_unit_cost_flow_DB(odir, if_suffix):
         database = PALSE.PALSE_xml_DB()
         database.load_from_directory(odir, (".*%s" % if_suffix))
         unit_costs = database.get_all_data_values_from_database("transportation_plan/edge-to-unit-cost/item/second", float)
         flows = database.get_all_data_values_from_database("transportation_plan/edge-to-flow/item/second", float)
 
-        if len(unit_costs)>1:
-            sys.exit("Check length of unit_costs list")
-        print("Nb:",len(unit_costs))
-        for i in range(len(unit_costs)):
-            plt.scatter(unit_costs[i], flows[i])
-            plt.xlabel("Unit cost")
-            plt.ylabel("Flow")
-            plt.savefig( ("%s/scatter.png" % odir) )
-            plt.show()
-
-
-    def scatter_plot_cost_flow(odir, if_suffix):
-        database = PALSE.PALSE_xml_DB()
-        database.load_from_directory(odir, (".*%s" % if_suffix))
-        unit_costs = database.get_all_data_values_from_database("transportation_plan/edge-to-unit-cost/item/second", float)[0]
-        flows = database.get_all_data_values_from_database("transportation_plan/edge-to-flow/item/second", float)[0]
-
-        total_cost = 0
         for i in range(0, len(unit_costs)):
-            total_cost += unit_costs[i]*flows[i]
-
-        print("Total cost:", total_cost)
-        print("Total flow:", sum(flows))
-        print("\nNormalized cost:", total_cost/sum(flows))
-
-        plt.scatter(unit_costs, flows)
-        plt.xlabel("Unit cost")
-        plt.ylabel("Flow")
-        plt.show()
+            EMD_comparators.scatter_plot_unit_cost_flow( unit_costs[i], flows[i], odir)
 
     @staticmethod
-    def compare_weighted_points(sbl_exe, points1, weights1, points2, weights2, lp_solver, odir):
+    def compare_weighted_points(sbl_exe_name, lp_solver, points1, weights1, points2, weights2,  odir):
         if os.path.exists(odir):
             os.system("rm -rf %s" % odir)
         os.system( ("mkdir %s" % odir) )
 
         # check executable exists and is visible
-        exe_bin = shutil.which(sbl_exe)
-        if exe_bin:
-            print(("Using executable %s\n" % exe_bin))
+        sbl_exe_bin = shutil.which(sbl_exe_name)
+        if sbl_exe_bin:
+            print(("Using executable %s\n" % sbl_exe_bin))
             cmd = "%s --points-file %s --points-file %s -v -l -d %s" %\
-                  (exe_bin, points1, points2, odir)
+                  (sbl_exe_bin, points1, points2, odir)
             if weights1 != None and weights2 != None:
                 cmd += " --weights-file %s  --weights-file %s" % (weights1, weights2)
             cmd += " --lp-solver %s" % lp_solver

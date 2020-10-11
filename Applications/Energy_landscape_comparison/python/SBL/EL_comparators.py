@@ -15,21 +15,21 @@ from SBL import PALSE
 
 class EL_comparators:
 
-    @staticmethod
-    def scatter_plot_cost_flow(odir, if_suffix):
-        database = PALSE.PALSE_xml_DB()
-        database.load_from_directory(odir, (".*%s" % if_suffix))
-        costs = database.get_all_data_values_from_database("transportation_plan/edge-to-cost/item/second", float)[0]
-        flows = database.get_all_data_values_from_database("transportation_plan/edge-to-flow/item/second", float)[0]
+    # @staticmethod
+    # def scatter_plot_cost_flow(odir, if_suffix):
+    #     database = PALSE.PALSE_xml_DB()
+    #     database.load_from_directory(odir, (".*%s" % if_suffix))
+    #     costs = database.get_all_data_values_from_database("transportation_plan/edge-to-cost/item/second", float)[0]
+    #     flows = database.get_all_data_values_from_database("transportation_plan/edge-to-flow/item/second", float)[0]
 
-        print("Total cost:", sum(costs))
-        print("Total flow:", sum(flows))
-        print("\nNormalized cost:", sum(costs)/sum(flows))
+    #     print("Total cost:", sum(costs))
+    #     print("Total flow:", sum(flows))
+    #     print("\nNormalized cost:", sum(costs)/sum(flows))
 
-        plt.scatter(costs, flows)
-        plt.xlabel("Cost")
-        plt.ylabel("Flow")
-        plt.show()
+    #     plt.scatter(costs, flows)
+    #     plt.xlabel("Cost")
+    #     plt.ylabel("Flow")
+    #     plt.show()
 
 
     @staticmethod
@@ -52,28 +52,29 @@ class EL_comparators:
 
     # A function to run the calculation
     @staticmethod
-    def compare(metric, transGraph1, transGraph2, symmetric = True, connectivityConstraints = True):
+    def compare(sbl_exe_name, lp_solver,
+                transGraph1, transGraph2, symmetric = True, connectivityConstraints = True):
 
-        odir = "tmp-results-%s-sym-%s-cc-%s" % (metric, symmetric, connectivityConstraints)
+        odir = "tmp-results-sym-%s-cc-%s" % (symmetric, connectivityConstraints)
         if os.path.exists(odir):
             os.system("rm -rf %s" % odir)
         os.system( ("mkdir %s" % odir) )
 
         # check executable exists and is visible
-        exe = shutil.which("sbl-energy-landscape-comparison-%s.exe" % metric)
-        if not exe:
+        sbl_exe_bin = shutil.which(sbl_exe_name)
+        if not sbl_exe_bin:
             print("Executable not found")
             return
 
 
-        print(("Using executable %s\n" % exe))
-        cmd = "sbl-energy-landscape-comparison-%s.exe --transition-graph %s --transition-graph %s \
-                  --directory %s  -o --log " \
-                  % (metric, transGraph1, transGraph2, odir)
+        print(("Using executable %s\n" % sbl_exe_bin))
+        cmd = "%s --transition-graph %s --transition-graph %s --directory %s  -o --log " \
+                  % (sbl_exe_bin, transGraph1, transGraph2, odir)
         if symmetric:
             cmd += " --symmetric-mode "
         if connectivityConstraints:
             cmd += " --with-connectivity-constraints "
+        cmd += " --lp-solver %s" % lp_solver
         print("Executing", cmd)
         os.system(cmd)
 
