@@ -3,6 +3,7 @@ import sys #misc system
 import os
 import pdb
 import shutil # python 3 only
+import itertools
 
 import matplotlib.pyplot as plt
 import matplotlib.image as mplimg
@@ -19,28 +20,36 @@ class EMD_comparators:
     def scatter_plot_cost_flow(odir, if_suffix):
         database = PALSE.PALSE_xml_DB()
         database.load_from_directory(odir, (".*%s" % if_suffix))
-        costs = database.get_all_data_values_from_database("transportation_plan/edge-to-cost/item/second", float)
+        unit_costs = database.get_all_data_values_from_database("transportation_plan/edge-to-unit-cost/item/second", float)
         flows = database.get_all_data_values_from_database("transportation_plan/edge-to-flow/item/second", float)
-        print("Nb:",len(costs))
-        for i in range(len(costs)):
-            plt.scatter(costs[i], flows[i])
-            plt.xlabel("Cost")
+
+        if len(unit_costs)>1:
+            sys.exit("Check length of unit_costs list")
+        print("Nb:",len(unit_costs))
+        for i in range(len(unit_costs)):
+            plt.scatter(unit_costs[i], flows[i])
+            plt.xlabel("Unit cost")
             plt.ylabel("Flow")
             plt.savefig( ("%s/scatter.png" % odir) )
             plt.show()
-    ## nb: from ELC
+
+
     def scatter_plot_cost_flow(odir, if_suffix):
         database = PALSE.PALSE_xml_DB()
         database.load_from_directory(odir, (".*%s" % if_suffix))
-        costs = database.get_all_data_values_from_database("transportation_plan/edge-to-cost/item/second", float)[0]
+        unit_costs = database.get_all_data_values_from_database("transportation_plan/edge-to-unit-cost/item/second", float)[0]
         flows = database.get_all_data_values_from_database("transportation_plan/edge-to-flow/item/second", float)[0]
 
-        print("Total cost:", sum(costs))
-        print("Total flow:", sum(flows))
-        print("\nNormalized cost:", sum(costs)/sum(flows))
+        total_cost = 0
+        for i in range(0, len(unit_costs)):
+            total_cost += unit_costs[i]*flows[i]
 
-        plt.scatter(costs, flows)
-        plt.xlabel("Cost")
+        print("Total cost:", total_cost)
+        print("Total flow:", sum(flows))
+        print("\nNormalized cost:", total_cost/sum(flows))
+
+        plt.scatter(unit_costs, flows)
+        plt.xlabel("Unit cost")
         plt.ylabel("Flow")
         plt.show()
 

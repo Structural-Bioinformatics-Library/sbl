@@ -516,18 +516,7 @@ namespace SBL
     T_Earth_mover_distance_module<ModuleTraits>::
     dump_transportation_plan(TransportationPlan& tplan, std::ostream& out)const
     {
-      //tplan.dump(out);
-
-      unsigned prec = out.precision();
-      out << std::setprecision(5);
-      out << std::endl << "Source flow: " << tplan.get_final_flow() << " / " << tplan.get_total_source() << " = " << tplan.get_percentage_of_used_flow() << std::endl;
-      
-      out << "Remaining demand: " << tplan.get_remaining_demand() << " / " << tplan.get_total_demand() << " = " << tplan.get_percentage_of_remaining_demand() << std::endl;
-  
-      out << "Ratio flow/demand: " << tplan.get_demand_flow_ratio() << std::endl;
-      
-      out << "Transportation cost (normalized): " << tplan.get_transportation_cost() << " / " << tplan.get_final_flow() << " = " << tplan.get_normalized_transportation_cost() << std::endl;
-      out << std::setprecision(prec);
+      tplan.dump_summary(out);
     }
 
     template <class ModuleTraits>
@@ -588,12 +577,12 @@ namespace SBL
 	      out << "S" << to_indices_source[it->first.second] << " -- "
 		  << "T" << to_indices_demand[it->first.first] 
 		  << "[constraint=false, style=dashed, label=\"("
-		  << it->second << ", " <<  tplan.get_edge_to_cost_map()[it->first] << ")\"];" << std::endl;
+		  << it->second << ", " <<  tplan.get_edge_to_unit_cost_map()[it->first] << ")\"];" << std::endl;
 	    else
 	      out << "S" << to_indices_source[it->first.first] << " -- "
 		  << "T" << to_indices_demand[it->first.second] 
 		  << "[constraint=false, style=dashed, label=\"("
-		  << it->second << ", " <<  tplan.get_edge_to_cost_map()[it->first] << ")\"];" << std::endl;
+		  << it->second << ", " <<  tplan.get_edge_to_unit_cost_map()[it->first] << ")\"];" << std::endl;
 	  }
       
       out << "}" << std::endl;
