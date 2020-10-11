@@ -45,17 +45,17 @@ class EMD_comparators:
         plt.show()
 
     @staticmethod
-    def compare_weighted_points(points1, weights1, points2, weights2, lp_solver, odir):
+    def compare_weighted_points(sbl_exe, points1, weights1, points2, weights2, lp_solver, odir):
         if os.path.exists(odir):
             os.system("rm -rf %s" % odir)
         os.system( ("mkdir %s" % odir) )
 
         # check executable exists and is visible
-        exe = shutil.which("sbl-emd-wp-euclid.exe")
-        if exe:
-            print(("Using executable %s\n" % exe))
-            cmd = "sbl-emd-wp-lrmsd.exe --points-file %s --points-file %s -v -l -d %s" %\
-                  (points1, points2, odir)
+        exe_bin = shutil.which(sbl_exe)
+        if exe_bin:
+            print(("Using executable %s\n" % exe_bin))
+            cmd = "%s --points-file %s --points-file %s -v -l -d %s" %\
+                  (exe_bin, points1, points2, odir)
             if weights1 != None and weights2 != None:
                 cmd += " --weights-file %s  --weights-file %s" % (weights1, weights2)
             cmd += " --lp-solver %s" % lp_solver
@@ -69,11 +69,9 @@ class EMD_comparators:
         else:
             print("Executable not found")
 
-
-
-
+    # sbl-emd-graph-euclid.exe
     @staticmethod
-    def compare_graphs(points1, weights1, edges1, points2, weights2, edges2,\
+    def compare_graphs(exe_sbl, points1, weights1, edges1, points2, weights2, edges2,\
                       constraints = False, algorithm = "reg",   edgeSelection = "min-cost",\
                       recursion = "refined"):
 
@@ -83,12 +81,12 @@ class EMD_comparators:
         os.system( ("mkdir %s" % odir) )
 
         # check executable exists and is visible
-        exe = shutil.which("sbl-emd-graph-euclid.exe")
-        if exe:
-            print(("Using executable %s\n" % exe))
+        exe_bin = shutil.which(exe_sbl)
+        if exe_bin:
+            print(("Using executable %s\n" % exe_bin))
             # nb: -o: beware of too long names
-            cmd = "sbl-emd-graph-euclid.exe --vertex-points-file %s --vertex-points-file %s -v -l -d %s" %\
-                  (points1, points2, odir)
+            cmd = "%s --vertex-points-file %s --vertex-points-file %s -v -l -d %s" %\
+                  (exe_bin, points1, points2, odir)
             if weights1 != None and weights2 != None:
                 cmd += " --vertex-weights-file %s  --vertex-weights-file %s" % (weights1, weights2)
             if edges1 != None and edges2 != None:
