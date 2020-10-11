@@ -45,7 +45,7 @@ class EMD_comparators:
         plt.show()
 
     @staticmethod
-    def compare_weighted_points(points1, weights1, points2, weights2, odir):
+    def compare_weighted_points(points1, weights1, points2, weights2, lp_solver, odir):
         if os.path.exists(odir):
             os.system("rm -rf %s" % odir)
         os.system( ("mkdir %s" % odir) )
@@ -58,6 +58,7 @@ class EMD_comparators:
                   (points1, points2, odir)
             if weights1 != None and weights2 != None:
                 cmd += " --weights-file %s  --weights-file %s" % (weights1, weights2)
+            cmd += " --lp-solver %s" % lp_solver
             print("Executing",cmd)
             os.system(cmd)
 

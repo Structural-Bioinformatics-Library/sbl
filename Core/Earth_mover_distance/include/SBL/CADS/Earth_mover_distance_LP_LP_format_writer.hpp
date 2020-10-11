@@ -105,7 +105,7 @@ namespace SBL
 	cumulative_mass_demand+= Vertices_accessor::get_mass(demand, vd);
 	terms_for_demand[vdi] = ""; // prepare the map for that demand vertex
       }
-      std::cerr << cumulative_mass_source << " " << cumulative_mass_demand << "\n";
+      // std::cerr << cumulative_mass_source << " " << cumulative_mass_demand << "\n";
       sum_flows_value = std::min(cumulative_mass_source, cumulative_mass_demand);
       
       // Functional and constraint on sum of all flows

@@ -518,7 +518,7 @@ Optimal - objective value        0.513555
 	  }// while getline
 	  myfile.close();
 
-	  tplan.dump(std::cout);
+	  // tplan.dump(std::cout);
       }// parse output file
     }// process with clp
 
