@@ -272,7 +272,7 @@ EMD_LP_format_enum T_Earth_mover_distance<VerticesAccessor, DistanceFunctor>::s_
     T_Earth_mover_distance<VerticesAccessor, DistanceFunctor>::
     operator()(Vertices_container& source, Vertices_container& demand, const std::string& filename_prefix)const
     {
-      if (Self::s_lp_solver_string == "coin_or_clp")
+      if (Self::s_lp_solver_string == "clp")
 	Self::s_lp_solver = EMD_LP_solver_COIN_OR_CLP;
 
       Transportation_plan tplan;
@@ -382,6 +382,10 @@ EMD_LP_format_enum T_Earth_mover_distance<VerticesAccessor, DistanceFunctor>::s_
 	      //std::cout << line << '\n';
 	      // ATT: matches.len() != matches.size() !!!!
 	      boost::match_results< std::string::const_iterator > matches;
+
+	      // todo xfc
+	      // tplan.record_objective(objective);
+	      
 	      if (boost::regex_match(line, matches, e)){
 
 		//for(std::size_t i = 0; i < matches.size(); i++)
@@ -409,12 +413,12 @@ EMD_LP_format_enum T_Earth_mover_distance<VerticesAccessor, DistanceFunctor>::s_
 		  }
 	      }
 	    }
-	  //tplan.dump();
 	  myfile.close();
-	  //tplan.dump();
+	  //tplan.dump(std::cout);
 	}
     }
-/*
+
+/* Example solution file on demos/data/test2d*
 Optimal - objective value        0.513555
       0 source_0_demand_0            0.33                       0
       1 source_0_demand_1               0                       1
@@ -472,6 +476,7 @@ Optimal - objective value        0.513555
 		std::cerr << match.size();
 		assert( match.size() == 2 );
 		objective = boost::lexical_cast<double>(match[1]);
+		tplan.record_objective(objective);
 	      }
 	      // flow along one edge
 	      else if (boost::regex_match(line, matches, e)){
@@ -480,7 +485,7 @@ Optimal - objective value        0.513555
 		int index_demand = boost::lexical_cast<int>(matches[3]);
 		float flow = boost::lexical_cast<double>(matches[4]);
 		if (flow>0.){
-		  std::cerr << boost::format("Flow along edge %d %d: %.2f\n") % index_source % index_demand % flow;
+		  // std::cerr << boost::format("Flow along edge %d %d: %.2f\n") % index_source % index_demand % flow;
 		  float distance = this->m_dist(Vertices_accessor::get_value(source, Vertices_accessor::get_rep(source, index_source)),
 						Vertices_accessor::get_value(demand, Vertices_accessor::get_rep(demand, index_demand)));
 
@@ -495,10 +500,9 @@ Optimal - objective value        0.513555
 		}//flow>0.
 	      }//regex match
 	  }// while getline
-	  //tplan.dump();
 	  myfile.close();
-	  std::cerr << "objective xfc:" << objective << "\n";
-	  //tplan.dump();
+
+	  tplan.dump(std::cout);
       }// parse output file
     }// process with clp
 

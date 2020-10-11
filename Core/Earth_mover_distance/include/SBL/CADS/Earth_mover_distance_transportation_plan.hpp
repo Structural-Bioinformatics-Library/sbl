@@ -140,11 +140,9 @@ namespace SBL
 
       // Internal types
       typedef std::pair<Vertex_rep, Vertex_rep>                         Edge_vv;
-      
       typedef std::map<Edge_vv, FT>                                     Edge_vv_to_flow;
-      
       typedef std::map<Edge_vv, FT>                                     Edge_vv_to_cost;
-
+      
       // creating a tuple t: boost::make_tuple(0, 0, 0, 0.78)                      
       // accessing the 0-th value of the tuple t : get<0>(t);
       //typedef boost::tuples::tuple<int, int, FT>                        Flow_edge_with_indices;
@@ -154,19 +152,15 @@ namespace SBL
       typedef std::map<Vertex_rep, std::list<Vertex_rep>* >             Outgoing_edges_map;
 
     private:
+      // The objective realized by the transporation plan
+      FT m_objective;
       
       // The transportation plan
-
       FT                            m_source_flow;
-
       FT                            m_demand_flow;
-      
       std::list<EMD_CC_stat_triple> stat_triples;
-      
       Edge_vv_to_flow               edge_to_flow;
-      
       Edge_vv_to_cost               edge_to_cost;
-
       Outgoing_edges_map            omap;
 
     public:
@@ -181,6 +175,9 @@ namespace SBL
       const Edge_vv_to_flow& get_edge_to_flow_map() const {return edge_to_flow;}
       const Edge_vv_to_cost& get_edge_to_cost_map() const {return edge_to_cost;}
   
+      // Record the objective
+      void record_objective(FT obj) {m_objective = obj; }
+      
       // Record info for eges: either create the entry or update it
       void record_for_edge(Vertex_rep u, Vertex_rep v, FT flow, FT cost){
     
@@ -303,6 +300,7 @@ namespace SBL
     void T_Earth_mover_distance_transportation_plan< VertexRep, FT>::dump(std::ostream& out) const{
       typename Edge_vv_to_flow::const_iterator itb = edge_to_flow.begin(), ite = edge_to_flow.end();
 
+      out << "\nDumping transporation plan\nFunction objective " << m_objective << "\n";
       out << "For each edge (u, v), flow and cost:" <<std::endl;
       out << "u v flow cost" <<std::endl;
 
