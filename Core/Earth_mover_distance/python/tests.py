@@ -29,14 +29,14 @@ def test1():
     exe_sbl = "sbl-emd-wp-lrmsd.exe"
 
     lp_solver = "lp_solve"
-    odir = "results-samples-lp-solve"
+    odir = "results-samples-bln69-%s" % lp_solver
     EMD_comparators.compare_weighted_points(exe_sbl, lp_solver,
                                             "../demos/data/bln69_minima_1.txt", weights1,
                                             "../demos/data/bln69_minima_2.txt", weights2, odir)
     EMD_comparators.scatter_plot_unit_cost_flow_DB(odir, "emd_engine.xml")
 
     lp_solver = "clp"
-    odir = "results-samples-lp-solve"
+    odir = "results-samples-bln69-%s" % lp_solver
     EMD_comparators.compare_weighted_points(exe_sbl, lp_solver,
                                             "../demos/data/bln69_minima_1.txt", weights1,
                                             "../demos/data/bln69_minima_2.txt", weights2, odir)
@@ -45,8 +45,6 @@ def test1():
 
 # Test2: with connectivity constraints
 def test2():
-    odir = "results-graphs"
-
     # constraints = [True, False]
     # edges_sel = ["min-cost", "first-found"]
     # recursion = ["norec", "refined", "coarse"]
@@ -58,7 +56,7 @@ def test2():
     weights1 = TG_weights_from_normalized_boltzmann.get_weights("../demos/data/bln69_energies_1.txt")
     weights2 = TG_weights_from_normalized_boltzmann.get_weights("../demos/data/bln69_energies_2.txt")
 
-    exe_sbl = "sbl-emd-graph-euclid.exe"
+    exe_sbl = "sbl-emd-graph-lrmsd.exe"
     for c in constraints:
         for e in edges_sel:
             for r in recursion:
@@ -70,6 +68,6 @@ def test2():
                 EMD_comparators.scatter_plot_unit_cost_flow_DB(odir, "emd_engine.xml")
 
 
-test0()
+#test0()
 #test1()
-#test2()
+test2()

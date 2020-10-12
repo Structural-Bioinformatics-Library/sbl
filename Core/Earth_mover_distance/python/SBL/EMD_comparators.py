@@ -48,7 +48,7 @@ class EMD_comparators:
                       constraints = False, algorithm = "reg",   edgeSelection = "min-cost",\
                       recursion = "refined"):
 
-        odir = "results-graph-%s-%s-%s-%s" % (constraints, algorithm, edgeSelection, recursion)
+        odir = "results-graph-cons-%s-algo-%s-edgeS-%s--rec-%s" % (constraints, algorithm, edgeSelection, recursion)
         if os.path.exists(odir):
             os.system("rm -rf %s" % odir)
         os.system( ("mkdir %s" % odir) )
