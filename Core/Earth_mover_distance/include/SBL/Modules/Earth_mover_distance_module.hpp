@@ -135,14 +135,10 @@ namespace SBL
 
     public:
 
-      typedef SBL::CADS::T_Earth_mover_distance
-      <EMD_vertices_accessor, EMD_distance>                          EMD_WCC_engine;
-
-      typedef SBL::CADS::T_Earth_mover_distance_with_connectivity_constraints
-      <EMD_vertices_accessor, EMD_distance>                          EMD_CC_engine;
+      typedef SBL::CADS::T_Earth_mover_distance<EMD_vertices_accessor, EMD_distance>                                 EMD_WCC_engine;
+      typedef SBL::CADS::T_Earth_mover_distance_with_connectivity_constraints<EMD_vertices_accessor, EMD_distance>   EMD_CC_engine;
 
       typedef typename EMD_WCC_engine::Transportation_plan           Transportation_plan;
-
       typedef typename EMD_CC_engine::Transportation_plan            Transportation_plan_with_cc;
       
       struct Transportation_plans
@@ -162,9 +158,7 @@ namespace SBL
     private:
 
       //Input
-
       Vertices_container*                          m_source;
-
       Vertices_container*                          m_demand;
 
       //Output
@@ -173,13 +167,9 @@ namespace SBL
       //Parameters
 
       static bool                                  s_with_cc_constraints;
-
       static bool                                  s_with_cc_checker;
-      
       static bool                                  s_symmetric_mode;
-      
       static typename EMD_distance::FT             s_flow_threshold_dot;
-      
       static typename EMD_distance::FT             s_max_cost;
 
       //! @}
@@ -322,6 +312,7 @@ namespace SBL
     {
       boost::program_options::options_description options("Earth Mover Distance (EMD)");
       options.add_options()
+	("lp-solver",  boost::program_options::value<std::string>(&EMD_WCC_engine::s_lp_solver_string)->default_value("lp_solve")->implicit_value("clp"),"Solver: lp_solve or clp.")
 	("with-connectivity-constraints",  boost::program_options::value<bool>(&Self::s_with_cc_constraints)->default_value(false)->implicit_value(true),"Run EMD-CC instead of EMD.")
 	("with-cc-checker", boost::program_options::bool_switch(&Self::s_with_cc_checker)->default_value(false),"Run the connectivity constraints checker in addition.")
 	("algorithm", boost::program_options::value<SBL::CADS::EMD_algorithm_type>(&EMD_CC_engine::get_algorithm_type())->default_value(SBL::CADS::EMD_regular), "Algorithm when constrained:\n\t-- reg (default)\n\t-- star")
@@ -525,18 +516,7 @@ namespace SBL
     T_Earth_mover_distance_module<ModuleTraits>::
     dump_transportation_plan(TransportationPlan& tplan, std::ostream& out)const
     {
-      //tplan.dump(out);
-
-      unsigned prec = out.precision();
-      out << std::setprecision(5);
-      out << std::endl << "Source flow: " << tplan.get_final_flow() << " / " << tplan.get_total_source() << " = " << tplan.get_percentage_of_used_flow() << std::endl;
-      
-      out << "Remaining demand: " << tplan.get_remaining_demand() << " / " << tplan.get_total_demand() << " = " << tplan.get_percentage_of_remaining_demand() << std::endl;
-  
-      out << "Ratio flow/demand: " << tplan.get_demand_flow_ratio() << std::endl;
-      
-      out << "Transportation cost (normalized): " << tplan.get_transportation_cost() << " / " << tplan.get_final_flow() << " = " << tplan.get_normalized_transportation_cost() << std::endl;
-      out << std::setprecision(prec);
+      tplan.dump_summary(out);
     }
 
     template <class ModuleTraits>
@@ -597,12 +577,12 @@ namespace SBL
 	      out << "S" << to_indices_source[it->first.second] << " -- "
 		  << "T" << to_indices_demand[it->first.first] 
 		  << "[constraint=false, style=dashed, label=\"("
-		  << it->second << ", " <<  tplan.get_edge_to_cost_map()[it->first] << ")\"];" << std::endl;
+		  << it->second << ", " <<  tplan.get_edge_to_unit_cost_map()[it->first] << ")\"];" << std::endl;
 	    else
 	      out << "S" << to_indices_source[it->first.first] << " -- "
 		  << "T" << to_indices_demand[it->first.second] 
 		  << "[constraint=false, style=dashed, label=\"("
-		  << it->second << ", " <<  tplan.get_edge_to_cost_map()[it->first] << ")\"];" << std::endl;
+		  << it->second << ", " <<  tplan.get_edge_to_unit_cost_map()[it->first] << ")\"];" << std::endl;
 	  }
       
       out << "}" << std::endl;

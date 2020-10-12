@@ -233,7 +233,7 @@ namespace SBL
     T_Sequences_loader<FT>::
     get_weights(unsigned i)
     {
-      assert(i < this->m_weights.size());
+      assert(i < this->m_all_weights.size());
       return this->m_all_weights[i];
     }
 

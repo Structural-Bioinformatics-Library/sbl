@@ -140,11 +140,9 @@ namespace SBL
 
       // Internal types
       typedef std::pair<Vertex_rep, Vertex_rep>                         Edge_vv;
-      
       typedef std::map<Edge_vv, FT>                                     Edge_vv_to_flow;
-      
       typedef std::map<Edge_vv, FT>                                     Edge_vv_to_cost;
-
+      
       // creating a tuple t: boost::make_tuple(0, 0, 0, 0.78)                      
       // accessing the 0-th value of the tuple t : get<0>(t);
       //typedef boost::tuples::tuple<int, int, FT>                        Flow_edge_with_indices;
@@ -154,19 +152,15 @@ namespace SBL
       typedef std::map<Vertex_rep, std::list<Vertex_rep>* >             Outgoing_edges_map;
 
     private:
+      // The objective realized by the transporation plan
+      FT m_objective;
       
       // The transportation plan
-
       FT                            m_source_flow;
-
       FT                            m_demand_flow;
-      
       std::list<EMD_CC_stat_triple> stat_triples;
-      
       Edge_vv_to_flow               edge_to_flow;
-      
-      Edge_vv_to_cost               edge_to_cost;
-
+      Edge_vv_to_cost               edge_to_unit_cost;
       Outgoing_edges_map            omap;
 
     public:
@@ -176,11 +170,14 @@ namespace SBL
       void set_total_demand_flow(const FT& demand_flow){m_demand_flow = demand_flow;}
       
       Edge_vv_to_flow& get_edge_to_flow_map() {return edge_to_flow;}
-      Edge_vv_to_cost& get_edge_to_cost_map() {return edge_to_cost;}
+      Edge_vv_to_cost& get_edge_to_unit_cost_map() {return edge_to_unit_cost;}
 
       const Edge_vv_to_flow& get_edge_to_flow_map() const {return edge_to_flow;}
-      const Edge_vv_to_cost& get_edge_to_cost_map() const {return edge_to_cost;}
+      const Edge_vv_to_cost& get_edge_to_unit_cost_map() const {return edge_to_unit_cost;}
   
+      // Record the objective
+      void record_objective(FT obj) {m_objective = obj; }
+      
       // Record info for eges: either create the entry or update it
       void record_for_edge(Vertex_rep u, Vertex_rep v, FT flow, FT cost){
     
@@ -189,10 +186,10 @@ namespace SBL
     
 	if (itf == edge_to_flow.end()){
 	  edge_to_flow.insert( std::make_pair( std::make_pair(u,v), flow ) );
-	  edge_to_cost.insert( std::make_pair( std::make_pair(u,v), cost ) );
+	  edge_to_unit_cost.insert( std::make_pair( std::make_pair(u,v), cost ) );
 	} else{
 	  edge_to_flow[ std::make_pair(u,v) ] = flow;
-	  edge_to_cost[ std::make_pair(u,v) ] = cost;
+	  edge_to_unit_cost[ std::make_pair(u,v) ] = cost;
 	}
 
 	// record this edge in omap
@@ -280,9 +277,10 @@ namespace SBL
       }
   
       std::list<EMD_CC_stat_triple>& get_stat_triples() {return stat_triples;}
-
-      void dump(std::ostream& out) const;
-
+      
+      void dump_summary(std::ostream& out) const;
+      void dump_details(std::ostream& out) const;
+      
       friend inline std::ostream& operator<<(std::ostream& out, const Self& other)
       {
 	other.dump(out);
@@ -293,22 +291,37 @@ namespace SBL
       void serialize(Archive & ar, const unsigned int version)
       {
 	ar & boost::serialization::make_nvp("stat-triples", stat_triples);
-	ar & boost::serialization::make_nvp("edge-to-cost", edge_to_cost);
+	ar & boost::serialization::make_nvp("edge-to-unit-cost", edge_to_unit_cost);
 	ar & boost::serialization::make_nvp("edge-to-flow", edge_to_flow);
       }
     };//end class T_Earth_mover_distance_transportation_plan
 
 
    template<class VertexRep, class FT>
-    void T_Earth_mover_distance_transportation_plan< VertexRep, FT>::dump(std::ostream& out) const{
+    void T_Earth_mover_distance_transportation_plan< VertexRep, FT>::dump_summary(std::ostream& out) const{
+      unsigned prec = out.precision();
+      out << std::setprecision(5);
+      out << std::endl << "Source flow: " << get_final_flow() << " / " << get_total_source() << " = " << get_percentage_of_used_flow() << std::endl;
+      
+      out << "Remaining demand: " << get_remaining_demand() << " / " << get_total_demand() << " = " << get_percentage_of_remaining_demand() << std::endl;
+  
+      out << "Ratio flow/demand: " << get_demand_flow_ratio() << std::endl;
+      
+      out << "Transportation cost (normalized): " << get_transportation_cost() << " / " << get_final_flow() << " = " << get_normalized_transportation_cost() << std::endl;
+      out << std::setprecision(prec);     
+   }
+
+   template<class VertexRep, class FT>
+    void T_Earth_mover_distance_transportation_plan< VertexRep, FT>::dump_details(std::ostream& out) const{
       typename Edge_vv_to_flow::const_iterator itb = edge_to_flow.begin(), ite = edge_to_flow.end();
 
-      out << "For each edge (u, v), flow and cost:" <<std::endl;
+      out << "\nDumping transporation plan\nFunction objective " << m_objective << "\n";
+      out << "For each edge (u, v), flow and unit cost:" <<std::endl;
       out << "u v flow cost" <<std::endl;
 
       for(; itb != ite; itb++){
 	Edge_vv e = (*itb).first;
-	FT cost = edge_to_cost.find(e)->second;
+	FT cost = edge_to_unit_cost.find(e)->second;
 	out << boost::format("%d %d %f %f") % e.first % e.second % (*itb).second % cost << std::endl;
       }
     }
