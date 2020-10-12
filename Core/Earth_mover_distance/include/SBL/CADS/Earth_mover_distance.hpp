@@ -287,18 +287,18 @@ EMD_LP_format_enum T_Earth_mover_distance<VerticesAccessor, DistanceFunctor>::s_
       std::pair<double,double>  Ws_Wd_lp =
 	EMD_LP_LP_format_writer::dump_LP_into_LP_file(source, demand, this->m_dist, ofname_lp, *Self::s_log, Self::s_verbose);
 
-      std::cerr << "check source " << get<0>(Ws_Wd_mps) << " " << get<0>(Ws_Wd_lp) << "\n";
-      std::cerr << "check demand " << get<1>(Ws_Wd_mps) << " " << get<1>(Ws_Wd_lp) << "\n";
+      //std::cerr << "debug--check source " << get<0>(Ws_Wd_mps) << " " << get<0>(Ws_Wd_lp) << "\n";
+      //std::cerr << "debug--check demand " << get<1>(Ws_Wd_mps) << " " << get<1>(Ws_Wd_lp) << "\n";
       tplan.set_total_source_flow(std::get<0>(Ws_Wd_mps));
       tplan.set_total_demand_flow(std::get<1>(Ws_Wd_mps));
 
       if (Self::s_lp_solver == EMD_LP_solver_LP_SOLVE){
-		std::cerr << "==== lp-solve\n";
+		*Self::s_log << "==== Solving LP with lp-solve\n";
 		this->process_with_lp_solve(source, demand, tplan, filename_prefix + "_input.mps", *Self::s_log, Self::s_verbose);
 		return tplan;
 	  }
       else if (Self::s_lp_solver == EMD_LP_solver_COIN_OR_CLP){
-		std::cerr << "===== clp\n";
+		*Self::s_log << "===== Solving LP with COIN OR clp\n";
 		this->process_with_coin_or_clp(source, demand, tplan, filename_prefix + "_input.lp", *Self::s_log, Self::s_verbose);
 		return tplan;
 	  }
@@ -371,7 +371,7 @@ source_2_demand_1        0.316667
       // execution: fork the lp_solve process
       //ii-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
       boost::format fm("lp_solve -fmps %s > %s"); fm % ifname % ofname;
-      if(verbose % 2 == 1) out_stats << "STEP: solving the LP with lp_solve..." << std::endl;
+      if(verbose % 2 == 1) out_stats << "STEP: running " << fm.str() << std::endl;
       int code = system(fm.str().c_str());
       if(verbose % 2 == 1) out_stats << "Done with exit code " << code << "\n\n";
 
@@ -459,7 +459,7 @@ Optimal - objective value        0.513555
       // clp linear_program_solver_input.lp -duals -solu sol-duals.txt
       //ii-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
       boost::format fm("clp %s -primals -solu %s"); fm % ifname % ofname;
-      if(verbose % 2 == 1) out_stats << "STEP: solving the LP with clp..." << std::endl;
+      if(verbose % 2 == 1) out_stats << "STEP: running " << fm.str() << std::endl;
       int code = system(fm.str().c_str());
       if(verbose % 2 == 1) out_stats << "Done with exit code " << code << "\n\n";
 

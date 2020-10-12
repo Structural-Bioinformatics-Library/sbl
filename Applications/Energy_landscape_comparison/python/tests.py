@@ -25,11 +25,11 @@ def cmp_landscapes(sbl_exe_name, tg1, tg2, lp_solver, symmetric, connectivityCon
         if symmetric:
             EMD_comparators.plot_transportation_plan(odir, "transportation_plan_symmetric.dot")
 
-test_himmelblau():
+def test_himmelblau():
     sbl_exe_name = "sbl-energy-landscape-comparison-euclid.exe"
 
     tg1 = "../demos/data/himmelbleau_tg.xml"
-    tg2 = "../demos/data/himmelbleau_transition_graph_noisy.xml",
+    tg2 = "../demos/data/himmelbleau_transition_graph_noisy.xml"
 
     lp_solver = "clp"
     symmetric = True
@@ -61,7 +61,7 @@ def prep_data_bln():
 
 
 
-test_bln():
+def test_bln():
     sbl_exe_name = "sbl-energy-landscape-comparison-lrmsd.exe"
     tg1 = "tmp-results-tg-1/sbl-tg-builder-lrmsd__tg.xml"
     tg2 = "tmp-results-tg-2/sbl-tg-builder-lrmsd__tg.xml"
@@ -77,3 +77,7 @@ test_bln():
     connectivityConstraints = False
 
     cmp_landscapes(sbl_exe_name, tg1, tg2, lp_solver, symmetric, connectivityConstraints, False)
+
+# test_himmelblau()
+prep_data_bln()
+test_bln()
