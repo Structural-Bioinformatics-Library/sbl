@@ -15,30 +15,10 @@ from SBL import PALSE
 
 class EL_comparators:
 
-
-
-    @staticmethod
-    def plot_transportation_plans(metric, odir):
-        tp_AB = sblpyt.find_file_in_output_directory(odir, "")
-
-        of_AB = "sbl-energy-landscape-comparison-%s__transportation_plan.dot" % metric
-        of_BA = "sbl-energy-landscape-comparison-%s__transportation_plan_symmetric.dot" % metric
-
-        cmd_AB = "dot %s/%s -Tpdf -o tp-AB.pdf" % (odir, of_AB); os.system(cmd_AB)
-        cmd_BA = "dot %s/%s -Tpdf -o tp-BA.pdf" % (odir, of_BA); os.system(cmd_BA)
-
-        sblpyt.convert_pdf_to_png("tp-AB.pdf", 100)
-        sblpyt.convert_pdf_to_png("tp-BA.pdf", 100)
-
-        images = ["tp-AB.png", "tp-BA.png"]
-        print("Images", images)
-        sblpyt.show_row_n_images(images, 100)
-
-
     # A function to run the calculation
     @staticmethod
-    def compare(sbl_exe_name, lp_solver,
-                transGraph1, transGraph2, symmetric = True, connectivityConstraints = True):
+    def compare(sbl_exe_name,
+                transGraph1, transGraph2, lp_solver = None, symmetric = True, connectivityConstraints = False):
 
         odir = "tmp-results-sym-%s-cc-%s" % (symmetric, connectivityConstraints)
         if os.path.exists(odir):
@@ -59,7 +39,8 @@ class EL_comparators:
             cmd += " --symmetric-mode "
         if connectivityConstraints:
             cmd += " --with-connectivity-constraints "
-        cmd += " --lp-solver %s" % lp_solver
+        if lp_solver:
+            cmd += " --lp-solver %s" % lp_solver
         print("Executing", cmd)
         os.system(cmd)
 
