@@ -24,6 +24,7 @@ class EMD_comparators:
     @staticmethod
     def scatter_plot_unit_cost_flow(unit_costs, flows, odir):
         total_cost = 0
+        pdb.set_trace()
         for i in range(0, len(unit_costs)):
             total_cost += unit_costs[i]*flows[i]
 
