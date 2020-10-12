@@ -15,21 +15,6 @@ from SBL import PALSE
 
 class EL_comparators:
 
-    # @staticmethod
-    # def scatter_plot_cost_flow(odir, if_suffix):
-    #     database = PALSE.PALSE_xml_DB()
-    #     database.load_from_directory(odir, (".*%s" % if_suffix))
-    #     costs = database.get_all_data_values_from_database("transportation_plan/edge-to-cost/item/second", float)[0]
-    #     flows = database.get_all_data_values_from_database("transportation_plan/edge-to-flow/item/second", float)[0]
-
-    #     print("Total cost:", sum(costs))
-    #     print("Total flow:", sum(flows))
-    #     print("\nNormalized cost:", sum(costs)/sum(flows))
-
-    #     plt.scatter(costs, flows)
-    #     plt.xlabel("Cost")
-    #     plt.ylabel("Flow")
-    #     plt.show()
 
 
     @staticmethod

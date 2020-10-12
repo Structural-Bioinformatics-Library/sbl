@@ -18,6 +18,7 @@ def test0():
                                             "../demos/data/test2d_points2.txt", "../demos/data/test2d_weights2.txt",
                                             odir)
     EMD_comparators.scatter_plot_unit_cost_flow_DB(odir, "emd_engine.xml")
+    EMD_comparators.plot_transportation_plan(odir, "transportation_plan.dot")
 
 
 # Test1: plain EMD
@@ -69,6 +70,6 @@ def test2():
                 EMD_comparators.scatter_plot_unit_cost_flow_DB(odir, "emd_engine.xml")
 
 
-#test0()
-test1()
+test0()
+#test1()
 #test2()

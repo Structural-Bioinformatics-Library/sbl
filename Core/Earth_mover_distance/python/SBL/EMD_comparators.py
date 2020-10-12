@@ -16,39 +16,6 @@ from SBL import PALSE
 
 class EMD_comparators:
 
-#    def scatter_plot_unit_cost_flow(odir, if_suffix):
-        # database = PALSE.PALSE_xml_DB()
-        # database.load_from_directory(odir, (".*%s" % if_suffix))
-        # unit_costs = database.get_all_data_values_from_database("transportation_plan/edge-to-unit-cost/item/second", float)[0]
-        # flows = database.get_all_data_values_from_database("transportation_plan/edge-to-flow/item/second", float)[0]
-    @staticmethod
-    def scatter_plot_unit_cost_flow(unit_costs, flows, odir):
-        total_cost = 0
-        pdb.set_trace()
-        for i in range(0, len(unit_costs)):
-            total_cost += unit_costs[i]*flows[i]
-
-        print("EMD_comparators: summary")
-        print("Total cost:", total_cost)
-        print("Total flow:", sum(flows))
-        print("Normalized cost:", total_cost/sum(flows))
-
-        plt.scatter(unit_costs, flows)
-        plt.xlabel("Unit cost")
-        plt.ylabel("Flow")
-        plt.savefig( ("%s/scatter.png" % odir) )
-        plt.show()
-
-    # In general, a DB contains several files: do one plot per file
-    @staticmethod
-    def scatter_plot_unit_cost_flow_DB(odir, if_suffix):
-        database = PALSE.PALSE_xml_DB()
-        database.load_from_directory(odir, (".*%s" % if_suffix))
-        unit_costs = database.get_all_data_values_from_database("transportation_plan/edge-to-unit-cost/item/second", float)
-        flows = database.get_all_data_values_from_database("transportation_plan/edge-to-flow/item/second", float)
-
-        for i in range(0, len(unit_costs)):
-            EMD_comparators.scatter_plot_unit_cost_flow( unit_costs[i], flows[i], odir)
 
     @staticmethod
     def compare_weighted_points(sbl_exe_name, lp_solver, points1, weights1, points2, weights2,  odir):
@@ -114,3 +81,53 @@ class EMD_comparators:
 
         else:
             print("Executable not found")
+
+    # Scatter plot, given 2 lists of unit_costs and flows along these edges
+    @staticmethod
+    def scatter_plot_unit_cost_flow(unit_costs, flows, odir):
+        if len(unit_costs) != len(flows):
+            sys.exit("Lists unit_costs and flows must be of the same size")
+
+        total_cost = 0
+        for i in range(0, len(unit_costs)):
+            total_cost += unit_costs[i]*flows[i]
+
+        print("EMD_comparators: summary")
+        print("Total cost:", total_cost)
+        print("Total flow:", sum(flows))
+        print("Normalized cost:", total_cost/sum(flows))
+
+        plt.scatter(unit_costs, flows)
+        plt.xlabel("Unit cost")
+        plt.ylabel("Flow")
+        plt.savefig( ("%s/scatter.png" % odir) )
+        plt.show()
+
+    # In general, a DB contains several files: do one plot per file
+    @staticmethod
+    def scatter_plot_unit_cost_flow_DB(odir, if_suffix):
+        database = PALSE.PALSE_xml_DB()
+
+        database.load_from_directory(odir, (".*%s" % if_suffix))
+        unit_costs = database.get_all_data_values_from_database("transportation_plan/edge-to-unit-cost/item/second", float)
+        flows = database.get_all_data_values_from_database("transportation_plan/edge-to-flow/item/second", float)
+
+        for i in range(0, len(unit_costs)):
+            EMD_comparators.scatter_plot_unit_cost_flow( unit_costs[i], flows[i], odir)
+
+
+    # tplan_suffix : transportation_plan.dot transportation_plan_symmetric.dot
+    @staticmethod
+    def plot_transportation_plan(odir, tplan_suffix):
+        fname_tp = sblpyt.find_file_in_output_directory(tplan_suffix, odir)
+
+        # dot_fname = os.path.split(tp)[0]
+        fname_pdf = re.sub(".dot", ".pdf", fname_tp)
+        cmd = "dot %s -Tpdf -o %s" % (fname_tp, fname_pdf);  os.system(cmd)
+
+        sblpyt.convert_pdf_to_png(fname_pdf, 100)
+        fname_png = re.sub(".pdf", ".png", fname_pdf)
+        sblpyt.show_image(fname_png)
+        # images = ["tp-AB.png", "tp-BA.png"]
+        # print("Images", images)
+        # sblpyt.show_row_n_images(images, 100)
