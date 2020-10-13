@@ -414,7 +414,7 @@ namespace SBL
     {
       if(!Self::s_with_cc_constraints)
 	{
-	  out << "EMD without connectivity constraint..." << std::endl;
+	  out << "EMD without connectivity constraint:" << std::endl;
 	  this->dump_transportation_plan(this->m_tplans.wcc, out);
 	  if(Self::s_symmetric_mode)
 	    {

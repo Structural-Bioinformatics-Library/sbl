@@ -301,7 +301,7 @@ namespace SBL
     void T_Earth_mover_distance_transportation_plan< VertexRep, FT>::dump_summary(std::ostream& out) const{
       unsigned prec = out.precision();
       out << std::setprecision(5);
-      out << std::endl << "Source flow: " << get_final_flow() << " / " << get_total_source() << " = " << get_percentage_of_used_flow() << std::endl;
+      out << "Source flow: " << get_final_flow() << " / " << get_total_source() << " = " << get_percentage_of_used_flow() << std::endl;
       
       out << "Remaining demand: " << get_remaining_demand() << " / " << get_total_demand() << " = " << get_percentage_of_remaining_demand() << std::endl;
   

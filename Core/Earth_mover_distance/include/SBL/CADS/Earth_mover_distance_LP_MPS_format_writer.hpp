@@ -60,18 +60,21 @@ namespace SBL
       double cumulative_mass_source = 0;
       double cumulative_mass_demand = 0;
 
-      sib =  Vertices_accessor::vertices_begin(source),
-	sie = Vertices_accessor::vertices_end(source);
-  
+      sib =  Vertices_accessor::vertices_begin(source); sie = Vertices_accessor::vertices_end(source);
+      unsigned int num_sources = std::distance(sib, sie);
+      
       for( ; sib != sie; sib++)
 	cumulative_mass_source += Vertices_accessor::get_mass(source, *sib);
   
-      dib =  Vertices_accessor::vertices_begin(demand);
-      die = Vertices_accessor::vertices_end(demand);
-  
+      dib =  Vertices_accessor::vertices_begin(demand); die = Vertices_accessor::vertices_end(demand);
+      unsigned int num_demands = std::distance(dib, die);
+      
       for( ; dib != die; dib++)
 	cumulative_mass_demand+= Vertices_accessor::get_mass(demand, *dib);
-      
+
+      if(verbose % 2 == 1) 
+	out_stats << boost::str(boost::format("STEP writing LP file: num sources and demand vertices are %d %d\n") % num_sources % num_demands);
+
       //This epsilon correction is not anymore used since source can be
       //lower than demand However, do we keep the epsilon correction in
       //cases of precision errors ? (e.g, demand should be equal to

@@ -42,6 +42,7 @@ class EL_comparators:
         if lp_solver:
             cmd += " --lp-solver %s" % lp_solver
         print("Executing", cmd)
+        pdb.set_trace()
         os.system(cmd)
 
         cmd = "ls %s" % odir

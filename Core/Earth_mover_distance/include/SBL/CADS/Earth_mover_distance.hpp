@@ -279,29 +279,31 @@ EMD_LP_format_enum T_Earth_mover_distance<VerticesAccessor, DistanceFunctor>::s_
       // this->dump_LP_into_MPS_file(source, demand, tplan, filename_prefix + "_input.mps", *Self::s_log, Self::s_verbose);
       std::string ofname_mps = filename_prefix + "_input.mps";
       std::string ofname_lp = filename_prefix + "_input.lp";
-
-      //  cumulative_mass_source_demand_mps
-      std::pair<double,double> Ws_Wd_mps =
-	EMD_LP_MPS_format_writer::dump_LP_into_MPS_file(source, demand, this->m_dist, ofname_mps, *Self::s_log, Self::s_verbose);
-      //  cumulative_mass_source_demand_lp
-      std::pair<double,double>  Ws_Wd_lp =
-	EMD_LP_LP_format_writer::dump_LP_into_LP_file(source, demand, this->m_dist, ofname_lp, *Self::s_log, Self::s_verbose);
-
-      //std::cerr << "debug--check source " << get<0>(Ws_Wd_mps) << " " << get<0>(Ws_Wd_lp) << "\n";
-      //std::cerr << "debug--check demand " << get<1>(Ws_Wd_mps) << " " << get<1>(Ws_Wd_lp) << "\n";
-      tplan.set_total_source_flow(std::get<0>(Ws_Wd_mps));
-      tplan.set_total_demand_flow(std::get<1>(Ws_Wd_mps));
-
+      
+      // Use lp_solve solver and mps format
       if (Self::s_lp_solver == EMD_LP_solver_LP_SOLVE){
-		*Self::s_log << "==== Solving LP with lp-solve\n";
-		this->process_with_lp_solve(source, demand, tplan, filename_prefix + "_input.mps", *Self::s_log, Self::s_verbose);
-		return tplan;
-	  }
+	*Self::s_log << "==== Solving LP with lp_solve and mps file format\n";
+	std::pair<double,double> Ws_Wd_mps =
+	  EMD_LP_MPS_format_writer::dump_LP_into_MPS_file(source, demand, this->m_dist, ofname_mps, *Self::s_log, Self::s_verbose);
+	tplan.set_total_source_flow(std::get<0>(Ws_Wd_mps)); 
+	tplan.set_total_demand_flow(std::get<1>(Ws_Wd_mps));
+	
+
+	this->process_with_lp_solve(source, demand, tplan, filename_prefix + "_input.mps", *Self::s_log, Self::s_verbose);
+	return tplan;
+      }
+      // Use clp solver and lp format
       else if (Self::s_lp_solver == EMD_LP_solver_COIN_OR_CLP){
-		*Self::s_log << "===== Solving LP with COIN OR clp\n";
-		this->process_with_coin_or_clp(source, demand, tplan, filename_prefix + "_input.lp", *Self::s_log, Self::s_verbose);
-		return tplan;
-	  }
+	*Self::s_log << "==== Solving LP with clp and lp file format\n";
+	std::pair<double,double>  Ws_Wd_lp =
+	  EMD_LP_LP_format_writer::dump_LP_into_LP_file(source, demand, this->m_dist, ofname_lp, *Self::s_log, Self::s_verbose);
+	
+	tplan.set_total_source_flow(std::get<0>(Ws_Wd_lp)); 
+	tplan.set_total_demand_flow(std::get<1>(Ws_Wd_lp));
+
+	this->process_with_coin_or_clp(source, demand, tplan, filename_prefix + "_input.lp", *Self::s_log, Self::s_verbose);
+	return tplan;
+      }
       else {assert(0); return tplan;}
     }
 
@@ -373,7 +375,7 @@ source_2_demand_1        0.316667
       boost::format fm("lp_solve -fmps %s > %s"); fm % ifname % ofname;
       if(verbose % 2 == 1) out_stats << "STEP: running " << fm.str() << std::endl;
       int code = system(fm.str().c_str());
-      if(verbose % 2 == 1) out_stats << "Done with exit code " << code << "\n\n";
+      if(verbose % 2 == 1) out_stats << "Done with exit code " << code << "\n";
 
       // parse the output file, and store the result into tplan
       //ii-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
