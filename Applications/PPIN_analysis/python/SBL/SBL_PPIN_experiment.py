@@ -9,6 +9,7 @@
 import matplotlib.pyplot as plt
 import matplotlib.cm as cm
 import numpy as np
+import pandas as pd
 
 import pdb
 import re  # regular expressions
@@ -398,7 +399,7 @@ class PPIN_experiment_results:
 
         self.exp_dir = exp_dir
         self.R = R
-    
+
     def unify_st_ts_scores(self):
         ppin_name = os.path.splitext(self.ppin_file_name)[0]
         sources_name = os.path.splitext(self.sources_file_name)[0]
@@ -418,7 +419,6 @@ class PPIN_experiment_results:
                     how='inner', 
                     suffixes=('_XP', '_PX'))
             unified_scores.to_csv(
-                    '%s/r%.2f/unified_scores.txt' % (d, r), 
+                    '%s/r%.2f/unified_scores.txt' % (self.exp_dir, r), 
                     sep='\t',
                     index=False)
-        
