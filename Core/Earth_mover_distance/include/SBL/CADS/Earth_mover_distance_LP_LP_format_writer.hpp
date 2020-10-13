@@ -93,6 +93,8 @@ namespace SBL
       // determine the total flow expected and ascribe variables f_ij to sources and demands
       //ii-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
       sib =  Vertices_accessor::vertices_begin(source); sie = Vertices_accessor::vertices_end(source);
+      unsigned int num_sources = std::distance(sib, sie);
+      
       for( ; sib != sie; sib++){
 	vs = *sib; unsigned vsi = Vertices_accessor::get_index(source, vs);
 	cumulative_mass_source += Vertices_accessor::get_mass(source, vs);
@@ -100,6 +102,7 @@ namespace SBL
       } 
       
       dib =  Vertices_accessor::vertices_begin(demand);   die = Vertices_accessor::vertices_end(demand);
+      unsigned int num_demands = std::distance(dib, die);
       for( ; dib != die; dib++){
 	vd = *dib; unsigned vdi = Vertices_accessor::get_index(demand, vd);
 	cumulative_mass_demand+= Vertices_accessor::get_mass(demand, vd);
@@ -107,6 +110,9 @@ namespace SBL
       }
       // std::cerr << cumulative_mass_source << " " << cumulative_mass_demand << "\n";
       sum_flows_value = std::min(cumulative_mass_source, cumulative_mass_demand);
+
+      if(verbose % 2 == 1) 
+	out_stats << boost::str(boost::format("STEP writing LP file: num sources and demand vertices are %d %d\n") % num_sources % num_demands);
       
       // Functional and constraint on sum of all flows
       //ii-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=

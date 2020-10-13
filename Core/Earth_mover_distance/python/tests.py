@@ -68,6 +68,6 @@ def test2():
                 EMD_comparators.scatter_plot_unit_cost_flow_DB(odir, "emd_engine.xml")
 
 
-#test0()
-test1()
+test0()
+#test1()
 #test2()
