@@ -31,6 +31,9 @@ class PPIN_Translations:
         print('\t%s ambiguously translated' % total_ambiguous)
         print('\t%s unable to be translated' % total_failed)
 
+    def get_successful(self):
+        return {'Sources': list(self.successful.keys()), 'Translations': list(self.successful.values())}
+
     def __str__(self):
         str_representation = 'Succesful Translations:\n'
         for source in self.successful:
