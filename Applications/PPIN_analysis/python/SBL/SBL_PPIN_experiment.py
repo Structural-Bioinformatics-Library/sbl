@@ -56,7 +56,7 @@ class PPIN_general_options:
             "idn_pathways": None,
             "odir_main": None,
             "restart_proba": None,
-            "sym_mode": "ST",
+            "sym_mode": ["ST"],
             "mode": "ST",
             "time_to_hit": False,
             "logscale": False,
@@ -86,7 +86,6 @@ class PPIN_general_options:
 
     # Options passed from the command line; make sure no new options are provided
     def update_options_map(self, options_map):
-
         # Checking options
         old_keys = set(self.options_map.keys())
         new_keys = set(options_map.keys())
@@ -105,9 +104,9 @@ class PPIN_general_options:
 
         # if the steps are not specified run all steps
         if not (self.options_map.get("step_one") or self.options_map.get("step_two")  or self.options_map.get("step_three")):
-            self.options_map.set("step_one", True)
-            self.options_map.set("step_two", True)
-            self.options_map.set("step_three", True)
+            self.options_map["step_one"] = True
+            self.options_map["step_two"] = True
+            self.options_map["step_three"] = True
 
     ## @}
 
@@ -215,162 +214,167 @@ class PPIN_analysis:
     ## @{
 
     ## Function for step 1: calls exe1 to buld the transition matrices
-    def run_step1_generate_matrix(self, sym_tag, restart_proba):
+    def run_step1_generate_matrix(self, sym_tag):
+        if not os.path.exists(self.options_map.get("odir_main")):
+            cmd = "mkdir -p %s" % self.options_map.get("odir_main")
+            print("Creating directory ",cmd)
+            os.system( cmd )
 
-        # Assemble command
-        cmd = "%s -g %s -p %s -s %s -t %s -r %.2f -o %s/r%.2f" %\
-            (self.exe1,
-             self.options_map.get("ifn_ppi_graph"),
-             self.options_map.get("idn_pathways"),
-             self.ifn_sources,
-             self.ifn_targets,
-             restart_proba,
-             self.options_map.get("odir_main"),
-             restart_proba)
+        for restart_proba in self.options_map.get("restart_proba"):
+            # Assemble command
+            cmd = "%s -g %s -p %s -s %s -t %s -r %.2f -o %s/r%.2f" %\
+                (self.exe1,
+                 self.options_map.get("ifn_ppi_graph"),
+                 self.options_map.get("idn_pathways"),
+                 self.ifn_sources,
+                 self.ifn_targets,
+                 restart_proba,
+                 self.options_map.get("odir_main"),
+                 restart_proba)
 
 
 
-        # Print beginning time
-        print("\nExecuting step 1...")
-        print(time.strftime("%m/%d/%Y, %H:%M:%S\n", time.localtime()))
-        if self.options_map.get("verbose") :
-            print("cmd: $ %s\n" % cmd)
+            # Print beginning time
+            print("\nExecuting step 1... (%s, r = %.2f)" % (sym_tag, restart_proba))
+            print(time.strftime("%m/%d/%Y, %H:%M:%S\n", time.localtime()))
+            if self.options_map.get("verbose") :
+                print("cmd: $ %s\n" % cmd)
 
-        # Run step 1 -- if not in dry mode
-        if not self.options_map.get("dry"):
-            print("Executing",cmd)
-            os.system(cmd)
+            # Run step 1 -- if not in dry mode
+            if not self.options_map.get("dry"):
+                print("Executing",cmd)
+                os.system(cmd)
 
-        # todo check
-        iodir = self.assemble_iodir(restart_proba)
-        self.odirs_by_mode.add(iodir)
+            # todo check
+            iodir = self.assemble_iodir(restart_proba)
+            self.odirs_by_mode.add(iodir)
 
         # Print finish time
         print(time.strftime("%m/%d/%Y, %H:%M:%S", time.localtime()))
         print("Step 1, done!\n")
 
+    ## Function to execute step 1 alone
+    def run_step1(self):
+        for mode in self.options_map.get('sym_mode'):
+            self.set_sources_targets(mode)
+            self.run_step1_generate_matrix(mode)
+
+
     ## Function for step two.
     ## Files are generated in the same directory as that contaning output of step one
-    def run_step2_generate_hitting_vectors(self, sym_tag, restart_proba):
+    def run_step2_generate_hitting_vectors(self, sym_tag):
+        for restart_proba in self.options_map.get("restart_proba"):
+            # Assemble iodir; check existence -- cannot continue w/o the directory
+            iodir = self.assemble_iodir(restart_proba)
+            #pdb.set_trace()
+            assert os.path.exists(iodir), "\n\n\nCouldn't find directory:\n%s\n\n" % iodir
+            self.odirs_by_mode.add(iodir)
 
-        # Assemble iodir; check existence -- cannot continue w/o the directory
-        iodir = self.assemble_iodir(restart_proba)
-        #pdb.set_trace()
-        assert os.path.exists(iodir), "\n\n\nCouldn't find directory:\n%s\n\n" % iodir
-        self.odirs_by_mode.add(iodir)
+            # Assemble command
+            # Use grep to avoid verbose when calculating the distributions with MARMOTE
+            cmd = "%s -i %s -o %s -T %s| grep Status" % \
+                (self.exe2, iodir, iodir,
+                 self.options_map.get("time_to_hit")
+                )
+            #sys.exit(cmd)
+            # Print beginning time
+            print("\nExecuting step 2...")
+            print(time.strftime("%m/%d/%Y, %H:%M:%S\n", time.localtime()))
+            if self.options_map.get("verbose") :
+                print("cmd: $ %s\n" % cmd)
 
-        # Assemble command
-        # Use grep to avoid verbose when calculating the distributions with MARMOTE
-        cmd = "%s -i %s -o %s -T %s| grep Status" % \
-            (self.exe2, iodir, iodir,
-             self.options_map.get("time_to_hit")
-            )
-        #sys.exit(cmd)
-        # Print beginning time
-        print("\nExecuting step 2...")
-        print(time.strftime("%m/%d/%Y, %H:%M:%S\n", time.localtime()))
-        if self.options_map.get("verbose") :
-            print("cmd: $ %s\n" % cmd)
-
-        # Run step 2 -- if not in dry mode
-        if self.options_map.get("dry"): return
-        print("Executing",cmd)
-        os.system(cmd)
+            # Run step 2 -- if not in dry mode
+            if self.options_map.get("dry"): return
+            print("Executing",cmd)
+            os.system(cmd)
 
         # Print finish time
         print(time.strftime("\n%m/%d/%Y, %H:%M:%S", time.localtime()))
         print("Step 2, done!\n")
 
+    ## Function to execute step 1 alone
+    def run_step2(self):
+        for mode in self.options_map.get('sym_mode'):
+            self.set_sources_targets(mode)
+            self.run_step2_generate_hitting_vectors(mode)
 
     ## Function for step 3:
     ## -- stat analysis is done using  the class PPIN_st_statistics
     ## -- latex report assembled using the class SBL_pytools_latex:
-    def run_step3_parse_results(self, restart_proba, mode, figure_format='pdf'):
+    def run_step3_parse_results(self, mode, figure_format='pdf'):
+        for restart_proba in self.options_map.get("restart_proba"):
+            # Assemble idir; check existence -- cannot continue w/o the directory
+            idir = self.assemble_iodir(restart_proba)
+            odir = "%s/figures/r%.2f" % (self.options_map.get("odir_main"), restart_proba)
+            assert os.path.exists(idir), "\n\n\nCouldn't find directory:\n%s\n\n" % idir
+            assert os.path.exists(odir), "\n\n\nCouldn't find directory:\n%s\n\n" % odir
+            self.odirs_by_mode.add(idir)
+            self.odirs_by_mode.add(odir)
 
-        # Assemble idir; check existence -- cannot continue w/o the directory
-        idir = self.assemble_iodir(restart_proba)
-        odir = "%s/figures/r%.2f" % (self.options_map.get("odir_main"), restart_proba)
-        assert os.path.exists(idir), "\n\n\nCouldn't find directory:\n%s\n\n" % idir
-        assert os.path.exists(odir), "\n\n\nCouldn't find directory:\n%s\n\n" % odir
-        self.odirs_by_mode.add(idir)
-        self.odirs_by_mode.add(odir)
+            stats = PPIN_st_statistics(idir, odir, self.logscale, self.show, figure_format, mode=mode)
+            stats.run_stats_plots()
+            self.stats_by_mode.append( (odir, stats) )
 
-        stats = PPIN_st_statistics(idir, odir, self.logscale, self.show, figure_format, mode=mode)
-        stats.run_stats_plots()
-        self.stats_by_mode.append( (odir, stats) )
+            # Display results
+            hit_scores_file = "%s/hit-scores-all-sorted.txt" % idir
+            print("Top 10 rank (normalized) from hit-scores-all-sorted.txt:")
+            os.system( ("head -n 10 %s" % hit_scores_file) )
 
-        # Display results
-        hit_scores_file = "%s/hit-scores-all-sorted.txt" % idir
-        print("Top 10 rank (normalized) from hit-scores-all-sorted.txt:")
-        os.system( ("head -n 10 %s" % hit_scores_file) )
-
-        picts_line1 = ["hit-vectors-cumulated\_"+mode+"." + figure_format,  "hit-scores-all-sorted\_"+mode+"." + figure_format]
-        picts_line2 = ["hit-probability-vectors\_"+mode+"." + figure_format, "hit-score-vectors\_"+mode+"." + figure_format]
-        picts_tabular_pattern = [picts_line1, picts_line2]
+            picts_line1 = ["hit-vectors-cumulated\_"+mode+"." + figure_format,  "hit-scores-all-sorted\_"+mode+"." + figure_format]
+            picts_line2 = ["hit-probability-vectors\_"+mode+"." + figure_format, "hit-score-vectors\_"+mode+"." + figure_format]
+            picts_tabular_pattern = [picts_line1, picts_line2]
 
 
-        pdf_file = sblpytlat.tex_report_pictures("report-ppin", odir, picts_tabular_pattern)
-        self.pdfs_by_mode.append(pdf_file)
+            pdf_file = sblpytlat.tex_report_pictures("report-ppin", odir, picts_tabular_pattern)
+            self.pdfs_by_mode.append(pdf_file)
 
         print("Step 3, done!\n")
     ## @}
+
+    ## Function to execute step 1 alone
+    def run_step3(self):
+        for mode in self.options_map.get('sym_mode'):
+            self.set_sources_targets(mode)
+            self.run_step3_parse_results(mode)
 
 
     ## \name Block for main functions
     ## @{
 
     ## Run one calculation for the mode  ST or TS
-    def run_one_mode(self, sym_tag, restart_proba):
+    def run_one_mode(self, sym_tag):
         self.set_sources_targets(sym_tag)
-
-        if not (self.options_map.get("ifn_ppi_graph") or self.options_map.get("ifn_sources") or self.options_map.get("ifn_targets")):
-             sys.exit("Make sure to specify ppi_graph, sources, targets. exiting")
 
         # Markov chains
         if self.options_map.get("step_one") :
-            if not os.path.exists(self.options_map.get("odir_main")):
-                cmd = "mkdir -p %s" % self.options_map.get("odir_main")
-                print("Creating directory ",cmd)
-                os.system( cmd )
-
-            self.run_step1_generate_matrix(sym_tag, restart_proba)
+            self.run_step1_generate_matrix(sym_tag)
 
         # Calculation
         if self.options_map.get("step_two") :
-                self.run_step2_generate_hitting_vectors(sym_tag, restart_proba)
+                self.run_step2_generate_hitting_vectors(sym_tag)
 
         # Stats and tex report, generated in the main output directory
         if self.options_map.get("step_three") :
-                self.run_step3_parse_results(restart_proba, sym_tag)
+                self.run_step3_parse_results(sym_tag)
 
 
     ## Run one or two calculations, depending on the mode passed
     def run(self):
         self.prepare_input_output_directories()
 
-        for restart_proba in self.options_map.get("restart_proba"):
-            if self.options_map.get("sym_mode") == "ST":
-                self.run_one_mode("ST", restart_proba)
-            elif self.options_map.get("sym_mode") == "TS":
-                self.run_one_mode("TS", restart_proba)
-            elif self.options_map.get("sym_mode") == "ST-TS":
-                self.run_one_mode("ST", restart_proba)
-                self.run_one_mode("TS", restart_proba)
+        for mode in self.options_map.get('sym_mode'):
+            self.run_one_mode(mode)
 
         if self.options_map.get('step_three'):
             graph_name = os.path.split(os.path.splitext(self.options_map.get('ifn_ppi_graph'))[0])[1]
             sources_name = os.path.split(os.path.splitext(self.options_map.get('ifn_sources'))[0])[1]
             targets_name = os.path.split(os.path.splitext(self.options_map.get('ifn_targets'))[0])[1]
             experiments = PPIN_experiment_statistics(self.options_map.get('odir_main'), graph_name, sources_name, targets_name, False, False, 'pdf')
-            if self.options_map.get("sym_mode") == "ST":
-                experiments.r_variation_exploration('ST')
-            elif self.options_map.get("sym_mode") == "TS":
-                experiments.r_variation_exploration('TS')
-            elif self.options_map.get("sym_mode") == "ST-TS":
-                experiments.st_ts_comparison()
-                experiments.r_variation_exploration('ST')
-                experiments.r_variation_exploration('TS')
+            for mode in self.options_map.get('sym_mode'):
+                experiments.r_variation_exploration(mode)
 
+            if ('ST' in self.options_map.get('sym_mode')) and ('TS' in self.options_map.get('sym_mode')):
+                experiments.st_ts_comparison()
 
 
         # If the reports have been generated: merge them
@@ -385,3 +389,36 @@ class PPIN_analysis:
             print(("okular %s" % opdf))
 
     ## @}
+
+class PPIN_experiment_results:
+    def __init__(self, ppin_file_name, sources_file_name, targets_file_name, exp_dir, R):
+        self.ppin_file_name = ppin_file_name
+        self.sources_file_name = sources_file_name
+        self.targets_file_name = targets_file_name
+
+        self.exp_dir = exp_dir
+        self.R = R
+    
+    def unify_st_ts_scores(self):
+        ppin_name = os.path.splitext(self.ppin_file_name)[0]
+        sources_name = os.path.splitext(self.sources_file_name)[0]
+        targets_name = os.path.splitext(self.targets_file_name)[0]
+        for r in self.R:
+            st_scores = pd.read_csv(
+                    '%s/r%.2f/%s_%s_%s_r%.2f/hit-scores-all-sorted.txt' % (self.exp_dir, r, ppin_name, sources_name, targets_name, r), 
+                    sep='\t', 
+                    names=['Source', 'Target', 'Score'])
+            ts_scores = pd.read_csv(
+                    '%s/r%.2f/%s_%s_%s_r%.2f/hit-scores-all-sorted.txt' % (self.exp_dir, r, ppin_name, targets_name, sources_name,r), 
+                    sep='\t', 
+                    names=['Target', 'Source', 'Score'])
+            unified_scores = st_scores.merge(
+                    ts_scores, 
+                    on=['Source', 'Target'], 
+                    how='inner', 
+                    suffixes=('_XP', '_PX'))
+            unified_scores.to_csv(
+                    '%s/r%.2f/unified_scores.txt' % (d, r), 
+                    sep='\t',
+                    index=False)
+        

@@ -40,7 +40,7 @@ parser.add_argument("-r", "--restart-proba", dest="restart_proba", metavar="N", 
 
 parser.add_argument("-T", "--time-to-hit", dest="time_to_hit", action="store_true", default=False, help="Compute ave hitting times")
 
-parser.add_argument("-m", "--mode", dest="sym_mode", default="ST",  help="Symmetry mode: ST, TS, or ST-TS")
+parser.add_argument("-m", "--mode", dest="sym_mode", nargs="+", default=["ST"],  help="Symmetry modes to be run (options: ST / TS)")
 
 parser.add_argument("-l", "--logscale", dest="logscale", action="store_true", default=False, help="Plot the y-axis of the results in log scale")
 
