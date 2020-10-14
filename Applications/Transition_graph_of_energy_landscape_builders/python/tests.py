@@ -1,0 +1,34 @@
+#!/usr/bin/python
+
+from SBL import TG_builders
+from TG_builders import *
+
+
+def test_from_DB():
+    sbl_exe_name = "sbl-tg-builder-lrmsd.exe"
+    tg = TG_builders.build_transition_graph_fromDB(sbl_exe_name,
+                                        "../demos/data/bln69_database_minima_conformations.txt",  "../demos/data/bln69_database_minima_energies.txt",
+                                        "../demos/data/bln69_database_transitions_conformations.txt",  "../demos/data/bln69_database_transitions_energies.txt",
+                                        "../demos/data/bln69_database_transitions.txt",
+                                        "tmp-results-db-lrmsd",
+                                        "../demos/data/bln69_database_minima_weights.txt")
+    print(tg)
+#test_from_DB()
+
+def test_from_minima():
+    sbl_exe_name = "sbl-tg-builder-lrmsd.exe"
+
+    tg = TG_builders.build_transition_graph_from_minima(sbl_exe_name,
+                                                        "../demos/data/bln69_sampling_samples_conformations.txt", "../demos/data/bln69_sampling_samples_energies.txt",
+                                                        "../demos/data/bln69_sampling_quenched_conformations.txt", "../demos/data/bln69_sampling_quenched_energies.txt",
+                                                        "../demos/data/bln69_sampling_samples_to_quench.txt", "tmp-results-quench-lrmsd")
+    print(tg)
+# test_from_minima()
+
+def test_from_sampling():
+    sbl_exe_name = "sbl-tg-builder-euclid.exe"
+    odir = "tmp-results-sampling"
+
+    tg = TG_builders.build_transition_graph_from_sampling(sbl_exe_name, "../demos/data/himmelblau_rand_points.txt", "../demos/data/himmelblau_rand_heights.txt", odir)
+    print(tg)
+test_from_sampling()
