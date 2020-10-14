@@ -22,6 +22,12 @@ import matplotlib.image as mplimg
 class SBL_pytools:
 
     @staticmethod
+    def list_directory_content(odir):
+        cmd = "ls %s" % odir
+        ofnames = os.popen(cmd).readlines()
+        print( ("Files in directory %s:" % odir), ofnames)
+
+    @staticmethod
     def find_file_in_output_directory(suffix, odir):
 
         cmd = "find %s -name \"*%s\"" % (odir,suffix)
