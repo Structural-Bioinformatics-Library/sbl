@@ -15,6 +15,7 @@ class TG_builders:
                                    samples2Mins, odir,
                                    weights = None, discardLoop = True):
 
+        persistence = -1
         if os.path.exists(odir):
             os.system("rm -rf %s" % odir)
         os.system( ("mkdir %s" % odir) )
@@ -27,8 +28,9 @@ class TG_builders:
 
         cmd = "%s --from-DB --samples-to-mins %s \
                 --points-file %s --energies %s --points-file %s --energies %s \
+                --persistence-threshold %f \
                 --directory %s --verbose --log" \
-                % (sbl_exe_bin, samples2Mins, minimaPoints, minimaEnergies, transitionPoints, transitionEnergies, odir)
+                % (sbl_exe_bin, samples2Mins, minimaPoints, minimaEnergies, transitionPoints, transitionEnergies, persistence, odir)
         if discardLoop:
             cmd += " --discard-loops"
         if weights:
