@@ -236,9 +236,8 @@ statistics on the BSA of selected specified residues.
   comparing one i-string and a list of interface residues typically
   coming from a publication.
 
-<p> The reader is referred to section \ref
-sec-Multiple_interface_string_alignment-depend for installation
-related issues.
+<p> The reader is referred to section \ref sec-Multiple_interface_string_alignment-depend 
+for installation related issues.
 
 <p> In the following, we briefly specify the entry of the scripts provided
 by this package, and refer the reader to the jupyter notebook of use
