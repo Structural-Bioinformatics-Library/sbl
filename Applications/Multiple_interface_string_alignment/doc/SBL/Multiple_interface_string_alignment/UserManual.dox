@@ -493,8 +493,12 @@ The analysis provided by the previous scripts involve the following seven steps:
 
 
 
-\section sec-Multiple_interface_string_alignment-depend  Dependencies
+\section sec-Multiple_interface_string_alignment-depend   Dependencies and Installation
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+\subsection sec-sblmisadiff-dependencies Dependencies
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 This packages has the following dependencies:
 
@@ -531,17 +535,41 @@ executable: \latex{\codecx{mkdssp}}
 
 \li Computing  Multi Sequence Alignment:  <a HREF="http://www.clustal.org/omega"> ClustalOmega </a> \cite sievers2011fast
 
+\subsection sec-sblmisadiff-install Installation
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-<p><b> Installation.</b>
-To use the aforementioned four scripts:
+The following three steps must be completed:
 
-\li Make sure all executables used are visible from one's PATH environment variable. The executables are
- \latex{\sblintervorabw}, \latex{\sblvorlumepdb}, \latex{\codecx{sbl-lrmsd-for-pdb-pair.exe}}, \latex{\codecx{clustalo}},  \latex{\codecx{mkdssp}}.
+<p><b> Git cloning the SBL.</b>
+Proceed as indicated  <a HREF="https://sbl.inria.fr/getting-the-sbl/"> here</a>.
+</br></p>
 
-\li Also make sure that the following script, from the package
- \sbl_ref_package{Molecular_interfaces}, is visible from one's PATH :
+<p><b> Compiling the required packages of the SBL.</b> 
+To generate the  executables sbl-*.exe just mentioned, one  can compile the whole SBL, or specifically the three packages
+mentioned above, that is  \sbl_ref_package{Space_filling_model_interface}, \sbl_ref_package{Buried_surface_area} and
+\sbl_ref_package{Space_filling_model_surface_volume}.
+
+The detailed steps are provided in 
+<a HREF="https://sbl.inria.fr/doc/sbl-installation-guide.html#install-with-compilation"> Using the SBL: compilation and installation </a>
+</br></p>
+
+<p><b> Using this package.</b> To use the scripts and run the notebook, one needs to make sure
+all executables are visible from one's PATH environment variable:
+
+\li Executables:
+ \latex{\sblintervorabw}, \latex{\sblvorlumepdb},
+ \latex{\codecx{sbl-lrmsd-for-pdb-pair.exe}},
+ \latex{\codecx{clustalo}}, \latex{\codecx{mkdssp}}.
+
+\li Python script from the package
+ \sbl_ref_package{Molecular_interfaces}:
  \latex{\texttt{sbl-intervor-ABW-atomic-interface-string.py}}
 
+\li Python scripts from this package:
+ \latex{\sblmisapy},
+\latex{\sblmisamixpy},
+ \latex{\sblmisabsapy},
+\latex{\sblmisadiffpy}.
 
 \section sec-misa-using-jupyter   Jupyter demo
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
