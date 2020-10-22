@@ -542,7 +542,7 @@ The following three steps must be completed:
 
 <p><b> Git cloning the SBL.</b>
 Proceed as indicated  <a HREF="https://sbl.inria.fr/getting-the-sbl/"> here</a>.
-</br></p>
+</p>
 
 <p><b> Compiling the required packages of the SBL.</b> 
 To generate the  executables sbl-*.exe just mentioned, one  can compile the whole SBL, or specifically the three packages
@@ -551,7 +551,7 @@ mentioned above, that is  \sbl_ref_package{Space_filling_model_interface}, \sbl_
 
 The detailed steps are provided in 
 <a HREF="https://sbl.inria.fr/doc/sbl-installation-guide.html#install-with-compilation"> Using the SBL: compilation and installation </a>
-</br></p>
+</p>
 
 <p><b> Using this package.</b> To use the scripts and run the notebook, one needs to make sure
 all executables are visible from one's PATH environment variable:
