@@ -25,8 +25,23 @@ class PPIN_analysis:
             self.adjacency_matrix[self.proteins.index(edge[0])][self.proteins.index(edge[1])] = 1
             self.adjacency_matrix[self.proteins.index(edge[1])][self.proteins.index(edge[0])] = 1
 
+    def get_reachability_matrix(self):
+        colors = list(range(len(self.proteins)))
+
+        changes = None
+        while changes != 0:
+            changes = 0 
+            for i in range(len(colors)):
+                for j in range(len(colors)):
+                    if self.adjacency_matrix[i][j] == 1:
+                        colors[i] = min(colors[i], colors[j])
+                        colors[j] = min(colors[i], colors[j])
+                        changes += 1
+
+        print(set(colors))
+
     def get_node_degrees(self):
-        return [sum(protein_row) for protein_row in self.ppi_graph]
+        return [sum(protein_row) for protein_row in self.adjacency_matrix]
 
     def plot_degree_distribution(self, show=False, figure_format='pdf', logscale=False):
         plt.title('Degree distribution for PPIN')
