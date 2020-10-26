@@ -89,9 +89,17 @@ namespace SBL
 
     public:
 
-      typedef ParticleInfo                                         Particle_info;
+      typedef T_Particle_info_traits<ParticleInfo>                                                         Particle_info_traits;
+
+      typedef typename Particle_info_traits::Particle_info                                                 Particle_info;
+
+      //typedef ParticleInfo                                         Particle_info;
+
+      typedef typename Particle_info_traits::Less                                                      Particle_info_less;
       
       typedef unsigned int                                         Particle_rep;
+
+      typedef std::map<Particle_info, Particle_rep, Particle_info_less>                                 Info_map;
 
       enum Bond_type
 	{
@@ -106,6 +114,13 @@ namespace SBL
 	Particle_rep atom_2;
         Bond_type    bond_type;
         unsigned int parameter_index;
+
+        friend bool operator<(const Bond_rep& l, const Bond_rep& r)
+        {
+
+            if(l.atom_1 == r.atom_1) return l.atom_2 == r.atom_2;
+            else return l.atom_1 < r.atom_1;
+        }
       };
 
       struct Bond_angle_rep
@@ -114,6 +129,16 @@ namespace SBL
         Particle_rep atom_2;
         Particle_rep atom_3;
         unsigned int parameter_index;
+
+        friend bool operator<(const Bond_angle_rep& l, const Bond_angle_rep& r)
+        {
+
+            if(l.atom_1 == r.atom_1){
+                if(l.atom_2 == r.atom_2) return l.atom_3 < r.atom_3;
+                else return l.atom_2 < r.atom_2;
+            }
+            else return l.atom_1 < r.atom_1;
+        }
       };
 
       struct Torsion_angle_rep
@@ -124,6 +149,19 @@ namespace SBL
         Particle_rep atom_4;
         unsigned int number_of_periods;
         unsigned int parameter_index;
+
+        friend bool operator<(const Torsion_angle_rep& l, const Torsion_angle_rep& r)
+        {
+
+            if(l.atom_1 == r.atom_1){
+                if(l.atom_2 == r.atom_2){
+                    if(l.atom_3 == r.atom_3) return l.atom_4 < r.atom_4;
+                    else return l.atom_3 < r.atom_3;
+                }
+                else return l.atom_2 < r.atom_2;
+            }
+            else return l.atom_1 < r.atom_1;
+        }
       };
 
       typedef boost::iterators::counting_iterator<int>                           Particles_iterator;
@@ -146,8 +184,12 @@ namespace SBL
 
       std::unordered_map<std::size_t, Bond_rep> m_particles_to_bond;
       std::unordered_map<std::size_t, Bond_angle_rep> m_bonds_to_bond_angle;
+      std::unordered_map<std::size_t, Torsion_angle_rep> m_bonds_to_dihedral_angle;
+      std::unordered_map<std::size_t, Torsion_angle_rep> m_bonds_to_improper_angle;
 
-      //TODO:imprper
+      Info_map m_info_map;
+
+
 
       //these vectors stores whether 2 atoms are bounded or 14 for LJ14 and Coulomb14 non bounded stuff
       //note: std::vector<bool> is not a container! It's some special black magic which packs the bool as tight as possible in memory
@@ -159,7 +201,7 @@ namespace SBL
       std::vector<unsigned> m_molecules;
       std::vector<unsigned> m_molecule;
 
-      //! @}
+
       //! \name Accessors
       //! @{
 
@@ -184,7 +226,10 @@ namespace SBL
 
       inline std::unordered_map<std::size_t, Bond_rep>& get_particles_to_bond_map(){return this->m_particles_to_bond;}
       inline std::unordered_map<std::size_t, Bond_angle_rep>& get_bonds_to_bond_angle_map(){return this->m_bonds_to_bond_angle;}
-      
+      inline std::unordered_map<std::size_t, Torsion_angle_rep>& get_bonds_to_proper_angle_map(){return this->m_bonds_to_dihedral_angle;}
+      inline std::unordered_map<std::size_t, Torsion_angle_rep>& get_bonds_to_improper_angle_map(){return this->m_bonds_to_improper_angle;}
+      inline Info_map& get_info_map(){return this->m_info_map;}
+
       inline std::vector<unsigned>& get_molecules_vec(void){return this->m_molecules;}
       template <class OutputIterator>
       inline OutputIterator get_molecules(OutputIterator out){return std::copy(this->m_molecules.begin(), this->m_molecules.end(), out);}
@@ -266,12 +311,12 @@ namespace SBL
 
 	inline std::pair<bool, Bond_angle_rep> get_bond_angle_rep(Bond_rep b_1, Bond_rep b_2)const;
 
-      /*
+
 	inline std::pair<bool, Torsion_angle_rep> get_torsion_angle_rep(Bond_rep b_1, Bond_rep b_2, Bond_rep b_3)const;
 
-	inline std::pair<bool, Particle_rep> find_particle(const ParticleInfo& info)const;
+        inline std::pair<bool, Particle_rep> find_particle(const Particle_info& info)const;
 
-	inline bool has_model(Particle_rep p)const;*/
+        //inline bool has_model(Particle_rep p)const;
 
       inline int get_model_position(Particle_rep p)const;
 
@@ -530,14 +575,36 @@ namespace SBL
       return std::make_pair(found, find->second);
     }
 
-    /*
-      std::pair<bool, T_Molecular_covalent_structure_optimal<ParticleInfo>::Torsion_angle_rep>
-      T_Molecular_covalent_structure_optimal<ParticleInfo>::get_torsion_angle_rep(T_Molecular_covalent_structure_optimal<ParticleInfo>::Bond_rep b_1, T_Molecular_covalent_structure_optimal<ParticleInfo>::Bond_rep b_2, T_Molecular_covalent_structure_optimal<ParticleInfo>::Bond_rep b_3)const;
+    //TODO:improper angles?
+    template <class ParticleInfo>
+    std::pair<bool, typename T_Molecular_covalent_structure_optimal<ParticleInfo>::Torsion_angle_rep>
+    T_Molecular_covalent_structure_optimal<ParticleInfo>::get_torsion_angle_rep(Bond_rep b_1, Bond_rep b_2, Bond_rep b_3)const{
+        if(b_1.atom_2 != b_2.atom_1 && b_1.atom_2 != b_3.atom_1)
+          return std::make_pair(false, Torsion_angle_rep());
 
-      std::pair<bool, T_Molecular_covalent_structure_optimal<ParticleInfo>::Particle_rep>
-      T_Molecular_covalent_structure_optimal<ParticleInfo>::find_particle(const T_Molecular_covalent_structure_optimal<ParticleInfo>::ParticleInfo& info)const;
+        std::size_t n =
+          b_1.atom_1*get_number_of_embedded_particles()*get_number_of_embedded_particles()*get_number_of_embedded_particles() +
+          b_2.atom_1*get_number_of_embedded_particles()*get_number_of_embedded_particles() +
+          b_2.atom_2*get_number_of_embedded_particles()+
+          b_3.atom_2;
+        typename std::unordered_map<std::size_t, Torsion_angle_rep>::const_iterator
+          find = this->m_bonds_to_dihedral_angle.find(n);
+        bool found = (find != this->m_bonds_to_dihedral_angle.end());
+        return std::make_pair(found, find->second);
 
-      bool T_Molecular_covalent_structure_optimal<ParticleInfo>::has_model(T_Molecular_covalent_structure_optimal<ParticleInfo>::Particle_rep p)const;*/
+    }
+
+    template <class ParticleInfo>
+    std::pair<bool, typename T_Molecular_covalent_structure_optimal<ParticleInfo>::Particle_rep>
+    T_Molecular_covalent_structure_optimal<ParticleInfo>::find_particle(const Particle_info& info)const{
+        typename Info_map::const_iterator find = this->m_info_map.find(info);
+        if(find != this->m_info_map.end())
+          return std::make_pair(true, find->second);
+        else
+          return std::make_pair(false, Particle_rep());
+    }
+
+    //bool T_Molecular_covalent_structure_optimal<ParticleInfo>::has_model(T_Molecular_covalent_structure_optimal<ParticleInfo>::Particle_rep p)const;
 
     template <class ParticleInfo>
     int T_Molecular_covalent_structure_optimal<ParticleInfo>::get_model_position(Particle_rep p)const{

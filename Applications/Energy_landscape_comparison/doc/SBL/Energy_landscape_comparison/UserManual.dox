@@ -131,8 +131,8 @@ basins of the source landscape.
 A basin from \eql{\PELsource} can be split into several parts, and
 equivalently, a basin from \eql{\PELdemand} can be filled from several basins
 from \eql{\PELsource} (Fig. \ref fig-comparison-of-basins-energy-landscapes).
-Denote \eql{\flowij} the mass from \eql{\basinof{s_i}\in \PELsource} moved into \eql{\basinof{d_j}\in
-\PELdemand}.
+Denote \eql{\flowij} the mass from 
+\eql{\basinof{s_i}\in \PELsource} moved into \eql{\basinof{d_j}\in \PELdemand}.
 The cost of moving \eql{\flowij} units of mass depends linearly on
 the distances between the minima \eql{\PELsourcemin{i}} associated with
 \eql{\basinof{s_i}} and
@@ -212,7 +212,7 @@ minima in \eql{\PELsource}. Let \eql{D} be the set of vertices from
 one edge emanating from a vertex \eql{s_i} of the subgraph \eql{S} with
 \eql{\flowij>0}. The transport plan is called valid iff the subgraph \eql{D}
 is also connected. We summarize this discussion with the following definition--see also
-(Fig. \ref fig-emd-LP-not-edge-connectivity-violated}:
+(Fig. \ref fig-emd-LP-not-edge-connectivity-violated):
 
 
 \anchor def-tp-cc
@@ -275,8 +275,7 @@ then \latex{\algoemdcccgi} is called with the interval \eql{[C,C_{sup}]}.</li>
 <p> <em>Recursion mode: coarse.</em> Similar to refined mode,
 except that  only option b) is considered.
 
-\sbl_begin_fig{emd-LP-not-edge-connectivity-violated.png, The solution of the linear program may not satisfy
-    connectivity constraints, fig-emd-LP-not-edge-connectivity-violated, 300}
+\sbl_begin_fig{emd-LP-not-edge-connectivity-violated.png, The solution of the linear program may not satisfy  connectivity constraints, fig-emd-LP-not-edge-connectivity-violated, 300}
 A transport plan between a source and a
   demand graph each consisting of a linear chain of four vertices. The
   vertices of the edge \eql{\{s_1,s_2\}} of the source graph export towards
@@ -383,8 +382,8 @@ different modes for determining such set of costs.
 
 \sbl_begin{comment}
 However, a greedy algorithm providing admissible solutions respecting
-connectivity constraints, denoted \latex{\algoemdcccg} for <em>earth
-  mover distance with cost and connectivity constraints</em>}, has
+connectivity constraints, denoted \latex{\algoemdcccg} for 
+<em>earth   mover distance with cost and connectivity constraints</em>, has
 been reported in \cite cazals2016optimal .
 \sbl_end{comment}
 
@@ -405,7 +404,7 @@ eq-emd-lp-dist), we define the
 
 \sbl_begin{remark}
 It can be shown that the Earth Mover Distance
-as defined by Eq. (\ref eq-emd-lp}) yields a  metric,
+as defined by Eq. (\ref eq-emd-lp) yields a  metric,
 provided that  \eql{\dCalC} is itself a metric, and that the sum of
 weights for the source and the demand graphs are equal
 \cite rubner2000earth .
@@ -420,13 +419,9 @@ respectively geared towards the flow and the cost:
 \sbl_eqlc{
 \begin{cases}
 \ratiosymFlow =
-\frac{ \min(\flowAemdccc(A, B), \flowAemdccc(B, A)) }
-{
-\max(\flowAemdccc(A, B), \flowAemdccc(B, A))}
+\frac{ \min(\flowAemdccc(A, B), \flowAemdccc(B, A)) }{\max(\flowAemdccc(A, B), \flowAemdccc(B, A))}
 ,\\ \\
-\ratiosymCost =
-\frac{ \min(\costAemdccc(A, B), \costAemdccc(B, A)) }
-{\max(\costAemdccc(A, B), \costAemdccc(B, A))}.
+\ratiosymCost = \frac{ \min(\costAemdccc(A, B), \costAemdccc(B, A)) }{\max(\costAemdccc(A, B), \costAemdccc(B, A))}.
 \end{cases}
 }
 \sbl_end{remark}

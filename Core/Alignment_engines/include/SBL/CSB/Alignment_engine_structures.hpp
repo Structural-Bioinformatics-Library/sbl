@@ -70,9 +70,8 @@ namespace SBL
     /**
        \sbl_add_package_main_class{Alignment_engines,T_Alignment_engine_structures,
        Base engine for making alignments between structures.,
-
+       Base engine for making alignments between structures
        \details 
-       
        It inherits from the generic interface for all alignments and
        provide its base functionality. It also implements
        functionality specific to structural alignments\, in particular

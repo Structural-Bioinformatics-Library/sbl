@@ -106,7 +106,7 @@ namespace SBL
 
       typedef T_Spherical_kernel_extension_3<SphericalKernel> Self;
 
-      //! @}
+
       //! \name Constant Size Objects
       //! @{
       
@@ -119,7 +119,6 @@ namespace SBL
       typedef typename SphericalKernel::Sphere_3                  Sphere_3;
 
       //! @}
-      //! \internal
       //! \name Constant Size Objects
       //! @{
       

@@ -101,6 +101,8 @@ namespace SBL
       typedef std::multiset<Edge, Is_less_edge>                                        Spanning_tree;
 
       //Attributes
+      //! \name Attributes
+      //! @{
 
     private:
   

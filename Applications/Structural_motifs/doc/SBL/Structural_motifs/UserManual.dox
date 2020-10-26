@@ -48,7 +48,7 @@ Markov models as done in \sbl_ref_package{FunChaT} .
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 In the sequel, we recall the main concepts and the four steps used to
-identify motifs, referring the reader to \cite cazals2018multiscale
+identify motifs, referring the reader to \cite cazalsyyyymultiscale
 for the details.
 
 For the sake of conciseness, we use structure and polypeptide chain
@@ -120,7 +120,7 @@ Upon sorting the scores \eql{\scoreij} by ascending value, define the
 index of a score involving that \eql{\Calpha}.
 Finally, let the <em>\eql{\Calpha}</em> rank of a given a.a.
 be the index of its absolute <em>\eql{\Calpha}</em> rank
-(see details in \cite cazals2018multiscale ).
+(see details in \cite cazalsyyyymultiscale ).
 
 
 
@@ -202,7 +202,7 @@ from the fact that a motif is defined upon performing a structural
 alignment on two connected components (from sublevel sets of the CD or
 SFD filtration).  In practice, though, motifs are generally connected
 on the structure, but not on the sequence. See details in the
-companion paper \cite cazals2018multiscale .
+companion paper \cite cazalsyyyymultiscale .
 \sbl_end{remark}
 
 
@@ -210,7 +210,7 @@ companion paper \cite cazals2018multiscale .
 \subsection sec-motifs-assessment Step 4: Filtering structural motifs
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-As detailed in \cite cazals2018multiscale , motifs are filtered in two ways:
+As detailed in \cite cazalsyyyymultiscale , motifs are filtered in two ways:
 
 \li <b>Motif inclusion.</b> A Hasse diagram is used to detect the
 nestedness of motifs.  The Hasse diagram is defined from the partial
@@ -225,7 +225,7 @@ Mann-Whitney), comparing the motifs obtained against random motifs.
 \subsection sec-motifs-iterative-alignment Bonus steps: combined RMSD and seeding iterative alignment
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-As detailed in \cite cazals2018multiscale, motifs can be used to
+As detailed in \cite cazalsyyyymultiscale, motifs can be used to
 compute the edge-weighted \latex{\rmsdcomb} (see
 \sbl_ref_package{Molecular_distances_flexible}).  Additionally,
 structural motifs can be used to seed an iterative aligner (see
@@ -277,8 +277,8 @@ The results of these two bonus calculations are always output.
 \subsection sec-structural-motifs-using-main-spec Main specifications
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-We illustrate how to run the program on one executable, namely sbl-structural-motifs-conformations.exe .
-The other executables are used in the same manner.
+We illustrate how to run the program on one executable since all
+behave in the same manner.
 
 <b>Input.</b> In a nutshell:
 
@@ -301,6 +301,16 @@ ranges and the residue sequence number ranges (examples below).
 \sbl_program_option{--lrmsd-threshold, The \latex{\lrmsd} threshold \eql{\tau}}
 \sbl_program_option{--load-domains, The domains spec file. Domains are defined as residue sequence number ranges. }
 \sbl_end{options}
+
+<p> Example command line for two conformations--launched from the demos directory:
+\verbatim
+sbl-structural-motifs-conformations.exe --dist-threshold 10 --lrmsd-threshold 0.5 --size-diff 5 --allow-incomplete-chains       --pdb-file data/1SVB.pdb --chains A --pdb-file data/1URZ.pdb --chains A --directory-output exple-conformations-cd  -v 2
+\endverbatim
+
+<p> Example command line for two proteins--launched from the demos directory:
+\verbatim
+sbl-structural-motifs-chains-kpax.exe --motif-size 10 --lrmsd-threshold 0.8 --allow-incomplete-chains -p 4 --pdb-file fatcat2003/1FXI.pdb --chains A --pdb-file fatcat2003/1UBQ.pdb --chains A --directory-output exple-proteins-cd -v 2
+\endverbatim
 
 \sbl_begin{remark} If no domains are specified using the --load-domains option,
 the executable searches for a file with the same prefix as the PDB file but with
@@ -375,7 +385,7 @@ text file.  The following call uses \latex{\sblsmotifskpax} and/or
 calculation for each four-tuple:
 
 \verbatim
-sbl-structural-motifs-computer.py -i demos/fatcat-2003-pdb-files -f demos/fatcat-2003-pdb-files/list-pairs-of-structures--fatcat-2003.txt -a three
+sbl-structural-motifs-computer.py -i fatcat2003 -f fatcat2003/fatcat2003--small.txt -a three
 \endverbatim
 
 <p><b>sbl-structural-motifs-analyzer.py.</b></p> The scatter plots for

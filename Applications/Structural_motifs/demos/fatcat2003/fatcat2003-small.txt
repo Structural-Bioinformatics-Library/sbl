@@ -1,0 +1,10 @@
+1FXI.pdb  A  1UBQ.pdb  A
+#1TEN.pdb  A  3HHR.pdb  B
+#3HLA.pdb  B  2RHE.pdb  A
+#2AZA.pdb  A  1PAZ.pdb  A
+#1CEW.pdb  I  1MOL.pdb  A
+#1CID.pdb  A  2RHE.pdb  A
+#1CRL.pdb  A  1EDE.pdb  A
+#2SIM.pdb  A  1NSB.pdb  A # long one
+#1BGE.pdb  B  2GMF.pdb  A
+#1TIE.pdb  A  4FGF.pdb  A

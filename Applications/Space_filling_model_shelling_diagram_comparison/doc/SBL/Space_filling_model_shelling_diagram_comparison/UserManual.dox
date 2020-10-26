@@ -105,7 +105,7 @@ either from a geometric or topological standpoint.
 \section sec-compatch-using Using Compatch: Comparing Two Atom Shelling Forests
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-This section presents the program \latex{\compatchE}.
+This section presents the program \latex{\sblcompatchE}.
 
 \subsection sec-compatch-using-prereqs Prerequisites 
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -299,17 +299,17 @@ This section describes the application's options and file formats.
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 Given the atom shelling trees of two binding patches (XML file
-format), \latex{\compatchE} use the tree-edit-distance based methods to
+format), \latex{\sblcompatchE} use the tree-edit-distance based methods to
 measure their dissimilarity, and also record the optimum
 tree-edit-script (the sequence of tree-edit operations). An example
-run of \latex{\compatchE} is given as follows:
+run of \latex{\sblcompatchE} is given as follows:
 
 \verbatim
 > sbl-compatch.exe --shelling-forest data/1vfb_atom_shelling_tree_A.xml --shelling-forest data/1vfb_atom_shelling_tree_B.xml --comparison-mode g --directory results --verbose --output-prefix --log
 \endverbatim
 
 \sbl_begin{options}
-\sbl_program_options_header{\latex{\compatchE}}
+\sbl_program_options_header{\latex{\sblcompatchE}}
 \sbl_program_option_string{--shelling-forest,XML archive file of an atom shelling forest (one archive for each shelling forest)}
 \sbl_program_option_string{--comparison-mode,t,Comparison of shells\, either geometric (g) or topological (t)}
 \sbl_end{options}
@@ -353,7 +353,7 @@ with the option <em> -l </em>.
 
 <tr><td align="left" colspan="3"><b>General: log file</b></td></tr>
 
-<tr><td>\sbl_embedded_txt{../demos/results/sbl-compatch__f_1vfb_atom_shelling_tree_A__f_1vfb_atom_shelling_tree_B__log.txt, 150}</td> <td> <a HREF="../demos/results/sbl-compatch__f_1vfb_atom_shelling_tree_A__f_1vfb_atom_shelling_tree_B__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \latex{\compatchE} </td></tr>
+<tr><td>\sbl_embedded_txt{../demos/results/sbl-compatch__f_1vfb_atom_shelling_tree_A__f_1vfb_atom_shelling_tree_B__log.txt, 150}</td> <td> <a HREF="../demos/results/sbl-compatch__f_1vfb_atom_shelling_tree_A__f_1vfb_atom_shelling_tree_B__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \latex{\sblcompatchE} </td></tr>
 
 <tr><td align="left" colspan="3"><b>Module shelling forests comparison</b></td></tr>
 

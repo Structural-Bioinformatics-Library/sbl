@@ -32,7 +32,7 @@ or using interval arithmetics.
 
 Having commented above on the decomposition of a union of balls into
 restrictions, it is sufficient to comment on the geometry of a
-restriction. As established in \cite ckl-cvub-11 , a partition of a
+restriction. As established in \cite cazals2011computing , a partition of a
 restriction can be defined using two types of pyramids, as shown on
 Fig. \sbl_ref{fig-vorlume-pyramides, Pyramides}:
 
@@ -46,7 +46,7 @@ the sphere processed.
 
 
 As established using Gauss' divergence theorem, computing the volume
-of a pyramid is easily done from the surface area of its base \cite ckl-cvub-11 ,
+of a pyramid is easily done from the surface area of its base \cite cazals2011computing ,
 be it flat or curvy:
 
 \li For a type I pyramid, whose flat base is bounded by Vononoi

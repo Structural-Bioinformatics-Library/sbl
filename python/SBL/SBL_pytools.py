@@ -1,9 +1,13 @@
+
+
 ## Load as follows
 #from SBL import SBL_pytools
 #from SBL_pytools import SBL_pytools as sblpyt
+# help(sblpyt)
 #
 ## Use as follows
 #sblpyt.find_and_show_images(".png", odir, 50)
+
 
 
 import re  #regular expressions
@@ -15,28 +19,22 @@ import shutil # python 3 only
 import matplotlib.pyplot as plt
 import matplotlib.image as mplimg
 
-
-
-#i################################################################################
-##\sbl_add_package_main_class{MyModule, SBL::SBL_pytools::SBL_pytools ,
-##
-##  Find files, handle directories, display images, etc
-##
-## }
-#i################################################################################
-
 class SBL_pytools:
+
+    @staticmethod
+    def list_directory_content(odir):
+        cmd = "ls %s" % odir
+        ofnames = os.popen(cmd).readlines()
+        print( ("Files in directory %s:" % odir), ofnames)
 
     @staticmethod
     def find_file_in_output_directory(suffix, odir):
 
         cmd = "find %s -name \"*%s\"" % (odir,suffix)
         files = os.popen(cmd).readlines()
-
         if len(files)!=1:
-            print(suffix)
-            print(files)
-            sys.exit(("Expected 1 file but got %d" % len(files)))
+            print("Seeking file in directory ",odir)
+            sys.exit(("Expected 1 file but got %d for suffix %s" % (len(files), suffix)))
         return files[0].rstrip()
 
 
@@ -93,11 +91,11 @@ class SBL_pytools:
     def show_row_n_images(images, size):
         n = len(images)# num figs in the table
         fig, ax = plt.subplots(1, n, figsize=(size,size))
-
         for i in range(0,n):
             ax[i].set_xticks([]); ax[i].set_yticks([])
 
             ax[i].imshow( mplimg.imread( images[i] ) )
+        plt.show()
         print("Figs displayed")
 
 
@@ -108,6 +106,16 @@ class SBL_pytools:
         images = [line.rstrip() for line in lines]
         print("Images:",images)
         SBL_pytools.show_row_n_images(images, osize)
+
+    @staticmethod
+    def show_this_text_file(txt_file):
+        try:
+            lines = open(txt_file).readlines()
+            print( ("\n++Showing file %s" % txt_file) )
+            for line in lines:         print(line.rstrip())
+            print( "--Done\n\n")
+        except ValueError:
+            print( ("File %s not found" % (txt_file)) )
 
     @staticmethod
     def show_text_file(file_suffix, odir):
@@ -141,81 +149,3 @@ class SBL_pytools:
     @staticmethod
     def show_log_file(odir):
         SBL_pytools.show_text_file("log.txt", odir)
-
-
-#i################################################################################
-##\sbl_add_package_main_class{MyModule, SBL::SBL_pytools::SBL_pytools_latex ,
-##
-##  Prepares and compiles a latex report, based on a
-## -- a list of pictures/plots located in a directory
-## -- a template (list of list of pictures/plots) from which a tabular env is created
-##
-## }
-#i################################################################################
-class SBL_pytools_latex:
-
-    @staticmethod
-    def latex_begin():
-        return "\\documentclass{article}\n\\usepackage{graphicx}\n\\usepackage{fullpage}\n\n\n\\begin{document}\n"
-
-    @staticmethod
-    def latex_end():
-        return "\\end{document}\n\n"
-
-    @staticmethod
-    def process_directory_for_pictures(odir, picts_tabular_pattern):
-
-        str = "\\begin{small}\\begin{verbatim}%s\\end{verbatim}\\end{small}\n" % odir
-        str += "\\begin{tabular}{cc}\n"
-
-        for line_pattern in picts_tabular_pattern:
-            # process one line
-            str_incl = ""
-            str_labels = ""
-            for i in range(0, len(line_pattern)):
-
-                pict_name = line_pattern[i]
-                pict_file = SBL_pytools.find_file_in_output_directory(pict_name, odir)
-
-                # last pict: finish line
-                if i == len(line_pattern)-1:
-                    str_incl += "\\includegraphics[width=7cm]{%s}\\\\\n" % pict_file
-                    str_labels += "%s\\\\\n " % pict_name
-
-                    str += str_incl
-                    str += str_labels
-                # expand line
-                else:
-                    str_incl += "\\includegraphics[width=7cm]{%s} & " % pict_file
-                    str_labels += "%s & " % pict_name
-
-
-        # close latex tabular
-        str += "\\end{tabular}\n\n"
-        str += "\\clearpage\n\n"
-        return str
-
-
-
-
-    @staticmethod
-    def tex_report_pictures(report_fname, iodir, picts_tabular_pattern):
-        report_prefix = report_fname
-        if re.match(".tex", report_fname):
-            report_prefix = re.sub(".tex", "", report_fname)
-
-        ofn_tex = "%s/%s.tex" % (iodir, report_prefix)
-        ofn_pdf = "%s/%s.pdf" % (iodir, report_prefix)
-        ofp = open(ofn_tex, "w")
-
-        str  = SBL_pytools_latex.latex_begin()
-        str += SBL_pytools_latex.process_directory_for_pictures(iodir, picts_tabular_pattern)
-        str +=  SBL_pytools_latex.latex_end()
-        ofp.write(str)
-        ofp.close()
-
-        cmd = "pdflatex -quiet -output-directory %s %s" % (iodir,ofn_tex)
-        os.system(cmd)
-        cmd = "okular %s" % ofn_pdf
-        os.system(cmd)
-        return ofn_pdf

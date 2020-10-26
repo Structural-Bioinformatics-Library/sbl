@@ -478,7 +478,7 @@ namespace SBL
 
       typedef T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module<ModuleTraits, Graph, Get_weight> Self;
 
-      //! @}
+
       //! \name Other Types
       //! @{
 
@@ -1217,8 +1217,8 @@ namespace SBL
 	  out_plot << "if(GPVAL_DATA_X_MIN > GPVAL_DATA_Y_MIN) minr = GPVAL_DATA_Y_MIN" << std::endl;
 	  out_plot << "maxr = GPVAL_DATA_X_MAX" << std::endl;
 	  out_plot << "if(GPVAL_DATA_X_MAX < GPVAL_DATA_Y_MAX) maxr = GPVAL_DATA_Y_MAX" << std::endl;
-	  out_plot << "set xrange [minr : maxr]" << std::endl;
-	  out_plot << "set yrange [minr : maxr]" << std::endl;	  
+          out_plot << "set xrange [minr-(maxr-minr)/20 : maxr+(maxr-minr)/20]" << std::endl;
+          out_plot << "set yrange [minr-(maxr-minr)/20 : maxr+(maxr-minr)/20]" << std::endl;
 	  out_plot << "set terminal pdf" << std::endl;
 	  out_plot << "set output \"" << prefix << "_persistence_diagram.pdf\"" << std::endl;
 	  out_plot << "replot x with lines notitle" << std::endl;

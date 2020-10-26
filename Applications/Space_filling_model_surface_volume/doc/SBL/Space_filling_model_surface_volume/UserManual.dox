@@ -21,7 +21,7 @@ accessible models}.  The programs of \vorlumepack compute the surface
 area and the volume of a model defined by a union of balls, following
 the two aforementioned models. The underlying algorithm partitions the
 volume into the restrictions of the balls to their respective Voronoi
-cells \cite ckl-cvub-11 , exploiting properties of the
+cells \cite cazals2011computing , exploiting properties of the
 \sbl_eql{\alpha}-complex of the balls. Two points need to be stressed.
 
 Surface area and volume computations are numerically challenging,
@@ -95,7 +95,7 @@ restriction \sbl_eql{R_i} of the ball as its intersection with its Voronoi
 region, that is \sbl_eql{R_i = V_i \cap B_i}. A restriction is termed \em
 exposed if it contributes to the boundary of the union.
 
-As proved in \cite ckl-cvub-11 and illustrated on Fig.
+As proved in \cite cazals2011computing and illustrated on Fig.
 \sbl_ref{fig-vorlume-restrictions, Restrictions}, it is sufficient to compute
 restrictions to report surfaces and volumes:
 
@@ -138,7 +138,7 @@ weighted circumcenters using interval arithmetic;
 their exact counterparts.
 
 In any case, a surface area or a volume is returned as an interval certified to
-contain the exact unknown value. See \cite ckl-cvub-11 for the typical width of these
+contain the exact unknown value. See \cite cazals2011computing for the typical width of these
 intervals.
 
 \section sec-using-vorlume-pdb Using Vorlume: Computing Surface Area and Volume of a Molecule
@@ -149,7 +149,7 @@ intervals.
 
 
 <b>Input.</b>
-The main input of \latex{\vorlumeEP} is a molecular structure loaded from
+The main input of \latex{\sblvorlumepdb} is a molecular structure loaded from
 a PDB file. In this case, the ESBTL library is used for deducing the
 set of balls corresponding to the molecule. Various options are
 available for tunning the set of balls representing the molecule (see
@@ -159,7 +159,7 @@ of \sbl_eql{1.4 \AA} is added to all atoms to define the
 
 <b>Main options. </b>
 \sbl_begin{options}
-\sbl_program_options_header{\latex{\vorlumeEP}}
+\sbl_program_options_header{\latex{\sblvorlumepdb}}
 \sbl_program_option_string{-f,PDB file of the molecule to coarse grain}
 \sbl_program_option_string{--boundary-viewer,none,create a file for visualizing the boundary arcs with vmd or pymol}
 \sbl_program_option{-E,switch to more exact but longer calculations}
@@ -200,14 +200,14 @@ delivered with the library (in the scripts/vmd directory).
 
 
 <b>Input.</b>
-The main input of \latex{\vorlumeET} is a collection of balls from which the
+The main input of \latex{\sblvorlumetxt} is a collection of balls from which the
 (power) Voronoi diagram will be computed. The file format used is a
 text file listing the balls (x y z radius).
 
 
 <b>Main options. </b>
 \sbl_begin{options}
-\sbl_program_options_header{\latex{\vorlumeET}}
+\sbl_program_options_header{\latex{\sblvorlumetxt}}
 \sbl_program_option_string{-f,file listing the input family of 3D balls}
 \sbl_program_option_string{--boundary-viewer,none,create a file for visualizing the boundary arcs with vmd or pymol}
 \sbl_program_option{-E,switch to more exact but longer calculations}

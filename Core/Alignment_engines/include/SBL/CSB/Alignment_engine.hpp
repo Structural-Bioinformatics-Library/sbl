@@ -169,11 +169,10 @@ namespace SBL
   {
     
     /**
-       \sbl_add_package_main_class{Alignment_engines,T_Alignment_engine,
+       \sbl_add_package_main_class{Alignment_engines, T_Alignment_engine,
        Base engine for making alignments between structures and sequences.,
-
+       Base engine for making alignments between structures and sequences
        \details 
-       
        It provides a generic interface for wrapping existing
        algorithms aligning pairs of sequences or structures. It is
        designed such that it provides all common statistics to both
@@ -299,7 +298,6 @@ namespace SBL
       }
       
       
-      //! @}
       //! \name Attributes
       //! @{
 
@@ -726,7 +724,7 @@ namespace SBL
     {
       for(unsigned i = 0; i < this->get_alignment().size(); i++)
         {
-          if(this->get_alignment()[i].first < 0 || this->get_alignment()[i].first < 0)
+          if(this->get_alignment()[i].first < 0 || this->get_alignment()[i].second < 0)
             continue;
 
           out << this->m_sos_1[this->get_alignment()[i].first].residue_sequence_number()

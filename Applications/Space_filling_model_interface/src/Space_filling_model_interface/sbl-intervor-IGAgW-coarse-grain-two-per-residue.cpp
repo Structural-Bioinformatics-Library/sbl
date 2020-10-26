@@ -4,6 +4,8 @@
 #include <SBL/Models/IGAg_label_traits.hpp>
 #include <SBL/Models/Water_label_traits.hpp>
 
+#include <SBL/CSB/Buried_surface_area_particle_visitor.hpp>
+
 #include "Space_filling_model_interface_traits.hpp"
 #include "Space_filling_model_interface_workflow.hpp"
 
@@ -13,11 +15,14 @@ typedef SBL::Models::Water_label_traits                                         
 typedef Particle_traits_base::Annotator_default                                                    Particle_annotator;
 typedef Particle_traits_base::Pseudo_atom_per_residue_spec_with_flat_infos_two_barycenters_builder Particles_builder;
 
+typedef SBL::CSB::T_BSA_record_pseudoatom<Partner_labels_traits,Particle_traits_base::Particle_type> Particle_BSA_record;
+
 typedef T_Space_filling_model_interface_traits<Particle_traits_base,
 					       Partner_labels_traits,
 					       Mediator_labels_traits,
 					       Particle_annotator,
-					       Particles_builder>           Traits;
+					       Particles_builder,
+					       Particle_BSA_record>           Traits;
 typedef T_Space_filling_model_interface_workflow<Traits>                    Workflow;
 
 int main(int argc, char *argv[])

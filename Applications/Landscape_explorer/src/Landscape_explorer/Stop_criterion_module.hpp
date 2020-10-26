@@ -185,7 +185,8 @@ namespace SBL
       typedef std::set<EL_sample_type*, Is_lower_sample>               EL_sample_set;
 
       //Attributes
-
+      //! \name Attributes
+      //! @{
     private:
 
       //Parameters

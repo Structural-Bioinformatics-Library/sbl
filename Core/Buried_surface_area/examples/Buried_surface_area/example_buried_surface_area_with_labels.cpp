@@ -5,6 +5,8 @@
 #include <SBL/CSB/Buried_surface_area.hpp>
 #include <iostream>
 
+#include <SBL/CSB/Buried_surface_area_particle_visitor.hpp>
+
 
 typedef SBL::Models::T_Atom_with_flat_info_and_annotations_traits<>                       Particle_traits_base;
 typedef SBL::Models::T_Particle_with_system_label_traits<Particle_traits_base, 
@@ -13,7 +15,11 @@ typedef SBL::Models::T_Particle_with_system_label_traits<Particle_traits_base,
 							 SBL::Models::Extra_label_traits> Particle_traits;
 typedef SBL::Models::T_PDB_file_loader<Particle_traits::Molecular_system>                 Molecular_geometry_loader;
 typedef Particle_traits::Annotator_default                                                Particle_annotator;
-typedef SBL::CSB::T_Buried_surface_area_with_labels<Particle_traits>                      Buried_surface_area;
+
+typedef SBL::CSB::T_BSA_record_atomic<SBL::Models::Chain_label_traits,Particle_traits_base::Particle_type> Particle_BSA_record;
+
+typedef SBL::CSB::T_Buried_surface_area_with_labels<Particle_traits,Particle_BSA_record>  Buried_surface_area;
+
 typedef Buried_surface_area::Alpha_complex                                                Alpha_complex;
 typedef Alpha_complex::Triangulation                                                      Triangulation;
 

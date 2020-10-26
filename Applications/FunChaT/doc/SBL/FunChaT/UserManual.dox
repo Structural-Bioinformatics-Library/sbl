@@ -30,7 +30,7 @@ ideally find proteins with the same function.
 These questions are especially challenging when the sequences
 associated with the structures provided have low sequence identity --
 say < 20%.  Our solution to this problem uses the identification of
-structurally conserved motifs, see \cite cazals2018multiscale
+structurally conserved motifs, see \cite cazalsyyyymultiscale
 and  \sbl_ref_package{Structural_motifs}.
 
 <p> In a nutshell, given two proteins, a <em> structural motif</em>
@@ -89,8 +89,8 @@ We build \eql{\calR}, the set of all \sbl_eql{\lrmsd} ratios.
 
 
 \sbl_begin{definition}
-Consider a structure \eql{i \in S} together with a \eql{\lrmsd} ratio \eql{r \in
-\calR}. The parameterized consensus sequence \eql{\pconsSeq{i}{r}} is defined as the sequence
+Consider a structure \eql{i \in S} together with a \eql{\lrmsd} ratio \eql{r \in \calR}. 
+The parameterized consensus sequence \eql{\pconsSeq{i}{r}} is defined as the sequence
 of this structure, into which every amino-acid position not involved
 in any motif with \sbl_eql{\lrmsd} ratio less then \eql{r} is replaced by a gap.
 The set of all parameterized consensus sequences is denoted \eql{\pconsSeq}.
@@ -99,7 +99,8 @@ The set of all parameterized consensus sequences is denoted \eql{\pconsSeq}.
 \sbl_begin_fig{pcs_explained.png, Motifs and PCS for the Rift Valley Fever virus class II fusion protein, fig-pcs, 600}
 
 <b>a)</b>
-The structure of the Rift Valley Fever virus class II fusion protein. Residues that belong to a motif which have a \eql{\lrmsd}} ratio \eql{r \leq 0.8} are displayed as red spheres.
+The structure of the Rift Valley Fever virus class II fusion protein. Residues that belong to a motif 
+which have a \eql{\lrmsd} ratio \eql{r \leq 0.8} are displayed as red spheres.
 
 <b>b)</b>
 The sequence associated to the structure on the left. Residues that belong to a motif which have a \eql{\lrmsd} ratio \eql{r \leq 0.8} are highlighted in red.

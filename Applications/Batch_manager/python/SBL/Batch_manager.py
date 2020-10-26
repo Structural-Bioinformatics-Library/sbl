@@ -7,28 +7,28 @@ All rights reserved.
 This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
 Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
 to use this file for non-commercial research purposes only.
-This file remains at your institution and is not published, distributed, 
+This file remains at your institution and is not published, distributed,
 or otherwise transferred or made available to other than institution employees
 and students involved in research under your supervision.
 
-NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE.
 PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
 
-This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
-Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+This file is provided "as is" and user undertakes to use the file on its own and entire liability.
+Any express or implied warranties, including, but not limited to, the implied warranties of merchantability
 and fitness for a particular purpose are disclaimed.
 
-You should have received a copy of the license along with SBL (see LICENSE.txt). 
+You should have received a copy of the license along with SBL (see LICENSE.txt).
 If not, see <http://sbl.inria.fr/license>
 
-Author(s)     : Frederic Cazals <Frederic.Cazals@inria.fr> 
+Author(s)     : Frederic Cazals <Frederic.Cazals@inria.fr>
                 Tom Dreyfus <Tom.Dreyfus@inria.fr>
-              
+
 """
 #regular expressions
 import re
 
-#system dependent 
+#system dependent
 import sys
 
 #os depedent
@@ -83,9 +83,9 @@ class BM_Dataset:
         def get_directory(self):
 
                 return self.directory
-                        
 
-        ##\brief Add a file name to this dataset. 
+
+        ##\brief Add a file name to this dataset.
         ##\details The file must exist.
         def _add_data(self, file_name):
 
@@ -98,11 +98,11 @@ class BM_Dataset:
         ##Add all file names in an input directory matching the input regular expression (default is all) with a possible recursive rule (default is False).
         ##\details The directory must exist.
         def _load_from_directory_recursive(self, directory, file_name_re, recursive):
-                                      
+
                 for item in os.listdir(self.directory):
                         if os.path.isfile(os.path.join(directory, item)):
                                 if re.search(file_name_re, item):
-                                        self._add_data(directory + "/" + item)  
+                                        self._add_data(directory + "/" + item)
                         elif recursive and os.path.isdir(os.path.join(directory, item)):
                                 self._load_from_directory_recursive(os.path.join(directory, item), file_name_re, recursive)
 
@@ -121,16 +121,16 @@ class BM_Dataset:
                 if not isinstance(recursive, bool):
                         print("Error at BM_Dataset::load_from_directory Entry is not a boolean")
                         exit(1)
-                                      
+
                 self.directory = os.path.abspath(directory)
                 self._load_from_directory_recursive(self.directory, file_name_re, recursive)
 
         ##Remove all the file names matching the regular expression (default is all).
-        def remove_data(self, file_name_re = ".*"):   
+        def remove_data(self, file_name_re = ".*"):
 
                 if not isinstance(file_name_re, str):
                         print("Error at BM_Dataset::remove_data Entry is not a regular expression")
-                        exit(1)  
+                        exit(1)
 
                 is_done = False
                 while not is_done:
@@ -147,16 +147,17 @@ class BM_Dataset:
 
                 if not isinstance(file_name_re, str):
                         print("Error at BM_Dataset::get_data Entry is not a regular expression")
-                        exit(1)  
+                        exit(1)
 
                 file_names = []
                 for file_name in self.file_names:
                         file_name_rem = re.search(file_name_re, file_name)
                         if file_name_rem:
                                 file_names.append(file_name)
-  
+
                 return file_names
-        
+
+        ##get_tuple_data
         def get_tuple_data(self, common_regex, regexs, general_regex = None):
 
                 #For each regex, get the candidates in the dataset
@@ -211,11 +212,11 @@ class BM_Dataset:
                                                         exit(1)
                                         if not found_file:
                                                 print("Error at BM_Dataset::get_tuple_data: cannot build a tuple with the expected arity, %d file did not match common regex" % i)
-                                                        
+
                                 tuples.append(file_tuple)
 
                 return tuples
-        
+
         ## @}
 
 
@@ -247,7 +248,7 @@ class BM_Database:
 
                 if not isinstance(dataset, BM_Dataset):
                         print("Error at BM_Database::add_dataset Entry is not a dataset")
-                        exit(1)  
+                        exit(1)
 
                 self.datasets.append(dataset)
 
@@ -265,7 +266,7 @@ class BM_Database:
                 if not isinstance(recursion_level, int):
                         print("Error at M_Database::add_datasets_from_directory Entry is not an integer")
                         exit(1)
-                                  
+
                 dir_to_files = []
                 for (dir_path, dir_names, file_names) in os.walk(directory):
                         i = 0
@@ -279,11 +280,11 @@ class BM_Database:
                                         top_dir += top_dir_rem.group(1) + "/"
                                         top_dir_rem = re.search(r'^/?([^/]+)(/?.*)', top_dir_rem.group(2))
                                         i += 1
-                                
+
                         if i == recursion_level + 1:
                                 index = 0
                                 for dir_to_file in dir_to_files:
-                                        if top_dir == dir_to_file[0]: 
+                                        if top_dir == dir_to_file[0]:
                                                 break
                                         index += 1
                                 if index == len(dir_to_files):
@@ -309,8 +310,8 @@ class BM_Database:
         ## @}
 
 
-##\sbl_add_package_internal_class{Batch_manager, 
-##                             \class SBL::Batch_manager::BM_Dataset_association_rules 
+##\sbl_add_package_internal_class{Batch_manager,
+##                             \class SBL::Batch_manager::BM_Dataset_association_rules
 ##                             \brief Associate a rule between files of a dataset.
 ##                       }
 class BM_Dataset_association_rules:
@@ -320,7 +321,7 @@ class BM_Dataset_association_rules:
 
         ##Initialize an empty association rule.
         def __init__(self):
-                
+
                 #set of modes of associations
                 self.association_mode_list = []
 
@@ -337,7 +338,7 @@ class BM_Dataset_association_rules:
                 if association_mode not in ('none', 'unary', 'combinatorial', 'cartesian-product'):
                         print("Error at BM_Dataset_association_rules::set_association_mode Unknown association mode: " + association_mode)
                         exit(1)
-                        
+
                 self.association_mode_list.append(association_mode)
 
         #Set the regular expressions corresponding to the association mode.
@@ -354,17 +355,17 @@ class BM_Dataset_association_rules:
 
         #Add the null association
         def _add_none_association(self):
-                
+
                 self._add_rule("none", 0)
 
         #From a line of the specification file, find the regular expression corresponding to the unary mode.
         def _add_unary_association(self):
-                
+
                 self._add_rule("unary", 1)
 
         #From a line of the specification file, find the regular expression corresponding to the combinatorial mode.
         def _add_combinatorial_association(self, arity):
-                
+
                 self._add_rule("combinatorial", arity)
 
         #From a line of the specification file, find the regular expressions corresponding to the cartesian-product mode.
@@ -393,12 +394,12 @@ class BM_Dataset_association_rules:
                 else:
                         print("Error at BM_Dataset_association_rules::_add_association_from_line Unknown association mode: "  + association_rem.group(1))
                         exit(1)
-                        
+
 
         ## @}
         ## \name Building Files Tuples
         ## @{
-        
+
         #Return the list of tuples of files in the dataset matching the unary rule.
         def _build_input_files_tuples_from_unary_rule(self, dataset, regular_expressions):
 
@@ -409,9 +410,9 @@ class BM_Dataset_association_rules:
                                 tuples.append([file_name])
                 else:
                         tuples.extend(dataset.get_tuple_data(regular_expressions[0][0], regular_expressions[0][1:]))
-                        
+
                 return tuples
-        
+
         #Return the list of tuples of files in the dataset matching the combinatorial rule.
         def _build_files_tuples_combinatorially(self, arity, tuples_base, tuples, index = 0, files_tuple = []):
 
@@ -429,8 +430,8 @@ class BM_Dataset_association_rules:
                                                 self._build_files_tuples_combinatorially(arity, tuples_base, tuples, i + 1, files_tuple)
                                         for j in range(len(tuples_base[i])):
                                                 files_tuple.pop()
-                                
-        
+
+
         #Return the list of tuples of files in the dataset matching the unary rule.
         def _build_input_files_tuples_from_combinatorial_rule(self, arity, dataset, regular_expressions):
 
@@ -446,20 +447,20 @@ class BM_Dataset_association_rules:
                 #build tuples of files of arity n over k options such that one tuple is (f11, ..., f1k, f21, ..., f2k, ..., fn1, ..., fnk)
                 self._build_files_tuples_combinatorially(int(arity), tuples_base, tuples)
                 return tuples
-        
+
         #Return the list of tuples of files in the dataset matching the cartesian-product rule.
         def _build_files_tuples_recursively(self, arity, tuples_base, tuples, general_regex, index = 0, files_tuple = []):
 
                 if len(tuples_base) > 0:
 
-                        #Make the cartesian product. To do so, I need to take 
+                        #Make the cartesian product. To do so, I need to take
                         for i in range(len(tuples_base[index])):
 
                                 #If the general_regex is set, try to find the general regex value
                                 if general_regex:
-                                        
+
                                         rem_gen = re.search("(" + general_regex + ")", tuples_base[index][i][0])
-                                        
+
                                         #If none, pass this IFO
                                         if not rem_gen:
                                                 continue
@@ -481,7 +482,7 @@ class BM_Dataset_association_rules:
                                         if not valid_tuple:
                                                 continue
 
-                                                                                                
+
                                 files_tuple.extend(tuples_base[index][i])
                                 if len(files_tuple) == arity:
                                         obj = []
@@ -498,10 +499,10 @@ class BM_Dataset_association_rules:
                                                 self._build_files_tuples_recursively(arity, tuples_base, tuples, value_gen, index + 1, files_tuple)
                                         else:
                                                 self._build_files_tuples_recursively(arity, tuples_base, tuples, None, index + 1, files_tuple)
-                                                
+
                                 for j in range(len(tuples_base[index][i])):
-                                        files_tuple.pop()                                    
-        
+                                        files_tuple.pop()
+
         #Return the list of tuples of files in the dataset matching the cartesian-product rule.
         def _build_input_files_tuples_from_cartesian_product_rule(self, arity, dataset, regular_expressions, general_regex):
 
@@ -518,7 +519,7 @@ class BM_Dataset_association_rules:
                 #generate, we match the first file with the general
                 #regex, and then authorize only matching files to be
                 #added. If not matching, we pass to the next item.
-                
+
                 tuples_base = []
                 for i in range(len(regular_expressions)):
                         if len(regular_expressions[i]) == 1:
@@ -532,8 +533,8 @@ class BM_Dataset_association_rules:
                 tuples = []
                 #build tuples of files of arity n over k options such that one tuple is (f11, ..., f1k, f21, ..., f2k, ..., fn1, ..., fnk)
                 self._build_files_tuples_recursively(int(arity), tuples_base, tuples, general_regex)
-                return tuples                                        
-                
+                return tuples
+
         ##Return the list of tuples of files in the dataset matching the association rules.
         def build_input_files_tuples(self, IFO_regexs, general_regex, dataset):
 
@@ -546,7 +547,7 @@ class BM_Dataset_association_rules:
                         if self.association_mode_list[i] in ('none'):
                                 if len(IFO_regexs) > 0:
                                         print("Error at BM_Dataset_association_rules::build_input_files_tuples none rule but arity is: %d" % len(IFO_regexs))
-                                        exit(1)                               
+                                        exit(1)
                                 tuples.append([])
 
                         if self.association_mode_list[i] in ('unary'):
@@ -562,7 +563,7 @@ class BM_Dataset_association_rules:
                                 if len(IFO_regexs[0]) == 1:
                                         ar = int(self.arity[i])
                                 else:
-                                        ar = int(self.arity[i])*(len(IFO_regexs[0]) - 1) 
+                                        ar = int(self.arity[i])*(len(IFO_regexs[0]) - 1)
                                 tuples.extend(self._build_input_files_tuples_from_combinatorial_rule(ar, dataset, IFO_regexs))
 
                         elif self.association_mode_list[i] in ('cartesian-product'):
@@ -638,7 +639,7 @@ class BM_Run_specification_tuple:
         ## \name Options Management
         ## @{
 
-        ##\brief Add the option name for an input option with a given value. 
+        ##\brief Add the option name for an input option with a given value.
         ##\details If no value is given, it is an implicit value (for example, a boolean). Note that the object itself is returned such that it is possible to add multiple options in one instruction.
         def add_option(self, name, value = ""):
                 if value == "":
@@ -648,7 +649,7 @@ class BM_Run_specification_tuple:
 
                 return self
 
-        ##\brief Add the option name for an input file option with the path to a file. 
+        ##\brief Add the option name for an input file option with the path to a file.
         ##\details The path is converted to an absolute path when stored. Note that the object itself is returned such that it is possible to add multiple options in one instruction.
         def add_file_option(self, name, value = ""):
                 self.nvp_list.append([name, os.path.abspath(value)])
@@ -656,7 +657,7 @@ class BM_Run_specification_tuple:
 
         ##Create the command line corresponding to the specified run.
         def build_run_command(self):
-                
+
                 cmd = self.executable_path
                 for nvp in self.nvp_list:
                         if len(nvp[0]) == 1:
@@ -709,7 +710,7 @@ class BM_Run_specification_ensemble:
                 if not isinstance(run_specification, BM_Run_specification_tuple):
                         print("Error at BM_Run_specification_ensemble::add_run_specification Input is not a run specification tuple type")
                         exit(1)
-                self.run_specification_tuples.append(run_specification)             
+                self.run_specification_tuples.append(run_specification)
 
 
         ##Return the lists of nvp options corresponding to all runs
@@ -717,7 +718,7 @@ class BM_Run_specification_ensemble:
                 nvps = []
                 for run_specification in  self.run_specification_tuples:
                         nvps.append(run_specification.get_run_options())
-                
+
                 return nvps
 
         ##Get the executable path. If there is no run, returns an empty string.
@@ -727,14 +728,14 @@ class BM_Run_specification_ensemble:
                         return self.run_specification_tuples[0].executable_path
                 else:
                         return ""
-        
+
         ##Build all the run commands from the list of specifications, and return them as a list.
         def build_run_commands(self):
-                
+
                 cmds = []
                 for run_specification in  self.run_specification_tuples:
                         cmds.append(run_specification.build_run_command())
-                return cmds   
+                return cmds
 
         ##\brief Start all the runs in the list.
         ##\details Each run is started in the output directory. The
@@ -746,11 +747,11 @@ class BM_Run_specification_ensemble:
         ##identifying the instance number is added to the output data
         ##name.
         def run(self, output_directory, nb_instances = 1):
-                
+
                 if not os.path.isdir(output_directory):
                         os.system("mkdir -p " + output_directory)
                 cwd = os.path.abspath(os.getcwd())
-                os.chdir(output_directory)           
+                os.chdir(output_directory)
                 for run_specification in  self.run_specification_tuples:
                         print("Running : " + run_specification.build_run_command() )
                         for i in range(nb_instances):
@@ -770,7 +771,7 @@ class BM_Run_specification_ensemble:
                                                 elif os.path.isfile(output_directory + "/tmp_batch/" + item):
                                                         file_name_with_ext_rem = re.search(r'^(.+)\.(\w+)$', item)
                                                         os.system("mv %s/%s/%s %s/%s_instance_%d.%s" % (output_directory, "tmp_batch", item, output_directory, file_name_with_ext_rem.group(1), i,  file_name_with_ext_rem.group(2)))
-                                                        
+
                                         os.chdir(output_directory)
                                         os.system("rm -rf " + output_directory + "/tmp_batch")
                 os.chdir(cwd)
@@ -782,7 +783,7 @@ class BM_Run_specification_ensemble:
 ##\sbl_add_package_internal_class{Batch_manager,
 ##                             \class SBL::Batch_manager::BM_NFO_set
 ##                             \brief Set of non-file options with multiple values.
-##                     
+##
 ##                             \details This data structure provides the method get_options_list allowing to return all possible combination of non-file options for a run.
 ##                       }
 class BM_NFO_set:
@@ -851,7 +852,7 @@ class BM_NFO_set:
                                 if enum_rem:
                                         L.append(enum_rem.group(1))
                                         enum_str = enum_rem.group(2)
-                                        
+
                                 else:
                                         enum_rem = re.search(r'(%s)' % regex, enum_str)
                                         #if found it is the last element of the enumeration
@@ -892,12 +893,12 @@ class BM_NFO_set:
                 else:
                         print("Error at BM_NFO_set::_add_option_from_string Bad NFO syntax : %s" % string)
                         exit(1)
-                        
-                                
+
+
 
         ##\cond INTERNAL_PUBLIC_METHODS
 
-        ##Recursive method for creating all possible tuples involving all the options. 
+        ##Recursive method for creating all possible tuples involving all the options.
         def _get_options_list_recursive(self, options_list, index_options, index_couple, options = []):
 
                 if index_options == len(self.option_names) and index_couple == len(self.coupled_options):
@@ -964,21 +965,21 @@ class BM_IFO_set:
                 self.option_names = []
 
                 self.option_regexs = []
-                
+
                 self.options_list = []
 
                 self.general_regex = None
-       
+
         ##\endcond
 
         ## @}
         ## \name Options Management
         ## @{
-        
+
         def _set_regular_expression(self, regex):
 
                 self.general_regex = regex
-                
+
         ##Add the name of an option into the list and the regex represented the list of files (default is all files).
         def _add_tuple_option(self, names, common_regex, regexs):
 
@@ -1009,7 +1010,7 @@ class BM_IFO_set:
         ##\brief From the input dataset and association rules, create the tuples of files.
         ##\details Note that the number of option names determine the arity, i.e the size of a tuple of input files.
         def build_options_list(self, dataset, association_rules):
-                
+
                 self.options_list = []
                 files_tuples = association_rules.build_input_files_tuples(self.option_regexs, self.general_regex, dataset)
                 if len(files_tuples) == 0 or len(files_tuples[0]) == 0:
@@ -1115,7 +1116,7 @@ class BM_Batch:
                 self.dataset.load_from_directory(directory, file_name_re, recursive)
 
         ##\brief Check that the loaded specification is correct.
-        ##\details In particular, it checks that the IFO and the IFO assoc rule match. 
+        ##\details In particular, it checks that the IFO and the IFO assoc rule match.
         def check_specification(self):
 
                 nb_ifo = len(self.IFO.option_names)
@@ -1130,17 +1131,17 @@ class BM_Batch:
                         return False
 
                 rule = self.association_rules.association_mode_list[0]
-                
+
                 if rule == "none" and nb_ifo > 0:
                         print("Warning at BM_Batch::check_specification : none IFO association rule specified but %d input IFO provided !" % nb_ifo)
                         return False
-                
+
                 if rule == "unary" and nb_ifo != 1:
                         print("Warning at BM_Batch::check_specification : unary IFO association rule specified but %d input IFO provided !" % nb_ifo)
                         return False
-                        
+
                 return True
-                
+
 
         ##\brief Load the specification of the runs from a specification file.
         ##\details The specification file is parsed and four keywords
@@ -1226,7 +1227,7 @@ class BM_Batch:
         def build_run_commands(self):
 
                 if not self.is_built:
-                        
+
                         print("Building the batch for %s..." % os.path.basename(self.executable_path))
 
                         if len(self.IFO.get_options_list()) == 0:
@@ -1236,7 +1237,7 @@ class BM_Batch:
 
                         if len(self.IFO.get_options_list()) == 0:
                                 self.IFO.options_list.append([])
-                                
+
                         for IFO_options in self.IFO.get_options_list():
                                 for NFO_options in self.NFO.get_options_list():
                                         run_spec_tuple = BM_Run_specification_tuple()
@@ -1250,7 +1251,7 @@ class BM_Batch:
 
                 return self.run_specifications.build_run_commands()
 
-        ##\brief Split the batch such that each new batch is invariant w.r.t the IFO. 
+        ##\brief Split the batch such that each new batch is invariant w.r.t the IFO.
         ##\details Note that it builds also the run specifications of
         ##the new batches. Note also that the run specifications
         ##manually added to the batch will remain in the current
@@ -1284,7 +1285,7 @@ class BM_Batch:
 
                 return batches
 
-        ##\brief Split the batch such that each new batch is invariant w.r.t the NFO. 
+        ##\brief Split the batch such that each new batch is invariant w.r.t the NFO.
         ##\details Note that it builds also the run specifications of
         ##the new batches. Note also that the run specifications
         ##manually added to the batch will remain in the current
@@ -1331,7 +1332,7 @@ class BM_Batch:
 
                 return batches
 
-        ##\brief Split the batch such that the new batch is invariant w.r.t the input NFO name. 
+        ##\brief Split the batch such that the new batch is invariant w.r.t the input NFO name.
         ##\details Note that it builds also the run specifications of
         ##the new batches. Note also that the run specifications
         ##manually added to the batch will remain in the current
@@ -1362,14 +1363,14 @@ class BM_Batch:
                                                 for IFO_options in self.IFO.get_options_list():
                                                         batches_dict[key].IFO.add_option_from_nvp_list(IFO_options)
                                         batches_dict[key].NFO.add_option_from_nvp_list(NFO_options)
-                        
+
                 batches = []
                 for key in batches_dict.keys():
                         batches.append(batches_dict[key])
                         batches[-1].build_run_commands()
                 return batches
 
-        ##\brief Split the batch such that the new batch is invariant w.r.t the input IFO name. 
+        ##\brief Split the batch such that the new batch is invariant w.r.t the input IFO name.
         ##\details Note that it builds also the run specifications of
         ##the new batches. Note also that the run specifications
         ##manually added to the batch will remain in the current
@@ -1396,7 +1397,7 @@ class BM_Batch:
                                 batches_dict[key].output_directory = "%s-%s%s" % (self.output_directory, option_name, short_file_rem.group(1))
                                 for NFO_options in self.NFO.get_options_list():
                                         batches_dict[key].NFO.add_option_from_nvp_list(NFO_options)
-                        
+
                         batches_dict[key].IFO.add_option_from_nvp_list(IFO_options)
 
                 batches = []
@@ -1405,7 +1406,7 @@ class BM_Batch:
                         batches[-1].build_run_commands()
                 return batches
 
-        ##\brief Split the batch such that the new batch is invariant w.r.t the input option. 
+        ##\brief Split the batch such that the new batch is invariant w.r.t the input option.
         ##\details Note that it builds also the run specifications of
         ##the new batches. Note also that the run specifications
         ##manually added to the batch will remain in the current
@@ -1425,11 +1426,11 @@ class BM_Batch:
                 elif len(option_names) > 1:
                         batches = []
                         name = option_names.pop()
-                        for batch in self.split_per_selected_option(name):   
+                        for batch in self.split_per_selected_option(name):
                                 batches.extend(batch.split_per_selected_options(option_names))
                         option_names.append(name)
                         return batches
-                        
+
                 else:
                         return [self]
 
@@ -1448,7 +1449,7 @@ class BM_Batch:
 
         ##\brief Sets a prefix for the output directory where the runs of the batch are run.
         ##\details Useful if the user wishes that the batch directories are created in a different
-        ##directory than the current one. 
+        ##directory than the current one.
         def set_output_directory_prefix(self, prefix):
 
                 self.output_directory_prefix = prefix
@@ -1456,7 +1457,7 @@ class BM_Batch:
         ##\brief Sets the output directory, where the runs of the batch are run.
         ##\details As a result, all the outputs from the executable should be written
         ##in the specified directory. Use set_output_directory_prefix for running batches in different
-        ##directories but from a different root than the current directory. 
+        ##directories but from a different root than the current directory.
         def set_output_directory(self, output_directory):
 
                 self.output_directory = output_directory
@@ -1475,7 +1476,7 @@ class BM_Batch:
 
                 if not self.is_built:
                         self.build_run_commands()
-                        
+
                 for cmd in self.run_specifications.build_run_commands():
                         print(cmd)
                 print("")
@@ -1485,7 +1486,7 @@ class BM_Batch:
 
                 if not self.is_built:
                         self.build_run_commands()
-                        
+
                 return self.run_specifications.get_lists_of_run_options()
 
         ##\brief Does the runs nb_instances times
@@ -1494,12 +1495,12 @@ class BM_Batch:
                 if not self.is_built:
                         self.build_run_commands()
 
-                self.run_specifications.run(self.output_directory_prefix + "/" + self.output_directory, nb_instances)       
+                self.run_specifications.run(self.output_directory_prefix + "/" + self.output_directory, nb_instances)
 
         ##\brief Synonym of run, but the number of instances has no default value.
         def repeat(self, nb_instances):
                 self.run(nb_instances)
-        
+
 
         ##\brief Make one file per execution instead of runnning them.
         ##\details Usefull when using another system for executing all the run.

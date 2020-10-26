@@ -44,8 +44,8 @@ In this context, this package provides two algorithms:
 \subsection emd-intro-emd Earth Mover Distance
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-We consider two sets of nodes, namely the <em>source nodes</em> \eql{\nodesS
-= \\{ \nodesource{i} \\}_{i=1,\dots, n_s}}, and the <em>demand nodes</em>
+We consider two sets of nodes, namely the <em>source nodes</em> 
+\eql{\nodesS = \\{ \nodesource{i} \\}_{i=1,\dots, n_s}}, and the <em>demand nodes</em>
 \eql{\nodesD = \\{ \nodedemand{j} \\}_{j=1,\dots, n_d}} respectively. We
 assume that these nodes are embedded in some metric space \eql{\calC}, and
 denote \eql{\dCalC(\cdot, \cdot)} a metric in this space.
@@ -166,8 +166,8 @@ maximum total cost of any admissible flow as
 C_{max} = \sum_{j=1,\dots,n_d} \dbasinw \max_{i=1,\dots,n_s} \cij.
 \f}
 
-Consider an upper bound \eql{C \leq C_{max}}, and an upper bound \eql{0 \leq M
-\leq n_s\times n_d} on the number of edges which carry non null flow.
+Consider an upper bound \eql{C \leq C_{max}}, and an upper bound 
+\eql{0 \leq M \leq n_s\times n_d} on the number of edges which carry non null flow.
 Denote \eql{\mathcal{H}} and \eql{\mathcal{H'}} the set of all connected
 subgraphs of \eql{G_S} and \eql{G_D}, respectively.
 Problem \sbl_latex{\pbemdccc} is defined as follows:
@@ -208,11 +208,22 @@ Eq. (\ref emd-eq-emd-lp) has polynomial complexity \cite karmarkar1984new . Prac
 one from the Computational Geometry Algorithms Library \cite cgal , <a
 href="http://sourceforge.net/projects/lpsolve/">lp_solve</a>, the <a
 href="http://www-304.ibm.com/ibm/university/academic/pub/page/ban_ilog_programming">CPLEX</a>
-solver from IBM, etc. The algorithm used in this package is <a
-href="http://sourceforge.net/projects/lpsolve/">lp_solve</a>, which
-take as input the <a
-href="https://en.wikipedia.org/wiki/MPS_%28format%29">MPS file
-format</a>.
+solver from IBM, etc. 
+
+
+This package currently proposes two options to solve the LP problems of Eq. \ref emd-eq-emd-lp :
+
+\li  <a href="http://sourceforge.net/projects/lpsolve/">lp_solve</a>, 
+which is called with a <a href="https://en.wikipedia.org/wiki/MPS_%28format%29">MPS file</a> as input.
+
+\li <a HREF="https://github.com/coin-or/Clp"> Clp</a>, 
+which is called with a <a href="https://www.ibm.com/support/knowledgecenter/SSSA5P_12.9.0/ilog.odms.cplex.help/CPLEX/FileFormats/topics/LP.html"> LP file</a> as input.
+
+\sbl_begin{remark} The choice of the solver is done via the
+option <em>--lp-solver</em> (values: lp_solve, clp) of the programs
+provided by this package, see below.  
+\sbl_end{remark}
+
 
 
 In the following, the algorithm solving the linear program of
@@ -290,9 +301,7 @@ respectively geared towards the flow and the cost:
 \f{equation}{
 \begin{cases}
 \ratiosymFlow =
-\frac{ \min(\flowAemdccc(A, B), \flowAemdccc(B, A)) }
-{
-\max(\flowAemdccc(A, B), \flowAemdccc(B, A))}
+\frac{ \min(\flowAemdccc(A, B), \flowAemdccc(B, A)) }{\max(\flowAemdccc(A, B), \flowAemdccc(B, A))}
 ,\\ \\
 \ratiosymCost =
 \frac{ \min(\costAemdccc(A, B), \costAemdccc(B, A)) }
@@ -541,6 +550,12 @@ The main options are:
 \sbl_begin{options}
 \sbl_program_option_string{--points-file, Input points as D-dimensional points -- passed twice} 
 \sbl_program_option_string{--weights-file, Input weights -- passed twice}
+\sbl_end{options}
+
+<b>Main option for the LP program used by EMD. </b>
+One needs to specify the linear solver used:
+\sbl_begin{options}
+\sbl_program_option_string{--lp-solver, Linear solver used; options are:  lp_solve or clp}
 \sbl_end{options}
 
 

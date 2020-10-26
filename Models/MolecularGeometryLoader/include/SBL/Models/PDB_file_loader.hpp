@@ -96,7 +96,7 @@ namespace SBL
     /**
        \sbl_add_loader{MolecularGeometryLoader, T_PDB_file_loader,
        Loader for one or more PDB files\, even listed in a file.,
-
+       Loader for one or more PDB files\, even listed in a file.
        \details The different options are:
 
        \li Load of one\, n or a list of PDB files\,
@@ -943,9 +943,13 @@ namespace SBL
       if(Self::s_file_name_list.compare("") != 0)
 	prefix_oss << this->get_output_prefix(Self::s_file_name_list);
       else
-	for(unsigned i = 0; i < Self::s_file_names.size(); i++)
+	for(unsigned i = 0; i < Self::s_file_names.size(); i++){
 	  prefix_oss << this->get_output_prefix(Self::s_file_names[i]);
-	      
+	  // xfc: added for for project on Multiple Interface String  Alignment MISA
+	  if  (get_loaded_chains(i) != "")
+	    prefix_oss << "_loaded_chains_" + get_loaded_chains(i) + "_";
+	  }
+
       if(Self::s_no_load_water)
 	prefix_oss << "_no_water_";
       if(Self::s_load_hetatms)
@@ -1101,12 +1105,10 @@ namespace SBL
 
       for(unsigned i = 0; i < this->get_number_of_loaded_geometric_models(); i++)
 	{
-	  out << "-- file " << (i+1) << ":" << std::endl;
+	  out << "-- file " << (i+1) << " " << Self::s_file_names[i] << ":" << std::endl;
       	  out << "-- -- Number of models: " << (*this->m_systems[i])[0].number_of_models() << std::endl;
       	  out << "-- -- Number of loaded atoms: "
-	      << std::distance
-	    (this->get_geometric_model(i).atoms_begin(),
-	     this->get_geometric_model(i).atoms_end())
+	      << std::distance(this->get_geometric_model(i).atoms_begin(),  this->get_geometric_model(i).atoms_end())
 	      << std::endl;
       	  out << "-- -- Number of loaded SS bonds: " << (*this->m_systems[i])[0].number_of_ss_bonds() << std::endl;
 

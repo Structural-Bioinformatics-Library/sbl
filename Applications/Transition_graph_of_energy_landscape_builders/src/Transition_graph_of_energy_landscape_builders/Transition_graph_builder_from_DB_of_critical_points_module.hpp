@@ -85,7 +85,8 @@ namespace SBL
       typedef SBL::CADS::Union_find_default                                              Union_find;
       
       //Attributes
-
+      //! \name Attributes
+      //! @{
     private:
 
       //Input minima
@@ -525,10 +526,14 @@ namespace SBL
 		  Transition_graph_traits::add_transition_state(mtv_map[edges[i].first], mtv_map[edges[i].second], sample, G);
 		else
 		  {
-		    std::cerr << "Warning: found transition lower than incident minima !" << std::endl;
-		    std::cerr << "min " << edges[i].first  << ": " << SBL::Models::T_Conformation_traits<EL_sample_rep>::get_height(G[mtv_map[edges[i].first]]) << std::endl;
-		    std::cerr << "min " << edges[i].second << ": " << SBL::Models::T_Conformation_traits<EL_sample_rep>::get_height(G[mtv_map[edges[i].second]]) << std::endl;
+		    std::cerr << "Warning: ignoring transition lower than incident minimum(a) !" << std::endl;
+		    std::cerr << "min of index " << edges[i].first  << ": " << SBL::Models::T_Conformation_traits<EL_sample_rep>::get_height(G[mtv_map[edges[i].first]]) << std::endl;
+		    std::cerr << "min of index " << edges[i].second << ": " << SBL::Models::T_Conformation_traits<EL_sample_rep>::get_height(G[mtv_map[edges[i].second]]) << std::endl;
 		    std::cerr << "ts :" << SBL::Models::T_Conformation_traits<EL_sample_rep>::get_height(sample) << std::endl;
+		    double ts_min_1 = SBL::Models::T_Conformation_traits<EL_sample_rep>::get_height(sample)-SBL::Models::T_Conformation_traits<EL_sample_rep>::get_height(G[mtv_map[edges[i].first]]);
+		    double ts_min_2 = SBL::Models::T_Conformation_traits<EL_sample_rep>::get_height(sample)-SBL::Models::T_Conformation_traits<EL_sample_rep>::get_height(G[mtv_map[edges[i].second]]);
+		    std::cerr << "ts-min1:" << ts_min_1 << std::endl;
+		    std::cerr << "ts-min2:" << ts_min_2 << std::endl;
 		  }
 	      }
 	  }

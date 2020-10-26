@@ -83,7 +83,7 @@ namespace SBL
     /**
        \sbl_add_module{Alignment_engines, T_Alignment_structures_module,
        Module which computes a pairwise alignment of two structures,
-     
+       Module which computes a pairwise alignment of two structures. 
        }
     */
 

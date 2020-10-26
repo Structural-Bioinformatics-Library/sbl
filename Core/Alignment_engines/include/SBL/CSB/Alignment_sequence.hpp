@@ -24,7 +24,7 @@
 // Contact       : sbl-contact@inria.fr
 //                
 //
-#ifndef _SBL_SCB_ALIGNMENT_SEQUENCE_HPP_
+#ifndef _SBL_CSB_ALIGNMENT_SEQUENCE_HPP_
 #define _SBL_CSB_ALIGNMENT_SEQUENCE_HPP_
 
 /**
@@ -63,7 +63,7 @@ namespace SBL
     /**
        \sbl_add_package_internal_class{Alignment_engines,T_Alignment_residue,
        Representation of a residue in the alignement engines,
-
+       Representation of a residue in the alignement engines
        \details Representation of a residue in the alignement engines.
 
        \tparam ResidueBase Base representation of a residue\, e.g from ESBTL
@@ -189,9 +189,8 @@ namespace SBL
     /**
        \sbl_add_package_internal_class{Alignment_engines,T_Alignment_sequence,
        Representation of a sequence of residues in the alignement engines,
-
+       Representation of a sequence of residues in the alignement engines
        \details Representation of a sequence of residues in the alignement engines.
-
        \tparam ResidueBase Base representation of a residue\, e.g from ESBTL
        }
     */

@@ -59,17 +59,17 @@ programs in a shell using the completion.
 
 \li Second, the name after <em>sbl-</em> corresponds to the generic
 name of the application: all the programs starting with this same
-prefix solve the same problem. For example \latex{\vorlumeET} and
-\latex{\vorlumeEP} compute the surface area and the volume of the
+prefix solve the same problem. For example \latex{\sblvorlumetxt} and
+\latex{\sblvorlumepdb} compute the surface area and the volume of the
 input.
 
 \li Third, the suffix indicates for which C++ model (intuitively: data
 type, see \ref sbl-models for more details) the program is made for.
 For example,  <em>-txt</em> for a list of 3D balls in a plain text
 file, or <em>-pdb</em> for a molecule in a PDB file). For example, the
-program \latex{\intervorEABW} computes the interfaces between two
+program \latex{\sblintervorabw} computes the interfaces between two
 partners mediated by water molecules (ABW) where the input is a family
-of atoms (atomic), while the program \latex{\intervorEIGAGW} computes
+of atoms (atomic), while the program \latex{\sblintervorigagw} computes
 the interfaces found in antibody-antigen complex mediated by water
 molecules (IGAgW) where the input is a family of atoms (atomic).
 
@@ -106,7 +106,7 @@ explained in the section \ref end-user-tuto-applis-post-graphviz, the
 user gets an image containing the graph of the workflow of the
 program. For example, generating the JPEG image file
 example_workflow.jpg from the workflow dot file of the program
-\latex{vorlumeEP} is done as follows -- see Fig. \ref
+\latex{sblvorlumepdb} is done as follows -- see Fig. \ref
 fig-example-vorlume-workflow for the output graph:
 
 \verbatim
@@ -265,7 +265,7 @@ For a detailed description of the package and a presentation of the
 
 The output XML files of the \SBL programs may have complicated
 hierarchies, and / or large numbers of tags. For example, the program
-\latex{\vorlumeEP} outputs an XML file listing the volumei n a per-atom
+\latex{\sblvorlumepdb} outputs an XML file listing the volumei n a per-atom
 base: for a molecule with thousands of atoms, each atom being
 annotated with tens of properties, the output XML file will be heavy
 to read.
