@@ -128,9 +128,17 @@ class PPIN_analysis:
 
         # Finding path to executables
         self.exe1 = shutil.which("sbl-ppin-st-Markov-transition-matrix.exe")
+        if self.exe1 is None and "SBL_DIR" in os.environ.keys():
+            sbl_dir = os.environ.get("SBL_DIR") # eg "/home/fcazals/projects/proj-soft/sbl/"
+            package_dir = "%s/Applications/PPIN_analysis/src/build" % sbl_dir
+            self.exe1 = shutil.which("sbl-ppin-st-Markov-transition-matrix.exe", path=package_dir)
         assert self.exe1 is not None, "\n\nsbl-ppin-st-Markov-transition-matrix.exe not found"
 
         self.exe2 = shutil.which("sbl-ppin-st-hit-vectors.exe")
+        if self.exe2 is None and "SBL_DIR" in os.environ.keys():
+            sbl_dir = os.environ.get("SBL_DIR") # eg "/home/fcazals/projects/proj-soft/sbl/"
+            package_dir = "%s/Applications/PPIN_analysis/src/build" % sbl_dir
+            self.exe2 = shutil.which("sbl-ppin-st-hit-vectors.exe", path=package_dir)
         assert self.exe2 is not None, "\n\nsbl-ppin-st-hit-vectors.exe not found"
 
         self.exe3 = shutil.which("sbl-ppin-st-interpolation-visu.py")
@@ -150,6 +158,9 @@ class PPIN_analysis:
 
         # stat results:  two of them  for mode ST-TS
         self.stats_by_mode = []
+
+        # score_results
+        self.unified_scores = {}
 
         # For step 3
         self.logscale = False; self.show = False
@@ -255,7 +266,7 @@ class PPIN_analysis:
         print("Step 1, done!\n")
 
     ## Function to execute step 1 alone
-    def run_step1(self):
+    def generate_markov_chains(self):
         for mode in self.options_map.get('sym_mode'):
             self.set_sources_targets(mode)
             self.run_step1_generate_matrix(mode)
@@ -279,7 +290,7 @@ class PPIN_analysis:
                 )
             #sys.exit(cmd)
             # Print beginning time
-            print("\nExecuting step 2...")
+            print("\nExecuting step 2... (%s, r = %.2f)" % (sym_tag, restart_proba))
             print(time.strftime("%m/%d/%Y, %H:%M:%S\n", time.localtime()))
             if self.options_map.get("verbose") :
                 print("cmd: $ %s\n" % cmd)
@@ -294,7 +305,7 @@ class PPIN_analysis:
         print("Step 2, done!\n")
 
     ## Function to execute step 1 alone
-    def run_step2(self):
+    def calculate_hit_vectors(self):
         for mode in self.options_map.get('sym_mode'):
             self.set_sources_targets(mode)
             self.run_step2_generate_hitting_vectors(mode)
@@ -333,7 +344,7 @@ class PPIN_analysis:
     ## @}
 
     ## Function to execute step 1 alone
-    def run_step3(self):
+    def generate_statistics_and_visualizations(self):
         for mode in self.options_map.get('sym_mode'):
             self.set_sources_targets(mode)
             self.run_step3_parse_results(mode)
@@ -358,6 +369,29 @@ class PPIN_analysis:
         if self.options_map.get("step_three") :
                 self.run_step3_parse_results(sym_tag)
 
+    def unify_st_ts_scores(self):
+        for r in self.options_map.get("restart_proba"):
+            self.set_sources_targets('ST')
+            odir = self.assemble_iodir(r)
+            st_scores = pd.read_csv(
+                    '%s/hit-scores-all-sorted.txt' % (odir), 
+                    sep='\t', 
+                    names=['Source', 'Target', 'Score'])
+            self.set_sources_targets('TS')
+            odir = self.assemble_iodir(r)
+            ts_scores = pd.read_csv(
+                    '%s/hit-scores-all-sorted.txt' % (odir), 
+                    sep='\t', 
+                    names=['Target', 'Source', 'Score'])
+            self.unified_scores[r] = st_scores.merge(
+                    ts_scores, 
+                    on=['Source', 'Target'], 
+                    how='inner', 
+                    suffixes=('_XP', '_PX'))
+            self.unified_scores[r].to_csv(
+                    '%s/unified_scores.txt' % (os.path.dirname(odir)), 
+                    sep='\t',
+                    index=False)
 
     ## Run one or two calculations, depending on the mode passed
     def run(self):
@@ -376,6 +410,7 @@ class PPIN_analysis:
 
             if ('ST' in self.options_map.get('sym_mode')) and ('TS' in self.options_map.get('sym_mode')):
                 experiments.st_ts_comparison()
+                self.unify_st_ts_results()
 
 
         # If the reports have been generated: merge them
@@ -400,25 +435,3 @@ class PPIN_experiment_results:
         self.exp_dir = exp_dir
         self.R = R
 
-    def unify_st_ts_scores(self):
-        ppin_name = os.path.splitext(self.ppin_file_name)[0]
-        sources_name = os.path.splitext(self.sources_file_name)[0]
-        targets_name = os.path.splitext(self.targets_file_name)[0]
-        for r in self.R:
-            st_scores = pd.read_csv(
-                    '%s/r%.2f/%s_%s_%s_r%.2f/hit-scores-all-sorted.txt' % (self.exp_dir, r, ppin_name, sources_name, targets_name, r), 
-                    sep='\t', 
-                    names=['Source', 'Target', 'Score'])
-            ts_scores = pd.read_csv(
-                    '%s/r%.2f/%s_%s_%s_r%.2f/hit-scores-all-sorted.txt' % (self.exp_dir, r, ppin_name, targets_name, sources_name,r), 
-                    sep='\t', 
-                    names=['Target', 'Source', 'Score'])
-            unified_scores = st_scores.merge(
-                    ts_scores, 
-                    on=['Source', 'Target'], 
-                    how='inner', 
-                    suffixes=('_XP', '_PX'))
-            unified_scores.to_csv(
-                    '%s/r%.2f/unified_scores.txt' % (self.exp_dir, r), 
-                    sep='\t',
-                    index=False)
