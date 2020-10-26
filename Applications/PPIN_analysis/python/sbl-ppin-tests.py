@@ -14,22 +14,25 @@ from SBL_pytools import SBL_pytools as sblpyt
 from SBL import SBL_PPIN_gene_to_protein
 from SBL_PPIN_gene_to_protein import *
 
+from SBL import SBL_PPIN_experiment
+from SBL_PPIN_experiment import *
+
 from SBL import SBL_PPIN_gene_radar_scatter_plot
 from SBL_PPIN_gene_radar_scatter_plot import PPIN_gene_radar, PPIN_gene_radar_scatter_plot
 
 def instantiate_project():
-    odir = "test5s"
+    odir = "../demos/test5s"
     if os.path.exists(odir):
         pass
-        os.system( ("rm -rf %s" % odir))
+        #os.system( ("rm -rf %s" % odir))
     os.system( ("mkdir -p %s" % odir))
 
     pgo = PPIN_general_options()
     pgo.set("odir_main", odir)
-    pgo.set("ifn_ppi_graph", "data/MINT-ppin-human-july-2019-weighted-acyclic.in")
-    pgo.set("ifn_sources",  "data/proteins-sources-example-5-entries.in")
-    pgo.set("ifn_targets", "data/proteins-targets-apoptosis-103-entries-fixed.in")
-    pgo.set("idn_pathways", "data/pathways")
+    pgo.set("ifn_ppi_graph", "../demos/data/MINT-ppin-human-july-2019-weighted-acyclic.in")
+    pgo.set("ifn_sources",  "../demos/data/proteins-sources-example-5-entries.in")
+    pgo.set("ifn_targets", "../demos/data/proteins-targets-apoptosis-103-entries-fixed.in")
+    pgo.set("idn_pathways", "../demos/data/pathways")
     pgo.set("restart_proba", [0.01, 0.3])
     pgo.set("sym_mode", ['ST', 'TS'])
 
