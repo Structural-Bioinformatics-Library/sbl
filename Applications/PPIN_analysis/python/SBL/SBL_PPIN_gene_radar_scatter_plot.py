@@ -76,7 +76,7 @@ class PPIN_gene_radar:
     def save(self, outputfile_name='gene_radar.pdf', format='pdf'):
         self.plot()
         plt.legend()
-        plt.savefig(outputfile_name, format)
+        plt.savefig(outputfile_name, format=format)
 
 class PPIN_gene_radar_scatter_plot:
     def __init__(self, dimensions, logFC_logCPM_df, pairwise_results_df, cmap):
@@ -161,4 +161,4 @@ class PPIN_gene_radar_scatter_plot:
         return subax
 
     def save(self, outputfile_name='gene_radar_scatter_plot.pdf', format='pdf'):
-        self.figure.savefig(outputfile_name, format)
+        self.figure.savefig(outputfile_name, format=format)
