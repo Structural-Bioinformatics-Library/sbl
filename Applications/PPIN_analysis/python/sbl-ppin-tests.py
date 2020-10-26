@@ -31,7 +31,7 @@ def instantiate_project():
     pgo.set("odir_main", odir)
     pgo.set("ifn_ppi_graph", "../demos/data/MINT-ppin-human-july-2019-weighted-acyclic.in")
     pgo.set("ifn_sources",  "../demos/data/proteins-sources-example-5-entries.in")
-    pgo.set("ifn_targets", "../demos/data/proteins-targets-apoptosis-103-entries-fixed.in")
+    pgo.set("ifn_targets", "../demos/data/proteins-targets-apoptosis-10-entries.in")
     pgo.set("idn_pathways", "../demos/data/pathways")
     pgo.set("restart_proba", [0.01, 0.3])
     pgo.set("sym_mode", ['ST', 'TS'])
