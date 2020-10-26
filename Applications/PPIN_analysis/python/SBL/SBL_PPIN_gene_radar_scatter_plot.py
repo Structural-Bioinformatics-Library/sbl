@@ -73,6 +73,11 @@ class PPIN_gene_radar:
         plt.legend()
         plt.show()
 
+    def save(self, outputfile_name='gene_radar.pdf', format='pdf'):
+        self.plot()
+        plt.legend()
+        plt.savefig(outputfile_name, format)
+
 class PPIN_gene_radar_scatter_plot:
     def __init__(self, dimensions, logFC_logCPM_df, pairwise_results_df, cmap):
         self.dimensions = dimensions
@@ -154,3 +159,6 @@ class PPIN_gene_radar_scatter_plot:
         subax.yaxis.set_tick_params(labelsize=y_labelsize)
 
         return subax
+
+    def save(self, outputfile_name='gene_radar_scatter_plot.pdf', format='pdf'):
+        self.figure.savefig(outputfile_name, format)
