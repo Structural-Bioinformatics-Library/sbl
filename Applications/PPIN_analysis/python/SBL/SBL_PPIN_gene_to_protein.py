@@ -81,6 +81,8 @@ class PPIN_GeneProteinTranslator:
                     'query': identifiers
                     }
                 )
+        # I need to add a check here to make sure that the API call succeeded, otherwise
+        # to raise an exception that can be treated.
         results = response.json()['result']
 
         # Process resulting translations
