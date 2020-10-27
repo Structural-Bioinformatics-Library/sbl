@@ -1,3 +1,5 @@
+#!/usr/bin/python
+
 import pandas as pd
 import numpy as np
 import matplotlib.cm as cm
@@ -132,7 +134,7 @@ def test_generate_score_gene_radar_scatter():
 test_preprocessing()
 test_markov_chains_generation()
 test_hit_vectors_calculations()
-test_statistics_and_visualizations_generation()
-test_unify_st_ts_scores()
-test_generate_score_gene_radar()
-test_generate_score_gene_radar_scatter()
+# test_statistics_and_visualizations_generation()
+# test_unify_st_ts_scores()
+# test_generate_score_gene_radar()
+# test_generate_score_gene_radar_scatter()
