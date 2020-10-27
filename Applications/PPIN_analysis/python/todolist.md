@@ -1,4 +1,19 @@
 
+
+# current
+
+* "Executing step 1.": -> "Generating Markov chains"
+
+* Generating Markov chains...
+100% [||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||]
+
+-> Generating one Markov chain for each source
+
+* upon termination: mention the directory containing the matrices
+
+
+
+# old
 * shutil.which() : added a second call with the path of the package. to be generalized
 
 * python/sbl*.py: 9 scripts -> too many : we need to select

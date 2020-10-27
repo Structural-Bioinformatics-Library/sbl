@@ -135,7 +135,9 @@ def test_generate_score_gene_radar_scatter():
 # Test the translation from gene to protein, or vice-versa
 # test_preprocessing()
 
+# Generation of all Markov chains: one persource, MC used for the normalization
 test_markov_chains_generation()
+
 # test_hit_vectors_calculations()
 # test_statistics_and_visualizations_generation()
 # test_unify_st_ts_scores()
