@@ -263,7 +263,7 @@ class PPIN_analysis:
 
         # Print finish time
         print(time.strftime("%m/%d/%Y, %H:%M:%S", time.localtime()))
-        print("Step 1, done!\n")
+        print("Generation of Markov chains (one per source + global): done\n")
 
     ## Function to execute step 1 alone
     def generate_markov_chains(self):
@@ -374,22 +374,22 @@ class PPIN_analysis:
             self.set_sources_targets('ST')
             odir = self.assemble_iodir(r)
             st_scores = pd.read_csv(
-                    '%s/hit-scores-all-sorted.txt' % (odir), 
-                    sep='\t', 
+                    '%s/hit-scores-all-sorted.txt' % (odir),
+                    sep='\t',
                     names=['Source', 'Target', 'Score'])
             self.set_sources_targets('TS')
             odir = self.assemble_iodir(r)
             ts_scores = pd.read_csv(
-                    '%s/hit-scores-all-sorted.txt' % (odir), 
-                    sep='\t', 
+                    '%s/hit-scores-all-sorted.txt' % (odir),
+                    sep='\t',
                     names=['Target', 'Source', 'Score'])
             self.unified_scores[r] = st_scores.merge(
-                    ts_scores, 
-                    on=['Source', 'Target'], 
-                    how='inner', 
+                    ts_scores,
+                    on=['Source', 'Target'],
+                    how='inner',
                     suffixes=('_XP', '_PX'))
             self.unified_scores[r].to_csv(
-                    '%s/unified_scores.txt' % (os.path.dirname(odir)), 
+                    '%s/unified_scores.txt' % (os.path.dirname(odir)),
                     sep='\t',
                     index=False)
 
@@ -434,4 +434,3 @@ class PPIN_experiment_results:
 
         self.exp_dir = exp_dir
         self.R = R
-

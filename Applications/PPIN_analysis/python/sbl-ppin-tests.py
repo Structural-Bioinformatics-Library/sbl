@@ -131,9 +131,12 @@ def test_generate_score_gene_radar_scatter():
 
 
 # Individual tests
-test_preprocessing()
+
+# Test the translation from gene to protein, or vice-versa
+# test_preprocessing()
+
 test_markov_chains_generation()
-test_hit_vectors_calculations()
+# test_hit_vectors_calculations()
 # test_statistics_and_visualizations_generation()
 # test_unify_st_ts_scores()
 # test_generate_score_gene_radar()
