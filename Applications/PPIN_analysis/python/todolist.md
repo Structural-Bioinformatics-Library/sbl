@@ -2,7 +2,7 @@
 
 # current
 
-* "Executing step 1.": -> "Generating Markov chains"
+* "Executing step 1.": -> "Executing step: generation of  Markov chains"
 
 * Generating Markov chains...
 100% [||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||]
@@ -10,6 +10,8 @@
 -> Generating one Markov chain for each source
 
 * upon termination: mention the directory containing the matrices
+
+* "Executing step 2." -> "Executing step: computing hit probabilities"
 
 
 
