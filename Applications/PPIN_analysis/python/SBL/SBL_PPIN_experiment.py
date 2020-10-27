@@ -126,6 +126,9 @@ class PPIN_analysis:
     def __init__(self, options_map):
         self.options_map = options_map
 
+        if (not os.path.isdir(self.options_map.get('idn_pathways'))):
+            os.system(("mkdir -p %s" % self.options_map.get('idn_pathways')))
+
         # Finding path to executables
         self.exe1 = shutil.which("sbl-ppin-st-Markov-transition-matrix.exe")
         if self.exe1 is None and "SBL_DIR" in os.environ.keys():
