@@ -905,7 +905,7 @@ namespace SBL
     T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::
     serialize(Archive& ar, unsigned BOOST_PFTO int version)
     {
-      ar & boost::serialization::make_nvp("graph", this->m_dag);  
+      ar & boost::serialization::make_nvp("MSW-graph-DAG", this->m_dag);  
     }
 
   }//end namespace GT
