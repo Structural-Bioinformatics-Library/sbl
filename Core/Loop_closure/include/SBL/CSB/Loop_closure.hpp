@@ -307,7 +307,8 @@ template<class Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_tripepti
       typedef CGAL::Vector_3<CGAL::Cartesian<NT>> Vector;
       NT get_bond_angle(Vector b1,Vector b2);
       NT get_torsion_angle(Vector b1,Vector b2,Vector b3);
-      std::vector<std::vector<NT>>& operator()(Point N1,Point CA1,Point CA3,Point C3,NT b_len[6], NT b_ang[7], NT t_ang[2],Polynomial& p_Output);
+      void
+      operator()(Point N1,Point CA1,Point CA3,Point C3,NT b_len[6], NT b_ang[7], NT t_ang[2],Polynomial& p_Output,std::vector<NT> &rts, std::vector<std::array<NT,27>> &Coordinates);
   };
   template<class Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_Polynomial_solver;
     template<class Kernel>
@@ -361,8 +362,8 @@ template<class Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_tripepti
         return angle;
     }
     template<class Kernel>
-    std::vector<std::vector<typename T_tripeptide_loop_to_polynomial<Kernel>::NT>>&
-    T_tripeptide_loop_to_polynomial<Kernel>::operator()(Point N1,Point CA1,Point CA3,Point C3,NT b_len[6], NT b_ang[7], NT t_ang[2],Polynomial& p_Output)
+    void
+    T_tripeptide_loop_to_polynomial<Kernel>::operator()(Point N1,Point CA1,Point CA3,Point C3,NT b_len[6], NT b_ang[7], NT t_ang[2],Polynomial& p_Output,std::vector<NT> &rts, std::vector<std::array<NT,27>> &Coordinates)
     {
         Polynomial p16;
         NT len0[6], b_ang0[7], t_ang0[2];
@@ -473,17 +474,17 @@ template<class Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_tripepti
         theta[1] = b_ang0[3];
         theta[2] = b_ang0[6];
         for(i=0;i<3;i++)
-          cos_theta[i] = SBL::GT::Trigonometric_interval_kernel::Get_cosine()((theta[i]));
+          cos_theta[i] = std::cos((theta[i]));
 
-        cos_alpha[0] = -((std::pow(len_aa[0],2)) + (std::pow(len_aa[1],2)) - (std::pow(len_aa[2],2)))/((2.0e0*len_aa[0]*len_aa[1]));
-        alpha[0] = SBL::GT::Trigonometric_interval_kernel::Get_arc_cosinus()((cos_alpha[0]));
-        sin_alpha[0] = SBL::GT::Trigonometric_interval_kernel::Get_sinus()((alpha[0]));
+        cos_alpha[0] = -(std::pow(len_aa[0],2) + std::pow(len_aa[1],2) - std::pow(len_aa[2],2))/(2.0e0*len_aa[0]*len_aa[1]);
+        alpha[0] = std::acos(cos_alpha[0]);
+        sin_alpha[0] = std::sin(alpha[0]);
         cos_alpha[1] = (std::pow(len_aa[1],2) + std::pow(len_aa[2],2) - std::pow(len_aa[0],2))/(2.0e0*len_aa[1]*len_aa[2]);
-        alpha[1] = SBL::GT::Trigonometric_interval_kernel::Get_arc_cosinus()((cos_alpha[1]));
-        sin_alpha[1] = SBL::GT::Trigonometric_interval_kernel::Get_sinus()((alpha[1]));
+        alpha[1] = std::acos(cos_alpha[1]);
+        sin_alpha[1] = std::sin(alpha[1]);
         alpha[2] = pi_local - alpha[0] + alpha[1];
-        cos_alpha[2] = SBL::GT::Trigonometric_interval_kernel::Get_cosine()((alpha[2]));
-        sin_alpha[2] = SBL::GT::Trigonometric_interval_kernel::Get_sinus()((alpha[2]));
+        cos_alpha[2] = std::cos((alpha[2]));
+        sin_alpha[2] = std::sin((alpha[2]));
 
 
         NT A0, A1, A2, A3, A4, A21, A22, A31, A32, A41, A42;
@@ -658,9 +659,10 @@ template<class Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_tripepti
               Vector mat1, mat2, mat3, mat4, mat5;
               Vector mat11, mat22, mat33, mat44, mat55;
 
-              std::vector<std::vector<NT>> Coordinates(Roots.size());
+
+              Coordinates.resize(Roots.size());
               if (Roots.size() == 0)
-                return Coordinates;
+                return;
 
               ex = unit_ca1ca3;
               ez=CGAL::cross_product(ca1n1,ex);
@@ -776,34 +778,37 @@ template<class Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_tripepti
                  matmul(Us,mat33,mat3);
                  matmul(Us,mat44,mat4);
                  matmul(Us,mat55,mat5);
-                 Coordinates[i_soln].resize(24);
                  for(i=0;i<3;i++)
                    Coordinates[i_soln][i] = N1[i];
                  for(j=i,i=0;i<3;i++,j++)
-                   Coordinates[i_soln][i] = CA1[i];
+                   Coordinates[i_soln][j] = CA1[i];
                  for(i=0;i<3;i++,j++)
-                   Coordinates[i_soln][i] = mat1[i] + r0[i];
+                   Coordinates[i_soln][j] = mat1[i] + r0[i];
                  for(i=0;i<3;i++,j++)
-                   Coordinates[i_soln][i] = mat2[i] + r0[i];
+                   Coordinates[i_soln][j] = mat2[i] + r0[i];
                  for(i=0;i<3;i++,j++)
-                   Coordinates[i_soln][i] = mat3[i] + r0[i];
+                   Coordinates[i_soln][j] = mat3[i] + r0[i];
                  for(i=0;i<3;i++,j++)
-                   Coordinates[i_soln][i] = mat4[i] + r0[i];
+                   Coordinates[i_soln][j] = mat4[i] + r0[i];
                  for(i=0;i<3;i++,j++)
-                   Coordinates[i_soln][i] = mat5[i] + r0[i];
+                   Coordinates[i_soln][j] = mat5[i] + r0[i];
                  for(i=0;i<3;i++,j++)
-                   Coordinates[i_soln][i] = CA3[i];
+                   Coordinates[i_soln][j] = CA3[i];
                  for(i=0;i<3;i++,j++)
-                   Coordinates[i_soln][i] = C3[i];
+                   Coordinates[i_soln][j] = C3[i];
 
                }
-              return Coordinates;
 
         /*double gruc[17];
         i=0;
         for(auto test_buffer=Output.begin();test_buffer!=Output.end();test_buffer++,i++)
             gruc[i]=CGAL::to_double(*test_buffer);*/
+              rts.resize(Roots.size());
 
+              for(i =0;i<Roots.size();i++)
+              {
+                  rts[i]=Roots[i].to_double();
+              }
     }
 
 
