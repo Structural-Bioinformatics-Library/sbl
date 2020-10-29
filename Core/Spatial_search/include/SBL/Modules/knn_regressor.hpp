@@ -117,11 +117,11 @@ void T_knn_regressor( int argc, char **argv ){
   heightsfilename=(heightsfilename.substr(heightsfilename.find_last_of("/\\")+1));
   heightsfilename=heightsfilename.substr(0,heightsfilename.find("."));
   std::string outputfolder=vm["output folder"].as<std::string>();
-  if(outputfolder.find_last_of("/")<outputfolder.size())
+  if(outputfolder.find_last_of("/")<outputfolder.size()-1)
       outputfolder+="/";
   heightsfilename=outputfolder+heightsfilename;
   heightsfilename+=".proba";
   std::ofstream Heigthsfile(heightsfilename);
   for(unsigned i=0;i<heigths.size();i++)
-    Heigthsfile << heigths[j] << std::endl;
+    Heigthsfile << heigths[i] << std::endl;
 };

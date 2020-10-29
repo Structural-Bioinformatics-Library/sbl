@@ -38,7 +38,7 @@ import random as rd
 
 class DDBC_feedback:
     #delimiter default= any whitespace
-    def __init__(self,  fname0, fname1, kofn, B, theta0, delimiter=None, skiprows=1, directory="."):
+    def __init__(self,  fname0, fname1, kofn, B, theta0, localapp="", delimiter=None, skiprows=1, directory="."):
         #save parameters
 
         #read files to memory as two datasets
@@ -51,11 +51,19 @@ class DDBC_feedback:
                                            os.path.splitext(os.path.basename(fname0))[0] + '_' +\
                                            os.path.splitext(os.path.basename(fname1))[0])
 
+        self. directory = directory
+
+        self.fname0 = fname0
+
+        self.fname1 = fname1
+
         self.kofn = kofn
 
         self.B = B
 
         self.theta0 = theta0
+
+        self.localapp=localapp
 
     def random_device(self):
 
@@ -98,28 +106,48 @@ class DDBC_feedback:
         for b in range(self.B):
             #subsample datasets with random device
             pointsLabels = self.random_device()
-
             k = self.kofn(pointsLabels[0].shape[0])
+            if self.localapp != "" :
+                pointds=np.zeros((pointsLabels[0].shape[0],pointsLabels[0].shape[1]+1))
+                pointds[:,0]=pointsLabels[0].shape[1]
+                pointds[:,1:]=pointsLabels[0]
+                fmt="%i "
+                for i in range(0,pointsLabels[0].shape[1]):
+                    fmt+=" %f"
+                np.savetxt("tmp_point_file.txt",pointds,fmt=fmt)
+                np.savetxt("tmp_label_file.txt",pointsLabels[1])
+                queries=np.zeros((self.datasets[0].shape[0]+self.datasets[1].shape[0],self.datasets[0].shape[1]+1))
+                queries[0:self.datasets[0].shape[0],1:]=self.datasets[0]
+                queries[self.datasets[0].shape[0]:,1:]=self.datasets[1]
+                queries[:,0]=self.datasets[0].shape[1]
+                np.savetxt("tmp_query_file.txt",queries,fmt=fmt)
+                print(self.localapp+" -p tmp_point_file.txt -l tmp_label_file.txt -q tmp_query_file.txt -s -o "+self.directory+"/ -k "+str(k))
+                os.system(self.localapp+" -p tmp_point_file.txt -l tmp_label_file.txt -q tmp_query_file.txt -s -o "+self.directory+"/ -k "+str(k))
+                locJSDTable[:,b]=np.loadtxt(self.directory+"/tmp_point_file.proba")
+            else:
+                #init knn structure
+                clf = neighbors.KNeighborsClassifier(k)
 
-            #init knn structure
-            clf = neighbors.KNeighborsClassifier(k)
+                #train knn with subsample
+                clf.fit(pointsLabels[0],pointsLabels[1])
 
-            #train knn with subsample
-            clf.fit(pointsLabels[0],pointsLabels[1])
+                prob0_0 = clf.predict_proba(self.datasets[0])[:,0]
+                prob0_1 = clf.predict_proba(self.datasets[1])[:,0]
 
-            prob0_0 = clf.predict_proba(self.datasets[0])[:,0]
-            prob0_1 = clf.predict_proba(self.datasets[1])[:,0]
-
-            locJSDTable[0:prob0_0.shape[0],b] = list(map(f,prob0_0))
-            locJSDTable[prob0_0.shape[0]:,b] = list(map(f,prob0_1))
+                locJSDTable[0:prob0_0.shape[0],b] = list(map(f,prob0_0))
+                locJSDTable[prob0_0.shape[0]:,b] = list(map(f,prob0_1))
 
         local_jsd = np.apply_along_axis(np.median,1,locJSDTable)
 
         labeledPoints = []
         labeledPoints.extend(map(lambda point: cm.LabeledPoint(point,0),self.datasets[0]  ))
         labeledPoints.extend(map(lambda point: cm.LabeledPoint(point,1),self.datasets[1]  ))
-
         cm.outputFeedback(labeledPoints,local_jsd,self.feedbackPrefix)
+        if self.localapp != "" :
+            os.remove("tmp_point_file.txt")
+            os.remove("tmp_label_file.txt")
+            os.remove("tmp_query_file.txt")
+            os.remove(self.directory+self.fname0.split("/")[-1].split(".proba"))
 
 
 if __name__ == "__main__":
@@ -142,11 +170,13 @@ if __name__ == "__main__":
     
     parser.add_option("--directory", dest="directory", help="Directory for the output files", default=None)
 
+    parser.add_option("-l", "--local", dest="localapp", default="",help="Use given local SBL application for nearest neighbour search")
+
     (options, args) = parser.parse_args()
 
 
     fk = DDBC_feedback(options.fnameX, options.fnameY, lambda n: cm.kofn_pow(n,options.kofn_power),\
-                       options.B, options.theta0, delimiter=options.delimiter, skiprows=options.skiprows, directory=options.directory)
+                       options.B, options.theta0, delimiter=options.delimiter, localapp=options.localapp, skiprows=options.skiprows, directory=options.directory)
 
 
     fk.feedback()
