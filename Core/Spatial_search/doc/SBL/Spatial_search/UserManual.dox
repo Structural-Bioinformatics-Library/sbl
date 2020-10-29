@@ -409,12 +409,40 @@ construction time of the two algorithms.
 
 \include "Spatial_search/example_compare_naive_to_proximity_forest.cpp"
 
+
+\section sec-spatial-search-applications Applications
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+A classical application of k-nearest neighbors is regression \cite
+biau2015lectures. Consider a database of points, each endowed with a
+response value -- a real number. To estimate the height at an
+arbitrary query point q, one can:
+
+\li compute the k-nearest neighbors of q
+\li average the response values over these k nearest neighbors.
+
+Using the data structures provided in this package, two  applications are provided to do so:
+\li \latex{\codecx{sbl-knn-regressor-euclidean.exe}} : the input points are d-dimensional points in the Euclidean space.
+The k NN are therefore reported for the Euclidean distance.
+
+\li  \latex{\codecx{sbl-knn-regressor-angular.exe}} : the input points are d-dimensional
+points on the d dimensional flat torus.  The k NN are therefore
+reported for the distance on the flat torus.
+
+
+As an illustration, the following command line loads a DB of 1960 2D
+points and the associated response values (labels 0 or 1 in this
+case), and performs an estimate for 2000 query points, using 149
+nearest neighbors:
+
+\verbatim
+sbl-knn-regressor-euclidean.exe  -p demos/data/points2D_coords.txt -r demos/data/points2D_heights.txt   -q demos/data/query2D_coords.txt -s -o results -k 149
+\endverbatim
+
+
 \sbl_end_package_user_manual{Spatial_search}
 */
-
-sbl-knn-regressor-euclidean.exe  -p data/points2D_coords.txt -r data/points2D_heights.txt   -q data/query2D_coords.txt -s -o results -k 149
-
-The following command line load a DB of 1960 2D points and the associated 
 
 
 

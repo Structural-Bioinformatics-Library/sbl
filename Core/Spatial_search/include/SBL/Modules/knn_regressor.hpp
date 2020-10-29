@@ -6,8 +6,15 @@
 #include <boost/program_options.hpp>
 namespace boost_po = boost::program_options;
 
-// todo: use a module in a workflow ... to enjoy all classical options
+// todo later: use a module in a workflow ... to enjoy all classical options
 // In the sequel, we define the specific options
+
+// todo urgent:
+// * define the default value for k: log(DB size)
+// * load: add err msg if files not found
+// * if it runs ok: 2  sentence "starting blaba .... done"
+// documentation: add_package_main_class
+
 
 // Four steps:
 // 1. Load DB (points+heights)
@@ -69,11 +76,7 @@ void T_knn_regressor( int argc, char **argv ){
   query.set_query_type(ANN::ANN_BY_K);
   query.set_number_of_neighbors(vm["k value"].as<unsigned>());
 
-  // todo urgent:
-  // * define the default value for k: log(DB size)
-  // * load: add err msg if files not found
-  // * if it runs ok: 2  sentence "starting blaba .... done"
-  
+
   // 2. Load query points if they are different from the DB points
   if(vm["Query points file"].as<std::string>()!=vm["points file"].as<std::string>()){
       std::ifstream query_pointfile(vm["Query points file"].as<std::string>());
