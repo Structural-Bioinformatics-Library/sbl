@@ -411,3 +411,11 @@ construction time of the two algorithms.
 
 \sbl_end_package_user_manual{Spatial_search}
 */
+
+sbl-knn-regressor-euclidean.exe  -p data/points2D_coords.txt -r data/points2D_heights.txt   -q data/query2D_coords.txt -s -o results -k 149
+
+The following command line load a DB of 1960 2D points and the associated 
+
+
+
+

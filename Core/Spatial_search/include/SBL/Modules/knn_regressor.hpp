@@ -22,12 +22,12 @@ void T_knn_regressor( int argc, char **argv ){
       boost_po::options_description desc("Allowed options");
       desc.add_options()
         ("help,h", "Produce this help message")
-        ("points file,p", boost_po::value<std::string>(), "Input file with angular point cloud coordinates.")
-        ("labels file,l", boost_po::value<std::string>(), "Input file with angular point labels.")
-        ("k value,k", boost_po::value<unsigned>(),  "Number of nearest neighbours to find for each point.")
-        ("Query points file,q", boost_po::value<std::string>(), "Input file with angular query points coordinates.")
-        ("self as neighbour,s", boost_po::bool_switch()->default_value(false),"Identify self as neighbours for query points")
-        ("output folder,o", boost_po::value<std::string>(),  "output folder location.")
+        ("points file,p", boost_po::value<std::string>(), "Database points, coordinates in Point_d format.")
+        ("response values,r", boost_po::value<std::string>(), "Database points, response values.")
+        ("k value,k", boost_po::value<unsigned>(),  "Number of nearest neighbours used for knn regressor.")
+        ("Query points file,q", boost_po::value<std::string>(), "Query points, Point_d format.")
+        ("self as neighbour,s", boost_po::bool_switch()->default_value(false),"Identify self as neighbours for query points.")
+        ("output folder,o", boost_po::value<std::string>(),  "Output directory name.")
         ;
 
       boost_po::variables_map vm;
@@ -38,8 +38,8 @@ void T_knn_regressor( int argc, char **argv ){
       typedef SBL::GT::T_ANN_meta<ANN_proximity_tree>              ANN;
   ANN query;
   std::ifstream Pointfile(vm["points file"].as<std::string>());
-  std::ifstream labelfile(vm["labels file"].as<std::string>());
-  std::string line_point,line_label;
+  std::ifstream heights_file(vm["response values"].as<std::string>());
+  std::string line_point,line_height;
   std::vector<Point_type> Points;
   std::vector<Point_type> Points_search;
   std::map<Point_type,double> get_label;
@@ -50,10 +50,10 @@ void T_knn_regressor( int argc, char **argv ){
   std::vector<double> coords;
 
   // Step: read DB (points+labels) from which the knn regressor is defined
-  while (std::getline(Pointfile, line_point) && std::getline(labelfile, line_label))
+  while (std::getline(Pointfile, line_point) && std::getline(heights_file, line_height))
   {
       std::istringstream isspoint(line_point);
-      std::istringstream isslabel(line_label);
+      std::istringstream isslabel(line_height);
       while (!(isspoint >> bufferpoint))
       { printf("ERROR\n\n\n\nERROR");break; }
       if (!(isslabel >> bufferlabel))
@@ -69,10 +69,11 @@ void T_knn_regressor( int argc, char **argv ){
   query.set_query_type(ANN::ANN_BY_K);
   query.set_number_of_neighbors(vm["k value"].as<unsigned>());
 
-  // todo urgent define the default value for k: log(DB size)
+  // todo urgent:
+  // * define the default value for k: log(DB size)
+  // * load: add err msg if files not found
+  // * if it runs ok: 2  sentence "starting blaba .... done"
   
-  
-
   // 2. Load query points if they are different from the DB points
   if(vm["Query points file"].as<std::string>()!=vm["points file"].as<std::string>()){
       std::ifstream query_pointfile(vm["Query points file"].as<std::string>());
