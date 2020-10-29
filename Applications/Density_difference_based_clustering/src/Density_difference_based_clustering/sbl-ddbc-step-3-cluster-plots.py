@@ -184,7 +184,7 @@ def make_bar_plot(verticesFname, indCC, theta0 , fromZero=True):
     #notice that plt.bar doesn't have an attribute colormap that would simplify things as in scatter plot
     #therefore I have to index myself the colormap to directly pass the colors
 
-    bars = plt.bar(left=summ['left'],height=summ['height'],width=summ['width'],color=cmap(summ['theta']))
+    bars = plt.bar(summ['left']+summ['width']/2,height=summ['height'],width=summ['width'],color=cmap(summ['theta']))
     plt.xlabel('clusters (relative size)')
     plt.ylabel('JSD/bar_width')
 
