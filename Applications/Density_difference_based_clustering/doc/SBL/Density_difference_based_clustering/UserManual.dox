@@ -19,7 +19,7 @@ data analysis. From a statistical standpoint, one way to
 perform such a comparison is to resort to a non-parametric two-sample
 test (TST), which checks whether the two sets can be seen as
 i.i.d. samples of an identical unknown distribution (the null
-hypothesis, denoted H0).  
+hypothesis, denoted H0).
 
 Accepting or rejecting H0 requires comparing the value obtained for
 the test statistic used against a pre-defined threshold, usually
@@ -52,7 +52,7 @@ Our analysis proceeds in three steps:
   involves samples with significant discrepancy (threshold
   user-defined), which in addition are in spatial proximity.</li>
 
-<li> Step 3: the effect size is decomposed in a sum of contributions per 
+<li> Step 3: the effect size is decomposed in a sum of contributions per
 cluster.</li>
 </ul>
 
@@ -118,7 +118,7 @@ cluster.</li>
 <b>(G)</b>
 </td>
 </tr>
-<tr><td colspan=2 class="caption"> 
+<tr><td colspan=2 class="caption">
 <b> Method: input and main output.</b>
 <b>(A)</b>
 Point clouds--here uniformly sampling two ellipsis.
@@ -126,7 +126,7 @@ Point clouds--here uniformly sampling two ellipsis.
 Local Discrepancy on a scale 0-1 computed at each sample point.
 <b>(C)</b>
 Persistence Diagram associated with the sublevel sets
-of the estimated discrepancy (see text for details). 
+of the estimated discrepancy (see text for details).
 <b>(D)</b>
 Simplified Disconnectivity Forest illustrating the merge events
 between sublevel sets.  Note that four clusters stand out (the four
@@ -185,28 +185,28 @@ the Kullback-Leibler divergence is defined by:
 
 \sbl_eqlc{\divKL{P}{Q} \equiv \sum_{\rvl\in\alphabet} P(\rvl) \log \frac{P(\rvl)}{Q(\rvl)}}
 
-The Jensen-Shannon divergence (JSD) \cite lin1991divergence allows 
-one to symmetrize and smooth the KLD by taking the average KLD of \eql{\densdX} 
+The Jensen-Shannon divergence (JSD) \cite lin1991divergence allows
+one to symmetrize and smooth the KLD by taking the average KLD of \eql{\densdX}
 and \eql{\densdY} to the average density \eql{\dens}, that is:
 \anchor eq-JSD
 \sbl_eqlc{\JSD{\densdX}{\densdY} \equiv \frac{1}{2}\left(\divKL{\densdX}{\dens} + \divKL{\densdY}{\dens}\right)}
 
 <p><b>Discrepancy measure.</b>
 In taking the  average in Eq. (\ref eq-JSD), two random variables are
-implicity defined: a position variable \eql{\rvP} with density 
+implicity defined: a position variable \eql{\rvP} with density
 \eql{ \densdZ \equiv \dens} and a binary
 label \eql{\rvL} that indicates from which original density (i.e.
 \eql{\densdX} or \eql{\densdY}) an instance of \eql{\rvP} is obtained.
-Formally, considering the alphabet \eql{\mathcal{A} = \{\labelX,\labelY\}} and 
+Formally, considering the alphabet \eql{\mathcal{A} = \{\labelX,\labelY\}} and
 \eql{X\sim F_X,Y\sim F_Y},
 the following pair of random variables is defined:
 \anchor eq-pair-LZ
 \sbl_eqlc{(\rvL\,\rvP)= \begin{cases} (\labelX\,X) & \text{ with prob. } \frac{1}{2} \\ (\labelY,Y) & \text{ with prob. }  \frac{1}{2} \end{cases}}
-In the sequel, we will consider the conditional and unconditional mass 
-functions \eql{\pmflz=\probaCond{\rvL=\rvl}{\rvP=\rvp}} and 
-\eql{\pmfl=\proba{\rvL=\rvl}=\frac{1}{2}} respectively, as well as the joint 
-probability density \eql{\densdLZ}. We will also use the notation \eql{\densd{\rvl}} to 
-denote \eql{\densdX} (resp.~\eql{\densdY}) when \eql{\rvl=\labelX} (resp.~\eql{\rvl=\labelY}). 
+In the sequel, we will consider the conditional and unconditional mass
+functions \eql{\pmflz=\probaCond{\rvL=\rvl}{\rvP=\rvp}} and
+\eql{\pmfl=\proba{\rvL=\rvl}=\frac{1}{2}} respectively, as well as the joint
+probability density \eql{\densdLZ}. We will also use the notation \eql{\densd{\rvl}} to
+denote \eql{\densdX} (resp.~\eql{\densdY}) when \eql{\rvl=\labelX} (resp.~\eql{\rvl=\labelY}).
 
 The connexion between the JS divergence and the previous (conditional)
 mass functions is given by \cite cazals2015beyond :
@@ -216,7 +216,7 @@ One has:
 \sbl_eqlc{\JSD{\densdX}{\densdY}  = \int_{\Rnt^d} \densdZ{z}  \divKL{\cpmf[\cdot][\rvp]}{\cpmf[\cdot]} dz}
 \sbl_end{lemma}
 
-The previous lemma shows that the JSD can be seen as the average, over 
+The previous lemma shows that the JSD can be seen as the average, over
 \eql{z\in\Rnt^d}, of the KLD between the conditional and
 unconditional distribution of labels. More formally, we define:
 \anchor eq-discrepancy
@@ -228,7 +228,7 @@ The discrepancy at location \eql{z}  is defined as the KL divergence:
 
 The following comments are in order:
 <ul>
-<li> \eql{\deltaz} ranges between 0 and 1 and is 0 iff 
+<li> \eql{\deltaz} ranges between 0 and 1 and is 0 iff
 \eql{\densdX{\rvp}=\densdY{\rvp}}.</li>
 
 <li> Since \eql{\pmfl} is known but \eql{\pmflz} is not, the problem
@@ -251,7 +251,7 @@ with  \eql{\kofnpower} a user defined parameter.
 
 
 <p><b>Joint distribution compatible sampling.</b>
-Practically, the sizes \eql{n_0} and \eql{n_1} of the samples processed may be 
+Practically, the sizes \eql{n_0} and \eql{n_1} of the samples processed may be
 unbalanced, which would not be compatible with Eq. (\ref eq-pair-LZ).
 
 To ensure that balanced data sets are used in the estimation, we
@@ -347,8 +347,8 @@ This step consists of adding up the discrepancies on a per sample basis in a clu
 \sbl_eqlc{\JSDi{C}{\densdX}{\densdY} \equiv \frac{1}{n}\sum_{z \in \seqLS{z}{n} \cap C}\deltazestim{n}}
 
 \sbl_eqlc{
- \JSDi{C}{\densdX}{\densdY} \equiv \frac{1}{\nbsamplesX+\nbsamplesY}\sum_{z \in 
-(\seqLS{x}{\nbsamplesX} \cup \seqLS{y}{\nbsamplesY}) \cap C}  
+ \JSDi{C}{\densdX}{\densdY} \equiv \frac{1}{\nbsamplesX+\nbsamplesY}\sum_{z \in
+(\seqLS{x}{\nbsamplesX} \cup \seqLS{y}{\nbsamplesY}) \cap C}
 \hat{\delta}(\rvp).
 }
 
@@ -356,8 +356,8 @@ This step consists of adding up the discrepancies on a per sample basis in a clu
 
 Putting everything together, the program \latex{\feedback} performs the following plots:
 <ul>
- <li> <em> Persistence diagram:</em> A plot showing for each minima a red 
-cross with coordinates \eql{(x,y)} corresponding to its birth and 
+ <li> <em> Persistence diagram:</em> A plot showing for each minima a red
+cross with coordinates \eql{(x,y)} corresponding to its birth and
 death dates respectively, while analyzing the landscape whose
 elevation is the negative estimated discrepancy.</li>
 
@@ -405,7 +405,7 @@ For high dimensional date, we also provide the following 2D embeddings:
   zero (resp.~one) is colored fully transparent white (resp.~non
   transparent red).</li>
 </ul>
-  
+
 
 \sbl_begin_fig{random-gadget.png, Random multiplexer  generating pairs (label\, position)., fig-random-gadget, 200}
 \sbl_end_fig
@@ -432,6 +432,7 @@ basic calculation is launched as follows:
 \sbl_program_option_string{-g,Second input file in matrix format\, as above. NB: these samples are assigned the label 1.}
 \sbl_program_option_string{--directory, ".", Directory for the output files}
 \sbl_program_option_float{--theta0, 0.5, theta0 parameter for the random multiplexer}
+\sbl_program_option_string{--regressor,Regressor executable used to perform k NN regression}
 \sbl_program_option_float{--kofn-power, 0.66, Power p in  kofn=k^p\, to set the number of neighbors used by the regressor}
 \sbl_program_option_float{-B, 1, Number of iterations of the resampling process}
 \sbl_end{options}
@@ -550,7 +551,7 @@ and \ref table-ddbc-output-step-2 to see the input files of
 <b> Output files for the optional step of the run described in section \ref sec-Density_difference_based_clustering-using-input .</b>
 </center>
 
-<p><b>Step 2.</b> 
+<p><b>Step 2.</b>
 
 \anchor table-ddbc-output-step-2
 <center>
@@ -591,7 +592,7 @@ these files.
 \subsection sec-Density_difference_based_clustering-example-gaussians-6 Mixture of Gaussians
 
 An example illustrating the processing of a mixture of  Gaussians is
-provided on Fig.  \ref fig-gaussians-in-out . 
+provided on Fig.  \ref fig-gaussians-in-out .
 
 In this example -- see \cite cazals2015beyond for the detailed
 specification, the first population is drawn according to a mixture of
@@ -664,10 +665,10 @@ The different steps are run as following:
 <b>(G)</b>
 </td>
 </tr>
-<tr><td colspan=2  class="caption"> 
+<tr><td colspan=2  class="caption">
 <b> Processing a mixture of Gaussians.</b>
 The  panels are identical to those in Fig. \ref fig-ellipsis-in-out .
-The following values were used: 
+The following values were used:
 persistence simplification at threshold \eql{\rho=0.1};
 clustering with \eql{\deltaMax=0.25}.
 </td></tr>
@@ -753,10 +754,10 @@ The different steps are run as following:
 <b>(G)</b>
 </td>
 </tr>
-<tr ><td colspan=2 class="caption"> 
+<tr ><td colspan=2 class="caption">
 <b> Processing a mixture of handwritten digits represented as images (digits: 3, 6, 8).</b>
 The panels are identical to those in Fig. \ref fig-ellipsis-in-out .
-The following values were used: 
+The following values were used:
 persistence simplification at threshold \eql{\rho=0.1};
 clustering with \eql{\deltaMax=0.34}.
 </td></tr>
@@ -783,18 +784,39 @@ In the regression problem, the goal is to build an estimator
 \eql{m_n(z)} of \eql{m(z)} using a set of \eql{n} i.i.d.~realizations
 of \eql{(Z,R)}.
 
-In order to apply this framework to our problem, note that the correspondence  
+In order to apply this framework to our problem, note that the correspondence
 \eql{R=L}  yields
 \sbl_eqlc{m(\rvp)=\cpmf[1][\rvp].}
 Then, we can use the following estimator for \eql{\pmflz}
 \anchor eq-estim-pmflz
 \sbl_eqlc{\cestimi{n}{\rvl}{\rvp} \equiv | 1 - \rvl - m_n(\rvp) |.}
 Note that it is required that \eql{0\leq
-m_n(\rvp) \leq 1}, since we aim at estimating a conditional probability, and 
-that it is satisfied by the \eql{k_n}-nearest neighbor regressor. 
+m_n(\rvp) \leq 1}, since we aim at estimating a conditional probability, and
+that it is satisfied by the \eql{k_n}-nearest neighbor regressor.
 
 Using Eq. (\ref eq-estim-pmflz), we finally obtain an estimator for \eql{\deltaz} :
 \sbl_eqlc{\deltazestim{n} \equiv  \divKL{\cestimi{n}{\cdot}{\rvp}}{\cpmf[\cdot]}}
+
+\sbl_begin{remark}
+Two options are provided to compute these estimates using k nearest neighbor regression:
+<ul>
+<li> Option 1: using scikitlearn, see
+<a HREF="https://scikit-learn.org/stable/modules/generated/sklearn.neighbors.KNeighborsRegressor.html"> sklearn.neighbors.KNeighborsRegressor</a> </li>
+<li> Option 2: using a k nearest neighbor regressor based on the spatial search engines
+\sbl_ref_package{Spatial_search} from the SBL.</li>
+</ul>
+Pros and cons are as follows:
+<ul>
+<li>The scikitlearn implementation is a standard one, which may face difficulties
+(swap issues) for large datasets (for say databases with more than 1 million of points).</li>
+<li> Regressors based on the \sbl_ref_package{Spatial_search} use
+sparser data structures, and are also generic, since both the representation
+and the distance used can be specified. For example the following
+regressor uses points on the flat torus and the associated distance:
+ \latex{\codecx{sbl-knn-regressor-angular.exe}} .</li>
+</ul>
+\sbl_end{remark}
+
 
 \subsection sec-Density_difference_based_clustering-algos-persistence Persistence analysis
 
@@ -822,7 +844,7 @@ metric), from which local minima and saddles can be identified \cite chazal2011p
   discrepancy), once all samples which are regular points have been
   assigned to their so-called stable manifolds.
 The persistence can then be run on the graph of critical points only
-(the Morse-Smale-Witten complex), as explained in 
+(the Morse-Smale-Witten complex), as explained in
 \cite flow-recons-11 .</li>
 
 </ul>
@@ -839,7 +861,7 @@ In blue: the parameters.
 
 The following two external dependencies are used in this applications:
 
-\li Python Data Analysis Library, pandas, see http://pandas.pydata.org/ (BSD) : 
+\li Python Data Analysis Library, pandas, see http://pandas.pydata.org/ (BSD) :
 data frames manipulation functionalities.
 
 \li  scikit-learn, sklearn, see http://scikit-learn.org/stable/ (BSD) :

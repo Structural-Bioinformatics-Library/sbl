@@ -10,10 +10,10 @@ namespace boost_po = boost::program_options;
 // In the sequel, we define the specific options
 
 // todo urgent:
-// * define the default value for k: log(DB size)
+// * define the default value for k: n^p (0.66) with p<1
 // * load: add err msg if files not found
 // * if it runs ok: 2  sentence "starting blaba .... done"
-// documentation: add_package_main_class
+// * documentation: add_package_main_class
 
 
 // Four steps:
@@ -114,7 +114,7 @@ void T_knn_regressor( int argc, char **argv ){
           neighbours.clear();
       }
   }
-  
+
   // 4. Write the outputfile containing the estimates: one line per query point
   std::string heightsfilename=vm["points file"].as<std::string>();
   heightsfilename=(heightsfilename.substr(heightsfilename.find_last_of("/\\")+1));
