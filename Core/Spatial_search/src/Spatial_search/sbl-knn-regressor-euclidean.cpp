@@ -1,4 +1,4 @@
-#include <SBL/Modules/NN_regressor.hpp>
+#include <SBL/Modules/knn_regressor.hpp>
 #include <CGAL/Cartesian_d.h>
 typedef CGAL::Cartesian_d<double>                                     K;
 typedef K::Point_d                                     Point_type;
@@ -15,9 +15,7 @@ public:
       for(int i=0;i<p.dimension();i++)
       {
 
-          buffer=p[i] > q[i] ? p[i] - q[i] : q[i] - p[i];
-          while(buffer>M_PI)
-            buffer+=-M_PI;
+          buffer=p[i] - q[i];
           buffer=buffer*buffer;
           dist+=buffer;
           buffer=0;
@@ -28,6 +26,6 @@ public:
 };
 
 int main( int argc, char **argv ){
-    Regressor<Point_type,Distance>(argc,argv);
+    T_knn_regressor<Point_type,Distance>(argc,argv);
     return 0;
 };

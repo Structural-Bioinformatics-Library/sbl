@@ -6,9 +6,8 @@ if(SBL_FOUND)
 
   include(${SBL_USE_FILE})
   
-  create_sbl_program(sbl-nearest-neighbour-regressor-angular)
-  create_sbl_program(sbl-nearest-neighbour-regressor-euclidian)
-
+  create_sbl_program(sbl-knn-regressor-angular)
+  create_sbl_program(sbl-knn-regressor-euclidean)
 
 endif()
 

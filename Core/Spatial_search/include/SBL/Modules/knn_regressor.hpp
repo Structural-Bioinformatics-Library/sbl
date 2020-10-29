@@ -6,9 +6,17 @@
 #include <boost/program_options.hpp>
 namespace boost_po = boost::program_options;
 
+// todo: use a module in a workflow ... to enjoy all classical options
+// In the sequel, we define the specific options
+
+// Four steps:
+// 1. Load DB (points+heights)
+// 2. Load the query points
+// 3. Compute the estimates
+// 4. Dump the output
 
 template<class Point_type,class Distance>
-void Regressor( int argc, char **argv ){
+void T_knn_regressor( int argc, char **argv ){
     // command line
     //i===============================================================================
       boost_po::options_description desc("Allowed options");
@@ -40,6 +48,8 @@ void Regressor( int argc, char **argv ){
   double bufferheight;
   unsigned j=0;
   std::vector<double> coords;
+
+  // Step: read DB (points+labels) from which the knn regressor is defined
   while (std::getline(Pointfile, line_point) && std::getline(labelfile, line_label))
   {
       std::istringstream isspoint(line_point);
@@ -58,8 +68,13 @@ void Regressor( int argc, char **argv ){
   heigths.resize(Points.size());
   query.set_query_type(ANN::ANN_BY_K);
   query.set_number_of_neighbors(vm["k value"].as<unsigned>());
-  if(vm["Query points file"].as<std::string>()!=vm["points file"].as<std::string>()){
 
+  // todo urgent define the default value for k: log(DB size)
+  
+  
+
+  // 2. Load query points if they are different from the DB points
+  if(vm["Query points file"].as<std::string>()!=vm["points file"].as<std::string>()){
       std::ifstream query_pointfile(vm["Query points file"].as<std::string>());
       while (std::getline(query_pointfile, line_point))
       {
@@ -68,6 +83,8 @@ void Regressor( int argc, char **argv ){
           { printf("ERROR\n\n\n\nERROR");break; }
           Points_search.push_back(bufferpoint);
       }
+      // estimate the height of each query point
+      // todo urgent: create a function
       for(unsigned j=0; j<Points.size(); j++)
       {
           query(Points[j], vm["self as neighbour"].as<bool>(), std::back_inserter(neighbours));
@@ -78,7 +95,11 @@ void Regressor( int argc, char **argv ){
           neighbours.clear();
       }
   }
+  // Here: query points are the DB points themselves
+  // estimate the height of each query point
   else {
+    // todo:  add condition to check that the calculatio makes sense at the DB points themselves
+    // assert(k>1);
       for(unsigned j=0; j<Points.size(); j++)
       {
           query(Points[j], vm["self as neighbour"].as<bool>(), std::back_inserter(neighbours));
@@ -89,6 +110,8 @@ void Regressor( int argc, char **argv ){
           neighbours.clear();
       }
   }
+  
+  // 4. Write the outputfile containing the estimates: one line per query point
   std::string heightsfilename=vm["points file"].as<std::string>();
   heightsfilename=(heightsfilename.substr(heightsfilename.find_last_of("/\\")+1));
   heightsfilename=heightsfilename.substr(0,heightsfilename.find("."));
