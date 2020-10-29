@@ -98,14 +98,10 @@ namespace SBL
   {
     
     //List of classes
-    template <class ModuleTraits, class MorseSmaleWittenChainComplex> 
-    class T_Morse_theory_based_analyzer_module;
-    template <class ModuleTraits> 
-    class T_Morse_theory_based_analyzer_for_NNG_module;
-    template <class ModuleTraits, class GraphType, class GetWeight>
-    class T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module;
-    template <class ModuleTraits, class GraphType, class GetWeight> 
-    class T_Morse_theory_based_analyzer_for_weighted_graph_module;
+    template <class ModuleTraits, class MorseSmaleWittenChainComplex>  class T_Morse_theory_based_analyzer_module;
+    template <class ModuleTraits>                                      class T_Morse_theory_based_analyzer_for_NNG_module;
+    template <class ModuleTraits, class GraphType, class GetWeight>    class T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module;
+    template <class ModuleTraits, class GraphType, class GetWeight>    class T_Morse_theory_based_analyzer_for_weighted_graph_module;
 
     /**
        \sbl_add_package_main_class{Morse_theory_based_analyzer, T_Morse_theory_based_analyzer_module,    
@@ -1385,7 +1381,7 @@ namespace SBL
 	  std::string filename = prefix + "_MSW_chain_complex.xml";
 	  std::ofstream out(filename.c_str());
 	  boost::archive::xml_oarchive* xml = new boost::archive::xml_oarchive(out);
-	  *xml << boost::serialization::make_nvp("MSW_chain_complex", *this->get_Morse_Smale_Witten_chain_complex());
+	  *xml << boost::serialization::make_nvp("MSW_chain_complex-NNG_module", *this->get_Morse_Smale_Witten_chain_complex());
 	  delete xml;
 	  out.close();
 
@@ -1524,7 +1520,7 @@ namespace SBL
 	  std::string filename = prefix + "_MSW_chain_complex.xml";
 	  std::ofstream out(filename.c_str());
 	  boost::archive::xml_oarchive* xml = new boost::archive::xml_oarchive(out);
-	  *xml << boost::serialization::make_nvp("MSW_chain_complex", *this->get_Morse_Smale_Witten_chain_complex());
+	  *xml << boost::serialization::make_nvp("MSW_chain_complex-vertex_weighted_graph_module", *this->get_Morse_Smale_Witten_chain_complex());
 	  delete xml;
 	  out.close();
 	}
@@ -1626,7 +1622,7 @@ namespace SBL
 	  std::string filename = prefix + "_MSW_chain_complex.xml";
 	  std::ofstream out(filename.c_str());
 	  boost::archive::xml_oarchive* xml = new boost::archive::xml_oarchive(out);
-	  *xml << boost::serialization::make_nvp("MSW_chain_complex", *this->get_Morse_Smale_Witten_chain_complex());
+	  *xml << boost::serialization::make_nvp("MSW_chain_complex-weighted_graph_module", *this->get_Morse_Smale_Witten_chain_complex());
 	  delete xml;
 	  out.close();
 	}
