@@ -119,10 +119,11 @@ class DDBC_feedback:
                 queries=np.zeros((self.datasets[0].shape[0]+self.datasets[1].shape[0],self.datasets[0].shape[1]+1))
                 queries[0:self.datasets[0].shape[0],1:]=self.datasets[0]
                 queries[self.datasets[0].shape[0]:,1:]=self.datasets[1]
+                print(queries.shape)
                 queries[:,0]=self.datasets[0].shape[1]
                 np.savetxt("tmp_query_file.txt",queries,fmt=fmt)
-                print(self.localapp+" -p tmp_point_file.txt -l tmp_label_file.txt -q tmp_query_file.txt -s -o "+self.directory+"/ -k "+str(k))
-                os.system(self.localapp+" -p tmp_point_file.txt -l tmp_label_file.txt -q tmp_query_file.txt -s -o "+self.directory+"/ -k "+str(k))
+                print(self.localapp+" -p tmp_point_file.txt -r tmp_label_file.txt -q tmp_query_file.txt -s -o "+self.directory+"/ -k "+str(k))
+                os.system(self.localapp+" -p tmp_point_file.txt -r tmp_label_file.txt -q tmp_query_file.txt -s -o "+self.directory+"/ -k "+str(k))
                 locJSDTable[:,b]=np.loadtxt(self.directory+"/tmp_point_file.proba")
             else:
                 #init knn structure
@@ -147,7 +148,7 @@ class DDBC_feedback:
             os.remove("tmp_point_file.txt")
             os.remove("tmp_label_file.txt")
             os.remove("tmp_query_file.txt")
-            os.remove(self.directory+self.fname0.split("/")[-1].split(".proba"))
+            os.remove(self.directory+"/tmp_point_file.proba")
 
 
 if __name__ == "__main__":

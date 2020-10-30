@@ -26,6 +26,6 @@ public:
 };
 
 int main( int argc, char **argv ){
-    T_knn_regressor<Point_type,Distance>(argc,argv);
+    T_knn_regressor<Point_type,Distance,double>(argc,argv);
     return 0;
 };
