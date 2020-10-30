@@ -86,10 +86,10 @@ class DDBC_feedback:
         labels = np.ndarray(shape=(nsampled,))
 
 
-        points[0:counts[0],:] = self.datasets[0][[rd.sample(range(self.datasets[0].shape[0]),counts[0])]]
+        points[0:counts[0],:] = self.datasets[0][rd.sample(range(self.datasets[0].shape[0]),counts[0]),:]
         labels[0:counts[0]] = np.zeros((counts[0],))
 
-        points[counts[0]:,:] = self.datasets[1][[rd.sample(range(self.datasets[1].shape[0]),counts[1])]]
+        points[counts[0]:,:] = self.datasets[1][rd.sample(range(self.datasets[1].shape[0]),counts[1]),:]
         labels[counts[0]:] = np.ones((counts[1],))
 
 
@@ -119,7 +119,6 @@ class DDBC_feedback:
                 queries=np.zeros((self.datasets[0].shape[0]+self.datasets[1].shape[0],self.datasets[0].shape[1]+1))
                 queries[0:self.datasets[0].shape[0],1:]=self.datasets[0]
                 queries[self.datasets[0].shape[0]:,1:]=self.datasets[1]
-                print(queries.shape)
                 queries[:,0]=self.datasets[0].shape[1]
                 np.savetxt("tmp_query_file.txt",queries,fmt=fmt)
                 print(self.localapp+" -p tmp_point_file.txt -r tmp_label_file.txt -q tmp_query_file.txt -s -o "+self.directory+"/ -k "+str(k))
