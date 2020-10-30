@@ -123,7 +123,8 @@ class DDBC_feedback:
                 np.savetxt("tmp_query_file.txt",queries,fmt=fmt)
                 print(self.localapp+" -p tmp_point_file.txt -r tmp_label_file.txt -q tmp_query_file.txt -s -o "+self.directory+"/ -k "+str(k))
                 os.system(self.localapp+" -p tmp_point_file.txt -r tmp_label_file.txt -q tmp_query_file.txt -s -o "+self.directory+"/ -k "+str(k))
-                locJSDTable[:,b]=np.loadtxt(self.directory+"/tmp_point_file.proba")
+                locJSDTable[:,b]=list(map(f,np.loadtxt(self.directory+"/tmp_point_file.proba")))
+
             else:
                 #init knn structure
                 clf = neighbors.KNeighborsClassifier(k)
