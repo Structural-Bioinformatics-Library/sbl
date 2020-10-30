@@ -524,48 +524,11 @@ and \ref table-ddbc-output-step-2 to see the input files of
 
 <p><b>Step 1.</b>
 
-\anchor table-ddbc-output-step-1
-<center>
-<table  border="1" class="image">
-
-<tr><td>Preview</td><td>File Name </td> <td> Description </td> </tr>
-<tr><td>\sbl_embedded_txt{../demos/results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y.pointsWdim, 150}</td><td><a HREF="../demos/results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y.pointsWdim"> Points text file </a></td> <td> A list of discrepancy, one per point. </td></tr>
-<tr><td>\sbl_embedded_txt{../demos/results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y.heightDiv, 150}</td><td><a HREF="../demos/results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y.heightDiv"> Weights text file </a></td> <td> A list of discrepancy, one per point. </td></tr>
-<tr><td>\sbl_embedded_txt{../demos/results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y.vertices, 150}</td><td><a HREF="../demos/results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y.vertices"> Text file </a></td> <td> Classification of points... </td></tr>
-</table>
-<b> Output files for the first step of the run described in section \ref sec-Density_difference_based_clustering-using-input .</b>
-</center>
 
 <p><b>Optional step.</b>
 
-\anchor table-ddbc-output-optional-step
-<center>
-<table  border="1" class="image">
-
-<tr><td>Preview</td><td>File Name </td> <td> Description </td> </tr>
-
-<tr><td>\sbl_embedded_txt{../demos/results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y.2Dpoints, 150}</td><td><a HREF="../demos/results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y.2Dpoints"> Points text file </a></td> <td> A list of 2D points from the input points. </td></tr>
-<tr><td>\sbl_embedded_png{../demos/results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y__pops.png, 150}</td><td><a HREF="../demos/results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y__pops.png"> Populations image </a></td> <td> 2D representation of the populations. </td></tr>
-<tr><td>\sbl_embedded_png{../demos/results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y__discrepancy.png, 150}</td><td><a HREF="../demos/results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y__discrepancy.png"> Discrepancy image </a></td> <td> 2D representation of the discrepancy of the points. </td></tr>
-</table>
-<b> Output files for the optional step of the run described in section \ref sec-Density_difference_based_clustering-using-input .</b>
-</center>
 
 <p><b>Step 2.</b>
-
-\anchor table-ddbc-output-step-2
-<center>
-<table  border="1" class="image">
-
-<tr><td>Preview</td><td>File Name </td> <td> Description </td> </tr>
-
-<tr><td>\sbl_embedded_eps{../demos/results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y__disconnectivity_forest.eps, 150}</td><td><a HREF="../demos/results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y__disconnectivity_forest.eps"> Disconnectivity Forest as EPS file </a></td> <td> Image of the disconnectivity forest. </td></tr>
-<tr><td>\sbl_embedded_pdf{../demos/results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y__persistence_diagram.pdf, 150}</td><td><a HREF="../demos/results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y__persistence_diagram.pdf"> Persistence Diagram as PDF file </a></td> <td> Image of the persistence diagram. </td></tr>
-<tr><td>\sbl_embedded_xml{../demos/results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y__sublevelsets_connected_components.xml, 150}</td><td><a HREF="../demos/results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y__sublevelsets_connected_components.xml"> Clusters as XML file </a></td> <td> Clusters of points. </td></tr>
-<tr><td>\sbl_embedded_xml{../demos/results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y__nng.xml, 150}</td><td><a HREF="../demos/results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y__nng.xml"> NNG as XML file </a></td> <td> Nearest Neighbors Graph. </td></tr>
-</table>
-<b> Output files for the second step of the run described in section \ref sec-Density_difference_based_clustering-using-input .</b>
-</center>
 
 Note that there are other files printed by the program
 \latex{\ddbcClustering} that are not of interest for this
@@ -574,18 +537,6 @@ application. We refer the reader to the package
 these files.
 
 <p><b>Step 3.</b>
-
-\anchor table-ddbc-output-step-3
-<center>
-<table  border="1" class="image">
-
-<tr><td>Preview</td><td>File Name </td> <td> Description </td> </tr>
-<tr><td>\sbl_embedded_png{../demos/results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y__clusters_deltamax-0.1.png, 150}</td><td><a HREF="../demos/results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y__clusters_deltamax-0.1.png"> Clustering image </a></td> <td> 2D representation of the clusters. </td></tr>
-<tr><td>\sbl_embedded_png{../demos/results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y__barplot.png, 150}</td><td><a HREF="../demos/results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y__barplot.png"> Barplots image </a></td> <td> Barplot representation of the clustering. </td></tr>
-<tr><td>\sbl_embedded_png{../demos/results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y__discrepancy_cumulative_distribution.png, 150}</td><td><a HREF="../demos/results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y__discrepancy_cumulative_distribution.png"> Discrepancy Cumulative Distribution image </a></td> <td> Curve representing the discrepancy cumulative distribution function. </td></tr>
-</table>
-<b> Output files for the third step of the run described in section \ref sec-Density_difference_based_clustering-using-input .</b>
-</center>
 
 \section sec-Density_difference_based_clustering-example Examples
 

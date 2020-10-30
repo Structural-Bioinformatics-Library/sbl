@@ -7,22 +7,22 @@ All rights reserved.
 This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
 Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
 to use this file for non-commercial research purposes only.
-This file remains at your institution and is not published, distributed, 
+This file remains at your institution and is not published, distributed,
 or otherwise transferred or made available to other than institution employees
 and students involved in research under your supervision.
 
-NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE.
 PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
 
-This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
-Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+This file is provided "as is" and user undertakes to use the file on its own and entire liability.
+Any express or implied warranties, including, but not limited to, the implied warranties of merchantability
 and fitness for a particular purpose are disclaimed.
 
-You should have received a copy of the license along with SBL (see LICENSE.txt). 
+You should have received a copy of the license along with SBL (see LICENSE.txt).
 If not, see <http://sbl.inria.fr/license>
 
 Author(s)     : Alix Lhéritier <alix.lheritier@inria.fr>
-              
+
 """
 
 __author__ = 'alheriti'
@@ -33,7 +33,7 @@ import os
 
 
 if __name__ == "__main__":
-    
+
     from optparse import OptionParser
 
     def check_options(options):
@@ -60,7 +60,7 @@ if __name__ == "__main__":
             return (False, "delta max cannot be negative.")
 
         return (True, "No error message")
-   
+
     def get_command_line(options):
 
         cmd = options.executable_path
@@ -90,21 +90,21 @@ if __name__ == "__main__":
 
         if options.verbose:
             cmd += " -v"
-            
+
         return cmd
 
     parser = OptionParser()
     parser.add_option('-e', '--executable-path', dest='executable_path', help='Path to the executable from the SBL performing the watershed transform (default is Morse analyzer with Euclidean distance)', default="sbl-Morse-theory-based-analyzer-nng-euclid.exe")
-    parser.add_option('-p', '--points', dest='points_filename', help='Height function: samples i.e. observations, in point d format (.pointsWdim file format, see step 1)', default=None)
+    parser.add_option('-p', '--points', dest='points_filename', help='Height function: samples i.e. observations, in point d format (.pointd  file format, see step 1)', default=None)
     parser.add_option('-w', '--weights', dest='weights_filename', help='Height function: elevation i.e. discrepancy computed at step 1 (.heightDiv file format, see step 1)', default=None)
     parser.add_option('-P', '--Perturb-weights', dest='perturb_weights', action = "store_true", help='Order preserving perturbation of heights to break ties between neighboring samples')
-    
+
     parser.add_option('-N', '--NNG', dest='nng_filename', help='Optional XML file representing the nearest neighbors graph used by the watershed transform', default=None)
     parser.add_option('-n', '--num-neighbors', dest='num_neighbors', help='Number of neighbors used to build the Nearest Neighbors Graph', default=None)
 
     parser.add_option('-o', '--output-prefix', dest='output_prefix', help='Prefix for output files', default=None)
     parser.add_option('-d', '--directory', dest='output_directory', help='Directory for output files (default is working directory)', default=None)
-    
+
     parser.add_option('-v', '--verbose', dest='verbose', action="store_true", help='Verbose mode')
     parser.add_option('--rho', dest='persistence', help='Persistence threshold rho (default: no persistence)', default=None)
     parser.add_option('--deltamax', dest='sublevelset', help='Sublevelset threshold deltaMax (default: no sublevelset)', default=None)
@@ -115,7 +115,5 @@ if __name__ == "__main__":
 
     if not valid_options:
         exit(error_message)
-    
+
     os.system(get_command_line(options))
-
-
