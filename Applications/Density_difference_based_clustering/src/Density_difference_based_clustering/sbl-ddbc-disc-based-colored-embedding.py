@@ -37,40 +37,39 @@ from sklearn.metrics.pairwise import pairwise_distances
 
 
 def plot_it(points2d,local_jsd, labels):
-    plt.figure(1)
+	plt.figure(1)
 
-    cmap = plt.cm.YlOrRd
-    cmaplist = [cmap(i) for i in range(cmap.N)]
-    cmaparray = np.array(cmaplist)
-    cmaparray[:,3] = np.linspace(0,1,cmap.N)
-    alphaCmap = colors.ListedColormap(cmaparray)
+	cmap = plt.cm.YlOrRd
+	cmaplist = [cmap(i) for i in range(cmap.N)]
+	cmaparray = np.array(cmaplist)
+	cmaparray[:,3] = np.linspace(0,1,cmap.N)
+	alphaCmap = colors.ListedColormap(cmaparray)
+	sc = plt.scatter(points2d[:,0],points2d[:,1], c=local_jsd, cmap=alphaCmap,linewidth=0)
+	plt.colorbar(sc)
 
-    sc = plt.scatter(points2d[:,0],points2d[:,1], c=local_jsd, cmap=alphaCmap,linewidth='0')
-    plt.colorbar(sc)
+	plt.figure(2)
 
-    plt.figure(2)
-
-    N = np.unique(labels).size
-    if N == 3:
-        cmap = colors.ListedColormap(['blue', 'red', 'green'])
-    elif N == 2:
-        cmap = colors.ListedColormap(['blue', 'red'])
-    else:
-        sys.exit('Wrong number of labels')
+	N = np.unique(labels).size
+	if N == 3:
+		cmap = colors.ListedColormap(['blue', 'red', 'green'])
+	elif N == 2:
+		cmap = colors.ListedColormap(['blue', 'red'])
+	else:
+		sys.exit('Wrong number of labels')
 
 
-    bounds = range(N+1)
-    norm = colors.BoundaryNorm(bounds, N)
+	bounds = range(N+1)
+	norm = colors.BoundaryNorm(bounds, N)
 
-    shuffleIndx = np.arange(points2d.shape[0])
-    np.random.shuffle(shuffleIndx)
+	shuffleIndx = np.arange(points2d.shape[0])
+	np.random.shuffle(shuffleIndx)
 
-    sc = plt.scatter(points2d[shuffleIndx,0],points2d[shuffleIndx,1], c=labels[shuffleIndx], cmap=cmap, # norm=norm,
-                linewidth='0', alpha=0.7, lw = 0)
-    #plt.colorbar(sc)
-    plt.colorbar(ticks=range(N))
-    plt.clim(-0.5, N - 0.5)
-    plt.show()
+	sc = plt.scatter(points2d[shuffleIndx,0],points2d[shuffleIndx,1], c=labels[shuffleIndx],cmap=cmap, # norm=norm,
+		        linewidth='0', alpha=0.7, lw = 0)
+	#plt.colorbar(sc)
+	plt.colorbar(ticks=range(N))
+	plt.clim(-0.5, N - 0.5)
+	plt.show()
 
 
 def mds(points,labels, local_jsd, fnamePrefix , metric , subsample, n_jobs=3):
@@ -132,9 +131,9 @@ if __name__ == "__main__":
 
     (options, args) = parser.parse_args()
 
-    if options.distance is 'euclid':
+    if options.distance == 'euclid':
         mds_from_file(options.filePrefix, cm.euclidean_dist_square, options.subsample, options.specialFname, n_jobs=3)
-    elif options.distance is 'lrmsd':
+    elif options.distance == 'lrmsd':
         mds_from_file(options.filePrefix, cm.get_lrmsd, options.subsample, options.specialFname, n_jobs=3)
     else:
         sys.exit("Unkown distance type: %s" % options.distance)
