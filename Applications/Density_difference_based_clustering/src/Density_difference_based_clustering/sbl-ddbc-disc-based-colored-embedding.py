@@ -45,7 +45,7 @@ class DDBC_opt_step:
 
     def __init__(self, options):
         self.options = options
-        print(self.options)
+        #print(self.options)
 
     def run(self):
             if self.options.distance == 'euclid':
