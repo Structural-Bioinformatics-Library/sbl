@@ -410,22 +410,32 @@ For high dimensional date, we also provide the following 2D embeddings:
 \sbl_begin_fig{random-gadget.png, Random multiplexer  generating pairs (label\, position)., fig-random-gadget, 200}
 \sbl_end_fig
 
-\subsection sec-Density_difference_based_clustering-using-input Input: Specifications and File Types
+\subsection sec-Density_difference_based_clustering-using-input Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 In the sequel, we specify the main steps and the options offered, see
 also Fig. \ref fig-workflow-ddbc .
 
 \subsubsection sec-Density_difference_based_clustering-using-soft-step-1 Step 1: using sbl-ddbc-step-1-discrepancy.py and sbl-ddbc-disc-based-colored-embedding.py
+\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
 
 The first step is carried out by the python program
-\latex{\feedback}. Its main input are two files listing points. A
-basic calculation is launched as follows:
+\latex{\feedback}.  The script requires:
 
-\verbatim
-> sbl-ddbc-step-1-discrepancy.py -f data/ellipse_w_2_h_10_n_1000__X.dat  -g data/ellipse_w_2_h_10_n_1000__Y.dat  --theta0 0.5  --kofn-power  0.66 -B 1 --directory results
-\endverbatim
+\li the two input data points, here 2D points,
+\li the value theta0
+\li the exponent used to define the knn regressor
+\li the number of iterations B to define the discrepancy estimate
 
+The script generates:
+
+\li A file containing the coordinates, Point_d format, of the merged population (.pointd)
+\li A file containing one line for each point in the merge population, and two values: first a label (0 or 1) indicating to which population the point belongs;
+and second, the estimated discrepancy (.vertices)
+\li A file containing the negative estimated discrepancy -- used for the persistence based analysis (.heightDiv)
+
+
+Main options:
 \sbl_begin{options}
 \sbl_program_options_header{\latex{\feedback}}
 \sbl_program_option_string{-f,First input file in matrix format (one row = one observation/sample). NB: these samples are assigned the label 0.}
@@ -437,46 +447,63 @@ basic calculation is launched as follows:
 \sbl_program_option_float{-B, 1, Number of iterations of the resampling process}
 \sbl_end{options}
 
-\anchor table-ddbc-input-step-1
-<center>
-<table  border="1" class="image">
 
-<tr><td>File Name </td> <td> Description </td> </tr>
-
-<tr><td><a HREF="../demos/data/ellipse_w_2_h_10_n_1000__X.dat"> Points text file </a></td> <td> A list of points in a given dimension. </td></tr>
-<tr><td><a HREF="../demos/data/ellipse_w_2_h_10_n_1000__Y.dat"> Points text file </a></td> <td> A list of points in a given dimension. </td></tr>
-</table>
-<b> Input files for the first step of the run described in section \ref sec-Density_difference_based_clustering-using-input .</b>
-</center>
-
-<p><b>Optional step.</b> This step aims to provide plots that may be
-used in the third step. It is carried out by the python program
-\latex{\ddbcPlot}. Its main input is the prefix of the output files
-of \latex{\feedback}. A basic calculation is launched as follows:
-
+Example:
 \verbatim
-> sbl-ddbc-disc-based-colored-embedding.py -f results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y
+> sbl-ddbc-step-1-discrepancy.py -f data/ellipse_w_2_h_10_n_1000__X.dat  -g data/ellipse_w_2_h_10_n_1000__Y.dat  --theta0 0.5  --kofn-power  0.66 -B 1 --directory results
 \endverbatim
 
+
+\subsubsection sec-Density_difference_based_clustering-using-soft-opt-step Optional step: 2D embedding
+\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
+
+This step aims to provide a 2D embedding of the points, for
+visualization purposes.  The corresponding plots may be used in the
+third step. It is carried out by the python program
+\latex{\ddbcPlot}. Its main input is the prefix of the output files of
+\latex{\feedback}.  The script requires a prefix from which the
+required files are inferred.
+
+The script generates 3 files:
+
+\li points embedded into 2D i.e. xy coordinates, for visualization purposes
+\li a colored image representing the two population embedded into 2D (.png)
+\li a colorted image representing the estimated discrepancy at each point (.png)
+
+
+Main options:
 \sbl_begin{options}
 \sbl_program_options_header{\latex{\ddbcPlot}}
 \sbl_program_option_string{-f, File prefix}
 \sbl_end{options}
 
-See Table \ref table-ddbc-output-step-1 to see the input files of \latex{\ddbcPlot} .
+
+Example:
+\verbatim
+> sbl-ddbc-disc-based-colored-embedding.py -f results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y
+\endverbatim
 
 \subsubsection sec-Density_difference_based_clustering-using-soft-step-2 Step 2: using  sbl-ddbc-step-2-clustering.py
+\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
+
 
 The second step is carried out using the python program
 \latex{\ddbcClustering}. It uses the executable
 \latex{\sblMTBAnngeuclid}, from the SBL, and its main input is the set
-of points with their discrepancy, output of \latex{\feedback}. A basic
-calculation is launched as follows:
+of points with their discrepancy, output of \latex{\feedback}.
+The script requires:
 
-\verbatim
-> sbl-ddbc-step-2-clustering.py -p results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y.pointsWdim -w results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y.heightDiv -n 6 -P --rho 0.1 --deltamax 0.1 -d results -o ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y -v
-\endverbatim
+\li The file containing the coordinates of points in the merged population (.pointd)
+\li The file containing the negative estimated discrepancy  (.heightDiv, see step one)
+\li The parameters required to run the persistence based analysis, see paper
 
+The script generates a number of files, the key ones being:
+
+\li The persistence diagram (pdf format)
+\li The disconnectivity forest indicating the merge event yielding the clusters returned (eps format)
+\li The clusters of points (xml file)
+
+Main options:
 \sbl_begin{options}
 \sbl_program_options_header{\latex{\ddbcClustering}}
 \sbl_program_option_string{-p, Height function: samples i.e. observations\, in point d format (.pointsWdim file format\, see step 1)}
@@ -490,22 +517,49 @@ calculation is launched as follows:
 \sbl_program_option{-v, Verbose mode}
 \sbl_end{options}
 
+
+Example:
+\verbatim
+> sbl-ddbc-step-2-clustering.py -p results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y.pointsWdim -w results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y.heightDiv -n 6 -P --rho 0.1 --deltamax 0.1 -d results -o ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y -v
+\endverbatim
+
+
+\sbl_begin{remark}
 Note that if the executable \latex{\sblMTBAnngeuclid} is not in the
 path, the path to \latex{\sblMTBAnngeuclid} may be specified using the
-options <em>-e</em>. See Table \ref table-ddbc-output-step-1 to see
-the input files of \latex{\ddbcClustering} .
+options <em>-e</em>.
+\sbl_end{remark}
+
+\sbl_begin{remark}
+Note that there are other files printed by the program
+\latex{\ddbcClustering} that are not of interest for this
+application. We refer the reader to the package
+\sbl_ref_package{Morse_theory_based_analyzer} for more details about
+these files.
+\sbl_end{remark}
+
 
 \subsubsection sec-Density_difference_based_clustering-using-soft-step-3 Step 3: using sbl-ddbc-step-3-cluster-plots.py
+\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
+
 
 The third step is carried out using the python program
 \latex{\ddbcPlotClustering}. Its main input is the clustering made by
 \latex{\ddbcClustering}, with the output points of the program
-\latex{\feedback} . A basic calculation is launched as follows:
+\latex{\feedback} .
+The script requires:
+\li The file providing the estimated discrepancy per point (.heighDiv, see step one)
+\li The clusters (.xml, see step 2)
+\li The optional 2D embedding computed at the optional step, for visualization purposes
 
-\verbatim
-> sbl-ddbc-step-3-cluster-plots.py -f results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y.vertices -c results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y__sublevelsets_connected_components.xml -p results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y.2Dpoints
-\endverbatim
+The script generates three images:
 
+\li A 2D embedding of the clusters (optional)
+\li The discrepancy bars
+\li The discrepancy cumulative distribution
+
+
+Main options:
 \sbl_begin{options}
 \sbl_program_options_header{\latex{\ddbcPlotClustering}}
 \sbl_program_option_string{-f, Vertices filename generated in step 1 (.vertices file format\, see step 1)}
@@ -513,9 +567,12 @@ The third step is carried out using the python program
 \sbl_program_option_string{-p, Optional 2D embedding generated by sbl-ddbc-disc-based-colored-embedding.py  (.2Dpoints file format)}
 \sbl_end{options}
 
-See Tables \ref table-ddbc-output-step-1 , \ref table-ddbc-output-optional-step
-and \ref table-ddbc-output-step-2 to see the input files of
-\latex{\ddbcPlotClustering} .
+
+Example:
+\verbatim
+> sbl-ddbc-step-3-cluster-plots.py -f results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y.vertices -c results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y__sublevelsets_connected_components.xml -p results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y.2Dpoints
+\endverbatim
+
 
 
 \subsection sec-Density_difference_based_clustering-using-output Output: Specifications and File Types
@@ -530,190 +587,13 @@ and \ref table-ddbc-output-step-2 to see the input files of
 
 <p><b>Step 2.</b>
 
-Note that there are other files printed by the program
-\latex{\ddbcClustering} that are not of interest for this
-application. We refer the reader to the package
-\sbl_ref_package{Morse_theory_based_analyzer} for more details about
-these files.
+
+
+
 
 <p><b>Step 3.</b>
 
-\section sec-Density_difference_based_clustering-example Examples
 
-\subsection sec-Density_difference_based_clustering-example-gaussians-6 Mixture of Gaussians
-
-An example illustrating the processing of a mixture of  Gaussians is
-provided on Fig.  \ref fig-gaussians-in-out .
-
-In this example -- see \cite cazals2015beyond for the detailed
-specification, the first population is drawn according to a mixture of
-four spherical Gaussians with equal probability, while the second one
-is drawn according to a mixture of four non-spherical Gaussians with
-equal probability
-
-The different steps are run as following:
-
-\include run_ddbc_gaussians.txt
-
-\anchor fig-gaussians-in-out
-<center>
-<table  border="1" class="image">
-<tr>
-<td>
-<IMG align="MIDDLE" src="../demos/results/gaussianMixture6__d_2_n_2000_X_gaussianMixture6__pops.png" height="350"/>
-</td>
-<td>
-<IMG align="MIDDLE" src="../demos/results/gaussianMixture6__d_2_n_2000_X_gaussianMixture6__discrepancy.png" height="350"/>
-</td>
-</tr>
-<tr>
-<td>
-<b>(A)</b>
-</td>
-<td>
-<b>(B)</b>
-</td>
-</tr>
-<tr>
-<td>
-<IMG align="MIDDLE" src="../demos/results/gaussianMixture6__d_2_n_2000_X_gaussianMixture6__d_2_n_2000_Y__persistence_diagram.png" height="350"/>
-</td>
-<td>
-<IMG align="MIDDLE" src="../demos/results/gaussianMixture6__d_2_n_2000_X_gaussianMixture6__d_2_n_2000_Y__disconnectivity_forest.png" height="350"/>
-</td>
-</tr>
-<tr>
-<td>
-<b>(C)</b>
-</td>
-<td>
-<b>(D)</b>
-</td>
-</tr>
-<tr>
-<td>
-<IMG align="MIDDLE" src="../demos/results/gaussianMixture6__d_2_n_2000_X_gaussianMixture6__clusters_deltamax-0.25.png" height="350"/>
-</td>
-<td>
-<IMG align="MIDDLE" src="../demos/results/gaussianMixture6__d_2_n_2000_X_gaussianMixture6__barplot.png" height="350"/>
-</td>
-</tr>
-<tr>
-<td>
-<b>(E)</b>
-</td>
-<td>
-<b>(F)</b>
-</td>
-</tr>
-<tr>
-<td colspan=2>
-<IMG align="MIDDLE" src="../demos/results/gaussianMixture6__d_2_n_2000_X_gaussianMixture6__discrepancy_cumulative_distribution.png" height="350"/>
-</td>
-</tr>
-<tr>
-<td colspan=2>
-<b>(G)</b>
-</td>
-</tr>
-<tr><td colspan=2  class="caption">
-<b> Processing a mixture of Gaussians.</b>
-The  panels are identical to those in Fig. \ref fig-ellipsis-in-out .
-The following values were used:
-persistence simplification at threshold \eql{\rho=0.1};
-clustering with \eql{\deltaMax=0.25}.
-</td></tr>
-</table>
-</center>
-
-\subsection sec-Density_difference_based_clustering-example-digits Higher dimensional case
-
-An example illustrating the processing of real data in high dimension,
-we process a mixture of handwritten digits, each represented as an
-\eql{28\times 28} gray-scale image -- see the MNIST dataset
-\cite lecun1998mnist .
-
-The two populations see also \ref fig-digits-in-out , were chosen as
-follows:
-
-\li blue population: 100 digits 3, 500 digits 6, and 1000 digits 8.
-
-\li red population: 1000 digits 3, 500 digits 6, ans 100 digits 8.
-
-The different steps are run as following:
-
-\include run_ddbc_digits.txt
-
-\anchor fig-digits-in-out
-<center>
-<table  border="1" class="image">
-<tr>
-<td>
-<IMG align="MIDDLE" src="../demos/results/mnist368_100_500_1000_X_mnist368_1000_500_100_Y__pops.png" height="350"/>
-</td>
-<td>
-<IMG align="MIDDLE" src="../demos/results/mnist368_100_500_1000_X_mnist368_1000_500_100_Y__discrepancy.png" height="350"/>
-</td>
-</tr>
-<tr>
-<td>
-<b>(A)</b>
-</td>
-<td>
-<b>(B)</b>
-</td>
-</tr>
-<tr>
-<td>
-<IMG align="MIDDLE" src="../demos/results/mnist368_100_500_1000_X_mnist368_1000_500_100_Y__persistence_diagram.png" height="350"/>
-</td>
-<td>
-<IMG align="MIDDLE" src="../demos/results/mnist368_100_500_1000_X_mnist368_1000_500_100_Y__disconnectivity_forest.png" height="350"/>
-</td>
-</tr>
-<tr>
-<td>
-<b>(C)</b>
-</td>
-<td>
-<b>(D)</b>
-</td>
-</tr>
-<tr>
-<td>
-<IMG align="MIDDLE" src="../demos/results/mnist368_100_500_1000_X_mnist368_1000_500_100_Y__clusters_deltamax-0.34.png" height="350"/>
-</td>
-<td>
-<IMG align="MIDDLE" src="../demos/results/mnist368_100_500_1000_X_mnist368_1000_500_100_Y__barplot.png" height="350"/>
-</td>
-</tr>
-<tr>
-<td>
-<b>(E)</b>
-</td>
-<td>
-<b>(F)</b>
-</td>
-</tr>
-<tr>
-<td colspan=2>
-<IMG align="MIDDLE" src="../demos/results/mnist368_100_500_1000_X_mnist368_1000_500_100_Y__discrepancy_cumulative_distribution.png" height="350"/>
-</td>
-</tr>
-<tr>
-<td colspan=2>
-<b>(G)</b>
-</td>
-</tr>
-<tr ><td colspan=2 class="caption">
-<b> Processing a mixture of handwritten digits represented as images (digits: 3, 6, 8).</b>
-The panels are identical to those in Fig. \ref fig-ellipsis-in-out .
-The following values were used:
-persistence simplification at threshold \eql{\rho=0.1};
-clustering with \eql{\deltaMax=0.34}.
-</td></tr>
-</table>
-</center>
 
 \section sec-Density_difference_based_clustering-algos   Algorithms and Methods
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -817,6 +697,16 @@ data frames manipulation functionalities.
 
 \li  scikit-learn, sklearn, see http://scikit-learn.org/stable/ (BSD) :
 used to perform dimensionality reduction (MDS) and regression.
+
+
+\section sec-Density_difference_based_clustering-jupyter Jupyter demo
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+See the following jupyter demos:
+
+\li <a href="../demos/Density_difference_based_clustering.ipynb">Jupyter notebook file</a>
+\li  \htmlinclude SBL/Density_difference_based_clustering/jupyter.html
+
 
 \sbl_end_package_user_manual{Density_difference_based_clustering}
 */
