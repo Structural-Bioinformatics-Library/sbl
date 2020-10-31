@@ -281,7 +281,7 @@ if __name__ == "__main__":
     if options.twoDFname is not None:
         plt.figure(3)
         make_2D_colored_plot(indCC,options.twoDFname)
-        plt.savefig(ofname_prefix + "-step3-clusters-via-2D-embedding.png")
+        plt.savefig(ofname_prefix + "-step3-2Dembedding-clusters.png")
 
     if options.view:
         plt.show()

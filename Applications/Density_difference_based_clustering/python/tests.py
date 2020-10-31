@@ -70,7 +70,7 @@ The script generates a number of files, the key ones being:
 
 # step 3: adding up the discrepancies on a per sample basis in a cluster
 #i################################################################################
-sbl-ddbc-step-3-cluster-plots.py -f resultsn/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y.vertices -c resultsn/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y__sublevelsets_connected_components.xml -p resultsn/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y.2Dpoints
+sbl-ddbc-step-3-cluster-plots.py -f resultsn/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y.vertices -c resultsn/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y__sublevelsets_connected_components.xml -p resultsn/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y.2Dpoints -v
 
 The script requires:
 \li The file providing the estimated discrepancy per point (.heighDiv, see step one)
@@ -86,3 +86,5 @@ The script generates three images:
 ../demos/results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y__clusters_deltamax-0.1.png:  Clustering image </a></td> <td> 2D representation of the clusters.
 ../demos/results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y__barplot.png"> Barplots image: barplot representation of the clustering.
 ../demos/results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y__discrepancy_cumulative_distribution.png: discrepancy Cumulative Distribution image : curve representing the discrepancy cumulative distribution function.
+
+ ls *step3*png
