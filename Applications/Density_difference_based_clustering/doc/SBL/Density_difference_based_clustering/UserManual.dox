@@ -57,15 +57,22 @@ cluster.</li>
 </ul>
 
 
+
+
+
+
+
+
+
 \anchor fig-ellipsis-in-out
 <center>
 <table  border="1" class="image">
 <tr>
 <td>
-<IMG align="MIDDLE" src="../demos/results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y__pops.png" height="350"/>
+<IMG align="MIDDLE" src="../demos/images-notebook-ellipsis/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y-step2-2Dembedding-populations.png" height="350"/>
 </td>
 <td>
-<IMG align="MIDDLE" src="../demos/results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y__discrepancy.png" height="350"/>
+<IMG align="MIDDLE" src="../demos/images-notebook-ellipsis/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y-step2-2Dembedding-discrepancy.png" height="350"/>
 </td>
 </tr>
 <tr>
@@ -78,10 +85,10 @@ cluster.</li>
 </tr>
 <tr>
 <td>
-<IMG align="MIDDLE" src="../demos/results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y__persistence_diagram.png" height="350"/>
+<IMG align="MIDDLE" src="../demos/images-notebook-ellipsis/sbl-Morse-theory-based-analyzer-nng-euclid__persistence_diagram.png" height="350"/>
 </td>
 <td>
-<IMG align="MIDDLE" src="../demos/results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y__disconnectivity_forest.png" height="350"/>
+<IMG align="MIDDLE" src="../demos/images-notebook-ellipsis/sbl-Morse-theory-based-analyzer-nng-euclid__disconnectivity_forest.png" height="350"/>
 </td>
 </tr>
 <tr>
@@ -94,10 +101,10 @@ cluster.</li>
 </tr>
 <tr>
 <td>
-<IMG align="MIDDLE" src="../demos/results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y__clusters_deltamax-0.1.png" height="350"/>
+<IMG align="MIDDLE" src="../demos/images-notebook-ellipsis/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y-step3-2Dembedding-clusters.png" height="350"/>
 </td>
 <td>
-<IMG align="MIDDLE" src="../demos/results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y__barplot.png" height="350"/>
+<IMG align="MIDDLE" src="../demos/images-notebook-ellipsis/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y-step3-bars.png" height="350"/>
 </td>
 </tr>
 <tr>
@@ -110,7 +117,7 @@ cluster.</li>
 </tr>
 <tr>
 <td colspan=2>
-<IMG align="MIDDLE" src="../demos/results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y__discrepancy_cumulative_distribution.png" height="350"/>
+<IMG align="MIDDLE" src="../demos/images-notebook-ellipsis/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y-step3-discrepancy-cumulative-distribution.png" height="350"/>
 </td>
 </tr>
 <tr>
