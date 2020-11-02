@@ -414,8 +414,8 @@ construction time of the two algorithms.
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 
-A classical application of k-nearest neighbors is regression \cite
-biau2015lectures. Consider a database of points, each endowed with a
+A classical application of k-nearest neighbors is regression 
+\cite biau2015lectures. Consider a database of points, each endowed with a
 response value -- a real number. To estimate the height at an
 arbitrary query point q, one can:
 
