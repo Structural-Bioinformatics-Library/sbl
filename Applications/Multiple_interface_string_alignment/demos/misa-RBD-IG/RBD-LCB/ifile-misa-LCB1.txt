@@ -1,0 +1,7 @@
+#[SARS-CoV-2-RBD-bound-to-LCB1 (346, 528)]
+./pdb/7jzu.pdb (A, B, SARS-CoV-2-RBD-bound-to-LCB1, bound) (B, A, LCB1, bound) 
+./pdb/7jzl.pdb (A, A, SARS-CoV-2-RBD-bound-to-LCB1, bound) (B, E, LCB1, bound)
+./pdb/7jzl.pdb (A, B, SARS-CoV-2-RBD-bound-to-LCB1, bound) (B, F, LCB1, bound)
+./pdb/7jzl.pdb (A, C, SARS-CoV-2-RBD-bound-to-LCB1, bound) (B, G, LCB1, bound)
+./pdb/6vxx.pdb (A, A, SARS-CoV-2-RBD-bound-to-LCB1, unbound-closed)
+./pdb/6vyb.pdb (A, A, SARS-CoV-2-RBD-bound-to-LCB1, unbound-closed)

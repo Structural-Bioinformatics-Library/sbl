@@ -356,11 +356,11 @@ class Residue_mapping:
                         print("Problem for chain %s at position %i : the residue %s doesn't match its counterpart in the alignment file %s at the index %i " % (record.id, old_index[non_zero_resid], afile, i))
                         pass
                     
-                    # Record the mapping in both directions
+                    # Record the mapping in both directions : new <=> in the MSA, old <=> in the PDB file
                     self.new2old[record.id][(' ', i, ' ')] = old_index[non_zero_resid]
                     self.old2new[record.id][old_index[non_zero_resid]] = (' ',i, ' ') 
                     non_zero_resid += 1
-                    self.new_resids.add((' ', i, ' ')) # Maybe unindent
+                    self.new_resids.add((' ', i, ' ')) # Maybe unindent
         self.new_resids = sorted(list(self.new_resids))
 
     # Compute MSA using Clustal Omega
