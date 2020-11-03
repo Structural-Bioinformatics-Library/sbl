@@ -423,7 +423,7 @@ For high dimensional date, we also provide the following 2D embeddings:
 In the sequel, we specify the main steps and the options offered, see
 also Fig. \ref fig-workflow-ddbc .
 
-\subsubsection sec-Density_difference_based_clustering-using-soft-step-1 Step 1: using sbl-ddbc-step-1-discrepancy.py and sbl-ddbc-disc-based-colored-embedding.py
+\subsubsection sec-Density_difference_based_clustering-using-soft-step-1 Step 1: using sbl-ddbc-step-1-discrepancy.py and sbl-ddbc-2D-colored-embedding.py
 \sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
 
 The first step is carried out by the python program
@@ -457,15 +457,25 @@ Main options:
 
 Example:
 \verbatim
-> sbl-ddbc-step-1-discrepancy.py -f data/ellipse_w_2_h_10_n_1000__X.dat  -g data/ellipse_w_2_h_10_n_1000__Y.dat  --theta0 0.5  --kofn-power  0.66 -B 1 --directory results
+> sbl-ddbc-step1-discrepancy.py -f data/ellipse_w_2_h_10_n_1000__X.dat  -g data/ellipse_w_2_h_10_n_1000__Y.dat  --theta0 0.5  --kofn-power  0.66 -B 1 --directory results
 \endverbatim
 
 
 \subsubsection sec-Density_difference_based_clustering-using-soft-opt-step Optional step: 2D embedding
 \sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
 
-This step aims to provide a 2D embedding of the points, for
-visualization purposes.  The corresponding plots may be used in the
+<p> This step aims to provide a 2D embedding of the points, for
+visualization purposes.  The embedding is obtained from
+<a HREF="https://en.wikipedia.org/wiki/Multidimensional_scaling">
+Multi-dimensional scaling </a>.  While the default option consists of
+using the Euclidean distance to obtain the embedding, it is also
+possible to pass a more general distance matrix. Relevant such
+distances in the context of molecular modeling are the least Root Mean
+Square Deviation, as well as distances on the flat torus when dealing
+with internal coordinates.  See the package
+\sbl_ref_package{Molecular_distances .
+
+<p> The corresponding plots may be used in the
 third step. It is carried out by the python program
 \latex{\ddbcPlot}. Its main input is the prefix of the output files of
 \latex{\feedback}.  The script requires a prefix from which the
@@ -475,22 +485,23 @@ The script generates 3 files:
 
 \li points embedded into 2D i.e. xy coordinates, for visualization purposes
 \li a colored image representing the two population embedded into 2D (.png)
-\li a colorted image representing the estimated discrepancy at each point (.png)
+\li a colored image representing the estimated discrepancy at each point (.png)
 
 
 Main options:
 \sbl_begin{options}
 \sbl_program_options_header{\latex{\ddbcPlot}}
-\sbl_program_option_string{-f, File prefix}
+\sbl_program_option_string{-f, File prefix for the merged population}
+\sbl_program_option_string{-d, Distance used to compute the equivalent of the Gram matrix from which the embedding is derived}
 \sbl_end{options}
 
 
 Example:
 \verbatim
-> sbl-ddbc-disc-based-colored-embedding.py -f results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y
+> sbl-ddbc-2D-colored-embedding.py -f results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y
 \endverbatim
 
-\subsubsection sec-Density_difference_based_clustering-using-soft-step-2 Step 2: using  sbl-ddbc-step-2-clustering.py
+\subsubsection sec-Density_difference_based_clustering-using-soft-step-2 Step 2: using  sbl-ddbc-step2-clustering.py
 \sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
 
 
@@ -527,7 +538,7 @@ Main options:
 
 Example:
 \verbatim
-> sbl-ddbc-step-2-clustering.py -p results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y.pointsWdim -w results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y.heightDiv -n 6 -P --rho 0.1 --deltamax 0.1 -d results -o ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y -v
+> sbl-ddbc-step2-clustering.py -p results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y.pointsWdim -w results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y.heightDiv -n 6 -P --rho 0.1 --deltamax 0.1 -d results -o ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y -v
 \endverbatim
 
 
@@ -546,7 +557,7 @@ these files.
 \sbl_end{remark}
 
 
-\subsubsection sec-Density_difference_based_clustering-using-soft-step-3 Step 3: using sbl-ddbc-step-3-cluster-plots.py
+\subsubsection sec-Density_difference_based_clustering-using-soft-step-3 Step 3: using sbl-ddbc-step3-cluster-plots.py
 \sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
 
 
@@ -571,13 +582,13 @@ Main options:
 \sbl_program_options_header{\latex{\ddbcPlotClustering}}
 \sbl_program_option_string{-f, Vertices filename generated in step 1 (.vertices file format\, see step 1)}
 \sbl_program_option_string{-c, Connected components filename generated in step 2 (*__sublevelsets_connected_components.xml file format\, see step 2)}
-\sbl_program_option_string{-p, Optional 2D embedding generated by sbl-ddbc-disc-based-colored-embedding.py  (.2Dpoints file format)}
+\sbl_program_option_string{-p, Optional 2D embedding generated by sbl-ddbc-2D-colored-embedding.py  (.2Dpoints file format)}
 \sbl_end{options}
 
 
 Example:
 \verbatim
-> sbl-ddbc-step-3-cluster-plots.py -f results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y.vertices -c results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y__sublevelsets_connected_components.xml -p results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y.2Dpoints
+> sbl-ddbc-step3-cluster-plots.py -f results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y.vertices -c results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y__sublevelsets_connected_components.xml -p results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y.2Dpoints
 \endverbatim
 
 
