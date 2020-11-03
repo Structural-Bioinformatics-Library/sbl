@@ -48,6 +48,7 @@ class DDBC_opt_step:
         #print(self.options)
 
     def run(self):
+        # Note that in theory, MDS requires the Gram matrix, or the matrix of squared distances
             if self.options.distance == 'euclid':
                 self.mds_from_file(self.options.filePrefix, cm.euclidean_dist_square, self.options.subsample, self.options.specialFname, n_jobs=3)
             elif self.options.distance == 'lrmsd':
