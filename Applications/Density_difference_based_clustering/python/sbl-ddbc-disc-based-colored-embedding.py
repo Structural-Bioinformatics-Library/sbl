@@ -50,9 +50,9 @@ class DDBC_opt_step:
     def run(self):
         # Note that in theory, MDS requires the Gram matrix, or the matrix of squared distances
             if self.options.distance == 'euclid':
-                self.mds_from_file(self.options.filePrefix, cm.euclidean_dist_square, self.options.subsample, self.options.specialFname, n_jobs=3)
+                self.mds_from_file(self.options.filePrefix, cm.euclidean_dist_square, n_jobs=3)
             elif self.options.distance == 'lrmsd':
-                self.mds_from_file(self.options.filePrefix, cm.get_lrmsd, self.options.subsample, self.options.specialFname, n_jobs=3)
+                self.mds_from_file(self.options.filePrefix, cm.get_lrmsd, n_jobs=3)
             else:
                 sys.exit("Unkown distance type: %s" % self.options.distance)
 
@@ -95,13 +95,15 @@ class DDBC_opt_step:
                     plt.show()
 
 
-    def mds(self, points,labels, local_jsd, fnamePrefix , metric , subsample, n_jobs=3):
+    def mds(self, points,labels, local_jsd, fnamePrefix , metric , n_jobs=3):
             twoDFname = fnamePrefix + '.2Dpoints'
 
 
             full = np.arange(points.shape[0])
-            if subsample is not None:
-                choice = np.random.choice(full,subsample)
+            # numpy.random.choice(a, size=None, replace=True, p=None): size:  output shape as int or tuple of ints
+
+            if self.options.subsample>0:
+                choice = np.random.choice(full, self.options.subsample)
                 points = points[choice,:]
                 labels = labels[choice]
                 local_jsd = local_jsd[choice]
@@ -113,7 +115,7 @@ class DDBC_opt_step:
             else:
                 Y = points
 
-            if subsample is not None:
+            if self.options.subsample>0:
                 indY = np.column_stack((choice,Y))
             else:
                 indY = np.column_stack((full,Y))
@@ -122,7 +124,11 @@ class DDBC_opt_step:
             self.plot_it(fnamePrefix, Y,local_jsd, labels)
 
 
-    def mds_from_file(self, fnamePrefix, metric,subsample, specialPointsFname=None, n_jobs=3):
+#    def mds_from_file(self, fnamePrefix, metric, subsample, specialPointsFname=None, n_jobs=3):
+    def mds_from_file(self, fnamePrefix, metric, n_jobs=3):
+
+            specialPointsFname  = self.options.specialFname
+
             pointsWdimFname = fnamePrefix + '.pointd'
             verticesFname = fnamePrefix + '.vertices'
             with open(pointsWdimFname) as f:
@@ -138,16 +144,16 @@ class DDBC_opt_step:
                 labels = np.concatenate((labels,np.zeros(shape=(specialPoints.shape[0],))+2))
                 local_jsd = np.concatenate((local_jsd,np.zeros(shape=(specialPoints.shape[0],))))
 
-            self.mds(points,labels,local_jsd,fnamePrefix, metric,subsample, n_jobs)
+            self.mds(points,labels,local_jsd,fnamePrefix, metric, n_jobs)
 
 
 # Parser
 #i################################################################################
 parser = argparse.ArgumentParser(description='My parser')
-parser.add_argument('-f', '--file-prefix', dest='filePrefix', help='File prefix', default=None)
-parser.add_argument('-s', '--special-points', dest='specialFname', help='Additional  points filename--landmarks to be included in the 2D embeddings', default=None)
-parser.add_argument('-d', '--distance', dest='distance', help='using lRMSD (lrmsd) or Euclidean (euclid) distance (defulat is euclid)', default='euclid')
-parser.add_argument('-n', '--subsample', dest='subsample', type=int,  help='Subsample (large)  input datasets prior to performing the 2D embeddings [default: %default]', default=None)
+parser.add_argument('-f', '--file-prefix', dest='filePrefix',  default=None, help='File prefix',)
+parser.add_argument('-s', '--special-points', dest='specialFname', default=None, help='Additional  points filename--landmarks to be included in the 2D embeddings')
+parser.add_argument('-d', '--distance', dest='distance', default='euclid',  help='using lRMSD (lrmsd) or Euclidean (euclid) distance (defulat is euclid)')
+parser.add_argument('-n', '--subsample', nargs='?', type=int, default=0, const=0, dest='subsample',  help='Subsample (large)  input datasets prior to performing the 2D embeddings [default: %%default]')
 parser.add_argument("-v", action="store_true", dest="view", default=False, help="Show the plots")
 
 options = parser.parse_args()
