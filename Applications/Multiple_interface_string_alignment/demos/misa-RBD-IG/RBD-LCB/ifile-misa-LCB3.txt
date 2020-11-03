@@ -1,4 +1,4 @@
-#[SARS-CoV-2-RBD-bound-to-LCB3 (346, 528)]
+[SARS-CoV-2-RBD-bound-to-LCB3 (346, 528)]
 ./pdb/7jzm.pdb (A, B, SARS-CoV-2-RBD-bound-to-LCB3, bound) (B, A, LCB3, bound) 
 ./pdb/7jzn.pdb (A, A, SARS-CoV-2-RBD-bound-to-LCB3, bound) (B, E, LCB3, bound) 
 ./pdb/7jzn.pdb (A, B, SARS-CoV-2-RBD-bound-to-LCB3, bound) (B, F, LCB3, bound) 
