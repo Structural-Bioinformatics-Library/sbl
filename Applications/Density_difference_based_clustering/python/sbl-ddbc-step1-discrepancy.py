@@ -151,13 +151,13 @@ class DDBC_feedback:
 #i################################################################################
 
 parser = argparse.ArgumentParser(description='My parser')
-parser.add_argument('-f', '--fileX', dest='fnameX', help='First input file in matrix format (one row = one observation/sample). NB: these samples are assigned the label 0.', default=None)
-parser.add_argument('-g', '--fileY', dest='fnameY', help='Second input file in matrix format, as above. NB: these samples are assigned the label 1.', default=None)
-parser.add_argument('-s', '--skiprows', dest='skiprows', type=int, help='Number of rows to skip at the beginning of each file [default: %default]', default=0)
-parser.add_argument("-d", "--delimiter", dest="delimiter", help="Delimiter between entries in the matrix representation of input files [default: %default]", default=' ')
-parser.add_argument('-t', '--theta0', dest='theta0', type=float,  help='theta0 parameter for the random multiplexer [default: %default]', default=0.5)
-parser.add_argument('-p', '--kofn-power', dest='kofn_power', type=float, help='Power p in  kofn=k^p, to set the number of neighbors used by the regressor [default: %default]', default=0.66)
-parser.add_argument('-B', '--resamples', dest='B', type=int, help='Number of iterations of the resampling process [default: %default]', default=1)
+parser.add_argument('-f', '--fileX', dest='fnameX', default=None, help='First input file in matrix format (one row = one observation/sample). NB: these samples are assigned the label 0.')
+parser.add_argument('-g', '--fileY', dest='fnameY', default=None, help='Second input file in matrix format, as above. NB: these samples are assigned the label 1.')
+parser.add_argument('-s', '--skiprows', dest='skiprows', type=int, help='Number of rows to skip at the beginning of each file [default: %%default]', default=0)
+parser.add_argument("-d", "--delimiter", dest="delimiter", help="Delimiter between entries in the matrix representation of input files [default: %%default]", default=' ')
+parser.add_argument('-t', '--theta0', dest='theta0', type=float,  help='theta0 parameter for the random multiplexer [default: %%default]', default=0.5)
+parser.add_argument('-p', '--kofn-power', dest='kofn_power', type=float, help='Power p in  kofn=k^p, to set the number of neighbors used by the regressor [default: %%default]', default=0.66)
+parser.add_argument('-B', '--resamples', dest='B', type=int, help='Number of iterations of the resampling process [default: %%default]', default=1)
 parser.add_argument("--directory", dest="directory", help="Directory for the output files", default=None)
 parser.add_argument("-r", "--regressor", dest="localapp", default="",help="Regressor executable used to perform k NN regression. See User manual.")
 

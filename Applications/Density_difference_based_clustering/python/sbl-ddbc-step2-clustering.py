@@ -30,11 +30,20 @@ __author__ = 'alheriti'
 ##\sbl_add_program_to_Applications{sbl-ddbc-step-2-clustering.py, Density difference based clustering\, step 2: watershed transform based clustering, Density_difference_based_clustering}
 
 import os
+import argparse
 
 
-if __name__ == "__main__":
+class DDBC_step2:
 
-    from optparse import OptionParser
+    def __init__(self, options):
+        self.options = options
+
+        valid_options, error_message = self.check_options(options)
+        if not valid_options:
+            exit(error_message)
+
+        os.system(get_command_line(options))
+
 
     def check_options(options):
 
@@ -62,7 +71,6 @@ if __name__ == "__main__":
         return (True, "No error message")
 
     def get_command_line(options):
-
         cmd = options.executable_path
 
         if options.points_filename and options.weights_filename:
@@ -93,27 +101,24 @@ if __name__ == "__main__":
 
         return cmd
 
-    parser = OptionParser()
-    parser.add_option('-e', '--executable-path', dest='executable_path', help='Path to the executable from the SBL performing the watershed transform (default is Morse analyzer with Euclidean distance)', default="sbl-Morse-theory-based-analyzer-nng-euclid.exe")
-    parser.add_option('-p', '--points', dest='points_filename', help='Height function: samples i.e. observations, in point d format (.pointd  file format, see step 1)', default=None)
-    parser.add_option('-w', '--weights', dest='weights_filename', help='Height function: elevation i.e. discrepancy computed at step 1 (.heightDiv file format, see step 1)', default=None)
-    parser.add_option('-P', '--Perturb-weights', dest='perturb_weights', action = "store_true", help='Order preserving perturbation of heights to break ties between neighboring samples')
 
-    parser.add_option('-N', '--NNG', dest='nng_filename', help='Optional XML file representing the nearest neighbors graph used by the watershed transform', default=None)
-    parser.add_option('-n', '--num-neighbors', dest='num_neighbors', help='Number of neighbors used to build the Nearest Neighbors Graph', default=None)
 
-    parser.add_option('-o', '--output-prefix', dest='output_prefix', help='Prefix for output files', default=None)
-    parser.add_option('-d', '--directory', dest='output_directory', help='Directory for output files (default is working directory)', default=None)
+#i################################################################################
+parser = argparse.ArgumentParser(description='My parser')
+parser.add_argument('-e', '--executable-path', dest='executable_path', help='Path to the executable from the SBL performing the watershed transform (default is Morse analyzer with Euclidean distance)', default="sbl-Morse-theory-based-analyzer-nng-euclid.exe")
+parser.add_argument('-p', '--points', dest='points_filename', help='Height function: samples i.e. observations, in point d format (.pointd  file format, see step 1)', default=None)
+parser.add_argument('-w', '--weights', dest='weights_filename', help='Height function: elevation i.e. discrepancy computed at step 1 (.heightDiv file format, see step 1)', default=None)
+parser.add_argument('-P', '--Perturb-weights', dest='perturb_weights', action = "store_true", help='Order preserving perturbation of heights to break ties between neighboring samples')
 
-    parser.add_option('-v', '--verbose', dest='verbose', action="store_true", help='Verbose mode')
-    parser.add_option('--rho', dest='persistence', help='Persistence threshold rho (default: no persistence)', default=None)
-    parser.add_option('--deltamax', dest='sublevelset', help='Sublevelset threshold deltaMax (default: no sublevelset)', default=None)
+parser.add_argument('-N', '--NNG', dest='nng_filename', help='Optional XML file representing the nearest neighbors graph used by the watershed transform', default=None)
+parser.add_argument('-n', '--num-neighbors', dest='num_neighbors', help='Number of neighbors used to build the Nearest Neighbors Graph', default=None)
 
-    (options, args) = parser.parse_args()
+parser.add_argument('-o', '--output-prefix', dest='output_prefix', help='Prefix for output files', default=None)
+parser.add_argument('-d', '--directory', dest='output_directory', help='Directory for output files (default is working directory)', default=None)
 
-    valid_options, error_message = check_options(options)
+parser.add_argument('-v', '--verbose', dest='verbose', action="store_true", help='Verbose mode')
+parser.add_argument('--rho', dest='persistence', help='Persistence threshold rho (default: no persistence)', default=None)
+parser.add_argument('--deltamax', dest='sublevelset', help='Sublevelset threshold deltaMax (default: no sublevelset)', default=None)
 
-    if not valid_options:
-        exit(error_message)
-
-    os.system(get_command_line(options))
+options = parser.parse_args()
+step2 =  DDBC_step2(options)
