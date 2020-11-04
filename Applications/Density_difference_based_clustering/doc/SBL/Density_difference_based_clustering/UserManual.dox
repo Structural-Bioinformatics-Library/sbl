@@ -466,14 +466,13 @@ Example:
 
 <p> This step aims to provide a 2D embedding of the points, for
 visualization purposes.  The embedding is obtained from
-<a HREF="https://en.wikipedia.org/wiki/Multidimensional_scaling">
-Multi-dimensional scaling </a>.  While the default option consists of
+<a HREF="https://en.wikipedia.org/wiki/Multidimensional_scaling"> Multi-dimensional scaling </a>.  While the default option consists of
 using the Euclidean distance to obtain the embedding, it is also
 possible to pass a more general distance matrix. Relevant such
 distances in the context of molecular modeling are the least Root Mean
 Square Deviation, as well as distances on the flat torus when dealing
 with internal coordinates.  See the package
-\sbl_ref_package{Molecular_distances .
+\sbl_ref_package{Molecular_distances} .
 
 <p> The corresponding plots may be used in the
 third step. It is carried out by the python program
@@ -590,26 +589,6 @@ Example:
 \verbatim
 > sbl-ddbc-step3-cluster-plots.py -f results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y.vertices -c results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y__sublevelsets_connected_components.xml -p results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y.2Dpoints
 \endverbatim
-
-
-
-\subsection sec-Density_difference_based_clustering-using-output Output: Specifications and File Types
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-
-<p><b>Step 1.</b>
-
-
-<p><b>Optional step.</b>
-
-
-<p><b>Step 2.</b>
-
-
-
-
-
-<p><b>Step 3.</b>
 
 
 
