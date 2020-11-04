@@ -26,14 +26,29 @@ class Bipartite_graph_plotter:
         if os.path.isfile(self.options.ifn_edges):
             lines = open(self.options.ifn_edges, "r").readlines()
             for line in lines:
-                aux = re.split('\s+', line.rstrip())
-                if len(aux)!=2:
-                    print(line)
-                    sys.exit("Expecting 2 strings per line")
-                self.edges_list.append( (aux[0], aux[1]) )
+                self.edges_list.append(  self.get_nodes_labels(line) )
             #sys.exit(self.edges_list)
         msg = "Num. edges loaded:%s" % len(self.edges_list)
         print(msg)
+
+    def get_nodes_labels(self, line):
+        aux = re.split('\s+', line.rstrip())
+        if len(aux)==2:
+            return (aux[0], aux[1])
+        else:
+            if len(aux)!=4:
+                print(line)
+                sys.exit("One line: 4 labels ie P+G for each edge")
+
+            if self.options.labels_mode == "P":
+                return (aux[0], aux[2])
+            elif self.options.labels_mode == "G":
+                return (aux[1], aux[3])
+            elif self.options.labels_mode == "PG":
+                l = "%s/%s" % (aux[0], aux[1]) # protein/gene for left node
+                r = "%s/%s" % (aux[2], aux[3]) # protein/gene for right node
+                return (l,r)
+
 
     def test(self):
         dot = Digraph(comment='The Round Table')
@@ -109,7 +124,8 @@ class Bipartite_graph_plotter:
 
 
 parser = argparse.ArgumentParser(description='My parser')
-parser.add_argument("-f", "--fname", dest="ifn_edges", help="Filename containing the edges")
+parser.add_argument("-f", "--fname", type=str, dest="ifn_edges", help="Filename containing the edges")
+parser.add_argument("-m", "--labels-mode", type=str, dest="labels_mode", default="G", help="Labels for nodes: P(prot) G(genes) PG(the two)")
 options = parser.parse_args()
 graphp  = Bipartite_graph_plotter(options)
 graphp.dump_dot_bipartite()
