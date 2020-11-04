@@ -36,16 +36,15 @@ import argparse
 class DDBC_step2:
 
     def __init__(self, options):
-        self.options = options
 
         valid_options, error_message = self.check_options(options)
         if not valid_options:
             exit(error_message)
 
-        os.system(get_command_line(options))
+        os.system(self.get_command_line(options))
 
 
-    def check_options(options):
+    def check_options(self, options):
 
         if (not options.points_filename or not options.weights_filename) and not options.nng_filename:
             return (False, "You should provide a file with the points and a file with the weights, or a XML file with the NNG.")
@@ -70,7 +69,7 @@ class DDBC_step2:
 
         return (True, "No error message")
 
-    def get_command_line(options):
+    def get_command_line(self, options):
         cmd = options.executable_path
 
         if options.points_filename and options.weights_filename:

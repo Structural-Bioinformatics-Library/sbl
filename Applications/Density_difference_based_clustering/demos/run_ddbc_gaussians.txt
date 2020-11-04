@@ -1,6 +1,6 @@
 sbl-ddbc-step-1-discrepancy.py -f data/gaussianMixture6__d_2_n_2000_X.dat -g data/gaussianMixture6__d_2_n_2000_Y.dat --theta0 0.5 --kofn-power  0.66 -B 1 --directory results
 
-sbl-ddbc-disc-based-colored-embedding.py -f results/gaussianMixture6__d_2_n_2000_X_gaussianMixture6__d_2_n_2000_Y
+sbl-ddbc-2D-colored-colored-embedding.py -f results/gaussianMixture6__d_2_n_2000_X_gaussianMixture6__d_2_n_2000_Y
 
 sbl-ddbc-step-2-clustering.py -p results/gaussianMixture6__d_2_n_2000_X_gaussianMixture6__d_2_n_2000_Y.pointsWdim  -w results/gaussianMixture6__d_2_n_2000_X_gaussianMixture6__d_2_n_2000_Y.heightDiv -n 6 -P --rho 0.1 --deltamax 0.25 -d results -o gaussianMixture6__d_2_n_2000_X_gaussianMixture6__d_2_n_2000_Y -v 
 
