@@ -81,4 +81,9 @@ class PPIN_application:
 
         for simulation in self.simulations:
             simulation.run()
+
+    def generate_gene_radar_scatter_plots(self, logFC_logCPM_file_path):
+        for simulation in self.simulations:
+            simulation_visualizations = PPIN_simulation_visualizations(simulation)
+            simulation_visualizations.generate_gene_score_radar_scatter_plot(logFC_logCPM_file_path)
     
