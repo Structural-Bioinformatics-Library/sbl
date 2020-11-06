@@ -65,7 +65,7 @@ def test_hit_vectors_calculations():
 def test_calculate_scores():
     simulation = instantiate_simulation()
 
-    print(simulation.results.get_scores().head())
+    print(simulation.calculate_scores().head())
 
 def test_generate_score_gene_radar():
     simulation_visus = PPIN_simulation_visualizations(instantiate_simulation())
