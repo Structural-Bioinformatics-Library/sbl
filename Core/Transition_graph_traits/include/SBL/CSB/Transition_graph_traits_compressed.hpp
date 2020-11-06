@@ -17,6 +17,18 @@ namespace SBL
     class T_Transition_graph_traits_compressed;
     
     //! Compressed means that vertices are the minima and edges are the transitions
+/**
+   \sbl_add_package_main_class{SBL::CSB::Transition_graph_traits, T_Transition_graph_traits_compressed, TG representation without explicit storage  of the transitions as vertices of the TG,
+   
+   \details A std TG traits means that minima and saddles are explicitely represented as vertices of the graph so    that each transition state yields two edges to the connected minina.
+   
+   \tparam SampleRep
+   \tparam  SampleWeight
+   \tparam VertexContainer
+   \tparam EdgeContainer
+}
+*/
+
     template <class SampleRep, class SampleWeight, class VertexContainer = boost::vecS, class EdgeContainer = boost::vecS>
     class T_Transition_graph_traits_compressed
     {
@@ -24,11 +36,9 @@ namespace SBL
     public:
 
       typedef SampleRep       Sample_rep;
-
       typedef SampleWeight    Sample_weight;
 
       typedef VertexContainer Vertex_container;
-
       typedef EdgeContainer   Edge_container;
 
       typedef T_Transition_graph_traits_compressed<SampleRep, SampleWeight, VertexContainer, EdgeContainer>            Self;
@@ -40,53 +50,37 @@ namespace SBL
       typedef boost::adjacency_list<EdgeContainer, VertexContainer, boost::undirectedS, Vertex_property, Edge_property>  Graph;
 
       typedef boost::graph_traits<Graph>                 Graph_traits;
-
       typedef typename Graph_traits::vertex_descriptor   Vertex;
-
       typedef typename Graph_traits::vertex_descriptor   Minimum;
-
       typedef typename Graph_traits::edge_descriptor     Transition_state;
-
       typedef typename Graph_traits::vertex_iterator     Minima_iterator;
 
       typedef typename Graph_traits::edge_iterator       Transition_states_iterator;
-
       typedef typename Graph_traits::out_edge_iterator   Incident_transition_states_iterator;
 
       static inline Minimum add_minimum(Graph& G);
-
       static inline Minimum add_minimum(SampleRep& sample, Graph& G);
-
-      static inline std::pair<Transition_state, bool> add_transition_state(Minimum u, Minimum v, Graph& G);
-
-      static inline std::pair<Transition_state, bool> add_transition_state(Minimum u, Minimum v, SampleRep& sample, Graph& G);
-
+      static inline void remove_minimum(Minimum u, Graph& G);
       static inline unsigned num_minima(Graph& G);
 
+      static inline std::pair<Transition_state, bool> add_transition_state(Minimum u, Minimum v, Graph& G);
+      static inline std::pair<Transition_state, bool> add_transition_state(Minimum u, Minimum v, SampleRep& sample, Graph& G);
+      static inline void remove_transition_state(Transition_state t, Graph& G);
       static inline unsigned num_transition_states(Graph& G);
 
-      static inline void remove_minimum(Minimum u, Graph& G);
-
-      static inline void remove_transition_state(Transition_state t, Graph& G);
-
       static inline const SampleWeight& get_weight(Graph& G, Minimum u);
-
       static inline void set_weight(Graph& G, Minimum u, const SampleWeight& w);
 
       static inline bool has_sample(Graph& G, Minimum u);
-
       static inline bool has_sample(Graph& G, Transition_state t);
 
       static inline SampleRep& get_sample(Graph& G, Minimum u);
-
       static inline SampleRep& get_sample(Graph& G, Transition_state t);
 
       static inline std::pair<Minimum, Minimum> minima(Transition_state t, Graph& G);
-
       static inline std::pair<Minima_iterator, Minima_iterator> minima(Graph& G);
 
       static inline std::pair<Transition_states_iterator, Transition_states_iterator> transition_states(Graph& G);
-
       static inline std::pair<Incident_transition_states_iterator, Incident_transition_states_iterator> transition_states(Minimum u, Graph& G);
 
       static inline bool is_minimum(Vertex u, Graph& G);

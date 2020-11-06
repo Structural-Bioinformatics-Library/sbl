@@ -10,7 +10,35 @@
 
 \tableofcontents
 
-Under Construction
+\section sec-TGTraits-intro Introduction
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+A transition graph is a graph with two types of nodes: local minima, and index one saddles (aka transitions). TG are used in two setting:
+
+\li to represent energy landscapes,
+
+\li to represent terrains. A classical case is that of nearest neighbor graphs whose vertices
+are endowed with a height, e.g. an estimated probability density.
+
+\section sec-TGTraits-exples Implementation and functionalities
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+This package provides three main classes:
+
+\li SBL::CSB::T_Transition_graph_traits_standard : a TG representation
+with explicit storage of the saddles as vertices of the TG. This means
+that each transition is linked to the connected minima via two edges.
+
+\li SBL::CSB::T_Transition_graph_traits_compressed : 
+a TG  in which the transition is associated to the edge connecting the two linked minima.
+
+\li SBL::CSB::T_Transition_graph_converter : a class to convert between two TG representations -- see those mentioned in Introduction.
+
+\sbl_begin{remark}   
+The serialization of such graphs is performed by functions defined in 
+SBL::IO Transition_graph_serialize.hpp.
+\sbl_end{remark}
+
 
 \sbl_end_package_user_manual{Transition_graph_traits}
 */
