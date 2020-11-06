@@ -3,7 +3,7 @@ import math
 import numpy as np
 import matplotlib.pyplot as plt
 
-class PPIN_analysis:
+class PPIN_network_statistical_analysis:
     def __init__(self, ppi_graph_file_name):
         self.ppi_graph_file_name = ppi_graph_file_name
 
