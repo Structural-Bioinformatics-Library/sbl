@@ -8,9 +8,8 @@ import os
 from argparse import ArgumentParser
 import subprocess
 
-from SBL import SBL_PPIN_experiment, SBL_PPIN_experiment_analysis
-from SBL_PPIN_experiment import *
-from SBL_PPIN_experiment_analysis import *
+from SBL import SBL_PPIN_application
+from SBL_PPIN_application import PPIN_application
 
 
 
@@ -40,6 +39,9 @@ parser.add_argument("-r", "--restart-proba", dest="restart_proba", metavar="N", 
 
 parser.add_argument("-T", "--time-to-hit", dest="time_to_hit", action="store_true", default=False, help="Compute ave hitting times")
 
+parser.add_argument("-v", "--verbose", action="store_true", dest="verbose", default=False, help="Turn on verbose output")
+
+# All the options below become deprecated
 parser.add_argument("-m", "--mode", dest="sym_mode", nargs="+", default=["ST"],  help="Symmetry modes to be run (options: ST / TS)")
 
 parser.add_argument("-l", "--logscale", dest="logscale", action="store_true", default=False, help="Plot the y-axis of the results in log scale")
@@ -51,15 +53,17 @@ parser.add_argument("-2", "--step-two", action="store_true", dest="step_two", de
 parser.add_argument("-3", "--step-three", action="store_true", dest="step_three", default=False, help="Perform step 3: Parse and plot the results")
 
 parser.add_argument("-d", "--dry", dest="dry", action="store_true", default=False, help="Dry run: just dumps the commands")
-parser.add_argument("-v", "--verbose", action="store_true", dest="verbose", default=False, help="Turn on verbose output")
 
 
 args = parser.parse_args()
-options_map = vars(args)
 
-# Create and update general otpions from those of the command line
-pgo = PPIN_general_options()
-pgo.update_options_map(options_map)
-
-proj = PPIN_analysis(pgo)
-proj.run()
+app = PPIN_application(args.odir_main)
+app.add_ppin_file(args.ifn_ppi_graph)
+app.add_sources_file(args.ifn_sources)
+app.add_targets_file(args.ifn_targets)
+app.add_pathways_dir(args.idn_pathways)
+for restart_probability in args.restart_proba:
+    app.add_restart_probability(restart_probability)
+app.generate_inputs()
+app.instantiate_simulations()
+app.run_simulations()
