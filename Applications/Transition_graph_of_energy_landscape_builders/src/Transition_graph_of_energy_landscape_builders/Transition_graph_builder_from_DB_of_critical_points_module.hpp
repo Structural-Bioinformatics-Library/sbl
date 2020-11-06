@@ -61,8 +61,9 @@ namespace SBL
       
        \brief Module building a transition graph from a data base of minima\, transitions and weights over those conformations.
       
-       \details Module building a transition graph from a data base of minima\, transitions and weights over those conformations.
-
+       \details Module building a transition graph from a data base of minima\, transitions and possibly weights over those conformations.
+       If weights are not provided\, uniform weight 1/n scheme is used.
+       
        \tparam ModuleTraits Traits class defining the types Graph representing the transition graph and EL_sample_rep representing a conformation with a height
        }
     */
@@ -73,15 +74,10 @@ namespace SBL
     public:
 
       typedef T_Transition_graph_builder_from_DB_of_critical_points_module<ModuleTraits> Self;
-
       typedef SBL::Modules::Module_base                                                  Base;
-
       typedef typename ModuleTraits::Transition_graph_traits                             Transition_graph_traits;
-
       typedef typename Transition_graph_traits::Graph                                    Transition_graph;
-
       typedef typename ModuleTraits::EL_sample_rep                                       EL_sample_rep;
-
       typedef SBL::CADS::Union_find_default                                              Union_find;
       
       //Attributes
@@ -91,10 +87,8 @@ namespace SBL
 
       //Input minima
       std::vector<EL_sample_rep>* m_minima;
-
       //Input transitions
       std::vector<EL_sample_rep>* m_transitions;
-
       //Input edges
       std::vector<std::pair<unsigned, unsigned> >* m_edges;
 
@@ -102,19 +96,15 @@ namespace SBL
       std::vector<double>*                         m_weights;
 
       static bool                 s_discard_loops;
-
       static int                  s_split_graphs;
 
       unsigned                    m_num_vertices;
-
       unsigned                    m_num_edges;
-
       std::list<Transition_graph> m_graphs;
   
     public:
 
       inline T_Transition_graph_builder_from_DB_of_critical_points_module(void);
-
       inline T_Transition_graph_builder_from_DB_of_critical_points_module(const Self& other);
 
       //! @}
@@ -124,13 +114,9 @@ namespace SBL
     public:
 
       inline boost::program_options::options_description add_options(void)const;
-
       inline std::vector<EL_sample_rep>*& get_minima(void);
-
       inline std::vector<EL_sample_rep>*& get_transitions(void);
-
       inline std::vector<std::pair<unsigned, unsigned> >*& get_edges(void);
-
       inline std::vector<double>*& get_weights(void);
       
       //! @}
@@ -282,6 +268,7 @@ namespace SBL
 	mtv_map.push_back(i);
       this->build_transitions(*this->m_edges, this->m_transitions, this->m_graphs.front(), mtv_map);
 
+      // graph split into cc, and those with less than Self::s_split_graphs vertices are removed
       if(Self::s_split_graphs >= 0)
 	{
 	  if(verbose)
@@ -484,6 +471,9 @@ namespace SBL
       return *vertices.rbegin() + 1;
     }
 
+    // Create one graph vertex for each minimum
+    // Possibly stores the corresponding conformation
+    // Posibly store the corresponding weight
     template<class ModuleTraits>
     template <class WeightsContainer, class ConformationsContainer>
     void
