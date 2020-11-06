@@ -13,3 +13,5 @@ CMakeFiles
 #Compiled files
 *.exe
 *.pyc
+tags
+**/.vscode/*

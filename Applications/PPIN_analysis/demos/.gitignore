@@ -1,0 +1,15 @@
+# Shouldn't need to track .pdf files (or any figures) because they should be easily re-created!
+*.pdf
+*.log
+*.aux
+*.tex
+*.png
+
+# Shouldn't need to track .mcl files either (except special cases)
+*.mcl
+
+# These are resulting files that are not used:
+**/source_names.txt
+**/source_idx.txt
+**/target_idx.txt
+**/hit-*-all-sorted.txt
