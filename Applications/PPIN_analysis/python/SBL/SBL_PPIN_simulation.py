@@ -54,8 +54,14 @@ class PPIN_simulation_input:
     def get_sources(self):
         return set(source.strip() for source in open(self.sources_file_path))
 
+    def get_sources_file_name(self):
+        return Path(self.sources_file_path).resolve().stem
+
     def get_targets(self):
         return set(source.strip() for source in open(self.targets_file_path))
+
+    def get_targets_file_name(self):
+        return Path(self.targets_file_path).resolve().stem
 
 class PPIN_simulation_result:
     def __init__(self, basedir, simulation_input):
@@ -257,14 +263,14 @@ class PPIN_simulation:
         self.markov_chain_exe = shutil.which('sbl-ppin-st-Markov-transition-matrix.exe')
         if self.markov_chain_exe is None and 'SBL_DIR' in os.environ.keys():
             sbl_dir = os.environ.get('SBL_DIR')
-            package_dir = '%s/Application/PPIN_analysis/src/build/' % sbl_dir
+            package_dir = '%s/Applications/PPIN_analysis/src/build/' % sbl_dir
             self.markov_chain_exe = shutil.which('sbl-ppin-st-Markov-transition-matrix.exe', path=package_dir)
         assert self.markov_chain_exe is not None, 'sbl-ppin-st-Markov-transition-matrix.exe not found'
 
         self.hit_vectors_exe = shutil.which('sbl-ppin-st-hit-vectors.exe')
         if self.hit_vectors_exe is None and 'SBL_DIR' in os.environ.keys():
             sbl_dir = os.environ.get('SBL_DIR')
-            package_dir = '%s/Application/PPIN_analysis/src/build/' % sbl_dir
+            package_dir = '%s/Applications/PPIN_analysis/src/build/' % sbl_dir
             self.hit_vectors_exe = shutil.which('sbl-ppin-st-hit-vectors.exe', path=package_dir)
         assert self.hit_vectors_exe is not None, 'sbl-ppin-st-hit-vectors.exe not found'
 
@@ -355,11 +361,34 @@ class PPIN_simulation:
 
         return self.results.get_hit_probabilities()
 
+    # This function only gets the scores from the result
+    # Object and writes them to a file.
+    # The calculation itself is done in the result object.
+    # The alternative would be to calculate them in the
+    # simulation, write them to disk, and in the result object
+    # only read them, but it's important to remember that the 
+    # score is a direct result of other calculated values.
+    def calculate_scores(self):
+        pairwise_scores = self.results.get_scores()
+
+        pairwise_scores.to_csv(
+            '%s/r%.2f/%s_%s-pairwise_scores.csv' %\
+                (
+                    self.output_path,
+                    self.simulation_input.restart_probability,
+                    self.simulation_input.get_sources_file_name(),
+                    self.simulation_input.get_targets_file_name()
+                    ),
+            sep='\t',
+            index=False,
+            )
+        return pairwise_scores
 
     def run(self, verbose=False):
         self.verbose = verbose
 
         self.generate_markov_chains()
         self.calculate_hit_probabilities()
+        self.calculate_scores()
 
         return self.results
