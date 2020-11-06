@@ -36,20 +36,23 @@ class PPIN_simulation_input:
 
     def get_iodir_for_direction(self, direction):
         if direction == 'XP':
-            sources = self.sources_file_path
-            targets = self.targets_file_path
+            sources_file_name = self.get_sources_file_name()
+            targets_file_name = self.get_targets_file_name()
         elif direction == 'PX':
-            targets = self.sources_file_path
-            sources = self.targets_file_path
+            targets_file_name = self.get_sources_file_name()
+            sources_file_name = self.get_targets_file_name()
         else:
             raise ValueError
 
         return 'r%.2f/%s_%s_%s_r%.2f' % \
         (self.restart_probability,
-        Path(self.ppin_file_path).resolve().stem,
-        Path(sources).resolve().stem,
-        Path(targets).resolve().stem,
+        self.get_ppin_file_name(),
+        sources_file_name,
+        targets_file_name,
         self.restart_probability)
+
+    def get_ppin_file_name(self):
+        return Path(self.ppin_file_path).resolve().stem
 
     def get_sources(self):
         return set(source.strip() for source in open(self.sources_file_path))
@@ -251,7 +254,7 @@ class PPIN_simulation:
         self.simulation_input = simulation_input
 
         if output_path is None:
-            output_path = './' + Path(self.simulation_input.ppin_file_path).resolve().stem
+            output_path = './' + self.simulation_input.get_ppin_file_name()
         if not os.path.exists(output_path):
             cmd = 'mkdir -p %s' % output_path
             # Maybe use inspect's currentframe() to display file
