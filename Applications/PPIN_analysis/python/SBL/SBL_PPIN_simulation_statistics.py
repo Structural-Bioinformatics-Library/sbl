@@ -2,8 +2,49 @@ import os
 import math
 import numpy as np
 import matplotlib.cm as cm
+import matplotlib.colors as colors
 import matplotlib.colors
 import matplotlib.pyplot as plt
+
+from SBL_PPIN_gene_radar_scatter_plot import *
+
+class PPIN_simulation_visualizations:
+    def __init__(self, simulation):
+        self.simulation = simulation
+
+        if not os.path.isdir('%s/figures' % self.simulation.output_path):
+            cmd = 'mkdir -p %s/figures' % self.simulation.output_path
+            print('Creating figures directory in base directory (cmd = %s)' % cmd)
+            os.system(cmd)
+
+        self.output_dir = '%s/figures/r%.2f' % (self.simulation.output_path, self.simulation.simulation_input.restart_probability)
+        if not os.path.isdir(self.output_dir):
+            cmd = 'mkdir -p %s' % self.output_dir
+            print('Creating figures directory for r=%.2f (cmd = %s)' % (self.simulation.simulation_input.restart_probability, cmd))
+            os.system(cmd)
+    
+    def generate_gene_score_radar(self, gene_name):
+        pairwise_scores = self.simulation.results.get_scores_by_gene_and_protein()
+        
+        max_score = pairwise_scores[['XP (logscale)', 'PX (logscale)']].max(axis=1).max()
+        min_score = pairwise_scores[['XP (logscale)', 'PX (logscale)']].min(axis=1).min()
+
+        norm = colors.Normalize(vmin=min_score, vmax=max_score)
+        cmap = cm.get_cmap('Reds')
+
+        gene_scores_sorted = pairwise_scores.loc[pairwise_scores['Source (Gene)'] == gene_name].sort_values(by='XP (logscale)', ascending=False)
+        gene_radar = PPIN_gene_radar(gene_name, gene_scores_sorted[['Target (Gene)', 'XP (logscale)', 'PX (logscale)']].set_index('Target (Gene)'), norm, cmap)
+        gene_radar.show()
+        gene_radar.save()
+    
+    def generate_gene_score_radar_scatter_plot(self, logFC_logCPM_file):
+        pairwise_scores = self.simulation.results.get_scores_by_gene_and_protein()
+        logFC_logCPM_df = pd.read_csv(logFC_logCPM_file).set_index('Gene')
+
+        pairwise_scores_log = pairwise_scores[['Source (Gene)', 'Target (Gene)', 'XP (logscale)', 'PX (logscale)']].sort_values(by='XP (logscale)', ascending=False)
+        pairwise_scores_log.columns = ['Source', 'Target', 'XP (logscale)', 'PX (logscale)']
+        gene_radar_scatter_plot = PPIN_gene_radar_scatter_plot(dimensions=(250, 200), logFC_logCPM_df=logFC_logCPM_df, pairwise_results_df=pairwise_scores_log, cmap=cm.get_cmap('Reds'))
+        gene_radar_scatter_plot.save('score_radar_scatter-r30.pdf')
 
 #i########################################################################
 ##\sbl_add_package_main_class{SBL_PPIN_analysis, SBL::PPIN_st_statistics ,
@@ -393,32 +434,7 @@ class PPIN_st_statistics:
     def hit_vectors_cumulated_normalization_curve(self):
         fig = plt.figure()
         ax = plt.subplot2grid((1, 1), (0, 0))
-        # numpy array of indices -> numpy array of names
-        tmp_gen = map((lambda x: self.m_dico_index_to_name[x]), self.m_n_tar)
-        tmp_npa = np.array(list(tmp_gen))
-
-        if self.scatter:
-            ax.scatter(tmp_npa, self.m_n_val)
-        else:
-            ax.plot(tmp_npa, self.m_n_val)
-
-        plt.title('Relative centrality\n(normalization factor)')
-        plt.grid()
-
-        for label in ax.xaxis.get_ticklabels():
-            label.set_rotation(270)
-
-        plt.subplots_adjust(bottom=0.2)
-
-        if self.logscale and not self.scatter:
-            plt.yscale('log')
-
-        if self.show:
-            plt.show()
-        else:
-            filename = self.odir + '/hit-vectors-cumulated_' + self.mode + '.' + self.figure_format
-            plt.savefig(filename, format=self.figure_format)
-            plt.close(fig)
+        y
 
     # Input:    FILE containing the hit vectors
     # Output:   PNG FILE of the hit curves
