@@ -67,6 +67,18 @@ def test_calculate_scores():
 
     print(simulation.calculate_scores().head())
 
+def test_generate_hit_probability_vector_visu():
+    simulation_visus = PPIN_simulation_visualizations(instantiate_simulation())
+    simulation_visus.generate_hit_probability_curves(2, output_file_name='hit_probabilities_vectors.pdf', show=True)
+
+def test_generate_score_vector_visu():
+    simulation_visus = PPIN_simulation_visualizations(instantiate_simulation())
+    simulation_visus.generate_score_curves(2, output_file_name='score_vectors.pdf', show=True)
+
+def test_generate_score_histogram():
+    simulation_visus = PPIN_simulation_visualizations(instantiate_simulation())
+    simulation_visus.generate_score_distribution_histogram(output_file_name='score_histogram.pdf', show=True, logscale=True)
+
 def test_generate_score_gene_radar():
     simulation_visus = PPIN_simulation_visualizations(instantiate_simulation())
     simulation_visus.generate_gene_score_radar('SIVA1')
@@ -86,8 +98,13 @@ def test_generate_score_gene_radar_scatter():
 # Hit vectors calculated from MCs
 #test_hit_vectors_calculations()
 # Scores calculated as hit probability / centrality
-test_calculate_scores()
+#test_calculate_scores()
+
+# Visualizations
+#test_generate_hit_probability_vector_visu()
+#test_generate_score_vector_visu()
+test_generate_score_histogram()
 
 # Gene Radar Scatter Plot
-test_generate_score_gene_radar()
-test_generate_score_gene_radar_scatter()
+#test_generate_score_gene_radar()
+#test_generate_score_gene_radar_scatter()
