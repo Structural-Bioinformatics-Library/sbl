@@ -2,7 +2,11 @@ import os
 import shutil
 from pathlib import Path
 
+import numpy as np
+
 import pandas as pd
+
+from SBL_PPIN_gene_to_protein import PPIN_GeneProteinTranslator
 
 class PPIN_simulation_input:
 # ppin + sources + target + r
@@ -31,10 +35,10 @@ class PPIN_simulation_input:
             raise ValueError
 
     def get_iodir_for_direction(self, direction):
-        if direction == 'ST':
+        if direction == 'XP':
             sources = self.sources_file_path
             targets = self.targets_file_path
-        elif direction == 'TS':
+        elif direction == 'PX':
             targets = self.sources_file_path
             sources = self.targets_file_path
         else:
@@ -57,14 +61,14 @@ class PPIN_simulation_result:
     def __init__(self, basedir, simulation_input):
         self.simulation_input = simulation_input
         self.output_directories = {
-            'ST': basedir + '/' + self.simulation_input.get_iodir_for_direction('ST'),
-            'TS': basedir + '/' + self.simulation_input.get_iodir_for_direction('TS')
+            'XP': basedir + '/' + self.simulation_input.get_iodir_for_direction('XP'),
+            'PX': basedir + '/' + self.simulation_input.get_iodir_for_direction('PX')
             }
         self.hit_probabilities = None
         self.hit_scores = None
 
     def get_protein_name_to_id_translation_for_direction(self, direction):
-        assert direction in ['ST', 'TS'], 'Invalid direction %s'%direction
+        assert direction in ['XP', 'PX'], 'Invalid direction %s'%direction
         translation_map = pd.read_csv(
             self.output_directories[direction] + '/map_protein_name_idx.txt',
             sep='\t',
@@ -74,15 +78,15 @@ class PPIN_simulation_result:
         return translation_map
 
     def get_protein_name_to_id_translations(self):
-        st_map = self.get_protein_name_to_id_translation_for_direction('ST')
-        ts_map = self.get_protein_name_to_id_translation_for_direction('TS')
+        st_map = self.get_protein_name_to_id_translation_for_direction('XP')
+        ts_map = self.get_protein_name_to_id_translation_for_direction('PX')
 
-        return pd.merge(st_map, ts_map, on='Protein', suffixes=['_ST', '_TS'])
+        return pd.merge(st_map, ts_map, on='Protein', suffixes=['_XP', '_PX'])
 
     def get_hit_probabilities_for_direction(self, direction):
-        assert direction in ['ST', 'TS'], 'Invalid direction %s'%direction
+        assert direction in ['XP', 'PX'], 'Invalid direction %s'%direction
 
-        if direction == 'ST':
+        if direction == 'XP':
             column1 = 'Source_ID'
             column2 = 'Target_ID'
         else:
@@ -113,8 +117,8 @@ class PPIN_simulation_result:
         return hit_probabilities[['Source', 'Target', 'Hit Probability']]
 
     def get_hit_probabilities(self):
-        st_hit_probabilities = self.get_hit_probabilities_for_direction('ST')
-        ts_hit_probabilities = self.get_hit_probabilities_for_direction('TS')
+        st_hit_probabilities = self.get_hit_probabilities_for_direction('XP')
+        ts_hit_probabilities = self.get_hit_probabilities_for_direction('PX')
 
         hit_probabilities = pd.merge(
             st_hit_probabilities, ts_hit_probabilities,
@@ -123,13 +127,13 @@ class PPIN_simulation_result:
                          # a protein, there will be pairs that are only present
                          # in one direction, which will result in pairs with
                          # one of the hit probabilities being NaN!
-            suffixes=[' (ST)', ' (TS)']
+            suffixes=['_XP', '_PX']
         )
 
         return hit_probabilities
 
     def get_normalization_values_for_direction(self, direction):
-        assert direction in ['ST', 'TS'], 'Invalid direction %s'%direction
+        assert direction in ['XP', 'PX'], 'Invalid direction %s'%direction
 
         protein_name_to_id = self.get_protein_name_to_id_translation_for_direction(direction)
 
@@ -150,17 +154,90 @@ class PPIN_simulation_result:
         return normalization
 
     def get_normalization_values(self):
-        st_normalization = self.get_normalization_values_for_direction('ST')
-        ts_normalization = self.get_normalization_values_for_direction('TS')
+        st_normalization = self.get_normalization_values_for_direction('XP')
+        ts_normalization = self.get_normalization_values_for_direction('PX')
         
         normalization = pd.merge(
             st_normalization, ts_normalization,
             on='Target',
             how='outer',
-            suffixes=[' (ST)', ' (TS)']
+            suffixes=['_XP', '_PX']
         ).set_index('Target')
 
         return normalization
+
+    def get_scores_for_direction(self, direction):
+        # Maybe this should be in the results
+        assert direction in ['XP', 'PX'], 'Invalid direction: %s' % direction
+
+        if direction == 'XP':
+            target_column = 'Target'
+        else:
+            target_column = 'Source'
+
+        pairwise_hit_probabilities = self.get_hit_probabilities_for_direction(direction)
+        normalization_values = self.get_normalization_values_for_direction(direction)
+
+        normalization_values = normalization_values.rename(columns={'Target': target_column})
+        pairwise_scores = pd.merge(
+            pairwise_hit_probabilities, normalization_values,
+            left_on=target_column, 
+            right_on=target_column
+            )
+        pairwise_scores['Score'] = pairwise_scores['Hit Probability'] / pairwise_scores['Centrality']
+
+        return pairwise_scores.drop(['Hit Probability', 'Centrality'], axis=1)
+
+    def get_scores(self):
+        # Calculate for XP
+        pairwise_scores_st = self.get_scores_for_direction('XP')
+
+        # Calculate for PX
+        pairwise_scores_ts = self.get_scores_for_direction('PX')
+
+        # Merge and put into results
+        pairwise_scores = pd.merge(
+            pairwise_scores_st, pairwise_scores_ts,
+            on=['Source', 'Target'],
+            how='outer', # IMPORTANT!: In cases where sources and targets share
+                         # a protein, there will be pairs that are only present
+                         # in one direction, which will result in pairs with
+                         # one of the hit probabilities being NaN!
+            suffixes=['_XP', '_PX']
+        )
+
+        return pairwise_scores
+
+    def get_scores_by_gene_and_protein(self, with_logscale=True):
+        pairwise_scores = self.get_scores()
+
+        pairwise_scores = pairwise_scores[pairwise_scores['Score_XP'] > 0]
+        pairwise_scores = pairwise_scores[pairwise_scores['Score_PX'] > 0]
+        pairwise_scores.head()
+
+        sources = pairwise_scores['Source'].to_list()
+        targets = pairwise_scores['Target'].to_list()
+
+        translator = PPIN_GeneProteinTranslator('hsapiens', direction='protein2gene')
+        source_translations = pd.DataFrame.from_dict(translator.translate(sources, ignore_variant=True).get_successful())
+        source_translations.columns = ['Source Protein', 'Source Gene']
+        target_translations = pd.DataFrame.from_dict(translator.translate(targets, ignore_variant=True).get_successful())
+        target_translations.columns = ['Target Protein', 'Target Gene']
+
+        target_translations.head()
+
+        pairwise_scores = pd.merge(pairwise_scores, source_translations, left_on='Source', right_on='Source Protein', how='inner')
+        pairwise_scores = pd.merge(pairwise_scores, target_translations, left_on='Target', right_on='Target Protein', how='right')
+
+        pairwise_scores = pairwise_scores[['Source', 'Source Gene', 'Target', 'Target Gene', 'Score_XP', 'Score_PX']]
+        pairwise_scores.columns = ['Source (Protein)', 'Source (Gene)', 'Target (Protein)', 'Target (Gene)', 'XP', 'PX']
+        print(pairwise_scores.head())
+
+        if with_logscale:
+            pairwise_scores['XP (logscale)'] = np.log(pairwise_scores['XP'])
+            pairwise_scores['PX (logscale)'] = np.log(pairwise_scores['PX'])
+
+        return pairwise_scores
 
 class PPIN_simulation:
 # compute an instance of SBL_PPIN_simulation_result for a given SBL_PPIN_simulation_input
@@ -191,13 +268,13 @@ class PPIN_simulation:
             self.hit_vectors_exe = shutil.which('sbl-ppin-st-hit-vectors.exe', path=package_dir)
         assert self.hit_vectors_exe is not None, 'sbl-ppin-st-hit-vectors.exe not found'
 
-        self.results = SBL_PPIN_simulation_result(self.output_path, self.simulation_input)
+        self.results = PPIN_simulation_result(self.output_path, self.simulation_input)
 
         self.verbose = False
 
     def generate_markov_chains_for_direction(self, direction):
-        assert direction in ['ST', 'TS'], 'Invalid direction %s' % direction
-        if direction == 'ST':
+        assert direction in ['XP', 'PX'], 'Invalid direction %s' % direction
+        if direction == 'XP':
             sources = self.simulation_input.sources_file_path
             targets = self.simulation_input.targets_file_path
         else:
@@ -215,7 +292,7 @@ class PPIN_simulation:
             self.simulation_input.restart_probability)
         
         print('\n\nGenerating Markov Chains (one for each source)...')
-        print('\tPPIN = %s\n\tSOURCES = %s\n\tTARGETS = %s\n\tr = %.2f' %\
+        print('\tPPIN = %s\n\tSOURCES = %s\n\tTARGEPX = %s\n\tr = %.2f' %\
             (Path(self.simulation_input.ppin_file_path).resolve().stem,
                 Path(sources).resolve().stem,
                 Path(targets).resolve().stem,
@@ -234,11 +311,11 @@ class PPIN_simulation:
             print('Creating directory for r=%.2f (cmd=%s)'%(self.simulation_input.restart_probability, cmd))
             os.system(cmd)
 
-        self.generate_markov_chains_for_direction('ST')
-        self.generate_markov_chains_for_direction('TS')
+        self.generate_markov_chains_for_direction('XP')
+        self.generate_markov_chains_for_direction('PX')
     
     def calculate_hit_probabilities_for_direction(self, direction):
-        assert direction in ['ST', 'TS'], 'Invalid direction %s' % direction
+        assert direction in ['XP', 'PX'], 'Invalid direction %s' % direction
         iodir = self.simulation_input.get_iodir_for_direction(direction)
         assert os.path.exists(self.output_path + '/' + iodir), 'Output directory not found: %s' % iodir
 
@@ -255,7 +332,7 @@ class PPIN_simulation:
             )
         
         print('\n\nCalculating Hit Probability Vectors...')
-        print('\tPPIN = %s\n\tSOURCES = %s\n\tTARGETS = %s\n\tr = %.2f' %\
+        print('\tPPIN = %s\n\tSOURCES = %s\n\tTARGEPX = %s\n\tr = %.2f' %\
             (Path(self.simulation_input.ppin_file_path).resolve().stem,
                 iodir.split('_')[1],
                 iodir.split('_')[2],
@@ -273,58 +350,16 @@ class PPIN_simulation:
         return hit_probabilities
 
     def calculate_hit_probabilities(self):
-        self.calculate_hit_probabilities_for_direction('ST')
-        self.calculate_hit_probabilities_for_direction('TS')
+        self.calculate_hit_probabilities_for_direction('XP')
+        self.calculate_hit_probabilities_for_direction('PX')
 
         return self.results.get_hit_probabilities()
 
-    def calculate_scores_for_direction(self, direction):
-        # Maybe this should be in the results
-        assert direction in ['ST', 'TS'], 'Invalid direction: %s' % direction
-
-        if direction == 'ST':
-            target_column = 'Target'
-        else:
-            target_column = 'Source'
-
-        pairwise_hit_probabilities = self.results.get_hit_probabilities_for_direction(direction)
-        normalization_values = self.results.get_normalization_values_for_direction(direction)
-
-        normalization_values = normalization_values.rename(columns={'Target': target_column})
-        pairwise_scores = pd.merge(
-            pairwise_hit_probabilities, normalization_values,
-            left_on=target_column, 
-            right_on=target_column
-            )
-        pairwise_scores['Score'] = pairwise_scores['Hit Probability'] / pairwise_scores['Centrality']
-
-        return pairwise_scores.drop(['Hit Probability', 'Centrality'], axis=1)
-
-    def calculate_scores(self):
-        # Calculate for ST
-        pairwise_scores_st = self.calculate_scores_for_direction('ST')
-
-        # Calculate for TS
-        pairwise_scores_ts = self.calculate_scores_for_direction('TS')
-
-        # Merge and put into results
-        pairwise_scores = pd.merge(
-            pairwise_scores_st, pairwise_scores_ts,
-            on=['Source', 'Target'],
-            how='outer', # IMPORTANT!: In cases where sources and targets share
-                         # a protein, there will be pairs that are only present
-                         # in one direction, which will result in pairs with
-                         # one of the hit probabilities being NaN!
-            suffixes=[' (ST)', ' (TS)']
-        )
-
-        return pairwise_scores
 
     def run(self, verbose=False):
         self.verbose = verbose
 
         self.generate_markov_chains()
         self.calculate_hit_probabilities()
-        self.calculate_scores()
 
         return self.results
