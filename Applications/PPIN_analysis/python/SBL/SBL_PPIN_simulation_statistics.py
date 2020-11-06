@@ -23,7 +23,7 @@ class PPIN_simulation_visualizations:
             print('Creating figures directory for r=%.2f (cmd = %s)' % (self.simulation.simulation_input.restart_probability, cmd))
             os.system(cmd)
     
-    def generate_gene_score_radar(self, gene_name):
+    def generate_gene_score_radar(self, gene_name, show=False):
         pairwise_scores = self.simulation.results.get_scores_by_gene_and_protein()
         
         max_score = pairwise_scores[['XP (logscale)', 'PX (logscale)']].max(axis=1).max()
@@ -34,8 +34,9 @@ class PPIN_simulation_visualizations:
 
         gene_scores_sorted = pairwise_scores.loc[pairwise_scores['Source (Gene)'] == gene_name].sort_values(by='XP (logscale)', ascending=False)
         gene_radar = PPIN_gene_radar(gene_name, gene_scores_sorted[['Target (Gene)', 'XP (logscale)', 'PX (logscale)']].set_index('Target (Gene)'), norm, cmap)
-        gene_radar.show()
-        gene_radar.save()
+        if show:
+            gene_radar.show()
+        gene_radar.save('%s/%s-score_radar.pdf' % (self.output_dir, gene_name))
     
     def generate_gene_score_radar_scatter_plot(self, logFC_logCPM_file):
         pairwise_scores = self.simulation.results.get_scores_by_gene_and_protein()
@@ -44,7 +45,7 @@ class PPIN_simulation_visualizations:
         pairwise_scores_log = pairwise_scores[['Source (Gene)', 'Target (Gene)', 'XP (logscale)', 'PX (logscale)']].sort_values(by='XP (logscale)', ascending=False)
         pairwise_scores_log.columns = ['Source', 'Target', 'XP (logscale)', 'PX (logscale)']
         gene_radar_scatter_plot = PPIN_gene_radar_scatter_plot(dimensions=(250, 200), logFC_logCPM_df=logFC_logCPM_df, pairwise_results_df=pairwise_scores_log, cmap=cm.get_cmap('Reds'))
-        gene_radar_scatter_plot.save('score_radar_scatter-r30.pdf')
+        gene_radar_scatter_plot.save('%s/score_radar_scatter.pdf'%self.output_dir)
 
 #i########################################################################
 ##\sbl_add_package_main_class{SBL_PPIN_analysis, SBL::PPIN_st_statistics ,
