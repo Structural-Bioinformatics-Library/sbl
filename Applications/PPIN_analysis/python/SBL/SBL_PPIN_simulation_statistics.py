@@ -47,6 +47,106 @@ class PPIN_simulation_visualizations:
         gene_radar_scatter_plot = PPIN_gene_radar_scatter_plot(dimensions=(250, 200), logFC_logCPM_df=logFC_logCPM_df, pairwise_results_df=pairwise_scores_log, cmap=cm.get_cmap('Reds'))
         gene_radar_scatter_plot.save('%s/score_radar_scatter.pdf'%self.output_dir)
 
+    def plot_column_by_source(self, df, column, n_sources_to_display=None, show=False, output_file_name=None):
+        plt.clf()
+
+        targets = df['Target'].unique()
+        if n_sources_to_display is None: n_sources_to_display = len(df['Source'].unique())
+
+        ax = plt.subplot2grid((1, 1), (0, 0))
+
+        colors = cm.rainbow(np.linspace(0, 1, n_sources_to_display))
+
+        df['max'] = df.groupby('Source')[column].transform('max')
+        hp_by_source_sorted = df.sort_values('max', ascending=False).drop('max', axis=1).groupby('Source', sort=False)
+        i = 1
+        for source, source_results in hp_by_source_sorted:
+            source_results.sort_values('Target').plot(x='Target', y=column, rot=270, ax=ax)
+            if i >= n_sources_to_display:
+                break
+            i += 1
+        ax.legend(list(hp_by_source_sorted.groups.keys()))
+
+        if show:
+            plt.show()
+
+        if output_file_name is not None:
+            plt.savefig('%s/%s' % (self.output_dir, output_file_name))
+
+    def generate_hit_probability_curves_for_direction(self, direction, n_sources_to_display=None, output_file_name=None, show=False):
+        assert direction in ['XP', 'PX'], 'Invalid direction %s' % direction
+
+        hit_probabilities = self.simulation.results.get_hit_probabilities_for_direction(direction)
+
+        self.plot_column_by_source(
+            hit_probabilities,
+            'Hit Probability',
+            n_sources_to_display=n_sources_to_display,
+            show=show,
+            output_file_name=output_file_name)
+
+    def generate_hit_probability_curves(self, n_sources_to_display=None, output_file_name=None, show=False):
+        self.generate_hit_probability_curves_for_direction(
+            'XP',
+            n_sources_to_display=n_sources_to_display,
+            output_file_name='XP-%s'%output_file_name,
+            show=show)
+        self.generate_hit_probability_curves_for_direction(
+            'PX',
+            n_sources_to_display=n_sources_to_display,
+            output_file_name='PX-%s'%output_file_name,
+            show=show)
+
+    def generate_score_curves_for_direction(self, direction, n_sources_to_display=None, output_file_name=None, show=False):
+        assert direction in ['XP', 'PX'], 'Invalid direction %s' % direction
+
+        scores = self.simulation.results.get_scores_for_direction(direction)
+        
+        self.plot_column_by_source(
+            scores,
+            'Score',
+            n_sources_to_display=n_sources_to_display,
+            show=show,
+            output_file_name=output_file_name)
+
+    def generate_score_curves(self, n_sources_to_display=None, output_file_name=None, show=False):
+        self.generate_score_curves_for_direction(
+            'XP',
+            n_sources_to_display=n_sources_to_display,
+            output_file_name='XP-%s'%output_file_name,
+            show=show)
+        self.generate_score_curves_for_direction(
+            'PX',
+            n_sources_to_display=n_sources_to_display,
+            output_file_name='PX-%s'%output_file_name,
+            show=show)
+
+    def generate_score_distribution_histogram_for_direction(self, direction, show=False, output_file_name=None, logscale=False):
+        assert direction in ['XP', 'PX'], 'Invalid direction %s' % direction
+
+        scores = self.simulation.results.get_scores_for_direction(direction)
+
+        if not logscale:
+            scores['Score'].hist()
+        else:
+            scores['Score (logscale)'] = np.log(scores['Score'])
+            scores['Score (logscale)'].hist()
+
+        if show:
+            plt.show()
+
+    def generate_score_distribution_histogram(self, output_file_name=None, show=False, logscale=False):
+        self.generate_score_distribution_histogram_for_direction(
+            'XP',
+            output_file_name='XP-%s'%output_file_name,
+            show=show,
+            logscale=logscale)
+        self.generate_score_distribution_histogram_for_direction(
+            'PX',
+            output_file_name='PX-%s'%output_file_name,
+            show=show,
+            logscale=logscale)
+
 #i########################################################################
 ##\sbl_add_package_main_class{SBL_PPIN_analysis, SBL::PPIN_st_statistics ,
 ##  Class to compute stats and perform plots from the output of a claculation
@@ -153,9 +253,6 @@ class PPIN_experiment_statistics:
         else:
             plt.savefig(self.rootdir + '/figures/stability_per_score_considering_r_' + mode + '.' + self.figure_format)
         plt.clf()
-
-    def st_ts_output_directory(self, restart_proba):
-        return '%s/figures/%s' % (self.rootdir, restart_proba)
 
     def st_ts_rank_diffs(self, rankings, restart_proba):
         rank_diffs = []
@@ -294,45 +391,6 @@ class PPIN_experiment_statistics:
             plt.savefig(self.st_ts_output_directory(restart_proba) + '/rank_diff_score_diff_scatter_by_ts.' + self.figure_format)
         plt.clf()
 
-    def write_quadrant_list_to_file(self, filename, st_pairs, ts_pairs, rankings, sort_by, restart_proba):
-        sources = set([self.st_results[0].m_dico_index_to_name[index] for index in self.st_results[0].m_d_src])
-
-        pairs_in_quadrant = st_pairs & ts_pairs 
-        quadrant_list = []
-        for pair in pairs_in_quadrant:
-            source = list(pair & sources)[0]
-            target = list(pair - sources)[0]
-            quadrant_list.append((source, target, rankings[0][pair][1], rankings[1][pair][1]))
-
-        if sort_by == 'ST':
-            sort_func = lambda x: (x[2], x[3]) # Sort by ST score first, TS score second
-        elif sort_by == 'TS':
-            sort_func = lambda x: (x[3], x[2]) # Sort by TS score first, ST score second
-        else:
-            # Exception or something
-            pass
-
-        quadrant_list.sort(key=sort_func, reverse=True)
-
-        with open(self.st_ts_output_directory(restart_proba) + '/' + filename, 'w') as output_file:
-            for line in quadrant_list:
-                output_file.write('%s\t%s\t%f\t%.5f\n'%line)
-
-    def make_lists_for_quadrants(self, rankings, restart_proba, cutoff=500):
-        all_st = set(rankings[0].keys())
-        all_ts = set(rankings[1].keys())
-
-        small_st = set([pair for pair in rankings[0] if rankings[0][pair][0] < cutoff])
-        large_st = all_st - small_st
-
-        small_ts = set([pair for pair in rankings[1] if rankings[1][pair][0] < cutoff])
-        large_ts = all_ts - small_ts
-
-        self.write_quadrant_list_to_file('R1_rankings.txt', small_st, small_ts, rankings, 'ST', restart_proba)
-        self.write_quadrant_list_to_file('R2_rankings.txt', large_st, small_ts, rankings, 'TS', restart_proba)
-        self.write_quadrant_list_to_file('R3_rankings.txt', small_st, large_ts, rankings, 'ST', restart_proba)
-        self.write_quadrant_list_to_file('R4_rankings.txt', large_st, large_ts, rankings, 'ST', restart_proba)
-
     def st_ts_comparison(self):
         for results in zip(self.st_results, self.ts_results):
             rankings = []
@@ -353,246 +411,3 @@ class PPIN_experiment_statistics:
             self.st_ts_rank_score_scatter(rankings, results[0].idir[-5:])
 
             self.make_lists_for_quadrants(rankings, results[0].idir[-5:])
-        
-class PPIN_st_statistics:
-
-    def __init__(self, idir, odir, logscale, show, figure_format='pdf', mode=''):
-        self.idir = idir
-        self.odir = odir
-        self.logscale = logscale
-        self.show = show
-        self.figure_format = figure_format
-
-        self.mode = mode
-
-        self.scatter = False
-
-        # Data structure reused all over the class
-        self.m_dico_index_to_name = {}
-
-
-        ## \name Block: normalization data: one value for each target
-        ## @{
-        normalization_distribution_filename = self.idir + '/normalization-distribution.txt'
-        self.m_n_tar = []  # Identification of targets
-        self.m_n_val = []  # Associated probabilities
-        self.m_n_tar, self.m_n_val = np.loadtxt(
-            normalization_distribution_filename, delimiter='\t', unpack=True)
-        self.num_tar = len(self.m_n_tar)  # num of targets
-        ## @}
-
-        ## \name Block: hit data ie triples (source, target, proba)
-        ## @{
-        # Hit data: #s x 3t values, i.e. #s hit vectors
-        # hit_vectors_filename = self.idir + '/restart_distribution.txt'
-        hit_vectors_filename = self.idir + '/hit-vectors.txt'
-
-        self.m_d_src = []
-        self.m_d_tar = []     # source and target
-        self.m_d_val = []
-        self.m_d_val_norm = []  # value and normalized value
-
-        # Load input file
-        self.m_d_src, self.m_d_tar, self.m_d_val = \
-            np.loadtxt(hit_vectors_filename, delimiter='\t', unpack=True)
-
-        self.num_src = int(len(self.m_d_src) / self.num_tar)  # number of sources
-
-
-        ## @}
-
-        # Input:    FILE map_protein_name_protin_index generated by sbl-ppin-gen-Markov-transition-matrix.exe
-        # Output:   The m_dico_index_to_name
-        # Desc.:    Load the map <protein index, protein name>
-        dico_filename = self.idir + '/map_protein_name_idx.txt'
-        for line in open(dico_filename, 'r').readlines():
-            n, i = line.split()
-            self.m_dico_index_to_name[int(i)] = n
-
-        # Creating m_dico_index_to_name for each target's normalization
-        # coefficient
-        self.m_n_map = {}
-        for i in range(len(self.m_n_tar)):
-            self.m_n_map[self.m_n_tar[i]] = self.m_n_val[i]
-
-        # Normalizing: storing normalized scores into self.m_d_val_norm
-        for i in range(len(self.m_d_tar)):
-            self.m_d_val_norm.append(
-                self.m_d_val[i] / self.m_n_map[self.m_d_tar[i]])
-
-        # The list of sources ordered by their best score
-        _, self.sorted_srcs = zip(*sorted(zip(self.m_d_val_norm, self.m_d_src), reverse=True))
-        self.sorted_srcs = list(dict.fromkeys(self.sorted_srcs)) # Remove the duplicates without changing order
-        # Extracting vectors size i.e. num targets
-        # python2 ok, python 3 ko
-        # assert self.num_tar == len(filter(lambda x: x == self.m_d_src[0], self.m_d_src))
-        #assert self.num_tar == len(list(filter(lambda x: x == self.m_d_src[0], self.m_d_src)))
-        #assert self.num_tar == len( [x for x in self.m_d_src if x == self.m_d_src[0] ] )
-
-    # Input:    FILE containing the normalization data
-    # Output:   PNG FILE of the normalization curve
-    # Desc.:    Plot the rel. centrality curve from the normalized distribution
-    def hit_vectors_cumulated_normalization_curve(self):
-        fig = plt.figure()
-        ax = plt.subplot2grid((1, 1), (0, 0))
-        y
-
-    # Input:    FILE containing the hit vectors
-    # Output:   PNG FILE of the hit curves
-    # Desc.:    Plot the hit curves from the hit vectors
-    # dulfer-fcazals> more  ../demos/test2/MINT-ppin-human-july-2019_proteins-sources-example-5-entries_proteins-targets-apoptosis-103-entries_0.30/restart_distribution.txt
-    # 700     440     0.01581263
-    # 700     576     0.00858305
-    # 700     720     0.00908938
-    def hit_probability_curves(self, n_sources_to_display=None):
-        # Getting the target protein names to label the point in the x-axis
-        tar_labels = np.array(
-            list(map(lambda x: self.m_dico_index_to_name[x], self.m_d_tar[0:self.num_tar])))
-
-        # Plot the figure
-        fig = plt.figure()
-        ax = plt.subplot2grid((1, 1), (0, 0))
-
-        if n_sources_to_display is None: n_sources_to_display = self.num_src
-
-        # Get different colors for each line and put on a list
-        colors = cm.rainbow(np.linspace(
-            0, 1, n_sources_to_display))
-
-        # for i, c in zip(range(len(self.m_d_src)/self.num_tar), colors) :
-        for src, c in zip(self.sorted_srcs[:n_sources_to_display], colors):
-            src_indexes = np.where(self.m_d_src == src)[0]
-            x = self.m_d_val[src_indexes[0]:src_indexes[-1]+1]
-            if self.scatter:
-                ax.scatter(tar_labels, x, color=c, label=self.m_dico_index_to_name[src])
-            else:
-                ax.plot(tar_labels, x, color=c, label=self.m_dico_index_to_name[src])
-
-        plt.title('Hit probability')
-        plt.legend()
-        plt.grid()
-
-        for label in ax.xaxis.get_ticklabels():
-            label.set_rotation(270)
-
-        plt.subplots_adjust(bottom=0.2)
-
-        if self.logscale and not self.scatter:
-            plt.yscale('log')
-
-        if self.show:
-            plt.show()
-        else:
-            filename = self.odir + '/hit-probability-vectors_' + self.mode + '.' + self.figure_format
-            plt.savefig(filename, format=self.figure_format)
-            plt.close(fig)
-
-   # Input:    FILE containing the hit vectors, FILE containing the normalization data
-    # Output:   PNG FILE of the normalized hit curves
-    # Desc.:    Plot the hit curves from the hit vectors and the rel.
-    # centrality data
-    def hit_score_curves(self, output_filename=None, n_sources_to_display=None):
-        # Getting the target protein names to label the point in the x-axis
-        tar_labels = np.array(
-            list(map(lambda x: self.m_dico_index_to_name[x], self.m_d_tar[0:self.num_tar])))
-
-        # Plotting figure
-        fig = plt.figure()
-        ax = plt.subplot2grid((1, 1), (0, 0))
-
-        if n_sources_to_display is None: n_sources_to_display = self.num_src
-
-        # Get different colors for each curve
-        colors = cm.rainbow(np.linspace(
-            0, 1, n_sources_to_display))
-
-        # for i, c in zip(range(len(self.m_d_src)/self.num_tar), colors) :
-        for src, c in zip(self.sorted_srcs[:n_sources_to_display], colors):
-            src_indexes = np.where(self.m_d_src == src)[0]
-            x = self.m_d_val_norm[src_indexes[0]:src_indexes[-1]+1]
-            if self.scatter:
-                ax.scatter(tar_labels, x, color=c, label=self.m_dico_index_to_name[src])
-            else:
-                ax.plot(tar_labels, x, color=c, label=self.m_dico_index_to_name[src])
-
-        plt.title('Hit score')
-        plt.grid()
-        plt.legend()
-
-        for label in ax.xaxis.get_ticklabels():
-            label.set_rotation(270)
-
-        plt.subplots_adjust(bottom=0.2)
-
-        if self.logscale and not self.scatter:
-            plt.yscale('log')
-
-        if output_filename is None:
-            output_filename = self.odir + '/hit-score-vectors_' + self.mode + '.' + self.figure_format
-
-        if self.show:
-            plt.show()
-        else:
-            plt.savefig(output_filename, format=self.figure_format)
-            plt.close(fig)
-
-    # Input:    FILE containing the hit vectors, FILE containing the normalization data, MAP protein index to protein name
-    # Output:   TXT FILEs of the pairs of proteins (source, target) normalized/unnormalized, PNG FILE hit score ranking
-    # Desc.:    Rank the pairs of proteins (source, target) from the hit
-    # vectors and the rel. centrality data
-    def hit_probabilities_and_scores_all_sorted(self, output_filename=None):
-        # Make sure the pairs are sorted by score decreasing
-        sorted_scores, sorted_probs, sorted_sources, sorted_targets = zip(*sorted(zip(self.m_d_val_norm, self.m_d_val, self.m_d_src, self.m_d_tar), reverse=True))
-
-        # Writing results to file
-        rank_output_filename = self.idir + '/hit-probabilities-all-sorted.txt'
-        outf = open(rank_output_filename, 'w')
-
-        for src, tar, prob in zip(sorted_sources, sorted_targets, sorted_probs):
-            outf.write('%s\t%s\t%.5f\n' % (self.m_dico_index_to_name[src], self.m_dico_index_to_name[tar], prob))
-        outf.close()
-
-        # Writing normalized results to file
-        rank_output_filename = self.idir + '/hit-scores-all-sorted.txt'
-        outf = open(rank_output_filename, 'w')
-
-        y = []
-        for src, tar, score in zip(sorted_sources, sorted_targets, sorted_scores):
-            outf.write('%s\t%s\t%.5f\n' % (self.m_dico_index_to_name[src], self.m_dico_index_to_name[tar], score))
-            y.append(score)  # Extracting ranked values
-        outf.close()
-
-        # Plot normalized ranked scores curve
-        fig = plt.figure()
-        plt.plot(range(len(y)), y)
-        plt.title('All hit scores\n(ranking)')
-        plt.grid()
-
-        if self.logscale:
-            plt.yscale('log')
-
-        rank_output_filename = self.odir + '/hit-scores-all-sorted_' + self.mode + '.' + self.figure_format
-
-        plt.savefig(rank_output_filename, format=self.figure_format)
-        plt.close(fig)
-
-    def hit_scores_histogram(self, logscale=True):
-        plt.title('Distribution of Scores')
-        if logscale:
-            plt.hist([math.log(score, 10) for score in self.m_d_val_norm if score > 0], bins=20)
-        else:
-            plt.hist(self.m_d_val_norm, bins=20)
-        if self.show:
-            plt.show()
-        else:
-            plt.savefig(self.odir + '/distribution_of_scores_' + self.mode + '.' + self.figure_format)
-        
-        plt.clf()
-
-    def run_stats_plots(self, n_sources_to_display=None, figure_file_suffix=''):
-        self.hit_vectors_cumulated_normalization_curve()
-        self.hit_probability_curves(n_sources_to_display=n_sources_to_display)
-        self.hit_score_curves(n_sources_to_display=n_sources_to_display)
-        self.hit_probabilities_and_scores_all_sorted()
-        self.hit_scores_histogram()
-
