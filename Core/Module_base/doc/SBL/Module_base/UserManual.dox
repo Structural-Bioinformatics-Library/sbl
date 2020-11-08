@@ -82,24 +82,40 @@ modules in section \ref sec-application-module-base-impl.
 \subsection sec-application-module-base-design-overview Design overview
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-Albeit a  bit technical, let us review the main steps involved in defining an application, based
+To go straight to the point, let us review the main steps involved in defining an application, based
 on  <b>modules</b> and a <b>workflow</b>:
 
 <p><b>Step 1.</b> For each class performing a significant step in the application,
 one defines the module associated to this class. 
 One can  consult <a HREF="https://sbl.inria.fr/doc/group__sbl-core-modules.html"> SBL: existing modules</a>
 
-<p><b>Step 2.</b> Because our goal is to handle coherently cases where 
-the objects manipulated are the same -- yet with different semantics (see the example of balls in Introduction),
-we assemble within the <em>workflow traits</em> and the <em>workflow</em> classes the required types
+<p><b>Step 2.</b> Because our goal is to handle coherently cases where
+the objects manipulated are the same -- yet with different semantics
+(see the example of balls in Introduction), we assemble within
+the <em>workflow traits</em> and the <em>workflow</em> classes the
+required types
 
 \li Define template<class WorkflowTraitsTypes> T_Workflow_traits, or plainly Traits if there are not template parameters.
 \li Define template<class WorkflowTraits> T_Workflow, or plainly Workflow if there are not template parameters.
 
 <p><b>Step 3.</b> Assemble the application by successively
-\li instantiating the modules 
-\li defining the workflow traits using the types of modules
-\li defining the workflow
+<ul>
+<li> instantiating the modules.</li>
+
+<li> defining the workflow traits using the types of modules.</li>
+
+<li> defining the workflow
+
+<ul>
+<li> 3a: registering  the modules using the method
+SBL::Modules::Module_based_workflow::register_module.</li>
+<li> 3b: selecting the module(s) to be executed first using the
+method SBL::Modules::Module_based_workflow::set_start_module.</li>
+<li>3c: initializing the input of modules to be executed first by setting
+their attributes.</li>
+</ul>
+</ul>
+
 See the example below.
 
 
@@ -378,20 +394,7 @@ SBL::Modules::Module_based_workflow, which
 \ref sec-application-module-base-applications-overview). </li>
 </ul>
 
-Using this class to define a workflow requires four mandatory ingredients:
-<ul>
 
-<li> Step 1: defining  the traits class used to instantiate modules.</li>
-
-<li> Step 2: registering  the modules using the method
-SBL::Modules::Module_based_workflow::register_module,</li>
-
-<li> Step 3: selecting the module(s) to be executed first using the
-method SBL::Modules::Module_based_workflow::set_start_module.</li>
-
-<li> Step 4: initializing the input of modules to be executed first by setting
-their attributes. </li> 
-</ul>
 
 The following example illustrates these steps on our simple application:
 
@@ -424,22 +427,22 @@ of the workflow is obtained, allowing to an overview of the
 application at a glance.
 
 
-In the sequel, we detail the aforementioned four steps.
+In the sequel, we detail the aforementioned steps.
 
-\subsection sec-application-module-base-workflow-step-one Step 1: defining the traits class
+\subsection sec-application-module-base-workflow-step-one Defining the traits class
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The workflow's traits class is described in section \ref
 sec-application-module-base-applications-custom .
 
-\subsection sec-application-module-base-workflow-step-two Step 2: registering the modules
+\subsection sec-application-module-base-workflow-step-two Registering the modules
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 Registering a module consists in creating the corresponding node in
 the workflow graph. This is done using the method
 SBL::Modules::Module_based_workflow::register_module .
 
-\subsection sec-application-module-base-workflow-step-three Step 3: selecting starting modules
+\subsection sec-application-module-base-workflow-step-three Selecting starting modules
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 This step consists in specifying which module(s) are executed
@@ -448,7 +451,7 @@ SBL::Modules::Module_based_workflow::set_start_module. Note that the
 workflow can start with multiple modules rather than one : in such a
 case, the execution order of these modules is arbitrary.
 
-\subsection sec-application-module-base-workflow-step-four Step 4: initializing the input of a module
+\subsection sec-application-module-base-workflow-step-four Initializing the input of a module
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 In the example of section \ref sec-application-module-base-workflow-simple ,
