@@ -13,11 +13,13 @@
 
 \section sec-module-base-intro Introduction
 
-Numerous applications resort to the same data processing. For example,
-in processing a PDB file, various structural studies on surfaces and
-volumes build an alpha-complex for this model, a construction derived
-from the Delaunay triangulation. Modules are small pieces of C++ code
-making these routine operations available on the shelf. A module is
+<p><b>Rationale.</b>  Numerous applications resort to the same data
+processing. For example, computing the volume of a molecular models
+merely requires computing the volume of a union of balls, whatever the
+semantics (atoms, pseudo-atoms) of these balls. To make such routine
+operations available on the shelf, we use <em>modules</em>. Modules
+are small pieces of C++ code which can be chained within a <em>
+workflow</em> to define a whole application.  In short, a module is
 characterized by three main features:
 
 \li A module is a class implementing a transformation between inputs
@@ -50,22 +52,9 @@ section \ref sec-module-base-advanced .
 \sbl_end{remark}
 
 
-In the following, we first explain how to customize existing
-applications using modules and workflows in section \ref
-sec-application-module-base-applications. We then explain how to
-create one's workflow in section \ref
-sec-application-module-base-workflow, and finally how to create new
-modules in section \ref sec-application-module-base-impl.
-
-
-\section sec-application-module-base-applications Customizing Applications
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-
-All the applications available in the \SBL are developed following the
-same guidelines. They use the modules framework within a workflow
-registering modules and linking them into a directed graph. This
-framework provides in particular two key functionalities:
+<p><b>Importance of modules and workflow.</b>  Connecting modules
+using a directed graph which defines a workflow yields immediate key
+functionalities:
 
 \li Options management. Command-line options are grouped, with a
 distinction between those common to all applications (i.e available
@@ -77,6 +66,42 @@ application.
 \li Customization of applications. An application may be customized by
 merely modifying parameters of the traits class of the workflow -- see
 section \ref sec-application-module-base-applications-custom
+
+<p><b>Overview.</b>
+In the following, we first explain how to customize existing
+applications using modules and workflows in section \ref
+sec-application-module-base-applications. We then explain how to
+create one's workflow in section \ref
+sec-application-module-base-workflow, and finally how to create new
+modules in section \ref sec-application-module-base-impl.
+
+
+\section sec-application-module-base-applications Customizing Applications
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-application-module-base-design-overview Design overview
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Albeit a  bit technical, let us review the main steps involved in defining an application, based
+on  <b>modules</b> and a <b>workflow</b>:
+
+<p><b>Step 1.</b> For each class performing a significant step in the application,
+one defines the module associated to this class. 
+One can  consult <a HREF="https://sbl.inria.fr/doc/group__sbl-core-modules.html"> SBL: existing modules</a>
+
+<p><b>Step 2.</b> Because our goal is to handle coherently cases where 
+the objects manipulated are the same -- yet with different semantics (see the example of balls in Introduction),
+we assemble within the <em>workflow traits</em> and the <em>workflow</em> classes the required types
+
+\li Define template<class WorkflowTraitsTypes> T_Workflow_traits, or plainly Traits if there are not template parameters.
+\li Define template<class WorkflowTraits> T_Workflow, or plainly Workflow if there are not template parameters.
+
+<p><b>Step 3.</b> Assemble the application by successively
+\li instantiating the modules 
+\li defining the workflow traits using the types of modules
+\li defining the workflow
+See the example below.
+
 
 \subsection sec-application-module-base-applications-overview End-user overview: generic options for applications
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
