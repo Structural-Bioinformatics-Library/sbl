@@ -9,6 +9,8 @@ SBL_PPIN_simulation.py : classes to run a simulation
 SBL_PPIN_gene_to_protein.py
 SBL_PPIN_simulation_statistics.py :
 
+??? module to load different PPIN ???
+
 CURRENT scripts: 4
 
 sbl-ppin-gene-to-protein.py : converter
