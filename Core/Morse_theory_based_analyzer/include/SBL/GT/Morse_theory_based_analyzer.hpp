@@ -589,10 +589,11 @@ namespace SBL
     OutputIterator
     T_Morse_theory_based_analyzer<MorseSmaleWittenChainComplex>::
     get_stable_manifold_partition(OutputIterator out, bool report_saddles)const
-    {// toto
+    {
       //set to find if a saddle and its stable manifold were already added.
       std::set<Critical_vertex> visited_saddles;
 
+      // todo xfc: check why we have more than local minimas
       for(typename MorseSmaleWittenChainComplex::Critical_vertices_of_same_index_iterator
 	    it = this->m_complex->critical_vertices_begin(0); it != this->m_complex->critical_vertices_end(0); it++)
 	{
