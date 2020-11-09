@@ -119,9 +119,7 @@ namespace SBL
       //Types
 
     public:
-
       typedef T_Morse_theory_based_analyzer_module<ModuleTraits, MorseSmaleWittenChainComplex>       Self;
-
       typedef SBL::Modules::Module_base                                                              Base;
 
       //! \name Traits Requirements
@@ -138,30 +136,20 @@ namespace SBL
     public:
 
       typedef SBL::GT::T_Morse_theory_based_analyzer<Morse_Smale_Witten_chain_complex>          Morse_theory_based_analyzer;
-
       typedef typename Morse_theory_based_analyzer::Point                                       Point;
-
       typedef typename Morse_theory_based_analyzer::FT                                          FT;
-
       typedef typename Morse_theory_based_analyzer::Persistence_diagram                         Persistence_diagram;
 
       typedef std::vector<std::pair<FT, FT> >                                                   Persistence_intervals_container;
-
       typedef typename Morse_theory_based_analyzer::Disconnectivity_forest                      Disconnectivity_forest;
-
       typedef typename Morse_theory_based_analyzer::Stable_manifold_partition                   Stable_manifold_partition;
-
       typedef typename Morse_theory_based_analyzer::Sublevelsets_connected_components           Sublevelsets_connected_components;
 
     private:
       
-      typedef SBL::IO::T_Disconnectivity_forest_embedder<Disconnectivity_forest, 
-							 Morse_Smale_Witten_chain_complex>      Embedder;
-
+      typedef SBL::IO::T_Disconnectivity_forest_embedder<Disconnectivity_forest, Morse_Smale_Witten_chain_complex>      Embedder;
       typedef SBL::IO::T_Disconnectivity_forest_viewer_eps<Disconnectivity_forest, Embedder>    Viewer;
-
       typedef typename Morse_Smale_Witten_chain_complex::Directed_acyclic_graph                 Directed_acyclic_graph;
-
       typedef SBL::GT::T_Betti_numbers_1<typename Directed_acyclic_graph::Graph>                Betti_numbers_1;
 
       //! @}
@@ -213,6 +201,10 @@ namespace SBL
 
       //! Parameter for viewing labels with leaves of the DG.
       static bool                                     s_is_dg_with_labels;
+
+      //! Parameter stating whether saddle points should be reported within stable manifolds.
+      static bool                                     s_report_saddles;
+
 
       //! \cond INTERNAL_PUBLIC_METHODS
   
@@ -704,6 +696,9 @@ namespace SBL
     template <class ModuleTraits, class MorseSmaleWittenChainComplex>
     bool T_Morse_theory_based_analyzer_module<ModuleTraits, MorseSmaleWittenChainComplex>::s_is_dg_with_labels = false;
     
+    template <class ModuleTraits, class MorseSmaleWittenChainComplex>
+    bool T_Morse_theory_based_analyzer_module<ModuleTraits, MorseSmaleWittenChainComplex>::s_report_saddles = true;
+    
     //! \cond INTERNAL_PUBLIC_METHODS
 
     template <class ModuleTraits, class MorseSmaleWittenChainComplex>
@@ -786,12 +781,9 @@ namespace SBL
     T_Morse_theory_based_analyzer_module<ModuleTraits, MorseSmaleWittenChainComplex>::
     run(unsigned verbose, std::ostream& out)
     {
-      if(Self::s_MSW_filename.compare("") != 0)
-	{
+      if(Self::s_MSW_filename.compare("") != 0){
 	  if(this->m_MSW == NULL)
-	    {
 	      this->m_MSW = new MorseSmaleWittenChainComplex();
-	    }
 	  this->load_MSW(this->m_MSW);
 	}
 
@@ -809,6 +801,7 @@ namespace SBL
 	    uf.union_sets(uf.find_vertex(this->m_MSW->get_directed_acyclic_graph().get_parent(*it)),
 			  uf.find_vertex(this->m_MSW->get_directed_acyclic_graph().get_child(*it)));
 
+	  // record cc by size
 	  std::multimap<unsigned, typename SBL::CADS::T_Union_find_contains_with_map<typename Morse_Smale_Witten_chain_complex::Critical_vertex>::Vertex*> size_to_vertex;
 	  for(typename SBL::CADS::T_Union_find_contains_with_map<typename Morse_Smale_Witten_chain_complex::Critical_vertex>::Leaders_iterator 
 		it = uf.leaders_begin(); it != uf.leaders_end(); it++)
@@ -819,13 +812,11 @@ namespace SBL
 		size += this->m_MSW->get_stable_manifold((*jt)->data()).size() + 1;
 	      size_to_vertex.insert(std::make_pair(size, *it));
 	    }
-
-	  while(size_to_vertex.size() > Self::s_keep_largest_ccs)
-	    {
+	  // remove small cc
+	  while(size_to_vertex.size() > Self::s_keep_largest_ccs){
 	      this->m_MSW->remove_connected_component(size_to_vertex.begin()->second->data());
 	      size_to_vertex.erase(size_to_vertex.begin());
 	    }
-	  
 	}//end s_keep_largest_ccs
 
       delete this->m_analyzer;
@@ -842,7 +833,9 @@ namespace SBL
 	  this->club_saddles_in_disconnectivity_forest(this->m_analyzer->get_disconnectivity_forest());
 	}
 
-      this->m_analyzer->get_stable_manifold_partition(std::back_inserter(this->m_stable_manifold_partition));
+      // nb: should saddles be reported within stable manifolds?
+      this->m_analyzer->get_stable_manifold_partition(std::back_inserter(this->m_stable_manifold_partition), Self::s_report_saddles);
+      
       this->m_analyzer->get_persistence_intervals(std::inserter(this->m_persistence_intervals, this->m_persistence_intervals.begin()));
 
     }
@@ -910,9 +903,13 @@ namespace SBL
 	    it = this->m_stable_manifold_partition.begin(); it != this->m_stable_manifold_partition.end(); it++)
 	size_of_clusters.insert((*it).size());
       
+      unsigned total = 0;
       for(typename std::multiset<unsigned>::const_iterator it = size_of_clusters.begin(); it != size_of_clusters.end(); it = size_of_clusters.upper_bound(*it))
-	out << " (" << size_of_clusters.count(*it) << ", " << *it << ")";
+	{out << " (" << size_of_clusters.count(*it) << ", " << *it << ")";
+	 total += size_of_clusters.count(*it) * (*it);
+	}
       out << std::endl;
+      out << "cumulated size over all clusters " << total << "\n";
       
       if(Self::s_show_diagrams)
 	{
@@ -946,6 +943,7 @@ namespace SBL
 	("keep-largest-ccs", boost::program_options::value<unsigned>(&Self::s_keep_largest_ccs)->default_value(0),"Keep only the n ccs with the largest number of points (default: keep all ccs.")
 	("club-saddles", boost::program_options::value<double>(&Self::s_delta_height)->default_value(-1, "-1"),"Club the saddles in the displayed disconnectivity forest within intervals of the input size.")
 	("view-labels", boost::program_options::bool_switch(&Self::s_is_dg_with_labels)->default_value(false)->implicit_value(true),"Add labels to the leaves of the disconnectivity forest.")
+	("report-saddles-switch", boost::program_options::bool_switch(&Self::s_report_saddles)->default_value(true)->implicit_value(false),"In stable manifolds: skip saddles.")
 	("split-basins", boost::program_options::bool_switch(&Self::s_report_individual_basins)->default_value(false)->implicit_value(true),"Report each persistent basin into a separate plain text file (default is: a single serialized xml file).")
 	("MSW-filename", boost::program_options::value<std::string>(&Self::s_MSW_filename)->default_value(""),"Load the MSW chain complex instead of computing it.");
       return options;
