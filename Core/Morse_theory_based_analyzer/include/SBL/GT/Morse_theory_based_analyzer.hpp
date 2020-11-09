@@ -78,27 +78,21 @@ namespace SBL
     public:
 
       typedef T_Morse_theory_based_analyzer<MorseSmaleWittenChainComplex>              Self;
-
       typedef MorseSmaleWittenChainComplex                                             Morse_Smale_Witten_chain_complex;
 
       typedef typename MorseSmaleWittenChainComplex::Stable_manifold_traits            Stable_manifold_traits;
-
       typedef typename MorseSmaleWittenChainComplex::Critical_vertex                   Critical_vertex;
-
       typedef typename MorseSmaleWittenChainComplex::FT                                FT;
-
       typedef typename MorseSmaleWittenChainComplex::Point                             Point;
 
     private:
 
       class Is_lower_critical_vertex;
-
       class Is_lower_pair_of_disconnectivity_vertices;
 
     public:
 
-      typedef boost::adjacency_list<boost::vecS, boost::vecS, 
-				    boost::bidirectionalS, Critical_vertex>            Disconnectivity_forest;
+      typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::bidirectionalS, Critical_vertex>            Disconnectivity_forest;
 
       typedef typename boost::graph_traits<Disconnectivity_forest>::vertex_descriptor  Disconnectivity_vertex;
 
@@ -106,11 +100,9 @@ namespace SBL
 			    Is_lower_pair_of_disconnectivity_vertices>                 Persistence_diagram;
 
       typedef std::list<std::list<Point> >                                             Stable_manifold_partition;
-
       typedef std::list<std::list<Point> >                                             Sublevelsets_connected_components;
 
       typedef boost::tuple<Critical_vertex, Critical_vertex, Critical_vertex>          Path_type;
-
       typedef typename std::list<Path_type>                                            Paths_container;
 
     private:
@@ -187,7 +179,7 @@ namespace SBL
 
       //! Returns the partition of stable manifolds for each critical vertex. The data type for stable manifolds is determined by the MorseSmaleWittenChainComplex data structure and is by default a list of points.
       template <class OutputIterator>
-      inline OutputIterator get_stable_manifold_partition(OutputIterator out)const;
+      inline OutputIterator get_stable_manifold_partition(OutputIterator out, bool report_saddles)const;
       
       //! @}
       //! \name Disconnectivity Forest Methods
@@ -596,39 +588,41 @@ namespace SBL
     template <class OutputIterator>
     OutputIterator
     T_Morse_theory_based_analyzer<MorseSmaleWittenChainComplex>::
-    get_stable_manifold_partition(OutputIterator out)const
+    get_stable_manifold_partition(OutputIterator out, bool report_saddles)const
     {
       //set to find if a saddle and its stable manifold were already added.
       std::set<Critical_vertex> visited_saddles;
 
+      // todo xfc: check why we have more than local minimas
       for(typename MorseSmaleWittenChainComplex::Critical_vertices_of_same_index_iterator
 	    it = this->m_complex->critical_vertices_begin(0); it != this->m_complex->critical_vertices_end(0); it++)
 	{
 	  typename OutputIterator::container_type::value_type stable_manifold;
+	  
 	  if(!this->m_complex->is_abstract_critical_vertex(*it))
 	    stable_manifold.insert(stable_manifold.end(), this->m_complex->get_critical_point(*it));
 	  Stable_manifold_traits::get_points(this->m_complex->get_stable_manifold(*it), std::inserter(stable_manifold, stable_manifold.end()));
 
 	  //Be careful here: we put the saddles and their stable manifolds on the lowest incident minimum (i.e pseudo gradient).
-	  for(typename MorseSmaleWittenChainComplex::Cofaces_iterator
-		jt = this->m_complex->cofaces_begin(*it); jt != this->m_complex->cofaces_end(*it); jt++)
-	    //If *jt has already been visited, its points have been already added, so we skip it.
-	    if(visited_saddles.find(*jt) == visited_saddles.end())
-	      {
-		bool is_lowest_minimum = true;
-		for(typename MorseSmaleWittenChainComplex::Faces_iterator
-		      kt = this->m_complex->faces_begin(*jt); kt != this->m_complex->faces_end(*jt) && is_lowest_minimum; kt++)
-		  if(*kt != *it && this->m_complex->get_lower_bound_of_stable_manifold(*it) < this->m_complex->get_lower_bound_of_stable_manifold(*kt))
-		    is_lowest_minimum = false;
+	  if (report_saddles)
+	    for(typename MorseSmaleWittenChainComplex::Cofaces_iterator jt = this->m_complex->cofaces_begin(*it); jt != this->m_complex->cofaces_end(*it); jt++)
+	      //If *jt has already been visited, its points have been already added, so we skip it.
+	      if(visited_saddles.find(*jt) == visited_saddles.end())
+		{
+		  bool is_lowest_minimum = true;
+		  for(typename MorseSmaleWittenChainComplex::Faces_iterator
+			kt = this->m_complex->faces_begin(*jt); kt != this->m_complex->faces_end(*jt) && is_lowest_minimum; kt++)
+		    if(*kt != *it && this->m_complex->get_lower_bound_of_stable_manifold(*it) < this->m_complex->get_lower_bound_of_stable_manifold(*kt))
+		      is_lowest_minimum = false;
 	      
-		if(is_lowest_minimum)
-		  {
-		    visited_saddles.insert(*jt);
-		    if(!this->m_complex->is_abstract_critical_vertex(*jt))
-		      stable_manifold.insert(stable_manifold.end(), this->m_complex->get_critical_point(*jt));
-		    Stable_manifold_traits::get_points(this->m_complex->get_stable_manifold(*jt), std::inserter(stable_manifold, stable_manifold.end()));
-		  }
-	      }
+		  if(is_lowest_minimum)
+		    {
+		      visited_saddles.insert(*jt);
+		      if(!this->m_complex->is_abstract_critical_vertex(*jt))
+			stable_manifold.insert(stable_manifold.end(), this->m_complex->get_critical_point(*jt));
+		      Stable_manifold_traits::get_points(this->m_complex->get_stable_manifold(*jt), std::inserter(stable_manifold, stable_manifold.end()));
+		    }
+		}// visited saddle 
 	  
 	  *out = stable_manifold;
 	}

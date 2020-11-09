@@ -135,9 +135,7 @@ namespace SBL
       typedef T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>  Self;
 
       typedef MorseFunction                                                            Morse_function;
-
       typedef typename MorseFunction::Point                                            Point;
-
       typedef typename MorseFunction::FT                                               FT;
 
       //! \copydoc T_Stable_manifold_as_list_traits
@@ -148,17 +146,11 @@ namespace SBL
       class Vertex_property;
 
       typedef SBL::CADS::T_Directed_acyclic_graph_with_layers<Vertex_property>         Directed_acyclic_graph;
-
       typedef typename Directed_acyclic_graph::Vertex                                  Critical_vertex;
-
       typedef typename std::size_t                                                     Morse_index_type;
-
       typedef typename Directed_acyclic_graph::Vertices_iterator                       Critical_vertices_iterator;
-
       typedef typename Directed_acyclic_graph::Layer_iterator                          Critical_vertices_of_same_index_iterator;
-
       typedef typename Directed_acyclic_graph::Children_iterator                       Faces_iterator;
-
       typedef typename Directed_acyclic_graph::Parents_iterator                        Cofaces_iterator;
 
       //! \name Attributes

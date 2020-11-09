@@ -534,11 +534,11 @@ The main options are:
 \li Persistence diagram, txt format, suffix persistence_diagram.txt: point defining the persistence diagram
 \li Persistence diagram, pdf format, suffix persistence_diagram.pdf: plot of the persistence diagram
 \li Disconnectivity forest, eps format, suffix disconnectivity_forest.eps: the forest of binary trees describing merge event between sub/super level-sets.
-\li  Basins, xml format, suffix stable_manifold_partition.xml: the partition of input samples into basins as selected by the persistence threshold.
+\li Cluster leaders, txt file, suffix cluster_leaders.txt: the index of the leading point associated to a basin.
+\li  Basins, xml format, suffix stable_manifold_partition.xml: the partition of input samples into basins as selected by the persistence threshold. The first point listed in a basin is
+its local minimum.
 
-<b>Optional output. </b>
 
-<b>Comments.</b>
 
 
 \section sec-MTB-using-jupyter   Jupyter demo

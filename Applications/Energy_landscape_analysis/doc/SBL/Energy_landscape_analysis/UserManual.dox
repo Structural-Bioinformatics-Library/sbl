@@ -286,16 +286,20 @@ yet possibly corresponding to a different persistence threshold:
 \li (eps format, sufix , suffix disconnectivity_forest.eps)
 Disconnectivity forest in eps file format.
 
-\li (xml format, suffix MSW_chain_complex.xml) Morse Smale Witten
-chain complex, which connects critical points in codimension one,
-serialized using Boost into an XML archive.
-
 \li (xml format, suffix stable_manifold_partition.xml) 
-Stable manifold partition: 
-XML archive listing the samples repartition by persistent basin of the landscape.
+Stable manifold partition: XML archive listing the samples repartition by persistent basin of the landscape.
+The first sample listed for a basin is the local minimum.
+
+\li (txt format,  txt file, suffix cluster_leaders.txt)
+Cluster leaders:  the index of the leading point associated to a basin.
 
 \li (txt format, suffix persistence_diagram.txt) 
 Persistence diagram,   list of all basins sorted by persistence.
+Nb: by convention, the persistence of the global minimum
+of a connected component is reported as:
+\verbatim
+index (integer) inf (keyword) elevation (floating point number)
+\endverbatim
 
 \li (txt format, suffix persistence_histogram.txt)  
 Persistences: list of all finite persistences.
@@ -303,10 +307,13 @@ Persistences: list of all finite persistences.
 \li (pdf format, suffix persistence_histogram.pdf) 
 Persistence histogram: pdf format, drawn by R.
 
+\li (xml format, suffix MSW_chain_complex.xml) Morse Smale Witten
+chain complex, which connects critical points in codimension one,
+serialized using Boost into an XML archive.
+
 
 <b>Optional output. </b>
 
-<b>Comments.</b>
 
 
 \section sec-ela-using-lrmsd Using sbl-energy-landscape-analysis-lrmsd.exe
