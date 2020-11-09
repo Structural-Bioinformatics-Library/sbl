@@ -203,7 +203,7 @@ namespace SBL
       static bool                                     s_show_diagrams;
 
       //! Parameter for reporting the clusters in different files.
-      static bool                                     s_report_full_basins;
+      static bool                                     s_report_individual_basins;
 
       //! Parameter for adjusting the number of trees to show on the forest.
       static unsigned                                 s_keep_largest_ccs;
@@ -311,11 +311,23 @@ namespace SBL
       inline void club_saddles_in_disconnectivity_forest(const Disconnectivity_forest& forest);
 
       //! Print the persistence diagram into a txt file, and run gnuplot for showing it.
-      inline void show_persistence_diagram(const std::string& prefix, bool show);
+      inline void report_show_persistence_diagram(const std::string& prefix, bool show);
 
+      //! Dump the persistence histogram: txt and pdf formats
+      inline void report_persistence_histogram(const std::string& prefix);
+      
       //! Print the disconnectivity forest into a eps file, and run xpdf for showing it.
       inline void show_disconnectivity_forest(const Disconnectivity_forest& forest, const std::string& prefix, bool show);
+      
+       //! todo check leaders only?
+      inline void report_stable_manifold_cluster_leaders(const std::string& prefix);
+      
+      //! Report the stable manifold partition: in a single (xml) files, or in separated txt files
+      inline void report_stable_manifold_clusters(const std::string& prefix);
 
+      //! todo Report sublevel set partition
+      inline void report_sublevelsets_partition(const std::string& prefix);
+      
       //! @}
 
     };//end class T_Morse_theory_based_analyzer_module
@@ -681,7 +693,7 @@ namespace SBL
     bool T_Morse_theory_based_analyzer_module<ModuleTraits, MorseSmaleWittenChainComplex>::s_show_diagrams = false;
 
     template <class ModuleTraits, class MorseSmaleWittenChainComplex>
-    bool T_Morse_theory_based_analyzer_module<ModuleTraits, MorseSmaleWittenChainComplex>::s_report_full_basins = false;
+    bool T_Morse_theory_based_analyzer_module<ModuleTraits, MorseSmaleWittenChainComplex>::s_report_individual_basins = false;
 
     template <class ModuleTraits, class MorseSmaleWittenChainComplex>
     unsigned T_Morse_theory_based_analyzer_module<ModuleTraits, MorseSmaleWittenChainComplex>::s_keep_largest_ccs = 0;
@@ -904,7 +916,7 @@ namespace SBL
       
       if(Self::s_show_diagrams)
 	{
-	  this->show_persistence_diagram("tmp_", true);
+	  this->report_show_persistence_diagram("tmp_", true);
 	  if(Self::s_delta_height > 0)
 	    this->show_disconnectivity_forest(this->m_grouped_saddles_forest, "tmp_", true);
 	  else
@@ -934,7 +946,7 @@ namespace SBL
 	("keep-largest-ccs", boost::program_options::value<unsigned>(&Self::s_keep_largest_ccs)->default_value(0),"Keep only the n ccs with the largest number of points (default: keep all ccs.")
 	("club-saddles", boost::program_options::value<double>(&Self::s_delta_height)->default_value(-1, "-1"),"Club the saddles in the displayed disconnectivity forest within intervals of the input size.")
 	("view-labels", boost::program_options::bool_switch(&Self::s_is_dg_with_labels)->default_value(false)->implicit_value(true),"Add labels to the leaves of the disconnectivity forest.")
-	("split-basins", boost::program_options::bool_switch(&Self::s_report_full_basins)->default_value(false)->implicit_value(true),"Report each persistent basin into a separate plain text file (default is: a single serialized xml file).")
+	("split-basins", boost::program_options::bool_switch(&Self::s_report_individual_basins)->default_value(false)->implicit_value(true),"Report each persistent basin into a separate plain text file (default is: a single serialized xml file).")
 	("MSW-filename", boost::program_options::value<std::string>(&Self::s_MSW_filename)->default_value(""),"Load the MSW chain complex instead of computing it.");
       return options;
     }
@@ -983,94 +995,20 @@ namespace SBL
     T_Morse_theory_based_analyzer_module<ModuleTraits, MorseSmaleWittenChainComplex>::
     report(const std::string& prefix)
     {
-      this->show_persistence_diagram(prefix, false);
+      this->report_show_persistence_diagram(prefix, false);
 
-      //Report histogram of persistences
-      std::string out_hist_filename = prefix + "_persistence_histogram.txt";
-      std::ofstream out_hist(out_hist_filename.c_str());
-      for(typename Persistence_diagram::const_reverse_iterator it = this->m_analyzer->get_persistence_diagram().rbegin();  
-	  it != this->m_analyzer->get_persistence_diagram().rend(); it++)
-	out_hist << (this->m_analyzer->get_Morse_function_value((*it).second) - 
-		     this->m_analyzer->get_Morse_function_value((*it).first))
-		 << std::endl;
-      out_hist.close();
-      std::string out_filename_r = prefix + "_persistence_histogram.r";
-      std::ofstream out_r(out_filename_r.c_str());
-      out_r << "pdf(\"" << prefix << "_persistence_histogram.pdf\")" << std::endl;
-      out_r << "d = read.table(\"" << out_hist_filename << "\",col.name=c(\"col1\"))" << std::endl;
-      out_r << "hist(d$col1, main = \"Persistences Histogram\", xlab = \"Persistence\")" << std::endl;
-      out_r.close();
-      std::string cmd = "Rscript '" + out_filename_r + "'" ;
-      std::system(cmd.c_str());
-
-
-      if(Self::s_delta_height > 0)
-	this->show_disconnectivity_forest(this->m_grouped_saddles_forest, prefix, false);
-      else
-	this->show_disconnectivity_forest(this->m_analyzer->get_disconnectivity_forest(), prefix, false);
-
-      std::ostringstream filename;
-      filename << prefix << "_stable_manifold_clusters.txt";
-      std::ofstream out(filename.str().c_str());
-      for(typename Stable_manifold_partition::const_iterator
-	    it = this->m_stable_manifold_partition.begin(); it != this->m_stable_manifold_partition.end(); it++)
-	out << *(*it).begin() << std::endl;
-      out.close();
+      this->report_persistence_histogram(prefix);
       
-      //Report the stable manifold partition
-      if(Self::s_report_full_basins)
-	{
-	  for(typename Stable_manifold_partition::const_iterator
-		it = this->m_stable_manifold_partition.begin(); it != this->m_stable_manifold_partition.end(); it++)
-	    {
-	      std::ostringstream filename;
-	      filename << prefix << "_stable_manifold_cluster_" << *(*it).begin() << ".txt";
-	      std::ofstream out(filename.str().c_str());
-	      
-	      for(typename Stable_manifold_partition::value_type::const_iterator jt = (*it).begin(); jt != (*it).end(); jt++)
-		out << *jt << std::endl;
-	      out.close();
-	    }
-	}
-      else
-	{
-	  std::string filename = prefix + "_stable_manifold_partition.xml";
-	  std::ofstream out(filename.c_str());
-	  //TODO: if start from 1 instead 0 !!!!!!!
-	  boost::archive::xml_oarchive* xml = new boost::archive::xml_oarchive(out);
-	  *xml << boost::serialization::make_nvp("stable_manifold_partition", this->m_stable_manifold_partition);
-	  delete xml;
-	  out.close();
-	}
+      if(Self::s_delta_height > 0) 	this->show_disconnectivity_forest(this->m_grouped_saddles_forest, prefix, false);
+      else                      	this->show_disconnectivity_forest(this->m_analyzer->get_disconnectivity_forest(), prefix, false);
+      
+      // Leader of each element of the partition
+      this->report_stable_manifold_cluster_leaders(prefix);
 
-      //Report sublevelset partition, if any
-      if(Self::s_sublevelset_threshold != 0)
-	{
-	  if(Self::s_report_full_basins)
-	    {
-	      for(typename Sublevelsets_connected_components::const_iterator
-		    it = this->m_sublevelsets_connected_components.begin(); it != this->m_sublevelsets_connected_components.end(); it++)
-		{
-		  std::ostringstream filename;
-		  filename << prefix << "_sublevelset_cluster_" << (*it).front() << ".txt";
-		  std::ofstream out(filename.str().c_str());
-	      
-		  for(typename Sublevelsets_connected_components::value_type::const_iterator jt = (*it).begin(); jt != (*it).end(); jt++)
-		    out << *jt << std::endl;
-		  out.close();
-		}
-	    }
-	  else
-	    {
-	      std::string filename = prefix + "_sublevelsets_connected_components.xml";
-	      std::ofstream out(filename.c_str());
-	      //TODO: if start from 1 instead 0 !!!!!!!
-	      boost::archive::xml_oarchive* xml = new boost::archive::xml_oarchive(out);
-	      *xml << boost::serialization::make_nvp("sublevelsets_connected_components", this->m_sublevelsets_connected_components);
-	      delete xml;
-	      out.close();
-	    }
-	}
+      //Report the stable manifold partition: in a single (xml) files, or in separated txt files
+      this->report_stable_manifold_clusters(prefix);
+      
+      this->report_sublevelsets_partition(prefix);
     }
 
     template <class ModuleTraits, class MorseSmaleWittenChainComplex>
@@ -1147,9 +1085,8 @@ namespace SBL
     }
 
     template <class ModuleTraits, class MorseSmaleWittenChainComplex>
-    void
-    T_Morse_theory_based_analyzer_module<ModuleTraits, MorseSmaleWittenChainComplex>::
-    show_persistence_diagram(const std::string& prefix, bool show)
+    void     T_Morse_theory_based_analyzer_module<ModuleTraits, MorseSmaleWittenChainComplex>::
+    report_show_persistence_diagram(const std::string& prefix, bool show)
     {	  
       std::string out_filename = prefix + "_persistence_diagram.txt";
       std::ofstream out(out_filename.c_str());
@@ -1225,6 +1162,30 @@ namespace SBL
     }
 
     template <class ModuleTraits, class MorseSmaleWittenChainComplex>
+    void     T_Morse_theory_based_analyzer_module<ModuleTraits, MorseSmaleWittenChainComplex>::
+    report_persistence_histogram(const std::string& prefix)
+    {
+      //Report histogram of persistences
+      std::string out_hist_filename = prefix + "_persistence_histogram.txt";
+      std::ofstream out_hist(out_hist_filename.c_str());
+      for(typename Persistence_diagram::const_reverse_iterator it = this->m_analyzer->get_persistence_diagram().rbegin();  
+	  it != this->m_analyzer->get_persistence_diagram().rend(); it++)
+	out_hist << (this->m_analyzer->get_Morse_function_value((*it).second) - 
+		     this->m_analyzer->get_Morse_function_value((*it).first))
+		 << std::endl;
+      out_hist.close();
+
+      std::string out_filename_r = prefix + "_persistence_histogram.r";
+      std::ofstream out_r(out_filename_r.c_str());
+      out_r << "pdf(\"" << prefix << "_persistence_histogram.pdf\")" << std::endl;
+      out_r << "d = read.table(\"" << out_hist_filename << "\",col.name=c(\"col1\"))" << std::endl;
+      out_r << "hist(d$col1, main = \"Persistences Histogram\", xlab = \"Persistence\")" << std::endl;
+      out_r.close();
+      std::string cmd = "Rscript '" + out_filename_r + "'" ;
+      std::system(cmd.c_str());      
+    }
+
+    template <class ModuleTraits, class MorseSmaleWittenChainComplex>
     void T_Morse_theory_based_analyzer_module<ModuleTraits, MorseSmaleWittenChainComplex>::
     show_disconnectivity_forest(const Disconnectivity_forest& forest, const std::string& prefix, bool show)
     {
@@ -1255,6 +1216,80 @@ namespace SBL
 	  std::system(cmd.c_str());
 	}
     }
+
+    // For each element of the partition, return its first element ie the leader 
+    template <class ModuleTraits, class MorseSmaleWittenChainComplex>
+    void T_Morse_theory_based_analyzer_module<ModuleTraits, MorseSmaleWittenChainComplex>::report_stable_manifold_cluster_leaders(const std::string& prefix){
+     
+      std::ostringstream filename;
+      filename << prefix << "_stable_manifold_cluster_leaders.txt";
+      std::ofstream out(filename.str().c_str());
+      for(typename Stable_manifold_partition::const_iterator
+	    it = this->m_stable_manifold_partition.begin(); it != this->m_stable_manifold_partition.end(); it++)
+	out << *(*it).begin() << std::endl;
+      out.close();
+      }
+    
+   template <class ModuleTraits, class MorseSmaleWittenChainComplex>
+   void T_Morse_theory_based_analyzer_module<ModuleTraits, MorseSmaleWittenChainComplex>::report_stable_manifold_clusters(const std::string& prefix)
+   {
+      if(Self::s_report_individual_basins)
+	{
+	  for(typename Stable_manifold_partition::const_iterator it = this->m_stable_manifold_partition.begin(); it != this->m_stable_manifold_partition.end(); it++)
+	    {
+	      std::ostringstream filename;
+	      filename << prefix << "_stable_manifold_cluster_" << *(*it).begin() << ".txt";
+	      std::ofstream out(filename.str().c_str());
+	      
+	      for(typename Stable_manifold_partition::value_type::const_iterator jt = (*it).begin(); jt != (*it).end(); jt++)
+		out << *jt << std::endl;
+	      out.close();
+	    }
+	}
+      else
+	{
+	  std::string filename = prefix + "_stable_manifold_partition.xml";
+	  std::ofstream out(filename.c_str());
+	  //TODO: if start from 1 instead 0 !!!!!!!
+	  boost::archive::xml_oarchive* xml = new boost::archive::xml_oarchive(out);
+	  *xml << boost::serialization::make_nvp("stable_manifold_partition", this->m_stable_manifold_partition);
+	  delete xml;
+	  out.close();
+	}
+   }
+
+   template <class ModuleTraits, class MorseSmaleWittenChainComplex>
+   void T_Morse_theory_based_analyzer_module<ModuleTraits, MorseSmaleWittenChainComplex>::report_sublevelsets_partition(const std::string& prefix)   {
+
+      //Report sublevelset partition, if any
+      if(Self::s_sublevelset_threshold != 0)
+	{
+	  if(Self::s_report_individual_basins)
+	    {
+	      for(typename Sublevelsets_connected_components::const_iterator
+		    it = this->m_sublevelsets_connected_components.begin(); it != this->m_sublevelsets_connected_components.end(); it++)
+		{
+		  std::ostringstream filename;
+		  filename << prefix << "_sublevelset_cluster_" << (*it).front() << ".txt";
+		  std::ofstream out(filename.str().c_str());
+	      
+		  for(typename Sublevelsets_connected_components::value_type::const_iterator jt = (*it).begin(); jt != (*it).end(); jt++)
+		    out << *jt << std::endl;
+		  out.close();
+		}
+	    }
+	  else
+	    {
+	      std::string filename = prefix + "_sublevelsets_connected_components.xml";
+	      std::ofstream out(filename.c_str());
+	      //TODO: if start from 1 instead 0 !!!!!!!
+	      boost::archive::xml_oarchive* xml = new boost::archive::xml_oarchive(out);
+	      *xml << boost::serialization::make_nvp("sublevelsets_connected_components", this->m_sublevelsets_connected_components);
+	      delete xml;
+	      out.close();
+	    }
+	}     
+   }
 
     //! \cond INTERNAL_PUBLIC_METHODS
 

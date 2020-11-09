@@ -70,13 +70,9 @@ class T_Energy_landscape_analysis_workflow;
     \details This workflow instantiates one loader and three modules:
 
     \li T_Energy_landscape_analysis_workflow::Transition_graph_loader : loads a transition graph stored in an XML archive.
-
     \li T_Energy_landscape_analysis_workflow::Transition_graph_topology_module (optional): runs analysis on the topology of the transition graph.
-
     \li T_Energy_landscape_analysis_workflow::Landmark_paths_module (optional): runs shortest paths analysis w.r.t given landmarks.
-
     \li T_Energy_landscape_analysis_workflow::MTB_analyzer_module (optional): runs Morse theory based analysis on the transition graph elevated by weights on the vertices.
-
     \tparam Traits Traits class defining the types used in the applications of \sbl_ref_package{Energy_landscape_analysis} (see T_Energy_landscape_analysis_traits).  
 
    }
@@ -111,13 +107,9 @@ private:
 private:
 
   SBL::Modules::Module_based_workflow         m_workflow;
-
   Transition_graph_loader                     m_graph_loader;
-
   Workflow_vertex                             m_topology;
-  
   Workflow_vertex                             m_landmarks;
-
   Workflow_vertex                             m_mtb;
 
   //! \cond INTERNAL_PUBLIC_METHODS
@@ -216,8 +208,7 @@ initialize(void)
     {
       topology_module.get_transition_graph() = &this->m_graph_loader.get_data();
       landmark_module.get_transition_graph() = &this->m_graph_loader.get_data();
-      SBL::CSB::T_Transition_graph_converter<typename Traits::Transition_graph_traits, 
-					     typename Traits::Transition_graph_traits_standard> converter;
+      SBL::CSB::T_Transition_graph_converter<typename Traits::Transition_graph_traits, typename Traits::Transition_graph_traits_standard> converter;
       
       mtb_module.get_nearest_neighbors_graph() = new typename Traits::Nearest_neighbors_graph();
       converter(this->m_graph_loader.get_data(), *mtb_module.get_nearest_neighbors_graph()); 
