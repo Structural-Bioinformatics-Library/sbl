@@ -150,13 +150,17 @@ class PPIN_simulation_visualizations:
             show=show,
             logscale=logscale)
 
-    def generate_xp_px_rank_diff_histogram(self, output_file_name=None, show=False):
+    def get_pairwise_scores_with_ranks(self):
         pairwise_scores = self.simulation.results.get_scores().sort_values('Score_XP', ascending=False)
 
         pairwise_scores['Rank_XP'] = pairwise_scores.reset_index().index
         pairwise_scores = pairwise_scores.sort_values('Score_PX', ascending=False)
         pairwise_scores['Rank_PX'] = pairwise_scores.reset_index().index
 
+        return pairwise_scores
+
+    def generate_xp_px_rank_diff_histogram(self, output_file_name=None, show=False):
+        pairwise_scores = self.get_pairwise_scores_with_ranks()
         pairwise_scores['Rank Diff'] = pairwise_scores['Rank_XP'] - pairwise_scores['Rank_PX']
 
         pairwise_scores['Rank Diff'].hist()
@@ -395,23 +399,3 @@ class PPIN_experiment_statistics:
             plt.savefig(self.st_ts_output_directory(restart_proba) + '/rank_diff_score_diff_scatter_by_ts.' + self.figure_format)
         plt.clf()
 
-    def st_ts_comparison(self):
-        for results in zip(self.st_results, self.ts_results):
-            rankings = []
-            for result in results:
-                ranking = {}
-                with open(result.idir + '/hit-scores-all-sorted.txt') as ranking_file:
-                    for rank, line in enumerate(ranking_file):
-                        line = line.split('\t')
-                        ranking[frozenset([line[0], line[1]])] = (rank, float(line[2]))
-
-                rankings.append(ranking)
-            
-            self.st_ts_rank_diffs(rankings, results[0].idir[-5:])
-            self.st_ts_score_diffs(rankings, results[0].idir[-5:])
-            self.st_ts_rank_diffs_by_groups(rankings, 100, results[0].idir[-5:])
-            self.st_ts_rank_diffs_by_groups(rankings, 1000, results[0].idir[-5:])
-            self.st_ts_rank_scatter(rankings, results[0].idir[-5:])
-            self.st_ts_rank_score_scatter(rankings, results[0].idir[-5:])
-
-            self.make_lists_for_quadrants(rankings, results[0].idir[-5:])
