@@ -188,16 +188,35 @@ class PPIN_simulation_visualizations:
         if output_file_name is not None:
             plt.savefig('%s/%s' % (self.output_dir, output_file_name))
     
-    def generate_xp_px_rank_score_scatter_for_direction(self, direction, output_file_name=None, show=False):
+    def generate_xp_px_rank_score_scatter_for_direction(self, direction, output_file_name=None, show=False, logscale=False):
         plt.clf()
 
         pairwise_scores = self.get_pairwise_scores_with_ranks()
+
+        if logscale:
+            pairwise_scores['Score_%s'%direction] = np.log(pairwise_scores['Score_%s'%direction])
 
         pairwise_scores.plot(x='Rank_XP', y='Rank_PX', c='Score_%s'%direction, kind='scatter', colormap='Reds')
 
         if show:
             plt.show()
         
+        if output_file_name is not None:
+            plt.savefig('%s/%s' % (self.output_dir, output_file_name))
+    
+    def generate_xp_px_rank_diff_score_diff_scatter_for_direction(self, direction, output_file_name=None, show=False):
+        plt.clf()
+
+        pairwise_scores = self.get_pairwise_scores_with_ranks()
+
+        pairwise_scores['Rank Diff'] = pairwise_scores['Rank_XP'] - pairwise_scores['Rank_PX']
+        pairwise_scores['Score Diff'] = pairwise_scores['Score_XP'] - pairwise_scores['Score_PX']
+
+        pairwise_scores.plot(x='Rank Diff', y='Score Diff', c='Rank_%s'%direction, kind='scatter', colormap='Reds')
+
+        if show:
+            plt.show()
+
         if output_file_name is not None:
             plt.savefig('%s/%s' % (self.output_dir, output_file_name))
 
