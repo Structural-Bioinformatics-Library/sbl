@@ -152,6 +152,21 @@ class PPIN_simulation_visualizations:
             show=show,
             logscale=logscale)
 
+    def generate_score_diff_histogram(self, output_file_name=None, show=False):
+        plt.clf()
+
+        pairwise_scores = self.simulation.results.get_scores()
+
+        pairwise_scores['Score Diff.'] = pairwise_scores['Score_XP'] - pairwise_scores['Score_PX']
+
+        pairwise_scores['Score Diff.'].hist()
+
+        if show:
+            plt.show()
+
+        if output_file_name is not None:
+            plt.savefig('%s/%s' % (self.output_dir, output_file_name))
+
     def get_pairwise_scores_with_ranks(self):
         pairwise_scores = self.simulation.results.get_scores().sort_values('Score_XP', ascending=False)
 
