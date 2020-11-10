@@ -1,12 +1,13 @@
 import os
 import math
 import numpy as np
+import pandas as pd
 import matplotlib.cm as cm
 import matplotlib.colors as colors
 import matplotlib.colors
 import matplotlib.pyplot as plt
 
-from SBL_PPIN_gene_radar_scatter_plot import *
+from SBL_PPIN_gene_radar_scatter_plot import PPIN_gene_radar, PPIN_gene_radar_scatter_plot
 
 class PPIN_simulation_visualizations:
     def __init__(self, simulation):
@@ -50,12 +51,9 @@ class PPIN_simulation_visualizations:
     def plot_column_by_source(self, df, column, n_sources_to_display=None, show=False, output_file_name=None):
         plt.clf()
 
-        targets = df['Target'].unique()
         if n_sources_to_display is None: n_sources_to_display = len(df['Source'].unique())
 
         ax = plt.subplot2grid((1, 1), (0, 0))
-
-        colors = cm.rainbow(np.linspace(0, 1, n_sources_to_display))
 
         df['max'] = df.groupby('Source')[column].transform('max')
         hp_by_source_sorted = df.sort_values('max', ascending=False).drop('max', axis=1).groupby('Source', sort=False)
@@ -209,32 +207,6 @@ class PPIN_simulation_visualizations:
 ## }
 #i########################################################################
 class PPIN_experiment_statistics:
-    def __init__(self, rootdir, graph_name, sources_name, targets_name, logscale, show, figure_format='pdf'):
-        self.rootdir = rootdir
-        self.logscale = logscale
-        self.show = show
-
-        self.figure_format = figure_format
-
-        # Load all the results
-        self.st_results = []
-        self.ts_results = []
-        for dir in os.listdir(self.rootdir):
-            if dir[0] != 'r': continue
-            try:
-                self.st_results.append(PPIN_st_statistics('%s/%s/%s_%s_%s_%s' % (self.rootdir, dir, graph_name, sources_name, targets_name, dir), '.', False, False))
-            except OSError:
-                pass
-
-            try:
-                self.ts_results.append(PPIN_st_statistics('%s/%s/%s_%s_%s_%s' % (self.rootdir, dir, graph_name, targets_name, sources_name, dir), '.', False, False))
-            except OSError:
-                pass
-
-        # Order results by r
-        self.st_results.sort(key=lambda result: result.idir[-5:])
-        self.ts_results.sort(key=lambda result: result.idir[-5:])
-
     def r_variation_exploration(self, mode):
         results = []
         if mode == 'ST':
@@ -329,22 +301,6 @@ class PPIN_experiment_statistics:
             plt.show()
         else:
             plt.savefig(self.st_ts_output_directory(restart_proba) + '/rank_diffs_box_and_whiskers_%d.' % group_size + self.figure_format)
-        plt.clf()
-
-
-    def st_ts_score_diffs(self, rankings, restart_proba):
-        score_diffs = []
-
-        for pair in rankings[0]:
-            if pair in rankings[1]:
-                score_diffs.append((rankings[0][pair][1] - rankings[1][pair][1]) )
-
-        plt.title('Difference of Scores of pairs (s, t) in ST v TS')
-        plt.hist(score_diffs, bins=[float(x)/10.0 for x in range(math.floor(min(score_diffs))*10, math.ceil(max(score_diffs))*10, 1)])
-        if self.show:
-            plt.show()
-        else:
-            plt.savefig(self.st_ts_output_directory(restart_proba) + '/score_diffs.' + self.figure_format)
         plt.clf()
 
     def st_ts_rank_score_scatter(self, rankings, restart_proba):
