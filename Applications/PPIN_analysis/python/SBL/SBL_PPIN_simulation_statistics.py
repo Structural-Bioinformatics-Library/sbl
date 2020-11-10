@@ -135,17 +135,37 @@ class PPIN_simulation_visualizations:
         if show:
             plt.show()
 
+        if output_file_name is not None:
+            plt.savefig('%s/%s' % (self.output_dir, output_file_name))
+
     def generate_score_distribution_histogram(self, output_file_name=None, show=False, logscale=False):
         self.generate_score_distribution_histogram_for_direction(
             'XP',
-            output_file_name='XP-%s'%output_file_name,
+            output_file_name='XP-%s'%output_file_name if output_file_name is not None else None,
             show=show,
             logscale=logscale)
         self.generate_score_distribution_histogram_for_direction(
             'PX',
-            output_file_name='PX-%s'%output_file_name,
+            output_file_name='PX-%s'%output_file_name if output_file_name is not None else None,
             show=show,
             logscale=logscale)
+
+    def generate_xp_px_rank_diff_histogram(self, output_file_name=None, show=False):
+        pairwise_scores = self.simulation.results.get_scores().sort_values('Score_XP', ascending=False)
+
+        pairwise_scores['Rank_XP'] = pairwise_scores.reset_index().index
+        pairwise_scores = pairwise_scores.sort_values('Score_PX', ascending=False)
+        pairwise_scores['Rank_PX'] = pairwise_scores.reset_index().index
+
+        pairwise_scores['Rank Diff'] = pairwise_scores['Rank_XP'] - pairwise_scores['Rank_PX']
+
+        pairwise_scores['Rank Diff'].hist()
+
+        if show:
+            plt.show()
+        
+        if output_file_name is not None:
+            plt.savefig('%s/%s' % (self.output_dir, output_file_name))
 
 #i########################################################################
 ##\sbl_add_package_main_class{SBL_PPIN_analysis, SBL::PPIN_st_statistics ,
@@ -253,22 +273,6 @@ class PPIN_experiment_statistics:
         else:
             plt.savefig(self.rootdir + '/figures/stability_per_score_considering_r_' + mode + '.' + self.figure_format)
         plt.clf()
-
-    def st_ts_rank_diffs(self, rankings, restart_proba):
-        rank_diffs = []
-
-        for pair in rankings[0]:
-            if pair in rankings[1]:
-                rank_diffs.append(rankings[0][pair][0] - rankings[1][pair][0])
-
-        plt.title('Difference of pairs (s, t) in ST v TS')
-        plt.hist(rank_diffs, bins=20)
-        if self.show:
-            plt.show()
-        else:
-            plt.savefig(self.st_ts_output_directory(restart_proba) + '/rank_diffs.' + self.figure_format)
-        plt.clf()
-
 
     def st_ts_rank_diffs_by_groups(self, rankings, group_size, restart_proba):
         rank_diffs = [[] for _ in range(len(rankings[0]) // group_size + 1)]
