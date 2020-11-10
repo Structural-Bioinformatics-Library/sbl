@@ -124,6 +124,8 @@ class PPIN_simulation_visualizations:
     def generate_score_distribution_histogram_for_direction(self, direction, show=False, output_file_name=None, logscale=False):
         assert direction in ['XP', 'PX'], 'Invalid direction %s' % direction
 
+        plt.clf()
+
         scores = self.simulation.results.get_scores_for_direction(direction)
 
         if not logscale:
@@ -160,10 +162,25 @@ class PPIN_simulation_visualizations:
         return pairwise_scores
 
     def generate_xp_px_rank_diff_histogram(self, output_file_name=None, show=False):
+        plt.clf()
+
         pairwise_scores = self.get_pairwise_scores_with_ranks()
         pairwise_scores['Rank Diff'] = pairwise_scores['Rank_XP'] - pairwise_scores['Rank_PX']
 
         pairwise_scores['Rank Diff'].hist()
+
+        if show:
+            plt.show()
+        
+        if output_file_name is not None:
+            plt.savefig('%s/%s' % (self.output_dir, output_file_name))
+    
+    def generate_xp_px_rank_score_scatter_for_direction(self, direction, output_file_name=None, show=False):
+        plt.clf()
+
+        pairwise_scores = self.get_pairwise_scores_with_ranks()
+
+        pairwise_scores.plot(x='Rank_XP', y='Rank_PX', c='Score_%s'%direction, kind='scatter', colormap='Reds')
 
         if show:
             plt.show()
@@ -313,60 +330,6 @@ class PPIN_experiment_statistics:
             plt.show()
         else:
             plt.savefig(self.st_ts_output_directory(restart_proba) + '/score_diffs.' + self.figure_format)
-        plt.clf()
-
-    def st_ts_rank_scatter(self, rankings, restart_proba):
-        st_ranks = [rankings[0][pair][0] for pair in rankings[0] if pair in rankings[1] and rankings[0][pair][1] > 0]
-        st_scores = [rankings[0][pair][1] for pair in rankings[0] if pair in rankings[1] and rankings[0][pair][1] > 0]
-        ts_ranks = [rankings[1][pair][0] for pair in rankings[0] if pair in rankings[1] and rankings[1][pair][1] > 0]
-        ts_scores = [rankings[1][pair][1] for pair in rankings[0] if pair in rankings[1] and rankings[1][pair][1] > 0]
-
-        # pairs ordered by their rank in st
-        st_scores, st_ranks, ts_ranks, ts_scores = zip(*sorted(zip(st_scores, st_ranks, ts_ranks, ts_scores), reverse=True))
-        st_scores_log = [math.log(score) for score in st_scores]
-        colors = cm.rainbow([(score_log - min(st_scores_log))/(max(st_scores_log) - min(st_scores_log)) for score_log in (st_scores_log)])
-        plt.title('Ranks in ST and TS (violet to red according to score in ST)')
-        plt.xlabel('Rank of pair in ST')
-        plt.ylabel('Rank of pair in TS')
-        plt.gca().set_aspect('equal')
-        plt.scatter(st_ranks, ts_ranks, c=colors, s=1)
-        plt.colorbar(cm.ScalarMappable(matplotlib.colors.Normalize(max(st_scores_log), min(st_scores_log)), cm.rainbow))
-        if self.show:
-            plt.show()
-        else:
-            plt.savefig(self.st_ts_output_directory(restart_proba) + '/st_ts_rank_scatter_by_st.' + self.figure_format)
-        plt.clf()
-
-        # pairs ordered by their rank in ts
-        ts_scores, ts_ranks, st_ranks, st_scores = zip(*sorted(zip(ts_scores, ts_ranks, st_ranks, st_scores), reverse=True))
-        ts_scores_log = [math.log(score) for score in ts_scores]
-        colors = cm.rainbow([(score_log - min(st_scores_log))/(max(st_scores_log) - min(st_scores_log)) for score_log in (ts_scores_log)])
-        plt.title('Ranks in ST and TS (violet to red according to score in TS)')
-        plt.xlabel('Rank of pair in ST')
-        plt.ylabel('Rank of pair in TS')
-        plt.gca().set_aspect('equal')
-        plt.scatter(st_ranks, ts_ranks, c=colors, s=1)
-        plt.colorbar(cm.ScalarMappable(matplotlib.colors.Normalize(max(ts_scores_log), min(ts_scores_log)), cm.rainbow))
-        if self.show:
-            plt.show()
-        else:
-            plt.savefig(self.st_ts_output_directory(restart_proba) + '/st_ts_rank_scatter_by_ts.' + self.figure_format)
-        plt.clf()
-
-        # pairs ordered by their difference in rank from st to ts
-        st_scores, ts_scores, st_ranks, ts_ranks = zip(*sorted(zip(st_scores, ts_scores, st_ranks, ts_ranks), key=lambda x: abs(x[0] - x[1])))
-        score_diffs_log = [math.log(abs(st_score-ts_score + 0.00000000001)) for st_score, ts_score in zip(st_scores, ts_scores)]
-        colors = cm.rainbow([(score_diff - min(score_diffs_log))/(max(score_diffs_log) - min(score_diffs_log)) for score_diff in score_diffs_log])
-        plt.title('Ranks in ST and TS (violet to red according to score difference ST v TS)')
-        plt.xlabel('Rank of pair in ST')
-        plt.ylabel('Rank of pair in TS')
-        plt.gca().set_aspect('equal')
-        plt.scatter(st_ranks, ts_ranks, c=colors, s=1)
-        plt.colorbar(cm.ScalarMappable(matplotlib.colors.Normalize(max(score_diffs_log), min(score_diffs_log)), cm.rainbow))
-        if self.show:
-            plt.show()
-        else:
-            plt.savefig(self.st_ts_output_directory(restart_proba) + '/st_ts_rank_scatter_by_diff.' + self.figure_format)
         plt.clf()
 
     def st_ts_rank_score_scatter(self, rankings, restart_proba):
