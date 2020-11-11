@@ -336,10 +336,10 @@ namespace SBL
     */
     template <class ModuleTraits>
     class T_Morse_theory_based_analyzer_for_NNG_module : 
-      public T_Morse_theory_based_analyzer_module
-    <ModuleTraits, 
-     typename SBL::GT::T_Morse_Smale_Witten_chain_complex_from_NNG_builder
-     <typename ModuleTraits::Nearest_neighbors_graph, typename ModuleTraits::Morse_function, typename ModuleTraits::Distance_graph_function>::Morse_Smale_Witten_chain_complex>
+      public T_Morse_theory_based_analyzer_module<ModuleTraits, 
+						  typename SBL::GT::T_Morse_Smale_Witten_chain_complex_from_NNG_builder<typename ModuleTraits::Nearest_neighbors_graph, 
+															typename ModuleTraits::Morse_function, 
+															typename ModuleTraits::Distance_graph_function>::Morse_Smale_Witten_chain_complex>
     {
 
       //Types
@@ -354,9 +354,7 @@ namespace SBL
     public:
 
       typedef typename ModuleTraits::Nearest_neighbors_graph                                    Nearest_neighbors_graph;
-
       typedef typename ModuleTraits::Morse_function                                             Morse_function;
-
       typedef typename ModuleTraits::Distance_graph_function                                    Distance_graph_function;
 
       //! @}
@@ -365,17 +363,11 @@ namespace SBL
 
     public:
 
-      typedef SBL::GT::T_Morse_Smale_Witten_chain_complex_from_NNG_builder
-      <Nearest_neighbors_graph, Morse_function>                                                 Morse_Smale_Witten_chain_complex_builder;
+      typedef SBL::GT::T_Morse_Smale_Witten_chain_complex_from_NNG_builder<Nearest_neighbors_graph, Morse_function>                           Morse_Smale_Witten_chain_complex_builder;
+      typedef SBL::GT::T_Morse_Smale_Witten_chain_complex_from_NNG_builder<Nearest_neighbors_graph, Morse_function, Distance_graph_function>  Morse_Smale_Witten_chain_complex_builder_normalized;
 
-      typedef SBL::GT::T_Morse_Smale_Witten_chain_complex_from_NNG_builder
-      <Nearest_neighbors_graph, Morse_function, Distance_graph_function>                        Morse_Smale_Witten_chain_complex_builder_normalized;
-
-      typedef typename Morse_Smale_Witten_chain_complex_builder::
-      Morse_Smale_Witten_chain_complex                                                          Morse_Smale_Witten_chain_complex;
- 
-      typedef T_Morse_theory_based_analyzer_module<ModuleTraits, 
-						   Morse_Smale_Witten_chain_complex>            Base;
+      typedef typename Morse_Smale_Witten_chain_complex_builder::Morse_Smale_Witten_chain_complex                                              Morse_Smale_Witten_chain_complex;
+      typedef T_Morse_theory_based_analyzer_module<ModuleTraits, Morse_Smale_Witten_chain_complex>                                             Base;
 
       //! @}
       //! \name Attributes
