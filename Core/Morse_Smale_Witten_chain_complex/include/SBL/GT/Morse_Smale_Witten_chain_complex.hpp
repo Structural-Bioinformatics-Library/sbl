@@ -41,9 +41,7 @@
 */
 
 #include<stack>
-
 #include<set>
-
 #include <algorithm>
 
 #include <SBL/IO/Directed_acyclic_graph_with_layers_serialize.hpp>
@@ -62,31 +60,24 @@ namespace SBL
   { 
 
     //List of classes
-    template <class Point>
-    class T_Stable_manifold_as_list_traits;
-    template <class MorseFunction, class StableManifoldTraits>
-    class T_Morse_Smale_Witten_chain_complex;
-  
+    template <class Point>                                         class T_Stable_manifold_as_list_traits;
+    template <class MorseFunction, class StableManifoldTraits>     class T_Morse_Smale_Witten_chain_complex;
 
     /**
        \sbl_add_package_main_class{Morse_Smale_Witten_chain_complex, T_Stable_manifold_as_list_traits,
        Simple representation of a stable manifold as a list of points,
-
        \details 
-
        \tparam Point Type of points in the stable manifold. 
        }
     */
     template <class Point>
     class T_Stable_manifold_as_list_traits
     {
-
       //Types
 
     public:
 
       typedef T_Stable_manifold_as_list_traits<Point> Self;
-
       typedef std::list<Point>                        Stable_manifold;
 
       //! \name Requirements
@@ -95,15 +86,17 @@ namespace SBL
     public:
 
       //! Adds a point to the input manifold in constant time.
-      static inline void add_point(const Point& p, Stable_manifold& manifold);
+      static inline void add_point(const Point& p, Stable_manifold& manifold)
+      {manifold.push_back(p);}
 
       //! Returns the list of points of the input manifold in the output iterator in linear time to the size of the input manifold
       template <class OutputIterator>
-      static inline OutputIterator get_points(Stable_manifold& manifold, OutputIterator out);
-
+      static inline OutputIterator get_points(Stable_manifold& manifold, OutputIterator out)
+      {return std::copy(manifold.begin(), manifold.end(), out);}
+      
       //! Merges the manifold man_1 into man_2 by merging the lists in constant time (this reduces the size of man_1, and increases the size of man_2).
-      static inline void merge_in(Stable_manifold& man_1, Stable_manifold& man_2);
-
+      static inline void merge_in(Stable_manifold& man_1, Stable_manifold& man_2)
+      {man_2.splice(man_2.end(), man_1);}
       //! @}
 
     };//end class T_Stable_manifold_as_list_traits
@@ -336,30 +329,7 @@ namespace SBL
 
     //Implementation
 
-    template <class Point>
-    void
-    T_Stable_manifold_as_list_traits<Point>::
-    add_point(const Point& p, Stable_manifold& manifold)
-    {
-      manifold.push_back(p);
-    }
 
-    template <class Point>
-    template <class OutputIterator>
-    OutputIterator
-    T_Stable_manifold_as_list_traits<Point>::
-    get_points(Stable_manifold& manifold, OutputIterator out)
-    {
-      return std::copy(manifold.begin(), manifold.end(), out);
-    }
-
-    template <class Point>
-    void
-    T_Stable_manifold_as_list_traits<Point>::
-    merge_in(Stable_manifold& man_1, Stable_manifold& man_2)
-    {
-      man_2.splice(man_2.end(), man_1);
-    }
     
     template <class MorseFunction, class StableManifoldTraits>
     class T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::
@@ -369,15 +339,10 @@ namespace SBL
     public:
 
       Stable_manifold stable_manifold;
-      
       bool            has_critical_point;
-      
       bool            has_lower_bound;
-      
       Point           critical_point;
-      
       FT              lower_bound;
-      
       FT              upper_bound;
 
     public:
@@ -412,6 +377,8 @@ namespace SBL
       }
     }; // end struct Vertex_property
     
+
+
     template <class MorseFunction, class StableManifoldTraits>
     T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::
     T_Morse_Smale_Witten_chain_complex(void)
@@ -827,20 +794,19 @@ namespace SBL
       //-- if c in C is a coface of f in F, we remove the edge between c and f,
       //-- otherwise we add the edge.
       //Finally, we remove u and v.
-
+      
+      // Collect cofaces of u
       std::vector<Critical_vertex> C;
-      for(Cofaces_iterator it = this->cofaces_begin(u); it != this->cofaces_end(u); it++)
-	{
+      for(Cofaces_iterator it = this->cofaces_begin(u); it != this->cofaces_end(u); it++){
 	  assert(this->get_number_of_faces(*it) > 1);
 	  C.push_back(*it);
 	}
-
+      // Collect faces of v
       std::vector<Critical_vertex> F;
       for(Faces_iterator it = this->faces_begin(v); it != this->faces_end(v); it++)
 	F.push_back(*it);	    
 
-      for(unsigned j = 0; j < F.size(); j++)
-	{	    
+      for(unsigned j = 0; j < F.size(); j++){
 	  for(unsigned i = 0; i < C.size(); i++)
 	    if(!this->is_face_of(F[j], C[i]))
 	      {
@@ -853,6 +819,7 @@ namespace SBL
       assert(1 < F.size());
 
       //In case of monkey saddles, we merge the stable manifolds in the one of lowest minimum.
+      // Amidst F: find lowest minimum
       Critical_vertex lowest_minimum = F[0];
       for(unsigned i = 1; i < F.size(); i++)
 	if(this->get_Morse_function_value(F[i]) < this->get_Morse_function_value(lowest_minimum))
@@ -863,9 +830,12 @@ namespace SBL
 	lowest_minimum = F[1];
       assert(lowest_minimum != u);
 
+      // Reassign point of u to lowest min of the faces F
       if(!this->is_abstract_critical_vertex(u))
 	this->add_point_to_stable_manifold(this->get_critical_point(u), lowest_minimum);
+      // Reassign stable manifold of u to that of lowest minimum
       StableManifoldTraits::merge_in(this->get_stable_manifold(u), this->get_stable_manifold(lowest_minimum));
+      
       if(this->get_upper_bound_of_stable_manifold(lowest_minimum) < this->get_upper_bound_of_stable_manifold(u))
 	this->m_dag[lowest_minimum].upper_bound = this->get_upper_bound_of_stable_manifold(u);
 
@@ -880,9 +850,12 @@ namespace SBL
       for(unsigned i = 0; i < C.size(); i++)
 	if(this->get_number_of_faces(C[i]) == 1)
 	  {
+	    // Reassign point of C[i] to lowest min of the faces F
 	    if(!this->is_abstract_critical_vertex(C[i]))
 	      this->add_point_to_stable_manifold(this->get_critical_point(C[i]), lowest_minimum);
+	    // Reassign stable manifold of C[i] to that of lowest minimum
 	    StableManifoldTraits::merge_in(this->get_stable_manifold(C[i]), this->get_stable_manifold(lowest_minimum));
+	    // Update upper bound
 	    if(this->get_upper_bound_of_stable_manifold(lowest_minimum) < this->get_upper_bound_of_stable_manifold(C[i]))
 	      this->m_dag[lowest_minimum].upper_bound = this->get_upper_bound_of_stable_manifold(C[i]);
 	    

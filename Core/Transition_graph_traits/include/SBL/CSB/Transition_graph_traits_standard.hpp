@@ -22,6 +22,7 @@ namespace SBL
     class T_Transition_graph_traits_standard;
 
     //! Standard means that the vertices are the minima and transitions, and the edges link minima to transitions    
+    //! Note that all methods are static -- no member data
     template <class SampleRep, class SampleWeight, class VertexContainer = boost::vecS, class EdgeContainer = boost::vecS>
     class T_Transition_graph_traits_standard
     {
@@ -29,13 +30,9 @@ namespace SBL
     public:
 
       typedef SampleRep       Sample_rep;
-
       typedef SampleWeight    Sample_weight;
-
       typedef VertexContainer Vertex_container;
-
       typedef EdgeContainer   Edge_container;
-
       typedef T_Transition_graph_traits_standard<SampleRep, SampleWeight, VertexContainer, EdgeContainer>            Self;
 
       enum Sample_type
@@ -64,57 +61,42 @@ namespace SBL
       typedef boost::adjacency_list<EdgeContainer, VertexContainer, boost::undirectedS, Vertex_property>   Graph;
 
       typedef boost::graph_traits<Graph>                                                             Graph_traits;
-
       typedef typename Graph_traits::vertex_descriptor                                               Vertex;
-
       typedef typename Graph_traits::vertex_descriptor                                               Minimum;
-
       typedef typename Graph_traits::vertex_descriptor                                               Transition_state;
 
       struct Is_minimum;
-
       struct Is_transition_state;
 
       typedef typename Graph_traits::vertex_iterator                                                 Minima_iterator_base;
-
       typedef boost::filter_iterator<Is_minimum, Minima_iterator_base>                               Minima_iterator;
-
       typedef typename Graph_traits::vertex_iterator                                                 Transition_states_iterator_base;
-
       typedef boost::filter_iterator<Is_transition_state, Transition_states_iterator_base>           Transition_states_iterator;
 
       typedef typename Graph_traits::adjacency_iterator                                              Incident_transition_states_iterator;
 
       static inline Minimum add_minimum(Graph& G);
-
       static inline Minimum add_minimum(SampleRep& sample, Graph& G);
 
       static inline std::pair<Transition_state, bool> add_transition_state(Minimum u, Minimum v, Graph& G);
-
       static inline std::pair<Transition_state, bool> add_transition_state(Minimum u, Minimum v, SampleRep& sample, Graph& G);
 
       static inline unsigned num_minima(Graph& G);
-
       static inline unsigned num_transition_states(Graph& G);
 
       static inline bool remove_minimum(Minimum u, Graph& G);
-
       static inline bool remove_transition_state(Transition_state t, Graph& G);
 
       static inline const SampleWeight& get_weight(Graph& G, Minimum u);
-
       static inline void set_weight(Graph& G, Minimum u, const SampleWeight& w);
 
       static inline bool has_sample(Graph& G, Vertex u);
-
       static inline SampleRep& get_sample(Graph& G, Vertex u);
 
       static inline std::pair<Minimum, Minimum> minima(Transition_state t, Graph& G);
-
       static inline std::pair<Minima_iterator, Minima_iterator> minima(Graph& G);
 
       static inline std::pair<Transition_states_iterator, Transition_states_iterator> transition_states(Graph& G);
-
       static inline std::pair<Incident_transition_states_iterator, Incident_transition_states_iterator> transition_states(Minimum u, Graph& G);
 
       static inline bool is_minimum(Vertex u, Graph& G);
