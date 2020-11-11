@@ -159,18 +159,19 @@ namespace SBL
 
       //! Functor returning the height of a point.
       Morse_function*                m_Morse_function;
-    
+      
+      //! Report or skip saddle SM: yes:all pts flowing to a min are reported no: only pts in the interior of the SM of a min are reported
+      bool m_skip_saddle_SM;
+
       //! @}
       //! \name Constructors / Destructors
       //! @{  
 
     public:  
   
-      inline T_Morse_Smale_Witten_chain_complex(void);
-  
+      inline T_Morse_Smale_Witten_chain_complex();
       inline T_Morse_Smale_Witten_chain_complex(Morse_function& function);
-  
-      inline ~T_Morse_Smale_Witten_chain_complex(void);
+      inline ~T_Morse_Smale_Witten_chain_complex();
     
       //! @}
       //! \name Manipulation
@@ -201,6 +202,10 @@ namespace SBL
       //! @{  
 
     public:
+      
+      void set_skip_saddle_SM_switch(bool skip_saddle_SM){
+	m_skip_saddle_SM = skip_saddle_SM;
+      }
 
       //! Starts the set of all critical vertices.
       inline Critical_vertices_iterator critical_vertices_begin(void)const;
@@ -381,10 +386,11 @@ namespace SBL
 
     template <class MorseFunction, class StableManifoldTraits>
     T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::
-    T_Morse_Smale_Witten_chain_complex(void)
+    T_Morse_Smale_Witten_chain_complex()
       : m_dag(),
 	m_is_internal_Morse_function(true),
-	m_Morse_function(new Morse_function())	
+	m_Morse_function(new Morse_function()),
+	m_skip_saddle_SM(false)
     {
     }
 
@@ -393,13 +399,14 @@ namespace SBL
     T_Morse_Smale_Witten_chain_complex(Morse_function& function)
       : m_dag(),
 	m_is_internal_Morse_function(false),
-	m_Morse_function(&function)
+	m_Morse_function(&function),
+	m_skip_saddle_SM(false)
     {
     }
 
     template <class MorseFunction, class StableManifoldTraits>
     T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::
-    ~T_Morse_Smale_Witten_chain_complex(void)
+    ~T_Morse_Smale_Witten_chain_complex()
     {
       if(this->m_is_internal_Morse_function)
 	delete this->m_Morse_function;
@@ -850,11 +857,14 @@ namespace SBL
       for(unsigned i = 0; i < C.size(); i++)
 	if(this->get_number_of_faces(C[i]) == 1)
 	  {
-	    // Reassign point of C[i] to lowest min of the faces F
-	    if(!this->is_abstract_critical_vertex(C[i]))
-	      this->add_point_to_stable_manifold(this->get_critical_point(C[i]), lowest_minimum);
-	    // Reassign stable manifold of C[i] to that of lowest minimum
-	    StableManifoldTraits::merge_in(this->get_stable_manifold(C[i]), this->get_stable_manifold(lowest_minimum));
+	    if (!m_skip_saddle_SM){
+	      // Reassign point of C[i] to lowest min of the faces F
+	      if(!this->is_abstract_critical_vertex(C[i]))
+		this->add_point_to_stable_manifold(this->get_critical_point(C[i]), lowest_minimum);
+	      // Reassign stable manifold of C[i] to that of lowest minimum
+	      StableManifoldTraits::merge_in(this->get_stable_manifold(C[i]), this->get_stable_manifold(lowest_minimum));
+	    }
+
 	    // Update upper bound
 	    if(this->get_upper_bound_of_stable_manifold(lowest_minimum) < this->get_upper_bound_of_stable_manifold(C[i]))
 	      this->m_dag[lowest_minimum].upper_bound = this->get_upper_bound_of_stable_manifold(C[i]);

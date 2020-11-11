@@ -203,7 +203,7 @@ namespace SBL
       static bool                                     s_is_dg_with_labels;
 
       //! Parameter stating whether saddle points should be reported within stable manifolds.
-      static bool                                     s_report_saddles;
+      static bool                                     s_skip_saddle_SM;
 
 
       //! \cond INTERNAL_PUBLIC_METHODS
@@ -689,7 +689,7 @@ namespace SBL
     bool T_Morse_theory_based_analyzer_module<ModuleTraits, MorseSmaleWittenChainComplex>::s_is_dg_with_labels = false;
     
     template <class ModuleTraits, class MorseSmaleWittenChainComplex>
-    bool T_Morse_theory_based_analyzer_module<ModuleTraits, MorseSmaleWittenChainComplex>::s_report_saddles = true;
+    bool T_Morse_theory_based_analyzer_module<ModuleTraits, MorseSmaleWittenChainComplex>::s_skip_saddle_SM = true;
     
     //! \cond INTERNAL_PUBLIC_METHODS
 
@@ -774,13 +774,17 @@ namespace SBL
     run(unsigned verbose, std::ostream& out)
     {
       if(Self::s_MSW_filename.compare("") != 0){
-	  if(this->m_MSW == NULL)
-	      this->m_MSW = new MorseSmaleWittenChainComplex();
-	  this->load_MSW(this->m_MSW);
-	}
+	if(this->m_MSW == NULL)
+	  this->m_MSW = new MorseSmaleWittenChainComplex();
+	this->load_MSW(this->m_MSW);
+      }
 
       this->m_analyzer = new Morse_theory_based_analyzer(*this->m_MSW);
-
+      
+      this->m_MSW->set_skip_saddle_SM_switch( Self::s_skip_saddle_SM );
+      std::cerr <<  "xfc skip saddles sm bool " << Self::s_skip_saddle_SM;
+      
+      
       //keep only the most important c.cs
       if(Self::s_keep_largest_ccs > 0)
 	{
@@ -826,7 +830,7 @@ namespace SBL
 	}
 
       // nb: should saddles be reported within stable manifolds?
-      this->m_analyzer->get_stable_manifold_partition(std::back_inserter(this->m_stable_manifold_partition), Self::s_report_saddles);
+      this->m_analyzer->get_stable_manifold_partition(std::back_inserter(this->m_stable_manifold_partition), Self::s_skip_saddle_SM);
       
       this->m_analyzer->get_persistence_intervals(std::inserter(this->m_persistence_intervals, this->m_persistence_intervals.begin()));
 
@@ -935,7 +939,7 @@ namespace SBL
 	("keep-largest-ccs", boost::program_options::value<unsigned>(&Self::s_keep_largest_ccs)->default_value(0),"Keep only the n ccs with the largest number of points (default: keep all ccs.")
 	("club-saddles", boost::program_options::value<double>(&Self::s_delta_height)->default_value(-1, "-1"),"Club the saddles in the displayed disconnectivity forest within intervals of the input size.")
 	("view-labels", boost::program_options::bool_switch(&Self::s_is_dg_with_labels)->default_value(false)->implicit_value(true),"Add labels to the leaves of the disconnectivity forest.")
-	("report-saddles-switch", boost::program_options::bool_switch(&Self::s_report_saddles)->default_value(true)->implicit_value(false),"In stable manifolds: skip saddles.")
+ 	("skip-saddle-SM", boost::program_options::bool_switch(&Self::s_skip_saddle_SM),"In stable manifolds: skip saddles.")
 	("split-basins", boost::program_options::bool_switch(&Self::s_report_individual_basins)->default_value(false)->implicit_value(true),"Report each persistent basin into a separate plain text file (default is: a single serialized xml file).")
 	("MSW-filename", boost::program_options::value<std::string>(&Self::s_MSW_filename)->default_value(""),"Load the MSW chain complex instead of computing it.");
       return options;

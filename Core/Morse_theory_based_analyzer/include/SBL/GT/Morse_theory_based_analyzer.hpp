@@ -109,11 +109,8 @@ namespace SBL
     private:
 
       typedef typename Stable_manifold_traits::Stable_manifold::const_iterator             Stable_manifold_iterator;
-
       typedef typename boost::graph_traits<Disconnectivity_forest>::vertex_iterator        Disconnectivity_vertices_iterator;
-
       typedef typename boost::graph_traits<Disconnectivity_forest>::adjacency_iterator     Disconnectivity_adjacency_iterator;
-
       typedef typename boost::graph_traits<Disconnectivity_forest>::edge_iterator          Disconnectivity_edges_iterator;
 
       typedef std::map<Critical_vertex, Disconnectivity_vertex>                            Disconnectivity_forest_map;
@@ -180,7 +177,7 @@ namespace SBL
 
       //! Returns the partition of stable manifolds for each critical vertex. The data type for stable manifolds is determined by the MorseSmaleWittenChainComplex data structure and is by default a list of points.
       template <class OutputIterator>
-      inline OutputIterator get_stable_manifold_partition(OutputIterator out, bool report_saddles)const;
+      inline OutputIterator get_stable_manifold_partition(OutputIterator out, bool skip_saddle_SM)const;
       
       //! @}
       //! \name Disconnectivity Forest Methods
@@ -589,7 +586,7 @@ namespace SBL
     template <class OutputIterator>
     OutputIterator
     T_Morse_theory_based_analyzer<MorseSmaleWittenChainComplex>::
-    get_stable_manifold_partition(OutputIterator out, bool report_saddles)const
+    get_stable_manifold_partition(OutputIterator out, bool skip_saddle_SM)const
     {
       //set to find if a saddle and its stable manifold were already added.
       std::set<Critical_vertex> visited_saddles;
@@ -618,7 +615,7 @@ namespace SBL
 	    std::cerr << stable_manifold.size() << " ";
 	  
 	  //Be careful here: we put the saddles and their stable manifolds on the lowest incident minimum (i.e pseudo gradient).
-	  if (report_saddles)
+	  if (!skip_saddle_SM)
 	    for(typename MorseSmaleWittenChainComplex::Cofaces_iterator jt = this->m_complex->cofaces_begin(*it); jt != this->m_complex->cofaces_end(*it); jt++)
 	      //If *jt has already been visited, its points have been already added, so we skip it.
 	      if(visited_saddles.find(*jt) == visited_saddles.end())
