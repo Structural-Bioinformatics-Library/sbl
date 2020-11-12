@@ -193,6 +193,16 @@ contains \eql{m-1} points.</li>
   simplification cancels one (saddle, minimum) pair at a time.</li>
 </ul>
 
+
+\sbl_begin{remark} As discussed in the package
+\sbl_ref_package{Morse_theory_based_analyzer} , Morse theory based
+analysis can be conducted in two rather different settings, namely by
+considering a graph connecting sample points, or a graph connecting
+critical points.
+The reader is referred to  section \ref sec-mtba-msw-opts for more details on
+these two options. Also check the --skip-saddle-SM option of the applications in this package.
+\sbl_end{remark}
+
 \subsection sec-ela-using-prereqs-morph Disconnectivity graphs: morphology
 \sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--}
 
@@ -247,6 +257,7 @@ context of DG, these refer to local minima.
 \sbl_program_option_string{--transition-graph, xml file representing the compressed transition graph of a sampled energy landscape}
 \sbl_program_option{--topology, run topology analysis over the uncompressed transition graph}
 \sbl_program_option{--Morse, run Morse theory based analysis over the uncompressed transition graph with the potential energy as Morse function}
+\sbl_program_option{--skip-saddle-SM, When performing persistence based simplification\, do not report the stable manifold of saddle points}
 \sbl_program_option{--landmarks, run shortest paths analysis through input landmark vertices on the compressed transition graph}
 \sbl_program_option_string{--landmarks-filename, file listing the landmark indices in the compressed transition graph}
 \sbl_end{options}
@@ -330,17 +341,13 @@ serialized using Boost into an XML archive.
 \sbl_program_option_string{--transition-graph, xml file representing the compressed transition graph of a sampled energy landscape}
 \sbl_program_option{--topology, run topology analysis over the uncompressed transition graph}
 \sbl_program_option{--Morse, run Morse theory based analysis over the uncompressed transition graph with the potential energy as Morse function}
+\sbl_program_option{--skip-saddle-SM, When performing persistence based simplification\, do not report the stable manifold of saddle points}
 \sbl_end{options}
 
 
-<b>Input.</b> See section toto
+<b>Input.</b> See section above.
 
-<b>Main output. </b> See section toto
-
-<b>Optional output. </b>
-
-<b>Comments.</b>
-
+<b>Main output. </b> See section above.
 
 
 \section sec-ela-algos Algorithms and Methods
@@ -398,7 +405,6 @@ T_Energy_landscape_analysis_traits:
 T_Energy_landscape_analysis_interface_workflow:
 
 \anchor fig-ela-workflow 
-
 \dotfile "sbl-energy-landscape-analysis__workflow.dot"
 
 
