@@ -200,7 +200,7 @@ analysis can be conducted in two rather different settings, namely by
 considering a graph connecting sample points, or a graph connecting
 critical points.
 The reader is referred to  section \ref sec-mtba-msw-opts for more details on
-these two options. See also the --skip-saddle-SM program option  mentioned below.
+these two options. Also check the --skip-saddle-SM option of the applications in this package.
 \sbl_end{remark}
 
 \subsection sec-ela-using-prereqs-morph Disconnectivity graphs: morphology

@@ -141,8 +141,6 @@ on the landscape (B), c is merged with b.
 \subsection sec-mtba-msw-opts Graph connecting sample points versus graph connecting critical points
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-
-
 The Morse based simplification can be applied in two rather different settings: 
 
 \li using a graph connecting  points  sampling a Morse function,
