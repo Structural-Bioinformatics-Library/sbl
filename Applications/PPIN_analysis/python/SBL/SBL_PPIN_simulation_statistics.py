@@ -6,6 +6,7 @@ import matplotlib.cm as cm
 import matplotlib.colors as colors
 import matplotlib.colors
 import matplotlib.pyplot as plt
+from scipy.stats import mannwhitneyu
 
 from SBL_PPIN_gene_radar_scatter_plot import PPIN_gene_radar, PPIN_gene_radar_scatter_plot
 
@@ -220,84 +221,24 @@ class PPIN_simulation_visualizations:
         if output_file_name is not None:
             plt.savefig('%s/%s' % (self.output_dir, output_file_name))
 
-#i########################################################################
-##\sbl_add_package_main_class{SBL_PPIN_analysis, SBL::PPIN_st_statistics ,
-##  Class to compute stats and perform plots from the output of a claculation
-## }
-#i########################################################################
-class PPIN_experiment_statistics:
-    def r_variation_exploration(self, mode):
-        results = []
-        if mode == 'ST':
-            results = self.st_results
-        else:
-            results = self.ts_results
+class PPIN_simulation_statistics:
+    def __init__(self, simulation):
+        self.simulation = simulation
 
-        sources = list(set(results[0].m_d_src))
+    def proportion_xp_dominates(self):
+        # Here we take only the pairs that are present in both directions
+        pairwise_scores = self.simulation.results.get_scores().dropna()
+        pairwise_scores['XP_dominates'] = pairwise_scores['Score_XP'] > pairwise_scores['Score_PX']
+        return pairwise_scores['XP_dominates'].mean()
 
-        # S, D, and Delta are as defined in the accompanying paper
-        S = []      # S is the scores vector per source and per restart rate
-        D = []      # D is the difference of the score vector for each step in restart rate
-        Delta = []  # Delta is the vector of differences between the best score of a pair across values of ar, and the worst
-
-        for source in sources:
-            S_s = []
-            D_s = []
-
-            for result in results:
-                source_indexes = np.where(result.m_d_src == source)[0]
-
-                score_vector = result.m_d_val_norm[int(source_indexes[0]):int(source_indexes[-1])+1]
-                S_s.append(score_vector)
-
-                if len(S_s) > 1:
-                    D_s.append(np.sum(np.absolute(np.subtract(score_vector, S_s[-2]))))
-
-            S.append(S_s)
-            D.append(D_s)
-
-            Delta_s = [max(S_r) - min(S_r) for S_r in np.array(S_s).transpose()]
-            # By transposing S_s we have a matrix where each row represents the score of the current source towards a specific target accross the different values of r
-            # That is, if R = {0.01, 0.2, 0.3} then S_r = [S_0.01(s, t), S_0.2(s, t), S_0.3(s, t)]
-            Delta.append(Delta_s)
-
-        D = np.array(D)
-        Delta = np.array(Delta)
-        
-        ind = np.arange(len(sources))
-        width = 0.8
-
-        plt.title('Distribution of stability for pairs')
-        plt.hist([x if x <= 5 else 5 for x in Delta.flatten()])
-        if self.show:
-            plt.show()
-        else:
-            plt.savefig(self.rootdir + '/figures/stability_for_pairs_considering_r_' + mode + '.' + self.figure_format)
-
-        plt.clf()
-
-        plt.title('Stability of scores on a pers source basis as a function of the restart rate')
-        plt.xticks(ind, list(map(lambda x: results[0].m_dico_index_to_name[x], sources)), rotation=270, fontsize=5)
-
-        for result, D_r in zip(results, D.transpose()):
-            plt.bar(ind, D_r, width, label=result.idir[-5:])
-        plt.legend()
-
-        if len(D) > 100:
-            # Make the plot widerso all labels can be read
-            plt.gca().margins(x=0)
-            plt.gcf().canvas.draw()
-            tl = plt.gca().get_xticklabels()
-            maxsize = max([t.get_window_extent(renderer=plt.gcf().canvas.get_renderer()).width for t in tl])
-            m = 0.1
-            s = maxsize/plt.gcf().dpi * len(sources) + 2*m
-            margin = m/plt.gcf().get_size_inches()[0]
-            plt.gcf().subplots_adjust(left=margin, right=1.-margin)
-            plt.gcf().set_size_inches(s, plt.gcf().get_size_inches()[1])
-
-        if self.show:
-            plt.show()
-        else:
-            plt.savefig(self.rootdir + '/figures/stability_per_score_considering_r_' + mode + '.' + self.figure_format)
-        plt.clf()
-
+class PPIN_multiple_simulations_statistics:
+    def __init__(self, simulations):
+        self.simulations_statistics = [PPIN_simulation_statistics(simulation) for simulation in simulations]
+    
+    def proportions_xp_dominates(self):
+        return [simulation_statistics.proportion_xp_dominates for simulation_statistics in self.simulations_statistics]
+    
+    def proportion_xp_dominates_p_values(self, other):
+        # This compares this aggregate of multiple simulations statistics with
+        # another aggregate of multiple simulations statistics (also PPIN_multiple_simulations_statistics)
+        return mannwhitneyu(self.proportions_xp_dominates(), other.proportions_xp_dominates(), alternative='two-sided')
