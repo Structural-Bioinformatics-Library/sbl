@@ -60,6 +60,11 @@ and index 1 critical points. When studying sub-level sets of smooth
 function, as done in Morse theory, connected components appear with
 local minima, and merge at selected index one saddles.  
 
+\section sec-mtba-prereqs Pre-requisites: using the Morse-Smale-Witten complex
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-mtba-msw Using the Morse-Smale-Witten complex
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 <p> <b> In the sequel, we focus  on the aforementioned
 constructions which involve local minima and index one saddles only --
@@ -70,10 +75,10 @@ Union-find data structure \cite eh-comptop-2010. In this package, we
 take a different route in this package, working with the Morse Smale
 Witten (MSW) chain complex, namely the bipartite graph connecting
 local minima and index one saddles \cite morse-homology-04.
+see the package \sbl_ref_package{Morse_Smale_Witten_chain_complex} .
 
 
-
-Working with the MSW complex instead of the initial graphs indeed
+<p> Working with the MSW complex instead of the initial graphs indeed
 yields several benefits:
 
 \li The MSW is an abstract structure whose complexity (size) depends
@@ -101,7 +106,10 @@ points (local minima and index one saddles) in the smooth setting.
 weight being the function value.  Every vertex in an index 0 saddle,
 and every edge is an index one saddle. A weight is defined on each edge,
 in such a way that this value is larger than of the incident vertices.
-
+This setup is the one used to deal with transition graphs, see
+ the packages 
+\sbl_ref_package{Transition_graph_of_energy_landscape_builders} and.
+\sbl_ref_package{Transition_graph_traits}   
 
 \sbl_begin{remark}
 Persistence diagrams are typically used to simplify topological space. In 
@@ -128,6 +136,41 @@ not know from the DG with which (a or b) the basin of c should
 be merged. But the required information is found in the MSW complex:
 on the landscape (A), c is merged with a;
 on the landscape (B), c is merged with b.
+\sbl_end_fig
+
+\subsection sec-mtba-msw-opts Graph connecting sample points versus graph connecting critical points
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+
+The Morse based simplification can be applied in two rather different settings: 
+
+\li using a graph connecting  points  sampling a Morse function,
+
+\li using a graph connecting critical points only.
+
+In performing the simplification and the re-assignment of points to stable manifold, the
+question arises to decide whether one should also reassign the stable manifold of saddle points or not.
+
+For example, in simplifying a transition graph representing a molecular energy  landscape, one may wish
+to assign to persistent basins  local minima only -- but not the saddle points they are connected to,
+as illustrated on Fig.  Fig. \ref fig-pers-tg for an illustration.
+
+\sbl_begin{remark}
+In both packages \sbl_ref_package{Morse_theory_based_analyzer} and 
+\sbl_ref_package{Morse_Smale_Witten_chain_complex}  , this option is controlled by the boolean tag
+skip_saddle_SM . 
+This option is of particular interest to deal with transition graphs, in
+the package \sbl_ref_package{Energy_landscape_analysis} .
+\sbl_end{remark}
+
+\sbl_begin_fig{persistence-on-transition-graph-example.png, Persistence based simplification on a toy landscape with four local minima and four saddle points., fig-pers-tg, 450}
+At a persistence threshold p=0.5, only two minima survive, namely the global minimum \eql{m_0} and \eql{m_1}.
+Upon performing the simplification, the minima  \eql{m_3} and \eql{m_2} flow into \eql{m_1}, 
+and one is left with a landscape with two basins only: that of \eql{m_0} whose stable manifold is \eql{m_0} itself.
+There are two possibilities for the stable manifolds of these points:
+\li option 1, no re-assignment of SM of saddles:  \eql{SM(m_0) = \{ m_0 \} }  and \eql{SM(m_1) = \{m_1, m_2, m_3\} }.
+\li option 2,  re-assignment of SM of saddles:  \eql{SM(m_0) = \{ m_0 \} }  and \eql{SM(m_1) = \{m_1, m_2, m_3, \sigma_0,\sigma_1,\sigma_2,\sigma_3\} }.
 \sbl_end_fig
 
 \section sec-mtba-archi Architecture
@@ -509,6 +552,7 @@ The main options are:
 \sbl_program_option_string{--persistence-threshold, The persistence threshold}
 \sbl_program_option_string{--split-basins,  Report each persistent basin into a  separate  text file (default is a  single serialized xml file)}
 \sbl_end{options}
+
 
 <b> Main options: sbl-Morse-theory-based-analyzer-nng-euclid-density-gauss.exe</b>
 

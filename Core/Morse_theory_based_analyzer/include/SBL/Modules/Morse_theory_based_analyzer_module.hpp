@@ -780,10 +780,9 @@ namespace SBL
       }
 
       this->m_analyzer = new Morse_theory_based_analyzer(*this->m_MSW);
-      
+
+      // std::cerr <<  "xfc skip saddles sm bool " << Self::s_skip_saddle_SM;      
       this->m_MSW->set_skip_saddle_SM_switch( Self::s_skip_saddle_SM );
-      std::cerr <<  "xfc skip saddles sm bool " << Self::s_skip_saddle_SM;
-      
       
       //keep only the most important c.cs
       if(Self::s_keep_largest_ccs > 0)
