@@ -23,7 +23,7 @@ from pathlib import Path
 
 from SBL_PPIN_simulation_statistics import *
 
-from SBL_PPIN_simulation import *
+from SBL_PPIN_simulation import PPIN_simulation_input, PPIN_simulation
 
 from SBL import SBL_pytools
 from SBL_pytools import SBL_pytools as sblpyt
@@ -75,6 +75,18 @@ class PPIN_application:
     def instantiate_simulations(self):
         self.simulations = [PPIN_simulation(simulation_input, self.output_directory) for simulation_input in self.inputs]
 
+    def generate_markov_chains(self):
+        for simulation in self.simulations:
+            simulation.generate_markov_chains()
+    
+    def calculate_hit_probabilities(self):
+        for simulation in self.simulations:
+            simulation.calculate_hit_probabilities()
+    
+    def calculate_scores(self):
+        for simulation in self.simulations:
+            simulation.calculate_scores()
+
     def run_simulations(self):
         self.generate_inputs()
         self.instantiate_simulations()
@@ -87,3 +99,23 @@ class PPIN_application:
             simulation_visualizations = PPIN_simulation_visualizations(simulation)
             simulation_visualizations.generate_gene_score_radar_scatter_plot(logFC_logCPM_file_path)
     
+    def get_simulation(self, ppin_file_path, sources_file_path, targets_file_path, pathways_dir_path, restart_probability):
+        simulation_input = PPIN_simulation_input(
+            ppin_file_path,
+            sources_file_path,
+            targets_file_path,
+            pathways_dir_path,
+            restart_probability
+        )
+
+        if simulation_input not in self.inputs:
+            raise KeyError
+            
+        # Here we can return a new instance of PPIN_simulation
+        # because the simulation doesn't depend on internal state
+        # since all the important files are saved to disk, or created from
+        # the files saved to disk
+        return PPIN_simulation(simulation_input, output_path=self.output_directory)
+
+    def get_simulation_results(self, ppin_file_path, sources_file_path, targets_file_path, pathways_dir_path, restart_probability):
+        return self.get_simulation(ppin_file_path, sources_file_path, targets_file_path, pathways_dir_path, restart_probability).results
