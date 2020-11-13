@@ -65,6 +65,13 @@ class PPIN_simulation_input:
 
     def get_targets_file_name(self):
         return Path(self.targets_file_path).resolve().stem
+    
+    def __eq__(self, other):
+        return (self.ppin_file_path == other.ppin_file_path)\
+            and (self.sources_file_path == other.sources_file_path)\
+            and (self.targets_file_path == other.targets_file_path)\
+            and (self.pathways_dir_path == other.pathways_dir_path)\
+            and (self.restart_probability == other.restart_probability)
 
 class PPIN_simulation_result:
     def __init__(self, basedir, simulation_input):
