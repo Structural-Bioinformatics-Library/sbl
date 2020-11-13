@@ -25,7 +25,7 @@ class PPIN_simulation_visualizations:
             print('Creating figures directory for r=%.2f (cmd = %s)' % (self.simulation.simulation_input.restart_probability, cmd))
             os.system(cmd)
     
-    def generate_gene_score_radar(self, gene_name, show=False):
+    def generate_gene_score_radar(self, gene_name, output_file_name=None, show=False):
         pairwise_scores = self.simulation.results.get_scores_by_gene_and_protein()
         
         max_score = pairwise_scores[['XP (logscale)', 'PX (logscale)']].max(axis=1).max()
@@ -36,9 +36,12 @@ class PPIN_simulation_visualizations:
 
         gene_scores_sorted = pairwise_scores.loc[pairwise_scores['Source (Gene)'] == gene_name].sort_values(by='XP (logscale)', ascending=False)
         gene_radar = PPIN_gene_radar(gene_name, gene_scores_sorted[['Target (Gene)', 'XP (logscale)', 'PX (logscale)']].set_index('Target (Gene)'), norm, cmap)
+
         if show:
             gene_radar.show()
-        gene_radar.save('%s/%s-score_radar.pdf' % (self.output_dir, gene_name))
+
+        if output_file_name is not None:
+            gene_radar.save('%s/%s.pdf' % (self.output_dir, output_file_name))
     
     def generate_gene_score_radar_scatter_plot(self, logFC_logCPM_file):
         pairwise_scores = self.simulation.results.get_scores_by_gene_and_protein()
