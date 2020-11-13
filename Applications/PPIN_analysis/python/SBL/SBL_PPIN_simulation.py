@@ -301,7 +301,7 @@ class PPIN_simulation:
             self.simulation_input.restart_probability)
         
         print('\n\nGenerating Markov Chains (one for each source)...')
-        print('\tPPIN = %s\n\tSOURCES = %s\n\tTARGEPX = %s\n\tr = %.2f' %\
+        print('\tPPIN = %s\n\tSOURCES = %s\n\tTARGETS = %s\n\tr = %.2f' %\
             (Path(self.simulation_input.ppin_file_path).resolve().stem,
                 Path(sources).resolve().stem,
                 Path(targets).resolve().stem,
@@ -341,7 +341,7 @@ class PPIN_simulation:
             )
         
         print('\n\nCalculating Hit Probability Vectors...')
-        print('\tPPIN = %s\n\tSOURCES = %s\n\tTARGEPX = %s\n\tr = %.2f' %\
+        print('\tPPIN = %s\n\tSOURCES = %s\n\tTARGETS = %s\n\tr = %.2f' %\
             (Path(self.simulation_input.ppin_file_path).resolve().stem,
                 iodir.split('_')[1],
                 iodir.split('_')[2],
