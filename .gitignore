@@ -15,3 +15,4 @@ CMakeFiles
 *.pyc
 tags
 **/.vscode/*
+Applications/PPIN_analysis/demos/test*
