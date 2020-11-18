@@ -1,11 +1,4 @@
-# Load as follows
-#from SBL import SBL_PPIN_st_statistics
-# from SBL_PPIN_st_statistics import SBL_PPIN_st_statistics sblppinstats
-# help(sblpyt)
-#
-# Use as follows
-# sblppinstats.function(args)
-
+# os dependent
 import os
 
 from SBL_PPIN_simulation import PPIN_simulation_input, PPIN_simulation
@@ -13,8 +6,16 @@ from SBL_PPIN_simulation_statistics import PPIN_simulation_visualizations
 
 from itertools import product
 
-
+##\sbl_add_package_main_class{SBL_PPIN_application, SBL::SBL_PPIN_application::PPIN_application,
+##                            Execution of simulations from inputs + generation of visualizations,
+##                            Execution of simulations parametrized by inputs (PPIN, set of experimental genes, set of pathway genes, set of pathway interactions, set of restart probabilities) and generation of the relevant visualizations for those simulations
+##}
 class PPIN_application:
+
+    ## \name Constructions
+    ## @{
+
+    ## Default constructor
     def __init__(self, output_directory):
         self.output_directory = output_directory
         if not os.path.exists(self.output_directory):
@@ -31,56 +32,71 @@ class PPIN_application:
         self.inputs = []
         self.simulations = []
 
+    ## @}
+    ## \name Simulation Inputs
+    ## @{
+
+    ## Function to add a PPIN file to inputs
     def add_ppin_file(self, ppin_file_path):
         assert os.path.exists(ppin_file_path), 'File not found %s' % ppin_file_path
         self.ppin_file_paths.append(ppin_file_path)
 
+    ## Function to add a sources file to inputs
     def add_sources_file(self, sources_file_path):
         assert os.path.exists(sources_file_path), 'File not found %s' % sources_file_path
         self.sources_file_paths.append(sources_file_path)
 
+    ## Function to add a targets file to inputs
     def add_targets_file(self, targets_file_path):
         assert os.path.exists(targets_file_path), 'File not found %s' % targets_file_path
         self.targets_file_paths.append(targets_file_path)
 
+    ## Function to add a pathways directory to inputs
     def add_pathways_dir(self, pathways_dir_path):
         assert os.path.exists(pathways_dir_path), 'File not found %s' % pathways_dir_path
         self.pathways_dir_paths.append(pathways_dir_path)
 
+    ## Function to add a restart probability to inputs
     def add_restart_probability(self, restart_probability):
         assert restart_probability >= 0 and restart_probability < 1, 'Restart probability must be in the range [0, 1['
         self.restart_probabilities.append(restart_probability)
 
+    ## The cross product of all input elements converted into SBL::SBL_PPIN_simulation::PPIN_simulation_input
     def generate_inputs(self):
         self.inputs = [PPIN_simulation_input(ppin, sources, targets, pathways, r) for ppin, sources, targets, pathways, r in product(self.ppin_file_paths, self.sources_file_paths, self.targets_file_paths, self.pathways_dir_paths, self.restart_probabilities)]
 
+    ## @}
+    ## \name Simulation
+    ## @{
+
+    ## From the set of SBL::SBL_PPIN_simulation::PPIN_simulation_inputs generates the set of SBL::SBL_PPIN_simulation::PPIN_simulation
     def instantiate_simulations(self):
         self.simulations = [PPIN_simulation(simulation_input, self.output_directory) for simulation_input in self.inputs]
 
+    ## Runs the first step of the simulations: Generating the markov chains for each source + normalization
     def generate_markov_chains(self):
         for simulation in self.simulations:
             simulation.generate_markov_chains()
     
+    ## Runs the second step of the simulations: Calculating the hit probabilities for the markov chains generated in step 1
     def calculate_hit_probabilities(self):
         for simulation in self.simulations:
             simulation.calculate_hit_probabilities()
-    
+
+    ## Runs the third and final step of the simulations: Calculating the scores from the hit probabilities and centrality
     def calculate_scores(self):
         for simulation in self.simulations:
             simulation.calculate_scores()
 
+    ## Runs all the simulations in their entirety
     def run_simulations(self):
         self.generate_inputs()
         self.instantiate_simulations()
 
         for simulation in self.simulations:
             simulation.run()
-
-    def generate_gene_radar_scatter_plots(self, logFC_logCPM_file_path):
-        for simulation in self.simulations:
-            simulation_visualizations = PPIN_simulation_visualizations(simulation)
-            simulation_visualizations.generate_gene_score_radar_scatter_plot(logFC_logCPM_file_path)
     
+    ## Returns one of the simulations from the PPIN, sources, and targets files, the pathways directory, and restart probability
     def get_simulation(self, ppin_file_path, sources_file_path, targets_file_path, pathways_dir_path, restart_probability):
         simulation_input = PPIN_simulation_input(
             ppin_file_path,
@@ -99,5 +115,16 @@ class PPIN_application:
         # the files saved to disk
         return PPIN_simulation(simulation_input, output_path=self.output_directory)
 
+    ## Returns the results from a specific simulation
     def get_simulation_results(self, ppin_file_path, sources_file_path, targets_file_path, pathways_dir_path, restart_probability):
         return self.get_simulation(ppin_file_path, sources_file_path, targets_file_path, pathways_dir_path, restart_probability).results
+
+    ## @}
+    ## \name Visualizations
+    ## @{
+    
+    ## Generates the gene score radar scatter plot
+    def generate_gene_score_radar_scatter_plots(self, logFC_logCPM_file_path):
+        for simulation in self.simulations:
+            simulation_visualizations = PPIN_simulation_visualizations(simulation)
+            simulation_visualizations.generate_gene_score_radar_scatter_plot(logFC_logCPM_file_path)

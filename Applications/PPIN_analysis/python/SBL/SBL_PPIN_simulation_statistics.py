@@ -10,7 +10,16 @@ from scipy.stats import mannwhitneyu
 
 from SBL_PPIN_gene_radar_scatter_plot import PPIN_gene_radar, PPIN_gene_radar_scatter_plot
 
+##\sbl_add_package_main_class{SBL_PPIN_simulation_statistics, SBL::SBL_PPIN_simulation_statistics::PPIN_simulation_visualizations,
+##                            Generation of visualization for the results of a simulation,
+##                            Generation of the statistical and exploratory visualizations of the results of an instance of a simulation
+##}
 class PPIN_simulation_visualizations:
+
+    ## \name Constructions
+    ## @{
+
+    ## Default constructor
     def __init__(self, simulation):
         self.simulation = simulation
 
@@ -24,34 +33,11 @@ class PPIN_simulation_visualizations:
             cmd = 'mkdir -p %s' % self.output_dir
             print('Creating figures directory for r=%.2f (cmd = %s)' % (self.simulation.simulation_input.restart_probability, cmd))
             os.system(cmd)
-    
-    def generate_gene_score_radar(self, gene_name, output_file_name=None, show=False):
-        pairwise_scores = self.simulation.results.get_scores_by_gene_and_protein()
-        
-        max_score = pairwise_scores[['XP (logscale)', 'PX (logscale)']].max(axis=1).max()
-        min_score = pairwise_scores[['XP (logscale)', 'PX (logscale)']].min(axis=1).min()
 
-        norm = colors.Normalize(vmin=min_score, vmax=max_score)
-        cmap = cm.get_cmap('Reds')
+    ## @}
+    ## \name Internal Methods
 
-        gene_scores_sorted = pairwise_scores.loc[pairwise_scores['Source (Gene)'] == gene_name].sort_values(by='XP (logscale)', ascending=False)
-        gene_radar = PPIN_gene_radar(gene_name, gene_scores_sorted[['Target (Gene)', 'XP (logscale)', 'PX (logscale)']].set_index('Target (Gene)'), norm, cmap)
-
-        if show:
-            gene_radar.show()
-
-        if output_file_name is not None:
-            gene_radar.save('%s/%s.pdf' % (self.output_dir, output_file_name))
-    
-    def generate_gene_score_radar_scatter_plot(self, logFC_logCPM_file):
-        pairwise_scores = self.simulation.results.get_scores_by_gene_and_protein()
-        logFC_logCPM_df = pd.read_csv(logFC_logCPM_file).set_index('Gene')
-
-        pairwise_scores_log = pairwise_scores[['Source (Gene)', 'Target (Gene)', 'XP (logscale)', 'PX (logscale)']].sort_values(by='XP (logscale)', ascending=False)
-        pairwise_scores_log.columns = ['Source', 'Target', 'XP (logscale)', 'PX (logscale)']
-        gene_radar_scatter_plot = PPIN_gene_radar_scatter_plot(dimensions=(250, 200), logFC_logCPM_df=logFC_logCPM_df, pairwise_results_df=pairwise_scores_log, cmap=cm.get_cmap('Reds'))
-        gene_radar_scatter_plot.save('%s/score_radar_scatter.pdf'%self.output_dir)
-
+    ## Given a pandas.DataFrame containing 'Source' and 'Target' as columns, generate one plot for each different source, with targets as the x-axis, and the given column as the y-axis
     def plot_column_by_source(self, df, column, n_sources_to_display=None, show=False, output_file_name=None):
         plt.clf()
 
@@ -75,6 +61,53 @@ class PPIN_simulation_visualizations:
         if output_file_name is not None:
             plt.savefig('%s/%s' % (self.output_dir, output_file_name))
 
+    ## Get the pairwise scores from the simulation and add rank information
+    def get_pairwise_scores_with_ranks(self):
+        pairwise_scores = self.simulation.results.get_scores().sort_values('Score_XP', ascending=False)
+
+        pairwise_scores['Rank_XP'] = pairwise_scores.reset_index().index
+        pairwise_scores = pairwise_scores.sort_values('Score_PX', ascending=False)
+        pairwise_scores['Rank_PX'] = pairwise_scores.reset_index().index
+
+        return pairwise_scores
+
+    ## \name Gene Radar Scatter Plot
+    ## @{
+    
+    ## Generate a gene score radar for a given gene
+    def generate_gene_score_radar(self, gene_name, output_file_name=None, show=False):
+        pairwise_scores = self.simulation.results.get_scores_by_gene_and_protein()
+        
+        max_score = pairwise_scores[['XP (logscale)', 'PX (logscale)']].max(axis=1).max()
+        min_score = pairwise_scores[['XP (logscale)', 'PX (logscale)']].min(axis=1).min()
+
+        norm = colors.Normalize(vmin=min_score, vmax=max_score)
+        cmap = cm.get_cmap('Reds')
+
+        gene_scores_sorted = pairwise_scores.loc[pairwise_scores['Source (Gene)'] == gene_name].sort_values(by='XP (logscale)', ascending=False)
+        gene_radar = PPIN_gene_radar(gene_name, gene_scores_sorted[['Target (Gene)', 'XP (logscale)', 'PX (logscale)']].set_index('Target (Gene)'), norm, cmap)
+
+        if show:
+            gene_radar.show()
+
+        if output_file_name is not None:
+            gene_radar.save('%s/%s.pdf' % (self.output_dir, output_file_name))
+    
+    ## Generate a gene score radar scatter plot
+    def generate_gene_score_radar_scatter_plot(self, logFC_logCPM_file):
+        pairwise_scores = self.simulation.results.get_scores_by_gene_and_protein()
+        logFC_logCPM_df = pd.read_csv(logFC_logCPM_file).set_index('Gene')
+
+        pairwise_scores_log = pairwise_scores[['Source (Gene)', 'Target (Gene)', 'XP (logscale)', 'PX (logscale)']].sort_values(by='XP (logscale)', ascending=False)
+        pairwise_scores_log.columns = ['Source', 'Target', 'XP (logscale)', 'PX (logscale)']
+        gene_radar_scatter_plot = PPIN_gene_radar_scatter_plot(dimensions=(250, 200), logFC_logCPM_df=logFC_logCPM_df, pairwise_results_df=pairwise_scores_log, cmap=cm.get_cmap('Reds'))
+        gene_radar_scatter_plot.save('%s/score_radar_scatter.pdf'%self.output_dir)
+
+    ## @}
+    ## \name Vector Visualizations
+    ## @{
+
+    ## Curves for each source where each point represents the probability associated with hitting a given target (x = targets, y = probability) for one direction
     def generate_hit_probability_curves_for_direction(self, direction, n_sources_to_display=None, output_file_name=None, show=False):
         assert direction in ['XP', 'PX'], 'Invalid direction %s' % direction
 
@@ -87,6 +120,7 @@ class PPIN_simulation_visualizations:
             show=show,
             output_file_name=output_file_name)
 
+    ## Curves for each source where each point represents the probability associated with hitting a given target (x = targets, y = probability) for both directions
     def generate_hit_probability_curves(self, n_sources_to_display=None, output_file_name=None, show=False):
         self.generate_hit_probability_curves_for_direction(
             'XP',
@@ -99,6 +133,7 @@ class PPIN_simulation_visualizations:
             output_file_name='PX-%s'%output_file_name,
             show=show)
 
+    ## Curves for each source where each point represents the score associated with a given target (x = targets, y = score) for one direction
     def generate_score_curves_for_direction(self, direction, n_sources_to_display=None, output_file_name=None, show=False):
         assert direction in ['XP', 'PX'], 'Invalid direction %s' % direction
 
@@ -111,6 +146,7 @@ class PPIN_simulation_visualizations:
             show=show,
             output_file_name=output_file_name)
 
+    ## Curves for each source where each point represents the score associated with a given target (x = targets, y = score) for both directions
     def generate_score_curves(self, n_sources_to_display=None, output_file_name=None, show=False):
         self.generate_score_curves_for_direction(
             'XP',
@@ -123,6 +159,11 @@ class PPIN_simulation_visualizations:
             output_file_name='PX-%s'%output_file_name,
             show=show)
 
+    ## @}
+    ## \name Histograms
+    ## @{
+
+    ## Histogram of score distributions for one direction
     def generate_score_distribution_histogram_for_direction(self, direction, show=False, output_file_name=None, logscale=False):
         assert direction in ['XP', 'PX'], 'Invalid direction %s' % direction
 
@@ -142,6 +183,7 @@ class PPIN_simulation_visualizations:
         if output_file_name is not None:
             plt.savefig('%s/%s' % (self.output_dir, output_file_name))
 
+    ## Histograms of score distributions for both directions
     def generate_score_distribution_histogram(self, output_file_name=None, show=False, logscale=False):
         self.generate_score_distribution_histogram_for_direction(
             'XP',
@@ -154,6 +196,7 @@ class PPIN_simulation_visualizations:
             show=show,
             logscale=logscale)
 
+    ## Histogram of difference between scores of pairs in the two directions
     def generate_score_diff_histogram(self, output_file_name=None, show=False):
         plt.clf()
 
@@ -169,15 +212,7 @@ class PPIN_simulation_visualizations:
         if output_file_name is not None:
             plt.savefig('%s/%s' % (self.output_dir, output_file_name))
 
-    def get_pairwise_scores_with_ranks(self):
-        pairwise_scores = self.simulation.results.get_scores().sort_values('Score_XP', ascending=False)
-
-        pairwise_scores['Rank_XP'] = pairwise_scores.reset_index().index
-        pairwise_scores = pairwise_scores.sort_values('Score_PX', ascending=False)
-        pairwise_scores['Rank_PX'] = pairwise_scores.reset_index().index
-
-        return pairwise_scores
-
+    ## Histogram of difference between ranks of pairs in the two directions
     def generate_xp_px_rank_diff_histogram(self, output_file_name=None, show=False):
         plt.clf()
 
@@ -192,6 +227,11 @@ class PPIN_simulation_visualizations:
         if output_file_name is not None:
             plt.savefig('%s/%s' % (self.output_dir, output_file_name))
     
+    ## @}
+    ## \name Scatter Plots
+    ## @{
+    
+    ## Scatter plot of Ranks x = XP, y = PX, color given by Score in the given direction
     def generate_xp_px_rank_score_scatter_for_direction(self, direction, output_file_name=None, show=False, logscale=False):
         plt.clf()
 
@@ -208,6 +248,7 @@ class PPIN_simulation_visualizations:
         if output_file_name is not None:
             plt.savefig('%s/%s' % (self.output_dir, output_file_name))
     
+    ## Scatter plot of x = Rank_XP - Rank_PX, y = Score_XP - Score_PX, color given by Rank in the given direction
     def generate_xp_px_rank_diff_score_diff_scatter_for_direction(self, direction, output_file_name=None, show=False):
         plt.clf()
 
@@ -223,6 +264,8 @@ class PPIN_simulation_visualizations:
 
         if output_file_name is not None:
             plt.savefig('%s/%s' % (self.output_dir, output_file_name))
+    
+    ## @}
 
 class PPIN_simulation_statistics:
     def __init__(self, simulation):
