@@ -258,7 +258,7 @@ Interface string specifications:
 \sbl_begin{definition}
 Given a PDB file, the <em>interface string specification</em> of a chain is the four-tuple:
 <ul>
-<li>intervor-partner-id: A or B</li>
+<li>intervor-partner-id: letters in tandem (A or B, or C or D, etc)</li>
 <li>chain-name: the character specifying the chain instance in the PDB file.</li>
 <li>structure-name: a string used to identify homologous structures.</li>
 <li>tag: a string providing extra information - annotations.</li>
