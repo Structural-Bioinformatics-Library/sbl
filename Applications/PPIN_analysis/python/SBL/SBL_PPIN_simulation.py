@@ -8,8 +8,16 @@ import pandas as pd
 
 from SBL_PPIN_gene_to_protein import PPIN_GeneProteinTranslator
 
+##\sbl_add_package_main_class{SBL_PPIN_simulation, SBL::SBL_PPIN_simulation::PPIN_simulation_input,
+##                            Class that represents an input set for a simulation,
+##                            Class that represents a set (PPIN, source proteins, target proteins, pathways, restart probability) that will be used as the input for a simulation
+##}
 class PPIN_simulation_input:
-# ppin + sources + target + r
+
+    ## \name Constructions
+    ## @{
+
+    ## Default constructors
     def __init__(self, ppin_file_path, sources_file_path, targets_file_path, pathways_dir_path, restart_probability):
         # Validate the file paths for PPIN, Sources and Targets.
         if os.path.isfile(ppin_file_path):
@@ -34,6 +42,11 @@ class PPIN_simulation_input:
         else:
             raise ValueError
 
+    ## @}
+    ## \name Getters
+    ## @{
+
+    ## Constructs the output directory for a given direction from the file names and restart probability
     def get_iodir_for_direction(self, direction):
         if direction == 'XP':
             sources_file_name = self.get_sources_file_name()
@@ -65,7 +78,12 @@ class PPIN_simulation_input:
 
     def get_targets_file_name(self):
         return Path(self.targets_file_path).resolve().stem
+
+    ## @}
+    ## \name Comparations
+    ## @{
     
+    ## Equality comparator, checks if the file names and restart probability are the exact same between two inputs
     def __eq__(self, other):
         return (self.ppin_file_path == other.ppin_file_path)\
             and (self.sources_file_path == other.sources_file_path)\
@@ -73,7 +91,18 @@ class PPIN_simulation_input:
             and (self.pathways_dir_path == other.pathways_dir_path)\
             and (self.restart_probability == other.restart_probability)
 
+    ## @}
+
+##\sbl_add_package_main_class{SBL_PPIN_simulation, SBL::SBL_PPIN_simulation::PPIN_simulation_result,
+##                            Class that gives an interface for getting the results of a simulation,
+##                            Class that gives an interface for getting the results of a simulation\, which are saved as files\, in the form of Pandas DataFrames for easy manipulation.
+##}
 class PPIN_simulation_result:
+
+    ## \name Constructions
+    ## @{
+
+    ## Default constructor
     def __init__(self, basedir, simulation_input):
         self.simulation_input = simulation_input
         self.output_directories = {
@@ -83,6 +112,11 @@ class PPIN_simulation_result:
         self.hit_probabilities = None
         self.hit_scores = None
 
+    ## @}
+    ## \name Internal Methods
+    ## @{
+
+    ## Gets the relation from protein name to idx (used internally in the Markov Chains) for one direction
     def get_protein_name_to_id_translation_for_direction(self, direction):
         assert direction in ['XP', 'PX'], 'Invalid direction %s'%direction
         translation_map = pd.read_csv(
@@ -93,12 +127,18 @@ class PPIN_simulation_result:
         
         return translation_map
 
+    ## Gets the relation from protein name to idx (used internally in the Markov Chains) for both directions
     def get_protein_name_to_id_translations(self):
         st_map = self.get_protein_name_to_id_translation_for_direction('XP')
         ts_map = self.get_protein_name_to_id_translation_for_direction('PX')
 
         return pd.merge(st_map, ts_map, on='Protein', suffixes=['_XP', '_PX'])
 
+    ## @}
+    ## \name Hit Probabilities
+    ## @{
+
+    ## Gets the hit probabilities calculated by a simulation in a given direction
     def get_hit_probabilities_for_direction(self, direction):
         assert direction in ['XP', 'PX'], 'Invalid direction %s'%direction
 
@@ -132,6 +172,7 @@ class PPIN_simulation_result:
 
         return hit_probabilities[['Source', 'Target', 'Hit Probability']]
 
+    ## Gets the hit probabilities calculated by a simulation in both directions
     def get_hit_probabilities(self):
         st_hit_probabilities = self.get_hit_probabilities_for_direction('XP')
         ts_hit_probabilities = self.get_hit_probabilities_for_direction('PX')
@@ -147,7 +188,12 @@ class PPIN_simulation_result:
         )
 
         return hit_probabilities
+    
+    ## @}
+    ## \name Normalization
+    ## @{
 
+    ## Normalizations calculated by the simulation in a given direction
     def get_normalization_values_for_direction(self, direction):
         assert direction in ['XP', 'PX'], 'Invalid direction %s'%direction
 
@@ -169,6 +215,7 @@ class PPIN_simulation_result:
 
         return normalization
 
+    ## Normalizations calculated by the simulation in both directions
     def get_normalization_values(self):
         st_normalization = self.get_normalization_values_for_direction('XP')
         ts_normalization = self.get_normalization_values_for_direction('PX')
@@ -182,6 +229,11 @@ class PPIN_simulation_result:
 
         return normalization
 
+    ## @}
+    ## \name Scores
+    ## @{
+
+    ## Scores calculated from the hit probabilities and normalization values for a given direction
     def get_scores_for_direction(self, direction):
         # Maybe this should be in the results
         assert direction in ['XP', 'PX'], 'Invalid direction: %s' % direction
@@ -204,6 +256,7 @@ class PPIN_simulation_result:
 
         return pairwise_scores.drop(['Hit Probability', 'Centrality'], axis=1)
 
+    ## Scores calculated from the hit probabilities and normalization values for a both directions
     def get_scores(self):
         # Calculate for XP
         pairwise_scores_st = self.get_scores_for_direction('XP')
@@ -224,6 +277,7 @@ class PPIN_simulation_result:
 
         return pairwise_scores
 
+    ## Scores calculated from Hit Probabilities and Normalization values for both directions with Gene name along with Protein name, can also contain the scores in log scale
     def get_scores_by_gene_and_protein(self, with_logscale=True):
         pairwise_scores = self.get_scores()
 
@@ -255,8 +309,18 @@ class PPIN_simulation_result:
 
         return pairwise_scores
 
+    ## @}
+
+##\sbl_add_package_main_class{SBL_PPIN_simulation, SBL::SBL_PPIN_simulation::PPIN_simulation,
+##                            Class that performs a simulation,
+##                            Class that performs a simulation given an input
+##}
 class PPIN_simulation:
-# compute an instance of SBL_PPIN_simulation_result for a given SBL_PPIN_simulation_input
+
+    ## \name Constructions
+    ## @{
+
+    ## Default constructions
     def __init__(self, simulation_input, output_path=None):
         self.simulation_input = simulation_input
 
@@ -287,7 +351,12 @@ class PPIN_simulation:
         self.results = PPIN_simulation_result(self.output_path, self.simulation_input)
 
         self.verbose = False
+    
+    ## @}
+    ## \name First Step: Generate Markov Chains
+    ## @{
 
+    ## Generate the Markov Chains for the given direction
     def generate_markov_chains_for_direction(self, direction):
         assert direction in ['XP', 'PX'], 'Invalid direction %s' % direction
         if direction == 'XP':
@@ -321,6 +390,7 @@ class PPIN_simulation:
         print('...Markov Chains generated.')
         print('(they can be found at %s/%s)\n\n' % (self.output_path, self.simulation_input.get_iodir_for_direction(direction)))
 
+    ## Generate the Markov Chains for both directions
     def generate_markov_chains(self):
         if not os.path.isdir('%s/%.2f'%(self.output_path, self.simulation_input.restart_probability)):
             cmd = 'mkdir -p %s/r%.2f'%(self.output_path, self.simulation_input.restart_probability)
@@ -329,7 +399,12 @@ class PPIN_simulation:
 
         self.generate_markov_chains_for_direction('XP')
         self.generate_markov_chains_for_direction('PX')
+
+    ## @}
+    ## \name Step 2: Calculate Hit Probabilities
+    ## @{
     
+    ## Calculate the hit probabilities for the given direction
     def calculate_hit_probabilities_for_direction(self, direction):
         assert direction in ['XP', 'PX'], 'Invalid direction %s' % direction
         iodir = self.simulation_input.get_iodir_for_direction(direction)
@@ -365,20 +440,26 @@ class PPIN_simulation:
 
         return hit_probabilities
 
+    ## Calculate the hit probabilities for both directions
     def calculate_hit_probabilities(self):
         self.calculate_hit_probabilities_for_direction('XP')
         self.calculate_hit_probabilities_for_direction('PX')
 
         return self.results.get_hit_probabilities()
 
-    # This function only gets the scores from the result
-    # Object and writes them to a file.
-    # The calculation itself is done in the result object.
-    # The alternative would be to calculate them in the
-    # simulation, write them to disk, and in the result object
-    # only read them, but it's important to remember that the 
-    # score is a direct result of other calculated values.
+    ## @}
+    ## \name Step 3: Calculate Scores
+    ## @{
+
+    ## Calculate the scores through the results object and save it to a file
     def calculate_scores(self):
+        # This function only gets the scores from the result
+        # Object and writes them to a file.
+        # The calculation itself is done in the result object.
+        # The alternative would be to calculate them in the
+        # simulation, write them to disk, and in the result object
+        # only read them, but it's important to remember that the 
+        # score is a direct result of other calculated values.
         pairwise_scores = self.results.get_scores()
 
         pairwise_scores.to_csv(
@@ -394,6 +475,11 @@ class PPIN_simulation:
             )
         return pairwise_scores
 
+    ## @}
+    ## \name Run
+    ## @{
+
+    ## Run all three steps in sequence for this simulation and return the results object
     def run(self, verbose=False):
         self.verbose = verbose
 
@@ -402,3 +488,5 @@ class PPIN_simulation:
         self.calculate_scores()
 
         return self.results
+
+    ## @}
