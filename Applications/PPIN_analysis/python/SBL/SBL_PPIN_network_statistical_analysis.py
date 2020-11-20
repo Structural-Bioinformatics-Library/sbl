@@ -3,7 +3,16 @@ import math
 import numpy as np
 import matplotlib.pyplot as plt
 
+#\sbl_add_package_main_class{SBL_PPIN_network_statistical_analysis, SBL::SBL_PPIN_network_statistical_analysis,
+##                           A class that gives an interface for performing some statistical analysis on a PPIN,
+##                           A class that gives an interface for performing some statistical analysis on a PPIN specified throgh a file path
+##}
 class PPIN_network_statistical_analysis:
+
+    ## \name Constructions
+    ## @{
+
+    ## Default constructor
     def __init__(self, ppi_graph_file_name):
         self.ppi_graph_file_name = ppi_graph_file_name
 
@@ -24,7 +33,12 @@ class PPIN_network_statistical_analysis:
         for edge in self.edges:
             self.adjacency_matrix[self.proteins.index(edge[0])][self.proteins.index(edge[1])] = 1
             self.adjacency_matrix[self.proteins.index(edge[1])][self.proteins.index(edge[0])] = 1
+    
+    ## @}
+    ## \name Statistics
+    ## @{
 
+    ## Generates the reachability matrix for the PPIN
     def get_reachability_matrix(self):
         colors = list(range(len(self.proteins)))
 
@@ -40,9 +54,15 @@ class PPIN_network_statistical_analysis:
 
         print(set(colors))
 
+    ## Gets a list with the node degrees
     def get_node_degrees(self):
         return [sum(protein_row) for protein_row in self.adjacency_matrix]
 
+    ## @}
+    ## \name Visualizations
+    ## @{
+
+    ## Plots a histogram of the degrees of the nodes on the network
     def plot_degree_distribution(self, show=False, figure_format='pdf', logscale=False):
         plt.title('Degree distribution for PPIN')
         if not logscale:
@@ -56,15 +76,14 @@ class PPIN_network_statistical_analysis:
             plt.savefig('degree_distribution_for_ppin.' + figure_format)
         plt.clf()
 
+    ## @}
+    ## \name Other
+    ## @{
+    
+    ## Prints a summary of the network: number of nodes, of edges (and arcs), and number of self-interactions
     def summary(self):
         print('# Nodes:', len(self.proteins))
         print('# Edges:', len(self.edges)*2, '(%d Arcs)' % len(self.edges))
         print('\tOf which %d Self-Interactions' % len([edge for edge in self.edges if edge[0] == edge[1]]))
 
-    def remove_self_interactions(self):
-        self.edges = {edge for edge in self.edges if edge[0] != edge[1]}
-
-    def save(self, output_file_path):
-        with open(output_file_path, 'w') as acyclic_graph_file:
-            for edge in self.edges:
-                acyclic_graph_file.write('%s\t%s\t%s\n' % edge)
+    ## @}
