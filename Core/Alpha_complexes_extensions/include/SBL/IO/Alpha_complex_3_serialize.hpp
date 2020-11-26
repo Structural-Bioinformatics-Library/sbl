@@ -66,6 +66,8 @@
 #include <SBL/IO/Triangulation_3_serialize.hpp>
 #endif
 
+// xfc22
+#include <CGAL/Alpha_shape_vertex_base_3.h>
 namespace boost
 {
   namespace serialization

@@ -62,7 +62,7 @@
 #define _BOOST_SERIALIZATION_SPLIT_FREE_HPP_
 #include <boost/serialization/split_free.hpp>
 #endif
-
+#include <CGAL/Lazy_exact_nt.h>
 namespace boost
 {
   namespace serialization
