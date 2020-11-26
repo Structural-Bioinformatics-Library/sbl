@@ -777,6 +777,7 @@ namespace SBL
 	if(this->m_MSW == NULL)
 	  this->m_MSW = new MorseSmaleWittenChainComplex();
 	this->load_MSW(this->m_MSW);
+
       }
 
       this->m_analyzer = new Morse_theory_based_analyzer(*this->m_MSW);

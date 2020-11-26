@@ -162,7 +162,6 @@ namespace SBL
     class T_Particle_vertex_base : public CGAL::Regular_triangulation_vertex_base_3<GT, CGAL::Triangulation_vertex_base_with_info_3<typename ParticleTraits::Particle_type*, GT, Vb> >
     #else
     class T_Particle_vertex_base : public CGAL::Triangulation_vertex_base_with_info_3<typename ParticleTraits::Particle_type*, GT, Vb>
-
     #endif
     {
 
