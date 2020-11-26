@@ -10,7 +10,65 @@ import json
 import requests
 import pandas as pd
 
-class BioGRIDLoader:
+class ProteinProteinInteraction:
+    def __init__(self, source_protein, target_protein, weight=1, characteristics=None):
+        self.source_protein = source_protein
+        self.target_protein = target_protein
+        self.weight = weight
+        self.characteristics = characteristics
+
+    def is_self_interaction(self):
+        return self.source_protein == self.target_protein
+
+    def share_terminals(self, other):
+        return (self.source_protein == other.source_protein) and (self.target_protein == other.target_protein)
+    
+class PPINetwork:
+    def __init__(self, database: str, interactions=None):
+        self.database = database
+        self.interactions = interactions
+
+    def __group_interactions_by_terminals(self):
+        groups = {}
+        for interaction in self.interactions:
+            try:
+                groups[(interaction.source_protein, interaction.target_protein)].append(interaction)
+            except KeyError:
+                groups[(interaction.source_protein, interaction.target_protein)] = [interaction]
+    
+        return groups
+
+    def get_proteins(self):
+        proteins = set()
+        for interaction in self.interactions:
+            proteins.add(interaction.source_protein)
+            proteins.add(interaction.target_protein)
+        return proteins
+
+    def summary(self):
+        print('PPIN induced from interactions from %s' % self.database)
+        print('# Interactions: %d' % len(self.interactions))
+        print('# Proteins: %d' % len(self.get_proteins()))
+
+    def without_self_interactions(self):
+        return PPINetwork(list(filter(lambda interaction: not interaction.is_self_interaction(), self.interactions)))
+    
+    def with_collapsed_edges(self):
+        return PPINetwork([interactions[0] for _, interactions in self.__group_interactions_by_terminals().items()])
+    
+    def save_as_sbl_ppin(self, output_file_path):
+        with open(output_file_path, 'w') as out_file:
+            for interaction in self.interactions:
+                out_file.write('%s\t%s\t%f\n' % (interaction.source_protein, interaction.target_protein, interaction.weight))
+
+class PPILoader:
+    def load_from_file(self, filepath: str):
+        pass
+
+    def get_PPINetwork(self) -> PPINetwork:
+        pass
+
+class BioGRIDLoader(PPILoader):
     base_url = 'https://webservice.thebiogrid.org/'
 
     def __init__(self, access_key, output_file_path):
@@ -110,7 +168,10 @@ class BioGRIDLoader:
     def load_from_file(self, file_path):
         self.df = pd.read_csv(file_path, sep='\t')
 
-class MINTLoader:
+    def get_PPINetwork(self):
+        pass
+
+class MINTLoader(PPILoader):
     base_url = "http://www.ebi.ac.uk/Tools/webservices/psicquic/mint/webservices/current/search/"
 
     def __init__(self, output_file_path):
@@ -228,3 +289,15 @@ class MINTLoader:
 
     def load_from_file(self, file_path):
         self.df = pd.read_csv(file_path, sep='\t')
+    
+    def get_PPINetwork(self):
+        interactions = []
+        for _, row in self.df.iterrows():
+            source_protein = row['Unique identifier for interactor A']
+            source_protein = source_protein.replace('uniprotkb:', '')
+            target_protein = row['Unique identifier for interactor B']
+            target_protein = target_protein.replace('uniprotkb:', '')
+            interaction = ProteinProteinInteraction(source_protein, target_protein, characteristics=row.to_dict())
+            interactions.append(interaction)
+        
+        return PPINetwork('MINT', interactions)
