@@ -7,7 +7,16 @@ import matplotlib.pyplot as plt
 import matplotlib.colors as colors
 import matplotlib.cm as cm
 
+##\sbl_add_package_main_class{SBL_PPIN_gene_radar_scatter_plot, SBL::SBL_PPIN_gene_radar_scatter_plot,
+##                            Class for the generation of a gene scatter plot,
+##                            Class for the generation of a gene scatter plot from a gene\, a pandas Data Frame containing the by-target results to plot\, and the normalization guide and color map for the background
+##}
 class PPIN_gene_radar:
+
+    ## \name Constructions
+    ## @{
+
+    ## Default constructor
     def __init__(self, gene, target_results, background_norm, background_cmap, background_color_using='max', y_range=None, markers=['o', 'x'], marker_colors=['g', 'b'], ax=None):
         self.gene = gene
         self.target_results = target_results
@@ -36,14 +45,25 @@ class PPIN_gene_radar:
 
         self.target_results_max = self.target_results.max(axis=1)
         self.target_results_min = self.target_results.min(axis=1)
+    
+    ## @}
+    ## \name Internal Methods
+    ## @{
 
+    ## Get the angles for the spokes as a list.
     def get_spoke_angles(self):
         N = len(self.target_results.index)
         return [n / float(N) * 2 * pi for n in range(N)]
 
+    ## Convert from radians to degrees
     def radians_to_degrees(self, angle):
         return angle*180/pi
+    
+    ## @}
+    ## \name Presentation
+    ## @{
 
+    ## Create the plot
     def plot(self):
         # Create spokes with labels + add dashed value lines
         self.ax.set_thetagrids(list(map(self.radians_to_degrees, self.angles)), labels=self.target_results.index, fontsize=7, color='lightgray')
@@ -68,17 +88,29 @@ class PPIN_gene_radar:
 
         return artists
 
+    ## Present the plot using matplotlib
     def show(self):
         self.plot()
         plt.legend()
         plt.show()
 
+    ## Save the plot to a file
     def save(self, outputfile_name='gene_radar.pdf', format='pdf'):
         self.plot()
         plt.legend()
         plt.savefig(outputfile_name, format=format)
+    
+    ## @}
 
+##\sbl_add_package_main_class{SBL_PPIN_gene_radar_scatter_plot, SBL::SBL_PPIN_gene_radar_scatter_plot,
+##                            Class for the generation of a gene radar scatter plotl,
+##                            Class for the generation of a gene radar scatter plot from a Pandas DataFrame containing the pairwise data\, and receiving as an extra input the gene-wise logFC x logCPM data that is used to scatter the gene radars
+##}
 class PPIN_gene_radar_scatter_plot:
+    ## \name Constructions
+    ## @{
+    
+    ## Default constructor
     def __init__(self, dimensions, logFC_logCPM_df, pairwise_results_df, cmap):
         self.dimensions = dimensions
         self.figure = plt.figure(figsize=dimensions)
@@ -108,7 +140,12 @@ class PPIN_gene_radar_scatter_plot:
 
         plt.colorbar(cm.ScalarMappable(norm=self.norm, cmap=self.cmap), ax=self.ax)
         self.plot_radars()
+    
+    ## @}
+    ## \name Internal Methods
+    ## @{
 
+    ## Get the matplotlib.colors.Normalize object to be used for the gene background color normalization
     def get_norm(self, threshold_top=None, threshold_bottom=None):
         pairwise_maxes = self.pairwise_results_df.drop(['Source', 'Target'], axis=1).max(axis=1)
         pairwise_mins = self.pairwise_results_df.drop(['Source', 'Target'], axis=1).min(axis=1)
@@ -120,23 +157,7 @@ class PPIN_gene_radar_scatter_plot:
 
         return colors.Normalize(vmin=pairwise_mins[pairwise_mins > threshold_bottom].min(), vmax=pairwise_maxes[pairwise_maxes < threshold_top].max())
 
-    def plot_radars(self):
-        for gene, target_scores in self.pairwise_results_df.groupby('Source'):
-            try:
-                gene_logFC = self.logFC_logCPM_df.loc[gene, 'logFC']
-                gene_logCPM = self.logFC_logCPM_df.loc[gene, 'logCPM']
-            except:
-                print('Gene %s not found in logFC x logCPM data.' % gene)
-
-            x = (gene_logCPM - self.x_min) / (self.x_max - self.x_min)
-            y = (gene_logFC - self.y_min) / (self.y_max - self.y_min)
-
-            subax = self.get_gene_radar_subax(x, y, r=0.01)
-
-            target_scores = target_scores.loc[:, target_scores.columns != 'Source'].set_index('Target')
-            gene_radar = PPIN_gene_radar(gene, target_scores, self.norm, self.cmap, ax=subax)
-            gene_radar.plot()
-
+    ## Get the subax to be used for a specific gene radar
     def get_gene_radar_subax(self, x, y, r):
         box = self.ax.get_position()
         width = box.width
@@ -160,5 +181,30 @@ class PPIN_gene_radar_scatter_plot:
 
         return subax
 
+    ## @}
+    ## \name Presentation
+    ## @{
+
+    ## Produce the scatter plot of the gene radars as markers
+    def plot_radars(self):
+        for gene, target_scores in self.pairwise_results_df.groupby('Source'):
+            try:
+                gene_logFC = self.logFC_logCPM_df.loc[gene, 'logFC']
+                gene_logCPM = self.logFC_logCPM_df.loc[gene, 'logCPM']
+            except:
+                print('Gene %s not found in logFC x logCPM data.' % gene)
+
+            x = (gene_logCPM - self.x_min) / (self.x_max - self.x_min)
+            y = (gene_logFC - self.y_min) / (self.y_max - self.y_min)
+
+            subax = self.get_gene_radar_subax(x, y, r=0.01)
+
+            target_scores = target_scores.loc[:, target_scores.columns != 'Source'].set_index('Target')
+            gene_radar = PPIN_gene_radar(gene, target_scores, self.norm, self.cmap, ax=subax)
+            gene_radar.plot()
+
+    ## Save the gene radar scatter plot to a file
     def save(self, outputfile_name='gene_radar_scatter_plot.pdf', format='pdf'):
         self.figure.savefig(outputfile_name, format=format)
+    
+    ## @}
