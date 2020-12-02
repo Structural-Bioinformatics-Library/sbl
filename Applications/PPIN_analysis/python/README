@@ -1,4 +1,0 @@
-# Example execution:
-
-./sbl-ppin-st-interpolation.py -g ../demos/data/MINT-ppin-human-july-2019-weighted-acyclic.in -s ../demos/data/proteins-sources-example-5-entries.in -t ../demos/data/proteins-targets-apoptosis-103-entries.in -p ../demos/data/pathways -o test/
-
