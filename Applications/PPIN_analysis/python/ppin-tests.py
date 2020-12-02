@@ -6,6 +6,7 @@ import matplotlib.cm as cm
 import matplotlib.colors as colors
 import matplotlib.pyplot as plt
 import argparse
+import sys
 
 import os
 import subprocess
@@ -27,7 +28,7 @@ from SBL import SBL_PPIN_gene_radar_scatter_plot
 from SBL_PPIN_gene_radar_scatter_plot import PPIN_gene_radar, PPIN_gene_radar_scatter_plot
 
 
-class PPIN_tests::
+class PPIN_tests:
 
     def __init__(self, options):
         self.options = options
@@ -95,29 +96,29 @@ class PPIN_tests::
         simulation_visus.generate_gene_score_radar_scatter_plot('../demos/data/gene_logFC_logCPM.csv')
 
     def run(self):
-        print("done")
 
-# Individual tests
+        sys.exit(self.options)
 
-# Test the translation from gene to protein, or vice-versa
-#test_preprocessing()
+        # Test the translation from gene to protein, or vice-versa
+        if "preproc" in self.options.keywords:
+            self.test_preprocessing()
 
-# Steps 1-3
-# Generation of all Markov chains: one persource, MC used for the normalization
-#test_markov_chains_generation()
-# Hit vectors calculated from MCs
-#test_hit_vectors_calculations()
-# Scores calculated as hit probability / centrality
-#test_calculate_scores()
+        # Steps 1-3
+        # Generation of all Markov chains: one persource, MC used for the normalization
+        self.test_markov_chains_generation()
+        # Hit vectors calculated from MCs
+        self.test_hit_vectors_calculations()
+        # Scores calculated as hit probability / centrality
+        sels.test_calculate_scores()
 
-# Visualizations
-#test_generate_hit_probability_vector_visu()
-#test_generate_score_vector_visu()
-test_generate_score_histogram()
+        # Visualizations
+        self.test_generate_hit_probability_vector_visu()
+        self.test_generate_score_vector_visu()
+        test_generate_score_histogram()
 
-# Gene Radar Scatter Plot
-#test_generate_score_gene_radar()
-#test_generate_score_gene_radar_scatter()
+        # Gene Radar Scatter Plot
+        self.test_generate_score_gene_radar()
+        self.test_generate_score_gene_radar_scatter()
 
 #options
 #i################################################################################
@@ -126,9 +127,9 @@ test_generate_score_histogram()
 parser = argparse.ArgumentParser(description='My parser')
 parser.add_argument('integers', metavar='N', type=int, nargs='*', help='an integer for the accumulator')
 
-## classical
-parser.add_argument("-c", action="store_true", dest="cmp", default=False, help="Run comparison")
+#more than one arg
+parser.add_argument("-k", "--keywords", nargs='+', dest="options", help="Keywords for unit tests:")
 
 options = parser.parse_args()
 proj   = PPIN_tests(options)
-proj.run(dico)
+proj.run()
