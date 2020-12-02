@@ -61,43 +61,41 @@ class PPIN_tests:
         translations.summary()
 
     def test_markov_chains_generation(self):
-        simulation = instantiate_simulation()
+        simulation = self.instantiate_simulation()
 
         simulation.generate_markov_chains()
 
     def test_hit_vectors_calculations(self):
-        simulation = instantiate_simulation()
+        simulation = self.instantiate_simulation()
 
         simulation.calculate_hit_probabilities()
 
     def test_calculate_scores(self):
-        simulation = instantiate_simulation()
+        simulation = self.instantiate_simulation()
 
         print(simulation.calculate_scores().head())
 
     def test_generate_hit_probability_vector_visu(self):
-        simulation_visus = PPIN_simulation_visualizations(instantiate_simulation())
+        simulation_visus = PPIN_simulation_visualizations(self.instantiate_simulation())
         simulation_visus.generate_hit_probability_curves(2, output_file_name='hit_probabilities_vectors.pdf', show=True)
 
     def test_generate_score_vector_visu(self):
-        simulation_visus = PPIN_simulation_visualizations(instantiate_simulation())
+        simulation_visus = PPIN_simulation_visualizations(self.instantiate_simulation())
         simulation_visus.generate_score_curves(2, output_file_name='score_vectors.pdf', show=True)
 
     def test_generate_score_histogram(self):
-        simulation_visus = PPIN_simulation_visualizations(instantiate_simulation())
+        simulation_visus = PPIN_simulation_visualizations(self.instantiate_simulation())
         simulation_visus.generate_score_distribution_histogram(output_file_name='score_histogram.pdf', show=True, logscale=True)
 
     def test_generate_score_gene_radar(self):
-        simulation_visus = PPIN_simulation_visualizations(instantiate_simulation())
+        simulation_visus = PPIN_simulation_visualizations(self.instantiate_simulation())
         simulation_visus.generate_gene_score_radar('SIVA1')
 
     def test_generate_score_gene_radar_scatter(self):
-        simulation_visus = PPIN_simulation_visualizations(instantiate_simulation())
+        simulation_visus = PPIN_simulation_visualizations(self.instantiate_simulation())
         simulation_visus.generate_gene_score_radar_scatter_plot('../demos/data/gene_logFC_logCPM.csv')
 
     def run(self):
-
-        sys.exit(self.options)
 
         # Test the translation from gene to protein, or vice-versa
         if "preproc" in self.options.keywords:
@@ -105,30 +103,30 @@ class PPIN_tests:
 
         # Steps 1-3
         # Generation of all Markov chains: one persource, MC used for the normalization
-        self.test_markov_chains_generation()
-        # Hit vectors calculated from MCs
-        self.test_hit_vectors_calculations()
-        # Scores calculated as hit probability / centrality
-        sels.test_calculate_scores()
+        if "markov" in self.options.keywords:
+            self.test_markov_chains_generation()
+            # Hit vectors calculated from MCs
+            self.test_hit_vectors_calculations()
+            # Scores calculated as hit probability / centrality
+            self.test_calculate_scores()
 
         # Visualizations
-        self.test_generate_hit_probability_vector_visu()
-        self.test_generate_score_vector_visu()
-        test_generate_score_histogram()
+        if "visu" in self.options.keywords:
+            self.test_generate_hit_probability_vector_visu()
+            self.test_generate_score_vector_visu()
+            self.test_generate_score_histogram()
 
         # Gene Radar Scatter Plot
-        self.test_generate_score_gene_radar()
-        self.test_generate_score_gene_radar_scatter()
+        if "radar" in self.options.keywords:
+            self.test_generate_score_gene_radar()
+            self.test_generate_score_gene_radar_scatter()
 
 #options
 #i################################################################################
 
 # ATT: % is the help="" must be double ie %%
 parser = argparse.ArgumentParser(description='My parser')
-parser.add_argument('integers', metavar='N', type=int, nargs='*', help='an integer for the accumulator')
-
-#more than one arg
-parser.add_argument("-k", "--keywords", nargs='+', dest="options", help="Keywords for unit tests:")
+parser.add_argument("-k", "--keywords", nargs='+', dest="keywords", help="Keywords for unit tests: preproc markov visu radar")
 
 options = parser.parse_args()
 proj   = PPIN_tests(options)
