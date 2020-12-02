@@ -5,6 +5,7 @@ import numpy as np
 import matplotlib.cm as cm
 import matplotlib.colors as colors
 import matplotlib.pyplot as plt
+import argparse
 
 import os
 import subprocess
@@ -25,67 +26,76 @@ from SBL_PPIN_simulation_statistics import PPIN_simulation_visualizations
 from SBL import SBL_PPIN_gene_radar_scatter_plot
 from SBL_PPIN_gene_radar_scatter_plot import PPIN_gene_radar, PPIN_gene_radar_scatter_plot
 
-def instantiate_simulation():
-    odir = "../demos/test5s"
-    os.system( ("mkdir -p %s" % odir))
 
-    simulation_input = PPIN_simulation_input(
-        ppin_file_path='../demos/data/MINT-ppin-human-july-2019-weighted-acyclic.in',
-        sources_file_path='../demos/data/proteins-sources-example-5-entries.in',
-        targets_file_path='../demos/data/proteins-targets-apoptosis-10-entries.in',
-        pathways_dir_path='../demos/data/pathways',
-        restart_probability=0.3
-    )
+class PPIN_tests::
 
-    simulation = PPIN_simulation(
-        simulation_input = simulation_input,
-        output_path = odir
-    )
+    def __init__(self, options):
+        self.options = options
 
-    return simulation
+    def instantiate_simulation(self):
+        odir = "../demos/test5s"
+        os.system( ("mkdir -p %s" % odir))
 
-def test_preprocessing():
-    genes  = [line.rstrip() for line in open("../demos/data/proteins-targets-apoptosis-103-entries.in").readlines()]
-    print(genes)
-    translator = PPIN_GeneProteinTranslator('hsapiens', direction='protein2gene')
-    translations = translator.translate(genes)
-    print(translations)
-    translations.summary()
+        simulation_input = PPIN_simulation_input(
+            ppin_file_path='../demos/data/MINT-ppin-human-july-2019-weighted-acyclic.in',
+            sources_file_path='../demos/data/proteins-sources-example-5-entries.in',
+            targets_file_path='../demos/data/proteins-targets-apoptosis-10-entries.in',
+            pathways_dir_path='../demos/data/pathways',
+            restart_probability=0.3
+        )
 
-def test_markov_chains_generation():
-    simulation = instantiate_simulation()
+        simulation = PPIN_simulation(
+            simulation_input = simulation_input,
+            output_path = odir
+        )
 
-    simulation.generate_markov_chains()
+        return simulation
 
-def test_hit_vectors_calculations():
-    simulation = instantiate_simulation()
+    def test_preprocessing(self):
+        genes  = [line.rstrip() for line in open("../demos/data/proteins-targets-apoptosis-103-entries.in").readlines()]
+        print(genes)
+        translator = PPIN_GeneProteinTranslator('hsapiens', direction='protein2gene')
+        translations = translator.translate(genes)
+        print(translations)
+        translations.summary()
 
-    simulation.calculate_hit_probabilities()
+    def test_markov_chains_generation(self):
+        simulation = instantiate_simulation()
 
-def test_calculate_scores():
-    simulation = instantiate_simulation()
+        simulation.generate_markov_chains()
 
-    print(simulation.calculate_scores().head())
+    def test_hit_vectors_calculations(self):
+        simulation = instantiate_simulation()
 
-def test_generate_hit_probability_vector_visu():
-    simulation_visus = PPIN_simulation_visualizations(instantiate_simulation())
-    simulation_visus.generate_hit_probability_curves(2, output_file_name='hit_probabilities_vectors.pdf', show=True)
+        simulation.calculate_hit_probabilities()
 
-def test_generate_score_vector_visu():
-    simulation_visus = PPIN_simulation_visualizations(instantiate_simulation())
-    simulation_visus.generate_score_curves(2, output_file_name='score_vectors.pdf', show=True)
+    def test_calculate_scores(self):
+        simulation = instantiate_simulation()
 
-def test_generate_score_histogram():
-    simulation_visus = PPIN_simulation_visualizations(instantiate_simulation())
-    simulation_visus.generate_score_distribution_histogram(output_file_name='score_histogram.pdf', show=True, logscale=True)
+        print(simulation.calculate_scores().head())
 
-def test_generate_score_gene_radar():
-    simulation_visus = PPIN_simulation_visualizations(instantiate_simulation())
-    simulation_visus.generate_gene_score_radar('SIVA1')
+    def test_generate_hit_probability_vector_visu(self):
+        simulation_visus = PPIN_simulation_visualizations(instantiate_simulation())
+        simulation_visus.generate_hit_probability_curves(2, output_file_name='hit_probabilities_vectors.pdf', show=True)
 
-def test_generate_score_gene_radar_scatter():
-    simulation_visus = PPIN_simulation_visualizations(instantiate_simulation())
-    simulation_visus.generate_gene_score_radar_scatter_plot('../demos/data/gene_logFC_logCPM.csv')
+    def test_generate_score_vector_visu(self):
+        simulation_visus = PPIN_simulation_visualizations(instantiate_simulation())
+        simulation_visus.generate_score_curves(2, output_file_name='score_vectors.pdf', show=True)
+
+    def test_generate_score_histogram(self):
+        simulation_visus = PPIN_simulation_visualizations(instantiate_simulation())
+        simulation_visus.generate_score_distribution_histogram(output_file_name='score_histogram.pdf', show=True, logscale=True)
+
+    def test_generate_score_gene_radar(self):
+        simulation_visus = PPIN_simulation_visualizations(instantiate_simulation())
+        simulation_visus.generate_gene_score_radar('SIVA1')
+
+    def test_generate_score_gene_radar_scatter(self):
+        simulation_visus = PPIN_simulation_visualizations(instantiate_simulation())
+        simulation_visus.generate_gene_score_radar_scatter_plot('../demos/data/gene_logFC_logCPM.csv')
+
+    def run(self):
+        print("done")
 
 # Individual tests
 
@@ -108,3 +118,17 @@ test_generate_score_histogram()
 # Gene Radar Scatter Plot
 #test_generate_score_gene_radar()
 #test_generate_score_gene_radar_scatter()
+
+#options
+#i################################################################################
+
+# ATT: % is the help="" must be double ie %%
+parser = argparse.ArgumentParser(description='My parser')
+parser.add_argument('integers', metavar='N', type=int, nargs='*', help='an integer for the accumulator')
+
+## classical
+parser.add_argument("-c", action="store_true", dest="cmp", default=False, help="Run comparison")
+
+options = parser.parse_args()
+proj   = PPIN_tests(options)
+proj.run(dico)
