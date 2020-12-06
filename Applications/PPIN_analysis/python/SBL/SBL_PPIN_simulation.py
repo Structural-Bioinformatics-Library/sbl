@@ -10,7 +10,7 @@ from SBL_PPIN_gene_to_protein import PPIN_GeneProteinTranslator
 
 ##\sbl_add_package_main_class{SBL_PPIN_simulation, SBL::SBL_PPIN_simulation::PPIN_simulation_input,
 ##                            Class that represents an input set for a simulation,
-##                            Class that represents a set (PPIN, source proteins, target proteins, pathways, restart probability) that will be used as the input for a simulation
+##                            Class that represents a set (PPIN\, source proteins\, target proteins\, pathways\, restart probability) that will be used as the input for a simulation
 ##}
 class PPIN_simulation_input:
 
@@ -24,12 +24,12 @@ class PPIN_simulation_input:
             self.ppin_file_path = ppin_file_path
         else:
             raise ValueError
-        
+
         if os.path.isfile(sources_file_path):
             self.sources_file_path = sources_file_path
         else:
             raise ValueError
-        
+
         if os.path.isfile(targets_file_path):
             self.targets_file_path = targets_file_path
         else:
@@ -82,7 +82,7 @@ class PPIN_simulation_input:
     ## @}
     ## \name Comparations
     ## @{
-    
+
     ## Equality comparator, checks if the file names and restart probability are the exact same between two inputs
     def __eq__(self, other):
         return (self.ppin_file_path == other.ppin_file_path)\
@@ -124,7 +124,7 @@ class PPIN_simulation_result:
             sep='\t',
             names=['Protein', 'idx']
         )
-        
+
         return translation_map
 
     ## Gets the relation from protein name to idx (used internally in the Markov Chains) for both directions
@@ -188,7 +188,7 @@ class PPIN_simulation_result:
         )
 
         return hit_probabilities
-    
+
     ## @}
     ## \name Normalization
     ## @{
@@ -219,7 +219,7 @@ class PPIN_simulation_result:
     def get_normalization_values(self):
         st_normalization = self.get_normalization_values_for_direction('XP')
         ts_normalization = self.get_normalization_values_for_direction('PX')
-        
+
         normalization = pd.merge(
             st_normalization, ts_normalization,
             on='Target',
@@ -249,7 +249,7 @@ class PPIN_simulation_result:
         normalization_values = normalization_values.rename(columns={'Target': target_column})
         pairwise_scores = pd.merge(
             pairwise_hit_probabilities, normalization_values,
-            left_on=target_column, 
+            left_on=target_column,
             right_on=target_column
             )
         pairwise_scores['Score'] = pairwise_scores['Hit Probability'] / pairwise_scores['Centrality']
@@ -351,7 +351,7 @@ class PPIN_simulation:
         self.results = PPIN_simulation_result(self.output_path, self.simulation_input)
 
         self.verbose = False
-    
+
     ## @}
     ## \name First Step: Generate Markov Chains
     ## @{
@@ -375,14 +375,14 @@ class PPIN_simulation:
             self.simulation_input.restart_probability,
             self.output_path,
             self.simulation_input.restart_probability)
-        
+
         print('\n\nGenerating Markov Chains (one for each source)...')
         print('\tPPIN = %s\n\tSOURCES = %s\n\tTARGETS = %s\n\tr = %.2f' %\
             (Path(self.simulation_input.ppin_file_path).resolve().stem,
                 Path(sources).resolve().stem,
                 Path(targets).resolve().stem,
                 self.simulation_input.restart_probability))
-        
+
         if self.verbose:
             print('\tcmd=%s' % cmd)
         os.system(cmd)
@@ -403,7 +403,7 @@ class PPIN_simulation:
     ## @}
     ## \name Step 2: Calculate Hit Probabilities
     ## @{
-    
+
     ## Calculate the hit probabilities for the given direction
     def calculate_hit_probabilities_for_direction(self, direction):
         assert direction in ['XP', 'PX'], 'Invalid direction %s' % direction
@@ -421,7 +421,7 @@ class PPIN_simulation:
                 self.output_path,
                 iodir
             )
-        
+
         print('\n\nCalculating Hit Probability Vectors...')
         print('\tPPIN = %s\n\tSOURCES = %s\n\tTARGETS = %s\n\tr = %.2f' %\
             (Path(self.simulation_input.ppin_file_path).resolve().stem,
@@ -458,7 +458,7 @@ class PPIN_simulation:
         # The calculation itself is done in the result object.
         # The alternative would be to calculate them in the
         # simulation, write them to disk, and in the result object
-        # only read them, but it's important to remember that the 
+        # only read them, but it's important to remember that the
         # score is a direct result of other calculated values.
         pairwise_scores = self.results.get_scores()
 

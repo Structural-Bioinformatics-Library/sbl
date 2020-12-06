@@ -16,14 +16,6 @@ import matplotlib.image as mplimg
 
 
 
-#i################################################################################
-##\sbl_add_package_main_class{MyModule, SBL::SBL_pytools::SBL_pytools ,
-##
-##  Find files, handle directories, display images, etc
-##
-## }
-#i################################################################################
-
 class SBL_pytools:
 
     @staticmethod

@@ -4,7 +4,7 @@ import requests
 
 ##\sbl_add_package_main_class{SBL_PPIN_gene_to_protein, SBL::SBL_PPIN_gene_to_protein::PPIN_Translations,
 ##                            Class containing the translations resulting from use of SBL::SBL_PPIN_gene_to_protein::PPIN_GeneProteinTranslator,
-##                            Class containing the translations resulting from use of SBL::SBL_PPIN_gene_to_protein::PPIN_GeneProteinTranslator as dictionaries with source identifiers as keys and translations as items\, split in successful translations\, ambiguous translations\, and failed translations,
+##                            Class containing the translations resulting from use of SBL::SBL_PPIN_gene_to_protein::PPIN_GeneProteinTranslator as dictionaries with source identifiers as keys and translations as items\, split in successful translations\, ambiguous translations\, and failed translations.
 ##}
 class PPIN_Translations:
 
@@ -14,7 +14,7 @@ class PPIN_Translations:
     ## Default constructor
     def __init__(self, translations_dict):
         self.successful, self.ambiguous, self.failed = self.successful_ambiguous_failed_split(translations_dict)
-    
+
     ## @}
     ## \name Internal Methods
     ## @{
@@ -33,7 +33,7 @@ class PPIN_Translations:
                 successful_translations_dict[source] = translations_dict[source][0]
 
         return (successful_translations_dict, ambiguous_translations_dict, failed_translations_dict)
-    
+
     ## @}
     ## \name Agregation Methods
     ## @{
@@ -49,7 +49,7 @@ class PPIN_Translations:
         print('\t%s successfully translated' % total_successful)
         print('\t%s ambiguously translated' % total_ambiguous)
         print('\t%s unable to be translated' % total_failed)
-    
+
     ## @}
     ## \name Getters
     ## @{
@@ -79,7 +79,7 @@ class PPIN_Translations:
             str_representation += '\t' + source + '\n'
 
         return str_representation
-    
+
     ## @}
 
 ##\sbl_add_package_main_class{SBL_PPIN_gene_to_protein, SBL::SBL_PPIN_gene_to_protein::PPIN_GeneProteinTranslator,
