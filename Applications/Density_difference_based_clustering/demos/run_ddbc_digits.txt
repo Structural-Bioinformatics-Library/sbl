@@ -1,6 +1,6 @@
 sbl-ddbc-step-1-discrepancy.py -f data/mnist368_100_500_1000_X.dat  -g data/mnist368_1000_500_100_Y.dat   --theta0 0.5  --kofn-power  0.66 -B 1 --directory results
 
-sbl-ddbc-disc-based-colored-embedding.py -f results/mnist368_100_500_1000_X_mnist368_1000_500_100_Y 
+sbl-ddbc-2D-colored-colored-embedding.py -f results/mnist368_100_500_1000_X_mnist368_1000_500_100_Y 
 
 sbl-ddbc-step-2-clustering.py -p results/mnist368_100_500_1000_X_mnist368_1000_500_100_Y.pointsWdim -w results/mnist368_100_500_1000_X_mnist368_1000_500_100_Y.heightDiv -n 30 -P --rho 0.1 --deltamax 0.34 -d results -o mnist368_100_500_1000_X_mnist368_1000_500_100_Y -v 
 

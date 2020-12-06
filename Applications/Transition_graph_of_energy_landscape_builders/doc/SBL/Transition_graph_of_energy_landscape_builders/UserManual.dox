@@ -65,11 +65,14 @@ is stored in the edges joining local minima.
 \section sec-Transition_graph_of_energy_landscape_builders-prereqs Prerequisites
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-<p> We first recall the following two definitions (details  \ref def-transition-graph)):
-\sbl_begin{definition}
-A <em>transition graph</em> is  a graph such that (i) nodes are local minima and saddle points,
-and (ii) an edge connects one local minimum and one saddle.
-A <em> compressed transition graph</em> is a graph in which the two edges emanating from a saddle have been merged.
+<p> We first recall the following two definitions (details \ref
+def-transition-graph)): 
+
+\sbl_begin{definition} A <em>transition
+graph</em> is a graph such that (i) nodes are local minima and saddle
+points, and (ii) an edge connects one local minimum and one saddle.
+A <em> compressed transition graph</em> is a graph in which the two
+edges emanating from a saddle have been merged.  
 \sbl_end{definition}
 
 <p> The construction of the transition graph also output a weight for
@@ -101,14 +104,26 @@ with open(sys.argv[1]) as fp:
 <p> <b> TG built from sample points.</b>  The weight of a local
 minimum is the fraction of samples in the basin of the local minimum.
 
+
+
+In that case, the user must specify energies only -- since weights are
+computed from the fraction of samples in a basin.
+
 \sbl_begin{remark}
 Ideally, one may compute the weight of a basin by computing the partition function restricted
 to this basin. This task requires the calculation of density of states, which is beyond this
 application.
 \sbl_end{remark}
 
-In that case, the user must specify energies only -- since weights are
-computed from the fraction of samples in a basin.
+\sbl_begin{remark}
+Applications from this package return of partition of the input into stable manifolds associated with
+local minima, see below.
+The two options just discussed (TG from sample points, TG from DB of critical points)
+call for one comment concerning the partition reported, which may or may not involve
+the stable manifold of saddle points.
+The reader is referred to  section \ref sec-mtba-msw-opts for more details on
+these two options. Also check the --skip-saddle-SM option of the applications in this package.
+\sbl_end{remark}
 
 \section sec-Transition_graph_of_energy_landscape_builders-using-database  Using sbl-tg-builder-lrmsd.exe from a database of stationary points
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}

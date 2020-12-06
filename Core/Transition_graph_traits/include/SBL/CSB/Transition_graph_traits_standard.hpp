@@ -20,6 +20,7 @@ namespace SBL
 
     template <class SampleRep, class SampleWeight, class VertexContainer, class EdgeContainer>  class T_Transition_graph_traits_standard;
 
+<<<<<<< HEAD
 /**
    \sbl_add_package_main_class{SBL::CSB::Transition_graph_traits, T_Transition_graph_traits_standard, TG representation with explicit storage of the saddles as vertices of the TG,
    
@@ -32,6 +33,10 @@ namespace SBL
    \tparam EdgeContainer
 }
 */
+=======
+    //! Standard means that the vertices are the minima and transitions, and the edges link minima to transitions    
+    //! Note that all methods are static -- no member data
+>>>>>>> origin/develop
     template <class SampleRep, class SampleWeight, class VertexContainer = boost::vecS, class EdgeContainer = boost::vecS>
     class T_Transition_graph_traits_standard
     {
@@ -41,7 +46,6 @@ namespace SBL
       typedef SampleWeight    Sample_weight;
       typedef VertexContainer Vertex_container;
       typedef EdgeContainer   Edge_container;
-
       typedef T_Transition_graph_traits_standard<SampleRep, SampleWeight, VertexContainer, EdgeContainer>            Self;
 
       enum Sample_type
@@ -88,6 +92,14 @@ namespace SBL
 
       static inline std::pair<Transition_state, bool> add_transition_state(Minimum u, Minimum v, Graph& G);
       static inline std::pair<Transition_state, bool> add_transition_state(Minimum u, Minimum v, SampleRep& sample, Graph& G);
+<<<<<<< HEAD
+=======
+
+      static inline unsigned num_minima(Graph& G);
+      static inline unsigned num_transition_states(Graph& G);
+
+      static inline bool remove_minimum(Minimum u, Graph& G);
+>>>>>>> origin/develop
       static inline bool remove_transition_state(Transition_state t, Graph& G);
       static inline unsigned num_transition_states(Graph& G);
 

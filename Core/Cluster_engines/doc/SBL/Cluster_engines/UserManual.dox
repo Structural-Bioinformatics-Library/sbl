@@ -96,6 +96,7 @@ the density of a vertex in the NNG; it is also a template parametrized
 by the type of NNG (which is defined internally to the clustering
 engine);</li>
 
+<p> Using these classes is especially easy, via the template class SBL::GT::T_Cluster_engine_workflow.
 
 \subsection sec-clusters-implementation-functionnality Functionnality
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -159,9 +160,18 @@ module for computing an input number of clusters using the default
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 This package offers programs for computing a clustering of a set of
-points in an Euclidean space, using k-means
-(sbl-cluster-k-means-euclid.exe) or the Morse theory based strategy
-(sbl-cluster-MTB-euclid.exe, aka Tomato). 
+points:
+
+\li k-means : sbl-cluster-k-means-euclid.exe  sbl-cluster-k-means-lrmsd.exe
+
+\li  the Morse theory based strategy: sbl-cluster-MTB-euclid.exe
+
+
+Note that a given executable is qualified by (i) a space and the associated distance, and 
+(ii) a method (k-means or Morse theory based).
+
+Using the aforementioned workflow mechanism, adding new variations is especially easy.
+
 
 \subsection sec-Cluster_engines-using-main-spec k-means: main specifications
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}

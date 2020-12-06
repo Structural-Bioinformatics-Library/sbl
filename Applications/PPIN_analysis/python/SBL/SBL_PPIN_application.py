@@ -8,7 +8,7 @@ from itertools import product
 
 ##\sbl_add_package_main_class{SBL_PPIN_application, SBL::SBL_PPIN_application::PPIN_application,
 ##                            Execution of simulations from inputs + generation of visualizations,
-##                            Execution of simulations parametrized by inputs (PPIN, set of experimental genes, set of pathway genes, set of pathway interactions, set of restart probabilities) and generation of the relevant visualizations for those simulations
+##                            Execution of simulations parametrized by inputs (PPIN\, set of experimental genes\, set of pathway genes\, set of pathway interactions\, set of restart probabilities) and generation of the relevant visualizations for those simulations
 ##}
 class PPIN_application:
 
@@ -77,7 +77,7 @@ class PPIN_application:
     def generate_markov_chains(self):
         for simulation in self.simulations:
             simulation.generate_markov_chains()
-    
+
     ## Runs the second step of the simulations: Calculating the hit probabilities for the markov chains generated in step 1
     def calculate_hit_probabilities(self):
         for simulation in self.simulations:
@@ -95,7 +95,7 @@ class PPIN_application:
 
         for simulation in self.simulations:
             simulation.run()
-    
+
     ## Returns one of the simulations from the PPIN, sources, and targets files, the pathways directory, and restart probability
     def get_simulation(self, ppin_file_path, sources_file_path, targets_file_path, pathways_dir_path, restart_probability):
         simulation_input = PPIN_simulation_input(
@@ -108,7 +108,7 @@ class PPIN_application:
 
         if simulation_input not in self.inputs:
             raise KeyError
-            
+
         # Here we can return a new instance of PPIN_simulation
         # because the simulation doesn't depend on internal state
         # since all the important files are saved to disk, or created from
@@ -122,7 +122,7 @@ class PPIN_application:
     ## @}
     ## \name Visualizations
     ## @{
-    
+
     ## Generates the gene score radar scatter plot
     def generate_gene_score_radar_scatter_plots(self, logFC_logCPM_file_path):
         for simulation in self.simulations:

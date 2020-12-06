@@ -79,11 +79,8 @@ namespace SBL
       typedef T_Morse_Smale_Witten_chain_complex_from_weighted_graph_builder<GraphType, GetWeight>          Self;
 
       typedef GraphType                                                                                     Graph;
-
       typedef boost::graph_traits<GraphType>                                                                Graph_traits;
-
       typedef typename Graph_traits::vertex_descriptor                                                      Vertex;
-
       typedef typename Graph_traits::edge_descriptor                                                        Edge;
 
       class Morse_function
@@ -92,7 +89,6 @@ namespace SBL
       public:
 
 	typedef typename GetWeight::value_type Point;
-	
 	typedef typename GetWeight::FT         FT;
 
       private:
@@ -120,11 +116,9 @@ namespace SBL
       };
 
       typedef T_Stable_manifold_as_list_traits<typename Morse_function::Point>                              Stable_manifold_traits;
-
       typedef T_Morse_Smale_Witten_chain_complex<Morse_function, Stable_manifold_traits>                    Morse_Smale_Witten_chain_complex;
 
     private:
-
       typedef typename Morse_Smale_Witten_chain_complex::Critical_vertex                                    Critical_vertex;
 
       //! \name Functors
@@ -133,7 +127,6 @@ namespace SBL
     public:  
 
       inline void operator()(const Graph& G, Morse_Smale_Witten_chain_complex& complex, const Morse_function& function)const;
-
       inline void operator()(const Graph& G, Morse_Smale_Witten_chain_complex& complex)const;
 
       //! @}
@@ -160,15 +153,11 @@ namespace SBL
 
     public:
 
-      typedef T_Morse_Smale_Witten_chain_complex_from_vertex_weighted_graph_builder<GraphType, 
-										    GetVertexWeight>        Self;
-
+      typedef T_Morse_Smale_Witten_chain_complex_from_vertex_weighted_graph_builder<GraphType,  GetVertexWeight>        Self;
       typedef GraphType                                                                                     Graph;
 
       typedef boost::graph_traits<GraphType>                                                                Graph_traits;
-
       typedef typename Graph_traits::vertex_descriptor                                                      Vertex;
-
       typedef typename Graph_traits::edge_descriptor                                                        Edge;
 
       class Morse_function
@@ -177,7 +166,6 @@ namespace SBL
       public:
 
 	typedef typename GetVertexWeight::value_type Point;
-	
 	typedef typename GetVertexWeight::FT         FT;
 
       private:
@@ -204,7 +192,6 @@ namespace SBL
       };
 
       typedef T_Stable_manifold_as_list_traits<typename Morse_function::Point>                              Stable_manifold_traits;
-
       typedef T_Morse_Smale_Witten_chain_complex<Morse_function, Stable_manifold_traits>                    Morse_Smale_Witten_chain_complex;
 
     private:
@@ -217,7 +204,6 @@ namespace SBL
     public:  
 
       inline void operator()(const Graph& G, Morse_Smale_Witten_chain_complex& complex, const Morse_function& function)const;
-
       inline void operator()(const Graph& G, Morse_Smale_Witten_chain_complex& complex)const;
 
       //! @}
