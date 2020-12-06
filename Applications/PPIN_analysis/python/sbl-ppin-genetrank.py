@@ -37,7 +37,7 @@ parser.add_argument("-t", "--targets", dest="ifn_targets", metavar="FILE", help=
 parser.add_argument("-o", "--odir", dest="odir_main", metavar="DIR", default=".", help="Output directory for step one")
 parser.add_argument("-r", "--restart-proba", dest="restart_proba", metavar="N", nargs="+", type=float,  default=[0.3], help="Restart proba for the markov chain")
 
-parser.add_argument("-T", "--time-to-hit", dest="time_to_hit", action="store_true", default=False, help="Compute ave hitting times")
+parser.add_argument("-T", "--time-to-hit", dest="time_to_hit", action="store_true", default=False, help="Compute average hitting times")
 
 parser.add_argument("-v", "--verbose", action="store_true", dest="verbose", default=False, help="Turn on verbose output")
 
