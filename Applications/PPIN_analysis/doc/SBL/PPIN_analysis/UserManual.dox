@@ -7,482 +7,283 @@
 
 \sbl_add_logo_legend{PPIN_analysis}
 
-\sbl_add_authors{F. Cazals and A. Jean-Marie and D. Mazauric and J. Roux and G. Sales Santa Cruz}
+\sbl_add_authors{A. Sales-de-Queiroz and G. Sales Santa Cruz  and A. Jean-Marie and  D. Mazauric and  J. Roux and F. Cazals}
 
 \tableofcontents
 
 
-\section sec-PPIN_analysis-goals  Goals: proximity between two nodes sets in a PPIN
+\section sec-genetrank-goals  Goals
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+<p><b> Single cell RNA sequencing.</b>  Single cell RNA
+sequencing (scRNAseq) consists of (i) dissociating cells in a tissue,
+(ii) performing cell isolation, (iii) extracting mRNA and amplifying
+them, and (iv) counting the number of transcripts on a per gene basis.
 
-A central problem in the omics era is to bridge the gap between
-genes/proteins over-expressed in some conditions (call them S as
-sources), and proteins known to be involved in a specific pathway
-(call them T as targets).
+Ideally, scRNAseq allows one to bridge the gap between expression
+profiles a single cell phenotypes. This endeavor is however especially
+challenging for two main reasons; first, the cells processed may
+occupy a wide variety of cell states; second, the low mRNA counts on
+a per cell basis are such that a number of genes may be missed -- the
+drop-out phenomenon.
 
-Due to the scarcity of biology knowledge, the sets S and T may be
-disjoint.
+A classical analysis performed on scRNAseq is the identification of
+deferentially expressed genes. A number of different techniques have
+been developed for it, see \cite wang2019comparative.
 
-To connect S and T, we assume a protein-protein interaction network
-(PPIN) whose vertices are the individual molecules, and whose edges
-represent pairwise interactions.  This graph is formally denoted
-\eql{ G = (\VG{G}, \EG{G})} .
+<p><b> \latex{\genetrank}.</b>
+A complementary type of analysis ambitions to understand which DE genes
+interact with a specific molecular pathway, e.g. that of apoptosis. More specifically,
+consider the following triple:
 
+\li A set of genes \eql{X}, possibly produced by a  single-cell
+  differential expression analysis.
 
+\li A second set of genes \eql{P} involved in a specific pathway accounting for a
+phenotype
 
+\li A  protein interaction network (PPIN) containing the
+genes from \eql{X} and \eql{P} as nodes.
+\end{itemize}
 
-Using this formalism, this package determines the proximity of nodes
-in S and T by analyzing paths of G joining these nodes.  Paths are
-encoded using a Markov chain on the PPIN.  Recall that the <em>
-steady state (or stationary) distribution </em> of a Markov chain is the probability
-distribution (for vertices) which remains unchanged when iterated.
+In this work, we address the problem of prioritizing the genes in \eql{X}
+given the genes in \eql{P}, to single out those genes having a higher
+likelihood to regulate the pathway of interest.
 
-
-Paths are analyzed using a random walk with restart model -- see
-below, the output is qualified as follows:
-
-\sbl_begin{definition}
-Hitting probability: the probability to join \eql{s\in S} to \eql{t\in T}, for
-all pairs of nodes in \eql{S\times T}.
- <!-- in the stationary distribution. -->
-\sbl_end{definition}
-
-\sbl_begin{definition}
-Hit vector: for  a node \eql{s\in S}, the hit vector
-H_{s} is the vector of the hitting probability for nodes in s to T.
-\sbl_end{definition}
-
-To remove bias to be discussed later, we introduce
- normalized probabilities, which we call scores:
-
-\sbl_begin{definition}
-Hit score: the vector of normalized probability.
-\sbl_end{definition}
-Due to the normalization, note that scores do not add up to one for a given source.
+The tool developed to do so is called \genetrank, is based on the
+theory of random walk in graphs, and Markov chains.
 
 
-\section sec-PPIN_analysis-using-prereqs Pre-requisites
+\section sec-genetrank-prereqs Prerequisites
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-
-In the following, we adapt this framework to our setting to handle the
-sets S and T.
-
+In the following, we provide an intuitive presentation of \genetrank,
+and refer the reader/user to \cite{sales2021gene} for the details.
 
 
-\subsection sec-ppin-st-rw Random walk and Markov chain
+\subsection subsec-genetrank-model Model and directions X to P versus P to X
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\subsubsection sec-ppin-st-rw-gen General random walk
+We consider a PPIN whose vertices are the individual molecules, and
+whose edges represent pairwise interactions.  Such a network is
+modeled by a vertex-weighted edge-weighted directed graph 
+\eql{G = (V,E)}. The vertices of the graph are denoted \eql{\{ v_1, \dots, v_n\}}.
+(Nb: The weights are used to define Markov models, see below.)
+
+To present the formalism, the two sets of nodes are denoted \eql{S} and
+\eql{T}, which allows us to consider two instantiations:
+
+\li \eql{\stdirxp}: \eql{(S=X, T=P)}: focus on paths starting at $X$ and ending in $P$
+\li \eql{\stdirpx}: \eql{(S=P, T=X)}: focus on paths starting at $P$ and ending in $X$.
+
+
+\subsection subsec-genetrank-RW Random walks with restarts and Markov chains
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Consider:
+
+\li A set of source vertices \eql{S\subset V},
+\li A subset \eql{S'\subseteq S},
+\li A target set \eql{T = \{t_{1}, \ldots, t_{k}\} \subset V}, with \eql{T\cap S = \emptyset}.
+
+
+We assume that the reader/user if acquainted with the following concepts, see e.g.
+\cite blum2020foundationsdatascience :
+
+
+<b> Random walk (RW) on a graph:</b> a sequence of vertices generated by
+  iteratively visiting a neighbor of the current vertex.  The choice
+  of the next vertex is carried at random using a probability
+  distribution on the neighbors of the current vertex.
+
+<b>  RW with restart (RWR):</b> a RW such that once in a while, one restarts from a node amidst
+a specified set \eql{S'}. When \eql{\size{S'}=1}, one restarts to a single vertex.
+The restart rate is denoted \eql{r}.
+
+<b>\item Absorbing node: </b> a node which is never exited once reached.
+
+Random walks on graphs are best studied using the framework of Markov
+chains. Recall that a Markov chain is  a stochastic processes visiting {\em states}. In our case,
+the states are the nodes of the graph, and the transition
+probabilities are encoded in a {\em transition matrix}, whose non null entries correspond
+to the edges \eql{E} of the graph \eql{G}.
+
+In the context of gene ranking, the rationale for using RWR is as follows:
+
+\li  RW: a strategy to exploit all paths joining any two nodes, rather than the shortest path.
+
+\li  RWR: a strategy to avoid getting lost {\em too far away} in the
+  PPIN, by returning to nodes of interest once in a while.  This
+  strategy also allows setting a {\em soft} limit on the length of the
+  walk.
+
+\li  Absorbing node/state:  a state in \eql{T}, which are the endpoints of the RWR.
+
+
+\subsection subsec-genetrank-scores  Scores and symmetry
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
-<!-- \li \eql{P_{t}}: the probability vector for each state in t_th iteration, -->
-<!-- \li \eql{r}: the restart coefficient, -->
-<!-- \li \eql{M}: the transition matrix. -->
+<p> <b> Hit vectors and hit scores.</b> 
+After a number of steps of the random walk:
 
-<!-- The random walk with restart is defined by -->
-<!-- \f{equation}{ -->
-<!-- P_{t+1} = (1 - r)*M*P_{t} + r*P_{0}. -->
-<!-- \f} -->
-
-In the following, we define a random walk on the graph \eql{G}, using sets S and T.
-
-The focus on states in S is handled via one random walk for each state
-in S.  This specific random walk uses restart, a general strategy to
-assess the proximity of two nodes in large graphs \cite tong2006fast.
-
-The focus on states in T will be handled using the following notion:
-\sbl_begin{definition}
-A state is termed absorbing if once reached by the random walk, it is never exited.
+\sbl_begin{definition}(State distribution) Consider an initial
+distribution uniform in the set \eql{S'}.  Given any \eql{r \in [0,1)}
+and any \eql{S' \subseteq S}, the state distribution at each step
+\eql{i \geq 0} is denoted
+\f{equation}{
+\grwsd[M^{r}_{S'}]^{i} =  (\grwsd[M^{r}_{S'}]^{i}(v_{1}),\dots,\grwsd[M^{r}_{S'}]^{i}(v_{n})),
+\f}
+with  \eql{\grwsd[M^{r}_{S'}]^{0}(u) = 0} for every \eql{u \notin S'} and
+\eql{\grwsd[M^{r}_{S'}]^{0}(u) = \frac{1}{|S'|}} for every \eql{u \in S'}.
 \sbl_end{definition}
 
-<p><b>General Markov chain.</b></p> We shall need the following notions and notations.
+Under suitable hypothesis, the previous quantities admit a limit when
+\eql{i \rightarrow \infty}. Dropping the superscript in \eql{\pi^i}, and focusing on
+the target set \eql{T = \{t_{1}, \ldots, t_{k}\} }, we define:
 
-Graph:
-\li Graph \eql{ G = (\VG{G}, \EG{G})}
-\li Source vertices: \eql{S}
-\li Target vertices: \eql{T}
+\sbl_begin{definition}(hit vectors)
+Given any \eql{r \in [0,1)} and any \eql{S' \subseteq S}, the hit vector
+\eql{\grwsd[M^{r}_{S'}] = (\grwsd[M^{r}_{S'}](t_{1}),\dots,\grwsd[M^{r}_{S'}](t_{k}))}  
+is composed of the hitting probability for states of \eql{T}.
+\sbl_end{definition}
 
-Markov chain:
-\li Transition matrix \eql{M}: \eql{M(i,j)} represents the probability
-of leaving from state i and arriving in state j
+Note that in the previous definition, \eql{M^{r}_{S'}} stands for the transition matrix
+of the Markov chain with restart \eql{S'}.
 
-\li Restart factor: \eql{r\in [0,1]}
+There are two cases of particular interest:
 
-<p><b> Transition matrix \eql{M}.</b></p> In the following,
-the star sign (*) refers to any index. We define
-a transition matrix \eql{M} for graph \eql{G} as follows:
+\li The construction can be used with \eql{r=0}, i.e. no restart. In that
+case, there is no restart.
 
-\li Intialize matrix \eql{M} as follows:
+\li Restart to a single vertex i.e. \eql{S' = \{ s\} }. In that case, we
+abuse the notation writing \eql{M^{r}_{s}} instead of \eql{M^{r}_{\{s\}}}.
+
+\li The construction can also be used without any absorbing state.
+  In that case, the random walk proceeds until its co-called 
+<em>stationary distribution</em> -- which exists under suitable
+  hypothesis.  The stationary probability of a particular node of the
+  graph \eql{t\in V} is denoted for \eql{\grwsd[M]{t}}.  This is a measure of
+  the <em> centrality</em> of node \eql{t}: intuitively, nodes which are
+  easily accessible from many others will have a large stationary
+  probability.
+
+Finally, we define the hit score, based on the hit probability, and
+the centrality of a node measured by \eql{\grwsd[M]{t}} :
+
+\anchor def-hit-score
+\sbl_begin{definition}(hit score)
+Given \eql{r \in [0,1]},  define the score from \eql{s} to \eql{t} as
+\anchor eq-scoredir
 \f{equation}{
-M(i,j) =
-\begin{cases}
-1 \text{ and } M(j,i) = 1 \text{ if } (i,j)\in \EG{G},\\
-0 \text{ otherwise.}
-\end{cases}
+\scoredir{s}{t} = \grwsd[M^{r}_s]{t} /  \grwsd[M]{t}.
 \f}
+The  <em>  hit score vector</em> associated with each source \eql{s \in S} is 
+\eql{(\scoredir{s}{t_1}, \dots,  \scoredir{s}{t_k})}.
+\sbl_end{definition}
 
+<p><b> Instances (PPIN, \eql{X}, \eql{P}).</b>
+It is clear that using a different PPIN, a different experimental gene
+set \eql{X} or a different pathway gene set \eql{P} will affect the score
+\eql{\scoredir{x}{p}} for a given pair \eql{(x, p)}. In order to make it
+clearer we define an instance of execution as the triplet 
+\eql{I = (PPIN, X, P)}, and we refer to the score obtained under this instance as
+\eql{\scoredirI{I}{x}{p}}.  However, for the sake of conciseness, we
+simply denote this score \eql{\scoredir{x}{p}}.
 
-\li Update matrix \eql{ M} to account for absorbing states:
-\f{equation}{
-\forall t \in T: M(t,j) =
-\begin{cases}
-1 \text{ and } j=t,\\
-0 \text{ otherwise.}
-\end{cases}
-\f}
+<p><b> Symmetry.</b>
+To analyse the (lack of) symmetry between paths joining \eql{X} and
+\eql{P} and vice-versa, we apply the previous model to two settings:
 
-\li Make matrix \eql{M} row stochastic -- via the proper normalization.
+\li \eql{\stdirxp : (S=X, T=P)}
+\li \eql{\stdirpx : (S=P, T=X)}
 
-
-Matrix \eql{M} yields the following steady state distribution:
-\f{equation}{
-\grwsd[M] \in \mathbb{R}^n : \grwsd[M] = (\dots, \grwsd[M]{v},\dots), v\in \VG{G}
-\f}
-
-Note that
-\f{equation}{
-\grwsd[M] M = \grwsd[M].
-\f}
-
-\subsubsection sec-ppin-st-rw-restart Random walk with restart for each source
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-A random walk with restart is defined for each source, based on two conditions:
-
-\li For each vertex which is not a target: move back to source \eql{s}
-\li For each vertex which is a target:  stay there.
-
-More formally, the associated transition matrix \eql{M'_s} reads as:
+We also consider the following score ratios:
+\anchor eq-scoreratmin-max
 \f{align}{
-\forall v\in \VG{G}\backslash T: & M'_s(v, s) =1\\
-\forall v\in T: & M'_s(v,v) = 1.
+\scorerat{x}{p} &= \frac{\scoredir{x}{p}} {\scoredir{p}{x}},\\
+\scoreratmin{x}{p} &= \min( \scorerat{x}{p},  \scorerat{p}{x}),\\
+\scoreratmax{x}{p} &= \max( \scorerat{x}{p},  \scorerat{p}{x}).
 \f}
 
-Using the two matrices \eql{M} and \eql{M'_s}, we finally define the
-transition matrix of the random walk associated with the source
-\eql{s}:
-\f{equation}{
-M_s = (1-r) M + r M'_s
-\f}
-
-
-Matrix \eql{M_s} yields the following steady state distribution:
-\f{equation}{
-\grwsd[M_s] \in \mathbb{R}^n : \grwsd[M_s] =
- (\dots, \grwsd[M_s]{v},\dots), v\in \VG{G}
-\f}
-
-\sbl_begin{remark}
-<a HREF="https://people.cs.umass.edu/~mcgregor/240S17/lec15.pdf"> Steady state theorem</a>
-Let Pi_t be the distribution in the moment t and Pi* be the steady state distribution, then:
-If a Markov Chain is aperiodic and irreducible then there exists a distribution Pi* such that Pi_t approaches Pi*
-Note that, after encoding the PPIN into a transition matrix and creating the absorbing states the stationary distribution is no longer the same for every initial state.
-\sbl_end{remark}
-
-\sbl_begin{remark}
-Comment on the hitting times
-\sbl_end{remark}
-
-
-\subsubsection sec-ppin-st-rw-hit-scores Hit vectors and scores
+\subsection subsec-genetrank-radars Graphical representations
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
-We now formally define the hit vector  associated with a source vertex:
-\sbl_begin{definition}
-The hit vector  \eql{\grwHitVec[s]} associated with each source \eql{s\in S} is defined by:
-\f{equation}{
-\forall s\in S, \grwHitVec[s] \in \mathbb{R}^{\size{T}};
-\forall t\in T: \grwHitVec[s]{t} = \grwsd[M_s]{t}
-\f}
-\sbl_end{definition}
-Finally, we renormalize the hit vectors with the stationary distribution:
+<p><b> Expression levels and fold-changes for genes in \eql{X}, MA plots.</b>
+Two important quantities in transcriptomics are the expression level
+(mRNA count), and the expression changes, respectively denoted
+\eql{\logCount} and \eql{\logXChange} on a logarithmic scale.
 
-\sbl_begin{definition}
-The hit score \eql{\grwScoreVec[s]} associated with each source \eql{s\in S} is defined by:
-\f{equation}{
-\forall s\in S, \grwScoreVec[s] \in \mathbb{R}^{\size{T}};
-\forall t\in T: \grwScoreVec[s]{t} = \grwsd[M_s]{t} /  \grwsd[M]{t}.
-\f}
-\sbl_end{definition}
+The associated scatter plot is often called a <a HREF="https://en.wikipedia.org/wiki/MA_plot"> MA plot</a>
 
 
-\todo{fc: see remark by Alain; proxy for def 1 and 2}
+<p><b> Score radar (scatter) plots.</b>  The difficulty in
+working with values \eql{\logCount(x), \logXChange(x)} for \eql{x\in X} is
+that all pairs \eql{(x,p)} get mapped onto the same point.  To get around
+this difficulty, we associate a {\em radar plot} with each point 
+\eql{x\in X}, yielding an overall score radar scatter plot. Each {\em gene score
+  radar plot} is defined as follows:
 
 
-\section sec-PPIN_analysis-using Using PPIN_analysis to perform  Source-Target interpolations
+\li The background of the gene radar plot is colored using a heat
+  map indexed on the largest (\eql{\stdir{X}{P}} or \eql{\stdir{P}{X}}) score observed for that
+  gene. This background color makes it easy to spot the individual
+  radar plots with high scores.
+
+\li  The gene radar plot has a number of spokes equal to the top \eql{k}
+  (user defined) scores.
+
+\li  On each spoke, two values are found, namely the scores  \eql{\scoredir{x}{p}} 
+and \eql{\scoredir{p}{x}}.
+
+\li  Finally, the radar plot title is set set to the gene name
+  accompanied by the interval of scores (log scale).
+
+<p><b> Symmetry radar (scatter) plots.</b>
+Defined as above, except that we only represent \eql{\scoreratmin{x}{p}}
+(Eq. \ref{eq:scoreratmin-max}), using different symbols to
+differentiate the two directions: a bullet for \eql{\stdir{X}{P}}, and a cross for
+\eql{\stdir{P}{X}}.
+
+
+<p><b> Symmetry radar (scatter) plots.}
+Defined as above, except that we only represent \eql{\scoreratmin{x}{p}}
+(Eq. \ref{eq:scoreratmin-max}), using different symbols to
+differentiate the two directions: a bullet for \eql{\stdir{X}{P}}, and a cross for
+\eql{\stdir{P}{X}}.
+
+
+
+\section sec-genetrank-using Using genetrank
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\subsection sec-ppin-st-ts Sources, targets, and vice versa
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-Given a set of sources and a set of targets, the targets may also
-considered as sources and the sources as targets.
-
-The generation of stationary distributions thus admits three modes:
-
-\li ST: sources as sources and targets as targets.
-
-\li TS: sources as targets and targets as sources.
-
-\li ST-TS: calculations are carried out both ways.
-
-The python script (see below) manages these modes, and in the results
-are found in a directory whose names indicates which files contains
-the sources and the targets.
-
-\subsection sec-ppin-st-data-formats PPIN and proteins
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-<p><b> Input: PPIN graph.</b></p>
-There exists several PPIN, including:
-
-<ol>
-
-<li> <a HREF="https://mint.bio.uniroma2.it"> The Molecular INTeraction Database (MINT)</a>
-<ol>
-<li>Pros:</li>
-\li Active IMEx (International Molecular Exchange Consortium) partner
-\li Supports PSI (Protein Standard Initiative)
-\li Only protein-protein interactions
-\li Manually verified from literature
-<li>Cons:</li>
-</ol>
-\li Fewer human proteins and interactions than the average
-</li>
-
-<li><a HREF="http://www.hprd.org/"> Human Protein Reference Database (HPRD)</a>
-<ol>
-<li>Pros:</li>
-\li Only human proteins
-\li Manually curated from literature
-\li Only protein-protein interactions
-<li>Cons:</li>
-\li last update in Apr 2010
-</ol>
-</li>
-
-<li><a HREF="https://www.uniprot.org/database/DB-0016"> Database of Interacting Proteins (DIP)</a>
-<ol>
-<li>Pros:</li>
-\li Only protein-protein interactions
-<li>Cons:</li>
-\li Retrieve data from other databases
-</ol>
-</li>
-
-<li><a HREF="https://www.ebi.ac.uk/intact/"> IntAct Molecular Interaction (IntAct)</a>
-<ol>
-<li>Pros:</li>
-\li Contains more molecules and interaction than the average
-<li>Cons:</li>
-\li Contains molecules other than proteins
-\li Interactions between mixed molecules
-\li Direct and undirected interactions
-</ol>
-</li>
-
-
-</ol>
-
-
-In the following, we convert them to the following custom file format:
-
-\li Edges: pairs of strings identifying the interacting molecules.
-\li Vertices: strings involved in edges. (NB: that is, vertices are not explicitly listed.)
-
-The following example, a subset of the MINT PPIN,
-uses strings corresponding to
-<a HREF="https://www.uniprot.org/help/uniprotkb"> UniProtKB </a>
-identifiers (Universal Protein Resource Knowledge Base):
-
-\verbatim
-dulfer-fcazals> more demos/data/MINT-ppin-human-july-2019.in
-Q72547 Q72547
-Q90VU7 Q900A7
-Q2Q067 Q13015
-Q2Q067 Q15287
-...
-\endverbatim
-
-<p><b> Input: Source proteins. </b></p> \li Format: List of protein
-names complying with the convention used on the PPIN graph file.
-
-\li Example: file data/proteins-sources-example-5-entries.in
-
-\verbatim
-O00429
-P13196
-O15304
-P30050
-P38919
-\endverbatim
-
-
-<p><b> Input: Target proteins.</b></p> Format identical to source proteins.
-
-
-
-\subsection sec-ppin-st-step-one Step 1: Markov chain transition matrix
+\subsection sec-genetrank-using-main-spec Main specifications
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
-
-<p><b> Output.</b></p>
-
-Markov transition matrices: one global + one for each source (has the
-restart feature to keep the absorbing state for each target)
-
-\li mcr_700.mcl:  Markov chain with restart for source with index 700
-
-<p><b> Main options.</b></p>
-\sbl_begin{options}
-\sbl_program_options_header{sbl-ppin-st-Markov-transition-matrix.exe}
-\sbl_program_option{-g, File for the graph}
-\sbl_program_option{-s, File for the sources}
-\sbl_program_option{-t, File for the targets}
-\sbl_program_option{-o,  Output directory}
-\sbl_end{options}
-
-<p><b> Example command line.</b></p>
-
-\verbatim
-sbl-ppin-st-Markov-transition-matrix.exe  -g data/MINT-ppin-human-july-2019.in  -s data/proteins-sources-example-5-entries.in  -t data/proteins-targets-apoptosis-10-entries.in  -r 0.3 -o test5s
-\endverbatim
-
-
-\subsection sec-ppin-st-step-two Step 2. stationary distribution with restart
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-
-<p><b> Input.</b></p>
-Markov chain transition matrix.
-
-<p><b> Output.</b></p>
-
-\li normalization-distribution.txt: see definition above. Example:
-\verbatim
-dulfer-fcazals> head -5 normalization-distribution.txt
-440     0.02269822
-576     0.00764953
-720     0.01721876
-744     0.01776251
-887     0.00182358
-\endverbatim
-
-\li hit-vectors.txt: see definition above. Example:
-
-\verbatim
-dulfer-fcazals> head -5 hit-vectors.txt
-700     440     0.01581263
-700     576     0.00858305
-700     720     0.00908938
-700     744     0.00671175
-700     887     0.00066808
-\endverbatim
-
-
-<p><b> Main options.</b></p>
-\sbl_begin{options}
-\sbl_program_options_header{sbl-ppin-st-Markov-transition-matrix.exe}
-\sbl_program_option{-i, Directory containing the input files}
-\sbl_program_option{-o, Directory to place the output files}
-\sbl_end{options}
-
-
-<p><b> Example command line.</b></p>
-
-\verbatim
-sbl-ppin-st-hit-vectors.exe -i test5s/MINT-ppin-human-july-2019_proteins-sources-example-5-entries_proteins-targets-apoptosis-10-entries_r0.30 -o test5s/MINT-ppin-human-july-2019_proteins-sources-example-5-entries_proteins-targets-apoptosis-10-entries_r0.30 | grep -i status
-\endverbatim
-
-\subsection sec-ppin-st-step-three Step 3: Analysis
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-<p><b> Input.</b> Files generated at step 2.
-</p>
-
-<p><b> Output: data files.</b></p>
-
-\li hit-scores-all-sorted.txt
-\li hit-probabilities-all-sorted.txt
-
-
-<p><b> Output: plots.</b></p>
-
-\li hit-vectors-cumulated.png: the normalization vector curve.  Plot
-of hit vector values cumulated for the set of target S=V[G] minus T.
-
-\li hit-probability-vectors.png: hit vector of probabilities for vertices in S.
-One curve with t vertices for each source.
-
-\li hit-score-vectors.png: hit vector of scores for vertices in S.
-One curve with t vertices for each source.
-
-\li hit-scores-all-sorted.png: plot of the second data file, ie
-normalized, by decreasing value (S x T values) one score for each pair
-(s,t).
-
-<p><b> Options.</b></p>
-
-<p><b> Example command line.</b></p>
-
-
-\verbatim
-sbl-ppin-st-interpolation-visu.py -i test5s/MINT-ppin-human-july-2019_proteins-sources-example-5-entries_proteins-targets-apoptosis-10-entries_r0.30 -o test5s/MINT-ppin-human-july-2019_proteins-sources-example-5-entries_proteins-targets-apoptosis-10-entries_r0.30
-\endverbatim
-
-
-\subsection sec-ppin-st-python-script Python script
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-The python script sbl-ppin-st-interpolation.py  can also  be used to run the previous
-steps independently:
-
-\verbatim
-# Step 1
-sbl-ppin-st-interpolation.py -g data/MINT-ppin-human-july-2019.in -s data/proteins-sources-example-5-entries.in -t data/proteins-targets-apoptosis-10-entries.in -r 0.3 -o test5s -1 -v
-
-# Step 2
-sbl-ppin-st-interpolation.py -g data/MINT-ppin-human-july-2019.in -s data/proteins-sources-example-5-entries.in -t data/proteins-targets-apoptosis-10-entries.in -r 0.3 -o test5s -2 -v
-
-# Step 3
-sbl-ppin-st-interpolation.py -g data/MINT-ppin-human-july-2019.in -s data/proteins-sources-example-5-entries.in -t data/proteins-targets-apoptosis-10-entries.in -r 0.3 -o test5s -3 -v
-\endverbatim
-
-To perform all steps, just run:
-\verbatim
-sbl-ppin-st-interpolation.py -g data/MINT-ppin-human-july-2019.in -s data/proteins-sources-example-5-entries.in -t data/proteins-targets-apoptosis-10-entries.in -r 0.3 -o test5s -1 -2 -3 -v
-\endverbatim
-
-
-\sbl_begin{remark}
-The python script also contains an option <em>mode</em>, to specify which mode (ST, TS, ST-TS)
-should be used.
-\sbl_end{remark}
-
-
-\section sec-PPIN_analysis-plugins  Visualization, Plugins, GUIs
+\section sec-genetrank-plugins Visualization, Plugins, GUIs
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-None.
-
-\section sec-PPIN_analysis-algos   Algorithms and Methods
+\section sec-genetrank-algos Algorithms and Methods
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-<p><b> Step 1.</b></p> See  \cite  jean2016marmotecore and references therein.
-
-\section sec-PPIN_analysis-code  Programmer's Workflow
+\section sec-genetrank-code Programmer's Workflow
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-As explained below, the workflow invovles three steps implemented by the following programs:
+\subsection sec-genetrank-code-prereqs Pre-requisites
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\li sbl-ppin-st-Markov-transition-matrix.exe
-\li sbl-ppin-st-hit-vectors.exe
-\li sbl-ppin-st-interpolation-visu.py
+\subsection sec-genetrank-code-workflow The Workflow Class
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\subsection sec-genetrank-code-traits The Traits Class
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+See the following jupyter notebook:
+
+
+
 
 \section sec-PPIN_analysis-depend  External dependencies
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}

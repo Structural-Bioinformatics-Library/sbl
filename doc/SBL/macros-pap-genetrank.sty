@@ -1,0 +1,130 @@
+
+
+
+
+%% Project Random walks - project PPI
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+\newcommand{\edgeR}{\codecx{edgeR}}
+\newcommand{\fateseq}{\codecx{fate-seq}}
+\newcommand{\geneprio}{\codecx{geneNetRank}}
+\newcommand{\genetrank}{\codecx{geNEtRank}}
+
+\newcommand{\stdir}[2]{#1 \rightsquigarrow #2}
+\newcommand{\stdirst}{\stdir{S}{T}}
+\newcommand{\stdirts}{\stdir{T}{S}}
+\newcommand{\stdirxp}{\stdir{X}{P}}
+\newcommand{\stdirpx}{\stdir{P}{X}}
+
+
+
+%% default is no norm: opt-mandatory as []{}
+% O{} : opt arg passed as [], with defaul value  nothing
+% g: opt arg passed with {} ... no default since If tested
+%% graph random walk stationary distribution
+\NewDocumentCommand\grwsd{O{} g}{%
+\pi
+\IfValueTF{#1}{_{#1}}{}
+\IfValueTF{#2}{(#2)}{}
+}
+%\newcommand{\grwncoeff}[1]{N(#1)}
+
+% source hit vector
+\NewDocumentCommand\grwHitVec{O{} g}{%
+H
+\IfValueTF{#1}{_{#1}}{}
+\IfValueTF{#2}{(#2)}{}
+}
+
+% source score vector
+\NewDocumentCommand\grwScoreVec{mmg}{%
+\IfValueTF{#3}{S^{(#1)}_{#2}(#3)}{S^{(#1)}_{#2}}
+}
+
+% non-directional score
+\newcommand{\scorendir}[2]{Q^{(r)}(#1, #2)}
+
+% directional score
+\newcommand{\scoredir}[2]{Q^{(r)}(#1, #2)}
+\newcommand{\scoredirmin}[2]{\underline{Q}^{(r)}(#1, #2)}
+\newcommand{\scoredirmax}[2]{\overline{Q}^{(r)}(#1, #2)}
+
+% direction score with Instance
+\newcommand{\scoredirI}[3]{Q_{#1}^{(r)}(#2, #3)}
+%\newcommand{\scoredirmin}[2]{\underline{Q}^{(r)}(#1, #2)}
+%\newcommand{\scoredirmax}[2]{\overline{Q}^{(r)}(#1, #2)}
+
+% ratio of directional scores
+\newcommand{\scorerat}[2]{R^{(r)}(#1, #2)}
+\newcommand{\scoreratmin}[2]{\underline{R}^{(r)}(#1, #2)}
+\newcommand{\scoreratmax}[2]{\overline{R}^{(r)}(#1, #2)}
+
+
+\newcommand{\logXChange}{\text{LogFoldChange}}
+\newcommand{\logCount}{\text{LogCount}}
+
+
+\newcommand{\loneforsource}[2]{L_{#1}^{(1)}(#2)}
+\newcommand{\diffranks}[1]{dr_{\text{ST-TS}}(#1)}
+
+
+\newcommand{\captionHistoLogScores}[1]{{\bf #1: histogram of scores (log scale) \tored for XP or PX???}}
+
+\newcommand{\captionScatterRanksSTTS}[1]{{\bf #1: Scatter plot rank in $(X,P)$ versus rank in $(P,X)$.}
+Color coding of point is as follows:
+{\bf (Left)} log score in $(X,P)$ {\bf (Middle)} log score in $(P,X)$  {\bf (Right)} $log(abs(score(x,p)-score(p,x)))$.}
+
+\newcommand{\captionHitS}[1]{ {\bf #1: Stability of hit vectors
+    $\loneforsource{s}{r_i, r_{i+1}}$ -- Eq. \ref{eq:dsr12}}.  Values
+  of $r$ used: $\{0.01, 0.1, 0.2, 0.3\}$. For a given source, the blue
+  rectangle $r=0.01$ corresponds to the change when moving from
+  $r=0.01$ to $0.1$.}
+
+
+
+%\newcommand{\graphf}[1]{ #1}   % graph font: sans serif
+%\newcommand{\gvset}[1]{V[\graphf{#1}]} % graph vertex set
+%\newcommand{\geset}[1]{E[\graphf{#1}]} % graph edge set
+%\newcommand{\filteredgraph}[2]{\graphf{G}^{#1}_{\leq #2}}
+
+
+% filtered graph: on edges: nb: second argument is optional
+%\newcommand{\fgraphv}[1]{\filteredgraph{(v)}{#1}}
+%% \NewDocumentCommand\fgraphv{g}{
+%% \IfNoValueTF{#1}
+%% {\filteredgraph{(v)}{}}
+%% {\filteredgraph{(v)}{#1}}
+%% }
+
+%\newcommand{\fgraphe}[1]{\filteredgraph{(e)}{#1}}
+%% \NewDocumentCommand\fgraphe{g}{
+%% \IfNoValueTF{#1}
+%% {\filteredgraph{(e)}{}}
+%% {\filteredgraph{(e)}{#1}}
+%% }
+
+% all shortest paths and one shortest path;  associated distance
+%% \NewDocumentCommand\shopat{mmg}{
+%% \IfNoValueTF{#1}
+%% {\text{sp}(#1, #2)}
+%% {\text{sp}_{#3}(#1, #2)}
+%% }
+%% \NewDocumentCommand\shopats{mmg}{
+%% \IfNoValueTF{#1}
+%% {\text{Sp}(#1, #2)}
+%% {\text{Sp}_{#3}(#1, #2)}
+%% }
+
+%% % shortest distance between u and v in G; u and v mandatory, G optional
+%% \NewDocumentCommand\shodis{mmg}{
+%% \IfNoValueTF{#1}
+%% {\text{d}(#1, #2)}
+%% {\text{d}_{#3}(#1, #2)}
+%% }
+
+%% paths of length at most k between u and v in graph G; u, v and  k mandatory, G optional
+%% \NewDocumentCommand\shopatsk{mmmg}{
+%% \IfNoValueTF{#1}
+%% {\text{Pa}^{\leq #3}(#1, #2)}
+%% {\text{Pa}^{\leq #3}_{#4}(#1, #2)}
+%% }
+

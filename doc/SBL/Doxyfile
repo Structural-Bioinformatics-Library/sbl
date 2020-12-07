@@ -1968,7 +1968,8 @@ EXTRA_PACKAGES         = comment \
                          "../macros-pap-data-discrepancies" \
                          "../macros-pap-wang-landau" \
                          "../macros-pap-HMC" \
-                         "../macros-pap-MISA"
+                         "../macros-pap-MISA" \
+			 "../macros-pap-genetrank"
 
 # The LATEX_HEADER tag can be used to specify a personal LaTeX header for the
 # generated LaTeX document. The header should contain everything until the first
