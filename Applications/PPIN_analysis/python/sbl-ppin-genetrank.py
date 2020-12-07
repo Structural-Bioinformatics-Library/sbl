@@ -30,18 +30,17 @@ from SBL_PPIN_application import PPIN_application
 parser = ArgumentParser()
 
 
-parser.add_argument("-g", "--ppi-graph", dest="ifn_ppi_graph", metavar="FILE", help="PPIN graph -- pairs of vertx ids???")
-parser.add_argument("-s", "--sources", dest="ifn_sources", metavar="FILE", help="File listing the sources")
-parser.add_argument("-p", "--pathways", dest="idn_pathways", metavar="DIR", help="Directory containing the pathway files")
-parser.add_argument("-t", "--targets", dest="ifn_targets", metavar="FILE", help="File listing the sources")
-parser.add_argument("-o", "--odir", dest="odir_main", metavar="DIR", default=".", help="Output directory for step one")
-parser.add_argument("-r", "--restart-proba", dest="restart_proba", metavar="N", nargs="+", type=float,  default=[0.3], help="Restart proba for the markov chain")
+parser.add_argument("-g", "--ppi-graph", dest="ifn_ppi_graph", metavar="FILE", help="PPIN graph -- tab-separated list of interactions with floating point weights", required=True)
+parser.add_argument("-s", "--sources", dest="ifn_sources", metavar="FILE", help="File listing the sources", required=True)
+parser.add_argument("-p", "--pathways", dest="idn_pathways", metavar="DIR", help="Directory containing the pathway files", required=True)
+parser.add_argument("-t", "--targets", dest="ifn_targets", metavar="FILE", help="File listing the sources", required=True)
+parser.add_argument("-o", "--odir", dest="odir_main", metavar="DIR", default=".", help="Output directory for step one", required=True)
+parser.add_argument("-r", "--restart-proba", dest="restart_proba", metavar="N", nargs="+", type=float,  default=[0.3], help="Restart proba for the markov chain", required=True)
 
 parser.add_argument("-T", "--time-to-hit", dest="time_to_hit", action="store_true", default=False, help="Compute average hitting times")
 
 parser.add_argument("-v", "--verbose", action="store_true", dest="verbose", default=False, help="Turn on verbose output")
 
-# All the options below become deprecated
 parser.add_argument("-m", "--mode", dest="sym_mode", nargs="+", default=["ST"],  help="Symmetry modes to be run (options: ST / TS)")
 
 parser.add_argument("-l", "--logscale", dest="logscale", action="store_true", default=False, help="Plot the y-axis of the results in log scale")
