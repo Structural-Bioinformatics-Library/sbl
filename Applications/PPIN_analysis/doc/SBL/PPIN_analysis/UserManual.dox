@@ -242,14 +242,14 @@ and \eql{\scoredir{p}{x}}.
 
 <p><b> Symmetry radar (scatter) plots.</b>
 Defined as above, except that we only represent \eql{\scoreratmin{x}{p}}
-(Eq. \ref{eq:scoreratmin-max}), using different symbols to
+(Eq. \ref eq-scoreratmin-max ), using different symbols to
 differentiate the two directions: a bullet for \eql{\stdir{X}{P}}, and a cross for
 \eql{\stdir{P}{X}}.
 
 
 <p><b> Symmetry radar (scatter) plots.}
 Defined as above, except that we only represent \eql{\scoreratmin{x}{p}}
-(Eq. \ref{eq:scoreratmin-max}), using different symbols to
+(Eq. \ref eq-scoreratmin-max ), using different symbols to
 differentiate the two directions: a bullet for \eql{\stdir{X}{P}}, and a cross for
 \eql{\stdir{P}{X}}.
 
