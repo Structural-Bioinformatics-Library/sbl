@@ -262,37 +262,18 @@ differentiate the two directions: a bullet for \eql{\stdir{X}{P}}, and a cross f
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
-\section sec-genetrank-plugins Visualization, Plugins, GUIs
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
 \section sec-genetrank-algos Algorithms and Methods
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\section sec-genetrank-code Programmer's Workflow
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\subsection sec-genetrank-code-prereqs Pre-requisites
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-\subsection sec-genetrank-code-workflow The Workflow Class
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-\subsection sec-genetrank-code-traits The Traits Class
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-See the following jupyter notebook:
-
-
-
-
-\section sec-PPIN_analysis-depend  External dependencies
+\section sec-genetrank-dependencies External dependencies
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 Calculations on Markov chains are carried out using the
 <a HREF="http://marmotecore.gforge.inria.fr/dokuwiki/doku.php"> marmote</a>
 library.
 
-\section sec-PPIN_analysis-using-jupyter   Jupyter demo
+\section sec-genetrank-jupyter Jupyter demo
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 See the following jupyter demos:
