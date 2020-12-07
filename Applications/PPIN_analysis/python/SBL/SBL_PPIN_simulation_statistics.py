@@ -100,7 +100,7 @@ class PPIN_simulation_visualizations:
 
         pairwise_scores_log = pairwise_scores[['Source (Gene)', 'Target (Gene)', 'XP (logscale)', 'PX (logscale)']].sort_values(by='XP (logscale)', ascending=False)
         pairwise_scores_log.columns = ['Source', 'Target', 'XP (logscale)', 'PX (logscale)']
-        gene_radar_scatter_plot = PPIN_gene_radar_scatter_plot(dimensions=(250, 200), logFC_logCPM_df=logFC_logCPM_df, pairwise_results_df=pairwise_scores_log, cmap=cm.get_cmap('Reds'))
+        gene_radar_scatter_plot = PPIN_gene_radar_scatter_plot(dimensions=(125, 100), logFC_logCPM_df=logFC_logCPM_df, pairwise_results_df=pairwise_scores_log, cmap=cm.get_cmap('Reds'))
         gene_radar_scatter_plot.save('%s/score_radar_scatter.pdf'%self.output_dir)
 
     ## @}
@@ -164,7 +164,7 @@ class PPIN_simulation_visualizations:
     ## @{
 
     ## Histogram of score distributions for one direction
-    def generate_score_distribution_histogram_for_direction(self, direction, show=False, output_file_name=None, logscale=False):
+    def generate_score_distribution_histogram_for_direction(self, direction, bins=10, show=False, output_file_name=None, logscale=False):
         assert direction in ['XP', 'PX'], 'Invalid direction %s' % direction
 
         plt.clf()
@@ -172,10 +172,10 @@ class PPIN_simulation_visualizations:
         scores = self.simulation.results.get_scores_for_direction(direction)
 
         if not logscale:
-            scores['Score'].hist()
+            scores['Score'].hist(bins=bins)
         else:
             scores['Score (logscale)'] = np.log(scores['Score'])
-            scores['Score (logscale)'].hist()
+            scores['Score (logscale)'].hist(bins=bins)
 
         if show:
             plt.show()
@@ -184,14 +184,16 @@ class PPIN_simulation_visualizations:
             plt.savefig('%s/%s' % (self.output_dir, output_file_name))
 
     ## Histograms of score distributions for both directions
-    def generate_score_distribution_histogram(self, output_file_name=None, show=False, logscale=False):
+    def generate_score_distribution_histogram(self, output_file_name=None, bins=10, show=False, logscale=False):
         self.generate_score_distribution_histogram_for_direction(
             'XP',
+            bins=bins,
             output_file_name='XP-%s'%output_file_name if output_file_name is not None else None,
             show=show,
             logscale=logscale)
         self.generate_score_distribution_histogram_for_direction(
             'PX',
+            bins=bins,
             output_file_name='PX-%s'%output_file_name if output_file_name is not None else None,
             show=show,
             logscale=logscale)
@@ -276,6 +278,21 @@ class PPIN_simulation_statistics:
         pairwise_scores = self.simulation.results.get_scores().dropna()
         pairwise_scores['XP_dominates'] = pairwise_scores['Score_XP'] > pairwise_scores['Score_PX']
         return pairwise_scores['XP_dominates'].mean()
+
+    def proportion_xp_dominates_all(self):
+        pairwise_scores = self.simulation.results.get_scores().dropna()
+        pairwise_scores['XP_dominates'] = pairwise_scores['Score_XP'] > pairwise_scores['Score_PX']
+        total_count = 0
+        xp_dominates_all_count = 0
+        px_dominates_all_count = 0
+        for _, group in pairwise_scores.groupby('Source'):
+            if group['XP_dominates'].all():
+                xp_dominates_all_count += 1
+            elif not group['XP_dominates'].any():
+                px_dominates_all_count += 1
+            total_count += 1
+        
+        return (float(xp_dominates_all_count) / total_count, float(px_dominates_all_count) / total_count)
 
 class PPIN_multiple_simulations_statistics:
     def __init__(self, simulations):

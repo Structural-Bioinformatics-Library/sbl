@@ -41,22 +41,18 @@ parser.add_argument("-T", "--time-to-hit", dest="time_to_hit", action="store_tru
 
 parser.add_argument("-v", "--verbose", action="store_true", dest="verbose", default=False, help="Turn on verbose output")
 
-parser.add_argument("-m", "--mode", dest="sym_mode", nargs="+", default=["ST"],  help="Symmetry modes to be run (options: ST / TS)")
+parser.add_argument("-m", "--mode", dest="sym_mode", nargs="+", default=["XP", "PX"],  help="Symmetry modes to be run (options: XP / PX)")
 
 parser.add_argument("-l", "--logscale", dest="logscale", action="store_true", default=False, help="Plot the y-axis of the results in log scale")
 
-
-
-parser.add_argument("-1", "--step-one", action="store_true", dest="step_one", default=False, help="Perform step 1: Generate the Markov chains")
-parser.add_argument("-2", "--step-two", action="store_true", dest="step_two", default=False, help="Perform step 2: Generate the hitting vectors")
-parser.add_argument("-3", "--step-three", action="store_true", dest="step_three", default=False, help="Perform step 3: Parse and plot the results")
+parser.add_argument("--steps", dest="steps", nargs="+", default=[1, 2, 3], type=int, help="The steps that should be run (1, 2, and 3)")
 
 parser.add_argument("-d", "--dry", dest="dry", action="store_true", default=False, help="Dry run: just dumps the commands")
 
 
 args = parser.parse_args()
 
-app = PPIN_application(args.odir_main)
+app = PPIN_application(args.odir_main, directions=args.sym_mode, steps=args.steps)
 app.add_ppin_file(args.ifn_ppi_graph)
 app.add_sources_file(args.ifn_sources)
 app.add_targets_file(args.ifn_targets)

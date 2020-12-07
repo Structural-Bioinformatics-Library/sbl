@@ -6,6 +6,13 @@ from SBL_PPIN_simulation_statistics import PPIN_simulation_visualizations
 
 from itertools import product
 
+from enum import Enum
+
+class PPIN_application_steps(Enum):
+    GENERATE_MARKOV_CHAINS=1
+    CALCULATE_HIT_PROBABILITIES=2
+    CALCULATE_SCORES=3
+
 ##\sbl_add_package_main_class{SBL_PPIN_application, SBL::SBL_PPIN_application::PPIN_application,
 ##                            Execution of simulations from inputs + generation of visualizations,
 ##                            Execution of simulations parametrized by inputs (PPIN\, set of experimental genes\, set of pathway genes\, set of pathway interactions\, set of restart probabilities) and generation of the relevant visualizations for those simulations
@@ -16,12 +23,14 @@ class PPIN_application:
     ## @{
 
     ## Default constructor
-    def __init__(self, output_directory):
+    def __init__(self, output_directory, directions=['XP', 'PX'], steps=[1, 2, 3]):
         self.output_directory = output_directory
         if not os.path.exists(self.output_directory):
             cmd = 'mkdir -p %s' % output_directory
             print('Creating Application output directory (cmd = %s)' % cmd)
             os.system(cmd)
+        self.directions = directions
+        self.steps = [PPIN_application_steps(step_number) for step_number in steps]
 
         self.ppin_file_paths = []
         self.sources_file_paths = []
@@ -73,28 +82,44 @@ class PPIN_application:
     def instantiate_simulations(self):
         self.simulations = [PPIN_simulation(simulation_input, self.output_directory) for simulation_input in self.inputs]
 
+    def generate_markov_chains_for_direction(self, direction):
+        for simulation in self.simulations:
+            simulation.generate_markov_chains_for_direction(direction)
+
     ## Runs the first step of the simulations: Generating the markov chains for each source + normalization
     def generate_markov_chains(self):
+        for direction in self.directions:
+            self.generate_markov_chains_for_direction(direction)
+
+    def calculate_hit_probabilities_for_direction(self, direction):
         for simulation in self.simulations:
-            simulation.generate_markov_chains()
+            simulation.calculate_hit_probabilities_for_direction(direction)
 
     ## Runs the second step of the simulations: Calculating the hit probabilities for the markov chains generated in step 1
     def calculate_hit_probabilities(self):
+        for direction in self.directions:
+            self.calculate_hit_probabilities_for_direction(direction)
+
+    def calculate_scores_for_direction(self, direction):
         for simulation in self.simulations:
-            simulation.calculate_hit_probabilities()
+            simulation.calculate_scores_for_direction(direction)
 
     ## Runs the third and final step of the simulations: Calculating the scores from the hit probabilities and centrality
     def calculate_scores(self):
-        for simulation in self.simulations:
-            simulation.calculate_scores()
+        for direction in self.directions:
+            self.calculate_scores_for_direction(direction)
 
     ## Runs all the simulations in their entirety
     def run_simulations(self):
         self.generate_inputs()
         self.instantiate_simulations()
 
-        for simulation in self.simulations:
-            simulation.run()
+        if PPIN_application_steps.GENERATE_MARKOV_CHAINS in self.steps:
+            self.generate_markov_chains()
+        if PPIN_application_steps.CALCULATE_HIT_PROBABILITIES in self.steps:
+            self.calculate_hit_probabilities()
+        if PPIN_application_steps.CALCULATE_SCORES in self.steps:
+            self.calculate_scores()
 
     ## Returns one of the simulations from the PPIN, sources, and targets files, the pathways directory, and restart probability
     def get_simulation(self, ppin_file_path, sources_file_path, targets_file_path, pathways_dir_path, restart_probability):
