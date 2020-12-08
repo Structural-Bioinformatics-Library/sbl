@@ -3,9 +3,9 @@ import math
 import numpy as np
 import matplotlib.pyplot as plt
 
-#\sbl_add_package_main_class{SBL_PPIN_network_statistical_analysis, SBL::SBL_PPIN_network_statistical_analysis,
+#\sbl_add_package_main_class{PPIN_analysis,SBL::SBL_PPIN_network_statistical_analysis::PPIN_network_statistical_analysis,
 ##                           A class that gives an interface for performing some statistical analysis on a PPIN,
-##                           A class that gives an interface for performing some statistical analysis on a PPIN specified throgh a file path
+##                           A class that gives an interface for performing some statistical analysis on a PPIN specified throgh a file path.
 ##}
 class PPIN_network_statistical_analysis:
 
@@ -33,7 +33,7 @@ class PPIN_network_statistical_analysis:
         for edge in self.edges:
             self.adjacency_matrix[self.proteins.index(edge[0])][self.proteins.index(edge[1])] = 1
             self.adjacency_matrix[self.proteins.index(edge[1])][self.proteins.index(edge[0])] = 1
-    
+
     ## @}
     ## \name Statistics
     ## @{
@@ -44,7 +44,7 @@ class PPIN_network_statistical_analysis:
 
         changes = None
         while changes != 0:
-            changes = 0 
+            changes = 0
             for i in range(len(colors)):
                 for j in range(len(colors)):
                     if self.adjacency_matrix[i][j] == 1:
@@ -79,7 +79,7 @@ class PPIN_network_statistical_analysis:
     ## @}
     ## \name Other
     ## @{
-    
+
     ## Prints a summary of the network: number of nodes, of edges (and arcs), and number of self-interactions
     def summary(self):
         print('# Nodes:', len(self.proteins))

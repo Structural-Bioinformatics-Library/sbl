@@ -2,7 +2,7 @@ import re
 import argparse
 import requests
 
-##\sbl_add_package_main_class{SBL_PPIN_gene_to_protein, SBL::SBL_PPIN_gene_to_protein::PPIN_Translations,
+##\sbl_add_package_main_class{PPIN_analysis,SBL::SBL_PPIN_gene_to_protein::PPIN_Translations,
 ##                            Class containing the translations resulting from use of SBL::SBL_PPIN_gene_to_protein::PPIN_GeneProteinTranslator,
 ##                            Class containing the translations resulting from use of SBL::SBL_PPIN_gene_to_protein::PPIN_GeneProteinTranslator as dictionaries with source identifiers as keys and translations as items\, split in successful translations\, ambiguous translations\, and failed translations.
 ##}
@@ -82,7 +82,7 @@ class PPIN_Translations:
 
     ## @}
 
-##\sbl_add_package_main_class{SBL_PPIN_gene_to_protein, SBL::SBL_PPIN_gene_to_protein::PPIN_GeneProteinTranslator,
+##\sbl_add_package_main_class{PPIN_analysis,SBL::SBL_PPIN_gene_to_protein::PPIN_GeneProteinTranslator,
 ##                            Class that translates between identifier types (Requires a connection),
 ##                            Class that translates between gene ids and protein ids through use of the gProfiler API (Requires a connection)
 ##}

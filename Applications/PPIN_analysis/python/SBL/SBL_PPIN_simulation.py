@@ -8,7 +8,7 @@ import pandas as pd
 
 from SBL_PPIN_gene_to_protein import PPIN_GeneProteinTranslator
 
-##\sbl_add_package_main_class{SBL_PPIN_simulation, SBL::SBL_PPIN_simulation::PPIN_simulation_input,
+##\sbl_add_package_main_class{PPIN_analysis,SBL::SBL_PPIN_simulation::PPIN_simulation_input,
 ##                            Class that represents an input set for a simulation,
 ##                            Class that represents a set (PPIN\, source proteins\, target proteins\, pathways\, restart probability) that will be used as the input for a simulation
 ##}
@@ -93,7 +93,7 @@ class PPIN_simulation_input:
 
     ## @}
 
-##\sbl_add_package_main_class{SBL_PPIN_simulation, SBL::SBL_PPIN_simulation::PPIN_simulation_result,
+##\sbl_add_package_main_class{PPIN_analysis,SBL::SBL_PPIN_simulation::PPIN_simulation_result,
 ##                            Class that gives an interface for getting the results of a simulation,
 ##                            Class that gives an interface for getting the results of a simulation\, which are saved as files\, in the form of Pandas DataFrames for easy manipulation.
 ##}
@@ -311,7 +311,7 @@ class PPIN_simulation_result:
 
     ## @}
 
-##\sbl_add_package_main_class{SBL_PPIN_simulation, SBL::SBL_PPIN_simulation::PPIN_simulation,
+##\sbl_add_package_main_class{PPIN_analysis,SBL::SBL_PPIN_simulation::PPIN_simulation,
 ##                            Class that performs a simulation,
 ##                            Class that performs a simulation given an input
 ##}
