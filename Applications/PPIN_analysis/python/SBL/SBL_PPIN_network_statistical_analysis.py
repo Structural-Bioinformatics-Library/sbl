@@ -3,10 +3,15 @@ import math
 import numpy as np
 import matplotlib.pyplot as plt
 
-#\sbl_add_package_main_class{PPIN_analysis,SBL::SBL_PPIN_network_statistical_analysis::PPIN_network_statistical_analysis,
-##                           A class that gives an interface for performing some statistical analysis on a PPIN,
-##                           A class that gives an interface for performing some statistical analysis on a PPIN specified throgh a file path.
-##}
+
+##\sbl_add_package_main_class{PPIN_analysis,SBL::SBL_PPIN_network_statistical_analysis::PPIN_network_statistical_analysis,
+## A class performing statistical analysis on a PPIN,
+## A class performing statistical analysis on a PPIN.
+## }
+
+
+
+
 class PPIN_network_statistical_analysis:
 
     ## \name Constructions
