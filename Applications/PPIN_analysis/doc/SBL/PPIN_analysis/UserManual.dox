@@ -1,5 +1,5 @@
 /**
-\sbl_new_Integrated_package{PPIN_analysis, F. Cazals and A. Jean-Marie and D. Mazauric and J. Roux and G. Sales Santa Cruz, Here you should put an abstract of your package}
+\sbl_new_Integrated_package{PPIN_analysis, F. Cazals and A. Jean-Marie and D. Mazauric and J. Roux and G. Sales Santa Cruz, Gene ranking based on random walk with restarts in PPIN}
 */
 
 /**
@@ -44,21 +44,21 @@ phenotype
 
 \li A  protein interaction network (PPIN) containing the
 genes from \eql{X} and \eql{P} as nodes.
-\end{itemize}
+
 
 In this work, we address the problem of prioritizing the genes in \eql{X}
 given the genes in \eql{P}, to single out those genes having a higher
 likelihood to regulate the pathway of interest.
 
-The tool developed to do so is called \genetrank, is based on the
+The tool developed to do so is called \latex{\genetrank}, is based on the
 theory of random walk in graphs, and Markov chains.
 
 
 \section sec-genetrank-prereqs Prerequisites
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-In the following, we provide an intuitive presentation of \genetrank,
-and refer the reader/user to \cite{sales2021gene} for the details.
+In the following, we provide an intuitive presentation of \latex{\genetrank},
+and refer the reader/user to \cite sales2021gene for the details.
 
 
 \subsection subsec-genetrank-model Model and directions X to P versus P to X
@@ -66,7 +66,7 @@ and refer the reader/user to \cite{sales2021gene} for the details.
 
 We consider a PPIN whose vertices are the individual molecules, and
 whose edges represent pairwise interactions.  Such a network is
-modeled by a vertex-weighted edge-weighted directed graph 
+modeled by a vertex-weighted edge-weighted directed graph
 \eql{G = (V,E)}. The vertices of the graph are denoted \eql{\{ v_1, \dots, v_n\}}.
 (Nb: The weights are used to define Markov models, see below.)
 
@@ -100,7 +100,7 @@ We assume that the reader/user if acquainted with the following concepts, see e.
 a specified set \eql{S'}. When \eql{\size{S'}=1}, one restarts to a single vertex.
 The restart rate is denoted \eql{r}.
 
-<b>\item Absorbing node: </b> a node which is never exited once reached.
+<b> Absorbing node: </b> a node which is never exited once reached.
 
 Random walks on graphs are best studied using the framework of Markov
 chains. Recall that a Markov chain is  a stochastic processes visiting {\em states}. In our case,
@@ -124,7 +124,7 @@ In the context of gene ranking, the rationale for using RWR is as follows:
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
-<p> <b> Hit vectors and hit scores.</b> 
+<p> <b> Hit vectors and hit scores.</b>
 After a number of steps of the random walk:
 
 \sbl_begin{definition}(State distribution) Consider an initial
@@ -144,7 +144,7 @@ the target set \eql{T = \{t_{1}, \ldots, t_{k}\} }, we define:
 
 \sbl_begin{definition}(hit vectors)
 Given any \eql{r \in [0,1)} and any \eql{S' \subseteq S}, the hit vector
-\eql{\grwsd[M^{r}_{S'}] = (\grwsd[M^{r}_{S'}](t_{1}),\dots,\grwsd[M^{r}_{S'}](t_{k}))}  
+\eql{\grwsd[M^{r}_{S'}] = (\grwsd[M^{r}_{S'}](t_{1}),\dots,\grwsd[M^{r}_{S'}](t_{k}))}
 is composed of the hitting probability for states of \eql{T}.
 \sbl_end{definition}
 
@@ -160,7 +160,7 @@ case, there is no restart.
 abuse the notation writing \eql{M^{r}_{s}} instead of \eql{M^{r}_{\{s\}}}.
 
 \li The construction can also be used without any absorbing state.
-  In that case, the random walk proceeds until its co-called 
+  In that case, the random walk proceeds until its co-called
 <em>stationary distribution</em> -- which exists under suitable
   hypothesis.  The stationary probability of a particular node of the
   graph \eql{t\in V} is denoted for \eql{\grwsd[M]{t}}.  This is a measure of
@@ -178,7 +178,7 @@ Given \eql{r \in [0,1]},  define the score from \eql{s} to \eql{t} as
 \f{equation}{
 \scoredir{s}{t} = \grwsd[M^{r}_s]{t} /  \grwsd[M]{t}.
 \f}
-The  <em>  hit score vector</em> associated with each source \eql{s \in S} is 
+The  <em>  hit score vector</em> associated with each source \eql{s \in S} is
 \eql{(\scoredir{s}{t_1}, \dots,  \scoredir{s}{t_k})}.
 \sbl_end{definition}
 
@@ -186,7 +186,7 @@ The  <em>  hit score vector</em> associated with each source \eql{s \in S} is
 It is clear that using a different PPIN, a different experimental gene
 set \eql{X} or a different pathway gene set \eql{P} will affect the score
 \eql{\scoredir{x}{p}} for a given pair \eql{(x, p)}. In order to make it
-clearer we define an instance of execution as the triplet 
+clearer we define an instance of execution as the triplet
 \eql{I = (PPIN, X, P)}, and we refer to the score obtained under this instance as
 \eql{\scoredirI{I}{x}{p}}.  However, for the sake of conciseness, we
 simply denote this score \eql{\scoredir{x}{p}}.
@@ -221,7 +221,7 @@ The associated scatter plot is often called a <a HREF="https://en.wikipedia.org/
 <p><b> Score radar (scatter) plots.</b>  The difficulty in
 working with values \eql{\logCount(x), \logXChange(x)} for \eql{x\in X} is
 that all pairs \eql{(x,p)} get mapped onto the same point.  To get around
-this difficulty, we associate a {\em radar plot} with each point 
+this difficulty, we associate a {\em radar plot} with each point
 \eql{x\in X}, yielding an overall score radar scatter plot. Each {\em gene score
   radar plot} is defined as follows:
 
@@ -234,7 +234,7 @@ this difficulty, we associate a {\em radar plot} with each point
 \li  The gene radar plot has a number of spokes equal to the top \eql{k}
   (user defined) scores.
 
-\li  On each spoke, two values are found, namely the scores  \eql{\scoredir{x}{p}} 
+\li  On each spoke, two values are found, namely the scores  \eql{\scoredir{x}{p}}
 and \eql{\scoredir{p}{x}}.
 
 \li  Finally, the radar plot title is set set to the gene name
@@ -247,7 +247,7 @@ differentiate the two directions: a bullet for \eql{\stdir{X}{P}}, and a cross f
 \eql{\stdir{P}{X}}.
 
 
-<p><b> Symmetry radar (scatter) plots.}
+<p><b> Symmetry radar (scatter) plots.}</b>
 Defined as above, except that we only represent \eql{\scoreratmin{x}{p}}
 (Eq. \ref eq-scoreratmin-max ), using different symbols to
 differentiate the two directions: a bullet for \eql{\stdir{X}{P}}, and a cross for
@@ -262,37 +262,18 @@ differentiate the two directions: a bullet for \eql{\stdir{X}{P}}, and a cross f
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
-\section sec-genetrank-plugins Visualization, Plugins, GUIs
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
 \section sec-genetrank-algos Algorithms and Methods
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\section sec-genetrank-code Programmer's Workflow
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\subsection sec-genetrank-code-prereqs Pre-requisites
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-\subsection sec-genetrank-code-workflow The Workflow Class
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-\subsection sec-genetrank-code-traits The Traits Class
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-See the following jupyter notebook:
-
-
-
-
-\section sec-PPIN_analysis-depend  External dependencies
+\section sec-genetrank-dependencies External dependencies
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 Calculations on Markov chains are carried out using the
 <a HREF="http://marmotecore.gforge.inria.fr/dokuwiki/doku.php"> marmote</a>
 library.
 
-\section sec-PPIN_analysis-using-jupyter   Jupyter demo
+\section sec-genetrank-jupyter Jupyter demo
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 See the following jupyter demos:

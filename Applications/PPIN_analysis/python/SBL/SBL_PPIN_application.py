@@ -13,7 +13,7 @@ class PPIN_application_steps(Enum):
     CALCULATE_HIT_PROBABILITIES=2
     CALCULATE_SCORES=3
 
-##\sbl_add_package_main_class{SBL_PPIN_application, SBL::SBL_PPIN_application::PPIN_application,
+##\sbl_add_package_main_class{PPIN_analysis,SBL::SBL_PPIN_application::PPIN_application,
 ##                            Execution of simulations from inputs + generation of visualizations,
 ##                            Execution of simulations parametrized by inputs (PPIN\, set of experimental genes\, set of pathway genes\, set of pathway interactions\, set of restart probabilities) and generation of the relevant visualizations for those simulations
 ##}

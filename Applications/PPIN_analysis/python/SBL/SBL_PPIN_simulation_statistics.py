@@ -10,7 +10,7 @@ from scipy.stats import mannwhitneyu
 
 from SBL_PPIN_gene_radar_scatter_plot import PPIN_gene_radar, PPIN_gene_radar_scatter_plot
 
-##\sbl_add_package_main_class{SBL_PPIN_simulation_statistics, SBL::SBL_PPIN_simulation_statistics::PPIN_simulation_visualizations,
+##\sbl_add_package_main_class{PPIN_analysis,SBL::SBL_PPIN_simulation_statistics::PPIN_simulation_visualizations,
 ##                            Generation of visualization for the results of a simulation,
 ##                            Generation of the statistical and exploratory visualizations of the results of an instance of a simulation
 ##}
@@ -73,11 +73,11 @@ class PPIN_simulation_visualizations:
 
     ## \name Gene Radar Scatter Plot
     ## @{
-    
+
     ## Generate a gene score radar for a given gene
     def generate_gene_score_radar(self, gene_name, output_file_name=None, show=False):
         pairwise_scores = self.simulation.results.get_scores_by_gene_and_protein()
-        
+
         max_score = pairwise_scores[['XP (logscale)', 'PX (logscale)']].max(axis=1).max()
         min_score = pairwise_scores[['XP (logscale)', 'PX (logscale)']].min(axis=1).min()
 
@@ -92,7 +92,7 @@ class PPIN_simulation_visualizations:
 
         if output_file_name is not None:
             gene_radar.save('%s/%s.pdf' % (self.output_dir, output_file_name))
-    
+
     ## Generate a gene score radar scatter plot
     def generate_gene_score_radar_scatter_plot(self, logFC_logCPM_file):
         pairwise_scores = self.simulation.results.get_scores_by_gene_and_protein()
@@ -138,7 +138,7 @@ class PPIN_simulation_visualizations:
         assert direction in ['XP', 'PX'], 'Invalid direction %s' % direction
 
         scores = self.simulation.results.get_scores_for_direction(direction)
-        
+
         self.plot_column_by_source(
             scores,
             'Score',
@@ -225,14 +225,14 @@ class PPIN_simulation_visualizations:
 
         if show:
             plt.show()
-        
+
         if output_file_name is not None:
             plt.savefig('%s/%s' % (self.output_dir, output_file_name))
-    
+
     ## @}
     ## \name Scatter Plots
     ## @{
-    
+
     ## Scatter plot of Ranks x = XP, y = PX, color given by Score in the given direction
     def generate_xp_px_rank_score_scatter_for_direction(self, direction, output_file_name=None, show=False, logscale=False):
         plt.clf()
@@ -246,10 +246,10 @@ class PPIN_simulation_visualizations:
 
         if show:
             plt.show()
-        
+
         if output_file_name is not None:
             plt.savefig('%s/%s' % (self.output_dir, output_file_name))
-    
+
     ## Scatter plot of x = Rank_XP - Rank_PX, y = Score_XP - Score_PX, color given by Rank in the given direction
     def generate_xp_px_rank_diff_score_diff_scatter_for_direction(self, direction, output_file_name=None, show=False):
         plt.clf()
@@ -266,7 +266,7 @@ class PPIN_simulation_visualizations:
 
         if output_file_name is not None:
             plt.savefig('%s/%s' % (self.output_dir, output_file_name))
-    
+
     ## @}
 
 class PPIN_simulation_statistics:
@@ -297,10 +297,10 @@ class PPIN_simulation_statistics:
 class PPIN_multiple_simulations_statistics:
     def __init__(self, simulations):
         self.simulations_statistics = [PPIN_simulation_statistics(simulation) for simulation in simulations]
-    
+
     def proportions_xp_dominates(self):
         return [simulation_statistics.proportion_xp_dominates for simulation_statistics in self.simulations_statistics]
-    
+
     def proportion_xp_dominates_p_values(self, other):
         # This compares this aggregate of multiple simulations statistics with
         # another aggregate of multiple simulations statistics (also PPIN_multiple_simulations_statistics)

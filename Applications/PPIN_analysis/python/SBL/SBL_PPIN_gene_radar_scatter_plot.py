@@ -7,7 +7,7 @@ import matplotlib.pyplot as plt
 import matplotlib.colors as colors
 import matplotlib.cm as cm
 
-##\sbl_add_package_main_class{SBL_PPIN_gene_radar_scatter_plot, SBL::SBL_PPIN_gene_radar_scatter_plot,
+##\sbl_add_package_main_class{PPIN_analysis,SBL::SBL_PPIN_gene_radar_scatter_plot::PPIN_gene_radar,
 ##                            Class for the generation of a gene scatter plot,
 ##                            Class for the generation of a gene scatter plot from a gene\, a pandas Data Frame containing the by-target results to plot\, and the normalization guide and color map for the background
 ##}
@@ -45,7 +45,7 @@ class PPIN_gene_radar:
 
         self.target_results_max = self.target_results.max(axis=1)
         self.target_results_min = self.target_results.min(axis=1)
-    
+
     ## @}
     ## \name Internal Methods
     ## @{
@@ -58,7 +58,7 @@ class PPIN_gene_radar:
     ## Convert from radians to degrees
     def radians_to_degrees(self, angle):
         return angle*180/pi
-    
+
     ## @}
     ## \name Presentation
     ## @{
@@ -99,17 +99,17 @@ class PPIN_gene_radar:
         self.plot()
         plt.legend()
         plt.savefig(outputfile_name, format=format)
-    
+
     ## @}
 
-##\sbl_add_package_main_class{SBL_PPIN_gene_radar_scatter_plot, SBL::SBL_PPIN_gene_radar_scatter_plot,
+##\sbl_add_package_main_class{PPIN_analysis, SBL::SBL_PPIN_gene_radar_scatter_plot::PPIN_gene_radar_scatter_plot,
 ##                            Class for the generation of a gene radar scatter plotl,
 ##                            Class for the generation of a gene radar scatter plot from a Pandas DataFrame containing the pairwise data\, and receiving as an extra input the gene-wise logFC x logCPM data that is used to scatter the gene radars
 ##}
 class PPIN_gene_radar_scatter_plot:
     ## \name Constructions
     ## @{
-    
+
     ## Default constructor
     def __init__(self, dimensions, logFC_logCPM_df, pairwise_results_df, cmap):
         self.dimensions = dimensions
@@ -140,7 +140,7 @@ class PPIN_gene_radar_scatter_plot:
 
         plt.colorbar(cm.ScalarMappable(norm=self.norm, cmap=self.cmap), ax=self.ax)
         self.plot_radars()
-    
+
     ## @}
     ## \name Internal Methods
     ## @{
@@ -170,7 +170,7 @@ class PPIN_gene_radar_scatter_plot:
         y = in_fig_position[1]
         width *= r
         height *= r
-        
+
         subax = self.figure.add_axes([x,y,width,height], polar=True)
         x_labelsize = subax.get_xticklabels()[0].get_size()
         y_labelsize = subax.get_yticklabels()[0].get_size()
@@ -206,5 +206,5 @@ class PPIN_gene_radar_scatter_plot:
     ## Save the gene radar scatter plot to a file
     def save(self, outputfile_name='gene_radar_scatter_plot.pdf', format='pdf'):
         self.figure.savefig(outputfile_name, format=format)
-    
+
     ## @}
