@@ -37,6 +37,8 @@ parser.add_argument("-t", "--targets", dest="ifn_targets", metavar="FILE", help=
 parser.add_argument("-o", "--odir", dest="odir_main", metavar="DIR", default=".", help="Output directory for step one", required=True)
 parser.add_argument("-r", "--restart-proba", dest="restart_proba", metavar="N", nargs="+", type=float,  default=[0.3], help="Restart proba for the markov chain", required=True)
 
+parser.add_argument('-f', '--logFC_logCPM', dest='logFC_logCPM_file', metavar='FILE', default=None, help='The file containing the tab-separated information of logFC + logCPM for each gene')
+
 parser.add_argument("-T", "--time-to-hit", dest="time_to_hit", action="store_true", default=False, help="Compute average hitting times")
 
 parser.add_argument("-v", "--verbose", action="store_true", dest="verbose", default=False, help="Turn on verbose output")
@@ -45,14 +47,14 @@ parser.add_argument("-m", "--mode", dest="sym_mode", nargs="+", default=["XP", "
 
 parser.add_argument("-l", "--logscale", dest="logscale", action="store_true", default=False, help="Plot the y-axis of the results in log scale")
 
-parser.add_argument("--steps", dest="steps", nargs="+", default=[1, 2, 3], type=int, help="The steps that should be run (1, 2, and 3)")
+parser.add_argument("--steps", dest="steps", nargs="+", default=[1, 2, 3, 4], type=int, help="The steps that should be run (1, 2, and 3)")
 
 parser.add_argument("-d", "--dry", dest="dry", action="store_true", default=False, help="Dry run: just dumps the commands")
 
 
 args = parser.parse_args()
 
-app = PPIN_application(args.odir_main, directions=args.sym_mode, steps=args.steps)
+app = PPIN_application(args.odir_main, directions=args.sym_mode, steps=args.steps, logFC_logCPM_file=args.logFC_logCPM_file)
 app.add_ppin_file(args.ifn_ppi_graph)
 app.add_sources_file(args.ifn_sources)
 app.add_targets_file(args.ifn_targets)

@@ -12,6 +12,7 @@ class PPIN_application_steps(Enum):
     GENERATE_MARKOV_CHAINS=1
     CALCULATE_HIT_PROBABILITIES=2
     CALCULATE_SCORES=3
+    GENERATE_RESULTS_TABLES=4
 
 ##\sbl_add_package_main_class{PPIN_analysis,SBL::SBL_PPIN_application::PPIN_application,
 ##                            Execution of simulations from inputs + generation of visualizations,
@@ -23,7 +24,7 @@ class PPIN_application:
     ## @{
 
     ## Default constructor
-    def __init__(self, output_directory, directions=['XP', 'PX'], steps=[1, 2, 3]):
+    def __init__(self, output_directory, directions=['XP', 'PX'], steps=[1, 2, 3, 4], logFC_logCPM_file=None):
         self.output_directory = output_directory
         if not os.path.exists(self.output_directory):
             cmd = 'mkdir -p %s' % output_directory
@@ -37,6 +38,8 @@ class PPIN_application:
         self.targets_file_paths = []
         self.pathways_dir_paths = []
         self.restart_probabilities = []
+
+        self.logFC_logCPM_file = logFC_logCPM_file
 
         self.inputs = []
         self.simulations = []
@@ -120,6 +123,8 @@ class PPIN_application:
             self.calculate_hit_probabilities()
         if PPIN_application_steps.CALCULATE_SCORES in self.steps:
             self.calculate_scores()
+        if PPIN_application_steps.GENERATE_RESULTS_TABLES in self.steps:
+            self.generate_results_tables()
 
     ## Returns one of the simulations from the PPIN, sources, and targets files, the pathways directory, and restart probability
     def get_simulation(self, ppin_file_path, sources_file_path, targets_file_path, pathways_dir_path, restart_probability):
@@ -143,6 +148,10 @@ class PPIN_application:
     ## Returns the results from a specific simulation
     def get_simulation_results(self, ppin_file_path, sources_file_path, targets_file_path, pathways_dir_path, restart_probability):
         return self.get_simulation(ppin_file_path, sources_file_path, targets_file_path, pathways_dir_path, restart_probability).results
+    
+    def generate_results_tables(self):
+        for simulation in self.simulations:
+            simulation.results.generate_results_table('pairwise_scores.csv', self.logFC_logCPM_file)
 
     ## @}
     ## \name Visualizations
