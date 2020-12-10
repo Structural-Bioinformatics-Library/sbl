@@ -17,7 +17,7 @@ class PPIN_gene_radar:
     ## @{
 
     ## Default constructor
-    def __init__(self, gene, target_results, background_norm, background_cmap, background_color_using='max', y_range=None, markers=['o', 'x'], marker_colors=['g', 'b'], ax=None):
+    def __init__(self, gene, target_results, background_norm, background_cmap, background_color_using='max', y_range=None, markers=['o', 'o'], marker_colors=['g', 'b'], ax=None):
         self.gene = gene
         self.target_results = target_results
         self.markers = markers
@@ -76,7 +76,7 @@ class PPIN_gene_radar:
         for column, marker, color in zip(self.target_results.columns, self.markers, self.marker_colors):
             values = self.target_results[column].to_list()
 
-            artist, = self.ax.plot(self.angles, values, color + marker, label=column, markersize=4)
+            artist, = self.ax.plot(self.angles, values, color + marker, label=column, markersize=1)
             artists.append(artist)
 
         self.ax.set_title(self.gene,
@@ -197,7 +197,7 @@ class PPIN_gene_radar_scatter_plot:
             x = (gene_logCPM - self.x_min) / (self.x_max - self.x_min)
             y = (gene_logFC - self.y_min) / (self.y_max - self.y_min)
 
-            subax = self.get_gene_radar_subax(x, y, r=0.01)
+            subax = self.get_gene_radar_subax(x, y, r=0.015)
 
             target_scores = target_scores.loc[:, target_scores.columns != 'Source'].set_index('Target')
             gene_radar = PPIN_gene_radar(gene, target_scores, self.norm, self.cmap, ax=subax)
