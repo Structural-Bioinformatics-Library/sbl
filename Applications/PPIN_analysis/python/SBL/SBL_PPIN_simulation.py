@@ -358,6 +358,11 @@ class PPIN_simulation:
 
     ## Generate the Markov Chains for the given direction
     def generate_markov_chains_for_direction(self, direction):
+        if not os.path.isdir('%s/%.2f'%(self.output_path, self.simulation_input.restart_probability)):
+            cmd = 'mkdir -p %s/r%.2f'%(self.output_path, self.simulation_input.restart_probability)
+            print('Creating directory for r=%.2f (cmd=%s)'%(self.simulation_input.restart_probability, cmd))
+            os.system(cmd)
+
         assert direction in ['XP', 'PX'], 'Invalid direction %s' % direction
         if direction == 'XP':
             sources = self.simulation_input.sources_file_path
@@ -392,11 +397,6 @@ class PPIN_simulation:
 
     ## Generate the Markov Chains for both directions
     def generate_markov_chains(self):
-        if not os.path.isdir('%s/%.2f'%(self.output_path, self.simulation_input.restart_probability)):
-            cmd = 'mkdir -p %s/r%.2f'%(self.output_path, self.simulation_input.restart_probability)
-            print('Creating directory for r=%.2f (cmd=%s)'%(self.simulation_input.restart_probability, cmd))
-            os.system(cmd)
-
         self.generate_markov_chains_for_direction('XP')
         self.generate_markov_chains_for_direction('PX')
 
