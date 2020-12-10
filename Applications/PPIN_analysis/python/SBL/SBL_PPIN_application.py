@@ -127,7 +127,8 @@ class PPIN_application:
         if PPIN_application_steps.GENERATE_RESULTS_TABLES in self.steps:
             self.generate_results_tables()
         if PPIN_application_steps.GENERATE_GENE_SCATTER_PLOTS in self.steps:
-            self.generate_gene_score_radar_scatter_plots(self)
+            self.generate_gene_score_radar_scatter_plots()
+            self.generate_gene_ratio_radar_scatter_plots()
 
     ## Returns one of the simulations from the PPIN, sources, and targets files, the pathways directory, and restart probability
     def get_simulation(self, ppin_file_path, sources_file_path, targets_file_path, pathways_dir_path, restart_probability):
@@ -165,3 +166,10 @@ class PPIN_application:
         for simulation in self.simulations:
             simulation_visualizations = PPIN_simulation_visualizations(simulation)
             simulation_visualizations.generate_gene_score_radar_scatter_plot(self.logFC_logCPM_file)
+    
+    def generate_gene_ratio_radar_scatter_plots(self):
+        for simulation in self.simulations:
+            simulation_visualizations = PPIN_simulation_visualizations(simulation)
+            simulation_visualizations.generate_gene_ratio_radar_scatter_plot(self.logFC_logCPM_file)
+    
+    ## @}

@@ -96,12 +96,22 @@ class PPIN_simulation_visualizations:
     ## Generate a gene score radar scatter plot
     def generate_gene_score_radar_scatter_plot(self, logFC_logCPM_file):
         pairwise_scores = self.simulation.results.get_scores_by_gene_and_protein()
-        logFC_logCPM_df = pd.read_csv(logFC_logCPM_file).set_index('Gene')
+        logFC_logCPM_df = pd.read_csv(logFC_logCPM_file, sep='\t').set_index('Gene')
 
         pairwise_scores_log = pairwise_scores[['Source (Gene)', 'Target (Gene)', 'XP (logscale)', 'PX (logscale)']].sort_values(by='XP (logscale)', ascending=False)
         pairwise_scores_log.columns = ['Source', 'Target', 'XP (logscale)', 'PX (logscale)']
         gene_radar_scatter_plot = PPIN_gene_radar_scatter_plot(dimensions=(125, 100), logFC_logCPM_df=logFC_logCPM_df, pairwise_results_df=pairwise_scores_log, cmap=cm.get_cmap('Reds'))
         gene_radar_scatter_plot.save('%s/score_radar_scatter.pdf'%self.output_dir)
+    
+    ## Generate a gene ratio radar scatter plot
+    def generate_gene_ratio_radar_scatter_plot(self, logFC_logCPM_file):
+        pairwise_scores = self.simulation.results.get_scores_by_gene_and_protein()
+        logFC_logCPM_df = pd.read_csv(logFC_logCPM_file, sep='\t').set_index('Gene')
+
+        pairwise_ratios_log = pairwise_scores[['Source (Gene)', 'Target (Gene)', 'Ratio XP PX (logscale)', 'Ratio PX XP (logscale)']].sort_values(by='Ratio XP PX (logscale)', ascending=False)
+        pairwise_ratios_log.columns = ['Source', 'Target', 'XP (logscale)', 'PX (logscale)']
+        gene_radar_scatter_plot = PPIN_gene_radar_scatter_plot(dimensions=(125, 100), logFC_logCPM_df=logFC_logCPM_df, pairwise_results_df=pairwise_ratios_log, cmap=cm.get_cmap('Blues'))
+        gene_radar_scatter_plot.save('%s/ratio_radar_scatter.pdf'%self.output_dir)
 
     ## @}
     ## \name Vector Visualizations
