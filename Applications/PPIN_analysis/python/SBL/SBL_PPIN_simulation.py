@@ -398,8 +398,7 @@ class PPIN_simulation:
                 Path(targets).resolve().stem,
                 self.simulation_input.restart_probability))
 
-        if self.verbose:
-            print('\tcmd=%s' % cmd)
+        print('\tcmd=%s' % cmd)
         os.system(cmd)
 
         print('...Markov Chains generated.')
@@ -439,8 +438,7 @@ class PPIN_simulation:
                 iodir.split('_')[2],
                 self.simulation_input.restart_probability))
 
-        if self.verbose:
-            print('\tcmd=%s' % cmd)
+        print('\tcmd=%s' % cmd)
         os.system(cmd)
 
         print('...Hit Probabilities Calculated.')
