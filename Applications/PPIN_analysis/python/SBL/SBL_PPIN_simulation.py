@@ -311,6 +311,16 @@ class PPIN_simulation_result:
 
     ## @}
 
+    def generate_results_table(self, output_file_name, logFC_logCPM_file=None, how='outer'):
+        pairwise_scores = self.get_scores_by_gene_and_protein(with_logscale=True)
+
+        if logFC_logCPM_file is not None:
+            mmc4 = pd.read_csv(logFC_logCPM_file, sep='\t')
+            mmc4.rename(columns={'Gene': 'Source (Gene)'}, inplace=True)
+            pairwise_scores = pairwise_scores.merge(mmc4, on='Source (Gene)', how=how)
+        
+        pairwise_scores.to_csv(os.path.dirname(self.output_directories['XP']) + '/' + output_file_name, sep='\t')
+
 ##\sbl_add_package_main_class{PPIN_analysis,SBL::SBL_PPIN_simulation::PPIN_simulation,
 ##                            Class that performs a simulation,
 ##                            Class that performs a simulation given an input
