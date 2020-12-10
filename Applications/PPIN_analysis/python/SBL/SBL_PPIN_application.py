@@ -13,6 +13,7 @@ class PPIN_application_steps(Enum):
     CALCULATE_HIT_PROBABILITIES=2
     CALCULATE_SCORES=3
     GENERATE_RESULTS_TABLES=4
+    GENERATE_GENE_SCATTER_PLOTS=5
 
 ##\sbl_add_package_main_class{PPIN_analysis,SBL::SBL_PPIN_application::PPIN_application,
 ##                            Execution of simulations from inputs + generation of visualizations,
@@ -125,6 +126,8 @@ class PPIN_application:
             self.calculate_scores()
         if PPIN_application_steps.GENERATE_RESULTS_TABLES in self.steps:
             self.generate_results_tables()
+        if PPIN_application_steps.GENERATE_GENE_SCATTER_PLOTS in self.steps:
+            self.generate_gene_score_radar_scatter_plots(self)
 
     ## Returns one of the simulations from the PPIN, sources, and targets files, the pathways directory, and restart probability
     def get_simulation(self, ppin_file_path, sources_file_path, targets_file_path, pathways_dir_path, restart_probability):
@@ -158,7 +161,7 @@ class PPIN_application:
     ## @{
 
     ## Generates the gene score radar scatter plot
-    def generate_gene_score_radar_scatter_plots(self, logFC_logCPM_file_path):
+    def generate_gene_score_radar_scatter_plots(self):
         for simulation in self.simulations:
             simulation_visualizations = PPIN_simulation_visualizations(simulation)
-            simulation_visualizations.generate_gene_score_radar_scatter_plot(logFC_logCPM_file_path)
+            simulation_visualizations.generate_gene_score_radar_scatter_plot(self.logFC_logCPM_file)
