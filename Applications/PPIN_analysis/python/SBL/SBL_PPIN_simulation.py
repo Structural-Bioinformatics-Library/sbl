@@ -278,7 +278,7 @@ class PPIN_simulation_result:
         return pairwise_scores
 
     ## Scores calculated from Hit Probabilities and Normalization values for both directions with Gene name along with Protein name, can also contain the scores in log scale
-    def get_scores_by_gene_and_protein(self, with_logscale=True):
+    def get_scores_by_gene_and_protein(self, with_ratios=True, with_logscale=True):
         pairwise_scores = self.get_scores()
 
         pairwise_scores = pairwise_scores[pairwise_scores['Score_XP'] > 0]
@@ -303,16 +303,23 @@ class PPIN_simulation_result:
         pairwise_scores.columns = ['Source (Protein)', 'Source (Gene)', 'Target (Protein)', 'Target (Gene)', 'XP', 'PX']
         print(pairwise_scores.head())
 
+        if with_ratios:
+            pairwise_scores['Ratio XP PX'] = pairwise_scores['XP'] / pairwise_scores['PX']
+            pairwise_scores['Ratio PX XP'] = 1 / pairwise_scores['Ratio XP PX'] # pairwise_scores['PX'] / pairwise_scores['XP']
+
         if with_logscale:
             pairwise_scores['XP (logscale)'] = np.log(pairwise_scores['XP'])
             pairwise_scores['PX (logscale)'] = np.log(pairwise_scores['PX'])
+            if with_ratios:
+                pairwise_scores['Ratio XP PX (logscale)'] = pairwise_scores['XP (logscale)'] / pairwise_scores['PX (logscale)']
+                pairwise_scores['Ratio PX XP (logscale)'] = 1 / pairwise_scores['Ratio XP PX (logscale)'] # pairwise_scores['PX (logscale)'] / pairwise_scores['XP (logscale)']
 
         return pairwise_scores
 
     ## @}
 
     def generate_results_table(self, output_file_name, logFC_logCPM_file=None, how='outer'):
-        pairwise_scores = self.get_scores_by_gene_and_protein(with_logscale=True)
+        pairwise_scores = self.get_scores_by_gene_and_protein()
 
         if logFC_logCPM_file is not None:
             mmc4 = pd.read_csv(logFC_logCPM_file, sep='\t')
