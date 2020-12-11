@@ -308,7 +308,7 @@ class PPIN_simulation_statistics:
     
     def get_k_top_pairs(self, k: int):
         pairwise_results = self.simulation.results.get_scores_by_gene_and_protein()
-        pairwise_results.sort_values(by='Ratio PX XP (logscale)', ascending=False)
+        pairwise_results.sort_values(by='Ratio PX XP (logscale)', ascending=False, inplace=True)
         pairwise_results['Gene Pair'] = list(zip(pairwise_results['Source (Gene)'], pairwise_results['Target (Gene)']))
         return pairwise_results.head(k)['Gene Pair'].to_list()
 
@@ -336,7 +336,7 @@ class PPIN_multiple_simulations_statistics:
             restart_probability = simulation_statistics.simulation.simulation_input.restart_probability
             if restart_probability <= r0:
                 tp = simulation_statistics.get_k_top_pairs(k)
-                print(tp)
+                #print(tp)
                 top_pairs.update(tp)
         
         return top_pairs
