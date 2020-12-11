@@ -333,7 +333,10 @@ class PPIN_multiple_simulations_statistics:
     def k_top_pairs_for_r_up_to(self, k: int, r0: float):
         top_pairs = set()
         for simulation_statistics in self.simulations_statistics:
-            if simulation_statistics.simulation.simulation_input.restart_probability <= r0:
-                top_pairs.update(simulation_statistics.get_k_top_pairs(k))
+            restart_probability = simulation_statistics.simulation.simulation_input.restart_probability
+            if restart_probability <= r0:
+                tp = simulation_statistics.get_k_top_pairs(k)
+                print(tp)
+                top_pairs.update(tp)
         
         return top_pairs
