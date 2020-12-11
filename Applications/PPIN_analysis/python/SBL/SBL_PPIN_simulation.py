@@ -324,7 +324,7 @@ class PPIN_simulation_result:
             mmc4 = pd.read_csv(logFC_logCPM_file, sep='\t')
             mmc4.rename(columns={'Gene': 'Source (Gene)'}, inplace=True)
             pairwise_scores = pairwise_scores.merge(mmc4, on='Source (Gene)', how=how)
-        
+
         pairwise_scores.sort_values(by='Ratio PX XP', ascending=False).to_csv(os.path.dirname(self.output_directories['XP']) + '/' + output_file_name, sep='\t', index=False)
 
 ##\sbl_add_package_main_class{PPIN_analysis,SBL::SBL_PPIN_simulation::PPIN_simulation,
@@ -404,7 +404,7 @@ class PPIN_simulation:
                 Path(targets).resolve().stem,
                 self.simulation_input.restart_probability))
 
-        print('\tcmd=%s' % cmd)
+        print('\tRunning cmd=%s' % cmd)
         os.system(cmd)
 
         print('...Markov Chains generated.')
@@ -444,7 +444,7 @@ class PPIN_simulation:
                 iodir.split('_')[2],
                 self.simulation_input.restart_probability))
 
-        print('\tcmd=%s' % cmd)
+        print('\tRunning cmd=%s' % cmd)
         os.system(cmd)
 
         print('...Hit Probabilities Calculated.')
