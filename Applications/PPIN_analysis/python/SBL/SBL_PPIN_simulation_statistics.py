@@ -1,3 +1,4 @@
+from __future__ import annotations
 import os
 import math
 import numpy as np
@@ -9,6 +10,7 @@ import matplotlib.pyplot as plt
 from scipy.stats import mannwhitneyu
 
 from SBL_PPIN_gene_radar_scatter_plot import PPIN_gene_radar, PPIN_gene_radar_scatter_plot
+from SBL_PPIN_simulation import PPIN_simulation
 
 ##\sbl_add_package_main_class{PPIN_analysis,SBL::SBL_PPIN_simulation_statistics::PPIN_simulation_visualizations,
 ##                            Generation of visualization for the results of a simulation,
@@ -20,7 +22,7 @@ class PPIN_simulation_visualizations:
     ## @{
 
     ## Default constructor
-    def __init__(self, simulation):
+    def __init__(self, simulation: PPIN_simulation):
         self.simulation = simulation
 
         if not os.path.isdir('%s/figures' % self.simulation.output_path):
@@ -38,7 +40,7 @@ class PPIN_simulation_visualizations:
     ## \name Internal Methods
 
     ## Given a pandas.DataFrame containing 'Source' and 'Target' as columns, generate one plot for each different source, with targets as the x-axis, and the given column as the y-axis
-    def plot_column_by_source(self, df, column, n_sources_to_display=None, show=False, output_file_name=None):
+    def plot_column_by_source(self, df: pd.DataFrame, column: str, n_sources_to_display=None, show=False, output_file_name=None):
         plt.clf()
 
         if n_sources_to_display is None: n_sources_to_display = len(df['Source'].unique())
@@ -75,7 +77,7 @@ class PPIN_simulation_visualizations:
     ## @{
 
     ## Generate a gene score radar for a given gene
-    def generate_gene_score_radar(self, gene_name, output_file_name=None, show=False):
+    def generate_gene_score_radar(self, gene_name: str, output_file_name=None, show=False):
         pairwise_scores = self.simulation.results.get_scores_by_gene_and_protein()
 
         max_score = pairwise_scores[['XP (logscale)', 'PX (logscale)']].max(axis=1).max()
@@ -94,7 +96,7 @@ class PPIN_simulation_visualizations:
             gene_radar.save('%s/%s.pdf' % (self.output_dir, output_file_name))
 
     ## Generate a gene score radar scatter plot
-    def generate_gene_score_radar_scatter_plot(self, logFC_logCPM_file):
+    def generate_gene_score_radar_scatter_plot(self, logFC_logCPM_file: str):
         pairwise_scores = self.simulation.results.get_scores_by_gene_and_protein()
         logFC_logCPM_df = pd.read_csv(logFC_logCPM_file, sep='\t').set_index('Gene')
 
@@ -104,7 +106,7 @@ class PPIN_simulation_visualizations:
         gene_radar_scatter_plot.save('%s/score_radar_scatter.pdf'%self.output_dir)
     
     ## Generate a gene ratio radar scatter plot
-    def generate_gene_ratio_radar_scatter_plot(self, logFC_logCPM_file):
+    def generate_gene_ratio_radar_scatter_plot(self, logFC_logCPM_file: str):
         pairwise_scores = self.simulation.results.get_scores_by_gene_and_protein()
         logFC_logCPM_df = pd.read_csv(logFC_logCPM_file, sep='\t').set_index('Gene')
 
@@ -118,7 +120,7 @@ class PPIN_simulation_visualizations:
     ## @{
 
     ## Curves for each source where each point represents the probability associated with hitting a given target (x = targets, y = probability) for one direction
-    def generate_hit_probability_curves_for_direction(self, direction, n_sources_to_display=None, output_file_name=None, show=False):
+    def generate_hit_probability_curves_for_direction(self, direction: str, n_sources_to_display=None, output_file_name=None, show=False):
         assert direction in ['XP', 'PX'], 'Invalid direction %s' % direction
 
         hit_probabilities = self.simulation.results.get_hit_probabilities_for_direction(direction)
@@ -144,7 +146,7 @@ class PPIN_simulation_visualizations:
             show=show)
 
     ## Curves for each source where each point represents the score associated with a given target (x = targets, y = score) for one direction
-    def generate_score_curves_for_direction(self, direction, n_sources_to_display=None, output_file_name=None, show=False):
+    def generate_score_curves_for_direction(self, direction: str, n_sources_to_display=None, output_file_name=None, show=False):
         assert direction in ['XP', 'PX'], 'Invalid direction %s' % direction
 
         scores = self.simulation.results.get_scores_for_direction(direction)
@@ -174,7 +176,7 @@ class PPIN_simulation_visualizations:
     ## @{
 
     ## Histogram of score distributions for one direction
-    def generate_score_distribution_histogram_for_direction(self, direction, bins=10, show=False, output_file_name=None, logscale=False):
+    def generate_score_distribution_histogram_for_direction(self, direction: str, bins=10, show=False, output_file_name=None, logscale=False):
         assert direction in ['XP', 'PX'], 'Invalid direction %s' % direction
 
         plt.clf()
@@ -244,7 +246,7 @@ class PPIN_simulation_visualizations:
     ## @{
 
     ## Scatter plot of Ranks x = XP, y = PX, color given by Score in the given direction
-    def generate_xp_px_rank_score_scatter_for_direction(self, direction, output_file_name=None, show=False, logscale=False):
+    def generate_xp_px_rank_score_scatter_for_direction(self, direction: str, output_file_name=None, show=False, logscale=False):
         plt.clf()
 
         pairwise_scores = self.get_pairwise_scores_with_ranks()
@@ -261,7 +263,7 @@ class PPIN_simulation_visualizations:
             plt.savefig('%s/%s' % (self.output_dir, output_file_name))
 
     ## Scatter plot of x = Rank_XP - Rank_PX, y = Score_XP - Score_PX, color given by Rank in the given direction
-    def generate_xp_px_rank_diff_score_diff_scatter_for_direction(self, direction, output_file_name=None, show=False):
+    def generate_xp_px_rank_diff_score_diff_scatter_for_direction(self, direction: str, output_file_name=None, show=False):
         plt.clf()
 
         pairwise_scores = self.get_pairwise_scores_with_ranks()
@@ -280,7 +282,7 @@ class PPIN_simulation_visualizations:
     ## @}
 
 class PPIN_simulation_statistics:
-    def __init__(self, simulation):
+    def __init__(self, simulation: PPIN_simulation):
         self.simulation = simulation
 
     def proportion_xp_dominates(self):
@@ -303,15 +305,35 @@ class PPIN_simulation_statistics:
             total_count += 1
         
         return (float(xp_dominates_all_count) / total_count, float(px_dominates_all_count) / total_count)
+    
+    def get_k_top_pairs(self, k: int):
+        pairwise_results = self.simulation.results.get_scores_by_gene_and_protein()
+        pairwise_results.sort_values(by='Ratio PX XP (logscale)', ascending=False)
+        pairwise_results['Gene Pair'] = list(zip(pairwise_results['Source (Gene)'], pairwise_results['Target (Gene)']))
+        return pairwise_results.head(k)['Gene Pair'].to_list()
 
 class PPIN_multiple_simulations_statistics:
-    def __init__(self, simulations):
+    def __init__(self, simulations: PPIN_simulation):
         self.simulations_statistics = [PPIN_simulation_statistics(simulation) for simulation in simulations]
+    
+    def get_restart_probabilities(self):
+        restart_probabilities = []
+        for simulation_statistic in self.simulations_statistics:
+            restart_probabilities.append(simulation_statistic.simulation.simulation_input.restart_probability)
+        return restart_probabilities
 
     def proportions_xp_dominates(self):
         return [simulation_statistics.proportion_xp_dominates for simulation_statistics in self.simulations_statistics]
 
-    def proportion_xp_dominates_p_values(self, other):
+    def proportion_xp_dominates_p_values(self, other: PPIN_multiple_simulations_statistics):
         # This compares this aggregate of multiple simulations statistics with
         # another aggregate of multiple simulations statistics (also PPIN_multiple_simulations_statistics)
         return mannwhitneyu(self.proportions_xp_dominates(), other.proportions_xp_dominates(), alternative='two-sided')
+    
+    def k_top_pairs_for_r_up_to(self, k: int, r0: float):
+        top_pairs = set()
+        for simulation_statistics in self.simulations_statistics:
+            if simulation_statistics.simulation.simulation_input.restart_probability <= r0:
+                top_pairs.update(simulation_statistics.get_k_top_pairs(k))
+        
+        return top_pairs
