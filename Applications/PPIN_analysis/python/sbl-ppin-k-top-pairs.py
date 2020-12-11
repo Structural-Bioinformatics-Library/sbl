@@ -15,4 +15,4 @@ simulations = [
 mss = PPIN_multiple_simulations_statistics(simulations)
 
 for restart_probability in restart_probabilities:
-    print(len(mss.k_top_pairs_for_r_up_to(36, restart_probability)))
+    print(restart_probability, len(mss.k_top_pairs_for_r_up_to(36, restart_probability)))
