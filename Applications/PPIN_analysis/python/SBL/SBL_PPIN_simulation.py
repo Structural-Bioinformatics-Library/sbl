@@ -301,7 +301,6 @@ class PPIN_simulation_result:
 
         pairwise_scores = pairwise_scores[['Source', 'Source Gene', 'Target', 'Target Gene', 'Score_XP', 'Score_PX']]
         pairwise_scores.columns = ['Source (Protein)', 'Source (Gene)', 'Target (Protein)', 'Target (Gene)', 'XP', 'PX']
-        print(pairwise_scores.head())
 
         if with_ratios:
             pairwise_scores['Ratio XP PX'] = pairwise_scores['XP'] / pairwise_scores['PX']
@@ -326,7 +325,7 @@ class PPIN_simulation_result:
             mmc4.rename(columns={'Gene': 'Source (Gene)'}, inplace=True)
             pairwise_scores = pairwise_scores.merge(mmc4, on='Source (Gene)', how=how)
         
-        pairwise_scores.to_csv(os.path.dirname(self.output_directories['XP']) + '/' + output_file_name, sep='\t')
+        pairwise_scores.sort_values(by='Ratio PX XP', ascending=False).to_csv(os.path.dirname(self.output_directories['XP']) + '/' + output_file_name, sep='\t', index=False)
 
 ##\sbl_add_package_main_class{PPIN_analysis,SBL::SBL_PPIN_simulation::PPIN_simulation,
 ##                            Class that performs a simulation,
