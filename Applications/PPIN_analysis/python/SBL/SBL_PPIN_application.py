@@ -1,5 +1,6 @@
 # os dependent
 import os
+import multiprocessing
 
 from SBL_PPIN_simulation import PPIN_simulation_input, PPIN_simulation
 from SBL_PPIN_simulation_statistics import PPIN_simulation_visualizations
@@ -45,6 +46,8 @@ class PPIN_application:
         self.inputs = []
         self.simulations = []
 
+        self.processes = []
+
     ## @}
     ## \name Simulation Inputs
     ## @{
@@ -88,30 +91,48 @@ class PPIN_application:
 
     def generate_markov_chains_for_direction(self, direction):
         for simulation in self.simulations:
-            simulation.generate_markov_chains_for_direction(direction)
+            # simulation.generate_markov_chains_for_direction(direction)
+            p = multiprocessing.Process(target=simulation.generate_markov_chains_for_direction, args=(direction,))
+            p.start()
+            self.processes.append(p)
 
     ## Runs the first step of the simulations: Generating the markov chains for each source + normalization
     def generate_markov_chains(self):
         for direction in self.directions:
             self.generate_markov_chains_for_direction(direction)
+        for process in self.processes:
+            process.join()
+        self.processes = []
 
     def calculate_hit_probabilities_for_direction(self, direction):
         for simulation in self.simulations:
-            simulation.calculate_hit_probabilities_for_direction(direction)
+            # simulation.calculate_hit_probabilities_for_direction(direction)
+            p = multiprocessing.Process(target=simulation.calculate_hit_probabilities_for_direction, args=(direction,))
+            p.start()
+            self.processes.append(p)
 
     ## Runs the second step of the simulations: Calculating the hit probabilities for the markov chains generated in step 1
     def calculate_hit_probabilities(self):
         for direction in self.directions:
             self.calculate_hit_probabilities_for_direction(direction)
+        for process in self.processes:
+            process.join()
+        self.processes = []
 
     def calculate_scores_for_direction(self, direction):
         for simulation in self.simulations:
-            simulation.calculate_scores_for_direction(direction)
+            # simulation.calculate_scores_for_direction(direction)
+            p = multiprocessing.Process(target=simulation.calculate_scores_for_direction, args=(direction,))
+            p.start()
+            self.processes.append(p)
 
     ## Runs the third and final step of the simulations: Calculating the scores from the hit probabilities and centrality
     def calculate_scores(self):
         for direction in self.directions:
             self.calculate_scores_for_direction(direction)
+        for process in self.processes:
+            process.join()
+        self.processes = []
 
     ## Runs all the simulations in their entirety
     def run_simulations(self):
@@ -155,7 +176,10 @@ class PPIN_application:
     
     def generate_results_tables(self):
         for simulation in self.simulations:
-            simulation.results.generate_results_table('pairwise_scores.csv', self.logFC_logCPM_file)
+            # simulation.results.generate_results_table('pairwise_scores.csv', self.logFC_logCPM_file)
+            p = multiprocessing.Process(target=simulation.results.generate_results_table, args=('pairwise_scores.csv', self.logFC_logCPM_file,))
+            p.start()
+        p.join()
 
     ## @}
     ## \name Visualizations

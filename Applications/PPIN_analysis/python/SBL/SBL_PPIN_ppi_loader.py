@@ -38,6 +38,22 @@ class PPINetwork:
     
         return groups
 
+    def __color_proteins(self):
+        proteins = self.get_proteins()
+        protein_color = {protein: i for i, protein in enumerate(proteins)}
+
+        color_changes = 1
+        while color_changes > 0:
+            color_changes = 0
+            for interaction in self.interactions:
+                if protein_color[interaction.source_protein] != protein_color[interaction.target_protein]:
+                    new_color = min(protein_color[interaction.source_protein], protein_color[interaction.target_protein])
+                    protein_color[interaction.source_protein] = new_color
+                    protein_color[interaction.target_protein] = new_color
+                    color_changes += 1
+
+        return protein_color
+
     def get_proteins(self):
         proteins = set()
         for interaction in self.interactions:
@@ -51,10 +67,29 @@ class PPINetwork:
         print('# Proteins: %d' % len(self.get_proteins()))
 
     def without_self_interactions(self):
-        return PPINetwork(list(filter(lambda interaction: not interaction.is_self_interaction(), self.interactions)))
+        return PPINetwork(self.database, list(filter(lambda interaction: not interaction.is_self_interaction(), self.interactions)))
     
     def with_collapsed_edges(self):
-        return PPINetwork([interactions[0] for _, interactions in self.__group_interactions_by_terminals().items()])
+        return PPINetwork(self.database, [interactions[0] for _, interactions in self.__group_interactions_by_terminals().items()])
+
+    def largest_connected_component(self):
+        protein_color = self.__color_proteins()
+        color_count = {}
+        most_common_color = 0
+        for protein in protein_color:
+            color = protein_color[protein]
+            try:
+                color_count[color] += 1
+            except KeyError:
+                color_count[color] = 0
+
+            if color_count[color] > color_count.get(most_common_color, -1):
+                most_common_color = color
+
+        lgst_conn_component = [protein for protein in protein_color if protein_color[protein] == most_common_color]
+
+        return PPINetwork(self.database, list(filter(lambda interaction: interaction.source_protein in lgst_conn_component and interaction.target_protein in lgst_conn_component, self.interactions)))
+
     
     def save_as_sbl_ppin(self, output_file_path):
         with open(output_file_path, 'w') as out_file:
@@ -287,7 +322,9 @@ class MINTLoader(PPILoader):
                 row[column] = value
             self.df = self.df.append(row, ignore_index=True)
 
-    def load_from_file(self, file_path):
+    def load_from_file(self, file_path=None):
+        if file_path is None:
+            file_path = self.output_file_path
         self.df = pd.read_csv(file_path, sep='\t')
     
     def get_PPINetwork(self):
