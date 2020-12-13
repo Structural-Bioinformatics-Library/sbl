@@ -47,4 +47,5 @@ for k in args.k:
         top_pairs = mss.k_top_pairs_for_r_up_to(k, restart_probability)
         # print(top_pairs)
         print('%.2f\t%d\t+%d' % (restart_probability, len(top_pairs), len(top_pairs) - last_len))
+        last_len = len(top_pairs)
     print()
