@@ -1,0 +1,431 @@
+#! /usr/bin/python
+## https://pymotw.com/2/argparse/
+## (https://docs.python.org/3/library/argparse.html)
+
+#./sbl-ppin-analysis-v2.py -k 5 10 15 20 25 30 35 40 45 50 -p 1 20 39 -P satk
+#./sbl-ppin-analysis-v2.py -k 5 10 15 20 25 30 35 40 45 50 -p 1 20 39 -P satk -R
+#./sbl-ppin-analysis-v2.py -k 5 10 15 20 25 30 35 40 45 50 -p 1 20 39 -P sat
+#./sbl-ppin-analysis-v2.py -k 5 10 15 20 25 30 35 40 45 50 -p 1 20 39 -P sat -R
+
+
+import pdb
+import re  #regular expressions
+import sys #misc system
+import os
+import subprocess
+import argparse
+
+
+import matplotlib.pyplot as plt
+from matplotlib import cm
+
+import numpy as np
+from mpl_toolkits.mplot3d import Axes3D
+
+## Accessing environment variable
+#i################################################################################
+def getenv_or_die(name):
+    if not(name in os.environ.keys()):
+        sys.exit(("The env. %s must be defined. exiting." % name))
+    else:
+        return os.environ.get(name)
+
+# Project
+#i################################################################################
+
+
+# map r to the list of topk pairs
+# 0                                 2                                  4               6                              8                               10
+# Source (Protein)  Source (Gene)   Target (Protein)  Target (Gene)   XP      PX      Ratio XP PX     Ratio PX XP     XP (logscale)   PX (logscale)   Ratio XP PX (logscale)  Ratio PX XP (logscale)
+# Q969V5  MUL1    Q9NR28  DIABLO                                     0.71  2.15        0.33           3.02            -0.34           0.76            -0.44                   -2.25
+
+
+class Source_target_record:
+
+    def __init__(self, line):
+        aux = re.split("\s",line.rstrip())
+        if (len(aux))!=12:
+            print(line)
+            sys.exit("Format problem")
+
+        max_score = max(abs(float(aux[4])), abs(float(aux[5])))   # scores
+        max_score = max(float(aux[8]), float(aux[9]))   # scores, log scale
+        #max_score = max(abs(float(aux[10])), abs(float(aux[11]))) # max(  log(XP)/log(PX), log(PX)/log(XP))
+        self.source = aux[0]
+        self.target  = aux[2]
+        self.score = max_score
+
+class Source_record:
+    tau = 1
+
+    def __init__(self, source):
+        # list of tuples with all targets
+        self.source = source
+        self.st_records = []
+        self.ave_score = -1
+
+
+    def process_line(self, line):
+        record = Source_target_record(line)
+        self.st_records.append(record)
+
+    # score: ave of top p values
+    def compute_ave_score(self):
+        # sort in place, descending order
+        self.st_records.sort(key=lambda x: x.score, reverse=True)
+        #pdb.set_trace()
+
+        sum = 0.
+        #pdb.set_trace()
+        #print("ave over num targets"+str(len(self.st_records)))
+        for i in range(0, Source_record.tau):
+            #print(i, len(self.st_records))
+            sum += self.st_records[i].score
+        self.ave_score = sum / Source_record.tau
+
+        return self.ave_score
+
+
+# Main class
+#1. fill map of ST records
+#2. compute the ave value for each of them
+#3.sort the S_records
+
+# X: 226 P:42
+#i################################################################################
+class XP_PX_DB:
+    def __init__(self, test, verbose):
+        self.test = test
+        self.verbose = verbose
+        self.dirs = []       # directories to process
+        self.r_to_s_records = {}  # all st records for one source
+
+        self.collect_directories()
+        self.collect_results_for_each_r()
+
+    def get_num_r(self):
+        return len(self.dirs)
+
+    def collect_directories(self):
+        if self.test:
+            self.dirs = ["r0.00",   "r0.10",  "r0.20", "r0.30", "r0.40", "r0.50"]
+            self.dirs = ["r0.00",   "r0.10"]
+        else:
+            # for root, subFolders, files in os.walk("."):
+            #     for folder in subFolders:
+            #         self.dirs.append(folder)
+            cmd = "ls -d r*.*/"
+            lines = os.popen(cmd).readlines()
+            for line in lines:
+                self.dirs.append(line.rstrip())
+
+
+    # grab the list of topk pairs is all directories
+    # computes the icnremental size for the union up to a given value of r
+    def collect_results_for_each_r(self):
+        num_r = 1
+        for dir in self.dirs:
+            ifn = "%s/pairwise_scores.csv" % dir
+            self.process_file(ifn)
+        #print(self.r_to_set)
+
+    # todo: use numpy
+    def process_file(self, ifn):
+        print("== Processing ", ifn)
+        r_re = re.compile("r(\d.\d+)")
+        dfn = os.path.split(ifn)
+        r_rem = r_re.search(dfn[0])
+        r = -1
+        if r_rem:
+            r = float(r_rem[1])
+            print("== Restart rate is ",r)
+        else:
+            return
+
+        # 1. ascribe each line to its Source_record
+        lines = open(ifn, "r").readlines()
+
+        s_records = {}
+        for i in range(1, len(lines)):
+            line =  lines[i]
+            aux = re.split("\s",line.rstrip())
+            # largest value
+            try:
+                source = aux[0]
+                if not source in s_records:
+                    s_records[ source ] = Source_record(source)
+
+                s_records[source].process_line(line)
+            except ValueError:
+                #print(ifn, "Line does not comply with the 12 fields format")
+                continue
+        self.r_to_s_records[r] = s_records
+
+
+    def sort_sources_using_tau_st_records(self, tau):
+        Source_record.tau = tau
+
+        r_to_complete_set = {}
+        for r in self.r_to_s_records.keys():
+            s_records = self.r_to_s_records[r]
+            for s in s_records:
+                s_records[s].compute_ave_score()
+
+            # 2. sort source records
+            s_sorted_recs = list(s_records.values())
+            s_sorted_recs.sort(key=lambda x: x.ave_score, reverse=True)
+            r_to_complete_set[r] = s_sorted_recs
+
+            # debug: for each value of r, print top 5 sources
+
+            if self.verbose==2:
+                print("For r=",r,"  top 5 sources after sorting with p=",p)
+                for i in range(0,6):
+                    print(s_sorted_recs[i].source, s_sorted_recs[i].ave_score)
+
+        return r_to_complete_set
+
+# Sat_plotter
+#i################################################################################
+class Saturation_plotter:
+    # a3: 3d array
+    # indices in 3D arrays: prk
+
+    def __init__(self, tau_values, r_values, k_values, a3, r_mode, zlabel):
+        self.tau_values = tau_values
+        self.r_values = r_values
+        self.k_values = k_values
+        self.a3 = a3
+
+        for tau in self.tau_values:
+            print("Current value of p:",tau)
+            self.plot_at_tau_value(tau, r_mode, zlabel)
+
+    # https://www.pythoninformer.com/python-libraries/numpy/index-and-slice/
+    def plot_at_tau_value(self, tau, r_mode, zlabel):
+
+        fig = plt.figure()
+        ax = fig.add_subplot(111, projection='3d')
+
+        m = self.a3[ self.tau_values.index(tau),:,:].transpose() # 2d matrix
+        rvalues = np.array(self.r_values)
+        kvalues = np.array(self.k_values)
+        R,K = np.meshgrid(rvalues, kvalues)
+
+        msg = "r values %s, tau=%s" % (r_mode,tau)
+
+        ax.set_title( msg) # ("p=%s" % tau))
+
+        ax.set_xlabel("r")
+        ax.set_ylabel("k")
+        ax.set_zlabel(zlabel) # "saturation")
+        ax.plot_surface(R, K, m, cmap=cm.coolwarm)
+
+        plt.show()
+
+
+    # def plots(self, rmode, colindex, colname):
+    #     if rmode == "increasing":
+    #         cmdls = "ls results-all-rasc*.txt"
+    #     else:
+    #         cmdls = "ls results-all-rdesc*.txt"
+
+    #     ofname = "plots-%s-%s.png" % (rmode, colname)
+
+    #     fig,ax= plt.subplots()
+    #     ax.set_title(colname)
+    #     ax.set_xlabel('k')
+    #     ax.set_ylabel(colname)
+    #     plt.grid()
+
+    #     markers = ["1", "2", "3", "4"]
+    #     n  = 0
+    #     for ifn in os.popen(cmdls):
+    #         # print(ifn, self.plot_score_saturation(ifn))
+
+    #         refile = re.compile("results.*-p(\d+).txt")
+    #         rem = refile.search(ifn)
+    #         r = float(rem.group(1))
+
+    #         data =  np.loadtxt(ifn.rstrip(), delimiter=" ", skiprows=1, usecols=[0,1,2,3,4,5])
+    #         print(ifn,data)
+
+    #         l = "p=%s" % r
+    #         ax.plot(data[:, [1]], data[:, [colindex]], label=l, marker  = markers[n % 4]) # k and saturation/score
+    #         n += 1
+
+    #     ax.legend() # for individual plots
+    #     print("showing")
+    #     plt.savefig(ofname)
+    #     #plt.show()
+
+
+# Main class
+#i################################################################################
+class Project:
+
+    def __init__(self, options):
+        self.options = options
+        self.tau_values = self.options.tau_values
+        self.k_values = self.options.k
+        self.r_values = []
+
+        self.num_X = 226 # todo: replace by stat from the DB
+
+        self.r_to_complete_set = {} # Nb: re-created for each k
+        self.ofp = None # one output file for each value of p
+
+
+
+    # Nb: the analysis is carried out for each k
+    def  process_for_k(self, k):
+
+        # 1. trim self.r_to_complete_set to retain the top k only
+        r_to_set = {}
+        for r in self.r_to_complete_set.keys():
+            aset = set()
+            recs = self.r_to_complete_set[r]
+            for i in range(0, k):
+                aset.add( recs[i].source )
+            r_to_set[r] = aset
+
+        # one dir for each value of the restart rate r
+        n = 1
+        all = set()
+        cumulated_saturation = 0
+        cumulated_saturation_k = 0
+
+        if self.options.verbose==1:
+            print("\nAnalyzing results for k ", k)
+
+        self.r_values = sorted(list(r_to_set.keys()), reverse=self.options.reverse)
+        n = 1
+        for r in self.r_values:
+            aset = r_to_set[ r ]
+            print(aset)
+            all = all.union( r_to_set[r] )
+
+            saturation = len(all)/self.num_X
+            saturation_k = saturation / k
+            saturation_r = saturation / (1 + self.r_values.index(r))
+
+            cumulated_saturation += saturation
+            cumulated_saturation_k += saturation_k
+
+            # p r k
+            prk = (self.tau_values.index(Source_record.tau), self.r_values.index(r), self.k_values.index(k))
+            self.arr_sat[ prk ]  = saturation
+            self.arr_satk[ prk ]  = saturation_k
+            self.arr_satr[ prk ]  = saturation_r
+
+            #self.arr_cumsat[ prk ] = cumulated_saturation / (1 + self.r_values.index(r))
+            #self.arr_cumsatk[ prk ] = cumulated_saturation_k / (1 + self.r_values.index(r))
+            self.arr_cumsat[ prk ] = saturation / (1 + self.r_values.index(r))
+            self.arr_cumsatk[ prk ] = saturation_k / (1 + self.r_values.index(r))
+
+            if self.options.verbose==1:
+                msg = "[n:%s r:%s #sources:%s saturation:%f]" % ( n, r, len(all), saturation)
+                print(msg)
+            n += 1
+        # normalize the cumulated saturation
+        #cumulated_saturation   /= len(self.r_values)
+        #cumulated_saturation_k /= len(self.r_values)
+
+        # dump
+        msg = "%s %s %.5f %.5f %.5f %.5f" % \
+            (Source_record.tau,  k, saturation, saturation_k, cumulated_saturation, cumulated_saturation_k)
+        print("Options r p k saturation cumulated_saturation ", msg)
+
+        #fp.write( ("\np reverse k cumulated_saturation for "+str(len(r_values))+" values\n") )
+        self.ofp.write(msg + "\n")
+
+
+    def compute_saturations(self, r_mode):
+        for tau in self.tau_values:
+            Source_record.tau = tau
+
+            ofname = "results-all-r%s-p%s.txt" % (r_mode,Source_record.tau)
+            self.ofp = open(ofname, "w")
+
+            # 1. compute ave score for each, for the current value of tau
+            self.r_to_complete_set = self.db.sort_sources_using_tau_st_records(tau)
+
+            # 3. Analyze results for all values of k for the current value of p
+            msg = "## (#r:%s) p k saturation saturation_k cumulated_saturation cumulated_saturation_k\n" % self.db.get_num_r()
+            self.ofp.write( msg )
+            for k in self.k_values:
+                self.process_for_k(k)
+            self.ofp.close()
+
+    def run(self):
+        # if self.options.stats:
+        #     self.plots("increasing", 2, "Final-saturation")
+        #     self.plots("increasing", 3, "Final-saturation-k")
+        #     self.plots("increasing", 4, "Cumulated-saturation")
+        #     self.plots("increasing", 5, "Cumulated-saturation-k")
+
+        #     self.plots("decreasing", 2, "Final-saturation")
+        #     self.plots("decreasing", 3, "Final-saturation-k")
+        #     self.plots("decreasing", 4, "Cumulated-saturation")
+        #     self.plots("decreasing", 5, "Cumulated-saturation-k")
+        #            return
+
+        # load DB
+        self.db = XP_PX_DB(self.options.test, self.options.verbose)
+
+        self.arr_sat = np.zeros( (len(self.tau_values), self.db.get_num_r(), len(self.k_values)) )
+        self.arr_satk = np.zeros( (len(self.tau_values), self.db.get_num_r(), len(self.k_values)) )
+        self.arr_satr = np.zeros( (len(self.tau_values), self.db.get_num_r(), len(self.k_values)) )
+
+        self.arr_cumsat = np.zeros( (len(self.tau_values), self.db.get_num_r(), len(self.k_values)) )
+        self.arr_cumsatk = np.zeros( (len(self.tau_values), self.db.get_num_r(), len(self.k_values)) )
+
+
+        # saturation for increasing and decreasing values of r
+        r_mode = "increasing"
+        if self.options.reverse:
+            r_mode = "decreasing"
+
+        self.compute_saturations(r_mode)
+        for plot in self.options.plots:
+            if plot == "sat":
+                plotter = Saturation_plotter(self.tau_values, self.r_values, self.k_values, self.arr_sat, r_mode, "Saturation")
+            elif plot == "satk":
+                plotter = Saturation_plotter(self.tau_values, self.r_values, self.k_values, self.arr_satk, r_mode, "Saturation/k")
+            elif plot == "satr":
+                plotter = Saturation_plotter(self.tau_values, self.r_values, self.k_values, self.arr_satr, r_mode, "Saturation/r")
+            elif plot == "cumsat":
+                plotter = Saturation_plotter(self.tau_values, self.r_values, self.k_values, self.arr_cumsat, r_mode, "Cumulated saturation")
+            elif plot == "cumsatk":
+                plotter = Saturation_plotter(self.tau_values, self.r_values, self.k_values, self.arr_cumsatk, r_mode, "Cumulated saturation/k")
+
+
+
+
+
+
+#options
+#i################################################################################
+
+# ATT: % is the help="" must be double ie %%
+parser = argparse.ArgumentParser(description='My parser')
+
+parser.add_argument("-k", dest="k", type=int, nargs='+', help="Stability for the top k sources")
+parser.add_argument("-p", dest="tau_values", type=int, nargs='+', help="For a source: compute ave score from top p record with targets")
+
+parser.add_argument('-t', action="store_true", dest="test", default=False)
+parser.add_argument('-v', type=int, nargs='?',   default=0, const=1, dest="verbose")
+
+parser.add_argument("-P", dest="plots", type=str, nargs='*', default=[], help="Plot type: sat satk satr cumsat cumsatk")
+
+parser.add_argument('-R', action="store_true", dest="reverse", default=False) # default: values of r in increasing order
+
+# parser.add_argument("-f", "--fname", nargs='+', dest="files", help="fname")
+# parser.add_argument('-C', action="store", dest="c", type=int, help="c action")
+# parser.add_argument("-P", nargs='?', type=float, default=-1, const=0,  dest="pers", help="Run persistence: default:no; 0:compute PD; >0: apply persistence")
+# parser.add_argument("-R", action="store_true", dest="cmp", default=False, help="Run comparison")
+
+#(options, args) =
+options = parser.parse_args()
+proj   = Project(options)
+proj.run()
