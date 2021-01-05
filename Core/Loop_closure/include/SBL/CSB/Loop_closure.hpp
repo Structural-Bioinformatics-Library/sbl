@@ -4,16 +4,16 @@
 #include <CGAL/number_utils.h>
 #include <CGAL/Kernel/global_functions_3.h>
 #ifndef _SBL_GT_TRIGONOMETRIC_INTERVAL_KERNEL_HPP_
-#include <SBL/GT/Trigonometric_interval_kernel.hpp>
 #endif
 #include <CGAL/Cartesian.h>
 #include <CGAL/Sqrt_extension.h>
 #include <cmath>
-
+#define CGAL_USE_MPFI
+#include <CGAL/Gmpfi.h>
+#include <SBL/GT/Trigonometric_interval_kernel.hpp>
 #define  pi_local 3.141592653589793238462643383279502884197e0
 #define min_local(a,b) ((a) < (b))? (a) : (b)
 #define max_local(a,b) ((a) > (b))? (a) : (b)
-
 template<class Vector,class NT>
 void quaternion(Vector axis, NT quarter_ang, NT (&p)[4]);
 
@@ -34,6 +34,52 @@ template<class NT>
 void poly_mul2(NT u1[5][5], NT u2[5][5], int p1[2], int p2[2], NT (&u3)[5][5], int (&p3)[2]);
 template<class NT>
 void poly_sub2(NT u1[5][5], NT u2[5][5], int p1[2], int p2[2], NT (&u3)[5][5], int (&p3)[2]);
+
+template<class FT,class Vector>
+FT get_bond_angle(Vector u,Vector v);
+template<class FT,class Vector>
+FT get_bond_angle(Vector u,Vector v)
+{
+    FT sscosine,bangle;
+    mpfr_t pi;
+    mpfr_init2(pi, u.x().get_precision());
+    mpfr_const_pi(pi,MPFR_RNDN);
+    FT Pi(pi);
+    sscosine=u*v;
+    sscosine=-CGAL::sign(sscosine)*sscosine*sscosine/((u*u)*(v*v));
+    CGAL::Sign sign = CGAL::sign(sscosine);
+    FT double_angle_cosine = 2*CGAL::abs(sscosine) - 1;
+    bangle = SBL::GT::Trigonometric_interval_kernel::Get_arc_cosinus()(double_angle_cosine)/2;
+    if(sign == CGAL::NEGATIVE)
+      bangle = Pi - bangle;
+    return bangle;
+}
+template<class FT,class Vector>
+FT get_dihedral_angle(Vector u,Vector v,Vector w);
+template<class FT,class Vector>
+FT get_dihedral_angle(Vector u,Vector v,Vector w)
+{
+    FT sscosine,dangle,signdummy;
+    mpfr_t pi;
+    mpfr_init2(pi, u.x().get_precision());
+    mpfr_const_pi(pi,MPFR_RNDN);
+    FT Pi(pi);
+    sscosine=CGAL::cross_product(u,v)*CGAL::cross_product(v,w);
+    sscosine=CGAL::sign(sscosine)*sscosine*sscosine/((CGAL::cross_product(u,v)*CGAL::cross_product(u,v))*(CGAL::cross_product(v,w)*CGAL::cross_product(v,w)));    CGAL::Sign sign = CGAL::sign(sscosine);
+    FT double_angle_cosine = 2*CGAL::abs(sscosine) - 1;
+    dangle = SBL::GT::Trigonometric_interval_kernel::Get_arc_cosinus()(double_angle_cosine)/2;
+    if(sign == CGAL::NEGATIVE)
+      dangle = Pi - dangle;
+    signdummy=w.x()*-u.y()*v.z()+v.y()*u.z()+w.y()*-v.x()*u.z()+u.x()*v.z()+w.z()*-u.x()*v.y()+v.x()*u.y();
+    return -CGAL::sign(signdummy)*dangle;
+
+
+}
+
+
+
+
+
 
 template<class NT>
 NT calc_t1(NT t0, NT t2,NT C0[3][3],NT C1[3][3],NT C2[3][3])
@@ -110,7 +156,7 @@ void poly_mul2(NT u1[5][5], NT u2[5][5], int p1[2], int p2[2], NT (&u3)[5][5], i
     p3[i] = p1[i] + p2[i];
   for(i=0;i<5;i++)
     for(j=0;j<5;j++)
-      u3[i][j] = 0.0e0;
+      u3[i][j] = CGAL::Gmpfr(0.0e0);
 
   p11 = p1[0];
   p12 = p1[1];
@@ -228,16 +274,16 @@ void rotation_matrix(NT q[4], NT (&U)[3][3])
   q1 = q[1];
   q2 = q[2];
   q3 = q[3];
-  b0 = 2.0e0*q0;
-  b1 = 2.0e0*q1;
-  q00 = b0*q0-1.0e0;
+  b0 = CGAL::Gmpfr(2.0e0)*q0;
+  b1 = CGAL::Gmpfr(2.0e0)*q1;
+  q00 = b0*q0-CGAL::Gmpfr(1.0e0);
   q02 = b0*q2;
   q03 = b0*q3;
   q11 = b1*q1;
   q12 = b1*q2;
   q13 = b1*q3;
-  b2 = 2.0e0*q2;
-  b3 = 2.0e0*q3;
+  b2 = CGAL::Gmpfr(2.0e0)*q2;
+  b3 = CGAL::Gmpfr(2.0e0)*q3;
   q01 = b0*q1;
   q22 = b2*q2;
   q23 = b2*q3;
@@ -255,12 +301,13 @@ void rotation_matrix(NT q[4], NT (&U)[3][3])
 template<class Vector,class NT>
 void quaternion(Vector axis, NT quarter_ang, NT (&p)[4])
  {
-  double tan_w, tan_sqr, tan1, cosine, sine;
-  tan_w = std::tan((quarter_ang));
+  NT tan_w, tan_sqr, tan1, cosine, sine;
+
+  tan_w = SBL::GT::Trigonometric_interval_kernel::Get_tangent()(quarter_ang);
   tan_sqr = tan_w * tan_w;
-  tan1 = 1.0e0 + tan_sqr;
-  cosine = (1.0e0 - tan_sqr)/tan1;
-  sine = 2.0e0*tan_w/tan1;
+  tan1 = CGAL::Gmpfr(1.0e0) + tan_sqr;
+  cosine = (CGAL::Gmpfr(1.0e0)- tan_sqr)/tan1;
+  sine = CGAL::Gmpfr(2.0e0)*tan_w/tan1;
   p[0] = cosine;
   p[1] = axis.x() * sine;
   p[2] = axis.y() * sine;
@@ -271,7 +318,7 @@ template<class NT,class Vector>
 void matmul(NT ma[3][3], Vector mb, Vector &mc)
  {
   int j;
-    double x=0.,y=0.,z=0.;
+    NT x=0.,y=0.,z=0.;
     for(j=0;j<3;j++)
       x = x+ma[0][j]*mb[j];
     for(j=0;j<3;j++)
@@ -284,9 +331,9 @@ template<class NT>
 NT sign(NT a, NT b)
  {
   if (b>=0.)
-    return CGAL::abs(a);
+    return a.abs();
   else
-    return -CGAL::abs(a);
+    return -a.abs();
  }
 namespace SBL
 {
@@ -302,13 +349,19 @@ template<class Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_tripepti
       typedef T_tripeptide_loop_to_polynomial<K> self;
       typedef typename K::Polynomial_1 Polynomial;
       typedef typename K::Algebraic_real_1 Real;
-      typedef  double NT;
+      typedef  CGAL::Gmpfr NT;
       typedef CGAL::Point_3<CGAL::Cartesian<NT>> Point;
       typedef CGAL::Vector_3<CGAL::Cartesian<NT>> Vector;
+      typedef SBL::GT::Trigonometric_interval_kernel trigo;
+      typedef trigo::Get_cosine cos;
+      typedef trigo::Get_arc_tangent_2 arctan2;
+      typedef trigo::Get_sinus sin;
+      typedef trigo::Get_tangent tan;
+      typedef trigo::Get_arc_cosinus arccos;
       NT get_bond_angle(Vector b1,Vector b2);
       NT get_torsion_angle(Vector b1,Vector b2,Vector b3);
       void
-      operator()(Point N1,Point CA1,Point CA3,Point C3,NT b_len[6], NT b_ang[7], NT t_ang[2],Polynomial& p_Output,std::vector<NT> &rts, std::vector<std::array<NT,27>> &Coordinates);
+      operator()(std::vector<Point> Backbone,Polynomial& p_Output,std::vector<double> &rts, std::vector<std::array<NT,27>> &Coordinates);
   };
   template<class Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_Polynomial_solver;
     template<class Kernel>
@@ -343,8 +396,9 @@ template<class Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_tripepti
     {
         NT arg;
         arg=b1*b2;
-        arg=sign(min_local(CGAL::abs(arg),1.0),arg);
-        NT angle=SBL::GT::Trigonometric_interval_kernel::Get_arc_cosinus()((arg));
+        arg=sign(min_local(arg.abs(),1.0),arg);
+//todo rename and make function
+        NT angle=SBL::GT::Trigonometric_interval_kernel::Get_arc_cosinus()(arg);
         return angle;
     }
     template<class Kernel>
@@ -356,137 +410,94 @@ template<class Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_tripepti
         u=CGAL::cross_product(b1,b2);
         v=CGAL::cross_product(b2,b3);
         s=CGAL::cross_product(b3,b1);
-        arg=u*v/std::sqrt((u*u)*(v*v));
-        arg=sign(min_local(CGAL::abs(arg),1.0),arg);
-        NT angle=sign((NT)SBL::GT::Trigonometric_interval_kernel::Get_arc_cosinus()((arg)),s*b2);
+        arg=u*v/((u*u)*(v*v)).sqrt(CGAL::Gmpfr::get_default_precision());
+        arg=sign(min_local(arg.abs(),1.0),arg);
+        CGAL::Gmpfi test=SBL::GT::Trigonometric_interval_kernel::Get_arc_cosinus()(arg);
+        NT angle=sign((test.inf()+test.sup())/2,s*b2);
         return angle;
     }
     template<class Kernel>
     void
-    T_tripeptide_loop_to_polynomial<Kernel>::operator()(Point N1,Point CA1,Point CA3,Point C3,NT b_len[6], NT b_ang[7], NT t_ang[2],Polynomial& p_Output,std::vector<NT> &rts, std::vector<std::array<NT,27>> &Coordinates)
+    T_tripeptide_loop_to_polynomial<Kernel>::operator()(std::vector<Point> Backbone,Polynomial& p_Output,std::vector<double> &rts, std::vector<std::array<NT,27>> &Coordinates)
     {
+
+        unsigned i,j;
+        mpfr_t pi;
+        mpfr_init2(pi, CGAL::Gmpfr::get_default_precision());
+        mpfr_const_pi(pi,MPFR_RNDN);
+        NT Pi(pi);
+        std::vector<Vector> zhat(3),zhattau(3),zhattheta(3);//unit vectors
+        std::vector<NT> alpha(3),eta(3),xi(3),theta(3),delta(3);
+        std::vector<std::vector<std::vector<NT>>> P(3,std::vector<std::vector<NT>>(3,std::vector<NT>(3)));
+        std::vector<NT> cosalpha(3),sinalpha(3),cosxi(3),sinxi(3);
+        std::vector<NT> coseta(3),sineta(3),cosdelta(3),sindelta(3),costheta(3),sintheta(3);
+        NT two,one,three,four;
+        mpfr_set_str(one.fr(),"1",10,MPFR_RNDN);
+        mpfr_set_str(two.fr(),"2",10,MPFR_RNDN);
+        mpfr_set_str(three.fr(),"3",10,MPFR_RNDN);
+        mpfr_set_str(four.fr(),"4",10,MPFR_RNDN);
+        double tw=mpfr_get_d(two.fr(),MPFR_RNDN);
+        std::vector<double> AAAlfd(3),AAAetd(3),AAAxid(3),AAAthd(3),AAAded(3);
+        for(i=0;i<3;i++)
+        {
+            zhat[i]=Backbone[1+(3+3*i)%9]-Backbone[1+3*i];
+            zhat[i]=zhat[i]/(zhat[i]*zhat[i]).sqrt();
+            zhattau[i]=Backbone[2+3*i]-Backbone[1+3*i];
+            zhattau[i]=zhattau[i]/(zhattau[i]*zhattau[i]).sqrt();
+            zhattheta[i]=Backbone[(3+3*i)%9]-Backbone[1+(3+3*i)%9];
+            zhattheta[i]=zhattheta[i]/(zhattheta[i]*zhattheta[i]).sqrt();
+        }
+        for(i=0;i<3;i++)
+        {
+            alpha[i]=SBL::GT::Trigonometric_interval_kernel::Get_arc_cosinus()(zhat[i]*zhat[(2+i)%3]);
+            AAAlfd[i]=mpfr_get_d(alpha[i].fr(),MPFR_RNDN);
+            eta[i]=SBL::GT::Trigonometric_interval_kernel::Get_arc_cosinus()(zhat[i]*zhattau[i]);
+            AAAetd[i]=mpfr_get_d(eta[i].fr(),MPFR_RNDN);
+            xi[i]=SBL::GT::Trigonometric_interval_kernel::Get_arc_cosinus()(-zhat[i]*zhattheta[i]);
+            AAAxid[i]=mpfr_get_d(xi[i].fr(),MPFR_RNDN);
+            theta[i]=get_bond_angle(Backbone[1+3*i]-Backbone[0+3*i],Backbone[2+3*i]-Backbone[1+3*i]);
+            AAAthd[i]=mpfr_get_d(theta[i].fr(),MPFR_RNDN);
+            delta[i]=get_dihedral_angle<NT>(Backbone[1+3*i]-Backbone[2+3*i],Backbone[1+(3+3*i)%9]-Backbone[1+3*i],Backbone[(3+3*i)%9]-Backbone[1+(3+3*i)%9]);
+            AAAded[i]=mpfr_get_d(delta[i].fr(),MPFR_RNDN);
+        }
+        for(i=0;i<3;i++)
+        {
+            P[0][0][i]=-cos()(theta[i])-cos()(xi[(2+i)%3])*cos()(alpha[i]+eta[i])+cos()(delta[(2+i)%3])*sin()(xi[(2+i)%3])*sin()(alpha[i]+eta[i]);
+            P[0][1][i]=two*sin()(delta[(2+i)%3])*sin()(xi[(2+i)%3])*sin()(eta[i]);
+            P[0][2][i]=-cos()(theta[i])-cos()(xi[(2+i)%3])*cos()(alpha[i]-eta[i])+cos()(delta[(2+i)%3])*sin()(xi[(2+i)%3])*sin()(alpha[i]-eta[i]);
+            P[1][0][i]=-two*sin()(delta[(2+i)%3])*sin()(xi[(2+i)%3])*sin()(alpha[i]+eta[i]);
+            P[1][1][i]=four*cos()(delta[(2+i)%3])*sin()(xi[(2+i)%3])*sin()(eta[i]);
+            P[1][2][i]=-two*sin()(delta[(2+i)%3])*sin()(xi[(2+i)%3])*sin()(alpha[i]-eta[i]);
+            P[2][0][i]=-cos()(theta[i])-cos()(xi[(2+i)%3])*cos()(alpha[i]+eta[i])-cos()(delta[(2+i)%3])*sin()(xi[(2+i)%3])*sin()(alpha[i]+eta[i]);
+            P[2][1][i]=-P[0][1][i];
+            P[2][2][i]=-cos()(theta[i])-cos()(xi[(2+i)%3])*cos()(alpha[i]-eta[i])-cos()(delta[(2+i)%3])*sin()(xi[(2+i)%3])*sin()(alpha[i]-eta[i]);
+        }
+
+
+
+
         Polynomial p16;
-        NT len0[6], b_ang0[7], t_ang0[2];
-        NT aa13_min_sqr, aa13_max_sqr;
-        NT delta[4], xi[3], eta[3], alpha[3], theta[3];
-        NT cos_alpha[3], sin_alpha[3], cos_theta[3], sin_theta[3];
-        NT cos_delta[4], sin_delta[4];
-        NT cos_xi[3], cos_eta[3], sin_xi[3], sin_eta[3];
-        NT len_na[3], len_ac[3], len_aa[3];
+
+        for(i=0;i<3;i++)
+         {
+           cosdelta[i] = SBL::GT::Trigonometric_interval_kernel::Get_cosine()((delta[(2+i)%3]));
+           sindelta[i] = SBL::GT::Trigonometric_interval_kernel::Get_sinus()((delta[(2+i)%3]));
+           cosxi[i] = SBL::GT::Trigonometric_interval_kernel::Get_cosine()((xi[i]));
+           sinxi[i] = SBL::GT::Trigonometric_interval_kernel::Get_sinus()((xi[i]));
+           coseta[i] = SBL::GT::Trigonometric_interval_kernel::Get_cosine()((eta[i]));
+           sineta[i] = SBL::GT::Trigonometric_interval_kernel::Get_sinus()((eta[i]));
+           costheta[i] = SBL::GT::Trigonometric_interval_kernel::Get_cosine()((theta[i]));
+           sintheta[i] = SBL::GT::Trigonometric_interval_kernel::Get_sinus()((theta[i]));
+           cosalpha[i]= SBL::GT::Trigonometric_interval_kernel::Get_cosine()((alpha[i]));
+           sinalpha[i] = SBL::GT::Trigonometric_interval_kernel::Get_sinus()((alpha[i]));
+         }
+
+        //alpha[2] = Pi - alpha[0] + alpha[1];
+
+
         NT C0[3][3], C1[3][3], C2[3][3];
         NT Q[5][17], R[3][17];
-        NT dr_sqr;
-        NT len1, len2, a_min, a_max;
-        Vector axis, rr_a1, rr_c1, rr_n2, rr_a2, rr_n2a2_ref, rr_c1a1;
-        Vector rr_a1a2, dr, bb_c1a1, bb_a1a2, bb_a2n2;
         NT p[4], Us[3][3];
-        Vector mulpro;
-        Vector tmp_val;
-        unsigned i, j;
-        K ak;
-        for(i=0;i<6;i++)
-          len0[i] = b_len[i];
-        for(i=0;i<7;i++)
-          b_ang0[i] = b_ang[i];
-        for(i=0;i<2;i++)
-          t_ang0[i] = t_ang[i];
-        rr_c1=Vector(0.,0.,0.);
-        axis=Vector(1.,0.,0.);
-
-        for(i=0;i<2;i++)
-         {
-           rr_a1=Vector(std::cos(b_ang0[3*i+1])*(len0[3*i]),std::sin(b_ang0[3*i+1])*(len0[3*i]),0.0e0);
-           rr_n2=Vector(len0[3*i+1],0.0e0,0.0e0);
-           rr_c1a1= rr_a1 - rr_c1;
-           rr_n2a2_ref=Vector(-SBL::GT::Trigonometric_interval_kernel::Get_cosine()((b_ang0[3*i+2]))*(len0[3*i+2]),
-                   SBL::GT::Trigonometric_interval_kernel::Get_sinus()((b_ang0[3*i+2]))*(len0[3*i+2]),
-                   0.0e0);
-           quaternion(axis,t_ang0[i]*0.25e0 , p);
-           rotation_matrix(p, Us);
-           matmul(Us, rr_n2a2_ref, mulpro);
-           rr_a2 =  mulpro + rr_n2;
-           rr_a1a2 = rr_a2 - rr_a1;
-           dr = rr_a1a2;
-           len2 = dr*dr;
-           len1 = std::sqrt(len2);
-           len_aa[i+1] = len1;
-
-             bb_c1a1 = rr_c1a1/len0[3*i];
-             bb_a1a2 = rr_a1a2/len1;
-             bb_a2n2 = (rr_n2 - rr_a2)/len0[3*i+2];
-
-             tmp_val = -bb_a1a2;
-           xi[i+1]=get_bond_angle(tmp_val, bb_a2n2);
-
-             tmp_val = -bb_c1a1;
-           eta[i]=get_bond_angle(bb_a1a2, tmp_val);
-           delta[i+1]=get_torsion_angle(bb_c1a1, bb_a1a2, bb_a2n2);
-           delta[i+1] = pi_local - delta[i+1];
-         }
-
-        a_min = b_ang[3] - (xi[1] + eta[1]);
-        a_max = min_local((b_ang[3] + (xi[1] + eta[1])), pi_local);
-
-        aa13_min_sqr = len_aa[1]*len_aa[1] + len_aa[2]*len_aa[2] - 2.0e0*len_aa[1]*len_aa[2]*SBL::GT::Trigonometric_interval_kernel::Get_cosine()((a_min));
-        aa13_max_sqr = len_aa[1]*len_aa[1] + len_aa[2]*len_aa[2] - 2.0e0*len_aa[1]*len_aa[2]*SBL::GT::Trigonometric_interval_kernel::Get_cosine()((a_max));
-
-        Vector ca1ca3(CA1,CA3);
-        dr_sqr=ca1ca3*ca1ca3;
-        len_aa[0]=std::sqrt(dr_sqr);
-
-        Vector ca1n1(CA1,N1);
-        len_na[0] = std::sqrt(ca1n1*ca1n1);
-        len_na[1] = len0[2];
-        len_na[2] = len0[5];
-        Vector ca3c3(CA3,C3);
-        len_ac[0] = len0[0];
-        len_ac[1] = len0[3];
-        len_ac[2] = std::sqrt(ca3c3*ca3c3);
-
-        Vector unit_ca1n1=ca1n1/len_na[0];
-        Vector unit_ca3c3=ca3c3/len_na[2];
-        Vector unit_ca1ca3=ca1ca3/len_aa[0];
-
-        tmp_val = -unit_ca1n1;
-        delta[3]=get_torsion_angle(tmp_val,unit_ca1ca3,unit_ca3c3);
-        delta[0] = delta[3];
-
-
-        tmp_val = -unit_ca1ca3;
-        xi[0]=get_bond_angle(tmp_val,unit_ca1n1);
-        eta[2]=get_bond_angle(unit_ca1ca3,unit_ca3c3);
-
-        for(i=0;i<3;i++)
-         {
-           cos_delta[i+1] = SBL::GT::Trigonometric_interval_kernel::Get_cosine()((delta[i+1]));
-           sin_delta[i+1] = SBL::GT::Trigonometric_interval_kernel::Get_sinus()((delta[i+1]));
-           cos_xi[i] = SBL::GT::Trigonometric_interval_kernel::Get_cosine()((xi[i]));
-           sin_xi[i] = SBL::GT::Trigonometric_interval_kernel::Get_sinus()((xi[i]));
-           sin_xi[i] = SBL::GT::Trigonometric_interval_kernel::Get_sinus()((xi[i]));
-           cos_eta[i] = SBL::GT::Trigonometric_interval_kernel::Get_cosine()((eta[i]));
-           cos_eta[i] = SBL::GT::Trigonometric_interval_kernel::Get_cosine()((eta[i]));
-           sin_eta[i] = SBL::GT::Trigonometric_interval_kernel::Get_sinus()((eta[i]));
-           sin_eta[i] = SBL::GT::Trigonometric_interval_kernel::Get_sinus()((eta[i]));
-         }
-        cos_delta[0] = cos_delta[3];
-        sin_delta[0] = sin_delta[3];
-        theta[0] = b_ang0[0];
-        theta[1] = b_ang0[3];
-        theta[2] = b_ang0[6];
-        for(i=0;i<3;i++)
-          cos_theta[i] = std::cos((theta[i]));
-
-        cos_alpha[0] = -(std::pow(len_aa[0],2) + std::pow(len_aa[1],2) - std::pow(len_aa[2],2))/(2.0e0*len_aa[0]*len_aa[1]);
-        alpha[0] = std::acos(cos_alpha[0]);
-        sin_alpha[0] = std::sin(alpha[0]);
-        cos_alpha[1] = (std::pow(len_aa[1],2) + std::pow(len_aa[2],2) - std::pow(len_aa[0],2))/(2.0e0*len_aa[1]*len_aa[2]);
-        alpha[1] = std::acos(cos_alpha[1]);
-        sin_alpha[1] = std::sin(alpha[1]);
-        alpha[2] = pi_local - alpha[0] + alpha[1];
-        cos_alpha[2] = std::cos((alpha[2]));
-        sin_alpha[2] = std::sin((alpha[2]));
-
-
         NT A0, A1, A2, A3, A4, A21, A22, A31, A32, A41, A42;
         NT B0[3], B1[3], B2[3], B3[3], B4[3], B5[3], B6[3], B7[3], B8[3];
         NT u11[5][5], u12[5][5], u13[5][5], u31[5][5], u32[5][5], u33[5][5];
@@ -503,26 +514,26 @@ template<class Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_tripepti
 
         for(i=0;i<3;i++)
          {
-          A0 = cos_alpha[i]*cos_xi[i]*cos_eta[i] - cos_theta[i];
-          A1 = -sin_alpha[i]*cos_xi[i]*sin_eta[i];
-          A2 = sin_alpha[i]*sin_xi[i]*cos_eta[i];
-          A3 = sin_xi[i]*sin_eta[i];
-          A4 = A3*cos_alpha[i];
+          A0 = cosalpha[i]*cosxi[i]*coseta[i] - costheta[i];
+          A1 = -sinalpha[i]*cosxi[i]*sineta[i];
+          A2 = sinalpha[i]*sinxi[i]*coseta[i];
+          A3 = sinxi[i]*sineta[i];
+          A4 = A3*cosalpha[i];
           j = i;
-          A21 = A2*cos_delta[j];
-          A22 = A2*sin_delta[j];
-          A31 = A3*cos_delta[j];
-          A32 = A3*sin_delta[j];
-          A41 = A4*cos_delta[j];
-          A42 = A4*sin_delta[j];
+          A21 = A2*cosdelta[j];
+          A22 = A2*sindelta[j];
+          A31 = A3*cosdelta[j];
+          A32 = A3*sindelta[j];
+          A41 = A4*cosdelta[j];
+          A42 = A4*sindelta[j];
           B0[i] = A0 + A22 + A31;
-          B1[i] = 2.0e0*(A1 + A42);
-          B2[i] = 2.0e0*(A32 - A21);
-          B3[i] = -4.0e0*A41;
+          B1[i] = CGAL::Gmpfr(2.0e0)*(A1 + A42);
+          B2[i] = CGAL::Gmpfr(2.0e0)*(A32 - A21);
+          B3[i] = CGAL::Gmpfr(-4.0e0)*A41;
           B4[i] = A0 + A22 - A31;
           B5[i] = A0 - A22 - A31;
-          B6[i] = -2.0e0*(A21 + A32);
-          B7[i] = 2.0e0*(A1 - A42);
+          B6[i] = -CGAL::Gmpfr(2.0e0)*(A21 + A32);
+          B7[i] = CGAL::Gmpfr(2.0e0)*(A1 - A42);
           B8[i] = A0 - A22 + A31;
          }
         i = 0;
@@ -586,7 +597,6 @@ template<class Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_tripepti
          }
         p2 = 2;
         p4 = 4;
-
         poly_mul_sub1(R[1], R[1], R[0], R[2], p2, p2, p2, p2, f1, p_f1);
         poly_mul1(R[1], R[2], p2, p2, f2, p_f2);
         poly_mul_sub1(R[1], f1, R[0], f2, p2, p_f1, p2, p_f2, f3, p_f3);
@@ -625,16 +635,25 @@ template<class Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_tripepti
           printf("Error. Degree of polynomial is not 16!\n");
           exit(1);
          }
+
         if (poly_coeff[16] < 0.0e0)
         {
             for(i=0;i<17;i++)
-             poly_coeff[i] *= -1.0;
+             poly_coeff[i] *= -CGAL::Gmpfr(1.0e0);
         }
-
+        std::vector<double> poly_coeff_d(17);
+        for(i=0;i<17;i++)
+        {
+            bool a  = poly_coeff[i].is_nan() ;
+         poly_coeff_d[i] = mpfr_get_d(poly_coeff[i].fr(),MPFR_RNDN);
+        }
+        rts=poly_coeff_d;
         typedef typename K::Coefficient Coeff;
         std::list<Coeff> Rationnal_coefs;
         for(unsigned index=0;index<17;index++)
+        {
             Rationnal_coefs.push_back(Coeff(poly_coeff[index]));
+        }
         p_Output=Polynomial(Rationnal_coefs.begin(),Rationnal_coefs.end());
         T_Polynomial_solver<K> s;
         std::vector<Real> Roots(0);
@@ -644,11 +663,11 @@ template<class Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_tripepti
         }
         s(p_Output,Roots);
 
-            Vector ex, ey, ez, unit_ca1ca2, unit_ca3ca2, r_tmp;
+            Vector ex, ey, ez, b_ca1ca2, b_ca3ca2, r_tmp;
               NT p_s[3][3], s1[3][3], s2[3][3], p_t[3][3], t1[3][3], t2[3][3];
               NT p_s_c[3][3], s1_s[3][3], s2_s[3][3], p_t_c[3][3], t1_s[3][3], t2_s[3][3];
               NT angle, sig1_init, half_tan[3];
-              NT cos_tau[4], sin_tau[4], cos_sig[3], sin_sig[3], ht, tmp, sig1;
+              NT costau[4], sintau[4], cossig[3], sinsig[3], ht, tmp, sig1;
               NT r_s[3], r_t[3], r0[3], r_n[3][3], r_a[3][3], r_c[3][3];
               unsigned i_soln;
               NT a1c1, c1n2, n2a2, a2c2, c2n3, n3a3, a1a2, a2a3;
@@ -658,40 +677,38 @@ template<class Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_tripepti
               NT tmp_array[3], tmp_array1[3], tmp_array2[3], tmp_array3[3];
               Vector mat1, mat2, mat3, mat4, mat5;
               Vector mat11, mat22, mat33, mat44, mat55;
-
-
+              Vector tmp_val;
+                b_ca1ca2=Backbone[4]-Backbone[1],b_ca3ca2=Backbone[4]-Backbone[7];
               Coordinates.resize(Roots.size());
               if (Roots.size() == 0)
                 return;
 
-              ex = unit_ca1ca3;
-              ez=CGAL::cross_product(ca1n1,ex);
-              tmp_value = std::sqrt(ez*ez);
+              ex = Backbone[7]-Backbone[1];//check sign
+              ez=CGAL::cross_product(Backbone[0]-Backbone[1],ex);
+              tmp_value = (ez*ez).sqrt(CGAL::Gmpfr::get_default_precision());
               ez = ez/tmp_value;
               ey=CGAL::cross_product(ez, ex);
-              unit_ca1ca2 = -cos_alpha[0]*ex + sin_alpha[0]*ey;
-              unit_ca3ca2 = cos_alpha[2]*ex + sin_alpha[2]*ey;
               for(i=0;i<3;i++)
                {
                 p_s[0][i] = -ex[i];
                 s1[0][i]  = ez[i];
                 s2[0][i]  = ey[i];
-                p_t[0][i] = unit_ca1ca2[i];
+                p_t[0][i] = b_ca1ca2[i];
                 t1[0][i]  = ez[i];
-                t2[0][i]  = sin_alpha[0]*ex[i] + cos_alpha[0]*ey[i];
+                t2[0][i]  = sinalpha[0]*ex[i] + cosalpha[0]*ey[i];
                }
               for(i=0;i<3;i++)
                {
-                p_s[1][i] = -unit_ca1ca2[i];
+                p_s[1][i] = -b_ca1ca2[i];
                 s1[1][i]  = -ez[i];
                 s2[1][i]  = t2[0][i];
-                p_t[1][i] = -unit_ca3ca2[i];
+                p_t[1][i] = -b_ca3ca2[i];
                 t1[1][i]  = -ez[i];
-                t2[1][i]  = sin_alpha[2]*ex[i] - cos_alpha[2]*ey[i];
+                t2[1][i]  = sinalpha[2]*ex[i] - cosalpha[2]*ey[i];
                }
               for(i=0;i<3;i++)
                {
-                p_s[2][i] = unit_ca3ca2[i];
+                p_s[2][i] = b_ca3ca2[i];
                 s2[2][i]  = t2[1][i];
                 s1[2][i]  = ez[i];
                 p_t[2][i] = ex[i];
@@ -701,16 +718,16 @@ template<class Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_tripepti
               for(i=0;i<3;i++)
                 for(j=0;j<3;j++)
                  {
-                  p_s_c[i][j] = p_s[i][j]*cos_xi[i];
-                  s1_s[i][j]  = s1[i][j]*sin_xi[i];
-                  s2_s[i][j]  = s2[i][j]*sin_xi[i];
-                  p_t_c[i][j] = p_t[i][j]*cos_eta[i];
-                  t1_s[i][j]  = t1[i][j]*sin_eta[i];
-                  t2_s[i][j]  = t2[i][j]*sin_eta[i];
+                  p_s_c[i][j] = p_s[i][j]*cosxi[i];
+                  s1_s[i][j]  = s1[i][j]*sinxi[i];
+                  s2_s[i][j]  = s2[i][j]*sinxi[i];
+                  p_t_c[i][j] = p_t[i][j]*coseta[i];
+                  t1_s[i][j]  = t1[i][j]*sineta[i];
+                  t2_s[i][j]  = t2[i][j]*sineta[i];
                  }
 
               for(i=0;i<3;i++)
-                r_s[i] = (ca1n1[i]/len_na[0] - p_s_c[0][i])/sin_xi[0];
+                r_s[i] = ((Backbone[0]-Backbone[1])[i]/(Backbone[0]-Backbone[1]).squared_length().sqrt() - p_s_c[0][i])/sinxi[0];
               r_tmp=Vector(r_s[0],r_s[1],r_s[2]);
               tmp_val=Vector(s1[0][0],s1[0][1],s1[0][2]);
               angle=get_bond_angle(tmp_val, r_tmp);
@@ -718,10 +735,10 @@ template<class Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_tripepti
               sig1_init = sign(angle, r_tmp*tmp_val);
               for(i=0;i<3;i++)
                {
-                r_a[0][i] = CA1[i];
-                r_a[1][i] = CA1[i] + len_aa[1]*unit_ca1ca2[i];
-                r_a[2][i] = CA3[i];
-                r0[i] = CA1[i];
+                r_a[0][i] = Backbone[1][i];
+                r_a[1][i] = Backbone[1][i] + (Backbone[7]-Backbone[4]).squared_length().sqrt()*b_ca1ca2[i];
+                r_a[2][i] = Backbone[7][i];
+                r0[i] = Backbone[1][i];
                }
               for(i_soln=0;i_soln<Roots.size();i_soln++)
                {
@@ -731,31 +748,31 @@ template<class Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_tripepti
                  for(i=1;i<=3;i++)
                   {
                    ht = half_tan[i-1];
-                   tmp = 1.0e0 + ht*ht;
-                   cos_tau[i] = (1.0e0 - ht*ht)/tmp;
-                   sin_tau[i] = 2.0e0*ht/tmp;
+                   tmp = CGAL::Gmpfr(1.0e0) + ht*ht;
+                   costau[i] = (CGAL::Gmpfr(1.0e0)- ht*ht)/tmp;
+                   sintau[i] = CGAL::Gmpfr(2.0e0)*ht/tmp;
                   }
-                 cos_tau[0] = cos_tau[3];
-                 sin_tau[0] = sin_tau[3];
+                 costau[0] = costau[3];
+                 sintau[0] = sintau[3];
                  for(i=0;i<3;i++)
                   {
-                   cos_sig[i] = cos_delta[i]*cos_tau[i] + sin_delta[i]*sin_tau[i];
-                   sin_sig[i] = sin_delta[i]*cos_tau[i] - cos_delta[i]*sin_tau[i];
+                   cossig[i] = cosdelta[i]*costau[i] + sindelta[i]*sintau[i];
+                   sinsig[i] = sindelta[i]*costau[i] - cosdelta[i]*sintau[i];
                   }
                 for(i=0;i<3;i++)
                   for(j=0;j<3;j++)
                    {
-                    r_s[j] = p_s_c[i][j] + cos_sig[i]*s1_s[i][j] + sin_sig[i]*s2_s[i][j];
-                    r_t[j] = p_t_c[i][j] + cos_tau[i+1]*t1_s[i][j] + sin_tau[i+1]*t2_s[i][j];
-                    r_n[i][j] = r_s[j]*len_na[i] + r_a[i][j];
-                    r_c[i][j] = r_t[j]*len_ac[i] + r_a[i][j];
+                    r_s[j] = p_s_c[i][j] + cossig[i]*s1_s[i][j] + sinsig[i]*s2_s[i][j];
+                    r_t[j] = p_t_c[i][j] + costau[i+1]*t1_s[i][j] + sintau[i+1]*t2_s[i][j];
+                    r_n[i][j] = r_s[j]*(Backbone[i*3]-Backbone[1+i*3]).squared_length().sqrt() + r_a[i][j];
+                    r_c[i][j] = r_t[j]*(Backbone[2+i*3]-Backbone[1+i*3]).squared_length().sqrt() + r_a[i][j];
                    }
 
-                 sig1 = atan2(sin_sig[0], cos_sig[0]);
+                 sig1 = SBL::GT::Trigonometric_interval_kernel::Get_arc_tangent_2()(sinsig[0], cossig[0]);
                  ex_tmp[0] = -ex[0];
                  ex_tmp[1] = -ex[1];
                  ex_tmp[2] = -ex[2];
-                 tmp_value = -(sig1-sig1_init)*0.25;
+                 tmp_value = -(sig1-sig1_init)*CGAL::Gmpfr(0.25);
                  tmp_val=Vector(ex_tmp[0],ex_tmp[1],ex_tmp[2]);
                  quaternion(tmp_val, tmp_value, p);
                  rotation_matrix(p, Us);
@@ -779,9 +796,9 @@ template<class Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_tripepti
                  matmul(Us,mat44,mat4);
                  matmul(Us,mat55,mat5);
                  for(i=0;i<3;i++)
-                   Coordinates[i_soln][i] = N1[i];
+                   Coordinates[i_soln][i] = Backbone[0][i];
                  for(j=i,i=0;i<3;i++,j++)
-                   Coordinates[i_soln][j] = CA1[i];
+                   Coordinates[i_soln][j] = Backbone[1][i];
                  for(i=0;i<3;i++,j++)
                    Coordinates[i_soln][j] = mat1[i] + r0[i];
                  for(i=0;i<3;i++,j++)
@@ -793,9 +810,9 @@ template<class Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_tripepti
                  for(i=0;i<3;i++,j++)
                    Coordinates[i_soln][j] = mat5[i] + r0[i];
                  for(i=0;i<3;i++,j++)
-                   Coordinates[i_soln][j] = CA3[i];
+                   Coordinates[i_soln][j] = Backbone[7][i];
                  for(i=0;i<3;i++,j++)
-                   Coordinates[i_soln][j] = C3[i];
+                   Coordinates[i_soln][j] = Backbone[8][i];
 
                }
 
@@ -803,12 +820,13 @@ template<class Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_tripepti
         i=0;
         for(auto test_buffer=Output.begin();test_buffer!=Output.end();test_buffer++,i++)
             gruc[i]=CGAL::to_double(*test_buffer);*/
+              /*
               rts.resize(Roots.size());
 
               for(i =0;i<Roots.size();i++)
               {
                   rts[i]=Roots[i].to_double();
-              }
+              }*/
     }
 
 

@@ -135,7 +135,7 @@ namespace SBL
 
       Point_3 m_centroid;
 
-      std::vector<double> m_weights;
+      std::vector<FT> m_weights;
 
       bool m_use_weights;
 
