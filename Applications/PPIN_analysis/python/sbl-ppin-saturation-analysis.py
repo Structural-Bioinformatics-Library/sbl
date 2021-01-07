@@ -4,12 +4,12 @@
 
 #./sbl-ppin-saturation-analysis.py -k 5 10 -t -P satk
 
-#./sbl-ppin-saturation-analysis.py -k 5 10 15 20 25 30 35 40 45 50 -p 1 20 39 -P satk
-#./sbl-ppin-saturation-analysis.py -k 5 10 15 20 25 30 35 40 45 50 -p 1 20 39 -P satk -R
-#./sbl-ppin-saturation-analysis.py -k 5 10 15 20 25 30 35 40 45 50 -p 1 20 39 -P sat
-#./sbl-ppin-saturation-analysis.py -k 5 10 15 20 25 30 35 40 45 50 -p 1 20 39 -P sat -R
+#./sbl-ppin-saturation-analysis.py -k 5 10 15 20 25 30 35 40 45 50 --tau 1 20 39 -P satk
+#./sbl-ppin-saturation-analysis.py -k 5 10 15 20 25 30 35 40 45 50 --tau 1 20 39 -P satk -R
+#./sbl-ppin-saturation-analysis.py -k 5 10 15 20 25 30 35 40 45 50 --tau 1 20 39 -P sat
+#./sbl-ppin-saturation-analysis.py -k 5 10 15 20 25 30 35 40 45 50 --tau 1 20 39 -P sat -R
 
-#./sbl-ppin-saturation-analysis.py -k 5 10 15 20 25 30 35 40 45 50 -p 1 20 39 -P satk --ks 10 25 30
+#./sbl-ppin-saturation-analysis.py -k 5 10 15 20 25 30 35 40 45 50 --tau 1 20 39 -P satk --ks 10 25 30
 
 
 import pdb
@@ -211,7 +211,7 @@ class Saturation_plotter:
             print("Current value of p:",tau)
             self.plot_at_tau_value(tau, r_mode, zlabel)
 
-            self.plot_kslices(tau, zlabel)
+            self.plot_kslices(tau, r_mode, zlabel)
 
     # https://www.pythoninformer.com/python-libraries/numpy/index-and-slice/
     # recall that the data matrix is index by (tau, r, k)
@@ -225,9 +225,9 @@ class Saturation_plotter:
         kvalues = np.array(self.k_values)
         R,K = np.meshgrid(rvalues, kvalues)
 
-        msg = "r values %s, tau=%s" % (r_mode,tau)
+        title = "r values %s, tau=%s" % (r_mode,tau)
 
-        ax.set_title( msg) # ("p=%s" % tau))
+        ax.set_title(title) # ("p=%s" % tau))
 
         ax.set_xlabel("r")
         ax.set_ylabel("k")
@@ -235,11 +235,14 @@ class Saturation_plotter:
         ax.plot_surface(R, K, m, cmap=cm.coolwarm)
         plt.show()
 
-    def plot_kslices(self, tau, zlabel):
+    def plot_kslices(self, tau, r_mode, zlabel):
         rvalues = np.array(self.r_values)
 
         fig,ax= plt.subplots()
-        ax.set_title('Slice at k')
+
+        title = "r values %s, tau=%s, slice(s) at k" % (r_mode,tau)
+
+        ax.set_title(title)
         ax.set_xlabel('r')
         ax.set_ylabel(zlabel)
 
@@ -431,7 +434,7 @@ class Project:
 parser = argparse.ArgumentParser(description='My parser')
 
 parser.add_argument("-k", dest="k_values", type=int, nargs='+', help="Stability for the top k sources")
-parser.add_argument("-p", dest="tau_values", type=int, nargs='+', help="For a source: compute ave score from top p record with targets")
+parser.add_argument("--tau", dest="tau_values", type=int, nargs='+', help="For a source: compute ave score from top p record with targets")
 parser.add_argument("--ks", dest="kslices_values", type=int, nargs='+', help="Slices at the defined values of k")
 
 parser.add_argument('-t', action="store_true", dest="test", default=False)
