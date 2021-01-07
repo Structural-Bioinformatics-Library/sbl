@@ -2,10 +2,14 @@
 ## https://pymotw.com/2/argparse/
 ## (https://docs.python.org/3/library/argparse.html)
 
-#./sbl-ppin-analysis-v2.py -k 5 10 15 20 25 30 35 40 45 50 -p 1 20 39 -P satk
-#./sbl-ppin-analysis-v2.py -k 5 10 15 20 25 30 35 40 45 50 -p 1 20 39 -P satk -R
-#./sbl-ppin-analysis-v2.py -k 5 10 15 20 25 30 35 40 45 50 -p 1 20 39 -P sat
-#./sbl-ppin-analysis-v2.py -k 5 10 15 20 25 30 35 40 45 50 -p 1 20 39 -P sat -R
+#./sbl-ppin-saturation-analysis.py -k 5 10 -t -P satk
+
+#./sbl-ppin-saturation-analysis.py -k 5 10 15 20 25 30 35 40 45 50 -p 1 20 39 -P satk
+#./sbl-ppin-saturation-analysis.py -k 5 10 15 20 25 30 35 40 45 50 -p 1 20 39 -P satk -R
+#./sbl-ppin-saturation-analysis.py -k 5 10 15 20 25 30 35 40 45 50 -p 1 20 39 -P sat
+#./sbl-ppin-saturation-analysis.py -k 5 10 15 20 25 30 35 40 45 50 -p 1 20 39 -P sat -R
+
+#./sbl-ppin-saturation-analysis.py -k 5 10 15 20 25 30 35 40 45 50 -p 1 20 39 -P satk --ks 10 25 30
 
 
 import pdb
@@ -48,9 +52,14 @@ class Source_target_record:
             print(line)
             sys.exit("Format problem")
 
+        # plain scores
         max_score = max(abs(float(aux[4])), abs(float(aux[5])))   # scores
+
         max_score = max(float(aux[8]), float(aux[9]))   # scores, log scale
-        #max_score = max(abs(float(aux[10])), abs(float(aux[11]))) # max(  log(XP)/log(PX), log(PX)/log(XP))
+
+        # rations, log scale
+        # max_score = max(abs(float(aux[10])), abs(float(aux[11]))) # max(  log(XP)/log(PX), log(PX)/log(XP))
+
         self.source = aux[0]
         self.target  = aux[2]
         self.score = max_score
@@ -61,7 +70,7 @@ class Source_record:
     def __init__(self, source):
         # list of tuples with all targets
         self.source = source
-        self.st_records = []
+        self.st_records = [] # all targets for that source
         self.ave_score = -1
 
 
@@ -191,17 +200,21 @@ class Saturation_plotter:
     # a3: 3d array
     # indices in 3D arrays: prk
 
-    def __init__(self, tau_values, r_values, k_values, a3, r_mode, zlabel):
+    def __init__(self, tau_values, r_values, k_values, kslices_values, a3, r_mode, zlabel):
         self.tau_values = tau_values
         self.r_values = r_values
         self.k_values = k_values
+        self.kslices_values = kslices_values # slices in r at specified values of k
         self.a3 = a3
 
         for tau in self.tau_values:
             print("Current value of p:",tau)
             self.plot_at_tau_value(tau, r_mode, zlabel)
 
+            self.plot_kslices(tau, zlabel)
+
     # https://www.pythoninformer.com/python-libraries/numpy/index-and-slice/
+    # recall that the data matrix is index by (tau, r, k)
     def plot_at_tau_value(self, tau, r_mode, zlabel):
 
         fig = plt.figure()
@@ -220,8 +233,29 @@ class Saturation_plotter:
         ax.set_ylabel("k")
         ax.set_zlabel(zlabel) # "saturation")
         ax.plot_surface(R, K, m, cmap=cm.coolwarm)
-
         plt.show()
+
+    def plot_kslices(self, tau, zlabel):
+        rvalues = np.array(self.r_values)
+
+        fig,ax= plt.subplots()
+        ax.set_title('Slice at k')
+        ax.set_xlabel('r')
+        ax.set_ylabel(zlabel)
+
+        markers = ["1", "2", "3", "4"]
+        n = 1
+        for ks in self.kslices_values:
+            ks_index = self.k_values.index(ks)
+            data = self.a3[ self.tau_values.index(tau),:,ks_index].transpose() # 2d matrix
+            print(rvalues, data)
+            l = "k=%s" % ks
+            ax.plot(rvalues, data, label=l,  marker = markers[n % 4])
+            n += 1
+        ax.legend()
+        plt.show()
+
+
 
 
     # def plots(self, rmode, colindex, colname):
@@ -267,7 +301,8 @@ class Project:
     def __init__(self, options):
         self.options = options
         self.tau_values = self.options.tau_values
-        self.k_values = self.options.k
+        self.k_values = self.options.k_values
+        self.kslices_values = self.options.kslices_values
         self.r_values = []
 
         self.num_X = 226 # todo: replace by stat from the DB
@@ -358,18 +393,6 @@ class Project:
             self.ofp.close()
 
     def run(self):
-        # if self.options.stats:
-        #     self.plots("increasing", 2, "Final-saturation")
-        #     self.plots("increasing", 3, "Final-saturation-k")
-        #     self.plots("increasing", 4, "Cumulated-saturation")
-        #     self.plots("increasing", 5, "Cumulated-saturation-k")
-
-        #     self.plots("decreasing", 2, "Final-saturation")
-        #     self.plots("decreasing", 3, "Final-saturation-k")
-        #     self.plots("decreasing", 4, "Cumulated-saturation")
-        #     self.plots("decreasing", 5, "Cumulated-saturation-k")
-        #            return
-
         # load DB
         self.db = XP_PX_DB(self.options.test, self.options.verbose)
 
@@ -389,18 +412,15 @@ class Project:
         self.compute_saturations(r_mode)
         for plot in self.options.plots:
             if plot == "sat":
-                plotter = Saturation_plotter(self.tau_values, self.r_values, self.k_values, self.arr_sat, r_mode, "Saturation")
+                plotter = Saturation_plotter(self.tau_values, self.r_values, self.k_values, self.kslices_values, self.arr_sat, r_mode, "Saturation")
             elif plot == "satk":
-                plotter = Saturation_plotter(self.tau_values, self.r_values, self.k_values, self.arr_satk, r_mode, "Saturation/k")
+                plotter = Saturation_plotter(self.tau_values, self.r_values, self.k_values, self.kslices_values, self.arr_satk, r_mode, "Saturation/k")
             elif plot == "satr":
-                plotter = Saturation_plotter(self.tau_values, self.r_values, self.k_values, self.arr_satr, r_mode, "Saturation/r")
+                plotter = Saturation_plotter(self.tau_values, self.r_values, self.k_values, self.kslices_values, self.arr_satr, r_mode, "Saturation/r")
             elif plot == "cumsat":
-                plotter = Saturation_plotter(self.tau_values, self.r_values, self.k_values, self.arr_cumsat, r_mode, "Cumulated saturation")
+                plotter = Saturation_plotter(self.tau_values, self.r_values, self.k_values, self.kslices_values, self.arr_cumsat, r_mode, "Cumulated saturation")
             elif plot == "cumsatk":
-                plotter = Saturation_plotter(self.tau_values, self.r_values, self.k_values, self.arr_cumsatk, r_mode, "Cumulated saturation/k")
-
-
-
+                plotter = Saturation_plotter(self.tau_values, self.r_values, self.k_values, self.kslices_values, self.arr_cumsatk, r_mode, "Cumulated saturation/k")
 
 
 
@@ -410,8 +430,9 @@ class Project:
 # ATT: % is the help="" must be double ie %%
 parser = argparse.ArgumentParser(description='My parser')
 
-parser.add_argument("-k", dest="k", type=int, nargs='+', help="Stability for the top k sources")
+parser.add_argument("-k", dest="k_values", type=int, nargs='+', help="Stability for the top k sources")
 parser.add_argument("-p", dest="tau_values", type=int, nargs='+', help="For a source: compute ave score from top p record with targets")
+parser.add_argument("--ks", dest="kslices_values", type=int, nargs='+', help="Slices at the defined values of k")
 
 parser.add_argument('-t', action="store_true", dest="test", default=False)
 parser.add_argument('-v', type=int, nargs='?',   default=0, const=1, dest="verbose")
