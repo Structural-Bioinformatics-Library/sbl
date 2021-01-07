@@ -200,11 +200,12 @@ class Saturation_plotter:
     # a3: 3d array
     # indices in 3D arrays: prk
 
-    def __init__(self, tau_values, r_values, k_values, kslices_values, a3, r_mode, zlabel):
+    def __init__(self, tau_values, r_values, k_values, kslices_values, rslices_values, a3, r_mode, zlabel):
         self.tau_values = tau_values
         self.r_values = r_values
         self.k_values = k_values
         self.kslices_values = kslices_values # slices in r at specified values of k
+        self.rslices_values = rslices_values
         self.a3 = a3
 
         for tau in self.tau_values:
@@ -212,6 +213,7 @@ class Saturation_plotter:
             self.plot_at_tau_value(tau, r_mode, zlabel)
 
             self.plot_kslices(tau, r_mode, zlabel)
+            self.plot_rslices(tau, r_mode, zlabel)
 
     # https://www.pythoninformer.com/python-libraries/numpy/index-and-slice/
     # recall that the data matrix is index by (tau, r, k)
@@ -235,66 +237,52 @@ class Saturation_plotter:
         ax.plot_surface(R, K, m, cmap=cm.coolwarm)
         plt.show()
 
+    # recall that the data matrix is index by (tau, r, k)
     def plot_kslices(self, tau, r_mode, zlabel):
-        rvalues = np.array(self.r_values)
+        pdb.set_trace()
 
+        rvalues = np.array(self.r_values)
         fig,ax= plt.subplots()
 
         title = "r values %s, tau=%s, slice(s) at k" % (r_mode,tau)
-
-        ax.set_title(title)
         ax.set_xlabel('r')
+        ax.set_title(title)
         ax.set_ylabel(zlabel)
 
         markers = ["1", "2", "3", "4"]
         n = 1
         for ks in self.kslices_values:
             ks_index = self.k_values.index(ks)
-            data = self.a3[ self.tau_values.index(tau),:,ks_index].transpose() # 2d matrix
-            print(rvalues, data)
+            data = self.a3[ self.tau_values.index(tau),:,ks_index].transpose() # vector
+
             l = "k=%s" % ks
             ax.plot(rvalues, data, label=l,  marker = markers[n % 4])
             n += 1
         ax.legend()
         plt.show()
 
+   # recall that the data matrix is index by (tau, r, k)
+    def plot_rslices(self, tau, r_mode, zlabel):
+        kvalues = np.array(self.k_values)
+        fig,ax= plt.subplots()
 
+        title = "r values %s, tau=%s, slice(s) at k" % (r_mode,tau)
+        ax.set_xlabel('k')
+        ax.set_title(title)
+        ax.set_ylabel(zlabel)
 
+        markers = ["1", "2", "3", "4"]
+        n = 1
+        for rs in self.rslices_values:
+            rs_index = self.r_values.index(rs)
+            data = self.a3[ self.tau_values.index(tau),rs_index,:].transpose() # vector
 
-    # def plots(self, rmode, colindex, colname):
-    #     if rmode == "increasing":
-    #         cmdls = "ls results-all-rasc*.txt"
-    #     else:
-    #         cmdls = "ls results-all-rdesc*.txt"
+            l = "r=%s" % rs
+            ax.plot(rvalues, data, label=l,  marker = markers[n % 4])
+            n += 1
+        ax.legend()
+        plt.show()
 
-    #     ofname = "plots-%s-%s.png" % (rmode, colname)
-
-    #     fig,ax= plt.subplots()
-    #     ax.set_title(colname)
-    #     ax.set_xlabel('k')
-    #     ax.set_ylabel(colname)
-    #     plt.grid()
-
-    #     markers = ["1", "2", "3", "4"]
-    #     n  = 0
-    #     for ifn in os.popen(cmdls):
-    #         # print(ifn, self.plot_score_saturation(ifn))
-
-    #         refile = re.compile("results.*-p(\d+).txt")
-    #         rem = refile.search(ifn)
-    #         r = float(rem.group(1))
-
-    #         data =  np.loadtxt(ifn.rstrip(), delimiter=" ", skiprows=1, usecols=[0,1,2,3,4,5])
-    #         print(ifn,data)
-
-    #         l = "p=%s" % r
-    #         ax.plot(data[:, [1]], data[:, [colindex]], label=l, marker  = markers[n % 4]) # k and saturation/score
-    #         n += 1
-
-    #     ax.legend() # for individual plots
-    #     print("showing")
-    #     plt.savefig(ofname)
-    #     #plt.show()
 
 
 # Main class
@@ -415,15 +403,15 @@ class Project:
         self.compute_saturations(r_mode)
         for plot in self.options.plots:
             if plot == "sat":
-                plotter = Saturation_plotter(self.tau_values, self.r_values, self.k_values, self.kslices_values, self.arr_sat, r_mode, "Saturation")
+                plotter = Saturation_plotter(self.tau_values, self.r_values, self.k_values, self.kslices_values, self.rslices_values, self.arr_sat, r_mode, "Saturation")
             elif plot == "satk":
-                plotter = Saturation_plotter(self.tau_values, self.r_values, self.k_values, self.kslices_values, self.arr_satk, r_mode, "Saturation/k")
+                plotter = Saturation_plotter(self.tau_values, self.r_values, self.k_values, self.kslices_values, self.rslices_values, self.arr_satk, r_mode, "Saturation/k")
             elif plot == "satr":
-                plotter = Saturation_plotter(self.tau_values, self.r_values, self.k_values, self.kslices_values, self.arr_satr, r_mode, "Saturation/r")
+                plotter = Saturation_plotter(self.tau_values, self.r_values, self.k_values, self.kslices_values, self.rslices_values, self.arr_satr, r_mode, "Saturation/r")
             elif plot == "cumsat":
-                plotter = Saturation_plotter(self.tau_values, self.r_values, self.k_values, self.kslices_values, self.arr_cumsat, r_mode, "Cumulated saturation")
+                plotter = Saturation_plotter(self.tau_values, self.r_values, self.k_values, self.kslices_values, self.rslices_values, self.arr_cumsat, r_mode, "Cumulated saturation")
             elif plot == "cumsatk":
-                plotter = Saturation_plotter(self.tau_values, self.r_values, self.k_values, self.kslices_values, self.arr_cumsatk, r_mode, "Cumulated saturation/k")
+                plotter = Saturation_plotter(self.tau_values, self.r_values, self.k_values, self.kslices_values, self.rslices_values, self.arr_cumsatk, r_mode, "Cumulated saturation/k")
 
 
 
@@ -433,9 +421,11 @@ class Project:
 # ATT: % is the help="" must be double ie %%
 parser = argparse.ArgumentParser(description='My parser')
 
-parser.add_argument("-k", dest="k_values", type=int, nargs='+', help="Stability for the top k sources")
 parser.add_argument("--tau", dest="tau_values", type=int, nargs='+', help="For a source: compute ave score from top p record with targets")
+
+parser.add_argument("-k", dest="k_values", type=int, nargs='+', help="Stability for the top k sources")
 parser.add_argument("--ks", dest="kslices_values", type=int, nargs='+', help="Slices at the defined values of k")
+parser.add_argument("--rs", dest="rslices_values", type=int, nargs='+', help="Slices at the defined values of r")
 
 parser.add_argument('-t', action="store_true", dest="test", default=False)
 parser.add_argument('-v', type=int, nargs='?',   default=0, const=1, dest="verbose")
