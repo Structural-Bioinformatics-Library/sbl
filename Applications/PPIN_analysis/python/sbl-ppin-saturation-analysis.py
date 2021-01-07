@@ -10,6 +10,7 @@
 #./sbl-ppin-saturation-analysis.py -k 5 10 15 20 25 30 35 40 45 50 --tau 1 20 39 -P sat -R
 
 #./sbl-ppin-saturation-analysis.py -k 5 10 15 20 25 30 35 40 45 50 --tau 1 20 39 -P satk --ks 10 25 30
+#./sbl-ppin-saturation-analysis.py -k 5 10 15 20 25 30 35 40 45 50 --tau 1 20 39 -P satk --ks 10 25 30 --rs 0.3 0.5
 
 
 import pdb
@@ -212,8 +213,10 @@ class Saturation_plotter:
             print("Current value of p:",tau)
             self.plot_at_tau_value(tau, r_mode, zlabel)
 
-            self.plot_kslices(tau, r_mode, zlabel)
-            self.plot_rslices(tau, r_mode, zlabel)
+            if self.kslices_values:
+                self.plot_kslices(tau, r_mode, zlabel)
+            if self.rslices_values:
+                self.plot_rslices(tau, r_mode, zlabel)
 
     # https://www.pythoninformer.com/python-libraries/numpy/index-and-slice/
     # recall that the data matrix is index by (tau, r, k)
@@ -239,8 +242,6 @@ class Saturation_plotter:
 
     # recall that the data matrix is index by (tau, r, k)
     def plot_kslices(self, tau, r_mode, zlabel):
-        pdb.set_trace()
-
         rvalues = np.array(self.r_values)
         fig,ax= plt.subplots()
 
@@ -266,7 +267,7 @@ class Saturation_plotter:
         kvalues = np.array(self.k_values)
         fig,ax= plt.subplots()
 
-        title = "r values %s, tau=%s, slice(s) at k" % (r_mode,tau)
+        title = "r values %s, tau=%s, slice(s) at r" % (r_mode,tau)
         ax.set_xlabel('k')
         ax.set_title(title)
         ax.set_ylabel(zlabel)
@@ -278,7 +279,7 @@ class Saturation_plotter:
             data = self.a3[ self.tau_values.index(tau),rs_index,:].transpose() # vector
 
             l = "r=%s" % rs
-            ax.plot(rvalues, data, label=l,  marker = markers[n % 4])
+            ax.plot(kvalues, data, label=l,  marker = markers[n % 4])
             n += 1
         ax.legend()
         plt.show()
@@ -294,6 +295,8 @@ class Project:
         self.tau_values = self.options.tau_values
         self.k_values = self.options.k_values
         self.kslices_values = self.options.kslices_values
+        self.rslices_values = self.options.rslices_values
+
         self.r_values = []
 
         self.num_X = 226 # todo: replace by stat from the DB
@@ -425,7 +428,7 @@ parser.add_argument("--tau", dest="tau_values", type=int, nargs='+', help="For a
 
 parser.add_argument("-k", dest="k_values", type=int, nargs='+', help="Stability for the top k sources")
 parser.add_argument("--ks", dest="kslices_values", type=int, nargs='+', help="Slices at the defined values of k")
-parser.add_argument("--rs", dest="rslices_values", type=int, nargs='+', help="Slices at the defined values of r")
+parser.add_argument("--rs", dest="rslices_values", type=float, nargs='+', help="Slices at the defined values of r")
 
 parser.add_argument('-t', action="store_true", dest="test", default=False)
 parser.add_argument('-v', type=int, nargs='?',   default=0, const=1, dest="verbose")
