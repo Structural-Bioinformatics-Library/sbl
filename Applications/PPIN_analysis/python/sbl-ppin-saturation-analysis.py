@@ -230,6 +230,7 @@ class Saturation_plotter:
 
         title = "r values %s, tau=%s" % (r_mode,tau)
         ofname = "sp-%s-tau%s-r%s--surface.png" % (zlabel,tau,r_mode)
+        ofname = re.sub(' ','-', ofname)
 
         ax.set_title(title) # ("p=%s" % tau))
 
@@ -248,6 +249,7 @@ class Saturation_plotter:
 
         title = "r values %s order, tau=%s, slice(s) at k=cst" % (r_mode,tau)
         ofname = "sp-%s-tau%s-r%s--kslices.png" % (zlabel,tau,r_mode)
+        ofname = re.sub(' ','-', ofname)
 
         ax.set_xlabel('r')
         ax.set_title(title)
@@ -274,6 +276,7 @@ class Saturation_plotter:
 
         title = "r values %s order, tau=%s, slice(s) at r=cst" % (r_mode,tau)
         ofname = "sp-%s-tau%s-r%s--rslices.png" % (zlabel,tau,r_mode)
+        ofname = re.sub(' ','-', ofname)
 
         ax.set_xlabel('k')
         ax.set_title(title)
@@ -310,7 +313,8 @@ class Project:
         self.num_X = 226 # todo: replace by stat from the DB
 
         self.r_to_complete_set = {} # Nb: re-created for each k
-        self.ofp = None # one output file for each value of p
+        self.ofp_stats = None # one output file for each value of p
+        self.ofp_genes = None # one output file for each value of p
 
 
 
@@ -374,25 +378,29 @@ class Project:
         print("Options r p k saturation cumulated_saturation ", msg)
 
         #fp.write( ("\np reverse k cumulated_saturation for "+str(len(r_values))+" values\n") )
-        self.ofp.write(msg + "\n")
+        self.ofp_stats.write(msg + "\n")
 
 
     def compute_saturations(self, r_mode):
         for tau in self.options.tau_values:
             Source_record.tau = tau
 
-            ofname = "results-all-r%s-p%s.txt" % (r_mode,Source_record.tau)
-            self.ofp = open(ofname, "w")
+            ofname_stats = "genetrank-stats-r%s-tau%s.txt" % (r_mode,Source_record.tau)
+            self.ofp_stats = open(ofname_stats, "w")
+
+            ofname_genes = "genetrank-genes-r%s-tau%s.txt" % (r_mode,Source_record.tau)
+            self.ofp_genes = open(ofname_genes, "w")
 
             # 1. compute ave score for each, for the current value of tau
             self.r_to_complete_set = self.db.sort_sources_using_tau_st_records(tau)
 
-            # 3. Analyze results for all values of k for the current value of p
+            # 3. Analyze results for all values of k for the current value of tau
             msg = "## (#r:%s) p k saturation saturation_k cumulated_saturation cumulated_saturation_k\n" % self.db.get_num_r()
-            self.ofp.write( msg )
+            self.ofp_stats.write( msg )
             for k in self.options.k_values:
                 self.process_for_k(k)
-            self.ofp.close()
+            self.ofp_stats.close()
+            self.ofp_genes.close()
 
     def run(self):
         # load DB
@@ -411,18 +419,20 @@ class Project:
         if self.options.reverse:
             r_mode = "decreasing"
 
+        # main calculation
         self.compute_saturations(r_mode)
+
         for plot in self.options.plots:
             if plot == "sat":
                 plotter = Saturation_plotter(self.arr_sat, "Saturation", self.options, self.r_values, r_mode)
             elif plot == "satk":
-                plotter = Saturation_plotter(self.arr_satk, "Relative_saturation", self.options, self.r_values, r_mode)
+                plotter = Saturation_plotter(self.arr_satk, "Relative saturation", self.options, self.r_values, r_mode)
             elif plot == "satr":
-                plotter = Saturation_plotter(self.arr_satr, "Relative_saturation_r",  self.options, self.r_values, r_mode)
+                plotter = Saturation_plotter(self.arr_satr, "Relative saturation_r",  self.options, self.r_values, r_mode)
             elif plot == "cumsat":
-                plotter = Saturation_plotter(self.arr_cumsat, "Cumulated_saturation", self.options, self.r_values, r_mode)
+                plotter = Saturation_plotter(self.arr_cumsat, "Cumulated saturation", self.options, self.r_values, r_mode)
             elif plot == "cumsatk":
-                plotter = Saturation_plotter(self.arr_cumsatk, "Cumulated_saturation_k",  self.options, self.r_values, r_mode)
+                plotter = Saturation_plotter(self.arr_cumsatk, "Cumulated saturation_k",  self.options, self.r_values, r_mode)
 
 
 
@@ -445,7 +455,7 @@ parser.add_argument('--verbose', type=int, nargs='?',   default=0, const=1, dest
 
 parser.add_argument("-P", dest="plots", type=str, nargs='*', default=[], help="Plot type: sat satk satr cumsat cumsatk")
 
-parser.add_argument('-R', action="store_true", dest="reverse", default=False) # default: values of r in increasing order
+parser.add_argument('-R', action="store_true", dest="reverse", default=False, help='Use r values in reverse order') # default: values of r in increasing order
 
 # parser.add_argument("-f", "--fname", nargs='+', dest="files", help="fname")
 # parser.add_argument('-C', action="store", dest="c", type=int, help="c action")
