@@ -211,7 +211,11 @@ class Saturation_plotter:
     #def __init__(self, a3, zlabel, tau_values, r_values, k_values, kslices_values, rslices_values, r_mode):
     def __init__(self, a3, zlabel, options, r_values, r_mode):
         self.a3 = a3
+
         self.r_values = r_values
+        self.rmin = min(r_values)
+        self.rmax = max(r_values)
+
         self.options = options
 
         for tau in self.options.tau_values:
@@ -237,7 +241,7 @@ class Saturation_plotter:
 
         title = "r values %s, tau=%s" % (r_mode,tau)
 
-        r_string = "r%s-rmin%s-rmax%s" % (r_mode, self.options.rrange[0], self.options.rrange[1])
+        r_string = "r%s-rmin%s-rmax%s" % (r_mode, self.rmin, self.rmax)
         r_string = re.sub("\.", "dot", r_string)
         ofname = "genetrank-%s-tau%s-%s--surface.png" % (zlabel,tau,r_string)
         ofname = re.sub(' ','-', ofname)
@@ -259,7 +263,7 @@ class Saturation_plotter:
 
         title = "r values %s order, tau=%s, slice(s) at k=cst" % (r_mode,tau)
 
-        r_string = "r%s-rmin%s-rmax%s" % (r_mode, self.options.rrange[0], self.options.rrange[1])
+        r_string = "r%s-rmin%s-rmax%s" % (r_mode, self.rmin, self.rmax)
         r_string = re.sub("\.", "dot", r_string)
         ofname = "genetrank-%s-tau%s-%s--kslices.png" % (zlabel,tau,r_string)
         ofname = re.sub(' ','-', ofname)
@@ -295,7 +299,7 @@ class Saturation_plotter:
 
         title = "r values %s order, tau=%s, slice(s) at r=cst" % (r_mode,tau)
 
-        r_string = "r%s-rmin%s-rmax%s" % (r_mode, self.options.rrange[0], self.options.rrange[1])
+        r_string = "r%s-rmin%s-rmax%s" % (r_mode, self.options.rmin, self.options.rmax)
         r_string = re.sub("\.", "dot", r_string)
         ofname = "genetrank-%s-tau%s-%s--rslices.png" % (zlabel,tau,r_string)
         ofname = re.sub(' ','-', ofname)
@@ -416,7 +420,7 @@ class Project:
         for tau in self.options.tau_values:
             Source_record.tau = tau
 
-            r_string = "r%s-rmin%s-rmax%s" % (r_mode, self.options.rrange[0], self.options.rrange[1])
+            r_string = "r%s-rmin%s-rmax%s" % (r_mode, min(list(r_to_set.keys())), max(list(r_to_set.keys())))
             r_string = re.sub("\.", "dot", r_string)
             ofname_stats = "genetrank-stats-%s-tau%s.txt" % (r_string,Source_record.tau)
             self.ofp_stats = open(ofname_stats, "w")
