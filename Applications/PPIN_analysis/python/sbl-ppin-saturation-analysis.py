@@ -6,7 +6,7 @@
 #./sbl-ppin-saturation-analysis.py -k 5 10 15 --tau  20  -P sat -t
 
 ## Genes
-# ./sbl-ppin-saturation-analysis.py -k 30 --tau 20 -P satk
+# ./sbl-ppin-saturation-analysis.py -k 30 --tau 20 -P satk -R --rrange .3 .5 --verbose 1
 
 
 ## Figs
@@ -236,7 +236,7 @@ class Saturation_plotter:
         R,K = np.meshgrid(rvalues, kvalues)
 
         title = "r values %s, tau=%s" % (r_mode,tau)
-        ofname = "sp-%s-tau%s-r%s--surface.png" % (zlabel,tau,r_mode)
+        ofname = "genetrank-%s-tau%s-r%s--surface.png" % (zlabel,tau,r_mode)
         ofname = re.sub(' ','-', ofname)
 
         ax.set_title(title) # ("p=%s" % tau))
@@ -255,12 +255,17 @@ class Saturation_plotter:
         fig,ax= plt.subplots()
 
         title = "r values %s order, tau=%s, slice(s) at k=cst" % (r_mode,tau)
-        ofname = "sp-%s-tau%s-r%s--kslices.png" % (zlabel,tau,r_mode)
+        ofname = "genetrank-%s-tau%s-r%s--kslices.png" % (zlabel,tau,r_mode)
         ofname = re.sub(' ','-', ofname)
 
         ax.set_xlabel('r')
         ax.set_title(title)
         ax.set_ylabel(zlabel)
+
+        # grid in background
+        # ax.set_axisbelow(True)
+        # ax.yaxis.grid(color='gray', linestyle='dashed')
+        plt.rc('axes', axisbelow=True)
 
         markers = ["1", "2", "3", "4"]
         n = 1
@@ -282,12 +287,17 @@ class Saturation_plotter:
         fig,ax= plt.subplots()
 
         title = "r values %s order, tau=%s, slice(s) at r=cst" % (r_mode,tau)
-        ofname = "sp-%s-tau%s-r%s--rslices.png" % (zlabel,tau,r_mode)
+        ofname = "genetrank-%s-tau%s-r%s--rslices.png" % (zlabel,tau,r_mode)
         ofname = re.sub(' ','-', ofname)
 
         ax.set_xlabel('k')
         ax.set_title(title)
         ax.set_ylabel(zlabel)
+
+        # grid in background
+        #ax.set_axisbelow(True)
+        #ax.yaxis.grid(color='gray', linestyle='dashed')
+        plt.rc('axes', axisbelow=True)
 
         markers = ["1", "2", "3", "4"]
         n = 1
@@ -349,6 +359,9 @@ class Project:
         self.r_values = sorted(list(r_to_set.keys()), reverse=self.options.reverse)
         n = 1
         for r in self.r_values:
+            if self.options.verbose ==1 :
+                msg = "Saturations for r=%s" % r
+                print(msg)
             aset = r_to_set[ r ]
             all = all.union( r_to_set[r] )
 
@@ -385,18 +398,19 @@ class Project:
 
         # write stats
         self.ofp_stats.write(msg + "\n")
-
-        genes = str(all)
-        self.ofp_genes.write( ("k=%s " % k) + str(genes) + "\n")
+        # write list of genes
+        self.ofp_genes.write( ("k=%s \#genes=%s genes: " % (k,len(all))) + str(all) + "\n")
 
     def compute_saturations(self, r_mode):
         for tau in self.options.tau_values:
             Source_record.tau = tau
 
-            ofname_stats = "genetrank-stats-r%s-tau%s.txt" % (r_mode,Source_record.tau)
+            r_string = "r%s-rmin%s-rmax%s" % (r_mode, self.options.rrange[0], self.options.rrange[1])
+            r_string = re.sub(".", "dot", r_string)
+            ofname_stats = "genetrank-stats-%s-tau%s.txt" % (r_string,Source_record.tau)
             self.ofp_stats = open(ofname_stats, "w")
 
-            ofname_genes = "genetrank-genes-r%s-tau%s.txt" % (r_mode,Source_record.tau)
+            ofname_genes = "genetrank-genes-%s-tau%s.txt" % (r_string,Source_record.tau)
             self.ofp_genes = open(ofname_genes, "w")
 
             # 1. compute ave score for each, for the current value of tau
