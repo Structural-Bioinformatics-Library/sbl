@@ -2,15 +2,16 @@
 ## https://pymotw.com/2/argparse/
 ## (https://docs.python.org/3/library/argparse.html)
 
-#./sbl-ppin-saturation-analysis.py -k 5 10 -t -P satk
+## Tests
+#./sbl-ppin-saturation-analysis.py -k 5 10 15 --tau  20  -P sat -t
 
-#./sbl-ppin-saturation-analysis.py -k 5 10 15 20 25 30 35 40 45 50 --tau 1 20 39 -P satk
-#./sbl-ppin-saturation-analysis.py -k 5 10 15 20 25 30 35 40 45 50 --tau 1 20 39 -P satk -R
-#./sbl-ppin-saturation-analysis.py -k 5 10 15 20 25 30 35 40 45 50 --tau 1 20 39 -P sat
-#./sbl-ppin-saturation-analysis.py -k 5 10 15 20 25 30 35 40 45 50 --tau 1 20 39 -P sat -R
+## Genes
+# ./sbl-ppin-saturation-analysis.py -k 30 --tau 20 -P satk
 
-#./sbl-ppin-saturation-analysis.py -k 5 10 15 20 25 30 35 40 45 50 --tau 1 20 39 -P satk --ks 10 25 30
-#./sbl-ppin-saturation-analysis.py -k 5 10 15 20 25 30 35 40 45 50 --tau 1 20 39 -P satk --ks 10 25 30 --rs 0.3 0.5
+
+## Figs
+# ./sbl-ppin-saturation-analysis.py -k 5 10 15 20 25 30 35 40 45 50 --tau 1 20 39 -P sat satk --ks 10 20 30 40 --rs 0.1 0.2 0.3 0.4 0.5
+# ./sbl-ppin-saturation-analysis.py -k 5 10 15 20 25 30 35 40 45 50 --tau 1 20 39 -P sat satk --ks 10 20 30 40 --rs 0.1 0.2 0.3 0.4 0.5 -R
 
 
 import pdb
@@ -104,53 +105,59 @@ class Source_record:
 # X: 226 P:42
 #i################################################################################
 class XP_PX_DB:
-    def __init__(self, test, verbose):
-        self.test = test
-        self.verbose = verbose
-        self.dirs = []       # directories to process
-        self.r_to_s_records = {}  # all st records for one source
+    def __init__(self, rrange, verbose):
+        if len(rrange)!=2 or rrange[0]>=rrange[1] or rrange[0]<0 or rrange[1]>1:
+            print(rrange)
+            sys.exit("Range provided for values of r is not correct: 0 \leq lb < ub <= 1\n")
+        self.rrange = rrange
 
-        self.collect_directories()
+        self.dirs = []
+        self.r_to_s_records = {}  # all st records for one source
+        self.verbose = verbose
+
         self.collect_results_for_each_r()
 
     def get_num_r(self):
         return len(self.dirs)
 
-    def collect_directories(self):
-        if self.test:
-            self.dirs = ["r0.00",   "r0.10",  "r0.20", "r0.30", "r0.40", "r0.50"]
-            self.dirs = ["r0.00",   "r0.10"]
-        else:
-            # for root, subFolders, files in os.walk("."):
-            #     for folder in subFolders:
-            #         self.dirs.append(folder)
-            cmd = "ls -d r*.*/"
-            lines = os.popen(cmd).readlines()
-            for line in lines:
-                self.dirs.append(line.rstrip())
-
-
-    # grab the list of topk pairs is all directories
-    # computes the icnremental size for the union up to a given value of r
-    def collect_results_for_each_r(self):
-        num_r = 1
-        for dir in self.dirs:
-            ifn = "%s/pairwise_scores.csv" % dir
-            self.process_file(ifn)
-        #print(self.r_to_set)
-
-    # todo: use numpy
-    def process_file(self, ifn):
-        print("== Processing ", ifn)
+    def get_and_filter_restart_rate(self, ifn):
         r_re = re.compile("r(\d.\d+)")
         dfn = os.path.split(ifn)
         r_rem = r_re.search(dfn[0])
         r = -1
         if r_rem:
             r = float(r_rem[1])
-            print("== Restart rate is ",r)
-        else:
-            return
+
+            # range has been passed: make sure the current r is in the range
+            if r<self.rrange[0] or r>self.rrange[1]:
+                r = -1
+        return r
+
+    # grab the list of topk pairs is all directories
+    # computes the icnremental size for the union up to a given value of r
+    def collect_results_for_each_r(self):
+
+        # candidate directories are r*.*
+        cmd = "ls -d r*.*/"
+        lines = os.popen(cmd).readlines()
+        dirs = []
+        for line in lines:
+            dirs.append(line.rstrip())
+
+        # r must be in the range provided
+        num_r = 1
+        for dir in dirs:
+            ifn = "%s/pairwise_scores.csv" % dir
+            r = self.get_and_filter_restart_rate(ifn)
+            if r>=0 and r<= 1.:
+                self.process_file(ifn, r)
+                self.dirs.append(ifn) # nb: used by get_num_r()
+
+
+    # todo: use numpy
+    def process_file(self, ifn, r):
+        msg = "Processing %s with restart rate %s" % (ifn,r)
+        print(msg)
 
         # 1. ascribe each line to its Source_record
         lines = open(ifn, "r").readlines()
@@ -343,7 +350,6 @@ class Project:
         n = 1
         for r in self.r_values:
             aset = r_to_set[ r ]
-            print(aset)
             all = all.union( r_to_set[r] )
 
             saturation = len(all)/self.num_X
@@ -375,11 +381,13 @@ class Project:
         # dump
         msg = "%s %s %.5f %.5f %.5f %.5f" % \
             (Source_record.tau,  k, saturation, saturation_k, cumulated_saturation, cumulated_saturation_k)
-        print("Options r p k saturation cumulated_saturation ", msg)
+        print("Options r tau k saturation cumulated_saturation ", msg)
 
-        #fp.write( ("\np reverse k cumulated_saturation for "+str(len(r_values))+" values\n") )
+        # write stats
         self.ofp_stats.write(msg + "\n")
 
+        genes = str(all)
+        self.ofp_genes.write( ("k=%s " % k) + str(genes) + "\n")
 
     def compute_saturations(self, r_mode):
         for tau in self.options.tau_values:
@@ -395,8 +403,12 @@ class Project:
             self.r_to_complete_set = self.db.sort_sources_using_tau_st_records(tau)
 
             # 3. Analyze results for all values of k for the current value of tau
-            msg = "## (#r:%s) p k saturation saturation_k cumulated_saturation cumulated_saturation_k\n" % self.db.get_num_r()
-            self.ofp_stats.write( msg )
+            header_stats = "## (#r:%s) tau k saturation saturation_k cumulated_saturation cumulated_saturation_k\n" % self.db.get_num_r()
+            self.ofp_stats.write( header_stats )
+
+            header_genes = "## (#r:%s) tau k genes\n" % self.db.get_num_r()
+            self.ofp_genes.write( header_genes )
+
             for k in self.options.k_values:
                 self.process_for_k(k)
             self.ofp_stats.close()
@@ -404,7 +416,9 @@ class Project:
 
     def run(self):
         # load DB
-        self.db = XP_PX_DB(self.options.test, self.options.verbose)
+        if self.options.test:
+            self.options.rrange = [0, 0.01]
+        self.db = XP_PX_DB(self.options.rrange, self.options.verbose)
 
         self.arr_sat = np.zeros( (len(self.options.tau_values), self.db.get_num_r(), len(self.options.k_values)) )
         self.arr_satk = np.zeros( (len(self.options.tau_values), self.db.get_num_r(), len(self.options.k_values)) )
@@ -443,8 +457,10 @@ class Project:
 parser = argparse.ArgumentParser(description='My parser')
 
 parser.add_argument("--tau", dest="tau_values", type=int, nargs='+', help="For a source: compute ave score from top p record with targets")
-
 parser.add_argument("-k", dest="k_values", type=int, nargs='+', help="Stability for the top k sources")
+
+parser.add_argument("--rrange", dest="rrange", type=float, nargs='+', default=[0, 1], help="Range of r used to compute unions of top k genes")
+
 parser.add_argument("--ks", dest="kslices_values", type=int, nargs='+', help="Slices at the defined values of k")
 parser.add_argument("--rs", dest="rslices_values", type=float, nargs='+', help="Slices at the defined values of r")
 
@@ -454,15 +470,8 @@ parser.add_argument('-t', action="store_true", default=False, dest='test', help=
 parser.add_argument('--verbose', type=int, nargs='?',   default=0, const=1, dest='verbose', help="Verbose level")
 
 parser.add_argument("-P", dest="plots", type=str, nargs='*', default=[], help="Plot type: sat satk satr cumsat cumsatk")
+parser.add_argument('-R', action="store_true", dest="reverse", default=False, help='Use r values in reverse order')
 
-parser.add_argument('-R', action="store_true", dest="reverse", default=False, help='Use r values in reverse order') # default: values of r in increasing order
-
-# parser.add_argument("-f", "--fname", nargs='+', dest="files", help="fname")
-# parser.add_argument('-C', action="store", dest="c", type=int, help="c action")
-# parser.add_argument("-P", nargs='?', type=float, default=-1, const=0,  dest="pers", help="Run persistence: default:no; 0:compute PD; >0: apply persistence")
-# parser.add_argument("-R", action="store_true", dest="cmp", default=False, help="Run comparison")
-
-#(options, args) =
 options = parser.parse_args()
 proj   = Project(options)
 proj.run()
