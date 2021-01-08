@@ -111,14 +111,20 @@ class XP_PX_DB:
             sys.exit("Range provided for values of r is not correct: 0 \leq lb < ub <= 1\n")
         self.rrange = rrange
 
-        self.dirs = []
+        #self.dirs = []
+        self.r_values = []
         self.r_to_s_records = {}  # all st records for one source
         self.verbose = verbose
 
         self.collect_results_for_each_r()
 
     def get_num_r(self):
-        return len(self.dirs)
+        return len(self.r_values)
+
+    def get_rmin(self):
+        return min(self.r_values)
+    def get_rmax(self):
+        return max(self.r_values)
 
     def get_and_filter_restart_rate(self, ifn):
         r_re = re.compile("r(\d.\d+)")
@@ -151,8 +157,8 @@ class XP_PX_DB:
             r = self.get_and_filter_restart_rate(ifn)
             if r>=0 and r<= 1.:
                 self.process_file(ifn, r)
-                self.dirs.append(ifn) # nb: used by get_num_r()
-
+                #self.dirs.append(ifn) # nb: used by get_num_r()
+                self.r_values.append(r)
 
     # todo: use numpy
     def process_file(self, ifn, r):
@@ -420,7 +426,7 @@ class Project:
         for tau in self.options.tau_values:
             Source_record.tau = tau
 
-            r_string = "r%s-rmin%s-rmax%s" % (r_mode, min(list(r_to_set.keys())), max(list(r_to_set.keys())))
+            r_string = "r%s-rmin%s-rmax%s" % (r_mode, self.db.get_rmin(), self.db.get_rmax())
             r_string = re.sub("\.", "dot", r_string)
             ofname_stats = "genetrank-stats-%s-tau%s.txt" % (r_string,Source_record.tau)
             self.ofp_stats = open(ofname_stats, "w")
