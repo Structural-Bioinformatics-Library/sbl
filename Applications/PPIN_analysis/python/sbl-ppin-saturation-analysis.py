@@ -236,7 +236,10 @@ class Saturation_plotter:
         R,K = np.meshgrid(rvalues, kvalues)
 
         title = "r values %s, tau=%s" % (r_mode,tau)
-        ofname = "genetrank-%s-tau%s-r%s--surface.png" % (zlabel,tau,r_mode)
+
+        r_string = "r%s-rmin%s-rmax%s" % (r_mode, self.options.rrange[0], self.options.rrange[1])
+        r_string = re.sub("\.", "dot", r_string)
+        ofname = "genetrank-%s-tau%s-%s--surface.png" % (zlabel,tau,r_string)
         ofname = re.sub(' ','-', ofname)
 
         ax.set_title(title) # ("p=%s" % tau))
@@ -255,7 +258,10 @@ class Saturation_plotter:
         fig,ax= plt.subplots()
 
         title = "r values %s order, tau=%s, slice(s) at k=cst" % (r_mode,tau)
-        ofname = "genetrank-%s-tau%s-r%s--kslices.png" % (zlabel,tau,r_mode)
+
+        r_string = "r%s-rmin%s-rmax%s" % (r_mode, self.options.rrange[0], self.options.rrange[1])
+        r_string = re.sub("\.", "dot", r_string)
+        ofname = "genetrank-%s-tau%s-%s--kslices.png" % (zlabel,tau,r_string)
         ofname = re.sub(' ','-', ofname)
 
         ax.set_xlabel('r')
@@ -264,6 +270,7 @@ class Saturation_plotter:
 
         # grid in background
         ax.set_axisbelow(True)
+        ax.xaxis.grid(color='gray', linestyle='dashed')
         ax.yaxis.grid(color='gray', linestyle='dashed')
         #plt.rc('axes', axisbelow=True)
 
@@ -287,7 +294,10 @@ class Saturation_plotter:
         fig,ax= plt.subplots()
 
         title = "r values %s order, tau=%s, slice(s) at r=cst" % (r_mode,tau)
-        ofname = "genetrank-%s-tau%s-r%s--rslices.png" % (zlabel,tau,r_mode)
+
+        r_string = "r%s-rmin%s-rmax%s" % (r_mode, self.options.rrange[0], self.options.rrange[1])
+        r_string = re.sub("\.", "dot", r_string)
+        ofname = "genetrank-%s-tau%s-%s--rslices.png" % (zlabel,tau,r_string)
         ofname = re.sub(' ','-', ofname)
 
         ax.set_xlabel('k')
@@ -296,6 +306,7 @@ class Saturation_plotter:
 
         # grid in background
         ax.set_axisbelow(True)
+        ax.xaxis.grid(color='gray', linestyle='dashed')
         ax.yaxis.grid(color='gray', linestyle='dashed')
         #plt.rc('axes', axisbelow=True)
 
