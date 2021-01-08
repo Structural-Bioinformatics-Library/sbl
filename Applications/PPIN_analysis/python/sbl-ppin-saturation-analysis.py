@@ -263,9 +263,9 @@ class Saturation_plotter:
         ax.set_ylabel(zlabel)
 
         # grid in background
-        # ax.set_axisbelow(True)
-        # ax.yaxis.grid(color='gray', linestyle='dashed')
-        plt.rc('axes', axisbelow=True)
+        ax.set_axisbelow(True)
+        ax.yaxis.grid(color='gray', linestyle='dashed')
+        #plt.rc('axes', axisbelow=True)
 
         markers = ["1", "2", "3", "4"]
         n = 1
@@ -295,9 +295,9 @@ class Saturation_plotter:
         ax.set_ylabel(zlabel)
 
         # grid in background
-        #ax.set_axisbelow(True)
-        #ax.yaxis.grid(color='gray', linestyle='dashed')
-        plt.rc('axes', axisbelow=True)
+        ax.set_axisbelow(True)
+        ax.yaxis.grid(color='gray', linestyle='dashed')
+        #plt.rc('axes', axisbelow=True)
 
         markers = ["1", "2", "3", "4"]
         n = 1
@@ -406,7 +406,7 @@ class Project:
             Source_record.tau = tau
 
             r_string = "r%s-rmin%s-rmax%s" % (r_mode, self.options.rrange[0], self.options.rrange[1])
-            r_string = re.sub(".", "dot", r_string)
+            r_string = re.sub("\.", "dot", r_string)
             ofname_stats = "genetrank-stats-%s-tau%s.txt" % (r_string,Source_record.tau)
             self.ofp_stats = open(ofname_stats, "w")
 
