@@ -5,7 +5,7 @@
 ## Tests
 #./sbl-ppin-saturation-analysis.py -k 5 10 15 --tau  20  -P sat -t
 
-## Genes
+## Genes, rvalues descending order
 # ./sbl-ppin-saturation-analysis.py -k 30 --tau 20 -P satk -R --rrange .3 .5 --verbose 1
 
 
@@ -28,17 +28,7 @@ from matplotlib import cm
 import numpy as np
 from mpl_toolkits.mplot3d import Axes3D
 
-## Accessing environment variable
-#i################################################################################
-def getenv_or_die(name):
-    if not(name in os.environ.keys()):
-        sys.exit(("The env. %s must be defined. exiting." % name))
-    else:
-        return os.environ.get(name)
-
-# Project
-#i################################################################################
-
+## todo: move into SBL and rename file as SBL_PPIN_saturation.py ... will become a module
 
 # map r to the list of topk pairs
 # 0                                 2                                  4               6                              8                               10
@@ -46,6 +36,12 @@ def getenv_or_die(name):
 # Q969V5  MUL1    Q9NR28  DIABLO                                     0.71  2.15        0.33           3.02            -0.34           0.76            -0.44                   -2.25
 
 
+#i################################################################################
+##\sbl_add_package_main_class{PPIN_analysis,SBL::SBL_PPIN_saturation::Source_target_record,
+## Short,
+## Long
+## }
+#i################################################################################
 class Source_target_record:
 
     def __init__(self, line):
@@ -65,6 +61,13 @@ class Source_target_record:
         self.source = aux[0]
         self.target  = aux[2]
         self.score = max_score
+
+#i################################################################################
+##\sbl_add_package_main_class{PPIN_analysis,SBL::SBL_PPIN_saturation::Source_record,
+## Short,
+## Long
+## }
+#i################################################################################
 
 class Source_record:
     tau = 1
@@ -104,9 +107,17 @@ class Source_record:
 
 # X: 226 P:42
 #i################################################################################
+
+#i################################################################################
+##\sbl_add_package_main_class{PPIN_analysis,SBL::SBL_PPIN_saturation::XP_PX_DB,
+## Short,
+## Long
+## }
+#i################################################################################
+
 class XP_PX_DB:
     def __init__(self, rrange, verbose):
-        if len(rrange)!=2 or rrange[0]>=rrange[1] or rrange[0]<0 or rrange[1]>1:
+        if len(rrange)!=2 or rrange[0]>rrange[1] or rrange[0]<0 or rrange[1]>1:
             print(rrange)
             sys.exit("Range provided for values of r is not correct: 0 \leq lb < ub <= 1\n")
         self.rrange = rrange
@@ -210,6 +221,14 @@ class XP_PX_DB:
 
 # Sat_plotter
 #i################################################################################
+
+#i################################################################################
+##\sbl_add_package_main_class{PPIN_analysis,SBL::SBL_PPIN_saturation::Saturation_plotter,
+## Short,
+## Long
+## }
+#i################################################################################
+
 class Saturation_plotter:
     # a3: 3d array
     # indices in 3D arrays: prk
@@ -305,7 +324,7 @@ class Saturation_plotter:
 
         title = "r values %s order, tau=%s, slice(s) at r=cst" % (r_mode,tau)
 
-        r_string = "r%s-rmin%s-rmax%s" % (r_mode, self.options.rmin, self.options.rmax)
+        r_string = "r%s-rmin%s-rmax%s" % (r_mode, self.rmin, self.rmax)
         r_string = re.sub("\.", "dot", r_string)
         ofname = "genetrank-%s-tau%s-%s--rslices.png" % (zlabel,tau,r_string)
         ofname = re.sub(' ','-', ofname)
@@ -338,22 +357,23 @@ class Saturation_plotter:
 
 # Main class
 #i################################################################################
-class Project:
+#i################################################################################
+##\sbl_add_package_main_class{PPIN_analysis,SBL::SBL_PPIN_saturation::Saturation_analyzer,
+## Short,
+## Long
+## }
+#i################################################################################
+class PPI_saturation_analyzer:
 
     def __init__(self, options):
         self.options = options
-        #self.tau_values = self.options.tau_values
-        #self.k_values = self.options.k_values
-        #self.kslices_values = self.options.kslices_values
-        #self.rslices_values = self.options.rslices_values
 
         self.r_values = []
         self.num_X = 226 # todo: replace by stat from the DB
 
-        self.r_to_complete_set = {} # Nb: re-created for each k
-        self.ofp_stats = None # one output file for each value of p
-        self.ofp_genes = None # one output file for each value of p
-
+        self.r_to_complete_set = {} # Nb: retrieved from the DP for each value of tau
+        self.ofp_stats = None # one output file for each value of tau
+        self.ofp_genes = None # one output file for each value of tau
 
 
     # Nb: the analysis is carried out for each k
@@ -393,7 +413,7 @@ class Project:
             cumulated_saturation += saturation
             cumulated_saturation_k += saturation_k
 
-            # p r k
+            # tau r k
             prk = (self.options.tau_values.index(Source_record.tau), self.r_values.index(r), self.options.k_values.index(k))
             self.arr_sat[ prk ]  = saturation
             self.arr_satk[ prk ]  = saturation_k
@@ -508,5 +528,5 @@ parser.add_argument("-P", dest="plots", type=str, nargs='*', default=[], help="P
 parser.add_argument('-R', action="store_true", dest="reverse", default=False, help='Use r values in reverse order')
 
 options = parser.parse_args()
-proj   = Project(options)
+proj   = PPI_saturation_analyzer(options)
 proj.run()
