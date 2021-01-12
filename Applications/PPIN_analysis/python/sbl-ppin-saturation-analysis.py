@@ -375,6 +375,9 @@ class PPI_saturation_analyzer:
         self.ofp_stats = None # one output file for each value of tau
         self.ofp_genes = None # one output file for each value of tau
 
+        # list of validated genes
+        tlist = ["O15304", "P78537", "P0CW18", "P53007", "Q9Y2X8", "Q6UW78"]
+        self.genes_validated = set(tlist)
 
     # Nb: the analysis is carried out for each k
     def  process_for_k(self, k):
@@ -403,7 +406,6 @@ class PPI_saturation_analyzer:
             if self.options.verbose ==1 :
                 msg = "Saturations for r=%s" % r
                 print(msg)
-            aset = r_to_set[ r ]
             all = all.union( r_to_set[r] )
 
             saturation = len(all)/self.num_X
@@ -417,8 +419,11 @@ class PPI_saturation_analyzer:
             prk = (self.options.tau_values.index(Source_record.tau), self.r_values.index(r), self.options.k_values.index(k))
             self.arr_sat[ prk ]  = saturation
             self.arr_satk[ prk ]  = saturation_k
-            self.arr_satr[ prk ]  = saturation_r
 
+            self.arr_hits[ prk ] = len(self.genes_validated.intersection( r_to_set[r] ) )
+            self.arr_cumhits[ prk ] = len(self.genes_validated.intersection(all))
+
+            self.arr_satr[ prk ]  = saturation_r
             #self.arr_cumsat[ prk ] = cumulated_saturation / (1 + self.r_values.index(r))
             #self.arr_cumsatk[ prk ] = cumulated_saturation_k / (1 + self.r_values.index(r))
             self.arr_cumsat[ prk ] = saturation / (1 + self.r_values.index(r))
@@ -477,8 +482,11 @@ class PPI_saturation_analyzer:
 
         self.arr_sat = np.zeros( (len(self.options.tau_values), self.db.get_num_r(), len(self.options.k_values)) )
         self.arr_satk = np.zeros( (len(self.options.tau_values), self.db.get_num_r(), len(self.options.k_values)) )
-        self.arr_satr = np.zeros( (len(self.options.tau_values), self.db.get_num_r(), len(self.options.k_values)) )
 
+        self.arr_hits = np.zeros( (len(self.options.tau_values), self.db.get_num_r(), len(self.options.k_values)) )
+        self.arr_cumhits = np.zeros( (len(self.options.tau_values), self.db.get_num_r(), len(self.options.k_values)) )
+
+        self.arr_satr = np.zeros( (len(self.options.tau_values), self.db.get_num_r(), len(self.options.k_values)) )
         self.arr_cumsat = np.zeros( (len(self.options.tau_values), self.db.get_num_r(), len(self.options.k_values)) )
         self.arr_cumsatk = np.zeros( (len(self.options.tau_values), self.db.get_num_r(), len(self.options.k_values)) )
 
@@ -503,6 +511,11 @@ class PPI_saturation_analyzer:
             elif plot == "cumsatk":
                 plotter = Saturation_plotter(self.arr_cumsatk, "Cumulated saturation_k",  self.options, self.r_values, r_mode)
 
+        # also plot number of hits, but no slices
+        self.options.kslices_values = []
+        self.options.rslices_values = []
+        plotter_hits = Saturation_plotter(self.arr_hits, "Hits at r and k", self.options, self.r_values, r_mode)
+        plotter_hits = Saturation_plotter(self.arr_cumhits, "Total hits", self.options, self.r_values, r_mode)
 
 
 #options
