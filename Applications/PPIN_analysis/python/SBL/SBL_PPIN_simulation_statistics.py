@@ -325,7 +325,7 @@ class PPIN_multiple_simulations_statistics:
     def proportions_xp_dominates(self):
         return [simulation_statistics.proportion_xp_dominates for simulation_statistics in self.simulations_statistics]
 
-    def proportion_xp_dominates_p_values(self, other: PPIN_multiple_simulations_statistics):
+    def proportion_xp_dominates_p_values(self, other):
         # This compares this aggregate of multiple simulations statistics with
         # another aggregate of multiple simulations statistics (also PPIN_multiple_simulations_statistics)
         return mannwhitneyu(self.proportions_xp_dominates(), other.proportions_xp_dominates(), alternative='two-sided')
