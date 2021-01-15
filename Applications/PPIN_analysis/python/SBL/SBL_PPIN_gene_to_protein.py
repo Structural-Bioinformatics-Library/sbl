@@ -27,10 +27,10 @@ class PPIN_Translations:
         for source in translations_dict:
             if len(translations_dict[source]) > 1:
                 ambiguous_translations_dict[source] = translations_dict[source]
-            elif translations_dict[source][0] == 'None':
+            elif 'None' in translations_dict[source]:
                 failed_translations_dict.append(source)
             else:
-                successful_translations_dict[source] = translations_dict[source][0]
+                successful_translations_dict[source] = next(iter(translations_dict[source]))
 
         return (successful_translations_dict, ambiguous_translations_dict, failed_translations_dict)
 
@@ -138,9 +138,12 @@ class PPIN_GeneProteinTranslator:
         for result in results:
             try:
                 if result['name'] not in translations[result['incoming']]:
-                    translations[result['incoming']].append(result['name'])
+                    if ignore_variant:
+                        translations[result['incoming']].add(self.strip_variant(result['name']))
+                    else:
+                        translations[result['incoming']].add(result['name'])
             except KeyError:
-                translations[result['incoming']] = [result['name']]
+                translations[result['incoming']] = {result['name']}
 
         return PPIN_Translations(translations)
 
