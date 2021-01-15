@@ -1,4 +1,4 @@
-from __future__ import annotations
+#from __future__ import annotations
 import os
 import math
 import numpy as np
@@ -313,7 +313,7 @@ class PPIN_simulation_statistics:
         return pairwise_results.head(k)['Gene Pair'].to_list()
 
 class PPIN_multiple_simulations_statistics:
-    def __init__(self, simulations: PPIN_simulation):
+    def __init__(self, simulations: [PPIN_simulation]):
         self.simulations_statistics = [PPIN_simulation_statistics(simulation) for simulation in simulations]
     
     def get_restart_probabilities(self):
