@@ -137,11 +137,10 @@ class PPIN_GeneProteinTranslator:
         translations = {}
         for result in results:
             try:
-                if result['name'] not in translations[result['incoming']]:
-                    if ignore_variant:
-                        translations[result['incoming']].add(self.strip_variant(result['name']))
-                    else:
-                        translations[result['incoming']].add(result['name'])
+                if ignore_variant:
+                    translations[result['incoming']].add(self.strip_variant(result['name']))
+                else:
+                    translations[result['incoming']].add(result['name'])
             except KeyError:
                 translations[result['incoming']] = {result['name']}
 
