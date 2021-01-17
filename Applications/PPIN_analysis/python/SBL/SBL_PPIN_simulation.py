@@ -281,9 +281,9 @@ class PPIN_simulation_result:
     def get_scores_by_gene_and_protein(self, with_ratios=True, with_logscale=True):
         pairwise_scores = self.get_scores()
 
-        pairwise_scores = pairwise_scores[pairwise_scores['Score_XP'] > 0]
-        pairwise_scores = pairwise_scores[pairwise_scores['Score_PX'] > 0]
-        pairwise_scores.head()
+        # pairwise_scores = pairwise_scores[pairwise_scores['Score_XP'] > 0]
+        # pairwise_scores = pairwise_scores[pairwise_scores['Score_PX'] > 0]
+        # pairwise_scores.head()
 
         sources = pairwise_scores['Source'].to_list()
         targets = pairwise_scores['Target'].to_list()
