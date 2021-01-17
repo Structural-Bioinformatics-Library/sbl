@@ -318,7 +318,7 @@ class PPIN_simulation_result:
     ## @}
 
     def generate_results_table(self, output_file_name, logFC_logCPM_file=None, how='outer'):
-        pairwise_scores = self.get_scores_by_gene_and_protein()
+        pairwise_scores = self.get_scores_by_gene_and_protein(with_logscale=False)
 
         if logFC_logCPM_file is not None:
             mmc4 = pd.read_csv(logFC_logCPM_file, sep='\t')

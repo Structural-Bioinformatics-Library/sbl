@@ -173,7 +173,7 @@ class PPIN_application:
     def generate_results_tables(self):
         for simulation in self.simulations:
             # simulation.results.generate_results_table('pairwise_scores.csv', self.logFC_logCPM_file)
-            p = multiprocessing.Process(target=simulation.results.generate_results_table, args=('pairwise_scores.csv', self.logFC_logCPM_file, True, False))
+            p = multiprocessing.Process(target=simulation.results.generate_results_table, args=('pairwise_scores.csv', self.logFC_logCPM_file,))
             p.start()
         p.join()
 
