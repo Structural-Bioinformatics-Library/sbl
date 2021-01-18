@@ -52,16 +52,25 @@ class Source_target_record:
 
     def __init__(self, line):
         aux = re.split("\s",line.rstrip())
-        if (len(aux))!=8:
+        if (len(aux))!=8 and (len(aux))!=6:
             print(line)
-            sys.exit("Format problem")
-
+            sys.exit("Format problem: 6 or 8 columns expected")
 
         # Source (Protein)	Source (Gene)	Target (Protein)	Target (Gene)	XP	PX	Ratio XP PX	Ratio PX XP
         # Q969V5	MUL1	Q9NR28	DIABLO	0.20711445970314146	4.443434614262395	0.046611344080174394	21.454004807926975
-        score_xp = float(aux[4]); score_px = float(aux[5])
-        logscore_xp = math.log(score_xp); logscore_px = math.log(score_px)
-        max_score = max(abs(logscore_xp), abs(logscore_px))
+        score_xp = float(aux[4])
+        if score_xp>0:
+            logscore_xp = math.log(score_xp)
+        else:
+            logscore_xp = float('-inf')
+
+        score_px = float(aux[5])
+        if score_px>0:
+            logscore_px = math.log(score_px)
+        else:
+            logscore_px = float('-inf')
+        max_score = max(logscore_xp, logscore_px)
+
 
         # v0: the file output contained the log scores
         #Source (Protein)	Source (Gene)	Target (Protein)	Target (Gene)	XP	PX	Ratio XP PX	Ratio PX XP	XP (logscale)	PX (logscale)	Ratio XP PX (logscale)	Ratio PX XP (logscale)
