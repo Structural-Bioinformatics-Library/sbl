@@ -145,9 +145,25 @@ class XP_PX_DB:
         #self.dirs = []
         self.r_values = []
         self.r_to_s_records = {}  # all st records for one source
+        self.num_sources_set = set()
+        self.num_targets_set = set()
         self.verbose = verbose
 
         self.collect_results_for_each_r()
+
+        # make sure we have the same number of sources and targets in all runs
+        if len(self.num_sources_set) != 1:
+            print(self.num_sources_set)
+            sys.exit("Num sources should be the same for all values of r")
+
+        if len(self.num_targets_set) != 1:
+            print(self.num_targets_set)
+            sys.exit("Num targets should be the same for all values of r")
+
+    def get_num_sources(self):
+        return list(self.num_sources_set)[0]
+    def get_num_targets(self):
+        return list(self.num_targets_set)[0]
 
     def get_num_r(self):
         return len(self.r_values)
@@ -220,8 +236,8 @@ class XP_PX_DB:
         for s in s_records.keys():
             all_targets = all_targets.union( s_records[s].get_targets() )
 
-        num_sources = len(s_records)
-        num_targets = len(all_targets)
+        num_sources = len(s_records); self.num_sources_set.add(num_sources)
+        num_targets = len(all_targets); self.num_targets_set.add(num_targets)
         msg += "; num sources: %s; num targets: %s" % (num_sources, num_targets)
         print(msg)
 
@@ -401,6 +417,7 @@ class PPI_saturation_analyzer:
     def __init__(self, options):
         self.options = options
 
+        self.db = None # the DB to be created
         self.r_values = []
         self.num_X = 226 # todo: replace by stat from the DB
 
@@ -445,7 +462,7 @@ class PPI_saturation_analyzer:
             if self.options.verbose==1:
                 print(self.genes_validated.intersection(r_to_set[r]))
 
-            saturation = len(all)/self.num_X
+            saturation = len(all)/self.db.get_num_sources() # self.num_X
             saturation_k = saturation / k
             saturation_r = saturation / (1 + self.r_values.index(r))
 
