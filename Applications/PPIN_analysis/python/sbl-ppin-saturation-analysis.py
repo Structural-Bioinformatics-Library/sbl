@@ -2,6 +2,12 @@
 ## https://pymotw.com/2/argparse/
 ## (https://docs.python.org/3/library/argparse.html)
 
+## January 18
+# ../sbl-ppin-saturation-analysis.py -k 5 10 15 20 25 30 35 40 45 50 --tau 1 20 39 -P sat satk --ks 10 20 30 40 --rs 0.1 0.2 0.3 0.4 0.5 --rrange 0 0.5 --odir /home/fcazals/projects/proj-research/sc-cancer-omics/tex/fig-saturation-v1/maxLogScores
+# ../sbl-ppin-saturation-analysis.py -k 5 10 15 20 25 30 35 40 45 50 --tau 1 20 39 -P sat satk --ks 10 20 30 40 --rs 0.1 0.2 0.3 0.4 0.5 --rrange 0 0.5 --odir /home/fcazals/projects/proj-research/sc-cancer-omics/tex/fig-saturation-v1/maxLogScores -R
+
+
+## January 10
 ## Tests
 #./sbl-ppin-saturation-analysis.py -k 5 10 15 --tau  20  -P sat -t
 
@@ -10,8 +16,8 @@
 
 
 ## Figs
-# ./sbl-ppin-saturation-analysis.py -k 5 10 15 20 25 30 35 40 45 50 --tau 1 20 39 -P sat satk --ks 10 20 30 40 --rs 0.1 0.2 0.3 0.4 0.5
-# ./sbl-ppin-saturation-analysis.py -k 5 10 15 20 25 30 35 40 45 50 --tau 1 20 39 -P sat satk --ks 10 20 30 40 --rs 0.1 0.2 0.3 0.4 0.5 -R
+# ../sbl-ppin-saturation-analysis.py -k 5 10 15 20 25 30 35 40 45 50 --tau 1 20 39 -P sat satk --ks 10 20 30 40 --rs 0.1 0.2 0.3 0.4 0.5
+# ../sbl-ppin-saturation-analysis.py -k 5 10 15 20 25 30 35 40 45 50 --tau 1 20 39 -P sat satk --ks 10 20 30 40 --rs 0.1 0.2 0.3 0.4 0.5 -R
 
 
 import pdb
@@ -20,7 +26,7 @@ import sys #misc system
 import os
 import subprocess
 import argparse
-
+import math
 
 import matplotlib.pyplot as plt
 from matplotlib import cm
@@ -46,16 +52,26 @@ class Source_target_record:
 
     def __init__(self, line):
         aux = re.split("\s",line.rstrip())
-        if (len(aux))!=12:
+        if (len(aux))!=8:
             print(line)
             sys.exit("Format problem")
 
-        # plain scores
-        max_score = max(abs(float(aux[4])), abs(float(aux[5])))   # scores
 
-        max_score = max(float(aux[8]), float(aux[9]))   # scores, log scale
+        # Source (Protein)	Source (Gene)	Target (Protein)	Target (Gene)	XP	PX	Ratio XP PX	Ratio PX XP
+        # Q969V5	MUL1	Q9NR28	DIABLO	0.20711445970314146	4.443434614262395	0.046611344080174394	21.454004807926975
+        score_xp = float(aux[4]); score_px = float(aux[5])
+        logscore_xp = math.log(score_xp); logscore_px = math.log(score_px)
+        max_score = max(abs(logscore_xp), abs(logscore_px))
 
-        # rations, log scale
+        # v0: the file output contained the log scores
+        #Source (Protein)	Source (Gene)	Target (Protein)	Target (Gene)	XP	PX	Ratio XP PX	Ratio PX XP	XP (logscale)	PX (logscale)	Ratio XP PX (logscale)	Ratio PX XP (logscale)
+        #Q969V5	MUL1	Q9NR28	DIABLO	0.21019511826247256	4.443434614262395	0.04730464978325437	21.139570942431867	-1.5597190450598175	1.4914276391702461	-1.045789285444358	-0.9562155722173975
+        ### plain scores
+        ###max_score = max(abs(float(aux[4])), abs(float(aux[5])))   # scores
+        # scores, log scale
+        #max_score = max(float(aux[8]), float(aux[9]))
+
+        # ratios, log scale
         # max_score = max(abs(float(aux[10])), abs(float(aux[11]))) # max(  log(XP)/log(PX), log(PX)/log(XP))
 
         self.source = aux[0]
@@ -87,7 +103,6 @@ class Source_record:
     def compute_ave_score(self):
         # sort in place, descending order
         self.st_records.sort(key=lambda x: x.score, reverse=True)
-        #pdb.set_trace()
 
         sum = 0.
         #pdb.set_trace()
@@ -99,6 +114,11 @@ class Source_record:
 
         return self.ave_score
 
+    def get_targets(self):
+        targets = set()
+        for r in self.st_records:
+            targets.add( r.target )
+        return targets
 
 # Main class
 #1. fill map of ST records
@@ -174,12 +194,13 @@ class XP_PX_DB:
     # todo: use numpy
     def process_file(self, ifn, r):
         msg = "Processing %s with restart rate %s" % (ifn,r)
-        print(msg)
+
 
         # 1. ascribe each line to its Source_record
         lines = open(ifn, "r").readlines()
 
         s_records = {}
+
         for i in range(1, len(lines)):
             line =  lines[i]
             aux = re.split("\s",line.rstrip())
@@ -193,6 +214,17 @@ class XP_PX_DB:
             except ValueError:
                 #print(ifn, "Line does not comply with the 12 fields format")
                 continue
+
+        # one pass on all sources to find all targets
+        all_targets = set()
+        for s in s_records.keys():
+            all_targets = all_targets.union( s_records[s].get_targets() )
+
+        num_sources = len(s_records)
+        num_targets = len(all_targets)
+        msg += "; num sources: %s; num targets: %s" % (num_sources, num_targets)
+        print(msg)
+
         self.r_to_s_records[r] = s_records
 
 
@@ -234,7 +266,8 @@ class Saturation_plotter:
     # indices in 3D arrays: prk
 
     #def __init__(self, a3, zlabel, tau_values, r_values, k_values, kslices_values, rslices_values, r_mode):
-    def __init__(self, a3, zlabel, options, r_values, r_mode):
+    def __init__(self, odir, a3, zlabel, options, r_values, r_mode):
+        self.odir = odir
         self.a3 = a3
 
         self.r_values = r_values
@@ -268,7 +301,7 @@ class Saturation_plotter:
 
         r_string = "r%s-rmin%s-rmax%s" % (r_mode, self.rmin, self.rmax)
         r_string = re.sub("\.", "dot", r_string)
-        ofname = "genetrank-%s-tau%s-%s--surface.png" % (zlabel,tau,r_string)
+        ofname = "%s/genetrank-%s-tau%s-%s--surface.png" % (self.odir, zlabel,tau,r_string)
         ofname = re.sub(' ','-', ofname)
 
         ax.set_title(title) # ("p=%s" % tau))
@@ -290,7 +323,7 @@ class Saturation_plotter:
 
         r_string = "r%s-rmin%s-rmax%s" % (r_mode, self.rmin, self.rmax)
         r_string = re.sub("\.", "dot", r_string)
-        ofname = "genetrank-%s-tau%s-%s--kslices.png" % (zlabel,tau,r_string)
+        ofname = "%s/genetrank-%s-tau%s-%s--kslices.png" % (self.odir, zlabel,tau,r_string)
         ofname = re.sub(' ','-', ofname)
 
         ax.set_xlabel('r')
@@ -326,7 +359,7 @@ class Saturation_plotter:
 
         r_string = "r%s-rmin%s-rmax%s" % (r_mode, self.rmin, self.rmax)
         r_string = re.sub("\.", "dot", r_string)
-        ofname = "genetrank-%s-tau%s-%s--rslices.png" % (zlabel,tau,r_string)
+        ofname = "%s/genetrank-%s-tau%s-%s--rslices.png" % (self.odir, zlabel,tau,r_string)
         ofname = re.sub(' ','-', ofname)
 
         ax.set_xlabel('k')
@@ -376,8 +409,8 @@ class PPI_saturation_analyzer:
         self.ofp_genes = None # one output file for each value of tau
 
         # list of validated genes
-        tlist = ["O15304", "P78537", "P0CW18", "P53007", "Q9Y2X8", "Q6UW78"]
-        self.genes_validated = set(tlist)
+        genes_validated_list = ["O15304", "P78537", "P0CW18", "P53007", "Q9Y2X8", "Q6UW78"]
+        self.genes_validated = set(genes_validated_list)
 
     # Nb: the analysis is carried out for each k
     def  process_for_k(self, k):
@@ -408,6 +441,10 @@ class PPI_saturation_analyzer:
                 print(msg)
             all = all.union( r_to_set[r] )
 
+            # to ease the identification of hits toto
+            if self.options.verbose==1:
+                print(self.genes_validated.intersection(r_to_set[r]))
+
             saturation = len(all)/self.num_X
             saturation_k = saturation / k
             saturation_r = saturation / (1 + self.r_values.index(r))
@@ -422,12 +459,6 @@ class PPI_saturation_analyzer:
 
             self.arr_hits[ prk ] = len(self.genes_validated.intersection( r_to_set[r] ) )
             self.arr_cumhits[ prk ] = len(self.genes_validated.intersection(all))
-
-            self.arr_satr[ prk ]  = saturation_r
-            #self.arr_cumsat[ prk ] = cumulated_saturation / (1 + self.r_values.index(r))
-            #self.arr_cumsatk[ prk ] = cumulated_saturation_k / (1 + self.r_values.index(r))
-            self.arr_cumsat[ prk ] = saturation / (1 + self.r_values.index(r))
-            self.arr_cumsatk[ prk ] = saturation_k / (1 + self.r_values.index(r))
 
             if self.options.verbose==1:
                 msg = "[n:%s r:%s #sources:%s saturation:%f]" % ( n, r, len(all), saturation)
@@ -453,10 +484,10 @@ class PPI_saturation_analyzer:
 
             r_string = "r%s-rmin%s-rmax%s" % (r_mode, self.db.get_rmin(), self.db.get_rmax())
             r_string = re.sub("\.", "dot", r_string)
-            ofname_stats = "genetrank-stats-%s-tau%s.txt" % (r_string,Source_record.tau)
+            ofname_stats = "%s/genetrank-stats-%s-tau%s.txt" % (self.options.odir, r_string,Source_record.tau)
             self.ofp_stats = open(ofname_stats, "w")
 
-            ofname_genes = "genetrank-genes-%s-tau%s.txt" % (r_string,Source_record.tau)
+            ofname_genes = "%s/genetrank-genes-%s-tau%s.txt" % (self.options.odir, r_string,Source_record.tau)
             self.ofp_genes = open(ofname_genes, "w")
 
             # 1. compute ave score for each, for the current value of tau
@@ -486,11 +517,6 @@ class PPI_saturation_analyzer:
         self.arr_hits = np.zeros( (len(self.options.tau_values), self.db.get_num_r(), len(self.options.k_values)) )
         self.arr_cumhits = np.zeros( (len(self.options.tau_values), self.db.get_num_r(), len(self.options.k_values)) )
 
-        self.arr_satr = np.zeros( (len(self.options.tau_values), self.db.get_num_r(), len(self.options.k_values)) )
-        self.arr_cumsat = np.zeros( (len(self.options.tau_values), self.db.get_num_r(), len(self.options.k_values)) )
-        self.arr_cumsatk = np.zeros( (len(self.options.tau_values), self.db.get_num_r(), len(self.options.k_values)) )
-
-
         # saturation for increasing and decreasing values of r
         r_mode = "increasing"
         if self.options.reverse:
@@ -499,23 +525,21 @@ class PPI_saturation_analyzer:
         # main calculation
         self.compute_saturations(r_mode)
 
+        if not os.path.exists(self.options.odir):
+            print( ("Output directory does not exits: %s" % self.options.odir) )
+
         for plot in self.options.plots:
             if plot == "sat":
-                plotter = Saturation_plotter(self.arr_sat, "Saturation", self.options, self.r_values, r_mode)
+                plotter = Saturation_plotter(self.options.odir, self.arr_sat, "Saturation", self.options, self.r_values, r_mode)
             elif plot == "satk":
-                plotter = Saturation_plotter(self.arr_satk, "Relative saturation", self.options, self.r_values, r_mode)
-            elif plot == "satr":
-                plotter = Saturation_plotter(self.arr_satr, "Relative saturation_r",  self.options, self.r_values, r_mode)
-            elif plot == "cumsat":
-                plotter = Saturation_plotter(self.arr_cumsat, "Cumulated saturation", self.options, self.r_values, r_mode)
-            elif plot == "cumsatk":
-                plotter = Saturation_plotter(self.arr_cumsatk, "Cumulated saturation_k",  self.options, self.r_values, r_mode)
+                plotter = Saturation_plotter(self.options.odir, self.arr_satk, "Relative saturation", self.options, self.r_values, r_mode)
+
 
         # also plot number of hits, but no slices
         self.options.kslices_values = []
         self.options.rslices_values = []
-        plotter_hits = Saturation_plotter(self.arr_hits, "Hits at r and k", self.options, self.r_values, r_mode)
-        plotter_hits = Saturation_plotter(self.arr_cumhits, "Total hits", self.options, self.r_values, r_mode)
+        plotter_hits = Saturation_plotter(self.options.odir, self.arr_hits, "Hits at r and k", self.options, self.r_values, r_mode)
+        plotter_hits = Saturation_plotter(self.options.odir, self.arr_cumhits, "Cumulated hits", self.options, self.r_values, r_mode)
 
 
 #options
@@ -533,11 +557,12 @@ parser.add_argument("--ks", dest="kslices_values", type=int, nargs='+', help="Sl
 parser.add_argument("--rs", dest="rslices_values", type=float, nargs='+', help="Slices at the defined values of r")
 
 parser.add_argument('--view', action="store_true", default=False, dest="view", help='Display plots interactively')
+parser.add_argument('--odir', default=".", dest="odir", help="Output directory for png files")
 
 parser.add_argument('-t', action="store_true", default=False, dest='test', help='Test ie use only 3 values of r')
 parser.add_argument('--verbose', type=int, nargs='?',   default=0, const=1, dest='verbose', help="Verbose level")
 
-parser.add_argument("-P", dest="plots", type=str, nargs='*', default=[], help="Plot type: sat satk satr cumsat cumsatk")
+parser.add_argument("-P", dest="plots", type=str, nargs='*', default=[], help="Plot type: sat satk")
 parser.add_argument('-R', action="store_true", dest="reverse", default=False, help='Use r values in reverse order')
 
 options = parser.parse_args()
