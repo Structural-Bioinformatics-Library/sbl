@@ -3,6 +3,11 @@
 ## (https://docs.python.org/3/library/argparse.html)
 
 ## January 18
+
+# ../sbl-ppin-saturation-analysis.py -k 5 10 15 20 25 30 35 40 45 50 --tau 1 20 41 -P sat satk --ks 10 20 30 40 50 --rs 0.01 0.2 0.4 0.6 0.8 --rrange 0 0.8 --odir /home/fcazals/projects/proj-research/sc-cancer-omics/tex/fig-saturation-v1/maxLogScores-rmax0dot8
+
+
+## January 17
 # ../sbl-ppin-saturation-analysis.py -k 5 10 15 20 25 30 35 40 45 50 --tau 1 20 39 -P sat satk --ks 10 20 30 40 --rs 0.1 0.2 0.3 0.4 0.5 --rrange 0 0.5 --odir /home/fcazals/projects/proj-research/sc-cancer-omics/tex/fig-saturation-v1/maxLogScores
 # ../sbl-ppin-saturation-analysis.py -k 5 10 15 20 25 30 35 40 45 50 --tau 1 20 39 -P sat satk --ks 10 20 30 40 --rs 0.1 0.2 0.3 0.4 0.5 --rrange 0 0.5 --odir /home/fcazals/projects/proj-research/sc-cancer-omics/tex/fig-saturation-v1/maxLogScores -R
 
