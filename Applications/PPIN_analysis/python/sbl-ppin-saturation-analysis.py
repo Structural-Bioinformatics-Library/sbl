@@ -2,6 +2,11 @@
 ## https://pymotw.com/2/argparse/
 ## (https://docs.python.org/3/library/argparse.html)
 
+## January 22
+# nb: had to (1)stop at r=0.71,  (2) adapt the values of k and tau to the num of sources and targets
+# ../sbl-ppin-saturation-analysis.py -k 5 10 15 20 25 30 35 40 45 49  --tau 1 20 40 -P sat satk --ks 10 20 30 40 49 --rs 0.01 0.2 0.4 0.6 0.7 --rrange 0 0.8 --odir /home/fcazals/projects/proj-research/sc-cancer-omics/tex/fig-cell-fate-demo/maxLogScores-rmax0dot8 --rrange 0 0.71 -R
+
+
 ## January 18
 
 # ../sbl-ppin-saturation-analysis.py -k 5 10 15 20 25 30 35 40 45 50 --tau 1 20 41 -P sat satk --ks 10 20 30 40 50 --rs 0.01 0.2 0.4 0.6 0.8 --rrange 0 0.8 --odir /home/fcazals/projects/proj-research/sc-cancer-omics/tex/fig-saturation-v1/maxLogScores-rmax0dot8
@@ -56,7 +61,7 @@ from mpl_toolkits.mplot3d import Axes3D
 class Source_target_record:
 
     def __init__(self, line):
-        aux = re.split("\s",line.rstrip())
+        aux = re.split("\s+",line.rstrip())
         if (len(aux))!=8 and (len(aux))!=6:
             print(line)
             sys.exit("Format problem: 6 or 8 columns expected")
@@ -108,6 +113,8 @@ class Source_record:
         self.st_records = [] # all targets for that source
         self.ave_score = -1
 
+    def get_num_st_records(self):
+        return len(self.st_records)
 
     def process_line(self, line):
         record = Source_target_record(line)
@@ -122,7 +129,7 @@ class Source_record:
         #pdb.set_trace()
         #print("ave over num targets"+str(len(self.st_records)))
         for i in range(0, Source_record.tau):
-            #print(i, len(self.st_records))
+            #print(Source_record.tau, i, len(self.st_records)) # debug
             sum += self.st_records[i].score
         self.ave_score = sum / Source_record.tau
 
@@ -257,6 +264,15 @@ class XP_PX_DB:
 
         self.r_to_s_records[r] = s_records
 
+    def check_each_source_has_tau_records(self, tau):
+       for r in self.r_to_s_records.keys():
+            s_records = self.r_to_s_records[r]
+            for s in s_records:
+                if s_records[s].get_num_st_records()<tau:
+                    msg = "[r=%s] Source %s has %s st records, which is < %s to the tau value requested. aborting => lower tau." % \
+                        (r, s,  s_records[s].get_num_st_records(), tau)
+                    print(msg)
+                    sys.exit()
 
     def sort_sources_using_tau_st_records(self, tau):
         Source_record.tau = tau
@@ -536,11 +552,24 @@ class PPI_saturation_analyzer:
             self.ofp_stats.close()
             self.ofp_genes.close()
 
+    def checks(self):
+        # check 1: k \leq nu sources !
+        for k in self.options.k_values:
+            if k>self.db.get_num_sources():
+                msg = "k=%s with %s sources: Top k sources cannot be defined. aborring => lower k" % (k, self.db.get_num_sources())
+                print(msg)
+                sys.exit()
+
+        for tau in self.options.tau_values:
+            self.db.check_each_source_has_tau_records(tau)
+
     def run(self):
         # load DB
         if self.options.test:
             self.options.rrange = [0, 0.01]
         self.db = XP_PX_DB(self.options.rrange, self.options.verbose)
+
+        self.checks()
 
         self.arr_sat = np.zeros( (len(self.options.tau_values), self.db.get_num_r(), len(self.options.k_values)) )
         self.arr_satk = np.zeros( (len(self.options.tau_values), self.db.get_num_r(), len(self.options.k_values)) )
