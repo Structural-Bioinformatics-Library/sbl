@@ -26,3 +26,7 @@ translator = PPIN_GeneProteinTranslator(args.organism, args.direction)
 translations = translator.translate(identifiers, ignore_variant=args.ignore_variant)
 print(translations)
 translations.summary()
+
+with open(args.output_file, 'w') as output_file:
+    for translation in translations.get_successful()['Translations']:
+        output_file.write('%s\n'%translation)

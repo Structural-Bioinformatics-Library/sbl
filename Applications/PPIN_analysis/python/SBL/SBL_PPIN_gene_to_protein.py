@@ -27,7 +27,7 @@ class PPIN_Translations:
         for source in translations_dict:
             if len(translations_dict[source]) > 1:
                 ambiguous_translations_dict[source] = translations_dict[source]
-            elif 'None' in translations_dict[source]:
+            elif 'nan' in translations_dict[source]:
                 failed_translations_dict.append(source)
             else:
                 successful_translations_dict[source] = next(iter(translations_dict[source]))
@@ -109,7 +109,7 @@ class PPIN_GeneProteinTranslator:
 
     ## Remove the variant piece of the identifier (everything starting from the '-')
     def strip_variant(self, identifier):
-        stripped_identifier = re.compile('(^[^-]*)').match(identifier).group(0)
+        stripped_identifier = re.compile('(^[^-.]*)').match(identifier).group(0)
         return stripped_identifier
 
     ## @}
@@ -135,14 +135,19 @@ class PPIN_GeneProteinTranslator:
 
         # Process resulting translations
         translations = {}
+        if self.target == 'UNIPROT_GN':
+            translation_column = 'name'
+        else:
+            translation_column = 'converted'
         for result in results:
             try:
-                if ignore_variant:
-                    translations[result['incoming']].add(self.strip_variant(result['name']))
-                else:
-                    translations[result['incoming']].add(result['name'])
+                translations[result['incoming']].add(result[translation_column])
             except KeyError:
-                translations[result['incoming']] = {result['name']}
+                translations[result['incoming']] = {result[translation_column]}
+
+        if ignore_variant:
+            for entry in translations:
+                translations[entry] = set(map(self.strip_variant, translations[entry]))
 
         return PPIN_Translations(translations)
 
