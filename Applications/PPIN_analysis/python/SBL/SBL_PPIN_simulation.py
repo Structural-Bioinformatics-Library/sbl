@@ -427,13 +427,17 @@ class PPIN_simulation:
     def verify_generation_successful_for_direction(self, direction):
         assert direction in ['XP', 'PX'], 'Invalid direction %s' % direction
         
-        output_dir = self.simulation_input.get_iodir_for_direction(direction)
+        output_dir = self.output_path + '/' + self.simulation_input.get_iodir_for_direction(direction)
         if direction == 'XP':
-            if len(glob.glob1(output_dir, '*.mcl')) != len(self.simulation_input.get_effective_sources()) + 1:
-                raise RuntimeError('Error generating Markov Chains for direction XP: Not all markov chains were generated. System probably ran out of memory during generation step')
+            generated_count = len(glob.glob1(output_dir, '*.mcl'))
+            expected_count = len(self.simulation_input.get_effective_sources()) + 1
+            if generated_count != expected_count:
+                raise RuntimeError('Error generating Markov Chains for direction XP: %d of %d Markov Chains found at %s. System probably ran out of memory during generation step' % (generated_count, expected_count, output_dir))
         else: # direction == 'PX'
-            if len(glob.glob1(output_dir, '*.mcl')) != len(self.simulation_input.get_effective_targets()) + 1:
-                raise RuntimeError('Error generating Markov Chains for direction PX: Not all markov chains were generated. System probably ran out of memory during generation step')
+            generated_count = len(glob.glob1(output_dir, '*.mcl'))
+            expected_count = len(self.simulation_input.get_effective_targets()) + 1
+            if generated_count != expected_count:
+                raise RuntimeError('Error generating Markov Chains for direction XP: %d of %d Markov Chains generated. System probably ran out of memory during generation step' % (generated_count, expected_count))
 
     ## Generate the Markov Chains for both directions
     def generate_markov_chains(self):
@@ -483,7 +487,7 @@ class PPIN_simulation:
     def verify_calculations_successful_for_direction(self, direction):
         calculated_probabilities = self.results.get_hit_probabilities_for_direction(direction)
         
-        if calculated_probabilities.shape != (len(self.simulation_input.get_effective_sources())*len(self.simulation_input.get_effective_targets(), 3)):
+        if calculated_probabilities.shape != (len(self.simulation_input.get_effective_sources())*len(self.simulation_input.get_effective_targets()), 3):
             raise RuntimeError('Error calculating hit probabilities for direction %s: Not all probabilities were calculated' % direction)
 
     ## Calculate the hit probabilities for both directions
