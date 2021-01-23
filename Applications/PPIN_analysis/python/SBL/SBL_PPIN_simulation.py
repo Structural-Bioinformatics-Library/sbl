@@ -1,4 +1,5 @@
 import os
+import glob
 import shutil
 from pathlib import Path
 
@@ -67,14 +68,26 @@ class PPIN_simulation_input:
     def get_ppin_file_name(self):
         return Path(self.ppin_file_path).resolve().stem
 
+    def get_ppin_proteins(self):
+        ppin_proteins = set()
+        for line in open(self.ppin_file_path):
+            ppin_proteins.update(map(lambda s: s.strip(), line.split('\t')))
+        return ppin_proteins
+
     def get_sources(self):
         return set(source.strip() for source in open(self.sources_file_path))
+    
+    def get_effective_sources(self):
+        return self.get_sources().intersection(self.get_ppin_proteins())
 
     def get_sources_file_name(self):
         return Path(self.sources_file_path).resolve().stem
 
     def get_targets(self):
         return set(source.strip() for source in open(self.targets_file_path))
+    
+    def get_effective_targets(self):
+        return self.get_targets().intersection(self.get_ppin_proteins())
 
     def get_targets_file_name(self):
         return Path(self.targets_file_path).resolve().stem
@@ -374,12 +387,12 @@ class PPIN_simulation:
 
     ## Generate the Markov Chains for the given direction
     def generate_markov_chains_for_direction(self, direction):
+        assert direction in ['XP', 'PX'], 'Invalid direction %s' % direction
         if not os.path.isdir('%s/%.2f'%(self.output_path, self.simulation_input.restart_probability)):
             cmd = 'mkdir -p %s/r%.2f'%(self.output_path, self.simulation_input.restart_probability)
             print('Creating directory for r=%.2f (cmd=%s)'%(self.simulation_input.restart_probability, cmd))
             os.system(cmd)
 
-        assert direction in ['XP', 'PX'], 'Invalid direction %s' % direction
         if direction == 'XP':
             sources = self.simulation_input.sources_file_path
             targets = self.simulation_input.targets_file_path
@@ -407,8 +420,20 @@ class PPIN_simulation:
         print('\tRunning cmd=%s' % cmd)
         os.system(cmd)
 
+        self.verify_generation_successful_for_direction(direction)
         print('...Markov Chains generated.')
         print('(they can be found at %s/%s)\n\n' % (self.output_path, self.simulation_input.get_iodir_for_direction(direction)))
+
+    def verify_generation_successful_for_direction(self, direction):
+        assert direction in ['XP', 'PX'], 'Invalid direction %s' % direction
+        
+        output_dir = self.simulation_input.get_iodir_for_direction(direction)
+        if direction == 'XP':
+            if len(glob.glob1(output_dir, '*.mcl')) != len(self.simulation_input.get_effective_sources()) + 1:
+                raise RuntimeError('Error generating Markov Chains for direction XP: Not all markov chains were generated. System probably ran out of memory during generation step')
+        else: # direction == 'PX'
+            if len(glob.glob1(output_dir, '*.mcl')) != len(self.simulation_input.get_effective_targets()) + 1:
+                raise RuntimeError('Error generating Markov Chains for direction PX: Not all markov chains were generated. System probably ran out of memory during generation step')
 
     ## Generate the Markov Chains for both directions
     def generate_markov_chains(self):
@@ -452,7 +477,14 @@ class PPIN_simulation:
         print(hit_probabilities.head())
         print('\n')
 
+        self.verify_calculations_successful_for_direction(direction)
         return hit_probabilities
+
+    def verify_calculations_successful_for_direction(self, direction):
+        calculated_probabilities = self.results.get_hit_probabilities_for_direction(direction)
+        
+        if calculated_probabilities.shape != (len(self.simulation_input.get_effective_sources())*len(self.simulation_input.get_effective_targets(), 3)):
+            raise RuntimeError('Error calculating hit probabilities for direction %s: Not all probabilities were calculated' % direction)
 
     ## Calculate the hit probabilities for both directions
     def calculate_hit_probabilities(self):
