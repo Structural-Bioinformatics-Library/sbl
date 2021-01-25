@@ -2,6 +2,11 @@
 ## https://pymotw.com/2/argparse/
 ## (https://docs.python.org/3/library/argparse.html)
 
+## January 25
+# nb: had to (1)stop at r=0.71,  (2) adapt the values of k and tau to the num of sources and targets
+# ../sbl-ppin-saturation-analysis.py -k 5 10 15 20 25 30 35 40 45 49  --tau 1 20 40 -P sat satk --ks 10 20 30 40 49 --rs 0.01 0.2 0.4 0.6 0.7 --rrange 0 0.8 --odir /home/fcazals/projects/proj-research/sc-cancer-omics/tex/fig-cell-fate-demo/maxLogScores-rmax0dot8--O00429 --rrange 0 0.71 -R
+
+
 ## January 22
 # nb: had to (1)stop at r=0.71,  (2) adapt the values of k and tau to the num of sources and targets
 # ../sbl-ppin-saturation-analysis.py -k 5 10 15 20 25 30 35 40 45 49  --tau 1 20 40 -P sat satk --ks 10 20 30 40 49 --rs 0.01 0.2 0.4 0.6 0.7 --rrange 0 0.8 --odir /home/fcazals/projects/proj-research/sc-cancer-omics/tex/fig-cell-fate-demo/maxLogScores-rmax0dot8 --rrange 0 0.71 -R
@@ -454,12 +459,16 @@ class PPI_saturation_analyzer:
         self.r_to_complete_set = {} # Nb: retrieved from the DP for each value of tau
         self.ofp_stats = None # one output file for each value of tau
         self.ofp_genes = None # one output file for each value of tau
+        self.ofp_scores = None
 
         # list of validated genes
-        genes_validated_list = ["O15304", "P78537", "P0CW18", "P53007", "Q9Y2X8", "Q6UW78"]
+        genes_validated_list = ["O15304", "P78537", "P0CW18", "P53007", "Q9Y2X8", "Q6UW78", "O00429"]
+
         self.genes_validated = set(genes_validated_list)
 
     # Nb: the analysis is carried out for each k
+    # 1. get the top k genes and their ave_score
+    # 2. process r values (increasing or decreasing order), and compute the union of all genes
     def  process_for_k(self, k):
 
         # 1. trim self.r_to_complete_set to retain the top k only
@@ -468,14 +477,14 @@ class PPI_saturation_analyzer:
             aset = set()
             recs = self.r_to_complete_set[r]
             for i in range(0, k):
-                aset.add( recs[i].source )
+                aset.add( (recs[i].source, recs[i].ave_score) )
             r_to_set[r] = aset
 
         # one dir for each value of the restart rate r
         n = 1
         all = set()
-        cumulated_saturation = 0
-        cumulated_saturation_k = 0
+        # cumulated_saturation = 0
+        # cumulated_saturation_k = 0
 
         if self.options.verbose==1:
             print("\nAnalyzing results for k ", k)
@@ -486,39 +495,41 @@ class PPI_saturation_analyzer:
             if self.options.verbose ==1 :
                 msg = "Saturations for r=%s" % r
                 print(msg)
-            all = all.union( r_to_set[r] )
+            r_to_set_genes = [x[0] for x in  r_to_set[r]]
+            r_to_set_ave_scores = [x[1] for x in  r_to_set[r]]
+            # all = all.union( r_to_set[r] ) r_to_set[r] -> r_to_set_genes
+            all = all.union( r_to_set_genes )
 
             # to ease the identification of hits toto
             if self.options.verbose==1:
-                print(self.genes_validated.intersection(r_to_set[r]))
+                print(self.genes_validated.intersection(r_to_set_genes))
 
             saturation = len(all)/self.db.get_num_sources() # self.num_X
             saturation_k = saturation / k
             saturation_r = saturation / (1 + self.r_values.index(r))
-
-            cumulated_saturation += saturation
-            cumulated_saturation_k += saturation_k
 
             # tau r k
             prk = (self.options.tau_values.index(Source_record.tau), self.r_values.index(r), self.options.k_values.index(k))
             self.arr_sat[ prk ]  = saturation
             self.arr_satk[ prk ]  = saturation_k
 
-            self.arr_hits[ prk ] = len(self.genes_validated.intersection( r_to_set[r] ) )
+            self.arr_hits[ prk ] = len(self.genes_validated.intersection( r_to_set_genes ) )
             self.arr_cumhits[ prk ] = len(self.genes_validated.intersection(all))
 
             if self.options.verbose==1:
                 msg = "[n:%s r:%s #sources:%s saturation:%f]" % ( n, r, len(all), saturation)
                 print(msg)
             n += 1
-        # normalize the cumulated saturation
-        #cumulated_saturation   /= len(self.r_values)
-        #cumulated_saturation_k /= len(self.r_values)
+
+            # scores
+            if r == 0.3:
+                msg = "\n\nAve scores for k=%s and r=%s" % (k,r)
+                self.ofp_scores.write(msg)
+                self.ofp_scores.write(str(r_to_set[r]))
 
         # dump
-        msg = "%s %s %.5f %.5f %.5f %.5f" % \
-            (Source_record.tau,  k, saturation, saturation_k, cumulated_saturation, cumulated_saturation_k)
-        print("Options r tau k saturation cumulated_saturation ", msg)
+        msg = "%s %s %.5f %.5f" % (Source_record.tau,  k, saturation, saturation_k)
+        print("Options tau k saturation saturation_k", msg)
 
         # write stats
         self.ofp_stats.write(msg + "\n")
@@ -537,6 +548,9 @@ class PPI_saturation_analyzer:
             ofname_genes = "%s/genetrank-genes-%s-tau%s.txt" % (self.options.odir, r_string,Source_record.tau)
             self.ofp_genes = open(ofname_genes, "w")
 
+            ofname_scores = "%s/genetrank-scores-%s-tau%s.txt" % (self.options.odir, r_string,Source_record.tau)
+            self.ofp_scores = open(ofname_scores, "w")
+
             # 1. compute ave score for each, for the current value of tau
             self.r_to_complete_set = self.db.sort_sources_using_tau_st_records(tau)
 
@@ -551,6 +565,7 @@ class PPI_saturation_analyzer:
                 self.process_for_k(k)
             self.ofp_stats.close()
             self.ofp_genes.close()
+            self.ofp_scores.close()
 
     def checks(self):
         # check 1: k \leq nu sources !
