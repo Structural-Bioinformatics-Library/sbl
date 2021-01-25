@@ -38,6 +38,7 @@ class PPIN_simulation_visualizations:
 
     ## @}
     ## \name Internal Methods
+    ## @{
 
     ## Given a pandas.DataFrame containing 'Source' and 'Target' as columns, generate one plot for each different source, with targets as the x-axis, and the given column as the y-axis
     def plot_column_by_source(self, df: pd.DataFrame, column: str, n_sources_to_display=None, show=False, output_file_name=None):
@@ -73,6 +74,7 @@ class PPIN_simulation_visualizations:
 
         return pairwise_scores
 
+    ## @}
     ## \name Gene Radar Scatter Plot
     ## @{
 
@@ -281,16 +283,31 @@ class PPIN_simulation_visualizations:
 
     ## @}
 
+##\sbl_add_package_main_class{PPIN_analysis,SBL::SBL_PPIN_simulation_statistics::PPIN_simulation_statistics,
+##                            Run statistics for a single simulation,
+##                            Raw statistical evaluations of a given simulation
+##}
 class PPIN_simulation_statistics:
+
+    ## \name Constructions
+    ## @{
+
+    ## Default Constructor
     def __init__(self, simulation: PPIN_simulation):
         self.simulation = simulation
 
+    ## @}
+    ## \name XP Domination
+    ## @{
+
+    ## Get the proportion of pairs for which the score in the direction XP is greater than that in the other direction.
     def proportion_xp_dominates(self):
         # Here we take only the pairs that are present in both directions
         pairwise_scores = self.simulation.results.get_scores().dropna()
         pairwise_scores['XP_dominates'] = pairwise_scores['Score_XP'] > pairwise_scores['Score_PX']
         return pairwise_scores['XP_dominates'].mean()
 
+    ## Get the proportion of sources for which all pairs are dominated by the XP direction.
     def proportion_xp_dominates_all(self):
         pairwise_scores = self.simulation.results.get_scores().dropna()
         pairwise_scores['XP_dominates'] = pairwise_scores['Score_XP'] > pairwise_scores['Score_PX']
@@ -306,22 +323,48 @@ class PPIN_simulation_statistics:
         
         return (float(xp_dominates_all_count) / total_count, float(px_dominates_all_count) / total_count)
     
+    ## @}
+    ## \name Saturarion
+    ## @{
+
+    ## Get the k top pairs by Ratio PX XP
     def get_k_top_pairs(self, k: int):
         pairwise_results = self.simulation.results.get_scores_by_gene_and_protein()
         pairwise_results.sort_values(by='Ratio PX XP (logscale)', ascending=False, inplace=True)
         pairwise_results['Gene Pair'] = list(zip(pairwise_results['Source (Gene)'], pairwise_results['Target (Gene)']))
         return pairwise_results.head(k)['Gene Pair'].to_list()
+    
+    ## @}
 
+##\sbl_add_package_main_class{PPIN_analysis,SBL::SBL_PPIN_simulation_statistics::PPIN_multiple_simulation_statistics,
+##                            Raw statistics for a set of simulations,
+##                            Raw statistic evaluations for a set of simulations
+##}
 class PPIN_multiple_simulations_statistics:
+
+    ## \name Constructions
+    ## @{
+
+    ## Default Constructor
     def __init__(self, simulations: [PPIN_simulation]):
         self.simulations_statistics = [PPIN_simulation_statistics(simulation) for simulation in simulations]
-    
+
+    ## @}
+    ## \name Internal Methods
+    ## @{
+
+    ## Get the list of restart probabilities for the simulations being evaluated.
     def get_restart_probabilities(self):
         restart_probabilities = []
         for simulation_statistic in self.simulations_statistics:
             restart_probabilities.append(simulation_statistic.simulation.simulation_input.restart_probability)
         return restart_probabilities
 
+    ## @}
+    ## \name XP Dominates
+    ## @{
+
+    ## For each simulation, get the proportion of pairs for which the score in direction XP is greater than that in the other direction.
     def proportions_xp_dominates(self):
         return [simulation_statistics.proportion_xp_dominates for simulation_statistics in self.simulations_statistics]
 
@@ -330,6 +373,11 @@ class PPIN_multiple_simulations_statistics:
         # another aggregate of multiple simulations statistics (also PPIN_multiple_simulations_statistics)
         return mannwhitneyu(self.proportions_xp_dominates(), other.proportions_xp_dominates(), alternative='two-sided')
     
+    ## @}
+    ## \name Saturation
+    ## @{
+
+    ## Get union of the k top pairs for all simulations that have r <= r0.
     def k_top_pairs_for_r_up_to(self, k: int, r0: float):
         top_pairs = set()
         for simulation_statistics in self.simulations_statistics:
@@ -340,3 +388,5 @@ class PPIN_multiple_simulations_statistics:
                 top_pairs.update(tp)
         
         return top_pairs
+
+    ## @}
