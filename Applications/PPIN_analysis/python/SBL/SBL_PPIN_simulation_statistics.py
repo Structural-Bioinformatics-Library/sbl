@@ -50,7 +50,7 @@ class PPIN_simulation_visualizations:
         df['max'] = df.groupby('Source')[column].transform('max')
         hp_by_source_sorted = df.sort_values('max', ascending=False).drop('max', axis=1).groupby('Source', sort=False)
         i = 1
-        for source, source_results in hp_by_source_sorted:
+        for _, source_results in hp_by_source_sorted:
             source_results.sort_values('Target').plot(x='Target', y=column, rot=270, ax=ax)
             if i >= n_sources_to_display:
                 break

@@ -47,7 +47,7 @@ parser.add_argument("-m", "--mode", dest="sym_mode", nargs="+", default=["XP", "
 
 parser.add_argument("-l", "--logscale", dest="logscale", action="store_true", default=False, help="Plot the y-axis of the results in log scale")
 
-parser.add_argument("--steps", dest="steps", nargs="+", default=[1, 2, 3, 4, 5], type=int, help="The steps that should be run (1, 2, and 3)")
+parser.add_argument("--steps", dest="steps", nargs="+", default=[1, 2, 3, 4, 5], type=int, help="The steps that should be run (1, 2, ..., 5)")
 
 parser.add_argument("-d", "--dry", dest="dry", action="store_true", default=False, help="Dry run: just dumps the commands")
 
