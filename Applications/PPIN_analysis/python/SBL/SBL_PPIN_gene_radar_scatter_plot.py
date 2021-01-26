@@ -186,7 +186,7 @@ class PPIN_gene_radar_scatter_plot:
     ## @{
 
     ## Produce the scatter plot of the gene radars as markers
-    def plot_radars(self):
+    def plot_radars(self, genes_to_save=None):
         for gene, target_scores in self.pairwise_results_df.groupby('Source'):
             try:
                 gene_logFC = self.logFC_logCPM_df.loc[gene, 'logFC']
@@ -202,6 +202,9 @@ class PPIN_gene_radar_scatter_plot:
             target_scores = target_scores.loc[:, target_scores.columns != 'Source'].set_index('Target')
             gene_radar = PPIN_gene_radar(gene, target_scores, self.norm, self.cmap, ax=subax)
             gene_radar.plot()
+
+            if genes_to_save is not None and gene in genes_to_save:
+                gene_radar.save(outputfile_name='%s_radar.pdf'%gene)
 
     ## Save the gene radar scatter plot to a file
     def save(self, outputfile_name='gene_radar_scatter_plot.pdf', format='pdf'):
