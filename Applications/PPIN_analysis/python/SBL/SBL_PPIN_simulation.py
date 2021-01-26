@@ -370,12 +370,12 @@ class PPIN_simulation:
             self.markov_chain_exe = shutil.which('sbl-ppin-st-Markov-transition-matrix.exe', path=package_dir)
         assert self.markov_chain_exe is not None, 'sbl-ppin-st-Markov-transition-matrix.exe not found'
 
-        self.hit_vectors_exe = shutil.which('sbl-ppin-st-hit-vectors.exe')
+        self.hit_vectors_exe = shutil.which('sbl-ppin-st-hit-probability-vectors.exe')
         if self.hit_vectors_exe is None and 'SBL_DIR' in os.environ.keys():
             sbl_dir = os.environ.get('SBL_DIR')
             package_dir = '%s/Applications/PPIN_analysis/src/build/' % sbl_dir
-            self.hit_vectors_exe = shutil.which('sbl-ppin-st-hit-vectors.exe', path=package_dir)
-        assert self.hit_vectors_exe is not None, 'sbl-ppin-st-hit-vectors.exe not found'
+            self.hit_vectors_exe = shutil.which('sbl-ppin-st-hit-probability-vectors.exe', path=package_dir)
+        assert self.hit_vectors_exe is not None, 'sbl-ppin-st-hit-probability-vectors.exe not found'
 
         self.results = PPIN_simulation_result(self.output_path, self.simulation_input)
 
