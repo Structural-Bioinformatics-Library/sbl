@@ -207,7 +207,7 @@ class PPIN_gene_radar_scatter_plot:
 
             if genes_to_save is not None and gene in genes_to_save:
                 extent = subax.get_window_extent().transformed(self.figure.dpi_scale_trans.inverted())
-                self.figure.savefig('%s_radar.pdf' % gene, bbox_inches=extent.expanded(1.5, 1.5))
+                self.figure.savefig('%s_radar.pdf' % gene, bbox_inches=extent.expanded(2, 2))
 
     ## Save the gene radar scatter plot to a file
     def save(self, outputfile_name='gene_radar_scatter_plot.pdf', format='pdf'):
