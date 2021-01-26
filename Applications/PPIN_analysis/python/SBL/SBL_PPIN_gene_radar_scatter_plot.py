@@ -118,7 +118,7 @@ class PPIN_gene_radar_scatter_plot:
     ## @{
 
     ## Default constructor
-    def __init__(self, dimensions, logFC_logCPM_df, pairwise_results_df, cmap, radar_y_lims=None, genes_to_save=None):
+    def __init__(self, dimensions, logFC_logCPM_df, pairwise_results_df, cmap, radar_y_range=None, genes_to_save=None):
         self.dimensions = dimensions
         self.figure = plt.figure(figsize=dimensions)
 
@@ -146,7 +146,7 @@ class PPIN_gene_radar_scatter_plot:
         self.norm = self.get_norm()
 
         plt.colorbar(cm.ScalarMappable(norm=self.norm, cmap=self.cmap), ax=self.ax)
-        self.plot_radars(genes_to_save=genes_to_save)
+        self.plot_radars(radar_y_range=radar_y_range, genes_to_save=genes_to_save)
 
     ## @}
     ## \name Internal Methods
