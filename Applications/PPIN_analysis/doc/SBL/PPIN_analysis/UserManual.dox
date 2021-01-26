@@ -420,6 +420,7 @@ As noticed above, Markov models rely on the C++ \latex{\marmote} library
 \tored{install?}
 
 
+\tored{Jupyter}
 
 \sbl_end_package_user_manual{PPIN_analysis}
 */
