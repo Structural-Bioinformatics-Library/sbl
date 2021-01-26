@@ -81,7 +81,7 @@ class PPIN_gene_radar:
             artists.append(artist)
 
         self.ax.set_title(
-                '%s ([%.2f, %.2f])' % 
+                '%s\n[%.2f, %.2f]' % 
                     (
                         self.gene, 
                         min([self.target_results[col].min() for col in self.target_results.columns]),
