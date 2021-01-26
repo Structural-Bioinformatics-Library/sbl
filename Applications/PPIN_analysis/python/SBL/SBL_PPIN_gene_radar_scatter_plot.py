@@ -206,5 +206,9 @@ class PPIN_gene_radar_scatter_plot:
     ## Save the gene radar scatter plot to a file
     def save(self, outputfile_name='gene_radar_scatter_plot.pdf', format='pdf'):
         self.figure.savefig(outputfile_name, format=format)
+    
+    ## Close the figure associated with this radar scatter plot (in order to free memory, renders the object useless)
+    def close(self):
+        plt.close(self.figure)
 
     ## @}

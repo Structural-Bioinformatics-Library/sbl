@@ -109,6 +109,7 @@ class PPIN_simulation_visualizations:
         pairwise_scores_log.columns = ['Source', 'Target', 'XP (logscale)', 'PX (logscale)']
         gene_radar_scatter_plot = PPIN_gene_radar_scatter_plot(dimensions=(125, 100), logFC_logCPM_df=logFC_logCPM_df, pairwise_results_df=pairwise_scores_log, cmap=cm.get_cmap('Reds'))
         gene_radar_scatter_plot.save('%s/score_radar_scatter.pdf'%self.output_dir)
+        gene_radar_scatter_plot.close()
     
     ## Generate a gene ratio radar scatter plot
     def generate_gene_ratio_radar_scatter_plot(self, logFC_logCPM_file: str):
@@ -122,6 +123,7 @@ class PPIN_simulation_visualizations:
         pairwise_ratios_log.columns = ['Source', 'Target', 'XP (logscale)', 'PX (logscale)']
         gene_radar_scatter_plot = PPIN_gene_radar_scatter_plot(dimensions=(125, 100), logFC_logCPM_df=logFC_logCPM_df, pairwise_results_df=pairwise_ratios_log, cmap=cm.get_cmap('Blues'))
         gene_radar_scatter_plot.save('%s/ratio_radar_scatter.pdf'%self.output_dir)
+        gene_radar_scatter_plot.close()
 
     ## @}
     ## \name Vector Visualizations
