@@ -121,7 +121,7 @@ class PPIN_simulation_visualizations:
 
         pairwise_ratios_log = pairwise_scores[['Source (Gene)', 'Target (Gene)', 'Ratio XP PX (logscale)', 'Ratio PX XP (logscale)']].sort_values(by='Ratio XP PX (logscale)', ascending=False)
         pairwise_ratios_log.columns = ['Source', 'Target', 'XP (logscale)', 'PX (logscale)']
-        gene_radar_scatter_plot = PPIN_gene_radar_scatter_plot(dimensions=(125, 100), logFC_logCPM_df=logFC_logCPM_df, pairwise_results_df=pairwise_ratios_log, cmap=cm.get_cmap('Blues'))
+        gene_radar_scatter_plot = PPIN_gene_radar_scatter_plot(dimensions=(125, 100), logFC_logCPM_df=logFC_logCPM_df, pairwise_results_df=pairwise_ratios_log, cmap=cm.get_cmap('Blues'), radar_y_lims=(0, 1))
         gene_radar_scatter_plot.save('%s/ratio_radar_scatter.pdf'%self.output_dir)
         gene_radar_scatter_plot.close()
 

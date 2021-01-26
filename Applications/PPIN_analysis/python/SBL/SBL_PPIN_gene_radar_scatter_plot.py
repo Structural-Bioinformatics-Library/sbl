@@ -64,13 +64,15 @@ class PPIN_gene_radar:
     ## @{
 
     ## Create the plot
-    def plot(self):
+    def plot(self, y_lim=None):
         # Create spokes with labels + add dashed value lines
         self.ax.set_thetagrids(list(map(self.radians_to_degrees, self.angles)), labels=self.target_results.index, fontsize=7, color='lightgray')
         self.ax.grid(linestyle='--')
         self.ax.set_axisbelow(True) # ???
 
         self.ax.set_ylim(self.y_min, self.y_max)
+        if y_lim is not None:
+            self.ax.set_ylim(y_lim[0], y_lim[1])
 
         artists = []
         for column, marker, color in zip(self.target_results.columns, self.markers, self.marker_colors):
@@ -111,7 +113,7 @@ class PPIN_gene_radar_scatter_plot:
     ## @{
 
     ## Default constructor
-    def __init__(self, dimensions, logFC_logCPM_df, pairwise_results_df, cmap):
+    def __init__(self, dimensions, logFC_logCPM_df, pairwise_results_df, cmap, radar_y_lims=None, genes_to_save=None):
         self.dimensions = dimensions
         self.figure = plt.figure(figsize=dimensions)
 
@@ -139,7 +141,7 @@ class PPIN_gene_radar_scatter_plot:
         self.norm = self.get_norm()
 
         plt.colorbar(cm.ScalarMappable(norm=self.norm, cmap=self.cmap), ax=self.ax)
-        self.plot_radars()
+        self.plot_radars(radar_y_lims=radar_y_lims, genes_to_save=genes_to_save)
 
     ## @}
     ## \name Internal Methods
@@ -186,7 +188,7 @@ class PPIN_gene_radar_scatter_plot:
     ## @{
 
     ## Produce the scatter plot of the gene radars as markers
-    def plot_radars(self, genes_to_save=None):
+    def plot_radars(self, radar_y_lims=None, genes_to_save=None):
         for gene, target_scores in self.pairwise_results_df.groupby('Source'):
             try:
                 gene_logFC = self.logFC_logCPM_df.loc[gene, 'logFC']
@@ -201,10 +203,12 @@ class PPIN_gene_radar_scatter_plot:
 
             target_scores = target_scores.loc[:, target_scores.columns != 'Source'].set_index('Target')
             gene_radar = PPIN_gene_radar(gene, target_scores, self.norm, self.cmap, ax=subax)
-            gene_radar.plot()
+            gene_radar.plot(y_lim=radar_y_lims)
 
             if genes_to_save is not None and gene in genes_to_save:
+                extent = ax2.get_window_extent().transformed(fig.dpi_scale_trans.inverted())
                 gene_radar.save(outputfile_name='%s_radar.pdf'%gene)
+                self.figure.savefig('%s_radar.pdf' % gene, bbox_inches=extent.expanded(1.5, 1.5))
 
     ## Save the gene radar scatter plot to a file
     def save(self, outputfile_name='gene_radar_scatter_plot.pdf', format='pdf'):
