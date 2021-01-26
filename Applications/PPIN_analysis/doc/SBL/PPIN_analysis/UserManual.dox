@@ -198,29 +198,30 @@ The radar plots are obtained using this file and the reranked gene list file.
 \section sec-genetrank-using Using genetrank
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\subsection sec-genetrank-using-main-spec Main specifications
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+The package proves two executables compiled from C++ programs, and
+three python scripts.  We now briefly describe these programs, and
+refer the user to the Jupyter notebook for example calls.
 
+<p><b> C++ based executables.</b>
 
-\section sec-genetrank-plugins Visualization, Plugins, GUIs
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\li \latex{\sblgenetrankmatrix} :
+program  computing the transition matrices for the Markov chains 
+representing the random walks (see \cite sales2021gene ).
 
-\section sec-genetrank-algos Algorithms and Methods
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\li \latex{\sblgenetrankproba}: program computing the hit probability
+  vectors (Def. \ref def-hit-proba-vector) computed from the
+  transition matrices.
 
-\section sec-genetrank-code Programmer's Workflow
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+<p><b> Python scripts.</b>
 
-\subsection sec-genetrank-code-prereqs Pre-requisites
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\li  \latex{\sblgenetrankgene}: 
+script converting a list of gene ids into a list of protein ids, or vice versa.
 
-\subsection sec-genetrank-code-workflow The Workflow Class
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\li  \latex{\sblgenetrankrun}: script running the C++ based executables, and subsequently
+producing the file of hit scores, as well as the radar plots. 
 
-\subsection sec-genetrank-code-traits The Traits Class
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-See the following jupyter notebook:
+\li  \latex{\sblgenetranksaturation}: script exploiting the csv files containing
+all hit scores to compute the \latex{\genetrank} and the reranked gene lists.
 
 
 \sbl_end_package_user_manual{PPIN_analysis}
