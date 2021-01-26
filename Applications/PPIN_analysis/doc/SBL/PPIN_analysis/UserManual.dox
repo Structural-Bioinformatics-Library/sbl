@@ -120,9 +120,197 @@ follows:
 
 
 
+\subsection subsec-genetrank-hit-scores Hit scores and symmetry
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
-\section sec-genetrank-using-formats Format
+<p><b> Hit vectors and hit scores..</b>
+After a number of steps of the random walk:
+
+\sbl_begin{definition}(State distribution) Consider an initial
+distribution uniform in the set \eql{S'}.  Given any \eql{r \in [0,1)} and any
+\eql{S' \subseteq S}, the state distribution at each step \eql{i \geq 0} is
+denoted 
+\f{equation}
+{ \grwsd[M^{r}_{S'}]^{i} = (\grwsd[M^{r}_{S'}]^{i}(v_{1}),\dots,\grwsd[M^{r}_{S'}]^{i}(v_{n})),
+\f} 
+with \eql{\grwsd[M^{r}_{S'}]^{0}(u) = 0} for every \eql{u \notin S'} and
+\eql{\grwsd[M^{r}_{S'}]^{0}(u) = \frac{1}{|S'|}} for every \eql{u \in S'}.
+\sbl_end{definition}
+
+Under suitable hypothesis, the previous quantities admit a limit when
+\eql{i \rightarrow \infty}. Dropping the superscript in \eql{\pi^i}, and focusing on
+the target set \eql{T = \{t_{1}, \ldots, t_{k}\} }, we define:
+
+\anchor def-hit-proba-vector
+\sbl_begin{definition}(hit probability vector)
+Given any \eql{r \in [0,1)} and any \eql{S' \subseteq S}, the hit vector
+\eql{\grwsd[M^{r}_{S'}] = (\grwsd[M^{r}_{S'}](t_{1}),\dots,\grwsd[M^{r}_{S'}](t_{k}))} 
+is composed of the hitting probability for states of \eql{T}.
+\sbl_end{definition}
+
+Note that in the previous definition, \eql{M^{r}_{S'}} stand for the transition matrix
+of the Markov chain with restart~\eql{S'}. There are two cases of particular interest:
+
+\li The  construction can be used with \eql{r=0}, i.e. no restart. In
+that case, there is no restart.
+
+\li  Restart to a single vertex i.e. \eql{S' = \{ s\} }. In that case, we
+abuse the notation writing \eql{M^{r}_{s}} instead of \eql{M^{r}_{\{s\}}}.
+
+\li  The construction can also be used without any absorbing state.
+  In that case, the random walk proceeds until its co-called 
+<em>  stationary distribution</em> -- which exists under suitable
+  hypothesis.  The stationary probability of a particular node of the
+  graph \eql{t\in V} is denoted for \eql{\grwsd[M]{t}}.  This is a measure of
+  the <em> centrality</em> of node \eql{t}: intuitively, nodes which are
+  easily accessible from many others will have a large stationary
+  probability.
+
+
+Finally, we define the hit score, based on the hit probability, and
+the centrality of a node measured by \eql{\grwsd[M]{t}}
+
+\anchor def-hit-score
+\sbl_begin{definition}(hit score)
+Given \eql{r \in [0,1]},  define the (log) hit score from \eql{s} to \eql{t}, as
+\anchor eq-scoredir
+\f{equation}{
+\begin{cases}
+\scoredir{s}{t} = \grwsd[M^{r}_s]{t} /  \grwsd[M]{t},\\
+\logscoredir{s}{t} = \scoredir{s}{t}.
+\end{cases}
+\f}
+The  <em>hit score vector</em> associated with each source \eql{s \in S} is 
+\eql{(\scoredir{s}{t_1}, \dots,  \scoredir{s}{t_k})}.
+\sbl_end{definition}
+
+
+<p><b> Instances (PPIN, \eql{X}, \eql{P}).</b>
+It is clear that using a different PPIN, a different experimental gene
+set \eql{X} or a different pathway gene set \eql{P} will affect the score
+\eql{\scoredir{x}{p}} for a given pair \eql{(x, p)}. In order to make it
+clearer we define an instance of execution as the triplet 
+\eql{I = (PPIN, X, P)}, and we refer to the score obtained under this instance as
+\eql{\scoredirI{I}{x}{p}}.  However, for the sake of conciseness, we
+simply denote this score \eql{\scoredir{x}{p}}.
+
+<p><b> Symmetry.</b>
+To analyse the (lack of) symmetry between paths
+joining \eql{X} and \eql{P} and vice-versa, we apply the previous model
+to two settings:
+
+\li \eql{\stdirxp : (S=X, T=P)}
+\li \eql{\stdirpx : (S=P, T=X)}
+
+
+\subsection subsec-genetrank-saturation Saturation indices and hits
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Using the hit scores in the two directions \eql{\stdir{X}{P}} versus
+\eql{\stdir{P}{X}}, we now define a ranking on the genes of \eql{X}:
+
+\anchor def-genetrank
+\sbl_begin{definition}(Average score)
+Let \eql{1 \leq \tau \leq \size{P}} be an integer.  Consider a fixed value
+of the restart rate \eql{r}.  For a source \eql{x}, let the 
+<em>  average   score</em> be the arithmetic mean over the top \eql{\tau} values
+\eql{\max( \log \scoredir{x}{p},  \log \scoredir{p}{x})} observed for \eql{p\in P}.
+The gene network ranking (\latex{\genetrank}) of genes in \eql{X} is 
+the ranking associated with the aforementioned average values. 
+The set of top \eql{k} genes of the ranking is denoted \eql{\topkatr{r}}.
+\sbl_end{definition}
+
+Note that when \eql{\tau=1}, the ranking of a gene in \eql{X} is determined by
+its largest max score. Intuitively, averaging scores over \eql{\tau} targets
+makes sense since our analysis aims at identifying a pathway.
+
+
+To assess the stability of this ranking, we proceed as follows.
+Consider a set of values \eql{R= \{ r_1,\dots, r_N\}}, sorted by
+increasing or decreasing value.  We define the set of genes found in
+\eql{\topkatr{r}} up to a given value \eql{r_l}, \eql{1 \leq r_l \leq N}, by
+\anchor eq-topkler
+\f{equation}{
+\topkler{r_l} = \cup_{j=1,\dots,l} \topkatr{r_j}.
+\f}
+
+We now use this set to qualify the {\em speed} at which we discover the sources in \eql{X}
+when increasing the upper bound on the restart rate:
+
+\sbl_begin{definition}(Saturation indices for an increasing sequence of values of \eql{r}.)
+The {\em saturation index} at threshold \eql{r_l} is the fraction of sources present in 
+\eql{\topkler{r_l}}, that is:
+
+\anchor eq-satindexler
+\f{equation}{
+\satindexler{r_l} = \frac{\size{\topkler{r_l} }}{\size{X}} (\leq 1).
+\f}
+
+The {\em relative saturation index} is the latter normalized by the value of \eql{k} used:
+\anchor eq-satindexkler
+\f{equation}{
+\satindexkler{r_l} = \frac{\satindexler{r_l}} {k}.  
+\f}
+\sbl_end{definition}
+
+In the absence of overlap between  consecutive  \eql{\topkatr{r_l}},
+one would have \eql{\size{\topkler{r_l}} = k \times l}. Thus, normalizing by \eql{k}
+provides a measure of the overlap between consecutive sets.
+
+
+We note in passing that the previous sets can be used to define how many hits
+in a given reference list of genes \eql{\calL} are obtained:
+\anchor def-hits
+\sbl_begin{definition}(Hits)
+Consider a reference list of genes \eql{\calL}. The number of hits for
+particular values \eql{(r,k)} is the size of the set 
+\eql{\topkatr{r} \cap \calL}.  For a fixed \eql{k}, we similarly defined the size of the set
+\eql{\topkler{r}\cap \calL}.
+\sbl_end{definition}
+
+\subsection subsec-genetrank-radars Graphical representations
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<p><b> Expression levels and fold-changes for genes in \eql{X}, MA plots.</b>
+Two important quantities in transcriptomics are the expression level
+(mRNA count), and the expression changes, respectively denoted
+\eql{\logCount} and \eql{\logXChange} on a logarithmic scale.
+The associated scatter plot is often called a 
+<a HREF="https://en.wikipedia.org/wiki/MA_plot"> MA plot</a>.
+
+<p><b> Score radar  plots.</b>   The difficulty in
+working with values \eql{\logCount(x), \logXChange(x)} for \eql{x\in X} is
+that all pairs \eql{(x,p)} get mapped onto the same point.  To get around
+this difficulty, we associate a {\em radar plot} with each point 
+\eql{x\in X}, yielding an overall score radar scatter plot.  Each {\em gene
+  score radar plot} is defined as follows:
+
+
+\li  the background of the gene radar plot is colored using a heat
+  map indexed on the largest (\eql{\stdir{X}{P}} or \eql{\stdir{P}{X}}) log
+  score observed for that gene. This background color makes it easy to
+  spot the individual radar plots with high scores.
+
+\li  the gene radar plot has a number of spokes equal to the top \eql{k}
+  (user defined) scores.
+
+\li  on each spoke, two values are found, namely
+the scores  \eql{\logscoredir{x}{p}} and \eql{\logscoredir{p}{x}}.
+
+\li  finally, the radar plot title is set set to the gene name
+  accompanied by the interval of scores (log scale).
+
+
+<p><b> Score radar scatter plot.</b>  Displaying all individual score
+radar plots in the \eql{\logCount(x), \logXChange(x)} plane yields the
+so-called Score radar scatter plot.
+
+
+
+
+
+\section sec-genetrank-using-formats Formats for genes and networks
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 NB: While the Markov chain and score calculations in identifier-type
@@ -131,7 +319,6 @@ assumes that the identifiers used are protein identifiers, and could
 fail if another type of identifier is used.
 
 <p><b>Genes versus proteins.</b>
-
 In the sequel, we manipulate genes and proteins. The following formats are used:
 
 \li genes:  format is UNIPROT\_GN, see <a HREF="https://www.uniprot.org/help/gene_name"> gene_name</a>
@@ -159,7 +346,7 @@ The Sources and Targets files are lists of protein identifiers, one per line.
 
 <p><b> Markov models and hit scores..</b>
 
-We compute hit  scores (Def. \ref def-hit-score) using the C++ \marmote  library 
+We compute hit  scores (Def. \ref def-hit-score) using the C++ \latex{\marmote}  library 
 (\cite jean2016marmotecore and <a HREF="https://wiki.inria.fr/MARMOTE/Welcome"> Marmote</a>).
 
 For a given restart rate, we output a csv file containing the scores
@@ -167,8 +354,8 @@ For a given restart rate, we output a csv file containing the scores
 
 \tored{Examples files: demos/data/Cell\_Fate\_Demo/r0.30/pairwise\_scores.csv}
 
-<p><b> Reranked gene lists..</b>
-Our {\em final product} is the set of top genes defined by \latex{\genetrank}
+<p><b> Reranked gene lists.</b>
+Our <em>final product</em> is the set of top genes defined by \latex{\genetrank}
 (Def. \ref def-genetrank), possibly accumulated over several values
 of the restart rate (Def. \ref eq-topkler).
 
@@ -195,7 +382,7 @@ The radar plots are obtained using this file and the reranked gene list file.
 
 
 
-\section sec-genetrank-using Using genetrank
+\section sec-genetrank-using Using geNEtRank
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 The package proves two executables compiled from C++ programs, and
@@ -222,6 +409,16 @@ producing the file of hit scores, as well as the radar plots.
 
 \li  \latex{\sblgenetranksaturation}: script exploiting the csv files containing
 all hit scores to compute the \latex{\genetrank} and the reranked gene lists.
+
+
+\section sec-genetrank-install Dependencies and Installation
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+As noticed above, Markov models rely on the C++ \latex{\marmote} library
+\cite jean2016marmotecore, see <a HREF="https://wiki.inria.fr/MARMOTE/Welcome"> Marmote</a>
+
+\tored{install?}
+
 
 
 \sbl_end_package_user_manual{PPIN_analysis}
