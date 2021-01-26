@@ -146,7 +146,7 @@ class PPIN_gene_radar_scatter_plot:
         self.norm = self.get_norm()
 
         plt.colorbar(cm.ScalarMappable(norm=self.norm, cmap=self.cmap), ax=self.ax)
-        self.plot_radars(radar_y_lims=radar_y_lims, genes_to_save=genes_to_save)
+        self.plot_radars(genes_to_save=genes_to_save)
 
     ## @}
     ## \name Internal Methods
