@@ -135,15 +135,11 @@ class PPIN_GeneProteinTranslator:
 
         # Process resulting translations
         translations = {}
-        if self.target == 'UNIPROT_GN':
-            translation_column = 'name'
-        else:
-            translation_column = 'converted'
         for result in results:
             try:
-                translations[result['incoming']].add(result[translation_column])
+                translations[result['incoming']].add(result['converted'])
             except KeyError:
-                translations[result['incoming']] = {result[translation_column]}
+                translations[result['incoming']] = {result['converted']}
 
         if ignore_variant:
             for entry in translations:
