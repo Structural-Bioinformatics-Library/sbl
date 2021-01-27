@@ -77,7 +77,6 @@ void Application_manager_Markov_transition_matrix_blind::parse_command_line(int 
 //================================================================================
 void Application_manager_Markov_transition_matrix_blind::run_application()
 {
-  // PPIN_analysis ppin; // xfc before renaming
   PPIN_Markov_chain_generator ppin;
 
   assert( m_graph_filename != "");
