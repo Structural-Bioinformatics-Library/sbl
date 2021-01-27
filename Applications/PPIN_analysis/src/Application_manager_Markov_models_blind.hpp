@@ -11,7 +11,7 @@
 #include <string>
 
 
-#include "Graph_for_PPIN.hpp"
+#include "PPIN_graph.hpp"
 #include "PPIN_Markov_chain_generator.hpp"
 
 using namespace boost;
