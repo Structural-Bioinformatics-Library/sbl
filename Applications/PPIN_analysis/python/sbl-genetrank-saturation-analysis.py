@@ -2,12 +2,11 @@
 ## https://pymotw.com/2/argparse/
 ## (https://docs.python.org/3/library/argparse.html)
 
-## January 25
+## January 25: with cell fate demo: abandoned
 # nb: had to (1)stop at r=0.71,  (2) adapt the values of k and tau to the num of sources and targets
 # ../sbl-ppin-saturation-analysis.py -k 5 10 15 20 25 30 35 40 45 49  --tau 1 20 40 -P sat satk --ks 10 20 30 40 49 --rs 0.01 0.2 0.4 0.6 0.7 --rrange 0 0.8 --odir /home/fcazals/projects/proj-research/sc-cancer-omics/tex/fig-cell-fate-demo/maxLogScores-rmax0dot8--O00429 --rrange 0 0.71 -R
 
-
-## January 22
+## January 22: with cell fate demo: abandoned
 # nb: had to (1)stop at r=0.71,  (2) adapt the values of k and tau to the num of sources and targets
 # ../sbl-ppin-saturation-analysis.py -k 5 10 15 20 25 30 35 40 45 49  --tau 1 20 40 -P sat satk --ks 10 20 30 40 49 --rs 0.01 0.2 0.4 0.6 0.7 --rrange 0 0.8 --odir /home/fcazals/projects/proj-research/sc-cancer-omics/tex/fig-cell-fate-demo/maxLogScores-rmax0dot8 --rrange 0 0.71 -R
 
@@ -462,7 +461,8 @@ class PPI_saturation_analyzer:
         self.ofp_scores = None
 
         # list of validated genes
-        genes_validated_list = ["O15304", "P78537", "P0CW18", "P53007", "Q9Y2X8", "Q6UW78", "O00429"]
+        # genes_validated_list = ["O15304", "P78537", "P0CW18", "P53007", "Q9Y2X8", "Q6UW78", "O00429"]
+        genes_validated_list = ["O15304", "P78537", "P0CW18", "P53007", "Q9Y2X8", "O00429", "DNM1L"]
 
         self.genes_validated = set(genes_validated_list)
 
