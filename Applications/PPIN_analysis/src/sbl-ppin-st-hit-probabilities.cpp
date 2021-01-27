@@ -17,7 +17,7 @@
 #include<limits>
 #include<fstream>
 
-#include "Application_manager_hit_vectors_blind.hpp"
+#include "Application_manager_hit_probabilities_blind.hpp"
 
 
 
