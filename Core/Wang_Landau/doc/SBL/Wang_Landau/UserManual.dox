@@ -49,7 +49,7 @@ Lebesgue measure, our problem is to estimate
 
 \anchor eq-bindos
 \f{equation}{
-\bindospi{i} \defequ \frac{\pi(\stratum{i})}{\pi(\calE)} = 
+\bindospi{i} \defeq \frac{\pi(\stratum{i})}{\pi(\calE)} = 
 \frac{1}{\pi(\calE)} \int_{\stratum{i}} \pi(x)\lambda(dx).
 \f}
 
