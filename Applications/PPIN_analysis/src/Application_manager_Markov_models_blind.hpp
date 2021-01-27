@@ -12,15 +12,15 @@
 
 
 #include "Graph_for_PPIN.hpp"
-#include "PPIN_analysis.hpp"
+#include "PPIN_Markov_chain_generator.hpp"
 
 using namespace boost;
 
 class Application_manager_Markov_transition_matrix_blind{
 
 protected:
-  // We plug the graph type into the class T_PPIN_analysis
-  typedef T_PPIN_analysis<Graph_type> PPIN_analysis;
+  // We plug the graph type into the class T_PPIN_Markov_chain_generator
+  typedef T_PPIN_Markov_chain_generator<Graph_type> PPIN_Markov_chain_generator;
 
 protected:
   double m_restart_rate = 0.3;
