@@ -25,15 +25,15 @@ if (SBL_FOUND)
     add_library (Base STATIC ${CFILES})
 
     # The 2 executables
-    add_executable(sbl-ppin-st-Markov-transition-matrix.exe  sbl-ppin-st-Markov-transition-matrix.cpp)
-    add_executable(sbl-ppin-st-hit-vectors.exe   sbl-ppin-st-hit-vectors.cpp)
+    add_executable(sbl-ppin-st-Markov-models.exe  sbl-ppin-st-Markov-transition-matrix.cpp)
+    add_executable(sbl-ppin-st-hit-probabilities.exe   sbl-ppin-st-hit-probability-vectors.cpp)
     
     # Note that local files must be included before, for ld to resolv the link
     set(LIBS Base ${SBL_COMMON_LIBS})
 
     # The link
-    target_link_libraries(sbl-ppin-st-Markov-transition-matrix.exe ${LIBS})
-    target_link_libraries(sbl-ppin-st-hit-vectors.exe ${LIBS})
+    target_link_libraries(sbl-ppin-st-Markov-models.exe ${LIBS})
+    target_link_libraries(sbl-ppin-st-hit-probabilities.exe ${LIBS})
   endif()
 
 endif()
