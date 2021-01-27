@@ -7,13 +7,13 @@ import numpy as np
 
 import pandas as pd
 
-from SBL_PPIN_gene_to_protein import PPIN_GeneProteinTranslator
+from SBL_Genetrank_gene_to_protein import Genetrank_GeneProteinTranslator
 
-##\sbl_add_package_main_class{Genetrank,SBL::SBL_PPIN_simulation::PPIN_simulation_input,
+##\sbl_add_package_main_class{Genetrank,SBL::SBL_PPIN_simulation::Genetrank_simulation_input,
 ##                            Class that represents an input set for a simulation,
 ##                            Class that represents a set (PPIN\, source proteins\, target proteins\, pathways\, restart probability) that will be used as the input for a simulation
 ##}
-class PPIN_simulation_input:
+class Genetrank_simulation_input:
 
     ## \name Constructions
     ## @{
@@ -110,7 +110,7 @@ class PPIN_simulation_input:
 ##                            Class that gives an interface for getting the results of a simulation,
 ##                            Class that gives an interface for getting the results of a simulation\, which are saved as files\, in the form of Pandas DataFrames for easy manipulation.
 ##}
-class PPIN_simulation_result:
+class Genetrank_simulation_result:
 
     ## \name Constructions
     ## @{
@@ -301,7 +301,7 @@ class PPIN_simulation_result:
         sources = pairwise_scores['Source'].to_list()
         targets = pairwise_scores['Target'].to_list()
 
-        translator = PPIN_GeneProteinTranslator('hsapiens', direction='protein2gene')
+        translator = Genetrank_GeneProteinTranslator('hsapiens', direction='protein2gene')
         source_translations = pd.DataFrame.from_dict(translator.translate(sources, ignore_variant=True).get_successful())
         source_translations.columns = ['Source Protein', 'Source Gene']
         target_translations = pd.DataFrame.from_dict(translator.translate(targets, ignore_variant=True).get_successful())
@@ -344,7 +344,7 @@ class PPIN_simulation_result:
 ##                            Class that performs a simulation,
 ##                            Class that performs a simulation given an input
 ##}
-class PPIN_simulation:
+class Genetrank_simulation:
 
     ## \name Constructions
     ## @{
@@ -377,7 +377,7 @@ class PPIN_simulation:
             self.hit_vectors_exe = shutil.which('sbl-genetrank-hit-probabilities.exe', path=package_dir)
         assert self.hit_vectors_exe is not None, 'sbl-genetrank-hit-probabilities.exe not found'
 
-        self.results = PPIN_simulation_result(self.output_path, self.simulation_input)
+        self.results = Genetrank_simulation_result(self.output_path, self.simulation_input)
 
         self.verbose = False
 

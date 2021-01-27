@@ -15,4 +15,6 @@ CMakeFiles
 *.pyc
 tags
 **/.vscode/*
-Applications/PPIN_analysis/demos/test*
+Applications/Genetrank/demos/test*
+Applications/Genetrank/python/BioGRID.ppin
+Applications/Genetrank/python/MINT.ppin
