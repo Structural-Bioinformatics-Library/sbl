@@ -39,7 +39,7 @@ namespace boost_fs = boost::filesystem;
 // template definition
 //i===============================================================================
 template <class GraphType>
-class T_Markov_chain_generator{
+class T_PPIN_Markov_chain_generator{
 
 public:
   // Retrieving the types and possibly renaming them
@@ -97,7 +97,7 @@ public:
 
 // The order to call the methods is important
 template <class GraphType>
-void T_Markov_chain_generator<GraphType>::run(double restart_rate, std::string odir, std::string sources_filename, std::string targets_filename, std::string graph_filename, std::string pathways_dir)
+void T_PPIN_Markov_chain_generator<GraphType>::run(double restart_rate, std::string odir, std::string sources_filename, std::string targets_filename, std::string graph_filename, std::string pathways_dir)
 {
 
   m_restart_rate = restart_rate;
@@ -117,7 +117,7 @@ void T_Markov_chain_generator<GraphType>::run(double restart_rate, std::string o
 }
 
 template <class GraphType>
-void T_Markov_chain_generator<GraphType>::map_proteins()
+void T_PPIN_Markov_chain_generator<GraphType>::map_proteins()
 {
 
   std::string protein1;
@@ -147,7 +147,7 @@ void T_Markov_chain_generator<GraphType>::map_proteins()
 
 
 template <class GraphType>
-void T_Markov_chain_generator<GraphType>::load_ppi()
+void T_PPIN_Markov_chain_generator<GraphType>::load_ppi()
 {
 
   // initialize the adjacency matrix to represent the ppi
@@ -186,7 +186,7 @@ void T_Markov_chain_generator<GraphType>::load_ppi()
 
 
 template <class GraphType>
-void T_Markov_chain_generator<GraphType>::load_augmentations()
+void T_PPIN_Markov_chain_generator<GraphType>::load_augmentations()
 {
 	std::vector<std::string> directed_types = {"activation", "inhibition", "phosphorylation", "dephosphorylation", "ubiquination"};
 
@@ -219,7 +219,7 @@ void T_Markov_chain_generator<GraphType>::load_augmentations()
 
 
 template <class GraphType>
-void T_Markov_chain_generator<GraphType>::load_target()
+void T_PPIN_Markov_chain_generator<GraphType>::load_target()
 {
   std::ifstream f_tar(m_targets_filename);
   std::string protein;
@@ -250,7 +250,7 @@ void T_Markov_chain_generator<GraphType>::load_target()
 
 
 template <class GraphType>
-void T_Markov_chain_generator<GraphType>::load_source()
+void T_PPIN_Markov_chain_generator<GraphType>::load_source()
 {
   std::ifstream f_src(m_sources_filename);
   std::string protein;
@@ -294,7 +294,7 @@ void T_Markov_chain_generator<GraphType>::load_source()
 
 // Generates the base Markov Chain with the absorbing states
 template <class GraphType>
-void T_Markov_chain_generator<GraphType>::gen_markov_chain()
+void T_PPIN_Markov_chain_generator<GraphType>::gen_markov_chain()
 {
   std::ofstream f_out(m_odir + "/markov_chain.mcl");
   const int len = m_proteins.size();
@@ -332,7 +332,7 @@ void T_Markov_chain_generator<GraphType>::gen_markov_chain()
 
 // Generates the Markov Chains with restart embed
 template <class GraphType>
-void T_Markov_chain_generator<GraphType>::gen_mc_restart()
+void T_PPIN_Markov_chain_generator<GraphType>::gen_mc_restart()
 {
   const int len = m_proteins.size();
   std::string fname;
@@ -393,7 +393,7 @@ void T_Markov_chain_generator<GraphType>::gen_mc_restart()
 
 
 template <class GraphType>
-void T_Markov_chain_generator<GraphType>::progress_bar(double percentage)
+void T_PPIN_Markov_chain_generator<GraphType>::progress_bar(double percentage)
 {
   int val = (int) (percentage * 100), lpad = (int) (percentage * 60), rpad = 60 - lpad;
   printf ("\r%3d%% [%.*s%*s]", val, lpad, "||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||", rpad, "");
