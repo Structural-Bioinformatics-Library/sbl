@@ -9,7 +9,7 @@ import pandas as pd
 
 from SBL_PPIN_gene_to_protein import PPIN_GeneProteinTranslator
 
-##\sbl_add_package_main_class{PPIN_analysis,SBL::SBL_PPIN_simulation::PPIN_simulation_input,
+##\sbl_add_package_main_class{Genetrank,SBL::SBL_PPIN_simulation::PPIN_simulation_input,
 ##                            Class that represents an input set for a simulation,
 ##                            Class that represents a set (PPIN\, source proteins\, target proteins\, pathways\, restart probability) that will be used as the input for a simulation
 ##}
@@ -106,7 +106,7 @@ class PPIN_simulation_input:
 
     ## @}
 
-##\sbl_add_package_main_class{PPIN_analysis,SBL::SBL_PPIN_simulation::PPIN_simulation_result,
+##\sbl_add_package_main_class{Genetrank,SBL::SBL_PPIN_simulation::PPIN_simulation_result,
 ##                            Class that gives an interface for getting the results of a simulation,
 ##                            Class that gives an interface for getting the results of a simulation\, which are saved as files\, in the form of Pandas DataFrames for easy manipulation.
 ##}
@@ -340,7 +340,7 @@ class PPIN_simulation_result:
 
         pairwise_scores.to_csv(os.path.dirname(self.output_directories['XP']) + '/' + output_file_name, sep='\t', index=False)
 
-##\sbl_add_package_main_class{PPIN_analysis,SBL::SBL_PPIN_simulation::PPIN_simulation,
+##\sbl_add_package_main_class{Genetrank,SBL::SBL_PPIN_simulation::PPIN_simulation,
 ##                            Class that performs a simulation,
 ##                            Class that performs a simulation given an input
 ##}
@@ -366,14 +366,14 @@ class PPIN_simulation:
         self.markov_chain_exe = shutil.which('sbl-genetrank-Markov-models.exe')
         if self.markov_chain_exe is None and 'SBL_DIR' in os.environ.keys():
             sbl_dir = os.environ.get('SBL_DIR')
-            package_dir = '%s/Applications/PPIN_analysis/src/build/' % sbl_dir
+            package_dir = '%s/Applications/Genetrank/src/build/' % sbl_dir
             self.markov_chain_exe = shutil.which('sbl-genetrank-Markov-models.exe', path=package_dir)
         assert self.markov_chain_exe is not None, 'sbl-genetrank-Markov-models.exe not found'
 
         self.hit_vectors_exe = shutil.which('sbl-genetrank-hit-probabilities.exe')
         if self.hit_vectors_exe is None and 'SBL_DIR' in os.environ.keys():
             sbl_dir = os.environ.get('SBL_DIR')
-            package_dir = '%s/Applications/PPIN_analysis/src/build/' % sbl_dir
+            package_dir = '%s/Applications/Genetrank/src/build/' % sbl_dir
             self.hit_vectors_exe = shutil.which('sbl-genetrank-hit-probabilities.exe', path=package_dir)
         assert self.hit_vectors_exe is not None, 'sbl-genetrank-hit-probabilities.exe not found'
 

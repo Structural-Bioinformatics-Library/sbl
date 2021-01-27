@@ -57,7 +57,7 @@ from mpl_toolkits.mplot3d import Axes3D
 
 
 #i################################################################################
-##\sbl_add_package_main_class{PPIN_analysis,SBL::SBL_PPIN_saturation::Source_target_record,
+##\sbl_add_package_main_class{Genetrank,SBL::SBL_PPIN_saturation::Source_target_record,
 ## Short,
 ## Long
 ## }
@@ -102,7 +102,7 @@ class Source_target_record:
         self.score = max_score
 
 #i################################################################################
-##\sbl_add_package_main_class{PPIN_analysis,SBL::SBL_PPIN_saturation::Source_record,
+##\sbl_add_package_main_class{Genetrank,SBL::SBL_PPIN_saturation::Source_record,
 ## Short,
 ## Long
 ## }
@@ -154,7 +154,7 @@ class Source_record:
 #i################################################################################
 
 #i################################################################################
-##\sbl_add_package_main_class{PPIN_analysis,SBL::SBL_PPIN_saturation::XP_PX_DB,
+##\sbl_add_package_main_class{Genetrank,SBL::SBL_PPIN_saturation::XP_PX_DB,
 ## Short,
 ## Long
 ## }
@@ -305,7 +305,7 @@ class XP_PX_DB:
 #i################################################################################
 
 #i################################################################################
-##\sbl_add_package_main_class{PPIN_analysis,SBL::SBL_PPIN_saturation::Saturation_plotter,
+##\sbl_add_package_main_class{Genetrank,SBL::SBL_PPIN_saturation::Saturation_plotter,
 ## Short,
 ## Long
 ## }
@@ -441,7 +441,7 @@ class Saturation_plotter:
 # Main class
 #i################################################################################
 #i################################################################################
-##\sbl_add_package_main_class{PPIN_analysis,SBL::SBL_PPIN_saturation::Saturation_analyzer,
+##\sbl_add_package_main_class{Genetrank,SBL::SBL_PPIN_saturation::Saturation_analyzer,
 ## Short,
 ## Long
 ## }

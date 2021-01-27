@@ -7,7 +7,7 @@ import matplotlib.pyplot as plt
 import matplotlib.colors as colors
 import matplotlib.cm as cm
 
-##\sbl_add_package_main_class{PPIN_analysis,SBL::SBL_PPIN_gene_radar_scatter_plot::PPIN_gene_radar,
+##\sbl_add_package_main_class{Genetrank,SBL::SBL_PPIN_gene_radar_scatter_plot::PPIN_gene_radar,
 ##                            Class for the generation of a gene scatter plot,
 ##                            Class for the generation of a gene scatter plot from a gene\, a pandas Data Frame containing the by-target results to plot\, and the normalization guide and color map for the background
 ##}
@@ -109,7 +109,7 @@ class PPIN_gene_radar:
 
     ## @}
 
-##\sbl_add_package_main_class{PPIN_analysis, SBL::SBL_PPIN_gene_radar_scatter_plot::PPIN_gene_radar_scatter_plot,
+##\sbl_add_package_main_class{Genetrank, SBL::SBL_PPIN_gene_radar_scatter_plot::PPIN_gene_radar_scatter_plot,
 ##                            Class for the generation of a gene radar scatter plotl,
 ##                            Class for the generation of a gene radar scatter plot from a Pandas DataFrame containing the pairwise data\, and receiving as an extra input the gene-wise logFC x logCPM data that is used to scatter the gene radars
 ##}

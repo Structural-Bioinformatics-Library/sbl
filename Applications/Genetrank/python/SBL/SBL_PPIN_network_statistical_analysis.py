@@ -4,7 +4,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 
-##\sbl_add_package_main_class{PPIN_analysis,SBL::SBL_PPIN_network_statistical_analysis::PPIN_network_statistical_analysis,
+##\sbl_add_package_main_class{Genetrank,SBL::SBL_PPIN_network_statistical_analysis::PPIN_network_statistical_analysis,
 ## A class performing statistical analysis on a PPIN,
 ## A class performing statistical analysis on a PPIN.
 ## }

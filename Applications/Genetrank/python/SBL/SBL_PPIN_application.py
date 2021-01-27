@@ -16,7 +16,7 @@ class PPIN_application_steps(Enum):
     GENERATE_RESULTS_TABLES=4
     GENERATE_GENE_SCATTER_PLOTS=5
 
-##\sbl_add_package_main_class{PPIN_analysis,SBL::SBL_PPIN_application::PPIN_application,
+##\sbl_add_package_main_class{Genetrank,SBL::SBL_PPIN_application::PPIN_application,
 ##                            Execution of simulations from inputs + generation of visualizations,
 ##                            Execution of simulations parametrized by inputs (PPIN\, set of experimental genes\, set of pathway genes\, set of pathway interactions\, set of restart probabilities) and generation of the relevant visualizations for those simulations
 ##}

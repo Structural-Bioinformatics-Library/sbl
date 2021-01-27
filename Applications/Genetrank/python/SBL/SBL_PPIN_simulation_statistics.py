@@ -12,7 +12,7 @@ from scipy.stats import mannwhitneyu
 from SBL_PPIN_gene_radar_scatter_plot import PPIN_gene_radar, PPIN_gene_radar_scatter_plot
 from SBL_PPIN_simulation import PPIN_simulation
 
-##\sbl_add_package_main_class{PPIN_analysis,SBL::SBL_PPIN_simulation_statistics::PPIN_simulation_visualizations,
+##\sbl_add_package_main_class{Genetrank,SBL::SBL_PPIN_simulation_statistics::PPIN_simulation_visualizations,
 ##                            Generation of visualization for the results of a simulation,
 ##                            Generation of the statistical and exploratory visualizations of the results of an instance of a simulation
 ##}
@@ -291,7 +291,7 @@ class PPIN_simulation_visualizations:
 
     ## @}
 
-##\sbl_add_package_main_class{PPIN_analysis,SBL::SBL_PPIN_simulation_statistics::PPIN_simulation_statistics,
+##\sbl_add_package_main_class{Genetrank,SBL::SBL_PPIN_simulation_statistics::PPIN_simulation_statistics,
 ##                            Run statistics for a single simulation,
 ##                            Raw statistical evaluations of a given simulation
 ##}
@@ -344,7 +344,7 @@ class PPIN_simulation_statistics:
     
     ## @}
 
-##\sbl_add_package_main_class{PPIN_analysis,SBL::SBL_PPIN_simulation_statistics::PPIN_multiple_simulation_statistics,
+##\sbl_add_package_main_class{Genetrank,SBL::SBL_PPIN_simulation_statistics::PPIN_multiple_simulation_statistics,
 ##                            Raw statistics for a set of simulations,
 ##                            Raw statistic evaluations for a set of simulations
 ##}

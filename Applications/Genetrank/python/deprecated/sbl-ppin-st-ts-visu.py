@@ -1,9 +1,9 @@
 import matplotlib.pyplot as plt
 from optparse import OptionParser
 
-from SBL import SBL_PPIN_analysis
+from SBL import SBL_Genetrank
 # from SBL_PPIN_st_statistics import SBL_PPIN_st_statistics sblppinstats
-from SBL_PPIN_analysis import *
+from SBL_Genetrank import *
 
 parser = OptionParser()
 

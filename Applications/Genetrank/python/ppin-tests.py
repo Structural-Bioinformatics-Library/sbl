@@ -11,7 +11,7 @@ import sys
 import os
 import subprocess
 import shutil
-# from SBL import SBL_PPIN_analysis
+# from SBL import SBL_Genetrank
 from SBL import SBL_pytools
 from SBL_pytools import SBL_pytools as sblpyt
 
