@@ -102,8 +102,7 @@ H
 
 \newcommand{\captionHistoLogScores}[1]{}
 
-\newcommand{\captionScatterRanksSTTS}[1]{\tored
-%%{\bf #1: Scatter plot rank in $(X,P)$ versus rank in $(P,X)$.}
+\newcommand{\captionScatterRanksSTTS}[1]{
 {\bf #1: Scatter plot of log scores for the directions $\stdir{X}{P}$ and $\stdir{P}{X}$ }
 Color coding of point is as follows:
 {\bf (Left)} $\log{\scoredir{x}{p}}$ {\bf (Middle)} $\log{\scoredir{x}{p}}$  
@@ -183,32 +182,31 @@ Values of $r$ processed in decreasing order.}
 {\bf (A, B, C)} Saturation index and slices at $r=cst$ and $k=cst$ (See Eq. \ref{eq:satindexler})
 {\bf (D, E, F)}  Relative saturation index and slices at $r=cst$ and $k=cst$ (See Eq. \ref{eq:satindexkler})
 }
-\label{fig:tau#2}
+\label{fig:tau#2-#3}
 \end{figure}
 }
 
-\newcommand{\listHits}{O15304 (SIVA1), P78537 (BLOC1S1), P0CW18 (PRSS56), P53007 (SLC25A1), Q9Y2X8 (UBE2D4),Q6UW78 (UQCC3)}
-\newcommand{\listHitsSeven}{O15304 (SIVA1), P78537 (BLOC1S1), P0CW18 (PRSS56), P53007 (SLC25A1), Q9Y2X8 (UBE2D4),Q6UW78 (UQCC3), DNM1L(O00429) }
+\newcommand{\listHits}{O15304 (SIVA1), P78537 (BLOC1S1), P0CW18 (PRSS56), P53007 (SLC25A1), Q9Y2X8 (UBE2D4), DNM1L(O00429)}
+%%Q6UW78 (UQCC3)}
+%\newcommand{\listHitsSeven}{O15304 (SIVA1), P78537 (BLOC1S1), P0CW18 (PRSS56), P53007 (SLC25A1), Q9Y2X8 (UBE2D4),Q6UW78 (UQCC3), DNM1L(O00429) }
 
 
 % #1:  directory e.g. fig-saturation/maxLogScores fig-saturation-v1/maxLogScores
 % #2  0dot5 0dot8
 \newcommand{\allhits}[2]{
 \begin{figure}[!h]
-\begin{tabular}{ccc}
-\rotatebox{90}{$\tau=1$} & 
+\begin{tabular}{cccc}
+$\topkatr{r}$ & 
 \includegraphics[width=0.3\textwidth]{#1/genetrank-Hits-at-r-and-k-tau1-rdecreasing-rmin0dot0-rmax#2--surface.png} &
-\includegraphics[width=0.3\textwidth]{#1/genetrank-Cumulated-hits-tau1-rdecreasing-rmin0dot0-rmax#2--surface.png}\\
-%%
-\rotatebox{90}{$\tau=20$} & 
 \includegraphics[width=0.3\textwidth]{#1/genetrank-Hits-at-r-and-k-tau20-rdecreasing-rmin0dot0-rmax#2--surface.png} &
-\includegraphics[width=0.3\textwidth]{#1/genetrank-Cumulated-hits-tau20-rdecreasing-rmin0dot0-rmax#2--surface.png}\\
+\includegraphics[width=0.3\textwidth]{#1/genetrank-Hits-at-r-and-k-tau41-rdecreasing-rmin0dot0-rmax#2--surface.png}\\
 %%
-\rotatebox{90}{$\tau=41$} & 
-\includegraphics[width=0.3\textwidth]{#1/genetrank-Hits-at-r-and-k-tau41-rdecreasing-rmin0dot0-rmax#2--surface.png} &
+$\topkler{r}$ &
+\includegraphics[width=0.3\textwidth]{#1/genetrank-Cumulated-hits-tau1-rdecreasing-rmin0dot0-rmax#2--surface.png} &
+\includegraphics[width=0.3\textwidth]{#1/genetrank-Cumulated-hits-tau20-rdecreasing-rmin0dot0-rmax#2--surface.png} &
 \includegraphics[width=0.3\textwidth]{#1/genetrank-Cumulated-hits-tau41-rdecreasing-rmin0dot0-rmax#2--surface.png}\\
 %%
-& Using sets $\topkatr{r}$ & Using sets $\topkler{r}$
+& $\tau=1$ & $\tau=20$ &  $\tau=41$
 \end{tabular}
 \caption{{\bf Hits (#1; Def. \ref{def:hits}) for the list of reference genes \listHits.}}
 \label{fig:hits-#2}
@@ -218,22 +216,21 @@ Values of $r$ processed in decreasing order.}
 % tau max: 40
 \newcommand{\allhitsSeven}[2]{
 \begin{figure}[!h]
-\begin{tabular}{ccc}
-\rotatebox{90}{$\tau=1$} & 
+\begin{tabular}{cccc}
+$\topkatr{r}$ &
 \includegraphics[width=0.3\textwidth]{#1/genetrank-Hits-at-r-and-k-tau1-rdecreasing-rmin0dot0-rmax#2--surface.png} &
-\includegraphics[width=0.3\textwidth]{#1/genetrank-Cumulated-hits-tau1-rdecreasing-rmin0dot0-rmax#2--surface.png}\\
-%%
-\rotatebox{90}{$\tau=20$} & 
 \includegraphics[width=0.3\textwidth]{#1/genetrank-Hits-at-r-and-k-tau20-rdecreasing-rmin0dot0-rmax#2--surface.png} &
-\includegraphics[width=0.3\textwidth]{#1/genetrank-Cumulated-hits-tau20-rdecreasing-rmin0dot0-rmax#2--surface.png}\\
+\includegraphics[width=0.3\textwidth]{#1/genetrank-Hits-at-r-and-k-tau40-rdecreasing-rmin0dot0-rmax#2--surface.png}\\
 %%
-\rotatebox{90}{$\tau=40$} & 
-\includegraphics[width=0.3\textwidth]{#1/genetrank-Hits-at-r-and-k-tau40-rdecreasing-rmin0dot0-rmax#2--surface.png} &
+$\topkler{r}$ &
+\includegraphics[width=0.3\textwidth]{#1/genetrank-Cumulated-hits-tau1-rdecreasing-rmin0dot0-rmax#2--surface.png} & 
+\includegraphics[width=0.3\textwidth]{#1/genetrank-Cumulated-hits-tau20-rdecreasing-rmin0dot0-rmax#2--surface.png} &
 \includegraphics[width=0.3\textwidth]{#1/genetrank-Cumulated-hits-tau40-rdecreasing-rmin0dot0-rmax#2--surface.png}\\
 %%
-& Using sets $\topkatr{r}$ & Using sets $\topkler{r}$
+& $\tau=1$ & $\tau=20$ &  $\tau=40$\\
+%%
 \end{tabular}
-\caption{{\bf Hits (#1; Def. \ref{def:hits}) for the list of reference genes \listHitsSeven.}}
+\caption{{\bf Hits (#1; Def. \ref{def:hits}) for the list of reference genes \listHits.}}
 \label{fig:hits-#2}
 \end{figure}
 }
