@@ -15,20 +15,20 @@ import shutil
 from SBL import SBL_pytools
 from SBL_pytools import SBL_pytools as sblpyt
 
-from SBL import SBL_PPIN_gene_to_protein
-from SBL_PPIN_gene_to_protein import *
+from SBL import SBL_Genetrank_gene_to_protein
+from SBL_Genetrank_gene_to_protein import *
 
-from SBL import SBL_PPIN_simulation
-from SBL_PPIN_simulation import *
+from SBL import SBL_Genetrank_simulation
+from SBL_Genetrank_simulation import *
 
-from SBL import SBL_PPIN_simulation_statistics
-from SBL_PPIN_simulation_statistics import PPIN_simulation_visualizations
+from SBL import SBL_Genetrank_simulation_statistics
+from SBL_Genetrank_simulation_statistics import Genetrank_simulation_visualizations
 
-from SBL import SBL_PPIN_gene_radar_scatter_plot
-from SBL_PPIN_gene_radar_scatter_plot import PPIN_gene_radar, PPIN_gene_radar_scatter_plot
+from SBL import SBL_Genetrank_gene_radar_scatter_plot
+from SBL_Genetrank_gene_radar_scatter_plot import Genetrank_gene_radar, Genetrank_gene_radar_scatter_plot
 
 
-class PPIN_tests:
+class Genetrank_tests:
 
     def __init__(self, options):
         self.options = options
@@ -37,7 +37,7 @@ class PPIN_tests:
         odir = "../demos/test5s"
         os.system( ("mkdir -p %s" % odir))
 
-        simulation_input = PPIN_simulation_input(
+        simulation_input = Genetrank_simulation_input(
             ppin_file_path='../demos/data/MINT-ppin-human-july-2019-weighted-acyclic.in',
             sources_file_path='../demos/data/proteins-sources-example-5-entries.in',
             targets_file_path='../demos/data/proteins-targets-apoptosis-10-entries.in',
@@ -45,7 +45,7 @@ class PPIN_tests:
             restart_probability=0.3
         )
 
-        simulation = PPIN_simulation(
+        simulation = Genetrank_simulation(
             simulation_input = simulation_input,
             output_path = odir
         )
@@ -55,7 +55,7 @@ class PPIN_tests:
     def test_preprocessing(self):
         genes  = [line.rstrip() for line in open("../demos/data/proteins-targets-apoptosis-103-entries.in").readlines()]
         print(genes)
-        translator = PPIN_GeneProteinTranslator('hsapiens', direction='protein2gene')
+        translator = Genetrank_GeneProteinTranslator('hsapiens', direction='protein2gene')
         translations = translator.translate(genes)
         print(translations)
         translations.summary()
@@ -129,5 +129,5 @@ parser = argparse.ArgumentParser(description='My parser')
 parser.add_argument("-k", "--keywords", nargs='+', dest="keywords", help="Keywords for unit tests: preproc markov visu radar")
 
 options = parser.parse_args()
-proj   = PPIN_tests(options)
+proj   = Genetrank_tests(options)
 proj.run()

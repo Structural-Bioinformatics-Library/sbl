@@ -2,11 +2,11 @@ import re
 import argparse
 import requests
 
-##\sbl_add_package_main_class{Genetrank,SBL::SBL_PPIN_gene_to_protein::PPIN_Translations,
-##                            Class containing the translations resulting from use of SBL::SBL_PPIN_gene_to_protein::PPIN_GeneProteinTranslator,
-##                            Class containing the translations resulting from use of SBL::SBL_PPIN_gene_to_protein::PPIN_GeneProteinTranslator as dictionaries with source identifiers as keys and translations as items\, split in successful translations\, ambiguous translations\, and failed translations.
+##\sbl_add_package_main_class{Genetrank,SBL::SBL_Genetrank_gene_to_protein::Genetrank_Translations,
+##                            Class containing the translations resulting from use of SBL::SBL_Genetrank_gene_to_protein::Genetrank_GeneProteinTranslator,
+##                            Class containing the translations resulting from use of SBL::SBL_Genetrank_gene_to_protein::Genetrank_GeneProteinTranslator as dictionaries with source identifiers as keys and translations as items\, split in successful translations\, ambiguous translations\, and failed translations.
 ##}
-class PPIN_Translations:
+class Genetrank_Translations:
 
     ## \name Constructions
     ## @{
@@ -82,11 +82,11 @@ class PPIN_Translations:
 
     ## @}
 
-##\sbl_add_package_main_class{Genetrank,SBL::SBL_PPIN_gene_to_protein::PPIN_GeneProteinTranslator,
+##\sbl_add_package_main_class{Genetrank,SBL::SBL_Genetrank_gene_to_protein::Genetrank_GeneProteinTranslator,
 ##                            Class that translates between identifier types (Requires a connection),
 ##                            Class that translates between gene ids and protein ids through use of the gProfiler API (Requires a connection)
 ##}
-class PPIN_GeneProteinTranslator:
+class Genetrank_GeneProteinTranslator:
 
     ## \name Constructions
     ## @{
@@ -145,6 +145,6 @@ class PPIN_GeneProteinTranslator:
             for entry in translations:
                 translations[entry] = set(map(self.strip_variant, translations[entry]))
 
-        return PPIN_Translations(translations)
+        return Genetrank_Translations(translations)
 
     ## @}

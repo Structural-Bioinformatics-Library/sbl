@@ -2,14 +2,14 @@
 import os
 import multiprocessing
 
-from SBL_PPIN_simulation import PPIN_simulation_input, PPIN_simulation
-from SBL_PPIN_simulation_statistics import PPIN_simulation_visualizations
+from SBL_Genetrank_simulation import Genetrank_simulation_input, Genetrank_simulation
+from SBL_Genetrank_simulation_statistics import Genetrank_simulation_visualizations
 
 from itertools import product
 
 from enum import Enum
 
-class PPIN_application_steps(Enum):
+class Genetrank_application_steps(Enum):
     GENERATE_MARKOV_CHAINS=1
     CALCULATE_HIT_PROBABILITIES=2
     CALCULATE_SCORES=3
@@ -20,7 +20,7 @@ class PPIN_application_steps(Enum):
 ##                            Execution of simulations from inputs + generation of visualizations,
 ##                            Execution of simulations parametrized by inputs (PPIN\, set of experimental genes\, set of pathway genes\, set of pathway interactions\, set of restart probabilities) and generation of the relevant visualizations for those simulations
 ##}
-class PPIN_application:
+class Genetrank_application:
 
     ## \name Constructions
     ## @{
@@ -33,7 +33,7 @@ class PPIN_application:
             print('Creating Application output directory (cmd = %s)' % cmd)
             os.system(cmd)
         self.directions = directions
-        self.steps = [PPIN_application_steps(step_number) for step_number in steps]
+        self.steps = [Genetrank_application_steps(step_number) for step_number in steps]
 
         self.ppin_file_paths = []
         self.sources_file_paths = []
@@ -79,7 +79,7 @@ class PPIN_application:
 
     ## The cross product of all input elements converted into SBL::SBL_PPIN_simulation::PPIN_simulation_input
     def generate_inputs(self):
-        self.inputs = [PPIN_simulation_input(ppin, sources, targets, pathways, r) for ppin, sources, targets, pathways, r in product(self.ppin_file_paths, self.sources_file_paths, self.targets_file_paths, self.pathways_dir_paths, self.restart_probabilities)]
+        self.inputs = [Genetrank_simulation_input(ppin, sources, targets, pathways, r) for ppin, sources, targets, pathways, r in product(self.ppin_file_paths, self.sources_file_paths, self.targets_file_paths, self.pathways_dir_paths, self.restart_probabilities)]
 
     ## @}
     ## \name Simulation
@@ -87,7 +87,7 @@ class PPIN_application:
 
     ## From the set of SBL::SBL_PPIN_simulation::PPIN_simulation_inputs generates the set of SBL::SBL_PPIN_simulation::PPIN_simulation
     def instantiate_simulations(self):
-        self.simulations = [PPIN_simulation(simulation_input, self.output_directory) for simulation_input in self.inputs]
+        self.simulations = [Genetrank_simulation(simulation_input, self.output_directory) for simulation_input in self.inputs]
 
     def generate_markov_chains_for_direction(self, direction):
         for simulation in self.simulations:
@@ -135,21 +135,21 @@ class PPIN_application:
         self.generate_inputs()
         self.instantiate_simulations()
 
-        if PPIN_application_steps.GENERATE_MARKOV_CHAINS in self.steps:
+        if Genetrank_application_steps.GENERATE_MARKOV_CHAINS in self.steps:
             self.generate_markov_chains()
-        if PPIN_application_steps.CALCULATE_HIT_PROBABILITIES in self.steps:
+        if Genetrank_application_steps.CALCULATE_HIT_PROBABILITIES in self.steps:
             self.calculate_hit_probabilities()
-        if PPIN_application_steps.CALCULATE_SCORES in self.steps:
+        if Genetrank_application_steps.CALCULATE_SCORES in self.steps:
             self.calculate_scores()
-        if PPIN_application_steps.GENERATE_RESULTS_TABLES in self.steps:
+        if Genetrank_application_steps.GENERATE_RESULTS_TABLES in self.steps:
             self.generate_results_tables()
-        if PPIN_application_steps.GENERATE_GENE_SCATTER_PLOTS in self.steps:
+        if Genetrank_application_steps.GENERATE_GENE_SCATTER_PLOTS in self.steps:
             self.generate_gene_score_radar_scatter_plots()
             self.generate_gene_ratio_radar_scatter_plots()
 
     ## Returns one of the simulations from the PPIN, sources, and targets files, the pathways directory, and restart probability
     def get_simulation(self, ppin_file_path, sources_file_path, targets_file_path, pathways_dir_path, restart_probability):
-        simulation_input = PPIN_simulation_input(
+        simulation_input = Genetrank_simulation_input(
             ppin_file_path,
             sources_file_path,
             targets_file_path,
@@ -164,7 +164,7 @@ class PPIN_application:
         # because the simulation doesn't depend on internal state
         # since all the important files are saved to disk, or created from
         # the files saved to disk
-        return PPIN_simulation(simulation_input, output_path=self.output_directory)
+        return Genetrank_simulation(simulation_input, output_path=self.output_directory)
 
     ## Returns the results from a specific simulation
     def get_simulation_results(self, ppin_file_path, sources_file_path, targets_file_path, pathways_dir_path, restart_probability):
@@ -184,12 +184,12 @@ class PPIN_application:
     ## Generates the gene score radar scatter plot
     def generate_gene_score_radar_scatter_plots(self):
         for simulation in self.simulations:
-            simulation_visualizations = PPIN_simulation_visualizations(simulation)
+            simulation_visualizations = Genetrank_simulation_visualizations(simulation)
             simulation_visualizations.generate_gene_score_radar_scatter_plot(self.logFC_logCPM_file)
     
     def generate_gene_ratio_radar_scatter_plots(self):
         for simulation in self.simulations:
-            simulation_visualizations = PPIN_simulation_visualizations(simulation)
+            simulation_visualizations = Genetrank_simulation_visualizations(simulation)
             simulation_visualizations.generate_gene_ratio_radar_scatter_plot(self.logFC_logCPM_file)
     
     ## @}

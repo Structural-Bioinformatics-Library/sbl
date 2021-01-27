@@ -9,20 +9,20 @@ import matplotlib.colors
 import matplotlib.pyplot as plt
 from scipy.stats import mannwhitneyu
 
-from SBL_PPIN_gene_radar_scatter_plot import PPIN_gene_radar, PPIN_gene_radar_scatter_plot
-from SBL_PPIN_simulation import PPIN_simulation
+from SBL_Genetrank_gene_radar_scatter_plot import Genetrank_gene_radar, Genetrank_gene_radar_scatter_plot
+from SBL_Genetrank_simulation import Genetrank_simulation
 
 ##\sbl_add_package_main_class{Genetrank,SBL::SBL_PPIN_simulation_statistics::PPIN_simulation_visualizations,
 ##                            Generation of visualization for the results of a simulation,
 ##                            Generation of the statistical and exploratory visualizations of the results of an instance of a simulation
 ##}
-class PPIN_simulation_visualizations:
+class Genetrank_simulation_visualizations:
 
     ## \name Constructions
     ## @{
 
     ## Default constructor
-    def __init__(self, simulation: PPIN_simulation):
+    def __init__(self, simulation: Genetrank_simulation):
         self.simulation = simulation
 
         if not os.path.isdir('%s/figures' % self.simulation.output_path):
@@ -89,7 +89,7 @@ class PPIN_simulation_visualizations:
         cmap = cm.get_cmap('Reds')
 
         gene_scores_sorted = pairwise_scores.loc[pairwise_scores['Source (Gene)'] == gene_name].sort_values(by='XP (logscale)', ascending=False)
-        gene_radar = PPIN_gene_radar(gene_name, gene_scores_sorted[['Target (Gene)', 'XP (logscale)', 'PX (logscale)']].set_index('Target (Gene)'), norm, cmap)
+        gene_radar = Genetrank_gene_radar(gene_name, gene_scores_sorted[['Target (Gene)', 'XP (logscale)', 'PX (logscale)']].set_index('Target (Gene)'), norm, cmap)
 
         if show:
             gene_radar.show()
@@ -107,7 +107,7 @@ class PPIN_simulation_visualizations:
 
         pairwise_scores_log = pairwise_scores[['Source (Gene)', 'Target (Gene)', 'XP (logscale)', 'PX (logscale)']].sort_values(by='XP (logscale)', ascending=False)
         pairwise_scores_log.columns = ['Source', 'Target', 'XP (logscale)', 'PX (logscale)']
-        gene_radar_scatter_plot = PPIN_gene_radar_scatter_plot(dimensions=(125, 100), logFC_logCPM_df=logFC_logCPM_df, pairwise_results_df=pairwise_scores_log, cmap=cm.get_cmap('Reds'))
+        gene_radar_scatter_plot = Genetrank_gene_radar_scatter_plot(dimensions=(125, 100), logFC_logCPM_df=logFC_logCPM_df, pairwise_results_df=pairwise_scores_log, cmap=cm.get_cmap('Reds'))
         gene_radar_scatter_plot.save('%s/score_radar_scatter.pdf'%self.output_dir)
         gene_radar_scatter_plot.close()
     
@@ -121,7 +121,7 @@ class PPIN_simulation_visualizations:
 
         pairwise_ratios_log = pairwise_scores[['Source (Gene)', 'Target (Gene)', 'Ratio XP PX (logscale)', 'Ratio PX XP (logscale)']].sort_values(by='Ratio XP PX (logscale)', ascending=False)
         pairwise_ratios_log.columns = ['Source', 'Target', 'XP (logscale)', 'PX (logscale)']
-        gene_radar_scatter_plot = PPIN_gene_radar_scatter_plot(dimensions=(125, 100), logFC_logCPM_df=logFC_logCPM_df, pairwise_results_df=pairwise_ratios_log, cmap=cm.get_cmap('Blues'), radar_y_range=(0, 1))
+        gene_radar_scatter_plot = Genetrank_gene_radar_scatter_plot(dimensions=(125, 100), logFC_logCPM_df=logFC_logCPM_df, pairwise_results_df=pairwise_ratios_log, cmap=cm.get_cmap('Blues'), radar_y_range=(0, 1))
         gene_radar_scatter_plot.save('%s/ratio_radar_scatter.pdf'%self.output_dir)
         gene_radar_scatter_plot.close()
 
@@ -295,13 +295,13 @@ class PPIN_simulation_visualizations:
 ##                            Run statistics for a single simulation,
 ##                            Raw statistical evaluations of a given simulation
 ##}
-class PPIN_simulation_statistics:
+class Genetrank_simulation_statistics:
 
     ## \name Constructions
     ## @{
 
     ## Default Constructor
-    def __init__(self, simulation: PPIN_simulation):
+    def __init__(self, simulation: Genetrank_simulation):
         self.simulation = simulation
 
     ## @}
@@ -348,14 +348,14 @@ class PPIN_simulation_statistics:
 ##                            Raw statistics for a set of simulations,
 ##                            Raw statistic evaluations for a set of simulations
 ##}
-class PPIN_multiple_simulations_statistics:
+class Genetrank_multiple_simulations_statistics:
 
     ## \name Constructions
     ## @{
 
     ## Default Constructor
-    def __init__(self, simulations: [PPIN_simulation]):
-        self.simulations_statistics = [PPIN_simulation_statistics(simulation) for simulation in simulations]
+    def __init__(self, simulations: [Genetrank_simulation]):
+        self.simulations_statistics = [Genetrank_simulation_statistics(simulation) for simulation in simulations]
 
     ## @}
     ## \name Internal Methods
