@@ -363,19 +363,19 @@ class PPIN_simulation:
             os.system(cmd)
         self.output_path = output_path
 
-        self.markov_chain_exe = shutil.which('sbl-ppin-st-Markov-models.exe')
+        self.markov_chain_exe = shutil.which('sbl-genetrank-Markov-models.exe')
         if self.markov_chain_exe is None and 'SBL_DIR' in os.environ.keys():
             sbl_dir = os.environ.get('SBL_DIR')
             package_dir = '%s/Applications/PPIN_analysis/src/build/' % sbl_dir
-            self.markov_chain_exe = shutil.which('sbl-ppin-st-Markov-models.exe', path=package_dir)
-        assert self.markov_chain_exe is not None, 'sbl-ppin-st-Markov-models.exe not found'
+            self.markov_chain_exe = shutil.which('sbl-genetrank-Markov-models.exe', path=package_dir)
+        assert self.markov_chain_exe is not None, 'sbl-genetrank-Markov-models.exe not found'
 
-        self.hit_vectors_exe = shutil.which('sbl-ppin-st-hit-probabilities.exe')
+        self.hit_vectors_exe = shutil.which('sbl-genetrank-hit-probabilities.exe')
         if self.hit_vectors_exe is None and 'SBL_DIR' in os.environ.keys():
             sbl_dir = os.environ.get('SBL_DIR')
             package_dir = '%s/Applications/PPIN_analysis/src/build/' % sbl_dir
-            self.hit_vectors_exe = shutil.which('sbl-ppin-st-hit-probabilities.exe', path=package_dir)
-        assert self.hit_vectors_exe is not None, 'sbl-ppin-st-hit-probabilities.exe not found'
+            self.hit_vectors_exe = shutil.which('sbl-genetrank-hit-probabilities.exe', path=package_dir)
+        assert self.hit_vectors_exe is not None, 'sbl-genetrank-hit-probabilities.exe not found'
 
         self.results = PPIN_simulation_result(self.output_path, self.simulation_input)
 
