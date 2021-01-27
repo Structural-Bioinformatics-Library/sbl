@@ -1,5 +1,5 @@
 /**
-\sbl_new_Integrated_package{Genetrank, F. Cazals and A. Jean-Marie and D. Mazauric and J. Roux and G. Sales Santa Cruz, Gene ranking based on random walk with restarts in PPIN}
+\sbl_new_Integrated_package{Genetrank, F. Cazals and A. Jean-Marie and D. Mazauric and J. Roux and G. Sales Santa Cruz, Gene ranking based on random walk with restarts in Protein Protein Interaction Networks}
 */
 
 /**
@@ -85,7 +85,7 @@ Consider:
 \li  A target set \eql{T = \{t_{1}, \ldots, t_{k}\} \subset V}, with \eql{T\cap S = \emptyset}.
 
 
-We assume that the reader/user if acquainted with the following concepts, see e.g.
+We assume that the reader/user is acquainted with the following concepts, see e.g.
 \cite blum2020foundationsdatascience :
 
 
@@ -103,7 +103,7 @@ The restart rate is denoted \eql{r}.
 
 Random walks on graphs are best studied using the framework of Markov
 chains. Recall that a Markov chain is a stochastic processes visiting
-<em>  states</em>. In our case, the states are the nodes of the graph, and
+<em>  states</em>. In our case, the states are the vertices of the graph, and
 the transition probabilities are encoded in a <em>transition matrix</em>,
 whose non null entries correspond to the edges \eql{E} of the graph
 \eql{G}. In the context of gene ranking, the rationale for using RWR is as
@@ -150,10 +150,9 @@ is composed of the hitting probability for states of \eql{T}.
 \sbl_end{definition}
 
 Note that in the previous definition, \eql{M^{r}_{S'}} stand for the transition matrix
-of the Markov chain with restart~\eql{S'}. There are two cases of particular interest:
+of the Markov chain with restart \eql{S'}. There are two cases of particular interest:
 
-\li The  construction can be used with \eql{r=0}, i.e. no restart. In
-that case, there is no restart.
+\li The  construction can be used with \eql{r=0}, i.e. no restart.
 
 \li  Restart to a single vertex i.e. \eql{S' = \{ s\} }. In that case, we
 abuse the notation writing \eql{M^{r}_{s}} instead of \eql{M^{r}_{\{s\}}}.

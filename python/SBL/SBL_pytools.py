@@ -141,15 +141,6 @@ class SBL_pytools:
         SBL_pytools.show_text_file("log.txt", odir)
 
 
-#i################################################################################
-##\sbl_add_package_main_class{MyModule, SBL::SBL_pytools::SBL_pytools_latex ,
-##
-##  Prepares and compiles a latex report, based on a
-## -- a list of pictures/plots located in a directory
-## -- a template (list of list of pictures/plots) from which a tabular env is created
-##
-## }
-#i################################################################################
 class SBL_pytools_latex:
 
     @staticmethod
