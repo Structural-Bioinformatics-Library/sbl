@@ -132,7 +132,7 @@ distribution uniform in the set \eql{S'}.  Given any \eql{r \in [0,1)} and any
 \eql{S' \subseteq S}, the state distribution at each step \eql{i \geq 0} is
 denoted 
 \f{equation}
-\grwsd[M^{r}_{S'}]^{i} = (\grwsd[M^{r}_{S'}]^{i}(v_{1}),\dots,\grwsd[M^{r}_{S'}]^{i}(v_{n}) ,
+\grwsd[M^{r}_{S'}]^{i} = (\grwsd[M^{r}_{S'}]^{i}(v_{1}),\dots,\grwsd[M^{r}_{S'}]^{i}(v_{n}) ),
 \f} 
 with \eql{\grwsd[M^{r}_{S'}]^{0}(u) = 0} for every \eql{u \notin S'} and
 \eql{\grwsd[M^{r}_{S'}]^{0}(u) = \frac{1}{|S'|}} for every \eql{u \in S'}.
