@@ -421,7 +421,7 @@ all hit scores to compute the \latex{\genetrank} and the reranked gene lists.
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 As noticed above, Markov models rely on the C++ \latex{\marmote} library
-\cite jean2016marmotecore, see <a HREF="https://wiki.inria.fr/MARMOTE/Welcome"> Marmote</a>
+\cite jeanmarie2017marmotecore, see <a HREF="https://wiki.inria.fr/MARMOTE/Welcome"> Marmote</a>
 
 To use this package, proceed as follows:
 
