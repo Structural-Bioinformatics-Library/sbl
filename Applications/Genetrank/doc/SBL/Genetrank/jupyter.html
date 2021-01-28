@@ -14395,16 +14395,6 @@ Of 49 identifiers:
 </div>
 <div class="jp-Cell-inputWrapper"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput " data-mime-type="text/markdown">
-
-<pre><code>AUGUSTO'S COMMENT:
-
-Here we could add steps to
-1. Separate only the largest connected sub graph of the PPIN</code></pre>
-
-</div>
-</div>
-<div class="jp-Cell-inputWrapper"><div class="jp-InputPrompt jp-InputArea-prompt">
-</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput " data-mime-type="text/markdown">
 <h1 id="A-Step-by-step-analysis">A Step-by-step analysis<a class="anchor-link" href="#A-Step-by-step-analysis">&#182;</a></h1>
 </div>
 </div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs  ">
@@ -14467,7 +14457,9 @@ Here we could add steps to
 </div>
 <div class="jp-Cell-inputWrapper"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput " data-mime-type="text/markdown">
-<h2 id="Step-1:--generating-the-Markov-chains">Step 1:  generating the Markov chains<a class="anchor-link" href="#Step-1:--generating-the-Markov-chains">&#182;</a></h2>
+<h2 id="Step-1:--generating-the-Markov-chains">Step 1:  generating the Markov chains<a class="anchor-link" href="#Step-1:--generating-the-Markov-chains">&#182;</a></h2><p>Uses the executable <code>sbl-genetrank-Markov-models.exe</code> to generate the Markov Chain <code>.mcl</code> transition matrix files to be used by MARMOTE. These files are one per source, named <code>mcr_&lt;internal_source_id&gt;.mcl</code>. <code>markov_chain.mcl</code> contains the normalization Markov Chain's transition matrix.</p>
+<p><code>source_idx.txt</code>, <code>target_idx.txt</code>, and <code>map_protein_name_idx.txt</code> are also produced to be used to cross-reference the identifiers used internally by the executable with the protein identifiers.</p>
+
 </div>
 </div><div class="jp-Cell jp-CodeCell jp-Notebook-cell   ">
 <div class="jp-Cell-inputWrapper">
@@ -14684,7 +14676,8 @@ test5s
 </div>
 <div class="jp-Cell-inputWrapper"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput " data-mime-type="text/markdown">
-<h2 id="Step-2:-computing--hit-probabilities">Step 2: computing  hit probabilities<a class="anchor-link" href="#Step-2:-computing--hit-probabilities">&#182;</a></h2>
+<h2 id="Step-2:-computing--hit-probabilities">Step 2: computing  hit probabilities<a class="anchor-link" href="#Step-2:-computing--hit-probabilities">&#182;</a></h2><p>Uses the executable <code>sbl-genetrank-hit-probabilities.exe</code> to calculate the pairwise hit probabilities which are written to <code>hit-vectors.txt</code> and the centrality for normalization, written to <code>normalization-distribution.txt</code></p>
+
 </div>
 </div><div class="jp-Cell jp-CodeCell jp-Notebook-cell   ">
 <div class="jp-Cell-inputWrapper">
@@ -14925,7 +14918,8 @@ test5s
 </div>
 <div class="jp-Cell-inputWrapper"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput " data-mime-type="text/markdown">
-<h1 id="Step-3:-computing--scores-and-rankings">Step 3: computing  scores and rankings<a class="anchor-link" href="#Step-3:-computing--scores-and-rankings">&#182;</a></h1>
+<h2 id="Step-3:-computing--scores">Step 3: computing  scores<a class="anchor-link" href="#Step-3:-computing--scores">&#182;</a></h2><p>Scores are calculated by the <code>Genetrank_simulation_result</code> class within <code>SBL_Genetrank_simulation.py</code> using the results from the previous step. Pairwise scores are written to <code>&lt;sources_file_name&gt;_&lt;targets_file_name&gt;_pairwise_scores.csv</code></p>
+
 </div>
 </div><div class="jp-Cell jp-CodeCell jp-Notebook-cell   ">
 <div class="jp-Cell-inputWrapper">
