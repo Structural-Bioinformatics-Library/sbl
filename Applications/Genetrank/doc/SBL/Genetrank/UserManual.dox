@@ -132,7 +132,7 @@ distribution uniform in the set \eql{S'}.  Given any \eql{r \in [0,1)} and any
 \eql{S' \subseteq S}, the state distribution at each step \eql{i \geq 0} is
 denoted 
 \f{equation}
-\grwsd[M^{r}_{S'}]^{i} = (\grwsd[M^{r}_{S'}]^{i}(v_{1}),\dots,\grwsd[M^{r}_{S'}]^{i}(v_{n}) ,
+\grwsd[M^{r}_{S'}]^{i} = (\grwsd[M^{r}_{S'}]^{i}(v_{1}),\dots,\grwsd[M^{r}_{S'}]^{i}(v_{n}) ),
 \f} 
 with \eql{\grwsd[M^{r}_{S'}]^{0}(u) = 0} for every \eql{u \notin S'} and
 \eql{\grwsd[M^{r}_{S'}]^{0}(u) = \frac{1}{|S'|}} for every \eql{u \in S'}.
@@ -154,7 +154,7 @@ of the Markov chain with restart \eql{S'}. There are two cases of particular int
 
 \li The  construction can be used with \eql{r=0}, i.e. no restart.
 
-\li  Restart to a single vertex i.e. \eql{S' = \{ s\} }. In that case, we
+\li  Restart to a single vertex i.e. \eql{S' = \{ s \} }. In that case, we
 abuse the notation writing \eql{M^{r}_{s}} instead of \eql{M^{r}_{\{s\}}}.
 
 \li  The construction can also be used without any absorbing state.
@@ -172,7 +172,7 @@ the centrality of a node measured by \eql{\grwsd[M]{t}}
 
 \anchor def-hit-score
 \sbl_begin{definition}(hit score)
-Given \eql{r \in [0,1]},  define the (log) hit score from \eql{s} to \eql{t}, as
+Given \eql{r \in [0,1]},  define the hit score from \eql{s} to \eql{t}, as
 \anchor eq-scoredir
 \f{equation}{
 \scoredir{s}{t} = \grwsd[M^{r}_s]{t} /  \grwsd[M]{t},
@@ -283,7 +283,6 @@ this difficulty, we associate a <em>radar plot</em> with each point
 \eql{x\in X}, yielding an overall score radar scatter plot.  
 Each <em>gene  score radar plot</em> is defined as follows:
 
-
 \li  the background of the gene radar plot is colored using a heat
   map indexed on the largest (\eql{\stdir{X}{P}} or \eql{\stdir{P}{X}}) log
   score observed for that gene. This background color makes it easy to
@@ -353,7 +352,7 @@ Example: 51 sources used \cite sales2021gene
 <p><b> Markov models and hit scores..</b>
 
 We compute hit  scores (Def. \ref def-hit-score) using the C++ \latex{\marmote}  library 
-(\cite jean2016marmotecore and <a HREF="https://wiki.inria.fr/MARMOTE/Welcome"> Marmote</a>).
+(\cite jeanmarie2017marmotecore and <a HREF="https://wiki.inria.fr/MARMOTE/Welcome"> Marmote</a>).
 
 For a given restart rate, we output a csv file containing the scores
 \eql{\scoredir{x}{p}} and \eql{\scoredir{p}{x}} for all pairs in \eql{X \times P}.
@@ -422,7 +421,7 @@ all hit scores to compute the \latex{\genetrank} and the reranked gene lists.
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 As noticed above, Markov models rely on the C++ \latex{\marmote} library
-\cite jean2016marmotecore, see <a HREF="https://wiki.inria.fr/MARMOTE/Welcome"> Marmote</a>
+\cite jeanmarie2017marmotecore, see <a HREF="https://wiki.inria.fr/MARMOTE/Welcome"> Marmote</a>
 
 To use this package, proceed as follows:
 
@@ -438,7 +437,8 @@ To use this package, proceed as follows:
 
 See the following jupyter notebook:
 
-
+\li <a href="../demos/Genetrank.ipynb">Jupyter notebook file</a>
+\li  \htmlinclude SBL/Genetrank/jupyter.html
 
 \sbl_end_package_user_manual{Genetrank}
 */
