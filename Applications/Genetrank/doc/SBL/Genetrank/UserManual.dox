@@ -337,6 +337,12 @@ matrix.
 
 \include data/MINT-human-august2020-first-20-lines.in
 
+
+\sbl_begin{remark}
+In the previous file, each line also contains a weight, here set to one.
+The framework proposed in \cite sales2021gene indeed accommodates such weights.
+\sbl_end{remark}
+
 <p><b> Gene set \eql{X} and target set \eql{P}.</b>
 The Sources and Targets files are lists of protein identifiers, one per line. 
 
@@ -355,7 +361,7 @@ For a given restart rate, we output a csv file containing the scores
 \eql{\scoredir{x}{p}} and \eql{\scoredir{p}{x}} for all pairs in \eql{X \times P}.
 
 Example: results file for the whole MINT PPIN, obtained for \eql{r=0.3} -- see \cite sales2021gene
-\include pairwise_scores_MINT-human-august2020-r0dot3_first10lines.csv
+\include results/pairwise_scores_MINT-human-august2020-r0dot3_first10lines.csv
 
 <p><b> Reranked gene lists.</b>
 Our <em>final product</em> is the set of top genes defined by \latex{\genetrank}
