@@ -132,7 +132,7 @@ distribution uniform in the set \eql{S'}.  Given any \eql{r \in [0,1)} and any
 \eql{S' \subseteq S}, the state distribution at each step \eql{i \geq 0} is
 denoted 
 \f{equation}
-{ \grwsd[M^{r}_{S'}]^{i} = (\grwsd[M^{r}_{S'}]^{i}(v_{1}),\dots,\grwsd[M^{r}_{S'}]^{i}(v_{n})),
+\grwsd[M^{r}_{S'}]^{i} = (\grwsd[M^{r}_{S'}]^{i}(v_{1}),\dots,\grwsd[M^{r}_{S'}]^{i}(v_{n}) ,
 \f} 
 with \eql{\grwsd[M^{r}_{S'}]^{0}(u) = 0} for every \eql{u \notin S'} and
 \eql{\grwsd[M^{r}_{S'}]^{0}(u) = \frac{1}{|S'|}} for every \eql{u \in S'}.
@@ -176,7 +176,6 @@ Given \eql{r \in [0,1]},  define the hit score from \eql{s} to \eql{t}, as
 \anchor eq-scoredir
 \f{equation}{
 \scoredir{s}{t} = \grwsd[M^{r}_s]{t} /  \grwsd[M]{t},
-\end{cases}
 \f}
 The  <em>hit score vector</em> associated with each source \eql{s \in S} is 
 \eql{(\scoredir{s}{t_1}, \dots,  \scoredir{s}{t_k})}.
@@ -282,7 +281,7 @@ working with values \eql{\logCount(x), \logXChange(x)} for \eql{x\in X} is
 that all pairs \eql{(x,p)} get mapped onto the same point.  To get around
 this difficulty, we associate a <em>radar plot</em> with each point 
 \eql{x\in X}, yielding an overall score radar scatter plot.  
-Each <em> gene   score radar plot</em> is defined as follows:
+Each <em>gene  score radar plot</em> is defined as follows:
 
 \li  the background of the gene radar plot is colored using a heat
   map indexed on the largest (\eql{\stdir{X}{P}} or \eql{\stdir{P}{X}}) log
@@ -335,6 +334,12 @@ matrix.
 
 \include data/MINT-human-august2020-first-20-lines.in
 
+
+\sbl_begin{remark}
+In the previous file, each line also contains a weight, here set to one.
+The framework proposed in \cite sales2021gene indeed accommodates such weights.
+\sbl_end{remark}
+
 <p><b> Gene set \eql{X} and target set \eql{P}.</b>
 The Sources and Targets files are lists of protein identifiers, one per line. 
 
@@ -353,7 +358,7 @@ For a given restart rate, we output a csv file containing the scores
 \eql{\scoredir{x}{p}} and \eql{\scoredir{p}{x}} for all pairs in \eql{X \times P}.
 
 Example: results file for the whole MINT PPIN, obtained for \eql{r=0.3} -- see \cite sales2021gene
-\include pairwise_scores_MINT-human-august2020-r0dot3_first10lines.csv
+\include results/pairwise_scores_MINT-human-august2020-r0dot3_first10lines.csv
 
 <p><b> Reranked gene lists.</b>
 Our <em>final product</em> is the set of top genes defined by \latex{\genetrank}
@@ -434,7 +439,6 @@ See the following jupyter notebook:
 
 \li <a href="../demos/Genetrank.ipynb">Jupyter notebook file</a>
 \li  \htmlinclude SBL/Genetrank/jupyter.html
-
 
 \sbl_end_package_user_manual{Genetrank}
 */

@@ -29,7 +29,7 @@ which regions account for specific states, using static structures only.
 
 <p> This endeavor is in particular tractable when an ensemble of
 (high-resolution) structures is available, as  recently 
-formalized in \cite simsiryyyystudying .  This package provides three
+formalized in \cite simsir2020studying .  This package provides three
 types of analysis to deal with such systems.  To describe them, we
 take the following for granted:
 
@@ -73,12 +73,12 @@ called
 member of the
 <a HREF="https://en.wikipedia.org/wiki/Resistance-nodulation-cell_division_superfamily">
 resistance-nodulation-cell-division</a> superfamily, involved in the
-active transport of a variety of molecules \cite simsiryyyystudying
+active transport of a variety of molecules \cite simsir2020studying
 . Numerous crystal structures of AcrB have been obtained, from which a
 complex mechanism akin to a peristaltic pump has been inferred. Along
 this mechanism, which uses the protomotive force, monomers cycle
 across three states denoted Access (A), Binding (B), and Extrusion
-(E).  See The reader is referred to \cite simsiryyyystudying for a
+(E).  See The reader is referred to \cite simsir2020studying for a
 comprehensive bibliography and results obtained with all crystal
 structures known to date.
 
@@ -130,7 +130,7 @@ option is retained.  \sbl_end{remark}
 
 <p> Consider a (sub)domain of a chain which is known to adopt several states in a mechanism. Given a set 
 of instances of this (sub)domain, for different states of the containing monomer, several lRMSD comparison can be 
-undertaken, as introduced in  \cite simsiryyyystudying :
+undertaken, as introduced in  \cite simsir2020studying :
 
 \li Intra state comparison: distribution of the lRMSD observed for all
 pairs of instances of  (sub)domains within a state.
@@ -148,13 +148,13 @@ then allows to single out those comparisons which are positive -- lRMSD larger
 than the mean displacement.
 
 Based on these quantities, a classification of subdomains as <b>
-static, dynamic</b> or <b> unstable</b> is proposed in \cite simsiryyyystudying .
+static, dynamic</b> or <b> unstable</b> is proposed in \cite simsir2020studying .
 
 For example, 
 a subdomain which  not exhibit any positive intra
 state comparison, but has at least one positive inter state
 comparison, is termed dynamic. (Nb: a sufficient but not necessary condition, 
-see \cite simsiryyyystudying .) Such subdomains are used in the second step.
+see \cite simsir2020studying .) Such subdomains are used in the second step.
 
 
 

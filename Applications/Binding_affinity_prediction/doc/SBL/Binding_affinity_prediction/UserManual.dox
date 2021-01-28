@@ -588,7 +588,7 @@ dissociation free energy is off by a specified amount \eql{\delta}:
 \sbl_eqlc{\pdeltaG{\delta}=\% \ \text{cases in } \calD \text{ such that } \abserrorcplx{T_l}{\calD} \leq \delta.}
 
 In particular, setting \eql{\delta} to 1.4, 2.8 and 4.2 kcal/mol in the
-previous equation yields cases whose \sbl_latex{\Kd} is approximated within one,
+previous equation yields cases whose \eql{\Kd} is approximated within one,
 two and three orders of magnitude respectively.
 
 Finally, a permutation test yields a p-value for each predictive model
