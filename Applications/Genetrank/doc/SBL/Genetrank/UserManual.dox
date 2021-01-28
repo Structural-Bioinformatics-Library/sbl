@@ -175,13 +175,11 @@ the centrality of a node measured by \eql{\grwsd[M]{t}}
 Given \eql{r \in [0,1]},  define the (log) hit score from \eql{s} to \eql{t}, as
 \anchor eq-scoredir
 \f{equation}{
-\begin{cases}
-\scoredir{s}{t} = \grwsd[M^{r}_s]{t} /  \grwsd[M]{t},\\
-\logscoredir{s}{t} = \scoredir{s}{t}.
-\end{cases}
+\scoredir{s}{t} = \grwsd[M^{r}_s]{t} /  \grwsd[M]{t},
 \f}
 The  <em>hit score vector</em> associated with each source \eql{s \in S} is 
 \eql{(\scoredir{s}{t_1}, \dots,  \scoredir{s}{t_k})}.
+The log score \eql{\logscoredir{s}{t}} is the natural logarithm of \eql{\scoredir{s}{t}}.
 \sbl_end{definition}
 
 
@@ -234,11 +232,11 @@ increasing or decreasing value.  We define the set of genes found in
 \topkler{r_l} = \cup_{j=1,\dots,l} \topkatr{r_j}.
 \f}
 
-We now use this set to qualify the {\em speed} at which we discover the sources in \eql{X}
+We now use this set to qualify the <em>speed</em> at which we discover the sources in \eql{X}
 when increasing the upper bound on the restart rate:
 
 \sbl_begin{definition}(Saturation indices for an increasing sequence of values of \eql{r}.)
-The {\em saturation index} at threshold \eql{r_l} is the fraction of sources present in 
+The <em>saturation index</em> at threshold \eql{r_l} is the fraction of sources present in 
 \eql{\topkler{r_l}}, that is:
 
 \anchor eq-satindexler
@@ -246,7 +244,7 @@ The {\em saturation index} at threshold \eql{r_l} is the fraction of sources pre
 \satindexler{r_l} = \frac{\size{\topkler{r_l} }}{\size{X}} (\leq 1).
 \f}
 
-The {\em relative saturation index} is the latter normalized by the value of \eql{k} used:
+The <em>relative saturation index</em> is the latter normalized by the value of \eql{k} used:
 \anchor eq-satindexkler
 \f{equation}{
 \satindexkler{r_l} = \frac{\satindexler{r_l}} {k}.  
@@ -281,9 +279,9 @@ The associated scatter plot is often called a
 <p><b> Score radar  plots.</b>   The difficulty in
 working with values \eql{\logCount(x), \logXChange(x)} for \eql{x\in X} is
 that all pairs \eql{(x,p)} get mapped onto the same point.  To get around
-this difficulty, we associate a {\em radar plot} with each point 
-\eql{x\in X}, yielding an overall score radar scatter plot.  Each {\em gene
-  score radar plot} is defined as follows:
+this difficulty, we associate a <em>radar plot</em> with each point 
+\eql{x\in X}, yielding an overall score radar scatter plot.  
+Each <em>gene  score radar plot</em> is defined as follows:
 
 
 \li  the background of the gene radar plot is colored using a heat
