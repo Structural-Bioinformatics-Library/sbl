@@ -371,18 +371,18 @@ These set depend on three parameters:
 
 We output such lists in plain txt files.
 
-\tored{Examples file:???}
-
 <p><b>Radar plots.</b>
 
 We assume a MA plot file, containing triples (gene id, logFC, logCPM).
 
 The radar plots are obtained using this file and the reranked gene list file.
 
-\tored{Example files: demos/data/Cell\_Fate\_Demo/figures/r0.30/ratio\_radar\_scatter \& score\_radar\_scatter}
 
+\sbl_begin_fig{BLOC1S1_radar-edited.png, Example radar plot., BLOC1S1-radar-edited, 500}
+\sbl_end_fig
 
-
+\sbl_begin_fig{score_radar_scatter.png, The radar scatter plot combining the individual radar plots., score-radar-scatter, 500}
+\sbl_end_fig
 
 
 \section sec-genetrank-using Using geNEtRank
@@ -420,10 +420,11 @@ all hit scores to compute the \latex{\genetrank} and the reranked gene lists.
 As noticed above, Markov models rely on the C++ \latex{\marmote} library
 \cite jean2016marmotecore, see <a HREF="https://wiki.inria.fr/MARMOTE/Welcome"> Marmote</a>
 
-\tored{install?}
+To use this package, proceed as follows:
 
+\li  <a HREF="https://sbl.inria.fr/getting-the-sbl/"> cloning the SBL</a>
 
-\tored{Jupyter}
+\li Use the executables and the python scripts: see the Jupyter notebook
 
 \sbl_end_package_user_manual{Genetrank}
 */
