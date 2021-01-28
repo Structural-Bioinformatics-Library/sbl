@@ -154,7 +154,7 @@ of the Markov chain with restart \eql{S'}. There are two cases of particular int
 
 \li The  construction can be used with \eql{r=0}, i.e. no restart.
 
-\li  Restart to a single vertex i.e. \eql{S' = \{ s\} }. In that case, we
+\li  Restart to a single vertex i.e. \eql{S' = \{ s \} }. In that case, we
 abuse the notation writing \eql{M^{r}_{s}} instead of \eql{M^{r}_{\{s\}}}.
 
 \li  The construction can also be used without any absorbing state.
@@ -172,16 +172,15 @@ the centrality of a node measured by \eql{\grwsd[M]{t}}
 
 \anchor def-hit-score
 \sbl_begin{definition}(hit score)
-Given \eql{r \in [0,1]},  define the (log) hit score from \eql{s} to \eql{t}, as
+Given \eql{r \in [0,1]},  define the hit score from \eql{s} to \eql{t}, as
 \anchor eq-scoredir
 \f{equation}{
-\begin{cases}
-\scoredir{s}{t} = \grwsd[M^{r}_s]{t} /  \grwsd[M]{t},\\
-\logscoredir{s}{t} = \scoredir{s}{t}.
+\scoredir{s}{t} = \grwsd[M^{r}_s]{t} /  \grwsd[M]{t},
 \end{cases}
 \f}
 The  <em>hit score vector</em> associated with each source \eql{s \in S} is 
 \eql{(\scoredir{s}{t_1}, \dots,  \scoredir{s}{t_k})}.
+The log score \eql{\logscoredir{s}{t}} is the natural logarithm of \eql{\scoredir{s}{t}}.
 \sbl_end{definition}
 
 
@@ -234,11 +233,11 @@ increasing or decreasing value.  We define the set of genes found in
 \topkler{r_l} = \cup_{j=1,\dots,l} \topkatr{r_j}.
 \f}
 
-We now use this set to qualify the {\em speed} at which we discover the sources in \eql{X}
+We now use this set to qualify the <em>speed</em> at which we discover the sources in \eql{X}
 when increasing the upper bound on the restart rate:
 
 \sbl_begin{definition}(Saturation indices for an increasing sequence of values of \eql{r}.)
-The {\em saturation index} at threshold \eql{r_l} is the fraction of sources present in 
+The <em>saturation index</em> at threshold \eql{r_l} is the fraction of sources present in 
 \eql{\topkler{r_l}}, that is:
 
 \anchor eq-satindexler
@@ -246,7 +245,7 @@ The {\em saturation index} at threshold \eql{r_l} is the fraction of sources pre
 \satindexler{r_l} = \frac{\size{\topkler{r_l} }}{\size{X}} (\leq 1).
 \f}
 
-The {\em relative saturation index} is the latter normalized by the value of \eql{k} used:
+The <em>relative saturation index</em> is the latter normalized by the value of \eql{k} used:
 \anchor eq-satindexkler
 \f{equation}{
 \satindexkler{r_l} = \frac{\satindexler{r_l}} {k}.  
@@ -281,10 +280,9 @@ The associated scatter plot is often called a
 <p><b> Score radar  plots.</b>   The difficulty in
 working with values \eql{\logCount(x), \logXChange(x)} for \eql{x\in X} is
 that all pairs \eql{(x,p)} get mapped onto the same point.  To get around
-this difficulty, we associate a {\em radar plot} with each point 
-\eql{x\in X}, yielding an overall score radar scatter plot.  Each {\em gene
-  score radar plot} is defined as follows:
-
+this difficulty, we associate a <em>radar plot</em> with each point 
+\eql{x\in X}, yielding an overall score radar scatter plot.  
+Each <em> gene   score radar plot</em> is defined as follows:
 
 \li  the background of the gene radar plot is colored using a heat
   map indexed on the largest (\eql{\stdir{X}{P}} or \eql{\stdir{P}{X}}) log
@@ -349,7 +347,7 @@ Example: 51 sources used \cite sales2021gene
 <p><b> Markov models and hit scores..</b>
 
 We compute hit  scores (Def. \ref def-hit-score) using the C++ \latex{\marmote}  library 
-(\cite jean2016marmotecore and <a HREF="https://wiki.inria.fr/MARMOTE/Welcome"> Marmote</a>).
+(\cite jeanmarie2017marmotecore and <a HREF="https://wiki.inria.fr/MARMOTE/Welcome"> Marmote</a>).
 
 For a given restart rate, we output a csv file containing the scores
 \eql{\scoredir{x}{p}} and \eql{\scoredir{p}{x}} for all pairs in \eql{X \times P}.
@@ -427,6 +425,16 @@ To use this package, proceed as follows:
 \li Compile the executable  \latex{\sblgenetrankmatrix} and \latex{\sblgenetrankproba}
 
 \li Use these executables and the python scripts as indicated in the Jupyter notebook
+
+\section sec-genetrank-using-jupyter   Jupyter demo
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+See the following jupyter notebook:
+
+\li <a href="../demos/Genetrank.ipynb">Jupyter notebook file</a>
+\li  \htmlinclude SBL/Genetrank/jupyter.html
+
 
 \sbl_end_package_user_manual{Genetrank}
 */
