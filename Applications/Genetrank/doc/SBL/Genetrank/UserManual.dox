@@ -340,8 +340,10 @@ matrix.
 <p><b> Gene set \eql{X} and target set \eql{P}.</b>
 The Sources and Targets files are lists of protein identifiers, one per line. 
 
+Example: 5 sources used \cite sales2021gene
 \include data/proteins-sources-5-entries.in
 
+Example: 51 sources used \cite sales2021gene
 \include data/proteins-targets-apoptosis-51-entries.in
 
 <p><b> Markov models and hit scores..</b>
@@ -352,7 +354,8 @@ We compute hit  scores (Def. \ref def-hit-score) using the C++ \latex{\marmote} 
 For a given restart rate, we output a csv file containing the scores
 \eql{\scoredir{x}{p}} and \eql{\scoredir{p}{x}} for all pairs in \eql{X \times P}.
 
-\include results/pairwise_scores--MINT-human-august2020-r0dot3.csv
+Example: results file for the whole MINT PPIN, obtained for \eql{r=0.3} -- see \cite sales2021gene
+\include results/pairwise_scores_MINT-human-august2020-r0dot3.csv
 
 <p><b> Reranked gene lists.</b>
 Our <em>final product</em> is the set of top genes defined by \latex{\genetrank}
