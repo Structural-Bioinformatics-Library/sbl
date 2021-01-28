@@ -107,7 +107,7 @@ class Genetrank_simulation_visualizations:
 
         pairwise_scores_log = pairwise_scores[['Source (Gene)', 'Target (Gene)', 'XP (logscale)', 'PX (logscale)']].sort_values(by='XP (logscale)', ascending=False)
         pairwise_scores_log.columns = ['Source', 'Target', 'XP (logscale)', 'PX (logscale)']
-        gene_radar_scatter_plot = Genetrank_gene_radar_scatter_plot(dimensions=(125, 100), logFC_logCPM_df=logFC_logCPM_df, pairwise_results_df=pairwise_scores_log, cmap=cm.get_cmap('Reds'), genes_to_save=genes_to_save, individual_file_name_format='%s/%s_score_radar.pdf'%self.output_dir)
+        gene_radar_scatter_plot = Genetrank_gene_radar_scatter_plot(dimensions=(125, 100), logFC_logCPM_df=logFC_logCPM_df, pairwise_results_df=pairwise_scores_log, cmap=cm.get_cmap('Reds'), genes_to_save=genes_to_save, individual_file_name_format=self.output_dir + '/%s_score_radar.pdf')
         gene_radar_scatter_plot.save('%s/score_radar_scatter.pdf'%self.output_dir)
         gene_radar_scatter_plot.close()
     
@@ -121,7 +121,7 @@ class Genetrank_simulation_visualizations:
 
         pairwise_ratios_log = pairwise_scores[['Source (Gene)', 'Target (Gene)', 'Ratio XP PX (logscale)', 'Ratio PX XP (logscale)']].sort_values(by='Ratio XP PX (logscale)', ascending=False)
         pairwise_ratios_log.columns = ['Source', 'Target', 'XP (logscale)', 'PX (logscale)']
-        gene_radar_scatter_plot = Genetrank_gene_radar_scatter_plot(dimensions=(125, 100), logFC_logCPM_df=logFC_logCPM_df, pairwise_results_df=pairwise_ratios_log, cmap=cm.get_cmap('Blues'), radar_y_range=(0, 1), genes_to_save=genes_to_save, individual_file_name_format='%s/%s_ratio_radar.pdf'%self.output_dir)
+        gene_radar_scatter_plot = Genetrank_gene_radar_scatter_plot(dimensions=(125, 100), logFC_logCPM_df=logFC_logCPM_df, pairwise_results_df=pairwise_ratios_log, cmap=cm.get_cmap('Blues'), radar_y_range=(0, 1), genes_to_save=genes_to_save, individual_file_name_format=self.output_dir + '/%s_ratio_radar.pdf')
         gene_radar_scatter_plot.save('%s/ratio_radar_scatter.pdf'%self.output_dir)
         gene_radar_scatter_plot.close()
 
