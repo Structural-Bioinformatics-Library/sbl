@@ -451,7 +451,6 @@ class Genetrank_simulation:
     ## Calculate the hit probabilities for the given direction
     def calculate_hit_probabilities_for_direction(self, direction):
         assert direction in ['XP', 'PX'], 'Invalid direction %s' % direction
-        assert self.verify_generation_successful_for_direction(direction), 'Did not find expected Markov Chain files. Previous step probably failed.'
         iodir = self.simulation_input.get_iodir_for_direction(direction)
         assert os.path.exists(self.output_path + '/' + iodir), 'Output directory not found: %s' % iodir
 
