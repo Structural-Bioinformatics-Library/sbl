@@ -155,7 +155,7 @@ of the Markov chain with restart \eql{S'}. There are two cases of particular int
 \li The  construction can be used with \eql{r=0}, i.e. no restart.
 
 \li  Restart to a single vertex i.e. \eql{S' = \{ s \} }. In that case, we
-abuse the notation writing \eql{M^{r}_{s}} instead of \eql{M^{r}_{\{s\}}}.
+plainly use the notation \eql{M^{r}_{s}}.
 
 \li  The construction can also be used without any absorbing state.
   In that case, the random walk proceeds until its co-called 
