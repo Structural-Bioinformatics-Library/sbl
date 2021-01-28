@@ -434,5 +434,13 @@ To use this package, proceed as follows:
 
 \li Use these executables and the python scripts as indicated in the Jupyter notebook
 
+\section sec-genetrank-using-jupyter   Jupyter demo
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+See the following jupyter notebook:
+
+
+
 \sbl_end_package_user_manual{Genetrank}
 */
