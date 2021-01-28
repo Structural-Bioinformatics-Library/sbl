@@ -335,7 +335,7 @@ NB: These interactions are bidirectional ie give rise to arcs in both
 directions, whence two non null entries in the Markov chain transition
 matrix.
 
-\include data/MINT-human-august2020--first-20-lines.in
+\include data/MINT-human-august2020-first-20-lines.in
 
 <p><b> Gene set \eql{X} and target set \eql{P}.</b>
 The Sources and Targets files are lists of protein identifiers, one per line. 
@@ -385,7 +385,7 @@ The radar plots are obtained using this file and the reranked gene list file.
 \sbl_end_fig
 
 
-\section sec-genetrank-using Using geNEtRank
+\section sec-genetrank-using Using Genetrank
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 The package proves two executables compiled from C++ programs, and
@@ -422,9 +422,11 @@ As noticed above, Markov models rely on the C++ \latex{\marmote} library
 
 To use this package, proceed as follows:
 
-\li  <a HREF="https://sbl.inria.fr/getting-the-sbl/"> cloning the SBL</a>
+\li  <a HREF="https://sbl.inria.fr/getting-the-sbl/"> Clone the SBL</a>
 
-\li Use the executables and the python scripts: see the Jupyter notebook
+\li Compile the executable  \latex{\sblgenetrankmatrix} and \latex{\sblgenetrankproba}
+
+\li Use these executables and the python scripts as indicated in the Jupyter notebook
 
 \sbl_end_package_user_manual{Genetrank}
 */
