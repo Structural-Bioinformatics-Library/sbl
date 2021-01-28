@@ -66,7 +66,7 @@ class Genetrank_gene_radar:
     ## Create the plot
     def plot(self):
         # Create spokes with labels + add dashed value lines
-        self.ax.set_thetagrids(list(map(self.radians_to_degrees, self.angles)), labels=self.target_results.index, fontsize=3, color='lightgray')
+        self.ax.set_thetagrids(list(map(self.radians_to_degrees, self.angles)), labels=self.target_results.index, fontsize=2, color='lightgray')
         self.ax.grid(linestyle='--')
         self.ax.set_axisbelow(True) # ???
 
