@@ -38,6 +38,7 @@ parser.add_argument("-o", "--odir", dest="odir_main", metavar="DIR", default="."
 parser.add_argument("-r", "--restart-proba", dest="restart_proba", metavar="N", nargs="+", type=float,  default=[0.3], help="Restart proba for the markov chain", required=True)
 
 parser.add_argument('-f', '--logFC_logCPM', dest='logFC_logCPM_file', metavar='FILE', default=None, help='The file containing the tab-separated information of logFC + logCPM for each gene')
+parser.add_argument('--validated_sources', dest='validated_sources', metavar='[Protein_id]', nargs='+', type=str, default=None, help='List of validated genes to get individual radar plots for')
 
 parser.add_argument("-T", "--time-to-hit", dest="time_to_hit", action="store_true", default=False, help="Compute average hitting times")
 
@@ -54,7 +55,7 @@ parser.add_argument("-d", "--dry", dest="dry", action="store_true", default=Fals
 
 args = parser.parse_args()
 
-app = Genetrank_application(args.odir_main, directions=args.sym_mode, steps=args.steps, logFC_logCPM_file=args.logFC_logCPM_file)
+app = Genetrank_application(args.odir_main, directions=args.sym_mode, steps=args.steps, logFC_logCPM_file=args.logFC_logCPM_file, validated_sources=args.validated_sources)
 
 # Define inputs
 app.add_ppin_file(args.ifn_ppi_graph)

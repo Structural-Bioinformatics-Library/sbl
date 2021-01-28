@@ -98,7 +98,7 @@ class Genetrank_simulation_visualizations:
             gene_radar.save('%s/%s.pdf' % (self.output_dir, output_file_name))
 
     ## Generate a gene score radar scatter plot
-    def generate_gene_score_radar_scatter_plot(self, logFC_logCPM_file: str):
+    def generate_gene_score_radar_scatter_plot(self, logFC_logCPM_file: str, genes_to_save: [str]=None):
         pairwise_scores = self.simulation.results.get_scores_by_gene_and_protein()
         pairwise_scores.replace([np.inf, -np.inf], np.nan)
         pairwise_scores.dropna(inplace=True)
@@ -107,12 +107,12 @@ class Genetrank_simulation_visualizations:
 
         pairwise_scores_log = pairwise_scores[['Source (Gene)', 'Target (Gene)', 'XP (logscale)', 'PX (logscale)']].sort_values(by='XP (logscale)', ascending=False)
         pairwise_scores_log.columns = ['Source', 'Target', 'XP (logscale)', 'PX (logscale)']
-        gene_radar_scatter_plot = Genetrank_gene_radar_scatter_plot(dimensions=(125, 100), logFC_logCPM_df=logFC_logCPM_df, pairwise_results_df=pairwise_scores_log, cmap=cm.get_cmap('Reds'))
+        gene_radar_scatter_plot = Genetrank_gene_radar_scatter_plot(dimensions=(125, 100), logFC_logCPM_df=logFC_logCPM_df, pairwise_results_df=pairwise_scores_log, cmap=cm.get_cmap('Reds'), genes_to_save=genes_to_save)
         gene_radar_scatter_plot.save('%s/score_radar_scatter.pdf'%self.output_dir)
         gene_radar_scatter_plot.close()
     
     ## Generate a gene ratio radar scatter plot
-    def generate_gene_ratio_radar_scatter_plot(self, logFC_logCPM_file: str):
+    def generate_gene_ratio_radar_scatter_plot(self, logFC_logCPM_file: str, genes_to_save: [str]=None):
         pairwise_scores = self.simulation.results.get_scores_by_gene_and_protein()
         pairwise_scores.replace([np.inf, -np.inf], np.nan)
         pairwise_scores.dropna(inplace=True)
@@ -121,7 +121,7 @@ class Genetrank_simulation_visualizations:
 
         pairwise_ratios_log = pairwise_scores[['Source (Gene)', 'Target (Gene)', 'Ratio XP PX (logscale)', 'Ratio PX XP (logscale)']].sort_values(by='Ratio XP PX (logscale)', ascending=False)
         pairwise_ratios_log.columns = ['Source', 'Target', 'XP (logscale)', 'PX (logscale)']
-        gene_radar_scatter_plot = Genetrank_gene_radar_scatter_plot(dimensions=(125, 100), logFC_logCPM_df=logFC_logCPM_df, pairwise_results_df=pairwise_ratios_log, cmap=cm.get_cmap('Blues'), radar_y_range=(0, 1))
+        gene_radar_scatter_plot = Genetrank_gene_radar_scatter_plot(dimensions=(125, 100), logFC_logCPM_df=logFC_logCPM_df, pairwise_results_df=pairwise_ratios_log, cmap=cm.get_cmap('Blues'), radar_y_range=(0, 1), genes_to_save=genes_to_save)
         gene_radar_scatter_plot.save('%s/ratio_radar_scatter.pdf'%self.output_dir)
         gene_radar_scatter_plot.close()
 

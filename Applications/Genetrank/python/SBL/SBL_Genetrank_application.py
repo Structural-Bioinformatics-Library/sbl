@@ -26,7 +26,7 @@ class Genetrank_application:
     ## @{
 
     ## Default constructor
-    def __init__(self, output_directory, directions=['XP', 'PX'], steps=[1, 2, 3, 4], logFC_logCPM_file=None):
+    def __init__(self, output_directory, directions=['XP', 'PX'], steps=[1, 2, 3, 4], logFC_logCPM_file=None, validated_sources=None):
         self.output_directory = output_directory
         if not os.path.exists(self.output_directory):
             cmd = 'mkdir -p %s' % output_directory
@@ -42,6 +42,8 @@ class Genetrank_application:
         self.restart_probabilities = []
 
         self.logFC_logCPM_file = logFC_logCPM_file
+
+        self.validated_sources = validated_sources
 
         self.inputs = []
         self.simulations = []
@@ -185,11 +187,11 @@ class Genetrank_application:
     def generate_gene_score_radar_scatter_plots(self):
         for simulation in self.simulations:
             simulation_visualizations = Genetrank_simulation_visualizations(simulation)
-            simulation_visualizations.generate_gene_score_radar_scatter_plot(self.logFC_logCPM_file)
+            simulation_visualizations.generate_gene_score_radar_scatter_plot(self.logFC_logCPM_file, genes_to_save=self.validated_sources)
     
     def generate_gene_ratio_radar_scatter_plots(self):
         for simulation in self.simulations:
             simulation_visualizations = Genetrank_simulation_visualizations(simulation)
-            simulation_visualizations.generate_gene_ratio_radar_scatter_plot(self.logFC_logCPM_file)
+            simulation_visualizations.generate_gene_ratio_radar_scatter_plot(self.logFC_logCPM_file, genes_to_save=self.validated_sources)
     
     ## @}
