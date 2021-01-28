@@ -355,7 +355,7 @@ For a given restart rate, we output a csv file containing the scores
 \eql{\scoredir{x}{p}} and \eql{\scoredir{p}{x}} for all pairs in \eql{X \times P}.
 
 Example: results file for the whole MINT PPIN, obtained for \eql{r=0.3} -- see \cite sales2021gene
-\include results/pairwise_scores_MINT-human-august2020-r0dot3.csv
+\include pairwise_scores_MINT-human-august2020-r0dot3_first10lines.csv
 
 <p><b> Reranked gene lists.</b>
 Our <em>final product</em> is the set of top genes defined by \latex{\genetrank}
