@@ -335,13 +335,14 @@ NB: These interactions are bidirectional ie give rise to arcs in both
 directions, whence two non null entries in the Markov chain transition
 matrix.
 
-\tored{Example file: demos/data/MINT.in}
-
+\include data/MINT-human-august2020--first-20-lines.in
 
 <p><b> Gene set \eql{X} and target set \eql{P}.</b>
 The Sources and Targets files are lists of protein identifiers, one per line. 
 
-\tored{Example files: demos/data/proteins-sources-ucancer-top-320-entries.in \& demos/data/proteins-targets-apoptosis-49-entries.in}
+\include data/proteins-sources-5-entries.in
+
+\include data/proteins-targets-apoptosis-51-entries.in
 
 <p><b> Markov models and hit scores..</b>
 
@@ -351,7 +352,7 @@ We compute hit  scores (Def. \ref def-hit-score) using the C++ \latex{\marmote} 
 For a given restart rate, we output a csv file containing the scores
 \eql{\scoredir{x}{p}} and \eql{\scoredir{p}{x}} for all pairs in \eql{X \times P}.
 
-\tored{Examples files: demos/data/Cell\_Fate\_Demo/r0.30/pairwise\_scores.csv}
+\include results/pairwise_scores--MINT-human-august2020-r0dot3.csv
 
 <p><b> Reranked gene lists.</b>
 Our <em>final product</em> is the set of top genes defined by \latex{\genetrank}
