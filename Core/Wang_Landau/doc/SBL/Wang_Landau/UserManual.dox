@@ -25,8 +25,8 @@ stochastic adaptive algorithm targeting two primary goals
 
 Recent improvements target in particular the random walk used by Wang-Landau.
 This package presents these improvements
-\cite  chevallier2020wang-landau , as
-described in the twin paper \cite chevallieryyygeneric .
+\cite  chevallier2020wang-landau.
+
 
 \subsection sec-WL-int-DoS Algorithm to compute Density of  States
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}

@@ -18,15 +18,28 @@ namespace SBL
   {
    
 
-    template <class SampleRep, class SampleWeight, class VertexContainer, class EdgeContainer>
-    class T_Transition_graph_traits_standard;
+    template <class SampleRep, class SampleWeight, class VertexContainer, class EdgeContainer>  class T_Transition_graph_traits_standard;
 
+<<<<<<< HEAD
+/**
+   \sbl_add_package_main_class{SBL::CSB::Transition_graph_traits, T_Transition_graph_traits_standard, TG representation with explicit storage of the saddles as vertices of the TG,
+   
+   \details A std TG traits means that minima and saddles are explicitely represented as vertices of the graph so
+   that each transition state yields two edges to the connected minina.
+   
+   \tparam SampleRep
+   \tparam  SampleWeight
+   \tparam VertexContainer
+   \tparam EdgeContainer
+}
+*/
+=======
     //! Standard means that the vertices are the minima and transitions, and the edges link minima to transitions    
     //! Note that all methods are static -- no member data
+>>>>>>> origin/develop
     template <class SampleRep, class SampleWeight, class VertexContainer = boost::vecS, class EdgeContainer = boost::vecS>
     class T_Transition_graph_traits_standard
     {
-
     public:
 
       typedef SampleRep       Sample_rep;
@@ -56,10 +69,8 @@ namespace SBL
 	  }
 	};
 
-      typedef boost::property<boost::vertex_name_t, Vertex_property_base, SampleRep>Vertex_property;
-
+      typedef boost::property<boost::vertex_name_t, Vertex_property_base, SampleRep> Vertex_property;
       typedef boost::adjacency_list<EdgeContainer, VertexContainer, boost::undirectedS, Vertex_property>   Graph;
-
       typedef boost::graph_traits<Graph>                                                             Graph_traits;
       typedef typename Graph_traits::vertex_descriptor                                               Vertex;
       typedef typename Graph_traits::vertex_descriptor                                               Minimum;
@@ -72,20 +83,25 @@ namespace SBL
       typedef boost::filter_iterator<Is_minimum, Minima_iterator_base>                               Minima_iterator;
       typedef typename Graph_traits::vertex_iterator                                                 Transition_states_iterator_base;
       typedef boost::filter_iterator<Is_transition_state, Transition_states_iterator_base>           Transition_states_iterator;
-
       typedef typename Graph_traits::adjacency_iterator                                              Incident_transition_states_iterator;
 
       static inline Minimum add_minimum(Graph& G);
       static inline Minimum add_minimum(SampleRep& sample, Graph& G);
+      static inline bool remove_minimum(Minimum u, Graph& G);
+      static inline unsigned num_minima(Graph& G);
 
       static inline std::pair<Transition_state, bool> add_transition_state(Minimum u, Minimum v, Graph& G);
       static inline std::pair<Transition_state, bool> add_transition_state(Minimum u, Minimum v, SampleRep& sample, Graph& G);
+<<<<<<< HEAD
+=======
 
       static inline unsigned num_minima(Graph& G);
       static inline unsigned num_transition_states(Graph& G);
 
       static inline bool remove_minimum(Minimum u, Graph& G);
+>>>>>>> origin/develop
       static inline bool remove_transition_state(Transition_state t, Graph& G);
+      static inline unsigned num_transition_states(Graph& G);
 
       static inline const SampleWeight& get_weight(Graph& G, Minimum u);
       static inline void set_weight(Graph& G, Minimum u, const SampleWeight& w);
@@ -100,7 +116,6 @@ namespace SBL
       static inline std::pair<Incident_transition_states_iterator, Incident_transition_states_iterator> transition_states(Minimum u, Graph& G);
 
       static inline bool is_minimum(Vertex u, Graph& G);
-
     };//end class T_Transition_graph_traits_standard
 
     //Implementation

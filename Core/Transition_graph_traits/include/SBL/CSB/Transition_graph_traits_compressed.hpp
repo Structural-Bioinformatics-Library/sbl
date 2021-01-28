@@ -17,7 +17,22 @@ namespace SBL
     class T_Transition_graph_traits_compressed;
     
     //! Compressed means that vertices are the minima and edges are the transitions
+<<<<<<< HEAD
+/**
+   \sbl_add_package_main_class{SBL::CSB::Transition_graph_traits, T_Transition_graph_traits_compressed, TG representation without explicit storage  of the transitions as vertices of the TG,
+   
+   \details A std TG traits means that minima and saddles are explicitely represented as vertices of the graph so    that each transition state yields two edges to the connected minina.
+   
+   \tparam SampleRep
+   \tparam  SampleWeight
+   \tparam VertexContainer
+   \tparam EdgeContainer
+}
+*/
+
+=======
     //! Note that all methods are static -- no member data
+>>>>>>> origin/develop
     template <class SampleRep, class SampleWeight, class VertexContainer = boost::vecS, class EdgeContainer = boost::vecS>
     class T_Transition_graph_traits_compressed
     {
@@ -46,15 +61,21 @@ namespace SBL
 
       static inline Minimum add_minimum(Graph& G);
       static inline Minimum add_minimum(SampleRep& sample, Graph& G);
+      static inline void remove_minimum(Minimum u, Graph& G);
+      static inline unsigned num_minima(Graph& G);
 
       static inline std::pair<Transition_state, bool> add_transition_state(Minimum u, Minimum v, Graph& G);
       static inline std::pair<Transition_state, bool> add_transition_state(Minimum u, Minimum v, SampleRep& sample, Graph& G);
+<<<<<<< HEAD
+=======
 
       static inline unsigned num_minima(Graph& G);
       static inline unsigned num_transition_states(Graph& G);
 
       static inline void remove_minimum(Minimum u, Graph& G);
+>>>>>>> origin/develop
       static inline void remove_transition_state(Transition_state t, Graph& G);
+      static inline unsigned num_transition_states(Graph& G);
 
       static inline const SampleWeight& get_weight(Graph& G, Minimum u);
       static inline void set_weight(Graph& G, Minimum u, const SampleWeight& w);
