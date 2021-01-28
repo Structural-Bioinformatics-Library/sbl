@@ -118,7 +118,7 @@ class Genetrank_gene_radar_scatter_plot:
     ## @{
 
     ## Default constructor
-    def __init__(self, dimensions, logFC_logCPM_df, pairwise_results_df, cmap, radar_y_range=None, genes_to_save=None):
+    def __init__(self, dimensions, logFC_logCPM_df, pairwise_results_df, cmap, radar_y_range=None, genes_to_save=None, individual_file_name_format=None):
         self.dimensions = dimensions
         self.figure = plt.figure(figsize=dimensions)
 
@@ -146,7 +146,7 @@ class Genetrank_gene_radar_scatter_plot:
         self.norm = self.get_norm()
 
         plt.colorbar(cm.ScalarMappable(norm=self.norm, cmap=self.cmap), ax=self.ax)
-        self.plot_radars(radar_y_range=radar_y_range, genes_to_save=genes_to_save)
+        self.plot_radars(radar_y_range=radar_y_range, genes_to_save=genes_to_save, file_name_format=individual_file_name_format)
 
     ## @}
     ## \name Internal Methods
@@ -193,7 +193,7 @@ class Genetrank_gene_radar_scatter_plot:
     ## @{
 
     ## Produce the scatter plot of the gene radars as markers
-    def plot_radars(self, radar_y_range=None, genes_to_save=None):
+    def plot_radars(self, radar_y_range=None, genes_to_save=None, file_name_format=None):
         for gene, target_scores in self.pairwise_results_df.groupby('Source'):
             try:
                 gene_logFC = self.logFC_logCPM_df.loc[gene, 'logFC']
@@ -212,7 +212,7 @@ class Genetrank_gene_radar_scatter_plot:
 
             if genes_to_save is not None and gene in genes_to_save:
                 extent = subax.get_window_extent().transformed(self.figure.dpi_scale_trans.inverted())
-                self.figure.savefig('%s_radar.pdf' % gene, bbox_inches=extent.expanded(2, 2))
+                self.figure.savefig(file_name_format % gene, bbox_inches=extent.expanded(2, 2))
 
     ## Save the gene radar scatter plot to a file
     def save(self, outputfile_name='gene_radar_scatter_plot.pdf', format='pdf'):
