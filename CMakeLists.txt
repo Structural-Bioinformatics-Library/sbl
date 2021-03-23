@@ -292,6 +292,7 @@ if ( SBL_APPLICATIONS )
 #include CMakeLists.txt
 foreach(dir ${APPLICATIONS_DIR})
   file(GLOB REL_DIR RELATIVE "${dir}/src" "${dir}/src/*")
+  message(${dir})
   if(EXISTS ${dir}/src/${REL_DIR}/CMakeLists.txt) 
       add_subdirectory(${dir}/src/${REL_DIR})
     endif()
