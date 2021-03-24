@@ -61,7 +61,7 @@ if(SBL_INSTALL)
   file(GLOB SBL_CORE_CONFIGURED_PACKAGES RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/Core" "${CMAKE_CURRENT_SOURCE_DIR}/Core/*")
 
   #--------------------------------------------------------------------#
-  # install Core
+  # install Core: spec of the destination for the components (include, src, doc, exaples, demos, python)
   #--------------------------------------------------------------------#
   foreach(dir ${SBL_CORE_CONFIGURED_PACKAGES})
     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/include) 
@@ -149,6 +149,7 @@ if(SBL_INSTALL)
     
   endforeach()
   #install in python3.4
+  # for cpack -devel: knows the component python belongs to devel
   if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/python) 
     install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/python/SBL DESTINATION ${PYTHON_INCLUDE_PREFIX} COMPONENT devel)
   endif()
@@ -229,7 +230,7 @@ if(SBL_DOWNLOAD_PROGRAMS_LINUX OR SBL_DOWNLOAD_PROGRAMS_MACOS)
 endif()
 
 #-----------------------------------------------------------------------#
-#                            Generation of tar.gz, zip, rpm for the moment#
+# cpack section: generation of tar.gz, zip, rpm for the moment#
 #-----------------------------------------------------------------------#
 
 include(InstallRequiredSystemLibraries)
@@ -238,19 +239,34 @@ if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/VERSION)
 else()
    set(CPACK_PACKAGE_VERSION "1.0.0")
 endif()
-set(CPACK_PACKAGE_NAME "sbl")
+
+set(CPACK_PACKAGE_NAME "sbl") # package name, used below
+
 set(CPACK_PACKAGE_VENDOR "Inria")
 set(CPACK_PACKAGE_URL "https://sbl.inria.fr")
 set(CPACK_PACKAGE_DESCRIPTION "The Structurual Bioinformatics Library by Inria")
 set(CPACK_PACKAGE_SUMMARY "C++ header-only API for structural bioinformatics.")
+
+# Nb: nameing of cpack commands: cpack_debian_XXX_package_depends
+# Nb: the mapping is defined by the install() above
+
+# debian/rpm: dependencies for package PACKNAME-XXX ie sbl-devel
 set(CPACK_DEBIAN_DEVEL_PACKAGE_DEPENDS "libboost-dev, libcgal-dev, libgmp-dev, libmpfr-dev, libeigen3-dev, seqan-dev, librapidxml-dev, gromacs-dev, lp-solve, coinor-libipopt-dev, libflann-dev")
 set(CPACK_RPM_DEVEL_PACKAGE_REQUIRES "boost-devel, CGAL-devel, gmp-devel, mpfr-devel, eigen3-devel, seqan-devel, rapidxml-devel, gromacs-devel, lpsolve, coin-or-Ipopt-devel, flann-devel")
-set(CPACK_DEBIAN_DOC_PACKAGE_DEPENDS "sbl-devel")
+
+# debian/rpm: dependency for sbl-doc
+set(CPACK_DEBIAN_DOC_PACKAGE_DEPENDS "sbl-devel") # the doc requires sbl-devel created by the 2 commands above
 set(CPACK_RPM_DOC_PACKAGE_REQUIRES "sbl-devel")
+
+# debian/rpm: dependency for sbl-apps
 set(CPACK_DEBIAN_APPS_PACKAGE_DEPENDS "sbl-devel")
 set(CPACK_RPM_APPS_PACKAGE_REQUIRES "sbl-devel")
+
+# debian/rpm: dependency for sbl-scripts
 set(CPACK_DEBIAN_SCRIPTS_PACKAGE_DEPENDS "sbl-apps")
-set(CPACK_RPM_SCRIPTS_PACKAGE_REQUIRES "sbl-apps")
+set(CPACK_RPM_SCRIPTS_PACKAGE_REQUIRES "sbl-apps")  # creates sbl-scripts 
+
+# xfc todo: move into Info section above
 set(CPACK_PACKAGE_GROUP "Development/Tools/Other")
 set(CPACK_PACKAGE_CONTACT "sbl-contact@inria.fr")
 
@@ -259,6 +275,7 @@ set(CPACK_PACKAGE_CONTACT "sbl-contact@inria.fr")
 set(CPACK_DEBIAN_ARCHIVE_TYPE "gnutar")
 
 set(CPACK_GENERATOR "RPM" "DEB" "ZIP" "TGZ")
+
 set(CPACK_RPM_COMPONENT_INSTALL ON)
 
 include(CPack) 
