@@ -24,7 +24,7 @@ import matplotlib.pyplot as plt
 def rot_matrix(angle):
 
     theta = (angle/180.) * numpy.pi
-    return numpy.array([[numpy.cos(theta), -numpy.sin(theta)], 
+    return numpy.array([[numpy.cos(theta), -numpy.sin(theta)],
                         [numpy.sin(theta),  numpy.cos(theta)]])
 
 
@@ -34,10 +34,10 @@ class Project:
         self.options = options
         self.ifn_points = "" # file
         self.ifd = "./"        # directory
-        
+
     def gauss_data(self, xx, yy, angle, N):
         ori = (0,0)
-        
+
         m = 100 #4
         cov =  [[m, 0], [0, m/4]] # covariance matrix
 
@@ -52,7 +52,7 @@ class Project:
 
     def one_distance(self, d):
         N = int(self.options.N)
-                                     
+
         Art = self.gauss_data(-d, d, 45, N)
         Brt = self.gauss_data(-d, -d, -45, N)
         Crt = self.gauss_data(0, d/2., 0, N)
@@ -63,7 +63,7 @@ class Project:
         fig = plt.figure()
         fig.suptitle(str, fontweight='bold')
 
-        plt.plot(Art[0], Art[1], 'r--', Brt[0], Brt[1], 'g*', Crt[0], Crt[1], 'b^', 
+        plt.plot(Art[0], Art[1], 'r--', Brt[0], Brt[1], 'g*', Crt[0], Crt[1], 'b^',
                  Drt[0], Drt[1], 'ro', Ert[0], Ert[1], 'go')
 
         plt.axis('equal')
@@ -88,7 +88,7 @@ class Project:
 
         self.ifn_points = ofname_txt # possibly analyzed
         self.idn = odn
-        
+
         #pdb.set_trace()
         ofname_png = "points-N%d-d%d.png" % (N,d)
         plt.savefig(ofname_png)
@@ -100,10 +100,10 @@ class Project:
         # 0 .. N-1
         #pdb.set_trace()
         points = open(idn + "/" + ifn_pts).readlines()
-        print "Num pts read:",len(points)
+        print("Num pts read:",len(points))
 
         cmd = "./clust.exe --points-file %s/%s -o%s --num-neighbors %s --persistence-threshold %s --split-basins --report-MSW-as-txt" % (idn,idn,ifn_pts,self.options.k,self.options.p)
-        print "Executing...",cmd
+        print("Executing...",cmd)
         #pdb.set_trace()
         os.system(cmd)
 
@@ -118,14 +118,13 @@ class Project:
         zz = []
         fp = open("points-with-colors.txt", "w")
         num_clusts = 0
-        for file in os.popen(cmd).readlines(): 
+        for file in os.popen(cmd).readlines():
             num_clusts += 1
             # first grab the index of the cluster
             rem = re_clust_index.search(file)
             if not rem:
                 sys.exit("index not found")
             cluster_index = int(rem.group(1))
-            #print "file and index", file.rstrip(),"--",index
 
             # one line : index of 1 point in this cluster
             lines = open(file.rstrip()).readlines()
@@ -138,12 +137,12 @@ class Project:
                 zz.append(num_clusts)#cluster_index)
                 fp.write( ("%s %s %s\n" % (words[1],words[2],cluster_index)))
 
-        print "Num clusters:",num_clusts
+        print("Num clusters:",num_clusts)
         fp.close()
         #plt.scatter(xx,yy,c=zz)
         #plt.show()
 
-        ##    
+        ##
         ##plot  "points_96" using 2:3, "points_401" using 2:3
 
 
@@ -161,12 +160,12 @@ class Project:
 
 
     def run(self):
-        
+
         if self.options.d and self.options.N:
-            print "Generating data with %s and %s" % (self.options.d, self.options.N)
+            print("Generating data with %s and %s" % (self.options.d, self.options.N))
             d = float(self.options.d)
             self.one_distance(d)
-            
+
         # if self.idn and self.ifn_points:
         #     self.analyze(self.idn, self.ifn_points)
         # elif self.options.idn and self.options.ifn_points:

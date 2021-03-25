@@ -89,7 +89,7 @@ class SBL_package:
         rem = tmp_re.search( fname )
 
         if not rem:
-            print fname
+            print(fname)
             sys.exit("Error, exiting")
         return "%s/%s" % (rem.group(1), rem.group(2))
 
@@ -107,21 +107,21 @@ class SBL_packages:
 
         self.packages_idcards = set()
 
-        print "+++SBL_packages:bulding database"
+        print("+++SBL_packages:bulding database")
         self.packages_core_str = self._list_all_packages("Core")
         self.packages_models_str = self._list_all_packages("Models")
         self.packages_applications_str = self._list_all_packages("Applications")
 
         str =  "Number of  packages listed in Core/Models/Applications: %d/%d/%d\n" % \
             (len(self.packages_core_str),len(self.packages_models_str),len(self.packages_applications_str))
-        print str
-        print "Number of packages whose id card were determined from user manuals:",len(self.packages_idcards)
-        print "---SBL_packages\n\n"
+        print(str)
+        print("Number of packages whose id card were determined from user manuals:",len(self.packages_idcards))
+        print("---SBL_packages\n\n")
 
     def _list_all_packages(self, dir):
         packages = []
         cmd = "ls -d %s/%s/*" % (getenv_or_die("SBL_DIR"), dir)
-        print "Executing %s" % cmd
+        print("Executing %s" % cmd)
         for dir in os.popen(cmd).readlines():
             dir = dir.rstrip()
             packages.append(dir)
@@ -130,7 +130,7 @@ class SBL_packages:
             lines = os.popen(cmd).readlines()
             if len(lines) != 1:
                 if self.options.warning:
-                    print "WARNING: could not find UserManual.dox for %s" % dir
+                    print("WARNING: could not find UserManual.dox for %s" % dir)
                 else:
                     sys.exit( ("Could not find UserManual.dox for %s" % dir) )
             else:
@@ -154,7 +154,7 @@ class SBL_packages:
                 cmd = "find %s/%s -name  %s" % (sbl, d, words[1])
                 found = found +  os.popen(cmd).readlines()
             if len(found) != 1 and not self.options.warning:
-                print "\n\nMore than one file with the same name, exiting:"
+                print("\n\nMore than one file with the same name, exiting:")
                 sys.exit( found)
 
             for fname in found:
@@ -162,7 +162,7 @@ class SBL_packages:
                 packages_found.add( pack_name )
                 # todo: use pack_name to retrieve info from self.sbl_packages
 
-        print "Summary for this request:"
+        print("Summary for this request:")
         print("Num files processed: ",len(files))
         print("Packages used:", len(packages_found), packages_found)
         return packages_found
@@ -255,7 +255,7 @@ class CPP_file_processor:
         #include "Structural_motifs_conformations_traits.hpp"
         self.include_loc_re = re.compile(r'#include "([\d\w_-]+.[\w]+)"')
 
-        #print "processing this one ",fname
+        #print("processing this one ",fname)
         fp = open(fname, "r")
         lines = fp.readlines()
 
@@ -268,8 +268,8 @@ class CPP_file_processor:
             if nloc_rem:
                 tmp = nloc_rem.group(2)
             elif loc_rem:
-                #print "here",line
-                #print loc_rem.group(1)
+                #print("here",line)
+                #print(loc_rem.group(1))
                 tmp = loc_rem.group(1)
 
             if tmp == "": continue
@@ -305,7 +305,7 @@ class SBL_packages_dependencies:
     # To process a list of packages: collect all cpp files, and call the function process_cpp_files()
     def process_packages(self, lpackages):
         lines = open(lpackages).readlines()
-        print "Processing the following pacakges:",lines
+        print("Processing the following pacakges:",lines)
         cpp_found = []
         py_found = []
         for line in lines:
@@ -325,7 +325,7 @@ class SBL_packages_dependencies:
         py_packs = py_proc.process_py_files(py_found)
 
         # Final list of pacakge used, from cpp and py files
-        print lines
+        print(lines)
         print("\n\nFinal list of packages used, from cpp and py files")
         all_packs = py_packs.union(cpp_packs)
         print(len(all_packs), all_packs)
@@ -349,7 +349,7 @@ class SBL_packages_dependencies:
 
     def run(self):
 
-        print "+++SBL_packages_dependencies:starting analysis"
+        print("+++SBL_packages_dependencies:starting analysis")
         if self.options.ifname:
 
             cpp_proc = CPP_file_processor(self.options)
@@ -364,7 +364,7 @@ class SBL_packages_dependencies:
         elif self.options.packages:
             self.process_packages(  self.options.packages )
 
-        print "---SBL_packages_dependencies\n"
+        print("---SBL_packages_dependencies\n")
 
 # main
 #i################################################################################
