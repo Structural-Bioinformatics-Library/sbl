@@ -18,7 +18,7 @@ namespace SBL
     
     //! Compressed means that vertices are the minima and edges are the transitions
 /**
-   \sbl_add_package_main_class{SBL::CSB::Transition_graph_traits, T_Transition_graph_traits_compressed, TG representation without explicit storage  of the transitions as vertices of the TG,
+   \sbl_add_package_main_class{Transition_graph_traits, T_Transition_graph_traits_compressed, TG representation without explicit storage  of the transitions as vertices of the TG,
    
    \details A std TG traits means that minima and saddles are explicitely represented as vertices of the graph so    that each transition state yields two edges to the connected minina.
    

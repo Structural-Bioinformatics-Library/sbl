@@ -21,7 +21,7 @@ namespace SBL
     template <class SampleRep, class SampleWeight, class VertexContainer, class EdgeContainer>  class T_Transition_graph_traits_standard;
 
 /**
-   \sbl_add_package_main_class{SBL::CSB::Transition_graph_traits, T_Transition_graph_traits_standard, TG representation with explicit storage of the saddles as vertices of the TG,
+   \sbl_add_package_main_class{Transition_graph_traits, T_Transition_graph_traits_standard, TG representation with explicit storage of the saddles as vertices of the TG,
    
    \details A std TG traits means that minima and saddles are explicitely represented as vertices of the graph so
    that each transition state yields two edges to the connected minina.
