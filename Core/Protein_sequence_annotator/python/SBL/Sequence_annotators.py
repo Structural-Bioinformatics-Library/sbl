@@ -6,31 +6,31 @@ All rights reserved.
 This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
 Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
 to use this file for non-commercial research purposes only.
-This file remains at your institution and is not published, distributed, 
+This file remains at your institution and is not published, distributed,
 or otherwise transferred or made available to other than institution employees
 and students involved in research under your supervision.
 
-NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE.
 PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
 
-This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
-Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+This file is provided "as is" and user undertakes to use the file on its own and entire liability.
+Any express or implied warranties, including, but not limited to, the implied warranties of merchantability
 and fitness for a particular purpose are disclaimed.
 
-You should have received a copy of the license along with SBL (see LICENSE.txt). 
+You should have received a copy of the license along with SBL (see LICENSE.txt).
 If not, see <http://sbl.inria.fr/license>
 
-Author(s)     : Romain Tetley <romaintetley@gmail.com> 
+Author(s)     : Romain Tetley <romaintetley@gmail.com>
                 Frederic Cazals <Frederic.Cazals@inria.fr>
 """
 
 
 #A small package to implement annotated sequences.
 #Sequence annotations are described here: http://www.uniprot.org/help/sequence_annotation
-#Most ot the annotations have not yet been added to the list, they will be soon. 
+#Most ot the annotations have not yet been added to the list, they will be soon.
 
 import re  #regular expressions
-import string 
+import string
 import sys #misc system
 import os
 import random
@@ -49,7 +49,7 @@ class Feature:
     def __init__(self, feature_key, aa_range, description = ""):
 
         if feature_key not in self.__default_feature_keys__:
-            print "Error: unknown feature key, accepted feature keys are: %s" % ",".join(self.__default_feature_keys__)
+            print("Error: unknown feature key, accepted feature keys are: %s" % ",".join(self.__default_feature_keys__))
             exit(0)
 
         self.feature_key = feature_key
@@ -59,7 +59,7 @@ class Feature:
     def size(self):
         begin, end = aa_range
         return end - begin
-      
+
 ##\sbl_add_package_main_class{Protein_sequence_annotator, SBL::Sequence_annotators::Annotated_sequence,
 ##  Undefined.,
 ##  \details Undefined.
@@ -97,11 +97,11 @@ class Phobius_annotator:
     __standard_descriptions__ = {"CYTOPLASMIC" : "Cyto", "NON CYTOPLASMIC" : "Non-cyto", "N-REGION" : "N", "H-REGION" : "H", "C-REGION" : "C", "" : ""}
 
     def __init__(self):
-        
+
         #Check that Phobius is installed
         phobius_path = self.__which_exec__('phobius.pl')
         if(not phobius_path):
-            print "Phobius not found in path, searching standard environment variables..."
+            print("Phobius not found in path, searching standard environment variables...")
             SBL.get_env_or_die("PHOBIUS_PATH")
             phobius_path = "$PHOBIUS_PATH/phobius.pl"
 
@@ -124,7 +124,7 @@ class Phobius_annotator:
         phobius_file = NamedTemporaryFile(suffix='.phobius')#delete=False)
 
         #The phobius command
-        phobius_cmd = "%s %s &> %s" % (self.__phobius__, fasta_file.name, phobius_file.name) 
+        phobius_cmd = "%s %s &> %s" % (self.__phobius__, fasta_file.name, phobius_file.name)
 
         #Write the temporary fasta file
         fasta_file.write(">%s\n%s\n" % (annotated_sequence.name, annotated_sequence.fasta_seq))
@@ -149,5 +149,5 @@ class Phobius_annotator:
 
         #The phobius temp file is removed on closure
         phobius_file.close()
-        #Don't forget to remove the fasta tmp file 
+        #Don't forget to remove the fasta tmp file
         os.remove(fasta_file.name)

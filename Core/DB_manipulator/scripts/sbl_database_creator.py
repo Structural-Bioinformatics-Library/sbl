@@ -10,7 +10,7 @@ import sys #misc system
 def create_UNIPROT_db(uniprot_dir, output_path):
 
     #a dictionary to convert the Uniprot feature keys to acceptable inputs for the SBL annotations
-    feature_key_dict = {"initiator methionine" : "IMethionine", 
+    feature_key_dict = {"initiator methionine" : "IMethionine",
                         "signal peptide" : "SPeptide",
                         "transit peptide" : "TPeptide",
                         "propeptide" : "Propeptide",
@@ -64,7 +64,7 @@ def create_UNIPROT_db(uniprot_dir, output_path):
     for event, element in parser:
         #load an entry
         if element.tag=="{http://uniprot.org/uniprot}entry":
-            #we only want the NCBI id, the fasta sequence and the uniprot accession code 
+            #we only want the NCBI id, the fasta sequence and the uniprot accession code
             organism = element.find("{http://uniprot.org/uniprot}organism")
             accession = element.find("{http://uniprot.org/uniprot}accession").text
             if(organism.find("{http://uniprot.org/uniprot}dbReference").attrib['type'] <> 'NCBI Taxonomy'): continue
@@ -88,7 +88,7 @@ def create_UNIPROT_db(uniprot_dir, output_path):
                 if('description' in feature.attrib):
                     description = feature.attrib['description']
                     description = description.replace("\'", "")
-                
+
                 #get the location
                 location = feature.find("{http://uniprot.org/uniprot}location")
                 if(location.find("{http://uniprot.org/uniprot}begin") <> None):
@@ -135,7 +135,7 @@ def create_NCBI_db(ncbi_dir, output_path):
             ncbi_tree[taxid][1] = parent
             ncbi_tree[taxid][2] = rank
 
-    print "Inserting values in table"
+    print("Inserting values in table")
     #connect to the DB
     conn = sqlite3.connect("%s/ncbi.db" % output_path)
     cursor = conn.cursor()
@@ -152,7 +152,7 @@ def create_NCBI_db(ncbi_dir, output_path):
     cursor.execute("CREATE INDEX parent_on_ncbi_tree ON ncbi_tree(parent);")
     conn.commit()
     conn.close()
-        
+
 parser = OptionParser()
 
 # connect to the given data base

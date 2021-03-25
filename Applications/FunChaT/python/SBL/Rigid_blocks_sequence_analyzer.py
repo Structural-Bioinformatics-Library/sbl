@@ -6,26 +6,26 @@ All rights reserved.
 This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
 Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
 to use this file for non-commercial research purposes only.
-This file remains at your institution and is not published, distributed, 
+This file remains at your institution and is not published, distributed,
 or otherwise transferred or made available to other than institution employees
 and students involved in research under your supervision.
 
-NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE.
 PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
 
-This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
-Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+This file is provided "as is" and user undertakes to use the file on its own and entire liability.
+Any express or implied warranties, including, but not limited to, the implied warranties of merchantability
 and fitness for a particular purpose are disclaimed.
 
-You should have received a copy of the license along with SBL (see LICENSE.txt). 
+You should have received a copy of the license along with SBL (see LICENSE.txt).
 If not, see <http://sbl.inria.fr/license>
 
-Author(s)     : Romain Tetley <romaintetley@gmail.com> 
+Author(s)     : Romain Tetley <romaintetley@gmail.com>
                 Frederic Cazals <Frederic.Cazals@inria.fr>
 """
 
 import re  #regular expressions
-import string 
+import string
 import sys #misc system
 import os
 import numpy
@@ -88,14 +88,14 @@ class Structure_map:
         self.__fasta__ = fasta
         self.__motif_residues__ = dict()
         self.__range__ = fasta_range
-        
+
     def add_residue(self, resid, resname, domain, r_threshold):
 
         #The residue has already been added
         if resid in self.__motif_residues__:
             name, domain, threshold = self.__motif_residues__[resid]
 
-            #Check if the new threshold is better, and update 
+            #Check if the new threshold is better, and update
             if r_threshold < threshold:
                 self.__motif_residues__[resid] = (name, domain, r_threshold)
 
@@ -115,7 +115,7 @@ class Structure_map:
         return sorted(recorded_resids)
 
     #Build the string for the alignments
-    def create_formatted_string(self, threshold, domains):        
+    def create_formatted_string(self, threshold, domains):
 
         partner_string = ""
         resids = []
@@ -126,12 +126,12 @@ class Structure_map:
         #If there aren't any, return the empty string
         if not resids:
             return ""
-        
+
         #The full chain represented as resids
-        full_chain = range(self.__range__[0], self.__range__[1]) 
+        full_chain = range(self.__range__[0], self.__range__[1])
 
         for resid in full_chain:
-            #if the resid is in the recovered set, add it to the string 
+            #if the resid is in the recovered set, add it to the string
             if resid in resids:
                 name, domain, threshold = self.__motif_residues__[resid]
                 partner_string += name
@@ -189,7 +189,7 @@ class Sequence_analyzer:
         #parse the fasta file
         if fasta_file_path:
             self.__parse_fasta_file__(fasta_file_path)
-        
+
         #get the rigid blocks data
         self.__get_data__()
 
@@ -217,19 +217,19 @@ class Sequence_analyzer:
 
                 #The current sequence doesn't have a name!
                 if not name:
-                    print "Fasta formatting error: please provide a name and a resid range for each sequence..."
+                    print("Fasta formatting error: please provide a name and a resid range for each sequence...")
                     exit(0)
 
                 #Duplicate name!
                 if name in self.__partner_names__:
-                    print "Fasta formatting error: multiple occurences for %s..." % name
+                    print("Fasta formatting error: multiple occurences for %s..." % name)
                     exit(0)
 
                 #add the fasta sequence (with the corresponding name as index)
                 self.__partner_names__.add(name)
                 self.__structures__[name] = Structure_map(name, self.__ranges__[name], line)
                 self.__fasta__[name] = line
-                    
+
                 name = ""
 
         fasta_file.close()
@@ -268,10 +268,10 @@ class Sequence_analyzer:
         elements = PALSE_DS_manipulator.convert_listoflists_to_list(data_base.get_all_elements_from_database("*"))
         if len(elements) == 3:
             return
-        
+
         # Get the full alignment lRMSD
         reference_lrmsd = PALSE_DS_manipulator.convert_listoflists_to_list(data_base.get_all_data_values_from_database("reference_lrmsd", float))
-        # Load the motifs 
+        # Load the motifs
         persistent_motifs = PALSE_DS_manipulator.convert_listoflists_to_list(data_base.get_all_elements_from_database("persistent_motif"))
 
         for pm in persistent_motifs:
@@ -281,19 +281,19 @@ class Sequence_analyzer:
             residues_two = data_base.get_all_elements_from_root("second_motif_atoms/coordinates/item/atom[atom_name='CA']", pm) #("second_motif_atoms/item", pm)
             self.__add_residues_to_structure__(data_base, residues_one, struct_one, ratio)
             self.__add_residues_to_structure__(data_base, residues_two, struct_two, ratio)
-            
+
     def __dump_results__(self, results, dump_filename):
 
         dump_file = open(dump_filename, "w")
         for hit in results:
             dump_file.write("%s\n" % hit.accession)
-            
+
     def __parse_pre_processed_hmms__(self, hmm_filename):
         hmm = HMM()
         hmm.parse(hmm_filename)
         return hmm
 
-    def run_plain_HMM(self, bootstrap_iterations=0): 
+    def run_plain_HMM(self, bootstrap_iterations=0):
 
         #first get the involved partners
         involved_partners = []
@@ -311,7 +311,7 @@ class Sequence_analyzer:
 
         self.__post_processing__(hmm, sequences, bootstrap_iterations, "_plain_HMM")
 
-    def run_step_two(self, threshold, post_processing=True, domains=["ALL"], bootstrap_iterations=0): 
+    def run_step_two(self, threshold, post_processing=True, domains=["ALL"], bootstrap_iterations=0):
 
         #first get the involved partners
         sequences = dict()
@@ -325,10 +325,10 @@ class Sequence_analyzer:
 
         #if there aren't any exit
         if not involved_partners:
-            print "Couldn't find a set of motifs with the corresponding criterion (%s, %s)" % (threshold, ",".join(domains))
+            print("Couldn't find a set of motifs with the corresponding criterion (%s, %s)" % (threshold, ",".join(domains)))
             sys.exit(0)
 
-        #otherwise create a signature for the HMM and run it 
+        #otherwise create a signature for the HMM and run it
         signature = "_".join(involved_partners)
         hmm = HMM("%s" % (signature), sequences, self.__uniprot_fasta_dir__, self.__output_directory__, self.__aligner__, self.__num_cores__)
         hmm.run()
@@ -345,10 +345,10 @@ class Sequence_analyzer:
         #Get class II candidates which have an e value below 0.01
         cIIf = Class_II_E_value_filter(0.01)
         class_II_hits = hits_manager.get_filtered_hits(cIIf)
-            
+
         #we need a dictionary of e_values
         e_values_dict = dict()
-        
+
         #Do the specified amount of iterations
         for i in range(0, bootstrap_iterations):
 
@@ -364,12 +364,12 @@ class Sequence_analyzer:
                 if accession not in self.__processed_hits__:
                     #store the current hit
                     self.__processed_hits__[accession] = hit
-                    
-                #if the current species is unrepresented, add its sequence for the bootstrap procedure    
+
+                #if the current species is unrepresented, add its sequence for the bootstrap procedure
                 if name not in sequences:
                     sequences[name] = seq.fasta_seq
                     e_values_dict[name] = e_value
-                        
+
                 #if we have a better candidate for the current species (better e-value)
                 #change its current sequence
                 elif e_value < e_values_dict[name]:
@@ -415,23 +415,23 @@ class Sequence_analyzer:
 
         chordata_cIIf = Chordata_Class_II_hit_filter()
         cIIf = Class_II_hit_filter()
-        
+
         all_hits = hits_manager.get_hits()
         chordata_class_II_hits = hits_manager.get_filtered_hits(chordata_cIIf)
-        class_II_hits = hits_manager.get_filtered_hits(cIIf) 
+        class_II_hits = hits_manager.get_filtered_hits(cIIf)
 
         for hit in all_hits:
-            if hit.accession not in self.__processed_hits__: 
+            if hit.accession not in self.__processed_hits__:
                 self.__processed_hits__[hit.accession] = hit
             self.__all_hits__.add(hit)
-            
+
         for hit in chordata_class_II_hits:
             self.__ccII_hits__.add(hit)
 
         for hit in class_II_hits:
             self.__cII_hits__.add(hit)
 
-        
+
         if self.__output_directory__:
             self.__dump_results__(self.__all_hits__, "%s/sbl-FunChaT-all_hits%s.txt" % (self.__output_directory__, suffix))
             self.__dump_results__(self.__ccII_hits__, "%s/sbl-FunChaT-filtered_hits_chordata_cII%s.txt" % (self.__output_directory__, suffix))
@@ -444,10 +444,9 @@ class Sequence_analyzer:
 
     def __post_processing__(self, hmm, sequences, bootstrap_iterations, added_suffix=""):
 
-        
+
         hits_manager = Hits_manager(hmm.get_results_with_e_value(10), self.__uniprot_dir__, self.__ncbi_dir__, self.__num_cores__)
         self.__save_hits__(hits_manager, added_suffix)
-        
+
         if bootstrap_iterations:
             self.__bootstrap__(hmm.signature, hits_manager, sequences, bootstrap_iterations, added_suffix)
-        

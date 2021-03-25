@@ -32,4 +32,4 @@ else:
         taxid = uni.get_ncbi_taxid(accession)
         name = ncbi.get_name(taxid)
         rank = ncbi.get_rank(taxid)
-        print "Prot: %s, Rank: %s, Name: %s" % (accession, rank, name)
+        print("Prot: %s, Rank: %s, Name: %s" % (accession, rank, name))

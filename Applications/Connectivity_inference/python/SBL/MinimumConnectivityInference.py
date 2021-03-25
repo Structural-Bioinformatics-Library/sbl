@@ -9,25 +9,25 @@ All rights reserved.
 This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
 Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
 to use this file for non-commercial research purposes only.
-This file remains at your institution and is not published, distributed, 
+This file remains at your institution and is not published, distributed,
 or otherwise transferred or made available to other than institution employees
 and students involved in research under your supervision.
 
-NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE.
 PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
 
-This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
-Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+This file is provided "as is" and user undertakes to use the file on its own and entire liability.
+Any express or implied warranties, including, but not limited to, the implied warranties of merchantability
 and fitness for a particular purpose are disclaimed.
 
-You should have received a copy of the license along with SBL (see LICENSE.txt). 
+You should have received a copy of the license along with SBL (see LICENSE.txt).
 If not, see <http://sbl.inria.fr/license>
 
-Author(s)     : Deepesh Agarwal <ag.deepesh@gmail.com> 
+Author(s)     : Deepesh Agarwal <ag.deepesh@gmail.com>
                 Coudert David <David.Coudert@inria.fr>
                 Molle-caillouet Christelle <Christelle.Molle-Caillouet@inria.fr>
                 Frederic Cazals <Frederic.Cazals@inria.fr>
-              
+
 """
 """
 Minimum Connectivity Inference
@@ -299,7 +299,7 @@ def compare_solution_sets(A, B):
         if len(sx) != len(sx.intersection(sy)):
             return False
     return True
-        
+
 
 
 #===============================================================================
@@ -504,7 +504,7 @@ def MCI_MILP(complexes, G=None, weight=None, max_degree=None, algorithm='flow',
     G, weight = __check__entries__(complexes, G, weight, max_degree)
     known_solutions = [] if known_solutions is None else sorted(known_solutions)
     N = G.order()
-    
+
     # We initialize the MILP
     if solver is None:
         mcc = MixedIntegerLinearProgram(maximization=False)
@@ -524,7 +524,7 @@ def MCI_MILP(complexes, G=None, weight=None, max_degree=None, algorithm='flow',
         # corresponding edges with global edges.
         for C in my_complexes:
             H = G.subgraph(my_complexes[C])
-            
+
             # Each edge distributes a potential of 1 to its end vertices
             for u,v in H.edge_iterator(labels=None):
                 mcc.add_constraint( f[C,u,v] + f[C,v,u] == y[C,_e_(u,v)] )
@@ -546,7 +546,7 @@ def MCI_MILP(complexes, G=None, weight=None, max_degree=None, algorithm='flow',
         for C in my_complexes:
             H = G.subgraph(my_complexes[C])
             source = H.random_vertex()
-    
+
             for u in H.vertex_iterator():
                 # Flow conservation constraints in S
                 tmp = (-(H.order()-1)) if u==source else 1
@@ -588,13 +588,13 @@ def MCI_MILP(complexes, G=None, weight=None, max_degree=None, algorithm='flow',
             sol = sorted( [_e_(u,v) for u,v in G.edge_iterator(labels=None) if yy[_e_(u,v)]==1] )
             cost = sum( [weight[e]*yy[e] for e in sol] ) # The solver can make rounding errors, not Sage!
             if verbose:
-                print 'Solution',len(res),' with cost',cost,':'+__list_of_edges_to_string__(sol)
+                print('Solution',len(res),' with cost',cost,':'+__list_of_edges_to_string__(sol))
 
             if algorithm in ['mad', 'flow']:
                 res.append((cost,sol,cputime()-tt))
                 break
             else: # We want to enumerate solutions
-                if opt > cost: 
+                if opt > cost:
                     opt = cost
                 if cost <= opt+optimality_gap:
                     res.append((cost,sol,cputime()-tt))
@@ -606,7 +606,7 @@ def MCI_MILP(complexes, G=None, weight=None, max_degree=None, algorithm='flow',
 
         except MIPSolverException:
             if not res and verbose:
-                print 'No solution found (infeasible problem).'
+                print('No solution found (infeasible problem).')
             break
 
     del mcc
@@ -686,7 +686,7 @@ def MCI_MILP_all_with_decomposition(complexes, solver=None, verbose=True):
         # The method is useless for this set of complexes
         return MCI_MILP(complexes, algorithm='flow_all', solver=solver, verbose=False)
     elif verbose:
-        print 'Identical vertices:',sorted(list(Sidem))
+        print('Identical vertices:',sorted(list(Sidem)))
 
     # We construct the 2 distincts sets
     comp = {}
@@ -703,7 +703,7 @@ def MCI_MILP_all_with_decomposition(complexes, solver=None, verbose=True):
     opt = +Infinity
     new_vertex = 'O_o  '+str(Sidem)  # a unique identifier
     for A,B in Permutations(['A','B']):
-        
+
         # We compute all the solutions of comp[A]
         VA = get_vertices_from_complexes(comp[A])
         res_A = MCI_MILP_all_with_decomposition(comp[A], solver=solver, verbose=verbose)
@@ -714,7 +714,7 @@ def MCI_MILP_all_with_decomposition(complexes, solver=None, verbose=True):
             comp_tmp[C].add(new_vertex)
         res_B = MCI_MILP_all_with_decomposition(comp_tmp, solver=solver, verbose=verbose)
         if verbose:
-            print len(res_A),'and',len(res_B),'blocks for building solutions.'
+            print(len(res_A),'and',len(res_B),'blocks for building solutions.')
 
         # We combine the solutions
         for sol in res_B:
@@ -725,7 +725,7 @@ def MCI_MILP_all_with_decomposition(complexes, solver=None, verbose=True):
             NO = G.neighbors(new_vertex)
             G.delete_vertex(new_vertex)
             E = G.edges(labels=None)
-            
+
             # For all possible manner of connecting the edges between 'O_o' and
             # vertices of comp[B] to vertices of comp[A]
             Z = list(VA)*len(NO)
@@ -748,10 +748,10 @@ def MCI_MILP_all_with_decomposition(complexes, solver=None, verbose=True):
                     else:
                         j += 1
         if verbose:
-            print 'Current count:',i,'solutions and',j,'rejected.'
+            print('Current count:',i,'solutions and',j,'rejected.')
 
     if verbose:
-        print i,'solutions have been constructed, and',j,'have been rejected.'
+        print(i,'solutions have been constructed, and',j,'have been rejected.')
 
     # It remains to remove possibly duplicated solutions
     res = sorted(res)
@@ -761,7 +761,7 @@ def MCI_MILP_all_with_decomposition(complexes, solver=None, verbose=True):
             if sol != res2[-1]:
                 res2.append(sol)
         if verbose:
-            print len(res)-len(res2),'duplicated solutions.'
+            print(len(res)-len(res2),'duplicated solutions.')
         res = res2
 
     # It is possible to double check with the MILP formulation if we are missing
@@ -770,7 +770,7 @@ def MCI_MILP_all_with_decomposition(complexes, solver=None, verbose=True):
     # res = MCI_MILP(complexes, algorithm='flow_all', known_solutions=res, verbose=True)
 
     if verbose:
-        print 'Final number of solutions:',len(res)
+        print('Final number of solutions:',len(res))
     return res
 
 
@@ -784,7 +784,7 @@ def MCI_MILP_all_with_decomposition(complexes, solver=None, verbose=True):
 '''
 def MCI_Greedy(complexes, G=None, verbose=False):
     """
-    Greedy algorithm for the MCI problem. 
+    Greedy algorithm for the MCI problem.
 
     The implementation uses a priority queue (heapdict) for the edges and
     Union-Find data structures (DisjointSet) per complexe.
@@ -803,7 +803,7 @@ def MCI_Greedy(complexes, G=None, verbose=False):
     OUTPUT:
 
     A triple (cost, list of edges, computation time).
- 
+
     """
     tt = cputime()
     G,_ = __check__entries__(complexes, G=G)
@@ -862,7 +862,7 @@ def MCI_Greedy(complexes, G=None, verbose=False):
 #===============================================================================
 
 def exp_MILP(input_filename, output_filename=None, verbose=True):
-    print "exp_MILP"
+    print("exp_MILP")
     complexes = read_complexes_from_file(input_filename)
     #res_Greedy = MCI_Greedy(complexes, verbose=verbose)
     #pretty_print_solutions(complexes, [res_Greedy], input_filename, out_filename=None if output_filename is None else output_filename+'-Greedy', algorithm='Greedy')
