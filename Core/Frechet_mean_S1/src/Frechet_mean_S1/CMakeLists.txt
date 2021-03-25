@@ -7,6 +7,7 @@ set(SBL_USE_LIBS CGAL MPFR GMP Boost)
 set(SBL_USE_OPT_LIBS MPFI)
 
 find_package(SBL)
+find_package(Thread)
 if(SBL_FOUND)
   include(${SBL_USE_FILE})
 
