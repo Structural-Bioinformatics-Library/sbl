@@ -144,7 +144,9 @@ if(SBL_INSTALL)
 
     file(GLOB SBL_PYTHON_SCRIPTS RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/scripts" "${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/scripts/*py")
     foreach(f ${SBL_PYTHON_SCRIPTS})
-      install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/scripts/${f} DESTINATION bin PERMISSIONS OWNER_EXECUTE GROUP_EXECUTE WORLD_EXECUTE COMPONENT scripts)
+      # xfc: changed install(FILES into install(PROGRAMS
+      #install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/scripts/${f} DESTINATION bin PERMISSIONS OWNER_EXECUTE GROUP_EXECUTE WORLD_EXECUTE COMPONENT scripts)
+      install(PROGRAMS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/scripts/${f} DESTINATION bin PERMISSIONS OWNER_EXECUTE GROUP_EXECUTE WORLD_EXECUTE COMPONENT scripts)
     endforeach()
     
   endforeach()
@@ -216,7 +218,8 @@ if(SBL_DOWNLOAD_PROGRAMS_LINUX OR SBL_DOWNLOAD_PROGRAMS_MACOS)
     string(REPLACE ".tgz" "" application_dir ${application_archive})
 
     #Write a cmake file for downloading and untar the archive
-    file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/download_${application_archive}.cmake "file(DOWNLOAD \"http://sbl.inria.fr/applications/${application_archive}\" \"${CMAKE_CURRENT_BINARY_DIR}/${application_archive}\")\n execute_process(COMMAND ${CMAKE_COMMAND} -E tar xzf \"${CMAKE_CURRENT_BINARY_DIR}/${application_archive}\")\n file(GLOB sbl_programs \"${CMAKE_CURRENT_BINARY_DIR}/${application_dir}/*\")\n foreach(sbl_program ${sbl_programs})\n install(FILES ${sbl_program} DESTINATION bin)\n endforeach()")
+    # xfc: replacted install(FILES by install(PROGRAMS
+    file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/download_${application_archive}.cmake "file(DOWNLOAD \"http://sbl.inria.fr/applications/${application_archive}\" \"${CMAKE_CURRENT_BINARY_DIR}/${application_archive}\")\n execute_process(COMMAND ${CMAKE_COMMAND} -E tar xzf \"${CMAKE_CURRENT_BINARY_DIR}/${application_archive}\")\n file(GLOB sbl_programs \"${CMAKE_CURRENT_BINARY_DIR}/${application_dir}/*\")\n foreach(sbl_program ${sbl_programs})\n install(PROGRAMS ${sbl_program} DESTINATION bin)\n endforeach()")
     
     #Add the commands
     add_custom_command(OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/${application_archive}" COMMAND ${CMAKE_COMMAND} -P ${CMAKE_CURRENT_BINARY_DIR}/download_${application_archive}.cmake COMMENT "Downloading ${application_archive}")
