@@ -297,7 +297,7 @@ sbl-clusters-display.py -f points-N200-d50.txt -c sbl-cluster-MTB-euclid__cluste
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 See the following jupyter notebook:
-\li <a href="../demos/Cluster_engines.ipynb">Jupyter notebook file</a>
+\li <a href="../demos/Cluster_engines/Cluster_engines.ipynb">Jupyter notebook file</a>
 \li  \htmlinclude SBL/Cluster_engines/jupyter.html
 
 \sbl_end_package_user_manual{Cluster_engines}
