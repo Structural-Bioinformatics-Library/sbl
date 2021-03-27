@@ -343,11 +343,12 @@ Package_name/src
 Package_name/python
 Package_name/python/SBL
 Package_name/scripts
+Package_name/demos/Package_name
+Package_name/demos/Package_name/data
+Package_name/examples/Package_name
+Package_name/tests/Package_name
 Package_name/prod
-Package_name/demos
-Package_name/demos/data
 \endverbatim
-
 
 
 It is recommended to used these directories as follows:
@@ -382,10 +383,15 @@ together with the executables, into  $SBL_DIR_INSTALL/bin
 convenient to run large scale experiments / have been used to write
 (a) publication(s) accompanying the package.
 
-\li Package_name/demos: directory containing data files, which are used to
-run tests.
+\li Package_name/demos/Package_name: directory containing data files for demos, and possibly
+demo scripts.
 Examples from the documentation are run from this directory, assuming an access
 to the various executables and python scripts.
+
+\li Package_name/examples/Package_name: example programs / scripts, illustrating features and/or 
+functionalities of the package.
+
+\li Package_name/tests/Package_name: (ideally) units tests for the package.
 
 \section contributor-demos Demos and jupyter  notebooks
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
