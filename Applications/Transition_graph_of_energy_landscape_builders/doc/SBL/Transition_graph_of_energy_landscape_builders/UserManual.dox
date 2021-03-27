@@ -491,7 +491,7 @@ sbl-energy-landscape-analysis-graph-star.exe, defined in the package
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 See the following jupyter notebook:
-\li <a href="../demos/Transition_graph_of_energy_landscape_builders.ipynb">Jupyter notebook file</a>
+\li <a href="../demos/Transition_graph_of_energy_landscape_builders/Transition_graph_of_energy_landscape_builders.ipynb">Jupyter notebook file</a>
 \li  \htmlinclude SBL/Transition_graph_of_energy_landscape_builders/jupyter.html
 
 
