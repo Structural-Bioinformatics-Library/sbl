@@ -581,7 +581,7 @@ The following  options, each called twice i.e. once for each graph, are used to 
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 See the following jupyter notebook:
-\li <a href="../demos/Earth_mover_distance.ipynb">Jupyter notebook file</a>
+\li <a href="../demos/Earth_mover_distance/Earth_mover_distance.ipynb">Jupyter notebook file</a>
 \li  \htmlinclude SBL/Earth_mover_distance/jupyter.html
 
 

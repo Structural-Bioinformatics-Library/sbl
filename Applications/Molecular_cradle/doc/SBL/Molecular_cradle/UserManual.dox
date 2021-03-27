@@ -499,7 +499,7 @@ environment variable. The executables are \latex{\sblrmsdcombconf},
 
 See the following jupyter notebook:
 
-\li <a href="../demos/Molecular_cradle.ipynb">Jupyter notebook file</a>
+\li <a href="../demos/Molecular_cradle/Molecular_cradle.ipynb">Jupyter notebook file</a>
 \li  \htmlinclude SBL/Molecular_cradle/jupyter.html
 
 
