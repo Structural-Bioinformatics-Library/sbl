@@ -1,4 +1,4 @@
-#! /usr/bin/python
+#! /usr/bin/python3
 
 # A script to instantiate the SQLite3 versions of the Uniprot and Ncbi databases
 

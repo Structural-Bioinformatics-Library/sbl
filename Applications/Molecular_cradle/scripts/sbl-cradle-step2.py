@@ -1,6 +1,6 @@
-#!/usr/bin/python3
+#!/usr/bin/python33
 
-#python3 ./sbl-cradle-step2.py  -d ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/cradle_step1/PDB/ -s ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/cradle_step2/spec_files/ -c ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/cradle-input-structures.csv -sf ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/cradle-chain-instance-to-state-map.csv 
+#python33 ./sbl-cradle-step2.py  -d ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/cradle_step1/PDB/ -s ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/cradle_step2/spec_files/ -c ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/cradle-input-structures.csv -sf ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/cradle-chain-instance-to-state-map.csv 
 
 from argparse import ArgumentParser
 import os

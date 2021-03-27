@@ -144,9 +144,9 @@ if(SBL_INSTALL)
 
     file(GLOB SBL_PYTHON_SCRIPTS RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/scripts" "${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/scripts/*py")
     foreach(f ${SBL_PYTHON_SCRIPTS})
-      # xfc: changed install(FILES into install(PROGRAMS ; added WORLD_READ
+      # xfc: changed install(FILES into install(PROGRAMS ; added OWNER_READ GROUP_READ WORLD_READ
       #install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/scripts/${f} DESTINATION bin PERMISSIONS OWNER_EXECUTE GROUP_EXECUTE WORLD_EXECUTE COMPONENT scripts)
-      install(PROGRAMS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/scripts/${f} DESTINATION bin PERMISSIONS WORLD_READ OWNER_EXECUTE GROUP_EXECUTE WORLD_EXECUTE COMPONENT scripts)
+      install(PROGRAMS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/scripts/${f} DESTINATION bin PERMISSIONS OWNER_READ GROUP_READ WORLD_READ OWNER_EXECUTE GROUP_EXECUTE WORLD_EXECUTE COMPONENT scripts)
     endforeach()
     
   endforeach()
@@ -273,8 +273,8 @@ set(CPACK_RPM_SCRIPTS_PACKAGE_REQUIRES "sbl-apps")  # creates sbl-scripts
 set(CPACK_PACKAGE_GROUP "Development/Tools/Other")
 set(CPACK_PACKAGE_CONTACT "sbl-contact@inria.fr")
 
-#the native software paxr for archiving cannot handle long file
-#name. We change it to gnutar but it is less portable
+# The native software paxr for archiving cannot handle long file names.
+# We change it to gnutar but it is less portable
 set(CPACK_DEBIAN_ARCHIVE_TYPE "gnutar")
 
 set(CPACK_GENERATOR "RPM" "DEB" "ZIP" "TGZ")

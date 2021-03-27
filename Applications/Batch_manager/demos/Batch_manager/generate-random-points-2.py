@@ -1,4 +1,4 @@
-#!/usr/bin/python
+#!/usr/bin/python3
 
 # http://docs.scipy.org/doc/numpy/reference/generated/numpy.random.multivariate_normal.html
 # http://stackoverflow.com/questions/34932499/draw-multiple-samples-using-numpy-random-multivariate-normalmean-cov-size

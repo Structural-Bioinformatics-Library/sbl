@@ -1,4 +1,4 @@
-#! /usr/bin/python3
+#! /usr/bin/python33
 
 # Copyright (c) 2008-2014 Inria Sophia Antipolis - Mediterranee (France).
 # All rights reserved.
@@ -118,4 +118,4 @@ ren.render_pairwise_comparison_one_aligner(computer.get_res_triples()[0])
 # pass all as aligner
 #render_aggregate_scatter_plot(computer.get_res_triples())
 
-# ../python/sbl-structural-motifs-computer.py -i fatcat2003 -f fatcat2003/fatcat2003-small.txt
+# ../python3/sbl-structural-motifs-computer.py -i fatcat2003 -f fatcat2003/fatcat2003-small.txt

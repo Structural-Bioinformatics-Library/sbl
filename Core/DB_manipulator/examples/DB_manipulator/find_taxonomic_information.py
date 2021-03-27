@@ -1,4 +1,4 @@
-#! /usr/bin/python
+#! /usr/bin/python3
 
 # Example code for the DB_manipulators package.
 # Parses an input file and returns the species to the corresponding accession codes

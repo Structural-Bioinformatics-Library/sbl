@@ -3,8 +3,8 @@ import re  #regular expressions
 import sys #misc system
 import os
 import pandas as pd
-import shutil #python 3
-#import distutils.spawn #python 2
+import shutil #python3 3
+#import distutils.spawn #python3 2
 from os.path import expanduser # Accessing environment variable
 from multiprocessing import Pool
 import itertools

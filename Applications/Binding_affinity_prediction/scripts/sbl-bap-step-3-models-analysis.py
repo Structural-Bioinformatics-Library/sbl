@@ -1,7 +1,7 @@
 #\sbl_add_program_to_Applications{sbl-bap-step-3-models-analysis.py, Builds, evaluates and ranks statistical models from a set of variables. , Binding_affinity_prediction}
 
 
-#! /usr/bin/python
+#! /usr/bin/python3
 from __future__ import division
 
 import sys

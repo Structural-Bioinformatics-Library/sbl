@@ -1,4 +1,4 @@
-#!/usr/bin/python3
+#!/usr/bin/python33
 
 from SBL import WL_Boltzmann_example as wlbe
 

@@ -1,4 +1,4 @@
-#!/usr/bin/python3
+#!/usr/bin/python33
 
 from optparse import OptionParser
 import sys
@@ -12,7 +12,7 @@ import csv
 import pylab
 import pdb
 import subprocess
-import shutil # python 3 only
+import shutil # python3 3 only
 
 from SBL import WL_ATM_plot
 

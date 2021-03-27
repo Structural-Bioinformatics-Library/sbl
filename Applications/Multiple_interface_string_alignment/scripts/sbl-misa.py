@@ -1,4 +1,4 @@
-#!/usr/bin/python3
+#!/usr/bin/python33
 from argparse import ArgumentParser
 import os
 from SBL import Multiple_interface_string_alignment as MISA

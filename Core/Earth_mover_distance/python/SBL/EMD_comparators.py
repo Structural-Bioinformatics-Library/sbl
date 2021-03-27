@@ -2,7 +2,7 @@ import re  #regular expressions
 import sys #misc system
 import os
 import pdb
-import shutil # python 3 only
+import shutil # python3 3 only
 import itertools
 
 import matplotlib.pyplot as plt

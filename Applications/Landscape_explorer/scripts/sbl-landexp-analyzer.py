@@ -1,4 +1,4 @@
-#! /usr/bin/python
+#! /usr/bin/python3
 
 #Script running all the analysis that you ever wanted about energy landscapes
 

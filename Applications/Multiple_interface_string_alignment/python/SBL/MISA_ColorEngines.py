@@ -23,7 +23,7 @@ from PALSE import *
 This program contains the Color Engines. Each coloring X (for X in : SSE, BSA, Delta_ASA, B_factor) is composed from 2 classes :
 - X_coloring_parser, which computes the value of the quantity X in every residue from every chain from every MISA, and record it in self.all_coloring_values.
 self.all_coloring_values is a dictionnary organized as follows : {pdbid : {chain_name : {new_res_index:X_value},...} ,...}
-- X_color_engine , which is the color engine of a single MISA, specializing the class Default_color_engine. It will ensure the translation of a value from X to a color, as well as the legend. Any color engine should implement at least one method "apply_coloring(self, MISA)", which associates to each record from a MISA a python dictionary : {new_res_index: html_color}, and one method "create_coloring_legend(self)", which returns a string corresponding to a legend.
+- X_color_engine , which is the color engine of a single MISA, specializing the class Default_color_engine. It will ensure the translation of a value from X to a color, as well as the legend. Any color engine should implement at least one method "apply_coloring(self, MISA)", which associates to each record from a MISA a python3 dictionary : {new_res_index: html_color}, and one method "create_coloring_legend(self)", which returns a string corresponding to a legend.
 """
 ####################################################################
 ##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::Multiple_interface_string_alignment::ColorbarTools,
