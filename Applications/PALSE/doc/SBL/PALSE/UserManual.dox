@@ -524,7 +524,7 @@ to extract the following statistics:
 \li Distribution of Residue Volumes
 
 For the details, check out:
-\li <a href="../demos/PALSE.ipynb">Jupyter notebook file</a>
+\li <a href="../demos/PALSE/PALSE.ipynb">Jupyter notebook file</a>
 \li  \htmlinclude SBL/PALSE/jupyter.html
 
 \sbl_end_package_user_manual{PALSE}
