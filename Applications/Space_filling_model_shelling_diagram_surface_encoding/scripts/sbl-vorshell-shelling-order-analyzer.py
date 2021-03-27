@@ -1,3 +1,5 @@
+#! /usr/bin/python3
+
 from PALSE import *
 
 data_base = PALSE_xml_DB()

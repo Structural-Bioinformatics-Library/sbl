@@ -1,4 +1,4 @@
-#!sage -python3
+#! /usr/bin/sage -python3
 # -*- coding: utf-8 -*-
 
 """

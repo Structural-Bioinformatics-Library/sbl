@@ -1,3 +1,5 @@
+#! /usr/bin/python3
+
 #\sbl_add_program_to_Applications{sbl-bap-step-3-models-analysis.py, Builds, evaluates and ranks statistical models from a set of variables. , Binding_affinity_prediction}
 
 
@@ -23,7 +25,7 @@ from SBL import Combinations_of_variables_model_evaluation as covme
 from SBL import Binding_affinity_utils as ba_utils
 
 
-def write_results(analysis, prefix, name, feature_names):    
+def write_results(analysis, prefix, name, feature_names):
     last_best_rank = analysis.last_best_model_rank
     sorted_results = analysis.sorted_model_performances
 
@@ -40,7 +42,7 @@ def write_results(analysis, prefix, name, feature_names):
                                                   " ".join(str(x) for x in elt["median_predictions_by_order_of_magnitude"]),
                                                   " ".join(str(x) for x in elt["std_dev_predictions_by_order_of_magnitude"]),
                                                   elt["abs_error_p_value"],
-                                                  elt["correlation_p_value"]))    
+                                                  elt["correlation_p_value"]))
 
 def write_all_predictions(predictions, fname_prefix, var_names):
         fname = "%srepeated_xval__var_%s__predictions.txt" % (fname_prefix + "_",
@@ -94,7 +96,7 @@ def write_and_plot_best_models_predictions(overall_analysis,
     fig.savefig(fname_prefix + "_prediction_scatterplot.pdf", type="pdf")
     plt.close(fig)
 
-    
+
 def print_best_models_pvalues(overall_analysis, regressor, perf_measure,
                               comparison_operator, features_array,
                               affinity_array, perf_name, nb_folds,
@@ -150,7 +152,7 @@ group_filters.add_option("-i", "--inclusive-bounds", dest="inclusive_bounds",
 #                          help="Use inclusive (<=, >=) bounds on the IRMSD of a complex")
 parser.add_option_group(group_filters)
 
-group_outputs = optparse.OptionGroup(parser, "Output Data") 
+group_outputs = optparse.OptionGroup(parser, "Output Data")
 group_outputs.add_option("-o", "--output-file-prefix", dest="output_file_prefix",
                          action="store",
                          help="Prefix of the files where the results are written",
@@ -158,13 +160,13 @@ group_outputs.add_option("-o", "--output-file-prefix", dest="output_file_prefix"
 parser.add_option_group(group_outputs)
 
 #Model generation Algo parameter
-group_comp = optparse.OptionGroup(parser, "Computation Parameters") 
+group_comp = optparse.OptionGroup(parser, "Computation Parameters")
 group_comp.add_option("-n", "--nb-process", dest="nb_jobs",
                       action="store", type=int, default=1,
                       help="Number of jobs to run")
 parser.add_option_group(group_comp)
 
-group_models = optparse.OptionGroup(parser, "Model Parameters") 
+group_models = optparse.OptionGroup(parser, "Model Parameters")
 group_models.add_option("-m", "--max-order", dest="max_order",
                         action="store", type=int,
                         help="Maximum order of the models considered")
@@ -174,7 +176,7 @@ group_models.add_option("-k", "--knn", dest="knn_neighbors",
                         default=None)
 parser.add_option_group(group_models)
 
-group_eval = optparse.OptionGroup(parser, "Evaluation Parameters") 
+group_eval = optparse.OptionGroup(parser, "Evaluation Parameters")
 group_eval.add_option("-d", "--nb-folds", dest="nb_folds",
                       action="store", type=int, default=5,
                       help="Number of folds to be used by the cross-validation")
@@ -194,7 +196,7 @@ if not options.data_fpath:
     parser.error("option -f/--data-file-path is required")
 if not options.max_order:
     parser.error("option -m/--max-order is required")
-    
+
 
 #i################################################################################
 ## Globals
@@ -242,13 +244,13 @@ for entry in entries:
         # if lesser_than(irmsd, options.irmsd_lower_bound) or \
         #    greater_than(irmsd, options.irmsd_upper_bound):
         # DEBUG
-        # print("IRMSD: %s" % irmsd)        
+        # print("IRMSD: %s" % irmsd)
         if not data_filter.is_kept("irmsd", irmsd):
             # DEBUG
             # print("Filtered out")
             continue
         irmsd_list.append(irmsd)
-    
+
     for elt in entry:
         elt_type = elt.get("type")
         if first_entry:
@@ -267,7 +269,7 @@ for entry in entries:
         current_features.append(float(entry.find(feature_name).text))
     features_list.append(current_features)
     first_entry = False
-    
+
 features_array = np.array(features_list)
 affinity_array = np.array(delta_g)
 
@@ -279,7 +281,7 @@ if options.knn_neighbors is not None:
 else:
     print("Regressor: linear least-squares")
     regressor = linear_model.LinearRegression()
-    
+
 per_model_analysis = covme.Per_model_binding_affinity_analysis(
     estimator=regressor,
     X=features_array,
@@ -340,7 +342,7 @@ print_best_models_pvalues(correlation_based_overall_analysis,
                           feature_names)
 
 
-    
+
 #i################################################################################
 # Plot of error versus iRMSD for the best (correlation-wise) model
 
@@ -349,7 +351,7 @@ if irmsd_list:
     ax = fig.add_subplot(1,1,1)
     errors = correlation_based_overall_analysis.sorted_model_performances[0]["model_error_per_sample"]
     names = "+".join([feature_names[x] for x in correlation_based_overall_analysis.sorted_model_performances[0]["variable_indices"]])
-    max_x = np.ceil(max(irmsd_list)) 
+    max_x = np.ceil(max(irmsd_list))
     ax.set_xlim((0, max_x))
     ax.plot((0, max_x), (1.4, 1.4),  "k--")
     ax.plot((0, max_x), (2.8, 2.8),  "k-.")
@@ -364,6 +366,3 @@ if irmsd_list:
     fig.tight_layout()
     fig.savefig("%s_irmsd_vs_error.pdf" % options.output_file_prefix, type="pdf")
     plt.close(fig)
-
-
-
