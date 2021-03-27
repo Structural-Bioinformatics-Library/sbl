@@ -575,7 +575,7 @@ all executables are visible from one's PATH environment variable:
 
 See the following jupyter notebook:
 
-\li <a href="../demos/Multiple_interface_string_alignment.ipynb">Jupyter notebook file</a>
+\li <a href="../demos/Multiple_interface_string_alignment/Multiple_interface_string_alignment.ipynb">Jupyter notebook file</a>
 \li  \htmlinclude SBL/Multiple_interface_string_alignment/jupyter.html
 
 
