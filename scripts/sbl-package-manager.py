@@ -1,6 +1,6 @@
 #!/usr/bin/python
 
-import re  #regular expressions 
+import re  #regular expressions
 import sys #misc system
 import os
 from optparse import OptionParser
@@ -8,12 +8,11 @@ import pdb
 import time
 import subprocess
 import signal
+import glob
 
 class SBL_package_creator:
 
     def __init__(self, options):
-
-
 
         if options.package_name:
             self.package_name = options.package_name
@@ -47,13 +46,16 @@ class SBL_package_creator:
         if self.sbl in "NULL":
             sys.exit("SBL_DIR environment variable is not defined !")
 
+        # some data members to do the job
+        self.num_packages = 0
+
 #i################################################################################
 
     def getenv(self, name):
         if not(name in os.environ.keys()):
             sys.exit("%s is not defined !" % name)
         else:
-            return os.environ.get(name)       
+            return os.environ.get(name)
 
 #i################################################################################
     def list_dependencies_of_package(self, package_name):
@@ -62,16 +64,16 @@ class SBL_package_creator:
             sys.exit("Error: You have to provide a package type !")
         if self.package_type in "Models":
             sys.exit("Error: Models cannot be compiled and cannot be parsed for dependencies !")
-            
+
         package_dir = self.get_package_directory(package_name, self.package_type)
         if "Core" in self.package_type:
             package_dir = "%s/examples/%s" % (package_dir, package_name)
         elif "Applications" in self.package_type:
             package_dir = "%s/src/%s" %  (package_dir, package_name)
 
-        
+
         os.system("rm -rf build_for_dependencies")
-        os.system("mkdir -p build_for_dependencies") 
+        os.system("mkdir -p build_for_dependencies")
         os.chdir("build_for_dependencies")
         os.system("cmake %s > out 2> err" % package_dir)
 
@@ -136,7 +138,7 @@ class SBL_package_creator:
                     total_dependencies_list_models.extend(dependencies_list_models)
                     total_dependencies_list_external.extend(dependencies_list_external)
 
-                    if self.dependencies: 
+                    if self.dependencies:
 
                         if(len(dependencies_list_core) == 0 and len(dependencies_list_models) == 0 and len(dependencies_list_external) == 0):
                             print("No dependency")
@@ -187,21 +189,50 @@ class SBL_package_creator:
                     print("      %s" % module)
 
 #i################################################################################
-    def list_part_packages(self, part_name):
+
+    def check_subdir_naming_conventions(self, path, pack_name):
+        component_pack_re =  re.compile("sbl/([\w\d_-]+)/([\w\d_-]+)")
+        rem = component_pack_re.search(path)
+        if rem:
+            sbl_component = rem.group(1); sbl_pack = rem.group(2)
+            pack_loc = "%s/%s/%s" % (self.sbl, sbl_component, sbl_pack)
+            abs_subdirs = glob.glob( ("%s/*" % pack_loc) )
+            # print(abs_subdirs) # absolute paths for subdirs
+            for subdir in abs_subdirs:
+                aux = os.path.split(subdir)
+                must_exist = ""
+
+                # seeking Buried_surface_area/tests/Buried_surface_area
+                if aux[1] == "tests" or aux[1] == "examples" or aux[1] == "demos":
+                    must_exist = "%s/%s" % (subdir, pack_name)
+
+                # seeking Buried_surface_area/doc/Buried_surface_area
+                if aux[1] == "doc":
+                    must_exist = "%s/SBL/%s" % (subdir, pack_name)
+
+                if must_exist != "" and not os.path.exists(must_exist):
+                    print("Error must exist", must_exist)
+
+
+    def list_SBL_component_packages(self, part_name):
 
         find_cmd = "find %s/%s -mindepth 1 -maxdepth 1" % (self.sbl, part_name)
         for path in os.popen(find_cmd).readlines():
             path = path.replace("\n", "")
             rem_package_name = re.search(r'%s/(.+)' % part_name, path)
             if rem_package_name:
-                print(rem_package_name.group(1))
+                self.num_packages += 1
+                print("P", self.num_packages, " ", rem_package_name.group(1))
+
+            self.check_subdir_naming_conventions(path, rem_package_name.group(1))
+
             find_src_cmd = "find %s -mindepth 1 -maxdepth 2 -name \"*cpp\"" % path
             for src_path in os.popen(find_src_cmd).readlines():
                 rem_src_name = re.search(r'%s/src/(.+)\.cpp' % path, src_path)
                 if rem_src_name:
                     print("-- " + rem_src_name.group(1) + ".exe")
-                
-            
+
+
 
 
 #i################################################################################
@@ -210,7 +241,7 @@ class SBL_package_creator:
         print("\n###################")
         print("#Core packages#")
         print("###################\n")
-        self.list_part_packages("Core")
+        self.list_SBL_component_packages("Core")
 
 
 #i################################################################################
@@ -219,7 +250,7 @@ class SBL_package_creator:
         print("\n#####################")
         print("#Models packages#")
         print("#####################\n")
-        self.list_part_packages("Models")
+        self.list_SBL_component_packages("Models")
 
 
 #i################################################################################
@@ -228,7 +259,7 @@ class SBL_package_creator:
         print("\n###########################")
         print("#Applications packages#")
         print("###########################\n")
-        self.list_part_packages("Applications")
+        self.list_SBL_component_packages("Applications")
 
 
 
@@ -288,7 +319,7 @@ class SBL_package_creator:
         os.system("mv %s %s\n" % (doc_dir, new_doc_dir))
 
 
-        
+
 
 #i################################################################################
     def rename_applications_package(self):
@@ -317,65 +348,65 @@ class SBL_package_creator:
     def make_include(self, package_dir):
 
         if self.package_type not in "Applications":
-            os.system("mkdir %s/include" % package_dir) 
+            os.system("mkdir %s/include" % package_dir)
 
         if "Models" in self.package_type:
-            os.system("mkdir -p %s/include/SBL/Models" % package_dir) 
+            os.system("mkdir -p %s/include/SBL/Models" % package_dir)
 
         if "CADS" in self.package_type:
-            os.system("mkdir -p  %s/include/SBL/CADS" % package_dir) 
+            os.system("mkdir -p  %s/include/SBL/CADS" % package_dir)
         elif "GT" in self.package_type:
-            os.system("mkdir -p  %s/include/SBL/GT" % package_dir) 
+            os.system("mkdir -p  %s/include/SBL/GT" % package_dir)
         elif "CSB" in self.package_type:
-            os.system("mkdir -p  %s/include/SBL/CSB" % package_dir) 
+            os.system("mkdir -p  %s/include/SBL/CSB" % package_dir)
         elif "STATS" in self.package_type:
-            os.system("mkdir %s/include/SBL/STATS" % package_dir) 
+            os.system("mkdir %s/include/SBL/STATS" % package_dir)
         elif "IO" in self.package_type:
-            os.system("mkdir %s/include/SBL/IO" % package_dir) 
+            os.system("mkdir %s/include/SBL/IO" % package_dir)
 
 #i################################################################################
-            
+
     def make_doc(self, package_dir):
 
-        os.system("mkdir -p %s/doc/SBL/%s" % (package_dir, self.package_name)) 
+        os.system("mkdir -p %s/doc/SBL/%s" % (package_dir, self.package_name))
 
 #i################################################################################
 
     def make_tests(self, package_dir):
 
-        os.system("mkdir -p %s/tests/%s" % (package_dir, self.package_name)) 
+        os.system("mkdir -p %s/tests/%s" % (package_dir, self.package_name))
 
 #i################################################################################
 
     def make_examples(self, package_dir):
 
-        os.system("mkdir -p %s/examples/%s" % (package_dir, self.package_name)) 
+        os.system("mkdir -p %s/examples/%s" % (package_dir, self.package_name))
 
 #i################################################################################
 
     def make_sources(self, package_dir):
 
-        os.system("mkdir -p %s/src/%s" % (package_dir, self.package_name)) 
+        os.system("mkdir -p %s/src/%s" % (package_dir, self.package_name))
 
 #i################################################################################
 
     def make_plugins(self, package_dir):
 
-        os.system("mkdir %s/plugins" % package_dir) 
+        os.system("mkdir %s/plugins" % package_dir)
 
 #i################################################################################
 
     def make_demos(self, package_dir):
 
-        os.system("mkdir -p %s/demos/data" % package_dir) 
-        os.system("mkdir -p %s/demos/results" % package_dir) 
-        os.system("touch %s/demos/run_%s.txt" % (package_dir, self.package_name)) 
+        os.system("mkdir -p %s/demos/data" % package_dir)
+        os.system("mkdir -p %s/demos/results" % package_dir)
+        os.system("touch %s/demos/run_%s.txt" % (package_dir, self.package_name))
 
 #i################################################################################
 
     def make_web(self, package_dir):
 
-        os.system("mkdir %s/web" % package_dir) 
+        os.system("mkdir %s/web" % package_dir)
 
 #i################################################################################
 
@@ -386,7 +417,7 @@ class SBL_package_creator:
         if os.path.isdir(package_dir):
             sys.exit("Error: Package %s alerady existing !!!" % self.package_name)
 
-        os.system("mkdir %s" % package_dir) 
+        os.system("mkdir %s" % package_dir)
 
         if self.package_type not in "Applications":
             self.make_include(package_dir)
@@ -496,7 +527,7 @@ class SBL_package_creator:
                 exit(1)
         else:
             f.write("\\sbl_new_%s_package{%s, %s, Here you should put an abstract of your package}\n" % (typeP, self.package_name, self.authors))
-            
+
         f.write("*/\n\n")
 
         f.write("/**\n")
@@ -528,7 +559,7 @@ class SBL_package_creator:
 
         self.make_hierarchy_of_directories()
         self.prepare_documentation()
-        
+
 #i################################################################################
 
     def run(self):
