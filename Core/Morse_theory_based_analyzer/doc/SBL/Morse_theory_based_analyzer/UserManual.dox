@@ -587,7 +587,7 @@ its local minimum.
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 See the following jupyter notebook:
-\li <a href="../demos/Morse_theory_based_analyzer.ipynb">Jupyter notebook file</a>
+\li <a href="../demos/Morse_theory_based_analyzer/Morse_theory_based_analyzer.ipynb">Jupyter notebook file</a>
 \li  \htmlinclude SBL/Morse_theory_based_analyzer/jupyter.html
 
 
