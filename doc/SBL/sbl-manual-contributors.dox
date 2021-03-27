@@ -340,11 +340,9 @@ The following generic  architecture is used for all  packages:
 Package_name
 Package_name/include/SBL/{CADS, GT, CSB, IO}
 Package_name/src
-Package_name/python
 Package_name/python/SBL
 Package_name/scripts
-Package_name/demos/Package_name
-Package_name/demos/Package_name/data
+Package_name/demos/Package_name/{data, whatever}
 Package_name/examples/Package_name
 Package_name/tests/Package_name
 Package_name/prod
@@ -353,45 +351,56 @@ Package_name/prod
 
 It is recommended to used these directories as follows:
 
-\li Package_name/include/SBL/{CADS, GT, CSB, IO}: for packages from
+<p><b> Package_name/include/SBL/{CADS, GT, CSB, IO}:</b> for packages from
 the core, include files, ascribed to the following categories: CADS:
 combinatorial algorithms and data structures, GT: geometry and
 topology, CSB: computational structural biology, IO: input output.
 
-\li Package_name/src: directory hosting the source code of cpp files
+<p><b> Package_name/src:</b>
+directory hosting the source code of cpp files
 compiled and to be installed at the user's convenience.
 The directory is primarily meant for application packages, but core packages
 offering generic utilities also provide one.
 
-\li Package_name/python/SBL: optional directory meant to host package
+<p><b> Package_name/python/SBL:</b>
+ optional directory meant to host package
 specific python modules (Nb: general/generic python modules are found
 in $SBL_DIR/python/SBL). We note in passing that the directory
 $SBL_DIR/python/SBL contains a mechanism (function
 make_modules_path()) browsing all such directories, and storing them
 in one's Python path. (Nb: use the command <em>from SBL import
 xxx </em> to import the module xxx.)
-<br><b>Nb: </b> Package_name/python/SBL should be considered as an <em>include</em> directory, since the installation procedure will install it
-into $SBL_DIR_INSTALL/lib/pythonXX.YY. As a corollary,
-the directory Package_name/python is not expected to contain anything else.
 
-\li Package_name/scripts:  optional directory containing
+<br><b>Nb:</b> 
+
+\li Package_name/python/SBL should be considered as
+an <em>include</em> directory, since the installation procedure will
+install it into $SBL_DIR_INSTALL/lib/pythonXX.YY. As a corollary, the
+directory Package_name/python is not expected to contain anything
+else.
+
+<p><b> Package_name/scripts:</b>  optional directory containing
 all scripts of the package, include the python ones.
-<br><b>Nb: </b> the installation procedure will install these scripts
+
+<br><b>Nb:</b>
+\li The installation procedure will install these scripts
 together with the executables, into  $SBL_DIR_INSTALL/bin
 
-\li Package_name/prod: optional directory hosting python utilities which are
+\li The python shebang should be #!/usr/bin/python3
+
+<p><b> Package_name/prod:</b> optional directory hosting python utilities which are
 convenient to run large scale experiments / have been used to write
 (a) publication(s) accompanying the package.
 
-\li Package_name/demos/Package_name: directory containing data files for demos, and possibly
+<p><b> Package_name/demos/Package_name:</b> directory containing data files for demos, and possibly
 demo scripts.
 Examples from the documentation are run from this directory, assuming an access
 to the various executables and python scripts.
 
-\li Package_name/examples/Package_name: example programs / scripts, illustrating features and/or 
+<p><b> Package_name/examples/Package_name:</b>  example programs / scripts, illustrating features and/or 
 functionalities of the package.
 
-\li Package_name/tests/Package_name: (ideally) units tests for the package.
+<p><b>  Package_name/tests/Package_name:</b> (ideally) units tests for the package.
 
 \section contributor-demos Demos and jupyter  notebooks
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
