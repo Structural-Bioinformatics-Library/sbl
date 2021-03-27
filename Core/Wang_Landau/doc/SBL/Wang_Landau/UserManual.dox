@@ -552,7 +552,7 @@ int main(int argc, char* argv[]){
 
 See the following jupyter demos:
 
-\li <a href="../demos/Wang_Landau.ipynb">Jupyter notebook file</a>
+\li <a href="../demos/Wang_Landau/Wang_Landau.ipynb">Jupyter notebook file</a>
 \li  \htmlinclude SBL/Wang_Landau/jupyter.html
 
 

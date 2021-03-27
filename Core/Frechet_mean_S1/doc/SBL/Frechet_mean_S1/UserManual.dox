@@ -146,7 +146,7 @@ This corresponds to the two above mentionned kernels.
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 See the following jupyter notebook:
-\li <a href="../demos/Frechet_mean_S1.ipynb">Jupyter notebook file</a>
+\li <a href="../demos/Frechet_mean_S1/Frechet_mean_S1.ipynb">Jupyter notebook file</a>
 \li  \htmlinclude SBL/Frechet_mean_S1/jupyter.html
 
 \sbl_end_package_user_manual{Frechet_mean_S1}
