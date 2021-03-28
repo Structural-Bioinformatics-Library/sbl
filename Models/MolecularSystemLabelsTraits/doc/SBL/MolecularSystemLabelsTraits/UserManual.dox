@@ -214,7 +214,7 @@ specifying if necessary the template they are following (keyword
 \li (iii) by grouping the chains hierarchically (keyword
 <em>chains-hierarchy-begin</em>)
 
-\include "../demos/MolecularSystemLabelsTraits/data/1a2y-imgt-cdrs.txt"
+\include "../demos/Space_filling_model_interface_finder/data/1a2y-imgt-cdrs.txt"
 
 \subsection sec-MolecularSystemLabelsTraits-labels-coil Labels and their complement aka coil regions
 
