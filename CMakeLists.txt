@@ -6,9 +6,9 @@ if(NOT SBL_DIR)
   set(SBL_DIR ${CMAKE_CURRENT_SOURCE_DIR})
 endif()
 
-#--------------------------------------------------------------------#
-#               Checking if there is something specific to install   #
-#--------------------------------------------------------------------#
+#i################################################################################
+# Checking if there is something specific to install
+#i################################################################################
 
 if(NOT SBL_INSTALL)
   if(SBL_VMD_PLUGINS)
@@ -40,29 +40,30 @@ endif()
 # list packages in Applications
 file(GLOB SBL_APPLICATIONS_CONFIGURED_PACKAGES RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/Applications" "${CMAKE_CURRENT_SOURCE_DIR}/Applications/*")
 
-if(SBL_INSTALL)
-  #--------------------------------------------------------------------#
-  #                            Installing Documentation                #
-  #--------------------------------------------------------------------#
 
+#i################################################################################
+# Install the SBL: Documentation, Core, Applications, Models, ESBTL, Cmake
+#i################################################################################
+if(SBL_INSTALL)
+
+# Installing Documentation                
+#ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
   if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/doc) 
     install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/doc DESTINATION share COMPONENT doc)
   endif()
 
-  #--------------------------------------------------------------------#
-  #                            Installing Core                         #
-  #--------------------------------------------------------------------#
 
-
+# Installing packages from the Core   
+# install Core: spec of the destination for the components:
+# include -> devel, src -> doc, doc -> doc, examples ->doc, demos -> doc, python -> devel
+#ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
   find_package(PythonInterp)
   set(PYTHON_INCLUDE_PREFIX lib/python${PYTHON_VERSION_MAJOR}.${PYTHON_VERSION_MINOR})
 
   # list packages in Core
   file(GLOB SBL_CORE_CONFIGURED_PACKAGES RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/Core" "${CMAKE_CURRENT_SOURCE_DIR}/Core/*")
 
-  #--------------------------------------------------------------------#
-  # install Core: spec of the destination for the components (include, src, doc, exaples, demos, python)
-  #--------------------------------------------------------------------#
+
   foreach(dir ${SBL_CORE_CONFIGURED_PACKAGES})
     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/include) 
       install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/include DESTINATION . COMPONENT devel)
@@ -92,9 +93,10 @@ if(SBL_INSTALL)
     endif()
   endforeach()
 
-  #--------------------------------------------------------------------#
-  #                            Installing Models                   #
-  #--------------------------------------------------------------------#
+# Installing packages from the Models
+# install Core: spec of the destination for the components:
+# include -> devel, etc
+#ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
 
   # list packages in Models
   file(GLOB SBL_MODELS_CONFIGURED_PACKAGES RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/Models" "${CMAKE_CURRENT_SOURCE_DIR}/Models/*")
@@ -113,10 +115,11 @@ if(SBL_INSTALL)
     endif()
   endforeach()
 
-  #--------------------------------------------------------------------#
-  #                            Installing Applications             #
-  #--------------------------------------------------------------------#
-    
+
+# Installing packages from Applications
+# include -> devel, src -> doc, doc -> doc, examples ->doc, demos -> doc, python -> devel
+#ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
+
   # install Applications
   foreach(dir ${SBL_APPLICATIONS_CONFIGURED_PACKAGES})
     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/src) 
@@ -125,7 +128,6 @@ if(SBL_INSTALL)
     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/demos) 
       install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/demos DESTINATION share/doc/SBL COMPONENT doc)
     endif()
-
 
     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/doc) 
       install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/doc DESTINATION share COMPONENT doc)
@@ -148,36 +150,31 @@ if(SBL_INSTALL)
       #install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/scripts/${f} DESTINATION bin PERMISSIONS OWNER_EXECUTE GROUP_EXECUTE WORLD_EXECUTE COMPONENT scripts)
       install(PROGRAMS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/scripts/${f} DESTINATION bin PERMISSIONS OWNER_READ GROUP_READ WORLD_READ OWNER_EXECUTE GROUP_EXECUTE WORLD_EXECUTE COMPONENT scripts)
     endforeach()
-    
-  endforeach()
+  endforeach() # Appliction packages
+
   #install in python3.4
   # for cpack -devel: knows the component python belongs to devel
   if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/python) 
     install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/python/SBL DESTINATION ${PYTHON_INCLUDE_PREFIX} COMPONENT devel)
   endif()
 
-
-  #--------------------------------------------------------------------#
-  #                            Installing Third party libraries        #
-  #--------------------------------------------------------------------#
-
+# Installing Third party libraries delivered with the SBL
+#ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
   #get last version of ESBTL
   file(GLOB ESBTL_VERSIONS_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR}/Third_party_libraries/ESBTL/*")
 
   install(DIRECTORY ${ESBTL_VERSIONS_DIRECTORIES}/include DESTINATION . COMPONENT devel)
 
-  #--------------------------------------------------------------------#
-  #                            Installing CMake                        #
-  #--------------------------------------------------------------------#
 
+# Installing CMake files for developers
+#ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
   install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/cmake DESTINATION share COMPONENT devel)
 
-endif()
+endif() # if(SBL_INSTALL)
 
-#--------------------------------------------------------------------#
-#                            Installing VMD Plugins                  #
-#--------------------------------------------------------------------#
-
+#i################################################################################
+# Installing VMD Plugins
+#i################################################################################
 if ( SBL_VMD_PLUGINS )
   
   install(CODE "execute_process(COMMAND ${CMAKE_COMMAND}
@@ -201,22 +198,15 @@ if ( SBL_PYMOL_PLUGINS )
 endif()
   
 if(SBL_DOWNLOAD_PROGRAMS_LINUX)
-  
   set(DOWNLOAD_LIST "sbl-intervor-linux-64.tgz" "sbl-bif-linux-64.tgz" "sbl-ballcovor-linux-64.tgz" "sbl-vorlume-linux-64.tgz" "sbl-vorshell-bp-linux-64.tgz" "sbl-compatch-linux-64.tgz" "sbl-conf-ensemble-analysis-linux-64.tgz" "sbl-conf-ensemble-comparison-linux-64.tgz" "sbl-tg-builder-linux-64.tgz" "sbl-energy-landscape-analysis-linux-64.tgz" "sbl-energy-landscape-comparison-linux-64.tgz" "sbl-landexp-linux-64.tgz" "sbl-apurva-linux-64.tgz" "sbl-cluster-linux-64.tgz" "sbl-emd-linux-64.tgz" "sbl-quencher-linux-64.tgz" "sbl-lrmsd-linux-64.tgz" "sbl-Morse-theory-based-analyzer-linux-64.tgz" "sbl-align-point-clouds-3-linux-64.tgz" "sbl-d-family-matching-linux-64.tgz" "sbl-energy-linux-64.tgz" "sbl-coordinates-file-converter-linux-64.tgz")
-
   
 elseif(SBL_DOWNLOAD_PROGRAMS_MACOS)
-  
   set(DOWNLOAD_LIST "sbl-intervor-macos.tgz" "sbl-bif-macos.tgz" "sbl-ballcovor-macos.tgz" "sbl-vorlume-macos.tgz" "sbl-vorshell-bp-macos.tgz" "sbl-compatch-macos.tgz" "sbl-conf-ensemble-analysis-macos.tgz" "sbl-conf-ensemble-comparison-macos.tgz" "sbl-tg-builder-macos.tgz" "sbl-energy-landscape-analysis-macos.tgz" "sbl-energy-landscape-comparison-macos.tgz" "sbl-landexp-macos.tgz" "sbl-apurva-macos.tgz" "sbl-cluster-macos.tgz" "sbl-emd-macos.tgz" "sbl-lrmsd-macos.tgz" "sbl-quencher-macos.tgz" "sbl-Morse-theory-based-analyzer-macos.tgz" "sbl-align-point-clouds-3-macos.tgz" "sbl-d-family-matching-macos.tgz" "sbl-energy-macos.tgz" "sbl-coordinates-file-converter-macos.tgz")
-
 endif()
 
 if(SBL_DOWNLOAD_PROGRAMS_LINUX OR SBL_DOWNLOAD_PROGRAMS_MACOS)
-  
   foreach(application_archive ${DOWNLOAD_LIST})
-    
     string(REPLACE ".tgz" "" application_dir ${application_archive})
-
     #Write a cmake file for downloading and untar the archive
     # xfc: replacted install(FILES by install(PROGRAMS
     file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/download_${application_archive}.cmake "file(DOWNLOAD \"http://sbl.inria.fr/applications/${application_archive}\" \"${CMAKE_CURRENT_BINARY_DIR}/${application_archive}\")\n execute_process(COMMAND ${CMAKE_COMMAND} -E tar xzf \"${CMAKE_CURRENT_BINARY_DIR}/${application_archive}\")\n file(GLOB sbl_programs \"${CMAKE_CURRENT_BINARY_DIR}/${application_dir}/*\")\n foreach(sbl_program ${sbl_programs})\n install(PROGRAMS ${sbl_program} DESTINATION bin)\n endforeach()")
@@ -229,12 +219,13 @@ if(SBL_DOWNLOAD_PROGRAMS_LINUX OR SBL_DOWNLOAD_PROGRAMS_MACOS)
     
     install(DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/${application_dir}/bin DESTINATION . FILE_PERMISSIONS WORLD_READ OWNER_EXECUTE GROUP_EXECUTE WORLD_EXECUTE COMPONENT apps)
   endforeach()
-
 endif()
 
-#-----------------------------------------------------------------------#
+
+#i################################################################################
 # cpack section: generation of tar.gz, zip, rpm for the moment#
-#-----------------------------------------------------------------------#
+#i################################################################################
+
 
 include(InstallRequiredSystemLibraries)
 if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/VERSION) 
@@ -244,7 +235,6 @@ else()
 endif()
 
 set(CPACK_PACKAGE_NAME "sbl") # package name, used below
-
 set(CPACK_PACKAGE_VENDOR "Inria")
 set(CPACK_PACKAGE_URL "https://sbl.inria.fr")
 set(CPACK_PACKAGE_DESCRIPTION "The Structurual Bioinformatics Library by Inria")
@@ -269,7 +259,7 @@ set(CPACK_RPM_APPS_PACKAGE_REQUIRES "sbl-devel")
 set(CPACK_DEBIAN_SCRIPTS_PACKAGE_DEPENDS "sbl-apps")
 set(CPACK_RPM_SCRIPTS_PACKAGE_REQUIRES "sbl-apps")  # creates sbl-scripts 
 
-# xfc todo: move into Info section above
+# todo: move into Info section above
 set(CPACK_PACKAGE_GROUP "Development/Tools/Other")
 set(CPACK_PACKAGE_CONTACT "sbl-contact@inria.fr")
 
