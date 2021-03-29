@@ -143,13 +143,22 @@ if(SBL_INSTALL)
       install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/python/SBL DESTINATION ${PYTHON_INCLUDE_PREFIX} COMPONENT devel)
     endif()
 
-
     file(GLOB SBL_PYTHON_SCRIPTS RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/scripts" "${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/scripts/*py")
     foreach(f ${SBL_PYTHON_SCRIPTS})
       # xfc: changed install(FILES into install(PROGRAMS ; added OWNER_READ GROUP_READ WORLD_READ
       #install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/scripts/${f} DESTINATION bin PERMISSIONS OWNER_EXECUTE GROUP_EXECUTE WORLD_EXECUTE COMPONENT scripts)
       install(PROGRAMS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/scripts/${f} DESTINATION bin PERMISSIONS OWNER_READ GROUP_READ WORLD_READ OWNER_EXECUTE GROUP_EXECUTE WORLD_EXECUTE COMPONENT scripts)
     endforeach()
+    
+    # xfc-tom: CMAKE_CURRENT_SOURCE_DIR CMAKE_CURRENT_BINRARY_DIR
+    # https://cmake.org/cmake/help/latest/variable/CMAKE_CURRENT_BINARY_DIR.html
+    if (EXISTS ${CMAKE_CURRENT_BINARY_DIR}/Applications/${dir}/src/${dir})
+      #install(PROGRAMS "${CMAKE_CURRENT_BINARY_DIR}/Applications/${dir}/src/${dir}/*.exe" DESTINATION bin COMPONENT apps)
+      file(GLOB SBL_APPS_EXE RELATIVE "${CMAKE_CURRENT_BINARY_DIR}/Applications/${dir}/src/${dir}" "${CMAKE_CURRENT_BINARY_DIR}/Applications/${dir}/src/${dir}/*.exe")
+      foreach(f ${SBL_APPS_EXE})
+	install(PROGRAMS ${CMAKE_CURRENT_BINARY_DIR}/Applications/${dir}/src/${dir}/${f} DESTINATION bin PERMISSIONS OWNER_READ GROUP_READ WORLD_READ OWNER_EXECUTE GROUP_EXECUTE WORLD_EXECUTE COMPONENT apps)
+      endforeach()
+    endif()
   endforeach() # Appliction packages
 
   #install in python3.4
