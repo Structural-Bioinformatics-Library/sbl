@@ -347,6 +347,48 @@ namespace SBL
   namespace CSB
   {
 template<class Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_tripeptide_loop_to_polynomial;
+  template<class Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_Polynomial_solver;
+  template<class Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_TLC_roots_to_coordinates;
+  template<class Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_Tripeptide_loop_closure;
+  template<class Kernel>
+  class T_Tripeptide_loop_closure
+  {
+  public:
+      typedef Kernel  K;
+      typedef T_tripeptide_loop_to_polynomial<K> self;
+      typedef typename K::Polynomial_1 Polynomial;
+      typedef typename K::Algebraic_real_1 Real;
+      typedef  CGAL::Gmpfr NT;
+      typedef CGAL::Point_3<CGAL::Cartesian<NT>> Point;
+      typedef CGAL::Vector_3<CGAL::Cartesian<NT>> Vector;
+      typedef SBL::GT::Trigonometric_interval_kernel trigo;
+      typedef trigo::Get_cosine cos;
+      typedef trigo::Get_arc_tangent_2 arctan2;
+      typedef trigo::Get_sinus sin;
+      typedef trigo::Get_tangent tan;
+      typedef trigo::Get_arc_cosinus arccos;
+      typedef std::vector<Real> Roots;
+      Polynomial m_p;
+      Roots m_rts;
+      void
+      operator()(Point N1,Point CA1,Point CA3,Point C3,NT b_len[6], NT b_ang[7], NT t_ang[2], std::vector<std::array<NT,27>> &Coordinates);
+  };
+  template<class Kernel>
+  void
+  T_Tripeptide_loop_closure<Kernel>::operator()(Point N1,Point CA1,Point CA3,Point C3,NT b_len[6], NT b_ang[7], NT t_ang[2], std::vector<std::array<NT,27>> &Coordinates)
+  {
+       Polynomial poly; Roots r;
+       r.reserve(16);
+       m_p=poly;
+       m_rts=r;
+      //T_tripeptide_loop_to_polynomial
+       NT  C0[3][3],C1[3][3],C2[3][3],Q[5][17], Us[3][3], p[4], R[3][17], cos_alpha[3], sin_alpha[3], cos_xi[3], sin_xi[3], cos_eta[3], sin_eta[3], cos_delta[4], sin_delta[4], len_ac[3], len_na[3], len_aa[3];
+       Vector unit_ca1ca3,ca1n1;
+
+    T_tripeptide_loop_to_polynomial<K>()(N1,CA1,CA3,C3,b_len,b_ang,t_ang,m_p,cos_alpha,sin_alpha,cos_xi,sin_xi,cos_eta,sin_eta,cos_delta,sin_delta,unit_ca1ca3,len_ac,len_na,len_aa,ca1n1,C2,C1,C0,Q,Us,p,R);
+    T_Polynomial_solver<K>()(m_p,m_rts);
+    T_TLC_roots_to_coordinates<K>()(m_rts,cos_alpha,sin_alpha,cos_xi,sin_xi,cos_eta,sin_eta,cos_delta,sin_delta,unit_ca1ca3,len_ac,len_na,len_aa,ca1n1,CA1,N1,C3,CA3,C2,C1,C0,Q,Us,p,R,Coordinates);
+  }
   template<class Kernel>
   class T_tripeptide_loop_to_polynomial
   {
@@ -364,12 +406,12 @@ template<class Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_tripepti
       typedef trigo::Get_sinus sin;
       typedef trigo::Get_tangent tan;
       typedef trigo::Get_arc_cosinus arccos;
-      NT get_bond_angle(Vector b1,Vector b2);
-      NT get_torsion_angle(Vector b1,Vector b2,Vector b3);
+      static NT get_bond_angle(Vector b1,Vector b2);
+      static NT get_torsion_angle(Vector b1,Vector b2,Vector b3);
       void
-      operator()(Point N1,Point CA1,Point CA3,Point C3,NT b_len[6], NT b_ang[7], NT t_ang[2],Polynomial& p_Output,std::vector<double> &rts, std::vector<std::array<NT,27>> &Coordinates);
+      operator()(Point N1,Point CA1,Point CA3,Point C3,NT b_len[6], NT b_ang[7], NT t_ang[2],Polynomial& p_Output,NT (&cos_alpha)[3],NT (&sin_alpha)[3],NT (&cos_xi)[3],NT (&sin_xi)[3],NT (&cos_eta)[3],NT (&sin_eta)[3],NT (&cos_delta)[4],NT (&sin_delta)[4],Vector& unit_ca1ca3,NT (&len_ac)[3],NT (&len_na)[3],NT (&len_aa)[3],Vector& ca1n1,NT (&C2)[3][3],NT (&C1)[3][3],NT (&C0)[3][3],NT (&Q)[5][17],NT (&Us)[3][3],NT (&p)[4],NT (&R)[3][17]);
   };
-  template<class Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_Polynomial_solver;
+
     template<class Kernel>
     class T_Polynomial_solver
     {
@@ -378,24 +420,26 @@ template<class Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_tripepti
         typedef T_Polynomial_solver<K> self;
         typedef typename K::Polynomial_1 Polynomial;
         typedef typename K::Algebraic_real_1 Real;
-        typedef typename K::Polynomial_1::NT NT;
+        typedef  CGAL::Gmpfr NT;
         typedef CGAL::Point_3<CGAL::Cartesian<NT>> Point;
         typedef CGAL::Vector_3<CGAL::Cartesian<NT>> Vector;
         typedef std::vector<Real> Roots;
-        void operator()(Polynomial p,Roots &roots);
+        void operator()(Polynomial& p_Output,Roots& Roots);
     };
-    template<class Kernel>
-    void
-    T_Polynomial_solver<Kernel>::operator()(Polynomial p,Roots &roots)
-    {
-        K ak; // an object of
-        typename K::Solve_1 solve = ak.solve_1_object();
-        bool b=CGAL::is_zero(p);
-        typedef CGAL::Polynomial_traits_d<Polynomial> PT_1;
-        typename PT_1::Principal_sturm_habicht_sequence stha;
-        typedef CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>::Coefficient cof;
-        solve(p,true, std::back_inserter(roots));
-    }
+      template<class Kernel>
+      class T_TLC_roots_to_coordinates
+      {
+      public:
+          typedef Kernel  K;
+          typedef T_Polynomial_solver<K> self;
+          typedef typename K::Polynomial_1 Polynomial;
+          typedef typename K::Algebraic_real_1 Real;
+          typedef  CGAL::Gmpfr NT;
+          typedef CGAL::Point_3<CGAL::Cartesian<NT>> Point;
+          typedef CGAL::Vector_3<CGAL::Cartesian<NT>> Vector;
+          typedef std::vector<Real> Roots;
+          void operator()(Roots& Roots,NT cos_alpha[3],NT sin_alpha[3],NT cos_xi[3],NT sin_xi[3],NT cos_eta[3],NT sin_eta[3],NT cos_delta[4],NT sin_delta[4],Vector unit_ca1ca3,NT len_ac[3],NT len_na[3],NT len_aa[3],Vector ca1n1,Point CA1,Point N1,Point C3,Point CA3,NT C2[3][3],NT C1[3][3],NT C0[3][3],NT Q[5][17],NT (&Us)[3][3],NT (&p)[4],NT R[3][17], std::vector<std::array<NT,27>> &Coordinates);
+      };
     template<class Kernel>
     typename T_tripeptide_loop_to_polynomial<Kernel>::NT
     T_tripeptide_loop_to_polynomial<Kernel>::get_bond_angle(Vector b1,Vector b2)
@@ -424,7 +468,7 @@ template<class Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_tripepti
     }
     template<class Kernel>
     void
-    T_tripeptide_loop_to_polynomial<Kernel>::operator()(Point N1,Point CA1,Point CA3,Point C3,NT b_len[6], NT b_ang[7], NT t_ang[2],Polynomial& p_Output,std::vector<double> &rts, std::vector<std::array<NT,27>> &Coordinates)
+    T_tripeptide_loop_to_polynomial<Kernel>::operator()(Point N1,Point CA1,Point CA3,Point C3,NT b_len[6], NT b_ang[7], NT t_ang[2],Polynomial& p_Output,NT (&cos_alpha)[3],NT (&sin_alpha)[3],NT (&cos_xi)[3],NT (&sin_xi)[3],NT (&cos_eta)[3],NT (&sin_eta)[3],NT (&cos_delta)[4],NT (&sin_delta)[4],Vector& unit_ca1ca3,NT (&len_ac)[3],NT (&len_na)[3],NT (&len_aa)[3],Vector& ca1n1,NT (&C2)[3][3],NT (&C1)[3][3],NT (&C0)[3][3],NT (&Q)[5][17],NT (&Us)[3][3],NT (&p)[4],NT (&R)[3][17])
     {
 /*
         unsigned i,j;
@@ -530,18 +574,18 @@ template<class Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_tripepti
         double tw=mpfr_get_d(two.fr(),MPFR_RNDN);
                 NT len0[6], b_ang0[7], t_ang0[2];
                 NT aa13_min_sqr, aa13_max_sqr;
-                NT delta[4], xi[3], eta[3], alpha[3], theta[3];
-                NT cos_alpha[3], sin_alpha[3], cos_theta[3], sin_theta[3];
-                NT cos_delta[4], sin_delta[4];
-                NT cos_xi[3], cos_eta[3], sin_xi[3], sin_eta[3];
-                NT len_na[3], len_ac[3], len_aa[3];
-                NT C0[3][3], C1[3][3], C2[3][3];
-                NT Q[5][17], R[3][17];
+                NT delta[4], xi[3], eta[3], alpha[3], theta[3],cos_theta[3];
+                //NT cos_alpha[3], sin_alpha[3], cos_theta[3], sin_theta[3];
+                //NT cos_delta[4], sin_delta[4];
+                //NT cos_xi[3], cos_eta[3], sin_xi[3], sin_eta[3];
+                //NT len_na[3], len_ac[3], len_aa[3];
+                //NT C0[3][3], C1[3][3], C2[3][3];
+                //NT Q[5][17], R[3][17];
                 NT dr_sqr;
                 NT len1, len2, a_min, a_max;
                 Vector axis, rr_a1, rr_c1, rr_n2, rr_a2, rr_n2a2_ref, rr_c1a1;
                 Vector rr_a1a2, dr, bb_c1a1, bb_a1a2, bb_a2n2;
-                NT p[4], Us[3][3];
+                //NT p[4], Us[3][3];
                 Vector mulpro;
                 Vector tmp_val;
                 unsigned i, j;
@@ -596,7 +640,7 @@ template<class Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_tripepti
                 dr_sqr=ca1ca3*ca1ca3;
                 len_aa[0]=dr_sqr.sqrt(CGAL::Gmpfr::get_default_precision());
 
-                Vector ca1n1(CA1,N1);
+                ca1n1=Vector(CA1,N1);
                 len_na[0] = (ca1n1*ca1n1).sqrt(CGAL::Gmpfr::get_default_precision());
                 len_na[1] = len0[2];
                 len_na[2] = len0[5];
@@ -607,7 +651,7 @@ template<class Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_tripepti
 
                 Vector unit_ca1n1=ca1n1/len_na[0];
                 Vector unit_ca3c3=ca3c3/len_ac[2];
-                Vector unit_ca1ca3=ca1ca3/len_aa[0];
+                unit_ca1ca3=ca1ca3/len_aa[0];
 
                 tmp_val = -unit_ca1n1;
                 delta[3]=get_torsion_angle(tmp_val,unit_ca1ca3,unit_ca3c3);
@@ -823,7 +867,6 @@ template<class Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_tripepti
         {
          poly_coeff_d[i] = mpfr_get_d(poly_coeff[i].fr(),MPFR_RNDN);
         }
-        rts=poly_coeff_d;
         typedef typename K::Coefficient Coeff;
         std::list<Coeff> Rationnal_coefs;
         for(unsigned index=0;index<17;index++)
@@ -831,14 +874,33 @@ template<class Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_tripepti
             Rationnal_coefs.push_back(Coeff(poly_coeff[index]));
         }
         p_Output=Polynomial(Rationnal_coefs.begin(),Rationnal_coefs.end());
-        T_Polynomial_solver<K> s;
-        std::vector<Real> Roots(0);
-        for(i =0;i<Roots.size();i++)
-        {
-            Roots[i]=0;
-        }
-        s(p_Output,Roots);
 
+        double A00=mpfr_get_d(unit_ca1ca3[0].fr(),MPFR_RNDN);
+        A00=0;
+    }
+
+
+
+
+
+
+
+
+    template<class Kernel>
+    void
+    T_Polynomial_solver<Kernel>::operator()(Polynomial& p_Output,Roots& Roots)
+    {
+
+        K ak;
+        typename K::Solve_1 solve = ak.solve_1_object();
+        solve(p_Output,true, std::back_inserter(Roots));
+    }
+
+
+    template<class Kernel>
+    void
+    T_TLC_roots_to_coordinates<Kernel>::operator()(Roots& Roots,NT cos_alpha[3],NT sin_alpha[3],NT cos_xi[3],NT sin_xi[3],NT cos_eta[3],NT sin_eta[3],NT cos_delta[4],NT sin_delta[4],Vector unit_ca1ca3,NT len_ac[3],NT len_na[3],NT len_aa[3],Vector ca1n1,Point CA1,Point N1,Point C3,Point CA3,NT C2[3][3],NT C1[3][3],NT C0[3][3],NT Q[5][17],NT (&Us)[3][3],NT (&p)[4],NT R[3][17], std::vector<std::array<NT,27>> &Coordinates)
+    {
         Vector ex, ey, ez, unit_ca1ca2, unit_ca3ca2, r_tmp;
           NT p_s[3][3], s1[3][3], s2[3][3], p_t[3][3], t1[3][3], t2[3][3];
           NT p_s_c[3][3], s1_s[3][3], s2_s[3][3], p_t_c[3][3], t1_s[3][3], t2_s[3][3];
@@ -853,12 +915,25 @@ template<class Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_tripepti
           NT tmp_array[3], tmp_array1[3], tmp_array2[3], tmp_array3[3];
           Vector mat1, mat2, mat3, mat4, mat5;
           Vector mat11, mat22, mat33, mat44, mat55;
+          Vector tmp_val;
+          unsigned i,j;
+          mpfr_t pi;
+          mpfr_init2(pi, CGAL::Gmpfr::get_default_precision());
+          mpfr_const_pi(pi,MPFR_RNDN);
+          NT Pi(pi);
+          NT two,one,three,four;
+          mpfr_set_str(one.fr(),"1",10,MPFR_RNDN);
+          mpfr_set_str(two.fr(),"2",10,MPFR_RNDN);
+          mpfr_set_str(three.fr(),"3",10,MPFR_RNDN);
+          mpfr_set_str(four.fr(),"4",10,MPFR_RNDN);
 
           if (Roots.size() == 0)
             return;
 
           ex = unit_ca1ca3;
+
           ez=CGAL::cross_product(ca1n1,ex);
+          double A00=mpfr_get_d(ez[0].fr(),MPFR_RNDN);
           tmp_value = (ez*ez).sqrt(CGAL::Gmpfr::get_default_precision());
           ez = ez/tmp_value;
           ey=CGAL::cross_product(ez, ex);
@@ -906,7 +981,7 @@ template<class Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_tripepti
             r_s[i] = (ca1n1[i]/len_na[0] - p_s_c[0][i])/sin_xi[0];
           r_tmp=Vector(r_s[0],r_s[1],r_s[2]);
           tmp_val=Vector(s1[0][0],s1[0][1],s1[0][2]);
-          angle=get_bond_angle(tmp_val, r_tmp);
+          angle=SBL::CSB::T_tripeptide_loop_to_polynomial<K>::get_bond_angle(tmp_val, r_tmp);
           tmp_val=Vector(s2[0][0],s2[0][1],s2[0][2]);
           sig1_init = sign(angle, r_tmp*tmp_val);
           for(i=0;i<3;i++)
@@ -919,9 +994,18 @@ template<class Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_tripepti
           Coordinates.resize(Roots.size());
           for(i_soln=0;i_soln<Roots.size();i_soln++)
            {
-             half_tan[2] = Roots[i_soln].to_double();
+              double rts=Roots[i_soln].to_double();
+              if(!Roots[i_soln].is_rational()){
+                mpfr_set_q(half_tan[2].fr(),((Roots[i_soln].low()+Roots[i_soln].high())/2).mpq(),MPFR_RNDN);
+              }
+              else
+                  mpfr_set_q(half_tan[2].fr(),Roots[i].rational().mpq(),MPFR_RNDN);
              half_tan[1] = calc_t2(half_tan[2],Q,R);
              half_tan[0] = calc_t1(half_tan[2], half_tan[1],C0,C1,C2);
+             A00=mpfr_get_d(half_tan[0].fr(),MPFR_RNDN);
+             double A000=mpfr_get_d(half_tan[1].fr(),MPFR_RNDN);
+             double A0000=mpfr_get_d(half_tan[2].fr(),MPFR_RNDN);
+             A00=0;
              for(i=1;i<=3;i++)
               {
                ht = half_tan[i-1];
@@ -947,8 +1031,14 @@ template<class Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_tripepti
 
              sig1 =  SBL::GT::Trigonometric_interval_kernel::Get_arc_tangent_2()(sin_sig[0], cos_sig[0]);
              ex_tmp[0] = -ex[0];
+             double A0=mpfr_get_d(ex_tmp[0].fr(),MPFR_RNDN);
+             A0=0;
              ex_tmp[1] = -ex[1];
+             A0=mpfr_get_d(ex_tmp[1].fr(),MPFR_RNDN);
+             A0=0;
              ex_tmp[2] = -ex[2];
+             A0=mpfr_get_d(ex_tmp[2].fr(),MPFR_RNDN);
+             A0=0;
              tmp_value = -(sig1-sig1_init)/four;
              tmp_val=Vector(ex_tmp[0],ex_tmp[1],ex_tmp[2]);
              quaternion(tmp_val, tmp_value, p);
@@ -957,6 +1047,8 @@ template<class Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_tripepti
              for(i=0;i<3;i++)
               {
                v1[i] = r_c[0][i]-r0[i];
+               A0=mpfr_get_d(v1[i].fr(),MPFR_RNDN);
+               A0=0;
                v2[i] = r_n[1][i]-r0[i];
                v3[i] = r_a[1][i]-r0[i];
                v4[i] = r_c[1][i]-r0[i];
@@ -976,63 +1068,44 @@ template<class Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_tripepti
                Coordinates[i_soln][i] = N1[i];
              for(j=i,i=0;i<3;i++,j++)
                Coordinates[i_soln][j] = CA1[i];
-             for(i=0;i<3;i++,j++)
+             for(i=0;i<3;i++,j++){
                Coordinates[i_soln][j] = mat1[i] + r0[i];
-             for(i=0;i<3;i++,j++)
+               A0=mpfr_get_d(mat1[i].fr(),MPFR_RNDN);
+               A0=mpfr_get_d(r0[i].fr(),MPFR_RNDN);
+               A0=mpfr_get_d(Coordinates[i_soln][j].fr(),MPFR_RNDN);
+               A0=0;
+           }
+             for(i=0;i<3;i++,j++){
                Coordinates[i_soln][j] = mat2[i] + r0[i];
+             A0=mpfr_get_d(mat2[i].fr(),MPFR_RNDN);
+             A0=mpfr_get_d(r0[i].fr(),MPFR_RNDN);
+             A0=mpfr_get_d(Coordinates[i_soln][j].fr(),MPFR_RNDN);
+             A0=0;
+         }
              for(i=0;i<3;i++,j++)
-               Coordinates[i_soln][j] = mat3[i] + r0[i];
+             {
+                 Coordinates[i_soln][j] = mat3[i] + r0[i];
+                 A0=mpfr_get_d(mat3[i].fr(),MPFR_RNDN);
+                 A0=mpfr_get_d(r0[i].fr(),MPFR_RNDN);
+                 A0=mpfr_get_d(Coordinates[i_soln][j].fr(),MPFR_RNDN);
+                 A0=0;
+             }
+
              for(i=0;i<3;i++,j++)
-               Coordinates[i_soln][j] = mat4[i] + r0[i];
+             {
+                 Coordinates[i_soln][j] = mat4[i] + r0[i];
+                 A0=mpfr_get_d(mat4[i].fr(),MPFR_RNDN);
+                 A0=mpfr_get_d(r0[i].fr(),MPFR_RNDN);
+                 A0=mpfr_get_d(Coordinates[i_soln][j].fr(),MPFR_RNDN);
+                 A0=0;
+             }
              for(i=0;i<3;i++,j++)
                Coordinates[i_soln][j] = mat5[i] + r0[i];
              for(i=0;i<3;i++,j++)
                Coordinates[i_soln][j] = CA3[i];
              for(i=0;i<3;i++,j++)
                Coordinates[i_soln][j] = C3[i];
-/*
-                 mat11=Vector(v1[0],v1[1],v1[2]);
-                 mat22=Vector(v2[0],v2[1],v2[2]);
-                 mat33=Vector(v3[0],v3[1],v3[2]);
-                 mat44=Vector(v4[0],v4[1],v4[2]);
-                 mat55=Vector(v5[0],v5[1],v5[2]);
-                 matmul(Us,mat11,mat1);
-                 matmul(Us,mat22,mat2);
-                 matmul(Us,mat33,mat3);
-                 matmul(Us,mat44,mat4);
-                 matmul(Us,mat55,mat5);
-                 for(i=0;i<3;i++)
-                   Coordinates[i_soln][i] = Backbone[0][i];
-                 for(j=i,i=0;i<3;i++,j++)
-                   Coordinates[i_soln][j] = Backbone[1][i];
-                 for(i=0;i<3;i++,j++)
-                   Coordinates[i_soln][j] = mat1[i] + r0[i];
-                 for(i=0;i<3;i++,j++)
-                   Coordinates[i_soln][j] = mat2[i] + r0[i];
-                 for(i=0;i<3;i++,j++)
-                   Coordinates[i_soln][j] = mat3[i] + r0[i];
-                 for(i=0;i<3;i++,j++)
-                   Coordinates[i_soln][j] = mat4[i] + r0[i];
-                 for(i=0;i<3;i++,j++)
-                   Coordinates[i_soln][j] = mat5[i] + r0[i];
-                 for(i=0;i<3;i++,j++)
-                   Coordinates[i_soln][j] = Backbone[7][i];
-                 for(i=0;i<3;i++,j++)
-                   Coordinates[i_soln][j] = Backbone[8][i];*/
-
-               }
-
-        /*double gruc[17];
-        i=0;
-        for(auto test_buffer=Output.begin();test_buffer!=Output.end();test_buffer++,i++)
-            gruc[i]=CGAL::to_double(*test_buffer);*/
-              /*
-              rts.resize(Roots.size());
-
-              for(i =0;i<Roots.size();i++)
-              {
-                  rts[i]=Roots[i].to_double();
-              }*/
+        }
     }
 
 

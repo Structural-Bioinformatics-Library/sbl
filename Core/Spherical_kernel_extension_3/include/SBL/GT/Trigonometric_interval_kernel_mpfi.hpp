@@ -44,6 +44,7 @@
 #define _CGAL_INTERVAL_NT_H_
 #include <CGAL/Interval_nt.h>
 #endif
+#include <CGAL/Gmpfr.h>
 
 #ifndef _MPFI_H_
 #define _MPFI_H_
@@ -85,6 +86,10 @@ namespace SBL
       class Get_cosine;
 
       class Get_sinus;
+
+      class Get_arc_tangent_2;
+
+      class Get_tangent;
 
     };//end class Trigonometric_interval_kernel;
 
@@ -224,6 +229,13 @@ namespace SBL
 	  }
 
       }
+      inline CGAL::Gmpfr operator()(CGAL::Gmpfr value)const
+      {
+        assert(value >= -1 && value <= 1);
+        CGAL::Gmpfr acos;
+        mpfr_acos(acos.fr(),value.fr(),MPFR_RNDN);
+        return acos;
+      }
 
     };//end class Get_arc_cosinus
 
@@ -270,6 +282,12 @@ namespace SBL
 	    return output;
 	  }
 
+      }
+      inline CGAL::Gmpfr operator()(CGAL::Gmpfr value)const
+      {
+        CGAL::Gmpfr cos;
+        mpfr_cos(cos.fr(),value.fr(),MPFR_RNDN);
+        return cos;
       }
 
     };//end class Get_cosine
@@ -318,8 +336,56 @@ namespace SBL
 	  }
 
       }
+      inline CGAL::Gmpfr operator()(CGAL::Gmpfr value)const
+      {
+        CGAL::Gmpfr sin;
+        mpfr_sin(sin.fr(),value.fr(),MPFR_RNDN);
+        return sin;
+      }
 
     };//end class Get_sinus
+
+    class Trigonometric_interval_kernel::Get_tangent
+    {
+
+      //Functors
+
+    public:
+
+      inline double operator()(double angle)const
+      {
+        return std::tan(angle);
+      }
+
+      inline CGAL::Gmpfr operator()(CGAL::Gmpfr value)const
+      {
+        CGAL::Gmpfr tan;
+        mpfr_tan(tan.fr(),value.fr(),MPFR_RNDN);
+        return tan;
+      }
+
+    };//end class Get_tangent
+
+    class Trigonometric_interval_kernel::Get_arc_tangent_2
+    {
+
+      //Functors
+
+    public:
+
+      inline double operator()(double angle1,double angle2)const
+      {
+        return std::atan2(angle1,angle2);
+      }
+
+      inline CGAL::Gmpfr operator()(CGAL::Gmpfr value1,CGAL::Gmpfr value2)const
+      {
+        CGAL::Gmpfr atan;
+        mpfr_atan2(atan.fr(),value1.fr(),value2.fr(),MPFR_RNDN);
+        return atan;
+      }
+
+    };//end class Get_tangent
 
   }//end namespace GT
 
