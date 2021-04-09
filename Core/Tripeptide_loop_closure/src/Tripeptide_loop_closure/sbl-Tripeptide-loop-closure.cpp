@@ -82,18 +82,20 @@ double signs(double a, double b)
   else
     return std::abs(-a);
  }
-double get_dihedral_angle(Vector_d b1,Vector_d b2,Vector_d b3)
+double get_dihedral_angle(Vector_d u,Vector_d v,Vector_d w)
 {
-    Vector_d u,v,s;
-    double arg;
-    u=CGAL::cross_product(b1,b2);
-    v=CGAL::cross_product(b2,b3);
-    s=CGAL::cross_product(b3,b1);
-    arg=u*v/std::sqrt(((u*u)*(v*v)));
-    arg=signs(min_local(std::abs(arg),1.0),arg);
-    double test=SBL::GT::Trigonometric_interval_kernel::Get_arc_cosinus()(arg);
-    double angle=signs(test,s*b2);
-    return angle;
+    Vector_d uv,vw;
+    double squared_cosine;
+    uv=CGAL::cross_product(u,v);
+    vw=CGAL::cross_product(v,w);
+    squared_cosine=CGAL::sign(uv*vw)*std::pow(uv*vw,2)/((uv*uv)*(vw*vw));
+    CGAL::Sign sign = CGAL::sign(squared_cosine);
+    double double_angle_cosine = 2*CGAL::abs(squared_cosine) - 1;
+    double angle = SBL::GT::Trigonometric_interval_kernel::Get_arc_cosinus()(double_angle_cosine)/2;
+    if(sign == CGAL::NEGATIVE)
+        angle = CGAL_PI - angle;
+    double dummy= w.x()*(-u.y()*v.z()+v.y()*u.z())+w.y()*(-v.x()*u.z()+u.x()*v.z())+w.z()*(-u.x()*v.y()+v.x()*u.y());
+    return -CGAL::sign(dummy)*angle;
 }
 double get_bond_angle(Vector_d u,Vector_d v)
 {
@@ -124,62 +126,27 @@ CGAL::Gmpfr get_bond_angle(Vector u,Vector v)
     return bangle;
 }
 
-/*
-T_Molecular_cartesian_coordinates<ConformationType, CovalentStructure>::
-    set_coordinates_n(const CovalentStructure& S, std::vector<FT>& Conf , const DistanceMap& distances, const BondAngleMap& bond_angles, const DihedralAngleMap& dihedral_angles, const Particle_rep& particleD, const Particle_rep& particleC, const Particle_rep& particleB,const Particle_rep& particleA)
+
+
+
+    void set_coordinates_n(double r,double theta,double psi,Point_d P1,Point_d P2,Point_d P3,Point_d& P5)
     {
-      FT r = this->get_distance(S, distances,particleD,particleC);
-      FT theta = this->get_bond_angle(S, bond_angles,particleD,particleC,particleB);
-      FT psi = this->get_dihedral_angle(S, dihedral_angles,particleD,particleC,particleB,particleA);
-      FT BClength = this->get_distance(S, distances,particleC,particleB);
-      FT D21 = -r*SBL::GT::Trigonometric_interval_kernel::Get_cosine()(theta);
-      FT D22 = r*SBL::GT::Trigonometric_interval_kernel::Get_sinus()(theta)*SBL::GT::Trigonometric_interval_kernel::Get_cosine()(psi);
-      FT D23 = r*SBL::GT::Trigonometric_interval_kernel::Get_sinus()(theta)*SBL::GT::Trigonometric_interval_kernel::Get_sinus()(psi);
-      FT AB1 = (S.get_x(Conf,particleB)-S.get_x(Conf,particleA));
-      FT AB2 = (S.get_y(Conf,particleB)-S.get_y(Conf,particleA));
-      FT AB3 = (S.get_z(Conf,particleB)-S.get_z(Conf,particleA));
-      FT BC1 = (S.get_x(Conf,particleC)-S.get_x(Conf,particleB))/BClength;
-      FT BC2 = (S.get_y(Conf,particleC)-S.get_y(Conf,particleB))/BClength;
-      FT BC3 = (S.get_z(Conf,particleC)-S.get_z(Conf,particleB))/BClength;
-      FT N1 = AB2*BC3 - BC2*AB3;
-      FT N2 = BC1*AB3 - AB1*BC3;
-      FT N3 = AB1*BC2 - BC1*AB2;
-      FT DN = CGAL::sqrt(N1*N1 + N2*N2 + N3*N3);
-      N1 /= DN; N2 /= DN; N3 /= DN;
-      FT M11 = BC1;
-      FT M21 = BC2;
-      FT M31 = BC3;
-      FT M12 = N2*BC3 - BC2*N3;
-      FT M22 = BC1*N3 - N1*BC3;
-      FT M32 = N1*BC2 - BC1*N2;
-      FT M13 = N1;
-      FT M23 = N2;
-      FT M33 = N3;
-      FT D1 = M11*D21 + M12*D22 + M13*D23 + S.get_x(Conf,particleC);
-      FT D2 = M21*D21 + M22*D22 + M23*D23 + S.get_y(Conf,particleC);
-      FT D3 = M31*D21 + M32*D22 + M33*D23 + S.get_z(Conf,particleC);
-      S.get_x(Conf, particleD) = D1;
-      S.get_y(Conf, particleD) = D2;
-      S.get_z(Conf, particleD) = D3;
-    }*/
-
-
-
-    void set_coordinates_n(double r,double theta,double psi,Point_d P1,Point_d P2,Point_d P3,Point_d& P4)
-    {
-
 
       double BClength = std::sqrt((P3-P2).squared_length());
+      double ABlength = std::sqrt((P2-P1).squared_length());
 
-      double D21 = -r*SBL::GT::Trigonometric_interval_kernel::Get_cosine()(theta);
+      double D21 = -r*SBL::GT::Trigonometric_interval_kernel::Get_cosine()(-theta);
       double D22 = r*SBL::GT::Trigonometric_interval_kernel::Get_sinus()(theta)*SBL::GT::Trigonometric_interval_kernel::Get_cosine()(psi);
       double D23 = r*SBL::GT::Trigonometric_interval_kernel::Get_sinus()(theta)*SBL::GT::Trigonometric_interval_kernel::Get_sinus()(psi);
-      double AB1 = (P2.x()-P1.x());
-      double AB2 = (P2.y()-P1.y());
-      double AB3 = (P2.z()-P1.z());
+
+
+      double AB1 = (P2.x()-P1.x())/ABlength;
+      double AB2 = (P2.y()-P1.y())/ABlength;
+      double AB3 = (P2.z()-P1.z())/ABlength;
       double BC1 = (P3.x()-P2.x())/BClength;
       double BC2 = (P3.y()-P2.y())/BClength;
       double BC3 = (P3.z()-P2.z())/BClength;
+
       double N1 = AB2*BC3 - BC2*AB3;
       double N2 = BC1*AB3 - AB1*BC3;
       double N3 = AB1*BC2 - BC1*AB2;
@@ -198,7 +165,7 @@ T_Molecular_cartesian_coordinates<ConformationType, CovalentStructure>::
       double D2 = M21*D21 + M22*D22 + M23*D23;
       double D3 = M31*D21 + M32*D22 + M33*D23;
 
-      P4 =Point_d(P1.x()+D1,P1.y()+D2,P1.z()+D3);
+      P5 =Point_d(P3.x()+D1,P3.y()+D2,P3.z()+D3);
     }
 int main(int argc, char *argv[])
 {
@@ -206,12 +173,12 @@ int main(int argc, char *argv[])
     boost_po::options_description desc("Allowed options");
     desc.add_options()
       ("help,h", "Produce this help message")
-      ("filename,f", boost_po::value<std::string>(), "Input pdb file(must have .pdb suffix).")
-      //("filename,f", boost_po::value<boost::filesystem::path>(), "Input pdb file(must have .pdb suffix).")
+      //("filename,f", boost_po::value<std::string>(), "Input pdb file(must have .pdb suffix).")
+      ("filename,f", boost_po::value<boost::filesystem::path>(), "Input pdb file(must have .pdb suffix).")
       ("standard internals,s", boost_po::bool_switch()->default_value(false),  "Use standard internal values")
-      ("internal values file,i", boost_po::value<std::string>(),  "specify internal values using a file")
+      ("internal values file,i", boost_po::value<boost::filesystem::path>(),  "specify internal values using a file")
       ("data internals,d", boost_po::bool_switch()->default_value(false),  "Use the internals found in data(all backbone atoms in the loop must be present in the file).")
-      ("output folder,o", boost_po::value<std::string>(), "Folder where output files will be stored")
+      ("output folder,o", boost_po::value<boost::filesystem::path>(), "Folder where output files will be stored")
       ("prefix,x", boost_po::value<std::string>(), "prefix for output files")
       ("resids,r", boost_po::value<std::string>(), "resids(idn) concateneted with eventual insertion codes(cn) in the format id1c1-id2c2-id3c3")
       ("chainid,c", boost_po::value<char>(), "id of the chain in which the loop is found")
@@ -238,10 +205,13 @@ int main(int argc, char *argv[])
         std::cerr << resids.size() <<" residue ids provided instead of 3(option -r)" << std::endl << desc << std::endl; exit(EXIT_FAILURE);}
     //! [options]
 
+    std::string pdb_file_name = vm["filename"].as<boost::filesystem::path>().filename().string();
+    std::string pdb_file_path = vm["filename"].as<boost::filesystem::path>().string();
+
     //! [loading pdb]
     //Loads the covalent structure and the conformation from a PDB file.
     Protein_representation_loader loader;
-    loader.add_input_pdb_file(vm["filename"].as<std::string>());
+    loader.add_input_pdb_file(pdb_file_path);
     loader.set_allow_incomplete_chains(true);
     loader.set_occupancy_factor(3);
     //loader.set_loaded_chains("C");
@@ -253,17 +223,15 @@ int main(int argc, char *argv[])
     //! [loading]
     int buffer_res_index=0;
     bool missing_anchor=false;
-    std::vector<std::pair<int,Covalent_structure::Particle_rep>> inbetween;
     std::vector<std::array<CGAL::Gmpfr,27>> coords;
     coords.reserve(16);
     Point N1, CA1, CA3,C3,N2,N3,CA2,C1,C2;
     Point_d bufferpoint;
+    //Alocate space for constraints
     NT bond_angles[7],bond_length[6],torsion_angles[2];
     std::vector<Point> P0(9);
     std::vector<Point_d> P1(9);
-    //std::string suffix3=vm["filename"].as<std::string>();
-    //suffix3.replace(suffix3.end()-4,suffix3.end(),"-rigid.pdb");
-    //std::ofstream pdbout3 (suffix3, std::ofstream::out);
+    //get Point coordinates
     for(Protein_representation::Polypeptide_chains_iterator it = prot.chains_begin(); it != prot.chains_end(); it++)
     {
         Polypeptide_chain_representation& P = it->second;
@@ -282,16 +250,15 @@ int main(int argc, char *argv[])
                     //CGAL::Gmpfr x,y,z;
                     if(S.get_graph()[*i].atom->atom_name()=="N")
                     {
-                        P0[buffer_res_index*3]=Point(NT(S.get_graph()[*i].atom->x()),NT(S.get_graph()[*i].atom->y()),NT(S.get_graph()[*i].atom->z()));
+                        P0[buffer_res_index*3]=Point(NT(S.get_graph()[*i].atom->x()),NT(S.get_graph()[*i].atom->y()),NT(S.get_graph()[*i].atom->z()));std::string resid=std::to_string(S.get_graph()[*i].atom->residue_sequence_number());
                     }
                     else if(S.get_graph()[*i].atom->atom_name()=="CA")
                     {
-                        P0[buffer_res_index*3+1]=Point(NT(S.get_graph()[*i].atom->x()),NT(S.get_graph()[*i].atom->y()),NT(S.get_graph()[*i].atom->z()));
+                        P0[buffer_res_index*3+1]=Point(NT(S.get_graph()[*i].atom->x()),NT(S.get_graph()[*i].atom->y()),NT(S.get_graph()[*i].atom->z()));std::string resid=std::to_string(S.get_graph()[*i].atom->residue_sequence_number());
                     }
                     else if(S.get_graph()[*i].atom->atom_name()=="C")
                     {
-                        P0[buffer_res_index*3+2]=Point(NT(S.get_graph()[*i].atom->x()),NT(S.get_graph()[*i].atom->y()),NT(S.get_graph()[*i].atom->z()));
-                        buffer_res_index+=1;
+                        P0[buffer_res_index*3+2]=Point(NT(S.get_graph()[*i].atom->x()),NT(S.get_graph()[*i].atom->y()),NT(S.get_graph()[*i].atom->z()));std::string resid=std::to_string(S.get_graph()[*i].atom->residue_sequence_number());
                     }
 
                     i++;
@@ -308,37 +275,11 @@ int main(int argc, char *argv[])
                             continue;
                         }
                     }
-                }/*
-                if(buffer_res_index>0 && buffer_res_index<3 && resids[buffer_res_index]!=resid)
-                {
-                    std::string atomline="ATOM  ";
-                    for(unsigned j=0;j<5-std::to_string(S.get_graph()[*i].atom->atom_serial_number()).length();j++)
-                        atomline+=" ";
-                    atomline+=std::to_string(S.get_graph()[*i].atom->atom_serial_number());
-                    atomline+=" ";
-                    for(unsigned j=0;j<4-S.get_graph()[*i].atom->atom_name().length();j++)
-                        atomline+=" ";
-                    atomline+=S.get_graph()[*i].atom->atom_name();
-                    atomline+=S.get_graph()[*i].atom->alternate_location();
-                    atomline+=S.get_graph()[*i].atom->residue_name();
-                    atomline+=" ";
-                    atomline+=S.get_graph()[*i].atom->chain_identifier();
-                    for(unsigned j=0;j<4-std::to_string(S.get_graph()[*i].atom->residue_sequence_number()).length();j++)
-                        atomline+=" ";
-                    atomline+=std::to_string(S.get_graph()[*i].atom->residue_sequence_number());
-                    atomline+=S.get_graph()[*i].atom->insertion_code();
-                    atomline+="   ";
-                    atomline+=std::to_string(S.get_graph()[*i].atom->x()).substr(0,8);
-                    atomline+=std::to_string(S.get_graph()[*i].atom->y()).substr(0,8);
-                    atomline+=std::to_string(S.get_graph()[*i].atom->z()).substr(0,8);
-                    pdbout3<<atomline<<std::endl;
-                    inbetween.push_back(std::make_pair(buffer_res_index-1,*i));
-                }*/
-
+                }
             }
         }
     }
-    //pdbout3.close();
+    //load constraints
     if(vm["data internals"].as<bool>())
     {
         for(unsigned i=0;i<6;i++)
@@ -384,6 +325,49 @@ int main(int argc, char *argv[])
 
     }
 
+    else if(vm.count("internal values file")!=0)
+    {
+        std::ifstream internalsf(vm["internal values file"].as<boost::filesystem::path>().string());
+        std::string line;
+        std::getline(internalsf, line);
+        std::istringstream iss(line);
+        std::vector<std::string> Bond_lengths_str(6);
+        for(unsigned bai=0;bai<Bond_lengths_str.size();bai++)
+            iss >> Bond_lengths_str[bai];
+        std::getline(internalsf, line);
+        std::istringstream iss2(line);
+        std::vector<std::string> Bond_angles_str(7);
+        for(unsigned bai=0;bai<Bond_angles_str.size();bai++)
+            iss >> Bond_angles_str[bai];
+        std::getline(internalsf, line);
+        std::istringstream iss3(line);
+        std::vector<std::string> Torsion_angles_str(2);
+        for(unsigned bai=0;bai<Torsion_angles_str.size();bai++)
+            iss >> Torsion_angles_str[bai];
+        for(unsigned internaln=0;internaln<6;internaln++)
+        {
+            int n1 = Bond_lengths_str[internaln].length();
+            char charPx[n1+1];
+            std::strcpy(charPx, Bond_lengths_str[internaln].c_str());
+            mpfr_set_str(bond_length[internaln].fr(),charPx,10,MPFR_RNDN);
+        }
+        for(unsigned internaln=0;internaln<7;internaln++)
+        {
+            int n1 = Bond_angles_str[internaln].length();
+            char charPx[n1+1];
+            std::strcpy(charPx, Bond_angles_str[internaln].c_str());
+            mpfr_set_str(bond_angles[internaln].fr(),charPx,10,MPFR_RNDN);
+        }
+        for(unsigned internaln=0;internaln<2;internaln++)
+        {
+            int n1 = Torsion_angles_str[internaln].length();
+            char charPx[n1+1];
+            std::strcpy(charPx, Torsion_angles_str[internaln].c_str());
+            mpfr_set_str(torsion_angles[internaln].fr(),charPx,10,MPFR_RNDN);
+        }
+
+    }
+
     N1=P0[0];
     CA1=P0[1];
     C1=P0[2];
@@ -393,48 +377,84 @@ int main(int argc, char *argv[])
     N3=P0[6];
     CA3=P0[7];
     C3=P0[8];
+    //Computes solutions
     get_soltns(N1,CA1,CA3,C3,bond_length,bond_angles,torsion_angles,coords);
     if(coords.size()==0){
         std::cout << " No solutions found corresponding to specification" << std::endl;}
     else
     {
+        //For all solutions write pdb
         for(unsigned soln=0;soln<coords.size();soln++)
         {
             for(unsigned i=0;i<P1.size();i++)
                 P1[i]=Point_d(coords[soln][i*3].to_double(),coords[soln][i*3+1].to_double(),coords[soln][i*3+2].to_double());
+            /*
             set_coordinates_n(std::sqrt((P1[3]-P1[2]).squared_length()),get_bond_angle((P1[2]-P1[1]),(P1[3]-P1[2])),get_dihedral_angle((P1[1]-P1[0]),(P1[2]-P1[1]),(P1[3]-P1[2])),P1[0],P1[1],P1[2],bufferpoint);
             std::cout << bufferpoint << " " <<P1[3]<<std::endl;
-
             double displacement=0;
             Vector_d tmpdist;
-            for(std::size_t i = 2; i < 6; i++)
+            for(std::size_t i = 2; i < 7; i++)
               {
                 tmpdist=P1[i] - Point_d(P0[i].x().to_double(),P0[i].y().to_double(),P0[i].z().to_double());
                 displacement +=tmpdist*tmpdist;
             }
             displacement= std::sqrt(displacement/5);
-            std::cout << displacement << std::endl;
+            std::cout << displacement << std::endl;*/
             buffer_res_index=0;
             unsigned p=0;
-            std::string suffix=vm["filename"].as<std::string>();
-            //std::string suffix2=vm["filename"].as<std::string>();
-            suffix.replace(suffix.end()-4,suffix.end(),"-solution-"+std::to_string(soln+1)+".pdb");
-            //suffix2.replace(suffix2.end()-4,suffix2.end(),"-solution-"+std::to_string(soln+1)+"-rigid.pdb");
-            std::ofstream pdbout (suffix, std::ofstream::out);
-            //std::ofstream pdbout2 (suffix2, std::ofstream::out);
+
+
+            //Create outputfile of solution n
+            std::string prefix="";
+            if(vm.count("prefix")!=0)
+                prefix=vm["prefix"].as<std::string>();
+            std::string outputfolder="";
+            if(vm.count("output folder")!=0)
+                outputfolder=vm["output folder"].as<boost::filesystem::path>().string();
+            std::string outputname=pdb_file_name;
+            outputname.replace(outputname.end()-4,outputname.end(),"-solution-"+std::to_string(soln+1)+".pdb");
+            std::ofstream pdbout (outputfolder+prefix+outputname, std::ofstream::out);
             for(Protein_representation::Polypeptide_chains_iterator it = prot.chains_begin(); it != prot.chains_end(); it++)
             {
                 Polypeptide_chain_representation& P = it->second;
                 Covalent_structure S=P.get_covalent_structure();
-                if(P.get_chain_id()==vm["chainid"].as<char>())
-                for(Covalent_structure::Particles_iterator i=S.particles_begin(false); i != S.particles_end(false); i++)
+                for(Covalent_structure::Particles_iterator i=S.particles_begin(true); i != S.particles_end(true); i++)
                 {
+                    // Write ATOM lines of other chains
+                    if(!(P.get_chain_id()==vm["chainid"].as<char>()))
+                    {
+                        std::string atomline="ATOM  ";
+                        for(unsigned j=0;j<5-std::to_string(S.get_graph()[*i].atom->atom_serial_number()).length();j++)
+                            atomline+=" ";
+                        atomline+=std::to_string(S.get_graph()[*i].atom->atom_serial_number());
+                        atomline+=" ";
+                        for(unsigned j=0;j<4-S.get_graph()[*i].atom->atom_name().length();j++)
+                            atomline+=" ";
+                        atomline+=S.get_graph()[*i].atom->atom_name();
+                        atomline+=S.get_graph()[*i].atom->alternate_location();
+                        atomline+=S.get_graph()[*i].atom->residue_name();
+                        atomline+=" ";
+                        atomline+=S.get_graph()[*i].atom->chain_identifier();
+                        for(unsigned j=0;j<4-std::to_string(S.get_graph()[*i].atom->residue_sequence_number()).length();j++)
+                            atomline+=" ";
+                        atomline+=std::to_string(S.get_graph()[*i].atom->residue_sequence_number());
+                        atomline+=S.get_graph()[*i].atom->insertion_code();
+                        atomline+="   ";
+                        atomline+=std::to_string(S.get_graph()[*i].atom->x()).substr(0,8);
+                        atomline+=std::to_string(S.get_graph()[*i].atom->y()).substr(0,8);
+                        atomline+=std::to_string(S.get_graph()[*i].atom->z()).substr(0,8);
+                        pdbout<<atomline<<std::endl;
+                    }
+                    // Write ATOM lines of concerned chain
+                    else
                     if(S.is_embedded(*i))
                     {
                         std::string resid=std::to_string(S.get_graph()[*i].atom->residue_sequence_number());
                         char ins=S.get_graph()[*i].atom->insertion_code();
                         if(ins!=' ')
                             resid+=ins;
+
+                        // Write ATOM lines in residues specificatied as input
                         while(resids[buffer_res_index]==resid && i != S.particles_end(false))
                         {
                             if(S.get_graph()[*i].atom->atom_name()=="N")
@@ -525,6 +545,7 @@ int main(int argc, char *argv[])
                             }
 
                         }
+                        // Write ATOM lines in between residues specificatied as input
                         if(buffer_res_index>0 && buffer_res_index<3 && resids[buffer_res_index]!=resid)
                         {
                             bufferpoint=Point_d(S.get_graph()[*i].atom->x(),S.get_graph()[*i].atom->y(),S.get_graph()[*i].atom->z());
@@ -544,7 +565,7 @@ int main(int argc, char *argv[])
                             else if (deltaphi>pi_local)
                                 deltaphi+=-2*pi_local;
 
-                            set_coordinates_n(std::sqrt(bi.squared_length()),get_bond_angle(b2,bi),deltaphi,P1[(buffer_res_index-1)*3+1],P1[(buffer_res_index-1)*3+2],P1[(buffer_res_index-1)*3+3],bufferpoint);
+                            set_coordinates_n(std::sqrt(bi.squared_length()),get_bond_angle(b2,bi),deltaphi,P1[(buffer_res_index-1)*3],P1[(buffer_res_index-1)*3+1],P1[(buffer_res_index-1)*3+2],bufferpoint);
                             std::string atomline="ATOM  ";
                             for(unsigned j=0;j<5-std::to_string(S.get_graph()[*i].atom->atom_serial_number()).length();j++)
                                 atomline+=" ";
@@ -568,6 +589,8 @@ int main(int argc, char *argv[])
                             pdbout<<atomline<<std::endl;
                             p++;
                         }
+
+                        // Write ATOM lines outside residues specificatied as input
                         else{
                         std::string atomline="ATOM  ";
                         for(unsigned j=0;j<5-std::to_string(S.get_graph()[*i].atom->atom_serial_number()).length();j++)
@@ -595,7 +618,6 @@ int main(int argc, char *argv[])
                 }
             }
             pdbout.close();
-            //pdbout2.close();
         }
 
     }
