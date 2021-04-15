@@ -670,6 +670,12 @@ public:
          loader->internal=true;
          loader->internalfilepath+=vm["internal values file"].as<boost::filesystem::path>().string();
       }
+      ((Tripeptide_loop_closure_module&)get_module(v)).prefix="";
+      ((Tripeptide_loop_closure_module&)get_module(v)).outputfolder="";
+      if(vm.count("output-prefix")!=0)
+         ((Tripeptide_loop_closure_module&)get_module(v)).prefix=vm["output-prefix"].as<std::string>();
+      if(vm.count("directory-output")!=0)
+         ((Tripeptide_loop_closure_module&)get_module(v)).prefix=vm["directory-output"].as<std::string>();
       loader->data=vm["data internals"].as<bool>();
       loader->standard=vm["standard internals"].as<bool>();
   }
@@ -686,8 +692,6 @@ public:
       for(unsigned i=0;i<2;i++)
         ((Tripeptide_loop_closure_module&)get_module(v)).torsion_angles[i]=loader->torsion_angles[i];
       ((Tripeptide_loop_closure_module&)get_module(v)).P0=loader->P0;
-      ((Tripeptide_loop_closure_module&)get_module(v)).prefix="";
-      ((Tripeptide_loop_closure_module&)get_module(v)).outputfolder="";
       ((Tripeptide_loop_closure_module&)get_module(v)).prot= &(loader->prot);
   }
 };
