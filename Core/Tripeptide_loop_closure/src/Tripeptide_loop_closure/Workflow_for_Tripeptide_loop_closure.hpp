@@ -160,7 +160,7 @@ struct Traits
       P5 =Point_d(P3.x()+D1,P3.y()+D2,P3.z()+D3);
     }
 };
-class Constraints_loader : public SBL::IO::Loader_base
+class Constraints_loader : public SBL::IO::Loader_base//Loads Constraints for tripeptide loop closure from pdb file
 {
 public:
   std::string pdb_file_path;
@@ -189,7 +189,6 @@ public:
   }
   bool load(unsigned verbose, std::ostream& out)
   {
-
       std::istringstream iss(resids);
       std::vector<std::string> resids((std::istream_iterator<WordDelimitedBydash>(iss)),std::istream_iterator<WordDelimitedBydash>());
       if(resids.size()!=3){
@@ -202,7 +201,7 @@ public:
       loader.set_allow_incomplete_chains(true);
       loader.set_occupancy_factor(3);
       //loader.set_loaded_chains("C");
-      bool b = loader.load(true, std::cout);
+      bool b = loader.load(verbose, std::cout);
       if(!b)
         return false;
       prot = loader.get_protein(0);
@@ -367,6 +366,7 @@ public:
 };
 class Tripeptide_loop_closure_module : public SBL::Modules::Module_base
 {
+    //computes coordinates and outputs a modifed pdb file
 public:
     std::string pdb_file_path;
     std::string internalfilepath;
@@ -402,7 +402,7 @@ public:
       CA3=P0[7];
       C3=P0[8];
       //Computes solutions
-      get_soltns(N1,CA1,CA3,C3,bond_length,bond_angles,torsion_angles,coords);
+      get_soltns(N1,CA1,CA3,C3,bond_length,bond_angles,torsion_angles,coords,verbose,out);
       if(coords.size()==0){
           std::cout << " No solutions found corresponding to specification" << std::endl;}
       else
