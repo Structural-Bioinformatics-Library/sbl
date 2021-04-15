@@ -5,7 +5,7 @@
 #include <CGAL/Gmpq.h>
 #include <vector>
 #include <CGAL/Gmpq.h>
-#include <SBL/CSB/tlc.hpp>
+#include <SBL/CSB/Tripeptide_loop_closure.hpp>
 #include <fstream>
 #include <string>
 #include <limits>

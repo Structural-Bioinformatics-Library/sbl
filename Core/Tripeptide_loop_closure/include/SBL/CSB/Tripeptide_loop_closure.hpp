@@ -1,40 +1,27 @@
+#ifndef _TRIPEPTIDE_LOOP_CLOSURE_HPP_
+#define _TRIPEPTIDE_LOOP_CLOSURE_HPP_
+
 #include <CGAL/Algebraic_kernel_d_1.h>
 #include <CGAL/Point_3.h>
 #include <CGAL/Vector_3.h>
 #include <CGAL/number_utils.h>
 #include <CGAL/Kernel/global_functions_3.h>
-#ifndef _SBL_GT_TRIGONOMETRIC_INTERVAL_KERNEL_HPP_
-#endif
+
+
 #include <CGAL/Cartesian.h>
 #include <CGAL/Sqrt_extension.h>
 #include <cmath>
 #define CGAL_USE_MPFI
 #include <CGAL/Gmpfi.h>
 #include <SBL/GT/Trigonometric_interval_kernel.hpp>
-#define  pi_local 3.141592653589793238462643383279502884197e0
-#define min_local(a,b) ((a) < (b))? (a) : (b)
-#define max_local(a,b) ((a) > (b))? (a) : (b)
 
-template<class Vector,class NT>
-void quaternion(Vector axis, NT quarter_ang, NT (&p)[4]);
+#define min_local(a,b) ((a) < (b))? (a) : (b) // todo: std::min 
+#define max_local(a,b) ((a) > (b))? (a) : (b) // todo
 
+// Step 1: compute the coefficients of the TLC polynomial  from the constraints
+// Step 2: find the real roots of the TLC polynomial
+// Step 3: convert roots into embeddings
 
-template<class NT>
-void rotation_matrix(NT q[], NT (&U)[3][3]);
-template<class NT,class Vector>
-void matmul(NT ma[3][3], Vector mb, Vector &mc);
-template<class NT>
-void poly_mul1(NT u1[17], NT u2[17], int p1, int p2, NT (&u3)[17], int &p3);
-template<class NT>
-void poly_sub1(NT u1[17], NT u2[17], int p1, int p2, NT (&u3)[17], int &p3);
-template<class NT>
-void poly_mul_sub1(NT u1[17], NT u2[17], NT u3[17], NT u4[17], int p1, int p2, int p3, int p4, NT (&u5)[17], int &p5);
-template<class NT>
-void poly_mul_sub2(NT u1[5][5], NT u2[5][5], NT u3[5][5], NT u4[5][5], int p1[2], int p2[2], int p3[2], int p4[2], NT (&u5)[5][5], int (&p5)[2]);
-template<class NT>
-void poly_mul2(NT u1[5][5], NT u2[5][5], int p1[2], int p2[2], NT (&u3)[5][5], int (&p3)[2]);
-template<class NT>
-void poly_sub2(NT u1[5][5], NT u2[5][5], int p1[2], int p2[2], NT (&u3)[5][5], int (&p3)[2]);
 
 template<class NT>
 NT calc_t1(NT t0, NT t2,NT C0[3][3],NT C1[3][3],NT C2[3][3])
@@ -312,20 +299,15 @@ namespace SBL
 
   namespace CSB
   {
+   typedef T_Tripeptide_loop_closure_utilities<CGAL::Gmpfr> TLCU;
+
   template<class Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_Tripeptide_loop_closure;
   template<class Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_tripeptide_loop_to_polynomial;
   template<class Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_Polynomial_solver;
   template<class Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_Polynomial_roots_to_coordinates;
   class Angle_computation_GMPFR;
-  class Angle_computation_GMPFR
-  {
-  public:
-      typedef CGAL::Gmpfr NT;
-      typedef CGAL::Point_3<CGAL::Cartesian<CGAL::Gmpfr>> Point;
-      typedef CGAL::Vector_3<CGAL::Cartesian<CGAL::Gmpfr>> Vector;
-      static NT get_bond_angle(Vector b1,Vector b2);
-      static NT get_torsion_angle(Vector b1,Vector b2,Vector b3);
-  };
+
+
   template<class Kernel>
   class T_Tripeptide_loop_closure : public Angle_computation_GMPFR
   {
@@ -335,7 +317,7 @@ namespace SBL
       typedef typename K::Polynomial_1 Polynomial;
       typedef typename K::Algebraic_real_1 Real;
       typedef  CGAL::Gmpfr NT;
-      typedef CGAL::Point_3<CGAL::Cartesian<NT>> Point;
+      typedef CGAL::Point_3<CGAL::Cartesian<NT>> Point; 
       typedef CGAL::Vector_3<CGAL::Cartesian<NT>> Vector;
       typedef std::vector<Real> Roots;
       constants<NT,Vector,Point> m_constants;
@@ -928,3 +910,5 @@ namespace SBL
 
   }
 }
+
+#endif
