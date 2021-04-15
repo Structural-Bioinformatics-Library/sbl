@@ -14,6 +14,7 @@
 #define  pi_local 3.141592653589793238462643383279502884197e0
 #define min_local(a,b) ((a) < (b))? (a) : (b)
 #define max_local(a,b) ((a) > (b))? (a) : (b)
+
 template<class Vector,class NT>
 void quaternion(Vector axis, NT quarter_ang, NT (&p)[4]);
 
@@ -340,12 +341,12 @@ namespace SBL
       constants<NT,Vector,Point> m_constants;
       Roots m_roots;
       Polynomial m_poly;
-      void operator()(Point N1,Point CA1,Point CA3,Point C3,NT b_len[6], NT b_ang[7], NT t_ang[2],std::vector<std::array<NT,27>> &Coordinates);
+      void operator()(Point N1,Point CA1,Point CA3,Point C3,NT b_len[6], NT b_ang[7], NT t_ang[2],std::vector<std::array<NT,27>> &Coordinates,unsigned verbose=0, std::ostream& out=std::cout);
   };
   template<class Kernel>
   void
   T_Tripeptide_loop_closure<Kernel>::
-  operator()(Point N1,Point CA1,Point CA3,Point C3,NT b_len[6], NT b_ang[7], NT t_ang[2],std::vector<std::array<NT,27>> &Coordinates)
+  operator()(Point N1,Point CA1,Point CA3,Point C3,NT b_len[6], NT b_ang[7], NT t_ang[2],std::vector<std::array<NT,27>> &Coordinates,unsigned verbose, std::ostream& out)
   {
     m_roots=Roots(0);
     m_roots.reserve(16);
@@ -353,10 +354,19 @@ namespace SBL
     m_constants=constants<NT,Vector,Point>();
     T_tripeptide_loop_to_polynomial<K> get_poly;
     get_poly(N1,CA1,CA3,C3,b_len, b_ang, t_ang, m_poly,m_constants);
+    if (verbose>0)
+        out<<m_poly<<std::endl;
     T_Polynomial_solver<K> s;
     s(m_poly,m_roots);
     T_Polynomial_roots_to_coordinates<K> get_ccs;
     get_ccs(N1,CA1,CA3,C3,m_constants,m_roots,Coordinates);
+    if (verbose>0)
+        for(unsigned i=0;i<Coordinates.size();i++)
+        {
+            for(unsigned j=0;j<Coordinates[i].size();j++)
+                out<<Coordinates[i][j]<<" ";
+            out<<std::endl;
+        }
 
   }
   template<class Kernel>
