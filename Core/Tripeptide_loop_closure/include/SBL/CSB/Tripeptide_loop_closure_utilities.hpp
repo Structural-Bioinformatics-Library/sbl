@@ -9,6 +9,46 @@
 
 #define min_local(a,b) ((a) < (b))? (a) : (b) // todo: std::min
 #define max_local(a,b) ((a) > (b))? (a) : (b) // todo
+
+// Classes
+//i===============================================================================
+
+// todo flesh out this class
+template <class NT> 
+class T_Tripeptide_constraints{
+
+  protected:
+  Point N1;
+  Point CA1;
+  Point CA3:
+  Point C3;
+  NT b_len[6];
+  NT b_ang[7];
+  NT t_ang[2];
+
+  // todo: add anchors
+};
+
+
+
+    //Contants computed in step1,  reused in step 3 to produce the embedding
+    struct constants{ //todo rename as Contants_for_embedding
+        Vector unit_ca1ca3,ca1n1;
+        NT C0[3][3], C1[3][3], C2[3][3];
+        NT Q[5][17], R[3][17];
+        NT p[4], Us[3][3];
+        NT delta[4], xi[3], eta[3], alpha[3], theta[3];
+        NT cos_alpha[3], sin_alpha[3], cos_theta[3];
+        NT cos_delta[4], sin_delta[4];
+        NT cos_xi[3], cos_eta[3], sin_xi[3], sin_eta[3];
+        NT len_na[3], len_ac[3], len_aa[3];
+
+    };
+
+
+// Functions
+//i===============================================================================
+
 template <class NT>
 class T_Tripeptide_loop_closure_utilities{
  public:
@@ -36,19 +76,7 @@ class T_Tripeptide_loop_closure_utilities{
     static NT get_bond_angle(Vector b1,Vector b2);
     static NT get_torsion_angle(Vector b1,Vector b2,Vector b3);
 
-    //Contants computed in step1 reused in step 3 Tripeptide loop closure
-    struct constants{
-        Vector unit_ca1ca3,ca1n1;
-        NT C0[3][3], C1[3][3], C2[3][3];
-        NT Q[5][17], R[3][17];
-        NT p[4], Us[3][3];
-        NT delta[4], xi[3], eta[3], alpha[3], theta[3];
-        NT cos_alpha[3], sin_alpha[3], cos_theta[3];
-        NT cos_delta[4], sin_delta[4];
-        NT cos_xi[3], cos_eta[3], sin_xi[3], sin_eta[3];
-        NT len_na[3], len_ac[3], len_aa[3];
 
-    };
 };
 
 template <class NT>
@@ -330,6 +358,9 @@ NT T_Tripeptide_loop_closure_utilities<NT>::get_torsion_angle(Vector b1,Vector b
     NT angle=sign((test.inf()+test.sup())/two,s*b2);
     return angle;
 }
+
+
+// todo Add utilities for PDB
 
 #endif
 

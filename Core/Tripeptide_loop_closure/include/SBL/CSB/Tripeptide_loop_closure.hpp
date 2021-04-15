@@ -17,12 +17,20 @@
 #define min_local(a,b) ((a) < (b))? (a) : (b) // todo: std::min
 #include "Tripeptide_loop_closure_utilities.hpp"
 
+/*
 // Step 1: compute the coefficients of the TLC polynomial  from the constraints
+In: Tripeptide_constraints
+Out: Polynomial
+
 // Step 2: find the real roots of the TLC polynomial
+Int: Polynomial
+Out: container of roots (whatever NT this is, ie ANT)
+
 // Step 3: convert roots into embeddings
+In: container of roots + constants + anchors
+Out: container for the 2+5+2 moving points  represented by 9x3 coordinates
 
-
-
+*/
 
 
 namespace SBL
@@ -36,30 +44,38 @@ namespace SBL
   template<class Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_tripeptide_loop_to_polynomial;
   template<class Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_Polynomial_solver;
   template<class Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_Polynomial_roots_to_coordinates;
-  class Angle_computation_GMPFR;
 
-
-  template<class Kernel>
-  class T_Tripeptide_loop_closure
+  template<class Kernel>   class T_Tripeptide_loop_closure
   {
   public:
       typedef  CGAL::Gmpfr NT;
       typedef T_Tripeptide_loop_closure_utilities<NT> TLCU;
-      typedef Kernel  K;
-      typedef T_tripeptide_loop_to_polynomial<K> self;
+    typedef T_Tripeptide_constraints<NT> Tripeptide_constraints;
+
+
+      typedef Kernel  K; // todo rename as AK for algebraic_kernel
+      typedef T_tripeptide_loop_to_polynomial<K> self;//todo Self
       typedef typename K::Polynomial_1 Polynomial;
       typedef typename K::Algebraic_real_1 Real;
       typedef CGAL::Point_3<CGAL::Cartesian<NT>> Point; 
       typedef CGAL::Vector_3<CGAL::Cartesian<NT>> Vector;
       typedef std::vector<Real> Roots;
-      typedef TLCU::constants constants;
+      typedef TLCU::constants constants; // todo rename
+
+    typedef std::vector<std::array<NT,27>> Solutions_embeddings;
+    
+
+private:
       constants m_constants;
       Roots m_roots;
       Polynomial m_poly;
-      void operator()(Point N1,Point CA1,Point CA3,Point C3,NT b_len[6], NT b_ang[7], NT t_ang[2],std::vector<std::array<NT,27>> &Coordinates,unsigned verbose=0, std::ostream& out=std::cout);
+
+public:
+      void operator()(const Tripeptide_constraints& tlc_constraints,
+		      Solutions_embeddings &Coordinates,unsigned verbose=0, std::ostream& out=std::cout);
   };
-  template<class Kernel>
-  void
+
+  template<class Kernel>  void
   T_Tripeptide_loop_closure<Kernel>::
   operator()(Point N1,Point CA1,Point CA3,Point C3,NT b_len[6], NT b_ang[7], NT t_ang[2],std::vector<std::array<NT,27>> &Coordinates,unsigned verbose, std::ostream& out)
   {
