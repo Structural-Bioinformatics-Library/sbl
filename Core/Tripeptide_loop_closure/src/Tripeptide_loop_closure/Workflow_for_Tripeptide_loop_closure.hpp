@@ -98,7 +98,7 @@ struct Traits
         double double_angle_cosine = 2*CGAL::abs(sscosine) - 1;
         bangle = SBL::GT::Trigonometric_interval_kernel::Get_arc_cosinus()(double_angle_cosine)/2;
         if(sign == CGAL::NEGATIVE)
-          bangle = pi_local - bangle;
+          bangle = M_PI - bangle;
         return bangle;
     }
     static CGAL::Gmpfr get_bond_angle(Vector u,Vector v)
@@ -273,7 +273,7 @@ public:
           }
           for(unsigned i=0;i<2;i++)
           {
-              torsion_angles[i]=SBL::CSB::Angle_computation_GMPFR::get_torsion_angle(P0[i*3+2]-P0[i*3+1],P0[i*3+3]-P0[i*3+2],P0[i*3+4]-P0[i*3+3]);
+              torsion_angles[i]=T_Tripeptide_loop_closure_utilities<CGAL::Gmpfr>::get_torsion_angle(P0[i*3+2]-P0[i*3+1],P0[i*3+3]-P0[i*3+2],P0[i*3+4]-P0[i*3+3]);
           }
       }
       else if(standard)
@@ -577,10 +577,10 @@ public:
                               Traits::Vector_d b22=P1[(buffer_res_index-1)*3+2]-P1[(buffer_res_index-1)*3+1];
                               Traits::Vector_d b23=P1[(buffer_res_index-1)*3+3]-P1[(buffer_res_index-1)*3+2];
                               double deltaphi=Traits::get_dihedral_angle(b21,b22,b23)-Traits::get_dihedral_angle(b1,b2,b3)+Traits::get_dihedral_angle(b1,b2,bi);
-                              if(deltaphi<-pi_local)
-                                  deltaphi+=2*pi_local;
-                              else if (deltaphi>pi_local)
-                                  deltaphi+=-2*pi_local;
+                              if(deltaphi<-M_PI)
+                                  deltaphi+=2*M_PI;
+                              else if (deltaphi>M_PI)
+                                  deltaphi+=-2*M_PI;
 
                               Traits::set_coordinates_n(std::sqrt(bi.squared_length()),Traits::get_bond_angle(b2,bi),deltaphi,P1[(buffer_res_index-1)*3],P1[(buffer_res_index-1)*3+1],P1[(buffer_res_index-1)*3+2],bufferpoint);
                               std::string atomline="ATOM  ";
