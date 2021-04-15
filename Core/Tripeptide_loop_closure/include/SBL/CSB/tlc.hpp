@@ -347,7 +347,10 @@ namespace SBL
   T_Tripeptide_loop_closure<Kernel>::
   operator()(Point N1,Point CA1,Point CA3,Point C3,NT b_len[6], NT b_ang[7], NT t_ang[2],std::vector<std::array<NT,27>> &Coordinates)
   {
+    m_roots=Roots(0);
     m_roots.reserve(16);
+    m_poly=Polynomial();
+    m_constants=constants<NT,Vector,Point>();
     T_tripeptide_loop_to_polynomial<K> get_poly;
     get_poly(N1,CA1,CA3,C3,b_len, b_ang, t_ang, m_poly,m_constants);
     T_Polynomial_solver<K> s;
