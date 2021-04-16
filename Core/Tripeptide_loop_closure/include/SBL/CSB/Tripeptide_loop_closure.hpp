@@ -6,7 +6,6 @@
 #include <CGAL/Vector_3.h>
 #include <CGAL/number_utils.h>
 #include <CGAL/Kernel/global_functions_3.h>
-
 #include <CGAL/Cartesian.h>
 #include <CGAL/Sqrt_extension.h>
 #include <cmath>
@@ -14,9 +13,7 @@
 #include <CGAL/Gmpfi.h>
 #include <SBL/GT/Trigonometric_interval_kernel.hpp>
 
-#define min_local(a,b) ((a) < (b))? (a) : (b) // todo: std::min
 #include "Tripeptide_loop_closure_utilities.hpp"
-
 /*
 // Step 1: compute the coefficients of the TLC polynomial  from the constraints
 In: Tripeptide_constraints
@@ -38,7 +35,7 @@ namespace SBL
 
   namespace CSB
   {
-   typedef T_Tripeptide_loop_closure_utilities<CGAL::Gmpfr> TLCU;
+   typedef Tripeptide_loop_closure_utilities TLCU;
 
   template<class Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_Tripeptide_loop_closure;
   template<class Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_tripeptide_loop_to_polynomial;
@@ -49,7 +46,7 @@ namespace SBL
   {
   public:
       typedef  CGAL::Gmpfr NT;
-      typedef T_Tripeptide_loop_closure_utilities<NT> TLCU;
+      //typedef Tripeptide_loop_closure_utilities TLCU;
     typedef T_Tripeptide_constraints<NT> Tripeptide_constraints;
 
 
@@ -60,13 +57,11 @@ namespace SBL
       typedef CGAL::Point_3<CGAL::Cartesian<NT>> Point; 
       typedef CGAL::Vector_3<CGAL::Cartesian<NT>> Vector;
       typedef std::vector<Real> Roots;
-      typedef TLCU::constants constants; // todo rename
-
     typedef std::vector<std::array<NT,27>> Solutions_embeddings;
     
 
 private:
-      constants m_constants;
+      Contants_for_embedding<NT> m_Contants_for_embedding;
       Roots m_roots;
       Polynomial m_poly;
 
@@ -77,20 +72,21 @@ public:
 
   template<class Kernel>  void
   T_Tripeptide_loop_closure<Kernel>::
-  operator()(Point N1,Point CA1,Point CA3,Point C3,NT b_len[6], NT b_ang[7], NT t_ang[2],std::vector<std::array<NT,27>> &Coordinates,unsigned verbose, std::ostream& out)
+  operator()(const Tripeptide_constraints& tlc_constraints,
+             Solutions_embeddings &Coordinates,unsigned verbose, std::ostream& out)
   {
     m_roots=Roots(0);
     m_roots.reserve(16);
     m_poly=Polynomial();
-    m_constants=constants();
+    m_Contants_for_embedding=Contants_for_embedding<NT>();
     T_tripeptide_loop_to_polynomial<K> get_poly;
-    get_poly(N1,CA1,CA3,C3,b_len, b_ang, t_ang, m_poly,m_constants);
+    get_poly(tlc_constraints, m_poly,m_Contants_for_embedding);
     if (verbose>0)
         out<<m_poly<<std::endl;
     T_Polynomial_solver<K> s;
     s(m_poly,m_roots);
     T_Polynomial_roots_to_coordinates<K> get_ccs;
-    get_ccs(N1,CA1,CA3,C3,m_constants,m_roots,Coordinates);
+    get_ccs(tlc_constraints.get_anchors_const(),m_Contants_for_embedding,m_roots,Coordinates);
     if (verbose>0)
         for(unsigned i=0;i<Coordinates.size();i++)
         {
@@ -109,12 +105,11 @@ public:
       typedef typename K::Polynomial_1 Polynomial;
       typedef typename K::Algebraic_real_1 Real;
       typedef  CGAL::Gmpfr NT;
-      typedef T_Tripeptide_loop_closure_utilities<NT> TLCU;
-      typedef TLCU::constants constants;
+      typedef Tripeptide_loop_closure_utilities TLCU;
       typedef CGAL::Point_3<CGAL::Cartesian<NT>> Point;
       typedef CGAL::Vector_3<CGAL::Cartesian<NT>> Vector;
       void
-      operator()(Point N1,Point CA1,Point CA3,Point C3,NT b_len[6], NT b_ang[7], NT t_ang[2],Polynomial& p_Output,constants& Cnsts);
+      operator()(const T_Tripeptide_constraints<NT>& tlc_constraints,Polynomial& p_Output,Contants_for_embedding<NT>& Cnsts);
   };
     template<class Kernel>
     class T_Polynomial_solver
@@ -139,12 +134,11 @@ public:
         typedef typename K::Polynomial_1 Polynomial;
         typedef typename K::Algebraic_real_1 Real;
         typedef  CGAL::Gmpfr NT;
-        typedef T_Tripeptide_loop_closure_utilities<NT> TLCU;
-        typedef TLCU::constants constants;
+        typedef Tripeptide_loop_closure_utilities TLCU;
         typedef CGAL::Point_3<CGAL::Cartesian<NT>> Point;
         typedef CGAL::Vector_3<CGAL::Cartesian<NT>> Vector;
         typedef std::vector<Real> Roots;
-        void operator()(Point N1,Point CA1,Point CA3,Point C3,constants& Cnsts,Roots& rts,std::vector<std::array<NT,27>> &Coordinates);
+        void operator()(const T_Tripeptide_anchors<NT> Anchors,Contants_for_embedding<NT>& Cnsts,Roots& rts,std::vector<std::array<NT,27>> &Coordinates);
     };
     template<class Kernel>
     void
@@ -157,7 +151,7 @@ public:
 
     template<class Kernel>
     void
-    T_tripeptide_loop_to_polynomial<Kernel>::operator()(Point N1,Point CA1,Point CA3,Point C3,NT b_len[6], NT b_ang[7], NT t_ang[2],Polynomial& p_Output,constants& Cnsts)
+    T_tripeptide_loop_to_polynomial<Kernel>::operator()(const T_Tripeptide_constraints<NT>& tlc_constraints,Polynomial& p_Output,Contants_for_embedding<NT>& Cnsts)
     {
 
         mpfr_t pi;
@@ -180,11 +174,11 @@ public:
         mpfr_set_str(four.fr(),"4",10,MPFR_RNDN);
         unsigned i, j;
         for(i=0;i<6;i++)
-          len0[i] = b_len[i];
+          len0[i] = tlc_constraints.get_b_len_const()[i];
         for(i=0;i<7;i++)
-          b_ang0[i] = b_ang[i];
+          b_ang0[i] = tlc_constraints.get_b_ang_const()[i];
         for(i=0;i<2;i++)
-          t_ang0[i] = t_ang[i];
+          t_ang0[i] = tlc_constraints.get_t_ang_const()[i];
         rr_c1=Vector(0.,0.,0.);
         axis=Vector(one,0.,0.);
 
@@ -199,7 +193,7 @@ public:
            NT test=one/four;
            TLCU::quaternion(axis,t_ang0[i]*test, Cnsts.p);
            TLCU::rotation_matrix(Cnsts.p, Cnsts.Us);
-           TLCU::matmul(Cnsts.Us, rr_n2a2_ref, mulpro);
+           TLCU::matmul<NT>(Cnsts.Us, rr_n2a2_ref, mulpro);
            rr_a2 =  mulpro + rr_n2;
            rr_a1a2 = rr_a2 - rr_a1;
            dr = rr_a1a2;
@@ -220,21 +214,21 @@ public:
            Cnsts.delta[i+1] = Pi - Cnsts.delta[i+1];
          }
 
-        a_min = b_ang[3] - (Cnsts.xi[1] + Cnsts.eta[1]);
-        a_max = min_local((b_ang[3] + (Cnsts.xi[1] + Cnsts.eta[1])), Pi);
+        a_min = b_ang0[3] - (Cnsts.xi[1] + Cnsts.eta[1]);
+        a_max = std::min((b_ang0[3] + (Cnsts.xi[1] + Cnsts.eta[1])), Pi);
 
         aa13_min_sqr = Cnsts.len_aa[1]*Cnsts.len_aa[1] + Cnsts.len_aa[2]*Cnsts.len_aa[2] - CGAL::Gmpfr(2.0e0)*Cnsts.len_aa[1]*Cnsts.len_aa[2]*SBL::GT::Trigonometric_interval_kernel::Get_cosine()((a_min));
         aa13_max_sqr = Cnsts.len_aa[1]*Cnsts.len_aa[1] + Cnsts.len_aa[2]*Cnsts.len_aa[2] - CGAL::Gmpfr(2.0e0)*Cnsts.len_aa[1]*Cnsts.len_aa[2]*SBL::GT::Trigonometric_interval_kernel::Get_cosine()((a_max));
 
-        Vector ca1ca3(CA1,CA3);
+        Vector ca1ca3(tlc_constraints.get_anchors_const().get_CA1_const(),tlc_constraints.get_anchors_const().get_CA3_const());
         dr_sqr=ca1ca3*ca1ca3;
         Cnsts.len_aa[0]=(dr_sqr).sqrt(CGAL::Gmpfr::get_default_precision());
 
-        Cnsts.ca1n1=Vector(CA1,N1);
+        Cnsts.ca1n1=Vector(tlc_constraints.get_anchors_const().get_CA1_const(),tlc_constraints.get_anchors_const().get_N1_const());
         Cnsts.len_na[0] = (Cnsts.ca1n1*Cnsts.ca1n1).sqrt(CGAL::Gmpfr::get_default_precision());
         Cnsts.len_na[1] = len0[2];
         Cnsts.len_na[2] = len0[5];
-        Vector ca3c3(CA3,C3);
+        Vector ca3c3(tlc_constraints.get_anchors_const().get_CA3_const(),tlc_constraints.get_anchors_const().get_C3_const());
         Cnsts.len_ac[0] = len0[0];
         Cnsts.len_ac[1] = len0[3];
         Cnsts.len_ac[2] = (ca3c3*ca3c3).sqrt(CGAL::Gmpfr::get_default_precision());
@@ -436,7 +430,7 @@ public:
     }
     template<class Kernel>
     void
-    T_Polynomial_roots_to_coordinates<Kernel>::operator()(Point N1,Point CA1,Point CA3,Point C3,constants& Cnsts,Roots& Roots,std::vector<std::array<NT,27>> &Coordinates)
+    T_Polynomial_roots_to_coordinates<Kernel>::operator()(const T_Tripeptide_anchors<NT> Anchors,Contants_for_embedding<NT>& Cnsts,Roots& rts,std::vector<std::array<NT,27>> &Coordinates)
     {
 
             Vector ex, ey, ez, unit_ca1ca2, unit_ca3ca2, r_tmp;
@@ -460,8 +454,8 @@ public:
               unsigned i=0,j=0;
 
 
-              Coordinates.resize(Roots.size());
-              if (Roots.size() == 0)
+              Coordinates.resize(rts.size());
+              if (rts.size() == 0)
                 return;
 
               ex = Cnsts.unit_ca1ca3;
@@ -518,26 +512,23 @@ public:
               sig1_init = TLCU::sign(angle, r_tmp*tmp_val);
               for(i=0;i<3;i++)
                {
-                r_a[0][i] = CA1[i];
-                r_a[1][i] = CA1[i] + Cnsts.len_aa[1]*unit_ca1ca2[i];
-                r_a[2][i] = CA3[i];
-                r0[i] = CA1[i];
+                r_a[0][i] = Anchors.get_CA1_const()[i];
+                r_a[1][i] = Anchors.get_CA1_const()[i] + Cnsts.len_aa[1]*unit_ca1ca2[i];
+                r_a[2][i] = Anchors.get_CA1_const()[i];
+                r0[i] = Anchors.get_CA1_const()[i];
                }
-              std::vector<double> A(Roots.size());
-              for(i_soln=0;i_soln<Roots.size();i_soln++)
-               Roots[i_soln].to_double();
-              for(i_soln=0;i_soln<Roots.size();i_soln++)
+              for(i_soln=0;i_soln<rts.size();i_soln++)
                {
 
-                if(!Roots[i_soln].is_rational())
+                if(!rts[i_soln].is_rational())
                 {
 
-                    mpfr_set_q(half_tan[2].fr(),(Roots[i_soln].low()+Roots[i_soln].high()).mpq(),MPFR_RNDN);
+                    mpfr_set_q(half_tan[2].fr(),(rts[i_soln].low()+rts[i_soln].high()).mpq(),MPFR_RNDN);
                     half_tan[2]=half_tan[2]/two;
                 }
                 else
                 {
-                    mpfr_set_q(half_tan[2].fr(),Roots[i_soln].rational().mpq(),MPFR_RNDN);
+                    mpfr_set_q(half_tan[2].fr(),rts[i_soln].rational().mpq(),MPFR_RNDN);
                 }
                  half_tan[1] = TLCU::calc_t2(half_tan[2],Cnsts.Q,Cnsts.R);
                  half_tan[0] = TLCU::calc_t1(half_tan[2], half_tan[1],Cnsts.C0,Cnsts.C1,Cnsts.C2);
@@ -586,17 +577,17 @@ public:
                  mat33=Vector(v3[0],v3[1],v3[2]);
                  mat44=Vector(v4[0],v4[1],v4[2]);
                  mat55=Vector(v5[0],v5[1],v5[2]);
-                 TLCU::matmul(Cnsts.Us,mat11,mat1);
-                 TLCU::matmul(Cnsts.Us,mat22,mat2);
-                 TLCU::matmul(Cnsts.Us,mat33,mat3);
-                 TLCU::matmul(Cnsts.Us,mat44,mat4);
-                 TLCU::matmul(Cnsts.Us,mat55,mat5);
+                 TLCU::matmul<NT>(Cnsts.Us,mat11,mat1);
+                 TLCU::matmul<NT>(Cnsts.Us,mat22,mat2);
+                 TLCU::matmul<NT>(Cnsts.Us,mat33,mat3);
+                 TLCU::matmul<NT>(Cnsts.Us,mat44,mat4);
+                 TLCU::matmul<NT>(Cnsts.Us,mat55,mat5);
                  for(i=0;i<3;i++){
-                     Coordinates[i_soln][i] = N1[i];
+                     Coordinates[i_soln][i] = Anchors.get_N1_const()[i];
                      //double test1=Coordinates[i_soln][j].to_double();
                  }
                  for(j=i,i=0;i<3;i++,j++){
-                     Coordinates[i_soln][j] = CA1[i];
+                     Coordinates[i_soln][j] = Anchors.get_CA1_const()[i];
                      //double test2=Coordinates[i_soln][j].to_double();
                  }
                  for(i=0;i<3;i++,j++){
@@ -620,11 +611,11 @@ public:
                      //double test7=Coordinates[i_soln][j].to_double();
                  }
                  for(i=0;i<3;i++,j++){
-                     Coordinates[i_soln][j] = CA3[i];
+                     Coordinates[i_soln][j] = Anchors.get_CA3_const()[i];
                      //double test8=Coordinates[i_soln][j].to_double();
                  }
                  for(i=0;i<3;i++,j++){
-                     Coordinates[i_soln][j] = C3[i];
+                     Coordinates[i_soln][j] = Anchors.get_C3_const()[i];
                      //double test9=Coordinates[i_soln][j].to_double();
                  }
 
