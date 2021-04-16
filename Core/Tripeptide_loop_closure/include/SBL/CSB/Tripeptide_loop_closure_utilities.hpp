@@ -17,6 +17,14 @@ namespace SBL
 
   namespace CSB
   {
+
+/**
+\sbl_add_package_main_class{pack-name, class-name,one-sentence,
+    \details paragraph
+    \tparam param-one
+    \tparam param-two
+}
+*/
   template <class NT>
   class T_Tripeptide_anchors{
     public:
