@@ -8,6 +8,21 @@
 #include <CGAL/Cartesian.h>
 
 
+/** \file
+    \brief
+    \author
+    \details
+	<b>Namespace</b>: GT
+
+	<b>Dependency level</b>: 3
+
+	<b>Dependency list</b> :
+	\li None
+	<b>External Dependency list</b> :
+	\li None
+*/
+
+
 // Classes
 //i===============================================================================
 
@@ -46,6 +61,13 @@ namespace SBL
 
   };
 
+/**
+\sbl_add_package_main_class{pack-name, class-name,one-sentence,
+    \details paragraph
+    \tparam param-one
+    \tparam param-two
+}
+*/
   template <class NT>
   class T_Tripeptide_constraints{
 
@@ -66,6 +88,13 @@ namespace SBL
 
   };
 
+/**
+\sbl_add_package_main_class{pack-name, class-name,one-sentence,
+    \details paragraph
+    \tparam param-one
+    \tparam param-two
+}
+*/
         //Contants computed in step1,  reused in step 3 to produce the embedding
         template <class NT>
         struct  Contants_for_embedding{
