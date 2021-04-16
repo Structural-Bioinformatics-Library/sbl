@@ -100,6 +100,7 @@ namespace SBL
         struct  Contants_for_embedding{
             typedef CGAL::Point_3<CGAL::Cartesian<CGAL::Gmpfr>> Point;
             typedef CGAL::Vector_3<CGAL::Cartesian<CGAL::Gmpfr>> Vector;
+	  // todo: comment on the groups of data members
                 Vector unit_ca1ca3,ca1n1;
                 NT C0[3][3], C1[3][3], C2[3][3];
                 NT Q[5][17], R[3][17];
@@ -130,8 +131,8 @@ namespace SBL
             static void rotation_matrix(Gmpfr q[4], Gmpfr (&U)[3][3]);
             static void rotation_matrix(double q[4], double (&U)[3][3]);
             template<class NT>
-            static void matmul(NT ma[3][3], CGAL::Vector_3<CGAL::Cartesian<NT>> mb, CGAL::Vector_3<CGAL::Cartesian<NT>> &mc)
-        ;
+            static void matmul(NT ma[3][3], CGAL::Vector_3<CGAL::Cartesian<NT>> mb, CGAL::Vector_3<CGAL::Cartesian<NT>> &mc);
+
             template<class NT>
             static void poly_mul1(NT u1[17], NT u2[17], int p1, int p2, NT (&u3)[17], int &p3);
             template<class NT>
