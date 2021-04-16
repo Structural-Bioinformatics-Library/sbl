@@ -281,15 +281,16 @@ namespace SBL
         SBL::CSB::T_Tripeptide_constraints<Tripeptide_constraints_loader_from_pdb::NT> Tripeptide_constraints_loader_from_pdb::get_constraints(){
              SBL::CSB::T_Tripeptide_constraints<NT> constraints;
               constraints.get_anchors().set_N1(m_P0[0]);
-              constraints.get_anchors().set_N1(m_P0[1]);
-              constraints.get_anchors().set_N1(m_P0[7]);
-              constraints.get_anchors().set_N1(m_P0[8]);
+              constraints.get_anchors().set_CA1(m_P0[1]);
+              constraints.get_anchors().set_CA3(m_P0[7]);
+              constraints.get_anchors().set_C3(m_P0[8]);
               for(unsigned i=0;i<6;i++)
-                constraints.get_b_len()[i]=m_bond_length[i];
-              for(unsigned i=0;i<7;i++)
-                constraints.get_b_ang()[i]=m_bond_angles[i];
-              for(unsigned i=0;i<2;i++)
-                constraints.get_t_ang()[i]=m_torsion_angles[i];
+                  constraints.get_b_len()[i]=m_bond_length[i];
+                for(unsigned i=0;i<7;i++)
+                  constraints.get_b_ang()[i]=m_bond_angles[i];
+                for(unsigned i=0;i<2;i++)
+                  constraints.get_t_ang()[i]=m_torsion_angles[i];
+              return constraints;
         }
   }
 }
