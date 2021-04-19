@@ -584,39 +584,39 @@ public:
                  TLCU::matmul<NT>(Cnsts.Us,mat55,mat5);
                  for(i=0;i<3;i++){
                      Coordinates[i_soln][i] = Anchors.get_N1_const()[i];
-                     //double test1=Coordinates[i_soln][j].to_double();
+                     double test1=Coordinates[i_soln][j].to_double();
                  }
                  for(j=i,i=0;i<3;i++,j++){
                      Coordinates[i_soln][j] = Anchors.get_CA1_const()[i];
-                     //double test2=Coordinates[i_soln][j].to_double();
+                     double test2=Coordinates[i_soln][j].to_double();
                  }
                  for(i=0;i<3;i++,j++){
                      Coordinates[i_soln][j] = mat1[i] + r0[i];
-                     //double test3=Coordinates[i_soln][j].to_double();
+                     double test3=Coordinates[i_soln][j].to_double();
                  }
                  for(i=0;i<3;i++,j++){
                      Coordinates[i_soln][j] = mat2[i] + r0[i];
-                     //double test4=Coordinates[i_soln][j].to_double();
+                     double test4=Coordinates[i_soln][j].to_double();
                  }
                  for(i=0;i<3;i++,j++){
                      Coordinates[i_soln][j] = mat3[i] + r0[i];
-                     //double test5=Coordinates[i_soln][j].to_double();
+                     double test5=Coordinates[i_soln][j].to_double();
                  }
                  for(i=0;i<3;i++,j++){
                      Coordinates[i_soln][j] = mat4[i] + r0[i];
-                     //double test6=Coordinates[i_soln][j].to_double();
+                     double test6=Coordinates[i_soln][j].to_double();
                  }
                  for(i=0;i<3;i++,j++){
                      Coordinates[i_soln][j] = mat5[i] + r0[i];
-                     //double test7=Coordinates[i_soln][j].to_double();
+                     double test7=Coordinates[i_soln][j].to_double();
                  }
                  for(i=0;i<3;i++,j++){
                      Coordinates[i_soln][j] = Anchors.get_CA3_const()[i];
-                     //double test8=Coordinates[i_soln][j].to_double();
+                     double test8=Coordinates[i_soln][j].to_double();
                  }
                  for(i=0;i<3;i++,j++){
                      Coordinates[i_soln][j] = Anchors.get_C3_const()[i];
-                     //double test9=Coordinates[i_soln][j].to_double();
+                     double test9=Coordinates[i_soln][j].to_double();
                  }
 
                }
