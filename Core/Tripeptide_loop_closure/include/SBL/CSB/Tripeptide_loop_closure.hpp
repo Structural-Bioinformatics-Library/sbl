@@ -13,7 +13,8 @@
 #include <CGAL/Gmpfi.h>
 #include <SBL/GT/Trigonometric_interval_kernel.hpp>
 
-#include "Tripeptide_loop_closure_utilities.hpp"
+#include <SBL/CSB/Tripeptide_loop_closure_utilities.hpp>
+
 /*
 // Step 1: compute the coefficients of the TLC polynomial  from the constraints
 In: Tripeptide_constraints
@@ -42,6 +43,14 @@ namespace SBL
   template<class Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_Polynomial_solver;
   template<class Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_Polynomial_roots_to_coordinates;
 
+
+/**
+\sbl_add_package_main_class{pack-name, class-name,one-sentence,
+    \details paragraph
+    \tparam param-one
+    \tparam param-two
+}
+*/
   template<class Kernel>   class T_Tripeptide_loop_closure
   {
   public:
@@ -96,6 +105,14 @@ public:
         }
 
   }
+
+/**
+\sbl_add_package_main_class{pack-name, class-name,one-sentence,
+    \details paragraph
+    \tparam param-one
+    \tparam param-two
+}
+*/
   template<class Kernel>
   class T_tripeptide_loop_to_polynomial
   {
@@ -111,6 +128,14 @@ public:
       void
       operator()(const T_Tripeptide_constraints<NT>& tlc_constraints,Polynomial& p_Output,Contants_for_embedding<NT>& Cnsts);
   };
+
+/**
+\sbl_add_package_main_class{pack-name, class-name,one-sentence,
+    \details paragraph
+    \tparam param-one
+    \tparam param-two
+}
+*/
     template<class Kernel>
     class T_Polynomial_solver
     {
@@ -125,6 +150,14 @@ public:
         typedef std::vector<Real> Roots;
         void operator()(Polynomial& p,Roots &roots);
     };
+
+/**
+\sbl_add_package_main_class{pack-name, class-name,one-sentence,
+    \details paragraph
+    \tparam param-one
+    \tparam param-two
+}
+*/
     template<class Kernel>
     class T_Polynomial_roots_to_coordinates
     {
