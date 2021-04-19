@@ -29,7 +29,18 @@ In: container of roots + constants + anchors
 Out: container for the 2+5+2 moving points  represented by 9x3 coordinates
 
 */
+/** \file Tripeptide_loop_closure.hpp
+    \brief Contains all the classes necessary to get the embedding of all solutions respecting given gistraints in a Tripeptide loop closure.
+    \author Timothée O'Donnell
+    \details
+        <b>Namespace</b>: CSB
 
+        <b>Dependency level</b>: 0\n
+
+        <b>Dependency list</b> :None\n
+        <b>External Dependency list</b> :
+        \li CGAL
+*/
 
 namespace SBL
 {
@@ -38,31 +49,27 @@ namespace SBL
   {
    typedef Tripeptide_loop_closure_utilities TLCU;
 
-  template<class Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_Tripeptide_loop_closure;
-  template<class Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_tripeptide_loop_to_polynomial;
-  template<class Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_Polynomial_solver;
-  template<class Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_Polynomial_roots_to_coordinates;
+  template<class Algebraic_Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_Tripeptide_loop_closure;
+  template<class Algebraic_Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_Tripeptide_constraints_to_polynomial;
+  template<class Algebraic_Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_Polynomial_solver_interface;
+  template<class Algebraic_Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_Polynomial_roots_to_embedings;
 
 
 /**
-\sbl_add_package_main_class{pack-name, class-name,one-sentence,
-    \details paragraph
-    \tparam param-one
-    \tparam param-two
+\sbl_add_package_main_class{Tripeptide_loop_closure, T_Tripeptide_loop_closure,Computes the backbone coordinates of solutions to the Tripeptide loop closure with only phi and psi bond angles changing in internal coordinates.,
+    \details Computes the backbone coordinates of solutions to the Tripeptide loop closure with only phi and psi bond angles changing in internal coordinates.
+    \tparam CGAL Algebraic kernel used to specify the number types on polynomial object type used for the solver
 }
 */
-  template<class Kernel>   class T_Tripeptide_loop_closure
+  template<class Algebraic_Kernel>   class T_Tripeptide_loop_closure
   {
   public:
       typedef  CGAL::Gmpfr NT;
-      //typedef Tripeptide_loop_closure_utilities TLCU;
-    typedef T_Tripeptide_constraints<NT> Tripeptide_constraints;
-
-
-      typedef Kernel  K; // todo rename as AK for algebraic_kernel
-      typedef T_tripeptide_loop_to_polynomial<K> self;//todo Self
-      typedef typename K::Polynomial_1 Polynomial;
-      typedef typename K::Algebraic_real_1 Real;
+      typedef T_Tripeptide_constraints<NT> Tripeptide_constraints;
+      typedef Algebraic_Kernel  AK;
+      typedef T_Tripeptide_constraints_to_polynomial<AK> Self;
+      typedef typename AK::Polynomial_1 Polynomial;
+      typedef typename AK::Algebraic_real_1 Real;
       typedef CGAL::Point_3<CGAL::Cartesian<NT>> Point; 
       typedef CGAL::Vector_3<CGAL::Cartesian<NT>> Vector;
       typedef std::vector<Real> Roots;
@@ -79,8 +86,8 @@ public:
 		      Solutions_embeddings &Coordinates,unsigned verbose=0, std::ostream& out=std::cout);
   };
 
-  template<class Kernel>  void
-  T_Tripeptide_loop_closure<Kernel>::
+  template<class Algebraic_Kernel>  void
+  T_Tripeptide_loop_closure<Algebraic_Kernel>::
   operator()(const Tripeptide_constraints& tlc_constraints,
              Solutions_embeddings &Coordinates,unsigned verbose, std::ostream& out)
   {
@@ -88,13 +95,13 @@ public:
     m_roots.reserve(16);
     m_poly=Polynomial();
     m_Contants_for_embedding=Contants_for_embedding<NT>();
-    T_tripeptide_loop_to_polynomial<K> get_poly;
+    T_Tripeptide_constraints_to_polynomial<AK> get_poly;
     get_poly(tlc_constraints, m_poly,m_Contants_for_embedding);
     if (verbose>0)
         out<<m_poly<<std::endl;
-    T_Polynomial_solver<K> s;
+    T_Polynomial_solver_interface<AK> s;
     s(m_poly,m_roots);
-    T_Polynomial_roots_to_coordinates<K> get_ccs;
+    T_Polynomial_roots_to_embedings<AK> get_ccs;
     get_ccs(tlc_constraints.get_anchors_const(),m_Contants_for_embedding,m_roots,Coordinates);
     if (verbose>0)
         for(unsigned i=0;i<Coordinates.size();i++)
@@ -107,20 +114,19 @@ public:
   }
 
 /**
-\sbl_add_package_main_class{pack-name, class-name,one-sentence,
-    \details paragraph
-    \tparam param-one
-    \tparam param-two
+\sbl_add_package_main_class{Tripeptide_loop_closure, T_Tripeptide_constraints_to_polynomial,Converts the Tripeptide contraints given to a 16th degree polynomial.,
+    \details Converts the Tripeptide contraints given to a 16th degree polynomial.
+    \tparam CGAL Algebraic kernel used to specify the number types on polynomial object type used for the solver
 }
 */
-  template<class Kernel>
-  class T_tripeptide_loop_to_polynomial
+  template<class Algebraic_Kernel>
+  class T_Tripeptide_constraints_to_polynomial
   {
   public:
-      typedef Kernel  K;
-      typedef T_tripeptide_loop_to_polynomial<K> self;
-      typedef typename K::Polynomial_1 Polynomial;
-      typedef typename K::Algebraic_real_1 Real;
+      typedef Algebraic_Kernel  AK;
+      typedef T_Tripeptide_constraints_to_polynomial<AK> self;
+      typedef typename AK::Polynomial_1 Polynomial;
+      typedef typename AK::Algebraic_real_1 Real;
       typedef  CGAL::Gmpfr NT;
       typedef Tripeptide_loop_closure_utilities TLCU;
       typedef CGAL::Point_3<CGAL::Cartesian<NT>> Point;
@@ -130,21 +136,20 @@ public:
   };
 
 /**
-\sbl_add_package_main_class{pack-name, class-name,one-sentence,
-    \details paragraph
-    \tparam param-one
-    \tparam param-two
+\sbl_add_package_main_class{Tripeptide_loop_closure, T_Polynomial_solver_interface,Interface to the CGAL polynomial solver using Algebraic Number types.,
+    \details Interface to the CGAL polynomial solver using Algebraic Number types.
+    \tparam CGAL Algebraic kernel used to specify the number types on polynomial object type used for the solver
 }
 */
-    template<class Kernel>
-    class T_Polynomial_solver
+    template<class Algebraic_Kernel>
+    class T_Polynomial_solver_interface
     {
     public:
-        typedef Kernel  K;
-        typedef T_Polynomial_solver<K> self;
-        typedef typename K::Polynomial_1 Polynomial;
-        typedef typename K::Algebraic_real_1 Real;
-        typedef typename K::Polynomial_1::NT NT;
+        typedef Algebraic_Kernel  AK;
+        typedef T_Polynomial_solver_interface<AK> self;
+        typedef typename AK::Polynomial_1 Polynomial;
+        typedef typename AK::Algebraic_real_1 Real;
+        typedef typename AK::Polynomial_1::NT NT;
         typedef CGAL::Point_3<CGAL::Cartesian<NT>> Point;
         typedef CGAL::Vector_3<CGAL::Cartesian<NT>> Vector;
         typedef std::vector<Real> Roots;
@@ -152,39 +157,39 @@ public:
     };
 
 /**
-\sbl_add_package_main_class{pack-name, class-name,one-sentence,
-    \details paragraph
-    \tparam param-one
-    \tparam param-two
+\sbl_add_package_main_class{Tripeptide_loop_closure, T_Polynomial_roots_to_embedings,Converts polynomial roots to embeddings using values defined in T_Tripeptide_constraints_to_polynomial.,
+    \details Converts polynomial roots to embeddings using values defined in T_Tripeptide_constraints_to_polynomial.
+    \tparam CGAL Algebraic kernel used to specify the number types on polynomial object type used for the solver
 }
 */
-    template<class Kernel>
-    class T_Polynomial_roots_to_coordinates
+    template<class Algebraic_Kernel>
+    class T_Polynomial_roots_to_embedings
     {
     public:
-        typedef Kernel  K;
-        typedef T_tripeptide_loop_to_polynomial<K> self;
-        typedef typename K::Polynomial_1 Polynomial;
-        typedef typename K::Algebraic_real_1 Real;
+        typedef Algebraic_Kernel  AK;
+        typedef T_Tripeptide_constraints_to_polynomial<AK> self;
+        typedef typename AK::Polynomial_1 Polynomial;
+        typedef typename AK::Algebraic_real_1 Real;
         typedef  CGAL::Gmpfr NT;
         typedef Tripeptide_loop_closure_utilities TLCU;
         typedef CGAL::Point_3<CGAL::Cartesian<NT>> Point;
         typedef CGAL::Vector_3<CGAL::Cartesian<NT>> Vector;
         typedef std::vector<Real> Roots;
-        void operator()(const T_Tripeptide_anchors<NT> Anchors,Contants_for_embedding<NT>& Cnsts,Roots& rts,std::vector<std::array<NT,27>> &Coordinates);
+        typedef std::vector<std::array<NT,27>> Solutions_embeddings;
+        void operator()(const T_Tripeptide_anchors<NT> Anchors,Contants_for_embedding<NT>& Cnsts,Roots& rts,Solutions_embeddings &Coordinates);
     };
-    template<class Kernel>
+    template<class Algebraic_Kernel>
     void
-    T_Polynomial_solver<Kernel>::operator()(Polynomial& p,Roots &roots)
+    T_Polynomial_solver_interface<Algebraic_Kernel>::operator()(Polynomial& p,Roots &roots)
     {
-        K ak; // an object of
-        typename K::Solve_1 solve = ak.solve_1_object();
+        AK ak;
+        typename AK::Solve_1 solve = ak.solve_1_object();
         solve(p,true, std::back_inserter(roots));
     }
 
-    template<class Kernel>
+    template<class Algebraic_Kernel>
     void
-    T_tripeptide_loop_to_polynomial<Kernel>::operator()(const T_Tripeptide_constraints<NT>& tlc_constraints,Polynomial& p_Output,Contants_for_embedding<NT>& Cnsts)
+    T_Tripeptide_constraints_to_polynomial<Algebraic_Kernel>::operator()(const T_Tripeptide_constraints<NT>& tlc_constraints,Polynomial& p_Output,Contants_for_embedding<NT>& Cnsts)
     {
 
         mpfr_t pi;
@@ -453,7 +458,7 @@ public:
             for(i=0;i<17;i++)
              poly_coeff[i] *= -one;
         }
-        typedef typename K::Coefficient Coeff;
+        typedef typename AK::Coefficient Coeff;
         std::list<Coeff> Rationnal_coefs;
         for(unsigned index=0;index<17;index++)
         {
@@ -461,9 +466,9 @@ public:
         }
         p_Output=Polynomial(Rationnal_coefs.begin(),Rationnal_coefs.end());
     }
-    template<class Kernel>
+    template<class Algebraic_Kernel>
     void
-    T_Polynomial_roots_to_coordinates<Kernel>::operator()(const T_Tripeptide_anchors<NT> Anchors,Contants_for_embedding<NT>& Cnsts,Roots& rts,std::vector<std::array<NT,27>> &Coordinates)
+    T_Polynomial_roots_to_embedings<Algebraic_Kernel>::operator()(const T_Tripeptide_anchors<NT> Anchors,Contants_for_embedding<NT>& Cnsts,Roots& rts,Solutions_embeddings &Coordinates)
     {
 
             Vector ex, ey, ez, unit_ca1ca2, unit_ca3ca2, r_tmp;

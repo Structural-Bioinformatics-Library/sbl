@@ -8,18 +8,17 @@
 #include <CGAL/Cartesian.h>
 
 
-/** \file
-    \brief
-    \author
+/** \file Tripeptide_loop_closure_utilities.hpp
+    \brief Low level classes and static methods used in the Tripeptide loop closure.
+    \author Timothée O'Donnell
     \details
-	<b>Namespace</b>: GT
+        <b>Namespace</b>: CSB
 
-	<b>Dependency level</b>: 3
+        <b>Dependency level</b>: 0\n
 
-	<b>Dependency list</b> :
-	\li None
-	<b>External Dependency list</b> :
-	\li None
+        <b>Dependency list</b> :None\n
+        <b>External Dependency list</b> :
+        \li CGAL
 */
 
 
@@ -34,10 +33,9 @@ namespace SBL
   {
 
 /**
-\sbl_add_package_main_class{pack-name, class-name,one-sentence,
-    \details paragraph
-    \tparam param-one
-    \tparam param-two
+\sbl_add_package_main_class{Tripeptide_loop_closure, T_Tripeptide_anchors,Anchor atoms around the moving atoms for the tripeptide loop closure.,
+    \details Anchor atoms around the moving atoms for the tripeptide loop closure.
+    \tparam Number type
 }
 */
   template <class NT>
@@ -62,10 +60,9 @@ namespace SBL
   };
 
 /**
-\sbl_add_package_main_class{pack-name, class-name,one-sentence,
-    \details paragraph
-    \tparam param-one
-    \tparam param-two
+\sbl_add_package_main_class{Tripeptide_loop_closure, T_Tripeptide_constraints, Constraints used to solve the tripeptide loop closure.,
+    \details  Constraints used to solve the tripeptide loop closure.
+    \tparam Number type
 }
 */
   template <class NT>
@@ -89,18 +86,17 @@ namespace SBL
   };
 
 /**
-\sbl_add_package_main_class{pack-name, class-name,one-sentence,
-    \details paragraph
-    \tparam param-one
-    \tparam param-two
+\sbl_add_package_main_class{Tripeptide_loop_closure, Contants_for_embedding, Values obtained when converting constraints to polynomial coefficients and used once more to convert roots to cartesian embeddings of solution in tripeptide loop closure.,
+    \details  Values obtained when converting constraints to polynomial coefficients and used once more to convert roots to cartesian embeddings of solution in tripeptide loop closure.
+    \tparam Number type
 }
 */
         //Contants computed in step1,  reused in step 3 to produce the embedding
         template <class NT>
-        struct  Contants_for_embedding{
+        class  Contants_for_embedding{
             typedef CGAL::Point_3<CGAL::Cartesian<CGAL::Gmpfr>> Point;
             typedef CGAL::Vector_3<CGAL::Cartesian<CGAL::Gmpfr>> Vector;
-	  // todo: comment on the groups of data members
+          public:
                 Vector unit_ca1ca3,ca1n1;
                 NT C0[3][3], C1[3][3], C2[3][3];
                 NT Q[5][17], R[3][17];
@@ -114,6 +110,11 @@ namespace SBL
         };
 
 
+        /**
+        \sbl_add_package_main_class{Tripeptide_loop_closure, Tripeptide_loop_closure_utilities, Low level angle computation and matrix manipulation methods used in tripeptide loop closure.,
+            \details   Low level angle computation and matrix manipulation methods used in tripeptide loop closure.
+        }
+        */
         // Functions
         //i===============================================================================
 
