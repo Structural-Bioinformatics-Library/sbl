@@ -100,6 +100,7 @@ namespace SBL
           coords.reserve(16);
           get_loop_solutions get_soltns;
           std::vector<Point_d> P1(9);
+          std::vector<Point_d> P0_d(9);
           Point_d bufferpoint;
           //Computes solutions
           get_soltns(m_Constraints,coords,verbose,out);
@@ -117,8 +118,21 @@ namespace SBL
               //For all solutions write pdb
               for(unsigned soln=0;soln<coords.size();soln++)
               {
+
+                  //std::cout <<std::endl << soln <<std::endl;
+                  //double rmsd=0;
                   for(unsigned i=0;i<P1.size();i++)
-                      P1[i]=Point_d(coords[soln][i*3].to_double(),coords[soln][i*3+1].to_double(),coords[soln][i*3+2].to_double());
+                      P1[i]=Point_d(coords[soln][i*3].to_double(),coords[soln][i*3+1].to_double(),coords[soln][i*3+2].to_double());/*
+                  for(unsigned i=0;i<P0_d.size();i++)
+                      P0_d[i]=Point_d(m_P0[i][0].to_double(),m_P0[i][1].to_double(),m_P0[i][2].to_double());
+                  for(unsigned i=2;i<7;i++)
+                  {
+                      rmsd+=(P0_d[i]-P1[i]).squared_length();
+                      std::cout <<std::endl << P0_d[i] <<" "<< P1[i] <<" "<<  (P0_d[i]-P1[i]).squared_length()<<std::endl;
+                  }*/
+                  //rmsd=std::sqrt(rmsd/5);
+                  //std::cout <<std::endl << rmsd<<std::endl;
+
                   int buffer_res_index=0;
                   unsigned p=0;
 

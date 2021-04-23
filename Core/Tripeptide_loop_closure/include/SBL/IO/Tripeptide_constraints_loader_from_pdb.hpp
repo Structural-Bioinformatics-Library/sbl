@@ -98,7 +98,7 @@ namespace SBL
             boost::program_options::options_description options("Constraints Loader");
             options.add_options()("filename,f", boost::program_options::value<boost::filesystem::path>(), "Input pdb file(must have .pdb suffix).")
             ("standard internals,s", boost::program_options::bool_switch()->default_value(false),  "Use standard internal values")
-            ("internal values file,i", boost::program_options::value<boost::filesystem::path>(),  "specify internal values using a file")
+            ("user defined internals,i", boost::program_options::value<boost::filesystem::path>(),  "specify internal values using a file")
             ("data internals", boost::program_options::bool_switch()->default_value(true),  "Use the internals found in data(all backbone atoms in the loop must be present in the file).")
             ("resids", boost::program_options::value<std::string>(), "resids(idn) concateneted with eventual insertion codes(cn) in the format id1c1-id2c2-id3c3")
             ("chainid", boost::program_options::value<char>(), "id of the chain in which the loop is found")

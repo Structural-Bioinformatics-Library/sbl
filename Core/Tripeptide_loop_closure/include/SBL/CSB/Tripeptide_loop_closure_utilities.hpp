@@ -6,7 +6,7 @@
 #include <CGAL/Gmpfi.h>
 #include <SBL/GT/Trigonometric_interval_kernel.hpp>
 #include <CGAL/Cartesian.h>
-
+#include <Eigen/Geometry>
 
 /** \file Tripeptide_loop_closure_utilities.hpp
     \brief Low level classes and static methods used in the Tripeptide loop closure.
@@ -48,6 +48,9 @@ namespace SBL
         Point CA3;
         Point C3;
   public:
+        //! @}
+        //! \name Accessors
+        //! @{
         void set_N1(Point n1){N1=n1;}
         void set_CA1(Point ca1){CA1=ca1;}
         void set_CA3(Point ca3){CA3=ca3;}
@@ -56,6 +59,7 @@ namespace SBL
         const Point& get_CA1_const()const{return CA1;}
         const Point& get_CA3_const()const{return CA3;}
         const Point& get_C3_const()const{return C3;}
+        //! @}
 
   };
 
@@ -74,6 +78,9 @@ namespace SBL
         NT b_ang[7];
         NT t_ang[2];
      public:
+        //! @}
+        //! \name Accessors
+        //! @{
         NT* get_b_len(){return b_len;}
         NT* get_b_ang(){return b_ang;}
         NT* get_t_ang(){return t_ang;}
@@ -82,6 +89,8 @@ namespace SBL
         const NT* get_b_ang_const()const{return b_ang;}
         const NT* get_t_ang_const()const{return t_ang;}
         const T_Tripeptide_anchors<NT>& get_anchors_const()const{return anchors;}
+        //! @}
+
 
   };
 
@@ -97,15 +106,18 @@ namespace SBL
             typedef CGAL::Point_3<CGAL::Cartesian<CGAL::Gmpfr>> Point;
             typedef CGAL::Vector_3<CGAL::Cartesian<CGAL::Gmpfr>> Vector;
           public:
+            //length and vectors
                 Vector unit_ca1ca3,ca1n1;
+                NT len_na[3], len_ac[3], len_aa[3];
+                //matrix constants
                 NT C0[3][3], C1[3][3], C2[3][3];
                 NT Q[5][17], R[3][17];
                 NT p[4], Us[3][3];
+                // angles
                 NT delta[4], xi[3], eta[3], alpha[3], theta[3];
                 NT cos_alpha[3], sin_alpha[3], cos_theta[3];
                 NT cos_delta[4], sin_delta[4];
                 NT cos_xi[3], cos_eta[3], sin_xi[3], sin_eta[3];
-                NT len_na[3], len_ac[3], len_aa[3];
 
         };
 
@@ -126,43 +138,119 @@ namespace SBL
             typedef CGAL::Point_3<CGAL::Cartesian<double>> Point_d;
             typedef CGAL::Vector_3<CGAL::Cartesian<double>> Vector_d;
 
+            //! @}
+            //! \name static methods
+            //! @{
+
           public://matrix related methods
+            //! \fn static void quaternion(Vector axis, Gmpfr quarter_ang, Gmpfr (&p)[4])
+            //! \brief
+            //! \param
             static void quaternion(Vector axis, Gmpfr quarter_ang, Gmpfr (&p)[4]);
+            //! \fn static void quaternion(Vector_d axis, double quarter_ang, double (&p)[4])
+            //! \brief
+            //! \param
             static void quaternion(Vector_d axis, double quarter_ang, double (&p)[4]);
+            //! \fn static void rotation_matrix(Gmpfr q[4], Gmpfr (&U)[3][3])
+            //! \brief
+            //! \param
             static void rotation_matrix(Gmpfr q[4], Gmpfr (&U)[3][3]);
+            //! \fn static void rotation_matrix(double q[4], double (&U)[3][3])
+            //! \brief
+            //! \param
             static void rotation_matrix(double q[4], double (&U)[3][3]);
+            //! \fn static void matmul(NT ma[3][3], CGAL::Vector_3<CGAL::Cartesian<NT>> mb, CGAL::Vector_3<CGAL::Cartesian<NT>> &mc)
+            //! \brief
+            //! \tparam NT number type
+            //! \param
             template<class NT>
             static void matmul(NT ma[3][3], CGAL::Vector_3<CGAL::Cartesian<NT>> mb, CGAL::Vector_3<CGAL::Cartesian<NT>> &mc);
 
+            //! \fn static void poly_mul1(NT u1[17], NT u2[17], int p1, int p2, NT (&u3)[17], int &p3)
+            //! \brief
+            //! \tparam NT number type
+            //! \param
             template<class NT>
             static void poly_mul1(NT u1[17], NT u2[17], int p1, int p2, NT (&u3)[17], int &p3);
+            //! \fn static void poly_sub1(NT u1[17], NT u2[17], int p1, int p2, NT (&u3)[17], int &p3)
+            //! \brief
+            //! \tparam NT number type
+            //! \param
             template<class NT>
             static void poly_sub1(NT u1[17], NT u2[17], int p1, int p2, NT (&u3)[17], int &p3);
+            //! \fn static void poly_mul_sub1(NT u1[17], NT u2[17], NT u3[17], NT u4[17], int p1, int p2, int p3, int p4, NT (&u5)[17], int &p5)
+            //! \brief
+            //! \tparam NT number type
+            //! \param
             template<class NT>
             static void poly_mul_sub1(NT u1[17], NT u2[17], NT u3[17], NT u4[17], int p1, int p2, int p3, int p4, NT (&u5)[17], int &p5);
+            //! \fn static void poly_mul_sub2(NT u1[5][5], NT u2[5][5], NT u3[5][5], NT u4[5][5], int p1[2], int p2[2], int p3[2], int p4[2], NT (&u5)[5][5], int (&p5)[2])
+            //! \brief
+            //! \tparam NT number type
+            //! \param
             template<class NT>
             static void poly_mul_sub2(NT u1[5][5], NT u2[5][5], NT u3[5][5], NT u4[5][5], int p1[2], int p2[2], int p3[2], int p4[2], NT (&u5)[5][5], int (&p5)[2]);
+            //! \fn static void poly_mul2(NT u1[5][5], NT u2[5][5], int p1[2], int p2[2], NT (&u3)[5][5], int (&p3)[2])
+            //! \brief
+            //! \tparam NT number type
+            //! \param
             template<class NT>
             static void poly_mul2(NT u1[5][5], NT u2[5][5], int p1[2], int p2[2], NT (&u3)[5][5], int (&p3)[2]);
+            //! \fn static void poly_sub2(NT u1[5][5], NT u2[5][5], int p1[2], int p2[2], NT (&u3)[5][5], int (&p3)[2])
+            //! \brief
+            //! \tparam NT number type
+            //! \param
             template<class NT>
             static void poly_sub2(NT u1[5][5], NT u2[5][5], int p1[2], int p2[2], NT (&u3)[5][5], int (&p3)[2]);
+            //! \fn static NT calc_t1(NT t0, NT t2,NT C0[3][3],NT C1[3][3],NT C2[3][3])
+            //! \brief
+            //! \tparam NT number type
+            //! \param
             template<class NT>
             static NT calc_t1(NT t0, NT t2,NT C0[3][3],NT C1[3][3],NT C2[3][3]);
+            //! \fn static NT calc_t2(NT t0,NT Q[5][17],NT R[3][17])
+            //! \brief
+            //! \tparam NT number type
+            //! \param
             template<class NT>
             static NT calc_t2(NT t0,NT Q[5][17],NT R[3][17]);
+            //! \fn static Gmpfr sign(Gmpfr a, Gmpfr b)
+            //! \brief
+            //! \param
             static Gmpfr sign(Gmpfr a, Gmpfr b);
+            //! \fn static double sign(double a, double b)
+            //! \brief
+            //! \param
             static double sign(double a, double b);
 
           //angle computation from vectors
             static Gmpfr get_bond_angle(Vector b1,Vector b2);//todo remove
+            //! \fn static Gmpfr get_torsion_angle(Vector b1,Vector b2,Vector b3)
+            //! \brief
+            //! \param
             static Gmpfr get_torsion_angle(Vector b1,Vector b2,Vector b3);
 
 
             //double utilities
-            static void set_coordinates_n(double r,double theta,double psi,Point_d P1,Point_d P2,Point_d P3,Point_d& P5);
+            //! \fn static void set_coordinates_n(NT r,NT theta,NT psi,CGAL::Point_3<CGAL::Cartesian<NT>> P1,CGAL::Point_3<CGAL::Cartesian<NT>> P2,CGAL::Point_3<CGAL::Cartesian<NT>> P3,Point_d& P5)
+            //! \brief
+            //! \tparam  NT Number type
+            //! \param
+            template<class NT>
+            static void set_coordinates_n(NT r,NT theta,NT psi,CGAL::Point_3<CGAL::Cartesian<NT>> P1,CGAL::Point_3<CGAL::Cartesian<NT>> P2,CGAL::Point_3<CGAL::Cartesian<NT>> P3,Point_d& P5);
+            //! \fn static double get_dihedral_angle(Vector_d u,Vector_d v,Vector_d w)
+            //! \brief
+            //! \param
             static double get_dihedral_angle(Vector_d u,Vector_d v,Vector_d w);
+            //! \fn static double get_bond_angle(Vector_d u,Vector_d v)
+            //! \brief
+            //! \param
             static double get_bond_angle(Vector_d u,Vector_d v);
+            //! \fn static Gmpfr get_bond_angle_ordered_vectors(Vector u,Vector v)
+            //! \brief
+            //! \param
             static Gmpfr get_bond_angle_ordered_vectors(Vector u,Vector v);
+            //! @}
 
 
         };
@@ -213,41 +301,42 @@ namespace SBL
 
 
 
-        void Tripeptide_loop_closure_utilities::set_coordinates_n(double r,double theta,double psi,Point_d P1,Point_d P2,Point_d P3,Point_d& P5)
+        template<class NT>
+        void Tripeptide_loop_closure_utilities::set_coordinates_n(NT r,NT theta,NT psi,CGAL::Point_3<CGAL::Cartesian<NT>> P1,CGAL::Point_3<CGAL::Cartesian<NT>> P2,CGAL::Point_3<CGAL::Cartesian<NT>> P3,Point_d& P5)
         {
 
-          double BClength = std::sqrt((P3-P2).squared_length());
-          double ABlength = std::sqrt((P2-P1).squared_length());
+          NT BClength = std::sqrt((P3-P2).squared_length());
+          NT ABlength = std::sqrt((P2-P1).squared_length());
 
-          double D21 = -r*SBL::GT::Trigonometric_interval_kernel::Get_cosine()(-theta);
-          double D22 = r*SBL::GT::Trigonometric_interval_kernel::Get_sinus()(theta)*SBL::GT::Trigonometric_interval_kernel::Get_cosine()(psi);
-          double D23 = r*SBL::GT::Trigonometric_interval_kernel::Get_sinus()(theta)*SBL::GT::Trigonometric_interval_kernel::Get_sinus()(psi);
+          NT D21 = -r*SBL::GT::Trigonometric_interval_kernel::Get_cosine()(-theta);
+          NT D22 = r*SBL::GT::Trigonometric_interval_kernel::Get_sinus()(theta)*SBL::GT::Trigonometric_interval_kernel::Get_cosine()(psi);
+          NT D23 = r*SBL::GT::Trigonometric_interval_kernel::Get_sinus()(theta)*SBL::GT::Trigonometric_interval_kernel::Get_sinus()(psi);
 
 
-          double AB1 = (P2.x()-P1.x())/ABlength;
-          double AB2 = (P2.y()-P1.y())/ABlength;
-          double AB3 = (P2.z()-P1.z())/ABlength;
-          double BC1 = (P3.x()-P2.x())/BClength;
-          double BC2 = (P3.y()-P2.y())/BClength;
-          double BC3 = (P3.z()-P2.z())/BClength;
+          NT AB1 = (P2.x()-P1.x())/ABlength;
+          NT AB2 = (P2.y()-P1.y())/ABlength;
+          NT AB3 = (P2.z()-P1.z())/ABlength;
+          NT BC1 = (P3.x()-P2.x())/BClength;
+          NT BC2 = (P3.y()-P2.y())/BClength;
+          NT BC3 = (P3.z()-P2.z())/BClength;
 
-          double N1 = AB2*BC3 - BC2*AB3;
-          double N2 = BC1*AB3 - AB1*BC3;
-          double N3 = AB1*BC2 - BC1*AB2;
-          double DN = CGAL::sqrt(N1*N1 + N2*N2 + N3*N3);
+          NT N1 = AB2*BC3 - BC2*AB3;
+          NT N2 = BC1*AB3 - AB1*BC3;
+          NT N3 = AB1*BC2 - BC1*AB2;
+          NT DN = CGAL::sqrt(N1*N1 + N2*N2 + N3*N3);
           N1 /= DN; N2 /= DN; N3 /= DN;
-          double M11 = BC1;
-          double M21 = BC2;
-          double M31 = BC3;
-          double M12 = N2*BC3 - BC2*N3;
-          double M22 = BC1*N3 - N1*BC3;
-          double M32 = N1*BC2 - BC1*N2;
-          double M13 = N1;
-          double M23 = N2;
-          double M33 = N3;
-          double D1 = M11*D21 + M12*D22 + M13*D23;
-          double D2 = M21*D21 + M22*D22 + M23*D23;
-          double D3 = M31*D21 + M32*D22 + M33*D23;
+          NT M11 = BC1;
+          NT M21 = BC2;
+          NT M31 = BC3;
+          NT M12 = N2*BC3 - BC2*N3;
+          NT M22 = BC1*N3 - N1*BC3;
+          NT M32 = N1*BC2 - BC1*N2;
+          NT M13 = N1;
+          NT M23 = N2;
+          NT M33 = N3;
+          NT D1 = M11*D21 + M12*D22 + M13*D23;
+          NT D2 = M21*D21 + M22*D22 + M23*D23;
+          NT D3 = M31*D21 + M32*D22 + M33*D23;
 
           P5 =Point_d(P3.x()+D1,P3.y()+D2,P3.z()+D3);
         }
@@ -583,11 +672,60 @@ namespace SBL
             Gmpfr angle=sign((test.inf()+test.sup())/two,s*b2);
             return angle;
         }
+        template <class Point_container_iterator,class Point,class Vector,class NT>
+        class Rigid_motions;
+        template <class Point_container_iterator,class Point,class Vector,class NT>
+        class Rigid_motions{
+
+            void Axis_rotation(Point_container_iterator& Points_to_rotate_begin,Point_container_iterator& Points_to_rotate_end,
+                               Vector Axis_of_rotation, NT angle, Point Center_of_rotation,
+                               Point_container_iterator& Rotated_points_begin,Point_container_iterator& Rotated_points_end);
+
+            void Quaternion_rotation(Point_container_iterator& Points_to_rotate_begin,Point_container_iterator& Points_to_rotate_end,
+                                Point Center_of_rotation, Eigen::Quaternion<NT> q,
+                                Point_container_iterator& Rotated_points_begin,Point_container_iterator& Rotated_points_end);
+
+            void Euler_angles_rotation(Point_container_iterator& Points_to_rotate_begin,Point_container_iterator& Points_to_rotate_end,
+                                      Point Center_of_rotation, NT angle_x, NT angle_y, NT angle_z, Vector x,Vector y,Vector z,
+                                      Point_container_iterator& Rotated_points_begin,Point_container_iterator& Rotated_points_end);
+            Eigen::Quaternion<NT> get_quaternion(NT angle,Vector axis);
+        };
+        template <class Point_container_iterator,class Point,class Vector,class NT>
+        Eigen::Quaternion<NT> Rigid_motions<Point_container_iterator,Point,Vector,NT>::get_quaternion(NT angle,Vector axis)
+        {
+            return Eigen::AngleAxis<NT>(angle, axis);
+        }
+
+
+
+
+        template <class Point_container_iterator,class Point,class Vector,class NT>
+        void Rigid_motions<Point_container_iterator,Point,Vector,NT>::Axis_rotation(Point_container_iterator& Points_to_rotate_begin,Point_container_iterator& Points_to_rotate_end,
+                                                                               Vector Axis_of_rotation,NT angle, Point Center_of_rotation,
+                                                                               Point_container_iterator& Rotated_points_begin,Point_container_iterator& Rotated_points_end)
+        {
+
+        }
+
+        template <class Point_container_iterator,class Point,class Vector,class NT>
+        void Rigid_motions<Point_container_iterator,Point,Vector,NT>::Euler_angles_rotation(Point_container_iterator& Points_to_rotate_begin,Point_container_iterator& Points_to_rotate_end,
+                                                                                                Point Center_of_rotation, NT angle_x, NT angle_y, NT angle_z, Vector x,Vector y,Vector z,
+                                                                                                Point_container_iterator& Rotated_points_begin,Point_container_iterator& Rotated_points_end)
+        {
+
+        }
+
+        template <class Point_container_iterator,class Point,class Vector,class NT>
+        void Rigid_motions<Point_container_iterator,Point,Vector,NT>::Quaternion_rotation(Point_container_iterator& Points_to_rotate_begin,Point_container_iterator& Points_to_rotate_end,
+                                                                                                Point Center_of_rotation, Eigen::Quaternion<NT> q,
+                                                                                                Point_container_iterator& Rotated_points_begin,Point_container_iterator& Rotated_points_end)
+        {
+
+        }
+
   }
 }
 
-
-// todo Add utilities for PDB
 
 #endif
 
