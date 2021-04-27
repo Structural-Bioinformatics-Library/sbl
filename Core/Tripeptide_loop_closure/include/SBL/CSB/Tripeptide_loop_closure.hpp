@@ -182,7 +182,7 @@ public:
         //! \brief Polynomial sovler interface of CGAL
         //! \param p Algebraic polynomial object from CGAL
         //! \param roots Roots container for the solver
-        void operator()(Polynomial& p,Roots &roots);
+        void operator()(Polynomial& p,Roots& roots);
         //! @}
     };
 
@@ -594,6 +594,18 @@ public:
                 r_a[2][i] = Anchors.get_CA1_const()[i];
                 r0[i] = Anchors.get_CA1_const()[i];
                }
+              std::vector<double> rats(rts.size());
+              for(i_soln=0;i_soln<rts.size();i_soln++)
+               {
+
+                if(!rts[i_soln].is_rational())
+                {
+
+                    mpfr_set_q(half_tan[2].fr(),(rts[i_soln].low()+rts[i_soln].high()).mpq(),MPFR_RNDN);
+                    half_tan[2]=half_tan[2]/two;
+                    rats[i_soln]=half_tan[2].to_double();
+                }
+              }
               for(i_soln=0;i_soln<rts.size();i_soln++)
                {
 
