@@ -155,7 +155,7 @@ public:
             data.x = x_proposed.data();
             data.a = a;
             std::cout << "iramm" << std::endl;
-
+	    
             nsteps = iRRAM::iRRAM_exec(HMC_internal_MP,data);
         }
 
