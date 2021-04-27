@@ -11,7 +11,91 @@
 
 \tableofcontents
 
-Here, you should provide the User Manual of your package.
+
+
+\section sec-TLC-intro Introduction
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+This package provides tools to generate or modify tripeptide segments
+in protein structure, using the so-called Tripeptide Loop Closure
+(TLC).
+
+\paragraph{Classical TLC.}
+
+Mathematically, consider a tripeptide whose internal coordinates (bond
+lengths \eql{\{d_i\}}, valence angles \eql{\{\theta_i\}}, and dihedral angles
+\eql{\{\phi_i, \psi_i, \omega_i\}}) have been extracted / are known.  The TLC problem
+consists of finding all geometries of the tripeptide backbone
+compatible with the internal coordinate values \eql{\{ d_i, \theta_i \}}
+(Fig. \ref fig-TLC-example).
+
+Solving the problem requires finding the real roots of a degree 16
+polynomial, which also means that up to 16 solutions may be found
+\cite porta2007complete, \cite coutsias2004kinematic.
+
+
+\anchor fig-TLC-example
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/toto.jpg" height="300"/>
+</td></tr>
+<tr><td class="caption"> 
+<b> TLC: example reconstructions. </b>
+</td></tr>
+</table>
+</center>
+
+
+
+\paragraph{TLC with gaps}
+A generalization of the classical TLC consists of considering three
+amino acid which are not not contiguous along the backbone
+(Fig. \ref fig-TLCG-example).
+
+This case is of interest in the presence of three linkers enclosing
+two rigid SSE.  Mathematically, this is akin to the original problem,
+with the rigid blocks modeled as fictitious bonds separating the amino
+acid (Fig. \ref fig-TLCG-example for one example).
+
+\anchor fig-TLCG-example
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/Tripeptide_loop_closure_logo.png" height="300"/>
+</td></tr>
+<tr><td class="caption"> 
+<b> TLCG: example reconstructions sandwiching a beta sheet.   </b>
+PDBID 1vfb, chain C. The three amino acid defining the tripeptide are:
+\eql{\Calpha{1}} (resid: 41 GLN), green \eql{\Calpha{2}} (resid: 42
+ALA), yellow \eql{\Calpha{3}} (resid: 54 GLY).  A total of four
+reconstructions were obtained with \tlcdoublex{2}; the blue one
+represents the original geometry.
+</td></tr>
+</table>
+</center>
+
+
+
+
+
+
+
+
+
+\section sec-TLC-algos Algorithms
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\section sec-TLC-exples Implementation and functionalities
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\section sec-TLC-advanced Examples
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+
+
 
 \sbl_end_package_user_manual{Tripeptide_loop_closure}
 */
