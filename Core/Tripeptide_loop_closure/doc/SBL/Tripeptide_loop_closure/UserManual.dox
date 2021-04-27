@@ -21,8 +21,7 @@ This package provides tools to generate or modify tripeptide segments
 in protein structure, using the so-called Tripeptide Loop Closure
 (TLC).
 
-\paragraph{Classical TLC.}
-
+<p><b> Classical TLC..</b>
 Mathematically, consider a tripeptide whose internal coordinates (bond
 lengths \eql{\{d_i\}}, valence angles \eql{\{\theta_i\}}, and dihedral angles
 \eql{\{\phi_i, \psi_i, \omega_i\}}) have been extracted / are known.  The TLC problem
@@ -33,7 +32,6 @@ compatible with the internal coordinate values \eql{\{ d_i, \theta_i \}}
 Solving the problem requires finding the real roots of a degree 16
 polynomial, which also means that up to 16 solutions may be found
 \cite porta2007complete, \cite coutsias2004kinematic.
-
 
 \anchor fig-TLC-example
 <center>
@@ -48,8 +46,7 @@ polynomial, which also means that up to 16 solutions may be found
 </center>
 
 
-
-\paragraph{TLC with gaps}
+<p><b> TLC with gaps.</b>
 A generalization of the classical TLC consists of considering three
 amino acid which are not not contiguous along the backbone
 (Fig. \ref fig-TLCG-example).
@@ -78,14 +75,51 @@ represents the original geometry.
 
 
 
-
-
-
-
-
-
 \section sec-TLC-algos Algorithms
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+Our implementation follows \cite coutsias2004kinematic.
+
+<p><b> TLC and internal coordinates.</b>
+Solving a particular TLC problem puts the focus on dihedral angles,
+so that that there are two options to handle the other internal
+coordinates (bond length and valence angles): {\em data internals} using
+those found in the tripeptide processed, and {\em canonical internals} using
+standard values for fixed internals, as done in the original
+version\cite{coutsias2004kinematic}.
+
+<p><b> Algorithm.</b>  First the constraints and position of anchors
+around the loop closure (atoms \eql{N_1, \Calpha{1}, \Calpha{2},
+\Calpha{3}}, Fig. \ref fig-TLC}) being solved are extracted. The
+algorithm then follows three steps:
+
+\li Step 1: Formulate the 16th degree polynomial using constraints and
+anchor coordinates (\cite coutsias2004kinematic).
+
+\li Step 2: Compute the polynomial roots of said polynomial.
+
+\li Step 3: Compute the coordinates corresponding to each roots.
+
+Depending on the input values from 0 to 16 solutions are found respecting the input.
+
+\anchor fig-TLC
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/fig/tripeptide-loop-closure-atoms-angles-notations.png" height="300"/>
+</td></tr>
+<tr><td class="caption"> 
+<b> Tripeptide: atoms and degrees of freedom used for loop    closure. </b>
+(A) Classical tripeptide loop closure(TLC), the six dihedral angles
+represented correspond to the degrees of freedom used to solve the
+problem.  (B) In tripeptide loop closure with gaps(TLCG), dihedral
+degrees of freedom $\tau_i$ may not be separated from each other by
+gaps.
+</td></tr>
+</table>
+</center>
+
+
 
 \section sec-TLC-exples Implementation and functionalities
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
