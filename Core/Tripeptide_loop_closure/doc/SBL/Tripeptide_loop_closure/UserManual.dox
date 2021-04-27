@@ -19,7 +19,8 @@
 
 This package provides tools to generate or modify tripeptide segments
 in protein structure, using the so-called Tripeptide Loop Closure
-(TLC).
+(TLC). These tools encompass low level C++ code, as well as the
+application  \latex{\sbltlc}.
 
 <p><b> Classical TLC..</b>
 Mathematically, consider a tripeptide whose internal coordinates (bond
@@ -113,7 +114,7 @@ Depending on the input values from 0 to 16 solutions are found respecting the in
 (A) Classical tripeptide loop closure(TLC), the six dihedral angles
 represented correspond to the degrees of freedom used to solve the
 problem.  (B) In tripeptide loop closure with gaps(TLCG), dihedral
-degrees of freedom $\tau_i$ may not be separated from each other by
+degrees of freedom \eql{\tau_i} may not be separated from each other by
 gaps.
 </td></tr>
 </table>
@@ -191,13 +192,17 @@ This package provides the executable \latex{\sbltlc}, whose options are as follo
 \sbl_program_option_string{--filename, Input pdb file(must have .pdb suffix}
 \sbl_end{options}
 
+\tored{todo: put into options env, see above}
+
+\tored{todo: using verbatin endverbatim, include example file with specified internals coords}
+
 \verbatim
 \item help,h
 \item filename: 
 \item chainid: id of the chain in which the loop is found
 \item resids: resids(idn) concateneted with eventual insertion codes(cn) in the format id1c1-id2c2-id3c3.
 
-\item precision factor: Multiplicative factor (double $>1$) for the number of bits in the mantissa.
+\item precision factor: Multiplicative factor (double \eql{>1}) for the number of bits in the mantissa.
 \tored add test
 
 \item data internals: Use the internals found in data. (Nb: all backbone atoms in the loop must be present in the file)
@@ -206,7 +211,7 @@ This package provides the executable \latex{\sbltlc}, whose options are as follo
 \begin{itemize}
 \item First line: 6 bond length
 \item Second line: 7 bond angles
-\item Third line: 2 $\omega$ torsion angles
+\item Third line: 2 \eql{\omega} torsion angles
 \end{itemize}
 
 \item directory-output: Folder where output files will be stored 
@@ -225,7 +230,7 @@ The following comments are in order:
   replaced into position in a rigid motion in between the 
   residues specifying the tripeptide.
 
-\li Numerics in \sbltlc. The executable \sbltlc makes it possible to
+\li Numerics in \latex{\sbltlc}. The executable \latex{\sbltlc} makes it possible to
   specify the precision used for calculations, based on the number
   type \latex{\codecx{CGAL::Gmpfr}}. Practically, denoting x this
   multiplicative factor:
