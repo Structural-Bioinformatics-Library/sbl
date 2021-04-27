@@ -25,7 +25,7 @@ application  \latex{\sbltlc}.
 <p><b> Classical TLC..</b>
 Mathematically, consider a tripeptide whose internal coordinates (bond
 lengths \eql{\{d_i\}}, valence angles \eql{\{\theta_i\}}, and dihedral angles
-\eql{\{\phi_i, \psi_i, \omega_i\}}) have been extracted / are known.  The TLC problem
+\eql{(\{\phi_i, \psi_i, \omega_i\}}) have been extracted / are known.  The TLC problem
 consists of finding all geometries of the tripeptide backbone
 compatible with the internal coordinate values \eql{\{ d_i, \theta_i \}}
 (Fig. \ref fig-TLC-example).
@@ -79,7 +79,8 @@ represents the original geometry.
 \section sec-TLC-algos Algorithms
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-Our implementation follows \cite coutsias2004kinematic.
+Our implementation follows \cite coutsias2004kinematic, except for numerics and the handling
+on internal coordinates other than the dihedral angles.
 
 <p><b> TLC and internal coordinates.</b>
 Solving a particular TLC problem puts the focus on dihedral angles,
@@ -123,7 +124,9 @@ gaps.
 \section sec-TLC-design-class Design and classes
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-<p><b> Main classes..</b>
+\tored{todo: prefix classes with SBL for the correspondence with the code to operate}
+
+<p><b> Main classes.</b>
 Four classes   following the steps of the algorithm are provided:
 
 \li Step 1: T\_Tripeptide\_to\_polynomial.
@@ -236,7 +239,7 @@ The following comments are in order:
   multiplicative factor:
 x=1: \latex{\sbltlc} uses the plain double precision;
 x=2: \latex{\sbltlc} uses a double double precision;
-x=4: \latex{\sbltlc} uses a quadrice  double precision;
+x=4: \latex{\sbltlc} uses a quadrice  double precision; etc.
 
 
 \sbl_end_package_user_manual{Tripeptide_loop_closure}
