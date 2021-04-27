@@ -20,7 +20,8 @@
 This package provides tools to generate or modify tripeptide segments
 in protein structure, using the so-called Tripeptide Loop Closure
 (TLC). These tools encompass low level C++ code, as well as the
-application  \latex{\sbltlc}.
+application  \latex{\sbltlc}. The reader is referred to 
+\cite todonnel2021tripeptide for a detailed description.
 
 <p><b> Classical TLC..</b>
 Mathematically, consider a tripeptide whose internal coordinates (bond
@@ -90,19 +91,18 @@ those found in the tripeptide processed, and {\em canonical internals} using
 standard values for fixed internals, as done in the original
 version\cite{coutsias2004kinematic}.
 
-<p><b> Algorithm.</b>  First the constraints and position of anchors
-around the loop closure (atoms \eql{N_1, \Calpha{1}, \Calpha{2},
-\Calpha{3}}, Fig. \ref fig-TLC}) being solved are extracted. The
-algorithm then follows three steps:
+<p><b> Algorithm.</b>  First, the constraints and position of anchors
+around the loop closure are extracted. These atoms are 
+\eql{N_1, \Calpha{1}, \Calpha{2}, \Calpha{3} (Fig. \ref fig-TLC}). 
+The algorithm proceeds with the following three steps:
 
 \li Step 1: Formulate the 16th degree polynomial using constraints and
 anchor coordinates (\cite coutsias2004kinematic).
+Nb: the number of solutions lies in the range 0 to 16.
 
-\li Step 2: Compute the polynomial roots of said polynomial.
+\li Step 2: Compute the polynomial roots of the polynomial.
 
-\li Step 3: Compute the coordinates corresponding to each roots.
-
-Depending on the input values from 0 to 16 solutions are found respecting the input.
+\li Step 3: Compute the coordinates i.e. the embedding corresponding to each root.
 
 \anchor fig-TLC
 <center>
@@ -237,9 +237,9 @@ The following comments are in order:
   specify the precision used for calculations, based on the number
   type \latex{\codecx{CGAL::Gmpfr}}. Practically, denoting x this
   multiplicative factor:
-x=1: \latex{\sbltlc} uses the plain double precision;
-x=2: \latex{\sbltlc} uses a double double precision;
-x=4: \latex{\sbltlc} uses a quadrice  double precision; etc.
+\eql{x=1}: \latex{\sbltlc} uses the plain double precision;
+\eql{x=2}: \latex{\sbltlc} uses a double double precision;
+\eql{x=4}: \latex{\sbltlc} uses a quadrice  double precision; etc.
 
 
 \sbl_end_package_user_manual{Tripeptide_loop_closure}
