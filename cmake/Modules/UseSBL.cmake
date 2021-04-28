@@ -10,7 +10,7 @@ endif()
 
 # List of options
 #add_compile_options(-Wall -Wextra -pedantic -Werror)
-add_compile_options(-Wall -Werror)
+#add_compile_options(-Wall -Werror)
 
 #set (CMAKE_CXX_STANDARD 11)
 
