@@ -163,9 +163,10 @@ namespace SBL
 						     double>          MinSphereTraits;
 
       typedef CGAL::Min_sphere_of_spheres_d<MinSphereTraits>          Min_sphere;  
-
-      typedef CGAL::Implicit_mesh_domain_3
-      <Union_of_balls_boundary_3_side, GeometricKernel>               Implicit_mesh_domain;
+      // Change following the Implicit_mesh_domain_3 deprecation/deprecated
+      // Nb: function call should be Mesh_domain domain =    Mesh_domain::create_implicit_mesh_domain(my_function,  Sphere_3(CGAL::ORIGIN, 2.));
+      // typedef CGAL::Implicit_mesh_domain_3<Union_of_balls_boundary_3_side, GeometricKernel>               Implicit_mesh_domain;
+      typedef CGAL::Labeled_mesh_domain_3<GeometricKernel>                                                   Implicit_mesh_domain; 
 
       typedef CGAL::Mesh_domain_with_polyline_features_3
       <Implicit_mesh_domain>                                          Mesh_domain;
@@ -188,8 +189,10 @@ namespace SBL
 	}
       };
 
-      typedef CGAL::Implicit_mesh_domain_3
-      <Unit_sphere_side, GeometricKernel>                             Mesh_domain_unit_sphere;
+      // Change following the Implicit_mesh_domain_3 deprecation/deprecated
+      // Nb: function call should be Mesh_domain domain =    Mesh_domain::create_implicit_mesh_domain(my_function,  Sphere_3(CGAL::ORIGIN, 2.));
+      // typedef CGAL::Implicit_mesh_domain_3<Unit_sphere_side, GeometricKernel>                             Mesh_domain_unit_sphere;
+      typedef CGAL::Labeled_mesh_domain_3<GeometricKernel>                                                   Mesh_domain_unit_sphere;
 
       typedef typename CGAL::Mesh_triangulation_3
       <Mesh_domain_unit_sphere, GeometricKernel>::type                Mesh_triangulation_unit_sphere;
