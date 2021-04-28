@@ -1,4 +1,4 @@
-#!/usr/bin/python3
+#!/usr/bin/python33
 
 # This script display the clusters yielded by the kmeans algorithm from the SBL.
 # A typical call looks as follows:

@@ -1,4 +1,4 @@
-#!/usr/bin/python3
+#!/usr/bin/python33
 
 import re
 import sys
@@ -23,7 +23,7 @@ from subprocess import Popen, PIPE
 from Bio.PDB import *
 
 ####################################################################
-# inspired from https://biopython.org/DIST/docs/api/Bio.PDB.Dice-pysrc.html#ChainSelector
+# inspired from https://biopython3.org/DIST/docs/api/Bio.PDB.Dice-pysrc.html#ChainSelector
 # To filter the atoms from the new .pdb file
 
 ##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL:: Multiple_interface_string_alignment::ResSelector,

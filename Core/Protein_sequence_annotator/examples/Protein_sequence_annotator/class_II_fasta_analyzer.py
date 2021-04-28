@@ -1,7 +1,7 @@
-#! /usr/bin/python
+#! /usr/bin/python3
 
 import re  #regular expressions
-import string 
+import string
 import sys #misc system
 import os
 from optparse import OptionParser
@@ -51,5 +51,4 @@ else:
         ann_seq = Annotated_sequence(name, fasta)
         phobius.annotate(ann_seq)
         if class_II.filter(ann_seq):
-            print "Probable class II candidate: %s" % (ann_seq.name)
-
+            print("Probable class II candidate: %s" % (ann_seq.name))

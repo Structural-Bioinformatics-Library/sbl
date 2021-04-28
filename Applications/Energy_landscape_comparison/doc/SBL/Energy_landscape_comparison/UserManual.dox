@@ -455,7 +455,7 @@ T_Energy_landscape_comparison_interface_workflow:
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 See the following jupyter notebook:
-\li <a href="../demos/Energy_landscape_comparison.ipynb">Jupyter notebook file</a>
+\li <a href="../demos/Energy_landscape_comparison/Energy_landscape_comparison.ipynb">Jupyter notebook file</a>
 \li  \htmlinclude SBL/Energy_landscape_comparison/jupyter.html
 
 

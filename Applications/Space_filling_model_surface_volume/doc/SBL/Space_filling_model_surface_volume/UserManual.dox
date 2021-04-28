@@ -283,7 +283,7 @@ T_Space_filling_model_surface_volume_workflow:
 
 See the following jupyter demos:
 
-\li <a href="../demos/Space_filling_model_surface_volume.ipynb">Jupyter notebook file</a>
+\li <a href="../demos/Space_filling_model_surface_volume/Space_filling_model_surface_volume.ipynb">Jupyter notebook file</a>
 \li  \htmlinclude SBL/Space_filling_model_surface_volume/jupyter.html
 
 

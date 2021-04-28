@@ -302,7 +302,7 @@ assigning clusters of the first clustering (resp. second clustering) to metaclus
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 See the following jupyter notebook:
-\li <a href="../demos/D_family_matching.ipynb">Jupyter notebook file</a>
+\li <a href="../demos/D_family_matching/D_family_matching.ipynb">Jupyter notebook file</a>
 \li  \htmlinclude SBL/D_family_matching/jupyter.html
 
 The reader is referred to \cite cazals2019comparing for a detailed comparison of VI against the scores

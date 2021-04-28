@@ -93,15 +93,10 @@ class T_Transition_graph_builder_from_sampled_energy_landscape_traits
 public:
 
   typedef DistanceFunction                                                    Distance;
-  
   typedef Distance                                                            Nearest_neighbors_distance;
-
   typedef typename Distance::Point                                            EL_sample_rep;
-  
-  typedef boost::property<boost::edge_weight_t, typename GeometricKernel::FT>          Edge_property;
-  
-  typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::undirectedS, 
-				EL_sample_rep, Edge_property>                 Nearest_neighbors_graph;
+  typedef boost::property<boost::edge_weight_t, typename GeometricKernel::FT> Edge_property;
+  typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::undirectedS,  EL_sample_rep, Edge_property>                 Nearest_neighbors_graph;
 
   template <class DistanceType>
   class Nearest_neighbors_query : public SBL::GT::T_ANN_meta<SBL::GT::T_ANN_metric_space_proximity_tree<DistanceType> >
@@ -140,7 +135,7 @@ public:
   typedef typename GeometricKernel::FT                                                 FT;
 
   typedef SBL::CSB::T_Transition_graph_traits_compressed
-  <EL_sample_rep, typename GeometricKernel::FT, boost::vecS>                           Transition_graph_traits;
+  <EL_sample_rep, typename GeometricKernel::FT, boost::vecS>                  Transition_graph_traits;
   typedef typename Transition_graph_traits::Graph                             Transition_graph;
 
 };//end class T_Transition_graph_builder_from_sampled_energy_landscape_traits

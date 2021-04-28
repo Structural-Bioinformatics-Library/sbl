@@ -16,7 +16,7 @@ from SBL import PALSE
 # use them with mutiprocessing.
 #
 # Taken from Stack Overflow's answer
-# http://stackoverflow.com/questions/1816958/cant-pickle-type-instancemethod-when-using-pythons-multiprocessing-pool-ma/7309686#7309686
+# http://stackoverflow.com/questions/1816958/cant-pickle-type-instancemethod-when-using-python3s-multiprocessing-pool-ma/7309686#7309686
 # By Eric H. http://stackoverflow.com/users/703421/eric-h
 # Therefore, licenced under CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/
 def _pickle_method(method):

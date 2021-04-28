@@ -1,4 +1,4 @@
-#!/usr/bin/python
+#!/usr/bin/python3
 
 # http://docs.scipy.org/doc/numpy/reference/generated/numpy.random.multivariate_normal.html
 # http://stackoverflow.com/questions/34932499/draw-multiple-samples-using-numpy-random-multivariate-normalmean-cov-size
@@ -24,7 +24,7 @@ import matplotlib.pyplot as plt
 def rot_matrix(angle):
 
     theta = (angle/180.) * numpy.pi
-    return numpy.array([[numpy.cos(theta), -numpy.sin(theta)], 
+    return numpy.array([[numpy.cos(theta), -numpy.sin(theta)],
                         [numpy.sin(theta),  numpy.cos(theta)]])
 
 
@@ -34,12 +34,12 @@ class Project:
         self.options = options
         self.ifn_points = "" # file
         self.ifd = "./"        # directory
-        
+
 
     # drawwing at random N samples for a 2D gaussian centered at xx,yy
     def gauss_data(self, xx, yy, angle, N):
         ori = (0,0)
-        
+
         m = 100 #4
         cov =  [[m, 0], [0, m/4]] # covariance matrix
 
@@ -55,7 +55,7 @@ class Project:
     # function generating the data used in the Clustering_engine user manual
     def five_gaussians(self, d):
         N = int(self.options.N)
-                                     
+
         Art = self.gauss_data(-d, d, 45, N)
         Brt = self.gauss_data(-d, -d, -45, N)
         Crt = self.gauss_data(0, d/2., 0, N)
@@ -66,7 +66,7 @@ class Project:
         fig = plt.figure()
         fig.suptitle(str, fontweight='bold')
 
-        plt.plot(Art[0], Art[1], 'r--', Brt[0], Brt[1], 'g*', Crt[0], Crt[1], 'b^', 
+        plt.plot(Art[0], Art[1], 'r--', Brt[0], Brt[1], 'g*', Crt[0], Crt[1], 'b^',
                  Drt[0], Drt[1], 'ro', Ert[0], Ert[1], 'go')
 
         plt.axis('equal')
@@ -92,7 +92,7 @@ class Project:
 
         self.ifn_points = ofname_txt # possibly analyzed
         self.idn = odn
-        
+
         #pdb.set_trace()
         ofname_png = "points-N%d-d%d.png" % (N,d)
         plt.savefig(ofname_png)
@@ -101,12 +101,12 @@ class Project:
         #os.system( ("display %s&" % ofname_png) )
 
     def run(self):
-        
+
         if self.options.d and self.options.N:
-            print "Generating data with %s and %s" % (self.options.d, self.options.N)
+            print("Generating data with %s and %s" % (self.options.d, self.options.N))
             d = float(self.options.d)
             self.five_gaussians(d)
-            
+
 ##================================================================================
 parser = OptionParser()
 

@@ -3,8 +3,8 @@ import re  #regular expressions
 import sys #misc system
 import os
 import pandas as pd
-import shutil #python 3
-#import distutils.spawn #python 2
+import shutil #python3 3
+#import distutils.spawn #python3 2
 from multiprocessing import Pool
 
 from SBL import Molecular_cradle_step2_1

@@ -669,7 +669,7 @@ class MCI_set_of_contacts:
 
     ##pretty_print
     def pretty_print(self, msg):
-        print msg
+        print(msg)
         for c in self.__contacts:
             c.pretty_print()
 
@@ -887,7 +887,7 @@ class MCI_solutions:
             f.write(st)
         f.write('\n')
         if verbose > 1:
-            print "**** file generated: %s"%out_filename
+            print("**** file generated: %s"%out_filename)
         if out_filename is not None:
             f.close()
 

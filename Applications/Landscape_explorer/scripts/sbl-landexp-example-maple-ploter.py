@@ -1,10 +1,10 @@
-#! /usr/bin/python
+#! /usr/bin/python3
 
 
 # todo: add options for bounding box
 
 import pdb
-import re  #regular expressions 
+import re  #regular expressions
 import sys #misc system
 import os
 from optparse import OptionParser
@@ -36,7 +36,7 @@ class Project:
 
         fp = open(self.options.ifname)
         lines = fp.readlines()
-        print "num lines: ",len(lines)
+        print("num lines: ",len(lines))
 
         #pdb.set_trace()
         numsegs = len(lines)
@@ -60,7 +60,7 @@ class Project:
                     mpl_tot += ","
                 mpl_tot += mpl_pref + "[" + mpl_core + "]" + mpl_suff_1
                 mpl_suff_1 = ", COLOR(RGB, %.2f, %.2f, %.2f), linestyle = solid, thickness = 5)" % (random.random(), random.random(), random.random())
-                
+
                 mpl_core = ""
                 next_hybrid += 1 + options.hybrid
                 continue
@@ -68,10 +68,10 @@ class Project:
             #    mpl_tot += "," + mpl_pref + "[" + mpl_core + "]" + mpl_suff_2
             #    mpl_core = ""
             #    next_hybrid += 1 + options.hybrid
-                
+
             line = line.rstrip()
             tab = re.split('\s+', line)
-            
+
             if options.hybrid == 0:
                 if n > 1:
                     mpl_core += ","
@@ -82,10 +82,10 @@ class Project:
                 else:
                     mpl_core += "[%s, %s, %s], " % (tab[3], tab[4], tab[5])
                 mpl_core += ("[%s, %s, %s]" % (tab[0], tab[1], tab[2]))
-            
+
         if options.hybrid == 0:
             mpl_tot += mpl_core
-                
+
         ofn = self.options.ifname
         suff = "-%s.mpl" % numsegs
         ofn = re.sub("\.txt", suff, self.options.ifname)
@@ -95,7 +95,7 @@ class Project:
         mpl_tot += "]:"
         ofp.write(mpl_tot)
         ofp.close()
-        print "done"
+        print("done")
 
 
 # 2 options: -f  onename; -l file containing a list

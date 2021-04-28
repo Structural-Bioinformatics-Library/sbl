@@ -181,7 +181,7 @@ the following pieces of information:
 \li Distance: the distance between the aforementioned roations
 
 An example tuple generated is the following one:
-\include "../demos/results/domain-domain-rotation-distance.xml"
+\include "../demos/Correlated_motions_by_domain/results/domain-domain-rotation-distance.xml"
 
 
 

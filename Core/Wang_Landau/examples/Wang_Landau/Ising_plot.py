@@ -1,4 +1,4 @@
-#!/usr/bin/python
+#!/usr/bin/python3
 
 import sys
 import glob, os
@@ -20,26 +20,26 @@ with open(fn) as f:
 	I_res = [[float(x) for x in line.split()] for line in f]
 	for a in I_res:
 		steps.append(a[0])
-	
+
 #print steps
-	
+
 I_data = np.zeros((len(steps),num))
 I_res = []
 I_err = np.zeros((len(steps),num))
-	
+
 for i in range(num):
 	fn = str(i)+'error_'+get_file_name()
 	with open(fn) as f:
 		I_res.append([[float(x) for x in line.split()] for line in f])
-	
+
 for i in range(num):
 	for j in range(len(steps)):
 		I_err[j,i] = I_res[i][j][1]
-	
-	
-	
-	
-	
+
+
+
+
+
 up = I_err.mean(1) + I_err.std(1)#np.percentile(I_data,i*10,1)
 down = I_err.mean(1) - I_err.std(1)#np.percentile(I_data,100-i*10,1)
 #plt.fill_between(steps, down, up,alpha=0.2,facecolor='blue')
@@ -60,7 +60,7 @@ ax2 = fig.add_axes([left, bottom, width, height])
 ax2.plot(steps,np.median(I_err,1))
 ax2.set_xscale('log')
 ax2.set_yscale('log')
-	
+
 ofn = "Ising_error.pdf"
 plt.savefig(ofn)
 
@@ -89,7 +89,7 @@ plt.savefig(ofn)
 #plt.yscale('log')
 #plt.xscale('log')
 #plt.show()
-                
+
 class Project:
 
 
@@ -102,7 +102,7 @@ class Project:
         #tmp = '_' + 'sube' + '_' + str(param[0]) + '_' + str(param[1]) + 'n' + str(param[2]) + 'dims_5'
         tmp2 = "_%s_%s_%sn%s_dim_%s" % (self.options.model, param[0], param[1], param[2],options.dim)
         #print tmp
-        print tmp2
+        print(tmp2)
         return tmp2
 
 
@@ -119,12 +119,12 @@ class Project:
 		  return [list(map(float,row)) for row in csv.reader(f_input)]
         #lines = [float(line.rstrip('\n')) for line in open(fn)]
         #return lines
-	
+
     def get_oracle(self, param,rw_type):
         fn = "travel_time_analysis_"+rw_type + '_oracle' + self.get_file_name(param) + '.txt'
         with open(fn) as f_input:
 		  return [list(map(float,row)) for row in csv.reader(f_input)]
-	  
+
     def get_travel_times(self,param):
         fn = "travel_time_analysis"+self.get_file_name(param) + '.txt'
         with open(fn) as f_input:
@@ -146,8 +146,8 @@ class Project:
                 label = self.get_label(param)
                 #print T[0]
                 #print means
-                print e
-                print len(e)
+                print(e)
+                print(len(e))
                 #plt.plot(T[0], means, label = label)#, color='#CC4F1B')
                 #plt.fill_between(T[0], means-std, means+std,alpha=0.5)#, edgecolor='#CC4F1B', facecolor='#FF9848')
                 #label = 'W = '+ str(param[0]) + ' + ' + str(param[1]) + 'n^' + str(param[2])
@@ -155,10 +155,10 @@ class Project:
 			    up = np.percentile(e,i*10,1)
 			    down = np.percentile(e,100-i*10,1)
 			    plt.fill_between(T[0], down, up,alpha=0.2,facecolor='blue')
-                
+
 
                 plt.plot(T[0],means,label = label,color = 'black')
-                
+
                 #for i in range(len(e)):
                 e = self.get_error(param,rw_type)
                 up = np.percentile(e,25,1)
@@ -206,7 +206,7 @@ class Project:
         ofn = "travel-time-dim-%s-nsteps-%s-%s.png" % (self.options.dim,rw_type, self.options.model)
         plt.savefig(ofn)
         self.ofiles.append(ofn)
-        
+
     def plot_complexity(self):
         plt.figure()
         for param in self.parameters_list:
@@ -232,7 +232,7 @@ class Project:
         ofn = "travel-time-dim-%s-oracles-%s-%s.png" % (self.options.dim,'HMC', self.options.model)
         plt.savefig(ofn)
         self.ofiles.append(ofn)
- 
+
     def plot_complexity_ratio(self):
         plt.figure()
         for param in self.parameters_list:
@@ -260,7 +260,7 @@ class Project:
         ofn = "travel-time-dim-%s-ratio_complexity-%s-%s.png" % (self.options.dim,'HMC', self.options.model)
         plt.savefig(ofn)
         self.ofiles.append(ofn)
-        
+
     def plot_efficiency(self):
         plt.figure()
         for param in self.parameters_list:
@@ -288,9 +288,9 @@ class Project:
         # output file
         ofn = 'var_'+"ratio_complexity-%s-%s.png" % ('HMC', self.options.model)
         plt.savefig(ofn)
-        self.ofiles.append(ofn)        
-        
-        
+        self.ofiles.append(ofn)
+
+
     def print_slopes(self, rw_type):
         dims = self.get_dims()
         for param in self.parameters_list:
@@ -304,7 +304,7 @@ class Project:
         self.plot_errors('HMC')
 
         self.plot_nsteps('HMC')
-        
+
         self.plot_complexity()
         self.plot_complexity_ratio()
         #self.plot_efficiency()
@@ -325,5 +325,4 @@ class Project:
         files_str = ""
         for file in self.ofiles:
                 files_str += "%s " % file
-        print files_str
-
+        print(files_str)

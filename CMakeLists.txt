@@ -6,9 +6,9 @@ if(NOT SBL_DIR)
   set(SBL_DIR ${CMAKE_CURRENT_SOURCE_DIR})
 endif()
 
-#--------------------------------------------------------------------#
-#               Checking if there is something specific to install   #
-#--------------------------------------------------------------------#
+#i################################################################################
+# Checking if there is something specific to install
+#i################################################################################
 
 if(NOT SBL_INSTALL)
   if(SBL_VMD_PLUGINS)
@@ -40,29 +40,30 @@ endif()
 # list packages in Applications
 file(GLOB SBL_APPLICATIONS_CONFIGURED_PACKAGES RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/Applications" "${CMAKE_CURRENT_SOURCE_DIR}/Applications/*")
 
-if(SBL_INSTALL)
-  #--------------------------------------------------------------------#
-  #                            Installing Documentation                #
-  #--------------------------------------------------------------------#
 
+#i################################################################################
+# Install the SBL: Documentation, Core, Applications, Models, ESBTL, Cmake
+#i################################################################################
+if(SBL_INSTALL)
+
+# Installing Documentation                
+#ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
   if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/doc) 
     install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/doc DESTINATION share COMPONENT doc)
   endif()
 
-  #--------------------------------------------------------------------#
-  #                            Installing Core                         #
-  #--------------------------------------------------------------------#
 
-
+# Installing packages from the Core   
+# install Core: spec of the destination for the components:
+# include -> devel, src -> doc, doc -> doc, examples ->doc, demos -> doc, python -> devel
+#ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
   find_package(PythonInterp)
   set(PYTHON_INCLUDE_PREFIX lib/python${PYTHON_VERSION_MAJOR}.${PYTHON_VERSION_MINOR})
 
   # list packages in Core
   file(GLOB SBL_CORE_CONFIGURED_PACKAGES RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/Core" "${CMAKE_CURRENT_SOURCE_DIR}/Core/*")
 
-  #--------------------------------------------------------------------#
-  # install Core
-  #--------------------------------------------------------------------#
+
   foreach(dir ${SBL_CORE_CONFIGURED_PACKAGES})
     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/include) 
       install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/include DESTINATION . COMPONENT devel)
@@ -92,9 +93,10 @@ if(SBL_INSTALL)
     endif()
   endforeach()
 
-  #--------------------------------------------------------------------#
-  #                            Installing Models                   #
-  #--------------------------------------------------------------------#
+# Installing packages from the Models
+# install Core: spec of the destination for the components:
+# include -> devel, etc
+#ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
 
   # list packages in Models
   file(GLOB SBL_MODELS_CONFIGURED_PACKAGES RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/Models" "${CMAKE_CURRENT_SOURCE_DIR}/Models/*")
@@ -113,10 +115,11 @@ if(SBL_INSTALL)
     endif()
   endforeach()
 
-  #--------------------------------------------------------------------#
-  #                            Installing Applications             #
-  #--------------------------------------------------------------------#
-    
+
+# Installing packages from Applications
+# include -> devel, src -> doc, doc -> doc, examples ->doc, demos -> doc, python -> devel
+#ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
+
   # install Applications
   foreach(dir ${SBL_APPLICATIONS_CONFIGURED_PACKAGES})
     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/src) 
@@ -125,7 +128,6 @@ if(SBL_INSTALL)
     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/demos) 
       install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/demos DESTINATION share/doc/SBL COMPONENT doc)
     endif()
-
 
     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/doc) 
       install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/doc DESTINATION share COMPONENT doc)
@@ -141,40 +143,47 @@ if(SBL_INSTALL)
       install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/python/SBL DESTINATION ${PYTHON_INCLUDE_PREFIX} COMPONENT devel)
     endif()
 
-
     file(GLOB SBL_PYTHON_SCRIPTS RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/scripts" "${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/scripts/*py")
     foreach(f ${SBL_PYTHON_SCRIPTS})
-      install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/scripts/${f} DESTINATION bin PERMISSIONS OWNER_EXECUTE GROUP_EXECUTE WORLD_EXECUTE COMPONENT scripts)
+      # xfc: changed install(FILES into install(PROGRAMS ; added OWNER_READ GROUP_READ WORLD_READ
+      #install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/scripts/${f} DESTINATION bin PERMISSIONS OWNER_EXECUTE GROUP_EXECUTE WORLD_EXECUTE COMPONENT scripts)
+      install(PROGRAMS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/scripts/${f} DESTINATION bin PERMISSIONS OWNER_READ GROUP_READ WORLD_READ OWNER_EXECUTE GROUP_EXECUTE WORLD_EXECUTE COMPONENT scripts)
     endforeach()
     
-  endforeach()
+    # xfc-tom: CMAKE_CURRENT_SOURCE_DIR CMAKE_CURRENT_BINRARY_DIR
+    # https://cmake.org/cmake/help/latest/variable/CMAKE_CURRENT_BINARY_DIR.html
+    if (EXISTS ${CMAKE_CURRENT_BINARY_DIR}/Applications/${dir}/src/${dir})
+      #install(PROGRAMS "${CMAKE_CURRENT_BINARY_DIR}/Applications/${dir}/src/${dir}/*.exe" DESTINATION bin COMPONENT apps)
+      file(GLOB SBL_APPS_EXE RELATIVE "${CMAKE_CURRENT_BINARY_DIR}/Applications/${dir}/src/${dir}" "${CMAKE_CURRENT_BINARY_DIR}/Applications/${dir}/src/${dir}/*.exe")
+      foreach(f ${SBL_APPS_EXE})
+	install(PROGRAMS ${CMAKE_CURRENT_BINARY_DIR}/Applications/${dir}/src/${dir}/${f} DESTINATION bin PERMISSIONS OWNER_READ GROUP_READ WORLD_READ OWNER_EXECUTE GROUP_EXECUTE WORLD_EXECUTE COMPONENT apps)
+      endforeach()
+    endif()
+  endforeach() # Appliction packages
+
   #install in python3.4
+  # for cpack -devel: knows the component python belongs to devel
   if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/python) 
     install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/python/SBL DESTINATION ${PYTHON_INCLUDE_PREFIX} COMPONENT devel)
   endif()
 
-
-  #--------------------------------------------------------------------#
-  #                            Installing Third party libraries        #
-  #--------------------------------------------------------------------#
-
+# Installing Third party libraries delivered with the SBL
+#ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
   #get last version of ESBTL
   file(GLOB ESBTL_VERSIONS_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR}/Third_party_libraries/ESBTL/*")
 
   install(DIRECTORY ${ESBTL_VERSIONS_DIRECTORIES}/include DESTINATION . COMPONENT devel)
 
-  #--------------------------------------------------------------------#
-  #                            Installing CMake                        #
-  #--------------------------------------------------------------------#
 
+# Installing CMake files for developers
+#ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
   install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/cmake DESTINATION share COMPONENT devel)
 
-endif()
+endif() # if(SBL_INSTALL)
 
-#--------------------------------------------------------------------#
-#                            Installing VMD Plugins                  #
-#--------------------------------------------------------------------#
-
+#i################################################################################
+# Installing VMD Plugins
+#i################################################################################
 if ( SBL_VMD_PLUGINS )
   
   install(CODE "execute_process(COMMAND ${CMAKE_COMMAND}
@@ -198,24 +207,18 @@ if ( SBL_PYMOL_PLUGINS )
 endif()
   
 if(SBL_DOWNLOAD_PROGRAMS_LINUX)
-  
   set(DOWNLOAD_LIST "sbl-intervor-linux-64.tgz" "sbl-bif-linux-64.tgz" "sbl-ballcovor-linux-64.tgz" "sbl-vorlume-linux-64.tgz" "sbl-vorshell-bp-linux-64.tgz" "sbl-compatch-linux-64.tgz" "sbl-conf-ensemble-analysis-linux-64.tgz" "sbl-conf-ensemble-comparison-linux-64.tgz" "sbl-tg-builder-linux-64.tgz" "sbl-energy-landscape-analysis-linux-64.tgz" "sbl-energy-landscape-comparison-linux-64.tgz" "sbl-landexp-linux-64.tgz" "sbl-apurva-linux-64.tgz" "sbl-cluster-linux-64.tgz" "sbl-emd-linux-64.tgz" "sbl-quencher-linux-64.tgz" "sbl-lrmsd-linux-64.tgz" "sbl-Morse-theory-based-analyzer-linux-64.tgz" "sbl-align-point-clouds-3-linux-64.tgz" "sbl-d-family-matching-linux-64.tgz" "sbl-energy-linux-64.tgz" "sbl-coordinates-file-converter-linux-64.tgz")
-
   
 elseif(SBL_DOWNLOAD_PROGRAMS_MACOS)
-  
   set(DOWNLOAD_LIST "sbl-intervor-macos.tgz" "sbl-bif-macos.tgz" "sbl-ballcovor-macos.tgz" "sbl-vorlume-macos.tgz" "sbl-vorshell-bp-macos.tgz" "sbl-compatch-macos.tgz" "sbl-conf-ensemble-analysis-macos.tgz" "sbl-conf-ensemble-comparison-macos.tgz" "sbl-tg-builder-macos.tgz" "sbl-energy-landscape-analysis-macos.tgz" "sbl-energy-landscape-comparison-macos.tgz" "sbl-landexp-macos.tgz" "sbl-apurva-macos.tgz" "sbl-cluster-macos.tgz" "sbl-emd-macos.tgz" "sbl-lrmsd-macos.tgz" "sbl-quencher-macos.tgz" "sbl-Morse-theory-based-analyzer-macos.tgz" "sbl-align-point-clouds-3-macos.tgz" "sbl-d-family-matching-macos.tgz" "sbl-energy-macos.tgz" "sbl-coordinates-file-converter-macos.tgz")
-
 endif()
 
 if(SBL_DOWNLOAD_PROGRAMS_LINUX OR SBL_DOWNLOAD_PROGRAMS_MACOS)
-  
   foreach(application_archive ${DOWNLOAD_LIST})
-    
     string(REPLACE ".tgz" "" application_dir ${application_archive})
-
     #Write a cmake file for downloading and untar the archive
-    file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/download_${application_archive}.cmake "file(DOWNLOAD \"http://sbl.inria.fr/applications/${application_archive}\" \"${CMAKE_CURRENT_BINARY_DIR}/${application_archive}\")\n execute_process(COMMAND ${CMAKE_COMMAND} -E tar xzf \"${CMAKE_CURRENT_BINARY_DIR}/${application_archive}\")\n file(GLOB sbl_programs \"${CMAKE_CURRENT_BINARY_DIR}/${application_dir}/*\")\n foreach(sbl_program ${sbl_programs})\n install(FILES ${sbl_program} DESTINATION bin)\n endforeach()")
+    # xfc: replacted install(FILES by install(PROGRAMS
+    file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/download_${application_archive}.cmake "file(DOWNLOAD \"http://sbl.inria.fr/applications/${application_archive}\" \"${CMAKE_CURRENT_BINARY_DIR}/${application_archive}\")\n execute_process(COMMAND ${CMAKE_COMMAND} -E tar xzf \"${CMAKE_CURRENT_BINARY_DIR}/${application_archive}\")\n file(GLOB sbl_programs \"${CMAKE_CURRENT_BINARY_DIR}/${application_dir}/*\")\n foreach(sbl_program ${sbl_programs})\n install(PROGRAMS ${sbl_program} DESTINATION bin)\n endforeach()")
     
     #Add the commands
     add_custom_command(OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/${application_archive}" COMMAND ${CMAKE_COMMAND} -P ${CMAKE_CURRENT_BINARY_DIR}/download_${application_archive}.cmake COMMENT "Downloading ${application_archive}")
@@ -223,14 +226,15 @@ if(SBL_DOWNLOAD_PROGRAMS_LINUX OR SBL_DOWNLOAD_PROGRAMS_MACOS)
     #Create the make target
     add_custom_target(${application_dir} ALL DEPENDS "${CMAKE_CURRENT_BINARY_DIR}/${application_archive}")
     
-    install(DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/${application_dir}/bin DESTINATION . FILE_PERMISSIONS OWNER_EXECUTE GROUP_EXECUTE WORLD_EXECUTE COMPONENT apps)
+    install(DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/${application_dir}/bin DESTINATION . FILE_PERMISSIONS WORLD_READ OWNER_EXECUTE GROUP_EXECUTE WORLD_EXECUTE COMPONENT apps)
   endforeach()
-
 endif()
 
-#-----------------------------------------------------------------------#
-#                            Generation of tar.gz, zip, rpm for the moment#
-#-----------------------------------------------------------------------#
+
+#i################################################################################
+# cpack section: generation of tar.gz, zip, rpm for the moment#
+#i################################################################################
+
 
 include(InstallRequiredSystemLibraries)
 if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/VERSION) 
@@ -238,27 +242,42 @@ if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/VERSION)
 else()
    set(CPACK_PACKAGE_VERSION "1.0.0")
 endif()
-set(CPACK_PACKAGE_NAME "sbl")
+
+set(CPACK_PACKAGE_NAME "sbl") # package name, used below
 set(CPACK_PACKAGE_VENDOR "Inria")
 set(CPACK_PACKAGE_URL "https://sbl.inria.fr")
 set(CPACK_PACKAGE_DESCRIPTION "The Structurual Bioinformatics Library by Inria")
 set(CPACK_PACKAGE_SUMMARY "C++ header-only API for structural bioinformatics.")
+
+# Nb: nameing of cpack commands: cpack_debian_XXX_package_depends
+# Nb: the mapping is defined by the install() above
+
+# debian/rpm: dependencies for package PACKNAME-XXX ie sbl-devel
 set(CPACK_DEBIAN_DEVEL_PACKAGE_DEPENDS "libboost-dev, libcgal-dev, libgmp-dev, libmpfr-dev, libeigen3-dev, seqan-dev, librapidxml-dev, gromacs-dev, lp-solve, coinor-libipopt-dev, libflann-dev")
 set(CPACK_RPM_DEVEL_PACKAGE_REQUIRES "boost-devel, CGAL-devel, gmp-devel, mpfr-devel, eigen3-devel, seqan-devel, rapidxml-devel, gromacs-devel, lpsolve, coin-or-Ipopt-devel, flann-devel")
-set(CPACK_DEBIAN_DOC_PACKAGE_DEPENDS "sbl-devel")
+
+# debian/rpm: dependency for sbl-doc
+set(CPACK_DEBIAN_DOC_PACKAGE_DEPENDS "sbl-devel") # the doc requires sbl-devel created by the 2 commands above
 set(CPACK_RPM_DOC_PACKAGE_REQUIRES "sbl-devel")
+
+# debian/rpm: dependency for sbl-apps
 set(CPACK_DEBIAN_APPS_PACKAGE_DEPENDS "sbl-devel")
 set(CPACK_RPM_APPS_PACKAGE_REQUIRES "sbl-devel")
+
+# debian/rpm: dependency for sbl-scripts
 set(CPACK_DEBIAN_SCRIPTS_PACKAGE_DEPENDS "sbl-apps")
-set(CPACK_RPM_SCRIPTS_PACKAGE_REQUIRES "sbl-apps")
+set(CPACK_RPM_SCRIPTS_PACKAGE_REQUIRES "sbl-apps")  # creates sbl-scripts 
+
+# todo: move into Info section above
 set(CPACK_PACKAGE_GROUP "Development/Tools/Other")
 set(CPACK_PACKAGE_CONTACT "sbl-contact@inria.fr")
 
-#the native software paxr for archiving cannot handle long file
-#name. We change it to gnutar but it is less portable
+# The native software paxr for archiving cannot handle long file names.
+# We change it to gnutar but it is less portable
 set(CPACK_DEBIAN_ARCHIVE_TYPE "gnutar")
 
 set(CPACK_GENERATOR "RPM" "DEB" "ZIP" "TGZ")
+
 set(CPACK_RPM_COMPONENT_INSTALL ON)
 
 include(CPack) 
@@ -292,6 +311,7 @@ if ( SBL_APPLICATIONS )
 #include CMakeLists.txt
 foreach(dir ${APPLICATIONS_DIR})
   file(GLOB REL_DIR RELATIVE "${dir}/src" "${dir}/src/*")
+  message(${dir})
   if(EXISTS ${dir}/src/${REL_DIR}/CMakeLists.txt) 
       add_subdirectory(${dir}/src/${REL_DIR})
     endif()

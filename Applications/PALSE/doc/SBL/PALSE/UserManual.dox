@@ -224,7 +224,7 @@ one can use the method
 SBL::PALSE::PALSE_xml_DB::get_common_hierarchy_as_xml for generating a
 string representation of this hierarchy:
 
-\include "../demos/results/sbl-vorlume-pdb_hierarchy.xml"
+\include "../demos/PALSE/results/sbl-vorlume-pdb_hierarchy.xml"
 
 \sbl_begin{remark}
 Note that a database has to be created first, even with only one XML
@@ -236,7 +236,7 @@ It is also possible to access to the list of all paths from the root
 of XML files rather than the XML format, using the method
 SBL::PALSE::PALSE_xml_DB::get_common_hierarchy_as_list : 
 
-\include "../demos/results/sbl-vorlume-pdb_hierarchy.txt"
+\include "../demos/PALSE/results/sbl-vorlume-pdb_hierarchy.txt"
 
 \subsection sec-palse-values-vs-elements Values versus elements
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -253,7 +253,7 @@ This duality is especially relevant for serialized containers such as those
 from the STD library. On the previous example, one gets:
 
 
-\include "../demos/results/sbl-vorlume-pdb_values-vs-elements.py"
+\include "../demos/PALSE/results/sbl-vorlume-pdb_values-vs-elements.py"
 
 
 \section sec-palse-methods Algorithms and Methods
@@ -524,7 +524,7 @@ to extract the following statistics:
 \li Distribution of Residue Volumes
 
 For the details, check out:
-\li <a href="../demos/PALSE.ipynb">Jupyter notebook file</a>
+\li <a href="../demos/PALSE/PALSE.ipynb">Jupyter notebook file</a>
 \li  \htmlinclude SBL/PALSE/jupyter.html
 
 \sbl_end_package_user_manual{PALSE}

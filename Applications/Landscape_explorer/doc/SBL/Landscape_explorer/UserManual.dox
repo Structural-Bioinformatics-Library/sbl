@@ -950,7 +950,7 @@ T_Landscape_explorer_workflow:
 
 See the following jupyter notebook:
 
-\li <a href="../demos/Landscape_explorer.ipynb">Jupyter notebook file</a>
+\li <a href="../demos/Landscape_explorer/Landscape_explorer.ipynb">Jupyter notebook file</a>
 \li  \htmlinclude SBL/Landscape_explorer/jupyter.html
 
 

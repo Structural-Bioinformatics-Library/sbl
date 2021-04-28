@@ -6,8 +6,19 @@ if [ $# -eq 0 ]
 	ls -d $SBL_DIR/Models/* | wc -l
 	echo 'Number of packages in Applications:'
 	ls -d $SBL_DIR/Applications/* | wc -l
+	
 	echo 'Number of cpp executables:'
 	find $SBL_DIR/*/*/src -name '*.cpp' | wc -l
+
+	echo 'Number of py scripts:'
+	find $SBL_DIR/*/*/scripts -name '*.py' | wc -l
+
+	echo 'Number of py scripts in Applications:'
+	find $SBL_DIR/Applications/*/scripts -name '*.py' | wc -l
+
+	echo 'Number of py scripts in Core:'
+	find $SBL_DIR/Core/*/scripts -name '*.py' | wc -l
+
 	echo 'Number of lines in .hpp files:'
 	find $SBL_DIR -name '*.hpp' | xargs wc -l | grep total
 	echo 'Number of lines in .cpp files:'
