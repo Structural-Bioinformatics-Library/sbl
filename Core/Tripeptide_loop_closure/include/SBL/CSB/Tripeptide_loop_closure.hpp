@@ -1,3 +1,4 @@
+
 #ifndef _TRIPEPTIDE_LOOP_CLOSURE_HPP_
 #define _TRIPEPTIDE_LOOP_CLOSURE_HPP_
 
@@ -211,7 +212,8 @@ public:
         //! @{
         //! \fn void operator()(const T_Tripeptide_anchors<NT> Anchors,Contants_for_embedding<NT>& Cnsts,Roots& rts,Solutions_embeddings &Coordinates)
         //! \brief Anchors sovler interface of CGAL
-        //! \tparam Numter Type
+        //! \tparam Number Type
+        //! \param Anchors Tripeptide anchors
         //! \param Cnsts Constants used to embedd the solution
         //! \param rts Roots container to be turned into embeddings
         //! \param Coordinates container for the cartesian embedding output
