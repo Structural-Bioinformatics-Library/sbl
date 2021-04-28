@@ -8,6 +8,8 @@ if("${WIN32}" OR "${WIN64}")
     set(CMAKE_CXX_FLAGS "/EHsc")
 endif()
 
+#add_compile_options(-Wall -Wextra -pedantic -Werror)
+add_compile_options(-Wall -Wextra -pedantic -Werror)
 
 #set (CMAKE_CXX_STANDARD 11)
 
