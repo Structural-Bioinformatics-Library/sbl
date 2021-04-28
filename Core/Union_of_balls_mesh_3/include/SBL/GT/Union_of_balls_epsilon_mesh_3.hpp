@@ -169,9 +169,7 @@ namespace SBL
       // Nb: function call should be Mesh_domain domain =    Mesh_domain::create_implicit_mesh_domain(my_function,  Sphere_3(CGAL::ORIGIN, 2.));
       // typedef CGAL::Implicit_mesh_domain_3<Union_of_balls_boundary_3_side, GeometricKernel>               Implicit_mesh_domain;
       typedef CGAL::Labeled_mesh_domain_3<GeometricKernel>                                                   Implicit_mesh_domain; 
-
-      typedef CGAL::Mesh_domain_with_polyline_features_3
-      <Implicit_mesh_domain>                                          Mesh_domain;
+      typedef CGAL::Mesh_domain_with_polyline_features_3<Implicit_mesh_domain>                               Mesh_domain;
 
       typedef typename CGAL::Mesh_triangulation_3
       <Mesh_domain, GeometricKernel>::type                            Mesh_triangulation;
@@ -195,9 +193,7 @@ namespace SBL
       // Nb: function call should be Mesh_domain domain =    Mesh_domain::create_implicit_mesh_domain(my_function,  Sphere_3(CGAL::ORIGIN, 2.));
       // typedef CGAL::Implicit_mesh_domain_3<Unit_sphere_side, GeometricKernel>                             Mesh_domain_unit_sphere;
       typedef CGAL::Labeled_mesh_domain_3<GeometricKernel>                                                   Mesh_domain_unit_sphere;
-
-      typedef typename CGAL::Mesh_triangulation_3
-      <Mesh_domain_unit_sphere, GeometricKernel>::type                Mesh_triangulation_unit_sphere;
+      typedef typename CGAL::Mesh_triangulation_3<Mesh_domain_unit_sphere, GeometricKernel>::type            Mesh_triangulation_unit_sphere;
 
       typedef CGAL::Mesh_complex_3_in_triangulation_3
       <Mesh_triangulation_unit_sphere>                                C3t3_unit_sphere;
@@ -308,7 +304,9 @@ namespace SBL
     {
       Unit_sphere_side side;
       Sphere_3 S(Point_3(0, 0, 0), 1);
-      Mesh_domain_unit_sphere domain(side, S);
+      // Change following the Implicit_mesh_domain_3 deprecation/deprecated
+      // Mesh_domain_unit_sphere domain(side, S);
+      Mesh_domain_unit_sphere domain = Mesh_domain_unit_sphere::create_implicit_mesh_domain(side, S);
     
       //facet size is the radius of the surface Delaunay ball of a facet:
       //in the worst case, the facet is on a planar surface patch
