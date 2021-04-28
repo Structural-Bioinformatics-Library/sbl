@@ -48,7 +48,7 @@ namespace SBL
         Point CA3;
         Point C3;
   public:
-        //! @}
+
         //! \name Accessors
         //! @{
         void set_N1(Point n1){N1=n1;}
@@ -138,7 +138,7 @@ namespace SBL
             typedef CGAL::Point_3<CGAL::Cartesian<double>> Point_d;
             typedef CGAL::Vector_3<CGAL::Cartesian<double>> Vector_d;
 
-            //! @}
+
             //! \name static methods
             //! @{
 
