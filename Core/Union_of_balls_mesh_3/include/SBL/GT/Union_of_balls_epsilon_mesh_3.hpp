@@ -90,7 +90,9 @@
 
 #ifndef _CGAL_IMPLICIT_MESH_DOMAIN_3_H_
 #define _CGAL_IMPLICIT_MESH_DOMAIN_3_H_
-#include <CGAL/Implicit_mesh_domain_3.h> 
+// Change following the Implicit_mesh_domain_3 deprecation/deprecated
+//#include <CGAL/Implicit_mesh_domain_3.h>
+#include <CGAL/Labeled_mesh_domain_3.h>
 #endif
 
 #ifndef _CGAL_MESH_DOMAIN_WITH_POLYLINE_FEATURES_3_H_
