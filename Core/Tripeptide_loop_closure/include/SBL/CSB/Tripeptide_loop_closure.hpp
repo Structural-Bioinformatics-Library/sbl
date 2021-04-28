@@ -83,7 +83,7 @@ private:
       Polynomial m_poly;
       //! @}
 
-      //! @}
+
       //! \name Modifiers
       //! @{
 public:
@@ -145,7 +145,7 @@ public:
       typedef CGAL::Point_3<CGAL::Cartesian<NT>> Point;
       typedef CGAL::Vector_3<CGAL::Cartesian<NT>> Vector;
       void
-      //! @}
+
       //! \name Modifiers
       //! @{
       //! \fn void operator()(const T_Tripeptide_constraints<NT>& tlc_constraints,Polynomial& p_Output,Contants_for_embedding<NT>& Cnsts)
@@ -175,7 +175,7 @@ public:
         typedef CGAL::Point_3<CGAL::Cartesian<NT>> Point;
         typedef CGAL::Vector_3<CGAL::Cartesian<NT>> Vector;
         typedef std::vector<Real> Roots;
-        //! @}
+
         //! \name Modifiers
         //! @{
         //! \fn void operator()(Polynomial& p,Roots &roots)
@@ -206,7 +206,7 @@ public:
         typedef CGAL::Vector_3<CGAL::Cartesian<NT>> Vector;
         typedef std::vector<Real> Roots;
         typedef std::vector<std::array<NT,27>> Solutions_embeddings;
-        //! @}
+
         //! \name Modifiers
         //! @{
         //! \fn void operator()(const T_Tripeptide_anchors<NT> Anchors,Contants_for_embedding<NT>& Cnsts,Roots& rts,Solutions_embeddings &Coordinates)

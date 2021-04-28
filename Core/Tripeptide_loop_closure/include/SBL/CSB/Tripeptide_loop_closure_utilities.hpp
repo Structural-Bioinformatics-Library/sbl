@@ -78,7 +78,7 @@ namespace SBL
         NT b_ang[7];
         NT t_ang[2];
      public:
-        //! @}
+
         //! \name Accessors
         //! @{
         NT* get_b_len(){return b_len;}
@@ -145,89 +145,73 @@ namespace SBL
           public://matrix related methods
             //! \fn static void quaternion(Vector axis, Gmpfr quarter_ang, Gmpfr (&p)[4])
             //! \brief
-            //! \param
             static void quaternion(Vector axis, Gmpfr quarter_ang, Gmpfr (&p)[4]);
             //! \fn static void quaternion(Vector_d axis, double quarter_ang, double (&p)[4])
             //! \brief
-            //! \param
             static void quaternion(Vector_d axis, double quarter_ang, double (&p)[4]);
             //! \fn static void rotation_matrix(Gmpfr q[4], Gmpfr (&U)[3][3])
             //! \brief
-            //! \param
             static void rotation_matrix(Gmpfr q[4], Gmpfr (&U)[3][3]);
             //! \fn static void rotation_matrix(double q[4], double (&U)[3][3])
             //! \brief
-            //! \param
             static void rotation_matrix(double q[4], double (&U)[3][3]);
             //! \fn static void matmul(NT ma[3][3], CGAL::Vector_3<CGAL::Cartesian<NT>> mb, CGAL::Vector_3<CGAL::Cartesian<NT>> &mc)
             //! \brief
             //! \tparam NT number type
-            //! \param
             template<class NT>
             static void matmul(NT ma[3][3], CGAL::Vector_3<CGAL::Cartesian<NT>> mb, CGAL::Vector_3<CGAL::Cartesian<NT>> &mc);
 
             //! \fn static void poly_mul1(NT u1[17], NT u2[17], int p1, int p2, NT (&u3)[17], int &p3)
             //! \brief
             //! \tparam NT number type
-            //! \param
             template<class NT>
             static void poly_mul1(NT u1[17], NT u2[17], int p1, int p2, NT (&u3)[17], int &p3);
             //! \fn static void poly_sub1(NT u1[17], NT u2[17], int p1, int p2, NT (&u3)[17], int &p3)
             //! \brief
             //! \tparam NT number type
-            //! \param
             template<class NT>
             static void poly_sub1(NT u1[17], NT u2[17], int p1, int p2, NT (&u3)[17], int &p3);
             //! \fn static void poly_mul_sub1(NT u1[17], NT u2[17], NT u3[17], NT u4[17], int p1, int p2, int p3, int p4, NT (&u5)[17], int &p5)
             //! \brief
             //! \tparam NT number type
-            //! \param
             template<class NT>
             static void poly_mul_sub1(NT u1[17], NT u2[17], NT u3[17], NT u4[17], int p1, int p2, int p3, int p4, NT (&u5)[17], int &p5);
             //! \fn static void poly_mul_sub2(NT u1[5][5], NT u2[5][5], NT u3[5][5], NT u4[5][5], int p1[2], int p2[2], int p3[2], int p4[2], NT (&u5)[5][5], int (&p5)[2])
             //! \brief
             //! \tparam NT number type
-            //! \param
             template<class NT>
             static void poly_mul_sub2(NT u1[5][5], NT u2[5][5], NT u3[5][5], NT u4[5][5], int p1[2], int p2[2], int p3[2], int p4[2], NT (&u5)[5][5], int (&p5)[2]);
             //! \fn static void poly_mul2(NT u1[5][5], NT u2[5][5], int p1[2], int p2[2], NT (&u3)[5][5], int (&p3)[2])
             //! \brief
             //! \tparam NT number type
-            //! \param
             template<class NT>
             static void poly_mul2(NT u1[5][5], NT u2[5][5], int p1[2], int p2[2], NT (&u3)[5][5], int (&p3)[2]);
             //! \fn static void poly_sub2(NT u1[5][5], NT u2[5][5], int p1[2], int p2[2], NT (&u3)[5][5], int (&p3)[2])
             //! \brief
             //! \tparam NT number type
-            //! \param
             template<class NT>
             static void poly_sub2(NT u1[5][5], NT u2[5][5], int p1[2], int p2[2], NT (&u3)[5][5], int (&p3)[2]);
             //! \fn static NT calc_t1(NT t0, NT t2,NT C0[3][3],NT C1[3][3],NT C2[3][3])
             //! \brief
             //! \tparam NT number type
-            //! \param
             template<class NT>
             static NT calc_t1(NT t0, NT t2,NT C0[3][3],NT C1[3][3],NT C2[3][3]);
             //! \fn static NT calc_t2(NT t0,NT Q[5][17],NT R[3][17])
             //! \brief
             //! \tparam NT number type
-            //! \param
             template<class NT>
             static NT calc_t2(NT t0,NT Q[5][17],NT R[3][17]);
             //! \fn static Gmpfr sign(Gmpfr a, Gmpfr b)
             //! \brief
-            //! \param
             static Gmpfr sign(Gmpfr a, Gmpfr b);
             //! \fn static double sign(double a, double b)
             //! \brief
-            //! \param
             static double sign(double a, double b);
 
           //angle computation from vectors
             static Gmpfr get_bond_angle(Vector b1,Vector b2);//todo remove
             //! \fn static Gmpfr get_torsion_angle(Vector b1,Vector b2,Vector b3)
             //! \brief
-            //! \param
             static Gmpfr get_torsion_angle(Vector b1,Vector b2,Vector b3);
 
 
@@ -235,20 +219,16 @@ namespace SBL
             //! \fn static void set_coordinates_n(NT r,NT theta,NT psi,CGAL::Point_3<CGAL::Cartesian<NT>> P1,CGAL::Point_3<CGAL::Cartesian<NT>> P2,CGAL::Point_3<CGAL::Cartesian<NT>> P3,Point_d& P5)
             //! \brief
             //! \tparam  NT Number type
-            //! \param
             template<class NT>
             static void set_coordinates_n(NT r,NT theta,NT psi,CGAL::Point_3<CGAL::Cartesian<NT>> P1,CGAL::Point_3<CGAL::Cartesian<NT>> P2,CGAL::Point_3<CGAL::Cartesian<NT>> P3,Point_d& P5);
             //! \fn static double get_dihedral_angle(Vector_d u,Vector_d v,Vector_d w)
             //! \brief
-            //! \param
             static double get_dihedral_angle(Vector_d u,Vector_d v,Vector_d w);
             //! \fn static double get_bond_angle(Vector_d u,Vector_d v)
             //! \brief
-            //! \param
             static double get_bond_angle(Vector_d u,Vector_d v);
             //! \fn static Gmpfr get_bond_angle_ordered_vectors(Vector u,Vector v)
             //! \brief
-            //! \param
             static Gmpfr get_bond_angle_ordered_vectors(Vector u,Vector v);
             //! @}
 

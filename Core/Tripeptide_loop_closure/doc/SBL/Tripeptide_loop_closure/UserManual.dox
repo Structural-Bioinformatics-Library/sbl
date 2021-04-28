@@ -69,7 +69,7 @@ acid (Fig. \ref fig-TLCG-example for one example).
 PDBID 1vfb, chain C. The three amino acid defining the tripeptide are:
 \eql{\Calpha{1}} (resid: 41 GLN), green \eql{\Calpha{2}} (resid: 42
 ALA), yellow \eql{\Calpha{3}} (resid: 54 GLY).  A total of four
-reconstructions were obtained with \tlcdoublex{2}; the blue one
+reconstructions were obtained; the blue one
 represents the original geometry.
 </td></tr>
 </table>
@@ -89,7 +89,7 @@ so that that there are two options to handle the other internal
 coordinates (bond length and valence angles): {\em data internals} using
 those found in the tripeptide processed, and {\em canonical internals} using
 standard values for fixed internals, as done in the original
-version\cite{coutsias2004kinematic}.
+version \cite coutsias2004kinematic.
 
 <p><b> Algorithm.</b>  First, the constraints and position of anchors
 around the loop closure are extracted. These atoms are 
@@ -147,7 +147,7 @@ The numerical stability of an algorithm is key to its robustness \cite burgisser
 The aforementioned three steps use two number types:
 
 
-\li \latex{\codecx{CGAL::Gmpfr}}, a representation based on the \mpfr
+\li \latex{\codecx{CGAL::Gmpfr}}, a representation based on the \latex{\mpfr}
 library \cite fousse2007mpfr supplying a fixed precision floating
 point number type.
 
