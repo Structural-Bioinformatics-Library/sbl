@@ -124,22 +124,21 @@ gaps.
 \section sec-TLC-design-class Design and classes
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\tored{todo: prefix classes with SBL for the correspondence with the code to operate}
 
 <p><b> Main classes.</b>
 Four classes   following the steps of the algorithm are provided:
 
-\li Step 1: T\_Tripeptide\_to\_polynomial.
-\li Step 2: T\_Polynomial\_solver\_interface.
-\li Step 3: T\_Polynomial\_roots\_to\_embedings.
-\li Steps 1-2-3: T\_Tripeptide\_loop\_closure.
+\li Step 1: SBL::CSB::T\_Tripeptide\_to\_polynomial.
+\li Step 2: SBL::CSB::T\_Polynomial\_solver\_interface.
+\li Step 3: SBL::CSB::T\_Polynomial\_roots\_to\_embedings.
+\li Steps 1-2-3: SBL::CSB::T\_Tripeptide\_loop\_closure.
 
 
 These three classes have an algebraic kernel as single template
 argument(default CGAL::Algebraic\_kernel \_d\_1<CGAL::Gmpq>>). This
 kernel defines the polynomial type in step 1, the solver in step 2 and
 the Roots Number type in step 3.  These three classes are implemented
-in a fourth interface class T\_Tripeptide\_loop\_closure were all the
+in a fourth interface class SBL::CSB::T\_Tripeptide\_loop\_closure were all the
 steps are performed using the same kernel.
 
 <p><b> Robustness..</b>
@@ -169,7 +168,7 @@ type.  Finally, when PDB files are dumped, \latex{\codecx{CGAL::Gmpfr}} are
 converted to doubles.
 
 <p><b> Utilities..</b>  A separate class
-(Tripeptide\_loop\_closure\_utilities) with a number of useful low
+(SBL::CSB::Tripeptide\_loop\_closure\_utilities) with a number of useful low
 level static methods, in particular matrix operation functions using
 arrays.
 
@@ -191,36 +190,34 @@ bond angle and a proper dihedral angle.
 
 This package provides the executable \latex{\sbltlc}, whose options are as follows:
 \sbl_begin{options}
-\sbl_program_options_header{\eql{\sblELAE}}
+\sbl_program_options_header{\eql{sbl-Tripeptide-loop-closure.exe}}
 \sbl_program_option_string{--filename, Input pdb file(must have .pdb suffix}
+\sbl_program_option_string{--chainid, id of the chain in which the loop is found}
+\sbl_program_option_string{--resids, resids(idn) concateneted with eventual insertion codes(cn) in the format id1c1-id2c2-id3c3}
+\sbl_program_option_double{--precision-factor, Multiplicative factor (double \eql{>1}) for the number of bits in the mantissa}
+\sbl_program_option_bool{--data-internals, Use the internals found in data. (Nb: all backbone atoms in the loop must be present in the file)}
+\sbl_program_option_bool{--standard-internals,  Use standard internal values}
+\sbl_program_option_string{--user-defined-internals, specify internal value constraints from  a file}
+\sbl_program_option_bool{--user-defined-internals, specify internal value constraints from  a file}
+\sbl_program_option_string{--directory-output,  Folder where output files will be stored}
+\sbl_program_option_string{--output-prefix, prefix for output files}
+\sbl_program_option_bool{--help, print the above option details}
 \sbl_end{options}
 
-\tored{todo: put into options env, see above}
 
-\tored{todo: using verbatin endverbatim, include example file with specified internals coords}
-
-\verbatim
-\item help,h
-\item filename: 
-\item chainid: id of the chain in which the loop is found
-\item resids: resids(idn) concateneted with eventual insertion codes(cn) in the format id1c1-id2c2-id3c3.
-
-\item precision factor: Multiplicative factor (double \eql{>1}) for the number of bits in the mantissa.
-\tored add test
-
-\item data internals: Use the internals found in data. (Nb: all backbone atoms in the loop must be present in the file)
-\item standard internals: Use standard internal values
-\item user defined internals: specify internal values from  a file with space separated values in the following order:
+Internal files are written as follows:
 \begin{itemize}
 \item First line: 6 bond length
-\item Second line: 7 bond angles
-\item Third line: 2 \eql{\omega} torsion angles
+\item Second line: 7 bond angles(radii)
+\item Third line: 2 \eql{\omega} torsion angles(radii)
 \end{itemize}
-
-\item directory-output: Folder where output files will be stored 
-\item output-prefix: prefix for output files. 
+\verbatim
+1.33 1.52 1.45 1.33 1.52 1.45
+1.95 2.05 2.01 1.95 2.05 2.01 1.95
+3.14 3.14
 \end{itemize}
 \endverbatim
+\tored add test
 
 
 The following comments are in order:
