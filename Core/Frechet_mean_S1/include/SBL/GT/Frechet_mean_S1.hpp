@@ -126,6 +126,9 @@ namespace SBL
          //! binary search cap
          FT m_tau;
 
+         //! Vector storing antipodal indices of angles in m_THETA
+         std::vector<unsigned> m_antipodal_map;
+
          //! boolean buffer to keep track of the presence of roots in an interval(only one root between two consecutive FMS1_theta_plus or minus)
          bool m_root_remains;
 
@@ -270,6 +273,7 @@ namespace SBL
         m_glob_min_Fp=CGAL::ipower(f_by_pi(1),p);
         m_glob_min_Fp*=size;
         m_THETA.resize(2*size);
+        m_antipodal_map.resize(2*size);
         m_p_exponent=p;
         m_Fpp_r=0;
         Elementary_interval_type Fpp_theta_interval_type=EIT_transcendental;
@@ -313,7 +317,7 @@ namespace SBL
 
             Anotated_angle buffer_angle=std::make_pair(0,FMS1_sp);
             // Now for all points in the created vecor,
-            for(unsigned i=0;i<m_THETA.size();i++){
+            for(unsigned i=1;i<m_THETA.size();i++){
                 m_THETA_index=i;
                 if(m_root_remains){
                     m_Fpp_r=0;
@@ -402,6 +406,8 @@ namespace SBL
             m_THETA_index=2*i;
             m_weights[i*2]=*Weights_begin;
             m_weights[i*2+1]=*Weights_begin;
+            m_antipodal_map[i*2]=i*2+1;
+            m_antipodal_map[i*2+1]=i*2;
             if(*Angles_begin<f_by_pi(1)){//In this case a point at value plus pi is stored in m_THETA to mark where the function and derivative will change
                 m_THETA[i*2+1]=std::make_pair(*Angles_begin+f_by_pi(1),FMS1_theta_plus);
                 for(int c=0;c<m_polynomial_Fpp.size();c++){
@@ -426,11 +432,21 @@ namespace SBL
 
         //Sort the vector and weights
         std::vector<std::size_t> indices(m_THETA.size());
+        std::vector<std::size_t> new_indices(m_THETA.size());
         std::iota(indices.begin(),indices.end(),0);
         std::stable_sort(indices.begin(), indices.end(), [&](std::size_t i, std::size_t j){ return std::get<0>(m_THETA[i]) < std::get<0>(m_THETA[j]); });
         std::stable_sort(m_THETA.begin(), m_THETA.end(),[](Anotated_angle const &a, Anotated_angle const &b) { return std::get<0>(a) < std::get<0>(b); });
-        std::vector<bool> done(indices.size());
+
+        //Sort the map to antipodal in m_THETA
+        std::vector<unsigned> antipodal_map_buffer(m_THETA.size());
+        for(unsigned i=o;i<new_indices.size();i++)
+            new_indices[indices[i]]=i;
+        for(unsigned i=0;i<new_indices.size();i++)
+            antipodal_map_buffer[i]=new_indices[m_antipodal_map[indices[i]]];
+        m_antipodal_map=antipodal_map_buffer;
+
         //Sort the weights in the same way as the angles
+        std::vector<bool> done(indices.size());
         for(unsigned i=0;i<indices.size();i++){
             if (done[i])
             {
@@ -544,9 +560,9 @@ namespace SBL
             std::vector<bool> left_turns;
 
 #ifdef EXPERIMENTS
-            while(f_interval_too_wide(theta_r,theta_l,Thetha_i_minus_1,Thetha_i,left_turns,interval_type,m_tau,m_n_ref,m_ref_num)){
+            while(f_interval_too_wide(theta_r,theta_l,Thetha_i_minus_1,Thetha_i,left_turns,interval_type,m_tau,m_antipodal_map,m_n_ref,m_ref_num)){
 #else
-            while(f_interval_too_wide(theta_r,theta_l,Thetha_i_minus_1,Thetha_i,left_turns,interval_type,m_tau)){
+            while(f_interval_too_wide(theta_r,theta_l,Thetha_i_minus_1,Thetha_i,left_turns,interval_type,m_tau,m_antipodal_map)){
 #endif
                 Fpp_theta=0;
                 theta_c=(theta_r-theta_l)/2+theta_l;
@@ -555,9 +571,9 @@ namespace SBL
                 }
 
 #ifdef EXPERIMENTS
-                switch(f_Fpp_sign(Fpp_theta,theta_c,m_THETA,m_weights,m_p_exponent,interval_type,m_n_ref,m_ref_num)) {
+                switch(f_Fpp_sign(Fpp_theta,theta_c,m_THETA,m_weights,m_p_exponent,interval_type,left_turns,m_antipodal_map,m_n_ref,m_ref_num)) {
 #else
-                switch(f_Fpp_sign(Fpp_theta,theta_c,m_THETA,m_weights,m_p_exponent,interval_type)) {
+                switch(f_Fpp_sign(Fpp_theta,theta_c,m_THETA,m_weights,m_p_exponent,interval_type,left_turns,m_antipodal_map)) {
 #endif
                        case positive:
                             theta_r=theta_c;
