@@ -33,7 +33,7 @@ __author__ = 'alheriti'
 
 from sklearn import neighbors
 import numpy as np
-from SBL import ddbc_commons as cm
+from SBL import Density_difference_based_clustering_commons as cm
 import os.path
 import random as rd
 import sys
