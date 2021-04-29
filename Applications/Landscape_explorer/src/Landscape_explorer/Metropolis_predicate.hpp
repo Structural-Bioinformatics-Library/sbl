@@ -96,7 +96,8 @@ namespace SBL
       typedef boost::mt19937                             RNG_type;
 
       //Attributes
-
+      //! \name Attributes
+      //! @{
     private:
 
       //Parameters

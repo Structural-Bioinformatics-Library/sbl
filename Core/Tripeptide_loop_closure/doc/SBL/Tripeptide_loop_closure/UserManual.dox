@@ -1,0 +1,243 @@
+/**
+\sbl_new_CSB_package{Tripeptide_loop_closure, F. Cazals and T.O'Donnell, Here you should put an abstract of your package}
+*/
+
+/**
+\sbl_start_package_user_manual{Tripeptide_loop_closure}
+
+\sbl_add_logo_legend{Tripeptide_loop_closure}
+
+\sbl_add_authors{F. Cazals and T.O'Donnell}
+
+\tableofcontents
+
+
+
+\section sec-TLC-intro Introduction
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+This package provides tools to generate or modify tripeptide segments
+in protein structure, using the so-called Tripeptide Loop Closure
+(TLC). These tools encompass low level C++ code, as well as the
+application  \latex{\sbltlc}. The reader is referred to 
+\cite todonnel2021tripeptide for a detailed description.
+
+<p><b> Classical TLC..</b>
+Mathematically, consider a tripeptide whose internal coordinates (bond
+lengths \eql{\{d_i\}}, valence angles \eql{\{\theta_i\}}, and dihedral angles
+\eql{(\{\phi_i, \psi_i, \omega_i\}}) have been extracted / are known.  The TLC problem
+consists of finding all geometries of the tripeptide backbone
+compatible with the internal coordinate values \eql{\{ d_i, \theta_i \}}
+(Fig. \ref fig-TLC-example).
+
+Solving the problem requires finding the real roots of a degree 16
+polynomial, which also means that up to 16 solutions may be found
+\cite porta2007complete, \cite coutsias2004kinematic.
+
+\anchor fig-TLC-example
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/tlc-example-reconstructions.png" height="300"/>
+</td></tr>
+<tr><td class="caption"> 
+<b> TLC: example reconstructions. </b>
+</td></tr>
+</table>
+</center>
+
+
+<p><b> TLC with gaps.</b>
+A generalization of the classical TLC consists of considering three
+amino acid which are not not contiguous along the backbone
+(Fig. \ref fig-TLCG-example).
+
+This case is of interest in the presence of three linkers enclosing
+two rigid SSE.  Mathematically, this is akin to the original problem,
+with the rigid blocks modeled as fictitious bonds separating the amino
+acid (Fig. \ref fig-TLCG-example for one example).
+
+\anchor fig-TLCG-example
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/Tripeptide_loop_closure_logo.png" height="300"/>
+</td></tr>
+<tr><td class="caption"> 
+<b> TLCG: example reconstructions sandwiching a beta sheet.   </b>
+PDBID 1vfb, chain C. The three amino acid defining the tripeptide are:
+\eql{\Calpha{1}} (resid: 41 GLN), green \eql{\Calpha{2}} (resid: 42
+ALA), yellow \eql{\Calpha{3}} (resid: 54 GLY).  A total of four
+reconstructions were obtained; the blue one
+represents the original geometry.
+</td></tr>
+</table>
+</center>
+
+
+
+\section sec-TLC-algos Algorithms
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+Our implementation follows \cite coutsias2004kinematic, except for numerics and the handling
+on internal coordinates other than the dihedral angles.
+
+<p><b> TLC and internal coordinates.</b>
+Solving a particular TLC problem puts the focus on dihedral angles,
+so that that there are two options to handle the other internal
+coordinates (bond length and valence angles): {\em data internals} using
+those found in the tripeptide processed, and {\em canonical internals} using
+standard values for fixed internals, as done in the original
+version \cite coutsias2004kinematic.
+
+<p><b> Algorithm.</b>  First, the constraints and position of anchors
+around the loop closure are extracted. These atoms are 
+\eql{N_1, \Calpha{1}, \Calpha{2}, \Calpha{3} (Fig. \ref fig-TLC}). 
+The algorithm proceeds with the following three steps:
+
+\li Step 1: Formulate the 16th degree polynomial using constraints and
+anchor coordinates (\cite coutsias2004kinematic).
+Nb: the number of solutions lies in the range 0 to 16.
+
+\li Step 2: Compute the polynomial roots of the polynomial.
+
+\li Step 3: Compute the coordinates i.e. the embedding corresponding to each root.
+
+\anchor fig-TLC
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/tripeptide-loop-closure-atoms-angles-notations.png" height="300"/>
+</td></tr>
+<tr><td class="caption"> 
+<b> Tripeptide: atoms and degrees of freedom used for loop    closure. </b>
+(A) Classical tripeptide loop closure(TLC), the six dihedral angles
+represented correspond to the degrees of freedom used to solve the
+problem.  (B) In tripeptide loop closure with gaps(TLCG), dihedral
+degrees of freedom \eql{\tau_i} may not be separated from each other by
+gaps.
+</td></tr>
+</table>
+</center>
+
+\section sec-TLC-design-class Design and classes
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+<p><b> Main classes.</b>
+Four classes   following the steps of the algorithm are provided:
+
+\li Step 1: SBL::CSB::T\_Tripeptide\_to\_polynomial.
+\li Step 2: SBL::CSB::T\_Polynomial\_solver\_interface.
+\li Step 3: SBL::CSB::T\_Polynomial\_roots\_to\_embedings.
+\li Steps 1-2-3: SBL::CSB::T\_Tripeptide\_loop\_closure.
+
+
+These three classes have an algebraic kernel as single template
+argument(default CGAL::Algebraic\_kernel \_d\_1<CGAL::Gmpq>>). This
+kernel defines the polynomial type in step 1, the solver in step 2 and
+the Roots Number type in step 3.  These three classes are implemented
+in a fourth interface class SBL::CSB::T\_Tripeptide\_loop\_closure were all the
+steps are performed using the same kernel.
+
+<p><b> Robustness..</b>
+The numerical stability of an algorithm is key to its robustness \cite burgisser2013condition. 
+The aforementioned three steps use two number types:
+
+
+\li \latex{\codecx{CGAL::Gmpfr}}, a representation based on the \latex{\mpfr}
+library \cite fousse2007mpfr supplying a fixed precision floating
+point number type.
+
+\li  ANT: Algebraic Number Type, obtained from the
+algebraic kernel AK, with default AK::Algebraic\_real\_1.
+
+
+Using these, the three steps go as follows:
+
+\li Step 1: \latex{\codecx{CGAL::Gmpfr}} is used to carry out all
+  calculations including those with Pi. The number obtained are
+  converted to ANT to obtain the polynomial.
+
+\li  Step 2: root finding is done using ANT
+
+\li Step 3: roots are converted into \latex{\codecx{CGAL::Gmpfr}}; embedings
+ie atomic coordinates are obtained using the \latex{\codecx{CGAL::Gmpfr}}
+type.  Finally, when PDB files are dumped, \latex{\codecx{CGAL::Gmpfr}} are
+converted to doubles.
+
+<p><b> Utilities..</b>  A separate class
+(SBL::CSB::Tripeptide\_loop\_closure\_utilities) with a number of useful low
+level static methods, in particular matrix operation functions using
+arrays.
+
+A number of operations on internal coordinates from the package COORDS are used:
+
+\li Bond angle computation using two vectors.
+
+\li Dihedral angle computation using three vectors.
+
+\li Computing the embedding of a point in a reference frame defined by
+three others. Internal coordinates must be given: a bond length, a
+bond angle and a proper dihedral angle.
+
+
+\section sec-TLC-application Application
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+
+This package provides the executable \latex{\sbltlc}, whose options are as follows:
+\sbl_begin{options}
+\sbl_program_options_header{\eql{sbl-Tripeptide-loop-closure.exe}}
+\sbl_program_option_string{--filename, Input pdb file(must have .pdb suffix}
+\sbl_program_option_string{--chainid, id of the chain in which the loop is found}
+\sbl_program_option_string{--resids, resids(idn) concateneted with eventual insertion codes(cn) in the format id1c1-id2c2-id3c3}
+\sbl_program_option_double{--precision-factor, Multiplicative factor (double \eql{>1}) for the number of bits in the mantissa}
+\sbl_program_option_bool{--data-internals, Use the internals found in data. (Nb: all backbone atoms in the loop must be present in the file)}
+\sbl_program_option_bool{--standard-internals,  Use standard internal values}
+\sbl_program_option_string{--user-defined-internals, specify internal value constraints from  a file}
+\sbl_program_option_bool{--user-defined-internals, specify internal value constraints from  a file}
+\sbl_program_option_string{--directory-output,  Folder where output files will be stored}
+\sbl_program_option_string{--output-prefix, prefix for output files}
+\sbl_program_option_bool{--help, print the above option details}
+\sbl_end{options}
+
+
+Internal files are written as follows:
+\begin{itemize}
+\item First line: 6 bond length
+\item Second line: 7 bond angles(radii)
+\item Third line: 2 \eql{\omega} torsion angles(radii)
+\end{itemize}
+\verbatim
+1.33 1.52 1.45 1.33 1.52 1.45
+1.95 2.05 2.01 1.95 2.05 2.01 1.95
+3.14 3.14
+\end{itemize}
+\endverbatim
+\tored add test
+
+
+The following comments are in order:
+
+\li The filename chain id ad residue id are mandatory. 
+
+\li If the residue are not consecutive then a tripeptide loop
+  closure with gaps is implemented (TLCG,
+  Fig. \ref fig-TLCG-example ).  The residues in between are then
+  replaced into position in a rigid motion in between the 
+  residues specifying the tripeptide.
+
+\li Numerics in \latex{\sbltlc}. The executable \latex{\sbltlc} makes it possible to
+  specify the precision used for calculations, based on the number
+  type \latex{\codecx{CGAL::Gmpfr}}. Practically, denoting x this
+  multiplicative factor:
+\eql{x=1}: \latex{\sbltlc} uses the plain double precision;
+\eql{x=2}: \latex{\sbltlc} uses a double double precision;
+\eql{x=4}: \latex{\sbltlc} uses a quadrice  double precision; etc.
+
+
+\sbl_end_package_user_manual{Tripeptide_loop_closure}
+*/

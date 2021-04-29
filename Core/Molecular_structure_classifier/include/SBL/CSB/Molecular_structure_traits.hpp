@@ -127,7 +127,6 @@ namespace SBL
 
       typedef boost::tuple<Particle_vertex_handle_with_order, Particle_vertex_handle_with_order> Contact_with_order;
 
-      //! @}
 
     };//end class T_Molecular_structure_traits
 

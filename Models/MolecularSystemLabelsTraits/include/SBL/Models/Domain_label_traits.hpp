@@ -753,7 +753,7 @@ namespace SBL
        The next example shows a configuration file for representing
        the contacts within the domains within a homo-trimer (EFF-1):
 
-       \include "../demos/data/secret-C_elegans-EFF-1-partners.txt"
+       \include "../demos/Space_filling_model_interface_finder/data/4ojc--EFF1-trimer-partners.txt"
        
        }
     */

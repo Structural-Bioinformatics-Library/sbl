@@ -128,9 +128,9 @@ namespace SBL
 
 
     /**
-       \sbl_add_package_internal_class{Space_filling_model_coarse_graining, T_Space_filling_model_inner_approximation_module,
+       \sbl_add_package_internal_class{Space_filling_model_coarse_graining,T_Space_filling_model_inner_approximation_module,
        Module building the inner approximation of a set of particles using their medial-axis and a greedy selection algorithm.,
-
+       Module building the inner approximation of a set of particles using their medial-axis and a greedy selection algorithm
        \details It uses the algorithm described in
        T_Space_filling_model_coarse_graining_inner_cover for building
        the inner approximation: from the boundary of the input set of
@@ -398,14 +398,12 @@ namespace SBL
 
       //! @}
       //! \name Internal methods
-      //! @}
+      //! @{
 
     private:
 
       inline void print_statistics_during_run(std::ostream& out);
-
       //! @}
-
     };//end struct T_Space_filling_model_inner_approximation_module
 
     //Implementation

@@ -85,19 +85,12 @@ class T_Energy_landscape_analysis_traits
 public:
 
   typedef DistanceType                                                   Distance;
-
   typedef ELSample                                                       EL_sample;
-
-  typedef SBL::CSB::T_Transition_graph_traits_compressed
-  <EL_sample, double, boost::vecS, boost::vecS>                          Transition_graph_traits;
-  typedef SBL::CSB::T_Transition_graph_traits_standard
-  <EL_sample, double, boost::vecS, boost::vecS>                          Transition_graph_traits_standard;
-
+  typedef SBL::CSB::T_Transition_graph_traits_compressed  <EL_sample, double, boost::vecS, boost::vecS>     Transition_graph_traits;
+  typedef SBL::CSB::T_Transition_graph_traits_standard  <EL_sample, double, boost::vecS, boost::vecS>       Transition_graph_traits_standard;
   typedef typename Transition_graph_traits::Graph                        Transition_graph;
 
-
   //For Watershed Transform Engine
-
   typedef typename Transition_graph_traits_standard::Graph               Nearest_neighbors_graph;
 
   class Distance_graph_function

@@ -47,7 +47,7 @@ In the context of a given application, we distinguish two types of annotations:
 Such annotations are static in the sense where each particle has data
 members to store them.
 
-\sbl_begin{example} Consider the application \latex{\vorlumeEP} from the
+\sbl_begin{example} Consider the application \latex{\sblvorlumepdb} from the
 package \vorlumepack, which computes molecular surfaces and volumes:
 computing the volume of a molecule requires atomic radii, which are
 not found in PDB files: radii define a compulsory annotation for this
@@ -60,7 +60,7 @@ Such annotations are dynamic, i.e. the corresponding data members are
 created iff the corresponding annotations are loaded.
 
 \sbl_begin{example} Consider the exposed surface areas, computed on a
-per atom basis, returned by \latex{\vorlumeEP}.  One may wish to aggregate
+per atom basis, returned by \latex{\sblvorlumepdb}.  One may wish to aggregate
 these by atom types, say polar or charged. Such an annotation is used
 at the post-processing stage and is optional.
 \sbl_end{example}
@@ -159,7 +159,7 @@ expressions with wild cards are valid for the same particle, annotation stems fr
 \subsection sec-particle-annotator-examples-user Example : Running a Program With a Particle Annotator
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-Assume that one wishes to run the program \latex{\vorlumeEP} on a
+Assume that one wishes to run the program \latex{\sblvorlumepdb} on a
 molecule, and to make analysis on volume of Secondary Structure
 Elements (SSE), and on the exposure of atoms related to their
 hydrophobic status. Such analysis require three different
@@ -370,7 +370,7 @@ the radius (second template parameter).
 
 Consider the example of section \ref
 sec-particle-annotator-examples-user, where one wants to run the
-program \latex{\vorlumeEP} on a molecule, and post process the result to
+program \latex{\sblvorlumepdb} on a molecule, and post process the result to
 analyze the volume of Secondary Structure Elements (SSE), and 
 the exposure of atoms depending on their hydrophobic properties.
 We now show how to instantiate annotations and their annotators to
@@ -380,7 +380,7 @@ carry out such analysis.
 name, a radius and a list of optional annotations. This means that
 each time an annotated particle type is used, it has at least these
 requirements. For example, in the source file of the program
-\latex{\vorlumeEP}, the class
+\latex{\sblvorlumepdb}, the class
 SBL::Models::Atom_with_flat_info_and_annotations_traits_epick is used
 to represent a particle type with an annotated radius deduced from an
 annotated name, and possibly holding optional annotations loaded from

@@ -1,0 +1,8 @@
+# List of input directories
+localisation (./misa-RBD-ACE2-cmp/MISA)
+
+# List of MISA_chain_ids
+misa_chain_id (SARS-CoV-1-RBD_0, SARS-CoV-2-RBD_0)
+
+# List of colorings of interest
+coloring (SSE, BSA, Delta_ASA)

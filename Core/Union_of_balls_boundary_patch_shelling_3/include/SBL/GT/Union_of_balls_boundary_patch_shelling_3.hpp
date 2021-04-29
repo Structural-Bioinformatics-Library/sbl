@@ -108,7 +108,7 @@ namespace SBL
       typedef std::multimap<Ball_representation, 
 			    typename Ball_shelling_forest::Shell>        Balls_to_shell_map;
 
-      //! @}
+
       //! \name Functors      
       //! @{
 

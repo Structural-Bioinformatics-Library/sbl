@@ -1,4 +1,4 @@
-#!/usr/bin/python
+#!/usr/bin/python3
 
 import re  #regular expressions 
 import sys #misc system
@@ -139,7 +139,7 @@ class Energy_computer_amber:
                 lib_files.append(os.path.join(data, "lib", re.search("loadOff\s+(\w+\.lib)", line).group(1)))
         fp.close()
 
-        cmd = "/usr/bin/python2 %s" % self.amber_xml_exe
+        cmd = "/usr/bin/python32 %s" % self.amber_xml_exe
         for f in lib_files:
             cmd += " %s" % f
         for f in parm_files:
@@ -397,7 +397,7 @@ class Energy_computer_charmm:
         
     def __make_charmm_xml__(self, fname_params):
 
-        os.system("/usr/bin/python2 %s %s %s > %s" % (self.charmm_xml_exe, self.fname_rtf, fname_params, self.out_log))
+        os.system("/usr/bin/python32 %s %s %s > %s" % (self.charmm_xml_exe, self.fname_rtf, fname_params, self.out_log))
         os.remove(self.out_log)
         
     def __make_pdb_txt__(self, fname_pdb):

@@ -1,7 +1,10 @@
 message(STATUS "Looking for CGAL library...")
 
 find_package(CGAL COMPONENTS Core)
+message(STATUS "CGAL include dirs ${CGAL_INCLUDE_DIRS}")
+message(STATUS "CGAL version ${CGAL_VERSION}")
 
+#set(CGAL_HEADER_ONLY ON)
 
 if(CGAL_FOUND)
   
@@ -71,10 +74,32 @@ if(CGAL_FOUND)
       
     endif()
 
-    #From CGAL 4.10, a number of classes are deprecated
-    if(CGAL_MAJOR_VERSION GREATER "3" AND CGAL_MINOR_VERSION GREATER "9")
+    #From CGAL 4.10, a number of classes are deprecated: we need to figure this out
+    
+    #if (NOT CGAL_MAJOR_VERSION OR NOT CGAL_MINOR_VERSION) # bug for cases with CGAL_MINOR_VERSION==0
+    if (DEFINED CGAL_VERSION AND CGAL_VERSION GREATER 4.1)
       add_definitions(-DCGAL_VERSION_GEQ_4_10)
+    elseif()
+      # we can decide, see below
+      if(DEFINED CGAL_MAJOR_VERSION AND DEFINED CGAL_MINOR_VERSION)
+      # before deciding: define CGAL_MAJOR_VERSION and CGAL_MAJOR_VERSION
+      else()
+	file(READ "${CGAL_DIR}/include/CGAL/version.h" version_file_content)
+	string(REGEX MATCH "define CGAL_VERSION ([0-9]+)\\.([0-9]+)" CGAL_VERSION_FOUND "${version_file_content}")
+	if (NOT CGAL_VERSION_FOUND)
+	  message(FATAL_ERROR "Cannot extract CGAL version number.")
+	endif()
+	set(CGAL_MAJOR_VERSION "${CMAKE_MATCH_1}")
+	set(CGAL_MINOR_VERSION "${CMAKE_MATCH_2}")
+      endif()
+      message(STATUS "CGAL version infered: ${CGAL_MAJOR_VERSION}.${CGAL_MINOR_VERSION}")
+
+      # finally, decide wrt 4.1
+      if(CGAL_MAJOR_VERSION GREATER "4" OR (CGAL_MAJOR_VERSION EQUAL "4" AND CGAL_MINOR_VERSION GREATER "9"))
+	add_definitions(-DCGAL_VERSION_GEQ_4_10)
+      endif()
     endif()
+
   else()
     set(SBL_WITH_CGAL OFF)
   endif()

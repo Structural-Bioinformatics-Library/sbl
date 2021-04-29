@@ -6,21 +6,21 @@ All rights reserved.
 This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
 Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
 to use this file for non-commercial research purposes only.
-This file remains at your institution and is not published, distributed, 
+This file remains at your institution and is not published, distributed,
 or otherwise transferred or made available to other than institution employees
 and students involved in research under your supervision.
 
-NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE.
 PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
 
-This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
-Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+This file is provided "as is" and user undertakes to use the file on its own and entire liability.
+Any express or implied warranties, including, but not limited to, the implied warranties of merchantability
 and fitness for a particular purpose are disclaimed.
 
-You should have received a copy of the license along with SBL (see LICENSE.txt). 
+You should have received a copy of the license along with SBL (see LICENSE.txt).
 If not, see <http://sbl.inria.fr/license>
 
-Author(s)     : Romain Tetley <romaintetley@gmail.com> 
+Author(s)     : Romain Tetley <romaintetley@gmail.com>
                 Frederic Cazals <Frederic.Cazals@inria.fr>
 """
 # Grouping hits (with all their info) from HMM queries.
@@ -142,8 +142,8 @@ class Hits_manager:
 
         #Initialize the hits
         self.__initialize_hits__(accession_codes)
-    
-        
+
+
     def __initialize_hits__(self, accession_codes):
 
         for accession in accession_codes:
@@ -160,9 +160,9 @@ class Hits_manager:
             #to its current taxid)
             taxonomy = self.__get_all_ascending_ranks__(taxid)
 
-            #Couldn't find a lineage, report and skip 
+            #Couldn't find a lineage, report and skip
             if taxonomy == None:
-                print "Taxonomy error: Uniprot %s, NCBI %s" % (accession, taxid)
+                print("Taxonomy error: Uniprot %s, NCBI %s" % (accession, taxid))
                 continue
 
             #If the cannonical group policy is set to true,
@@ -208,7 +208,7 @@ class Hits_manager:
         __parallel_annotations_queue__ = Manager().Queue()
 
         #launch all anotation jobs in parallel
-        print "Launching parallel annotation of %s hits..." % len(self.__hits__)
+        print("Launching parallel annotation of %s hits..." % len(self.__hits__))
         Parallel(n_jobs=self.__num_cores__, verbose=5)(delayed(__annotate__)(self.__annotator__, self.__hits__[i].annotated_sequence, i) for i in range(0, len(self.__hits__)))
 
         #Add a stop oracle (safer for queues)
@@ -220,18 +220,18 @@ class Hits_manager:
                 break
             self.__hits__[index].modify_sequence(sequence)
             # self.__hits__[index].annotated_sequence = sequence
-            
+
 
     def __has_species__(self, ranks):
 
         return 'species' in ranks
-            
+
     def __check_canonical_group__(self, ranks):
 
         return ('superkingdom' in ranks and 'kingdom' in ranks and 'phylum' in ranks and 'class' in ranks and 'order' in ranks and 'family' in ranks and 'genus' in ranks and 'species' in ranks)
-            
 
-    def __get_all_ascending_ranks__(self, taxid): 
+
+    def __get_all_ascending_ranks__(self, taxid):
         current_taxid = taxid
         all_ranks = dict()
 
@@ -255,7 +255,7 @@ class Hits_manager:
             current_taxid = self.__ncbi__.get_parent(current_taxid)
             if not current_taxid:
                 return None
-            
+
     def __get_rank_name__(self, rank, taxid):
 
         current_taxid = taxid
@@ -273,11 +273,11 @@ class Hits_manager:
 
     def add_hit(self, hit):
         self.__hits__.append(hit)
-            
+
     def get_hits(self):
         return self.__hits__
 
-    def get_filtered_hits(self, hit_filter): 
+    def get_filtered_hits(self, hit_filter):
 
         filtered_hits = []
         for hit in self.__hits__:
@@ -298,7 +298,7 @@ class Hits_manager:
 ##  \details Undefined.
 ##}
 class Hits_manager_no_annotations:
-    
+
     def __init__(self, accession_codes, uniprot_dir, ncbi_dir):
 
         self.__uniprot__ = Uniprot_wrapper("%s/uniprot.db" % uniprot_dir)
@@ -318,9 +318,9 @@ class Hits_manager_no_annotations:
             #to its current taxid)
             taxonomy = self.__get_all_ascending_ranks__(taxid)
 
-            #Couldn't find a lineage, report and skip 
+            #Couldn't find a lineage, report and skip
             if taxonomy == None:
-                print "Taxonomy error: Uniprot %s, NCBI %s" % (accession, taxid)
+                print("Taxonomy error: Uniprot %s, NCBI %s" % (accession, taxid))
                 continue
 
             #There has to be a species associated with a hit
@@ -338,7 +338,7 @@ class Hits_manager_no_annotations:
 
         return 'species' in ranks
 
-    def __get_all_ascending_ranks__(self, taxid): 
+    def __get_all_ascending_ranks__(self, taxid):
         current_taxid = taxid
         all_ranks = dict()
 
@@ -381,7 +381,7 @@ class Hits_manager_no_annotations:
     def get_hits(self):
         return self.__hits__
 
-    def get_filtered_hits(self, hit_filter): 
+    def get_filtered_hits(self, hit_filter):
 
         filtered_hits = []
         for hit in self.__hits__:

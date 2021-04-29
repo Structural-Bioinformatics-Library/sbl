@@ -115,7 +115,7 @@ namespace SBL
 
       typedef typename Alpha_complex::Facet_circulator         Facet_circulator;
 
-      //! @}
+
       //! \name Attributes
       //! @{
 

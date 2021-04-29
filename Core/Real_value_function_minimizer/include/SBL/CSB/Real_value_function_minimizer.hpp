@@ -207,7 +207,7 @@ namespace SBL
 
       typedef PointType                                                                                             Point;
 
-      //! @}
+
       //! \name Attributes
       //! @{
 

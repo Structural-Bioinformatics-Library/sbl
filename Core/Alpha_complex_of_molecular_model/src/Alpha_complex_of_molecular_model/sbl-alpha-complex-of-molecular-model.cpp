@@ -33,7 +33,7 @@ int main(int argc, char *argv[]){
     desc.add_options()
       ("help,h", "Produce this help message")
       ("filename,f", boost_po::value<std::string>(), "Input file must have .pdb suffix.")
-      ("alpha,a", boost_po::value<float>()->default_value(1.4),  "Alpha value for alpha complex.")
+      ("alpha,a", boost_po::value<float>()->default_value(0),  "Alpha value for alpha complex.")
       ("edges,e", boost_po::bool_switch()->default_value(false),  "Dump edges")
       ("triangles,t", boost_po::bool_switch()->default_value(false),  "Dump triangles")
       ("cells,c", boost_po::bool_switch()->default_value(false),  "Dump cells ie tets")
@@ -109,7 +109,7 @@ int main(int argc, char *argv[]){
 
   // Dump Atom id and classification
   //i===============================================================================
-  if ( vm["classification"].as<bool>()){
+  if ( vm["vertex classification"].as<bool>()){
       std::string ofname_classification = boost::regex_replace(ifname, re_dot_pdb, "-alpha-complex-atom-classification.txt");
       std::cout << boost::format("Dumping atomid with alpha shape classification for file %s and alpha value=%.2f into output file %s\n") % ifname % alpha % ofname_classification;
       std::cout << std::flush;

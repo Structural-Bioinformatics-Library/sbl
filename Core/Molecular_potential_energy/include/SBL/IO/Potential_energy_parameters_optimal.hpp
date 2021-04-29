@@ -258,7 +258,7 @@ namespace SBL
 	assert(i < 4);
 	return Self::s_dihedral_coefficients[Self::s_secondary_structure[p]*4 + i];
       }
-      //! @}
+
 
     };//end struct T_Potential_energy_parameters
 

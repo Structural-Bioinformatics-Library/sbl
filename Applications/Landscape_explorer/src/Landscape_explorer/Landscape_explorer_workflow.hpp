@@ -145,7 +145,7 @@ private:
   //! @{
 
 public:
-
+  //! m_workflow
   SBL::Modules::Module_based_workflow         m_workflow;
 
 private:

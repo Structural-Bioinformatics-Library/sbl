@@ -7,10 +7,10 @@ import re
 ##################################################################################
 def get_env(name):
     if not(name in os.environ.keys()):
-        return None 
+        return None
     else:
         return os.environ.get(name)
-    
+
 def get_env_or_die(name):
     env = get_env(name)
     if env is None:
@@ -26,12 +26,12 @@ def make_modules_path(directory):
     #directly (only the user should load them if required): it
     #will solve dependencies issues + speed up the module loading.
     for subdir in os.listdir(directory):
-        modules_path = "%s/python/SBL" % os.path.join(directory, subdir)
+        modules_path = "%s/python3/SBL" % os.path.join(directory, subdir)
         sys.path.append(modules_path)
         error_in_import_subdir = False
         if os.path.isdir(modules_path):
             __path__.append(modules_path)
-    
+
 SBL_DIR = get_env("SBL_DIR")
 __all__ = []
 if SBL_DIR is not None:

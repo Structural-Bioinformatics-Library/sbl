@@ -58,10 +58,10 @@ inducing a partition of the vertices of the layered DAG.
 This package provides classes representing a DAG and a layered
 DAG. For each class, the construction can be done in two ways:
 
-\li By enumeration: one constructs the DAG by providing the list of
+\li By <b> enumeration</b>: one constructs the DAG by providing the list of
 vertices and of ordered edges.
 
-\li By inference: one constructs the DAG by listing the vertices, and
+\li By <b> inference</b>: one constructs the DAG by listing the vertices, and
 one directed edge is created for each pair of vertices with a parent -
 child relationship (see above for the distinction between parent -
 child and ancestor - descendant relationships).
@@ -69,6 +69,11 @@ child and ancestor - descendant relationships).
 A functor is also provided for printing the DAG and the layered DAG in
 a Dot file, allowing the user to visualize it with the Graphviz
 software (see <a href="http://www.graphviz.org"> Graphviz homepage </a>).
+
+\sbl_begin{remark}
+This package is of special interest to represent so-called Hasse diagrams, 
+see e.g.  the  <a HREF="https://en.wikipedia.org/wiki/Hasse_diagram"> wikipedia page</a>.
+\sbl_end{remark}
 
 \section dag-implementation Implementation
 
@@ -139,6 +144,14 @@ Graphviz (see <a href="http://www.graphviz.org"> Graphviz homepage
 </a>).
 
 \section dag-examples Examples
+
+Following the two construction modes mentioned in the Introduction,
+this section provides two examples to build a DAG:
+
+\li First example: by enumeration -- see above.
+
+\li Second example: by inference of the 
+parent - child relationship, based on a functor.
 
 \subsection dag-example Directed_acyclic_graph example
 

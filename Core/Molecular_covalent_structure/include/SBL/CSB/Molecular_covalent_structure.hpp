@@ -429,8 +429,6 @@ namespace SBL
 	  out << "[color=\"black:white:black\"]";
       }
 
-      //! @}
-
     };//end class Label_writer
     
     template <class ParticleInfo>

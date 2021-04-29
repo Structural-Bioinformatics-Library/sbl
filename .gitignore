@@ -13,3 +13,8 @@ CMakeFiles
 #Compiled files
 *.exe
 *.pyc
+tags
+**/.vscode/*
+Applications/Genetrank/demos/test*
+Applications/Genetrank/python/BioGRID.ppin
+Applications/Genetrank/python/MINT.ppin

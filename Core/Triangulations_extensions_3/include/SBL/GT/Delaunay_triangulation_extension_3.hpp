@@ -118,7 +118,6 @@ namespace SBL
       typedef T_Triangulation_extension_3
       <DelaunayTriangulation3>                               Base;
 
-      //! \internal
       //! \name Public Types
       //! @{
       

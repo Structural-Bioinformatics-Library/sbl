@@ -22,7 +22,7 @@ geometric objects, yet, in different biological contexts.
 <p> The iconic example is the calculation of molecules surfaces and
 volumes: such a calculation requires a set of balls, which may be
 atoms or pseudo-atoms.  For this reason, the \SBL proposes two
-programs, namely \latex{\vorlumeEP} for atoms, and \latex{\vorlumeET} for a
+programs, namely \latex{\sblvorlumepdb} for atoms, and \latex{\sblvorlumetxt} for a
 collection of balls out of any biomolecular context. 
 Such programs make up an <b> application</b>.
 
@@ -31,8 +31,8 @@ Such programs make up an <b> application</b>.
 interfaces between partners in a complex, using e.g. the program.
 Again, this problem is geometric in nature, since one essentially
 seeks pairs of balls belonging to nearby partners. For example,
-\latex{\intervorEABW} provides such a calculation for proteins; and
-\latex{\intervorEIGAGW} uses the same geometric machinery to provide
+\latex{\sblintervorabw} provides such a calculation for proteins; and
+\latex{\sblintervorigagw} uses the same geometric machinery to provide
 more accurate information for the case where the partners have a
 complex hierarchical structure (such as that of an antibody, whose
 binding site involves six loops, namely the Complementarity
@@ -97,7 +97,7 @@ PDB file format, or as a simple list of 3D spheres in a plain text
 file. Depending on the format, the way to load and to represent a
 particle will not be the same, so that two programs are provided:
 
-\li \latex{\vorlumeEP} uses the model
+\li \latex{\sblvorlumepdb} uses the model
 SBL::Models::T_Atom_with_flat_info_and_annotations_traits, that
 defines an atom with "flat" information, an annotated name, an
 annotated radius and a list of dynamic annotations; it will load a PDB
@@ -109,7 +109,7 @@ optional annotations);
 sbl-vorlume-pdb.exe -v -c -f demos/data/1vfb.pdb
 \endverbatim
 
-\li \latex{\vorlumeET} uses the model
+\li \latex{\sblvorlumetxt} uses the model
 SBL::Models::T_Geometric_particle_traits that defines an atom as a
 simple 3D sphere; it will load a plain text file and build the
 particles from the 3D spheres listed in the input file.
@@ -118,8 +118,8 @@ particles from the 3D spheres listed in the input file.
 sbl-vorlume-txt.exe -v -c -f demos/data/spheres.txt
 \endverbatim
 
-The output files of \latex{\vorlumeEP} will be naturally decorated with
-the information contained in the input PDB file. For \latex{\vorlumeET},
+The output files of \latex{\sblvorlumepdb} will be naturally decorated with
+the information contained in the input PDB file. For \latex{\sblvorlumetxt},
 the output files will be minimalist since only geometric information
 is contained in the input plain text file.
 
@@ -286,7 +286,7 @@ can be found in the application
 \subsection sec-ParticleTraits-examples-prog  Example: Instantiating particle Traits
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-This example shows the source file of the program \latex{\vorlumeEP},
+This example shows the source file of the program \latex{\sblvorlumepdb},
 and explains how to use different models of
 \sbl_ref_package{ParticleTraits} for this application:
 

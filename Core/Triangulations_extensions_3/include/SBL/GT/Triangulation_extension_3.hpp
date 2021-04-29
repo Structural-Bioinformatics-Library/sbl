@@ -510,7 +510,7 @@ namespace SBL
 			       const Triangulation3& T)const
 	{
 	  Cell_handle c;
-	  int i, j, k, l;
+	  int i=-1, j=-1, k=-1, l=-1;//to avoid warnings since is_cell() sets them
 	  assert(T.is_cell(v_1, v_2, v_3, v_4, c, i, j, k, l));          
 	  T.is_cell(v_1, v_2, v_3, v_4, c, i, j, k, l);
           

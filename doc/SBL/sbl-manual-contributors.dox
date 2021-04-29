@@ -317,44 +317,90 @@ or pointers.
 \li  variables with identical names is nested scopes: to be avoided. this bad practice is often resorted to for iterators, which
 are all called it or it_beg or it_end.
 
-\section contributor-python-utils Python utilities within packages
+
+\subsection contributor-cpp-std C++ standard
+
+As of early 2020, unless otherwise stated, 
+all packages are C++ compiled with  the directives
+
+\verbatim
+set(CMAKE_CXX_STANDARD 14)
+set(CMAKE_CXX_STANDARD_REQUIRED ON) 
+\endverbatim
+
+Those packages using more advanced features of C++ must adapt their CMakeLists
+accordingly.
+
+
+\section contributor-python-utils Generic structure of packages
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-
-Consider the following architecture for an application package:
+The following generic  architecture is used for all  packages:
 \verbatim
 Package_name
+Package_name/include/SBL/{CADS, GT, CSB, IO}
 Package_name/src
-Package_name/python
 Package_name/python/SBL
+Package_name/scripts
+Package_name/demos/Package_name/{data, whatever}
+Package_name/examples/Package_name
+Package_name/tests/Package_name
 Package_name/prod
-Package_name/demos
-Package_name/demos/data
 \endverbatim
+
 
 It is recommended to used these directories as follows:
 
-\li Package_name/src: directory hosting the source code of cpp files
+<p><b> Package_name/include/SBL/{CADS, GT, CSB, IO}:</b> for packages from
+the core, include files, ascribed to the following categories: CADS:
+combinatorial algorithms and data structures, GT: geometry and
+topology, CSB: computational structural biology, IO: input output.
+
+<p><b> Package_name/src:</b>
+directory hosting the source code of cpp files
 compiled and to be installed at the user's convenience.
+The directory is primarily meant for application packages, but core packages
+offering generic utilities also provide one.
 
-\li Package_name/python/SBL: optional directory meant to host python modules
-which are specific to this package. (Nb: general python modules should
-be deposit in $SBL_DIR/python/SBL). We note in passing that the
-directory $SBL_DIR/python/SBL contains a mechanism (function
+<p><b> Package_name/python/SBL:</b>
+ optional directory meant to host package
+specific python modules (Nb: general/generic python modules are found
+in $SBL_DIR/python/SBL). We note in passing that the directory
+$SBL_DIR/python/SBL contains a mechanism (function
 make_modules_path()) browsing all such directories, and storing them
-in one's Python path
+in one's Python path. (Nb: use the command <em>from SBL import
+xxx </em> to import the module xxx.)
 
-\li Package_name/python: optional directory hosting python utilities of the
-package, possibly using modules in Package_name/python/SBL
+<br><b>Nb:</b> 
 
-\li Package_name/prod: optional directory hosting python utilities which are
+\li Package_name/python/SBL should be considered as
+an <em>include</em> directory, since the installation procedure will
+install it into $SBL_DIR_INSTALL/lib/pythonXX.YY. As a corollary, the
+directory Package_name/python is not expected to contain anything
+else.
+
+<p><b> Package_name/scripts:</b>  optional directory containing
+all scripts of the package, include the python ones.
+
+<br><b>Nb:</b>
+\li The installation procedure will install these scripts
+together with the executables, into  $SBL_DIR_INSTALL/bin
+
+\li The python shebang should be #!/usr/bin/python3
+
+<p><b> Package_name/prod:</b> optional directory hosting python utilities which are
 convenient to run large scale experiments / have been used to write
 (a) publication(s) accompanying the package.
 
-\li Package_name/demos: directory containing data files, which are used to
-run tests.
+<p><b> Package_name/demos/Package_name:</b> directory containing data files for demos, and possibly
+demo scripts.
 Examples from the documentation are run from this directory, assuming an access
 to the various executables and python scripts.
+
+<p><b> Package_name/examples/Package_name:</b>  example programs / scripts, illustrating features and/or 
+functionalities of the package.
+
+<p><b>  Package_name/tests/Package_name:</b> (ideally) units tests for the package.
 
 \section contributor-demos Demos and jupyter  notebooks
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}

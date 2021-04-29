@@ -31,13 +31,9 @@
    \author Frederic Cazals and Tom Dreyfus and Romain Tetley 
    \details 
    <b>Namespace</b>: IO\n
-
    <b>Dependency level</b>: 0\n
-
    <b>Dependency list</b>: None\n
- 
    <b>External Dependency list</b> :
-
    \li ESBTL
 */
 
@@ -124,15 +120,11 @@ namespace SBL
     class My_PDB_line_selector_chain;
     
     /**
-       \sbl_add_package_main_class{Protein_representation, T_Protein_representation_loader,
+       \sbl_add_package_main_class{Protein_representation,T_Protein_representation_loader,
        Loader for proteins from PDB files using ESBTL,
-
-       Loader for proteins from PDB files using ESBTL.
-
+       Loader for proteins from PDB files using ESBTL
        \tparam ProteinRepresentation A model of SBL::CSB::T_Protein_representation
-
        \tparam MolecularCovalentStructureBuilder Builder of the covalent structure.
-
        \tparam PDBLineFormat Format of a line in a PDB file\, determining wether a field of a line is mandatory or not (default is  ESBTL::Line_format<>)
        }
     */
@@ -155,10 +147,10 @@ namespace SBL
       //! \copydoc SBL::IO::Loader_base
       typedef SBL::IO::Loader_base                                        Base;
 
-      //! Representation of the number type.
+      //! Representation of the number type
       typedef typename ESBTL::CGAL::EPIC_kernel_with_atom::FT             FT;
 
-      //! \copydoc SBL::CSB::T_Protein_representation .
+      //! \copydoc SBL::CSB::T_Protein_representation
       typedef ProteinRepresentation                                       Protein_representation;
 
       //! \copydoc SBL::CSB::T_Polypeptide_chain_representation
@@ -816,16 +808,16 @@ namespace SBL
     get_output_prefix(void)const
     {
       std::ostringstream prefix_oss;
-      for(unsigned i = 0; i < Self::s_pdb_file_names.size(); i++)
-	prefix_oss << this->get_output_prefix_from_pdb(Self::s_pdb_file_names[i]);
-      if(Self::s_occupancy_mode != 2)
-	prefix_oss << "_p_" << Self::s_occupancy_mode << "_";
-      if(Self::s_is_loaded_water)
-	prefix_oss << "_w_";
-      if(Self::s_is_loaded_hetatoms)
-	prefix_oss << "_hetatms_";
-      if(Self::s_water_B_factor_limit != 80)
-	prefix_oss << "_B_" << Self::s_water_B_factor_limit << "_";
+      
+      // names of pdb files
+      for(unsigned i = 0; i < Self::s_pdb_file_names.size(); i++) prefix_oss << this->get_output_prefix_from_pdb(Self::s_pdb_file_names[i]);
+      // xfc: adding chains spec in output prefix
+      for(unsigned i = 0; i < Self::s_loaded_chains.size(); i++)  prefix_oss << "_chains_" << Self::s_loaded_chains[i];
+      
+      if(Self::s_occupancy_mode != 2)	prefix_oss << "_p_" << Self::s_occupancy_mode << "_";
+      if(Self::s_is_loaded_water)	prefix_oss << "_w_";
+      if(Self::s_is_loaded_hetatoms)	prefix_oss << "_hetatms_";
+      if(Self::s_water_B_factor_limit != 80)	prefix_oss << "_B_" << Self::s_water_B_factor_limit << "_";
 
       return prefix_oss.str();
     }
