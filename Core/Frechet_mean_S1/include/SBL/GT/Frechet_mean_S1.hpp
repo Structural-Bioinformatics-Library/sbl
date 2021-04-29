@@ -439,7 +439,7 @@ namespace SBL
 
         //Sort the map to antipodal in m_THETA
         std::vector<unsigned> antipodal_map_buffer(m_THETA.size());
-        for(unsigned i=o;i<new_indices.size();i++)
+        for(unsigned i=0;i<new_indices.size();i++)
             new_indices[indices[i]]=i;
         for(unsigned i=0;i<new_indices.size();i++)
             antipodal_map_buffer[i]=new_indices[m_antipodal_map[indices[i]]];
