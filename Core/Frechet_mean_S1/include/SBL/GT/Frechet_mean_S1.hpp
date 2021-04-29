@@ -182,6 +182,7 @@ namespace SBL
          //! \brief If p=1 this method will compute roots and minimas
          void Frechet_p_1();
 
+
          //! \fn void Find_and_update_roots_p2(const FT &Thetha_i_minus_1, const FT &Thetha_i)
          //! \brief For p=2 the derivative is a polynomial p-1 meaning that finding roots is just a cross product
          //! \param Thetha_i_minus_1 Starting point of an interval in wich there is a root
@@ -194,6 +195,7 @@ namespace SBL
          //! \param Thetha_i end point of an interval in wich there is a root
          //! \param interval_type Specifies elemantary interval type
          void Find_and_update_roots(const FT& Thetha_i_minus_1,const  FT& Thetha_i,const  Elementary_interval_type& interval_type);
+
 
          //! \fn FT Compute_P_theta_c(const int &k_i, const int &epsilon_i, const FT &a_i, const int &c, const int &p)
          //! \brief Computes the contribution of a point to the one binomial constant used to compute the sum of p exponent distance
@@ -227,12 +229,12 @@ namespace SBL
          //! \return Global minimum of sum of p exponent distance function
          FT Get_global_minimum(){return this->m_glob_min_Fp;}
 
-         //! \fn Get_roots()
+         //! \fnconst std::vector<FT>& Get_roots()
          //! \brief Returns all roots of derivative of sum of p exponent distance function
          //! \return All roots of derivative of sum of p exponent distance function
          const std::vector<FT>& Get_roots(){return this->m_loc_min_angle;}
 
-         //! \fn Get_local_minimas()
+         //! \fn const std::vector<FT>& Get_local_minimas()
          //! \brief Returns all minimums of sum of p exponent distance function
          //! \return All minimums of sum of p exponent distance function
          const std::vector<FT>& Get_local_minimas(){return this->m_loc_min_Fp;}
