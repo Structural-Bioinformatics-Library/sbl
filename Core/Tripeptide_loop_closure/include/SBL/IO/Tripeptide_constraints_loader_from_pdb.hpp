@@ -126,7 +126,7 @@ namespace SBL
               get_loop_solutions get_soltns;
               //! [loading]
               int buffer_res_index=0;
-              bool missing_anchor=false;
+              //bool missing_anchor=false;
               std::vector<Point> P0(9);
               //Alocate space for constraints
               NT bond_angles[7],bond_length[6],torsion_angles[2];
