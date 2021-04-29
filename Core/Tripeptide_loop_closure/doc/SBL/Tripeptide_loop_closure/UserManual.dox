@@ -212,8 +212,11 @@ Internal files are written as follows:
 \item Third line: 2 \eql{\omega} torsion angles(radii)
 \end{itemize}
 \verbatim
+#6 bond lengths from CA1C1 to N3CA3
 1.33 1.52 1.45 1.33 1.52 1.45
+#7 bond angles from N1CA1C1 to N3CA3C3
 1.95 2.05 2.01 1.95 2.05 2.01 1.95
+Omega torsion angles
 3.14 3.14
 \end{itemize}
 \endverbatim
@@ -238,6 +241,12 @@ The following comments are in order:
 \eql{x=2}: \latex{\sbltlc} uses a double double precision;
 \eql{x=4}: \latex{\sbltlc} uses a quadrice  double precision; etc.
 
+\section sec-TLC-using-jupyter   Jupyter demo
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+See the following jupyter notebook:
+\li <a href="../demos/Tripeptide_loop_closure/TLC.ipynb">Jupyter notebook file</a>
+\li  \htmlinclude SBL/Frechet_mean_S1/TLC.html
 
 \sbl_end_package_user_manual{Tripeptide_loop_closure}
 */
