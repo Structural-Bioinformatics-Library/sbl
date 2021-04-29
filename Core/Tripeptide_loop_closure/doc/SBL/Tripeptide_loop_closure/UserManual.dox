@@ -216,11 +216,10 @@ Internal files are written as follows:
 1.33 1.52 1.45 1.33 1.52 1.45
 #7 bond angles from N1CA1C1 to N3CA3C3
 1.95 2.05 2.01 1.95 2.05 2.01 1.95
-Omega torsion angles
+#Omega torsion angles
 3.14 3.14
 \end{itemize}
 \endverbatim
-\tored add test
 
 
 The following comments are in order:
