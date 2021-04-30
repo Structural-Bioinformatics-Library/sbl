@@ -194,7 +194,7 @@ This package provides the executable \latex{\sbltlc}, whose options are as follo
 \sbl_program_option_string{--filename, Input pdb file(must have .pdb suffix}
 \sbl_program_option_string{--chainid, id of the chain in which the loop is found}
 \sbl_program_option_string{--resids, resids(idn) concateneted with eventual insertion codes(cn) in the format id1c1-id2c2-id3c3}
-\sbl_program_option_double{--precision-factor, Multiplicative factor (double \eql{>1}) for the number of bits in the mantissa}
+\sbl_program_option_float{--precision-factor, Multiplicative factor (double \eql{>1}) for the number of bits in the mantissa}
 \sbl_program_option_bool{--data-internals, Use the internals found in data. (Nb: all backbone atoms in the loop must be present in the file)}
 \sbl_program_option_bool{--standard-internals,  Use standard internal values}
 \sbl_program_option_string{--user-defined-internals, specify internal value constraints from  a file}
