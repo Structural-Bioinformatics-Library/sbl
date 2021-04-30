@@ -7,10 +7,9 @@ from SBL import iRMSD as irmsd
 
 
 ####################################################################
-##\sbl_add_package_main_class{Multiple_interface_string_alignment, sbl-misa::MISA_project,
 ##                            Main class which handle the calls to the different steps of the script.,
 ##                            It contains all the arguments for the whole program.
-##                       }
+##
 
 class MISA_project:
 

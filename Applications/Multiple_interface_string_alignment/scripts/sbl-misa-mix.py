@@ -6,12 +6,11 @@ from collections import defaultdict
 import pdb
 
 ####################################################################
-##\sbl_add_package_main_class{Multiple_interface_string_alignment, sbl-misa-mix::MISA_mix ,
-##                            Create a combined figure from several MISA.,
-##                            Extract the colored MISA of interest from the individual html files precedently created.
-##                       }
-#                            Input parameters:
-#                              - args : cf. list of args at the end of the file
+## Multiple_interface_string_alignment,
+## Create a combined figure from several MISA.,
+## Extract the colored MISA of interest from the individual html files precedently created.
+#  Input parameters:
+#  - args : cf. list of args at the end of the file
 
 class MISA_mix:
 
