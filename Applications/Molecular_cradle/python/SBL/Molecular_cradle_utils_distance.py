@@ -3,8 +3,8 @@ import re  #regular expressions
 import sys #misc system
 import os
 import pandas as pd
-import shutil #python3 3
-#import distutils.spawn #python3 2
+import shutil #python3
+#import distutils.spawn #python3
 from multiprocessing import Pool
 
 
@@ -103,11 +103,11 @@ class Distance_calculator:
         output_name = "-o%s/%s_%s_vs_%s_%s" % (path, pdbname_f, chain_f, pdbname_g, chain_g)
         # executable
         if protein_type == 'same':
-            exe_sbl = shutil.which("sbl-rmsd-flexible-conformations.exe") #python33
+            exe_sbl = shutil.which("sbl-rmsd-flexible-conformations.exe") #python3
             if not exe_sbl:
                 sys.exit("Exe not found")
         else:
-            exe_sbl = shutil.which("sbl-rmsd-flexible-proteins-%s.exe" % self.m_options.m_exe_type) #python33
+            exe_sbl = shutil.which("sbl-rmsd-flexible-proteins-%s.exe" % self.m_options.m_exe_type) #python3
             if not exe_sbl:
                 sys.exit("Exe not found")
         cmd_arg = [exe_sbl, '--pdb-file', f, '--domain-labels', spec_f, '--chains', chain_f, '--pdb-file', g, '--domain-labels', spec_g, '--chains', chain_g, '--allow-incomplete-chains', '-p', '3', output_name]

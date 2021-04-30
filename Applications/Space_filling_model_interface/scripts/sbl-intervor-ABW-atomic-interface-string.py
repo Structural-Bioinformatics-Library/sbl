@@ -1,4 +1,4 @@
-#!/usr/bin/python33
+#!/usr/bin/python3
 
 from optparse import OptionParser
 from SBL import Space_filling_model_interface as sfmi

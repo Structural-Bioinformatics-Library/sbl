@@ -1,4 +1,4 @@
-#!/usr/bin/python33
+#!/usr/bin/python3
 
 # Copyright (c) 2008-2014 Inria Sophia Antipolis - Mediterranee (France).
 # All rights reserved.

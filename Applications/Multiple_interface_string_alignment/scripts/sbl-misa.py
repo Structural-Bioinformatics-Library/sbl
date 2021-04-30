@@ -1,4 +1,4 @@
-#!/usr/bin/python33
+#!/usr/bin/python3
 from argparse import ArgumentParser
 import os
 from SBL import Multiple_interface_string_alignment as MISA
@@ -7,22 +7,21 @@ from SBL import iRMSD as irmsd
 
 
 ####################################################################
-##\sbl_add_package_main_class{Multiple_interface_string_alignment, sbl-misa::MISA_project,
 ##                            Main class which handle the calls to the different steps of the script.,
 ##                            It contains all the arguments for the whole program.
-##                       }   
+##
 
 class MISA_project:
-    
+
     ## \name Constructions
     ## @{
-    
+
     ## Default constructor
     def __init__(self, args):
         self.pdir, self.odir, self.ifile, self.idir, self.rdir, self.adir, self.vdir = args.pdir, args.odir, args.ifile, args.idir, args.rdir, args.adir, args.vdir
         self.run_intervor       = args.run_intervor # A boolean to decide if intervor must be recomputed
         self.run_vorlume        = args.run_vorlume # A boolean to decide if vorlume must be recomputed
-        self.verbose            = args.verbose # An int between 0 (= no output) and 3 (=maximal output) 
+        self.verbose            = args.verbose # An int between 0 (= no output) and 3 (=maximal output)
         self.bool_legend        = args.legend # (bool) if True (default), the legend will be displayed
         self.prefix             = args.prefix # A prefix to put on outputfiles, default is ""
         self.all_iop            = [] # To record all the Intervor_output_parser -> intermediary step before converting them to MISA_id_group_processor
@@ -32,13 +31,13 @@ class MISA_project:
         self.p                  = str(args.p) # occupancy-policy (int between 1 and 5 -> string )
         self.to_align           = args.to_align if args.to_align else [] # ['rbd', 'ace2'...] list with the MISA_id requiring an alignment because for each of them, the chains composing it don't share the same numbering. If it's empty, we replace it by an empty list.
         self.provided_alignment = args.provided_alignment if args.provided_alignment else [] # ['rbd', ...] list with the MISA_id for which a MSA is provided. If it's empty, we replace it by an empty list.
-        self.normalize_b_factor = args.normalize_b_factor # (int) Normalization of the b-factor 
-    
+        self.normalize_b_factor = args.normalize_b_factor # (int) Normalization of the b-factor
+
     ## @}
 
- 
+
 # Compute the i-rmsd for each MISA_id = each MISA
-    ## \name Compute iRMSD 
+    ## \name Compute iRMSD
     ## @{
     ## Call the iRMSD module for each MISA
     def compute_irmsd(self):
@@ -49,28 +48,28 @@ class MISA_project:
     ## @}
 
 ############### Global run
-    
+
     ## \name Internal Methods
     ## @{
-    
+
     ## Handle the call to each function
     def run(self):
         # Parse input data
         isp = MISA.MISA_preprocessor(self.ifile, self.idir, self.pdir, self.run_intervor, self.vdir, self.run_vorlume, self.verbose, self.p)
         file_specs, pdb_complexes, self.pdb_id2path, self.windows = isp.run()
-        
+
         # Construct the MISA_id_group_processor
         MISA_constructor  = MISA.MISA_constructor(self.pdir, self.idir, self.odir, self.adir, self.verbose, self.prefix, self.to_align, file_specs, pdb_complexes, self.pdb_id2path, self.windows)
         self.all_MISA     = MISA_constructor.run()
-        
+
         # Add the color, by creating colored MISA_id_group_processor (cMISA)
         cMISA_constructor = cMISA.cMISA_constructor(self.verbose, self.all_MISA, self.idir, self.vdir, self.odir, self.pdb_id2path, self.normalize_b_factor)
         self.all_cMISA    = cMISA_constructor.run()
-        
+
         # Record the colored MISA_id_group_processor in both .pdf and .html formats
         cMISA_recorder    = cMISA.cMISA_recorder(self.verbose, self.prefix, self.all_cMISA, self.odir, self.bool_legend)
         cMISA_recorder.run()
-        
+
         # Compute the iRMSD from the MISA_id_group_processor
         self.compute_irmsd()
     ## @}
@@ -83,8 +82,8 @@ class MISA_project:
 #  - or one complex in the format : path_to_pdbfile interface_string_specification1 interface_string_specification2...
 # where interface_string_specification denotes the four-tuple : (intervor_partner_id, chain_name, MISA_id, tag).
 # Example of a line associated to a complex : ./data/6m17.pdb (A, E, rbd, bound) (B, B, ace2, bound)
-# The other main input parameter is -idir, the directory where the intervor output files should be located (if the option --no_intervor is activated). Otherwise, where to create the intervor ouput files. 
-# 
+# The other main input parameter is -idir, the directory where the intervor output files should be located (if the option --no_intervor is activated). Otherwise, where to create the intervor ouput files.
+#
 # It creates one i-string alignment per MISA_id, and compute the iRMSD between all the structures having the same MISA_id (as well as the associated hierarchical clustering).
 """
 print('Running sbl-misa.py')

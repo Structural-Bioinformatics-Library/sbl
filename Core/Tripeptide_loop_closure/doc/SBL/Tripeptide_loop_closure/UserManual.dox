@@ -206,11 +206,11 @@ This package provides the executable \latex{\sbltlc}, whose options are as follo
 
 
 Internal files are written as follows:
-\begin{itemize}
-\item First line: 6 bond length
-\item Second line: 7 bond angles(radii)
-\item Third line: 2 \eql{\omega} torsion angles(radii)
-\end{itemize}
+
+\li First line: 6 bond length
+\li Second line: 7 bond angles(radii)
+\li Third line: 2 \eql{\omega} torsion angles(radii)
+
 \verbatim
 #6 bond lengths from CA1C1 to N3CA3
 1.33 1.52 1.45 1.33 1.52 1.45

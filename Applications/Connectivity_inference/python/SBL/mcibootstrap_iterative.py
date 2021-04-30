@@ -42,7 +42,7 @@ from Connectivity_inference_engine import *
 from Connectivity_inference_analysis import *
 
 #generate table in latex format
-from table import *
+from mci-table import *
 
 
 

@@ -41,9 +41,7 @@ from Connectivity_inference_engine import *
 from Connectivity_inference_analysis import *
 
 #generate table in latex format
-from table import *
-
-#from serialize_pickle_xml import *
+from mci-table import *
 
 # Example command --
 #  ./mci.py -f ../../demos/data/toy_example.txt -c -a -r ../../demos/data/toy_example.txt
