@@ -1,4 +1,4 @@
-#!/usr/bin/python33
+#!/usr/bin/python3
 
 import re
 import sys
@@ -39,12 +39,12 @@ from Bio.PDB import *
 class ResSelector:
     ## \name Constructions
     ## @{
-    
-    ## Initialize the constraints 
+
+    ## Initialize the constraints
     def __init__(self, MISA_id, shared_interface_resids):
         self.MISA_id = MISA_id # 'A'
         self.shared_interface_resids = shared_interface_resids # [417, 455, ... ]
-    
+
     ## Constraint on the model
     def accept_model(self, model):
         """No constraint on the model"""
@@ -69,9 +69,9 @@ class ResSelector:
     ## No constraint on the atom
     def accept_atom(self, atom):
         return 1
-    
-    ## @}   
-    
+
+    ## @}
+
 ###################################$$$$$$$$$$$$$$$$$$$$$$$$$$$$$####
 ##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL:: Multiple_interface_string_alignment::Plot_tools,
 ##                            Plotting tools for the iRMSD.,
@@ -85,10 +85,10 @@ class ResSelector:
 #                              - method : any of scipy hierarchical clustering method, default is 'average'
 class Plot_tools:
 
-    ## \name Internal Methods 
+    ## \name Internal Methods
     ## @{
 
-    
+
     ## Default method to plot a dendrogram from a distance matrix
     @staticmethod
     def plot_dendrogram(self, title, full_matrix, labels, odir, verbose, method='average', xlabel='x', ylabel='y'):
@@ -135,7 +135,7 @@ class Plot_tools:
     @staticmethod
     def path2id(filename):
         return filename.split("/")[-1].split('.')[0]
-    
+
     ## @}
 
 ####################################################################
@@ -152,10 +152,10 @@ class Plot_tools:
 #                            Output:
 #                              - PDB files in the repository rdir
 class Extract_shared_PDB_interface:
-    
+
     ## \name Constructions
     ## @{
-    
+
     ## Initialize the parser and create the output directory
     def __init__(self, MISA, rdir, pair_of_chains, verbose):
         self.MISA            = MISA
@@ -166,8 +166,8 @@ class Extract_shared_PDB_interface:
             if not os.path.exists(dirs): os.system("mkdir %s" % dirs)
         self.p               = PDBParser(PERMISSIVE=1,QUIET=True)
         self.verbose         = verbose
-        
-        
+
+
     ## Create one pdb file with the old numbering
     def write_interface_PDB_file(self, chain_name, shared_interface_resids):
         parser    = PDBParser(QUIET=True,PERMISSIVE=True)
@@ -180,15 +180,15 @@ class Extract_shared_PDB_interface:
         if self.verbose in [2,3]:
             print('Created %s' %ofile)
         return ofile
-        
-        
+
+
     ## Renumber the residues from a PDB file by associating to each resid its new index according to the mapping
     def renumber_interface_PDB_file(self, chain_name, ofile):
         new_lines = []
         with open(ofile, 'r') as old_pdbfile:
             lines = old_pdbfile.readlines()
             for line in lines:
-                # line = ATOM      1  N   GLY C 403     148.315 173.138 120.761  1.00212.11           N 
+                # line = ATOM      1  N   GLY C 403     148.315 173.138 120.761  1.00212.11           N
                 try:
                     parsed_line = re.findall("(^ATOM\s+\d+\s+\w+\s+\w+\s+\w\s+)(\d+)([\w\s])(\s+[\d\.\s\w\-]+)", line)
                     if parsed_line: # If it's a valid line, and for example not a terminaison line, beginning by TER
@@ -203,8 +203,8 @@ class Extract_shared_PDB_interface:
         with open(new_ofile, 'w') as new_pdbfile:
             new_pdbfile.write("".join(new_lines))
         return new_ofile
-        
-                
+
+
     ## Create all the PDB files
     def create_pdb_files(self):
         if self.verbose in [1,3]:
@@ -216,8 +216,8 @@ class Extract_shared_PDB_interface:
             new_ofile = self.renumber_interface_PDB_file(chain_name, ofile)
             pair_of_files.append(new_ofile)
         return pair_of_files
-    
-    
+
+
     ## @}
     ## \name Basic Statistics
     ## @{
@@ -230,10 +230,10 @@ class Extract_shared_PDB_interface:
                 shared_interface_resids[self.pair_of_chains[0]].append(self.MISA.residue_mapping.new2old[self.pair_of_chains[0]][new_resid])
                 shared_interface_resids[self.pair_of_chains[1]].append(self.MISA.residue_mapping.new2old[self.pair_of_chains[1]][new_resid])
         return shared_interface_resids
-    
+
 
     ## @}
-    
+
 
 ##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL:: Multiple_interface_string_alignment::Compute_interface_lRMSD,
 ##                            Compute the interface lRMSD for each pair of chain of a MISA.,
@@ -254,10 +254,10 @@ class Extract_shared_PDB_interface:
 
 
 class Compute_interface_lRMSD:
-    
+
     ## \name Constructions
     ## @{
-    
+
     ## Initialization and creation of mandatory output repositories
     def __init__(self, rdir, rddir, rmdir, radir, MISA, prefix, verbose, p):
         self.MISA = MISA
@@ -268,7 +268,7 @@ class Compute_interface_lRMSD:
         # Create mandatory directories
         self.initialize_output_matrices()
 
-    
+
     ## Initialize the distance matrices and the alignment matrices for the MISA
     def initialize_output_matrices(self):
         labels = self.MISA.header['name']
@@ -282,7 +282,7 @@ class Compute_interface_lRMSD:
     ## @}
     ## \name Basic Statistics
     ## @{
-    
+
     ## Compute lRMSD for a pair of files
     def run_for_files(self, pdbfile1, pdbfile2, grainmode):
 
@@ -343,11 +343,11 @@ class Compute_interface_lRMSD:
         if self.verbose in [1, 3]:
             print('Constructing dendrogram')
         Plot_tools.plot_dendrogram(self, domain, matrix, labels, "%s/%s" %(self.rdir,self.rddir), self.verbose, method=method, xlabel='PDB structures', ylabel='lRMSB values')
-    
-    
-    ## Construct the distance matrix For each pair of files and record the associated dendrogram 
+
+
+    ## Construct the distance matrix For each pair of files and record the associated dendrogram
     def compute_rmsd(self, pair_of_chains, pair_of_files, grainmode):
-        
+
         try:
             lrmsd, alignment_size = self.run_for_files(pair_of_files[0], pair_of_files[1], grainmode)
         except:
@@ -386,7 +386,7 @@ class Compute_interface_lRMSD:
 class Create_And_Compute_iRMSD:
     ## \name Constructions
     ## @{
-    
+
     ## Initialize the class
     def __init__(self, MISA, rdir, prefix, verbose, p):
         self.MISA    = MISA  # MISA_id_group_processor cf sbl-intervor...-comparator
@@ -396,7 +396,7 @@ class Create_And_Compute_iRMSD:
         self.p       = p # (str) between '1' and '5'
         self.initialize_output_directories()
 
-    
+
     ## Initialize the output directories
     def initialize_output_directories(self):
         self.rddir, self.rmdir, self.radir = "dendrograms", "matrices", "alignment_matrices"
@@ -410,12 +410,12 @@ class Create_And_Compute_iRMSD:
     ## @}
     ## \name Internal Methods
     ## @{
-    
+
     ## Compute the lRMSD for each pair of chain of the MISA
     def extract_interface_and_compute_lRMSD_all_pairs(self):
         rmsd_computer = Compute_interface_lRMSD(self.rdir, self.rddir, self.rmdir, self.radir, self.MISA, self.prefix, self.verbose, self.p)
         for pair_of_chains in itertools.combinations(self.MISA.header['name'] , 2):
-            
+
             interface_extracter   = Extract_shared_PDB_interface(self.MISA, self.rdir, pair_of_chains, self.verbose)
             pair_of_files         = interface_extracter.create_pdb_files()
             for grainmode in [0,1,2]:
@@ -427,10 +427,10 @@ class Create_And_Compute_iRMSD:
     def run(self):
         if len(self.MISA.header['chain']) > 1: # More than 1 Chain_record_for_interface_string are necessary to compute a distance matrix
             self.extract_interface_and_compute_lRMSD_all_pairs()
-            
+
         else:
             if self.verbose in [1,2,3]:
-                print('No i-RMSD computed for %s, because more than 1 Chain_record_for_interface_string is necessary to compute a distance' % self.MISA.header['MISA_id']) 
+                print('No i-RMSD computed for %s, because more than 1 Chain_record_for_interface_string is necessary to compute a distance' % self.MISA.header['MISA_id'])
     ## @}
 
 #################################################################################

@@ -1,4 +1,4 @@
-#!/usr/bin/python33
+#!/usr/bin/python3
 from argparse import ArgumentParser
 import os
 import re
@@ -14,10 +14,10 @@ import pdb
 #                              - args : cf. list of args at the end of the file
 
 class MISA_mix:
-    
+
     ## \name Constructions
     ## @{
-    
+
     ## Default constructor
     def __init__(self, args):
         self.verbose = args.verbose # (int)
@@ -27,11 +27,11 @@ class MISA_mix:
         self.odir    = args.odir # directory to store the output figure '../data/results'
         self.m       = [] # MISA_id to mix ['RBD-1', 'RBD-2', ...]
         self.c       = [] # coloring to display ['BSA',...]
-    
+
     ## @}
     ## \name Load Files
     ## @{
-    
+
     ## Parse the input file and create the corresponding combined figure
     def run(self):
         self.parse_mix_ifile()
@@ -39,13 +39,13 @@ class MISA_mix:
         for directory in self.d:
             for dir_root, dirs, filenames in os.walk(directory):
                 self.parse_html_files_from_directory(dir_root, filenames)
-                    
+
                 if "single-coloring-figures" in dirs: # If the user has passed as argument the same directory as in sbl-multiple_interface_string_alignment.py, without paying attention that the single_coloring_figures are in a subdirectory
                         for subdir_root, subdirs, subfilenames in os.walk(os.path.join(dir_root, "single-coloring-figures")):
                             self.parse_html_files_from_directory(subdir_root, subfilenames)
         self.create_mixed_fig()
-    
-    
+
+
     ## Parse the input file containing the specs of the figure
     def parse_mix_ifile(self):
         with open(self.mix_ifile, 'r') as mix_ifile:
@@ -53,7 +53,7 @@ class MISA_mix:
             for line in lines:
                 if line[0] != '\n':
                     if not re.search("^#", line): # Otherwise it's a comment
-                        
+
                         # Extract the localisation
                         if re.search("^localisation", line):
                             re_all_localisations = re.findall("\(([\w,\-\.\_\/\s\,]+)\)", line) # localisation (../data/pre-figures-MISA/fig1/MISA, ../data/MISA2 )
@@ -71,7 +71,7 @@ class MISA_mix:
                                 if self.verbose in [1,3]:
                                     print('MISA chain ids of interest : ', list_misa_chain_ids)
                                 self.m = list_misa_chain_ids
-                                    
+
                         # Extract the coloring of interest
                         if re.search("^coloring", line):
                             re_all_colorings = re.findall("\(([\w,\-\.\_\/\s\,]+)\)", line) # coloring (SSE, BSA, Delta_ASA)
@@ -81,8 +81,8 @@ class MISA_mix:
                                     print('Colorings of interest : ', list_colorings)
                                 self.c = list_colorings
 
-                              
-    # Extract all the data from the specified directory matching one of the MISA id of interest and one of the coloring of interest 
+
+    # Extract all the data from the specified directory matching one of the MISA id of interest and one of the coloring of interest
     def parse_html_files_from_directory(self, dir_root, filenames):
         html_filenames = [filename for filename in filenames if '.html' in filename] # filter only the html files
         for coloring in self.c:
@@ -92,8 +92,8 @@ class MISA_mix:
                         if MISA_id in ifn:
                             filepath = os.path.join(dir_root, ifn)
                             self.extract_html_data(filepath)
-            
-    
+
+
     ## Extract the relevant part of an HTML file containing one colored MISA
     def extract_html_data(self, filepath):
         # The different parts of the .html file are separated by tags, indicated by the .html comments (such as '<!-- body -->) (The spacing, at the center of the comment, is important)
@@ -112,11 +112,11 @@ class MISA_mix:
                 html_data_from_file[tag].append(line)
         for tag in html_data_from_file.keys():
             self.mixed_html[tag] = "".join(html_data_from_file[tag]) # Record the unified strings
-            
+
     ## @}
     ## \name Basic Statistics
     ## @{
-    
+
     ## Create the mixed fig by combining the different colored MISA and adding the legend
     def create_mixed_fig(self):
         mixed_fig = []
@@ -134,7 +134,7 @@ class MISA_mix:
             for MISA_id in sorted_MISA_id: # We add the corresponding html string to the new figure
                 #mixed_fig.append('\n<div style="width: 200px;  padding-top:10px; padding-bottom:10px;border: 1px solid #A0A0A0; text-align: center;background: #C0C0C0;">%s-%s</div>' % (coloring, MISA_id)) # Put the coloring and the MISA chain id in a frame
                 mixed_fig.append("".join(self.mixed_html[all_tags_one_coloring[MISA_id]]))
-        mixed_fig.append(self.mixed_html['ender']) 
+        mixed_fig.append(self.mixed_html['ender'])
         title = self.prefix + "_" + "_".join(self.c) + "_" + "_".join(self.m) + "_" + "mixed_figure"
         try:
             with open("%s/%s.html" % (self.odir, title), 'w') as html_file:
@@ -144,9 +144,9 @@ class MISA_mix:
         except:
             #pdb.set_trace()
             pass
-        
+
     ## @}
-        
+
 print('Running sbl-misa-mix.py')
 parser = ArgumentParser()
 parser.add_argument('--verbose', dest='verbose', nargs='?', metavar='0..3', type=int, choices=range(0, 4), default=0, help='Dump high level statistics : \n 0 (default) : no output get printed \n 1 (run level) : the program prints intermediate statistics on the task performed. \n 2 (final statistics) : the program prints the final statistics. \n 3 (all, implicit behavior if -v is used) : run level + final statistics.')
