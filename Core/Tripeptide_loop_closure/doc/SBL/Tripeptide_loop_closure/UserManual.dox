@@ -244,8 +244,8 @@ The following comments are in order:
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 See the following jupyter notebook:
-\li <a href="../demos/Tripeptide_loop_closure/TLC.ipynb">Jupyter notebook file</a>
-\li  \htmlinclude SBL/Frechet_mean_S1/TLC.html
+\li <a href="../demos/Tripeptide_loop_closure/Tripeptide_loop_closure.ipynb">Jupyter notebook file</a>
+\li  \htmlinclude SBL/Tripeptide_loop_closure/jupyter.html
 
 \sbl_end_package_user_manual{Tripeptide_loop_closure}
 */
