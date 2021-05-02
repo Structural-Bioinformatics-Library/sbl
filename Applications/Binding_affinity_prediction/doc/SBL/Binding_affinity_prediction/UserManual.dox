@@ -472,7 +472,7 @@ output on the standard and error output.
 
 <tr><td>Preview</td><td>File Name </td> <td> Description </td></tr>
 
-<tr><td>\sbl_embedded_xml{../demos/results/affinity_dataset.xml, 150}</td> <td> <a HREF="../demos/results/affinity_dataset.xml"> XML archive </a></td> <td> Compiled results of runs of step 1</td></tr>
+<tr><td>\sbl_embedded_xml{../demos/Binding_affinity_prediction/results/affinity_dataset.xml, 150}</td> <td> <a HREF="../demos/Binding_affinity_prediction/results/affinity_dataset.xml"> XML archive </a></td> <td> Compiled results of runs of step 1</td></tr>
 
 </table>
 <b> Output files for the step 2 described in section \ref sec-Binding_affinity_prediction-using-pre-proc-input </b>
@@ -707,7 +707,7 @@ The txt file specified by option <em>-s</em> should comply with the following fo
 
 <tr><td>File Name </td> <td> Description </td> </tr>
 
-<tr><td><a HREF="../demos/results/affinity_dataset.xml"> XML archive file </a></td> <td> Compiled data generated from \sbl_latex{\bapECompile} </td></tr>
+<tr><td><a HREF="../demos/Binding_affinity_prediction/results/affinity_dataset.xml"> XML archive file </a></td> <td> Compiled data generated from \sbl_latex{\bapECompile} </td></tr>
 
 </table>
 <b> Input files for the third step described in section \ref sec-Binding_affinity_prediction-using-selection-input .</b>
@@ -762,19 +762,19 @@ value.  </li>
 
 <tr><td>Preview</td><td>File Name </td> <td> Description </td></tr>
 
-<tr><td>\sbl_embedded_txt{../demos/results/flex_quick_correlation_based_results.txt, 150}</td> <td> <a HREF="../demos/results/flex_quick_correlation_based_results.txt"> Plain text file </a></td> <td> File 1</td></tr>
+<tr><td>\sbl_embedded_txt{../demos/Binding_affinity_prediction/results/flex_quick_correlation_based_results.txt, 150}</td> <td> <a HREF="../demos/Binding_affinity_prediction/results/flex_quick_correlation_based_results.txt"> Plain text file </a></td> <td> File 1</td></tr>
 
-<tr><td>\sbl_embedded_txt{../demos/results/flex_quick_error_based_results.txt, 150}</td> <td> <a HREF="../demos/results/flex_quick_error_based_results.txt"> Plain text file </a></td> <td> File 2</td></tr>
+<tr><td>\sbl_embedded_txt{../demos/Binding_affinity_prediction/results/flex_quick_error_based_results.txt, 150}</td> <td> <a HREF="../demos/Binding_affinity_prediction/results/flex_quick_error_based_results.txt"> Plain text file </a></td> <td> File 2</td></tr>
 
-<tr><td>\sbl_embedded_txt{../demos/results/flex_quick_correlation_based_model_rank_0_repeated_xval__var_s_diff_vol_sogt1-s_diff_vol_not_int_bur__predictions.txt, 150}</td> <td> <a HREF="../demos/results/flex_quick_correlation_based_model_rank_0_repeated_xval__var_s_diff_vol_sogt1-s_diff_vol_not_int_bur__predictions.txt"> Plain text file </a></td> <td> File 3 </td></tr>
+<tr><td>\sbl_embedded_txt{../demos/Binding_affinity_prediction/results/flex_quick_correlation_based_model_rank_0_repeated_xval__var_s_diff_vol_sogt1-s_diff_vol_not_int_bur__predictions.txt, 150}</td> <td> <a HREF="../demos/Binding_affinity_prediction/results/flex_quick_correlation_based_model_rank_0_repeated_xval__var_s_diff_vol_sogt1-s_diff_vol_not_int_bur__predictions.txt"> Plain text file </a></td> <td> File 3 </td></tr>
 
-<tr><td>\sbl_embedded_txt{../demos/results/flex_quick_error_based_model_rank_0_repeated_xval__var_s_diff_vol_sogt1-s_diff_vol_not_int_bur__predictions.txt, 150}</td> <td> <a HREF="../demos/results/flex_quick_error_based_model_rank_0_repeated_xval__var_s_diff_vol_sogt1-s_diff_vol_not_int_bur__predictions.txt"> Plain text file </a></td> <td> File 4 </td></tr>
+<tr><td>\sbl_embedded_txt{../demos/Binding_affinity_prediction/results/flex_quick_error_based_model_rank_0_repeated_xval__var_s_diff_vol_sogt1-s_diff_vol_not_int_bur__predictions.txt, 150}</td> <td> <a HREF="../demos/Binding_affinity_prediction/results/flex_quick_error_based_model_rank_0_repeated_xval__var_s_diff_vol_sogt1-s_diff_vol_not_int_bur__predictions.txt"> Plain text file </a></td> <td> File 4 </td></tr>
 
-<tr><td>\sbl_embedded_pdf{../demos/results/flex_quick_correlation_based_model_prediction_scatterplot.pdf, 150}</td> <td> <a HREF="../demos/results/flex_quick_correlation_based_model_prediction_scatterplot.pdf"> PDF file </a></td> <td> Scatter plot of the prediction versus experimental affinity for the best model(s)</td></tr>
+<tr><td>\sbl_embedded_pdf{../demos/Binding_affinity_prediction/results/flex_quick_correlation_based_model_prediction_scatterplot.pdf, 150}</td> <td> <a HREF="../demos/Binding_affinity_prediction/results/flex_quick_correlation_based_model_prediction_scatterplot.pdf"> PDF file </a></td> <td> Scatter plot of the prediction versus experimental affinity for the best model(s)</td></tr>
 
-<tr><td>\sbl_embedded_pdf{../demos/results/flex_quick_error_based_model_prediction_scatterplot.pdf, 150}</td> <td> <a HREF="../demos/results/flex_quick_error_based_model_prediction_scatterplot.pdf"> PDF file </a></td> <td> Scatter plot of the prediction versus experimental affinity for the best model(s)</td></tr>
+<tr><td>\sbl_embedded_pdf{../demos/Binding_affinity_prediction/results/flex_quick_error_based_model_prediction_scatterplot.pdf, 150}</td> <td> <a HREF="../demos/Binding_affinity_prediction/results/flex_quick_error_based_model_prediction_scatterplot.pdf"> PDF file </a></td> <td> Scatter plot of the prediction versus experimental affinity for the best model(s)</td></tr>
 
-<tr><td>\sbl_embedded_pdf{../demos/results/flex_quick_irmsd_vs_error.pdf, 150}</td> <td> <a HREF="../demos/results/flex_quick_irmsd_vs_error.pdf"> PDF file </a></td> <td> Scatter plot of the prediction error versus interface RMSD</td></tr>
+<tr><td>\sbl_embedded_pdf{../demos/Binding_affinity_prediction/results/flex_quick_irmsd_vs_error.pdf, 150}</td> <td> <a HREF="../demos/Binding_affinity_prediction/results/flex_quick_irmsd_vs_error.pdf"> PDF file </a></td> <td> Scatter plot of the prediction error versus interface RMSD</td></tr>
 
 
 </table>
