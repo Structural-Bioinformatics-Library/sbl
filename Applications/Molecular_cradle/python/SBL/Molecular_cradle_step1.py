@@ -1,12 +1,10 @@
-#!/usr/bin/python
-
 #####################################MODULES####################################
 import re  #regular expressions
 import sys #misc system
 import os
 import pandas as pd
-import shutil #python 3
-#import distutils.spawn #python 2
+import shutil #python3 3
+#import distutils.spawn #python3 2
 
 from SBL import Molecular_cradle_utils_distance
 from Molecular_cradle_utils_distance import *

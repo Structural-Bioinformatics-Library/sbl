@@ -1,4 +1,4 @@
-#!/usr/bin/python
+#!/usr/bin/python3
 
 import re  #regular expressions
 import sys #misc system
@@ -10,13 +10,19 @@ import pdb
 class SBL_labels_doc_manager:
 
 #i################################################################################
-    def __init__(self):
+    def __init__(self, options):
+
+        self.options = options
 
         self.output_dir = self.__getenv__("SBL_DIR_DOC")
         if self.output_dir in "NULL":
             self.output_dir = "/tmp/sbl_doc"
 
+
         self.root_dir = self.__getenv__("SBL_DIR")
+        if self.options.root_dir:
+            self.root_dir = options.root_dir
+
         self.__create_ackrc_sbl_file__()
         self.re_label_group = re.compile("\\\\defgroup\s+(\S+)\s+(.+)")
         self.re_label_page = re.compile("\\\\page\s+(\S+)\s+(.+)")
@@ -64,7 +70,9 @@ class SBL_labels_doc_manager:
         find_exec_cmd = "find %s -name \"*.%s\" -exec perl -pi -e 's/%s/%s/' '{}' +"\
                     % (self.root_dir,  file_type, query, replace)
         print("Executing ",find_exec_cmd)
-        os.system(find_exec_cmd)
+        if not self.options.dry:
+            sys.exit()
+            os.system(find_exec_cmd)
 
 #i################################################################################
     def __make_reference_title_dictionary_line__(self, reference, title, command, fp):
@@ -202,18 +210,15 @@ class SBL_labels_doc_manager:
 #i################################################################################
 #i################################################################################
 
-    def run(self, options):
+    def run(self):
 
-        if options.dir:
-            self.root_dir = options.dir
-
-        if options.query:
-            if options.replace:
-                self.__replace__(options.file_type, options.query, options.replace)
+        if self.options.query:
+            if self.options.replace:
+                self.__replace__(self.options.file_type, self.options.query, self.options.replace)
             else:
-                self.__query__(options.file_type, options.query)
+                self.__query__(self.options.file_type, self.options.query)
 
-        if options.package_labels:
+        if self.options.package_labels:
             self.__make_dictionary__()
 
 
@@ -221,7 +226,7 @@ class SBL_labels_doc_manager:
 #i################################################################################
 parser = OptionParser()
 
-parser.add_option("-d", dest="dir", help="Root directory to run the query replace")
+parser.add_option("-d", dest="root_dir", help="Root directory to run the query replace")
 parser.add_option("-t", dest="file_type", default="dox", help="File type on which queries and replaces are done (default is dox)")
 
 parser.add_option("-q", dest="query", help="String:query")
@@ -229,7 +234,9 @@ parser.add_option("-r", dest="replace", help="String:replace")
 
 parser.add_option("-p", dest="package_labels", action="store_true", help="Recompute the dictionary of labels for packages")
 
+parser.add_option("--dry", dest="dry", action="store_true", default=False, help="Show cmd but do not execute it")
+
 (options, args) = parser.parse_args()
 
-manager = SBL_labels_doc_manager()
-manager.run(options)
+manager = SBL_labels_doc_manager(options)
+manager.run()

@@ -1,5 +1,5 @@
 /**
-\sbl_new_Integrated_package{Molecular_cradle, F. Cazals and M. Simsir, A package to identify almost rigid regions in complex biomolecules}
+\sbl_new_Integrated_package{Molecular_cradle, M. Simsir and F. Cazals, A package to identify almost rigid regions in complex biomolecules}
 */
 
 /**
@@ -7,7 +7,7 @@
 
 \sbl_add_logo_legend{Molecular_cradle}
 
-\sbl_add_authors{F. Cazals and M. Simsir}
+\sbl_add_authors{M. Simsir and F. Cazals}
 
 \tableofcontents
 
@@ -15,17 +15,23 @@
 \section sec-Molecular_cradle-goals  Molecular cradle: a combined analysis based on conformations, states, and rigid blocks
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-<p><b> Main goals.</b> A suitable framework to describe certain biomolecules is that of
-almost rigid blocks whose relative position changes over time.  Stable
-relative position are often characteristic of certain <em>states</em>
-of the mechanism studied, whence the interest to jointly identify
-states and conformations of blocks which characterize them.
+<p><b> Main goals.</b> A suitable framework to describe certain
+biomolecules is that of almost rigid blocks whose relative position
+changes over time.  Stable relative positions are often characteristic
+of certain <em>states</em> of the mechanism studied.  More
+specifically, the notion of state refers to meta-stable state, that is
+a coherent ensemble of conformations which may be observed
+experimentally.  Understanding the connexion between such states and
+groups of (sub)domains which characterize them is the goal of this
+package.  In short, in a manner akin to the analysis of Newton's cradle, we
+wish to study complex dynamics of a biomolecular system by identifying
+which regions account for specific states, using static structures only.
 
-<p> The systematic identification of such blocks has recently been
-formalized in \cite simsiryyyystudying , and this package provides
-three types of analysis to deal with such systems.
-
-To describe them, we take the following for granted:
+<p> This endeavor is in particular tractable when an ensemble of
+(high-resolution) structures is available, as  recently 
+formalized in \cite simsir2021studying .  This package provides three
+types of analysis to deal with such systems.  To describe them, we
+take the following for granted:
 
 \li A list of conformations of sequence identical or homologous
 polypeptide chains.  A conformation is also called a <em>chain
@@ -56,25 +62,25 @@ covalent interactions between molecules or domains.  The goal is to
 identify interfaces characteristic of (selected) states. We therefore
 compare interface sizes between subdomains across states.
 
-These steps are implemented by three scripts,
+<p> These steps are implemented by three scripts,
 called 
 \latex{\codecx{sbl-cradle-step1.py}}, 
 \latex{\codecx{sbl-cradle-step2.py}} and 
 \latex{\codecx{sbl-cradle-step3.py}} respectively.
 
 
-<p><b> Case study: AcrB.</b> As an illustration, we process AcrB, a trimeric membrane protein
+<p><b> Case study: AcrB.</b> As an illustration, we study  AcrB, a trimeric membrane protein
 member of the
 <a HREF="https://en.wikipedia.org/wiki/Resistance-nodulation-cell_division_superfamily">
 resistance-nodulation-cell-division</a> superfamily, involved in the
-active transport of a variety of molecules \cite simsiryyyystudying
+active transport of a variety of molecules \cite simsir2021studying
 . Numerous crystal structures of AcrB have been obtained, from which a
 complex mechanism akin to a peristaltic pump has been inferred. Along
 this mechanism, which uses the protomotive force, monomers cycle
 across three states denoted Access (A), Binding (B), and Extrusion
-(E).  See The reader is referred to \cite simsiryyyystudying for a
-comprehensive bibliography.
-
+(E).  See The reader is referred to \cite simsir2021studying for a
+comprehensive bibliography and results obtained with all crystal
+structures known to date.
 
 
 \section sec-Molecular_cradle-general-prereqs-gen General pre-requisites
@@ -83,7 +89,7 @@ comprehensive bibliography.
 \subsection sec-Molecular_cradle-general-prereqs-gen-distances Molecular distances
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-The methods provided in this package is suitable in two settings, for
+The methods provided in this package are suitable in two settings, for
 which different molecular distances are used:
 
 <p> <b>Case 1:</b> all chain instances share the same primary sequence: the molecular distance used
@@ -124,7 +130,7 @@ option is retained.  \sbl_end{remark}
 
 <p> Consider a (sub)domain of a chain which is known to adopt several states in a mechanism. Given a set 
 of instances of this (sub)domain, for different states of the containing monomer, several lRMSD comparison can be 
-undertaken, as introduced in  \cite simsiryyyystudying :
+undertaken, as introduced in  \cite simsir2021studying :
 
 \li Intra state comparison: distribution of the lRMSD observed for all
 pairs of instances of  (sub)domains within a state.
@@ -142,13 +148,13 @@ then allows to single out those comparisons which are positive -- lRMSD larger
 than the mean displacement.
 
 Based on these quantities, a classification of subdomains as <b>
-static, dynamic</b> or <b> unstable</b> is proposed in \cite simsiryyyystudying .
+static, dynamic</b> or <b> unstable</b> is proposed in \cite simsir2021studying .
 
 For example, 
 a subdomain which  not exhibit any positive intra
 state comparison, but has at least one positive inter state
 comparison, is termed dynamic. (Nb: a sufficient but not necessary condition, 
-see \cite simsiryyyystudying .) Such subdomains are used in the sequel.
+see \cite simsir2021studying .) Such subdomains are used in the second step.
 
 
 
@@ -335,7 +341,6 @@ subdomains.
 \sbl_program_option_string{(-x\, --exe_type),  alignment type used in case of multiple protein comparisons (default: kpax)}
 \sbl_program_option_string{(-c\, --csv_file_info), CSV file containing the database specification (pdb;Protein;chains) (required)}
 \sbl_program_option_string{(-sf\, --statefile), CSV file providing the chain-to-state mapping (pdb_chain;state id) (optional)}
-\sbl_program_option_string{(-lc\, --label_coord), CSV file conataining coordinates for every subdomain (required)}
 \sbl_program_option_string{(-l\, --linkage), Linkage type for the hierarchical clustering:  "average" (default)\, "single"\, "complete"\, "ward"}
 \sbl_program_option_string{(-w\, --workflow),  Workflow type: lRMSD  computation (computation)\, clustering  (analysis)\, both (both\, default)}
 \sbl_end{options}
@@ -382,7 +387,6 @@ interfaces between subdomains.
 \sbl_program_option_string{(-s\, --specdir), directory containing input spec files (required)}
 \sbl_program_option_string{(-c\, --csv_file_info), CSV file containing the database specification (pdb;Protein;chains) (required)}
 \sbl_program_option_string{(-sf\, --statefile), CSV file providing the chain-to-state mapping (pdb_chain;state id) (optional)}
-\sbl_program_option_string{(-lc\, --label_coord), CSV file conataining coordinates for every subdomain (required)}
 \sbl_end{options}
 
 \subsection sec-Molecular_cradle-using-output-step3 Output of the script
@@ -495,7 +499,7 @@ environment variable. The executables are \latex{\sblrmsdcombconf},
 
 See the following jupyter notebook:
 
-\li <a href="../demos/Molecular_cradle.ipynb">Jupyter notebook file</a>
+\li <a href="../demos/Molecular_cradle/Molecular_cradle.ipynb">Jupyter notebook file</a>
 \li  \htmlinclude SBL/Molecular_cradle/jupyter.html
 
 

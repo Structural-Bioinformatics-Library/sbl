@@ -7,25 +7,25 @@ All rights reserved.
 This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
 Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
 to use this file for non-commercial research purposes only.
-This file remains at your institution and is not published, distributed, 
+This file remains at your institution and is not published, distributed,
 or otherwise transferred or made available to other than institution employees
 and students involved in research under your supervision.
 
-NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE.
 PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
 
-This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
-Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+This file is provided "as is" and user undertakes to use the file on its own and entire liability.
+Any express or implied warranties, including, but not limited to, the implied warranties of merchantability
 and fitness for a particular purpose are disclaimed.
 
-You should have received a copy of the license along with SBL (see LICENSE.txt). 
+You should have received a copy of the license along with SBL (see LICENSE.txt).
 If not, see <http://sbl.inria.fr/license>
 
-Author(s)     : Deepesh Agarwal <ag.deepesh@gmail.com> 
+Author(s)     : Deepesh Agarwal <ag.deepesh@gmail.com>
                 Coudert David <David.Coudert@inria.fr>
                 Molle-caillouet Christelle <Christelle.Molle-Caillouet@inria.fr>
                 Frederic Cazals <Frederic.Cazals@inria.fr>
-              
+
 """
 # -*- coding: utf-8 -*-
 
@@ -120,7 +120,7 @@ class MCI_MILP_engine:
         - solver -- (default: None) Allows for specifying the MILP solver (GLPK,
           CPLEX, etc.). By default, it uses the default solver of your Sage
            installation.
-        
+
         - verbose -- (default: False) Displays some informations when set to
           True.
         """
@@ -129,11 +129,11 @@ class MCI_MILP_engine:
         self._mcc     = None
         self.__solver = solver
         self.__timer = MCI_timer()
-        
+
         #
         # ==> Prepare data for the MILP engine
         #
-        
+
         # By default all contacts between the proteins of an oligomer are
         # possible. So we have a clique between these proteins.
         oligomers = self.mci_spec.get_oligomers()
@@ -144,8 +144,8 @@ class MCI_MILP_engine:
         self.__enforced_contacts = set()
         self.__forbidden_contacts = set()
         self.__weight = dict(zip(self.__graph.edges(labels=None),[MCI_contact.default_weight]*self.__graph.num_edges()))
-        
-        
+
+
         # If edge labels or edge weights are provided
         for contact in self.mci_spec.get_annotated_contacts():
             e = contact.get_pair()
@@ -161,20 +161,20 @@ class MCI_MILP_engine:
                 self.__enforced_contacts.add(e)
             elif l!='P': # This should never happen
                 raise ValueError("The label of contact "+str(contact)+" must be in ['F', 'E', 'P'].")
-            
+
             w = contact.get_weight()
             # Weights must be in [0..1]
             if (0<=w) and (w<=1):
                 self.__weight[e] = w
             elif w!=1:
                 raise ValueError('The weight of contact '+str(contact)+' must be in [0..1].')
-        
+
         # Check if the graph of possible contacts is connected. If not, then the
         # problem is infeasible and so we raise an error
         if not self.__graph.is_connected():
             raise ValueError("Infeasible problem: the input set of possible contacts is not connected.")
-        
-        
+
+
         # Update enforced contacts w.r.t. oligomers and forbidden contacts.  If
         # an oligomer has only |oligomer|-1 possible edges, we force them
         for oligo in oligomers:
@@ -187,7 +187,7 @@ class MCI_MILP_engine:
                 self.__enforced_contacts.update(E)
             elif len(E)<len(oligomers[oligo])-1:
                 raise ValueError("Not enough allowed contacts for oligomer "+str(oligomers[oligo]))
-        
+
         # We then initialize methods for evaluating the cost of a solution
         # either by weights or by the number of edges or some tradeoff
         self._init_opt           = +Infinity
@@ -196,11 +196,11 @@ class MCI_MILP_engine:
         if self._alpha==1: # To optimize the number of edges only
             self._cost_of_contact = lambda _contact: 1
             self._compute_solution_cost = lambda _lcontacts: len(_lcontacts)
-            
+
             # dagarwal: temporarily introducing following two lambda funcs
             self._compute_cost_edge_size = self._compute_solution_cost
             self._compute_cost_due_to_weights = lambda _lcontacts: 0
-            
+
         else: # General method
             # alpha*len(_lcontacts) + (1-alpha)*sum( (1-weight[e]) for e in _lcontacts )
             #    = alpha*len(_lcontacts) + (1-alpha)*( len(_lcontacts) - sum( weight[e] for e in _lcontacts ) )
@@ -213,27 +213,27 @@ class MCI_MILP_engine:
             self._compute_cost_due_to_weights = lambda _lcontacts: (self._alpha -1)*sum(self.__weight[_e] for _e in _lcontacts)
 
         if verbose > 1:
-            print "Number of edges",self.__graph.size()
-            print "Enforced contacts",list(self.__enforced_contacts)
-            print "Forbidden contacts",list(self.__forbidden_contacts)
-            
-        #print "Number of contacts explored: ",self.__graph.size()
-        #print "list of contacts explored: ", self.__graph.edges()
-        
+            print("Number of edges",self.__graph.size())
+            print("Enforced contacts",list(self.__enforced_contacts))
+            print("Forbidden contacts",list(self.__forbidden_contacts))
+
+        #print("Number of contacts explored: ",self.__graph.size())
+        #print("list of contacts explored: ", self.__graph.edges())
+
         # xfc: a contact contains the label/weight information if any
         # xfc: self.mci_spec.get_annotated_contacts()
         #test run for annotated contacts:
         #########################################################
-        #print "set of ann. contacts: ", self.mci_spec.get_annotated_contacts()
+        #print("set of ann. contacts: ", self.mci_spec.get_annotated_contacts())
         #for contact in  self.mci_spec.get_annotated_contacts():
-            #print "contact: label --", contact, ": ", contact.get_FEP_label()
-            #print "contact: weight --", contact, ": ", contact.get_weight()
+            #print("contact: label --", contact, ": ", contact.get_FEP_label())
+            #print("contact: weight --", contact, ": ", contact.get_weight())
         ############################################################
 
 
     def get_number_of_contacts_explored(self):
         return self.__graph.size()
-        
+
     #===============================================================================
     #===== MILP formulation ========================================================
     #===============================================================================
@@ -250,7 +250,7 @@ class MCI_MILP_engine:
         oligomers (i.e., the subgraph induced by a oligomer must be connected). When
         the algorithm parameter starts with 'mad', we use the maximum average degree
         (mad) formulation instead of the flow formulation to ensure the connectivity
-        of the oligomers. 
+        of the oligomers.
 
         This method can be used either to compute an optimal solution, or to
         enumerate all optimal solutions, or to enumerate all solutions with cost at
@@ -399,10 +399,10 @@ class MCI_MILP_engine:
         self.__MCI_MILP_set_objective()
 
         if verbose > 1:
-            print "MILP written"
+            print("MILP written")
 
         while True:
-            
+
             try:
                 # Launch the solver
                 obj = self._mcc.solve(log=1 if verbose > 0 else 0)
@@ -422,12 +422,12 @@ class MCI_MILP_engine:
 
                     # Else, we want to enumerate solutions
                     opt = self._update_opt(opt, cost)
-                    #print len(solutions), len(sol),cost,opt,optimality_gap,self._in_optimality_ball(cost, opt, optimality_gap),str(list(sol))
+                    #print(len(solutions), len(sol),cost,opt,optimality_gap,self._in_optimality_ball(cost, opt, optimality_gap),str(list(sol)))
                     if self._in_optimality_ball(cost, opt, optimality_gap):
                         solutions.append_solution_tuple( (cost,sol,self.__timer.get_time_diff()) )
                         if verbose > 0:
-                            print cost,str(list(sol))
-                        
+                            print(cost,str(list(sol)))
+
                         # We add this constraint to avoid finding twice the same solution
                         self._mcc.add_constraint( self._mcc.sum( self._y[e] for e in sol ) <= len(sol)-1 )
                     else:
@@ -438,7 +438,7 @@ class MCI_MILP_engine:
 
             except MIPSolverException:
                 if not solutions and verbose > 0:
-                    print 'No solution found (infeasible problem).'
+                    print('No solution found (infeasible problem).')
                 break
 
         if ( algorithm.endswith('all') or algorithm.endswith('gap') ) \
@@ -466,10 +466,10 @@ class MCI_MILP_engine:
         try:
             self._mcc = MixedIntegerLinearProgram(maximization=False, solver=self.__solver)
         except:
-            print "Warning: the specified solver ("+self.__solver+") is not available."
-            print "\tThe default solver will be used instead."
+            print("Warning: the specified solver ("+self.__solver+") is not available.")
+            print("\tThe default solver will be used instead.")
             self._mcc = MixedIntegerLinearProgram(maximization=False)
-                
+
 
         self._f = self._mcc.new_variable(dim=1, nonnegative=True) # flow variables
         #self._f = self._mcc.new_variable(dim=1) # flow variables
@@ -487,7 +487,7 @@ class MCI_MILP_engine:
         my_oligomers['_global_'] = set(self.__graph.vertices())
 
         N = self.__graph.order()
-        
+
         if algorithm.startswith('mad'):
             # We use the maximum average degree (mad) formulation to ensure
             # connectivity of the induced subgraphs. With this formulation, we get a
@@ -565,9 +565,9 @@ class MCI_MILP_engine:
 
         # Set the tradeoff constraint
         #self._mcc.add_constraint( self._alpha*self._f['number_of_edges'] + (1-self._alpha)*self._f['sum_weights'] - self._f['myobj'] <= 0)
-        
+
         self._mcc.add_constraint( self._mcc.sum( self._cost_of_contact(e)*self._y[e] for e in possible_contacts ) - self._f['myobj'] <= 0)
-        
+
         # We allow negative value for the objective
         self._mcc.set_min(self._f['myobj'], -self.__graph.size())
 
@@ -586,7 +586,7 @@ class MCI_MILP_engine:
             other_spec.update_oligomers(O, oligomers[O])
 
         other = MCI_MILP_engine(other_spec, alpha=self._alpha, solver=self.__solver, verbose=verbose)
-        
+
         # We now cope with annotations. In particular, some contacts may have
         # been forced to be enforced by the constructor while they should be
         # forbidden.
@@ -665,7 +665,7 @@ class MCI_MILP_engine:
                                                         optimality_gap=optimality_gap, verbose=verbose)
 
             if verbose > 1:
-                print len(res_A),'and',len(res_B),'blocks for building solutions.'
+                print(len(res_A),'and',len(res_B),'blocks for building solutions.')
 
             # We combine the solutions
             for sol in res_B:
@@ -703,13 +703,13 @@ class MCI_MILP_engine:
                                 cpt_valid += 1
 
             if verbose > 1:
-                print 'Current count:',cpt_valid,'solutions.'
+                print('Current count:',cpt_valid,'solutions.')
 
         if verbose > 1:
-            print cpt_valid,'solutions have been constructed.'
+            print(cpt_valid,'solutions have been constructed.')
 
         return solutions # self.__prune_solutions(solutions, optimality_gap=optimality_gap)
-    
+
 
     #===============================================================================
     #===== Methods to control computation time limit ===============================

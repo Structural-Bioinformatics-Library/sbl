@@ -2,13 +2,15 @@ cmake_policy(SET CMP0011 NEW)
 cmake_policy(SET CMP0012 NEW)
 cmake_policy(SET CMP0054 NEW)
 
-
 #If Win32, forbids the use of some packages(like Hierarchical Serialization)
 if("${WIN32}" OR "${WIN64}")
     add_definitions(-DWINDOWS_PLATFORM)
     set(CMAKE_CXX_FLAGS "/EHsc")
 endif()
 
+# List of options
+#add_compile_options(-Wall -Wextra -pedantic -Werror)
+#add_compile_options(-Wall -Werror)
 
 #set (CMAKE_CXX_STANDARD 11)
 

@@ -1,4 +1,4 @@
-#! /usr/bin/python
+#! /usr/bin/python3
 
 # script to run sbl-energy-landscape-analysis and making statistics
 
@@ -17,7 +17,7 @@ def getenv_or_die(name):
     if not(name in os.environ.keys()):
         sys.exit(("The env. %s must be defined. exiting." % name))
     else:
-        return os.environ.get(name)    
+        return os.environ.get(name)
 
 class Uniformely_weighted_transition_graph_maker:
 
@@ -39,7 +39,7 @@ class Uniformely_weighted_transition_graph_maker:
                 fp_out.write(line.replace(rem_mass.group(1), "%.10f" % (1./nb_vertices)))
             else:
                 fp_out.write(line)
-            
+
         fp_in.close()
         fp_out.close()
 
@@ -49,7 +49,7 @@ class Uniformely_weighted_transition_graph_maker:
 
         for line in fp:
             if re.search(r'(.+)\n', line):
-                print "Doing %s..."  % re.search(r'(.+)\n', line).group(1)
+                print("Doing %s..."  % re.search(r'(.+)\n', line).group(1))
                 self.run(re.search(r'(.+)\n', line).group(1), directory)
 
         fp.close()
@@ -75,4 +75,3 @@ if options.tg_filename:
 if options.ltg_filename:
     tg_maker = Uniformely_weighted_transition_graph_maker()
     tg_maker.run_over_list(options.ltg_filename, options.directory)
-

@@ -682,7 +682,7 @@ only.
 
 See the following jupyter demos:
 
-\li <a href="../demos/Batch_manager.ipynb">Jupyter notebook file</a>
+\li <a href="../demos/Batch_manager/Batch_manager.ipynb">Jupyter notebook file</a>
 \li  \htmlinclude SBL/Batch_manager/jupyter.html
 
 \sbl_end_package_user_manual{Batch_manager}

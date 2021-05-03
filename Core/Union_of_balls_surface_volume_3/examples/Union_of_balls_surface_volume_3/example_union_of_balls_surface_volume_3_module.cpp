@@ -12,8 +12,8 @@
 //Traits class defining the particle types     
 typedef SBL::Models::T_Geometric_particle_traits<>                             Particle_traits;
 typedef Particle_traits::Geometric_kernel                                      K;
-typedef SBL::Models::T_Spheres_3_file_loader
-<CGAL::Weighted_point<K::Point_3, K::FT>,  K::Point_3>                         Molecular_geometry_loader;
+//xfc typedef SBL::Models::T_Spheres_3_file_loader <CGAL::Weighted_point<K::Point_3, K::FT>,  K::Point_3>                         Molecular_geometry_loader;
+typedef SBL::Models::T_Spheres_3_file_loader <CGAL::Weighted_point_3<K>,  K::Point_3>                         Molecular_geometry_loader;
 
 //Module Traits
 class Module_traits

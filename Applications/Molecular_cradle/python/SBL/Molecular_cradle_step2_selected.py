@@ -1,12 +1,10 @@
-#!/usr/bin/python
-
 #####################################MODULES####################################
 import re  #regular expressions
 import sys #misc system
 import os
 import pandas as pd
-import shutil #python 3
-#import distutils.spawn #python 2
+import shutil #python3 3
+#import distutils.spawn #python3 2
 from os.path import expanduser # Accessing environment variable
 from multiprocessing import Pool
 import itertools
@@ -21,7 +19,7 @@ from Molecular_cradle_utils_dendogram import *
 #i################################################################################
 class Cradle_step2_selected_options(object):
 
-    def __init__(self, files, domain, info_pdb, exe_type, linkage, verbose, cluster_file, label_coord, original_specfiles, step):
+    def __init__(self, files, domain, info_pdb, exe_type, linkage, verbose, cluster_file, original_specfiles, step):
         self.m_files = files
         self.m_domain = domain
         self.m_info_pdb = info_pdb
@@ -29,7 +27,6 @@ class Cradle_step2_selected_options(object):
         self.m_linkage = linkage
         self.m_verbose = verbose
         self.m_cluster_file = cluster_file
-        self.m_label_coord = label_coord
         self.m_original_specfiles = original_specfiles
         self.m_step = step
 
@@ -114,7 +111,7 @@ class Cradle_step2_selected:
         newpath = 'spec_out/'
         prepared_spec = []
         # get all labels
-        df_labels = pd.read_csv('mean_displacement.csv', sep=' ')
+        df_labels = pd.read_csv('mean_displacement.csv', sep=' ', header = None)
         labels_in_df = df_labels.iloc[:,:1].values.tolist()  #returns nested list with all labels
         labels = list(itertools.chain(*labels_in_df)) # returns flatten list with all labels
 

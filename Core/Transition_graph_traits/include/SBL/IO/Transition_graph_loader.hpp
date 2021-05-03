@@ -101,11 +101,8 @@ namespace SBL
 
       //! data, one per file.
       Data_vector                                 m_data;
-      
       std::string                                 m_tag;
-
       std::string                                 m_helper;
-
       std::string                                 m_option_name;
 
       //! @}

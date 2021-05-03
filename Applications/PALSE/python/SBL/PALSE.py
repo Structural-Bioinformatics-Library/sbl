@@ -57,8 +57,8 @@ from Bio.PDB import parse_pdb_header
 import pdb
 
 ##\sbl_add_package_main_class{PALSE, SBL::PALSE::Python_dico_vs_XML_Etree ,
-##                            Manipulations between python dictionaries and XML Etrees.,
-##                            Manipulations (from python dico to ETRee\, and vice versa) between python dictionaries and XML Etrees.
+##                            Manipulations between python3 dictionaries and XML Etrees.,
+##                            Manipulations (from python3 dico to ETRee\, and vice versa) between python dictionaries and XML Etrees.
 ##                       }
 class Python_dico_vs_XML_Etree:
 
@@ -108,14 +108,14 @@ class Python_dico_vs_XML_Etree:
 
         ##Function that convert< a dict of dict into an element tree
         @staticmethod
-        def convert_python_dictionary_to_XML_Etree(dic):
+        def convert_python3_dictionary_to_XML_Etree(dic):
                 my_forest = Python_dico_vs_XML_Etree.dict_to_elem(dic)
                 if len(my_forest)==1:
                         return(etree.ElementTree(my_forest[0]))
 
         ##Function that converts an etree element tree into a dict.
         @staticmethod
-        def convert_XML_Etree_to_python_dictionary(my_tree):
+        def convert_XML_Etree_to_python3_dictionary(my_tree):
                 return Python_dico_vs_XML_Etree.elem_to_dict(my_tree.getroot())
 
         ## @}
@@ -793,8 +793,8 @@ class PALSE_xml_DB:
 
 
 ##\sbl_add_package_main_class{PALSE, SBL::PALSE::PALSE_DS_manipulator  ,
-##                     A class providing functions to manipulate python Data Structures in general\, and lists of strings / native python data types in particular.,
-##                     A class providing functions to manipulate (casts and  operations on lists) python Data Structures in general\, and lists of strings / native python data types in particular.
+##                     A class providing functions to manipulate python3 Data Structures in general\, and lists of strings / native python data types in particular.,
+##                     A class providing functions to manipulate (casts and  operations on lists) python3 Data Structures in general\, and lists of strings / native python data types in particular.
 ##                       }
 class PALSE_DS_manipulator:
 
@@ -944,7 +944,7 @@ class PALSE_DS_manipulator:
 
 ##\sbl_add_package_main_class{PALSE,  SBL::PALSE::PALSE_statistic_handle ,
 ##                     A class providing elementary statistics and plotting facilities.,
-##                     All its functions are static members\, and resort to low level operations borrowed to R and scientific python.
+##                     All its functions are static members\, and resort to low level operations borrowed to R and scientific python3.
 ##                       }
 class PALSE_statistic_handle:
 

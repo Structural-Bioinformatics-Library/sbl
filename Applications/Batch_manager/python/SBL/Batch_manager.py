@@ -1514,7 +1514,7 @@ class BM_Batch:
                 for cmd in self.run_specifications.build_run_commands():
                         os.system("mkdir -p %s/%s" % (self.output_directory_prefix, self.output_directory))
                         f = open("%s/%s/run_%s_%d.py" % (self.output_directory_prefix, self.output_directory, short_dir_rem.group(1), i), "w")
-                        f.write("#!/usr/bin/python\n")
+                        f.write("#!/usr/bin/python3\n")
                         f.write("import os\n")
                         f.write("os.system(\"%s\")\n" % cmd)
                         f.close()

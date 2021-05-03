@@ -27,7 +27,7 @@ Monte Carlo (HMC)
 
 <p> Based on a generic algorithm able to sample an isotropic Gaussian distribution
 \eql{\pi(x) = \exp(- \|x\|^2 / (2\sigma_i^2))}
-defined on a bounded open set \cite chevallieryyyhamiltonian,
+defined on a bounded open set \cite chevallier2021improved,
 this  package proposes an implementation
 for the particular case of a polytope \eql{K \subset \Rd{n}}
 and a  Gaussian distribution target distribution \eql{\pi}.
@@ -57,7 +57,7 @@ deterministically following Hamiltonian dynamic, and (iii)
 projecting down in configuration space.
 
 A variant/extension of this algorithm was proposed in
-\cite chevallieryyyhamiltonian , where reflexion on the boundary
+\cite chevallier2021improved , where reflexion on the boundary
 of the domain are used.
 
 In our case, the distribution \eql{\pi} is a Gaussian centered at the origin
@@ -112,7 +112,7 @@ The overall algorithm is sketched on Fig. \ref fig-algo.
 In key issue in implementing geometric algorithms is robustness,
 as rounding operations may trigger erroneous evaluations and branching decisions.
 
-As detailed in \cite chevallieryyyhamiltonian , numerical robustness
+As detailed in \cite chevallier2021improved , numerical robustness
 is ensured using multi-precision calculations, based on 
 
 \li The
@@ -180,7 +180,7 @@ iRRAM::REAL as number type.
 
 \sbl_begin{remark}
 The predicates and constructions used to ensure robustness are detailed in 
-\cite chevallieryyyhamiltonian .
+\cite chevallier2021improved .
 \sbl_end{remark}
 
 
@@ -332,7 +332,7 @@ In this case, we need four equation:
 
 See the following jupyter demos:
 
-\li <a href="../demos/Hamiltonian_Monte_Carlo.ipynb">Jupyter notebook file</a>
+\li <a href="../demos/Hamiltonian_Monte_Carlo/Hamiltonian_Monte_Carlo.ipynb">Jupyter notebook file</a>
 \li  \htmlinclude SBL/Hamiltonian_Monte_Carlo/jupyter.html
 
 

@@ -541,7 +541,7 @@ instantiate \latex{\kpax} from package \sbl_ref_package{Iterative_alignment}; in
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 See the following jupyter notebook:
-\li <a href="../demos/Molecular_distances_flexible.ipynb">Jupyter notebook file</a>
+\li <a href="../demos/Molecular_distances_flexible/Molecular_distances_flexible.ipynb">Jupyter notebook file</a>
 \li  \htmlinclude SBL/Molecular_distances_flexible/jupyter.html
 
 

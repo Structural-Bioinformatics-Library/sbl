@@ -7,25 +7,25 @@ All rights reserved.
 This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
 Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
 to use this file for non-commercial research purposes only.
-This file remains at your institution and is not published, distributed, 
+This file remains at your institution and is not published, distributed,
 or otherwise transferred or made available to other than institution employees
 and students involved in research under your supervision.
 
-NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE.
 PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
 
-This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
-Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+This file is provided "as is" and user undertakes to use the file on its own and entire liability.
+Any express or implied warranties, including, but not limited to, the implied warranties of merchantability
 and fitness for a particular purpose are disclaimed.
 
-You should have received a copy of the license along with SBL (see LICENSE.txt). 
+You should have received a copy of the license along with SBL (see LICENSE.txt).
 If not, see <http://sbl.inria.fr/license>
 
-Author(s)     : Deepesh Agarwal <ag.deepesh@gmail.com> 
+Author(s)     : Deepesh Agarwal <ag.deepesh@gmail.com>
                 Coudert David <David.Coudert@inria.fr>
                 Molle-caillouet Christelle <Christelle.Molle-Caillouet@inria.fr>
                 Frederic Cazals <Frederic.Cazals@inria.fr>
-              
+
 """
 
 
@@ -41,9 +41,7 @@ from Connectivity_inference_engine import *
 from Connectivity_inference_analysis import *
 
 #generate table in latex format
-from table import *
-
-#from serialize_pickle_xml import *
+from mci-table import *
 
 # Example command --
 #  ./mci.py -f ../../demos/data/toy_example.txt -c -a -r ../../demos/data/toy_example.txt
@@ -62,31 +60,31 @@ from table import *
 ##  and the analysis of the solutions returned.
 ##  }
 class Minimum_connectivity_inference:
-    
+
     def __init__(self, options):
-        
+
         self.m_options             = options
 
 
     # the spec to be used to create the MILP-W engine
     def prepare_mci_spec(self, G_mci, Delta_mci, verbose):
 
-       
+
         # G_mci.pretty_print("Set of possible contacts")
         # Delta_mci.pretty_print("Consensus edges to be challenged")
 
         # 0. load default spec from file
         # todo
         #spec = MCI_specification("toto")
-        spec = MCI_specification(self.m_options.fname_spec) 
+        spec = MCI_specification(self.m_options.fname_spec)
         spec.read_MCI_spec_from_input_file(self.m_options.annotation_type)
-        print "nb of vertices:  ", len(m_mci_specification.get_vertices())
-        print "nb of oligomers: ", len(m_mci_specification.get_oligomers())
-                                        
+        print("nb of vertices:  ", len(m_mci_specification.get_vertices()))
+        print("nb of oligomers: ", len(m_mci_specification.get_oligomers()))
+
 
         # we first create a set of annotated contacts
         annotated_contacts = MCI_set_of_contacts([])
-        
+
         # 1. assign 1/2 to all edges from G
         for c in G_mci.get_contacts():
             # labeled_contact  = MCI_contact(protein1, protein2, label=label)
@@ -95,7 +93,7 @@ class Minimum_connectivity_inference:
 
         if verbose:
             annotated_contacts.pretty_print("Annotated contacts for MWCI")
-        
+
         # 2. iterate on the consensus edges
         for e in Delta_mci.get_contacts():
             loc_mci = annotated_contacts
@@ -113,13 +111,13 @@ class Minimum_connectivity_inference:
     # If edge labels or edge weights are provided
     # for contact in self.mci_spec.get_annotated_contacts():
     def _recurse(self, G_mci, Delta_mci):
-        
+
         print
-        
-            
+
+
     # candidate edges are those form  self.__graph
     def run(self):
-        
+
         pool_mci = MCI_set_of_contacts([])
         pool_mci.__add__( MCI_contact(1, 2) )
         pool_mci.__add__( MCI_contact(1, 3) )
@@ -127,23 +125,23 @@ class Minimum_connectivity_inference:
         pool_mci.__add__( MCI_contact(2, 3) )
         pool_mci.__add__( MCI_contact(2, 4) )
         pool_mci.__add__( MCI_contact(3, 4) )
-        
+
         delta_mci = MCI_set_of_contacts([])
         delta_mci.__add__( MCI_contact(1, 2) )
         delta_mci.__add__( MCI_contact(1, 3) )
-        
+
         # inelegant: convert list to set
         pool_set  = set( pool_mci.get_contacts() )
         delta_set = set( delta_mci.get_contacts() )
-        
+
         # take set difference, convert to list, build set of contacts
         G_set = pool_set - delta_set
-        print G_set
-        print list(G_set)
+        print(G_set)
+        print(list(G_set))
 
         G_mci = MCI_set_of_contacts( list(G_set) )
         #sys.exit(G_set)
-        
+
         # c'est parti!
         self._recurse(G_mci, delta_mci)
 
@@ -175,7 +173,7 @@ parser.add_option("-r", "--fref",      dest="fname_ref_data",  default = "no-ref
 
 ctyinf = Minimum_connectivity_inference(options)
 ctyinf.run()
-print "time lapsed (sec): ", cputime()
+print("time lapsed (sec): ", cputime())
 
 
 

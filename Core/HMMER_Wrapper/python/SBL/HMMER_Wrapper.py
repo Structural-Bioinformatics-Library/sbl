@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 import re  #regular expressions
-import string 
+import string
 import sys #misc system
 import os
 import shutil
@@ -14,24 +14,24 @@ All rights reserved.
 This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
 Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
 to use this file for non-commercial research purposes only.
-This file remains at your institution and is not published, distributed, 
+This file remains at your institution and is not published, distributed,
 or otherwise transferred or made available to other than institution employees
 and students involved in research under your supervision.
 
-NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE.
 PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
 
-This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
-Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+This file is provided "as is" and user undertakes to use the file on its own and entire liability.
+Any express or implied warranties, including, but not limited to, the implied warranties of merchantability
 and fitness for a particular purpose are disclaimed.
 
-You should have received a copy of the license along with SBL (see LICENSE.txt). 
+You should have received a copy of the license along with SBL (see LICENSE.txt).
 If not, see <http://sbl.inria.fr/license>
 
-Author(s)     : Romain Tetley <romaintetley@gmail.com> 
+Author(s)     : Romain Tetley <romaintetley@gmail.com>
                 Frederic Cazals <Frederic.Cazals@inria.fr>
 """
-              
+
 ##\sbl_add_package_main_class{HMMER_Wrapper, SBL::HMMER_Wrapper::HMM,
 ##  HMM wrapper class.,
 ##  \details HMM wrapper class.
@@ -54,36 +54,36 @@ class HMM:
         self.__aligner__ = aligner
         self.__aligner_path__, self.__hmmbuild_path__, self.__hmmsearch_path__ = self.__check_third_party_executables(aligner)
 
-    def __check_third_party_executables(self, aligner): 
+    def __check_third_party_executables(self, aligner):
 
-        #aligner not known... 
+        #aligner not known...
         if(aligner != "clustal" and aligner != "muscle"):
             sys.exit("Unrecognized specified aligner: %s, unable to initialize" % aligner)
 
-        print "Searching for aligner installation..."
+        print("Searching for aligner installation...")
         aligner_path = self.__check_aligner_in_path__(aligner)
         if(aligner_path):
-            print "Aligner found in PATH: %s, proceeding..." % aligner_path
+            print("Aligner found in PATH: %s, proceeding..." % aligner_path)
         else:
-            print "Aligner not found, checking for standard environment variables..."
+            print("Aligner not found, checking for standard environment variables...")
             if aligner == "clustal":
                 SBL.get_env_or_die("CLUSTAL_PATH")
                 aligner_path = "$CLUSTAL_PATH/clustalo"
             elif aligner == "muscle":
                 SBL.get_env_or_die("MUSCLE_PATH")
                 aligner_path = "$MUSCLE_PATH/muscle"
-            print "Environment variable defined, proceeding..."
+            print("Environment variable defined, proceeding...")
 
-        print "Searching for hmmer install..."
+        print("Searching for hmmer install...")
         hmmbuild_path = self.__which_exec__("hmmbuild")
         hmmsearch_path = self.__which_exec__("hmmsearch")
         if(not hmmbuild_path):
-            print "hmmbuild not found, searching environment variables..."
+            print("hmmbuild not found, searching environment variables...")
             SBL.get_env_or_die("HMMER_PATH")
             hmmbuild_path = "$HMMER_PATH/hmmbuild"
 
         if(not hmmsearch_path):
-            print "hmmsearch not found, searching environment variables..."
+            print("hmmsearch not found, searching environment variables...")
             SBL.get_env_or_die("HMMER_PATH")
             hmmsearch_path = "$HMMER_PATH/hmmsearch"
 
@@ -156,12 +156,12 @@ class HMM:
         fasta_file.close()
 
         #build the alignment and the HMM
-        print "Building alignment..."
+        print("Building alignment...")
         if self.__aligner__ == "clustal":
             os.popen(clustal_command).read()
         if self.__aligner__ == "muscle":
             os.popen(muscle_command).read()
-        print "Building hmm..."
+        print("Building hmm...")
         os.popen(hmm_command).read()
 
 
@@ -175,8 +175,8 @@ class HMM:
         hmmsearch_cmd = "%s -E 10 --domE 10 --incE 10 --incdomE 10 --cpu %s -o %s %s %s/uniprot_trembl.fasta" % (self.__hmmsearch_path__, self.__num_cores__, res_file_name, hmm_file_name, self.__db_path__)
 
         #query the data base
-        print "Querying database..."
-        #print hmmsearch_cmd
+        print("Querying database...")
+        #print(hmmsearch_cmd)
         os.popen(hmmsearch_cmd).read()
 
     def __parse_hmm_results__(self):
@@ -214,7 +214,7 @@ class HMM:
 
         return accession_codes
 
-    def get_results_with_e_value(self, threshold): 
+    def get_results_with_e_value(self, threshold):
 
         accession_codes = dict()
         for accession in self.__results__:

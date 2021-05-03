@@ -1,4 +1,4 @@
-#!/usr/bin/python
+#!/usr/bin/python3
 
 #example: ./build_and_run.py -c example_specifications/config_file_builder_explorer_trrt.spec -g -e example_specifications/run_explorer_trrt.spec -r --machines "ascot;pecheur;cabestan" --password "pass"
 
@@ -26,7 +26,7 @@ class Build_and_run_explorer:
 #        os.system("rm -rf %s/*txt" % self.output_dir)
         if running:
             self.batch_data.run()
-        print "OUTPUT DIR CONFIGS " + self.output_dir
+        print("OUTPUT DIR CONFIGS " + self.output_dir)
 
     def generate_on_machines(self, config_spec, output_dirname, machines, password, running = True):
 
@@ -36,7 +36,7 @@ class Build_and_run_explorer:
         if running:
             self.batch_data.run()
         self.output_dir = self.batch_data.get_output_directory()
-        print "OUTPUT DIR CONFIGS " + self.output_dir
+        print("OUTPUT DIR CONFIGS " + self.output_dir)
 
     def run(self, config_spec, run_spec, output_dirname, num_repeat, running = True):
 
@@ -51,8 +51,8 @@ class Build_and_run_explorer:
 
 
     def prepare_fabfile_for_machine(self, machine, batch, rep):
-        
-        print "Output directory: %s_instance_%d" % (batch.get_output_directory(), rep)
+
+        print("Output directory: %s_instance_%d" % (batch.get_output_directory(), rep))
         executable_name = re.search(r'/([^/\.-]+)[^/]+$', batch.executable_path).group(1)
         fp_fab = open("fabfile_%s_%s.py" % (executable_name, machine), "w")
 
@@ -74,7 +74,7 @@ class Build_and_run_explorer:
         cmd_fabric  = "def %s():\n" % func_name
         cmd_fabric += "\tcmd=\"mkdir -p %s_instance_%d\"\n\trun(cmd)\n" % (batch.get_output_directory(), rep)
         cmd_fabric += "\twith cd(\"%s_instance_%d\"):\n" % (batch.get_output_directory(), rep)
-        print "%s_instance_%d" % (batch.get_output_directory(), rep)
+        print("%s_instance_%d" % (batch.get_output_directory(), rep))
         cmd_fabric += "\t\tcmd=\" %s \"\n\t\trun(cmd)\n\n" % (batch.build_run_commands()[0])
         fp_fab.write(cmd_fabric)
 
@@ -100,7 +100,7 @@ class Build_and_run_explorer:
 
     def run_on_machines(self, config_spec, run_spec, output_dirname, machines, password, num_repeat, running = True):
 
-        self.batch_run = BM_Batch()        
+        self.batch_run = BM_Batch()
         self.batch_run.set_output_directory_prefix("/proj/abs/data/tmp/croth/bln-samplings/%s" % output_dirname)
         self.batch_run.load_dataset(self.output_dir)
         self.batch_run.load_run_specification(run_spec)
@@ -128,7 +128,7 @@ class Build_and_run_explorer:
         executable_name = re.search(r'/([^/\.-]+)[^/]+$', self.batch_run.executable_path).group(1)
         for machine in machines:
             os.system("fab -f fabfile_%s_%s.py -p \"%s\" -H %s  run_%s &\n" % (executable_name, machine, password, machine, executable_name))
-                    
+
 
 ## parsing the command line
  #i################################################################################

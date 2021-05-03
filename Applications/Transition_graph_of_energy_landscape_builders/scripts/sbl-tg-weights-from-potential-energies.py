@@ -9,6 +9,8 @@ import subprocess
 import sys, numpy
 import re
 
+from TG_weights_from_normalized_boltzmann import *
+
 # Compute a weight from a potential energy
 class Project:
     def __init__(self, options):
@@ -16,24 +18,7 @@ class Project:
 
     def run(self):
         if self.options.ifname:
-            # odir imposed
-            #pdb.set_trace()
-            if self.options.odir:
-                aux = os.path.split(self.options.ifname)
-                ofname = "%s/%s" % (self.options.odir, aux[1])
-                ofname = re.sub("\.[\w]+", "-weights.txt", ofname)
-            # default: same directory
-            else:
-                ofname = re.sub("\.[\w]+", "-weights.txt", self.options.ifname)
-
-            ifp = open(self.options.ifname)
-            ofp = open(ofname, "w")
-            exps = [numpy.exp(-float(l)) for l in ifp]
-            vals = [v/numpy.sum(exps) for v in exps]
-            for v in vals: ofp.write( ("%s\n" % v) )
-            ofp.close()
-            print("Sum of values:%s" % sum(vals))
-            return ofname
+            TG_weights_from_normalized_boltzmann.get_weights(energies1, odir)
 
 #options
 #i################################################################################
