@@ -1,4 +1,5 @@
-#! /usr/bin/python
+#! /usr/bin/python3
+
 # -*- coding: utf-8 -*-
 """
 Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
@@ -7,21 +8,21 @@ All rights reserved.
 This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
 Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
 to use this file for non-commercial research purposes only.
-This file remains at your institution and is not published, distributed, 
+This file remains at your institution and is not published, distributed,
 or otherwise transferred or made available to other than institution employees
 and students involved in research under your supervision.
 
-NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE.
 PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
 
-This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
-Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+This file is provided "as is" and user undertakes to use the file on its own and entire liability.
+Any express or implied warranties, including, but not limited to, the implied warranties of merchantability
 and fitness for a particular purpose are disclaimed.
 
-You should have received a copy of the license along with SBL (see LICENSE.txt). 
+You should have received a copy of the license along with SBL (see LICENSE.txt).
 If not, see <http://sbl.inria.fr/license>
 
-Author(s)     : Romain Tetley <romaintetley@gmail.com> 
+Author(s)     : Romain Tetley <romaintetley@gmail.com>
                 Frederic Cazals <Frederic.Cazals@inria.fr>
 """
 
@@ -78,9 +79,9 @@ elif(not options.output_directory):
         seq_ana.run_step_two(options.threshold, options.step_three, options.domains, options.bootstrap_iterations)
     else:
         seq_ana.run_step_two(options.threshold, options.step_three, bootstrap_iterations=options.bootstrap_iterations)
-            
+
 else:
-    
+
     seq_ana = Sequence_analyzer(options.uniprot_fasta_dir, options.uniprot_dir, options.ncbi_dir, options.muscle, options.num_cores, options.res_directory, options.fasta_file, options.output_directory)
 
     if options.test:

@@ -1,4 +1,4 @@
-#!/usr/bin/python
+#!/usr/bin/python3
 
 from SBL import TG_builders
 from TG_builders import *

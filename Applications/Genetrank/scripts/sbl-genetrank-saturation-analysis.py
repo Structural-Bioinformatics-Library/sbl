@@ -1,6 +1,7 @@
-#! /usr/bin/python
+#! /usr/bin/python3
+
 ## https://pymotw.com/2/argparse/
-## (https://docs.python.org/3/library/argparse.html)
+## (https://docs.python3.org/3/library/argparse.html)
 
 ## January 25: with cell fate demo: abandoned
 # nb: had to (1)stop at r=0.71,  (2) adapt the values of k and tau to the num of sources and targets
@@ -335,7 +336,7 @@ class Saturation_plotter:
             if self.options.rslices_values:
                 self.plot_rslices(tau, r_mode, zlabel)
 
-    # https://www.pythoninformer.com/python-libraries/numpy/index-and-slice/
+    # https://www.python3informer.com/python-libraries/numpy/index-and-slice/
     # recall that the data matrix is index by (tau, r, k)
     def plot_surface_at_tau_value(self, tau, r_mode, zlabel):
 

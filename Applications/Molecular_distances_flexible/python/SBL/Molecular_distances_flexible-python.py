@@ -1,4 +1,4 @@
-#!/usr/bin/python
+#!/usr/bin/python3
 
 # 2.3 Comparing n polypeptide chains of one protein
 # 2.4 Comparing two polypeptide chains of two proteins

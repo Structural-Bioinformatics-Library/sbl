@@ -353,13 +353,13 @@ with the option <em> -l </em>.
 
 <tr><td align="left" colspan="3"><b>General: log file</b></td></tr>
 
-<tr><td>\sbl_embedded_txt{../demos/results/sbl-compatch__f_1vfb_atom_shelling_tree_A__f_1vfb_atom_shelling_tree_B__log.txt, 150}</td> <td> <a HREF="../demos/results/sbl-compatch__f_1vfb_atom_shelling_tree_A__f_1vfb_atom_shelling_tree_B__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \latex{\sblcompatchE} </td></tr>
+<tr><td>\sbl_embedded_txt{../demos/Space_filling_model_shelling_diagram_comparison/results/sbl-compatch__f_1vfb_atom_shelling_tree_A__f_1vfb_atom_shelling_tree_B__log.txt, 150}</td> <td> <a HREF="../demos/Space_filling_model_shelling_diagram_comparison/results/sbl-compatch__f_1vfb_atom_shelling_tree_A__f_1vfb_atom_shelling_tree_B__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \latex{\sblcompatchE} </td></tr>
 
 <tr><td align="left" colspan="3"><b>Module shelling forests comparison</b></td></tr>
 
-<tr><td>\sbl_embedded_xml{../demos/results/sbl-compatch__f_1vfb_atom_shelling_tree_A__f_1vfb_atom_shelling_tree_B__forest_edit_script.xml, 150}</td> <td> <a HREF="../demos/results/sbl-compatch__f_1vfb_atom_shelling_tree_A__f_1vfb_atom_shelling_tree_B__forest_edit_script.xml"> Comparison xml file </a></td> <td> XML file describing how to move from the source tree to the target tree </td></tr>
+<tr><td>\sbl_embedded_xml{../demos/Space_filling_model_shelling_diagram_comparison/results/sbl-compatch__f_1vfb_atom_shelling_tree_A__f_1vfb_atom_shelling_tree_B__forest_edit_script.xml, 150}</td> <td> <a HREF="../demos/Space_filling_model_shelling_diagram_comparison/results/sbl-compatch__f_1vfb_atom_shelling_tree_A__f_1vfb_atom_shelling_tree_B__forest_edit_script.xml"> Comparison xml file </a></td> <td> XML file describing how to move from the source tree to the target tree </td></tr>
 
-<tr><td>\sbl_embedded_dot{sbl-compatch__f_1vfb_atom_shelling_tree_A__f_1vfb_atom_shelling_tree_B__forest_edit_matching, 150}</td> <td> <a HREF="../demos/results/sbl-compatch__f_1vfb_atom_shelling_tree_A__f_1vfb_atom_shelling_tree_B__forest_edit_matching.dot"> Comparison dot file  </a></td> <td> dot file for visualizing the matching between the two input trees using GraphViz </td></tr>
+<tr><td>\sbl_embedded_dot{sbl-compatch__f_1vfb_atom_shelling_tree_A__f_1vfb_atom_shelling_tree_B__forest_edit_matching, 150}</td> <td> <a HREF="../demos/Space_filling_model_shelling_diagram_comparison/results/sbl-compatch__f_1vfb_atom_shelling_tree_A__f_1vfb_atom_shelling_tree_B__forest_edit_matching.dot"> Comparison dot file  </a></td> <td> dot file for visualizing the matching between the two input trees using GraphViz </td></tr>
      
 </table>
 <b> Output files for the run described in section \ref sec-compatch-using-input, classified by modules -- see Fig. fig-compatch-workflow .</b>

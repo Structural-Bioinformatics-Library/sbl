@@ -1,4 +1,4 @@
-#! /usr/bin/python
+#! /usr/bin/python3
 
 
 # todo: add options for bounding box
@@ -12,14 +12,11 @@ import subprocess
 import random
 import math
 
-
-# Project
-#i################################################################################
-## ./explorer-graph-maple-ploter.py -f rastri-trrt-15498.txt -n 12
-## one line: the 6 coords of the endpoints + the elevation
-
-## this script generates a maple command displaying a graph,
-## to be loaded on top of the heat map
+"""
+ ./explorer-graph-maple-ploter.py -f rastri-trrt-15498.txt -n 12
+ one line: the 6 coords of the endpoints + the elevation
+ this script generates a maple command displaying a graph, to be loaded on top of the heat map
+"""
 
 class Project:
 

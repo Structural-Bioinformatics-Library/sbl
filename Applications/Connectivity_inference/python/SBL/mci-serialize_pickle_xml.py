@@ -27,7 +27,7 @@ Author(s)     : Deepesh Agarwal <ag.deepesh@gmail.com>
                 Frederic Cazals <Frederic.Cazals@inria.fr>
 
 """
-#!/usr/bin/python
+#!/usr/bin/python3
 
 #http://www.picklingtools.com/html/xmldoc.html#xml-support-new-in-picklingtools-1-3-0
 # section: Python Tools: XMLDumper

@@ -2,7 +2,7 @@ project(Space_filling_model_surface_volume)
 
 cmake_minimum_required(VERSION 2.6)
 
-set(SBL_USE_LIBS ESBTL CGAL MPFR GMP Boost)
+set(SBL_USE_LIBS ESBTL CGAL MPFR GMP Boost Eigen)
 find_package(SBL)
 
 if (SBL_FOUND)

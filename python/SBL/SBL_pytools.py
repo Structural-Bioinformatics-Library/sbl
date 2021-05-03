@@ -9,7 +9,7 @@ import re  #regular expressions
 import sys #misc system
 import os
 import pdb
-import shutil # python 3 only
+import shutil # python3 3 only
 
 import matplotlib.pyplot as plt
 import matplotlib.image as mplimg

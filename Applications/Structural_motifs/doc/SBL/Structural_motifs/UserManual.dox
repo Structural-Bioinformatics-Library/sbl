@@ -532,7 +532,7 @@ T_Structural_motifs_workflow:
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 See the following jupyter notebook:
-\li <a href="../demos/Structural_motifs.ipynb">Jupyter notebook file</a>
+\li <a href="../demos/Structural_motifs/Structural_motifs.ipynb">Jupyter notebook file</a>
 \li  \htmlinclude SBL/Structural_motifs/jupyter.html
 
 

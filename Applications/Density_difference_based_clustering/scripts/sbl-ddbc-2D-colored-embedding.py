@@ -1,4 +1,5 @@
-#!/usr/bin/python
+#!/usr/bin/python3
+
 # -*- coding: utf-8 -*-
 """
 Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
@@ -28,7 +29,7 @@ __author__ = 'alheriti'
 
 ##\sbl_add_program_to_Applications{sbl-ddbc-based-colored-embedding.py, Density difference based clustering: Multi-Dimensional Scaling based 2D embeddings, Density_difference_based_clustering}
 
-from SBL import ddbc_commons as cm
+from SBL import Density_difference_based_clustering_commons as cm
 import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.colors as colors

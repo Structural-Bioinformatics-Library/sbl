@@ -701,7 +701,7 @@ used to perform dimensionality reduction (MDS) and regression.
 
 See the following jupyter demos:
 
-\li <a href="../demos/Density_difference_based_clustering.ipynb">Jupyter notebook file</a>
+\li <a href="../demos/Density_difference_based_clustering/Density_difference_based_clustering.ipynb">Jupyter notebook file</a>
 \li  \htmlinclude SBL/Density_difference_based_clustering/jupyter.html
 
 

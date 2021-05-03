@@ -411,7 +411,7 @@ class Chain_instances:
     
     ## Default constructor
     def __init__(self, verbose):
-        self.S = defaultdict(dict) # a dict of dict, S[chain_name][k] = k-th residues from the i-th chain. k is a residue.id as in Biopython : (' ', X, ' ')     
+        self.S = defaultdict(dict) # a dict of dict, S[chain_name][k] = k-th residues from the i-th chain. k is a residue.id as in Biopython3 : (' ', X, ' ')     
         self.verbose = verbose
         
     

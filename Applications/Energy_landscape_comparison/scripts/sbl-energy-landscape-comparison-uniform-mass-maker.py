@@ -1,4 +1,4 @@
-#! /usr/bin/python
+#! /usr/bin/python3
 
 # script to run sbl-energy-landscape-analysis and making statistics
 

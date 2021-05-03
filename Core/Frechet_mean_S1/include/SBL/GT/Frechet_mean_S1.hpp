@@ -80,7 +80,7 @@ namespace SBL
      \sbl_add_package_main_class{Frechet_mean_S1, T_Frechet_mean_S1,
      This class computes local and global minimums of the sum of p exponent distance function.,
      \details This class computes local and global minimums of the sum of p exponent distance function.
-     \tparam kernel specifiying predicates and number types (see SBL::GT::Inexact_predicates_kernel_for_frechet_mean or SBL::GT::Lazy_exact_predicates_kernel)
+     \tparam kernel specifiying predicates and number types (see SBL::GT::Lazy_interval_kernel_for_frechet_mean or SBL::GT::Real_value_kernel_for_frechet_mean)
 
      }
   */
@@ -95,75 +95,73 @@ namespace SBL
         typedef std::pair<FT,Theta_flag > Anotated_angle;
 
     private:
-        //! Buffer tracking the number of times pi is involved in computing function and derivative
+        // Buffer tracking the number of times pi is involved in computing function and derivative
          int m_pi_counter;
 
-         //! Functor used to multiply by pi
+         // Functor used to multiply by pi
          typename Kernel::Multiply_by_pi f_by_pi;
 
-         //! Functor used to check size in binomial search
+         // Functor used to check size in binomial search
          typename Kernel::Interval_too_wide f_interval_too_wide;
 
-         //! Functor used to determine the sign of derivatives
+         // Functor used to determine the sign of derivatives
          typename Kernel::Sign f_Fpp_sign;
 
 
-         //! Functor used to compare two function values
+         // Functor used to compare two function values
          typename Kernel::Compare_Fp f_Fp_is_larger;
 
-         //! Sample angles and antipodals to be sorted and processed
+         // Sample angles and antipodals to be sorted and processed
          std::vector<Anotated_angle> m_THETA;
 
-         //! Values of the sum of p exponent distance on roots
+         // Values of the sum of p exponent distance on roots
          std::vector<FT>    m_loc_min_Fp;
 
-         //! Roots of the derivative of sum of p exponent distance
+         // Roots of the derivative of sum of p exponent distance
          std::vector<FT>    m_loc_min_angle;
 
-         //!  Weigths of the individual p exponent distance in sum
+         //  Weigths of the individual p exponent distance in sum
          std::vector<FT>    m_weights;
 
-         //! binary search cap
+         // binary search cap
          FT m_tau;
 
-         //! boolean buffer to keep track of the presence of roots in an interval(only one root between two consecutive FMS1_theta_plus or minus)
+         // boolean buffer to keep track of the presence of roots in an interval(only one root between two consecutive FMS1_theta_plus or minus)
          bool m_root_remains;
 
-         //! center minimizing sum of p exponent distance m_glob_min_Fp on the circle
+         // center minimizing sum of p exponent distance m_glob_min_Fp on the circle
          FT m_glob_min_angle;
 
-         //! Minimum value of sum of p exponent distance on the circle
+         // Minimum value of sum of p exponent distance on the circle
          FT m_glob_min_Fp;
 
-         //! buffer for the value of F prime on the right end of intervals along the circle
+         // buffer for the value of F prime on the right end of intervals along the circle
          FT m_Fpp_r;
 
-         //! buffer for the value of F prime on the left end of intervals along the circle
+         // buffer for the value of F prime on the left end of intervals along the circle
          FT m_Fpp_l;
 
-        //! Binomial constants used to compute the derivative of sum of p exponent distance
+        // Binomial constants used to compute the derivative of sum of p exponent distance
          std::vector<FT>    m_polynomial_Fpp;
 
-         //! Binomial constants used to compute the sum of p exponent distance
+         // Binomial constants used to compute the sum of p exponent distance
          std::vector<FT>    m_polynomial_Fp;
 
 
-         //!buffer index used in various methods while iterating through m_THETA
+         //buffer index used in various methods while iterating through m_THETA
          unsigned m_THETA_index;
 
-         //! Exponent used to compute fuction
+         // Exponent used to compute fuction
          int m_p_exponent;
 
+         //! \name Modifiers
+         //! @{
          //! \fn void Updatecoefs()
-         //! This method updates the coefficients used to compute the function and it's derivative
+         //! \brief This method updates the coefficients used to compute the function and it's derivative
          void Updatecoefs();
 
          //! \fn void Initialize_THETA(Angular_iterator Angles_begin, Angular_iterator Angles_end, Weights_iterator Weights_begin, Weights_iterator Weights_end)
          //! \brief This method loads the data member m_THETA and sorts it, as well as m_weights
-         //! \param Angles_begin iterator on angular data set at the first angle
-         //! \param Angles_end iterator used to terminate the iteration
-         //! \param Weights_begin iterator on weights set at the first weight
-         //! \param Weights_end iterator used to terminate the iteration
          void Initialize_THETA(Angular_iterator Angles_begin,Angular_iterator Angles_end, Weights_iterator  Weights_begin,Weights_iterator Weights_end);
 
          //! \fn void Initialize_tau()
@@ -214,6 +212,10 @@ namespace SBL
          //! \param p p exponent value
          T_Frechet_mean_S1(Angular_iterator Angles_begin,Angular_iterator Angles_end, Weights_iterator  Weights_begin,Weights_iterator Weights_end,int p);
 
+         //! @}
+
+         //! \name Accessors
+         //! @{
          //! \fn FT Get_p_mean()
          //! \brief Returns root corresponding to global minimum of sum of p exponent distance function
          //! \return Root corresponding to global minimum of sum of p exponent distance function
@@ -224,15 +226,16 @@ namespace SBL
          //! \return Global minimum of sum of p exponent distance function
          FT Get_global_minimum(){return this->m_glob_min_Fp;}
 
-         //! \fn Get_roots()
+         //! \fn const std::vector<FT>& Get_roots()
          //! \brief Returns all roots of derivative of sum of p exponent distance function
          //! \return All roots of derivative of sum of p exponent distance function
          const std::vector<FT>& Get_roots(){return this->m_loc_min_angle;}
 
-         //! \fn Get_local_minimas()
+         //! \fn const std::vector<FT>& Get_local_minimas()
          //! \brief Returns all minimums of sum of p exponent distance function
          //! \return All minimums of sum of p exponent distance function
          const std::vector<FT>& Get_local_minimas(){return this->m_loc_min_Fp;}
+         //! @}
 
 #ifdef EXPERIMENTS
     private:
@@ -250,6 +253,8 @@ namespace SBL
 
 
     };
+
+
     template <class Kernel>
     T_Frechet_mean_S1<Kernel>::
     T_Frechet_mean_S1(Angular_iterator Angles_begin, Angular_iterator Angles_end, Weights_iterator Weights_begin, Weights_iterator Weights_end, int p){

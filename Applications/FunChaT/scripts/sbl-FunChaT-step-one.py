@@ -1,4 +1,5 @@
-#! /usr/bin/python
+#! /usr/bin/python3
+
 # -*- coding: utf-8 -*-
 """
 Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).

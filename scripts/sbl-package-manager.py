@@ -1,4 +1,4 @@
-#!/usr/bin/python
+#!/usr/bin/python3
 
 import re  #regular expressions
 import sys #misc system
@@ -191,7 +191,6 @@ class SBL_package_creator:
 #i################################################################################
 
     def check_subdir_naming_conventions(self, path, pack_name):
-        print("\n")
         component_pack_re =  re.compile("sbl/([\w\d_-]+)/([\w\d_-]+)")
         rem = component_pack_re.search(path)
         if rem:
@@ -204,12 +203,14 @@ class SBL_package_creator:
                 must_exist = ""
 
                 # seeking Buried_surface_area/tests/Buried_surface_area
-                if aux[1] == "tests" or aux[1] == "examples" or aux[1] == "demos":
+                if aux[1] == "demos":
                     must_exist = "%s/%s" % (subdir, pack_name)
-
                 # seeking Buried_surface_area/doc/Buried_surface_area
-                if aux[1] == "doc":
+                elif aux[1] == "doc":
                     must_exist = "%s/SBL/%s" % (subdir, pack_name)
+
+                #elif aux[1] == "tests" or aux[1] == "examples":
+                #    print("No check for tests or examples")
 
                 if must_exist != "" and not os.path.exists(must_exist):
                     print("Error must exist", must_exist)
@@ -398,7 +399,6 @@ class SBL_package_creator:
 #i################################################################################
 
     def make_demos(self, package_dir):
-
         os.system("mkdir -p %s/demos/data" % package_dir)
         os.system("mkdir -p %s/demos/results" % package_dir)
         os.system("touch %s/demos/run_%s.txt" % (package_dir, self.package_name))

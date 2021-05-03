@@ -420,7 +420,7 @@ weighted graph.
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 See the following jupyter notebook:
-\li <a href="../demos/Energy_landscape_analysis.ipynb">Jupyter notebook file</a>
+\li <a href="../demos/Energy_landscape_analysis/Energy_landscape_analysis.ipynb">Jupyter notebook file</a>
 \li  \htmlinclude SBL/Energy_landscape_analysis/jupyter.html
 
 

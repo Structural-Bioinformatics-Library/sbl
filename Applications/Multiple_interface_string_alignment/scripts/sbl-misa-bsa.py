@@ -7,29 +7,29 @@ import pdb
 from SBL import PALSE
 from PALSE import *
 
-##\sbl_add_package_main_class{Multiple_interface_string_alignment, sbl-misa-bsa::BSA_analyzer,
+
 ##                            Extract the BSA data of each residue for more readability.,
 ##                            Possibility of dividing the BSA analysis between a list of specified residues and the remaining residues.
-##                       } 
+##
 class BSA_analyzer():
     # Initialization and reading of the specification file
     ## \name Constructions
     ## @{
-    
+
     ## Default constructor
     def __init__(self, args):
         self.spec_file_bsa = args.specfile
         self.xml_bsa_file  = os.path.split(args.xmlfile)[1]
         self.idir          = os.path.split(args.xmlfile)[0]
         self.odir          = args.odir
-    
+
     ## @}
     ## \name Load Files
     ## @{
-    
+
     ## Read the specification file if one was provided
     def read_spec_file(self):
-        self.bsa_listed_resids = defaultdict(dict) # To record the BSA of the residues in the provided list in the specfile 
+        self.bsa_listed_resids = defaultdict(dict) # To record the BSA of the residues in the provided list in the specfile
         if self.spec_file_bsa:
             # Parse the .txt specfile as described if the header
             with open(self.spec_file_bsa, 'r') as specfile:
@@ -50,12 +50,12 @@ class BSA_analyzer():
                             for spec_one_residue in list_spec_residue: # 'intervor-partner-1, chain-id, resid'
                                 (intervor_partner, chain, resid)           = (re_spec_one_residue.search(spec_one_residue).group(1), re_spec_one_residue.search(spec_one_residue).group(2), int(re_spec_one_residue.search(spec_one_residue).group(3)))
                                 try:
-                                    self.bsa_listed_resids[intervor_partner][chain][resid] = 'NA' 
+                                    self.bsa_listed_resids[intervor_partner][chain][resid] = 'NA'
                                 except:
                                     self.bsa_listed_resids[intervor_partner][chain] = {}
-                                    self.bsa_listed_resids[intervor_partner][chain][resid] = 'NA' 
+                                    self.bsa_listed_resids[intervor_partner][chain][resid] = 'NA'
 
-    
+
     ## Read the intervor output file containing the Buried Surface Area
     def read_xml(self):
         self.bsa_other_resids = defaultdict(dict) # To record the BSA of the other residues
@@ -67,7 +67,7 @@ class BSA_analyzer():
                 assert len(chains_intervor_partnerA) > 0 and len(chains_intervor_partnerB) > 0
             except :
                 print("Problem for reading the intervor output file containing the buried surface area for %s" % self.xml_bsa_file)
-            
+
             # Initialize self.bsa_other_resids
             for chain in chains_intervor_partnerA :
                 self.bsa_other_resids['A'][chain] = {}
@@ -98,8 +98,8 @@ class BSA_analyzer():
                     except:
                         if bsa_resid >= 0.001:
                             self.bsa_other_resids[intrvr_part][chain][res_id] = bsa_resid
-        
-        
+
+
     ## @}
     ## \name Basic Statistics
     ## @{
@@ -111,7 +111,7 @@ class BSA_analyzer():
         for intervor_partner in self.bsa_listed_resids.keys():
             output.append('####################################################\n')
             output.append('BSA for the intervor_partner %s\n\n' % intervor_partner)
-            
+
             header_legend = ['First according to the provided list of residues :\n\n', 'Then for the other residues (we only display the residues with a BSA greater than 0.001 Å^2) :\n\n']
             for i, bsa_dic in enumerate([self.bsa_listed_resids, self.bsa_other_resids]):
                 output.append(header_legend[i])
@@ -133,10 +133,10 @@ class BSA_analyzer():
                     reformated_bsa_per_chain = f'{bsa_per_chain:.3f}'
                     output.append('\nCumulated bsa for intervor_partner %s - chain %s is %s Å^2' %(intervor_partner, chain, reformated_bsa_per_chain))
                     bsa_per_intervor_partner += bsa_per_chain
-                    
+
                 reformated_bsa_per_intervor_partner = f'{bsa_per_intervor_partner:.3f}'
                 output.append('\nCumulated bsa for intervor_partner %s is %s Å^2 \n\n' %(intervor_partner, reformated_bsa_per_intervor_partner))
-                
+
             reformated_bsa_per_intervor_partner = f'{bsa_per_intervor_partner:.3f}'
             output.append('\nThe bsa for intervor_partner %s is %s Å^2 (with respect to the provided residue ids)\n\n' %(intervor_partner, reformated_bsa_per_intervor_partner))
         output = "".join(output)
@@ -152,7 +152,7 @@ class BSA_analyzer():
         self.read_spec_file()
         self.read_xml()
         self.compute_stats()
-        
+
     ## @}
 
 print('Running sbl-misa-bsa.py')

@@ -1,4 +1,4 @@
-#! /usr/bin/python
+#! /usr/bin/python3
 
 #Script generating random 3D balls and storing them in a file "balls-3.txt"
 

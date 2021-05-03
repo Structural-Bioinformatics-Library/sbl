@@ -77,7 +77,7 @@ class Intervor_interface_signature_dumper:
 
     # Step 1: resid ranges
     def collect_aa_ranges(self, chain_spec):
-        # https://github.com/biopython/biopython/tree/master/Bio/PDB
+        # https://github.com/biopython3/biopython/tree/master/Bio/PDB
         p=PDBParser()
         structure=p.get_structure('my-name', self.ifname_pdb)
         # toto:check there is a single model

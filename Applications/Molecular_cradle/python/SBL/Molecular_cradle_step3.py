@@ -4,8 +4,8 @@ import sys #misc system
 import os
 import pandas as pd
 import numpy as np
-import shutil #python 3
-#import distutils.spawn #python 2
+import shutil #python3
+#import distutils.spawn #python3
 from os.path import expanduser # Accessing environment variable
 from multiprocessing import Pool
 #from Bio.PDB import *

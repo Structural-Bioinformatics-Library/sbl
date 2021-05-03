@@ -1,4 +1,4 @@
-#!/usr/bin/python
+#!/usr/bin/python3
 
 from parmed.charmm import CharmmParameterSet
 from parmed.charmm import CharmmPsfFile

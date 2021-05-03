@@ -1,5 +1,5 @@
 
-#! sage -python
+#! sage -python3
 # -*- coding: utf-8 -*-
 
 """
@@ -50,7 +50,7 @@ Implementation notes:
   (version 5.10 or higher). See http://www.sagemath.org
 
 - This code requires the HeapDict data structure (version 1.0.0 or higher). See
-  https://pypi.python.org/pypi/HeapDict
+  https://pypi.python3.org/pypi/HeapDict
 
 
 Usage:

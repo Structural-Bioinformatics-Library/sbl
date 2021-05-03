@@ -437,7 +437,7 @@ To use this package, proceed as follows:
 
 See the following jupyter notebook:
 
-\li <a href="../demos/Genetrank.ipynb">Jupyter notebook file</a>
+\li <a href="../demos/Genetrank/Genetrank.ipynb">Jupyter notebook file</a>
 \li  \htmlinclude SBL/Genetrank/jupyter.html
 
 \sbl_end_package_user_manual{Genetrank}

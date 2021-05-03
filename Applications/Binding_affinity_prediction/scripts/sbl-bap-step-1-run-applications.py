@@ -1,6 +1,8 @@
+#! /usr/bin/python3
+
 #\sbl_add_program_to_Applications{sbl-bap-step-1-run-applications.py, Runs applications from the SBL on PDB files. Results in a hierarchy of directories and files. , Binding_affinity_prediction}
 
-#!/usr/bin/python
+#!/usr/bin/python3
 
 
 import sys
@@ -18,8 +20,8 @@ affinity prediction or Delta Delta G prediction
 
 """
 class SBL_runner_for_affinity(object):
-  
-    
+
+
     def __init__(self, icfp=None, pdp=None, sfp=None, nbp=1, bo=False, gca=False,
                  verb=False, alt={}, ep=None, opi=4, aip=False):
         self._id_and_chains_fpath   = icfp if icfp is None else os.path.abspath(icfp)
@@ -53,11 +55,11 @@ class SBL_runner_for_affinity(object):
         #
 
     def parse_command_line(self):
-        
+
         parser = optparse.OptionParser(description="Run SBL binaries for affinity prediction.")
         parser.add_option("-v", "--verbose", dest="verbose", action="store_true", help="Verbose output")
 
-       
+
 
         group_inputs = optparse.OptionGroup(parser, "Input Data")
         group_inputs.add_option("-i", "--ids-and-chains-file-path", dest="id_and_chains_fpath",
@@ -69,16 +71,16 @@ class SBL_runner_for_affinity(object):
         group_inputs.add_option("-o", "--occupancy-policy", dest="occupancy_policy", action="store", type=int,
                                   help="Occupancy policy for atoms to be passed to the SBL executables", default=4)
         parser.add_option_group(group_inputs)
-        
-        
+
+
         group_outputs = optparse.OptionGroup(parser, "Output Data")
         group_outputs.add_option("-d", "--directory-output", dest="directory_output", action="store",
-                                 help="Path to the output directory", default=".")       
+                                 help="Path to the output directory", default=".")
         group_outputs.add_option("-O", "--Overwrite", dest="overwrite", action="store_true",
                                  help="Force the program to overwrite existing data", default=False)
         parser.add_option_group(group_outputs)
 
-        
+
         group_executables = optparse.OptionGroup(parser, "Executables Path")
         group_executables.add_option("-x", "--executables-path", dest="exec_path", action="store", type=str,
                                        help="Location of the executable to be run (if not provided, $SBL_BIN_DIR must be set)",
@@ -95,7 +97,7 @@ class SBL_runner_for_affinity(object):
         parser.add_option_group(group_executables)
 
 
-        
+
         group_compute = optparse.OptionGroup(parser, "Computation Parameters")
         group_compute.add_option("-n", "--nb-process", dest="nb_process", action="store", type=int,
                                    help="Number of parallel processes to spawn", default=1)
@@ -105,9 +107,9 @@ class SBL_runner_for_affinity(object):
                                    help="Compute the area of the Voronoi facet between atoms and residues")
         parser.add_option_group(group_compute)
 
-        
+
         (options, args) = parser.parse_args()
-        
+
         if not options.id_and_chains_fpath:
             parser.error("option -i/--ids-and-chains-file-path is required")
         if not options.pdb_dir_path:
@@ -122,7 +124,7 @@ class SBL_runner_for_affinity(object):
         self._get_contacts_area = options.get_contacts_area
         self._directory_output = os.path.abspath(options.directory_output)
         self._overwrite = options.overwrite
-        self._verbose = options.verbose       
+        self._verbose = options.verbose
         self._exec_path = options.exec_path
         if options.vorlume_path and os.path.isfile(options.vorlume_path):
             self._vorlume_wo = os.path.abspath(options.vorlume_path)
@@ -131,12 +133,12 @@ class SBL_runner_for_affinity(object):
         if options.aligner_path and os.path.isfile(options.aligner_path):
             self._aligner_path = os.path.abspath(options.aligner_path)
         self._occupancy_policy = options.occupancy_policy
-        
+
     def _run_match(self, match_object):
         match_object.write_matchings_files()
 
     def _prepare_runner(self, options_template, ex, file_path, chainsa, chainsb, out_dir, option_alternates):
-        opts = "-f %s " % file_path 
+        opts = "-f %s " % file_path
         opts += options_template.replace("_PARTS1_", chainsa).replace("_PARTS2_", chainsb)
         opts = opts.replace("_OUT_DIR_", out_dir)
         opts += option_alternates
@@ -158,7 +160,7 @@ class SBL_runner_for_affinity(object):
                 return
             else:
                 shutil.rmtree(self._current_out_dir)
-            
+
         else:
             os.makedirs(self._current_out_dir)
 
@@ -174,14 +176,14 @@ class SBL_runner_for_affinity(object):
                              self._current_bound_partner_r_chains,
                              self._current_bound_partner_l_chains,
                              self._current_out_dir,
-                             option_alternates)    
+                             option_alternates)
 
         # self._prepare_runner(self._intervor_opts, self._intervor,
         #                      self._current_complex_pdb_file_path,
         #                      self._current_bound_partner_r_chains,
         #                      self._current_bound_partner_l_chains,
         #                      self._current_out_dir,
-        #                      option_alternates)    
+        #                      option_alternates)
 
     # NB: Assumes out_dir has been created by prepare_unbound_run()
     def _prepare_unbound_run(self, entry, option_alternates, complex_pdb_id):
@@ -231,7 +233,7 @@ class SBL_runner_for_affinity(object):
                                                                            self._current_complex_pdb_file_path,
                                                                            unbound_ligand_pdb_path,
                                                                            self._current_bound_partner_l_chains,
-                                                                           unbound_partner_l_chains, 
+                                                                           unbound_partner_l_chains,
                                                                            self._current_out_dir, occ=self._occupancy_policy,
                                                                            #tod=os.path.join(self._current_out_dir, "_tmp_ligand_mod"),
                                                                            verb=self._verbose)
@@ -246,7 +248,7 @@ class SBL_runner_for_affinity(object):
 
     def _init(self):
         self._runner = ba_utils.Exec_runner(nb_cores=self._nb_process, verbose=self._verbose)
-        
+
         if self._id_and_chains_fpath is None:
             sys.exit("SBL_runner_for_affinity Error: id_and_chains_fpath must be specified")
         if self._pdb_dir_path is None:
@@ -304,7 +306,7 @@ class SBL_runner_for_affinity(object):
 
     def run(self):
         self._init()
-        
+
         ids_and_chains_path, ids_and_chains_fname = os.path.split(self._id_and_chains_fpath)
         db = ba_utils.prepare_PALSE_database(ids_and_chains_path, ids_and_chains_fname)
         entries = db.get_all_elements_from_database("entry")[0]
@@ -326,7 +328,7 @@ class SBL_runner_for_affinity(object):
 
         self._runner.run()
 
-        
+
 
 if __name__ == "__main__":
     # manually curated alternate conformations for the SAB

@@ -332,7 +332,7 @@ In this case, we need four equation:
 
 See the following jupyter demos:
 
-\li <a href="../demos/Hamiltonian_Monte_Carlo.ipynb">Jupyter notebook file</a>
+\li <a href="../demos/Hamiltonian_Monte_Carlo/Hamiltonian_Monte_Carlo.ipynb">Jupyter notebook file</a>
 \li  \htmlinclude SBL/Hamiltonian_Monte_Carlo/jupyter.html
 
 

@@ -6,11 +6,11 @@ import pandas as pd
 import numpy as np
 from Bio.PDB import *
 
-## Ignoring warnings from Biopython
+## Ignoring warnings from Biopython3
 #i################################################################################
 import warnings
-from Bio import BiopythonWarning
-warnings.simplefilter('ignore', BiopythonWarning)
+from Bio import Biopython3Warning
+warnings.simplefilter('ignore', Biopython3Warning)
 
 
 # # Parameters for Label_Selector
@@ -44,12 +44,12 @@ class Write_Matrix_per_label:
         self.sdomain_labels  = []
 
         # we want to graph "2dhh_A_B" and "2dr6_A_E" (pdbid_chainid_stateid) in a long filename string such as
-        # # /user/fcazals/home/projects/proj-research/melsim-papers/python/lrmsd_domain_test/2dhh_A_vs_2dr6_A__labels_lrmsd.txt
+        # # /user/fcazals/home/projects/proj-research/melsim-papers/python3/lrmsd_domain_test/2dhh_A_vs_2dr6_A__labels_lrmsd.txt
         # the regex is meant to catch pdbfilename_chainid
         self.re_pdb_label = re.compile("(\w\w\w\w_\w)_vs_(\w\w\w\w_\w)")
 
         # we want to graph 'A_vs_E' in a long string file such as
-        # # /user/fcazals/home/projects/proj-research/melsim-papers/python/lrmsd_domain_test/2dhh_A_vs_2dr6_A__labels_lrmsd.txt
+        # # /user/fcazals/home/projects/proj-research/melsim-papers/python3/lrmsd_domain_test/2dhh_A_vs_2dr6_A__labels_lrmsd.txt
         # the regex is meant to catch state id
         #self.re_pdb_lrmsd_state = re.compile('(\w)(_vs_)\w\w\w\w_\w_(\w)')
 
@@ -106,7 +106,7 @@ class Write_Matrix_per_label:
             for line in lines[1:]:
                 aux = re.split("\s+", line.rstrip())
                 if aux[0] == str_label:
-                    # ~/projects/proj-research/melsim-papers/python/lrmsd_domain_test/2dhh_A_vs_2dr6_A__labels_lrmsd.txt
+                    # ~/projects/proj-research/melsim-papers/python3/lrmsd_domain_test/2dhh_A_vs_2dr6_A__labels_lrmsd.txt
                     # grab 2dhh_A_vs_2dr6_A
                     rem = self.re_pdb_label.search(filename)
                     if rem:
