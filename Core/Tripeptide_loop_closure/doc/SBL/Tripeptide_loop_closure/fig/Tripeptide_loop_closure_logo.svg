@@ -52,8 +52,8 @@
      guidetolerance="10"
      inkscape:pageopacity="1"
      inkscape:pageshadow="2"
-     inkscape:window-width="1724"
-     inkscape:window-height="842"
+     inkscape:window-width="1716"
+     inkscape:window-height="1080"
      id="namedview4"
      showgrid="false"
      inkscape:zoom="1.0672167"
@@ -217,7 +217,9 @@
        x="298.79871"
        y="-718.16339"
        id="text888"
-       transform="scale(1,-1)"><tspan
+       transform="scale(1,-1)"
+       inkscape:export-xdpi="110.96686"
+       inkscape:export-ydpi="110.96686"><tspan
          sodipodi:role="line"
          id="tspan886"
          x="298.79871"
