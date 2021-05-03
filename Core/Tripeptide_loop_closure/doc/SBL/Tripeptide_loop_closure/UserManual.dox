@@ -114,9 +114,9 @@ Nb: the number of solutions lies in the range 0 to 16.
 <b> Tripeptide: atoms and degrees of freedom used for loop    closure. </b>
 (A) Classical tripeptide loop closure(TLC), the six dihedral angles
 represented correspond to the degrees of freedom used to solve the
-problem.  (B) In tripeptide loop closure with gaps(TLCG), dihedral
-degrees of freedom \eql{\tau_i} may not be separated from each other by
-gaps.
+problem.  (B) In tripeptide loop closure with gaps(TLCG), the dihedral
+degrees of freedom \eql{\tau_i} may not be contiguous -- they are separated
+by red gaps on the Figure.
 </td></tr>
 </table>
 </center>
