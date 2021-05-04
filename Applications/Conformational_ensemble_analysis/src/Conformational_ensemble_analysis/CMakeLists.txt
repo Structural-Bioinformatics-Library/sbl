@@ -10,7 +10,7 @@ if(SBL_FOUND)
 
   include( ${SBL_USE_FILE} )
   if(NOT SBL_MISSING_DEPENDENCIES)
-    create_sbl_application(sbl-conf-ensemble-analysis-lrmsd)
+    create_sbl_application(sbl-conf-ensemble-analysis-lrmsd toto)
     create_sbl_application(sbl-conf-ensemble-analysis-euclid)
   endif()
   

@@ -20,6 +20,46 @@ class Project:
     def __init__(self, options):
         self.options = options
         self.sbl = getenv_or_die("SBL_DIR")
+        self.all_exes = []
+
+    def find_exes(self):
+        cpp_re = re.compile("(?:create_sbl_application|add_executable)\((.*)\)")
+
+        cmd = "find %s/*/*/src -name CMakeLists.txt" % self.sbl
+        cmakes = os.popen(cmd).readlines()
+        for cm in cmakes:
+            f = open(cm.rstrip(), "r")
+            lines = f.readlines()
+
+            for line in lines:
+                if re.search("\s*\#", line):
+                    continue
+                # if not (re.search("add_executable", line) or re.search("create_sbl_application", line)): continue
+
+                cpp_rem = cpp_re.search(line)
+                if cpp_rem:
+                    # print("found", line, cpp_rem.group(2))
+                    exes = re.split('\s+', cpp_rem.group(1))
+                    self.all_exes.extend(exes)
+        print("Num exes found:", len(self.all_exes))
+
+        cmd = "ls -l %s/Applications/*/src/*/*cpp" % self.sbl
+        tmp = os.popen(cmd).readlines()
+        cpp_applis = [ os.path.split(cm.rstrip())[1] for cm in tmp]
+
+        cmd = "ls -l %s/Core/*/src/*/*cpp" % self.sbl
+        tmp = os.popen(cmd).readlines()
+        cpp_core = [ os.path.split(cm.rstrip())[1] for cm in tmp]
+
+        # cmd = "ls -l %s/Models/*/src/*/*cpp" % self.sbl
+        # tmp = os.popen(cmd).readlines()
+        # cpp_models = [ os.path.split(cm.rstrip())[1] for cm in tmp]
+
+        cpp_all = cpp_applis+cpp_core
+        print("haha", len(cpp_all))
+        # todo: cmp all_exes versus cpp_all
+
+
 
     def run(self):
         core = glob.glob(("%s/Core/*" % self.sbl))
@@ -34,26 +74,7 @@ class Project:
 
         # executables
         #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
-        cmd = "find %s/*/*/src -name \'*.cpp\'" % self.sbl
-        exes = os.popen(cmd).readlines()
-        cpp_names_a = [os.path.split(s.rstrip())[1] for s in exes]
-        print('Number of cpp executables:', len(exes))
-
-        cmd = "find %s/*/*/src -name CMakeLists.txt | xargs ack --no-color \"add_executable|create_sbl_application\" | ack -v \#" % self.sbl
-        lines = os.popen(cmd).readlines()
-        cpp_re = re.compile("([\w\d_-]+(\.cpp)?)")
-        cpp_names_b = []
-        for line in lines:
-            cpp_rem = cpp_re.search(line)
-            if cpp_rem:
-                cpp_names_b.append(cpp_rem.group(1))
-            else:
-                print("pb"); sys.exit(line)
-        cpp_names_c = set([os.path.split(s.rstrip())[1] for s in lines])
-        #pdb.set_trace()
-        print("Num add_executable o create_sbl_application", len(lines))
-        print(set(cpp_names_a)-set(cpp_names_b))
-        print(len(cpp_names_a), len(cpp_names_b), len(cpp_names_c))
+        self.find_exes()
         sys.exit()
 
         # scripts
