@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<!DOCTYPE boost_serialization>
+<boost_serialization signature="serialization::archive" version="17">
+<number_of_vertices_in_triangulation>5127</number_of_vertices_in_triangulation>
+<number_of_edges_in_triangulation>39259</number_of_edges_in_triangulation>
+<number_of_triangles_in_triangulation>68189</number_of_triangles_in_triangulation>
+<number_of_tetrahedra_in_triangulation>34056</number_of_tetrahedra_in_triangulation>
+<number_of_vertices_in_alpha_complex>5127</number_of_vertices_in_alpha_complex>
+<number_of_edges_in_alpha_complex>34937</number_of_edges_in_alpha_complex>
+<number_of_triangles_in_alpha_complex>56917</number_of_triangles_in_alpha_complex>
+<number_of_tetrahedra_in_alpha_complex>27097</number_of_tetrahedra_in_alpha_complex>
+<Betti_number_0>3</Betti_number_0>
+<Betti_number_1>12</Betti_number_1>
+<Betti_number_2>19</Betti_number_2>
+<Euler_characteristic>10</Euler_characteristic>
+</boost_serialization>
+
