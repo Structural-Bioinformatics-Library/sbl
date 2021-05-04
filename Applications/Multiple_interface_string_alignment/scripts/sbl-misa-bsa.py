@@ -7,10 +7,10 @@ import pdb
 from SBL import PALSE
 from PALSE import *
 
-##\sbl_add_package_main_class{Multiple_interface_string_alignment, SBL::sbl-misa-bsa::BSA_analyzer,
+
 ##                            Extract the BSA data of each residue for more readability.,
 ##                            Possibility of dividing the BSA analysis between a list of specified residues and the remaining residues.
-##                       }
+##
 class BSA_analyzer():
     # Initialization and reading of the specification file
     ## \name Constructions

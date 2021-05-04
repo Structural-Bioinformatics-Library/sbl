@@ -28,7 +28,7 @@ Mathematically, consider a tripeptide whose internal coordinates (bond
 lengths \eql{\{d_i\}}, valence angles \eql{\{\theta_i\}}, and dihedral angles
 \eql{(\{\phi_i, \psi_i, \omega_i\}}) have been extracted / are known.  The TLC problem
 consists of finding all geometries of the tripeptide backbone
-compatible with the internal coordinate values \eql{\{ d_i, \theta_i \}}
+compatible with the internal coordinate values \eql{ ( d_i, \theta_i ) }
 (Fig. \ref fig-TLC-example).
 
 Solving the problem requires finding the real roots of a degree 16
@@ -93,7 +93,7 @@ version \cite coutsias2004kinematic.
 
 <p><b> Algorithm.</b>  First, the constraints and position of anchors
 around the loop closure are extracted. These atoms are 
-\eql{N_1, \Calpha{1}, \Calpha{2}, \Calpha{3} (Fig. \ref fig-TLC}). 
+\eql{N_1, \Calpha{1}, \Calpha{2}, \Calpha{3}} (Fig. \ref fig-TLC ). 
 The algorithm proceeds with the following three steps:
 
 \li Step 1: Formulate the 16th degree polynomial using constraints and
@@ -114,9 +114,9 @@ Nb: the number of solutions lies in the range 0 to 16.
 <b> Tripeptide: atoms and degrees of freedom used for loop    closure. </b>
 (A) Classical tripeptide loop closure(TLC), the six dihedral angles
 represented correspond to the degrees of freedom used to solve the
-problem.  (B) In tripeptide loop closure with gaps(TLCG), dihedral
-degrees of freedom \eql{\tau_i} may not be separated from each other by
-gaps.
+problem.  (B) In tripeptide loop closure with gaps(TLCG), the dihedral
+degrees of freedom \eql{\tau_i} may not be contiguous -- they are separated
+by red gaps on the Figure.
 </td></tr>
 </table>
 </center>
@@ -172,7 +172,7 @@ converted to doubles.
 level static methods, in particular matrix operation functions using
 arrays.
 
-A number of operations on internal coordinates from the package COORDS are used:
+A number of operations on internal coordinates from the package \sbl_ref_package{Molecular_coordinates} are used:
 
 \li Bond angle computation using two vectors.
 
@@ -194,7 +194,7 @@ This package provides the executable \latex{\sbltlc}, whose options are as follo
 \sbl_program_option_string{--filename, Input pdb file(must have .pdb suffix}
 \sbl_program_option_string{--chainid, id of the chain in which the loop is found}
 \sbl_program_option_string{--resids, resids(idn) concateneted with eventual insertion codes(cn) in the format id1c1-id2c2-id3c3}
-\sbl_program_option_double{--precision-factor, Multiplicative factor (double \eql{>1}) for the number of bits in the mantissa}
+\sbl_program_option_float{--precision-factor, Multiplicative factor (double \eql{>1}) for the number of bits in the mantissa}
 \sbl_program_option_bool{--data-internals, Use the internals found in data. (Nb: all backbone atoms in the loop must be present in the file)}
 \sbl_program_option_bool{--standard-internals,  Use standard internal values}
 \sbl_program_option_string{--user-defined-internals, specify internal value constraints from  a file}
@@ -218,7 +218,6 @@ Internal files are written as follows:
 1.95 2.05 2.01 1.95 2.05 2.01 1.95
 #Omega torsion angles
 3.14 3.14
-\end{itemize}
 \endverbatim
 
 
@@ -244,8 +243,8 @@ The following comments are in order:
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 See the following jupyter notebook:
-\li <a href="../demos/Tripeptide_loop_closure/TLC.ipynb">Jupyter notebook file</a>
-\li  \htmlinclude SBL/Frechet_mean_S1/TLC.html
+\li <a href="../demos/Tripeptide_loop_closure/Tripeptide_loop_closure.ipynb">Jupyter notebook file</a>
+\li  \htmlinclude SBL/Tripeptide_loop_closure/jupyter.html
 
 \sbl_end_package_user_manual{Tripeptide_loop_closure}
 */

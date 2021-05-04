@@ -9,10 +9,9 @@ pd.options.display.float_format = '{:,.2f}'.format
 import pdb
 import sys
 
-##\sbl_add_package_main_class{Multiple_interface_string_alignment, sbl-misa-diff::Interface_comparator,
+
 ##                            Compare the interfaces of two chains.,
 ##                            The interfaces might be either computing using the Voronoi Model or directly specified by the user.
-##                       }
 class Interface_comparator():
 
     # Initialization and reading of the specification file

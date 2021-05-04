@@ -399,7 +399,6 @@ class SBL_package_creator:
 #i################################################################################
 
     def make_demos(self, package_dir):
-
         os.system("mkdir -p %s/demos/data" % package_dir)
         os.system("mkdir -p %s/demos/results" % package_dir)
         os.system("touch %s/demos/run_%s.txt" % (package_dir, self.package_name))

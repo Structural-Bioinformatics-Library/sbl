@@ -225,21 +225,21 @@ to define the \sbl_ref{def-SAS-model} of the input molecule.
 
 <tr><td align="left" colspan="3"><b>General: log and visualization file</b></td></tr>
 
-<tr><td>\sbl_embedded_txt{../demos/results/sbl-ballcovor-txt__f_spheres__alpha_0__n_inner_balls_20__log.txt, 150}</td> <td> <a HREF="../demos/results/sbl-ballcovor-txt__f_spheres__alpha_0__n_inner_balls_20__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \latex{\ballcovorET} </td></tr>
+<tr><td>\sbl_embedded_txt{../demos/Space_filling_model_coarse_graining/results/sbl-ballcovor-txt__f_spheres__alpha_0__n_inner_balls_20__log.txt, 150}</td> <td> <a HREF="../demos/Space_filling_model_coarse_graining/results/sbl-ballcovor-txt__f_spheres__alpha_0__n_inner_balls_20__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \latex{\ballcovorET} </td></tr>
 
-<tr><td>\sbl_embedded_png{../fig/sbl-ballcovor-txt__f_spheres__alpha_0__n_inner_balls_20__approximations_vmd.png, 150}</td> <td> <a HREF="../demos/results/sbl-ballcovor-txt__f_spheres__alpha_0__n_inner_balls_20__approximations.vmd"> Approximations VMD file </a></td> <td> VMD visualization state file of inner, outer and interpolated covers </td></tr>
+<tr><td>\sbl_embedded_png{../fig/sbl-ballcovor-txt__f_spheres__alpha_0__n_inner_balls_20__approximations_vmd.png, 150}</td> <td> <a HREF="../demos/Space_filling_model_coarse_graining/results/sbl-ballcovor-txt__f_spheres__alpha_0__n_inner_balls_20__approximations.vmd"> Approximations VMD file </a></td> <td> VMD visualization state file of inner, outer and interpolated covers </td></tr>
 
 <tr><td align="left" colspan="3"><b>Module inner approximation</b></td></tr>
 
-<tr><td>\sbl_embedded_txt{../demos/results/sbl-ballcovor-txt__f_spheres__alpha_0__n_inner_balls_20__inner_approximation.txt, 150}</td> <td> <a HREF="../demos/results/sbl-ballcovor-txt__f_spheres__alpha_0__n_inner_balls_20__inner_approximation.txt"> Inner approximation text file </a></td> <td> Text file listing the balls in the inner approximation </td></tr>
+<tr><td>\sbl_embedded_txt{../demos/Space_filling_model_coarse_graining/results/sbl-ballcovor-txt__f_spheres__alpha_0__n_inner_balls_20__inner_approximation.txt, 150}</td> <td> <a HREF="../demos/Space_filling_model_coarse_graining/results/sbl-ballcovor-txt__f_spheres__alpha_0__n_inner_balls_20__inner_approximation.txt"> Inner approximation text file </a></td> <td> Text file listing the balls in the inner approximation </td></tr>
 
 <tr><td align="left" colspan="3"><b>Module outer approximation</b></td></tr>
 
-<tr><td>\sbl_embedded_txt{../demos/results/sbl-ballcovor-txt__f_spheres__alpha_0__n_inner_balls_20__outer_approximation.txt, 150}</td> <td> <a HREF="../demos/results/sbl-ballcovor-txt__f_spheres__alpha_0__n_inner_balls_20__outer_approximation.txt"> Outer approximation text file </a></td> <td> Text file listing the balls in the outer approximation </td></tr>
+<tr><td>\sbl_embedded_txt{../demos/Space_filling_model_coarse_graining/results/sbl-ballcovor-txt__f_spheres__alpha_0__n_inner_balls_20__outer_approximation.txt, 150}</td> <td> <a HREF="../demos/Space_filling_model_coarse_graining/results/sbl-ballcovor-txt__f_spheres__alpha_0__n_inner_balls_20__outer_approximation.txt"> Outer approximation text file </a></td> <td> Text file listing the balls in the outer approximation </td></tr>
 
 <tr><td align="left" colspan="3"><b>Module interpolated approximation</b></td></tr>
 
-<tr><td>\sbl_embedded_txt{../demos/results/sbl-ballcovor-txt__f_spheres__alpha_0__n_inner_balls_20__interpolated_approximation.txt, 150}</td> <td> <a HREF="../demos/results/sbl-ballcovor-txt__f_spheres__alpha_0__n_inner_balls_20__interpolated_approximation.txt"> Interpolated approximation text file </a></td> <td> Text file listing the balls in the interpolated approximation </td></tr>
+<tr><td>\sbl_embedded_txt{../demos/Space_filling_model_coarse_graining/results/sbl-ballcovor-txt__f_spheres__alpha_0__n_inner_balls_20__interpolated_approximation.txt, 150}</td> <td> <a HREF="../demos/Space_filling_model_coarse_graining/results/sbl-ballcovor-txt__f_spheres__alpha_0__n_inner_balls_20__interpolated_approximation.txt"> Interpolated approximation text file </a></td> <td> Text file listing the balls in the interpolated approximation </td></tr>
 
 </table>
 <b> Output files for the run described in section sec-ballcovor-using-balls-input .</b>
@@ -294,21 +294,21 @@ file. A basic calculation is launched as follows:
 
 <tr><td align="left" colspan="3"><b>General</b></td></tr>
 
-<tr><td>\sbl_embedded_txt{../demos/results/sbl-ballcovor-pdb-U__annotated_names___atomic_group_radii___f_1vfb__alpha_0__n_inner_balls_20__log.txt, 150}</td> <td> <a HREF="../demos/results/sbl-ballcovor-pdb-U__annotated_names___atomic_group_radii___f_1vfb__alpha_0__n_inner_balls_20__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \latex{\ballcovorEU} </td></tr>
+<tr><td>\sbl_embedded_txt{../demos/Space_filling_model_coarse_graining/results/sbl-ballcovor-pdb-U__annotated_names___atomic_group_radii___f_1vfb__alpha_0__n_inner_balls_20__log.txt, 150}</td> <td> <a HREF="../demos/Space_filling_model_coarse_graining/results/sbl-ballcovor-pdb-U__annotated_names___atomic_group_radii___f_1vfb__alpha_0__n_inner_balls_20__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \latex{\ballcovorEU} </td></tr>
 
-<tr><td>\sbl_embedded_png{../fig/sbl-ballcovor-pdb-U__annotated_names___atomic_group_radii___f_1vfb__alpha_0__n_inner_balls_20__approximations_vmd.png, 150}</td> <td> <a HREF="../demos/results/sbl-ballcovor-pdb-U__annotated_names___atomic_group_radii___f_1vfb__alpha_0__n_inner_balls_20__approximations.vmd"> Approximations VMD file </a></td> <td> VMD visualization state file of inner, outer and interpolated covers </td></tr>
+<tr><td>\sbl_embedded_png{../fig/sbl-ballcovor-pdb-U__annotated_names___atomic_group_radii___f_1vfb__alpha_0__n_inner_balls_20__approximations_vmd.png, 150}</td> <td> <a HREF="../demos/Space_filling_model_coarse_graining/results/sbl-ballcovor-pdb-U__annotated_names___atomic_group_radii___f_1vfb__alpha_0__n_inner_balls_20__approximations.vmd"> Approximations VMD file </a></td> <td> VMD visualization state file of inner, outer and interpolated covers </td></tr>
 
 <tr><td align="left" colspan="3"><b>Inner approximation</b></td></tr>
 
-<tr><td>\sbl_embedded_txt{../demos/results/sbl-ballcovor-pdb-U__annotated_names___atomic_group_radii___f_1vfb__alpha_0__n_inner_balls_20__inner_approximation.txt, 150}</td> <td> <a HREF="../demos/results/sbl-ballcovor-pdb-U__annotated_names___atomic_group_radii___f_1vfb__alpha_0__n_inner_balls_20__inner_approximation.txt"> Inner approximation text file </a></td> <td> Text file listing the balls in the inner approximation </td></tr>
+<tr><td>\sbl_embedded_txt{../demos/Space_filling_model_coarse_graining/results/sbl-ballcovor-pdb-U__annotated_names___atomic_group_radii___f_1vfb__alpha_0__n_inner_balls_20__inner_approximation.txt, 150}</td> <td> <a HREF="../demos/Space_filling_model_coarse_graining/results/sbl-ballcovor-pdb-U__annotated_names___atomic_group_radii___f_1vfb__alpha_0__n_inner_balls_20__inner_approximation.txt"> Inner approximation text file </a></td> <td> Text file listing the balls in the inner approximation </td></tr>
 
 <tr><td align="left" colspan="3"><b>Outer approximation</b></td></tr>
 
-<tr><td>\sbl_embedded_txt{../demos/results/sbl-ballcovor-pdb-U__annotated_names___atomic_group_radii___f_1vfb__alpha_0__n_inner_balls_20__outer_approximation.txt, 150}</td> <td> <a HREF="../demos/results/sbl-ballcovor-pdb-U__annotated_names___atomic_group_radii___f_1vfb__alpha_0__n_inner_balls_20__outer_approximation.txt"> Outer approximation text file </a></td> <td> Text file listing the balls in the outer approximation </td></tr>
+<tr><td>\sbl_embedded_txt{../demos/Space_filling_model_coarse_graining/results/sbl-ballcovor-pdb-U__annotated_names___atomic_group_radii___f_1vfb__alpha_0__n_inner_balls_20__outer_approximation.txt, 150}</td> <td> <a HREF="../demos/Space_filling_model_coarse_graining/results/sbl-ballcovor-pdb-U__annotated_names___atomic_group_radii___f_1vfb__alpha_0__n_inner_balls_20__outer_approximation.txt"> Outer approximation text file </a></td> <td> Text file listing the balls in the outer approximation </td></tr>
 
 <tr><td align="left" colspan="3"><b>Interpolated approximation</b></td></tr>
 
-<tr><td>\sbl_embedded_txt{../demos/results/sbl-ballcovor-pdb-U__annotated_names___atomic_group_radii___f_1vfb__alpha_0__n_inner_balls_20__interpolated_approximation.txt, 150}</td> <td> <a HREF="../demos/results/sbl-ballcovor-pdb-U__annotated_names___atomic_group_radii___f_1vfb__alpha_0__n_inner_balls_20__interpolated_approximation.txt"> Interpolated approximation text file </a></td> <td> Text file listing the balls in the interpolated approximation </td></tr>
+<tr><td>\sbl_embedded_txt{../demos/Space_filling_model_coarse_graining/results/sbl-ballcovor-pdb-U__annotated_names___atomic_group_radii___f_1vfb__alpha_0__n_inner_balls_20__interpolated_approximation.txt, 150}</td> <td> <a HREF="../demos/Space_filling_model_coarse_graining/results/sbl-ballcovor-pdb-U__annotated_names___atomic_group_radii___f_1vfb__alpha_0__n_inner_balls_20__interpolated_approximation.txt"> Interpolated approximation text file </a></td> <td> Text file listing the balls in the interpolated approximation </td></tr>
 
 </table>
 <b> Output files for the run described in section \ref sec-ballcovor-using-pdb-input, classified by modules -- see Fig. fig-ballcovor-workflow  .</b>
