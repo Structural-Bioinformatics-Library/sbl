@@ -1,1 +1,0 @@
-defaultdict(<class 'list'>, {'SARS-CoV-1-RBD': [('2ajf', 'E'), ('2ajf', 'F'), ('5x58', 'A'), ('6crz', 'C')], 'ACE2-bound-to-SARS-CoV-1': [('2ajf', 'A'), ('2ajf', 'B')], 'SARS-CoV-2-RBD': [('6m0j', 'E'), ('6lzg', 'B'), ('6vxx', 'A'), ('6vyb', 'A')], 'ACE2-bound-to-SARS-CoV-2': [('6m0j', 'A'), ('6lzg', 'A')]})
