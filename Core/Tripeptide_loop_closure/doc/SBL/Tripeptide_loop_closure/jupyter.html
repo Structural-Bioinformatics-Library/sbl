@@ -2,7 +2,7 @@
 <html>
 <head><meta charset="utf-8" />
 
-<title>TLC</title>
+<title>Tripeptide_loop_closure</title>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.1.10/require.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.0.3/jquery.min.js"></script>
@@ -13090,16 +13090,43 @@ div#notebook {
 </div>
 <div class="cell border-box-sizing code_cell rendered">
 <div class="input">
-<div class="prompt input_prompt">In&nbsp;[&nbsp;]:</div>
+<div class="prompt input_prompt">In&nbsp;[2]:</div>
 <div class="inner_cell">
     <div class="input_area">
 <div class=" highlight hl-ipython3"><pre><span></span><span class="kn">import</span> <span class="nn">os</span>
-<span class="kn">from</span> <span class="nn">Bio.PDB</span> <span class="k">import</span> <span class="o">*</span>
 <span class="kn">import</span> <span class="nn">nglview</span> <span class="k">as</span> <span class="nn">nv</span>
-<span class="kn">import</span> <span class="nn">ipywidgets</span>
 </pre></div>
 
     </div>
+</div>
+</div>
+
+<div class="output_wrapper">
+<div class="output">
+
+
+<div class="output_area">
+
+    <div class="prompt"></div>
+
+
+
+
+
+ 
+ 
+<div id="967715f4-37e5-49f9-9c34-09a4d4c6fe0a"></div>
+<div class="output_subarea output_widget_view ">
+<script type="text/javascript">
+var element = $('#967715f4-37e5-49f9-9c34-09a4d4c6fe0a');
+</script>
+<script type="application/vnd.jupyter.widget-view+json">
+{"model_id": "8cdca4afcbc14bf6b18d98c1771e3e53", "version_major": 2, "version_minor": 0}
+</script>
+</div>
+
+</div>
+
 </div>
 </div>
 
@@ -13109,17 +13136,16 @@ div#notebook {
 <div class="text_cell_render border-box-sizing rendered_html">
 <p>The options of sbl-Tripeptide-loop-closure are:</p>
 
-<pre><code>Mandatory:
--f 'pdb-filename': filename for pdb file with '.pdb' suffix.
--chainid: chain id.
--resids: resids to define the three residues in the tripeptide(if not consecutive TLCG is applied).
-Optional:
---data-internals: Default is true, extract constraints from already existing tripeptide in the pdb file.
---standard-internals: Use standard values for internal constraints.
--i 'internal-filename': user defined internals. 
--p: precision factor.
--o: output preffix.
--d: directory output.</code></pre>
+<pre><code>--filename, Input pdb file(must have .pdb suffix}
+--chainid, id of the chain in which the loop is found
+--resids, resids(idn) concateneted with eventual insertion codes(cn) in the format id1c1-id2c2-id3c3
+--precision-factor, Multiplicative factor (double \eql{&gt;1}) for the number of bits in the mantissa
+--data-internals, Use the internals found in data. (Nb: all backbone atoms in the loop must be present in the file)
+--standard-internals,  Use standard internal values
+--user-defined-internals, specify internal value constraints from  a file
+--directory-output,  Folder where output files will be stored
+--output-prefix, prefix for output files
+--help, print the above option details</code></pre>
 
 </div>
 </div>
@@ -13149,15 +13175,43 @@ Optional:
 </div>
 <div class="cell border-box-sizing code_cell rendered">
 <div class="input">
-<div class="prompt input_prompt">In&nbsp;[&nbsp;]:</div>
+<div class="prompt input_prompt">In&nbsp;[8]:</div>
 <div class="inner_cell">
     <div class="input_area">
-<div class=" highlight hl-ipython3"><pre><span></span><span class="n">pdb_parser</span> <span class="o">=</span> <span class="n">PDBParser</span><span class="p">()</span>
-<span class="n">structure</span> <span class="o">=</span> <span class="n">pdb_parser</span><span class="o">.</span><span class="n">get_structure</span><span class="p">(</span><span class="s2">&quot;PHA-L&quot;</span><span class="p">,</span> <span class="s2">&quot;1vfb-solution-2.pdb&quot;</span><span class="p">)</span>
-<span class="n">view</span> <span class="o">=</span> <span class="n">nv</span><span class="o">.</span><span class="n">show_biopython</span><span class="p">(</span><span class="n">structure</span><span class="p">)</span>
+<div class=" highlight hl-ipython3"><pre><span></span><span class="n">view</span> <span class="o">=</span> <span class="n">nv</span><span class="o">.</span><span class="n">show_file</span><span class="p">(</span><span class="s2">&quot;data/1vfb.pdb&quot;</span><span class="p">)</span>
+<span class="n">view</span>
 </pre></div>
 
     </div>
+</div>
+</div>
+
+<div class="output_wrapper">
+<div class="output">
+
+
+<div class="output_area">
+
+    <div class="prompt"></div>
+
+
+
+
+
+ 
+ 
+<div id="5212fa33-e43b-491f-b7e1-973ed4ae460f"></div>
+<div class="output_subarea output_widget_view ">
+<script type="text/javascript">
+var element = $('#5212fa33-e43b-491f-b7e1-973ed4ae460f');
+</script>
+<script type="application/vnd.jupyter.widget-view+json">
+{"model_id": "027c355d98bb48c1a852f91d2c38cef7", "version_major": 2, "version_minor": 0}
+</script>
+</div>
+
+</div>
+
 </div>
 </div>
 
@@ -13172,71 +13226,145 @@ Optional:
 </div>
 <div class="cell border-box-sizing code_cell rendered">
 <div class="input">
-<div class="prompt input_prompt">In&nbsp;[&nbsp;]:</div>
+<div class="prompt input_prompt">In&nbsp;[7]:</div>
 <div class="inner_cell">
     <div class="input_area">
-<div class=" highlight hl-ipython3"><pre><span></span><span class="n">pdb_parser</span> <span class="o">=</span> <span class="n">PDBParser</span><span class="p">()</span>
-<span class="n">structure</span> <span class="o">=</span> <span class="n">pdb_parser</span><span class="o">.</span><span class="n">get_structure</span><span class="p">(</span><span class="s2">&quot;PHA-L&quot;</span><span class="p">,</span> <span class="s2">&quot;data_1vfb-solution-2.pdb&quot;</span><span class="p">)</span>
-<span class="n">view</span> <span class="o">=</span> <span class="n">nv</span><span class="o">.</span><span class="n">show_biopython</span><span class="p">(</span><span class="n">structure</span><span class="p">)</span>
+<div class=" highlight hl-ipython3"><pre><span></span><span class="n">view</span> <span class="o">=</span> <span class="n">nv</span><span class="o">.</span><span class="n">show_file</span><span class="p">(</span><span class="s2">&quot;data_1vfb-solution-2.pdb&quot;</span><span class="p">)</span>
+<span class="n">view</span>
 </pre></div>
 
     </div>
 </div>
 </div>
 
+<div class="output_wrapper">
+<div class="output">
+
+
+<div class="output_area">
+
+    <div class="prompt"></div>
+
+
+
+
+
+ 
+ 
+<div id="732615b8-cdd9-44f1-9463-8f700aa3bc7d"></div>
+<div class="output_subarea output_widget_view ">
+<script type="text/javascript">
+var element = $('#732615b8-cdd9-44f1-9463-8f700aa3bc7d');
+</script>
+<script type="application/vnd.jupyter.widget-view+json">
+{"model_id": "256a3c02f2a943b2a048996aee3af68b", "version_major": 2, "version_minor": 0}
+</script>
+</div>
+
+</div>
+
+</div>
+</div>
+
+</div>
+<div class="cell border-box-sizing text_cell rendered"><div class="prompt input_prompt">
+</div><div class="inner_cell">
+<div class="text_cell_render border-box-sizing rendered_html">
+<p>Visualize standard internals second solution:</p>
+
+</div>
+</div>
 </div>
 <div class="cell border-box-sizing code_cell rendered">
 <div class="input">
-<div class="prompt input_prompt">In&nbsp;[&nbsp;]:</div>
+<div class="prompt input_prompt">In&nbsp;[5]:</div>
 <div class="inner_cell">
     <div class="input_area">
-<div class=" highlight hl-ipython3"><pre><span></span><span class="n">Visualize</span> <span class="n">standard</span> <span class="n">internals</span> <span class="n">second</span> <span class="n">solution</span><span class="p">:</span>
+<div class=" highlight hl-ipython3"><pre><span></span><span class="n">view</span> <span class="o">=</span> <span class="n">nv</span><span class="o">.</span><span class="n">show_file</span><span class="p">(</span><span class="s2">&quot;std_1vfb-solution-2.pdb&quot;</span><span class="p">)</span>
+<span class="n">view</span>
 </pre></div>
 
     </div>
 </div>
 </div>
 
+<div class="output_wrapper">
+<div class="output">
+
+
+<div class="output_area">
+
+    <div class="prompt"></div>
+
+
+
+
+
+ 
+ 
+<div id="e248f684-7ce8-443a-974f-32c04cca8be5"></div>
+<div class="output_subarea output_widget_view ">
+<script type="text/javascript">
+var element = $('#e248f684-7ce8-443a-974f-32c04cca8be5');
+</script>
+<script type="application/vnd.jupyter.widget-view+json">
+{"model_id": "d576ce7b58c14548a6471812915a45cd", "version_major": 2, "version_minor": 0}
+</script>
+</div>
+
+</div>
+
+</div>
+</div>
+
+</div>
+<div class="cell border-box-sizing text_cell rendered"><div class="prompt input_prompt">
+</div><div class="inner_cell">
+<div class="text_cell_render border-box-sizing rendered_html">
+<p>Visualize user defined internals second solution:</p>
+
+</div>
+</div>
 </div>
 <div class="cell border-box-sizing code_cell rendered">
 <div class="input">
-<div class="prompt input_prompt">In&nbsp;[&nbsp;]:</div>
+<div class="prompt input_prompt">In&nbsp;[6]:</div>
 <div class="inner_cell">
     <div class="input_area">
-<div class=" highlight hl-ipython3"><pre><span></span><span class="n">pdb_parser</span> <span class="o">=</span> <span class="n">PDBParser</span><span class="p">()</span>
-<span class="n">structure</span> <span class="o">=</span> <span class="n">pdb_parser</span><span class="o">.</span><span class="n">get_structure</span><span class="p">(</span><span class="s2">&quot;PHA-L&quot;</span><span class="p">,</span> <span class="s2">&quot;std_1vfb-solution-2.pdb&quot;</span><span class="p">)</span>
-<span class="n">view</span> <span class="o">=</span> <span class="n">nv</span><span class="o">.</span><span class="n">show_biopython</span><span class="p">(</span><span class="n">structure</span><span class="p">)</span>
+<div class=" highlight hl-ipython3"><pre><span></span><span class="n">view</span> <span class="o">=</span> <span class="n">nv</span><span class="o">.</span><span class="n">show_file</span><span class="p">(</span><span class="s2">&quot;specified_constraints_1vfb-solution-2.pdb&quot;</span><span class="p">)</span>
+<span class="n">view</span>
 </pre></div>
 
     </div>
 </div>
 </div>
 
-</div>
-<div class="cell border-box-sizing code_cell rendered">
-<div class="input">
-<div class="prompt input_prompt">In&nbsp;[&nbsp;]:</div>
-<div class="inner_cell">
-    <div class="input_area">
-<div class=" highlight hl-ipython3"><pre><span></span><span class="n">Visualize</span> <span class="n">user</span> <span class="n">defined</span> <span class="n">internals</span> <span class="n">second</span> <span class="n">solution</span><span class="p">:</span>
-</pre></div>
+<div class="output_wrapper">
+<div class="output">
 
-    </div>
-</div>
+
+<div class="output_area">
+
+    <div class="prompt"></div>
+
+
+
+
+
+ 
+ 
+<div id="df25ad28-fd37-47fe-a2ea-a55610560df6"></div>
+<div class="output_subarea output_widget_view ">
+<script type="text/javascript">
+var element = $('#df25ad28-fd37-47fe-a2ea-a55610560df6');
+</script>
+<script type="application/vnd.jupyter.widget-view+json">
+{"model_id": "4c530ebd0edd4c64ad287772948a374f", "version_major": 2, "version_minor": 0}
+</script>
 </div>
 
 </div>
-<div class="cell border-box-sizing code_cell rendered">
-<div class="input">
-<div class="prompt input_prompt">In&nbsp;[&nbsp;]:</div>
-<div class="inner_cell">
-    <div class="input_area">
-<div class=" highlight hl-ipython3"><pre><span></span><span class="n">pdb_parser</span> <span class="o">=</span> <span class="n">PDBParser</span><span class="p">()</span>
-<span class="n">structure</span> <span class="o">=</span> <span class="n">pdb_parser</span><span class="o">.</span><span class="n">get_structure</span><span class="p">(</span><span class="s2">&quot;PHA-L&quot;</span><span class="p">,</span> <span class="s2">&quot;specified_constraints_1vfb-solution-2.pdb&quot;</span><span class="p">)</span>
-<span class="n">view</span> <span class="o">=</span> <span class="n">nv</span><span class="o">.</span><span class="n">show_biopython</span><span class="p">(</span><span class="n">structure</span><span class="p">)</span>
-</pre></div>
 
-    </div>
 </div>
 </div>
 
