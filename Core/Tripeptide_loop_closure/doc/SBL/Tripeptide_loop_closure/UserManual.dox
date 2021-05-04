@@ -28,7 +28,7 @@ Mathematically, consider a tripeptide whose internal coordinates (bond
 lengths \eql{\{d_i\}}, valence angles \eql{\{\theta_i\}}, and dihedral angles
 \eql{(\{\phi_i, \psi_i, \omega_i\}}) have been extracted / are known.  The TLC problem
 consists of finding all geometries of the tripeptide backbone
-compatible with the internal coordinate values \eql{\{ d_i, \theta_i \}}
+compatible with the internal coordinate values \eql{ ( d_i, \theta_i ) }
 (Fig. \ref fig-TLC-example).
 
 Solving the problem requires finding the real roots of a degree 16
@@ -93,7 +93,7 @@ version \cite coutsias2004kinematic.
 
 <p><b> Algorithm.</b>  First, the constraints and position of anchors
 around the loop closure are extracted. These atoms are 
-\eql{N_1, \Calpha{1}, \Calpha{2}, \Calpha{3} (Fig. \ref fig-TLC}). 
+\eql{N_1, \Calpha{1}, \Calpha{2}, \Calpha{3}} (Fig. \ref fig-TLC ). 
 The algorithm proceeds with the following three steps:
 
 \li Step 1: Formulate the 16th degree polynomial using constraints and
@@ -114,9 +114,9 @@ Nb: the number of solutions lies in the range 0 to 16.
 <b> Tripeptide: atoms and degrees of freedom used for loop    closure. </b>
 (A) Classical tripeptide loop closure(TLC), the six dihedral angles
 represented correspond to the degrees of freedom used to solve the
-problem.  (B) In tripeptide loop closure with gaps(TLCG), dihedral
-degrees of freedom \eql{\tau_i} may not be separated from each other by
-gaps.
+problem.  (B) In tripeptide loop closure with gaps(TLCG), the dihedral
+degrees of freedom \eql{\tau_i} may not be contiguous -- they are separated
+by red gaps on the Figure.
 </td></tr>
 </table>
 </center>
@@ -128,9 +128,9 @@ gaps.
 <p><b> Main classes.</b>
 Four classes   following the steps of the algorithm are provided:
 
-\li Step 1: SBL::CSB::T\_Tripeptide\_to\_polynomial.
+\li Step 1: SBL::CSB::T\_Tripeptide\_constraints\_to\_polynomial.
 \li Step 2: SBL::CSB::T\_Polynomial\_solver\_interface.
-\li Step 3: SBL::CSB::T\_Polynomial\_roots\_to\_embedings.
+\li Step 3: SBL::CSB::T\_TLC\_polynomial\_roots\_to\_embedings.
 \li Steps 1-2-3: SBL::CSB::T\_Tripeptide\_loop\_closure.
 
 
@@ -172,7 +172,7 @@ converted to doubles.
 level static methods, in particular matrix operation functions using
 arrays.
 
-A number of operations on internal coordinates from the package COORDS are used:
+A number of operations on internal coordinates from the package \sbl_ref_package{Molecular_coordinates} are used:
 
 \li Bond angle computation using two vectors.
 
@@ -218,7 +218,6 @@ Internal files are written as follows:
 1.95 2.05 2.01 1.95 2.05 2.01 1.95
 #Omega torsion angles
 3.14 3.14
-\end{itemize}
 \endverbatim
 
 

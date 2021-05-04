@@ -53,7 +53,7 @@ namespace SBL
   template<class Algebraic_Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_Tripeptide_loop_closure;
   template<class Algebraic_Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_Tripeptide_constraints_to_polynomial;
   template<class Algebraic_Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_Polynomial_solver_interface;
-  template<class Algebraic_Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_Polynomial_roots_to_embedings;
+  template<class Algebraic_Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_TLC_polynomial_roots_to_embedings;
 
 
 /**
@@ -115,7 +115,7 @@ public:
         out<<m_poly<<std::endl;
     T_Polynomial_solver_interface<AK> s;
     s(m_poly,m_roots);
-    T_Polynomial_roots_to_embedings<AK> get_ccs;
+    T_TLC_polynomial_roots_to_embedings<AK> get_ccs;
     get_ccs(tlc_constraints.get_anchors_const(),m_Contants_for_embedding,m_roots,Coordinates);
     if (verbose>0)
         for(unsigned i=0;i<Coordinates.size();i++)
@@ -188,13 +188,13 @@ public:
     };
 
 /**
-\sbl_add_package_main_class{Tripeptide_loop_closure, T_Polynomial_roots_to_embedings,Converts polynomial roots to embeddings using values defined in T_Tripeptide_constraints_to_polynomial.,
+\sbl_add_package_main_class{Tripeptide_loop_closure, T_TLC_polynomial_roots_to_embedings,Converts polynomial roots to embeddings using values defined in T_Tripeptide_constraints_to_polynomial.,
     \details Converts polynomial roots to embeddings using values defined in T_Tripeptide_constraints_to_polynomial.
     \tparam CGAL Algebraic kernel used to specify the number types on polynomial object type used for the solver
 }
 */
     template<class Algebraic_Kernel>
-    class T_Polynomial_roots_to_embedings
+    class T_TLC_polynomial_roots_to_embedings
     {
     public:
         typedef Algebraic_Kernel  AK;
@@ -510,7 +510,7 @@ public:
     }
     template<class Algebraic_Kernel>
     void
-    T_Polynomial_roots_to_embedings<Algebraic_Kernel>::operator()(const T_Tripeptide_anchors<NT> Anchors,Contants_for_embedding<NT>& Cnsts,Roots& rts,Solutions_embeddings &Coordinates)
+    T_TLC_polynomial_roots_to_embedings<Algebraic_Kernel>::operator()(const T_Tripeptide_anchors<NT> Anchors,Contants_for_embedding<NT>& Cnsts,Roots& rts,Solutions_embeddings &Coordinates)
     {
 
             Vector ex, ey, ez, unit_ca1ca2, unit_ca3ca2, r_tmp;
