@@ -128,9 +128,9 @@ by red gaps on the Figure.
 <p><b> Main classes.</b>
 Four classes   following the steps of the algorithm are provided:
 
-\li Step 1: SBL::CSB::T\_Tripeptide\_to\_polynomial.
+\li Step 1: SBL::CSB::T\_Tripeptide\_constraints\_to\_polynomial.
 \li Step 2: SBL::CSB::T\_Polynomial\_solver\_interface.
-\li Step 3: SBL::CSB::T\_Polynomial\_roots\_to\_embedings.
+\li Step 3: SBL::CSB::T\_TLC\_polynomial\_roots\_to\_embedings.
 \li Steps 1-2-3: SBL::CSB::T\_Tripeptide\_loop\_closure.
 
 
