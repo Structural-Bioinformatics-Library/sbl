@@ -40,8 +40,9 @@ class Project:
                 if cpp_rem:
                     # print("found", line, cpp_rem.group(2))
                     exes = re.split('\s+', cpp_rem.group(1))
-                    self.all_exes.extend(exes)
-        print("Num exes found:", len(self.all_exes))
+                    exes_nosuffix = [ re.sub("\.\w+", "", exe) for exe in exes]
+                    self.all_exes.extend(exes_nosuffix)
+        print("Num of executables found:", len(set(self.all_exes)))
 
         cmd = "ls -l %s/Applications/*/src/*/*cpp" % self.sbl
         tmp = os.popen(cmd).readlines()
@@ -56,9 +57,12 @@ class Project:
         # cpp_models = [ os.path.split(cm.rstrip())[1] for cm in tmp]
 
         cpp_all = cpp_applis+cpp_core
-        print("haha", len(cpp_all))
-        # todo: cmp all_exes versus cpp_all
+        cpp_all = [re.sub("\.cpp", "", cpp) for cpp in cpp_all]
 
+        diff = set(self.all_exes)-set(cpp_all)
+        if len(diff)>0:
+            print(diff)
+            sys.exit("Mismatch in executables")
 
 
     def run(self):
@@ -75,29 +79,39 @@ class Project:
         # executables
         #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
         self.find_exes()
-        sys.exit()
 
         # scripts
         #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
         cmd = "find %s/*/*/scripts -name \'*.py\'" % self.sbl
         pys =  os.popen(cmd).readlines()
-        print('Number of python scripts:', len(pys))
+        print('Number of python scripts in packages/scripts:', len(pys))
 
         cmd = "find %s/Applications/*/scripts -name \'*.py\'" % self.sbl
         pys =  os.popen(cmd).readlines()
-        print('Number of python scripts in Applications:', len(pys))
+        print('Number of python scripts in Applications/scripts:', len(pys))
 
         cmd = "find %s/Core/*/scripts -name \'*.py\'" % self.sbl
         pys =  os.popen(cmd).readlines()
         print('Number of python scripts in Core:', len(pys))
 
-
-	# print('Number of lines in .hpp files:')
+        # print('Number of lines in .hpp files:')
 	# find $SBL_DIR -name '*.hpp' | xargs wc -l | grep total
+        cmd = "find %s -name \'*.hpp\' | xargs wc -l | grep total" % self.sbl
+        tot = os.popen(cmd).readlines()
+        print('Number of lines in .hpp files:', tot)
+
+        print()
 	# print('Number of lines in .cpp files:')
 	# find $SBL_DIR -name '*.cpp' | xargs wc -l | grep total
+        cmd = "find %s -name \'*.cpp\' | xargs wc -l | grep total" % self.sbl
+        tot = os.popen(cmd).readlines()
+        print('Number of lines in .cpp files:', tot)
+
 	# print('Number of lines in .py files:')
 	# find $SBL_DIR -name '*.py' | xargs wc -l | grep total
+        cmd = "find %s -name \'*.py\' | xargs wc -l | grep total" % self.sbl
+        tot = os.popen(cmd).readlines()
+        print('Number of lines in .py files:', tot)
 
 	# # /tmp/sbl_doc/
 	# print('Number of pages in documentation:')
