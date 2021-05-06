@@ -20,10 +20,19 @@ class Project:
     def __init__(self, options):
         self.options = options
         self.sbl = getenv_or_die("SBL_DIR")
-        self.all_exes = []
 
+        self.exes_cpp = []
+
+        self.exes_cmake = []
+        self.num_add_executable = 0
+        self.num_create_sbl_appli = 0
+        self.num_create_sbl_program = 0
+
+        self.exes_manifest = []
+
+    # todo: count the 2 classes
     def find_exes(self):
-        cpp_re = re.compile("(?:create_sbl_application|add_executable)\((.*)\)")
+        cpp_re = re.compile("(?:create_sbl_application|add_executable|create_sbl_program)\((.*)\)")
 
         cmd = "find %s/*/*/src -name CMakeLists.txt" % self.sbl
         cmakes = os.popen(cmd).readlines()
@@ -38,11 +47,15 @@ class Project:
 
                 cpp_rem = cpp_re.search(line)
                 if cpp_rem:
+                    if re.search("add_executable", line):           self.num_add_executable += 1
+                    elif re.search("create_sbl_application", line): self.num_create_sbl_appli += 1
+                    elif re.search("create_sbl_program", line): self.num_create_sbl_program += 1
+
                     # print("found", line, cpp_rem.group(2))
                     exes = re.split('\s+', cpp_rem.group(1))
                     exes_nosuffix = [ re.sub("\.\w+", "", exe) for exe in exes]
-                    self.all_exes.extend(exes_nosuffix)
-        print("Num of executables found:", len(set(self.all_exes)))
+                    self.exes_cmake.extend(exes_nosuffix)
+        print("Num of executables found:", len(set(self.exes_cmake)), self.num_add_executable, self.num_create_sbl_appli, self.num_create_sbl_program)
 
         cmd = "ls -l %s/Applications/*/src/*/*cpp" % self.sbl
         tmp = os.popen(cmd).readlines()
@@ -56,13 +69,23 @@ class Project:
         # tmp = os.popen(cmd).readlines()
         # cpp_models = [ os.path.split(cm.rstrip())[1] for cm in tmp]
 
-        cpp_all = cpp_applis+cpp_core
-        cpp_all = [re.sub("\.cpp", "", cpp) for cpp in cpp_all]
+        self.cpp_all = cpp_applis+cpp_core
+        self.cpp_all = [re.sub("\.cpp", "", cpp) for cpp in self.cpp_all]
 
-        diff = set(self.all_exes)-set(cpp_all)
+
+        diff = set(self.exes_cmake)-set(self.cpp_all)
         if len(diff)>0:
             print(diff)
             sys.exit("Mismatch in executables")
+
+
+    def check_install_manifest(self, manifest):
+        f = open(manifest, "r")
+        lines = f.readlines()
+        self.exes_manifest = [ re.sub("\.exe", "", os.path.split(line.rstrip())[1]) for line in lines]
+
+        print(manifest, len(self.exes_manifest), len(set(self.exes_manifest)))
+        print(set(self.exes_manifest)-set(self.exes_cmake))
 
 
     def run(self):
@@ -112,6 +135,9 @@ class Project:
         cmd = "find %s -name \'*.py\' | xargs wc -l | grep total" % self.sbl
         tot = os.popen(cmd).readlines()
         print('Number of lines in .py files:', tot)
+
+        manifest_apps = "%s/build/install_manifest_apps.txt" % self.sbl
+        self.check_install_manifest(manifest_apps)
 
 	# # /tmp/sbl_doc/
 	# print('Number of pages in documentation:')
