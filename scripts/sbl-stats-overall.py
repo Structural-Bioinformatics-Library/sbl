@@ -24,9 +24,9 @@ class Project:
         self.exes_cpp = []
 
         self.exes_cmake = []
-        self.num_add_executable = 0
-        self.num_create_sbl_appli = 0
-        self.num_create_sbl_program = 0
+        self.num_add_executable = []
+        self.num_create_sbl_appli = []
+        self.num_create_sbl_program = []
 
         self.exes_manifest = []
 
@@ -47,15 +47,26 @@ class Project:
 
                 cpp_rem = cpp_re.search(line)
                 if cpp_rem:
-                    if re.search("add_executable", line):           self.num_add_executable += 1
-                    elif re.search("create_sbl_application", line): self.num_create_sbl_appli += 1
-                    elif re.search("create_sbl_program", line): self.num_create_sbl_program += 1
+                    if re.search("add_executable", line):
+                        self.num_add_executable.append(line)
+                        print(line)
+                        print("WARNING Use create_sbl_program/application instead")
+                    elif re.search("create_sbl_application", line): self.num_create_sbl_appli.append(line)
+                    elif re.search("create_sbl_program", line): self.num_create_sbl_program.append(line)
 
                     # print("found", line, cpp_rem.group(2))
                     exes = re.split('\s+', cpp_rem.group(1))
                     exes_nosuffix = [ re.sub("\.\w+", "", exe) for exe in exes]
-                    self.exes_cmake.extend(exes_nosuffix)
-        print("Num of executables found:", len(set(self.exes_cmake)), self.num_add_executable, self.num_create_sbl_appli, self.num_create_sbl_program)
+                    if len(exes_nosuffix)>1:
+                        print("WARNING more than one", exes_nosuffix)
+                    #self.exes_cmake.extend(exes_nosuffix) # concatenation at the end of the list
+                    self.exes_cmake.append(exes_nosuffix[0])# add only first argument since the other ones in create_sbl_program/application are for the link
+
+        print("Num of executables found:")
+        print("\t from-cmake", len(set(self.exes_cmake)))
+        print("\t add_executable", len(self.num_add_executable), self.num_add_executable)
+        print("\t create_sbl_appli", len(self.num_create_sbl_appli))
+        print("\t create_sbl_program:", len(self.num_create_sbl_program), self.num_create_sbl_program)
 
         cmd = "ls -l %s/Applications/*/src/*/*cpp" % self.sbl
         tmp = os.popen(cmd).readlines()

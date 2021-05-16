@@ -33,8 +33,8 @@ function(create_sbl_program arg)
     install(TARGETS ${program_name} DESTINATION "${CMAKE_INSTALL_PREFIX}/bin" COMPONENT apps)
 endfunction()
 
-#Does the same as previously but allows in addition to install the
-#resulting program in a bin directory at installation time.
+#Identical to the previous function
+#Nb: initially, containing the install() command, while create_sbl_program did not
 function(create_sbl_application arg)
     if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${arg}.cpp")
       set(SBL_LOCAL_CPPS ${arg}.cpp)
@@ -65,7 +65,6 @@ function(create_sbl_application arg)
       set_target_properties(${program_name} PROPERTIES LINK_SEARCH_END_STATIC 1)
     endif()
     target_link_libraries(${program_name} ${SBL_COMMON_LIBS})
-    # xfc cmake cpack install component for exe files :  
     install(TARGETS ${program_name} DESTINATION "${CMAKE_INSTALL_PREFIX}/bin" COMPONENT apps)
 endfunction()
 
