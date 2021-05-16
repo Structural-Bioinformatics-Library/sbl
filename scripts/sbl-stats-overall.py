@@ -36,6 +36,7 @@ class Project:
 
         cmd = "find %s/*/*/src -name CMakeLists.txt" % self.sbl
         cmakes = os.popen(cmd).readlines()
+        num_core=0; num_applis=0
         for cm in cmakes:
             f = open(cm.rstrip(), "r")
             lines = f.readlines()
@@ -61,9 +62,13 @@ class Project:
                         print("WARNING more than one", exes_nosuffix)
                     #self.exes_cmake.extend(exes_nosuffix) # concatenation at the end of the list
                     self.exes_cmake.append(exes_nosuffix[0])# add only first argument since the other ones in create_sbl_program/application are for the link
+                    if re.search("Core", cm):
+                        num_core+= 1
+                    elif re.search("Applications", cm):
+                        num_applis+=1
 
         print("Num of executables found:")
-        print("\t from-cmake", len(set(self.exes_cmake)))
+        print("\t from-cmake:", len(set(self.exes_cmake)), "fom core:", num_core, "from applis:", num_applis)
         print("\t add_executable", len(self.num_add_executable), self.num_add_executable)
         print("\t create_sbl_appli", len(self.num_create_sbl_appli))
         print("\t create_sbl_program:", len(self.num_create_sbl_program), self.num_create_sbl_program)
