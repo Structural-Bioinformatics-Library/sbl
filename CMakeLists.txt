@@ -134,25 +134,21 @@ endif() # if(SBL_INSTALL)
 # Installing VMD Plugins
 #i################################################################################
 if ( SBL_VMD_PLUGINS )
-  
   install(CODE "execute_process(COMMAND ${CMAKE_COMMAND}
         -DWIN32=${WIN32}
         -DWIN64=${WIN64}
         -DSBL_DIR=${CMAKE_CURRENT_SOURCE_DIR}
         -DSBL_VMD_PLUGINS=${SBL_VMD_PLUGINS}
         -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/Modules/SBL_InstallVMDPlugins.cmake)" COMPONENT vmd-plugins)
-  
 endif()
 
 if ( SBL_PYMOL_PLUGINS )
-  
   install(CODE "execute_process(COMMAND ${CMAKE_COMMAND}
         -DWIN32=${WIN32}
         -DWIN64=${WIN64}
         -DSBL_DIR=${CMAKE_CURRENT_SOURCE_DIR}
         -DSBL_PYMOL_PLUGINS=${SBL_PYMOL_PLUGINS}
         -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/Modules/SBL_InstallPymolPlugins.cmake)" COMPONENT pymol-plugins)
-
 endif()
   
 # if(SBL_DOWNLOAD_PROGRAMS_LINUX)
@@ -232,13 +228,14 @@ set(CPACK_RPM_COMPONENT_INSTALL ON)
 
 include(CPack) 
 
-#-------------------------------------------------------#
-#                            Generation of applications #
-#-------------------------------------------------------#
-#i################################################################################
-# When passing 
-#i################################################################################
 
+#i################################################################################
+# Generation of applications
+# Running 
+#  cmake .. -DSBL_APPLICATIONS=XXX
+# string XXX 
+# Nb: ON adds all directories containing src/*cpp files  
+#i################################################################################
 if ( SBL_APPLICATIONS )
   if(SBL_APPLICATIONS STREQUAL "Core")
     file(GLOB APPLICATIONS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Core/*")
