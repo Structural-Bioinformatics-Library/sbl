@@ -74,18 +74,21 @@ if(SBL_INSTALL)
     # Install src without build
     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/src) 
       install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/src DESTINATION share/doc/SBL COMPONENT doc
-	PATTERN "${src}/build/" EXCLUDE)
+	PATTERN "/build/" EXCLUDE) # "${dir}/build/"
     endif()
+
+    # Install doc
     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/doc) 
       install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/doc DESTINATION share COMPONENT doc)
     endif()
     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/doc/SBL/${dir}/fig) 
       install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/doc/SBL/${dir}/fig DESTINATION share/doc/SBL COMPONENT doc)
     endif()
+    
     # Install examples/packName without build
     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/examples) 
       install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/examples DESTINATION share/doc/SBL COMPONENT doc
-	PATTERN "${dir}/build" EXCLUDE)
+	PATTERN "/build/" EXCLUDE) # "${dir}/build"
     endif() 
      if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/demos) 
       install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/demos DESTINATION share/doc/SBL COMPONENT doc)
