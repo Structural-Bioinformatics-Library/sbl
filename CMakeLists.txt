@@ -77,7 +77,7 @@ if(SBL_INSTALL)
     # Install src without build
     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/src) 
       install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/src DESTINATION share/doc/SBL COMPONENT doc
-	PATTERN "build" EXCLUDE)
+	PATTERN "${src}/build/" EXCLUDE)
     endif()
     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/doc) 
       install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/doc DESTINATION share COMPONENT doc)
