@@ -82,8 +82,10 @@ if(SBL_INSTALL)
     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/doc/SBL/${dir}/fig) 
       install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/doc/SBL/${dir}/fig DESTINATION share/doc/SBL COMPONENT doc)
     endif()
+    # todo: remove cmake files
     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/examples) 
-      install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/examples DESTINATION share/doc/SBL COMPONENT doc)
+      install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/examples DESTINATION share/doc/SBL COMPONENT doc
+	PATTERN ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/examples/${dir}/CMakeFiles EXCLUDE)
     endif() 
      if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/demos) 
       install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/demos DESTINATION share/doc/SBL COMPONENT doc)
