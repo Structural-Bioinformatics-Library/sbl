@@ -57,8 +57,6 @@ if(SBL_INSTALL)
 
 
 # Installing packages from the Core   
-# install Core: spec of the destination for the components:
-# include -> devel, src -> doc, doc -> doc, examples ->doc, demos -> doc, python -> devel
 #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
   find_package(PythonInterp)
   set(PYTHON_INSTALL_PREFIX lib/python${PYTHON_VERSION_MAJOR}.${PYTHON_VERSION_MINOR}/site-packages/SBL)
@@ -96,7 +94,7 @@ if(SBL_INSTALL)
     # Install python/SBL without __pycache__
     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/python/SBL) 
       install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/python/SBL DESTINATION ${PYTHON_INSTALL_PREFIX} COMPONENT scripts
-	PATTERN "${dir}/__pycache__/" EXCLUDE)
+	PATTERN "python/SBL/__pycache__/" EXCLUDE)
     endif()
   endforeach()
 
