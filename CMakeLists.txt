@@ -55,6 +55,8 @@ if(SBL_INSTALL)
     install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/doc DESTINATION share COMPONENT doc)
   endif()
 
+# xfc pattern or regex exclude: see https://cmake.org/cmake/help/latest/command/string.html
+# to exclude ${dir}/build directory: simply use the regex "/build" ... but not "/build/" since the trailing / may be absent
 
 # Installing packages from the Core   
 #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
@@ -74,7 +76,7 @@ if(SBL_INSTALL)
     # Install src without build
     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/src) 
       install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/src DESTINATION share/doc/SBL COMPONENT doc
-	PATTERN "/build/" EXCLUDE) # "${dir}/build/"
+	REGEX "/build" EXCLUDE) # "${dir}/build/"
     endif()
 
     # Install doc
@@ -88,7 +90,7 @@ if(SBL_INSTALL)
     # Install examples/packName without build
     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/examples) 
       install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/examples DESTINATION share/doc/SBL COMPONENT doc
-	PATTERN "/build/" EXCLUDE) # "${dir}/build"
+	PATTERN "/build" EXCLUDE) # "${dir}/build"
     endif() 
      if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/demos) 
       install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/demos DESTINATION share/doc/SBL COMPONENT doc)
@@ -126,7 +128,7 @@ if(SBL_INSTALL)
     # Install src without build
     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/src) 
       install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/src DESTINATION share/doc/SBL COMPONENT doc
-	PATTERN "${src}/build/" EXCLUDE)
+	PATTERN "/build" EXCLUDE)
     endif()
     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/doc) 
       install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/doc DESTINATION share COMPONENT doc)
@@ -136,7 +138,7 @@ if(SBL_INSTALL)
     endif()
     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/examples) 
       install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/examples DESTINATION share/doc/SBL COMPONENT doc
-	PATTERN "${dir}/build" EXCLUDE)
+	PATTERN "/build" EXCLUDE)
     endif()
     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/demos) 
       install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/demos DESTINATION share/doc/SBL COMPONENT doc)
@@ -147,7 +149,7 @@ if(SBL_INSTALL)
 
     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/python) 
       install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/python/SBL DESTINATION ${PYTHON_INSTALL_PREFIX} COMPONENT scripts
-	PATTERN "python/SBL/__pycache__/" EXCLUDE)
+	PATTERN "python/SBL/__pycache__" EXCLUDE)
     endif()
     file(GLOB SBL_PYTHON_SCRIPTS RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/scripts" "${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/scripts/*py")
     foreach(f ${SBL_PYTHON_SCRIPTS})
@@ -261,6 +263,8 @@ if ( SBL_APPLICATIONS )
     list(APPEND APPLICATIONS_DIR ${APPLICATIONS_DIR_ADD})
   elseif(SBL_APPLICATIONS STREQUAL "DM")
     file(GLOB APPLICATIONS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Applications/Random_generation")
+  elseif(SBL_APPLICATIONS STREQUAL "TEST")
+    file(GLOB APPLICATIONS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Applications/Energy_landscape_analysis")
   else()
     file(GLOB APPLICATIONS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Applications/*")
     file(GLOB APPLICATIONS_DIR_ADD "${CMAKE_CURRENT_SOURCE_DIR}/Core/*")
