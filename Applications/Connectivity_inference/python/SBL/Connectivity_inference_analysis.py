@@ -31,7 +31,6 @@ Author(s)     : Deepesh Agarwal <ag.deepesh@gmail.com>
 import re  #regular expressions
 import sys #misc system
 import os
-from optparse import OptionParser
 
 # Computing statistics
 import numpy
