@@ -34,9 +34,6 @@ import os
 import itertools as it
 
 
-#command line option parser
-from optparse import OptionParser
-
 from Connectivity_inference_data_structures import *
 from Connectivity_inference_engine import *
 from Connectivity_inference_analysis import *

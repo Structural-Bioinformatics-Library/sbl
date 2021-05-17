@@ -42,9 +42,6 @@ import sys    # for sys.stdout
 
 from xmldumper import *
 
-#command line option parser
-from optparse import OptionParser
-
 from Connectivity_inference_data_structures import *
 
 '''
