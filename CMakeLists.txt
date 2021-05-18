@@ -55,7 +55,7 @@ if(SBL_INSTALL)
     install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/doc DESTINATION share COMPONENT doc)
   endif()
 
-# xfc pattern or regex exclude: see https://cmake.org/cmake/help/latest/command/string.html
+# xfc pattern or regex exclude a directory  when installing: see https://cmake.org/cmake/help/latest/command/string.html
 # to exclude ${dir}/build directory: simply use the regex "/build" ... but not "/build/" since the trailing / may be absent
 
 # Installing packages from the Core   
@@ -156,6 +156,7 @@ if(SBL_INSTALL)
       install(PROGRAMS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/scripts/${f} DESTINATION ${PYTHON_INSTALL_PREFIX}  PERMISSIONS OWNER_READ GROUP_READ WORLD_READ OWNER_EXECUTE GROUP_EXECUTE WORLD_EXECUTE COMPONENT scripts)
     endforeach()
     
+    # xfc: no need to install the exe since the install directive is issues in create_sbl_application, during the recurssive include of CMakeLists.txt
     # # xfc-tom: CMAKE_CURRENT_SOURCE_DIR CMAKE_CURRENT_BINRARY_DIR
     # # https://cmake.org/cmake/help/latest/variable/CMAKE_CURRENT_BINARY_DIR.html
     # if (EXISTS ${CMAKE_CURRENT_BINARY_DIR}/Applications/${dir}/src/${dir})
@@ -239,7 +240,52 @@ endif()
 #i################################################################################
 # cpack section: generation of tar.gz, zip, rpm for the moment#
 #i################################################################################
-#cpack.cmake
+
+include(InstallRequiredSystemLibraries)
+if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/VERSION) 
+   file (STRINGS ${CMAKE_CURRENT_SOURCE_DIR}/VERSION CPACK_PACKAGE_VERSION)
+else()
+   set(CPACK_PACKAGE_VERSION "1.0.0")
+endif()
+
+set(CPACK_PACKAGE_NAME "sbl") # package name, used below
+set(CPACK_PACKAGE_VENDOR "Inria")
+set(CPACK_PACKAGE_URL "https://sbl.inria.fr")
+set(CPACK_PACKAGE_DESCRIPTION "The Structurual Bioinformatics Library by Inria")
+set(CPACK_PACKAGE_SUMMARY "C++ header-only API for structural bioinformatics.")
+
+# Nb: nameing of cpack commands: cpack_debian_XXX_package_depends
+# Nb: the mapping is defined by the install() above
+
+# debian/rpm: dependencies for package PACKNAME-XXX ie sbl-devel
+set(CPACK_RPM_APPS_PACKAGE_PREFIX "/usr/bin")
+set(CPACK_RPM_DEVEL_PACKAGE_PREFIX "/usr/local/SBL")
+set(CPACK_RPM_SCRIPTS_PACKAGE_PREFIX "/lib/python${PYTHON_VERSION_MAJOR}.${PYTHON_VERSION_MINOR}/site-packages/SBL")
+
+set(CPACK_RPM_DEVEL_PACKAGE_REQUIRES "boost-devel, CGAL-devel, gmp-devel, mpfr-devel, eigen3-devel, seqan-devel, rapidxml-devel, gromacs-devel, lpsolve, coin-or-Ipopt-devel, flann-devel")
+set(CPACK_RPM_DOC_PACKAGE_REQUIRES "sbl-devel")
+set(CPACK_RPM_APPS_PACKAGE_REQUIRES "sbl-devel")
+set(CPACK_RPM_SCRIPTS_PACKAGE_REQUIRES "sbl-apps")  # creates sbl-scripts 
+
+# debian/rpm: dependency for sbl-doc
+set(CPACK_DEBIAN_DEVEL_PACKAGE_DEPENDS "libboost-dev, libcgal-dev, libgmp-dev, libmpfr-dev, libeigen3-dev, seqan-dev, librapidxml-dev, gromacs-dev, lp-solve, coinor-libipopt-dev, libflann-dev")
+set(CPACK_DEBIAN_DOC_PACKAGE_DEPENDS "sbl-devel") # the doc requires sbl-devel created by the 2 commands above
+set(CPACK_DEBIAN_APPS_PACKAGE_DEPENDS "sbl-devel")
+set(CPACK_DEBIAN_SCRIPTS_PACKAGE_DEPENDS "sbl-apps")
+
+# todo: move into Info section above
+set(CPACK_PACKAGE_GROUP "Development/Tools/Other")
+set(CPACK_PACKAGE_CONTACT "sbl-contact@inria.fr")
+
+# The native software paxr for archiving cannot handle long file names.
+# We change it to gnutar but it is less portable
+set(CPACK_DEBIAN_ARCHIVE_TYPE "gnutar")
+
+set(CPACK_GENERATOR "RPM" "DEB" "ZIP" "TGZ")
+
+set(CPACK_RPM_COMPONENT_INSTALL ON)
+
+include(CPack) 
 
 #i################################################################################
 # Generation of applications
