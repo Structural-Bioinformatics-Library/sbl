@@ -99,7 +99,7 @@ if(SBL_INSTALL)
     # Install python/SBL without __pycache__
     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/python/SBL) 
       install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/python/SBL DESTINATION ${PYTHON_INSTALL_PREFIX} COMPONENT scripts
-	REGEX "python/SBL/__pycache__" EXCLUDE)
+	REGEX "/__pycache__" EXCLUDE)
     endif()
   endforeach()
 
@@ -151,7 +151,7 @@ if(SBL_INSTALL)
 
     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/python) 
       install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/python/SBL DESTINATION ${PYTHON_INSTALL_PREFIX} COMPONENT scripts
-	REGEX "python/SBL/__pycache__" EXCLUDE)
+	REGEX "/__pycache__" EXCLUDE)
     endif()
     file(GLOB SBL_PYTHON_SCRIPTS RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/scripts" "${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/scripts/*py")
     foreach(f ${SBL_PYTHON_SCRIPTS})
@@ -161,13 +161,13 @@ if(SBL_INSTALL)
     # xfc: no need to install the exe since the install directive is issues in create_sbl_application, during the recurssive include of CMakeLists.txt
     # # xfc-tom: CMAKE_CURRENT_SOURCE_DIR CMAKE_CURRENT_BINRARY_DIR
     # # https://cmake.org/cmake/help/latest/variable/CMAKE_CURRENT_BINARY_DIR.html
-    # if (EXISTS ${CMAKE_CURRENT_BINARY_DIR}/Applications/${dir}/src/${dir})
-    #   #install(PROGRAMS "${CMAKE_CURRENT_BINARY_DIR}/Applications/${dir}/src/${dir}/*.exe" DESTINATION bin COMPONENT apps)
-    #   file(GLOB SBL_APPS_EXE RELATIVE "${CMAKE_CURRENT_BINARY_DIR}/Applications/${dir}/src/${dir}" "${CMAKE_CURRENT_BINARY_DIR}/Applications/${dir}/src/${dir}/*.exe")
-    #   foreach(f ${SBL_APPS_EXE})
-    # 	install(PROGRAMS ${CMAKE_CURRENT_BINARY_DIR}/Applications/${dir}/src/${dir}/${f} DESTINATION bin PERMISSIONS OWNER_READ GROUP_READ WORLD_READ OWNER_EXECUTE GROUP_EXECUTE WORLD_EXECUTE COMPONENT apps)
-    #   endforeach()
-    # endif()
+    if (EXISTS ${CMAKE_CURRENT_BINARY_DIR}/Applications/${dir}/src/${dir})
+      #install(PROGRAMS "${CMAKE_CURRENT_BINARY_DIR}/Applications/${dir}/src/${dir}/*.exe" DESTINATION bin COMPONENT apps)
+      file(GLOB SBL_APPS_EXE RELATIVE "${CMAKE_CURRENT_BINARY_DIR}/Applications/${dir}/src/${dir}" "${CMAKE_CURRENT_BINARY_DIR}/Applications/${dir}/src/${dir}/*.exe")
+      foreach(f ${SBL_APPS_EXE})
+    	install(PROGRAMS ${CMAKE_CURRENT_BINARY_DIR}/Applications/${dir}/src/${dir}/${f} DESTINATION bin PERMISSIONS OWNER_READ GROUP_READ WORLD_READ OWNER_EXECUTE GROUP_EXECUTE WORLD_EXECUTE COMPONENT apps)
+      endforeach()
+    endif()
   endforeach() # Application packages
 
   #install in python3.4
@@ -188,7 +188,8 @@ if(SBL_INSTALL)
 
 # Installing CMake files for developers
 #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
-  install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/cmake DESTINATION share COMPONENT devel)
+  # install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/cmake DESTINATION share/SBL COMPONENT devel)
+  install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/cmake DESTINATION "${CMAKE_INSTALL_PREFIX}/share/SBL" COMPONENT devel)
 
 endif() # if(SBL_INSTALL)
 
@@ -241,6 +242,9 @@ endif()
 
 #i################################################################################
 # cpack section: generation of tar.gz, zip, rpm for the moment#
+# https://cmake.org/cmake/help/v3.7/manual/cmake-modules.7.html
+# https://nebula-graph.io/posts/packaging-with-cpack-in-nebula-graph/
+# https://svn.alcf.anl.gov/repos/libs/HDF5/config/cmake/CPack.cmake
 #i################################################################################
 
 include(InstallRequiredSystemLibraries)
@@ -259,10 +263,16 @@ set(CPACK_PACKAGE_SUMMARY "C++ header-only API for structural bioinformatics.")
 # Nb: nameing of cpack commands: cpack_debian_XXX_package_depends
 # Nb: the mapping is defined by the install() above
 
+# ??? cpack -DCPACK_PACKAGING_INSTALL_PREFIX=/opt -G RPM
+
 # debian/rpm: dependencies for package PACKNAME-XXX ie sbl-devel
-set(CPACK_RPM_APPS_PACKAGE_PREFIX "/usr/bin")
-set(CPACK_RPM_DEVEL_PACKAGE_PREFIX "/usr/local/SBL")
+# https://cmake.org/cmake/help/v3.7/module/CPackRPM.html
+set(CPACK_RPM_PACKAGE_RELOCATABLE ON) # xfc
+set(CPACK_INSTALL_PREFIX "/usr/share") # xfc
+#set(CPACK_RPM_APPS_PACKAGE_PREFIX "/usr/bin") # nb: for relocatable package
+#set(CPACK_RPM_DEVEL_PACKAGE_PREFIX "/usr/local/SBL") 
 set(CPACK_RPM_SCRIPTS_PACKAGE_PREFIX "/lib/python${PYTHON_VERSION_MAJOR}.${PYTHON_VERSION_MINOR}/site-packages/SBL")
+
 
 set(CPACK_RPM_DEVEL_PACKAGE_REQUIRES "boost-devel, CGAL-devel, gmp-devel, mpfr-devel, eigen3-devel, seqan-devel, rapidxml-devel, gromacs-devel, lpsolve, coin-or-Ipopt-devel, flann-devel")
 set(CPACK_RPM_DOC_PACKAGE_REQUIRES "sbl-devel")
@@ -270,10 +280,10 @@ set(CPACK_RPM_APPS_PACKAGE_REQUIRES "sbl-devel")
 set(CPACK_RPM_SCRIPTS_PACKAGE_REQUIRES "sbl-apps")  # creates sbl-scripts 
 
 # debian/rpm: dependency for sbl-doc
-set(CPACK_DEBIAN_DEVEL_PACKAGE_DEPENDS "libboost-dev, libcgal-dev, libgmp-dev, libmpfr-dev, libeigen3-dev, seqan-dev, librapidxml-dev, gromacs-dev, lp-solve, coinor-libipopt-dev, libflann-dev")
-set(CPACK_DEBIAN_DOC_PACKAGE_DEPENDS "sbl-devel") # the doc requires sbl-devel created by the 2 commands above
-set(CPACK_DEBIAN_APPS_PACKAGE_DEPENDS "sbl-devel")
-set(CPACK_DEBIAN_SCRIPTS_PACKAGE_DEPENDS "sbl-apps")
+# set(CPACK_DEBIAN_DEVEL_PACKAGE_DEPENDS "libboost-dev, libcgal-dev, libgmp-dev, libmpfr-dev, libeigen3-dev, seqan-dev, librapidxml-dev, gromacs-dev, lp-solve, coinor-libipopt-dev, libflann-dev")
+# set(CPACK_DEBIAN_DOC_PACKAGE_DEPENDS "sbl-devel") # the doc requires sbl-devel created by the 2 commands above
+# set(CPACK_DEBIAN_APPS_PACKAGE_DEPENDS "sbl-devel")
+# set(CPACK_DEBIAN_SCRIPTS_PACKAGE_DEPENDS "sbl-apps")
 
 # todo: move into Info section above
 set(CPACK_PACKAGE_GROUP "Development/Tools/Other")
@@ -283,7 +293,8 @@ set(CPACK_PACKAGE_CONTACT "sbl-contact@inria.fr")
 # We change it to gnutar but it is less portable
 set(CPACK_DEBIAN_ARCHIVE_TYPE "gnutar")
 
-set(CPACK_GENERATOR "RPM" "DEB" "ZIP" "TGZ")
+#set(CPACK_GENERATOR "RPM" "DEB" "ZIP" "TGZ")
+set(CPACK_GENERATOR "RPM")
 
 set(CPACK_RPM_COMPONENT_INSTALL ON)
 
