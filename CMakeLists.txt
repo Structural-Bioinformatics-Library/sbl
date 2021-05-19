@@ -76,7 +76,7 @@ if(SBL_INSTALL)
     # Install src without build
     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/src) 
       install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/src DESTINATION share/doc/SBL COMPONENT doc
-	REGEX "/build" EXCLUDE) # "${dir}/build/"
+	REGEX "/build" EXCLUDE)
     endif()
 
     # Install doc
@@ -90,7 +90,8 @@ if(SBL_INSTALL)
     # Install examples/packName without build
     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/examples) 
       install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/examples DESTINATION share/doc/SBL COMPONENT doc
-	PATTERN "/build" EXCLUDE) # "${dir}/build"
+	REGEX "/build" EXCLUDE
+	REGEX "/CMakeFiles" EXCLUDE)
     endif() 
      if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/demos) 
       install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/demos DESTINATION share/doc/SBL COMPONENT doc)
@@ -98,7 +99,7 @@ if(SBL_INSTALL)
     # Install python/SBL without __pycache__
     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/python/SBL) 
       install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/python/SBL DESTINATION ${PYTHON_INSTALL_PREFIX} COMPONENT scripts
-	PATTERN "python/SBL/__pycache__/" EXCLUDE)
+	REGEX "python/SBL/__pycache__" EXCLUDE)
     endif()
   endforeach()
 
@@ -128,7 +129,7 @@ if(SBL_INSTALL)
     # Install src without build
     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/src) 
       install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/src DESTINATION share/doc/SBL COMPONENT doc
-	PATTERN "/build" EXCLUDE)
+	REGEX "/build" EXCLUDE)
     endif()
     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/doc) 
       install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/doc DESTINATION share COMPONENT doc)
@@ -138,7 +139,8 @@ if(SBL_INSTALL)
     endif()
     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/examples) 
       install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/examples DESTINATION share/doc/SBL COMPONENT doc
-	PATTERN "/build" EXCLUDE)
+	REGEX "/build" EXCLUDE
+	REGEX "/CMakeFiles" EXCLUDE)
     endif()
     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/demos) 
       install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/demos DESTINATION share/doc/SBL COMPONENT doc)
@@ -149,7 +151,7 @@ if(SBL_INSTALL)
 
     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/python) 
       install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/python/SBL DESTINATION ${PYTHON_INSTALL_PREFIX} COMPONENT scripts
-	PATTERN "python/SBL/__pycache__" EXCLUDE)
+	REGEX "python/SBL/__pycache__" EXCLUDE)
     endif()
     file(GLOB SBL_PYTHON_SCRIPTS RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/scripts" "${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/scripts/*py")
     foreach(f ${SBL_PYTHON_SCRIPTS})
