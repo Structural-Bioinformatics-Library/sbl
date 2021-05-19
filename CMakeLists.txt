@@ -245,6 +245,7 @@ endif()
 # https://cmake.org/cmake/help/v3.7/manual/cmake-modules.7.html
 # https://nebula-graph.io/posts/packaging-with-cpack-in-nebula-graph/
 # https://svn.alcf.anl.gov/repos/libs/HDF5/config/cmake/CPack.cmake
+# todos: check paths + how come -apps not created???
 #i################################################################################
 
 include(InstallRequiredSystemLibraries)
