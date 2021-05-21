@@ -50,16 +50,16 @@ file(GLOB SBL_APPLICATIONS_CONFIGURED_PACKAGES RELATIVE "${CMAKE_CURRENT_SOURCE_
 #i################################################################################
 if(SBL_INSTALL)
 
-# Installing Documentation                
+# Installing Documentation
 #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
-  if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/doc) 
+  if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/doc)
     install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/doc DESTINATION share COMPONENT doc)
   endif()
 
 # xfc pattern or regex exclude a directory  when installing: see https://cmake.org/cmake/help/latest/command/string.html
 # to exclude ${dir}/build directory: simply use the regex "/build" ... but not "/build/" since the trailing / may be absent
 
-# Installing packages from the Core   
+# Installing packages from the Core
 #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
   find_package(PythonInterp)
   # nb: std install /usr/local/lib64/python3.8/site-packages/ or /usr/lib64/python3.8/site-packages
@@ -71,34 +71,34 @@ if(SBL_INSTALL)
   file(GLOB SBL_CORE_CONFIGURED_PACKAGES RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/Core" "${CMAKE_CURRENT_SOURCE_DIR}/Core/*")
   foreach(dir ${SBL_CORE_CONFIGURED_PACKAGES})
     # Install include
-    if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/include) 
+    if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/include)
       install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/include DESTINATION . COMPONENT devel)
     endif()
     # Install src without build
-    if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/src) 
+    if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/src)
       install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/src DESTINATION share/doc/SBL COMPONENT doc
 	REGEX "/build" EXCLUDE)
     endif()
 
     # Install doc
-    if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/doc) 
+    if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/doc)
       install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/doc DESTINATION share COMPONENT doc)
     endif()
-    if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/doc/SBL/${dir}/fig) 
+    if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/doc/SBL/${dir}/fig)
       install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/doc/SBL/${dir}/fig DESTINATION share/doc/SBL COMPONENT doc)
     endif()
-    
+
     # Install examples/packName without build
-    if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/examples) 
+    if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/examples)
       install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/examples DESTINATION share/doc/SBL COMPONENT doc
 	REGEX "/build" EXCLUDE
 	REGEX "/CMakeFiles" EXCLUDE)
-    endif() 
-     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/demos) 
+    endif()
+     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/demos)
       install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/demos DESTINATION share/doc/SBL COMPONENT doc)
     endif()
     # Install python/SBL without __pycache__
-    if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/python/SBL) 
+    if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/python/SBL)
       install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/python/SBL DESTINATION ${PYTHON_INSTALL_PREFIX} COMPONENT scripts
 	REGEX "/__pycache__" EXCLUDE)
     endif()
@@ -111,13 +111,13 @@ if(SBL_INSTALL)
   # List packages in Models and install each of them
   file(GLOB SBL_MODELS_CONFIGURED_PACKAGES RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/Models" "${CMAKE_CURRENT_SOURCE_DIR}/Models/*")
   foreach(dir ${SBL_MODELS_CONFIGURED_PACKAGES})
-    if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Models/${dir}/include) 
+    if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Models/${dir}/include)
       install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Models/${dir}/include DESTINATION . COMPONENT devel)
     endif()
-    if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Models/${dir}/doc) 
+    if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Models/${dir}/doc)
       install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Models/${dir}/doc DESTINATION share COMPONENT doc)
     endif()
-    if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Models/${dir}/doc/SBL/${dir}/fig) 
+    if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Models/${dir}/doc/SBL/${dir}/fig)
       install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Models/${dir}/doc/SBL/${dir}/fig DESTINATION share/doc/SBL COMPONENT doc)
     endif()
   endforeach()
@@ -128,29 +128,29 @@ if(SBL_INSTALL)
   # install Applications
   foreach(dir ${SBL_APPLICATIONS_CONFIGURED_PACKAGES})
     # Install src without build
-    if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/src) 
+    if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/src)
       install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/src DESTINATION share/doc/SBL COMPONENT doc
 	REGEX "/build" EXCLUDE)
     endif()
-    if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/doc) 
+    if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/doc)
       install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/doc DESTINATION share COMPONENT doc)
     endif()
-    if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/doc/SBL/${dir}/fig) 
+    if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/doc/SBL/${dir}/fig)
       install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/doc/SBL/${dir}/fig DESTINATION share/doc/SBL COMPONENT doc)
     endif()
-    if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/examples) 
+    if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/examples)
       install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/examples DESTINATION share/doc/SBL COMPONENT doc
 	REGEX "/build" EXCLUDE
 	REGEX "/CMakeFiles" EXCLUDE)
     endif()
-    if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/demos) 
+    if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/demos)
       install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/demos DESTINATION share/doc/SBL COMPONENT doc)
     endif()
-    #  if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/plugins) 
+    #  if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/plugins)
     #    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/plugins DESTINATION applications/${dir})
     #  endif()
 
-    if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/python) 
+    if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/python)
       install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/python/SBL DESTINATION ${PYTHON_INSTALL_PREFIX} COMPONENT scripts
 	REGEX "/__pycache__" EXCLUDE)
     endif()
@@ -158,7 +158,7 @@ if(SBL_INSTALL)
     foreach(f ${SBL_PYTHON_SCRIPTS})
       install(PROGRAMS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/scripts/${f} DESTINATION ${PYTHON_INSTALL_PREFIX}  PERMISSIONS OWNER_READ GROUP_READ WORLD_READ OWNER_EXECUTE GROUP_EXECUTE WORLD_EXECUTE COMPONENT scripts)
     endforeach()
-    
+
     # xfc: no need to install the exe since the install directive is issues in create_sbl_application, during the recurssive include of CMakeLists.txt
     # # xfc-tom: CMAKE_CURRENT_SOURCE_DIR CMAKE_CURRENT_BINRARY_DIR
     # # https://cmake.org/cmake/help/latest/variable/CMAKE_CURRENT_BINARY_DIR.html
@@ -173,7 +173,7 @@ if(SBL_INSTALL)
 
   #install in python3.4
   # for cpack -devel: knows the component python belongs to devel
-  if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/python) 
+  if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/python)
     install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/python/SBL DESTINATION ${PYTHON_INSTALL_PREFIX} COMPONENT scripts)
   endif()
 
@@ -188,9 +188,12 @@ if(SBL_INSTALL)
   install(DIRECTORY ${ESBTL_VERSIONS_DIRECTORIES}/include DESTINATION "${CMAKE_INSTALL_PREFIX}" COMPONENT devel)
 
 # Installing CMake files for developers
+# Nb: share/SBL imposes  "../../SBL/cmake/Modules" in Doxyfile / EXAMPLE_PATH
+# Since the directories are
+# sbl-doc/share/doc/SBL/Doxyfile and sbl-doc/share/SBL/cmake/Modules
 #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
-  # install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/cmake DESTINATION share/SBL COMPONENT devel)
-  install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/cmake DESTINATION "${CMAKE_INSTALL_PREFIX}/share/SBL" COMPONENT devel)
+  install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/cmake DESTINATION share/SBL COMPONENT devel)
+
 
 endif() # if(SBL_INSTALL)
 
@@ -214,7 +217,7 @@ if ( SBL_PYMOL_PLUGINS )
         -DSBL_PYMOL_PLUGINS=${SBL_PYMOL_PLUGINS}
         -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/Modules/SBL_InstallPymolPlugins.cmake)" COMPONENT pymol-plugins)
 endif()
-  
+
 
 
 
@@ -227,7 +230,7 @@ endif()
 #i################################################################################
 
 include(InstallRequiredSystemLibraries)
-if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/VERSION) 
+if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/VERSION)
    file (STRINGS ${CMAKE_CURRENT_SOURCE_DIR}/VERSION CPACK_PACKAGE_VERSION)
 else()
    set(CPACK_PACKAGE_VERSION "1.0.0")
@@ -249,7 +252,7 @@ set(CPACK_PACKAGE_SUMMARY "C++ header-only API for structural bioinformatics.")
 set(CPACK_RPM_PACKAGE_RELOCATABLE ON) # xfc
 set(CPACK_INSTALL_PREFIX "/usr/share") # xfc
 set(CPACK_RPM_APPS_PACKAGE_PREFIX "/usr/bin") # nb: for relocatable package
-#set(CPACK_RPM_DEVEL_PACKAGE_PREFIX "/usr/local/SBL") 
+#set(CPACK_RPM_DEVEL_PACKAGE_PREFIX "/usr/local/SBL")
 set(CPACK_RPM_SCRIPTS_PACKAGE_PREFIX "lib/python${PYTHON_VERSION_MAJOR}.${PYTHON_VERSION_MINOR}/site-packages/SBL")# add /?
 
 #set(CPACK_COMPONENTS_ALL "devel;doc;scripts;apps") # xfc
@@ -258,7 +261,7 @@ set(CPACK_COMPONENTS_ALL "scripts;apps") # xfc
 set(CPACK_RPM_DEVEL_PACKAGE_REQUIRES "boost-devel, CGAL-devel, gmp-devel, mpfr-devel, eigen3-devel, seqan-devel, rapidxml-devel, gromacs-devel, lpsolve, coin-or-Ipopt-devel, flann-devel")
 set(CPACK_RPM_DOC_PACKAGE_REQUIRES "sbl-devel")
 set(CPACK_RPM_APPS_PACKAGE_REQUIRES "sbl-devel")
-set(CPACK_RPM_SCRIPTS_PACKAGE_REQUIRES "sbl-apps")  # creates sbl-scripts 
+set(CPACK_RPM_SCRIPTS_PACKAGE_REQUIRES "sbl-apps")  # creates sbl-scripts
 
 # debian/rpm: dependency for sbl-doc
 # set(CPACK_DEBIAN_DEVEL_PACKAGE_DEPENDS "libboost-dev, libcgal-dev, libgmp-dev, libmpfr-dev, libeigen3-dev, seqan-dev, librapidxml-dev, gromacs-dev, lp-solve, coinor-libipopt-dev, libflann-dev")
@@ -281,7 +284,7 @@ set(CPACK_COMPONENTS_GROUPING ONE_PER_GROUP) # xfc
 set(CPACK_RPM_COMPONENT_INSTALL ON)
 
 include(CPack)
-# component apps belongs to the group apps 
+# component apps belongs to the group apps
 # nb: one install to a component, not  a group!
 #cpack_add_component(apps DISPLAY_NAME "APPS" DESCRIPTION "Component for apps" GROUP appsg)
 #cpack_add_component_group(appsg)
@@ -289,10 +292,10 @@ include(CPack)
 
 #i################################################################################
 # Generation of applications
-# Running 
+# Running
 #  cmake .. -DSBL_APPLICATIONS=XXX
-# string XXX 
-# Nb: ON adds all directories containing src/*cpp files  
+# string XXX
+# Nb: ON adds all directories containing src/*cpp files
 #i################################################################################
 if ( SBL_APPLICATIONS )
   if(SBL_APPLICATIONS STREQUAL "Core")
@@ -322,7 +325,7 @@ if ( SBL_APPLICATIONS )
 foreach(dir ${APPLICATIONS_DIR})
   file(GLOB REL_DIR RELATIVE "${dir}/src" "${dir}/src/*")
   message(${dir})
-  if(EXISTS ${dir}/src/${REL_DIR}/CMakeLists.txt) 
+  if(EXISTS ${dir}/src/${REL_DIR}/CMakeLists.txt)
       add_subdirectory(${dir}/src/${REL_DIR})
     endif()
 endforeach()
@@ -333,19 +336,19 @@ endif()
 #                            Generation of tests  #
 #-------------------------------------------------#
 
-if ( SBL_TESTS ) 
+if ( SBL_TESTS )
 
   # list tests in Core
   file(GLOB TESTS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Core/*")
   #include CMakeLists.txt
   foreach(dir ${TESTS_DIR})
     file(GLOB REL_DIR RELATIVE "${dir}/tests" "${dir}/tests/*")
-    if (EXISTS ${dir}/tests/${REL_DIR}/CMakeLists.txt) 
-      add_subdirectory(${dir}/tests/${REL_DIR}) 
+    if (EXISTS ${dir}/tests/${REL_DIR}/CMakeLists.txt)
+      add_subdirectory(${dir}/tests/${REL_DIR})
     endif()
   endforeach()
 
-  include(CTest) 
+  include(CTest)
 
 endif()
 
