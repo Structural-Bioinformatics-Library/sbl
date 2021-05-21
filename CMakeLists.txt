@@ -214,30 +214,7 @@ if ( SBL_PYMOL_PLUGINS )
         -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/Modules/SBL_InstallPymolPlugins.cmake)" COMPONENT pymol-plugins)
 endif()
   
-# if(SBL_DOWNLOAD_PROGRAMS_LINUX)
-#   set(DOWNLOAD_LIST "sbl-intervor-linux-64.tgz" "sbl-bif-linux-64.tgz" "sbl-ballcovor-linux-64.tgz" "sbl-vorlume-linux-64.tgz" "sbl-vorshell-bp-linux-64.tgz" "sbl-compatch-linux-64.tgz" "sbl-conf-ensemble-analysis-linux-64.tgz" "sbl-conf-ensemble-comparison-linux-64.tgz" "sbl-tg-builder-linux-64.tgz" "sbl-energy-landscape-analysis-linux-64.tgz" "sbl-energy-landscape-comparison-linux-64.tgz" "sbl-landexp-linux-64.tgz" "sbl-apurva-linux-64.tgz" "sbl-cluster-linux-64.tgz" "sbl-emd-linux-64.tgz" "sbl-quencher-linux-64.tgz" "sbl-lrmsd-linux-64.tgz" "sbl-Morse-theory-based-analyzer-linux-64.tgz" "sbl-align-point-clouds-3-linux-64.tgz" "sbl-d-family-matching-linux-64.tgz" "sbl-energy-linux-64.tgz" "sbl-coordinates-file-converter-linux-64.tgz")
-  
-# elseif(SBL_DOWNLOAD_PROGRAMS_MACOS)
-#   set(DOWNLOAD_LIST "sbl-intervor-macos.tgz" "sbl-bif-macos.tgz" "sbl-ballcovor-macos.tgz" "sbl-vorlume-macos.tgz" "sbl-vorshell-bp-macos.tgz" "sbl-compatch-macos.tgz" "sbl-conf-ensemble-analysis-macos.tgz" "sbl-conf-ensemble-comparison-macos.tgz" "sbl-tg-builder-macos.tgz" "sbl-energy-landscape-analysis-macos.tgz" "sbl-energy-landscape-comparison-macos.tgz" "sbl-landexp-macos.tgz" "sbl-apurva-macos.tgz" "sbl-cluster-macos.tgz" "sbl-emd-macos.tgz" "sbl-lrmsd-macos.tgz" "sbl-quencher-macos.tgz" "sbl-Morse-theory-based-analyzer-macos.tgz" "sbl-align-point-clouds-3-macos.tgz" "sbl-d-family-matching-macos.tgz" "sbl-energy-macos.tgz" "sbl-coordinates-file-converter-macos.tgz")
-# endif()
 
-# if(SBL_DOWNLOAD_PROGRAMS_LINUX OR SBL_DOWNLOAD_PROGRAMS_MACOS)
-#   foreach(application_archive ${DOWNLOAD_LIST})
-#     string(REPLACE ".tgz" "" application_dir ${application_archive})
-#     #Write a cmake file for downloading and untar the archive
-#     # xfc: replacted install(FILES by install(PROGRAMS
-#     file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/download_${application_archive}.cmake "file(DOWNLOAD \"http://sbl.inria.fr/applications/${application_archive}\" \"${CMAKE_CURRENT_BINARY_DIR}/${application_archive}\")\n execute_process(COMMAND ${CMAKE_COMMAND} -E tar xzf \"${CMAKE_CURRENT_BINARY_DIR}/${application_archive}\")\n file(GLOB sbl_programs \"${CMAKE_CURRENT_BINARY_DIR}/${application_dir}/*\")\n foreach(sbl_program ${sbl_programs})\n install(PROGRAMS ${sbl_program} DESTINATION bin)\n endforeach()")
-    
-#     #Add the commands
-#     add_custom_command(OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/${application_archive}" COMMAND ${CMAKE_COMMAND} -P ${CMAKE_CURRENT_BINARY_DIR}/download_${application_archive}.cmake COMMENT "Downloading ${application_archive}")
-    
-#     #Create the make target
-#     add_custom_target(${application_dir} ALL DEPENDS "${CMAKE_CURRENT_BINARY_DIR}/${application_archive}")
-    
-#     # install(DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/${application_dir}/bin DESTINATION . FILE_PERMISSIONS WORLD_READ OWNER_EXECUTE GROUP_EXECUTE WORLD_EXECUTE COMPONENT apps)
-#     install(DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/${application_dir}/bin DESTINATION "${CMAKE_INSTALL_PREFIX}" FILE_PERMISSIONS WORLD_READ OWNER_EXECUTE GROUP_EXECUTE WORLD_EXECUTE COMPONENT apps)
-#   endforeach()
-# endif()
 
 
 #i################################################################################
@@ -274,6 +251,7 @@ set(CPACK_RPM_APPS_PACKAGE_PREFIX "/usr/bin") # nb: for relocatable package
 #set(CPACK_RPM_DEVEL_PACKAGE_PREFIX "/usr/local/SBL") 
 set(CPACK_RPM_SCRIPTS_PACKAGE_PREFIX "lib/python${PYTHON_VERSION_MAJOR}.${PYTHON_VERSION_MINOR}/site-packages/SBL")# add /?
 
+set(CPACK_COMPONENTS_ALL "devel;doc;scripts;apps") # xfc
 
 set(CPACK_RPM_DEVEL_PACKAGE_REQUIRES "boost-devel, CGAL-devel, gmp-devel, mpfr-devel, eigen3-devel, seqan-devel, rapidxml-devel, gromacs-devel, lpsolve, coin-or-Ipopt-devel, flann-devel")
 set(CPACK_RPM_DOC_PACKAGE_REQUIRES "sbl-devel")
@@ -297,9 +275,15 @@ set(CPACK_DEBIAN_ARCHIVE_TYPE "gnutar")
 #set(CPACK_GENERATOR "RPM" "DEB" "ZIP" "TGZ")
 set(CPACK_GENERATOR "RPM")
 
+set(CPACK_COMPONENTS_GROUPING ONE_PER_GROUP) # xfc
 set(CPACK_RPM_COMPONENT_INSTALL ON)
 
-include(CPack) 
+include(CPack)
+# component apps belongs to the group apps 
+# nb: one install to a component, not  a group!
+#cpack_add_component(apps DISPLAY_NAME "APPS" DESCRIPTION "Component for apps" GROUP appsg)
+#cpack_add_component_group(appsg)
+
 
 #i################################################################################
 # Generation of applications
