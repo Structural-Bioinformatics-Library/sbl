@@ -270,9 +270,9 @@ set(CPACK_PACKAGE_SUMMARY "C++ header-only API for structural bioinformatics.")
 # https://cmake.org/cmake/help/v3.7/module/CPackRPM.html
 set(CPACK_RPM_PACKAGE_RELOCATABLE ON) # xfc
 set(CPACK_INSTALL_PREFIX "/usr/share") # xfc
-#set(CPACK_RPM_APPS_PACKAGE_PREFIX "/usr/bin") # nb: for relocatable package
+set(CPACK_RPM_APPS_PACKAGE_PREFIX "/usr/bin") # nb: for relocatable package
 #set(CPACK_RPM_DEVEL_PACKAGE_PREFIX "/usr/local/SBL") 
-set(CPACK_RPM_SCRIPTS_PACKAGE_PREFIX "/lib/python${PYTHON_VERSION_MAJOR}.${PYTHON_VERSION_MINOR}/site-packages/SBL")
+set(CPACK_RPM_SCRIPTS_PACKAGE_PREFIX "lib/python${PYTHON_VERSION_MAJOR}.${PYTHON_VERSION_MINOR}/site-packages/SBL")# add /?
 
 
 set(CPACK_RPM_DEVEL_PACKAGE_REQUIRES "boost-devel, CGAL-devel, gmp-devel, mpfr-devel, eigen3-devel, seqan-devel, rapidxml-devel, gromacs-devel, lpsolve, coin-or-Ipopt-devel, flann-devel")
