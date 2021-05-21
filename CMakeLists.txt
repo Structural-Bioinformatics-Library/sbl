@@ -1,5 +1,6 @@
 project(sbl)
 
+
 cmake_minimum_required(VERSION 2.6)
 
 if(NOT SBL_DIR)
