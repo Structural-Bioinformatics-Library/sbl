@@ -251,7 +251,8 @@ set(CPACK_RPM_APPS_PACKAGE_PREFIX "/usr/bin") # nb: for relocatable package
 #set(CPACK_RPM_DEVEL_PACKAGE_PREFIX "/usr/local/SBL") 
 set(CPACK_RPM_SCRIPTS_PACKAGE_PREFIX "lib/python${PYTHON_VERSION_MAJOR}.${PYTHON_VERSION_MINOR}/site-packages/SBL")# add /?
 
-set(CPACK_COMPONENTS_ALL "devel;doc;scripts;apps") # xfc
+#set(CPACK_COMPONENTS_ALL "devel;doc;scripts;apps") # xfc
+set(CPACK_COMPONENTS_ALL "scripts;apps") # xfc
 
 set(CPACK_RPM_DEVEL_PACKAGE_REQUIRES "boost-devel, CGAL-devel, gmp-devel, mpfr-devel, eigen3-devel, seqan-devel, rapidxml-devel, gromacs-devel, lpsolve, coin-or-Ipopt-devel, flann-devel")
 set(CPACK_RPM_DOC_PACKAGE_REQUIRES "sbl-devel")
@@ -308,7 +309,8 @@ if ( SBL_APPLICATIONS )
   elseif(SBL_APPLICATIONS STREQUAL "DM")
     file(GLOB APPLICATIONS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Applications/Random_generation")
   elseif(SBL_APPLICATIONS STREQUAL "TEST")
-    file(GLOB APPLICATIONS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Applications/Energy_landscape_analysis")
+    #file(GLOB APPLICATIONS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Applications/Energy_landscape_analysis")
+    file(GLOB APPLICATIONS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Applications/Space_filling_model_surface_volume")
   else()
     file(GLOB APPLICATIONS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Applications/*")
     file(GLOB APPLICATIONS_DIR_ADD "${CMAKE_CURRENT_SOURCE_DIR}/Core/*")
