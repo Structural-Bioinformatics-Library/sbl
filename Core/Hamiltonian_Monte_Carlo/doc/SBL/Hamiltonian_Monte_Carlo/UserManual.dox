@@ -113,12 +113,14 @@ In key issue in implementing geometric algorithms is robustness,
 as rounding operations may trigger erroneous evaluations and branching decisions.
 
 As detailed in \cite chevallier2021improved , numerical robustness
-is ensured using multi-precision calculations, based on 
+is ensured using multi-precision calculations, based on
 
 \li The
 <a HREF="https://doc.cgal.org/latest/Number_types/classCGAL_1_1Lazy__exact__nt.html"> Lazy_exact_nt</a> number type from <a HREF="http://cgal.org"> CGAL</a>.
 
-\li the <a HREF="http://irram.uni-trier.de/"> iRRAM library.</a>
+\li the <a HREF="http://irram.uni-trier.de/"> iRRAM library.</a>.
+The released version of our code uses the following updated version of  <a HREF="https://github.com/fbrausse/iRRAM"> iRRAM</a>.
+
 
 
 \section sec-HMC-exples Implementation and functionalities
@@ -179,7 +181,7 @@ are:
 iRRAM::REAL as number type.
 
 \sbl_begin{remark}
-The predicates and constructions used to ensure robustness are detailed in 
+The predicates and constructions used to ensure robustness are detailed in
 \cite chevallier2021improved .
 \sbl_end{remark}
 
@@ -196,7 +198,7 @@ If no file is provided for the starting point, the point \eql{\transpose{(0,...,
 
 As noted above, numerical robustness
 is ensured using multi-precision calculations, based on the
-<a HREF="http://irram.uni-trier.de/"> iRRAM library.</a>
+<a HREF="https://github.com/fbrausse/iRRAM"> iRRAM library</a>.
 
 The src directory of the package contains a CMakeList.txt file, which
 assume that iRRAM is installed in a directory referenced by the
