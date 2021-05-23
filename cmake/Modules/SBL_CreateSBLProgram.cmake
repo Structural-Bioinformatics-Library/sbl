@@ -30,8 +30,8 @@ function(create_sbl_program arg)
       set_target_properties(${program_name} PROPERTIES LINK_SEARCH_END_STATIC 1)
     endif()
     target_link_libraries(${program_name} ${SBL_COMMON_LIBS}) 
-    install(TARGETS ${program_name} DESTINATION "${CMAKE_INSTALL_PREFIX}/bin" COMPONENT apps)
-    #install(TARGETS ${program_name} DESTINATION bin COMPONENT apps)
+    install(TARGETS ${program_name} DESTINATION bin COMPONENT apps)
+    #install(TARGETS ${program_name} DESTINATION "${CMAKE_INSTALL_PREFIX}/bin" COMPONENT apps)
 endfunction()
 
 #Identical to the previous function
@@ -66,9 +66,8 @@ function(create_sbl_application arg)
       set_target_properties(${program_name} PROPERTIES LINK_SEARCH_END_STATIC 1)
     endif()
     target_link_libraries(${program_name} ${SBL_COMMON_LIBS})
-    install(TARGETS ${program_name} DESTINATION "${CMAKE_INSTALL_PREFIX}/bin" COMPONENT apps)
-    #install(TARGETS ${program_name} DESTINATION bin COMPONENT apps)
-
+    install(TARGETS ${program_name} DESTINATION bin COMPONENT apps)
+    # install(TARGETS ${program_name} DESTINATION "${CMAKE_INSTALL_PREFIX}/bin" COMPONENT apps)
 endfunction()
 
 #Creates a target <arg_1>.exe using visual components such as Qt,
