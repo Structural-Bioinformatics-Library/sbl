@@ -250,10 +250,14 @@ set(CPACK_PACKAGE_SUMMARY "C++ header-only API for structural bioinformatics.")
 # debian/rpm: dependencies for package PACKNAME-XXX ie sbl-devel
 # https://cmake.org/cmake/help/v3.7/module/CPackRPM.html
 set(CPACK_RPM_PACKAGE_RELOCATABLE ON) # xfc
-set(CPACK_INSTALL_PREFIX "/usr/share") # xfc
+#set(CPACK_INSTALL_PREFIX "/usr/share") # xfc
+set(CPACK_PACKAGING_INSTALL_PREFIX "/usr/share")
+
+# relocations paths
 set(CPACK_RPM_APPS_PACKAGE_PREFIX "/usr/bin") # nb: for relocatable package
-#set(CPACK_RPM_DEVEL_PACKAGE_PREFIX "/usr/local/SBL")
 set(CPACK_RPM_SCRIPTS_PACKAGE_PREFIX "lib/python${PYTHON_VERSION_MAJOR}.${PYTHON_VERSION_MINOR}/site-packages/SBL")# add /?
+#set(CPACK_RPM_DEVEL_PACKAGE_PREFIX "/usr/local/SBL")
+
 
 #set(CPACK_COMPONENTS_ALL "devel;doc;scripts;apps") # xfc
 set(CPACK_COMPONENTS_ALL "scripts;apps") # xfc
@@ -313,8 +317,8 @@ if ( SBL_APPLICATIONS )
   elseif(SBL_APPLICATIONS STREQUAL "DM")
     file(GLOB APPLICATIONS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Applications/Random_generation")
   elseif(SBL_APPLICATIONS STREQUAL "TEST")
-    #file(GLOB APPLICATIONS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Applications/Energy_landscape_analysis")
-    file(GLOB APPLICATIONS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Applications/Space_filling_model_surface_volume")
+    file(GLOB APPLICATIONS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Applications/Energy_landscape_analysis")
+    #file(GLOB APPLICATIONS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Applications/Space_filling_model_surface_volume")
   else()
     file(GLOB APPLICATIONS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Applications/*")
     file(GLOB APPLICATIONS_DIR_ADD "${CMAKE_CURRENT_SOURCE_DIR}/Core/*")
