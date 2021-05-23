@@ -227,6 +227,7 @@ endif()
 # https://nebula-graph.io/posts/packaging-with-cpack-in-nebula-graph/
 # https://svn.alcf.anl.gov/repos/libs/HDF5/config/cmake/CPack.cmake
 # todos: check paths + how come -apps not created???
+# https://cmake.org/cmake/help/v3.17/cpack_gen/rpm.html#cpack_gen:CPack%20RPM%20Generator
 #i################################################################################
 
 include(InstallRequiredSystemLibraries)
@@ -249,23 +250,35 @@ set(CPACK_PACKAGE_SUMMARY "C++ header-only API for structural bioinformatics.")
 
 # debian/rpm: dependencies for package PACKNAME-XXX ie sbl-devel
 # https://cmake.org/cmake/help/v3.7/module/CPackRPM.html
-set(CPACK_RPM_PACKAGE_RELOCATABLE ON) # xfc
-#set(CPACK_INSTALL_PREFIX "/usr/share") # xfc
-set(CPACK_PACKAGING_INSTALL_PREFIX "/usr/share")
 
-# relocations paths
-set(CPACK_RPM_APPS_PACKAGE_PREFIX "/usr/bin") # nb: for relocatable package
-set(CPACK_RPM_SCRIPTS_PACKAGE_PREFIX "lib/python${PYTHON_VERSION_MAJOR}.${PYTHON_VERSION_MINOR}/site-packages/SBL")# add /?
+
+# Package prefixes for relocation
+# See https://cmake.org/cmake/help/v3.17/cpack_gen/rpm.html#cpack_gen:CPack%20RPM%20Generator
+# The terminology is confusing: these are relocatable paths and not relocation paths
+# That is files installed that contain such a path are recognized as relocatable
+# and can be so using rpm -i first.rpm second.rpm --prefix=/my/target/path (the relocation path!)
+
+#set(CPACK_PACKAGING_INSTALL_PREFIX "/usr") # default value for all relocation paths
+set(CPACK_RPM_PACKAGE_RELOCATABLE True) 
+# By default, binaires are installed in /usr/bin, with bin specified in the install() targets. Thus, the relocatable path is /usr
+set(CPACK_RPM_APPS_PACKAGE_PREFIX "/usr") # nb: for relocatable package
+# By default, python modules/scripts installed in /usr/${PYTHON_INSTALL_PREFIX}. Whence the relocate path /usr
+set(CPACK_RPM_SCRIPTS_PACKAGE_PREFIX "/usr")
 #set(CPACK_RPM_DEVEL_PACKAGE_PREFIX "/usr/local/SBL")
+#set(CPACK_RPM_RELOCATION_PATHS "${CPACK_RPM_APPS_PACKAGE_PREFIX}" "${CPACK_RPM_SCRIPTS_PACKAGE_PREFIX}")
 
+# To be installed as follows
+# sudo rpm -i sbl-1.4.2041-Linux-scripts.rpm sbl-1.4.2041-Linux-apps.rpm --prefix=$HOME/itest
+# NB1: rpm uses .rpm.lock (/var/lib/rpm/.rpm.lock) to prevent RPM database corruption. whence the sudo.
+# NB2: the apps contains build-id infos (debugging info) on how the package was build. see also  /usr/lib/.build-id
 
-#set(CPACK_COMPONENTS_ALL "devel;doc;scripts;apps") # xfc
 set(CPACK_COMPONENTS_ALL "scripts;apps") # xfc
 
 set(CPACK_RPM_DEVEL_PACKAGE_REQUIRES "boost-devel, CGAL-devel, gmp-devel, mpfr-devel, eigen3-devel, seqan-devel, rapidxml-devel, gromacs-devel, lpsolve, coin-or-Ipopt-devel, flann-devel")
 set(CPACK_RPM_DOC_PACKAGE_REQUIRES "sbl-devel")
-set(CPACK_RPM_APPS_PACKAGE_REQUIRES "sbl-devel")
-set(CPACK_RPM_SCRIPTS_PACKAGE_REQUIRES "sbl-apps")  # creates sbl-scripts
+#set(CPACK_RPM_APPS_PACKAGE_REQUIRES "sbl-devel")
+# Many scripts require executables, whence the dependency
+set(CPACK_RPM_SCRIPTS_PACKAGE_REQUIRES "sbl-apps") 
 
 # debian/rpm: dependency for sbl-doc
 # set(CPACK_DEBIAN_DEVEL_PACKAGE_DEPENDS "libboost-dev, libcgal-dev, libgmp-dev, libmpfr-dev, libeigen3-dev, seqan-dev, librapidxml-dev, gromacs-dev, lp-solve, coinor-libipopt-dev, libflann-dev")
