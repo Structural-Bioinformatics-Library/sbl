@@ -278,16 +278,15 @@ set(CPACK_RPM_SCRIPTS_PACKAGE_PREFIX "/usr")
 set(CPACK_COMPONENTS_ALL "scripts;apps") # xfc
 
 set(CPACK_RPM_DEVEL_PACKAGE_REQUIRES "boost-devel, CGAL-devel, gmp-devel, mpfr-devel, eigen3-devel, seqan-devel, rapidxml-devel, gromacs-devel, lpsolve, coin-or-Ipopt-devel, flann-devel")
-set(CPACK_RPM_DOC_PACKAGE_REQUIRES "sbl-devel")
+#set(CPACK_RPM_DOC_PACKAGE_REQUIRES "sbl-devel")
 #set(CPACK_RPM_APPS_PACKAGE_REQUIRES "sbl-devel")
 # Many scripts require executables, whence the dependency
 set(CPACK_RPM_SCRIPTS_PACKAGE_REQUIRES "sbl-apps") 
 
-# debian/rpm: dependency for sbl-doc
-# set(CPACK_DEBIAN_DEVEL_PACKAGE_DEPENDS "libboost-dev, libcgal-dev, libgmp-dev, libmpfr-dev, libeigen3-dev, seqan-dev, librapidxml-dev, gromacs-dev, lp-solve, coinor-libipopt-dev, libflann-dev")
-# set(CPACK_DEBIAN_DOC_PACKAGE_DEPENDS "sbl-devel") # the doc requires sbl-devel created by the 2 commands above
+set(CPACK_DEBIAN_DEVEL_PACKAGE_DEPENDS "libboost-dev, libcgal-dev, libgmp-dev, libmpfr-dev, libeigen3-dev, seqan-dev, librapidxml-dev, gromacs-dev, lp-solve, coinor-libipopt-dev, libflann-dev")
+# set(CPACK_DEBIAN_DOC_PACKAGE_DEPENDS "sbl-devel")
 # set(CPACK_DEBIAN_APPS_PACKAGE_DEPENDS "sbl-devel")
-# set(CPACK_DEBIAN_SCRIPTS_PACKAGE_DEPENDS "sbl-apps")
+set(CPACK_DEBIAN_SCRIPTS_PACKAGE_DEPENDS "sbl-apps")
 
 # todo: move into Info section above
 set(CPACK_PACKAGE_GROUP "Development/Tools/Other")
