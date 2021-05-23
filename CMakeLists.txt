@@ -228,6 +228,9 @@ endif()
 # https://svn.alcf.anl.gov/repos/libs/HDF5/config/cmake/CPack.cmake
 # todos: check paths + how come -apps not created???
 # https://cmake.org/cmake/help/v3.17/cpack_gen/rpm.html#cpack_gen:CPack%20RPM%20Generator
+#
+# cpack -G RPM
+#
 #i################################################################################
 
 include(InstallRequiredSystemLibraries)
