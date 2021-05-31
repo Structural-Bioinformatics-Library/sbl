@@ -237,7 +237,7 @@ namespace SBL
             //! \tparam  NT Number type
             //! \param
             template<class NT>
-            static void set_coordinates_n(NT r,NT theta,NT psi,CGAL::Point_3<CGAL::Cartesian<NT>> P1,CGAL::Point_3<CGAL::Cartesian<NT>> P2,CGAL::Point_3<CGAL::Cartesian<NT>> P3,Point_d& P5);
+            static void set_coordinates_n(NT r,NT theta,NT psi,CGAL::Point_3<CGAL::Cartesian<NT>> P1,CGAL::Point_3<CGAL::Cartesian<NT>> P2,CGAL::Point_3<CGAL::Cartesian<NT>> P3,CGAL::Point_3<CGAL::Cartesian<NT>>& P5);
             //! \fn static double get_dihedral_angle(Vector_d u,Vector_d v,Vector_d w)
             //! \brief
             //! \param
@@ -302,11 +302,11 @@ namespace SBL
 
 
         template<class NT>
-        void Tripeptide_loop_closure_utilities::set_coordinates_n(NT r,NT theta,NT psi,CGAL::Point_3<CGAL::Cartesian<NT>> P1,CGAL::Point_3<CGAL::Cartesian<NT>> P2,CGAL::Point_3<CGAL::Cartesian<NT>> P3,Point_d& P5)
+        void Tripeptide_loop_closure_utilities::set_coordinates_n(NT r,NT theta,NT psi,CGAL::Point_3<CGAL::Cartesian<NT>> P1,CGAL::Point_3<CGAL::Cartesian<NT>> P2,CGAL::Point_3<CGAL::Cartesian<NT>> P3,CGAL::Point_3<CGAL::Cartesian<NT>>& P5)
         {
 
-          NT BClength = std::sqrt((P3-P2).squared_length());
-          NT ABlength = std::sqrt((P2-P1).squared_length());
+          NT BClength = CGAL::sqrt((P3-P2).squared_length());
+          NT ABlength = CGAL::sqrt((P2-P1).squared_length());
 
           NT D21 = -r*SBL::GT::Trigonometric_interval_kernel::Get_cosine()(-theta);
           NT D22 = r*SBL::GT::Trigonometric_interval_kernel::Get_sinus()(theta)*SBL::GT::Trigonometric_interval_kernel::Get_cosine()(psi);
@@ -338,7 +338,7 @@ namespace SBL
           NT D2 = M21*D21 + M22*D22 + M23*D23;
           NT D3 = M31*D21 + M32*D22 + M33*D23;
 
-          P5 =Point_d(P3.x()+D1,P3.y()+D2,P3.z()+D3);
+          P5 =CGAL::Point_3<CGAL::Cartesian<NT>>(P3.x()+D1,P3.y()+D2,P3.z()+D3);
         }
         template<class NT>
         NT Tripeptide_loop_closure_utilities::calc_t1(NT t0, NT t2,NT C0[3][3],NT C1[3][3],NT C2[3][3])
@@ -672,56 +672,79 @@ namespace SBL
             Gmpfr angle=sign((test.inf()+test.sup())/two,s*b2);
             return angle;
         }
-        template <class Point_container_iterator,class Point,class Vector,class NT>
+        template <class Point_container_iterator,class Matrixtype,class NT>
         class Rigid_motions;
-        template <class Point_container_iterator,class Point,class Vector,class NT>
+        template <class Point_container_iterator,class Matrixtype,class NT>
         class Rigid_motions{
 
-            void Axis_rotation(Point_container_iterator& Points_to_rotate_begin,Point_container_iterator& Points_to_rotate_end,
-                               Vector Axis_of_rotation, NT angle, Point Center_of_rotation,
-                               Point_container_iterator& Rotated_points_begin,Point_container_iterator& Rotated_points_end);
-
-            void Quaternion_rotation(Point_container_iterator& Points_to_rotate_begin,Point_container_iterator& Points_to_rotate_end,
-                                Point Center_of_rotation, Eigen::Quaternion<NT> q,
-                                Point_container_iterator& Rotated_points_begin,Point_container_iterator& Rotated_points_end);
+            void Rigid_motions<Point_container_iterator,Matrixtype,NT>::Axis_rotation(Point_container_iterator& Points_to_rotate_begin,Point_container_iterator& Points_to_rotate_end,
+                                                                                   Matrixtype Axis_of_rotation,NT angle,
+                                                                                   Point_container_iterator& Rotated_points_begin,Point_container_iterator& Rotated_points_end);
 
             void Euler_angles_rotation(Point_container_iterator& Points_to_rotate_begin,Point_container_iterator& Points_to_rotate_end,
-                                      Point Center_of_rotation, NT angle_x, NT angle_y, NT angle_z, Vector x,Vector y,Vector z,
+                                      Matrixtype Center_of_rotation, NT angle_x, NT angle_y, NT angle_z, Matrixtype x,Matrixtype y,Matrixtype z,
                                       Point_container_iterator& Rotated_points_begin,Point_container_iterator& Rotated_points_end);
-            Eigen::Quaternion<NT> get_quaternion(NT angle,Vector axis);
+            Eigen::Quaternion<NT> get_quaternion(NT angle,Matrixtype axis);
         };
-        template <class Point_container_iterator,class Point,class Vector,class NT>
-        Eigen::Quaternion<NT> Rigid_motions<Point_container_iterator,Point,Vector,NT>::get_quaternion(NT angle,Vector axis)
+        template <class Point_container_iterator,class Matrixtype,class NT>
+        Eigen::Quaternion<NT> Rigid_motions<Point_container_iterator,Matrixtype,NT>::get_quaternion(NT angle,Matrixtype axis)
         {
             return Eigen::AngleAxis<NT>(angle, axis);
         }
 
-
-
-
-        template <class Point_container_iterator,class Point,class Vector,class NT>
-        void Rigid_motions<Point_container_iterator,Point,Vector,NT>::Axis_rotation(Point_container_iterator& Points_to_rotate_begin,Point_container_iterator& Points_to_rotate_end,
-                                                                               Vector Axis_of_rotation,NT angle, Point Center_of_rotation,
+        template <class Point_container_iterator,class Matrixtype,class NT>
+        void Rigid_motions<Point_container_iterator,Matrixtype,NT>::Axis_rotation(Point_container_iterator& Points_to_rotate_begin,Point_container_iterator& Points_to_rotate_end,
+                                                                               Matrixtype Axis_of_rotation,NT angle,
                                                                                Point_container_iterator& Rotated_points_begin,Point_container_iterator& Rotated_points_end)
         {
-
+            Matrixtype R = get_quaternion(angle,Axis_of_rotation).normalized().toRotationMatrix();
+            for(Points_to_rotate_begin;Points_to_rotate_begin!=Points_to_rotate_end;Rotated_points_begin++,Points_to_rotate_begin++)
+            {
+                *Rotated_points_begin=R*Points_to_rotate_begin;
+            }
         }
 
-        template <class Point_container_iterator,class Point,class Vector,class NT>
-        void Rigid_motions<Point_container_iterator,Point,Vector,NT>::Euler_angles_rotation(Point_container_iterator& Points_to_rotate_begin,Point_container_iterator& Points_to_rotate_end,
-                                                                                                Point Center_of_rotation, NT angle_x, NT angle_y, NT angle_z, Vector x,Vector y,Vector z,
+
+        template <class Point_container_iterator,class Matrixtype,class NT>
+        void Rigid_motions<Point_container_iterator,Matrixtype,NT>::Axis_rotation(Point_container_iterator& Points_to_rotate_begin,Point_container_iterator& Points_to_rotate_end,
+                                                                               Matrixtype Center_of_rotation, Matrixtype Axis_of_rotation,NT angle,
+                                                                               Point_container_iterator& Rotated_points_begin,Point_container_iterator& Rotated_points_end)
+        {
+            Matrixtype R = get_quaternion(angle,Axis_of_rotation).normalized().toRotationMatrix();
+            for(Points_to_rotate_begin;Points_to_rotate_begin!=Points_to_rotate_end;Rotated_points_begin++,Points_to_rotate_begin++)
+            {
+                *Rotated_points_begin=R*(Points_to_rotate_begin-Center_of_rotation);
+            }
+        }
+        template <class Point_container_iterator,class Matrixtype,class NT>
+        void Rigid_motions<Point_container_iterator,Matrixtype,NT>::Euler_angles_rotation(Point_container_iterator& Points_to_rotate_begin,Point_container_iterator& Points_to_rotate_end,
+                                                                                                Matrixtype Center_of_rotation, NT angle_x, NT angle_y, NT angle_z, Matrixtype x,Matrixtype y,Matrixtype z,
                                                                                                 Point_container_iterator& Rotated_points_begin,Point_container_iterator& Rotated_points_end)
         {
-
+            Matrixtype R;
+            R = Eigen::AngleAxisf(angle_x, Eigen::Vector3f::UnitX())
+              * Eigen::AngleAxisf(angle_y,  Eigen::Vector3f::UnitY())
+              * Eigen::AngleAxisf(angle_z, Eigen::Vector3f::UnitZ());
+            for(Points_to_rotate_begin;Points_to_rotate_begin!=Points_to_rotate_end;Rotated_points_begin++,Points_to_rotate_begin++)
+            {
+                *Rotated_points_begin=R*(Points_to_rotate_begin-Center_of_rotation);
+            }
         }
-
-        template <class Point_container_iterator,class Point,class Vector,class NT>
-        void Rigid_motions<Point_container_iterator,Point,Vector,NT>::Quaternion_rotation(Point_container_iterator& Points_to_rotate_begin,Point_container_iterator& Points_to_rotate_end,
-                                                                                                Point Center_of_rotation, Eigen::Quaternion<NT> q,
+        template <class Point_container_iterator,class Matrixtype,class NT>
+        void Rigid_motions<Point_container_iterator,Matrixtype,NT>::Euler_angles_rotation(Point_container_iterator& Points_to_rotate_begin,Point_container_iterator& Points_to_rotate_end,
+                                                                                                NT angle_x, NT angle_y, NT angle_z, Matrixtype x,Matrixtype y,Matrixtype z,
                                                                                                 Point_container_iterator& Rotated_points_begin,Point_container_iterator& Rotated_points_end)
         {
-
+            Matrixtype R;
+            R = Eigen::AngleAxisf(angle_x, Eigen::Vector3f::UnitX())
+              * Eigen::AngleAxisf(angle_y,  Eigen::Vector3f::UnitY())
+              * Eigen::AngleAxisf(angle_z, Eigen::Vector3f::UnitZ());
         }
+        for(Points_to_rotate_begin;Points_to_rotate_begin!=Points_to_rotate_end;Rotated_points_begin++,Points_to_rotate_begin++)
+        {
+            *Rotated_points_begin=R*(Points_to_rotate_begin-Center_of_rotation);
+        }
+
 
   }
 }

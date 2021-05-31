@@ -236,119 +236,72 @@ public:
         mpfr_const_pi(pi,MPFR_RNDN);
         CGAL::Gmpfr Pi(pi);
         Polynomial p16;
-        NT len0[6], b_ang0[7], t_ang0[2];
-        NT aa13_min_sqr, aa13_max_sqr;
-
-        NT dr_sqr;
         NT len1, len2, a_min, a_max;
-        Vector axis, rr_a1, rr_c1, rr_n2, rr_a2, rr_n2a2_ref, rr_c1a1;
-        Vector rr_a1a2, dr, bb_c1a1, bb_a1a2, bb_a2n2;
-        Vector mulpro;
-        Vector tmp_val;
+        Point CAi_tmp(0,0,0),Ci_tmp,Ni_plus_1_tmp,CAi_plus_1_tmp;
+        Vector CAi_CAi_plus_1,zhati,rhat_tau_i,r_hat_sigma_i;
         NT one,two,four;
         mpfr_set_str(one.fr(),"1",10,MPFR_RNDN);
         mpfr_set_str(two.fr(),"2",10,MPFR_RNDN);
         mpfr_set_str(four.fr(),"4",10,MPFR_RNDN);
         unsigned i, j;
-        for(i=0;i<6;i++)
-          len0[i] = tlc_constraints.get_b_len_const()[i];
-        for(i=0;i<7;i++)
-          b_ang0[i] = tlc_constraints.get_b_ang_const()[i];
-        for(i=0;i<2;i++)
-          t_ang0[i] = tlc_constraints.get_t_ang_const()[i];
-        rr_c1=Vector(0.,0.,0.);
-        axis=Vector(one,0.,0.);
-
-        for(i=0;i<2;i++)
-         {
-           rr_a1=Vector(SBL::GT::Trigonometric_interval_kernel::Get_cosine()(b_ang0[3*i+1])*(len0[3*i]),SBL::GT::Trigonometric_interval_kernel::Get_sinus()(b_ang0[3*i+1])*(len0[3*i]),0.0e0);
-           rr_n2=Vector(len0[3*i+1],0.0e0,0.0e0);
-           rr_c1a1= rr_a1 - rr_c1;
-           rr_n2a2_ref=Vector(-SBL::GT::Trigonometric_interval_kernel::Get_cosine()((b_ang0[3*i+2]))*(len0[3*i+2]),
-                   SBL::GT::Trigonometric_interval_kernel::Get_sinus()((b_ang0[3*i+2]))*(len0[3*i+2]),
-                   0.0e0);
-           NT test=one/four;
-           TLCU::quaternion(axis,t_ang0[i]*test, Cnsts.p);
-           TLCU::rotation_matrix(Cnsts.p, Cnsts.Us);
-           TLCU::matmul<NT>(Cnsts.Us, rr_n2a2_ref, mulpro);
-           rr_a2 =  mulpro + rr_n2;
-           rr_a1a2 = rr_a2 - rr_a1;
-           dr = rr_a1a2;
-           len2 = dr*dr;
-           len1 = len2.sqrt(CGAL::Gmpfr::get_default_precision());
-           Cnsts.len_aa[i+1] = len1;
-
-             bb_c1a1 = rr_c1a1/len0[3*i];
-             bb_a1a2 = rr_a1a2/len1;
-             bb_a2n2 = (rr_n2 - rr_a2)/len0[3*i+2];
-
-             tmp_val = -bb_a1a2;
-           Cnsts.xi[i+1]=TLCU::get_bond_angle(tmp_val, bb_a2n2);
-
-             tmp_val = -bb_c1a1;
-           Cnsts.eta[i]=TLCU::get_bond_angle(bb_a1a2, tmp_val);
-           Cnsts.delta[i+1]=TLCU::get_torsion_angle(bb_c1a1, bb_a1a2, bb_a2n2);
-           Cnsts.delta[i+1] = Pi - Cnsts.delta[i+1];
-         }
-
-        a_min = b_ang0[3] - (Cnsts.xi[1] + Cnsts.eta[1]);
-        a_max = std::min((b_ang0[3] + (Cnsts.xi[1] + Cnsts.eta[1])), Pi);
-
-        aa13_min_sqr = Cnsts.len_aa[1]*Cnsts.len_aa[1] + Cnsts.len_aa[2]*Cnsts.len_aa[2] - CGAL::Gmpfr(2.0e0)*Cnsts.len_aa[1]*Cnsts.len_aa[2]*SBL::GT::Trigonometric_interval_kernel::Get_cosine()((a_min));
-        aa13_max_sqr = Cnsts.len_aa[1]*Cnsts.len_aa[1] + Cnsts.len_aa[2]*Cnsts.len_aa[2] - CGAL::Gmpfr(2.0e0)*Cnsts.len_aa[1]*Cnsts.len_aa[2]*SBL::GT::Trigonometric_interval_kernel::Get_cosine()((a_max));
-
         Vector ca1ca3(tlc_constraints.get_anchors_const().get_CA1_const(),tlc_constraints.get_anchors_const().get_CA3_const());
-        dr_sqr=ca1ca3*ca1ca3;
-        Cnsts.len_aa[0]=(dr_sqr).sqrt(CGAL::Gmpfr::get_default_precision());
-
+        Cnsts.len_aa[0]=ca1ca3.squared_length().sqrt(CGAL::Gmpfr::get_default_precision());
         Cnsts.ca1n1=Vector(tlc_constraints.get_anchors_const().get_CA1_const(),tlc_constraints.get_anchors_const().get_N1_const());
         Cnsts.len_na[0] = (Cnsts.ca1n1*Cnsts.ca1n1).sqrt(CGAL::Gmpfr::get_default_precision());
-        Cnsts.len_na[1] = len0[2];
-        Cnsts.len_na[2] = len0[5];
         Vector ca3c3(tlc_constraints.get_anchors_const().get_CA3_const(),tlc_constraints.get_anchors_const().get_C3_const());
-        Cnsts.len_ac[0] = len0[0];
-        Cnsts.len_ac[1] = len0[3];
         Cnsts.len_ac[2] = (ca3c3*ca3c3).sqrt(CGAL::Gmpfr::get_default_precision());
-
+        Cnsts.len_ac[0] = tlc_constraints.get_b_len_const()[0];
+        Cnsts.len_na[1] = tlc_constraints.get_b_len_const()[2];
+        Cnsts.len_na[2] = tlc_constraints.get_b_len_const()[5];
+        Cnsts.len_ac[1] = tlc_constraints.get_b_len_const()[3];
+        Cnsts.theta[0] = tlc_constraints.get_b_ang_const()[0];
+        Cnsts.theta[1] = tlc_constraints.get_b_ang_const()[3];
+        Cnsts.theta[2] = tlc_constraints.get_b_ang_const()[6];
         Vector unit_ca1n1=Cnsts.ca1n1/Cnsts.len_na[0];
         Vector unit_ca3c3=ca3c3/Cnsts.len_ac[2];
         Cnsts.unit_ca1ca3=ca1ca3/Cnsts.len_aa[0];
-
-        tmp_val = -unit_ca1n1;
-        Cnsts.delta[3]=TLCU::get_torsion_angle(tmp_val,Cnsts.unit_ca1ca3,unit_ca3c3);
-        Cnsts.delta[0] = Cnsts.delta[3];
-
-
-        tmp_val = -Cnsts.unit_ca1ca3;
-        Cnsts.xi[0]=TLCU::get_bond_angle(tmp_val,unit_ca1n1);
+        Cnsts.delta[0] = TLCU::get_torsion_angle(-unit_ca1n1,Cnsts.unit_ca1ca3,unit_ca3c3);
+        Cnsts.xi[0]=TLCU::get_bond_angle(-Cnsts.unit_ca1ca3,unit_ca1n1);
         Cnsts.eta[2]=TLCU::get_bond_angle(Cnsts.unit_ca1ca3,unit_ca3c3);
+        for(i=0;i<2;i++)
+         {
+            Ci_tmp=Point(0,0,tlc_constraints.get_b_len_const()[i*3]);
+            Ni_plus_1_tmp=Point(0,SBL::GT::Trigonometric_interval_kernel::Get_sinus()(tlc_constraints.get_b_ang_const()[i*3+1])*tlc_constraints.get_b_len_const()[i*3+1],tlc_constraints.get_b_len_const()[i*3]-SBL::GT::Trigonometric_interval_kernel::Get_cosine()(tlc_constraints.get_b_ang_const()[i*3+1])*tlc_constraints.get_b_len_const()[i*3+1]);
+
+           TLCU::set_coordinates_n(tlc_constraints.get_b_len_const()[i*3+2],tlc_constraints.get_b_ang_const()[i*3+2],tlc_constraints.get_t_ang_const()[i],CAi_tmp,Ci_tmp,Ni_plus_1_tmp,CAi_plus_1_tmp);
+           TLCU::rotation_matrix(Cnsts.p, Cnsts.Us);
+           CAi_CAi_plus_1 = CAi_plus_1_tmp - CAi_tmp;
+           Cnsts.len_aa[i+1] = CAi_CAi_plus_1.squared_length().sqrt();
+
+             rhat_tau_i = (CAi_tmp-Ci_tmp)/tlc_constraints.get_b_len_const()[3*i];
+             zhati = CAi_CAi_plus_1/Cnsts.len_aa[i+1];
+             r_hat_sigma_i = (Ni_plus_1_tmp-CAi_plus_1_tmp)/tlc_constraints.get_b_len_const()[3*i+2];
+
+           Cnsts.xi[i+1]=TLCU::get_bond_angle(-zhati, r_hat_sigma_i);
+
+           Cnsts.eta[i]=TLCU::get_bond_angle(zhati, -rhat_tau_i);
+           Cnsts.delta[i+1]=TLCU::get_torsion_angle(rhat_tau_i, zhati, r_hat_sigma_i);
+           Cnsts.delta[i+1] = Pi - Cnsts.delta[i+1];
+         }
+
 
         for(i=0;i<3;i++)
          {
-           Cnsts.cos_delta[i+1] = SBL::GT::Trigonometric_interval_kernel::Get_cosine()((Cnsts.delta[i+1]));
-           Cnsts.sin_delta[i+1] = SBL::GT::Trigonometric_interval_kernel::Get_sinus()((Cnsts.delta[i+1]));
+            Cnsts.cos_eta[i] = SBL::GT::Trigonometric_interval_kernel::Get_cosine()((Cnsts.eta[i]));
+            Cnsts.sin_eta[i] = SBL::GT::Trigonometric_interval_kernel::Get_sinus()((Cnsts.eta[i]));
            Cnsts.cos_xi[i] = SBL::GT::Trigonometric_interval_kernel::Get_cosine()((Cnsts.xi[i]));
            Cnsts.sin_xi[i] = SBL::GT::Trigonometric_interval_kernel::Get_sinus()((Cnsts.xi[i]));
-           Cnsts.sin_xi[i] = SBL::GT::Trigonometric_interval_kernel::Get_sinus()((Cnsts.xi[i]));
-           Cnsts.cos_eta[i] = SBL::GT::Trigonometric_interval_kernel::Get_cosine()((Cnsts.eta[i]));
-           Cnsts.cos_eta[i] = SBL::GT::Trigonometric_interval_kernel::Get_cosine()((Cnsts.eta[i]));
-           Cnsts.sin_eta[i] = SBL::GT::Trigonometric_interval_kernel::Get_sinus()((Cnsts.eta[i]));
-           Cnsts.sin_eta[i] = SBL::GT::Trigonometric_interval_kernel::Get_sinus()((Cnsts.eta[i]));
+           Cnsts.cos_delta[(i+1)%3] = SBL::GT::Trigonometric_interval_kernel::Get_cosine()((Cnsts.delta[(i+1)%3]));
+           Cnsts.sin_delta[(i+1)%3] = SBL::GT::Trigonometric_interval_kernel::Get_sinus()((Cnsts.delta[(i+1)%3]));
+           Cnsts.cos_theta[i] = SBL::GT::Trigonometric_interval_kernel::Get_cosine()((Cnsts.theta[i]));
          }
-        Cnsts.cos_delta[0] = Cnsts.cos_delta[3];
-        Cnsts.sin_delta[0] = Cnsts.sin_delta[3];
-        Cnsts.theta[0] = b_ang0[0];
-        Cnsts.theta[1] = b_ang0[3];
-        Cnsts.theta[2] = b_ang0[6];
-        for(i=0;i<3;i++)
-          Cnsts.cos_theta[i] = SBL::GT::Trigonometric_interval_kernel::Get_cosine()((Cnsts.theta[i]));
+
         Cnsts.cos_alpha[0] = -(Cnsts.len_aa[0].square(CGAL::Gmpfr::get_default_precision()) + Cnsts.len_aa[1].square(CGAL::Gmpfr::get_default_precision()) - Cnsts.len_aa[2].square(CGAL::Gmpfr::get_default_precision()))/(two*Cnsts.len_aa[0]*Cnsts.len_aa[1]);
         Cnsts.alpha[0] = SBL::GT::Trigonometric_interval_kernel::Get_arc_cosinus()(Cnsts.cos_alpha[0]);
         Cnsts.sin_alpha[0] = SBL::GT::Trigonometric_interval_kernel::Get_sinus()(Cnsts.alpha[0]);
         Cnsts.cos_alpha[1] = (CGAL::ipower(Cnsts.len_aa[1],2) + CGAL::ipower(Cnsts.len_aa[2],2) - CGAL::ipower(Cnsts.len_aa[0],2))/(two*Cnsts.len_aa[1]*Cnsts.len_aa[2]);
         Cnsts.alpha[1] = SBL::GT::Trigonometric_interval_kernel::Get_arc_cosinus()(Cnsts.cos_alpha[1]);
         Cnsts.sin_alpha[1] = SBL::GT::Trigonometric_interval_kernel::Get_sinus()(Cnsts.alpha[1]);
-
         Cnsts.alpha[2] = Pi - Cnsts.alpha[0] + Cnsts.alpha[1];
         Cnsts.cos_alpha[2] = SBL::GT::Trigonometric_interval_kernel::Get_cosine()((Cnsts.alpha[2]));
         Cnsts.sin_alpha[2] = SBL::GT::Trigonometric_interval_kernel::Get_sinus()((Cnsts.alpha[2]));
