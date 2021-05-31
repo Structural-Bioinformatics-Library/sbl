@@ -205,7 +205,7 @@ This package provides the executable \latex{\sbltlc}, whose options are as follo
 \sbl_end{options}
 
 
-Internal files are written as follows:
+The format for user provided internal coordinates is as follows:
 
 \li First line: 6 bond length
 \li Second line: 7 bond angles(radii)
@@ -218,6 +218,17 @@ Internal files are written as follows:
 1.95 2.05 2.01 1.95 2.05 2.01 1.95
 #Omega torsion angles
 3.14 3.14
+\endverbatim
+
+
+We note in passing that the following default values are used:
+\verbatim
+#Bond lengths ac cn na ac cn na
+1.52 1.33 1.45 1.52 1.33 1.45
+#Bond angles nac acn cna nac acn cna nac
+1.947 2.050 2.093 1.947 2.050 2.093 1.947
+#Omega torsion angles
+3.14159265359 3.14159265359
 \endverbatim
 
 
