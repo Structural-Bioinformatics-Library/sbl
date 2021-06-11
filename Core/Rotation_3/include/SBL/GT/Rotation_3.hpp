@@ -75,13 +75,31 @@ namespace SBL
                                       Back_inserter& Rotated_points_begin);
             //! \fn static Eigen::Quaternion<NT> Rotation_3(NT angle,vector axis)
             //! \brief get quaternions from angle and axis
-            static Eigen::Quaternion<NT> get_quaternion(NT angle,vector axis);
+            Eigen::Quaternion<NT> get_quaternion(NT angle,vector axis);
             //! \fn static Matrix33 get_rotationmatrix(NT angle, vector axis)
             //! \brief get rotation matrix from angle and axis
-            static Matrix33 get_rotationmatrix(NT angle, vector axis);
+            Matrix33 get_rotation_matrix(NT angle, vector axis);
             //! \fn static Matrix33 get_rotationmatrix(NT angle, vector axis)
             //! \brief get rotation matrix from angle and axis
-            static Eigen::AngleAxis<NT> get_AngleAxis(Eigen::Quaternion<NT> q);
+            Eigen::AngleAxis<NT> get_angle_axis(Eigen::Quaternion<NT> q);
+            //! \fn static Eigen::Quaternion<NT> Rotation_3(NT angle,vector axis)
+            //! \brief get quaternions from angle and axis
+            Eigen::Quaternion<NT> get_quaternion(NT angle_x, NT angle_y, NT angle_z);
+            //! \fn static Matrix33 get_rotationmatrix(NT angle, vector axis)
+            //! \brief get rotation matrix from angle and axis
+            Matrix33 get_rotation_matrix(NT angle_x, NT angle_y, NT angle_z);
+            //! \fn static Matrix33 get_rotationmatrix(NT angle, vector axis)
+            //! \brief get rotation matrix from angle and axis
+            Eigen::AngleAxis<NT> get_angle_axis(NT angle_x, NT angle_y, NT angle_z);
+            //! \fn static Eigen::Quaternion<NT> Rotation_3(NT angle,vector axis)
+            //! \brief get quaternions from angle and axis
+            Eigen::Quaternion<NT> get_quaternion(NT angle_x, NT angle_y, NT angle_z,vector x,vector y,vector z);
+            //! \fn static Matrix33 get_rotationmatrix(NT angle, vector axis)
+            //! \brief get rotation matrix from angle and axis
+            Matrix33 get_rotation_matrix(NT angle_x, NT angle_y, NT angle_z,vector x,vector y,vector z);
+            //! \fn static Matrix33 get_rotationmatrix(NT angle, vector axis)
+            //! \brief get rotation matrix from angle and axis
+            Eigen::AngleAxis<NT> get_angle_axis(NT angle_x, NT angle_y, NT angle_z,vector x,vector y,vector z);
 
             //! @}
         };
@@ -95,7 +113,7 @@ namespace SBL
         template <class Point_container_iterator,class NT,class Back_inserter>
 
         Eigen::AngleAxis<NT> T_3D_rotation<Point_container_iterator, NT, Back_inserter>
-::get_AngleAxis(Eigen::Quaternion<NT> q)
+::get_angle_axis(Eigen::Quaternion<NT> q)
         {
             return Eigen::AngleAxis<NT>(q);
         }
@@ -104,7 +122,7 @@ namespace SBL
         typename T_3D_rotation<Point_container_iterator, NT, Back_inserter>
 ::Matrix33
        T_3D_rotation<Point_container_iterator, NT, Back_inserter>
-::get_rotationmatrix(NT angle, vector axis)
+::get_rotation_matrix(NT angle, vector axis)
         {
             return Eigen::AngleAxis<NT>(angle, axis);
         }
@@ -199,7 +217,66 @@ namespace SBL
                 *Rotated_points_begin=R*(*Points_to_rotate_begin);
             }
         }
-
+        template <class Point_container_iterator,class NT,class Back_inserter>
+        Eigen::Quaternion<NT>
+        T_3D_rotation<Point_container_iterator, NT, Back_inserter>::get_quaternion(NT angle_x, NT angle_y, NT angle_z)
+        {
+            Matrix33 R;
+            R = Eigen::AngleAxisf(angle_x, Eigen::Vector3f::UnitX())
+              * Eigen::AngleAxisf(angle_y,  Eigen::Vector3f::UnitY())
+              * Eigen::AngleAxisf(angle_z, Eigen::Vector3f::UnitZ());
+            return Eigen::Quaternion<NT>(R);
+        }
+        template <class Point_container_iterator,class NT,class Back_inserter>
+        typename T_3D_rotation<Point_container_iterator, NT, Back_inserter>::Matrix33
+        T_3D_rotation<Point_container_iterator, NT, Back_inserter>::get_rotation_matrix(NT angle_x, NT angle_y, NT angle_z)
+        {
+            Matrix33 R;
+            R = Eigen::AngleAxisf(angle_x, Eigen::Vector3f::UnitX())
+              * Eigen::AngleAxisf(angle_y,  Eigen::Vector3f::UnitY())
+              * Eigen::AngleAxisf(angle_z, Eigen::Vector3f::UnitZ());
+            return R;
+        }
+        template <class Point_container_iterator,class NT,class Back_inserter>
+        Eigen::AngleAxis<NT>
+        T_3D_rotation<Point_container_iterator, NT, Back_inserter>::get_angle_axis(NT angle_x, NT angle_y, NT angle_z)
+        {
+            Matrix33 R;
+            R = Eigen::AngleAxisf(angle_x, Eigen::Vector3f::UnitX())
+              * Eigen::AngleAxisf(angle_y,  Eigen::Vector3f::UnitY())
+              * Eigen::AngleAxisf(angle_z, Eigen::Vector3f::UnitZ());
+            return Eigen::AngleAxis<NT>(R);
+        }
+        template <class Point_container_iterator,class NT,class Back_inserter>
+        Eigen::Quaternion<NT>
+        T_3D_rotation<Point_container_iterator, NT, Back_inserter>::get_quaternion(NT angle_x, NT angle_y, NT angle_z,vector x,vector y ,vector z)
+        {
+            Matrix33 R;
+            R = Eigen::AngleAxisf(angle_x, x)
+              * Eigen::AngleAxisf(angle_y,  y)
+              * Eigen::AngleAxisf(angle_z, z);
+            return Eigen::Quaternion<NT>(R);
+        }
+        template <class Point_container_iterator,class NT,class Back_inserter>
+        typename T_3D_rotation<Point_container_iterator, NT, Back_inserter>::Matrix33
+        T_3D_rotation<Point_container_iterator, NT, Back_inserter>::get_rotation_matrix(NT angle_x, NT angle_y, NT angle_z,vector x,vector y ,vector z)
+        {
+            Matrix33 R;
+            R = Eigen::AngleAxisf(angle_x, x)
+              * Eigen::AngleAxisf(angle_y,  y)
+              * Eigen::AngleAxisf(angle_z, z);
+            return R;
+        }
+        template <class Point_container_iterator,class NT,class Back_inserter>
+        Eigen::AngleAxis<NT>
+        T_3D_rotation<Point_container_iterator, NT, Back_inserter>::get_angle_axis(NT angle_x, NT angle_y, NT angle_z,vector x,vector y ,vector z)
+        {
+            Matrix33 R;
+            R = Eigen::AngleAxisf(angle_x, x)
+              * Eigen::AngleAxisf(angle_y,  y)
+              * Eigen::AngleAxisf(angle_z, z);
+            return Eigen::AngleAxis<NT>(R);
+        }
   }
 }
 #endif

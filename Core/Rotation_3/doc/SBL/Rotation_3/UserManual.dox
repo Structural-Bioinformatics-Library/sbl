@@ -48,14 +48,15 @@ rotation, see \cite larochelle2007distance and \cite huynh2009metrics .
 \section sec-Rotation3-design-classes Design and classes
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-3D Rotations are performed trough a single overloaded functor
+3D Rotations are performed on points trough a single overloaded functor
 templated by a number type: SBL::GT::T\_3D\_rotation
 
 This class takes in as input from one to three angular radii values
 followed by the same number of orthogonal axes around which the
 corresponding rotations are applied. If no axes are given the unity
 vectors x y and z are used by default(in this order). Varying
-representations of 3 dimensional rotation can be returned:
+representations of 3 dimensional rotation can be obtaine through methods
+of SBL::GT::T\_3D\_rotation can be returned:
 
 
 \li Quaternions (Eigen::Quaternion<NT>)
@@ -63,11 +64,10 @@ representations of 3 dimensional rotation can be returned:
 \li 3D rotation matrix(Eigen::Matrix<NT,3,3>)
 
 
-The functor  is also overloaded with the possibility of supplying an
-iterator input for points and an iterative output to apply the
-rotation directly. Finally if on top of all the previous parameters a
-center of rotation is supplied then the points will be centered before
-rotation is applied.
+The functor operator needs an iterator input for points and an
+iterative output to apply the rotation directly. Finally if on
+top of all the previous parameters a center of rotation is
+supplied then the points will be centered before rotation is applied.
 
 
 \section sec-Rotation3-advanced Examples
