@@ -56,7 +56,7 @@ followed by the same number of orthogonal axes around which the
 corresponding rotations are applied. If no axes are given the unity
 vectors x y and z are used by default(in this order). Varying
 representations of 3 dimensional rotation can be obtained through methods
-of SBL::GT::T\_3D\_rotation can be returned:
+of SBL::GT::T\_3D\_rotation:
 
 
 \li Quaternions (Eigen::Quaternion<NT>)
