@@ -40,7 +40,8 @@ class Project:
             if app == "Core" or app == "SFM" or app == "CA" or app == "DM" or app == "TEST" or app == "ON":
                 cmd += " -DSBL_APPLICATIONS=%s" % app
 
-        os.system(cmd)
+        if not self.options.dry:
+            os.system(cmd)
         print(cmd)
 
 #options
@@ -53,6 +54,8 @@ parser.add_argument("-a", "--applis",   nargs='?', const="ON", dest="applis", he
 parser.add_argument('-l', "--local", action="store_true", help="Local install. Nb: requires the env variable SBL_DIR_INSTALL")
 parser.add_argument('-d', "--debug", action="store_true", default=False, help="Debug mode for compilation")
 parser.add_argument('-s', "--static", action="store_true", default=False, help="Static mode for compilation")
+
+parser.add_argument('--dry', action="store_true", default=False, help="Dry run ie dump command but do not execute")
 
 options = parser.parse_args()
 proj   = Project(options)
