@@ -49,7 +49,7 @@ rotation, see \cite larochelle2007distance and \cite huynh2009metrics .
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 3D Rotations are performed trough a single overloaded functor
-templated by a number type: T\_3D\_rotation
+templated by a number type: SBL::GT::T\_3D\_rotation
 
 This class takes in as input from one to three angular radii values
 followed by the same number of orthogonal axes around which the
@@ -63,7 +63,7 @@ representations of 3 dimensional rotation can be returned:
 \li 3D rotation matrix(Eigen::Matrix<NT,3,3>)
 
 
-The functor is also overloaded with the possibility of supplying an
+The functor  is also overloaded with the possibility of supplying an
 iterator input for points and an iterative output to apply the
 rotation directly. Finally if on top of all the previous parameters a
 center of rotation is supplied then the points will be centered before
