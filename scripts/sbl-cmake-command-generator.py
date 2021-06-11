@@ -40,6 +40,7 @@ class Project:
             if app == "Core" or app == "SFM" or app == "CA" or app == "DM" or app == "TEST" or app == "ON":
                 cmd += " -DSBL_APPLICATIONS=%s" % app
 
+        os.system(cmd)
         print(cmd)
 
 #options
