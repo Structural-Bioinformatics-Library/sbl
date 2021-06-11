@@ -1,3 +1,5 @@
+#ifndef _ROTATION_3_HPP_
+#define _ROTATION_3_HPP_
 #include <Eigen/Geometry>
 #include <iostream>
 /** \file Rotation_3.hpp
@@ -189,3 +191,4 @@ namespace SBL
 
   }
 }
+#endif
