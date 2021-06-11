@@ -603,7 +603,7 @@ public:
      }
     template<class Algebraic_Kernel>
     void
-    T_Polynomial_roots_to_embedings<Algebraic_Kernel>::quaternion(Vector axis, NT quarter_ang, NT (&Quaternion)[4])
+    T_TLC_polynomial_roots_to_embedings<Algebraic_Kernel>::quaternion(Vector axis, NT quarter_ang, NT (&Quaternion)[4])
     {
      NT tan_w, tan_sqr, tan1, cosine, sine;
      NT one,two;
@@ -622,7 +622,7 @@ public:
     }
     template<class Algebraic_Kernel>
     void
-    T_Polynomial_roots_to_embedings<Algebraic_Kernel>::rotation_matrix(NT Quaternion[4], NT (&Rotation)[3][3])
+    T_TLC_polynomial_roots_to_embedings<Algebraic_Kernel>::rotation_matrix(NT Quaternion[4], NT (&Rotation)[3][3])
      {
       NT q0,q1,q2,q3,b0,b1,b2,b3,q00,q01,q02,q03,q11,q12,q13,q22,q23,q33;
       NT one,two;
@@ -655,7 +655,7 @@ public:
      }
     template<class Algebraic_Kernel>
     void
-    T_Polynomial_roots_to_embedings<Algebraic_Kernel>::matmul(NT ma[3][3], Vector mb, Vector &mc)
+    T_TLC_polynomial_roots_to_embedings<Algebraic_Kernel>::matmul(NT ma[3][3], Vector mb, Vector &mc)
      {
       int j;
         NT x=0.,y=0.,z=0.;
@@ -670,8 +670,8 @@ public:
 
 
     template<class Algebraic_Kernel>
-    typename T_Polynomial_roots_to_embedings<Algebraic_Kernel>::NT
-    T_Polynomial_roots_to_embedings<Algebraic_Kernel>::calc_t1(NT t0, NT t2,NT C0[3][3],NT C1[3][3],NT C2[3][3])
+    typename T_TLC_polynomial_roots_to_embedings<Algebraic_Kernel>::NT
+    T_TLC_polynomial_roots_to_embedings<Algebraic_Kernel>::calc_t1(NT t0, NT t2,NT C0[3][3],NT C1[3][3],NT C2[3][3])
      {
       NT tmp_value;
       NT U11, U12, U13, U31, U32, U33;
@@ -691,8 +691,8 @@ public:
       return tmp_value;
      }
     template<class Algebraic_Kernel>
-    typename T_Polynomial_roots_to_embedings<Algebraic_Kernel>::NT
-    T_Polynomial_roots_to_embedings<Algebraic_Kernel>::calc_t2(NT t0,NT Q[5][17],NT R[3][17])
+    typename T_TLC_polynomial_roots_to_embedings<Algebraic_Kernel>::NT
+    T_TLC_polynomial_roots_to_embedings<Algebraic_Kernel>::calc_t2(NT t0,NT Q[5][17],NT R[3][17])
      {
       NT tmp_value;
       NT B0, B1, B2, A0, A1, A2, A3, A4, B2_2, B2_3;
