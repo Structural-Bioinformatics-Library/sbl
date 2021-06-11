@@ -47,7 +47,7 @@ namespace SBL
         Point CA3;
         Point C3;
   public:
-        //! @}
+
         //! \name Accessors
         //! @{
         void set_N1(Point n1){N1=n1;}
@@ -77,7 +77,7 @@ namespace SBL
         NT bond_angle[7];
         NT torsion_angle[2];
      public:
-        //! @}
+
         //! \name Accessors
         //! @{
         NT* get_bond_length(){return bond_length;}
@@ -118,11 +118,6 @@ namespace SBL
                 NT cos_xi[3], cos_eta[3], sin_xi[3], sin_eta[3];
 
         };
-
-
-
-
-
 
 
   }

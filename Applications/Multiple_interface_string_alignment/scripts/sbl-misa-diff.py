@@ -1,4 +1,4 @@
-#!/usr/bin/python33
+#!/usr/bin/python3
 import pickle
 import re
 import os
@@ -9,25 +9,24 @@ pd.options.display.float_format = '{:,.2f}'.format
 import pdb
 import sys
 
-##\sbl_add_package_main_class{Multiple_interface_string_alignment, sbl-misa-diff::Interface_comparator,
+
 ##                            Compare the interfaces of two chains.,
 ##                            The interfaces might be either computing using the Voronoi Model or directly specified by the user.
-##                       } 
 class Interface_comparator():
-    
+
     # Initialization and reading of the specification file
     ## \name Constructions
     ## @{
-    
+
     ## Default constructor
     def __init__(self, args):
         self.spec_file = args.specfile
         self.odir      = args.odir
-        
+
     ## @}
     ## \name Load Files
     ## @{
-    
+
     ## Read the spec file and infer if the interface was specified by the user or computed using the Voronoi Model
     def read_spec_file(self):
         self.chain_data = defaultdict(dict) # self.chain_data[i] = {'pdbid':..., 'chain':..., 'path_to_MISA_dir':..., 'bsa':{interface_resid : bsa}, 'interface':set([47, ...])} with i in {1,2}
@@ -65,12 +64,12 @@ class Interface_comparator():
                         else:
                             print('Line containing : \n %s \n was not understood by the parser' % line)
             #print('Specifications found :', self.chain_data)
-    
-    
+
+
     ## Extract the data if the user provides a list of residues according to the formatting described in the User Manual
     def read_interface_file(self, interface_file):
         print('Reading interface file')
-        residues_names = {} 
+        residues_names = {}
         interface       = []
         with open(interface_file, 'r') as ifile:
             lines = ifile.readlines()
@@ -89,13 +88,13 @@ class Interface_comparator():
                         if re_interface_match:
                             interface.append((' ', int(re_interface_match.group(2)), ' '))
                             residues_names[int(re_interface_match.group(2))] = re_interface_match.group(1)
-            
+
         return chain_name, set(interface), residues_names
-        
+
     ## @}
     ## \name Basic Statistics
     ## @{
-    
+
     ## Extract the data if the user provided the specification of a chain for which the MISA has been computed
     def extract_chain_data(self):
         for i in [0, 1]:
@@ -115,8 +114,8 @@ class Interface_comparator():
                     bsa = pickle.loads(bsa_file.read()) # a dic : {resid: bsa_value}
                     #print('bsa for chain %s' % str(i), bsa)
                     self.chain_data[i]['bsa'] = bsa
-                
-            
+
+
     ## Compare the number of shared versus exclusive residues as well as the corresponding BSA
     def compute_stats(self):
         print('Comparing interfaces')
@@ -124,7 +123,7 @@ class Interface_comparator():
         resid_exclusive_chain1 = self.chain_data[1]['interface'] - self.chain_data[0]['interface']
         shared_resids          = self.chain_data[0]['interface'].intersection(self.chain_data[1]['interface'])
         all_resids             = self.chain_data[0]['interface'].union(self.chain_data[1]['interface'])
-        
+
         compared_bsa           = {}
         for resid in all_resids:
             compared_bsa[resid] = ['NA','NA']
@@ -137,7 +136,7 @@ class Interface_comparator():
                     pass
         # Convert it to a Dataframe for nice output
         df_bsa = pd.DataFrame.from_dict(compared_bsa, orient='index', columns=['BSA-%s' % self.chain_data[0]['chain_name'], 'BSA-%s' % self.chain_data[1]['chain_name']])
-        
+
         compared_resnames      = {}
         for resid in all_resids:
             compared_resnames[resid] = ['NA','NA']
@@ -148,14 +147,14 @@ class Interface_comparator():
                     pass
         # Convert it to a Dataframe for nice output
         df_resnames = pd.DataFrame.from_dict(compared_resnames, orient='index', columns=['Names-%s' % self.chain_data[0]['chain_name'], 'Names-%s' % self.chain_data[1]['chain_name']])
-        
+
         df_bsa_resnames = pd.concat([df_bsa, df_resnames], axis=1)
-        
+
         # Now we filter by exclusives / shared resids
         df_bsa_resnames0       = df_bsa_resnames.loc[resid_exclusive_chain0, :].filter(like=self.chain_data[0]['chain_name'], axis=1).sort_index()
         df_bsa_resnames1       = df_bsa_resnames.loc[resid_exclusive_chain1, :].filter(like=self.chain_data[1]['chain_name'], axis=1).sort_index()
         df_bsa_resnames_shared = df_bsa_resnames.loc[shared_resids, :].sort_index()
-        
+
         with open(os.path.join(self.odir,"comparison-interface-%s-with-%s.txt" %(self.chain_data[0]['chain_name'], self.chain_data[1]['chain_name'])), 'w') as output_file:
             output_file.write('Comparison of the Buried Surface Area (BSA) and of the nature of the residues for the interface residues.\n(Missing data are denoted by "NA") \n\n')
             output_file.write('%s exclusive residues at the interface of chain %s : \n' % ( str(len(resid_exclusive_chain0)), self.chain_data[0]['chain_name']))
@@ -166,18 +165,18 @@ class Interface_comparator():
             output_file.write('\n\n')
             output_file.write('%s shared residues : \n' % str(len(shared_resids)),)
             output_file.write(df_bsa_resnames_shared.to_string())
-        
+
         print('created %s' % os.path.join(self.odir,"comparison-interface-%s-with-%s.txt" %(self.chain_data[0]['chain_name'], self.chain_data[1]['chain_name'])))
-    
-    
+
+
     ## Handle the call to the other sub functions
     def run(self):
         self.read_spec_file()
         self.extract_chain_data()
         self.compute_stats()
-        
+
     ## @}
-        
+
 # Pick the different consensus interface
 # Pick the BSA
 

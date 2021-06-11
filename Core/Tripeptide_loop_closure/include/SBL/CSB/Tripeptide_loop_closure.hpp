@@ -1,3 +1,4 @@
+
 #ifndef _TRIPEPTIDE_LOOP_CLOSURE_HPP_
 #define _TRIPEPTIDE_LOOP_CLOSURE_HPP_
 
@@ -52,7 +53,7 @@ namespace SBL
   template<class Algebraic_Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_Tripeptide_loop_closure;
   template<class Algebraic_Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_Tripeptide_constraints_to_polynomial;
   template<class Algebraic_Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_Polynomial_solver_interface;
-  template<class Algebraic_Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_Polynomial_roots_to_embedings;
+  template<class Algebraic_Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_TLC_polynomial_roots_to_embedings;
 
 
 /**
@@ -83,7 +84,7 @@ private:
       Polynomial m_poly;
       //! @}
 
-      //! @}
+
       //! \name Modifiers
       //! @{
 public:
@@ -114,7 +115,7 @@ public:
         out<<m_poly<<std::endl;
     T_Polynomial_solver_interface<AK> s;
     s(m_poly,m_roots);
-    T_Polynomial_roots_to_embedings<AK> get_ccs;
+    T_TLC_polynomial_roots_to_embedings<AK> get_ccs;
     get_ccs(tlc_constraints.get_anchors_const(),m_Contants_for_embedding,m_roots,Coordinates);
     if (verbose>0)
         for(unsigned i=0;i<Coordinates.size();i++)
@@ -144,7 +145,6 @@ public:
       typedef Molecular_coordinates_utilities MCU;
       typedef CGAL::Point_3<CGAL::Cartesian<NT>> Point;
       typedef CGAL::Vector_3<CGAL::Cartesian<NT>> Vector;
-      //! @}
       //! \name Modifiers
       //! @{
       void poly_mul1(NT u1[17], NT u2[17], int p1, int p2, NT (&u3)[17], int &p3);
@@ -180,7 +180,7 @@ public:
         typedef CGAL::Point_3<CGAL::Cartesian<NT>> Point;
         typedef CGAL::Vector_3<CGAL::Cartesian<NT>> Vector;
         typedef std::vector<Real> Roots;
-        //! @}
+
         //! \name Modifiers
         //! @{
         //! \fn void operator()(Polynomial& p,Roots &roots)
@@ -192,13 +192,13 @@ public:
     };
 
 /**
-\sbl_add_package_main_class{Tripeptide_loop_closure, T_Polynomial_roots_to_embedings,Converts polynomial roots to embeddings using values defined in T_Tripeptide_constraints_to_polynomial.,
+\sbl_add_package_main_class{Tripeptide_loop_closure, T_TLC_polynomial_roots_to_embedings,Converts polynomial roots to embeddings using values defined in T_Tripeptide_constraints_to_polynomial.,
     \details Converts polynomial roots to embeddings using values defined in T_Tripeptide_constraints_to_polynomial.
     \tparam CGAL Algebraic kernel used to specify the number types on polynomial object type used for the solver
 }
 */
     template<class Algebraic_Kernel>
-    class T_Polynomial_roots_to_embedings
+    class T_TLC_polynomial_roots_to_embedings
     {
     public:
         typedef Algebraic_Kernel  AK;
@@ -211,7 +211,7 @@ public:
         typedef CGAL::Vector_3<CGAL::Cartesian<NT>> Vector;
         typedef std::vector<Real> Roots;
         typedef std::vector<std::array<NT,27>> Solutions_embeddings;
-        //! @}
+
         //! \name Modifiers
         //! @{
         void quaternion(Vector axis, NT quarter_ang, NT (&Quaternion)[4]);
@@ -221,6 +221,8 @@ public:
         NT calc_t2(NT t0,NT Q[5][17],NT R[3][17]);
         //! \fn void operator()(const T_Tripeptide_anchors<NT> Anchors,Contants_for_embedding<NT>& Cnsts,Roots& rts,Solutions_embeddings &Coordinates)
         //! \brief Anchors sovler interface of CGAL
+        //! \tparam Number Type
+        //! \param Anchors Tripeptide anchors
         //! \param Cnsts Constants used to embedd the solution
         //! \param rts Roots container to be turned into embeddings
         //! \param Coordinates container for the cartesian embedding output
@@ -723,7 +725,7 @@ public:
      }
     template<class Algebraic_Kernel>
     void
-    T_Polynomial_roots_to_embedings<Algebraic_Kernel>::operator()(const T_Tripeptide_anchors<NT> Anchors,Contants_for_embedding<NT>& Cnsts,Roots& rts,Solutions_embeddings &Coordinates)
+    T_TLC_polynomial_roots_to_embedings<Algebraic_Kernel>::operator()(const T_Tripeptide_anchors<NT> Anchors,Contants_for_embedding<NT>& Cnsts,Roots& rts,Solutions_embeddings &Coordinates)
     {
 
             Vector ex, ey, ez, unit_ca1ca2, unit_ca3ca2, r_tmp;

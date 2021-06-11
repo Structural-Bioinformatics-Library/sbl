@@ -43,6 +43,9 @@ file(GLOB SBL_APPLICATIONS_CONFIGURED_PACKAGES RELATIVE "${CMAKE_CURRENT_SOURCE_
 
 #i################################################################################
 # Install the SBL: Documentation, Core, Applications, Models, ESBTL, Cmake
+# NB: install of binaries is set in
+#SBL_CreateSBLProgram.cmake
+#    install(TARGETS ${program_name} DESTINATION "${CMAKE_INSTALL_PREFIX}/bin" COMPONENT apps)
 #i################################################################################
 if(SBL_INSTALL)
 
@@ -58,15 +61,20 @@ if(SBL_INSTALL)
 # include -> devel, src -> doc, doc -> doc, examples ->doc, demos -> doc, python -> devel
 #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
   find_package(PythonInterp)
-  set(PYTHON_INCLUDE_PREFIX lib/python${PYTHON_VERSION_MAJOR}.${PYTHON_VERSION_MINOR})
-
+  set(PYTHON_INSTALL_PREFIX lib/python${PYTHON_VERSION_MAJOR}.${PYTHON_VERSION_MINOR}/site-packages/SBL)
+  # nb: std install /usr/local/lib64/python3.8/site-packages/ or /usr/lib64/python3.8/site-packages
+  # message("python will go into")
+  # message(${PYTHON_INSTALL_PREFIX})
   # list packages in Core
+
   file(GLOB SBL_CORE_CONFIGURED_PACKAGES RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/Core" "${CMAKE_CURRENT_SOURCE_DIR}/Core/*")
 
 
   foreach(dir ${SBL_CORE_CONFIGURED_PACKAGES})
     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/include) 
-      install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/include DESTINATION . COMPONENT devel)
+      # xfc install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/include DESTINATION . COMPONENT devel)
+      install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/include DESTINATION "${CMAKE_INSTALL_PREFIX}" COMPONENT devel)
+
     endif()
     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/src) 
       install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/src DESTINATION share/doc/SBL COMPONENT doc)
@@ -80,16 +88,14 @@ if(SBL_INSTALL)
     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/examples) 
       install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/examples DESTINATION share/doc/SBL COMPONENT doc)
     endif() 
-
      if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/demos) 
       install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/demos DESTINATION share/doc/SBL COMPONENT doc)
     endif()
-
     #  if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/tests) 
     #    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/tests DESTINATION .)
     #  endif()
-    if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/python) 
-      install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/python/SBL DESTINATION ${PYTHON_INCLUDE_PREFIX} COMPONENT devel)
+    if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/python/SBL) 
+      install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/python/SBL DESTINATION ${PYTHON_INSTALL_PREFIX} COMPONENT scripts)
     endif()
   endforeach()
 
@@ -104,7 +110,8 @@ if(SBL_INSTALL)
   # install Models
   foreach(dir ${SBL_MODELS_CONFIGURED_PACKAGES})
     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Models/${dir}/include) 
-      install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Models/${dir}/include DESTINATION . COMPONENT devel)
+      # install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Models/${dir}/include DESTINATION . COMPONENT devel)
+      install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Models/${dir}/include DESTINATION "${CMAKE_INSTALL_PREFIX}" COMPONENT devel)
       #    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Models/${dir}/include DESTINATION share/doc/SBL/examples)
     endif()
     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Models/${dir}/doc) 
@@ -140,14 +147,17 @@ if(SBL_INSTALL)
     #  endif()
   #install in python3.4
     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/python) 
-      install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/python/SBL DESTINATION ${PYTHON_INCLUDE_PREFIX} COMPONENT devel)
+      install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/python/SBL DESTINATION ${PYTHON_INSTALL_PREFIX} COMPONENT scripts)
     endif()
 
     file(GLOB SBL_PYTHON_SCRIPTS RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/scripts" "${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/scripts/*py")
     foreach(f ${SBL_PYTHON_SCRIPTS})
       # xfc: changed install(FILES into install(PROGRAMS ; added OWNER_READ GROUP_READ WORLD_READ
-      #install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/scripts/${f} DESTINATION bin PERMISSIONS OWNER_EXECUTE GROUP_EXECUTE WORLD_EXECUTE COMPONENT scripts)
-      install(PROGRAMS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/scripts/${f} DESTINATION bin PERMISSIONS OWNER_READ GROUP_READ WORLD_READ OWNER_EXECUTE GROUP_EXECUTE WORLD_EXECUTE COMPONENT scripts)
+      # xfc: changed destination from bin to ${PYTHON_INSTALL_PREFIX}
+      # install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/scripts/${f} DESTINATION bin PERMISSIONS OWNER_EXECUTE GROUP_EXECUTE WORLD_EXECUTE COMPONENT scripts)
+      # install(PROGRAMS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/scripts/${f} DESTINATION bin PERMISSIONS OWNER_READ GROUP_READ WORLD_READ OWNER_EXECUTE GROUP_EXECUTE WORLD_EXECUTE COMPONENT scripts)
+      install(PROGRAMS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/scripts/${f} DESTINATION ${PYTHON_INSTALL_PREFIX}  PERMISSIONS OWNER_READ GROUP_READ WORLD_READ OWNER_EXECUTE GROUP_EXECUTE WORLD_EXECUTE COMPONENT scripts)
+
     endforeach()
     
     # xfc-tom: CMAKE_CURRENT_SOURCE_DIR CMAKE_CURRENT_BINRARY_DIR
@@ -164,7 +174,7 @@ if(SBL_INSTALL)
   #install in python3.4
   # for cpack -devel: knows the component python belongs to devel
   if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/python) 
-    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/python/SBL DESTINATION ${PYTHON_INCLUDE_PREFIX} COMPONENT devel)
+    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/python/SBL DESTINATION ${PYTHON_INSTALL_PREFIX} COMPONENT scripts)
   endif()
 
 # Installing Third party libraries delivered with the SBL
@@ -172,8 +182,8 @@ if(SBL_INSTALL)
   #get last version of ESBTL
   file(GLOB ESBTL_VERSIONS_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR}/Third_party_libraries/ESBTL/*")
 
-  install(DIRECTORY ${ESBTL_VERSIONS_DIRECTORIES}/include DESTINATION . COMPONENT devel)
-
+  # install(DIRECTORY ${ESBTL_VERSIONS_DIRECTORIES}/include DESTINATION . COMPONENT devel)
+  install(DIRECTORY ${ESBTL_VERSIONS_DIRECTORIES}/include DESTINATION "${CMAKE_INSTALL_PREFIX}" COMPONENT devel)
 
 # Installing CMake files for developers
 #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
@@ -226,7 +236,10 @@ if(SBL_DOWNLOAD_PROGRAMS_LINUX OR SBL_DOWNLOAD_PROGRAMS_MACOS)
     #Create the make target
     add_custom_target(${application_dir} ALL DEPENDS "${CMAKE_CURRENT_BINARY_DIR}/${application_archive}")
     
-    install(DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/${application_dir}/bin DESTINATION . FILE_PERMISSIONS WORLD_READ OWNER_EXECUTE GROUP_EXECUTE WORLD_EXECUTE COMPONENT apps)
+    # install(DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/${application_dir}/bin DESTINATION . FILE_PERMISSIONS WORLD_READ OWNER_EXECUTE GROUP_EXECUTE WORLD_EXECUTE COMPONENT apps)
+    install(DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/${application_dir}/bin DESTINATION "${CMAKE_INSTALL_PREFIX}" FILE_PERMISSIONS WORLD_READ OWNER_EXECUTE GROUP_EXECUTE WORLD_EXECUTE COMPONENT apps)
+
+
   endforeach()
 endif()
 

@@ -37,7 +37,7 @@ from DB_hit_manager import *
 from SBL import HMMER_Wrapper
 import SBL
 from HMMER_Wrapper import *
-from hit_filters import *
+from FunChat_hit_filters import *
 #from progressbar import ProgressBar
 
 #map taken from the internet

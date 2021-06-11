@@ -4,8 +4,8 @@ import sys #misc system
 import os
 import pandas as pd
 import numpy as np
-import shutil #python3 3
-#import distutils.spawn #python3 2
+import shutil #python3
+#import distutils.spawn #python3
 from os.path import expanduser # Accessing environment variable
 from multiprocessing import Pool
 #from Bio.PDB import *
@@ -167,7 +167,7 @@ class Cradle_step3:
         f, spec_f, chain_f, confo_f, pdbname_f, directory_f, output_name_f = infos
         cmd_f = "-f %s --domain-labels %s --directory %s --verbose --output-prefix %s --log --load-chains %s -p3" % (f, spec_f, directory_f,output_name_f, chain_f)
         # executable
-        exe_sbl = shutil.which("sbl-bif-domainsW-atomic.exe") #python33
+        exe_sbl = shutil.which("sbl-bif-domainsW-atomic.exe") #python3
         if not exe_sbl:
             sys.exit("Exe not found")
         cmd = "%s %s" % (exe_sbl, cmd_f)

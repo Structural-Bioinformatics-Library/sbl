@@ -28,7 +28,7 @@ a metric space is the point minimizing the sum of squared distances
 
 This package provides a method to compute these quantities
 for points located on the unit circle \eql{S^1}, following
-the algorithm from  \cite cazalsyyyyfrechet .
+the algorithm from  \cite cazals2021frechet .
 
 <p><b> Definitions.</b>
 Consider \eql{n} angles \eql{ \Theta_0 = \{ \theta_1,\dots, \theta_n \}}.
@@ -87,7 +87,7 @@ blue \eql{F_5(\theta)},  In green \eql{F^{'}_5(\theta)} and in yellow
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 
-In short,  the algorithm \cite cazalsyyyyfrechet subdivides the
+In short,  the algorithm \cite cazals2021frechet subdivides the
 unit circle into interval namely circle arcs defined by data points
 and their antipodal values. This set of angles is denoted
 \eql{\Theta}.  These intervals are such that there is at most one

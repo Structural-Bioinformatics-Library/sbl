@@ -182,15 +182,15 @@ as follows:
 
 <tr><td align="left" colspan="3"><b>General: log file</b></td></tr>
 
-<tr><td>\sbl_embedded_txt{../demos/results/sbl-conf-ensemble-comparison-lrmsd__points_file_bln69_sampling__points_file_bln69_10_lowest_minima__use_exact_search__log.txt, 150}</td><td> <a HREF="../demos/results/sbl-conf-ensemble-comparison-lrmsd__points_file_bln69_sampling__points_file_bln69_10_lowest_minima__use_exact_search__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b \eql{\sblCECL} </td></tr>
+<tr><td>\sbl_embedded_txt{../demos/Conformational_ensemble_comparison/results/sbl-conf-ensemble-comparison-lrmsd__points_file_bln69_sampling__points_file_bln69_10_lowest_minima__use_exact_search__log.txt, 150}</td><td> <a HREF="../demos/Conformational_ensemble_comparison/results/sbl-conf-ensemble-comparison-lrmsd__points_file_bln69_sampling__points_file_bln69_10_lowest_minima__use_exact_search__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b \eql{\sblCECL} </td></tr>
 
 <tr><td align="left" colspan="3"><b>Module MSF analysis: Minimum spanning forest</b></td></tr>
 
-<tr><td>\sbl_embedded_txt{../demos/results/sbl-conf-ensemble-comparison-lrmsd__points_file_bln69_sampling__points_file_bln69_10_lowest_minima__use_exact_search__msf.txt, 150}</td> <td> <a HREF="../demos/results/sbl-conf-ensemble-comparison-lrmsd__points_file_bln69_sampling__points_file_bln69_10_lowest_minima__use_exact_search__msf.txt"> Conformation matches text file </a></td> <td> List of edges of the MSF with the distance between the selected conformations </td></tr>
+<tr><td>\sbl_embedded_txt{../demos/Conformational_ensemble_comparison/results/sbl-conf-ensemble-comparison-lrmsd__points_file_bln69_sampling__points_file_bln69_10_lowest_minima__use_exact_search__msf.txt, 150}</td> <td> <a HREF="../demos/Conformational_ensemble_comparison/results/sbl-conf-ensemble-comparison-lrmsd__points_file_bln69_sampling__points_file_bln69_10_lowest_minima__use_exact_search__msf.txt"> Conformation matches text file </a></td> <td> List of edges of the MSF with the distance between the selected conformations </td></tr>
 
 <tr><td align="left" colspan="3"><b>Module symmetric difference analysis: intersection and symmetric difference</b></td></tr>
 
-<tr><td>\sbl_embedded_txt{../demos/results/sbl-conf-ensemble-comparison-lrmsd__points_file_bln69_sampling__points_file_bln69_10_lowest_minima__use_exact_search__common_conformations.txt, 150}</td> <td> <a HREF="../demos/results/sbl-conf-ensemble-comparison-lrmsd__points_file_bln69_sampling__points_file_bln69_10_lowest_minima__use_exact_search__common_conformations.txt"> Conformation matches text file </a></td> <td> List the pair of indices of conformations that match </td></tr>
+<tr><td>\sbl_embedded_txt{../demos/Conformational_ensemble_comparison/results/sbl-conf-ensemble-comparison-lrmsd__points_file_bln69_sampling__points_file_bln69_10_lowest_minima__use_exact_search__common_conformations.txt, 150}</td> <td> <a HREF="../demos/Conformational_ensemble_comparison/results/sbl-conf-ensemble-comparison-lrmsd__points_file_bln69_sampling__points_file_bln69_10_lowest_minima__use_exact_search__common_conformations.txt"> Conformation matches text file </a></td> <td> List the pair of indices of conformations that match </td></tr>
 
 </table>
 <b> Output files for the runs described in section \ref  sec-cec-using-input, classified by modules -- see Fig. \ref fig-cec-workflow .</b>

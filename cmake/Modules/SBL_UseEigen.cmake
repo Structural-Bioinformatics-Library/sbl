@@ -1,6 +1,10 @@
 message(STATUS "Looking for Eigen library...")
 
-find_package(Eigen3)
+#find_package(Eigen3) # old
+#(requires 3.1.0 or greater)
+# Nb: for CGAL PCA to use CGAL::Eigen_diagonalize_traits
+find_package(Eigen3 3.1.0) 
+
 
 if(Eigen3_FOUND)
  set(Eigen_FOUND ON)
@@ -15,7 +19,6 @@ endif()
 
 
 if(NOT Eigen_FOUND)
-
   if(EXISTS $ENV{EIGEN_DIR})
      set(EIGEN_INCLUDE_DIRS $ENV{EIGEN_DIR})
      set(Eigen_FOUND ON)
