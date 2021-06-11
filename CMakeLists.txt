@@ -317,7 +317,7 @@ include(CPack)
 # Nb: ON adds all directories containing src/*cpp files
 #i################################################################################
 if ( SBL_APPLICATIONS )
-  if(SBL_APPLICATIONS STREQUAL "Core")
+  if(SBL_APPLICATIONS STREQUAL "CORE")
     file(GLOB APPLICATIONS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Core/*")
   elseif(SBL_APPLICATIONS STREQUAL "SFM")
     file(GLOB APPLICATIONS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Applications/Space_filling_model*")
