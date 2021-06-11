@@ -14,7 +14,7 @@ int main(int argc, char *argv[])
         points[i][1]=static_cast <float> (rand()) / static_cast <float> (RAND_MAX);
         points[i][2]=static_cast <float> (rand()) / static_cast <float> (RAND_MAX);
     }
-    SBL::GT::T_3D_rotation<std::vector<Eigen::Matrix<float,3,1>>::iterator,float,std::back_insert_iterator< std::vector<Eigen::Matrix<float,3,1>>>> rot;
+    SBL::GT::T_Rotation_3<std::vector<Eigen::Matrix<float,3,1>>::iterator,float,std::back_insert_iterator< std::vector<Eigen::Matrix<float,3,1>>>> rot;
     std::back_insert_iterator< std::vector<Eigen::Matrix<float,3,1>>> back (rotated_points);
     rot(points.begin(),points.end(),M_PI/2,M_PI/2,M_PI/2,back);
     for(unsigned i=0;i<points.size();i++)
