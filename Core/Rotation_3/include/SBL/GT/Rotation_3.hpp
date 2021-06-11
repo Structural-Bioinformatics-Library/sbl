@@ -21,7 +21,7 @@ namespace SBL
   {
 
   /**
-  \sbl_add_package_main_class{Rotation_3, T_3D_rotation, static 3d rotation methods.,
+  \sbl_add_package_main_class{Rotation_3, T_Rotation_3, static 3d rotation methods.,
       \details  static 3d rotation methods.
       \tparam iterator for the points in to rotate
       \tparam Matrixtype used in operations
@@ -30,10 +30,10 @@ namespace SBL
   */
         template <class Point_container_iterator,class NT,class Back_inserter>
 
-        class T_3D_rotation;
+        class T_Rotation_3;
         template <class Point_container_iterator,class NT,class Back_inserter>
 
-        class T_3D_rotation{
+        class T_Rotation_3{
         public:
             typedef Eigen::Matrix<NT,3,1> point;
             typedef Eigen::Matrix<NT,3,1> vector;
@@ -105,23 +105,23 @@ namespace SBL
         };
         template <class Point_container_iterator,class NT,class Back_inserter>
 
-        Eigen::Quaternion<NT> T_3D_rotation<Point_container_iterator, NT, Back_inserter>
+        Eigen::Quaternion<NT> T_Rotation_3<Point_container_iterator, NT, Back_inserter>
 ::get_quaternion(NT angle, vector axis)
         {
             return Eigen::AngleAxis<NT>(angle, axis);
         }
         template <class Point_container_iterator,class NT,class Back_inserter>
 
-        Eigen::AngleAxis<NT> T_3D_rotation<Point_container_iterator, NT, Back_inserter>
+        Eigen::AngleAxis<NT> T_Rotation_3<Point_container_iterator, NT, Back_inserter>
 ::get_angle_axis(Eigen::Quaternion<NT> q)
         {
             return Eigen::AngleAxis<NT>(q);
         }
         template <class Point_container_iterator,class NT,class Back_inserter>
 
-        typename T_3D_rotation<Point_container_iterator, NT, Back_inserter>
+        typename T_Rotation_3<Point_container_iterator, NT, Back_inserter>
 ::Matrix33
-       T_3D_rotation<Point_container_iterator, NT, Back_inserter>
+       T_Rotation_3<Point_container_iterator, NT, Back_inserter>
 ::get_rotation_matrix(NT angle, vector axis)
         {
             return Eigen::AngleAxis<NT>(angle, axis);
@@ -129,7 +129,7 @@ namespace SBL
 
         template <class Point_container_iterator,class NT,class Back_inserter>
 
-        void T_3D_rotation<Point_container_iterator, NT, Back_inserter>
+        void T_Rotation_3<Point_container_iterator, NT, Back_inserter>
 ::operator()(const Point_container_iterator& Points_to_rotate_begin,const Point_container_iterator& Points_to_rotate_end,
                                                                                vector Axis_of_rotation,NT angle,
                                                                                Back_inserter& Rotated_points_begin)
@@ -144,7 +144,7 @@ namespace SBL
 
         template <class Point_container_iterator,class NT,class Back_inserter>
 
-        void T_3D_rotation<Point_container_iterator, NT, Back_inserter>
+        void T_Rotation_3<Point_container_iterator, NT, Back_inserter>
 ::operator()(const Point_container_iterator& Points_to_rotate_begin,const Point_container_iterator& Points_to_rotate_end,
                                                                                point Center_of_rotation, vector Axis_of_rotation,NT angle,
                                                                                Back_inserter& Rotated_points_begin)
@@ -156,7 +156,7 @@ namespace SBL
             }
         }
         template <class Point_container_iterator,class NT,class Back_inserter>
-        void T_3D_rotation<Point_container_iterator, NT, Back_inserter>
+        void T_Rotation_3<Point_container_iterator, NT, Back_inserter>
         ::operator()(const Point_container_iterator& Points_to_rotate_begin,const Point_container_iterator& Points_to_rotate_end,
                                                                                                 point Center_of_rotation, NT angle_x, NT angle_y, NT angle_z, vector x,vector y,vector z,
                                                                                                 Back_inserter& Rotated_points_begin)
@@ -171,7 +171,7 @@ namespace SBL
             }
         }
         template <class Point_container_iterator,class NT,class Back_inserter>
-        void T_3D_rotation<Point_container_iterator, NT, Back_inserter>
+        void T_Rotation_3<Point_container_iterator, NT, Back_inserter>
         ::operator()(const Point_container_iterator& Points_to_rotate_begin,const Point_container_iterator& Points_to_rotate_end,
                                                                                                 point Center_of_rotation, NT angle_x, NT angle_y, NT angle_z,
                                                                                                 Back_inserter& Rotated_points_begin)
@@ -186,7 +186,7 @@ namespace SBL
             }
         }
         template <class Point_container_iterator,class NT,class Back_inserter>
-        void T_3D_rotation<Point_container_iterator, NT, Back_inserter>
+        void T_Rotation_3<Point_container_iterator, NT, Back_inserter>
         ::operator()(const Point_container_iterator& Points_to_rotate_begin,const Point_container_iterator& Points_to_rotate_end,
                                                                                                 NT angle_x, NT angle_y, NT angle_z, vector x,vector y,vector z,
                                                                                                 Back_inserter& Rotated_points_begin)
@@ -202,7 +202,7 @@ namespace SBL
         }
 
         template <class Point_container_iterator,class NT,class Back_inserter>
-        void T_3D_rotation<Point_container_iterator, NT, Back_inserter>
+        void T_Rotation_3<Point_container_iterator, NT, Back_inserter>
         ::operator()(const Point_container_iterator& Points_to_rotate_begin,const Point_container_iterator& Points_to_rotate_end,
                                                                                                 NT angle_x, NT angle_y, NT angle_z,
                                                                                                 Back_inserter& Rotated_points_begin)
@@ -219,7 +219,7 @@ namespace SBL
         }
         template <class Point_container_iterator,class NT,class Back_inserter>
         Eigen::Quaternion<NT>
-        T_3D_rotation<Point_container_iterator, NT, Back_inserter>::get_quaternion(NT angle_x, NT angle_y, NT angle_z)
+        T_Rotation_3<Point_container_iterator, NT, Back_inserter>::get_quaternion(NT angle_x, NT angle_y, NT angle_z)
         {
             Matrix33 R;
             R = Eigen::AngleAxisf(angle_x, Eigen::Vector3f::UnitX())
@@ -228,8 +228,8 @@ namespace SBL
             return Eigen::Quaternion<NT>(R);
         }
         template <class Point_container_iterator,class NT,class Back_inserter>
-        typename T_3D_rotation<Point_container_iterator, NT, Back_inserter>::Matrix33
-        T_3D_rotation<Point_container_iterator, NT, Back_inserter>::get_rotation_matrix(NT angle_x, NT angle_y, NT angle_z)
+        typename T_Rotation_3<Point_container_iterator, NT, Back_inserter>::Matrix33
+        T_Rotation_3<Point_container_iterator, NT, Back_inserter>::get_rotation_matrix(NT angle_x, NT angle_y, NT angle_z)
         {
             Matrix33 R;
             R = Eigen::AngleAxisf(angle_x, Eigen::Vector3f::UnitX())
@@ -239,7 +239,7 @@ namespace SBL
         }
         template <class Point_container_iterator,class NT,class Back_inserter>
         Eigen::AngleAxis<NT>
-        T_3D_rotation<Point_container_iterator, NT, Back_inserter>::get_angle_axis(NT angle_x, NT angle_y, NT angle_z)
+        T_Rotation_3<Point_container_iterator, NT, Back_inserter>::get_angle_axis(NT angle_x, NT angle_y, NT angle_z)
         {
             Matrix33 R;
             R = Eigen::AngleAxisf(angle_x, Eigen::Vector3f::UnitX())
@@ -249,7 +249,7 @@ namespace SBL
         }
         template <class Point_container_iterator,class NT,class Back_inserter>
         Eigen::Quaternion<NT>
-        T_3D_rotation<Point_container_iterator, NT, Back_inserter>::get_quaternion(NT angle_x, NT angle_y, NT angle_z,vector x,vector y ,vector z)
+        T_Rotation_3<Point_container_iterator, NT, Back_inserter>::get_quaternion(NT angle_x, NT angle_y, NT angle_z,vector x,vector y ,vector z)
         {
             Matrix33 R;
             R = Eigen::AngleAxisf(angle_x, x)
@@ -258,8 +258,8 @@ namespace SBL
             return Eigen::Quaternion<NT>(R);
         }
         template <class Point_container_iterator,class NT,class Back_inserter>
-        typename T_3D_rotation<Point_container_iterator, NT, Back_inserter>::Matrix33
-        T_3D_rotation<Point_container_iterator, NT, Back_inserter>::get_rotation_matrix(NT angle_x, NT angle_y, NT angle_z,vector x,vector y ,vector z)
+        typename T_Rotation_3<Point_container_iterator, NT, Back_inserter>::Matrix33
+        T_Rotation_3<Point_container_iterator, NT, Back_inserter>::get_rotation_matrix(NT angle_x, NT angle_y, NT angle_z,vector x,vector y ,vector z)
         {
             Matrix33 R;
             R = Eigen::AngleAxisf(angle_x, x)
@@ -269,7 +269,7 @@ namespace SBL
         }
         template <class Point_container_iterator,class NT,class Back_inserter>
         Eigen::AngleAxis<NT>
-        T_3D_rotation<Point_container_iterator, NT, Back_inserter>::get_angle_axis(NT angle_x, NT angle_y, NT angle_z,vector x,vector y ,vector z)
+        T_Rotation_3<Point_container_iterator, NT, Back_inserter>::get_angle_axis(NT angle_x, NT angle_y, NT angle_z,vector x,vector y ,vector z)
         {
             Matrix33 R;
             R = Eigen::AngleAxisf(angle_x, x)
