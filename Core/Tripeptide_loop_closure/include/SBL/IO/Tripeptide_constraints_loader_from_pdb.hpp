@@ -56,7 +56,7 @@ namespace SBL
             typedef SBL::Models::T_Atom_with_hierarchical_info_traits<>                               Particle_traits;
             typedef SBL::CSB::T_Particle_info_for_proteins<Particle_traits>                           Particle_info;
             typedef SBL::CSB::T_Particle_info_traits<Particle_info>                                   Particle_info_traits;
-            typedef SBL::CSB::Tripeptide_loop_closure_utilities TLCU;
+            typedef SBL::CSB::Molecular_coordinates_utilities MCU;
 
             typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info>                           Covalent_structure;
             typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<Covalent_structure> Covalent_structure_builder;
@@ -126,7 +126,7 @@ namespace SBL
               get_loop_solutions get_soltns;
               //! [loading]
               int buffer_res_index=0;
-              bool missing_anchor=false;
+              //bool missing_anchor=false;
               std::vector<Point> P0(9);
               //Alocate space for constraints
               NT bond_angles[7],bond_length[6],torsion_angles[2];
@@ -187,11 +187,11 @@ namespace SBL
                   }
                   for(unsigned i=0;i<7;i++)
                   {
-                      m_bond_angles[i]=TLCU::get_bond_angle_ordered_vectors(P0[i+1]-P0[i],P0[i+2]-P0[i+1]);
+                      m_bond_angles[i]=MCU::get_bond_angle_ordered_vectors(P0[i+1]-P0[i],P0[i+2]-P0[i+1]);
                   }
                   for(unsigned i=0;i<2;i++)
                   {
-                      m_torsion_angles[i]=TLCU::get_torsion_angle(P0[i*3+2]-P0[i*3+1],P0[i*3+3]-P0[i*3+2],P0[i*3+4]-P0[i*3+3]);
+                      m_torsion_angles[i]=MCU::get_torsion_angle(P0[i*3+2]-P0[i*3+1],P0[i*3+3]-P0[i*3+2],P0[i*3+4]-P0[i*3+3]);
                   }
               }
               else if(m_standard_or_not)
@@ -285,11 +285,11 @@ namespace SBL
               constraints.get_anchors().set_CA3(m_P0[7]);
               constraints.get_anchors().set_C3(m_P0[8]);
               for(unsigned i=0;i<6;i++)
-                  constraints.get_b_len()[i]=m_bond_length[i];
+                  constraints.get_bond_length()[i]=m_bond_length[i];
                 for(unsigned i=0;i<7;i++)
-                  constraints.get_b_ang()[i]=m_bond_angles[i];
+                  constraints.get_bond_angle()[i]=m_bond_angles[i];
                 for(unsigned i=0;i<2;i++)
-                  constraints.get_t_ang()[i]=m_torsion_angles[i];
+                  constraints.get_torsion_angle()[i]=m_torsion_angles[i];
               return constraints;
         }
   }
