@@ -38,7 +38,7 @@ namespace SBL
             typedef Eigen::Matrix<NT,3,1> point;
             typedef Eigen::Matrix<NT,3,1> vector;
             typedef Eigen::Matrix<NT, 3, 3> Matrix33;
-            //! @}
+
             //! \name Static functions
             //! @{
       public:
