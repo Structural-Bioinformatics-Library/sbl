@@ -1,0 +1,81 @@
+/**
+\sbl_new_GT_package{Rotation_3, F. Cazals and T.O'Donnell, Here you should put an abstract of your package}
+*/
+
+/**
+\sbl_start_package_user_manual{Rotation_3}
+
+\sbl_add_logo_legend{Rotation_3}
+
+\sbl_add_authors{F. Cazals and T.O'Donnell}
+
+\tableofcontents
+
+
+\section sec-Rotation3-intro Introduction
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+
+There are several ways to define and parameterize 3D rotations, see e.g.
+<a HREF="https://en.wikipedia.org/wiki/Rotation_formalisms_in_three_dimensions"> Wiki/rotation in 3D</a>
+and  <a HREF="https://en.wikipedia.org/wiki/Rotation_matrix"> Wiki/rotation matrix</a> :
+
+\li Euler angles: the rotation is decomposed into three simpler rotations
+\li Angle-axis: the rotation is parameterized by a rotation around
+  an arbitrary axis. (Nb: the set of all rotations is typically   referred to as the \eql{\pi}-ball.)
+\li Matrices representing the special orthogonal group SO(3).
+\li Quaternions, which generalize complex numbers in 3D.
+
+This package provides various parameterization of rotations using these formalisms, using low level classes from
+<a HREF="https://eigen.tuxfamily.org/dox/"> Eigen</a>.
+
+
+\section sec-Rotation3-algos Algorithms
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\section sec-Rotation3-exples Implementation and functionalities
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The reader is referred to \cite altmann2005rotations as well as 
+<a HREF="https://en.wikipedia.org/wiki/Rotation_formalisms_in_three_dimensions"> rotations 3D formalism</a>
+and <a HREF="https://en.wikipedia.org/wiki/Rotation_matrix"> rotation matrix</a> .
+
+We also note in passing that there exist various metrics between 3D
+rotation, see \cite larochelle2007distance and \cite huynh2009metrics .
+
+
+\section sec-Rotation3-design-classes Design and classes
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+3D Rotations are performed on points trough a single overloaded functor
+templated by a number type: SBL::GT::T\_Rotation\_3
+
+This class takes in as input from one to three angular radii values
+followed by the same number of orthogonal axes around which the
+corresponding rotations are applied. If no axes are given the unity
+vectors x y and z are used by default(in this order). Varying
+representations of 3 dimensional rotation can be obtained through methods
+of SBL::GT::T\_Rotation\_3:
+
+
+\li Quaternions (Eigen::Quaternion<NT>)
+\li Angle and axis(Eigen::AngleAxis<NT>)
+\li 3D rotation matrix(Eigen::Matrix<NT,3,3>)
+
+
+The functor operator needs an iterator input for points and an
+iterative output to apply the rotation directly. Finally if on
+top of all the previous parameters a center of rotation is
+supplied then the points will be centered before rotation is applied.
+
+
+\section sec-Rotation3-advanced Examples
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The following examples shows how to rotate a set of randomly drawn 3D points:
+
+\include "Rotation_3/example_rotation_3.cpp"
+
+\sbl_end_package_user_manual{Rotation_3}
+*/
