@@ -42,63 +42,63 @@ namespace SBL
             //! \name Static functions
             //! @{
       public:
-            //! \fn void operator()(const Point_container_iterator& Points_to_rotate_begin,const Point_container_iterator& Points_to_rotate_end,Matrixtype Axis_of_rotation,NT angle,const Back_inserter& Rotated_points_begin)
+            //! \fn void operator()(const Point_container_iterator& Points_to_rotate_begin,const Point_container_iterator& Points_to_rotate_end, vector Axis_of_rotation,NT angle, Back_inserter& Rotated_points_begin)
             //! \brief Rotates points around axis by a specified angle
             void operator()(const Point_container_iterator& Points_to_rotate_begin,const Point_container_iterator& Points_to_rotate_end,
                                                                                    vector Axis_of_rotation,NT angle,
                                                                                    Back_inserter& Rotated_points_begin);
 
-            //! \fn void operator()(const Point_container_iterator& Points_to_rotate_begin,const Point_container_iterator& Points_to_rotate_end,Matrixtype Center_of_rotation,Matrixtype Axis_of_rotation,NT angle,const Back_inserter& Rotated_points_begin)
+            //! \fn void operator()(const Point_container_iterator& Points_to_rotate_begin,const Point_container_iterator& Points_to_rotate_end, point Center_of_rotation,vector Axis_of_rotation,NT angle, Back_inserter& Rotated_points_begin)
             //! \brief Centers and Rotates points around axis by a specified angle
             void operator()(const Point_container_iterator& Points_to_rotate_begin,const Point_container_iterator& Points_to_rotate_end,
                                                                                    point Center_of_rotation,vector Axis_of_rotation,NT angle,
                                                                                    Back_inserter& Rotated_points_begin);
-            //! \fn void operator()(const Point_container_iterator& Points_to_rotate_begin,const Point_container_iterator& Points_to_rotate_end,Matrixtype Center_of_rotation, NT angle_x, NT angle_y, NT angle_z, Matrixtype x,Matrixtype y,Matrixtype z,const Back_inserter& Rotated_points_begin)
+            //! \fn void operator()(const Point_container_iterator& Points_to_rotate_begin,const Point_container_iterator& Points_to_rotate_end, point Center_of_rotation, NT angle_x, NT angle_y, NT angle_z, vector x,vector y,vector z, Back_inserter& Rotated_points_begin)
             //! \brief Centers and Rotates points around 3 specied orthogonal axes
             void operator()(const Point_container_iterator& Points_to_rotate_begin,const Point_container_iterator& Points_to_rotate_end,
                                       point Center_of_rotation, NT angle_x, NT angle_y, NT angle_z, vector x,vector y,vector z,
                                       Back_inserter& Rotated_points_begin);
-            //! \fn void operator()(const Point_container_iterator& Points_to_rotate_begin,const Point_container_iterator& Points_to_rotate_end,Matrixtype Center_of_rotation, NT angle_x, NT angle_y, NT angle_z,const Back_inserter& Rotated_points_begin)
+            //! \fn void operator()(const Point_container_iterator& Points_to_rotate_begin,const Point_container_iterator& Points_to_rotate_end, point Center_of_rotation, NT angle_x, NT angle_y, NT angle_z, Back_inserter& Rotated_points_begin)
             //! \brief Centers and Rotates points around  x y z unity axes
             void operator()(const Point_container_iterator& Points_to_rotate_begin,const Point_container_iterator& Points_to_rotate_end,
                                       point Center_of_rotation, NT angle_x, NT angle_y, NT angle_z,
                                       Back_inserter& Rotated_points_begin);
-            //! \fn void operator()(const Point_container_iterator& Points_to_rotate_begin,const Point_container_iterator& Points_to_rotate_end, NT angle_x, NT angle_y, NT angle_z,const Back_inserter& Rotated_points_begin)
+            //! \fn void operator()(const Point_container_iterator& Points_to_rotate_begin,const Point_container_iterator& Points_to_rotate_end, NT angle_x, NT angle_y, NT angle_z, Back_inserter& Rotated_points_begin)
             //! \brief Rotates points around x y z unity axes
             void operator()(const Point_container_iterator& Points_to_rotate_begin,const Point_container_iterator& Points_to_rotate_end,
                                        NT angle_x, NT angle_y, NT angle_z,
                                       Back_inserter& Rotated_points_begin);
-            //! \fn void operator()(const Point_container_iterator& Points_to_rotate_begin,const Point_container_iterator& Points_to_rotate_end, NT angle_x, NT angle_y, NT angle_z, Matrixtype x,Matrixtype y,Matrixtype z,const Back_inserter& Rotated_points_begin)
+            //! \fn void operator()(const Point_container_iterator& Points_to_rotate_begin,const Point_container_iterator& Points_to_rotate_end,NT angle_x, NT angle_y, NT angle_z, vector x,vector y,vector z,Back_inserter& Rotated_points_begin)
             //! \brief Rotates points around 3 specfied orthogonal axes
             void operator()(const Point_container_iterator& Points_to_rotate_begin,const Point_container_iterator& Points_to_rotate_end,
                                       NT angle_x, NT angle_y, NT angle_z, vector x,vector y,vector z,
                                       Back_inserter& Rotated_points_begin);
-            //! \fn static Eigen::Quaternion<NT> Rotation_3(NT angle,vector axis)
+            //! \fn Eigen::Quaternion<NT> get_quaternion(NT angle,vector axis)
             //! \brief get quaternions from angle and axis
             Eigen::Quaternion<NT> get_quaternion(NT angle,vector axis);
-            //! \fn static Matrix33 get_rotationmatrix(NT angle, vector axis)
+            //! \fn Matrix33 get_rotation_matrix(NT angle, vector axis)
             //! \brief get rotation matrix from angle and axis
             Matrix33 get_rotation_matrix(NT angle, vector axis);
-            //! \fn static Matrix33 get_rotationmatrix(NT angle, vector axis)
-            //! \brief get rotation matrix from angle and axis
+            //! \fn Eigen::AngleAxis<NT> get_angle_axis(Eigen::Quaternion<NT> q)
+            //! \brief get rotation as angle axis
             Eigen::AngleAxis<NT> get_angle_axis(Eigen::Quaternion<NT> q);
-            //! \fn static Eigen::Quaternion<NT> Rotation_3(NT angle,vector axis)
+            //! \fn Eigen::Quaternion<NT> get_quaternion(NT angle_x, NT angle_y, NT angle_z)
             //! \brief get quaternions from angle and axis
             Eigen::Quaternion<NT> get_quaternion(NT angle_x, NT angle_y, NT angle_z);
-            //! \fn static Matrix33 get_rotationmatrix(NT angle, vector axis)
+            //! \fn Matrix33 get_rotation_matrix(NT angle_x, NT angle_y, NT angle_z)
             //! \brief get rotation matrix from angle and axis
             Matrix33 get_rotation_matrix(NT angle_x, NT angle_y, NT angle_z);
-            //! \fn static Matrix33 get_rotationmatrix(NT angle, vector axis)
-            //! \brief get rotation matrix from angle and axis
+            //! \fn Eigen::AngleAxis<NT> get_angle_axis(NT angle_x, NT angle_y, NT angle_z)
+            //! \brief get rotation as angle axis
             Eigen::AngleAxis<NT> get_angle_axis(NT angle_x, NT angle_y, NT angle_z);
-            //! \fn static Eigen::Quaternion<NT> Rotation_3(NT angle,vector axis)
+            //! \fn Eigen::Quaternion<NT> get_quaternion(NT angle_x, NT angle_y, NT angle_z,vector x,vector y,vector z)
             //! \brief get quaternions from angle and axis
             Eigen::Quaternion<NT> get_quaternion(NT angle_x, NT angle_y, NT angle_z,vector x,vector y,vector z);
-            //! \fn static Matrix33 get_rotationmatrix(NT angle, vector axis)
+            //! \fn Matrix33 get_rotation_matrix(NT angle_x, NT angle_y, NT angle_z,vector x,vector y,vector z)
             //! \brief get rotation matrix from angle and axis
             Matrix33 get_rotation_matrix(NT angle_x, NT angle_y, NT angle_z,vector x,vector y,vector z);
-            //! \fn static Matrix33 get_rotationmatrix(NT angle, vector axis)
-            //! \brief get rotation matrix from angle and axis
+            //! \fn Eigen::AngleAxis<NT> get_angle_axis(NT angle_x, NT angle_y, NT angle_z,vector x,vector y,vector z)
+            //! \brief get rotation as angle axis
             Eigen::AngleAxis<NT> get_angle_axis(NT angle_x, NT angle_y, NT angle_z,vector x,vector y,vector z);
 
             //! @}
