@@ -69,7 +69,6 @@ namespace SBL
     /**
        \sbl_add_package_main_class{Molecular_distances, T_Least_RMSD_cartesian,
        Model of Distances for defining distance between two conformations,
-
        \details
 
        NT: should be (double\, float\, or even complex)

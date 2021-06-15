@@ -30,7 +30,7 @@ ideally find proteins with the same function.
 These questions are especially challenging when the sequences
 associated with the structures provided have low sequence identity --
 say < 20%.  Our solution to this problem uses the identification of
-structurally conserved motifs, see \cite cazals2018multiscale
+structurally conserved motifs, see \cite cazalsyyyymultiscale
 and  \sbl_ref_package{Structural_motifs}.
 
 <p> In a nutshell, given two proteins, a <em> structural motif</em>
@@ -89,8 +89,8 @@ We build \eql{\calR}, the set of all \sbl_eql{\lrmsd} ratios.
 
 
 \sbl_begin{definition}
-Consider a structure \eql{i \in S} together with a \eql{\lrmsd} ratio \eql{r \in
-\calR}. The parameterized consensus sequence \eql{\pconsSeq{i}{r}} is defined as the sequence
+Consider a structure \eql{i \in S} together with a \eql{\lrmsd} ratio \eql{r \in \calR}. 
+The parameterized consensus sequence \eql{\pconsSeq{i}{r}} is defined as the sequence
 of this structure, into which every amino-acid position not involved
 in any motif with \sbl_eql{\lrmsd} ratio less then \eql{r} is replaced by a gap.
 The set of all parameterized consensus sequences is denoted \eql{\pconsSeq}.
@@ -99,7 +99,8 @@ The set of all parameterized consensus sequences is denoted \eql{\pconsSeq}.
 \sbl_begin_fig{pcs_explained.png, Motifs and PCS for the Rift Valley Fever virus class II fusion protein, fig-pcs, 600}
 
 <b>a)</b>
-The structure of the Rift Valley Fever virus class II fusion protein. Residues that belong to a motif which have a \eql{\lrmsd}} ratio \eql{r \leq 0.8} are displayed as red spheres.
+The structure of the Rift Valley Fever virus class II fusion protein. Residues that belong to a motif 
+which have a \eql{\lrmsd} ratio \eql{r \leq 0.8} are displayed as red spheres.
 
 <b>b)</b>
 The sequence associated to the structure on the left. Residues that belong to a motif which have a \eql{\lrmsd} ratio \eql{r \leq 0.8} are highlighted in red.
@@ -284,7 +285,7 @@ per domain (note that the previous step must have been run using domain specific
 <tr><td>File Name </td> <td> Description </td> </tr>
 
 <tr><td><a
-HREF="../demos/results/sbl-structural-motifs-chains-kpax-pdb-pdb-fileDFV-1OK8-pdb-fileSFV-1RER/sbl-structural-motifs-chains-kpax__persistent_motifs.xml">
+HREF="../demos/FunChat/results/sbl-structural-motifs-chains-kpax-pdb-pdb-fileDFV-1OK8-pdb-fileSFV-1RER/sbl-structural-motifs-chains-kpax__persistent_motifs.xml">
 XML file </a></td> <td> An .xml file containing the results of a rigid blocks run between two structures (PDB accession codes: 1OK8 and 1RER). The script should be directed to a folder containing all such comparisons. </td></tr>
 
 <tr><td><a HREF="../demos/data/sequences.fasta"> FASTA file </a></td> <td> A
@@ -307,19 +308,19 @@ previously computed HMM </td></tr>
 
 <tr><td>File Name </td> <td> Description </td> </tr>
 <tr><td><a
-HREF="../demos/results/hmm_results/sbl-FunChaT-all_hits.txt">
+HREF="../demos/FunChat/results/hmm_results/sbl-FunChaT-all_hits.txt">
 Plain text file </a></td> <td> An .txt dump containing the list of accession codes
 obtained upon querying UniprotKB with the HMM. </td></tr>
 
-<tr><td><a HREF="../demos/results/hmm_results/sbl-FunChaT-filtered_hits_cII.txt"> Plain text file </a></td> <td> A
+<tr><td><a HREF="../demos/FunChat/results/hmm_results/sbl-FunChaT-filtered_hits_cII.txt"> Plain text file </a></td> <td> A
 .txt dump containing the list of FILTERED accession codes upon querying
 UniprotKB with the HMM. </td></tr>
 
-<tr><td><a HREF="../demos/results/hmm_results/SFV-1RER_DFV-1OK8_TBEV-1URZ.fasta"> Fasta file </a></td> <td> A .fasta file containing the sequences used to perform the MSA. </td></tr>
+<tr><td><a HREF="../demos/FunChat/results/hmm_results/SFV-1RER_DFV-1OK8_TBEV-1URZ.fasta"> Fasta file </a></td> <td> A .fasta file containing the sequences used to perform the MSA. </td></tr>
 
-<tr><td><a HREF="../demos/results/hmm_results/SFV-1RER_DFV-1OK8_TBEV-1URZ.aln"> Alignment </a></td> <td> A .aln file containing the Clustal alignment used to build the HMM. </td></tr>
+<tr><td><a HREF="../demos/FunChat/results/hmm_results/SFV-1RER_DFV-1OK8_TBEV-1URZ.aln"> Alignment </a></td> <td> A .aln file containing the Clustal alignment used to build the HMM. </td></tr>
 
-<tr><td><a HREF="../demos/results/hmm_results/SFV-1RER_DFV-1OK8_TBEV-1URZ.hmm"> HMM </a></td> <td> A file containing the built HMM. </td></tr>
+<tr><td><a HREF="../demos/FunChat/results/hmm_results/SFV-1RER_DFV-1OK8_TBEV-1URZ.hmm"> HMM </a></td> <td> A file containing the built HMM. </td></tr>
 
 </table>
 <b> Output files for the run described in section \ref sec-FunChaT-using-input-step-one .</b>

@@ -3,13 +3,18 @@
 *~
 tmp
 
-#CMake and Build
-build
-CMakeCache.txt
-cmake_install.cmake
-Makefile
-CMakeFiles
+#CMake and build: I am keeping one visible file to see the status with git status
+#CMakeCache.txt
+#build
+#cmake_install.cmake
+#Makefile
+#CMakeFiles
 
 #Compiled files
 *.exe
 *.pyc
+tags
+**/.vscode/*
+Applications/Genetrank/demos/test*
+Applications/Genetrank/python/BioGRID.ppin
+Applications/Genetrank/python/MINT.ppin

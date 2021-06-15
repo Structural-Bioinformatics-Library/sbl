@@ -106,7 +106,7 @@ namespace SBL
 	
       };//end class Function
 
-      //! @}
+
       //! \name Attributes
       //! @{
 

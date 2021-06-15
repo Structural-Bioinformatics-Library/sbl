@@ -80,6 +80,8 @@ namespace SBL
       typedef typename std::vector<Seed_type>::iterator     Seed_iterator;
 
     private:
+      //! \name Attributes
+      //! @{
 
       //! The seeds
       std::vector<Seed_type> m_seeds;

@@ -1,4 +1,4 @@
-#!/usr/bin/python
+#!/usr/bin/python3
 
 """
 This script compiles the notebooks of input packages, and can either
@@ -37,8 +37,8 @@ class Notebook_manager:
     def __init__(self, options):
         self.options = options
         self.sbl  = SBL.get_env_or_die("SBL_DIR")
-        #self.ipython = "ipython3"
-        self.ipython = "jupyter"
+        #self.ipython3 = "ipython3"
+        self.ipython3 = "jupyter"
 
         # a list of pairs
         # [('/user/fcazals/home/projects/proj-soft/sbl/Applications/Structural_motifs', 'Structural_motifs')]
@@ -80,7 +80,7 @@ class Notebook_manager:
     def make_html_file(self, package, name):
         # print("Generating html file %s/demos/%s.html" % (package, name))
         # cmd = "%s nbconvert --to=html --ExecutePreprocessor.enabled=True %s/demos/%s.ipynb" % \
-        #     (self.ipython, package, name)
+        #     (self.ipython3, package, name)
         # os.system(cmd)
         # if os.path.exists("%s/demos/%s.html" % (package, name)):
         #     return "%s/demos/%s.html" % (package, name)
@@ -89,7 +89,7 @@ class Notebook_manager:
 
         print("Generating html file %s/demos/%s.html" % (package, name))
         os.chdir( ("%s/demos" % package) )
-        cmd = "%s nbconvert --to=html --ExecutePreprocessor.enabled=True %s.ipynb" % (self.ipython, name)
+        cmd = "%s nbconvert --to=html --ExecutePreprocessor.enabled=True %s.ipynb" % (self.ipython3, name)
         if self.options.timeout:
             cmd += " --ExecutePreprocessor.timeout=%d " %  int(self.options.timeout)
 
@@ -152,7 +152,7 @@ class Notebook_manager:
             cmd += "%s " % line.rstrip()
         cmd += " -o jupyter-all.html"
         os.system(cmd)
-        print cmd
+        print(cmd)
 
     def join_all_notebooks(self):
         # use ipynb files -- not a good idea since files are too large
@@ -168,7 +168,7 @@ class Notebook_manager:
             cmd += "%s " % line.rstrip()
         cmd += " -o jupyter-all.html"
         os.system(cmd)
-        print cmd
+        print(cmd)
 
     def run(self):
 

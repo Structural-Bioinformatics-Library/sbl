@@ -76,25 +76,17 @@ template <class Traits>
 class T_Conformational_ensemble_analysis_workflow;
 
 /**
-   \sbl_add_package_main_class{Conformational_ensemble_analysis, T_Conformational_ensemble_analysis_workflow, 
+   \sbl_add_package_main_class{Conformational_ensemble_analysis,T_Conformational_ensemble_analysis_workflow, 
     Generic workflow of \sbl_ref_package{Conformational_ensemble_analysis} for reading the command line options of the applications and running the calculations.,  
-
     \details This workflow instantiates one loader and five modules:
 
     \li T_Conformational_ensemble_analysis_workflow::Conformations_loader : loads the input conformations from a given file.
-
     \li T_Conformational_ensemble_analysis_workflow::Sampling_diversity_module (optional): runs analysis over the diversity of the conformation ensemble.
-
     \li T_Conformational_ensemble_analysis_workflow::Pairwise_distances_module (optional): computes all pairwise distances ofthe input conformaitonal ensemble.
-
     \li T_Conformational_ensemble_analysis_workflow::NNG_module (optional): builds the NNG of the input conformations.
-
     \li T_Conformational_ensemble_analysis_workflow::MST_module (optional): computes the MST of the NNG.
-
     \li T_Conformational_ensemble_analysis_workflow::MTB_analyzer_module (optional): runs persistence based analysis on the NNG elevated by a density function.
-
     \tparam Traits Traits class defining the types used in the applications of \sbl_ref_package{Conformational_ensemble_analysis} (see T_Conformational_ensemble_analysis_traits).  
-
    }
 */
 template <class Traits> 

@@ -64,8 +64,9 @@ namespace SBL
     template <class ModuleTraits, class GraphBuilder> class T_Filtration_graph_module;
 
     /**
-       \sbl_add_module{Structural_motifs, T_Filtration_graph_module,
+       \sbl_add_module{Structural_motifs,T_Filtration_graph_module,
        Module building the so called incremental residue contact map of a set of particles.,
+       Module building the so called incremental residue contact map of a set of particles
        \details
 
        \tparam ModuleTraits Traits class defining the types T_Alpha_complex_of_molecular_model_module::Alpha_complex and T_Alpha_complex_of_molecular_model_module::Particles_container.

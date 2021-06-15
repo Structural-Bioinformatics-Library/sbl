@@ -78,9 +78,9 @@ namespace SBL
     template <class ModuleTraits, class ExactNT> class T_Union_of_balls_boundary_3_module;
 
     /**
-       \sbl_add_module{Union_of_balls_boundary_3, T_Union_of_balls_boundary_3_module,
+       \sbl_add_module{Union_of_balls_boundary_3,T_Union_of_balls_boundary_3_module,
        Module building the boundary of the union of input 3D balls.,
-
+       Module building the boundary of the union of input 3D balls
        \details The boundary of the union of balls\, which consists of
       spherical polygons bounded by circle arcs themselves bounded by
       points\, is represented using the <a

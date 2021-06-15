@@ -128,7 +128,8 @@ namespace SBL
 #endif
 
       //Attributes
-
+      //! \name Attributes
+      //! @{
     private:
 
       //Parameters

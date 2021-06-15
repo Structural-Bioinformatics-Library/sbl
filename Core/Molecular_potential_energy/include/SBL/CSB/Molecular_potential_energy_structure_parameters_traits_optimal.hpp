@@ -60,8 +60,7 @@ namespace SBL
     {
     public:
 
-      typedef typename CovalentStructureBase::Particle_info 
- Particle_info;
+      typedef typename CovalentStructureBase::Particle_info Particle_info;
       
       typedef SBL::CSB::T_Molecular_covalent_structure_optimal<Particle_info> Covalent_structure;
 
@@ -118,7 +117,8 @@ namespace SBL
 	      particle_parameters_map[i1] = index;
 	    }
 	    C_opti.set_non_bonded_parameters_index(C.get_model_position(*it), particle_parameters_map[i1]);	      
-	    C_opti.get_particles()[C.get_model_position(*it)] = C.get_graph()[*it];
+            C_opti.get_particles()[C.get_model_position(*it)] = C.get_graph()[*it];
+            C_opti.get_info_map().insert(std::make_pair(C.get_graph()[*it],C.get_model_position(*it)));
 	  }
 
 	  //fill 1_4,1_3 and 1_2 arrays
@@ -305,7 +305,13 @@ namespace SBL
 	    torsion_rep.number_of_periods = PotentialEnergyParametersBase::get_torsion_angle_number_of_periods(C,b);
 
 	    C_opti.get_proper_angles().push_back(torsion_rep);
-	    
+            std::size_t map_index_1 = torsion_rep.atom_1*C.get_number_of_embedded_particles()*C.get_number_of_embedded_particles()*C.get_number_of_embedded_particles()
+                    + torsion_rep.atom_2*C.get_number_of_embedded_particles()*C.get_number_of_embedded_particles()
+                    + torsion_rep.atom_3*C.get_number_of_embedded_particles()
+                    + torsion_rep.atom_4;
+            C_opti.get_bonds_to_proper_angle_map().insert(std::make_pair(map_index_1, torsion_rep));
+            //No miror for torsion angle: signs depends on order?
+
 	  }
 
 	  //improper angles
@@ -352,6 +358,11 @@ namespace SBL
 	    torsion_rep.number_of_periods = 1;
 
 	    C_opti.get_improper_angles().push_back(torsion_rep);
+            std::size_t map_index_1 = torsion_rep.atom_1*C.get_number_of_embedded_particles()*C.get_number_of_embedded_particles()*C.get_number_of_embedded_particles()
+                    + torsion_rep.atom_2*C.get_number_of_embedded_particles()*C.get_number_of_embedded_particles()
+                    + torsion_rep.atom_3*C.get_number_of_embedded_particles()
+                    + torsion_rep.atom_4;
+            C_opti.get_bonds_to_improper_angle_map().insert(std::make_pair(map_index_1, torsion_rep));
 	  }
 
 

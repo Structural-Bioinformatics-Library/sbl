@@ -71,12 +71,11 @@ namespace SBL
 {
   namespace CSB
   {
+    // Alignment derived with the kpax method
+    template <class StructureType>    class T_Kpax;
 
-    template <class StructureType>
-    class T_Kpax;
-
-    template <class StructureType>
-    class T_Identity_alignment_iterative;
+    // Identity alignment
+    template <class StructureType>    class T_Identity_alignment_iterative;
 
     struct G_Score_computer
     {
@@ -92,7 +91,7 @@ namespace SBL
         double exponent = squared_distance / (4 * this->s_sigma_pose * this->s_sigma_pose);
         return std::exp(-exponent);
       }
-    };
+    };//end struct G_Score_computer
 
     double G_Score_computer::s_sigma_pose = 1.4;
 
@@ -122,7 +121,7 @@ namespace SBL
 
       inline T_Kpax() : Base() {};
 
-    };
+    };//end class T_Kpax
 
     //Identity iterative alignment
     template <class StructureType>
@@ -135,15 +134,13 @@ namespace SBL
       typedef T_Identity_alignment_iterative<Structure_type>                                         Self;
 
       typedef T_Seeder_basic<Structure_type>                                                         Seeder;
-      typedef T_Iterative_aligner_identity<Structure_type,
-                                           Seeder,
-                                           G_Score_computer>                                         Base;
+      typedef T_Iterative_aligner_identity<Structure_type, Seeder, G_Score_computer>                 Base;
 
     public:
 
       inline T_Identity_alignment_iterative() : Base() {};
 
-    };
+    };//end class T_Identity_alignment_iterative
 
   }//end namespace CSB
 }//end namespace SBL

@@ -6,9 +6,9 @@
 
 typedef SBL::Models::T_Atom_with_hierarchical_info_and_annotations_traits<>    Particle_traits;
 
-typedef T_Local_structural_comparison_kpax_traits<Particle_traits>           Traits;
+typedef T_Local_structural_comparison_kpax_traits<Particle_traits>           Kpax_Traits;
 
-typedef T_Local_structural_comparison_workflow<Traits>                         Workflow;
+typedef T_Local_structural_comparison_workflow<Kpax_Traits>                         Workflow;
 
 int main(int argc, char *argv[])
 {

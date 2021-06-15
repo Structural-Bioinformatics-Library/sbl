@@ -625,9 +625,9 @@ namespace SBL
           // auto map2 = get_torsion_angle_force_constants(C,b);
           //auto it1 = get_equilibrium_torsion_angles(C,b)->begin();
           auto it2 = get_torsion_angle_force_constants(C,b)->begin();
-          unsigned j = 0;
+          int j = 0;
           for(auto it1 = get_equilibrium_torsion_angles(C,b)->begin(); it1!= get_equilibrium_torsion_angles(C,b)->end(); it1++,it2++,j++){
-	    if(j == i){
+              if(j == i){
                   return std::tuple<unsigned,typename UnitSystemTraits::Angle_quantity,typename UnitSystemTraits::Molar_energy_quantity>{it1->first,it1->second,it2->second};
               }
           }

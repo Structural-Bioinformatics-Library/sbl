@@ -192,7 +192,6 @@ namespace SBL
       //! Data type representing a conformation used in the lRMSD computation (constructor takes (dimension, begin_coordinates, end_coordinates)).
       typedef typename CGAL::Cartesian_d<FT>::Point_d                           Conformation;
       
-      //! @}
       //! \name Constructors
       //! @{
 

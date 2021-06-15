@@ -84,6 +84,8 @@ namespace SBL
       typedef typename Canonized_residue::Point_3           Point_3;
 
     private:
+      //! \name Attributes
+      //! @{
 
       //! Should we use the spatial score (D. Ritchie suggests turning it off for structures larger than 180 residues)
       bool m_spatial_on;

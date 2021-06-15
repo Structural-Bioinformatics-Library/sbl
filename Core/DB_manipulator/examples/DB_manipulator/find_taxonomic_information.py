@@ -1,4 +1,4 @@
-#! /usr/bin/python
+#! /usr/bin/python3
 
 # Example code for the DB_manipulators package.
 # Parses an input file and returns the species to the corresponding accession codes
@@ -32,4 +32,4 @@ else:
         taxid = uni.get_ncbi_taxid(accession)
         name = ncbi.get_name(taxid)
         rank = ncbi.get_rank(taxid)
-        print "Prot: %s, Rank: %s, Name: %s" % (accession, rank, name)
+        print("Prot: %s, Rank: %s, Name: %s" % (accession, rank, name))

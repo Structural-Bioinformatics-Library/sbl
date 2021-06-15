@@ -82,7 +82,6 @@ http://eigen.tuxfamily.org/dox/TutorialCore.html#TutorialCoreSimpleExampleFixedS
 #include <eigen3/Eigen/SVD> // SVD for least squares problem
 #endif
 
-
 namespace SBL
 {
 
@@ -450,9 +449,10 @@ namespace SBL
 	  std::cout << "Sign for determinant of W*V^t:" << CGAL::sign((W*V.transpose()).determinant()) << "\n";
 	  std::cout << "Singular values:" <<  s << "\n" << std::flush;
 	  
-	  std::cout << "Matrix X:" << X;
-	  std::cout << "Matrix Y:" << Y << std::flush;
-	  assert(0);
+	  std::cout << "Centered 3xN matrix X:\n" << X << std::flush;
+	  std::cout << "\nCentered3xN  matrix Y:\n" << Y << std::flush;
+
+	  assert(0);//debug
 	}
       }
       assert(CGAL::sign(C.determinant()) != CGAL::ZERO);

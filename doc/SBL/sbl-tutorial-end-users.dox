@@ -59,17 +59,17 @@ programs in a shell using the completion.
 
 \li Second, the name after <em>sbl-</em> corresponds to the generic
 name of the application: all the programs starting with this same
-prefix solve the same problem. For example \latex{\vorlumeET} and
-\latex{\vorlumeEP} compute the surface area and the volume of the
+prefix solve the same problem. For example \latex{\sblvorlumetxt} and
+\latex{\sblvorlumepdb} compute the surface area and the volume of the
 input.
 
 \li Third, the suffix indicates for which C++ model (intuitively: data
 type, see \ref sbl-models for more details) the program is made for.
 For example,  <em>-txt</em> for a list of 3D balls in a plain text
 file, or <em>-pdb</em> for a molecule in a PDB file). For example, the
-program \latex{\intervorEABW} computes the interfaces between two
+program \latex{\sblintervorabw} computes the interfaces between two
 partners mediated by water molecules (ABW) where the input is a family
-of atoms (atomic), while the program \latex{\intervorEIGAGW} computes
+of atoms (atomic), while the program \latex{\sblintervorigagw} computes
 the interfaces found in antibody-antigen complex mediated by water
 molecules (IGAgW) where the input is a family of atoms (atomic).
 
@@ -106,7 +106,7 @@ explained in the section \ref end-user-tuto-applis-post-graphviz, the
 user gets an image containing the graph of the workflow of the
 program. For example, generating the JPEG image file
 example_workflow.jpg from the workflow dot file of the program
-\latex{vorlumeEP} is done as follows -- see Fig. \ref
+\latex{sblvorlumepdb} is done as follows -- see Fig. \ref
 fig-example-vorlume-workflow for the output graph:
 
 \verbatim
@@ -162,6 +162,85 @@ the time (at a millisecond scale) of the execution of the program.
 
 
 
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\section  end-user-tuto-data (Bio-)molecules: data and format
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+
+\subsection end-user-tuto-data-biomolecules Biomolecules and the PDB format
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+Quoting the <a
+HREF="http://www.rcsb.org/pdb/static.do?p=file_formats/pdb/index.html">
+PDB</a>, <em> 
+&laquo;
+the PDB format provides a standard representation for
+macromolecular structure data derived from X-ray diffraction and NMR
+studies
+&raquo;
+</em>.  
+
+See full details at <a
+HREF="http://www.wwpdb.org/documentation/file-format.php"> Protein
+Data Bank Contents Guide </a>, or an executive summary to <a
+HREF="http://pdb101.rcsb.org/learn/guide-to-understanding-pdb-data/dealing-with-coordinates">
+deal with coordinates.</a>
+
+One difficulty with PDB files is the lack of topological information,
+that is chemical bonds between the atoms whose coordinates are
+listed. For proteins, this is not a real issue since the topology of
+amino-acids and peptide bonds is known. The situation for other
+molecules is different, as explained below.
+
+
+\subsection end-user-tuto-data-beyond Beyond the PDB format
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+There is a vast array of molecular formats, and a reference conversion
+tool is <a HREF="http://openbabel.org/wiki/Main_Page"> Open babel</a>.
+
+The focus of the SBL being on biomolecules rather than chemicals, the
+<a HREF="https://en.wikipedia.org/wiki/Chemical_table_file"> MOL
+format </a> is used despite a number of <a
+HREF="http://molmatinf.com/whynotmolsdf.html"> shortcomings</a>.
+
+A precise specification of MOL can be found <a
+HREF="http://infochim.u-strasbg.fr/recherche/Download/Fragmentor/MOL_SDF.pdf">
+here</a>.
+
+
+<p><b>Creating molecules with the pymol builder.</b>
+A very convenient strategy to create molecules consists in using the
+builder from Pymol.
+
+<p><b>Creating molecules using JSME and Jmol.</b>
+Another simple strategy to create 3D molecular models of simple molecules
+operates in two steps. (One can for example follow the following <a
+HREF="https://www.youtube.com/watch?v=HVpfDNoPe-s"> tutorial</a>.)
+
+<ul> <li> First, the <a HREF="http://peter-ertl.com/jsme/"> JSME
+editor</a> can be used to design the topology of the molecule.  A 3D
+model can then be exported in MOL file format (mouse right click).
+</li>
+
+<li> Second, the model can be copy-pasted and then edited into a 3D
+molecular viewer / editor such as <a
+HREF="http://wiki.jmol.org/index.php/Main_Page"> Jmol</a>.  Within
+jmol, hydrogen atoms can be added and the structure minimized, and
+finally exported into the MOL format.
+
+Note also that the File > Get Mol functionality of jmol allows one to
+pull molecules, as retrieved by the <a
+HREF="https://pubchem.ncbi.nlm.nih.gov/search/search.cgi"> PubChem
+structure search engine</a> or as resolved by the <a
+HREF="https://cactus.nci.nih.gov/chemical/structure"> NCI/NIH chemical
+structure resolver</a>. As an example, one may download
+aspirine or caffeine !
+
+\sbl_comment{NB: to install jmol under fedora: dnf install jmol.noarch jmol-doc.noarch}
+
+
 \section end-user-tuto-applis-post-process Post-processing and Analysis of Results
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
@@ -186,7 +265,7 @@ For a detailed description of the package and a presentation of the
 
 The output XML files of the \SBL programs may have complicated
 hierarchies, and / or large numbers of tags. For example, the program
-\latex{\vorlumeEP} outputs an XML file listing the volumei n a per-atom
+\latex{\sblvorlumepdb} outputs an XML file listing the volumei n a per-atom
 base: for a molecule with thousands of atoms, each atom being
 annotated with tens of properties, the output XML file will be heavy
 to read.

@@ -249,7 +249,7 @@ namespace SBL
 
       typedef T_Bicolor_interface_oserialization<BicolorInterface> Self;
 
-      //! @}
+
       //! \name Attributes
       //! @{
 
@@ -304,7 +304,7 @@ namespace SBL
 
       typedef T_Mediated_interface_oserialization<MediatedInterface> Self;
 
-      //! @}
+
       //! \name Attributes
       //! @{
 
@@ -359,7 +359,7 @@ namespace SBL
 
       typedef T_Tricolor_interface_oserialization<TricolorInterface> Self;
 
-      //! @}
+
       //! \name Attributes
       //! @{
 

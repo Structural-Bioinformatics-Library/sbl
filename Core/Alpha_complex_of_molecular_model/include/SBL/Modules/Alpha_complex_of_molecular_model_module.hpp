@@ -74,7 +74,7 @@ namespace SBL
     /**
        \sbl_add_module{Alpha_complex_of_molecular_model, T_Alpha_complex_of_molecular_model_module,
        Module building the alpha-complex of an input set of particles.,
-
+       Module building the alpha-complex of an input set of particles.
        \details It is designed such that the input can be either a
        collection of 3D spheres representing the particles\, or a
        collection of particles with the type derived from

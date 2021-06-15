@@ -191,7 +191,8 @@ namespace SBL
 						   Distance_for_moveset> Moveset_interpolation;
 
       //Attributes
-
+      //! \name Attributes
+      //! @{
     private:
 
       //Input

@@ -202,7 +202,7 @@ namespace SBL
 
       };
 
-      //! @}
+
       //! \name Attributes
       //! @{
 

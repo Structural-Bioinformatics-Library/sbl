@@ -93,8 +93,8 @@ namespace SBL
       //! System's label that can be either a partner, a mediator or a extra label.
       typedef typename MolecularSystemLabelsTraits::Label               Label;
 
-      //! @}
-      //! \internal
+
+
       //! \name Public Structures
       //! @{
 
@@ -120,10 +120,7 @@ namespace SBL
       //! \brief Simple functor returning the label associated to a vertex of the forest.
       class Get_label_of_vertex;
 
-      //! @}
-      //! \internal
-      //! \name Internal Public Types
-      //! @{
+
 
     public:
       

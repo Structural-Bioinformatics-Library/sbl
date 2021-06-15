@@ -108,7 +108,7 @@ namespace SBL
       //Residue pairs of the first structure ordered according to their distance difference score
       typedef std::vector<std::pair<double, Residue_pair> >                            Ordered_residue_pairs;
 
-      //! @}
+
       //! \name Attributes
       //! @{
 

@@ -85,7 +85,8 @@ namespace SBL
       typedef typename Distance::FT                                                    FT;
       
       //Attributes
-
+      //! \name Attributes
+      //! @{
     private:
   
       //Input type: the conformational ensemble

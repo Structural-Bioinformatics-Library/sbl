@@ -127,9 +127,9 @@ namespace SBL
 
 
     /**
-       \sbl_add_package_internal_class{Space_filling_model_coarse_graining, T_Space_filling_model_outer_approximation_module,
+       \sbl_add_package_internal_class{Space_filling_model_coarse_graining,T_Space_filling_model_outer_approximation_module,
        Module building the outer approximation of a set of particles from an inner approximation.,
-
+       Module building the outer approximation of a set of particles from an inner approximation
        \details It uses the algorithm described in
        T_Space_filling_model_coarse_graining_outer_cover for building
        the outer approximation.  

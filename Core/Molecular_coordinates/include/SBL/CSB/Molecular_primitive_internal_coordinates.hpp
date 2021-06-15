@@ -126,7 +126,7 @@ namespace SBL
 
       typedef CGAL::Sign                                                                                   Isomerism_type;
       
-      //! @}
+
       //! \name Attributes
       //! @{
 

@@ -117,7 +117,7 @@ private:
   //! Computation of surface area and volume of a set of 3D balls.
   typedef SBL::GT::T_Union_of_balls_surface_volume_3<AlphaComplex3, SK>                   Union_of_balls_surface_volume_3;
 
-  //! @}
+
   //! \name Constructors
   //! @{
 
