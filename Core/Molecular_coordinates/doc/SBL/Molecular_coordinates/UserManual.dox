@@ -7,7 +7,7 @@
 
 \sbl_add_logo_legend{Molecular_coordinates}
 
-\sbl_add_authors{F. Cazals and T. Dreyfus}
+\sbl_add_authors{F. Cazals and T. Dreyfus and  T. O'Donnell}
 
 \tableofcontents
 
@@ -369,16 +369,63 @@ structures) with all primitive internal coordinates for :
 
 \subsection mol-coords-ictocc-algo Algorithm
 
+<p><b> Overview.</b>
 To convert internal coordinates into Cartesian coordinates, we use the
-\snnerf algorithm \cite parsons2005practical . The operation which
-consists of computing the Cartesian coordinates of one atom is called
-the<em>embedding</em> step. 
+\latex{\snnerf} algorithm \cite parsons2005practical . 
 
-Consider a connected molecular structure. The algorithm \latex{\snnerf} first
-embeds three atoms/particles, and proceeds with the remaining ones.
+The operation which consists of computing the Cartesian coordinates of
+one atom is called the <em>embedding</em>  step.  This operation requires a
+<em>context</em>, that is 3 atoms already embedded, with respect to which
+the new atom is positioned.
+
+Given the embedding operator, the algorithm \latex{\snnerf} consists of an
+initialization to define the first context, followed-up by the
+iterative embedding of the remaining atoms.
+
+
+<p><b> Embedding an atom given a context.</b>
+Given a set of points \eql{A_i} with \eql{i\in\{1,2,3,4\}} with known
+embeddings for the first three and the relative position of the
+fourth (\eql{d_3,\theta_2,\tau_1}) (Fig. \ref fig-nerf-embedding), the aim is to embed
+\eql{A_4}. The first operation consists of placing \eql{A_4^*} as follows:
+
+
+\f{equation}{
+A_4^*=(d_3cos(\theta_2),d_3cos(\tau_1)sin(\theta_2),d_3sin(\tau_1)sin(\theta_2))
+\f}
+
+Then \eql{A_4} is obtained using a translation and a rotation:
+
+\f{equation}{
+A_4=RA_4^*+A_3
+\f}
+
+Given that 
+
+\eql{\hat{A}_{2-3}=\frac{A_2A_3}{|A_2A_3|}} and 
+\eql{\hat{n}=\frac{A_{1}A_{2}\times\hat{A}_{2-3}}{|A_{1}A_{2}\times\hat{A}_{2-3}|}} 
+
+we obtain \eql{R}:
+\f{equation}{
+R=[\hat{A}_{2-3},\hat{n}\times\hat{A}_{2-3},\hat{n}]
+\f}
+
+
+\anchor fig-nerf-embedding
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/Cartesian-embedding-SN-NERF-v3.png" height="300"/>
+</td></tr>
+<tr><td class="caption"> 
+<b> Cartesian embedding of a point given a context defined by three points/atoms. </b>
+</td></tr>
+</table>
+</center>
+
 
 <p><b>Initialization.</b>
-The first step consists of embedding three particles connected in a
+The initialization consists of embedding three particles connected in a
 path, using two distances and an angle in an arbitrary Cartesian
 reference frame. In our case (Fig. \ref fig-from-ic-to-cc):
 
