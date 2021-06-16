@@ -93,8 +93,7 @@ Equivalently, one can directly use the rpm facility:
 \endverbatim
 
 <p><b> Installing the packages.</b>
-To install the packages in the std location encoded within the packages (see above), one uses dnf. Note
-that his requires the superuser privileges:
+To install the packages in the std location encoded within the packages (see above), one uses dnf:
 \verbatim
 dnf install sbl-1.4.2233-Linux-apps.rpm
 dnf install sbl-1.4.2233-Linux-scripts.rpm
