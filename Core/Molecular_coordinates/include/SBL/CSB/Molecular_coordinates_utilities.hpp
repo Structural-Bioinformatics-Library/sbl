@@ -38,7 +38,7 @@ namespace SBL
             typedef CGAL::Point_3<CGAL::Cartesian<double>> Point_d;
             typedef CGAL::Vector_3<CGAL::Cartesian<double>> Vector_d;
 
-            //! @}
+
             //! \name Static functions
             //! @{
             //!
