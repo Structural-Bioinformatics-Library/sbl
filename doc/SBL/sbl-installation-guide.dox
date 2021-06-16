@@ -24,7 +24,7 @@ There are three modes to use the \SBL:
 \section install-rpm Installation using package managers
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-The SBL is compiled and packages using cmake/cpack, which makes it especially portable on various
+The SBL is compiled and packaged using cmake/cpack, which makes it especially portable on various
 operating systems:
 
 \li Linux  environments (Fedora, Ubuntu, CentOS, etc)
@@ -40,13 +40,12 @@ to create various packages:
 \li sbl-VERSIONNUMBER-devel: hpp files for developers
 
 
-todo: relocate
 
-\sbl_begin{remark}
-Packages (rpm) are currently provided for Linux Fedora.
-Packages for other Linux distributions as well as MacOS will be delivered in the Fall of 2021.
-Currently, the recommended solution is to install a virtual machine under Fedora, or to compile
-the SBL upon cloning it, as explained below.
+\sbl_begin{remark} Packages (RPMs) are currently provided for Linux
+Fedora.  Packages for other Linux distributions as well as MacOS will
+be delivered in the Fall of 2021.  Currently, the recommended solution
+is to install a virtual machine under Fedora to enjoy the RPMs, or to
+compile the SBL upon cloning it, as explained below.  
 \sbl_end{remark}
 
 
@@ -59,11 +58,16 @@ In the following, we explain how to install executables and python
 scripts using the package managers of Linux Fedora, that is rpm (for
 low level operations) and dnf (for higher level operations).
 
+For the sake of exposure,
+we consider utilities (executables and scripts) provided in the
+
+<a HREF="https://sbl.inria.fr/doc/Multiple_interface_string_alignment-user-manual.html"> Multiple Interface String Alignment</a> package.
+
 <p><b> Querying the packages.</b>
 Upon getting the rpm, one can query them so as to list the resources provided:
 \verbatim
-dnf repoquery -l sbl-1.4.2233-Linux-apps.rpm
-dnf repoquery -l sbl-1.4.2233-Linux-scripts.rpm
+> dnf repoquery -l sbl-1.4.2233-Linux-apps.rpm
+> dnf repoquery -l sbl-1.4.2233-Linux-scripts.rpm
 \endverbatim
 
 With a focus on a specific package, one can narrow down the search  to resources beloging
@@ -71,7 +75,7 @@ to this package. For example, for the
 <a HREF="https://sbl.inria.fr/doc/Multiple_interface_string_alignment-user-manual.html">  MISA package</a> :
 
 \verbatim
-dnf repoquery -l sbl-1.4.2233-Linux-scripts.rpm|grep -i misa
+> dnf repoquery -l sbl-1.4.2233-Linux-scripts.rpm|grep -i misa
 Last metadata expiration check: 2:44:37 ago on Wed 16 Jun 2021 11:44:59 AM CEST.
 /usr/lib/python3.8/site-packages/SBL/SBL/Colored_MISA.py
 /usr/lib/python3.8/site-packages/SBL/SBL/MISA_ColorEngines.py
@@ -83,7 +87,7 @@ Last metadata expiration check: 2:44:37 ago on Wed 16 Jun 2021 11:44:59 AM CEST.
 
 Equivalently, one can directly use the rpm facility:
 \verbatim
-[root@mouflage20 build]# rpm -ql sbl-1.4.2233-Linux-scripts.rpm|grep -i misa
+> rpm -ql sbl-1.4.2233-Linux-scripts.rpm|grep -i misa
 /usr/lib/python3.8/site-packages/SBL/SBL/Colored_MISA.py
 /usr/lib/python3.8/site-packages/SBL/SBL/MISA_ColorEngines.py
 /usr/lib/python3.8/site-packages/SBL/sbl-misa-bsa.py
@@ -95,29 +99,28 @@ Equivalently, one can directly use the rpm facility:
 <p><b> Installing the packages.</b>
 To install the packages in the std location encoded within the packages (see above), one uses dnf:
 \verbatim
-dnf install sbl-1.4.2233-Linux-apps.rpm
-dnf install sbl-1.4.2233-Linux-scripts.rpm
+> dnf install sbl-1.4.2233-Linux-apps.rpm
+> dnf install sbl-1.4.2233-Linux-scripts.rpm
 \endverbatim
 
 
 To relocate the packages and install them in a local directory -- say in one's home directory, 
 one uses rpm. For example:
 \verbatim
-
-rpm -i sbl-1.4.2233-Linux-apps.rpm     --prefix=/home/fcazals/projects/proj-soft/sbl-install/
-rpm -i sbl-1.4.2233-Linux-scripts.rpm --prefix=/home/fcazals/projects/proj-soft/sbl-install/
+> rpm -i sbl-1.4.2233-Linux-apps.rpm     --prefix=/home/fcazals/projects/proj-soft/sbl-install/
+> rpm -i sbl-1.4.2233-Linux-scripts.rpm --prefix=/home/fcazals/projects/proj-soft/sbl-install/
 \endverbatim
 
 Upon performing the installation, one checks the packages are in place:
 \verbatim
-dnf list| grep  sbl-
+> dnf list| grep  sbl-
 sbl-apps.x86_64                                                            1.4.2233-1                                                       @@commandline                
 sbl-scripts.x86_64                                                         1.4.2233-1                                                       @@commandline           
 \endverbatim
 
 <p><b> Removing the packages.</b> Proceed as follows
 \verbatim
-dnf remove sbl-apps.x86_64 sbl-scripts.x86_64
+> dnf remove sbl-apps.x86_64 sbl-scripts.x86_64
 \endverbatim
 
 
@@ -377,11 +380,6 @@ from the class SBL::Models::T_XTC_file_loader
  the library is installed in a non-standard location, the GROMACS_DIR
  environment variable needs to point to the root directory of the
  library.
-
-
-
-Toto
-
 
 
 
