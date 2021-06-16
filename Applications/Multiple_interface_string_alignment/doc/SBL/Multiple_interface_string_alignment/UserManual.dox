@@ -502,7 +502,6 @@ The analysis provided by the previous scripts involve the following seven steps:
 This packages has the following dependencies:
 
 <p><b> Packages from the SBL.</b>
-
 \li  Computing Voronoi interfaces: package \sbl_ref_package{Space_filling_model_interface};
 executable: \latex{\sblintervorabw} .
 
@@ -547,7 +546,6 @@ dnf install dssp.x86_64
 <a HREF="https://biopython.org/wiki/The_Biopython_Structural_Bioinformatics_FAQ"> Biophython</a>
 
 Biophython is also easily installed using pip/pip3:
-
 \verbatim
 pip3 install biopython  
 \endverbatim
