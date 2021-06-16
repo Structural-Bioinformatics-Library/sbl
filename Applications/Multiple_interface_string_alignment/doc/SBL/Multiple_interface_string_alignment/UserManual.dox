@@ -518,6 +518,14 @@ executable: \latex{\codecx{sbl-lrmsd-for-pdb-pair.exe}} .
 \li  Parsing XML files to collect interface atoms: package \sbl_ref_package{PALSE}
 
 
+There are currently two options to install these packages:
+
+\li Users under Linux Fedora: RPM packages are provided as indicated in the section 
+<a HREF="https://sbl.inria.fr/doc/sbl-installation-guide.html"> Installation using package managers</a>
+
+\li All users: compiling the SBL as indicated concisely below,
+or at  <a HREF="https://sbl.inria.fr/doc/sbl-installation-guide.html"> Using the SBL: compilation and installation</a>
+
 <p><b> Other packages.</b>
 
 \li Dictionary of secondary structures, DSSP \cite kabsch1983dictionary :
@@ -529,10 +537,24 @@ The program mkdssp used is described
 <a HREF="https://github.com/cmbi/hssp/releases"> source code.</a>
 executable: \latex{\codecx{mkdssp}}
 
+DSSP is provided by package managers. For example, it is easily installed as follows under Fedora
+\verbatim
+dnf install dssp.x86_64  
+\endverbatim
+
+
 \li Parsing PDB files, recovering SSE information: Biopython Structural Bioinformatics
 <a HREF="https://biopython.org/wiki/The_Biopython_Structural_Bioinformatics_FAQ"> Biophython</a>
 
+Biophython is also easily installed using pip/pip3:
+
+\verbatim
+pip3 install biopython  
+\endverbatim
+
+
 \li Computing  Multi Sequence Alignment:  <a HREF="http://www.clustal.org/omega"> ClustalOmega </a> \cite sievers2011fast
+
 
 \subsection sec-sblmisadiff-install Installation
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}

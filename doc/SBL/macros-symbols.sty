@@ -43,9 +43,14 @@
 
 \newcommand{\oom}{{\em OOM}\xspace}
 
-\newcommand{\atilde}{\tilde{a}}
-\newcommand{\ptilde}{\tilde{p}}
-\newcommand{\qtilde}{\tilde{q}}
+%% \newcommand{\atilde}{\tilde{a}}
+%% \newcommand{\ptilde}{\tilde{p}}
+%% \newcommand{\qtilde}{\tilde{q}}
+
+\NewDocumentCommand\atilde{g}{\IfNoValueTF{#1}{\tilde{a}}{\tilde{a_{#1}}}}
+\NewDocumentCommand\ptilde{g}{\IfNoValueTF{#1}{\tilde{p}}{\tilde{p_{#1}}}}
+\NewDocumentCommand\qtilde{g}{\IfNoValueTF{#1}{\tilde{q}}{\tilde{q_{#1}}}}
+
 
 \newcommand{\ovlt}[1]{\overline{\text{#1}}}
 %\newcommand{\ovl}[1]{\overline{\text{#1}}}
@@ -98,6 +103,8 @@
 
 %% sec:Misc math functions
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand{\lowerb}[1]{\underline{#1}}
+\newcommand{\upperb}[1]{\overline{#1}}
 
 \newcommand{\sign}[1]{\text{sign}({#1})}
 \newcommand{\size}[1]{\lvert #1 \rvert}
@@ -303,6 +310,7 @@
 %\newcommand{\mattrans}[1]{{#1}^{\mathsf{T}}}
 \newcommand{\mattrans}[1]{{#1}^{\mathsf{T}}}
 \newcommand{\transpose}[1]{{#1}^{\mathsf{T}}}
+\newcommand{\orthocomp}[1]{{#1}^{\perp}} % orthogonal complement
 %\newcommand{\transp}   [1]{{#1}^{\mathsf{T}}}
 \newcommand{\determinant}[1]{ \mathsf{|} #1  \mathsf{|} }
 
@@ -640,7 +648,12 @@
 \newcommand{\JSDe}{Jensen-Shannon\xspace}
 \newcommand{\KLDe}{Kullbak-Leibler\xspace}
 
-\newcommand{\KLD}[2]{ KL(#1, #2)}
+%%\newcommand{\KLD}[2]{ KL(#1, #2)}
+\newcommand{\divKL}[2]{D_{\mathrm{KL}}\left({#1} \Vert {#2}\right)}
+\newcommand{\divJS}[2]{D_{\mathrm{JS}}\left({#1} \Vert {#2}\right)}
+
+%%\newcommand{\Hel}[2]{ H(#1, #2)}
+\newcommand{\divHel}[2]{D_{\mathrm{Hel}}\left({#1} \Vert {#2}\right)}
 
 %% sec:Statistics
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -958,12 +971,14 @@ $\bullet$ \Hnot: {#1}\hfill $\bullet$ \Halt: {#2}
 \newcommand{\prositeprof}{\codecx{Prosite profiles}}
 \newcommand{\muscle}{\codecx{MUSCLE}}
 \newcommand{\clustalomega}{\codecx{Clustal-Omega}}
+\newcommand{\dssp}{\codecx{DSSP}}
 
 \newcommand{\hmmer}{\codecx{HMMER}}
 \newcommand{\hhsuite}{\codecx{HHsuite}}
 \newcommand{\hhpred}{\codecx{HHpred}}
 \newcommand{\phoebius}{\codecx{Phoebius}}
 
+\newcommand{\snnerf}{\codecx{SN-NeRF}}
 
 %% sec:Indexed letters
 %% pij wij and stuff
