@@ -1,5 +1,5 @@
 /**
-\sbl_new_CSB_package{Molecular_coordinates, F. Cazals and T. Dreyfus, Conversion between coordinate systems for a molecule}
+\sbl_new_CSB_package{Molecular_coordinates, F. Cazals and T. Dreyfus and T. O'Donnell, Conversion between coordinate systems for a molecule}
 */
 
 /**
@@ -103,7 +103,7 @@ Consider the fluoroethylene from
 Fig. \ref fig-internal-coords-examples (D).  It is easily seen that there
 are 5 bond lengths, 6 valence angles, 4 dihedral angles. For the
 latter, observe that once one has fixed the \sbl_eql{C=C} bond, one can form 4
-tuples (whence four dihedral angles) by taking the cartesian products
+tuples (whence four dihedral angles) by taking the Cartesian products
 of the groups of atoms bonded to the two carbons.
 Thus, \sbl_eql{\numic = 15}. But since  \sbl_eql{\numdof = 3\times 6 -6 = 12},
 it turns out that the 15 internal coordinates have three redundancies.
@@ -227,18 +227,18 @@ SN-NeFR method.
 \subsection mol-coords-prereq-wilson The Wilson B matrix
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-Displacements in internal and cartesian coordinates are related
+Displacements in internal and Cartesian coordinates are related
 by the so-called B matrix. To define it, consider:
 <ul>
 <li> \sbl_eql{q}: \sbl_eql{n\times 1} vector of internal coordinates. </li>
 
-<li> \sbl_eql{X}: \sbl_eql{\numcc \times 1} vector of cartesian coordinates.</li>
+<li> \sbl_eql{X}: \sbl_eql{\numcc \times 1} vector of Cartesian coordinates.</li>
 </ul>
 
 Following \cite schlegel2003exploring , \cite hratchian2005finding and the references therein, we define:
 \sbl_begin{definition}
 The Wilson \sbl_eql{B} matrix is the \sbl_eql{n\times \numcc} matrix defined as the
-Jacobian of the transformation converting cartesian coordinates into
+Jacobian of the transformation converting Cartesian coordinates into
 internal coordinates, that is, denoting
 \sbl_eql{d} the differential used in multivariate calculus:
 \f$
@@ -287,7 +287,7 @@ Following the spirit of natural internals, yet with much simpler
 generation algorithms, <b>delocalized internal coordinates</b> were
 finally proposed \cite baker1996generation .
 In a nutshell, these coordinates, which stem for a linear
-transformation between redundant internal coordinates and cartesian
+transformation between redundant internal coordinates and Cartesian
 coordinates, are characterized as follows:
 <ul>
 <li> they form a complete and non redundant set of \sbl_eql{\numdof} internal coordinates,</li>
@@ -316,7 +316,7 @@ coordinates are generated as follows:
 <li> valence angles: one iterates over the pairs of consecutive edges of the graph.</li>
 
 <li> proper dihedral angles: one iterates over the edges \sbl_eql{e=(a,b)} of the
-  graph; for each edge, one takes the cartesian products of the particles
+  graph; for each edge, one takes the Cartesian products of the particles
   bonded to a and b, and generate a dihedral angle for each such
   pair. See for example the four dihedral angles in example
   \ref exple-ic-fluoroethylene .</li>
@@ -329,7 +329,7 @@ The primitive internal coordinates are computed using the class
 SBL::CSB::T_Molecular_primitive_internal_coordinates
 \<\sbl_tparam{ConformationType}, \sbl_tparam{CovalentStructure}\>,
 where \sbl_tparam{ConformationType} represents a conformation with
-cartesian coordinates as defined in the package
+Cartesian coordinates as defined in the package
 \sbl_ref_package{ConformationTraits}, and
 \sbl_tparam{CovalentStructure} represents a covalent structure as
 defined in the package
@@ -361,6 +361,106 @@ structures) with all primitive internal coordinates for :
 \li valence angles : SBL::CSB::T_Molecular_primitive_internal_coordinates::get_bond_angles ,
 
 \li dihedral angles : SBL::CSB::T_Molecular_primitive_internal_coordinates::get_dihedral_angles .
+
+
+\section mol-coords-ictocc Embedding: from internal coordinates to Cartesian coordinates
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+\subsection mol-coords-ictocc-algo Algorithm
+
+To convert internal coordinates into Cartesian coordinates, we use the
+\snnerf algorithm \cite parsons2005practical . The operation which
+consists of computing the Cartesian coordinates of one atom is called
+the<em>embedding</em> step. 
+
+Consider a connected molecular structure. The algorithm \latex{\snnerf} first
+embeds three atoms/particles, and proceeds with the remaining ones.
+
+<p><b>Initialization.</b>
+The first step consists of embedding three particles connected in a
+path, using two distances and an angle in an arbitrary Cartesian
+reference frame. In our case (Fig. \ref fig-from-ic-to-cc):
+
+\li \eql{A_1(0,0,0)}
+\li \eql{A_2(0,0,d_1)}
+\li \eql{A_3(0,sin(\theta_1)*d_2,d_1-cos(\theta_1)*d_2)}
+
+
+<b>Iterative embedding of the remaining particles.</b>
+The embedding of the remaining particles in the coordinate system
+defined by the first three  is computed while performing a
+traversal of the molecular covalent graph.  To describe the algorithm,
+we use the notion of <em>context</em>, namely three connected atoms which
+have already been embedded, and with respect to which the new particle
+is positioned.
+
+The traversal is performed using two stacks: one corresponding to the
+points to be embedded next; the second one refers to the contexts (one for each
+atom to be embedded).
+
+Note that the initialization makes it possible to stack all the
+neighbors of the first three atoms -- their context is defined by
+these three atoms.
+
+Then, the algorithm proceeds iteratively as follows:
+
+\li The particle on the top of the stack is popped, and is embedded using
+its context.  The particles linked to it by an edge in the covalent
+graph and not already visited are stacked, together with their
+context.
+
+\li Each time an embedded particle is stacked it is tagged to avoid
+  processing twice.
+
+The process terminates when the stacks are empty.
+
+\anchor fig-from-ic-to-cc
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/nerf-ic-to-cc-embedding.png" height="300"/>
+</td></tr>
+<tr><td class="caption"> 
+<b> Conversion from internal to Cartesian coordinates. </b>
+In  this illustration the graph is traversed from left to right and each
+  colored particle is embedded using the previous three as context and
+  the three internal coordinates with the same color.
+</td></tr>
+</table>
+</center>
+
+
+\sbl_begin{remark}
+For graphs with multiple connected components (c.c.), the process is
+iterated for each c.c.
+\sbl_end{remark}
+
+
+\sbl_begin{remark}
+A mathematically equivalent algorithm to \latex{\snnerf} has been developed
+called pNeRF to allow for parallel computing in the embedding of a
+single molecule \cite alquraishi2019parallelized .
+\sbl_end{remark}
+
+
+\subsection mol-coords-ictocc-impl Implementation
+
+<p><b>Main class.</b>
+The conversion is performed using the operator of class
+SBL::CSB::T\_Molecular\_cartesian\_coordinates. The template arguments
+are the Conformation type and the Covalent structure. As parameter for
+the operator the covalent structure and the internal coordinates are
+required (bond lengths, bond angles and dihedral angles).
+
+<p><b>Utilities.</b>
+Static functions are defined in
+SBL::CSB::Molecular\_coordinates\_utilities. These can be used to
+compute bond and dihedral angles given vectors and to embed a particle
+given three others and internal coordinates as done in \latex{\snnerf} .
+
+
+
 
 \section mol-coords-dic Delocalized internal coordinates (DIC)
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
