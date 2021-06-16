@@ -483,6 +483,14 @@ For graphs with multiple connected components (c.c.), the process is
 iterated for each c.c.
 \sbl_end{remark}
 
+\sbl_begin{remark} The difference between NeRF and \latex{\snnerf} is
+that when computing \eql{\hat{n}\times\hat{A}_{2-3}}, no normalization
+is used as it equals 1 by construction.  Whence the 
+<em>Self-Normalizing Natural Extension Reference Frame</em> name.  Also the
+norm \eql{|A_2A_3|} used when embedding a point is stored as the
+points of the covalent graph are embedded such that it is not
+recomputed.  \sbl_end{remark}
+
 
 \sbl_begin{remark}
 A mathematically equivalent algorithm to \latex{\snnerf} has been developed
