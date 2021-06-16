@@ -12,16 +12,18 @@
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 
-There are three modes to use the \SBL:
+There are two main modes to use the \SBL:
 
-\li  Using the SBL: Conda based packaging of the whole library.
+\li Using the SBL via package managers
 
-\li Using the SBL: pre-compiled static programs and plugins for VMD and pymol.
+\li Using the SBL via compilation and installation (advanced)
 
-\li Using the SBL: (advanced) compilation and installation.
+\sbl_begin{remark}
+We used to support an installation via Conda. 
+This option will be reactivated as soon as possible.
+\sbl_end{remark}
 
-
-\section install-rpm Installation using package managers
+\section install-rpm Using the SBL via package managers
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 The SBL is compiled using <a HREF="https://cmake.org/">CMake</a>,
@@ -425,7 +427,7 @@ installed in a non standard location, the MPFI_DIR environment
 variable needs to point to the root directory of the library.
 
 
-\section install-with-compilation Using the SBL: compilation and installation
+\section install-with-compilation Using the SBL via compilation and installation
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 
