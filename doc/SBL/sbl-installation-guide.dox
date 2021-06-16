@@ -61,7 +61,7 @@ low level operations) and dnf (for higher level operations).
 For the sake of exposure,
 we consider utilities (executables and scripts) provided in the
 
-<a HREF="https://sbl.inria.fr/doc/Multiple_interface_string_alignment-user-manual.html"> Multiple Interface String Alignment</a> package.
+<a HREF="https://sbl.inria.fr/doc/Multiple_interface_string_alignment-user-manual.html"> Multiple Interface String Alignment</a> (MISA) package.
 
 <p><b> Querying the packages.</b>
 Upon getting the rpm, one can query them so as to list the resources provided:
