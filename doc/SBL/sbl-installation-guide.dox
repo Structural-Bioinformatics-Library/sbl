@@ -24,8 +24,9 @@ There are three modes to use the \SBL:
 \section install-rpm Installation using package managers
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-The SBL is compiled and packaged using cmake/cpack, which makes it especially portable on various
-operating systems:
+The SBL is compiled using <a HREF="https://cmake.org/">CMake</a>,
+and packaged using <a HREF="https://cmake.org/cmake/help/latest/module/CPack.html"> CPack</a>.
+This makes the library  portable on various operating systems:
 
 \li Linux  environments (Fedora, Ubuntu, CentOS, etc)
 \li MacOS
