@@ -371,7 +371,8 @@ structures) with all primitive internal coordinates for :
 
 <p><b> Overview.</b>
 To convert internal coordinates into Cartesian coordinates, we use the
-\latex{\snnerf} algorithm \cite parsons2005practical . 
+\latex{\snnerf} algorithm (Self-Normalizing Natural Extension Reference Frame)
+\cite parsons2005practical, which generalizes the NeRF method.
 
 The operation which consists of computing the Cartesian coordinates of
 one atom is called the <em>embedding</em>  step.  This operation requires a
