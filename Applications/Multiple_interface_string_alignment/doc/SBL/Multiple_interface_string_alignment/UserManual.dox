@@ -496,36 +496,10 @@ The analysis provided by the previous scripts involve the following seven steps:
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 
-\subsection sec-sblmisadiff-dependencies Dependencies
+\subsection sec-sblmisadiff-depend-not-sbl Dependencies and installation of packages outside the SBL
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-This packages has the following dependencies:
-
-<p><b> Packages from the SBL.</b>
-\li  Computing Voronoi interfaces: package \sbl_ref_package{Space_filling_model_interface};
-executable: \latex{\sblintervorabw} .
-
-\li  Computing Buried Surface Areas: package \sbl_ref_package{Buried_surface_area} ;
-executable:  \latex{\sblintervorabw} , option --bsa .
-
-\li Computing \eql{\Delta} ASA: package \sbl_ref_package{Space_filling_model_surface_volume};
-executable: \latex{\sblvorlumepdb} .
-
-\li  Computing lRMSD: package \sbl_ref_package{Molecular_distances};
-executable: \latex{\codecx{sbl-lrmsd-for-pdb-pair.exe}} .
-
-\li  Parsing XML files to collect interface atoms: package \sbl_ref_package{PALSE}
-
-
-There are currently two options to install these packages:
-
-\li Users under Linux Fedora: RPM packages are provided as indicated in the section 
-<a HREF="https://sbl.inria.fr/doc/sbl-installation-guide.html"> Installation using package managers</a>
-
-\li All users: compiling the SBL as indicated concisely below,
-or at  <a HREF="https://sbl.inria.fr/doc/sbl-installation-guide.html"> Using the SBL: compilation and installation</a>
-
-<p><b> Other packages.</b>
+The following packages must be installed:
 
 \li Dictionary of secondary structures, DSSP \cite kabsch1983dictionary :
 <a HREF="https://swift.cmbi.umcn.nl/gv/dssp"> DSSP</a>
@@ -552,27 +526,47 @@ pip3 install biopython
 
 
 \li Computing  Multi Sequence Alignment:  <a HREF="http://www.clustal.org/omega"> ClustalOmega </a> \cite sievers2011fast
+To install ClustalOmega, proceed as indicated on the web site.
 
-
-\subsection sec-sblmisadiff-install Installation
+\subsection sec-sblmisadiff-depend-from-sbl Dependencies and installation of packages from the SBL
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-The following three steps must be completed:
 
-<p><b> Git cloning the SBL.</b>
-Proceed as indicated  <a HREF="https://sbl.inria.fr/getting-the-sbl/"> here</a>.
-</p>
+<p><b> Packages from the SBL.</b> The computation of MISA uses the following packages from the SBL:
+\li  Computing Voronoi interfaces: package \sbl_ref_package{Space_filling_model_interface};
+executable: \latex{\sblintervorabw} .
 
-<p><b> Compiling the required packages of the SBL.</b> 
-To generate the  executables sbl-*.exe just mentioned, one  can compile the whole SBL, or specifically the three packages
-mentioned above, that is  \sbl_ref_package{Space_filling_model_interface}, \sbl_ref_package{Buried_surface_area} and
+\li  Computing Buried Surface Areas: package \sbl_ref_package{Buried_surface_area} ;
+executable:  \latex{\sblintervorabw} , option --bsa .
+
+\li Computing \eql{\Delta} ASA: package \sbl_ref_package{Space_filling_model_surface_volume};
+executable: \latex{\sblvorlumepdb} .
+
+\li  Computing lRMSD: package \sbl_ref_package{Molecular_distances};
+executable: \latex{\codecx{sbl-lrmsd-for-pdb-pair.exe}} .
+
+\li  Parsing XML files to collect interface atoms: package \sbl_ref_package{PALSE}
+
+<p><b> And their installation.</b>
+
+As explained in the 
+<a HREF="https://sbl.inria.fr/doc/sbl-installation-guide.html"> installation guide</a>, the following options are 
+currently supported:
+
+\li Installation of the executables and python scripts using 
+<a HREF="https://sbl.inria.fr/doc/sbl-installation-guide.html#install-rpm"> package managers</a> ,
+ (dnf or rmp under Linux Fedora).
+
+\li Cloning the SBL  and compiling  the whole SBL or the required packages, namely
+ \sbl_ref_package{Space_filling_model_interface}, \sbl_ref_package{Buried_surface_area} and
 \sbl_ref_package{Space_filling_model_surface_volume}.
+To clone the SBL,
+proceed as indicated
+<a HREF="https://sbl.inria.fr/getting-the-sbl/"> here</a>.
+To compile the SBL or the required packages, follow the 
+<a HREF="https://sbl.inria.fr/doc/sbl-installation-guide.html#install-with-compilation"> Compilation and installation </a> .
 
-The detailed steps are provided in 
-<a HREF="https://sbl.inria.fr/doc/sbl-installation-guide.html#install-with-compilation"> Using the SBL: compilation and installation </a>
-</p>
-
-<p><b> Using this package.</b> To use the scripts and run the notebook, one needs to make sure
+<p><b> Remark.</b> Whatever the installation method used, make sure
 all executables are visible from one's PATH environment variable:
 
 \li Executables:
