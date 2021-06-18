@@ -47,8 +47,9 @@ to create various packages:
 \sbl_begin{remark} Packages (RPMs) are currently provided for Linux
 Fedora.  Packages for other Linux distributions as well as MacOS will
 be delivered in the Fall of 2021.  Currently, the recommended solution
-is to install a virtual machine under Fedora to enjoy the RPMs, or to
-compile the SBL upon cloning it, as explained below.  
+for those using a Linux version other than Fedora is to install a
+virtual machine under Fedora to enjoy the RPMs, or to compile the SBL
+upon cloning it, as explained below.  
 \sbl_end{remark}
 
 
