@@ -499,13 +499,12 @@ The analysis provided by the previous scripts involve the following seven steps:
 \subsection sec-sblmisadiff-depend-not-sbl Dependencies and installation of packages outside the SBL
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-The following packages must be installed:
+To compute MISAs, the  following packages must be installed:
 
 \li Dictionary of secondary structures, DSSP \cite kabsch1983dictionary :
-<a HREF="https://swift.cmbi.umcn.nl/gv/dssp"> DSSP</a>
-
-\li The package DSSP is used to infer the type of secondary structure element a given aa belong to.
-The program mkdssp used is described
+<a HREF="https://swift.cmbi.umcn.nl/gv/dssp"> DSSP</a> .  The package
+DSSP is used to infer the type of secondary structure element a given
+aa belong to.  The program mkdssp used is described
 <a HREF="https://swift.cmbi.umcn.nl/gv/dssp/DSSP_3.html"> here</a>; one may also consult directly the
 <a HREF="https://github.com/cmbi/hssp/releases"> source code.</a>
 executable: \latex{\codecx{mkdssp}}
@@ -525,14 +524,16 @@ pip3 install biopython
 \endverbatim
 
 
-\li Computing  Multi Sequence Alignment:  <a HREF="http://www.clustal.org/omega"> ClustalOmega </a> \cite sievers2011fast
-To install ClustalOmega, proceed as indicated on the web site.
+\li Computing  Multi Sequence Alignment:  <a HREF="http://www.clustal.org/omega"> ClustalOmega </a>
+ \cite sievers2011fast
+To install ClustalOmega, proceed as indicated on the 
+ <a HREF="http://www.clustal.org/omega"> web site ClustalOmega </a> .
 
 \subsection sec-sblmisadiff-depend-from-sbl Dependencies and installation of packages from the SBL
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
-<p><b> Packages from the SBL.</b> The computation of MISA uses the following packages from the SBL:
+<p><b> Packages from the SBL.</b> The computation of MISAs uses the following packages from the SBL:
 \li  Computing Voronoi interfaces: package \sbl_ref_package{Space_filling_model_interface};
 executable: \latex{\sblintervorabw} .
 
@@ -547,15 +548,13 @@ executable: \latex{\codecx{sbl-lrmsd-for-pdb-pair.exe}} .
 
 \li  Parsing XML files to collect interface atoms: package \sbl_ref_package{PALSE}
 
-<p><b> And their installation.</b>
-
+<p><b> Installing these packages.</b>
 As explained in the 
-<a HREF="https://sbl.inria.fr/doc/sbl-installation-guide.html"> installation guide</a>, the following options are 
-currently supported:
+<a HREF="https://sbl.inria.fr/doc/sbl-installation-guide.html"> installation guide</a>, the following options are  currently provided:
 
-\li Installation of the executables and python scripts using 
+\li Installing  the executables and python scripts using 
 <a HREF="https://sbl.inria.fr/doc/sbl-installation-guide.html#install-rpm"> package managers</a> ,
- (dnf or rmp under Linux Fedora).
+ (dnf or rpm under Linux Fedora).
 
 \li Cloning the SBL  and compiling  the whole SBL or the required packages, namely
  \sbl_ref_package{Space_filling_model_interface}, \sbl_ref_package{Buried_surface_area} and
