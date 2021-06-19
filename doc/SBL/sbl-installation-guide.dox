@@ -100,6 +100,13 @@ Equivalently, one can directly use the rpm facility:
 /usr/lib/python3.8/site-packages/SBL/sbl-misa.py
 \endverbatim
 
+One may also check the dependencies of the packages, that will be installed by the package manager
+
+\verbatim
+dnf repoquery --requires sbl-1.4.2233-Linux-apps.rpm
+dnf repoquery --requires sbl-1.4.2233-Linux-apps.rpm
+\endverbatim
+
 <p><b> Installing the packages.</b>
 To install the packages in the std location encoded within the packages (see above), one uses dnf:
 \verbatim
