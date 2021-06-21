@@ -496,13 +496,44 @@ The analysis provided by the previous scripts involve the following seven steps:
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 
-\subsection sec-sblmisadiff-dependencies Dependencies
+\subsection sec-sblmisadiff-depend-not-sbl Dependencies and installation of packages outside the SBL
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-This packages has the following dependencies:
+To compute MISAs, the  following packages must be installed:
 
-<p><b> Packages from the SBL.</b>
+\li Dictionary of secondary structures, DSSP \cite kabsch1983dictionary :
+<a HREF="https://swift.cmbi.umcn.nl/gv/dssp"> DSSP</a> .  The package
+DSSP is used to infer the type of secondary structure element a given
+aa belong to.  The program mkdssp used is described
+<a HREF="https://swift.cmbi.umcn.nl/gv/dssp/DSSP_3.html"> here</a>; one may also consult directly the
+<a HREF="https://github.com/cmbi/hssp/releases"> source code.</a>
+executable: \latex{\codecx{mkdssp}}
 
+DSSP is provided by package managers. For example, it is easily installed as follows under Fedora
+\verbatim
+dnf install dssp.x86_64  
+\endverbatim
+
+
+\li Parsing PDB files, recovering SSE information: Biopython Structural Bioinformatics
+<a HREF="https://biopython.org/wiki/The_Biopython_Structural_Bioinformatics_FAQ"> Biophython</a>
+
+Biophython is also easily installed using pip/pip3:
+\verbatim
+pip3 install biopython  
+\endverbatim
+
+
+\li Computing  Multi Sequence Alignment:  <a HREF="http://www.clustal.org/omega"> ClustalOmega </a>
+ \cite sievers2011fast
+To install ClustalOmega, proceed as indicated on the 
+ <a HREF="http://www.clustal.org/omega"> web site ClustalOmega </a> .
+
+\subsection sec-sblmisadiff-depend-from-sbl Dependencies and installation of packages from the SBL
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+<p><b> Packages from the SBL.</b> The computation of MISAs uses the following packages from the SBL:
 \li  Computing Voronoi interfaces: package \sbl_ref_package{Space_filling_model_interface};
 executable: \latex{\sblintervorabw} .
 
@@ -517,42 +548,24 @@ executable: \latex{\codecx{sbl-lrmsd-for-pdb-pair.exe}} .
 
 \li  Parsing XML files to collect interface atoms: package \sbl_ref_package{PALSE}
 
+<p><b> Installing these packages.</b>
+As explained in the 
+<a HREF="https://sbl.inria.fr/doc/sbl-installation-guide.html"> installation guide</a>, the following options are  currently provided:
 
-<p><b> Other packages.</b>
+\li Installing  the executables and python scripts using 
+<a HREF="https://sbl.inria.fr/doc/sbl-installation-guide.html#install-rpm"> package managers</a> ,
+ (dnf or rpm under Linux Fedora).
 
-\li Dictionary of secondary structures, DSSP \cite kabsch1983dictionary :
-<a HREF="https://swift.cmbi.umcn.nl/gv/dssp"> DSSP</a>
-
-\li The package DSSP is used to infer the type of secondary structure element a given aa belong to.
-The program mkdssp used is described
-<a HREF="https://swift.cmbi.umcn.nl/gv/dssp/DSSP_3.html"> here</a>; one may also consult directly the
-<a HREF="https://github.com/cmbi/hssp/releases"> source code.</a>
-executable: \latex{\codecx{mkdssp}}
-
-\li Parsing PDB files, recovering SSE information: Biopython Structural Bioinformatics
-<a HREF="https://biopython.org/wiki/The_Biopython_Structural_Bioinformatics_FAQ"> Biophython</a>
-
-\li Computing  Multi Sequence Alignment:  <a HREF="http://www.clustal.org/omega"> ClustalOmega </a> \cite sievers2011fast
-
-\subsection sec-sblmisadiff-install Installation
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-The following three steps must be completed:
-
-<p><b> Git cloning the SBL.</b>
-Proceed as indicated  <a HREF="https://sbl.inria.fr/getting-the-sbl/"> here</a>.
-</p>
-
-<p><b> Compiling the required packages of the SBL.</b> 
-To generate the  executables sbl-*.exe just mentioned, one  can compile the whole SBL, or specifically the three packages
-mentioned above, that is  \sbl_ref_package{Space_filling_model_interface}, \sbl_ref_package{Buried_surface_area} and
+\li Cloning the SBL  and compiling  the whole SBL or the required packages, namely
+ \sbl_ref_package{Space_filling_model_interface}, \sbl_ref_package{Buried_surface_area} and
 \sbl_ref_package{Space_filling_model_surface_volume}.
+To clone the SBL,
+proceed as indicated
+<a HREF="https://sbl.inria.fr/getting-the-sbl/"> here</a>.
+To compile the SBL or the required packages, follow the 
+<a HREF="https://sbl.inria.fr/doc/sbl-installation-guide.html#install-with-compilation"> Compilation and installation </a> .
 
-The detailed steps are provided in 
-<a HREF="https://sbl.inria.fr/doc/sbl-installation-guide.html#install-with-compilation"> Using the SBL: compilation and installation </a>
-</p>
-
-<p><b> Using this package.</b> To use the scripts and run the notebook, one needs to make sure
+<p><b> Remark.</b> Whatever the installation method used, make sure
 all executables are visible from one's PATH environment variable:
 
 \li Executables:

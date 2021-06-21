@@ -41,7 +41,7 @@ from Connectivity_inference_engine import *
 from Connectivity_inference_analysis import *
 
 #generate table in latex format
-from mci-table import *
+from mci_table import *
 
 
 ##\sbl_add_package_main_class{Connectivity_inference, SBL::mcibootstrap::Minimum_connectivity_inference_bootstrap,

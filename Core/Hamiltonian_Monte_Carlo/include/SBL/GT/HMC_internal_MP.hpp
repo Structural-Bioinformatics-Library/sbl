@@ -39,6 +39,9 @@ struct Data_MP{
     double* b;
     double a;
     double travel_time;
+
+    double* x_out;
+    double* u_out;
 };
 
 /*! \fn int HMC_internal_MP(const Data_MP& data)
@@ -68,9 +71,10 @@ int HMC_internal_MP(const Data_MP& data){
     int nsteps = T_HMC_internal<Kernel_iRRAM>(x.data(),u.data(),A,b,dim,nhp,a,dist,max_reflections);
     //int nsteps = HMC_internal(x.data(),u.data(),A,b,dim,nhp,a,dist,max_reflections);
 
+
     for(int i = 0; i < dim; i++){
-        data.x[i] = x[i].as_double();
-        data.u[i] = u[i].as_double();
+        data.x_out[i] = x[i].as_double();
+        data.u_out[i] = u[i].as_double();
     }
 
     return nsteps;

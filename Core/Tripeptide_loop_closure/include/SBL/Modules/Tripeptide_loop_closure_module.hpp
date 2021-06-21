@@ -54,7 +54,7 @@ namespace SBL
         typedef SBL::Models::T_Atom_with_hierarchical_info_traits<>                               Particle_traits;
         typedef SBL::CSB::T_Particle_info_for_proteins<Particle_traits>                           Particle_info;
         typedef SBL::CSB::T_Particle_info_traits<Particle_info>                                   Particle_info_traits;
-        typedef SBL::CSB::Tripeptide_loop_closure_utilities TLCU;
+        typedef SBL::CSB::Molecular_coordinates_utilities MCU;
 
         typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info>                           Covalent_structure;
         typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<Covalent_structure> Covalent_structure_builder;
@@ -120,7 +120,7 @@ namespace SBL
               {
 
                   std::cout <<std::endl << soln <<std::endl;
-                  double rmsd=0;
+                  //double rmsd=0;
                   for(unsigned i=0;i<P1.size();i++)
                       P1[i]=Point_d(coords[soln][i*3].to_double(),coords[soln][i*3+1].to_double(),coords[soln][i*3+2].to_double());
                   for(unsigned i=0;i<P0_d.size();i++)
@@ -290,13 +290,13 @@ namespace SBL
                                   Vector_d b21=P1[(buffer_res_index-1)*3+1]-P1[(buffer_res_index-1)*3];
                                   Vector_d b22=P1[(buffer_res_index-1)*3+2]-P1[(buffer_res_index-1)*3+1];
                                   Vector_d b23=P1[(buffer_res_index-1)*3+3]-P1[(buffer_res_index-1)*3+2];
-                                  double deltaphi=TLCU::get_dihedral_angle(b21,b22,b23)-TLCU::get_dihedral_angle(b1,b2,b3)+TLCU::get_dihedral_angle(b1,b2,bi);
+                                  double deltaphi=MCU::get_dihedral_angle(b21,b22,b23)-MCU::get_dihedral_angle(b1,b2,b3)+MCU::get_dihedral_angle(b1,b2,bi);
                                   if(deltaphi<-M_PI)
                                       deltaphi+=2*M_PI;
                                   else if (deltaphi>M_PI)
                                       deltaphi+=-2*M_PI;
 
-                                  TLCU::set_coordinates_n(std::sqrt(bi.squared_length()),TLCU::get_bond_angle(b2,bi),deltaphi,P1[(buffer_res_index-1)*3],P1[(buffer_res_index-1)*3+1],P1[(buffer_res_index-1)*3+2],bufferpoint);
+                                  MCU::set_coordinates_n(std::sqrt(bi.squared_length()),MCU::get_bond_angle(b2,bi),deltaphi,P1[(buffer_res_index-1)*3],P1[(buffer_res_index-1)*3+1],P1[(buffer_res_index-1)*3+2],bufferpoint);
                                   std::string atomline="ATOM  ";
                                   for(unsigned j=0;j<5-std::to_string(S.get_graph()[*i].atom->atom_serial_number()).length();j++)
                                       atomline+=" ";

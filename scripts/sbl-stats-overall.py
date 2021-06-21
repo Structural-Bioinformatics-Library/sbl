@@ -21,6 +21,89 @@ class Project:
         self.options = options
         self.sbl = getenv_or_die("SBL_DIR")
 
+        self.exes_cpp = []
+
+        self.exes_cmake = []
+        self.num_add_executable = []
+        self.num_create_sbl_appli = []
+        self.num_create_sbl_program = []
+
+        self.exes_manifest = []
+
+    # todo: count the 2 classes
+    def find_exes(self):
+        cpp_re = re.compile("(?:create_sbl_application|add_executable|create_sbl_program)\((.*)\)")
+
+        cmd = "find %s/*/*/src -name CMakeLists.txt" % self.sbl
+        cmakes = os.popen(cmd).readlines()
+        num_core=0; num_applis=0
+        for cm in cmakes:
+            f = open(cm.rstrip(), "r")
+            lines = f.readlines()
+
+            for line in lines:
+                if re.search("\s*\#", line):
+                    continue
+                # if not (re.search("add_executable", line) or re.search("create_sbl_application", line)): continue
+
+                cpp_rem = cpp_re.search(line)
+                if cpp_rem:
+                    if re.search("add_executable", line):
+                        self.num_add_executable.append(line)
+                        print(line)
+                        print("WARNING Use create_sbl_program/application instead")
+                    elif re.search("create_sbl_application", line): self.num_create_sbl_appli.append(line)
+                    elif re.search("create_sbl_program", line): self.num_create_sbl_program.append(line)
+
+                    # print("found", line, cpp_rem.group(2))
+                    exes = re.split('\s+', cpp_rem.group(1))
+                    exes_nosuffix = [ re.sub("\.\w+", "", exe) for exe in exes]
+                    if len(exes_nosuffix)>1:
+                        print("WARNING more than one", exes_nosuffix)
+                    #self.exes_cmake.extend(exes_nosuffix) # concatenation at the end of the list
+                    self.exes_cmake.append(exes_nosuffix[0])# add only first argument since the other ones in create_sbl_program/application are for the link
+                    if re.search("Core", cm):
+                        num_core+= 1
+                    elif re.search("Applications", cm):
+                        num_applis+=1
+
+        print("Num of executables found:")
+        print("\t from-cmake:", len(set(self.exes_cmake)), "fom core:", num_core, "from applis:", num_applis)
+        print("\t add_executable", len(self.num_add_executable), self.num_add_executable)
+        print("\t create_sbl_appli", len(self.num_create_sbl_appli))
+        print("\t create_sbl_program:", len(self.num_create_sbl_program), self.num_create_sbl_program)
+
+        cmd = "ls -l %s/Applications/*/src/*/*cpp" % self.sbl
+        tmp = os.popen(cmd).readlines()
+        cpp_applis = [ os.path.split(cm.rstrip())[1] for cm in tmp]
+
+        cmd = "ls -l %s/Core/*/src/*/*cpp" % self.sbl
+        tmp = os.popen(cmd).readlines()
+        cpp_core = [ os.path.split(cm.rstrip())[1] for cm in tmp]
+
+        # cmd = "ls -l %s/Models/*/src/*/*cpp" % self.sbl
+        # tmp = os.popen(cmd).readlines()
+        # cpp_models = [ os.path.split(cm.rstrip())[1] for cm in tmp]
+
+        self.cpp_all = cpp_applis+cpp_core
+        self.cpp_all = [re.sub("\.cpp", "", cpp) for cpp in self.cpp_all]
+
+
+        diff = set(self.exes_cmake)-set(self.cpp_all)
+        if len(diff)>0:
+            print(diff)
+            sys.exit("Mismatch in executables")
+
+
+    def check_install_manifest(self, manifest):
+        f = open(manifest, "r")
+        lines = f.readlines()
+        self.exes_manifest = [ re.sub("\.exe", "", os.path.split(line.rstrip())[1]) for line in lines]
+
+        print(manifest, len(self.exes_manifest), len(set(self.exes_manifest)))
+        print(set(self.exes_manifest)-set(self.exes_cmake))
+
+
     def run(self):
         core = glob.glob(("%s/Core/*" % self.sbl))
         print('Number of packages in Core:', len(core))
@@ -34,49 +117,43 @@ class Project:
 
         # executables
         #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
-        cmd = "find %s/*/*/src -name \'*.cpp\'" % self.sbl
-        exes = os.popen(cmd).readlines()
-        cpp_names_a = [os.path.split(s.rstrip())[1] for s in exes]
-        print('Number of cpp executables:', len(exes))
-
-        cmd = "find %s/*/*/src -name CMakeLists.txt | xargs ack --no-color \"add_executable|create_sbl_application\" | ack -v \#" % self.sbl
-        lines = os.popen(cmd).readlines()
-        cpp_re = re.compile("([\w\d_-]+(\.cpp)?)")
-        cpp_names_b = []
-        for line in lines:
-            cpp_rem = cpp_re.search(line)
-            if cpp_rem:
-                cpp_names_b.append(cpp_rem.group(1))
-            else:
-                print("pb"); sys.exit(line)
-        cpp_names_c = set([os.path.split(s.rstrip())[1] for s in lines])
-        #pdb.set_trace()
-        print("Num add_executable o create_sbl_application", len(lines))
-        print(set(cpp_names_a)-set(cpp_names_b))
-        print(len(cpp_names_a), len(cpp_names_b), len(cpp_names_c))
-        sys.exit()
+        self.find_exes()
 
         # scripts
         #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
         cmd = "find %s/*/*/scripts -name \'*.py\'" % self.sbl
         pys =  os.popen(cmd).readlines()
-        print('Number of python scripts:', len(pys))
+        print('Number of python scripts in packages/scripts:', len(pys))
 
         cmd = "find %s/Applications/*/scripts -name \'*.py\'" % self.sbl
         pys =  os.popen(cmd).readlines()
-        print('Number of python scripts in Applications:', len(pys))
+        print('Number of python scripts in Applications/scripts:', len(pys))
 
         cmd = "find %s/Core/*/scripts -name \'*.py\'" % self.sbl
         pys =  os.popen(cmd).readlines()
         print('Number of python scripts in Core:', len(pys))
 
-
-	# print('Number of lines in .hpp files:')
+        # print('Number of lines in .hpp files:')
 	# find $SBL_DIR -name '*.hpp' | xargs wc -l | grep total
+        cmd = "find %s -name \'*.hpp\' | xargs wc -l | grep total" % self.sbl
+        tot = os.popen(cmd).readlines()
+        print('Number of lines in .hpp files:', tot)
+
+        print()
 	# print('Number of lines in .cpp files:')
 	# find $SBL_DIR -name '*.cpp' | xargs wc -l | grep total
+        cmd = "find %s -name \'*.cpp\' | xargs wc -l | grep total" % self.sbl
+        tot = os.popen(cmd).readlines()
+        print('Number of lines in .cpp files:', tot)
+
 	# print('Number of lines in .py files:')
 	# find $SBL_DIR -name '*.py' | xargs wc -l | grep total
+        cmd = "find %s -name \'*.py\' | xargs wc -l | grep total" % self.sbl
+        tot = os.popen(cmd).readlines()
+        print('Number of lines in .py files:', tot)
+
+        manifest_apps = "%s/build/install_manifest_apps.txt" % self.sbl
+        self.check_install_manifest(manifest_apps)
 
 	# # /tmp/sbl_doc/
 	# print('Number of pages in documentation:')

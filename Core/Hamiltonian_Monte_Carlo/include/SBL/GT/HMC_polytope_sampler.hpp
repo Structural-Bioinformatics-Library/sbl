@@ -39,11 +39,15 @@ template <class T=void>
 class T_HMC_polytope_sampler{
 private:
 
-    class CGAL_Kernel{
+    class CGAL_Kernel_Exact{
     public:
-        using FT = typename CGAL::Lazy_exact_nt<CGAL::Quotient<CGAL::MP_Float>>;
+            using FT = typename CGAL::Lazy_exact_nt<CGAL::Quotient<CGAL::MP_Float>>;
     };
 
+    class CGAL_Kernel_Interval{
+    public:
+            using FT = typename CGAL::Interval_nt_advanced;
+    };
 protected:
     double* A = 0;
     double* b = 0;
@@ -117,11 +121,11 @@ public:
         u_proposed = u_current;
 
         std::cout << "checking if point in convex" << std::endl;
-        std::vector<typename CGAL_Kernel::FT> x_cgal(dim);
+        std::vector<typename CGAL_Kernel_Exact::FT> x_cgal(dim);
         for(int i = 0; i < dim; i++){
             x_cgal[i] = x_proposed[i];
         }
-        if(!is_in_convex_interior<CGAL_Kernel>(x_cgal.data(),A,b,dim,nbr_hyperplanes)){
+        if(!is_in_convex_interior<CGAL_Kernel_Exact>(x_cgal.data(),A,b,dim,nbr_hyperplanes)){
             std::cout << "not in convex" << std::endl;
             throw "Initial point is not in convex!";
         }
@@ -137,7 +141,31 @@ public:
 
         double nsteps = HMC_internal_DP(x_proposed.data(),u_proposed.data(),A,b, dim, nbr_hyperplanes,a,dist,max_reflections);
 
-        if(!is_in_convex_interior<Kernel_DP>(x_proposed.data(),A,b,dim,nbr_hyperplanes)){
+        bool is_in_convex = false;
+        try{
+            CGAL::Interval_nt_advanced::Protector P;
+            //std::cout << "TRY " << std::endl;
+            std::vector<typename CGAL_Kernel_Interval::FT> x_cgal(dim);
+            for(int i = 0; i < dim; i++){
+                    x_cgal[i] = x_proposed[i];
+            }
+
+            is_in_convex = is_in_convex_interior<CGAL_Kernel_Interval>(x_cgal.data(),A,b,dim,nbr_hyperplanes);
+            //is_in_convex = is_in_convex_interior<Kernel_DP>(x_,A,b,dim,nbr_hyperplanes);
+            //std::cout << "END " << std::endl;
+        }
+        catch (CGAL::Uncertain_conversion_exception&) {
+                //std::cout << "CTCH " << std::endl;
+                std::vector<typename CGAL_Kernel_Exact::FT> x_cgal(dim);
+                for(int i = 0; i < dim; i++){
+                        x_cgal[i] = x_proposed[i];
+                }
+                is_in_convex = is_in_convex_interior<CGAL_Kernel_Exact>(x_cgal.data(),A,b,dim,nbr_hyperplanes);
+                //std::cout << "END CATCH" << std::endl;
+        }
+
+
+        if(!is_in_convex){
 
             for(int i = 0; i < dim; i++){
                 x_proposed[i] = x_current[i];
@@ -156,7 +184,7 @@ public:
             data.a = a;
             std::cout << "iramm" << std::endl;
 	    
-            nsteps = iRRAM::iRRAM_exec(HMC_internal_MP,data);
+            nsteps = iRRAM::exec(HMC_internal_MP,data);
         }
 
         if(nsteps <= max_reflections){

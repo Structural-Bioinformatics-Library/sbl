@@ -12,151 +12,146 @@
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 
-There are three modes to use the \SBL:
+There are two main modes to use the \SBL:
 
-\li  Using the SBL: Conda based packaging of the whole library.
+\li Using the SBL via package managers
 
-\li Using the SBL: pre-compiled static programs and plugins for VMD and pymol.
+\li Using the SBL via compilation and installation (advanced)
 
-\li Using the SBL: (advanced) compilation and installation.
+\sbl_begin{remark}
+We used to support an installation via Conda. 
+This option will be reactivated as soon as possible.
+\sbl_end{remark}
 
+\section install-rpm Using the SBL via package managers
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\section install-quick-conda Using the SBL: Conda based packaging
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+The SBL is compiled using <a HREF="https://cmake.org/">CMake</a>,
+and packaged using <a HREF="https://cmake.org/cmake/help/latest/module/CPack.html"> CPack</a>.
+This makes the library  portable on various operating systems:
 
+\li Linux  environments (Fedora, Ubuntu, CentOS, etc)
+\li MacOS
+\li Windows
 
-\subsection install-sbl-conda Conda and the SBL channel
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+While cmake is used to generate all executables (compiled from cpp files), cpack is used
+to create various packages: 
 
-<b>Conda and miniconda.</b>
-Conda is a cross-platform multi-language environment management
-system, see <a
-HREF="https://en.wikipedia.org/wiki/Conda_(package_manager)">
-Conda</a> .  
-There are several distributions, including Anaconda and 
-Miniconda.
-The latter just ships the repository management system, which is
-sufficient for our purposes. Thus, visit the
-<a HREF="https://conda.io/miniconda.html"> Miniconda distribution per OS</a>
-page  and install miniconda for your operating system.
-In the sequel, we  assume that the Conda directory created is named miniconda2 .
-
-
-<p>
-<b>Conda channels and the sbl chanel.</b>
-<p> To distribute an environment, one creates a Conda
-channel, from which packages are distributed.
-
-\li The channel for the Structural Bioinformatics Library is
- <a HREF="https://anaconda.org/sbl/"> SBL</a>. 
-
-\li From  this channel, one easily accesses packages
-<a HREF="https://anaconda.org/sbl/"> packages on the SBL channel</a> .
-
-Note that the web page of a  package informs on which operating systems
-are supported.
+\li sbl-VERSIONNUMBER-apps: executables (*.exe) compiled from cpp files
+\li sbl-VERSIONNUMBER-scripts: python modules and scripts
+\li sbl-VERSIONNUMBER-doc:  documentation
+\li sbl-VERSIONNUMBER-devel: hpp files for developers
 
 
-\subsection install-sbl Installing the SBL from the Conda channel
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-
-Conda allows one to create local environments. A local environment has
-all required resources (libraries and dependencies in particular) to
-compile and run executables from a library.  It may be seen as a
-virtual environment, except that all files are located in one's Conda
-directory. Two nice features are the following ones:
-
-\li The creation of a local environment takes place in one's conda
-home directory. That is, no root privileges are required.
-
-\li The number of local environments is arbitrary, which is convenient
-to handle different versions of libraries in particular.
-
-This said, the  main commands are as follows -- see also the <a HREF="https://conda.io/docs/user-guide/tasks/manage-pkgs.html"> Conda package management commands</a> :
-
-\li To create en environment for the sbl 
-
-	conda create -n sbl
-
-\li To  activating / deactivating the sbl environment:
-
-    conda activate sbl
-    conda deactivate
-
-\li To install a package available from the SBL channel, e.g. the sbl package:
-
-    conda install -c sbl sbl -c biobuilds
-
-NB: the biobuilds package adds required dependencies, including
- \hmmer, \muscle, and \clustalomega.
-
-\li Finally, all resources can be accessed as follows:
-
-    cd miniconda2/envs/sbl/
-
-The main resources are: 
-
-\li Documentation    
-
-    File miniconda2/envs/sbl/share/doc/SBL/html/index.html
-
-\li Executables
-    
-    In directory miniconda2/envs/sbl/bin
-
-\li Include files for development:
-
-    In directory miniconda2/envs/sbl/include/SBL
-
-\sbl_begin{remark} On Linux like systems, activates updates the PATH
-environment variable to hide/expose the binaries/executables, and also adds
-environment variables prefixed by CONDA 
+\sbl_begin{remark} Packages (RPMs) are currently provided for Linux
+Fedora.  Packages for other Linux distributions as well as MacOS will
+be delivered in the Fall of 2021.  Currently, the recommended solution
+for those using a Linux version other than Fedora is to install a
+virtual machine under Fedora to enjoy the RPMs, or to compile the SBL
+upon cloning it, as explained below.  
 \sbl_end{remark}
 
 
 
 
+\subsection install-rpm-install-remove Installing and removing packages
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\section install-quick-precompiled Using the SBL: pre-compiled static programs and plugins
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+In the following, we explain how to install executables and python
+scripts using the package managers of Linux Fedora, that is rpm (for
+low level operations) and dnf (for higher level operations).
 
-It is also possible to install the library using the script
-sbl-plugins-installer-unix.py (works for linux and macos), available from
-<a href="http://sbl.inria.fr/applications"> the website Applications page</a>.
+For the sake of exposure,
+we consider utilities (executables and scripts) provided in the
 
+<a HREF="https://sbl.inria.fr/doc/Multiple_interface_string_alignment-user-manual.html"> Multiple Interface String Alignment</a> (MISA) package.
 
-This script:
-<ul>
-
-<li> (i) clones the \SBL,</li>
-
-<li> (ii) downloads the pre-compiled static programs</li>,
-
-<li> (iii) performs installations in local directories the VMD (in
-~/sblvmdplugins) and PyMOL (in ~/.pymol/startup/SBL) plugins, allowing
-one to use the SBL programs through a GUI.</li>
-
- The option <em>--help</em> prints all available options for this
-script. If the \SBL is not already installed, the following command
-performs the tasks (i), (ii) and (iii) for a Linux platform :
-
-
+<p><b> Querying the packages.</b>
+Upon getting the rpm, one can query them so as to list the resources provided:
 \verbatim
-> python sbl-plugins-installer-unix.py --sbl-dir=</path/to/target/install/dir> --sbl-install=clone --platform=linux
+> dnf repoquery -l sbl-1.4.2233-Linux-apps.rpm
+> dnf repoquery -l sbl-1.4.2233-Linux-scripts.rpm
 \endverbatim
 
-If the \SBL is already installed, then the following command will
-perform the tasks (ii) and (iii) for a Linux platform :
+With a focus on a specific package, one can narrow down the search  to resources beloging
+to this package. For example, for the 
+<a HREF="https://sbl.inria.fr/doc/Multiple_interface_string_alignment-user-manual.html">  MISA package</a> :
 
 \verbatim
-> python sbl-plugins-installer-unix.py --sbl-dir=</path/to/target/install/dir> --sbl-install=pull --platform=linux
+> dnf repoquery -l sbl-1.4.2233-Linux-scripts.rpm|grep -i misa
+Last metadata expiration check: 2:44:37 ago on Wed 16 Jun 2021 11:44:59 AM CEST.
+/usr/lib/python3.8/site-packages/SBL/SBL/Colored_MISA.py
+/usr/lib/python3.8/site-packages/SBL/SBL/MISA_ColorEngines.py
+/usr/lib/python3.8/site-packages/SBL/sbl-misa-bsa.py
+/usr/lib/python3.8/site-packages/SBL/sbl-misa-diff.py
+/usr/lib/python3.8/site-packages/SBL/sbl-misa-mix.py
+/usr/lib/python3.8/site-packages/SBL/sbl-misa.py
 \endverbatim
 
-On MacOS, just replace linux by macos. For PyMOL, if the local plugins
-directory has never been used, it should be parametrized within the
-GUI : Plugin > Settings > Add new directory, then select the directory
-~/.pymol/startup, and then restarts PyMOL. 
+Equivalently, one can directly use the rpm facility:
+\verbatim
+> rpm -ql sbl-1.4.2233-Linux-scripts.rpm|grep -i misa
+/usr/lib/python3.8/site-packages/SBL/SBL/Colored_MISA.py
+/usr/lib/python3.8/site-packages/SBL/SBL/MISA_ColorEngines.py
+/usr/lib/python3.8/site-packages/SBL/sbl-misa-bsa.py
+/usr/lib/python3.8/site-packages/SBL/sbl-misa-diff.py
+/usr/lib/python3.8/site-packages/SBL/sbl-misa-mix.py
+/usr/lib/python3.8/site-packages/SBL/sbl-misa.py
+\endverbatim
+
+One may also check the dependencies of the packages, that will be installed by the package manager
+
+\verbatim
+dnf repoquery --requires sbl-1.4.2233-Linux-apps.rpm
+dnf repoquery --requires sbl-1.4.2233-Linux-apps.rpm
+\endverbatim
+
+<p><b> Installing the packages.</b>
+To install the packages in the std location encoded within the packages (see above), one uses dnf:
+\verbatim
+> dnf install sbl-1.4.2233-Linux-apps.rpm
+> dnf install sbl-1.4.2233-Linux-scripts.rpm
+\endverbatim
+
+
+To relocate the packages and install them in a local directory -- say in one's home directory, 
+one uses rpm. For example:
+\verbatim
+> rpm -i sbl-1.4.2233-Linux-apps.rpm     --prefix=/home/fcazals/projects/proj-soft/sbl-install/
+> rpm -i sbl-1.4.2233-Linux-scripts.rpm --prefix=/home/fcazals/projects/proj-soft/sbl-install/
+\endverbatim
+
+Upon performing the installation, one checks the packages are in place:
+\verbatim
+> dnf list| grep  sbl-
+sbl-apps.x86_64                                                            1.4.2233-1                                                       @@commandline                
+sbl-scripts.x86_64                                                         1.4.2233-1                                                       @@commandline           
+\endverbatim
+
+<p><b> Removing the packages.</b> Proceed as follows
+\verbatim
+> dnf remove sbl-apps.x86_64 sbl-scripts.x86_64
+\endverbatim
+
+
+\subsection install-rpm-using Using executables and scripts
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Assuming that one has installed the SBL into the standard location, using 
+the executables and scripts requires setting up the PATH and PYTHONPATH environment variables.
+For example, for the zsh shell:
+
+\verbatim
+export PATH=${PATH}:${PATH}:/usr/lib/python3.8/site-packages/SBL
+export PYTHONPATH=${PYTHONPATH}:/usr/lib/python3.8/site-packages/SBL
+\endverbatim
+
+
+
+
+
+
 
 
 \section install-dependencies Compilation dependencies
@@ -399,11 +394,6 @@ from the class SBL::Models::T_XTC_file_loader
 
 
 
-Toto
-
-
-
-
 \subsubsection install-dependencies-prerequisites-specific-rapidxml rapidxml
 
 \li \rapidxml : used in \sbl_ref_package{Molecular_potential_energy},
@@ -445,7 +435,7 @@ installed in a non standard location, the MPFI_DIR environment
 variable needs to point to the root directory of the library.
 
 
-\section install-with-compilation Using the SBL: compilation and installation
+\section install-with-compilation Using the SBL via compilation and installation
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 
