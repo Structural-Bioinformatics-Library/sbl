@@ -9,6 +9,9 @@ import numpy as np
 
 from Bio.PDB.DSSP import dssp_dict_from_pdb_file
 from Bio.PDB import Polypeptide, PDBParser, Selection
+
+import pdb
+
 import warnings
 #from Bio.PDB.StructureBuilder import PDBConstructionWarning 
 #warnings.simplefilter('ignore', PDBConstructionWarning)
@@ -228,7 +231,7 @@ class SSE_coloring_parser:
     
     ## Extract the secondary structure for each residue from the PDB file in the DSSP convention and record it in the dictionary containing the SSE values for each residue
     def extract_secondary_structure_residue(self, dssp_dict, pdbid, chain_name, residue):
-        try : # If the residue is present 
+        try : # If the residue is present
             self.all_coloring_values[pdbid][chain_name][residue.id] = dssp_dict[(chain_name, residue.id)][1] if dssp_dict[(chain_name, residue.id)][1] != '-' else 'O' # In case of '-' character for Other, we replace it by 'O'
         except: # If the residue is missing
             self.all_coloring_values[pdbid][chain_name][residue.id] = 'N' 
