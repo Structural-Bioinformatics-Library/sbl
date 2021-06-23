@@ -62,7 +62,7 @@ colored with biological / biophysical properties.  \sbl_end{remark}
 \subsection sec-misa-prereqs-terminology Terminology
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-<p><b>MISA id.</b>  A complex \eql{C_i} is specified by two sorted
+<br><p><b>MISA id.</b>  A complex \eql{C_i} is specified by two sorted
 lists of chains ids i.e.  \eql{C_i = ( \\{ A_j\\}, \\{ B_j\\})} for
 the two partners \eql{A} and \eql{B} defining the complex. For the
 sake of exposure, we also assume each partner is given a structure
@@ -103,7 +103,7 @@ of the light chain IG\_1, and that of the antigen Ag\_0.
 \subsection sec-misa-prereqs-misa MISA
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-<p><b>Interface strings (i-strings).</b>
+<br><p><b>Interface strings (i-strings).</b>
 In the sequel, we present MISA informally.
 We represent each instance with a so-called <em> interface string</em>
 encoding properties of amino acids found interfaces involving that
@@ -251,7 +251,7 @@ cases.
 
 This is the main script computing (colored) MISA.
 
-<p><b> Specification file.</b>  The link between Voronoi interfaces
+<br><p><b> Specification file.</b>  The link between Voronoi interfaces
 and interface strings is done by providing a list of so-called
 Interface string specifications:
 
@@ -282,7 +282,7 @@ notebook:
 
 \include  misa-RBD-ACE2-cmp/ifile-misa.txt
 
-<p><b> Main options.</b>
+<br><p><b> Main options.</b>
 The main  arguments of the script \latex{\sblmisapy} are:
 
 \li spec file, denoted ifile as just described.
@@ -313,7 +313,7 @@ be re-computed, or directly provided by the user:
 \latex{\sblmisamixpy}
 
 
-<p><b> Specification file.</b>
+<br><p><b> Specification file.</b>
 The MISA id and coloring as well as the location of the individual
 files must be provided.  These three pieces of information are
 provided thanks to a specification file, organized in three
@@ -332,7 +332,7 @@ Here is an illustration for the first example provided in the jupyter notebook:
 
 \include misa-RBD-ACE2-cmp/ifile-misa-mix.txt
 
-<p><b> Main options.</b>
+<br><p><b> Main options.</b>
 Summarizing, here are the main input arguments of the script \latex{\sblmisamixpy}:
 
 
@@ -347,7 +347,7 @@ Summarizing, here are the main input arguments of the script \latex{\sblmisamixp
 
 The script \latex{\sblmisabsapy} displays the BSA of all (or selected user defined) residues.
 
-<p><b> Specification file.</b> By default, all residues are processed.
+<br><p><b> Specification file.</b> By default, all residues are processed.
 A specification file can also be provided to \latex{\sblmisabsapy} to specify selected
 residues.
 
@@ -372,7 +372,7 @@ first example provided in the jupyter notebook:
 
 \include misa-RBD-ACE2-cmp/ifile-misa-bsa.txt
 
-<p><b> Main options.</b> The main options are:
+<br><p><b> Main options.</b> The main options are:
 
 \li  a spec file \latex{\texttt{specfile}} as just described.
 \li  an .xml file \latex{\texttt{xmlfile}} produced by  \latex{\sblintervorabw} containing the BSA data.
@@ -389,7 +389,7 @@ properties (in particular BSA) of two interfaces.
 specification of one interface.  There are two possible ways to
 specify an interface in this \latex{\texttt{specfile}}.
 
-<p><b> Automatic interface specification file.</b>  The first consists
+<br><p><b> Automatic interface specification file.</b>  The first consists
  of extracting it from the \latex{\sblmisapy} output. One must then
  specify the following 3-tuple: which gives : \latex{\texttt{(MISA
  directory, PDBID, chain-name)}}
@@ -404,7 +404,7 @@ notebook, which uses both specifications:
 
 \include misa-RBD-ACE2-cmp/ifile-misa-diff.txt
 
-<p><b> Manual interface specification.</b> The second consists of
+<br><p><b> Manual interface specification.</b> The second consists of
  enumerating the interface in a \latex{\texttt{interface-file}} (def
  \ref def-interface-file ) whose format is detailed in the following
  paragraph). One must then indicate in the \latex{\texttt{specfile}} :
@@ -435,7 +435,7 @@ corresponding to the first example in the jupyter-notebook:
 
 \include misa-RBD-ACE2-cmp/SARS-CoV-1-RBD-Harisson-2005.txt
 
-<p><b> Main options.</b>
+<br><p><b> Main options.</b>
 Summarizing, here are the main input arguments of the script \latex{\sblmisadiffpy}:
 
 \li a spec file \latex{\texttt{specfile}} as just described.
@@ -499,9 +499,8 @@ The analysis provided by the previous scripts involve the following seven steps:
 \subsection sec-sblmisadiff-depend-not-sbl Dependencies and installation of packages outside the SBL
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-To compute MISAs, the  following packages must be installed:
-
-\li Dictionary of secondary structures, DSSP \cite kabsch1983dictionary :
+<b> Dictionary of Secondary Structures (DSSP).</b>
+DSSP \cite kabsch1983dictionary :
 <a HREF="https://swift.cmbi.umcn.nl/gv/dssp"> DSSP</a> .  The package
 DSSP is used to infer the type of secondary structure element a given
 aa belong to.  The program mkdssp used is described
@@ -515,25 +514,39 @@ dnf install dssp.x86_64
 \endverbatim
 
 
-\li Parsing PDB files, recovering SSE information: Biopython Structural Bioinformatics
-<a HREF="https://biopython.org/wiki/The_Biopython_Structural_Bioinformatics_FAQ"> Biophython</a>
 
-Biophython is also easily installed using pip/pip3:
-\verbatim
-pip3 install biopython  
-\endverbatim
-
-
-\li Computing  Multi Sequence Alignment:  <a HREF="http://www.clustal.org/omega"> ClustalOmega </a>
+<br> <p> <b> Multi Sequence Alignment.</b>
+We compute  Multi Sequence Alignment with  <a HREF="http://www.clustal.org/omega"> ClustalOmega </a>
  \cite sievers2011fast
 To install ClustalOmega, proceed as indicated on the 
  <a HREF="http://www.clustal.org/omega"> web site ClustalOmega </a> .
 
+
+<br> <p> <b> Python packages.</b> The following python packages are used:
+
+\li <a HREF="https://biopython.org/wiki/The_Biopython_Structural_Bioinformatics_FAQ"> Biophython</a>: parsing PDB files
+\li <a HREF=" https://numpy.org/"> numpy</a> : n-dimensional arrays and numerical processing tools
+\li <a HREF="https://www.scipy.org/"> scipy </a> : scientific libraries
+\li  <a HREF="https://pandas.pydata.org/"> pandas</a>  :  data analysis tools
+\li <a HREF="https://matplotlib.org/"> matplotlib </a> : visualization tools
+\li <a HREF="https://seaborn.pydata.org/"> seaborn </a> : statistical data visualization
+\li <a HREF="https://weasyprint.org/"> weasyprint </a>  : tools to handle html files
+
+All of them are easily installed as follows:
+\verbatim
+pip3 install biopython numpy scipy pandas matplotlib weasyprint seaborn
+\endverbatim
+
+
+
+
 \subsection sec-sblmisadiff-depend-from-sbl Dependencies and installation of packages from the SBL
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+We first list the required packages from the SBL, and then detail the
+two options supported to install these packages.
 
-<p><b> Packages from the SBL.</b> The computation of MISAs uses the following packages from the SBL:
+<br><p><b> List of SBL packages. </b> The computation of MISAs uses the following packages from the SBL:
 \li  Computing Voronoi interfaces: package \sbl_ref_package{Space_filling_model_interface};
 executable: \latex{\sblintervorabw} .
 
@@ -548,39 +561,47 @@ executable: \latex{\codecx{sbl-lrmsd-for-pdb-pair.exe}} .
 
 \li  Parsing XML files to collect interface atoms: package \sbl_ref_package{PALSE}
 
-<p><b> Installing these packages.</b>
-As explained in the 
-<a HREF="https://sbl.inria.fr/doc/sbl-installation-guide.html"> installation guide</a>, the following options are  currently provided:
-
-\li Installing  the executables and python scripts using 
+<br><p><b> Installation using package managers. </b> One can install the
+executables and python scripts available within
+<a HREF="https://sbl.inria.fr/downloads/"> packages</a>
+using 
 <a HREF="https://sbl.inria.fr/doc/sbl-installation-guide.html#install-rpm"> package managers</a> ,
- (dnf or rpm under Linux Fedora).
+ (dnf or rpm under Linux Fedora). In short:
 
-\li Cloning the SBL  and compiling  the whole SBL or the required packages, namely
+\verbatim
+> dnf install sbl-VERSIONNUMBER-Linux-apps.rpm
+> dnf install sbl-VERSIONNUMBER-Linux-scripts.rpm
+\endverbatim
+
+<br><p><b> Installation upon git cloning the SBL. </b>
+As explained in the 
+<a HREF="https://sbl.inria.fr/doc/sbl-installation-guide.html"> installation guide</a>, one can git clone the SBL,
+and compile the whole library, or more specifically the packages required, namely
  \sbl_ref_package{Space_filling_model_interface}, \sbl_ref_package{Buried_surface_area} and
 \sbl_ref_package{Space_filling_model_surface_volume}.
+
 To clone the SBL,
 proceed as indicated
 <a HREF="https://sbl.inria.fr/getting-the-sbl/"> here</a>.
 To compile the SBL or the required packages, follow the 
 <a HREF="https://sbl.inria.fr/doc/sbl-installation-guide.html#install-with-compilation"> Compilation and installation </a> .
 
-<p><b> Remark.</b> Whatever the installation method used, make sure
-all executables are visible from one's PATH environment variable:
+<br><p><b> Remark.</b> Whatever the installation method used, make sure
+all executables and python scripts are visible from one's PATH environment variable.
 
-\li Executables:
- \latex{\sblintervorabw}, \latex{\sblvorlumepdb},
- \latex{\codecx{sbl-lrmsd-for-pdb-pair.exe}},
- \latex{\codecx{clustalo}}, \latex{\codecx{mkdssp}}.
+<!-- \li Executables: -->
+<!--  \latex{\sblintervorabw}, \latex{\sblvorlumepdb}, -->
+<!--  \latex{\codecx{sbl-lrmsd-for-pdb-pair.exe}}, -->
+<!--  \latex{\codecx{clustalo}}, \latex{\codecx{mkdssp}}. -->
 
-\li Python script from the package \sbl_ref_package{Molecular_interfaces} :
- \latex{\texttt{sbl-intervor-ABW-atomic-interface-string.py}}
+<!-- \li Python script from the package \sbl_ref_package{Molecular_interfaces} : -->
+<!--  \latex{\texttt{sbl-intervor-ABW-atomic-interface-string.py}} -->
 
-\li Python scripts from this package:
- \latex{\sblmisapy},
-\latex{\sblmisamixpy},
- \latex{\sblmisabsapy},
-\latex{\sblmisadiffpy}.
+<!-- \li Python scripts from this package: -->
+<!--  \latex{\sblmisapy}, -->
+<!-- \latex{\sblmisamixpy}, -->
+<!--  \latex{\sblmisabsapy}, -->
+<!-- \latex{\sblmisadiffpy}. -->
 
 \section sec-misa-using-jupyter   Jupyter demo
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
