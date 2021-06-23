@@ -524,7 +524,7 @@ To install ClustalOmega, proceed as indicated on the
 
 <br> <p> <b> Python packages.</b> The following python packages are used:
 
-\li <a HREF="https://biopython.org/wiki/The_Biopython_Structural_Bioinformatics_FAQ"> Biophython</a>: parsing PDB files
+\li <a HREF="https://biopython.org/wiki/The_Biopython_Structural_Bioinformatics_FAQ"> Biopython</a>: parsing PDB files
 \li <a HREF=" https://numpy.org/"> numpy</a> : n-dimensional arrays and numerical processing tools
 \li <a HREF="https://www.scipy.org/"> scipy </a> : scientific libraries
 \li  <a HREF="https://pandas.pydata.org/"> pandas</a>  :  data analysis tools
