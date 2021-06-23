@@ -72,7 +72,7 @@ we consider utilities (executables and scripts) provided in the
 
 <a HREF="https://sbl.inria.fr/doc/Multiple_interface_string_alignment-user-manual.html"> Multiple Interface String Alignment</a> (MISA) package.
 
-<p><b> Querying the packages.</b>
+<br><p><b> Querying the packages.</b>
 Upon getting the rpm, one can query them so as to list the resources provided:
 \verbatim
 > dnf repoquery -l sbl-1.4.2233-Linux-apps.rpm
@@ -112,7 +112,7 @@ dnf repoquery --requires sbl-1.4.2233-Linux-apps.rpm
 dnf repoquery --requires sbl-1.4.2233-Linux-apps.rpm
 \endverbatim
 
-<p><b> Installing the packages.</b>
+<br><p><b> Installing the packages.</b>
 To install the packages in the std location encoded within the packages (see above), one uses dnf:
 \verbatim
 > dnf install sbl-1.4.2233-Linux-apps.rpm
@@ -134,7 +134,7 @@ sbl-apps.x86_64                                                            1.4.2
 sbl-scripts.x86_64                                                         1.4.2233-1                                                       @@commandline           
 \endverbatim
 
-<p><b> Removing the packages.</b> Proceed as follows
+<br><p><b> Removing the packages.</b> Proceed as follows
 \verbatim
 > dnf remove sbl-apps.x86_64 sbl-scripts.x86_64
 \endverbatim
