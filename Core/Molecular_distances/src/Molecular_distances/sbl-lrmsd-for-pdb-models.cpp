@@ -2,6 +2,7 @@
 
 #include "sbl_lrmsd.hpp"
 #include <SBL/Models/PDB_file_loader.hpp>
+
 typedef SBL::Models::T_PDB_file_loader<>               File_loader;
 typedef SBL::CSB::T_Least_RMSD_cartesian<std::vector<double> > LRMSD_vector;
 
@@ -9,17 +10,32 @@ class Is_less_atom
 {
   std::map<char, size_t> m_chain_map;
 public:
+  
   template <class InputIterator>
   Is_less_atom(InputIterator begin, InputIterator end)
   {
     for(InputIterator it = begin; it != end; it++)
       this->m_chain_map.insert(std::make_pair(*it, this->m_chain_map.size()));
   }
-  bool operator()(File_loader::Molecular_geometric_model::System::Atom* p, File_loader::Molecular_geometric_model::System::Atom* q)
+/*
+  bool operator()(const File_loader::Molecular_geometric_model::System::Atom* p, const File_loader::Molecular_geometric_model::System::Atom* q) const
   {
     if(this->m_chain_map[p->chain_identifier()] < this->m_chain_map[q->chain_identifier()])
       return true;
     if(this->m_chain_map[p->chain_identifier()] > this->m_chain_map[q->chain_identifier()])
+      return false;
+    if(p->residue_sequence_number() < q->residue_sequence_number())
+      return true;
+    if(p->residue_sequence_number() > q->residue_sequence_number())
+      return false;
+    return p->atom_name().compare(q->atom_name()) < 0;
+  }
+*/
+  bool operator()(const File_loader::Molecular_geometric_model::System::Atom* p, const File_loader::Molecular_geometric_model::System::Atom* q) const
+  {
+    if(this->m_chain_map.at(p->chain_identifier()) < this->m_chain_map.at(q->chain_identifier()))
+      return true;
+    if(this->m_chain_map.at(p->chain_identifier()) > this->m_chain_map.at(q->chain_identifier()))
       return false;
     if(p->residue_sequence_number() < q->residue_sequence_number())
       return true;

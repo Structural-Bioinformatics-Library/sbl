@@ -7,10 +7,14 @@ message(STATUS "CGAL version ${CGAL_VERSION}")
 #set(CGAL_HEADER_ONLY ON)
 
 if(CGAL_FOUND)
-  
-  if(CGAL_HEADER_ONLY)
+
+  # https://doc.cgal.org/latest/Manual/installation.html
+  # Since CGAL version 5.0, CGAL is header-only, which means that there is no need to compile CGAL or its libraries before it can be used.
+  # For inlude in Atom_with_hierarchical_info_and_annotations_traits.hpp: need to position version wrt 4.10
+  if(CGAL_HEADER_ONLY) 
     include_directories("${CGAL_INCLUDE_DIRS}")
     add_definitions(-DCGAL_HEADER_ONLY)
+    add_definitions(-DCGAL_VERSION_GEQ_4_10) # Since header only from v5.0 onward
   else()
     #look for CGAL_INSTALL_PREFIX in CGALConfig.cmake for include and link
     file(STRINGS "${CGAL_DIR}/CGALConfig.cmake" cgal_prefix_line REGEX "CGAL_INSTALL_PREFIX")
@@ -71,10 +75,10 @@ if(CGAL_FOUND)
     # endif()# BUILD_STATIC_SBL
 
     #From CGAL 4.10, a number of classes are deprecated: we need to figure this out
-    
     #if (NOT CGAL_MAJOR_VERSION OR NOT CGAL_MINOR_VERSION) # bug for cases with CGAL_MINOR_VERSION==0
     if (DEFINED CGAL_VERSION AND CGAL_VERSION GREATER 4.1)
       add_definitions(-DCGAL_VERSION_GEQ_4_10)
+      message("CGAL version from if: CGAL_VERSION_GEQ_4_10")
     elseif()
       # we can decide, see below
       if(DEFINED CGAL_MAJOR_VERSION AND DEFINED CGAL_MINOR_VERSION)
