@@ -12,8 +12,6 @@ if(CGAL_FOUND)
     include_directories("${CGAL_INCLUDE_DIRS}")
     add_definitions(-DCGAL_HEADER_ONLY)
   else()
-
-
     #look for CGAL_INSTALL_PREFIX in CGALConfig.cmake for include and link
     file(STRINGS "${CGAL_DIR}/CGALConfig.cmake" cgal_prefix_line REGEX "CGAL_INSTALL_PREFIX")
     
@@ -45,34 +43,32 @@ if(CGAL_FOUND)
     endif()
     message(STATUS "CGAL library found: ${CGAL_INSTALL_PREFIX}")
     
-    if(BUILD_STATIC_SBL)
-      if("${WIN32}" OR "${WIN64}")
-	file(GLOB cgal_lib_files RELATIVE "${CGAL_INSTALL_PREFIX}/lib" "${CGAL_INSTAL_PREFIX}/lib/*CGAL*.lib")
-	if(cgal_lib_files)
-          foreach(cgal_lib_file ${cgal_lib_files})
-            if(CGAL_LINK)
-              set(CGAL_LINK ${CGAL_LINK} ${CGAL_INSTALL_PREFIX}/lib/${cgal_lib_file})
-            else()
-              set(CGAL_LINK ${CGAL_INSTALL_PREFIX}/lib/${cgal_lib_file})
-            endif()
-            message(STATUS "Found library : ${CGAL_LINK}")
-	  endif()
-	else()
-	  set(CGAL_LINK ${CGAL_INSTALL_PREFIX}/lib/libCGAL.a ${CGAL_INSTALL_PREFIX}/lib/libCGAL_Core.a)
-	endif()
-      else()
-	set(CGAL_LINK CGAL CGAL_Core)
-      endif()
+    # if(BUILD_STATIC_SBL)
+    #   if("${WIN32}" OR "${WIN64}")
+    # 	file(GLOB cgal_lib_files RELATIVE "${CGAL_INSTALL_PREFIX}/lib" "${CGAL_INSTAL_PREFIX}/lib/*CGAL*.lib")
+    # 	if(cgal_lib_files)
+    #       foreach(cgal_lib_file ${cgal_lib_files})
+    #         if(CGAL_LINK)
+    #           set(CGAL_LINK ${CGAL_LINK} ${CGAL_INSTALL_PREFIX}/lib/${cgal_lib_file})
+    #         else()
+    #           set(CGAL_LINK ${CGAL_INSTALL_PREFIX}/lib/${cgal_lib_file})
+    #         endif()
+    #         message(STATUS "Found library : ${CGAL_LINK}")
+    # 	  endif()
+    # 	else()
+    # 	  set(CGAL_LINK ${CGAL_INSTALL_PREFIX}/lib/libCGAL.a ${CGAL_INSTALL_PREFIX}/lib/libCGAL_Core.a)
+    # 	endif()
+    #   else()
+    # 	set(CGAL_LINK CGAL CGAL_Core)
+    #   endif()
       
-      
-      if(SBL_COMMON_LIBS)
-	set(SBL_COMMON_LIBS ${SBL_COMMON_LIBS} ${CGAL_LINK})
-      else()
-	set(SBL_COMMON_LIBS ${CGAL_LINK})
-      endif()
-      set(SBL_WITH_CGAL ON)
-      
-    endif()
+    #   if(SBL_COMMON_LIBS)
+    # 	set(SBL_COMMON_LIBS ${SBL_COMMON_LIBS} ${CGAL_LINK})
+    #   else()
+    # 	set(SBL_COMMON_LIBS ${CGAL_LINK})
+    #   endif()
+    #   set(SBL_WITH_CGAL ON)
+    # endif()# BUILD_STATIC_SBL
 
     #From CGAL 4.10, a number of classes are deprecated: we need to figure this out
     
@@ -98,9 +94,9 @@ if(CGAL_FOUND)
       if(CGAL_MAJOR_VERSION GREATER "4" OR (CGAL_MAJOR_VERSION EQUAL "4" AND CGAL_MINOR_VERSION GREATER "9"))
 	add_definitions(-DCGAL_VERSION_GEQ_4_10)
       endif()
-    endif()
-
-  else()
-    set(SBL_WITH_CGAL OFF)
-  endif()
+    endif()# DEFINED
+  endif()# CGAL_HEADER_ONLY
+else()
+  set(SBL_WITH_CGAL OFF)
+endif()
   
