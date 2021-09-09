@@ -14,11 +14,11 @@ public:
     for(InputIterator it = begin; it != end; it++)
       this->m_chain_map.insert(std::make_pair(*it, this->m_chain_map.size()));
   }
-  bool operator()(File_loader::Molecular_geometric_model::System::Atom* p, File_loader::Molecular_geometric_model::System::Atom* q)
+  bool operator()(const File_loader::Molecular_geometric_model::System::Atom* p, const File_loader::Molecular_geometric_model::System::Atom* q)const
   {
-    if(this->m_chain_map[p->chain_identifier()] < this->m_chain_map[q->chain_identifier()])
+    if(this->m_chain_map.at(p->chain_identifier()) < this->m_chain_map.at(q->chain_identifier()))
       return true;
-    if(this->m_chain_map[p->chain_identifier()] > this->m_chain_map[q->chain_identifier()])
+    if(this->m_chain_map.at(p->chain_identifier()) > this->m_chain_map.at(q->chain_identifier()))
       return false;
     if(p->residue_sequence_number() < q->residue_sequence_number())
       return true;
