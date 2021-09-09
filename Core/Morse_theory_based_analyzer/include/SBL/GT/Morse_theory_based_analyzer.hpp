@@ -284,7 +284,7 @@ namespace SBL
       //u is lower than v iff the Morse value of u is less than the
       //Morse value of v, or if the Morse values are equal but u has a
       //lower index than v.
-      inline bool operator()(Critical_vertex u, Critical_vertex v)
+      inline bool operator()(Critical_vertex u, Critical_vertex v)const
       {
 	return
 	  this->m_complex->get_Morse_function_value(u) < this->m_complex->get_Morse_function_value(v) ||
@@ -319,7 +319,7 @@ namespace SBL
 
       //p_1 is lower than p_2 iff the persistence of p_1 is lower than the persistence of p_2
       inline bool operator()(const std::pair<Disconnectivity_vertex, Disconnectivity_vertex>& p_1, 
-			     const std::pair<Disconnectivity_vertex, Disconnectivity_vertex>& p_2)
+			     const std::pair<Disconnectivity_vertex, Disconnectivity_vertex>& p_2)const
       {
 	return
 	  (this->m_complex->get_Morse_function_value((*this->m_forest)[p_1.second]) + this->m_complex->get_Morse_function_value((*this->m_forest)[p_2.first]))  <
