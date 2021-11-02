@@ -1,16 +1,16 @@
 name: sbl
 channels:
   - sbl
-  - default
+  - conda-forge
   - biobuilds
 
 dependencies:
-    - cmake >=3.12.0,< 3.13
-    - python >=2.7,<2.8   [py27]
-    - boost=1.67
+    - cmake >=3.16.0
+    - python
+    - boost
     - gmp
     - mpfr
-    - eigen=3.3.5
+    - eigen
     - cgal
     - rapidxml
     - doxygen
