@@ -1,6 +1,6 @@
 project(Space_filling_model_shelling_diagram_comparison)
 
-cmake_minimum_required(VERSION 2.6)
+cmake_minimum_required(VERSION 3.12)
 
 set(SBL_USE_LIBS ESBTL CGAL MPFR GMP Boost)
 
