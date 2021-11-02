@@ -53,7 +53,7 @@ else:
 
     #Print filtered results
     for accession in hmm.get_results(0.1):
-        print accession
+        print(accession)
 
 
     fasta_file.close()

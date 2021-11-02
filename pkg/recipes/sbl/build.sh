@@ -22,7 +22,7 @@ chmod -R +r ${PREFIX}/bin
 export PYTHONPATH=./python
 rm -fr ${PREFIX}/share/doc/SBL
 mkdir ${PREFIX}/tmpdoc
-./scripts/sbl-doc-manager.py -w ${PREFIX}/../work/ -d ${PREFIX}/tmpdoc
+python3 ./scripts/sbl-doc-manager.py -w ${PREFIX}/../work/ -d ${PREFIX}/tmpdoc
 mv ${PREFIX}/tmpdoc/share/doc/SBL ${PREFIX}/share/doc
 rm -fr ${PREFIX}/tmpdoc
 chmod -R +r ${PREFIX}/bin 

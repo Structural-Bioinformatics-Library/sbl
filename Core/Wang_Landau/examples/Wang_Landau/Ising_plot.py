@@ -9,17 +9,17 @@ import numpy as np
 
 
 def get_file_name():
-	tmp2 = 'Ising_flat_hist_0.050000.txt'
-	return tmp2
+        tmp2 = 'Ising_flat_hist_0.050000.txt'
+        return tmp2
 
 
 num = 40
 fn = str(0)+'error_'+get_file_name()
 steps = []
 with open(fn) as f:
-	I_res = [[float(x) for x in line.split()] for line in f]
-	for a in I_res:
-		steps.append(a[0])
+        I_res = [[float(x) for x in line.split()] for line in f]
+        for a in I_res:
+                steps.append(a[0])
 
 #print steps
 
@@ -28,13 +28,13 @@ I_res = []
 I_err = np.zeros((len(steps),num))
 
 for i in range(num):
-	fn = str(i)+'error_'+get_file_name()
-	with open(fn) as f:
-		I_res.append([[float(x) for x in line.split()] for line in f])
+        fn = str(i)+'error_'+get_file_name()
+        with open(fn) as f:
+                I_res.append([[float(x) for x in line.split()] for line in f])
 
 for i in range(num):
-	for j in range(len(steps)):
-		I_err[j,i] = I_res[i][j][1]
+        for j in range(len(steps)):
+                I_err[j,i] = I_res[i][j][1]
 
 
 
@@ -68,12 +68,12 @@ L = []
 res = []
 climbs = []
 for i in range(num):
-	fn = 'climbs_'+get_file_name(i)
-	with open(fn) as f:
-		res = [[float(x) for x in line.split()] for line in f]
-		for r in res:
-			if(r[1] - r[0]>30):
-				climbs.append(r[1]-r[0])
+    fn = 'climbs_'+get_file_name(i)
+    with open(fn) as f:
+        res = [[float(x) for x in line.split()] for line in f]
+        for r in res:
+            if(r[1] - r[0]>30):
+                climbs.append(r[1]-r[0])
 L.append(climbs)
 fig = plt.figure()
 ax=fig.add_subplot(1,1,1)
@@ -109,30 +109,30 @@ class Project:
     def get_error(self, param,rw_type):
         fn = "travel_time_analysis_"+rw_type + '_errors' + self.get_file_name(param) + '.txt'
         with open(fn) as f_input:
-		  return [list(map(float,row)) for row in csv.reader(f_input)]
+                return [list(map(float,row)) for row in csv.reader(f_input)]
         #lines = [float(line.rstrip('\n')) for line in open(fn)]
         #return lines
 
     def get_nsteps(self, param,rw_type):
         fn = "travel_time_analysis_"+rw_type + '_nsteps' + self.get_file_name(param) + '.txt'
         with open(fn) as f_input:
-		  return [list(map(float,row)) for row in csv.reader(f_input)]
+                return [list(map(float,row)) for row in csv.reader(f_input)]
         #lines = [float(line.rstrip('\n')) for line in open(fn)]
         #return lines
 
     def get_oracle(self, param,rw_type):
         fn = "travel_time_analysis_"+rw_type + '_oracle' + self.get_file_name(param) + '.txt'
         with open(fn) as f_input:
-		  return [list(map(float,row)) for row in csv.reader(f_input)]
+                return [list(map(float,row)) for row in csv.reader(f_input)]
 
     def get_travel_times(self,param):
         fn = "travel_time_analysis"+self.get_file_name(param) + '.txt'
         with open(fn) as f_input:
-		  return [list(map(float,row)) for row in csv.reader(f_input)]
+                return [list(map(float,row)) for row in csv.reader(f_input)]
 
     def get_label(self,param):
-	    label = "W = %s + %s n^%s, dim = %s"   % (param[0], param[1], param[2],options.dim)
-	    return label
+        label = "W = %s + %s n^%s, dim = %s"   % (param[0], param[1], param[2],options.dim)
+        return label
 
     def plot_errors(self, rw_type):
 
@@ -152,9 +152,9 @@ class Project:
                 #plt.fill_between(T[0], means-std, means+std,alpha=0.5)#, edgecolor='#CC4F1B', facecolor='#FF9848')
                 #label = 'W = '+ str(param[0]) + ' + ' + str(param[1]) + 'n^' + str(param[2])
                 for i in range(1,5):
-			    up = np.percentile(e,i*10,1)
-			    down = np.percentile(e,100-i*10,1)
-			    plt.fill_between(T[0], down, up,alpha=0.2,facecolor='blue')
+                up = np.percentile(e,i*10,1)
+                down = np.percentile(e,100-i*10,1)
+                plt.fill_between(T[0], down, up,alpha=0.2,facecolor='blue')
 
 
                 plt.plot(T[0],means,label = label,color = 'black')

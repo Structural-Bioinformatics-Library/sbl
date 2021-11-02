@@ -30,7 +30,7 @@ class Phobius_annotator:
                 range_begin = int(result.group(3))
                 range_end = int(result.group(4))
                 feature_description = ""
-                if result.group(5) <> None:
+                if result.group(5) != None:
                     feature_description = result.group(5)
                 feature = sf.Feature(self.__standard_feature_keys__[feature_key], (range_begin, range_end), self.__standard_descriptions__[feature_description])
                 annotated_sequence.add_feature(feature)
