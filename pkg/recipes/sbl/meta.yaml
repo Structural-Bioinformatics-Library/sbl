@@ -1,6 +1,6 @@
 package:
   name: sbl
-  version: 1.4.150
+  version: 1.4.2619
 
 source:
   path: ../..
@@ -14,11 +14,11 @@ requirements:
     - {{ compiler('cxx') }}
 
   host:
-    - python >=2.7,<2.8   [py27]
-    - boost=1.67
+    - python
+    - boost
     - gmp
     - mpfr
-    - eigen=3.3.5
+    - eigen
     - cgal
     - rapidxml
     - doxygen
@@ -30,8 +30,8 @@ requirements:
     - lbfgspp
 
   run:
-    - python >=2.7,<2.8   [py27]
-    - boost=1.67
+    - python
+    - boost
     - cgal
     - hmmer
     - clustalomega 

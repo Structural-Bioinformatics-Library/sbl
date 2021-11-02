@@ -1,1 +1,1 @@
-conda build -c sbl -c biobuilds .
+conda build -c sbl -c conda-forge -c biobuilds .
