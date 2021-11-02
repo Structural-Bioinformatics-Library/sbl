@@ -1,0 +1,25 @@
+name: sbl
+channels:
+  - sbl
+  - default
+  - biobuilds
+
+dependencies:
+    - cmake >=3.12.0,< 3.13
+    - python >=2.7,<2.8   [py27]
+    - boost=1.67
+    - gmp
+    - mpfr
+    - eigen=3.3.5
+    - cgal
+    - rapidxml
+    - doxygen
+    - graphviz
+    - lpsolve
+    - gromacs=2018.4
+    - seqan-library
+    - flann
+    - lbfgspp
+    - hmmer
+    - clustalomega
+    - muscle

@@ -1,0 +1,15 @@
+package:
+  name: lbfgspp
+  version: 1.0
+
+source:
+  git_url: https://github.com/yixuan/LBFGSpp/
+  git_tag: master
+
+build:
+  number: 2
+
+about:
+  home: http://yixuan.cos.name/LBFGSpp/doc/index.html
+  license: MIT
+  summary: A header-only C++ library for L-BFGS algorithm
