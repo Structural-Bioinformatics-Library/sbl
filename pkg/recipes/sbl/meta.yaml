@@ -43,5 +43,5 @@ requirements:
 about:
   home: http://sbl.inria.fr/
   license: Inria
-  license_file: ../../LICENSE.txt
+  license_file: ../../../LICENSE.txt
   summary: Template C++ / Python API for developping structural bioinformatics applications.
