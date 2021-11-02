@@ -152,7 +152,7 @@ class Project:
                 #plt.fill_between(T[0], means-std, means+std,alpha=0.5)#, edgecolor='#CC4F1B', facecolor='#FF9848')
                 #label = 'W = '+ str(param[0]) + ' + ' + str(param[1]) + 'n^' + str(param[2])
                 for i in range(1,5):
-                up = np.percentile(e,i*10,1)
+                        up = np.percentile(e,i*10,1)
                 down = np.percentile(e,100-i*10,1)
                 plt.fill_between(T[0], down, up,alpha=0.2,facecolor='blue')
 
