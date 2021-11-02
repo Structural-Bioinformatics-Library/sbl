@@ -10,6 +10,7 @@ dependencies:
     - boost
     - gmp
     - mpfr
+    - mpfi
     - eigen
     - cgal
     - rapidxml
