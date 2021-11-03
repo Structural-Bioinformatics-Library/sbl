@@ -1,12 +1,12 @@
 package:
   name: sbl
-  version: 1.4.2619
+  version: {{ environ.get('SBL_VERSION', '1.4.xx') }}
 
 source:
   path: ../../..
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -38,6 +38,8 @@ requirements:
     - clustalomega 
     - muscle
     - gromacs
+    - gnuplot
+    - r
 
 
 about:
