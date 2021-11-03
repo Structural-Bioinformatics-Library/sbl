@@ -27,8 +27,8 @@
 #define _SBL_CSB_SEEDER_DP_SCORE_HPP_
 
 #include <queue>
+#include <random>
 #include <boost/format.hpp>
-
 
 /** \file Seeder_DP_score.hpp
     \brief Given two structures (as list of cannonized C-alpha paths), compute the scores and find suitable seeds for the iterative aligner.  
@@ -693,7 +693,7 @@ namespace SBL
 	// otherwise the result may depend on the nu of calls to random_shuffle before this one
 	std::iota(vmax.begin(), vmax.end(), 0); 
 	srand(0);
-	std::random_shuffle (vmax.begin(), vmax.end());
+	std::shuffle (vmax.begin(), vmax.end(), std::mt19937(std::random_device()()));
 	
 	// pick first smin values
 	for(unsigned j = 0; j<smin; j++) vmaxs[j] = vmax[j];

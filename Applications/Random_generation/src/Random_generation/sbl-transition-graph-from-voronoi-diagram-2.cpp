@@ -2,6 +2,7 @@
 #include <cstdlib>
 #include <stdio.h>
 #include <iostream>
+#include <random>
 
 #include <cassert>
 #include <vector>
@@ -511,7 +512,7 @@ std::back_inserter( points));
 assert( points.size() == 1000);
 // Use a random permutation to hide the creation history
 // of the point set.
-std::random_shuffle( points.begin(), points.end(), default_random);
+std::shuffle( points.begin(), points.end(), std::mt19937(std::random_device()()));
 // Check range of values.
 for ( Vector::iterator i = points.begin(); i != points.end(); i++){
 assert( i->x() <= 251);

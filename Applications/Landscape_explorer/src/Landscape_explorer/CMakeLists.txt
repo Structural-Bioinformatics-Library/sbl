@@ -1,8 +1,4 @@
 cmake_minimum_required(VERSION 3.12)
-#set(CMAKE_CXX_FLAGS "-std=c++1y")
-set(CMAKE_CXX_STANDARD 14)
-set(CMAKE_CXX_STANDARD_REQUIRED ON) 
-
 
 find_package(SBL)
 #set(SBL_USE_LIBS RapidXML Ipopt LBFGSpp ESBTL CGAL Boost Eigen MPFR GMP)

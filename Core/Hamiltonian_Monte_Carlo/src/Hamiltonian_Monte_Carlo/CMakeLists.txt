@@ -1,16 +1,10 @@
-cmake_minimum_required (VERSION 3.12)
 project (HMC)
-set(CMAKE_CXX_STANDARD 17)
-
-# first find_package
-find_package(CGAL COMPONENTS Core)
-# second find_package
-FIND_PACKAGE(Boost COMPONENTS program_options REQUIRED)
-
 
 if(DEFINED ENV{IRRAM_DIR})
   message(STATUS "iRRAM found")
   if(EXISTS ${IRRAM_DIR}/lib)
+
+    # NOTE: This is not consistent. Should use the macro sbl_create_something ///
 
    include_directories($ENV{IRRAM_DIR}/include)
    message(STATUS "include for iRRAM is $ENV{IRRAM_DIR}/include")
@@ -18,7 +12,10 @@ if(DEFINED ENV{IRRAM_DIR})
 
    link_directories($ENV{IRRAM_DIR}/lib)
    add_executable(sbl-HMC-polytope-sampler.exe sbl-HMC-polytope-sampler.cpp)
-   
+
+   set_target_properties(sbl-HMC-polytope-sampler.exe PROPERTIES CXX_STANDARD 14)
+   set_target_properties(sbl-HMC-polytope-sampler.exe PROPERTIES CXX_STANDARD_REQUIRED ON)
+
    target_link_libraries(sbl-HMC-polytope-sampler.exe ${Boost_LIBRARIES} iRRAM mpfr gmp  CGAL CGAL_Core ) #boost_program_options) # )
  else()
    MESSAGE(STATUS "iRRAM installed but /lib and/or /include not found. please check")

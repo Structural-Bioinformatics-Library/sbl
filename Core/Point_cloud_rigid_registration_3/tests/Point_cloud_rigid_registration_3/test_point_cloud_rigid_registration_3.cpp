@@ -1,5 +1,6 @@
 #include <iostream>
 #include <fstream>
+#include <random>
 
 #include <SBL/GT/Point_cloud_rigid_registration_3.hpp>
 #include <CGAL/Cartesian.h>
@@ -78,7 +79,7 @@ int main(int argc, char *argv[])
   std::cout << "Rotated and Translated Registration: " << d << std::endl;
 
   std::vector<Point_3> points_unordered(points.begin(), points.end());
-  std::random_shuffle(points_unordered.begin(), points_unordered.end());
+  std::shuffle(points_unordered.begin(), points_unordered.end(), std::mt19937(std::random_device()()));
 
   points_registered.clear();
   registration(points, points_unordered, std::back_inserter(points_registered));

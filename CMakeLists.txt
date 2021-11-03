@@ -3,6 +3,12 @@ project(sbl)
 
 cmake_minimum_required(VERSION 3.16)
 
+# NOTE: Temporarily getting rid of messed up build output
+# TODO: Fix evey warning
+# if(APPLE)
+#   set(CMAKE_CXX_FLAGS "-Wno-deprecated-declarations -Wno-unused-value -Wno-return-type")
+# endif(APPLE)
+
 if(NOT SBL_DIR)
   set(SBL_DIR ${CMAKE_CURRENT_SOURCE_DIR})
 endif()
