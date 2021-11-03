@@ -1,5 +1,3 @@
-project( Kmeans)
-
 set(SBL_USE_LIBS ESBTL CGAL Boost)
 
 find_package(SBL)
