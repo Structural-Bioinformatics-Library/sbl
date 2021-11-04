@@ -15,7 +15,7 @@ else
 fi
 
 #make -j${CPU_COUNT}
-make -j4
+make -j2
 make install
 
 cd ..
