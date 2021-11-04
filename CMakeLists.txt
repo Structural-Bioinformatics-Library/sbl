@@ -156,7 +156,7 @@ if(SBL_INSTALL)
     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/python)
       # install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/python/SBL DESTINATION ${PYTHON_INSTALL_PREFIX} COMPONENT scripts REGEX "/__pycache__" EXCLUDE)
       # xfc-conda: to remove the SBL/SBL problem; xfc: check scripts in rpm?
-      file(GLOB modules_py_files "${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/python/SBL/*.py")
+      file(GLOB modules_py_files "${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/python/SBL/*.py")
       install(FILES ${modules_py_files} DESTINATION ${PYTHON_INSTALL_PREFIX} COMPONENT scripts)      
     endif()
     # Install python scripts
