@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.12)
 
 #set(SBL_USE_LIBS CGAL Ipopt Boost MPFR GMP)
-set(SBL_USE_LIBS CGAL Ipopt LBFGS Eigen Boost MPFR GMP)
+set(SBL_USE_LIBS CGAL Ipopt LBFGSpp Eigen Boost MPFR GMP)
 #set(SBL_USE_OPT_LIBS OpenMP)
 find_package(SBL)
 

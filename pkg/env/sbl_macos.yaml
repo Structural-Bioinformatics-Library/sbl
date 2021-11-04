@@ -24,3 +24,4 @@ dependencies:
     - hmmer
     - clustalomega
     - muscle
+    - ipopt
