@@ -6,7 +6,7 @@ source:
   path: ../../..
 
 build:
-  number: 1
+  number: 2
 
 requirements:
   build:
@@ -33,7 +33,6 @@ requirements:
   run:
     - python
     - boost
-    - cgal
     - hmmer
     - clustalomega 
     - muscle
