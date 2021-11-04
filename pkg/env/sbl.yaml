@@ -15,7 +15,7 @@ dependencies:
     - libstdcxx-ng
     - mpfi
     - eigen
-    - cgal
+    - cgal >=5.0
     - rapidxml
     - doxygen
     - graphviz
