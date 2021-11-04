@@ -40,6 +40,7 @@ requirements:
     - gromacs
     - gnuplot
     - r
+    - jupyter
 
 
 about:
