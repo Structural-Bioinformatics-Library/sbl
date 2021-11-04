@@ -1,0 +1,9 @@
+name: sbl
+channels:
+  - sbl
+  - conda-forge
+  - biobuilds
+dependencies:
+  - sbl
+  - jupyterlab
+  - matplotlib
