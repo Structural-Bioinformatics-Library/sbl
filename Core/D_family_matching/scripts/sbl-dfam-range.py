@@ -3,8 +3,7 @@
 import os
 from optparse import OptionParser
 import sys
-from SBL import Batch_manager
-from Batch_manager import *
+from SBL.Batch_manager import *
 from joblib import Parallel, delayed
 
 

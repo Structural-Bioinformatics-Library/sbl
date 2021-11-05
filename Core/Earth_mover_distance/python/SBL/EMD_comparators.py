@@ -8,9 +8,7 @@ import itertools
 import matplotlib.pyplot as plt
 import matplotlib.image as mplimg
 
-from SBL import SBL_pytools
-from SBL_pytools import SBL_pytools as sblpyt
-
+from SBL.SBL_pytools import SBL_pytools as sblpyt
 from SBL import PALSE
 
 

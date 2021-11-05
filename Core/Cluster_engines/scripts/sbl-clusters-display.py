@@ -25,8 +25,7 @@ import matplotlib.colors as clr
 import pdb
 import os.path
 
-from SBL import PALSE
-from PALSE import *
+from SBL.PALSE import *
 
 class Project:
 

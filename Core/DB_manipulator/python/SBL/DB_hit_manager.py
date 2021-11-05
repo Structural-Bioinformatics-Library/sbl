@@ -30,9 +30,9 @@ import re
 import sys
 from optparse import OptionParser
 from SBL import DB_manipulators
-from DB_manipulators import *
+from SBL.DB_manipulators import *
 from SBL import Sequence_annotators
-from Sequence_annotators import *
+from SBL.Sequence_annotators import *
 from joblib import Parallel, delayed
 import multiprocessing as mp
 from multiprocessing.queues import SimpleQueue

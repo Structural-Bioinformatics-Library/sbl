@@ -8,8 +8,7 @@ import string
 import sys #misc system
 import os
 from optparse import OptionParser
-from SBL import HMMER_Wrapper
-from HMMER_Wrapper import *
+from SBL.HMMER_Wrapper import *
 
 name_line_re = re.compile(">([A-Za-z0-9\.-]+)")
 fasta_line_re = re.compile("^[A-Za-z]+")

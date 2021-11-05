@@ -3,10 +3,8 @@
 import os
 from optparse import OptionParser
 import sys
-from SBL import Batch_manager
-from Batch_manager import *
-from SBL import PALSE
-from PALSE import *
+from SBL.Batch_manager import *
+from SBL.PALSE import *
 #for the plots
 import matplotlib.pyplot as plt
 import matplotlib.patches as patches
