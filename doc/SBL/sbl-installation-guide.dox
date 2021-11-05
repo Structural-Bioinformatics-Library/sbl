@@ -112,10 +112,10 @@ NB: the biobuilds package adds required dependencies, including
 
 \sbl_begin{remark}
 Locations of files, examples:
-\li .conda/envs/sbl-demo/
-\li ./lib/python3.9/site-packages/SBL/PALSE.py
-\li ./bin/sbl-vorlume-pdb.exe
-\li include/SBL/CSB/Protein_representation.hpp 
+.conda/envs/sbl-demo/
+./lib/python3.9/site-packages/SBL/PALSE.py
+./bin/sbl-vorlume-pdb.exe
+include/SBL/CSB/Protein_representation.hpp 
 \sbl_end{remark}
 
 
