@@ -5,8 +5,7 @@
 from argparse import ArgumentParser
 import os
 import sys
-from SBL import Molecular_cradle_step2
-from Molecular_cradle_step2 import *
+from SBL.Molecular_cradle_step2 import *
 
 # Options
 ##================================================================================

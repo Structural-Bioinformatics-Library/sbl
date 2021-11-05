@@ -7,10 +7,8 @@ import shutil #python3 3
 #import distutils.spawn #python3 2
 from multiprocessing import Pool
 
-from SBL import Molecular_cradle_step2_1
-from Molecular_cradle_step2_1 import *
-from SBL import Molecular_cradle_step2_selected
-from Molecular_cradle_step2_selected import *
+from SBL.Molecular_cradle_step2_1 import *
+from SBL.Molecular_cradle_step2_selected import *
 
 # Parameters for step 2
 #i################################################################################

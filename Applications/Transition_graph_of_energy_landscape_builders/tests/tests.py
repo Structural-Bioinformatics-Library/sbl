@@ -1,7 +1,6 @@
 #!/usr/bin/python3
 
-from SBL import TG_builders
-from TG_builders import *
+from SBL.TG_builders import *
 
 
 def test_from_DB():

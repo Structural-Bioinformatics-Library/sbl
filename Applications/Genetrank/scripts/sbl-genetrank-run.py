@@ -8,8 +8,7 @@ import os
 from argparse import ArgumentParser
 import subprocess
 
-from SBL import SBL_Genetrank_application
-from SBL_Genetrank_application import Genetrank_application
+from SBL.SBL_Genetrank_application import Genetrank_application
 
 
 

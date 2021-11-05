@@ -1,17 +1,13 @@
 #!/usr/bin/python3
 
 #from SBL import TG_weights_from_normalized_boltzmann as TGNW
-from SBL import TG_weights_from_normalized_boltzmann
-from TG_weights_from_normalized_boltzmann import *
+from SBL.TG_weights_from_normalized_boltzmann import *
 
-from SBL import TG_builders
-from TG_builders import *
+from SBL.TG_builders import *
 
-from SBL import EMD_comparators
-from EMD_comparators import *
+from SBL.EMD_comparators import *
 
-from SBL import EL_comparators
-from EL_comparators import *
+from SBL.EL_comparators import *
 
 def cmp_landscapes(sbl_exe_name, tg1, tg2, lp_solver, symmetric, connectivityConstraints, plot_tp=False):
     odir = EL_comparators.compare(sbl_exe_name, tg1, tg2, lp_solver, symmetric, connectivityConstraints)

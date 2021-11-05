@@ -2,8 +2,7 @@
 
 import argparse
 
-from SBL import SBL_Genetrank_gene_to_protein
-from SBL_Genetrank_gene_to_protein import Genetrank_GeneProteinTranslator
+from SBL.SBL_Genetrank_gene_to_protein import Genetrank_GeneProteinTranslator
 
 parser = argparse.ArgumentParser(description='Script for translating between Gene names and Protein names making use of the gProfiles:convert API. Requires an internet connection.')
 parser.add_argument('--input_file', '-f', dest='input_file', metavar='<FILE>', required=True, help='File containing the list of identifiers to be translated: for genes, format is UNIPROT_GN; for proteins, format is UNIPROTSWISSPROT')

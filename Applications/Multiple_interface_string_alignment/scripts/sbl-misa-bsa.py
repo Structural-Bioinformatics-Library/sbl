@@ -4,8 +4,7 @@ import os
 import re
 from collections import defaultdict
 import pdb
-from SBL import PALSE
-from PALSE import *
+from SBL.PALSE import *
 
 
 ##                            Extract the BSA data of each residue for more readability.,
