@@ -1,4 +1,4 @@
-#!/usr/bin/python3
+#!/usr/bin/env python3
 
 #example: ./build_and_run.py -c example_specifications/config_file_builder_explorer_trrt.spec -g -e example_specifications/run_explorer_trrt.spec -r --machines "ascot;pecheur;cabestan" --password "pass"
 

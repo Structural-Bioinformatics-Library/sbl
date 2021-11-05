@@ -1,4 +1,4 @@
-#! /usr/bin/python3
+#! /usr/bin/env python3
 
 # -*- coding: utf-8 -*-
 """
@@ -33,8 +33,7 @@ Author(s)     : Romain Tetley <romaintetley@gmail.com>
 
 import os
 from optparse import OptionParser
-from SBL import Batch_manager
-from Batch_manager import *
+from SBL.Batch_manager import *
 from joblib import Parallel, delayed
 
 #function used for the parallel for

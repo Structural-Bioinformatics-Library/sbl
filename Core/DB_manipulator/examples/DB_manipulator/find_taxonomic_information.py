@@ -5,7 +5,7 @@
 
 import SBL
 from SBL import DB_manipulators
-from DB_manipulators import *
+from SBL.DB_manipulators import *
 from optparse import OptionParser
 import os
 

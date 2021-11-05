@@ -1,4 +1,4 @@
-#!/usr/bin/python3
+#!/usr/bin/env python3
 
 from parmed.charmm import CharmmParameterSet
 
@@ -83,7 +83,7 @@ def make_new_params(fname, new_fname, index, A1, A2, A3, A4):
 
 
 def test_openmm(fname):
-    os.system("/usr/bin/python32 tests/energy.py %s tests/ala5_autopsf.psf tests/ala5_autopsf.pdb > openmm.txt" % fname)
+    os.system("/usr/bin/env python32 tests/energy.py %s tests/ala5_autopsf.psf tests/ala5_autopsf.pdb > openmm.txt" % fname)
     fp = open("openmm.txt")
     re_dihedral = re.compile(r"\'dihedral\',\s(\-?\d*\.?\d*e?\-?\d*),\s\'kCal\sper\smole\'")
     for line in fp:
@@ -96,7 +96,7 @@ def test_openmm(fname):
     return 0
 
 def test_sbl(fname):
-    os.system("/usr/bin/python32 sbl-process-CHARMM-force-field.py toppar/top_all36_prot.rtf %s > parser.txt" % fname)
+    os.system("/usr/bin/env python32 sbl-process-CHARMM-force-field.py toppar/top_all36_prot.rtf %s > parser.txt" % fname)
     os.system("../examples/Molecular_potential_energy/build/example_molecular_potential_energy.exe pdb.txt charmm.xml ala5.pdb charmm > sbl.txt")
     fp = open("sbl.txt")
     re_dihedral = re.compile(r"^(\-?\d*\.?\d*e?\-?\d*)\s\+\s(\-?\d*\.?\d*e?\-?\d*)\s\+\s(\-?\d*\.?\d*e?\-?\d*)\s\+\s(\-?\d*\.?\d*e?\-?\d*)\s\+\s(\-?\d*\.?\d*e?\-?\d*)\s=\s")

@@ -335,6 +335,11 @@ namespace SBL
       //! \name Operators
       //! @{
 
+        T_Polypeptide_chain_representation& operator = (const T_Polypeptide_chain_representation& other)
+        {
+          return *this;
+        }
+
     private:
 
       /** \fn Atom* operator[](const Particle_rep& p)

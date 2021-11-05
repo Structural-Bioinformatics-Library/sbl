@@ -1,13 +1,10 @@
-#!/usr/bin/python3
+#!/usr/bin/env python3
 
-#from SBL import TG_weights_from_normalized_boltzmann
-#from TG_weights_from_normalized_boltzmann import *
+#from SBL.TG_weights_from_normalized_boltzmann import *
 
-from SBL import TG_builders
-from TG_builders import *
+from SBL.TG_builders import *
 
-from SBL import EL_comparators
-from EL_comparators import *
+from SBL.EL_comparators import *
 
 
 def cmp_himmelblau(connectivityConstraints):

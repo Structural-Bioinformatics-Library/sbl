@@ -28,8 +28,7 @@ import re  #regular expressions
 import string 
 import sys #misc system
 import os
-from SBL import Sequence_filters
-from Sequence_filters import *
+from SBL.Sequence_filters import *
 
 
 class Chordata_Class_II_hit_filter:

@@ -5,7 +5,8 @@ tmp
 
 #CMake and build: I am keeping one visible file to see the status with git status
 #CMakeCache.txt
-#build
+build
+build-*
 #cmake_install.cmake
 #Makefile
 #CMakeFiles

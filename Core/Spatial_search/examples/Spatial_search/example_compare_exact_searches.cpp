@@ -1,6 +1,7 @@
 #include <CGAL/Cartesian_d.h>
 #include <iostream>
 #include <fstream>
+#include <random>
 #include <SBL/GT/ANN_compare_algorithms.hpp>
 #include <SBL/GT/NN_metric_tree.hpp>
 #include <SBL/GT/NN_linear_scan.hpp>
@@ -77,7 +78,7 @@ int main( int argc, char **argv )
   
   
   std::srand(time(NULL));
-  std::random_shuffle(points.begin(), points.end());
+  std::shuffle(points.begin(), points.end(), std::mt19937(std::random_device()()));
   std::vector<K::Point_d>::iterator end = points.begin();
   if(n > 0)
     std::advance(end, n);

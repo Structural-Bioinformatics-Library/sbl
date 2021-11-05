@@ -1,11 +1,10 @@
-#!/usr/bin/python3
+#!/usr/bin/env python3
 from argparse import ArgumentParser
 import os
 import re
 from collections import defaultdict
 import pdb
-from SBL import PALSE
-from PALSE import *
+from SBL.PALSE import *
 
 
 ##                            Extract the BSA data of each residue for more readability.,

@@ -8,12 +8,9 @@ import shutil #python3 3
 from os.path import expanduser # Accessing environment variable
 from multiprocessing import Pool
 
-from SBL import Molecular_cradle_utils_distance
-from Molecular_cradle_utils_distance import *
-from SBL import Molecular_cradle_utils_dendogram
-from Molecular_cradle_utils_dendogram import *
-from SBL import Molecular_cradle_utils_label_selection
-from Molecular_cradle_utils_label_selection import *
+from SBL.Molecular_cradle_utils_distance import *
+from SBL.Molecular_cradle_utils_dendogram import *
+from SBL.Molecular_cradle_utils_label_selection import *
 
 
 # Parameters for step 2_1

@@ -1,10 +1,8 @@
 import pdb
 
-from SBL import PALSE
-from PALSE import *
+from SBL.PALSE import *
 
-from SBL import SBL_pytools
-from SBL_pytools import SBL_pytools as sblpyt
+from SBL.SBL_pytools import SBL_pytools as sblpyt
 
 import numpy as np
 import shutil

@@ -1,5 +1,4 @@
-from SBL import PALSE
-from PALSE import *
+from SBL.PALSE import *
 
 data_base = PALSE_xml_DB()
 data_base.load_from_directory("results", ".*ABW.*interfaces.*")

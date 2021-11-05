@@ -449,8 +449,7 @@ with useful functions:
 sure  sure sbl/python/SBL is in one's PYTHONPATH environment variable:
 \verbatim
 # Using the general python tools
-from SBL import SBL_pytools
-from SBL_pytools import SBL_pytools as sblpyt
+from SBL.SBL_pytools import SBL_pytools as sblpyt
 
 # Using python code specific to a package
 from SBL import Structural_motifs

@@ -1,4 +1,4 @@
-#! /usr/bin/python3
+#! /usr/bin/env python3
 
 # Copyright (c) 2008-2014 Inria Sophia Antipolis - Mediterranee (France).
 # All rights reserved.
@@ -36,11 +36,9 @@ import os
 from optparse import OptionParser
 import subprocess
 
-from SBL import PALSE
-from PALSE import *
+from SBL.PALSE import *
 
-from SBL import Structural_motifs
-from Structural_motifs import *
+from SBL.Structural_motifs import *
 
 from optparse import OptionParser
 import scipy.stats as stat

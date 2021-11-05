@@ -1,4 +1,4 @@
-#!/usr/bin/python3
+#!/usr/bin/env python3
 
 from SBL.Samples_2_generator import *
 from optparse import OptionParser

@@ -30,13 +30,10 @@ import sys #misc system
 import os
 import numpy
 import itertools
-from SBL import PALSE
-from PALSE import *
-from SBL import DB_hit_manager
-from DB_hit_manager import *
-from SBL import HMMER_Wrapper
+from SBL.PALSE import *
+from SBL.DB_hit_manager import *
 import SBL
-from HMMER_Wrapper import *
+from SBL.HMMER_Wrapper import *
 from FunChat_hit_filters import *
 #from progressbar import ProgressBar
 

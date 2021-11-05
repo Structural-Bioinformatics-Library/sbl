@@ -1,12 +1,11 @@
-#!/usr/bin/python3
+#!/usr/bin/env python3
 
 import re  #regular expressions 
 import sys #misc system
 import os
 import pdb
 import numpy
-from SBL import PALSE
-from PALSE import *
+from SBL.PALSE import *
 
 filepath = sys.argv[1]
 directory, filename = os.path.split(filepath)

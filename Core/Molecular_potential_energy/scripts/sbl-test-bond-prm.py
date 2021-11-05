@@ -1,4 +1,4 @@
-#!/usr/bin/python3
+#!/usr/bin/env python3
 
 from parmed.charmm import CharmmParameterSet
 
@@ -73,11 +73,11 @@ def make_new_params(fname, new_fname, A1, A2):
 
 def test_openmm(fname):
     print("From OpenMM")
-    os.system("/usr/bin/python32 tests/energy.py %s tests/ala5_autopsf.psf tests/ala5_autopsf.pdb" % fname)
+    os.system("/usr/bin/env python32 tests/energy.py %s tests/ala5_autopsf.psf tests/ala5_autopsf.pdb" % fname)
 
 def test_sbl(fname):
     print("From SBL")
-    os.system("/usr/bin/python32 sbl-process-CHARMM-force-field.py toppar/top_all36_prot.rtf %s" % fname)
+    os.system("/usr/bin/env python32 sbl-process-CHARMM-force-field.py toppar/top_all36_prot.rtf %s" % fname)
     os.system("../examples/Molecular_potential_energy/build/example_molecular_potential_energy.exe pdb.txt charmm.xml ala5.pdb charmm")
     
 
