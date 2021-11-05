@@ -8,3 +8,4 @@ dependencies:
   - sbl
   - jupyterlab
   - matplotlib
+  - imagemagick
