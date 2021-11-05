@@ -14,6 +14,8 @@
 
 There are two main modes to use the \SBL:
 
+\li  Using the SBL: Conda based packaging of the whole library.
+
 \li Using the SBL via package managers
 
 \li Using the SBL via compilation and installation (advanced)
@@ -22,6 +24,106 @@ There are two main modes to use the \SBL:
 We used to support an installation via Conda. 
 This option will be reactivated as soon as possible.
 \sbl_end{remark}
+
+
+\section install-quick-conda Using the SBL: Conda based packaging
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+\subsection install-sbl-conda Conda and the SBL channel
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<b>Conda and miniconda.</b>
+Conda is a cross-platform multi-language environment management
+system, see <a
+HREF="https://en.wikipedia.org/wiki/Conda_(package_manager)">
+Conda</a> .  
+There are several distributions, including Anaconda and 
+Miniconda.
+The latter just ships the repository management system, which is
+sufficient for our purposes. Thus, visit the
+<a HREF="https://conda.io/miniconda.html"> Miniconda distribution per OS</a>
+page  and install miniconda for your operating system.
+In the sequel, we  assume that the Conda directory created is named miniconda2 .
+
+
+<p>
+<b>Conda channels and the sbl chanel.</b>
+<p> To distribute an environment, one creates a Conda
+channel, from which packages are distributed.
+
+\li The channel for the Structural Bioinformatics Library is
+ <a HREF="https://anaconda.org/sbl/"> SBL</a>. 
+
+\li From  this channel, one easily accesses packages
+<a HREF="https://anaconda.org/sbl/"> packages on the SBL channel</a> .
+
+Note that the web page of a  package informs on which operating systems
+are supported.
+
+
+\subsection install-sbl Installing the SBL from the Conda channel
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+Conda allows one to create local environments. A local environment has
+all required resources (libraries and dependencies in particular) to
+compile and run executables from a library.  It may be seen as a
+virtual environment, except that all files are located in one's Conda
+directory. Two nice features are the following ones:
+
+\li The creation of a local environment takes place in one's conda
+home directory. That is, no root privileges are required.
+
+\li The number of local environments is arbitrary, which is convenient
+to handle different versions of libraries in particular.
+
+This said, the  main commands are as follows -- see also the <a HREF="https://conda.io/docs/user-guide/tasks/manage-pkgs.html"> Conda package management commands</a> :
+
+
+<br><p><b> Installing / updating the SBL package.</b>
+\li To create en environment for the sbl 
+
+    conda create -n sbl-demo
+
+
+\li To  init and (de-) activate the sbl-demo environment:
+
+
+    conda init 
+    (OR) source /etc/profile.d/conda.{csh,zsh,etc}
+    conda activate sbl-demo
+    conda deactivate
+
+
+\li To install a package available from the SBL channel, e.g. the sbl package:
+
+    conda install -c sbl -c conda-forge -c biobuilds sbl
+
+\li To update the sbl package
+
+    conda update -c sbl sbl
+
+
+\sbl_begin{remark}
+NB: the biobuilds package adds required dependencies, including
+ \hmmer, \muscle, and \clustalomega.
+\sbl_end{remark}
+
+\sbl_begin{remark}
+Locations of files, examples:
+\li .conda/envs/sbl-demo/
+\li ./lib/python3.9/site-packages/SBL/PALSE.py
+\li ./bin/sbl-vorlume-pdb.exe
+\li include/SBL/CSB/Protein_representation.hpp 
+\sbl_end{remark}
+
+
+\sbl_begin{remark} On Linux like systems, activates updates the PATH
+environment variable to hide/expose the binaries/executables, and also adds
+environment variables prefixed by CONDA 
+\sbl_end{remark}
+
 
 \section install-rpm Using the SBL via package managers
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
