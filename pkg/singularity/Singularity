@@ -1,0 +1,7 @@
+BootStrap: docker
+From: continuumio/miniconda3
+
+%post
+    apt-get update
+    apt-get install -y libgl1-mesa-glx ghostscript
+    conda install -c sbl -c conda-forge -c biobuilds sbl
