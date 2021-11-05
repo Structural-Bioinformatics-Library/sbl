@@ -1,4 +1,4 @@
-#! /usr/bin/python3
+#! /usr/bin/env python3
 
 ## https://pymotw.com/2/argparse/
 ## (https://docs.python3.org/3/library/argparse.html)

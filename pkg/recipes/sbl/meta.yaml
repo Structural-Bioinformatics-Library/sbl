@@ -40,6 +40,14 @@ requirements:
     - gnuplot
     - r
     - jupyter
+    - lxml
+    - scipy
+    - pandas
+    - matplotlib
+    - biopython
+    - seaborn
+    - weasyprint
+    - scikit-learn
 
 
 about:

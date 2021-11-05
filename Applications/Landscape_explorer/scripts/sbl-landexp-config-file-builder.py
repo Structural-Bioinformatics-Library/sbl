@@ -1,4 +1,4 @@
-#! /usr/bin/python3
+#! /usr/bin/env python3
 
 # script to build configuration files, input of explorer
 # algorithms

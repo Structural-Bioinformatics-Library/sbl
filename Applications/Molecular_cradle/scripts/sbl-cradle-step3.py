@@ -1,4 +1,4 @@
-#!/usr/bin/python3
+#!/usr/bin/env python3
 
 
 #python3 ./sbl-cradle-step3.py  -d ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/cradle_step1/PDB/ -s ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/cradle_step3/spec_files/ -c ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/cradle-input-structures.csv -sf ~/projects/proj-soft/sbl/Applications/Molecular_cradle/demos/data/cradle-chain-instance-to-state-map.csv
@@ -6,8 +6,7 @@
 from argparse import ArgumentParser
 import os
 import sys
-from SBL import Molecular_cradle_step3
-from Molecular_cradle_step3 import *
+from SBL.Molecular_cradle_step3 import *
 
 # Options
 ##================================================================================

@@ -1,4 +1,4 @@
-#!/usr/bin/python3
+#!/usr/bin/env python3
 
 #from SBL import TG_weights_from_normalized_boltzmann
 #from TG_weights_from_normalized_boltzmann import *
