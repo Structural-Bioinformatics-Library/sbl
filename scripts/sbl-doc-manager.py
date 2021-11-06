@@ -90,6 +90,10 @@ class SBL_package_doc_manager:
 
         os.chdir("%s" % self.output_directory)
         os.system("mkdir -p share/doc/SBL")
+#        os.system("mkdir -p share/doc/SBL/fig") # xfc
+#        os.system("mkdir -p share/doc/SBL/html") #xfc
+
+
         os.system("cp -r %s share" % (package_dir))
         os.system("cp -r %s/doc share" % self.sbl)
         print(os.getcwd())
@@ -122,9 +126,11 @@ class SBL_package_doc_manager:
             os.system("mkdir %s" % self.output_directory)
 
         os.chdir("%s" % self.output_directory)
-
+        os.system("mkdir -p share/doc/SBL")
         os.system("cmake %s -DCMAKE_INSTALL_PREFIX=%s > /dev/null; make install > /dev/null;" % (self.sbl, self.output_directory))
+        print(os.getcwd())
         os.chdir("share/doc/SBL")
+
 
         if self.internal_docs:
             os.system("cp -r %s/doc/SBL/* ." % self.sbl)

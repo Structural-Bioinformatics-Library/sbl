@@ -83,6 +83,10 @@ channel, from which packages are distributed.
 Note that the web page of a  package informs on which operating systems
 are supported.
 
+\sbl_begin{remark}
+A useful resource is the 
+<a HREF="https://docs.conda.io/projects/conda/en/latest/user-guide/cheatsheet.html"> conda cheatsheet</a>.
+\sbl_end{remark}
 
 \subsection install-sbl Installing the SBL from the Conda channel
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -107,11 +111,11 @@ See also
     conda deactivate
 
 
-\li To install a package available from the SBL channel, e.g. the sbl package:
+\li To install the sbl package, one provides the channel containing the package and also the dependencies:
 
-    conda install -c sbl -c conda-forge -c biobuilds sbl
+    conda install sbl -c sbl -c conda-forge -c biobuilds
 
-\li To update the sbl package
+\li Likewise, the update the package
 
     conda update -c sbl sbl
 
