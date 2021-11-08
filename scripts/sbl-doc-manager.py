@@ -228,17 +228,16 @@ class SBL_package_doc_manager:
 
     def run(self):
 
+        if self.cleaning:
+            os.system("rm -rf %s" % (self.output_directory))
+
+        if self.options.package_doc:
+            self.one_package_doc()
+        else:
+            self.overall_doc()
+
         if self.options.Check:
             self.check_doc()
-        else:
-            if self.cleaning:
-                os.system("rm -rf %s" % (self.output_directory))
-
-            if self.options.package_doc:
-                self.one_package_doc()
-            else:
-                self.overall_doc()
-
 
 # main
 #i################################################################################
