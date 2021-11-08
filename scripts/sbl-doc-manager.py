@@ -5,7 +5,13 @@ import sys #misc system
 import os
 from optparse import OptionParser
 import pdb
-import SBL
+# import SBL: SBL.get_env() replaced by local_get_env() to make this script autonomous ... used by sbl-release.py
+
+def local_get_env(name):
+    if not(name in os.environ.keys()):
+        return None
+    else:
+        return os.environ.get(name)
 
 class SBL_package_doc_manager:
 
@@ -20,11 +26,10 @@ class SBL_package_doc_manager:
             self.browser = "NULL"
 
         self.internal_docs = options.internal_docs
-
         self.package_doc = options.package_doc
         self.output_directory = options.directory_output
         if self.output_directory in "NULL":
-            self.output_directory = SBL.get_env("SBL_DIR_DOC")
+            self.output_directory = local_get_env("SBL_DIR_DOC") # SBL.get_env()
         if self.output_directory == None:
             self.output_directory = "/tmp/sbl_doc"
 
@@ -35,7 +40,7 @@ class SBL_package_doc_manager:
         self.server_based_search = options.server_based_search
 
         if self.sbl in "NULL":
-            self.sbl = SBL.get_env("SBL_DIR")
+            self.sbl = local_get_env("SBL_DIR") # SBL.get_env()
 
         if self.sbl in "NULL":
             sys.exit("environment variable SBL_DIR is not defined !")
@@ -49,6 +54,10 @@ class SBL_package_doc_manager:
     def add_packages_logo(self):
         output_html = "html"
         output_fig = "fig"
+        if self.options.debug:
+            print("===(Debug) Add_package_logos from ",os.getcwd())
+            print("output_fig is ",output_fig)
+
         files = os.listdir(output_fig)
         for filename in files:
             if re.search(r'.+_logo\.png', filename):
@@ -90,9 +99,6 @@ class SBL_package_doc_manager:
 
         os.chdir("%s" % self.output_directory)
         os.system("mkdir -p share/doc/SBL")
-#        os.system("mkdir -p share/doc/SBL/fig") # xfc
-#        os.system("mkdir -p share/doc/SBL/html") #xfc
-
 
         os.system("cp -r %s share" % (package_dir))
         os.system("cp -r %s/doc share" % self.sbl)
@@ -127,7 +133,10 @@ class SBL_package_doc_manager:
 
         os.chdir("%s" % self.output_directory)
         os.system("mkdir -p share/doc/SBL")
-        os.system("cmake %s -DCMAKE_INSTALL_PREFIX=%s > /dev/null; make install > /dev/null;" % (self.sbl, self.output_directory))
+        cmd = "cmake %s -DCMAKE_INSTALL_PREFIX=%s > /dev/null; make install > /dev/null;" % (self.sbl, self.output_directory)
+        if self.options.debug:
+            print("===(Debug) cmd which copies the doc is " + cmd)
+        os.system(cmd)
         print(os.getcwd())
         os.chdir("share/doc/SBL")
 
@@ -151,7 +160,6 @@ class SBL_package_doc_manager:
             doxyfile.write("\nSERVER_BASED_SEARCH    = NO\n")
             doxyfile.write("EXTERNAL_SEARCH         = NO\n")
         doxyfile.close()
-
 
         os.system("doxygen Doxyfile > doxy.log 2> doxy.err")
         fp = open("doxy.err", 'r')
@@ -237,16 +245,16 @@ class SBL_package_doc_manager:
 if __name__ == '__main__':
     parser = OptionParser()
 
-    parser.add_option("-w", dest="sbl", default="NULL", help="Working directory pointing to the root of the project")
-    parser.add_option("-d", dest="directory_output", default="NULL", help="Output directory containing the built documentation (default is sbl_doc)")
-    parser.add_option("-b", dest="browser", choices=["NULL", "f","g","c"], default="NULL", help="Browser used: f:firefox  g:google c:chrome")
-    parser.add_option("-i", dest="internal_docs", action="store_true", help="Build the internal version of the doc.")
-    parser.add_option("-p", dest="package_doc", help="Make the documentation of one package.")
-    parser.add_option("-c", dest="cleaning", action="store_true", help="Clean the documentation before running.")
-    parser.add_option("-s", dest="server_based_search", default=None, help="Use a server based approach for search engine in the documentation at the specified url (used when the documentation is set on a server).")
+    parser.add_option("-w", "--sbl", dest="sbl", default="NULL", help="Working directory pointing to the root of the project")
+    parser.add_option("-d", "--directory_output", dest="directory_output", default="NULL", help="Output directory containing the built documentation (default is sbl_doc)")
+    parser.add_option("-b", "--browser", dest="browser", choices=["NULL", "f","g","c"], default="NULL", help="Browser used: f:firefox  g:google c:chrome")
+    parser.add_option("-i", "--internal_docs", dest="internal_docs", default=False, action="store_true", help="Build the internal version of the doc.")
+    parser.add_option("-p", "--package_doc", dest="package_doc", default=False,  action="store_true", help="Make the documentation of one package.")
+    parser.add_option("-c", "--cleaning", dest="cleaning", default=False,  action="store_true", help="Clean the documentation before running.")
+    parser.add_option("-s", "--server_based_search", dest="server_based_search", default=None, help="Use a server based approach for search engine in the documentation at the specified url (used when the documentation is set on a server).")
 
-    parser.add_option("-C", dest="Check", action="store_true", help="Check unfinished works in the documentation.")
-
+    parser.add_option("-C", "--check-doc", dest="Check", action="store_true", help="Check unfinished works in the documentation.")
+    parser.add_option("--debug", dest="debug", default=False, action="store_true", help="Debug -- verbose")
 
     (options, args) = parser.parse_args()
 

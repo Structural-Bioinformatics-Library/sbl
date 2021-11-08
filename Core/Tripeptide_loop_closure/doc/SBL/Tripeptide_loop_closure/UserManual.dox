@@ -21,7 +21,7 @@ This package provides tools to generate or modify tripeptide segments
 in protein structure, using the so-called Tripeptide Loop Closure
 (TLC). These tools encompass low level C++ code, as well as the
 application  \latex{\sbltlc}. The reader is referred to 
-\cite todonnel2021tripeptide for a detailed description.
+\cite todonnel2022tripeptide for a detailed description.
 
 <p><b> Classical TLC..</b>
 Mathematically, consider a tripeptide whose internal coordinates (bond
