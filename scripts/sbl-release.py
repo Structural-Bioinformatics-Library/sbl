@@ -8,14 +8,10 @@ import pdb
 import getpass
 import platform
 import shutil
-import py_compile
-py_compile.compile("%s/sbl-doc-manager.py" % os.path.dirname(os.path.abspath(__file__)), "/tmp/sbl_doc_manager.pyc")
 
-#import imp
-#sbl_doc_manager = imp.load_compiled("sbl_doc_manager", "/tmp/sbl_doc_manager.pyc")
+# import py_compile
+# py_compile.compile("%s/sbl-doc-manager.py" % os.path.dirname(os.path.abspath(__file__)), "/tmp/sbl_doc_manager.pyc")
 
-#import importlib
-# sbl_doc_manager = importlib.import_module("sbl_doc_manager","/tmp/sbl_doc_manager.pyc")
 import subprocess
 
 """This script updates the online library by performing a major release
@@ -116,7 +112,7 @@ class New_release_maker:
                 key_val = var.split('=')
                 os.environ[key_val[0]] = key_val[1]
 
-        self.make_pm = options.make_pm
+        # self.make_pm = options.make_pm
 
     def execute(self, cmd):
         if not self.printing:
@@ -279,273 +275,61 @@ class New_release_maker:
 
     """
     3) Build and check executables
+    Obsolete with conda based packaging
     """
-
-    def __make_workflow__(self, application, executable):
-
-        #Find the corresponding dot file in the doc
-        dotfile = ""
-        re_dot = re.compile(r'.*\.dot')
-        figpath = self.sbl_dir + "/Applications/" + application + "/doc/SBL/" + application + "/fig"
-        if not os.path.isdir(figpath):
-            return
-
-        for fig in os.listdir(figpath):
-            if os.path.isfile(figpath + "/" + fig):
-                if re_dot.match(fig):
-                    dotfile = figpath + "/" + fig
-                    break
-
-        #Find the input executable path.
-        exefile = self.sbl_dir_build + "/Applications/" + application + "/src/" + application + "/" + executable
-
-        #Build the dot file and find its name
-        self.execute(exefile + " --workflow")
-        newdotfile = ""
-        for fig in os.listdir(self.sbl_dir_build):
-            if os.path.isfile(self.sbl_dir_build + "/" + fig):
-                if re_dot.match(fig):
-                    newdotfile = fig
-                    break
-
-        #Move it to the documentation
-        shutil.copy(newdotfile, dotfile)
-
-
-    def __make_application_archives__(self, group):
-
-        if not os.path.isdir(self.sbl_dir_build + "/built_applications"):
-            os.mkdir(self.sbl_dir_build + "/built_applications")
-        for f in os.listdir(self.sbl_dir_build + "/%s" % group):
-            if os.path.isdir(self.sbl_dir_build + "/%s/" % group + f):
-                executables = []
-                path = self.sbl_dir_build + "/%s/" % group + f + "/src/" + f
-                print(path)
-                for exe in os.listdir(path):
-                    if os.path.isfile(path + "/" + exe):
-                        if ".exe" in exe and "sbl-" in exe:
-                            executables.append(exe)
-
-                if len(executables) == 0:
-                    continue
-
-                if group in "Applications":
-                    self.__make_workflow__(f, executables[0])
-
-
-                #find common prefix of executables
-                common_prefix = ""
-                for i in range(len(executables[0])):
-                    letter = executables[0][i]
-                    same = True
-                    for j in range(len(executables)):
-                        if letter != executables[j][i]:
-                            same = False
-                            break
-                    if same:
-                        common_prefix += letter
-                    else:
-                        break
-
-                re_ext = re.compile(r'(.+)\.exe')
-                rem_ext = re_ext.match(common_prefix)
-                if rem_ext:
-                    common_prefix = rem_ext.group(1) + "-"
-                else:
-                    index = common_prefix.rfind('-')
-                    if index + 1 < len(common_prefix):
-                        common_prefix = common_prefix[:index + 1]
-
-                platform = ""
-                if "linux" in sys.platform:
-                    platform = "linux-64"
-                elif "darwin" in sys.platform:
-                    platform = "macos"
-
-                if not os.path.isdir(self.sbl_dir_build + "/built_applications/" + common_prefix + platform):
-                    os.mkdir(self.sbl_dir_build + "/built_applications/" + common_prefix + platform)
-                    os.mkdir(self.sbl_dir_build + "/built_applications/" + common_prefix + platform + "/bin")
-
-                for exe in executables:
-                    shutil.copy(path + "/" + exe, self.sbl_dir_build + "/built_applications/" + common_prefix + platform + "/bin")
-                os.chdir(self.sbl_dir_build + "/built_applications/")
-                self.execute("tar -czf " + common_prefix + platform + ".tgz " + common_prefix + platform)
-                os.chdir(self.sbl_dir_build)
-
-    def compile_executables(self, version):
-
-        os.chdir(self.sbl_dir_build)
-
-        #Prepare with CMake
-        cmd = "cmake %s " % self.sbl_dir
-        # compile static applications or not ie use .a or .so libs
-        if self.applis_compilation_mode == "static":
-            cmd += " -DSBL_APPLICATIONS=ON -DBUILD_STATIC_SBL=ON 2> sbl_cmake_error.txt"
-        elif self.applis_compilation_mode == "dynamic":
-            sys.exit("here")
-            cmd += " -DSBL_APPLICATIONS=ON -DBUILD_STATIC_SBL=OFF 2> sbl_cmake_error.txt"
-        self.execute(cmd)
-
-        #Check for errors in CMake
-        errors = []
-
-        fp = open("sbl_cmake_error.txt", 'r')
-        for line in fp:
-            if "error" in line or "Error" in line:
-                errors.append(line)
-        fp.close()
-
-        if len(errors) > 0:
-            print("Error : compilation failed. Found %d errors in CMake" % len(errors))
-        for errors in errors:
-            print(errors)
-
-        if len(errors) > 0:
-            return False
-
-        #Compile
-        self.execute("make 2> sbl_make_error.txt")
-
-        errors = []
-
-        #Check for errors in compilation
-        fp = open("sbl_make_error.txt", 'r')
-        for line in fp:
-            if "error" in line or "Error" in line:
-                errors.append(line)
-        fp.close()
-
-        if len(errors) > 0:
-            print("Error : compilation failed. Found %d errors" % len(errors))
-        for errors in errors:
-            print(errors)
-
-        if len(errors) > 0:
-            return False
-
-        self.__make_application_archives__("Applications")
-        self.__make_application_archives__("Core")
 
 
     """
-    4) Check documentation
+    4) Build and check documentation
     """
 
-    def __make_documentation__(self):
+    def check_documentation(self):
 
-        options.sbl = self.sbl_dir
-        options.directory_output = self.sbl_dir_doc
-        options.browser = "NULL"
-        options.internal_docs = False
-        options.package_doc = False
-        options.cleaning = False
-        options.server_based_search = "https://sbl.inria.fr"
-        options.Check = False
-
-        options.Bibtex = False
-        options.Macros = False
-        options.linkchecker = False
-
-        # OLD
-        # manager = sbl_doc_manager.SBL_package_doc_manager(options)
-        # manager.run()
-
-        # options passed as command line to sbl-doc-manager.py
-        # options.sbl = self.sbl_dir
-        # options.directory_output = self.sbl_dir_doc
-        # options.browser = "NULL"
-        # options.internal_docs = False
-        # options.package_doc = False
-        # options.cleaning = True
-        # options.server_based_search = "http://sbl.inria.fr"
-        # options.Check = True
-
-        # options.Bibtex = False
-        # options.Macros = False
-
-        exe = "/bin/sbl-doc-manager.py"
-        cmd = [exe,
-               "--sbl", self.sbl_dir,
-               "--directory_output", self.sbl_dir_doc,
-               "--cleaning",
-               "--check-doc", # to generate sbl_check_doc.txt
-               "--server_based_search", "http://sbl.inria.fr"]
-        # pdb.set_trace() # xfc
-        s=subprocess.check_output(cmd, encoding='UTF-8')
-        if self.options.debug:
-            print("===(Debug) subprocess output is " +s)
-
-
-    def __check_documentation_warnings__(self):
-
-        warnings = []
+        warnings_doxy_err = []
 
         fp = open(self.sbl_dir_doc + "/share/doc/SBL/doxy.err", 'r')
         for line in fp:
             if "warning" in line or "Warning" in line:
-                warnings.append(line)
+                warnings_doxy_err.append(line)
         fp.close()
 
-        return warnings
+        warnings_doc_check = []
+        fp = open(self.sbl_dir_doc + "/sbl_doc_check.txt", 'r')
+        for line in fp:
+            warnings_doc_check.append(line)
+        fp.close()
 
-    def __check_unfinished_documentation__(self):
-        # OLD
-        # options passed as command line to sbl-doc-manager.py
-        # options.sbl = self.sbl_dir
-        # options.directory_output = self.sbl_dir_doc
-        # options.browser = "NULL"
-        # options.internal_docs = False
-        # options.package_doc = False
-        # options.cleaning = True
-        # options.server_based_search = "http://sbl.inria.fr"
-        # options.Check = True
-
-        # options.Bibtex = False
-        # options.Macros = False
+        return (warnings_doxy_err, warnings_doc_check)
 
 
-        # msg = "Running sbl-doc-manager: source:%s target-dir:%s" % (self.sbl, self.sbl_dir_doc)
-        # print(msg)
-        # manager = sbl_doc_manager.SBL_package_doc_manager(options)
-        # manager.run()
+    def make_documentation(self):
+        # pdb.set_trace()
         exe = "/bin/sbl-doc-manager.py"
         cmd = [exe,
                "--sbl", self.sbl_dir,
                "--directory_output", self.sbl_dir_doc,
-               "--cleaning",
-               "--check-doc", # to generate sbl_check_doc.txt
+               "--clean",
+               "--check-doc", # to generate sbl_doc_check.txt
                "--server_based_search", "http://sbl.inria.fr"]
-        # pdb.set_trace() # xfc
+
         s=subprocess.check_output(cmd, encoding='UTF-8')
+
         if self.options.debug:
             print("===(Debug) subprocess output is " +s)
 
+        (warnings_doxy_err, warnings_doc_check) = self.check_documentation()
 
-        warnings = []
-        fp = open(self.sbl_dir_doc + "/sbl_check_doc.txt", 'r')
-        for line in fp:
-            warnings.append(line)
-        fp.close()
+        if len(warnings_doxy_err) > 0:
+            print("Warning : documentation is not clean: check doxy.err")
+            for warning in warnings_doxy_err:
+                print(warning)
 
+        if len(warnings_doc_check) > 0:
+            print("Warning : documentation is not clean: check sbl_doc_check.txt")
+            for warning in warnings_doc_check:
+                print(warning)
 
-
-
-        return warnings
-
-
-
-    def process_documentation(self):
-
-        self.__make_documentation__()
-        warnings = self.__check_documentation_warnings__()
-        warnings.extend(self.__check_unfinished_documentation__())
-
-        if len(warnings) > 0:
-            print("Warning : documentation is not cleaned. Found %d warnings and unfinished works" % len(warnings))
-        for warning in warnings:
-            print(warning)
-
-        return len(warnings) == 0
+        return len(warnings_doc_check) == 0
 
 
     """
@@ -641,28 +425,6 @@ class New_release_maker:
                     self.execute("scp -oStrictHostKeyChecking=no -r %s/built_applications/%s sbl@sbl.inria.fr:\"~/archives/applications\"" % (self.sbl_dir_build, f))
 
 
-    """
-    6) Do the packages for the input list of package managers
-    """
-
-    def make_packages(self, managers, version):
-
-        gens = ""
-        for manager in managers:
-            gens += "cpack -G %s;" % manager
-
-        os.chdir(self.sbl_dir_packages)
-        cmd = "cmake %s -DSBL_DOWNLOAD_PROGRAMS_LINUX=ON -DSBL_PACKAGING=ON; %s" % (self.sbl_dir, gens)
-        self.execute(cmd)
-
-        for f in os.listdir(self.sbl_dir_packages):
-            sbl_devel_rem = re.search(r'(sbl-devel-.+)-1-Linux\.(.+)', f)
-            if sbl_devel_rem:
-                self.execute("scp -oStrictHostKeyChecking=no -r %s/%s sbl@sbl.inria.fr:\"~/archives/snapshots/%s.%s\"" % (self.sbl_dir_packages, f, sbl_devel_rem.group(1), sbl_devel_rem.group(2)))
-            sbl_apps_rem = re.search(r'(sbl-apps-.+)-1-Linux\.(.+)', f)
-            if sbl_apps_rem:
-                self.execute("scp -oStrictHostKeyChecking=no -r %s/%s sbl@sbl.inria.fr:\"~/archives/snapshots/%s.%s\"" % (self.sbl_dir_packages, f, sbl_apps_rem.group(1), sbl_apps_rem.group(2)))
-
 
     """
     Main call
@@ -673,6 +435,7 @@ class New_release_maker:
         sys.exit(message)
 
     def run(self):
+        # pdb.set_trace()
         if not self.just_push:
 
             if self.skip_clone:
@@ -681,19 +444,11 @@ class New_release_maker:
                 self.create_local_repository()
             os.chdir(self.sbl_dir)
 
-
-
             version = self.__make_new_version_number__(self.mode)
             welldone = True
 
-            if not self.lazy:
-                welldone = self.compile_executables(version)
-
-                if not self.force and not welldone:
-                    self.__stop_release__("Error while compiling, stop the release.")
-
             if not self.skip_doc:
-                welldone = self.process_documentation()
+                welldone = self.make_documentation()
                 if not welldone:
                     self.__stop_release__("Documentation was not clean, stop the release.")
 
@@ -703,9 +458,6 @@ class New_release_maker:
                 version = self.get_version_number();
             self.push_release(version)
 
-        if len(self.make_pm) > 0:
-            version = self.get_version_number();
-            self.make_packages(self.make_pm, version)
 
 
 # main
@@ -718,7 +470,7 @@ parser.add_option("-m", dest="minor", action="store_true", help="Run a minor rel
 parser.add_option("-p", dest="patch", action="store_true", help="Run a patch")
 parser.add_option("-n", dest="no_increment", action="store_true", help="Do not increment the version number")
 parser.add_option("-f", dest="force", action="store_true", help="Ignore errors and warnings during compilation")
-parser.add_option("-L", dest="lazy", action="store_true", help="Do not compile executables and do not update archives")
+parser.add_option("-L", dest="lazy", action="store_true", default=True, help="Do not compile executables and do not update archives")
 parser.add_option("-l", dest="login", type="string", help="Specify the user login for the Inria GForge repository (if not, shell login will be used)")
 parser.add_option("-v", dest="verbose", action="store_true", help="Each command is also printed")
 parser.add_option("-d", dest="directory", type="string", default="/tmp", help="Temporary directory that will contain all the work.")
@@ -727,7 +479,7 @@ parser.add_option("--skip-doc", dest="skip_doc", action="store_true", help="Skip
 parser.add_option("--skip-clone", dest="skip_clone", action="store_true", help="Skip cloning the repository, just pull.")
 parser.add_option("--skip-push", dest="skip_push", action="store_true", help="Skip pushing modifications online.")
 parser.add_option("--just-push", dest="just_push", action="store_true", help="Just push modifications online.")
-parser.add_option("--make-pm", dest="make_pm", default=[], type=str, action="append", help="List of extensions (e.g rpm, deb) of packages to build (default none).")
+#parser.add_option("--make-pm", dest="make_pm", default=[], type=str, action="append", help="List of extensions (e.g rpm, deb) of packages to build (default none).")
 parser.add_option("--env", dest="env_variables", help="List of environment variables to set separated with a semi-coma")
 parser.add_option("--debug", dest="debug", default=False, action="store_true", help="Debug -- verbose")
 
