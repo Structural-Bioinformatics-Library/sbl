@@ -1,4 +1,4 @@
-#!/usr/bin/python3
+#!/usr/bin/env python3
 
 # This script display the clusters yielded by the kmeans algorithm from the SBL.
 # A typical call looks as follows:
@@ -25,8 +25,7 @@ import matplotlib.colors as clr
 import pdb
 import os.path
 
-from SBL import PALSE
-from PALSE import *
+from SBL.PALSE import *
 
 class Project:
 

@@ -79,6 +79,8 @@
 #include <CGAL/utility.h>
 #endif
 
+#include <random>
+
 namespace SBL
 {
 
@@ -860,7 +862,7 @@ namespace SBL
       std::vector<unsigned> indices;
       for(unsigned i = 0; i < this->m_database->size(); i++)
 	indices.push_back(i);
-      std::random_shuffle(indices.begin(), indices.end());
+      std::shuffle(indices.begin(), indices.end(), std::mt19937(std::random_device()()));
       this->insert_indices(indices.begin(), indices.end());
     }
 

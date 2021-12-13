@@ -12,20 +12,15 @@ import os
 import subprocess
 import shutil
 # from SBL import SBL_Genetrank
-from SBL import SBL_pytools
-from SBL_pytools import SBL_pytools as sblpyt
+from SBL.SBL_pytools import SBL_pytools as sblpyt
 
-from SBL import SBL_Genetrank_gene_to_protein
-from SBL_Genetrank_gene_to_protein import *
+from SBL.SBL_Genetrank_gene_to_protein import *
 
-from SBL import SBL_Genetrank_simulation
-from SBL_Genetrank_simulation import *
+from SBL.SBL_Genetrank_simulation import *
 
-from SBL import SBL_Genetrank_simulation_statistics
-from SBL_Genetrank_simulation_statistics import Genetrank_simulation_visualizations
+from SBL.SBL_Genetrank_simulation_statistics import Genetrank_simulation_visualizations
 
-from SBL import SBL_Genetrank_gene_radar_scatter_plot
-from SBL_Genetrank_gene_radar_scatter_plot import Genetrank_gene_radar, Genetrank_gene_radar_scatter_plot
+from SBL.SBL_Genetrank_gene_radar_scatter_plot import Genetrank_gene_radar, Genetrank_gene_radar_scatter_plot
 
 
 class Genetrank_tests:

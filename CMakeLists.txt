@@ -1,7 +1,13 @@
 project(sbl)
 
 
-cmake_minimum_required(VERSION 2.6)
+cmake_minimum_required(VERSION 3.16)
+
+# NOTE: Temporarily getting rid of messed up build output
+# TODO: Fix evey warning
+# if(APPLE)
+#   set(CMAKE_CXX_FLAGS "-Wno-deprecated-declarations -Wno-unused-value -Wno-return-type")
+# endif(APPLE)
 
 if(NOT SBL_DIR)
   set(SBL_DIR ${CMAKE_CURRENT_SOURCE_DIR})
@@ -97,10 +103,13 @@ if(SBL_INSTALL)
      if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/demos)
       install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/demos DESTINATION share/doc/SBL COMPONENT doc)
     endif()
-    # Install python/SBL without __pycache__
+    # Install python modules from python/SBL (without __pycache__)
     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/python/SBL)
-      install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/python/SBL DESTINATION ${PYTHON_INSTALL_PREFIX} COMPONENT scripts
-	REGEX "/__pycache__" EXCLUDE)
+      # install whole directory
+      # install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/python/SBL DESTINATION ${PYTHON_INSTALL_PREFIX} COMPONENT scripts REGEX "/__pycache__" EXCLUDE)
+      # conda-nov-2021: pyhon modules go into ${PYTHON_INSTALL_PREFIX}
+      file(GLOB modules_py_files "${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/python/SBL/*.py")
+      install(FILES ${modules_py_files} DESTINATION ${PYTHON_INSTALL_PREFIX} COMPONENT scripts)
     endif()
   endforeach()
 
@@ -150,17 +159,22 @@ if(SBL_INSTALL)
     #    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/plugins DESTINATION applications/${dir})
     #  endif()
 
+    # Install python modules from python/SBL (without __pycache__)
     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/python)
-      install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/python/SBL DESTINATION ${PYTHON_INSTALL_PREFIX} COMPONENT scripts
-	REGEX "/__pycache__" EXCLUDE)
+      # install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/python/SBL DESTINATION ${PYTHON_INSTALL_PREFIX} COMPONENT scripts REGEX "/__pycache__" EXCLUDE)
+      # conda-nov-2021: python modules go into ${PYTHON_INSTALL_PREFIX}
+      file(GLOB modules_py_files "${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/python/SBL/*.py")
+      install(FILES ${modules_py_files} DESTINATION ${PYTHON_INSTALL_PREFIX} COMPONENT scripts)      
     endif()
+    # Install python scripts
     file(GLOB SBL_PYTHON_SCRIPTS RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/scripts" "${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/scripts/*py")
     foreach(f ${SBL_PYTHON_SCRIPTS})
-      install(PROGRAMS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/scripts/${f} DESTINATION ${PYTHON_INSTALL_PREFIX}  PERMISSIONS OWNER_READ GROUP_READ WORLD_READ OWNER_EXECUTE GROUP_EXECUTE WORLD_EXECUTE COMPONENT scripts)
+      # install(PROGRAMS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/scripts/${f} DESTINATION ${PYTHON_INSTALL_PREFIX}  PERMISSIONS OWNER_READ GROUP_READ WORLD_READ OWNER_EXECUTE GROUP_EXECUTE WORLD_EXECUTE COMPONENT scripts)
+      # conda-nov-2021: python scripts .py with .exe files
+      install(PROGRAMS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/scripts/${f} DESTINATION bin    PERMISSIONS OWNER_READ GROUP_READ WORLD_READ OWNER_EXECUTE GROUP_EXECUTE WORLD_EXECUTE COMPONENT scripts)
     endforeach()
 
     # xfc: no need to install the exe since the install directive is issues in create_sbl_application, during the recurssive include of CMakeLists.txt
-    # # xfc-tom: CMAKE_CURRENT_SOURCE_DIR CMAKE_CURRENT_BINRARY_DIR
     # # https://cmake.org/cmake/help/latest/variable/CMAKE_CURRENT_BINARY_DIR.html
     if (EXISTS ${CMAKE_CURRENT_BINARY_DIR}/Applications/${dir}/src/${dir})
       #install(PROGRAMS "${CMAKE_CURRENT_BINARY_DIR}/Applications/${dir}/src/${dir}/*.exe" DESTINATION bin COMPONENT apps)
@@ -171,10 +185,13 @@ if(SBL_INSTALL)
     endif()
   endforeach() # Application packages
 
-  #install in python3.4
+  # Install general python modules
   # for cpack -devel: knows the component python belongs to devel
   if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/python)
-    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/python/SBL DESTINATION ${PYTHON_INSTALL_PREFIX} COMPONENT scripts)
+    # install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/python/SBL DESTINATION ${PYTHON_INSTALL_PREFIX} COMPONENT scripts)
+    # conda-nov-2021: python modules go into ${PYTHON_INSTALL_PREFIX}
+    file(GLOB modules_py_files "${CMAKE_CURRENT_SOURCE_DIR}/python/SBL/*.py")
+    install(FILES ${modules_py_files} DESTINATION ${PYTHON_INSTALL_PREFIX} COMPONENT scripts)     
   endif()
 
 
@@ -275,7 +292,7 @@ set(CPACK_RPM_SCRIPTS_PACKAGE_PREFIX "/usr")
 # NB1: rpm uses .rpm.lock (/var/lib/rpm/.rpm.lock) to prevent RPM database corruption. whence the sudo.
 # NB2: the apps contains build-id infos (debugging info) on how the package was build. see also  /usr/lib/.build-id
 
-set(CPACK_COMPONENTS_ALL "scripts;apps") # xfc
+set(CPACK_COMPONENTS_ALL "scripts;apps")
 
 set(CPACK_RPM_DEVEL_PACKAGE_REQUIRES "boost-devel, CGAL-devel, gmp-devel, mpfr-devel, eigen3-devel, seqan-devel, rapidxml-devel, gromacs-devel, lpsolve, coin-or-Ipopt-devel, flann-devel")
 #set(CPACK_RPM_DOC_PACKAGE_REQUIRES "sbl-devel")

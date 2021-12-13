@@ -1,6 +1,5 @@
 ## Load as follows
-#from SBL import SBL_pytools
-#from SBL_pytools import SBL_pytools as sblpyt
+#from SBL.SBL_pytools import SBL_pytools as sblpyt
 #
 ## Use as follows
 #sblpyt.find_and_show_images(".png", odir, 50)

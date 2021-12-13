@@ -1,11 +1,8 @@
 #!/usr/bin/python3
 
 #from SBL import TG_weights_from_normalized_boltzmann as TGNW
-from SBL import TG_weights_from_normalized_boltzmann
-from TG_weights_from_normalized_boltzmann import *
-
-from SBL import EMD_comparators
-from EMD_comparators import *
+from SBL.TG_weights_from_normalized_boltzmann import *
+from SBL.EMD_comparators import *
 
 
 # Test1: plain EMD, 2D

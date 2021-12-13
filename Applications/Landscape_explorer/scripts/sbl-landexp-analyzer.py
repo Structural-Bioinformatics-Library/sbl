@@ -1,4 +1,4 @@
-#! /usr/bin/python3
+#! /usr/bin/env python3
 
 #Script running all the analysis that you ever wanted about energy landscapes
 
@@ -13,8 +13,8 @@ import numpy
 import rpy2.robjects as robjects
 from optparse import OptionParser
 from optparse import OptionGroup
-from Batch_manager import *
-from PALSE import *
+from SBL.Batch_manager import *
+from SBL.PALSE import *
 import matplotlib
 import matplotlib.pyplot as pyplot
 import math

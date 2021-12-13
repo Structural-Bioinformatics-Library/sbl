@@ -12,8 +12,7 @@ import os
 import sys
 import pdb
 
-from SBL import SBL_pytools
-from SBL_pytools import SBL_pytools as sblpyt
+from SBL.SBL_pytools import SBL_pytools as sblpyt
 
 
 odir = "results-new"

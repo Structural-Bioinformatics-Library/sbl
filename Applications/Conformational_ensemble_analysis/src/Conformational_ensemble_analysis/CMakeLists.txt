@@ -1,6 +1,6 @@
 project(Conformational_ensemble_analysis)
 
-cmake_minimum_required(VERSION 2.6)
+cmake_minimum_required(VERSION 3.12)
 
 set(SBL_USE_LIBS ESBTL CGAL Eigen Boost MPFR GMP)
 

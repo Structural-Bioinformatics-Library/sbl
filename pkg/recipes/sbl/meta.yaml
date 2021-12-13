@@ -1,0 +1,57 @@
+package:
+  name: sbl
+  version: {{ environ.get('SBL_VERSION', '1.4.xx') }}
+
+source:
+  path: ../../..
+
+build:
+  number: 3
+
+requirements:
+  build:
+    - cmake >=3.12.0
+    - {{ compiler('cxx') }}
+
+  host:
+    - python
+    - boost=1.72
+    - gmp
+    - mpfr
+    - mpfi
+    - eigen
+    - cgal >=5.0
+    - rapidxml
+    - doxygen
+    - graphviz
+    - lpsolve
+    - gromacs=2018.4
+    - seqan-library
+    - flann
+    - lbfgspp
+
+  run:
+    - python
+    - boost=1.72
+    - hmmer
+    - clustalomega 
+    - muscle
+    - gromacs
+    - gnuplot
+    - r
+    - jupyter
+    - lxml
+    - scipy
+    - pandas
+    - matplotlib
+    - biopython
+    - seaborn
+    - weasyprint
+    - scikit-learn
+
+
+about:
+  home: http://sbl.inria.fr/
+  license: Inria
+  license_file: ../../../LICENSE.txt
+  summary: Template C++ / Python API for developping structural bioinformatics applications.

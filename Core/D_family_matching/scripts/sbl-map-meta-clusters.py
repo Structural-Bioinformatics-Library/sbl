@@ -1,4 +1,4 @@
-#! /usr/bin/python3
+#! /usr/bin/env python3
 
 # This script maps meta clusters obtained using the D-family matching algorithm from the SBL.
 # A typical call looks as follows:

@@ -916,6 +916,7 @@ LAYOUT_FILE            =
 
 CITE_BIB_FILES         = "abs.bib" \
                          "abs-sub.bib" \
+			 "abs-misc.bib" \
                          "biogeom.bib" \
                          "mcs.bib" \
                          "geom.bib"

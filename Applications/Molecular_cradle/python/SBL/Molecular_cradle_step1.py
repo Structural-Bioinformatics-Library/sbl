@@ -6,10 +6,8 @@ import pandas as pd
 import shutil #python3 3
 #import distutils.spawn #python3 2
 
-from SBL import Molecular_cradle_utils_distance
-from Molecular_cradle_utils_distance import *
-from SBL import Molecular_cradle_utils_dendogram
-from Molecular_cradle_utils_dendogram import *
+from SBL.Molecular_cradle_utils_distance import *
+from SBL.Molecular_cradle_utils_dendogram import *
 
 # Parameters for step 1
 #i################################################################################

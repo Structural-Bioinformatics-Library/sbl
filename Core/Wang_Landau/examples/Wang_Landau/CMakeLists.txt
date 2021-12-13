@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 2.6)
+cmake_minimum_required(VERSION 3.12)
 
 set(CMAKE_CXX_FLAGS "-std=c++17 -lstdc++fs")
 set(SBL_USE_LIBS RapidXML ESBTL CGAL MPFR GMP Boost Eigen LBFGSpp)

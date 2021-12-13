@@ -5,11 +5,8 @@ import string
 import sys #misc system
 import os
 from optparse import OptionParser
-import SBL
-from SBL import Sequence_annotators
-from SBL import Sequence_filters
-from Sequence_annotators import *
-from Sequence_filters import *
+from SBL.Sequence_annotators import *
+from SBL.Sequence_filters import *
 
 name_line_re = re.compile(">([A-Za-z0-9\.]+)")
 fasta_line_re = re.compile("^[A-Za-z]+")

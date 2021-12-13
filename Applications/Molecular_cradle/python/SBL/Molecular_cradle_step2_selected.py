@@ -9,10 +9,8 @@ from os.path import expanduser # Accessing environment variable
 from multiprocessing import Pool
 import itertools
 
-from SBL import Molecular_cradle_utils_distance
-from Molecular_cradle_utils_distance import *
-from SBL import Molecular_cradle_utils_dendogram
-from Molecular_cradle_utils_dendogram import *
+from SBL.Molecular_cradle_utils_distance import *
+from SBL.Molecular_cradle_utils_dendogram import *
 
 
 # Parameters for step 2_selected

@@ -77,6 +77,8 @@
 #include <CGAL/Uncertain.h>
 #endif
 
+#include<random>
+
 namespace SBL
 {
 
@@ -307,7 +309,7 @@ namespace SBL
       std::vector<Point> points;
       std::copy(begin, end, std::back_inserter(points));
       //std::srand(time(NULL));
-      //std::random_shuffle(points.begin(), points.end());
+      //std::shuffle(points.begin(), points.end(), std::mt19937(std::random_device()()));
       for(unsigned i = 0; i < points.size(); i++)
 	this->insert(points[i]);
     }

@@ -1,0 +1,11 @@
+name: sbl
+channels:
+  - sbl
+  - conda-forge
+  - biobuilds
+dependencies:
+  - python=3.9     # [linux]
+  - sbl
+  - jupyterlab
+  - matplotlib
+  - imagemagick
