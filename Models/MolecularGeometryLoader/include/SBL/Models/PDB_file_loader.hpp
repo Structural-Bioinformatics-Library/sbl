@@ -993,7 +993,8 @@ namespace SBL
 
       return true;
     }
-
+    
+    //! Builds one ESBTL system containing all loaded particles from the input PDB file.
     template <class ESBTLMolecularSystem, class PDBLineFormat>
     bool
     T_PDB_file_loader<ESBTLMolecularSystem, PDBLineFormat>::
@@ -1047,7 +1048,7 @@ namespace SBL
 
       return reading_ok;
     }
-
+    //! Builds one ESBTL system containing all loaded particles, for each input PDB file.
     template <class ESBTLMolecularSystem, class PDBLineFormat>
     bool
     T_PDB_file_loader<ESBTLMolecularSystem, PDBLineFormat>::

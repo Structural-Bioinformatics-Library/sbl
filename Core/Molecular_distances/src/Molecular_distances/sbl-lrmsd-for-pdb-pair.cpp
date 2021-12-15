@@ -58,7 +58,7 @@ int main(int argc, char *argv[])
 
   File_loader loader;
   int grain_mode;
-  bool verbose = false;
+  bool verbose = true;
   bool dump_xyz = false;
   parse_command_line_pdb_pair(argc, argv, loader, grain_mode, verbose, dump_xyz);
   bool reading_ok = loader.load(verbose, std::cout);  
