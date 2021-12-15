@@ -60,23 +60,18 @@
 #include<iostream>
 
 typedef Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic>  Matrix;
-
 typedef CGAL::Cartesian<double>                              K3;
-
 typedef K3::Point_3                                          Point_3;
-
 typedef CGAL::Cartesian_d<double>                            K;
-
 typedef K::FT                                                FT;
-
 typedef K::Point_d                                           Point_d;
-
 typedef Point_d                                              Conformation;
-
 typedef SBL::CSB::T_Least_RMSD_cartesian<Conformation>       LRMSD;
-
 typedef SBL::GT::T_Point_cloud_rigid_registration_3<FT>      Registration_3;
- 
+
+//i===============================================================================
+// Command line parsers
+//i===============================================================================
 template <class MolecularGeometryLoader>
 void parse_command_line(int argc, char*argv[], MolecularGeometryLoader& loader, bool& list_values, bool& save_registered_conformations)
 {
@@ -298,6 +293,10 @@ void parse_command_line(int argc, char*argv[], MolecularGeometryLoader& loader, 
     }
 
 }
+
+//i===============================================================================
+// Various utilities
+//i===============================================================================
 
 // translates p from the centroid and stores the result into M
 template <class PointD>

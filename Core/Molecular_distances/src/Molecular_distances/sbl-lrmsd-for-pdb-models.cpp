@@ -1,58 +1,27 @@
 //! \sbl_add_executable_to_Core{sbl-lrmsd-for-pdb-models.exe, Compute the l-RMSD distance between all the models of an input PDB, Molecular_distances}
 
-#include "sbl_lrmsd.hpp"
+
 #include <SBL/Models/PDB_file_loader.hpp>
-
 typedef SBL::Models::T_PDB_file_loader<>               File_loader;
-typedef SBL::CSB::T_Least_RMSD_cartesian<std::vector<double> > LRMSD_vector;
 
-class Is_less_atom
-{
-  std::map<char, size_t> m_chain_map;
-public:
+
+#include "sbl_lrmsd.hpp" // command line parsers
+#include "sbl_molecular_distances_is_less_atom.hpp" // Is_less
+
+// typedef std::set<File_loader::Molecular_geometric_model::System::Atom*, Is_less_atom_tuple> Atoms_set;
+typedef  File_loader::Molecular_geometric_model::System::Atom Atom_type;
+typedef std::set<Atom_type*, Is_less_atom_tuple<Atom_type> > Atoms_set;
   
-  template <class InputIterator>
-  Is_less_atom(InputIterator begin, InputIterator end)
-  {
-    for(InputIterator it = begin; it != end; it++)
-      this->m_chain_map.insert(std::make_pair(*it, this->m_chain_map.size()));
-  }
-/*
-  bool operator()(const File_loader::Molecular_geometric_model::System::Atom* p, const File_loader::Molecular_geometric_model::System::Atom* q) const
-  {
-    if(this->m_chain_map[p->chain_identifier()] < this->m_chain_map[q->chain_identifier()])
-      return true;
-    if(this->m_chain_map[p->chain_identifier()] > this->m_chain_map[q->chain_identifier()])
-      return false;
-    if(p->residue_sequence_number() < q->residue_sequence_number())
-      return true;
-    if(p->residue_sequence_number() > q->residue_sequence_number())
-      return false;
-    return p->atom_name().compare(q->atom_name()) < 0;
-  }
-*/
-  bool operator()(const File_loader::Molecular_geometric_model::System::Atom* p, const File_loader::Molecular_geometric_model::System::Atom* q) const
-  {
-    if(this->m_chain_map.at(p->chain_identifier()) < this->m_chain_map.at(q->chain_identifier()))
-      return true;
-    if(this->m_chain_map.at(p->chain_identifier()) > this->m_chain_map.at(q->chain_identifier()))
-      return false;
-    if(p->residue_sequence_number() < q->residue_sequence_number())
-      return true;
-    if(p->residue_sequence_number() > q->residue_sequence_number())
-      return false;
-    return p->atom_name().compare(q->atom_name()) < 0;
-  }
-};
-
-typedef std::set<File_loader::Molecular_geometric_model::System::Atom*, Is_less_atom> Atoms_set;
+typedef SBL::CSB::T_Least_RMSD_cartesian<std::vector<double> > LRMSD_vector;
   
 int main(int argc, char *argv[])
 {
 
   File_loader loader;
   LRMSD_vector lrmsd;
-  int grain_mode;
+  int grain_mode;  
+  bool skip_chain_ids = false;
+  
   parse_command_line_pdb_models(argc, argv, loader, grain_mode);
   bool reading_ok = loader.load(false, std::cout);
   if(!reading_ok)
@@ -72,7 +41,9 @@ int main(int argc, char *argv[])
       for(File_loader::Molecular_geometric_model::Chains_iterator it = loader.get_geometric_model(0, i).chains_begin(); it != loader.get_geometric_model(0, i).chains_end(); it++)
 	chains.insert(it->chain_identifier());
       
-      Atoms_set atoms(Is_less_atom(chains.begin(), chains.end()));
+      // Atoms_set atoms(Is_less_atom(chains.begin(), chains.end()));
+      Atoms_set atoms(skip_chain_ids);
+      
       for(File_loader::Molecular_geometric_model::Atoms_iterator it = loader.get_geometric_model(0, i).atoms_begin(); it != loader.get_geometric_model(0, i).atoms_end(); it++)
 	{
 	  switch(grain_mode)
