@@ -85,12 +85,12 @@ void parse_command_line(int argc, char*argv[], MolecularGeometryLoader& loader, 
       boost::program_options::options_description desc("Options");
       desc.add_options()
 	("help,h","Print this help message.")
-	("list,l", 
-	 boost::program_options::bool_switch(&list_values)->default_value(false)->implicit_value(true),
+	("list,l", boost::program_options::bool_switch(&list_values)->default_value(false)->implicit_value(true),
 	 "List individual lrmsd values")
 	("registered-conformations,r", 
 	 boost::program_options::bool_switch(&save_registered_conformations)->default_value(false)->implicit_value(true),
-	 "Save in a file the registered conformations");
+	 "Save in a file the registered conformations")
+	;
 
       desc.add(loader.add_options());
       boost::program_options::variables_map vm;        
@@ -123,7 +123,7 @@ void parse_command_line(int argc, char*argv[], MolecularGeometryLoader& loader, 
 }
 
 template <class MolecularGeometryLoader>
-void parse_command_line_pdb_pair(int argc, char*argv[], MolecularGeometryLoader& loader, int& grain_mode, bool& verbose, bool& dump_xyz)
+void parse_command_line_pdb_pair(int argc, char*argv[], MolecularGeometryLoader& loader, int& grain_mode, bool& verbose, bool& dump_xyz, bool& skip_chain_ids)
 {
   try
     {
@@ -135,6 +135,7 @@ void parse_command_line_pdb_pair(int argc, char*argv[], MolecularGeometryLoader&
    "Grain mode :\n\t-- 0 for c-alpha (default)\n\t-- 1 for back-bone atoms\n\t-- 2 for heavy atoms\n\t-- 3 for all atoms (hydrogens should be in the same order)")
 	("xyz",  boost::program_options::bool_switch(&dump_xyz)->implicit_value(true)->default_value(false), "Dump xyz coords of points involved in the lRMSD calculation into file1.yz and file2.xyz")
 	("verbose,v",  boost::program_options::bool_switch(&verbose)->implicit_value(true)->default_value(false), "Dump stats for PDB files loaded")
+	("skip-chain-ids",boost::program_options::bool_switch(&skip_chain_ids)->default_value(false)->implicit_value(true), "Do not use chain ids to match atoms")
 	;
 
       desc.add(loader.add_options());
