@@ -60,19 +60,12 @@
 #include<iostream>
 
 typedef Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic>  Matrix;
-
 typedef CGAL::Cartesian<double>                              K3;
-
 typedef K3::Point_3                                          Point_3;
-
 typedef CGAL::Cartesian_d<double>                            K;
-
 typedef K::FT                                                FT;
-
 typedef K::Point_d                                           Point_d;
-
 typedef Point_d                                              Conformation;
-
 typedef SBL::CSB::T_Binet_Cauchy_kernel_score<Conformation>  Molecular_distance;
  
 template <class MolecularGeometryLoader>
@@ -121,7 +114,7 @@ void parse_command_line(int argc, char*argv[], MolecularGeometryLoader& loader, 
 }
 
 template <class MolecularGeometryLoader>
-void parse_command_line_pdb_pair(int argc, char*argv[], MolecularGeometryLoader& loader, int& grain_mode)
+void parse_command_line_pdb_pair(int argc, char*argv[], MolecularGeometryLoader& loader, int& grain_mode, bool& skip_chain_ids)
 {
   try
     {
@@ -130,7 +123,9 @@ void parse_command_line_pdb_pair(int argc, char*argv[], MolecularGeometryLoader&
 	("help,h","Print this help message.")
 	("grain-mode", 
 	 boost::program_options::value(&grain_mode)->default_value(0),
-   "Grain mode :\n\t-- 0 for c-alpha (default)\n\t-- 1 for back-bone atoms\n\t-- 2 for heavy atoms\n\t-- 3 for all atoms (hydrogens should be in the same order)");
+   "Grain mode :\n\t-- 0 for c-alpha (default)\n\t-- 1 for back-bone atoms\n\t-- 2 for heavy atoms\n\t-- 3 for all atoms (hydrogens should be in the same order)")
+	("skip-chain-ids",boost::program_options::bool_switch(&skip_chain_ids)->default_value(false)->implicit_value(true), "Do not use chain ids to match atoms")
+	;
 
       desc.add(loader.add_options());
       boost::program_options::variables_map vm;        

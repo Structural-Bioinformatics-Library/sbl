@@ -1,41 +1,24 @@
 //! \sbl_add_executable_to_Core{sbl-binet-cauchy-for-pdb-pairs.exe, Compute the l-RMSD distance between the first input molecule and all other ones (input are PDB files), Molecular_distances}
 
-#include "sbl_binet_cauchy.hpp"
+
 #include <SBL/Models/PDB_file_loader.hpp>
 typedef SBL::Models::T_PDB_file_loader<>               File_loader;
 
-class Is_less_atom
-{
-  std::map<char, size_t> m_chain_map;
-public:
-  template <class InputIterator>
-  Is_less_atom(InputIterator begin, InputIterator end)
-  {
-    for(InputIterator it = begin; it != end; it++)
-      this->m_chain_map.insert(std::make_pair(*it, this->m_chain_map.size()));
-  }
-  bool operator()(const File_loader::Molecular_geometric_model::System::Atom* p, const File_loader::Molecular_geometric_model::System::Atom* q)const
-  {
-    if(this->m_chain_map.at(p->chain_identifier()) < this->m_chain_map.at(q->chain_identifier()))
-      return true;
-    if(this->m_chain_map.at(p->chain_identifier()) > this->m_chain_map.at(q->chain_identifier()))
-      return false;
-    if(p->residue_sequence_number() < q->residue_sequence_number())
-      return true;
-    if(p->residue_sequence_number() > q->residue_sequence_number())
-      return false;
-    return p->atom_name().compare(q->atom_name()) < 0;
-  }
-};
+#include "sbl_binet_cauchy.hpp"
+#include "sbl_molecular_distances_is_less_atom.hpp" // Is_less
 
-typedef std::set<File_loader::Molecular_geometric_model::System::Atom*, Is_less_atom> Atoms_set;
-  
+// typedef std::set<File_loader::Molecular_geometric_model::System::Atom*, Is_less_atom_tuple> Atoms_set;
+typedef  File_loader::Molecular_geometric_model::System::Atom Atom_type;
+typedef std::set<Atom_type*, Is_less_atom_tuple<Atom_type> > Atoms_set;
+   
 int main(int argc, char *argv[])
 {
 
   File_loader loader;
   int grain_mode;
-  parse_command_line_pdb_pair(argc, argv, loader, grain_mode);
+  bool skip_chain_ids = false;
+  
+  parse_command_line_pdb_pair(argc, argv, loader, grain_mode, skip_chain_ids);
   bool reading_ok = loader.load(false, std::cout);
   if(!reading_ok)
     return 1;
@@ -52,15 +35,7 @@ int main(int argc, char *argv[])
       return 1;
     }
 
-  std::set<char> chains_1;
-  std::set<char> chains_2;
-  for(File_loader::Molecular_geometric_model::Chains_iterator it = loader.get_geometric_model(0).chains_begin(); it != loader.get_geometric_model(0).chains_end(); it++)
-    chains_1.insert(it->chain_identifier());
-  for(File_loader::Molecular_geometric_model::Chains_iterator it = loader.get_geometric_model(1).chains_begin(); it != loader.get_geometric_model(1).chains_end(); it++)
-    chains_2.insert(it->chain_identifier());
-  
-  Atoms_set atoms_1(Is_less_atom(chains_1.begin(), chains_1.end()));
-  Atoms_set atoms_2(Is_less_atom(chains_2.begin(), chains_2.end()));
+  Atoms_set atoms_1(skip_chain_ids);
   for(File_loader::Molecular_geometric_model::Atoms_iterator it = loader.get_geometric_model(0).atoms_begin(); it != loader.get_geometric_model(0).atoms_end(); it++)
     {
       switch(grain_mode)
@@ -74,6 +49,8 @@ int main(int argc, char *argv[])
 	default : assert(false);
 	}
     }
+
+  Atoms_set atoms_2(skip_chain_ids);
   for(File_loader::Molecular_geometric_model::Atoms_iterator it = loader.get_geometric_model(1).atoms_begin(); it != loader.get_geometric_model(1).atoms_end(); it++)
     {
       switch(grain_mode)

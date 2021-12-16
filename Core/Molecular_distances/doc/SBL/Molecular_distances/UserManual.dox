@@ -40,6 +40,25 @@ following four modes used in distance calculations:
 \li <b>Heavy atoms</b>: distances are computed on all atoms but hydrogen atoms.
 \li <b>All atoms</b>: distances are computed on all atoms, including hydrogen atoms.
 
+\sbl_begin{remark} When comparing protein structures, it is safe to
+distinguish conformations versus polypeptide chains:
+<ul>
+<li>
+Two conformations are characterized by the same triples { (chain id, res id, atom name) } for all the atoms involved in the comparison.</li>
+<li> For two sets of polypeptide chains from say two crystal structures
+obtained independently, the chain ids may not correspond to one another.
+For this reason, selected applications below 
+(sbl-lrmsd-for-pdb-pair.exe, sbl-binet-cauchy-for-pad-pairs.exe) provide 
+the option --skip-chain-ids. This option is typically used to compare two chains
+with different labels in two PDB files. 
+This option should be used with care, though, since
+characterizing atoms solely based on (res id, atom name) can create duplicates
+if several chains are compared. (Nb: for such cases, a solution would consists of providing
+explicitly the mapping between chains.)
+</li>
+</ul>
+\sbl_end{remark}
+
 \sbl_begin{remark}
 Two related packages are the following ones:
 <ul>
