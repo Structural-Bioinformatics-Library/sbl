@@ -53,7 +53,9 @@ the option --skip-chain-ids. This option is typically used to compare two chains
 with different labels in two PDB files. 
 This option should be used with care, though, since
 characterizing atoms solely based on (res id, atom name) can create duplicates
-if several chains are compared.</li>
+if several chains are compared. (Nb: for such cases, a solution would consists of providing
+explicitly the mapping between chains.)
+</li>
 </ul>
 \sbl_end{remark}
 
