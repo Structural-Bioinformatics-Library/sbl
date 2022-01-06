@@ -6,7 +6,7 @@ import os
 import pdb
 import argparse
 
-# import SBL: SBL.get_env() replaced by local_get_env() to make this script autonomous ... used by sbl-release.py
+
 
 def local_get_env(name):
     if not(name in os.environ.keys()):
@@ -14,11 +14,29 @@ def local_get_env(name):
     else:
         return os.environ.get(name)
 
+# Main class
+#i################################################################################
 class SBL_package_doc_manager:
 
     def __init__(self, options):
         self.options = options
 
+
+        # source files of the SBL
+        self.sbl = options.sbl
+        if self.sbl in "NULL":
+            self.sbl = local_get_env("SBL_DIR") # SBL.get_env()
+        if self.sbl in "NULL":
+            sys.exit("environment variable SBL_DIR is not defined !")
+
+        # output
+        self.sbl_dir_doc = options.directory_output
+        if self.sbl_dir_doc in "NULL":
+            self.sbl_dir_doc = local_get_env("SBL_DIR_DOC") # SBL.get_env()
+        if self.sbl_dir_doc == None:
+            self.sbl_dir_doc = "/tmp/sbl_doc"
+
+        # browser used to see the doc
         if options.browser == "f" or options.browser == "":
             self.browser = "firefox"
         elif options.browser == "g" or options.browser == "c":
@@ -26,27 +44,12 @@ class SBL_package_doc_manager:
         else:
             self.browser = "NULL"
 
-        self.internal_docs = options.internal_docs
-        self.package_doc = options.package_doc
-        self.sbl_dir_doc = options.directory_output
-        if self.sbl_dir_doc in "NULL":
-            self.sbl_dir_doc = local_get_env("SBL_DIR_DOC") # SBL.get_env()
-        if self.sbl_dir_doc == None:
-            self.sbl_dir_doc = "/tmp/sbl_doc"
+        # self.internal_docs = options.internal_docs
+        # self.package_doc = options.package_doc
+        # self.cleaning = options.cleaning
+        # self.server_based_search = options.server_based_search
 
-        self.sbl = options.sbl
 
-        self.cleaning = options.cleaning
-
-        self.server_based_search = options.server_based_search
-
-        if self.sbl in "NULL":
-            self.sbl = local_get_env("SBL_DIR") # SBL.get_env()
-
-        if self.sbl in "NULL":
-            sys.exit("environment variable SBL_DIR is not defined !")
-
-#i################################################################################
 
     def add_css(self):
         os.chdir("%s/share/doc/SBL" % self.sbl_dir_doc)
@@ -84,14 +87,14 @@ class SBL_package_doc_manager:
 #i################################################################################
     def one_package_doc(self):
 
-        package_dir = "%s/Core/%s/doc" % (self.sbl, self.package_doc)
+        package_dir = "%s/Core/%s/doc" % (self.sbl, self.options.package_doc)
         if not os.path.isdir(package_dir):
-            package_dir = "%s/Models/%s/doc" % (self.sbl, self.package_doc)
+            package_dir = "%s/Models/%s/doc" % (self.sbl, self.options.package_doc)
             if not os.path.isdir(package_dir):
-                package_dir = "%s/Applications/%s/doc" % (self.sbl, self.package_doc)
+                package_dir = "%s/Applications/%s/doc" % (self.sbl, self.options.package_doc)
 
                 if not os.path.isdir(package_dir):
-                    str  = "%s is not a valid package name! Lauch the command from the root" % self.package_doc
+                    str  = "%s is not a valid package name! Lauch the command from the root" % self.options.package_doc
                     sys.exit(str)
 
         if not os.path.isdir(self.sbl_dir_doc):
@@ -106,7 +109,7 @@ class SBL_package_doc_manager:
         print(os.getcwd())
         os.chdir("share/doc/SBL")
 
-        if self.internal_docs:
+        if self.options.internal_docs:
             os.system("cp -r %s/doc/SBL/* ." % self.sbl)
             doxyfile = open("Doxyfile", "a")
             doxy_internal = open("DoxyfileInternalSwitch", "r")
@@ -136,13 +139,12 @@ class SBL_package_doc_manager:
         os.system("mkdir -p share/doc/SBL")
         cmd = "cmake %s -DCMAKE_INSTALL_PREFIX=%s > /dev/null; make install > /dev/null;" % (self.sbl, self.sbl_dir_doc)
         if self.options.debug:
-            print("===(Debug) cmd which copies the doc is " + cmd)
+            print( ("===(Debug) From %s, cmd which copies the doc is %s " % (os.getcwd(), cmd) ) )
         os.system(cmd)
-        print(os.getcwd())
         os.chdir("share/doc/SBL")
 
-
-        if self.internal_docs:
+        # note that default is False
+        if self.options.internal_docs:
             os.system("cp -r %s/doc/SBL/* ." % self.sbl)
             doxyfile = open("Doxyfile", "a")
             doxy_internal = open("DoxyfileInternalSwitch", "r")
@@ -153,9 +155,9 @@ class SBL_package_doc_manager:
 
         doxyfile = open("Doxyfile", "a")
 
-        if self.server_based_search != None:
+        if self.options.server_based_search != None:
             doxyfile.write("\nSERVER_BASED_SEARCH    = YES\n")
-            doxyfile.write("SEARCHENGINE_URL        = %s/cgi-bin/doxysearch.cgi\n" % self.server_based_search)
+            doxyfile.write("SEARCHENGINE_URL        = %s/cgi-bin/doxysearch.cgi\n" % self.options.server_based_search)
             doxyfile.write("EXTERNAL_SEARCH         = YES\n")
         else:
             doxyfile.write("\nSERVER_BASED_SEARCH    = NO\n")
@@ -195,7 +197,7 @@ class SBL_package_doc_manager:
             print("Main page in: %s/share/doc/SBL/html/index.html" % (self.sbl_dir_doc))
 
         #If an external search engine, create the database and move it in html directory using doxyindexer
-        if self.server_based_search != None:
+        if self.options.server_based_search != None:
             os.system("rm -rf html/doxysearch.db")
             os.system("doxyindexer searchdata.xml")
             os.system("mv doxysearch.db html")
@@ -218,6 +220,7 @@ class SBL_package_doc_manager:
         os.system("ack -i --color --ackrc %s/ackrc_sbl.txt --type=dox 'sbl_begin.blue.' %s/share/doc >> %s/sbl_doc_check.txt" % (self.sbl_dir_doc,self.sbl_dir_doc, self.sbl_dir_doc))
         os.system("ack -i --color --ackrc %s/ackrc_sbl.txt --type=dox '\\\\tored' %s/share/doc >> %s/sbl_doc_check.txt" % (self.sbl_dir_doc,self.sbl_dir_doc, self.sbl_dir_doc))
         os.system("ack -i --color --ackrc %s/ackrc_sbl.txt --type=dox 'sbl_begin.red.' %s/share/doc >> %s/sbl_doc_check.txt" % (self.sbl_dir_doc,self.sbl_dir_doc, self.sbl_dir_doc))
+        os.system("ack -i --color --ackrc %s/ackrc_sbl.txt --type=dox 'does not have an associated number' %s/share/doc >> %s/sbl_doc_check.txt" % (self.sbl_dir_doc,self.sbl_dir_doc, self.sbl_dir_doc))
 
         warnings = []
         fp = open("%s/sbl_doc_check.txt" % self.sbl_dir_doc, 'r')
@@ -232,7 +235,7 @@ class SBL_package_doc_manager:
 
     def run(self):
 
-        if self.cleaning:
+        if self.options.cleaning:
             os.system("rm -rf %s" % (self.sbl_dir_doc))
 
         if self.options.package_doc:
