@@ -3,8 +3,9 @@
 import re  #regular expressions
 import sys #misc system
 import os
-from optparse import OptionParser
 import pdb
+import argparse
+
 # import SBL: SBL.get_env() replaced by local_get_env() to make this script autonomous ... used by sbl-release.py
 
 def local_get_env(name):
@@ -244,21 +245,19 @@ class SBL_package_doc_manager:
 
 # main
 #i################################################################################
-if __name__ == '__main__':
-    parser = OptionParser()
+parser = argparse.ArgumentParser(description='My parser')
 
-    parser.add_option("-w", "--sbl", dest="sbl", default="NULL", help="Working directory pointing to the root of the project")
-    parser.add_option("-d", "--directory_output", dest="directory_output", default="NULL", help="Output directory containing the built documentation (default is sbl_doc)")
-    parser.add_option("-b", "--browser", dest="browser", choices=["NULL", "f","g","c"], default="NULL", help="Browser used: f:firefox  g:google c:chrome")
-    parser.add_option("-i", "--internal_docs", dest="internal_docs", default=False, action="store_true", help="Build the internal version of the doc.")
-    parser.add_option("-p", "--package_doc", dest="package_doc", default=False,  action="store_true", help="Make the documentation of one package.")
-    parser.add_option("-c", "--clean", dest="cleaning", default=False,  action="store_true", help="Clean the documentation before running.")
-    parser.add_option("-s", "--server_based_search", dest="server_based_search", default=None, help="Use a server based approach for search engine in the documentation at the specified url (used when the documentation is set on a server).")
+parser.add_argument("-w", "--sbl", dest="sbl", default="NULL", help="Working directory pointing to the root of the project")
+parser.add_argument("-d", "--directory_output", dest="directory_output", default="NULL", help="Output directory containing the built documentation (default is sbl_doc)")
+parser.add_argument("-b", "--browser", dest="browser", choices=["NULL", "f","g","c"], default="NULL", help="Browser used: f:firefox  g:google c:chrome")
+parser.add_argument("-i", "--internal_docs", dest="internal_docs", default=False, action="store_true", help="Build the internal version of the doc.")
+parser.add_argument("-p", "--package_doc", dest="package_doc", default=False,  action="store_true", help="Make the documentation of one package.")
+parser.add_argument("-c", "--clean", dest="cleaning", default=False,  action="store_true", help="Clean the documentation before running.")
+parser.add_argument("-s", "--server_based_search", dest="server_based_search", default=None, help="Use a server based approach for search engine in the documentation at the specified url (used when the documentation is set on a server).")
 
-    parser.add_option("-C", "--check-doc", dest="Check", action="store_true", help="Check unfinished works in the documentation.")
-    parser.add_option("--debug", dest="debug", default=False, action="store_true", help="Debug -- verbose")
+parser.add_argument("-C", "--check-doc", dest="Check", action="store_true", help="Check unfinished works in the documentation.")
+parser.add_argument("--debug", dest="debug", default=False, action="store_true", help="Debug -- verbose")
 
-    (options, args) = parser.parse_args()
-
-    manager = SBL_package_doc_manager(options)
-    manager.run()
+options = parser.parse_args()
+manager = SBL_package_doc_manager(options)
+manager.run()
