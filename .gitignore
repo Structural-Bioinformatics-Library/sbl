@@ -19,6 +19,7 @@ tags
 Applications/Genetrank/demos/test*
 Applications/Genetrank/python/BioGRID.ppin
 Applications/Genetrank/python/MINT.ppin
-
+.*cache*
 #Logs
 *.log
+
