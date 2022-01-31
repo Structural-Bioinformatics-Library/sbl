@@ -33,6 +33,8 @@ This option will be reactivated as soon as possible.
 \subsection install-sbl-conda Conda and the SBL channel
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+We briefly present the  <a HREF="https://anaconda.org/sbl/"> conda channel for the SBL</a>. 
+
 <b>Delivery.</b> Using conda makes it possible to install the SBL, and
 in particular all executables, for all linux environments and MacOS. 
 We now review the required knowledge.
