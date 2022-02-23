@@ -192,13 +192,26 @@ namespace SBL
 	template <class Archive>
 	void serialize(Archive& ar, long unsigned int version)
 	{
+	  // nb: we convert all chars to string to force the serialization
+	  std::string s;
+	  
 	  ar & boost::serialization::make_nvp("name", this->name);
-	  ar & boost::serialization::make_nvp("chain_id_1",this->chain_id_1);
+
+	  s = this->chain_id_1;
+	  ar & boost::serialization::make_nvp("chain_id_1", s); // was: this->chain_id_1);
+	  
 	  ar & boost::serialization::make_nvp("res_id_1",this->res_id_1);
-	  ar & boost::serialization::make_nvp("ins_code_1",this->ins_code_1);
-	  ar & boost::serialization::make_nvp("chain_id_2",this->chain_id_2);
+
+	  s = this->ins_code_1;
+	  ar & boost::serialization::make_nvp("ins_code_1", s);
+
+	  s = this->chain_id_2;
+	  ar & boost::serialization::make_nvp("chain_id_2", s); // was: this->chain_id_2);
+	  
 	  ar & boost::serialization::make_nvp("res_id_2",this->res_id_2);
-	  ar & boost::serialization::make_nvp("ins_code_2",this->ins_code_2);
+
+	  s = this->ins_code_2;
+	  ar & boost::serialization::make_nvp("ins_code_2", s);
 	}
       };
 
