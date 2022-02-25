@@ -187,6 +187,12 @@ class SBL_package_doc_manager:
         print( ("Native: %s/doxy.err" % self.sbl_dir_doc) )
         print( ("Filtered: %s/doxy-filtered.err" % self.sbl_dir_doc) )
 
+        # This file is removed if no error?
+        log_formulae = "%s/html/_formulas.log" % self.sbl_dir_doc
+        if os.path.isfile(log_formulae):
+            print( ("Errors in log for latex formula: %s" % log_formulae) )
+            sys.exit()
+
         self.add_packages_logo()
         self.add_css()
 
