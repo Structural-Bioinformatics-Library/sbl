@@ -440,5 +440,18 @@ See the following jupyter notebook:
 \li <a href="../demos/Genetrank/Genetrank.ipynb">Jupyter notebook file</a>
 \li  \htmlinclude SBL/Genetrank/jupyter.html
 
+\section sec-genetrank-license License for this package
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+Unless stated otherwise, packages of the SBL are distributed under the
+following specific license
+<a HREF="https://sbl.inria.fr/license/"> SBL license</a>.
+
+The \latex{\genetrank}  package, however,  is distributed
+under the <a HREF="https://www.apache.org/licenses/LICENSE-2.0"> Apache 2.0 License</a>.
+
+
+
 \sbl_end_package_user_manual{Genetrank}
 */
