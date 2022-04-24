@@ -30,7 +30,6 @@
 #include <boost/program_options.hpp>
 #include <SBL/CSB/Tripeptide_loop_closure_utilities.hpp>
 
-
 namespace SBL
 {
 
@@ -97,6 +96,7 @@ namespace SBL
       {
 
           std::vector<std::array<CGAL::Gmpfr,27>> coords;
+          std::vector<std::array<CGAL::Gmpfr,27>> coords2;
           coords.reserve(16);
           get_loop_solutions get_soltns;
           std::vector<Point_d> P1(9);
@@ -119,7 +119,7 @@ namespace SBL
               for(unsigned soln=0;soln<coords.size();soln++)
               {
 
-                  std::cout <<std::endl << soln <<std::endl;
+                  //std::cout <<std::endl << soln <<std::endl;
                   //double rmsd=0;
                   for(unsigned i=0;i<P1.size();i++)
                       P1[i]=Point_d(coords[soln][i*3].to_double(),coords[soln][i*3+1].to_double(),coords[soln][i*3+2].to_double());
@@ -139,8 +139,16 @@ namespace SBL
 
                   //Create outputfile of solution n
                   std::string outputfolder="";
-                  std::string outputname=m_pdb_file_path;
+                  std::string outputname="";
+                  if(m_pdb_file_path.rfind("/") != std::string::npos)
+                    outputname=m_pdb_file_path.substr(m_pdb_file_path.rfind("/") + 1);
+                  else
+                      outputname=m_pdb_file_path;
                   outputname.replace(outputname.end()-4,outputname.end(),"-solution-"+std::to_string(soln+1)+".pdb");
+                  if(m_outputfolder==".")
+                      m_outputfolder="";
+                  else if(m_outputfolder.back()!='/')
+                      m_outputfolder+="/";
                   outputname=m_outputfolder+m_prefix+outputname;
                   std::ofstream pdbout (outputname, std::ofstream::out);
 

@@ -38,7 +38,10 @@ public:
       std::istringstream iss(vm["resids"].as<std::string>());
       std::vector<std::string> resids((std::istream_iterator<WordDelimitedBydash>(iss)),std::istream_iterator<WordDelimitedBydash>());
       loader->get_res_ids()=resids;
-      loader->get_precision_factor()=vm["precision-factor"].as<double>();
+      if(vm.count("anchor-positions-file")!=0)
+        loader->get_precision_factor()=vm["precision-factor"].as<double>();
+      else
+          loader->get_precision_factor()=1;
       loader->get_pdb_file_path()=vm["filename"].as<boost::filesystem::path>().string();
       loader->get_internal_file_path()="";
       loader->use_data()=vm["data-internals"].as<bool>();
@@ -49,10 +52,16 @@ public:
          loader->use_internal_file()=true;
          loader->get_internal_file_path()+=vm["internal-values-file"].as<boost::filesystem::path>().string();
       }
+      if(vm.count("anchor-positions-file")!=0)
+      {
+         loader->use_internal_file()=true;
+         loader->get_internal_file_path()+=vm["internal-values-file"].as<boost::filesystem::path>().string();
+      }
+
       ((SBL::Modules::Tripeptide_loop_closure_module&)get_module(v)).get_prefix()="";
-      ((SBL::Modules::Tripeptide_loop_closure_module&)get_module(v)).get_outputfolder()="";
       if(vm.count("output-prefix")!=0)
          ((SBL::Modules::Tripeptide_loop_closure_module&)get_module(v)).get_prefix()=vm["output-prefix"].as<std::string>();
+      ((SBL::Modules::Tripeptide_loop_closure_module&)get_module(v)).get_outputfolder()="";
       if(vm.count("directory-output")!=0)
          ((SBL::Modules::Tripeptide_loop_closure_module&)get_module(v)).get_outputfolder()=vm["directory-output"].as<std::string>();
   }
