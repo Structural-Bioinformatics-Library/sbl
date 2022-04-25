@@ -462,8 +462,8 @@ public:
             for(i=0;i<17;i++)
              poly_coeff[i] *= -one;
         }
-        for(i=0;i<17;i++)
-            std::cout << poly_coeff[i].to_double()<< " ";
+        //for(i=0;i<17;i++)
+            //std::cout << poly_coeff[i].to_double()<< " ";
         typedef typename AK::Coefficient Coeff;
         std::list<Coeff> Rationnal_coefs;
         for(unsigned index=0;index<17;index++)
@@ -730,147 +730,147 @@ public:
     T_TLC_polynomial_roots_to_embedings<Algebraic_Kernel>::operator()(const T_Tripeptide_anchors<NT> Anchors,Contants_for_embedding<NT>& Cnsts,Roots& rts,Solutions_embeddings &Coordinates)
     {
 
-            Vector ex, ey, ez, unit_ca1ca2, unit_ca3ca2, r_tmp;
-              NT p_s[3][3], s1[3][3], s2[3][3], p_t[3][3], t1[3][3], t2[3][3];
-              NT p_s_c[3][3], s1_s[3][3], s2_s[3][3], p_t_c[3][3], t1_s[3][3], t2_s[3][3];
-              NT angle, sig1_init, half_tan[3];
-              NT cos_tau[4], sin_tau[4], cos_sig[3], sin_sig[3], ht, tmp, sig1;
-              NT r_s[3], r_t[3], r0[3], r_n[3][3], r_a[3][3], r_c[3][3];
-              unsigned i_soln;
-              NT a1c1, c1n2, n2a2, a2c2, c2n3, n3a3, a1a2, a2a3;
-              Vector rr_a1c1, rr_c1n2, rr_n2a2, rr_a2c2, rr_c2n3, rr_n3a3, rr_a2a3;
-              NT a3a1a2, a2a3a1, n1a1c1, n2a2c2, n3a3c3, a1c1n2a2, a2c2n3a3;
-              NT tmp_value, ex_tmp[3];
-              NT tmp_array[3], tmp_array1[3], tmp_array2[3], tmp_array3[3];
-              Vector mat1, mat2, mat3, mat4, mat5;
-              Vector mat11, mat22, mat33, mat44, mat55;
-              NT one,two,four;
-              mpfr_set_str(one.fr(),"1",10,MPFR_RNDN);
-              mpfr_set_str(two.fr(),"2",10,MPFR_RNDN);
-              mpfr_set_str(four.fr(),"4",10,MPFR_RNDN);
-              NT Quaternion[4],Rotation[3][3];
-              unsigned i=0,j=0;
 
 
-              Coordinates.resize(rts.size());
-              if (rts.size() == 0)
-                return;
 
-              ex = Cnsts.unit_ca1ca3;
-              ez=CGAL::cross_product(Cnsts.ca1n1,ex);
-              tmp_value = (ez*ez).sqrt(CGAL::Gmpfr::get_default_precision());
-              ez = ez/tmp_value;
-              ey=CGAL::cross_product(ez, ex);
-              unit_ca1ca2 = -Cnsts.cos_alpha[0]*ex + Cnsts.sin_alpha[0]*ey;
-              unit_ca3ca2 = Cnsts.cos_alpha[2]*ex + Cnsts.sin_alpha[2]*ey;
-              for(i=0;i<3;i++)
-               {
-                p_s[0][i] = -ex[i];
-                s1[0][i]  = ez[i];
-                s2[0][i]  = ey[i];
-                p_t[0][i] = unit_ca1ca2[i];
-                t1[0][i]  = ez[i];
-                t2[0][i]  = Cnsts.sin_alpha[0]*ex[i] + Cnsts.cos_alpha[0]*ey[i];
-               }
-              for(i=0;i<3;i++)
-               {
-                p_s[1][i] = -unit_ca1ca2[i];
-                s1[1][i]  = -ez[i];
-                s2[1][i]  = t2[0][i];
-                p_t[1][i] = -unit_ca3ca2[i];
-                t1[1][i]  = -ez[i];
-                t2[1][i]  = Cnsts.sin_alpha[2]*ex[i] - Cnsts.cos_alpha[2]*ey[i];
-               }
-              for(i=0;i<3;i++)
-               {
-                p_s[2][i] = unit_ca3ca2[i];
-                s2[2][i]  = t2[1][i];
-                s1[2][i]  = ez[i];
-                p_t[2][i] = ex[i];
-                t1[2][i] =  ez[i];
-                t2[2][i] = -ey[i];
-               }
-              for(i=0;i<3;i++)
-                for(j=0;j<3;j++)
+              Vector ex, ey, ez, unit_ca1ca2, unit_ca3ca2, r_tmp;
+                NT p_s[3][3], s1[3][3], s2[3][3], p_t[3][3], t1[3][3], t2[3][3];
+                NT p_s_c[3][3], s1_s[3][3], s2_s[3][3], p_t_c[3][3], t1_s[3][3], t2_s[3][3];
+                NT angle, sig1_init, half_tan[3];
+                NT cos_tau[4], sin_tau[4], cos_sig[3], sin_sig[3], ht, tmp, sig1;
+                NT r_s[3], r_t[3], r0[3], r_n[3][3], r_a[3][3], r_c[3][3];
+                unsigned i_soln;
+                NT a1c1, c1n2, n2a2, a2c2, c2n3, n3a3, a1a2, a2a3;
+                Vector rr_a1c1, rr_c1n2, rr_n2a2, rr_a2c2, rr_c2n3, rr_n3a3, rr_a2a3;
+                NT a3a1a2, a2a3a1, n1a1c1, n2a2c2, n3a3c3, a1c1n2a2, a2c2n3a3;
+                NT tmp_value, ex_tmp[3];
+                NT tmp_array[3], tmp_array1[3], tmp_array2[3], tmp_array3[3];
+                Vector mat1, mat2, mat3, mat4, mat5;
+                Vector mat11, mat22, mat33, mat44, mat55;
+                NT one,two,four;
+                mpfr_set_str(one.fr(),"1",10,MPFR_RNDN);
+                mpfr_set_str(two.fr(),"2",10,MPFR_RNDN);
+                mpfr_set_str(four.fr(),"4",10,MPFR_RNDN);
+                NT Quaternion[4],Rotation[3][3];
+                unsigned i=0,j=0;
+
+
+                Coordinates.resize(rts.size());
+                if (rts.size() == 0)
+                  return;
+
+
+
+                ex = Cnsts.unit_ca1ca3;
+                ez=CGAL::cross_product(Cnsts.ca1n1,ex);
+                tmp_value = (ez*ez).sqrt(CGAL::Gmpfr::get_default_precision());
+                ez = ez/tmp_value;
+                ey=CGAL::cross_product(ez, ex);
+                unit_ca1ca2 = -Cnsts.cos_alpha[0]*ex + Cnsts.sin_alpha[0]*ey;
+                unit_ca3ca2 = Cnsts.cos_alpha[2]*ex + Cnsts.sin_alpha[2]*ey;
+                for(i=0;i<3;i++)
                  {
-                  p_s_c[i][j] = p_s[i][j]*Cnsts.cos_xi[i];
-                  s1_s[i][j]  = s1[i][j]*Cnsts.sin_xi[i];
-                  s2_s[i][j]  = s2[i][j]*Cnsts.sin_xi[i];
-                  p_t_c[i][j] = p_t[i][j]*Cnsts.cos_eta[i];
-                  t1_s[i][j]  = t1[i][j]*Cnsts.sin_eta[i];
-                  t2_s[i][j]  = t2[i][j]*Cnsts.sin_eta[i];
+                  p_s[0][i] = -ex[i];
+                  s1[0][i]  = ez[i];
+                  s2[0][i]  = ey[i];
+                  p_t[0][i] = unit_ca1ca2[i];
+                  t1[0][i]  = ez[i];
+                  t2[0][i]  = Cnsts.sin_alpha[0]*ex[i] + Cnsts.cos_alpha[0]*ey[i];
+                 }
+                for(i=0;i<3;i++)
+                 {
+                  p_s[1][i] = -unit_ca1ca2[i];
+                  s1[1][i]  = -ez[i];
+                  s2[1][i]  = t2[0][i];
+                  p_t[1][i] = -unit_ca3ca2[i];
+                  t1[1][i]  = -ez[i];
+                  t2[1][i]  = Cnsts.sin_alpha[2]*ex[i] - Cnsts.cos_alpha[2]*ey[i];
+                 }
+                for(i=0;i<3;i++)
+                 {
+                  p_s[2][i] = unit_ca3ca2[i];
+                  s2[2][i]  = t2[1][i];
+                  s1[2][i]  = ez[i];
+                  p_t[2][i] = ex[i];
+                  t1[2][i] =  ez[i];
+                  t2[2][i] = -ey[i];
+                 }
+                for(i=0;i<3;i++)
+                  for(j=0;j<3;j++)
+                   {
+                    p_s_c[i][j] = p_s[i][j]*Cnsts.cos_xi[i];
+                    s1_s[i][j]  = s1[i][j]*Cnsts.sin_xi[i];
+                    s2_s[i][j]  = s2[i][j]*Cnsts.sin_xi[i];
+                    p_t_c[i][j] = p_t[i][j]*Cnsts.cos_eta[i];
+                    t1_s[i][j]  = t1[i][j]*Cnsts.sin_eta[i];
+                    t2_s[i][j]  = t2[i][j]*Cnsts.sin_eta[i];
+                   }
+
+                for(i=0;i<3;i++)
+                  r_s[i] = (Cnsts.ca1n1[i]/Cnsts.length_NCA[0] - p_s_c[0][i])/Cnsts.sin_xi[0];
+                r_tmp=Vector(r_s[0],r_s[1],r_s[2]);
+                Vector tmp_val=Vector(s1[0][0],s1[0][1],s1[0][2]);
+                angle=MCU::get_bond_angle(tmp_val, r_tmp);
+                tmp_val=Vector(s2[0][0],s2[0][1],s2[0][2]);
+                sig1_init = MCU::sign(angle, r_tmp*tmp_val);
+                for(i=0;i<3;i++)
+                 {
+                  r_a[0][i] = Anchors.get_CA1_const()[i];
+                  r_a[1][i] = Anchors.get_CA1_const()[i] + Cnsts.length_CACA[1]*unit_ca1ca2[i];
+                  r_a[2][i] = Anchors.get_CA3_const()[i];
+                  r0[i] = Anchors.get_CA1_const()[i];
                  }
 
-              for(i=0;i<3;i++)
-                r_s[i] = (Cnsts.ca1n1[i]/Cnsts.length_NCA[0] - p_s_c[0][i])/Cnsts.sin_xi[0];
-              r_tmp=Vector(r_s[0],r_s[1],r_s[2]);
-              Vector tmp_val=Vector(s1[0][0],s1[0][1],s1[0][2]);
-              angle=MCU::get_bond_angle(tmp_val, r_tmp);
-              tmp_val=Vector(s2[0][0],s2[0][1],s2[0][2]);
-              sig1_init = MCU::sign(angle, r_tmp*tmp_val);
-              for(i=0;i<3;i++)
-               {
-                r_a[0][i] = Anchors.get_CA1_const()[i];
-                r_a[1][i] = Anchors.get_CA1_const()[i] + Cnsts.length_CACA[1]*unit_ca1ca2[i];
-                r_a[2][i] = Anchors.get_CA1_const()[i];
-                r0[i] = Anchors.get_CA1_const()[i];
-               }
-              std::vector<double> rats(rts.size());
+
+
               for(i_soln=0;i_soln<rts.size();i_soln++)
                {
 
                 if(!rts[i_soln].is_rational())
                 {
-
-                    mpfr_set_q(half_tan[2].fr(),(rts[i_soln].low()+rts[i_soln].high()).mpq(),MPFR_RNDN);
-                    half_tan[2]=half_tan[2]/two;
-                    rats[i_soln]=half_tan[2].to_double();
-                }
-              }
-              for(i_soln=0;i_soln<rts.size();i_soln++)
-               {
-
-                if(!rts[i_soln].is_rational())
-                {
-                    half_tan[2]=rts[i_soln].to_double();// TODO fix conversion
+                    half_tan[2]=rts[i_soln].to_double();
                 }
                 else
                 {
                     mpfr_set_q(half_tan[2].fr(),rts[i_soln].rational().mpq(),MPFR_RNDN);
                 }
-                 half_tan[1] = calc_t2(half_tan[2],Cnsts.Q,Cnsts.R);
-                 half_tan[0] = calc_t1(half_tan[2], half_tan[1],Cnsts.C0,Cnsts.C1,Cnsts.C2);
-                 for(i=1;i<=3;i++)
-                  {
-                   ht = half_tan[i-1];
-                   tmp = one + ht*ht;
-                   cos_tau[i] = (one- ht*ht)/tmp;
-                   sin_tau[i] = two*ht/tmp;
-                  }
-                 cos_tau[0] = cos_tau[3];
-                 sin_tau[0] = sin_tau[3];
-                 for(i=0;i<3;i++)
-                  {
-                   cos_sig[i] = Cnsts.cos_delta[i]*cos_tau[i] + Cnsts.sin_delta[i]*sin_tau[i];
-                   sin_sig[i] = Cnsts.sin_delta[i]*cos_tau[i] - Cnsts.cos_delta[i]*sin_tau[i];
-                  }
+
+
+
+                half_tan[1] = calc_t2(half_tan[2],Cnsts.Q,Cnsts.R);
+                half_tan[0] = calc_t1(half_tan[2], half_tan[1],Cnsts.C0,Cnsts.C1,Cnsts.C2);
+                for(i=1;i<=3;i++)
+                 {
+                  ht = half_tan[i-1];
+                  tmp = one + ht*ht;
+                  cos_tau[i] = (one- ht*ht)/tmp;
+                  sin_tau[i] = two*ht/tmp;
+                 }
+
+                cos_tau[0] = cos_tau[3];
+                sin_tau[0] = sin_tau[3];
+                for(i=0;i<3;i++)
+                 {
+                  cos_sig[i] = Cnsts.cos_delta[i]*cos_tau[i] + Cnsts.sin_delta[i]*sin_tau[i];
+                  sin_sig[i] = Cnsts.sin_delta[i]*cos_tau[i] - Cnsts.cos_delta[i]*sin_tau[i];
+                 }
                 for(i=0;i<3;i++)
                   for(j=0;j<3;j++)
                    {
                     r_s[j] = p_s_c[i][j] + cos_sig[i]*s1_s[i][j] + sin_sig[i]*s2_s[i][j];
                     r_t[j] = p_t_c[i][j] + cos_tau[i+1]*t1_s[i][j] + sin_tau[i+1]*t2_s[i][j];
                     r_n[i][j] = r_s[j]*Cnsts.length_NCA[i] + r_a[i][j];
-                    double A1=r_s[j].to_double(),A2=Cnsts.length_NCA[i].to_double(),A3=r_a[i][j].to_double();
+                    //double A1=r_s[j].to_double(),A2=Cnsts.length_NCA[i].to_double(),A3=r_a[i][j].to_double();
                     //if(i==2 && i_soln==0)
                     //std::cout<< A1 << " " << A2 << " " << A3 << std::endl;
                     r_c[i][j] = r_t[j]*Cnsts.length_CAC[i] + r_a[i][j];
                    }
-                 sig1 = SBL::GT::Trigonometric_interval_kernel::Get_arc_tangent_2()(sin_sig[0], cos_sig[0]);
-                 ex_tmp[0] = -ex[0];
-                 ex_tmp[1] = -ex[1];
-                 ex_tmp[2] = -ex[2];
-                 tmp_value = -(sig1-sig1_init)*CGAL::Gmpfr(0.25);
-                 tmp_val=Vector(ex_tmp[0],ex_tmp[1],ex_tmp[2]);
+                sig1 = SBL::GT::Trigonometric_interval_kernel::Get_arc_tangent_2()(sin_sig[0], cos_sig[0]);
+                ex_tmp[0] = -ex[0];
+                ex_tmp[1] = -ex[1];
+                ex_tmp[2] = -ex[2];
+                tmp_value = -(sig1-sig1_init)*CGAL::Gmpfr(0.25);
+                tmp_val=Vector(ex_tmp[0],ex_tmp[1],ex_tmp[2]);
                  quaternion(tmp_val, tmp_value, Quaternion);
                  rotation_matrix(Quaternion, Rotation);
                  NT v1[3],v2[3],v3[3],v4[3],v5[3];
