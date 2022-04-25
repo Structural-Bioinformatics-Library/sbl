@@ -147,7 +147,7 @@ namespace SBL
                   outputname.replace(outputname.end()-4,outputname.end(),"-solution-"+std::to_string(soln+1)+".pdb");
                   if(m_outputfolder==".")
                       m_outputfolder="";
-                  else if(m_outputfolder.back()!='/')
+                  else if(m_outputfolder.size()>0 && m_outputfolder.back()!='/')
                       m_outputfolder+="/";
                   outputname=m_outputfolder+m_prefix+outputname;
                   std::ofstream pdbout (outputname, std::ofstream::out);
