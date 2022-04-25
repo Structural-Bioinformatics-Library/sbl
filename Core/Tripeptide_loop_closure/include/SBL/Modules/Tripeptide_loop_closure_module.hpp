@@ -29,6 +29,7 @@
 #include <boost/filesystem.hpp>
 #include <boost/program_options.hpp>
 #include <SBL/CSB/Tripeptide_loop_closure_utilities.hpp>
+#include <SBL/CSB/tlc.hpp>
 
 namespace SBL
 {
@@ -78,9 +79,13 @@ namespace SBL
         Protein_representation* m_prot;
         std::vector<Point> m_P0;
         SBL::CSB::T_Tripeptide_constraints<NT> m_Constraints;
+        bool m_show_whole_protein;
+        bool m_show_side_chains;
         //void set_prot(Protein_representation& prot){this->prot=&prot;}
     public:
 
+        bool& show_whole_protein(){return m_show_whole_protein;}
+        bool& show_side_chains(){return m_show_side_chains;}
         std::string& get_pdb_file_path(){return m_pdb_file_path;}
         std::string& get_prefix(){return m_prefix;}
         std::string& get_outputfolder(){return m_outputfolder;}
@@ -104,6 +109,16 @@ namespace SBL
           Point_d bufferpoint;
           //Computes solutions
           get_soltns(m_Constraints,coords,verbose,out);
+          std::cout<< std::endl<< std::endl<< std::endl;
+          SBL::CSB::T_Tripeptide_loop_closure2<K> get_soltns2;
+          get_soltns2(m_Constraints.get_anchors().get_N1_const(),
+                      m_Constraints.get_anchors().get_CA1_const(),
+                      m_Constraints.get_anchors().get_CA3_const(),
+                      m_Constraints.get_anchors().get_C3_const(),
+                      m_Constraints.get_bond_length(),
+                      m_Constraints.get_bond_angle(),
+                      m_Constraints.get_torsion_angle(),coords2);
+
           if(coords.size()==0){
               std::cout << " No solutions found corresponding to specification" << std::endl;}
           else
@@ -160,7 +175,7 @@ namespace SBL
                       for(Covalent_structure::Particles_iterator i=S.particles_begin(true); i != S.particles_end(true); i++)
                       {
                           // Write ATOM lines of other chains
-                          if(!(P->get_chain_id()==m_chainid))
+                          if(!(P->get_chain_id()==m_chainid) && m_show_whole_protein)
                           {
                               std::string atomline="ATOM  ";
                               for(unsigned j=0;j<5-std::to_string(S.get_graph()[*i].atom->atom_serial_number()).length();j++)
@@ -287,6 +302,8 @@ namespace SBL
                               // Write ATOM lines in between residues specificatied as input
                               if(buffer_res_index>0 && buffer_res_index<3 && m_resids[buffer_res_index]!=resid)
                               {
+                                  if(S.get_graph()[*i].atom->atom_name()!="N" && S.get_graph()[*i].atom->atom_name()!="CA" && S.get_graph()[*i].atom->atom_name()!="C" && !m_show_side_chains)
+                                      continue;
                                   bufferpoint=Point_d(S.get_graph()[*i].atom->x(),S.get_graph()[*i].atom->y(),S.get_graph()[*i].atom->z());
                                   Vector temp=m_P0[(buffer_res_index-1)*3+1]-m_P0[(buffer_res_index-1)*3];
                                   Vector_d b1=Vector_d(temp.x().to_double(),temp.y().to_double(),temp.z().to_double());
@@ -330,7 +347,7 @@ namespace SBL
                               }
 
                               // Write ATOM lines outside residues specificatied as input
-                              else{
+                              else if(m_show_whole_protein){
                               std::string atomline="ATOM  ";
                               for(unsigned j=0;j<5-std::to_string(S.get_graph()[*i].atom->atom_serial_number()).length();j++)
                                   atomline+=" ";

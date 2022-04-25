@@ -58,6 +58,8 @@ public:
          loader->get_internal_file_path()+=vm["internal-values-file"].as<boost::filesystem::path>().string();
       }
 
+      ((SBL::Modules::Tripeptide_loop_closure_module&)get_module(v)).show_side_chains()=vm["show-side-chains"].as<bool>();
+      ((SBL::Modules::Tripeptide_loop_closure_module&)get_module(v)).show_whole_protein()=vm["show-whole-protein"].as<bool>();
       ((SBL::Modules::Tripeptide_loop_closure_module&)get_module(v)).get_prefix()="";
       if(vm.count("output-prefix")!=0)
          ((SBL::Modules::Tripeptide_loop_closure_module&)get_module(v)).get_prefix()=vm["output-prefix"].as<std::string>();
