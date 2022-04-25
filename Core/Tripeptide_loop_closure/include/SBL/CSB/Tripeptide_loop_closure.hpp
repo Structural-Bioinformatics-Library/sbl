@@ -462,6 +462,8 @@ public:
             for(i=0;i<17;i++)
              poly_coeff[i] *= -one;
         }
+        for(i=0;i<17;i++)
+            std::cout << poly_coeff[i].to_double()<< " ";
         typedef typename AK::Coefficient Coeff;
         std::list<Coeff> Rationnal_coefs;
         for(unsigned index=0;index<17;index++)
@@ -830,9 +832,7 @@ public:
 
                 if(!rts[i_soln].is_rational())
                 {
-
-                    mpfr_set_q(half_tan[2].fr(),(rts[i_soln].low()+rts[i_soln].high()).mpq(),MPFR_RNDN);
-                    half_tan[2]=half_tan[2]/two;
+                    half_tan[2]=rts[i_soln].to_double();// TODO fix conversion
                 }
                 else
                 {
@@ -860,9 +860,11 @@ public:
                     r_s[j] = p_s_c[i][j] + cos_sig[i]*s1_s[i][j] + sin_sig[i]*s2_s[i][j];
                     r_t[j] = p_t_c[i][j] + cos_tau[i+1]*t1_s[i][j] + sin_tau[i+1]*t2_s[i][j];
                     r_n[i][j] = r_s[j]*Cnsts.length_NCA[i] + r_a[i][j];
+                    double A1=r_s[j].to_double(),A2=Cnsts.length_NCA[i].to_double(),A3=r_a[i][j].to_double();
+                    //if(i==2 && i_soln==0)
+                    //std::cout<< A1 << " " << A2 << " " << A3 << std::endl;
                     r_c[i][j] = r_t[j]*Cnsts.length_CAC[i] + r_a[i][j];
                    }
-
                  sig1 = SBL::GT::Trigonometric_interval_kernel::Get_arc_tangent_2()(sin_sig[0], cos_sig[0]);
                  ex_tmp[0] = -ex[0];
                  ex_tmp[1] = -ex[1];
