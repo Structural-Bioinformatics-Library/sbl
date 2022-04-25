@@ -29,7 +29,7 @@
 #include <boost/filesystem.hpp>
 #include <boost/program_options.hpp>
 #include <SBL/CSB/Tripeptide_loop_closure_utilities.hpp>
-#include <SBL/CSB/tlc.hpp>
+//#include <SBL/CSB/tlc.hpp>
 
 namespace SBL
 {
@@ -101,7 +101,6 @@ namespace SBL
       {
 
           std::vector<std::array<CGAL::Gmpfr,27>> coords;
-          std::vector<std::array<CGAL::Gmpfr,27>> coords2;
           coords.reserve(16);
           get_loop_solutions get_soltns;
           std::vector<Point_d> P1(9);
@@ -110,14 +109,6 @@ namespace SBL
           //Computes solutions
           get_soltns(m_Constraints,coords,verbose,out);
           std::cout<< std::endl<< std::endl<< std::endl;
-          SBL::CSB::T_Tripeptide_loop_closure2<K> get_soltns2;
-          get_soltns2(m_Constraints.get_anchors().get_N1_const(),
-                      m_Constraints.get_anchors().get_CA1_const(),
-                      m_Constraints.get_anchors().get_CA3_const(),
-                      m_Constraints.get_anchors().get_C3_const(),
-                      m_Constraints.get_bond_length(),
-                      m_Constraints.get_bond_angle(),
-                      m_Constraints.get_torsion_angle(),coords2);
 
           if(coords.size()==0){
               std::cout << " No solutions found corresponding to specification" << std::endl;}
