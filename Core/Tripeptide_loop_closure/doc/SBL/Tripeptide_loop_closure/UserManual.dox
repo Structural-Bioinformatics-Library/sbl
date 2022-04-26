@@ -11,11 +11,8 @@
 
 \tableofcontents
 
-
-
 \section sec-TLC-intro Introduction
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
 
 This package provides tools to generate or modify tripeptide segments
 in protein structure, using the so-called Tripeptide Loop Closure
