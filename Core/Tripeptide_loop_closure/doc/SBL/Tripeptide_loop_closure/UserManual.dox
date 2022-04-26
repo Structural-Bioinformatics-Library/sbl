@@ -185,9 +185,10 @@ bond angle and a proper dihedral angle.
 \section sec-TLC-application Application
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-
-
 This package provides the executable \latex{\sbltlc}.
+
+\subsection sec-TLC-app-options Application: options
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \li The main input (see thereafter) is a PDB file together with a
 chain id and the resids of the three amino acids providing the six dihedral angles
@@ -203,7 +204,7 @@ factors are omitted, since they make no sens in this context.
 
 More specifically, the  main options of \latex{\sbltlc} are as follows:
 \sbl_begin{options}
-\sbl_program_options_header{\eql{sbl-Tripeptide-loop-closure.exe}}
+\sbl_program_options_header{\eql{sbl-tripeptide-loop-closure.exe}}
 \sbl_program_option_string{--filename, Input pdb file(must have .pdb suffix}
 \sbl_program_option_string{--chainid, id of the chain in which the loop is found}
 \sbl_program_option_string{--resids, resids(idn) concateneted with eventual insertion codes(cn) in the format id1c1-id2c2-id3c3}
@@ -217,6 +218,26 @@ More specifically, the  main options of \latex{\sbltlc} are as follows:
 \sbl_program_option_bool{--help, print the above option details}
 \sbl_end{options}
 
+The following comments are in order:
+
+\li The filename chain id and residue id are mandatory. 
+
+\li If the residue are not consecutive then a tripeptide loop
+  closure with gaps is implemented (TLCG,
+  Fig. \ref fig-TLCG-example ).  The residues in between are then
+  replaced into position in a rigid motion in between the 
+  residues specifying the tripeptide.
+
+\li Numerics in \latex{\sbltlc}. The executable \latex{\sbltlc} makes it possible to
+  specify the precision used for calculations, based on the number
+  type \latex{\codecx{CGAL::Gmpfr}}. Practically, denoting x this
+  multiplicative factor:
+\eql{x=1}: \latex{\sbltlc} uses the plain double precision;
+\eql{x=2}: \latex{\sbltlc} uses a double double precision;
+\eql{x=4}: \latex{\sbltlc} uses a quadrice  double precision; etc.
+
+\subsection sec-TLC-app-ff File formats
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The format for user provided internal coordinates is as follows:
 
@@ -245,23 +266,22 @@ We note in passing that the following default values are used:
 \endverbatim
 
 
-The following comments are in order:
+\subsection sec-TLC-app-vmd Viewing results with VMD
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\li The filename chain id and residue id are mandatory. 
+We provide the script $SBL_DIR/scripts/vmd/load-pdbs.vmd, which can be used as follows
+\verbatim
+vmd -e /path/to/vmd/script/load-pdbs.vmd -args original/pdb/file.pdb solutions*.pdb
+\endverbatim
 
-\li If the residue are not consecutive then a tripeptide loop
-  closure with gaps is implemented (TLCG,
-  Fig. \ref fig-TLCG-example ).  The residues in between are then
-  replaced into position in a rigid motion in between the 
-  residues specifying the tripeptide.
 
-\li Numerics in \latex{\sbltlc}. The executable \latex{\sbltlc} makes it possible to
-  specify the precision used for calculations, based on the number
-  type \latex{\codecx{CGAL::Gmpfr}}. Practically, denoting x this
-  multiplicative factor:
-\eql{x=1}: \latex{\sbltlc} uses the plain double precision;
-\eql{x=2}: \latex{\sbltlc} uses a double double precision;
-\eql{x=4}: \latex{\sbltlc} uses a quadrice  double precision; etc.
+\subsection sec-TLC-app-pymol Viewing results with Pymol
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+All input PDB files can be passed at once:
+\verbatim
+pymol input-file.pdb solutions*.pdb
+\endverbatim
 
 \section sec-TLC-using-jupyter   Jupyter demo
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
