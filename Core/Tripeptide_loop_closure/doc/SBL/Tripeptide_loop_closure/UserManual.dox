@@ -187,7 +187,7 @@ bond angle and a proper dihedral angle.
 
 This package provides the executable \latex{\sbltlc}.
 
-\subsection sec-TLC-app-options Application: options
+\subsection sec-TLC-app-options Command line options
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \li The main input (see thereafter) is a PDB file together with a
@@ -266,7 +266,7 @@ We note in passing that the following default values are used:
 \endverbatim
 
 
-\subsection sec-TLC-app-vmd Viewing results with VMD
+\subsection sec-TLC-app-vmd Viewing the results with VMD
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 We provide the script $SBL_DIR/scripts/vmd/load-pdbs.vmd, which can be used as follows
@@ -275,7 +275,7 @@ vmd -e /path/to/vmd/script/load-pdbs.vmd -args original/pdb/file.pdb solutions*.
 \endverbatim
 
 
-\subsection sec-TLC-app-pymol Viewing results with Pymol
+\subsection sec-TLC-app-pymol Viewing the results with Pymol
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 All input PDB files can be passed at once:
