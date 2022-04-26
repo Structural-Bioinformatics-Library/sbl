@@ -435,7 +435,12 @@ namespace SBL
       //! \return Return it's coordinates as a CGAL::Point_3
       inline Point_3 get_coordinates(const Atom& a)const;
 
-
+      //! \fn unsigned get_number_of_residues()const
+      //! \brief Return the number of residues in the chain or in a component
+      //! \return Return the residue count as an unsigned
+      inline unsigned get_number_of_residues()const{
+	return std::distance<Residues_const_iterator>(this->residues_begin(), this->residues_end());}
+      
       //! \fn Point_3 compute_heavy_atoms_center_of_mass(int cc = -1)const
       //! \brief Compute the center of mass of heavy atoms of the whole chain or of a connected component
       //! \return Return the COM as a CGAL::Point_3
