@@ -13090,7 +13090,7 @@ div#notebook {
 </div>
 <div class="cell border-box-sizing code_cell rendered">
 <div class="input">
-<div class="prompt input_prompt">In&nbsp;[2]:</div>
+<div class="prompt input_prompt">In&nbsp;[&nbsp;]:</div>
 <div class="inner_cell">
     <div class="input_area">
 <div class=" highlight hl-ipython3"><pre><span></span><span class="kn">import</span> <span class="nn">os</span>
@@ -13098,35 +13098,6 @@ div#notebook {
 </pre></div>
 
     </div>
-</div>
-</div>
-
-<div class="output_wrapper">
-<div class="output">
-
-
-<div class="output_area">
-
-    <div class="prompt"></div>
-
-
-
-
-
- 
- 
-<div id="967715f4-37e5-49f9-9c34-09a4d4c6fe0a"></div>
-<div class="output_subarea output_widget_view ">
-<script type="text/javascript">
-var element = $('#967715f4-37e5-49f9-9c34-09a4d4c6fe0a');
-</script>
-<script type="application/vnd.jupyter.widget-view+json">
-{"model_id": "8cdca4afcbc14bf6b18d98c1771e3e53", "version_major": 2, "version_minor": 0}
-</script>
-</div>
-
-</div>
-
 </div>
 </div>
 
@@ -13155,9 +13126,15 @@ var element = $('#967715f4-37e5-49f9-9c34-09a4d4c6fe0a');
 <div class="prompt input_prompt">In&nbsp;[&nbsp;]:</div>
 <div class="inner_cell">
     <div class="input_area">
-<div class=" highlight hl-ipython3"><pre><span></span><span class="n">os</span><span class="o">.</span><span class="n">system</span><span class="p">(</span><span class="s2">&quot;sbl-Tripeptide-loop-closure.exe --filename 1vfb.pdb --chainid A --resids 11-13-15 -o data_&quot;</span><span class="p">)</span>
-<span class="n">os</span><span class="o">.</span><span class="n">system</span><span class="p">(</span><span class="s2">&quot;sbl-Tripeptide-loop-closure.exe --filename 1vfb.pdb --standard-internals --chainid A --resids 11-13-15 -o std_&quot;</span><span class="p">)</span>
-<span class="n">os</span><span class="o">.</span><span class="n">system</span><span class="p">(</span><span class="s2">&quot;sbl-Tripeptide-loop-closure.exe --filename 1vfb.pdb --user-defined-internals constraints.txt --chainid A --resids 11-13-15 -o specified_constraints_&quot;</span><span class="p">)</span>
+<div class=" highlight hl-ipython3"><pre><span></span><span class="c1">#create output folder</span>
+<span class="n">outputfolder</span><span class="o">=</span><span class="s2">&quot;results&quot;</span>
+<span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">outputfolder</span><span class="p">):</span>
+    <span class="n">os</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">outputfolder</span><span class="p">)</span>
+    
+<span class="c1">#Generate Tripeptide loop closure solutions</span>
+<span class="n">os</span><span class="o">.</span><span class="n">system</span><span class="p">(</span><span class="s2">&quot;sbl-Tripeptide-loop-closure.exe --filename data/1vfb.pdb --chainid A --resids 11-13-15 --output-prefix data_ --directory-output results&quot;</span><span class="p">)</span>
+<span class="n">os</span><span class="o">.</span><span class="n">system</span><span class="p">(</span><span class="s2">&quot;sbl-Tripeptide-loop-closure.exe --filename data/1vfb.pdb --standard-internals --chainid A --resids 11-13-15 --output-prefix std_  --directory-output results&quot;</span><span class="p">)</span>
+<span class="n">os</span><span class="o">.</span><span class="n">system</span><span class="p">(</span><span class="s2">&quot;sbl-Tripeptide-loop-closure.exe --filename data/1vfb.pdb --user-defined-internals constraints.txt --chainid A --resids 11-13-15 --output-prefix specified_constraints_  --directory-output results&quot;</span><span class="p">)</span>
 </pre></div>
 
     </div>
@@ -13175,7 +13152,7 @@ var element = $('#967715f4-37e5-49f9-9c34-09a4d4c6fe0a');
 </div>
 <div class="cell border-box-sizing code_cell rendered">
 <div class="input">
-<div class="prompt input_prompt">In&nbsp;[8]:</div>
+<div class="prompt input_prompt">In&nbsp;[&nbsp;]:</div>
 <div class="inner_cell">
     <div class="input_area">
 <div class=" highlight hl-ipython3"><pre><span></span><span class="n">view</span> <span class="o">=</span> <span class="n">nv</span><span class="o">.</span><span class="n">show_file</span><span class="p">(</span><span class="s2">&quot;data/1vfb.pdb&quot;</span><span class="p">)</span>
@@ -13183,35 +13160,6 @@ var element = $('#967715f4-37e5-49f9-9c34-09a4d4c6fe0a');
 </pre></div>
 
     </div>
-</div>
-</div>
-
-<div class="output_wrapper">
-<div class="output">
-
-
-<div class="output_area">
-
-    <div class="prompt"></div>
-
-
-
-
-
- 
- 
-<div id="5212fa33-e43b-491f-b7e1-973ed4ae460f"></div>
-<div class="output_subarea output_widget_view ">
-<script type="text/javascript">
-var element = $('#5212fa33-e43b-491f-b7e1-973ed4ae460f');
-</script>
-<script type="application/vnd.jupyter.widget-view+json">
-{"model_id": "027c355d98bb48c1a852f91d2c38cef7", "version_major": 2, "version_minor": 0}
-</script>
-</div>
-
-</div>
-
 </div>
 </div>
 
@@ -13226,43 +13174,14 @@ var element = $('#5212fa33-e43b-491f-b7e1-973ed4ae460f');
 </div>
 <div class="cell border-box-sizing code_cell rendered">
 <div class="input">
-<div class="prompt input_prompt">In&nbsp;[7]:</div>
+<div class="prompt input_prompt">In&nbsp;[&nbsp;]:</div>
 <div class="inner_cell">
     <div class="input_area">
-<div class=" highlight hl-ipython3"><pre><span></span><span class="n">view</span> <span class="o">=</span> <span class="n">nv</span><span class="o">.</span><span class="n">show_file</span><span class="p">(</span><span class="s2">&quot;data_1vfb-solution-2.pdb&quot;</span><span class="p">)</span>
+<div class=" highlight hl-ipython3"><pre><span></span><span class="n">view</span> <span class="o">=</span> <span class="n">nv</span><span class="o">.</span><span class="n">show_file</span><span class="p">(</span><span class="s2">&quot;results/data_1vfb-solution-2.pdb&quot;</span><span class="p">)</span>
 <span class="n">view</span>
 </pre></div>
 
     </div>
-</div>
-</div>
-
-<div class="output_wrapper">
-<div class="output">
-
-
-<div class="output_area">
-
-    <div class="prompt"></div>
-
-
-
-
-
- 
- 
-<div id="732615b8-cdd9-44f1-9463-8f700aa3bc7d"></div>
-<div class="output_subarea output_widget_view ">
-<script type="text/javascript">
-var element = $('#732615b8-cdd9-44f1-9463-8f700aa3bc7d');
-</script>
-<script type="application/vnd.jupyter.widget-view+json">
-{"model_id": "256a3c02f2a943b2a048996aee3af68b", "version_major": 2, "version_minor": 0}
-</script>
-</div>
-
-</div>
-
 </div>
 </div>
 
@@ -13277,43 +13196,14 @@ var element = $('#732615b8-cdd9-44f1-9463-8f700aa3bc7d');
 </div>
 <div class="cell border-box-sizing code_cell rendered">
 <div class="input">
-<div class="prompt input_prompt">In&nbsp;[5]:</div>
+<div class="prompt input_prompt">In&nbsp;[&nbsp;]:</div>
 <div class="inner_cell">
     <div class="input_area">
-<div class=" highlight hl-ipython3"><pre><span></span><span class="n">view</span> <span class="o">=</span> <span class="n">nv</span><span class="o">.</span><span class="n">show_file</span><span class="p">(</span><span class="s2">&quot;std_1vfb-solution-2.pdb&quot;</span><span class="p">)</span>
+<div class=" highlight hl-ipython3"><pre><span></span><span class="n">view</span> <span class="o">=</span> <span class="n">nv</span><span class="o">.</span><span class="n">show_file</span><span class="p">(</span><span class="s2">&quot;results/std_1vfb-solution-2.pdb&quot;</span><span class="p">)</span>
 <span class="n">view</span>
 </pre></div>
 
     </div>
-</div>
-</div>
-
-<div class="output_wrapper">
-<div class="output">
-
-
-<div class="output_area">
-
-    <div class="prompt"></div>
-
-
-
-
-
- 
- 
-<div id="e248f684-7ce8-443a-974f-32c04cca8be5"></div>
-<div class="output_subarea output_widget_view ">
-<script type="text/javascript">
-var element = $('#e248f684-7ce8-443a-974f-32c04cca8be5');
-</script>
-<script type="application/vnd.jupyter.widget-view+json">
-{"model_id": "d576ce7b58c14548a6471812915a45cd", "version_major": 2, "version_minor": 0}
-</script>
-</div>
-
-</div>
-
 </div>
 </div>
 
@@ -13328,10 +13218,10 @@ var element = $('#e248f684-7ce8-443a-974f-32c04cca8be5');
 </div>
 <div class="cell border-box-sizing code_cell rendered">
 <div class="input">
-<div class="prompt input_prompt">In&nbsp;[6]:</div>
+<div class="prompt input_prompt">In&nbsp;[&nbsp;]:</div>
 <div class="inner_cell">
     <div class="input_area">
-<div class=" highlight hl-ipython3"><pre><span></span><span class="n">view</span> <span class="o">=</span> <span class="n">nv</span><span class="o">.</span><span class="n">show_file</span><span class="p">(</span><span class="s2">&quot;specified_constraints_1vfb-solution-2.pdb&quot;</span><span class="p">)</span>
+<div class=" highlight hl-ipython3"><pre><span></span><span class="n">view</span> <span class="o">=</span> <span class="n">nv</span><span class="o">.</span><span class="n">show_file</span><span class="p">(</span><span class="s2">&quot;results/specified_constraints_1vfb-solution-2.pdb&quot;</span><span class="p">)</span>
 <span class="n">view</span>
 </pre></div>
 
@@ -13339,32 +13229,16 @@ var element = $('#e248f684-7ce8-443a-974f-32c04cca8be5');
 </div>
 </div>
 
-<div class="output_wrapper">
-<div class="output">
-
-
-<div class="output_area">
-
-    <div class="prompt"></div>
-
-
-
-
-
- 
- 
-<div id="df25ad28-fd37-47fe-a2ea-a55610560df6"></div>
-<div class="output_subarea output_widget_view ">
-<script type="text/javascript">
-var element = $('#df25ad28-fd37-47fe-a2ea-a55610560df6');
-</script>
-<script type="application/vnd.jupyter.widget-view+json">
-{"model_id": "4c530ebd0edd4c64ad287772948a374f", "version_major": 2, "version_minor": 0}
-</script>
 </div>
+<div class="cell border-box-sizing code_cell rendered">
+<div class="input">
+<div class="prompt input_prompt">In&nbsp;[&nbsp;]:</div>
+<div class="inner_cell">
+    <div class="input_area">
+<div class=" highlight hl-ipython3"><pre><span></span> 
+</pre></div>
 
-</div>
-
+    </div>
 </div>
 </div>
 
