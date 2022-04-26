@@ -10,6 +10,6 @@ if(SBL_FOUND)
 
   include(${SBL_USE_FILE}) 
   if(NOT SBL_MISSING_DEPENDENCIES)
-    create_sbl_application(sbl-Tripeptide-loop-closure)
+    create_sbl_application(sbl-tripeptide-loop-closure)
   endif()
 endif()

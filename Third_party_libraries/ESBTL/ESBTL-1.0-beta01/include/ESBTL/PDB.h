@@ -157,6 +157,75 @@ namespace ESBTL{
     static const bool ssbond_second_residue_id = false;
   };
  
+
+  /** As above, except that fields beyond coordinates are omitted/discarded.*/
+struct Mandatory_fields_reduced_PDB_format {
+
+    static const bool record_name=true;
+    static const bool atom_serial_number=true;
+    static const bool atom_name=true;
+    static const bool alternate_location=false;
+    static const bool residue_name=true;
+    static const bool chain_identifier=false;
+    static const bool residue_sequence_number=true;
+    static const bool insertion_code=false;
+    static const bool x=true;
+    static const bool y=true;
+    static const bool z=true;
+    static const bool occupancy=false;
+    static const bool temperature_factor=false;
+    static const bool element=false;
+    static const bool charge_str=false;
+    static const bool model_number=false;
+
+    static const bool sse_identifier = false;
+
+    static const bool helix_serial_number = false;
+    static const bool helix_class = false;
+    static const bool helix_comment = false;
+    static const bool helix_length = false;
+    static const bool helix_initial_residue_name = false;
+    static const bool helix_initial_chain_identifier = false;
+    static const bool helix_initial_residue_sequence_number = false;
+    static const bool helix_initial_residue_insertion_code = false;
+    static const bool helix_terminal_residue_name = false;
+    static const bool helix_terminal_chain_identifier = false;
+    static const bool helix_terminal_residue_sequence_number = false;
+    static const bool helix_terminal_residue_insertion_code = false;
+
+    static const bool sheet_strand = false;
+    static const bool sheet_num_strands = false;
+    static const bool sheet_sense = false;
+    static const bool sheet_current_strand_atom_name = false;
+    static const bool sheet_current_strand_residue_name = false;
+    static const bool sheet_current_strand_chain_identifier = false;
+    static const bool sheet_current_strand_residue_sequence_number = false;
+    static const bool sheet_current_strand_residue_insertion_code = false;
+    static const bool sheet_previous_strand_atom_name = false;
+    static const bool sheet_previous_strand_residue_name = false;
+    static const bool sheet_previous_strand_chain_identifier = false;
+    static const bool sheet_previous_strand_residue_sequence_number = false;
+    static const bool sheet_previous_strand_residue_insertion_code = false;
+    static const bool sheet_length = false;
+    static const bool sheet_initial_residue_name = false;
+    static const bool sheet_initial_chain_identifier = false;
+    static const bool sheet_initial_residue_sequence_number = false;
+    static const bool sheet_initial_residue_insertion_code = false;
+    static const bool sheet_terminal_residue_name = false;
+    static const bool sheet_terminal_chain_identifier = false;
+    static const bool sheet_terminal_residue_sequence_number = false;
+    static const bool sheet_terminal_residue_insertion_code = false;
+
+    static const bool ssbond_index = false;
+    static const bool ssbond_first_residue_name = false;
+    static const bool ssbond_first_residue_chain = false;
+    static const bool ssbond_first_residue_id = false;
+    static const bool ssbond_second_residue_name = false;
+    static const bool ssbond_second_residue_chain = false;
+    static const bool ssbond_second_residue_id = false;
+
+};
+
   /** 
     * Helper class handle to extract fields from line of a PDB file.
     * \tparam Mandatory_fields is a class indicating which fields are mandatory (see ESBTL::PDB::Mandatory_fields_default for requirements).
@@ -327,7 +396,7 @@ namespace ESBTL{
 
   template<class PDB_Atom>
   std::string 
-  get_atom_pdb_reduced_format(const PDB_Atom& atom)
+  get_atom_reduced_PDB_format(const PDB_Atom& atom)
   {
     std::stringstream buf(std::stringstream::out);
     buf <<  boost::format("%5d %4s%c%3s %c%4d%c")

@@ -102,7 +102,10 @@ namespace SBL
             ("data-internals", boost::program_options::bool_switch()->default_value(true),  "Use the internals found in data(all backbone atoms in the loop must be present in the file).")
             ("resids", boost::program_options::value<std::string>(), "resids(idn) concateneted with eventual insertion codes(cn) in the format id1c1-id2c2-id3c3")
             ("chainid", boost::program_options::value<char>(), "id of the chain in which the loop is found")
-            ("precision-factor,p", boost::program_options::value<double>(), "Allocated space to the mantissa is multiplied by this factor");
+            ("precision-factor,p", boost::program_options::value<double>(), "Allocated space to the mantissa is multiplied by this factor")
+            ("show-whole-protein", boost::program_options::bool_switch()->default_value(false),  "add all atom lines outside the concerned segment to output")
+            ("show-side-chains", boost::program_options::bool_switch()->default_value(false),  "rotate gap residues in between selected residues together with their side chain and add their side chain to output");
+
             return options;
           }
           bool load(unsigned verbose, std::ostream& out)

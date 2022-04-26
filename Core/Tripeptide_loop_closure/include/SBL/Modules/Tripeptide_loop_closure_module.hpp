@@ -29,7 +29,7 @@
 #include <boost/filesystem.hpp>
 #include <boost/program_options.hpp>
 #include <SBL/CSB/Tripeptide_loop_closure_utilities.hpp>
-
+//#include <SBL/CSB/tlc.hpp>
 
 namespace SBL
 {
@@ -79,9 +79,13 @@ namespace SBL
         Protein_representation* m_prot;
         std::vector<Point> m_P0;
         SBL::CSB::T_Tripeptide_constraints<NT> m_Constraints;
+        bool m_show_whole_protein;
+        bool m_show_side_chains;
         //void set_prot(Protein_representation& prot){this->prot=&prot;}
     public:
 
+        bool& show_whole_protein(){return m_show_whole_protein;}
+        bool& show_side_chains(){return m_show_side_chains;}
         std::string& get_pdb_file_path(){return m_pdb_file_path;}
         std::string& get_prefix(){return m_prefix;}
         std::string& get_outputfolder(){return m_outputfolder;}
@@ -104,6 +108,7 @@ namespace SBL
           Point_d bufferpoint;
           //Computes solutions
           get_soltns(m_Constraints,coords,verbose,out);
+
           if(coords.size()==0){
               std::cout << " No solutions found corresponding to specification" << std::endl;}
           else
@@ -119,7 +124,7 @@ namespace SBL
               for(unsigned soln=0;soln<coords.size();soln++)
               {
 
-                  std::cout <<std::endl << soln <<std::endl;
+                  //std::cout <<std::endl << soln <<std::endl;
                   //double rmsd=0;
                   for(unsigned i=0;i<P1.size();i++)
                       P1[i]=Point_d(coords[soln][i*3].to_double(),coords[soln][i*3+1].to_double(),coords[soln][i*3+2].to_double());
@@ -139,8 +144,16 @@ namespace SBL
 
                   //Create outputfile of solution n
                   std::string outputfolder="";
-                  std::string outputname=m_pdb_file_path;
+                  std::string outputname="";
+                  if(m_pdb_file_path.rfind("/") != std::string::npos)
+                    outputname=m_pdb_file_path.substr(m_pdb_file_path.rfind("/") + 1);
+                  else
+                      outputname=m_pdb_file_path;
                   outputname.replace(outputname.end()-4,outputname.end(),"-solution-"+std::to_string(soln+1)+".pdb");
+                  if(m_outputfolder==".")
+                      m_outputfolder="";
+                  else if(m_outputfolder.size()>0 && m_outputfolder.back()!='/')
+                      m_outputfolder+="/";
                   outputname=m_outputfolder+m_prefix+outputname;
                   std::ofstream pdbout (outputname, std::ofstream::out);
 
@@ -152,8 +165,10 @@ namespace SBL
                       for(Covalent_structure::Particles_iterator i=S.particles_begin(true); i != S.particles_end(true); i++)
                       {
                           // Write ATOM lines of other chains
-                          if(!(P->get_chain_id()==m_chainid))
+                          if(P->get_chain_id()!=m_chainid)
                           {
+                              if(!m_show_whole_protein)
+                                  continue;
                               std::string atomline="ATOM  ";
                               for(unsigned j=0;j<5-std::to_string(S.get_graph()[*i].atom->atom_serial_number()).length();j++)
                                   atomline+=" ";
@@ -279,50 +294,57 @@ namespace SBL
                               // Write ATOM lines in between residues specificatied as input
                               if(buffer_res_index>0 && buffer_res_index<3 && m_resids[buffer_res_index]!=resid)
                               {
-                                  bufferpoint=Point_d(S.get_graph()[*i].atom->x(),S.get_graph()[*i].atom->y(),S.get_graph()[*i].atom->z());
-                                  Vector temp=m_P0[(buffer_res_index-1)*3+1]-m_P0[(buffer_res_index-1)*3];
-                                  Vector_d b1=Vector_d(temp.x().to_double(),temp.y().to_double(),temp.z().to_double());
-                                  temp=m_P0[(buffer_res_index-1)*3+2]-m_P0[(buffer_res_index-1)*3+1];
-                                  Vector_d b2=Vector_d(temp.x().to_double(),temp.y().to_double(),temp.z().to_double());
-                                  temp=m_P0[(buffer_res_index-1)*3+3]-m_P0[(buffer_res_index-1)*3+2];
-                                  Vector_d b3=Vector_d(temp.x().to_double(),temp.y().to_double(),temp.z().to_double());
-                                  Vector_d bi=bufferpoint-Point_d(m_P0[(buffer_res_index-1)*3+2].x().to_double(),m_P0[(buffer_res_index-1)*3+2].y().to_double(),m_P0[(buffer_res_index-1)*3+2].z().to_double());
-                                  Vector_d b21=P1[(buffer_res_index-1)*3+1]-P1[(buffer_res_index-1)*3];
-                                  Vector_d b22=P1[(buffer_res_index-1)*3+2]-P1[(buffer_res_index-1)*3+1];
-                                  Vector_d b23=P1[(buffer_res_index-1)*3+3]-P1[(buffer_res_index-1)*3+2];
-                                  double deltaphi=MCU::get_dihedral_angle(b21,b22,b23)-MCU::get_dihedral_angle(b1,b2,b3)+MCU::get_dihedral_angle(b1,b2,bi);
-                                  if(deltaphi<-M_PI)
-                                      deltaphi+=2*M_PI;
-                                  else if (deltaphi>M_PI)
-                                      deltaphi+=-2*M_PI;
+                                  if(!(S.get_graph()[*i].atom->atom_name()=="N" || S.get_graph()[*i].atom->atom_name()=="CA" || S.get_graph()[*i].atom->atom_name()=="C") && !m_show_side_chains)
+                                  {
+                                      p++;
+                                      continue;
 
-                                  MCU::set_coordinates_n(std::sqrt(bi.squared_length()),MCU::get_bond_angle(b2,bi),deltaphi,P1[(buffer_res_index-1)*3],P1[(buffer_res_index-1)*3+1],P1[(buffer_res_index-1)*3+2],bufferpoint);
-                                  std::string atomline="ATOM  ";
-                                  for(unsigned j=0;j<5-std::to_string(S.get_graph()[*i].atom->atom_serial_number()).length();j++)
-                                      atomline+=" ";
-                                  atomline+=std::to_string(S.get_graph()[*i].atom->atom_serial_number());
-                                  atomline+=" ";
-                                  for(unsigned j=0;j<4-S.get_graph()[*i].atom->atom_name().length();j++)
-                                      atomline+=" ";
-                                  atomline+=S.get_graph()[*i].atom->atom_name();
-                                  atomline+=S.get_graph()[*i].atom->alternate_location();
-                                  atomline+=S.get_graph()[*i].atom->residue_name();
-                                  atomline+=" ";
-                                  atomline+=S.get_graph()[*i].atom->chain_identifier();
-                                  for(unsigned j=0;j<4-std::to_string(S.get_graph()[*i].atom->residue_sequence_number()).length();j++)
-                                      atomline+=" ";
-                                  atomline+=std::to_string(S.get_graph()[*i].atom->residue_sequence_number());
-                                  atomline+=S.get_graph()[*i].atom->insertion_code();
-                                  atomline+="   ";
-                                  atomline+=std::to_string(bufferpoint.x()).substr(0,8);
-                                  atomline+=std::to_string(bufferpoint.y()).substr(0,8);
-                                  atomline+=std::to_string(bufferpoint.z()).substr(0,8);
-                                  pdbout<<atomline<<std::endl;
-                                  p++;
+                                  }
+
+                                          bufferpoint=Point_d(S.get_graph()[*i].atom->x(),S.get_graph()[*i].atom->y(),S.get_graph()[*i].atom->z());
+                                          Vector temp=m_P0[(buffer_res_index-1)*3+1]-m_P0[(buffer_res_index-1)*3];
+                                          Vector_d b1=Vector_d(temp.x().to_double(),temp.y().to_double(),temp.z().to_double());
+                                          temp=m_P0[(buffer_res_index-1)*3+2]-m_P0[(buffer_res_index-1)*3+1];
+                                          Vector_d b2=Vector_d(temp.x().to_double(),temp.y().to_double(),temp.z().to_double());
+                                          temp=m_P0[(buffer_res_index-1)*3+3]-m_P0[(buffer_res_index-1)*3+2];
+                                          Vector_d b3=Vector_d(temp.x().to_double(),temp.y().to_double(),temp.z().to_double());
+                                          Vector_d bi=bufferpoint-Point_d(m_P0[(buffer_res_index-1)*3+2].x().to_double(),m_P0[(buffer_res_index-1)*3+2].y().to_double(),m_P0[(buffer_res_index-1)*3+2].z().to_double());
+                                          Vector_d b21=P1[(buffer_res_index-1)*3+1]-P1[(buffer_res_index-1)*3];
+                                          Vector_d b22=P1[(buffer_res_index-1)*3+2]-P1[(buffer_res_index-1)*3+1];
+                                          Vector_d b23=P1[(buffer_res_index-1)*3+3]-P1[(buffer_res_index-1)*3+2];
+                                          double deltaphi=MCU::get_dihedral_angle(b21,b22,b23)-MCU::get_dihedral_angle(b1,b2,b3)+MCU::get_dihedral_angle(b1,b2,bi);
+                                          if(deltaphi<-M_PI)
+                                          deltaphi+=2*M_PI;
+                                          else if (deltaphi>M_PI)
+                                          deltaphi+=-2*M_PI;
+
+                                          MCU::set_coordinates_n(std::sqrt(bi.squared_length()),MCU::get_bond_angle(b2,bi),deltaphi,P1[(buffer_res_index-1)*3],P1[(buffer_res_index-1)*3+1],P1[(buffer_res_index-1)*3+2],bufferpoint);
+                                          std::string atomline="ATOM  ";
+                                          for(unsigned j=0;j<5-std::to_string(S.get_graph()[*i].atom->atom_serial_number()).length();j++)
+                                          atomline+=" ";
+                                          atomline+=std::to_string(S.get_graph()[*i].atom->atom_serial_number());
+                                          atomline+=" ";
+                                          for(unsigned j=0;j<4-S.get_graph()[*i].atom->atom_name().length();j++)
+                                          atomline+=" ";
+                                          atomline+=S.get_graph()[*i].atom->atom_name();
+                                          atomline+=S.get_graph()[*i].atom->alternate_location();
+                                          atomline+=S.get_graph()[*i].atom->residue_name();
+                                          atomline+=" ";
+                                          atomline+=S.get_graph()[*i].atom->chain_identifier();
+                                          for(unsigned j=0;j<4-std::to_string(S.get_graph()[*i].atom->residue_sequence_number()).length();j++)
+                                          atomline+=" ";
+                                          atomline+=std::to_string(S.get_graph()[*i].atom->residue_sequence_number());
+                                          atomline+=S.get_graph()[*i].atom->insertion_code();
+                                          atomline+="   ";
+                                          atomline+=std::to_string(bufferpoint.x()).substr(0,8);
+                                          atomline+=std::to_string(bufferpoint.y()).substr(0,8);
+                                          atomline+=std::to_string(bufferpoint.z()).substr(0,8);
+                                          pdbout<<atomline<<std::endl;
+                                          p++;
                               }
 
                               // Write ATOM lines outside residues specificatied as input
-                              else{
+                              else if(m_show_whole_protein){
                               std::string atomline="ATOM  ";
                               for(unsigned j=0;j<5-std::to_string(S.get_graph()[*i].atom->atom_serial_number()).length();j++)
                                   atomline+=" ";

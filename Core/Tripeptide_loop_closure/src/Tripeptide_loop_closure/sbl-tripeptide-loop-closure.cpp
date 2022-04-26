@@ -1,4 +1,4 @@
-#include "Workflow_for_Tripeptide_loop_closure.hpp"
+#include "Workflow_for_tripeptide_loop_closure.hpp"
 int main(int argc, char *argv[])
 {
   Workflow_for_Tripeptide_loop_closure workflow;
