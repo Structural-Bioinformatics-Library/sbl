@@ -262,7 +262,7 @@ namespace SBL
 	  
       //distances works
       std::vector<FT> distances;
-      
+
       if(verbose)
 	{
 	  out << "Computing the distances..." << std::endl;
@@ -274,10 +274,9 @@ namespace SBL
 	      ++show_progress_distances;
 	    }
 	}
-      else 
+      else
 	for(typename boost::graph_traits<Transition_graph>::edge_iterator it = boost::edges(*this->m_G).first; it != boost::edges(*this->m_G).second; it++)
 	  distances.push_back(Distance()((*this->m_G)[boost::source(*it, *this->m_G)], (*this->m_G)[boost::target(*it, *this->m_G)]));
-	    
 
       if(verbose)
 	out << "Sorting the distances..." << std::endl;
@@ -296,9 +295,10 @@ namespace SBL
       if(boost::get<0>(this->m_betti_numbers_total) == 1)
 	return;
 
-      if(verbose)
-	out << "Creating connected components..." << std::endl;
-
+      // Sequel: case of multiple connected components:
+      // * one subgraph defined for each
+      // * analysis on a per connected component case
+      if(verbose) out << "Creating connected components..." << std::endl;
 
       std::vector<int> components(boost::num_vertices(*this->m_G));
       boost::connected_components(*this->m_G, &components[0]);
@@ -307,15 +307,16 @@ namespace SBL
       
       std::vector<int> map_vertex_to_subgraph(boost::num_vertices(*this->m_G), -1);
       unsigned largest_cc = components[0];
-      for(unsigned i = 0; i < components.size(); i++)
-	{
+
+      // vertices assigned to subgraphs
+      for(unsigned i = 0; i < components.size(); i++){
 	  map_vertex_to_subgraph[i] = boost::add_vertex(subgraphs[components[i] ]);
 	  if(boost::num_vertices(subgraphs[components[i]]) > boost::num_vertices(subgraphs[largest_cc]))
 	    largest_cc = components[i];
 	}
 
-      for(typename boost::graph_traits<Transition_graph>::edge_iterator it = boost::edges(*this->m_G).first; it != boost::edges(*this->m_G).second; it++)
-	{
+      // edges assigned to subgraphs
+      for(typename boost::graph_traits<Transition_graph>::edge_iterator it = boost::edges(*this->m_G).first; it != boost::edges(*this->m_G).second; it++){
 	  assert(map_vertex_to_subgraph[boost::source(*it, *this->m_G)] >= 0);
 	  assert(map_vertex_to_subgraph[boost::target(*it, *this->m_G)] >= 0);
 	  assert(components[boost::source(*it, *this->m_G)] == components[boost::target(*it, *this->m_G)]);
@@ -324,13 +325,11 @@ namespace SBL
 			  subgraphs[components[boost::source(*it, *this->m_G)] ]);
 	}
 	
-      if(verbose)
-	{
+      if(verbose){
 	  out << "Computing cycles per connected component" << std::endl;
 	  boost::progress_display show_progress_cycles(subgraphs.size(), out); 
 
-	  for(unsigned i = 0; i < subgraphs.size(); i++)
-	    {  
+	  for(unsigned i = 0; i < subgraphs.size(); i++){
 	      Betti_numbers_1 betti = Get_Betti_numbers_1()(subgraphs[i]);
 	      assert(boost::get<0>(betti) == 1);
 	      this->m_nb_cycles_per_ccs.push_back(boost::get<1>(betti));
@@ -349,17 +348,19 @@ namespace SBL
 	out << "Computing number of loops..." << std::endl;
 
       for(typename Transition_graph_traits::Transition_states_iterator it = Transition_graph_traits::transition_states(*this->m_G).first;
-	  it != Transition_graph_traits::transition_states(*this->m_G).second; it++)
+	  it != Transition_graph_traits::transition_states(*this->m_G).second; it++){
+	// cycle detected if the two minima attached to this saddle are identical -- same index
 	if(Transition_graph_traits::minima(*it, *this->m_G).first == Transition_graph_traits::minima(*it, *this->m_G).second)
-	  {
-	    if(this->m_nb_bananas_per_minimum.find(Transition_graph_traits::minima(*it, *this->m_G).first) == this->m_nb_bananas_per_minimum.end())
-	      this->m_nb_bananas_per_minimum.insert(std::make_pair(Transition_graph_traits::minima(*it, *this->m_G).first, 1));
-	    else
-	      this->m_nb_bananas_per_minimum[Transition_graph_traits::minima(*it, *this->m_G).first]++;
+	  // insert min into map, with value 1
+	  if(this->m_nb_bananas_per_minimum.find(Transition_graph_traits::minima(*it, *this->m_G).first) == this->m_nb_bananas_per_minimum.end())
+	    this->m_nb_bananas_per_minimum.insert(std::make_pair(Transition_graph_traits::minima(*it, *this->m_G).first, 1));
+	  // increment num of loops for this min
+	  else
+	    this->m_nb_bananas_per_minimum[Transition_graph_traits::minima(*it, *this->m_G).first]++;
 
-	    if(components[Transition_graph_traits::minima(*it, *this->m_G).first] == largest_cc)
-	      this->m_nb_bananas_in_largest_cc++;
-	  }
+	if(components[Transition_graph_traits::minima(*it, *this->m_G).first] == largest_cc)
+	  this->m_nb_bananas_in_largest_cc++;
+      }
 
     }
   
@@ -403,7 +404,7 @@ namespace SBL
 
 
       out << "Number of connected components: " << boost::get<0>(this->m_betti_numbers_total) << std::endl;
-      out << "Number of cycles: " << boost::get<1>(this->m_betti_numbers_total) << std::endl;
+      out << "Number of cycles i.e. Betti_1: " << boost::get<1>(this->m_betti_numbers_total) << std::endl;
       if(boost::get<0>(this->m_betti_numbers_total) > 1)
 	{
 	  int max_cycles = 0;
