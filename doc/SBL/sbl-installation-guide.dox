@@ -209,16 +209,23 @@ You can browse SBL commands and library files by entering the container shell wi
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 The section presents the dependencies required  to install and compile the SBL.
+The following are two important remarks:
 
-\li Selected libraries are used in almost all applications, so that
-it is better to install them whatever the use of the \SBL :
+\li Selected libraries termed mandatory in the sequel
+are used in almost all applications, while others are specific to one or two packages.
+Install those required, in particular if you plan to compile selected packages only.
+In this latter case, one may inspect the CMakeLists.txt of the pacakge, since 
+it indicates the libs used. For example:
+\verbatim
+set(SBL_USE_LIBS ESBTL CGAL MPFR GMP Boost Eigen)
+\endverbatim
 
-
-\li Selected libraries are specific, meaning that they are used
-in a specific program that will not be compiled without the necessary
-resource. This means that most packages can be used even if the
-library is missing, since the specific dependency is restrained to a
-file -- see details below.
+\li For libraries which are not fully templated, the installation 
+actually requires two distinct installations, for the lib, and for the
+development files. For example on Fedora:
+\MPFR requires  mpfr.x86_64 and  mpfr-devel.x86_64,
+\MPFI requires  mpfi.x86_64 and  mpfi-devel.x86_64,
+etc.
 
 \subsection install-dependencies-prerequisites-mandatory (Mandatory) General dependencies
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -240,11 +247,7 @@ library, if one of them is installed in a non standard location, the
 \<LIBRARY_NAME\>_DIR environment variable needs to point to the root
 directory of that library.
 
-\sbl_begin{remark}
-Compilation requires the mpfr.x86_64,
-but also mpfr-devel.x86_64 to compile. Nb: possibly change x86_64
-to the relevant architecture.
-\sbl_end{remark}
+
 
 \subsubsection install-dependencies-prerequisites-optional-mpfi MPFI
 
@@ -258,11 +261,6 @@ for managing multi-precision interval arithmetic. If \MPFI is
 installed in a non standard location, the MPFI_DIR environment
 variable needs to point to the root directory of the library.
 
-\sbl_begin{remark}
-Compilation requires the mpfi.x86_64,
-but also mpfi-devel.x86_64 to compile. Nb: possibly change x86_64
-to the relevant architecture.
-\sbl_end{remark}
 
 \subsubsection install-dependencies-prerequisites-mandatory-Boost Boost
 
