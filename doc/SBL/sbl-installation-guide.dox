@@ -240,6 +240,30 @@ library, if one of them is installed in a non standard location, the
 \<LIBRARY_NAME\>_DIR environment variable needs to point to the root
 directory of that library.
 
+\sbl_begin{remark}
+Compilation requires the mpfr.x86_64,
+but also mpfr-devel.x86_64 to compile. Nb: possibly change x86_64
+to the relevant architecture.
+\sbl_end{remark}
+
+\subsubsection install-dependencies-prerequisites-optional-mpfi MPFI
+
+In the \SBL, interval arithmetics is managed using the \BOOST
+library. However, in order to use multi-precision interval arithmetic,
+the library \MPFI has to be installed. It is used in particular to
+compute the volume of unions of balls in \SBL. When \MPFI is used for
+the compilation of a program, the C++ macro SBL_WITH_MPFI is
+automatically defined, enforcing the use of \MPFI rather than \BOOST
+for managing multi-precision interval arithmetic. If \MPFI is
+installed in a non standard location, the MPFI_DIR environment
+variable needs to point to the root directory of the library.
+
+\sbl_begin{remark}
+Compilation requires the mpfi.x86_64,
+but also mpfi-devel.x86_64 to compile. Nb: possibly change x86_64
+to the relevant architecture.
+\sbl_end{remark}
+
 \subsubsection install-dependencies-prerequisites-mandatory-Boost Boost
 
 The reference C++ Boost libraries provide various tools used
@@ -474,17 +498,6 @@ workflows. When \OpenMP is used for the compilation of a program, the
 C++ macro SBL_WITH_OPENMP is automatically defined, enforcing the use
 of \OpenMP for parallelizing the for loops.
 
-\subsubsection install-dependencies-prerequisites-optional-mpfi MPFI
-
-In the \SBL, interval arithmetics is managed using the \BOOST
-library. However, in order to use multi-precision interval arithmetic,
-the library \MPFI has to be installed. It is used in particular to
-compute the volume of unions of balls in \SBL. When \MPFI is used for
-the compilation of a program, the C++ macro SBL_WITH_MPFI is
-automatically defined, enforcing the use of \MPFI rather than \BOOST
-for managing multi-precision interval arithmetic. If \MPFI is
-installed in a non standard location, the MPFI_DIR environment
-variable needs to point to the root directory of the library.
 
 
 \section install-with-compilation Using the SBL via compilation and installation (Advanced)
