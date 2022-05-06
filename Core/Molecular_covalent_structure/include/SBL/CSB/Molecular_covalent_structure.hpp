@@ -120,19 +120,13 @@ namespace SBL
     template <class ParticleInfo = std::string>
     class T_Molecular_covalent_structure
     {
-
       //Types
-
     public:
-
       typedef T_Molecular_covalent_structure<ParticleInfo>                                                 Self;
-
       typedef T_Particle_info_traits<ParticleInfo>                                                         Particle_info_traits;
-      
       typedef typename Particle_info_traits::Particle_info                                                 Particle_info;
       
-      enum Bond_type
-	{
+      enum Bond_type{
 	  SIMPLE_BOND = 1,
 	  DOUBLE_BOND = 2,
 	  TRIPLE_BOND = 3
@@ -146,15 +140,11 @@ namespace SBL
 						    boost::undirectedS,
 						    Particle_info,
 						    boost::property< boost::edge_index_t, int, Bond_type>  > >      Covalent_structure_graph;
-      
       typedef boost::graph_traits<Covalent_structure_graph>                                               Covalent_structure_graph_traits;
-
+      // The following represenations are reps in the context of boost graphs
       typedef typename Covalent_structure_graph_traits::vertex_descriptor                                 Particle_rep;
-
       typedef typename Covalent_structure_graph_traits::edge_descriptor                                   Bond_rep;
-
       typedef typename boost::tuple<Bond_rep, Bond_rep>                                                   Bond_angle_rep;
-      
       typedef typename boost::tuple<Bond_rep, Bond_rep, Bond_rep>                                         Torsion_angle_rep;
 
       class Is_embedded;
@@ -162,40 +152,32 @@ namespace SBL
       //Check that if mapped, the positions of the particles is
       //increasing in the input bond or angle.
       class Is_valid;
-      
       class Make_valid;
       
-      //Here, we should iterate only over embedded particles
+      // Iterators involving embedded particles only -- via filtered iterators
       typedef typename Covalent_structure_graph_traits::vertex_iterator                                   Particles_iterator_base;
+      typedef boost::filter_iterator<Is_embedded, Particles_iterator_base>                                Particles_iterator;
 
-      typedef boost::filter_iterator<Is_embedded, Particles_iterator_base>                                  Particles_iterator;
-
+      // For bonds: tranformed iterators to make sure the canonical rep of the bond is returned
       typedef typename Covalent_structure_graph_traits::edge_iterator                                     Bonds_iterator_base;
-
-      typedef boost::filter_iterator<Is_embedded, Bonds_iterator_base>                                      Bonds_iterator_filtered;
-
+      typedef boost::filter_iterator<Is_embedded, Bonds_iterator_base>                                    Bonds_iterator_filtered;
       typedef boost::transform_iterator<Make_valid, Bonds_iterator_filtered>                              Bonds_iterator;
-
+      
       typedef typename Covalent_structure_graph_traits::out_edge_iterator                                 Incident_bonds_iterator_base;
-
-      typedef boost::filter_iterator<Is_embedded, Incident_bonds_iterator_base>                             Incident_bonds_iterator;
-
+      typedef boost::filter_iterator<Is_embedded, Incident_bonds_iterator_base>                           Incident_bonds_iterator;
+      
       class Bond_angles_iterator_base;
-
       typedef boost::filter_iterator<Is_valid, Bond_angles_iterator_base>                                 Bond_angles_iterator;
-
+      
       class Dihedral_angles_iterator_base;
-
       typedef boost::filter_iterator<Is_valid, Dihedral_angles_iterator_base>                             Dihedral_angles_iterator;
 
       typedef typename std::vector<Torsion_angle_rep>::const_iterator                                     Improper_angles_iterator_base;
-
       typedef boost::filter_iterator<Is_valid, Improper_angles_iterator_base>                             Improper_angles_iterator;
 
     private:
 
       typedef typename Particle_info_traits::Less                                                      Particle_info_less;
-      
       typedef std::map<Particle_info, Particle_rep, Particle_info_less>                                 Info_map;
       
       class Label_writer;
@@ -206,13 +188,9 @@ namespace SBL
     private:
 
       Covalent_structure_graph             m_graph;
-
       std::vector<int>                     m_vertex_to_conformation_pos;
-
       std::vector<Torsion_angle_rep>       m_improper_constraints;
-      
       Info_map                             m_info_map;
-
       
       //! @}
       //! \name Predicates
@@ -237,21 +215,16 @@ namespace SBL
     public:
 
       inline const Covalent_structure_graph& get_graph(void)const;
-
       inline Covalent_structure_graph& get_graph(void);
 
       inline unsigned get_number_of_particles(void)const;
-
       inline unsigned get_number_of_modeled_particles(void)const;
-
       inline unsigned get_number_of_embedded_particles(void)const;
 
       inline bool is_fully_embedded(void)const;
 
       inline unsigned get_number_of_bonds(void)const;
-
       inline unsigned get_number_of_modeled_bonds(void)const;
-
       inline unsigned get_number_of_embedded_bonds(void)const;
 
       inline std::pair<Particle_rep, Particle_rep> get_particles(Bond_rep b)const;
@@ -275,9 +248,7 @@ namespace SBL
       inline std::pair<bool, Bond_rep> get_bond_rep(Particle_rep p, Particle_rep q)const;
       
       inline Bond_rep get_mirror_bond_rep(Bond_rep u)const;
-      
       inline std::pair<bool, Bond_angle_rep> get_bond_angle_rep(Bond_rep b_1, Bond_rep b_2)const;
-      
       inline std::pair<bool, Torsion_angle_rep> get_torsion_angle_rep(Bond_rep b_1, Bond_rep b_2, Bond_rep b_3)const;
 
       //! Return the bond such that the smallest vertex index is first
@@ -399,9 +370,10 @@ namespace SBL
   
     };//end class T_Molecular_covalent_structure
 
+
+    //i===============================================================================
     //Implementation
-
-
+    //i===============================================================================
     template <class ParticleInfo>
     class T_Molecular_covalent_structure<ParticleInfo>::Label_writer
     {
@@ -511,7 +483,8 @@ namespace SBL
 	if(!this->m_is_embedded)
 	  return b;
 
-	if(this->m_self->m_vertex_to_conformation_pos[boost::source(b, this->m_self->m_graph)] > this->m_self->m_vertex_to_conformation_pos[boost::target(b, this->m_self->m_graph)])
+	if(this->m_self->m_vertex_to_conformation_pos[boost::source(b, this->m_self->m_graph)] > 
+	   this->m_self->m_vertex_to_conformation_pos[boost::target(b, this->m_self->m_graph)])
 	  return this->m_self->get_mirror_bond_rep(b);
 	else
 	  return b;
@@ -1284,8 +1257,7 @@ namespace SBL
     template <class ParticleInfo>
     template <class Conformation>
     const typename SBL::Models::T_Conformation_traits<Conformation>::FT&
-    T_Molecular_covalent_structure<ParticleInfo>::get_x(const Conformation& C, Particle_rep p)const
-    {
+    T_Molecular_covalent_structure<ParticleInfo>::get_x(const Conformation& C, Particle_rep p)const{
       assert(this->is_embedded(p));
       return SBL::Models::T_Conformation_traits<Conformation>::at(C, 3*this->get_model_position(p));
     }
@@ -1293,8 +1265,7 @@ namespace SBL
     template <class ParticleInfo>
     template <class Conformation>
     typename SBL::Models::T_Conformation_traits<Conformation>::FT&
-    T_Molecular_covalent_structure<ParticleInfo>::get_x(Conformation& C, Particle_rep p)const
-    {
+    T_Molecular_covalent_structure<ParticleInfo>::get_x(Conformation& C, Particle_rep p)const{
       assert(this->has_model(p));
       return SBL::Models::T_Conformation_traits<Conformation>::at(C, 3*this->get_model_position(p));
     }
@@ -1302,8 +1273,7 @@ namespace SBL
     template <class ParticleInfo>
     template <class Conformation>
     const typename SBL::Models::T_Conformation_traits<Conformation>::FT&
-    T_Molecular_covalent_structure<ParticleInfo>::get_y(const Conformation& C, Particle_rep p)const
-    {
+    T_Molecular_covalent_structure<ParticleInfo>::get_y(const Conformation& C, Particle_rep p)const{
       assert(this->is_embedded(p));
       return SBL::Models::T_Conformation_traits<Conformation>::at(C, 3*this->get_model_position(p)+1);
     }
@@ -1311,8 +1281,7 @@ namespace SBL
     template <class ParticleInfo>
     template <class Conformation>
     typename SBL::Models::T_Conformation_traits<Conformation>::FT&
-    T_Molecular_covalent_structure<ParticleInfo>::get_y(Conformation& C, Particle_rep p)const
-    {
+    T_Molecular_covalent_structure<ParticleInfo>::get_y(Conformation& C, Particle_rep p)const{
       assert(this->has_model(p));
       return SBL::Models::T_Conformation_traits<Conformation>::at(C, 3*this->get_model_position(p)+1);
     }
@@ -1320,8 +1289,7 @@ namespace SBL
     template <class ParticleInfo>
     template <class Conformation>
     const typename SBL::Models::T_Conformation_traits<Conformation>::FT&
-    T_Molecular_covalent_structure<ParticleInfo>::get_z(const Conformation& C, Particle_rep p)const
-    {
+    T_Molecular_covalent_structure<ParticleInfo>::get_z(const Conformation& C, Particle_rep p)const{
       assert(this->is_embedded(p));
       return SBL::Models::T_Conformation_traits<Conformation>::at(C, 3*this->get_model_position(p)+2);
     }
@@ -1329,8 +1297,7 @@ namespace SBL
     template <class ParticleInfo>
     template <class Conformation>
     typename SBL::Models::T_Conformation_traits<Conformation>::FT&
-    T_Molecular_covalent_structure<ParticleInfo>::get_z(Conformation& C, Particle_rep p)const
-    {
+    T_Molecular_covalent_structure<ParticleInfo>::get_z(Conformation& C, Particle_rep p)const{
       assert(this->has_model(p));
       return SBL::Models::T_Conformation_traits<Conformation>::at(C, 3*this->get_model_position(p)+2);
     }
