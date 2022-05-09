@@ -72,8 +72,10 @@ namespace SBL
         protected:
           std::string m_pdb_file_path;
           std::string m_internalfilepath;
+          std::string m_anchorfilepath;
           bool m_data_or_not;
           bool m_internal_or_not;
+          bool m_anchor_or_not;
           bool m_standard_or_not;
           std::vector<std::string> m_resids;
           char m_chainid;
@@ -85,7 +87,9 @@ namespace SBL
         public:
           std::string& get_pdb_file_path(){return m_pdb_file_path;}
           std::string& get_internal_file_path(){return m_internalfilepath;}
+          std::string& get_anchor_file_path(){return m_internalfilepath;}
           bool& use_data(){return m_data_or_not;}
+          bool& use_anchor_file(){return m_anchor_or_not;}
           bool& use_internal_file(){return m_internal_or_not;}
           bool& use_standard_internal(){return m_standard_or_not;}
           std::vector<std::string>& get_res_ids(){return m_resids;}
@@ -99,6 +103,7 @@ namespace SBL
             options.add_options()("filename,f", boost::program_options::value<boost::filesystem::path>(), "Input pdb file(must have .pdb suffix).")
             ("standard-internals,s", boost::program_options::bool_switch()->default_value(false),  "Use standard internal values")
             ("user-defined-internals,i", boost::program_options::value<boost::filesystem::path>(),  "specify internal values using a file")
+            ("anchor-positions-file", boost::program_options::value<boost::filesystem::path>(),  "specify anchor positions using a file")
             ("data-internals", boost::program_options::bool_switch()->default_value(true),  "Use the internals found in data(all backbone atoms in the loop must be present in the file).")
             ("resids", boost::program_options::value<std::string>(), "resids(idn) concateneted with eventual insertion codes(cn) in the format id1c1-id2c2-id3c3")
             ("chainid", boost::program_options::value<char>(), "id of the chain in which the loop is found")
@@ -113,7 +118,6 @@ namespace SBL
 
               if(m_resids.size()!=3){
                   std::cerr << m_resids.size() <<" provide 3 residue ids seperated by - (option -r)" << std::endl; return false;}
-
               //! [loading pdb]
               //Loads the covalent structure and the conformation from a PDB file.
               Protein_representation_loader loader;
@@ -203,7 +207,7 @@ namespace SBL
                   mpfr_init2(pi, CGAL::Gmpfr::get_default_precision());
                   mpfr_const_pi(pi,MPFR_RNDN);
                   NT deg2rad(pi);
-                  deg2rad=deg2rad/360;
+                  deg2rad=deg2rad/180;
                     NT b_na = 1.45e0, b_ac = 1.52e0, b_cn = 1.33e0;
                     NT ang_nac = CGAL::Gmpfr::mul(111.6,deg2rad), ang_acn = CGAL::Gmpfr::mul(117.5,deg2rad);
                     NT ang_cna = CGAL::Gmpfr::mul(120.0,deg2rad);
@@ -222,8 +226,8 @@ namespace SBL
                     m_bond_angles[5]=ang_cna;
                     m_bond_angles[6]=ang_nac;
 
-                    m_torsion_angles[0] = pi;
-                    m_torsion_angles[1] = pi;
+                    m_torsion_angles[0] = M_PI;
+                    m_torsion_angles[1] = M_PI;
 
               }
 
@@ -232,20 +236,26 @@ namespace SBL
                   std::ifstream internalsf(m_internalfilepath);
                   std::string line;
                   std::getline(internalsf, line);
+                  while(line[line.find_first_not_of(' ')]=='#')
+                    std::getline(internalsf, line);
                   std::istringstream iss(line);
                   std::vector<std::string> Bond_lengths_str(6);
                   for(unsigned bai=0;bai<Bond_lengths_str.size();bai++)
                       iss >> Bond_lengths_str[bai];
                   std::getline(internalsf, line);
+                  while(line[line.find_first_not_of(' ')]=='#')
+                    std::getline(internalsf, line);
                   std::istringstream iss2(line);
                   std::vector<std::string> Bond_angles_str(7);
                   for(unsigned bai=0;bai<Bond_angles_str.size();bai++)
-                      iss >> Bond_angles_str[bai];
+                      iss2 >> Bond_angles_str[bai];
                   std::getline(internalsf, line);
+                  while(line[line.find_first_not_of(' ')]=='#')
+                    std::getline(internalsf, line);
                   std::istringstream iss3(line);
                   std::vector<std::string> Torsion_angles_str(2);
-                  for(unsigned bai=0;bai<Torsion_angles_str.size();bai++)
-                      iss >> Torsion_angles_str[bai];
+                  for(unsigned tai=0;tai<Torsion_angles_str.size();tai++)
+                      iss3 >> Torsion_angles_str[tai];
                   for(unsigned internaln=0;internaln<6;internaln++)
                   {
                       int n1 = Bond_lengths_str[internaln].length();
@@ -283,10 +293,84 @@ namespace SBL
 
         SBL::CSB::T_Tripeptide_constraints<Tripeptide_constraints_loader_from_pdb::NT> Tripeptide_constraints_loader_from_pdb::get_constraints(){
              SBL::CSB::T_Tripeptide_constraints<NT> constraints;
+             if(m_anchor_or_not)
+             {
+                 Point N1,CA1,CA3,C3;
+                 std::vector<NT> coords(3);
+                 std::ifstream internalsf(m_anchorfilepath);
+                 std::string line;
+                 std::getline(internalsf, line);
+                 while(line[line.find_first_not_of(' ')]=='#')
+                   std::getline(internalsf, line);
+                 std::istringstream iss(line);
+                 std::vector<std::string> N1_str(3);
+                 for(unsigned i=0;i<N1_str.size();i++)
+                     iss >> N1_str[i];
+                 for(unsigned i=0;i<3;i++)
+                 {
+                     int n1 = N1_str[i].length();
+                     char charPx[n1+1];
+                     std::strcpy(charPx, N1_str[i].c_str());
+                     mpfr_set_str(coords[i].fr(),charPx,10,MPFR_RNDN);
+                 }
+                 N1=Point(coords[0],coords[1],coords[2]);
+                 std::getline(internalsf, line);
+                 while(line[line.find_first_not_of(' ')]=='#')
+                   std::getline(internalsf, line);
+                 std::istringstream iss2(line);
+                 std::vector<std::string> CA1_str(3);
+                 for(unsigned i=0;i<CA1_str.size();i++)
+                     iss2 >> CA1_str[i];
+                 for(unsigned i=0;i<3;i++)
+                 {
+                     int n1 = CA1_str[i].length();
+                     char charPx[n1+1];
+                     std::strcpy(charPx, CA1_str[i].c_str());
+                     mpfr_set_str(coords[i].fr(),charPx,10,MPFR_RNDN);
+                 }
+                 CA1=Point(coords[0],coords[1],coords[2]);
+                 std::getline(internalsf, line);
+                 while(line[line.find_first_not_of(' ')]=='#')
+                   std::getline(internalsf, line);
+                 std::istringstream iss3(line);
+                 std::vector<std::string> CA3_str(3);
+                 for(unsigned i=0;i<CA3_str.size();i++)
+                     iss3 >> CA3_str[i];
+                 for(unsigned i=0;i<3;i++)
+                 {
+                     int n1 = CA3_str[i].length();
+                     char charPx[n1+1];
+                     std::strcpy(charPx, CA3_str[i].c_str());
+                     mpfr_set_str(coords[i].fr(),charPx,10,MPFR_RNDN);
+                 }
+                 CA3=Point(coords[0],coords[1],coords[2]);
+                 std::getline(internalsf, line);
+                 while(line[line.find_first_not_of(' ')]=='#')
+                   std::getline(internalsf, line);
+                 std::istringstream iss4(line);
+                 std::vector<std::string> C3_str(3);
+                 for(unsigned i=0;i<C3_str.size();i++)
+                     iss4 >> C3_str[i];
+                 for(unsigned i=0;i<3;i++)
+                 {
+                     int n1 = C3_str[i].length();
+                     char charPx[n1+1];
+                     std::strcpy(charPx, C3_str[i].c_str());
+                     mpfr_set_str(coords[i].fr(),charPx,10,MPFR_RNDN);
+                 }
+                 C3=Point(coords[0],coords[1],coords[2]);
+                 constraints.get_anchors().set_N1(N1);
+                 constraints.get_anchors().set_CA1(CA1);
+                 constraints.get_anchors().set_CA3(CA3);
+                 constraints.get_anchors().set_C3(C3);
+             }
+             else
+             {
               constraints.get_anchors().set_N1(m_P0[0]);
               constraints.get_anchors().set_CA1(m_P0[1]);
               constraints.get_anchors().set_CA3(m_P0[7]);
               constraints.get_anchors().set_C3(m_P0[8]);
+             }
               for(unsigned i=0;i<6;i++)
                   constraints.get_bond_length()[i]=m_bond_length[i];
                 for(unsigned i=0;i<7;i++)
