@@ -435,7 +435,12 @@ namespace SBL
       //! \return Return it's coordinates as a CGAL::Point_3
       inline Point_3 get_coordinates(const Atom& a)const;
 
-
+      //! \fn unsigned get_number_of_residues()const
+      //! \brief Return the number of residues in the chain or in a component
+      //! \return Return the residue count as an unsigned
+      inline unsigned get_number_of_residues()const{
+	return std::distance<Residues_const_iterator>(this->residues_begin(), this->residues_end());}
+      
       //! \fn Point_3 compute_heavy_atoms_center_of_mass(int cc = -1)const
       //! \brief Compute the center of mass of heavy atoms of the whole chain or of a connected component
       //! \return Return the COM as a CGAL::Point_3
@@ -866,7 +871,7 @@ namespace SBL
 
       friend class T_Polypeptide_chain_representation;
 
-      const Self* m_P;
+      const Self* m_P; // the polypeptide chain giving the context
 
       boost::tuple<const Atom&, const Atom&> m_bond;
 
@@ -955,7 +960,7 @@ namespace SBL
 
       friend class T_Polypeptide_chain_representation;
 
-      const Self* m_P;
+      const Self* m_P; // the polypeptide chain giving the context
 
       boost::tuple<const Atom&, const Atom&, const Atom&> m_bond_angle;
 
@@ -977,13 +982,13 @@ namespace SBL
       //! Return the bond at the left of the angle.
       Bond get_left_bond() 
       {
-        return Bond(boost::get<0>(this->m_bond_angle), boost::get<1>(this->m_bond_angle));
+        return Bond(boost::get<0>(this->m_bond_angle), boost::get<1>(this->m_bond_angle), this->m_P);
       }
 
       //! Return the bond at the right of the angle.
       Bond get_right_bond() 
       {
-        return Bond(boost::get<1>(this->m_bond_angle), boost::get<2>(this->m_bond_angle));
+        return Bond(boost::get<1>(this->m_bond_angle), boost::get<2>(this->m_bond_angle), this->m_P);
       }
 
       //! Return the leftmost atom.
@@ -1034,7 +1039,7 @@ namespace SBL
 
       friend class T_Polypeptide_chain_representation;
 
-      const Self* m_P;
+      const Self* m_P; // the polypeptide chain giving the context
 
       boost::tuple<const Atom&, const Atom&, const Atom&, const Atom&> m_dihedral_angle;
 
@@ -1056,19 +1061,19 @@ namespace SBL
       //! Return the leftmost bond
       Bond get_left_bond()  
       {
-        return Bond(boost::get<0>(this->m_dihedral_angle), boost::get<1>(this->m_dihedral_angle));
+        return Bond(boost::get<0>(this->m_dihedral_angle), boost::get<1>(this->m_dihedral_angle), this->m_P);
       }
 
       //! Return the central bond
       Bond get_center_bond() 
       {
-        return Bond(boost::get<1>(this->m_dihedral_angle), boost::get<2>(this->m_dihedral_angle));
+        return Bond(boost::get<1>(this->m_dihedral_angle), boost::get<2>(this->m_dihedral_angle), this->m_P);
       }
 
       //! Return the rightmost bond
       Bond get_right_bond() 
       {
-        return Bond(boost::get<2>(this->m_dihedral_angle), boost::get<3>(this->m_dihedral_angle));
+        return Bond(boost::get<2>(this->m_dihedral_angle), boost::get<3>(this->m_dihedral_angle), this->m_P);
       }
 
       //! Return the leftmost atom
@@ -1136,7 +1141,7 @@ namespace SBL
 
       friend class T_Polypeptide_chain_representation;
 
-      Self* m_P;
+      Self* m_P; // the polypeptide chain giving the context
 
       Base_iterator m_a_it;
 
@@ -1217,7 +1222,7 @@ namespace SBL
 
       friend class T_Polypeptide_chain_representation;
 
-      const Self* m_P;
+      const Self* m_P; // the polypeptide chain giving the context
 
       Base_iterator m_a_it;
 
@@ -1296,7 +1301,7 @@ namespace SBL
 
       friend class T_Polypeptide_chain_representation;
 
-      Self* m_P;
+      Self* m_P; // the polypeptide chain giving the context
 
       const Particle_rep& m_particle; 
 
@@ -1389,7 +1394,7 @@ namespace SBL
 
       friend class T_Polypeptide_chain_representation;
       
-      const Self* m_P;
+      const Self* m_P; // the polypeptide chain giving the context
 
       const Particle_rep& m_particle; 
 
@@ -1482,7 +1487,7 @@ namespace SBL
 
       friend class T_Polypeptide_chain_representation;
 
-      Self* m_P;
+      Self* m_P; // the polypeptide chain giving the context
 
       Particle_rep m_current;
 
@@ -1660,7 +1665,7 @@ namespace SBL
 
       friend class T_Polypeptide_chain_representation;
 
-      const Self* m_P;
+      const Self* m_P; // the polypeptide chain giving the context
 
       Particle_rep m_current;
 
@@ -1839,7 +1844,7 @@ namespace SBL
 
       friend class T_Polypeptide_chain_representation;
 
-      Self* m_P;
+      Self* m_P; // the polypeptide chain giving the context
 
       Base_iterator m_current;
 
@@ -1918,7 +1923,7 @@ namespace SBL
 
       friend class T_Polypeptide_chain_representation;
 
-      const Self* m_P;
+      const Self* m_P; // the polypeptide chain giving the context
 
       Base_iterator m_current;
 
@@ -1962,6 +1967,7 @@ namespace SBL
           return *this;
 
         this->m_current++;
+	return *this;
       }
 
       friend Bond_const_iterator& operator++(Bond_const_iterator& it, int)
@@ -1997,7 +2003,7 @@ namespace SBL
 
       friend class T_Polypeptide_chain_representation;
 
-      Self* m_P;
+      Self* m_P; // the polypeptide chain giving the context
 
       Base_iterator m_current;
 
@@ -2082,7 +2088,7 @@ namespace SBL
 
       friend class T_Polypeptide_chain_representation;
 
-      const Self* m_P;
+      const Self* m_P; // the polypeptide chain giving the context
 
       Base_iterator m_current;
 
@@ -2164,7 +2170,7 @@ namespace SBL
 
       friend class T_Polypeptide_chain_representation;
 
-      Self* m_P;
+      Self* m_P; // the polypeptide chain giving the context
 
       Base_iterator m_current;
 
@@ -2250,7 +2256,7 @@ namespace SBL
 
       friend class T_Polypeptide_chain_representation;
 
-      const Self* m_P;
+      const Self* m_P; // the polypeptide chain giving the context
 
       Base_iterator m_current;
 

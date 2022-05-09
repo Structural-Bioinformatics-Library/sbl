@@ -11,11 +11,8 @@
 
 \tableofcontents
 
-
-
 \section sec-TLC-intro Introduction
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
 
 This package provides tools to generate or modify tripeptide segments
 in protein structure, using the so-called Tripeptide Loop Closure
@@ -187,7 +184,7 @@ bond angle and a proper dihedral angle.
 
 This package provides the executable \latex{\sbltlc}.
 
-\subsection sec-TLC-app-options Application: options
+\subsection sec-TLC-app-options Command line options
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \li The main input (see thereafter) is a PDB file together with a
@@ -266,8 +263,14 @@ We note in passing that the following default values are used:
 \endverbatim
 
 
-\subsection sec-TLC-app-vmd Viewing results with VMD
+\subsection sec-TLC-app-vmd Viewing the results with VMD
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Assume that a number of solutions have been generated. For example, consider the 8 solutions of the following call,
+corresponding to changes in a loop of an antibody:
+\verbatim
+sbl-tripeptide-loop-closure.exe --filename 1vfb.pdb --chainid A --resids 11-13-15 -o solutions
+\endverbatim
 
 We provide the script $SBL_DIR/scripts/vmd/load-pdbs.vmd, which can be used as follows
 \verbatim
@@ -275,10 +278,10 @@ vmd -e /path/to/vmd/script/load-pdbs.vmd -args original/pdb/file.pdb solutions*.
 \endverbatim
 
 
-\subsection sec-TLC-app-pymol Viewing results with Pymol
+\subsection sec-TLC-app-pymol Viewing the results with Pymol
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-All input PDB files can be passed at once:
+In the context of the previous section, all  input PDB files can be passed at once to pymol:
 \verbatim
 pymol input-file.pdb solutions*.pdb
 \endverbatim

@@ -23,6 +23,8 @@
 //                
 //                
 
+#include <iostream>
+
 #ifndef _SBL_CSB_PROTEIN_REPRESENTATION_HPP_
 #define _SBL_CSB_PROTEIN_REPRESENTATION_HPP_
 
@@ -158,6 +160,11 @@ namespace SBL
       //! \return Number of embedded bonds in the protein.
       inline unsigned get_number_of_embedded_bonds()const;
 
+      //! \fn unsigned get_total_number_of_residues() const
+      //! \brief Return the total number of residues in the protein
+      //! \return Total number of residues in the protein.
+      inline unsigned get_total_number_of_residues() const;
+
       //! \fn unsigned get_number_of_chains()const
       //! \brief Return the number of polypeptide chains
       //! \return Number of polypeptide chains
@@ -195,6 +202,11 @@ namespace SBL
       //! \brief Return the name of this protein
       //! \return Name of this protein.
       inline const std::string& get_name()const;
+
+      //! \fn void statistics(std::ostream& out) const
+      //! \brief Return statistics on this protein
+      //! \return Statistics on this protein.
+      inline void statistics(std::ostream& out) const;
 
       //! @}
       //! \name Modifiers
@@ -249,6 +261,15 @@ namespace SBL
     T_Protein_representation<PolypeptideChain>::get_number_of_chains()const
     {
       return this->m_chains.size();
+    }
+
+    template <class PolypeptideChain>
+    unsigned T_Protein_representation<PolypeptideChain>::get_total_number_of_residues()const
+    {
+      unsigned n = 0;
+      for(Polypeptide_chains_const_iterator it = m_chains.begin(); it != m_chains.end(); it++)
+        n += it->second.get_number_of_residues();
+      return n;
     }
 
     template <class PolypeptideChain>
@@ -324,8 +345,8 @@ namespace SBL
     is_fully_embedded()const
     {
       for(Polypeptide_chains_const_iterator it = chains_begin(); it != chains_end(); it++)
-	if(!it->second.is_fully_embedded())
-	  return false;
+	      if(!it->second.is_fully_embedded())
+	        return false;
       return true;
     }
 
@@ -337,7 +358,7 @@ namespace SBL
     {
       unsigned n = 0;
       for(Polypeptide_chains_const_iterator it = chains_begin(); it != chains_end(); it++)
-	n += it->second.get_number_of_particles();
+	      n += it->second.get_number_of_particles();
       return n;
     }
 
@@ -348,10 +369,9 @@ namespace SBL
     {
       unsigned n = 0;
       for(Polypeptide_chains_const_iterator it = chains_begin(); it != chains_end(); it++)
-	n += it->second.get_number_of_embedded_bonds();
+	      n += it->second.get_number_of_embedded_bonds();
       return n;
     }
-
 
     template <class PolypeptideChain>
     unsigned
@@ -360,7 +380,7 @@ namespace SBL
     {
       unsigned n = 0;
       for(Polypeptide_chains_const_iterator it = chains_begin(); it != chains_end(); it++)
-	n += it->second.get_number_of_bonds();
+	      n += it->second.get_number_of_bonds();
       return n;
     }
 
@@ -391,6 +411,17 @@ namespace SBL
     {
       return this->m_chains.end();
     }
+
+    template <typename PolypeptideChain>
+    void T_Protein_representation<PolypeptideChain>::statistics(std::ostream& out) const {
+      out << "-- -- Number of chains: " << this->get_number_of_chains() << std::endl;
+      out << "-- -- Number of residues: " << this->get_total_number_of_residues() << std::endl;
+      out << "-- -- Number of particles: " << this->get_number_of_particles() << std::endl;
+      out << "-- -- Number of embedded particles: " << this->get_number_of_embedded_particles() << std::endl;
+      out << "-- -- Number of bonds: " << this->get_number_of_bonds() << std::endl;
+      out << "-- -- Number of embedded bonds: " << this->get_number_of_embedded_bonds() << std::endl;
+    }
+
     
   }//end namespace CSB
 }//end namespace SBL

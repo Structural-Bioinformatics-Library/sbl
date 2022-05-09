@@ -1170,30 +1170,21 @@ namespace SBL
     template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
     void
     T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::
-    statistics(std::ostream& out)
-    {
+    statistics(std::ostream& out){
       out << "Number of loaded proteins: " << this->get_number_of_loaded_proteins() << std::endl;
       out << "Details for each protein :" << std::endl;
 
-      for(unsigned i = 0; i < this->get_number_of_loaded_proteins(); i++)
-	{
-	  out << "-- structure " << (i+1) << ":" << std::endl;
-      	  out << "-- -- Number of loaded chains: " << this->get_protein(i).get_number_of_chains() << std::endl;
-      	  out << "-- -- Number of loaded atoms: " << this->m_number_of_loaded_atoms[i] << std::endl;
-	  out << "-- -- Number of loaded residues: " << this->m_number_of_loaded_residues[i] << std::endl;
-      	  out << "-- -- Number of particles: " << this->get_protein(i).get_number_of_particles() << std::endl;
-      	  out << "-- -- Number of embedded particles: " << this->get_protein(i).get_number_of_embedded_particles() << std::endl;
-      	  out << "-- -- Number of bonds: " << this->get_protein(i).get_number_of_bonds() << std::endl;
-      	  out << "-- -- Number of embedded bonds: " << this->get_protein(i).get_number_of_embedded_bonds() << std::endl;
-	  if(!Self::s_without_disulfide_bonds)
-	    {
-	      out << "-- -- Number of built disulfide bonds: " << this-> m_number_of_ss_bonds[i] << " / " << this->m_tot_number_of_ss_bonds[i] << std::endl;
-
+      for(unsigned i = 0; i < this->get_number_of_loaded_proteins(); i++){
+	      out << "-- structure " << (i+1) << ":" << std::endl;
+	      out << "-- -- Number of loaded atoms: " << this->m_number_of_loaded_atoms[i] << std::endl;
+	      out << "-- -- Number of loaded residues: " << this->m_number_of_loaded_residues[i] << std::endl;
+	      this->get_protein(i).statistics(out);
+	    
+	      if (!Self::s_without_disulfide_bonds){
+	        out << "-- -- Number of built disulfide bonds: " << this-> m_number_of_ss_bonds[i] << " / " << this->m_tot_number_of_ss_bonds[i] << std::endl;
+	      }
 	    }
-	}
-
     }
-
 
   template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
   template <class OutputIterator>
