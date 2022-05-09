@@ -1,0 +1,6 @@
+# bond lengths, starting from CA1 to CA3 (6 values)
+1.52 1.33 1.45 1.52 1.33 1.45
+# bond angles, from angle around CA1 to the one around CA3 (7 values in radii)
+1.947787445 2.050761871 2.094395102 1.947787445 2.050761871 2.094395102 1.947787445
+# Torsion angles, the two omega angles in the tripeptide
+3.141592654 3.141592654
