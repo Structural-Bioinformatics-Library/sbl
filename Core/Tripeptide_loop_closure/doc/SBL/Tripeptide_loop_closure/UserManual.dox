@@ -233,6 +233,15 @@ The following comments are in order:
 \eql{x=2}: \latex{\sbltlc} uses a double double precision;
 \eql{x=4}: \latex{\sbltlc} uses a quadrice  double precision; etc.
 
+
+\sbl_begin{remark}
+TLC with gaps derserves the following comment:
+\li standard internals cannot be used in this setting, naturally.
+\li user defined internals do apply, but the user must provide distances
+and angles coherent with the geometry of the virtual bodies
+corresponding to the gaps. See \cite todonnel2022tripeptide .
+\sbl_end{remark}
+
 \subsection sec-TLC-app-ff File formats
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
