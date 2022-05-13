@@ -56,3 +56,4 @@ cmake .. -DCMAKE_BUILD_TYPE=Debug
 #Compiling the applications in STATIC mode:
 cmake .. -DBUILD_STATIC_SBL=ON
 
+##
