@@ -186,6 +186,7 @@ class SBL_package_doc_manager:
         print("Check the error files:")
         print( ("Native: %s/doxy.err" % self.sbl_dir_doc) )
         print( ("Filtered: %s/doxy-filtered.err" % self.sbl_dir_doc) )
+        print( "Nb: for problems in formulae, check share/doc/SBL/html/_formulas.{log,tex}" )
 
         # This file is removed if no error?
         log_formulae = "%s/html/_formulas.log" % self.sbl_dir_doc
