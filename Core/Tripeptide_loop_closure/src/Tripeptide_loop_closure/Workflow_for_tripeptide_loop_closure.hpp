@@ -45,18 +45,26 @@ public:
       loader->get_pdb_file_path()=vm["filename"].as<boost::filesystem::path>().string();
       loader->get_internal_file_path()="";
       loader->use_data()=vm["data-internals"].as<bool>();
-      loader->use_standard_internal()=vm["standard-internals"].as<bool>();
-      loader->use_internal_file()=false;
-      if(vm.count("internal-values-file")!=0)
-      {
-         loader->use_internal_file()=true;
-         loader->get_internal_file_path()+=vm["internal-values-file"].as<boost::filesystem::path>().string();
+      if(vm["standard-internals"].as<bool>()){
+          loader->use_standard_internal()=vm["standard-internals"].as<bool>();
+          loader->use_internal_file()=false;
+          loader->use_data()=false;
       }
+      else if(vm.count("user-defined-internals")!=0)
+      {
+         loader->use_data()=false;
+         loader->use_internal_file()=true;
+         loader->get_internal_file_path()=vm["user-defined-internals"].as<boost::filesystem::path>().string();
+      }
+      else
+        loader->use_data()=vm["data-internals"].as<bool>();
       if(vm.count("anchor-positions-file")!=0)
       {
-         loader->use_internal_file()=true;
-         loader->get_internal_file_path()+=vm["internal-values-file"].as<boost::filesystem::path>().string();
+         loader->use_anchor_file()=true;
+         loader->get_internal_file_path()+=vm["anchor-positions-file"].as<boost::filesystem::path>().string();
       }
+      else
+          loader->use_anchor_file()=false;
 
       ((SBL::Modules::Tripeptide_loop_closure_module&)get_module(v)).show_side_chains()=vm["show-side-chains"].as<bool>();
       ((SBL::Modules::Tripeptide_loop_closure_module&)get_module(v)).show_whole_protein()=vm["show-whole-protein"].as<bool>();

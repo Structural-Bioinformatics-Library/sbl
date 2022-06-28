@@ -233,6 +233,15 @@ The following comments are in order:
 \eql{x=2}: \latex{\sbltlc} uses a double double precision;
 \eql{x=4}: \latex{\sbltlc} uses a quadrice  double precision; etc.
 
+
+\sbl_begin{remark}
+TLC with gaps derserves the following comment:
+\li standard internals cannot be used in this setting, naturally.
+\li user defined internals do apply, but the user must provide distances
+and angles coherent with the geometry of the virtual bodies
+corresponding to the gaps. See \cite todonnel2022tripeptide .
+\sbl_end{remark}
+
 \subsection sec-TLC-app-ff File formats
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
@@ -266,6 +275,12 @@ We note in passing that the following default values are used:
 \subsection sec-TLC-app-vmd Viewing the results with VMD
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+Assume that a number of solutions have been generated. For example, consider the 8 solutions of the following call,
+corresponding to changes in a loop of an antibody:
+\verbatim
+sbl-tripeptide-loop-closure.exe --filename 1vfb.pdb --chainid A --resids 11-13-15 -o solutions
+\endverbatim
+
 We provide the script $SBL_DIR/scripts/vmd/load-pdbs.vmd, which can be used as follows
 \verbatim
 vmd -e /path/to/vmd/script/load-pdbs.vmd -args original/pdb/file.pdb solutions*.pdb
@@ -275,7 +290,7 @@ vmd -e /path/to/vmd/script/load-pdbs.vmd -args original/pdb/file.pdb solutions*.
 \subsection sec-TLC-app-pymol Viewing the results with Pymol
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-All input PDB files can be passed at once:
+In the context of the previous section, all  input PDB files can be passed at once to pymol:
 \verbatim
 pymol input-file.pdb solutions*.pdb
 \endverbatim

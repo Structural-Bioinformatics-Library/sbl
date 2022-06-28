@@ -209,16 +209,23 @@ You can browse SBL commands and library files by entering the container shell wi
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 The section presents the dependencies required  to install and compile the SBL.
+The following are two important remarks:
 
-\li Selected libraries are used in almost all applications, so that
-it is better to install them whatever the use of the \SBL :
+\li Selected libraries termed mandatory in the sequel
+are used in almost all applications, while others are specific to one or two packages.
+Install those required, in particular if you plan to compile selected packages only.
+In this latter case, one may inspect the CMakeLists.txt of the pacakge, since 
+it indicates the libs used. For example:
+\verbatim
+set(SBL_USE_LIBS ESBTL CGAL MPFR GMP Boost Eigen)
+\endverbatim
 
-
-\li Selected libraries are specific, meaning that they are used
-in a specific program that will not be compiled without the necessary
-resource. This means that most packages can be used even if the
-library is missing, since the specific dependency is restrained to a
-file -- see details below.
+\li For libraries which are not fully templated, the installation 
+actually requires two distinct installations, for the lib, and for the
+development files. For example on Fedora:
+\MPFR requires  mpfr.x86_64 and  mpfr-devel.x86_64,
+\MPFI requires  mpfi.x86_64 and  mpfi-devel.x86_64,
+etc.
 
 \subsection install-dependencies-prerequisites-mandatory (Mandatory) General dependencies
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -239,6 +246,21 @@ Note that \GMP and \MPFR are mandatory to use  \CGAL . For each
 library, if one of them is installed in a non standard location, the
 \<LIBRARY_NAME\>_DIR environment variable needs to point to the root
 directory of that library.
+
+
+
+\subsubsection install-dependencies-prerequisites-optional-mpfi MPFI
+
+In the \SBL, interval arithmetics is managed using the \BOOST
+library. However, in order to use multi-precision interval arithmetic,
+the library \MPFI has to be installed. It is used in particular to
+compute the volume of unions of balls in \SBL. When \MPFI is used for
+the compilation of a program, the C++ macro SBL_WITH_MPFI is
+automatically defined, enforcing the use of \MPFI rather than \BOOST
+for managing multi-precision interval arithmetic. If \MPFI is
+installed in a non standard location, the MPFI_DIR environment
+variable needs to point to the root directory of the library.
+
 
 \subsubsection install-dependencies-prerequisites-mandatory-Boost Boost
 
@@ -474,17 +496,6 @@ workflows. When \OpenMP is used for the compilation of a program, the
 C++ macro SBL_WITH_OPENMP is automatically defined, enforcing the use
 of \OpenMP for parallelizing the for loops.
 
-\subsubsection install-dependencies-prerequisites-optional-mpfi MPFI
-
-In the \SBL, interval arithmetics is managed using the \BOOST
-library. However, in order to use multi-precision interval arithmetic,
-the library \MPFI has to be installed. It is used in particular to
-compute the volume of unions of balls in \SBL. When \MPFI is used for
-the compilation of a program, the C++ macro SBL_WITH_MPFI is
-automatically defined, enforcing the use of \MPFI rather than \BOOST
-for managing multi-precision interval arithmetic. If \MPFI is
-installed in a non standard location, the MPFI_DIR environment
-variable needs to point to the root directory of the library.
 
 
 \section install-with-compilation Using the SBL via compilation and installation (Advanced)

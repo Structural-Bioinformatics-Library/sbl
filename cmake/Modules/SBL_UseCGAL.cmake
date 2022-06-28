@@ -21,7 +21,9 @@ if(CGAL_FOUND)
     
     if(WIN32 OR WIN64)
       string(REGEX MATCH CGAL_INSTALL_PREFIX "(.*)" cgal_prefix ${cgal_prefix_line}) 
-    else()
+      # since ${cgal_prefix_line} is empty in 5.4.? versions of CGAL. appeared with FC36
+     # else()
+     elsif(NOT ${cgal_prefix_line} MATCHES "")
       string(REGEX MATCH "set\(CGAL_INSTALL_PREFIX \"(.*)\"\)" cgal_prefix ${cgal_prefix_line})
     endif()
     set(CGAL_INSTALL_PREFIX "${CMAKE_MATCH_1}")

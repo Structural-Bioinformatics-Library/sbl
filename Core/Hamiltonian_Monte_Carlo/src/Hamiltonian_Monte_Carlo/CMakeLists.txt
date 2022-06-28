@@ -1,22 +1,27 @@
 project (HMC)
 
+# NOTE: This is not consistent. Should use the macro sbl_create_something ///
+# and also call the SBL_UseBoost etc
+
 if(DEFINED ENV{IRRAM_DIR})
   message(STATUS "iRRAM found")
   if(EXISTS ${IRRAM_DIR}/lib)
 
-    # NOTE: This is not consistent. Should use the macro sbl_create_something ///
 
-   include_directories($ENV{IRRAM_DIR}/include)
-   message(STATUS "include for iRRAM is $ENV{IRRAM_DIR}/include")
-   include_directories(${Boost_INCLUDE_DIR} ${CGAL_INCLUDE_DIRS})
+    find_package(Boost COMPONENTS program_options REQUIRED)
 
-   link_directories($ENV{IRRAM_DIR}/lib)
-   add_executable(sbl-HMC-polytope-sampler.exe sbl-HMC-polytope-sampler.cpp)
+    include_directories($ENV{IRRAM_DIR}/include)
+    message(STATUS "include for iRRAM is $ENV{IRRAM_DIR}/include")
+    include_directories(${Boost_INCLUDE_DIR} ${CGAL_INCLUDE_DIRS})
 
-   set_target_properties(sbl-HMC-polytope-sampler.exe PROPERTIES CXX_STANDARD 14)
-   set_target_properties(sbl-HMC-polytope-sampler.exe PROPERTIES CXX_STANDARD_REQUIRED ON)
+    link_directories($ENV{IRRAM_DIR}/lib)
+    add_executable(sbl-HMC-polytope-sampler.exe sbl-HMC-polytope-sampler.cpp)
 
-   target_link_libraries(sbl-HMC-polytope-sampler.exe ${Boost_LIBRARIES} iRRAM mpfr gmp  CGAL CGAL_Core ) #boost_program_options) # )
+    set_target_properties(sbl-HMC-polytope-sampler.exe PROPERTIES CXX_STANDARD 14)
+    set_target_properties(sbl-HMC-polytope-sampler.exe PROPERTIES CXX_STANDARD_REQUIRED ON)
+
+    target_link_libraries(sbl-HMC-polytope-sampler.exe ${Boost_LIBRARIES} Boost::program_options iRRAM mpfr gmp)
+    
  else()
    MESSAGE(STATUS "iRRAM installed but /lib and/or /include not found. please check")
  endif()
