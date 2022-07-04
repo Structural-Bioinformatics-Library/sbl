@@ -25,6 +25,8 @@
 #ifndef _SBL_MODULES_MOLECULAR_STRUCTURE_CLASSIFIER_MODULE_HPP_
 #define _SBL_MODULES_MOLECULAR_STRUCTURE_CLASSIFIER_MODULE_HPP_
 
+#include <filesystem>
+
 /** \file Molecular_structure_classifier_module.hpp
    \brief Module classifying the particles of a molecular structure following their system's labels.
    \author Frederic Cazals and Tom Dreyfus
@@ -461,7 +463,8 @@ namespace SBL
     T_Molecular_structure_classifier_module<ModuleTraits>::
     report(const std::string& prefix)
     {
-
+      Module_base::check_filesystem_directory_exists(prefix);
+      
       std::list<std::pair<std::string, std::list<typename Molecular_structure_classifier::Particle_traits::Particle_type*> > > particles_by_label;
 
       for (typename Molecular_structure_classifier::Partner_labels_forest::Primitive_labels_iterator 

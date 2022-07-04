@@ -43,6 +43,9 @@
 
 */
 
+#include <filesystem>
+
+
 #ifndef SBL_VERSION_MAJOR
 #define  SBL_VERSION_MAJOR 0
 #endif
