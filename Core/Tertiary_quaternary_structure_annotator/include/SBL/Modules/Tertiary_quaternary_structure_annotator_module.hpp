@@ -491,6 +491,8 @@ namespace SBL
     T_Tertiary_quaternary_structure_annotator_module<ModuleTraits>::
     report(const std::string& prefix)
     {
+      SBL::Modules::Module_base::check_filesystem_directory_exists(prefix);
+      
       std::ofstream out((prefix + "_biochemical_interfaces_graph.dot").c_str());
       TQS_annotator::print(this->m_graph, out);
       out.close();
