@@ -230,6 +230,8 @@ namespace SBL
             out << "Internal to cartesian conversion impossible with more than one connected component";
             return false;
         }
+        Covalent_structure::Particle_rep p1,p2,p3,p4;//particles retrieved from input IC files
+
         unsigned nbonds=0,nbangles=0,ndangles=0,nindependent_dangles=0;//Found in covalent graph from pdb
         unsigned nbonds_specified=0,nbangles_specified=0,ndangles_specified=0;//Found in IC specification
         std::map<Covalent_structure::Bond_rep, double> bond_distances;
@@ -261,8 +263,6 @@ namespace SBL
         {
             atom_id_to_particle_map[S.get_graph()[(*it)].atom->atom_serial_number()]=(*it);
         }
-        Covalent_structure::Particle_rep p1,p2,p3,p4;//particles retrieved from input IC files
-
         Potential_energy_parameters_loader parameters_loader;
         //load potential energy parameters if used
         if(this->s_bond_lengths_file_name=="" || this->s_bond_angles_file_name=="")
@@ -288,6 +288,7 @@ namespace SBL
         // Define bond lengths from IC file
         else
         {
+
             Covalent_structure::Bond_rep b;
             double length;
             std::ifstream bin(s_bond_lengths_file_name);
@@ -304,9 +305,9 @@ namespace SBL
                     p1=atom_id_to_particle_map[p1];
                     assert(atom_id_to_particle_map.find(p2)!=atom_id_to_particle_map.end());
                     p2=atom_id_to_particle_map[p2];
-                    b.m_source=p1;
-                    b.m_target=p2;
+                    b=boost::edge(p1,p2,S.get_graph()).first;
                     b=S.get_cannonized_rep(b);
+                    assert(bond_distances.find(b)!=bond_distances.end());
                     bond_distances[b]=length;
                 }
 
@@ -339,11 +340,10 @@ namespace SBL
                     p2=atom_id_to_particle_map[p2];
                     assert(atom_id_to_particle_map.find(p3)!=atom_id_to_particle_map.end());
                     p3=atom_id_to_particle_map[p3];
-                    ba.get_head().m_source=p1;
-                    ba.get_head().m_target=p2;
-                    ba.get_tail().get_head().m_source=p2;
-                    ba.get_tail().get_head().m_target=p3;
+                    ba.get_head()=boost::edge(p1,p2,S.get_graph()).first;
+                    ba.get_tail().get_head()=boost::edge(p2,p3,S.get_graph()).first;
                     ba=S.get_cannonized_rep(ba);
+                    assert(bond_angles.find(ba)!=bond_angles.end());
                     bond_angles[ba]=angle;
                 }
 
@@ -351,7 +351,8 @@ namespace SBL
             ba_in.close();
         }
         // Define dihedral angles from IC file
-        Covalent_structure::Torsion_angle_rep da;
+        Covalent_structure::Dihedral_angles_iterator it = S.dihedral_angles_begin();
+        Covalent_structure::Torsion_angle_rep da=(*it);
         double angle;
         std::ifstream da_in(s_dihedral_angles_file_name);
         std::string line;
@@ -369,13 +370,11 @@ namespace SBL
                 p3=atom_id_to_particle_map[p3];
                 assert(atom_id_to_particle_map.find(p4)!=atom_id_to_particle_map.end());
                 p4=atom_id_to_particle_map[p4];
-                da.get_head().m_source=p1;
-                da.get_head().m_target=p2;
-                da.get_tail().get_head().m_source=p2;
-                da.get_tail().get_head().m_target=p3;
-                da.get_tail().get_tail().get_head().m_source=p3;
-                da.get_tail().get_tail().get_head().m_target=p4;
+                da.get_head()=boost::edge(p1,p2,S.get_graph()).first;
+                da.get_tail().get_head()=boost::edge(p2,p3,S.get_graph()).first;
+                da.get_tail().get_tail()=boost::edge(p3,p4,S.get_graph()).first;
                 da=S.get_cannonized_rep(da);
+                assert(dihedral_angles.find(da)!=dihedral_angles.end());
                 dihedral_angles[da]=angle;
             }
 
@@ -385,13 +384,18 @@ namespace SBL
         Cartesian_coordinates cc;
         Conformation C = cc(S, bond_distances, bond_angles, dihedral_angles);
         std::ofstream Cartesian_coordinates(this->get_output_prefix()+pdbtag+"_cartesian.txt");
-        Covalent_structure::Particles_iterator pit=S.particles_begin();
         Cartesian_coordinates << "#Atom id x y z" << std::endl;
-        for(unsigned i=0;i<C.size()/3;i++,pit++)
+        std::vector<std::pair<unsigned,std::array<double,3>>> id_pos_pairs;
+        for(Covalent_structure::Particles_iterator it=S.particles_begin();it!=S.particles_end();it++)
         {
-            Cartesian_coordinates << S.get_graph()[(*pit)].atom->atom_serial_number() << " ";
+            id_pos_pairs.push_back(std::pair<unsigned,std::array<double,3>>(S.get_graph()[*it].atom->atom_serial_number(),std::array<double,3>{C[S.get_model_position(*it)*3],C[S.get_model_position(*it)*3+1],C[S.get_model_position(*it)*3+2]}));
+        }
+        std::sort(id_pos_pairs.begin(),id_pos_pairs.end());
+        for(unsigned i=0;i<C.size()/3;i++)
+        {
+            Cartesian_coordinates <<  id_pos_pairs[i].first << " ";
             for(unsigned j=0;j<3;j++)
-                Cartesian_coordinates << C[i*3+j];
+                Cartesian_coordinates << id_pos_pairs[i].second[j] <<" ";
             Cartesian_coordinates << std::endl;
         }
         return true;
