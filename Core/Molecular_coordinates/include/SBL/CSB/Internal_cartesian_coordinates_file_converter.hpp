@@ -372,7 +372,7 @@ namespace SBL
                 p4=atom_id_to_particle_map[p4];
                 da.get_head()=boost::edge(p1,p2,S.get_graph()).first;
                 da.get_tail().get_head()=boost::edge(p2,p3,S.get_graph()).first;
-                da.get_tail().get_tail()=boost::edge(p3,p4,S.get_graph()).first;
+                da.get_tail().get_tail().get_head()=boost::edge(p3,p4,S.get_graph()).first;
                 da=S.get_cannonized_rep(da);
                 assert(dihedral_angles.find(da)!=dihedral_angles.end());
                 dihedral_angles[da]=angle;
