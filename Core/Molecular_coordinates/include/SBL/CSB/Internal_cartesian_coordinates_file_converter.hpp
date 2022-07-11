@@ -1,4 +1,3 @@
-#define RAPIDXML_EXT_HPP
 #include <iostream>
 #include <sstream>
 #include <iterator>
