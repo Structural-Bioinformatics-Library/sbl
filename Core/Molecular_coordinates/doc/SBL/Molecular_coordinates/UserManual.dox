@@ -583,32 +583,91 @@ Later: rep is using matrices
 \section mol-coords-apps Applications
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-This package offers also a program :
-sbl-coordinates-converter.exe, which has three modes:
+This package offers also offers sbl-coordinates-converter.exe and
+sbl-coordinates-file-converter.exe  to perform various conversions of coordinates.
+
+
+
+
+\subsection mol-coords-dic-conv Converting IC to CC : back and forth
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+ 
+The application  sbl-coordinates-converter.exe provides the following conversions:
 
 \li Converting Cartesian coordinates into internal coordinates, and
 \li Converting internal coordinates into  Cartesian coordinates,
 \li converting XTC files s (if \Gromacs is installed) into the Point-d file format
 used.
-The  particular mode is automatically deduced from the files passed as arguments.
 
-<br><p><b> Converting Cartesian coordinates into internal
+We note in passing that our encoding of internal coordinates is based
+on atom ids, as provided in PDB files.
+
+
+
+<br><p><b> Converting Cartesian coordinates to internal
 coordinates.</b>  Given a PDB file, this executable generates all IC
-(bond lengths, valence angles, dihedral angles).
+(bond lengths, valence angles, dihedral angles):
 
-<br><p><b> Converting internal coordinates into Cartesian
-coordinates.</b>  This converter works as follows:
+\verbatim
+sbl-cartesian-internal-converter.exe --pdb-file data/ala5.pdb
+\endverbatim
 
-\li The minimal requirement is to provide the dihedral
-angles for the backbone and side chains.
+This call simply generates one txt file  for each type of coordinate:
+\verbatim
+==> ala5_bonds.txt <==
+#Chain X
+#Atom ids bond length(Angstrom)
+1 5 1.45994
+5 11 1.51006
 
-\li For other IC that is bond lengths and valence angles, two options:
-either provide them in a file; if not, default values will be used.
+==> ala5_bond_angles.txt <==
+#Chain X
+#Atom ids bond angle(radii)
+5 1 2 1.90268
+5 1 3 1.90217
 
-<br><p><b> Converting XTC files to the Point_d format.</b>
-This conversion is useful 
-by several executables from the \sbl -- see e.g. the package
-\sbl_ref_package{Landscape_explorer} .
+==> ala5_dihedral_angles.txt <==
+#Chain X
+#Atom ids dihedral angle(radii)
+2 1 5 11 0
+2 1 5 7 0.979966
+\endverbatim
+
+<br><p><b> Converting internal coordinates into Cartesian coordinates: all coordinates provided.</b>
+A simple case is that were all IC are provided. In that case, one needs to provide
+
+\li A pdb file which is used to learn the topology of the
+molecule. (Nb: the Cartesian coordinates are of no interest.)
+
+\li Three files respectively providing the bond length, valence angles, and dihedral angles:
+
+\verbatim
+sbl-cartesian-internal-converter.exe --pdb-file ala5.pdb  --bond-lengths-file  ala5_bonds.txt --bond-angles-file ala5_bond_angles.txt  --dihedral-angles-file ala5_dihedral_angles.txt
+\endverbatim
+
+This call simply generates a txt file containing the Cartesian coordinates --  ala5_cartesian.txt 
+in the previous example.
+
+<br><p><b> Converting internal coordinates into Cartesian coordinates: selected coordinates missing.</b>
+In case selected IC are missing, a force field can be passed so as to use
+the equilibrium values of the corresponding models. For example, using \latex{\amber}:
+
+\verbatim
+sbl-cartesian-internal-converter.exe --pdb-file ala5.pdb --bond-angles-file ala5_bond_angles.txt  --dihedral-angles-file ala5_dihedral_angles.txt --force-field-file data/amber-ff14sb.xml
+\endverbatim
+
+\sbl_begin{remark} As noted above, IC are encoded using atom
+ids. Developers can also use the vertex ids used in the molecular
+graph.  The reader is referred to the
+\sbl_ref_package{Molecular_coordinates} package for more details.
+\sbl_end{remark}
+
+\subsection mol-coords-dic-xtc-to-pointd Conversion xtc -- point_d format
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The executable sbl-coordinates-file-converter.exe convertes xtc files to the Point_d format.
+This conversion is useful by several executables from the SBL -- see
+e.g. the package \sbl_ref_package{Landscape_explorer} .
 
 
 
