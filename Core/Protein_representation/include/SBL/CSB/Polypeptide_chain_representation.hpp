@@ -2373,10 +2373,7 @@ namespace SBL
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
     build_model_to_covalent_structure_mapping()
     {
-      for(Particles_iterator it = this->particles_begin();
-          it != this->particles_end();
-          it++)
-      {
+      for(Particles_iterator it = this->particles_begin(); it != this->particles_end(); it++){
         this->m_atom_map[(*this)[*it]->atom_serial_number()] = *it;
         this->m_structure.set_particle_position((*it),m_atom_map.size()-1);
       }
