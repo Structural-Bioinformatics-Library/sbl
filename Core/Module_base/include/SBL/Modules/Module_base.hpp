@@ -238,18 +238,18 @@ namespace SBL
       virtual std::string get_name(void)const {return "SBL::Modules::Module_base";}
       
       //! To avoid later crash: check filesystem / existence of directory / directory exists 
-      void check_filesystem_directory_exists(const std::string& prefix) {
-	if (! std::filesystem::exists(prefix)){
-	  std::filesystem::path path(prefix);
-	  std::string dir = path.parent_path().string();
-	  std::string file = path.filename().string();
-	  std::cerr << "Directory <<" << dir << ">> does not exist. Exiting\n";
+      void check_filesystem_directory_exists(const std::string& output_prefix) {
+	std::filesystem::path path(output_prefix);
+	std::string dir = path.parent_path().string();
+	std::string file = path.filename().string();
+	if (! std::filesystem::exists(dir)){
+	std::cerr << "Directory <<" << dir << ">> does not exist. Exiting\n";
 	  exit(EXIT_FAILURE);
 	}
       }
      //! Reports the output and statistics in output files.
-      virtual void report(const std::string& prefix) {
-	check_filesystem_directory_exists(prefix);
+      virtual void report(const std::string& output_prefix) {
+	check_filesystem_directory_exists(output_prefix);
       }
 
       //! @}
