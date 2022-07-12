@@ -178,7 +178,7 @@ namespace SBL
     private:
 
       typedef typename Particle_info_traits::Less                                                      Particle_info_less;
-      typedef std::map<Particle_info, Particle_rep, Particle_info_less>                                 Info_map;
+      typedef std::map<Particle_info, Particle_rep, Particle_info_less>                                 ParticleInfo_to_particleRep_map_type;
       
       class Label_writer;
       
@@ -188,9 +188,15 @@ namespace SBL
     private:
 
       Covalent_structure_graph             m_graph;
-      std::vector<int>                     m_vertexid_to_linear_position;
+      
+      // Mapping particleInfo to graph vertex/particleRep
+      ParticleInfo_to_particleRep_map_type m_particleInfo_to_particleRep;
+      
+      // Mapping the particleRep (an int, actually), to the linear position used in the conformation
+      std::vector<int>                     m_particleRep_to_linearPosition;
+      
       std::vector<Torsion_angle_rep>       m_improper_constraints;
-      Info_map                             m_info_map;
+
       
       //! @}
       //! \name Predicates
@@ -483,8 +489,8 @@ namespace SBL
 	if(!this->m_is_embedded)
 	  return b;
 
-	if(this->m_self->m_vertexid_to_linear_position[boost::source(b, this->m_self->m_graph)] > 
-	   this->m_self->m_vertexid_to_linear_position[boost::target(b, this->m_self->m_graph)])
+	if(this->m_self->m_particleRep_to_linearPosition[boost::source(b, this->m_self->m_graph)] > 
+	   this->m_self->m_particleRep_to_linearPosition[boost::target(b, this->m_self->m_graph)])
 	  return this->m_self->get_mirror_bond_rep(b);
 	else
 	  return b;
@@ -1223,8 +1229,8 @@ namespace SBL
     int 
     T_Molecular_covalent_structure<ParticleInfo>::get_model_position(Particle_rep p)const
     {
-      assert(p < this->m_vertexid_to_linear_position.size());
-      return this->m_vertexid_to_linear_position[p];
+      assert(p < this->m_particleRep_to_linearPosition.size());
+      return this->m_particleRep_to_linearPosition[p];
     }
     
 
@@ -1233,8 +1239,8 @@ namespace SBL
 	      typename T_Molecular_covalent_structure<ParticleInfo>::Particle_rep>
     T_Molecular_covalent_structure<ParticleInfo>::find_particle(const Particle_info& info)const
     {
-      typename Info_map::const_iterator find = this->m_info_map.find(info);
-      if(find != this->m_info_map.end())
+      typename ParticleInfo_to_particleRep_map_type::const_iterator find = this->m_particleInfo_to_particleRep.find(info);
+      if(find != this->m_particleInfo_to_particleRep.end())
 	return std::make_pair(true, find->second);
       else
 	return std::make_pair(false, Particle_rep());
@@ -1311,8 +1317,8 @@ namespace SBL
       //For finding a vertex from its name. Will be later replaced by
       //a hierarchical search with chains / residues for a
       //more efficient search.
-      this->m_info_map.insert(std::make_pair(this->m_graph[p], p));
-      this->m_vertexid_to_linear_position.push_back(p);
+      this->m_particleInfo_to_particleRep.insert(std::make_pair(this->m_graph[p], p));
+      this->m_particleRep_to_linearPosition.push_back(p);
       return p;
     }
 
@@ -1343,7 +1349,7 @@ namespace SBL
     void
     T_Molecular_covalent_structure<ParticleInfo>::set_particle_position(Particle_rep p, int position)
     {
-      this->m_vertexid_to_linear_position[p] = position;
+      this->m_particleRep_to_linearPosition[p] = position;
     }
     
 
@@ -1477,8 +1483,8 @@ namespace SBL
       for(InputIterator it = begin; it != end; it++)
 	{
 	  this_to_mol_map[*it] = boost::add_vertex(*it, S.m_graph);
-	  S.m_info_map.insert(std::make_pair(S.m_graph[this_to_mol_map[*it]], this_to_mol_map[*it]));
-	  S.m_vertexid_to_linear_position.push_back(this_to_mol_map[*it]);
+	  S.m_particleInfo_to_particleRep.insert(std::make_pair(S.m_graph[this_to_mol_map[*it]], this_to_mol_map[*it]));
+	  S.m_particleRep_to_linearPosition.push_back(this_to_mol_map[*it]);
 	  if(this->is_embedded(*it))
 	    S.set_particle_position(this_to_mol_map[*it], this->get_model_position(*it));
 	  else

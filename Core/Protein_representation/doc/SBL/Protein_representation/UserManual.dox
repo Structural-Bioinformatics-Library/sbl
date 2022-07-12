@@ -452,8 +452,8 @@ For proteins, the particle info is set as follows:
       //For finding a vertex from its name. Will be later replaced by
       //a hierarchical search with chains / residues for a
       //more efficient search.
-      this->m_info_map.insert(std::make_pair(this->m_graph[p], p));
-      this->m_vertexid_to_linear_position.push_back(p);
+      this->m_particleInfo_to_particleRep.insert(std::make_pair(this->m_graph[p], p));
+      this->m_particleRep_to_linearPosition.push_back(p);
       return p;
     }
 \endverbatim
@@ -463,30 +463,30 @@ To understand the information stored in the class SBL::CSB::T_Molecular_covalent
 consider the pieces of information:
 \li Particle_info : see above.
 \li Particle_rep : index of the corresponding vertex in the  boost graph.
-\li Info_map: Particle_info to Particle_rep.
+\li ParticleInfo_to_particleRep_map_type: Particle_info to Particle_rep.
+
 
 Key members of the class regarding indices:
 \verbatim
 // The boost graph used to represent the structure
 Covalent_structure_graph             m_graph;
 
-// For a vertex id: its linear position in the structure PDB file 
-std::vector<int>                     ;m_vertexid_to_linear_position
+// Mapping particleInfo to graph vertex/particleRep
+ParticleInfo_to_particleRep_map_type                             m_particleInfo_to_particleRep; 
 
-// To find a vertex from its name/particle_info: map particle name to Vertex id
-Info_map                             m_info_map; 
+// Mapping the particleRep (an int, actually), to the linear position used in the conformation
+std::vector<int>                     m_particleRep_to_linearPosition;
 \endverbatim
 
-\tored{rename m_info_map m_particle_info_to_particle_rep}
 
 \verbatim
 void    T_Molecular_covalent_structure<ParticleInfo>::set_particle_position(Particle_rep p, int position){
-	this->m_vertexid_to_linear_position[p] = position;
+	this->m_particleRep_to_linearPosition[p] = position;
 }
 
 int     T_Molecular_covalent_structure<ParticleInfo>::get_model_position(Particle_rep p)const{
-      assert(p < this->m_vertexid_to_linear_position.size());
-      return this->m_vertexid_to_linear_position[p];
+      assert(p < this->m_particleRep_to_linearPosition.size());
+      return this->m_particleRep_to_linearPosition[p];
 }
 \endverbatim
 

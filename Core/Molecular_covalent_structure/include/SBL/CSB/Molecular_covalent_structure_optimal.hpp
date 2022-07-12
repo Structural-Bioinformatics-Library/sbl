@@ -99,7 +99,7 @@ namespace SBL
       
       typedef unsigned int                                         Particle_rep;
 
-      typedef std::map<Particle_info, Particle_rep, Particle_info_less>                                 Info_map;
+      typedef std::map<Particle_info, Particle_rep, Particle_info_less>                                 ParticleInfo_to_particleRep_map_type;
 
       enum Bond_type
 	{
@@ -187,7 +187,7 @@ namespace SBL
       std::unordered_map<std::size_t, Torsion_angle_rep> m_bonds_to_dihedral_angle;
       std::unordered_map<std::size_t, Torsion_angle_rep> m_bonds_to_improper_angle;
 
-      Info_map m_info_map;
+      ParticleInfo_to_particleRep_map_type m_particleInfo_to_particleRep;
 
 
 
@@ -228,7 +228,7 @@ namespace SBL
       inline std::unordered_map<std::size_t, Bond_angle_rep>& get_bonds_to_bond_angle_map(){return this->m_bonds_to_bond_angle;}
       inline std::unordered_map<std::size_t, Torsion_angle_rep>& get_bonds_to_proper_angle_map(){return this->m_bonds_to_dihedral_angle;}
       inline std::unordered_map<std::size_t, Torsion_angle_rep>& get_bonds_to_improper_angle_map(){return this->m_bonds_to_improper_angle;}
-      inline Info_map& get_info_map(){return this->m_info_map;}
+      inline ParticleInfo_to_particleRep_map_type& get_info_map(){return this->m_particleInfo_to_particleRep;}
 
       inline std::vector<unsigned>& get_molecules_vec(void){return this->m_molecules;}
       template <class OutputIterator>
@@ -597,8 +597,8 @@ namespace SBL
     template <class ParticleInfo>
     std::pair<bool, typename T_Molecular_covalent_structure_optimal<ParticleInfo>::Particle_rep>
     T_Molecular_covalent_structure_optimal<ParticleInfo>::find_particle(const Particle_info& info)const{
-        typename Info_map::const_iterator find = this->m_info_map.find(info);
-        if(find != this->m_info_map.end())
+        typename ParticleInfo_to_particleRep_map_type::const_iterator find = this->m_particleInfo_to_particleRep.find(info);
+        if(find != this->m_particleInfo_to_particleRep.end())
           return std::make_pair(true, find->second);
         else
           return std::make_pair(false, Particle_rep());

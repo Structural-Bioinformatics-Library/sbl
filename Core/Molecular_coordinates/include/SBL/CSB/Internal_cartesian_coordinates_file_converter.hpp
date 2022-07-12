@@ -1,4 +1,4 @@
-#define RAPIDXML_EXT_HPP
+#define RAPIDXML_EXT_H
 
 #include <iostream>
 #include <sstream>
