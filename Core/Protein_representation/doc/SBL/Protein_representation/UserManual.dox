@@ -429,11 +429,20 @@ version of the atomid.
 \li Particle rep aka Vertex id: id of the vertex in the boost graph. This type is provided by 
 the graph library used, boost graph in our case.
 
+
+
 In the sequel, we comment on the data structures recording these indices, and also their coherence.
 
 
+
+<br><p><b> Molecular_covalent_structure.</b>  The class
+SBL::CSB::T_Particle_info_for_proteins is a record providing the
+required information, namely: pointer to the atom itself, res_id,
+ins_code, res_name, atom_name, chain_id.
+
 <br><p><b> Molecular_covalent_structure.</b>
-Consider the pieces of information:
+To understand the information stored in the class SBL::CSB::T_Molecular_covalent_structure, 
+consider the pieces of information:
 \li Particle_info : particle info eg atom (esbtl?), res_id, ins_code etc
 \li Particle_rep : index of the corresponding vertex in the  boost graph
 \li Info_map: Particle_info to Particle_rep
@@ -467,8 +476,9 @@ Model_to_covalent_structure_map             m_atom_map;
 \endverbatim
 
 
-<br><p><b> Coherence.</b> 
-For polypeptide chains / proteins, the coherence between these maps is ensured by the following function
+<br><p><b> Coherence.</b>  For polypeptide chains represented by the
+class SBL::CSB::T_Protein_representation, the coherence between these
+maps is ensured by the following function
 
 \verbatim
 void  T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
