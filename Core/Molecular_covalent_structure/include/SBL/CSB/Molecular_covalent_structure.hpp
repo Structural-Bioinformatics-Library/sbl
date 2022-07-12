@@ -272,7 +272,7 @@ namespace SBL
       
       inline bool is_embedded(Particle_rep p)const;
 
-      inline int get_model_position(Particle_rep p)const;
+      inline int get_particle_linearPosition(Particle_rep p)const;
 
       template <class Conformation>
       inline const typename SBL::Models::T_Conformation_traits<Conformation>::FT& get_x(const Conformation& C, Particle_rep p)const;
@@ -1227,7 +1227,7 @@ namespace SBL
 
     template <class ParticleInfo>
     int 
-    T_Molecular_covalent_structure<ParticleInfo>::get_model_position(Particle_rep p)const
+    T_Molecular_covalent_structure<ParticleInfo>::get_particle_linearPosition(Particle_rep p)const
     {
       assert(p < this->m_particleRep_to_linearPosition.size());
       return this->m_particleRep_to_linearPosition[p];
@@ -1250,14 +1250,14 @@ namespace SBL
     bool
     T_Molecular_covalent_structure<ParticleInfo>::is_embedded(Particle_rep p)const
     {
-      return this->get_model_position(p) >= 0;
+      return this->get_particle_linearPosition(p) >= 0;
     }
     
     template <class ParticleInfo>
     bool
     T_Molecular_covalent_structure<ParticleInfo>::has_model(Particle_rep p)const
     {
-      return this->get_model_position(p) >= 0;
+      return this->get_particle_linearPosition(p) >= 0;
     }
       
     template <class ParticleInfo>
@@ -1265,7 +1265,7 @@ namespace SBL
     const typename SBL::Models::T_Conformation_traits<Conformation>::FT&
     T_Molecular_covalent_structure<ParticleInfo>::get_x(const Conformation& C, Particle_rep p)const{
       assert(this->is_embedded(p));
-      return SBL::Models::T_Conformation_traits<Conformation>::at(C, 3*this->get_model_position(p));
+      return SBL::Models::T_Conformation_traits<Conformation>::at(C, 3*this->get_particle_linearPosition(p));
     }
       
     template <class ParticleInfo>
@@ -1273,7 +1273,7 @@ namespace SBL
     typename SBL::Models::T_Conformation_traits<Conformation>::FT&
     T_Molecular_covalent_structure<ParticleInfo>::get_x(Conformation& C, Particle_rep p)const{
       assert(this->has_model(p));
-      return SBL::Models::T_Conformation_traits<Conformation>::at(C, 3*this->get_model_position(p));
+      return SBL::Models::T_Conformation_traits<Conformation>::at(C, 3*this->get_particle_linearPosition(p));
     }
 
     template <class ParticleInfo>
@@ -1281,7 +1281,7 @@ namespace SBL
     const typename SBL::Models::T_Conformation_traits<Conformation>::FT&
     T_Molecular_covalent_structure<ParticleInfo>::get_y(const Conformation& C, Particle_rep p)const{
       assert(this->is_embedded(p));
-      return SBL::Models::T_Conformation_traits<Conformation>::at(C, 3*this->get_model_position(p)+1);
+      return SBL::Models::T_Conformation_traits<Conformation>::at(C, 3*this->get_particle_linearPosition(p)+1);
     }
 
     template <class ParticleInfo>
@@ -1289,7 +1289,7 @@ namespace SBL
     typename SBL::Models::T_Conformation_traits<Conformation>::FT&
     T_Molecular_covalent_structure<ParticleInfo>::get_y(Conformation& C, Particle_rep p)const{
       assert(this->has_model(p));
-      return SBL::Models::T_Conformation_traits<Conformation>::at(C, 3*this->get_model_position(p)+1);
+      return SBL::Models::T_Conformation_traits<Conformation>::at(C, 3*this->get_particle_linearPosition(p)+1);
     }
 
     template <class ParticleInfo>
@@ -1297,7 +1297,7 @@ namespace SBL
     const typename SBL::Models::T_Conformation_traits<Conformation>::FT&
     T_Molecular_covalent_structure<ParticleInfo>::get_z(const Conformation& C, Particle_rep p)const{
       assert(this->is_embedded(p));
-      return SBL::Models::T_Conformation_traits<Conformation>::at(C, 3*this->get_model_position(p)+2);
+      return SBL::Models::T_Conformation_traits<Conformation>::at(C, 3*this->get_particle_linearPosition(p)+2);
     }
 
     template <class ParticleInfo>
@@ -1305,7 +1305,7 @@ namespace SBL
     typename SBL::Models::T_Conformation_traits<Conformation>::FT&
     T_Molecular_covalent_structure<ParticleInfo>::get_z(Conformation& C, Particle_rep p)const{
       assert(this->has_model(p));
-      return SBL::Models::T_Conformation_traits<Conformation>::at(C, 3*this->get_model_position(p)+2);
+      return SBL::Models::T_Conformation_traits<Conformation>::at(C, 3*this->get_particle_linearPosition(p)+2);
     }
     
     template <class ParticleInfo>
@@ -1486,7 +1486,7 @@ namespace SBL
 	  S.m_particleInfo_to_particleRep.insert(std::make_pair(S.m_graph[this_to_mol_map[*it]], this_to_mol_map[*it]));
 	  S.m_particleRep_to_linearPosition.push_back(this_to_mol_map[*it]);
 	  if(this->is_embedded(*it))
-	    S.set_particle_position(this_to_mol_map[*it], this->get_model_position(*it));
+	    S.set_particle_position(this_to_mol_map[*it], this->get_particle_linearPosition(*it));
 	  else
 	    S.set_particle_position(this_to_mol_map[*it], -1);
 	}

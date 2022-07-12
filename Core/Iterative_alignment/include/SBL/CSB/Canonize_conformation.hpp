@@ -203,13 +203,13 @@ namespace SBL
                                  T);
 
       //Translation to put Ca at the origin
-      this->make_translation(T, S.get_model_position(Ca));
+      this->make_translation(T, S.get_particle_linearPosition(Ca));
       
       //Rotation to put C on the z axis, with a negative z-coordinate
-      this->make_rotation(T, this->get_rot_z(T, S.get_model_position(cn.second.first)));
+      this->make_rotation(T, this->get_rot_z(T, S.get_particle_linearPosition(cn.second.first)));
       
       //Rotation to put N on the xz plane, with a positive x-coordinate
-      this->make_rotation(T, this->get_rot_xz(T, S.get_model_position(cn.second.second)));
+      this->make_rotation(T, this->get_rot_xz(T, S.get_particle_linearPosition(cn.second.second)));
 
       ConformationType com;
       //std::vector<FT> com;
@@ -238,13 +238,13 @@ namespace SBL
 	return C;
 	
       //Translation to put Ca at the origin
-      this->make_translation(T, S.get_model_position(Ca));
+      this->make_translation(T, S.get_particle_linearPosition(Ca));
     
       //Rotation to put C on the z axis, with a negative z-coordinate
-      this->make_rotation(T, this->get_rot_z(T, S.get_model_position(cn.second.first)));
+      this->make_rotation(T, this->get_rot_z(T, S.get_particle_linearPosition(cn.second.first)));
     
       //Rotation to put N on the xz plane, with a positive x-coordinate
-      this->make_rotation(T, this->get_rot_xz(T, S.get_model_position(cn.second.second)));
+      this->make_rotation(T, this->get_rot_xz(T, S.get_particle_linearPosition(cn.second.second)));
 
       return T;
     }

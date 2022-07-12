@@ -289,7 +289,7 @@ public:
 	for(std::size_t i = 0; i < particles.size(); i++)
 	  {
 	    typename Covalent_structure::Particle_rep p = particles[i];
-	    int pp = s_S->get_model_position(p);
+	    int pp = s_S->get_particle_linearPosition(p);
 	    
 	    //if the first iteration, takes only N, C and CA to go through the backbone as a linear path
 	    if(first && !(s_S->get_particle_info(p).atom_name.compare("N") == 0 ||
@@ -324,7 +324,7 @@ public:
 	      }
 	  
 	    typename Covalent_structure::Particle_rep q = s_S->get_particle_rep(*jt, 1);
-	    int pq = s_S->get_model_position(q);
+	    int pq = s_S->get_particle_linearPosition(q);
 	    typename Covalent_structure::Bond_rep  bpq = s_S->get_bond_rep(p, q).second;
 	    FT d = Potential_energy_parameters::get_equilibrium_bond_length(*s_S, *jt);
 	  
@@ -361,7 +361,7 @@ public:
 		unvisited.push_back(p);
 		continue;
 	      }
-	    int pr = s_S->get_model_position(r);
+	    int pr = s_S->get_particle_linearPosition(r);
 	    FT theta = Potential_energy_parameters::get_equilibrium_bond_angle(*s_S, a_rep);
 	  
 	    //if the third particle, computes x and y coordinates as a
@@ -392,7 +392,7 @@ public:
 	      }
 	  
 	    typename Covalent_structure::Particle_rep s = s_S->get_particle_rep(*jt,1);
-	    int ps = s_S->get_model_position(s);
+	    int ps = s_S->get_particle_linearPosition(s);
 	    typename Covalent_structure::Bond_rep  brs = s_S->get_bond_rep(r, s).second;
 	  
 	    //Otherwise, computes x, y and z as a function of

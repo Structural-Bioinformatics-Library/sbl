@@ -480,11 +480,11 @@ std::vector<int>                     m_particleRep_to_linearPosition;
 
 
 \verbatim
-void    T_Molecular_covalent_structure<ParticleInfo>::set_particle_position(Particle_rep p, int position){
+void    T_Molecular_covalent_structure<ParticleInfo>::set_particle_linearPosition(Particle_rep p, int position){
 	this->m_particleRep_to_linearPosition[p] = position;
 }
 
-int     T_Molecular_covalent_structure<ParticleInfo>::get_model_position(Particle_rep p)const{
+int     T_Molecular_covalent_structure<ParticleInfo>::get_particle_linearPosition(Particle_rep p)const{
       assert(p < this->m_particleRep_to_linearPosition.size());
       return this->m_particleRep_to_linearPosition[p];
 }
@@ -494,7 +494,7 @@ The position is used to obtain the x/y/z coordinates:
 \verbatim
    T_Molecular_covalent_structure<ParticleInfo>::get_x(const Conformation& C, Particle_rep p)const{
       assert(this->is_embedded(p));
-      return SBL::Models::T_Conformation_traits<Conformation>::at(C, 3*this->get_model_position(p));
+      return SBL::Models::T_Conformation_traits<Conformation>::at(C, 3*this->get_particle_linearPosition(p));
     }
 \endverbatim
 Note that the position is used in the conformation, not in the molecular covalent structure itself.
@@ -519,13 +519,10 @@ void  T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStruct
     {
       for(Particles_iterator it = this->particles_begin(); it != this->particles_end(); it++){
         this->m_atom_map[(*this)[*it]->atom_serial_number()] = *it;
-        this->m_structure.set_particle_position((*it),m_atom_map.size()-1);
+        this->m_structure.set_particle_linearPosition((*it),m_atom_map.size()-1);
       }
     };
 \endverbatim
-
-
-\tored{FC: rename particle_position as particle_linear_position or particle_appearance_index}
 
 
 Consequently, the iterators of m_structure can now be used

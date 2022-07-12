@@ -389,7 +389,7 @@ namespace SBL
         std::vector<std::pair<unsigned,std::array<double,3>>> id_pos_pairs;
         for(Covalent_structure::Particles_iterator it=S.particles_begin();it!=S.particles_end();it++)
         {
-            id_pos_pairs.push_back(std::pair<unsigned,std::array<double,3>>(S.get_graph()[*it].atom->atom_serial_number(),std::array<double,3>{C[S.get_model_position(*it)*3],C[S.get_model_position(*it)*3+1],C[S.get_model_position(*it)*3+2]}));
+            id_pos_pairs.push_back(std::pair<unsigned,std::array<double,3>>(S.get_graph()[*it].atom->atom_serial_number(),std::array<double,3>{C[S.get_particle_linearPosition(*it)*3],C[S.get_particle_linearPosition(*it)*3+1],C[S.get_particle_linearPosition(*it)*3+2]}));
         }
         std::sort(id_pos_pairs.begin(),id_pos_pairs.end());
         for(unsigned i=0;i<C.size()/3;i++)

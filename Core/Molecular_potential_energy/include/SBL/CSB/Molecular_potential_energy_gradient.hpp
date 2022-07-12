@@ -1039,12 +1039,12 @@ namespace SBL
       auto k = PotentialEnergyParameters::get_bond_length_force_constant(S,bond);
       auto d0 = PotentialEnergyParameters::get_equilibrium_bond_length(S, bond);
       
-      gradient[3*S.get_model_position(p.first )+0] += g[0]*k*(d-d0);
-      gradient[3*S.get_model_position(p.first )+1] += g[1]*k*(d-d0);
-      gradient[3*S.get_model_position(p.first )+2] += g[2]*k*(d-d0);
-      gradient[3*S.get_model_position(p.second)+0] += g[3]*k*(d-d0);
-      gradient[3*S.get_model_position(p.second)+1] += g[4]*k*(d-d0);
-      gradient[3*S.get_model_position(p.second)+2] += g[5]*k*(d-d0);   
+      gradient[3*S.get_particle_linearPosition(p.first )+0] += g[0]*k*(d-d0);
+      gradient[3*S.get_particle_linearPosition(p.first )+1] += g[1]*k*(d-d0);
+      gradient[3*S.get_particle_linearPosition(p.first )+2] += g[2]*k*(d-d0);
+      gradient[3*S.get_particle_linearPosition(p.second)+0] += g[3]*k*(d-d0);
+      gradient[3*S.get_particle_linearPosition(p.second)+1] += g[4]*k*(d-d0);
+      gradient[3*S.get_particle_linearPosition(p.second)+2] += g[5]*k*(d-d0);   
     }
     
     template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
@@ -1069,7 +1069,7 @@ namespace SBL
       
       for(std::size_t i = 0; i < 3; i++)
 	for(std::size_t j = 0; j < 3; j++)
-	  gradient[3*S.get_model_position(S.get_particle_rep(angle, i))+j] += g[3*i+j]*k*(theta - theta0)*Unit_system_traits::radians/Unit_system_traits::angstroms;
+	  gradient[3*S.get_particle_linearPosition(S.get_particle_rep(angle, i))+j] += g[3*i+j]*k*(theta - theta0)*Unit_system_traits::radians/Unit_system_traits::angstroms;
     }
     
     template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
@@ -1082,12 +1082,12 @@ namespace SBL
       auto k = PotentialEnergyParameters::get_Urey_Bradley_force_constant(S, angle);
       auto d0 = PotentialEnergyParameters::get_equilibrium_Urey_Bradley(S, angle);
       
-      gradient[3*S.get_model_position(S.get_particle_rep(angle, 0))+0] += g[0]*2*k*(d - d0);
-      gradient[3*S.get_model_position(S.get_particle_rep(angle, 0))+1] += g[1]*2*k*(d - d0);
-      gradient[3*S.get_model_position(S.get_particle_rep(angle, 0))+2] += g[2]*2*k*(d - d0);
-      gradient[3*S.get_model_position(S.get_particle_rep(angle, 2))+0] += g[3]*2*k*(d - d0);
-      gradient[3*S.get_model_position(S.get_particle_rep(angle, 2))+1] += g[4]*2*k*(d - d0);
-      gradient[3*S.get_model_position(S.get_particle_rep(angle, 2))+2] += g[5]*2*k*(d - d0);
+      gradient[3*S.get_particle_linearPosition(S.get_particle_rep(angle, 0))+0] += g[0]*2*k*(d - d0);
+      gradient[3*S.get_particle_linearPosition(S.get_particle_rep(angle, 0))+1] += g[1]*2*k*(d - d0);
+      gradient[3*S.get_particle_linearPosition(S.get_particle_rep(angle, 0))+2] += g[2]*2*k*(d - d0);
+      gradient[3*S.get_particle_linearPosition(S.get_particle_rep(angle, 2))+0] += g[3]*2*k*(d - d0);
+      gradient[3*S.get_particle_linearPosition(S.get_particle_rep(angle, 2))+1] += g[4]*2*k*(d - d0);
+      gradient[3*S.get_particle_linearPosition(S.get_particle_rep(angle, 2))+2] += g[5]*2*k*(d - d0);
     }
     
     template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
@@ -1112,7 +1112,7 @@ namespace SBL
 
       for(std::size_t i = 0; i < 4; i++)
 	for(std::size_t j = 0; j < 3; j++)
-	  gradient[3*S.get_model_position(S.get_particle_rep(angle, i))+j] += g[3*i+j]*k*(phi - phi0)*Unit_system_traits::radians/Unit_system_traits::angstroms;     
+	  gradient[3*S.get_particle_linearPosition(S.get_particle_rep(angle, i))+j] += g[3*i+j]*k*(phi - phi0)*Unit_system_traits::radians/Unit_system_traits::angstroms;     
     }
     
     template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
@@ -1173,7 +1173,7 @@ namespace SBL
 
       for(std::size_t i = 0; i < 4; i++)
 	for(std::size_t j = 0; j < 3; j++)
-	  gradient[3*S.get_model_position(S.get_particle_rep(angle, i))+j] += g[3*i+j]*val/Unit_system_traits::angstroms;
+	  gradient[3*S.get_particle_linearPosition(S.get_particle_rep(angle, i))+j] += g[3*i+j]*val/Unit_system_traits::angstroms;
     }
     
     template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
@@ -1207,7 +1207,7 @@ namespace SBL
       
       for(std::size_t i = 0; i < 4; i++)
 	for(std::size_t j = 0; j < 3; j++)
-	  gradient[3*S.get_model_position(S.get_particle_rep(angle, i))+j] += g[3*i+j]*val/Unit_system_traits::angstroms;
+	  gradient[3*S.get_particle_linearPosition(S.get_particle_rep(angle, i))+j] += g[3*i+j]*val/Unit_system_traits::angstroms;
     }
     
     template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
@@ -1247,7 +1247,7 @@ namespace SBL
       
       for(std::size_t i = 0; i < 4; i++)
 	for(std::size_t j = 0; j < 3; j++)
-	  gradient[3*S.get_model_position(S.get_particle_rep(angle, i))+j] += g[3*i+j]*val*Unit_system_traits::radians/Unit_system_traits::angstroms;
+	  gradient[3*S.get_particle_linearPosition(S.get_particle_rep(angle, i))+j] += g[3*i+j]*val*Unit_system_traits::radians/Unit_system_traits::angstroms;
     }
     
     template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
@@ -1273,7 +1273,7 @@ namespace SBL
       Molar_energy_quantity val = sine*(-a + b + 3.*c) -12.*c*cosine2*sine + d/CGAL::sqrt(2.)*(-sine + cosine);
       for(std::size_t i = 0; i < 4; i++)
 	for(std::size_t j = 0; j < 3; j++)
-	  gradient[3*S.get_model_position(S.get_particle_rep(angle, i))+j] += g[3*i+j]*val/Unit_system_traits::angstroms;
+	  gradient[3*S.get_particle_linearPosition(S.get_particle_rep(angle, i))+j] += g[3*i+j]*val/Unit_system_traits::angstroms;
     }
 
     
@@ -1293,12 +1293,12 @@ namespace SBL
 
       auto val = - 6.*eps*(att + 2.*rep/d6)/d7;
       
-      gradient[3*S.get_model_position(p.first )+0] += g[0]*val;
-      gradient[3*S.get_model_position(p.first )+1] += g[1]*val;
-      gradient[3*S.get_model_position(p.first )+2] += g[2]*val;
-      gradient[3*S.get_model_position(p.second)+0] += g[3]*val;
-      gradient[3*S.get_model_position(p.second)+1] += g[4]*val;
-      gradient[3*S.get_model_position(p.second)+2] += g[5]*val;
+      gradient[3*S.get_particle_linearPosition(p.first )+0] += g[0]*val;
+      gradient[3*S.get_particle_linearPosition(p.first )+1] += g[1]*val;
+      gradient[3*S.get_particle_linearPosition(p.first )+2] += g[2]*val;
+      gradient[3*S.get_particle_linearPosition(p.second)+0] += g[3]*val;
+      gradient[3*S.get_particle_linearPosition(p.second)+1] += g[4]*val;
+      gradient[3*S.get_particle_linearPosition(p.second)+2] += g[5]*val;
 
     }
     
@@ -1310,12 +1310,12 @@ namespace SBL
 
       if(PotentialEnergyParameters::Unit_system_traits::value(eps0) == 0)
 	{
-	  gradient[3*S.get_model_position(p.first )+0] += 0.*Molar_energy_gradient_quantity();
-	  gradient[3*S.get_model_position(p.first )+1] += 0.*Molar_energy_gradient_quantity();
-	  gradient[3*S.get_model_position(p.first )+2] += 0.*Molar_energy_gradient_quantity();
-	  gradient[3*S.get_model_position(p.second)+0] += 0.*Molar_energy_gradient_quantity();
-	  gradient[3*S.get_model_position(p.second)+1] += 0.*Molar_energy_gradient_quantity();
-	  gradient[3*S.get_model_position(p.second)+2] += 0.*Molar_energy_gradient_quantity();
+	  gradient[3*S.get_particle_linearPosition(p.first )+0] += 0.*Molar_energy_gradient_quantity();
+	  gradient[3*S.get_particle_linearPosition(p.first )+1] += 0.*Molar_energy_gradient_quantity();
+	  gradient[3*S.get_particle_linearPosition(p.first )+2] += 0.*Molar_energy_gradient_quantity();
+	  gradient[3*S.get_particle_linearPosition(p.second)+0] += 0.*Molar_energy_gradient_quantity();
+	  gradient[3*S.get_particle_linearPosition(p.second)+1] += 0.*Molar_energy_gradient_quantity();
+	  gradient[3*S.get_particle_linearPosition(p.second)+2] += 0.*Molar_energy_gradient_quantity();
 	  return;
 	}
       
@@ -1327,12 +1327,12 @@ namespace SBL
       T_Molecular_covalent_structure_bond_length_gradient<ConformationType, CovalentStructure> bond_length_gradient;
       
       std::array<FT,6> g = bond_length_gradient(C, S, p.first, p.second);
-      gradient[3*S.get_model_position(p.first )+0] += g[0]*val;
-      gradient[3*S.get_model_position(p.first )+1] += g[1]*val;
-      gradient[3*S.get_model_position(p.first )+2] += g[2]*val;
-      gradient[3*S.get_model_position(p.second)+0] += g[3]*val;
-      gradient[3*S.get_model_position(p.second)+1] += g[4]*val;
-      gradient[3*S.get_model_position(p.second)+2] += g[5]*val;
+      gradient[3*S.get_particle_linearPosition(p.first )+0] += g[0]*val;
+      gradient[3*S.get_particle_linearPosition(p.first )+1] += g[1]*val;
+      gradient[3*S.get_particle_linearPosition(p.first )+2] += g[2]*val;
+      gradient[3*S.get_particle_linearPosition(p.second)+0] += g[3]*val;
+      gradient[3*S.get_particle_linearPosition(p.second)+1] += g[4]*val;
+      gradient[3*S.get_particle_linearPosition(p.second)+2] += g[5]*val;
     }
 
 #ifndef BOOST_NO_CXX11_VARIADIC_TEMPLATES
