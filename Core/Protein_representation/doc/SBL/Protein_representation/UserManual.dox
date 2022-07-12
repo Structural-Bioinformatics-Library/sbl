@@ -435,17 +435,35 @@ In the sequel, we comment on the data structures recording these indices, and al
 
 
 
-<br><p><b> Molecular_covalent_structure.</b>  The class
+<br><p><b> Particle info for proteins.</b>  The class
 SBL::CSB::T_Particle_info_for_proteins is a record providing the
 required information, namely: pointer to the atom itself, res_id,
-ins_code, res_name, atom_name, chain_id.
+ins_code, res_name, atom_name, chain_id. 
+
+For proteins, the particle info is set as follows:
+
+\verbatim
+    typename T_Molecular_covalent_structure<ParticleInfo>::Particle_rep
+    T_Molecular_covalent_structure<ParticleInfo>::add_particle(const Particle_info& info)
+    {
+      Particle_rep p = boost::add_vertex(this->m_graph);
+      this->m_graph[p] = info;
+
+      //For finding a vertex from its name. Will be later replaced by
+      //a hierarchical search with chains / residues for a
+      //more efficient search.
+      this->m_info_map.insert(std::make_pair(this->m_graph[p], p));
+      this->m_vertex_to_conformation_pos.push_back(p);
+      return p;
+    }
+\endverbatim
 
 <br><p><b> Molecular_covalent_structure.</b>
 To understand the information stored in the class SBL::CSB::T_Molecular_covalent_structure, 
 consider the pieces of information:
-\li Particle_info : particle info eg atom (esbtl?), res_id, ins_code etc
-\li Particle_rep : index of the corresponding vertex in the  boost graph
-\li Info_map: Particle_info to Particle_rep
+\li Particle_info : see above.
+\li Particle_rep : index of the corresponding vertex in the  boost graph.
+\li Info_map: Particle_info to Particle_rep.
 
 Key members of the class regarding indices:
 \verbatim
@@ -459,6 +477,7 @@ std::vector<int>                     m_vertex_to_conformation_pos;
 Info_map                             m_info_map; 
 \endverbatim
 
+\tored{rename m_info_map m_particle_info_to_particle_rep}
 
 \verbatim
 void set_particle_position(Particle_rep p, int position){
