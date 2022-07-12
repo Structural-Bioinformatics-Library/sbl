@@ -453,7 +453,7 @@ For proteins, the particle info is set as follows:
       //a hierarchical search with chains / residues for a
       //more efficient search.
       this->m_info_map.insert(std::make_pair(this->m_graph[p], p));
-      this->m_vertex_to_conformation_pos.push_back(p);
+      this->m_vertexid_to_linear_position.push_back(p);
       return p;
     }
 \endverbatim
@@ -471,7 +471,7 @@ Key members of the class regarding indices:
 Covalent_structure_graph             m_graph;
 
 // For a vertex id: its linear position in the structure PDB file 
-std::vector<int>                     m_vertex_to_conformation_pos;
+std::vector<int>                     ;m_vertexid_to_linear_position
 
 // To find a vertex from its name/particle_info: map particle name to Vertex id
 Info_map                             m_info_map; 
@@ -480,10 +480,24 @@ Info_map                             m_info_map;
 \tored{rename m_info_map m_particle_info_to_particle_rep}
 
 \verbatim
-void set_particle_position(Particle_rep p, int position){
-      this->m_vertex_to_conformation_pos[p] = position;
-	    }
+void    T_Molecular_covalent_structure<ParticleInfo>::set_particle_position(Particle_rep p, int position){
+	this->m_vertexid_to_linear_position[p] = position;
+}
+
+int     T_Molecular_covalent_structure<ParticleInfo>::get_model_position(Particle_rep p)const{
+      assert(p < this->m_vertexid_to_linear_position.size());
+      return this->m_vertexid_to_linear_position[p];
+}
 \endverbatim
+
+The position is used to obtain the x/y/z coordinates:
+\verbatim
+   T_Molecular_covalent_structure<ParticleInfo>::get_x(const Conformation& C, Particle_rep p)const{
+      assert(this->is_embedded(p));
+      return SBL::Models::T_Conformation_traits<Conformation>::at(C, 3*this->get_model_position(p));
+    }
+\endverbatim
+Note that the position is used in the conformation, not in the molecular covalent structure itself.
 
 
 <br><p><b> T_Polypeptide_chain_representation.</b>

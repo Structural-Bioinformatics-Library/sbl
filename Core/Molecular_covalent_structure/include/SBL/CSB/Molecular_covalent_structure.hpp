@@ -188,7 +188,7 @@ namespace SBL
     private:
 
       Covalent_structure_graph             m_graph;
-      std::vector<int>                     m_vertex_to_conformation_pos;
+      std::vector<int>                     m_vertexid_to_linear_position;
       std::vector<Torsion_angle_rep>       m_improper_constraints;
       Info_map                             m_info_map;
       
@@ -483,8 +483,8 @@ namespace SBL
 	if(!this->m_is_embedded)
 	  return b;
 
-	if(this->m_self->m_vertex_to_conformation_pos[boost::source(b, this->m_self->m_graph)] > 
-	   this->m_self->m_vertex_to_conformation_pos[boost::target(b, this->m_self->m_graph)])
+	if(this->m_self->m_vertexid_to_linear_position[boost::source(b, this->m_self->m_graph)] > 
+	   this->m_self->m_vertexid_to_linear_position[boost::target(b, this->m_self->m_graph)])
 	  return this->m_self->get_mirror_bond_rep(b);
 	else
 	  return b;
@@ -1223,8 +1223,8 @@ namespace SBL
     int 
     T_Molecular_covalent_structure<ParticleInfo>::get_model_position(Particle_rep p)const
     {
-      assert(p < this->m_vertex_to_conformation_pos.size());
-      return this->m_vertex_to_conformation_pos[p];
+      assert(p < this->m_vertexid_to_linear_position.size());
+      return this->m_vertexid_to_linear_position[p];
     }
     
 
@@ -1312,7 +1312,7 @@ namespace SBL
       //a hierarchical search with chains / residues for a
       //more efficient search.
       this->m_info_map.insert(std::make_pair(this->m_graph[p], p));
-      this->m_vertex_to_conformation_pos.push_back(p);
+      this->m_vertexid_to_linear_position.push_back(p);
       return p;
     }
 
@@ -1343,7 +1343,7 @@ namespace SBL
     void
     T_Molecular_covalent_structure<ParticleInfo>::set_particle_position(Particle_rep p, int position)
     {
-      this->m_vertex_to_conformation_pos[p] = position;
+      this->m_vertexid_to_linear_position[p] = position;
     }
     
 
@@ -1478,7 +1478,7 @@ namespace SBL
 	{
 	  this_to_mol_map[*it] = boost::add_vertex(*it, S.m_graph);
 	  S.m_info_map.insert(std::make_pair(S.m_graph[this_to_mol_map[*it]], this_to_mol_map[*it]));
-	  S.m_vertex_to_conformation_pos.push_back(this_to_mol_map[*it]);
+	  S.m_vertexid_to_linear_position.push_back(this_to_mol_map[*it]);
 	  if(this->is_embedded(*it))
 	    S.set_particle_position(this_to_mol_map[*it], this->get_model_position(*it));
 	  else
