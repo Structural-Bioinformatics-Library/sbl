@@ -1314,11 +1314,13 @@ namespace SBL
     {
       Particle_rep p = boost::add_vertex(this->m_graph);
       this->m_graph[p] = info;
-      //For finding a vertex from its name. Will be later replaced by
-      //a hierarchical search with chains / residues for a
-      //more efficient search.
+      
+      // Particle_info to Particle_rep
       this->m_particleInfo_to_particleRep.insert(std::make_pair(this->m_graph[p], p));
+
+      // ParticleRep to linearPosition
       this->m_particleRep_to_linearPosition.push_back(p);
+      
       return p;
     }
 
