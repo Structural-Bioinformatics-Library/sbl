@@ -503,7 +503,7 @@ int get_particle_linearPosition(Particle_rep p)const{
 \endverbatim
 
 
-Then, the linear position is used to to obtain the x/y/z coordinates from the
+Then, the linear position is used to obtain the x/y/z coordinates from the
 conformation, as follows: 
 \verbatim
    <ParticleInfo>::get_x(const Conformation& C, Particle_rep p)const{
