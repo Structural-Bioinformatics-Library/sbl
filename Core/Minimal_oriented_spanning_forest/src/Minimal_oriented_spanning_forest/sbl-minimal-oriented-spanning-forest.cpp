@@ -125,9 +125,9 @@ int main(int argc, char *argv[])
   parse_command_line(argc, argv, loader);
   
   loader.load(true, std::cout);
-  assert(loader.get_number_of_loaded_geometric_models() == 2);
 
-  assert(loader.get_number_of_data() == 2);
+  // make sure we have two point clouds
+  assert(loader.get_number_of_loaded_data() == 2);
   
   Graph G;
   create_bipartite_graph(loader.get_data(0).begin(),loader.get_data(0).end(),
