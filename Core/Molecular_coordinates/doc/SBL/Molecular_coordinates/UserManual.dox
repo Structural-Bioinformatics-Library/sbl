@@ -366,8 +366,13 @@ structures) with all primitive internal coordinates for :
 \section mol-coords-ictocc Embedding: from internal coordinates to Cartesian coordinates
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+We cover several embedding operations:
+\li Embedding a 4-rth atom using a dihedral angle
+\li Embedding the \eql{\Cbeta} carbon using distances and valence angles
 
-\subsection mol-coords-ictocc-algo Algorithm
+
+\subsection mol-coords-ictocc-regular-dihedral Embedding for a dihedral angles
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 <p><b> Overview.</b>
 To convert internal coordinates into Cartesian coordinates, we use the
@@ -499,22 +504,68 @@ called pNeRF to allow for parallel computing in the embedding of a
 single molecule \cite alquraishi2019parallelized .
 \sbl_end{remark}
 
-
-\subsection mol-coords-ictocc-impl Implementation
-
-<p><b>Main class.</b>
+<p><b>Implementation: main class.</b>
 The conversion is performed using the operator of class
 SBL::CSB::T\_Molecular\_cartesian\_coordinates. The template arguments
 are the Conformation type and the Covalent structure. As parameter for
 the operator the covalent structure and the internal coordinates are
 required (bond lengths, bond angles and dihedral angles).
 
-<p><b>Utilities.</b>
+<p><b>Implementation: utilities.</b>
 Static functions are defined in
 SBL::CSB::Molecular\_coordinates\_utilities. These can be used to
 compute bond and dihedral angles given vectors and to embed a particle
 given three others and internal coordinates as done in \latex{\snnerf} .
 
+
+\subsection mol-coords-ictocc-Cbeta Embedding the Cbeta carbon atom
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+To graft the \eql{\Cbeta} carbon of  a side chain on a known backbone, one uses
+the following internal coordinates:
+
+\li The three valence angles \eql{\theta_N = \angle N\Calpha C_\beta,
+\theta_C = \angle C\Calpha C_\beta, \theta = \angle N\Calpha C}.  The
+half-angle is denoted \eql{\theta' = \theta/2}.
+
+\li The bond length \eql{d=\vvnorm{\Calpha\Cbeta}}.
+We also denote \eql{d_N = \vvnorm{\Calpha N}, d_C=\vvnorm{\Calpha C}}.
+
+Analytically,  define the following --see \cite odonnell2022modeling :
+\f{equation}{
+\begin{align}
+t^2 = &+4*\cos\theta'^2*\cos\theta_N*\cos\theta_C - 4*\sin\theta'^4 - 4*\cos\theta'^2 - \\
+                 &\cos\theta_N^2 - 2*\cos\theta_N*\cos\theta_C - \cos\theta_C^2 + 4
+\end{align}
+\f}
+
+One obtains the two possible embeddings for \eql{\Cbeta}:
+\f{equation}{
+\begin{cases}
+y &= \frac{-d*(\cos\theta_N - \cos\theta_C)}{2*\sin\theta'}\\
+z &= \frac{-d*(\cos\theta_N + \cos\theta_C)}{2*\cos\theta'}\\
+x_{\pm} = \frac{d * t_{\pm}} { \sin\theta}
+\end{cases}
+\f}
+
+
+\anchor fig-cbeta
+<center>
+<table  border="1" class="image">
+<tr>
+<td> <IMG align="MIDDLE" src="../fig/cbeta-placement-illustration1-montage.png" height="300"/> </td>
+<td> <IMG align="MIDDLE" src="../fig/cbeta-placement-illustration2-montage.png" height="300"/> </td>
+</tr>
+<tr><td class="caption"> 
+<b>  Placing the \eql{\Cbeta} carbon.</b>
+Using three valence angles and one distance yields  two solutions, the correct one being selected by a chirality argument.
+</td></tr>
+</table>
+</center>
+
+The correct solutions is selected by chirality, noting that the volume
+of the tetrahedron defined by \eql{N, C, \Calpha, \Cbeta} is positive
+-- in known structures.
 
 
 
