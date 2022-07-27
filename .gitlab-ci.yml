@@ -1,0 +1,19 @@
+build-osx:
+  stage: build
+  tags: 
+      - osx
+  only:
+    -  packaging
+  script:
+    - source /Users/ci/Miniconda3/etc/profile.d/conda.sh
+    - conda activate base
+    - conda mambabuild --no-force-upload --user sbl -c sbl -c conda-forge pkg/recipes/sbl
+
+build-linux:
+  tags:
+      - linux
+  stage: build
+  only:
+    -  packaging
+  script:
+    - mamba build --no-force-upload --user sbl -c sbl -c conda-forge pkg/recipes/sbl
