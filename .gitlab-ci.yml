@@ -12,6 +12,7 @@ build-osx:
 build-linux:
   tags:
       - linux
+      - centos7
   stage: build
   only:
     -  packaging
