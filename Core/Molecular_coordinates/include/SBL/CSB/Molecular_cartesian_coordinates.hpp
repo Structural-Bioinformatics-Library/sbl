@@ -273,7 +273,7 @@ namespace SBL
     T_Molecular_cartesian_coordinates<ConformationType, CovalentStructure>::
     get_distance(const CovalentStructure& S, const DistanceMap& distances, const Particle_rep& p, const Particle_rep& q)const
     {
-      Bond_rep b = S.get_cannonized_rep(S.get_bond_rep(p, q).second);
+      Bond_rep b = S.get_canonical_rep(S.get_bond_rep(p, q).second);
       assert(distances.find(b) != distances.end());
       return distances.find(b)->second;
     }
@@ -286,7 +286,7 @@ namespace SBL
     {
       Bond_rep b1 = S.get_bond_rep(r, q).second;
       Bond_rep b2 = S.get_bond_rep(q, p).second;
-      Bond_angle_rep a = S.get_cannonized_rep(S.get_bond_angle_rep(b1, b2).second);
+      Bond_angle_rep a = S.get_canonical_rep(S.get_bond_angle_rep(b1, b2).second);
       assert(bond_angles.find(a) != bond_angles.end());
       return bond_angles.find(a)->second;
     }
@@ -300,7 +300,7 @@ namespace SBL
       Bond_rep b1 = S.get_bond_rep(t, r).second;
       Bond_rep b2 = S.get_bond_rep(r, q).second;
       Bond_rep b3 = S.get_bond_rep(q, p).second;
-      Torsion_angle_rep a = S.get_cannonized_rep(S.get_torsion_angle_rep(b1, b2, b3).second);
+      Torsion_angle_rep a = S.get_canonical_rep(S.get_torsion_angle_rep(b1, b2, b3).second);
       assert(dihedral_angles.find(a) != dihedral_angles.end());
       return dihedral_angles.find(a)->second;
     }

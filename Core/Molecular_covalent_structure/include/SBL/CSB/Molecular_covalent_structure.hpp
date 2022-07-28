@@ -258,13 +258,13 @@ namespace SBL
       inline std::pair<bool, Torsion_angle_rep> get_torsion_angle_rep(Bond_rep b_1, Bond_rep b_2, Bond_rep b_3)const;
 
       //! Return the bond such that the smallest vertex index is first
-      inline Bond_rep get_cannonized_rep(Bond_rep b)const;
+      inline Bond_rep get_canonical_rep(Bond_rep b)const;
       
-      //! Return the bond angle such that the smallest vertex index is first
-      inline Bond_angle_rep get_cannonized_rep(Bond_angle_rep a)const;
+      //! Return the bond angle such that the smallest vertex index is first -- out of the first and third vertices
+      inline Bond_angle_rep get_canonical_rep(Bond_angle_rep a)const;
       
-      //! If a proper angle, return it with the samellest vertex index first, otherwise return the improper angle itself.
-      inline Torsion_angle_rep get_cannonized_rep(Torsion_angle_rep a)const;
+      //! If a proper angle: second and third vertices sorted; if improper angle: central atom first, remaining three sorted
+      inline Torsion_angle_rep get_canonical_rep(Torsion_angle_rep a)const;
 
       inline std::pair<bool, Particle_rep> find_particle(const Particle_info& info)const;
       
@@ -661,7 +661,7 @@ namespace SBL
       {
 	Bond_angle_rep a(this->m_C->get_mirror_bond_rep(*this->m_lbond_it), *this->m_rbond_it);
 	return a;
-	//return this->m_C->get_cannonized_rep(a);
+	//return this->m_C->get_canonical_rep(a);
       }
     };//end class Bond_angles_iterator_base
 
@@ -938,7 +938,7 @@ namespace SBL
       {
 	Torsion_angle_rep a(this->m_C->get_mirror_bond_rep(*this->m_lbond_it), *this->m_bond_it, *this->m_rbond_it);
 	return a;
-	// return this->m_C->get_cannonized_rep(a);
+	// return this->m_C->get_canonical_rep(a);
       }
     };//end class Dihedral_angles_iterator_base
 
@@ -1182,7 +1182,7 @@ namespace SBL
       
     template <class ParticleInfo>
     typename T_Molecular_covalent_structure<ParticleInfo>::Bond_rep
-    T_Molecular_covalent_structure<ParticleInfo>::get_cannonized_rep(Bond_rep b)const
+    T_Molecular_covalent_structure<ParticleInfo>::get_canonical_rep(Bond_rep b)const
     {
       if(this->get_particle_rep(b, 1) < this->get_particle_rep(b, 0))
 	return this->get_mirror_bond_rep(b);
@@ -1192,7 +1192,7 @@ namespace SBL
       
     template <class ParticleInfo>
     typename T_Molecular_covalent_structure<ParticleInfo>::Bond_angle_rep
-    T_Molecular_covalent_structure<ParticleInfo>::get_cannonized_rep(Bond_angle_rep a)const
+    T_Molecular_covalent_structure<ParticleInfo>::get_canonical_rep(Bond_angle_rep a)const
     {
       Bond_rep b1 = this->get_bond(a, 0);
       Bond_rep b2 = this->get_bond(a, 1);
@@ -1206,12 +1206,13 @@ namespace SBL
       
     template <class ParticleInfo>
     typename T_Molecular_covalent_structure<ParticleInfo>::Torsion_angle_rep
-    T_Molecular_covalent_structure<ParticleInfo>::get_cannonized_rep(Torsion_angle_rep a)const
+    T_Molecular_covalent_structure<ParticleInfo>::get_canonical_rep(Torsion_angle_rep a)const
     {
       Bond_rep b1 = this->get_bond(a, 0);
       Bond_rep b2 = this->get_bond(a, 1);
       Bond_rep b3 = this->get_bond(a, 2);
-
+      
+      // proper angle: the three bonds form a linear chain
       if(this->get_particle_rep(b1, 1) == this->get_particle_rep(b2, 0) && this->get_particle_rep(b2, 1) == this->get_particle_rep(b3, 0))
 	{
 	  if(this->get_particle_rep(b3, 0) < this->get_particle_rep(b1, 1))
@@ -1221,7 +1222,8 @@ namespace SBL
 	  
 	}
 
-      //improper case : no cannonical.
+      // todo tim
+      // improper case: central atom first, remaining three sorted
       return a;
     }
 

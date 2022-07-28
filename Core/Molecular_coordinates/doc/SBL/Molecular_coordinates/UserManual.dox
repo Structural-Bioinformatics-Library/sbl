@@ -35,11 +35,69 @@ by following its negative gradient.</li>
 \section mol-coords-prereq Pre-requisites: representing molecular conformations
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\subsection mol-coords-prereq-freedom Coordinates and degrees of freedom
+\subsection mol-coords-IC Internal coordinates
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-<p><b>Notations.</b></p> We consider a molecular graph,  as introduced in the package
-\sbl_ref_package{Molecular_covalent_structure}. We define:
+
+ We consider a molecular graph,  as introduced in the package
+\sbl_ref_package{Molecular_covalent_structure}. 
+
+Internal coordinates represent the geometry of a molecule in terms of
+bond lengths, valence angles, and dihedral angles
+\cite parsons2005practical . 
+
+<p><b>Bond lengths.</b></p>
+Bonds are defined by two points connected in the molecular covalent
+graph~(Fig. \ref fig-ic-bl-va (A)).
+
+<p><b> Valence angles.</b></p>
+Valence angles are defined by around a particle participating in two
+such bonds, thereby defining an angle (Fig. \ref fig-ic-bl-va (B)).
+
+<p><b> Dihedral angles.</b></p>
+Dihedral angles come into two guises: proper and improper.
+
+For proper angles, consider four consecutive atoms on a path: the
+dihedral angle in the angle between the two planes defined by the
+first three and the last three atoms
+(Fig. \ref fig-ic-dh (A)).
+
+For improper angles, consider a central atom \eql{A_j} connected to three
+atoms, say \eql{A_i, A_k, A_l}.
+(Fig. \ref fig-ic-dh (B)). Pick a second atom the define a hinge, 
+e.g. \eql{A_k} to define the hinge \eql{A_jA_k}. The improper dihedral angle is the
+angle between the planes \eql{A_jA_kA_i} and \eql{A_jA_kA_l}
+(Fig. \ref fig-ic-dh (B) ).  Note that an improper angle can
+be thought as the off planarity angle of atom \eql{A_l} with respect to
+the plane \eql{A_jA_kA_i}.
+
+
+\sbl_begin_fig{internalcoord-bond-angle-valence-angle.png, Bond length and valence angle, fig-ic-bl-va, 300}
+The bond length is the distance between two atoms. The valence angle is the angle at the apex of the triangle
+formed by two covalent bonds.
+\sbl_end_fig
+
+\sbl_begin_fig{internalcoord-dihedral-angle.png, Dihedral angle: proper and improper, fig-ic-dh, 300}
+A proper dihedral angle is defined by three consecutive atoms.
+An improper dihedral angle is defined by a central atom connected to three others:  the angle
+is that defined by two planes sharing an edge of the tetrahedron involving the four atoms.
+\sbl_end_fig
+
+
+
+\sbl_begin{remark} A proper dihedral angle is usually stored with the
+four tuple of atoms forming the path of length four.  To store an
+improper angle, one must identify the central atom and the hinge.  In
+\latex{\charmm} for example \cite schleif2013concise , the semantics
+of the four tuple \eql{(A, B, C, D)} is as follow: \eql{A} is the
+central atom; the angle is that between the two planes \eql{(A, B, C)}
+and \eql{B, C, D}. Note that this amounts to take the pair \eql{(B,
+C)} as hinge -- even though it is not a chemical bond.
+\sbl_end{remark}
+
+
+\subsection mol-coords-prereq-freedom Coordinates and degrees of freedom
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \sbl_begin{definition} 
 <b>Primitive internal coordinates</b> 
@@ -47,15 +105,9 @@ refer to the set of all internal coordinates (bond lengths, valence
 angles, dihedral angles) defined from a covalent structure.
 \sbl_end{definition}
 
-\sbl_begin{remark}
-Dihedral angles in the previous definition actually refer to proper
-dihedral angles (Figure \ref fig-coord-dihedrals).  In the following,
-proper dihedral angles are plainly called dihedral angles, while
-improper dihedral angles are referred to as improper angles.
-\sbl_end{remark}
 
-
-Such coordinates  are  classically represented using a so-called Z-matrix
+Internal coordinates 
+are   classically represented using a so-called Z-matrix
 (<a href="https://en.wikipedia.org/wiki/Z-matrix_(chemistry)#cite_note-NERF-2">Z-matrix</a>).
 
 To understand subtleties between the various types of coordinates, 
@@ -111,15 +163,7 @@ They can be identified as explained in \cite baker1996generation .
 \sbl_end{example}
 
 
-\sbl_begin_fig{dihedral-angle-types-v2.png, Proper and improper dihedral angles, fig-coord-dihedrals, 300}
-(<b>A</b>) Proper dihedral angles (dihedral angles for short) are defined
-from  four successive particles. The angle \sbl_eql{\Phi_{ijkl}} is the one in between the two
-planes \sbl_eql{(p_i, p_j, p_k)} and \sbl_eql{(p_j, p_k, p_l)}
-(<b>B</b>) Improper dihedral angles (improper angles for short) are
-defined from one central particle with three bonded particles.
-The three edges emanating from the central particle define
-three planes, whence three improper dihedral angles (one for each pair of planes).
-\sbl_end_fig
+
 
 \sbl_begin_fig{covalent-structure-internal-coordinates.png, Covalent structure and coordinates: Cartesian
     coordinates\, internal coordinates\, and degrees of freedom., fig-internal-coords-examples} 
@@ -166,16 +210,15 @@ $$$$
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 <b><p>From Cartesian coordinates to internal coordinates.</b></p>
-Internal coordinates represent the geometry of a molecule in terms of
-bond lengths, valence angles, and dihedral angles
-\cite parsons2005practical . 
+
+
 
 <b><p>Equations.</b></p>
 Internal coordinates are defined as follows:
 
 
 <b>Bond length.</b> 
-The bond length between two particles \sbl_eql{p_i} and \sbl_eql{p_j}
+The bond length between two particles \sbl_eql{A_i} and \sbl_eql{A_j}
 satisfies:
 
 \anchor eq-bond-length
@@ -185,18 +228,18 @@ satisfies:
 \f$
 \sbl_end{equation}
 
-<b>Valence angle.</b> The valence angle at particle \sbl_eql{p_j} is defined by:
+<b>Valence angle.</b> The valence angle at particle \sbl_eql{A_j} is defined by:
 \anchor eq-valence-angle
 \sbl_begin{equation}
 \f$
-\theta = \arccos{ \frac{ \dotp{p_jp_i}{p_jp_k} } { \vvnormt{p_jp_i}\vvnormt{p_jp_k} } }.
+\theta = \arccos{ \frac{ \dotp{A_jA_i}{A_jA_k} } { \vvnormt{A_jA_i}\vvnormt{A_jA_k} } }.
 \f$
 \sbl_end{equation}
 
 
 <b>Dihedral angle (proper).</b> Denoting \sbl_eql{n_1} and \sbl_eql{n_2} the normal
-vectors to the two planes defined by particles \sbl_eql{p_1\dots p_3} and particles
-\sbl_eql{p_2\dots p_4}, the dihedral angle is defined by:
+vectors to the two planes defined by particles \sbl_eql{A_1\dots A_3} and particles
+\sbl_eql{A_2\dots A_4}, the dihedral angle is defined by:
 \anchor eq-torsion-angle  
 \sbl_begin{equation}
 \f$
@@ -532,11 +575,9 @@ half-angle is denoted \eql{\theta' = \theta/2}.
 We also denote \eql{d_N = \vvnorm{\Calpha N}, d_C=\vvnorm{\Calpha C}}.
 
 Analytically,  define the following --see \cite odonnell2022modeling :
-\f{equation}{
-\begin{align}
+\f{align}{
 t^2 = &+4*\cos\theta'^2*\cos\theta_N*\cos\theta_C - 4*\sin\theta'^4 - 4*\cos\theta'^2 - \\
                  &\cos\theta_N^2 - 2*\cos\theta_N*\cos\theta_C - \cos\theta_C^2 + 4
-\end{align}
 \f}
 
 One obtains the two possible embeddings for \eql{\Cbeta}:
