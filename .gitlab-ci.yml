@@ -19,6 +19,6 @@ build-linux:
     -  packaging
   script:
     - export SBL_VERSION=`cat VERSION`
-    - mamba build --no-force-upload --user sbl -c sbl -c conda-forge -c biobuilds pkg/recipes/sbl
+    - mamba build --no-force-upload --user sbl -c sbl -c conda-forge -c biobuilds pkg/recipes/sbl --token $CONDA_TOKEN
   variables:
       GIT_STRATEGY: clone
